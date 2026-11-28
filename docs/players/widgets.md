@@ -13,7 +13,7 @@ The address must start with `https://` and point at the widget's `.lua` file its
 
 If the file names a different address, coilbox does not add it and shows the address the file names. Paste that one instead. It is where the author keeps the latest version.
 
-To add a widget listed on the [Coilbox hub](hub.md), press Import into Coilbox on its page. Coilbox opens Add a widget with the widget's details and its address filled in.
+To add a widget listed on the [Coilbox hub](hub.md), press Import into Coilbox on its page. Coilbox opens Add a widget with the widget's title, author, games and address filled in. Nothing is downloaded until you press Add from address. Then press Add widget, as above.
 
 A widget you add from a file on your computer is checked for updates too, as long as the file names its address.
 
