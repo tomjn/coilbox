@@ -28,6 +28,8 @@ function row(
     nested: false,
     coilbox: false,
     givesOrders: more.givesOrders ?? false,
+    updateUrl: null,
+    sha256: null,
     info: { name, control: more.control, enabled: true },
     error: null,
     loadedBy: ["Game"],

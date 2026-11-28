@@ -125,6 +125,8 @@ export function gameWidgetRows(
     nested: w.nested,
     coilbox: false,
     givesOrders: false,
+    updateUrl: null,
+    sha256: null,
     info: w.info,
     error: w.error,
   }));

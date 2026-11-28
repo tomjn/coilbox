@@ -31,6 +31,8 @@ function file(
     nested: path.split("/").length > 3,
     coilbox: false,
     givesOrders: false,
+    updateUrl: null,
+    sha256: null,
     info,
     error,
   };

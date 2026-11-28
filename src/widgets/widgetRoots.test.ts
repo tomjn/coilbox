@@ -34,6 +34,8 @@ function file(root: string): PlayerWidgetFile {
     nested: false,
     coilbox: false,
     givesOrders: false,
+    updateUrl: null,
+    sha256: null,
     info: { name: "A" },
     error: null,
   };

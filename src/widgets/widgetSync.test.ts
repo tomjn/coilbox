@@ -33,6 +33,8 @@ const rows: WidgetRow[] = [
     nested: false,
     coilbox: false,
     givesOrders: false,
+    updateUrl: null,
+    sha256: null,
     info: { name: "Minimap" },
     error: null,
     loadedBy: [game.game],
