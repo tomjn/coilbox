@@ -16,12 +16,7 @@ import {
 import { describeError } from "@/i18n/uiError";
 import { checkWidgetUpdates, type WidgetCheck } from "../widgetCheck";
 import { fileKey, fullPath } from "../widgetFiles";
-import type { WidgetRow } from "../widgetList";
-import {
-  isEdited,
-  updateWidgetFiles,
-  type WidgetSource,
-} from "../widgetSources";
+import { updateWidgetFiles, type WidgetSource } from "../widgetSources";
 import { CheckProblem, WidgetUpdateMark } from "./WidgetUpdateMark";
 
 /** What the page remembers of an update, so the player can find the old files. */
@@ -39,17 +34,18 @@ let updates = 0;
  * file has been edited, and the button that updates it (#5549).
  */
 export function WidgetUpdate({
-  row,
   name,
   check,
   record,
+  edited,
   files,
   onUpdated,
 }: {
-  row: WidgetRow;
   name: string;
   check: WidgetCheck | null;
   record: WidgetSource | undefined;
+  /** The file differed from its record when the list was read. */
+  edited: boolean;
   /** Every scanned file, which the other copies of this widget are among. */
   files: readonly WidgetFileRef[];
   onUpdated: (updated: UpdatedWidget) => void;
@@ -57,7 +53,7 @@ export function WidgetUpdate({
   return (
     <>
       <WidgetUpdateMark check={check} />
-      {isEdited(record, row) && (
+      {edited && (
         <Badge variant="outline">
           <Trans>Edited</Trans>
         </Badge>

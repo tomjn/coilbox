@@ -64,7 +64,7 @@ import {
   useWidgetSets,
   type WidgetStates,
 } from "../widgetSets";
-import { useWidgetSources } from "../widgetSources";
+import { isEdited, readSources, useWidgetSources } from "../widgetSources";
 import { AddWidgetDrawer } from "./AddWidgetDrawer";
 import { CoilboxWidgets } from "./CoilboxWidgets";
 import {
@@ -111,6 +111,21 @@ export default function WidgetsPage() {
   const sets = useWidgetSets();
   const checkOf = useWidgetChecks(list.widgets?.files);
   const sources = useWidgetSources();
+  // Judged once for each read, against the records as they were then. An update
+  // records its new files before they are read again.
+  const edited = useMemo(() => {
+    const records = readSources();
+    return new Set(
+      (list.widgets?.files ?? [])
+        .filter((f) =>
+          isEdited(
+            records.find((s) => s.root === f.root && s.path === f.path),
+            f,
+          ),
+        )
+        .map(fileKey),
+    );
+  }, [list.widgets]);
   // Every update since the page opened, each saying where the old files went.
   const [updated, setUpdated] = useState<UpdatedWidget[]>([]);
   const [adding, setAdding] = useState(false);
@@ -565,12 +580,12 @@ export default function WidgetsPage() {
                   switches={userSwitches}
                   renderUpdate={(row) => (
                     <WidgetUpdate
-                      row={row}
                       name={row.info?.name || fileName(row.path)}
                       check={checkOf(row)}
                       record={sources.find(
                         (s) => s.root === row.root && s.path === row.path,
                       )}
+                      edited={edited.has(fileKey(row))}
                       files={list.widgets?.files ?? []}
                       onUpdated={(done) => {
                         setUpdated((all) => [...all, done]);

@@ -1059,6 +1059,8 @@ describe("WidgetsPage", () => {
         },
       ]);
       expect(screen.queryByText("Update available")).toBeNull();
+      // The list still holds the file as it was read, which is not an edit.
+      expect(screen.queryByText("Edited")).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Open backup" }));
       expect(openPath).toHaveBeenLastCalledWith({ path: backup });
       fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
