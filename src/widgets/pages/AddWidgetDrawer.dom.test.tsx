@@ -42,6 +42,7 @@ vi.mock("../widgetSync", () => ({
 }));
 
 const { AddWidgetDrawer } = await import("./AddWidgetDrawer");
+const { readSources } = await import("../widgetSources");
 
 const config = { files: ["{short}.lua"], shape: "nested" } as const;
 const engine: WidgetHandler = {
@@ -90,6 +91,14 @@ const added = (backup: string | null = null): WidgetAddOutcome => ({
   kind: "added",
   folders: ["LuaUI/Widgets"],
   widgets: flat.widgets,
+  written: [
+    {
+      path: "LuaUI/Widgets/gui_radar.lua",
+      updateUrl: "https://example.com/gui_radar.lua",
+      sha256: "aaa",
+    },
+  ],
+  removed: [],
   backup,
 });
 
@@ -148,6 +157,9 @@ describe("AddWidgetDrawer", () => {
       names: ["Radar"],
     });
     expect(onAdded).toHaveBeenCalled();
+    expect(readSources()).toMatchObject([
+      { root: "/content", path: "LuaUI/Widgets/gui_radar.lua", sha256: "aaa" },
+    ]);
   });
 
   it("adds for the picked game alone, in its own set", async () => {

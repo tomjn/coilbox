@@ -5,7 +5,6 @@ import { File, FolderOpen, Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   contentOpenPath,
-  contentWidgetAdd,
   contentWidgetPlan,
   type WidgetAddOutcome,
   type WidgetConflict,
@@ -14,6 +13,7 @@ import {
 import { describeError } from "@/i18n/uiError";
 import { destinationsFor, namesToSwitch, nestedWarning } from "../addWidget";
 import type { GameHandler } from "../widgetList";
+import { addWidgetFiles } from "../widgetSources";
 import { switchAddedWidgets } from "../widgetSync";
 
 type Added = Extract<WidgetAddOutcome, { kind: "added" }>;
@@ -112,7 +112,7 @@ export function AddWidgetDrawer({
     setBusy(true);
     setError(null);
     try {
-      const outcome = await contentWidgetAdd({
+      const outcome = await addWidgetFiles({
         writeDir: widgetDir,
         source,
         folders: where.destinations.map((d) => d.folder),

@@ -25,6 +25,8 @@ const scan: PlayerWidgetScan = {
     nested: false,
     coilbox: false,
     givesOrders: false,
+    updateUrl: null,
+    sha256: null,
     info: { name },
     error: null,
   })),

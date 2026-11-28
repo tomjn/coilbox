@@ -52,6 +52,9 @@ const {
   removeWidget,
 } = await import("./widgetRemoval");
 const { readSets, resetSets, updateSets } = await import("./widgetSets");
+const { readSources, resetSources, updateSources } = await import(
+  "./widgetSources"
+);
 
 const nested: WidgetHandler = {
   id: "engine",
@@ -99,6 +102,8 @@ function row(
     nested: options.nested ?? false,
     coilbox: false,
     givesOrders: false,
+    updateUrl: null,
+    sha256: null,
     info: name
       ? { name, ...(options.previous && { previousNames: options.previous }) }
       : null,
@@ -286,6 +291,7 @@ const tapData =
 beforeEach(() => {
   installSettingsStorage(memorySettingsStorage());
   resetSets();
+  resetSources();
   files.clear();
   deleted.length = 0;
   files.set(MF_FILE, nestedFile);
@@ -488,6 +494,30 @@ describe("removeWidget", () => {
     });
     // The config files are left as they were.
     expect(files.get(MF_FILE)).toBe(nestedFile);
+  });
+
+  it("removes the record of each copy, and no other", async () => {
+    const source = {
+      url: "https://example.com/radar.lua",
+      sha256: "aaa",
+      etag: null,
+      autoUpdate: false,
+    };
+    const stay = [
+      { ...source, root: "/second", path: radar.path },
+      { ...source, root, path: minimap.path },
+    ];
+    updateSources(() => [
+      { ...source, root, path: radar.path },
+      { ...source, root, path: radarTap.path },
+      ...stay,
+    ]);
+    await removeWidget({
+      ...request,
+      removal: removalFor(rows, radar),
+      entries: false,
+    });
+    expect(readSources()).toEqual(stay);
   });
 
   it("also takes the entries out of the config files when asked", async () => {

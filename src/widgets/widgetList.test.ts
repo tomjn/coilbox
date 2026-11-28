@@ -47,6 +47,8 @@ function file(
     nested,
     coilbox: false,
     givesOrders: false,
+    updateUrl: null,
+    sha256: null,
     info: { name: path },
     error: null,
   };

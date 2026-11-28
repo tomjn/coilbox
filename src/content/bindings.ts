@@ -2539,6 +2539,10 @@ export interface PlayerWidgetFile {
   coilbox: boolean;
   /** Its source calls `Spring.GiveOrder` or one of its siblings. */
   givesOrders: boolean;
+  /** The `https` address its `@updateURL` header names. */
+  updateUrl: string | null;
+  /** Of the file's bytes, in hex. Null when the file could not be read. */
+  sha256: string | null;
   /** Set exactly when `error` is not. */
   info: PlayerWidgetInfo | null;
   error: string | null;
@@ -2601,6 +2605,14 @@ export interface WidgetConflict {
   reason: "name" | "path";
 }
 
+/** A widget file an add wrote. */
+export interface WrittenWidget {
+  /** Relative to the write folder, spelled as on disk. */
+  path: string;
+  updateUrl: string | null;
+  sha256: string;
+}
+
 export type WidgetAddOutcome =
   /** Nothing was written. */
   | { kind: "conflicts"; conflicts: WidgetConflict[] }
@@ -2609,6 +2621,10 @@ export type WidgetAddOutcome =
       /** The folders written to, relative to the write folder. */
       folders: string[];
       widgets: PlannedWidget[];
+      /** Each widget file as it now is on disk. */
+      written: WrittenWidget[];
+      /** The widgets of the same name that went, relative to the write folder. */
+      removed: string[];
       /** Where the replaced files were copied to, when any were. */
       backup: string | null;
     };

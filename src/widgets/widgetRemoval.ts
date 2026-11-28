@@ -34,6 +34,7 @@ import {
 } from "./widgetConfig";
 import type { GameHandler, WidgetRow } from "./widgetList";
 import { dropWidgets, updateSets } from "./widgetSets";
+import { dropSources, updateSources } from "./widgetSources";
 
 type RecognisedGame = GameHandler & { handler: WidgetHandler };
 
@@ -404,8 +405,8 @@ export interface RemovalResult {
 }
 
 /**
- * Remove the widget: its files, then its place in the widget sets and, when
- * `entries` is set, its entries in the games' config files. Refuses while a game
+ * Remove the widget: its files, then the record of where each came from, its
+ * place in the widget sets and, when `entries` is set, its entries in the games' config files. Refuses while a game
  * is running. The files are copied to the widget backups first. A config file
  * that cannot be written is said in the result and does not undo the removal.
  */
@@ -435,6 +436,13 @@ export async function removeWidget({
     folders: removal.folders,
     label: removal.name,
   });
+  updateSources((s) =>
+    dropSources(
+      s,
+      removal.root,
+      removal.copies.map((c) => c.path),
+    ),
+  );
   const name = removal.name;
   const stays =
     name !== null &&

@@ -178,6 +178,8 @@ function row(
     nested: false,
     coilbox: false,
     givesOrders: false,
+    updateUrl: null,
+    sha256: null,
     info: { name, control, enabled: true },
     error: null,
     loadedBy: ["Game"],
