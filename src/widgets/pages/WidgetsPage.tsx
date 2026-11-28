@@ -44,7 +44,7 @@ import {
 import { useGameFiles } from "../useGameFiles";
 import { useGameWidgets } from "../useGameWidgets";
 import { useWidgetList } from "../useWidgetList";
-import { useWidgetChecks, type WidgetCheck } from "../widgetCheck";
+import { useWidgetChecks } from "../widgetCheck";
 import { writeWidgetStates } from "../widgetConfig";
 import { fileKey, fullPath } from "../widgetFiles";
 import {
@@ -64,6 +64,7 @@ import {
   useWidgetSets,
   type WidgetStates,
 } from "../widgetSets";
+import { useWidgetSources } from "../widgetSources";
 import { AddWidgetDrawer } from "./AddWidgetDrawer";
 import { CoilboxWidgets } from "./CoilboxWidgets";
 import {
@@ -75,7 +76,11 @@ import {
 } from "./RemoveWidget";
 import { ResetWidgets } from "./ResetWidgets";
 import { type SettingsTarget, WidgetSettingsDrawer } from "./WidgetSettings";
-import { WidgetUpdateMark } from "./WidgetUpdateMark";
+import {
+  UpdatedNotice,
+  type UpdatedWidget,
+  WidgetUpdate,
+} from "./WidgetUpdate";
 
 /** The picker's value for the list of every widget file. Not empty, because
  *  the select treats an empty value as nothing picked. */
@@ -105,6 +110,9 @@ export default function WidgetsPage() {
   const files = useGameFiles(list.configDir, list.games, list.rows);
   const sets = useWidgetSets();
   const checkOf = useWidgetChecks(list.widgets?.files);
+  const sources = useWidgetSources();
+  // Every update since the page opened, each saying where the old files went.
+  const [updated, setUpdated] = useState<UpdatedWidget[]>([]);
   const [adding, setAdding] = useState(false);
   // Counts the Rescan presses, so the Coilbox widget rows read again with the list.
   const [rescans, setRescans] = useState(0);
@@ -410,6 +418,16 @@ export default function WidgetsPage() {
         />
       ))}
 
+      {updated.map((u) => (
+        <UpdatedNotice
+          key={u.id}
+          updated={u}
+          onDismiss={() =>
+            setUpdated((all) => all.filter((o) => o.id !== u.id))
+          }
+        />
+      ))}
+
       {list.error && <ErrorBanner message={list.error} />}
       {list.folderErrors.map((e) => (
         <ErrorBanner key={e} message={e} />
@@ -545,7 +563,21 @@ export default function WidgetsPage() {
                       : undefined
                   }
                   switches={userSwitches}
-                  checkOf={checkOf}
+                  renderUpdate={(row) => (
+                    <WidgetUpdate
+                      row={row}
+                      name={row.info?.name || fileName(row.path)}
+                      check={checkOf(row)}
+                      record={sources.find(
+                        (s) => s.root === row.root && s.path === row.path,
+                      )}
+                      files={list.widgets?.files ?? []}
+                      onUpdated={(done) => {
+                        setUpdated((all) => [...all, done]);
+                        reread();
+                      }}
+                    />
+                  )}
                 />
               )
             )}
@@ -847,7 +879,7 @@ function WidgetRows({
   onSettings,
   canSettings,
   renderRemove,
-  checkOf,
+  renderUpdate,
 }: {
   rows: readonly WidgetRow[];
   columns: TableColumns;
@@ -866,8 +898,8 @@ function WidgetRows({
   /** The delete button for a row. A row of coilbox's own widget gets one that
    *  removes every file of that widget. */
   renderRemove?: (row: WidgetRow) => ReactNode;
-  /** The update check of a player's widget. Absent for a game's own. */
-  checkOf?: (row: WidgetRow) => WidgetCheck | null;
+  /** What a player's widget says about updates. Absent for a game's own. */
+  renderUpdate?: (row: WidgetRow) => ReactNode;
 }) {
   const { t } = useLingui();
   return (
@@ -889,7 +921,7 @@ function WidgetRows({
                   <Trans>Coilbox</Trans>
                 </Badge>
               )}
-              <WidgetUpdateMark check={checkOf?.(row) ?? null} />
+              {renderUpdate?.(row)}
             </div>
             {row.info?.desc && (
               <p className="text-sm text-muted-foreground">{row.info.desc}</p>

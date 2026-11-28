@@ -12490,6 +12490,7 @@ msgstr ""
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/RemoveWidget.tsx
 #: src/widgets/pages/ResetWidgets.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 #: src/workshop/pages/components/CloneActions.tsx
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
 #: src/workshop/pages/components/InPlaceWrite.tsx
@@ -17189,6 +17190,7 @@ msgstr ""
 #: src/multiplayer/RejoinOfferPanel.tsx
 #: src/play/pages/SkirmishPage.tsx
 #: src/widgets/pages/RemoveWidget.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 msgid "Dismiss"
 msgstr ""
 
@@ -18113,6 +18115,10 @@ msgstr ""
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 msgid "edited"
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Edited"
 msgstr ""
 
 #: src/campaign/listing.ts
@@ -30704,6 +30710,7 @@ msgid "Open arsenal"
 msgstr ""
 
 #: src/widgets/pages/RemoveWidget.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 msgid "Open backup"
 msgstr ""
 
@@ -42188,6 +42195,10 @@ msgstr ""
 msgid "The new account's password is copied, not set"
 msgstr ""
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "The new version gives orders to units, which the installed one does not."
+msgstr ""
+
 #: src/content/gameSourceRows.ts
 msgid "the newest release archive"
 msgstr ""
@@ -43332,6 +43343,10 @@ msgstr ""
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 msgid "These costs come from a different build and may be wrong."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "These files have been edited. Updating replaces the changes. A backup keeps them."
 msgstr ""
 
 #: src/hub/pages/components/MapArchivesControl.tsx
@@ -45324,6 +45339,7 @@ msgstr ""
 #: src/hub/pages/components/AccountControl.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/multiplayer/battle/CompatBattleCard.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 msgid "Try again"
 msgstr ""
 
@@ -46390,6 +46406,7 @@ msgstr ""
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 msgid "Update"
 msgstr ""
 
@@ -46401,8 +46418,20 @@ msgstr ""
 msgid "Update {first} +{others}"
 msgstr ""
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Update {name}"
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Update {name}?"
+msgstr ""
+
 #: src/content/pages/components/GameCard.tsx
 msgid "Update {updateVersion}"
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Update anyway"
 msgstr ""
 
 #: src/updater/UpdateBadge.tsx
@@ -46473,6 +46502,10 @@ msgstr ""
 msgid "Updated"
 msgstr ""
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Updated {name}."
+msgstr ""
+
 #. placeholder {0}: mapinfoResult.path
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Updated <0>{0}</0>"
@@ -46492,6 +46525,10 @@ msgstr ""
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
 msgid "Updates for this build come from its distributor."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Updating {name}…"
 msgstr ""
 
 #: src/content/pages/StatsPage.tsx

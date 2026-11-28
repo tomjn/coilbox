@@ -15299,6 +15299,7 @@ msgstr "Ne peut pas endommager sa propre unité"
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/RemoveWidget.tsx
 #: src/widgets/pages/ResetWidgets.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 #: src/workshop/pages/components/CloneActions.tsx
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
 #: src/workshop/pages/components/InPlaceWrite.tsx
@@ -21035,6 +21036,7 @@ msgstr "Espace disque pour les pistes (Mo)"
 #: src/multiplayer/RejoinOfferPanel.tsx
 #: src/play/pages/SkirmishPage.tsx
 #: src/widgets/pages/RemoveWidget.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 #, fuzzy
 msgid "Dismiss"
 msgstr "Ignorer"
@@ -22153,6 +22155,10 @@ msgstr "Modifiable, et écrit par l’export. Tout ce que la conversion n’a pa
 #, fuzzy
 msgid "edited"
 msgstr "modifié"
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Edited"
+msgstr ""
 
 #: src/campaign/listing.ts
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -37594,6 +37600,7 @@ msgid "Open arsenal"
 msgstr "Ouvrir l’arsenal"
 
 #: src/widgets/pages/RemoveWidget.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 #, fuzzy
 msgid "Open backup"
 msgstr "Ouvrir la sauvegarde"
@@ -51644,6 +51651,10 @@ msgstr ""
 msgid "The new account's password is copied, not set"
 msgstr "Le mot de passe du nouveau compte est copié, pas défini"
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "The new version gives orders to units, which the installed one does not."
+msgstr ""
+
 #: src/content/gameSourceRows.ts
 #, fuzzy
 msgid "the newest release archive"
@@ -53053,6 +53064,10 @@ msgstr "Celles-ci sont fournies avec le jeu et se jouent comme le jeu lui-même.
 #, fuzzy
 msgid "These costs come from a different build and may be wrong."
 msgstr "Ces coûts proviennent d’une autre version et peuvent être faux."
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "These files have been edited. Updating replaces the changes. A backup keeps them."
+msgstr ""
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -55519,6 +55534,7 @@ msgstr "Essayer {label}"
 #: src/hub/pages/components/AccountControl.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/multiplayer/battle/CompatBattleCard.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 #, fuzzy
 msgid "Try again"
 msgstr "Réessayer"
@@ -56825,6 +56841,7 @@ msgstr ""
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 #, fuzzy
 msgid "Update"
 msgstr "Mettre à jour"
@@ -56839,10 +56856,22 @@ msgstr "Mettre à jour {first}"
 msgid "Update {first} +{others}"
 msgstr "Mettre à jour {first} +{others}"
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Update {name}"
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Update {name}?"
+msgstr ""
+
 #: src/content/pages/components/GameCard.tsx
 #, fuzzy
 msgid "Update {updateVersion}"
 msgstr "Mise à jour {updateVersion}"
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Update anyway"
+msgstr ""
 
 #: src/updater/UpdateBadge.tsx
 #: src/updater/UpdaterProvider.tsx
@@ -56927,6 +56956,10 @@ msgstr "Mettre à jour le widget"
 msgid "Updated"
 msgstr "Mis à jour"
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Updated {name}."
+msgstr ""
+
 #. placeholder {0}: mapinfoResult.path
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -56949,6 +56982,10 @@ msgstr ""
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
 msgid "Updates for this build come from its distributor."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Updating {name}…"
 msgstr ""
 
 #: src/content/pages/StatsPage.tsx

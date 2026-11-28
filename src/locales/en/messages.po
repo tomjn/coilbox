@@ -12491,6 +12491,7 @@ msgstr "Can't damage its own unit"
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/RemoveWidget.tsx
 #: src/widgets/pages/ResetWidgets.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 #: src/workshop/pages/components/CloneActions.tsx
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
 #: src/workshop/pages/components/InPlaceWrite.tsx
@@ -17190,6 +17191,7 @@ msgstr "Disk space for tracks (MB)"
 #: src/multiplayer/RejoinOfferPanel.tsx
 #: src/play/pages/SkirmishPage.tsx
 #: src/widgets/pages/RemoveWidget.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -18115,6 +18117,10 @@ msgstr "Editable, and written by the export. Anything the conversion could not c
 #: src/workshop/pages/components/UnitTextPanel.tsx
 msgid "edited"
 msgstr "edited"
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Edited"
+msgstr "Edited"
 
 #: src/campaign/listing.ts
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -30705,6 +30711,7 @@ msgid "Open arsenal"
 msgstr "Open arsenal"
 
 #: src/widgets/pages/RemoveWidget.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 msgid "Open backup"
 msgstr "Open backup"
 
@@ -42189,6 +42196,10 @@ msgstr "The name this match was sent under did not play or watch it."
 msgid "The new account's password is copied, not set"
 msgstr "The new account's password is copied, not set"
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "The new version gives orders to units, which the installed one does not."
+msgstr "The new version gives orders to units, which the installed one does not."
+
 #: src/content/gameSourceRows.ts
 msgid "the newest release archive"
 msgstr "the newest release archive"
@@ -43334,6 +43345,10 @@ msgstr "These come with the game and play as the game itself. They are listed un
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 msgid "These costs come from a different build and may be wrong."
 msgstr "These costs come from a different build and may be wrong."
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "These files have been edited. Updating replaces the changes. A backup keeps them."
+msgstr "These files have been edited. Updating replaces the changes. A backup keeps them."
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "These files will be public. Anyone can download them from the hub's mirrors."
@@ -45325,6 +45340,7 @@ msgstr "Try {label}"
 #: src/hub/pages/components/AccountControl.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/multiplayer/battle/CompatBattleCard.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 msgid "Try again"
 msgstr "Try again"
 
@@ -46391,6 +46407,7 @@ msgstr "Up to date. Last checked {lastCheckedText}"
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
+#: src/widgets/pages/WidgetUpdate.tsx
 msgid "Update"
 msgstr "Update"
 
@@ -46402,9 +46419,21 @@ msgstr "Update {first}"
 msgid "Update {first} +{others}"
 msgstr "Update {first} +{others}"
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Update {name}"
+msgstr "Update {name}"
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Update {name}?"
+msgstr "Update {name}?"
+
 #: src/content/pages/components/GameCard.tsx
 msgid "Update {updateVersion}"
 msgstr "Update {updateVersion}"
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Update anyway"
+msgstr "Update anyway"
 
 #: src/updater/UpdateBadge.tsx
 #: src/updater/UpdaterProvider.tsx
@@ -46474,6 +46503,10 @@ msgstr "Update widget"
 msgid "Updated"
 msgstr "Updated"
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Updated {name}."
+msgstr "Updated {name}."
+
 #. placeholder {0}: mapinfoResult.path
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Updated <0>{0}</0>"
@@ -46494,6 +46527,10 @@ msgstr "Updates are off in development builds."
 #: src/updater/pages/UpdatesSettingsSection.tsx
 msgid "Updates for this build come from its distributor."
 msgstr "Updates for this build come from its distributor."
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Updating {name}…"
+msgstr "Updating {name}…"
 
 #: src/content/pages/StatsPage.tsx
 msgid "updating…"
