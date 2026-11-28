@@ -13039,6 +13039,14 @@ msgstr "Auto"
 msgid "Auto-join channels"
 msgstr "Kanalen automatisch betreden"
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Auto-update"
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Auto-update {name}"
+msgstr ""
+
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
 msgid "Autohost vote"
@@ -56996,6 +57004,10 @@ msgstr ""
 #, fuzzy
 msgid "Updated <0>{0}</0>"
 msgstr "<0>{0}</0> bijgewerkt"
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Updated automatically on {when}"
+msgstr ""
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #, fuzzy

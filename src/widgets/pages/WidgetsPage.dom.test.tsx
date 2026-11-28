@@ -1034,6 +1034,43 @@ describe("WidgetsPage", () => {
         await screen.findByRole("button", { name: "Update BuildWatch" }),
       );
 
+    const autoSwitch = () =>
+      screen.getByRole("switch", { name: "Auto-update BuildWatch" });
+
+    it("starts with auto-update off, and updates once it is turned on", async () => {
+      updateAnswers.push(done);
+      page();
+      expect(await screen.findByText("Update available")).toBeTruthy();
+      expect(autoSwitch().getAttribute("aria-checked")).toBe("false");
+      expect(updateCalls).toEqual([]);
+      fireEvent.click(autoSwitch());
+      expect(
+        await screen.findByText(/^Updated automatically on /),
+      ).toBeTruthy();
+      expect(autoSwitch().getAttribute("aria-checked")).toBe("true");
+      expect(screen.queryByText("Update available")).toBeNull();
+      expect(updateCalls).toHaveLength(1);
+    });
+
+    it("leaves an edited file with auto-update on for the player to confirm", async () => {
+      build().sha256 = "mine";
+      updateSources((s) => s.map((r) => ({ ...r, autoUpdate: true })));
+      const confirm: WidgetUpdateOutcome = {
+        kind: "confirm",
+        edited: [file],
+        startsOrders: [],
+      };
+      updateAnswers.push(confirm, confirm);
+      page();
+      await waitFor(() => expect(updateCalls).toHaveLength(1));
+      expect(screen.getByText("Edited")).toBeTruthy();
+      expect(screen.queryByText(/^Updated automatically on /)).toBeNull();
+      await update();
+      expect(
+        await screen.findByRole("button", { name: "Update anyway" }),
+      ).toBeTruthy();
+    });
+
     it("offers no update on a widget that is up to date", async () => {
       addresses.clear();
       page();

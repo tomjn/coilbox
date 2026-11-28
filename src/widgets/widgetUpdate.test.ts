@@ -189,6 +189,12 @@ describe("updateWidgetFiles", () => {
     expect(readSources()[0].autoUpdate).toBe(true);
   });
 
+  it("forgets when auto-update last wrote the file, once a press writes it", async () => {
+    updateSources(() => [{ ...record, autoUpdatedAt: 1 }]);
+    await updateWidgetFiles(URL, [record]);
+    expect(readSources()[0]).not.toHaveProperty("autoUpdatedAt");
+  });
+
   it("does not bring back a record dropped while it was updating", async () => {
     updateSources(() => [record]);
     answer = async () => {
