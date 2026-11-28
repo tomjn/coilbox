@@ -4,7 +4,8 @@
  * Each recorded file copy is checked against what its address holds now, when
  * coilbox starts and when the Widgets page opens. Results are held in memory,
  * because the next start asks again. Only the ETag of an unchanged file is
- * kept, on the record.
+ * kept, on the record. An update found for a copy with auto-update on is applied
+ * as soon as its address has answered (issue #5550).
  */
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
@@ -19,6 +20,7 @@ import { errorText } from "@/lib/helpers";
 import { fileKey } from "./widgetFiles";
 import { scanWidgetRoots } from "./widgetRoots";
 import {
+  autoUpdateWidgetFiles,
   readSources,
   updateSources,
   useWidgetSources,
@@ -129,15 +131,36 @@ async function checkRecord(record: WidgetSource) {
   );
 }
 
-/** Check each of `files` that has a record. */
+/** Apply the update found at `url` to those of `files` with auto-update on. An
+ *  update that is not written leaves the check as it was, so the row still
+ *  offers it, and pressing it asks or says why. */
+async function autoUpdate(url: string, files: readonly FileRef[]) {
+  const due = files.some((file) => {
+    const record = recordOf(readSources(), file);
+    return (
+      record?.url === url &&
+      record.autoUpdate &&
+      readCheck(file)?.state === "update"
+    );
+  });
+  if (!due) return;
+  try {
+    await autoUpdateWidgetFiles(url, files);
+  } catch (e) {
+    console.warn(`could not update the widget from ${url}`, e);
+  }
+}
+
+/** Check each of `files` that has a record, and auto-update from each address. */
 export async function checkWidgetUpdates(
   files: readonly FileRef[],
 ): Promise<void> {
   const sources = readSources();
+  const records = files.flatMap((file) => recordOf(sources, file) ?? []);
   await Promise.all(
-    files.flatMap((file) => {
-      const record = recordOf(sources, file);
-      return record ? [checkRecord(record)] : [];
+    [...new Set(records.map((r) => r.url))].map(async (url) => {
+      await Promise.all(records.filter((r) => r.url === url).map(checkRecord));
+      await autoUpdate(url, files);
     }),
   );
 }

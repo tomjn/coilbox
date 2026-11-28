@@ -5,7 +5,8 @@
  * `@updateURL` comment line. Coilbox keeps a record of each such file, made when
  * it adds one or when a scan finds one it has no record of. A file without the
  * header has no record. Updating a widget (issue #5549) writes the file at its
- * address over the recorded copies.
+ * address over the recorded copies, at a press or, with the record's auto-update
+ * switch on (issue #5550), when a check finds an update.
  */
 
 import { useSyncExternalStore } from "react";
@@ -33,6 +34,8 @@ export interface WidgetSource {
   /** From the last answer from the address, if it sent one. */
   etag: string | null;
   autoUpdate: boolean;
+  /** When auto-update wrote the file, if it was the last update of it. */
+  autoUpdatedAt?: number;
 }
 
 function at<T extends WidgetFileRef>(
@@ -62,6 +65,17 @@ export function dropSources(
     (s) => s.root !== root || !paths.includes(s.path),
   );
   return left.length === sources.length ? sources : left;
+}
+
+/** Turn the auto-update switch of the record of `file` on or off. */
+export function switchAutoUpdate(
+  sources: readonly WidgetSource[],
+  { root, path }: WidgetFileRef,
+  autoUpdate: boolean,
+): readonly WidgetSource[] {
+  return sources.map((s) =>
+    s.root === root && s.path === path ? { ...s, autoUpdate } : s,
+  );
 }
 
 /** Whether two lists record the same files, whatever their ETags. */
@@ -145,12 +159,14 @@ export function isEdited(
  * the new file's hash and the address its header now names, with the ETag only
  * while that is the address that sent it. The auto-update switch is as it was,
  * even where a scan has meanwhile read a moved address and started the record
- * again. A record dropped meanwhile stays dropped.
+ * again. A record dropped meanwhile stays dropped. `autoAt` is when, for an
+ * update auto-update made.
  */
 export function noteUpdated(
   sources: readonly WidgetSource[],
   before: readonly WidgetSource[],
   outcome: Extract<WidgetUpdateOutcome, { kind: "updated" }>,
+  autoAt?: number,
 ): readonly WidgetSource[] {
   const { sha256, updateUrl: url, etag } = outcome;
   return sources.map((now) => {
@@ -164,6 +180,7 @@ export function noteUpdated(
       sha256,
       etag: url === had.url ? etag : null,
       autoUpdate: kept.autoUpdate,
+      ...(autoAt !== undefined && { autoUpdatedAt: autoAt }),
     };
   });
 }
@@ -227,6 +244,34 @@ export async function addWidgetFiles(
 /** The last update asked of each address, so the next one waits for it. */
 const updating = new Map<string, Promise<unknown>>();
 
+function queueUpdate(
+  url: string,
+  files: readonly WidgetFileRef[],
+  accept: { edited: boolean; orders: boolean },
+  auto: boolean,
+): Promise<WidgetUpdateOutcome> {
+  const run = async () => {
+    const before = readSources().filter(
+      (s) =>
+        s.url === url && (!auto || s.autoUpdate) && at(files, s.root, s.path),
+    );
+    const outcome = await contentWidgetUpdate({
+      url,
+      copies: before.map(({ root, path, sha256 }) => ({ root, path, sha256 })),
+      acceptEdited: accept.edited,
+      acceptOrders: accept.orders,
+    });
+    if (outcome.kind === "updated") {
+      const autoAt = auto ? Date.now() : undefined;
+      updateSources((s) => noteUpdated(s, before, outcome, autoAt));
+    }
+    return outcome;
+  };
+  const next = (updating.get(url) ?? Promise.resolve()).then(run, run);
+  updating.set(url, next);
+  return next;
+}
+
 /**
  * `content_widget_update` over every one of `files` recorded from `url`,
  * recording what it wrote. With nothing accepted, it answers `confirm` and
@@ -238,22 +283,16 @@ export function updateWidgetFiles(
   files: readonly WidgetFileRef[],
   accept = { edited: false, orders: false },
 ): Promise<WidgetUpdateOutcome> {
-  const run = async () => {
-    const before = readSources().filter(
-      (s) => s.url === url && at(files, s.root, s.path),
-    );
-    const outcome = await contentWidgetUpdate({
-      url,
-      copies: before.map(({ root, path, sha256 }) => ({ root, path, sha256 })),
-      acceptEdited: accept.edited,
-      acceptOrders: accept.orders,
-    });
-    if (outcome.kind === "updated") {
-      updateSources((s) => noteUpdated(s, before, outcome));
-    }
-    return outcome;
-  };
-  const next = (updating.get(url) ?? Promise.resolve()).then(run, run);
-  updating.set(url, next);
-  return next;
+  return queueUpdate(url, files, accept, false);
+}
+
+/**
+ * {@link updateWidgetFiles} over only the copies with auto-update on, accepting
+ * nothing, so a `confirm` answer leaves them for the player.
+ */
+export function autoUpdateWidgetFiles(
+  url: string,
+  files: readonly WidgetFileRef[],
+): Promise<WidgetUpdateOutcome> {
+  return queueUpdate(url, files, { edited: false, orders: false }, true);
 }

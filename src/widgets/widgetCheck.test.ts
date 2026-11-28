@@ -1,9 +1,15 @@
 /**
  * Checking each widget's address for a newer file (issue #5548): what each
- * answer means for each recorded copy.
+ * answer means for each recorded copy, and when auto-update (#5550) applies
+ * what it finds.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { PlayerWidgetFile, WidgetCheckAnswer } from "@/content/bindings";
+import type {
+  PlayerWidgetFile,
+  WidgetCheckAnswer,
+  WidgetUpdateCopy,
+  WidgetUpdateOutcome,
+} from "@/content/bindings";
 import {
   installSettingsStorage,
   memorySettingsStorage,
@@ -17,6 +23,14 @@ let answer: () => Promise<WidgetCheckAnswer>;
 let scanned: PlayerWidgetFile[] = [];
 let roots: { path: string; exists: boolean; valid: boolean }[] = [];
 const scannedRoots: string[] = [];
+type Sent = {
+  url: string;
+  copies: WidgetUpdateCopy[];
+  acceptEdited: boolean;
+  acceptOrders: boolean;
+};
+const sent: Sent[] = [];
+let outcome: () => Promise<WidgetUpdateOutcome>;
 
 vi.mock("@/content/bindings", async () => {
   const actual =
@@ -26,6 +40,10 @@ vi.mock("@/content/bindings", async () => {
     contentWidgetCheck: (args: { url: string; etag: string | null }) => {
       asked.push(args);
       return answer();
+    },
+    contentWidgetUpdate: (args: Sent) => {
+      sent.push(args);
+      return outcome();
     },
     contentPlayerWidgets: async ({ writeDir }: { writeDir: string }) => {
       scannedRoots.push(writeDir);
@@ -95,6 +113,15 @@ beforeEach(() => {
   resetChecks();
   asked.length = 0;
   scannedRoots.length = 0;
+  sent.length = 0;
+  outcome = async () => ({
+    kind: "updated",
+    sha256: "bbb",
+    etag: '"2"',
+    updateUrl: URL,
+    copies: [{ root: "/content", path: PATH }],
+    backups: ["/data/widget-backups/1-radar"],
+  });
   scanned = [];
   roots = [];
   answers({ kind: "notModified" });
@@ -226,6 +253,113 @@ describe("which widgets are asked about", () => {
     // The next check asks afresh.
     await checkWidgetUpdates([file()]);
     expect(asked).toHaveLength(2);
+  });
+});
+
+describe("auto-update", () => {
+  const on = { ...record, autoUpdate: true };
+  const ref = { root: "/content", path: PATH };
+
+  beforeEach(() => answers(fetched("bbb")));
+
+  it("leaves an update alone with the switch off", async () => {
+    updateSources(() => [record]);
+    await checkWidgetUpdates([file()]);
+    expect(sent).toEqual([]);
+    expect(readCheck(file())).toEqual({ state: "update" });
+  });
+
+  it("applies an update with the switch on, accepting nothing, and records when", async () => {
+    vi.useFakeTimers({ now: 1_800_000_000_000 });
+    try {
+      updateSources(() => [on]);
+      await checkWidgetUpdates([file()]);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(sent).toEqual([
+      {
+        url: URL,
+        copies: [{ ...ref, sha256: "aaa" }],
+        acceptEdited: false,
+        acceptOrders: false,
+      },
+    ]);
+    expect(readSources()).toEqual([
+      { ...on, sha256: "bbb", etag: '"2"', autoUpdatedAt: 1_800_000_000_000 },
+    ]);
+    expect(readCheck(file())).toBeNull();
+  });
+
+  it.each([
+    ["the player has edited the file", { edited: [ref], startsOrders: [] }],
+    ["the new file starts giving orders", { edited: [], startsOrders: [ref] }],
+  ])("stops and waits when %s", async (_, why) => {
+    updateSources(() => [on]);
+    outcome = async () => ({ kind: "confirm", ...why });
+    await checkWidgetUpdates([file()]);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({
+      acceptEdited: false,
+      acceptOrders: false,
+    });
+    expect(readSources()).toEqual([on]);
+    expect(readCheck(file())).toEqual({ state: "update" });
+  });
+
+  it.each([
+    { kind: "status", status: 404 },
+    { kind: "unreachable", detail: "dns error" },
+  ] as const)("writes nothing after a check that failed with $kind", async (problem) => {
+    updateSources(() => [on]);
+    answers({ kind: "failed", problem });
+    await checkWidgetUpdates([file()]);
+    expect(sent).toEqual([]);
+    expect(readSources()).toEqual([on]);
+  });
+
+  it("writes nothing for a new file coilbox cannot read", async () => {
+    updateSources(() => [on]);
+    answers(fetched("bbb", { problem: { kind: "noHeader" } }));
+    await checkWidgetUpdates([file()]);
+    expect(sent).toEqual([]);
+  });
+
+  it.each([
+    [
+      "answers failed",
+      async (): Promise<WidgetUpdateOutcome> => ({
+        kind: "failed",
+        problem: { kind: "tooLarge" },
+      }),
+    ],
+    [
+      "throws",
+      async (): Promise<WidgetUpdateOutcome> => {
+        throw new Error("disk full");
+      },
+    ],
+  ])("changes nothing when the update %s", async (_, answered) => {
+    updateSources(() => [on]);
+    outcome = answered;
+    await expect(checkWidgetUpdates([file()])).resolves.toBeUndefined();
+    expect(readSources()).toEqual([on]);
+    expect(readCheck(file())).toEqual({ state: "update" });
+  });
+
+  it("sends only the copies with the switch on", async () => {
+    updateSources(() => [on, second]);
+    await checkWidgetUpdates([file(), file({ root: "/second" })]);
+    expect(sent.map((s) => s.copies)).toEqual([[{ ...ref, sha256: "aaa" }]]);
+  });
+
+  it("applies what the check at launch finds", async () => {
+    updateSources(() => [on]);
+    roots = [{ path: "/content", exists: true, valid: true }];
+    scanned = [file()];
+    await checkWidgetsAtStart();
+    expect(sent).toHaveLength(1);
+    expect(readSources()[0].sha256).toBe("bbb");
   });
 });
 
