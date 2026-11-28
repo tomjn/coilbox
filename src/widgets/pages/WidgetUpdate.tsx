@@ -1,22 +1,31 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { Download, FolderOpen, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
 import {
   contentOpenPath,
   type WidgetFileRef,
   type WidgetUpdateOutcome,
 } from "@/content/bindings";
 import { describeError } from "@/i18n/uiError";
+import { formatDateTime } from "@/lib/format";
 import { checkWidgetUpdates, type WidgetCheck } from "../widgetCheck";
 import { fileKey, fullPath } from "../widgetFiles";
-import { updateWidgetFiles, type WidgetSource } from "../widgetSources";
+import {
+  readSources,
+  switchAutoUpdate,
+  updateSources,
+  updateWidgetFiles,
+  type WidgetSource,
+} from "../widgetSources";
 import { CheckProblem, WidgetUpdateMark } from "./WidgetUpdateMark";
 
 /** What the page remembers of an update, so the player can find the old files. */
@@ -31,7 +40,8 @@ let updates = 0;
 
 /**
  * What a player's widget says about its address: the check (#5548), whether the
- * file has been edited, and the button that updates it (#5549).
+ * file has been edited, the button that updates it (#5549), the auto-update
+ * switch and when that last updated it (#5550).
  */
 export function WidgetUpdate({
   name,
@@ -65,6 +75,60 @@ export function WidgetUpdate({
           files={files}
           onUpdated={onUpdated}
         />
+      )}
+      {record && <AutoUpdate name={name} record={record} files={files} />}
+    </>
+  );
+}
+
+function AutoUpdate({
+  name,
+  record,
+  files,
+}: {
+  name: string;
+  record: WidgetSource;
+  files: readonly WidgetFileRef[];
+}) {
+  const { t } = useLingui();
+  const id = useId();
+  const change = (on: boolean) => {
+    updateSources((s) => switchAutoUpdate(s, record, on));
+    // Turned on, an update already waiting is applied now. The copies sharing
+    // the address are checked with it, as they update together.
+    if (!on) return;
+    void checkWidgetUpdates(
+      files.filter((f) =>
+        readSources().some(
+          (s) => s.url === record.url && s.root === f.root && s.path === f.path,
+        ),
+      ),
+    );
+  };
+  const when =
+    record.autoUpdatedAt === undefined
+      ? null
+      : formatDateTime(record.autoUpdatedAt, {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+  return (
+    <>
+      <div className="flex min-h-6 items-center gap-1.5">
+        <Switch
+          id={id}
+          checked={record.autoUpdate}
+          onCheckedChange={change}
+          aria-label={t`Auto-update ${name}`}
+        />
+        <Label htmlFor={id} className="text-xs text-muted-foreground">
+          <Trans>Auto-update</Trans>
+        </Label>
+      </div>
+      {when && (
+        <span className="w-full text-xs text-muted-foreground">
+          {t`Updated automatically on ${when}`}
+        </span>
       )}
     </>
   );

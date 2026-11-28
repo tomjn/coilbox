@@ -10636,6 +10636,14 @@ msgstr "Auto"
 msgid "Auto-join channels"
 msgstr "Auto-join channels"
 
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Auto-update"
+msgstr "Auto-update"
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Auto-update {name}"
+msgstr "Auto-update {name}"
+
 #: src/multiplayer/battle/VotePanel.tsx
 msgid "Autohost vote"
 msgstr "Autohost vote"
@@ -46511,6 +46519,10 @@ msgstr "Updated {name}."
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Updated <0>{0}</0>"
 msgstr "Updated <0>{0}</0>"
+
+#: src/widgets/pages/WidgetUpdate.tsx
+msgid "Updated automatically on {when}"
+msgstr "Updated automatically on {when}"
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 msgid "Updated the blueprint widget. Its panel opens on its own the first time a match starts."

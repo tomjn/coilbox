@@ -31,6 +31,7 @@ import {
   widgetRows,
 } from "./widgetList";
 import { scanWidgetRoots, widgetRoots } from "./widgetRoots";
+import { useWidgetSources } from "./widgetSources";
 
 /** `info.name_pure` is the modinfo name before unitsync appends the version.
  *  A game that never set it, or left `$VERSION` unsubstituted in its name,
@@ -95,6 +96,17 @@ export function useWidgetList() {
     setWidgets(null);
     void read();
   }, [read]);
+  // Auto-update writes files on its own (issue #5550), so read them again.
+  const autoUpdatedAt = Math.max(
+    0,
+    ...useWidgetSources().map((s) => s.autoUpdatedAt ?? 0),
+  );
+  const seenAutoUpdate = useRef(autoUpdatedAt);
+  useEffect(() => {
+    if (seenAutoUpdate.current === autoUpdatedAt) return;
+    seenAutoUpdate.current = autoUpdatedAt;
+    void read();
+  }, [autoUpdatedAt, read]);
 
   const [games, setGames] = useState<GameHandler[] | null>(null);
   useEffect(() => {
