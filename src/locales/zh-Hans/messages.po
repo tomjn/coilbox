@@ -10971,6 +10971,10 @@ msgstr "添加文件夹"
 msgid "Add friend"
 msgstr "添加好友"
 
+#: src/widgets/pages/AddWidgetDrawer.tsx
+msgid "Add from address"
+msgstr ""
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
 msgid "Add from another project"
@@ -11202,6 +11206,7 @@ msgstr "在此添加、移动、旋转、转换或删除建筑会为此基地创
 #: src/hub/pages/components/HubAddressField.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
+#: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
 msgid "Address"
 msgstr "地址"
@@ -50351,6 +50356,10 @@ msgstr ""
 #, fuzzy
 msgid "The file was made by a newer version of coilbox."
 msgstr "该文件由更新版本的 coilbox 创建。"
+
+#: src/widgets/pages/AddWidgetDrawer.tsx
+msgid "The file's @updateURL line names another address. Paste that one instead: <0>{other}</0>"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

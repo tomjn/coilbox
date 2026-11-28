@@ -19,6 +19,7 @@ import type { GameHandler } from "../widgetList";
 const openDialog = vi.fn();
 const plan = vi.fn();
 const add = vi.fn();
+const fetchWidget = vi.fn();
 const switchAdded = vi.fn();
 const onAdded = vi.fn();
 
@@ -34,6 +35,7 @@ vi.mock("@/content/bindings", async () => {
     contentOpenPath: vi.fn(async () => ({})),
     contentWidgetPlan: (args: unknown) => plan(args),
     contentWidgetAdd: (args: unknown) => add(args),
+    contentWidgetFetch: (args: unknown) => fetchWidget(args),
   };
 });
 
@@ -42,7 +44,9 @@ vi.mock("../widgetSync", () => ({
 }));
 
 const { AddWidgetDrawer } = await import("./AddWidgetDrawer");
-const { readSources } = await import("../widgetSources");
+const { readSources, resetSources, updateSources } = await import(
+  "../widgetSources"
+);
 
 const config = { files: ["{short}.lua"], shape: "nested" } as const;
 const engine: WidgetHandler = {
@@ -112,6 +116,8 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  updateSources(() => []);
+  resetSources();
 });
 
 describe("AddWidgetDrawer", () => {
@@ -281,5 +287,71 @@ describe("AddWidgetDrawer", () => {
         .getByRole("button", { name: "Add widget" })
         .hasAttribute("disabled"),
     ).toBe(true);
+  });
+
+  const paste = (url: string) => {
+    fireEvent.change(screen.getByRole("textbox", { name: "Address" }), {
+      target: { value: url },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add from address" }));
+  };
+  const address = "https://example.com/gui_radar.lua";
+
+  it("plans and adds the file at a pasted address, recording its ETag", async () => {
+    fetchWidget.mockResolvedValue({
+      kind: "fetched",
+      source: "/cache/widget-fetch/gui_radar.lua",
+      sha256: "aaa",
+      etag: '"v1"',
+    });
+    render_();
+    paste(`  ${address} `);
+    await screen.findByText("Radar");
+    expect(fetchWidget).toHaveBeenCalledWith({ url: address });
+    expect(plan).toHaveBeenCalledWith({
+      source: "/cache/widget-fetch/gui_radar.lua",
+    });
+    expect(screen.getByText(address)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+    await screen.findByText("Added to LuaUI/Widgets.");
+    expect(add.mock.calls[0][0].source).toBe(
+      "/cache/widget-fetch/gui_radar.lua",
+    );
+    expect(readSources()).toEqual([
+      {
+        root: "/content",
+        path: "LuaUI/Widgets/gui_radar.lua",
+        url: address,
+        sha256: "aaa",
+        etag: '"v1"',
+        autoUpdate: false,
+      },
+    ]);
+  });
+
+  it("names the address a refused file's header names", async () => {
+    fetchWidget.mockResolvedValue({
+      kind: "otherAddress",
+      updateUrl: "https://example.com/moved.lua",
+    });
+    render_();
+    paste(address);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("https://example.com/moved.lua");
+    expect(plan).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Add widget" })).toBeNull();
+  });
+
+  it.each([
+    [{ kind: "noInfo", detail: "no GetInfo" }, /could not read GetInfo/],
+    [{ kind: "unreachable", detail: "refused" }, /could not reach the address/],
+  ])("says why an address gave no widget: %o", async (problem, message) => {
+    fetchWidget.mockResolvedValue({ kind: "failed", problem });
+    render_();
+    paste(address);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(message);
+    expect(plan).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Add widget" })).toBeNull();
   });
 });

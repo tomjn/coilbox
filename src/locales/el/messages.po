@@ -10972,6 +10972,10 @@ msgstr "Προσθήκη φακέλου"
 msgid "Add friend"
 msgstr "Προσθήκη φίλου"
 
+#: src/widgets/pages/AddWidgetDrawer.tsx
+msgid "Add from address"
+msgstr ""
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
 msgid "Add from another project"
@@ -11203,6 +11207,7 @@ msgstr "Η προσθήκη, μετακίνηση, περιστροφή, μετ�
 #: src/hub/pages/components/HubAddressField.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
+#: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
 msgid "Address"
 msgstr "Διεύθυνση"
@@ -50381,6 +50386,10 @@ msgstr ""
 #, fuzzy
 msgid "The file was made by a newer version of coilbox."
 msgstr "Το αρχείο δημιουργήθηκε από νεότερη έκδοση του coilbox."
+
+#: src/widgets/pages/AddWidgetDrawer.tsx
+msgid "The file's @updateURL line names another address. Paste that one instead: <0>{other}</0>"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

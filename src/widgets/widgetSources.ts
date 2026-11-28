@@ -115,15 +115,24 @@ export function noteScanned(
   return next;
 }
 
+/** What an address sent for a file that is then added. */
+export interface FetchedFrom {
+  url: string;
+  sha256: string;
+  etag: string | null;
+}
+
 /**
  * Record what an add did under `root`. Each file written takes the hash of what
  * was written. The auto-update switch stays on only while the address is the
- * same. Files written without a header, and widgets removed, lose their records.
+ * same. A file holding what `from` sent takes its ETag. Files written without a
+ * header, and widgets removed, lose their records.
  */
 export function noteAdded(
   sources: readonly WidgetSource[],
   root: string,
   { written, removed }: Extract<WidgetAddOutcome, { kind: "added" }>,
+  from?: FetchedFrom,
 ): readonly WidgetSource[] {
   const left = dropSources(sources, root, [
     ...removed,
@@ -136,6 +145,8 @@ export function noteAdded(
       {
         ...fresh(root, path, updateUrl, sha256),
         autoUpdate: had?.url === updateUrl && had.autoUpdate,
+        etag:
+          from?.url === updateUrl && from.sha256 === sha256 ? from.etag : null,
       },
     ];
   });
@@ -230,13 +241,15 @@ export function resetSources() {
   current = null;
 }
 
-/** `content_widget_add`, recording where each file it writes came from. */
+/** `content_widget_add`, recording where each file it writes came from. `from`
+ *  is what the address sent, when the file was fetched from one. */
 export async function addWidgetFiles(
   args: Parameters<typeof contentWidgetAdd>[0],
+  from?: FetchedFrom,
 ): Promise<WidgetAddOutcome> {
   const outcome = await contentWidgetAdd(args);
   if (outcome.kind === "added") {
-    updateSources((s) => noteAdded(s, args.writeDir, outcome));
+    updateSources((s) => noteAdded(s, args.writeDir, outcome, from));
   }
   return outcome;
 }

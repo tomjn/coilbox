@@ -10972,6 +10972,10 @@ msgstr "Lägg till mapp"
 msgid "Add friend"
 msgstr "Lägg till vän"
 
+#: src/widgets/pages/AddWidgetDrawer.tsx
+msgid "Add from address"
+msgstr ""
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
 msgid "Add from another project"
@@ -11203,6 +11207,7 @@ msgstr "Att lägga till, flytta, vrida, konvertera eller radera en byggnad här 
 #: src/hub/pages/components/HubAddressField.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
+#: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
 msgid "Address"
 msgstr "Adress"
@@ -50381,6 +50386,10 @@ msgstr ""
 #, fuzzy
 msgid "The file was made by a newer version of coilbox."
 msgstr "Filen skapades av en nyare version av coilbox."
+
+#: src/widgets/pages/AddWidgetDrawer.tsx
+msgid "The file's @updateURL line names another address. Paste that one instead: <0>{other}</0>"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
