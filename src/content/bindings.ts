@@ -2672,6 +2672,55 @@ export const contentWidgetCheck = defineCommand<
   WidgetCheckAnswer
 >("coilbox-content", "content_widget_check");
 
+/** A recorded widget file an update may write (issue #5549). */
+export interface WidgetUpdateCopy {
+  root: string;
+  path: string;
+  /** The hash on its record. */
+  sha256: string;
+}
+
+export type WidgetFileRef = Pick<WidgetUpdateCopy, "root" | "path">;
+
+export type WidgetUpdateOutcome =
+  /** The address gave nothing coilbox can use. Nothing was written. */
+  | { kind: "failed"; problem: WidgetCheckProblem }
+  /** Nothing was written. Every copy each reason applies to is listed, accepted
+   *  or not. */
+  | {
+      kind: "confirm";
+      /** Files the player has changed, which an update would replace. */
+      edited: WidgetFileRef[];
+      /** Files whose new version gives orders where they do not. */
+      startsOrders: WidgetFileRef[];
+    }
+  | {
+      kind: "updated";
+      /** Of the new file, whose ETag and header these are. */
+      sha256: string;
+      etag: string | null;
+      updateUrl: string;
+      /** The copies that now hold the new file. */
+      copies: WidgetFileRef[];
+      /** One backup folder for each content root written to. */
+      backups: string[];
+    };
+
+/**
+ * Write what `url` holds over `copies`, after copying them into the app's widget
+ * backups. A copy the player has changed, or a new file that starts giving
+ * orders, writes nothing unless accepted.
+ */
+export const contentWidgetUpdate = defineCommand<
+  {
+    url: string;
+    copies: readonly WidgetUpdateCopy[];
+    acceptEdited: boolean;
+    acceptOrders: boolean;
+  },
+  WidgetUpdateOutcome
+>("coilbox-content", "content_widget_update");
+
 /** A widget taken out of the write folder (issue #1288). */
 export interface WidgetRemoved {
   /** Every file deleted, relative to the write folder. */

@@ -18,6 +18,7 @@ import type {
   PlayerWidgetFile,
   PlayerWidgetScan,
   WidgetCheckAnswer,
+  WidgetUpdateOutcome,
 } from "@/content/bindings";
 import {
   installSettingsStorage,
@@ -241,6 +242,15 @@ const widgetStatus = (widget: string) => {
 const addresses = new Map<string, WidgetCheckAnswer>();
 const checkCalls: string[] = [];
 
+/** What each update answers in turn, and every update asked for. */
+const updateAnswers: WidgetUpdateOutcome[] = [];
+const updateCalls: {
+  url: string;
+  copies: { path: string; sha256: string }[];
+  acceptEdited: boolean;
+  acceptOrders: boolean;
+}[] = [];
+
 const removeCalls: { files: string[]; folders: string[] }[] = [];
 vi.mock("@/content/bindings", async () => {
   const actual =
@@ -250,6 +260,12 @@ vi.mock("@/content/bindings", async () => {
     contentWidgetCheck: async ({ url }: { url: string }) => {
       checkCalls.push(url);
       return addresses.get(url) ?? { kind: "notModified" };
+    },
+    contentWidgetUpdate: async (args: (typeof updateCalls)[number]) => {
+      updateCalls.push(args);
+      const next = updateAnswers.shift();
+      if (!next) throw new Error("the disk is full");
+      return next;
     },
     contentWidgetDelete: async (args: {
       files: string[];
@@ -297,6 +313,8 @@ beforeEach(() => {
   resetChecks();
   addresses.clear();
   checkCalls.length = 0;
+  updateAnswers.length = 0;
+  updateCalls.length = 0;
   files.files = new Map([
     ["Metal Factions", { kind: "ready", path: "/x/MF.lua", order: new Map() }],
   ]);
@@ -979,6 +997,158 @@ describe("WidgetsPage", () => {
       first.unmount();
       page();
       await waitFor(() => expect(checkCalls).toHaveLength(2));
+    });
+  });
+
+  describe("updating", () => {
+    const url = "https://example.com/build_watch.lua";
+    const path = "LuaUI/Widgets/gui_build_watch.lua";
+    const file = { root: ROOT, path };
+    const backup = "/data/widget-backups/1-gui_build_watch";
+    const done: WidgetUpdateOutcome = {
+      kind: "updated",
+      sha256: "bbb",
+      etag: null,
+      updateUrl: url,
+      copies: [file],
+      backups: [backup],
+    };
+    const build = () => scan.files[0];
+    beforeEach(() => {
+      build().sha256 = "aaa";
+      updateSources(() => [
+        { ...file, url, sha256: "aaa", etag: null, autoUpdate: false },
+      ]);
+      addresses.set(url, {
+        kind: "fetched",
+        sha256: "bbb",
+        etag: null,
+        problem: null,
+      });
+    });
+    afterEach(() => {
+      build().sha256 = null;
+    });
+    const update = async () =>
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Update BuildWatch" }),
+      );
+
+    it("offers no update on a widget that is up to date", async () => {
+      addresses.clear();
+      page();
+      await waitFor(() => expect(checkCalls).toHaveLength(1));
+      expect(
+        screen.queryByRole("button", { name: "Update BuildWatch" }),
+      ).toBeNull();
+      expect(screen.queryByText("Edited")).toBeNull();
+    });
+
+    it("updates an unedited file at one press and says where the old one went", async () => {
+      updateAnswers.push(done);
+      page();
+      await update();
+      expect(await screen.findByText("Updated BuildWatch.")).toBeTruthy();
+      expect(screen.getByText(backup)).toBeTruthy();
+      expect(updateCalls).toEqual([
+        {
+          url,
+          copies: [{ ...file, sha256: "aaa" }],
+          acceptEdited: false,
+          acceptOrders: false,
+        },
+      ]);
+      expect(screen.queryByText("Update available")).toBeNull();
+      // The list still holds the file as it was read, which is not an edit.
+      expect(screen.queryByText("Edited")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Open backup" }));
+      expect(openPath).toHaveBeenLastCalledWith({ path: backup });
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+      expect(screen.queryByText("Updated BuildWatch.")).toBeNull();
+    });
+
+    it("says a file was edited whether or not it has an update", async () => {
+      build().sha256 = "mine";
+      addresses.clear();
+      page();
+      expect(await screen.findByText("Edited")).toBeTruthy();
+      expect(screen.getAllByText("Edited")).toHaveLength(1);
+    });
+
+    const edited =
+      "These files have been edited. Updating replaces the changes. A backup keeps them.";
+    const orders =
+      "The new version gives orders to units, which the installed one does not.";
+
+    it.each([
+      ["an edited file", [file], [], [edited], [orders]],
+      ["a file that starts giving orders", [], [file], [orders], [edited]],
+      ["both", [file], [file], [edited, orders], []],
+    ])("asks before replacing %s", async (_, editedFiles, startsOrders, said, unsaid) => {
+      updateAnswers.push(
+        { kind: "confirm", edited: editedFiles, startsOrders },
+        done,
+      );
+      page();
+      await update();
+      const confirm = await screen.findByRole("button", {
+        name: "Update anyway",
+      });
+      for (const text of said) expect(screen.getByText(text)).toBeTruthy();
+      for (const text of unsaid) expect(screen.queryByText(text)).toBeNull();
+      expect(updateCalls).toHaveLength(1);
+      fireEvent.click(confirm);
+      expect(await screen.findByText("Updated BuildWatch.")).toBeTruthy();
+      expect(updateCalls[1]).toMatchObject({
+        acceptEdited: editedFiles.length > 0,
+        acceptOrders: startsOrders.length > 0,
+      });
+    });
+
+    it("writes nothing more when the question is cancelled", async () => {
+      updateAnswers.push({ kind: "confirm", edited: [file], startsOrders: [] });
+      page();
+      await update();
+      fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+      expect(screen.queryByText(edited)).toBeNull();
+      expect(updateCalls).toHaveLength(1);
+      expect(screen.getByText("Update available")).toBeTruthy();
+    });
+
+    it("checks again, and says nothing, when there was nothing to write", async () => {
+      updateAnswers.push({ ...done, copies: [], backups: [] });
+      page();
+      await waitFor(() => expect(checkCalls).toHaveLength(1));
+      addresses.clear();
+      await update();
+      await waitFor(() =>
+        expect(screen.queryByText("Update available")).toBeNull(),
+      );
+      expect(checkCalls).toHaveLength(2);
+      expect(screen.queryByText("Updated BuildWatch.")).toBeNull();
+    });
+
+    it("says why the address gave nothing to update to", async () => {
+      updateAnswers.push({ kind: "failed", problem: { kind: "tooLarge" } });
+      page();
+      await update();
+      expect(
+        await screen.findByText(
+          "The file at the address is larger than 512 KiB.",
+        ),
+      ).toBeTruthy();
+      expect(screen.queryByText("Updated BuildWatch.")).toBeNull();
+    });
+
+    it("says why an update could not be written, and tries again", async () => {
+      page();
+      await update();
+      expect((await screen.findByRole("alert")).textContent).toContain(
+        "the disk is full",
+      );
+      updateAnswers.push(done);
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(await screen.findByText("Updated BuildWatch.")).toBeTruthy();
     });
   });
 

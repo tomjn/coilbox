@@ -85,6 +85,7 @@ permissions = [
   "allow-content-widget-plan",
   "allow-content-widget-add",
   "allow-content-widget-check",
+  "allow-content-widget-update",
   "allow-content-widget-delete",
   "allow-content-widget-restore",
   "allow-content-install-3do-conversion",

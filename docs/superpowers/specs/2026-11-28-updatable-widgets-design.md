@@ -67,7 +67,9 @@ Check results are held in memory. Copies with the same address and ETag share on
 - With auto-update on, coilbox applies the update when the check finds it, and says so on the Widgets page.
 - If the file on disk no longer matches the recorded hash, the player has edited it. Coilbox shows that, and the update always needs the player to confirm it, even with auto-update on. The old file goes to a backup first, as replacing a file in `widget_add` does today.
 - If the new file gives orders and the old one did not (`gives_orders`), coilbox says so before updating. Auto-update stops and asks in that case. Beyond All Reason rooms can turn such widgets off.
-- If the new file's header names a different address, the record follows it. This is how an author moves their widget.
+- If the new file's header names a different address, the record follows it. This is how an author moves their widget. The auto-update switch stays as it was.
+
+An update fetches the address again and writes what it gets over every scanned copy recorded from that address, in any content root. It does not use `widget_add`, which names files after what was picked and removes other widgets of the same name. A copy whose record already has the new hash is left alone, and a copy deleted from disk is not brought back. Each content root written to gets its own backup. Without the player's agreement to replace edits or to take a file that starts giving orders, nothing is written and the answer says which copies need it, which is how auto-update knows to stop.
 
 ### Installing from an address
 

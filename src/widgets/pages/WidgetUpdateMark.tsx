@@ -39,13 +39,14 @@ function CheckFailed({ problem }: { problem: WidgetCheckProblem }) {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-96 break-words text-sm">
-        <Reason problem={problem} />
+        <CheckProblem problem={problem} />
       </PopoverContent>
     </Popover>
   );
 }
 
-function Reason({ problem }: { problem: WidgetCheckProblem }) {
+/** Why a widget's address gave nothing coilbox can use, in words. */
+export function CheckProblem({ problem }: { problem: WidgetCheckProblem }) {
   const { t } = useLingui();
   switch (problem.kind) {
     case "unreachable": {
