@@ -99,7 +99,7 @@ fn client() -> Result<reqwest::Client, String> {
 
 /// Read a body, giving up as soon as it is longer than `limit`. None for a body
 /// that is longer.
-async fn read_up_to(
+pub(crate) async fn read_up_to(
     mut response: reqwest::Response,
     limit: u64,
 ) -> Result<Option<Vec<u8>>, reqwest::Error> {

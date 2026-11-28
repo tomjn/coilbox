@@ -173,6 +173,14 @@ pub(crate) fn case_sensitive(dir: &Path) -> bool {
     }
 }
 
+/// A widget file's hash as a record keeps it.
+pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
 /// Read one file. `None` for a file in a subfolder that runs and declares
 /// nothing, because that is a helper a widget includes rather than a widget.
 /// Directly in a widget folder, a handler tries to load every file, so one
@@ -195,12 +203,7 @@ fn read_file(
             let src = String::from_utf8_lossy(&bytes);
             gives_orders = coilbox_springlua::gives_orders(&src);
             update_url = coilbox_springlua::update_url(&src);
-            sha256 = Some(
-                Sha256::digest(&bytes)
-                    .iter()
-                    .map(|b| format!("{b:02x}"))
-                    .collect(),
-            );
+            sha256 = Some(sha256_hex(&bytes));
             coilbox_springlua::SpringLua::new(write_dir)
                 .map_err(|e| e.to_string())
                 .and_then(|lua| lua.widget_info(&src, &rel))
