@@ -7,6 +7,7 @@
  * header has no record.
  */
 
+import { useSyncExternalStore } from "react";
 import {
   contentWidgetAdd,
   type PlayerWidgetFile,
@@ -53,6 +54,20 @@ export function dropSources(
     (s) => s.root !== root || !paths.includes(s.path),
   );
   return left.length === sources.length ? sources : left;
+}
+
+/** Whether two lists record the same files, whatever their ETags. */
+export function sameFiles(
+  a: readonly WidgetSource[],
+  b: readonly WidgetSource[],
+): boolean {
+  return (
+    a.length === b.length &&
+    a.every((s) => {
+      const other = at(b, s.root, s.path);
+      return other?.url === s.url && other.sha256 === s.sha256;
+    })
+  );
 }
 
 /**
@@ -112,6 +127,7 @@ export function noteAdded(
 export const WIDGET_SOURCES_KEY = "widgets.sources";
 
 let current: readonly WidgetSource[] | null = null;
+const listeners = new Set<() => void>();
 
 export function readSources(): readonly WidgetSource[] {
   current ??= readStoredSettingIfInstalled<readonly WidgetSource[]>(
@@ -130,6 +146,18 @@ export function updateSources(
   if (next === prev) return;
   current = next;
   writeStoredSetting(WIDGET_SOURCES_KEY, next);
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useWidgetSources(): readonly WidgetSource[] {
+  return useSyncExternalStore(subscribe, readSources);
 }
 
 /** Forget the records read so far. For tests, which share this module. */

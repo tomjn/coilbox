@@ -14,15 +14,21 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PlayerWidgetFile, PlayerWidgetScan } from "@/content/bindings";
+import type {
+  PlayerWidgetFile,
+  PlayerWidgetScan,
+  WidgetCheckAnswer,
+} from "@/content/bindings";
 import {
   installSettingsStorage,
   memorySettingsStorage,
 } from "@/lib/storedSetting";
 import type { GameWidget } from "../gameWidgets";
 import type { WidgetHandler } from "../handlers";
+import { resetChecks } from "../widgetCheck";
 import { type GameHandler, widgetRows } from "../widgetList";
 import { readSets, resetSets, updateSets } from "../widgetSets";
+import { resetSources, updateSources } from "../widgetSources";
 import type { GameFile } from "../widgetSync";
 
 const engine: WidgetHandler = {
@@ -231,12 +237,20 @@ const widgetStatus = (widget: string) => {
   };
 };
 
+/** What each address answers a check with, and every check made. */
+const addresses = new Map<string, WidgetCheckAnswer>();
+const checkCalls: string[] = [];
+
 const removeCalls: { files: string[]; folders: string[] }[] = [];
 vi.mock("@/content/bindings", async () => {
   const actual =
     await vi.importActual<Record<string, unknown>>("@/content/bindings");
   return {
     ...actual,
+    contentWidgetCheck: async ({ url }: { url: string }) => {
+      checkCalls.push(url);
+      return addresses.get(url) ?? { kind: "notModified" };
+    },
     contentWidgetDelete: async (args: {
       files: string[];
       folders: string[];
@@ -279,6 +293,10 @@ beforeEach(() => {
   shipped.widgets = [];
   installSettingsStorage(memorySettingsStorage());
   resetSets();
+  resetSources();
+  resetChecks();
+  addresses.clear();
+  checkCalls.length = 0;
   files.files = new Map([
     ["Metal Factions", { kind: "ready", path: "/x/MF.lua", order: new Map() }],
   ]);
@@ -868,6 +886,100 @@ describe("WidgetsPage", () => {
     expect([...disk.values()]).toEqual([
       'return {\n\torder = {\n\t\t["Glow"] = 0,\n\t},\n}\n',
     ]);
+  });
+
+  describe("updates", () => {
+    const url = "https://example.com/build_watch.lua";
+    const recorded = () =>
+      updateSources(() => [
+        {
+          root: ROOT,
+          path: "LuaUI/Widgets/gui_build_watch.lua",
+          url,
+          sha256: "aaa",
+          etag: null,
+          autoUpdate: false,
+        },
+      ]);
+    const fetched = (sha256: string): WidgetCheckAnswer => ({
+      kind: "fetched",
+      sha256,
+      etag: null,
+      problem: null,
+    });
+
+    it("marks a widget whose address holds a newer file", async () => {
+      recorded();
+      addresses.set(url, fetched("bbb"));
+      page();
+      expect(await screen.findByText("Update available")).toBeTruthy();
+      expect(screen.getAllByText("Update available")).toHaveLength(1);
+      expect(checkCalls).toEqual([url]);
+    });
+
+    it("says why a check failed only when asked", async () => {
+      recorded();
+      addresses.set(url, {
+        kind: "failed",
+        problem: { kind: "status", status: 404 },
+      });
+      page();
+      const mark = await screen.findByRole("button", {
+        name: "Update check failed",
+      });
+      const reason = "The address answered with HTTP status 404.";
+      expect(screen.queryByText(reason)).toBeNull();
+      fireEvent.click(mark);
+      expect(screen.getByText(reason)).toBeTruthy();
+      expect(screen.queryByText("Update available")).toBeNull();
+    });
+
+    it.each([
+      [
+        { kind: "unreachable", detail: "dns error" },
+        "Coilbox could not reach the address: dns error",
+      ],
+      [{ kind: "tooLarge" }, "The file at the address is larger than 512 KiB."],
+      [{ kind: "notText" }, "The file at the address is not text."],
+      [
+        { kind: "noInfo", detail: "unexpected symbol" },
+        "Coilbox could not read GetInfo() in the file at the address: unexpected symbol",
+      ],
+      [{ kind: "noHeader" }, "The file at the address has no @updateURL line."],
+    ] as const)("words the reason %o", async (problem, reason) => {
+      recorded();
+      addresses.set(url, { kind: "failed", problem });
+      page();
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Update check failed" }),
+      );
+      expect(screen.getByText(reason)).toBeTruthy();
+    });
+
+    it("shows nothing new on a widget that is up to date or has no record", async () => {
+      recorded();
+      addresses.set(url, fetched("aaa"));
+      page();
+      await waitFor(() => expect(checkCalls).toEqual([url]));
+      expect(screen.queryByText("Update available")).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "Update check failed" }),
+      ).toBeNull();
+    });
+
+    it("checks again each time the page opens, not on a redraw", async () => {
+      recorded();
+      const first = page();
+      await waitFor(() => expect(checkCalls).toHaveLength(1));
+      fireEvent.change(
+        screen.getByRole("searchbox", { name: "Search widgets" }),
+        { target: { value: "build" } },
+      );
+      expect(checkCalls).toHaveLength(1);
+      first.unmount();
+      page();
+      await waitFor(() => expect(checkCalls).toHaveLength(2));
+    });
   });
 
   describe("resetting", () => {

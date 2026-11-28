@@ -39,6 +39,7 @@ mod storage;
 mod unit_check;
 mod widget;
 mod widget_add;
+mod widget_check;
 mod widget_remove;
 
 use model::{
@@ -1340,6 +1341,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             player_widgets::content_player_widgets,
             widget_add::content_widget_plan,
             widget_add::content_widget_add,
+            widget_check::content_widget_check,
             widget_remove::content_widget_delete,
             widget_remove::content_widget_restore,
             install3do::content_install_3do_conversion,

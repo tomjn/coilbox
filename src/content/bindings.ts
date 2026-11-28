@@ -2645,6 +2645,33 @@ export const contentWidgetAdd = defineCommand<
   WidgetAddOutcome
 >("coilbox-content", "content_widget_add");
 
+/** Why a widget's address gave nothing coilbox can use (issue #5548). */
+export type WidgetCheckProblem =
+  | { kind: "unreachable"; detail: string }
+  | { kind: "status"; status: number }
+  | { kind: "tooLarge" }
+  | { kind: "notText" }
+  | { kind: "noInfo"; detail: string }
+  | { kind: "noHeader" };
+
+export type WidgetCheckAnswer =
+  | { kind: "notModified" }
+  | {
+      kind: "fetched";
+      /** Of the body's bytes, in hex. */
+      sha256: string;
+      etag: string | null;
+      /** Set when the body is not a widget coilbox could update to. */
+      problem: WidgetCheckProblem | null;
+    }
+  | { kind: "failed"; problem: WidgetCheckProblem };
+
+/** What `url` holds now, asked with `If-None-Match` set to `etag`. */
+export const contentWidgetCheck = defineCommand<
+  { url: string; etag: string | null },
+  WidgetCheckAnswer
+>("coilbox-content", "content_widget_check");
+
 /** A widget taken out of the write folder (issue #1288). */
 export interface WidgetRemoved {
   /** Every file deleted, relative to the write folder. */

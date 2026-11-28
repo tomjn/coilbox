@@ -57,7 +57,9 @@ Coilbox checks when it starts and when the Widgets page opens. It does not poll 
 
 The `version` and `date` fields in `GetInfo()` are not used. Authors set them rarely, and as free text that cannot be compared.
 
-A body that is not a readable widget is not an update. That covers a body that is not text, has no `GetInfo()`, or whose header names a different address. The Widgets page says why the check failed.
+A body that is not a readable widget is not an update. That covers a body that is not UTF-8 text, has no `GetInfo()` the sandbox can read, or has no `@updateURL` header. The check also fails when the body is larger than 512 KiB, the hub's ceiling below, or when the address answers with an error or cannot be reached over `https`. The Widgets page says why the check failed. A header naming a different address is an update.
+
+Check results are held in memory. Copies with the same address and ETag share one request, and each is compared with its own recorded hash. The ETag of a different file is not stored, because the next check would get a 304 and hide the update.
 
 ### Offering and applying updates
 

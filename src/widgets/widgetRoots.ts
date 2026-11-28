@@ -15,7 +15,12 @@ import {
 import { loadContentState } from "@/content/contentState";
 import { errorText } from "@/lib/helpers";
 import { HANDLER_FOLDERS } from "./handlers";
-import { noteScanned, readSources, updateSources } from "./widgetSources";
+import {
+  noteScanned,
+  readSources,
+  sameFiles,
+  updateSources,
+} from "./widgetSources";
 
 /** The roots the engine reads, `primary` first. A root that is not there or
  *  does not validate is left out, as `SPRING_DATADIR` leaves it out. */
@@ -65,8 +70,11 @@ export async function scanWidgetRoots(
   const [first] = scans;
   const files = scans.flatMap((s) => s.files);
   // A record changed while this was reading, by an add or a removal, is newer
-  // than what was read, so the next scan notes these files instead.
-  if (readSources() === before) updateSources((s) => noteScanned(s, files));
+  // than what was read, so the next scan notes these files instead. A check
+  // storing an ETag meanwhile does not count.
+  if (sameFiles(readSources(), before)) {
+    updateSources((s) => noteScanned(s, files));
+  }
   return {
     caseSensitive: first?.caseSensitive ?? false,
     folders: first?.folders ?? [],

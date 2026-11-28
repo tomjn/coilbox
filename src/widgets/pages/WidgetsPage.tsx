@@ -44,6 +44,7 @@ import {
 import { useGameFiles } from "../useGameFiles";
 import { useGameWidgets } from "../useGameWidgets";
 import { useWidgetList } from "../useWidgetList";
+import { useWidgetChecks, type WidgetCheck } from "../widgetCheck";
 import { writeWidgetStates } from "../widgetConfig";
 import { fileKey, fullPath } from "../widgetFiles";
 import {
@@ -74,6 +75,7 @@ import {
 } from "./RemoveWidget";
 import { ResetWidgets } from "./ResetWidgets";
 import { type SettingsTarget, WidgetSettingsDrawer } from "./WidgetSettings";
+import { WidgetUpdateMark } from "./WidgetUpdateMark";
 
 /** The picker's value for the list of every widget file. Not empty, because
  *  the select treats an empty value as nothing picked. */
@@ -102,6 +104,7 @@ export default function WidgetsPage() {
   const game = findGame(list.games, picked);
   const files = useGameFiles(list.configDir, list.games, list.rows);
   const sets = useWidgetSets();
+  const checkOf = useWidgetChecks(list.widgets?.files);
   const [adding, setAdding] = useState(false);
   // Counts the Rescan presses, so the Coilbox widget rows read again with the list.
   const [rescans, setRescans] = useState(0);
@@ -542,6 +545,7 @@ export default function WidgetsPage() {
                       : undefined
                   }
                   switches={userSwitches}
+                  checkOf={checkOf}
                 />
               )
             )}
@@ -843,6 +847,7 @@ function WidgetRows({
   onSettings,
   canSettings,
   renderRemove,
+  checkOf,
 }: {
   rows: readonly WidgetRow[];
   columns: TableColumns;
@@ -861,6 +866,8 @@ function WidgetRows({
   /** The delete button for a row. A row of coilbox's own widget gets one that
    *  removes every file of that widget. */
   renderRemove?: (row: WidgetRow) => ReactNode;
+  /** The update check of a player's widget. Absent for a game's own. */
+  checkOf?: (row: WidgetRow) => WidgetCheck | null;
 }) {
   const { t } = useLingui();
   return (
@@ -882,6 +889,7 @@ function WidgetRows({
                   <Trans>Coilbox</Trans>
                 </Badge>
               )}
+              <WidgetUpdateMark check={checkOf?.(row) ?? null} />
             </div>
             {row.info?.desc && (
               <p className="text-sm text-muted-foreground">{row.info.desc}</p>

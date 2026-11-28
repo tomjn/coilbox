@@ -5,6 +5,7 @@ import { backfillWriteRootId } from "../downloads/writeRoot";
 import { useTrustedHubUrl } from "../hub/config";
 import { useTimedHubGamesRefresh } from "../hub/gameIcons";
 import { useSkirmishDraft } from "../play/drafts";
+import { checkWidgetsAtStart } from "../widgets/widgetCheck";
 import { BundledEngineSetup } from "./BundledEngineSetup";
 import { fetchListsInBackground } from "./backgroundFetch";
 import { contentRescan } from "./bindings";
@@ -124,6 +125,13 @@ export default function ContentStartupProvider({
       setTimeout(fetchLists, 0);
     }
   }, [prefs.autoScanOnStartup, warmUp, fetchLists]);
+
+  const checkedWidgets = useRef(false);
+  useEffect(() => {
+    if (checkedWidgets.current) return;
+    checkedWidgets.current = true;
+    void checkWidgetsAtStart();
+  }, []);
 
   // Back-fill the downloads write root on first run so the download
   // destination works without a trip to Content folders settings. Never overrides

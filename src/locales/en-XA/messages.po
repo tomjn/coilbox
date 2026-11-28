@@ -13943,6 +13943,10 @@ msgstr ""
 msgid "Coilbox could not move the saved password to the new name. Enter the password again."
 msgstr ""
 
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Coilbox could not reach the address: {detail}"
+msgstr ""
+
 #: src/hub/replayExtras/messages.ts
 msgid "Coilbox could not reach the hub. Try again later."
 msgstr ""
@@ -13961,6 +13965,10 @@ msgstr ""
 
 #: src/hub/replaySend/messages.ts
 msgid "Coilbox could not read every build order in this replay, and the hub checks all of them."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Coilbox could not read GetInfo() in the file at the address: {detail}"
 msgstr ""
 
 #: src/content/pages/components/SendReplayToHub.tsx
@@ -40481,6 +40489,10 @@ msgstr ""
 msgid "the 3D map"
 msgstr ""
 
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The address answered with HTTP status {status}."
+msgstr ""
+
 #: src/multiplayer/admin/ServerAddressSection.tsx
 msgid "The addresses the server gives players for the battles they host."
 msgstr ""
@@ -41015,6 +41027,18 @@ msgstr ""
 
 #: src/downloads/failureReason.ts
 msgid "the file"
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address has no @updateURL line."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address is larger than 512 KiB."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address is not text."
 msgstr ""
 
 #: src/hub/upload/messages.ts
@@ -46383,7 +46407,12 @@ msgstr ""
 
 #: src/updater/UpdateBadge.tsx
 #: src/updater/UpdaterProvider.tsx
+#: src/widgets/pages/WidgetUpdateMark.tsx
 msgid "Update available"
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Update check failed"
 msgstr ""
 
 #: src/multiplayer/battle/compatBattle.ts
