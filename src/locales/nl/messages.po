@@ -11189,6 +11189,10 @@ msgstr "Toegevoegd aan {folderList}."
 msgid "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 msgstr "Opgeteld bij leadLimit, vermenigvuldigd met de ruwe ervaring van de vurende eenheid, als leadLimit niet onbeperkt is."
 
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Added to the Coilbox hub."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Added to the team's storage cap while the unit is alive."
@@ -13009,6 +13013,7 @@ msgid "Audio"
 msgstr "Audio"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Author"
@@ -16048,6 +16053,7 @@ msgstr ""
 
 #: src/hub/PublishSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Checking whether you are signed in."
 msgstr "Controleren of je bent ingelogd."
@@ -20769,6 +20775,7 @@ msgstr "Beschrijf het in plaats daarvan"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
@@ -25474,6 +25481,7 @@ msgstr "spellen"
 #: src/content/storageLabels.ts
 #: src/lego/pages/ProjectsPage.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Games"
 msgstr "Spellen"
@@ -27181,6 +27189,7 @@ msgstr "HTML-pagina"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/hub/index.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Hub"
 msgstr "Hub"
@@ -29910,6 +29919,10 @@ msgstr "Bibliotheekwapen {weaponKey}"
 #, fuzzy
 msgid "libwebp refused the picture."
 msgstr "libwebp weigerde de afbeelding."
+
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Licence"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -36122,6 +36135,7 @@ msgid "Not set, the unit never backs up"
 msgstr "Niet ingesteld, de eenheid rijdt nooit achteruit"
 
 #: src/hub/pages/components/AccountControl.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Not signed in"
 msgstr ""
 
@@ -38020,6 +38034,7 @@ msgid "optional; tags the report"
 msgstr "optioneel, voegt een tag toe aan het rapport"
 
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Optional."
 msgstr "Optioneel."
@@ -45322,6 +45337,7 @@ msgstr "Naar elke speler versturen?"
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Send to hub"
 msgstr "Naar hub sturen"
@@ -45419,6 +45435,7 @@ msgstr "Versturen: {game}"
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/ConsoleDrawer.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Sending…"
 msgstr "Versturen…"
@@ -46461,9 +46478,15 @@ msgstr ""
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/hub/upload/messages.ts
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Show on hub"
 msgstr "Tonen op hub"
+
+#. placeholder {0}: row.info?.name || fileName(row.path)
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Show on hub: {0}"
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -50957,6 +50980,10 @@ msgstr "De hub beantwoordde sleutel {index} met een andere sleutel."
 msgid "The hub answered name {index} with a different name."
 msgstr "De hub beantwoordde naam {index} met een andere naam."
 
+#: src/hub/widgetListing.ts
+msgid "The hub could not add it."
+msgstr ""
+
 #: src/hub/api.ts
 #, fuzzy
 msgid "The hub could not answer."
@@ -51131,6 +51158,7 @@ msgstr "De hub heeft nu elke eenheid in je spellen."
 
 #: src/hub/api.ts
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 #, fuzzy
 msgid "The hub refused that request (HTTP {status})."
 msgstr "De hub weigerde dat verzoek (HTTP {status})."
@@ -51195,6 +51223,7 @@ msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr "De hub accepteert het niet zoals het nu is, dus opnieuw proberen helpt niet."
 
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 #, fuzzy
 msgid "The hub would not accept your sign-in. Sign out and back in under Settings > Coilbox hub, then try again."
 msgstr "De hub accepteerde je aanmelding niet. Log uit en weer in bij Instellingen > Coilbox-hub en probeer het opnieuw."
@@ -55133,6 +55162,7 @@ msgstr "Kantelt de romp telkens een beetje weg van het schot als een wapen vuurt
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #: src/profile/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Title"
 msgstr "Titel"
@@ -57577,6 +57607,7 @@ msgstr "Kaart bekijken"
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "View on the hub"
 msgstr "Bekijken op de hub"

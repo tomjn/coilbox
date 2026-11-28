@@ -11188,6 +11188,10 @@ msgstr "Додано до {folderList}."
 msgid "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 msgstr "Додається до leadLimit, помножене на сирий досвід юніта, що стріляє, коли leadLimit не безмежний."
 
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Added to the Coilbox hub."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Added to the team's storage cap while the unit is alive."
@@ -13008,6 +13012,7 @@ msgid "Audio"
 msgstr "Аудіо"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Author"
@@ -16046,6 +16051,7 @@ msgstr ""
 
 #: src/hub/PublishSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Checking whether you are signed in."
 msgstr "Перевірка, чи ви ввійшли."
@@ -20765,6 +20771,7 @@ msgstr "Натомість описати"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
@@ -25466,6 +25473,7 @@ msgstr "ігри"
 #: src/content/storageLabels.ts
 #: src/lego/pages/ProjectsPage.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Games"
 msgstr "Ігри"
@@ -27173,6 +27181,7 @@ msgstr "HTML-сторінка"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/hub/index.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Hub"
 msgstr "Хаб"
@@ -29900,6 +29909,10 @@ msgstr "Зброя з бібліотеки {weaponKey}"
 #, fuzzy
 msgid "libwebp refused the picture."
 msgstr "libwebp відхилила зображення."
+
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Licence"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -36110,6 +36123,7 @@ msgid "Not set, the unit never backs up"
 msgstr "Не задано, юніт ніколи не їде назад"
 
 #: src/hub/pages/components/AccountControl.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Not signed in"
 msgstr ""
 
@@ -38005,6 +38019,7 @@ msgid "optional; tags the report"
 msgstr "необов’язково; позначає звіт"
 
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Optional."
 msgstr "Необов’язково."
@@ -45300,6 +45315,7 @@ msgstr "Надіслати всім гравцям?"
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Send to hub"
 msgstr "Надіслати на хаб"
@@ -45397,6 +45413,7 @@ msgstr "Надсилання: {game}"
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/ConsoleDrawer.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Sending…"
 msgstr "Надсилання…"
@@ -46438,9 +46455,15 @@ msgstr ""
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/hub/upload/messages.ts
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Show on hub"
 msgstr "Показати на хабі"
+
+#. placeholder {0}: row.info?.name || fileName(row.path)
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Show on hub: {0}"
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -50927,6 +50950,10 @@ msgstr "Хаб відповів на ключ {index} іншим ключем."
 msgid "The hub answered name {index} with a different name."
 msgstr "Хаб відповів на назву {index} іншою назвою."
 
+#: src/hub/widgetListing.ts
+msgid "The hub could not add it."
+msgstr ""
+
 #: src/hub/api.ts
 #, fuzzy
 msgid "The hub could not answer."
@@ -51101,6 +51128,7 @@ msgstr "Тепер хаб має кожен юніт у ваших іграх."
 
 #: src/hub/api.ts
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 #, fuzzy
 msgid "The hub refused that request (HTTP {status})."
 msgstr "Хаб відхилив цей запит (HTTP {status})."
@@ -51165,6 +51193,7 @@ msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr "Хаб не прийме це в поточному вигляді, тож повторна спроба не допоможе."
 
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 #, fuzzy
 msgid "The hub would not accept your sign-in. Sign out and back in under Settings > Coilbox hub, then try again."
 msgstr "Хаб не прийняв ваш вхід. Вийдіть і увійдіть знову в розділі «Налаштування > Хаб Coilbox», а потім спробуйте ще раз."
@@ -55102,6 +55131,7 @@ msgstr "Трохи відхиляє корпус від пострілу щор�
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #: src/profile/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Title"
 msgstr "Назва"
@@ -57546,6 +57576,7 @@ msgstr "Переглянути мапу"
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "View on the hub"
 msgstr "Переглянути в хабі"

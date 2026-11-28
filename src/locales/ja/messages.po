@@ -11188,6 +11188,10 @@ msgstr "{folderList} に追加しました。"
 msgid "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 msgstr "leadLimit が無制限でない場合、発射ユニットの経験値の生の値を掛けて leadLimit に加算します。"
 
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Added to the Coilbox hub."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Added to the team's storage cap while the unit is alive."
@@ -13008,6 +13012,7 @@ msgid "Audio"
 msgstr "音声"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Author"
@@ -16046,6 +16051,7 @@ msgstr ""
 
 #: src/hub/PublishSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Checking whether you are signed in."
 msgstr "ログインしているか確認しています。"
@@ -20765,6 +20771,7 @@ msgstr "代わりに説明する"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
@@ -25466,6 +25473,7 @@ msgstr "ゲーム"
 #: src/content/storageLabels.ts
 #: src/lego/pages/ProjectsPage.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Games"
 msgstr "ゲーム"
@@ -27173,6 +27181,7 @@ msgstr "HTML ページ"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/hub/index.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Hub"
 msgstr "ハブ"
@@ -29900,6 +29909,10 @@ msgstr "ライブラリの武器 {weaponKey}"
 #, fuzzy
 msgid "libwebp refused the picture."
 msgstr "libwebp が画像を拒否しました。"
+
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Licence"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -36110,6 +36123,7 @@ msgid "Not set, the unit never backs up"
 msgstr "未設定。ユニットは後退しません"
 
 #: src/hub/pages/components/AccountControl.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Not signed in"
 msgstr ""
 
@@ -38005,6 +38019,7 @@ msgid "optional; tags the report"
 msgstr "任意。レポートにタグを付けます"
 
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Optional."
 msgstr "任意。"
@@ -45300,6 +45315,7 @@ msgstr "すべてのプレイヤーに送信しますか？"
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Send to hub"
 msgstr "ハブに送信"
@@ -45397,6 +45413,7 @@ msgstr "送信中：{game}"
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/ConsoleDrawer.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Sending…"
 msgstr "送信中…"
@@ -46438,9 +46455,15 @@ msgstr ""
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/hub/upload/messages.ts
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Show on hub"
 msgstr "ハブで表示"
+
+#. placeholder {0}: row.info?.name || fileName(row.path)
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Show on hub: {0}"
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -50927,6 +50950,10 @@ msgstr "ハブはキー {index} に別のキーで応答しました。"
 msgid "The hub answered name {index} with a different name."
 msgstr "ハブは名前 {index} に別の名前で応答しました。"
 
+#: src/hub/widgetListing.ts
+msgid "The hub could not add it."
+msgstr ""
+
 #: src/hub/api.ts
 #, fuzzy
 msgid "The hub could not answer."
@@ -51101,6 +51128,7 @@ msgstr "ゲーム内のすべてのユニットが、ハブにそろいました
 
 #: src/hub/api.ts
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 #, fuzzy
 msgid "The hub refused that request (HTTP {status})."
 msgstr "ハブがそのリクエストを拒否しました（HTTP {status}）。"
@@ -51165,6 +51193,7 @@ msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr "ハブはそのままの状態では受け付けないため、再試行しても解決しません。"
 
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 #, fuzzy
 msgid "The hub would not accept your sign-in. Sign out and back in under Settings > Coilbox hub, then try again."
 msgstr "ハブがログインを受け付けませんでした。設定 > Coilbox ハブでログアウトして再度ログインしてから、もう一度お試しください。"
@@ -55102,6 +55131,7 @@ msgstr "武器の発射ごとに本体を射撃方向と反対に少し傾け、
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #: src/profile/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Title"
 msgstr "タイトル"
@@ -57546,6 +57576,7 @@ msgstr "マップを表示"
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "View on the hub"
 msgstr "ハブで表示"

@@ -11,6 +11,7 @@ import {
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { appFileIO } from "@/blueprint/fileIO";
+import { CoilboxGlyph } from "@/components/CoilboxGlyph";
 import { OptionSelect } from "@/components/OptionSelect";
 import { PageHeader } from "@/components/PageHeader";
 import { SlideDrawer } from "@/components/SlideDrawer";
@@ -36,6 +37,7 @@ import { HUB_WIDGET_PARAM } from "@/hub/config";
 import { errorText } from "@/lib/helpers";
 import { notify } from "@/notify/notify";
 import { usePlay } from "@/play/PlayProvider";
+import { isHubEnabled } from "@/profile/profile";
 import { newConfigText } from "../gameHandler";
 import {
   gameWidgetRows,
@@ -77,6 +79,7 @@ import {
   RemoveWidgetButton,
 } from "./RemoveWidget";
 import { ResetWidgets } from "./ResetWidgets";
+import { ShowWidgetOnHub } from "./ShowWidgetOnHub";
 import { type SettingsTarget, WidgetSettingsDrawer } from "./WidgetSettings";
 import {
   UpdatedNotice,
@@ -169,6 +172,8 @@ export default function WidgetsPage() {
   const key = game?.handler ? setKey(game) : null;
   const ownSet = key !== null && !!entry(sets.overrides, key);
   const [settingsFile, setSettingsFile] = useState<string | null>(null);
+  // The row whose "Show on hub" drawer is open.
+  const [hubFile, setHubFile] = useState<string | null>(null);
   const own = useGameWidgets(
     list.enginePath,
     list.widgetDir,
@@ -325,10 +330,13 @@ export default function WidgetsPage() {
   };
 
   const pick = (value: string) => {
+    setHubFile(null);
     setSettingsFile(null);
     setOwnError(null);
     setParams(value === ALL ? {} : { game: value }, { replace: true });
   };
+
+  const hubRow = shown?.find((r) => fileKey(r) === hubFile);
 
   /** What the settings drawer shows, when a row of the picked game is open. */
   const settingsTarget = useMemo((): SettingsTarget | null => {
@@ -362,6 +370,7 @@ export default function WidgetsPage() {
     on: picked === ALL || key !== null,
     settings: !!game?.handler && !!list.configDir,
     remove: !!list.widgetDir && !!list.configDir && !!list.games && !!shown,
+    hub: isHubEnabled() && !!shown?.some((r) => r.updateUrl),
   };
 
   return (
@@ -604,6 +613,9 @@ export default function WidgetsPage() {
                       : undefined
                   }
                   switches={userSwitches}
+                  onHub={
+                    columns.hub ? (row) => setHubFile(fileKey(row)) : undefined
+                  }
                   renderUpdate={(row) => (
                     <WidgetUpdate
                       name={row.info?.name || fileName(row.path)}
@@ -729,6 +741,21 @@ export default function WidgetsPage() {
           </div>
         )}
       </SlideDrawer>
+      <SlideDrawer
+        open={!!hubRow?.updateUrl}
+        title={t`Show on hub`}
+        onClose={() => setHubFile(null)}
+      >
+        {hubRow?.updateUrl && (
+          <ShowWidgetOnHub
+            key={fileKey(hubRow)}
+            row={hubRow}
+            sourceUrl={hubRow.updateUrl}
+            game={game ? (game.versions?.[0] ?? game.game) : null}
+            installed={list.installed}
+          />
+        )}
+      </SlideDrawer>
       <WidgetSettingsDrawer
         target={settingsTarget}
         writeDir={list.configDir}
@@ -821,11 +848,12 @@ function Declared({
 interface TableColumns {
   on: boolean;
   settings: boolean;
+  hub: boolean;
   remove: boolean;
 }
 
-function columnCount({ on, settings, remove }: TableColumns): number {
-  return 3 + Number(on) + Number(settings) + Number(remove);
+function columnCount({ on, settings, hub, remove }: TableColumns): number {
+  return 3 + Number(on) + Number(settings) + Number(hub) + Number(remove);
 }
 
 /** One table for a player's widgets and the game's own, so their columns line
@@ -862,6 +890,13 @@ function WidgetTable({
               <TableHead className="w-0">
                 <span className="sr-only">
                   <Trans>Settings</Trans>
+                </span>
+              </TableHead>
+            )}
+            {columns.hub && (
+              <TableHead className="w-0">
+                <span className="sr-only">
+                  <Trans>Hub</Trans>
                 </span>
               </TableHead>
             )}
@@ -931,6 +966,7 @@ function WidgetRows({
   switches,
   onSettings,
   canSettings,
+  onHub,
   renderRemove,
   renderUpdate,
 }: {
@@ -948,6 +984,9 @@ function WidgetRows({
   /** Present with a recognised game picked. */
   onSettings?: (row: WidgetRow) => void;
   canSettings: (row: WidgetRow) => boolean;
+  /** Opens "Show on hub" for a row with an `@updateURL` header. Absent for a
+   *  game's own. */
+  onHub?: (row: WidgetRow) => void;
   /** The delete button for a row. A row of coilbox's own widget gets one that
    *  removes every file of that widget. */
   renderRemove?: (row: WidgetRow) => ReactNode;
@@ -1034,6 +1073,21 @@ function WidgetRows({
                 >
                   <SlidersHorizontal />
                   <Trans>Settings</Trans>
+                </Button>
+              )}
+            </TableCell>
+          )}
+          {columns.hub && (
+            <TableCell>
+              {onHub && row.updateUrl && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onHub(row)}
+                  aria-label={t`Show on hub: ${row.info?.name || fileName(row.path)}`}
+                >
+                  <CoilboxGlyph size={16} />
+                  <Trans>Show on hub</Trans>
                 </Button>
               )}
             </TableCell>

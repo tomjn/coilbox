@@ -9132,6 +9132,10 @@ msgstr "Added to {folderList}."
 msgid "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 msgstr "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Added to the Coilbox hub."
+msgstr "Added to the Coilbox hub."
+
 #: src/content/unitFieldNotes.ts
 msgid "Added to the team's storage cap while the unit is alive."
 msgstr "Added to the team's storage cap while the unit is alive."
@@ -10613,6 +10617,7 @@ msgid "Audio"
 msgstr "Audio"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 msgid "Author"
 msgstr "Author"
@@ -13106,6 +13111,7 @@ msgstr "Checking whether you are signed in"
 
 #: src/hub/PublishSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Checking whether you are signed in."
 msgstr "Checking whether you are signed in."
 
@@ -16971,6 +16977,7 @@ msgstr "Describe it instead"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 msgid "Description"
@@ -20824,6 +20831,7 @@ msgstr "games"
 #: src/content/storageLabels.ts
 #: src/lego/pages/ProjectsPage.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Games"
 msgstr "Games"
 
@@ -22210,6 +22218,7 @@ msgstr "HTML page"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/hub/index.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 msgid "Hub"
 msgstr "Hub"
 
@@ -24432,6 +24441,10 @@ msgstr "Library weapon {weaponKey}"
 #: src/content/pages/components/UnitModelPanel.tsx
 msgid "libwebp refused the picture."
 msgstr "libwebp refused the picture."
+
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Licence"
+msgstr "Licence"
 
 #: src/workshop/explosionGenerators.ts
 msgid "Lifetime"
@@ -29504,6 +29517,7 @@ msgid "Not set, the unit never backs up"
 msgstr "Not set, the unit never backs up"
 
 #: src/hub/pages/components/AccountControl.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Not signed in"
 msgstr "Not signed in"
 
@@ -31049,6 +31063,7 @@ msgid "optional; tags the report"
 msgstr "optional; tags the report"
 
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Optional."
 msgstr "Optional."
 
@@ -37013,6 +37028,7 @@ msgstr "Send to every player?"
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Send to hub"
 msgstr "Send to hub"
 
@@ -37095,6 +37111,7 @@ msgstr "Sending: {game}"
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/ConsoleDrawer.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Sending…"
 msgstr "Sending…"
 
@@ -37944,8 +37961,14 @@ msgstr "Show notifications"
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/hub/upload/messages.ts
+#: src/widgets/pages/WidgetsPage.tsx
 msgid "Show on hub"
 msgstr "Show on hub"
+
+#. placeholder {0}: row.info?.name || fileName(row.path)
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Show on hub: {0}"
+msgstr "Show on hub: {0}"
 
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "Show on the chart"
@@ -41597,6 +41620,10 @@ msgstr "The hub answered key {index} with a different key."
 msgid "The hub answered name {index} with a different name."
 msgstr "The hub answered name {index} with a different name."
 
+#: src/hub/widgetListing.ts
+msgid "The hub could not add it."
+msgstr "The hub could not add it."
+
 #: src/hub/api.ts
 msgid "The hub could not answer."
 msgstr "The hub could not answer."
@@ -41752,6 +41779,7 @@ msgstr "The hub now has every unit in your games."
 
 #: src/hub/api.ts
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 msgid "The hub refused that request (HTTP {status})."
 msgstr "The hub refused that request (HTTP {status})."
 
@@ -41806,6 +41834,7 @@ msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr "The hub will not accept it as it stands, so trying again will not help."
 
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 msgid "The hub would not accept your sign-in. Sign out and back in under Settings > Coilbox hub, then try again."
 msgstr "The hub would not accept your sign-in. Sign out and back in under Settings > Coilbox hub, then try again."
 
@@ -44995,6 +45024,7 @@ msgstr "Tips the body a little away from the shot each time a weapon fires, and 
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #: src/profile/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Title"
 msgstr "Title"
 
@@ -46997,6 +47027,7 @@ msgstr "View map"
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "View on the hub"
 msgstr "View on the hub"
 

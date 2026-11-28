@@ -9131,6 +9131,10 @@ msgstr ""
 msgid "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 msgstr ""
 
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Added to the Coilbox hub."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Added to the team's storage cap while the unit is alive."
 msgstr ""
@@ -10612,6 +10616,7 @@ msgid "Audio"
 msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 msgid "Author"
 msgstr ""
@@ -13105,6 +13110,7 @@ msgstr ""
 
 #: src/hub/PublishSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Checking whether you are signed in."
 msgstr ""
 
@@ -16970,6 +16976,7 @@ msgstr ""
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 msgid "Description"
@@ -20823,6 +20830,7 @@ msgstr ""
 #: src/content/storageLabels.ts
 #: src/lego/pages/ProjectsPage.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Games"
 msgstr ""
 
@@ -22209,6 +22217,7 @@ msgstr ""
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/hub/index.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 msgid "Hub"
 msgstr ""
 
@@ -24430,6 +24439,10 @@ msgstr ""
 
 #: src/content/pages/components/UnitModelPanel.tsx
 msgid "libwebp refused the picture."
+msgstr ""
+
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Licence"
 msgstr ""
 
 #: src/workshop/explosionGenerators.ts
@@ -29503,6 +29516,7 @@ msgid "Not set, the unit never backs up"
 msgstr ""
 
 #: src/hub/pages/components/AccountControl.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Not signed in"
 msgstr ""
 
@@ -31048,6 +31062,7 @@ msgid "optional; tags the report"
 msgstr ""
 
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Optional."
 msgstr ""
 
@@ -37012,6 +37027,7 @@ msgstr ""
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Send to hub"
 msgstr ""
 
@@ -37094,6 +37110,7 @@ msgstr ""
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/ConsoleDrawer.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Sending…"
 msgstr ""
 
@@ -37943,7 +37960,13 @@ msgstr ""
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/hub/upload/messages.ts
+#: src/widgets/pages/WidgetsPage.tsx
 msgid "Show on hub"
+msgstr ""
+
+#. placeholder {0}: row.info?.name || fileName(row.path)
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Show on hub: {0}"
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
@@ -41596,6 +41619,10 @@ msgstr ""
 msgid "The hub answered name {index} with a different name."
 msgstr ""
 
+#: src/hub/widgetListing.ts
+msgid "The hub could not add it."
+msgstr ""
+
 #: src/hub/api.ts
 msgid "The hub could not answer."
 msgstr ""
@@ -41751,6 +41778,7 @@ msgstr ""
 
 #: src/hub/api.ts
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 msgid "The hub refused that request (HTTP {status})."
 msgstr ""
 
@@ -41805,6 +41833,7 @@ msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr ""
 
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 msgid "The hub would not accept your sign-in. Sign out and back in under Settings > Coilbox hub, then try again."
 msgstr ""
 
@@ -44994,6 +45023,7 @@ msgstr ""
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #: src/profile/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Title"
 msgstr ""
 
@@ -46996,6 +47026,7 @@ msgstr ""
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "View on the hub"
 msgstr ""
 

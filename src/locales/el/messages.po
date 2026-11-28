@@ -11189,6 +11189,10 @@ msgstr "Προστέθηκε στο {folderList}."
 msgid "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 msgstr "Προστίθεται στο leadLimit, πολλαπλασιασμένο με την ακατέργαστη εμπειρία της μονάδας που βάλλει, όταν το leadLimit δεν είναι απεριόριστο."
 
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Added to the Coilbox hub."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Added to the team's storage cap while the unit is alive."
@@ -13009,6 +13013,7 @@ msgid "Audio"
 msgstr "Ήχος"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Author"
@@ -16048,6 +16053,7 @@ msgstr ""
 
 #: src/hub/PublishSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Checking whether you are signed in."
 msgstr "Έλεγχος αν έχετε συνδεθεί."
@@ -20769,6 +20775,7 @@ msgstr "Περιγράψτε το αντί γι’ αυτό"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
@@ -25474,6 +25481,7 @@ msgstr "παιχνίδια"
 #: src/content/storageLabels.ts
 #: src/lego/pages/ProjectsPage.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Games"
 msgstr "Παιχνίδια"
@@ -27181,6 +27189,7 @@ msgstr "Σελίδα HTML"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/hub/index.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Hub"
 msgstr "Hub"
@@ -29910,6 +29919,10 @@ msgstr "Όπλο βιβλιοθήκης {weaponKey}"
 #, fuzzy
 msgid "libwebp refused the picture."
 msgstr "Το libwebp απέρριψε την εικόνα."
+
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Licence"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -36122,6 +36135,7 @@ msgid "Not set, the unit never backs up"
 msgstr "Δεν ορίστηκε, η μονάδα δεν κάνει ποτέ όπισθεν"
 
 #: src/hub/pages/components/AccountControl.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Not signed in"
 msgstr ""
 
@@ -38020,6 +38034,7 @@ msgid "optional; tags the report"
 msgstr "προαιρετικό, προσθέτει ετικέτα στην αναφορά"
 
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Optional."
 msgstr "Προαιρετικό."
@@ -45322,6 +45337,7 @@ msgstr "Αποστολή σε κάθε παίκτη;"
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Send to hub"
 msgstr "Αποστολή στο hub"
@@ -45419,6 +45435,7 @@ msgstr "Αποστολή: {game}"
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/ConsoleDrawer.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Sending…"
 msgstr "Αποστολή…"
@@ -46461,9 +46478,15 @@ msgstr ""
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/hub/upload/messages.ts
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Show on hub"
 msgstr "Εμφάνιση στο hub"
+
+#. placeholder {0}: row.info?.name || fileName(row.path)
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Show on hub: {0}"
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -50957,6 +50980,10 @@ msgstr "Το hub απάντησε στο κλειδί {index} με διαφορ�
 msgid "The hub answered name {index} with a different name."
 msgstr "Το hub απάντησε στο όνομα {index} με διαφορετικό όνομα."
 
+#: src/hub/widgetListing.ts
+msgid "The hub could not add it."
+msgstr ""
+
 #: src/hub/api.ts
 #, fuzzy
 msgid "The hub could not answer."
@@ -51131,6 +51158,7 @@ msgstr "Το hub έχει πλέον κάθε μονάδα των παιχνιδ
 
 #: src/hub/api.ts
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 #, fuzzy
 msgid "The hub refused that request (HTTP {status})."
 msgstr "Το hub απέρριψε το αίτημα (HTTP {status})."
@@ -51195,6 +51223,7 @@ msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr "Το hub δεν θα το δεχτεί ως έχει, οπότε μια νέα προσπάθεια δεν θα βοηθήσει."
 
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 #, fuzzy
 msgid "The hub would not accept your sign-in. Sign out and back in under Settings > Coilbox hub, then try again."
 msgstr "Το hub δεν δέχτηκε τη σύνδεσή σας. Αποσυνδεθείτε και συνδεθείτε ξανά από Ρυθμίσεις > Coilbox hub και δοκιμάστε ξανά."
@@ -55133,6 +55162,7 @@ msgstr "Γέρνει λίγο το σκάφος αντίθετα από τη β�
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #: src/profile/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Title"
 msgstr "Τίτλος"
@@ -57577,6 +57607,7 @@ msgstr "Προβολή χάρτη"
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "View on the hub"
 msgstr "Προβολή στο hub"
