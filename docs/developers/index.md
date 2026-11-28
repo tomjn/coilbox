@@ -42,6 +42,10 @@ Most of the tools here are hidden until you turn them on under Tools in Settings
 
 - [Compatibility mode fixes](compatibility-mode.md). What the generated game does to an old game, why a fix never changes once it ships, and how to add one.
 
+## Widgets
+
+- [Updatable widgets](updatable-widgets.md). Add an `@updateURL` line to a widget for any Recoil game, so players who have it are offered each new version.
+
 ## Tools
 
 - [Browse archives and run Lua](archives.md). Look inside any game or map archive, save a file out of it, and run Lua with the archive loaded.

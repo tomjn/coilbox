@@ -19,6 +19,7 @@ Guides for people who play games through coilbox. To install it, see [Install](.
 
 - [The Library](library.md). Install and update games and maps, download map packs, follow and retry downloads, see how a map is played, read and compare a game's units, choose the folders coilbox reads and saves to, manage engines, and free up space.
 - [Base blueprints](blueprints.md). Draw a layout of buildings, place it in a match with the in-game widget, save a base you built, and share blueprints on the hub.
+- [Add and update widgets](widgets.md). Add a widget from its address or from the hub, update it when its author changes it, and turn on auto-update.
 
 ## Set up
 
