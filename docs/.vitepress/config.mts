@@ -126,6 +126,7 @@ export default defineConfig({
           items: [
             { text: "Games, maps and downloads", link: "/players/library" },
             { text: "Base blueprints", link: "/players/blueprints" },
+            { text: "Add and update widgets", link: "/players/widgets" },
           ],
         },
         {
@@ -228,6 +229,15 @@ export default defineConfig({
             {
               text: "Compatibility mode fixes",
               link: "/developers/compatibility-mode",
+            },
+          ],
+        },
+        {
+          text: "Widgets",
+          items: [
+            {
+              text: "Updatable widgets",
+              link: "/developers/updatable-widgets",
             },
           ],
         },
