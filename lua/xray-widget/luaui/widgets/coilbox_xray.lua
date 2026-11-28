@@ -1,3 +1,4 @@
+-- @updateURL https://gist.githubusercontent.com/tomjn/4275c7ddfeaa80accb6e327d86bfd1ad/raw/coilbox_xray.lua
 function widget:GetInfo()
   return {
     name = "X-Ray Unit Silhouettes",
@@ -11,7 +12,9 @@ end
 
 -- Installed into the content root by coilbox when the player asks. Change it
 -- in the coilbox repository under lua/xray-widget/ and install again, or the
--- next update will overwrite the edit.
+-- next update will overwrite the edit. Copy each change to the gist the
+-- @updateURL line names too, because coilbox offers players the gist's file
+-- as an update.
 --
 -- Each frame the tall features' depth alone is drawn into a texture of the
 -- screen's size, and then every unit the player can see is drawn flat in its

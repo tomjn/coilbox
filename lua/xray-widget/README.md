@@ -4,6 +4,8 @@ A Recoil engine widget, named X-Ray Unit Silhouettes in game, that draws units h
 
 `luaui/` is what gets installed into a content root as `LuaUI/`. This file is not installed.
 
+The widget's `@updateURL` line names its copy in the gist https://gist.github.com/tomjn/4275c7ddfeaa80accb6e327d86bfd1ad, which is also how the hub lists it. Coilbox offers the gist's file to players as an update, so copy every change to the gist as well, keeping the two files identical.
+
 ## What the player gets
 
 - every unit they can see, drawn flat in its team's colour where a tall feature stands between it and the camera
