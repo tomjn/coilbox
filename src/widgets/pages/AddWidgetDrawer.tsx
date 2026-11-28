@@ -163,7 +163,7 @@ export function AddWidgetDrawer({
         return null;
       }
       const { source, sha256, etag } = answer;
-      return { source, from: { url, sha256, etag } };
+      return { source, from: { url: answer.url, sha256, etag } };
     });
 
   const add = async (replace: boolean) => {

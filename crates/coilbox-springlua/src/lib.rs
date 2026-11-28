@@ -28,7 +28,7 @@ pub mod unitscript;
 mod vfs;
 mod widget;
 
-pub use widget::{gives_orders, update_url, WidgetInfo};
+pub use widget::{gist_address, gives_orders, update_url, WidgetInfo};
 
 /// The path the engine would read for a VFS-relative one, spelled as the folder
 /// on disk spells it. Public because installing into a game folder has to write

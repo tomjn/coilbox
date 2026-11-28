@@ -62,6 +62,52 @@ fn problem_of(body: &[u8]) -> Option<Problem> {
     }
 }
 
+/// The address the client asked for, with a proxy that is not there in place of
+/// the network.
+fn address_asked(url: &str) -> String {
+    let port = TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let client = reqwest::Client::builder()
+        .proxy(reqwest::Proxy::all(format!("http://127.0.0.1:{port}")).unwrap())
+        .build()
+        .unwrap();
+    match block_on(check(&client, url, None)) {
+        Answer::Failed {
+            problem: Problem::Unreachable { detail },
+        } => {
+            let (_, rest) = detail.split_once("for url (").unwrap();
+            rest.split_once(')').unwrap().0.to_string()
+        }
+        other => panic!("reached something: {other:?}"),
+    }
+}
+
+#[test]
+fn a_gist_address_is_asked_for_its_raw_file() {
+    let gist = "https://gist.github.com/someone/abc123";
+    for end in ["", "/", "#file-a-lua", "/#file-a-lua", "?x=1"] {
+        assert_eq!(
+            address_asked(&format!("{gist}{end}")),
+            format!("{gist}/raw"),
+            "{end:?}"
+        );
+    }
+}
+
+#[test]
+fn a_raw_address_is_asked_for_as_it_is() {
+    for url in [
+        "https://gist.githubusercontent.com/someone/abc123/raw/a.lua",
+        "https://gist.github.com/someone/abc123/raw",
+        "https://example.com/a.lua?x=1",
+    ] {
+        assert_eq!(address_asked(url), url);
+    }
+}
+
 #[test]
 fn a_304_to_a_stored_etag_is_not_modified() {
     let server = serve(304, "", Vec::new());

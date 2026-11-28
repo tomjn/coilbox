@@ -114,7 +114,8 @@ pub fn gives_orders(src: &str) -> bool {
 /// such as `-- @updateURL https://example.com/widget.lua` (issue #5547). The
 /// line is `--`, optional spaces, `@updateURL`, spaces, one address, and
 /// nothing after it but spaces. Only the first such line counts, and its
-/// address must be `https`. The hub reads the header by the same rule.
+/// address must be `https`. A gist's own address comes back as
+/// [`gist_address`] spells it. The hub reads the header by the same rule.
 pub fn update_url(src: &str) -> Option<String> {
     let src = src.strip_prefix('\u{feff}').unwrap_or(src);
     let address = src.lines().find_map(|line| {
@@ -126,7 +127,22 @@ pub fn update_url(src: &str) -> Option<String> {
     address
         .strip_prefix("https://")
         .is_some_and(|rest| !rest.is_empty())
-        .then(|| address.to_string())
+        .then(|| gist_address(address).unwrap_or_else(|| address.to_string()))
+}
+
+/// `https://gist.github.com/{user}/{id}` when `address` is a gist's own
+/// address, dropping a trailing slash, a query and a `#file-...` anchor (issue
+/// #5564). `None` for any other address, the raw file inside a gist included.
+pub fn gist_address(address: &str) -> Option<String> {
+    let path = address.strip_prefix("https://gist.github.com/")?;
+    let path = path.split(['?', '#']).next()?;
+    let (user, id) = path.strip_suffix('/').unwrap_or(path).split_once('/')?;
+    let user_ok = |b: u8| b.is_ascii_alphanumeric() || b == b'-';
+    (!user.is_empty()
+        && user.bytes().all(user_ok)
+        && !id.is_empty()
+        && id.bytes().all(|b| b.is_ascii_hexdigit()))
+    .then(|| format!("https://gist.github.com/{user}/{id}"))
 }
 
 /// The level of a long bracket opening at `i` (`[[` is 0, `[==[` is 2).
@@ -515,6 +531,43 @@ mod tests {
             update_url(src).as_deref(),
             Some("https://example.com/a.lua")
         );
+    }
+
+    #[test]
+    fn a_gist_address_loses_its_slash_query_and_anchor() {
+        let gist = "https://gist.github.com/some-one/4275c7ddfeaa80accb6e327d86bfd1ad";
+        for end in [
+            "",
+            "/",
+            "#file-a-lua",
+            "/#file-a-lua",
+            "?permalink_comment_id=1",
+            "/?x=1#file-a-lua",
+        ] {
+            let src = format!("-- @updateURL {gist}{end}");
+            assert_eq!(update_url(&src).as_deref(), Some(gist), "{end:?}");
+        }
+    }
+
+    #[test]
+    fn other_addresses_are_not_gist_addresses() {
+        for address in [
+            "https://gist.github.com/someone/abc123/raw",
+            "https://gist.github.com/someone/abc123/raw/a.lua",
+            "https://gist.githubusercontent.com/someone/abc123/raw/a.lua",
+            "https://gist.githubusercontent.com/someone/abc123",
+            "https://gist.github.com/abc123",
+            "https://gist.github.com/someone/",
+            "https://gist.github.com//abc123",
+            "https://gist.github.com/someone/starred",
+            "https://gist.github.com/someone/abc123//",
+            "https://gist.github.com.example.com/someone/abc123",
+            "https://example.com/someone/abc123/?x=1#top",
+        ] {
+            assert_eq!(gist_address(address), None, "{address}");
+            let src = format!("-- @updateURL {address}");
+            assert_eq!(update_url(&src).as_deref(), Some(address));
+        }
     }
 
     #[test]

@@ -4,6 +4,7 @@
 //! Only the address is looked at here. Whether that is an update depends on the
 //! record of each file copy, which `src/widgets/widgetCheck.ts` compares.
 
+use coilbox_springlua::WidgetInfo;
 use picoframe_core::CliResult;
 use serde::Serialize;
 use serde_json::json;
@@ -71,22 +72,33 @@ fn unreachable(error: reqwest::Error) -> Problem {
     Problem::Unreachable { detail }
 }
 
-/// Why `bytes` are not a widget coilbox could update to.
-pub(crate) fn problem(bytes: &[u8]) -> Option<Problem> {
-    let Ok(src) = std::str::from_utf8(bytes) else {
-        return Some(Problem::NotText);
-    };
+/// What the widget in `bytes` says about itself, or why it is not one coilbox
+/// could update to.
+pub(crate) fn read(bytes: &[u8]) -> Result<WidgetInfo, Problem> {
+    let src = std::str::from_utf8(bytes).map_err(|_| Problem::NotText)?;
     // A fetched body has no files beside it to read.
     let info = coilbox_springlua::SpringLua::new(std::env::temp_dir())
         .map_err(|e| e.to_string())
         .and_then(|lua| lua.widget_info(src, "widget"))
-        .and_then(|info| info.ok_or_else(|| "the file defines no GetInfo function".to_string()));
-    if let Err(detail) = info {
-        return Some(Problem::NoInfo { detail });
-    }
+        .and_then(|info| info.ok_or_else(|| "the file defines no GetInfo function".to_string()))
+        .map_err(|detail| Problem::NoInfo { detail })?;
     coilbox_springlua::update_url(src)
-        .is_none()
-        .then_some(Problem::NoHeader)
+        .map(|_| info)
+        .ok_or(Problem::NoHeader)
+}
+
+/// Why `bytes` are not a widget coilbox could update to.
+pub(crate) fn problem(bytes: &[u8]) -> Option<Problem> {
+    read(bytes).err()
+}
+
+/// What to ask for the widget at `url`. A gist's own address is a web page, and
+/// `/raw` under it redirects to the gist's current file.
+fn request_url(url: &str) -> String {
+    match coilbox_springlua::gist_address(url) {
+        Some(gist) => format!("{gist}/raw"),
+        None => url.to_string(),
+    }
 }
 
 /// What an address sent.
@@ -98,14 +110,14 @@ pub(crate) enum Response {
     },
 }
 
-/// Get `url`, with `If-None-Match` set to `etag` when there is one, taking no
-/// more than [`BODY_LIMIT`].
+/// Get the widget at `url`, with `If-None-Match` set to `etag` when there is
+/// one, taking no more than [`BODY_LIMIT`].
 pub(crate) async fn fetch(
     client: &reqwest::Client,
     url: &str,
     etag: Option<&str>,
 ) -> Result<Response, Problem> {
-    let mut request = client.get(url);
+    let mut request = client.get(request_url(url));
     if let Some(etag) = etag {
         request = request.header(reqwest::header::IF_NONE_MATCH, etag);
     }

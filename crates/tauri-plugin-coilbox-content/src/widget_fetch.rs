@@ -6,6 +6,7 @@
 //! file from disk ([`widget_add`](crate::widget_add)). Only the last file
 //! fetched is kept.
 
+use coilbox_springlua::gist_address;
 use picoframe_core::CliResult;
 use serde::Serialize;
 use serde_json::json;
@@ -13,7 +14,7 @@ use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Runtime};
 
 use crate::player_widgets::sha256_hex;
-use crate::widget_check::{client, fetch, problem, Problem, Response};
+use crate::widget_check::{client, fetch, read, Problem, Response};
 
 /// Under the app cache dir.
 const FOLDER: &str = "widget-fetch";
@@ -26,6 +27,8 @@ const NAME_MAX: usize = 255;
 pub enum Answer {
     #[serde(rename_all = "camelCase")]
     Fetched {
+        /// The address as the file's header names it.
+        url: String,
         /// The file written, to plan and add.
         source: String,
         sha256: String,
@@ -67,8 +70,8 @@ fn percent_decoded(text: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-/// What to call the file at `url`: the last part of its path, made safe to be a
-/// file name and ending `.lua`, or `widget.lua` when nothing is left of it.
+/// What to call the file at `url`: the last part of its path as [`lua_name`]
+/// spells it.
 fn file_name(url: &str) -> String {
     let last = reqwest::Url::parse(url)
         .ok()
@@ -78,7 +81,13 @@ fn file_name(url: &str) -> String {
                 .map(percent_decoded)
         })
         .unwrap_or_default();
-    let safe: String = last
+    lua_name(&last)
+}
+
+/// `wanted` made safe to be a file name and ending `.lua`, or `widget.lua` when
+/// nothing is left of it.
+fn lua_name(wanted: &str) -> String {
+    let safe: String = wanted
         .chars()
         .map(|c| {
             if c.is_control() || r#"/\:*?"<>|"#.contains(c) {
@@ -107,9 +116,17 @@ fn file_name(url: &str) -> String {
 /// Check the body `url` sent and, when it is that address's widget, write it to
 /// `dir`, which is emptied first.
 fn receive(url: &str, bytes: &[u8], etag: Option<String>, dir: &Path) -> Result<Answer, String> {
-    if let Some(problem) = problem(bytes) {
-        return Ok(Answer::Failed { problem });
-    }
+    let info = match read(bytes) {
+        Ok(info) => info,
+        Err(problem) => return Ok(Answer::Failed { problem }),
+    };
+    let gist = gist_address(url);
+    // A gist's address names no file, so the widget's own name does.
+    let name = match (&gist, &info.name) {
+        (Some(_), Some(name)) => lua_name(name),
+        _ => file_name(url),
+    };
+    let url = gist.unwrap_or_else(|| url.to_string());
     let Some(update_url) = coilbox_springlua::update_url(&String::from_utf8_lossy(bytes)) else {
         return Ok(Answer::Failed {
             problem: Problem::NoHeader,
@@ -125,9 +142,10 @@ fn receive(url: &str, bytes: &[u8], etag: Option<String>, dir: &Path) -> Result<
         _ => {}
     }
     std::fs::create_dir_all(dir).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
-    let at = dir.join(file_name(url));
+    let at = dir.join(name);
     std::fs::write(&at, bytes).map_err(|e| format!("could not write {}: {e}", at.display()))?;
     Ok(Answer::Fetched {
+        url,
         source: at.to_string_lossy().into_owned(),
         sha256: sha256_hex(bytes),
         etag,
