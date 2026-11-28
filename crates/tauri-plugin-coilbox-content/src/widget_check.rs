@@ -92,13 +92,10 @@ pub(crate) fn problem(bytes: &[u8]) -> Option<Problem> {
     read(bytes).err()
 }
 
-/// What to ask for the widget at `url`. A gist's own address is a web page, and
-/// `/raw` under it redirects to the gist's current file.
+/// What to ask for the widget at `url`. A gist's own address and a GitHub file
+/// page are web pages, with a `/raw` address that redirects to the file.
 fn request_url(url: &str) -> String {
-    match coilbox_springlua::gist_address(url) {
-        Some(gist) => format!("{gist}/raw"),
-        None => url.to_string(),
-    }
+    coilbox_springlua::widget_page(url).map_or_else(|| url.to_string(), |page| page.raw)
 }
 
 /// What an address sent.

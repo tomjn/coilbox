@@ -2670,8 +2670,8 @@ export type WidgetCheckAnswer =
 export type WidgetFetchAnswer =
   | {
       kind: "fetched";
-      /** The address as the file's header names it. A gist address pasted with
-       *  a trailing slash, query or anchor loses them. */
+      /** The address as the file's header names it. A gist address or GitHub
+       *  file page pasted with a query or anchor loses it. */
       url: string;
       /** The file written, to plan and add. */
       source: string;

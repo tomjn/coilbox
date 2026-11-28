@@ -6,7 +6,7 @@
 //! file from disk ([`widget_add`](crate::widget_add)). Only the last file
 //! fetched is kept.
 
-use coilbox_springlua::gist_address;
+use coilbox_springlua::widget_page;
 use picoframe_core::CliResult;
 use serde::Serialize;
 use serde_json::json;
@@ -120,13 +120,13 @@ fn receive(url: &str, bytes: &[u8], etag: Option<String>, dir: &Path) -> Result<
         Ok(info) => info,
         Err(problem) => return Ok(Answer::Failed { problem }),
     };
-    let gist = gist_address(url);
+    let page = widget_page(url);
     // A gist's address names no file, so the widget's own name does.
-    let name = match (&gist, &info.name) {
-        (Some(_), Some(name)) => lua_name(name),
+    let name = match (&page, &info.name) {
+        (Some(page), Some(name)) if !page.names_file => lua_name(name),
         _ => file_name(url),
     };
-    let url = gist.unwrap_or_else(|| url.to_string());
+    let url = page.map_or_else(|| url.to_string(), |page| page.address);
     let Some(update_url) = coilbox_springlua::update_url(&String::from_utf8_lossy(bytes)) else {
         return Ok(Answer::Failed {
             problem: Problem::NoHeader,

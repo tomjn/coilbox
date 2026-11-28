@@ -98,10 +98,23 @@ fn a_gist_address_is_asked_for_its_raw_file() {
 }
 
 #[test]
+fn a_github_file_page_is_asked_for_its_raw_file() {
+    let page = "https://github.com/someone/widgets/blob/main/luaui/a.lua";
+    for end in ["", "?plain=1", "#L10-L20"] {
+        assert_eq!(
+            address_asked(&format!("{page}{end}")),
+            "https://github.com/someone/widgets/raw/main/luaui/a.lua",
+            "{end:?}"
+        );
+    }
+}
+
+#[test]
 fn a_raw_address_is_asked_for_as_it_is() {
     for url in [
         "https://gist.githubusercontent.com/someone/abc123/raw/a.lua",
         "https://gist.github.com/someone/abc123/raw",
+        "https://github.com/someone/widgets/raw/main/a.lua",
         "https://example.com/a.lua?x=1",
     ] {
         assert_eq!(address_asked(url), url);

@@ -108,6 +108,46 @@ fn a_gist_address_refuses_a_header_naming_the_raw_file() {
 }
 
 #[test]
+fn a_github_file_page_takes_the_file_whose_header_names_it() {
+    let page = "https://github.com/someone/widgets/blob/main/unit_ranges.lua";
+    for end in ["", "?plain=1", "#L10"] {
+        for header in [page.to_string(), format!("{page}{end}")] {
+            let tmp = tempfile::tempdir().unwrap();
+            let body = widget(&header);
+            assert_eq!(
+                receive(&format!("{page}{end}"), &body, None, tmp.path()).unwrap(),
+                Answer::Fetched {
+                    url: page.to_string(),
+                    source: tmp
+                        .path()
+                        .join("unit_ranges.lua")
+                        .to_string_lossy()
+                        .into_owned(),
+                    sha256: sha256_hex(&body),
+                    etag: None,
+                },
+                "{end:?} {header}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_github_file_page_refuses_a_header_naming_the_raw_file() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("widget-fetch");
+    let page = "https://github.com/someone/widgets/blob/main/a.lua";
+    let raw = "https://raw.githubusercontent.com/someone/widgets/main/a.lua";
+    assert_eq!(
+        receive(page, &widget(raw), None, &dir).unwrap(),
+        Answer::OtherAddress {
+            update_url: raw.to_string()
+        }
+    );
+    assert!(!dir.exists());
+}
+
+#[test]
 fn a_body_that_is_not_a_widget_is_refused() {
     let tmp = tempfile::tempdir().unwrap();
     let dir = tmp.path().join("widget-fetch");

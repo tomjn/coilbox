@@ -114,8 +114,8 @@ pub fn gives_orders(src: &str) -> bool {
 /// such as `-- @updateURL https://example.com/widget.lua` (issue #5547). The
 /// line is `--`, optional spaces, `@updateURL`, spaces, one address, and
 /// nothing after it but spaces. Only the first such line counts, and its
-/// address must be `https`. A gist's own address comes back as
-/// [`gist_address`] spells it. The hub reads the header by the same rule.
+/// address must be `https`. The address of a [`widget_page`] comes back as that
+/// spells it. The hub reads the header by the same rule.
 pub fn update_url(src: &str) -> Option<String> {
     let src = src.strip_prefix('\u{feff}').unwrap_or(src);
     let address = src.lines().find_map(|line| {
@@ -127,22 +127,68 @@ pub fn update_url(src: &str) -> Option<String> {
     address
         .strip_prefix("https://")
         .is_some_and(|rest| !rest.is_empty())
-        .then(|| gist_address(address).unwrap_or_else(|| address.to_string()))
+        .then(|| widget_page(address).map_or_else(|| address.to_string(), |p| p.address))
 }
 
-/// `https://gist.github.com/{user}/{id}` when `address` is a gist's own
-/// address, dropping a trailing slash, a query and a `#file-...` anchor (issue
-/// #5564). `None` for any other address, the raw file inside a gist included.
-pub fn gist_address(address: &str) -> Option<String> {
+/// A web page that stands for a widget file (issue #5564).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WidgetPage {
+    /// The address as it is kept and compared.
+    pub address: String,
+    /// Where its file is read from.
+    pub raw: String,
+    /// Whether the address ends in the file's name, which a gist's does not.
+    pub names_file: bool,
+}
+
+/// `address` as a [`WidgetPage`], when it is a gist's own address,
+/// `https://gist.github.com/{user}/{id}`, or a GitHub file page,
+/// `https://github.com/{owner}/{repo}/blob/{ref}/{path}`. A query and an anchor
+/// are dropped, and so is a gist's trailing slash. `None` for any other
+/// address, raw file addresses included.
+pub fn widget_page(address: &str) -> Option<WidgetPage> {
+    let kept = address.split(['?', '#']).next()?;
+    gist_page(kept).or_else(|| github_file_page(kept))
+}
+
+fn gist_page(address: &str) -> Option<WidgetPage> {
     let path = address.strip_prefix("https://gist.github.com/")?;
-    let path = path.split(['?', '#']).next()?;
     let (user, id) = path.strip_suffix('/').unwrap_or(path).split_once('/')?;
     let user_ok = |b: u8| b.is_ascii_alphanumeric() || b == b'-';
-    (!user.is_empty()
-        && user.bytes().all(user_ok)
-        && !id.is_empty()
-        && id.bytes().all(|b| b.is_ascii_hexdigit()))
-    .then(|| format!("https://gist.github.com/{user}/{id}"))
+    if user.is_empty()
+        || !user.bytes().all(user_ok)
+        || id.is_empty()
+        || !id.bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        return None;
+    }
+    let address = format!("https://gist.github.com/{user}/{id}");
+    Some(WidgetPage {
+        raw: format!("{address}/raw"),
+        address,
+        names_file: false,
+    })
+}
+
+fn github_file_page(address: &str) -> Option<WidgetPage> {
+    let path = address.strip_prefix("https://github.com/")?;
+    let mut parts = path.splitn(4, '/');
+    let (owner, repo) = (parts.next()?, parts.next()?);
+    if parts.next()? != "blob" {
+        return None;
+    }
+    // The ref and the path under it. A ref may hold slashes, so where one ends
+    // and the other starts is left to GitHub.
+    let file = parts.next()?;
+    let segments: Vec<&str> = file.split('/').collect();
+    if owner.is_empty() || repo.is_empty() || segments.len() < 2 || segments.contains(&"") {
+        return None;
+    }
+    Some(WidgetPage {
+        address: address.to_string(),
+        raw: format!("https://github.com/{owner}/{repo}/raw/{file}"),
+        names_file: true,
+    })
 }
 
 /// The level of a long bracket opening at `i` (`[[` is 0, `[==[` is 2).
@@ -550,7 +596,26 @@ mod tests {
     }
 
     #[test]
-    fn other_addresses_are_not_gist_addresses() {
+    fn a_github_file_page_loses_its_query_and_anchor() {
+        // The owner is `blob`, which only the third part may be matched as.
+        let page = "https://github.com/blob/widgets/blob/main/luaui/a.lua";
+        for end in ["", "?plain=1", "#L10", "#L10-L20", "?plain=1#L10"] {
+            let src = format!("-- @updateURL {page}{end}");
+            assert_eq!(update_url(&src).as_deref(), Some(page), "{end:?}");
+            assert_eq!(
+                widget_page(&format!("{page}{end}")),
+                Some(WidgetPage {
+                    address: page.to_string(),
+                    raw: "https://github.com/blob/widgets/raw/main/luaui/a.lua".to_string(),
+                    names_file: true,
+                }),
+                "{end:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn other_addresses_are_not_widget_pages() {
         for address in [
             "https://gist.github.com/someone/abc123/raw",
             "https://gist.github.com/someone/abc123/raw/a.lua",
@@ -563,8 +628,17 @@ mod tests {
             "https://gist.github.com/someone/abc123//",
             "https://gist.github.com.example.com/someone/abc123",
             "https://example.com/someone/abc123/?x=1#top",
+            "https://github.com/someone/widgets",
+            "https://github.com/someone/widgets/raw/main/a.lua",
+            "https://github.com/someone/widgets/tree/main/luaui",
+            "https://github.com/someone/widgets/blob/main",
+            "https://github.com/someone/widgets/blob/main/",
+            "https://github.com/someone/widgets/blob/main/luaui/",
+            "https://github.com//widgets/blob/main/a.lua",
+            "https://raw.githubusercontent.com/someone/widgets/main/a.lua",
+            "https://github.com.example.com/someone/widgets/blob/main/a.lua",
         ] {
-            assert_eq!(gist_address(address), None, "{address}");
+            assert_eq!(widget_page(address), None, "{address}");
             let src = format!("-- @updateURL {address}");
             assert_eq!(update_url(&src).as_deref(), Some(address));
         }

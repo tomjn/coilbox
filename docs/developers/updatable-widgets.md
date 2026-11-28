@@ -54,13 +54,13 @@ The raw address of a file in a gist also works, with no revision in it, such as 
 
 Anywhere else, give the address of the raw file, not of a web page about it, and make sure it always serves the latest version. If the address has a commit or revision in it, it serves that version forever and players never see an update.
 
-For a file in a GitHub repository, use the raw address on a branch:
+For a file in a GitHub repository, give the address of the file's page on a branch, the one in your browser's address bar when you look at it:
 
 ```lua
--- @updateURL https://raw.githubusercontent.com/someone/widgets/main/unit_ranges.lua
+-- @updateURL https://github.com/someone/widgets/blob/main/unit_ranges.lua
 ```
 
-Do not use an address with a commit hash in place of `main`, and do not use the `github.com/.../blob/...` address, which is a web page.
+A `?` query or a `#L...` ending, which GitHub adds when you pick lines, makes no difference. The raw address, `https://raw.githubusercontent.com/someone/widgets/main/unit_ranges.lua`, also works. Do not use an address with a commit hash in place of `main`.
 
 Any other `https` host works too, as long as the address serves the file itself.
 

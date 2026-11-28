@@ -9,7 +9,7 @@ Some widget authors publish their widget at an address and keep it up to date th
 3. Press Add from address.
 4. Check which games it is for, then press Add widget.
 
-The address must start with `https://`. It is either a gist's own address, such as `https://gist.github.com/someone/abc123`, or one that points at the widget's `.lua` file itself. Widget authors give it on their page, or in the first line of the file.
+The address must start with `https://`. It can be a gist's own address, such as `https://gist.github.com/someone/abc123`, the GitHub page of the widget's file, such as `https://github.com/someone/widgets/blob/main/unit_ranges.lua`, or an address that points at the `.lua` file itself. Widget authors give it on their page, or in the first line of the file.
 
 If the file names a different address, coilbox does not add it and shows the address the file names. Paste that one instead. It is where the author keeps the latest version.
 
