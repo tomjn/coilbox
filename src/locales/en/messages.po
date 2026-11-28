@@ -12226,6 +12226,10 @@ msgstr "By"
 msgid "by {author}"
 msgstr "by {author}"
 
+#: src/widgets/pages/HubWidgetListing.tsx
+msgid "By {author}"
+msgstr "By {author}"
+
 #: src/hub/pages/BrowsePage.tsx
 msgid "by {authorName}"
 msgstr "by {authorName}"
@@ -13736,6 +13740,10 @@ msgstr "Close model view"
 #: src/multiplayer/ConsoleDrawer.tsx
 msgid "Close protocol console"
 msgstr "Close protocol console"
+
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Close the Add a widget panel, then open this link again."
+msgstr "Close the Add a widget panel, then open this link again."
 
 #: src/multiplayer/DebriefingDrawer.tsx
 msgid "Close the match result"
@@ -22332,6 +22340,7 @@ msgid "Ignore list"
 msgstr "Ignore list"
 
 #: src/deeplink/DeepLinkHandler.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 msgid "Ignored a coilbox link"
 msgstr "Ignored a coilbox link"
 
@@ -44836,6 +44845,10 @@ msgstr "This was made by a newer version of coilbox. Update coilbox to open it."
 #: src/widgets/pages/WidgetSettings.tsx
 msgid "This widget has no saved settings."
 msgstr "This widget has no saved settings."
+
+#: src/hub/api.ts
+msgid "This widget is no longer on the hub."
+msgstr "This widget is no longer on the hub."
 
 #: src/conquest/pages/components/ThreatLevelSelect.tsx
 msgid "Threat level"

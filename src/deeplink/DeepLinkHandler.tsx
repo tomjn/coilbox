@@ -36,6 +36,8 @@ import {
 import {
   hubItemIdFromUrl,
   hubItemRoute,
+  hubWidgetIdFromUrl,
+  hubWidgetRoute,
   isHubItemPageReachable,
   isHubOrigin,
   useTrustedHubUrl,
@@ -104,6 +106,11 @@ import {
  * no confirmation before it: the page is the confirmation. `hubItemIdFromUrl`
  * only reads an id out of that one path shape, so every other hub address, its
  * gallery, its API, its home page, still takes the fetch flow above.
+ *
+ * A widget listing's address on that hub is not a fetch either (issue #5552).
+ * It opens the Widgets page's Add a widget drawer, which shows the listing and
+ * the address the widget comes from, and contacts that address only when the
+ * player asks it to.
  *
  * A game or map archive the player has as a file comes through here too. It
  * arrives three ways: dropped on the window, opened with coilbox on macOS, which
@@ -578,6 +585,12 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
       // and confirm again. No request is made before the user agrees.
       if (result.source.type === "url") {
         const { url } = result.source;
+        // A widget listing is not a container. The Widgets page reads it.
+        const hubWidgetId = hubWidgetIdFromUrl(url, trustedHubUrl);
+        if (hubWidgetId) {
+          navigate(hubWidgetRoute(hubWidgetId));
+          return;
+        }
         // An item's share page on the configured hub: open the page coilbox has
         // for it, which says what it is and offers to import it there. When that
         // page is switched off the route would send the player home, so the

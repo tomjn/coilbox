@@ -14985,6 +14985,10 @@ msgstr "Av"
 msgid "by {author}"
 msgstr "av {author}"
 
+#: src/widgets/pages/HubWidgetListing.tsx
+msgid "By {author}"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "by {authorName}"
@@ -16809,6 +16813,10 @@ msgstr "Stäng modellvyn"
 #, fuzzy
 msgid "Close protocol console"
 msgstr "Stäng protokollkonsolen"
+
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Close the Add a widget panel, then open this link again."
+msgstr ""
 
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
@@ -27331,6 +27339,7 @@ msgid "Ignore list"
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Ignored a coilbox link"
 msgstr "Ignorerade en coilbox-länk"
@@ -54941,6 +54950,10 @@ msgstr "Det här skapades av en nyare version av coilbox. Uppdatera coilbox för
 #, fuzzy
 msgid "This widget has no saved settings."
 msgstr "Den här widgeten har inga sparade inställningar."
+
+#: src/hub/api.ts
+msgid "This widget is no longer on the hub."
+msgstr ""
 
 #: src/conquest/pages/components/ThreatLevelSelect.tsx
 #, fuzzy

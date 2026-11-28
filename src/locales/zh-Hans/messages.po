@@ -14984,6 +14984,10 @@ msgstr "作者"
 msgid "by {author}"
 msgstr "作者：{author}"
 
+#: src/widgets/pages/HubWidgetListing.tsx
+msgid "By {author}"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "by {authorName}"
@@ -16806,6 +16810,10 @@ msgstr "关闭模型视图"
 #, fuzzy
 msgid "Close protocol console"
 msgstr "关闭协议控制台"
+
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Close the Add a widget panel, then open this link again."
+msgstr ""
 
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
@@ -27323,6 +27331,7 @@ msgid "Ignore list"
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Ignored a coilbox link"
 msgstr "已忽略一个 coilbox 链接"
@@ -54910,6 +54919,10 @@ msgstr "这是由更新版本的 coilbox 创建的。请更新 coilbox 后再打
 #, fuzzy
 msgid "This widget has no saved settings."
 msgstr "此小部件没有已保存的设置。"
+
+#: src/hub/api.ts
+msgid "This widget is no longer on the hub."
+msgstr ""
 
 #: src/conquest/pages/components/ThreatLevelSelect.tsx
 #, fuzzy

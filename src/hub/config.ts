@@ -164,11 +164,35 @@ export function hubItemIdFromUrl(
 ): string | null {
   if (!hubUrl) return null;
   const address = withLegacyHubOriginRewritten(url, hubUrl);
-  if (!isHubOrigin(address, hubUrl)) return null;
+  return idOnHub(address, hubUrl, ["/i/", "/item/"]);
+}
+
+/**
+ * Which hub widget listing `url` is the address of, or null when it is not one
+ * (issue #5552). The website's Import into Coilbox link carries
+ * `<hub>/api/v1/widgets/<id>`, and `<hub>/widget/<id>` is the page a person
+ * reads, so a pasted page address reads the same way.
+ */
+export function hubWidgetIdFromUrl(
+  url: string,
+  hubUrl: string | null | undefined,
+): string | null {
+  if (!hubUrl) return null;
+  return idOnHub(url, hubUrl, ["/api/v1/widgets/", "/widget/"]);
+}
+
+/** The one segment after any of `routes` under the configured hub, or null. */
+function idOnHub(
+  url: string,
+  hubUrl: string,
+  routes: readonly string[],
+): string | null {
+  if (!isHubOrigin(url, hubUrl)) return null;
   try {
-    const target = new URL(address);
+    const target = new URL(url);
     const base = new URL(hubUrl).pathname.replace(/\/+$/, "");
-    for (const prefix of [`${base}/i/`, `${base}/item/`]) {
+    for (const route of routes) {
+      const prefix = `${base}${route}`;
       if (!target.pathname.startsWith(prefix)) continue;
       const segment = target.pathname.slice(prefix.length);
       if (!segment || segment.includes("/")) return null;
@@ -178,6 +202,14 @@ export function hubItemIdFromUrl(
   } catch {
     return null;
   }
+}
+
+/** The query parameter that sends the Widgets page a hub listing to add. */
+export const HUB_WIDGET_PARAM = "hubWidget";
+
+/** The Widgets page, opening its Add a widget drawer on a hub listing. */
+export function hubWidgetRoute(id: string): string {
+  return `/library/widgets?${HUB_WIDGET_PARAM}=${encodeURIComponent(id)}`;
 }
 
 /**

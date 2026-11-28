@@ -5,6 +5,7 @@ import {
   fetchHubGames,
   fetchHubItems,
   fetchHubMapPacks,
+  fetchHubWidget,
   HUB_KINDS,
   hubGamesUrl,
   hubItemsUrl,
@@ -525,5 +526,60 @@ describe("what a card's badge calls an item", () => {
     expect(describeItem("challenge", "conquest")).toBe("Conquest challenge");
     expect(describeItem("challenge", "warpath")).toBe("Warpath challenge");
     expect(describeItem("challenge", null)).toBe("Challenge");
+  });
+});
+
+describe("fetchHubWidget", () => {
+  const body = {
+    id: "w1",
+    source_url: "https://example.com/gui_radar.lua",
+    title: "Radar overlay",
+    author: "Ada",
+    games: ["SF"],
+  };
+  const answer = (json: unknown) =>
+    stubFetch({ ok: true, status: 200, json: async () => json });
+
+  it("reads a listing from the widget route", async () => {
+    const fetched = answer(body);
+    expect(await fetchHubWidget(`${BASE}/`, "a b")).toEqual({
+      ok: true,
+      value: {
+        sourceUrl: "https://example.com/gui_radar.lua",
+        title: "Radar overlay",
+        author: "Ada",
+        games: ["SF"],
+      },
+    });
+    expect(fetched).toHaveBeenCalledWith(
+      `${BASE}/api/v1/widgets/a%20b`,
+      expect.anything(),
+    );
+  });
+
+  it.each([
+    null,
+    {},
+    { ...body, source_url: 3 },
+    { ...body, source_url: " " },
+    { ...body, title: undefined },
+  ])("refuses an answer that is not a listing: %o", async (json) => {
+    answer(json);
+    expect(await fetchHubWidget(BASE, "w1")).toEqual({
+      ok: false,
+      reason: "The hub sent something coilbox could not read.",
+    });
+  });
+
+  it("says a widget the hub does not have is no longer on it", async () => {
+    stubFetch({
+      ok: false,
+      status: 404,
+      json: async () => ({ error: "Widget not found." }),
+    });
+    expect(await fetchHubWidget(BASE, "w1")).toEqual({
+      ok: false,
+      reason: "This widget is no longer on the hub.",
+    });
   });
 });

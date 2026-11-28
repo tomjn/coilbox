@@ -18,6 +18,7 @@ import {
   hubAuthorMapsUrl,
   hubItemIdFromUrl,
   hubItemRoute,
+  hubWidgetIdFromUrl,
   isHubItemPageReachable,
   isHubOrigin,
   isValidHubUrl,
@@ -281,5 +282,48 @@ describe("hubAuthorMapsUrl", () => {
     expect(hubAuthorMapsUrl("https://hub.test/coilbox/", "someone")).toBe(
       "https://hub.test/coilbox/maps?author=someone",
     );
+  });
+});
+
+describe("hubWidgetIdFromUrl", () => {
+  const hub = "https://hub.coilbox.org";
+
+  it("reads the id from the address the Import into Coilbox link carries", () => {
+    expect(hubWidgetIdFromUrl(`${hub}/api/v1/widgets/abc`, hub)).toBe("abc");
+  });
+
+  it("reads the id from the widget's page", () => {
+    expect(hubWidgetIdFromUrl(`${hub}/widget/abc?from=chat`, hub)).toBe("abc");
+  });
+
+  it("keeps a path prefix on the configured hub", () => {
+    const prefixed = "https://games.example.com/hub/";
+    expect(
+      hubWidgetIdFromUrl(
+        "https://games.example.com/hub/api/v1/widgets/abc",
+        prefixed,
+      ),
+    ).toBe("abc");
+    expect(
+      hubWidgetIdFromUrl(
+        "https://games.example.com/api/v1/widgets/abc",
+        prefixed,
+      ),
+    ).toBe(null);
+  });
+
+  it.each([
+    "https://evil.test/api/v1/widgets/abc",
+    "https://hub.coilbox.org.evil.test/api/v1/widgets/abc",
+    "https://hub.coilbox.org/api/v1/widgets/",
+    "https://hub.coilbox.org/api/v1/widgets/abc/raw",
+    "https://hub.coilbox.org/api/v1/items/abc",
+    "https://hub.coilbox.org/i/abc",
+  ])("reads nothing from %s", (url) => {
+    expect(hubWidgetIdFromUrl(url, hub)).toBe(null);
+  });
+
+  it("reads nothing with no hub configured", () => {
+    expect(hubWidgetIdFromUrl(`${hub}/api/v1/widgets/abc`, null)).toBe(null);
   });
 });

@@ -5,6 +5,7 @@
  * and the games that load each one.
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -12,7 +13,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, type NavigateFunction, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   PlayerWidgetFile,
@@ -154,6 +155,14 @@ const secondFile: PlayerWidgetFile = {
   error: null,
 };
 
+const notify = vi.fn();
+vi.mock("@/notify/notify", () => ({
+  notify: (input: unknown) => notify(input),
+}));
+vi.mock("@/hub/config", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@/hub/config")),
+  useHubUrl: () => "https://hub.example",
+}));
 vi.mock("../useWidgetList", () => ({
   useWidgetList: () => {
     const shown = list.second
@@ -1346,5 +1355,59 @@ describe("WidgetsPage", () => {
     expect(
       screen.getByRole("switch", { name: "Radar on" }).hasAttribute("disabled"),
     ).toBe(true);
+  });
+});
+
+describe("a hub widget link (issue #5552)", () => {
+  const stubHub = () =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 404 })),
+    );
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("opens the Add a widget drawer on the listing, and forgets it once closed", async () => {
+    stubHub();
+    page("/library/widgets?hubWidget=w1");
+    const drawer = within(
+      (await screen.findByRole("heading", { name: "Add a widget" })).closest(
+        "aside",
+      ) as HTMLElement,
+    );
+    await drawer.findByText("This widget is no longer on the hub.");
+    fireEvent.click(drawer.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+    await drawer.findByRole("textbox", { name: "Address" });
+    expect(
+      screen.queryByText("This widget is no longer on the hub."),
+    ).toBeNull();
+  });
+
+  it("is refused while the drawer is already open", async () => {
+    stubHub();
+    let go: NavigateFunction | undefined;
+    function Go() {
+      go = useNavigate();
+      return null;
+    }
+    render(
+      <MemoryRouter initialEntries={["/library/widgets"]}>
+        <Go />
+        <WidgetsPage />
+      </MemoryRouter>,
+    );
+    const open = await screen.findByRole("button", { name: "Add widget" });
+    await waitFor(() => expect(open.hasAttribute("disabled")).toBe(false));
+    fireEvent.click(open);
+    act(() => void go?.("/library/widgets?hubWidget=w1"));
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: "Close the Add a widget panel, then open this link again.",
+        level: "error",
+      }),
+    );
+    expect(
+      screen.queryByText("This widget is no longer on the hub."),
+    ).toBeNull();
   });
 });

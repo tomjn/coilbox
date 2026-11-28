@@ -14985,6 +14985,10 @@ msgstr "Από"
 msgid "by {author}"
 msgstr "από {author}"
 
+#: src/widgets/pages/HubWidgetListing.tsx
+msgid "By {author}"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "by {authorName}"
@@ -16809,6 +16813,10 @@ msgstr "Κλείσιμο προβολής μοντέλου"
 #, fuzzy
 msgid "Close protocol console"
 msgstr "Κλείσιμο κονσόλας πρωτοκόλλου"
+
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Close the Add a widget panel, then open this link again."
+msgstr ""
 
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
@@ -27331,6 +27339,7 @@ msgid "Ignore list"
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Ignored a coilbox link"
 msgstr "Αγνοήθηκε ένας σύνδεσμος coilbox"
@@ -54941,6 +54950,10 @@ msgstr "Αυτό δημιουργήθηκε από νεότερη έκδοση �
 #, fuzzy
 msgid "This widget has no saved settings."
 msgstr "Αυτό το widget δεν έχει αποθηκευμένες ρυθμίσεις."
+
+#: src/hub/api.ts
+msgid "This widget is no longer on the hub."
+msgstr ""
 
 #: src/conquest/pages/components/ThreatLevelSelect.tsx
 #, fuzzy

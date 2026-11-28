@@ -39,6 +39,10 @@ vi.mock("@/content/bindings", async () => {
   };
 });
 
+vi.mock("@/hub/config", () => ({
+  useHubUrl: () => "https://hub.example",
+}));
+
 vi.mock("../widgetSync", () => ({
   switchAddedWidgets: (args: unknown) => switchAdded(args),
 }));
@@ -73,7 +77,13 @@ const flat: WidgetPlan = {
   tooDeep: [],
 };
 
-const render_ = (props: { game?: GameHandler; setKey?: string | null } = {}) =>
+const render_ = (
+  props: {
+    game?: GameHandler;
+    setKey?: string | null;
+    hubWidget?: string;
+  } = {},
+) =>
   render(
     <AddWidgetDrawer
       widgetDir="/content"
@@ -114,6 +124,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   cleanup();
   vi.clearAllMocks();
   updateSources(() => []);
@@ -352,6 +363,81 @@ describe("AddWidgetDrawer", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toMatch(message);
     expect(plan).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Add widget" })).toBeNull();
+  });
+
+  const listing = {
+    id: "w1",
+    source_url: address,
+    title: "Radar overlay",
+    description: "Shows radar.",
+    author: "Ada",
+    licence: null,
+    games: ["MF", "SF"],
+    sha256: "aaa",
+    size: 10,
+    fetched_at: null,
+  };
+  const hubAnswers = (body: unknown, status = 200) => {
+    const fetched = vi.fn(
+      async () => new Response(JSON.stringify(body), { status }),
+    );
+    vi.stubGlobal("fetch", fetched);
+    return fetched;
+  };
+  const addressBox = () =>
+    screen.getByRole("textbox", { name: "Address" }) as HTMLInputElement;
+
+  it("shows a hub listing and contacts its source only once asked", async () => {
+    const hub = hubAnswers(listing);
+    fetchWidget.mockResolvedValue({
+      kind: "fetched",
+      source: "/cache/widget-fetch/gui_radar.lua",
+      sha256: "aaa",
+      etag: null,
+    });
+    render_({ hubWidget: "w1" });
+    await screen.findByText("Radar overlay");
+    expect(hub).toHaveBeenCalledWith(
+      "https://hub.example/api/v1/widgets/w1",
+      expect.anything(),
+    );
+    expect(screen.getByText("By Ada")).toBeTruthy();
+    expect(screen.getByText("MF, SF")).toBeTruthy();
+    expect(screen.getByText(address)).toBeTruthy();
+    expect(addressBox().value).toBe(address);
+    expect(fetchWidget).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add from address" }));
+    await screen.findByText("Radar");
+    expect(fetchWidget).toHaveBeenCalledWith({ url: address });
+    // The listing already shows the address, so it is not repeated.
+    expect(screen.getAllByText(address)).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+    await screen.findByText("Added to LuaUI/Widgets.");
+    expect(readSources()).toMatchObject([{ url: address, autoUpdate: false }]);
+  });
+
+  it("says a listing that answers 404 is no longer on the hub", async () => {
+    hubAnswers({ error: "Widget not found." }, 404);
+    render_({ hubWidget: "gone" });
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("This widget is no longer on the hub.");
+    expect(addressBox().value).toBe("");
+    expect(fetchWidget).not.toHaveBeenCalled();
+  });
+
+  it("says when a listing's source cannot be reached", async () => {
+    hubAnswers(listing);
+    fetchWidget.mockResolvedValue({
+      kind: "failed",
+      problem: { kind: "unreachable", detail: "refused" },
+    });
+    render_({ hubWidget: "w1" });
+    await screen.findByText("Radar overlay");
+    fireEvent.click(screen.getByRole("button", { name: "Add from address" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/could not reach the address/);
     expect(screen.queryByRole("button", { name: "Add widget" })).toBeNull();
   });
 });

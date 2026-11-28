@@ -2,7 +2,7 @@ import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
 import { File, FolderOpen, Link, Loader2 } from "lucide-react";
-import { type ReactNode, useId, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useId, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
 import {
   contentOpenPath,
@@ -17,6 +17,7 @@ import { destinationsFor, namesToSwitch, nestedWarning } from "../addWidget";
 import type { GameHandler } from "../widgetList";
 import { addWidgetFiles, type FetchedFrom } from "../widgetSources";
 import { switchAddedWidgets } from "../widgetSync";
+import { HubWidgetListing } from "./HubWidgetListing";
 import { CheckProblem } from "./WidgetUpdateMark";
 
 type Added = Extract<WidgetAddOutcome, { kind: "added" }>;
@@ -30,7 +31,8 @@ interface Picked {
 
 /**
  * Add a widget from a `.lua` file, a folder or a zip (issue #1286), or from the
- * address of one (issue #5551).
+ * address of one (issue #5551). A hub link fills that address in from the
+ * widget's listing (issue #5552).
  *
  * Picking reads what is in it. Adding copies it into the folder each game reads
  * and keeps its layout. A widget already there with the same name, or a file the
@@ -44,6 +46,7 @@ export function AddWidgetDrawer({
   caseSensitive,
   game,
   setKey,
+  hubWidget,
   onAdded,
 }: {
   /** The content root, whose `LuaUI/` the widget is copied into. */
@@ -57,6 +60,8 @@ export function AddWidgetDrawer({
   /** The set the page shows: a game's key, or `null` for the one every game
    *  uses. The widget is switched on there. */
   setKey: string | null;
+  /** The id of the hub listing a link asked to add. */
+  hubWidget?: string;
   /** Called after files are copied, so the page reads them. */
   onAdded: () => void;
 }) {
@@ -66,6 +71,13 @@ export function AddWidgetDrawer({
   const [picked, setPicked] = useState<Picked | null>(null);
   const [address, setAddress] = useState("");
   const addressId = useId();
+  /** The address the hub listing gave, which the listing shows. */
+  const [listed, setListed] = useState<string | null>(null);
+  const takeListed = useCallback((url: string) => {
+    setListed(url);
+    // Anything typed while the listing was read is the player's.
+    setAddress((typed) => typed || url);
+  }, []);
   const [plan, setPlan] = useState<WidgetPlan | null>(null);
   const [conflicts, setConflicts] = useState<WidgetConflict[] | null>(null);
   const [added, setAdded] = useState<Added | null>(null);
@@ -209,6 +221,8 @@ export function AddWidgetDrawer({
 
   return (
     <div className="flex flex-col gap-4 overflow-auto p-4 text-sm">
+      {hubWidget && <HubWidgetListing id={hubWidget} onAddress={takeListed} />}
+
       <div className="flex gap-2">
         <Button
           type="button"
@@ -266,7 +280,7 @@ export function AddWidgetDrawer({
         </div>
       </form>
 
-      {shown && (
+      {shown && shown !== listed && (
         <p className="break-all font-mono text-xs text-muted-foreground">
           {shown}
         </p>

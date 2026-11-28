@@ -1,7 +1,9 @@
 /**
  * The read half of the Coilbox Hub API (issue #1347), as the browse screen uses
- * it. Three routes, all anonymous: `/api/v1/items` lists and searches,
- * `/api/v1/items/{id}` adds the `container_url` an import needs, and
+ * it, plus the widget listing an import link names (issue #5552). All anonymous:
+ * `/api/v1/items` lists and searches,
+ * `/api/v1/items/{id}` adds the `container_url` an import needs,
+ * `/api/v1/widgets/{id}` says where a widget's file is, and
  * `/api/v1/games` lists every game the hub holds, with its ordered download
  * sources (issue #2951). The base address always comes from `useHubUrl()`
  * (see `./config`), never from a literal here.
@@ -12,7 +14,8 @@
  *   a 400 rather than a filter quietly not applying. So only the names in
  *   {@link HubFilters} are ever sent, and a filter is dropped from the query
  *   string when it is blank rather than sent empty.
- * - Every response carries `format` and `version`. A shipped desktop build sits
+ * - Every response carries `format` and `version`, except a widget listing,
+ *   which is a bare object. A shipped desktop build sits
  *   on disk for months, so those are checked before anything else is read and a
  *   newer service is named as such instead of being rendered as nonsense.
  *
@@ -216,15 +219,19 @@ export function isPermanentRefusal(said: string | null): boolean {
   return said !== null && /\bviolates\b.*\bconstraint\b/i.test(said);
 }
 
-/** Turn a non-2xx response into a sentence. */
-function statusMessage(status: number, body: unknown): string {
+/** Turn a non-2xx response into a sentence. `missing` words a 404. */
+function statusMessage(
+  status: number,
+  body: unknown,
+  missing?: string,
+): string {
   const said = serverError(body);
   if (status >= 500) {
     if (isPermanentRefusal(said)) return `${said} ${willNotAccept()}`;
     return `${said ?? t`The hub could not answer.`} ${coldStart()}`;
   }
   if (status === 404)
-    return t`The hub has no such item. It may have been taken down.`;
+    return missing ?? t`The hub has no such item. It may have been taken down.`;
   return said ?? t`The hub refused that request (HTTP ${status}).`;
 }
 
@@ -296,6 +303,7 @@ async function getJson<T>(
   url: string,
   read: (body: unknown) => HubResult<T>,
   signal?: AbortSignal,
+  missing?: string,
 ): Promise<HubResult<T>> {
   let response: Response;
   try {
@@ -326,7 +334,7 @@ async function getJson<T>(
   }
 
   if (!response.ok) {
-    return { ok: false, reason: statusMessage(response.status, body) };
+    return { ok: false, reason: statusMessage(response.status, body, missing) };
   }
   return read(body);
 }
@@ -356,6 +364,58 @@ export function fetchHubItem(
   signal?: AbortSignal,
 ): Promise<HubResult<HubItemDetail>> {
   return getJson(hubItemUrl(base, id), readItemBody, signal);
+}
+
+/** What a widget listing says that adding the widget shows or needs. */
+export interface HubWidget {
+  /** Where the widget's file is. The hub keeps no copy of it. */
+  sourceUrl: string;
+  title: string;
+  author: string;
+  /** Game shortnames. */
+  games: string[];
+}
+
+function readWidgetBody(body: unknown): HubResult<HubWidget> {
+  const { source_url, title, author, games } = (body ?? {}) as Record<
+    string,
+    unknown
+  >;
+  if (
+    typeof source_url !== "string" ||
+    !source_url.trim() ||
+    typeof title !== "string"
+  ) {
+    return {
+      ok: false,
+      reason: t`The hub sent something coilbox could not read.`,
+    };
+  }
+  return {
+    ok: true,
+    value: {
+      sourceUrl: source_url.trim(),
+      title,
+      author: typeof author === "string" ? author : "",
+      games: Array.isArray(games)
+        ? games.filter((g): g is string => typeof g === "string")
+        : [],
+    },
+  };
+}
+
+/** Fetch one widget listing. Never throws. */
+export function fetchHubWidget(
+  base: string,
+  id: string,
+  signal?: AbortSignal,
+): Promise<HubResult<HubWidget>> {
+  return getJson(
+    hubUrl(base, `/api/v1/widgets/${encodeURIComponent(id)}`).toString(),
+    readWidgetBody,
+    signal,
+    t`This widget is no longer on the hub.`,
+  );
 }
 
 /**

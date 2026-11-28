@@ -446,3 +446,38 @@ describe("a hub item link when the hub item page is not reachable", () => {
     expect(where).toBe("/hub/some-item");
   });
 });
+
+describe("a hub widget link (issue #5552)", () => {
+  const link = (url: string) =>
+    `coilbox://import?url=${encodeURIComponent(url)}`;
+
+  it.each([
+    "https://hub.example/api/v1/widgets/some-widget",
+    "https://hub.example/widget/some-widget",
+  ])("opens the Widgets page for %s, fetching nothing", (url) => {
+    draw();
+    arrive(link(url));
+    expect(where).toBe("/library/widgets?hubWidget=some-widget");
+    expect(fetchImportPlan).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("button", { name: "Fetch and check" }),
+    ).toBeNull();
+  });
+
+  it("asks before contacting another site with the same path", () => {
+    draw();
+    arrive(link("https://evil.example/api/v1/widgets/some-widget"));
+    expect(where).toBe("/home");
+    expect(
+      screen.getByRole("button", { name: "Fetch and check" }),
+    ).toBeTruthy();
+  });
+
+  it("is refused while another prompt is open", () => {
+    draw();
+    arrive(LINKS.room.url);
+    arrive(link("https://hub.example/api/v1/widgets/some-widget"));
+    expect(refusals()).toHaveLength(1);
+    expect(where).toBe("/home");
+  });
+});

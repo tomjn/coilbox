@@ -8,7 +8,7 @@ import {
   RefreshCw,
   SlidersHorizontal,
 } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { appFileIO } from "@/blueprint/fileIO";
 import { OptionSelect } from "@/components/OptionSelect";
@@ -32,7 +32,9 @@ import {
   ErrorBanner,
   SkeletonList,
 } from "@/content/pages/components/states";
+import { HUB_WIDGET_PARAM } from "@/hub/config";
 import { errorText } from "@/lib/helpers";
+import { notify } from "@/notify/notify";
 import { usePlay } from "@/play/PlayProvider";
 import { newConfigText } from "../gameHandler";
 import {
@@ -128,7 +130,31 @@ export default function WidgetsPage() {
   }, [list.widgets]);
   // Every update since the page opened, each saying where the old files went.
   const [updated, setUpdated] = useState<UpdatedWidget[]>([]);
-  const [adding, setAdding] = useState(false);
+  // The Add a widget drawer, or null while it is shut. A hub link opens it on
+  // that listing (issue #5552).
+  const [adding, setAdding] = useState<{ hubWidget?: string } | null>(null);
+  const linked = params.get(HUB_WIDGET_PARAM);
+  useEffect(() => {
+    if (!linked) return;
+    // An instruction rather than a filter, so it leaves the address at once.
+    setParams(
+      (now) => {
+        const next = new URLSearchParams(now);
+        next.delete(HUB_WIDGET_PARAM);
+        return next;
+      },
+      { replace: true },
+    );
+    if (!adding) setAdding({ hubWidget: linked });
+    // A link does not replace what the player is adding.
+    else if (adding.hubWidget !== linked) {
+      notify({
+        title: t`Ignored a coilbox link`,
+        body: t`Close the Add a widget panel, then open this link again.`,
+        level: "error",
+      });
+    }
+  }, [linked, adding, setParams, t]);
   // Counts the Rescan presses, so the Coilbox widget rows read again with the list.
   const [rescans, setRescans] = useState(0);
   // Every removal since the page opened, each with its own way back.
@@ -349,7 +375,7 @@ export default function WidgetsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setAdding(true)}
+                onClick={() => setAdding({})}
                 disabled={
                   !list.configDir ||
                   !list.games ||
@@ -672,12 +698,13 @@ export default function WidgetsPage() {
         </WidgetTable>
       )}
       <SlideDrawer
-        open={adding}
+        open={adding !== null}
         title={t`Add a widget`}
-        onClose={() => setAdding(false)}
+        onClose={() => setAdding(null)}
       >
-        {list.widgetDir && list.configDir && list.games && list.widgets && (
+        {list.widgetDir && list.configDir && list.games && list.widgets ? (
           <AddWidgetDrawer
+            hubWidget={adding?.hubWidget}
             widgetDir={list.widgetDir}
             writeDir={list.configDir}
             games={list.games}
@@ -689,6 +716,17 @@ export default function WidgetsPage() {
               void files.reload();
             }}
           />
+        ) : (
+          // A link can open the drawer before the folders and games are read.
+          <div className="p-4">
+            {list.targets.length === 0 ? (
+              <NoEngines />
+            ) : list.error ? (
+              <ErrorBanner message={list.error} />
+            ) : (
+              <SkeletonList />
+            )}
+          </div>
         )}
       </SlideDrawer>
       <WidgetSettingsDrawer
