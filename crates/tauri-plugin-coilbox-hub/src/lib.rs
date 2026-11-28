@@ -1,7 +1,7 @@
 //! Coilbox hub account (Rust half).
 //!
-//! Eleven commands: four about signing in to the hub and who is signed in, one that publishes as
-//! them, three about sending pictures made from local archives, two about
+//! Twelve commands: four about signing in to the hub and who is signed in, one that publishes as
+//! them, one that adds a widget listing ([`widgets`], issue #5553), three about sending pictures made from local archives, two about
 //! sending what coilbox read out of a map ([`maps`], issue #1736) and one about
 //! sending what it read out of a game ([`games`], issue #1875). None of them
 //! hands a token out. Registered as `"coilbox-hub"`, so the frontend invokes
@@ -37,6 +37,7 @@ pub mod publish;
 mod testing;
 pub mod upload;
 pub mod uploads;
+pub mod widgets;
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -198,6 +199,20 @@ async fn hub_publish(
         tags,
     };
     match publish::publish(&hub_url, &publication).await {
+        Ok(answer) => CliResult::ok(json!({
+            "status": answer.status,
+            "body": answer.body.unwrap_or(Value::Null),
+        })),
+        Err(said) => CliResult::err(said),
+    }
+}
+
+/// `hub_publish_widget`: add a listing for a widget its author hosts, as whoever
+/// is signed in (issue #5553). Answers the hub's `status` and `body`, as
+/// `hub_publish` does.
+#[tauri::command]
+async fn hub_publish_widget(hub_url: String, listing: widgets::Listing) -> CliResult {
+    match widgets::add(&hub_url, &listing).await {
         Ok(answer) => CliResult::ok(json!({
             "status": answer.status,
             "body": answer.body.unwrap_or(Value::Null),
@@ -640,6 +655,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             hub_account,
             hub_can_upload_engines,
             hub_publish,
+            hub_publish_widget,
             hub_assets_have,
             hub_upload_assets,
             hub_upload_cancel,
