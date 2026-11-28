@@ -85,6 +85,7 @@ const COMMANDS: &[&str] = &[
     "content_widget_plan",
     "content_widget_add",
     "content_widget_check",
+    "content_widget_fetch",
     "content_widget_update",
     "content_widget_delete",
     "content_widget_restore",
