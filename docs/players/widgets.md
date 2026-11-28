@@ -17,6 +17,8 @@ To add a widget listed on the [Coilbox hub](hub.md), press Import into Coilbox o
 
 A widget you add from a file on your computer is checked for updates too, as long as the file names its address.
 
+A widget that names its address also has a Show on hub button, which lists it on the Coilbox hub for other players. See [Listing it on the hub](../developers/updatable-widgets.md#listing-it-on-the-hub).
+
 ## When a widget has an update
 
 Coilbox checks for updates when it starts and when you open the Widgets page. A widget with a newer version at its address shows Update available. Press Update to replace it with the new version.

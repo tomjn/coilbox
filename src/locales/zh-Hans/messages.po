@@ -11188,6 +11188,10 @@ msgstr "已添加到 {folderList}。"
 msgid "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 msgstr "当 leadLimit 不是无限时，会乘以开火单位的原始经验后加到 leadLimit 上。"
 
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Added to the Coilbox hub."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Added to the team's storage cap while the unit is alive."
@@ -13008,6 +13012,7 @@ msgid "Audio"
 msgstr "音频"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Author"
@@ -16046,6 +16051,7 @@ msgstr ""
 
 #: src/hub/PublishSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Checking whether you are signed in."
 msgstr "正在检查你是否已登录。"
@@ -20765,6 +20771,7 @@ msgstr "改为描述"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
@@ -25466,6 +25473,7 @@ msgstr "游戏"
 #: src/content/storageLabels.ts
 #: src/lego/pages/ProjectsPage.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Games"
 msgstr "游戏"
@@ -27173,6 +27181,7 @@ msgstr "HTML 页面"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/hub/index.tsx
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Hub"
 msgstr "中心"
@@ -29900,6 +29909,10 @@ msgstr "库武器 {weaponKey}"
 #, fuzzy
 msgid "libwebp refused the picture."
 msgstr "libwebp 拒绝了该图片。"
+
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Licence"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -36110,6 +36123,7 @@ msgid "Not set, the unit never backs up"
 msgstr "未设置，单位从不倒车"
 
 #: src/hub/pages/components/AccountControl.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Not signed in"
 msgstr ""
 
@@ -38005,6 +38019,7 @@ msgid "optional; tags the report"
 msgstr "可选，为报告添加标签"
 
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Optional."
 msgstr "可选。"
@@ -45300,6 +45315,7 @@ msgstr "发送给所有玩家？"
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Send to hub"
 msgstr "发送到中心"
@@ -45397,6 +45413,7 @@ msgstr "发送中：{game}"
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/ConsoleDrawer.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Sending…"
 msgstr "发送中…"
@@ -46438,9 +46455,15 @@ msgstr ""
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/hub/upload/messages.ts
+#: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Show on hub"
 msgstr "在中心上显示"
+
+#. placeholder {0}: row.info?.name || fileName(row.path)
+#: src/widgets/pages/WidgetsPage.tsx
+msgid "Show on hub: {0}"
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -50927,6 +50950,10 @@ msgstr "中心用不同的键回答了键 {index}。"
 msgid "The hub answered name {index} with a different name."
 msgstr "中心用不同的名称回答了名称 {index}。"
 
+#: src/hub/widgetListing.ts
+msgid "The hub could not add it."
+msgstr ""
+
 #: src/hub/api.ts
 #, fuzzy
 msgid "The hub could not answer."
@@ -51101,6 +51128,7 @@ msgstr "中心现在已有你的游戏中的所有单位。"
 
 #: src/hub/api.ts
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 #, fuzzy
 msgid "The hub refused that request (HTTP {status})."
 msgstr "中心拒绝了该请求（HTTP {status}）。"
@@ -51165,6 +51193,7 @@ msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr "按目前的状态中心不会接受它，所以重试也没有用。"
 
 #: src/hub/publish.ts
+#: src/hub/widgetListing.ts
 #, fuzzy
 msgid "The hub would not accept your sign-in. Sign out and back in under Settings > Coilbox hub, then try again."
 msgstr "中心不接受你的登录。请在“设置 > Coilbox 中心”中退出登录并重新登录，然后重试。"
@@ -55102,6 +55131,7 @@ msgstr "每次开火时让主体稍微偏离射击方向，然后缓缓回正。
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #: src/profile/SettingsSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Title"
 msgstr "标题"
@@ -57546,6 +57576,7 @@ msgstr "查看地图"
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "View on the hub"
 msgstr "在中心上查看"

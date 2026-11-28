@@ -1009,6 +1009,25 @@ describe("WidgetsPage", () => {
     });
   });
 
+  describe("showing on the hub", () => {
+    afterEach(() => {
+      scan.files[0].updateUrl = null;
+    });
+
+    it("offers it only on a widget with an update address", () => {
+      page();
+      expect(screen.queryByRole("button", { name: /^Show on hub/ })).toBeNull();
+      cleanup();
+      scan.files[0].updateUrl = "https://example.com/build_watch.lua";
+      page();
+      expect(
+        screen
+          .getAllByRole("button", { name: /^Show on hub/ })
+          .map((b) => b.getAttribute("aria-label")),
+      ).toEqual(["Show on hub: BuildWatch"]);
+    });
+  });
+
   describe("updating", () => {
     const url = "https://example.com/build_watch.lua";
     const path = "LuaUI/Widgets/gui_build_watch.lua";

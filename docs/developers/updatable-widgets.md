@@ -88,3 +88,30 @@ Change the address in the line, then publish the new file at both the old and th
 ```
 
 Players with the old address get the new file as an update, and from then on coilbox checks the new address. Keep the file at the old address until you expect most players to have updated. A player who has not run coilbox since you moved it only finds out from the old address.
+
+## Listing it on the hub
+
+The [Coilbox hub](https://hub.coilbox.org) can list your widget so players can find it and add it. The hub keeps no copy of the file. Coilbox installs it from your address.
+
+The file must carry the `@updateURL` line, naming the address you list. The hub reads the file when you add it, then once a day to check it is still there. If you [move your widget](#moving-your-widget-to-a-new-address), the listing follows. The hub refuses a file larger than 512 KiB, and an address that another listing already has.
+
+Each listing has a title and an author, and can have a description and a licence. They start as the `name`, `author`, `desc` and `license` fields of `GetInfo()`, and you can change them before you save.
+
+You can add a listing in coilbox or on the hub.
+
+### From coilbox
+
+1. Go to Library > Widgets.
+2. Press Show on hub on your widget's row. Only a widget with the `@updateURL` line has the button.
+3. Sign in to the hub if coilbox asks you to.
+4. Check the details and tick the games the widget is for.
+5. Press Send to hub.
+
+Coilbox then links to the new listing. If the hub refuses it, coilbox shows why. If another listing already has the address, coilbox links to that one.
+
+### On the hub
+
+1. Sign in, then open [Add a widget](https://hub.coilbox.org/widgets/new).
+2. Enter the file's address and tick the games it is for.
+3. Press Read the widget.
+4. Check the details, then press Save the listing.

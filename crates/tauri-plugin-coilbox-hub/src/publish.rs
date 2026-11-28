@@ -73,18 +73,38 @@ fn publish_url(hub_url: &str) -> Result<String, String> {
 /// Anything the hub itself said comes back as an [`Answer`] to be read there.
 pub async fn publish(hub_url: &str, publication: &Publication) -> Result<Answer, String> {
     let url = publish_url(hub_url)?;
+    post_signed_in(hub_url, &url, publication).await
+}
+
+/// `POST` a JSON body to one of the hub's routes as the signed-in account.
+/// `url` comes from [`api_url`], which is what says it may carry a token.
+pub(crate) async fn post_signed_in(
+    hub_url: &str,
+    url: &str,
+    body: &impl Serialize,
+) -> Result<Answer, String> {
     let token = auth::access_token(hub_url)
         .await
         .map_err(|e| auth::explain(&e, hub_url))?;
+    post(hub_url, url, &token, body).await
+}
 
-    let body = serde_json::to_string(publication).map_err(|e| e.to_string())?;
+/// The request itself, split from [`post_signed_in`] so a test can send one
+/// without a stored sign-in.
+pub(crate) async fn post(
+    hub_url: &str,
+    url: &str,
+    token: &str,
+    body: &impl Serialize,
+) -> Result<Answer, String> {
+    let body = serde_json::to_string(body).map_err(|e| e.to_string())?;
     let client = reqwest::Client::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(PUBLISH_TIMEOUT)
         .build()
         .map_err(|e| e.to_string())?;
     let response = client
-        .post(&url)
+        .post(url)
         .header(reqwest::header::AUTHORIZATION, format!("Bearer {token}"))
         .header(reqwest::header::ACCEPT, "application/json")
         .header(reqwest::header::CONTENT_TYPE, "application/json")
