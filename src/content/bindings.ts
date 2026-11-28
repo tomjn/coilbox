@@ -2666,6 +2666,24 @@ export type WidgetCheckAnswer =
     }
   | { kind: "failed"; problem: WidgetCheckProblem };
 
+/** What an address the player pasted gave (issue #5551). */
+export type WidgetFetchAnswer =
+  | {
+      kind: "fetched";
+      /** The file written, to plan and add. */
+      source: string;
+      sha256: string;
+      etag: string | null;
+    }
+  /** The file's header names another address than the one asked. */
+  | { kind: "otherAddress"; updateUrl: string }
+  | { kind: "failed"; problem: WidgetCheckProblem };
+
+export const contentWidgetFetch = defineCommand<
+  { url: string },
+  WidgetFetchAnswer
+>("coilbox-content", "content_widget_fetch");
+
 /** What `url` holds now, asked with `If-None-Match` set to `etag`. */
 export const contentWidgetCheck = defineCommand<
   { url: string; etag: string | null },

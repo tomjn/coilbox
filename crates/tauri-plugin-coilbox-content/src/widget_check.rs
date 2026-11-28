@@ -1,5 +1,5 @@
 //! Asking a widget's `@updateURL` address what it holds now (issue #5548).
-//! `widget_update` fetches through [`fetch`] too.
+//! `widget_update` and `widget_fetch` fetch through [`fetch`] too.
 //!
 //! Only the address is looked at here. Whether that is an update depends on the
 //! record of each file copy, which `src/widgets/widgetCheck.ts` compares.

@@ -40,6 +40,7 @@ mod unit_check;
 mod widget;
 mod widget_add;
 mod widget_check;
+mod widget_fetch;
 mod widget_remove;
 mod widget_update;
 
@@ -1343,6 +1344,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             widget_add::content_widget_plan,
             widget_add::content_widget_add,
             widget_check::content_widget_check,
+            widget_fetch::content_widget_fetch,
             widget_update::content_widget_update,
             widget_remove::content_widget_delete,
             widget_remove::content_widget_restore,

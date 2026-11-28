@@ -8955,6 +8955,10 @@ msgstr "Add folder"
 msgid "Add friend"
 msgstr "Add friend"
 
+#: src/widgets/pages/AddWidgetDrawer.tsx
+msgid "Add from address"
+msgstr "Add from address"
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 msgid "Add from another project"
 msgstr "Add from another project"
@@ -9143,6 +9147,7 @@ msgstr "Adding, moving, turning, converting or deleting a building here gives th
 #: src/hub/pages/components/HubAddressField.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
+#: src/widgets/pages/AddWidgetDrawer.tsx
 msgid "Address"
 msgstr "Address"
 
@@ -41129,6 +41134,10 @@ msgstr "The file that reached the hub was not the one Coilbox described. You can
 #: src/lego/moduleFile.ts
 msgid "The file was made by a newer version of coilbox."
 msgstr "The file was made by a newer version of coilbox."
+
+#: src/widgets/pages/AddWidgetDrawer.tsx
+msgid "The file's @updateURL line names another address. Paste that one instead: <0>{other}</0>"
+msgstr "The file's @updateURL line names another address. Paste that one instead: <0>{other}</0>"
 
 #: src/content/unitFieldNotes.ts
 msgid "The first character is the shape and the last is the axis, so cylY is a cylinder on y. Read only when there is no collisionVolume table."

@@ -1,10 +1,12 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@picoframe/frame";
+import { Button, Input } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
-import { File, FolderOpen, Loader2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { File, FolderOpen, Link, Loader2 } from "lucide-react";
+import { type ReactNode, useId, useMemo, useState } from "react";
+import { Label } from "@/components/ui/label";
 import {
   contentOpenPath,
+  contentWidgetFetch,
   contentWidgetPlan,
   type WidgetAddOutcome,
   type WidgetConflict,
@@ -13,13 +15,22 @@ import {
 import { describeError } from "@/i18n/uiError";
 import { destinationsFor, namesToSwitch, nestedWarning } from "../addWidget";
 import type { GameHandler } from "../widgetList";
-import { addWidgetFiles } from "../widgetSources";
+import { addWidgetFiles, type FetchedFrom } from "../widgetSources";
 import { switchAddedWidgets } from "../widgetSync";
+import { CheckProblem } from "./WidgetUpdateMark";
 
 type Added = Extract<WidgetAddOutcome, { kind: "added" }>;
 
+/** What is being added: a pick from disk, or the file fetched from an address. */
+interface Picked {
+  /** The path planned and added. */
+  source: string;
+  from?: FetchedFrom;
+}
+
 /**
- * Add a widget from a `.lua` file, a folder or a zip (issue #1286).
+ * Add a widget from a `.lua` file, a folder or a zip (issue #1286), or from the
+ * address of one (issue #5551).
  *
  * Picking reads what is in it. Adding copies it into the folder each game reads
  * and keeps its layout. A widget already there with the same name, or a file the
@@ -50,12 +61,16 @@ export function AddWidgetDrawer({
   onAdded: () => void;
 }) {
   const { t } = useLingui();
-  const [source, setSource] = useState<string | null>(null);
+  /** What the player picked or pasted. */
+  const [shown, setShown] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const [address, setAddress] = useState("");
+  const addressId = useId();
   const [plan, setPlan] = useState<WidgetPlan | null>(null);
   const [conflicts, setConflicts] = useState<WidgetConflict[] | null>(null);
   const [added, setAdded] = useState<Added | null>(null);
   const [unwritten, setUnwritten] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ReactNode>(null);
   const [busy, setBusy] = useState(false);
 
   const where = useMemo(
@@ -75,10 +90,33 @@ export function AddWidgetDrawer({
     [plan, where, games],
   );
 
-  const pick = async (directory: boolean) => {
-    let picked: string | string[] | null;
+  /** Forget what was being added, then read what `find` answers with. `null`
+   *  means it has already said why there is nothing to read. */
+  const take = async (label: string, find: () => Promise<Picked | null>) => {
+    setShown(label);
+    setPicked(null);
+    setPlan(null);
+    setConflicts(null);
+    setAdded(null);
+    setUnwritten([]);
+    setError(null);
+    setBusy(true);
     try {
-      picked = await open({
+      const found = await find();
+      if (!found) return;
+      setPicked(found);
+      setPlan(await contentWidgetPlan({ source: found.source }));
+    } catch (e) {
+      setError(describeError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pick = async (directory: boolean) => {
+    let path: string | string[] | null;
+    try {
+      path = await open({
         directory,
         multiple: false,
         title: directory ? t`Choose a widget folder` : t`Choose a widget`,
@@ -90,34 +128,46 @@ export function AddWidgetDrawer({
       setError(describeError(e));
       return;
     }
-    if (typeof picked !== "string") return;
-    setSource(picked);
-    setPlan(null);
-    setConflicts(null);
-    setAdded(null);
-    setUnwritten([]);
-    setError(null);
-    setBusy(true);
-    try {
-      setPlan(await contentWidgetPlan({ source: picked }));
-    } catch (e) {
-      setError(describeError(e));
-    } finally {
-      setBusy(false);
-    }
+    if (typeof path !== "string") return;
+    const source = path;
+    await take(source, async () => ({ source }));
   };
 
+  const takeAddress = (url: string) =>
+    take(url, async () => {
+      const answer = await contentWidgetFetch({ url });
+      if (answer.kind === "failed") {
+        setError(<CheckProblem problem={answer.problem} />);
+        return null;
+      }
+      if (answer.kind === "otherAddress") {
+        const other = answer.updateUrl;
+        setError(
+          <Trans>
+            The file's @updateURL line names another address. Paste that one
+            instead: <span className="select-all font-mono">{other}</span>
+          </Trans>,
+        );
+        return null;
+      }
+      const { source, sha256, etag } = answer;
+      return { source, from: { url, sha256, etag } };
+    });
+
   const add = async (replace: boolean) => {
-    if (!source || !plan || !where) return;
+    if (!picked || !plan || !where) return;
     setBusy(true);
     setError(null);
     try {
-      const outcome = await addWidgetFiles({
-        writeDir: widgetDir,
-        source,
-        folders: where.destinations.map((d) => d.folder),
-        replace,
-      });
+      const outcome = await addWidgetFiles(
+        {
+          writeDir: widgetDir,
+          source: picked.source,
+          folders: where.destinations.map((d) => d.folder),
+          replace,
+        },
+        picked.from,
+      );
       if (outcome.kind === "conflicts") {
         setConflicts(outcome.conflicts);
         return;
@@ -182,9 +232,43 @@ export function AddWidgetDrawer({
         </Button>
       </div>
 
-      {source && (
+      <form
+        className="flex flex-col gap-1.5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const url = address.trim();
+          if (url && !busy) void takeAddress(url);
+        }}
+      >
+        <Label htmlFor={addressId}>
+          <Trans>Address</Trans>
+        </Label>
+        <div className="flex gap-2">
+          <Input
+            id={addressId}
+            className="min-w-0 flex-1"
+            placeholder="https://"
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+          />
+          <Button
+            type="submit"
+            variant="outline"
+            size="sm"
+            disabled={busy || !address.trim()}
+          >
+            <Link />
+            <Trans>Add from address</Trans>
+          </Button>
+        </div>
+      </form>
+
+      {shown && (
         <p className="break-all font-mono text-xs text-muted-foreground">
-          {source}
+          {shown}
         </p>
       )}
       {busy && !plan && <Loader2 className="size-4 animate-spin" />}
