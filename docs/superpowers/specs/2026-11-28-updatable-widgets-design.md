@@ -26,8 +26,9 @@ end
 Rules, shared by coilbox and the hub:
 
 - The line is `--` then optional spaces, then `@updateURL`, then spaces, then one address. Nothing else follows the address on that line except spaces.
-- Only the first such line counts.
-- The address must be `https`.
+- The line starts at `--`. An indented comment or one after code does not count. Spaces means the space character, not tabs.
+- Only the first such line counts. A line with anything else after the address is not such a line, so a later one can count.
+- The address must be `https`, written in lower case. When the first such line has another kind of address, the file has none.
 - It may appear anywhere in the file, but authors are told to put it at the top.
 
 The address should point at the file's latest version. For a gist that is the raw address without a revision in it. For GitHub it is a raw address on a branch, not on a commit.
@@ -44,7 +45,7 @@ A record is made in three ways.
 2. The player adds a `.lua` file from disk that carries the header. The existing add flow (`widget_add`) records it once the file is written.
 3. A widget scan finds a header on a file coilbox has no record for. Coilbox records the address and the hash of the file as it is, so the first check can say whether the address holds something different.
 
-A file without the header has no record and is never checked.
+A file without the header has no record and is never checked. A scan drops the record of a file whose header has gone. When the header names another address than the record, the scan starts the record again from the file, with auto-update off.
 
 ### Checking for updates
 
