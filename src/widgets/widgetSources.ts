@@ -4,14 +4,18 @@
  * A single file widget names the address of its latest version in an
  * `@updateURL` comment line. Coilbox keeps a record of each such file, made when
  * it adds one or when a scan finds one it has no record of. A file without the
- * header has no record.
+ * header has no record. Updating a widget (issue #5549) writes the file at its
+ * address over the recorded copies.
  */
 
 import { useSyncExternalStore } from "react";
 import {
   contentWidgetAdd,
+  contentWidgetUpdate,
   type PlayerWidgetFile,
   type WidgetAddOutcome,
+  type WidgetFileRef,
+  type WidgetUpdateOutcome,
 } from "@/content/bindings";
 import {
   readStoredSettingIfInstalled,
@@ -31,8 +35,12 @@ export interface WidgetSource {
   autoUpdate: boolean;
 }
 
-function at(sources: readonly WidgetSource[], root: string, path: string) {
-  return sources.find((s) => s.root === root && s.path === path);
+function at<T extends WidgetFileRef>(
+  list: readonly T[],
+  root: string,
+  path: string,
+) {
+  return list.find((s) => s.root === root && s.path === path);
 }
 
 function fresh(
@@ -120,6 +128,46 @@ export function noteAdded(
   return records.length > 0 ? [...left, ...records] : left;
 }
 
+/** Whether the player has changed a file since coilbox recorded it. */
+export function isEdited(
+  record: WidgetSource | undefined,
+  file: Pick<PlayerWidgetFile, "sha256">,
+): boolean {
+  return (
+    record !== undefined &&
+    file.sha256 !== null &&
+    file.sha256 !== record.sha256
+  );
+}
+
+/**
+ * Record what an update wrote over the copies recorded as `before`. Each takes
+ * the new file's hash and the address its header now names, with the ETag only
+ * while that is the address that sent it. The auto-update switch is as it was,
+ * even where a scan has meanwhile read a moved address and started the record
+ * again. A record dropped meanwhile stays dropped.
+ */
+export function noteUpdated(
+  sources: readonly WidgetSource[],
+  before: readonly WidgetSource[],
+  outcome: Extract<WidgetUpdateOutcome, { kind: "updated" }>,
+): readonly WidgetSource[] {
+  const { sha256, updateUrl: url, etag } = outcome;
+  return sources.map((now) => {
+    const had = at(before, now.root, now.path);
+    if (!had || !at(outcome.copies, now.root, now.path)) return now;
+    const kept = now.url === had.url && now.sha256 === had.sha256 ? now : had;
+    return {
+      root: now.root,
+      path: now.path,
+      url,
+      sha256,
+      etag: url === had.url ? etag : null,
+      autoUpdate: kept.autoUpdate,
+    };
+  });
+}
+
 // ---------------------------------------------------------------------------
 // The stored records
 // ---------------------------------------------------------------------------
@@ -174,4 +222,38 @@ export async function addWidgetFiles(
     updateSources((s) => noteAdded(s, args.writeDir, outcome));
   }
   return outcome;
+}
+
+/** The last update asked of each address, so the next one waits for it. */
+const updating = new Map<string, Promise<unknown>>();
+
+/**
+ * `content_widget_update` over every one of `files` recorded from `url`,
+ * recording what it wrote. With nothing accepted, it answers `confirm` and
+ * writes nothing when a copy has been edited or the new file starts giving
+ * orders.
+ */
+export function updateWidgetFiles(
+  url: string,
+  files: readonly WidgetFileRef[],
+  accept = { edited: false, orders: false },
+): Promise<WidgetUpdateOutcome> {
+  const run = async () => {
+    const before = readSources().filter(
+      (s) => s.url === url && at(files, s.root, s.path),
+    );
+    const outcome = await contentWidgetUpdate({
+      url,
+      copies: before.map(({ root, path, sha256 }) => ({ root, path, sha256 })),
+      acceptEdited: accept.edited,
+      acceptOrders: accept.orders,
+    });
+    if (outcome.kind === "updated") {
+      updateSources((s) => noteUpdated(s, before, outcome));
+    }
+    return outcome;
+  };
+  const next = (updating.get(url) ?? Promise.resolve()).then(run, run);
+  updating.set(url, next);
+  return next;
 }
