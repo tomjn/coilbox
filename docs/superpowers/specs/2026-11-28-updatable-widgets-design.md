@@ -17,7 +17,7 @@ Tickets: coilbox milestone "Updatable widgets" (#5547 to #5554) and coilbox-hub 
 ## The header
 
 ```lua
--- @updateURL https://gist.githubusercontent.com/someone/abc123/raw/unit_ranges.lua
+-- @updateURL https://gist.github.com/someone/abc123
 function widget:GetInfo()
   return { name = "Unit ranges", ... }
 end
@@ -31,7 +31,16 @@ Rules, shared by coilbox and the hub:
 - The address must be `https`, written in lower case. When the first such line has another kind of address, the file has none.
 - It may appear anywhere in the file, but authors are told to put it at the top.
 
-The address should point at the file's latest version. For a gist that is the raw address without a revision in it. For GitHub it is a raw address on a branch, not on a commit.
+The address should point at the file's latest version. For a gist, the address to give is the gist's own, `https://gist.github.com/{user}/{id}`. A raw gist address without a revision in it works too. For GitHub it is the file's page, or its raw address, on a branch rather than a commit.
+
+A gist's own address is read as follows (#5564, tomjn/coilbox-hub#725):
+
+- A trailing slash, a query and a `#file-...` anchor are dropped, from the header and from a pasted address, so both are compared and stored as `https://gist.github.com/{user}/{id}`.
+- To read it, coilbox and the hub fetch `https://gist.github.com/{user}/{id}/raw`, which redirects to the gist's current file. It is not the gist API, so the API's rate limit does not apply.
+- Every check below applies to what comes back. What `/raw` returns for a gist of several files was not checked. A file whose header does not name the gist address cannot be added from it.
+- The answer names no file, so coilbox names an added file after the widget's `GetInfo()` name.
+
+A GitHub file page, `https://github.com/{owner}/{repo}/blob/{ref}/{path}`, is an address in the same way (#5564). A query and a `#L...` anchor are dropped, and it is read from `https://github.com/{owner}/{repo}/raw/{ref}/{path}`, which redirects to the file.
 
 ## Coilbox
 

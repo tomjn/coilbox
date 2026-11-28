@@ -3,7 +3,7 @@
 Add one comment line to your widget naming the address where its latest version lives. Coilbox then tells players who have it when the file at that address changes, and offers to update it. This works for a widget for any Recoil game.
 
 ```lua
--- @updateURL https://gist.githubusercontent.com/someone/abc123/raw/unit_ranges.lua
+-- @updateURL https://gist.github.com/someone/abc123
 function widget:GetInfo()
   return {
     name = "Unit ranges",
@@ -42,25 +42,27 @@ The file at the address must carry the same line, naming that same address. Coil
 
 ## Which address to give
 
-Give the address of the raw file, not of a web page about it, and make sure it always serves the latest version. If the address has a commit or revision in it, it serves that version forever and players never see an update.
-
-For a gist, use the raw address with no revision in it:
+For a gist, give the gist's own address, the one in your browser's address bar when you look at it:
 
 ```lua
--- @updateURL https://gist.githubusercontent.com/someone/abc123/raw/unit_ranges.lua
+-- @updateURL https://gist.github.com/someone/abc123
 ```
 
-Clicking Raw on a gist gives an address with a long revision id between `raw/` and the file name, such as `raw/3f2a9c.../unit_ranges.lua`. Remove that part.
+Coilbox gets the gist's latest file from it. Keep the widget as the only file in the gist. A trailing slash, a `#file-...` ending or a `?` query makes no difference, in the line or in the address a player pastes.
 
-For a file in a GitHub repository, use the raw address on a branch:
+The raw address of a file in a gist also works, with no revision in it, such as `https://gist.githubusercontent.com/someone/abc123/raw/unit_ranges.lua`. Whichever you choose, the line and the address players paste have to be the same one.
+
+Anywhere else, give the address of the raw file, not of a web page about it, and make sure it always serves the latest version. If the address has a commit or revision in it, it serves that version forever and players never see an update.
+
+For a file in a GitHub repository, give the address of the file's page on a branch, the one in your browser's address bar when you look at it:
 
 ```lua
--- @updateURL https://raw.githubusercontent.com/someone/widgets/main/unit_ranges.lua
+-- @updateURL https://github.com/someone/widgets/blob/main/unit_ranges.lua
 ```
 
-Do not use an address with a commit hash in place of `main`, and do not use the `github.com/.../blob/...` address, which is a web page.
+A `?` query or a `#L...` ending, which GitHub adds when you pick lines, makes no difference. The raw address, `https://raw.githubusercontent.com/someone/widgets/main/unit_ranges.lua`, also works. Do not use an address with a commit hash in place of `main`.
 
-Any other `https` host works too, as long as it serves the file itself.
+Any other `https` host works too, as long as the address serves the file itself.
 
 ## What coilbox checks
 

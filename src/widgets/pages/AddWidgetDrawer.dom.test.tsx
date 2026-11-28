@@ -309,20 +309,23 @@ describe("AddWidgetDrawer", () => {
   const address = "https://example.com/gui_radar.lua";
 
   it("plans and adds the file at a pasted address, recording its ETag", async () => {
+    const pasted = `${address}#top`;
     fetchWidget.mockResolvedValue({
       kind: "fetched",
+      // The record takes the address the file names, not the one pasted.
+      url: address,
       source: "/cache/widget-fetch/gui_radar.lua",
       sha256: "aaa",
       etag: '"v1"',
     });
     render_();
-    paste(`  ${address} `);
+    paste(`  ${pasted} `);
     await screen.findByText("Radar");
-    expect(fetchWidget).toHaveBeenCalledWith({ url: address });
+    expect(fetchWidget).toHaveBeenCalledWith({ url: pasted });
     expect(plan).toHaveBeenCalledWith({
       source: "/cache/widget-fetch/gui_radar.lua",
     });
-    expect(screen.getByText(address)).toBeTruthy();
+    expect(screen.getByText(pasted)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
     await screen.findByText("Added to LuaUI/Widgets.");
     expect(add.mock.calls[0][0].source).toBe(
@@ -392,6 +395,7 @@ describe("AddWidgetDrawer", () => {
     const hub = hubAnswers(listing);
     fetchWidget.mockResolvedValue({
       kind: "fetched",
+      url: address,
       source: "/cache/widget-fetch/gui_radar.lua",
       sha256: "aaa",
       etag: null,

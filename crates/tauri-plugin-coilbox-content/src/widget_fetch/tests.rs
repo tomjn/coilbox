@@ -28,6 +28,7 @@ fn a_widget_is_staged_under_the_name_in_its_address() {
     assert_eq!(
         receive(URL, &body, Some("\"v1\"".to_string()), &dir).unwrap(),
         Answer::Fetched {
+            url: URL.to_string(),
             source: source.to_string_lossy().into_owned(),
             sha256: sha256_hex(&body),
             etag: Some("\"v1\"".to_string()),
@@ -54,6 +55,93 @@ fn a_header_naming_another_address_is_refused_and_nothing_is_staged() {
         receive(URL, &widget(other), None, &dir).unwrap(),
         Answer::OtherAddress {
             update_url: other.to_string()
+        }
+    );
+    assert!(!dir.exists());
+}
+
+const GIST: &str = "https://gist.github.com/someone/abc123";
+
+#[test]
+fn a_gist_address_takes_the_file_whose_header_names_it() {
+    for end in ["", "/", "#file-a-lua", "/#file-a-lua"] {
+        for header in [GIST.to_string(), format!("{GIST}{end}")] {
+            let tmp = tempfile::tempdir().unwrap();
+            let body = widget(&header);
+            assert_eq!(
+                receive(&format!("{GIST}{end}"), &body, None, tmp.path()).unwrap(),
+                Answer::Fetched {
+                    url: GIST.to_string(),
+                    // Named after the widget, as the address names no file.
+                    source: tmp.path().join("A.lua").to_string_lossy().into_owned(),
+                    sha256: sha256_hex(&body),
+                    etag: None,
+                },
+                "{end:?} {header}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_widget_with_no_name_at_a_gist_address_is_named_after_the_gist() {
+    let tmp = tempfile::tempdir().unwrap();
+    let body = format!("-- @updateURL {GIST}\nfunction widget:GetInfo() return {{}} end\n");
+    receive(GIST, body.as_bytes(), None, tmp.path()).unwrap();
+    assert!(tmp.path().join("abc123.lua").exists());
+}
+
+#[test]
+fn a_gist_address_refuses_a_header_naming_the_raw_file() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("widget-fetch");
+    let raw = "https://gist.githubusercontent.com/someone/abc123/raw/a.lua";
+    for end in ["", "/#file-a-lua"] {
+        assert_eq!(
+            receive(&format!("{GIST}{end}"), &widget(raw), None, &dir).unwrap(),
+            Answer::OtherAddress {
+                update_url: raw.to_string()
+            }
+        );
+    }
+    assert!(!dir.exists());
+}
+
+#[test]
+fn a_github_file_page_takes_the_file_whose_header_names_it() {
+    let page = "https://github.com/someone/widgets/blob/main/unit_ranges.lua";
+    for end in ["", "?plain=1", "#L10"] {
+        for header in [page.to_string(), format!("{page}{end}")] {
+            let tmp = tempfile::tempdir().unwrap();
+            let body = widget(&header);
+            assert_eq!(
+                receive(&format!("{page}{end}"), &body, None, tmp.path()).unwrap(),
+                Answer::Fetched {
+                    url: page.to_string(),
+                    source: tmp
+                        .path()
+                        .join("unit_ranges.lua")
+                        .to_string_lossy()
+                        .into_owned(),
+                    sha256: sha256_hex(&body),
+                    etag: None,
+                },
+                "{end:?} {header}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_github_file_page_refuses_a_header_naming_the_raw_file() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("widget-fetch");
+    let page = "https://github.com/someone/widgets/blob/main/a.lua";
+    let raw = "https://raw.githubusercontent.com/someone/widgets/main/a.lua";
+    assert_eq!(
+        receive(page, &widget(raw), None, &dir).unwrap(),
+        Answer::OtherAddress {
+            update_url: raw.to_string()
         }
     );
     assert!(!dir.exists());
