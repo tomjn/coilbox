@@ -41,6 +41,7 @@ mod widget;
 mod widget_add;
 mod widget_check;
 mod widget_remove;
+mod widget_update;
 
 use model::{
     load_store, save_store, ContentRoot, ContentState, Engine, ReadOnlyOverride, RootCounts,
@@ -1342,6 +1343,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             widget_add::content_widget_plan,
             widget_add::content_widget_add,
             widget_check::content_widget_check,
+            widget_update::content_widget_update,
             widget_remove::content_widget_delete,
             widget_remove::content_widget_restore,
             install3do::content_install_3do_conversion,

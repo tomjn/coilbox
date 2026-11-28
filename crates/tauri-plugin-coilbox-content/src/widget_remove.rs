@@ -36,7 +36,7 @@ fn widget_root(name: &str) -> bool {
 
 /// `rel` as a path under the write folder: plain names only, in a folder under
 /// `LuaUI/`, at least `depth` of them. Coilbox's own widget is refused.
-fn checked(rel: &str, depth: usize) -> Result<PathBuf, String> {
+pub(crate) fn checked(rel: &str, depth: usize) -> Result<PathBuf, String> {
     let path = Path::new(rel);
     let parts: Vec<String> = path
         .components()

@@ -1,4 +1,5 @@
 //! Asking a widget's `@updateURL` address what it holds now (issue #5548).
+//! `widget_update` fetches through [`fetch`] too.
 //!
 //! Only the address is looked at here. Whether that is an update depends on the
 //! record of each file copy, which `src/widgets/widgetCheck.ts` compares.
@@ -49,7 +50,7 @@ pub enum Answer {
     },
 }
 
-fn client(https_only: bool) -> Result<reqwest::Client, reqwest::Error> {
+pub(crate) fn client(https_only: bool) -> Result<reqwest::Client, reqwest::Error> {
     reqwest::Client::builder()
         .user_agent("coilbox")
         .https_only(https_only)
@@ -60,19 +61,18 @@ fn client(https_only: bool) -> Result<reqwest::Client, reqwest::Error> {
 
 /// An error with the causes under it, because reqwest's own message often stops
 /// at "error sending request".
-fn unreachable(error: reqwest::Error) -> Answer {
+fn unreachable(error: reqwest::Error) -> Problem {
     let mut detail = error.to_string();
     let mut cause = std::error::Error::source(&error);
     while let Some(next) = cause {
         detail = format!("{detail}: {next}");
         cause = next.source();
     }
-    Answer::Failed {
-        problem: Problem::Unreachable { detail },
-    }
+    Problem::Unreachable { detail }
 }
 
-fn problem(bytes: &[u8]) -> Option<Problem> {
+/// Why `bytes` are not a widget coilbox could update to.
+pub(crate) fn problem(bytes: &[u8]) -> Option<Problem> {
     let Ok(src) = std::str::from_utf8(bytes) else {
         return Some(Problem::NotText);
     };
@@ -89,39 +89,53 @@ fn problem(bytes: &[u8]) -> Option<Problem> {
         .then_some(Problem::NoHeader)
 }
 
-async fn check(client: &reqwest::Client, url: &str, etag: Option<&str>) -> Answer {
+/// What an address sent.
+pub(crate) enum Response {
+    NotModified,
+    Body {
+        bytes: Vec<u8>,
+        etag: Option<String>,
+    },
+}
+
+/// Get `url`, with `If-None-Match` set to `etag` when there is one, taking no
+/// more than [`BODY_LIMIT`].
+pub(crate) async fn fetch(
+    client: &reqwest::Client,
+    url: &str,
+    etag: Option<&str>,
+) -> Result<Response, Problem> {
     let mut request = client.get(url);
     if let Some(etag) = etag {
         request = request.header(reqwest::header::IF_NONE_MATCH, etag);
     }
-    let response = match request.send().await {
-        Ok(response) => response,
-        Err(e) => return unreachable(e),
-    };
+    let response = request.send().await.map_err(unreachable)?;
     let status = response.status();
     if status == reqwest::StatusCode::NOT_MODIFIED && etag.is_some() {
-        return Answer::NotModified;
+        return Ok(Response::NotModified);
     }
     if !status.is_success() {
-        return Answer::Failed {
-            problem: Problem::Status {
-                status: status.as_u16(),
-            },
-        };
+        return Err(Problem::Status {
+            status: status.as_u16(),
+        });
     }
     let etag = response
         .headers()
         .get(reqwest::header::ETAG)
         .and_then(|v| v.to_str().ok())
         .map(str::to_string);
-    let bytes = match read_up_to(response, BODY_LIMIT).await {
-        Ok(Some(bytes)) => bytes,
-        Ok(None) => {
-            return Answer::Failed {
-                problem: Problem::TooLarge,
-            }
-        }
-        Err(e) => return unreachable(e),
+    match read_up_to(response, BODY_LIMIT).await {
+        Ok(Some(bytes)) => Ok(Response::Body { bytes, etag }),
+        Ok(None) => Err(Problem::TooLarge),
+        Err(e) => Err(unreachable(e)),
+    }
+}
+
+async fn check(client: &reqwest::Client, url: &str, etag: Option<&str>) -> Answer {
+    let (bytes, etag) = match fetch(client, url, etag).await {
+        Ok(Response::NotModified) => return Answer::NotModified,
+        Ok(Response::Body { bytes, etag }) => (bytes, etag),
+        Err(problem) => return Answer::Failed { problem },
     };
     // Running the file's Lua takes as long as the file likes, up to the
     // sandbox's instruction cap.
