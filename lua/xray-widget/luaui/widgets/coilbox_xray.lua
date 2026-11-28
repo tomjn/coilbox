@@ -1,4 +1,4 @@
--- @updateURL https://gist.githubusercontent.com/tomjn/4275c7ddfeaa80accb6e327d86bfd1ad/raw/coilbox_xray.lua
+-- @updateURL https://gist.github.com/tomjn/4275c7ddfeaa80accb6e327d86bfd1ad
 function widget:GetInfo()
   return {
     name = "X-Ray Unit Silhouettes",
