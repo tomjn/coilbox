@@ -17060,6 +17060,10 @@ msgstr "Не вдалося виміряти текстури для аркуш�
 msgid "Coilbox could not move the saved password to the new name. Enter the password again."
 msgstr "Не вдалося перенести збережений пароль на нову назву. Введіть пароль знову."
 
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Coilbox could not reach the address: {detail}"
+msgstr ""
+
 #: src/hub/replayExtras/messages.ts
 msgid "Coilbox could not reach the hub. Try again later."
 msgstr ""
@@ -17081,6 +17085,10 @@ msgstr "Не вдалося прочитати {game}: {said}"
 
 #: src/hub/replaySend/messages.ts
 msgid "Coilbox could not read every build order in this replay, and the hub checks all of them."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Coilbox could not read GetInfo() in the file at the address: {detail}"
 msgstr ""
 
 #: src/content/pages/components/SendReplayToHub.tsx
@@ -49563,6 +49571,10 @@ msgstr "Sidecar <0>mapdecompile</0> не знайдено. Додайте до �
 msgid "the 3D map"
 msgstr "3D-мапа"
 
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The address answered with HTTP status {status}."
+msgstr ""
+
 #: src/multiplayer/admin/ServerAddressSection.tsx
 #, fuzzy
 msgid "The addresses the server gives players for the battles they host."
@@ -50223,6 +50235,18 @@ msgstr "Стопи чи колеса на землі розташовані на
 #, fuzzy
 msgid "the file"
 msgstr "файл"
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address has no @updateURL line."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address is larger than 512 KiB."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address is not text."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -56822,9 +56846,14 @@ msgstr "Оновлення {updateVersion}"
 
 #: src/updater/UpdateBadge.tsx
 #: src/updater/UpdaterProvider.tsx
+#: src/widgets/pages/WidgetUpdateMark.tsx
 #, fuzzy
 msgid "Update available"
 msgstr "Доступне оновлення"
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Update check failed"
+msgstr ""
 
 #: src/multiplayer/battle/compatBattle.ts
 #: src/multiplayer/battle/CompatBattleCard.tsx

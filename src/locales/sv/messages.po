@@ -17063,6 +17063,10 @@ msgstr "Coilbox kunde inte mäta texturerna för arket."
 msgid "Coilbox could not move the saved password to the new name. Enter the password again."
 msgstr "Coilbox kunde inte flytta det sparade lösenordet till det nya namnet. Ange lösenordet igen."
 
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Coilbox could not reach the address: {detail}"
+msgstr ""
+
 #: src/hub/replayExtras/messages.ts
 msgid "Coilbox could not reach the hub. Try again later."
 msgstr ""
@@ -17084,6 +17088,10 @@ msgstr "Coilbox kunde inte läsa {game}: {said}"
 
 #: src/hub/replaySend/messages.ts
 msgid "Coilbox could not read every build order in this replay, and the hub checks all of them."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Coilbox could not read GetInfo() in the file at the address: {detail}"
 msgstr ""
 
 #: src/content/pages/components/SendReplayToHub.tsx
@@ -49593,6 +49601,10 @@ msgstr "Hjälpprogrammet <0>mapdecompile</0> hittades inte. Paketera SpringMapCo
 msgid "the 3D map"
 msgstr "3D-kartan"
 
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The address answered with HTTP status {status}."
+msgstr ""
+
 #: src/multiplayer/admin/ServerAddressSection.tsx
 #, fuzzy
 msgid "The addresses the server gives players for the battles they host."
@@ -50253,6 +50265,18 @@ msgstr "Fötterna eller hjulen på marken står på en linje, så stödytan har 
 #, fuzzy
 msgid "the file"
 msgstr "filen"
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address has no @updateURL line."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address is larger than 512 KiB."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address is not text."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -56853,9 +56877,14 @@ msgstr "Uppdatera till {updateVersion}"
 
 #: src/updater/UpdateBadge.tsx
 #: src/updater/UpdaterProvider.tsx
+#: src/widgets/pages/WidgetUpdateMark.tsx
 #, fuzzy
 msgid "Update available"
 msgstr "Uppdatering tillgänglig"
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Update check failed"
+msgstr ""
 
 #: src/multiplayer/battle/compatBattle.ts
 #: src/multiplayer/battle/CompatBattleCard.tsx

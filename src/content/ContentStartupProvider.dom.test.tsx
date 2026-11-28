@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   lastGame: "Last Game",
   scanGate: null as null | Promise<void>,
   failing: new Set<string>(),
+  widgetChecks: 0,
 }));
 
 const step = (name: string) => async () => {
@@ -42,6 +43,11 @@ vi.mock("./backgroundFetch", () => ({
   },
 }));
 vi.mock("./bindings", () => ({ contentRescan: vi.fn() }));
+vi.mock("../widgets/widgetCheck", () => ({
+  checkWidgetsAtStart: async () => {
+    h.widgetChecks++;
+  },
+}));
 vi.mock("./contentState", () => ({
   loadContentState: async () => ({ lastScanAt: 1, roots: [] }),
   setContentState: vi.fn(),
@@ -85,9 +91,20 @@ beforeEach(() => {
   h.lastGame = "Last Game";
   h.scanGate = null;
   h.failing.clear();
+  h.widgetChecks = 0;
 });
 
 describe("the launch warm-up", () => {
+  it.each([
+    true,
+    false,
+  ])("checks the widgets for updates once, with scan on startup %s", async (on) => {
+    h.autoScan = on;
+    launch();
+    await waitFor(() => expect(h.calls).toContain("lists"));
+    expect(h.widgetChecks).toBe(1);
+  });
+
   it("starts the rapid pool before the scan returns", async () => {
     let open: () => void = () => {};
     h.scanGate = new Promise((resolve) => {

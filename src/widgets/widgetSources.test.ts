@@ -140,6 +140,15 @@ describe("a scan", () => {
     await scan();
     expect(readSources()).toEqual([]);
   });
+
+  it("still records when only an ETag changed while it was reading", async () => {
+    const other = { ...record, path: "LuaUI/Widgets/other.lua" };
+    updateSources(() => [other]);
+    scanned = [file()];
+    duringScan = () => updateSources(() => [{ ...other, etag: '"2"' }]);
+    await scan();
+    expect(readSources()).toEqual([{ ...other, etag: '"2"' }, record]);
+  });
 });
 
 describe("addWidgetFiles", () => {

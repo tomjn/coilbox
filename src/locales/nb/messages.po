@@ -17063,6 +17063,10 @@ msgstr "Coilbox kunne ikke måle teksturene for arket."
 msgid "Coilbox could not move the saved password to the new name. Enter the password again."
 msgstr "Coilbox kunne ikke flytte det lagrede passordet til det nye navnet. Skriv inn passordet på nytt."
 
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Coilbox could not reach the address: {detail}"
+msgstr ""
+
 #: src/hub/replayExtras/messages.ts
 msgid "Coilbox could not reach the hub. Try again later."
 msgstr ""
@@ -17084,6 +17088,10 @@ msgstr "Coilbox kunne ikke lese {game}: {said}"
 
 #: src/hub/replaySend/messages.ts
 msgid "Coilbox could not read every build order in this replay, and the hub checks all of them."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Coilbox could not read GetInfo() in the file at the address: {detail}"
 msgstr ""
 
 #: src/content/pages/components/SendReplayToHub.tsx
@@ -49593,6 +49601,10 @@ msgstr "Fant ikke sidecaren <0>mapdecompile</0>. Ta med SpringMapConvNG eller an
 msgid "the 3D map"
 msgstr "3D-kartet"
 
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The address answered with HTTP status {status}."
+msgstr ""
+
 #: src/multiplayer/admin/ServerAddressSection.tsx
 #, fuzzy
 msgid "The addresses the server gives players for the battles they host."
@@ -50253,6 +50265,18 @@ msgstr "Føttene eller hjulene på bakken står på en linje, så støtteflaten 
 #, fuzzy
 msgid "the file"
 msgstr "filen"
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address has no @updateURL line."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address is larger than 512 KiB."
+msgstr ""
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "The file at the address is not text."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -56853,9 +56877,14 @@ msgstr "Oppdater til {updateVersion}"
 
 #: src/updater/UpdateBadge.tsx
 #: src/updater/UpdaterProvider.tsx
+#: src/widgets/pages/WidgetUpdateMark.tsx
 #, fuzzy
 msgid "Update available"
 msgstr "Oppdatering tilgjengelig"
+
+#: src/widgets/pages/WidgetUpdateMark.tsx
+msgid "Update check failed"
+msgstr ""
 
 #: src/multiplayer/battle/compatBattle.ts
 #: src/multiplayer/battle/CompatBattleCard.tsx
