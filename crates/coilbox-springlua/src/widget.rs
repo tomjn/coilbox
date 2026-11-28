@@ -110,6 +110,25 @@ pub fn gives_orders(src: &str) -> bool {
     false
 }
 
+/// The address widget source names for its latest version, in a comment line
+/// such as `-- @updateURL https://example.com/widget.lua` (issue #5547). The
+/// line is `--`, optional spaces, `@updateURL`, spaces, one address, and
+/// nothing after it but spaces. Only the first such line counts, and its
+/// address must be `https`. The hub reads the header by the same rule.
+pub fn update_url(src: &str) -> Option<String> {
+    let src = src.strip_prefix('\u{feff}').unwrap_or(src);
+    let address = src.lines().find_map(|line| {
+        let rest = line.strip_prefix("--")?.trim_start_matches(' ');
+        let rest = rest.strip_prefix("@updateURL")?.strip_prefix(' ')?;
+        let address = rest.trim_matches(' ');
+        (!address.is_empty() && !address.contains(char::is_whitespace)).then_some(address)
+    })?;
+    address
+        .strip_prefix("https://")
+        .is_some_and(|rest| !rest.is_empty())
+        .then(|| address.to_string())
+}
+
 /// The level of a long bracket opening at `i` (`[[` is 0, `[==[` is 2).
 fn long_bracket(b: &[u8], i: usize) -> Option<usize> {
     if b.get(i) != Some(&b'[') {
@@ -433,6 +452,69 @@ mod tests {
     fn an_unfinished_comment_or_string_ends_the_scan() {
         assert!(!gives_orders("--[[ never closed Spring.GiveOrder(1)"));
         assert!(!gives_orders("local s = 'never closed Spring.GiveOrder"));
+    }
+
+    #[test]
+    fn reads_the_update_address_after_other_lines() {
+        for src in [
+            "-- @updateURL https://example.com/a.lua",
+            "--@updateURL https://example.com/a.lua  ",
+            "--   @updateURL   https://example.com/a.lua\r\nlocal x = 1\r\n",
+            "\u{feff}-- @updateURL https://example.com/a.lua",
+            "-- A widget\nfunction widget:GetInfo() end\n-- @updateURL https://example.com/a.lua\n",
+        ] {
+            assert_eq!(
+                update_url(src).as_deref(),
+                Some("https://example.com/a.lua"),
+                "{src:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn only_the_first_update_address_counts() {
+        let src =
+            "-- @updateURL https://example.com/one.lua\n-- @updateURL https://example.com/two.lua";
+        assert_eq!(
+            update_url(src).as_deref(),
+            Some("https://example.com/one.lua")
+        );
+    }
+
+    #[test]
+    fn an_update_address_must_be_https() {
+        for src in [
+            "-- @updateURL http://example.com/a.lua",
+            // The first line counts, so a later https one is not read.
+            "-- @updateURL http://example.com/a.lua\n-- @updateURL https://example.com/a.lua",
+            "-- @updateURL ftp://example.com/a.lua",
+            "-- @updateURL example.com/a.lua",
+            "-- @updateURL https://",
+        ] {
+            assert_eq!(update_url(src), None, "{src:?}");
+        }
+    }
+
+    #[test]
+    fn a_line_with_anything_else_on_it_is_not_a_header() {
+        for src in [
+            "-- @updateURL https://example.com/a.lua is the latest",
+            "-- @updateURL https://example.com/a.lua\tx",
+            "-- see @updateURL https://example.com/a.lua",
+            "local x = 1 -- @updateURL https://example.com/a.lua",
+            "  -- @updateURL https://example.com/a.lua",
+            "-- @updateURLhttps://example.com/a.lua",
+            "-- @updateurl https://example.com/a.lua",
+            "--[[ @updateURL https://example.com/a.lua ]]",
+            "-- @updateURL",
+        ] {
+            assert_eq!(update_url(src), None, "{src:?}");
+        }
+        let src = "-- @updateURL https://example.com/old.lua (old)\n-- @updateURL https://example.com/a.lua";
+        assert_eq!(
+            update_url(src).as_deref(),
+            Some("https://example.com/a.lua")
+        );
     }
 
     #[test]

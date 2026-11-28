@@ -73,6 +73,17 @@ pub struct Conflict {
     pub reason: &'static str,
 }
 
+/// A widget file as an add left it on disk, which is what coilbox records its
+/// source from (issue #5547).
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WrittenWidget {
+    /// Relative to the write folder, spelled as on disk.
+    pub path: String,
+    pub update_url: Option<String>,
+    pub sha256: String,
+}
+
 #[derive(Debug, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum AddOutcome {
@@ -84,6 +95,10 @@ pub enum AddOutcome {
         /// on disk.
         folders: Vec<String>,
         widgets: Vec<PlannedWidget>,
+        written: Vec<WrittenWidget>,
+        /// The widgets of the same name that went, relative to the write
+        /// folder.
+        removed: Vec<String>,
         /// The backup folder, when something was replaced.
         backup: Option<String>,
     },
@@ -366,6 +381,49 @@ fn destinations(
     Ok(out)
 }
 
+/// The widget files in the destination `dest`, as a scan of the write folder
+/// lists them.
+fn widgets_in(write_dir: &Path, dest: &Path, sensitive: bool) -> Vec<WidgetFile> {
+    let Some(folder) = dest.file_name().map(|n| n.to_string_lossy().to_lowercase()) else {
+        return Vec::new();
+    };
+    scan(write_dir, &[folder])
+        .files
+        .into_iter()
+        .filter(|f| same_path(&write_dir.join(&f.folder), dest, sensitive))
+        .collect()
+}
+
+/// The staged widgets as they now are in each destination.
+fn written(
+    write_dir: &Path,
+    dests: &[PathBuf],
+    stage: &Stage,
+    sensitive: bool,
+) -> Vec<WrittenWidget> {
+    dests
+        .iter()
+        .flat_map(|dest| {
+            widgets_in(write_dir, dest, sensitive)
+                .into_iter()
+                .filter(|f| {
+                    let at = write_dir.join(&f.path);
+                    stage
+                        .files
+                        .iter()
+                        .any(|rel| same_path(&dest.join(rel), &at, sensitive))
+                })
+                .filter_map(|f| {
+                    Some(WrittenWidget {
+                        sha256: f.sha256?,
+                        path: f.path,
+                        update_url: f.update_url,
+                    })
+                })
+        })
+        .collect()
+}
+
 /// What is in the destinations that adding the staged files would clash with,
 /// each existing file once.
 fn conflicts(
@@ -387,13 +445,7 @@ fn conflicts(
         }
     };
     for dest in dests {
-        let Some(folder) = dest.file_name().map(|n| n.to_string_lossy().to_lowercase()) else {
-            continue;
-        };
-        for f in scan(write_dir, &[folder]).files {
-            if !same_path(&write_dir.join(&f.folder), dest, sensitive) {
-                continue;
-            }
+        for f in widgets_in(write_dir, dest, sensitive) {
             let name = state_name(&f);
             if name.as_deref().is_some_and(|n| new_names.contains(&n)) {
                 push(Conflict {
@@ -563,11 +615,16 @@ pub fn add(
         }
         return Err(e);
     }
-    for path in stale {
-        std::fs::remove_file(&path)
+    for path in &stale {
+        std::fs::remove_file(path)
             .map_err(|e| format!("could not remove {}: {e}", path.display()))?;
     }
     Ok(AddOutcome::Added {
+        written: written(write_dir, &dests, &stage, sensitive),
+        removed: stale
+            .iter()
+            .map(|p| rel_key(p.strip_prefix(write_dir).unwrap_or(p)))
+            .collect(),
         folders: dests
             .iter()
             .map(|d| key(d.strip_prefix(write_dir).unwrap_or(d)))
@@ -626,6 +683,7 @@ pub(crate) async fn content_widget_add<R: Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sha2::{Digest, Sha256};
     use std::io::Write;
 
     const GET_INFO: &str = r#"function widget:GetInfo() return { name = "NAME" } end"#;
@@ -848,6 +906,44 @@ mod tests {
         assert!(backup.join("backup.json").is_file());
         assert!(!write.join("LuaUI/Widgets/old_name.lua").exists());
         assert!(write.join("LuaUI/Widgets/new_name.lua").is_file());
+    }
+
+    #[test]
+    fn an_add_reports_each_widget_it_wrote_and_removed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (write, backups) = (tmp.path().join("write"), tmp.path().join("backups"));
+        put(&write, "LuaUI/Widgets/old_name.lua", &widget("Same"));
+        put(&write, "LuaUI/Widgets/untouched.lua", &widget("Other"));
+        let src = tmp.path().join("new_name.lua");
+        let text = format!(
+            "-- @updateURL https://example.com/new_name.lua\n{}",
+            widget("Same")
+        );
+        std::fs::write(&src, &text).unwrap();
+        let both = vec!["LuaUI/Widgets".to_string(), "LuaUI/Addons".to_string()];
+        let AddOutcome::Added {
+            written, removed, ..
+        } = add(&write, &src, &both, true, &backups).unwrap()
+        else {
+            panic!("expected the widget to be added");
+        };
+        let hash: String = Sha256::digest(text.as_bytes())
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        let got: Vec<_> = written
+            .iter()
+            .map(|w| (w.path.as_str(), w.update_url.as_deref(), w.sha256.as_str()))
+            .collect();
+        let url = Some("https://example.com/new_name.lua");
+        assert_eq!(
+            got,
+            vec![
+                ("LuaUI/Widgets/new_name.lua", url, hash.as_str()),
+                ("LuaUI/Addons/new_name.lua", url, hash.as_str()),
+            ]
+        );
+        assert_eq!(removed, vec!["LuaUI/Widgets/old_name.lua"]);
     }
 
     #[test]

@@ -21,6 +21,7 @@
 use picoframe_core::CliResult;
 use serde::Serialize;
 use serde_json::json;
+use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 
 use crate::widget::widget_owned;
@@ -48,6 +49,10 @@ pub struct WidgetFile {
     pub coilbox: bool,
     /// The file calls `Spring.GiveOrder` or one of its siblings (issue #1292).
     pub gives_orders: bool,
+    /// The address its `@updateURL` header names (issue #5547).
+    pub update_url: Option<String>,
+    /// Of the file's bytes, in hex. `None` when the file could not be read.
+    pub sha256: Option<String>,
     pub info: Option<coilbox_springlua::WidgetInfo>,
     /// Why the file's `GetInfo()` could not be read. Set exactly when `info` is
     /// not.
@@ -183,10 +188,19 @@ fn read_file(
     let rel = path.strip_prefix(write_dir).map(key).unwrap_or_default();
     let under_luaui = path.strip_prefix(luaui).map(key).unwrap_or_default();
     let mut gives_orders = false;
+    let mut update_url = None;
+    let mut sha256 = None;
     let read = match std::fs::read(path) {
         Ok(bytes) => {
             let src = String::from_utf8_lossy(&bytes);
             gives_orders = coilbox_springlua::gives_orders(&src);
+            update_url = coilbox_springlua::update_url(&src);
+            sha256 = Some(
+                Sha256::digest(&bytes)
+                    .iter()
+                    .map(|b| format!("{b:02x}"))
+                    .collect(),
+            );
             coilbox_springlua::SpringLua::new(write_dir)
                 .map_err(|e| e.to_string())
                 .and_then(|lua| lua.widget_info(&src, &rel))
@@ -210,6 +224,8 @@ fn read_file(
         nested,
         coilbox: widget_owned(&under_luaui),
         gives_orders,
+        update_url,
+        sha256,
         info,
         error,
     })
@@ -373,6 +389,28 @@ mod tests {
         assert_eq!(find("Orders").info.as_ref().unwrap().control, None);
         assert!(!find("Declared").gives_orders);
         assert_eq!(find("Declared").info.as_ref().unwrap().control, Some(true));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn reports_the_update_address_and_the_hash_of_each_file() {
+        let dir = temp_dir("update");
+        write(
+            &dir,
+            "LuaUI/Widgets/a.lua",
+            "-- @updateURL https://example.com/a.lua\nfunction widget:GetInfo() return {} end\n",
+        );
+        write(&dir, "LuaUI/Widgets/b.lua", "abc");
+        let scan = scan(&dir, &names());
+        assert_eq!(
+            scan.files[0].update_url.as_deref(),
+            Some("https://example.com/a.lua")
+        );
+        assert_eq!(scan.files[1].update_url, None);
+        assert_eq!(
+            scan.files[1].sha256.as_deref(),
+            Some("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
