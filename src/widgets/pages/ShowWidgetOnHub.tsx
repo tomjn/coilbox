@@ -1,16 +1,19 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
-import { ArrowUp, ExternalLink, Loader2 } from "lucide-react";
+import { ArrowUp, ChevronRight, ExternalLink, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CheckField, Field } from "@/components/Field";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { Textarea } from "@/components/ui/textarea";
-import type { GameItem } from "@/content/bindings";
 import { ErrorBanner } from "@/content/pages/components/states";
 import { openExternal } from "@/home/navItem";
 import { useHubAccount } from "@/hub/account";
 import { fetchHubGames, type HubGame, type HubResult } from "@/hub/api";
 import { useHubUrl } from "@/hub/config";
-import { matchHubGame } from "@/hub/gameIcons";
 import {
   COULD_NOT_CHECK,
   SignInButton,
@@ -21,22 +24,18 @@ import type { WidgetRow } from "../widgetList";
 
 /**
  * The drawer behind a widget's "Show on hub" button (issue #5553): what its
- * `GetInfo()` says, the games it is for, and the send. Somebody signed out is
- * offered the sign in first.
+ * `GetInfo()` says, the games it was made for if any, and the send. Most
+ * widgets are made for no game, so none is picked to start with and the
+ * question stays closed (issue #5563). Somebody signed out is offered the sign
+ * in first.
  */
 export function ShowWidgetOnHub({
   row,
   sourceUrl,
-  game,
-  installed,
 }: {
   row: WidgetRow;
   /** The address in the file's `@updateURL` header. */
   sourceUrl: string;
-  /** The installed name of the game the Widgets page is showing, which starts
-   *  picked. Null with all games shown. */
-  game: string | null;
-  installed: readonly GameItem[] | null;
 }) {
   const { i18n } = useLingui();
   const hubUrl = useHubUrl();
@@ -81,8 +80,6 @@ export function ShowWidgetOnHub({
       row={row}
       sourceUrl={sourceUrl}
       hubUrl={hubUrl}
-      game={game}
-      installed={installed}
       problem={account.problem}
     />
   );
@@ -92,15 +89,11 @@ function ListingForm({
   row,
   sourceUrl,
   hubUrl,
-  game,
-  installed,
   problem,
 }: {
   row: WidgetRow;
   sourceUrl: string;
   hubUrl: string;
-  game: string | null;
-  installed: readonly GameItem[] | null;
   /** A sign-in that worked and was not kept says so. */
   problem: string | null;
 }) {
@@ -113,8 +106,7 @@ function ListingForm({
   // an empty list.
   const [games, setGames] = useState<HubResult<HubGame[]> | null>(null);
   const [reads, setReads] = useState(0);
-  // Null until the player ticks or unticks one.
-  const [chosen, setChosen] = useState<string[] | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<WidgetListingResult | null>(null);
 
@@ -127,10 +119,6 @@ function ListingForm({
     });
     return () => abort.abort();
   }, [hubUrl, reads]);
-
-  const shownGame =
-    game && games?.ok ? matchHubGame(games.value, game, installed) : undefined;
-  const picked = chosen ?? (shownGame ? [shownGame.shortname] : []);
 
   const send = async () => {
     setBusy(true);
@@ -192,42 +180,53 @@ function ListingForm({
       <Field label={t`Licence`} hint={t`Optional.`}>
         <Input value={licence} onChange={(e) => setLicence(e.target.value)} />
       </Field>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">
-          <Trans>Games</Trans>
-        </legend>
-        {!games ? (
-          <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
-        ) : !games.ok ? (
-          <>
-            <ErrorBanner message={games.reason} />
-            <TryAgainButton onRecheck={async () => setReads((n) => n + 1)} />
-          </>
-        ) : (
-          games.value.map((g) => (
-            <CheckField
-              key={g.shortname}
-              label={g.title || g.shortname}
-              checked={picked.includes(g.shortname)}
-              onChange={(on) =>
-                setChosen(
-                  on
-                    ? [...picked, g.shortname]
-                    : picked.filter((s) => s !== g.shortname),
-                )
-              }
-              disabled={busy}
-            />
-          ))
-        )}
-      </fieldset>
+      <Collapsible className="flex flex-col gap-2">
+        <CollapsibleTrigger className="group flex w-fit cursor-pointer items-center gap-2 text-left text-sm font-medium">
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" />
+          <Trans>Does this widget need a specific game?</Trans>
+        </CollapsibleTrigger>
+        <CollapsibleContent asChild>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="sr-only">
+              <Trans>Games</Trans>
+            </legend>
+            {!games ? (
+              <Loader2
+                className="size-4 motion-safe:animate-spin"
+                aria-hidden
+              />
+            ) : !games.ok ? (
+              <>
+                <ErrorBanner message={games.reason} />
+                <TryAgainButton
+                  onRecheck={async () => setReads((n) => n + 1)}
+                />
+              </>
+            ) : (
+              games.value.map((g) => (
+                <CheckField
+                  key={g.shortname}
+                  label={g.title || g.shortname}
+                  checked={picked.includes(g.shortname)}
+                  onChange={(on) =>
+                    setPicked(
+                      on
+                        ? [...picked, g.shortname]
+                        : picked.filter((s) => s !== g.shortname),
+                    )
+                  }
+                  disabled={busy}
+                />
+              ))
+            )}
+          </fieldset>
+        </CollapsibleContent>
+      </Collapsible>
       {result && <ErrorBanner message={result.reason} />}
       {result?.page && view(result.page)}
       <Button
         onClick={send}
-        disabled={
-          busy || picked.length === 0 || !title.trim() || !author.trim()
-        }
+        disabled={busy || !title.trim() || !author.trim()}
         aria-busy={busy}
       >
         <ArrowUp className="mr-1.5 size-4" aria-hidden />

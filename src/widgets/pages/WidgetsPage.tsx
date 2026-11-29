@@ -751,8 +751,6 @@ export default function WidgetsPage() {
             key={fileKey(hubRow)}
             row={hubRow}
             sourceUrl={hubRow.updateUrl}
-            game={game ? (game.versions?.[0] ?? game.game) : null}
-            installed={list.installed}
           />
         )}
       </SlideDrawer>
