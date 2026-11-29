@@ -582,7 +582,10 @@ export default function BrowsePage() {
                 }))
               }
               aria-label={t`Kind`}
-              className="flex-wrap"
+              // Fills the space beside All and wraps its chips there. Without
+              // it the whole toolbar wraps to the next line once it is wider
+              // than that space, leaving All alone on a row.
+              className="min-w-0 flex-1 flex-wrap"
             >
               {HUB_LIST_KINDS.map((kind) => (
                 <ToggleGroupItem
