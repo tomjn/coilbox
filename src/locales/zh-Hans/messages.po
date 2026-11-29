@@ -3762,14 +3762,17 @@ msgid "{keys}: nothing bound"
 msgstr "{keys}：未绑定"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
 msgstr "{kind, select, campaign {{game} 的战役} coilbox_campaign {{game} 的 coilbox 战役} preset {{game} 的预设} challenge {{game} 的挑战} conquest_challenge {{game} 的征服挑战} warpath_challenge {{game} 的征途挑战} setup_pack {{game} 的设置包} scenario {{game} 的场景} keymap {{game} 的键位方案} blueprint {{game} 的蓝图} mod_project {{game} 的单位调整项目} module {{game} 的单位构建器模块} other {{game} 的导入内容}}"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
 msgstr "{kind, select, campaign {战役} coilbox_campaign {coilbox 战役} preset {预设} challenge {挑战} conquest_challenge {征服挑战} warpath_challenge {征途挑战} setup_pack {设置包} scenario {场景} keymap {键位方案} blueprint {蓝图} mod_project {单位调整项目} module {单位构建器模块} other {导入内容}}"
 
 #: src/hub/publish.ts
+#, fuzzy
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
 msgstr "{kind, select, campaign {中心暂不支持战役。} keymap {中心暂不支持键位方案。} other {中心暂不支持此类文件。}}"
 
@@ -8920,6 +8923,7 @@ msgid "A campaign mission plays this scenario. The mission keeps playing, becaus
 msgstr "一个战役任务会运行此场景。该任务会继续运行，因为它带有自己的副本。"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
 msgstr "战役、预设、挑战、设置包、场景、键位方案、蓝图、单位调整项目或单位构建器模块"
 
@@ -14027,6 +14031,7 @@ msgid "blue giant"
 msgstr "蓝巨星"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "blueprint"
 msgstr "蓝图"
 
@@ -14044,6 +14049,7 @@ msgid "Blueprint name"
 msgstr "蓝图名称"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "blueprints"
 msgstr "蓝图"
 
@@ -29037,6 +29043,7 @@ msgid "Kept in this game's {unitsFile}, not in the unit definition. This game na
 msgstr "保存在此游戏的 {unitsFile} 中，而不是单位定义中。此游戏在那里为单位命名，所以重命名必须写到那里。"
 
 #: src/scenario/pages/components/ContentsList.tsx
+#, fuzzy
 msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Blueprints below the map."
 msgstr "在你删除之前会一直保留在此场景中。用图钉将其放回地图，或在地图下方的“蓝图”中编辑。"
 
@@ -39951,10 +39958,12 @@ msgid "Presentation"
 msgstr "演出"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "preset"
 msgstr "预设"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Preset"
 msgstr "预设"
 
@@ -39981,6 +39990,7 @@ msgid "Preset to write"
 msgstr "要写入的预设"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "presets"
 msgstr "预设"
 
@@ -40005,6 +40015,7 @@ msgid "Presets do not cover this. Take the script over and write {callinNames}."
 msgstr "预设不涵盖此情况。请接管脚本并编写 {callinNames}。"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
 msgstr "预设、挑战、设置包、场景、蓝图、单位调整项目、单位构建器模块和小部件"
 
@@ -44159,13 +44170,14 @@ msgstr "按时间排列的已保存姿势，与预设一起写入脚本。"
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #: src/play/pages/SkirmishPage.tsx
+#, fuzzy
 msgid "Saved to Presets"
 msgstr "已保存到预设"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
-msgid "Saved to your Singleplayer presets to replay later."
-msgstr "已保存到你的单人游戏预设，可稍后再玩。"
+msgid "Saved to your presets to replay later."
+msgstr "已保存到你的预设，可稍后再玩。"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
@@ -56289,6 +56301,7 @@ msgid "unit builder module"
 msgstr "单位构建器模块"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder module"
 msgstr "单位构建器模块"
 
@@ -56298,6 +56311,7 @@ msgid "unit builder modules"
 msgstr "单位构建器模块"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder modules"
 msgstr "单位构建器模块"
 

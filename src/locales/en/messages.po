@@ -36094,8 +36094,8 @@ msgid "Saved to Presets"
 msgstr "Saved to Presets"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
-msgid "Saved to your Singleplayer presets to replay later."
-msgstr "Saved to your Singleplayer presets to replay later."
+msgid "Saved to your presets to replay later."
+msgstr "Saved to your presets to replay later."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."

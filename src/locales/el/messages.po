@@ -3763,14 +3763,17 @@ msgid "{keys}: nothing bound"
 msgstr "{keys}: χωρίς αντιστοίχιση"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
 msgstr "{kind, select, campaign {μια εκστρατεία για το {game}} coilbox_campaign {μια εκστρατεία coilbox για το {game}} preset {μια προρρύθμιση για το {game}} challenge {μια πρόκληση για το {game}} conquest_challenge {μια πρόκληση Κατάκτησης για το {game}} warpath_challenge {μια πρόκληση Μονοπατιού Μάχης για το {game}} setup_pack {ένα πακέτο ρύθμισης για το {game}} scenario {ένα σενάριο για το {game}} keymap {μια διάταξη πλήκτρων για το {game}} blueprint {ένα σχέδιο για το {game}} mod_project {ένα έργο τροποποίησης μονάδων για το {game}} module {μια λειτουργική μονάδα συναρμολογητή για το {game}} other {μια εισαγωγή για το {game}}}"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
 msgstr "{kind, select, campaign {μια εκστρατεία} coilbox_campaign {μια εκστρατεία coilbox} preset {μια προρρύθμιση} challenge {μια πρόκληση} conquest_challenge {μια πρόκληση Κατάκτησης} warpath_challenge {μια πρόκληση Μονοπατιού Μάχης} setup_pack {ένα πακέτο ρύθμισης} scenario {ένα σενάριο} keymap {μια διάταξη πλήκτρων} blueprint {ένα σχέδιο} mod_project {ένα έργο τροποποίησης μονάδων} module {μια λειτουργική μονάδα συναρμολογητή} other {μια εισαγωγή}}"
 
 #: src/hub/publish.ts
+#, fuzzy
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
 msgstr "{kind, select, campaign {Το hub δεν φιλοξενεί ακόμη εκστρατείες.} keymap {Το hub δεν φιλοξενεί ακόμη διατάξεις πλήκτρων.} other {Το hub δεν φιλοξενεί ακόμη αυτό το είδος αρχείου.}}"
 
@@ -8921,6 +8924,7 @@ msgid "A campaign mission plays this scenario. The mission keeps playing, becaus
 msgstr "Μια αποστολή εκστρατείας παίζει αυτό το σενάριο. Η αποστολή εξακολουθεί να παίζεται, επειδή έχει δικό της αντίγραφο."
 
 #: src/container/names.ts
+#, fuzzy
 msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
 msgstr "μια εκστρατεία, μια προρρύθμιση, μια πρόκληση, ένα πακέτο ρύθμισης, ένα σενάριο, μια διάταξη πλήκτρων, ένα σχέδιο, ένα έργο τροποποίησης μονάδων ή μια λειτουργική μονάδα συναρμολογητή"
 
@@ -14028,6 +14032,7 @@ msgid "blue giant"
 msgstr "μπλε γίγαντας"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "blueprint"
 msgstr "σχέδιο"
 
@@ -14045,6 +14050,7 @@ msgid "Blueprint name"
 msgstr "Όνομα σχεδίου"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "blueprints"
 msgstr "σχέδια"
 
@@ -29047,6 +29053,7 @@ msgid "Kept in this game's {unitsFile}, not in the unit definition. This game na
 msgstr "Διατηρείται στο {unitsFile} αυτού του παιχνιδιού, όχι στον ορισμό μονάδας. Αυτό το παιχνίδι ονομάζει τις μονάδες του εκεί, οπότε εκεί πρέπει να γίνει η μετονομασία."
 
 #: src/scenario/pages/components/ContentsList.tsx
+#, fuzzy
 msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Blueprints below the map."
 msgstr "Διατηρούνται σε αυτό το σενάριο μέχρι να τα διαγράψετε. Τοποθετήστε ένα ξανά στον χάρτη με την καρφίτσα ή επεξεργαστείτε το στα Σχέδια κάτω από τον χάρτη."
 
@@ -39967,10 +39974,12 @@ msgid "Presentation"
 msgstr "Παρουσίαση"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "preset"
 msgstr "προρρύθμιση"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Preset"
 msgstr "Προρρύθμιση"
 
@@ -39997,6 +40006,7 @@ msgid "Preset to write"
 msgstr "Προρρύθμιση για εγγραφή"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "presets"
 msgstr "προρρυθμίσεις"
 
@@ -40021,6 +40031,7 @@ msgid "Presets do not cover this. Take the script over and write {callinNames}."
 msgstr "Οι προρρυθμίσεις δεν καλύπτουν αυτό. Αναλάβετε το script και γράψτε {callinNames}."
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
 msgstr "Προρρυθμίσεις, προκλήσεις, πακέτα ρύθμισης, σενάρια, σχέδια, έργα τροποποιήσεων μονάδων, λειτουργικές μονάδες συναρμολογητή και widgets"
 
@@ -44181,13 +44192,14 @@ msgstr "Αποθηκευμένες στάσεις στον χρόνο, γραμ�
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #: src/play/pages/SkirmishPage.tsx
+#, fuzzy
 msgid "Saved to Presets"
 msgstr "Αποθηκεύτηκε στις προρρυθμίσεις"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
-msgid "Saved to your Singleplayer presets to replay later."
-msgstr "Αποθηκεύτηκε στις προρρυθμίσεις Ένας παίκτης για να το ξαναπαίξετε αργότερα."
+msgid "Saved to your presets to replay later."
+msgstr "Αποθηκεύτηκε στις προρρυθμίσεις για να το ξαναπαίξετε αργότερα."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
@@ -56320,6 +56332,7 @@ msgid "unit builder module"
 msgstr "λειτουργική μονάδα συναρμολογητή"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder module"
 msgstr "Λειτουργική μονάδα συναρμολογητή"
 
@@ -56329,6 +56342,7 @@ msgid "unit builder modules"
 msgstr "λειτουργικές μονάδες συναρμολογητή"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder modules"
 msgstr "Λειτουργικές μονάδες συναρμολογητή"
 

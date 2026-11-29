@@ -3762,14 +3762,17 @@ msgid "{keys}: nothing bound"
 msgstr "{keys}: sin asignación"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
 msgstr "{kind, select, campaign {una campaña para {game}} coilbox_campaign {una campaña de coilbox para {game}} preset {una plantilla para {game}} challenge {un desafío para {game}} conquest_challenge {un desafío de conquista para {game}} warpath_challenge {un desafío de Senda de guerra para {game}} setup_pack {un paquete de configuración para {game}} scenario {un escenario para {game}} keymap {una asignación de teclas para {game}} blueprint {un plano para {game}} mod_project {un proyecto de ajustes de unidades para {game}} module {un módulo del constructor de unidades para {game}} other {una importación para {game}}}"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
 msgstr "{kind, select, campaign {una campaña} coilbox_campaign {una campaña de coilbox} preset {una plantilla} challenge {un desafío} conquest_challenge {un desafío de conquista} warpath_challenge {un desafío de Senda de guerra} setup_pack {un paquete de configuración} scenario {un escenario} keymap {una asignación de teclas} blueprint {un plano} mod_project {un proyecto de ajustes de unidades} module {un módulo del constructor de unidades} other {una importación}}"
 
 #: src/hub/publish.ts
+#, fuzzy
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
 msgstr "{kind, select, campaign {El hub aún no admite campañas.} keymap {El hub aún no admite asignaciones de teclas.} other {El hub aún no admite este tipo de archivo.}}"
 
@@ -8920,6 +8923,7 @@ msgid "A campaign mission plays this scenario. The mission keeps playing, becaus
 msgstr "Una misión de campaña juega este escenario. La misión se sigue jugando, porque lleva su propia copia."
 
 #: src/container/names.ts
+#, fuzzy
 msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
 msgstr "una campaña, una plantilla, un desafío, un paquete de configuración, un escenario, una asignación de teclas, un plano, un proyecto de ajustes de unidades o un módulo del constructor de unidades"
 
@@ -14027,6 +14031,7 @@ msgid "blue giant"
 msgstr "gigante azul"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "blueprint"
 msgstr "plano"
 
@@ -14044,6 +14049,7 @@ msgid "Blueprint name"
 msgstr "Nombre del plano"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "blueprints"
 msgstr "planos"
 
@@ -29037,6 +29043,7 @@ msgid "Kept in this game's {unitsFile}, not in the unit definition. This game na
 msgstr "Guardado en el {unitsFile} de este juego, no en la definición de unidad. Este juego nombra ahí sus unidades, así que ahí es donde tiene que ir un cambio de nombre."
 
 #: src/scenario/pages/components/ContentsList.tsx
+#, fuzzy
 msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Blueprints below the map."
 msgstr "Se conservan en este escenario hasta que los elimines. Vuelve a colocar uno en el mapa con el alfiler, o edítalo en Planos, bajo el mapa."
 
@@ -39951,10 +39958,12 @@ msgid "Presentation"
 msgstr "Presentación"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "preset"
 msgstr "plantilla"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Preset"
 msgstr "Plantilla"
 
@@ -39981,6 +39990,7 @@ msgid "Preset to write"
 msgstr "Plantilla a escribir"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "presets"
 msgstr "plantillas"
 
@@ -40005,6 +40015,7 @@ msgid "Presets do not cover this. Take the script over and write {callinNames}."
 msgstr "Las plantillas no cubren esto. Encárgate tú del script y escribe {callinNames}."
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
 msgstr "Plantillas, desafíos, paquetes de configuración, escenarios, planos, proyectos de ajustes de unidades, módulos del constructor de unidades y widgets"
 
@@ -44159,13 +44170,14 @@ msgstr "Poses guardadas en el tiempo, escritas en el script junto a las plantill
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #: src/play/pages/SkirmishPage.tsx
+#, fuzzy
 msgid "Saved to Presets"
 msgstr "Guardada en las plantillas"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
-msgid "Saved to your Singleplayer presets to replay later."
-msgstr "Guardada en tus plantillas de Un jugador para volver a jugarla más tarde."
+msgid "Saved to your presets to replay later."
+msgstr "Guardada en tus plantillas para volver a jugarla más tarde."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
@@ -56289,6 +56301,7 @@ msgid "unit builder module"
 msgstr "módulo del constructor de unidades"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder module"
 msgstr "Módulo del constructor de unidades"
 
@@ -56298,6 +56311,7 @@ msgid "unit builder modules"
 msgstr "módulos del constructor de unidades"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder modules"
 msgstr "Módulos del constructor de unidades"
 

@@ -3762,14 +3762,17 @@ msgid "{keys}: nothing bound"
 msgstr "{keys} : aucune action"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
 msgstr "{kind, select, campaign {une campagne pour {game}} coilbox_campaign {une campagne coilbox pour {game}} preset {un préréglage pour {game}} challenge {un défi pour {game}} conquest_challenge {un défi de conquête pour {game}} warpath_challenge {un défi de sentier de la guerre pour {game}} setup_pack {un pack de configuration pour {game}} scenario {un scénario pour {game}} keymap {une configuration de touches pour {game}} blueprint {un plan pour {game}} mod_project {un projet d’ajustement d’unités pour {game}} module {un module d’atelier d’unités pour {game}} other {une importation pour {game}}}"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
 msgstr "{kind, select, campaign {une campagne} coilbox_campaign {une campagne coilbox} preset {un préréglage} challenge {un défi} conquest_challenge {un défi de conquête} warpath_challenge {un défi de sentier de la guerre} setup_pack {un pack de configuration} scenario {un scénario} keymap {une configuration de touches} blueprint {un plan} mod_project {un projet d’ajustement d’unités} module {un module d’atelier d’unités} other {une importation}}"
 
 #: src/hub/publish.ts
+#, fuzzy
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
 msgstr "{kind, select, campaign {Le hub ne prend pas encore les campagnes.} keymap {Le hub ne prend pas encore les configurations de touches.} other {Le hub ne prend pas encore ce type de fichier.}}"
 
@@ -8920,6 +8923,7 @@ msgid "A campaign mission plays this scenario. The mission keeps playing, becaus
 msgstr "Une mission de campagne joue ce scénario. La mission continue de fonctionner, car elle en garde sa propre copie."
 
 #: src/container/names.ts
+#, fuzzy
 msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
 msgstr "une campagne, un préréglage, un défi, un pack de configuration, un scénario, une configuration de touches, un plan, un projet d’ajustement d’unités ou un module d’atelier d’unités"
 
@@ -14027,6 +14031,7 @@ msgid "blue giant"
 msgstr "géante bleue"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "blueprint"
 msgstr "plan"
 
@@ -14044,6 +14049,7 @@ msgid "Blueprint name"
 msgstr "Nom du plan"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "blueprints"
 msgstr "plans"
 
@@ -29037,6 +29043,7 @@ msgid "Kept in this game's {unitsFile}, not in the unit definition. This game na
 msgstr "Conservé dans le {unitsFile} de ce jeu, pas dans la définition d’unité. Ce jeu nomme ses unités là, c’est donc là qu’un renommage doit aller."
 
 #: src/scenario/pages/components/ContentsList.tsx
+#, fuzzy
 msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Blueprints below the map."
 msgstr "Conservés dans ce scénario jusqu’à ce que vous les supprimiez. Replacez-en un sur la carte avec l’épingle, ou modifiez-le sous Plans sous la carte."
 
@@ -39951,10 +39958,12 @@ msgid "Presentation"
 msgstr "Présentation"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "preset"
 msgstr "préréglage"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Preset"
 msgstr "Préréglage"
 
@@ -39981,6 +39990,7 @@ msgid "Preset to write"
 msgstr "Préréglage à écrire"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "presets"
 msgstr "préréglages"
 
@@ -40005,6 +40015,7 @@ msgid "Presets do not cover this. Take the script over and write {callinNames}."
 msgstr "Les préréglages ne couvrent pas ceci. Reprenez le script et écrivez {callinNames}."
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
 msgstr "Préréglages, défis, packs de configuration, scénarios, plans, projets d’ajustement d’unités, modules de l’atelier d’unités et widgets"
 
@@ -44159,13 +44170,14 @@ msgstr "Poses enregistrées dans le temps, écrites dans le script à côté des
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #: src/play/pages/SkirmishPage.tsx
+#, fuzzy
 msgid "Saved to Presets"
 msgstr "Enregistré dans les préréglages"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
-msgid "Saved to your Singleplayer presets to replay later."
-msgstr "Enregistré dans vos préréglages solo pour rejouer plus tard."
+msgid "Saved to your presets to replay later."
+msgstr "Enregistré dans vos préréglages pour rejouer plus tard."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
@@ -56289,6 +56301,7 @@ msgid "unit builder module"
 msgstr "module de l’atelier d’unités"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder module"
 msgstr "Module de l’atelier d’unités"
 
@@ -56298,6 +56311,7 @@ msgid "unit builder modules"
 msgstr "modules de l’atelier d’unités"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder modules"
 msgstr "Modules de l’atelier d’unités"
 

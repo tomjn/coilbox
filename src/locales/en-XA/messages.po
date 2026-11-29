@@ -36093,7 +36093,7 @@ msgid "Saved to Presets"
 msgstr ""
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
-msgid "Saved to your Singleplayer presets to replay later."
+msgid "Saved to your presets to replay later."
 msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx

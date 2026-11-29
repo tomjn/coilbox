@@ -3763,14 +3763,17 @@ msgid "{keys}: nothing bound"
 msgstr "{keys}: nessuna assegnazione"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
 msgstr "{kind, select, campaign {una campagna per {game}} coilbox_campaign {una campagna coilbox per {game}} preset {una preimpostazione per {game}} challenge {una sfida per {game}} conquest_challenge {una sfida di Conquista per {game}} warpath_challenge {una sfida del Sentiero di guerra per {game}} setup_pack {un pacchetto di configurazione per {game}} scenario {uno scenario per {game}} keymap {una mappatura dei tasti per {game}} blueprint {uno schema per {game}} mod_project {un progetto di ritocchi unità per {game}} module {un modulo dell’editor di unità per {game}} other {un’importazione per {game}}}"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
 msgstr "{kind, select, campaign {una campagna} coilbox_campaign {una campagna coilbox} preset {una preimpostazione} challenge {una sfida} conquest_challenge {una sfida di Conquista} warpath_challenge {una sfida del Sentiero di guerra} setup_pack {un pacchetto di configurazione} scenario {uno scenario} keymap {una mappatura dei tasti} blueprint {uno schema} mod_project {un progetto di ritocchi unità} module {un modulo dell’editor di unità} other {un’importazione}}"
 
 #: src/hub/publish.ts
+#, fuzzy
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
 msgstr "{kind, select, campaign {L’hub non supporta ancora le campagne.} keymap {L’hub non supporta ancora le mappature dei tasti.} other {L’hub non supporta ancora questo tipo di file.}}"
 
@@ -8921,6 +8924,7 @@ msgid "A campaign mission plays this scenario. The mission keeps playing, becaus
 msgstr "Una missione di campagna gioca questo scenario. La missione continua a funzionare, perché ne ha una propria copia."
 
 #: src/container/names.ts
+#, fuzzy
 msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
 msgstr "una campagna, una preimpostazione, una sfida, un pacchetto di configurazione, uno scenario, una mappatura dei tasti, uno schema, un progetto di ritocchi unità o un modulo dell’editor di unità"
 
@@ -14028,6 +14032,7 @@ msgid "blue giant"
 msgstr "gigante blu"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "blueprint"
 msgstr "schema"
 
@@ -14045,6 +14050,7 @@ msgid "Blueprint name"
 msgstr "Nome dello schema"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "blueprints"
 msgstr "schemi"
 
@@ -29047,6 +29053,7 @@ msgid "Kept in this game's {unitsFile}, not in the unit definition. This game na
 msgstr "Conservato nel file {unitsFile} di questo gioco, non nella definizione dell’unità. Questo gioco dà lì i nomi alle sue unità, quindi è lì che va una rinomina."
 
 #: src/scenario/pages/components/ContentsList.tsx
+#, fuzzy
 msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Blueprints below the map."
 msgstr "Conservati in questo scenario finché non li elimini. Rimettine uno sulla mappa con la puntina, o modificalo in Schemi sotto la mappa."
 
@@ -39967,10 +39974,12 @@ msgid "Presentation"
 msgstr "Presentazione"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "preset"
 msgstr "preimpostazione"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Preset"
 msgstr "Preimpostazione"
 
@@ -39997,6 +40006,7 @@ msgid "Preset to write"
 msgstr "Preimpostazione da scrivere"
 
 #: src/container/names.ts
+#, fuzzy
 msgid "presets"
 msgstr "preimpostazioni"
 
@@ -40021,6 +40031,7 @@ msgid "Presets do not cover this. Take the script over and write {callinNames}."
 msgstr "Le preimpostazioni non coprono questo caso. Prendi in mano lo script e scrivi {callinNames}."
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
 msgstr "Preimpostazioni, sfide, pacchetti di configurazione, scenari, schemi, progetti di ritocchi, moduli dell’editor di unità e widget"
 
@@ -44181,13 +44192,14 @@ msgstr "Pose salvate nel tempo, scritte nello script accanto alle preimpostazion
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #: src/play/pages/SkirmishPage.tsx
+#, fuzzy
 msgid "Saved to Presets"
 msgstr "Salvato nelle preimpostazioni"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
-msgid "Saved to your Singleplayer presets to replay later."
-msgstr "Salvato nelle tue preimpostazioni di Giocatore singolo per rigiocarlo più tardi."
+msgid "Saved to your presets to replay later."
+msgstr "Salvato nelle tue preimpostazioni per rigiocarlo più tardi."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
@@ -56320,6 +56332,7 @@ msgid "unit builder module"
 msgstr "modulo dell’editor di unità"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder module"
 msgstr "Modulo dell’editor di unità"
 
@@ -56329,6 +56342,7 @@ msgid "unit builder modules"
 msgstr "moduli dell’editor di unità"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder modules"
 msgstr "Moduli dell’editor di unità"
 
