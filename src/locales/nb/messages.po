@@ -44199,7 +44199,7 @@ msgstr "Lagret i forhåndsinnstillinger"
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
 msgid "Saved to your presets to replay later."
-msgstr "Lagret i forhåndsinnstillingene for enspiller, så du kan spille det igjen senere."
+msgstr "Lagret i forhåndsinnstillingene, så du kan spille det igjen senere."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
