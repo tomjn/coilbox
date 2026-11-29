@@ -17,7 +17,9 @@ import type { DemoInfo } from "../../bindings";
 
 /** The replay page's analysis and track sends (issue #5495). */
 
+const seeding = vi.fn(async (_hubUrl: string) => false);
 vi.mock("@/hub/archiveUploads", () => ({
+  canSeedReplays: (hubUrl: string) => seeding(hubUrl),
   listArchiveUploads: async () => [],
   onArchiveUploadChanged: async () => () => {},
 }));
@@ -152,6 +154,8 @@ beforeEach(() => {
   ended.mockClear();
   analysisSent.mockReset();
   trackStarted.mockReset();
+  seeding.mockReset();
+  seeding.mockResolvedValue(false);
 });
 afterEach(() => {
   cleanup();
@@ -197,6 +201,28 @@ describe("sending a replay's analysis and track from its page", () => {
     const { container } = render(<SendReplayExtrasToHub info={INFO} />);
     expect(container.textContent).toBe("");
     INFO.players = players;
+  });
+
+  it("offers a replay seeder the analysis of a battle they were not in", async () => {
+    seeding.mockResolvedValue(true);
+    analysisSent.mockResolvedValue({ kind: "sent", state: "checking" });
+    const info = {
+      ...INFO,
+      players: INFO.players.map((p) => ({ ...p, name: `${p.name}2` })),
+    };
+    render(<SendReplayExtrasToHub info={info} />);
+    const send = await screen.findByRole("button", { name: /Send analysis/ });
+    await act(async () => {
+      fireEvent.click(send);
+    });
+    expect(analysisSent).toHaveBeenCalledWith(HUB, GAME_ID, "grant-1");
+    expect(seeding).toHaveBeenCalledWith(HUB);
+  });
+
+  it("does not ask whether a player may seed a battle they were in", () => {
+    render(<SendReplayExtrasToHub info={INFO} />);
+    expect(button(/Send analysis/)).toBeTruthy();
+    expect(seeding).not.toHaveBeenCalled();
   });
 
   it("asks the hub again while it checks the analysis", async () => {

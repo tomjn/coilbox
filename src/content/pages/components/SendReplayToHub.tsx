@@ -16,7 +16,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useHubAccount } from "@/hub/account";
-import { canSeedReplays, startReplayUpload } from "@/hub/archiveUploads";
+import { startReplayUpload } from "@/hub/archiveUploads";
 import { useHubUrl } from "@/hub/config";
 import { beginReplaySend, endManualSend } from "@/hub/manualSend/grant";
 import { describeSummaryProblem } from "@/hub/replaySend/messages";
@@ -27,6 +27,7 @@ import {
   useReplaysRemoved,
 } from "@/hub/replaysOnHub";
 import { describeUploadEnd } from "@/hub/upload/messages";
+import { useCanSeedReplays } from "@/hub/useCanSeedReplays";
 import {
   rememberUpload,
   uploadOf,
@@ -82,28 +83,15 @@ export function SendReplayToHub({
   const [starting, setStarting] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
 
-  const [canSeed, setCanSeed] = useState(false);
-
   const playedAs = userNameInReplay(
     info,
     signedInLobbyNames(accounts.accounts, lastLogin),
   );
-  // Asked only for a match the user was not in, and again when the sign in
-  // changes, so a seeder who signs in is offered it.
-  const asksSeeding = playedAs === null && account.signedIn;
-  useEffect(() => {
-    if (!asksSeeding) {
-      setCanSeed(false);
-      return;
-    }
-    let live = true;
-    canSeedReplays(hubUrl)
-      .then((allowed) => live && setCanSeed(allowed))
-      .catch(() => live && setCanSeed(false));
-    return () => {
-      live = false;
-    };
-  }, [hubUrl, asksSeeding]);
+  // Asked only for a match the user was not in.
+  const canSeed = useCanSeedReplays(
+    hubUrl,
+    playedAs === null && account.signedIn,
+  );
   const name = playedAs ?? (canSeed ? (account.account?.name ?? null) : null);
   const upload = uploadOf(uploads, hubUrl, "replay", fileName(replayPath));
   const known = replayOnHub(held, hubUrl, info.gameId);
