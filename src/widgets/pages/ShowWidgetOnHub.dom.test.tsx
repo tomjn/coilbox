@@ -82,24 +82,30 @@ const listed = (shortname: string, title: string) => ({
   downloads: [],
 });
 
-const show = (game: string | null = "Metal Factions v2.58") =>
-  render(
-    <ShowWidgetOnHub
-      row={row}
-      sourceUrl={SOURCE}
-      game={game}
-      installed={null}
-    />,
-  );
+const show = () => render(<ShowWidgetOnHub row={row} sourceUrl={SOURCE} />);
 
+const GAME_QUESTION = "Does this widget need a specific game?";
+const openGames = async () =>
+  fireEvent.click(await screen.findByRole("button", { name: GAME_QUESTION }));
 const tick = (name: string) => screen.findByRole("checkbox", { name });
 const sendButton = () =>
   screen.getByRole("button", { name: "Send to hub" }) as HTMLButtonElement;
 const send = async () => {
-  await tick("Metal Factions");
+  await screen.findByRole("button", { name: "Send to hub" });
   await waitFor(() => expect(sendButton().disabled).toBe(false));
   fireEvent.click(sendButton());
 };
+const listing = (games: string[]) => ({
+  hubUrl: HUB,
+  listing: {
+    source_url: SOURCE,
+    games,
+    title: "Unit ranges",
+    description: "Draws weapon ranges",
+    author: "Someone",
+    licence: "GPLv2",
+  },
+});
 
 beforeEach(() => {
   forgetHubAccounts();
@@ -127,37 +133,31 @@ afterEach(() => {
 });
 
 describe("ShowWidgetOnHub", () => {
-  it("starts with the shown game picked and sends what GetInfo says", async () => {
+  it("sends what GetInfo says with no games, the game question left closed", async () => {
     show();
-    const shown = await tick("Metal Factions");
-    expect(shown.getAttribute("aria-checked")).toBe("true");
-    fireEvent.click(await tick("Beyond All Reason"));
+    const question = await screen.findByRole("button", { name: GAME_QUESTION });
+    expect(question.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("checkbox")).toBeNull();
     await send();
 
     await screen.findByText("Added to the Coilbox hub.");
-    expect(hub.sent).toEqual([
-      {
-        hubUrl: HUB,
-        listing: {
-          source_url: SOURCE,
-          games: ["Metal Factions", "byar"],
-          title: "Unit ranges",
-          description: "Draws weapon ranges",
-          author: "Someone",
-          licence: "GPLv2",
-        },
-      },
-    ]);
+    expect(hub.sent).toEqual([listing([])]);
     fireEvent.click(screen.getByRole("button", { name: "View on the hub" }));
     expect(hub.opened).toEqual([PAGE]);
   });
 
-  it("picks nothing with all games shown, and will not send until one is", async () => {
-    show(null);
-    const box = await tick("Beyond All Reason");
-    expect(sendButton().disabled).toBe(true);
-    fireEvent.click(box);
-    expect(sendButton().disabled).toBe(false);
+  it("shows the games unticked once the question is opened, and sends the ones ticked", async () => {
+    show();
+    await openGames();
+    const mf = await tick("Metal Factions");
+    const bar = await tick("Beyond All Reason");
+    expect(mf.getAttribute("aria-checked")).toBe("false");
+    expect(bar.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(bar);
+    await send();
+
+    await screen.findByText("Added to the Coilbox hub.");
+    expect(hub.sent).toEqual([listing(["byar"])]);
   });
 
   it("shows the hub's reason for a refusal and lets it be sent again", async () => {
@@ -216,7 +216,7 @@ describe("ShowWidgetOnHub", () => {
     expect(fetch).not.toHaveBeenCalled();
 
     fireEvent.click(signIn);
-    await tick("Metal Factions");
+    await screen.findByRole("button", { name: "Send to hub" });
     expect(hub.sent).toEqual([]);
   });
 });

@@ -21153,6 +21153,10 @@ msgstr "Ohne Gaia."
 msgid "Does not move"
 msgstr "Bewegt sich nicht"
 
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Does this widget need a specific game?"
+msgstr ""
+
 #: src/multiplayer/admin/EmailDomainsSection.tsx
 #, fuzzy
 msgid "Domain"

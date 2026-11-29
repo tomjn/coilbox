@@ -17290,6 +17290,10 @@ msgstr ""
 msgid "Does not move"
 msgstr ""
 
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Does this widget need a specific game?"
+msgstr ""
+
 #: src/multiplayer/admin/EmailDomainsSection.tsx
 msgid "Domain"
 msgstr ""

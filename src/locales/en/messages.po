@@ -17291,6 +17291,10 @@ msgstr "Does not include Gaia."
 msgid "Does not move"
 msgstr "Does not move"
 
+#: src/widgets/pages/ShowWidgetOnHub.tsx
+msgid "Does this widget need a specific game?"
+msgstr "Does this widget need a specific game?"
+
 #: src/multiplayer/admin/EmailDomainsSection.tsx
 msgid "Domain"
 msgstr "Domain"
