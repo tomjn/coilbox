@@ -3774,7 +3774,7 @@ msgstr "{kind, select, campaign {een campagne} coilbox_campaign {een coilbox-cam
 
 #: src/hub/publish.ts
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr ""
+msgstr "{kind, select, campaign {De hub ondersteunt nog geen campagnes.} keymap {De hub ondersteunt nog geen toetsenindelingen.} other {De hub ondersteunt dit soort bestand nog niet.}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46945,7 +46945,7 @@ msgstr "Singleplayer-voorinstellingen"
 
 #: src/hub/api.ts
 msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr ""
+msgstr "Singleplayer-voorinstellingen, uitdagingen, opzetpakketten, scenario’s, blauwdrukken van bases, aanpassingsprojecten voor eenheden, modules van de eenhedenbouwer en widgets"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56343,7 +56343,7 @@ msgstr "module van de eenhedenbouwer"
 
 #: src/hub/api.ts
 msgid "Unit builder module"
-msgstr ""
+msgstr "Module van de eenhedenbouwer"
 
 #: src/container/names.ts
 #, fuzzy
@@ -56352,7 +56352,7 @@ msgstr "modules van de eenhedenbouwer"
 
 #: src/hub/api.ts
 msgid "Unit builder modules"
-msgstr ""
+msgstr "Modules van de eenhedenbouwer"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy

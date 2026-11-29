@@ -3773,7 +3773,7 @@ msgstr "{kind, select, campaign {kampania} coilbox_campaign {kampania coilbox} p
 
 #: src/hub/publish.ts
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr ""
+msgstr "{kind, select, campaign {Hub nie obsługuje jeszcze kampanii.} keymap {Hub nie obsługuje jeszcze układów klawiszy.} other {Hub nie obsługuje jeszcze tego rodzaju plików.}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46919,7 +46919,7 @@ msgstr "Szablony gry jednoosobowej"
 
 #: src/hub/api.ts
 msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr ""
+msgstr "Szablony gry jednoosobowej, wyzwania, paczki konfiguracyjne, scenariusze, plany budowy baz, projekty poprawek jednostek, moduły kreatora jednostek i widżety"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56312,7 +56312,7 @@ msgstr "moduł kreatora jednostek"
 
 #: src/hub/api.ts
 msgid "Unit builder module"
-msgstr ""
+msgstr "Moduł kreatora jednostek"
 
 #: src/container/names.ts
 #, fuzzy
@@ -56321,7 +56321,7 @@ msgstr "moduły kreatora jednostek"
 
 #: src/hub/api.ts
 msgid "Unit builder modules"
-msgstr ""
+msgstr "Moduły kreatora jednostek"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy

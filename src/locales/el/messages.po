@@ -3774,7 +3774,7 @@ msgstr "{kind, select, campaign {μια εκστρατεία} coilbox_campaign {
 
 #: src/hub/publish.ts
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr ""
+msgstr "{kind, select, campaign {Το hub δεν φιλοξενεί ακόμη εκστρατείες.} keymap {Το hub δεν φιλοξενεί ακόμη διατάξεις πλήκτρων.} other {Το hub δεν φιλοξενεί ακόμη αυτό το είδος αρχείου.}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46945,7 +46945,7 @@ msgstr "Προρρυθμίσεις ενός παίκτη"
 
 #: src/hub/api.ts
 msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr ""
+msgstr "Προρρυθμίσεις ενός παίκτη, προκλήσεις, πακέτα ρύθμισης, σενάρια, σχέδια βάσεων, έργα τροποποιήσεων μονάδων, λειτουργικές μονάδες συναρμολογητή και widgets"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56343,7 +56343,7 @@ msgstr "λειτουργική μονάδα συναρμολογητή"
 
 #: src/hub/api.ts
 msgid "Unit builder module"
-msgstr ""
+msgstr "Λειτουργική μονάδα συναρμολογητή"
 
 #: src/container/names.ts
 #, fuzzy
@@ -56352,7 +56352,7 @@ msgstr "λειτουργικές μονάδες συναρμολογητή"
 
 #: src/hub/api.ts
 msgid "Unit builder modules"
-msgstr ""
+msgstr "Λειτουργικές μονάδες συναρμολογητή"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy

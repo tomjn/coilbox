@@ -3774,7 +3774,7 @@ msgstr "{kind, select, campaign {una campagna} coilbox_campaign {una campagna co
 
 #: src/hub/publish.ts
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr ""
+msgstr "{kind, select, campaign {L’hub non supporta ancora le campagne.} keymap {L’hub non supporta ancora le mappature dei tasti.} other {L’hub non supporta ancora questo tipo di file.}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46945,7 +46945,7 @@ msgstr "Preimpostazioni di Giocatore singolo"
 
 #: src/hub/api.ts
 msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr ""
+msgstr "Preimpostazioni di Giocatore singolo, sfide, pacchetti di configurazione, scenari, schemi di basi, progetti di ritocchi, moduli dell’editor di unità e widget"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56343,7 +56343,7 @@ msgstr "modulo dell’editor di unità"
 
 #: src/hub/api.ts
 msgid "Unit builder module"
-msgstr ""
+msgstr "Modulo dell’editor di unità"
 
 #: src/container/names.ts
 #, fuzzy
@@ -56352,7 +56352,7 @@ msgstr "moduli dell’editor di unità"
 
 #: src/hub/api.ts
 msgid "Unit builder modules"
-msgstr ""
+msgstr "Moduli dell’editor di unità"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy

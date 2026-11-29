@@ -3773,7 +3773,7 @@ msgstr "{kind, select, campaign {战役} coilbox_campaign {coilbox 战役} prese
 
 #: src/hub/publish.ts
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr ""
+msgstr "{kind, select, campaign {中心暂不支持战役。} keymap {中心暂不支持键位方案。} other {中心暂不支持此类文件。}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46919,7 +46919,7 @@ msgstr "单人游戏预设"
 
 #: src/hub/api.ts
 msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr ""
+msgstr "单人游戏预设、挑战、设置包、场景、基础蓝图、单位调整项目、单位构建器模块和小部件"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56312,7 +56312,7 @@ msgstr "单位构建器模块"
 
 #: src/hub/api.ts
 msgid "Unit builder module"
-msgstr ""
+msgstr "单位构建器模块"
 
 #: src/container/names.ts
 #, fuzzy
@@ -56321,7 +56321,7 @@ msgstr "单位构建器模块"
 
 #: src/hub/api.ts
 msgid "Unit builder modules"
-msgstr ""
+msgstr "单位构建器模块"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy

@@ -3773,7 +3773,7 @@ msgstr "{kind, select, campaign {кампанія} coilbox_campaign {кампа�
 
 #: src/hub/publish.ts
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr ""
+msgstr "{kind, select, campaign {Хаб поки не приймає кампанії.} keymap {Хаб поки не приймає розкладки клавіш.} other {Хаб поки не приймає файли такого типу.}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46919,7 +46919,7 @@ msgstr "Шаблони одиночної гри"
 
 #: src/hub/api.ts
 msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr ""
+msgstr "Шаблони одиночної гри, виклики, пакети налаштування, сценарії, креслення баз, проєкти правок юнітів, модулі конструктора юнітів і віджети"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56312,7 +56312,7 @@ msgstr "модуль конструктора юнітів"
 
 #: src/hub/api.ts
 msgid "Unit builder module"
-msgstr ""
+msgstr "Модуль конструктора юнітів"
 
 #: src/container/names.ts
 #, fuzzy
@@ -56321,7 +56321,7 @@ msgstr "модулі конструктора юнітів"
 
 #: src/hub/api.ts
 msgid "Unit builder modules"
-msgstr ""
+msgstr "Модулі конструктора юнітів"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy

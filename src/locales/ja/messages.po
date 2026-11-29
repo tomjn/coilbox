@@ -3773,7 +3773,7 @@ msgstr "{kind, select, campaign {キャンペーン} coilbox_campaign {coilbox �
 
 #: src/hub/publish.ts
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr ""
+msgstr "{kind, select, campaign {ハブはまだキャンペーンに対応していません。} keymap {ハブはまだキーマップに対応していません。} other {ハブはまだこの種類のファイルに対応していません。}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46919,7 +46919,7 @@ msgstr "シングルプレイのプリセット"
 
 #: src/hub/api.ts
 msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr ""
+msgstr "シングルプレイのプリセット、チャレンジ、セットアップパック、シナリオ、ベースの設計図、ユニット調整プロジェクト、ユニットビルダーのモジュール、ウィジェット"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56312,7 +56312,7 @@ msgstr "ユニットビルダーのモジュール"
 
 #: src/hub/api.ts
 msgid "Unit builder module"
-msgstr ""
+msgstr "ユニットビルダーのモジュール"
 
 #: src/container/names.ts
 #, fuzzy
@@ -56321,7 +56321,7 @@ msgstr "ユニットビルダーのモジュール"
 
 #: src/hub/api.ts
 msgid "Unit builder modules"
-msgstr ""
+msgstr "ユニットビルダーのモジュール"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
