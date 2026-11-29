@@ -29,7 +29,6 @@ import { OptionSelect } from "@/components/OptionSelect";
 import { PageHeader } from "@/components/PageHeader";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Tooltip,
@@ -115,6 +114,9 @@ import { ShareMenu } from "./components/ShareMenu";
 /** How long to sit on a keystroke before asking the hub. Each search is a round
  * trip, so typing a word should not be eight of them. */
 const SEARCH_DEBOUNCE_MS = 400;
+
+/** The All chip's value in the kind toolbar. Never sent as a filter. */
+const ALL_KINDS = "all";
 
 /** The single-value filters set by clicking a card's game or map chip. */
 const SINGLE_CLICKABLE = [
@@ -277,13 +279,6 @@ export default function BrowsePage() {
     },
     [],
   );
-
-  /** Every kind filter cleared at once: what pressing "All" does (see the
-   * comment on the kind chips below for why "All" is not itself one of the
-   * multi-select values). */
-  const clearKindFilter = useCallback(() => {
-    setFilters((f) => ({ ...f, kind: undefined, page: 1 }));
-  }, []);
 
   /** Sets the page and brings the results back into view (issue #2567).
    * Without this, Previous and Next left the scroll position and the
@@ -540,53 +535,39 @@ export default function BrowsePage() {
             edge, reachable only by scrolling the whole page sideways. The
             chips wrap here rather than scrolling, so every kind is on screen
             at every width. */}
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Kind moved from single-select to multi-select (issue #2595),
-              which changes what "All" can mean. `ToggleGroup type="multiple"`
-              renders as `role="toolbar"` holding independently pressed
-              buttons (each `aria-pressed`), not `role="radiogroup"` with
-              `role="radio"` items the way `type="single"` did - there is no
-              longer one exclusive choice for "All" to be one radio among.
-              Putting an "All" chip inside that toolbar would let it be
-              pressed at the same time as, say, Presets, which is a
-              contradiction: "all kinds" and "just presets" cannot both be
-              true. So "All" sits outside the toolbar as its own toggle,
-              standing for "no kind filter" rather than for a value in the
-              set. It reads as pressed exactly when no kind is selected, and
-              pressing it clears the kind filter. Pressing it again while it
-              is already the active state does nothing, since there is
-              nothing narrower for "clear the filter" to undo. */}
-            <Toggle
-              variant="outline"
-              size="sm"
-              pressed={!filters.kind?.length}
-              onPressedChange={(pressed) => {
-                if (pressed) clearKindFilter();
-              }}
-              aria-label={t`All kinds`}
-              className="w-auto min-w-0 shrink-0 px-3 data-[state=on]:border-primary data-[state=on]:bg-primary/10"
-            >
-              <Trans>All</Trans>
-            </Toggle>
+          <div className="flex flex-wrap items-start gap-3">
+            {/* Kind is multi-select (issue #2595). All is the first chip and
+              stands for no kind filter, so it is pressed exactly when no kind
+              is. Pressing All clears the kinds, and pressing a kind while All
+              is pressed replaces All with that kind. */}
             <ToggleGroup
               type="multiple"
               variant="outline"
               size="sm"
               spacing={1}
-              value={filters.kind ?? []}
-              onValueChange={(v) =>
+              value={filters.kind?.length ? filters.kind : [ALL_KINDS]}
+              onValueChange={(v) => {
+                const allPressedNow =
+                  v.includes(ALL_KINDS) && !!filters.kind?.length;
+                const kinds = v.filter((k) => k !== ALL_KINDS);
                 setFilters((f) => ({
                   ...f,
-                  kind: v.length > 0 ? v : undefined,
+                  kind: allPressedNow || kinds.length === 0 ? undefined : kinds,
                   page: 1,
-                }))
-              }
+                }));
+              }}
               aria-label={t`Kind`}
-              // Fills the space beside All and wraps its chips there. Without
-              // it the whole toolbar wraps to the next line once it is wider
-              // than that space, leaving All alone on a row.
+              // Fills the row up to the count, so the chips wrap there rather
+              // than the whole toolbar dropping below the count.
               className="min-w-0 flex-1 flex-wrap"
             >
+              <ToggleGroupItem
+                value={ALL_KINDS}
+                aria-label={t`All kinds`}
+                className="data-[state=on]:border-primary data-[state=on]:bg-primary/10"
+              >
+                <Trans>All</Trans>
+              </ToggleGroupItem>
               {HUB_LIST_KINDS.map((kind) => (
                 <ToggleGroupItem
                   key={kind}
@@ -603,7 +584,7 @@ export default function BrowsePage() {
             {page && (
               <span
                 role="status"
-                className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground"
+                className="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground"
               >
                 {loading && <Loader2 size={13} className="animate-spin" />}
                 <Plural value={total} one="# item" other="# items" />

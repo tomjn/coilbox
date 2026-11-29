@@ -305,6 +305,35 @@ it("sends two kind values when two kinds are chosen", async () => {
   expect(filters?.kind).toEqual(["preset", "blueprint"]);
 });
 
+it("keeps All in the kind toolbar and never pressed alongside a kind", async () => {
+  mockResult = {
+    items: [item("1", "First")],
+    total: 1,
+    page: 1,
+    lastPage: 1,
+    truncated: null,
+  };
+  renderPage();
+  await screen.findByText("First");
+  const all = screen.getByRole("button", { name: "All kinds" });
+  const presets = screen.getByRole("button", {
+    name: kindLabelPlural("preset"),
+  });
+  expect(all.parentElement).toBe(presets.parentElement);
+  expect(all.getAttribute("aria-pressed")).toBe("true");
+
+  let callsBefore = loadBrowsePage.mock.calls.length;
+  fireEvent.click(presets);
+  expect((await nextFilters(callsBefore))?.kind).toEqual(["preset"]);
+  expect(all.getAttribute("aria-pressed")).toBe("false");
+
+  callsBefore = loadBrowsePage.mock.calls.length;
+  fireEvent.click(all);
+  expect((await nextFilters(callsBefore))?.kind).toBeUndefined();
+  expect(all.getAttribute("aria-pressed")).toBe("true");
+  expect(presets.getAttribute("aria-pressed")).toBe("false");
+});
+
 it("adds a second author chip to the filter rather than replacing the first", async () => {
   mockResult = {
     items: [
