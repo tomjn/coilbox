@@ -185,7 +185,7 @@ export default function ReplayDetailPage() {
   const scan = useUnitsyncScan(selected?.enginePath, selected?.rootPath);
   const answered = scan.data;
   const missingGame =
-    info && answered && !scan.loading
+    info?.gameType && answered && !scan.loading
       ? !answered.games.some((g) => gameNamesMatch(g.name, info.gameType))
       : false;
   // A replay of a game that lacks a dependency archive would stop in the

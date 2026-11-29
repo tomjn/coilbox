@@ -43330,6 +43330,14 @@ msgstr ""
 msgid "There is no file there."
 msgstr ""
 
+#: src/downloads/downloadGame.ts
+msgid "There is no game name to download."
+msgstr ""
+
+#: src/downloads/downloadMap.ts
+msgid "There is no map name to download."
+msgstr ""
+
 #: src/deeplink/build.ts
 msgid "There is no URL to share."
 msgstr ""

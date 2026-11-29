@@ -43331,6 +43331,14 @@ msgstr "There is no file behind it to refresh from, because a packed archive hol
 msgid "There is no file there."
 msgstr "There is no file there."
 
+#: src/downloads/downloadGame.ts
+msgid "There is no game name to download."
+msgstr "There is no game name to download."
+
+#: src/downloads/downloadMap.ts
+msgid "There is no map name to download."
+msgstr "There is no map name to download."
+
 #: src/deeplink/build.ts
 msgid "There is no URL to share."
 msgstr "There is no URL to share."

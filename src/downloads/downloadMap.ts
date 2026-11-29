@@ -124,6 +124,7 @@ async function downloadMapAnySourceImpl(opts: {
   onSource?: (step: SourceStep) => void;
 }): Promise<string> {
   const { mapName, writePath, opId, onProgress, startAt } = opts;
+  if (!mapName.trim()) throw new Error(t`There is no map name to download.`);
   const askedAt = opts.askedAt ?? indexTick();
   const target = norm(mapName);
   const log = new AttemptLog(opts.onAttempt, opts.onSource);

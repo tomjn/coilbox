@@ -53061,6 +53061,14 @@ msgstr "Det finns ingen fil bakom den att uppdatera från, eftersom ett packat a
 msgid "There is no file there."
 msgstr "Det finns ingen fil där."
 
+#: src/downloads/downloadGame.ts
+msgid "There is no game name to download."
+msgstr ""
+
+#: src/downloads/downloadMap.ts
+msgid "There is no map name to download."
+msgstr ""
+
 #: src/deeplink/build.ts
 #, fuzzy
 msgid "There is no URL to share."

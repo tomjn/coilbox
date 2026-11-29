@@ -53031,6 +53031,14 @@ msgstr "パックされたアーカイブには戻すパスがないため、再
 msgid "There is no file there."
 msgstr "そこにファイルがありません。"
 
+#: src/downloads/downloadGame.ts
+msgid "There is no game name to download."
+msgstr ""
+
+#: src/downloads/downloadMap.ts
+msgid "There is no map name to download."
+msgstr ""
+
 #: src/deeplink/build.ts
 #, fuzzy
 msgid "There is no URL to share."
