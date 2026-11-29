@@ -85,9 +85,12 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
   const playedIn =
     userNameInReplay(info, signedInLobbyNames(accounts.accounts, lastLogin)) !==
     null;
-  // Asked only for a match the user was not in.
-  const canSeed = useCanSeedReplays(hubUrl, !playedIn && account.signedIn);
   const onHub = replayOnHub(held, hubUrl, gameId) !== undefined;
+  // Asked only for a listed match the user was not in.
+  const canSeed = useCanSeedReplays(
+    hubUrl,
+    !playedIn && account.signedIn && onHub,
+  );
   const record = replayExtrasOn(extras, hubUrl, gameId);
   const stored = gameId ? analyses.get(gameId) : undefined;
   const reproduced = stored !== undefined && stored.outcome === "reproduced";

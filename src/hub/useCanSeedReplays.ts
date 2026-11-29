@@ -10,10 +10,9 @@ import { canSeedReplays } from "./archiveUploads";
 export function useCanSeedReplays(hubUrl: string, ask: boolean): boolean {
   const [allowed, setAllowed] = useState(false);
   useEffect(() => {
-    if (!ask) {
-      setAllowed(false);
-      return;
-    }
+    // A new hub or sign in starts at no, rather than keeping the last answer.
+    setAllowed(false);
+    if (!ask) return;
     let live = true;
     canSeedReplays(hubUrl)
       .then((yes) => live && setAllowed(yes))

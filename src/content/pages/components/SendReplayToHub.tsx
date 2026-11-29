@@ -90,7 +90,10 @@ export function SendReplayToHub({
   // Asked only for a match the user was not in.
   const canSeed = useCanSeedReplays(
     hubUrl,
-    playedAs === null && account.signedIn,
+    playedAs === null &&
+      account.signedIn &&
+      info.gameId !== undefined &&
+      !info.remixed,
   );
   const name = playedAs ?? (canSeed ? (account.account?.name ?? null) : null);
   const upload = uploadOf(uploads, hubUrl, "replay", fileName(replayPath));
