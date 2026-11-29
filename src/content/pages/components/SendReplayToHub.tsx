@@ -16,7 +16,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useHubAccount } from "@/hub/account";
-import { startReplayUpload } from "@/hub/archiveUploads";
+import { canSeedReplays, startReplayUpload } from "@/hub/archiveUploads";
 import { useHubUrl } from "@/hub/config";
 import { beginReplaySend, endManualSend } from "@/hub/manualSend/grant";
 import { describeSummaryProblem } from "@/hub/replaySend/messages";
@@ -51,8 +51,10 @@ const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
  *
  * Offered to a player signed in to the hub, for a replay of a battle they were
  * in: one of the lobby names they have signed in to Coilbox with is a player or
- * a spectator in it. For any other replay the button is shown off, with the
- * reason in a tooltip, so a player can tell why it is not offered. Nothing is
+ * a spectator in it. A replay seeder, whom a moderator lets send matches they
+ * were not in, is offered any replay, and sends it under their hub name. For
+ * any other replay the button is shown off, with the reason in a tooltip, so a
+ * player can tell why it is not offered. Nothing is
  * read until the panel opens, and nothing leaves the machine until its Send
  * button is pressed.
  *
@@ -80,10 +82,29 @@ export function SendReplayToHub({
   const [starting, setStarting] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
 
-  const name = userNameInReplay(
+  const [canSeed, setCanSeed] = useState(false);
+
+  const playedAs = userNameInReplay(
     info,
     signedInLobbyNames(accounts.accounts, lastLogin),
   );
+  // Asked only for a match the user was not in, and again when the sign in
+  // changes, so a seeder who signs in is offered it.
+  const asksSeeding = playedAs === null && account.signedIn;
+  useEffect(() => {
+    if (!asksSeeding) {
+      setCanSeed(false);
+      return;
+    }
+    let live = true;
+    canSeedReplays(hubUrl)
+      .then((allowed) => live && setCanSeed(allowed))
+      .catch(() => live && setCanSeed(false));
+    return () => {
+      live = false;
+    };
+  }, [hubUrl, asksSeeding]);
+  const name = playedAs ?? (canSeed ? (account.account?.name ?? null) : null);
   const upload = uploadOf(uploads, hubUrl, "replay", fileName(replayPath));
   const known = replayOnHub(held, hubUrl, info.gameId);
   const running = upload !== undefined && upload.phase !== "done";

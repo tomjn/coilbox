@@ -349,3 +349,18 @@ export async function canUploadEngines(hubUrl: string): Promise<boolean> {
   const { allowed } = await hubCanUploadEngines({ hubUrl });
   return allowed;
 }
+
+const hubCanSeedReplays = defineCommand<
+  { hubUrl: string },
+  { allowed: boolean }
+>("coilbox-hub", "hub_can_seed_replays");
+
+/**
+ * Whether whoever is signed in to this hub may send replays of matches they did
+ * not play or watch: a moderator made them a replay seeder, or they are a
+ * moderator. False when nobody is signed in. Asked fresh each time.
+ */
+export async function canSeedReplays(hubUrl: string): Promise<boolean> {
+  const { allowed } = await hubCanSeedReplays({ hubUrl });
+  return allowed;
+}
