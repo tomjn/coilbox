@@ -1761,7 +1761,7 @@ fn parse_body(bytes: &[u8], i: &mut usize) -> Section {
                 let key = read_until(bytes, i, b"=;\n{}").trim().to_lowercase();
                 if *i < bytes.len() && bytes[*i] == b'=' {
                     *i += 1;
-                    let val = read_until(bytes, i, b";\n}").trim().to_string();
+                    let val = read_until(bytes, i, b";\n").trim().to_string();
                     if *i < bytes.len() && bytes[*i] == b';' {
                         *i += 1;
                     }
@@ -5338,6 +5338,27 @@ mod tests {
         );
         assert_eq!(info.mod_options.len(), 2);
         assert!(info.map_options.is_empty());
+    }
+
+    /// Zero-K writes `startboxes=return { };` into its modoptions. A value runs to
+    /// its `;` as in the engine's parser, so the `}` in it does not close the
+    /// section and leave the game's own keys outside `[game]`.
+    #[test]
+    fn a_brace_inside_a_value_does_not_close_its_section() {
+        let script = "[game]\n{\n[modoptions]\n{\nstartboxes=return { };\n}\n\
+            gametype=Zero-K v1.14.10.3;\nmapname=Supreme Strait v1.3;\n}\n";
+        assert_eq!(
+            script_map_and_game(script),
+            (
+                Some("Supreme Strait v1.3".to_string()),
+                Some("Zero-K v1.14.10.3".to_string())
+            )
+        );
+        let game = find_game(&parse_tdf(script));
+        assert_eq!(
+            game.child("modoptions").and_then(|m| m.get("startboxes")),
+            Some("return { }")
+        );
     }
 
     #[test]
