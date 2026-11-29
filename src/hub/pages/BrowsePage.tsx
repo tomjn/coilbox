@@ -547,6 +547,8 @@ export default function BrowsePage() {
               spacing={1}
               value={filters.kind?.length ? filters.kind : [ALL_KINDS]}
               onValueChange={(v) => {
+                // All was the only chip on and was clicked again.
+                if (v.length === 0 && !filters.kind?.length) return;
                 const allPressedNow =
                   v.includes(ALL_KINDS) && !!filters.kind?.length;
                 const kinds = v.filter((k) => k !== ALL_KINDS);

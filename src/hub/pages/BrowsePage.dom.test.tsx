@@ -332,6 +332,12 @@ it("keeps All in the kind toolbar and never pressed alongside a kind", async () 
   expect((await nextFilters(callsBefore))?.kind).toBeUndefined();
   expect(all.getAttribute("aria-pressed")).toBe("true");
   expect(presets.getAttribute("aria-pressed")).toBe("false");
+
+  callsBefore = loadBrowsePage.mock.calls.length;
+  fireEvent.click(all);
+  await new Promise((r) => setTimeout(r, 50));
+  expect(loadBrowsePage.mock.calls.length).toBe(callsBefore);
+  expect(all.getAttribute("aria-pressed")).toBe("true");
 });
 
 it("adds a second author chip to the filter rather than replacing the first", async () => {
