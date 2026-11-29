@@ -132,7 +132,7 @@ describe("whyNotPublishable", () => {
     );
   });
 
-  it("holds back a module of parts until the hub carries modules", () => {
+  it("takes a module of parts, now the hub carries modules", () => {
     const parts = code("module", {
       schemaVersion: 1,
       id: "m1",
@@ -141,9 +141,7 @@ describe("whyNotPublishable", () => {
       rootPieceId: "root",
       pieces: [{ id: "root", name: "turret", partId: "p1" }],
     });
-    expect(whyNotPublishable(publication({ code: parts }))).toBe(
-      "The hub does not carry modules yet.",
-    );
+    expect(whyNotPublishable(publication({ code: parts }))).toBeNull();
   });
 
   it("refuses a container past the size the app would import", () => {

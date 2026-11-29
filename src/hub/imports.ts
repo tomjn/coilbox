@@ -15,6 +15,7 @@ import { useCallback, useMemo, useRef } from "react";
 import { blueprintRoute, useBlueprintLibrary } from "@/blueprint/store";
 import { useGalaxies } from "@/conquest/conquests";
 import { useUnitsyncScan } from "@/content/config";
+import { useLegoCompounds } from "@/lego/projects";
 import { usePreferredTarget } from "@/play/config";
 import { presetRoute, useSkirmishPresets } from "@/play/presets";
 import { useRuns } from "@/runlite/runs";
@@ -87,6 +88,7 @@ export function useHubItemPresence(): (item: HubItem) => HubItemPresence {
   const { scenarios, loading: scenariosLoading } = useScenarios();
   const { records: blueprints, loading: blueprintsLoading } =
     useBlueprintLibrary();
+  const { compounds: modules, loading: modulesLoading } = useLegoCompounds();
   const [records] = useSetting<HubImportRecord[]>(HUB_IMPORTS_KEY, []);
   const { target } = usePreferredTarget();
   const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
@@ -120,6 +122,10 @@ export function useHubItemPresence(): (item: HubItem) => HubItemPresence {
       blueprintsLoading ? null : new Set(blueprints.map((record) => record.id)),
     [blueprints, blueprintsLoading],
   );
+  const moduleIds = useMemo(
+    () => (modulesLoading ? null : new Set(modules.map((module) => module.id))),
+    [modules, modulesLoading],
+  );
   const byId = useMemo(
     () => new Map(records.map((r) => [r.id, r] as const)),
     [records],
@@ -132,13 +138,15 @@ export function useHubItemPresence(): (item: HubItem) => HubItemPresence {
           ? blueprintIds
           : item.kind === "scenario"
             ? scenarioIds
-            : item.kind === "challenge"
-              ? item.mode === "warpath"
-                ? runIds
-                : galaxyIds
-              : // A preset, and a setup pack's bundled presets, land in the
-                // same store.
-                presetIds;
+            : item.kind === "module"
+              ? moduleIds
+              : item.kind === "challenge"
+                ? item.mode === "warpath"
+                  ? runIds
+                  : galaxyIds
+                : // A preset, and a setup pack's bundled presets, land in the
+                  // same store.
+                  presetIds;
       // A challenge's recorded route already names its galaxy or its run, so
       // only the other kinds need an address building for them (issue #1372).
       // A setup pack opens the first of its bundled presets that is still
@@ -151,7 +159,7 @@ export function useHubItemPresence(): (item: HubItem) => HubItemPresence {
           ? blueprintRoute
           : item.kind === "scenario"
             ? scenarioRoute
-            : item.kind === "challenge"
+            : item.kind === "challenge" || item.kind === "module"
               ? undefined
               : presetRoute;
       const contentRoute =
@@ -164,6 +172,15 @@ export function useHubItemPresence(): (item: HubItem) => HubItemPresence {
         contentRoute,
       );
     },
-    [byId, presetIds, galaxyIds, runIds, scenarioIds, blueprintIds, installed],
+    [
+      byId,
+      presetIds,
+      galaxyIds,
+      runIds,
+      scenarioIds,
+      blueprintIds,
+      moduleIds,
+      installed,
+    ],
   );
 }

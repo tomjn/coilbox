@@ -3772,9 +3772,8 @@ msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign
 msgstr "{kind, select, campaign {eine Kampagne} coilbox_campaign {eine coilbox-Kampagne} preset {eine Einzelspieler-Vorlage} challenge {eine Herausforderung} conquest_challenge {eine Eroberungs-Herausforderung} warpath_challenge {eine Kriegspfad-Herausforderung} setup_pack {ein Setup-Paket} scenario {ein Szenario} keymap {eine Tastenbelegung} blueprint {ein Basis-Bauplan} mod_project {ein Einheiten-Anpassungsprojekt} module {ein Einheiten-Baukasten-Modul} other {ein Import}}"
 
 #: src/hub/publish.ts
-#, fuzzy
-msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} module {The hub does not carry modules yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr "{kind, select, campaign {Der Hub führt noch keine Kampagnen.} keymap {Der Hub führt noch keine Tastenbelegungen.} module {Der Hub führt noch keine Module.} other {Der Hub führt diese Art Datei noch nicht.}}"
+msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
+msgstr "{kind, select, campaign {Der Hub führt noch keine Kampagnen.} keymap {Der Hub führt noch keine Tastenbelegungen.} other {Der Hub führt diese Art Datei noch nicht.}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46919,9 +46918,8 @@ msgid "Singleplayer presets"
 msgstr "Einzelspieler-Vorlagen"
 
 #: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints and unit tweak projects"
-msgstr "Einzelspieler-Vorlagen, Herausforderungen, Setup-Pakete, Szenarien, Basis-Baupläne und Einheiten-Anpassungsprojekte"
+msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
+msgstr "Einzelspieler-Vorlagen, Herausforderungen, Setup-Pakete, Szenarien, Basis-Baupläne, Einheiten-Anpassungsprojekte, Baukasten-Module und Widgets"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56312,9 +56310,17 @@ msgstr "Leitfaden Einheiten-Baukasten"
 msgid "unit builder module"
 msgstr "Baukasten-Modul"
 
+#: src/hub/api.ts
+msgid "Unit builder module"
+msgstr "Baukasten-Modul"
+
 #: src/container/names.ts
 #, fuzzy
 msgid "unit builder modules"
+msgstr "Baukasten-Module"
+
+#: src/hub/api.ts
+msgid "Unit builder modules"
 msgstr "Baukasten-Module"
 
 #: src/lego/pages/components/UnitCounts.tsx
@@ -58922,6 +58928,7 @@ msgid "Why?"
 msgstr "Warum?"
 
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -58936,6 +58943,7 @@ msgstr "Widget-Konfiguration"
 #: src/content/commandRates.ts
 #: src/content/index.ts
 #: src/content/pages/GameDetailPage.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Widgets"

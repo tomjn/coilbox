@@ -3772,9 +3772,8 @@ msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign
 msgstr "{kind, select, campaign {une campagne} coilbox_campaign {une campagne coilbox} preset {un préréglage solo} challenge {un défi} conquest_challenge {un défi de conquête} warpath_challenge {un défi de sentier de la guerre} setup_pack {un pack de configuration} scenario {un scénario} keymap {une configuration de touches} blueprint {un plan de base} mod_project {un projet d’ajustement d’unités} module {un module d’atelier d’unités} other {une importation}}"
 
 #: src/hub/publish.ts
-#, fuzzy
-msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} module {The hub does not carry modules yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr "{kind, select, campaign {Le hub ne prend pas encore les campagnes.} keymap {Le hub ne prend pas encore les configurations de touches.} module {Le hub ne prend pas encore les modules.} other {Le hub ne prend pas encore ce type de fichier.}}"
+msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
+msgstr "{kind, select, campaign {Le hub ne prend pas encore les campagnes.} keymap {Le hub ne prend pas encore les configurations de touches.} other {Le hub ne prend pas encore ce type de fichier.}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46919,9 +46918,8 @@ msgid "Singleplayer presets"
 msgstr "Préréglages solo"
 
 #: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints and unit tweak projects"
-msgstr "Préréglages solo, défis, packs de configuration, scénarios, plans de base et projets d’ajustement d’unités"
+msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
+msgstr "Préréglages solo, défis, packs de configuration, scénarios, plans de base, projets d’ajustement d’unités, modules de l’atelier d’unités et widgets"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56312,10 +56310,18 @@ msgstr "Guide de l’atelier d’unités"
 msgid "unit builder module"
 msgstr "module de l’atelier d’unités"
 
+#: src/hub/api.ts
+msgid "Unit builder module"
+msgstr "Module de l’atelier d’unités"
+
 #: src/container/names.ts
 #, fuzzy
 msgid "unit builder modules"
 msgstr "modules de l’atelier d’unités"
+
+#: src/hub/api.ts
+msgid "Unit builder modules"
+msgstr "Modules de l’atelier d’unités"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
@@ -58922,6 +58928,7 @@ msgid "Why?"
 msgstr "Pourquoi ?"
 
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -58936,6 +58943,7 @@ msgstr "configuration des widgets"
 #: src/content/commandRates.ts
 #: src/content/index.ts
 #: src/content/pages/GameDetailPage.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Widgets"

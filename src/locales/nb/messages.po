@@ -3773,9 +3773,8 @@ msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign
 msgstr "{kind, select, campaign {en kampanje} coilbox_campaign {en coilbox-kampanje} preset {en enspillerforhåndsinnstilling} challenge {en utfordring} conquest_challenge {en erobringsutfordring} warpath_challenge {en Krigsstien-utfordring} setup_pack {en oppsettspakke} scenario {et scenario} keymap {et tastaturoppsett} blueprint {en baseblåkopi} mod_project {et enhetsjusteringsprosjekt} module {en enhetsbyggermodul} other {en import}}"
 
 #: src/hub/publish.ts
-#, fuzzy
-msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} module {The hub does not carry modules yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr "{kind, select, campaign {Huben tar ikke imot kampanjer ennå.} keymap {Huben tar ikke imot tastaturoppsett ennå.} module {Huben tar ikke imot moduler ennå.} other {Huben tar ikke imot denne typen fil ennå.}}"
+msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
+msgstr "{kind, select, campaign {Huben tar ikke imot kampanjer ennå.} keymap {Huben tar ikke imot tastaturoppsett ennå.} other {Huben tar ikke imot denne typen fil ennå.}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46945,9 +46944,8 @@ msgid "Singleplayer presets"
 msgstr "Forhåndsinnstillinger for enspiller"
 
 #: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints and unit tweak projects"
-msgstr "Forhåndsinnstillinger for enspiller, utfordringer, oppsettspakker, scenarioer, baseblåkopier og prosjekter for enhetsjusteringer"
+msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
+msgstr "Forhåndsinnstillinger for enspiller, utfordringer, oppsettspakker, scenarioer, baseblåkopier, prosjekter for enhetsjusteringer, moduler for enhetsbyggeren og widgets"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56343,10 +56341,18 @@ msgstr "Veiledning for enhetsbyggeren"
 msgid "unit builder module"
 msgstr "modul for enhetsbyggeren"
 
+#: src/hub/api.ts
+msgid "Unit builder module"
+msgstr "Modul for enhetsbyggeren"
+
 #: src/container/names.ts
 #, fuzzy
 msgid "unit builder modules"
 msgstr "moduler for enhetsbyggeren"
+
+#: src/hub/api.ts
+msgid "Unit builder modules"
+msgstr "Moduler for enhetsbyggeren"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
@@ -58953,6 +58959,7 @@ msgid "Why?"
 msgstr "Hvorfor?"
 
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -58967,6 +58974,7 @@ msgstr "widgetkonfigurasjon"
 #: src/content/commandRates.ts
 #: src/content/index.ts
 #: src/content/pages/GameDetailPage.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Widgets"

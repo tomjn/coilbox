@@ -3772,9 +3772,8 @@ msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign
 msgstr "{kind, select, campaign {战役} coilbox_campaign {coilbox 战役} preset {单人游戏预设} challenge {挑战} conquest_challenge {征服挑战} warpath_challenge {征途挑战} setup_pack {设置包} scenario {场景} keymap {键位方案} blueprint {基地蓝图} mod_project {单位调整项目} module {单位构建器模块} other {导入内容}}"
 
 #: src/hub/publish.ts
-#, fuzzy
-msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} module {The hub does not carry modules yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr "{kind, select, campaign {中心暂不支持战役。} keymap {中心暂不支持键位方案。} module {中心暂不支持模块。} other {中心暂不支持此类文件。}}"
+msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
+msgstr "{kind, select, campaign {中心暂不支持战役。} keymap {中心暂不支持键位方案。} other {中心暂不支持此类文件。}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46919,9 +46918,8 @@ msgid "Singleplayer presets"
 msgstr "单人游戏预设"
 
 #: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints and unit tweak projects"
-msgstr "单人游戏预设、挑战、设置包、场景、基础蓝图和单位调整项目"
+msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
+msgstr "单人游戏预设、挑战、设置包、场景、基础蓝图、单位调整项目、单位构建器模块和小部件"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56312,9 +56310,17 @@ msgstr "单位构建器指南"
 msgid "unit builder module"
 msgstr "单位构建器模块"
 
+#: src/hub/api.ts
+msgid "Unit builder module"
+msgstr "单位构建器模块"
+
 #: src/container/names.ts
 #, fuzzy
 msgid "unit builder modules"
+msgstr "单位构建器模块"
+
+#: src/hub/api.ts
+msgid "Unit builder modules"
 msgstr "单位构建器模块"
 
 #: src/lego/pages/components/UnitCounts.tsx
@@ -58922,6 +58928,7 @@ msgid "Why?"
 msgstr "为什么？"
 
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -58936,6 +58943,7 @@ msgstr "小部件配置"
 #: src/content/commandRates.ts
 #: src/content/index.ts
 #: src/content/pages/GameDetailPage.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Widgets"

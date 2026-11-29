@@ -54,7 +54,7 @@ export const HUB_API_VERSION = 1;
  * hub for a kind it did not carry and got its 400 back, worded as the hub words
  * it. `mod-project` followed the same order: the kind waited here unlisted
  * until tomjn/coilbox-hub#323 taught the hub to accept it (issue #2727).
- * `module` is waiting the same way, on tomjn/coilbox-hub#507 (issue #3272).
+ * `module` waited the same way, on tomjn/coilbox-hub#507 (issue #3272).
  */
 export const HUB_KINDS = [
   "preset",
@@ -63,14 +63,24 @@ export const HUB_KINDS = [
   "scenario",
   "blueprint",
   "mod-project",
+  "module",
 ] as const;
 
 export type HubKind = (typeof HUB_KINDS)[number];
 
+/** The kind a widget listing has in the hub's list. Not a container kind, so
+ * it is never published from here and has no item page. */
+export const HUB_WIDGET_KIND = "widget";
+
+/** Every kind the browse screen lists and offers a chip for. */
+export const HUB_LIST_KINDS = [...HUB_KINDS, HUB_WIDGET_KIND] as const;
+
+export type HubListKind = (typeof HUB_LIST_KINDS)[number];
+
 /** A row as the listing hands it out. The container itself is not on it. */
 export interface HubItem {
   id: string;
-  kind: HubKind;
+  kind: HubListKind;
   /** Only challenges have one: "conquest" or "warpath". */
   mode: string | null;
   title: string;
@@ -85,10 +95,14 @@ export interface HubItem {
   tags: string[];
   author_name: string;
   created_at: string;
+  /** Only widgets have one: the full address of the listing's picture, or null
+   * when it has none. */
+  image_url?: string | null;
 }
 
 /** An item fetched on its own, which adds where its container lives. */
 export interface HubItemDetail extends HubItem {
+  kind: HubKind;
   container_url: string;
 }
 
@@ -118,7 +132,7 @@ export type HubSort = "newest" | "title";
  * request that repeats one.
  */
 export interface HubFilters {
-  /** Zero or more of {@link HUB_KINDS}. Typed as `string[]` rather than
+  /** Zero or more of {@link HUB_LIST_KINDS}. Typed as `string[]` rather than
    * `HubKind[]` because an unknown kind is the server's 400 to give, not
    * something to model here. */
   kind?: string[];
@@ -165,6 +179,9 @@ export function hubItemsUrl(base: string, filters: HubFilters = {}): string {
       if (trimmed) url.searchParams.append(key, trimmed);
     }
   }
+  // Asks for widgets beside items. The hub leaves them out for a request
+  // without it, because older copies open every row as an item.
+  url.searchParams.set("widgets", "1");
   if (filters.sort) url.searchParams.set("sort", filters.sort);
   if (filters.page && filters.page > 1) {
     url.searchParams.set("page", String(filters.page));
@@ -593,41 +610,45 @@ export function fetchHubMapPacks(
  * chip is not part of a sentence. Messages of their own rather than the
  * lowercase name raised, because not every language capitalises the same way.
  */
-const KIND_LABELS_PLURAL: Record<HubKind, MessageDescriptor> = {
+const KIND_LABELS_PLURAL: Record<HubListKind, MessageDescriptor> = {
   preset: msg`Singleplayer presets`,
   challenge: msg`Challenges`,
   "setup-pack": msg`Setup packs`,
   scenario: msg`Scenarios`,
   blueprint: msg`Base blueprints`,
   "mod-project": msg`Unit tweak projects`,
+  module: msg`Unit builder modules`,
+  widget: msg`Widgets`,
 };
 
 /** What a card's badge calls one item of a kind, with a capital. */
-const KIND_LABELS: Record<HubKind, MessageDescriptor> = {
+const KIND_LABELS: Record<HubListKind, MessageDescriptor> = {
   preset: msg`Singleplayer preset`,
   challenge: msg`Challenge`,
   "setup-pack": msg`Setup pack`,
   scenario: msg`Scenario`,
   blueprint: msg`Base blueprint`,
   "mod-project": msg`Unit tweak project`,
+  module: msg`Unit builder module`,
+  widget: msg`Widget`,
 };
 
-export function kindLabelPlural(kind: HubKind): string {
+export function kindLabelPlural(kind: HubListKind): string {
   const label: MessageDescriptor | undefined = KIND_LABELS_PLURAL[kind];
   return label ? i18n._(label) : opened(kind);
 }
 
 /**
  * What the hub carries, to open a sentence with: "Singleplayer presets,
- * challenges, setup packs, scenarios, base blueprints and unit tweak projects".
+ * challenges, ... and widgets".
  *
  * One message, so a translator sees the whole list. The test beside this file
- * checks every kind in {@link HUB_KINDS} is in it (issue #1502): the hand written
+ * checks every kind in {@link HUB_LIST_KINDS} is in it (issue #1502): the hand written
  * version once sat above a row of filter chips that had grown a fifth kind,
  * saying the hub carried four.
  */
 export function kindsPlural(): string {
-  return t`Singleplayer presets, challenges, setup packs, scenarios, base blueprints and unit tweak projects`;
+  return t`Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets`;
 }
 
 /** A label to start with a capital, since a badge is not part of a sentence. */
@@ -647,7 +668,7 @@ function opened(label: string): string {
  * this build has never heard of reaches here as a string with no name. Fall back
  * to the kind itself: an ugly badge beats a card that throws.
  */
-export function describeItem(kind: HubKind, mode: string | null): string {
+export function describeItem(kind: HubListKind, mode: string | null): string {
   if (kind === "challenge" && mode) {
     const label = opened(mode);
     return select(mode, {

@@ -34,6 +34,7 @@ import type { BrowseResult } from "../browse";
 vi.mock("../config", () => ({
   useHubUrl: () => "https://hub.example",
   hubItemRoute: (id: string) => `/hub/items/${id}`,
+  hubWidgetRoute: (id: string) => `/library/widgets?hubWidget=${id}`,
 }));
 
 vi.mock("../imports", () => ({
@@ -250,6 +251,32 @@ it("sends sort when a sort other than the default is chosen", async () => {
 
   const filters = await nextFilters(callsBefore);
   expect(filters?.sort).toBe("title");
+});
+
+it("opens a widget in the Widgets page rather than as an item", async () => {
+  mockResult = {
+    items: [
+      item("1", "A preset"),
+      { ...item("w1", "A widget"), kind: "widget" as const },
+    ],
+    total: 2,
+    page: 1,
+    lastPage: 1,
+    truncated: null,
+  };
+  renderPage();
+
+  expect(
+    (await screen.findByRole("link", { name: "A widget" })).getAttribute(
+      "href",
+    ),
+  ).toBe("/library/widgets?hubWidget=w1");
+  expect(
+    screen.getByRole("link", { name: "A preset" }).getAttribute("href"),
+  ).toBe("/hub/items/1");
+  expect(
+    screen.getByRole("button", { name: kindLabelPlural("widget") }),
+  ).toBeTruthy();
 });
 
 it("sends two kind values when two kinds are chosen", async () => {

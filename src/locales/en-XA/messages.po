@@ -3091,7 +3091,7 @@ msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign
 msgstr ""
 
 #: src/hub/publish.ts
-msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} module {The hub does not carry modules yet.} other {The hub does not carry this kind of file yet.}}"
+msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -38340,7 +38340,7 @@ msgid "Singleplayer presets"
 msgstr ""
 
 #: src/hub/api.ts
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints and unit tweak projects"
+msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
 msgstr ""
 
 #: src/play/pages/SavegamesPage.tsx
@@ -45984,8 +45984,16 @@ msgstr ""
 msgid "unit builder module"
 msgstr ""
 
+#: src/hub/api.ts
+msgid "Unit builder module"
+msgstr ""
+
 #: src/container/names.ts
 msgid "unit builder modules"
+msgstr ""
+
+#: src/hub/api.ts
+msgid "Unit builder modules"
 msgstr ""
 
 #: src/lego/pages/components/UnitCounts.tsx
@@ -48123,6 +48131,7 @@ msgid "Why?"
 msgstr ""
 
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 msgid "Widget"
@@ -48135,6 +48144,7 @@ msgstr ""
 #: src/content/commandRates.ts
 #: src/content/index.ts
 #: src/content/pages/GameDetailPage.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/WidgetsPage.tsx
 msgid "Widgets"
 msgstr ""

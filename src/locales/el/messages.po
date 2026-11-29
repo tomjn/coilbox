@@ -3773,9 +3773,8 @@ msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign
 msgstr "{kind, select, campaign {μια εκστρατεία} coilbox_campaign {μια εκστρατεία coilbox} preset {μια προρρύθμιση ενός παίκτη} challenge {μια πρόκληση} conquest_challenge {μια πρόκληση Κατάκτησης} warpath_challenge {μια πρόκληση Μονοπατιού Μάχης} setup_pack {ένα πακέτο ρύθμισης} scenario {ένα σενάριο} keymap {μια διάταξη πλήκτρων} blueprint {ένα σχέδιο βάσης} mod_project {ένα έργο τροποποίησης μονάδων} module {μια λειτουργική μονάδα συναρμολογητή} other {μια εισαγωγή}}"
 
 #: src/hub/publish.ts
-#, fuzzy
-msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} module {The hub does not carry modules yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr "{kind, select, campaign {Το hub δεν φιλοξενεί ακόμη εκστρατείες.} keymap {Το hub δεν φιλοξενεί ακόμη διατάξεις πλήκτρων.} module {Το hub δεν φιλοξενεί ακόμη λειτουργικές μονάδες.} other {Το hub δεν φιλοξενεί ακόμη αυτό το είδος αρχείου.}}"
+msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
+msgstr "{kind, select, campaign {Το hub δεν φιλοξενεί ακόμη εκστρατείες.} keymap {Το hub δεν φιλοξενεί ακόμη διατάξεις πλήκτρων.} other {Το hub δεν φιλοξενεί ακόμη αυτό το είδος αρχείου.}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46945,9 +46944,8 @@ msgid "Singleplayer presets"
 msgstr "Προρρυθμίσεις ενός παίκτη"
 
 #: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints and unit tweak projects"
-msgstr "Προρρυθμίσεις ενός παίκτη, προκλήσεις, πακέτα ρύθμισης, σενάρια, σχέδια βάσεων και έργα τροποποιήσεων μονάδων"
+msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
+msgstr "Προρρυθμίσεις ενός παίκτη, προκλήσεις, πακέτα ρύθμισης, σενάρια, σχέδια βάσεων, έργα τροποποιήσεων μονάδων, λειτουργικές μονάδες συναρμολογητή και widgets"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56343,10 +56341,18 @@ msgstr "Οδηγός συναρμολογητή μονάδων"
 msgid "unit builder module"
 msgstr "λειτουργική μονάδα συναρμολογητή"
 
+#: src/hub/api.ts
+msgid "Unit builder module"
+msgstr "Λειτουργική μονάδα συναρμολογητή"
+
 #: src/container/names.ts
 #, fuzzy
 msgid "unit builder modules"
 msgstr "λειτουργικές μονάδες συναρμολογητή"
+
+#: src/hub/api.ts
+msgid "Unit builder modules"
+msgstr "Λειτουργικές μονάδες συναρμολογητή"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
@@ -58953,6 +58959,7 @@ msgid "Why?"
 msgstr "Γιατί;"
 
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -58967,6 +58974,7 @@ msgstr "ρυθμίσεις widget"
 #: src/content/commandRates.ts
 #: src/content/index.ts
 #: src/content/pages/GameDetailPage.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Widgets"

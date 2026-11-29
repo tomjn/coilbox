@@ -11,7 +11,7 @@ import { shareInFlight } from "@/content/inFlight";
 import { fetchImportPlan } from "@/deeplink/fetchImport";
 import { fetchImportText } from "@/deeplink/fetchText";
 import { cn } from "@/lib/utils";
-import { fetchHubItem, type HubItem, type HubKind } from "../../api";
+import { fetchHubItem, type HubItem, type HubListKind } from "../../api";
 import { MapOutline } from "../../assets/MapPicture";
 import {
   useMapPictureLadder,
@@ -66,6 +66,8 @@ export function BrowseCardArt({ item }: { item: HubItem }) {
         <WarpathArt item={item} />
       ) : item.kind === "scenario" ? (
         <ScenarioArt item={item} />
+      ) : item.image_url ? (
+        <PictureArt item={item} url={item.image_url} />
       ) : (
         <KindArt item={item} />
       )}
@@ -215,6 +217,23 @@ function ScenarioArt({ item }: { item: HubItem }) {
   return <MapArt mapName={mapName} />;
 }
 
+/** The picture a widget listing carries, or the kind's plate when it does not
+ * load. */
+function PictureArt({ item, url }: { item: HubItem; url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <KindArt item={item} />;
+  return (
+    <img
+      src={url}
+      // Decorative: the parent slot is `aria-hidden`, and the title says what it is.
+      alt=""
+      loading="lazy"
+      className="size-full object-cover"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 /** Everything else: a tinted plate with the kind's own glyph, the one
  * `KindIcon` draws in every badge, so a card without a picture at least reads
  * as "this kind of thing" rather than as a blank box. */
@@ -233,13 +252,15 @@ function KindArt({ item }: { item: HubItem }) {
 
 /** A faint tint per kind, so a grid of tiles is not one undifferentiated grey
  * even before a reader gets to the glyph in the middle of it. */
-const KIND_TINT: Record<HubKind, string> = {
+const KIND_TINT: Record<HubListKind, string> = {
   preset: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
   challenge: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
   "setup-pack": "bg-amber-500/10 text-amber-600 dark:text-amber-400",
   scenario: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   blueprint: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
   "mod-project": "bg-teal-500/10 text-teal-600 dark:text-teal-400",
+  module: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+  widget: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
 };
 
 /** Fetch one item's container and read it into a preview, or null when the
