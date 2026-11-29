@@ -3772,9 +3772,8 @@ msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign
 msgstr "{kind, select, campaign {una campaña} coilbox_campaign {una campaña de coilbox} preset {una plantilla de un jugador} challenge {un desafío} conquest_challenge {un desafío de conquista} warpath_challenge {un desafío de Senda de guerra} setup_pack {un paquete de configuración} scenario {un escenario} keymap {una asignación de teclas} blueprint {un plano de base} mod_project {un proyecto de ajustes de unidades} module {un módulo del constructor de unidades} other {una importación}}"
 
 #: src/hub/publish.ts
-#, fuzzy
-msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} module {The hub does not carry modules yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr "{kind, select, campaign {El hub aún no admite campañas.} keymap {El hub aún no admite asignaciones de teclas.} module {El hub aún no admite módulos.} other {El hub aún no admite este tipo de archivo.}}"
+msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
+msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46919,9 +46918,8 @@ msgid "Singleplayer presets"
 msgstr "Plantillas de un jugador"
 
 #: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints and unit tweak projects"
-msgstr "Plantillas de un jugador, desafíos, paquetes de configuración, escenarios, planos de bases y proyectos de ajustes de unidades"
+msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
+msgstr ""
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56312,10 +56310,18 @@ msgstr "Guía del constructor de unidades"
 msgid "unit builder module"
 msgstr "módulo del constructor de unidades"
 
+#: src/hub/api.ts
+msgid "Unit builder module"
+msgstr ""
+
 #: src/container/names.ts
 #, fuzzy
 msgid "unit builder modules"
 msgstr "módulos del constructor de unidades"
+
+#: src/hub/api.ts
+msgid "Unit builder modules"
+msgstr ""
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
@@ -58922,6 +58928,7 @@ msgid "Why?"
 msgstr "¿Por qué?"
 
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -58936,6 +58943,7 @@ msgstr "configuración de widgets"
 #: src/content/commandRates.ts
 #: src/content/index.ts
 #: src/content/pages/GameDetailPage.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Widgets"

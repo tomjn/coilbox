@@ -7,6 +7,7 @@ import {
   fetchHubMapPacks,
   fetchHubWidget,
   HUB_KINDS,
+  HUB_LIST_KINDS,
   hubGamesUrl,
   hubItemsUrl,
   hubItemUrl,
@@ -46,13 +47,13 @@ afterEach(() => {
 });
 
 describe("hubItemsUrl", () => {
-  it("sends no query string when nothing is filtered", () => {
-    expect(hubItemsUrl(BASE, {})).toBe(`${BASE}/api/v1/items`);
+  it("asks only for widgets beside items when nothing is filtered", () => {
+    expect(hubItemsUrl(BASE, {})).toBe(`${BASE}/api/v1/items?widgets=1`);
   });
 
   it("leaves blank filters off rather than sending them empty", () => {
     expect(hubItemsUrl(BASE, { kind: [], tag: [""], q: "  ", game: "" })).toBe(
-      `${BASE}/api/v1/items`,
+      `${BASE}/api/v1/items?widgets=1`,
     );
   });
 
@@ -76,6 +77,7 @@ describe("hubItemsUrl", () => {
       tag: "1v1",
       author: "tomjn",
       q: "obsidian",
+      widgets: "1",
       sort: "title",
       page: "3",
     });
@@ -95,16 +97,20 @@ describe("hubItemsUrl", () => {
   });
 
   it("omits sort when it is newest, the default", () => {
-    expect(hubItemsUrl(BASE, { sort: undefined })).toBe(`${BASE}/api/v1/items`);
+    expect(hubItemsUrl(BASE, { sort: undefined })).toBe(
+      `${BASE}/api/v1/items?widgets=1`,
+    );
   });
 
   it("omits page 1, which is the default", () => {
-    expect(hubItemsUrl(BASE, { page: 1 })).toBe(`${BASE}/api/v1/items`);
+    expect(hubItemsUrl(BASE, { page: 1 })).toBe(
+      `${BASE}/api/v1/items?widgets=1`,
+    );
   });
 
   it("keeps a hub served under a path prefix working", () => {
     expect(hubItemsUrl("https://example.com/hub/", {})).toBe(
-      "https://example.com/hub/api/v1/items",
+      "https://example.com/hub/api/v1/items?widgets=1",
     );
   });
 
@@ -464,12 +470,12 @@ describe("fetchHubMapPacks", () => {
 describe("the kinds, as a sentence", () => {
   it("lists every kind the hub carries, in the plural", () => {
     expect(kindsPlural()).toBe(
-      "Singleplayer presets, challenges, setup packs, scenarios, base blueprints and unit tweak projects",
+      "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets",
     );
   });
 
   it("cannot fall behind the kinds the filter chips offer", () => {
-    for (const kind of HUB_KINDS) {
+    for (const kind of HUB_LIST_KINDS) {
       expect(kindsPlural().toLowerCase()).toContain(
         kindLabelPlural(kind).toLowerCase(),
       );
@@ -500,6 +506,12 @@ describe("what a filter chip calls a kind", () => {
   it("carries a unit tweak project, now the hub accepts the kind (issue #2727)", () => {
     expect(HUB_KINDS).toContain("mod-project");
     expect(kindLabelPlural("mod-project")).toBe("Unit tweak projects");
+  });
+
+  it("offers unit builder modules and widgets, which the hub lists", () => {
+    expect(kindLabelPlural("module")).toBe("Unit builder modules");
+    expect(kindLabelPlural("widget")).toBe("Widgets");
+    expect(describeItem("widget", null)).toBe("Widget");
   });
 });
 

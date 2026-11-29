@@ -95,7 +95,6 @@ export function whyNotPublishable(publication: Publication): string | null {
     return select(kind, {
       campaign: "The hub does not carry campaigns yet.",
       keymap: "The hub does not carry keymaps yet.",
-      module: "The hub does not carry modules yet.",
       other: "The hub does not carry this kind of file yet.",
     });
   }

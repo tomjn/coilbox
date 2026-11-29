@@ -48,10 +48,11 @@ import { isTypingTarget } from "@/lib/scenarioEditing/history";
 import { getGameMatcher, getProfile } from "@/profile/profile";
 import {
   describeItem,
-  HUB_KINDS,
+  HUB_LIST_KINDS,
+  HUB_WIDGET_KIND,
   type HubFilters,
   type HubItem,
-  type HubKind,
+  type HubListKind,
   type HubSort,
   kindLabelPlural,
   kindsPlural,
@@ -62,7 +63,7 @@ import {
   loadBrowsePage,
 } from "../browse";
 import { KindIcon } from "../components/KindIcon";
-import { hubItemRoute, useHubUrl } from "../config";
+import { hubItemRoute, hubWidgetRoute, useHubUrl } from "../config";
 import type { HubItemPresence } from "../importRecord";
 import { useHubItemPresence } from "../imports";
 import { BrowseCardArt } from "./components/BrowseCardArt";
@@ -180,8 +181,8 @@ export default function BrowsePage() {
   // param is stripped once read, so clearing the chips afterwards sticks.
   const seedKind = useOneShotParam("kind");
   useEffect(() => {
-    if (!seedKind || !HUB_KINDS.includes(seedKind as HubKind)) return;
-    setFilters((f) => ({ ...f, kind: [seedKind as HubKind], page: 1 }));
+    if (!seedKind || !HUB_LIST_KINDS.includes(seedKind as HubListKind)) return;
+    setFilters((f) => ({ ...f, kind: [seedKind as HubListKind], page: 1 }));
   }, [seedKind]);
 
   // Typing is separate from the filter it eventually sets, so the list is not
@@ -583,7 +584,7 @@ export default function BrowsePage() {
               aria-label={t`Kind`}
               className="flex-wrap"
             >
-              {HUB_KINDS.map((kind) => (
+              {HUB_LIST_KINDS.map((kind) => (
                 <ToggleGroupItem
                   key={kind}
                   value={kind}
@@ -624,7 +625,7 @@ export default function BrowsePage() {
                 token for the filter as a whole, so removing "Presets" while
                 "Blueprints" is also selected leaves Blueprints in place. */}
               {(filters.kind ?? []).map((kind) => {
-                const kindLabel = kindLabelPlural(kind as HubKind);
+                const kindLabel = kindLabelPlural(kind as HubListKind);
                 return (
                   <Button
                     key={kind}
@@ -802,7 +803,13 @@ export default function BrowsePage() {
                         <BrowseCardArt item={item} />
                         <div className="flex w-full flex-col gap-1.5 text-left">
                           <Link
-                            to={hubItemRoute(item.id)}
+                            // A widget has no item page. Its listing opens in
+                            // the Widgets page's Add a widget drawer.
+                            to={
+                              item.kind === HUB_WIDGET_KIND
+                                ? hubWidgetRoute(item.id)
+                                : hubItemRoute(item.id)
+                            }
                             className="text-sm font-medium after:absolute after:inset-0 hover:underline"
                           >
                             {item.title}

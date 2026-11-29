@@ -3772,9 +3772,8 @@ msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign
 msgstr "{kind, select, campaign {キャンペーン} coilbox_campaign {coilbox キャンペーン} preset {シングルプレイプリセット} challenge {チャレンジ} conquest_challenge {コンクエストチャレンジ} warpath_challenge {ウォーパスチャレンジ} setup_pack {セットアップパック} scenario {シナリオ} keymap {キーマップ} blueprint {ベースの設計図} mod_project {ユニット調整プロジェクト} module {ユニットビルダーモジュール} other {インポート}}"
 
 #: src/hub/publish.ts
-#, fuzzy
-msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} module {The hub does not carry modules yet.} other {The hub does not carry this kind of file yet.}}"
-msgstr "{kind, select, campaign {ハブはまだキャンペーンに対応していません。} keymap {ハブはまだキーマップに対応していません。} module {ハブはまだモジュールに対応していません。} other {ハブはまだこの種類のファイルに対応していません。}}"
+msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
+msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -46919,9 +46918,8 @@ msgid "Singleplayer presets"
 msgstr "シングルプレイのプリセット"
 
 #: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints and unit tweak projects"
-msgstr "シングルプレイのプリセット、チャレンジ、セットアップパック、シナリオ、ベースの設計図、ユニット調整プロジェクト"
+msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
+msgstr ""
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56312,10 +56310,18 @@ msgstr "ユニットビルダーガイド"
 msgid "unit builder module"
 msgstr "ユニットビルダーのモジュール"
 
+#: src/hub/api.ts
+msgid "Unit builder module"
+msgstr ""
+
 #: src/container/names.ts
 #, fuzzy
 msgid "unit builder modules"
 msgstr "ユニットビルダーのモジュール"
+
+#: src/hub/api.ts
+msgid "Unit builder modules"
+msgstr ""
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
@@ -58922,6 +58928,7 @@ msgid "Why?"
 msgstr "理由は？"
 
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -58936,6 +58943,7 @@ msgstr "ウィジェットの設定"
 #: src/content/commandRates.ts
 #: src/content/index.ts
 #: src/content/pages/GameDetailPage.tsx
+#: src/hub/api.ts
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Widgets"
