@@ -98,7 +98,7 @@ export function SaveAsPresetButton({
     }
     savePreset(trimmed, draft);
     notify({
-      title: t`Saved to Singleplayer presets`,
+      title: t`Saved to Presets`,
       body: t`"${trimmed}" — replay it from Singleplayer → Presets.`,
       level: "success",
     });
@@ -152,7 +152,7 @@ export function SaveAsPresetButton({
             <Trans>Save as preset</Trans>
           </p>
           <p className="text-xs text-muted-foreground">
-            <Trans>Saved to your Singleplayer presets to replay later.</Trans>
+            <Trans>Saved to your presets to replay later.</Trans>
           </p>
         </div>
         <div className="flex items-center gap-2">

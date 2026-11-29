@@ -3763,15 +3763,16 @@ msgstr "{keys}: нічого не призначено"
 
 #: src/container/names.ts
 #, fuzzy
-msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a singleplayer preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a base blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
-msgstr "{kind, select, campaign {кампанія для {game}} coilbox_campaign {кампанія coilbox для {game}} preset {шаблон одиночної гри для {game}} challenge {виклик для {game}} conquest_challenge {виклик завоювання для {game}} warpath_challenge {виклик Шляху війни для {game}} setup_pack {пакет налаштування для {game}} scenario {сценарій для {game}} keymap {розкладка клавіш для {game}} blueprint {креслення бази для {game}} mod_project {проєкт правок юнітів для {game}} module {модуль конструктора юнітів для {game}} other {імпорт для {game}}}"
+msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
+msgstr "{kind, select, campaign {кампанія для {game}} coilbox_campaign {кампанія coilbox для {game}} preset {шаблон для {game}} challenge {виклик для {game}} conquest_challenge {виклик завоювання для {game}} warpath_challenge {виклик Шляху війни для {game}} setup_pack {пакет налаштування для {game}} scenario {сценарій для {game}} keymap {розкладка клавіш для {game}} blueprint {креслення для {game}} mod_project {проєкт правок юнітів для {game}} module {модуль конструктора юнітів для {game}} other {імпорт для {game}}}"
 
 #: src/container/names.ts
 #, fuzzy
-msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a singleplayer preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a base blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
-msgstr "{kind, select, campaign {кампанія} coilbox_campaign {кампанія coilbox} preset {шаблон одиночної гри} challenge {виклик} conquest_challenge {виклик завоювання} warpath_challenge {виклик Шляху війни} setup_pack {пакет налаштування} scenario {сценарій} keymap {розкладка клавіш} blueprint {креслення бази} mod_project {проєкт правок юнітів} module {модуль конструктора юнітів} other {імпорт}}"
+msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
+msgstr "{kind, select, campaign {кампанія} coilbox_campaign {кампанія coilbox} preset {шаблон} challenge {виклик} conquest_challenge {виклик завоювання} warpath_challenge {виклик Шляху війни} setup_pack {пакет налаштування} scenario {сценарій} keymap {розкладка клавіш} blueprint {креслення} mod_project {проєкт правок юнітів} module {модуль конструктора юнітів} other {імпорт}}"
 
 #: src/hub/publish.ts
+#, fuzzy
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
 msgstr "{kind, select, campaign {Хаб поки не приймає кампанії.} keymap {Хаб поки не приймає розкладки клавіш.} other {Хаб поки не приймає файли такого типу.}}"
 
@@ -8923,8 +8924,8 @@ msgstr "Цей сценарій грає місія кампанії. Місія
 
 #: src/container/names.ts
 #, fuzzy
-msgid "a campaign, a singleplayer preset, a challenge, a setup pack, a scenario, a keymap, a base blueprint, a unit tweak project or a unit builder module"
-msgstr "кампанія, шаблон одиночної гри, виклик, пакет налаштування, сценарій, розкладка клавіш, креслення бази, проєкт правок юнітів або модуль конструктора юнітів"
+msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
+msgstr "кампанія, шаблон, виклик, пакет налаштування, сценарій, розкладка клавіш, креслення, проєкт правок юнітів або модуль конструктора юнітів"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -13529,27 +13530,6 @@ msgstr "база"
 msgid "Base"
 msgstr "База"
 
-#: src/container/names.ts
-#, fuzzy
-msgid "base blueprint"
-msgstr "креслення бази"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Base blueprint"
-msgstr "Креслення бази"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "base blueprints"
-msgstr "креслення баз"
-
-#: src/blueprint/pages/BlueprintsPage.tsx
-#: src/hub/api.ts
-#, fuzzy
-msgid "Base blueprints"
-msgstr "Креслення баз"
-
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
 msgid "base building {number}"
@@ -14050,6 +14030,12 @@ msgstr "Синій"
 msgid "blue giant"
 msgstr "блакитний гігант"
 
+#: src/container/names.ts
+#, fuzzy
+msgid "blueprint"
+msgstr "креслення"
+
+#: src/hub/api.ts
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Blueprint"
@@ -14062,10 +14048,17 @@ msgstr "Креслення"
 msgid "Blueprint name"
 msgstr "Назва креслення"
 
+#: src/container/names.ts
+#, fuzzy
+msgid "blueprints"
+msgstr "креслення"
+
 #: src/blueprint/pages/BlueprintDetailPage.tsx
+#: src/blueprint/pages/BlueprintsPage.tsx
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/content/index.ts
+#: src/hub/api.ts
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #: src/scenario/pages/components/modes.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
@@ -29051,8 +29044,8 @@ msgstr "Зберігається у файлі {unitsFile} цієї гри, а �
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
-msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Base blueprints below the map."
-msgstr "Зберігаються в цьому сценарії, доки ви їх не видалите. Поверніть один на мапу за допомогою шпильки або відредагуйте його в розділі «Базові креслення» під мапою."
+msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Blueprints below the map."
+msgstr "Зберігаються в цьому сценарії, доки ви їх не видалите. Поверніть один на мапу за допомогою шпильки або відредагуйте його в розділі «Креслення» під мапою."
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -39964,6 +39957,16 @@ msgstr "Підготовка…"
 msgid "Presentation"
 msgstr "Оформлення"
 
+#: src/container/names.ts
+#, fuzzy
+msgid "preset"
+msgstr "шаблон"
+
+#: src/hub/api.ts
+#, fuzzy
+msgid "Preset"
+msgstr "Шаблон"
+
 #: src/play/PresetChanges.tsx
 #, fuzzy
 msgid "Preset {value}, default {defaultValue}"
@@ -39986,6 +39989,12 @@ msgstr "Назва шаблону"
 msgid "Preset to write"
 msgstr "Шаблон для запису"
 
+#: src/container/names.ts
+#, fuzzy
+msgid "presets"
+msgstr "шаблони"
+
+#: src/hub/api.ts
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/components/PresetsDrawer.tsx
@@ -40004,6 +40013,11 @@ msgstr "Шаблони (необов’язково)"
 #, fuzzy
 msgid "Presets do not cover this. Take the script over and write {callinNames}."
 msgstr "Готові анімації цього не покривають. Візьміть скрипт під свій контроль і напишіть {callinNames}."
+
+#: src/hub/api.ts
+#, fuzzy
+msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
+msgstr "Шаблони, виклики, пакети налаштування, сценарії, креслення, проєкти правок юнітів, модулі конструктора юнітів і віджети"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
@@ -44157,13 +44171,13 @@ msgstr "Збережені пози в часі, записані в скрип�
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
-msgid "Saved to Singleplayer presets"
-msgstr "Збережено в шаблони одиночної гри"
+msgid "Saved to Presets"
+msgstr "Збережено в шаблони"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
-msgid "Saved to your Singleplayer presets to replay later."
-msgstr "Збережено у ваші шаблони одиночної гри, щоб зіграти пізніше."
+msgid "Saved to your presets to replay later."
+msgstr "Збережено у ваші шаблони, щоб зіграти пізніше."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
@@ -46896,30 +46910,6 @@ msgstr "Один HTML"
 #, fuzzy
 msgid "Singleplayer"
 msgstr "Одиночна гра"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "singleplayer preset"
-msgstr "шаблон одиночної гри"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer preset"
-msgstr "Шаблон одиночної гри"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "singleplayer presets"
-msgstr "шаблони одиночної гри"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer presets"
-msgstr "Шаблони одиночної гри"
-
-#: src/hub/api.ts
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr "Шаблони одиночної гри, виклики, пакети налаштування, сценарії, креслення баз, проєкти правок юнітів, модулі конструктора юнітів і віджети"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56311,6 +56301,7 @@ msgid "unit builder module"
 msgstr "модуль конструктора юнітів"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder module"
 msgstr "Модуль конструктора юнітів"
 
@@ -56320,6 +56311,7 @@ msgid "unit builder modules"
 msgstr "модулі конструктора юнітів"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder modules"
 msgstr "Модулі конструктора юнітів"
 

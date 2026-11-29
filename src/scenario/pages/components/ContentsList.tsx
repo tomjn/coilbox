@@ -233,7 +233,7 @@ function UnplacedLayouts({
       <p className="px-2 py-1 text-[11px] text-muted-foreground">
         <Trans>
           Kept in this scenario until you delete them. Place one back on the map
-          with the pin, or edit it under Base blueprints below the map.
+          with the pin, or edit it under Blueprints below the map.
         </Trans>
       </p>
     </section>

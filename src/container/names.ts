@@ -21,12 +21,12 @@ import type { ContainerKind } from "./container";
 
 const KIND_NAMES: Record<ContainerKind, MessageDescriptor> = {
   campaign: msg`campaign`,
-  preset: msg`singleplayer preset`,
+  preset: msg`preset`,
   challenge: msg`challenge`,
   "setup-pack": msg`setup pack`,
   scenario: msg`scenario`,
   keymap: msg`keymap`,
-  blueprint: msg`base blueprint`,
+  blueprint: msg`blueprint`,
   "mod-project": msg`unit tweak project`,
   module: msg`unit builder module`,
 };
@@ -34,12 +34,12 @@ const KIND_NAMES: Record<ContainerKind, MessageDescriptor> = {
 /** Plurals are their own messages, because not every language adds an "s". */
 const KIND_PLURALS: Record<ContainerKind, MessageDescriptor> = {
   campaign: msg`campaigns`,
-  preset: msg`singleplayer presets`,
+  preset: msg`presets`,
   challenge: msg`challenges`,
   "setup-pack": msg`setup packs`,
   scenario: msg`scenarios`,
   keymap: msg`keymaps`,
-  blueprint: msg`base blueprints`,
+  blueprint: msg`blueprints`,
   "mod-project": msg`unit tweak projects`,
   module: msg`unit builder modules`,
 };
@@ -50,7 +50,7 @@ export function containerKindName(kind: ContainerKind): string {
 }
 
 /**
- * What to call more than one of a kind: "singleplayer presets".
+ * What to call more than one of a kind: "presets".
  *
  * Lowercase like the singular, for a caller that wants it mid-sentence.
  */
@@ -59,8 +59,8 @@ export function containerKindPlural(kind: ContainerKind): string {
 }
 
 /**
- * Every kind, as the middle of a sentence: "a campaign, a singleplayer preset,
- * … or a base blueprint".
+ * Every kind, as the middle of a sentence: "a campaign, a preset,
+ * … or a blueprint".
  *
  * One message, so a translator can give each kind its own article. The test
  * beside this file checks every kind in `CONTAINER_KINDS` is in it, so it
@@ -68,7 +68,7 @@ export function containerKindPlural(kind: ContainerKind): string {
  * is one of them rather than all of them.
  */
 export function containerKindsSentence(): string {
-  return t`a campaign, a singleplayer preset, a challenge, a setup pack, a scenario, a keymap, a base blueprint, a unit tweak project or a unit builder module`;
+  return t`a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module`;
 }
 
 /**
@@ -101,14 +101,14 @@ export function containerKindPhrase(
     return t`${select(kind, {
       campaign: `a campaign for ${game}`,
       coilbox_campaign: `a coilbox campaign for ${game}`,
-      preset: `a singleplayer preset for ${game}`,
+      preset: `a preset for ${game}`,
       challenge: `a challenge for ${game}`,
       conquest_challenge: `a conquest challenge for ${game}`,
       warpath_challenge: `a warpath challenge for ${game}`,
       setup_pack: `a setup pack for ${game}`,
       scenario: `a scenario for ${game}`,
       keymap: `a keymap for ${game}`,
-      blueprint: `a base blueprint for ${game}`,
+      blueprint: `a blueprint for ${game}`,
       mod_project: `a unit tweak project for ${game}`,
       module: `a unit builder module for ${game}`,
       other: `an import for ${game}`,
@@ -117,14 +117,14 @@ export function containerKindPhrase(
   return t`${select(kind, {
     campaign: "a campaign",
     coilbox_campaign: "a coilbox campaign",
-    preset: "a singleplayer preset",
+    preset: "a preset",
     challenge: "a challenge",
     conquest_challenge: "a conquest challenge",
     warpath_challenge: "a warpath challenge",
     setup_pack: "a setup pack",
     scenario: "a scenario",
     keymap: "a keymap",
-    blueprint: "a base blueprint",
+    blueprint: "a blueprint",
     mod_project: "a unit tweak project",
     module: "a unit builder module",
     other: "an import",

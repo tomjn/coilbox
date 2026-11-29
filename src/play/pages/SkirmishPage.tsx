@@ -798,7 +798,7 @@ export default function SkirmishPage() {
   const saveFromReplay = (name: string, draft: SkirmishDraft) => {
     savePreset(name, draft);
     notify({
-      title: t`Saved to Singleplayer presets`,
+      title: t`Saved to Presets`,
       body: t`"${name}" — replay it from Singleplayer → Presets.`,
       level: "success",
     });

@@ -611,11 +611,11 @@ export function fetchHubMapPacks(
  * lowercase name raised, because not every language capitalises the same way.
  */
 const KIND_LABELS_PLURAL: Record<HubListKind, MessageDescriptor> = {
-  preset: msg`Singleplayer presets`,
+  preset: msg`Presets`,
   challenge: msg`Challenges`,
   "setup-pack": msg`Setup packs`,
   scenario: msg`Scenarios`,
-  blueprint: msg`Base blueprints`,
+  blueprint: msg`Blueprints`,
   "mod-project": msg`Unit tweak projects`,
   module: msg`Unit builder modules`,
   widget: msg`Widgets`,
@@ -623,11 +623,11 @@ const KIND_LABELS_PLURAL: Record<HubListKind, MessageDescriptor> = {
 
 /** What a card's badge calls one item of a kind, with a capital. */
 const KIND_LABELS: Record<HubListKind, MessageDescriptor> = {
-  preset: msg`Singleplayer preset`,
+  preset: msg`Preset`,
   challenge: msg`Challenge`,
   "setup-pack": msg`Setup pack`,
   scenario: msg`Scenario`,
-  blueprint: msg`Base blueprint`,
+  blueprint: msg`Blueprint`,
   "mod-project": msg`Unit tweak project`,
   module: msg`Unit builder module`,
   widget: msg`Widget`,
@@ -639,7 +639,7 @@ export function kindLabelPlural(kind: HubListKind): string {
 }
 
 /**
- * What the hub carries, to open a sentence with: "Singleplayer presets,
+ * What the hub carries, to open a sentence with: "Presets,
  * challenges, ... and widgets".
  *
  * One message, so a translator sees the whole list. The test beside this file
@@ -648,7 +648,7 @@ export function kindLabelPlural(kind: HubListKind): string {
  * saying the hub carried four.
  */
 export function kindsPlural(): string {
-  return t`Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets`;
+  return t`Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets`;
 }
 
 /** A label to start with a capital, since a badge is not part of a sentence. */
@@ -661,8 +661,8 @@ function opened(label: string): string {
  * which is the difference between a galactic conquest and a warpath run and
  * worth more to a reader than the word "challenge" on its own.
  *
- * The words match the rest of coilbox (issue #1520): a Singleplayer preset
- * rather than a Preset, a Base blueprint rather than a Blueprint.
+ * The words match the rest of coilbox (issue #1520), and the hub website uses
+ * the same ones.
  *
  * A listing is read without checking each row's kind, so a hub carrying a kind
  * this build has never heard of reaches here as a string with no name. Fall back

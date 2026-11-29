@@ -3763,15 +3763,16 @@ msgstr "{keys}：割り当てなし"
 
 #: src/container/names.ts
 #, fuzzy
-msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a singleplayer preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a base blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
-msgstr "{kind, select, campaign {{game} のキャンペーン} coilbox_campaign {{game} の coilbox キャンペーン} preset {{game} のシングルプレイプリセット} challenge {{game} のチャレンジ} conquest_challenge {{game} のコンクエストチャレンジ} warpath_challenge {{game} のウォーパスチャレンジ} setup_pack {{game} のセットアップパック} scenario {{game} のシナリオ} keymap {{game} のキーマップ} blueprint {{game} のベースの設計図} mod_project {{game} のユニット調整プロジェクト} module {{game} のユニットビルダーモジュール} other {{game} のインポート}}"
+msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
+msgstr "{kind, select, campaign {{game} のキャンペーン} coilbox_campaign {{game} の coilbox キャンペーン} preset {{game} のプリセット} challenge {{game} のチャレンジ} conquest_challenge {{game} のコンクエストチャレンジ} warpath_challenge {{game} のウォーパスチャレンジ} setup_pack {{game} のセットアップパック} scenario {{game} のシナリオ} keymap {{game} のキーマップ} blueprint {{game} の設計図} mod_project {{game} のユニット調整プロジェクト} module {{game} のユニットビルダーモジュール} other {{game} のインポート}}"
 
 #: src/container/names.ts
 #, fuzzy
-msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a singleplayer preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a base blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
-msgstr "{kind, select, campaign {キャンペーン} coilbox_campaign {coilbox キャンペーン} preset {シングルプレイプリセット} challenge {チャレンジ} conquest_challenge {コンクエストチャレンジ} warpath_challenge {ウォーパスチャレンジ} setup_pack {セットアップパック} scenario {シナリオ} keymap {キーマップ} blueprint {ベースの設計図} mod_project {ユニット調整プロジェクト} module {ユニットビルダーモジュール} other {インポート}}"
+msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
+msgstr "{kind, select, campaign {キャンペーン} coilbox_campaign {coilbox キャンペーン} preset {プリセット} challenge {チャレンジ} conquest_challenge {コンクエストチャレンジ} warpath_challenge {ウォーパスチャレンジ} setup_pack {セットアップパック} scenario {シナリオ} keymap {キーマップ} blueprint {設計図} mod_project {ユニット調整プロジェクト} module {ユニットビルダーモジュール} other {インポート}}"
 
 #: src/hub/publish.ts
+#, fuzzy
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
 msgstr "{kind, select, campaign {ハブはまだキャンペーンに対応していません。} keymap {ハブはまだキーマップに対応していません。} other {ハブはまだこの種類のファイルに対応していません。}}"
 
@@ -8923,8 +8924,8 @@ msgstr "キャンペーンのミッションがこのシナリオを使ってい
 
 #: src/container/names.ts
 #, fuzzy
-msgid "a campaign, a singleplayer preset, a challenge, a setup pack, a scenario, a keymap, a base blueprint, a unit tweak project or a unit builder module"
-msgstr "キャンペーン、シングルプレイプリセット、チャレンジ、セットアップパック、シナリオ、キーマップ、ベースの設計図、ユニット調整プロジェクト、ユニットビルダーモジュール"
+msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
+msgstr "キャンペーン、プリセット、チャレンジ、セットアップパック、シナリオ、キーマップ、設計図、ユニット調整プロジェクト、ユニットビルダーモジュール"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -13529,27 +13530,6 @@ msgstr "基地"
 msgid "Base"
 msgstr "ベース"
 
-#: src/container/names.ts
-#, fuzzy
-msgid "base blueprint"
-msgstr "ベースの設計図"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Base blueprint"
-msgstr "ベースの設計図"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "base blueprints"
-msgstr "ベースの設計図"
-
-#: src/blueprint/pages/BlueprintsPage.tsx
-#: src/hub/api.ts
-#, fuzzy
-msgid "Base blueprints"
-msgstr "ベースの設計図"
-
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
 msgid "base building {number}"
@@ -14050,6 +14030,12 @@ msgstr "青"
 msgid "blue giant"
 msgstr "青色巨星"
 
+#: src/container/names.ts
+#, fuzzy
+msgid "blueprint"
+msgstr "設計図"
+
+#: src/hub/api.ts
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Blueprint"
@@ -14062,10 +14048,17 @@ msgstr "設計図"
 msgid "Blueprint name"
 msgstr "設計図の名前"
 
+#: src/container/names.ts
+#, fuzzy
+msgid "blueprints"
+msgstr "設計図"
+
 #: src/blueprint/pages/BlueprintDetailPage.tsx
+#: src/blueprint/pages/BlueprintsPage.tsx
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/content/index.ts
+#: src/hub/api.ts
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #: src/scenario/pages/components/modes.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
@@ -29051,8 +29044,8 @@ msgstr "ユニット定義ではなく、このゲームの {unitsFile} に保�
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
-msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Base blueprints below the map."
-msgstr "削除するまでこのシナリオに保持されます。ピンでマップに戻すか、マップの下にある「ベースの設計図」で編集してください。"
+msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Blueprints below the map."
+msgstr "削除するまでこのシナリオに保持されます。ピンでマップに戻すか、マップの下にある「設計図」で編集してください。"
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -39964,6 +39957,16 @@ msgstr "準備中…"
 msgid "Presentation"
 msgstr "演出"
 
+#: src/container/names.ts
+#, fuzzy
+msgid "preset"
+msgstr "プリセット"
+
+#: src/hub/api.ts
+#, fuzzy
+msgid "Preset"
+msgstr "プリセット"
+
 #: src/play/PresetChanges.tsx
 #, fuzzy
 msgid "Preset {value}, default {defaultValue}"
@@ -39986,6 +39989,12 @@ msgstr "プリセット名"
 msgid "Preset to write"
 msgstr "書き込むプリセット"
 
+#: src/container/names.ts
+#, fuzzy
+msgid "presets"
+msgstr "プリセット"
+
+#: src/hub/api.ts
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/components/PresetsDrawer.tsx
@@ -40004,6 +40013,11 @@ msgstr "プリセット（任意）"
 #, fuzzy
 msgid "Presets do not cover this. Take the script over and write {callinNames}."
 msgstr "プリセットではこれに対応できません。スクリプトを引き継いで {callinNames} を書いてください。"
+
+#: src/hub/api.ts
+#, fuzzy
+msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
+msgstr "プリセット、チャレンジ、セットアップパック、シナリオ、設計図、ユニット調整プロジェクト、ユニットビルダーのモジュール、ウィジェット"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
@@ -44157,13 +44171,13 @@ msgstr "時間に沿って保存したポーズで、プリセットと一緒に
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
-msgid "Saved to Singleplayer presets"
-msgstr "シングルプレイのプリセットに保存しました"
+msgid "Saved to Presets"
+msgstr "プリセットに保存しました"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
-msgid "Saved to your Singleplayer presets to replay later."
-msgstr "後で再プレイできるよう、シングルプレイのプリセットに保存しました。"
+msgid "Saved to your presets to replay later."
+msgstr "後で再プレイできるよう、プリセットに保存しました。"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
@@ -46896,30 +46910,6 @@ msgstr "単体 HTML"
 #, fuzzy
 msgid "Singleplayer"
 msgstr "シングルプレイ"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "singleplayer preset"
-msgstr "シングルプレイのプリセット"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer preset"
-msgstr "シングルプレイのプリセット"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "singleplayer presets"
-msgstr "シングルプレイのプリセット"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer presets"
-msgstr "シングルプレイのプリセット"
-
-#: src/hub/api.ts
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr "シングルプレイのプリセット、チャレンジ、セットアップパック、シナリオ、ベースの設計図、ユニット調整プロジェクト、ユニットビルダーのモジュール、ウィジェット"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -56311,6 +56301,7 @@ msgid "unit builder module"
 msgstr "ユニットビルダーのモジュール"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder module"
 msgstr "ユニットビルダーのモジュール"
 
@@ -56320,6 +56311,7 @@ msgid "unit builder modules"
 msgstr "ユニットビルダーのモジュール"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "Unit builder modules"
 msgstr "ユニットビルダーのモジュール"
 

@@ -57,9 +57,7 @@ describe("readImport: the four things somebody can hand it", () => {
     const r = readImport(`coilbox://import?code=${code}`);
     expect(r.outcome).toBe("confirm");
     if (r.outcome !== "confirm") return;
-    expect(r.phrase).toBe(
-      "a singleplayer preset for Balanced Annihilation 12.1",
-    );
+    expect(r.phrase).toBe("a preset for Balanced Annihilation 12.1");
     expect(r.plan.route).toContain("/play/skirmish?import=");
   });
 
