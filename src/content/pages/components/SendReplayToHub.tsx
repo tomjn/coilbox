@@ -27,12 +27,12 @@ import {
   useReplaysRemoved,
 } from "@/hub/replaysOnHub";
 import { describeUploadEnd } from "@/hub/upload/messages";
-import { useCanSeedReplays } from "@/hub/useCanSeedReplays";
 import {
   rememberUpload,
   uploadOf,
   useArchiveUploads,
 } from "@/hub/upload/store";
+import { useCanSeedReplays } from "@/hub/useCanSeedReplays";
 import { describeError } from "@/i18n/uiError";
 import { notify } from "@/notify/notify";
 import { useLastLogin, useLobbyAccounts } from "../../../lobby-servers/config";
