@@ -488,22 +488,23 @@ pub async fn fetch_display_name(hub_url: &str, access_token: &str) {
     }
 }
 
-/// Ask the hub whether the signed in person may upload engine builds. They may
-/// when a moderator granted it, or when they are a moderator. Asked fresh each
-/// time, so a grant made since sign-in shows without signing in again.
-pub async fn fetch_engine_grant(hub_url: &str, access_token: &str) -> Result<bool, String> {
-    let (status, body) = fetch_profile(
-        hub_url,
-        access_token,
-        "Checking whether you can upload engines",
-    )
-    .await?;
-    read_engine_grant(status, &body)
+/// Ask the hub whether a moderator gave the signed in person one grant, such as
+/// `can_upload_engines` or `can_seed_replays`. A moderator holds every grant.
+/// Asked fresh each time, so a grant made since sign-in shows without signing in
+/// again. `doing` names the request in an error.
+pub async fn fetch_grant(
+    hub_url: &str,
+    access_token: &str,
+    field: &str,
+    doing: &str,
+) -> Result<bool, String> {
+    let (status, body) = fetch_profile(hub_url, access_token, doing).await?;
+    read_grant(status, &body, field)
 }
 
-/// Read `can_upload_engines` from what `/api/v1/profile` answered. A hub from
-/// before engines leaves it out, which is no.
-fn read_engine_grant(status: u16, body: &[u8]) -> Result<bool, String> {
+/// Read one grant from what `/api/v1/profile` answered. A hub from before the
+/// grant leaves it out, which is no.
+fn read_grant(status: u16, body: &[u8], field: &str) -> Result<bool, String> {
     if status != 200 {
         return Err(format!(
             "The hub answered HTTP {status} when asked for your profile."
@@ -511,7 +512,7 @@ fn read_engine_grant(status: u16, body: &[u8]) -> Result<bool, String> {
     }
     let doc: Value = serde_json::from_slice(body)
         .map_err(|_| "The hub sent a profile Coilbox could not read.".to_string())?;
-    Ok(doc.get("can_upload_engines").and_then(Value::as_bool) == Some(true))
+    Ok(doc.get(field).and_then(Value::as_bool) == Some(true))
 }
 
 /// One `GET /api/v1/profile` as the signed in person, answering its status and
@@ -1054,20 +1055,27 @@ mod tests {
 
     #[test]
     fn the_profile_says_whether_engines_may_be_uploaded() {
+        let engines = |status, body: &[u8]| read_grant(status, body, "can_upload_engines");
         assert_eq!(
-            read_engine_grant(200, br#"{"display_name":"Tom","can_upload_engines":true}"#),
+            engines(200, br#"{"display_name":"Tom","can_upload_engines":true}"#),
             Ok(true)
         );
+        assert_eq!(engines(200, br#"{"can_upload_engines":false}"#), Ok(false));
+        assert_eq!(engines(200, br#"{"display_name":"Tom"}"#), Ok(false));
+        assert!(engines(401, b"{}").is_err());
+        assert!(engines(200, b"<html>").is_err());
+    }
+
+    #[test]
+    fn the_profile_says_whether_replays_may_be_seeded() {
+        let seeds = |body: &[u8]| read_grant(200, body, "can_seed_replays");
         assert_eq!(
-            read_engine_grant(200, br#"{"can_upload_engines":false}"#),
-            Ok(false)
+            seeds(br#"{"can_upload_engines":false,"can_seed_replays":true}"#),
+            Ok(true)
         );
-        assert_eq!(
-            read_engine_grant(200, br#"{"display_name":"Tom"}"#),
-            Ok(false)
-        );
-        assert!(read_engine_grant(401, b"{}").is_err());
-        assert!(read_engine_grant(200, b"<html>").is_err());
+        assert_eq!(seeds(br#"{"can_seed_replays":false}"#), Ok(false));
+        // An engine grant is not a seeding grant.
+        assert_eq!(seeds(br#"{"can_upload_engines":true}"#), Ok(false));
     }
 
     // --------------------------------------------------- vocabulary (issue #1708)

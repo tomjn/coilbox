@@ -160,18 +160,42 @@ async fn hub_account(hub_url: String) -> CliResult {
 /// decides whether the upload button is shown.
 #[tauri::command]
 async fn hub_can_upload_engines(hub_url: String) -> CliResult {
+    profile_grant(
+        &hub_url,
+        "can_upload_engines",
+        "Checking whether you can upload engines",
+    )
+    .await
+}
+
+/// `hub_can_seed_replays`: whether whoever is signed in may send replays of
+/// matches they did not play or watch, read fresh from the hub's profile.
+/// `allowed` is false when nobody is signed in. The hub refuses such a replay
+/// from anyone else anyway, so this only decides whether the send is offered.
+#[tauri::command]
+async fn hub_can_seed_replays(hub_url: String) -> CliResult {
+    profile_grant(
+        &hub_url,
+        "can_seed_replays",
+        "Checking whether you can send other people's replays",
+    )
+    .await
+}
+
+/// One grant from the signed in person's hub profile, answered as `allowed`.
+async fn profile_grant(hub_url: &str, field: &str, doing: &str) -> CliResult {
     let allowed = |allowed: bool| CliResult::ok(json!({ "allowed": allowed }));
-    match auth::signed_in(&hub_url).await {
-        Err(e) => return CliResult::err(auth::explain(&e, &hub_url)),
+    match auth::signed_in(hub_url).await {
+        Err(e) => return CliResult::err(auth::explain(&e, hub_url)),
         Ok(false) => return allowed(false),
         Ok(true) => {}
     }
-    let token = match auth::access_token(&hub_url).await {
+    let token = match auth::access_token(hub_url).await {
         Ok(token) => token,
         Err(e) if e.needs_sign_in() => return allowed(false),
-        Err(e) => return CliResult::err(auth::explain(&e, &hub_url)),
+        Err(e) => return CliResult::err(auth::explain(&e, hub_url)),
     };
-    match auth::fetch_engine_grant(&hub_url, &token).await {
+    match auth::fetch_grant(hub_url, &token, field, doing).await {
         Ok(granted) => allowed(granted),
         Err(said) => CliResult::err(said),
     }
@@ -654,6 +678,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             hub_sign_out,
             hub_account,
             hub_can_upload_engines,
+            hub_can_seed_replays,
             hub_publish,
             hub_publish_widget,
             hub_assets_have,
