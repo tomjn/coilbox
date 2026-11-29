@@ -181,6 +181,7 @@ describe("the chain with bundled art registered", () => {
       "library.games",
       "library.blueprints",
       "library.archives",
+      "library.widgets",
       "content.setupPacks",
       "library.downloads",
       "campaign.builder",

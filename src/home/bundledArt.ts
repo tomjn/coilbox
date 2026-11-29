@@ -1853,6 +1853,68 @@ const allSettings: Drawing = {
   },
 };
 
+/**
+ * A game screen with its interface panels docked round the edge, and one more
+ * panel being dropped into an empty slot.
+ *
+ * A widget is a piece of the game's own interface that you add yourself, so the
+ * drawing is the screen and its panels rather than a puzzle piece. The dashed
+ * slot and the lit panel just above it say "add this one".
+ */
+const widgets: Drawing = {
+  pools: [
+    [244, 84, 96, 0.2],
+    [104, 112, 140, 0.1],
+  ],
+  paint: (p) => {
+    const buildGrid = [0, 1, 2]
+      .flatMap((col) =>
+        [0, 1].map(
+          (row) =>
+            `<rect x="${58 + col * 15}" y="${124 + row * 15}" width="12" height="12" rx="2" fill="${p.line}" fill-opacity="${round(0.26 - (col + row) * 0.04)}"/>`,
+        ),
+      )
+      .join("");
+    const rows = [0, 1, 2]
+      .map(
+        (i) =>
+          `<rect x="230" y="${76 + i * 10}" width="${[34, 26, 30][i]}" height="4" rx="2" fill="${p.line}" fill-opacity="${round(0.42 - i * 0.08)}"/>`,
+      )
+      .join("");
+    return (
+      // The screen, with the ground the panels sit over.
+      `<rect x="44" y="28" width="232" height="144" rx="6" fill="none" stroke="${p.faint}" stroke-width="1.5" stroke-opacity="0.3"/>` +
+      `<g fill="none" stroke="${p.faint}" stroke-width="1.2" stroke-opacity="0.16">` +
+      '<path d="M44 104 Q 110 88 164 100 T 276 92"/>' +
+      '<path d="M44 132 Q 120 118 180 130 T 276 124"/>' +
+      "</g>" +
+      // Resources along the top.
+      `<rect x="122" y="38" width="76" height="5" rx="2.5" fill="${p.faint}" fill-opacity="0.22"/>` +
+      `<rect x="122" y="38" width="44" height="5" rx="2.5" fill="${p.line}" fill-opacity="0.4"/>` +
+      // The minimap, top left.
+      `<rect x="56" y="40" width="46" height="34" rx="3" fill="${p.line}" fill-opacity="0.08"/>` +
+      `<rect x="56" y="40" width="46" height="34" rx="3" fill="none" stroke="${p.line}" stroke-width="1.4" stroke-opacity="0.4"/>` +
+      `<ellipse cx="79" cy="57" rx="14" ry="9" fill="none" stroke="${p.faint}" stroke-width="1" stroke-opacity="0.34"/>` +
+      `<circle cx="84" cy="54" r="2" fill="${p.line}" fill-opacity="0.5"/>` +
+      // The build menu, bottom left, and unit info along the bottom.
+      buildGrid +
+      `<rect x="118" y="146" width="84" height="16" rx="3" fill="none" stroke="${p.faint}" stroke-width="1.2" stroke-opacity="0.3"/>` +
+      `<rect x="124" y="152" width="30" height="4" rx="2" fill="${p.faint}" fill-opacity="0.3"/>` +
+      // The empty slot, and the new panel just above it on its way in.
+      `<rect x="212" y="68" width="52" height="58" rx="4" fill="none" stroke="${p.faint}" stroke-width="1.4" stroke-opacity="0.42" stroke-dasharray="4 5"/>` +
+      `<rect x="222" y="56" width="52" height="58" rx="4" fill="${p.line}" fill-opacity="0.14"/>` +
+      `<rect x="222" y="56" width="52" height="58" rx="4" fill="none" stroke="${p.spark}" stroke-width="1.8" stroke-opacity="0.62"/>` +
+      `<rect x="230" y="63" width="22" height="4" rx="2" fill="${p.spark}" fill-opacity="0.7"/>` +
+      rows +
+      `<g fill="none" stroke="${p.spark}" stroke-width="1.5" stroke-opacity="0.3" stroke-linecap="round">` +
+      '<path d="M282 46 L290 38"/>' +
+      '<path d="M282 60 L294 48"/>' +
+      "</g>" +
+      `<circle cx="274" cy="56" r="3.5" fill="${p.spark}" fill-opacity="0.85"/>`
+    );
+  },
+};
+
 const DRAWINGS: Record<string, Drawing> = {
   "play.skirmish": skirmish,
   "play.replays": replays,
@@ -1876,6 +1938,7 @@ const DRAWINGS: Record<string, Drawing> = {
   "library.games": games,
   "library.blueprints": blueprints,
   "library.archives": archives,
+  "library.widgets": widgets,
   // Not a nav item, and not renamed with the rest. It gates the hub screen's
   // "Share a pack" button. See `HIDEABLE_NAV_IDS`.
   "content.setupPacks": setupPacks,
