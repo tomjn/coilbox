@@ -470,7 +470,7 @@ describe("fetchHubMapPacks", () => {
 describe("the kinds, as a sentence", () => {
   it("lists every kind the hub carries, in the plural", () => {
     expect(kindsPlural()).toBe(
-      "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets",
+      "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets",
     );
   });
 
@@ -499,8 +499,8 @@ describe("what a filter chip calls a kind", () => {
   });
 
   it("opens with a capital, because a chip is not part of a sentence", () => {
-    expect(kindLabelPlural("preset")).toBe("Singleplayer presets");
-    expect(kindLabelPlural("blueprint")).toBe("Base blueprints");
+    expect(kindLabelPlural("preset")).toBe("Presets");
+    expect(kindLabelPlural("blueprint")).toBe("Blueprints");
   });
 
   it("carries a unit tweak project, now the hub accepts the kind (issue #2727)", () => {
@@ -516,9 +516,8 @@ describe("what a filter chip calls a kind", () => {
 });
 
 /**
- * The badge on a card (issue #1520). It used to read from a second map of names
- * kept here, which said "Preset" and "Blueprint" where every other screen in
- * coilbox says Singleplayer preset and Base blueprint.
+ * The badge on a card (issue #1520). It reads from the same names as every
+ * other screen in coilbox, rather than from a second map of names kept here.
  */
 describe("what a card's badge calls an item", () => {
   it("uses the name the rest of coilbox gives the kind", () => {
@@ -530,8 +529,8 @@ describe("what a card's badge calls an item", () => {
   });
 
   it("opens with a capital, because a badge is not part of a sentence", () => {
-    expect(describeItem("preset", null)).toBe("Singleplayer preset");
-    expect(describeItem("blueprint", null)).toBe("Base blueprint");
+    expect(describeItem("preset", null)).toBe("Preset");
+    expect(describeItem("blueprint", null)).toBe("Blueprint");
   });
 
   it("says which of the two a challenge is, in place of the kind", () => {

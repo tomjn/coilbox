@@ -3762,14 +3762,12 @@ msgid "{keys}: nothing bound"
 msgstr "{keys}: nic nie przypisano"
 
 #: src/container/names.ts
-#, fuzzy
-msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a singleplayer preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a base blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
-msgstr "{kind, select, campaign {kampania dla gry {game}} coilbox_campaign {kampania coilbox dla gry {game}} preset {szablon gry jednoosobowej dla gry {game}} challenge {wyzwanie dla gry {game}} conquest_challenge {wyzwanie podboju dla gry {game}} warpath_challenge {wyzwanie Ścieżki wojennej dla gry {game}} setup_pack {paczka konfiguracyjna dla gry {game}} scenario {scenariusz dla gry {game}} keymap {układ klawiszy dla gry {game}} blueprint {plan budowy bazy dla gry {game}} mod_project {projekt poprawek jednostek dla gry {game}} module {moduł kreatora jednostek dla gry {game}} other {import dla gry {game}}}"
+msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
+msgstr "{kind, select, campaign {kampania dla gry {game}} coilbox_campaign {kampania coilbox dla gry {game}} preset {szablon dla gry {game}} challenge {wyzwanie dla gry {game}} conquest_challenge {wyzwanie podboju dla gry {game}} warpath_challenge {wyzwanie Ścieżki wojennej dla gry {game}} setup_pack {paczka konfiguracyjna dla gry {game}} scenario {scenariusz dla gry {game}} keymap {układ klawiszy dla gry {game}} blueprint {plan budowy dla gry {game}} mod_project {projekt poprawek jednostek dla gry {game}} module {moduł kreatora jednostek dla gry {game}} other {import dla gry {game}}}"
 
 #: src/container/names.ts
-#, fuzzy
-msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a singleplayer preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a base blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
-msgstr "{kind, select, campaign {kampania} coilbox_campaign {kampania coilbox} preset {szablon gry jednoosobowej} challenge {wyzwanie} conquest_challenge {wyzwanie podboju} warpath_challenge {wyzwanie Ścieżki wojennej} setup_pack {paczka konfiguracyjna} scenario {scenariusz} keymap {układ klawiszy} blueprint {plan budowy bazy} mod_project {projekt poprawek jednostek} module {moduł kreatora jednostek} other {import}}"
+msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
+msgstr "{kind, select, campaign {kampania} coilbox_campaign {kampania coilbox} preset {szablon} challenge {wyzwanie} conquest_challenge {wyzwanie podboju} warpath_challenge {wyzwanie Ścieżki wojennej} setup_pack {paczka konfiguracyjna} scenario {scenariusz} keymap {układ klawiszy} blueprint {plan budowy} mod_project {projekt poprawek jednostek} module {moduł kreatora jednostek} other {import}}"
 
 #: src/hub/publish.ts
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
@@ -8922,9 +8920,8 @@ msgid "A campaign mission plays this scenario. The mission keeps playing, becaus
 msgstr "Misja kampanii uruchamia ten scenariusz. Misja nadal będzie działać, bo ma własną kopię."
 
 #: src/container/names.ts
-#, fuzzy
-msgid "a campaign, a singleplayer preset, a challenge, a setup pack, a scenario, a keymap, a base blueprint, a unit tweak project or a unit builder module"
-msgstr "kampania, szablon gry jednoosobowej, wyzwanie, paczka konfiguracyjna, scenariusz, układ klawiszy, plan budowy bazy, projekt poprawek jednostek lub moduł kreatora jednostek"
+msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
+msgstr "kampania, szablon, wyzwanie, paczka konfiguracyjna, scenariusz, układ klawiszy, plan budowy, projekt poprawek jednostek lub moduł kreatora jednostek"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -13529,27 +13526,6 @@ msgstr "baza"
 msgid "Base"
 msgstr "Baza"
 
-#: src/container/names.ts
-#, fuzzy
-msgid "base blueprint"
-msgstr "plan budowy bazy"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Base blueprint"
-msgstr "Plan budowy bazy"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "base blueprints"
-msgstr "plany budowy bazy"
-
-#: src/blueprint/pages/BlueprintsPage.tsx
-#: src/hub/api.ts
-#, fuzzy
-msgid "Base blueprints"
-msgstr "Plany budowy bazy"
-
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
 msgid "base building {number}"
@@ -14050,6 +14026,11 @@ msgstr "Niebieski"
 msgid "blue giant"
 msgstr "niebieski olbrzym"
 
+#: src/container/names.ts
+msgid "blueprint"
+msgstr "plan budowy"
+
+#: src/hub/api.ts
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Blueprint"
@@ -14062,10 +14043,16 @@ msgstr "Plan budowy"
 msgid "Blueprint name"
 msgstr "Nazwa planu budowy"
 
+#: src/container/names.ts
+msgid "blueprints"
+msgstr "plany budowy"
+
 #: src/blueprint/pages/BlueprintDetailPage.tsx
+#: src/blueprint/pages/BlueprintsPage.tsx
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/content/index.ts
+#: src/hub/api.ts
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #: src/scenario/pages/components/modes.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
@@ -29050,9 +29037,8 @@ msgid "Kept in this game's {unitsFile}, not in the unit definition. This game na
 msgstr "Przechowywane w pliku {unitsFile} tej gry, a nie w definicji jednostki. Ta gra nadaje tam nazwy jednostkom, więc tam musi trafić zmiana nazwy."
 
 #: src/scenario/pages/components/ContentsList.tsx
-#, fuzzy
-msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Base blueprints below the map."
-msgstr "Przechowywane w tym scenariuszu, dopóki ich nie usuniesz. Umieść jeden z powrotem na mapie pinezką albo edytuj go w sekcji Plany budowy bazy pod mapą."
+msgid "Kept in this scenario until you delete them. Place one back on the map with the pin, or edit it under Blueprints below the map."
+msgstr "Przechowywane w tym scenariuszu, dopóki ich nie usuniesz. Umieść jeden z powrotem na mapie pinezką albo edytuj go w sekcji Plany budowy pod mapą."
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -39964,6 +39950,14 @@ msgstr "Przygotowywanie…"
 msgid "Presentation"
 msgstr "Prezentacja"
 
+#: src/container/names.ts
+msgid "preset"
+msgstr "szablon"
+
+#: src/hub/api.ts
+msgid "Preset"
+msgstr "Szablon"
+
 #: src/play/PresetChanges.tsx
 #, fuzzy
 msgid "Preset {value}, default {defaultValue}"
@@ -39986,6 +39980,11 @@ msgstr "Nazwa szablonu"
 msgid "Preset to write"
 msgstr "Szablon do zapisania"
 
+#: src/container/names.ts
+msgid "presets"
+msgstr "szablony"
+
+#: src/hub/api.ts
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/components/PresetsDrawer.tsx
@@ -40004,6 +40003,10 @@ msgstr "Szablony (opcjonalne)"
 #, fuzzy
 msgid "Presets do not cover this. Take the script over and write {callinNames}."
 msgstr "Szablony tego nie obejmują. Przejmij skrypt i napisz {callinNames}."
+
+#: src/hub/api.ts
+msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
+msgstr "Szablony, wyzwania, paczki konfiguracyjne, scenariusze, plany budowy, projekty poprawek jednostek, moduły kreatora jednostek i widżety"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
@@ -44156,9 +44159,8 @@ msgstr "Zapisane pozy w czasie, zapisywane w skrypcie obok gotowych animacji."
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #: src/play/pages/SkirmishPage.tsx
-#, fuzzy
-msgid "Saved to Singleplayer presets"
-msgstr "Zapisano w szablonach gry jednoosobowej"
+msgid "Saved to Presets"
+msgstr "Zapisano w szablonach"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
@@ -46896,30 +46898,6 @@ msgstr "Pojedynczy HTML"
 #, fuzzy
 msgid "Singleplayer"
 msgstr "Jednoosobowa"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "singleplayer preset"
-msgstr "szablon gry jednoosobowej"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer preset"
-msgstr "Szablon gry jednoosobowej"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "singleplayer presets"
-msgstr "szablony gry jednoosobowej"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Singleplayer presets"
-msgstr "Szablony gry jednoosobowej"
-
-#: src/hub/api.ts
-msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr "Szablony gry jednoosobowej, wyzwania, paczki konfiguracyjne, scenariusze, plany budowy baz, projekty poprawek jednostek, moduły kreatora jednostek i widżety"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy

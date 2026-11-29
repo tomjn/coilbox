@@ -138,7 +138,7 @@ export default function BlueprintsPage() {
   return (
     <div className="flex flex-col gap-4 p-4">
       <PageHeader
-        title={t`Base blueprints`}
+        title={t`Blueprints`}
         description={t`Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game.`}
         actions={
           <>

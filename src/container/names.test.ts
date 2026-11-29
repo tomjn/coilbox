@@ -38,12 +38,12 @@ describe("what more than one of a kind is called", () => {
   it("pluralises every kind", () => {
     expect(CONTAINER_KINDS.map(containerKindPlural)).toEqual([
       "campaigns",
-      "singleplayer presets",
+      "presets",
       "challenges",
       "setup packs",
       "scenarios",
       "keymaps",
-      "base blueprints",
+      "blueprints",
       "unit tweak projects",
       "unit builder modules",
     ]);
@@ -61,7 +61,7 @@ describe("what more than one of a kind is called", () => {
 describe("the kinds, as a sentence", () => {
   it("reads as a list of what a box takes", () => {
     expect(containerKindsSentence()).toBe(
-      "a campaign, a singleplayer preset, a challenge, a setup pack, a scenario, a keymap, a base blueprint, a unit tweak project or a unit builder module",
+      "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module",
     );
   });
 

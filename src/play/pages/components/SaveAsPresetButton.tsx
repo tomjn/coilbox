@@ -98,7 +98,7 @@ export function SaveAsPresetButton({
     }
     savePreset(trimmed, draft);
     notify({
-      title: t`Saved to Singleplayer presets`,
+      title: t`Saved to Presets`,
       body: t`"${trimmed}" — replay it from Singleplayer → Presets.`,
       level: "success",
     });

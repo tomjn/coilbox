@@ -831,7 +831,7 @@ function BattleRoomPage() {
                   }
                   skirmishPresets.savePreset(name, draft);
                   notify({
-                    title: t`Saved to Singleplayer presets`,
+                    title: t`Saved to Presets`,
                     body: t`"${name}" — replay it from Singleplayer → Presets.`,
                     level: "success",
                   });
@@ -840,7 +840,7 @@ function BattleRoomPage() {
                 onSaveFromReplay={(name, draft) => {
                   skirmishPresets.savePreset(name, draft);
                   notify({
-                    title: t`Saved to Singleplayer presets`,
+                    title: t`Saved to Presets`,
                     body: t`"${name}" — replay it from Singleplayer → Presets.`,
                     level: "success",
                   });
