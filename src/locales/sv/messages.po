@@ -46945,7 +46945,7 @@ msgstr "Enspelarförinställningar"
 
 #: src/hub/api.ts
 msgid "Singleplayer presets, challenges, setup packs, scenarios, base blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr "Enspelarförinställningar, utmaningar, unstallationspaket, scenarier, basritningar, enhetsjusteringsprojekt, enhetsbyggarmoduler och widgets"
+msgstr "Enspelarförinställningar, utmaningar, installationspaket, scenarier, basritningar, enhetsjusteringsprojekt, enhetsbyggarmoduler och widgets"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
