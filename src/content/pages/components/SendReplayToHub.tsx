@@ -32,6 +32,7 @@ import {
   uploadOf,
   useArchiveUploads,
 } from "@/hub/upload/store";
+import { useCanSeedReplays } from "@/hub/useCanSeedReplays";
 import { describeError } from "@/i18n/uiError";
 import { notify } from "@/notify/notify";
 import { useLastLogin, useLobbyAccounts } from "../../../lobby-servers/config";
@@ -51,8 +52,10 @@ const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
  *
  * Offered to a player signed in to the hub, for a replay of a battle they were
  * in: one of the lobby names they have signed in to Coilbox with is a player or
- * a spectator in it. For any other replay the button is shown off, with the
- * reason in a tooltip, so a player can tell why it is not offered. Nothing is
+ * a spectator in it. A replay seeder, whom a moderator lets send matches they
+ * were not in, is offered any replay, and sends it under their hub name. For
+ * any other replay the button is shown off, with the reason in a tooltip, so a
+ * player can tell why it is not offered. Nothing is
  * read until the panel opens, and nothing leaves the machine until its Send
  * button is pressed.
  *
@@ -80,10 +83,19 @@ export function SendReplayToHub({
   const [starting, setStarting] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
 
-  const name = userNameInReplay(
+  const playedAs = userNameInReplay(
     info,
     signedInLobbyNames(accounts.accounts, lastLogin),
   );
+  // Asked only for a match the user was not in.
+  const canSeed = useCanSeedReplays(
+    hubUrl,
+    playedAs === null &&
+      account.signedIn &&
+      info.gameId !== undefined &&
+      !info.remixed,
+  );
+  const name = playedAs ?? (canSeed ? (account.account?.name ?? null) : null);
   const upload = uploadOf(uploads, hubUrl, "replay", fileName(replayPath));
   const known = replayOnHub(held, hubUrl, info.gameId);
   const running = upload !== undefined && upload.phase !== "done";

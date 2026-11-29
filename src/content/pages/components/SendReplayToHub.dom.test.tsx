@@ -20,8 +20,10 @@ import type {
 } from "../../bindings";
 
 const started = vi.fn();
+const seeding = vi.fn(async (_hubUrl: string) => false);
 vi.mock("@/hub/archiveUploads", () => ({
   startReplayUpload: (...args: unknown[]) => started(...args),
+  canSeedReplays: (hubUrl: string) => seeding(hubUrl),
   listArchiveUploads: async () => [],
   onArchiveUploadChanged: async () => () => {},
 }));
@@ -199,6 +201,8 @@ beforeEach(() => {
   removed = {};
   started.mockReset();
   started.mockResolvedValue(state());
+  seeding.mockReset();
+  seeding.mockResolvedValue(false);
   begun.mockClear();
   ended.mockClear();
   opened.mockClear();
@@ -240,6 +244,39 @@ describe("send to hub on a replay's page", () => {
       <SendReplayToHub info={INFO} replayPath={PATH} />,
     );
     expect(await reasonFor(container)).toMatch(/played in or watched/);
+  });
+
+  it("is offered to a replay seeder for a battle they were not in, sent under their hub name", async () => {
+    logins = [{ serverId: "s", username: "Dave", lastUsedAt: 1 }];
+    account = {
+      ...signedIn(),
+      account: { id: "u1", name: "Dave on the hub", avatarUrl: null },
+    };
+    seeding.mockResolvedValue(true);
+    render(<SendReplayToHub info={INFO} replayPath={PATH} />);
+    const enabled = () =>
+      screen.getByRole("button", { name: /Send to hub/ }) as HTMLButtonElement;
+    await waitFor(() => expect(enabled().disabled).toBe(false));
+    fireEvent.click(enabled());
+    expect(await screen.findByText(/sent it, as Dave on the hub/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(started).toHaveBeenCalled());
+    expect(started.mock.calls[0][3]).toBe("Dave on the hub");
+    expect(seeding).toHaveBeenCalledWith("https://hub.test");
+  });
+
+  it("does not ask whether a player may seed a replay they were in", async () => {
+    seeding.mockResolvedValue(true);
+    account = {
+      ...signedIn(),
+      account: { id: "u1", name: "Alice on the hub", avatarUrl: null },
+    };
+    render(<SendReplayToHub info={INFO} replayPath={PATH} />);
+    fireEvent.click(screen.getByRole("button", { name: /Send to hub/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Send" }));
+    await waitFor(() => expect(started).toHaveBeenCalled());
+    expect(started.mock.calls[0][3]).toBe("Alice");
+    expect(seeding).not.toHaveBeenCalled();
   });
 
   it("shows it off, with the reason, to somebody signed out of the hub", async () => {

@@ -30,6 +30,7 @@ import {
 } from "@/hub/replayExtras/send";
 import { replayOnHub, useReplaysOnHub } from "@/hub/replaysOnHub";
 import { uploadOf, useArchiveUploads } from "@/hub/upload/store";
+import { useCanSeedReplays } from "@/hub/useCanSeedReplays";
 import { describeError } from "@/i18n/uiError";
 import { notify } from "@/notify/notify";
 import { useLastLogin, useLobbyAccounts } from "../../../lobby-servers/config";
@@ -59,7 +60,7 @@ async function granted<T>(
  * page (issue #5495).
  *
  * Shown once the hub lists the replay, to a player signed in to the hub who
- * was in the battle. It offers the analysis when one reproduced the match, and
+ * was in the battle, or to a replay seeder whether they were in it or not. It offers the analysis when one reproduced the match, and
  * the track once the hub's check has passed the analysis. A run that diverged
  * is never offered. While the hub checks an analysis the page sends it again
  * now and then, because that is how the hub says how the check went.
@@ -81,11 +82,15 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
   const [open, setOpen] = useState(false);
 
   const gameId = info.remixed ? undefined : info.gameId;
-  const name = userNameInReplay(
-    info,
-    signedInLobbyNames(accounts.accounts, lastLogin),
-  );
+  const playedIn =
+    userNameInReplay(info, signedInLobbyNames(accounts.accounts, lastLogin)) !==
+    null;
   const onHub = replayOnHub(held, hubUrl, gameId) !== undefined;
+  // Asked only for a listed match the user was not in.
+  const canSeed = useCanSeedReplays(
+    hubUrl,
+    !playedIn && account.signedIn && onHub,
+  );
   const record = replayExtrasOn(extras, hubUrl, gameId);
   const stored = gameId ? analyses.get(gameId) : undefined;
   const reproduced = stored !== undefined && stored.outcome === "reproduced";
@@ -97,7 +102,11 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
       : undefined;
   const checking = sentAnalysis?.state === "checking";
   const shown =
-    gameId !== undefined && !!name && onHub && account.signedIn && reproduced;
+    gameId !== undefined &&
+    (playedIn || canSeed) &&
+    onHub &&
+    account.signedIn &&
+    reproduced;
 
   // The hub answers a repeat of the same log with how its check went.
   useEffect(() => {

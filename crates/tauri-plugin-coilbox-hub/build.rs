@@ -8,6 +8,7 @@ const COMMANDS: &[&str] = &[
     "hub_sign_out",
     "hub_account",
     "hub_can_upload_engines",
+    "hub_can_seed_replays",
     "hub_publish",
     "hub_publish_widget",
     "hub_assets_have",
