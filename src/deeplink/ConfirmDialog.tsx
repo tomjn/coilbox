@@ -59,7 +59,10 @@ export function ConfirmDialog({
       onOpenChange={(open) => !open && setPending(null)}
     >
       {pending && (
-        <DialogContent className="sm:max-w-md" closeLabel={t`Close`}>
+        <DialogContent
+          className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-md"
+          closeLabel={t`Close`}
+        >
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Icon className="size-4 text-muted-foreground" />
@@ -70,7 +73,7 @@ export function ConfirmDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-2 text-sm">
+          <div className="-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto break-words px-1 text-sm">
             {pending.lines.map((line) => (
               <p key={line}>{line}</p>
             ))}
