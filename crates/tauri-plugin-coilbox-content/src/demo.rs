@@ -1877,11 +1877,9 @@ fn build_demo_info(
             continue;
         };
         let color = game.children.iter().find_map(|(tn, ts)| {
-            index_suffix(tn, "team")?;
+            let team = index_suffix(tn, "team")?;
             let a: i32 = ts.get("allyteam")?.parse().ok()?;
-            (a == id)
-                .then(|| ts.get("rgbcolor").and_then(parse_rgb))
-                .flatten()
+            (a == id).then(|| team_color(team, ts)).flatten()
         });
         ally_teams.push(AllyTeamInfo {
             id,
@@ -1910,7 +1908,7 @@ fn build_demo_info(
             .and_then(|t| t.get("side"))
             .filter(|s| !s.is_empty())
             .map(str::to_string);
-        let rgb_color = team_sec.and_then(|t| t.get("rgbcolor")).and_then(parse_rgb);
+        let rgb_color = team.zip(team_sec).and_then(|(t, s)| team_color(t, s));
         let won = if spectator {
             None
         } else if winners_known {
@@ -1969,7 +1967,7 @@ fn build_demo_info(
                 .and_then(|t| t.get("side"))
                 .filter(|s| !s.is_empty())
                 .map(str::to_string),
-            rgb_color: team_sec.and_then(|t| t.get("rgbcolor")).and_then(parse_rgb),
+            rgb_color: team.zip(team_sec).and_then(|(t, s)| team_color(t, s)),
             advantage: team_sec
                 .and_then(|t| t.get("advantage"))
                 .and_then(|v| v.trim().parse().ok()),
@@ -2046,6 +2044,30 @@ fn parse_start_box(sec: &Section) -> Option<StartBox> {
         top,
         right,
         bottom,
+    })
+}
+
+/// The engine's colours for a team with no `rgbcolor`, by the team's number in
+/// the script modulo ten (`TeamBase::teamDefaultColor` in Recoil).
+const ENGINE_TEAM_COLORS: [[u8; 3]; 10] = [
+    [90, 90, 255],
+    [200, 0, 0],
+    [255, 255, 255],
+    [38, 155, 32],
+    [7, 31, 125],
+    [150, 10, 180],
+    [255, 255, 0],
+    [50, 50, 50],
+    [152, 200, 220],
+    [171, 171, 131],
+];
+
+/// A team's colour as the engine starts it: its `rgbcolor`, or else the
+/// engine's default for its number. Zero-K writes no `rgbcolor` at all.
+fn team_color(team: i32, sec: &Section) -> Option<[f32; 3]> {
+    sec.get("rgbcolor").and_then(parse_rgb).or_else(|| {
+        let [r, g, b] = ENGINE_TEAM_COLORS[usize::try_from(team).ok()? % ENGINE_TEAM_COLORS.len()];
+        Some([r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0])
     })
 }
 
@@ -5361,6 +5383,41 @@ mod tests {
             game.child("modoptions").and_then(|m| m.get("startboxes")),
             Some("return { }")
         );
+    }
+
+    /// Zero-K writes no `rgbcolor`, and the engine then colours a team from its
+    /// default palette by the team's number in the script.
+    #[test]
+    fn a_team_with_no_colour_takes_the_engines_default() {
+        let script = "[game]\n{\n\
+            [player0]\n{\nname=A;\nteam=1;\n}\n\
+            [ai0]\n{\nname=Bot;\nteam=12;\n}\n\
+            [team1]\n{\nallyteam=0;\n}\n\
+            [team12]\n{\nallyteam=1;\n}\n\
+            [team3]\n{\nallyteam=1;\nrgbcolor=0.5 0.25 1;\n}\n\
+            [allyteam0]\n{\n}\n[allyteam1]\n{\n}\n}\n";
+        let game = find_game(&parse_tdf(script));
+        let info = build_demo_info(
+            RawDemo {
+                engine_version: String::new(),
+                game_id: String::new(),
+                unix_time: 0,
+                game_time: 0,
+                wallclock: 0,
+                team_stat_period_sec: 0,
+                game_over: true,
+                script: script.to_string(),
+            },
+            &game,
+            None,
+            None,
+        );
+        let red = [200.0 / 255.0, 0.0, 0.0];
+        let white = [1.0, 1.0, 1.0];
+        assert_eq!(info.players[0].rgb_color, Some(red));
+        // Team 12 wraps round the ten colours to the third.
+        assert_eq!(info.ais[0].rgb_color, Some(white));
+        assert_eq!(info.ally_teams[0].color, Some(red));
     }
 
     #[test]
