@@ -257,7 +257,7 @@ export function MissingContentNotice({
         />
       </CollapsibleTrigger>
       <CollapsibleContent className="flex flex-col gap-2 px-3 pb-3">
-        {missingGame && <GameDownload gameType={gameType} />}
+        {missingGame && gameType && <GameDownload gameType={gameType} />}
         {missingMap && mapName && (
           <MapDownload mapName={mapName} onDownloaded={onMapDownloaded} />
         )}

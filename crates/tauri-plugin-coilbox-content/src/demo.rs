@@ -112,9 +112,11 @@ fn list_replays(root: &Path) -> Vec<ReplayFile> {
     list_replays_stored(root, None).0
 }
 
-/// Bumped when [`ReplaySummary`] changes shape. A store written under another
-/// version is read as empty and rebuilt.
-const SUMMARY_STORE_VERSION: u32 = 3;
+/// Bumped when [`ReplaySummary`] changes shape, or when the decode reads a file
+/// differently. A store written under another version is read as empty and
+/// rebuilt. 4 rereads Zero-K replays, which version 3 stored with no game, map
+/// or players.
+const SUMMARY_STORE_VERSION: u32 = 4;
 
 /// What the list shows for one replay, from the cheap native decode (header and
 /// start-script, no demotool, no winner).
@@ -1761,7 +1763,7 @@ fn parse_body(bytes: &[u8], i: &mut usize) -> Section {
                 let key = read_until(bytes, i, b"=;\n{}").trim().to_lowercase();
                 if *i < bytes.len() && bytes[*i] == b'=' {
                     *i += 1;
-                    let val = read_until(bytes, i, b";\n}").trim().to_string();
+                    let val = read_until(bytes, i, b";\n").trim().to_string();
                     if *i < bytes.len() && bytes[*i] == b';' {
                         *i += 1;
                     }
@@ -1875,11 +1877,9 @@ fn build_demo_info(
             continue;
         };
         let color = game.children.iter().find_map(|(tn, ts)| {
-            index_suffix(tn, "team")?;
+            let team = index_suffix(tn, "team")?;
             let a: i32 = ts.get("allyteam")?.parse().ok()?;
-            (a == id)
-                .then(|| ts.get("rgbcolor").and_then(parse_rgb))
-                .flatten()
+            (a == id).then(|| team_color(team, ts)).flatten()
         });
         ally_teams.push(AllyTeamInfo {
             id,
@@ -1908,7 +1908,7 @@ fn build_demo_info(
             .and_then(|t| t.get("side"))
             .filter(|s| !s.is_empty())
             .map(str::to_string);
-        let rgb_color = team_sec.and_then(|t| t.get("rgbcolor")).and_then(parse_rgb);
+        let rgb_color = team.zip(team_sec).and_then(|(t, s)| team_color(t, s));
         let won = if spectator {
             None
         } else if winners_known {
@@ -1967,7 +1967,7 @@ fn build_demo_info(
                 .and_then(|t| t.get("side"))
                 .filter(|s| !s.is_empty())
                 .map(str::to_string),
-            rgb_color: team_sec.and_then(|t| t.get("rgbcolor")).and_then(parse_rgb),
+            rgb_color: team.zip(team_sec).and_then(|(t, s)| team_color(t, s)),
             advantage: team_sec
                 .and_then(|t| t.get("advantage"))
                 .and_then(|v| v.trim().parse().ok()),
@@ -2044,6 +2044,30 @@ fn parse_start_box(sec: &Section) -> Option<StartBox> {
         top,
         right,
         bottom,
+    })
+}
+
+/// The engine's colours for a team with no `rgbcolor`, by the team's number in
+/// the script modulo ten (`TeamBase::teamDefaultColor` in Recoil).
+const ENGINE_TEAM_COLORS: [[u8; 3]; 10] = [
+    [90, 90, 255],
+    [200, 0, 0],
+    [255, 255, 255],
+    [38, 155, 32],
+    [7, 31, 125],
+    [150, 10, 180],
+    [255, 255, 0],
+    [50, 50, 50],
+    [152, 200, 220],
+    [171, 171, 131],
+];
+
+/// A team's colour as the engine starts it: its `rgbcolor`, or else the
+/// engine's default for its number. Zero-K writes no `rgbcolor` at all.
+fn team_color(team: i32, sec: &Section) -> Option<[f32; 3]> {
+    sec.get("rgbcolor").and_then(parse_rgb).or_else(|| {
+        let [r, g, b] = ENGINE_TEAM_COLORS[usize::try_from(team).ok()? % ENGINE_TEAM_COLORS.len()];
+        Some([r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0])
     })
 }
 
@@ -5338,6 +5362,62 @@ mod tests {
         );
         assert_eq!(info.mod_options.len(), 2);
         assert!(info.map_options.is_empty());
+    }
+
+    /// Zero-K writes `startboxes=return { };` into its modoptions. A value runs to
+    /// its `;` as in the engine's parser, so the `}` in it does not close the
+    /// section and leave the game's own keys outside `[game]`.
+    #[test]
+    fn a_brace_inside_a_value_does_not_close_its_section() {
+        let script = "[game]\n{\n[modoptions]\n{\nstartboxes=return { };\n}\n\
+            gametype=Zero-K v1.14.10.3;\nmapname=Supreme Strait v1.3;\n}\n";
+        assert_eq!(
+            script_map_and_game(script),
+            (
+                Some("Supreme Strait v1.3".to_string()),
+                Some("Zero-K v1.14.10.3".to_string())
+            )
+        );
+        let game = find_game(&parse_tdf(script));
+        assert_eq!(
+            game.child("modoptions").and_then(|m| m.get("startboxes")),
+            Some("return { }")
+        );
+    }
+
+    /// Zero-K writes no `rgbcolor`, and the engine then colours a team from its
+    /// default palette by the team's number in the script.
+    #[test]
+    fn a_team_with_no_colour_takes_the_engines_default() {
+        let script = "[game]\n{\n\
+            [player0]\n{\nname=A;\nteam=1;\n}\n\
+            [ai0]\n{\nname=Bot;\nteam=12;\n}\n\
+            [team1]\n{\nallyteam=0;\n}\n\
+            [team12]\n{\nallyteam=1;\n}\n\
+            [team3]\n{\nallyteam=1;\nrgbcolor=0.5 0.25 1;\n}\n\
+            [allyteam0]\n{\n}\n[allyteam1]\n{\n}\n}\n";
+        let game = find_game(&parse_tdf(script));
+        let info = build_demo_info(
+            RawDemo {
+                engine_version: String::new(),
+                game_id: String::new(),
+                unix_time: 0,
+                game_time: 0,
+                wallclock: 0,
+                team_stat_period_sec: 0,
+                game_over: true,
+                script: script.to_string(),
+            },
+            &game,
+            None,
+            None,
+        );
+        let red = [200.0 / 255.0, 0.0, 0.0];
+        let white = [1.0, 1.0, 1.0];
+        assert_eq!(info.players[0].rgb_color, Some(red));
+        // Team 12 wraps round the ten colours to the third.
+        assert_eq!(info.ais[0].rgb_color, Some(white));
+        assert_eq!(info.ally_teams[0].color, Some(red));
     }
 
     #[test]

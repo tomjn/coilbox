@@ -78,6 +78,7 @@ async function downloadGameAnySourceImpl(opts: {
   onSource?: (step: SourceStep) => void;
 }): Promise<string> {
   const { gameName, writePath, opId, onProgress, startAt } = opts;
+  if (!gameName.trim()) throw new Error(t`There is no game name to download.`);
   const askedAt = opts.askedAt ?? indexTick();
   const target = norm(gameName);
   const log = new AttemptLog(opts.onAttempt, opts.onSource);

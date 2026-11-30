@@ -51,7 +51,8 @@ use crate::model::{DemoInfo, RecordedPick};
 /// totals include units lost. Both are read off a record by the same key
 /// (`teamTotals[].team`), so neither means anything without the other.
 /// 6: a record's players carry the faction they picked in the match (`pick`).
-pub const STATS_SCHEMA_VERSION: u32 = 6;
+/// 7: rereads Zero-K replays, which 6 recorded with no game, map or players.
+pub const STATS_SCHEMA_VERSION: u32 = 7;
 
 /// One player (or spectator) as recorded in a game, flattened from the demo's
 /// start-script. `side` is the faction; `won` is set only for a decided game where
@@ -157,6 +158,12 @@ pub struct StatRecord {
     pub team_totals: Vec<TeamTotals>,
     /// When this record was written (epoch-ms).
     pub ingested_at: u64,
+    /// The [`STATS_SCHEMA_VERSION`] this record was decoded under. A pass over
+    /// one folder brings the store's version up to date without reaching the
+    /// records in other folders, so each record carries its own. 0 for a record
+    /// written before records carried one.
+    #[serde(default)]
+    pub schema_version: u32,
 }
 
 /// The durable stats store: a schema version plus the flat record set.
@@ -287,13 +294,17 @@ fn record_from(
         stats_known: totals.is_some(),
         team_totals: totals.unwrap_or_default(),
         ingested_at: now_ms(),
+        schema_version: STATS_SCHEMA_VERSION,
     }
 }
 
-/// Whether an existing record still matches the file on disk (same identity + size
-/// + mtime) — if so, re-ingest skips the expensive decode.
+/// Whether an existing record still matches the file on disk, by size and mtime,
+/// and was decoded under the current schema. If so, re-ingest skips the expensive
+/// decode.
 fn unchanged(existing: &StatRecord, entry: &DemoFileEntry) -> bool {
-    existing.size_bytes == entry.size_bytes && existing.modified_ms == entry.modified_ms
+    existing.schema_version == STATS_SCHEMA_VERSION
+        && existing.size_bytes == entry.size_bytes
+        && existing.modified_ms == entry.modified_ms
 }
 
 /// Incrementally ingest every demo under `roots` into `store`, decoding only files
@@ -306,16 +317,13 @@ fn unchanged(existing: &StatRecord, entry: &DemoFileEntry) -> bool {
 /// re-ingesting the same library is idempotent. Records whose file has been
 /// deleted are dropped at the end of the pass, see [`remove_deleted`].
 ///
-/// The store carries one `schema_version` for every record in it, not a per-record
-/// version. A store written under an older version may be missing fields added
-/// since, even for a file whose `(size, mtime)` signature has not changed, so this
-/// pass ignores the unchanged-signature fast path and re-decodes every record when
-/// the stored version is behind `STATS_SCHEMA_VERSION`. Once the pass completes the
-/// store is stamped current, and later passes are back on the fast path. A
-/// store-level flag is enough here because ingest only ever persists after a full
-/// pass completes (load, then ingest, then save, in one call), so there is no
-/// partial-pass state that could land on disk with the version bumped but records
-/// still stale.
+/// Each record carries the `schema_version` it was decoded under. A record behind
+/// `STATS_SCHEMA_VERSION` may be missing fields added since, even for a file whose
+/// `(size, mtime)` signature has not changed, so it is decoded again whenever its
+/// root is walked. That holds for a pass over only some roots, such as the one
+/// after a match, and for a root on an unplugged drive. The store's own
+/// `schema_version` only says a pass has run under the current version, and a
+/// store behind it re-decodes every record the pass walks.
 ///
 /// The store is only mutated in memory. The caller persists it, or discards it for
 /// a dry run.
@@ -1081,6 +1089,45 @@ mod tests {
         assert_eq!(store.schema_version, STATS_SCHEMA_VERSION);
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The pass after a match walks one folder. A record in another folder that
+    /// is behind the schema has to be decoded again when its own folder is next
+    /// walked, though that first pass brought the store up to date.
+    #[test]
+    fn a_record_another_pass_did_not_walk_is_decoded_when_its_folder_is() {
+        let base = std::env::temp_dir().join("coilbox_stats_ingest_per_record");
+        let _ = std::fs::remove_dir_all(&base);
+        let (one, two) = (base.join("one"), base.join("two"));
+        let (size, mtime) = write_test_demo(&two, "b.sdfz");
+        write_test_demo(&one, "a.sdfz");
+
+        let mut stale = record_from(
+            &entry("b.sdfz", size, mtime),
+            demo_info("Stale", true, vec![]),
+            None,
+        );
+        stale.schema_version = STATS_SCHEMA_VERSION - 1;
+        let mut store = StatsStore {
+            schema_version: STATS_SCHEMA_VERSION - 1,
+            records: vec![stale],
+        };
+        let engine = Path::new("/no/such/engine");
+
+        ingest(std::slice::from_ref(&one), engine, &mut store);
+        assert_eq!(store.schema_version, STATS_SCHEMA_VERSION);
+        let summary = ingest(std::slice::from_ref(&two), engine, &mut store);
+
+        assert_eq!(summary.updated, 1);
+        let b = store
+            .records
+            .iter()
+            .find(|r| r.filename == "b.sdfz")
+            .unwrap();
+        assert_eq!(b.map_name, "TestMap");
+        assert_eq!(b.schema_version, STATS_SCHEMA_VERSION);
+
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     #[test]

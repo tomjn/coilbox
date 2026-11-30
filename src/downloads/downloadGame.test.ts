@@ -71,6 +71,22 @@ beforeEach(() => {
   dlSpringfilesList.mockResolvedValue({ results: [] });
 });
 
+describe("downloadGameAnySource, a blank name", () => {
+  it("asks no source for a game with no name", async () => {
+    await expect(
+      downloadGameAnySource({
+        gameName: " ",
+        writePath: "/data",
+        onProgress: () => {},
+      }),
+    ).rejects.toThrow();
+    expect(loadGithubGameRepos).not.toHaveBeenCalled();
+    expect(dlSpringfilesList).not.toHaveBeenCalled();
+    expect(dlDownloadRaw).not.toHaveBeenCalled();
+    expect(dlDownloadFileRaw).not.toHaveBeenCalled();
+  });
+});
+
 describe("downloadGameAnySource, github step", () => {
   it("downloads the exact requested version's archive, not the newest release (issue #2731)", async () => {
     // Metal Factions' real release archives are named with a hyphen before the

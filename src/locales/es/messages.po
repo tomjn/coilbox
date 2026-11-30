@@ -53031,6 +53031,14 @@ msgstr "No hay ningún archivo detrás del que actualizarlo, porque un archivo c
 msgid "There is no file there."
 msgstr "No hay ningún archivo ahí."
 
+#: src/downloads/downloadGame.ts
+msgid "There is no game name to download."
+msgstr ""
+
+#: src/downloads/downloadMap.ts
+msgid "There is no map name to download."
+msgstr ""
+
 #: src/deeplink/build.ts
 #, fuzzy
 msgid "There is no URL to share."

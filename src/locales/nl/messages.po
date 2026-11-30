@@ -53061,6 +53061,14 @@ msgstr "Er zit geen bestand achter om uit te vernieuwen, omdat een ingepakt arch
 msgid "There is no file there."
 msgstr "Daar staat geen bestand."
 
+#: src/downloads/downloadGame.ts
+msgid "There is no game name to download."
+msgstr ""
+
+#: src/downloads/downloadMap.ts
+msgid "There is no map name to download."
+msgstr ""
+
 #: src/deeplink/build.ts
 #, fuzzy
 msgid "There is no URL to share."
