@@ -317,15 +317,13 @@ fn unchanged(existing: &StatRecord, entry: &DemoFileEntry) -> bool {
 /// re-ingesting the same library is idempotent. Records whose file has been
 /// deleted are dropped at the end of the pass, see [`remove_deleted`].
 ///
-/// The store carries one `schema_version` for every record in it, not a per-record
-/// version. A store written under an older version may be missing fields added
-/// since, even for a file whose `(size, mtime)` signature has not changed, so this
-/// pass ignores the unchanged-signature fast path and re-decodes every record when
-/// the stored version is behind `STATS_SCHEMA_VERSION`. Once the pass completes the
-/// store is stamped current. A pass may walk only some roots, such as the one
-/// after a match, or miss an unplugged drive, so each record also carries the
-/// version it was decoded under, and a record behind it is decoded again
-/// whenever its root is next walked.
+/// Each record carries the `schema_version` it was decoded under. A record behind
+/// `STATS_SCHEMA_VERSION` may be missing fields added since, even for a file whose
+/// `(size, mtime)` signature has not changed, so it is decoded again whenever its
+/// root is walked. That holds for a pass over only some roots, such as the one
+/// after a match, and for a root on an unplugged drive. The store's own
+/// `schema_version` only says a pass has run under the current version, and a
+/// store behind it re-decodes every record the pass walks.
 ///
 /// The store is only mutated in memory. The caller persists it, or discards it for
 /// a dry run.
