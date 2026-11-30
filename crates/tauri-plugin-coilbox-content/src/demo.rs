@@ -112,9 +112,11 @@ fn list_replays(root: &Path) -> Vec<ReplayFile> {
     list_replays_stored(root, None).0
 }
 
-/// Bumped when [`ReplaySummary`] changes shape. A store written under another
-/// version is read as empty and rebuilt.
-const SUMMARY_STORE_VERSION: u32 = 3;
+/// Bumped when [`ReplaySummary`] changes shape, or when the decode reads a file
+/// differently. A store written under another version is read as empty and
+/// rebuilt. 4 rereads Zero-K replays, which version 3 stored with no game, map
+/// or players.
+const SUMMARY_STORE_VERSION: u32 = 4;
 
 /// What the list shows for one replay, from the cheap native decode (header and
 /// start-script, no demotool, no winner).

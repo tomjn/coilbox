@@ -51,7 +51,8 @@ use crate::model::{DemoInfo, RecordedPick};
 /// totals include units lost. Both are read off a record by the same key
 /// (`teamTotals[].team`), so neither means anything without the other.
 /// 6: a record's players carry the faction they picked in the match (`pick`).
-pub const STATS_SCHEMA_VERSION: u32 = 6;
+/// 7: rereads Zero-K replays, which 6 recorded with no game, map or players.
+pub const STATS_SCHEMA_VERSION: u32 = 7;
 
 /// One player (or spectator) as recorded in a game, flattened from the demo's
 /// start-script. `side` is the faction; `won` is set only for a decided game where
