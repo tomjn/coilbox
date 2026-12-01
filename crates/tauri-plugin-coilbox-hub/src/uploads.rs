@@ -335,6 +335,13 @@ pub enum Outcome {
     },
 }
 
+/// The host and port of a lobby server, as the hub keeps them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LobbyAddress {
+    pub host: String,
+    pub port: u16,
+}
+
 /// One upload, as a page sees it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -356,6 +363,9 @@ pub struct UploadState {
     /// The page the hub shows the upload on, once it says. Only a replay's
     /// answer carries one.
     pub page_url: Option<String>,
+    /// A listed replay's lobby server, as the hub settled it from everyone who
+    /// sent the match. `None` when the hub has none, or is too old to say.
+    pub lobby: Option<LobbyAddress>,
     /// The hub held this replay before this send, from this sender or another,
     /// so nothing was uploaded.
     pub held_already: bool,
@@ -655,8 +665,23 @@ struct HeldReplay {
     /// A replay's page on the hub. A track's `url` is where to download the
     /// file, not a page, so it is not kept.
     url: Option<String>,
+    /// A replay's lobby server, when the hub has settled one.
+    lobby: Option<LobbyAddress>,
     /// A listed track's recorder version.
     recorder_version: Option<u16>,
+}
+
+/// A replay answer's `lobby`: the server the hub settled on, or `None` for
+/// `null`, for a field a hub that does not send it leaves out, and for a value
+/// that is not a host and a port.
+fn parse_lobby(replay: &Value) -> Option<LobbyAddress> {
+    let lobby = replay.get("lobby")?;
+    let host = lobby.get("host")?.as_str()?;
+    let port = u16::try_from(lobby.get("port")?.as_u64()?).ok()?;
+    (!host.is_empty() && port > 0).then(|| LobbyAddress {
+        host: host.to_owned(),
+        port,
+    })
 }
 
 fn parse_held(sending: &Sending<'_>, body: &Value) -> Option<HeldReplay> {
@@ -671,6 +696,9 @@ fn parse_held(sending: &Sending<'_>, body: &Value) -> Option<HeldReplay> {
         listed,
         url: matches!(sending, Sending::Replay(_))
             .then(|| replay.get("url").and_then(Value::as_str).map(str::to_owned))
+            .flatten(),
+        lobby: matches!(sending, Sending::Replay(_))
+            .then(|| parse_lobby(replay))
             .flatten(),
         recorder_version: replay
             .get("recorder_version")
@@ -698,6 +726,7 @@ fn listed(state: &mut UploadState, sending: &Sending<'_>, held: HeldReplay) -> R
         state.recorder_version = Some(theirs);
     }
     state.page_url = held.url;
+    state.lobby = held.lobby;
     Ok(())
 }
 
@@ -785,8 +814,9 @@ async fn replay_checked(
         tokio::time::sleep(env.pacing.poll_after).await;
         if let Sending::Replay(replay) = sending {
             match replay_status(env, client, &replay.game_id).await {
-                ReplayStatus::Listed(url) => {
+                ReplayStatus::Listed { url, lobby } => {
                     state.page_url = url;
+                    state.lobby = lobby;
                     return Ok(());
                 }
                 ReplayStatus::Pending => continue,
@@ -819,8 +849,11 @@ async fn replay_checked(
 
 /// What the hub's status route says about a replay this user sent.
 enum ReplayStatus {
-    /// Listed, with its page.
-    Listed(Option<String>),
+    /// Listed, with its page and the lobby server the hub settled on.
+    Listed {
+        url: Option<String>,
+        lobby: Option<LobbyAddress>,
+    },
     /// Not decided yet, or the hub could not be asked just now.
     Pending,
     /// The hub is not going to list it from this send.
@@ -872,9 +905,10 @@ fn parse_status(body: &Value) -> Option<ReplayStatus> {
     let replay = body.get("replay")?;
     let ended = |code: &str, said: &str| ReplayStatus::Ended(replay_stop(200, code, said));
     Some(match replay.get("state")?.as_str()? {
-        "listed" => {
-            ReplayStatus::Listed(replay.get("url").and_then(Value::as_str).map(str::to_owned))
-        }
+        "listed" => ReplayStatus::Listed {
+            url: replay.get("url").and_then(Value::as_str).map(str::to_owned),
+            lobby: parse_lobby(replay),
+        },
         "uploading" | "checking" => ReplayStatus::Pending,
         "lapsed" => ended(
             "lapsed",
@@ -1441,6 +1475,7 @@ fn fresh_state(
         size,
         upload_id: None,
         page_url: None,
+        lobby: None,
         held_already: false,
         recorder_version: None,
         outcome: None,

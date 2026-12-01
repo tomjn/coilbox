@@ -126,6 +126,7 @@ fn state_for(facts: &ArchiveFacts, hub_url: &str) -> UploadState {
         size: facts.size,
         upload_id: None,
         page_url: None,
+        lobby: None,
         held_already: false,
         recorder_version: None,
         outcome: None,
@@ -908,6 +909,124 @@ async fn a_replay_the_hub_lists_already_uploads_nothing_and_links_its_page() {
     );
     assert!(rig.mirror.posts().is_empty());
     assert_eq!(rig.hub.replay_requests().len(), 1);
+}
+
+/// A listed answer that also names a lobby server, or says whatever `lobby` is.
+fn listed_with(lobby: Value) -> Option<(u16, Value)> {
+    Some((
+        200,
+        json!({ "replay": {
+            "game_id": GAME_ID,
+            "state": "listed",
+            "url": "https://hub.example/replays/x",
+            "lobby": lobby,
+        }}),
+    ))
+}
+
+fn server() -> Option<LobbyAddress> {
+    Some(LobbyAddress {
+        host: "lobby.example".to_owned(),
+        port: 8200,
+    })
+}
+
+#[tokio::test]
+async fn a_replay_the_hub_lists_already_carries_the_lobby_server_the_hub_settled() {
+    let rig = Rig::new("replay-held-lobby", 1 << 20).with_hub(|hub| {
+        hub.replaying(vec![listed_with(
+            json!({ "host": "lobby.example", "port": 8200 }),
+        )])
+    });
+
+    let (state, _) = rig.run_replay().await;
+
+    assert_eq!(state.outcome, Some(Outcome::Listed));
+    assert_eq!(state.lobby, server());
+}
+
+#[tokio::test]
+async fn a_replay_listed_with_a_null_lobby_has_none() {
+    let rig = Rig::new("replay-held-null-lobby", 1 << 20)
+        .with_hub(|hub| hub.replaying(vec![listed_with(Value::Null)]));
+
+    let (state, _) = rig.run_replay().await;
+
+    assert_eq!(state.outcome, Some(Outcome::Listed));
+    assert_eq!(state.lobby, None);
+}
+
+#[tokio::test]
+async fn a_replay_listed_by_a_hub_that_does_not_send_a_lobby_has_none() {
+    let rig = Rig::new("replay-held-no-lobby", 1 << 20)
+        .with_hub(|hub| hub.replaying(vec![listed("https://hub.example/replays/x")]));
+
+    let (state, _) = rig.run_replay().await;
+
+    assert_eq!(state.outcome, Some(Outcome::Listed));
+    assert_eq!(state.lobby, None);
+}
+
+#[tokio::test]
+async fn a_lobby_that_is_not_a_host_and_a_port_is_none() {
+    for lobby in [
+        json!({ "host": "lobby.example" }),
+        json!({ "host": "lobby.example", "port": 70000 }),
+        json!({ "host": "", "port": 8200 }),
+        json!({ "host": "lobby.example", "port": 0 }),
+        json!("lobby.example:8200"),
+    ] {
+        let rig = Rig::new("replay-held-odd-lobby", 1 << 20)
+            .with_hub(|hub| hub.replaying(vec![listed_with(lobby.clone())]));
+
+        let (state, _) = rig.run_replay().await;
+
+        assert_eq!(state.lobby, None, "for {lobby}");
+    }
+}
+
+#[tokio::test]
+async fn a_replay_the_status_route_lists_carries_its_lobby_server() {
+    let listed_on_status = |lobby: Value| {
+        (
+            200,
+            json!({ "replay": {
+                "game_id": GAME_ID,
+                "state": "listed",
+                "url": "https://hub.example/replays/x",
+                "reserved_until": null,
+                "refusal": null,
+                "lobby": lobby,
+            }}),
+        )
+    };
+    let rig = Rig::new("replay-status-lobby", 1 << 20).with_hub(|hub| {
+        hub.replaying(vec![None]).replay_status(vec![
+            status("checking", None, Value::Null),
+            listed_on_status(json!({ "host": "lobby.example", "port": 8200 })),
+        ])
+    });
+
+    let (state, _) = rig.run_replay().await;
+
+    assert_eq!(state.outcome, Some(Outcome::Listed));
+    assert_eq!(state.lobby, server());
+}
+
+#[tokio::test]
+async fn a_replay_the_status_route_lists_without_a_lobby_has_none() {
+    let rig = Rig::new("replay-status-no-lobby", 1 << 20).with_hub(|hub| {
+        hub.replaying(vec![None]).replay_status(vec![status(
+            "listed",
+            Some("https://hub.example/replays/x"),
+            Value::Null,
+        )])
+    });
+
+    let (state, _) = rig.run_replay().await;
+
+    assert_eq!(state.outcome, Some(Outcome::Listed));
+    assert_eq!(state.lobby, None);
 }
 
 #[tokio::test]
