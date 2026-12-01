@@ -1935,6 +1935,7 @@ fn build_demo_info(
                 .and_then(|v| v.trim().parse::<f64>().ok())
                 .filter(|v| v.is_finite()),
             country_code: p.get("countrycode").map(str::to_string),
+            account_id: account_id(p.get("accountid").or_else(|| p.get("lobbyid"))),
             stats,
             apm: stats.and_then(|s| apm(s.num_commands, raw.game_time)),
         });
@@ -2016,6 +2017,16 @@ fn build_demo_info(
         match_setup: match_setup::match_setup(game),
         start_positions: Vec::new(),
     }
+}
+
+/// A seat's lobby account number, read as the hub reads it: digits only, and
+/// above 0, because a lobby writes `0` for a seat with no account.
+fn account_id(value: Option<&str>) -> Option<u32> {
+    let digits = value?.trim();
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse::<u32>().ok().filter(|id| *id > 0)
 }
 
 /// Actions per minute: orders given over the match's minutes.
@@ -3157,6 +3168,28 @@ mod tests {
             assert_eq!(p.skill.as_deref(), Some("[20]"), "{name}");
         }
         assert_eq!(info.players.len(), 4);
+    }
+
+    const ACCOUNT_SCRIPT: &str = "[game]\n{\n\
+        mapname=Comet Catcher;\n\
+        gametype=BAR;\n\
+        [team0]\n{\nallyteam=0;\n}\n\
+        [player0]\n{\nteam=0;\nname=Spads;\naccountid=1234;\n}\n\
+        [player1]\n{\nteam=0;\nname=Zerok;\nlobbyid=77;\n}\n\
+        [player2]\n{\nteam=0;\nname=NoAccount;\naccountid=0;\n}\n\
+        [player3]\n{\nteam=0;\nname=Plus;\naccountid=+12;\n}\n\
+        [player4]\n{\nteam=0;\nname=Absent;\n}\n\
+        [allyteam0]\n{\nnumallies=0;\n}\n}\n";
+
+    #[test]
+    fn a_seats_lobby_account_number_is_read_the_way_the_hub_reads_it() {
+        let info = ai_info("accounts.sdfz", ACCOUNT_SCRIPT, None);
+        let by = |n: &str| info.players.iter().find(|p| p.name == n).unwrap();
+        assert_eq!(by("Spads").account_id, Some(1234));
+        assert_eq!(by("Zerok").account_id, Some(77));
+        assert_eq!(by("NoAccount").account_id, None);
+        assert_eq!(by("Plus").account_id, None);
+        assert_eq!(by("Absent").account_id, None);
     }
 
     /// A bot's win is its ally team's win, exactly as a player's is.

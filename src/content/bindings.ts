@@ -561,6 +561,9 @@ export interface ReplayPlayer {
    * holds it. Absent when the script has none or it is not a number. */
   skillUncertainty?: number;
   countryCode?: string;
+  /** The player's account number on the lobby server the match was played on,
+   * from the script's `accountid` or `lobbyid`. Absent for a seat with none. */
+  accountId?: number;
   /** This seat's counters, absent when the match has none to show. */
   stats?: PlayerStats;
   /** Actions per minute: `stats.numCommands` over the match's minutes, worked

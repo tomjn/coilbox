@@ -310,6 +310,11 @@ pub struct PlayerInfo {
     pub skill_uncertainty: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub country_code: Option<String>,
+    /// The player's account number on the lobby server, from the script's
+    /// `accountid` (SPADS) or `lobbyid` (Zero-K). `None` for a seat with none,
+    /// which includes `0`, the number a lobby writes when it has no account.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub account_id: Option<u32>,
     /// This seat's five counters from the trailer. Absent when the recording
     /// never reached a game over, when the trailer is in a format the decoder
     /// refuses, and when the engine recorded no statistics at all (see
