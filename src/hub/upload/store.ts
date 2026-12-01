@@ -242,6 +242,7 @@ async function announceEnd(state: ArchiveUploadState): Promise<void> {
     rememberReplayOnHub(subject.gameId, {
       hubUrl: state.hubUrl,
       url: state.pageUrl,
+      lobby: state.lobby,
     });
   }
   if (

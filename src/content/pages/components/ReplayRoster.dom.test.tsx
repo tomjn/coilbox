@@ -54,6 +54,23 @@ vi.mock("@picoframe/frame", async (orig) => ({
   useTheme: () => ({ resolved: "dark" }),
 }));
 vi.mock("../../usePrimaryPlayer", () => ({ usePrimaryPlayer: () => "" }));
+let HUB_URL: string | null = "https://hub.test";
+let ON_HUB: Record<string, unknown> = {};
+const opened = vi.hoisted(() => vi.fn());
+vi.mock("@/hub/config", async (orig) => ({
+  ...(await orig<typeof import("@/hub/config")>()),
+  useTrustedHubUrl: () => HUB_URL,
+}));
+vi.mock("@/hub/replaysOnHub", async (orig) => ({
+  ...(await orig<typeof import("@/hub/replaysOnHub")>()),
+  useReplaysOnHub: () => ON_HUB,
+}));
+vi.mock("@tauri-apps/plugin-opener", () => ({
+  openUrl: (url: string) => {
+    opened(url);
+    return Promise.resolve();
+  },
+}));
 // Each cell of a render formats one figure, so these calls count renders.
 const figureCalls = vi.hoisted(() => ({ count: 0 }));
 vi.mock("../../replayMatchFigures", async (orig) => {
@@ -241,6 +258,8 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   HIDE = [];
+  HUB_URL = "https://hub.test";
+  ON_HUB = {};
   vi.clearAllMocks();
 });
 
@@ -669,6 +688,89 @@ describe("the figures at the scrubber's time (#5319)", () => {
     expect(figureCalls.count).toBeGreaterThan(settledAt);
     expect(figure("Ann")).toBe("10");
     act(() => clock.playback.pause());
+  });
+});
+
+describe("hub pages for the players (#5579)", () => {
+  const GAME = "game-1";
+  const hubLinks = () =>
+    screen.queryAllByRole("button", { name: /on the hub$/ });
+  const withAccounts = () =>
+    twoVTwo({
+      gameId: GAME,
+      players: [
+        seat("Ann", 0, 0, { accountId: 1234 }),
+        // A seat with no account number, which the hub has no page for.
+        seat("Ben", 1, 0),
+        seat("Cat", 2, 1, { accountId: 77 }),
+        seat("Dan", 3, 1, { accountId: 9, spectator: true }),
+      ] as unknown as DemoInfo["players"],
+    });
+  const listed = (lobby?: unknown) => ({
+    [GAME]: {
+      hubUrl: "https://hub.test/",
+      url: "https://hub.test/replays/game-1",
+      ...(lobby === undefined ? {} : { lobby }),
+    },
+  });
+
+  it("links each seated player who has an account number, on the lobby server the hub settled", async () => {
+    ON_HUB = listed({ host: "lobby.example", port: 8200 });
+    mount(withAccounts());
+    await screen.findByText("Ann");
+
+    expect(hubLinks().map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Ann on the hub",
+      "Cat on the hub",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Cat on the hub" }));
+    expect(opened).toHaveBeenCalledWith(
+      "https://hub.test/players/lookup?host=lobby.example&port=8200&account=77",
+    );
+    // The stats link beside it is still there.
+    expect(names()).toContain("Ann");
+  });
+
+  it("has no links when the hub names no lobby server", async () => {
+    ON_HUB = listed(null);
+    mount(withAccounts());
+    await screen.findByText("Ann");
+    expect(hubLinks()).toHaveLength(0);
+  });
+
+  it("has no links when the hub's record has no lobby field, as one from before the hub said", async () => {
+    ON_HUB = listed();
+    mount(withAccounts());
+    await screen.findByText("Ann");
+    expect(hubLinks()).toHaveLength(0);
+  });
+
+  it("has no links for a replay this machine has not seen on the hub", async () => {
+    ON_HUB = {};
+    mount(withAccounts());
+    await screen.findByText("Ann");
+    expect(hubLinks()).toHaveLength(0);
+  });
+
+  it("has no links when the replay was listed on another hub", async () => {
+    ON_HUB = {
+      [GAME]: {
+        hubUrl: "https://other.test",
+        url: null,
+        lobby: { host: "lobby.example", port: 8200 },
+      },
+    };
+    mount(withAccounts());
+    await screen.findByText("Ann");
+    expect(hubLinks()).toHaveLength(0);
+  });
+
+  it("has no links when the session trusts no hub", async () => {
+    HUB_URL = null;
+    ON_HUB = listed({ host: "lobby.example", port: 8200 });
+    mount(withAccounts());
+    await screen.findByText("Ann");
+    expect(hubLinks()).toHaveLength(0);
   });
 });
 

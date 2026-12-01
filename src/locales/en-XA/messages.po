@@ -1249,6 +1249,11 @@ msgstr ""
 msgid "{0} loads none of your widgets."
 msgstr ""
 
+#. placeholder {0}: p.name
+#: src/content/pages/components/ReplayRoster.tsx
+msgid "{0} on the hub"
+msgstr ""
+
 #. placeholder {0}: formatRate(value)
 #: src/content/pages/components/PlayerMatchFigures.tsx
 msgid "{0} per minute"

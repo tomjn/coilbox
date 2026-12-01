@@ -1,11 +1,13 @@
 import { t as coreT } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
   Crosshair,
+  ExternalLink,
   Trophy,
 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
@@ -22,6 +24,8 @@ import {
 } from "@/components/ui/table";
 import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { hubPlayerLookupUrl, useTrustedHubUrl } from "@/hub/config";
+import { replayOnHub, useReplaysOnHub } from "@/hub/replaysOnHub";
 import { formatDuration, formatNumber } from "@/lib/format";
 import { RatingBadge } from "@/multiplayer/UserBadges";
 import { isProfileHidden } from "../../../profile/hidden";
@@ -160,7 +164,15 @@ function seatName(seat: Seat): string {
     : seat.ai.shortName || seat.ai.name || "AI";
 }
 
-function PlayerName({ p }: { p: ReplayPlayer }) {
+function PlayerName({
+  p,
+  hubPage,
+}: {
+  p: ReplayPlayer;
+  /** The player's page on the hub, when the hub can name it. */
+  hubPage: string | null;
+}) {
+  const { t } = useLingui();
   return (
     <div className={SEAT_LINE}>
       <span
@@ -188,6 +200,17 @@ function PlayerName({ p }: { p: ReplayPlayer }) {
           </span>
         ) : null}
       </span>
+      {hubPage && (
+        <button
+          type="button"
+          className="inline-flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          title={t`${p.name} on the hub`}
+          aria-label={t`${p.name} on the hub`}
+          onClick={() => void openUrl(hubPage).catch(() => {})}
+        >
+          <ExternalLink className="size-3.5" aria-hidden />
+        </button>
+      )}
       {p.side && (
         <span className="shrink-0 text-xs text-muted-foreground">{p.side}</span>
       )}
@@ -302,6 +325,16 @@ export function ReplayRoster({
   replayPath?: string;
 }) {
   const { t } = useLingui();
+  const hubUrl = useTrustedHubUrl();
+  const onHub = useReplaysOnHub();
+  // A player's hub page is named by the lobby server the hub settled on for
+  // this replay, so a replay the hub does not hold, or holds with no server,
+  // has no links.
+  const lobby = hubUrl ? replayOnHub(onHub, hubUrl, info.gameId)?.lobby : null;
+  const hubPageOf = (p: ReplayPlayer): string | null =>
+    hubUrl && lobby && !p.spectator && p.accountId !== undefined
+      ? hubPlayerLookupUrl(hubUrl, { ...lobby, account: String(p.accountId) })
+      : null;
   const statsOn = !isProfileHidden("analytics.matchStats");
   const { data } = useMatchStats(statsOn && replayPath ? replayPath : null);
   const e = useSeriesEmphasis();
@@ -423,7 +456,11 @@ export function ReplayRoster({
         <TableCell>
           {row.seats.map((s) =>
             s.kind === "player" ? (
-              <PlayerName key={seatKey(s)} p={s.player} />
+              <PlayerName
+                key={seatKey(s)}
+                p={s.player}
+                hubPage={hubPageOf(s.player)}
+              />
             ) : (
               <AiName key={seatKey(s)} a={s.ai} />
             ),

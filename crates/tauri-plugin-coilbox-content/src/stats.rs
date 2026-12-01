@@ -529,6 +529,7 @@ mod tests {
             skill: None,
             skill_uncertainty: None,
             country_code: None,
+            account_id: None,
             stats: None,
             apm: Some(42.5),
         }

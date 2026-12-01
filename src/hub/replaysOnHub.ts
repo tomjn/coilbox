@@ -3,6 +3,7 @@ import {
   readStoredSettingIfInstalled,
   writeStoredSetting,
 } from "@/lib/storedSetting";
+import type { LobbyAddress } from "./archiveUploads";
 
 /**
  * Replays this machine has seen on the hub, by game id (issue #5493). The hub
@@ -18,6 +19,12 @@ export interface ReplayOnHub {
   hubUrl: string;
   /** The replay's page on that hub. */
   url: string | null;
+  /**
+   * The lobby server the hub settled on for the replay, which is what names its
+   * players' hub pages. Absent from a record written before the hub said, and
+   * null when the hub names none.
+   */
+  lobby?: LobbyAddress | null;
 }
 
 export type ReplaysOnHub = Record<string, ReplayOnHub>;

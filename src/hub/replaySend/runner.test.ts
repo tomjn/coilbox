@@ -149,6 +149,7 @@ function state(patch: Partial<ArchiveUploadState> = {}): ArchiveUploadState {
     size: 100,
     uploadId: null,
     pageUrl: null,
+    lobby: null,
     heldAlready: false,
     outcome: null,
     ...patch,
@@ -230,9 +231,22 @@ describe("sending finished matches", () => {
     expect(marked).toHaveBeenCalledWith(GAME_ID, {
       hubUrl: "https://hub.test",
       url: "https://hub.test/replays/x",
+      lobby: null,
     });
     expect(readReplaySendQueue()).toEqual([]);
     expect(notified).not.toHaveBeenCalled();
+  });
+
+  it("keeps the lobby server the hub settled on for a listed replay", async () => {
+    const lobby = { host: "lobby.example", port: 8200 };
+    listed({ lobby });
+    finish();
+    await runDueReplaySends(context());
+    expect(marked).toHaveBeenCalledWith(GAME_ID, {
+      hubUrl: "https://hub.test",
+      url: "https://hub.test/replays/x",
+      lobby,
+    });
   });
 
   it("sends the lobby server the match was played on", async () => {

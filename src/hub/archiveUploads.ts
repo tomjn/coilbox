@@ -98,6 +98,12 @@ export type ArchiveUploadOutcome =
       duplicate?: ArchiveDuplicate;
     };
 
+/** A lobby server's host and port, as the hub keeps them. */
+export interface LobbyAddress {
+  host: string;
+  port: number;
+}
+
 export interface ArchiveUploadState {
   /** What `cancelArchiveUpload` takes. */
   opId: string;
@@ -116,6 +122,9 @@ export interface ArchiveUploadState {
   /** The page the hub shows it on, once it says. Only a replay's answer
    *  carries one. */
   pageUrl: string | null;
+  /** A listed replay's lobby server, as the hub settled it from everyone who
+   *  sent the match. Null when the hub names none, or is too old to say. */
+  lobby: LobbyAddress | null;
   /** The hub held this replay before this send, so nothing was uploaded. */
   heldAlready: boolean;
   /** A track's alone: the recorder version of the track being sent, or once

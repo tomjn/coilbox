@@ -253,6 +253,7 @@ async function send(item: QueuedReplay, context: SendContext): Promise<Step> {
         rememberReplayOnHub(gameId, {
           hubUrl: state.hubUrl,
           url: state.pageUrl,
+          lobby: state.lobby,
         });
         return { kind: "done" };
       }
