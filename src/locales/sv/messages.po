@@ -1501,7 +1501,7 @@ msgstr "{0} läser inte in någon av dina widgets."
 #. placeholder {0}: p.name
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "{0} on the hub"
-msgstr ""
+msgstr "{0} på hubben"
 
 #. placeholder {0}: formatRate(value)
 #: src/content/pages/components/PlayerMatchFigures.tsx
