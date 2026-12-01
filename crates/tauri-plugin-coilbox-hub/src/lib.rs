@@ -27,6 +27,7 @@
 //! frontend is the only place that can resolve it.
 
 pub mod auth;
+pub mod claims;
 pub mod consent;
 mod endpoint;
 pub mod games;
@@ -237,6 +238,20 @@ async fn hub_publish(
 #[tauri::command]
 async fn hub_publish_widget(hub_url: String, listing: widgets::Listing) -> CliResult {
     match widgets::add(&hub_url, &listing).await {
+        Ok(answer) => CliResult::ok(json!({
+            "status": answer.status,
+            "body": answer.body.unwrap_or(Value::Null),
+        })),
+        Err(said) => CliResult::err(said),
+    }
+}
+
+/// `hub_claim_player_page`: claim a player's hub page for the lobby account the
+/// user is signed in as, as whoever is signed in to the hub (issue #5580).
+/// Answers the hub's `status` and `body`, as `hub_publish` does.
+#[tauri::command]
+async fn hub_claim_player_page(hub_url: String, claim: claims::Claim) -> CliResult {
+    match claims::claim(&hub_url, &claim).await {
         Ok(answer) => CliResult::ok(json!({
             "status": answer.status,
             "body": answer.body.unwrap_or(Value::Null),
@@ -692,6 +707,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             hub_can_seed_replays,
             hub_publish,
             hub_publish_widget,
+            hub_claim_player_page,
             hub_assets_have,
             hub_upload_assets,
             hub_upload_cancel,
