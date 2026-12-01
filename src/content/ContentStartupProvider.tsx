@@ -4,6 +4,7 @@ import { useDownloadsConfig } from "../downloads/config";
 import { backfillWriteRootId } from "../downloads/writeRoot";
 import { useTrustedHubUrl } from "../hub/config";
 import { useTimedHubGamesRefresh } from "../hub/gameIcons";
+import { useTimedHubLobbyServersRefresh } from "../hub/lobbyServers";
 import { useSkirmishDraft } from "../play/drafts";
 import { checkWidgetsAtStart } from "../widgets/widgetCheck";
 import { BundledEngineSetup } from "./BundledEngineSetup";
@@ -45,6 +46,7 @@ export default function ContentStartupProvider({
   const [dlConfig, setDlConfig] = useDownloadsConfig();
   const hubUrl = useTrustedHubUrl();
   useTimedHubGamesRefresh(prefs.fetchListsInBackground !== false);
+  useTimedHubLobbyServersRefresh(prefs.fetchListsInBackground !== false);
   // The game the skirmish setup last held, which is the game the player last used.
   const [skirmish] = useSkirmishDraft();
   const ran = useRef(false);

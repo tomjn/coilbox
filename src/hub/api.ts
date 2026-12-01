@@ -35,6 +35,8 @@ const ITEMS_FORMAT = "coilbox-hub-items";
 const ITEM_FORMAT = "coilbox-hub-item";
 /** From `lib/api/gameList.ts` in tomjn/coilbox-hub. */
 const GAMES_FORMAT = "coilbox-hub-games";
+/** `GET /api/v1/lobby-servers`, documented in `docs/lobby-servers.md` in tomjn/coilbox-hub. */
+const LOBBY_SERVERS_FORMAT = "coilbox-hub-lobby-servers";
 /** `GET /api/v1/map-packs` (issue #3143), proposed but not yet built on the hub -
  * see `./maps/mapPacks.ts` for how a missing route is handled until it exists. */
 const MAP_PACKS_FORMAT = "coilbox-hub-map-packs";
@@ -543,6 +545,80 @@ export function fetchHubGames(
   signal?: AbortSignal,
 ): Promise<HubResult<HubGame[]>> {
   return getJson(hubGamesUrl(base), readGamesBody, signal);
+}
+
+/** One place to connect to a lobby server the hub lists. */
+export interface HubLobbyAddress {
+  /** Lower case, with no trailing dot. */
+  host: string;
+  port: number;
+}
+
+/**
+ * A lobby server as `GET /api/v1/lobby-servers` lists it (issue #5581). Only the
+ * fields coilbox reads are typed. `icon` is a full address on the hub, which the
+ * caller still checks with `hubIconUrl` before fetching it.
+ */
+export interface HubLobbyServer {
+  slug: string;
+  name: string;
+  icon: string | null;
+  addresses: HubLobbyAddress[];
+}
+
+/** Build the lobby servers listing URL. */
+export function hubLobbyServersUrl(base: string): string {
+  return hubUrl(base, "/api/v1/lobby-servers").toString();
+}
+
+/**
+ * Read a lobby-servers response that already came back 2xx. An entry with no
+ * name or slug is dropped, and so is an address with no host or port, so one bad
+ * row does not cost the rest of the list.
+ */
+export function readLobbyServersBody(
+  body: unknown,
+): HubResult<HubLobbyServer[]> {
+  const envelope = readEnvelope(body, LOBBY_SERVERS_FORMAT);
+  if (!envelope.ok) return { ok: false, reason: envelope.reason };
+  const { servers } = envelope.body;
+  if (!Array.isArray(servers)) {
+    return {
+      ok: false,
+      reason: t`The hub sent a lobby server list with no servers in it.`,
+    };
+  }
+  const value: HubLobbyServer[] = [];
+  for (const entry of servers) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const { slug, name, icon, addresses } = entry as Record<string, unknown>;
+    if (typeof slug !== "string" || typeof name !== "string") continue;
+    value.push({
+      slug,
+      name,
+      icon: typeof icon === "string" ? icon : null,
+      addresses: Array.isArray(addresses)
+        ? addresses.flatMap((a): HubLobbyAddress[] => {
+            const { host, port } = (a ?? {}) as Record<string, unknown>;
+            return typeof host === "string" && typeof port === "number"
+              ? [{ host, port }]
+              : [];
+          })
+        : [],
+    });
+  }
+  return { ok: true, value };
+}
+
+/**
+ * Fetch every lobby server the hub lists. Never throws. A 503 is a reason to
+ * show, never an empty list, the same as {@link fetchHubGames}.
+ */
+export function fetchHubLobbyServers(
+  base: string,
+  signal?: AbortSignal,
+): Promise<HubResult<HubLobbyServer[]>> {
+  return getJson(hubLobbyServersUrl(base), readLobbyServersBody, signal);
 }
 
 /**
