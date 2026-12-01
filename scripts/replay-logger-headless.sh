@@ -17,7 +17,8 @@
 # whose teams have no unit before a fixture can make one a building. The two
 # gadget fixture plays on both, because Splinter Faction has a gadget handler of
 # its own and Metal Factions uses the engine's, and getfenv depends on how a
-# handler loads a gadget.
+# handler loads a gadget. The transfer fixture plays on both too, because
+# Splinter Faction cuts a share down to what the receiver has room for.
 #
 # The match is generated every run because a replay only plays back against the
 # exact game it was recorded on.
@@ -183,6 +184,8 @@ run_fixture two_gadgets "$SF_ARCHIVE" "Federation of Kala" "Loz Alliance" \
   fixture_two_gadgets_morph.lua fixture_two_gadgets_spawner.lua
 run_fixture two_gadgets "$MF_ARCHIVE" "Aven" "Gear" \
   fixture_two_gadgets_morph.lua fixture_two_gadgets_spawner.lua
+run_fixture transfer "$SF_ARCHIVE" "Federation of Kala" "Loz Alliance" fixture_transfer.lua
+run_fixture transfer "$MF_ARCHIVE" "Aven" "Gear" fixture_transfer.lua
 
 echo
 if [ "$failures" -eq 0 ]; then

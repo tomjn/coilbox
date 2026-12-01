@@ -314,6 +314,117 @@ do
 end
 
 --------------------------------------------------------------------------------
+-- Resources one team handed another.
+--------------------------------------------------------------------------------
+
+do
+	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2 })
+	engine.runTo(100)
+	local answer = engine.share(0, 1, "m", 250, "allowed")
+	check("the logger never refuses a transfer", answer == true)
+	check("nothing is written while the engine has yet to act", #ofKind(engine, "resource_transfer") == 0)
+	engine.runTo(101)
+	local moved = ofKind(engine, "resource_transfer")
+	check("a share is one line once the next frame starts", #moved == 1, tostring(#moved))
+	check("it names the frame it was asked on, the team that got it and the team that gave it",
+		moved[1].frame == 100 and moved[1].team == 1 and moved[1].from == 0)
+	check("and the resource and the amount", moved[1].resource == "metal" and moved[1].amount == 250)
+end
+
+do
+	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2 })
+	engine.runTo(10)
+	engine.share(1, 0, "m", 30, "allowed")
+	engine.share(1, 0, "e", 45.5, "allowed")
+	engine.share(0, 1, "e", 100, "refused")
+	engine.runTo(11)
+	local moved = ofKind(engine, "resource_transfer")
+	check("metal and energy asked for one after the other are two lines, in order",
+		#moved == 2 and moved[1].resource == "metal" and moved[1].amount == 30
+			and moved[2].resource == "energy" and moved[2].amount == 45.5,
+		#moved .. " lines")
+	check("a refused share writes nothing", #moved == 2)
+end
+
+do
+	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2 })
+	engine.runTo(5)
+	engine.share(0, 1, "m", 900, 120)
+	engine.runTo(6)
+	local moved = ofKind(engine, "resource_transfer")
+	check("what a game sent itself instead of a share it refused is written as what moved",
+		#moved == 1 and moved[1].amount == 120 and moved[1].team == 1 and moved[1].from == 0
+			and moved[1].resource == "metal",
+		#moved .. " lines")
+	check("on the frame before the one it was seen in", moved[1] and moved[1].frame == 5)
+end
+
+do
+	local engine = newEngine({ teams = { 0, 1, 3 }, gaiaTeam = 2 })
+	engine.runTo(5)
+	engine.share(0, 1, "m", 900, 120)
+	engine.share(3, 1, "m", 900, 60)
+	engine.runTo(6)
+	check("two teams sending to one in the same stretch cannot be paired and are not written",
+		#ofKind(engine, "resource_transfer") == 0)
+
+	engine.share(0, 1, "e", 50, "allowed")
+	engine.share(3, 1, "e", 900, 40)
+	engine.runTo(7)
+	local moved = ofKind(engine, "resource_transfer")
+	check("a share the logger was asked about is not counted again when pairing what a game sent itself",
+		#moved == 2 and moved[1].from == 0 and moved[1].amount == 50
+			and moved[2].from == 3 and moved[2].amount == 40,
+		#moved .. " lines")
+end
+
+do
+	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2 })
+	engine.share(0, 1, "m", 900, 120)
+	engine.runTo(1)
+	check("before any frame has ended there is nothing to read what a game sent against",
+		#ofKind(engine, "resource_transfer") == 0)
+end
+
+do
+	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2 })
+	local unit = engine.create(12, 0, 10, 0, 10)
+	engine.share(0, 1, "m", 1000, "everything")
+	engine.share(0, 1, "e", 1000, "everything")
+	engine.give(unit, 1)
+	local lines = decoded(engine)
+	local kinds = {}
+	for index = 2, #lines do
+		kinds[#kinds + 1] = lines[index].kind
+	end
+	check("giving everything away, which counts in no statistic, is written before the units go",
+		table.concat(kinds, " ") == "unit_created resource_transfer resource_transfer unit_given",
+		table.concat(kinds, " "))
+	check("with the whole store", ofKind(engine, "resource_transfer")[2].amount == 1000)
+end
+
+do
+	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2 })
+	engine.share(0, 1, "m", 0, "allowed")
+	engine.share(0, 1, "e", 0, "everything")
+	engine.share(1, 1, "m", 50, "allowed")
+	engine.runTo(1)
+	check("nothing is written for an empty store given away or a team sharing with itself",
+		#ofKind(engine, "resource_transfer") == 0)
+end
+
+do
+	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2, stats = {} })
+	engine.frame = 40
+	engine.share(1, 0, "m", 75, "allowed")
+	engine.synced:GameOver({ 0 })
+	local lines = decoded(engine)
+	check("a share asked for on the last frame is written before the game over line",
+		lines[#lines - 1].kind == "resource_transfer" and lines[#lines - 1].amount == 75
+			and lines[#lines].kind == "game_over")
+end
+
+--------------------------------------------------------------------------------
 -- Where a start unit went.
 --------------------------------------------------------------------------------
 
@@ -486,6 +597,8 @@ do
 		GetGaiaTeamID = true,
 		GetTeamList = true,
 		GetTeamUnitStats = true,
+		GetTeamResources = true,
+		GetTeamResourceStats = true,
 		AreTeamsAllied = true,
 	}
 	local strangers = {}
@@ -996,7 +1109,7 @@ do
 	local headless = support.root() .. "/tests/headless/"
 	local checks = dofile(headless .. "check_fixture.lua")
 
-	local function playFixture(fixture, files, teamUnits)
+	local function playFixture(fixture, files, teamUnits, unsynced)
 		local defs = {
 			[1] = { name = "odd", iconType = "default", isBuilding = true, xsize = 6, zsize = 6, speed = 0 },
 			[2] = { name = "even", iconType = "default", isBuilding = true, xsize = 4, zsize = 4, speed = 0 },
@@ -1008,7 +1121,8 @@ do
 		for id, def in pairs(defs) do
 			byName[def.name] = id
 		end
-		local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2, unitDefs = defs })
+		local stats = unsynced and { [0] = { { frame = 0 } }, [1] = { { frame = 0 } } } or nil
+		local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2, unitDefs = defs, stats = stats })
 		for team, count in pairs(teamUnits or {}) do
 			for _ = 1, count do
 				engine.create(4, team, 500 + team * 1000, 5, 500)
@@ -1044,13 +1158,34 @@ do
 			DestroyUnit = function(unitID)
 				engine.destroy(unitID, nil, KILLED_BY_SCRIPT)
 			end,
+			UseTeamResource = function(team, resource, amount)
+				local held = engine.resource(team, resource)
+				held.level = held.level - amount
+			end,
+			-- From the local player's team 0. The stub's game refuses nothing.
+			ShareResources = function(team, resource, amount)
+				engine.share(0, team, resource:sub(1, 1), amount, "allowed")
+			end,
+			GetGameFrame = function()
+				return engine.frame
+			end,
+			GetTimer = function()
+				return 0
+			end,
+			DiffTimers = function()
+				return 0
+			end,
+			SendCommands = function() end,
 		}
 
 		-- Loads each file the way a gadget handler does, in an environment of its
-		-- own whose "gadget" is itself, and calls them lowest layer first.
+		-- own whose "gadget" is itself, and calls them lowest layer first. With
+		-- `unsynced`, each file's unsynced half is loaded too and updated after
+		-- every frame.
 		local gadgets = {}
+		local unsyncedHalves = {}
 		local shared = {}
-		for _, file in ipairs(files) do
+		local function load(file, synced)
 			local environment = setmetatable({
 				Spring = spring,
 				UnitDefs = defs,
@@ -1059,7 +1194,7 @@ do
 				GG = shared,
 				gadgetHandler = {
 					IsSyncedCode = function()
-						return true
+						return synced
 					end,
 				},
 			}, { __index = _G })
@@ -1067,7 +1202,13 @@ do
 			local chunk = assert(loadfile(headless .. file))
 			setfenv(chunk, environment)
 			chunk()
-			gadgets[#gadgets + 1] = environment
+			return environment
+		end
+		for _, file in ipairs(files) do
+			gadgets[#gadgets + 1] = load(file, true)
+			if unsynced then
+				unsyncedHalves[#unsyncedHalves + 1] = load(file, false)
+			end
 		end
 		table.sort(gadgets, function(a, b)
 			return a:GetInfo().layer < b:GetInfo().layer
@@ -1078,6 +1219,12 @@ do
 			for _, one in ipairs(gadgets) do
 				one:GameFrame(engine.frame)
 			end
+			for _, one in ipairs(unsyncedHalves) do
+				one:Update()
+			end
+		end
+		if unsynced then
+			engine.synced:GameOver({ 0 })
 		end
 
 		for _, claim in ipairs(checks.claims(fixture, engine.lines, support.json)) do
@@ -1092,6 +1239,7 @@ do
 	playFixture("two_gadgets", spawned)
 	-- As on a game that has already made each team's start unit.
 	playFixture("two_gadgets", spawned, { [0] = 1, [1] = 1 })
+	playFixture("transfer", { "fixture_transfer.lua" }, nil, true)
 end
 
 --------------------------------------------------------------------------------

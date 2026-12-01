@@ -188,6 +188,17 @@ function M.newEngine(options)
 		GetTeamUnitStats = function(teamID)
 			return 0, 0, engine.captured[teamID] or 0, 0, 0, 0
 		end,
+		-- current, storage, pull, income, expense, share, sent, received and
+		-- excess, in the engine's order. Only the current level is kept here.
+		GetTeamResources = function(teamID, resource)
+			return engine.resource(teamID, resource).level, 0, 0, 0, 0, 0, 0, 0, 0
+		end,
+		-- used, produced, excess, received and sent so far, in the engine's
+		-- order. Only the amounts received and sent are kept here.
+		GetTeamResourceStats = function(teamID, resource)
+			local held = engine.resource(teamID, resource)
+			return 0, 0, 0, held.received, held.sent
+		end,
 		-- One argument answers how many samples a team has, two answer the
 		-- sample at that index in a list, the way the engine's own does. The
 		-- newest sample reports the current frame, as the engine's does.
@@ -203,8 +214,14 @@ function M.newEngine(options)
 			for key, value in pairs(samples[index]) do
 				copy[key] = value
 			end
+			-- The newest sample is the live one, so it holds every transfer so far.
 			if index == #samples then
 				copy.frame = engine.frame
+				local held = engine.resources[teamID]
+				for name, totals in pairs(held or {}) do
+					copy[name .. "Sent"] = totals.sent
+					copy[name .. "Received"] = totals.received
+				end
 			end
 			return { copy }
 		end,
@@ -341,6 +358,47 @@ function M.newEngine(options)
 		engine.synced:UnitGiven(unitID, unit.defID, newTeam, oldTeam)
 	end
 
+	-- team -> resource name -> { level, sent, received }, starting at 1000, 0 and 0.
+	engine.resources = {}
+	function engine.resource(teamID, resource)
+		local name = resource:sub(1, 1) == "m" and "metal" or "energy"
+		engine.resources[teamID] = engine.resources[teamID] or {}
+		local held = engine.resources[teamID][name]
+		if not held then
+			held = { level = 1000, sent = 0, received = 0 }
+			engine.resources[teamID][name] = held
+		end
+		return held
+	end
+
+	--- Move `amount` of `letter` ("m" or "e") from one team to another the way
+	-- `outcome` says. "allowed" asks the logger and moves it, counting it as
+	-- sent and received, as a share order does, which sends no more than the
+	-- giving team holds. "everything" asks and moves it
+	-- counting nothing, as giving everything away does. "refused" is a game's
+	-- gadget refusing it, and a handler asks the logger last, so the logger is
+	-- never asked. A number is a game that refused and sent that much itself
+	-- with Spring.ShareTeamResource, which asks nobody. Returns what the logger
+	-- answered, if it was asked.
+	function engine.share(from, to, letter, amount, outcome)
+		local answer
+		if outcome == "allowed" then
+			amount = math.min(amount, engine.resource(from, letter).level)
+		end
+		if outcome == "allowed" or outcome == "everything" then
+			answer = engine.synced:AllowResourceTransfer(from, to, letter, amount)
+		end
+		local held, got = engine.resource(from, letter), engine.resource(to, letter)
+		local moved = outcome == "allowed" and amount or type(outcome) == "number" and outcome or nil
+		if moved then
+			held.level, held.sent = held.level - moved, held.sent + moved
+			got.level, got.received = got.level + moved, got.received + moved
+		elseif outcome == "everything" then
+			held.level, got.level = held.level - amount, got.level + amount
+		end
+		return answer
+	end
+
 	--- Hit a unit, the way the engine does: the damage comes off its health
 	-- first, and UnitDamaged is called after. `attackerID` is nothing for
 	-- damage nothing dealt, such as water. `paralyzer` is paralysis and takes
@@ -355,11 +413,13 @@ function M.newEngine(options)
 			attackerID, attacker and attacker.defID, attacker and attacker.team)
 	end
 
-	--- Simulate every frame up to and including `frame`.
+	--- Simulate every frame up to and including `frame`. GameFramePost is the
+	-- last thing the engine calls in a frame.
 	function engine.runTo(frame)
 		while engine.frame < frame do
 			engine.frame = engine.frame + 1
 			engine.synced:GameFrame(engine.frame)
+			engine.synced:GameFramePost(engine.frame)
 		end
 	end
 
