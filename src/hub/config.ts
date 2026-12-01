@@ -228,6 +228,25 @@ export function hubAuthorMapsUrl(hubUrl: string, author: string): string {
   return `${base}/maps?author=${encodeURIComponent(author)}`;
 }
 
+/**
+ * The hub website's address for a lobby player, for opening in a browser. The
+ * hub's `/players/lookup` route takes the lobby server's host and port and the
+ * player's account id, and redirects to that player's page, or says it has no
+ * replays of them.
+ */
+export function hubPlayerLookupUrl(
+  hubUrl: string,
+  player: { host: string; port: number; account: string },
+): string {
+  const base = hubUrl.replace(/\/+$/, "");
+  const query = new URLSearchParams({
+    host: player.host,
+    port: String(player.port),
+    account: player.account,
+  });
+  return `${base}/players/lookup?${query}`;
+}
+
 /** Where an item's page lives in the app. Here rather than in the plugin's
  * `index.tsx`, so the deep-link handler can address it without importing a
  * plugin definition to get at one string. */

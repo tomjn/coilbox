@@ -1,4 +1,7 @@
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback } from "react";
+import { hubPlayerLookupUrl, useTrustedHubUrl } from "../../hub/config";
+import { lobbyServerOfKey } from "../../lobby-servers/hostForms";
 import {
   mpAcceptFriendRequest,
   mpFriendRequest,
@@ -20,6 +23,9 @@ export interface PlayerActions {
   ignore: { ignored: boolean; onToggle: () => void };
   friend?: { isFriend: boolean; onToggle: () => void };
   follow?: { following: boolean; onToggle: () => void };
+  /** Opens the player's page on the hub in the browser. Left out for somebody
+   * the server gave no account id, in a room, and when the hub is switched off. */
+  hubPage?: () => void;
 }
 
 /**
@@ -29,7 +35,8 @@ export interface PlayerActions {
  *
  * Nobody befriends or follows themselves, and a room has no accounts to
  * befriend, so both entries are left out there. Follow is for friends alone
- * (issue #3696).
+ * (issue #3696). The hub page entry needs the account id the server gave the
+ * player and a lobby server to name it on, so it is left out without either.
  */
 export function usePlayerActions(
   serverKey: string | null,
@@ -40,6 +47,7 @@ export function usePlayerActions(
   const [favourites, setFavourites] = useFavourites();
   const follow = useFollow();
   const { has: ignoredNow, toggle: toggleIgnore } = useIgnoreActions(serverKey);
+  const hubUrl = useTrustedHubUrl();
 
   return useCallback(
     (name: string) => {
@@ -49,6 +57,14 @@ export function usePlayerActions(
           onToggle: () => toggleIgnore(name),
         },
       };
+      const account = state?.users[name]?.userId;
+      const lobbyServer = serverKey ? lobbyServerOfKey(serverKey) : null;
+      if (hubUrl && account && lobbyServer && !direct) {
+        const url = hubPlayerLookupUrl(hubUrl, { ...lobbyServer, account });
+        actions.hubPage = () => {
+          openUrl(url).catch(() => {});
+        };
+      }
       if (!serverKey || direct || name === state?.myUsername) return actions;
 
       const starred = isFavourite(favourites, serverKey, name);
@@ -92,6 +108,7 @@ export function usePlayerActions(
       serverKey,
       direct,
       state,
+      hubUrl,
       favourites,
       setFavourites,
       follow,

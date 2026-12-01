@@ -27187,6 +27187,10 @@ msgstr "中心"
 msgid "Hub on ends"
 msgstr "两端带轮毂"
 
+#: src/multiplayer/chat/MemberActionsMenu.tsx
+msgid "Hub page"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Hub results"

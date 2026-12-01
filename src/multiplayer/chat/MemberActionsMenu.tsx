@@ -4,6 +4,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import {
   Ban,
+  ExternalLink,
   Fingerprint,
   Footprints,
   Gavel,
@@ -75,6 +76,9 @@ interface MemberActionsMenuProps {
   follow?: { following: boolean; onToggle: () => void };
   /** Whether `nick` is a friend, and the toggle. Left out for our own row. */
   friend?: { isFriend: boolean; onToggle: () => void };
+  /** Open `nick`'s page on the hub in the browser. Only handed in for a player
+   * with an account id, since the hub finds a player by it. */
+  hubPage?: () => void;
   /** Entries of the caller's own, such as a battle host's, drawn under the
    * personal ones. Handed `close` so an entry can shut the menu. */
   extra?: (close: () => void) => ReactNode;
@@ -165,6 +169,7 @@ export function MemberActionsMenu({
   ignore,
   follow,
   friend,
+  hubPage,
   extra,
   triggerClassName,
 }: MemberActionsMenuProps) {
@@ -376,7 +381,17 @@ export function MemberActionsMenu({
                 }}
               />
             )}
-            {(follow || friend || note || ignore) &&
+            {hubPage && (
+              <MenuItem
+                icon={<ExternalLink className="size-4" />}
+                label={t`Hub page`}
+                onClick={() => {
+                  hubPage();
+                  close();
+                }}
+              />
+            )}
+            {(follow || friend || note || ignore || hubPage) &&
               (extra || channelOps || serverMod) && (
                 <hr className="my-1 border-border" />
               )}

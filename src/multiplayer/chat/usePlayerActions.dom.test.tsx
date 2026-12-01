@@ -12,14 +12,16 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const SERVER = "me@example.org:8200";
 
-const { sent, wire } = vi.hoisted(() => {
+const { sent, wire, openUrl } = vi.hoisted(() => {
   const sent: string[] = [];
   const wire = (verb: string) =>
     vi.fn(async ({ username }: { username: string }) => {
       sent.push(`${verb} ${username}`);
     });
-  return { sent, wire };
+  return { sent, wire, openUrl: vi.fn(async () => {}) };
 });
+
+vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl }));
 
 vi.mock("../bindings", () => ({
   mpFriendRequest: wire("request"),
@@ -36,6 +38,7 @@ const connection = {
       myUsername: "me",
       friends: [] as string[],
       friendRequests: [] as string[],
+      users: {} as Record<string, { userId: string }>,
     },
   },
 };
@@ -69,6 +72,8 @@ beforeEach(() => {
   connection.direct = false;
   connection.mirror.state.friends = [];
   connection.mirror.state.friendRequests = [];
+  connection.mirror.state.users = {};
+  openUrl.mockClear();
   setFollow(null);
 });
 
@@ -115,4 +120,25 @@ it("offers no friend or follow on our own row", () => {
 it("offers no friend in a room, which has no accounts", () => {
   connection.direct = true;
   expect(actionsFor("bob").friend).toBeUndefined();
+});
+
+it("opens a player's hub page by the lobby server and their account id", () => {
+  connection.mirror.state.users = { bob: { userId: "1234" } };
+  const { hubPage } = actionsFor("bob");
+  hubPage?.();
+  expect(openUrl).toHaveBeenCalledWith(
+    "https://hub.coilbox.org/players/lookup?host=example.org&port=8200&account=1234",
+  );
+});
+
+it("offers no hub page for a player with no account id", () => {
+  connection.mirror.state.users = { bob: { userId: "" } };
+  expect(actionsFor("bob").hubPage).toBeUndefined();
+  expect(actionsFor("nobody").hubPage).toBeUndefined();
+});
+
+it("offers no hub page in a room, which has no accounts", () => {
+  connection.direct = true;
+  connection.mirror.state.users = { bob: { userId: "1234" } };
+  expect(actionsFor("bob").hubPage).toBeUndefined();
 });

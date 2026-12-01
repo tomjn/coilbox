@@ -22223,6 +22223,10 @@ msgstr ""
 msgid "Hub on ends"
 msgstr ""
 
+#: src/multiplayer/chat/MemberActionsMenu.tsx
+msgid "Hub page"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 msgid "Hub results"
 msgstr ""

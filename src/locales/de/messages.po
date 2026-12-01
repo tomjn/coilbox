@@ -27187,6 +27187,10 @@ msgstr "Hub"
 msgid "Hub on ends"
 msgstr "Nabe an den Enden"
 
+#: src/multiplayer/chat/MemberActionsMenu.tsx
+msgid "Hub page"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Hub results"
