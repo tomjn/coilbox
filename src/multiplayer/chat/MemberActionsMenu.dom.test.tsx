@@ -319,3 +319,12 @@ it("draws the caller's own entries under the personal ones", () => {
   const names = screen.getAllByRole("button").map((b) => b.textContent);
   expect(names.indexOf("Kick")).toBeGreaterThan(names.indexOf("Add friend"));
 });
+
+it("offers a Hub page entry only when handed one, and runs it", () => {
+  const hubPage = vi.fn();
+  const { rerender } = render(<MemberActionsMenu nick="bob" />);
+  expect(screen.queryByRole("button", { name: "Hub page" })).toBeNull();
+  rerender(<MemberActionsMenu nick="bob" hubPage={hubPage} />);
+  fireEvent.click(screen.getByRole("button", { name: "Hub page" }));
+  expect(hubPage).toHaveBeenCalledTimes(1);
+});

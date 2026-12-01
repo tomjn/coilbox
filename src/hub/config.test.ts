@@ -18,6 +18,7 @@ import {
   hubAuthorMapsUrl,
   hubItemIdFromUrl,
   hubItemRoute,
+  hubPlayerLookupUrl,
   hubWidgetIdFromUrl,
   isHubItemPageReachable,
   isHubOrigin,
@@ -281,6 +282,22 @@ describe("hubAuthorMapsUrl", () => {
   it("keeps a hub served under a path prefix, without doubling the slash", () => {
     expect(hubAuthorMapsUrl("https://hub.test/coilbox/", "someone")).toBe(
       "https://hub.test/coilbox/maps?author=someone",
+    );
+  });
+});
+
+describe("hubPlayerLookupUrl", () => {
+  const player = { host: "lobby.example.org", port: 8200, account: "1234" };
+
+  it("addresses the hub's player lookup with the server and account", () => {
+    expect(hubPlayerLookupUrl("https://hub.test", player)).toBe(
+      "https://hub.test/players/lookup?host=lobby.example.org&port=8200&account=1234",
+    );
+  });
+
+  it("keeps a hub served under a path prefix, without doubling the slash", () => {
+    expect(hubPlayerLookupUrl("https://hub.test/coilbox/", player)).toBe(
+      "https://hub.test/coilbox/players/lookup?host=lobby.example.org&port=8200&account=1234",
     );
   });
 });

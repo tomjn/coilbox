@@ -27187,6 +27187,10 @@ msgstr "Хаб"
 msgid "Hub on ends"
 msgstr "Маточина на кінцях"
 
+#: src/multiplayer/chat/MemberActionsMenu.tsx
+msgid "Hub page"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Hub results"
