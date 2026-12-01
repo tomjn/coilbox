@@ -1121,7 +1121,8 @@ do
 		for id, def in pairs(defs) do
 			byName[def.name] = id
 		end
-		local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2, unitDefs = defs })
+		local stats = unsynced and { [0] = { { frame = 0 } }, [1] = { { frame = 0 } } } or nil
+		local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2, unitDefs = defs, stats = stats })
 		for team, count in pairs(teamUnits or {}) do
 			for _ = 1, count do
 				engine.create(4, team, 500 + team * 1000, 5, 500)
@@ -1161,11 +1162,9 @@ do
 				local held = engine.resource(team, resource)
 				held.level = held.level - amount
 			end,
-			-- From the local player's team 0. The engine sends no more than the
-			-- team holds, and the stub's game refuses nothing.
+			-- From the local player's team 0. The stub's game refuses nothing.
 			ShareResources = function(team, resource, amount)
-				local held = engine.resource(0, resource)
-				engine.share(0, team, resource:sub(1, 1), math.min(amount, held.level), "allowed")
+				engine.share(0, team, resource:sub(1, 1), amount, "allowed")
 			end,
 			GetGameFrame = function()
 				return engine.frame
@@ -1223,6 +1222,9 @@ do
 			for _, one in ipairs(unsyncedHalves) do
 				one:Update()
 			end
+		end
+		if unsynced then
+			engine.synced:GameOver({ 0 })
 		end
 
 		for _, claim in ipairs(checks.claims(fixture, engine.lines, support.json)) do

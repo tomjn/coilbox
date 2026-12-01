@@ -214,8 +214,14 @@ function M.newEngine(options)
 			for key, value in pairs(samples[index]) do
 				copy[key] = value
 			end
+			-- The newest sample is the live one, so it holds every transfer so far.
 			if index == #samples then
 				copy.frame = engine.frame
+				local held = engine.resources[teamID]
+				for name, totals in pairs(held or {}) do
+					copy[name .. "Sent"] = totals.sent
+					copy[name .. "Received"] = totals.received
+				end
 			end
 			return { copy }
 		end,
@@ -367,7 +373,8 @@ function M.newEngine(options)
 
 	--- Move `amount` of `letter` ("m" or "e") from one team to another the way
 	-- `outcome` says. "allowed" asks the logger and moves it, counting it as
-	-- sent and received, as a share order does. "everything" asks and moves it
+	-- sent and received, as a share order does, which sends no more than the
+	-- giving team holds. "everything" asks and moves it
 	-- counting nothing, as giving everything away does. "refused" is a game's
 	-- gadget refusing it, and a handler asks the logger last, so the logger is
 	-- never asked. A number is a game that refused and sent that much itself
@@ -375,6 +382,9 @@ function M.newEngine(options)
 	-- answered, if it was asked.
 	function engine.share(from, to, letter, amount, outcome)
 		local answer
+		if outcome == "allowed" then
+			amount = math.min(amount, engine.resource(from, letter).level)
+		end
 		if outcome == "allowed" or outcome == "everything" then
 			answer = engine.synced:AllowResourceTransfer(from, to, letter, amount)
 		end

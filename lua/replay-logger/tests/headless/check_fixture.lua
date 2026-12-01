@@ -12,7 +12,7 @@ local KILLED_BY_SCRIPT = -21
 
 local function read(lines, json)
 	local byKind = {
-		replaced = {}, created = { [0] = {}, [1] = {} }, destroyed = {}, transfers = {},
+		replaced = {}, created = { [0] = {}, [1] = {} }, destroyed = {}, transfers = {}, totals = {},
 		definitions = 0, withIconType = 0, listed = 0,
 	}
 	for _, text in ipairs(lines) do
@@ -33,6 +33,10 @@ local function read(lines, json)
 			byKind.destroyed[line.unit] = line
 		elseif line.kind == "resource_transfer" then
 			byKind.transfers[#byKind.transfers + 1] = line
+		elseif line.kind == "game_over" then
+			for _, team in ipairs(line.teams or {}) do
+				byKind.totals[team.team] = team
+			end
 		end
 	end
 	return byKind
@@ -133,6 +137,22 @@ function CLAIMS.transfer(log, claim)
 	claim("all 20 of it", moved[2] and moved[2].amount, 20)
 	claim("the third was metal", moved[3] and moved[3].resource, "metal")
 	claim("cut down to some of what team 0 had", moved[3] and moved[3].amount > 0 and moved[3].amount < 1000000, true)
+
+	-- The two teams are enemies, so the engine shares no full store between
+	-- them and everything team 0 sent is in these lines. Each line is written to
+	-- a tenth, so the sum can be off by half a tenth for each.
+	local sent = log.totals[0]
+	for _, resource in ipairs({ "metal", "energy" }) do
+		local sum, lines = 0, 0
+		for _, line in ipairs(moved) do
+			if line.resource == resource then
+				sum, lines = sum + line.amount, lines + 1
+			end
+		end
+		local total = sent and sent[resource .. "Sent"]
+		claim("the " .. resource .. " lines add up to what team 0 sent by the end",
+			total ~= nil and math.abs(sum - total) <= 0.05 * lines, true)
+	end
 end
 
 --- Every claim as { name, actual, expected }, for a run's lines.
