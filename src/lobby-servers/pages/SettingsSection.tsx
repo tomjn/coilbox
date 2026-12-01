@@ -70,6 +70,7 @@ import { onDrawerRequest, takeDrawerRequest } from "../drawerRequest";
 import { PasswordRecoveryForm } from "../PasswordRecoveryForm";
 import { RegisterForm } from "../RegisterForm";
 import { AutojoinChannels } from "./components/AutojoinChannels";
+import { ClaimHubPage } from "./components/ClaimHubPage";
 
 /**
  * uberserver: the lobby server behind lobby.recoilengine.org. This fork rather than
@@ -1099,6 +1100,7 @@ function AccountForm({
           a.username.trim() !== "" && (
             <AutojoinChannels serverKey={serverKeyFor(server, a.username)} />
           )}
+        {accountKey && <ClaimHubPage serverKey={accountKey} />}
         <div className="border-t border-border pt-3">
           <Button
             variant="outline"
