@@ -3,7 +3,7 @@
 --
 --   luajit lua/replay-logger/tests/headless/check_fixture.lua <fixture> <events.jsonl>
 --
--- <fixture> is "building" or "two_gadgets". logger_test.lua holds the same claims
+-- <fixture> is "building", "two_gadgets" or "transfer". logger_test.lua holds the same claims
 -- against the stub engine, and scripts/replay-logger-headless.sh against a real one.
 
 local M = {}
@@ -12,7 +12,7 @@ local KILLED_BY_SCRIPT = -21
 
 local function read(lines, json)
 	local byKind = {
-		replaced = {}, created = { [0] = {}, [1] = {} }, destroyed = {},
+		replaced = {}, created = { [0] = {}, [1] = {} }, destroyed = {}, transfers = {},
 		definitions = 0, withIconType = 0, listed = 0,
 	}
 	for _, text in ipairs(lines) do
@@ -31,6 +31,8 @@ local function read(lines, json)
 			list[#list + 1] = line
 		elseif line.kind == "unit_destroyed" then
 			byKind.destroyed[line.unit] = line
+		elseif line.kind == "resource_transfer" then
+			byKind.transfers[#byKind.transfers + 1] = line
 		end
 	end
 	return byKind
@@ -109,6 +111,28 @@ function CLAIMS.two_gadgets(log, claim)
 	claim("two from the gadget that destroyed the start unit are not followed", #ofTeam(log.replaced, 1), 0)
 	local lost = log.destroyed[id(second, 1) or -1]
 	claim("its start unit went to a script", lost and lost.weapon, KILLED_BY_SCRIPT)
+end
+
+-- The frames fixture_transfer.lua asks for each share on, and ends the match on.
+-- The request reaches the engine some frames after it is sent, so a line's
+-- frame is claimed to fall between its share and the next.
+local SHARE_FRAMES = { 30, 60, 90, 150 }
+
+function CLAIMS.transfer(log, claim)
+	local moved = log.transfers
+	claim("each of the three shares is one line", #moved, 3)
+	for index, line in ipairs(moved) do
+		claim("share " .. index .. " went from team 0", line.from, 0)
+		claim("share " .. index .. " went to team 1", line.team, 1)
+		claim("share " .. index .. " was asked for after it was sent and before the next",
+			line.frame >= SHARE_FRAMES[index] and line.frame < SHARE_FRAMES[index + 1], true)
+	end
+	claim("the first was metal", moved[1] and moved[1].resource, "metal")
+	claim("all 10 of it", moved[1] and moved[1].amount, 10)
+	claim("the second was energy", moved[2] and moved[2].resource, "energy")
+	claim("all 20 of it", moved[2] and moved[2].amount, 20)
+	claim("the third was metal", moved[3] and moved[3].resource, "metal")
+	claim("cut down to some of what team 0 had", moved[3] and moved[3].amount > 0 and moved[3].amount < 1000000, true)
 end
 
 --- Every claim as { name, actual, expected }, for a run's lines.
