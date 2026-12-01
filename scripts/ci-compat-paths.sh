@@ -5,10 +5,11 @@
 #
 # The crates come from `cargo metadata`, so a new dependency of
 # tauri-plugin-coilbox-compat is picked up without editing this. The rest are
-# files those crates read from outside their own folders. Run it from the
+# cargo's own configuration and files those crates read from outside their own
+# folders. Run it from the
 # repository root.
 set -euo pipefail
 
 cargo metadata --no-deps --format-version 1 | jq -r -f scripts/ci-compat-paths.jq
 
-printf '%s\n' lua/ shared/ src/data/ Cargo.lock Cargo.toml LICENSE
+printf '%s\n' .cargo/ lua/ shared/ src/data/ Cargo.lock Cargo.toml LICENSE
