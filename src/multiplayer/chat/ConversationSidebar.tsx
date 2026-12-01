@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useNavigate } from "react-router";
+import { LobbyServerIcon } from "@/components/LobbyServerIcon";
 import {
   type ChatMsg,
   type LobbyState,
@@ -26,8 +27,8 @@ import { battleOf, mergeFriends } from "../friendsAcrossServers";
 import { isIgnored, useIgnored } from "../ignore";
 import { useNoteActions } from "../notes";
 import { protocolForKey } from "../protocol";
+import { useServerLookForKey } from "../serverLook";
 import {
-  serverNameFor,
   useConnection,
   useMultiplayer,
   useProtocolServers,
@@ -203,7 +204,11 @@ function ConnectionGroup({
   const state = connection?.mirror.state;
   const me = state?.myUsername ?? null;
   const headingUser = usernameFromKey(serverKey);
-  const headingServer = serverNameFor(serverKey, servers);
+  const serverLook = useServerLookForKey();
+  const { name: headingServer, iconUrl: headingIcon } = serverLook(
+    serverKey,
+    servers,
+  );
 
   // Friends starred on this client for this connection. Offline ones still
   // show so you can jump to a past conversation.
@@ -268,10 +273,11 @@ function ConnectionGroup({
       {showHeading && (
         <div
           className={cn(
-            "px-3 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground",
+            "flex items-center gap-1.5 px-3 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground",
             divided && "mt-2 border-t border-border",
           )}
         >
+          <LobbyServerIcon url={headingIcon} className="size-3.5" />
           <Trans>
             {headingUser} on {headingServer}
           </Trans>
@@ -536,6 +542,7 @@ function AllFriendsSection({
   const { connections } = useMultiplayer();
   const { t } = useLingui();
   const servers = useProtocolServers();
+  const serverLook = useServerLookForKey();
   const [favourites] = useFavourites();
   const states: Record<string, LobbyState | null> = {};
   for (const [key, c] of Object.entries(connections)) {
@@ -548,7 +555,7 @@ function AllFriendsSection({
       <ul className="flex flex-col gap-0.5 px-2">
         {entries.map((e) => {
           const user = usernameFromKey(e.serverKey);
-          const server = serverNameFor(e.serverKey, servers);
+          const { name: server, iconUrl } = serverLook(e.serverKey, servers);
           return (
             <FriendRow
               key={`${e.serverKey}:${e.name}`}
@@ -556,6 +563,7 @@ function AllFriendsSection({
               status={e.status}
               battle={e.battle}
               serverLabel={server}
+              serverIconUrl={iconUrl}
               serverTitle={
                 e.status === "unknown"
                   ? t`Not connected as ${user} on ${server}`

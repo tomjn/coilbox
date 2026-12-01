@@ -72,6 +72,7 @@ import { VotePanel } from "../battle/VotePanel";
 import { useMpRevealed } from "../navPredicates";
 import { useNoteActions } from "../notes";
 import { isOaBattle } from "../oaHost";
+import { useServerLookForKey } from "../serverLook";
 import { useStatsRelations } from "../statsRelation";
 import { relationSummary } from "../statsRelationSummary";
 import {
@@ -106,6 +107,8 @@ function BattleRoomPage() {
   const split = useRoomSplit();
   const { disconnect, connections } = useMultiplayer();
   const servers = useProtocolServers();
+  const serverLook = useServerLookForKey();
+  const look = room.serverKey ? serverLook(room.serverKey, servers) : null;
   // The room's own connection, which is the one a battle in our own LAN room
   // is on, rather than whichever connection is focused.
   const disconnectRoom = () => disconnect(room.serverKey ?? undefined);
@@ -627,7 +630,9 @@ function BattleRoomPage() {
           room.serverKey,
           connections,
           servers,
+          look?.name,
         )}
+        serverIconUrl={look?.iconUrl}
       />
 
       {/* Above everything else on the page: somebody is sitting on a spinner

@@ -13,6 +13,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const { openUrl } = vi.hoisted(() => ({
   openUrl: vi.fn(async (_url: string) => {}),
 }));
+// The hub's server list is not under test here, and a real read would go out
+// over the network.
+vi.mock("../../hub/lobbyServers", () => ({
+  refreshHubLobbyServers: vi.fn(),
+  useLobbyServerLook: () => (server: { name: string } | undefined) =>
+    server ? { name: server.name, iconUrl: null } : null,
+}));
+
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl }));
 
 const lsBindings = vi.hoisted(() => ({

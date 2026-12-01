@@ -54,6 +54,7 @@ function header(over: {
   selfHost: boolean;
   sharedRoom: DirectRoomStatus | null;
   connectionLabel?: string | null;
+  serverIconUrl?: string | null;
 }) {
   return (
     <BattleRoomHeader
@@ -79,11 +80,30 @@ function header(over: {
       directRoom={over.sharedRoom !== null}
       sharedRoom={over.sharedRoom}
       connectionLabel={over.connectionLabel}
+      serverIconUrl={over.serverIconUrl}
     />
   );
 }
 
 afterEach(cleanup);
+
+describe("the battle room header's server icon (#5581)", () => {
+  const ICON = "https://hub.coilbox.org/assets/lobby-servers/2/icon/abc";
+
+  it("draws the hub's icon for the server the battle is on", () => {
+    render(header({ selfHost: false, sharedRoom: null, serverIconUrl: ICON }));
+
+    expect(screen.getByTestId("lobby-server-icon").getAttribute("src")).toBe(
+      ICON,
+    );
+  });
+
+  it("draws no icon for a server the hub does not list", () => {
+    render(header({ selfHost: false, sharedRoom: null, serverIconUrl: null }));
+
+    expect(screen.queryByTestId("lobby-server-icon")).toBeNull();
+  });
+});
 
 describe("the battle room header", () => {
   it("has a Share button beside Close and Start for the host of a room on this computer", () => {

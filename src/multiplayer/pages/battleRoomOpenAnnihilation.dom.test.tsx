@@ -67,6 +67,9 @@ vi.mock("../store", async (importOriginal) => ({
       : undefined,
   connectionLabelIfSeveral: () => null,
 }));
+vi.mock("../serverLook", () => ({
+  useServerLookForKey: () => () => ({ name: "", iconUrl: null }),
+}));
 vi.mock("@/direct/hostedRoom", () => ({ useHostedRoom: () => null }));
 vi.mock("@/direct/PendingJoins", () => ({
   PendingJoinsPanel: () => null,

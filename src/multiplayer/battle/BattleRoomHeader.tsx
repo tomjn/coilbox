@@ -3,6 +3,7 @@ import { Button } from "@picoframe/frame";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { Eye, Link as LinkIcon, Lock, LogIn, LogOut, Play } from "lucide-react";
 import { useState } from "react";
+import { LobbyServerIcon } from "@/components/LobbyServerIcon";
 import { Badge } from "@/components/ui/badge";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -77,6 +78,7 @@ export function BattleRoomHeader({
   directRoom,
   sharedRoom = null,
   connectionLabel = null,
+  serverIconUrl = null,
 }: {
   battle: Battle;
   myStatus: MemberStatus | undefined;
@@ -120,6 +122,9 @@ export function BattleRoomHeader({
    * only while several connections are live, which is when a player can lose
    * track of which one they are in. */
   connectionLabel?: string | null;
+  /** The hub's icon for this battle's server, drawn before the battle name.
+   * Null for a server the hub does not list, and for a room of our own. */
+  serverIconUrl?: string | null;
 }) {
   const { t } = useLingui();
   const battleId = battle.id;
@@ -243,6 +248,7 @@ export function BattleRoomHeader({
   return (
     <header className="flex items-center justify-between gap-4 border-b border-border p-4">
       <div className="flex min-w-0 flex-1 items-center gap-3">
+        <LobbyServerIcon url={serverIconUrl} className="size-6" />
         <div>
           {connectionLabel && (
             <p className="break-words text-xs text-muted-foreground">

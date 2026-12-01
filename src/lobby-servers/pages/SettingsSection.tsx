@@ -14,6 +14,7 @@ import {
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { CheckField, Field } from "@/components/Field";
 import { HelpPopover } from "@/components/HelpPopover";
+import { LobbyServerIcon } from "@/components/LobbyServerIcon";
 import { OptionSelect } from "@/components/OptionSelect";
 import { SettingList, SettingRow } from "@/components/SettingRow";
 import { SlideDrawer } from "@/components/SlideDrawer";
@@ -21,6 +22,11 @@ import { Switch } from "@/components/ui/switch";
 import { describeError } from "@/i18n/uiError";
 import { identifierFieldProps } from "@/lib/identifierField";
 import { updateStoredSetting } from "@/lib/storedSetting";
+import { useTrustedHubUrl } from "../../hub/config";
+import {
+  refreshHubLobbyServers,
+  useLobbyServerLook,
+} from "../../hub/lobbyServers";
 import {
   AUTO_AWAY_ENABLED_KEY,
   AUTO_AWAY_MINUTES_KEY,
@@ -167,6 +173,12 @@ export default function LobbyServersSettings() {
   const moveServerKeyData = useMoveServerKeyData();
 
   const servers = allServers(customCfg.servers);
+
+  // A server the hub has listed since launch shows its icon once this lands.
+  const hubUrl = useTrustedHubUrl();
+  useEffect(() => {
+    if (hubUrl) void refreshHubLobbyServers(hubUrl);
+  }, [hubUrl]);
 
   // The drawer request effect below runs once, so it reads the logins through
   // this rather than the render it was made in.
@@ -496,6 +508,7 @@ export default function LobbyServersSettings() {
             <ServerListRow
               key={s.id}
               server={s}
+              catalog={servers}
               onOpen={
                 s.builtin
                   ? undefined
@@ -1216,12 +1229,16 @@ function TachyonSignIn({
  */
 function ServerListRow({
   server: s,
+  catalog,
   onOpen,
 }: {
   server: LobbyServer;
+  /** The whole list, so a built-in that shares a hub server with another keeps its own name. */
+  catalog: LobbyServer[];
   onOpen?: () => void;
 }) {
   const { t, i18n } = useLingui();
+  const look = useLobbyServerLook()(s, catalog);
   const notice = serverNotice(i18n, s.notice);
   // `shrink-0` matters: without it a long server name squeezes the badges until
   // their own text wraps mid-word.
@@ -1230,8 +1247,9 @@ function ServerListRow({
   const body = (
     <>
       <div className="flex items-center gap-2">
+        <LobbyServerIcon url={look?.iconUrl} />
         <span className="min-w-0 truncate font-medium">
-          {s.name || s.host || t`New server`}
+          {look?.name || s.host || t`New server`}
         </span>
         {s.tls && <span className={tag}>TLS</span>}
         {s.alpha && (
