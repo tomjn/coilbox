@@ -34,9 +34,19 @@ local END_FRAME = 150
 -- What the synced half spends of team 1's store, to give the shares room.
 local ROOM = 500
 
+-- The analysis run checks that a unit was made and one destroyed.
+local CREATE_FRAME = 5
+local DESTROY_FRAME = 120
+
 if gadgetHandler:IsSyncedCode() then
+	local unitID
+
 	function gadget:GameFrame(frame)
-		if frame == ROOM_FRAME then
+		if frame == CREATE_FRAME then
+			unitID = Spring.CreateUnit(UnitDefs[1].name, 100, Spring.GetGroundHeight(100, 100), 100, "south", 0)
+		elseif frame == DESTROY_FRAME and unitID then
+			Spring.DestroyUnit(unitID, false, true)
+		elseif frame == ROOM_FRAME then
 			Spring.UseTeamResource(1, "metal", ROOM)
 			Spring.UseTeamResource(1, "energy", ROOM)
 			Spring.Echo("FIXTURE created room in team 1's store")

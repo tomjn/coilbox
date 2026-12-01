@@ -82,14 +82,14 @@
 -- out for a gift.
 --
 -- "resource_transfer" is metal or energy one team handed another: a player's
--- share, an AI's share, or a team giving everything away. "team" is the team
--- that received it and "from" the one that gave it. "resource" is "metal" or
--- "energy". "amount" is what moved, to a tenth, which can be less than was
--- asked for when the game cut the share down. "frame" is when it was asked
--- for. The engine's own sharing of a full store among allies is never
--- written, because it asks Lua nothing about it. A game's Lua moving
--- resources when no player asked is written only on engines from before
--- November 2025, which asked about that too.
+-- share, an AI's share, a team giving everything away, or what a game's Lua
+-- sent instead of a share it refused. "team" is the team that received it and
+-- "from" the one that gave it. "resource" is "metal" or "energy". "amount" is
+-- what moved, to a tenth. "frame" is when it was asked for, or for what a
+-- game sent itself, the frame before the one it was seen in. The engine's own
+-- sharing of a full store among allies is never written. What a game sent
+-- itself is written only when, in that stretch, one team sent that resource
+-- and one other team received it.
 --
 -- "unit_def" is one of the engine's unit definitions, one line for each, in id
 -- order, straight after the header. Every "def" on a later line is an "id"
@@ -261,6 +261,7 @@ if gadgetHandler:IsSyncedCode() then
 	local GetUnitIsDead = Spring.GetUnitIsDead
 	local GetTeamResources = Spring.GetTeamResources
 	local GetTeamResourceStats = Spring.GetTeamResourceStats
+	local GetTeamList = Spring.GetTeamList
 	local floor = math.floor
 	local abs = math.abs
 	local min = math.min
@@ -568,41 +569,51 @@ if gadgetHandler:IsSyncedCode() then
 	-- The request being held: { frame, from, to, resource, amount, level, sent }.
 	local asked
 
-	local function sentOf(teamID, resource)
-		local _, _, _, _, sent = GetTeamResourceStats(teamID, resource)
-		return sent or 0
+	-- Each team's sent and received totals as GameFramePost last read them, less
+	-- what has been written since: team -> resource -> { sent, received }. nil
+	-- outside the stretch from GameFramePost to this gadget's next GameFrame.
+	local counted
+	local countedFrame
+
+	local function totalsOf(teamID, resource)
+		local _, _, _, received, sent = GetTeamResourceStats(teamID, resource)
+		return sent or 0, received or 0
+	end
+
+	local function writeTransfer(frame, from, to, resource, moved)
+		send('{"kind":"resource_transfer","frame":' .. number(frame)
+			.. ',"team":' .. number(to)
+			.. ',"from":' .. number(from)
+			.. ',"resource":"' .. resource .. '"'
+			.. ',"amount":' .. amount(moved) .. "}")
 	end
 
 	-- Writes what the held request moved, now that the engine has acted on it.
+	-- Giving everything away counts in no total, so for that the store is read.
 	local function settle()
 		local held = asked
 		if not held then
 			return
 		end
 		asked = nil
-		local moved
-		local sent = sentOf(held.from, held.resource)
+		local sent = totalsOf(held.from, held.resource)
 		if sent > held.sent then
-			moved = sent - held.sent
+			local moved = sent - held.sent
+			writeTransfer(held.frame, held.from, held.to, held.resource, moved)
+			if counted and counted[held.from] and counted[held.to] then
+				counted[held.from][held.resource].sent = counted[held.from][held.resource].sent + moved
+				counted[held.to][held.resource].received = counted[held.to][held.resource].received + moved
+			end
 		elseif (GetTeamResources(held.from, held.resource) or held.level) <= held.level - held.amount then
-			moved = held.amount
-		end
-		if moved then
-			send('{"kind":"resource_transfer","frame":' .. number(held.frame)
-				.. ',"team":' .. number(held.to)
-				.. ',"from":' .. number(held.from)
-				.. ',"resource":"' .. held.resource .. '"'
-				.. ',"amount":' .. amount(moved) .. "}")
+			writeTransfer(held.frame, held.from, held.to, held.resource, held.amount)
 		end
 	end
 
-	-- Never refuses. The engine asks before it moves resources for a share
-	-- order, an AI's share or a team giving everything away. It is a question,
-	-- so nothing has moved yet, and a game's gadget may still refuse: the
-	-- handler asks the highest layer first, which is this one. Splinter Faction
-	-- refuses a share larger than the receiver has room for and sends the
-	-- smaller amount itself with ShareTeamResource. So the request is
-	-- held, and settled the next time the engine calls the logger.
+	-- Asked last, by the handlers of the games this was tried on, so once it is
+	-- asked nothing refuses. The engine asks before it moves resources for a
+	-- share order, an AI's share or a team giving everything away, so the
+	-- request is held and settled the next time the engine calls the logger,
+	-- when what moved can be read. Never refuses.
 	function gadget:AllowResourceTransfer(oldTeam, newTeam, resourceType, resourceAmount)
 		settle()
 		local resource = RESOURCE_NAMES[tostring(resourceType):sub(1, 1)]
@@ -614,10 +625,58 @@ if gadgetHandler:IsSyncedCode() then
 				resource = resource,
 				amount = resourceAmount,
 				level = GetTeamResources(oldTeam, resource) or 0,
-				sent = sentOf(oldTeam, resource),
+				sent = (totalsOf(oldTeam, resource)),
 			}
 		end
 		return true
+	end
+
+	-- What moved with nobody asked. A game that refuses a share can send part
+	-- of it itself, as Splinter Faction does when the receiver has no room for
+	-- it all, and from November 2025 the engine asks nothing about that. So
+	-- the totals are read when a frame ends and again when the next one starts
+	-- here. Between the two the engine has shared no full store among allies,
+	-- which it does in the frame. When one team sent a resource and one other
+	-- team received it, that is a line. Anything else cannot be paired and is
+	-- not written. An engine from before February 2024 has no GameFramePost,
+	-- and asked about the game's own sends too.
+	local function unasked()
+		if not counted then
+			return
+		end
+		for _, resource in ipairs({ "metal", "energy" }) do
+			local from, to, moved
+			local senders, receivers = 0, 0
+			for _, teamID in ipairs(GetTeamList()) do
+				local before = counted[teamID] and counted[teamID][resource]
+				if before then
+					local sent, received = totalsOf(teamID, resource)
+					if amount(sent - before.sent) ~= "0" and sent > before.sent then
+						from, moved, senders = teamID, sent - before.sent, senders + 1
+					end
+					if amount(received - before.received) ~= "0" and received > before.received then
+						to, receivers = teamID, receivers + 1
+					end
+				end
+			end
+			if senders == 1 and receivers == 1 and from ~= to then
+				writeTransfer(countedFrame, from, to, resource, moved)
+			end
+		end
+		counted = nil
+	end
+
+	function gadget:GameFramePost(frame)
+		settle()
+		counted = {}
+		countedFrame = frame
+		for _, teamID in ipairs(GetTeamList()) do
+			counted[teamID] = {}
+			for _, resource in ipairs({ "metal", "energy" }) do
+				local sent, received = totalsOf(teamID, resource)
+				counted[teamID][resource] = { sent = sent, received = received }
+			end
+		end
 	end
 
 	-- The engine calls UnitTaken before a unit changes team and UnitGiven after,
@@ -644,6 +703,7 @@ if gadgetHandler:IsSyncedCode() then
 
 	function gadget:GameFrame(frame)
 		settle()
+		unasked()
 		for index = 1, #dying do
 			writeTally(dying[index])
 		end

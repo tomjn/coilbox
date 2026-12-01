@@ -194,9 +194,10 @@ function M.newEngine(options)
 			return engine.resource(teamID, resource).level, 0, 0, 0, 0, 0, 0, 0, 0
 		end,
 		-- used, produced, excess, received and sent so far, in the engine's
-		-- order. Only the amount sent is kept here.
+		-- order. Only the amounts received and sent are kept here.
 		GetTeamResourceStats = function(teamID, resource)
-			return 0, 0, 0, 0, engine.resource(teamID, resource).sent
+			local held = engine.resource(teamID, resource)
+			return 0, 0, 0, held.received, held.sent
 		end,
 		-- One argument answers how many samples a team has, two answer the
 		-- sample at that index in a list, the way the engine's own does. The
@@ -351,34 +352,39 @@ function M.newEngine(options)
 		engine.synced:UnitGiven(unitID, unit.defID, newTeam, oldTeam)
 	end
 
-	-- team -> resource name -> { level, sent }, each starting at 1000 and 0.
+	-- team -> resource name -> { level, sent, received }, starting at 1000, 0 and 0.
 	engine.resources = {}
 	function engine.resource(teamID, resource)
 		local name = resource:sub(1, 1) == "m" and "metal" or "energy"
 		engine.resources[teamID] = engine.resources[teamID] or {}
 		local held = engine.resources[teamID][name]
 		if not held then
-			held = { level = 1000, sent = 0 }
+			held = { level = 1000, sent = 0, received = 0 }
 			engine.resources[teamID][name] = held
 		end
 		return held
 	end
 
-	--- Ask the logger about moving `amount` of `letter` ("m" or "e") from one
-	-- team to another, the way the engine does, then do what `outcome` says:
-	-- "allowed" moves it and counts it as sent, as a share order does.
-	-- "everything" moves it and counts nothing, as giving everything away does.
-	-- "refused" moves nothing. A number is a game that refused and sent that
-	-- much itself with Spring.ShareTeamResource. Returns what the logger answered.
+	--- Move `amount` of `letter` ("m" or "e") from one team to another the way
+	-- `outcome` says. "allowed" asks the logger and moves it, counting it as
+	-- sent and received, as a share order does. "everything" asks and moves it
+	-- counting nothing, as giving everything away does. "refused" is a game's
+	-- gadget refusing it, and a handler asks the logger last, so the logger is
+	-- never asked. A number is a game that refused and sent that much itself
+	-- with Spring.ShareTeamResource, which asks nobody. Returns what the logger
+	-- answered, if it was asked.
 	function engine.share(from, to, letter, amount, outcome)
-		local answer = engine.synced:AllowResourceTransfer(from, to, letter, amount)
-		local held = engine.resource(from, letter)
-		if outcome == "allowed" then
-			held.level, held.sent = held.level - amount, held.sent + amount
+		local answer
+		if outcome == "allowed" or outcome == "everything" then
+			answer = engine.synced:AllowResourceTransfer(from, to, letter, amount)
+		end
+		local held, got = engine.resource(from, letter), engine.resource(to, letter)
+		local moved = outcome == "allowed" and amount or type(outcome) == "number" and outcome or nil
+		if moved then
+			held.level, held.sent = held.level - moved, held.sent + moved
+			got.level, got.received = got.level + moved, got.received + moved
 		elseif outcome == "everything" then
-			held.level = held.level - amount
-		elseif type(outcome) == "number" then
-			held.level, held.sent = held.level - outcome, held.sent + outcome
+			held.level, got.level = held.level - amount, got.level + amount
 		end
 		return answer
 	end
@@ -397,11 +403,13 @@ function M.newEngine(options)
 			attackerID, attacker and attacker.defID, attacker and attacker.team)
 	end
 
-	--- Simulate every frame up to and including `frame`.
+	--- Simulate every frame up to and including `frame`. GameFramePost is the
+	-- last thing the engine calls in a frame.
 	function engine.runTo(frame)
 		while engine.frame < frame do
 			engine.frame = engine.frame + 1
 			engine.synced:GameFrame(engine.frame)
+			engine.synced:GameFramePost(engine.frame)
 		end
 	end
 

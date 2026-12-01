@@ -348,11 +348,42 @@ end
 
 do
 	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2 })
+	engine.runTo(5)
+	engine.share(0, 1, "m", 900, 120)
+	engine.runTo(6)
+	local moved = ofKind(engine, "resource_transfer")
+	check("what a game sent itself instead of a share it refused is written as what moved",
+		#moved == 1 and moved[1].amount == 120 and moved[1].team == 1 and moved[1].from == 0
+			and moved[1].resource == "metal",
+		#moved .. " lines")
+	check("on the frame before the one it was seen in", moved[1] and moved[1].frame == 5)
+end
+
+do
+	local engine = newEngine({ teams = { 0, 1, 3 }, gaiaTeam = 2 })
+	engine.runTo(5)
+	engine.share(0, 1, "m", 900, 120)
+	engine.share(3, 1, "m", 900, 60)
+	engine.runTo(6)
+	check("two teams sending to one in the same stretch cannot be paired and are not written",
+		#ofKind(engine, "resource_transfer") == 0)
+
+	engine.share(0, 1, "e", 50, "allowed")
+	engine.share(3, 1, "e", 900, 40)
+	engine.runTo(7)
+	local moved = ofKind(engine, "resource_transfer")
+	check("a share the logger was asked about is not counted again when pairing what a game sent itself",
+		#moved == 2 and moved[1].from == 0 and moved[1].amount == 50
+			and moved[2].from == 3 and moved[2].amount == 40,
+		#moved .. " lines")
+end
+
+do
+	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2 })
 	engine.share(0, 1, "m", 900, 120)
 	engine.runTo(1)
-	local moved = ofKind(engine, "resource_transfer")
-	check("a share a game cut down is written as what moved",
-		#moved == 1 and moved[1].amount == 120 and moved[1].team == 1 and moved[1].from == 0)
+	check("before any frame has ended there is nothing to read what a game sent against",
+		#ofKind(engine, "resource_transfer") == 0)
 end
 
 do
