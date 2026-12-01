@@ -16429,6 +16429,14 @@ msgstr "Навколо юніта"
 msgid "Cities (roads across generated land)"
 msgstr "Міста (дороги через згенерований суходіл)"
 
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Claim my hub player page"
+msgstr ""
+
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Claimed. This is your hub page."
+msgstr ""
+
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Class"
@@ -37848,6 +37856,10 @@ msgstr "Відкрити мапу \"{id}\"."
 msgid "Open the original replay"
 msgstr "Відкрити оригінальний повтор"
 
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Open the page and its privacy settings"
+msgstr ""
+
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #, fuzzy
 msgid "Open the panel with the <0>coilbox_blueprints</0> action: bind a key to it, or type <1>/coilbox_blueprints</1> in the console. Turn a blueprint with [ and ], place it with a click, and put it down with right click or escape."
@@ -50977,6 +50989,10 @@ msgstr "Хаб не зміг це опублікувати."
 msgid "The hub could not read the replay file. It may be damaged or too large."
 msgstr ""
 
+#: src/hub/playerClaim.ts
+msgid "The hub could not take the claim."
+msgstr ""
+
 #: src/hub/replayExtras/messages.ts
 msgid "The hub did not accept your sign-in. Sign in again and try once more."
 msgstr ""
@@ -51128,6 +51144,7 @@ msgid "The hub now has every unit in your games."
 msgstr "Тепер хаб має кожен юніт у ваших іграх."
 
 #: src/hub/api.ts
+#: src/hub/playerClaim.ts
 #: src/hub/publish.ts
 #: src/hub/widgetListing.ts
 #, fuzzy
@@ -51193,6 +51210,7 @@ msgstr ""
 msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr "Хаб не прийме це в поточному вигляді, тож повторна спроба не допоможе."
 
+#: src/hub/playerClaim.ts
 #: src/hub/publish.ts
 #: src/hub/widgetListing.ts
 #, fuzzy
@@ -57699,6 +57717,10 @@ msgstr "Чекати на них"
 #, fuzzy
 msgid "Waiting"
 msgstr "Очікування"
+
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Waiting for a moderator to approve this claim."
+msgstr ""
 
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx

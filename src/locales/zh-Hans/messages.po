@@ -16429,6 +16429,14 @@ msgstr "绕单位盘旋"
 msgid "Cities (roads across generated land)"
 msgstr "城市（道路横贯生成的陆地）"
 
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Claim my hub player page"
+msgstr ""
+
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Claimed. This is your hub page."
+msgstr ""
+
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Class"
@@ -37848,6 +37856,10 @@ msgstr "打开地图 \"{id}\"。"
 msgid "Open the original replay"
 msgstr "打开原始回放"
 
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Open the page and its privacy settings"
+msgstr ""
+
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #, fuzzy
 msgid "Open the panel with the <0>coilbox_blueprints</0> action: bind a key to it, or type <1>/coilbox_blueprints</1> in the console. Turn a blueprint with [ and ], place it with a click, and put it down with right click or escape."
@@ -50977,6 +50989,10 @@ msgstr "中心无法发布它。"
 msgid "The hub could not read the replay file. It may be damaged or too large."
 msgstr ""
 
+#: src/hub/playerClaim.ts
+msgid "The hub could not take the claim."
+msgstr ""
+
 #: src/hub/replayExtras/messages.ts
 msgid "The hub did not accept your sign-in. Sign in again and try once more."
 msgstr ""
@@ -51128,6 +51144,7 @@ msgid "The hub now has every unit in your games."
 msgstr "中心现在已有你的游戏中的所有单位。"
 
 #: src/hub/api.ts
+#: src/hub/playerClaim.ts
 #: src/hub/publish.ts
 #: src/hub/widgetListing.ts
 #, fuzzy
@@ -51193,6 +51210,7 @@ msgstr ""
 msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr "按目前的状态中心不会接受它，所以重试也没有用。"
 
+#: src/hub/playerClaim.ts
 #: src/hub/publish.ts
 #: src/hub/widgetListing.ts
 #, fuzzy
@@ -57699,6 +57717,10 @@ msgstr "等待他们"
 #, fuzzy
 msgid "Waiting"
 msgstr "等待中"
+
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Waiting for a moderator to approve this claim."
+msgstr ""
 
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx

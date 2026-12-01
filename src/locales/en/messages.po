@@ -13423,6 +13423,14 @@ msgstr "Circling the unit"
 msgid "Cities (roads across generated land)"
 msgstr "Cities (roads across generated land)"
 
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Claim my hub player page"
+msgstr "Claim my hub player page"
+
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Claimed. This is your hub page."
+msgstr "Claimed. This is your hub page."
+
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Class"
 msgstr "Class"
@@ -30928,6 +30936,10 @@ msgstr "Open the map \"{id}\"."
 msgid "Open the original replay"
 msgstr "Open the original replay"
 
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Open the page and its privacy settings"
+msgstr "Open the page and its privacy settings"
+
 #: src/blueprint/pages/components/WidgetPanel.tsx
 msgid "Open the panel with the <0>coilbox_blueprints</0> action: bind a key to it, or type <1>/coilbox_blueprints</1> in the console. Turn a blueprint with [ and ], place it with a click, and put it down with right click or escape."
 msgstr "Open the panel with the <0>coilbox_blueprints</0> action: bind a key to it, or type <1>/coilbox_blueprints</1> in the console. Turn a blueprint with [ and ], place it with a click, and put it down with right click or escape."
@@ -41648,6 +41660,10 @@ msgstr "The hub could not publish it."
 msgid "The hub could not read the replay file. It may be damaged or too large."
 msgstr "The hub could not read the replay file. It may be damaged or too large."
 
+#: src/hub/playerClaim.ts
+msgid "The hub could not take the claim."
+msgstr "The hub could not take the claim."
+
 #: src/hub/replayExtras/messages.ts
 msgid "The hub did not accept your sign-in. Sign in again and try once more."
 msgstr "The hub did not accept your sign-in. Sign in again and try once more."
@@ -41782,6 +41798,7 @@ msgid "The hub now has every unit in your games."
 msgstr "The hub now has every unit in your games."
 
 #: src/hub/api.ts
+#: src/hub/playerClaim.ts
 #: src/hub/publish.ts
 #: src/hub/widgetListing.ts
 msgid "The hub refused that request (HTTP {status})."
@@ -41837,6 +41854,7 @@ msgstr "The hub stopped listing the replay before it checked the analysis."
 msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr "The hub will not accept it as it stands, so trying again will not help."
 
+#: src/hub/playerClaim.ts
 #: src/hub/publish.ts
 #: src/hub/widgetListing.ts
 msgid "The hub would not accept your sign-in. Sign out and back in under Settings > Coilbox hub, then try again."
@@ -47131,6 +47149,10 @@ msgstr "Wait for them"
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Waiting"
 msgstr "Waiting"
+
+#: src/lobby-servers/pages/components/ClaimHubPage.tsx
+msgid "Waiting for a moderator to approve this claim."
+msgstr "Waiting for a moderator to approve this claim."
 
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
