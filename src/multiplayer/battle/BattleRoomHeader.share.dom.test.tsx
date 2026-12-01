@@ -31,6 +31,12 @@ vi.mock("@/direct/reachability", async (importOriginal) => ({
 
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));
 
+// The icon is fetched through the Rust image proxy, which is not under test.
+vi.mock("@/content/branding", () => ({
+  useCachedImage: (urls?: string[]) =>
+    urls?.length ? `cache://${urls[0]}` : undefined,
+}));
+
 const battle = {
   id: 1,
   title: "alice's room",
@@ -94,7 +100,7 @@ describe("the battle room header's server icon (#5581)", () => {
     render(header({ selfHost: false, sharedRoom: null, serverIconUrl: ICON }));
 
     expect(screen.getByTestId("lobby-server-icon").getAttribute("src")).toBe(
-      ICON,
+      `cache://${ICON}`,
     );
   });
 

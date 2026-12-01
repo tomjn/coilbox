@@ -93,10 +93,10 @@ describe("lobbyServerLook", () => {
     );
   });
 
-  it("names a built-in the hub's way once the other entry is out of the list", () => {
+  it("keeps the same name when a profile leaves the other entry out of the catalog", () => {
     const narrowed = catalog.filter((s) => s.id !== "bar-tachyon");
     expect(lobbyServerLook(bar("bar-ssl"), narrowed, hub, HUB).name).toBe(
-      "BAR on the hub",
+      "Beyond All Reason",
     );
   });
 

@@ -202,10 +202,11 @@ export interface LobbyServerLook {
  *
  * The icon is the hub's, and only when its address passes `hubIconUrl`. The name
  * is the hub's only for a built-in entry, and only when it differs and no other
- * entry in `catalog` is the same hub server. A custom server keeps the name its
- * player gave it. Beyond All Reason's two built-in entries are one hub server,
- * and they stay "Beyond All Reason" and "Beyond All Reason (Tachyon)" so a list
- * showing both can still tell them apart.
+ * built-in or `catalog` entry is the same hub server. A custom server keeps the
+ * name its player gave it. Beyond All Reason's two built-in entries are one hub
+ * server, and they stay "Beyond All Reason" and "Beyond All Reason (Tachyon)" so
+ * a list showing both can still tell them apart, whether or not a profile hides
+ * the Tachyon one.
  */
 export function lobbyServerLook(
   server: LobbyServer,
@@ -216,7 +217,9 @@ export function lobbyServerLook(
   const match = matchHubLobbyServer(hubServers, server);
   if (!match || !hubUrl) return { name: server.name, iconUrl: null };
   const builtin = BUILTIN_SERVERS.some((b) => b.id === server.id);
-  const alone = !catalog.some(
+  // Every built-in counts, not only the ones `catalog` shows, so a profile that
+  // hides one entry does not change the name the others take.
+  const alone = ![...BUILTIN_SERVERS, ...catalog].some(
     (other) =>
       other.id !== server.id && matchHubLobbyServer([match], other) != null,
   );

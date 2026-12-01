@@ -26,6 +26,12 @@ vi.mock("@picoframe/frame", () => ({
   ],
 }));
 
+// The icon is fetched through the Rust image proxy, which is not under test.
+vi.mock("@/content/branding", () => ({
+  useCachedImage: (urls?: string[]) =>
+    urls?.length ? `cache://${urls[0]}` : undefined,
+}));
+
 vi.mock("../../notify/notify", () => ({ notify: async () => {} }));
 
 vi.mock("../bindings", () => ({
@@ -226,7 +232,9 @@ describe("ConversationSidebar: the hub's lobby server icons (#5581)", () => {
     renderSidebar();
 
     const first = screen.getByText("AF on Beyond All Reason");
-    expect(first.querySelector("img")?.getAttribute("src")).toBe(ICON);
+    expect(first.querySelector("img")?.getAttribute("src")).toBe(
+      `cache://${ICON}`,
+    );
     const second = screen.getByText("Zeta on Tech Annihilation");
     expect(second.querySelector("img")).toBeNull();
   });
@@ -252,7 +260,7 @@ describe("ConversationSidebar: the hub's lobby server icons (#5581)", () => {
 
     const label = screen.getByText("Beyond All Reason");
     expect(label.parentElement?.querySelector("img")?.getAttribute("src")).toBe(
-      ICON,
+      `cache://${ICON}`,
     );
   });
 });

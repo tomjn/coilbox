@@ -83,7 +83,10 @@ vi.mock("@/direct/room", async (importOriginal) => ({
 }));
 vi.mock("@/direct/stopRoom", () => ({ stopHostedRoom: vi.fn() }));
 vi.mock("@/factions/logos", () => ({ useFactionLogos: () => ({}) }));
-vi.mock("@/content/branding", () => ({ useBrandingEntry: () => undefined }));
+vi.mock("@/content/branding", () => ({
+  useBrandingEntry: () => undefined,
+  useCachedImage: () => undefined,
+}));
 vi.mock("@/play/config", () => ({
   useSkirmishAis: () => ({ ais: [], loaded: true }),
 }));

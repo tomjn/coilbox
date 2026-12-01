@@ -23,6 +23,12 @@ vi.mock("../../hub/assets/tier", () => ({
   assetCdnBase: () => "https://assets.example/coilbox-assets/",
 }));
 
+// The icon is fetched through the Rust image proxy, which is not under test.
+vi.mock("@/content/branding", () => ({
+  useCachedImage: (urls?: string[]) =>
+    urls?.length ? `cache://${urls[0]}` : undefined,
+}));
+
 vi.mock("../bindings", () => ({
   lsGetCredential: vi.fn(async () => ({ secret: null })),
   lsStoreCredential: vi.fn(async () => ({})),
@@ -129,9 +135,9 @@ it("shows the hub's icon beside a built-in and a custom server the hub lists", a
 
   expect(await screen.findByText("Beyond All Reason")).toBeTruthy();
   await vi.waitFor(() =>
-    expect(iconIn(rowOf("Beyond All Reason"))).toBe(BAR_ICON),
+    expect(iconIn(rowOf("Beyond All Reason"))).toBe(`cache://${BAR_ICON}`),
   );
-  expect(iconIn(rowOf("My own name"))).toBe(MINE_ICON);
+  expect(iconIn(rowOf("My own name"))).toBe(`cache://${MINE_ICON}`);
 });
 
 it("names a built-in the hub's way, and keeps a custom server's own name", async () => {
