@@ -202,6 +202,24 @@ describe("claiming", () => {
     ).toBeNull();
   });
 
+  it("forgets a result when the login becomes a different account", async () => {
+    hub.answer = { status: 200, body: { state: "claimed", page: PAGE } };
+    const view = show();
+    fireEvent.click(await screen.findByRole("button", { name: CLAIM }));
+    await screen.findByText("Claimed. This is your hub page.");
+
+    lobby.connection = connected({}, "4002");
+    view.rerender(<ClaimHubPage serverKey={KEY} />);
+
+    expect(await screen.findByRole("button", { name: CLAIM })).toBeTruthy();
+    expect(screen.queryByText("Claimed. This is your hub page.")).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: "Open the page and its privacy settings",
+      }),
+    ).toBeNull();
+  });
+
   it("does not open a page that is not on the hub", async () => {
     hub.answer = {
       status: 200,

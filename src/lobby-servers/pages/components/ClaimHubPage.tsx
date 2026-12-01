@@ -35,6 +35,9 @@ export function ClaimHubPage({ serverKey }: { serverKey: string }) {
   }
   return (
     <ClaimControl
+      // A different hub, server or account is a different claim, so an earlier
+      // result must not carry over to it.
+      key={`${hubUrl}|${lobby.host}:${lobby.port}|${account}`}
       hubUrl={hubUrl}
       claim={{ host: lobby.host, port: lobby.port, account }}
     />
