@@ -51,5 +51,5 @@ export async function tagAndIngestFreshReplay(
     provenance,
     setProvenance,
   );
-  await ingestFinishedReplay(target, replay);
+  await ingestFinishedReplay(target, replay, provenance.lobbyServer);
 }

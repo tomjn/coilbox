@@ -523,7 +523,10 @@ async fn hub_archive_upload_start<R: Runtime>(
 /// one a press of the replay's send button opened. Without one the switch that
 /// sends finished matches has to be on. The upload is followed as an archive's
 /// is, through `hub_archive_upload_list` and its event, with `kind` `replay`.
+/// `lobby_host` and `lobby_port` are the lobby server the match was played on,
+/// sent only together, and only for a match Coilbox saw finish (issue #5576).
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn hub_replay_upload_start<R: Runtime>(
     app: AppHandle<R>,
     hub_url: String,
@@ -532,6 +535,8 @@ async fn hub_replay_upload_start<R: Runtime>(
     name: String,
     summary: Value,
     grant: Option<String>,
+    lobby_host: Option<String>,
+    lobby_port: Option<u16>,
 ) -> CliResult {
     let consent = match consent::AssetUploadConsent::check_replay(&app, grant.as_deref()) {
         Ok(consent) => consent,
@@ -540,6 +545,10 @@ async fn hub_replay_upload_start<R: Runtime>(
     if !hub_game_id(&game_id) {
         return CliResult::err(NO_GAME_ID);
     }
+    let (lobby_host, lobby_port) = match (lobby_host, lobby_port) {
+        (Some(host), Some(port)) if !host.is_empty() && port > 0 => (Some(host), Some(port)),
+        _ => (None, None),
+    };
     let file = std::path::PathBuf::from(&path);
     let read = file.clone();
     let hashed = tauri::async_runtime::spawn_blocking(move || uploads::hash_file(&read)).await;
@@ -554,6 +563,8 @@ async fn hub_replay_upload_start<R: Runtime>(
         size,
         name,
         summary,
+        lobby_host,
+        lobby_port,
     };
     match uploads::begin_replay(app, hub_url, file, request, &consent) {
         Ok(state) => CliResult::ok(json!({ "upload": state })),

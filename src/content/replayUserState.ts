@@ -44,6 +44,17 @@ export interface ReplayProvenance {
   /** Refight: the filename of the replay the setup was refought from, so the
    * new replay's detail page can link back to it. */
   sourceReplayFilename?: string;
+  /** Multiplayer: the lobby server Coilbox was connected to as the match
+   * finished, sent to the hub with the replay (issue #5576). Absent for a
+   * room this client hosted or joined directly. */
+  lobbyServer?: ReplayLobbyServer;
+}
+
+/** A lobby server's address. The host is as it was dialled, without the
+ * brackets an IPv6 address is shown in. */
+export interface ReplayLobbyServer {
+  host: string;
+  port: number;
 }
 
 /**

@@ -39,3 +39,19 @@ export function addressOfKey(serverKey: string): string {
   if (colon < 0) return address;
   return `${bracketedHost(address.slice(0, colon))}${address.slice(colon)}`;
 }
+
+/**
+ * The lobby server a connection key (`username@host:port`) names, with the
+ * host as it was saved or typed and any IPv6 brackets taken off, or null for a
+ * key with no port. Pure.
+ */
+export function lobbyServerOfKey(
+  serverKey: string,
+): { host: string; port: number } | null {
+  const address = serverKey.slice(serverKey.lastIndexOf("@") + 1);
+  const colon = address.lastIndexOf(":");
+  if (colon <= 0) return null;
+  const port = Number(address.slice(colon + 1));
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+  return { host: dialHost(address.slice(0, colon)), port };
+}

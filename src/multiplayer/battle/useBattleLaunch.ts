@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import { loadReplays } from "@/content/replayList";
 import { useReplayUserState } from "@/content/replayUserState";
 import { describeError } from "@/i18n/uiError";
+import { lobbyServerOfKey } from "@/lobby-servers/hostForms";
 import { notify } from "@/notify/notify";
 import type { BattleConfig } from "@/play/bindings";
 import type { PlayTarget } from "@/play/config";
@@ -117,12 +118,17 @@ async function vetHostAddress(
  * and start the next while our engine is still loading the first, so the
  * battle engine we already have up is stopped and the new one launched in its
  * place, as Chobby does. Any other kind of run still refuses the launch.
+ *
+ * `directRoom` is a room this client hosted or joined rather than a lobby
+ * server. Any other match's replay is tagged with the lobby server it was
+ * played on, which goes to the hub with it (issue #5576).
  */
 export function useBattleLaunch(
   serverKey: string | null,
   target: PlayTarget | null,
   host = false,
   blocked: string | null = null,
+  directRoom = false,
 ) {
   const { running, kind, launch, cancel } = usePlay();
   const { setProvenance } = useReplayUserState();
@@ -218,10 +224,13 @@ export function useBattleLaunch(
           setError(t`Engine exited with code ${code}.`);
         }
         if (beforePaths && res.exitCode !== null) {
+          const lobbyServer = directRoom ? null : lobbyServerOfKey(serverKey);
           tagAndIngestFreshReplay(
             target,
             beforePaths,
-            { mode: "multiplayer" },
+            lobbyServer
+              ? { mode: "multiplayer", lobbyServer }
+              : { mode: "multiplayer" },
             setProvenance,
           );
         }
@@ -229,7 +238,16 @@ export function useBattleLaunch(
         if (current()) setError(describeError(e));
       }
     },
-    [serverKey, target, host, blocked, launch, cancel, setProvenance],
+    [
+      serverKey,
+      target,
+      host,
+      blocked,
+      directRoom,
+      launch,
+      cancel,
+      setProvenance,
+    ],
   );
 
   return { running, error, launch: doLaunch };

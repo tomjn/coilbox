@@ -342,7 +342,11 @@ export default function ReplayDetailPage() {
               {/* The raw read, whose sides are the start script's: the hub
                * checks the summary against the file. */}
               {decoded.info && (
-                <SendReplayToHub info={decoded.info} replayPath={replay.path} />
+                <SendReplayToHub
+                  info={decoded.info}
+                  replayPath={replay.path}
+                  lobbyServer={provenance?.lobbyServer}
+                />
               )}
               {decoded.info && <SendReplayExtrasToHub info={decoded.info} />}
               {info && (

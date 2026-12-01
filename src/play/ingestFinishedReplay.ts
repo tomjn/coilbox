@@ -4,6 +4,7 @@ import {
   type ReplayFile,
   STATS_UPDATED_EVENT,
 } from "../content/bindings";
+import type { ReplayLobbyServer } from "../content/replayUserState";
 import { queueFinishedReplay } from "../hub/replaySend/queue";
 
 /** Replays already ingested (or being ingested) this session, by path. */
@@ -24,7 +25,8 @@ export function forgetIngestedReplays(): void {
  * changed the store.
  *
  * It also queues the replay for the hub, when the player has asked for that
- * (`../hub/replaySend/queue.ts`).
+ * (`../hub/replaySend/queue.ts`), with the lobby server the match was played
+ * on when there was one.
  *
  * Call it after the caller has what it needs from the replay. It never throws.
  * A failure leaves the replay for the next stats page open to pick up.
@@ -32,10 +34,11 @@ export function forgetIngestedReplays(): void {
 export async function ingestFinishedReplay(
   target: { dataDir: string; enginePath: string },
   replay: ReplayFile | null,
+  lobbyServer?: ReplayLobbyServer,
 ): Promise<void> {
   if (!replay || seen.has(replay.path)) return;
   seen.add(replay.path);
-  queueFinishedReplay(target, replay);
+  queueFinishedReplay(target, { path: replay.path, lobbyServer });
   try {
     const { summary } = await contentStatsIngest({
       roots: [target.dataDir],

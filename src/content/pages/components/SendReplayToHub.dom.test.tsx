@@ -329,6 +329,29 @@ describe("send to hub on a replay's page", () => {
     await waitFor(() => expect(ended).toHaveBeenCalledWith("grant-1"));
   });
 
+  it("sends the lobby server the match was played on, when it is known", async () => {
+    const lobbyServer = { host: "server4.beyondallreason.info", port: 8200 };
+    render(
+      <SendReplayToHub
+        info={INFO}
+        replayPath={PATH}
+        lobbyServer={lobbyServer}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Send to hub/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Send" }));
+    await waitFor(() => expect(started).toHaveBeenCalled());
+    expect(started.mock.calls[0][6]).toEqual(lobbyServer);
+  });
+
+  it("sends no lobby server for a replay Coilbox did not see finish", async () => {
+    render(<SendReplayToHub info={INFO} replayPath={PATH} />);
+    fireEvent.click(screen.getByRole("button", { name: /Send to hub/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Send" }));
+    await waitFor(() => expect(started).toHaveBeenCalled());
+    expect(started.mock.calls[0][6]).toBeUndefined();
+  });
+
   it("sends the faction picked in the match", async () => {
     render(<SendReplayToHub info={PICKED} replayPath={PATH} />);
     fireEvent.click(screen.getByRole("button", { name: /Send to hub/ }));

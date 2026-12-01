@@ -807,7 +807,23 @@ fn replay_request(size: u64) -> ReplayRequest {
         size,
         name: "Alice".into(),
         summary: json!({ "v": 1, "players": [{ "name": "Alice" }] }),
+        lobby_host: None,
+        lobby_port: None,
     }
+}
+
+#[test]
+fn a_replay_names_the_lobby_server_it_was_played_on_when_there_is_one() {
+    let mut request = replay_request(10);
+    let bare: Value = serde_json::from_str(&Sending::Replay(&request).body().unwrap()).unwrap();
+    assert!(bare.get("lobby_host").is_none());
+    assert!(bare.get("lobby_port").is_none());
+
+    request.lobby_host = Some("server4.beyondallreason.info".into());
+    request.lobby_port = Some(8200);
+    let sent: Value = serde_json::from_str(&Sending::Replay(&request).body().unwrap()).unwrap();
+    assert_eq!(sent["lobby_host"], "server4.beyondallreason.info");
+    assert_eq!(sent["lobby_port"], 8200);
 }
 
 fn listed(url: &str) -> Option<(u16, Value)> {

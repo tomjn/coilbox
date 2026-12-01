@@ -140,6 +140,17 @@ describe("ingestFinishedReplay", () => {
     ingest.mockRejectedValue(new Error("boom"));
     const r = replay("/data/demos/a.sdfz");
     await ingestFinishedReplay(target, r);
-    expect(queued).toHaveBeenCalledWith(target, r);
+    expect(queued).toHaveBeenCalledWith(target, {
+      path: r.path,
+      lobbyServer: undefined,
+    });
+  });
+
+  it("offers it with the lobby server the match was played on", async () => {
+    ingest.mockResolvedValue({ summary: summary(), records: [] });
+    const r = replay("/data/demos/a.sdfz");
+    const lobbyServer = { host: "server4.beyondallreason.info", port: 8200 };
+    await ingestFinishedReplay(target, r, lobbyServer);
+    expect(queued).toHaveBeenCalledWith(target, { path: r.path, lobbyServer });
   });
 });

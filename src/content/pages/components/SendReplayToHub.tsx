@@ -40,6 +40,7 @@ import type { DemoInfo } from "../../bindings";
 import { hubPickUnitIds } from "../../hubPlayedFactions";
 import { signedInLobbyNames, userNameInReplay } from "../../replayHubName";
 import { buildReplaySummary } from "../../replaySummary";
+import type { ReplayLobbyServer } from "../../replayUserState";
 import { useMatchStats } from "../../useMatchStats";
 import { useReplayBuildOrders } from "../../useReplayBuildOrders";
 import { useRecordedGameSides } from "../../useReplayFactions";
@@ -67,9 +68,13 @@ const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
 export function SendReplayToHub({
   info,
   replayPath,
+  lobbyServer,
 }: {
   info: DemoInfo;
   replayPath: string;
+  /** The lobby server the match was played on, known only for a match
+   * Coilbox saw finish (issue #5576). */
+  lobbyServer?: ReplayLobbyServer;
 }) {
   const { t } = useLingui();
   const hubUrl = useHubUrl();
@@ -260,6 +265,7 @@ export function SendReplayToHub({
         name,
         made.summary,
         grant,
+        lobbyServer,
       );
       rememberUpload(state, { kind: "replay", label, gameId });
       setOpen(false);

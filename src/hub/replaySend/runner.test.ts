@@ -213,12 +213,14 @@ describe("sending finished matches", () => {
     finish();
     await runDueReplaySends(context());
     expect(started).toHaveBeenCalledTimes(1);
-    const [hub, path, gameId, name, summary, grant] = started.mock.calls[0];
-    expect([hub, path, gameId, name, grant]).toEqual([
+    const [hub, path, gameId, name, summary, grant, lobby] =
+      started.mock.calls[0];
+    expect([hub, path, gameId, name, grant, lobby]).toEqual([
       "https://hub.test",
       PATH,
       GAME_ID,
       "Alice",
+      undefined,
       undefined,
     ]);
     expect(summary).toMatchObject({
@@ -231,6 +233,14 @@ describe("sending finished matches", () => {
     });
     expect(readReplaySendQueue()).toEqual([]);
     expect(notified).not.toHaveBeenCalled();
+  });
+
+  it("sends the lobby server the match was played on", async () => {
+    listed();
+    const lobbyServer = { host: "server4.beyondallreason.info", port: 8200 };
+    queueFinishedReplay(TARGET, { path: PATH, lobbyServer }, now);
+    await runDueReplaySends(context());
+    expect(started.mock.calls[0][6]).toEqual(lobbyServer);
   });
 
   it("says nothing about a match the hub already had", async () => {
