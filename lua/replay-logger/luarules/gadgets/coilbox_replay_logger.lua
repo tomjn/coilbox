@@ -31,6 +31,7 @@
 --                        attackerDef, attackerTeam, weapon
 --   unit_given           frame, unit, def, team, x, y, z, startUnit, from,
 --                        captured
+--   resource_transfer    frame, team, from, resource, amount
 --   start_unit_position  frame, unit, team, x, z
 --   start_unit_replaced  frame, unit, by, team, x, z
 --   damage               frame, team, target, at, origin, off
@@ -79,6 +80,16 @@
 -- capture alike. "team" is the team it now belongs to and "from" the one it
 -- left. "captured" is true when the engine counted it as a capture, and left
 -- out for a gift.
+--
+-- "resource_transfer" is metal or energy one team handed another: a player's
+-- share, an AI's share, or a team giving everything away. "team" is the team
+-- that received it and "from" the one that gave it. "resource" is "metal" or
+-- "energy". "amount" is what moved, to a tenth, which can be less than was
+-- asked for when the game cut the share down. "frame" is when it was asked
+-- for. The engine's own sharing of a full store among allies is never
+-- written, because it asks Lua nothing about it. A game's Lua moving
+-- resources when no player asked is written only on engines from before
+-- November 2025, which asked about that too.
 --
 -- "unit_def" is one of the engine's unit definitions, one line for each, in id
 -- order, straight after the header. Every "def" on a later line is an "id"
@@ -248,6 +259,8 @@ if gadgetHandler:IsSyncedCode() then
 	local AreTeamsAllied = Spring.AreTeamsAllied
 	local GetUnitBuildFacing = Spring.GetUnitBuildFacing
 	local GetUnitIsDead = Spring.GetUnitIsDead
+	local GetTeamResources = Spring.GetTeamResources
+	local GetTeamResourceStats = Spring.GetTeamResourceStats
 	local floor = math.floor
 	local abs = math.abs
 	local min = math.min
@@ -545,10 +558,73 @@ if gadgetHandler:IsSyncedCode() then
 		send(unitLine("unit_finished", unitID, unitDefID, unitTeam) .. "}")
 	end
 
+	----------------------------------------------------------------------------
+	-- Metal and energy one team hands another.
+	----------------------------------------------------------------------------
+
+	-- The engine's names for the two resources, by the letter it passes.
+	local RESOURCE_NAMES = { m = "metal", e = "energy" }
+
+	-- The request being held: { frame, from, to, resource, amount, level, sent }.
+	local asked
+
+	local function sentOf(teamID, resource)
+		local _, _, _, _, sent = GetTeamResourceStats(teamID, resource)
+		return sent or 0
+	end
+
+	-- Writes what the held request moved, now that the engine has acted on it.
+	local function settle()
+		local held = asked
+		if not held then
+			return
+		end
+		asked = nil
+		local moved
+		local sent = sentOf(held.from, held.resource)
+		if sent > held.sent then
+			moved = sent - held.sent
+		elseif (GetTeamResources(held.from, held.resource) or held.level) <= held.level - held.amount then
+			moved = held.amount
+		end
+		if moved then
+			send('{"kind":"resource_transfer","frame":' .. number(held.frame)
+				.. ',"team":' .. number(held.to)
+				.. ',"from":' .. number(held.from)
+				.. ',"resource":"' .. held.resource .. '"'
+				.. ',"amount":' .. amount(moved) .. "}")
+		end
+	end
+
+	-- Never refuses. The engine asks before it moves resources for a share
+	-- order, an AI's share or a team giving everything away. It is a question,
+	-- so nothing has moved yet, and a game's gadget may still refuse: the
+	-- handler asks the highest layer first, which is this one. Splinter Faction
+	-- refuses a share larger than the receiver has room for and sends the
+	-- smaller amount itself with ShareTeamResource. So the request is
+	-- held, and settled the next time the engine calls the logger.
+	function gadget:AllowResourceTransfer(oldTeam, newTeam, resourceType, resourceAmount)
+		settle()
+		local resource = RESOURCE_NAMES[tostring(resourceType):sub(1, 1)]
+		if resource and resourceAmount and resourceAmount > 0 and oldTeam ~= newTeam then
+			asked = {
+				frame = GetGameFrame(),
+				from = oldTeam,
+				to = newTeam,
+				resource = resource,
+				amount = resourceAmount,
+				level = GetTeamResources(oldTeam, resource) or 0,
+				sent = sentOf(oldTeam, resource),
+			}
+		end
+		return true
+	end
+
 	-- The engine calls UnitTaken before a unit changes team and UnitGiven after,
 	-- for a gift and a capture alike, and tells neither apart. What differs is
 	-- which of the new team's counters it raised, so that is what is read.
 	function gadget:UnitGiven(unitID, unitDefID, newTeam, oldTeam)
+		settle()
 		writeHeld(unitID)
 		if firstFrame[newTeam] == nil then
 			firstFrame[newTeam] = false
@@ -567,6 +643,7 @@ if gadgetHandler:IsSyncedCode() then
 	end
 
 	function gadget:GameFrame(frame)
+		settle()
 		for index = 1, #dying do
 			writeTally(dying[index])
 		end
@@ -843,6 +920,7 @@ if gadgetHandler:IsSyncedCode() then
 	end
 
 	function gadget:GameOver(winningAllyTeams)
+		settle()
 		for index = 1, #tallied do
 			writeTally(tallied[index])
 		end

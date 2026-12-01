@@ -188,6 +188,16 @@ function M.newEngine(options)
 		GetTeamUnitStats = function(teamID)
 			return 0, 0, engine.captured[teamID] or 0, 0, 0, 0
 		end,
+		-- current, storage, pull, income, expense, share, sent, received and
+		-- excess, in the engine's order. Only the current level is kept here.
+		GetTeamResources = function(teamID, resource)
+			return engine.resource(teamID, resource).level, 0, 0, 0, 0, 0, 0, 0, 0
+		end,
+		-- used, produced, excess, received and sent so far, in the engine's
+		-- order. Only the amount sent is kept here.
+		GetTeamResourceStats = function(teamID, resource)
+			return 0, 0, 0, 0, engine.resource(teamID, resource).sent
+		end,
 		-- One argument answers how many samples a team has, two answer the
 		-- sample at that index in a list, the way the engine's own does. The
 		-- newest sample reports the current frame, as the engine's does.
@@ -339,6 +349,38 @@ function M.newEngine(options)
 			engine.captured[newTeam] = (engine.captured[newTeam] or 0) + 1
 		end
 		engine.synced:UnitGiven(unitID, unit.defID, newTeam, oldTeam)
+	end
+
+	-- team -> resource name -> { level, sent }, each starting at 1000 and 0.
+	engine.resources = {}
+	function engine.resource(teamID, resource)
+		local name = resource:sub(1, 1) == "m" and "metal" or "energy"
+		engine.resources[teamID] = engine.resources[teamID] or {}
+		local held = engine.resources[teamID][name]
+		if not held then
+			held = { level = 1000, sent = 0 }
+			engine.resources[teamID][name] = held
+		end
+		return held
+	end
+
+	--- Ask the logger about moving `amount` of `letter` ("m" or "e") from one
+	-- team to another, the way the engine does, then do what `outcome` says:
+	-- "allowed" moves it and counts it as sent, as a share order does.
+	-- "everything" moves it and counts nothing, as giving everything away does.
+	-- "refused" moves nothing. A number is a game that refused and sent that
+	-- much itself with Spring.ShareTeamResource. Returns what the logger answered.
+	function engine.share(from, to, letter, amount, outcome)
+		local answer = engine.synced:AllowResourceTransfer(from, to, letter, amount)
+		local held = engine.resource(from, letter)
+		if outcome == "allowed" then
+			held.level, held.sent = held.level - amount, held.sent + amount
+		elseif outcome == "everything" then
+			held.level = held.level - amount
+		elseif type(outcome) == "number" then
+			held.level, held.sent = held.level - outcome, held.sent + outcome
+		end
+		return answer
 	end
 
 	--- Hit a unit, the way the engine does: the damage comes off its health
