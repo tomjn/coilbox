@@ -21,6 +21,7 @@
 
 import { defineCommand } from "@picoframe/plugin-sdk";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { ReplayLobbyServer } from "@/content/replayUserState";
 
 /** What `unitsync_upload_facts` answers with in `facts`. */
 export interface ArchiveFacts {
@@ -145,6 +146,8 @@ const hubReplayUploadStart = defineCommand<
     name: string;
     summary: unknown;
     grant?: string;
+    lobbyHost?: string;
+    lobbyPort?: number;
   },
   { upload: ArchiveUploadState }
 >("coilbox-hub", "hub_replay_upload_start");
@@ -158,7 +161,8 @@ const hubReplayUploadStart = defineCommand<
  * replay page read out of the file (`content/replaySummary.ts`). `grant` is the
  * one a press of the replay's send button opened. Without one the send is only
  * allowed while the player's "send my finished matches" switch is on (issue
- * #5494).
+ * #5494). `lobbyServer` is the lobby server the match was played on, known
+ * only for a match Coilbox saw finish (issue #5576).
  */
 export async function startReplayUpload(
   hubUrl: string,
@@ -167,6 +171,7 @@ export async function startReplayUpload(
   name: string,
   summary: unknown,
   grant?: string,
+  lobbyServer?: ReplayLobbyServer,
 ): Promise<ArchiveUploadState> {
   const { upload } = await hubReplayUploadStart({
     hubUrl,
@@ -175,6 +180,9 @@ export async function startReplayUpload(
     name,
     summary,
     ...(grant ? { grant } : {}),
+    ...(lobbyServer
+      ? { lobbyHost: lobbyServer.host, lobbyPort: lobbyServer.port }
+      : {}),
   });
   return upload;
 }

@@ -176,6 +176,13 @@ pub struct ReplayRequest {
     /// because the hub checks it against the file and this side has nothing
     /// to add.
     pub summary: Value,
+    /// The lobby server the match was played on, when Coilbox was connected to
+    /// it as the match finished (issue #5576). A replay holds each player's
+    /// account number on that server but not the server itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lobby_host: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lobby_port: Option<u16>,
 }
 
 /// A replay's track, as the hub's `POST /api/v1/replays/{game_id}/tracks/uploads`

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { addressOfKey, bracketedHost, dialHost } from "./hostForms";
+import {
+  addressOfKey,
+  bracketedHost,
+  dialHost,
+  lobbyServerOfKey,
+} from "./hostForms";
 
 describe("dialHost", () => {
   it("takes the brackets off an IPv6 address", () => {
@@ -49,5 +54,34 @@ describe("addressOfKey", () => {
 
   it("keeps a zone id, which the normaliser then refuses", () => {
     expect(addressOfKey("me@fe80::1%eth0:8200")).toBe("[fe80::1%eth0]:8200");
+  });
+});
+
+describe("lobbyServerOfKey", () => {
+  it("is the host as saved and the port", () => {
+    expect(lobbyServerOfKey("me@server4.beyondallreason.info:8200")).toEqual({
+      host: "server4.beyondallreason.info",
+      port: 8200,
+    });
+    expect(lobbyServerOfKey("me@home.example@zero-k.info:8200")).toEqual({
+      host: "zero-k.info",
+      port: 8200,
+    });
+  });
+
+  it("gives an IPv6 host without brackets", () => {
+    expect(lobbyServerOfKey("me@[2001:db8::1]:8200")).toEqual({
+      host: "2001:db8::1",
+      port: 8200,
+    });
+    expect(lobbyServerOfKey("me@::1:8200")).toEqual({
+      host: "::1",
+      port: 8200,
+    });
+  });
+
+  it("is null for a key with no port", () => {
+    expect(lobbyServerOfKey("me@lobby.example.com")).toBeNull();
+    expect(lobbyServerOfKey("me@lobby.example.com:")).toBeNull();
   });
 });

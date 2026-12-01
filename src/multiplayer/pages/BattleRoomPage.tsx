@@ -157,6 +157,7 @@ function BattleRoomPage() {
     room.target,
     room.selfHost,
     blockReason,
+    room.directRoom,
   );
   // People waiting to be let into a room we are hosting ourselves, with approval
   // switched on. Read off the shared room source, which holds nothing at all

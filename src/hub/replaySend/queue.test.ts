@@ -59,4 +59,11 @@ describe("queueing a finished replay to send", () => {
       },
     ]);
   });
+
+  it("keeps the lobby server the match was played on", () => {
+    writeStoredSetting(AUTO_SEND_REPLAYS_KEY, true);
+    const lobbyServer = { host: "server4.beyondallreason.info", port: 8200 };
+    queueFinishedReplay(TARGET, { ...REPLAY, lobbyServer }, 1000);
+    expect(readReplaySendQueue()[0].lobbyServer).toEqual(lobbyServer);
+  });
 });

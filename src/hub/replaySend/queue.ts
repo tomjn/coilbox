@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { ReplayLobbyServer } from "@/content/replayUserState";
 import {
   readStoredSettingIfInstalled,
   writeStoredSetting,
@@ -27,6 +28,9 @@ export interface QueuedReplay {
   /** The content root and engine the match ran on, which it is read with. */
   dataDir: string;
   enginePath: string;
+  /** The lobby server the match was played on, when it was played on one
+   * (issue #5576). */
+  lobbyServer?: ReplayLobbyServer;
   queuedAt: number;
   /** Sends that ended with something worth another try. */
   attempts: number;
@@ -129,7 +133,7 @@ export function dropQueuedExtras(gameId: string): void {
  */
 export function queueFinishedReplay(
   target: { dataDir: string; enginePath: string },
-  replay: { path: string },
+  replay: { path: string; lobbyServer?: ReplayLobbyServer },
   now = Date.now(),
 ): void {
   if (!autoSendReplaysAllowed()) return;
@@ -141,6 +145,7 @@ export function queueFinishedReplay(
       path: replay.path,
       dataDir: target.dataDir,
       enginePath: target.enginePath,
+      ...(replay.lobbyServer ? { lobbyServer: replay.lobbyServer } : {}),
       queuedAt: now,
       attempts: 0,
       notBefore: now,

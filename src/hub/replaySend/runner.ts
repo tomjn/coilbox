@@ -236,6 +236,8 @@ async function send(item: QueuedReplay, context: SendContext): Promise<Step> {
           gameId,
           name,
           made.summary,
+          undefined,
+          item.lobbyServer,
         );
         rememberUpload(running, { kind: "replay", label, gameId });
         if (!stillQueued(item)) {
