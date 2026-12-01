@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Read a pull request's changed files on stdin and print which lint.yml jobs
-# they can affect, as `rust=true|false` and `lua=true|false` lines for
-# $GITHUB_OUTPUT. The frontend jobs always run, so they are not listed.
+# they can affect, as `rust=`, `lua=`, `compat=` and `golden=` lines of
+# `true|false` for $GITHUB_OUTPUT. The frontend jobs always run, so they are
+# not listed.
 #
 # The rules go by path, not file type. Rust embeds src/data, lua/ and its
 # Markdown, and tauri-build reads the images in src-tauri/icons. Vitest reads
@@ -10,19 +11,41 @@
 # rust: false when every file is in src/ outside src/data, in docs/, or a
 #       Markdown file at the root. Anything else may reach a crate.
 # lua:  true when a file is in lua/ or is the script that runs its suites.
+# compat: true when a file is under a path scripts/ci-compat-paths.sh prints,
+#       which can change the mutator compat-identical-builds compares.
+# golden: true when a file changes how vitest runs at all. lint.yml also turns
+#       it on when `vitest list --changed` finds a golden test the change
+#       reaches through its imports, which needs the installed packages.
 #
-# A change to this script or to lint.yml runs every job, so the filter is
+# A change to these scripts or to lint.yml runs every job, so the filter is
 # tested by the run it would otherwise skip.
 set -uo pipefail
 
+compat_paths="$(scripts/ci-compat-paths.sh)" || exit 1
+
 rust=false
 lua=false
+compat=false
+golden=false
 while IFS= read -r file; do
   [ -n "$file" ] || continue
+  while IFS= read -r path; do
+    case "$path" in
+      */) [[ "$file" == "$path"* ]] && compat=true ;;
+      *) [ "$file" = "$path" ] && compat=true ;;
+    esac
+  done <<<"$compat_paths"
   case "$file" in
-    .github/workflows/lint.yml | scripts/ci-changes.sh)
+    package.json | bun.lock | bunfig.toml | vitest.config.ts | vite.config.ts | tsconfig*.json)
+      golden=true
+      ;;
+  esac
+  case "$file" in
+    .github/workflows/lint.yml | scripts/ci-changes.sh | scripts/ci-compat-paths.*)
       rust=true
       lua=true
+      compat=true
+      golden=true
       ;;
     lua/* | scripts/mission-tests.sh)
       rust=true
@@ -38,3 +61,5 @@ done
 
 echo "rust=$rust"
 echo "lua=$lua"
+echo "compat=$compat"
+echo "golden=$golden"
