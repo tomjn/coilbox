@@ -105,6 +105,7 @@ function state(patch: Partial<ArchiveUploadState> = {}): ArchiveUploadState {
     size: FACTS.size,
     uploadId: "up-1",
     pageUrl: null,
+    lobby: null,
     heldAlready: false,
     outcome: null,
     ...patch,

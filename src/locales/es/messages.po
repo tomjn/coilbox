@@ -1498,6 +1498,11 @@ msgstr "{0} en copias adicionales"
 msgid "{0} loads none of your widgets."
 msgstr "{0} no carga ninguno de tus widgets."
 
+#. placeholder {0}: p.name
+#: src/content/pages/components/ReplayRoster.tsx
+msgid "{0} on the hub"
+msgstr ""
+
 #. placeholder {0}: formatRate(value)
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy

@@ -158,6 +158,16 @@ vi.mock("./components/MatchStatsSection", () => ({
   MatchStatsSection: () => null,
 }));
 vi.mock("./components/RefightPanel", () => ({ RefightPanel: () => null }));
+// The roster reads the hub address and the replays on the hub, which are
+// settings, and this test mounts no settings store.
+vi.mock("@/hub/config", async (orig) => ({
+  ...(await orig<typeof import("@/hub/config")>()),
+  useTrustedHubUrl: () => null,
+}));
+vi.mock("@/hub/replaysOnHub", async (orig) => ({
+  ...(await orig<typeof import("@/hub/replaysOnHub")>()),
+  useReplaysOnHub: () => ({}),
+}));
 vi.mock("./components/SendReplayToHub", () => ({
   SendReplayToHub: () => null,
 }));
