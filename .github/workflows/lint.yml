@@ -21,12 +21,18 @@ jobs:
   # pull request is checked out as a merge commit whose first parent is the
   # base branch, so diffing the two lists the pull request's changes. A push to
   # main runs every job, which also keeps main's caches saved.
+  #
+  # The macOS jobs are the ones worth skipping: macOS runners can queue past
+  # their limit when GitHub is short of them (#5577). So map-fixtures runs only
+  # when vitest finds a golden test the change reaches through its imports.
   changes:
     runs-on: ubuntu-22.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       rust: ${{ steps.filter.outputs.rust }}
       lua: ${{ steps.filter.outputs.lua }}
+      compat: ${{ steps.filter.outputs.compat }}
+      golden: ${{ steps.golden.outputs.golden || steps.filter.outputs.golden }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,7 +42,24 @@ jobs:
           if [ "${{ github.event_name }}" = pull_request ]; then
             git diff --name-only HEAD^1 HEAD | scripts/ci-changes.sh | tee -a "$GITHUB_OUTPUT"
           else
-            printf 'rust=true\nlua=true\n' | tee -a "$GITHUB_OUTPUT"
+            printf 'rust=true\nlua=true\ncompat=true\ngolden=true\n' | tee -a "$GITHUB_OUTPUT"
+          fi
+      # Exact semver keeps setup-bun off api.github.com (see release.yml).
+      - if: steps.filter.outputs.golden == 'false'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - if: steps.filter.outputs.golden == 'false'
+        run: bun install --frozen-lockfile
+      - id: golden
+        if: steps.filter.outputs.golden == 'false'
+        run: |
+          bunx vitest list --changed HEAD^1 --filesOnly Golden.test > "$RUNNER_TEMP/golden.txt"
+          cat "$RUNNER_TEMP/golden.txt"
+          if [ -s "$RUNNER_TEMP/golden.txt" ]; then
+            echo golden=true >> "$GITHUB_OUTPUT"
+          else
+            echo golden=false >> "$GITHUB_OUTPUT"
           fi
 
   frontend:
@@ -122,6 +145,8 @@ jobs:
   # Vitest exits non-zero when the filter matches no file, so the job cannot
   # pass by running nothing.
   map-fixtures:
+    needs: changes
+    if: needs.changes.outputs.golden == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -290,7 +315,7 @@ jobs:
   # A skipped compat-identical-builds skips compat-builds-match too.
   compat-identical-builds:
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.compat == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
