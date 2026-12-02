@@ -294,6 +294,9 @@ export function useBrandingCatalog(): CompiledEntry[] {
   return useBrandingCatalogState().entries;
 }
 
+// One empty list while the catalog loads, so callers' memos keep a stable input.
+const NO_ENTRIES: CompiledEntry[] = [];
+
 /** {@link useBrandingCatalog}, plus whether the catalog is still loading. */
 function useBrandingCatalogState(): {
   entries: CompiledEntry[];
@@ -309,7 +312,7 @@ function useBrandingCatalogState(): {
       cancelled = true;
     };
   }, []);
-  return { entries: entries ?? [], loading: entries === null };
+  return { entries: entries ?? NO_ENTRIES, loading: entries === null };
 }
 
 /** The catalog's game suggestions once per session, for non-React callers. */
