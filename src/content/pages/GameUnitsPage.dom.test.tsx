@@ -397,8 +397,19 @@ describe("GameUnitsPage", () => {
   it("shows a placeholder, not no pic, while the render lookup is out", async () => {
     mockBuildpics = { units: { wisp: {} } };
     mockRendersPending = true;
+    const { container } = renderPage({
+      units: [{ name: "wisp", fullName: "Wisp" }],
+      sides: [],
+    });
+    await screen.findByText("Wisp");
+    expect(container.querySelector(".animate-pulse")).not.toBeNull();
+    expect(screen.queryByText("no pic")).toBeNull();
+  });
+
+  it("says no pic once the render lookup finds nothing", async () => {
+    mockBuildpics = { units: { wisp: {} } };
     renderPage({ units: [{ name: "wisp", fullName: "Wisp" }], sides: [] });
     await screen.findByText("Wisp");
-    expect(screen.queryByText("no pic")).toBeNull();
+    expect(screen.getByText("no pic")).toBeTruthy();
   });
 });
