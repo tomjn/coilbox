@@ -4,6 +4,7 @@ import type { LobbyServer } from "./config";
 import {
   chooseHubAddress,
   discoverableHubServers,
+  hubServerNeedsSelfSigned,
   hubServerToLobbyServer,
 } from "./discover";
 
@@ -33,6 +34,28 @@ function hubServer(
     ...over,
   };
 }
+
+describe("hubServerNeedsSelfSigned", () => {
+  it("is true when the address chosen is encrypted and self-signed", () => {
+    const signed = address({ tls: "direct", selfSigned: true });
+    expect(hubServerNeedsSelfSigned(hubServer([signed]))).toBe(true);
+  });
+
+  it("is false when an address that needs no self-signed certificate is chosen", () => {
+    const signed = address({ port: 8201, tls: "direct", selfSigned: true });
+    const plain = address({ port: 8200 });
+    expect(hubServerNeedsSelfSigned(hubServer([signed, plain]))).toBe(false);
+  });
+
+  it("is false for a plain address the hub marks self-signed, which has no certificate", () => {
+    const flagged = address({ tls: "none", selfSigned: true });
+    expect(hubServerNeedsSelfSigned(hubServer([flagged]))).toBe(false);
+  });
+
+  it("is false for a server with no usable address", () => {
+    expect(hubServerNeedsSelfSigned(hubServer([]))).toBe(false);
+  });
+});
 
 describe("chooseHubAddress", () => {
   it("prefers TASServer to Tachyon, as Beyond All Reason lists both", () => {

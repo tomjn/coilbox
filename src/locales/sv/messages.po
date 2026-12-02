@@ -5306,6 +5306,10 @@ msgstr "{name} levereras i ett spel som är packat, så det kan inte sparas där
 msgid "{name} slides rather than turns when the unit moves, so it is not proposed as a leg."
 msgstr "{name} glider i stället för att rotera när enheten rör sig, så den föreslås inte som ett ben."
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
+msgstr ""
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
 msgid "{name} wants to be friends"
@@ -10803,6 +10807,10 @@ msgstr ""
 msgid "Add {dmPeer} to friends"
 msgstr "Lägg till {dmPeer} som vän"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Add {name}"
+msgstr ""
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
 msgid "Add {name} to friends"
@@ -11643,6 +11651,10 @@ msgstr ""
 #, fuzzy
 msgid "Allow {name} again"
 msgstr "Tillåt {name} igen"
+
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Allow and add"
+msgstr ""
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
@@ -15303,6 +15315,7 @@ msgstr "Kan inte skada sin egen enhet"
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/lobby-servers/AddAccountForm.tsx
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
 #: src/mapconv/pages/CompilePage.tsx

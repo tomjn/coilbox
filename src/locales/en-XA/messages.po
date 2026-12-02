@@ -4328,6 +4328,10 @@ msgstr ""
 msgid "{name} slides rather than turns when the unit moves, so it is not proposed as a leg."
 msgstr ""
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
+msgstr ""
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 msgid "{name} wants to be friends"
 msgstr ""
@@ -8819,6 +8823,10 @@ msgstr ""
 msgid "Add {dmPeer} to friends"
 msgstr ""
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Add {name}"
+msgstr ""
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 msgid "Add {name} to friends"
 msgstr ""
@@ -9504,6 +9512,10 @@ msgstr ""
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 msgid "Allow {name} again"
+msgstr ""
+
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Allow and add"
 msgstr ""
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -12495,6 +12507,7 @@ msgstr ""
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/lobby-servers/AddAccountForm.tsx
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
 #: src/mapconv/pages/CompilePage.tsx

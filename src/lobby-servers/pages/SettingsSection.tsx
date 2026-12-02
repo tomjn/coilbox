@@ -76,7 +76,11 @@ import {
   useCustomServers,
   useLobbyAccounts,
 } from "../config";
-import { discoverableHubServers, hubServerToLobbyServer } from "../discover";
+import {
+  discoverableHubServers,
+  hubServerNeedsSelfSigned,
+  hubServerToLobbyServer,
+} from "../discover";
 import { onDrawerRequest, takeDrawerRequest } from "../drawerRequest";
 import { PasswordRecoveryForm } from "../PasswordRecoveryForm";
 import { RegisterForm } from "../RegisterForm";
@@ -167,6 +171,10 @@ export default function LobbyServersSettings() {
   // The custom server drawer, the same way. Built-ins never open one.
   const [serverDrawer, setServerDrawer] =
     useState<DrawerState<LobbyServer> | null>(null);
+  // The hub server waiting on the player's answer about its self-signed
+  // certificate (issue #5584), or null.
+  const [selfSignedPrompt, setSelfSignedPrompt] =
+    useState<HubLobbyServer | null>(null);
   const [autoRejoin, setAutoRejoin] = useSetting<boolean>(
     "multiplayer.autoRejoin",
     true,
@@ -324,12 +332,23 @@ export default function LobbyServersSettings() {
   }, []);
 
   // One click adds the hub's server as a custom one and opens it, with an offer
-  // to sign in or register. Nothing is signed in or registered by the click.
-  const addDiscoveredServer = (hub: HubLobbyServer) => {
+  // to sign in or register. Nothing is signed in or registered by the click. An
+  // address with a self-signed certificate is added only once the player agrees
+  // to turn certificate checks off for it, because a server added without that
+  // fails to connect over TLS.
+  const addDiscoveredServer = (
+    hub: HubLobbyServer,
+    allowSelfSigned = false,
+  ) => {
     const added = hubServerToLobbyServer(hub, crypto.randomUUID());
     if (!added) return;
-    writeServers((prev) => [...prev, added]);
+    writeServers((prev) => [...prev, { ...added, allowSelfSigned }]);
     setServerDrawer({ mode: "edit", id: added.id, added: true, offer: true });
+  };
+
+  const askToAddDiscoveredServer = (hub: HubLobbyServer) => {
+    if (hubServerNeedsSelfSigned(hub)) setSelfSignedPrompt(hub);
+    else addDiscoveredServer(hub);
   };
 
   const offerSignIn = (serverId: string) => {
@@ -562,7 +581,7 @@ export default function LobbyServersSettings() {
           <DiscoverServers
             servers={discoverable}
             hubUrl={hubUrl}
-            onAdd={addDiscoveredServer}
+            onAdd={askToAddDiscoveredServer}
           />
         )}
       </section>
@@ -601,6 +620,14 @@ export default function LobbyServersSettings() {
         onSignIn={offerSignIn}
         onRegister={offerRegister}
         onClose={() => setServerDrawer(null)}
+      />
+      <SelfSignedDrawer
+        server={selfSignedPrompt}
+        onAllow={(hub) => {
+          setSelfSignedPrompt(null);
+          addDiscoveredServer(hub, true);
+        }}
+        onClose={() => setSelfSignedPrompt(null)}
       />
       <ConsoleDrawer
         open={consoleOpen}
@@ -1349,6 +1376,51 @@ function DiscoverServers({
         })}
       </ul>
     </div>
+  );
+}
+
+/**
+ * Asks before a hub server whose address has a self-signed certificate is added.
+ * Allowing adds it with `allowSelfSigned` on. Cancelling adds nothing.
+ */
+function SelfSignedDrawer({
+  server,
+  onAllow,
+  onClose,
+}: {
+  server: HubLobbyServer | null;
+  onAllow: (server: HubLobbyServer) => void;
+  onClose: () => void;
+}) {
+  const { t } = useLingui();
+  // Kept after closing, so the text does not blank while the drawer slides out.
+  const last = useRef(server);
+  if (server) last.current = server;
+  const name = last.current?.name ?? "";
+  return (
+    <SlideDrawer open={server != null} title={t`Add ${name}`} onClose={onClose}>
+      <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
+        <p>
+          <Trans>
+            {name} uses a self-signed certificate. Coilbox will connect without
+            checking it, so it cannot tell this server from one pretending to be
+            it.
+          </Trans>
+        </p>
+      </div>
+      <footer className="flex items-center justify-end gap-2 border-t border-border px-4 py-3">
+        <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          <Trans>Cancel</Trans>
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => server && onAllow(server)}
+        >
+          <Plus /> <Trans>Allow and add</Trans>
+        </Button>
+      </footer>
+    </SlideDrawer>
   );
 }
 

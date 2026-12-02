@@ -5305,6 +5305,10 @@ msgstr "{name} постачається всередині гри, яку зап
 msgid "{name} slides rather than turns when the unit moves, so it is not proposed as a leg."
 msgstr "{name} ковзає, а не обертається, коли юніт рухається, тому його не пропонують як ногу."
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
+msgstr ""
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
 msgid "{name} wants to be friends"
@@ -10802,6 +10806,10 @@ msgstr ""
 msgid "Add {dmPeer} to friends"
 msgstr "Додати {dmPeer} у друзі"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Add {name}"
+msgstr ""
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
 msgid "Add {name} to friends"
@@ -11642,6 +11650,10 @@ msgstr ""
 #, fuzzy
 msgid "Allow {name} again"
 msgstr "Знову дозволити {name}"
+
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Allow and add"
+msgstr ""
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
@@ -15302,6 +15314,7 @@ msgstr "Не може пошкодити власний юніт"
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/lobby-servers/AddAccountForm.tsx
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
 #: src/mapconv/pages/CompilePage.tsx

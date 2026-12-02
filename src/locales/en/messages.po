@@ -4329,6 +4329,10 @@ msgstr "{name} ships inside a game, which is packaged, so it cannot be saved the
 msgid "{name} slides rather than turns when the unit moves, so it is not proposed as a leg."
 msgstr "{name} slides rather than turns when the unit moves, so it is not proposed as a leg."
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
+msgstr "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 msgid "{name} wants to be friends"
 msgstr "{name} wants to be friends"
@@ -8820,6 +8824,10 @@ msgstr "Add {0}"
 msgid "Add {dmPeer} to friends"
 msgstr "Add {dmPeer} to friends"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Add {name}"
+msgstr "Add {name}"
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 msgid "Add {name} to friends"
 msgstr "Add {name} to friends"
@@ -9506,6 +9514,10 @@ msgstr "Allow"
 #: src/scenario/pages/components/RestrictionPanel.tsx
 msgid "Allow {name} again"
 msgstr "Allow {name} again"
+
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Allow and add"
+msgstr "Allow and add"
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 msgid "Allow bosses"
@@ -12496,6 +12508,7 @@ msgstr "Can't damage its own unit"
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/lobby-servers/AddAccountForm.tsx
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
 #: src/mapconv/pages/CompilePage.tsx

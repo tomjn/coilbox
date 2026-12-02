@@ -162,6 +162,18 @@ const hubList = [
     ],
   }),
   hubServer({
+    slug: "signed",
+    name: "Signed Server",
+    addresses: [
+      address({
+        host: "signed.example.org",
+        port: 8201,
+        tls: "stls",
+        selfSigned: true,
+      }),
+    ],
+  }),
+  hubServer({
     slug: "tachyon-only",
     name: "Tachyon Only",
     addresses: [
@@ -344,4 +356,78 @@ it("opens a server's hub page, and offers no link to a page off the hub", async 
   expect(
     screen.queryByRole("button", { name: "Open Tachyon Only on the hub" }),
   ).toBeNull();
+});
+
+it("asks before adding a server with a self-signed certificate, and adds it allowing one once the player agrees", async () => {
+  show();
+  await screen.findByText("Signed Server");
+
+  fireEvent.click(screen.getByRole("button", { name: "Add Signed Server" }));
+
+  const prompt = drawer("Add Signed Server");
+  expect(prompt.getByText(/uses a self-signed certificate/)).toBeTruthy();
+  expect(storedServers()).toHaveLength(1);
+
+  fireEvent.click(prompt.getByRole("button", { name: "Allow and add" }));
+
+  await waitFor(() => expect(storedServers()).toHaveLength(2));
+  expect(storedServers()[1]).toMatchObject({
+    name: "Signed Server",
+    host: "signed.example.org",
+    port: 8201,
+    tls: true,
+    tlsStyle: "stls",
+    allowSelfSigned: true,
+  });
+  expect(drawer("Signed Server").getByText("Server added")).toBeTruthy();
+  expect(inDiscover("Signed Server")).toBeNull();
+});
+
+it("adds nothing when the player cancels the self-signed prompt", async () => {
+  show();
+  await screen.findByText("Signed Server");
+  fireEvent.click(screen.getByRole("button", { name: "Add Signed Server" }));
+
+  fireEvent.click(
+    drawer("Add Signed Server").getByRole("button", { name: "Cancel" }),
+  );
+
+  expect(storedServers()).toHaveLength(1);
+  expect(inDiscover("Signed Server")).toBeTruthy();
+});
+
+it("adds a server with no self-signed certificate without asking", async () => {
+  show();
+  await screen.findByText("Example Server");
+
+  fireEvent.click(screen.getByRole("button", { name: "Add Example Server" }));
+
+  await waitFor(() => expect(storedServers()).toHaveLength(2));
+  expect(screen.queryByText(/uses a self-signed certificate/)).toBeNull();
+});
+
+it("keeps allowSelfSigned on an added server when the hub later stops listing its address as self-signed", async () => {
+  show();
+  await screen.findByText("Signed Server");
+  fireEvent.click(screen.getByRole("button", { name: "Add Signed Server" }));
+  fireEvent.click(
+    drawer("Add Signed Server").getByRole("button", { name: "Allow and add" }),
+  );
+  await waitFor(() => expect(storedServers()).toHaveLength(2));
+
+  const changed = hubList.map((h) =>
+    h.slug === "signed"
+      ? {
+          ...h,
+          addresses: [address({ host: "signed.example.org", port: 8201 })],
+        }
+      : h,
+  );
+  hoisted.fetchHubLobbyServers.mockResolvedValue({ ok: true, value: changed });
+  resetHubLobbyServers();
+  await waitFor(() =>
+    expect(hoisted.fetchHubLobbyServers).toHaveBeenCalledTimes(2),
+  );
+
+  expect(storedServers()[1].allowSelfSigned).toBe(true);
 });
