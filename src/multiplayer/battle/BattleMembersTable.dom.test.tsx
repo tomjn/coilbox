@@ -413,3 +413,72 @@ describe("Add AI control", () => {
     expect(screen.getByRole("button", { name: "Add" })).toBeTruthy();
   });
 });
+
+describe("Clear AIs", () => {
+  const bots = [
+    row({ name: "Me", self: true }),
+    row({ name: "MyBot", kind: "bot", owner: "Me" }),
+    row({ name: "TheirBot", kind: "bot", owner: "Bob" }),
+  ];
+
+  it("removes every bot when we host", () => {
+    const removeBot = vi.fn();
+    render(
+      <BattleMembersTable
+        serverKey={null}
+        rows={bots}
+        sides={[]}
+        maxSlots={8}
+        selfHost
+        serverAssignsSeat={false}
+        canKick
+        canBoss
+        canAddBot={false}
+        canSetBotAlly={false}
+        hostControls={{ ...noopHostControls, removeBot }}
+        addableAis={[]}
+        addableAisReady
+        onAddBot={vi.fn()}
+        onSide={vi.fn()}
+        onTeam={vi.fn()}
+        onAlly={vi.fn()}
+        onColor={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Clear AIs" }));
+    expect(removeBot.mock.calls).toEqual([["MyBot"], ["TheirBot"]]);
+  });
+
+  it("removes only our own bots when somebody else hosts", () => {
+    const removeBot = vi.fn();
+    render(
+      <BattleMembersTable
+        serverKey={null}
+        rows={bots}
+        sides={[]}
+        maxSlots={8}
+        selfHost={false}
+        serverAssignsSeat={false}
+        canKick={false}
+        canBoss={false}
+        canAddBot={false}
+        canSetBotAlly={false}
+        hostControls={{ ...noopHostControls, removeBot }}
+        addableAis={[]}
+        addableAisReady
+        onAddBot={vi.fn()}
+        onSide={vi.fn()}
+        onTeam={vi.fn()}
+        onAlly={vi.fn()}
+        onColor={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Clear AIs" }));
+    expect(removeBot.mock.calls).toEqual([["MyBot"]]);
+  });
+
+  it("is absent with no bots we can remove", () => {
+    renderTable([row({ name: "Me", self: true, host: true })]);
+    expect(screen.queryByRole("button", { name: "Clear AIs" })).toBeNull();
+  });
+});
