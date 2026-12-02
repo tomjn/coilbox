@@ -40,11 +40,11 @@ The spike is throwaway code in `docs/reports/town-3d/`, which is gitignored. It 
 
 New folder `src/conquest/galaxy3d/towns3d/`. Each file has one job.
 
-| File                | Job                                                                                             | Depends on                                     |
-| ------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `level.ts`          | Pure: level height grids under a list of towns                                                  | `towns.ts`                                     |
-| `buildings.ts`      | The building inventory and the placeholder cuboids                                              | landmark kit                                   |
-| `layout.ts`         | Pure: the lots of one town and the model on each                                                | `towns.ts`, `buildings.ts`                     |
+| File | Job | Depends on |
+|---|---|---|
+| `level.ts` | Pure: level height grids under a list of towns | `towns.ts` |
+| `buildings.ts` | The building inventory and the placeholder cuboids | landmark kit |
+| `layout.ts` | Pure: the lots of one town and the model on each | `towns.ts`, `buildings.ts` |
 | `townModelLayer.ts` | Builds every town's mesh, street sheet, shadow and decal. Exposes `setStyle`, `prepare`, `tops` | all of the above, landmark material and shadow |
 
 Town planning stays where it is. `planTowns`, `townEdge`, `clipRoads`, `withStreets` and `townsOnRoads` still decide where a town is, how big it is, which way it runs and where roads arrive.
@@ -87,13 +87,13 @@ The terrain picture is not repainted. Rock colour can remain on ground that is n
 - Each lot takes the model nearest its wanted height whose lots are all free.
 - A town that ends with no building gets one single-lot model at its centre.
 
-|                | Open town              | Sealed outpost          |
-| -------------- | ---------------------- | ----------------------- |
-| Lot            | 0.25                   | 0.75                    |
-| Block, in lots | 4 by 2                 | 2 by 2                  |
-| Street         | 0.1                    | 0.2                     |
-| Avenue         | 0.2, every third block | 0.3, every second block |
-| Boulevard      | 0.25                   | 0.35                    |
+| | Open town | Sealed outpost |
+|---|---|---|
+| Lot | 0.25 | 0.75 |
+| Block, in lots | 4 by 2 | 2 by 2 |
+| Street | 0.1 | 0.2 |
+| Avenue | 0.2, every third block | 0.3, every second block |
+| Boulevard | 0.25 | 0.35 |
 
 The lot sizes are decided. The other widths are the spike's and are tuned on screen.
 

@@ -2,12 +2,12 @@
 
 These pages are published at [coilbox.org](https://coilbox.org/). They are grouped by who reads them, one folder each.
 
-| Folder                               | Reader                                              | Start at                                     |
-| ------------------------------------ | --------------------------------------------------- | -------------------------------------------- |
-| [`players/`](players/index.md)       | People who play games through coilbox               | [Player guides](players/index.md)            |
+| Folder | Reader | Start at |
+| --- | --- | --- |
+| [`players/`](players/index.md) | People who play games through coilbox | [Player guides](players/index.md) |
 | [`developers/`](developers/index.md) | People who make a game, a campaign, a map or a unit | [Game developer guides](developers/index.md) |
-| [`staff/`](staff/server-admin.md)    | Moderators and admins of a lobby server             | [Server admin](staff/server-admin.md)        |
-| [`reference/`](reference/index.md)   | Anyone looking something up                         | [Reference](reference/index.md)              |
+| [`staff/`](staff/server-admin.md) | Moderators and admins of a lobby server | [Server admin](staff/server-admin.md) |
+| [`reference/`](reference/index.md) | Anyone looking something up | [Reference](reference/index.md) |
 
 ## Adding a page
 

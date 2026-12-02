@@ -63,7 +63,7 @@ export interface Profile {
 
 ## Menu-button visibility (non-obvious frame coupling)
 
-In `TopBar`, `showMenuLabel = popover && menuLabelVisible` gates the _entire_ labeled-button branch, and `menuLabelContent` (the logo image) only renders inside that branch. So a `menu.image` logo or a visible `menu.label` is invisible unless `menu.labelVisible` is also true. To avoid a "my logo isn't showing" trap, the builder **defaults `labelVisible` to `true` when `menu.label` or `menu.image` is set** and the profile did not set `labelVisible` explicitly. Menu branding is also only visible while the sidebar is in popover mode (Coilbox's default) — documented, not enforced.
+In `TopBar`, `showMenuLabel = popover && menuLabelVisible` gates the *entire* labeled-button branch, and `menuLabelContent` (the logo image) only renders inside that branch. So a `menu.image` logo or a visible `menu.label` is invisible unless `menu.labelVisible` is also true. To avoid a "my logo isn't showing" trap, the builder **defaults `labelVisible` to `true` when `menu.label` or `menu.image` is set** and the profile did not set `labelVisible` explicitly. Menu branding is also only visible while the sidebar is in popover mode (Coilbox's default) — documented, not enforced.
 
 ## Wiring
 

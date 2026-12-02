@@ -25,14 +25,12 @@
 ## File structure
 
 Phase 1, extraction (coilbox):
-
 - Modify `crates/coilbox-unitsync-worker/src/dataset.rs` - the Lua shim gains the morph block and a fourteenth column, `parse_dataset_units` gains `parse_morph_targets`, the test module gains a path-aware `VFS.Include` stub.
 - Modify `crates/coilbox-unitsync-worker/src/model.rs` - `UnitDatasetEntry.morph_targets`.
 - Modify `crates/coilbox-unitsync-worker/src/infocache.rs` - `INFO_CACHE_VERSION` bump, because a cached line written by the old shim has no column to read.
 - Modify `shared/unitdef-stats.json` - what a morph entry holds and where it was read from.
 
 Phase 2, the app (coilbox):
-
 - Modify `src/content/bindings.ts` - `morphTargets` on `UnitDatasetEntry`.
 - Create `src/content/morphGraph.ts` - the whole grouping rule, pure functions over the dataset. Its own file rather than more of `buildTree.ts`, because it is vendored into the hub as a unit and a reviewer of either repo should be able to hold it in one screen.
 - Create `src/content/morphGraph.test.ts`.
@@ -40,18 +38,15 @@ Phase 2, the app (coilbox):
 - Modify `src/content/pages/components/BuildTreeDrawer.tsx` and `src/content/pages/components/FactionBuildList.tsx` - one node per group.
 
 Phase 3, the hub accepts and stores:
-
 - Modify `lib/api/gameFacts.ts` - `morphTargets` on the unit entry, validated and capped.
 - Modify `lib/games/submit.ts` - the digest covers it.
 - Create `supabase/migrations/<stamp>_game_unit_morph.sql` - two columns and a new `submit_game_facts`.
 - Modify `supabase/tests/game_submission.test.sql`.
 
 Phase 4, coilbox sends:
-
 - Modify `crates/tauri-plugin-coilbox-hub/src/games.rs`, `src/hub/games/facts.ts`, `src/hub/games/factsSweep.ts`.
 
 Phase 5, the hub shows one unit (closes hub#295):
-
 - Modify `scripts/sync-vendor.ts` to vendor `morphGraph.ts`, then `lib/games/units.ts`, `app/games/[shortname]/units/...` and `components/GameTree.tsx`.
 
 ---
@@ -59,14 +54,12 @@ Phase 5, the hub shows one unit (closes hub#295):
 ### Task 1: The worker reads morph targets
 
 **Files:**
-
 - Modify: `crates/coilbox-unitsync-worker/src/dataset.rs` (shim constant, `parse_dataset_units:519`, tests from `:974`)
 - Modify: `crates/coilbox-unitsync-worker/src/model.rs:531-600`
 - Modify: `crates/coilbox-unitsync-worker/src/infocache.rs:43`
 - Modify: `shared/unitdef-stats.json`
 
 **Interfaces:**
-
 - Produces: `UnitDatasetEntry.morph_targets: Vec<serde_json::Map<String, serde_json::Value>>`, serialised as `morphTargets`, skipped when empty. Each map holds `into` (a lowercased def key, always present) plus whatever conditions the game declared, lowercased.
 - Produces: the dataset line's fourteenth tab-separated column, a JSON array, always written by this shim.
 
@@ -504,11 +497,9 @@ git commit -m "Read what a unit morphs into out of a game's config and custompar
 ### Task 2: Prove the extraction against real archives
 
 **Files:**
-
 - No source changes. This task is a gate, and it fails loudly rather than adjusting the numbers to match.
 
 **Interfaces:**
-
 - Consumes: the shim from Task 1.
 
 The four games below are installed under `~/.spring/games`. The numbers come from running the same extraction logic through the real parser on 30 August 2026, before it was written into the shim, so a mismatch means the shim differs from what was measured rather than that the measurement was optimistic.
@@ -536,13 +527,13 @@ done
 
 Expected, exactly:
 
-| Archive                                           | Units with at least one morph |
-| ------------------------------------------------- | ----------------------------- |
-| `metal_factions-v2.58.sdz`                        | 17                            |
-| `spring_1944-2.31.sdz`                            | 186                           |
-| `expand_and_exterminate-0.46_for_spring_0.88.sdz` | 11                            |
-| `SplinterFaction.sdd`                             | 16                            |
-| `balanced_annihilation-v15.9.8.sdz`               | 0                             |
+| Archive | Units with at least one morph |
+| --- | --- |
+| `metal_factions-v2.58.sdz` | 17 |
+| `spring_1944-2.31.sdz` | 186 |
+| `expand_and_exterminate-0.46_for_spring_0.88.sdz` | 11 |
+| `SplinterFaction.sdd` | 16 |
+| `balanced_annihilation-v15.9.8.sdz` | 0 |
 
 SplinterFaction is the one to watch. Its config sits at `gamedata/morph_defs.lua` rather than the usual path, so a count of 0 there with the others right means the second config path is not being tried.
 
@@ -575,13 +566,11 @@ Put the five counts in the PR description, naming the engine build. No commit: n
 ### Task 3: The app can see and group a unit's stages
 
 **Files:**
-
 - Modify: `src/content/bindings.ts:1189-1200`
 - Create: `src/content/morphGraph.ts`
 - Create: `src/content/morphGraph.test.ts`
 
 **Interfaces:**
-
 - Consumes: `UnitDatasetEntry.morphTargets` from Task 1.
 - Produces:
   - `morphEdgeMap(units: UnitDatasetEntry[]): Map<string, string[]>`
@@ -741,7 +730,9 @@ export interface MorphGroup {
  * a unit the dataset does not hold are dropped, matching `buildEdgeMap`: a
  * target naming a stripped def would otherwise invent a stage nobody can open.
  */
-export function morphEdgeMap(units: UnitDatasetEntry[]): Map<string, string[]> {
+export function morphEdgeMap(
+  units: UnitDatasetEntry[],
+): Map<string, string[]> {
   const known = new Set(units.map((u) => u.name.toLowerCase()));
   const edges = new Map<string, string[]>();
   for (const u of units) {
@@ -835,13 +826,11 @@ git commit -m "Group a unit's morph stages over the morph graph"
 ### Task 4: The unit picker offers one row per unit, not one per stage
 
 **Files:**
-
 - Modify: `src/content/techForest.ts:42-73`
 - Modify: `src/content/pages/components/UnitPicker.tsx`
 - Modify: `src/content/techForest.test.ts`
 
 **Interfaces:**
-
 - Consumes: `morphGroups`, `groupOf` from Task 3.
 - Produces: `TechForest.morphBase: Map<string, string>` - every unit id to the id it is listed under, which is itself for a unit with no morphs.
 
@@ -850,33 +839,29 @@ git commit -m "Group a unit's morph stages over the morph graph"
 In `src/content/techForest.test.ts`:
 
 ```ts
-it("lists a commander's upgrades under the commander", () => {
-  const units = [
-    {
-      name: "armcom",
-      buildOptions: ["armsolar"],
-      morphTargets: [{ into: "armcom1" }],
-    },
-    { name: "armcom1", buildOptions: ["armsolar", "armlab"] },
-    { name: "armsolar" },
-    { name: "armlab" },
-  ];
-  const forest = buildTechForest(units, ["armcom"]);
-  expect(forest.morphBase.get("armcom1")).toBe("armcom");
-  expect(forest.morphBase.get("armsolar")).toBe("armsolar");
-});
+  it("lists a commander's upgrades under the commander", () => {
+    const units = [
+      { name: "armcom", buildOptions: ["armsolar"], morphTargets: [{ into: "armcom1" }] },
+      { name: "armcom1", buildOptions: ["armsolar", "armlab"] },
+      { name: "armsolar" },
+      { name: "armlab" },
+    ];
+    const forest = buildTechForest(units, ["armcom"]);
+    expect(forest.morphBase.get("armcom1")).toBe("armcom");
+    expect(forest.morphBase.get("armsolar")).toBe("armsolar");
+  });
 
-it("gives an upgraded stage the faction its base has", () => {
-  const units = [
-    { name: "armcom", morphTargets: [{ into: "armcom1" }] },
-    { name: "armcom1" },
-  ];
-  const forest = buildTechForest(units, ["armcom"]);
-  // armcom1 is not built by anything, so without the morph edge it would be
-  // ungrouped and shown under "Other units".
-  expect(forest.factionOf.get("armcom1")).toBe("armcom");
-  expect(forest.ungrouped).toEqual([]);
-});
+  it("gives an upgraded stage the faction its base has", () => {
+    const units = [
+      { name: "armcom", morphTargets: [{ into: "armcom1" }] },
+      { name: "armcom1" },
+    ];
+    const forest = buildTechForest(units, ["armcom"]);
+    // armcom1 is not built by anything, so without the morph edge it would be
+    // ungrouped and shown under "Other units".
+    expect(forest.factionOf.get("armcom1")).toBe("armcom");
+    expect(forest.ungrouped).toEqual([]);
+  });
 ```
 
 - [ ] **Step 2: Run it to verify it fails**
@@ -889,25 +874,25 @@ Expected: FAIL, `forest.morphBase` is undefined.
 In `techForest.ts`, add to the `TechForest` interface:
 
 ```ts
-/** Every unit id to the id it is listed under: a morph stage maps to its
- * group's base, everything else maps to itself. A commander's five tech
- * levels are one row in a picker rather than five (issue #2063). */
-morphBase: Map<string, string>;
+  /** Every unit id to the id it is listed under: a morph stage maps to its
+   * group's base, everything else maps to itself. A commander's five tech
+   * levels are one row in a picker rather than five (issue #2063). */
+  morphBase: Map<string, string>;
 ```
 
 In `buildTechForest`, after `const edges = buildEdgeMap(units);`:
 
 ```ts
-// A stage is reached by morphing, not by building, so the faction walk has to
-// cross morph edges too. Without this an upgraded commander nothing builds is
-// in no faction at all, and lands in the picker's "Other units" block next to
-// the game's leftovers.
-const morphEdges = morphEdgeMap(units);
-for (const [from, targets] of morphEdges) {
-  if (targets.length === 0) continue;
-  edges.set(from, [...(edges.get(from) ?? []), ...targets]);
-}
-const morphBase = groupOf(morphGroups(units));
+  // A stage is reached by morphing, not by building, so the faction walk has to
+  // cross morph edges too. Without this an upgraded commander nothing builds is
+  // in no faction at all, and lands in the picker's "Other units" block next to
+  // the game's leftovers.
+  const morphEdges = morphEdgeMap(units);
+  for (const [from, targets] of morphEdges) {
+    if (targets.length === 0) continue;
+    edges.set(from, [...(edges.get(from) ?? []), ...targets]);
+  }
+  const morphBase = groupOf(morphGroups(units));
 ```
 
 Add `morphBase` to the returned object, defaulting a unit with no group to itself where it is read.
@@ -937,13 +922,11 @@ git commit -m "Offer a unit's morph stages as one row in the picker"
 ### Task 5: The build tree draws one node per unit
 
 **Files:**
-
 - Modify: `src/content/pages/components/BuildTreeDrawer.tsx`
 - Modify: `src/content/pages/components/FactionBuildList.tsx`
 - Modify: `src/content/buildTree.test.ts`
 
 **Interfaces:**
-
 - Consumes: `morphGroups`, `groupOf` from Task 3, `TechForest.morphBase` from Task 4.
 
 - [ ] **Step 1: Write the failing test**
@@ -951,23 +934,19 @@ git commit -m "Offer a unit's morph stages as one row in the picker"
 In `src/content/buildTree.test.ts`:
 
 ```ts
-it("counts a commander and its upgrades once", () => {
-  const units = [
-    {
-      name: "armcom",
-      buildOptions: ["armsolar"],
-      morphTargets: [{ into: "armcom1" }],
-    },
-    { name: "armcom1", buildOptions: ["armsolar", "armlab"] },
-    { name: "armsolar" },
-    { name: "armlab" },
-  ];
-  const edges = foldMorphs(units, buildEdgeMap(units));
-  // What the second stage builds is what the commander builds, and the stage
-  // itself is not a node.
-  expect(edges.get("armcom")?.sort()).toEqual(["armlab", "armsolar"]);
-  expect(edges.has("armcom1")).toBe(false);
-});
+  it("counts a commander and its upgrades once", () => {
+    const units = [
+      { name: "armcom", buildOptions: ["armsolar"], morphTargets: [{ into: "armcom1" }] },
+      { name: "armcom1", buildOptions: ["armsolar", "armlab"] },
+      { name: "armsolar" },
+      { name: "armlab" },
+    ];
+    const edges = foldMorphs(units, buildEdgeMap(units));
+    // What the second stage builds is what the commander builds, and the stage
+    // itself is not a node.
+    expect(edges.get("armcom")?.sort()).toEqual(["armlab", "armsolar"]);
+    expect(edges.has("armcom1")).toBe(false);
+  });
 ```
 
 - [ ] **Step 2: Run it to verify it fails**
@@ -1032,14 +1011,12 @@ git commit -m "Draw a unit's morph stages as one node in the build tree"
 ### Task 6: The hub accepts morph targets on a unit entry
 
 **Files:**
-
 - Modify: `~/dev/coilbox-hub/lib/api/gameFacts.ts:93-99, 128, 130-143, 236-270`
 - Modify: `~/dev/coilbox-hub/lib/games/submit.ts:52-61`
 - Modify: `~/dev/coilbox-hub/lib/api/gameFacts.test.ts`
 - Modify: `~/dev/coilbox-hub/lib/games/submit.test.ts`
 
 **Interfaces:**
-
 - Produces: `SubmittedUnit.morph_targets: Record<string, unknown>[]`, parsed from the wire's `morphTargets`.
 - Produces: `unitDigest` covers `morphTargets`, so a game whose morphs changed writes a new revision.
 
@@ -1050,91 +1027,81 @@ This ships before Task 8. The hub refuses an unknown field rather than dropping 
 In `lib/api/gameFacts.test.ts`:
 
 ```ts
-it("accepts morph targets on a unit", () => {
-  const parsed = parseGameFactsBody(
-    body({
-      units: [
-        {
-          name: "armcom",
-          buildOptions: [],
-          stats: {},
-          morphTargets: [{ into: "armcom1", morphtime: 10 }],
-        },
-      ],
-    }),
-  );
-  expect(parsed.ok).toBe(true);
-  if (!parsed.ok) return;
-  expect(parsed.submission.units[0].morph_targets).toEqual([
-    { into: "armcom1", morphtime: 10 },
-  ]);
-});
+  it("accepts morph targets on a unit", () => {
+    const parsed = parseGameFactsBody(
+      body({
+        units: [
+          {
+            name: "armcom",
+            buildOptions: [],
+            stats: {},
+            morphTargets: [{ into: "armcom1", morphtime: 10 }],
+          },
+        ],
+      }),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.submission.units[0].morph_targets).toEqual([
+      { into: "armcom1", morphtime: 10 },
+    ]);
+  });
 
-it("refuses a morph target with no unit to turn into", () => {
-  const parsed = parseGameFactsBody(
-    body({
-      units: [
-        {
-          name: "armcom",
-          buildOptions: [],
-          stats: {},
-          morphTargets: [{ morphtime: 10 }],
-        },
-      ],
-    }),
-  );
-  expect(parsed.ok).toBe(true);
-  if (!parsed.ok) return;
-  // A malformed entry is a refusal for that unit, not a 400 for the game.
-  expect(parsed.submission.units).toEqual([]);
-});
+  it("refuses a morph target with no unit to turn into", () => {
+    const parsed = parseGameFactsBody(
+      body({
+        units: [
+          { name: "armcom", buildOptions: [], stats: {}, morphTargets: [{ morphtime: 10 }] },
+        ],
+      }),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    // A malformed entry is a refusal for that unit, not a 400 for the game.
+    expect(parsed.submission.units).toEqual([]);
+  });
 
-it("refuses morph targets that are not a list", () => {
-  const parsed = parseGameFactsBody(
-    body({
-      units: [
-        {
-          name: "armcom",
-          buildOptions: [],
-          stats: {},
-          morphTargets: { into: "armcom1" },
-        },
-      ],
-    }),
-  );
-  expect(parsed.ok).toBe(true);
-  if (!parsed.ok) return;
-  expect(parsed.submission.units).toEqual([]);
-});
+  it("refuses morph targets that are not a list", () => {
+    const parsed = parseGameFactsBody(
+      body({
+        units: [
+          { name: "armcom", buildOptions: [], stats: {}, morphTargets: { into: "armcom1" } },
+        ],
+      }),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.submission.units).toEqual([]);
+  });
 
-it("takes a unit that sends no morph targets at all", () => {
-  const parsed = parseGameFactsBody(
-    body({ units: [{ name: "armcom", buildOptions: [], stats: {} }] }),
-  );
-  expect(parsed.ok).toBe(true);
-  if (!parsed.ok) return;
-  expect(parsed.submission.units[0].morph_targets).toEqual([]);
-});
+  it("takes a unit that sends no morph targets at all", () => {
+    const parsed = parseGameFactsBody(
+      body({ units: [{ name: "armcom", buildOptions: [], stats: {} }] }),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.submission.units[0].morph_targets).toEqual([]);
+  });
 ```
 
 In `lib/games/submit.test.ts`:
 
 ```ts
-it("digests a unit whose morphs changed as different facts", async () => {
-  const base = {
-    name: "armcom",
-    full_name: null,
-    faction_key: null,
-    build_options: [],
-    stats: {},
-  };
-  const before = await unitDigest({ ...base, morph_targets: [] });
-  const after = await unitDigest({
-    ...base,
-    morph_targets: [{ into: "armcom1" }],
+  it("digests a unit whose morphs changed as different facts", async () => {
+    const base = {
+      name: "armcom",
+      full_name: null,
+      faction_key: null,
+      build_options: [],
+      stats: {},
+    };
+    const before = await unitDigest({ ...base, morph_targets: [] });
+    const after = await unitDigest({
+      ...base,
+      morph_targets: [{ into: "armcom1" }],
+    });
+    expect(before).not.toBe(after);
   });
-  expect(before).not.toBe(after);
-});
 ```
 
 - [ ] **Step 2: Run them to verify they fail**
@@ -1170,10 +1137,7 @@ function readMorphTargets(
   const value = record.morphTargets;
   if (value === undefined || value === null) return { ok: true, value: [] };
   if (!Array.isArray(value)) {
-    return {
-      ok: false,
-      error: "`morphTargets` must be an array of morph objects.",
-    };
+    return { ok: false, error: "`morphTargets` must be an array of morph objects." };
   }
   if (value.length > MAX_MORPH_TARGETS) {
     return { ok: false, error: "`morphTargets` is implausibly long." };
@@ -1182,23 +1146,14 @@ function readMorphTargets(
   const targets: Record<string, unknown>[] = [];
   for (const entry of value) {
     if (!isRecord(entry)) {
-      return {
-        ok: false,
-        error: "`morphTargets` entries must be JSON objects.",
-      };
+      return { ok: false, error: "`morphTargets` entries must be JSON objects." };
     }
     const into = entry.into;
     if (typeof into !== "string" || into.trim().length === 0) {
-      return {
-        ok: false,
-        error: "a `morphTargets` entry must name the unit it turns into.",
-      };
+      return { ok: false, error: "a `morphTargets` entry must name the unit it turns into." };
     }
     if (into.trim().length > MAX_LENGTHS.unitName) {
-      return {
-        ok: false,
-        error: "a `morphTargets` entry names a unit too long to store.",
-      };
+      return { ok: false, error: "a `morphTargets` entry names a unit too long to store." };
     }
     // Two edges to one target are one edge. The client deduplicates already, so
     // this is about what a second client might send rather than about ours.
@@ -1207,10 +1162,7 @@ function readMorphTargets(
     targets.push({ ...entry, into: into.trim() });
   }
   if (canonicalJson(targets).length > MAX_MORPH_JSON) {
-    return {
-      ok: false,
-      error: `\`morphTargets\` holds more than ${MAX_MORPH_JSON} bytes of JSON.`,
-    };
+    return { ok: false, error: `\`morphTargets\` holds more than ${MAX_MORPH_JSON} bytes of JSON.` };
   }
   return { ok: true, value: targets };
 }
@@ -1246,12 +1198,10 @@ git commit -m "Take what a unit turns into on a game facts submission"
 ### Task 7: The hub stores morph targets
 
 **Files:**
-
 - Create: `~/dev/coilbox-hub/supabase/migrations/20260830120000_game_unit_morph.sql`
 - Modify: `~/dev/coilbox-hub/supabase/tests/game_submission.test.sql`
 
 **Interfaces:**
-
 - Consumes: `submit_game_facts(p_submission jsonb, p_submitted_by uuid)` as `20260822120000_game_start_units.sql` leaves it.
 - Produces: `game_unit.morph_targets jsonb` and `game_unit_revision.morph_targets jsonb`, both `not null default '[]'::jsonb`.
 
@@ -1333,14 +1283,12 @@ git commit -m "Store what a unit turns into beside what it builds"
 ### Task 8: Coilbox sends the morph targets
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-hub/src/games.rs:93-112, 300-320`
 - Modify: `src/hub/games/facts.ts:19-34`
 - Modify: `src/hub/games/factsSweep.ts:321-334`
 - Modify: `src/hub/games/factsSweep.test.ts`
 
 **Interfaces:**
-
 - Consumes: `UnitDatasetEntry.morphTargets` from Task 3, the hub's acceptance from Tasks 6 and 7.
 - Produces: `GameUnitFacts.morph_targets`, on the wire as `morphTargets`, always sent, the way `buildOptions` and `stats` are.
 
@@ -1408,10 +1356,10 @@ Add a check beside the `build_options` length check at `:306` refusing a unit wh
 In `facts.ts`, on `GameUnitFacts`:
 
 ```ts
-/** What this unit turns into (issue #2063): one object per edge, each with
- *  `into` and whatever conditions the game declared. The hub stores it as
- *  schemaless JSON and renders what arrives. Sent even when empty. */
-morphTargets: Record < string, unknown > [];
+  /** What this unit turns into (issue #2063): one object per edge, each with
+   *  `into` and whatever conditions the game declared. The hub stores it as
+   *  schemaless JSON and renders what arrives. Sent even when empty. */
+  morphTargets: Record<string, unknown>[];
 ```
 
 In `factsSweep.ts`, inside the unit map:
@@ -1441,13 +1389,11 @@ git commit -m "Send what a unit turns into with the game's facts"
 ### Task 9: The hub groups a unit's stages the way coilbox does
 
 **Files:**
-
 - Modify: `~/dev/coilbox-hub/scripts/sync-vendor.ts:148-158`
 - Modify: `~/dev/coilbox-hub/lib/content/bindings.ts`
 - Create: `~/dev/coilbox-hub/lib/content/morphGraph.ts` (vendored, never hand edited)
 
 **Interfaces:**
-
 - Consumes: `src/content/morphGraph.ts` from Task 3, on coilbox's main branch.
 - Produces: `morphGroups`, `groupOf`, `foldMorphs` and `MorphGroup` in the hub, byte identical to coilbox's.
 
@@ -1486,12 +1432,10 @@ git commit -m "Vendor coilbox's morph grouping rather than write a second one"
 ### Task 10: The unit grid shows one cell per unit
 
 **Files:**
-
 - Modify: `~/dev/coilbox-hub/lib/games/units.ts:66-107` (`loadUnitGrid`)
 - Modify: `~/dev/coilbox-hub/lib/games/units.test.ts`
 
 **Interfaces:**
-
 - Consumes: `morphGroups` and `groupOf` from Task 9, `game_unit.morph_targets` from Task 7.
 - Produces: `UnitSummary.stages?: string[]` - the other stages of this cell's group, empty for a unit with none.
 
@@ -1500,22 +1444,18 @@ git commit -m "Vendor coilbox's morph grouping rather than write a second one"
 In `lib/games/units.test.ts`, with three rows where `armcom` morphs into `armcom1` and `armcom1` into `armcom2`:
 
 ```ts
-it("shows a commander once, with its stages named on the cell", async () => {
-  const { units } = await loadUnitGrid(supabase, "ba", filters());
-  expect(units.map((u) => u.unit_name)).toEqual(["armcom", "armsolar"]);
-  expect(units[0].stages).toEqual(["armcom1", "armcom2"]);
-});
+  it("shows a commander once, with its stages named on the cell", async () => {
+    const { units } = await loadUnitGrid(supabase, "ba", filters());
+    expect(units.map((u) => u.unit_name)).toEqual(["armcom", "armsolar"]);
+    expect(units[0].stages).toEqual(["armcom1", "armcom2"]);
+  });
 
-it("still finds a stage by name", async () => {
-  const { units } = await loadUnitGrid(
-    supabase,
-    "ba",
-    filters({ q: "armcom2" }),
-  );
-  // Searching for a stage lands on the group holding it rather than on
-  // nothing, because the grid no longer has a cell of its own for it.
-  expect(units.map((u) => u.unit_name)).toEqual(["armcom"]);
-});
+  it("still finds a stage by name", async () => {
+    const { units } = await loadUnitGrid(supabase, "ba", filters({ q: "armcom2" }));
+    // Searching for a stage lands on the group holding it rather than on
+    // nothing, because the grid no longer has a cell of its own for it.
+    expect(units.map((u) => u.unit_name)).toEqual(["armcom"]);
+  });
 ```
 
 - [ ] **Step 2: Run it to verify it fails**
@@ -1547,33 +1487,27 @@ git commit -m "Show a unit's stages as one cell in the encyclopedia grid"
 ### Task 11: A unit's page shows its stages
 
 **Files:**
-
 - Modify: `~/dev/coilbox-hub/lib/games/units.ts:328-457` (`UnitPage`, `loadUnitPage`)
 - Modify: `~/dev/coilbox-hub/app/games/[shortname]/units/[unit]/page.tsx`
 - Modify: `~/dev/coilbox-hub/lib/games/units.test.ts`
 
 **Interfaces:**
-
 - Produces: `UnitPage.stages: { name: string; label: string; current: boolean }[]` and `UnitPage.morph_targets: Record<string, unknown>[]`.
 
 - [ ] **Step 1: Write the failing test**
 
 ```ts
-it("lands a stage's own URL on the stage", async () => {
-  const page = await loadUnitPage(supabase, "ba", "armcom2");
-  expect(page?.unit_name).toBe("armcom2");
-  expect(page?.stages.map((s) => s.name)).toEqual([
-    "armcom",
-    "armcom1",
-    "armcom2",
-  ]);
-  expect(page?.stages.find((s) => s.current)?.name).toBe("armcom2");
-});
+  it("lands a stage's own URL on the stage", async () => {
+    const page = await loadUnitPage(supabase, "ba", "armcom2");
+    expect(page?.unit_name).toBe("armcom2");
+    expect(page?.stages.map((s) => s.name)).toEqual(["armcom", "armcom1", "armcom2"]);
+    expect(page?.stages.find((s) => s.current)?.name).toBe("armcom2");
+  });
 
-it("says what a stage turns into and what it costs", async () => {
-  const page = await loadUnitPage(supabase, "ba", "armcom");
-  expect(page?.morph_targets).toEqual([{ into: "armcom1", morphtime: 10 }]);
-});
+  it("says what a stage turns into and what it costs", async () => {
+    const page = await loadUnitPage(supabase, "ba", "armcom");
+    expect(page?.morph_targets).toEqual([{ into: "armcom1", morphtime: 10 }]);
+  });
 ```
 
 - [ ] **Step 2: Run it to verify it fails**
@@ -1605,13 +1539,11 @@ git commit -m "Show a unit's stages together on its page"
 ### Task 12: The hub's build tree draws one node per unit
 
 **Files:**
-
 - Modify: `~/dev/coilbox-hub/lib/games/tree.ts`
 - Modify: `~/dev/coilbox-hub/lib/games/tree.test.ts`
 - Modify: `~/dev/coilbox-hub/components/GameTree.tsx`
 
 **Interfaces:**
-
 - Consumes: `foldMorphs` from Task 9.
 
 - [ ] **Step 1: Write the failing test**
@@ -1619,14 +1551,12 @@ git commit -m "Show a unit's stages together on its page"
 In `lib/games/tree.test.ts`, with the same three commander rows:
 
 ```ts
-it("draws a commander and its stages as one node", () => {
-  const tree = buildTree(rows);
-  expect(tree.order).not.toContain("armcom1");
-  // What the upgraded commander builds hangs off the commander.
-  expect(
-    tree.treeEdges.some((e) => e.parent === "armcom" && e.child === "armlab"),
-  ).toBe(true);
-});
+  it("draws a commander and its stages as one node", () => {
+    const tree = buildTree(rows);
+    expect(tree.order).not.toContain("armcom1");
+    // What the upgraded commander builds hangs off the commander.
+    expect(tree.treeEdges.some((e) => e.parent === "armcom" && e.child === "armlab")).toBe(true);
+  });
 ```
 
 - [ ] **Step 2: Run it to verify it fails**

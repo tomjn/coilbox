@@ -71,7 +71,7 @@ A `.sd7` is usually solid LZMA, so pulling one small member can mean decompressi
 `scenarioRoute`'s `isSdd` check is really "can I write?", standing in for "will the mission be there?". It becomes the second question:
 
 ```ts
-scenarioRoute({ game, installed, required, reader, missionInGame });
+scenarioRoute({ game, installed, required, reader, missionInGame })
 ```
 
 - runtime new enough, mission already in the game: adopted, write nothing, packaged or loose.

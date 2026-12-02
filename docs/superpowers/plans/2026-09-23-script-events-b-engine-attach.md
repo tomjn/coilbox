@@ -48,20 +48,16 @@ git checkout -b script-events-engine-attach origin/main
 ### Task B1: an event the engine acts on
 
 **Files:**
-
 - Modify: `crates/coilbox-unitpose/src/lib.rs:36-65` (`ScriptEvent`) and `mod world_tests`
 - Modify, literals only: every `ScriptEvent { ... }` in `crates/` and `src-tauri/`
 
 **Interfaces:**
-
 - Produces:
-
   ```rust
   #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
   #[serde(rename_all = "lowercase")]
   pub enum EngineAction { Attach, Detach }
   ```
-
   `ScriptEvent::engine: Option<EngineAction>`, and `ScriptEvent::callin` now `#[serde(default)]`.
 
 - [ ] **Step 1: Write the failing test**
@@ -150,12 +146,10 @@ git commit -m "Let a scenario event be something the engine does to the stand-in
 ### Task B2: the compiled runtime attaches and detaches for the engine
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-anim/src/cobrun.rs` (`fire_due` at 437-483, new `engine` and `query_transport` methods, the `cob_args` doc comment at 216-217)
 - Test: `crates/tauri-plugin-coilbox-anim/src/cobrun_tests.rs`, new `mod engine_attach`
 
 **Interfaces:**
-
 - Consumes: `EngineAction` (B1), `Run::attach(unit, piece)` and the `Model` methods (part A).
 - Produces: `Run::engine(&mut self, action: EngineAction) -> Result<(), String>`, `Run::query_transport(&mut self, height: f64) -> Result<i32, String>`.
 
@@ -292,7 +286,7 @@ mod engine_attach {
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `cargo test -p tauri-plugin-coilbox-anim engine_attach`
-Expected: FAIL. Each engine event currently goes looking for a call-in named `""`, which `ambient: false` turns into "This script has no call-in."
+Expected: FAIL. Each engine event currently goes looking for a call-in named `""`, which `ambient: false` turns into "This script has no  call-in."
 
 - [ ] **Step 3: Handle engine events**
 
@@ -393,12 +387,10 @@ git commit -m "Attach and detach for the engine in the compiled runtime, asking 
 ### Task B3: the Lua runtime attaches and detaches for the engine
 
 **Files:**
-
 - Modify: `crates/coilbox-springlua/src/unitscript.rs` (`fire_due` at 574-604, new `engine` and `query_transport` methods on `Run`)
 - Test: `crates/coilbox-springlua/src/unitscript_tests.rs`, new `mod engine_attach`
 
 **Interfaces:**
-
 - Consumes: `EngineAction` (B1), the `Model` methods (part A), `describe(&mlua::Error) -> String` at 799.
 - Produces: `Run::engine(&mut self, action: EngineAction)`, `Run::query_transport(&mut self, passenger: i32) -> i64`.
 
@@ -613,7 +605,6 @@ git commit -m "Attach and detach for the engine in the Lua runtime, asking Query
 ### Task B4: the air transports ride what `QueryTransport` answers
 
 **Files:**
-
 - Modify: `src/lego/scriptPlayback.ts` (`ScriptEvent` at 15-42, `StandInKey.fromRelease` doc, `StandInAttach` at 137-153, `transport-load` at 420-453, `transport-unload` at 481-519)
 - Modify: `src/lego/pages/components/standInPlayback.ts` (`placeLoose`, from part C)
 - Modify: `src/lego/aimResolver.ts` (`worldAt`, `WorldContext.attachPiece` doc)
@@ -621,7 +612,6 @@ git commit -m "Attach and detach for the engine in the Lua runtime, asking Query
 - Test: `src/lego/scriptPlayback.test.ts:191-238`, `src/lego/aimResolver.test.ts:196-262`, `src/lego/pages/components/ModelViewport.dom.test.tsx` (`describe("placeStandIn")`)
 
 **Interfaces:**
-
 - Produces:
   - `ScriptEvent.callin?: string`, `ScriptEvent.engine?: "attach" | "detach"`.
   - `StandInAttach` is `{ from: "QueryBuildInfo"; frame: number; until: number | null }`.
@@ -631,43 +621,37 @@ git commit -m "Attach and detach for the engine in the Lua runtime, asking Query
 In `scriptPlayback.test.ts`, replace "loads a transport the way the engine's air arm does" and "unloads with the two call-ins the engine actually fires":
 
 ```ts
-/**
- * The engine's air arm calls `BeginTransport`, then attaches with the piece
- * `QueryTransport` names, itself (`rts/Sim/Units/CommandAI/MobileCAI.cpp:1451-1453`).
- * `TransportPickup` is the ground and ship arm and is deliberately absent.
- */
-it("loads a transport the way the engine's air arm does", () => {
-  const load = scenarioById("transport-load");
-  const events = load?.events ?? [];
-  const begin = events.findIndex((e) => e.callin === "BeginTransport");
-  expect(begin).toBeGreaterThan(-1);
-  expect(events.map((e) => e.callin)).not.toContain("TransportPickup");
-  expect(events[begin + 1]).toEqual({
-    frame: events[begin].frame,
-    engine: "attach",
+  /**
+   * The engine's air arm calls `BeginTransport`, then attaches with the piece
+   * `QueryTransport` names, itself (`rts/Sim/Units/CommandAI/MobileCAI.cpp:1451-1453`).
+   * `TransportPickup` is the ground and ship arm and is deliberately absent.
+   */
+  it("loads a transport the way the engine's air arm does", () => {
+    const load = scenarioById("transport-load");
+    const events = load?.events ?? [];
+    const begin = events.findIndex((e) => e.callin === "BeginTransport");
+    expect(begin).toBeGreaterThan(-1);
+    expect(events.map((e) => e.callin)).not.toContain("TransportPickup");
+    expect(events[begin + 1]).toEqual({ frame: events[begin].frame, engine: "attach" });
+    expect(events.some((e) => e.engine === "detach")).toBe(true);
+    expect(load?.standIn?.attach ?? null).toBeNull();
   });
-  expect(events.some((e) => e.engine === "detach")).toBe(true);
-  expect(load?.standIn?.attach ?? null).toBeNull();
-});
 
-/**
- * `StartUnload` is not here on purpose: nothing in `rts/` outside the script
- * interface files calls it. Landing calls `TransportDrop` and then detaches
- * (`MobileCAI.cpp:2090-2091`).
- */
-it("unloads with the call-ins the engine fires, then detaches", () => {
-  const unload = scenarioById("transport-unload");
-  const events = unload?.events ?? [];
-  expect(events.map((e) => e.callin)).toContain("EndTransport");
-  expect(events.map((e) => e.callin)).not.toContain("StartUnload");
-  expect(events.find((e) => e.engine === "attach")?.frame).toBe(0);
-  const drop = events.findIndex((e) => e.callin === "TransportDrop");
-  expect(events[drop + 1]).toEqual({
-    frame: events[drop].frame,
-    engine: "detach",
+  /**
+   * `StartUnload` is not here on purpose: nothing in `rts/` outside the script
+   * interface files calls it. Landing calls `TransportDrop` and then detaches
+   * (`MobileCAI.cpp:2090-2091`).
+   */
+  it("unloads with the call-ins the engine fires, then detaches", () => {
+    const unload = scenarioById("transport-unload");
+    const events = unload?.events ?? [];
+    expect(events.map((e) => e.callin)).toContain("EndTransport");
+    expect(events.map((e) => e.callin)).not.toContain("StartUnload");
+    expect(events.find((e) => e.engine === "attach")?.frame).toBe(0);
+    const drop = events.findIndex((e) => e.callin === "TransportDrop");
+    expect(events[drop + 1]).toEqual({ frame: events[drop].frame, engine: "detach" });
+    expect(unload?.standIn?.attach ?? null).toBeNull();
   });
-  expect(unload?.standIn?.attach ?? null).toBeNull();
-});
 ```
 
 and in "puts a factory's stand-in on its build piece, sitting still", drop `follow: false` from the expected object.
@@ -862,13 +846,11 @@ git commit -m "Let the engine carry air transports' passengers, on the piece Que
 ### Task B5: put the stand-in down where the track had it
 
 **Files:**
-
 - Modify: `src/lego/scriptPlayback.ts` (`ScriptEvent`)
 - Modify: `src/lego/aimResolver.ts` (`resolveScenario` at 133-174)
 - Test: `src/lego/aimResolver.test.ts`, `describe("resolveScenario")`
 
 **Interfaces:**
-
 - Produces: `ScriptEvent.dropAtStandIn?: { frame: number }`. `resolveScenario` replaces it with `args: [STAND_IN_UNIT_ID, x, y, z]` in elmos. Task B6 uses it.
 
 - [ ] **Step 1: Write the failing tests**
@@ -876,36 +858,32 @@ git commit -m "Let the engine carry air transports' passengers, on the piece Que
 In `describe("resolveScenario")`:
 
 ```ts
-/** The track is in radii, so where to put the stand-in down depends on the
- *  unit, and has to be worked out rather than written as elmos. */
-it("puts the stand-in down where the track had it", () => {
-  const putting: Scenario = {
-    ...firing,
-    events: [
-      { frame: 300, callin: "TransportDrop", dropAtStandIn: { frame: 120 } },
-    ],
-    standIn: { keys: [{ frame: 0, pos: [0, 0, 3] }] },
-  };
-  const { events } = resolveScenario(putting, context());
-  expect(events[0]).toEqual({
-    frame: 300,
-    callin: "TransportDrop",
-    args: [STAND_IN_UNIT_ID, 0, 0, 30],
+  /** The track is in radii, so where to put the stand-in down depends on the
+   *  unit, and has to be worked out rather than written as elmos. */
+  it("puts the stand-in down where the track had it", () => {
+    const putting: Scenario = {
+      ...firing,
+      events: [{ frame: 300, callin: "TransportDrop", dropAtStandIn: { frame: 120 } }],
+      standIn: { keys: [{ frame: 0, pos: [0, 0, 3] }] },
+    };
+    const { events } = resolveScenario(putting, context());
+    expect(events[0]).toEqual({
+      frame: 300,
+      callin: "TransportDrop",
+      args: [STAND_IN_UNIT_ID, 0, 0, 30],
+    });
   });
-});
 
-it("puts it down at the origin, and says so, when the track has nowhere", () => {
-  const putting: Scenario = {
-    ...firing,
-    events: [
-      { frame: 300, callin: "TransportDrop", dropAtStandIn: { frame: 120 } },
-    ],
-    standIn: { keys: [] },
-  };
-  const { events, notes } = resolveScenario(putting, context());
-  expect(events[0].args).toEqual([STAND_IN_UNIT_ID, 0, 0, 0]);
-  expect(notes.join(" ")).toContain("TransportDrop");
-});
+  it("puts it down at the origin, and says so, when the track has nowhere", () => {
+    const putting: Scenario = {
+      ...firing,
+      events: [{ frame: 300, callin: "TransportDrop", dropAtStandIn: { frame: 120 } }],
+      standIn: { keys: [] },
+    };
+    const { events, notes } = resolveScenario(putting, context());
+    expect(events[0].args).toEqual([STAND_IN_UNIT_ID, 0, 0, 0]);
+    expect(notes.join(" ")).toContain("TransportDrop");
+  });
 ```
 
 - [ ] **Step 2: Run them to verify they fail**
@@ -977,7 +955,6 @@ git commit -m "Put the stand-in down where the track had it"
 The drop frame in `transport-pickup` is picked by running the Hulk, not guessed. This task starts an instance of your own, measures, writes the scenario, then checks both runtimes on screen.
 
 **Files:**
-
 - Modify: `src/lego/scriptPlayback.ts` (`transport-pickup` at 454-480)
 - Modify: `src/lego/scriptPlayback.test.ts` ("loads a ship or hover transport the way the engine's other arm does" at 261)
 - Local only, reverted before any commit: `src-tauri/src/main.rs:259`, `vite.config.ts:16`, `src-tauri/tauri.conf.json:8`
@@ -1042,20 +1019,13 @@ const [tool, args = "{}", out] = process.argv.slice(2);
 const transport = new StdioClientTransport({
   command: "node",
   args: [`${server}/build/index.js`],
-  env: {
-    ...process.env,
-    TAURI_MCP_IPC_PATH: "/tmp/tauri-mcp-script-events.sock",
-  },
+  env: { ...process.env, TAURI_MCP_IPC_PATH: "/tmp/tauri-mcp-script-events.sock" },
 });
 const client = new Client({ name: "script-events-e2e", version: "0.0.0" });
 await client.connect(transport);
-const result = await client.callTool({
-  name: tool,
-  arguments: JSON.parse(args),
-});
+const result = await client.callTool({ name: tool, arguments: JSON.parse(args) });
 for (const part of result.content ?? []) {
-  if (part.type === "image" && out)
-    writeFileSync(out, Buffer.from(part.data, "base64"));
+  if (part.type === "image" && out) writeFileSync(out, Buffer.from(part.data, "base64"));
   else if (part.type === "text") console.log(part.text);
 }
 await client.close();

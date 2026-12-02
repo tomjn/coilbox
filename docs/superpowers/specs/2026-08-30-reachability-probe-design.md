@@ -38,12 +38,12 @@ RFC 5780 lets a client ask a STUN server to answer from a second address using C
 
 Asking each of the four servers in `stun::SERVERS`:
 
-| Server                     | OTHER-ADDRESS       |
-| -------------------------- | ------------------- |
-| `stun.cloudflare.com:3478` | absent              |
-| `stun.l.google.com:19302`  | absent              |
-| `stun.nextcloud.com:3478`  | `46.225.95.169:443` |
-| `stun.sipgate.net:3478`    | no answer within 2s |
+| Server | OTHER-ADDRESS |
+| --- | --- |
+| `stun.cloudflare.com:3478` | absent |
+| `stun.l.google.com:19302` | absent |
+| `stun.nextcloud.com:3478` | `46.225.95.169:443` |
+| `stun.sipgate.net:3478` | no answer within 2s |
 
 The one that answers is not a second address. `stun.nextcloud.com` resolves to `46.225.95.169`, and RESPONSE-ORIGIN on the same reply was `46.225.95.169:3478`, so OTHER-ADDRESS is that same machine on port 443. A reply from a second port on the same address passes an address restricted NAT with no port forwarding at all, so it would report every host reachable. All three CHANGE-REQUEST variants went unanswered anyway.
 

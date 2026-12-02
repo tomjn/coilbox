@@ -15,7 +15,6 @@
 ## File Structure
 
 **Rust (in `crates/tauri-plugin-coilbox-content/`):**
-
 - Create `src/branding.rs` — pure helpers (`url_key`, `base64_encode`, `data_url`, `image_content_type`) + async fetch/cache functions. Owns all branding I/O + unit tests.
 - Modify `src/lib.rs` — add `mod branding;`, the two `#[tauri::command]`s, and register them in `generate_handler!`.
 - Modify `Cargo.toml` — add `reqwest` dep.
@@ -23,12 +22,10 @@
 - Modify `permissions/default.toml` — add the two `allow-*` permissions to the default set.
 
 **App shell:**
-
 - Create `src-tauri/branding/catalog.json` — the canonical, GitHub-fetchable catalog **and** the bundled seed (single source of truth).
 - Modify `src-tauri/tauri.conf.json` — bundle `branding/catalog.json` as a resource.
 
 **Frontend (in `src/content/`):**
-
 - Create `branding.ts` — catalog types, `defineCommand` bindings, the pure `resolveBranding` matcher, and the `useBrandingCatalog` / `useBrandingEntry` / `useBrandingImage` hooks.
 - Modify `pages/components/GameHeader.tsx` — banner/logo/title override (catalog wins).
 - Modify `pages/components/GameCard.tsx` — self-resolve catalog banner/logo override.
@@ -43,7 +40,6 @@
 ## Task 1: Rust pure helpers (`branding.rs`) with unit tests
 
 **Files:**
-
 - Create: `crates/tauri-plugin-coilbox-content/src/branding.rs`
 - Modify: `crates/tauri-plugin-coilbox-content/src/lib.rs` (add `mod branding;` near the other `mod` lines, ~top of file)
 
@@ -181,7 +177,6 @@ git commit -m "feat(content): branding.rs pure helpers (base64, url key, content
 ## Task 2: Rust async fetch/cache + the two commands
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-content/Cargo.toml` (add `reqwest`)
 - Modify: `crates/tauri-plugin-coilbox-content/src/branding.rs` (add async fns)
 - Modify: `crates/tauri-plugin-coilbox-content/src/lib.rs` (add two commands + register)
@@ -375,7 +370,6 @@ git commit -m "feat(content): branding_catalog + branding_image commands"
 Without this the commands are ACL-blocked at runtime even though they compile.
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-content/build.rs`
 - Modify: `crates/tauri-plugin-coilbox-content/permissions/default.toml`
 
@@ -415,7 +409,6 @@ git commit -m "feat(content): ACL for branding commands"
 ## Task 4: Seed catalog + bundle resource
 
 **Files:**
-
 - Create: `src-tauri/branding/catalog.json`
 - Modify: `src-tauri/tauri.conf.json`
 
@@ -432,18 +425,13 @@ Create `src-tauri/branding/catalog.json`. Splinter Faction is the verified seed 
       "id": "splinter-faction",
       "match": { "regex": "^Splinter Faction" },
       "title": "Splinter Faction",
-      "banner": [
-        "https://img.itch.zone/aW1nLzIxNjg5NTc3LnBuZw==/original/W1YpP9.png"
-      ],
+      "banner": ["https://img.itch.zone/aW1nLzIxNjg5NTc3LnBuZw==/original/W1YpP9.png"],
       "logo": ["https://splinterfaction.info/images/logo.webp"],
       "screenshots": [],
       "videos": [],
       "links": [
         { "label": "Website", "url": "https://splinterfaction.info/" },
-        {
-          "label": "itch.io",
-          "url": "https://frozenyak.itch.io/splinterfaction"
-        }
+        { "label": "itch.io", "url": "https://frozenyak.itch.io/splinterfaction" }
       ]
     }
   ]
@@ -476,7 +464,6 @@ git commit -m "feat(content): seed branding catalog + bundle it as a resource"
 ## Task 5: Frontend bindings + pure matcher (`branding.ts`)
 
 **Files:**
-
 - Create: `src/content/branding.ts`
 
 - [ ] **Step 1: Write the types, bindings, matcher, and hooks**
@@ -569,15 +556,10 @@ function compile(entries: BrandingEntry[]): CompiledEntry[] {
   });
 }
 
-const eq = (a: string, b?: string) =>
-  !!b && a.toLowerCase() === b.toLowerCase();
+const eq = (a: string, b?: string) => !!b && a.toLowerCase() === b.toLowerCase();
 
 /** Does this entry match the game? names (exact) are checked before regex. */
-function entryMatches(
-  e: CompiledEntry,
-  name: string,
-  shortname?: string,
-): boolean {
+function entryMatches(e: CompiledEntry, name: string, shortname?: string): boolean {
   if (e.match.names?.some((n) => eq(n, name) || eq(n, shortname))) return true;
   if (e.compiledRegex?.test(name)) return true;
   return false;
@@ -639,14 +621,11 @@ export function useBrandingCatalog(): CompiledEntry[] {
  * The branding entry matching a game (or null). Accepts `undefined` so it can be
  * called unconditionally before a page's early-return guards (rules of hooks).
  */
-export function useBrandingEntry(
-  game: GameItem | undefined,
-): BrandingEntry | null {
+export function useBrandingEntry(game: GameItem | undefined): BrandingEntry | null {
   const entries = useBrandingCatalog();
   const entry = game ? resolveBranding(entries, game) : null;
   useEffect(() => {
-    if (game && entry)
-      console.debug(`branding: "${game.name}" -> entry "${entry.id}"`);
+    if (game && entry) console.debug(`branding: "${game.name}" -> entry "${entry.id}"`);
   }, [game, entry]);
   return entry;
 }
@@ -706,7 +685,6 @@ git commit -m "feat(content): branding catalog bindings, matcher, hooks"
 ## Task 6: Wire banner + logo into the game hero (catalog wins)
 
 **Files:**
-
 - Modify: `src/content/pages/components/GameHeader.tsx`
 
 - [ ] **Step 1: Resolve branding and prefer catalog banner over loadpicture art**
@@ -720,19 +698,19 @@ import { useBrandingEntry, useBrandingImage } from "../../branding";
 Replace the art-resolution line:
 
 ```tsx
-const { headers } = useUnitsyncGameHeaders(enginePath, dataDir);
-const artUrl = headers.get(game.name);
+  const { headers } = useUnitsyncGameHeaders(enginePath, dataDir);
+  const artUrl = headers.get(game.name);
 ```
 
 with:
 
 ```tsx
-const { headers } = useUnitsyncGameHeaders(enginePath, dataDir);
-const brand = useBrandingEntry(game);
-const brandBanner = useBrandingImage(brand?.banner);
-const brandLogo = useBrandingImage(brand?.logo);
-// Catalog art wins; the game's own loading-screen art is the fallback.
-const artUrl = brandBanner ?? headers.get(game.name);
+  const { headers } = useUnitsyncGameHeaders(enginePath, dataDir);
+  const brand = useBrandingEntry(game);
+  const brandBanner = useBrandingImage(brand?.banner);
+  const brandLogo = useBrandingImage(brand?.logo);
+  // Catalog art wins; the game's own loading-screen art is the fallback.
+  const artUrl = brandBanner ?? headers.get(game.name);
 ```
 
 - [ ] **Step 2: Show the logo + title override in the title block**
@@ -740,27 +718,25 @@ const artUrl = brandBanner ?? headers.get(game.name);
 Replace the `<h1>` title row:
 
 ```tsx
-<h1 className="break-words text-lg font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-  {game.name}
-</h1>;
+            <h1 className="break-words text-lg font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+              {game.name}
+            </h1>
 ```
 
 with (logo emblem when present, and `brand.title` overrides the display name):
 
 ```tsx
-{
-  brandLogo && (
-    <img
-      src={brandLogo}
-      alt=""
-      aria-hidden
-      className="h-7 w-auto shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]"
-    />
-  );
-}
-<h1 className="break-words text-lg font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-  {brand?.title ?? game.name}
-</h1>;
+            {brandLogo && (
+              <img
+                src={brandLogo}
+                alt=""
+                aria-hidden
+                className="h-7 w-auto shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]"
+              />
+            )}
+            <h1 className="break-words text-lg font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+              {brand?.title ?? game.name}
+            </h1>
 ```
 
 - [ ] **Step 3: Typecheck + lint**
@@ -779,7 +755,6 @@ git commit -m "feat(content): catalog banner + logo in game hero"
 ## Task 7: Wire catalog banner + logo into the Games-grid card
 
 **Files:**
-
 - Modify: `src/content/pages/components/GameCard.tsx`
 
 The card gets `artUrl` from the grid's batch loader. It self-resolves branding so the parent grid needs no change; catalog banner overrides the passed art, and a small logo badge overlays the top-left.
@@ -795,10 +770,10 @@ import { useBrandingEntry, useBrandingImage } from "../../branding";
 At the top of the component body (before the `return`):
 
 ```tsx
-const brand = useBrandingEntry(game);
-const brandBanner = useBrandingImage(brand?.banner);
-const brandLogo = useBrandingImage(brand?.logo);
-const art = brandBanner ?? artUrl;
+  const brand = useBrandingEntry(game);
+  const brandBanner = useBrandingImage(brand?.banner);
+  const brandLogo = useBrandingImage(brand?.logo);
+  const art = brandBanner ?? artUrl;
 ```
 
 - [ ] **Step 2: Use the resolved art + add the logo badge**
@@ -806,16 +781,14 @@ const art = brandBanner ?? artUrl;
 Change the `<GameArt ... artUrl={artUrl} />` to `artUrl={art}`, and the shimmer condition `loading && !artUrl` to `loading && !art`. After the `GameArt` element, add the logo badge:
 
 ```tsx
-{
-  brandLogo && (
-    <img
-      src={brandLogo}
-      alt=""
-      aria-hidden
-      className="absolute left-2 top-2 h-6 w-auto drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]"
-    />
-  );
-}
+      {brandLogo && (
+        <img
+          src={brandLogo}
+          alt=""
+          aria-hidden
+          className="absolute left-2 top-2 h-6 w-auto drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]"
+        />
+      )}
 ```
 
 Optionally show `brand?.title ?? game.name` in the `<p>` name (keep `title={game.name}` tooltip as the real name).
@@ -842,7 +815,6 @@ Run: `cargo fmt --all --check` Run: `cargo clippy --all-targets --all-features -
 - [ ] **Step 2: Run the app and verify branding via Tauri MCP**
 
 Run: `bun tauri dev` (leave running), then via the Tauri MCP:
-
 - Navigate to a game whose `game.name` starts with "Splinter Faction" (install it, or temporarily add a seed entry whose regex matches an installed game to prove the path).
 - Screenshot the game detail hero: the itch.io banner shows, the `splinterfaction.info` logo overlays the title, and the Website + itch.io links will appear after Task 9.
 - Screenshot the Games grid card for the same game: catalog banner + logo badge.
@@ -861,7 +833,6 @@ git commit -m "chore(content): fmt/lint fixes for branding P1"
 ## Task 9: P2 — links row + video links in game detail
 
 **Files:**
-
 - Create: `src/content/pages/components/BrandingLinks.tsx`
 - Modify: `src/content/pages/GameDetailPage.tsx`
 
@@ -933,15 +904,13 @@ import { BrandingLinks } from "./components/BrandingLinks";
 Call the hook **before the early-return guards** (rules of hooks) — place it right after the `useUnitsyncGameInfo` hook (~line 44), where `game` may still be `undefined` (the hook accepts that):
 
 ```tsx
-const brand = useBrandingEntry(game);
+  const brand = useBrandingEntry(game);
 ```
 
 Then render `<BrandingLinks>` right after the description block (after the closing `</div>` of the `flex flex-col gap-1` block, ~line 91):
 
 ```tsx
-{
-  brand && <BrandingLinks entry={brand} />;
-}
+      {brand && <BrandingLinks entry={brand} />}
 ```
 
 - [ ] **Step 3: Typecheck + lint + commit**
@@ -958,7 +927,6 @@ git commit -m "feat(content): branding links + video links on game detail"
 ## Task 10: P3 — screenshots strip + lightbox
 
 **Files:**
-
 - Create: `src/content/pages/components/BrandingScreenshots.tsx`
 - Modify: `src/content/pages/GameDetailPage.tsx`
 
@@ -988,11 +956,7 @@ function Thumb({
       onClick={() => onOpen(dataUrl, shot.caption)}
       className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-md border border-border/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
     >
-      <img
-        src={dataUrl}
-        alt={shot.caption ?? ""}
-        className="size-full object-cover"
-      />
+      <img src={dataUrl} alt={shot.caption ?? ""} className="size-full object-cover" />
     </button>
   );
 }
@@ -1001,14 +965,8 @@ function Thumb({
  * A horizontal strip of branding screenshots with a click-to-open lightbox. Each
  * thumbnail resolves through the same cached image proxy as banners/logos.
  */
-export function BrandingScreenshots({
-  shots,
-}: {
-  shots: BrandingScreenshot[];
-}) {
-  const [open, setOpen] = useState<{ url: string; caption?: string } | null>(
-    null,
-  );
+export function BrandingScreenshots({ shots }: { shots: BrandingScreenshot[] }) {
+  const [open, setOpen] = useState<{ url: string; caption?: string } | null>(null);
   if (shots.length === 0) return null;
   return (
     <section className="flex flex-col gap-2">
@@ -1044,9 +1002,7 @@ export function BrandingScreenshots({
             alt={open.caption ?? ""}
             className="max-h-[80vh] max-w-[90vw] rounded-lg object-contain"
           />
-          {open.caption && (
-            <p className="text-sm text-white/90">{open.caption}</p>
-          )}
+          {open.caption && <p className="text-sm text-white/90">{open.caption}</p>}
         </div>
       )}
     </section>
@@ -1065,11 +1021,9 @@ import { BrandingScreenshots } from "./components/BrandingScreenshots";
 Render after the `BrandingLinks` line:
 
 ```tsx
-{
-  brand?.screenshots?.length ? (
-    <BrandingScreenshots shots={brand.screenshots} />
-  ) : null;
-}
+      {brand?.screenshots?.length ? (
+        <BrandingScreenshots shots={brand.screenshots} />
+      ) : null}
 ```
 
 - [ ] **Step 3: Typecheck + lint + commit**
@@ -1092,7 +1046,6 @@ Run: `cargo fmt --all --check` Run: `cargo clippy --all-targets --all-features -
 - [ ] **Step 2: Live end-to-end via `bun tauri dev` + Tauri MCP**
 
 Confirm and screenshot:
-
 - Splinter Faction (or a temporarily-matched installed game): hero banner + logo, a Links row (Website + itch.io) that opens the system browser, and — if seeded — a screenshots strip + lightbox.
 - A non-matching sibling game stays unbranded (no cross-branding).
 - Second launch: branding images load from disk cache with no network fetch; a deliberately-broken URL falls through to the next fallback / the game's own art.
@@ -1117,5 +1070,4 @@ git commit -m "chore(content): branding catalog final polish"
 - Sibling projects are **not** cross-branded.
 - `cargo fmt --all --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `bunx biome ci .`, `bun run typecheck`, `cargo test -p tauri-plugin-coilbox-content` all green.
 - Verified live via `bun tauri dev` + Tauri MCP screenshots.
-```
 ```

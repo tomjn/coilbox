@@ -30,7 +30,6 @@
 ## Task 1: New data model in config.ts (additive)
 
 **Files:**
-
 - Modify: `src/lobby-servers/config.ts`
 - Test: `src/lobby-servers/config.test.ts` (create)
 
@@ -104,7 +103,10 @@ export const BUILTIN_SERVERS: LobbyServer[] = [
 
 /** The merged server list: built-ins (tagged `builtin`) followed by custom servers. */
 export function allServers(custom: LobbyServer[]): LobbyServer[] {
-  return [...BUILTIN_SERVERS.map((s) => ({ ...s, builtin: true })), ...custom];
+  return [
+    ...BUILTIN_SERVERS.map((s) => ({ ...s, builtin: true })),
+    ...custom,
+  ];
 }
 
 /** Resolve a server id against the built-in catalog + the given custom servers. */
@@ -235,7 +237,6 @@ git commit -m "feat(lobby): add server catalog + account config types"
 ## Task 2: Migration planner (pure)
 
 **Files:**
-
 - Create: `src/lobby-servers/migration.ts`
 - Test: `src/lobby-servers/migration.test.ts`
 
@@ -266,72 +267,31 @@ const ids = () => {
 describe("planMigration", () => {
   it("maps a catalog-matched row to a built-in account and re-keys its secret", () => {
     const plan = planMigration(
-      {
-        servers: [
-          row({
-            host: "server4.beyondallreason.info",
-            port: 8200,
-            username: "alice",
-          }),
-        ],
-      },
+      { servers: [row({ host: "server4.beyondallreason.info", port: 8200, username: "alice" })] },
       ids(),
     );
     expect(plan.customServers).toEqual([]);
-    expect(plan.accounts).toEqual([
-      { id: "acc-1", serverId: "bar", username: "alice" },
-    ]);
+    expect(plan.accounts).toEqual([{ id: "acc-1", serverId: "bar", username: "alice" }]);
     expect(plan.reKey).toEqual([
-      {
-        from: { serverId: "row-uuid", username: "alice" },
-        to: { serverId: "bar", username: "alice" },
-      },
+      { from: { serverId: "row-uuid", username: "alice" }, to: { serverId: "bar", username: "alice" } },
     ]);
   });
 
   it("keeps an unknown server as custom (reusing its id) with no re-key", () => {
     const plan = planMigration(
-      {
-        servers: [
-          row({
-            id: "lan-1",
-            host: "10.0.0.5",
-            port: 8200,
-            name: "LAN",
-            username: "bob",
-          }),
-        ],
-      },
+      { servers: [row({ id: "lan-1", host: "10.0.0.5", port: 8200, name: "LAN", username: "bob" })] },
       ids(),
     );
     expect(plan.customServers).toEqual([
-      {
-        id: "lan-1",
-        name: "LAN",
-        host: "10.0.0.5",
-        port: 8200,
-        tls: false,
-        allowSelfSigned: false,
-      },
+      { id: "lan-1", name: "LAN", host: "10.0.0.5", port: 8200, tls: false, allowSelfSigned: false },
     ]);
-    expect(plan.accounts).toEqual([
-      { id: "acc-1", serverId: "lan-1", username: "bob" },
-    ]);
+    expect(plan.accounts).toEqual([{ id: "acc-1", serverId: "lan-1", username: "bob" }]);
     expect(plan.reKey).toEqual([]);
   });
 
   it("matches BAR SSL by port 8201", () => {
     const plan = planMigration(
-      {
-        servers: [
-          row({
-            host: "server4.beyondallreason.info",
-            port: 8201,
-            tls: true,
-            username: "carol",
-          }),
-        ],
-      },
+      { servers: [row({ host: "server4.beyondallreason.info", port: 8201, tls: true, username: "carol" })] },
       ids(),
     );
     expect(plan.accounts[0].serverId).toBe("bar-ssl");
@@ -463,7 +423,6 @@ git commit -m "feat(lobby): pure migration planner for server/account split"
 ## Task 3: Server-picker OptionSelect wrapper
 
 **Files:**
-
 - Create: `src/lobby-servers/pages/components/OptionSelect.tsx`
 
 - [ ] **Step 1: Create the wrapper**
@@ -537,7 +496,6 @@ git commit -m "feat(lobby): add server-picker OptionSelect wrapper"
 This is one commit: removing `username` from `LobbyServer` and changing `connect`/`serverKeyFor` are type-driven changes that break every consumer at once, so the store, both consumers, and the config cleanup must land together to keep `typecheck` green.
 
 **Files:**
-
 - Modify: `src/lobby-servers/config.ts` (remove legacy exports + `username`)
 - Modify: `src/multiplayer/store.tsx`
 - Modify: `src/multiplayer/LobbyStatusButton.tsx`
@@ -570,56 +528,56 @@ export function serverKeyFor(server: LobbyServer, username: string): string {
 Change the context type (around line 138) from:
 
 ```ts
-/** Open a connection to `server` (throws on missing username/password). */
-connect: (server: LobbyServer) => Promise<void>;
+  /** Open a connection to `server` (throws on missing username/password). */
+  connect: (server: LobbyServer) => Promise<void>;
 ```
 
 to:
 
 ```ts
-/** Open a connection as `username` to `server` (throws if no stored password). */
-connect: (server: LobbyServer, username: string) => Promise<void>;
+  /** Open a connection as `username` to `server` (throws if no stored password). */
+  connect: (server: LobbyServer, username: string) => Promise<void>;
 ```
 
 Replace the `connect` implementation (around lines 283-326) with:
 
 ```ts
-const connect = useCallback(
-  async (server: LobbyServer, username: string) => {
-    setBusy(true);
-    const serverKey = serverKeyFor(server, username);
-    try {
-      const cred = await lsGetCredential({ serverId: server.id, username });
-      if (!cred.secret) {
-        throw new Error(
-          "No stored password for this login (set one in Settings).",
-        );
+  const connect = useCallback(
+    async (server: LobbyServer, username: string) => {
+      setBusy(true);
+      const serverKey = serverKeyFor(server, username);
+      try {
+        const cred = await lsGetCredential({ serverId: server.id, username });
+        if (!cred.secret) {
+          throw new Error(
+            "No stored password for this login (set one in Settings).",
+          );
+        }
+
+        const onEvent = openChannel(serverKey);
+
+        dispatch({ type: "connecting" });
+        await mpConnect({
+          serverKey,
+          host: server.host,
+          port: server.port,
+          tls: server.tls,
+          allowSelfSigned: server.allowSelfSigned,
+          username,
+          password: cred.secret,
+          compatFlags: ["u", "sp"],
+          onEvent,
+        });
+        const snap = await mpSnapshot({ serverKey });
+        dispatch({ type: "snapshot", state: snap.state });
+        setActiveKey(serverKey);
+        setLoginPopoverOpen(false);
+      } finally {
+        setBusy(false);
       }
-
-      const onEvent = openChannel(serverKey);
-
-      dispatch({ type: "connecting" });
-      await mpConnect({
-        serverKey,
-        host: server.host,
-        port: server.port,
-        tls: server.tls,
-        allowSelfSigned: server.allowSelfSigned,
-        username,
-        password: cred.secret,
-        compatFlags: ["u", "sp"],
-        onEvent,
-      });
-      const snap = await mpSnapshot({ serverKey });
-      dispatch({ type: "snapshot", state: snap.state });
-      setActiveKey(serverKey);
-      setLoginPopoverOpen(false);
-    } finally {
-      setBusy(false);
-    }
-  },
-  [openChannel],
-);
+    },
+    [openChannel],
+  );
 ```
 
 - [ ] **Step 3: Rewrite `LobbyStatusButton.tsx` to accounts**
@@ -733,9 +691,7 @@ export function LoginPanel({ onNavigate }: { onNavigate: () => void }) {
     try {
       const server = resolveServer(account.serverId, customCfg.servers);
       if (!server) {
-        throw new Error(
-          "This login's server no longer exists (check Settings).",
-        );
+        throw new Error("This login's server no longer exists (check Settings).");
       }
       await connect(server, account.username);
     } catch (e) {
@@ -883,11 +839,7 @@ export default function LobbyServersSettings() {
     setAccountsCfg({
       accounts: [
         ...accountsCfg.accounts,
-        {
-          id: crypto.randomUUID(),
-          serverId: servers[0]?.id ?? "",
-          username: "",
-        },
+        { id: crypto.randomUUID(), serverId: servers[0]?.id ?? "", username: "" },
       ],
     });
 
@@ -1113,9 +1065,7 @@ function AccountRow({
       </Field>
       <Field
         label="Password"
-        hint={
-          saved === null ? undefined : saved ? "Saved in keychain" : "Not set"
-        }
+        hint={saved === null ? undefined : saved ? "Saved in keychain" : "Not set"}
       >
         <Input
           type="password"
@@ -1227,7 +1177,6 @@ git commit -m "feat(lobby): split servers from accounts across store + settings 
 ## Task 5: One-time migration wiring
 
 **Files:**
-
 - Create: `src/lobby-servers/LobbyServersProvider.tsx`
 - Modify: `src/lobby-servers/index.ts`
 
@@ -1365,7 +1314,6 @@ Run: `cargo clippy --all-targets --all-features -- -D warnings` Expected: PASS. 
 Run: `bun tauri dev`
 
 Verify in Settings → Lobby servers:
-
 - The **Servers** section lists the four built-ins (Spring Official, Tech Annihilation, Beyond All Reason, Beyond All Reason (SSL)) as read-only rows, with the SSL row showing a TLS tag.
 - **Add custom server** appends an editable server row; fill host/port and confirm it appears in the account server picker.
 - **Add login** appends an account row; pick a server, enter a username, type a password, blur → hint reads "Saved in keychain". Reopen the page → hint still "Saved in keychain" (secret persisted), password field blank.

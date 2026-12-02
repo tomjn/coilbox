@@ -27,12 +27,10 @@ Spec: `docs/superpowers/specs/2026-08-11-uikeys-keymap-editor-design.md`. Issue:
 The engine reads `uikeys.txt` by executing it line by line, so this module executes it too. Pure functions, no React and no Tauri, because this is the part that has to be right.
 
 **Files:**
-
 - Create: `src/content/uikeys.ts`
 - Test: `src/content/uikeys.test.ts`
 
 **Interfaces:**
-
 - Consumes: nothing.
 - Produces:
   - `interface KeySet { any: boolean; alt: boolean; ctrl: boolean; meta: boolean; shift: boolean; key: string }`
@@ -249,9 +247,9 @@ describe("serialise", () => {
   });
 
   it("marks the file as coilbox's", () => {
-    expect(
-      serialiseUikeys(emptyState()).startsWith("// Written by coilbox"),
-    ).toBe(true);
+    expect(serialiseUikeys(emptyState()).startsWith("// Written by coilbox")).toBe(
+      true,
+    );
   });
 });
 ```
@@ -451,9 +449,7 @@ function bindOne(state: UikeysState, keysRaw: string, action: string): void {
   const last = chain[chain.length - 1];
   if (last && STATEFUL.has(actionCommand(action))) last.any = true;
   const keys = chain.map(formatKeySet).join(",");
-  const dup = state.bindings.some(
-    (b) => b.keys === keys && b.action === action,
-  );
+  const dup = state.bindings.some((b) => b.keys === keys && b.action === action);
   if (!dup) state.bindings.push({ keys, action });
 }
 
@@ -573,7 +569,6 @@ git commit -m "Read uikeys.txt the way the engine does (#1317)"
 The engine binds about two hundred keys before it opens the file, from a table in its source. Without them the editor would show a keyboard that is mostly empty and would be lying. The table and the engine's key names are generated from the source and committed, so CI runs nothing and the build works offline.
 
 **Files:**
-
 - Create: `scripts/recoil-keybinds-version.txt`
 - Create: `scripts/build-engine-keybinds.mjs`
 - Create: `src/content/engineKeybinds.generated.ts` (by running the script)
@@ -581,7 +576,6 @@ The engine binds about two hundred keys before it opens the file, from a table i
 - Modify: `package.json` (scripts block, after `stars:catalogue`)
 
 **Interfaces:**
-
 - Consumes: `Binding`, `normaliseKeys` from `./uikeys`.
 - Produces:
   - `const ENGINE_KEYBIND_REF: string` (the pinned tag)
@@ -755,7 +749,6 @@ git commit -m "Generate the engine's default keybinds from its source (#1317)"
 ### Task 3: Read and write the file
 
 **Files:**
-
 - Create: `crates/tauri-plugin-coilbox-content/src/keybinds.rs`
 - Modify: `crates/tauri-plugin-coilbox-content/src/lib.rs` (add `mod keybinds;` beside `mod settings_backup;` at line 25, two commands beside the config-profile ones, two names in `generate_handler!`)
 - Modify: `crates/tauri-plugin-coilbox-content/build.rs` (COMMANDS)
@@ -763,7 +756,6 @@ git commit -m "Generate the engine's default keybinds from its source (#1317)"
 - Modify: `src/content/bindings.ts` (after the engine-config-profile block)
 
 **Interfaces:**
-
 - Consumes: nothing from earlier tasks except the header string, which is duplicated deliberately because Rust cannot import it.
 - Produces:
   - Rust: `pub fn read(config_dir: &str) -> ReadResult`, `pub fn write(config_dir: &str, text: &str) -> Result<WriteResult, String>`
@@ -1001,13 +993,11 @@ git commit -m "Read and write the engine's uikeys.txt (#1317)"
 Saved keymaps live under the app data dir keyed by content root, exactly as config snapshots do, so they travel with a portable install. Rust owns the name, slug and timestamp. The keymap itself is an opaque JSON string, so its shape has one definition, in TypeScript.
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-content/src/keybinds.rs`
 - Modify: `crates/tauri-plugin-coilbox-content/src/lib.rs`, `build.rs`, `permissions/default.toml`
 - Modify: `src/content/bindings.ts`
 
 **Interfaces:**
-
 - Consumes: `settings_backup::slug` and `crate::hash_id`, both already in the crate.
 - Produces:
   - Rust: `pub fn keymaps_list(store: &Path, root_path: &str) -> Vec<StoredKeymap>`, `pub fn keymaps_save(store: &Path, root_path: &str, name: &str, json: &str) -> Result<StoredKeymap, String>`, `pub fn keymaps_delete(store: &Path, root_path: &str, slug: &str) -> Result<(), String>`. The struct is `StoredKeymap` rather than `SavedKeymap` because `SavedKeymap` in `keymap.ts` is the payload, and these two must not be confused.
@@ -1226,12 +1216,10 @@ git commit -m "Store saved keymaps per content root (#1317)"
 Three layers become one keymap. Provenance is worked out by comparing the effective keymap against a baseline of the first two layers, not by which layer ran the `bind`, because a user file almost always opens with `unbindall` and would otherwise claim every binding as the player's.
 
 **Files:**
-
 - Create: `src/content/keymap.ts`
 - Test: `src/content/keymap.test.ts`
 
 **Interfaces:**
-
 - Consumes: `Binding`, `UikeysState`, `applyUikeys`, `parseUikeys`, `emptyState`, `normaliseKeys`, `serialiseUikeys` from `./uikeys`, plus `ENGINE_DEFAULT_BINDINGS` from `./engineKeybinds.generated`.
 - Produces:
   - `type BindingSource = "engine" | "game" | "user"`
@@ -1268,8 +1256,7 @@ import {
 
 /** A binding's source, or undefined when it is not in the keymap at all. */
 function sourceOf(keys: string, action: string, km: Keymap) {
-  return km.bindings.find((b) => b.keys === keys && b.action === action)
-    ?.source;
+  return km.bindings.find((b) => b.keys === keys && b.action === action)?.source;
 }
 
 describe("resolveKeymap", () => {
@@ -1570,9 +1557,7 @@ export function toSaved(keymap: Keymap, gameName?: string): SavedKeymap {
 
 /** Apply a saved keymap over the current target's baseline. */
 export function fromSaved(saved: SavedKeymap, keymap: Keymap): Keymap {
-  const baselineSource = new Map(
-    keymap.baseline.map((b) => [key(b), b.source]),
-  );
+  const baselineSource = new Map(keymap.baseline.map((b) => [key(b), b.source]));
   const bindings: ResolvedBinding[] = saved.bindings.map((b) => ({
     ...b,
     source: baselineSource.get(key(b)) ?? "user",
@@ -1610,13 +1595,11 @@ git commit -m "Layer engine, game and player keybinds into one keymap (#1317)"
 A keyboard drawn from data, labelled with the engine's own key names so a click produces a keyset the engine will parse. A test asserts every name in the layout is one the engine knows, which turns the labelling from a guess into a checked fact.
 
 **Files:**
-
 - Create: `src/content/keyboardLayout.ts`
 - Create: `src/content/pages/components/KeyboardMap.tsx`
 - Test: `src/content/keyboardLayout.test.ts`
 
 **Interfaces:**
-
 - Consumes: `ENGINE_KEY_NAMES` from `./engineKeybinds.generated`, plus `Keymap`, `ResolvedBinding`, `bindingsFor` and `conflictKeys` from `./keymap`.
 - Produces:
   - `interface KeyCap { key: string; label: string; width?: number }`
@@ -1818,7 +1801,6 @@ git commit -m "Draw the keymap on a keyboard (#1317)"
 ### Task 7: The Keybinds section
 
 **Files:**
-
 - Create: `src/content/pages/KeybindsSection.tsx`
 - Create: `src/content/pages/components/KeyBindingEditor.tsx`
 - Create: `src/content/pages/components/BindingList.tsx`
@@ -1826,7 +1808,6 @@ git commit -m "Draw the keymap on a keyboard (#1317)"
 - Modify: `src/content/index.ts` (import and register the section)
 
 **Interfaces:**
-
 - Consumes: everything from Tasks 3, 5 and 6, plus `useScanTargetSelection`, `useUnitsyncScan`, `useUnitsyncEngineConfig` and `useUnitsyncArchiveFile` from `../config`, and `BrowserToolbar`, `EmptyState`, `ErrorBanner` and `SkeletonList` from `./components/`.
 - Produces:
   - `useKeybinds(configDir?: string)` in `config.ts`, returning `{ data, loading, error, reload, write }` where `data` is the `contentKeybindsRead` result and `write(text)` resolves to an error message or `null`
@@ -1901,7 +1882,6 @@ git commit -m "Edit keybinds in settings (#1317)"
 ### Task 8: Saved keymaps and sharing
 
 **Files:**
-
 - Create: `src/content/pages/components/KeymapsPanel.tsx`
 - Modify: `src/container/container.ts` (the kind union, the kinds list, the version map, `sniffPayloadKind`)
 - Modify: `src/container/container.test.ts`
@@ -1909,7 +1889,6 @@ git commit -m "Edit keybinds in settings (#1317)"
 - Modify: `crates/tauri-plugin-coilbox-content/src/lib.rs`, `build.rs`, `permissions/default.toml`, `src/content/bindings.ts` (the export command)
 
 **Interfaces:**
-
 - Consumes: `contentKeymaps`, `contentKeymapSave` and `contentKeymapDelete` from Task 4, `toSaved`, `fromSaved` and `SavedKeymap` from Task 5, then `encodeContainerJson`, `encodeContainerCode` and `parseContainer` from `src/container/container.ts`, and `contentImportContainer`.
 - Produces: `KeymapsPanel({ rootPath, keymap, gameName, onApply })`, where `onApply` takes a `SavedKeymap`
 
@@ -1918,28 +1897,28 @@ git commit -m "Edit keybinds in settings (#1317)"
 In `src/container/container.test.ts`, add:
 
 ```ts
-it("round trips a keymap container", () => {
-  const payload = {
-    bindings: [{ keys: "Ctrl+q", action: "areaattack" }],
-    fakeMeta: "space",
-    keysyms: [],
-    gameName: "Test Game",
-  };
-  const json = encodeContainerJson("keymap", 1, payload);
-  const parsed = parseContainer(json);
-  expect(parsed?.kind).toBe("keymap");
-  expect(parsed?.kindVersion).toBe(1);
-});
-
-it("recognises a keymap by its shape", () => {
-  expect(
-    sniffPayloadKind({
-      bindings: [{ keys: "a", action: "chat" }],
-      fakeMeta: null,
+  it("round trips a keymap container", () => {
+    const payload = {
+      bindings: [{ keys: "Ctrl+q", action: "areaattack" }],
+      fakeMeta: "space",
       keysyms: [],
-    }),
-  ).toBe("keymap");
-});
+      gameName: "Test Game",
+    };
+    const json = encodeContainerJson("keymap", 1, payload);
+    const parsed = parseContainer(json);
+    expect(parsed?.kind).toBe("keymap");
+    expect(parsed?.kindVersion).toBe(1);
+  });
+
+  it("recognises a keymap by its shape", () => {
+    expect(
+      sniffPayloadKind({
+        bindings: [{ keys: "a", action: "chat" }],
+        fakeMeta: null,
+        keysyms: [],
+      }),
+    ).toBe("keymap");
+  });
 ```
 
 Match the imports and helper names the existing test file uses. Run `bun run test src/container/container.test.ts` and watch it fail on the unknown kind.

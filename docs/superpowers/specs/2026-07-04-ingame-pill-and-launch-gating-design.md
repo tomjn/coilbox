@@ -7,7 +7,7 @@
 While a game is running, coilbox is alt-tabbed to the background. Two gaps:
 
 1. **No way back to the game.** The user has to hunt for the game window in the OS window switcher. We want a visible, one-click "return to the game" control.
-2. **Launch buttons lie.** Each launcher (single-player skirmish, multiplayer battle, replay playback) keeps its _own_ local `running` flag. So while a game is live, the _other_ launchers still look clickable, and clicking them just hits a backend rejection ("a game is already running"). The user asked to "prevent launching single player if we're in a multiplayer game and vice versa" — which is really this UX gap.
+2. **Launch buttons lie.** Each launcher (single-player skirmish, multiplayer battle, replay playback) keeps its *own* local `running` flag. So while a game is live, the *other* launchers still look clickable, and clicking them just hits a backend rejection ("a game is already running"). The user asked to "prevent launching single player if we're in a multiplayer game and vice versa" — which is really this UX gap.
 
 ## Key finding that shapes the design
 

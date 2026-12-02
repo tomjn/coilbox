@@ -90,5 +90,5 @@ Watch only. Out of scope: Delete, auto-download-then-watch, engine auto-install,
 
 - Rust: extended `launch.rs` unit test passes; full lint suite (`cargo fmt --all --check`, `cargo clippy --all-targets --all-features -D warnings`, `bunx biome ci .`, `bun run typecheck`) green.
 - Manual (`bun tauri dev`): open a replay whose engine is installed → Watch launches the engine into playback; a version mismatch shows the amber note and still launches on fallback; with no engine installed the button is disabled with its tooltip.
-  </content>
-  </invoke>
+</content>
+</invoke>

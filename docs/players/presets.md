@@ -6,12 +6,12 @@ A preset is a saved battle setup you can load and fight again later. All your pr
 
 Look for the bookmark. You can save a preset from these places:
 
-| Where                                                                   | What it saves                                                                                                                             |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Singleplayer, Presets drawer, Save current setup                        | The setup you have built on the page.                                                                                                     |
+| Where | What it saves |
+| --- | --- |
+| Singleplayer, Presets drawer, Save current setup | The setup you have built on the page. |
 | Multiplayer battle room, Presets button under the map, Save this battle | The battle, turned into a singleplayer skirmish (see below). Only the host sees the Presets button, or everyone in a battle run by a bot. |
-| Galactic conquest, the bookmark box beside a node's battle overlay      | The node's matchup, map, opponents and any unit restrictions.                                                                             |
-| Warpath, the bookmark box beside an encounter overlay                   | The encounter's matchup, plus the run's tech restrictions and perks.                                                                      |
+| Galactic conquest, the bookmark box beside a node's battle overlay | The node's matchup, map, opponents and any unit restrictions. |
+| Warpath, the bookmark box beside an encounter overlay | The encounter's matchup, plus the run's tech restrictions and perks. |
 
 On the conquest and warpath overlays the bookmark sits in its own box just under the back arrow, so you can save before or after the fight. Coilbox asks for a name and fills in a suggestion, such as the map and opponent. The preset goes into your Singleplayer presets. A message confirms it, and the bookmark fills in to show this battle is already saved. If you save after the fight, the preset keeps the battle as you fought it, not the node's next state, which may already have changed.
 

@@ -30,13 +30,13 @@ From `~/dev/RecoilEngine`. These facts set the design.
 
 **How each call arrives**, checked opcode by opcode:
 
-| Call    | COB (`CobThread.cpp`)                                              | Lua (`LuaUnitScript.cpp`)                               |
-| ------- | ------------------------------------------------------------------ | ------------------------------------------------------- |
-| sfx     | type popped, piece from the code word (`:520-524`)                 | `EmitSfx(piece, type)`, piece 1-based (`:1422-1433`)    |
-| attach  | unit, piece, then an unused third operand, all popped (`:677-682`) | `AttachUnit(piece, unit)`, piece 1-based (`:1445-1457`) |
-| drop    | unit popped (`:684-686`)                                           | `DropUnit(unit)` (`:1468-1480`)                         |
-| explode | piece from the code word, flags popped (`:456-460`)                | `Explode(piece, flags)`                                 |
-| sound   | sound index from the code word, attribute popped (`:462-466`)      | `Spring.PlaySoundFile(name, ...)`                       |
+| Call | COB (`CobThread.cpp`) | Lua (`LuaUnitScript.cpp`) |
+|---|---|---|
+| sfx | type popped, piece from the code word (`:520-524`) | `EmitSfx(piece, type)`, piece 1-based (`:1422-1433`) |
+| attach | unit, piece, then an unused third operand, all popped (`:677-682`) | `AttachUnit(piece, unit)`, piece 1-based (`:1445-1457`) |
+| drop | unit popped (`:684-686`) | `DropUnit(unit)` (`:1468-1480`) |
+| explode | piece from the code word, flags popped (`:456-460`) | `Explode(piece, flags)` |
+| sound | sound index from the code word, attribute popped (`:462-466`) | `Spring.PlaySoundFile(name, ...)` |
 
 A COB sound index names an entry in the file's sound table, which only TA:K scripts carry (`CobFile.cpp:37-38,174-190`).
 

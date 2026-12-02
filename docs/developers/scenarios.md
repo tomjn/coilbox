@@ -59,14 +59,14 @@ The column of buttons down the left of the scene decides what a click on the gro
 
 Undo and redo sit at the top of the same column. Turn and delete appear at the bottom of it whenever something is selected, and act on the whole selection. The bar along the top says what is selected and carries that thing's own controls.
 
-| Mode           | What it does                                                                                                                                        |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Pan**        | Where the editor opens. Drag to move the view. Nothing is placed, and a click still selects.                                                        |
-| **Select**     | Drag a box round things to select them all. Click bare ground to deselect.                                                                          |
-| **Zones**      | Drag to draw a zone. Pick **Box** or **Circle** first.                                                                                              |
-| **Actors**     | Pick a unit and a team, then click to place one unit.                                                                                               |
-| **Groups**     | Pick a unit, a team and a count, then click to place a block of them.                                                                               |
-| **Bases**      | Pick a building and click. Clicks add to the base you have selected, or press **New base** to start another.                                        |
+| Mode | What it does |
+| --- | --- |
+| **Pan** | Where the editor opens. Drag to move the view. Nothing is placed, and a click still selects. |
+| **Select** | Drag a box round things to select them all. Click bare ground to deselect. |
+| **Zones** | Drag to draw a zone. Pick **Box** or **Circle** first. |
+| **Actors** | Pick a unit and a team, then click to place one unit. |
+| **Groups** | Pick a unit, a team and a count, then click to place a block of them. |
+| **Bases** | Pick a building and click. Clicks add to the base you have selected, or press **New base** to start another. |
 | **Blueprints** | Pick a saved layout and a team, then click to place the whole base. Each one is drawn in the list, so you can tell them apart before you place one. |
 
 Nothing is placed until you have picked a unit, so a stray click in Actors mode with an empty picker just deselects.
@@ -231,33 +231,33 @@ It is a name in the editor and not a condition type. The saved scenario and the 
 
 An empty list on any other trigger shows what it does instead:
 
-| The trigger                                 | The editor shows                    | What it does                                                         |
-| ------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------- |
-| Not armed at the start                      | **When armed**                      | Fires once, on the first tick after something enables it             |
-| Fires every time                            | **Always**                          | Fires on every tick, subject to its wait                             |
+| The trigger | The editor shows | What it does |
+| --- | --- | --- |
+| Not armed at the start | **When armed** | Fires once, on the first tick after something enables it |
+| Fires every time | **Always** | Fires on every tick, subject to its wait |
 | Fires every time, only when it becomes true | **At the start**, or **When armed** | Fires once, and once more each time it is disabled and enabled again |
-| Uses **any of these hold**                  | **Never**                           | Does not fire                                                        |
+| Uses **any of these hold** | **Never** | Does not fire |
 
 ### Conditions
 
 The names below are the ones in the compiled mission. The editor shows them with the underscores taken out and the first letter capitalised, so `units_in_zone` reads as **Units in zone**.
 
-| Type                 | What it asks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `units_in_zone`      | How many units are in a zone, optionally one team's and optionally only certain unit types. Unit types listed under **except unit types** (`exceptDefs`) are never counted, so you can ask whether a base is clear of everything but its walls. Holds when the count is between `min` and `max`. Neither number means at least one. `max = 0` is how you ask whether a zone is clear. Give a `group` to count only that group's living units, and set `all` to hold only while every living unit of the group is in the zone. `all` is false for a group with no living units. |
-| `unit_count`         | How many units a team has, optionally only certain unit types, between `min` and `max`. Unit types listed under **except unit types** (`exceptDefs`) are never counted, even if **unit types** lists them too. Give a `group` instead of a team to count that group's living units.                                                                                                                                                                                                                                                                                            |
-| `unit_dead`          | An actor has died.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `group_dead`         | Every unit in a group has died. It is false until the group has been on the map, so a group waiting for `spawn_group` is not dead. A group that was wiped and spawned again is alive again.                                                                                                                                                                                                                                                                                                                                                                                    |
-| `unit_health_below`  | An actor's health is under a fraction of its maximum.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `unit_attacked`      | An actor, or any unit of a `group`, has taken damage from another unit since the trigger was armed. Optionally only one team's hits, and only hits by certain unit types.                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `unit_built`         | A team has finished building this many of a unit type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `unit_captured`      | An actor has changed hands, optionally to a named team.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `unit_selected`      | A player has a unit selected. Any unit, or one of a unit type, or one actor. Optionally one team's player.                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `command_given`      | A player has given an order since the trigger was armed. Any order, or one command, or an order to build one unit type. Optionally one team's player.                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `dialogue_dismissed` | A player has clicked away a dialogue line that was set to wait for them, since the trigger was armed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `time_elapsed`       | This many seconds since the mission started.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `var`                | A variable compared against a number, or against another variable, with `eq`, `ne`, `lt`, `lte`, `gt` or `gte`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `zone_held_for`      | A team has had a unit in a zone continuously for this many seconds. Leaving resets the clock. **Uncontested** asks for control instead of presence.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Type | What it asks |
+| --- | --- |
+| `units_in_zone` | How many units are in a zone, optionally one team's and optionally only certain unit types. Unit types listed under **except unit types** (`exceptDefs`) are never counted, so you can ask whether a base is clear of everything but its walls. Holds when the count is between `min` and `max`. Neither number means at least one. `max = 0` is how you ask whether a zone is clear. Give a `group` to count only that group's living units, and set `all` to hold only while every living unit of the group is in the zone. `all` is false for a group with no living units. |
+| `unit_count` | How many units a team has, optionally only certain unit types, between `min` and `max`. Unit types listed under **except unit types** (`exceptDefs`) are never counted, even if **unit types** lists them too. Give a `group` instead of a team to count that group's living units. |
+| `unit_dead` | An actor has died. |
+| `group_dead` | Every unit in a group has died. It is false until the group has been on the map, so a group waiting for `spawn_group` is not dead. A group that was wiped and spawned again is alive again. |
+| `unit_health_below` | An actor's health is under a fraction of its maximum. |
+| `unit_attacked` | An actor, or any unit of a `group`, has taken damage from another unit since the trigger was armed. Optionally only one team's hits, and only hits by certain unit types. |
+| `unit_built` | A team has finished building this many of a unit type. |
+| `unit_captured` | An actor has changed hands, optionally to a named team. |
+| `unit_selected` | A player has a unit selected. Any unit, or one of a unit type, or one actor. Optionally one team's player. |
+| `command_given` | A player has given an order since the trigger was armed. Any order, or one command, or an order to build one unit type. Optionally one team's player. |
+| `dialogue_dismissed` | A player has clicked away a dialogue line that was set to wait for them, since the trigger was armed. |
+| `time_elapsed` | This many seconds since the mission started. |
+| `var` | A variable compared against a number, or against another variable, with `eq`, `ne`, `lt`, `lte`, `gt` or `gte`. |
+| `zone_held_for` | A team has had a unit in a zone continuously for this many seconds. Leaving resets the clock. **Uncontested** asks for control instead of presence. |
 
 `zone_held_for` is presence by default: a team standing in a zone holds it whether or not anyone else is standing there too, so one scout parked in a keep an enemy army is also sitting in satisfies "hold the keep for 60 seconds". Tick **uncontested** and anyone the holding team is not allied with breaks the hold for as long as they are in the zone, and the clock starts again from nothing when they leave.
 
@@ -283,26 +283,26 @@ Both work in a multiplayer mission and in a replay. With no team set, any player
 
 ### Actions
 
-| Type                                    | What it does                                                                                                                                      |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `spawn_group`                           | Places a group, unless it already has units standing. It does not wake one.                                                                       |
-| `wake_group`                            | Runs a group's orders, placing it first if it is not on the map.                                                                                  |
-| `give_orders`                           | Replaces a group's orders and wakes it. It does not place one.                                                                                    |
-| `gift_units`                            | Hands a group's units to another participant. The group keeps them, so the mission can go on ordering a squad it gave away.                       |
-| `release_group`                         | Stops the mission ordering a group. The units stay on the map and stay whoever's they are.                                                        |
-| `spawn_base`                            | Places a base that waits for a trigger: its terrain changes, then its buildings. Once only.                                                       |
-| `set_var` / `add_var`                   | Write a variable, or move one by a delta. Either takes a number or another variable.                                                              |
-| `enable_trigger` / `disable_trigger`    | Arm or disarm another trigger.                                                                                                                    |
-| `complete_objective` / `fail_objective` | Settle an objective. The first outcome sticks.                                                                                                    |
-| `dialogue`                              | Say one of the scenario's declared lines. Switch on "wait for the player" to keep the line on screen until the player clicks it away.             |
-| `play_sound`                            | Play a sound by name, either an entry in the game's own `sounds.lua` or a file in the game.                                                       |
-| `reveal_area`                           | Lift the fog over a zone for a participant, for a number of seconds or the rest of the mission. See the [limits](#what-a-scenario-cannot-do-yet). |
-| `unlock_unit`                           | Lift the scenario's build restriction on one unit type for one participant.                                                                       |
-| `camera_pan`                            | Move the camera to a point over a number of seconds, one second by default. Optionally one participant's camera.                                  |
-| `map_marker`                            | Drop one of the map's own labelled points, with your label or none. Optionally on one participant's map.                                          |
-| `pause_game` / `unpause_game`           | Pause the game, or start it again. Single player only.                                                                                            |
-| `victory`                               | End the mission with the named participant's ally team as the winner.                                                                             |
-| `defeat`                                | End the mission with every other ally team as the winner.                                                                                         |
+| Type | What it does |
+| --- | --- |
+| `spawn_group` | Places a group, unless it already has units standing. It does not wake one. |
+| `wake_group` | Runs a group's orders, placing it first if it is not on the map. |
+| `give_orders` | Replaces a group's orders and wakes it. It does not place one. |
+| `gift_units` | Hands a group's units to another participant. The group keeps them, so the mission can go on ordering a squad it gave away. |
+| `release_group` | Stops the mission ordering a group. The units stay on the map and stay whoever's they are. |
+| `spawn_base` | Places a base that waits for a trigger: its terrain changes, then its buildings. Once only. |
+| `set_var` / `add_var` | Write a variable, or move one by a delta. Either takes a number or another variable. |
+| `enable_trigger` / `disable_trigger` | Arm or disarm another trigger. |
+| `complete_objective` / `fail_objective` | Settle an objective. The first outcome sticks. |
+| `dialogue` | Say one of the scenario's declared lines. Switch on "wait for the player" to keep the line on screen until the player clicks it away. |
+| `play_sound` | Play a sound by name, either an entry in the game's own `sounds.lua` or a file in the game. |
+| `reveal_area` | Lift the fog over a zone for a participant, for a number of seconds or the rest of the mission. See the [limits](#what-a-scenario-cannot-do-yet). |
+| `unlock_unit` | Lift the scenario's build restriction on one unit type for one participant. |
+| `camera_pan` | Move the camera to a point over a number of seconds, one second by default. Optionally one participant's camera. |
+| `map_marker` | Drop one of the map's own labelled points, with your label or none. Optionally on one participant's map. |
+| `pause_game` / `unpause_game` | Pause the game, or start it again. Single player only. |
+| `victory` | End the mission with the named participant's ally team as the winner. |
+| `defeat` | End the mission with every other ally team as the winner. |
 
 `gift_units` and `release_group` are separate on purpose. A mission that hands over a rescued convoy gifts it and releases it in the same trigger. One that lends an escort gifts it now and releases it when the loan ends, which one flag on the gift could not say. Releasing a group the mission still has orders for is the mission's own bug, and it is reported in the infolog rather than refused. A scenario using `release_group` needs mission runtime 3.
 

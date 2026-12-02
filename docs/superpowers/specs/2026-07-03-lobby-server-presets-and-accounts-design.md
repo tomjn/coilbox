@@ -17,11 +17,11 @@ Ship the well-known servers as a built-in catalog, and split the model into **se
 
 Taken from SkyLobby's `default-servers` (`graal/clj/skylobby/util.clj`):
 
-| name                    | host                           | port | tls |
-| ----------------------- | ------------------------------ | ---- | --- |
-| Spring Official         | `lobby.springrts.com`          | 8200 | no  |
-| Tech Annihilation       | `lobby.techa-rts.com`          | 8200 | no  |
-| Beyond All Reason       | `server4.beyondallreason.info` | 8200 | no  |
+| name | host | port | tls |
+|---|---|---|---|
+| Spring Official | `lobby.springrts.com` | 8200 | no |
+| Tech Annihilation | `lobby.techa-rts.com` | 8200 | no |
+| Beyond All Reason | `server4.beyondallreason.info` | 8200 | no |
 | Beyond All Reason (SSL) | `server4.beyondallreason.info` | 8201 | yes |
 
 BAR's two rows (plain 8200 / SSL 8201) are kept as two distinct catalog entries, mirroring SkyLobby, rather than collapsed into one entry with a TLS toggle. `allowSelfSigned` is `false` for all four (none of the plain-8200 presets use TLS, and BAR's teiserver ships a proper cert).
@@ -38,84 +38,39 @@ BAR's two rows (plain 8200 / SSL 8201) are kept as two distinct catalog entries,
 
 ```ts
 export interface LobbyServer {
-  id: string; // stable slug for built-ins; uuid for custom
+  id: string;                 // stable slug for built-ins; uuid for custom
   name: string;
   host: string;
   port: number;
   tls: boolean;
   allowSelfSigned: boolean;
-  builtin?: boolean; // set true when merging the catalog; absent on custom
+  builtin?: boolean;          // set true when merging the catalog; absent on custom
 }
 
 export const BUILTIN_SERVERS: LobbyServer[] = [
-  {
-    id: "spring-official",
-    name: "Spring Official",
-    host: "lobby.springrts.com",
-    port: 8200,
-    tls: false,
-    allowSelfSigned: false,
-  },
-  {
-    id: "techa",
-    name: "Tech Annihilation",
-    host: "lobby.techa-rts.com",
-    port: 8200,
-    tls: false,
-    allowSelfSigned: false,
-  },
-  {
-    id: "bar",
-    name: "Beyond All Reason",
-    host: "server4.beyondallreason.info",
-    port: 8200,
-    tls: false,
-    allowSelfSigned: false,
-  },
-  {
-    id: "bar-ssl",
-    name: "Beyond All Reason (SSL)",
-    host: "server4.beyondallreason.info",
-    port: 8201,
-    tls: true,
-    allowSelfSigned: false,
-  },
+  { id: "spring-official", name: "Spring Official",           host: "lobby.springrts.com",           port: 8200, tls: false, allowSelfSigned: false },
+  { id: "techa",           name: "Tech Annihilation",         host: "lobby.techa-rts.com",           port: 8200, tls: false, allowSelfSigned: false },
+  { id: "bar",             name: "Beyond All Reason",         host: "server4.beyondallreason.info",  port: 8200, tls: false, allowSelfSigned: false },
+  { id: "bar-ssl",         name: "Beyond All Reason (SSL)",   host: "server4.beyondallreason.info",  port: 8201, tls: true,  allowSelfSigned: false },
 ];
 
 // persisted: "lobbyServers.servers" — custom servers only
-export interface CustomServersConfig {
-  servers: LobbyServer[];
-} // default { servers: [] }
+export interface CustomServersConfig { servers: LobbyServer[] }        // default { servers: [] }
 
 // persisted: "lobbyServers.accounts"
-export interface LobbyAccount {
-  id: string;
-  serverId: string;
-  username: string;
-} // password -> keychain
-export interface AccountsConfig {
-  accounts: LobbyAccount[];
-} // default { accounts: [] }
+export interface LobbyAccount { id: string; serverId: string; username: string } // password -> keychain
+export interface AccountsConfig { accounts: LobbyAccount[] }           // default { accounts: [] }
 
 // merged view for pickers / resolution
-export function allServers(custom: LobbyServer[]): LobbyServer[]; // [...BUILTIN (builtin:true), ...custom]
-export function resolveServer(
-  id: string,
-  custom: LobbyServer[],
-): LobbyServer | undefined;
+export function allServers(custom: LobbyServer[]): LobbyServer[]       // [...BUILTIN (builtin:true), ...custom]
+export function resolveServer(id: string, custom: LobbyServer[]): LobbyServer | undefined
 ```
 
 Hooks (following the existing `useLobbyServers` / `useSetting` pattern):
 
 ```ts
-export function useCustomServers(): [
-  CustomServersConfig,
-  (c: CustomServersConfig) => void,
-];
-export function useLobbyAccounts(): [
-  AccountsConfig,
-  (c: AccountsConfig) => void,
-];
+export function useCustomServers(): [CustomServersConfig, (c: CustomServersConfig) => void]
+export function useLobbyAccounts(): [AccountsConfig, (c: AccountsConfig) => void]
 ```
 
 **Keychain key stays `{serverId}:{username}`.** `serverId` now points at a catalog or custom id; `(serverId, username)` is the natural uniqueness `serverKeyFor` already implies. No Rust changes: the `ls_store/get/delete` commands and their ACL are unchanged.
@@ -125,30 +80,20 @@ export function useLobbyAccounts(): [
 Pure planner (unit-tested, no keychain I/O inside):
 
 ```ts
-interface OldRow {
-  id: string;
-  name: string;
-  host: string;
-  port: number;
-  tls: boolean;
-  allowSelfSigned: boolean;
-  username?: string;
-}
+interface OldRow { id: string; name: string; host: string; port: number;
+                   tls: boolean; allowSelfSigned: boolean; username?: string }
 
 interface MigrationPlan {
   customServers: LobbyServer[];
   accounts: LobbyAccount[];
-  reKey: Array<{
-    from: { serverId: string; username: string };
-    to: { serverId: string; username: string };
-  }>;
+  reKey: Array<{ from: { serverId: string; username: string };
+                 to:   { serverId: string; username: string } }>;
 }
 
-function planMigration(old: { servers: OldRow[] }): MigrationPlan;
+function planMigration(old: { servers: OldRow[] }): MigrationPlan
 ```
 
 Per old row:
-
 - **Catalog match** (same host + port as a `BUILTIN_SERVERS` entry): the account's `serverId` is the built-in id. If the row had a username, emit a `reKey` from `{ oldRowId, username }` to `{ builtinId, username }`.
 - **No match**: create a custom server that reuses the old row's `id` (so its keychain secret needs no move) and its name/host/port/tls/allowSelfSigned.
 - If `username` is present, emit an account `{ id: uuid(), serverId, username }`.

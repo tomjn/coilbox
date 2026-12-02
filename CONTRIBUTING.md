@@ -59,7 +59,7 @@ Prefer `picoframe add <plugin>` over editing `src/app.plugins.ts` by hand — th
 
 Two gotchas when adding Rust plugin commands:
 
-- **ACL registration.** A new plugin command must be listed in the crate's `build.rs` `COMMANDS` array _and_ granted in `permissions/default.toml`, or it's blocked at runtime by Tauri's ACL. This is silent until you hit the command.
+- **ACL registration.** A new plugin command must be listed in the crate's `build.rs` `COMMANDS` array *and* granted in `permissions/default.toml`, or it's blocked at runtime by Tauri's ACL. This is silent until you hit the command.
 - **Wire it into the GUI.** A plugin the user can't reach isn't done. Confirm any new screen is reachable in `bun run tauri dev` before opening a PR.
 
 ### UI components
@@ -126,7 +126,7 @@ Prefer this over asserting a hook is correct by reading it. The wiring inside a 
 ## Pull requests
 
 - Keep commits atomic and prefer several small commits over one large one; it keeps history readable and changes easy to extract.
-- Write the PR description for a technical reviewer who will read the diff: spend the words on _why_ and on context the diff can't show, not on restating the changes.
+- Write the PR description for a technical reviewer who will read the diff: spend the words on *why* and on context the diff can't show, not on restating the changes.
 - If you add a GUI, make sure it's actually reachable in the running app and give reviewers a way to test it (`bun run tauri dev`).
 
 ## Releases

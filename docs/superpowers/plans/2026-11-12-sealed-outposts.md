@@ -36,13 +36,11 @@
 ### Task 1: Hazard stripe kind
 
 **Files:**
-
 - Modify: `src/conquest/galaxy3d/landmarks/kit.ts` (the `Kind` type and its doc comment)
 - Modify: `src/conquest/galaxy3d/landmarks/material.ts` (fragment shader)
 - Test: `src/conquest/galaxy3d/landmarks/material.test.ts`
 
 **Interfaces:**
-
 - Produces: `Kind` includes `14`, hazard stripes: painted metal in diagonal bands of the vertex colour and near black.
 
 - [ ] **Step 1: Write the failing test** `it("draws hazard stripes as painted metal")`: the fragment shader has a branch for kind 14 (`/vKind > 13\.5/`), and the bare metal test no longer counts 14 as bare (`/step\(12\.5, vKind\)\s*\*\s*step\(vKind, 13\.5\)/`).
@@ -54,12 +52,10 @@
 ### Task 2: Colourways
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/towns3d/outpostColourways.ts`
 - Test: `src/conquest/galaxy3d/towns3d/outpostColourways.test.ts`
 
 **Interfaces:**
-
 - Produces:
 ```ts
 export type SealedPlanetId = "red" | "moon" | "volcanic" | "acid";
@@ -87,14 +83,12 @@ export function outpostPaint(planet: SealedPlanetId, c: Colourway): OutpostPaint
 ### Task 3: Outpost inventory
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/towns3d/outposts.ts`
 - Create, empty: `outpostDomes.ts`, `outpostIndustry.ts`, `outpostTowers.ts`, each `export const X: OutpostModel[] = []` (`OUTPOST_DOMES`, `OUTPOST_INDUSTRY`, `OUTPOST_TOWERS`), so PR 2's agents each own one file
 - Modify: `src/conquest/galaxy3d/towns3d/buildings.ts` (drop the cuboids and the `SEALED` constant)
 - Test: `src/conquest/galaxy3d/towns3d/outposts.test.ts`, and `buildings.test.ts` where it expects sealed models
 
 **Interfaces:**
-
 - Consumes: Task 2's `OutpostFamily`, `OutpostPaint`.
 - Produces:
 ```ts
@@ -120,12 +114,10 @@ The ten cuboids move here as family `"placeholder"`, painted `hull` in kind 11 w
 ### Task 4: Outpost layout
 
 **Files:**
-
 - Modify: `src/conquest/galaxy3d/towns3d/layout.ts`
 - Test: `src/conquest/galaxy3d/towns3d/layout.test.ts`
 
 **Interfaces:**
-
 - Consumes: `OutpostModel` fields `lots`, `height`, `landmark`, `round`.
 - Produces:
 ```ts
@@ -168,12 +160,10 @@ Algorithm, where the tests do not fix it: lots are `(i + 0.5) * lot` from the ce
 ### Task 5: Foundation plate part
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/towns3d/outpostParts.ts`
 - Test: `src/conquest/galaxy3d/towns3d/outpostParts.test.ts`
 
 **Interfaces:**
-
 - Produces: `export function foundationPlate(b: Builder, w: number, d: number, depth: number, paint: OutpostPaint, at: THREE.Matrix4): void`. This is a chamfered slab `w` by `d`, its top 0.03 above its origin, reaching `depth` below it, in `paint.trim` kind 11. It has a raised rim with a kind 14 stripe in `paint.stripe`, and light strips along the edges added through `b.glow`. Later parts for PR 2 go in this file too.
 
 - [ ] **Step 1: Write failing test:** a plate's bounds span `w + rim` by `d + rim`, top at 0.03 within 1e-6, bottom at `-depth`. Some vertices carry kind 14.
@@ -185,12 +175,10 @@ Algorithm, where the tests do not fix it: lots are `(i + 0.5) * lot` from the ce
 ### Task 6: Town layer for sealed outposts
 
 **Files:**
-
 - Modify: `src/conquest/galaxy3d/towns3d/townModelLayer.ts`
 - Test: `src/conquest/galaxy3d/towns3d/townModelLayer.test.ts`
 
 **Interfaces:**
-
 - Consumes: Tasks 2 to 5.
 - Produces: no change to `TownModelLayer`.
 
@@ -225,11 +213,11 @@ Branch from `main` after PR 1 merges.
 
 Three Fable 5.2 agents in sequence, or at most two at once in this checkout. Each owns one file and touches no other, except adding parts to `outpostParts.ts`, which they append to and never edit:
 
-| Agent | File                 | Families                                            |
-| ----- | -------------------- | --------------------------------------------------- |
-| A     | `outpostDomes.ts`    | habitat dome, capsule stack, utility                |
-| B     | `outpostIndustry.ts` | industrial deck, perched fortress, research complex |
-| C     | `outpostTowers.ts`   | stacked tower, spire, saucer tower                  |
+| Agent | File | Families |
+|---|---|---|
+| A | `outpostDomes.ts` | habitat dome, capsule stack, utility |
+| B | `outpostIndustry.ts` | industrial deck, perched fortress, research complex |
+| C | `outpostTowers.ts` | stacked tower, spire, saucer tower |
 
 Each brief carries:
 

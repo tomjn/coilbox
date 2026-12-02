@@ -17,7 +17,6 @@
 ### Task 1: `playExtentFor` + extent parameter in layout maths
 
 **Files:**
-
 - Modify: `src/conquest/galaxy3d/layout.ts`
 - Test: `src/conquest/galaxy3d/layout.test.ts`
 
@@ -91,7 +90,7 @@ export function layoutNodes(
 and inside, replace `const scale = span > 0 ? PLAY_EXTENT / span : 0;` with:
 
 ```ts
-const scale = span > 0 ? extent / span : 0;
+  const scale = span > 0 ? extent / span : 0;
 ```
 
 Also update the doc comment's "scales to {@link PLAY_EXTENT}" to "scales to `extent` (default {@link PLAY_EXTENT})".
@@ -112,7 +111,6 @@ git commit -m "feat(conquest): node-count-derived play extent in layout maths"
 ### Task 2: GalaxyView adopts the dynamic extent
 
 **Files:**
-
 - Modify: `src/conquest/galaxy3d/GalaxyView.tsx` (import at line 13, layout call ~line 416, every `PLAY_EXTENT` use inside the component)
 
 No unit test — this is three.js scene wiring; verified by typecheck now and live smoke in Task 8.
@@ -122,18 +120,18 @@ No unit test — this is three.js scene wiring; verified by typecheck now and li
 At `GalaxyView.tsx:415-416`, change:
 
 ```ts
-const skin = galaxy.theme?.skin ?? "galaxy";
-const positions = layoutNodes(galaxy.nodes);
+    const skin = galaxy.theme?.skin ?? "galaxy";
+    const positions = layoutNodes(galaxy.nodes);
 ```
 
 to:
 
 ```ts
-const skin = galaxy.theme?.skin ?? "galaxy";
-// Bigger galaxies get a proportionally bigger plane (constant density);
-// the backdrop, nebulae and camera framing all scale with it.
-const extent = playExtentFor(galaxy.nodes.length);
-const positions = layoutNodes(galaxy.nodes, extent);
+    const skin = galaxy.theme?.skin ?? "galaxy";
+    // Bigger galaxies get a proportionally bigger plane (constant density);
+    // the backdrop, nebulae and camera framing all scale with it.
+    const extent = playExtentFor(galaxy.nodes.length);
+    const positions = layoutNodes(galaxy.nodes, extent);
 ```
 
 - [ ] **Step 2: Replace the remaining `PLAY_EXTENT` references with `extent`**
@@ -168,7 +166,6 @@ git commit -m "feat(conquest): scale galaxy scene and camera with node count"
 ### Task 3: Varied spacing in the generator
 
 **Files:**
-
 - Modify: `src/conquest/generate.ts:72-139` (`packWithSampler` + the four scatter functions)
 - Test: `src/conquest/generate.test.ts`
 
@@ -248,7 +245,6 @@ git commit -m "feat(conquest): jitter star spacing for a less uniform scatter"
 ### Task 4: Persist the generation knobs
 
 **Files:**
-
 - Modify: `src/conquest/model.ts` (GalaxyDoc.generated type ~line 133, new `parseGenerated` helper, `parseGalaxyJson` return ~line 452)
 - Modify: `src/conquest/generate.ts` (return block ~line 419)
 - Test: `src/conquest/model.test.ts`, `src/conquest/generate.test.ts`
@@ -287,13 +283,7 @@ it("round-trips generation knobs and drops invalid ones", () => {
 ```ts
 it("persists the generation knobs for reroll", () => {
   const doc = generateGalaxy(
-    {
-      ...base,
-      layout: "ring",
-      skin: "theatre",
-      startingSystems: 2,
-      fogOfWar: true,
-    },
+    { ...base, layout: "ring", skin: "theatre", startingSystems: 2, fogOfWar: true },
     "t0",
   );
   expect(doc.generated).toEqual({
@@ -413,7 +403,6 @@ git commit -m "feat(conquest): persist generation knobs on generated galaxies"
 ### Task 5: `regenerateGalaxy` helper
 
 **Files:**
-
 - Modify: `src/conquest/generate.ts` (new export after `generateGalaxy`)
 - Test: `src/conquest/generate.test.ts`
 
@@ -433,9 +422,7 @@ describe("regenerateGalaxy", () => {
     expect(re?.updatedAt).toBe("t1");
     expect(re?.generated?.seed).toBe(999);
     expect(re?.generated?.nodeCount).toBe(16);
-    expect(re?.nodes.map((n) => n.pos)).not.toEqual(
-      doc.nodes.map((n) => n.pos),
-    );
+    expect(re?.nodes.map((n) => n.pos)).not.toEqual(doc.nodes.map((n) => n.pos));
   });
 
   it("returns null for docs without persisted knobs", () => {
@@ -516,7 +503,6 @@ git commit -m "feat(conquest): regenerateGalaxy rerolls a doc from persisted kno
 ### Task 6: Regenerate button on the galaxy page
 
 **Files:**
-
 - Modify: `src/conquest/pages/GalaxyPage.tsx` (imports + `RunSetupPanel`, lines 388-464)
 
 No unit test (React wiring over Tauri hooks; no component-test precedent in this repo). Verified by typecheck and live smoke in Task 8.
@@ -541,47 +527,47 @@ import { mergeConquestNames } from "../names";
 `RunSetupPanel` already has `target`, `scan` and `installedGame`. After the `installedGame` line (~line 411), add:
 
 ```tsx
-const { ais } = useSkirmishAis(
-  target?.enginePath,
-  target?.dataDir,
-  installedGame?.primaryArchive.name,
-);
-const brandingEntries = useBrandingCatalog();
-const brandingEntry = installedGame
-  ? resolveBranding(brandingEntries, installedGame)
-  : null;
-const canRegenerate =
-  galaxy.generated?.nodeCount !== undefined &&
-  galaxy.generated?.factionCount !== undefined;
-const [regenBusy, setRegenBusy] = useState(false);
-const regenerate = async () => {
-  const maps = scan.data?.maps ?? [];
-  if (maps.length === 0) return;
-  setRegenBusy(true);
-  try {
-    const doc = regenerateGalaxy(
-      galaxy,
-      {
-        maps,
-        ais: ais.map((a) => ({
-          kind: a.kind,
-          shortName: a.shortName,
-          name: a.name,
-        })),
-        names: mergeConquestNames(
-          getProfile().conquest,
-          brandingEntry?.conquest,
-        ),
-      },
-      Math.floor(Math.random() * 100000),
-    );
-    if (!doc) return;
-    await conquestSave({ id: doc.id, json: JSON.stringify(doc) });
-    await refreshGalaxies();
-  } finally {
-    setRegenBusy(false);
-  }
-};
+  const { ais } = useSkirmishAis(
+    target?.enginePath,
+    target?.dataDir,
+    installedGame?.primaryArchive.name,
+  );
+  const brandingEntries = useBrandingCatalog();
+  const brandingEntry = installedGame
+    ? resolveBranding(brandingEntries, installedGame)
+    : null;
+  const canRegenerate =
+    galaxy.generated?.nodeCount !== undefined &&
+    galaxy.generated?.factionCount !== undefined;
+  const [regenBusy, setRegenBusy] = useState(false);
+  const regenerate = async () => {
+    const maps = scan.data?.maps ?? [];
+    if (maps.length === 0) return;
+    setRegenBusy(true);
+    try {
+      const doc = regenerateGalaxy(
+        galaxy,
+        {
+          maps,
+          ais: ais.map((a) => ({
+            kind: a.kind,
+            shortName: a.shortName,
+            name: a.name,
+          })),
+          names: mergeConquestNames(
+            getProfile().conquest,
+            brandingEntry?.conquest,
+          ),
+        },
+        Math.floor(Math.random() * 100000),
+      );
+      if (!doc) return;
+      await conquestSave({ id: doc.id, json: JSON.stringify(doc) });
+      await refreshGalaxies();
+    } finally {
+      setRegenBusy(false);
+    }
+  };
 ```
 
 - [ ] **Step 3: Add the button**
@@ -589,18 +575,16 @@ const regenerate = async () => {
 In `RunSetupPanel`'s JSX, directly before the Start button (line 449), add:
 
 ```tsx
-{
-  canRegenerate && (
-    <Button
-      variant="outline"
-      disabled={regenBusy || busy || !scan.data}
-      onClick={regenerate}
-    >
-      <Dices className="mr-1.5 size-4" aria-hidden />
-      {regenBusy ? "Regenerating…" : "Regenerate galaxy"}
-    </Button>
-  );
-}
+      {canRegenerate && (
+        <Button
+          variant="outline"
+          disabled={regenBusy || busy || !scan.data}
+          onClick={regenerate}
+        >
+          <Dices className="mr-1.5 size-4" aria-hidden />
+          {regenBusy ? "Regenerating…" : "Regenerate galaxy"}
+        </Button>
+      )}
 ```
 
 The saved doc flows back through `refreshGalaxies` → `useGalaxies` → the `galaxy` prop; the page `key` is the (unchanged) galaxy id, so `GalaxyView` rebuilds with the new nodes in place.
@@ -621,7 +605,6 @@ git commit -m "feat(conquest): regenerate button on the pre-run galaxy page"
 ### Task 7: 2D preview in the create wizard
 
 **Files:**
-
 - Create: `src/conquest/pages/components/GalaxyPreview2D.tsx`
 - Modify: `src/conquest/pages/ConquestListPage.tsx` (`GenerateGalaxyForm`, lines 362-501)
 
@@ -722,49 +705,37 @@ In `GenerateGalaxyForm` (`ConquestListPage.tsx`), add imports: `useCallback` to 
 After the `seed` state (line 344), add a shared options builder and the preview doc:
 
 ```tsx
-const genOptions = useCallback(
-  (id: string): GenerateOptions => ({
-    seed: Number(seed) || 1,
-    game: { shortname: effectiveShort },
-    maps,
-    ais: ais.map((a) => ({
-      kind: a.kind,
-      shortName: a.shortName,
-      name: a.name,
-    })),
-    nodeCount: Number(size),
-    factionCount: Number(factions),
-    layout: layout as GenerateOptions["layout"],
-    skin: style === "theatre" ? "theatre" : "galaxy",
-    startingSystems: starting ? Number(starting) : undefined,
-    fogOfWar: fog,
-    names,
-    id,
-    title: `${effectiveShort} Conquest`,
-  }),
-  [
-    seed,
-    effectiveShort,
-    maps,
-    ais,
-    size,
-    factions,
-    layout,
-    style,
-    starting,
-    fog,
-    names,
-  ],
-);
+  const genOptions = useCallback(
+    (id: string): GenerateOptions => ({
+      seed: Number(seed) || 1,
+      game: { shortname: effectiveShort },
+      maps,
+      ais: ais.map((a) => ({
+        kind: a.kind,
+        shortName: a.shortName,
+        name: a.name,
+      })),
+      nodeCount: Number(size),
+      factionCount: Number(factions),
+      layout: layout as GenerateOptions["layout"],
+      skin: style === "theatre" ? "theatre" : "galaxy",
+      startingSystems: starting ? Number(starting) : undefined,
+      fogOfWar: fog,
+      names,
+      id,
+      title: `${effectiveShort} Conquest`,
+    }),
+    [seed, effectiveShort, maps, ais, size, factions, layout, style, starting, fog, names],
+  );
 
-const preview = useMemo(() => {
-  if (!selected || maps.length === 0) return null;
-  try {
-    return generateGalaxy(genOptions("preview"));
-  } catch {
-    return null;
-  }
-}, [genOptions, selected, maps.length]);
+  const preview = useMemo(() => {
+    if (!selected || maps.length === 0) return null;
+    try {
+      return generateGalaxy(genOptions("preview"));
+    } catch {
+      return null;
+    }
+  }, [genOptions, selected, maps.length]);
 ```
 
 Note: `maps` is defined at line 351 (`const maps = scan.data?.maps ?? [];`) — move that line up so it sits above `genOptions` (it must be declared before use). `ais` (line 320) and `names` (line 331) already are.
@@ -772,8 +743,8 @@ Note: `maps` is defined at line 351 (`const maps = scan.data?.maps ?? [];`) — 
 In `create` (line 362), replace the inline options object so both paths share one builder:
 
 ```tsx
-const id = `generated-${crypto.randomUUID()}`;
-const doc = generateGalaxy(genOptions(id));
+      const id = `generated-${crypto.randomUUID()}`;
+      const doc = generateGalaxy(genOptions(id));
 ```
 
 (The `seed`, `game`, `maps`, `ais`, ..., `title` lines of the old inline object are deleted.)
@@ -783,14 +754,12 @@ const doc = generateGalaxy(genOptions(id));
 After the seed `div` (closes line 493), before `{error && ...}`:
 
 ```tsx
-{
-  preview && (
-    <div className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium">Preview</span>
-      <GalaxyPreview2D galaxy={preview} />
-    </div>
-  );
-}
+          {preview && (
+            <div className="flex flex-col gap-1.5 text-sm">
+              <span className="font-medium">Preview</span>
+              <GalaxyPreview2D galaxy={preview} />
+            </div>
+          )}
 ```
 
 - [ ] **Step 4: Verify**
@@ -819,7 +788,6 @@ Run: `cargo fmt --all --check && cargo clippy --all-targets --all-features -- -D
 - [ ] **Step 3: STOP — user live test**
 
 Per project CLAUDE.md, give the user the opportunity to test via `bun tauri dev` before any PR:
-
 - Wizard: preview appears, changes with size/shape/seed, dice reroll visibly rerolls.
 - Galaxy page: Regenerate button on the Begin conquest panel rerolls stars in place; absent on a started run and on pre-knob galaxies.
 - Density: an 80-system galaxy visibly roomier than before; 18-system unchanged.

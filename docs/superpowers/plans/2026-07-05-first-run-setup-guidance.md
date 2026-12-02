@@ -32,7 +32,6 @@ Spec: `docs/superpowers/specs/2026-07-05-first-run-setup-guidance-design.md`
 ## Task 1: Rust — pure `standard_root_path`
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-content/src/paths.rs`
 - Test: same file (`#[cfg(test)]` module already present)
 
@@ -91,7 +90,6 @@ git commit -m "content: pure standard_root_path helper"
 ## Task 2: Rust — `content_create_standard_root` command
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-content/src/lib.rs` (refactor `content_add_root` ~:437-483; add new command after it)
 - Modify: `crates/tauri-plugin-coilbox-content/build.rs`
 - Modify: `crates/tauri-plugin-coilbox-content/permissions/default.toml`
@@ -210,7 +208,6 @@ git commit -m "content: content_create_standard_root command"
 ## Task 3: Frontend — binding + `useSetupStatus`
 
 **Files:**
-
 - Modify: `src/content/bindings.ts`
 - Modify: `src/content/config.ts`
 - Test: `src/content/config.test.ts` (create if absent)
@@ -235,57 +232,23 @@ import { deriveSetup } from "./config";
 import type { ContentState } from "./bindings";
 
 const root = (engines: number) => ({
-  id: "r1",
-  path: "/p",
-  source: "manual",
-  kind: "data",
-  origins: [],
-  exists: true,
-  valid: true,
-  counts: { games: 0, maps: 0, engines, packages: 0 },
-  engines: Array.from({ length: engines }, (_, i) => ({
-    id: `e${i}`,
-    rootPath: "/p",
-    path: "/p/engine/x",
-    executable: "spring",
-    version: "1",
-  })),
+  id: "r1", path: "/p", source: "manual", kind: "data",
+  origins: [], exists: true, valid: true, counts: { games: 0, maps: 0, engines, packages: 0 },
+  engines: Array.from({ length: engines }, (_, i) => ({ id: `e${i}`, rootPath: "/p", path: "/p/engine/x", executable: "spring", version: "1" })),
 });
 
 describe("deriveSetup", () => {
   it("needsFolder when no roots", () => {
-    const s = deriveSetup(
-      { schemaVersion: 1, roots: [] } as ContentState,
-      "/std",
-    );
-    expect(s).toMatchObject({
-      needsFolder: true,
-      needsEngine: false,
-      complete: false,
-      standardPath: "/std",
-    });
+    const s = deriveSetup({ schemaVersion: 1, roots: [] } as ContentState, "/std");
+    expect(s).toMatchObject({ needsFolder: true, needsEngine: false, complete: false, standardPath: "/std" });
   });
   it("needsEngine when roots but no engines", () => {
-    const s = deriveSetup(
-      { schemaVersion: 1, roots: [root(0)] } as unknown as ContentState,
-      "/std",
-    );
-    expect(s).toMatchObject({
-      needsFolder: false,
-      needsEngine: true,
-      complete: false,
-    });
+    const s = deriveSetup({ schemaVersion: 1, roots: [root(0)] } as unknown as ContentState, "/std");
+    expect(s).toMatchObject({ needsFolder: false, needsEngine: true, complete: false });
   });
   it("complete when a root has an engine", () => {
-    const s = deriveSetup(
-      { schemaVersion: 1, roots: [root(1)] } as unknown as ContentState,
-      "/std",
-    );
-    expect(s).toMatchObject({
-      needsFolder: false,
-      needsEngine: false,
-      complete: true,
-    });
+    const s = deriveSetup({ schemaVersion: 1, roots: [root(1)] } as unknown as ContentState, "/std");
+    expect(s).toMatchObject({ needsFolder: false, needsEngine: false, complete: true });
   });
 });
 ```
@@ -315,12 +278,7 @@ export function deriveSetup(
   const needsFolder = roots.length === 0;
   const hasEngine = roots.some((r) => r.engines.length > 0);
   const needsEngine = !needsFolder && !hasEngine;
-  return {
-    needsFolder,
-    needsEngine,
-    complete: !needsFolder && hasEngine,
-    standardPath,
-  };
+  return { needsFolder, needsEngine, complete: !needsFolder && hasEngine, standardPath };
 }
 
 /** Setup status driven by live content state + the OS-standard candidate path. */
@@ -330,9 +288,7 @@ export function useSetupStatus() {
   useEffect(() => {
     contentCandidates(undefined)
       .then(({ candidates }) => {
-        setStandardPath(
-          candidates.find((c) => c.origin === "prd-default")?.path,
-        );
+        setStandardPath(candidates.find((c) => c.origin === "prd-default")?.path);
       })
       .catch(() => setStandardPath(undefined));
   }, []);
@@ -358,7 +314,6 @@ git commit -m "content: useSetupStatus + contentCreateStandardRoot binding"
 ## Task 4: Frontend — download-dir auto-default
 
 **Files:**
-
 - Modify: `src/content/ContentStartupProvider.tsx`
 
 Rationale: this provider is already mounted app-wide and loads content state on launch; back-filling the download destination here avoids a second provider (and the single-`Provider`-slot constraint). It reads/writes the downloads setting via `useDownloadsConfig`.
@@ -407,7 +362,6 @@ git commit -m "content: default download dir to first content root when unset"
 ## Task 5: Frontend — engine install helper
 
 **Files:**
-
 - Create: `src/downloads/engineInstall.ts`
 - Modify: `src/downloads/pages/components/EngineInstaller.tsx` (use the helper for its recoil path)
 
@@ -473,7 +427,6 @@ git commit -m "downloads: extract installRecoil / fetchNewestRecoil helper"
 ## Task 6: Frontend — `SetupCard` component
 
 **Files:**
-
 - Create: `src/content/pages/components/SetupCard.tsx`
 
 - [ ] **Step 1: Implement `SetupCard`.** It renders nothing when `complete` or (for the home variant) dismissed. Uses `useSetupStatus`, `useWriteRootPath`, `contentCreateStandardRoot`, `fetchNewestRecoil`/`installRecoil`, `useSetting`. Steps:
@@ -488,40 +441,24 @@ import { contentCreateStandardRoot } from "../../bindings";
 import { useSetupStatus } from "../../config";
 import type { DownloadProgress } from "../../../downloads/bindings";
 import { useWriteRootPath } from "../../../downloads/config";
-import {
-  fetchNewestRecoil,
-  installRecoil,
-} from "../../../downloads/engineInstall";
+import { fetchNewestRecoil, installRecoil } from "../../../downloads/engineInstall";
 import { ProgressBar } from "../../../downloads/pages/components/ProgressBar";
 import { errMessage } from "../../../downloads/pages/components/states";
 
 export function SetupCard({ dismissible = false }: { dismissible?: boolean }) {
-  const { needsFolder, needsEngine, complete, standardPath, refresh } =
-    useSetupStatus();
+  const { needsFolder, needsEngine, complete, standardPath, refresh } = useSetupStatus();
   const writePath = useWriteRootPath();
-  const [dismissed, setDismissed] = useSetting<boolean>(
-    "setup.dismissed",
-    false,
-  );
+  const [dismissed, setDismissed] = useSetting<boolean>("setup.dismissed", false);
   const [busy, setBusy] = useState<null | "folder" | "engine">(null);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
-  const [newest, setNewest] = useState<{
-    version: string;
-    available: boolean;
-    platform: string;
-  } | null>(null);
+  const [newest, setNewest] = useState<{ version: string; available: boolean; platform: string } | null>(null);
 
   useEffect(() => {
     if (!needsEngine) return;
     fetchNewestRecoil()
       .then(({ release, platform }) =>
-        setNewest({
-          version: release?.version ?? "",
-          available: !!release,
-          platform,
-        }),
-      )
+        setNewest({ version: release?.version ?? "", available: !!release, platform }))
       .catch(() => setNewest({ version: "", available: false, platform: "" }));
   }, [needsEngine]);
 
@@ -529,26 +466,15 @@ export function SetupCard({ dismissible = false }: { dismissible?: boolean }) {
   if (dismissible && dismissed) return null;
 
   async function createFolder() {
-    setBusy("folder");
-    setError(null);
-    try {
-      await contentCreateStandardRoot(undefined);
-      await refresh();
-    } catch (e) {
-      setError(errMessage(e));
-    } finally {
-      setBusy(null);
-    }
+    setBusy("folder"); setError(null);
+    try { await contentCreateStandardRoot(undefined); await refresh(); }
+    catch (e) { setError(errMessage(e)); }
+    finally { setBusy(null); }
   }
 
   async function downloadEngine() {
-    if (!writePath) {
-      setError("No download destination set.");
-      return;
-    }
-    setBusy("engine");
-    setError(null);
-    setProgress(null);
+    if (!writePath) { setError("No download destination set."); return; }
+    setBusy("engine"); setError(null); setProgress(null);
     const onProgress = new Channel<DownloadProgress>();
     onProgress.onmessage = (p) => setProgress(p);
     try {
@@ -556,12 +482,8 @@ export function SetupCard({ dismissible = false }: { dismissible?: boolean }) {
       if (!release) return; // handled by the "not available" branch below
       await installRecoil(release, writePath, onProgress);
       await refresh();
-    } catch (e) {
-      setError(errMessage(e));
-    } finally {
-      setBusy(null);
-      setProgress(null);
-    }
+    } catch (e) { setError(errMessage(e)); }
+    finally { setBusy(null); setProgress(null); }
   }
 
   return (
@@ -575,57 +497,33 @@ export function SetupCard({ dismissible = false }: { dismissible?: boolean }) {
 
       {needsFolder && (
         <Button onClick={createFolder} disabled={busy !== null}>
-          {busy === "folder" ? (
-            <Loader2 className="animate-spin" />
-          ) : (
-            <FolderPlus />
-          )}
-          {standardPath
-            ? `Create folder at ${standardPath}`
-            : "Create content folder"}
+          {busy === "folder" ? <Loader2 className="animate-spin" /> : <FolderPlus />}
+          {standardPath ? `Create folder at ${standardPath}` : "Create content folder"}
         </Button>
       )}
 
-      {needsEngine &&
-        (newest?.available ? (
+      {needsEngine && (
+        newest?.available ? (
           <div className="space-y-2">
-            <Button
-              onClick={downloadEngine}
-              disabled={busy !== null || !writePath}
-            >
-              {busy === "engine" ? (
-                <Loader2 className="animate-spin" />
-              ) : (
-                <Download />
-              )}
-              {busy === "engine"
-                ? "Installing…"
-                : `Download newest engine${newest.version ? ` (${newest.version})` : ""}`}
+            <Button onClick={downloadEngine} disabled={busy !== null || !writePath}>
+              {busy === "engine" ? <Loader2 className="animate-spin" /> : <Download />}
+              {busy === "engine" ? "Installing…" : `Download newest engine${newest.version ? ` (${newest.version})` : ""}`}
             </Button>
-            {busy === "engine" && progress && (
-              <ProgressBar progress={progress} />
-            )}
+            {busy === "engine" && progress && <ProgressBar progress={progress} />}
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">
-            An engine is required to play. No automatic download is available
-            for your platform{newest?.platform ? ` (${newest.platform})` : ""} —
-            install one from the{" "}
-            <Link className="underline" to="/settings/engines">
-              Engines page
-            </Link>
-            .
+            An engine is required to play. No automatic download is available for
+            your platform{newest?.platform ? ` (${newest.platform})` : ""} — install
+            one from the <Link className="underline" to="/settings/engines">Engines page</Link>.
           </p>
-        ))}
+        )
+      )}
 
       {error && <p className="text-xs text-destructive">{error}</p>}
 
       {dismissible && (
-        <button
-          type="button"
-          className="text-xs text-muted-foreground underline"
-          onClick={() => setDismissed(true)}
-        >
+        <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setDismissed(true)}>
           Dismiss
         </button>
       )}
@@ -652,7 +550,6 @@ git commit -m "content: SetupCard component"
 ## Task 7: Frontend — Folders settings quick-create + home mount
 
 **Files:**
-
 - Modify: `src/content/pages/FoldersSection.tsx` (empty state ~:217-232)
 - Create: `src/content/pages/SetupHome.tsx`
 - Modify: `src/main.tsx`
@@ -672,11 +569,9 @@ async function createStandard() {
 }
 
 // in the empty-state JSX, before/beside the existing "Add folder" button:
-{
-  standardPath && (
-    <Button onClick={createStandard}>Create folder at {standardPath}</Button>
-  );
-}
+{standardPath && (
+  <Button onClick={createStandard}>Create folder at {standardPath}</Button>
+)}
 ```
 
 Match the exact setter/refresh name the file already uses after `contentAddRoot` (look at `pickAndAdd`, ~:65-83 — it applies `state` via `setState` or similar; reuse that exact call). Do not introduce a new refresh mechanism.
@@ -742,7 +637,6 @@ git commit -m "content: quick-create in Folders empty state + setup-aware home"
 - [ ] **Step 1: Full static suite**
 
 Run each; all must pass:
-
 ```bash
 cargo fmt --all --check
 cargo clippy --all-targets --all-features -- -D warnings

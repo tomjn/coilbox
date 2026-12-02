@@ -19,7 +19,6 @@
 Note: `@picoframe/frame`'s dist is not node-importable under vitest, so the pure helper (`spaceMapNames`) lives in `src/content/mapAppearance.ts` (type-only import) with its test there; the `useSetting`-backed hooks live in `src/content/mapAppearanceCache.ts` and are exercised live.
 
 **Files:**
-
 - Create: `src/content/mapAppearance.ts` (pure), `src/content/mapAppearanceCache.ts` (hooks)
 - Test: `src/content/mapAppearance.test.ts`
 
@@ -37,7 +36,7 @@ describe("spaceMapNames", () => {
       "Nova Rift": { voidWater: true },
       "Green Valley": { voidWater: false },
       "Old Map": { voidWater: null },
-      Unknown: {},
+      "Unknown": {},
     });
     expect(set.has("Nova Rift")).toBe(true);
     expect(set.has("Green Valley")).toBe(false);
@@ -137,7 +136,6 @@ git commit -m "feat(content): opportunistic per-map appearance cache"
 ### Task 2: Populate the cache from the shared minimap hook
 
 **Files:**
-
 - Modify: `src/content/config.ts` (`useUnitsyncMinimap`, lines 991-1065)
 
 No unit test (React hook over Tauri IO). Verified by typecheck + the cache filling in live smoke.
@@ -155,36 +153,36 @@ import { useRecordMapAppearance } from "./mapAppearanceCache";
 Inside `useUnitsyncMinimap`, add the recorder hook alongside the existing state (e.g. after `const [error, setError] = useState<string | null>(null);`, line 1007):
 
 ```ts
-const recordAppearance = useRecordMapAppearance();
+  const recordAppearance = useRecordMapAppearance();
 ```
 
 The `apply` callback (lines 1018-1049) already builds an `appearance` object. Capture it into a local and record it. Change the `setAppearance({...})` call so the object is named first:
 
 ```ts
-const appearance: MapAppearance = {
-  voidWater: res.voidWater,
-  voidGround: res.voidGround,
-  voidAlphaMin: res.voidAlphaMin,
-  waterColor: res.waterColor,
-  waterAlpha: res.waterAlpha,
-  waterPlaneColor: res.waterPlaneColor,
-  waterAbsorb: res.waterAbsorb,
-  waterBaseColor: res.waterBaseColor,
-  waterMinColor: res.waterMinColor,
-  forceRendering: res.forceRendering,
-  skyColor: res.skyColor,
-  fogColor: res.fogColor,
-  cloudColor: res.cloudColor,
-  cloudDensity: res.cloudDensity,
-  sunDir: res.sunDir,
-  sunColor: res.sunColor,
-  groundAmbientColor: res.groundAmbientColor,
-  groundDiffuseColor: res.groundDiffuseColor,
-  groundSpecularColor: res.groundSpecularColor,
-  groundShadowDensity: res.groundShadowDensity,
-};
-setAppearance(appearance);
-if (mapName) recordAppearance(mapName, appearance);
+      const appearance: MapAppearance = {
+        voidWater: res.voidWater,
+        voidGround: res.voidGround,
+        voidAlphaMin: res.voidAlphaMin,
+        waterColor: res.waterColor,
+        waterAlpha: res.waterAlpha,
+        waterPlaneColor: res.waterPlaneColor,
+        waterAbsorb: res.waterAbsorb,
+        waterBaseColor: res.waterBaseColor,
+        waterMinColor: res.waterMinColor,
+        forceRendering: res.forceRendering,
+        skyColor: res.skyColor,
+        fogColor: res.fogColor,
+        cloudColor: res.cloudColor,
+        cloudDensity: res.cloudDensity,
+        sunDir: res.sunDir,
+        sunColor: res.sunColor,
+        groundAmbientColor: res.groundAmbientColor,
+        groundDiffuseColor: res.groundDiffuseColor,
+        groundSpecularColor: res.groundSpecularColor,
+        groundShadowDensity: res.groundShadowDensity,
+      };
+      setAppearance(appearance);
+      if (mapName) recordAppearance(mapName, appearance);
 ```
 
 (The field list is unchanged from the current `setAppearance` argument — only extracted to a named const and passed to `recordAppearance`. `mapName` is in scope from the hook args.)
@@ -205,7 +203,6 @@ git commit -m "feat(content): bank map appearance whenever a minimap resolves"
 ### Task 3: Pure node-body helpers
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/bodies.ts`
 - Test: `src/conquest/galaxy3d/bodies.test.ts`
 
@@ -223,9 +220,7 @@ describe("voidBodyFor", () => {
   });
 
   it("yields mostly asteroids with a rare comet minority", () => {
-    const kinds = Array.from({ length: 200 }, (_, i) =>
-      voidBodyFor(`node-${i}`),
-    );
+    const kinds = Array.from({ length: 200 }, (_, i) => voidBodyFor(`node-${i}`));
     const comets = kinds.filter((k) => k === "comet").length;
     const asteroids = kinds.filter((k) => k === "asteroid").length;
     expect(comets).toBeGreaterThan(0);
@@ -287,7 +282,6 @@ git commit -m "feat(conquest): pure asteroid/comet body derivation"
 ### Task 4: Asteroid and comet-tail textures
 
 **Files:**
-
 - Modify: `src/conquest/galaxy3d/textures.ts` (add two exported functions)
 
 No unit test (canvas rendering; jsdom has no 2D context). Typecheck-gated, tuned live.
@@ -396,7 +390,6 @@ git commit -m "feat(conquest): asteroid and comet-tail canvas textures"
 ### Task 5: Render void bodies in GalaxyView + wire GalaxyPage
 
 **Files:**
-
 - Modify: `src/conquest/galaxy3d/GalaxyView.tsx` (props, texture setup, node loop, label export, effect deps)
 - Modify: `src/conquest/pages/GalaxyPage.tsx` (pass `spaceMaps`, void label in SelectionPanel)
 
@@ -435,9 +428,9 @@ import { voidBodyFor } from "./bodies";
 After the star textures are created (line 854-855), add the void textures and register them for disposal:
 
 ```ts
-const asteroidTex = asteroidTexture(128);
-const cometTailTex = cometTailTexture(256);
-disposables.push(starTex, coronaTex, spikeTex, asteroidTex, cometTailTex);
+    const asteroidTex = asteroidTexture(128);
+    const cometTailTex = cometTailTexture(256);
+    disposables.push(starTex, coronaTex, spikeTex, asteroidTex, cometTailTex);
 ```
 
 (Replace the existing `disposables.push(starTex, coronaTex, spikeTex);` on line 855 with the line above.)
@@ -560,25 +553,23 @@ Add `nodeBodyLabel` to the existing import from `../galaxy3d/GalaxyView` (alongs
 In `GalaxyScreen`, resolve the set and pass it to `GalaxyView`:
 
 ```ts
-const spaceMaps = useKnownSpaceMaps();
+  const spaceMaps = useKnownSpaceMaps();
 ```
 
 Add the prop to the `<GalaxyView ... />` element (beside `visibleIds={visibleIds}`):
 
 ```tsx
-spaceMaps = { spaceMaps };
+        spaceMaps={spaceMaps}
 ```
 
 `SelectionPanel` (line 307) needs to know if the selected node is void. It's rendered inside `GalaxyScreen` where `spaceMaps` is in scope — pass it down: add `spaceMaps` to the `SelectionPanel` props type and the call site, then replace the stellar label line (around line 342):
 
 ```tsx
-{
-  galaxy.theme?.skin !== "theatre" && (
-    <span className="text-xs capitalize text-muted-foreground/70">
-      {nodeBodyLabel(node.id, spaceMaps.has(node.battle.mapName))}
-    </span>
-  );
-}
+          {galaxy.theme?.skin !== "theatre" && (
+            <span className="text-xs capitalize text-muted-foreground/70">
+              {nodeBodyLabel(node.id, spaceMaps.has(node.battle.mapName))}
+            </span>
+          )}
 ```
 
 - [ ] **Step 7: Typecheck + lint**
@@ -607,7 +598,6 @@ Run: `cargo fmt --all --check && cargo clippy --all-targets --all-features -- -D
 - [ ] **Step 3: STOP — user live test**
 
 Per project CLAUDE.md, offer `bun tauri dev` before any PR. This feature needs visual iteration:
-
 - Open a space map's minimap first (Content > Maps, or the play map picker) so its appearance is cached.
 - Open/generate a conquest galaxy whose maps include that space map: its nodes render as asteroid fields, ~1 in 7 as comets with a trailing tail; ownership rings and selection still work; the selection panel says "asteroid field" / "comet".
 - A galaxy with no known space maps is visually unchanged.

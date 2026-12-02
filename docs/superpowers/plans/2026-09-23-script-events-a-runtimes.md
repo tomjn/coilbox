@@ -49,12 +49,10 @@ git checkout -b script-events-runtimes
 ### Task A1: the passenger, the event type and recording on `Model`
 
 **Files:**
-
 - Create: `crates/coilbox-unitpose/src/passenger.rs`
 - Modify: `crates/coilbox-unitpose/src/lib.rs` (module list at line 18, `Timeline` at 120-190, `Model` at 263-455, tests at 536-619)
 
 **Interfaces:**
-
 - Produces, in `coilbox_unitpose`:
   - `pub enum Passenger { Loose, Riding { piece: usize, at: [f64; 3] }, Void { at: [f64; 3] }, Released { at: [f64; 3] } }`, `Default` is `Loose`, derives `Debug, Clone, Copy, PartialEq`.
   - `Passenger::at(&self) -> Option<[f64; 3]>`, none only for `Loose`.
@@ -526,13 +524,11 @@ git commit -m "Record what a script announces, and carry the stand-in as the eng
 ### Task A2: answer where a carried stand-in is
 
 **Files:**
-
 - Modify: `crates/coilbox-unitpose/src/unitvalue.rs:294-336` (`world`) and its tests at 515-610
 - Modify: `crates/coilbox-unitpose/src/lib.rs` tests
 - Modify, callers only: `crates/tauri-plugin-coilbox-anim/src/cobrun.rs:1143`, `crates/coilbox-springlua/src/unitscript.rs:2227`
 
 **Interfaces:**
-
 - Consumes: `Passenger::at` from A1.
 - Produces: `pub fn world(id: i32, p1: i32, world: Option<&crate::World>, carried: Option<[f64; 3]>) -> Option<Answer>`. `carried` is `model.passenger.at()`. When it is some, it replaces `stand_in.pos`.
 
@@ -637,11 +633,9 @@ git commit -m "Answer where a held stand-in is from the runtime, not the scene"
 ### Task A3: read the TA:K sound table
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-anim/src/cob.rs` (`DecodedCob` at 64-84, `decode` at 86-130, tests at 225-255)
 
 **Interfaces:**
-
 - Produces: `DecodedCob::sounds: Vec<String>`, empty unless the header's version is 6.
 - Produces, test only: `#[cfg(test)] pub(crate) fn ta_kingdoms(bytes: Vec<u8>, sounds: &[&str]) -> Vec<u8>`. It takes an `encode` output whose first script is two words of padding, and returns a version 6 file whose header points at a table of `sounds`. Used again in A4.
 
@@ -761,24 +755,22 @@ git commit -m "Read the sound table a TA:K script carries"
 ### Task A4: the compiled runtime records the five calls
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-anim/src/cobrun.rs` (`Program` at 112-163, `step` at 412-418, the five opcodes at 927-957)
 - Test: `crates/tauri-plugin-coilbox-anim/src/cobrun_tests.rs`, new `mod announcements` at the end of the file
 
 **Interfaces:**
-
 - Consumes: `Model::{emit_sfx, explode, play_sound, attach_unit, drop_unit, no_such_piece, after_frame}` from A1, `cob::ta_kingdoms` and `DecodedCob::sounds` from A3.
 - Produces: `Program::sounds: Vec<String>`, and `Run::attach(&mut self, unit: i32, piece: i32)`.
 
 Operand order is the engine's, from `rts/Sim/Units/Scripts/CobThread.cpp`:
 
-| Opcode        | Order                                                                    | Lines   |
-| ------------- | ------------------------------------------------------------------------ | ------- |
-| `EMIT_SFX`    | pop type, then piece from the code word                                  | 520-524 |
-| `EXPLODE`     | piece from the code word, then pop flags                                 | 456-460 |
-| `PLAY_SOUND`  | sound index from the code word, then pop an attribute nothing here reads | 462-466 |
-| `ATTACH_UNIT` | pop an unused third operand, then piece, then unit                       | 677-682 |
-| `DROP_UNIT`   | pop unit                                                                 | 684-686 |
+| Opcode | Order | Lines |
+|---|---|---|
+| `EMIT_SFX` | pop type, then piece from the code word | 520-524 |
+| `EXPLODE` | piece from the code word, then pop flags | 456-460 |
+| `PLAY_SOUND` | sound index from the code word, then pop an attribute nothing here reads | 462-466 |
+| `ATTACH_UNIT` | pop an unused third operand, then piece, then unit | 677-682 |
+| `DROP_UNIT` | pop unit | 684-686 |
 
 A negative attach piece is the void. Any other piece has to be one of the unit's (`UnitScript.cpp:828-835`).
 
@@ -1050,23 +1042,21 @@ git commit -m "Record effects, sound and attachment from compiled scripts"
 ### Task A5: the Lua runtime records the five calls
 
 **Files:**
-
 - Modify: `crates/coilbox-springlua/src/unitscript.rs`: `step` at 542-553, `sandbox` install list at 885-898, `GetUnitPosition` at 1406-1436, the `Spring` stub list at 1555, `Explode` in `install_motion` at 1949-1962, `install_stubs` at 2025-2052
 - Test: `crates/coilbox-springlua/src/unitscript_tests.rs`, new `mod announcements` at the end
 
 **Interfaces:**
-
 - Consumes: the `Model` methods from A1 and `Passenger::at`.
 - Produces: `fn install_announcements(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()>` and `fn announced_piece(sim: &mut Sim, call: &str, piece: i64) -> Option<usize>`.
 
 Lua argument forms, from `rts/Sim/Units/Scripts/LuaUnitScript.cpp`. Every piece is counted from one, and the engine subtracts one:
 
-| Call         | Form                                               | Lines     |
-| ------------ | -------------------------------------------------- | --------- |
-| `EmitSfx`    | `(piece, type)`, type a number or a generator name | 1422-1433 |
-| `AttachUnit` | `(piece, unit)`, so 0 and below are the void       | 1445-1457 |
-| `DropUnit`   | `(unit)`                                           | 1468-1480 |
-| `Explode`    | `(piece, flags)`                                   | 1492-1503 |
+| Call | Form | Lines |
+|---|---|---|
+| `EmitSfx` | `(piece, type)`, type a number or a generator name | 1422-1433 |
+| `AttachUnit` | `(piece, unit)`, so 0 and below are the void | 1445-1457 |
+| `DropUnit` | `(unit)` | 1468-1480 |
+| `Explode` | `(piece, flags)` | 1492-1503 |
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1485,11 +1475,9 @@ git commit -m "Record effects, sound and attachment from Lua scripts"
 ### Task A6: both runtimes announce the same events
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-anim/src/bos2lua_parity.rs`
 
 **Interfaces:**
-
 - Consumes: `cobrun::run`, `coilbox_springlua::unitscript::run`, `crate::compile_bos`, `coilbox_bos2lua::convert`, `ScriptOutput`.
 - Produces: `fn both(source: &str) -> (Vec<u8>, String, Vec<String>)`, `fn pickup_at(frame: u32) -> ScriptEvent`, `fn rest_for(pieces: &[String], at: &[(&str, Option<&str>, [f64; 3])]) -> Vec<Rest>`.
 
@@ -1730,12 +1718,10 @@ git commit -m "Hold both runtimes to the same events and the same passenger"
 ### Task A7: the TypeScript mirror
 
 **Files:**
-
 - Modify: `src/lego/scriptPlayback.ts:55-82`
 - Modify, fixtures only: `src/lego/scriptPlayback.test.ts:32`, `src/lego/inferRoles.test.ts:84`, `src/lego/pages/components/AnimationPanel.dom.test.tsx:60`, `src/lego/pages/components/ScriptTab.dom.test.tsx:375`
 
 **Interfaces:**
-
 - Produces: `export type ScriptOutput` and `ScriptTimeline.events: ScriptOutput[]`, used by part C.
 
 - [ ] **Step 1: Add the type**

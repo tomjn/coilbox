@@ -33,12 +33,10 @@ Branch: `piece-and-packed-answers` off `main`.
 The compiled runtime answers `PIECE_XZ` and `PIECE_Y` for piece `p1 - 1`. The engine reads `p1` as a 0-based script piece index (`UnitScript.h:80-85`, `UnitScript.cpp:1023-1040`). A probe asking for `PIECE_Y` of piece 1, resting at y=7, got 0.
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-anim/src/cobrun.rs:1107-1125`
 - Test: `crates/tauri-plugin-coilbox-anim/src/cobrun_tests.rs`, in `mod what_it_says_about_itself`
 
 **Interfaces:**
-
 - Consumes: `model_piece(program: &Program, piece: i32) -> Option<usize>` at `cobrun.rs:594`.
 - Produces: nothing new.
 
@@ -128,11 +126,9 @@ git commit -m "Read the piece a compiled script asks the position of, not the on
 `XZ_ATAN` and `XZ_HYPOT` are arithmetic on a packed pair plus the unit's own heading, which is 0 in the editor (`UnitScript.cpp:1094-1097`). Both runtimes already call `unitvalue::arithmetic` first.
 
 **Files:**
-
 - Modify: `crates/coilbox-unitpose/src/unitvalue.rs:133-185` and its tests at `:335-342`
 
 **Interfaces:**
-
 - Produces: `pub const PIECE_XZ: i32 = 7`, `pub const PIECE_Y: i32 = 8`, `pub fn pack_xz(x: f64, z: f64) -> i32` in `coilbox_unitpose::unitvalue`. Task A3 and part C use them.
 
 - [ ] **Step 1: Replace the test that pins the old behaviour with ones that pin the engine's**
@@ -238,12 +234,10 @@ git commit -m "Answer XZ_ATAN and XZ_HYPOT, which are maths rather than question
 ### Task A3: the Lua runtime answers where its own pieces are
 
 **Files:**
-
 - Modify: `crates/coilbox-springlua/src/unitscript.rs:2117-2150` (the `GetUnitValue` closure)
 - Test: `crates/coilbox-springlua/src/unitscript_tests.rs`, in `mod world`, after `a_piece_is_where_the_model_puts_it`
 
 **Interfaces:**
-
 - Consumes: `unitvalue::PIECE_XZ`, `unitvalue::PIECE_Y`, `unitvalue::pack_xz` from A2. `Model::piece_position(index: usize) -> Option<[f64; 3]>` in `coilbox-unitpose/src/lib.rs:272`.
 
 - [ ] **Step 1: Write the failing tests**
@@ -382,50 +376,48 @@ Branch: `transport-pickup-scenario` off `main`.
 ### Task B1: the scenario
 
 **Files:**
-
 - Modify: `src/lego/scriptPlayback.ts`, adding to `SCENARIOS` directly after `transport-load` (ends at `:432`)
 - Test: `src/lego/scriptPlayback.test.ts`, in `describe("scenarios")`
 
 **Interfaces:**
-
 - Consumes: `CREATED`, `at`, `PREVIEW_SECONDS`, `STAND_IN_UNIT_ID` in the same file.
 - Produces: a scenario with id `transport-pickup`. Task C7 runs the Hulk through it.
 
 - [ ] **Step 1: Write the failing test**
 
 ```ts
-/**
- * Every transport that is not a `CHoverAirMoveType` is handed
- * `TransportPickup(unit)` once the passenger is in range, and attaches the
- * passenger itself (`rts/Sim/Units/CommandAI/MobileCAI.cpp:1459-1463`).
- * Nothing tells it which piece, so the scenario attaches nothing.
- */
-it("loads a ship or hover transport the way the engine's other arm does", () => {
-  const pickup = scenarioById("transport-pickup");
-  const callins = pickup?.events.map((e) => e.callin) ?? [];
-  expect(callins).toContain("TransportPickup");
-  expect(callins).not.toContain("BeginTransport");
-  expect(pickup?.standIn?.attach ?? null).toBeNull();
-  // Lua's form is the unit id alone.
-  expect(
-    pickup?.events.find((e) => e.callin === "TransportPickup")?.args,
-  ).toHaveLength(1);
-});
+  /**
+   * Every transport that is not a `CHoverAirMoveType` is handed
+   * `TransportPickup(unit)` once the passenger is in range, and attaches the
+   * passenger itself (`rts/Sim/Units/CommandAI/MobileCAI.cpp:1459-1463`).
+   * Nothing tells it which piece, so the scenario attaches nothing.
+   */
+  it("loads a ship or hover transport the way the engine's other arm does", () => {
+    const pickup = scenarioById("transport-pickup");
+    const callins = pickup?.events.map((e) => e.callin) ?? [];
+    expect(callins).toContain("TransportPickup");
+    expect(callins).not.toContain("BeginTransport");
+    expect(pickup?.standIn?.attach ?? null).toBeNull();
+    // Lua's form is the unit id alone.
+    expect(
+      pickup?.events.find((e) => e.callin === "TransportPickup")?.args,
+    ).toHaveLength(1);
+  });
 
-/** The engine calls it once the passenger has stopped, so the stand-in is
- *  parked for as long as the transport might be reading where it is. */
-it("parks the passenger before the pickup and keeps it there", () => {
-  const pickup = scenarioById("transport-pickup");
-  const frame =
-    pickup?.events.find((e) => e.callin === "TransportPickup")?.frame ?? -1;
-  const keys = pickup?.standIn?.keys ?? [];
-  const parked = keys.filter(
-    (key) => key.frame >= frame && key.frame <= at(11),
-  );
-  expect(parked.length).toBeGreaterThanOrEqual(1);
-  const before = keys.filter((key) => key.frame < frame).at(-1);
-  for (const key of parked) expect(key.pos).toEqual(before?.pos);
-});
+  /** The engine calls it once the passenger has stopped, so the stand-in is
+   *  parked for as long as the transport might be reading where it is. */
+  it("parks the passenger before the pickup and keeps it there", () => {
+    const pickup = scenarioById("transport-pickup");
+    const frame =
+      pickup?.events.find((e) => e.callin === "TransportPickup")?.frame ?? -1;
+    const keys = pickup?.standIn?.keys ?? [];
+    const parked = keys.filter(
+      (key) => key.frame >= frame && key.frame <= at(11),
+    );
+    expect(parked.length).toBeGreaterThanOrEqual(1);
+    const before = keys.filter((key) => key.frame < frame).at(-1);
+    for (const key of parked) expect(key.pos).toEqual(before?.pos);
+  });
 ```
 
 - [ ] **Step 2: Run them and watch them fail**
@@ -494,12 +486,10 @@ Branch: `stand-in-world` off `main`, after A has merged, because C3 and C4 read 
 ### Task C1: the snapshot type on an event
 
 **Files:**
-
 - Modify: `crates/coilbox-unitpose/src/lib.rs:35-60` (the `ScriptEvent` struct)
 - Modify: every `ScriptEvent { ... }` literal in `crates/`, 43 sites across `coilbox-bos2lua/examples/run.rs`, `coilbox-bos2lua/tests/{convert,language,prune,removed_values,simplify,sweep}.rs`, `coilbox-springlua/src/unitscript_tests.rs`, `coilbox-springlua/tests/unit_sweep.rs`, `tauri-plugin-coilbox-anim/src/bos2lua_parity.rs` and `tauri-plugin-coilbox-anim/src/cobrun_tests.rs`
 
 **Interfaces:**
-
 - Produces, in `coilbox_unitpose`:
 
 ```rust
@@ -634,11 +624,9 @@ git commit -m "Let an event carry the scene as it stands on its frame"
 ### Task C2: the answers, written once
 
 **Files:**
-
 - Modify: `crates/coilbox-unitpose/src/unitvalue.rs`
 
 **Interfaces:**
-
 - Consumes: `World`, `StandIn`, `Size` from C1. `UNIT_ID`, `COBSCALE`, `pack_xz` in the same file.
 - Produces:
 
@@ -851,12 +839,10 @@ git commit -m "Answer where a unit is and how big from the scene an event carrie
 ### Task C3: the compiled runtime answers from the scene
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-anim/src/cobrun.rs`: the `Run` struct (`:300-334`), `Run::start` (`:337-368`), `fire_due` (`:427-466`), `cob_args` (`:218-238`), `unit_value` (`:1090-1137`)
 - Test: `crates/tauri-plugin-coilbox-anim/src/cobrun_tests.rs`, in `mod what_it_says_about_itself`
 
 **Interfaces:**
-
 - Consumes: `unitvalue::world`, `World`, `StandIn`, `Size` from C1 and C2.
 
 - [ ] **Step 1: Write the failing tests**
@@ -1051,12 +1037,10 @@ git commit -m "Tell a compiled script where the stand-in is"
 ### Task C4: the Lua runtime answers from the scene
 
 **Files:**
-
 - Modify: `crates/coilbox-springlua/src/unitscript.rs`: `struct Sim` (`:198-236`), `fire_due` (`:571-596`), the `GetUnitValue` closure (`:2117-2150`), `Spring.GetUnitPosition` (`:1398-1410`), and new `Spring.GetUnitHeight` and `Spring.GetUnitRadius` beside it
 - Test: `crates/coilbox-springlua/src/unitscript_tests.rs`, in `mod world`
 
 **Interfaces:**
-
 - Consumes: `unitvalue::world`, `unitvalue::who`, `unitvalue::Who`, `World` from C1 and C2.
 
 - [ ] **Step 1: Write the failing tests**
@@ -1309,7 +1293,6 @@ git commit -m "Tell a Lua script where the stand-in is and how big, and how big 
 ### Task C5: the resolver builds the scene for each event
 
 **Files:**
-
 - Modify: `src/lego/scriptPlayback.ts:15-36` (the `ScriptEvent` interface) and `:213` (`STAND_IN_UNIT_ID`)
 - Modify: `src/lego/standIn.ts` (export a height)
 - Modify: `src/lego/s3oBuild.ts` (export the unit's own size)
@@ -1317,18 +1300,12 @@ git commit -m "Tell a Lua script where the stand-in is and how big, and how big 
 - Test: `src/lego/aimResolver.test.ts`, `src/lego/s3oBuild.test.ts`
 
 **Interfaces:**
-
 - Produces:
 
 ```ts
 // scriptPlayback.ts
 export interface ScriptWorld {
-  standIn: {
-    id: number;
-    pos: [number, number, number] | null;
-    radius: number;
-    height: number;
-  } | null;
+  standIn: { id: number; pos: [number, number, number] | null; radius: number; height: number } | null;
   self: { radius: number; height: number };
 }
 // ScriptEvent gains: world?: ScriptWorld;
@@ -1336,27 +1313,15 @@ export const STAND_IN_UNIT_ID = 2;
 // standIn.ts
 export function standInHeight(radius: number): number;
 // s3oBuild.ts
-export function unitSize(
-  project: LegoProject,
-  pack: LoadedPack,
-  raw: RawGeometry | null,
-): { radius: number; height: number };
+export function unitSize(project: LegoProject, pack: LoadedPack, raw: RawGeometry | null): { radius: number; height: number };
 // aimResolver.ts
 export interface WorldContext {
   radius: number;
   self: { radius: number; height: number };
   attachPiece: (from: StandInAttach["from"]) => Vec3 | null;
 }
-export function worldAt(
-  track: StandInTrack | null,
-  frame: number,
-  ctx: WorldContext,
-): ScriptWorld;
-export function withWorld(
-  events: ScriptEvent[],
-  track: StandInTrack | null,
-  ctx: WorldContext,
-): ScriptEvent[];
+export function worldAt(track: StandInTrack | null, frame: number, ctx: WorldContext): ScriptWorld;
+export function withWorld(events: ScriptEvent[], track: StandInTrack | null, ctx: WorldContext): ScriptEvent[];
 ```
 
 - [ ] **Step 1: Write the failing tests**
@@ -1587,12 +1552,10 @@ git commit -m "Work out the scene each event's script will be told about"
 ### Task C6: the panel sends the scene with every run
 
 **Files:**
-
 - Modify: `src/lego/pages/components/AnimationPanel.tsx`: imports (`:33-72`), `runEvents` (`:312-379`), `start` (`:388-436`)
 - Test: `src/lego/pages/components/AnimationPanel.dom.test.tsx`
 
 **Interfaces:**
-
 - Consumes: `withWorld` and `unitSize` from C5. `pieceWorldRest` and `standInRadius` are already imported.
 
 - [ ] **Step 1: Write the failing tests**
@@ -1649,24 +1612,24 @@ Import `withWorld` beside `resolveScenario` from `../../aimResolver`, and `unitS
 Below the `bounds` memo:
 
 ```tsx
-// The unit's own size, for a script that asks how big it is. Memoised for
-// the reason `bounds` is.
-const size = useMemo(() => unitSize(project, pack, raw), [project, pack, raw]);
+  // The unit's own size, for a script that asks how big it is. Memoised for
+  // the reason `bounds` is.
+  const size = useMemo(() => unitSize(project, pack, raw), [project, pack, raw]);
 ```
 
 In `runEvents`, at the top of the `try` block, before `const pieces = ...`:
 
 ```tsx
-// Every run carries the scene. A scenario with a stand-in has already
-// been given it by `start`. Anything else, an idle run or a call to one
-// of the script's own functions, is the unit alone.
-const sent = events.some((event) => event.world)
-  ? events
-  : withWorld(events, null, {
-      radius: 0,
-      self: size,
-      attachPiece: () => null,
-    });
+        // Every run carries the scene. A scenario with a stand-in has already
+        // been given it by `start`. Anything else, an idle run or a call to one
+        // of the script's own functions, is the unit alone.
+        const sent = events.some((event) => event.world)
+          ? events
+          : withWorld(events, null, {
+              radius: 0,
+              self: size,
+              attachPiece: () => null,
+            });
 ```
 
 Use `events: sent` in both the `animCobRun` and the `legoRunScript` calls. Add `size` to `runEvents`' dependency list.

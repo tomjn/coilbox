@@ -32,7 +32,6 @@ Order of application (each layer hands leftover plain text to the next):
 ### Task 1: Parser types + leading command + plain text
 
 **Files:**
-
 - Create: `src/multiplayer/chat/parseMessage.ts`
 - Test: `src/multiplayer/chat/parseMessage.test.ts`
 
@@ -124,24 +123,23 @@ git commit -m "feat(multiplayer): parse leading autohost command in chat text"
 ### Task 2: Inline code spans
 
 **Files:**
-
 - Modify: `src/multiplayer/chat/parseMessage.ts`
 - Test: `src/multiplayer/chat/parseMessage.test.ts`
 
 - [ ] **Step 1: Write the failing test** (append inside the `describe`)
 
 ```ts
-it("parses inline code and ignores markers inside it", () => {
-  expect(parseMessage("run `!foo *bar*` please")).toEqual([
-    { type: "text", value: "run " },
-    { type: "code", value: "!foo *bar*" },
-    { type: "text", value: " please" },
-  ]);
-});
+  it("parses inline code and ignores markers inside it", () => {
+    expect(parseMessage("run `!foo *bar*` please")).toEqual([
+      { type: "text", value: "run " },
+      { type: "code", value: "!foo *bar*" },
+      { type: "text", value: " please" },
+    ]);
+  });
 
-it("leaves an unclosed backtick as literal text", () => {
-  expect(parseMessage("a ` b")).toEqual([{ type: "text", value: "a ` b" }]);
-});
+  it("leaves an unclosed backtick as literal text", () => {
+    expect(parseMessage("a ` b")).toEqual([{ type: "text", value: "a ` b" }]);
+  });
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -185,28 +183,27 @@ git commit -m "feat(multiplayer): parse inline code spans in chat text"
 ### Task 3: URL auto-linking with trailing-punctuation trim
 
 **Files:**
-
 - Modify: `src/multiplayer/chat/parseMessage.ts`
 - Test: `src/multiplayer/chat/parseMessage.test.ts`
 
 - [ ] **Step 1: Write the failing test** (append inside the `describe`)
 
 ```ts
-it("auto-links a bare URL", () => {
-  expect(parseMessage("see https://example.com yo")).toEqual([
-    { type: "text", value: "see " },
-    { type: "url", value: "https://example.com" },
-    { type: "text", value: " yo" },
-  ]);
-});
+  it("auto-links a bare URL", () => {
+    expect(parseMessage("see https://example.com yo")).toEqual([
+      { type: "text", value: "see " },
+      { type: "url", value: "https://example.com" },
+      { type: "text", value: " yo" },
+    ]);
+  });
 
-it("trims trailing sentence punctuation off a URL", () => {
-  expect(parseMessage("go https://example.com.")).toEqual([
-    { type: "text", value: "go " },
-    { type: "url", value: "https://example.com" },
-    { type: "text", value: "." },
-  ]);
-});
+  it("trims trailing sentence punctuation off a URL", () => {
+    expect(parseMessage("go https://example.com.")).toEqual([
+      { type: "text", value: "go " },
+      { type: "url", value: "https://example.com" },
+      { type: "text", value: "." },
+    ]);
+  });
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -226,10 +223,7 @@ function parseUrls(text: string): Inline[] {
     if (m.index > last) out.push(...parseEmphasis(text.slice(last, m.index)));
     let url = m[0];
     const trail = /[.,!?)\]}:;]+$/.exec(url);
-    out.push({
-      type: "url",
-      value: trail ? url.slice(0, -trail[0].length) : url,
-    });
+    out.push({ type: "url", value: trail ? url.slice(0, -trail[0].length) : url });
     if (trail) out.push({ type: "text", value: trail[0] });
     last = m.index + m[0].length;
   }
@@ -259,36 +253,35 @@ git commit -m "feat(multiplayer): auto-link URLs in chat text"
 ### Task 4: Bold and italic (with nesting)
 
 **Files:**
-
 - Modify: `src/multiplayer/chat/parseMessage.ts`
 - Test: `src/multiplayer/chat/parseMessage.test.ts`
 
 - [ ] **Step 1: Write the failing test** (append inside the `describe`)
 
 ```ts
-it("parses bold and both italic markers, stripping the markers", () => {
-  expect(parseMessage("a **b** c *d* e _f_")).toEqual([
-    { type: "text", value: "a " },
-    { type: "bold", children: [{ type: "text", value: "b" }] },
-    { type: "text", value: " c " },
-    { type: "italic", children: [{ type: "text", value: "d" }] },
-    { type: "text", value: " e " },
-    { type: "italic", children: [{ type: "text", value: "f" }] },
-  ]);
-});
+  it("parses bold and both italic markers, stripping the markers", () => {
+    expect(parseMessage("a **b** c *d* e _f_")).toEqual([
+      { type: "text", value: "a " },
+      { type: "bold", children: [{ type: "text", value: "b" }] },
+      { type: "text", value: " c " },
+      { type: "italic", children: [{ type: "text", value: "d" }] },
+      { type: "text", value: " e " },
+      { type: "italic", children: [{ type: "text", value: "f" }] },
+    ]);
+  });
 
-it("nests italic inside bold", () => {
-  expect(parseMessage("**_x_**")).toEqual([
-    {
-      type: "bold",
-      children: [{ type: "italic", children: [{ type: "text", value: "x" }] }],
-    },
-  ]);
-});
+  it("nests italic inside bold", () => {
+    expect(parseMessage("**_x_**")).toEqual([
+      {
+        type: "bold",
+        children: [{ type: "italic", children: [{ type: "text", value: "x" }] }],
+      },
+    ]);
+  });
 
-it("leaves a lone asterisk as literal text", () => {
-  expect(parseMessage("2 * 3")).toEqual([{ type: "text", value: "2 * 3" }]);
-});
+  it("leaves a lone asterisk as literal text", () => {
+    expect(parseMessage("2 * 3")).toEqual([{ type: "text", value: "2 * 3" }]);
+  });
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -309,8 +302,7 @@ function parseEmphasis(text: string): Inline[] {
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
-    if (m.index > last)
-      out.push({ type: "text", value: text.slice(last, m.index) });
+    if (m.index > last) out.push({ type: "text", value: text.slice(last, m.index) });
     if (m[1] !== undefined) {
       out.push({ type: "bold", children: parseEmphasis(m[1]) });
     } else {
@@ -339,7 +331,6 @@ git commit -m "feat(multiplayer): parse bold and italic in chat text"
 ### Task 5: FormattedText renderer
 
 **Files:**
-
 - Create: `src/multiplayer/chat/FormattedText.tsx`
 
 - [ ] **Step 1: Write the component**
@@ -424,7 +415,6 @@ git commit -m "feat(multiplayer): FormattedText renderer for chat inline formatt
 ### Task 6: Wire FormattedText into ChatPane
 
 **Files:**
-
 - Modify: `src/multiplayer/chat/ChatPane.tsx` (import + message bubble at `ChatPane.tsx:185-187`)
 
 - [ ] **Step 1: Add the import**
@@ -440,15 +430,17 @@ import { FormattedText } from "./FormattedText";
 Find (around `ChatPane.tsx:185-187`):
 
 ```tsx
-<span className="whitespace-pre-wrap break-words font-mono">{m.text}</span>;
+                    <span className="whitespace-pre-wrap break-words font-mono">
+                      {m.text}
+                    </span>
 ```
 
 Replace with:
 
 ```tsx
-<span className="whitespace-pre-wrap break-words font-mono">
-  <FormattedText text={m.text} />
-</span>;
+                    <span className="whitespace-pre-wrap break-words font-mono">
+                      <FormattedText text={m.text} />
+                    </span>
 ```
 
 - [ ] **Step 3: Typecheck**
@@ -483,7 +475,6 @@ Run: `bun run typecheck` Expected: PASS.
 - [ ] **Step 3: Manual smoke in the app**
 
 Run: `bun tauri dev` In a chat/DM, send messages exercising each rule and confirm rendering:
-
 - `!help now` → `!help` highlighted (as a tinted chip), ` now` plain — on BOTH your own (right) bubble and someone else's (left) bubble the chip text stays readable.
 - `use `+"`code`"+` here` → `code` shows as a chip.
 - `**bold** and *italic* and _also_` → weights/slant applied, markers gone.
@@ -503,5 +494,5 @@ git commit -m "chore(multiplayer): satisfy biome switch-default in FormattedText
 ## Self-Review notes
 
 - **Spec coverage:** command (Task 1), code (Task 2), URL + trim (Task 3), bold/italic + nesting (Task 4), rendering incl. `openUrl` (Task 5), integration (Task 6), lint/typecheck/smoke (Task 7). All five inline rules covered.
-- **Deviation from spec (intentional):** the command token is rendered as a primary-_tinted chip that inherits text colour_, not `text-primary`. This resolves the spec's flagged own-bubble contrast risk without threading an `own` prop into `FormattedText`. Code chip uses `bg-foreground/10`; command chip uses `bg-primary/20` for differentiation.
+- **Deviation from spec (intentional):** the command token is rendered as a primary-*tinted chip that inherits text colour*, not `text-primary`. This resolves the spec's flagged own-bubble contrast risk without threading an `own` prop into `FormattedText`. Code chip uses `bg-foreground/10`; command chip uses `bg-primary/20` for differentiation.
 - **Type consistency:** `Inline` union defined once in Task 1; `parseInline`/`parseUrls`/`parseEmphasis` names are stable across Tasks 1-4 (each task replaces a stub with the same signature `(text: string) => Inline[]`).

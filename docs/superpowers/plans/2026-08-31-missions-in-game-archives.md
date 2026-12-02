@@ -28,13 +28,11 @@
 Reads mission files out of any of the three game archive kinds. No Tauri, no unitsync, so it is testable on its own.
 
 **Files:**
-
 - Create: `crates/tauri-plugin-coilbox-scenario/src/archive.rs`
 - Modify: `crates/tauri-plugin-coilbox-scenario/src/lib.rs` (add `mod archive;` beside `mod mutator;` at line 39)
 - Modify: `crates/tauri-plugin-coilbox-scenario/Cargo.toml` (add `zip` and `sevenz-rust2`)
 
 **Interfaces:**
-
 - Consumes: nothing.
 - Produces:
   - `pub struct GameMissionEntry { pub folder: String, pub has_document: bool, pub has_compiled: bool }`
@@ -414,14 +412,12 @@ git commit -m "Read a game's own missions out of its archive"
 ### Task 2: The two commands and their bindings
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-scenario/src/lib.rs` (commands, and the `Builder::new` invoke handler list at the bottom)
 - Modify: `crates/tauri-plugin-coilbox-scenario/build.rs:5-24`
 - Modify: `crates/tauri-plugin-coilbox-scenario/permissions/default.toml:5-24`
 - Modify: `src/scenario/bindings.ts`
 
 **Interfaces:**
-
 - Consumes: `archive::list_missions`, `archive::read_file`, `archive::GameMissionEntry` from Task 1.
 - Produces:
   - `scenarioGameMissions({ root }) -> { missions: { folder, hasDocument, hasCompiled }[] }`
@@ -533,12 +529,10 @@ git commit -m "Expose a game's own missions to the frontend"
 ### Task 3: A game's missions as scenarios
 
 **Files:**
-
 - Create: `src/scenario/gameScenarios.ts`
 - Create: `src/scenario/gameScenarios.test.ts`
 
 **Interfaces:**
-
 - Consumes: `scenarioGameMissions`, `scenarioGameMissionFile` from Task 2. `GameItem` from `src/content/bindings`. `isSdd` from `src/content/format`. `parseStoredScenario`, `LoadedScenario` and `GameOrigin` from `src/scenario/storage`.
 - Produces:
   - `async function gameScenarios(games: GameItem[]): Promise<LoadedScenario[]>`
@@ -571,11 +565,7 @@ const document = JSON.stringify({
   runtimeVersion: 1,
   createdAt: "2026-08-01T00:00:00.000Z",
   updatedAt: "2026-08-01T00:00:00.000Z",
-  setup: {
-    gameName: "SplinterFaction",
-    mapName: "AcidicQuarry",
-    participants: [],
-  },
+  setup: { gameName: "SplinterFaction", mapName: "AcidicQuarry", participants: [] },
   actors: [],
   groups: [],
   bases: [],
@@ -612,9 +602,7 @@ describe("a game's own missions", () => {
 
   it("marks a packaged game's mission as not loose", async () => {
     vi.mocked(scenarioGameMissions).mockResolvedValue({
-      missions: [
-        { folder: "first-contact", hasDocument: true, hasCompiled: true },
-      ],
+      missions: [{ folder: "first-contact", hasDocument: true, hasCompiled: true }],
     });
     vi.mocked(scenarioGameMissionFile).mockResolvedValue({
       base64: btoa(document),
@@ -626,13 +614,9 @@ describe("a game's own missions", () => {
   });
 
   it("skips a game it cannot read rather than failing the whole list", async () => {
-    vi.mocked(scenarioGameMissions).mockRejectedValue(
-      new Error("no such game"),
-    );
+    vi.mocked(scenarioGameMissions).mockRejectedValue(new Error("no such game"));
 
-    await expect(gameScenarios([game("Gone", "gone.sdz")])).resolves.toEqual(
-      [],
-    );
+    await expect(gameScenarios([game("Gone", "gone.sdz")])).resolves.toEqual([]);
   });
 });
 ```
@@ -697,11 +681,7 @@ export async function gameScenarios(
         });
         const scenario = parseStoredScenario(text(base64));
         if (!scenario) {
-          console.warn(
-            "skipping invalid mission document",
-            game.name,
-            mission.folder,
-          );
+          console.warn("skipping invalid mission document", game.name, mission.folder);
           continue;
         }
         found.push({
@@ -752,10 +732,7 @@ A `.sd7` is usually solid LZMA, so pulling one member can mean decompressing a l
  * modified time does not move when a file inside it does, and re-reading a
  * directory listing is cheap, which is what makes an edit show up at once.
  */
-const packagedLists = new Map<
-  string,
-  { stamp: string; missions: GameMissionEntry[] }
->();
+const packagedLists = new Map<string, { stamp: string; missions: GameMissionEntry[] }>();
 
 /** Files already pulled out of an archive this session, keyed archive + path. */
 const files = new Map<string, string>();
@@ -780,14 +757,12 @@ git commit -m "Read a game's missions as scenarios"
 ### Task 4: The third source, and one rule for editability
 
 **Files:**
-
 - Modify: `src/scenario/storage.ts:28-32` and `:58-72`
 - Modify: `src/scenario/scenarios.ts:27` (`useScenarios`, so the list includes games)
 - Modify: `src/scenario/pages/ScenarioEditPage.tsx:66` and `:170`
 - Test: `src/scenario/storage.test.ts`
 
 **Interfaces:**
-
 - Consumes: `gameScenarios`, `GameOrigin` from Task 3.
 - Produces:
   - `LoadedScenario` with `source: "local" | "bundled" | "game"` and `origin?: GameOrigin`
@@ -924,12 +899,10 @@ git commit -m "Give a game's mission a source and one editability rule"
 ### Task 5: The launch route stops requiring a writable game
 
 **Files:**
-
 - Modify: `src/scenario/launch.ts:83-109` (`scenarioRoute`) and `:296-411` (`launchScenario`)
 - Test: `src/scenario/launch.test.ts`
 
 **Interfaces:**
-
 - Consumes: `LoadedScenario.origin` from Task 4.
 - Produces: `scenarioRoute` gains a `missionInGame: boolean` option. `ScenarioLaunchInput` gains `origin?: GameOrigin`.
 
@@ -999,10 +972,7 @@ export function scenarioRoute(opts: {
   missionInGame: boolean;
 }): RouteChoice {
   const { game, installed, required, reader, missionInGame } = opts;
-  const mutator = (reason: string): RouteChoice => ({
-    route: "mutator",
-    reason,
-  });
+  const mutator = (reason: string): RouteChoice => ({ route: "mutator", reason });
 
   if (installed === null) {
     return mutator(unadoptedGameRoute(reader, game.name));
@@ -1012,16 +982,10 @@ export function scenarioRoute(opts: {
   }
   // The `.sdd` test is "can coilbox write the mission?", which only matters when
   // the mission is not in the game already.
-  if (
-    !missionInGame &&
-    (!isSdd(game.primaryArchive) || !game.primaryArchive.path)
-  ) {
+  if (!missionInGame && (!isSdd(game.primaryArchive) || !game.primaryArchive.path)) {
     return mutator(packagedGameRoute(reader, game.name));
   }
-  return {
-    route: "adopted",
-    reason: adoptedGameRoute(reader, game.name, installed),
-  };
+  return { route: "adopted", reason: adoptedGameRoute(reader, game.name, installed) };
 }
 ```
 
@@ -1056,13 +1020,11 @@ git commit -m "Let a packaged game play a mission it ships"
 ### Task 6: Validate a mission that lives in an archive
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-scenario/src/lib.rs:341-354` (`scenario_read_mission`)
 - Modify: `src/scenario/validate.ts:803-818` (`validateCompiledMission`)
 - Test: `src/scenario/validate.test.ts`
 
 **Interfaces:**
-
 - Consumes: `archive::read_file` from Task 1.
 - Produces: `validateCompiledMissionText(missionLua, map?, units?)`, which `validateCompiledMission` becomes a caller of.
 
@@ -1122,13 +1084,11 @@ git commit -m "Validate a mission read out of an archive"
 ### Task 7: Drift, and the loose game correcting itself
 
 **Files:**
-
 - Create: `src/scenario/drift.ts`
 - Create: `src/scenario/drift.test.ts`
 - Modify: `src/scenario/launch.ts` (call it on the adopted route)
 
 **Interfaces:**
-
 - Consumes: `compileScenario` from `src/scenario/compile`.
 - Produces: `function missionDrifted(scenario: Scenario, shipped: string): boolean`
 
@@ -1150,9 +1110,7 @@ describe("drift", () => {
     const scenario = exampleScenario();
     const shipped = compileScenario(scenario);
 
-    expect(missionDrifted({ ...scenario, name: "Renamed" }, shipped)).toBe(
-      true,
-    );
+    expect(missionDrifted({ ...scenario, name: "Renamed" }, shipped)).toBe(true);
   });
 });
 ```
@@ -1209,7 +1167,6 @@ git commit -m "Correct a loose game's mission when its document has moved on"
 ### Task 8: Putting a mission into a game, and taking it out
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-scenario/src/lib.rs` (new `scenario_write_game_mission` command)
 - Modify: `crates/tauri-plugin-coilbox-scenario/build.rs`, `permissions/default.toml`
 - Create: `src/scenario/moveIntoGame.ts`
@@ -1217,7 +1174,6 @@ git commit -m "Correct a loose game's mission when its document has moved on"
 - Modify: the editor's Setup card component under `src/scenario/pages/components/`
 
 **Interfaces:**
-
 - Consumes: `saveScenario`, `deleteScenario` from `src/scenario/storage`, `compileScenario` from `src/scenario/compile`, `GameOrigin` from Task 3.
 - Produces:
   - `scenarioWriteGameMission({ root, folder, document, mission }) -> { dir: string }`
@@ -1233,9 +1189,7 @@ import { missionFolderName } from "./moveIntoGame";
 
 describe("the folder a mission gets in a game", () => {
   it("slugs the scenario's name so it reads as the game's content", () => {
-    expect(missionFolderName("Silence the Jericho")).toBe(
-      "silence-the-jericho",
-    );
+    expect(missionFolderName("Silence the Jericho")).toBe("silence-the-jericho");
   });
 
   it("never produces something that looks like coilbox's own test folder", () => {
@@ -1344,9 +1298,7 @@ export async function putMissionInGame(
 ): Promise<GameOrigin> {
   const archivePath = game.primaryArchive.path;
   if (!archivePath || !isSdd(game.primaryArchive)) {
-    throw new Error(
-      `${game.name} is packaged, so nothing can be written into it.`,
-    );
+    throw new Error(`${game.name} is packaged, so nothing can be written into it.`);
   }
   const folder = missionFolderName(scenario.name);
   await scenarioWriteGameMission({
@@ -1368,10 +1320,7 @@ export async function takeMissionOutOfGame(
     throw new Error("This mission is not in a game coilbox can write to.");
   }
   const saved = await saveScenario(loaded.scenario);
-  await scenarioDeleteMission({
-    root: origin.archivePath,
-    scenarioId: origin.folder,
-  });
+  await scenarioDeleteMission({ root: origin.archivePath, scenarioId: origin.folder });
   return saved;
 }
 ```
@@ -1399,12 +1348,10 @@ git commit -m "Move a mission into a game, and back out"
 ### Task 9: The mutator stops compiling a mission it was handed
 
 **Files:**
-
 - Modify: `src/scenario/mutator.ts:92-110` (`writeTestMutator`)
 - Test: `src/scenario/mutator.test.ts`
 
 **Interfaces:**
-
 - Consumes: `scenarioGameMissionFile` from Task 2.
 - Produces: `writeTestMutator` gains an optional `shipped?: string`, used when the mission came out of a game.
 
@@ -1472,12 +1419,10 @@ git commit -m "Carry a game's own mission through the mutator unchanged"
 ### Task 10: What each reader is told
 
 **Files:**
-
 - Modify: `src/scenario/wording.ts`
 - Modify: `src/scenario/wording.test.ts`
 
 **Interfaces:**
-
 - Produces: `gameOwnMissionRoute(reader, gameName)`, `missionDriftedFromDocument(reader, gameName)`
 
 - [ ] **Step 1: Write the failing test**
@@ -1551,7 +1496,6 @@ git commit -m "Say what a game shipping its own mission means, to each reader"
 ### Task 11: Where a game's missions show
 
 **Files:**
-
 - Modify: `src/scenario/pages/ScenariosPage.tsx` (the badge)
 - Modify: `src/scenario/pages/ScenarioBuilderPage.tsx` (Edit gating)
 - Modify: `src/content/pages/components/MissionRuntimeSection.tsx` (the game's own missions)
@@ -1585,7 +1529,6 @@ git commit -m "Show a game's own missions where scenarios already show"
 ### Task 12: The proof
 
 **Files:**
-
 - Create: `scripts/mission-sf-packaged.sh`
 
 - [ ] **Step 1: Write the script**

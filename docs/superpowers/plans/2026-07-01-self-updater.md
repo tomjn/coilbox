@@ -40,7 +40,6 @@ This cannot be automated; a human must hold the private key. Do this before Task
 - [ ] **Step 1: Generate the minisign keypair**
 
 Run:
-
 ```bash
 bunx tauri signer generate -w ~/.tauri/coilbox-updater.key
 ```
@@ -49,12 +48,10 @@ This prints a **public key** (a base64 blob) and writes the password-protected p
 - [ ] **Step 2: Store the private key + password as GitHub Actions secrets**
 
 In the `tomjn/coilbox` repo settings → Secrets and variables → Actions, add:
-
 - `TAURI_SIGNING_PRIVATE_KEY` = the full contents of `~/.tauri/coilbox-updater.key`.
 - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` = the password from Step 1.
 
 Using `gh`:
-
 ```bash
 gh secret set TAURI_SIGNING_PRIVATE_KEY < ~/.tauri/coilbox-updater.key
 gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
@@ -67,7 +64,6 @@ gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 ## Task 1: Register the Rust plugins + grant permissions
 
 **Files:**
-
 - Modify: `src-tauri/Cargo.toml`
 - Modify: `src-tauri/src/main.rs:78-89`
 - Modify: `src-tauri/capabilities/default.json`
@@ -75,7 +71,6 @@ gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 - [ ] **Step 1: Add the Rust dependencies**
 
 In `src-tauri/Cargo.toml`, below the existing `tauri-plugin-opener = "2"` line (currently line 22), add:
-
 ```toml
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
@@ -84,7 +79,6 @@ tauri-plugin-process = "2"
 - [ ] **Step 2: Register the plugins in the builder**
 
 In `src-tauri/src/main.rs`, the builder chain currently ends at:
-
 ```rust
     let mut builder = tauri::Builder::default()
         .plugin(picoframe_core::init())
@@ -92,7 +86,6 @@ In `src-tauri/src/main.rs`, the builder chain currently ends at:
         .plugin(tauri_plugin_opener::init());
 ```
 Change the last line and add the two plugins:
-
 ```rust
     let mut builder = tauri::Builder::default()
         .plugin(picoframe_core::init())
@@ -105,7 +98,6 @@ Change the last line and add the two plugins:
 - [ ] **Step 3: Grant the ACL permissions**
 
 Plugin commands are runtime-blocked without a capability. In `src-tauri/capabilities/default.json`, change the permissions array to:
-
 ```json
   "permissions": [
     "core:default",
@@ -118,7 +110,6 @@ Plugin commands are runtime-blocked without a capability. In `src-tauri/capabili
 - [ ] **Step 4: Verify it compiles**
 
 Run:
-
 ```bash
 cargo check --manifest-path src-tauri/Cargo.toml
 ```
@@ -135,13 +126,11 @@ git commit -m "feat(updater): register tauri updater + process plugins"
 ## Task 2: Configure the updater endpoint + public key
 
 **Files:**
-
 - Modify: `src-tauri/tauri.conf.json`
 
 - [ ] **Step 1: Add the `plugins.updater` block**
 
 In `src-tauri/tauri.conf.json`, add a top-level `plugins` key (sibling of `bundle`). Paste the **public key** from Task 0 Step 1 as the `pubkey` value (it must be the key content, not a path):
-
 ```json
   "plugins": {
     "updater": {
@@ -156,7 +145,6 @@ In `src-tauri/tauri.conf.json`, add a top-level `plugins` key (sibling of `bundl
 - [ ] **Step 2: Verify config is valid and the app crate builds**
 
 Run:
-
 ```bash
 cargo check --manifest-path src-tauri/Cargo.toml
 ```
@@ -173,7 +161,6 @@ git commit -m "feat(updater): point updater at GitHub releases latest.json + pub
 ## Task 3: Add the JS packages
 
 **Files:**
-
 - Modify: `package.json`, `bun.lock`
 
 - [ ] **Step 1: Install**
@@ -193,13 +180,11 @@ git commit -m "feat(updater): add updater + process JS plugins"
 ## Task 4: The updater API wrapper module
 
 **Files:**
-
 - Create: `src/updater/updater.ts`
 
 - [ ] **Step 1: Write the module**
 
 Create `src/updater/updater.ts`:
-
 ```ts
 import { getVersion } from "@tauri-apps/api/app";
 import { relaunch } from "@tauri-apps/plugin-process";
@@ -269,13 +254,11 @@ git commit -m "feat(updater): API wrapper over tauri updater/process"
 ## Task 5: The provider + context (shared state + launch check)
 
 **Files:**
-
 - Create: `src/updater/UpdaterProvider.tsx`
 
 - [ ] **Step 1: Write the provider**
 
 Create `src/updater/UpdaterProvider.tsx`:
-
 ```tsx
 import {
   createContext,
@@ -408,13 +391,11 @@ git commit -m "feat(updater): provider with shared state + launch check"
 ## Task 6: The topbar pill
 
 **Files:**
-
 - Create: `src/updater/UpdateBadge.tsx`
 
 - [ ] **Step 1: Write the badge**
 
 Create `src/updater/UpdateBadge.tsx`. It renders nothing when up to date; otherwise a pill linking to the Updates settings section (`/settings/updates`):
-
 ```tsx
 import { Download } from "lucide-react";
 import { Link } from "react-router";
@@ -453,13 +434,11 @@ git commit -m "feat(updater): topbar update-available pill"
 ## Task 7: The Updates settings section
 
 **Files:**
-
 - Create: `src/updater/pages/UpdatesSettingsSection.tsx`
 
 - [ ] **Step 1: Write the section**
 
 Create `src/updater/pages/UpdatesSettingsSection.tsx`. In dev it shows the version and a disabled note (auto-check is off and installs can't verify); in release it exposes check/install/restart:
-
 ```tsx
 import { Button } from "@picoframe/frame";
 import { useUpdater } from "../UpdaterProvider";
@@ -517,9 +496,7 @@ export default function UpdatesSettingsSection() {
 
           {update && (
             <div className="flex flex-col gap-3 rounded-lg border p-4">
-              <div className="font-medium">
-                Version {update.version} available
-              </div>
+              <div className="font-medium">Version {update.version} available</div>
               {update.body && (
                 <pre className="max-h-48 overflow-auto whitespace-pre-wrap text-sm text-muted-foreground">
                   {update.body}
@@ -537,9 +514,7 @@ export default function UpdatesSettingsSection() {
                   {progress.total ? ` / ${formatBytes(progress.total)}` : ""}
                 </div>
               ) : (
-                <Button onClick={() => void runInstall()}>
-                  Download &amp; install
-                </Button>
+                <Button onClick={() => void runInstall()}>Download &amp; install</Button>
               )}
             </div>
           )}
@@ -567,14 +542,12 @@ git commit -m "feat(updater): Updates settings section"
 ## Task 8: The plugin definition + registration
 
 **Files:**
-
 - Create: `src/updater/index.ts`
 - Modify: `src/app.plugins.ts`
 
 - [ ] **Step 1: Write the plugin**
 
 Create `src/updater/index.ts`:
-
 ```ts
 import type { FramePlugin } from "@picoframe/plugin-sdk";
 import { Download } from "lucide-react";
@@ -610,7 +583,6 @@ export default updaterPlugin;
 - [ ] **Step 2: Register in `app.plugins.ts`**
 
 In `src/app.plugins.ts`, add the import alongside the others (outside the `picoframe:imports` markers, since those are tool-managed):
-
 ```ts
 import updaterPlugin from "./updater";
 ```
@@ -634,24 +606,22 @@ git commit -m "feat(updater): register updater plugin in the frame"
 ## Task 9: CI signing
 
 **Files:**
-
 - Modify: `.github/workflows/release.yml:101-108`
 
 - [ ] **Step 1: Pass signing env to tauri-action**
 
 In `.github/workflows/release.yml`, the tauri-action step's `env:` currently only sets `GITHUB_TOKEN`. Add the two signing secrets so tauri-action signs artifacts and uploads `latest.json`:
-
 ```yaml
-- uses: tauri-apps/tauri-action@v0
-  env:
-    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-    TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-  with:
-    tagName: ${{ github.ref_name }}
-    releaseName: "Coilbox ${{ github.ref_name }}"
-    releaseDraft: true
-    prerelease: false
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "Coilbox ${{ github.ref_name }}"
+          releaseDraft: true
+          prerelease: false
 ```
 (tauri-action generates and uploads `latest.json` automatically when a signing key is present; `releaseDraft: true` is unchanged — the updater endpoint only resolves once the draft is published.)
 
@@ -679,7 +649,6 @@ Expected: all pass.
 - [ ] **Step 2: Dev smoke via the app**
 
 Run `bun tauri dev`. Using the Tauri MCP:
-
 - Navigate to `/settings/updates`; confirm the section renders, shows the current version, and shows "Updates are disabled in development builds."
 - Confirm the topbar pill is absent (no update in dev). Expected: no console errors from the updater plugin.
 
@@ -688,7 +657,6 @@ Run `bun tauri dev`. Using the Tauri MCP:
 1. Cut a release tag at a base version (e.g. `0.4.0`), let CI build, then **publish** the drafted release. Confirm the release assets include `latest.json` and per-artifact `.sig` files.
 2. Install that build. Then tag + build + publish a higher version (e.g. `0.4.1`).
 3. Launch the `0.4.0` install. Verify: the topbar pill appears, `/settings/updates` shows `0.4.1` + release notes, "Download & install" shows progress, and "Restart now" relaunches into `0.4.1` (`getVersion()` / the version display now reads `0.4.1`).
-
 - Validate on **macOS arm64** (the ad-hoc-signed, unnotarized `.app` must reopen cleanly past Gatekeeper after self-replacement — this is the flagged risk), **Linux AppImage**, and **Windows**.
 
 - [ ] **Step 4: Offline / pre-publish behaviour**

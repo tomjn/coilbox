@@ -4,7 +4,7 @@
 
 **Goal:** Let a distribution profile add external links (e.g. a Discord invite) to Coilbox's sidebar and home launcher, driven by a `links` array in `.coilbox/profile.json`, with no fork and no Rust change.
 
-**Architecture:** A new pure module `src/profile/links.ts` turns `Profile.links` into picoframe `NavGroup[]` (grouping by a free-text label, resolving icon names, dropping malformed/unsafe entries). Because `main.tsx` imports the plugin list _before_ awaiting `loadProfile()`, the nav can't be built at plugin-construction time — instead `applyProfileLinks(plugins)` injects the groups into the `profile` plugin in `main.tsx`, right after the profile resolves, mirroring the existing `applyProfileSettingsHiding` call.
+**Architecture:** A new pure module `src/profile/links.ts` turns `Profile.links` into picoframe `NavGroup[]` (grouping by a free-text label, resolving icon names, dropping malformed/unsafe entries). Because `main.tsx` imports the plugin list *before* awaiting `loadProfile()`, the nav can't be built at plugin-construction time — instead `applyProfileLinks(plugins)` injects the groups into the `profile` plugin in `main.tsx`, right after the profile resolves, mirroring the existing `applyProfileSettingsHiding` call.
 
 **Tech Stack:** TypeScript, React, picoframe `@picoframe/plugin-sdk` (`NavGroup`/`NavItem`/`IconComponent`), lucide-react, vitest, Tauri opener (already permitted via `opener:default`).
 
@@ -12,7 +12,7 @@
 
 ## Spec deviation (intentional)
 
-The spec said `profilePlugin` "gains `nav: buildProfileNav(getProfile())`". That would run at `app.plugins.ts` module-eval — which happens at `main.tsx:5`, _before_ `await loadProfile()` at `main.tsx:29` — so `getProfile()` would return the empty profile and no links would show. This plan instead injects the groups in `main.tsx` after the profile loads, via `applyProfileLinks`, exactly like `applyProfileSettingsHiding` already does. Everything else matches the spec.
+The spec said `profilePlugin` "gains `nav: buildProfileNav(getProfile())`". That would run at `app.plugins.ts` module-eval — which happens at `main.tsx:5`, *before* `await loadProfile()` at `main.tsx:29` — so `getProfile()` would return the empty profile and no links would show. This plan instead injects the groups in `main.tsx` after the profile loads, via `applyProfileLinks`, exactly like `applyProfileSettingsHiding` already does. Everything else matches the spec.
 
 ## File structure
 
@@ -27,7 +27,6 @@ The spec said `profilePlugin` "gains `nav: buildProfileNav(getProfile())`". That
 ## Task 1: Schema — `LinkConfig` + `Profile.links`
 
 **Files:**
-
 - Modify: `src/profile/profile.ts`
 
 - [ ] **Step 1: Add the `LinkConfig` interface**
@@ -73,7 +72,6 @@ git commit -m "feat: add LinkConfig to distribution profile schema"
 ## Task 2: `links.ts` core — icon resolution + `buildProfileNav`
 
 **Files:**
-
 - Create: `src/profile/links.ts`
 - Test: `src/profile/links.test.ts`
 
@@ -345,7 +343,6 @@ git commit -m "feat: build profile sidebar nav from links (icon map + grouping)"
 ## Task 3: `applyProfileLinks` + wire into `main.tsx`
 
 **Files:**
-
 - Modify: `src/profile/links.ts`
 - Modify: `src/main.tsx`
 - Test: `src/profile/links.test.ts`
@@ -360,16 +357,8 @@ import { getProfile } from "./profile";
 import { applyProfileLinks } from "./links";
 
 describe("applyProfileLinks", () => {
-  const profilePlugin: FramePlugin = {
-    id: "profile",
-    version: "0.0.0",
-    routes: [],
-  };
-  const otherPlugin: FramePlugin = {
-    id: "other",
-    version: "0.0.0",
-    routes: [],
-  };
+  const profilePlugin: FramePlugin = { id: "profile", version: "0.0.0", routes: [] };
+  const otherPlugin: FramePlugin = { id: "other", version: "0.0.0", routes: [] };
 
   it("returns the list unchanged when the profile has no links", () => {
     const plugins = [otherPlugin, profilePlugin];
@@ -464,7 +453,6 @@ git commit -m "feat: wire profile sidebar links into the app nav"
 ## Task 4: Document the `links` field
 
 **Files:**
-
 - Modify: `docs/distribution-profile.md`
 
 - [ ] **Step 1: Read the current docs to match structure**
@@ -475,17 +463,17 @@ Run: open `docs/distribution-profile.md` and find the `welcome` field section (t
 
 Add a new section documenting the field, matching the surrounding heading style. Content to include:
 
-````markdown
+```markdown
 ### `links`
 
 External links added to the sidebar and the home launcher — e.g. a Discord
 invite or a wiki. Each entry:
 
-| Field   | Required | Meaning                                                                                                                                                              |
-| ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` | yes      | Sidebar/launcher text, e.g. `"Discord"`.                                                                                                                             |
-| `href`  | yes      | URL opened in the system browser. Must be `http(s)`/`mailto`/`tel`.                                                                                                  |
-| `icon`  | no       | Icon name from the list below; unknown/omitted → a generic link icon.                                                                                                |
+| Field   | Required | Meaning                                                        |
+| ------- | -------- | -------------------------------------------------------------- |
+| `label` | yes      | Sidebar/launcher text, e.g. `"Discord"`.                       |
+| `href`  | yes      | URL opened in the system browser. Must be `http(s)`/`mailto`/`tel`. |
+| `icon`  | no       | Icon name from the list below; unknown/omitted → a generic link icon. |
 | `group` | no       | Sidebar group heading. Links sharing a `group` merge into one section; omitting it uses a default **Links** group. Group headings sit below the built-in navigation. |
 
 ```json
@@ -497,20 +485,18 @@ invite or a wiki. Each entry:
   ]
 }
 ```
-````
 
 Malformed entries (missing `label`/`href`, or an href scheme the browser opener won't open) are skipped; the rest still load.
 
 **Icon names:** `discord`, `forum`/`forums`, `chat`/`message`, `globe`/`website`/`web`, `docs`/`book`/`wiki`, `news`/`blog`, `rss`/`feed`, `heart`/`donate`, `support`/`help`, `users`/`community`, `mail`/`email`/`contact`, `link`, `game`/`play`, `calendar`/`events`, `star`, `info`, `hash`/`channel`, `bell`/`updates`, `trophy`. Anything else falls back to a generic external-link icon. (lucide ships no brand marks, so `discord` uses a generic chat glyph.)
-
-````
+```
 
 - [ ] **Step 3: Commit**
 
 ```bash
 git add docs/distribution-profile.md
 git commit -m "docs: document profile links field"
-````
+```
 
 ---
 
@@ -534,23 +520,13 @@ Create a throwaway portable profile to exercise the real path. Determine the app
 {
   "version": 1,
   "links": [
-    {
-      "label": "Discord",
-      "href": "https://discord.gg/xxxx",
-      "icon": "discord"
-    },
-    {
-      "label": "Wiki",
-      "href": "https://en.wikipedia.org",
-      "icon": "docs",
-      "group": "Community"
-    }
+    { "label": "Discord", "href": "https://discord.gg/xxxx", "icon": "discord" },
+    { "label": "Wiki", "href": "https://en.wikipedia.org", "icon": "docs", "group": "Community" }
   ]
 }
 ```
 
 Run: `bun tauri dev` Then, via the Tauri MCP tools:
-
 - `query_page` (map mode) → confirm a **Links** group with a "Discord" item and a **Community** group with a "Wiki" item appear at the bottom of the sidebar.
 - `click` the "Wiki" item → confirm it opens the URL in the system browser (the app itself does not navigate; opener launches the default browser).
 

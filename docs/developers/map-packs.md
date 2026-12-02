@@ -6,10 +6,10 @@ A **map pack** is a curated, named list of maps offered for **one-click bulk dow
 
 Map packs come from either (or both) of two places — the same shape and mechanism, different reach:
 
-| Source                                      | Reaches                                 | Where it lives                                                                   |
-| ------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| **Branding catalog** (`suggested.mapLists`) | **Every** Coilbox user, at runtime      | `catalog.json` in the coilbox repo — see [Branding catalog](branding-catalog.md) |
-| **Distribution profile** (`mapLists`)       | Players running a copy **you packaged** | `.coilbox/profile.json` — see [Distribution profile](distribution-profile.md)    |
+| Source | Reaches | Where it lives |
+| --- | --- | --- |
+| **Branding catalog** (`suggested.mapLists`) | **Every** Coilbox user, at runtime | `catalog.json` in the coilbox repo — see [Branding catalog](branding-catalog.md) |
+| **Distribution profile** (`mapLists`) | Players running a copy **you packaged** | `.coilbox/profile.json` — see [Distribution profile](distribution-profile.md) |
 
 When both are present, **catalog packs are listed first, then the profile's**, deduped by `id`. So a distribution can ship a tournament pack of its own alongside the shared catalog packs without either clobbering the other.
 

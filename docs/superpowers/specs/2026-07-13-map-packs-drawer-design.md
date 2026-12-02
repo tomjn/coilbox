@@ -28,24 +28,24 @@ Currently holds `mergeMapLists` and `suggestedMapToInput`. Add pure, testable st
 
 ```ts
 export type PackMapState =
-  | "installed" // filename present on disk, or queue reports done
-  | "active" // currently downloading
-  | "queued" // waiting in the queue
-  | "available" // downloadable, not started
+  | "installed"    // filename present on disk, or queue reports done
+  | "active"       // currently downloading
+  | "queued"       // waiting in the queue
+  | "available"    // downloadable, not started
   | "unavailable"; // no queue input could be built (non-map download kind)
 
 export function packMapState(args: {
   input: EnqueueInput | null;
   filename?: string;
-  installed: Set<string>; // lowercased filenames
+  installed: Set<string>;        // lowercased filenames
   queueStatus: QueueStatus | null; // statusFor(identityOf(input))
 }): PackMapState;
 
 export interface PackSummary {
   total: number;
-  done: number; // installed
-  pending: number; // available (enqueueable now)
-  inFlight: number; // queued + active
+  done: number;      // installed
+  pending: number;   // available (enqueueable now)
+  inFlight: number;  // queued + active
   complete: boolean; // done === total
 }
 export function packSummary(states: PackMapState[]): PackSummary;
@@ -58,7 +58,6 @@ export function packSummary(states: PackMapState[]): PackSummary;
 Built on the radix `Dialog` primitive styled as a right-hand sheet, mirroring `MapPickerDrawer.tsx` (the codebase ships no sheet component; this is the established convention). Self-contained: uses `useDownloadQueue()` internally for `enqueue` + `statusFor`.
 
 Props:
-
 ```ts
 {
   open: boolean;
@@ -78,7 +77,6 @@ Internal state: `selectedPackId: string | null`.
 ### 3. `src/downloads/pages/MapsPage.tsx` — banner replaces the grid
 
 The existing `MapPacks` component becomes a **banner**: a full-width `Card` acting as a button (Layers icon, "Map packs" title, subtitle "N packs available" — the count of non-complete packs — and a chevron). It:
-
 - merges catalog + profile packs (unchanged: `mergeMapLists(useSuggestedMapLists(), getProfileMapLists())`),
 - holds the drawer `open` state,
 - renders `<MapPacksDrawer>`,

@@ -30,11 +30,11 @@ BAR's own `LuaUI/Config/blueprints.json` is read too, so a BAR player sees the l
 
 ## Files
 
-| Path                                         | Who writes it | Where                                     |
-| -------------------------------------------- | ------------- | ----------------------------------------- |
-| `LuaUI/Config/coilbox_blueprints.json`       | coilbox       | content root                              |
-| `LuaUI/Config/coilbox_blueprints_spool.json` | the widget    | the engine folder, which is the write dir |
-| `LuaUI/Config/blueprints.json`               | BAR           | wherever BAR put it                       |
+| Path | Who writes it | Where |
+|---|---|---|
+| `LuaUI/Config/coilbox_blueprints.json` | coilbox | content root |
+| `LuaUI/Config/coilbox_blueprints_spool.json` | the widget | the engine folder, which is the write dir |
+| `LuaUI/Config/blueprints.json` | BAR | wherever BAR put it |
 
 The spool has its own name so it cannot shadow the library file in the engine's raw search order.
 

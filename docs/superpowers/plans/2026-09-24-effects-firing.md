@@ -50,13 +50,11 @@
 ### Task 1: Flare and shot outputs, and firing in the compiled runtime
 
 **Files:**
-
 - Modify: `crates/coilbox-unitpose/src/lib.rs` (`EngineAction` at :90, `ScriptOutput` at :169, `Model` output helpers near :557)
 - Modify: `crates/tauri-plugin-coilbox-anim/src/cobrun.rs` (`Call` :252, `Thread::new` :293, `Run` :315, `Run::start` :351, `fire_due` :446, `engine` :553, `query_nano_piece` :647, `SHOW` :1009, `RETURN` :1068, `call` :1294)
 - Test: `crates/tauri-plugin-coilbox-anim/src/cobrun_tests.rs`
 
 **Interfaces:**
-
 - Produces, in `coilbox_unitpose`:
   - `EngineAction::Fire`, serialised as `"fire"`. The weapon number, counted from one, is the event's `args[0]`, 1 when absent.
   - `ScriptOutput::Flare { frame: u32, piece: String }`, serialised with `kind: "flare"`.
@@ -66,7 +64,6 @@
 - Neither new output is an effect for `is_effect`, so `EFFECTS_NOTE` does not change. Both are drawn now.
 
 Engine facts for this task:
-
 - `SHOW` compares `LocalFunctionID()`, the function of the innermost call frame, against the script index of `FirePrimary + COBFN_Weapon_Funcs * i` for `i < MAX_WEAPONS_PER_UNIT`, which is 32. A match calls `ShowFlare` and leaves visibility alone (`rts/Sim/Units/Scripts/CobThread.cpp:715-728`). The names are `FireWeapon1` to `FireWeapon32`, with `FirePrimary`, `FireSecondary` and `FireTertiary` as older spellings (`CobScriptNames.cpp:59-90`). `Program::script` already applies those aliases.
 - On one frame the engine calls `FireWeapon`, then `Shot` with one argument of 0, then `QueryWeapon` (`rts/Sim/Weapons/Weapon.cpp:509-511,590-595`, `CobInstance.cpp:489-493`). Each `Call` runs the call-in's first tick inline (`CobInstance.cpp:593`).
 - `QueryWeapon` is seeded `[1, -1]` and slot 0 is returned (`CobInstance.cpp:437-446`), so a missing or waiting `QueryWeapon` answers script piece 1. If that is not a piece, the engine uses the `AimFromWeapon` piece, asked the same way (`Weapon.cpp:235-260`).
@@ -438,17 +435,14 @@ git commit -m "Record a flare and a shot when a compiled script fires"
 ### Task 2: Firing in the Lua runtime
 
 **Files:**
-
 - Modify: `crates/coilbox-springlua/src/unitscript.rs` (`fire_due` :577, `engine` :675, `query_nano_piece` :775, `install_unit_script_table` :1137, the `Show`/`Hide` loop :2180)
 - Test: `crates/coilbox-springlua/src/unitscript_tests.rs`
 
 **Interfaces:**
-
 - Consumes: `EngineAction::Fire`, `Model::show_flare`, `Model::shot` from Task 1.
 - Produces: `Spring.UnitScript.ShowFlare(piece)` and a bare `ShowFlare(piece)` global, with the piece counted from one. The `fire` action behaves as in Task 1.
 
 Engine facts for this task:
-
 - `Spring.UnitScript.ShowFlare(piece)` is "Same as COB's show inside FireWeaponX" (`LuaUnitScript.cpp:185-186,1512-1520`).
 - Lua's `RunQueryCallIn` answers -1, which names no piece, when the call-in is missing or answers nothing (`LuaUnitScript.cpp:505-519`). So a missing `QueryWeapon` falls to `AimFromWeapon`, and to none if that is missing too.
 - The preview's Lua runtime looks call-ins up by their numbered names, `FireWeapon1`, `Shot1`, `QueryWeapon1`, as the unit script framework's dispatcher does (see `src/lego/luaCallinLint.ts:8-21`). `Shot1` takes no arguments in Lua (`LuaUnitScript.cpp:143`).
@@ -703,13 +697,11 @@ git commit -m "Record a flare and a shot when a Lua unit script fires"
 ### Task 3: bos2lua writes `ShowFlare` in a fire function, and the parity test
 
 **Files:**
-
 - Modify: `crates/coilbox-bos2lua/src/emit.rs` (`Writer` :1163, `Writer::new` :1217, `StmtKind::Show` :2863, `weapon` :291, `role` :332)
 - Modify: `crates/tauri-plugin-coilbox-anim/src/bos2lua_parity.rs` (the sweep's `events` :119-135, new test after `both` :436)
 - Test: `crates/coilbox-bos2lua/tests/convert.rs`
 
 **Interfaces:**
-
 - Consumes: Tasks 1 and 2.
 - Produces: converted Lua in which a BOS `show` inside a function the engine calls as a fire call-in is `Spring.UnitScript.ShowFlare(piece)`.
 
@@ -882,7 +874,6 @@ git commit -m "Convert a show in a fire function to ShowFlare, and compare firin
 ### Task 4: The firing scenario, scrubber words and aim directions
 
 **Files:**
-
 - Modify: `src/lego/scriptPlayback.ts` (`ScriptEvent.engine` :69-75, `ScriptOutput` :94-101, `firing` scenario :477-515)
 - Modify: `src/lego/scriptMarks.ts` (`describeOutput` :72)
 - Modify: `src/lego/aimResolver.ts` (add `aimDirection` and `aimsOf`)
@@ -891,7 +882,6 @@ git commit -m "Convert a show in a fire function to ShowFlare, and compare firin
 - Test: `src/lego/scriptMarks.test.ts`, `src/lego/aimResolver.test.ts`, `src/lego/scriptPlayback.test.ts`
 
 **Interfaces:**
-
 - Produces:
   - `ScriptOutput` gains `{ frame: number; kind: "flare"; piece: string }` and `{ frame: number; kind: "shot"; weapon: number; piece: string | null }`.
   - `ScriptEvent.engine` gains `"fire"`. The weapon number is `args[0]`, counted from one.
@@ -983,7 +973,6 @@ Expected: FAIL.
 - [ ] **Step 3: Implement**
 
 `scriptPlayback.ts`:
-
 - Add `| "fire"` to `ScriptEvent.engine`, and a paragraph to its doc comment: "`fire` fires a weapon, whose number, counted from one, is `args[0]`. The runtime calls `FireWeapon`, then `Shot`, then asks `QueryWeapon` for the muzzle, on the one frame (`rts/Sim/Weapons/Weapon.cpp:509-511,590-595`)."
 - Add the two `ScriptOutput` members, each with a trailing comment in the style of the others: `// show inside a fire function, or ShowFlare` and `// null when neither QueryWeapon nor AimFromWeapon named a piece`.
 - In the `firing` scenario, replace `{ frame: at(4), callin: "Shot1" }` with `{ frame: at(4), engine: "fire", args: [1] }` and the same at `at(9.5)`. Keep the frames.
@@ -1057,12 +1046,10 @@ git commit -m "Fire the firing scenario's weapon through the engine, and mark fl
 ### Task 5: Flame and tracer particles
 
 **Files:**
-
 - Modify: `src/lego/effects.ts`
 - Test: `src/lego/effects.test.ts`
 
 **Interfaces:**
-
 - Consumes: nothing new.
 - Produces, from `src/lego/effects.ts`:
 
@@ -1113,7 +1100,6 @@ export function particlesAt(emissions: Emission[], frame: number, smokeCount?: n
 `smokeCount` defaults to 1. It is the number of smoke bitmaps the game names, which `CMuzzleFlame::Draw` cycles through (`a % NumSmokeTextures()`).
 
 Engine facts, all from `rts/Rendering/Env/Particles/Classes/MuzzleFlame.cpp:25-102` unless named:
-
 - Construction: `pos -= dir * size * 0.2`, `numSmoke = 1 + (int)(size * 5)`, and `randSmokeDir[a] = dir + guRNG.NextFloat() * 0.4`, one float added to all three components.
 - `Update` runs `age++` then deletes when `age > 4 + size * 30`. The speed is the unit's, 0 in the preview.
 - `Draw`, for each `a` below `numSmoke`: `alpha = max(0, 1 - age / (4 + size * 30))`, `modAge = sqrt(age + 2)`, `drawsize = modAge * 3`, `interPos = pos + randSmokeDir[a] * (a + 2) * modAge * 0.4`, `fade = clamp((1 - alpha) * (20 + a) * 0.1, 0, 1)`. A smoke quad of colour bytes `(180 * alpha * fade)` three times and `(255 * alpha * fade)`, truncated to integers, with smoke bitmap `a % count`. Then, when `fade < 1`, a muzzle flame quad of colour bytes `ifade * 255` three times and alpha byte 1, where `ifade = 1 - fade`.
@@ -1237,10 +1223,7 @@ describe("the tracer", () => {
     const furthest = (frame: number) => {
       const { sprites } = particlesAt([tracer], frame);
       return Math.max(
-        ...Array.from(
-          { length: sprites.count },
-          (_, i) => sprites.centers[i * 3 + 2],
-        ),
+        ...Array.from({ length: sprites.count }, (_, i) => sprites.centers[i * 3 + 2]),
       );
     };
     expect(furthest(22)).toBeGreaterThan(furthest(20));
@@ -1298,12 +1281,10 @@ git commit -m "Work out the muzzle flame and a tracer as sprites for any frame"
 ### Task 6: Draw sprites in the effects layer
 
 **Files:**
-
 - Modify: `src/lego/pages/components/effectsLayer.ts`
 - Test: `src/lego/pages/components/effectsLayer.dom.test.ts`
 
 **Interfaces:**
-
 - Consumes: `Particles.sprites`, `BITMAP_*` from Task 5.
 - Produces:
 
@@ -1318,8 +1299,8 @@ export interface EffectsAtlas {
 }
 
 export interface EffectsLayer {
-  object: THREE.Mesh; // the nano dots, as now
-  sprites: THREE.Mesh; // a child of `object`, so its visibility follows
+  object: THREE.Mesh;          // the nano dots, as now
+  sprites: THREE.Mesh;         // a child of `object`, so its visibility follows
   update(particles: Particles): void;
   setAtlas(atlas: EffectsAtlas | null): void;
   /** The atlas's smoke count, 1 with no atlas. */
@@ -1361,8 +1342,7 @@ describe("the sprite mesh", () => {
   });
 
   it("blends as the engine blends particles, with the depth test on and depth writes off", () => {
-    const material = buildEffectsLayer().sprites
-      .material as THREE.ShaderMaterial;
+    const material = buildEffectsLayer().sprites.material as THREE.ShaderMaterial;
     expect(material.blending).toBe(THREE.CustomBlending);
     expect(material.blendSrc).toBe(THREE.OneFactor);
     expect(material.blendDst).toBe(THREE.OneMinusSrcAlphaFactor);
@@ -1387,26 +1367,17 @@ describe("the sprite mesh", () => {
       smokeCount: 1,
     });
     layer.update(withSprites(1, 0));
-    expect(
-      Array.from(spriteGeometry(layer).getAttribute("uvRect").array).slice(
-        0,
-        4,
-      ),
-    ).toEqual([0, 0, 0.5, 0.5]);
+    expect(Array.from(spriteGeometry(layer).getAttribute("uvRect").array).slice(0, 4)).toEqual([0, 0, 0.5, 0.5]);
 
     layer.update(withSprites(1, 1));
-    expect(spriteGeometry(layer).getAttribute("uvRect").array[0]).toBeLessThan(
-      0,
-    );
+    expect(spriteGeometry(layer).getAttribute("uvRect").array[0]).toBeLessThan(0);
     layer.dispose();
   });
 
   it("applies a new atlas to the sprites it already has", () => {
     const layer = buildEffectsLayer();
     layer.update(withSprites(1, 0));
-    expect(spriteGeometry(layer).getAttribute("uvRect").array[0]).toBeLessThan(
-      0,
-    );
+    expect(spriteGeometry(layer).getAttribute("uvRect").array[0]).toBeLessThan(0);
 
     layer.setAtlas({
       texture: new THREE.Texture(),
@@ -1497,13 +1468,11 @@ git commit -m "Draw textured effect sprites with the engine's particle blend"
 ### Task 7: Resolve flares and shots to emissions
 
 **Files:**
-
 - Modify: `src/lego/pages/components/effectsPlayback.ts`
 - Modify: `src/lego/pages/components/useScriptFrameStepping.ts` (both `placeEffects` calls, :117 and :183)
 - Test: `src/lego/pages/components/ModelViewport.dom.test.tsx` (`describe("placeEffects")` :717)
 
 **Interfaces:**
-
 - Consumes: `FlameEmission`, `TracerEmission`, `emitPoint`, `DEFAULT_FLAME_SIZE`, `particlesAt(emissions, frame, smokeCount)` from Task 5, `state.effects.smokeCount` from Task 6, `StandInPlacement.aims` and `Aim` from Task 4, `bakedPieces` from `src/lego/s3oBuild.ts:93`.
 - Produces:
 
@@ -1513,11 +1482,7 @@ export type PieceVertices = (piece: string) => Vec3[];
 
 /** `PieceVertices` from the bake the exporter and playback share, worked out
  *  once for each project, pack and geometry. */
-export function bakedVertices(
-  project: LegoProject,
-  pack: LoadedPack,
-  raw: RawGeometry | null,
-): PieceVertices;
+export function bakedVertices(project: LegoProject, pack: LoadedPack, raw: RawGeometry | null): PieceVertices;
 
 export function placeEffects(
   state: SceneState,
@@ -1531,7 +1496,6 @@ export function placeEffects(
 ```
 
 Rules, from the spec's section 2:
-
 - A `flare` on frame N: `at` is the piece's origin in world space with the scene posed on frame N - 1 (`ShowFlare` takes `GetPiecePos`, `UnitScript.cpp:968-981`). `dir` is the latest `aims` entry with `frame <= N`, normalised, or up, `[0, 1, 0]`, when there is none, which is the unit's `lastMuzzleFlameDir` before any weapon fires (`Unit.h:332`). `size` is `DEFAULT_FLAME_SIZE`.
 - A `shot` on frame N with a piece: `at` is that piece's emit point, `emitPoint(vertices(piece)).pos`, through the piece group's world matrix with the scene posed on frame N - 1. `to` is the stand-in's middle on frame N, as nano's target is read. No tracer when the placement has no track or the shot has no piece.
 - Nano is unchanged, and only drawn when `standIn.nano` is set and there is a track.
@@ -1544,93 +1508,85 @@ During playback each piece's group holds its baked geometry at its baked offset 
 Update every existing `placeEffects(...)` call in `ModelViewport.dom.test.tsx` to pass a last argument `noVertices`, defined once in the `describe`:
 
 ```ts
-const noVertices: PieceVertices = () => [];
+    const noVertices: PieceVertices = () => [];
 ```
 
 Then add inside `describe("placeEffects")`:
 
 ```ts
-function sprites(state: SceneState) {
-  return state.effects.sprites.geometry as THREE.InstancedBufferGeometry;
-}
+    function sprites(state: SceneState) {
+      return state.effects.sprites.geometry as THREE.InstancedBufferGeometry;
+    }
 
-const aiming: StandInPlacement = {
-  ...beside,
-  nano: null,
-  aims: [{ frame: 0, dir: [0, 0, 1] }],
-};
+    const aiming: StandInPlacement = {
+      ...beside,
+      nano: null,
+      aims: [{ frame: 0, dir: [0, 0, 1] }],
+    };
 
-it("draws a muzzle flame at the flare piece on its frame, and gone a few frames later", () => {
-  const state = sprayScene();
-  const timeline = run(40, () => 0, [
-    { frame: 5, kind: "flare", piece: "arm" },
-  ]);
-  placeEffects(state, doc, aiming, true, timeline, 5, noVertices);
-  expect(sprites(state).instanceCount).toBeGreaterThan(0);
-  const center = sprites(state).getAttribute("center").array;
-  expectNear(center[0], 0, 6);
-  expectNear(center[1], 4, 6);
+    it("draws a muzzle flame at the flare piece on its frame, and gone a few frames later", () => {
+      const state = sprayScene();
+      const timeline = run(40, () => 0, [
+        { frame: 5, kind: "flare", piece: "arm" },
+      ]);
+      placeEffects(state, doc, aiming, true, timeline, 5, noVertices);
+      expect(sprites(state).instanceCount).toBeGreaterThan(0);
+      const center = sprites(state).getAttribute("center").array;
+      expectNear(center[0], 0, 6);
+      expectNear(center[1], 4, 6);
 
-  placeEffects(state, doc, aiming, true, timeline, 15, noVertices);
-  expect(sprites(state).instanceCount).toBe(0);
-});
+      placeEffects(state, doc, aiming, true, timeline, 15, noVertices);
+      expect(sprites(state).instanceCount).toBe(0);
+    });
 
-it("draws a flame for a unit that sprays no nano", () => {
-  const state = sprayScene();
-  const timeline = run(40, () => 0, [
-    { frame: 5, kind: "flare", piece: "arm" },
-  ]);
-  placeEffects(
-    state,
-    doc,
-    { ...aiming, track: null },
-    true,
-    timeline,
-    5,
-    noVertices,
-  );
-  expect(sprites(state).instanceCount).toBeGreaterThan(0);
-});
+    it("draws a flame for a unit that sprays no nano", () => {
+      const state = sprayScene();
+      const timeline = run(40, () => 0, [
+        { frame: 5, kind: "flare", piece: "arm" },
+      ]);
+      placeEffects(state, doc, { ...aiming, track: null }, true, timeline, 5, noVertices);
+      expect(sprites(state).instanceCount).toBeGreaterThan(0);
+    });
 
-it("runs a tracer from the shot piece's emit point to the stand-in", () => {
-  const state = sprayScene();
-  const timeline = run(40, () => 0, [
-    { frame: 5, kind: "shot", weapon: 1, piece: "arm" },
-  ]);
-  // Two vertices, so the emit point is the first one, ten elmos up the
-  // arm from its origin.
-  const vertices: PieceVertices = (piece) =>
-    piece === "arm"
-      ? [
-          [0, 10, 0],
-          [0, 10, 1],
-        ]
-      : [];
-  placeEffects(state, doc, aiming, true, timeline, 5, vertices);
-  expect(sprites(state).instanceCount).toBeGreaterThan(0);
-  const center = sprites(state).getAttribute("center").array;
-  for (let i = 0; i < sprites(state).instanceCount; i++) {
-    expect(center[i * 3 + 1]).toBeGreaterThanOrEqual(0);
-  }
-});
+    it("runs a tracer from the shot piece's emit point to the stand-in", () => {
+      const state = sprayScene();
+      const timeline = run(40, () => 0, [
+        { frame: 5, kind: "shot", weapon: 1, piece: "arm" },
+      ]);
+      // Two vertices, so the emit point is the first one, ten elmos up the
+      // arm from its origin.
+      const vertices: PieceVertices = (piece) =>
+        piece === "arm"
+          ? [
+              [0, 10, 0],
+              [0, 10, 1],
+            ]
+          : [];
+      placeEffects(state, doc, aiming, true, timeline, 5, vertices);
+      expect(sprites(state).instanceCount).toBeGreaterThan(0);
+      const center = sprites(state).getAttribute("center").array;
+      for (let i = 0; i < sprites(state).instanceCount; i++) {
+        expect(center[i * 3 + 1]).toBeGreaterThanOrEqual(0);
+      }
+    });
 
-it("draws no tracer for a shot from no piece", () => {
-  const state = sprayScene();
-  const timeline = run(40, () => 0, [
-    { frame: 5, kind: "shot", weapon: 1, piece: null },
-  ]);
-  placeEffects(state, doc, aiming, true, timeline, 5, noVertices);
-  expect(sprites(state).instanceCount).toBe(0);
-});
+    it("draws no tracer for a shot from no piece", () => {
+      const state = sprayScene();
+      const timeline = run(40, () => 0, [
+        { frame: 5, kind: "shot", weapon: 1, piece: null },
+      ]);
+      placeEffects(state, doc, aiming, true, timeline, 5, noVertices);
+      expect(sprites(state).instanceCount).toBe(0);
+    });
 
-it("hides the flame with the effects toggle", () => {
-  const state = sprayScene();
-  const timeline = run(40, () => 0, [
-    { frame: 5, kind: "flare", piece: "arm" },
-  ]);
-  placeEffects(state, doc, aiming, false, timeline, 5, noVertices);
-  expect(state.effects.object.visible).toBe(false);
-});
+    it("hides the flame with the effects toggle", () => {
+      const state = sprayScene();
+      const timeline = run(40, () => 0, [
+        { frame: 5, kind: "flare", piece: "arm" },
+      ]);
+      placeEffects(state, doc, aiming, false, timeline, 5, noVertices);
+      expect(state.effects.object.visible).toBe(false);
+    });
 ```
 
 Read the fixture first: `run`, `doc`, `standInScene` and `expectNear` are defined above in the file, and the arm's rest position is what puts the nozzle at y 4 in the nano tests. If the arm's world position differs, use the value the nano test uses for the nozzle. Import `PieceVertices` from `./effectsPlayback`.
@@ -1672,14 +1628,12 @@ If a new `effectsPlayback.test.ts` was written, add it to the `git add` line.
 ### Task 8: A command that decodes a bitmap with its alpha
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-lego/src/lib.rs` (beside `lego_texture_png` :1729, and the `generate_handler!` list)
 - Modify: `crates/tauri-plugin-coilbox-lego/build.rs` (`COMMANDS`)
 - Modify: `crates/tauri-plugin-coilbox-lego/permissions/default.toml`
 - Modify: `src/lego/bindings.ts` (beside `legoTexturePng` :579)
 
 **Interfaces:**
-
 - Produces:
   - Rust: `fn bitmap_png(hex: &str, file: &str) -> Result<(Vec<u8>, u32, u32), String>`, the PNG bytes with alpha kept, and the width and height.
   - Tauri: `lego_bitmap_png(hex: String, file: String) -> CliResult` answering `{ dataUrl, width, height }`.
@@ -1778,7 +1732,6 @@ git commit -m "Decode a particle bitmap with its alpha for the preview"
 ### Task 9: Load the game's bitmaps into an atlas
 
 **Files:**
-
 - Create: `src/lego/effectBitmaps.ts`
 - Create: `src/lego/effectBitmaps.test.ts`
 - Create: `src/lego/pages/components/useEffectBitmaps.ts`
@@ -1787,7 +1740,6 @@ git commit -m "Decode a particle bitmap with its alpha for the preview"
 - Modify: `src/lego/pages/components/AnimationPanel.tsx` (new prop, shown with the other notes)
 
 **Interfaces:**
-
 - Consumes: `unitsyncLuaExec` (`src/content/bindings.ts:2532`, answers `{ result?: string; error?: string; errors: string[] }` where `result` is the returned value pretty printed, a string coming back `%q` quoted), `legoBitmapPng` from Task 8, `EffectsAtlas` and `setAtlas` from Task 6, `BITMAP_*` from Task 5, `project.imported?.game?.archive` (`src/lego/model.ts:149-161`), `usePreferredTarget` from `@/play/config` (see `src/blueprint/useShippedEquivalents.ts:36-41` for how it is used).
 - Produces, from `src/lego/effectBitmaps.ts`:
 
@@ -1830,7 +1782,6 @@ export async function loadEffectBitmaps(
 - `ModelViewport` prop `effectsAtlas?: EffectsAtlas | null`. `AnimationPanel` prop `effectsNote?: string | null`.
 
 Engine facts:
-
 - `ProjectileDrawer` reads `gamedata/resources.lua` from the game with the base content under it, `graphics.projectileTextures` and `graphics.smoke`, and prefixes `bitmaps/` (`rts/Rendering/Env/Particles/ProjectileDrawer.cpp:98-150`). The muzzle flame's bitmap is `muzzleflametexture`, with `explo` as its backup (`ProjectileDrawer.cpp:231`). The laser's is `laserfalloff` (`:216`). Without a smoke table it uses `smoke/smoke00.tga` to `smoke11.tga` (`:137-145`).
 - The base content's `resources.lua` parses the game's `resources.tdf` if it has one, and otherwise uses defaults that include `explo = 'explo.tga'` and `laserfalloff = 'laserfalloff.tga'` (`cont/base/springcontent/gamedata/resources.lua:14-20,97-112`).
 - Lua table keys are compared lower case, because the engine's `LuaTable` lower-cases them.
@@ -1894,7 +1845,6 @@ This file is Lua in a TypeScript string, so the humanize hook's comment rules ap
 `missingNote(missing)`: null for an empty list, otherwise `The game has no ${list}, so those are drawn as a plain round sprite.` where `list` joins the names with commas and "and" before the last. A missing entry is named `bitmaps/<file>` when it has a file and by its key when it has none (a game whose resources name no muzzle flame bitmap).
 
 `loadEffectBitmaps`:
-
 1. Run `unitsyncLuaExec({ ...target, archive, source: RESOURCES_LUA })`. On `error`, answer `{ atlas: null, note: "Could not read the game's bitmaps, so effects are drawn as a plain round sprite: <error>" }`.
 2. `parseBitmaps(result)`. For each entry with hex, `legoBitmapPng({ hex, file })`, then load the `dataUrl` into an `HTMLImageElement` and await `decode()`. An entry whose decode fails counts as missing.
 3. `packShelves` the loaded images' sizes, draw each into one canvas at its rect, make a `THREE.CanvasTexture` from the canvas with `flipY = false` and `needsUpdate = true`.
@@ -1905,13 +1855,11 @@ This file is Lua in a TypeScript string, so the humanize hook's comment rules ap
 `packShelves`: sort by height, tallest first. The atlas width is the larger of the widest image and the square root of the total area of the padded images, rounded up. Place images left to right in rows with one pixel of space between neighbours and rows, starting a new row when the next image would not fit. The height is where the last row ends. The pixel between images is there so linear filtering never samples a neighbour. Say so in a comment.
 
 `useEffectBitmaps(project)`:
-
 - No `project.imported?.game`: `{ atlas: null, note: "This unit has no game, so its effects are drawn as a plain round sprite." }`.
 - No target from `usePreferredTarget`: `{ atlas: null, note: "There is no engine set up to read the game's bitmaps, so effects are drawn as a plain round sprite." }`.
 - Otherwise run `loadEffectBitmaps` in an effect keyed on the archive, `enginePath` and `dataDir`, with a `live` flag so a late answer for an old project is dropped. A thrown error becomes the "Could not read" note. Dispose the previous atlas texture when a new one replaces it and on unmount.
 
 Wiring:
-
 - `BuilderPage.tsx`: `const effectBitmaps = useEffectBitmaps(project);`, pass `effectsAtlas={effectBitmaps.atlas}` to `ModelViewport` and `effectsNote={effectBitmaps.note}` to `AnimationPanel`.
 - `ModelViewport.tsx`: `useEffect(() => { const state = sceneRef.current; if (!state) return; state.effects.setAtlas(effectsAtlas ?? null); state.render(); }, [effectsAtlas])`. Put it next to the other effects wiring. Check `state.render` is the right call by reading how the viewport renders after other one-off changes.
 - `AnimationPanel.tsx`: show `effectsNote` with the run's other notes (find where `standInNotes` and `timeline.warnings` render, around :886), only when the current timeline has a `flare` or `shot` event, since nothing else in PR B uses a bitmap.

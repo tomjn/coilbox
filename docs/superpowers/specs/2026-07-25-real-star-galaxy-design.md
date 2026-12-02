@@ -73,16 +73,16 @@ A silent parse drift that produces a plausible but wrong galaxy is the main risk
 
 ```ts
 interface CatalogueSystem {
-  name: string; // "Alpha Centauri"
-  distance: number; // light years from Sol
+  name: string;              // "Alpha Centauri"
+  distance: number;          // light years from Sol
   pos: [number, number, number];
-  components: string[]; // ["G2.0 V", "K0 V", "M5.5 V"], brightest first
+  components: string[];      // ["G2.0 V", "K0 V", "M5.5 V"], brightest first
 }
 interface Catalogue {
   source: string;
   epoch: string;
   generatedBy: string;
-  systems: CatalogueSystem[]; // ascending distance, Sol first
+  systems: CatalogueSystem[];   // ascending distance, Sol first
 }
 ```
 
@@ -105,9 +105,9 @@ The existing generator already separates placing points from making a galaxy out
 ```ts
 interface SourceStar {
   pos: [number, number, number];
-  name?: string; // absent, so starName() fills it
+  name?: string;        // absent, so starName() fills it
   spectral?: string[];
-  home?: boolean; // Sol, which becomes the player capital
+  home?: boolean;       // Sol, which becomes the player capital
 }
 type Linker = "knn" | "range";
 ```
@@ -116,14 +116,14 @@ The four procedural scatters become sources emitting `z: 0` and no name, so thei
 
 Six behaviours differ between the modes, and all of them are carried by the source rather than by branches:
 
-| Behaviour      | Procedural                     | Real stars                               |
-| -------------- | ------------------------------ | ---------------------------------------- |
-| Positions      | 2D scatter, `z: 0`             | catalogue, real 3D                       |
-| Names          | `starName()` from naming pools | real names from the catalogue            |
-| Star class     | hash of node id                | `spectral` on the node                   |
-| Lanes          | k-nearest with crossing prune  | jump range                               |
-| Player capital | westernmost node               | the `home` star, Sol                     |
-| Node count     | the size knob, clamped 8 to 80 | falls out of the radius, clamped 5 to 80 |
+| Behaviour | Procedural | Real stars |
+|---|---|---|
+| Positions | 2D scatter, `z: 0` | catalogue, real 3D |
+| Names | `starName()` from naming pools | real names from the catalogue |
+| Star class | hash of node id | `spectral` on the node |
+| Lanes | k-nearest with crossing prune | jump range |
+| Player capital | westernmost node | the `home` star, Sol |
+| Node count | the size knob, clamped 8 to 80 | falls out of the radius, clamped 5 to 80 |
 
 The node-count floor drops to 5 for real stars because an 8 light year radius yields only 6 systems.
 
@@ -145,16 +145,16 @@ Procedural sources keep the k-nearest linker unchanged, so existing galaxies do 
 
 `starTypeFor` takes an optional spectral string and maps its leading class to the existing types, falling back to the hash when absent:
 
-| Spectral | Type              |
-| -------- | ----------------- |
-| O, B     | blue giant        |
-| A        | white star        |
-| F        | white star        |
-| G        | yellow star       |
-| K        | orange dwarf      |
-| M        | red dwarf         |
-| L, T, Y  | brown dwarf (new) |
-| D        | white dwarf       |
+| Spectral | Type |
+|---|---|
+| O, B | blue giant |
+| A | white star |
+| F | white star |
+| G | yellow star |
+| K | orange dwarf |
+| M | red dwarf |
+| L, T, Y | brown dwarf (new) |
+| D | white dwarf |
 
 Luminosity class III or brighter promotes M and K to red giant, and O, B and A to blue giant. No star within 19 ly is a giant, so this path is for correctness rather than for anything currently on the map.
 
@@ -173,13 +173,13 @@ The exotic roll, meaning pulsars, gas giants and dyson swarms, is suppressed on 
 Selecting it swaps the Galaxy size row for a radius picker, each option showing the resulting count:
 
 | Radius | Systems |
-| ------ | ------- |
-| 8 ly   | 6       |
-| 10 ly  | 10      |
-| 12 ly  | 23      |
-| 14 ly  | 33      |
-| 16 ly  | 48      |
-| 19 ly  | 70      |
+|---|---|
+| 8 ly | 6 |
+| 10 ly | 10 |
+| 12 ly | 23 |
+| 14 ly | 33 |
+| 16 ly | 48 |
+| 19 ly | 70 |
 
 Counts are computed from the built catalogue rather than hardcoded, so they cannot drift from the data.
 

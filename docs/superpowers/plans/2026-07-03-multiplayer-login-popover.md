@@ -11,7 +11,6 @@
 **Testing note:** This project has **no frontend test runner** (`package.json` scripts are only `dev`/`build`/`tauri`/`lint`/`typecheck`; no vitest/jest/testing-library). Adding one is out of scope. Verification for every task is therefore: `bun run typecheck` passes, `bunx biome ci .` passes, and (final task) a manual smoke run via `bun tauri dev`. This is an intentional deviation from TDD because no test harness exists.
 
 **Reference patterns already in the repo:**
-
 - Topbar slot contribution: `src/updater/index.ts:18` and `src/updater/UpdateBadge.tsx`.
 - Radix UI primitive wrapper convention: `src/components/ui/tooltip.tsx`, `src/components/ui/select.tsx` (unified `radix-ui` import + `data-slot` + `cn()`).
 - Connection context: `src/multiplayer/store.tsx` (`useMultiplayer()`).
@@ -23,7 +22,6 @@
 No popover component exists yet. Add one following the exact convention of `src/components/ui/tooltip.tsx` (unified `radix-ui` import, `data-slot`, `cn`). This mirrors what `npx shadcn@latest add @picoframe/popover` would produce; writing it directly keeps the task deterministic and offline.
 
 **Files:**
-
 - Create: `src/components/ui/popover.tsx`
 
 - [ ] **Step 1: Create the file**
@@ -99,7 +97,6 @@ git commit -m "feat(ui): add Popover primitive wrapping radix-ui"
 Extend the existing app-level context with a boolean + open/close actions so any component can open the topbar popover. Also auto-close the popover on a successful connect.
 
 **Files:**
-
 - Modify: `src/multiplayer/store.tsx`
 
 - [ ] **Step 1: Extend the context interface**
@@ -107,12 +104,12 @@ Extend the existing app-level context with a boolean + open/close actions so any
 In `interface MultiplayerContextValue` (starts at line 100), add these three members after `forgetChannel` (line 115):
 
 ```ts
-/** Whether the topbar login/status popover is open. */
-loginPopoverOpen: boolean;
-/** Open the topbar login/status popover (used by not-connected CTAs app-wide). */
-openLoginPopover: () => void;
-/** Close the topbar login/status popover. */
-closeLoginPopover: () => void;
+  /** Whether the topbar login/status popover is open. */
+  loginPopoverOpen: boolean;
+  /** Open the topbar login/status popover (used by not-connected CTAs app-wide). */
+  openLoginPopover: () => void;
+  /** Close the topbar login/status popover. */
+  closeLoginPopover: () => void;
 ```
 
 - [ ] **Step 2: Add the state + callbacks in the provider**
@@ -120,9 +117,9 @@ closeLoginPopover: () => void;
 In `MultiplayerProvider`, immediately after the `const [busy, setBusy] = useState(false);` line (line 129), add:
 
 ```ts
-const [loginPopoverOpen, setLoginPopoverOpen] = useState(false);
-const openLoginPopover = useCallback(() => setLoginPopoverOpen(true), []);
-const closeLoginPopover = useCallback(() => setLoginPopoverOpen(false), []);
+  const [loginPopoverOpen, setLoginPopoverOpen] = useState(false);
+  const openLoginPopover = useCallback(() => setLoginPopoverOpen(true), []);
+  const closeLoginPopover = useCallback(() => setLoginPopoverOpen(false), []);
 ```
 
 - [ ] **Step 3: Auto-close the popover after a successful connect**
@@ -130,8 +127,8 @@ const closeLoginPopover = useCallback(() => setLoginPopoverOpen(false), []);
 In the `connect` callback, the success path ends with `setActiveKey(serverKey);` (line 258). Add a line right after it, still inside the `try` before `finally`:
 
 ```ts
-setActiveKey(serverKey);
-setLoginPopoverOpen(false);
+      setActiveKey(serverKey);
+      setLoginPopoverOpen(false);
 ```
 
 - [ ] **Step 4: Expose the new members in the context value**
@@ -166,7 +163,6 @@ git commit -m "feat(multiplayer): add login-popover open state to context"
 The icon-only button with a status dot, anchoring the controlled popover. The popover body has three states (disconnected/connecting, connected). This is the new home of the connect UI relocated from `LobbyPage`.
 
 **Files:**
-
 - Create: `src/multiplayer/LobbyStatusButton.tsx`
 
 - [ ] **Step 1: Create the file**
@@ -308,8 +304,7 @@ function LoginPanel({ onNavigate }: { onNavigate: () => void }) {
   }
 
   if (activeKey != null) {
-    const username =
-      mirror.state?.myUsername ?? selected?.username ?? "Connected";
+    const username = mirror.state?.myUsername ?? selected?.username ?? "Connected";
     const ready = mirror.phase === "ready";
     return (
       <div className="flex flex-col gap-3">
@@ -403,7 +398,6 @@ git commit -m "feat(multiplayer): add topbar lobby status button + login popover
 Wire `LobbyStatusButton` into the plugin's `topbar.right` slot, mirroring the updater plugin.
 
 **Files:**
-
 - Modify: `src/multiplayer/index.ts`
 
 - [ ] **Step 1: Import the component**
@@ -444,7 +438,6 @@ git commit -m "feat(multiplayer): mount lobby status button in topbar.right"
 Remove the inline server picker + Connect/Disconnect + status section (now owned by the popover). Keep everything else (battles, users, battle chat, console). Replace the connection section with a small not-connected hint that opens the popover.
 
 **Files:**
-
 - Modify: `src/multiplayer/pages/LobbyPage.tsx`
 
 - [ ] **Step 1: Replace the imports and top-of-component hooks**
@@ -480,16 +473,14 @@ Delete the two functions at lines 57-77 (`async function onConnect()` and `async
 Replace the `{/* Connection controls */}` `<section>` plus the "no servers configured" note (lines 117-159) with a single not-connected hint:
 
 ```tsx
-{
-  !activeKey && (
-    <section className="flex flex-col items-start gap-3">
-      <p className="text-sm text-muted-foreground">
-        You are not connected to a lobby server.
-      </p>
-      <Button onClick={openLoginPopover}>Connect…</Button>
-    </section>
-  );
-}
+      {!activeKey && (
+        <section className="flex flex-col items-start gap-3">
+          <p className="text-sm text-muted-foreground">
+            You are not connected to a lobby server.
+          </p>
+          <Button onClick={openLoginPopover}>Connect…</Button>
+        </section>
+      )}
 ```
 
 Leave the `{error && ...}` and `{mirror.error && ...}` lines (originally 160-163) intact — `error` is still set by `join`/`leave`/`sendChat`.
@@ -516,7 +507,6 @@ git commit -m "refactor(multiplayer): move lobby connect controls out of LobbyPa
 Every "not connected → go connect" prompt should open the topbar popover instead of navigating to `/lobby`.
 
 **Files:**
-
 - Modify: `src/multiplayer/pages/ChatPage.tsx`
 - Audit: entire `src/`
 
@@ -529,14 +519,14 @@ Run: `grep -rn 'to="/lobby"' src/ ; grep -rn "Go to the Lobby\|not connected\|No
 In `src/multiplayer/pages/ChatPage.tsx`, add `openLoginPopover` to the context destructure (line 20):
 
 ```tsx
-const { mirror, activeKey, markSeen, forgetChannel, openLoginPopover } =
-  useMultiplayer();
+  const { mirror, activeKey, markSeen, forgetChannel, openLoginPopover } =
+    useMultiplayer();
 ```
 
 Replace the not-connected block's `<Link to="/lobby" ...>Go to the Lobby to connect</Link>` (lines 55-60) with:
 
 ```tsx
-<Button onClick={openLoginPopover}>Connect…</Button>;
+        <Button onClick={openLoginPopover}>Connect…</Button>
 ```
 
 - [ ] **Step 3: Remove the now-unused `Link` import**
@@ -581,7 +571,6 @@ Run: `bun run typecheck` Expected: PASS.
 Run: `bun tauri dev`
 
 Verify each:
-
 1. **No servers configured** (fresh profile, or with `lobbyServers.directory` empty): the topbar button is **absent**.
 2. **Add a server** at `/settings/lobby-servers`: the topbar button **appears** with a grey dot. Clicking it opens the popover showing the server picker + Connect.
 3. **Connect**: dot goes **amber (pulsing)** during login, then **green** at `ready`. The popover auto-closes on success; reopening shows the connected panel with the username and a Log out button.

@@ -48,15 +48,12 @@ git checkout -b script-events-drawing origin/main
 ### Task C1: where the events leave the passenger
 
 **Files:**
-
 - Modify: `src/lego/standIn.ts` (imports at 15-17, new function after `attachedAt` at 125-135)
 - Test: `src/lego/standIn.test.ts`
 
 **Interfaces:**
-
 - Consumes: `ScriptOutput`, `STAND_IN_UNIT_ID` from `src/lego/scriptPlayback.ts` (part A).
 - Produces:
-
   ```ts
   export type PassengerState =
     | { kind: "loose" }
@@ -65,7 +62,6 @@ git checkout -b script-events-drawing origin/main
     | { kind: "released"; frame: number; from: string | null };
   export function passengerAt(events: ScriptOutput[], frame: number): PassengerState;
   ```
-
   `released.from` is the piece it was riding when dropped, or null when it was dropped out of the void.
 
 - [ ] **Step 1: Write the failing tests**
@@ -74,21 +70,13 @@ Add `passengerAt` to the import from `./standIn` and `type ScriptOutput` to the 
 
 ```ts
 describe("passengerAt", () => {
-  const attach = (
-    frame: number,
-    piece: string | null,
-    unit = 2,
-  ): ScriptOutput => ({
+  const attach = (frame: number, piece: string | null, unit = 2): ScriptOutput => ({
     frame,
     kind: "attach",
     unit,
     piece,
   });
-  const drop = (frame: number, unit = 2): ScriptOutput => ({
-    frame,
-    kind: "drop",
-    unit,
-  });
+  const drop = (frame: number, unit = 2): ScriptOutput => ({ frame, kind: "drop", unit });
 
   it("is loose before anything attaches it", () => {
     expect(passengerAt([attach(10, "link")], 9)).toEqual({ kind: "loose" });
@@ -98,31 +86,18 @@ describe("passengerAt", () => {
   /** `UpdateTransportees` runs within the attach's own frame
    *  (`rts/Game/Game.cpp:1796-1798`), so the picture already has it there. */
   it("rides from the attach's own frame", () => {
-    expect(passengerAt([attach(10, "link")], 10)).toEqual({
-      kind: "riding",
-      piece: "link",
-    });
+    expect(passengerAt([attach(10, "link")], 10)).toEqual({ kind: "riding", piece: "link" });
   });
 
   it("is in the void when attached to no piece", () => {
-    expect(passengerAt([attach(10, "link"), attach(20, null)], 25)).toEqual({
-      kind: "void",
-    });
+    expect(passengerAt([attach(10, "link"), attach(20, null)], 25)).toEqual({ kind: "void" });
   });
 
   it("remembers the frame and the piece it was let go from", () => {
     const events = [attach(10, "link"), drop(30)];
     expect(passengerAt(events, 29)).toEqual({ kind: "riding", piece: "link" });
-    expect(passengerAt(events, 30)).toEqual({
-      kind: "released",
-      frame: 30,
-      from: "link",
-    });
-    expect(passengerAt(events, 99)).toEqual({
-      kind: "released",
-      frame: 30,
-      from: "link",
-    });
+    expect(passengerAt(events, 30)).toEqual({ kind: "released", frame: 30, from: "link" });
+    expect(passengerAt(events, 99)).toEqual({ kind: "released", frame: 30, from: "link" });
   });
 
   it("is let go from nowhere when it was dropped out of the void", () => {
@@ -143,17 +118,9 @@ describe("passengerAt", () => {
       drop(120),
     ];
     expect(passengerAt(events, 50)).toEqual({ kind: "void" });
-    expect(passengerAt(events, 70)).toEqual({
-      kind: "released",
-      frame: 60,
-      from: null,
-    });
+    expect(passengerAt(events, 70)).toEqual({ kind: "released", frame: 60, from: null });
     expect(passengerAt(events, 90)).toEqual({ kind: "riding", piece: "link" });
-    expect(passengerAt(events, 130)).toEqual({
-      kind: "released",
-      frame: 120,
-      from: "link",
-    });
+    expect(passengerAt(events, 130)).toEqual({ kind: "released", frame: 120, from: "link" });
   });
 
   /** The engine does nothing for an id with no unit behind it, and a drop of a
@@ -212,10 +179,7 @@ export type PassengerState =
  * other unit id change nothing, and neither does a drop of a stand-in nobody is
  * carrying (`rts/Sim/Units/Unit.cpp:2715-2720`).
  */
-export function passengerAt(
-  events: ScriptOutput[],
-  frame: number,
-): PassengerState {
+export function passengerAt(events: ScriptOutput[], frame: number): PassengerState {
   let state: PassengerState = { kind: "loose" };
   for (const event of events) {
     if (event.frame > frame) break;
@@ -257,7 +221,6 @@ git commit -m "Work out where a script's attach and drop events leave the stand-
 ### Task C2: keys after a release
 
 **Files:**
-
 - Modify: `src/lego/scriptPlayback.ts:117-135` (`StandInKey`), `:503-511` (`transport-unload` keys)
 - Modify: `src/lego/standIn.ts:59-119` (`StandInPose`, `standInAt`, `posed`), new function after `passengerAt`
 - Modify: `src/lego/aimResolver.ts:187-225` (`worldAt`)
@@ -265,7 +228,6 @@ git commit -m "Work out where a script's attach and drop events leave the stand-
 - Test: `src/lego/standIn.test.ts`
 
 **Interfaces:**
-
 - Produces:
   - `StandInKey.fromRelease?: boolean`, replacing `fromAttachPiece`.
   - `StandInPose.fromRelease: boolean`, replacing `fromAttachPiece`.
@@ -301,12 +263,7 @@ describe("standInAfterRelease", () => {
 
   /** A dropped stand-in holds where it was let go and does not fall. */
   it("holds at the release point when no key follows it", () => {
-    const pose = standInAfterRelease(
-      { keys: [{ frame: 0, pos: [0, 0, 9] }] },
-      150,
-      release,
-      10,
-    );
+    const pose = standInAfterRelease({ keys: [{ frame: 0, pos: [0, 0, 9] }] }, 150, release, 10);
     expect(pose).toEqual({ pos: [5, 4, 0], heading: 0 });
   });
 
@@ -439,13 +396,11 @@ git commit -m "Measure keys after a drop from where the stand-in was let go"
 ### Task C3: draw the stand-in from the events
 
 **Files:**
-
 - Modify: `src/lego/pages/components/standInPlayback.ts` (whole file, 122 lines)
 - Modify: `src/lego/pages/components/useScriptFrameStepping.ts:104-109,165`
 - Test: `src/lego/pages/components/ModelViewport.dom.test.tsx`, `describe("placeStandIn")` at 359
 
 **Interfaces:**
-
 - Consumes: `passengerAt`, `standInAfterRelease` (C1, C2), `applyTimelineFrame(state, project, timeline, frame)` from `./animationPlayback`.
 - Produces: `placeStandIn(state: SceneState, project: LegoProject, placement: StandInPlacement, timeline: ScriptTimeline | null, frame: number): void`. The new fourth argument is the timeline being played, or null.
 
@@ -456,140 +411,112 @@ Every existing `placeStandIn(state, doc, {...}, 0)` in `ModelViewport.dom.test.t
 Add `import type { ScriptOutput, ScriptTimeline } from "../../scriptPlayback";` and, inside `describe("placeStandIn")`:
 
 ```ts
-/** A run of `frames` frames over `base` and `arm`, with the arm moved along x
- *  by `armX(frame)` and nothing else moving. */
-function run(
-  frames: number,
-  armX: (frame: number) => number,
-  events: ScriptOutput[],
-): ScriptTimeline {
-  return {
-    fps: 30,
-    pieces: ["base", "arm"],
-    frames: Array.from({ length: frames }, (_, f) => [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      armX(f),
-      0,
-      0,
-      0,
-      0,
-      0,
-    ]),
-    hidden: [],
-    error: null,
-    warnings: [],
-    asked: [],
-    functions: [],
-    linesRun: [],
-    offsetsRun: [],
-    events,
-  };
-}
+  /** A run of `frames` frames over `base` and `arm`, with the arm moved along x
+   *  by `armX(frame)` and nothing else moving. */
+  function run(
+    frames: number,
+    armX: (frame: number) => number,
+    events: ScriptOutput[],
+  ): ScriptTimeline {
+    return {
+      fps: 30,
+      pieces: ["base", "arm"],
+      frames: Array.from({ length: frames }, (_, f) => [
+        0, 0, 0, 0, 0, 0,
+        armX(f), 0, 0, 0, 0, 0,
+      ]),
+      hidden: [],
+      error: null,
+      warnings: [],
+      asked: [],
+      functions: [],
+      linesRun: [],
+      offsetsRun: [],
+      events,
+    };
+  }
 
-const held = {
-  track: { keys: [{ frame: 0, pos: [9, 0, 9] as [number, number, number] }] },
-  attachPieces: new Map(),
-  show: true,
-};
+  const held = { track: { keys: [{ frame: 0, pos: [9, 0, 9] as [number, number, number] }] }, attachPieces: new Map(), show: true };
 
-/** The track says one place and the script says another. The script wins. */
-it("rides the piece its script attached it to, from the attach's own frame", () => {
-  const state = standInScene();
-  state.groups.get("base")?.position.set(3, 0, 0);
-  state.groups.get("arm")?.position.set(0, 7, 0);
-  const timeline = run(4, () => 0, [
-    { frame: 2, kind: "attach", unit: 2, piece: "arm" },
-  ]);
+  /** The track says one place and the script says another. The script wins. */
+  it("rides the piece its script attached it to, from the attach's own frame", () => {
+    const state = standInScene();
+    state.groups.get("base")?.position.set(3, 0, 0);
+    state.groups.get("arm")?.position.set(0, 7, 0);
+    const timeline = run(4, () => 0, [{ frame: 2, kind: "attach", unit: 2, piece: "arm" }]);
 
-  placeStandIn(state, doc, held, timeline, 2);
+    placeStandIn(state, doc, held, timeline, 2);
 
-  expect(state.standIn.visible).toBe(true);
-  expect(state.standIn.position.toArray()).toEqual([3, 7, 0]);
-  expect(state.standIn.rotation.y).toBe(0);
-});
+    expect(state.standIn.visible).toBe(true);
+    expect(state.standIn.position.toArray()).toEqual([3, 7, 0]);
+    expect(state.standIn.rotation.y).toBe(0);
+  });
 
-/** `rts/Rendering/Units/UnitDrawer.cpp:418` draws nothing in the void. */
-it("hides it in the void", () => {
-  const state = standInScene();
-  const timeline = run(4, () => 0, [
-    { frame: 1, kind: "attach", unit: 2, piece: null },
-  ]);
+  /** `rts/Rendering/Units/UnitDrawer.cpp:418` draws nothing in the void. */
+  it("hides it in the void", () => {
+    const state = standInScene();
+    const timeline = run(4, () => 0, [{ frame: 1, kind: "attach", unit: 2, piece: null }]);
 
-  placeStandIn(state, doc, held, timeline, 2);
+    placeStandIn(state, doc, held, timeline, 2);
 
-  expect(state.standIn.visible).toBe(false);
-});
+    expect(state.standIn.visible).toBe(false);
+  });
 
-/** Let go where the piece was on the frame before the drop, which is the
- *  last place the engine put it (`rts/Sim/Units/Unit.cpp:718-757`). */
-it("leaves it where the piece was the frame before the drop", () => {
-  const state = standInScene();
-  const timeline = run(6, (f) => (f === 0 ? 0 : f === 1 ? 5 : 9), [
-    { frame: 0, kind: "attach", unit: 2, piece: "arm" },
-    { frame: 2, kind: "drop", unit: 2 },
-  ]);
-  applyTimelineFrame(state, doc, timeline, 4);
+  /** Let go where the piece was on the frame before the drop, which is the
+   *  last place the engine put it (`rts/Sim/Units/Unit.cpp:718-757`). */
+  it("leaves it where the piece was the frame before the drop", () => {
+    const state = standInScene();
+    const timeline = run(6, (f) => (f === 0 ? 0 : f === 1 ? 5 : 9), [
+      { frame: 0, kind: "attach", unit: 2, piece: "arm" },
+      { frame: 2, kind: "drop", unit: 2 },
+    ]);
+    applyTimelineFrame(state, doc, timeline, 4);
 
-  placeStandIn(state, doc, held, timeline, 4);
+    placeStandIn(state, doc, held, timeline, 4);
 
-  // The arm rests at y 4 and was 5 along x on frame 1.
-  expect(state.standIn.position.toArray()).toEqual([5, 4, 0]);
-  // Posed back to the frame being drawn.
-  expect(state.groups.get("arm")?.position.toArray()).toEqual([9, 4, 0]);
-});
+    // The arm rests at y 4 and was 5 along x on frame 1.
+    expect(state.standIn.position.toArray()).toEqual([5, 4, 0]);
+    // Posed back to the frame being drawn.
+    expect(state.groups.get("arm")?.position.toArray()).toEqual([9, 4, 0]);
+  });
 
-/** Scrubbing back and forth gives the same picture each time. */
-it("gives the same release point however it is reached", () => {
-  const state = standInScene();
-  const timeline = run(6, (f) => f, [
-    { frame: 0, kind: "attach", unit: 2, piece: "arm" },
-    { frame: 3, kind: "drop", unit: 2 },
-  ]);
-  applyTimelineFrame(state, doc, timeline, 5);
-  placeStandIn(state, doc, held, timeline, 5);
-  const first = state.standIn.position.toArray();
-  applyTimelineFrame(state, doc, timeline, 1);
-  placeStandIn(state, doc, held, timeline, 1);
-  applyTimelineFrame(state, doc, timeline, 5);
-  placeStandIn(state, doc, held, timeline, 5);
+  /** Scrubbing back and forth gives the same picture each time. */
+  it("gives the same release point however it is reached", () => {
+    const state = standInScene();
+    const timeline = run(6, (f) => f, [
+      { frame: 0, kind: "attach", unit: 2, piece: "arm" },
+      { frame: 3, kind: "drop", unit: 2 },
+    ]);
+    applyTimelineFrame(state, doc, timeline, 5);
+    placeStandIn(state, doc, held, timeline, 5);
+    const first = state.standIn.position.toArray();
+    applyTimelineFrame(state, doc, timeline, 1);
+    placeStandIn(state, doc, held, timeline, 1);
+    applyTimelineFrame(state, doc, timeline, 5);
+    placeStandIn(state, doc, held, timeline, 5);
 
-  expect(state.standIn.position.toArray()).toEqual(first);
-  expect(first).toEqual([2, 4, 0]);
-});
+    expect(state.standIn.position.toArray()).toEqual(first);
+    expect(first).toEqual([2, 4, 0]);
+  });
 
-it("follows the track from the release point once it is let go", () => {
-  const state = standInScene();
-  const timeline = run(20, () => 0, [
-    { frame: 0, kind: "attach", unit: 2, piece: "arm" },
-    { frame: 2, kind: "drop", unit: 2 },
-  ]);
-  const track = {
-    keys: [
-      { frame: 0, pos: [9, 9, 9] as [number, number, number] },
-      {
-        frame: 12,
-        pos: [0, 1, 0] as [number, number, number],
-        fromRelease: true,
-      },
-    ],
-  };
+  it("follows the track from the release point once it is let go", () => {
+    const state = standInScene();
+    const timeline = run(20, () => 0, [
+      { frame: 0, kind: "attach", unit: 2, piece: "arm" },
+      { frame: 2, kind: "drop", unit: 2 },
+    ]);
+    const track = {
+      keys: [
+        { frame: 0, pos: [9, 9, 9] as [number, number, number] },
+        { frame: 12, pos: [0, 1, 0] as [number, number, number], fromRelease: true },
+      ],
+    };
 
-  placeStandIn(
-    state,
-    doc,
-    { track, attachPieces: new Map(), show: true },
-    timeline,
-    7,
-  );
+    placeStandIn(state, doc, { track, attachPieces: new Map(), show: true }, timeline, 7);
 
-  // Halfway from (0, 4, 0) to ten elmos above it.
-  expect(state.standIn.position.toArray()).toEqual([0, 9, 0]);
-});
+    // Halfway from (0, 4, 0) to ten elmos above it.
+    expect(state.standIn.position.toArray()).toEqual([0, 9, 0]);
+  });
 ```
 
 Add `import { applyTimelineFrame } from "./animationPlayback";` to the test's imports.
@@ -781,12 +708,7 @@ function releasePoint(
     ? groupOfPiece(state, project, released.from)
     : undefined;
   if (group) {
-    applyTimelineFrame(
-      state,
-      project,
-      timeline,
-      Math.max(released.frame - 1, 0),
-    );
+    applyTimelineFrame(state, project, timeline, Math.max(released.frame - 1, 0));
     group.updateWorldMatrix(true, false);
     group.getWorldPosition(AT);
     at = [AT.x, AT.y, AT.z];
@@ -804,13 +726,13 @@ Keep `groupOfPiece` and `restOfPiece` exactly as they are, at the end of the fil
 In `useScriptFrameStepping.ts`, the tick's call at 104-109 becomes:
 
 ```ts
-placeStandIn(
-  state,
-  projectRef.current,
-  standInRef.current,
-  timeline,
-  frameAt(timeline, elapsed),
-);
+          placeStandIn(
+            state,
+            projectRef.current,
+            standInRef.current,
+            timeline,
+            frameAt(timeline, elapsed),
+          );
 ```
 
 and the scrub effect's call at 165 becomes `placeStandIn(state, projectRef.current, standIn, scriptTimeline, frame);`.
@@ -832,14 +754,11 @@ git commit -m "Draw the stand-in where the script attached, hid or dropped it"
 ### Task C4: what a mark says
 
 **Files:**
-
 - Create: `src/lego/scriptMarks.ts`
 - Test: `src/lego/scriptMarks.test.ts`
 
 **Interfaces:**
-
 - Produces:
-
   ```ts
   export interface ScrubberMark { frame: number; events: ScriptOutput[] }
   export function scrubberMarks(events: ScriptOutput[], frameCount: number, width: number): ScrubberMark[];
@@ -869,30 +788,24 @@ import {
 
 describe("describeOutput", () => {
   it("names each kind the way the spec lists them", () => {
-    expect(
-      describeOutput({ frame: 0, kind: "sfx", piece: "flare", sfx: 1025 }),
-    ).toBe("EmitSfx 1025 from flare (CEG 1)");
-    expect(
-      describeOutput({ frame: 0, kind: "explode", piece: "arm1", flags: 257 }),
-    ).toBe("Explode arm1 (SHATTER | BITMAP1)");
-    expect(describeOutput({ frame: 0, kind: "sound", name: "krogtaunt" })).toBe(
-      "Sound krogtaunt",
+    expect(describeOutput({ frame: 0, kind: "sfx", piece: "flare", sfx: 1025 })).toBe(
+      "EmitSfx 1025 from flare (CEG 1)",
     );
-    expect(
-      describeOutput({ frame: 0, kind: "attach", unit: 2, piece: "link" }),
-    ).toBe("Attach stand-in to link");
-    expect(
-      describeOutput({ frame: 0, kind: "attach", unit: 2, piece: null }),
-    ).toBe("Attach stand-in to the void");
-    expect(describeOutput({ frame: 0, kind: "drop", unit: 2 })).toBe(
-      "Drop stand-in",
+    expect(describeOutput({ frame: 0, kind: "explode", piece: "arm1", flags: 257 })).toBe(
+      "Explode arm1 (SHATTER | BITMAP1)",
     );
+    expect(describeOutput({ frame: 0, kind: "sound", name: "krogtaunt" })).toBe("Sound krogtaunt");
+    expect(describeOutput({ frame: 0, kind: "attach", unit: 2, piece: "link" })).toBe(
+      "Attach stand-in to link",
+    );
+    expect(describeOutput({ frame: 0, kind: "attach", unit: 2, piece: null })).toBe(
+      "Attach stand-in to the void",
+    );
+    expect(describeOutput({ frame: 0, kind: "drop", unit: 2 })).toBe("Drop stand-in");
   });
 
   it("says a unit that is not the stand-in by its id", () => {
-    expect(describeOutput({ frame: 0, kind: "drop", unit: 7 })).toBe(
-      "Drop unit 7",
-    );
+    expect(describeOutput({ frame: 0, kind: "drop", unit: 7 })).toBe("Drop unit 7");
   });
 
   it("says a sound a TA script played has no name", () => {
@@ -931,11 +844,7 @@ describe("explodeFlags", () => {
 });
 
 describe("scrubberMarks", () => {
-  const at = (frame: number): ScriptOutput => ({
-    frame,
-    kind: "drop",
-    unit: 2,
-  });
+  const at = (frame: number): ScriptOutput => ({ frame, kind: "drop", unit: 2 });
 
   it("makes one mark per frame when nothing is measured yet", () => {
     const marks = scrubberMarks([at(1), at(1), at(2)], 450, 0);
@@ -961,9 +870,7 @@ describe("scrubberMarks", () => {
   });
 
   it("labels a mark by its frame, counted from one, and what happened first", () => {
-    expect(markLabel({ frame: 9, events: [at(9)] })).toBe(
-      "Frame 10: Drop stand-in",
-    );
+    expect(markLabel({ frame: 9, events: [at(9)] })).toBe("Frame 10: Drop stand-in");
     expect(markLabel({ frame: 9, events: [at(9), at(9), at(10)] })).toBe(
       "Frame 10: Drop stand-in, and 2 more",
     );
@@ -1150,13 +1057,11 @@ git commit -m "Say in words what a script announced"
 ### Task C5: the marks under the scrubber
 
 **Files:**
-
 - Create: `src/lego/pages/components/ScrubberMarks.tsx`
 - Modify: `src/lego/pages/components/AnimationPanel.tsx:620-656` (the scrubber row)
 - Test: `src/lego/pages/components/AnimationPanel.dom.test.tsx` (the `show` helper at 91-112 and a new `describe`)
 
 **Interfaces:**
-
 - Consumes: `scrubberMarks`, `markPercent`, `markLabel`, `describeOutput` (C4).
 - Produces: `export function ScrubberMarks(props: { events: ScriptOutput[]; frameCount: number; onSeek: (frame: number) => void }): JSX.Element`.
 
@@ -1218,9 +1123,7 @@ describe("marks under the scrubber", () => {
 
   it("marks nothing for a run that announced nothing", async () => {
     await played([]);
-    expect(
-      screen.queryByRole("group", { name: /What the script announced/ }),
-    ).toBeNull();
+    expect(screen.queryByRole("group", { name: /What the script announced/ })).toBeNull();
   });
 
   it("marks each frame that has events, named for what happened", async () => {
@@ -1228,13 +1131,9 @@ describe("marks under the scrubber", () => {
       { frame: 10, kind: "attach", unit: 2, piece: "link" },
       { frame: 40, kind: "sfx", piece: "flare", sfx: 1025 },
     ]);
+    expect(screen.getByRole("button", { name: "Frame 11: Attach stand-in to link" })).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: "Frame 11: Attach stand-in to link" }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("button", {
-        name: "Frame 41: EmitSfx 1025 from flare (CEG 1)",
-      }),
+      screen.getByRole("button", { name: "Frame 41: EmitSfx 1025 from flare (CEG 1)" }),
     ).toBeTruthy();
   });
 
@@ -1256,8 +1155,7 @@ describe("marks under the scrubber", () => {
 
   it("merges frames that fall on the same pixel", async () => {
     const original = globalThis.ResizeObserver;
-    globalThis.ResizeObserver =
-      FixedWidthResizeObserver as unknown as typeof ResizeObserver;
+    globalThis.ResizeObserver = FixedWidthResizeObserver as unknown as typeof ResizeObserver;
     try {
       await played(
         [
@@ -1266,11 +1164,7 @@ describe("marks under the scrubber", () => {
         ],
         1000,
       );
-      expect(
-        screen.getByRole("button", {
-          name: "Frame 501: Drop stand-in, and 1 more",
-        }),
-      ).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Frame 501: Drop stand-in, and 1 more" })).toBeTruthy();
       expect(screen.queryByRole("button", { name: /Frame 502/ })).toBeNull();
     } finally {
       globalThis.ResizeObserver = original;
@@ -1377,29 +1271,29 @@ export function ScrubberMarks({
 In `AnimationPanel.tsx`, import `ScrubberMarks` from `./ScrubberMarks`, and replace the `<Slider ... />` element at 631-642 with a column holding the slider and the marks:
 
 ```tsx
-<div className="flex flex-1 flex-col gap-1">
-  <Slider
-    min={0}
-    max={Math.max((timeline?.frames.length ?? 1) - 1, 0)}
-    step={1}
-    value={[scriptFrame]}
-    onValueChange={([next]) => {
-      onScriptPausedChange(true);
-      onScriptFrameChange(next);
-    }}
-    aria-label="Scrub the script preview"
-  />
-  {timeline && timeline.events.length > 0 ? (
-    <ScrubberMarks
-      events={timeline.events}
-      frameCount={timeline.frames.length}
-      onSeek={(frame) => {
-        onScriptPausedChange(true);
-        onScriptFrameChange(frame);
-      }}
-    />
-  ) : null}
-</div>;
+            <div className="flex flex-1 flex-col gap-1">
+              <Slider
+                min={0}
+                max={Math.max((timeline?.frames.length ?? 1) - 1, 0)}
+                step={1}
+                value={[scriptFrame]}
+                onValueChange={([next]) => {
+                  onScriptPausedChange(true);
+                  onScriptFrameChange(next);
+                }}
+                aria-label="Scrub the script preview"
+              />
+              {timeline && timeline.events.length > 0 ? (
+                <ScrubberMarks
+                  events={timeline.events}
+                  frameCount={timeline.frames.length}
+                  onSeek={(frame) => {
+                    onScriptPausedChange(true);
+                    onScriptFrameChange(frame);
+                  }}
+                />
+              ) : null}
+            </div>
 ```
 
 The slider loses `className="flex-1"`, because the column around it now takes the row's spare width, and the marks line up under the slider's own width.

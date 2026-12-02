@@ -21,7 +21,6 @@ This codebase has **no frontend test runner** (no vitest/jest) and the worker's 
 Where pure logic exists (arg parsing, the cancel registry, timeout-message formatting), add real Rust `#[cfg(test)]` unit tests. Everywhere else, "verify" means the static gates above plus a defined manual smoke. **Do not claim a scan is faster without the Phase 0 timing numbers.**
 
 New plugin commands require three coordinated edits or they are ACL-blocked at runtime:
-
 1. the `#[tauri::command]` fn + `generate_handler!` entry in `crates/tauri-plugin-coilbox-unitsync/src/lib.rs`
 2. the command name in `COMMANDS` in `crates/tauri-plugin-coilbox-unitsync/build.rs`
 3. an `allow-<cmd-kebab>` entry in `crates/tauri-plugin-coilbox-unitsync/permissions/default.toml`
@@ -31,19 +30,16 @@ New plugin commands require three coordinated edits or they are ACL-blocked at r
 ## File Structure
 
 **Worker (`crates/coilbox-unitsync-worker/src/`)**
-
 - `main.rs` — MODIFY: drop per-map `read_options` from `collect_maps`; add a `--map <name> --map-info` mode that returns one map's options + attributed warnings; add opt-in phase timings to `scan()`.
 - `model.rs` — MODIFY: `MapItem.options`/`warnings` become non-blocking (options removed from scan output; a new `MapInfoOutput` carries them); add `MapInfoOutput`.
 
 **Plugin (`crates/tauri-plugin-coilbox-unitsync/src/`)**
-
 - `lib.rs` — MODIFY: raise `SCAN_TIMEOUT`; descriptive timeout message; cancel registry + poll-loop check; `op_id` on scan/thumbnails; new `unitsync_map_info` + `unitsync_cancel` commands; forward worker stderr in debug builds (for Phase 0).
 - `sidecar.rs` — MODIFY: `build_map_info_args`.
 - `build.rs` — MODIFY: add `unitsync_map_info`, `unitsync_cancel` to `COMMANDS`.
 - `permissions/default.toml` — MODIFY: add `allow-unitsync-map-info`, `allow-unitsync-cancel`.
 
 **Frontend (`src/content/`)**
-
 - `bindings.ts` — MODIFY: `ScanResult` map shape (options optional/removed); add `unitsyncMapInfo`, `unitsyncCancel`; `opId` on `unitsyncScan`/`unitsyncThumbnails`.
 - `config.ts` — MODIFY: `primeScan` caches failures + accepts an `opId`; add `useUnitsyncMapInfo` hook; add a shared startup-scan store (`useContentStartup`).
 - `ContentStartupProvider.tsx` — MODIFY: drive the startup store, render a visible status banner with Retry/Cancel instead of `console.error`.
@@ -171,21 +167,20 @@ fn collect_maps(us: &Unitsync) -> Vec<MapItem> {
 - [ ] **Step 3: Decision gate.** Write the numbers into this plan under "Measurement Results" below.
   - If `map_options total` dominates (expected): Phase 1 (remove it from the blocking scan) is the fix; the parallel pool (Phase 4) is very likely **not needed** — defer it.
   - If `init` dominates and is many seconds: the pool won't help either (each worker re-pays Init); investigate `ArchiveCache` warmth instead.
-  - Only if per-item work _after_ the split is still the bottleneck and is parallelisable does Phase 4 get built.
+  - Only if per-item work *after* the split is still the bottleneck and is parallelisable does Phase 4 get built.
 
 **Measurement Results:** _(fill in during Task 0.3)_
-
-- init: \_\_ ms
+- init: __ ms
 - maps: __ maps in __ ms
-- map_options total: \_\_ ms
+- map_options total: __ ms
 - games: __ games in __ ms
-- Decision: \_\_
+- Decision: __
 
 ---
 
 ## Phase 1 — Progressive Loading: unblock the lists
 
-Move the expensive per-map option parsing out of the blocking scan into a lazy per-map call, mirroring the existing `unitsync_game_info` pattern. The map/game _lists_ then return from cache-served fields only.
+Move the expensive per-map option parsing out of the blocking scan into a lazy per-map call, mirroring the existing `unitsync_game_info` pattern. The map/game *lists* then return from cache-served fields only.
 
 ### Task 1.1: Add a `MapInfoOutput` and a `--map-info` worker mode
 
@@ -436,25 +431,23 @@ Add `MapInfoResult` and `unitsyncMapInfo` to the `./bindings` import list at the
 - [ ] **Step 3:** In `MapDetailPage.tsx`, load options/warnings lazily. Add the hook after `useUnitsyncHeightmap`:
 
 ```tsx
-const mapInfo = useUnitsyncMapInfo(
-  selected?.enginePath,
-  selected?.rootPath,
-  decoded,
-);
+  const mapInfo = useUnitsyncMapInfo(
+    selected?.enginePath,
+    selected?.rootPath,
+    decoded,
+  );
 ```
 
 Replace the warnings banner source (`map.warnings`) and the options list (`map.options`) with the lazy data:
 
 ```tsx
-{
-  mapInfo.info?.warnings?.length ? (
-    <WarningBanner warnings={mapInfo.info.warnings} noun="map" />
-  ) : null;
-}
+      {mapInfo.info?.warnings?.length ? (
+        <WarningBanner warnings={mapInfo.info.warnings} noun="map" />
+      ) : null}
 ```
 
 ```tsx
-<OptionsList options={mapInfo.info?.options ?? []} title="Map options" />;
+      <OptionsList options={mapInfo.info?.options ?? []} title="Map options" />
 ```
 
 Import `useUnitsyncMapInfo` from `../config`.
@@ -835,37 +828,37 @@ export default function ContentStartupProvider({
 - [ ] **Step 2:** Apply the `warmUp(force = false)` refinement from the note so Retry actually clears the cached failure:
 
 ```tsx
-const warmUp = useCallback(
-  async (force = false) => {
-    const opId = crypto.randomUUID();
-    setStartupState({ status: "scanning", opId });
-    try {
-      let { state } = await contentStateLoad(undefined);
-      if (state.lastScanAt == null) {
-        ({ state } = await contentRescan({
-          withCounts: true,
-          includeZerok: prefs.probeZeroK,
-        }));
-      }
-      const targets = targetsFromState(state);
-      const target =
-        targets.find((t) => targetKey(t) === selectedKey) ?? targets[0];
-      if (!target) {
+  const warmUp = useCallback(
+    async (force = false) => {
+      const opId = crypto.randomUUID();
+      setStartupState({ status: "scanning", opId });
+      try {
+        let { state } = await contentStateLoad(undefined);
+        if (state.lastScanAt == null) {
+          ({ state } = await contentRescan({
+            withCounts: true,
+            includeZerok: prefs.probeZeroK,
+          }));
+        }
+        const targets = targetsFromState(state);
+        const target =
+          targets.find((t) => targetKey(t) === selectedKey) ?? targets[0];
+        if (!target) {
+          setStartupState({ status: "done" });
+          return;
+        }
+        await primeScan(target.enginePath, target.rootPath, force, opId);
         setStartupState({ status: "done" });
-        return;
+        primeThumbnails(target.enginePath, target.rootPath).catch(() => {});
+      } catch (e) {
+        setStartupState({
+          status: "error",
+          error: e instanceof Error ? e.message : String(e),
+        });
       }
-      await primeScan(target.enginePath, target.rootPath, force, opId);
-      setStartupState({ status: "done" });
-      primeThumbnails(target.enginePath, target.rootPath).catch(() => {});
-    } catch (e) {
-      setStartupState({
-        status: "error",
-        error: e instanceof Error ? e.message : String(e),
-      });
-    }
-  },
-  [prefs.probeZeroK, selectedKey],
-);
+    },
+    [prefs.probeZeroK, selectedKey],
+  );
 ```
 
 Retry button: `onClick={() => warmUp(true)}`.
@@ -961,10 +954,9 @@ git commit -m "feat(content): detail pages show scan error + Retry instead of ha
 
 ## Phase 4 — Parallel worker pool (MEASUREMENT-GATED — build only if Phase 0/3 justify it)
 
-**Do not build this unless** Phase 0's numbers (and the Phase 3 end-to-end) show that, _after_ the progressive split, per-item work the user waits on (e.g. batch thumbnail rendering, or a still-slow list) is the bottleneck **and** is parallelisable across independent-VFS worker processes for a net win despite each worker re-paying `Init`.
+**Do not build this unless** Phase 0's numbers (and the Phase 3 end-to-end) show that, *after* the progressive split, per-item work the user waits on (e.g. batch thumbnail rendering, or a still-slow list) is the bottleneck **and** is parallelisable across independent-VFS worker processes for a net win despite each worker re-paying `Init`.
 
 **If justified, design sketch (author detailed tasks after the numbers land):**
-
 - Add a plugin helper that spawns up to `min(N, available_parallelism())` workers, each handling a slice of the work items (e.g. a subset of maps for thumbnail rendering), and merges their JSON outputs.
 - First worker warms `ArchiveCache`; measure whether staggering the first spawn before fanning out beats a cold parallel burst.
 - Keep each worker one-archive-scoped where possible (isolation is the correctness win, per the out-of-process rationale in the worker's module doc).

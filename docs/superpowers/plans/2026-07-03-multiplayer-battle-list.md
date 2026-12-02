@@ -43,7 +43,6 @@
 ### Task 1: Add the vitest test harness
 
 **Files:**
-
 - Modify: `package.json`
 - Create: `vitest.config.ts`
 
@@ -90,7 +89,6 @@ git commit -m "test: add vitest harness (node env, pure-function tests)"
 ### Task 2: Pure battle filter/sort logic
 
 **Files:**
-
 - Create: `src/multiplayer/battles/battleList.ts`
 - Test: `src/multiplayer/battles/battleList.test.ts`
 
@@ -146,9 +144,9 @@ describe("occupancy", () => {
   });
 
   it("does not double-count a host present in members", () => {
-    expect(
-      occupancy(mk({ host: "host", members: { host: M, alice: M } })),
-    ).toBe(2);
+    expect(occupancy(mk({ host: "host", members: { host: M, alice: M } }))).toBe(
+      2,
+    );
   });
 });
 
@@ -161,9 +159,7 @@ describe("filterSortBattles", () => {
       mk({ id: 4, title: "Delta", modname: "BAR" }),
     ];
     const ids = (q: string) =>
-      filterSortBattles(list, { ...base, search: q })
-        .map((b) => b.id)
-        .sort();
+      filterSortBattles(list, { ...base, search: q }).map((b) => b.id).sort();
     expect(ids("delta")).toEqual([2, 4]);
     expect(ids("ZED")).toEqual([3]);
     expect(ids("bar")).toEqual([4]);
@@ -274,10 +270,7 @@ function compareBy(key: BattleSortKey, a: Battle, b: Battle): number {
 }
 
 /** Filter and sort a battle list for display. Pure — no snapshot access. */
-export function filterSortBattles(
-  battles: Battle[],
-  f: BattleFilters,
-): Battle[] {
+export function filterSortBattles(battles: Battle[], f: BattleFilters): Battle[] {
   const q = f.search.trim().toLowerCase();
   const filtered = battles.filter((b) => {
     if (q) {
@@ -310,7 +303,6 @@ git commit -m "feat(multiplayer): pure battle filter/sort logic"
 ### Task 3: Retain join-failure reason in the store
 
 **Files:**
-
 - Modify: `src/multiplayer/store.tsx`
 - Test: `src/multiplayer/store.test.ts`
 
@@ -329,10 +321,7 @@ describe("mirrorReducer join-failure handling", () => {
   it("sets lastJoinError from a joinBattleFailed delta", () => {
     const m = mirrorReducer(initialMirror, {
       type: "event",
-      ev: {
-        kind: "delta",
-        delta: { kind: "joinBattleFailed", reason: "Wrong password" },
-      },
+      ev: { kind: "delta", delta: { kind: "joinBattleFailed", reason: "Wrong password" } },
     });
     expect(m.lastJoinError).toBe("Wrong password");
   });
@@ -340,10 +329,7 @@ describe("mirrorReducer join-failure handling", () => {
   it("sets lastJoinError from an openBattleFailed delta", () => {
     const m = mirrorReducer(initialMirror, {
       type: "event",
-      ev: {
-        kind: "delta",
-        delta: { kind: "openBattleFailed", reason: "Nope" },
-      },
+      ev: { kind: "delta", delta: { kind: "openBattleFailed", reason: "Nope" } },
     });
     expect(m.lastJoinError).toBe("Nope");
   });
@@ -358,16 +344,13 @@ describe("mirrorReducer join-failure handling", () => {
 
   it("clearJoinError resets it", () => {
     const withErr = { ...initialMirror, lastJoinError: "x" };
-    expect(
-      mirrorReducer(withErr, { type: "clearJoinError" }).lastJoinError,
-    ).toBeNull();
+    expect(mirrorReducer(withErr, { type: "clearJoinError" }).lastJoinError).toBeNull();
   });
 
   it("snapshot preserves lastJoinError", () => {
     const withErr = { ...initialMirror, lastJoinError: "x" };
     expect(
-      mirrorReducer(withErr, { type: "snapshot", state: emptyState })
-        .lastJoinError,
+      mirrorReducer(withErr, { type: "snapshot", state: emptyState }).lastJoinError,
     ).toBe("x");
   });
 });
@@ -382,9 +365,9 @@ Run: `bunx vitest run src/multiplayer/store.test.ts` Expected: FAIL — `lastJoi
 In `src/multiplayer/store.tsx`, edit the `LobbyMirror` interface (currently ends `error: string | null;` at line 37) to add:
 
 ```ts
-error: string | null;
-/** Reason from the last failed JOINBATTLE/OPENBATTLE, cleared on next attempt. */
-lastJoinError: string | null;
+  error: string | null;
+  /** Reason from the last failed JOINBATTLE/OPENBATTLE, cleared on next attempt. */
+  lastJoinError: string | null;
 ```
 
 And `initialMirror` (line 42-48) to include the field:
@@ -442,18 +425,18 @@ Run: `bunx vitest run src/multiplayer/store.test.ts` Expected: PASS.
 Add to the `MultiplayerContextValue` interface (line 100-116):
 
 ```ts
-/** Reason from the last failed battle join, or null. */
-lastJoinError: string | null;
-/** Clear the last join-failure reason (call at the start of a join attempt). */
-clearJoinError: () => void;
+  /** Reason from the last failed battle join, or null. */
+  lastJoinError: string | null;
+  /** Clear the last join-failure reason (call at the start of a join attempt). */
+  clearJoinError: () => void;
 ```
 
 In `MultiplayerProvider`, define the callback (near `disconnect`, after line 274):
 
 ```ts
-const clearJoinError = useCallback(() => {
-  dispatch({ type: "clearJoinError" });
-}, []);
+  const clearJoinError = useCallback(() => {
+    dispatch({ type: "clearJoinError" });
+  }, []);
 ```
 
 Add both to the context `value` object (line 278-288):
@@ -481,7 +464,6 @@ git commit -m "feat(multiplayer): retain join-failure reason in mirror"
 ### Task 4: Add the Battles nav item + route
 
 **Files:**
-
 - Modify: `src/multiplayer/index.ts`
 
 - [ ] **Step 1: Add the nav item**
@@ -527,7 +509,6 @@ git commit -m "feat(multiplayer): battles nav item + route"
 ### Task 5: JoinBattlePopover (popover primitive already vendored)
 
 **Files:**
-
 - Create: `src/multiplayer/battles/JoinBattlePopover.tsx`
 
 > Note: `src/components/ui/popover.tsx` **already exists** (added by concurrent work, commit `68bc4a3`) and exports `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor` from `@/components/ui/popover` (radix-ui wrapper; default content width `w-72`). Do NOT run shadcn or modify that file — just import from it.
@@ -627,7 +608,6 @@ git commit -m "feat(multiplayer): join-battle password popover"
 ### Task 6: BattleRow component
 
 **Files:**
-
 - Create: `src/multiplayer/battles/BattleRow.tsx`
 
 - [ ] **Step 1: Create the row**
@@ -732,7 +712,6 @@ git commit -m "feat(multiplayer): battle row component"
 ### Task 7: BattleList component
 
 **Files:**
-
 - Create: `src/multiplayer/battles/BattleList.tsx`
 
 - [ ] **Step 1: Create the list**
@@ -806,7 +785,6 @@ git commit -m "feat(multiplayer): battle list component"
 ### Task 8: BattlesPage (wire it together)
 
 **Files:**
-
 - Create: `src/multiplayer/pages/BattlesPage.tsx`
 
 - [ ] **Step 1: Create the page**
@@ -905,18 +883,14 @@ export default function BattlesPage() {
         </div>
         <Input
           value={filters.search}
-          onChange={(e) =>
-            setFilters((f) => ({ ...f, search: e.target.value }))
-          }
+          onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
           placeholder="Search battles by title, map, host, or game"
         />
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Toggle
             label="Hide empty"
             on={filters.hideEmpty}
-            onClick={() =>
-              setFilters((f) => ({ ...f, hideEmpty: !f.hideEmpty }))
-            }
+            onClick={() => setFilters((f) => ({ ...f, hideEmpty: !f.hideEmpty }))}
           />
           <Toggle
             label="Hide locked"
@@ -960,11 +934,7 @@ export default function BattlesPage() {
           <span>
             You are in <strong>{joinedBattle.title}</strong>.
           </span>
-          <Button
-            className="h-8 px-3"
-            onClick={leave}
-            aria-label="Leave battle"
-          >
+          <Button className="h-8 px-3" onClick={leave} aria-label="Leave battle">
             <LogOut className="mr-1 size-4" />
             Leave
           </Button>
@@ -1040,7 +1010,6 @@ git commit -m "feat(multiplayer): battles page (browse + join in place)"
 - [ ] **Step 1: Confirm static checks are green**
 
 Run each and confirm PASS:
-
 - `bun run typecheck`
 - `bunx biome ci .`
 - `bun run test`
@@ -1054,7 +1023,6 @@ Run: `bun tauri dev`
 - [ ] **Step 3: Verify against a live TASServer**
 
 With a lobby connection open (from the Lobby page), navigate to **Multiplayer → Battles** and confirm:
-
 - Battles list populates; opening/closing/updating a battle on the server reflects live (list re-renders without manual refresh).
 - Occupancy `players/max` matches the server's count for a battle (validates the host-counting rule).
 - Search narrows the list; each toggle (hide empty / locked / full) behaves; sort buttons reorder and flip direction.

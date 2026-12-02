@@ -121,14 +121,14 @@ pushing (`jq . catalog.json`). Each `entries[]` item brands exactly one game:
 
 ```jsonc
 {
-  "id": "splinter-faction", // required, unique slug
+  "id": "splinter-faction",                 // required, unique slug
   "match": { "regex": "^Splinter *Faction" }, // required, see below
-  "title": "Splinter Faction", // optional display-name override
-  "banner": ["https://.../banner.png"], // ordered URL fallbacks
-  "logo": ["https://.../logo.webp"],
+  "title": "Splinter Faction",              // optional display-name override
+  "banner": ["https://.../banner.png"],     // ordered URL fallbacks
+  "logo":   ["https://.../logo.webp"],
   "screenshots": [{ "urls": ["https://..."], "caption": "…" }],
   "videos": [{ "kind": "youtube", "id": "…", "title": "…" }],
-  "links": [{ "label": "Website", "url": "https://…" }]
+  "links":  [{ "label": "Website", "url": "https://…" }]
 }
 ```
 
@@ -174,34 +174,22 @@ offered to users who have none yet (or from the Maps download page):
 {
   "suggested": {
     "games": [
-      {
-        "id": "metal-factions",
-        "title": "Metal Factions",
-        "download": { "kind": "rapid", "tag": "metalfactions:stable" }
-      }
+      { "id": "metal-factions", "title": "Metal Factions",
+        "download": { "kind": "rapid", "tag": "metalfactions:stable" } }
     ],
     "maps": [
-      {
-        "id": "supreme-isthmus",
-        "title": "Supreme Isthmus v2.1",
+      { "id": "supreme-isthmus", "title": "Supreme Isthmus v2.1",
         "filename": "supreme_isthmus_v2.1.sd7",
-        "download": { "kind": "map", "springName": "Supreme Isthmus v2.1" }
-      }
+        "download": { "kind": "map", "springName": "Supreme Isthmus v2.1" } }
     ],
     "mapLists": [
-      {
-        "id": "starter-pack",
-        "title": "Starter pack",
+      { "id": "starter-pack", "title": "Starter pack",
         "blurb": "A handful of well-rounded maps to get a first game going.",
         "maps": [
-          {
-            "id": "supreme-isthmus",
-            "title": "Supreme Isthmus v2.1",
+          { "id": "supreme-isthmus", "title": "Supreme Isthmus v2.1",
             "filename": "supreme_isthmus_v2.1.sd7",
-            "download": { "kind": "map", "springName": "Supreme Isthmus v2.1" }
-          }
-        ]
-      }
+            "download": { "kind": "map", "springName": "Supreme Isthmus v2.1" } }
+        ] }
     ]
   }
 }
@@ -234,7 +222,7 @@ source is at <https://github.com/beyond-all-reason/pr-downloader>.
 Art in the repository is not covered by the MIT licence on the code. Each asset
 keeps its own terms in a `LICENCE.txt` beside it:
 
-| Asset                                                                                                                                                                                               | By           | Licence                                                                                             |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------- |
-| `src/lego/reference/armsolar.json`, the unit builder's reference model, converted from [Beyond All Reason](https://github.com/beyond-all-reason/Beyond-All-Reason)'s `objects3d/Units/armsolar.s3o` | Cremuss      | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and so is anything derived from it |
-| `src-tauri/legoparts/`, the bundled unit builder parts pack, from [Splinter Faction](https://github.com/SplinterFaction/SplinterFaction)                                                            | Scary le poo | Reused with the author's permission                                                                 |
+| Asset | By | Licence |
+| --- | --- | --- |
+| `src/lego/reference/armsolar.json`, the unit builder's reference model, converted from [Beyond All Reason](https://github.com/beyond-all-reason/Beyond-All-Reason)'s `objects3d/Units/armsolar.s3o` | Cremuss | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and so is anything derived from it |
+| `src-tauri/legoparts/`, the bundled unit builder parts pack, from [Splinter Faction](https://github.com/SplinterFaction/SplinterFaction) | Scary le poo | Reused with the author's permission |

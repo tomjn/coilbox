@@ -46,10 +46,10 @@ A request looks like this (`tachyon:schema/lobby/join/request.json`).
 
 ```json
 {
-  "type": "request",
-  "messageId": "e0f1c2",
-  "commandId": "lobby/join",
-  "data": { "id": "75bfc493-2b9d-495d-a453-06722fdca2ea" }
+    "type": "request",
+    "messageId": "e0f1c2",
+    "commandId": "lobby/join",
+    "data": { "id": "75bfc493-2b9d-495d-a453-06722fdca2ea" }
 }
 ```
 
@@ -57,11 +57,11 @@ A success response echoes `messageId` and `commandId`.
 
 ```json
 {
-  "type": "response",
-  "messageId": "e0f1c2",
-  "commandId": "lobby/join",
-  "status": "success",
-  "data": { "id": "...", "name": "...", "players": {} }
+    "type": "response",
+    "messageId": "e0f1c2",
+    "commandId": "lobby/join",
+    "status": "success",
+    "data": { "id": "...", "name": "...", "players": {} }
 }
 ```
 
@@ -69,12 +69,12 @@ A failure carries a machine-readable `reason` and an optional human `details` st
 
 ```json
 {
-  "type": "response",
-  "messageId": "e0f1c2",
-  "commandId": "lobby/join",
-  "status": "failed",
-  "reason": "lobby_full",
-  "details": "the lobby has 16 of 16 players"
+    "type": "response",
+    "messageId": "e0f1c2",
+    "commandId": "lobby/join",
+    "status": "failed",
+    "reason": "lobby_full",
+    "details": "the lobby has 16 of 16 players"
 }
 ```
 
@@ -82,10 +82,10 @@ Events need no reply and carry a `messageId` that correlates with nothing.
 
 ```json
 {
-  "type": "event",
-  "messageId": "a91b",
-  "commandId": "lobby/updated",
-  "data": { "id": "...", "players": { "1234": { "isReady": true } } }
+    "type": "event",
+    "messageId": "a91b",
+    "commandId": "lobby/updated",
+    "data": { "id": "...", "players": { "1234": { "isReady": true } } }
 }
 ```
 
@@ -107,22 +107,18 @@ The protocol is authored in TypeScript with TypeBox under `tachyon:src/schema/`,
 
 Three generated outputs matter to us.
 
-| Artefact            | Path                                                                | Use to us                    |
-| ------------------- | ------------------------------------------------------------------- | ---------------------------- |
+| Artefact | Path | Use to us |
+| --- | --- | --- |
 | Per-command schemas | `tachyon:schema/<service>/<endpoint>/{request,response,event}.json` | Reference while implementing |
-| Shared definitions  | `tachyon:schema/definitions/*.json`, 29 files                       | Reference                    |
-| Single bundle       | `tachyon:schema/compiled.json`, 312 KB                              | The codegen input            |
+| Shared definitions | `tachyon:schema/definitions/*.json`, 29 files | Reference |
+| Single bundle | `tachyon:schema/compiled.json`, 312 KB | The codegen input |
 
 `compiled.json` is self-contained. Its `$ref`s are rewritten to local `#/definitions/...` pointers, so no network resolver is needed. It is a top-level `anyOf` of 166 command schemas plus 29 definitions. Every schema carries a non-standard `tachyon` annotation giving `source`, `target`, and `scopes`, which is how you determine direction programmatically.
 
 ```json
 {
-  "title": "LobbyJoinRequest",
-  "tachyon": {
-    "source": "user",
-    "target": "server",
-    "scopes": ["tachyon.lobby"]
-  }
+    "title": "LobbyJoinRequest",
+    "tachyon": { "source": "user", "target": "server", "scopes": ["tachyon.lobby"] }
 }
 ```
 
@@ -136,10 +132,10 @@ Arrays are represented as objects keyed by an ordering string, because merge pat
 
 ```json
 {
-  "teams": {
-    "01": { "maxPlayers": 1 },
-    "02": null
-  }
+    "teams": {
+        "01": { "maxPlayers": 1 },
+        "02": null
+    }
 }
 ```
 
@@ -163,27 +159,11 @@ The metadata document is worth reading in full because it constrains our auth de
   "authorization_endpoint": "https://server4.beyondallreason.info/oauth/authorize",
   "token_endpoint": "https://server4.beyondallreason.info/oauth/token",
   "userinfo_endpoint": "https://server4.beyondallreason.info/oauth/userinfo",
-  "token_endpoint_auth_methods_supported": [
-    "none",
-    "client_secret_post",
-    "client_secret_basic"
-  ],
-  "grant_types_supported": [
-    "authorization_code",
-    "refresh_token",
-    "client_credentials"
-  ],
+  "token_endpoint_auth_methods_supported": ["none", "client_secret_post", "client_secret_basic"],
+  "grant_types_supported": ["authorization_code", "refresh_token", "client_credentials"],
   "code_challenge_methods_supported": ["S256"],
   "response_types_supported": ["code", "token"],
-  "scopes_supported": [
-    "tachyon.lobby",
-    "admin.map",
-    "admin.engine",
-    "admin.user",
-    "profile",
-    "email",
-    "groups"
-  ]
+  "scopes_supported": ["tachyon.lobby", "admin.map", "admin.engine", "admin.user", "profile", "email", "groups"]
 }
 ```
 
@@ -191,14 +171,14 @@ The metadata document is worth reading in full because it constrains our auth de
 
 Teiserver bundles only the schemas for the commands it handles, under `teiserver:priv/tachyon/schema/`, and answers `command_unimplemented` for the rest. Diffing that directory against `tachyon:schema/` gives the exact gap.
 
-| Missing from the live server                                                       | Added to the spec   |
-| ---------------------------------------------------------------------------------- | ------------------- |
-| The whole `clan` service, 12 requests and 5 events                                 | 2026-02-13, PR #85  |
-| `user/report`                                                                      | 2026-05-07, PR #138 |
-| `battle/ended`                                                                     | 2026-05-24, PR #139 |
-| `matchmaking/checkAssets`                                                          | 2026-07-12, PR #146 |
-| `matchmaking/queueUpdate`                                                          | not dated           |
-| Autohost `installEngine`, `kickPlayer`, `mutePlayer`, `sendCommand`, `specPlayers` | various             |
+| Missing from the live server | Added to the spec |
+| --- | --- |
+| The whole `clan` service, 12 requests and 5 events | 2026-02-13, PR #85 |
+| `user/report` | 2026-05-07, PR #138 |
+| `battle/ended` | 2026-05-24, PR #139 |
+| `matchmaking/checkAssets` | 2026-07-12, PR #146 |
+| `matchmaking/queueUpdate` | not dated |
+| Autohost `installEngine`, `kickPlayer`, `mutePlayer`, `sendCommand`, `specPlayers` | various |
 
 Clan has been in the spec for six months without a server implementation, which is the clearest signal that spec coverage is not the same as server coverage.
 
@@ -235,13 +215,13 @@ Tachyon authentication is OAuth 2.0 as profiled by RFC 8252, "OAuth 2.0 for Nati
 
 This is the most useful finding for us. The specification defines a "Generic Public Client" that servers should provide (`tachyon:docs/authorization.md` lines 54 to 68), and Teiserver creates it at setup time in `teiserver:lib/teiserver/tachyon/tasks/setup_apps.ex` lines 15 to 28.
 
-| Parameter                    | Value                                 |
-| ---------------------------- | ------------------------------------- |
-| `client_id`                  | `generic_lobby`                       |
-| `redirect_uris`              | `http://localhost/oauth2callback`     |
-| `token_endpoint_auth_method` | `none`                                |
-| `grant_types`                | `authorization_code`, `refresh_token` |
-| `scope`                      | `tachyon.lobby`                       |
+| Parameter | Value |
+| --- | --- |
+| `client_id` | `generic_lobby` |
+| `redirect_uris` | `http://localhost/oauth2callback` |
+| `token_endpoint_auth_method` | `none` |
+| `grant_types` | `authorization_code`, `refresh_token` |
+| `scope` | `tachyon.lobby` |
 
 Coilbox can use `client_id=generic_lobby` with no registration and no client secret. The specification recommends that official lobbies use a dedicated registration, and requires one for scopes beyond `tachyon.lobby`, but we only need `tachyon.lobby`. The reference client does the same, setting `OAUTH_CLIENT_ID = "generic_lobby"` in `bar-lobby:src/main/config/server.ts`.
 
@@ -251,11 +231,11 @@ The registered redirect URI has no port, and Teiserver deliberately ignores the 
 
 Teiserver's values, from `teiserver:lib/teiserver/o_auth.ex`.
 
-| Token              | Lifetime   |
-| ------------------ | ---------- |
-| Authorization code | 5 minutes  |
-| Access token       | 30 minutes |
-| Refresh token      | 100 years  |
+| Token | Lifetime |
+| --- | --- |
+| Authorization code | 5 minutes |
+| Access token | 30 minutes |
+| Refresh token | 100 years |
 
 The refresh token is effectively permanent. The code comment reads "there's no real recourse when the refresh token expires and it's quite annoying, so make it 'never' expire". So a user signs in through the browser once and stays signed in.
 

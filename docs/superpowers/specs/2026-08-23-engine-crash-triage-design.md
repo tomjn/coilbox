@@ -22,7 +22,7 @@ return (FileSystem::EnsurePathSepAtEnd(FileSystem::GetCwd()) + fileName);
 
 (`LogOutput.cpp:135-138`, with `fileName` set to `infolog.txt` in the constructor at `:125`.) `DataDirLocater::ChangeCwdToWriteDir` chdirs to the write dir before that happens (`DataDirLocater.cpp:491-498`), so the log follows the write dir.
 
-The write dir is not the one coilbox names. Coilbox sets `SPRING_DATADIR` and nothing else (`lib.rs:110`, `launch.rs:6-14` is always called with `write_dir: None`). `SPRING_DATADIR` is a LEVEL 3 data dir, added after the home dirs (`DataDirLocater.cpp:419-440`), `FindWriteableDataDir` takes the first writable entry (`:248-260`), and `IsWriteableDir` _creates_ a missing candidate rather than skipping it (`:238-246`). On unix `~/.config/spring` is added before `~/.spring` (`:317-321`), so it always wins.
+The write dir is not the one coilbox names. Coilbox sets `SPRING_DATADIR` and nothing else (`lib.rs:110`, `launch.rs:6-14` is always called with `write_dir: None`). `SPRING_DATADIR` is a LEVEL 3 data dir, added after the home dirs (`DataDirLocater.cpp:419-440`), `FindWriteableDataDir` takes the first writable entry (`:248-260`), and `IsWriteableDir` *creates* a missing candidate rather than skipping it (`:238-246`). On unix `~/.config/spring` is added before `~/.spring` (`:317-321`), so it always wins.
 
 The proof is on this machine. `~/.config/spring/infolog.txt` was written on 21 August. The copy inside the coilbox content root, `~/.spring/infolog.txt`, is from 4 August. Line 3 of the newer file says it outright:
 
@@ -32,18 +32,18 @@ The proof is on this machine. `~/.config/spring/infolog.txt` was written on 21 A
 
 ## Engine facts this is built on
 
-| Fact                                                                                                             | Source                                   |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `infolog.txt` is written to the process cwd                                                                      | `LogOutput.cpp:125`, `:135-138`          |
-| The engine chdirs to its write dir before logging                                                                | `DataDirLocater.cpp:491-498`             |
-| `SPRING_WRITEDIR` is LEVEL 1, ahead of everything                                                                | `DataDirLocater.cpp:400-409`             |
-| Unix home candidates are `$XDG_CONFIG_HOME/spring` then `~/.spring`, in that order                               | `DataDirLocater.cpp:317-321`             |
-| Windows home candidates are `Documents/My Games/Spring`, `Documents/Spring`, `%ProgramData%/Applications/Spring` | `DataDirLocater.cpp:292-316`             |
-| `SPRING_DATADIR` is LEVEL 3, behind the home dirs                                                                | `DataDirLocater.cpp:430-440`             |
-| A missing candidate dir is created, not skipped, so the first one always wins                                    | `DataDirLocater.cpp:238-246`             |
-| A log line's level prefix is written only above `Notice`, behind an optional `[Section]`                         | `DefaultFormatter.cpp:52-64`             |
-| The level names are `Debug`, `Info`, `Notice`, `Deprecated`, `Warning`, `Error`, `Fatal`                         | `LogUtil.c:8-20`                         |
-| The crash handler logs its stack trace at `Error` level                                                          | `Linux/CrashHandler.cpp:778`, `:785-787` |
+| Fact | Source |
+| --- | --- |
+| `infolog.txt` is written to the process cwd | `LogOutput.cpp:125`, `:135-138` |
+| The engine chdirs to its write dir before logging | `DataDirLocater.cpp:491-498` |
+| `SPRING_WRITEDIR` is LEVEL 1, ahead of everything | `DataDirLocater.cpp:400-409` |
+| Unix home candidates are `$XDG_CONFIG_HOME/spring` then `~/.spring`, in that order | `DataDirLocater.cpp:317-321` |
+| Windows home candidates are `Documents/My Games/Spring`, `Documents/Spring`, `%ProgramData%/Applications/Spring` | `DataDirLocater.cpp:292-316` |
+| `SPRING_DATADIR` is LEVEL 3, behind the home dirs | `DataDirLocater.cpp:430-440` |
+| A missing candidate dir is created, not skipped, so the first one always wins | `DataDirLocater.cpp:238-246` |
+| A log line's level prefix is written only above `Notice`, behind an optional `[Section]` | `DefaultFormatter.cpp:52-64` |
+| The level names are `Debug`, `Info`, `Notice`, `Deprecated`, `Warning`, `Error`, `Fatal` | `LogUtil.c:8-20` |
+| The crash handler logs its stack trace at `Error` level | `Linux/CrashHandler.cpp:778`, `:785-787` |
 
 That last pair is what makes highlighting cheap. A crash trace is already `Error:`-prefixed, so one line classifier covers both ordinary errors and the stack trace.
 
@@ -70,11 +70,11 @@ struct ExitOutcome { code: Option<i32>, signal: Option<i32> }
 
 The three states the frontend can now tell apart:
 
-| Result                                                   | Meaning                                                                            |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `{ exitCode: 0, signal: null }`                          | clean exit                                                                         |
-| `{ exitCode: null, signal: null }`                       | cancelled, because `play_cancel` took the child out of the registry (`lib.rs:136`) |
-| `{ signal: n }`, or `{ exitCode: n }` where n is nonzero | abnormal                                                                           |
+| Result | Meaning |
+| --- | --- |
+| `{ exitCode: 0, signal: null }` | clean exit |
+| `{ exitCode: null, signal: null }` | cancelled, because `play_cancel` took the child out of the registry (`lib.rs:136`) |
+| `{ signal: n }`, or `{ exitCode: n }` where n is nonzero | abnormal |
 
 ## Part 2: finding and reading the log
 

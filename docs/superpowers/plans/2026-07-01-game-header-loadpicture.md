@@ -19,7 +19,6 @@
 ## Task 1: Worker output struct `GameHeaderOutput`
 
 **Files:**
-
 - Modify: `crates/coilbox-unitsync-worker/src/model.rs` (add struct near `MinimapOutput`, ~line 125)
 
 - [ ] **Step 1: Add the struct**
@@ -56,7 +55,6 @@ git commit -m "feat(unitsync-worker): add GameHeaderOutput model"
 ## Task 2: Worker pure helpers + tests (candidate filter, pick, cache read/write)
 
 **Files:**
-
 - Modify: `crates/coilbox-unitsync-worker/src/archive.rs` (add helpers + inline `#[cfg(test)]` module)
 
 These helpers have no unitsync dependency, so they are unit-tested. Add them near the bottom of `archive.rs`, before the `emit_*` functions.
@@ -223,7 +221,6 @@ git commit -m "feat(unitsync-worker): add header cache + candidate helpers with 
 ## Task 3: Worker `game_header` resolver (unitsync path)
 
 **Files:**
-
 - Modify: `crates/coilbox-unitsync-worker/src/archive.rs` (add public `game_header` + `emit_game_header_error`; import the new model type)
 
 This is the unitsync-dependent orchestration; verified live in Task 13.
@@ -381,7 +378,6 @@ git commit -m "feat(unitsync-worker): resolve game header image with disk cache"
 ## Task 4: Worker CLI wiring (`--game-header`, `--checksum`)
 
 **Files:**
-
 - Modify: `crates/coilbox-unitsync-worker/src/main.rs` (Args struct, parse_args, dispatch)
 
 - [ ] **Step 1: Add fields to the `Args` struct**
@@ -461,7 +457,6 @@ git commit -m "feat(unitsync-worker): add --game-header CLI mode"
 ## Task 5: Plugin arg-builder `build_game_header_args`
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-unitsync/src/sidecar.rs` (add builder; follow `build_minimap_args`)
 
 - [ ] **Step 1: Read the existing builder for the exact style**
@@ -518,7 +513,6 @@ git commit -m "feat(unitsync-plugin): add game-header sidecar arg builder"
 ## Task 6: Plugin command `unitsync_game_header` + ACL
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-unitsync/src/lib.rs` (import builder, add `header_cache_dir`, add command, register it)
 - Modify: `crates/tauri-plugin-coilbox-unitsync/build.rs` (add to `COMMANDS`)
 - Modify: `crates/tauri-plugin-coilbox-unitsync/permissions/default.toml` (add `allow-` line)
@@ -639,7 +633,6 @@ git commit -m "style: cargo fmt" || echo "nothing to format"
 ## Task 8: Frontend binding `unitsyncGameHeader`
 
 **Files:**
-
 - Modify: `src/content/bindings.ts` (add `GameHeaderResult` + command after `unitsyncArchiveFile`, ~line 502)
 
 - [ ] **Step 1: Add the type and command**
@@ -687,7 +680,6 @@ git commit -m "feat(content): add unitsyncGameHeader binding"
 ## Task 9: Frontend hook `useGameHeaderImage`
 
 **Files:**
-
 - Modify: `src/content/config.ts` (import the new binding/type; add hook after `useUnitsyncArchiveFile`, ~line 560)
 
 - [ ] **Step 1: Extend the imports**
@@ -768,7 +760,6 @@ git commit -m "feat(content): add useGameHeaderImage hook with session cache"
 ## Task 10: `GameHeader` component
 
 **Files:**
-
 - Create: `src/content/pages/components/GameHeader.tsx`
 
 The banner is always rendered (gradient placeholder base + optional art on top), with the back-link, title, version and Play button overlaid.
@@ -912,7 +903,6 @@ git commit -m "feat(content): add GameHeader hero banner component"
 ## Task 11: Integrate `GameHeader` into `GameDetailPage`
 
 **Files:**
-
 - Modify: `src/content/pages/GameDetailPage.tsx`
 
 Replace the plain-text `<header>` block with `<GameHeader>`, keeping `shortname`/`checksum`/`description` below the banner. The banner overlays the back-link, title, version and Play button, so those move out of the old header.
@@ -1049,5 +1039,4 @@ Run: `bun tauri dev` (or restart via the Tauri MCP `restart_app`). Expected: app
 - **Spec coverage:** loadpicture-first + folder-random-fallback (Task 3), gradient placeholder (Task 10), 192px full-bleed banner with overlaid back-link/title/version/Play (Tasks 10-11), worker-owned disk cache keyed by checksum with `.dataurl`/`.none` (Tasks 2-3), plugin command + ACL (Tasks 5-6), shared reusable hook (Task 9), build-on-`origin/main` baseline (branch already cut), live verification + screenshots (Task 13). Eviction is explicitly deferred in the spec and noted at handoff.
 - **Type consistency:** `GameHeaderOutput { data_url: Option<String>, errors }` (Rust) ↔ `GameHeaderResult { dataUrl?, errors }` (TS, via `rename_all = "camelCase"`); command name `unitsync_game_header` consistent across worker CLI (`--game-header`), `build_game_header_args`, plugin command, `build.rs`, `default.toml`, and the TS binding `"unitsync_game_header"`; `useGameHeaderImage(enginePath, dataDir, archive, checksum, loadpicture)` signature matches its call site in `GameHeader.tsx`.
 - **Placeholder scan:** none — every code step contains complete code.
-```
 ```

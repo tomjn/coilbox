@@ -10,28 +10,28 @@ This page is for whoever works on the player or writes something that talks to i
 
 The player holds a time `t`, a frame of the track that can be a fraction. On every simulation frame it moves `t` by direction times speed and makes the world the track at `t`. It simulates nothing, so `t` can jump and run backwards. A seek that needs many units made or removed is done over several frames, and the player says when it is done ([A seek over frames](#a-seek-over-frames)).
 
-| File                                                                                                                                                                                                                                       | What it is                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `luarules/gadgets/coilbox_rewind_player.lua`                                                                                                                                                                                               | the gadget: opens the track, hands the engine's call-ins to the player and times a frame's work                                      |
-| `luarules/gadgets/!coilbox_rewind_guard.lua`                                                                                                                                                                                               | stops the base game killing a team or ending the match                                                                               |
-| `luarules/rewind_player/coilbox_player.lua`                                                                                                                                                                                                | the player: the clock, the list of stages, the published state                                                                       |
-| `luarules/rewind_player/coilbox_player_clock.lua`                                                                                                                                                                                          | the time and the messages that change it. It touches nothing in the engine                                                           |
-| `luarules/rewind_player/coilbox_player_engine.lua`                                                                                                                                                                                         | the table of engine calls the player needs, and the check of it ([Engine calls](#engine-calls))                                      |
-| `luarules/rewind_player/coilbox_player_terrain.lua`, `coilbox_player_features.lua`, `coilbox_player_units.lua`, `coilbox_player_aim.lua`, `coilbox_player_animation.lua`, `coilbox_player_projectiles.lua`, `coilbox_player_resources.lua` | the seven stages                                                                                                                     |
-| `luarules/rewind_player/coilbox_player_rotation.lua`                                                                                                                                                                                       | a track's rotation as the pitch, yaw and roll the engine takes                                                                       |
-| `luarules/rewind_player/coilbox_player_adapter.lua`                                                                                                                                                                                        | reads the game's adapter, and guards its hooks                                                                                       |
-| `luarules/rewind_player/coilbox_log.lua`                                                                                                                                                                                                   | the playback's own log file, which every line of the player, the timeline and the ghosts goes to ([The log file](#the-log-file))     |
-| `luarules/rewind_player/coilbox_player_view.lua`                                                                                                                                                                                           | works out where the viewer looks, for the unsynced half of the gadget to send ([Which units first](#which-units-first))              |
-| `luarules/rewind_player/coilbox_player_arrival.lua`                                                                                                                                                                                        | draws the effect where a unit arrives, in the unsynced half of the gadget ([The arrival effect](#the-arrival-effect))                |
-| `luarules/rewind_player/coilbox_player_stream.lua`                                                                                                                                                                                         | draws a builder's stream of build particles, in the unsynced half of the gadget ([Build particles](#build-particles))                |
-| `luaui/widgets/coilbox_rewind_timeline.lua`                                                                                                                                                                                                | the timeline widget: the engine's call-ins for drawing, keys and the pointer                                                         |
-| `luaui/rewind_timeline/coilbox_timeline.lua`                                                                                                                                                                                               | the timeline: where everything is, what a key or a press sends, and the drawing. It takes the engine as a table, so the tests run it |
-| `luaui/rewind_timeline/coilbox_timeline_engine.lua`                                                                                                                                                                                        | the widget's own table of engine calls, in the same shape                                                                            |
-| `luaui/widgets/coilbox_rewind_ghosts.lua`                                                                                                                                                                                                  | the ghosts widget: the call-ins, and finding the track and the adapter                                                               |
-| `luaui/rewind_ghosts/coilbox_ghosts.lua`                                                                                                                                                                                                   | the ghosts: which buildings are queued at a time, and the drawing. It takes the engine as a table, so the tests run it               |
-| `luaui/rewind_ghosts/coilbox_ghosts_engine.lua`                                                                                                                                                                                            | the ghosts widget's own table of engine calls                                                                                        |
-| `luaui/widgets/!coilbox_rewind_match_time.lua`                                                                                                                                                                                             | gives the widgets an adapter names the match's time, as its file runs, and is no widget ([The match's time](#the-matchs-time))       |
-| `luaui/rewind_match_time/coilbox_match_time.lua`, `coilbox_match_time_engine.lua`                                                                                                                                                          | the wrap of the engine's frame calls, and its table of engine calls                                                                  |
+| File | What it is |
+| --- | --- |
+| `luarules/gadgets/coilbox_rewind_player.lua` | the gadget: opens the track, hands the engine's call-ins to the player and times a frame's work |
+| `luarules/gadgets/!coilbox_rewind_guard.lua` | stops the base game killing a team or ending the match |
+| `luarules/rewind_player/coilbox_player.lua` | the player: the clock, the list of stages, the published state |
+| `luarules/rewind_player/coilbox_player_clock.lua` | the time and the messages that change it. It touches nothing in the engine |
+| `luarules/rewind_player/coilbox_player_engine.lua` | the table of engine calls the player needs, and the check of it ([Engine calls](#engine-calls)) |
+| `luarules/rewind_player/coilbox_player_terrain.lua`, `coilbox_player_features.lua`, `coilbox_player_units.lua`, `coilbox_player_aim.lua`, `coilbox_player_animation.lua`, `coilbox_player_projectiles.lua`, `coilbox_player_resources.lua` | the seven stages |
+| `luarules/rewind_player/coilbox_player_rotation.lua` | a track's rotation as the pitch, yaw and roll the engine takes |
+| `luarules/rewind_player/coilbox_player_adapter.lua` | reads the game's adapter, and guards its hooks |
+| `luarules/rewind_player/coilbox_log.lua` | the playback's own log file, which every line of the player, the timeline and the ghosts goes to ([The log file](#the-log-file)) |
+| `luarules/rewind_player/coilbox_player_view.lua` | works out where the viewer looks, for the unsynced half of the gadget to send ([Which units first](#which-units-first)) |
+| `luarules/rewind_player/coilbox_player_arrival.lua` | draws the effect where a unit arrives, in the unsynced half of the gadget ([The arrival effect](#the-arrival-effect)) |
+| `luarules/rewind_player/coilbox_player_stream.lua` | draws a builder's stream of build particles, in the unsynced half of the gadget ([Build particles](#build-particles)) |
+| `luaui/widgets/coilbox_rewind_timeline.lua` | the timeline widget: the engine's call-ins for drawing, keys and the pointer |
+| `luaui/rewind_timeline/coilbox_timeline.lua` | the timeline: where everything is, what a key or a press sends, and the drawing. It takes the engine as a table, so the tests run it |
+| `luaui/rewind_timeline/coilbox_timeline_engine.lua` | the widget's own table of engine calls, in the same shape |
+| `luaui/widgets/coilbox_rewind_ghosts.lua` | the ghosts widget: the call-ins, and finding the track and the adapter |
+| `luaui/rewind_ghosts/coilbox_ghosts.lua` | the ghosts: which buildings are queued at a time, and the drawing. It takes the engine as a table, so the tests run it |
+| `luaui/rewind_ghosts/coilbox_ghosts_engine.lua` | the ghosts widget's own table of engine calls |
+| `luaui/widgets/!coilbox_rewind_match_time.lua` | gives the widgets an adapter names the match's time, as its file runs, and is no widget ([The match's time](#the-matchs-time)) |
+| `luaui/rewind_match_time/coilbox_match_time.lua`, `coilbox_match_time_engine.lua` | the wrap of the engine's frame calls, and its table of engine calls |
 
 It runs in synced Lua, because creating a unit is synced. It moves only on simulation frames, and a paused engine runs none. So the player's own pause is what holds `t`, and the engine has to be left running for a seek to show. A game can still pause the engine or change its speed, with a key or a chat command, and the gadget hands that to the player ([The engine's own pause and speed](#the-engines-own-pause-and-speed)).
 
@@ -91,17 +91,17 @@ The war tint of the weather widget is the one part that is not the match's. It c
 
 Game rules parameters, which any widget reads with `Spring.GetGameRulesParam(name)`. All are numbers. The names are also `Player.PARAMS` in `coilbox_player.lua`.
 
-| Parameter                          | Value                                                                                                                             |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `coilbox_rewind_frame`             | the time `t`, as a frame of the track. It can be a fraction                                                                       |
-| `coilbox_rewind_playing`           | 1 while playing, 0 while paused                                                                                                   |
-| `coilbox_rewind_direction`         | 1 for forward, -1 for backward                                                                                                    |
-| `coilbox_rewind_speed`             | frames of the track for each simulation frame: 0.5, 1, 2, 4, 8, 16 or 32                                                          |
-| `coilbox_rewind_first_frame`       | the track's first frame                                                                                                           |
-| `coilbox_rewind_last_frame`        | the track's last frame                                                                                                            |
-| `coilbox_rewind_frames_per_second` | simulation frames in a second of the match, 30                                                                                    |
-| `coilbox_rewind_settled`           | 1 when the world is the track at `coilbox_rewind_frame`, 0 from a seek until it is. See [A seek over frames](#a-seek-over-frames) |
-| `coilbox_rewind_hidden`            | how many bursts of held shots the player has hidden since it started. See [Hidden bursts](#hidden-bursts)                         |
+| Parameter | Value |
+| --- | --- |
+| `coilbox_rewind_frame` | the time `t`, as a frame of the track. It can be a fraction |
+| `coilbox_rewind_playing` | 1 while playing, 0 while paused |
+| `coilbox_rewind_direction` | 1 for forward, -1 for backward |
+| `coilbox_rewind_speed` | frames of the track for each simulation frame: 0.5, 1, 2, 4, 8, 16 or 32 |
+| `coilbox_rewind_first_frame` | the track's first frame |
+| `coilbox_rewind_last_frame` | the track's last frame |
+| `coilbox_rewind_frames_per_second` | simulation frames in a second of the match, 30 |
+| `coilbox_rewind_settled` | 1 when the world is the track at `coilbox_rewind_frame`, 0 from a seek until it is. See [A seek over frames](#a-seek-over-frames) |
+| `coilbox_rewind_hidden` | how many bursts of held shots the player has hidden since it started. See [Hidden bursts](#hidden-bursts) |
 
 A parameter is set when the player is made, before the first frame, and again whenever its value changes. A message changes them as it arrives, so a widget sees a seek's frame before the world has moved to it. The world moves on the next simulation frame, and for a seek that needs a lot made or removed, on several. `coilbox_rewind_settled` is 0 from the seek's message until the last of them.
 
@@ -118,31 +118,31 @@ Spring.SendLuaRulesMsg("coilbox_rewind:speed 0.5")
 Spring.SendLuaRulesMsg("coilbox_rewind:toggle")
 ```
 
-| Command            | Argument                                  | Does                                                                                                                                                                       |
-| ------------------ | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `seek`             | a frame                                   | jumps to the frame, held inside the track. Play goes on, or stays paused                                                                                                   |
-| `step`             | a number of frames, which can be negative | jumps by that many frames. Play goes on, or stays paused                                                                                                                   |
-| `play`             | nothing, or `1` or `-1`                   | plays, in the direction given or the way it last played. At the end it would play into, it starts from the other end                                                       |
-| `pause`            |                                           | pauses                                                                                                                                                                     |
-| `toggle`           |                                           | pauses a playing clock and plays a paused one                                                                                                                              |
-| `reverse`          |                                           | plays the other way, starting if it was paused                                                                                                                             |
-| `direction`        | `1` or `-1`                               | sets the direction and leaves playing or paused as it was                                                                                                                  |
-| `speed`            | `0.5`, `1`, `2`, `4`, `8`, `16` or `32`   | sets the speed                                                                                                                                                             |
-| `faster`, `slower` |                                           | the next speed up or down the list, stopping at its ends                                                                                                                   |
-| `drag`             | `1` or `0`                                | says the timeline's knob is being dragged, or has been let go. It moves nothing. While a drag lasts no arrival effect is shown ([The arrival effect](#the-arrival-effect)) |
+| Command | Argument | Does |
+| --- | --- | --- |
+| `seek` | a frame | jumps to the frame, held inside the track. Play goes on, or stays paused |
+| `step` | a number of frames, which can be negative | jumps by that many frames. Play goes on, or stays paused |
+| `play` | nothing, or `1` or `-1` | plays, in the direction given or the way it last played. At the end it would play into, it starts from the other end |
+| `pause` | | pauses |
+| `toggle` | | pauses a playing clock and plays a paused one |
+| `reverse` | | plays the other way, starting if it was paused |
+| `direction` | `1` or `-1` | sets the direction and leaves playing or paused as it was |
+| `speed` | `0.5`, `1`, `2`, `4`, `8`, `16` or `32` | sets the speed |
+| `faster`, `slower` | | the next speed up or down the list, stopping at its ends |
+| `drag` | `1` or `0` | says the timeline's knob is being dragged, or has been let go. It moves nothing. While a drag lasts no arrival effect is shown ([The arrival effect](#the-arrival-effect)) |
 
 Every row of the replay page's key table (`src/content/replayMapView/timelineKeys.ts`) is one message:
 
-| Key                             | Message                                                                                 |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| Space                           | `toggle`                                                                                |
-| R                               | `reverse`                                                                               |
-| Left, Right                     | `step -30`, `step 30`, which is one second of `coilbox_rewind_frames_per_second` frames |
-| Shift and Left, Shift and Right | `step -300`, `step 300`                                                                 |
-| Comma, Full stop                | `step -1`, `step 1`                                                                     |
-| Home, End                       | `seek` with `coilbox_rewind_first_frame`, `seek` with `coilbox_rewind_last_frame`       |
-| `[`, `]`                        | `seek` with the mark's frame. The player knows nothing of marks                         |
-| Minus, Plus                     | `slower`, `faster`                                                                      |
+| Key | Message |
+| --- | --- |
+| Space | `toggle` |
+| R | `reverse` |
+| Left, Right | `step -30`, `step 30`, which is one second of `coilbox_rewind_frames_per_second` frames |
+| Shift and Left, Shift and Right | `step -300`, `step 300` |
+| Comma, Full stop | `step -1`, `step 1` |
+| Home, End | `seek` with `coilbox_rewind_first_frame`, `seek` with `coilbox_rewind_last_frame` |
+| `[`, `]` | `seek` with the mark's frame. The player knows nothing of marks |
+| Minus, Plus | `slower`, `faster` |
 
 The gadget's own unsynced half sends one more, `coilbox_rewind_budget:` and three whole numbers, the most units a frame may make, the most it may remove and the most corners of the ground it may set for a seek. Two numbers leave the ground's budget as it was. It is not for a widget. [How many a frame](#how-many-a-frame) has what sets it. It sends a second of its own, `coilbox_rewind_view:`, which says where the viewer looks. [Which units first](#which-units-first) has that one.
 
@@ -154,10 +154,10 @@ A unit that dies while playing forward at 0.5x, 1x or 2x dies with the game's ow
 
 The start script can carry two, which `Player.OPTIONS` also names. Passing them is issue #3809's.
 
-| Key                           | Value                                                                            |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| `coilbox_rewind_start_frame`  | the frame to open on, held inside the track. Without it, the track's first frame |
-| `coilbox_rewind_start_paused` | `1` to open paused. Without it, playing                                          |
+| Key | Value |
+| --- | --- |
+| `coilbox_rewind_start_frame` | the frame to open on, held inside the track. Without it, the track's first frame |
+| `coilbox_rewind_start_paused` | `1` to open paused. Without it, playing |
 
 ### The timeline
 
@@ -173,18 +173,18 @@ From the left: play the other way, play or pause, slower, the speed, faster, the
 
 The keys are the replay page's (`src/content/replayMapView/timelineKeys.ts`). `M.ACTIONS` in `coilbox_timeline.lua` is the same table for the engine.
 
-| Key                             | Does                                                                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Space                           | Play or pause                                                                                                             |
-| R                               | Play the other way                                                                                                        |
-| Left, Right                     | Back or forward 1 second                                                                                                  |
-| Shift and Left, Shift and Right | Back or forward 10 seconds                                                                                                |
-| Comma, Full stop                | Back or forward one frame                                                                                                 |
-| Home, End                       | Go to the start or the end                                                                                                |
-| `[`, `]`                        | Go to the previous or the next mark                                                                                       |
-| Minus                           | Slower                                                                                                                    |
-| Equals or Plus                  | Faster                                                                                                                    |
-| G                               | Show or hide the queued building ghosts. Not on the replay page, and left to the game when the ghosts widget is not there |
+| Key | Does |
+| --- | --- |
+| Space | Play or pause |
+| R | Play the other way |
+| Left, Right | Back or forward 1 second |
+| Shift and Left, Shift and Right | Back or forward 10 seconds |
+| Comma, Full stop | Back or forward one frame |
+| Home, End | Go to the start or the end |
+| `[`, `]` | Go to the previous or the next mark |
+| Minus | Slower |
+| Equals or Plus | Faster |
+| G | Show or hide the queued building ghosts. Not on the replay page, and left to the game when the ghosts widget is not there |
 
 - A key held with Ctrl, Alt or Meta is never taken.
 - A held key repeats a step and a change of speed. It does not repeat play, pause or reverse.
@@ -225,10 +225,10 @@ When the centred panel would begin less than a margin from that edge, the timeli
 
 Seen in a window on engine `2026.09.01` and Splinter Faction 0.1.96, on 3 November 2026, in a playback of the fixture match paused at track frame 330 with one unit selected. The game's tooltip panel and the timeline's left edge, in pixels from the left of the window:
 
-| Window       | Tooltip panel | Timeline before                                  | Timeline after |
-| ------------ | ------------- | ------------------------------------------------ | -------------- |
-| 1472 by 900  | 259 to 505    | 470, over the panel and the play backward button | 518            |
-| 1920 by 1080 | 338 to 658    | 640, over the panel by 18                        | 674            |
+| Window | Tooltip panel | Timeline before | Timeline after |
+| --- | --- | --- | --- |
+| 1472 by 900 | 259 to 505 | 470, over the panel and the play backward button | 518 |
+| 1920 by 1080 | 338 to 658 | 640, over the panel by 18 | 674 |
 
 The panel's edges are what the game's layout widget reported. The timeline's left edge is where the widget said the pointer would be over it. Other window sizes were not run.
 
@@ -294,10 +294,10 @@ A facing of 0 is south, 1 east, 2 north and 3 west, and the shape is turned 90 d
 
 In a window on Splinter Faction 0.1.89 and engine `2026.07.01-102-g6e5c5a0`, the whole match paused at frames 4,695, 5,460 and 7,905, each queued building drew as its shape in the team's colour over its outline. Two were checked against the building that later stood there:
 
-| Queued                                            | Facing | Ghost's height | Built unit's height                           | Built unit's facing |
-| ------------------------------------------------- | ------ | -------------- | --------------------------------------------- | ------------------- |
-| `fissionpowerplant` at 728, 8104, frame 5,460     | 2      | 172.15         | 172.13 at frame 6,300                         | 2                   |
-| `fedmetalextractor_up1` at 992, 9248, frame 7,905 | 0      | 167.87         | 167.75 at frame 9,000, standing at 1000, 9256 | 0                   |
+| Queued | Facing | Ghost's height | Built unit's height | Built unit's facing |
+| --- | --- | --- | --- | --- |
+| `fissionpowerplant` at 728, 8104, frame 5,460 | 2 | 172.15 | 172.13 at frame 6,300 | 2 |
+| `fedmetalextractor_up1` at 992, 9248, frame 7,905 | 0 | 167.87 | 167.75 at frame 9,000, standing at 1000, 9256 | 0 |
 
 The ground at those two places was 172.16 and 168.03. The pictures are in `docs/reports/milestone-80-gallery/` from 110, which is gitignored.
 
@@ -371,37 +371,37 @@ A row names the calls (`calls`), the feature that hangs on them (`feature`), how
 - A row that is `required` with a call missing stops playback. The gadget does nothing else: no player is made, damage is left alone, wrecks are left to the engine and no message is taken. It logs `COILBOX_REWIND_PLAYER cannot play: this engine has no Spring.CreateUnit. It is needed for creating and placing units. Engine 105.0 and later have it`, one line for each row.
 - `how` is `presence` when having the calls is the whole check. It is `behaviour` for a call that exists on every engine read and acts differently on some. A presence check cannot tell those apart, so the row says where the player checks what the call did, and the player checks it where it already uses the call.
 
-| Row                       | Calls                                                                                                                                                                                                                                                    | Required | Without it                                                                                                                                                                      | In the note                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `track`                   | `VFS.UnpackU8`, `UnpackU16`, `UnpackS16`, `UnpackU32`, `UnpackS32`, `UnpackF32`, `VFS.ZlibDecompress`, `VFS.LoadFile`                                                                                                                                    | yes      | no playback                                                                                                                                                                     | the engine to use                                           |
-| `world`                   | `Spring.GetModOptions`, `GetGaiaTeamID`, `GetTeamList`, `GetAllyTeamList`, `SetGameRulesParam`                                                                                                                                                           | yes      | no playback                                                                                                                                                                     | the engine to use                                           |
-| `units`                   | `Spring.CreateUnit`, `DestroyUnit`, `ValidUnitID`, `GetUnitIsDead`, `GetAllUnits`, `GetUnitHealth`, `SetUnitHealth`, `SetUnitMaxHealth`, `Spring.MoveCtrl.Enable`, `SetPosition`, `SetRotation`, `Game.constructionDecay`, `Game.constructionDecaySpeed` | yes      | no playback                                                                                                                                                                     | the engine to use                                           |
-| `aimPoses` (behaviour)    | `Spring.UnitScript.CallAsUnit`, `Turn`, `Move`, `Spring.GetUnitScriptNames`                                                                                                                                                                              | no       | units hold the pose their own script gives them                                                                                                                                 | unit aiming                                                 |
-| `unitScripts` (behaviour) | `Spring.UnitScript.CreateScript`, `Spring.CallCOBScript`, `Spring.GetCOBScriptID`, `Spring.GetUnitPosition`                                                                                                                                              | no       | units slide with their legs and wheels still, and a builder's script is not told that it builds                                                                                 | walking and building animation                              |
-| `unitSpeed`               | `Spring.MoveCtrl.SetExtrapolate`, `Spring.MoveCtrl.SetVelocity`                                                                                                                                                                                          | no       | a unit's speed reads as nothing                                                                                                                                                 | nothing                                                     |
-| `walkPieces`              | `Spring.UnitScript.IsInTurn`, `IsInMove`                                                                                                                                                                                                                 | no       | a posed piece a walk turns follows the track, out of step with the rest of the walk                                                                                             | nothing                                                     |
-| `builderWork`             | `Spring.SetUnitRulesParam`, `CMD.REPAIR`, `RECLAIM`, `RESURRECT`, `CAPTURE`, `RESTORE`, `Game.maxUnits`                                                                                                                                                  | no       | the unit rules parameters of a builder's work are not set                                                                                                                       | nothing                                                     |
-| `nanoPieces`              | `Spring.SetUnitNanoPieces`, `GetUnitNanoPieces`, `GetUnitScriptPiece`                                                                                                                                                                                    | no       | a builder whose script gives no nano pieces of its own has none, so it shows no build stream                                                                                    | nothing                                                     |
-| `frameEnd` (behaviour)    | `Script.UpdateCallIn`                                                                                                                                                                                                                                    | no       | in a game whose gadget handler does not pass `GameFramePost` on, the player cannot install it, and falls back as on an engine without the call                                  | nothing                                                     |
-| `terrain`                 | `Spring.SetHeightMapFunc`, `SetHeightMap`, `Game.squareSize`                                                                                                                                                                                             | no       | the terrain stage does nothing                                                                                                                                                  | ground changes                                              |
-| `terrainOrigin`           | `Spring.GetGroundOrigHeight`                                                                                                                                                                                                                             | no       | a corner before its first change takes the track's height for it, which is in position steps and can be half a step from the map's own                                          | nothing                                                     |
-| `features`                | `Spring.CreateFeature`, `DestroyFeature`, `ValidFeatureID`, `GetAllFeatures`                                                                                                                                                                             | no       | the features stage does nothing                                                                                                                                                 | wrecks and rocks                                            |
-| `featureTurn`             | `Spring.SetFeatureRotation`                                                                                                                                                                                                                              | no       | features are not turned                                                                                                                                                         | feature turns                                               |
-| `sight`                   | `Spring.SetGlobalLos`                                                                                                                                                                                                                                    | no       | the fog of war stays                                                                                                                                                            | full sight                                                  |
-| `holdFire`                | `Spring.SetUnitUseWeapons`                                                                                                                                                                                                                               | no       | units may fire. They do no damage                                                                                                                                               | holding fire                                                |
-| `onOff`                   | `Spring.GetUnitIsActive`, `Spring.GiveOrderToUnit`, `CMD.ONOFF`                                                                                                                                                                                          | no       | units keep the state they were made in                                                                                                                                          | unit on and off                                             |
-| `rebuild` (behaviour)     | `Spring.GetUnitIsStunned`                                                                                                                                                                                                                                | no       | a building seeked back to its construction can show as finished                                                                                                                 | construction after a seek                                   |
-| `shots`                   | `Spring.SpawnProjectile`, `SetProjectileMoveControl`, `SetProjectileDamages`, `SetProjectilePosition`, `SetProjectileVelocity`, `GetProjectileTimeToLive`, `GetProjectileDirection`, `DeleteProjectile`, `GetGroundHeight`, `Game.armorTypes`            | no       | the projectiles stage does nothing                                                                                                                                              | shots                                                       |
-| `shotHandover`            | `Spring.SetProjectileTimeToLive`, from `2025.03.9`                                                                                                                                                                                                       | no       | `Projectiles:release` keeps the shot under move control for the engine's one look                                                                                               | nothing                                                     |
-| `hiddenBursts`            | `Script.SetWatchExplosion`                                                                                                                                                                                                                               | no       | a held shot the engine ends shows its burst                                                                                                                                     | hiding the burst of a shot the engine ends while it is held |
-| `sound`                   | `Spring.PlaySoundFile`, `Game.gameSpeed`                                                                                                                                                                                                                 | no       | weapons fire without a sound                                                                                                                                                    | nothing                                                     |
-| `resources`               | `Spring.SetTeamResource`, `SetTeamShareLevel`                                                                                                                                                                                                            | no       | what each team holds, its storage and its share level are the playback's own                                                                                                    | team resources                                              |
-| `resourceRates`           | `Spring.GetGameFrame`, `GetTeamResources`, `GetTeamInfo`, `AddTeamResource`, `UseTeamResource`                                                                                                                                                           | no       | each team's income, expense and pull are the playback's own                                                                                                                     | team income and expense                                     |
-| `resourceShares`          | `Spring.ShareTeamResource`                                                                                                                                                                                                                               | no       | what each team sent and received reads as the playback's own, which is none                                                                                                     | team sent and received                                      |
-| `resourceExcess`          | `Spring.AddTeamResourceExcessStats`, from `2026.07.01`                                                                                                                                                                                                   | no       | what a team wasted reads as the playback's own                                                                                                                                  | nothing                                                     |
-| `teamParams`              | `Spring.SetTeamRulesParam`                                                                                                                                                                                                                               | no       | the team rules parameters an adapter names are the playback's own                                                                                                               | the game's own team numbers                                 |
-| `workTiming`              | `SendToUnsynced`                                                                                                                                                                                                                                         | no       | the slow frame line is not logged, a seek is shown in one frame because no budget is worked out, units are made in the order of the track's list and there is no arrival effect | nothing                                                     |
-| `adapter`                 | `VFS.FileExists`                                                                                                                                                                                                                                         | no       | no adapter is read                                                                                                                                                              | the game adapter                                            |
+| Row | Calls | Required | Without it | In the note |
+| --- | --- | --- | --- | --- |
+| `track` | `VFS.UnpackU8`, `UnpackU16`, `UnpackS16`, `UnpackU32`, `UnpackS32`, `UnpackF32`, `VFS.ZlibDecompress`, `VFS.LoadFile` | yes | no playback | the engine to use |
+| `world` | `Spring.GetModOptions`, `GetGaiaTeamID`, `GetTeamList`, `GetAllyTeamList`, `SetGameRulesParam` | yes | no playback | the engine to use |
+| `units` | `Spring.CreateUnit`, `DestroyUnit`, `ValidUnitID`, `GetUnitIsDead`, `GetAllUnits`, `GetUnitHealth`, `SetUnitHealth`, `SetUnitMaxHealth`, `Spring.MoveCtrl.Enable`, `SetPosition`, `SetRotation`, `Game.constructionDecay`, `Game.constructionDecaySpeed` | yes | no playback | the engine to use |
+| `aimPoses` (behaviour) | `Spring.UnitScript.CallAsUnit`, `Turn`, `Move`, `Spring.GetUnitScriptNames` | no | units hold the pose their own script gives them | unit aiming |
+| `unitScripts` (behaviour) | `Spring.UnitScript.CreateScript`, `Spring.CallCOBScript`, `Spring.GetCOBScriptID`, `Spring.GetUnitPosition` | no | units slide with their legs and wheels still, and a builder's script is not told that it builds | walking and building animation |
+| `unitSpeed` | `Spring.MoveCtrl.SetExtrapolate`, `Spring.MoveCtrl.SetVelocity` | no | a unit's speed reads as nothing | nothing |
+| `walkPieces` | `Spring.UnitScript.IsInTurn`, `IsInMove` | no | a posed piece a walk turns follows the track, out of step with the rest of the walk | nothing |
+| `builderWork` | `Spring.SetUnitRulesParam`, `CMD.REPAIR`, `RECLAIM`, `RESURRECT`, `CAPTURE`, `RESTORE`, `Game.maxUnits` | no | the unit rules parameters of a builder's work are not set | nothing |
+| `nanoPieces` | `Spring.SetUnitNanoPieces`, `GetUnitNanoPieces`, `GetUnitScriptPiece` | no | a builder whose script gives no nano pieces of its own has none, so it shows no build stream | nothing |
+| `frameEnd` (behaviour) | `Script.UpdateCallIn` | no | in a game whose gadget handler does not pass `GameFramePost` on, the player cannot install it, and falls back as on an engine without the call | nothing |
+| `terrain` | `Spring.SetHeightMapFunc`, `SetHeightMap`, `Game.squareSize` | no | the terrain stage does nothing | ground changes |
+| `terrainOrigin` | `Spring.GetGroundOrigHeight` | no | a corner before its first change takes the track's height for it, which is in position steps and can be half a step from the map's own | nothing |
+| `features` | `Spring.CreateFeature`, `DestroyFeature`, `ValidFeatureID`, `GetAllFeatures` | no | the features stage does nothing | wrecks and rocks |
+| `featureTurn` | `Spring.SetFeatureRotation` | no | features are not turned | feature turns |
+| `sight` | `Spring.SetGlobalLos` | no | the fog of war stays | full sight |
+| `holdFire` | `Spring.SetUnitUseWeapons` | no | units may fire. They do no damage | holding fire |
+| `onOff` | `Spring.GetUnitIsActive`, `Spring.GiveOrderToUnit`, `CMD.ONOFF` | no | units keep the state they were made in | unit on and off |
+| `rebuild` (behaviour) | `Spring.GetUnitIsStunned` | no | a building seeked back to its construction can show as finished | construction after a seek |
+| `shots` | `Spring.SpawnProjectile`, `SetProjectileMoveControl`, `SetProjectileDamages`, `SetProjectilePosition`, `SetProjectileVelocity`, `GetProjectileTimeToLive`, `GetProjectileDirection`, `DeleteProjectile`, `GetGroundHeight`, `Game.armorTypes` | no | the projectiles stage does nothing | shots |
+| `shotHandover` | `Spring.SetProjectileTimeToLive`, from `2025.03.9` | no | `Projectiles:release` keeps the shot under move control for the engine's one look | nothing |
+| `hiddenBursts` | `Script.SetWatchExplosion` | no | a held shot the engine ends shows its burst | hiding the burst of a shot the engine ends while it is held |
+| `sound` | `Spring.PlaySoundFile`, `Game.gameSpeed` | no | weapons fire without a sound | nothing |
+| `resources` | `Spring.SetTeamResource`, `SetTeamShareLevel` | no | what each team holds, its storage and its share level are the playback's own | team resources |
+| `resourceRates` | `Spring.GetGameFrame`, `GetTeamResources`, `GetTeamInfo`, `AddTeamResource`, `UseTeamResource` | no | each team's income, expense and pull are the playback's own | team income and expense |
+| `resourceShares` | `Spring.ShareTeamResource` | no | what each team sent and received reads as the playback's own, which is none | team sent and received |
+| `resourceExcess` | `Spring.AddTeamResourceExcessStats`, from `2026.07.01` | no | what a team wasted reads as the playback's own | nothing |
+| `teamParams` | `Spring.SetTeamRulesParam` | no | the team rules parameters an adapter names are the playback's own | the game's own team numbers |
+| `workTiming` | `SendToUnsynced` | no | the slow frame line is not logged, a seek is shown in one frame because no budget is worked out, units are made in the order of the track's list and there is no arrival effect | nothing |
+| `adapter` | `VFS.FileExists` | no | no adapter is read | the game adapter |
 
 Every row has `since = "105.0"` except `shotHandover` and `resourceExcess`. The five rows of the resources stage were read at `105.0`, `105.1.1`, `2025.01.6`, `2025.03.9` and `2026.07.04`, and `Spring.AddTeamResourceExcessStats` at every tag of 2025 and 2026, of which `2026.07.01` is the first that registers it. That is the oldest tag read, not a claim about an older engine. `105.0`, `105.1.1`, `2025.01.6` and `2026.07.04` were read for this table in `rts/Lua` of `~/dev/RecoilEngine`, and the spike on issue #3791 read ten tags and found `Spring.SetProjectileTimeToLive` registered from `2025.03.9` only. In `2025.01.6` the function's body is in `LuaSyncedCtrl.cpp` and nothing registers it.
 
@@ -524,11 +524,11 @@ One `CallAsUnit` for a unit, and three turns and three offsets for each posed pi
 
 Timed in a headless engine with the driver's aim plan, 1,474 frames of six seeks with 60 frames paused and 90 played each way after each, with the stage on and with it switched off. A frame's work is the player's `GameFrame` and `GameFramePost` together, in milliseconds, and the end of the frame is `GameFramePost` alone. One run of each, on a machine with a load average of 4 to 6.
 
-| Track                                                           | Posed pieces a frame | Mean, off | Mean, on | End of frame mean, off | End of frame mean, on | Slowest frame, off | Slowest frame, on |
-| --------------------------------------------------------------- | -------------------- | --------- | -------- | ---------------------- | --------------------- | ------------------ | ----------------- |
-| the whole match, seeks into its fight, up to 54 units           | 249 to 268           | 0.276     | 0.425    | 0.020                  | 0.167                 | 10.2               | 10.5              |
-| a crowd of 400 of the match's 13 definitions, 123 of them posed | 773                  | 1.098     | 2.006    | 0.008                  | 0.899                 | 18.2               | 18.8              |
-| a crowd of 400 `fedstorm`, 14 posed pieces each                 | 5,600                | 1.404     | 6.741    | 0.009                  | 5.357                 | 85.2               | 91.9              |
+| Track | Posed pieces a frame | Mean, off | Mean, on | End of frame mean, off | End of frame mean, on | Slowest frame, off | Slowest frame, on |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| the whole match, seeks into its fight, up to 54 units | 249 to 268 | 0.276 | 0.425 | 0.020 | 0.167 | 10.2 | 10.5 |
+| a crowd of 400 of the match's 13 definitions, 123 of them posed | 773 | 1.098 | 2.006 | 0.008 | 0.899 | 18.2 | 18.8 |
+| a crowd of 400 `fedstorm`, 14 posed pieces each | 5,600 | 1.404 | 6.741 | 0.009 | 5.357 | 85.2 | 91.9 |
 
 So a posed piece costs about a microsecond a frame: 0.89 ms for 773 and 5.35 ms for 5,600. The whole match pays 0.15 ms a frame. A crowd of 400 units with the match's mix of buildings and units pays 0.9 ms, and 400 of the unit with the most posed pieces pay 5.3 ms, a sixth of a simulation frame, on every frame. The slowest frame is a seek in every row and is the same with the stage off.
 
@@ -549,12 +549,12 @@ A unit of a playback is held under move control and put where the track has it, 
 
 #### What a script is told
 
-| Call            | When                                                                     | Arguments                                                                                                                                                                                                                                                                                 |
-| --------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `StartMoving`   | the track has the unit moving and play is going, either way              | 1 when the unit moves against the way it faces, which is what the engine means by reversing, and 0 otherwise                                                                                                                                                                              |
-| `StopMoving`    | the track has it stand still, or play pauses                             | none                                                                                                                                                                                                                                                                                      |
+| Call | When | Arguments |
+| --- | --- | --- |
+| `StartMoving` | the track has the unit moving and play is going, either way | 1 when the unit moves against the way it faces, which is what the engine means by reversing, and 0 otherwise |
+| `StopMoving` | the track has it stand still, or play pauses | none |
 | `StartBuilding` | a builder starts work, works on something else, or is shown after a seek | the heading from the unit's front to the work and the pitch up to it from the unit's middle, worked out as `CBuilder::ScriptStartBuilding` does: radians for a Lua script, 65,536ths of a turn cut to a whole number for a COB one. A factory gets no arguments, as `CFactory` gives none |
-| `StopBuilding`  | the builder has no work                                                  | none                                                                                                                                                                                                                                                                                      |
+| `StopBuilding` | the builder has no work | none |
 
 - A unit moves when its velocity in the track is above 0.01 elmo a frame, the engine's own line.
 - A script is told on a change and never on every frame. It is told in `GameFrame`, before the engine runs the unit scripts of that frame.
@@ -587,24 +587,24 @@ What it does not touch:
 
 #### Paused, backward, seeks and speed
 
-| Play        | What a script gets                                                                                                                                                                                                                                                                                |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Paused      | The time stands still, so a moving unit is told it stopped and has no velocity. A script cannot be held in the middle of a step, so its legs go back to rest the way the script stops them.                                                                                                       |
-| Backward    | A unit moves against the way it faces, so it is told it moves and that it reverses. A script cannot be run backward. One that has an animation for reversing plays that, and one that has none plays its walk while the unit goes backward. Turning play round while a unit moves tells it again. |
-| A seek      | Nothing by itself. What a unit is told follows from where the track has it after, so a unit that walks on both sides of a seek is not told again. A builder at work is told `StartBuilding` again, since the seek may have turned it.                                                             |
-| 0.5x to 32x | The same calls. The script's animation runs at the engine's pace, and the velocity says how fast the ground goes by, so a script that times its steps by its speed keeps up. Splinter Faction's walk takes its pace from the definition's top speed and does not keep up at 8x.                   |
-| A builder   | Its work follows the track and not the clock: paused and backward it is what the track has at the time shown. A paused builder goes on facing its work.                                                                                                                                           |
+| Play | What a script gets |
+| --- | --- |
+| Paused | The time stands still, so a moving unit is told it stopped and has no velocity. A script cannot be held in the middle of a step, so its legs go back to rest the way the script stops them. |
+| Backward | A unit moves against the way it faces, so it is told it moves and that it reverses. A script cannot be run backward. One that has an animation for reversing plays that, and one that has none plays its walk while the unit goes backward. Turning play round while a unit moves tells it again. |
+| A seek | Nothing by itself. What a unit is told follows from where the track has it after, so a unit that walks on both sides of a seek is not told again. A builder at work is told `StartBuilding` again, since the seek may have turned it. |
+| 0.5x to 32x | The same calls. The script's animation runs at the engine's pace, and the velocity says how fast the ground goes by, so a script that times its steps by its speed keeps up. Splinter Faction's walk takes its pace from the definition's top speed and does not keep up at 8x. |
+| A builder | Its work follows the track and not the clock: paused and backward it is what the track has at the time shown. A paused builder goes on facing its work. |
 
 #### Builders' work
 
 A builder's recorded work is published in unit rules parameters for a game's own build effect to read, with `Spring.SetUnitRulesParam` and no access argument. The names are `Animation.PARAMS` in `coilbox_player_animation.lua`.
 
-| Parameter                           | Value                                                                                                                                                                                                                                        |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `coilbox_rewind_work_command`       | what `Spring.GetUnitWorkerTask` gives first in a match: minus the unit definition's id while building it, `CMD.REPAIR` once it is finished, `CMD.RECLAIM`, `CMD.RESURRECT`, `CMD.CAPTURE`, `CMD.RESTORE` for terraforming, and 0 for no work |
-| `coilbox_rewind_work_target`        | what it gives second: the playback's unit id, or the playback's feature id plus `Game.maxUnits`. -1 for none, and while the playback does not have it, as during a seek that has yet to make it                                              |
-| `coilbox_rewind_work_power`         | the build power in use, from 0 to 1, in fifteenths as the recorder reads it                                                                                                                                                                  |
-| `coilbox_rewind_work_x`, `_y`, `_z` | where the work is, in elmos, when the command or the target last changed. Use the target's own place for one that moves                                                                                                                      |
+| Parameter | Value |
+| --- | --- |
+| `coilbox_rewind_work_command` | what `Spring.GetUnitWorkerTask` gives first in a match: minus the unit definition's id while building it, `CMD.REPAIR` once it is finished, `CMD.RECLAIM`, `CMD.RESURRECT`, `CMD.CAPTURE`, `CMD.RESTORE` for terraforming, and 0 for no work |
+| `coilbox_rewind_work_target` | what it gives second: the playback's unit id, or the playback's feature id plus `Game.maxUnits`. -1 for none, and while the playback does not have it, as during a seek that has yet to make it |
+| `coilbox_rewind_work_power` | the build power in use, from 0 to 1, in fifteenths as the recorder reads it |
+| `coilbox_rewind_work_x`, `_y`, `_z` | where the work is, in elmos, when the command or the target last changed. Use the target's own place for one that moves |
 
 A parameter is set when it changes. A unit that never works in the track has none of them. A game's build effect that asks the engine (`Spring.GetUnitWorkerTask`, `Spring.GetUnitIsBuilding`, `Spring.GetUnitCurrentBuildPower`) gets nothing in a playback, since no unit builds, and reads these instead. The parameters are set in synced Lua, so a widget and the unsynced half of a gadget read them with `Spring.GetUnitRulesParam`.
 
@@ -627,10 +627,10 @@ The owner's rule for playback is that the engine's own state is the recording's,
 
 A headless run on the Splinter Faction match, paused at frame 9,570, gave a `fedengineer_up1` `CMD.REPAIR` on the geothermal plant the track has it building, a nanoframe at 0.996 build progress, and read the engine before the player's end of the frame:
 
-| Build speed                  | Worker task                        | Build power                    | Build progress each frame | Health each frame | Team metal each frame | Builder moved |
-| ---------------------------- | ---------------------------------- | ------------------------------ | ------------------------- | ----------------- | --------------------- | ------------- |
-| 0, every kind, for 60 frames | the build, `-77` and the nanoframe | 0.000                          | +0                        | +0                | +0                    | 0 elmos       |
-| 8, its own, for 60 frames    | the same                           | 1/15 more each frame, to 1.000 | +0.000631                 | +2.05             | -0.41                 | 0 elmos       |
+| Build speed | Worker task | Build power | Build progress each frame | Health each frame | Team metal each frame | Builder moved |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0, every kind, for 60 frames | the build, `-77` and the nanoframe | 0.000 | +0 | +0 | +0 | 0 elmos |
+| 8, its own, for 60 frames | the same | 1/15 more each frame, to 1.000 | +0.000631 | +2.05 | -0.41 | 0 elmos |
 
 The order was taken under move control and the builder stood where the track has it, but at no speed nothing is drawn, and at real speed the world moves each frame and the nanoframe would have finished in 7 frames. A factory at work in the track gave no task and no power. A resurrect, a capture and a terraform would make particles at no speed, read in the source and not run, which leaves a build, the commonest work, without one.
 
@@ -653,14 +653,14 @@ Not the engine's: the engine turns each particle as it flies, which a round text
 
 A particle's place is worked out on every drawn frame from the time of the track: which frames since the work began made one, and how far each has gone since. So the stream needs nothing kept from frame to frame.
 
-| Play                                               | The stream                                                                                                                                                                            |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Forward, any speed                                 | Flows as in the match. At 4x it flows four times as fast, as the engine's does in a replay at that speed. Between simulation frames a particle is drawn where the time between has it |
-| Paused                                             | Stands still, every particle where it was, as a paused match shows them                                                                                                               |
-| Backward                                           | Each particle goes back the way it came and into the piece it left                                                                                                                    |
-| A seek, or a builder a seek makes in a later frame | The whole stream is there at once                                                                                                                                                     |
-| Work that starts while playing forward             | One particle a frame from its first frame                                                                                                                                             |
-| Work that stops                                    | No more are made, and those in the air fly on until they have lived their frames                                                                                                      |
+| Play | The stream |
+| --- | --- |
+| Forward, any speed | Flows as in the match. At 4x it flows four times as fast, as the engine's does in a replay at that speed. Between simulation frames a particle is drawn where the time between has it |
+| Paused | Stands still, every particle where it was, as a paused match shows them |
+| Backward | Each particle goes back the way it came and into the piece it left |
+| A seek, or a builder a seek makes in a later frame | The whole stream is there at once |
+| Work that starts while playing forward | One particle a frame from its first frame |
+| Work that stops | No more are made, and those in the air fly on until they have lived their frames |
 
 Played backward into a span of work from its end, the whole stream shows, and it shows whole until the play passes the work's first frame, since the player only learns where the work began when it gets there. That is up to a particle's life too many particles near the start of the work.
 
@@ -723,12 +723,12 @@ For each unit that can move, one velocity sample and a comparison on every frame
 
 Timed in a headless engine with the stage on and with a stage that does nothing in its place, one run of each, on a machine with a load average of 3 to 6. A frame's work is the player's `GameFrame` and `GameFramePost` together, in milliseconds, as in [Aim poses](#aim-poses). The first three rows are the driver's aim plan of 1,474 to 1,488 frames, and the last its animation plan of 2,332 frames, which starts and stops every unit many times.
 
-| Track and plan                                                                         | Mean, off | Mean, on | End of frame mean, off | End of frame mean, on | Slowest frame, off | Slowest frame, on |
-| -------------------------------------------------------------------------------------- | --------- | -------- | ---------------------- | --------------------- | ------------------ | ----------------- |
-| the whole match, aim plan                                                              | 0.466     | 0.510    | 0.182                  | 0.195                 | 10.9               | 10.3              |
-| a crowd of 400 of the match's 13 definitions that walk 60 elmos out and back, aim plan | 2.110     | 2.314    | 0.894                  | 0.908                 | 22.9               | 23.5              |
-| the same crowd standing still, aim plan                                                | 1.959     | 2.262    | 0.861                  | 0.952                 | 20.8               | 22.4              |
-| the whole match, animation plan                                                        | 0.349     | 0.502    | 0.138                  | 0.180                 | 10.1               | 12.8              |
+| Track and plan | Mean, off | Mean, on | End of frame mean, off | End of frame mean, on | Slowest frame, off | Slowest frame, on |
+| --- | --- | --- | --- | --- | --- | --- |
+| the whole match, aim plan | 0.466 | 0.510 | 0.182 | 0.195 | 10.9 | 10.3 |
+| a crowd of 400 of the match's 13 definitions that walk 60 elmos out and back, aim plan | 2.110 | 2.314 | 0.894 | 0.908 | 22.9 | 23.5 |
+| the same crowd standing still, aim plan | 1.959 | 2.262 | 0.861 | 0.952 | 20.8 | 22.4 |
+| the whole match, animation plan | 0.349 | 0.502 | 0.138 | 0.180 | 10.1 | 12.8 |
 
 So the stage costs 0.04 to 0.3 ms a frame in these runs. The standing crowd paid more than the walking one, which the stage's work does not explain, since a unit that stands costs the same sample as one that walks, and one run of each cannot say how much of it is the machine. No run logged a slow frame. The crowds are `crates/coilbox-track/tests/crowd.rs` with `COILBOX_CROWD_POSES=track`, and the walking one with `COILBOX_CROWD_WALK=60`.
 
@@ -776,11 +776,11 @@ No frames of free flight are needed, so none are given. Measured on the whole ma
 
 What letting go means depends on the kind and on the engine:
 
-| Kind                                                                                             | Let go                                                                                                                                                                                                                          |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kind | Let go |
+| --- | --- |
 | `Cannon`, `AircraftBomb`, `LaserCannon`, `EmgCannon`, and a `MissileLauncher` with `selfExplode` | Move control off and one frame to live, with `Spring.SetProjectileTimeToLive`. The engine has it from there. A shell that hits nothing bursts one frame's flight on, and a bolt goes on to stop and fade as it did in the match |
-| `MissileLauncher`, `StarburstLauncher`, `TorpedoLauncher`, `Flame`, `DGun`                       | It stays under move control for the engine's one look, and is deleted on the next frame if it hit nothing                                                                                                                       |
-| Any kind on an engine before `2025.03.9`, which has no `Spring.SetProjectileTimeToLive`          | As the row above. `Projectiles:release` is the one place the call is used                                                                                                                                                       |
+| `MissileLauncher`, `StarburstLauncher`, `TorpedoLauncher`, `Flame`, `DGun` | It stays under move control for the engine's one look, and is deleted on the next frame if it hit nothing |
+| Any kind on an engine before `2025.03.9`, which has no `Spring.SetProjectileTimeToLive` | As the row above. `Projectiles:release` is the one place the call is used |
 
 Only a rocket and a laser bolt have been let go in a real engine. The other kinds are read from the engine source and run on the stand-in.
 
@@ -887,11 +887,11 @@ The ground has a budget of its own, in corners, worked out by the same `judge` f
 
 Issue #4025. The terrain stage set every change between the two times in the frame the seek was shown in, reading the terrain chunk of every window in between and calling `Spring.SetHeightMapFunc` once for each window. On the Beyond All Reason match below that took 166 to 218 ms of one frame headless. Timed by a scratch patch, a seek across the match of 76,293 rows in 92 windows spent:
 
-| Part                                              | Time              |
-| ------------------------------------------------- | ----------------- |
-| reading and unpacking the windows' terrain chunks | 21.7 to 42.6 ms   |
-| the Lua that sets each height                     | 12.2 to 23.6 ms   |
-| the engine's work after each of the 85 calls      | 133.8 to 139.6 ms |
+| Part | Time |
+| --- | --- |
+| reading and unpacking the windows' terrain chunks | 21.7 to 42.6 ms |
+| the Lua that sets each height | 12.2 to 23.6 ms |
+| the engine's work after each of the 85 calls | 133.8 to 139.6 ms |
 
 The engine's work is `CBasicMapDamage::RecalcArea` (`rts/Map/BasicMapDamage.cpp`), run once at the end of each `SetHeightMapFunc` over the rectangle round every corner the call set: the centre heights, the mip maps, the face normals and the slope map (`CReadMap::UpdateHeightMapSynced`), the features over it, the smoothed ground, line of sight and the pathfinder. It grows with the rectangle's area, about 3.5 to 3.8 ns a corner in these runs. A window's craters are spread over the map, so its rectangle was most of it, 36.3 million corners over the 85 calls on a map of 985,000. The last window alone, 79,591 rows in one call over 919,000 corners, took 3.2 ms in the engine. `SetHeightMap` itself only writes a height and widens the rectangle.
 
@@ -913,24 +913,24 @@ The engine was `2026.07.01-102-g6e5c5a0` with Splinter Faction, on a Mac with ot
 
 The whole match is the 23,091 frame match of [In a real engine](#in-a-real-engine), which has 53 units at frame 22,791. The crowd is described below, with 400 units from frame 300 on.
 
-| Track        | Engine   | Player | Seek  | Frames to settle | Terrain | Features | Units  | Projectiles | Slowest frame | Slow frame lines |
-| ------------ | -------- | ------ | ----- | ---------------- | ------- | -------- | ------ | ----------- | ------------- | ---------------- |
-| whole match  | headless | before | first | -                | 2.54    | 0.08     | 22.80  | 0.06        | 25.49         | 0                |
-| whole match  | headless | before | later | -                | 2.37    | 0.07     | 19.37  | 0.04        | 21.85         |                  |
-| whole match  | headless | after  | first | 8                | 2.62    | 0.08     | 6.82   | 0.07        | 9.55          | 0                |
-| whole match  | headless | after  | later | 7                | 2.52    | 0.09     | 6.38   | 0.04        | 8.16          |                  |
-| whole match  | window   | before | first | -                | 6.89    | 0.08     | 22.29  | 0.06        | 29.33         | 0                |
-| whole match  | window   | before | later | -                | 2.58    | 0.08     | 16.84  | 0.05        | 19.55         |                  |
-| whole match  | window   | after  | first | 26               | 8.11    | 0.08     | 7.19   | 0.06        | 15.41         | 0                |
-| whole match  | window   | after  | later | 7                | 2.50    | 0.08     | 5.54   | 0.05        | 8.16          |                  |
-| crowd of 400 | headless | before | first | -                | 2.60    | 0.07     | 166.61 | 0.01        | 169.30        | 3                |
-| crowd of 400 | headless | before | later | -                | 2.45    | 0.08     | 172.27 | 0.01        | 174.81        |                  |
-| crowd of 400 | headless | after  | first | 15               | 2.46    | 0.09     | 18.50  | 0.02        | 18.56         | 0                |
-| crowd of 400 | headless | after  | later | 16               | 2.45    | 0.10     | 19.09  | 0.01        | 19.15         |                  |
-| crowd of 400 | window   | before | first | -                | 4.40    | 0.08     | 161.16 | 0.01        | 165.65        | 3                |
-| crowd of 400 | window   | before | later | -                | 2.48    | 0.08     | 150.63 | 0.01        | 153.20        |                  |
-| crowd of 400 | window   | after  | first | 38               | 3.88    | 0.09     | 21.35  | 0.01        | 21.38         | 0                |
-| crowd of 400 | window   | after  | later | 20               | 2.61    | 0.09     | 22.51  | 0.01        | 22.60         |                  |
+| Track | Engine | Player | Seek | Frames to settle | Terrain | Features | Units | Projectiles | Slowest frame | Slow frame lines |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| whole match | headless | before | first | - | 2.54 | 0.08 | 22.80 | 0.06 | 25.49 | 0 |
+| whole match | headless | before | later | - | 2.37 | 0.07 | 19.37 | 0.04 | 21.85 | |
+| whole match | headless | after | first | 8 | 2.62 | 0.08 | 6.82 | 0.07 | 9.55 | 0 |
+| whole match | headless | after | later | 7 | 2.52 | 0.09 | 6.38 | 0.04 | 8.16 | |
+| whole match | window | before | first | - | 6.89 | 0.08 | 22.29 | 0.06 | 29.33 | 0 |
+| whole match | window | before | later | - | 2.58 | 0.08 | 16.84 | 0.05 | 19.55 | |
+| whole match | window | after | first | 26 | 8.11 | 0.08 | 7.19 | 0.06 | 15.41 | 0 |
+| whole match | window | after | later | 7 | 2.50 | 0.08 | 5.54 | 0.05 | 8.16 | |
+| crowd of 400 | headless | before | first | - | 2.60 | 0.07 | 166.61 | 0.01 | 169.30 | 3 |
+| crowd of 400 | headless | before | later | - | 2.45 | 0.08 | 172.27 | 0.01 | 174.81 | |
+| crowd of 400 | headless | after | first | 15 | 2.46 | 0.09 | 18.50 | 0.02 | 18.56 | 0 |
+| crowd of 400 | headless | after | later | 16 | 2.45 | 0.10 | 19.09 | 0.01 | 19.15 | |
+| crowd of 400 | window | before | first | - | 4.40 | 0.08 | 161.16 | 0.01 | 165.65 | 3 |
+| crowd of 400 | window | before | later | - | 2.48 | 0.08 | 150.63 | 0.01 | 153.20 | |
+| crowd of 400 | window | after | first | 38 | 3.88 | 0.09 | 21.35 | 0.01 | 21.38 | 0 |
+| crowd of 400 | window | after | later | 20 | 2.61 | 0.09 | 22.51 | 0.01 | 22.60 | |
 
 The slow frame lines are for the whole run of eight seeks, which also go back to the first frame and to the last, and not for the one row. There is no figure for frames to settle before the change, since the world was whole in the frame the seek was shown in. The slowest frame in all eight seeks of the windowed crowd run was 27.2 ms, and of the windowed whole match run 15.4 ms. Going back to the first frame removed 400 units in one frame of 141.45 ms before, and over 24 frames with a slowest of 13.56 ms after.
 
@@ -955,10 +955,10 @@ The ignored test `a_seek_across_a_whole_match_settles_in_frames_that_fit` plays 
 The same seeks on crowds of 1,000 and 2,000 units in a headless engine, with the player after the change:
 
 | Units | Frames to settle | Slowest frame of the units stage | Slow frame lines |
-| ----- | ---------------- | -------------------------------- | ---------------- |
-| 400   | 12 to 16         | 19.09 ms                         | 0                |
-| 1,000 | 37 to 55         | 43.35 ms                         | 1 of 43.4 ms     |
-| 2,000 | 122 to 175       | 30.46 ms                         | 0                |
+| --- | --- | --- | --- |
+| 400 | 12 to 16 | 19.09 ms | 0 |
+| 1,000 | 37 to 55 | 43.35 ms | 1 of 43.4 ms |
+| 2,000 | 122 to 175 | 30.46 ms | 0 |
 
 A seek of 2,000 units takes 4 to 6 seconds to show. Each frame with every unit in place and nothing to do costs 1.0 ms at 400 units, 2.3 ms at 1,000 and 4.8 ms at 2,000, the median of the units stage, so about 2.4 microseconds for each unit in the world. That cost is not spread and is in every frame of play. At that rate it reaches half a frame at about 7,000 units, which is arithmetic on three points and has not been run. The one slow frame at 1,000 units is one frame of 43.4 ms in a run whose other seeks had no frame over 24.6 ms. A crowd of 400 shows the same thing in headless runs on a machine with a load average of 7 to 9: of three runs, one logged a frame of 42.4 ms, one of 76.5 ms and one none, and in each the frame was 39 to 44 creations whose calls to `Spring.CreateUnit` took 41 and 76 ms against 17 to 19 ms for the same number in the frames either side. A run of the ignored test on that machine logged frames of 39.3 and 110.5 ms. These are single frames in which the engine's calls alone were slow, which looks like the machine's other work, and the figures do not show that it was. The test can fail on one when the machine is busy. The acceptance of issue #3988 holds in the runs above for a crowd of 400 in a window, and in a headless engine for 1,000 and 2,000 with that one frame in 1,000 as an exception. It was not run in a window above 400.
 
@@ -995,36 +995,36 @@ Measured on 14 October 2026 with engine `2026.07.01-102-g6e5c5a0`, in a window o
 
 Splinter Faction 0.1.89's playback game on the crowd of 400:
 
-| Run              | Player                                             | Load        | Seek       | Frames   | Slowest frame   | Wait     | Slow frame lines        |
-| ---------------- | -------------------------------------------------- | ----------- | ---------- | -------- | --------------- | -------- | ----------------------- |
-| #4015, four runs | before                                             | 3.5 to 17.6 | first      | 19 to 23 | 21.5 to 46.1 ms | not read | 0 to 3 a run, in 3 of 4 |
-| #4015, four runs | before                                             | 3.5 to 17.6 | later      | 15 to 18 | 20.5 to 25.7 ms | not read | 0                       |
-| w1               | before                                             | 4.8, 5.7    | first      | 20       | 26.2 ms         | 7        | 0                       |
-| w1               | before                                             |             | later, two | 20, 20   | 21.9, 21.0 ms   | 5, 7     | 0                       |
-| w2               | a first version, the rise from the last two frames | 3.7, 3.9    | first      | 19       | 26.8 ms         | 8        | 0                       |
-| w2               |                                                    |             | later, two | 16, 15   | 20.7, 18.9 ms   | 5, 5     | 0                       |
-| w3               | after, with no limit on how far the rise is taken  | 4.5, 5.5    | first      | 18       | 28.9 ms         | 10       | 0                       |
-| w3               |                                                    |             | later, two | 15, 14   | 18.3, 23.1 ms   | 6, 6     | 0                       |
-| w6               | after                                              | 4.8, 19.1   | first      | 17       | 30.8 ms         | 11       | 0                       |
-| w6               |                                                    |             | later, two | 14, 15   | 22.0, 21.3 ms   | 6, 4     | 0                       |
+| Run | Player | Load | Seek | Frames | Slowest frame | Wait | Slow frame lines |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| #4015, four runs | before | 3.5 to 17.6 | first | 19 to 23 | 21.5 to 46.1 ms | not read | 0 to 3 a run, in 3 of 4 |
+| #4015, four runs | before | 3.5 to 17.6 | later | 15 to 18 | 20.5 to 25.7 ms | not read | 0 |
+| w1 | before | 4.8, 5.7 | first | 20 | 26.2 ms | 7 | 0 |
+| w1 | before | | later, two | 20, 20 | 21.9, 21.0 ms | 5, 7 | 0 |
+| w2 | a first version, the rise from the last two frames | 3.7, 3.9 | first | 19 | 26.8 ms | 8 | 0 |
+| w2 | | | later, two | 16, 15 | 20.7, 18.9 ms | 5, 5 | 0 |
+| w3 | after, with no limit on how far the rise is taken | 4.5, 5.5 | first | 18 | 28.9 ms | 10 | 0 |
+| w3 | | | later, two | 15, 14 | 18.3, 23.1 ms | 6, 6 | 0 |
+| w6 | after | 4.8, 19.1 | first | 17 | 30.8 ms | 11 | 0 |
+| w6 | | | later, two | 14, 15 | 22.0, 21.3 ms | 6, 4 | 0 |
 
 Balanced Annihilation V15.9.8 on the crowd of 400 of its own units:
 
-| Run   | Player                                            | Load     | Seek       | Frames   | Slowest frame      | Wait     | Slow frame lines |
-| ----- | ------------------------------------------------- | -------- | ---------- | -------- | ------------------ | -------- | ---------------- |
-| #4016 | before                                            | not read | first      | 49       | 13.4 ms in the run | not read | 0                |
-| #4016 | before                                            |          | later      | 21 to 25 |                    | not read | 0                |
-| w4    | after, with no limit on how far the rise is taken | 4.4, 4.3 | first      | 8        | 13.7 ms            | 3        | 0                |
-| w4    |                                                   |          | later, two | 12, 11   | 17.5, 15.3 ms      | 3, 5     | 0                |
+| Run | Player | Load | Seek | Frames | Slowest frame | Wait | Slow frame lines |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| #4016 | before | not read | first | 49 | 13.4 ms in the run | not read | 0 |
+| #4016 | before | | later | 21 to 25 | | not read | 0 |
+| w4 | after, with no limit on how far the rise is taken | 4.4, 4.3 | first | 8 | 13.7 ms | 3 | 0 |
+| w4 | | | later, two | 12, 11 | 17.5, 15.3 ms | 3, 5 | 0 |
 
 Beyond All Reason `test-30922-8064a43` on the match of 674 units, with its idle frame limiter switched off by a scratch file. Its seeks set ground first, so the frames that set only ground are counted apart, and the time from the seek to the player saying it settled is given too:
 
-| Run                | Player | Load             | Seek       | Frames                     | Ground frames | Whole seek    | Slowest frame   | Wait     | Slow frame lines |
-| ------------------ | ------ | ---------------- | ---------- | -------------------------- | ------------- | ------------- | --------------- | -------- | ---------------- |
-| #4015, after #4036 | before | 4.9 to 5.4 after | first      | 31 frames to settle in all |               | 1,105 ms      | 27.7 ms         | not read | 0                |
-| #4015, after #4036 | before |                  | later, six | 21 to 26 to settle in all  |               | 718 to 857 ms | 12.0 to 20.2 ms | not read | 0                |
-| w5                 | after  | 5.1, 7.3         | first      | 20                         | 6             | 1,012 ms      | 25.0 ms         | 4        | 0                |
-| w5                 |        |                  | later, two | 12, 16                     | 2, 2          | 554, 731 ms   | 27.8, 41.3 ms   | 4, 5     | 0, 1             |
+| Run | Player | Load | Seek | Frames | Ground frames | Whole seek | Slowest frame | Wait | Slow frame lines |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| #4015, after #4036 | before | 4.9 to 5.4 after | first | 31 frames to settle in all | | 1,105 ms | 27.7 ms | not read | 0 |
+| #4015, after #4036 | before | | later, six | 21 to 26 to settle in all | | 718 to 857 ms | 12.0 to 20.2 ms | not read | 0 |
+| w5 | after | 5.1, 7.3 | first | 20 | 6 | 1,012 ms | 25.0 ms | 4 | 0 |
+| w5 | | | later, two | 12, 16 | 2, 2 | 554, 731 ms | 27.8, 41.3 ms | 4, 5 | 0, 1 |
 
 The one slow frame line on Beyond All Reason, 41.2 ms, was the first frame of a later seek, before any unit was made: 28.5 ms of ground and 12.8 ms of the units stage's start of a seek, which no budget covers. The old rule would have sent that frame the same ground budget. Issue #4037 gave that start a frame of its own ([The start of a seek](#the-start-of-a-seek)).
 
@@ -1038,13 +1038,13 @@ What this shows and does not:
 
 Issue #4015 asked for five first seeks in a window on the crowd of 400 with no slow frame line. With the rule above and the start of a seek of issue #4037, five launches on 14 October 2026, each one first seek and one later seek, on the same engine, game and window, with the machine's load average read before and after each:
 
-| Launch | Load     | First seek, frames | Slowest frame | Longest wait for a budget | Whole seek | Later seek, frames | Slowest frame | Slow frame lines |
-| ------ | -------- | ------------------ | ------------- | ------------------------- | ---------- | ------------------ | ------------- | ---------------- |
-| f1     | 5.1, 5.4 | 15                 | 26.4 ms       | 10                        | 774 ms     | 15                 | 20.4 ms       | 0                |
-| f2     | 5.4, 5.7 | 15                 | 24.7 ms       | 7                         | 814 ms     | 15                 | 21.7 ms       | 0                |
-| f3     | 5.7, 5.6 | 17                 | 26.9 ms       | 11                        | 899 ms     | 14                 | 23.4 ms       | 0                |
-| f4     | 5.6, 6.1 | 16                 | 24.9 ms       | 8                         | 922 ms     | 13                 | 24.0 ms       | 0                |
-| f5     | 5.9, 6.3 | 19                 | 25.8 ms       | 11                        | 1,079 ms   | 15                 | 21.1 ms       | 0                |
+| Launch | Load | First seek, frames | Slowest frame | Longest wait for a budget | Whole seek | Later seek, frames | Slowest frame | Slow frame lines |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| f1 | 5.1, 5.4 | 15 | 26.4 ms | 10 | 774 ms | 15 | 20.4 ms | 0 |
+| f2 | 5.4, 5.7 | 15 | 24.7 ms | 7 | 814 ms | 15 | 21.7 ms | 0 |
+| f3 | 5.7, 5.6 | 17 | 26.9 ms | 11 | 899 ms | 14 | 23.4 ms | 0 |
+| f4 | 5.6, 6.1 | 16 | 24.9 ms | 8 | 922 ms | 13 | 24.0 ms | 0 |
+| f5 | 5.9, 6.3 | 19 | 25.8 ms | 11 | 1,079 ms | 15 | 21.1 ms | 0 |
 
 No line in any of the five, and the first seek's slowest frame was 24.7 to 26.9 ms. The first seeks made their units in 15 to 19 frames, against 17 in w6, before the start of a seek had a frame of its own.
 
@@ -1052,12 +1052,12 @@ No line in any of the five, and the first seek's slowest frame was 24.7 to 26.9 
 
 Issue #4037. A seek into another window starts with work no budget covers. Timed part by part with a scratch probe on the Beyond All Reason match headless, the first frame of a seek to frame 82,196 spent:
 
-| Part                                                | Time            |
-| --------------------------------------------------- | --------------- |
-| reading the window, `track:seek` in the units stage | 8.5 to 9.4 ms   |
-| the view's sort of the units to come                | 1.3 to 1.5 ms   |
-| the terrain stage marking the tiles to set          | 0.45 to 0.53 ms |
-| the stages' `resync` and the window's index         | 0.1 to 0.3 ms   |
+| Part | Time |
+| --- | --- |
+| reading the window, `track:seek` in the units stage | 8.5 to 9.4 ms |
+| the view's sort of the units to come | 1.3 to 1.5 ms |
+| the terrain stage marking the tiles to set | 0.45 to 0.53 ms |
+| the stages' `resync` and the window's index | 0.1 to 0.3 ms |
 
 The ground then took its whole budget on top, which was learned from frames that only set ground, so the frame came to 26.8 to 28.4 ms headless and 41.3 ms once in a window. A seek back to the first frame reads a small window, 0.6 ms.
 
@@ -1065,13 +1065,13 @@ The window cannot be read in parts, and the synced half has no clock to count it
 
 In a window, on 14 October 2026, the Beyond All Reason match, one launch before and one after:
 
-| Run | Player | Load     | Seek       | First frame   | Frames after it, slowest | Frames | Ground frames | Whole seek  | Slowest frame | Slow frame lines |
-| --- | ------ | -------- | ---------- | ------------- | ------------------------ | ------ | ------------- | ----------- | ------------- | ---------------- |
-| w5  | before | 5.1, 7.3 | first      | 20.0 ms       |                          | 20     | 6             | 1,012 ms    | 25.0 ms       | 0                |
-| w5  | before |          | later, two | 27.8, 41.3 ms |                          | 12, 16 | 2, 2          | 554, 731 ms | 27.8, 41.3 ms | 0, 1             |
-| w7  | after  | 6.0, 6.4 | first      | 16.3 ms       | 10.2 ms of ground        | 18     | 8             | 1,173 ms    | 30.6 ms       | 0                |
-| w7  | after  |          | back, two  | 10.3, 6.8 ms  | 16.7, 15.1 ms of ground  | 12, 10 | 2, 2          | 618, 438 ms | 24.6, 18.6 ms | 0                |
-| w7  | after  |          | later, two | 14.1, 15.2 ms | 18.5, 18.5 ms of ground  | 13, 14 | 2, 2          | 680, 687 ms | 22.7, 20.3 ms | 0                |
+| Run | Player | Load | Seek | First frame | Frames after it, slowest | Frames | Ground frames | Whole seek | Slowest frame | Slow frame lines |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| w5 | before | 5.1, 7.3 | first | 20.0 ms | | 20 | 6 | 1,012 ms | 25.0 ms | 0 |
+| w5 | before | | later, two | 27.8, 41.3 ms | | 12, 16 | 2, 2 | 554, 731 ms | 27.8, 41.3 ms | 0, 1 |
+| w7 | after | 6.0, 6.4 | first | 16.3 ms | 10.2 ms of ground | 18 | 8 | 1,173 ms | 30.6 ms | 0 |
+| w7 | after | | back, two | 10.3, 6.8 ms | 16.7, 15.1 ms of ground | 12, 10 | 2, 2 | 618, 438 ms | 24.6, 18.6 ms | 0 |
+| w7 | after | | later, two | 14.1, 15.2 ms | 18.5, 18.5 ms of ground | 13, 14 | 2, 2 | 680, 687 ms | 22.7, 20.3 ms | 0 |
 
 The first seek's slowest frame, 30.6 ms, made 61 units, after the start and the ground. Headless, on a machine with a load average of 7 to 12, the start frames took 11.5 to 22.8 ms. That run logged two slow frames of the seeks' own budgets, 289 removals in 103.4 ms where the next frame did 289 in 10.8 ms, and 39.6 ms of ground, which is the machine.
 
@@ -1110,12 +1110,12 @@ What the base game is not told is why the pool is opt in. A reused unit fires no
 
 Headless, on engine 2026.09.01 and Splinter Faction 0.1.96, with the ignored test `a_seek_across_a_whole_match_settles_in_frames_that_fit` and its eight seeks. The crowds were made from the track of the fixture match of `scripts/rewind-playback-headless.sh` with `COILBOX_CROWD_DEFS` set to the 13 definitions #4010 used, `fedcommander_up1,f1landfac,fedmetalextractor_up1,fedstorm,fedak,lozscorpion,smallstorage,fedengineer,lozengineer,fedthud,lozreaper,lozcommander,lozairplant`. "Off" is `COILBOX_PLAYBACK_UNIT_POOL=off`, which overrides what the adapter says, and "on" is the shipped adapter. Seek 1 starts from an empty world and seek 6 moves inside the same units, so seeks 2 to 5, 7 and 8 are the later ones that make or remove the whole crowd.
 
-| Units | Pool | Frames to settle, seeks 1 to 8        | Slowest frame of the later seeks | Test                |
-| ----- | ---- | ------------------------------------- | -------------------------------- | ------------------- |
-| 400   | off  | 24, 18, 23, 18, 22, 3, 18, 23         |                                  | passed              |
-| 400   | on   | 28, 6, 6, 6, 5, 2, 6, 5               | 7.2 ms                           | passed              |
-| 2,000 | off  | 585, 340, 644, 318, 567, 12, 333, 581 | 196.6 ms                         | failed, slow frames |
-| 2,000 | on   | 692, 36, 18, 40, 23, 17, 67, 25       | 22.1 ms                          | passed              |
+| Units | Pool | Frames to settle, seeks 1 to 8 | Slowest frame of the later seeks | Test |
+| --- | --- | --- | --- | --- |
+| 400 | off | 24, 18, 23, 18, 22, 3, 18, 23 | | passed |
+| 400 | on | 28, 6, 6, 6, 5, 2, 6, 5 | 7.2 ms | passed |
+| 2,000 | off | 585, 340, 644, 318, 567, 12, 333, 581 | 196.6 ms | failed, slow frames |
+| 2,000 | on | 692, 36, 18, 40, 23, 17, 67, 25 | 22.1 ms | passed |
 
 The first seek gains nothing, since the pool is empty and it creates every unit as before. A later seek of 2,000 units settles in 18 to 67 frames against 318 to 644 without the pool. Every seek ended with the track's units in the world and no parked unit counted among them, and every parked unit stood at the parking place. The 2,000 run with the pool on passed with the machine at a load average of 14. Without the pool it failed on slow frame lines in six of the seven seeks that made or removed the crowd, up to 196.6 ms, as the run in [Where it stops holding](#where-it-stops-holding) warned it could. The driver now waits up to 1,800 frames for a seek to settle, where it waited 300, since a seek of 2,000 units with nothing to reuse took 585 to 711 frames.
 
@@ -1229,31 +1229,31 @@ A hook that gives nothing leaves the player's effect, and so does one that raise
 
 The engine was `2026.07.01-102-g6e5c5a0` with Splinter Faction, in a window of 1,280 by 720 points, which is 2560 by 1440 pixels, on 14 October 2026. Another agent was building and running engines on the same machine, so the load average is given for each run. The track is the crowd of 400 and the seek is from the first frame to frame 22,791, with the camera over the place most of its units are. The first seek of a run is the first row and later ones follow. A scratch gadget read the player's own measure of each frame's work. "Frames" is the frames that made a unit. "In view by" is when the last unit in view was there, after the seek was sent, and "whole seek" is when the player said it was settled.
 
-| Player | Run, load | Seek  | Effect | Frames | Slowest frame | In view by | Whole seek | Slow frames |
-| ------ | --------- | ----- | ------ | ------ | ------------- | ---------- | ---------- | ----------- |
-| before | 1, 5.6    | first | none   | 21     | 28.04 ms      | 759 ms     | 942 ms     | 0           |
-| before | 1, 5.6    | later | none   | 16     | 19.67 ms      | 567 ms     | 605 ms     | 0           |
-| before | 1, 5.6    | later | none   | 16     | 22.84 ms      | 590 ms     | 617 ms     | 0           |
-| now    | 2, 5.2    | first | on     | 22     | 39.06 ms      | 549 ms     | 1,114 ms   | 1           |
-| now    | 2, 5.2    | later | on     | 18     | 23.72 ms      | 322 ms     | 768 ms     | 0           |
-| now    | 2, 5.2    | later | on     | 17     | 21.20 ms      | 324 ms     | 779 ms     | 0           |
-| now    | 2, 5.2    | later | off    | 16     | 24.25 ms      | 347 ms     | 642 ms     | 0           |
-| now    | 2, 5.2    | later | off    | 15     | 21.74 ms      | 260 ms     | 692 ms     | 0           |
-| now    | 3, 17.6   | first | on     | 19     | 46.13 ms      | 433 ms     | 963 ms     | 2           |
-| now    | 3, 17.6   | later | on     | 16     | 24.32 ms      | 315 ms     | 747 ms     | 0           |
-| now    | 3, 17.6   | later | on     | 18     | 23.28 ms      | 374 ms     | 690 ms     | 0           |
-| now    | 3, 17.6   | later | off    | 16     | 24.02 ms      | 331 ms     | 625 ms     | 0           |
-| now    | 3, 17.6   | later | off    | 17     | 25.65 ms      | 390 ms     | 654 ms     | 0           |
-| now    | 4, 4.4    | first | on     | 23     | 21.54 ms      | 415 ms     | 925 ms     | 0           |
-| now    | 4, 4.4    | later | on     | 17     | 23.40 ms      | 373 ms     | 814 ms     | 0           |
-| now    | 4, 4.4    | later | on     | 17     | 23.83 ms      | 344 ms     | 647 ms     | 0           |
-| now    | 4, 4.4    | later | off    | 17     | 22.30 ms      | 366 ms     | 853 ms     | 0           |
-| now    | 4, 4.4    | later | off    | 16     | 22.25 ms      | 300 ms     | 734 ms     | 0           |
-| now    | 6, 3.5    | first | on     | 22     | 39.92 ms      | 487 ms     | 1,028 ms   | 3           |
-| now    | 6, 3.5    | later | on     | 18     | 21.16 ms      | 358 ms     | 714 ms     | 0           |
-| now    | 6, 3.5    | later | on     | 17     | 20.52 ms      | 404 ms     | 731 ms     | 0           |
-| now    | 6, 3.5    | later | off    | 16     | 23.94 ms      | 377 ms     | 715 ms     | 0           |
-| now    | 6, 3.5    | later | off    | 16     | 24.38 ms      | 341 ms     | 615 ms     | 0           |
+| Player | Run, load | Seek | Effect | Frames | Slowest frame | In view by | Whole seek | Slow frames |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before | 1, 5.6 | first | none | 21 | 28.04 ms | 759 ms | 942 ms | 0 |
+| before | 1, 5.6 | later | none | 16 | 19.67 ms | 567 ms | 605 ms | 0 |
+| before | 1, 5.6 | later | none | 16 | 22.84 ms | 590 ms | 617 ms | 0 |
+| now | 2, 5.2 | first | on | 22 | 39.06 ms | 549 ms | 1,114 ms | 1 |
+| now | 2, 5.2 | later | on | 18 | 23.72 ms | 322 ms | 768 ms | 0 |
+| now | 2, 5.2 | later | on | 17 | 21.20 ms | 324 ms | 779 ms | 0 |
+| now | 2, 5.2 | later | off | 16 | 24.25 ms | 347 ms | 642 ms | 0 |
+| now | 2, 5.2 | later | off | 15 | 21.74 ms | 260 ms | 692 ms | 0 |
+| now | 3, 17.6 | first | on | 19 | 46.13 ms | 433 ms | 963 ms | 2 |
+| now | 3, 17.6 | later | on | 16 | 24.32 ms | 315 ms | 747 ms | 0 |
+| now | 3, 17.6 | later | on | 18 | 23.28 ms | 374 ms | 690 ms | 0 |
+| now | 3, 17.6 | later | off | 16 | 24.02 ms | 331 ms | 625 ms | 0 |
+| now | 3, 17.6 | later | off | 17 | 25.65 ms | 390 ms | 654 ms | 0 |
+| now | 4, 4.4 | first | on | 23 | 21.54 ms | 415 ms | 925 ms | 0 |
+| now | 4, 4.4 | later | on | 17 | 23.40 ms | 373 ms | 814 ms | 0 |
+| now | 4, 4.4 | later | on | 17 | 23.83 ms | 344 ms | 647 ms | 0 |
+| now | 4, 4.4 | later | off | 17 | 22.30 ms | 366 ms | 853 ms | 0 |
+| now | 4, 4.4 | later | off | 16 | 22.25 ms | 300 ms | 734 ms | 0 |
+| now | 6, 3.5 | first | on | 22 | 39.92 ms | 487 ms | 1,028 ms | 3 |
+| now | 6, 3.5 | later | on | 18 | 21.16 ms | 358 ms | 714 ms | 0 |
+| now | 6, 3.5 | later | on | 17 | 20.52 ms | 404 ms | 731 ms | 0 |
+| now | 6, 3.5 | later | off | 16 | 23.94 ms | 377 ms | 715 ms | 0 |
+| now | 6, 3.5 | later | off | 16 | 24.38 ms | 341 ms | 615 ms | 0 |
 
 "Off" is the same seek sent between a `drag 1` and a `drag 0`, which asks for no effect. A first seek with the effect off was not run. Run 5 was Balanced Annihilation.
 
@@ -1289,15 +1289,15 @@ Not handled: on an engine before `2025.03.9` a finished unit cannot be turned ba
 
 The recording owns health, so no unit's health changes in a playback except when the player sets it. Every way the engine or a game can move a unit's health or build progress with nothing simulated, as read in the engine source at commit `212c369b4c`, and what the player does about each:
 
-| What                             | In the engine                                                                                                                                                                                              | What the player does                                                                                         |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `autoHeal` and `idleAutoHeal`    | `CUnit::SlowUpdate` (`rts/Sim/Units/Unit.cpp`) adds both to a unit whose health is below its maximum. It runs between `GameFrame` and `GameFramePost`, and the engine tells nobody                         | Stopped. See below                                                                                           |
-| Repair by a builder              | `CUnit::AddBuildPower` refuses when `health >= maxHealth`. A builder looks for something to repair only while it carries out an order (`CBuilderCAI`), and the player gives a unit no order but on and off | Stopped by the same maximum. An idle builder does not repair on its own                                      |
-| A repair pad                     | No code for one in `rts/Sim`. A game does it in a gadget that sets health                                                                                                                                  | The game's adapter                                                                                           |
-| A nanoframe's decay              | `CUnit::SlowUpdate` takes progress and health off a unit under construction that nobody is building, and kills it at none                                                                                  | Set again on every frame, held above one step of decay, as before                                            |
-| Shields recharging               | `CPlasmaRepulser::Update` raises shield power, which is not health. Weapons only update when `CUnit::CanUpdateWeapons` is true, and the player switches them off                                           | Nothing needed. The track holds no shield power either                                                       |
-| Paralysis wearing off            | `paralyzeDamage` falls in `CUnit::SlowUpdate`. Nothing sets it in a playback                                                                                                                               | Nothing needed                                                                                               |
-| A game's gadget that sets health | Splinter Faction's `unit_auto_health_regeneration.lua` and `unit_area_heal_radius.lua`. Neither raises `UnitDamaged`                                                                                       | Splinter Faction's adapter switches both off. Any other is put right in the frame it acts in and logged once |
+| What | In the engine | What the player does |
+| --- | --- | --- |
+| `autoHeal` and `idleAutoHeal` | `CUnit::SlowUpdate` (`rts/Sim/Units/Unit.cpp`) adds both to a unit whose health is below its maximum. It runs between `GameFrame` and `GameFramePost`, and the engine tells nobody | Stopped. See below |
+| Repair by a builder | `CUnit::AddBuildPower` refuses when `health >= maxHealth`. A builder looks for something to repair only while it carries out an order (`CBuilderCAI`), and the player gives a unit no order but on and off | Stopped by the same maximum. An idle builder does not repair on its own |
+| A repair pad | No code for one in `rts/Sim`. A game does it in a gadget that sets health | The game's adapter |
+| A nanoframe's decay | `CUnit::SlowUpdate` takes progress and health off a unit under construction that nobody is building, and kills it at none | Set again on every frame, held above one step of decay, as before |
+| Shields recharging | `CPlasmaRepulser::Update` raises shield power, which is not health. Weapons only update when `CUnit::CanUpdateWeapons` is true, and the player switches them off | Nothing needed. The track holds no shield power either |
+| Paralysis wearing off | `paralyzeDamage` falls in `CUnit::SlowUpdate`. Nothing sets it in a playback | Nothing needed |
+| A game's gadget that sets health | Splinter Faction's `unit_auto_health_regeneration.lua` and `unit_area_heal_radius.lua`. Neither raises `UnitDamaged` | Splinter Faction's adapter switches both off. Any other is put right in the frame it acts in and logged once |
 
 The engine has no switch for healing on one unit. The numbers are in the unit definition, which Lua reads and cannot change. `restTime` is not reachable from Lua. A stunned unit does not heal, but `SlowUpdate` returns early for it, so it also stops making resources. A depending game cannot change the definitions either: `CGame::Load` runs the one `gamedata/defs.lua` that the top archive has, a game's own is a single file that the playback game would have to replace, and `VFS.Include` from Lua cannot reach the file that one hides.
 
@@ -1341,11 +1341,11 @@ What Balanced Annihilation logs as its gadgets load, `Error: UpdateCallIn: GameF
 
 What each stage does without the call:
 
-| Stage     | With the call                                                                                 | Without it                                                                                                                        |
-| --------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Units     | a wounded unit's maximum is its health for the middle of a frame, so the engine heals nothing | no maximum is touched. Health the engine adds in a frame shows until the next frame takes it off                                  |
-| Resources | what a team holds, its storage and its share level are put back before the frame is drawn     | what a team holds reads one frame of the playback's own economy off, and its share level reads 1 on a frame the engine sums up on |
-| Aim       | a piece has the track's pose when the frame is drawn                                          | the pose is set in `GameFrame`, and a unit's own script can move the piece again before the frame is drawn                        |
+| Stage | With the call | Without it |
+| --- | --- | --- |
+| Units | a wounded unit's maximum is its health for the middle of a frame, so the engine heals nothing | no maximum is touched. Health the engine adds in a frame shows until the next frame takes it off |
+| Resources | what a team holds, its storage and its share level are put back before the frame is drawn | what a team holds reads one frame of the playback's own economy off, and its share level reads 1 on a frame the engine sums up on |
+| Aim | a piece has the track's pose when the frame is drawn | the pose is set in `GameFrame`, and a unit's own script can move the piece again before the frame is drawn |
 
 The `frameEnd` row of the engine table is the install's call, `Script.UpdateCallIn`. Without it nothing is installed, and a game whose handler passes the call on works as before.
 
@@ -1362,16 +1362,16 @@ A playback simulates nothing of the match, so left alone each team's economy is 
 
 What can be set was read from the engine at commit `212c369b4c`, in `rts/Sim/Misc/Team.cpp`, `TeamHandler.cpp` and `rts/Lua/LuaSyncedCtrl.cpp`. `Spring.GetTeamResources` gives nine numbers for a resource.
 
-| Number         | How the player makes it the match's                                               | How true                                                                                                           |
-| -------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| held           | `Spring.SetTeamResource(team, "m", value)` on every frame and in `GameFramePost`  | the track's value, as the 32 bit float the engine holds                                                            |
-| storage        | `Spring.SetTeamResource(team, "ms", value)`, the same                             | exact when the frame is over. Set before what is held, since the engine cuts what is held to the storage           |
-| share level    | `Spring.SetTeamShareLevel`, the same                                              | exact, except for part of one frame in 30 (below)                                                                  |
-| income         | `Spring.AddTeamResource` on the frames the engine sums up on                      | the match's, or the playback's own where that is more                                                              |
-| expense        | `Spring.UseTeamResource` of an amount the team holds                              | the same                                                                                                           |
-| pull           | `Spring.UseTeamResource` of an amount the team does not hold                      | the same                                                                                                           |
-| excess         | `Spring.AddTeamResourceExcessStats`, on engines from `2026.07.01`                 | the match's. The playback's own on an older engine, and the larger of the two on an engine with no `GameFramePost` |
-| sent, received | `Spring.ShareTeamResource` between two teams, on the frames the engine sums up on | the match's, or the smaller of the two totals where the tracks disagree (below)                                    |
+| Number | How the player makes it the match's | How true |
+| --- | --- | --- |
+| held | `Spring.SetTeamResource(team, "m", value)` on every frame and in `GameFramePost` | the track's value, as the 32 bit float the engine holds |
+| storage | `Spring.SetTeamResource(team, "ms", value)`, the same | exact when the frame is over. Set before what is held, since the engine cuts what is held to the storage |
+| share level | `Spring.SetTeamShareLevel`, the same | exact, except for part of one frame in 30 (below) |
+| income | `Spring.AddTeamResource` on the frames the engine sums up on | the match's, or the playback's own where that is more |
+| expense | `Spring.UseTeamResource` of an amount the team holds | the same |
+| pull | `Spring.UseTeamResource` of an amount the team does not hold | the same |
+| excess | `Spring.AddTeamResourceExcessStats`, on engines from `2026.07.01` | the match's. The playback's own on an older engine, and the larger of the two on an engine with no `GameFramePost` |
+| sent, received | `Spring.ShareTeamResource` between two teams, on the frames the engine sums up on | the match's, or the smaller of the two totals where the tracks disagree (below) |
 
 No call sets income, expense or pull. The engine keeps a running sum of each, and on every frame that divides by 30 (`TEAM_SLOWUPDATE_RATE`) `CTeam::ResetResourceState` makes the sums the numbers it reports and starts them again from nothing. `AddTeamResource` adds to the income sum as well as to what is held, and `UseTeamResource` always adds to the pull sum and adds to the expense sum when the team holds the amount. So on those frames the stage, for each resource of each team:
 
@@ -1443,20 +1443,20 @@ return {
 
 Every key is optional except `shortname` in an adapter that coilbox ships. A key that is not in this table is refused, so a misspelling cannot switch nothing off without saying so.
 
-| Key                | Value                          | Does                                                                                                                                                               |
-| ------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `name`             | text                           | the name the log line shows. `unnamed` without it                                                                                                                  |
-| `shortname`        | text                           | the game's `shortname` from its `modinfo.lua`, compared without regard to case. Used to match a shipped adapter to a game, and ignored in a game's own             |
-| `versions`         | `{ min = "...", max = "..." }` | the versions a shipped adapter is for, both ends included, either end optional. Without it every version matches                                                   |
-| `gadgets`          | list of file names             | gadgets to switch off, as paths inside `luarules/gadgets/`, such as `game_end.lua` or `sub/folder/other.lua`                                                       |
-| `widgets`          | list of file names             | widgets to switch off, as paths inside `luaui/widgets/`                                                                                                            |
-| `units`            | list of names                  | unit definitions the player never creates                                                                                                                          |
-| `features`         | list of names                  | feature definitions the player never creates                                                                                                                       |
-| `teamParams`       | list of names                  | team rules parameters that are the recording's to set, see [Rules parameters](#rules-parameters)                                                                   |
-| `gameParams`       | list of names                  | the same for game rules parameters                                                                                                                                 |
-| `matchTimeWidgets` | list of file names             | widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`. See [The match's time](#the-matchs-time) |
-| `unitPool`         | true or false                  | whether a seek parks the units it removes and uses them again, off without it. See [The unit pool](#the-unit-pool)                                                 |
-| `hooks`            | table of functions             | see [Hooks](#hooks)                                                                                                                                                |
+| Key | Value | Does |
+| --- | --- | --- |
+| `name` | text | the name the log line shows. `unnamed` without it |
+| `shortname` | text | the game's `shortname` from its `modinfo.lua`, compared without regard to case. Used to match a shipped adapter to a game, and ignored in a game's own |
+| `versions` | `{ min = "...", max = "..." }` | the versions a shipped adapter is for, both ends included, either end optional. Without it every version matches |
+| `gadgets` | list of file names | gadgets to switch off, as paths inside `luarules/gadgets/`, such as `game_end.lua` or `sub/folder/other.lua` |
+| `widgets` | list of file names | widgets to switch off, as paths inside `luaui/widgets/` |
+| `units` | list of names | unit definitions the player never creates |
+| `features` | list of names | feature definitions the player never creates |
+| `teamParams` | list of names | team rules parameters that are the recording's to set, see [Rules parameters](#rules-parameters) |
+| `gameParams` | list of names | the same for game rules parameters |
+| `matchTimeWidgets` | list of file names | widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`. See [The match's time](#the-matchs-time) |
+| `unitPool` | true or false | whether a seek parks the units it removes and uses them again, off without it. See [The unit pool](#the-unit-pool) |
+| `hooks` | table of functions | see [Hooks](#hooks) |
 
 The file is run by `coilbox-springlua`, the sandboxed Spring Lua evaluator that reads a game's other config, so the lists can be worked out in Lua. It has no `io`, no `os` and no way to read another file. Coilbox reads everything but `hooks` from it before the engine starts, and the player reads the same file again in the engine, for `units`, `features`, `teamParams`, `gameParams`, `unitPool` and `hooks`.
 
@@ -1477,14 +1477,14 @@ A shipped adapter matches a game when its `shortname` equals the game's, without
 
 A version is the numbers it starts with. Coilbox skips whatever comes before the first digit, reads numbers joined by single dots, and stops at anything else. Numbers are compared one at a time, and a missing number counts as 0.
 
-| The game declares                   | Is read as |
-| ----------------------------------- | ---------- |
-| `0.1.89`                            | 0.1.89     |
-| `V15.9.8`                           | 15.9.8     |
-| `v2.58`                             | 2.58       |
-| `stable-8405`                       | 8405       |
-| `test-30922-8064a43`                | 30922      |
-| `1.7 (Beta 10.1)`                   | 1.7        |
+| The game declares | Is read as |
+| --- | --- |
+| `0.1.89` | 0.1.89 |
+| `V15.9.8` | 15.9.8 |
+| `v2.58` | 2.58 |
+| `stable-8405` | 8405 |
+| `test-30922-8064a43` | 30922 |
+| `1.7 (Beta 10.1)` | 1.7 |
 | `$VERSION`, `KRE $VERSION`, nothing | no version |
 
 An adapter with a `versions` range is for no game that has no version. A game folder under development declares `$VERSION`, so only an adapter without `versions`, or the game's own, applies to it. `min` and `max` are read the same way, and one with no number in it is refused. `max = "0.1"` means up to 0.1.0, so write `max = "0.1.99"` for every 0.1 release.
@@ -1528,14 +1528,14 @@ A parameter is set once as the player is made, before the first frame, at the ti
 
 A hook is an optional function in `hooks`. The player calls these and no others, and logs a name in `hooks` that is not one of them or is not a function, since it is most likely a misspelling. A hook that raises is logged once and not called again, and the player carries on.
 
-| Hook                   | Called                                                                                                                                                                                                                                                         | Arguments                                                                                                                                                                                                                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `started`              | once, when the player has opened the track, before the first frame and so before anything of the track is in the world                                                                                                                                         | none                                                                                                                                                                                                                                                                                       |
-| `unitPlaced`           | after the player created a unit and put it in place, and again for a unit made again after a seek                                                                                                                                                              | the engine's unit id, the unit definition's engine id, the track frame, the clock, and whether the player is about to show its arrival effect for the unit. A hook that gives true has shown the game's own effect, and the player shows none ([A game's own effect](#a-games-own-effect)) |
-| `afterFrame`           | at the end of every simulation frame, after every stage                                                                                                                                                                                                        | the track frame, the clock                                                                                                                                                                                                                                                                 |
-| `drawQueuedBuilding`   | not the player's. The ghosts widget calls it in `DrawWorld` for each queued building, in its own Lua state ([An adapter's own drawing](#an-adapters-own-drawing))                                                                                              | the unit definition's engine id, the team, x, y, z, the facing                                                                                                                                                                                                                             |
-| `queuedBuildingsDrawn` | not the player's. The ghosts widget calls it at the end of every pass of `DrawWorld` and when it shuts down                                                                                                                                                    | how many buildings the pass drew                                                                                                                                                                                                                                                           |
-| `timelineClearance`    | not the player's. The timeline widget calls it on every draw, in its own Lua state ([Keeping clear of the game's panels](#keeping-clear-of-the-games-panels)). It gives how far from the left of the view, in pixels, the game's panels along the bottom reach | none                                                                                                                                                                                                                                                                                       |
+| Hook | Called | Arguments |
+| --- | --- | --- |
+| `started` | once, when the player has opened the track, before the first frame and so before anything of the track is in the world | none |
+| `unitPlaced` | after the player created a unit and put it in place, and again for a unit made again after a seek | the engine's unit id, the unit definition's engine id, the track frame, the clock, and whether the player is about to show its arrival effect for the unit. A hook that gives true has shown the game's own effect, and the player shows none ([A game's own effect](#a-games-own-effect)) |
+| `afterFrame` | at the end of every simulation frame, after every stage | the track frame, the clock |
+| `drawQueuedBuilding` | not the player's. The ghosts widget calls it in `DrawWorld` for each queued building, in its own Lua state ([An adapter's own drawing](#an-adapters-own-drawing)) | the unit definition's engine id, the team, x, y, z, the facing |
+| `queuedBuildingsDrawn` | not the player's. The ghosts widget calls it at the end of every pass of `DrawWorld` and when it shuts down | how many buildings the pass drew |
+| `timelineClearance` | not the player's. The timeline widget calls it on every draw, in its own Lua state ([Keeping clear of the game's panels](#keeping-clear-of-the-games-panels)). It gives how far from the left of the view, in pixels, the game's panels along the bottom reach | none |
 
 The clock is the player's, and a hook only reads it. `clock.jumped` says the frame was reached by a seek or a step, `clock.direction` is 1 or -1 and `clock.speed` is how many frames of the track a simulation frame covers.
 
@@ -1568,13 +1568,13 @@ The team guard and the player's removal of units and features that the track doe
 
 `adapters/splinter_faction.lua` is the adapter for Splinter Faction (issue #3800). It has no version range. The game has rebuilt its interface twice under new file names, and it moves a widget it has stopped using to `LuaUI/Widgets/disabled/`, where its handler does not look (issue #5022). So the adapter names each widget once for each set of names:
 
-| What the widget does                     | Up to 0.1.89                            | 0.1.93                       | 0.1.95 and 0.1.96                |
-| ---------------------------------------- | --------------------------------------- | ---------------------------- | -------------------------------- |
-| Picks a faction                          | `gui_static_factionchooser.lua`         | `gui_rml_factionchooser.lua` | `gui_bastion_factionchooser.lua` |
-| Picks a start position                   | `gui_static_placement.lua`              | `gui_rml_placement.lua`      | `gui_bastion_placement.lua`      |
-| Shares units and resources               | `gui_static_sharemenu.lua`              | `gui_rml_share.lua`          | `gui_bastion_share.lua`          |
-| Shows the selection at the bottom centre | `gui_static_selected_units_buttons.lua` | `gui_rml_selection.lua`      | `gui_bastion_selection.lua`      |
-| Lists the players, with the match's time | `gui_static_playerslist.lua`            | `gui_rml_playerslist.lua`    | `gui_bastion_playerslist.lua`    |
+| What the widget does | Up to 0.1.89 | 0.1.93 | 0.1.95 and 0.1.96 |
+| --- | --- | --- | --- |
+| Picks a faction | `gui_static_factionchooser.lua` | `gui_rml_factionchooser.lua` | `gui_bastion_factionchooser.lua` |
+| Picks a start position | `gui_static_placement.lua` | `gui_rml_placement.lua` | `gui_bastion_placement.lua` |
+| Shares units and resources | `gui_static_sharemenu.lua` | `gui_rml_share.lua` | `gui_bastion_share.lua` |
+| Shows the selection at the bottom centre | `gui_static_selected_units_buttons.lua` | `gui_rml_selection.lua` | `gui_bastion_selection.lua` |
+| Lists the players, with the match's time | `gui_static_playerslist.lua` | `gui_rml_playerslist.lua` | `gui_bastion_playerslist.lua` |
 
 A list of names costs nothing on a release without one of them. Its shadow is one more file that returns `false`, and a name in `matchTimeWidgets` matches no widget. A version range for each set would need a new field, and would leave a game folder under development, which declares `$VERSION`, with no names at all. 0.1.94 was not installed to read.
 
@@ -1582,26 +1582,26 @@ A rename gives no sign in a playback, so the ignored test `splinter_factions_ada
 
 What was seen in a window on engine `2026.09.01`, on 3 November 2026, with one track from a replay of an 8:21 match on 0.1.95, paused at three points:
 
-| Release | Names switched off           | What it showed                                                                                                                                                                   |
-| ------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0.1.96  | only the `gui_static_` names | the faction picker over the whole playback, the selection's card over the timeline, and a players list reading 0:13 with the timeline at 4:10                                    |
-| 0.1.96  | every name                   | no picker, no card, and the players list and the timeline both at 4:10 and at 7:31. The resource bars, tooltip and minimap showed the match, and the sky changed between the two |
-| 0.1.93  | every name                   | the same at 4:10, and a log with no error from the adapter                                                                                                                       |
+| Release | Names switched off | What it showed |
+| --- | --- | --- |
+| 0.1.96 | only the `gui_static_` names | the faction picker over the whole playback, the selection's card over the timeline, and a players list reading 0:13 with the timeline at 4:10 |
+| 0.1.96 | every name | no picker, no card, and the players list and the timeline both at 4:10 and at 7:31. The resource bars, tooltip and minimap showed the match, and the sky changed between the two |
+| 0.1.93 | every name | the same at 4:10, and a log with no error from the adapter |
 
 What a whole match did with no adapter, on engine `2026.07.01-102-g6e5c5a0`, and what the adapter does about it:
 
-| What went wrong                                                                                      | Where it came from                                                                                                                                                                                                                     | With the adapter                                                                                                   |
-| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| A team with no units was asked to be killed, at frame 182 in a window and 303 headless               | `game_end.lua` and `game_team_com_ends.lua`, which also logged a `[com_ends]` line 7 to 28 times                                                                                                                                       | both gadgets are switched off                                                                                      |
-| A commander the track does not have was created for each team at frame 181 and removed a frame later | `game_spawn.lua`, which runs the start of a match: it waits for a faction and a start position, picks both when nobody answers and spawns                                                                                              | the gadget is switched off                                                                                         |
-| The faction picker and the start position picker of a match's first seconds                          | the faction picker and the placement widget in the table above                                                                                                                                                                         | both widgets are switched off                                                                                      |
-| A container was left where a unit died, picked at random, and also where a seek removed a unit       | `unit_deathContainerSpawn.lua`. The track has the containers the match left                                                                                                                                                            | the gadget is switched off                                                                                         |
-| A menu that gives units and resources to another team                                                | the share widget in the table above                                                                                                                                                                                                    | the widget is switched off, and the menu hides its Sharing button                                                  |
-| A strip of buttons for the selection drew under the timeline                                         | the selection widget in the table above, which sits at the bottom centre of the view                                                                                                                                                   | the widget is switched off                                                                                         |
-| The time left over a building under construction was not the match's, and read `???` while paused    | `gui_build_eta.lua`, which works the time out from how fast build progress moved between the frames it watched. A playback's build progress moves as the track has it, at the speed of play, backward too, and not at all while paused | the widget is switched off (issue #4029). Build progress still shows                                               |
-| A wounded unit healed while the time stood still                                                     | `unit_auto_health_regeneration.lua`, which sets a commander's health once a second. The game turns the engine's own healing off in `alldefs_post.lua`                                                                                  | the gadget is switched off. The player stops the engine's healing for every game ([Nothing heals](#nothing-heals)) |
-| A heal station healed the units round it and drew the heal effect on each                            | `unit_area_heal_radius.lua`                                                                                                                                                                                                            | the gadget is switched off                                                                                         |
-| A feature of the track was destroyed a moment early                                                  | the death explosion of a unit that died while the match was watched                                                                                                                                                                    | nothing needed. The player's `FeaturePreDamaged` gives it no damage ([Death explosions](#death-explosions))        |
+| What went wrong | Where it came from | With the adapter |
+| --- | --- | --- |
+| A team with no units was asked to be killed, at frame 182 in a window and 303 headless | `game_end.lua` and `game_team_com_ends.lua`, which also logged a `[com_ends]` line 7 to 28 times | both gadgets are switched off |
+| A commander the track does not have was created for each team at frame 181 and removed a frame later | `game_spawn.lua`, which runs the start of a match: it waits for a faction and a start position, picks both when nobody answers and spawns | the gadget is switched off |
+| The faction picker and the start position picker of a match's first seconds | the faction picker and the placement widget in the table above | both widgets are switched off |
+| A container was left where a unit died, picked at random, and also where a seek removed a unit | `unit_deathContainerSpawn.lua`. The track has the containers the match left | the gadget is switched off |
+| A menu that gives units and resources to another team | the share widget in the table above | the widget is switched off, and the menu hides its Sharing button |
+| A strip of buttons for the selection drew under the timeline | the selection widget in the table above, which sits at the bottom centre of the view | the widget is switched off |
+| The time left over a building under construction was not the match's, and read `???` while paused | `gui_build_eta.lua`, which works the time out from how fast build progress moved between the frames it watched. A playback's build progress moves as the track has it, at the speed of play, backward too, and not at all while paused | the widget is switched off (issue #4029). Build progress still shows |
+| A wounded unit healed while the time stood still | `unit_auto_health_regeneration.lua`, which sets a commander's health once a second. The game turns the engine's own healing off in `alldefs_post.lua` | the gadget is switched off. The player stops the engine's healing for every game ([Nothing heals](#nothing-heals)) |
+| A heal station healed the units round it and drew the heal effect on each | `unit_area_heal_radius.lua` | the gadget is switched off |
+| A feature of the track was destroyed a moment early | the death explosion of a unit that died while the match was watched | nothing needed. The player's `FeaturePreDamaged` gives it no damage ([Death explosions](#death-explosions)) |
 
 With `game_spawn.lua` off, a team would keep the engine's own storage of 1,000,000 and the resource bars would read 0/1000000. The adapter had a `started` hook that gave each team what that gadget gave it. The track now has each team's storage and the resources stage sets it on every frame, so the hook is gone. The adapter's one hook now is the timeline's, which keeps the timeline clear of the game's tooltip panel ([Keeping clear of the game's panels](#keeping-clear-of-the-games-panels)).
 
@@ -1614,20 +1614,20 @@ What stays, because it tells a viewer about the match: the resource bars, the to
 
 What the kept panels show was not all the recording's until issue #3982. A track held no team resources, so everything on the resource bars was the playback game's own economy, run by the engine on the units the player had placed. The track now has them and the resources stage sets them ([Team resources](#team-resources)). Measured in the same match for team 0: in the real replay, in the playback before the stage, and in the playback now. The first two columns are from the look of issue #3800 and the third from the look of 14 October 2026, paused at the frame, on engine `2026.07.01-102-g6e5c5a0` and Splinter Faction 0.1.89.
 
-| At frame | Number                 | In the match | In the playback before                           | In the playback now |
-| -------- | ---------------------- | ------------ | ------------------------------------------------ | ------------------- |
-| 6,927    | metal storage          | 1100         | 1100                                             | 1100                |
-| 6,927    | metal income, expense  | +9.1, -7.0   | +9.1, -0                                         | +9.1, -6.9          |
-| 6,927    | metal held             | 1028         | 171, and rising for as long as the playback runs | 1028, and it stays  |
-| 6,927    | energy income, expense | +100, -23.1  | +100, -12.6                                      | +100, -23.0         |
-| 6,927    | supply used            | 3            | 2                                                | 3                   |
-| 6,927    | research points        | 216          | 0                                                | 216                 |
-| 12,000   | metal storage          | 1700         | 1700                                             | 1700                |
-| 12,000   | metal income, expense  | +27.7, -24.6 | +27.7, -0                                        | +27.7, -24.6        |
-| 12,000   | metal held             | 87           | 640, and rising                                  | 87, and it stays    |
-| 12,000   | energy income, expense | +450, -161.9 | +450, -88.2                                      | +450, -161.9        |
-| 12,000   | supply used            | 30           | 29                                               | 30                  |
-| 12,000   | research points        | 86           | 0                                                | 86                  |
+| At frame | Number | In the match | In the playback before | In the playback now |
+| --- | --- | --- | --- | --- |
+| 6,927 | metal storage | 1100 | 1100 | 1100 |
+| 6,927 | metal income, expense | +9.1, -7.0 | +9.1, -0 | +9.1, -6.9 |
+| 6,927 | metal held | 1028 | 171, and rising for as long as the playback runs | 1028, and it stays |
+| 6,927 | energy income, expense | +100, -23.1 | +100, -12.6 | +100, -23.0 |
+| 6,927 | supply used | 3 | 2 | 3 |
+| 6,927 | research points | 216 | 0 | 216 |
+| 12,000 | metal storage | 1700 | 1700 | 1700 |
+| 12,000 | metal income, expense | +27.7, -24.6 | +27.7, -0 | +27.7, -24.6 |
+| 12,000 | metal held | 87 | 640, and rising | 87, and it stays |
+| 12,000 | energy income, expense | +450, -161.9 | +450, -88.2 | +450, -161.9 |
+| 12,000 | supply used | 30 | 29 | 30 |
+| 12,000 | research points | 86 | 0 | 86 |
 
 The real replay showed a metal expense of 7.0 at frame 6,927 and the track has 6.9114 there, which the playback now shows. Why the two differ by 0.1 was not looked into.
 
@@ -1666,19 +1666,19 @@ The match is the one made for the spike of issue #3778: two of the game's `Simpl
 
 What the match did with no adapter, and what the adapter does about it. The gadget names in the second column come from a scratch gadget that wrapped the engine's calls and read the caller's gadget from its environment:
 
-| What went wrong                                                                                                                                                                                                                                          | Where it came from                                                                     | With the adapter                                                                                                                                                                                                              |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A team was asked to be killed before the first frame                                                                                                                                                                                                     | `game_end.lua` and `game_team_com_ends.lua`                                            | both switched off                                                                                                                                                                                                             |
-| A commander the track does not have was created for each team when the match started, hidden and paralysed, and removed by the player a frame later                                                                                                      | `game_initial_spawn.lua`                                                               | switched off. Its `startUnit` and `validStartUnits`, which the game's widgets read, are set by the `started` hook, and the track has `startUnit` from its first frame                                                         |
-| A gravestone was left where each of those commanders was removed, and would be where any commander a seek removes was                                                                                                                                    | `unit_tombstones.lua`                                                                  | switched off. The match's own gravestones are features of the track and stand where the match had them                                                                                                                        |
-| Every building the player made part way through its construction was destroyed on the next frame, so at seeks the engine had 347 of 383, 454 of 492 and 576 of 607 of the track's units, with health off by up to 0.38 of a unit's maximum               | `unit_prevent_lab_hax2.lua`, which destroys a unit created unfinished with no builder  | switched off                                                                                                                                                                                                                  |
-| An extractor the track has was destroyed and its team paid for it                                                                                                                                                                                        | `unit_mex_upgrade_reclaimer.lua`                                                       | switched off, with the same for geothermal generators                                                                                                                                                                         |
-| A feature the track has was destroyed where the player made a building                                                                                                                                                                                   | `unit_footprint_clearance.lua`, with an effect and a sound each time                   | switched off. Features still go when the match's did, with no effect                                                                                                                                                          |
-| The commander stood there from the first frame, where the match hid it until frame 90 and showed the game's warp in effect at frame 60                                                                                                                   | `game_initial_spawn.lua` was not running it, the player was placing it                 | the `unitPlaced` and `afterFrame` hooks hide every commander before frame 90, whichever way the time went, and play at 0.5x to 2x that passes frame 60 shows the game's `commander-spawn` effect, its lightning and its sound |
-| With a unit selected, the order menu reached under the timeline and the build menu offered buildings to a spectator                                                                                                                                      | `gui_ordermenu.lua` and `gui_gridmenu.lua`                                             | both switched off. Nothing took their place, unlike Splinter Faction's                                                                                                                                                        |
-| A Player View button above the players list, which follows a player's camera, and a playback has no players                                                                                                                                              | `camera_player_tv.lua`                                                                 | switched off (issue #4033)                                                                                                                                                                                                    |
-| The time left over a building under construction read "Decaying" when a playback ran backward. The widget works the time out from how fast build progress moved between the frames it watched, and a playback's moves at the speed of play, backward too | `gui_build_eta.lua`, read in `test-30922-8064a43` at `luaui/widgets/gui_build_eta.lua` | switched off (issue #4048), as Splinter Faction's is. Build progress still shows                                                                                                                                              |
-| Minus, Equals and the keypad's Plus changed the game's volume and not the playback's speed, since a widget's action runs before any widget is asked for a key                                                                                            | `snd_volume_osd.lua`, which registers `snd_volume_decrease` and `snd_volume_increase`  | switched off (issue #4027)                                                                                                                                                                                                    |
+| What went wrong | Where it came from | With the adapter |
+| --- | --- | --- |
+| A team was asked to be killed before the first frame | `game_end.lua` and `game_team_com_ends.lua` | both switched off |
+| A commander the track does not have was created for each team when the match started, hidden and paralysed, and removed by the player a frame later | `game_initial_spawn.lua` | switched off. Its `startUnit` and `validStartUnits`, which the game's widgets read, are set by the `started` hook, and the track has `startUnit` from its first frame |
+| A gravestone was left where each of those commanders was removed, and would be where any commander a seek removes was | `unit_tombstones.lua` | switched off. The match's own gravestones are features of the track and stand where the match had them |
+| Every building the player made part way through its construction was destroyed on the next frame, so at seeks the engine had 347 of 383, 454 of 492 and 576 of 607 of the track's units, with health off by up to 0.38 of a unit's maximum | `unit_prevent_lab_hax2.lua`, which destroys a unit created unfinished with no builder | switched off |
+| An extractor the track has was destroyed and its team paid for it | `unit_mex_upgrade_reclaimer.lua` | switched off, with the same for geothermal generators |
+| A feature the track has was destroyed where the player made a building | `unit_footprint_clearance.lua`, with an effect and a sound each time | switched off. Features still go when the match's did, with no effect |
+| The commander stood there from the first frame, where the match hid it until frame 90 and showed the game's warp in effect at frame 60 | `game_initial_spawn.lua` was not running it, the player was placing it | the `unitPlaced` and `afterFrame` hooks hide every commander before frame 90, whichever way the time went, and play at 0.5x to 2x that passes frame 60 shows the game's `commander-spawn` effect, its lightning and its sound |
+| With a unit selected, the order menu reached under the timeline and the build menu offered buildings to a spectator | `gui_ordermenu.lua` and `gui_gridmenu.lua` | both switched off. Nothing took their place, unlike Splinter Faction's |
+| A Player View button above the players list, which follows a player's camera, and a playback has no players | `camera_player_tv.lua` | switched off (issue #4033) |
+| The time left over a building under construction read "Decaying" when a playback ran backward. The widget works the time out from how fast build progress moved between the frames it watched, and a playback's moves at the speed of play, backward too | `gui_build_eta.lua`, read in `test-30922-8064a43` at `luaui/widgets/gui_build_eta.lua` | switched off (issue #4048), as Splinter Faction's is. Build progress still shows |
+| Minus, Equals and the keypad's Plus changed the game's volume and not the playback's speed, since a widget's action runs before any widget is asked for a key | `snd_volume_osd.lua`, which registers `snd_volume_decrease` and `snd_volume_increase` | switched off (issue #4027) |
 
 The rest of the adapter's 32 gadgets are switched off for what they do when the match has what they act on, and none was in this match: gadgets that replace a finished unit with two (`unit_attached_con_turret.lua`, `unit_attached_con_turret_mex.lua`), make wildlife or drones (`game_critters.lua`, `unit_carrier_spawner.lua`), act on a shot (`unit_explosion_spawner.lua`, `unit_custom_weapons_cluster.lua`, `unit_custom_weapons_behaviours.lua`, `unit_custom_weapons_overpen.lua`, `unit_lightning_splash_dmg.lua`, the three `unit_juno_*` gadgets), move a commander caught in a blast (`game_preventcombomb.lua`), or create units and features under a mod option (`game_quick_start.lua`, `game_assistdronespawn.lua`, `game_commander_builder.lua`, `game_coop_ii.lua`, `unit_scenario_loadout.lua`, `unit_zombies.lua`, `unit_evolution.lua`, `unit_respawning.lua`, `unit_xmas.lua`, `game_easter_eggs.lua`, `ai_ruins.lua`). Those were read and not seen.
 
@@ -1697,20 +1697,20 @@ Healing: the game has no gadget that heals a unit over time in a match like this
 
 Rules parameters. The game's widgets a spectator sees read five team parameters that come from the match: `startUnit`, each team's commander, which the top bar and the players list take a faction from, and `mmLevel`, `mmCapacity`, `mmUse` and `mmAvgEffi`, the energy converters' level, capacity, use and efficiency, which the top bar and the converter panel show. `game_energy_conversion.lua` stays, since it is also what makes a converter convert, and the recording has the last word. `enemyComCount` is recounted from the placed units by `game_com_counter.lua`, so it needs nothing. Game parameters of the raptor, scavenger and territory modes and of lava maps were left out, see below. The real replay was read by a scratch widget at three frames, and the playback by the driver's resources plan. Team 0, Armada:
 
-| At frame  | Number                 | In the match     | In the playback  |
-| --------- | ---------------------- | ---------------- | ---------------- |
-| 12,000    | metal held, storage    | 304.26, 1250     | 304.26, 1250     |
-| 12,000    | metal income, expense  | 7.51, 15.76      | 7.51, 15.76      |
-| 12,000    | energy held, storage   | 1588.41, 1603.5  | 1588.41, 1603.5  |
-| 12,000    | energy income, expense | 318.29, 159.94   | 320.14, 159.94   |
-| 40,000    | metal held, storage    | 1289.51, 1575    | 1289.51, 1575    |
-| 40,000    | metal income, expense  | 14.86, 36.14     | 14.86, 36.14     |
-| 40,000    | energy income, expense | 694.86, 240.03   | 711.80, 240.03   |
-| 70,000    | metal held, storage    | 2005.30, 8500    | 2005.30, 8500    |
-| 70,000    | metal income, expense  | 123.55, 162.95   | 123.55, 162.95   |
-| 70,000    | energy held, storage   | 12683.05, 12740  | 12683.05, 12740  |
-| 70,000    | energy income, expense | 2450.56, 1913.33 | 2667.20, 1913.33 |
-| all three | `startUnit`, `mmLevel` | 52, 0.75         | 52, 0.75         |
+| At frame | Number | In the match | In the playback |
+| --- | --- | --- | --- |
+| 12,000 | metal held, storage | 304.26, 1250 | 304.26, 1250 |
+| 12,000 | metal income, expense | 7.51, 15.76 | 7.51, 15.76 |
+| 12,000 | energy held, storage | 1588.41, 1603.5 | 1588.41, 1603.5 |
+| 12,000 | energy income, expense | 318.29, 159.94 | 320.14, 159.94 |
+| 40,000 | metal held, storage | 1289.51, 1575 | 1289.51, 1575 |
+| 40,000 | metal income, expense | 14.86, 36.14 | 14.86, 36.14 |
+| 40,000 | energy income, expense | 694.86, 240.03 | 711.80, 240.03 |
+| 70,000 | metal held, storage | 2005.30, 8500 | 2005.30, 8500 |
+| 70,000 | metal income, expense | 123.55, 162.95 | 123.55, 162.95 |
+| 70,000 | energy held, storage | 12683.05, 12740 | 12683.05, 12740 |
+| 70,000 | energy income, expense | 2450.56, 1913.33 | 2667.20, 1913.33 |
+| all three | `startUnit`, `mmLevel` | 52, 0.75 | 52, 0.75 |
 
 Team 1 was the same but for energy income, which read 307.19, 551.45 and 1646.40 where the match had 306.10, 528.32 and 1404.22, and its metal held at frame 40,000, 1949.97 where the match had 1949.77, which is the track's value and inside its tolerance. Pull and excess were within 0.15 of the match's at all three. Energy income reads high because the sums only go up ([Team resources](#team-resources)): the playback's own units make more energy than the match's did. That the cause is the wind, which the playback's engine draws for itself, is a guess that was not measured. The match has no energy converter, so the four converter numbers were 0 in both. The top bar showed the playback's numbers in a window (`milestone-80-gallery/58-...`).
 
@@ -1718,12 +1718,12 @@ The timeline in Beyond All Reason. The game's widget handler loads it and the gh
 
 Seeks on this match, from the first frame to frame 82,196 with 674 units and back, and to the last frame, timed by a scratch patch round the terrain stage, before and after the ground had a budget (issue #4025, [The ground of a seek](#the-ground-of-a-seek)). The slowest frame is a frame's work in `GameFrame`, and the terrain column is the stage's time in that frame. Each figure is the range over the seeks of one run.
 
-| Engine   | Ground | Seeks              | Frames to settle | Slowest frame     | Terrain stage in it | Slow frame lines |
-| -------- | ------ | ------------------ | ---------------- | ----------------- | ------------------- | ---------------- |
-| headless | before | 7 across the match | 23 to 25         | 171.3 to 213.7 ms | 168.8 to 202.9 ms   | every seek       |
-| headless | after  | 7 across the match | 18 to 23         | 8.5 to 17.6 ms    | 0 to 7.5 ms         | none             |
-| window   | before | 6 across the match | 24 to 30         | 179.6 to 240.6 ms | 174.4 to 223.8 ms   | every seek       |
-| window   | after  | 7 across the match | 21 to 31         | 12.0 to 27.7 ms   | 0 to 7.0 ms         | none             |
+| Engine | Ground | Seeks | Frames to settle | Slowest frame | Terrain stage in it | Slow frame lines |
+| --- | --- | --- | --- | --- | --- | --- |
+| headless | before | 7 across the match | 23 to 25 | 171.3 to 213.7 ms | 168.8 to 202.9 ms | every seek |
+| headless | after | 7 across the match | 18 to 23 | 8.5 to 17.6 ms | 0 to 7.5 ms | none |
+| window | before | 6 across the match | 24 to 30 | 179.6 to 240.6 ms | 174.4 to 223.8 ms | every seek |
+| window | after | 7 across the match | 21 to 31 | 12.0 to 27.7 ms | 0 to 7.0 ms | none |
 
 After, no frame of the terrain stage took more than 13.5 ms in the window or 7.5 ms headless, and the slowest frame was the units stage making units. The window's settled seeks took 718 to 1,105 ms of wall time. The headless rows before are the issue's runs and a run of 14 October 2026, the window row before is the issue's, and the rows after are runs of the same day on the track recorded for them, which has 106,282 changed corners. The window was 1,280 by 720 points, with a load average of 4.9 to 5.4 read just after the run, and the game's idle frame limiter was switched off for that run by a scratch file, since nobody moved the mouse.
 
@@ -1733,15 +1733,15 @@ Making and removing units is cheap here: 195 creations took 14.8 ms and 256 remo
 
 Shots, on frames 59,400 to 60,900 with the driver's shots plan given that span (the whole match would play 82,496 frames five times over). 450 shots end in it. Shots that landed where they could be seen, before and after issue #4026:
 
-| Pass         | Before | After                                             | Hidden after |
-| ------------ | ------ | ------------------------------------------------- | ------------ |
-| forward 1x   | 442    | 443, a mean of 0.002 elmo from their flight's end | 0            |
-| forward 0.5x | 440    | 441, a mean of 0.002                              | 0            |
-| forward 2x   | 446    | 445, a mean of 0.002                              | 1            |
-| forward 4x   | 1      | 0                                                 | 0            |
-| backward 1x  | 4      | 0                                                 | 0            |
-| paused       | 0      | 0                                                 | 0            |
-| 20 seeks     | 1      | 0                                                 | 1            |
+| Pass | Before | After | Hidden after |
+| --- | --- | --- | --- |
+| forward 1x | 442 | 443, a mean of 0.002 elmo from their flight's end | 0 |
+| forward 0.5x | 440 | 441, a mean of 0.002 | 0 |
+| forward 2x | 446 | 445, a mean of 0.002 | 1 |
+| forward 4x | 1 | 0 | 0 |
+| backward 1x | 4 | 0 | 0 |
+| paused | 0 | 0 | 0 |
+| 20 seeks | 1 | 0 | 1 |
 
 Before is the work at the start of the issue and after is the work at its end, each one run of the test. Of the shots that did not land forward:
 
@@ -1822,10 +1822,10 @@ A player in the script who never connects makes the engine wait. `CGameServer::C
 
 Measured on 14 October 2026 in a headless engine on the Splinter Faction replay, the same playback with the `isfromdemo` lines taken out of the script and with them in:
 
-| Script                                 | First simulation frame          |
-| -------------------------------------- | ------------------------------- |
+| Script | First simulation frame |
+|---|---|
 | `isfromdemo=1` removed from the player | 33.5 s after the engine started |
-| as written                             | 10.3 s after the engine started |
+| as written | 10.3 s after the engine started |
 
 What the engine then reports, from a gadget in the game: `Spring.GetPlayerInfo` gives the replay's name, `active` false and the replay's `spectator` and team. The connected spectator is reported `active` false too while the game loads, since a player is marked active when its name arrives over the connection. `Spring.GetTeamInfo` gives the replay's leader and a team that is not dead. A team whose leader never connected is not treated as dead by the engine. `CPlayerHandler::NumActivePlayersInTeam` counts only active players, and its only callers are the sharing and AI control commands. The playback still guards against a game that kills a team with no units, see [What the base game does](#what-the-base-game-does).
 
@@ -1840,11 +1840,11 @@ The ignored tests `a_real_replay_is_played_back_in_the_engine`, and the whole ma
 
 The reader asks for bytes through one function, `fetch(block, length)`. It gives `length` bytes starting at `block * 64` in the file, or nil and a reason. The player picks the function its half of the engine allows.
 
-| Function                 | Needs                  | Reads                                                                                                                       |
-| ------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `Fetch.fromVFS(path)`    | synced or unsynced Lua | a track the game holds, as one string. `path` defaults to `Fetch.PATH`. Gives nil and a reason if the game has no such file |
-| `Fetch.fromString(data)` | nothing                | a track already in a string, of any length the format allows                                                                |
-| `Fetch.fromFile(file)`   | `io`, so unsynced Lua  | an open file, by seeking to the block. The caller opens and closes the file                                                 |
+| Function | Needs | Reads |
+| --- | --- | --- |
+| `Fetch.fromVFS(path)` | synced or unsynced Lua | a track the game holds, as one string. `path` defaults to `Fetch.PATH`. Gives nil and a reason if the game has no such file |
+| `Fetch.fromString(data)` | nothing | a track already in a string, of any length the format allows |
+| `Fetch.fromFile(file)` | `io`, so unsynced Lua | an open file, by seeking to the block. The caller opens and closes the file |
 
 The gadget uses `fromVFS`. Synced Lua has no `io`, and the unsynced half, which has, cannot hand bytes to the synced half except as messages through the network.
 
@@ -1856,17 +1856,17 @@ The engine's Lua numbers are 32 bit floats, which hold a whole number exactly up
 
 `Track.open(fetch)` reads the header and the window index and nothing else. It gives the track, or nil and a reason when the file is not a track this reader can read.
 
-| Call                                      | Gives                                                                                                                                                                                                                                                   |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `track.header`                            | the header's fields: `firstFrame`, `lastFrame`, `windowLength`, `windowCount`, `framesPerSecond`, `tolerance`, `positionShift`, `rotationBits` and the rest. `positionStep`, `velocityStep` and `rotationScale` are worked out from the shifts and bits |
-| `track:windowOf(frame)`                   | the window number that holds the frame. A frame on the boundary between two windows is in both and this gives the later. A frame before the first is in window 0 and one past the last is in the last window                                            |
-| `track:loadWindow(k)`                     | window `k`, read if it is not the current one, and made the current one. Nil and a reason if it cannot be read, and the current window stays as it was                                                                                                  |
-| `track:seek(frame)`                       | `loadWindow(windowOf(frame))`                                                                                                                                                                                                                           |
-| `track.window`                            | the current window, or nil                                                                                                                                                                                                                              |
-| `track:info()`                            | names, teams and the map, read once and kept                                                                                                                                                                                                            |
-| `track:features()`                        | every feature of the match, read once and kept                                                                                                                                                                                                          |
-| `track:terrain(k)`                        | the terrain rows of window `k`                                                                                                                                                                                                                          |
-| `Track.applyTerrain(rows, from, to, set)` | moves the ground from frame `from` to frame `to`                                                                                                                                                                                                        |
+| Call | Gives |
+| --- | --- |
+| `track.header` | the header's fields: `firstFrame`, `lastFrame`, `windowLength`, `windowCount`, `framesPerSecond`, `tolerance`, `positionShift`, `rotationBits` and the rest. `positionStep`, `velocityStep` and `rotationScale` are worked out from the shifts and bits |
+| `track:windowOf(frame)` | the window number that holds the frame. A frame on the boundary between two windows is in both and this gives the later. A frame before the first is in window 0 and one past the last is in the last window |
+| `track:loadWindow(k)` | window `k`, read if it is not the current one, and made the current one. Nil and a reason if it cannot be read, and the current window stays as it was |
+| `track:seek(frame)` | `loadWindow(windowOf(frame))` |
+| `track.window` | the current window, or nil |
+| `track:info()` | names, teams and the map, read once and kept |
+| `track:features()` | every feature of the match, read once and kept |
+| `track:terrain(k)` | the terrain rows of window `k` |
+| `Track.applyTerrain(rows, from, to, set)` | moves the ground from frame `from` to frame `to` |
 
 Nil and a reason is the only way a bad part is reported. A part that fails to decompress, or whose columns do not agree, is an error for that part. The header, the index and every other window still read.
 
@@ -1884,18 +1884,18 @@ The window also has `index`, `startFrame` and `endFrame`.
 
 Sampling writes into a table the caller owns and allocates nothing. The table needs its slots before play, because writing past the end of an empty table makes it grow. Seven slots cover every call below.
 
-| Call                                     | Writes to `out`                                                                                                                                      |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `window:unitExistsAt(i, frame)`          | gives true or false                                                                                                                                  |
-| `window:projectileExistsAt(p, frame)`    | gives true or false                                                                                                                                  |
-| `window:sampleTransform(i, frame, out)`  | 1 to 3: place in elmos. 4 to 7: rotation as a quaternion x, y, z, w                                                                                  |
-| `window:sampleStatus(i, frame, out)`     | 1: health from 0 to 1. 2: build progress from 0 to 1. 3: flags, bit 0 for switched on                                                                |
-| `window:sampleTarget(track, frame, out)` | 1: kind. 2: reference. 3: build power. 4 to 6: place in elmos, for kinds 128 and 129                                                                 |
-| `window:samplePose(track, frame, out)`   | 1 to 3: turn about x, y, z in 65,536ths of a turn. 4 to 6: offset in elmos                                                                           |
-| `window:sampleProjectile(p, frame, out)` | 1 to 3: place in elmos. 4 to 6: velocity in elmos a frame                                                                                            |
-| `window:projectileRange(frame)`          | gives the positions `from, to` between which every projectile that exists at `frame` lies. Ask `projectileExistsAt` for each                         |
-| `window:projectilesBorn(after, frame)`   | gives the positions `from, to` of the projectiles whose first frame is after `after` and no later than `frame`                                       |
-| `window:sampleQueue(i, frame)`           | gives the position of the first item and the number of items. The items are `queueItemDef`, `queueItemX`, `queueItemZ` (elmos) and `queueItemFacing` |
+| Call | Writes to `out` |
+| --- | --- |
+| `window:unitExistsAt(i, frame)` | gives true or false |
+| `window:projectileExistsAt(p, frame)` | gives true or false |
+| `window:sampleTransform(i, frame, out)` | 1 to 3: place in elmos. 4 to 7: rotation as a quaternion x, y, z, w |
+| `window:sampleStatus(i, frame, out)` | 1: health from 0 to 1. 2: build progress from 0 to 1. 3: flags, bit 0 for switched on |
+| `window:sampleTarget(track, frame, out)` | 1: kind. 2: reference. 3: build power. 4 to 6: place in elmos, for kinds 128 and 129 |
+| `window:samplePose(track, frame, out)` | 1 to 3: turn about x, y, z in 65,536ths of a turn. 4 to 6: offset in elmos |
+| `window:sampleProjectile(p, frame, out)` | 1 to 3: place in elmos. 4 to 6: velocity in elmos a frame |
+| `window:projectileRange(frame)` | gives the positions `from, to` between which every projectile that exists at `frame` lies. Ask `projectileExistsAt` for each |
+| `window:projectilesBorn(after, frame)` | gives the positions `from, to` of the projectiles whose first frame is after `after` and no later than `frame` |
+| `window:sampleQueue(i, frame)` | gives the position of the first item and the number of items. The items are `queueItemDef`, `queueItemX`, `queueItemZ` (elmos) and `queueItemFacing` |
 
 The two range calls search the first frames and walk nothing, so a frame of play looks at the shots in the air and not at the window's whole list. That needs the entries in the order they were born in. Coilbox's writer keeps that order and the format does not promise it, so a window says whether it holds in `projectileOrdered`, and when it does not both calls give the whole list. `projectileLongest` is the longest any projectile lasts in the window, which is how far back a projectile alive now can have been born. A projectile with bit 0 of its flags set was born in an earlier window, whatever its first frame here.
 
@@ -2019,11 +2019,11 @@ It was run on a match of 23,091 frames on All That Glitters v2.2.3, with up to 5
 
 Issues #3986 and #3987 added to this test and ran it again on Splinter Faction 0.1.89 standing in for the game, with the two gadgets of the adapter that heal now named in it. A second test gadget, `tests/headless/health_probe.lua`, has layer -50. It reads the held unit's health at the start of every `GameFrame`, which is after Splinter Faction's regeneration gadget (layer -100) and before the player's correction, and at the start of every `GameFramePost`, where the engine's own healing of that frame would show. It also reads the unit's maximum at each `GameFrame`. Over the 450 frames, for the unit at 1309.088 health:
 
-| Player and adapter                 | Health changed at a `GameFrame` start          | Changed at a `GameFramePost` start | Maximum not whole | The player's line                     |
-| ---------------------------------- | ---------------------------------------------- | ---------------------------------- | ----------------- | ------------------------------------- |
-| Before, with the adapter as it was | 12 frames, 60 each, by the regeneration gadget | 0                                  | not read          | none, the player put it back silently |
-| Now, no adapter                    | 11 frames, 60 each, by the regeneration gadget | 0                                  | 0                 | once                                  |
-| Now, with the adapter              | 0                                              | 0                                  | 0                 | none                                  |
+| Player and adapter | Health changed at a `GameFrame` start | Changed at a `GameFramePost` start | Maximum not whole | The player's line |
+| --- | --- | --- | --- | --- |
+| Before, with the adapter as it was | 12 frames, 60 each, by the regeneration gadget | 0 | not read | none, the player put it back silently |
+| Now, no adapter | 11 frames, 60 each, by the regeneration gadget | 0 | 0 | once |
+| Now, with the adapter | 0 | 0 | 0 | none |
 
 Splinter Faction turns the engine's own healing off, so none of those rows has the engine healing a unit. The test `the_engine_does_not_heal_a_wounded_unit` runs the same hold with no adapter on a scratch game on top of Splinter Faction 0.1.89 whose `Gamedata/alldefs_post.lua` is the game's with `autoheal` and `idleautoheal` at 20 (the unit definition then reads 10 for each) and whose two healing gadgets are files that return `false`. With the player as it was, the engine raised the unit's health by 20 on 30 of the 450 frames, seen at both readings, and the player put it back on the next frame. Now the engine raises it on none, the maximum is whole at the start of every frame, and the player logs nothing.
 
@@ -2042,14 +2042,14 @@ The first runs of the plan did not show that, and what they showed is why a shot
 
 A sixth test, `the_teams_resources_are_the_matchs_in_the_engine`, wants the same replay and runs the driver's resources plan (issue #3982). `COILBOX_PLAYBACK_RESOURCE_FRAMES` gives it frames to look at, as numbers with commas between them, and it adds eight more across the match. The driver's gadget runs before the player's on a frame, so what it reads is what the frame before left, which is what a widget draws. It launches the playback twice: with the track marked as recorder version 3, which the player takes as a track with no resources, and with the track as recorded. On the match above, at frames 6,927 and 12,000 and the eight others, for all three teams:
 
-|                                                                                                        | Track marked as version 3                                             | Track as recorded      |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ---------------------- |
-| What a team holds and can store, furthest from the track at the 10 frames                              | 999,000, the engine's own storage                                     | 0                      |
-| The same at 9 seeks backward                                                                           | 999,000                                                               | 0                      |
-| The same over 600 frames held paused at frame 10,262                                                   | 999,000                                                               | 0                      |
-| The same over 300 frames played forward and 300 backward at 1x                                         | 999,000                                                               | 0                      |
-| Lines, of 60 for a resource of a team at a frame, with income, expense, pull or excess not the track's | not counted                                                           | 1                      |
-| Supply used, supply available and research points, where the match had set them                        | supply 2 and research 0 at frame 6,927, where the track has 3 and 216 | the track's every time |
+| | Track marked as version 3 | Track as recorded |
+| --- | --- | --- |
+| What a team holds and can store, furthest from the track at the 10 frames | 999,000, the engine's own storage | 0 |
+| The same at 9 seeks backward | 999,000 | 0 |
+| The same over 600 frames held paused at frame 10,262 | 999,000 | 0 |
+| The same over 300 frames played forward and 300 backward at 1x | 999,000 | 0 |
+| Lines, of 60 for a resource of a team at a frame, with income, expense, pull or excess not the track's | not counted | 1 |
+| Supply used, supply available and research points, where the match had set them | supply 2 and research 0 at frame 6,927, where the track has 3 and 216 | the track's every time |
 
 0 means equal to the track's value as the 32 bit float the engine holds, with what is held cut to the storage. The one line is team 0's energy income at frame 5,131: 75 where the track has 62.5, and the playback's own is 75 with the stage off. After the 600 frames at frame 10,262 team 0's metal income was 28.1 where the track has 18.4, which [Team resources](#team-resources) explains. No team died and no Lua raised. The player's work took a mean of 0.220 ms a frame in that run.
 

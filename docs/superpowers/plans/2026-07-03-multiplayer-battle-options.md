@@ -28,7 +28,6 @@ Reused as-is: `ModOptionField`, `START_POS_OPTIONS` (from `GameOptionsPanel`), `
 ### Task 1: Backend — translate script tags into BattleConfig
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/src/lib.rs` (`battle_to_config` ~520-590; tests ~658-753)
 
 - [ ] **Step 1: Write the failing test**
@@ -120,7 +119,6 @@ git commit -m "feat(multiplayer): apply battle script-tag mod/map options + star
 ### Task 2: Frontend pure helpers + pending reconciler
 
 **Files:**
-
 - Create: `src/multiplayer/battle/battleOptions.ts`
 - Test: `src/multiplayer/battle/battleOptions.test.ts`
 
@@ -149,9 +147,7 @@ const opt = (over: Partial<ConfigOption> = {}): ConfigOption => ({
 describe("battleOptions", () => {
   it("builds scoped script-tag keys", () => {
     expect(scriptTagKey("mod", "maxunits")).toBe("game/modoptions/maxunits");
-    expect(scriptTagKey("map", "waterlevel")).toBe(
-      "game/mapoptions/waterlevel",
-    );
+    expect(scriptTagKey("map", "waterlevel")).toBe("game/mapoptions/waterlevel");
   });
 
   it("resolves option values case-insensitively", () => {
@@ -163,9 +159,7 @@ describe("battleOptions", () => {
   it("counts options changed from default", () => {
     const tags = { "game/modoptions/maxunits": "2000" };
     expect(changedCount([opt()], tags, "mod")).toBe(1);
-    expect(
-      changedCount([opt()], { "game/modoptions/maxunits": "1000" }, "mod"),
-    ).toBe(0);
+    expect(changedCount([opt()], { "game/modoptions/maxunits": "1000" }, "mod")).toBe(0);
   });
 
   it("extracts raw entries for a scope", () => {
@@ -178,9 +172,7 @@ describe("battleOptions", () => {
   });
 
   it("keeps pending until an echo changes the confirmed value", () => {
-    const pending = {
-      "game/modoptions/maxunits": { target: "2000", prev: "1000" },
-    };
+    const pending = { "game/modoptions/maxunits": { target: "2000", prev: "1000" } };
     // No echo yet: confirmed still equals prev -> stays pending.
     expect(
       reconcilePending(pending, { "game/modoptions/maxunits": "1000" }),
@@ -192,9 +184,7 @@ describe("battleOptions", () => {
   });
 
   it("shows the pending target over the confirmed value", () => {
-    const pending = {
-      "game/modoptions/maxunits": { target: "2000", prev: "1000" },
-    };
+    const pending = { "game/modoptions/maxunits": { target: "2000", prev: "1000" } };
     const tags = { "game/modoptions/maxunits": "1000" };
     expect(displayedValue(pending, tags, "mod", "maxunits")).toBe("2000");
     expect(displayedValue({}, tags, "mod", "maxunits")).toBe("1000");
@@ -326,7 +316,6 @@ git commit -m "feat(multiplayer): pure helpers for battle option resolution + pe
 ### Task 3: Export ModOptionField for reuse
 
 **Files:**
-
 - Modify: `src/play/pages/components/GameOptionsPanel.tsx:122`
 
 - [ ] **Step 1: Add the export**
@@ -363,7 +352,6 @@ git commit -m "refactor(play): export ModOptionField for reuse in multiplayer"
 ### Task 4: Pending/echo/timeout hook
 
 **Files:**
-
 - Create: `src/multiplayer/battle/useBattleOptions.ts`
 
 - [ ] **Step 1: Write the hook**
@@ -455,7 +443,6 @@ git commit -m "feat(multiplayer): pending/echo/timeout hook for battle option ed
 ### Task 5: Extend useBattleRoom with option schemas + dispatch
 
 **Files:**
-
 - Modify: `src/multiplayer/battle/useBattleRoom.ts`
 
 - [ ] **Step 1: Add imports**
@@ -514,32 +501,31 @@ Insert after the `sides: Side[];` line:
 After the existing `const sides = gameInfo.info?.sides ?? [];` line, add:
 
 ```ts
-const mapInfo = useUnitsyncMapInfo(enginePath, dataDir, battle?.map);
-const modOptionsSchema = gameInfo.info?.options ?? [];
-const mapOptionsSchema = mapInfo.info?.options ?? [];
-const hostIsBot = !!battle && !!state?.users[battle.host]?.status.bot;
-const canEditOptions = canEditBattleOptions(isFounder, hostIsBot);
+  const mapInfo = useUnitsyncMapInfo(enginePath, dataDir, battle?.map);
+  const modOptionsSchema = gameInfo.info?.options ?? [];
+  const mapOptionsSchema = mapInfo.info?.options ?? [];
+  const hostIsBot = !!battle && !!state?.users[battle.host]?.status.bot;
+  const canEditOptions = canEditBattleOptions(isFounder, hostIsBot);
 ```
 
 After the `autohostSend` callback (around line 183), add the dispatcher:
 
 ```ts
-// Route one option edit. Founder: set the script tag directly. Autohost battle:
-// send `!bSet <name> <value>`; the autohost validates + echoes SETSCRIPTTAGS.
-const sendOption = useCallback(
-  (tagKey: string, spadsName: string, value: string) => {
-    if (!activeKey) return;
-    if (isFounder) {
-      mpSetScriptTags({
-        serverKey: activeKey,
-        tags: { [tagKey]: value },
-      }).catch(() => {});
-    } else {
-      autohostSend(`!bSet ${spadsName} ${value}`);
-    }
-  },
-  [activeKey, isFounder, autohostSend],
-);
+  // Route one option edit. Founder: set the script tag directly. Autohost battle:
+  // send `!bSet <name> <value>`; the autohost validates + echoes SETSCRIPTTAGS.
+  const sendOption = useCallback(
+    (tagKey: string, spadsName: string, value: string) => {
+      if (!activeKey) return;
+      if (isFounder) {
+        mpSetScriptTags({ serverKey: activeKey, tags: { [tagKey]: value } }).catch(
+          () => {},
+        );
+      } else {
+        autohostSend(`!bSet ${spadsName} ${value}`);
+      }
+    },
+    [activeKey, isFounder, autohostSend],
+  );
 ```
 
 - [ ] **Step 4: Return the new fields**
@@ -575,7 +561,6 @@ git commit -m "feat(multiplayer): expose option schemas + edit dispatch from use
 ### Task 6: BattleOptionsDrawer component
 
 **Files:**
-
 - Create: `src/multiplayer/battle/BattleOptionsDrawer.tsx`
 
 - [ ] **Step 1: Write the component**
@@ -629,10 +614,7 @@ export function BattleOptionsDrawer({
   sendOption: (tagKey: string, spadsName: string, value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const { pending, setOption } = useBattleOptions(
-    battle.scriptTags,
-    sendOption,
-  );
+  const { pending, setOption } = useBattleOptions(battle.scriptTags, sendOption);
 
   const changed =
     changedCount(modOptionsSchema, battle.scriptTags, "mod") +
@@ -792,8 +774,9 @@ function OptionSection({
 Note: the `startPos` fallback above references a non-scoped tag. Simplify it — replace the `startPos` block with a direct helper that reads the pending or confirmed startpostype:
 
 ```tsx
-const startPosPending = pending[STARTPOSTYPE_KEY.toLowerCase()]?.target;
-const startPos = startPosPending ?? battle.scriptTags[STARTPOSTYPE_KEY] ?? "0";
+  const startPosPending = pending[STARTPOSTYPE_KEY.toLowerCase()]?.target;
+  const startPos =
+    startPosPending ?? battle.scriptTags[STARTPOSTYPE_KEY] ?? "0";
 ```
 
 (Use this instead of the `displayedValue(... "__startpostype__" ...)` version — startpostype is not a scoped mod/map option.)
@@ -814,7 +797,6 @@ git commit -m "feat(multiplayer): battle options drawer (mod/map editors + raw f
 ### Task 7: Wire the drawer into the battle room
 
 **Files:**
-
 - Modify: `src/multiplayer/pages/BattleRoomPage.tsx`
 
 - [ ] **Step 1: Import the drawer**
@@ -830,15 +812,15 @@ import { BattleOptionsDrawer } from "../battle/BattleOptionsDrawer";
 In the right `aside`, immediately after the `<StartPosOptions ... />` block (before the `{room.gameMissing && ...}` `MissingContentCard`), add:
 
 ```tsx
-<BattleOptionsDrawer
-  battle={battle}
-  modOptionsSchema={room.modOptionsSchema}
-  mapOptionsSchema={room.mapOptionsSchema}
-  canEdit={room.canEditOptions}
-  gameMissing={room.gameMissing}
-  mapMissing={room.mapMissing}
-  sendOption={room.sendOption}
-/>;
+          <BattleOptionsDrawer
+            battle={battle}
+            modOptionsSchema={room.modOptionsSchema}
+            mapOptionsSchema={room.mapOptionsSchema}
+            canEdit={room.canEditOptions}
+            gameMissing={room.gameMissing}
+            mapMissing={room.mapMissing}
+            sendOption={room.sendOption}
+          />
 ```
 
 - [ ] **Step 3: Verify build + lint**
@@ -867,7 +849,6 @@ Run: `bun tauri dev`
 - [ ] **Step 2: Join a battle and open the drawer**
 
 Connect to a lobby server, join an active autohost (SPADS) battle, and click **Battle options** in the right column. Expected:
-
 - Mod options and map options render as typed controls (checkboxes/selects/number/text) when the game+map are installed.
 - Current values reflect the host's `SETSCRIPTTAGS` (change something via the autohost and watch it update).
 - If you are not the host, the note "Read-only — only the host can change battle options" shows and controls are disabled.

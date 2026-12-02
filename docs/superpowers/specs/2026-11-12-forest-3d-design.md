@@ -19,12 +19,12 @@ Forests on a generated terrain map stop being crowns painted into the ground pic
 
 New folder `src/conquest/galaxy3d/forest3d/`.
 
-| File             | Job                                                                            |
-| ---------------- | ------------------------------------------------------------------------------ |
-| `placement.ts`   | Pure. Where every tree stands, its kind, size and shade, and the cover picture |
-| `trees.ts`       | The shape of each kind, near and far                                           |
-| `material.ts`    | The one shader every tree is drawn with                                        |
-| `forestLayer.ts` | Reads the map, plants it, builds the meshes, picks near or far per tile        |
+| File | Job |
+|---|---|
+| `placement.ts` | Pure. Where every tree stands, its kind, size and shade, and the cover picture |
+| `trees.ts` | The shape of each kind, near and far |
+| `material.ts` | The one shader every tree is drawn with |
+| `forestLayer.ts` | Reads the map, plants it, builds the meshes, picks near or far per tile |
 
 ### Planting
 

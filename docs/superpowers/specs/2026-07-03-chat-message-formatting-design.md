@@ -28,10 +28,10 @@ Two units, so parsing is testable without React:
 ```ts
 export type Inline =
   | { type: "text"; value: string }
-  | { type: "code"; value: string } // `code`
-  | { type: "command"; value: string } // leading !cmd only, incl. the "!"
-  | { type: "url"; value: string } // http(s) link
-  | { type: "bold"; children: Inline[] } // **x**
+  | { type: "code"; value: string }        // `code`
+  | { type: "command"; value: string }     // leading !cmd only, incl. the "!"
+  | { type: "url"; value: string }         // http(s) link
+  | { type: "bold"; children: Inline[] }   // **x**
   | { type: "italic"; children: Inline[] }; // *x* or _x_
 ```
 

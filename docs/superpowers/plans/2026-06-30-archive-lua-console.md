@@ -9,19 +9,17 @@
 **Tech Stack:** Rust (`libloading` dlopen FFI, `serde`/`serde_json`), Lua 5.1 (unitsync's `LuaParser`; `mlua` vendored only as a worker dev-dependency for serializer tests), Tauri command plugin, React + `@picoframe/frame` (`useDrawer`, `Button`, `Textarea`).
 
 **Verified before writing (do not re-litigate):**
-
 - `lpOpenSource(const char*, const char*) -> int`, `lpErrorLog() -> const char*`, `lpGetStrKeyStrVal(const char*, const char*) -> const char*`, and `AddAllArchives(const char*)` all exist in the Recoil/Spring `unitsync_api.h`.
 - `AddAllArchives` is already bound (`crates/coilbox-unitsync-worker/src/ffi.rs:523`, method `add_all_archives`). `lpExecute`/`lpRootTable`/`lpClose` are already bound as `Option<fn>` fields (`ffi.rs:121-126`). Only `lpOpenSource`, `lpErrorLog`, `lpGetStrKeyStrVal` are new.
 - unitsync's `LuaParser` env keeps `pairs`/`ipairs`/`type`/`tostring`/`tonumber` and opens `string`/`table`/`math`; only `dofile`/`loadfile`/`require`/etc. are removed. So a pure-Lua serializer using `pairs`/`type`/`tostring`/`string.format`/`table.concat`/`table.sort` is safe.
 
-**Honesty note on testing:** The serializer + wrapper (the only genuinely new _logic_) is unit-tested with `mlua` (faithful stock Lua 5.1). The `unsafe` FFI sequence and the full worker/command/UI path require a real `libunitsync` and a running app, which CI lacks — those are verified manually in Task 13 via `bun tauri dev`. Do not fabricate tests that pretend to exercise a real `libunitsync`.
+**Honesty note on testing:** The serializer + wrapper (the only genuinely new *logic*) is unit-tested with `mlua` (faithful stock Lua 5.1). The `unsafe` FFI sequence and the full worker/command/UI path require a real `libunitsync` and a running app, which CI lacks — those are verified manually in Task 13 via `bun tauri dev`. Do not fabricate tests that pretend to exercise a real `libunitsync`.
 
 ---
 
 ### Task 1: Worker output model
 
 **Files:**
-
 - Modify: `crates/coilbox-unitsync-worker/src/model.rs`
 
 - [ ] **Step 1: Add the `LuaExecOutput` struct**
@@ -60,12 +58,11 @@ git commit -m "feat(unitsync-worker): add LuaExecOutput model for --lua mode"
 ### Task 2: Lua serializer + source wrapper (TDD)
 
 **Files:**
-
 - Create: `crates/coilbox-unitsync-worker/src/lua.rs`
 - Modify: `crates/coilbox-unitsync-worker/Cargo.toml` (add `mlua` dev-dependency)
 - Modify: `crates/coilbox-unitsync-worker/src/main.rs` (add `mod lua;`)
 
-This task adds only the _pure_ pieces: the injected Lua serializer (`SERIALIZER`) and `wrap_source`. The FFI-driven `run()`/`emit_error()` come in Task 4.
+This task adds only the *pure* pieces: the injected Lua serializer (`SERIALIZER`) and `wrap_source`. The FFI-driven `run()`/`emit_error()` come in Task 4.
 
 - [ ] **Step 1: Add `mlua` as a dev-dependency**
 
@@ -226,7 +223,6 @@ git commit -m "feat(unitsync-worker): Lua result serializer + source wrapper wit
 ### Task 3: FFI bindings for the Lua parser source-exec path
 
 **Files:**
-
 - Modify: `crates/coilbox-unitsync-worker/src/ffi.rs`
 
 - [ ] **Step 1: Add the new C signature typedef**
@@ -339,7 +335,6 @@ git commit -m "feat(unitsync-worker): bind lpOpenSource/lpErrorLog/lpGetStrKeySt
 ### Task 4: Wire `lua::run` and `lua::emit_error`
 
 **Files:**
-
 - Modify: `crates/coilbox-unitsync-worker/src/lua.rs`
 
 - [ ] **Step 1: Add the `run` and `emit_error` functions**
@@ -415,7 +410,6 @@ git commit -m "feat(unitsync-worker): lua::run mounts archive and runs the scrip
 ### Task 5: Worker CLI dispatch for `--lua`
 
 **Files:**
-
 - Modify: `crates/coilbox-unitsync-worker/src/main.rs`
 
 - [ ] **Step 1: Add the two CLI fields to `Args`**
@@ -495,7 +489,6 @@ git commit -m "feat(unitsync-worker): add --lua/--source-file CLI dispatch"
 ### Task 6: Plugin sidecar arg builder (TDD)
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-unitsync/src/sidecar.rs`
 
 - [ ] **Step 1: Add a failing test for `build_lua_args`**
@@ -558,7 +551,6 @@ git commit -m "feat(unitsync-plugin): build_lua_args for the --lua worker mode"
 ### Task 7: Plugin `unitsync_lua_exec` command
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-unitsync/src/lib.rs`
 
 - [ ] **Step 1: Import `build_lua_args`**
@@ -649,7 +641,6 @@ git commit -m "feat(unitsync-plugin): unitsync_lua_exec command (script via temp
 ### Task 8: Frontend binding
 
 **Files:**
-
 - Modify: `src/content/bindings.ts`
 
 - [ ] **Step 1: Add the result type and command**
@@ -694,7 +685,6 @@ git commit -m "feat(content): unitsyncLuaExec typed binding"
 ### Task 9: Frontend hook
 
 **Files:**
-
 - Modify: `src/content/config.ts`
 
 - [ ] **Step 1: Extend the bindings import**
@@ -724,9 +714,7 @@ export function useUnitsyncLuaExec(
       if (!enginePath || !dataDir || !archive) return;
       setLoading(true);
       try {
-        setResult(
-          await unitsyncLuaExec({ enginePath, dataDir, archive, source }),
-        );
+        setResult(await unitsyncLuaExec({ enginePath, dataDir, archive, source }));
       } catch (e) {
         setResult({
           error: e instanceof Error ? e.message : String(e),
@@ -759,7 +747,6 @@ git commit -m "feat(content): useUnitsyncLuaExec hook"
 ### Task 10: Lua console drawer component
 
 **Files:**
-
 - Create: `src/content/pages/components/LuaConsoleDrawer.tsx`
 
 - [ ] **Step 1: Create the component**
@@ -801,9 +788,9 @@ export function LuaConsoleDrawer({
     <div className="flex flex-col gap-3">
       <p className="text-xs text-muted-foreground">
         Runs in unitsync's restricted Lua parser with{" "}
-        <span className="font-mono">{archive}</span> mounted. End your script
-        with <span className="font-mono">return …</span> to see a value. Many
-        engine APIs are unavailable; there is no persistent state between runs.
+        <span className="font-mono">{archive}</span> mounted. End your script with{" "}
+        <span className="font-mono">return …</span> to see a value. Many engine
+        APIs are unavailable; there is no persistent state between runs.
       </p>
 
       <Textarea
@@ -868,7 +855,6 @@ git commit -m "feat(content): LuaConsoleDrawer component"
 ### Task 11: Wire the button into the Archives detail page
 
 **Files:**
-
 - Modify: `src/content/pages/ArchiveDetailPage.tsx`
 
 - [ ] **Step 1: Update imports**
@@ -898,7 +884,7 @@ import { LuaConsoleDrawer } from "./components/LuaConsoleDrawer";
 Inside `ArchiveDetailPage`, after `const navigate = useNavigate();` (line 27), add:
 
 ```tsx
-const drawer = useDrawer();
+  const drawer = useDrawer();
 ```
 
 - [ ] **Step 3: Add the button to the header action row**
@@ -906,31 +892,29 @@ const drawer = useDrawer();
 In the `<div className="ml-auto flex shrink-0 gap-2">` block (line 99), add this button as the **first** child (before the `linked` button), guarded on an available scan target:
 
 ```tsx
-{
-  selected?.enginePath && selected?.rootPath && (
-    <Button
-      size="sm"
-      variant="outline"
-      className="gap-1.5"
-      onClick={() =>
-        drawer.open({
-          title: "Lua Console",
-          description: `Run Lua through ${archive.name} via unitsync.`,
-          width: "40rem",
-          content: (
-            <LuaConsoleDrawer
-              enginePath={selected.enginePath}
-              dataDir={selected.rootPath}
-              archive={archive.name}
-            />
-          ),
-        })
-      }
-    >
-      <Terminal className="size-4" /> Lua Console
-    </Button>
-  );
-}
+            {selected?.enginePath && selected?.rootPath && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                onClick={() =>
+                  drawer.open({
+                    title: "Lua Console",
+                    description: `Run Lua through ${archive.name} via unitsync.`,
+                    width: "40rem",
+                    content: (
+                      <LuaConsoleDrawer
+                        enginePath={selected.enginePath}
+                        dataDir={selected.rootPath}
+                        archive={archive.name}
+                      />
+                    ),
+                  })
+                }
+              >
+                <Terminal className="size-4" /> Lua Console
+              </Button>
+            )}
 ```
 
 (`selected` is already in scope from `useScanTargetSelection()` at line 28; `dataDir` uses `selected.rootPath`, the same value passed to `useArchives`/`useUnitsyncArchiveTree` on this page.)
@@ -1003,6 +987,7 @@ Navigate to Content → Archives → pick any archive → click **Lua Console** 
 With the default `return { hello = "world" }`, click **Run**. Expected: the result panel shows a serialized table containing `hello = "world"`.
 
 - [ ] **Step 4: Exercise the three result paths**
+
   - VFS read (archive mounted): `return VFS.FileExists("modinfo.lua") or VFS.FileExists("mapinfo.lua")` → expect `true` for a game/map archive whose file is present.
   - Runtime error: `error("boom")` → expect the error panel to show a message containing `boom`.
   - Syntax error: `return {` → expect the error panel to show a parser/compile error.

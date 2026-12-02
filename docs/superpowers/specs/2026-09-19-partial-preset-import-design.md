@@ -24,15 +24,15 @@ Importing from the hub is not a third path. It saves the preset into your list (
 
 A new `src/play/presetParts.ts` defines seven parts. They partition `SkirmishDraft` (`src/play/drafts.ts:29`) exactly, with every field belonging to one part and no field belonging to two.
 
-| Part             | Covers                                  | Notes                                              |
-| ---------------- | --------------------------------------- | -------------------------------------------------- |
-| `game`           | `gameName`                              | Singleplayer only                                  |
-| `map`            | `mapName`                               |                                                    |
-| `startPositions` | `startPosType`, `startRects`            | One part, because boxes only apply in mode 2       |
-| `modOptions`     | `modOptionValues`, tweak keys excluded  |                                                    |
-| `tweakSlots`     | the tweak keys within `modOptionValues` |                                                    |
-| `teams`          | `participants`                          | In a battle room this means your seat and the bots |
-| `restrictions`   | `restrictions`                          |                                                    |
+| Part | Covers | Notes |
+|---|---|---|
+| `game` | `gameName` | Singleplayer only |
+| `map` | `mapName` | |
+| `startPositions` | `startPosType`, `startRects` | One part, because boxes only apply in mode 2 |
+| `modOptions` | `modOptionValues`, tweak keys excluded | |
+| `tweakSlots` | the tweak keys within `modOptionValues` | |
+| `teams` | `participants` | In a battle room this means your seat and the bots |
+| `restrictions` | `restrictions` | |
 
 The partition is the safety property the whole feature rests on. If the parts cover the draft exactly, then applying with every part ticked has to produce the same draft the preset holds, which makes today's behaviour a special case of the new code rather than a branch beside it. Write that as a test before writing the picker.
 

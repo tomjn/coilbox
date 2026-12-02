@@ -37,12 +37,10 @@
 ### Task 1: Geometry kit
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/landmarks/kit.ts`
 - Test: `src/conquest/galaxy3d/landmarks/kit.test.ts`
 
 **Interfaces:**
-
 - Produces:
   - `type Rgb = [number, number, number]`
   - `type Kind = 0 | 2 | 7 | 8` (masonry for the ruin, rock, bare trim, cast panels).
@@ -69,11 +67,7 @@ it("merges parts and keeps their colour, kind and tag", () => {
 });
 it("pulls a vertex to the blend colour by its weight", () => {
   const b = new Builder();
-  b.add(box(1, 1, 1), [0, 0, 0], at(0, 0, 0), {
-    clean: true,
-    blend: () => [255, 255, 255],
-    blendWeight: () => 1,
-  });
+  b.add(box(1, 1, 1), [0, 0, 0], at(0, 0, 0), { clean: true, blend: () => [255, 255, 255], blendWeight: () => 1 });
   const c = b.build().solid.getAttribute("color");
   expect(c.getX(0)).toBeCloseTo(1, 2);
 });
@@ -92,12 +86,10 @@ it("draws the same parts from the same seed", () => {
 ### Task 2: Planet palettes
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/landmarks/palettes.ts`
 - Test: `src/conquest/galaxy3d/landmarks/palettes.test.ts`
 
 **Interfaces:**
-
 - Consumes: `PlanetId`, `PLANETS` from `src/conquest/planets.ts`. `Rgb` from Task 1.
 - Produces:
   - `interface StrongholdPalette { concrete; armour; trim; rock; top: Rgb; topCover: number; lamp: Rgb; shield: Rgb }`
@@ -116,14 +108,12 @@ Temperate and volcanic stronghold values are copied from `MEGA_PALETTES`. The ot
 ### Task 3: Which nodes get a landmark
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/landmarks/kinds.ts`
 - Modify: `src/conquest/galaxy3d/GalaxyView.tsx:124` (`NodeIdentity` gains `landmark?: "ruin"`)
 - Modify: `src/runlite/galaxyAdapter.ts:620` (`mapRunIdentities`)
 - Test: `src/conquest/galaxy3d/landmarks/kinds.test.ts`, `src/runlite/galaxyAdapter.test.ts`
 
 **Interfaces:**
-
 - Consumes: `NEUTRAL` from `src/conquest/model.ts`, `GalaxyNode`.
 - Produces: `type LandmarkKind = "stronghold" | "ruin"` and `landmarkKinds(nodes: Pick<GalaxyNode, "id" | "kind" | "owner">[], playerFactionId: string, identities?: ReadonlyMap<string, { landmark?: "ruin" }>): Map<number, LandmarkKind>` keyed by node index.
 
@@ -142,19 +132,16 @@ The ruin pick: `mapRunIdentities` collects the event nodes that have a location,
 ### Task 4: Site, size and facing
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/landmarks/site.ts`
 - Test: `src/conquest/galaxy3d/landmarks/site.test.ts`
 
 **Interfaces:**
-
 - Consumes: `TerrainSurface` (`groundHeightAtWorld`, `mapToWorldXZ`, `heightScale`, `scale`).
 - Produces:
   - `interface LandmarkSite { x: number; z: number; y: number; scale: number; facing: number; ground(x: number, z: number): number }`. `ground` takes the landmark's own unscaled coordinates and returns height in the same unscaled units, relative to `y`: `(surface.groundHeightAtWorld(site.x + x * scale, site.z + z * scale) - y) / scale`. It is turned by `facing` the same way the group is.
   - `pickSite(surface: TerrainSurface, at: [number, number], neighbours: [number, number][], toward: [number, number] | undefined, reach: number): LandmarkSite | null`. All positions in world units. `neighbours` are the other nodes' world positions. `toward` is the world position of the first linked node.
 
 Rules, from the spec:
-
 - `scale = min(1, 0.3 * nearestNeighbourDistance / reach)`. The 0.3 is the town cap in `towns.ts`. Import that constant if it is exported, rather than writing 0.3 again.
 - Sea is below `(0.5 / 255) * surface.heightScale * surface.scale`, as in `townLayer.ts`.
 - Candidates sit on a grid of step `reach * scale / 10`, out to `reach * scale / 5` from `at`. Each is sampled at 24 bearings at radii `0`, `0.5` and `1` times `reach * scale`. Drop any with a sample below sea. The score is the relief (highest less lowest sample) plus `0.01` times the distance from `at`. The lowest score wins.
@@ -174,12 +161,10 @@ Rules, from the spec:
 ### Task 5: Material and shield
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/landmarks/material.ts`, `src/conquest/galaxy3d/landmarks/shield.ts`
 - Test: `src/conquest/galaxy3d/landmarks/material.test.ts`
 
 **Interfaces:**
-
 - Consumes: `TERRAIN_SUN`, `SHADE_AMBIENT` from `terrain.ts`.
 - Produces:
   - `landmarkMaterial(opts: { transparent?: boolean }): THREE.ShaderMaterial` with uniforms `uSun` (vec3), `uAmbient` (float), `uSky` and `uGroundBounce` (vec3), `uShadow` (sampler2D, null until baked), `uShadowMatrix` (mat4), `uShadowOn` (float), `uHidden` (float 0 or 1), `uMist` (float 0 or 1) and `uMistColour` (vec3).
@@ -189,7 +174,6 @@ Rules, from the spec:
   - `insideShield(radii: THREE.Vector3, centre: THREE.Vector3, point: THREE.Vector3): boolean`
 
 Shader body, ported from the spike's `masonryMaterial` branches for kinds 0, 2, 7 and 8:
-
 - The pattern coordinate is the `position` attribute (landmark space), not the world position. This is the spec's fix for scaling.
 - Lighting: `diffuse * (uAmbient * hemisphere(normal) + max(dot(n, uSun), 0) * shadow)`. Start `uSky` and `uGroundBounce` from the spike's `HemisphereLight(0xcfe0ff, 0x6a5a48)` colours. Task 10 tunes the strengths against the `bastion3` shots.
 - Hidden matches the town shader's fog: read the "hidden by fog" branch at `townShader.ts:960` and use the same grey and dimming.
@@ -209,19 +193,16 @@ Shader body, ported from the spike's `masonryMaterial` branches for kinds 0, 2, 
 ### Task 6: The stronghold
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/landmarks/stronghold.ts`
 - Test: `src/conquest/galaxy3d/landmarks/stronghold.test.ts`
 
 **Interfaces:**
-
 - Consumes: the Task 1 kit, the Task 2 `StrongholdPalette`, the Task 5 `insideShield`.
 - Produces:
   - `STRONGHOLD_REACH = 3.6` (the spike's `BASTION_REACH`).
   - `buildStronghold(ground: (x: number, z: number) => number, p: StrongholdPalette, seed: number, edgeColour?: (x: number, z: number) => Rgb | undefined): { built: BuiltLandmark; shield: { radii: THREE.Vector3; centre: THREE.Vector3 } }`
 
 Port `buildBastion` with these changes only:
-
 - The model is built facing +x. The layer turns the group to `site.facing`, so drop the `gate` and `turn` maths and the `ct`/`st` rotation inside `crag`.
 - Tag parts: the crag `"crag"`, the tower and its head `"tower"`, every `mast()` and `dish()` `"mast"`, and everything else `"body"`.
 - Crag edge: `blend` is `edgeColour`, and `blendWeight` rises from 0 where the crag starts to fall off to 1 at its edge (the spike's `fall`, inverted). The `fade` edge gets noise: offset the fade distance by `(noise3(x * 2.1, 5, z * 2.1) - 0.5) * 0.5`. The crag sheet sits `0.03` lower at its outermost row.
@@ -242,12 +223,10 @@ Port `buildBastion` with these changes only:
 ### Task 7: Baked shadow and ground decal
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/landmarks/shadow.ts`
 - Test: `src/conquest/galaxy3d/landmarks/shadow.test.ts`
 
 **Interfaces:**
-
 - Produces:
   - `shadowCamera(bounds: THREE.Box3, sun: THREE.Vector3): THREE.OrthographicCamera`, fitted so the whole box is inside its frustum.
   - `interface LandmarkShadow { target: THREE.WebGLRenderTarget; matrix: THREE.Matrix4; bake(renderer: THREE.WebGLRenderer, scene: THREE.Object3D): void; baked: boolean }` and `createLandmarkShadow(bounds, sun, size = 1024)`. The target has a `DepthTexture`. `bake` renders once with a depth material and sets `baked`.
@@ -267,12 +246,10 @@ The depth bake works in world space, so the shadow matrix is the camera's projec
 ### Task 8: The landmark layer
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/landmarks/landmarkLayer.ts`
 - Test: `src/conquest/galaxy3d/landmarks/landmarkLayer.test.ts`
 
 **Interfaces:**
-
 - Consumes: Tasks 1 to 7. `TownStyle` from `townLayer.ts`. `TerrainPixels` from `terrainLoad.ts`.
 - Produces:
   - `interface LandmarkLayer { nodes: ReadonlySet<number>; setStyle(i: number, s: TownStyle): void; prepare(renderer: THREE.WebGLRenderer): void; anchors: { pos: [number, number] }[] }`. `nodes` holds the node indexes that got a landmark. `anchors` are in map units, for `endMarkersToDraw`.
@@ -280,7 +257,6 @@ The depth bake works in world space, so the shadow matrix is the camera's projec
   - `type TerrainColourReader = (worldX: number, worldZ: number) => Rgb | undefined` and `terrainColourReader(color: TerrainPixels["color"], surface): TerrainColourReader | undefined`. It reads raw `{ data, width, height }` pixels and returns `undefined` for any other source.
 
 For each entry of `landmarkKinds`:
-
 1. `pickSite` with the node's world position, every other node's world position and the first linked node. `null` means skip it, so it stays out of `nodes`.
 2. Build the model with a seed from a hash of the node id. Only `"stronghold"` exists until Task 11, so a `"ruin"` is skipped until then.
 3. Add a `THREE.Group` at `(site.x, site.y, site.z)` with `rotation.y = site.facing` and `scale = site.scale`. It holds meshes for solid, soft and glow, and the shield, all with `raycast` a no-op. The shield is in the group, so it scales and turns with it.
@@ -304,7 +280,6 @@ For each entry of `landmarkKinds`:
 ### Task 9: Wire it into the map
 
 **Files:**
-
 - Modify: `src/conquest/galaxy3d/townLayer.ts:97` (`buildTownLayer` gains a last parameter `omit: ReadonlySet<number> = new Set()`)
 - Modify: `src/conquest/galaxy3d/GalaxyView.tsx` (around lines 754 to 1010, and `render()` at 1206)
 - Modify: `src/conquest/galaxy3d/endMarkerLayer.ts:80` (`buildEndMarkerLayer` takes the landmark anchors)
@@ -312,7 +287,6 @@ For each entry of `landmarkKinds`:
 - Test: `src/conquest/galaxy3d/cityLayer.test.ts`, `src/conquest/galaxy3d/endMarkerLayer.test.ts`, `src/conquest/galaxy3d/towns.test.ts`
 
 Changes:
-
 1. `buildTownLayer`: the `keep` callbacks passed to `townPatches` return false for any `k` in `omit`, so neither town nor field patches are emitted. The block bake gives an omitted town a null slot. Indexes do not move.
 2. `GalaxyView`: build the landmark layer whether or not towns were planned, and before `buildTownLayer`, since it needs only nodes and the surface. Pass `landmarks.nodes` to `buildTownLayer` as `omit`. Call `landmarks?.prepare(renderer)` next to `towns?.prepare(renderer)`.
 3. `cityLayer` `style()`: after `ground.setTownStyle?.(m.i, …)`, call `ground.setLandmarkStyle?.(m.i, …)` with the same style. `GalaxyView` passes `setLandmarkStyle: landmarks?.setStyle`.
@@ -343,13 +317,11 @@ Follow `CLAUDE.md` "Driving the app": a seeded portable instance, its own port a
 ### Task 11: The ruined castle, then PR 2
 
 **Files:**
-
 - Create: `src/conquest/galaxy3d/landmarks/ruin.ts`
 - Modify: `src/conquest/galaxy3d/landmarks/landmarkLayer.ts` (build `"ruin"`) and `palettes.ts` (tune the ruin palettes)
 - Test: `src/conquest/galaxy3d/landmarks/ruin.test.ts`
 
 **Interfaces:**
-
 - Produces: `RUIN_REACH`, set from the built footprint, and `buildRuin(ground, p: RuinPalette, seed: number, edgeColour?): { built: BuiltLandmark }`.
 
 Built down from `citadel.ts`, per the spec: the mound at a lower height, two broken wall rings with gaps and rubble, some corner towers cut off at uneven heights, and the keep's lower stage as a shell. No halls, roofs, windows, banners, portcullis, turrets, trees, beam or glow. Masonry is `kind: 0`. The mound's skirt uses the same edge blend as the crag.

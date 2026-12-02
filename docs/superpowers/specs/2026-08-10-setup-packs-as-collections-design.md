@@ -16,11 +16,11 @@ The curated map lists in the branding catalog (`SuggestedMapList`) are not touch
 
 ```ts
 interface SetupPackManifest {
-  title?: string;
-  engineVersion?: string;
-  games?: SetupPackGame[];
-  maps?: string[];
-  presets?: SetupPackPreset[];
+  title?: string,
+  engineVersion?: string,
+  games?: SetupPackGame[],
+  maps?: string[],
+  presets?: SetupPackPreset[],
 }
 ```
 

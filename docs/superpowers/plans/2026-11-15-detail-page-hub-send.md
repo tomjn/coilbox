@@ -32,13 +32,11 @@
 ### Task 1: Rust grant
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-hub/src/consent.rs`
 - Modify: `crates/tauri-plugin-coilbox-hub/src/{have,upload,maps,games}.rs` (call the subject check at the top of `have`, `upload_all`, `have_maps`, `publish_maps`, `publish_game_facts`)
 - Modify: `crates/tauri-plugin-coilbox-hub/src/lib.rs`, `build.rs`, `permissions/default.toml`
 
 **Interfaces:**
-
 - Produces: commands `hub_manual_send_begin(subject: SendSubject) -> { grant: string }` and `hub_manual_send_end(grant: string) -> {}`. The five send commands take `grant: Option<String>`.
 - `SendSubject` serde: `#[serde(tag = "kind", rename_all = "snake_case")] enum SendSubject { Game { shortname }, Map { map_name } }`.
 
@@ -66,7 +64,6 @@
 ### Task 2: Grant through the frontend send path
 
 **Files:**
-
 - Modify: `src/hub/sweepFrame.ts` (`HubSweepTarget.grant?: string`)
 - Modify: `src/hub/assets/have.ts`, `src/hub/assets/upload.ts`, `src/hub/maps/catalog.ts`, `src/hub/games/facts.ts` (an optional `grant` passed to the command)
 - Modify: `src/hub/assets/pictureSweep.ts`, `src/hub/assets/blueprintBackfill.ts`, `src/hub/maps/catalogSweep.ts`, `src/hub/maps/pictureSweep.ts` (pass `target.grant` to every tool call)
@@ -74,7 +71,6 @@
 - Test: the existing `*.test.ts` beside each sweep
 
 **Interfaces:**
-
 - Produces: `beginManualSend(subject: SendSubject): Promise<string>`, `endManualSend(grant: string): Promise<void>` and `type SendSubject = { kind: "game"; shortname: string } | { kind: "map"; map_name: string }`.
 - `assetsTheHubWants(hubUrl, keys, grant?)`, `uploadAssetsToHub(hubUrl, assets, { ...options, grant?, })`, `mapsTheHubWants(hubUrl, keys, onProgress, grant?)`, `publishMapFacts(hubUrl, entries, onProgress, grant?)`, `publishGameFacts(hubUrl, game, grant?)`.
 - The backfill target gains `grant?: string` and `opId?: string`. With `opId` set, the backfill uses it instead of minting one.
@@ -91,12 +87,10 @@
 ### Task 3: Hub sends in the top bar
 
 **Files:**
-
 - Modify: `src/hub/assets/runningUploads.ts`, `src/hub/assets/UploadRunBadge.tsx`, and every `showUploadRun` and `.game` caller (grep)
 - Test: `src/hub/assets/runningUploads.test.ts`
 
 **Interfaces:**
-
 - `RunningUpload` changes:
   - `game` is renamed to `subject`.
   - `kind: "pictures" | "game" | "map"` is added. `"pictures"` is an automatic backfill.
@@ -117,12 +111,10 @@
 ### Task 4: Send one map
 
 **Files:**
-
 - Modify: `src/hub/maps/pictureSweep.ts` (`MapPictureSweepTarget.only?: string`, passed as `maps: [only]` to the survey)
 - Create: `src/hub/maps/sendOne.ts`, `src/hub/maps/sendOne.test.ts`
 
 **Interfaces:**
-
 - `sendOneMap(target: HubSweepTarget & { mapName: string }, onPhase: (phase: UploadRunPhase, done: number, total: number) => void, tools?: SendOneMapTools): Promise<{ factsSent: boolean; pictureSent: boolean; problem: string | null }>`
 - `SendOneMapTools = { catalog, ask, send, pictures: typeof sweepMapPictures }`
 
@@ -139,16 +131,13 @@
 ### Task 5: The manual send runner
 
 **Files:**
-
 - Create: `src/hub/manualSend/run.ts`, `src/hub/manualSend/run.test.ts`
 
 **Interfaces:**
-
 - `startManualSend(req: { hubUrl, enginePath, dataDir, subject: SendSubject, label: string }, tools?: ManualSendTools): Promise<void>`. It never throws and reports through a toast.
 - `ManualSendTools = { begin, end, sweepGame: typeof sweepGamePictures, sendMap: typeof sendOneMap, toast, after: (subject) => void }`.
 
 What it does, in order:
-
 1. Begin the grant, then `showUploadRun({ opId, subject: label, kind, phase: "reading", total: 0 })`.
 2. Run the sweep or `sendOneMap` with `grant` and `opId`.
 3. Toast "Sent {label} to the hub", or the sweep's `stopped`, or the failure text.
@@ -169,13 +158,11 @@ A send already running for the subject is a no-op. Use the existing toast helper
 ### Task 6: The control on the detail pages
 
 **Files:**
-
 - Modify: `src/hub/api.ts` (`HubGame.releases?: string[]`)
 - Create: `src/hub/manualSend/status.ts` and its `status.test.ts`, and `src/hub/manualSend/HubSendControl.tsx`
 - Modify: `src/content/pages/components/GameHeader.tsx` (a `hubAction?: ReactNode` beside Play), `src/content/pages/GameDetailPage.tsx`, `src/content/pages/MapDetailPage.tsx`
 
 **Interfaces:**
-
 - `type HubPresence = { state: "unknown" } | { state: "missing" } | { state: "present"; url: string }`
 - `gamePresence(hubUrl, games: HubGame[] | null, shortname, release): HubPresence`
 - `mapPresence(hubUrl, facts: MapFacts | null | undefined, hasMinimap: boolean | undefined): HubPresence`
@@ -206,7 +193,6 @@ A send already running for the subject is a no-op. Use the existing toast helper
 ### Task 7: Releases in the hub's games list (`~/dev/coilbox-hub`)
 
 **Files:**
-
 - Modify: `hub-php/app/Domain/Games/GameList.php` and the query feeding it (`Query::fetchGames`). Read `game_version.version` per game, ordered by `last_seen_at` descending, in one read rather than one read per game.
 - Modify: `lib/api/gameList.ts` and its loader in the Next app, with the same field.
 - Test: the PHPUnit test for `GameList`.

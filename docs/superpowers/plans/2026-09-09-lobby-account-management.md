@@ -34,11 +34,9 @@ The spec's "Reset" state asks for "a Sign in button that prefills the server and
 ### Task 1: Command builders
 
 **Files:**
-
 - Modify: `crates/coilbox-lobby-protocol/src/command.rs`
 
 **Interfaces:**
-
 - Produces: `command::reset_password_request(email: &str) -> String`, `command::reset_password(email: &str, code: &str) -> String`, `command::change_password(old_hash: &str, new_hash: &str) -> String`, `command::change_email_request(email: &str) -> String`, `command::change_email(email: &str, code: &str) -> String`, `command::resend_verification(email: &str) -> String`, `command::get_user_info() -> String`
 
 - [ ] **Step 1: Write the failing tests**
@@ -157,11 +155,9 @@ git commit -m "Add account management command builders"
 ### Task 2: Server message variants
 
 **Files:**
-
 - Modify: `crates/coilbox-lobby-protocol/src/message.rs`
 
 **Interfaces:**
-
 - Produces: ten `ServerMessage` variants: `ResetPasswordRequestAccepted { email: String }`, `ResetPasswordRequestDenied { reason: String }`, `ResetPasswordAccepted { email: String, username: String }`, `ResetPasswordDenied { reason: String }`, `ChangeEmailRequestAccepted`, `ChangeEmailRequestDenied { reason: String }`, `ChangeEmailAccepted { email: String }`, `ChangeEmailDenied { reason: String }`, `ResendVerificationAccepted`, `ResendVerificationDenied { reason: String }`
 
 - [ ] **Step 1: Write the failing tests**
@@ -324,11 +320,9 @@ git commit -m "Parse account recovery and management server replies"
 ### Task 3: Deltas and the reducer
 
 **Files:**
-
 - Modify: `crates/coilbox-lobby-protocol/src/reduce.rs`
 
 **Interfaces:**
-
 - Consumes: the ten `ServerMessage` variants from Task 2
 - Produces: `Delta::RecoveryCodeSent { email }`, `Delta::RecoveryDenied { reason }`, `Delta::PasswordReset { email, username }`, `Delta::ChangeEmailCodeSent`, `Delta::ChangeEmailAccepted { email }`, `Delta::ChangeEmailDenied { reason }`, `Delta::ResendVerificationAccepted`, `Delta::ResendVerificationDenied { reason }`, `Delta::AccountInfo { registration_date: Option<String>, email: Option<String>, ingame_hours: Option<String> }`
 
@@ -539,11 +533,9 @@ git commit -m "Reduce account replies to deltas, and GETUSERINFO by its labels"
 ### Task 4: Recovery as a third login mode
 
 **Files:**
-
 - Modify: `crates/coilbox-lobby-protocol/src/login.rs`
 
 **Interfaces:**
-
 - Consumes: `command::reset_password_request`, `command::reset_password` from Task 1, the message variants from Task 2
 - Produces: `LoginMode::Recover { email: String }`, `LoginPhase::AwaitRecoveryRequest`, `LoginPhase::AwaitRecoveryCode`, `LoginPhase::Recovered`, `LoginPhase::RecoveryRedirected`, `LoginMachine::submit_recovery_code(&mut self, code: &str) -> Vec<String>`, `LoginMachine::recovery_url(&self) -> Option<&str>`
 
@@ -788,14 +780,12 @@ git commit -m "Drive account recovery as a third login mode"
 ### Task 5: Plugin commands for recovery
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/src/conn.rs`
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/src/lib.rs`
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/build.rs`
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/permissions/default.toml`
 
 **Interfaces:**
-
 - Consumes: `LoginMode::Recover`, `LoginMachine::submit_recovery_code`, `LoginMachine::recovery_url` from Task 4
 - Produces: tauri commands `mp_recover_password` (same argument list as `mp_register` minus `username`, `password` and `email`, plus `email: String`) and `mp_submit_recovery_code { server_key: String, code: String }`, plus `Outbound::SubmitRecoveryCode { code: String }`
 
@@ -968,13 +958,11 @@ git commit -m "Add recovery connection commands and their ACL entries"
 ### Task 6: Plugin commands for the signed-in account
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/src/lib.rs`
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/build.rs`
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/permissions/default.toml`
 
 **Interfaces:**
-
 - Consumes: the builders from Task 1, `enqueue` at `lib.rs:163`, `hash::password_hash`
 - Produces: tauri commands `mp_change_password { server_key, current_password, new_password }`, `mp_change_email_request { server_key, email }`, `mp_change_email { server_key, email, code }`, `mp_resend_verification { server_key, email }`, `mp_get_user_info { server_key }`
 
@@ -1113,11 +1101,9 @@ git commit -m "Add signed-in account commands and their ACL entries"
 ### Task 7: TypeScript bindings
 
 **Files:**
-
 - Modify: `src/multiplayer/bindings.ts`
 
 **Interfaces:**
-
 - Consumes: the tauri commands from Tasks 5 and 6, the deltas from Tasks 3 and 5
 - Produces: `mpRecoverPassword`, `mpSubmitRecoveryCode`, `mpChangePassword`, `mpChangeEmailRequest`, `mpChangeEmail`, `mpResendVerification`, `mpGetUserInfo`, and ten new members of the `Delta` union
 
@@ -1240,11 +1226,9 @@ git commit -m "Bind the account management commands and deltas"
 ### Task 8: Store callbacks
 
 **Files:**
-
 - Modify: `src/multiplayer/store.tsx`
 
 **Interfaces:**
-
 - Consumes: the bindings from Task 7
 - Produces: on `useMultiplayer()`: `recoverPassword(server, email) => Promise<RecoveryStart>`, `submitRecoveryCode(serverKey, code) => Promise<{ username: string }>`, `changePassword(current, next) => Promise<{ message: string; succeeded: boolean }>`, `changeEmailRequest(email) => Promise<void>`, `changeEmail(email, code) => Promise<void>`, `resendVerification(email) => Promise<void>`, `getUserInfo() => void`, and `accountInfo: AccountInfo | null` where `AccountInfo = { registrationDate: string | null; email: string | null; ingameHours: string | null }`
 
@@ -1286,11 +1270,7 @@ it("resolves change password from the next server message", async () => {
   const pending = act(() => result.current.changePassword("old", "new"));
   emit({
     kind: "delta",
-    delta: {
-      kind: "serverMessage",
-      text: "Password changed successfully.",
-      boxed: false,
-    },
+    delta: { kind: "serverMessage", text: "Password changed successfully.", boxed: false },
   });
   await expect(pending).resolves.toEqual({
     message: "Password changed successfully.",
@@ -1355,38 +1335,41 @@ Expected: FAIL, `result.current.changePassword is not a function`
 Add near `register` in `store.tsx`. `changePassword` is the one that has to guess, so the guessing is confined here:
 
 ```ts
-// CHANGEPASSWORD is answered by a bare SERVERMSG with no token to correlate on,
-// so the only place a reply can be paired with a request is where the request
-// was made. Resolve on the next server message, and treat only uberserver's
-// exact success string as success: a stale saved password can be retyped, one
-// overwritten wrongly cannot.
-const changePassword = useCallback(async (current: string, next: string) => {
-  const key = activeKeyRef.current;
-  if (!key) throw new Error("Not connected.");
-  const reply = new Promise<{ message: string; succeeded: boolean }>(
-    (resolve, reject) => {
-      const timer = setTimeout(() => {
-        serverMessageWaiters.current.delete(waiter);
-        reject(new Error("The server did not answer."));
-      }, SERVER_REPLY_TIMEOUT_MS);
-      const waiter = (text: string) => {
-        clearTimeout(timer);
-        serverMessageWaiters.current.delete(waiter);
-        resolve({
-          message: text,
-          succeeded: text === CHANGE_PASSWORD_SUCCESS,
-        });
-      };
-      serverMessageWaiters.current.add(waiter);
+  // CHANGEPASSWORD is answered by a bare SERVERMSG with no token to correlate on,
+  // so the only place a reply can be paired with a request is where the request
+  // was made. Resolve on the next server message, and treat only uberserver's
+  // exact success string as success: a stale saved password can be retyped, one
+  // overwritten wrongly cannot.
+  const changePassword = useCallback(
+    async (current: string, next: string) => {
+      const key = activeKeyRef.current;
+      if (!key) throw new Error("Not connected.");
+      const reply = new Promise<{ message: string; succeeded: boolean }>(
+        (resolve, reject) => {
+          const timer = setTimeout(() => {
+            serverMessageWaiters.current.delete(waiter);
+            reject(new Error("The server did not answer."));
+          }, SERVER_REPLY_TIMEOUT_MS);
+          const waiter = (text: string) => {
+            clearTimeout(timer);
+            serverMessageWaiters.current.delete(waiter);
+            resolve({
+              message: text,
+              succeeded: text === CHANGE_PASSWORD_SUCCESS,
+            });
+          };
+          serverMessageWaiters.current.add(waiter);
+        },
+      );
+      await mpChangePassword({
+        serverKey: key,
+        currentPassword: current,
+        newPassword: next,
+      });
+      return reply;
     },
+    [],
   );
-  await mpChangePassword({
-    serverKey: key,
-    currentPassword: current,
-    newPassword: next,
-  });
-  return reply;
-}, []);
 ```
 
 Add the success string as a named constant beside `SERVER_REPLY_TIMEOUT_MS`:
@@ -1436,14 +1419,12 @@ git commit -m "Add account command callbacks, pairing the untokened replies at t
 ### Task 9: The recovery form
 
 **Files:**
-
 - Create: `src/lobby-servers/PasswordRecoveryForm.tsx`
 - Create: `src/lobby-servers/passwordRecoveryForm.dom.test.tsx`
 - Modify: `src/lobby-servers/pages/SettingsSection.tsx`
 - Modify: `src/multiplayer/LobbyStatusButton.tsx`
 
 **Interfaces:**
-
 - Consumes: `recoverPassword`, `submitRecoveryCode` from Task 8
 - Produces: `<PasswordRecoveryForm servers={LobbyServer[]} defaultServerId?={string} onSignIn={(serverId: string, username: string) => void} onCancel={() => void} />`
 
@@ -1468,14 +1449,10 @@ it("asks for the code when the server sent one", async () => {
 });
 
 it("offers the server's own page when it has no in-lobby recovery", async () => {
-  renderForm({
-    start: { kind: "redirected", url: "https://example.test/reset" },
-  });
+  renderForm({ start: { kind: "redirected", url: "https://example.test/reset" } });
   await userEvent.type(screen.getByLabelText("Email"), "a@b.c");
   await userEvent.click(screen.getByRole("button", { name: "Send code" }));
-  expect(
-    await screen.findByText("https://example.test/reset"),
-  ).toBeInTheDocument();
+  expect(await screen.findByText("https://example.test/reset")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Open" }));
   expect(openUrl).toHaveBeenCalledWith("https://example.test/reset");
 });
@@ -1556,14 +1533,12 @@ git commit -m "Add the password recovery form and reach it from both login entry
 ### Task 10: The account settings section
 
 **Files:**
-
 - Create: `src/account/index.ts`
 - Create: `src/account/pages/SettingsSection.tsx`
 - Create: `src/account/pages/accountSettings.dom.test.tsx`
 - Modify: `src/app.plugins.ts`
 
 **Interfaces:**
-
 - Consumes: `changePassword`, `changeEmailRequest`, `changeEmail`, `resendVerification`, `getUserInfo`, `accountInfo`, `connected`, `protocol` and `mirror.state.myUsername` from `useMultiplayer()`
 
 - [ ] **Step 1: Write the failing test**
@@ -1581,19 +1556,13 @@ Create `src/account/pages/accountSettings.dom.test.tsx`:
 
 it("shows the account controls when signed in to a TASServer server", () => {
   renderPage({ connected: true, protocol: "tasserver", myUsername: "alice" });
-  expect(
-    screen.getByRole("button", { name: "Change password" }),
-  ).toBeInTheDocument();
-  expect(
-    screen.getByRole("button", { name: "Change email" }),
-  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Change password" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Change email" })).toBeInTheDocument();
 });
 
 it("offers nothing to change on a server whose protocol has no account commands", () => {
   renderPage({ connected: true, protocol: "zerok", myUsername: "alice" });
-  expect(
-    screen.queryByRole("button", { name: "Change password" }),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Change password" })).not.toBeInTheDocument();
   expect(screen.getByText(/on the server's own site/i)).toBeInTheDocument();
 });
 
@@ -1616,9 +1585,7 @@ it("only saves the new password when the server said it changed", async () => {
       succeeded: false,
     },
   });
-  await userEvent.click(
-    screen.getByRole("button", { name: "Change password" }),
-  );
+  await userEvent.click(screen.getByRole("button", { name: "Change password" }));
   await userEvent.type(screen.getByLabelText("Current password"), "old");
   await userEvent.type(screen.getByLabelText("New password"), "new");
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -1631,14 +1598,9 @@ it("saves the new password when the server said it changed", async () => {
     connected: true,
     protocol: "tasserver",
     myUsername: "alice",
-    changePasswordResult: {
-      message: "Password changed successfully.",
-      succeeded: true,
-    },
+    changePasswordResult: { message: "Password changed successfully.", succeeded: true },
   });
-  await userEvent.click(
-    screen.getByRole("button", { name: "Change password" }),
-  );
+  await userEvent.click(screen.getByRole("button", { name: "Change password" }));
   await userEvent.type(screen.getByLabelText("Current password"), "old");
   await userEvent.type(screen.getByLabelText("New password"), "new");
   await userEvent.click(screen.getByRole("button", { name: "Save" }));

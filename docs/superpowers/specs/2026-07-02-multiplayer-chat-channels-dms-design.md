@@ -39,23 +39,19 @@ The chat surface must be built as a **reusable component** so the future battle 
 ### Backend - `coilbox-lobby-protocol` (pure crate)
 
 **`state.rs`**
-
 - `ChatMsg` gains `at: u64` (unix millis, receive time).
 - `LobbyState.dms: HashMap<String, Vec<ChatMsg>>` - one thread per peer username (exact-case key; TASServer usernames are case-sensitive).
 - `DirChannel { name: String, user_count: u32, topic: Option<String> }`.
 - `LobbyState.channel_directory: Vec<DirChannel>`.
 
 **`message.rs`**
-
 - Parse `CHANNEL <name> <usercount> [topic...]` -> `ServerMessage::ChannelInfo`.
 - Parse `ENDOFCHANNELS` -> `ServerMessage::EndOfChannels`.
 
 **`command.rs`**
-
 - `Command::ListChannels` -> serializes `CHANNELS`.
 
 **`reduce.rs`** (timestamp threading)
-
 - The reduce entry point takes a `now_ms: u64` argument supplied by the plugin, so every `ChatMsg` the reducer builds is stamped deterministically (tests pass a fixed value). This replaces clock access inside the pure crate.
 - `SaidPrivate { username, message }`: **echo-guard** - if `username == my_username`, skip (we already injected our own copy); otherwise append `ChatMsg { channel: None, from: username, text, kind: Private, at: now_ms }` to `dms[username]` and keep emitting `Delta::PrivateMessage { from }`.
 - New pure `record_outgoing_private(state, peer, text, now_ms) -> Vec<Delta>`: append `ChatMsg { from: my_username, kind: Private, at: now_ms, ... }` to `dms[peer]`; emit `Delta::PrivateMessage { from: peer }`.
@@ -82,7 +78,6 @@ The plugin owns durable DM history; the pure protocol crate stays clock- and dis
 ### Frontend - `src/multiplayer`
 
 New `src/multiplayer/chat/`:
-
 - **`ChatPane.tsx`** - presentational, pure. Props: `title`, `subtitle?` (topic), `messages: ChatMsg[]`, `members?: User[]`, `onSend(text)`, `headerActions?: ReactNode`, `variant: "full" | "embedded"`, `emptyState?`. Renders the top bar (title/subtitle + actions slot incl. a members toggle), an auto-scrolling message list (author grouping + timestamps), and the composer (picoframe `Input` + `Button`, Enter to send). No store imports - fully reusable and testable.
 - **`useConversation.ts`** - `useConversation(descriptor) -> { title, subtitle, messages, members, send }`. `descriptor = {kind:"channel", name} | {kind:"dm", peer}` (battle variant added with the battle GUI). Reads the mirror; `send()` dispatches `mpSay` (channel) or `mpSayPrivate` (dm).
 - **`MemberList.tsx`** - reusable toggleable panel of users + status.
@@ -91,20 +86,18 @@ New `src/multiplayer/chat/`:
 - **`pages/ChatPage.tsx`** - the hub. Composes `<ConversationSidebar/> + <ChatPane variant="full"/> + optional <MemberList/>`; owns the active-conversation selection. Not-connected -> empty state linking to Lobby.
 
 **Store / provider (`store.tsx`)**
-
 - Extend the mirrored `LobbyState` type (`bindings.ts`) with `dms` and `channelDirectory`; `ChatMsg` gains `at`.
 - Add unread tracking to `MultiplayerProvider` so badges survive navigation: a `Map<convId, seenCount>` where `convId = "channel:<name>" | "dm:<peer>"`. `unread = messages.length - seen` (clamped >= 0); a `markSeen(convId)` sets `seen = current length`. The active conversation is marked seen on view and on each new message while active. Count-based, so it is robust against the wholesale-snapshot refresh.
 
 **Nav / routes (`index.ts`)**
-
 - Add a `multiplayer.chat` nav item (`to: "/chat"`) next to Lobby, and a `chat` route lazy-loading `ChatPage`.
 
 ## Data flow
 
 - **Connect**: after login, plugin loads the account's DM JSONL into `LobbyState.dms` before/with the first snapshot -> threads open with history.
 - **Incoming DM**: server -> plugin parse (`now_ms`) -> reducer stores in `dms`
-  - plugin appends to JSONL -> `delta` -> provider re-snapshots -> sidebar thread
-  - unread badge -> `ChatPane` renders when active.
+  + plugin appends to JSONL -> `delta` -> provider re-snapshots -> sidebar thread
+  + unread badge -> `ChatPane` renders when active.
 - **Send DM**: `ChatPane.onSend` -> `useConversation.send` -> `mpSayPrivate` -> plugin sends + `record_outgoing_private` + appends to JSONL -> `delta` -> snapshot -> message appears immediately (no server echo needed).
 - **Browse/join**: Browse -> `mpListChannels` -> `begin_channel_list` + `CHANNELS` -> `CHANNEL...ENDOFCHANNELS` fills the directory -> `delta` -> dialog lists -> Join -> `mpJoinChannel` -> channel appears in the sidebar.
 
@@ -145,10 +138,7 @@ New `src/multiplayer/chat/`:
 The battle GUI renders:
 
 ```tsx
-<ChatPane
-  variant="embedded"
-  {...useConversation({ kind: "battle", battleId })}
-/>;
+<ChatPane variant="embedded" {...useConversation({ kind: "battle", battleId })} />
 ```
 
 - `ChatPane` never imports the store, so it is identical in both surfaces.

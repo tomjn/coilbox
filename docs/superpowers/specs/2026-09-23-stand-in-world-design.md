@@ -91,12 +91,12 @@ Each runtime keeps the last `world` it was handed and answers from it until the 
 
 **C4. The answers, written once.** A new function in `crates/coilbox-unitpose/src/unitvalue.rs`, `world(id, p1, &World) -> Option<i32>`, is called by both runtimes after `known` and before the "no world" note:
 
-| Question             | `p1 <= 0` or `UNIT_ID`                            | The stand-in's id        | Any other id |
-| -------------------- | ------------------------------------------------- | ------------------------ | ------------ |
-| `UNIT_XZ` (9)        | 0, the unit is at the origin                      | packed `pos.x`, `pos.z`  | 0            |
-| `UNIT_Y` (10)        | 0                                                 | `pos.y * 65536`          | 0            |
-| `UNIT_HEIGHT` (11)   | `self.radius * 65536`                             | `standIn.radius * 65536` | 0            |
-| `GROUND_HEIGHT` (16) | 0 at every position, the plane is flat at `y = 0` |                          |              |
+| Question | `p1 <= 0` or `UNIT_ID` | The stand-in's id | Any other id |
+|---|---|---|---|
+| `UNIT_XZ` (9) | 0, the unit is at the origin | packed `pos.x`, `pos.z` | 0 |
+| `UNIT_Y` (10) | 0 | `pos.y * 65536` | 0 |
+| `UNIT_HEIGHT` (11) | `self.radius * 65536` | `standIn.radius * 65536` | 0 |
+| `GROUND_HEIGHT` (16) | 0 at every position, the plane is flat at `y = 0` | | |
 
 "Any other id" answers 0 without a note, because that is the engine's answer for a unit that does not exist and is therefore not a gap in the preview. When a script asks where the stand-in is on an event whose `standIn.pos` is null, the answer is 0 with a note saying the scenario puts no stand-in in the scene then.
 

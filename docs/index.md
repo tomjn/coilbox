@@ -1,41 +1,40 @@
 ---
-
 layout: home
 
 hero:
-name: Coilbox
-text: Desktop tooling for Recoil RTS & Spring RTS games
-tagline: Browse and download games, maps and engines, host and join battles, run campaigns and galactic conquest — in one Tauri desktop app.
-image:
-light: /coil-mark-light.svg
-dark: /coil-mark-dark.svg
-alt: Coilbox
-
-# The three download buttons go first. config.mts adds them when the site is built.
-
-actions: - theme: alt
-text: Player guides
-link: /players/ - theme: alt
-text: Game developer guides
-link: /developers/ - theme: alt
-text: Community hub
-link: https://hub.coilbox.org - theme: alt
-text: GitHub
-link: https://github.com/tomjn/coilbox
+  name: Coilbox
+  text: Desktop tooling for Recoil RTS & Spring RTS games
+  tagline: Browse and download games, maps and engines, host and join battles, run campaigns and galactic conquest — in one Tauri desktop app.
+  image:
+    light: /coil-mark-light.svg
+    dark: /coil-mark-dark.svg
+    alt: Coilbox
+  # The three download buttons go first. config.mts adds them when the site is built.
+  actions:
+    - theme: alt
+      text: Player guides
+      link: /players/
+    - theme: alt
+      text: Game developer guides
+      link: /developers/
+    - theme: alt
+      text: Community hub
+      link: https://hub.coilbox.org
+    - theme: alt
+      text: GitHub
+      link: https://github.com/tomjn/coilbox
 
 features:
-
-- title: Content, handled
-  details: Browse the Spring/Recoil rapid repositories and springfiles, and download games, maps and engines through a bundled pr-downloader sidecar — including curated map packs in one click.
-- title: Play together
-  details: A built-in lobby client — chat channels, battle rooms, self-hosting, and moderation tools — plus singleplayer skirmish, campaigns, and galactic conquest.
-- title: Brandable & portable
-  details: Ship a distribution profile to reskin and narrow Coilbox for your game, or run it fully portable from a folder next to the executable.
-- title: Share what you make
-  details: Publish battle presets, warpath and conquest challenges, setup packs, scenarios and base blueprints to the community hub, and import anyone else's in one click.
-  link: https://hub.coilbox.org
-  linkText: Browse the hub
-
+  - title: Content, handled
+    details: Browse the Spring/Recoil rapid repositories and springfiles, and download games, maps and engines through a bundled pr-downloader sidecar — including curated map packs in one click.
+  - title: Play together
+    details: A built-in lobby client — chat channels, battle rooms, self-hosting, and moderation tools — plus singleplayer skirmish, campaigns, and galactic conquest.
+  - title: Brandable & portable
+    details: Ship a distribution profile to reskin and narrow Coilbox for your game, or run it fully portable from a folder next to the executable.
+  - title: Share what you make
+    details: Publish battle presets, warpath and conquest challenges, setup packs, scenarios and base blueprints to the community hub, and import anyone else's in one click.
+    link: https://hub.coilbox.org
+    linkText: Browse the hub
 ---
 
 ## Screenshots

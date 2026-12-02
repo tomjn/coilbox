@@ -10,10 +10,10 @@ It exists because games increasingly render their loading screen in Lua, or ship
 
 These are two different customisation channels; pick by audience:
 
-|                                                     | Reaches                                            | Lives                                                   | Good for                                                                                      |
-| --------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| **Branding catalog** (this page)                    | **Every** Coilbox user who has your game installed | One shared file in the Coilbox repo, fetched at runtime | Your game's banner/logo/screenshots/links, on the normal Coilbox everyone runs                |
-| **[Distribution profile](distribution-profile.md)** | Only players running a copy **you packaged**       | A `profile.json` in your `.coilbox/` folder             | Reskinning/narrowing the whole app (title, theme, hidden nav, welcome screen) for your bundle |
+| | Reaches | Lives | Good for |
+| --- | --- | --- | --- |
+| **Branding catalog** (this page) | **Every** Coilbox user who has your game installed | One shared file in the Coilbox repo, fetched at runtime | Your game's banner/logo/screenshots/links, on the normal Coilbox everyone runs |
+| **[Distribution profile](distribution-profile.md)** | Only players running a copy **you packaged** | A `profile.json` in your `.coilbox/` folder | Reskinning/narrowing the whole app (title, theme, hidden nav, welcome screen) for your bundle |
 
 If you just want your game to look right for anyone who downloads it in vanilla Coilbox, you want the **catalog**. Reach for a distribution profile when you're shipping a branded, narrowed Coilbox as part of your game's own download.
 
@@ -31,11 +31,11 @@ Edit `catalog.json` and open a pull request against `main`. Validate the JSON be
 
 ```jsonc
 {
-  "id": "splinter-faction", // required, unique slug
+  "id": "splinter-faction",                   // required, unique slug
   "match": { "regex": "^Splinter *Faction" }, // required, see Matching below
-  "title": "Splinter Faction", // optional display-name override
-  "banner": ["https://.../banner.png"], // ordered URL fallbacks
-  "logo": ["https://.../logo.webp"],
+  "title": "Splinter Faction",                // optional display-name override
+  "banner": ["https://.../banner.png"],       // ordered URL fallbacks
+  "logo":   ["https://.../logo.webp"],
   "screenshots": [
     { "urls": ["https://.../shot1.png"], "caption": "Skirmish on Aqua Regis" }
   ],
@@ -70,7 +70,7 @@ Keep matchers **tight and per-project.** Games that share ancestry — Balanced 
 Two more things ride in the same catalog file:
 
 - **Suggested content and map packs.** Besides `entries[]`, the catalog carries a `suggested` block of curated games, maps and **map packs** offered to users who have none yet (and on the Maps download page). See the dedicated **[Map packs](map-packs.md)** guide for the shape and behaviour.
-- **Galactic-conquest naming.** A branding entry can carry a `conquest` field that supplies per-game star/faction name pools and lore factions, so a generated galaxy reads as _your_ game rather than generic space. See **[Galactic conquest → Names and factions](conquest-for-your-game.md#names-and-factions)**.
+- **Galactic-conquest naming.** A branding entry can carry a `conquest` field that supplies per-game star/faction name pools and lore factions, so a generated galaxy reads as *your* game rather than generic space. See **[Galactic conquest → Names and factions](conquest-for-your-game.md#names-and-factions)**.
 
 ## Excluding maps from warpath and conquest
 

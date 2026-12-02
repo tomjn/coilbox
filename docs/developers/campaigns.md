@@ -35,7 +35,7 @@ Missions carry more than a still panorama:
 How the files are stored depends on where the campaign comes from:
 
 - **Local (Campaign builder)** campaigns import media into app-data: images are decoded and re-encoded, while audio/video are copied verbatim (they're streamed to the app, never re-encoded or inlined as data URIs).
-- **Bundled / distribution** campaigns reference files by relative path from the `.coilbox/` folder (a `"local"` media reference) — the same mechanism a [distribution profile](distribution-profile.md) uses for welcome-screen media. This is how a campaign ships audio/video, which are too large to inline (see _Export / import_ below).
+- **Bundled / distribution** campaigns reference files by relative path from the `.coilbox/` folder (a `"local"` media reference) — the same mechanism a [distribution profile](distribution-profile.md) uses for welcome-screen media. This is how a campaign ships audio/video, which are too large to inline (see *Export / import* below).
 
 ### Unit restrictions
 

@@ -86,11 +86,11 @@ real rather than theoretical.
 
 This splits cleanly into three tiers, and the milestone is ordered by them.
 
-| Tier | Source  | Cost                            | Answers                                                               |
-| ---- | ------- | ------------------------------- | --------------------------------------------------------------------- |
-| 1    | trailer | a seek and a struct read        | economy, damage, unit counts over time, winners                       |
-| 2    | stream  | one pass over a few MB          | build orders, order positions, APM, chat with frames, start positions |
-| 3    | re-run  | engine time, minutes per replay | deaths, unit positions, fight locations                               |
+| Tier | Source | Cost | Answers |
+| --- | --- | --- | --- |
+| 1 | trailer | a seek and a struct read | economy, damage, unit counts over time, winners |
+| 2 | stream | one pass over a few MB | build orders, order positions, APM, chat with frames, start positions |
+| 3 | re-run | engine time, minutes per replay | deaths, unit positions, fight locations |
 
 ## Decisions
 

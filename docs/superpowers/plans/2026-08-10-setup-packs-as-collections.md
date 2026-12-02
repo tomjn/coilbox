@@ -24,12 +24,10 @@
 ### Task 1: Widen the manifest
 
 **Files:**
-
 - Modify: `src/packs/manifest.ts:27-162`
 - Test: `src/packs/manifest.test.ts`
 
 **Interfaces:**
-
 - Produces: `SetupPackManifest` with `title?: string`, `engineVersion?: string`, `games?: SetupPackGame[]`, `maps?: string[]`, `presets?: SetupPackPreset[]`. `parseSetupPackManifest(value: unknown): SetupPackManifest | null`. `requirementsForPack(manifest: SetupPackManifest): ContentRequirement[]`. `SetupPackGame` is unchanged.
 - Consumes: nothing from earlier tasks.
 
@@ -45,7 +43,7 @@ function manifest(
     games: [{ name: "Beyond All Reason test-27000" }],
     maps: ["Red Comet Remake 1.8"],
     ...overrides,
-  };
+  }
 }
 ```
 
@@ -57,51 +55,51 @@ describe("a pack as a collection", () => {
     const parsed = parseSetupPackManifest({
       games: [{ name: "Game A" }, { name: "Game B" }],
       maps: ["Map One"],
-    });
-    expect(parsed?.games?.map((g) => g.name)).toEqual(["Game A", "Game B"]);
-  });
+    })
+    expect(parsed?.games?.map((g) => g.name)).toEqual(["Game A", "Game B"])
+  })
 
   it("takes maps with no game", () => {
-    const parsed = parseSetupPackManifest({ maps: ["Map One", "Map Two"] });
-    expect(parsed?.maps).toEqual(["Map One", "Map Two"]);
-    expect(parsed?.games).toBeUndefined();
-  });
+    const parsed = parseSetupPackManifest({ maps: ["Map One", "Map Two"] })
+    expect(parsed?.maps).toEqual(["Map One", "Map Two"])
+    expect(parsed?.games).toBeUndefined()
+  })
 
   it("takes games with no maps", () => {
-    const parsed = parseSetupPackManifest({ games: [{ name: "Game A" }] });
-    expect(parsed?.games?.length).toBe(1);
-    expect(parsed?.maps).toBeUndefined();
-  });
+    const parsed = parseSetupPackManifest({ games: [{ name: "Game A" }] })
+    expect(parsed?.games?.length).toBe(1)
+    expect(parsed?.maps).toBeUndefined()
+  })
 
   it("rejects a pack holding neither", () => {
-    expect(parseSetupPackManifest({ presets: [] })).toBeNull();
-    expect(parseSetupPackManifest({ games: [], maps: [] })).toBeNull();
-  });
+    expect(parseSetupPackManifest({ presets: [] })).toBeNull()
+    expect(parseSetupPackManifest({ games: [], maps: [] })).toBeNull()
+  })
 
   it("keeps a title when given one", () => {
     const parsed = parseSetupPackManifest({
       title: "Popular water maps",
       maps: ["Map One"],
-    });
-    expect(parsed?.title).toBe("Popular water maps");
-  });
+    })
+    expect(parsed?.title).toBe("Popular water maps")
+  })
 
   it("drops a blank title rather than carrying it", () => {
-    const parsed = parseSetupPackManifest({ title: "  ", maps: ["Map One"] });
-    expect(parsed?.title).toBeUndefined();
-  });
+    const parsed = parseSetupPackManifest({ title: "  ", maps: ["Map One"] })
+    expect(parsed?.title).toBeUndefined()
+  })
 
   it("reads a pack shared before this as one game", () => {
     const parsed = parseSetupPackManifest({
       engineVersion: "105.1.1-2554-gabcdef",
       game: { name: "Beyond All Reason test-27000", rapidTag: "byar:test" },
       maps: ["Red Comet Remake 1.8"],
-    });
+    })
     expect(parsed?.games).toEqual([
       { name: "Beyond All Reason test-27000", rapidTag: "byar:test" },
-    ]);
-    expect(parsed?.engineVersion).toBe("105.1.1-2554-gabcdef");
-  });
+    ])
+    expect(parsed?.engineVersion).toBe("105.1.1-2554-gabcdef")
+  })
 
   it("asks for every game and every map", () => {
     const reqs = requirementsForPack(
@@ -109,19 +107,19 @@ describe("a pack as a collection", () => {
         games: [{ name: "Game A" }, { name: "Game B" }],
         maps: ["Map One", "Map Two"],
       }),
-    );
+    )
     expect(reqs.filter((r) => r.kind === "game").map((r) => r.label)).toEqual([
       "Game A",
       "Game B",
-    ]);
-    expect(reqs.filter((r) => r.kind === "map").length).toBe(2);
-  });
+    ])
+    expect(reqs.filter((r) => r.kind === "map").length).toBe(2)
+  })
 
   it("asks for nothing but maps when the pack pins no game", () => {
-    const reqs = requirementsForPack({ maps: ["Map One"] });
-    expect(reqs.every((r) => r.kind === "map")).toBe(true);
-  });
-});
+    const reqs = requirementsForPack({ maps: ["Map One"] })
+    expect(reqs.every((r) => r.kind === "map")).toBe(true)
+  })
+})
 ```
 
 - [ ] **Step 2: Run the tests to verify they fail**
@@ -137,13 +135,13 @@ In `src/packs/manifest.ts`, replace the `SetupPackManifest` interface:
 export interface SetupPackManifest {
   /** What the collection is called, so a code pasted with no hub item behind
    * it can name itself on arrival. */
-  title?: string;
+  title?: string
   /** Only ever set by packs shared before a pack became a collection. Still
    * resolved on import, never authored. */
-  engineVersion?: string;
-  games?: SetupPackGame[];
-  maps?: string[];
-  presets?: SetupPackPreset[];
+  engineVersion?: string
+  games?: SetupPackGame[]
+  maps?: string[]
+  presets?: SetupPackPreset[]
 }
 ```
 
@@ -152,20 +150,20 @@ Add a per-game parser above `parseSetupPackManifest`:
 ```ts
 /** One entry of a pack's game list, or null when the shape is wrong. */
 function parsePackGame(value: unknown): SetupPackGame | null {
-  if (typeof value !== "object" || value === null) return null;
-  const g = value as Record<string, unknown>;
-  if (typeof g.name !== "string" || !g.name.trim()) return null;
-  if (g.rapidTag !== undefined && typeof g.rapidTag !== "string") return null;
+  if (typeof value !== "object" || value === null) return null
+  const g = value as Record<string, unknown>
+  if (typeof g.name !== "string" || !g.name.trim()) return null
+  if (g.rapidTag !== undefined && typeof g.rapidTag !== "string") return null
   // A pack shared before issue #1335 carries no shortname, which reads as an
   // identity with only a name rather than a malformed pack.
-  const identity = parseGameIdentity(g) ?? {};
+  const identity = parseGameIdentity(g) ?? {}
   return {
     name: g.name,
     ...(identity.shortname ? { shortname: identity.shortname } : {}),
     ...(typeof g.rapidTag === "string" && g.rapidTag.trim()
       ? { rapidTag: g.rapidTag }
       : {}),
-  };
+  }
 }
 ```
 
@@ -230,7 +228,7 @@ export function requirementsForPack(
       : []),
     ...(manifest.games ?? []).map(gameRequirementForPack),
     ...(manifest.maps ?? []).map(exactMapRequirement),
-  ]);
+  ])
 }
 ```
 
@@ -252,13 +250,11 @@ git commit -m "A setup pack holds a list of games and a list of maps, either opt
 ### Task 2: Rebuild the export drawer
 
 **Files:**
-
 - Create: `src/packs/build.ts`
 - Create: `src/packs/build.test.ts`
 - Modify: `src/packs/pages/components/ExportPackForm.tsx` (whole file)
 
 **Interfaces:**
-
 - Consumes: `SetupPackManifest`, `SetupPackGame`, `encodeSetupPack` from Task 1.
 - Produces: `buildPackManifest(draft: PackDraft): SetupPackManifest | null` and `interface PackDraft { title: string, gameNames: string[], mapNames: string[], presets: SkirmishPreset[], installedGames: { name: string, shortname?: string }[] }` in `src/packs/build.ts`. Returns null when both name lists are empty.
 
@@ -269,16 +265,16 @@ The rapid tag field goes. One tag cannot describe several games, and a pack with
 Create `src/packs/build.test.ts`:
 
 ```ts
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest"
 
 // `build.ts` reaches `play/presets.ts` for the preset type, which reaches
 // `useSetting` from the frame package. Stub it the way `manifest.test.ts` does.
 vi.mock("@picoframe/frame", () => ({
   useSetting: () => [undefined, () => {}],
-}));
+}))
 
-import type { SkirmishPreset } from "../play/presets";
-import { buildPackManifest } from "./build";
+import type { SkirmishPreset } from "../play/presets"
+import { buildPackManifest } from "./build"
 
 function preset(overrides: Partial<SkirmishPreset> = {}): SkirmishPreset {
   return {
@@ -292,7 +288,7 @@ function preset(overrides: Partial<SkirmishPreset> = {}): SkirmishPreset {
     startPosType: 0,
     modOptionValues: {},
     ...overrides,
-  };
+  }
 }
 
 describe("buildPackManifest", () => {
@@ -303,12 +299,12 @@ describe("buildPackManifest", () => {
       mapNames: ["Map One", "Map Two"],
       presets: [],
       installedGames: [],
-    });
+    })
     expect(built).toEqual({
       title: "Popular water maps",
       maps: ["Map One", "Map Two"],
-    });
-  });
+    })
+  })
 
   it("fills each game's shortname from the installed list", () => {
     const built = buildPackManifest({
@@ -317,9 +313,9 @@ describe("buildPackManifest", () => {
       mapNames: [],
       presets: [],
       installedGames: [{ name: "Game A", shortname: "ga" }],
-    });
-    expect(built?.games).toEqual([{ name: "Game A", shortname: "ga" }]);
-  });
+    })
+    expect(built?.games).toEqual([{ name: "Game A", shortname: "ga" }])
+  })
 
   it("strips a preset's identity and timestamps", () => {
     const built = buildPackManifest({
@@ -328,11 +324,11 @@ describe("buildPackManifest", () => {
       mapNames: ["Map One"],
       presets: [preset()],
       installedGames: [],
-    });
-    expect(built?.presets?.[0]).not.toHaveProperty("id");
-    expect(built?.presets?.[0]).not.toHaveProperty("createdAt");
-    expect(built?.presets?.[0]?.name).toBe("My preset");
-  });
+    })
+    expect(built?.presets?.[0]).not.toHaveProperty("id")
+    expect(built?.presets?.[0]).not.toHaveProperty("createdAt")
+    expect(built?.presets?.[0]?.name).toBe("My preset")
+  })
 
   it("refuses a pack with no games and no maps", () => {
     expect(
@@ -343,8 +339,8 @@ describe("buildPackManifest", () => {
         presets: [preset()],
         installedGames: [],
       }),
-    ).toBeNull();
-  });
+    ).toBeNull()
+  })
 
   it("never pins an engine version", () => {
     const built = buildPackManifest({
@@ -353,10 +349,10 @@ describe("buildPackManifest", () => {
       mapNames: ["Map One"],
       presets: [],
       installedGames: [{ name: "Game A" }],
-    });
-    expect(built).not.toHaveProperty("engineVersion");
-  });
-});
+    })
+    expect(built).not.toHaveProperty("engineVersion")
+  })
+})
 ```
 
 - [ ] **Step 2: Run the test to verify it fails**
@@ -369,18 +365,18 @@ Expected: FAIL with a module-not-found error for `./build`.
 Create `src/packs/build.ts`:
 
 ```ts
-import { gameIdentityForName } from "../container/gameIdentity";
-import type { SkirmishPreset } from "../play/presets";
-import type { SetupPackGame, SetupPackManifest } from "./manifest";
+import { gameIdentityForName } from "../container/gameIdentity"
+import type { SkirmishPreset } from "../play/presets"
+import type { SetupPackGame, SetupPackManifest } from "./manifest"
 
 /** What the export drawer has collected, before it becomes a manifest. */
 export interface PackDraft {
-  title: string;
-  gameNames: string[];
-  mapNames: string[];
-  presets: SkirmishPreset[];
+  title: string
+  gameNames: string[]
+  mapNames: string[]
+  presets: SkirmishPreset[]
   /** The scan's games, for filling in each pinned game's modinfo shortname. */
-  installedGames: { name: string; shortname?: string }[];
+  installedGames: { name: string, shortname?: string }[]
 }
 
 /**
@@ -389,21 +385,21 @@ export interface PackDraft {
  * code, and a pack is a collection of things to install.
  */
 export function buildPackManifest(draft: PackDraft): SetupPackManifest | null {
-  if (draft.gameNames.length === 0 && draft.mapNames.length === 0) return null;
+  if (draft.gameNames.length === 0 && draft.mapNames.length === 0) return null
   const games: SetupPackGame[] = draft.gameNames.map((name) => ({
     ...gameIdentityForName(name, draft.installedGames),
     name,
-  }));
+  }))
   const presets = draft.presets.map(
     ({ id: _id, createdAt: _createdAt, lastUsedAt: _lastUsedAt, ...rest }) =>
       rest,
-  );
+  )
   return {
     ...(draft.title.trim() ? { title: draft.title.trim() } : {}),
     ...(games.length ? { games } : {}),
     ...(draft.mapNames.length ? { maps: draft.mapNames } : {}),
     ...(presets.length ? { presets } : {}),
-  };
+  }
 }
 ```
 
@@ -434,7 +430,7 @@ The form gains a name field at the top:
     onChange={(e) => setTitle(e.target.value)}
     placeholder="e.g. Popular water maps"
   />
-</div>;
+</div>
 ```
 
 The game picker becomes a `CheckList` over `withoutGeneratedGames(scan.data?.games ?? [])` with `emptyMessage="No games installed for this engine."`, above the existing maps and presets lists.
@@ -443,20 +439,20 @@ The game picker becomes a `CheckList` over `withoutGeneratedGames(scan.data?.gam
 
 ```tsx
 const onExport = () => {
-  setError(null);
+  setError(null)
   const built = buildPackManifest({
     title,
     gameNames: [...selectedGames],
     mapNames: [...selectedMaps],
     presets: presets.filter((p) => selectedPresetIds.has(p.id)),
     installedGames: games,
-  });
+  })
   if (!built) {
-    setError("Pick at least one game or map first.");
-    return;
+    setError("Pick at least one game or map first.")
+    return
   }
-  setCode(encodeSetupPack(built));
-};
+  setCode(encodeSetupPack(built))
+}
 ```
 
 Update the file's doc comment and the `ChallengeCodeView` help text. A pack now offers its games and maps as downloads and no longer carries an engine version.
@@ -479,13 +475,11 @@ git commit -m "Build a pack from any mix of installed games, maps and presets"
 ### Task 3: Import a pack of several games
 
 **Files:**
-
 - Modify: `src/packs/pages/components/ImportPackForm.tsx:39-141`
 - Modify: `src/packs/build.ts` (add one helper)
 - Test: `src/packs/build.test.ts`
 
 **Interfaces:**
-
 - Consumes: `buildPackManifest` and `PackDraft` from Task 2, the widened `SetupPackManifest` from Task 1.
 - Produces: `aiGameNameForPack(manifest: SetupPackManifest): string | undefined` in `src/packs/build.ts`.
 
@@ -498,30 +492,25 @@ Add to `src/packs/build.test.ts`, importing `aiGameNameForPack` alongside `build
 ```ts
 describe("aiGameNameForPack", () => {
   it("uses the game the first bundled preset names", () => {
-    const {
-      id: _id,
-      createdAt: _c,
-      lastUsedAt: _l,
-      ...bundled
-    } = preset({
+    const { id: _id, createdAt: _c, lastUsedAt: _l, ...bundled } = preset({
       gameName: "Game B",
-    });
+    })
     expect(
       aiGameNameForPack({
         games: [{ name: "Game A" }, { name: "Game B" }],
         presets: [bundled],
       }),
-    ).toBe("Game B");
-  });
+    ).toBe("Game B")
+  })
 
   it("falls back to the pack's first game with no presets", () => {
-    expect(aiGameNameForPack({ games: [{ name: "Game A" }] })).toBe("Game A");
-  });
+    expect(aiGameNameForPack({ games: [{ name: "Game A" }] })).toBe("Game A")
+  })
 
   it("has no answer for a maps-only pack", () => {
-    expect(aiGameNameForPack({ maps: ["Map One"] })).toBeUndefined();
-  });
-});
+    expect(aiGameNameForPack({ maps: ["Map One"] })).toBeUndefined()
+  })
+})
 ```
 
 - [ ] **Step 2: Run the test to verify it fails**
@@ -542,7 +531,7 @@ Append to `src/packs/build.ts`:
 export function aiGameNameForPack(
   manifest: SetupPackManifest,
 ): string | undefined {
-  return manifest.presets?.[0]?.gameName ?? manifest.games?.[0]?.name;
+  return manifest.presets?.[0]?.gameName ?? manifest.games?.[0]?.name
 }
 ```
 
@@ -556,9 +545,9 @@ Expected: PASS, eight tests.
 In `src/packs/pages/components/ImportPackForm.tsx`, replace the game archive lookup:
 
 ```tsx
-const aiGameName = pending ? aiGameNameForPack(pending) : undefined;
+const aiGameName = pending ? aiGameNameForPack(pending) : undefined
 const gameArchive = scan.data?.games.find((g) => g.name === aiGameName)
-  ?.primaryArchive.name;
+  ?.primaryArchive.name
 ```
 
 Give the resolve gate the pack's own name:
@@ -571,7 +560,7 @@ Give the resolve gate the pack's own name:
   targetLoading={targetLoading}
   onContinue={applyPack}
   onCancel={() => setPending(null)}
-/>;
+/>
 ```
 
 Replace the no-presets notification body, currently "The engine, game and maps are ready.", with a count of what arrived, since a pack no longer implies one game:
@@ -584,7 +573,7 @@ const counts = [
   pending.maps?.length
     ? `${pending.maps.length} map${pending.maps.length === 1 ? "" : "s"}`
     : null,
-].filter(Boolean);
+].filter(Boolean)
 ```
 
 and use `` `${counts.join(" and ")} ready.` `` as the body. Keep the preset branch as it is.
@@ -609,14 +598,12 @@ git commit -m "Import a pack that names several games, or none"
 ### Task 4: Move the importer to Downloads > Maps
 
 **Files:**
-
 - Modify: `src/deeplink/actions.ts:125-133`
 - Modify: `src/deeplink/actions.test.ts:62`
 - Modify: `src/deeplink/readImport.test.ts:52`
 - Modify: `src/downloads/pages/MapsPage.tsx`
 
 **Interfaces:**
-
 - Consumes: `ImportPackForm` from Task 3.
 - Produces: `/downloads/maps?import=<code>` as the setup pack importer route.
 
@@ -645,14 +632,14 @@ Expected: PASS.
 In `src/downloads/pages/MapsPage.tsx`, copy the pattern from the page being deleted (`src/packs/pages/SetupPacksPage.tsx:34-71`), which is the same one `SkirmishPage.tsx` uses for preset codes:
 
 ```tsx
-const { code: importCode, hubItemId } = useImportParam();
-const recordHubImport = useRecordHubImport();
-const drawer = useDrawer();
+const { code: importCode, hubItemId } = useImportParam()
+const recordHubImport = useRecordHubImport()
+const drawer = useDrawer()
 
 const openPackImport = async (initialCode?: string) => {
   const { ImportPackForm } = await import(
     "../../packs/pages/components/ImportPackForm"
-  );
+  )
   drawer.open({
     title: "Import a setup pack",
     width: "26rem",
@@ -671,13 +658,13 @@ const openPackImport = async (initialCode?: string) => {
         }
       />
     ),
-  });
-};
+  })
+}
 
 // biome-ignore lint/correctness/useExhaustiveDependencies: run once when the deep-link code arrives, not on every drawer identity change
 useEffect(() => {
-  if (importCode) void openPackImport(importCode);
-}, [importCode]);
+  if (importCode) void openPackImport(importCode)
+}, [importCode])
 ```
 
 `onImported` grows a second argument in Task 6, so leave this call as written for now.
@@ -699,7 +686,6 @@ git commit -m "A pack code lands on Downloads > Maps, which no profile can hide"
 ### Task 5: Remove the page and open the drawer from the hub
 
 **Files:**
-
 - Delete: `src/packs/pages/SetupPacksPage.tsx`
 - Modify: `src/content/index.ts:80-92,138-145`
 - Modify: `src/hub/pages/BrowsePage.tsx:252-261`
@@ -707,7 +693,6 @@ git commit -m "A pack code lands on Downloads > Maps, which no profile can hide"
 - Modify: `docs/routes.md:29`, `docs/distribution-profile.md`
 
 **Interfaces:**
-
 - Consumes: `ExportPackForm` from Task 2.
 - Produces: nothing later tasks depend on.
 
@@ -716,29 +701,27 @@ git commit -m "A pack code lands on Downloads > Maps, which no profile can hide"
 In `src/hub/pages/BrowsePage.tsx`, in the header's right-hand button row beside `Hub website`:
 
 ```tsx
-{
-  !isProfileHidden("content.setupPacks") && (
-    <Button variant="outline" size="sm" onClick={openExport}>
-      <Package2 size={16} /> Share a pack
-    </Button>
-  );
-}
+{!isProfileHidden("content.setupPacks") && (
+  <Button variant="outline" size="sm" onClick={openExport}>
+    <Package2 size={16} /> Share a pack
+  </Button>
+)}
 ```
 
 with the opener above it:
 
 ```tsx
-const drawer = useDrawer();
+const drawer = useDrawer()
 const openExport = async () => {
   const { ExportPackForm } = await import(
     "../../packs/pages/components/ExportPackForm"
-  );
+  )
   drawer.open({
     title: "Share a setup pack",
     width: "26rem",
     content: <ExportPackForm />,
-  });
-};
+  })
+}
 ```
 
 Import `useDrawer` from `@picoframe/frame`, `Package2` from `lucide-react`, and `isProfileHidden` from `../../profile/hidden`.
@@ -793,7 +776,6 @@ git commit -m "Share a pack from the hub screen, and retire the Setup packs page
 ### Task 6: Presence counts installed content
 
 **Files:**
-
 - Modify: `src/hub/importRecord.ts:29-39,112-136`
 - Modify: `src/hub/imports.ts:39-127`
 - Modify: `src/packs/pages/components/ImportPackForm.tsx`
@@ -801,7 +783,6 @@ git commit -m "Share a pack from the hub screen, and retire the Setup packs page
 - Test: `src/hub/importRecord.test.ts`
 
 **Interfaces:**
-
 - Consumes: the widened manifest from Task 1, the importer wiring from Task 4.
 - Produces: `HubImportRecord.content?: { games: string[], maps: string[] }`, a fourth parameter on `presenceOf(record, local, routeFor?, installed?)` where `installed` is `{ games: ReadonlySet<string>, maps: ReadonlySet<string> } | null`, and `ImportPackForm`'s widened `onImported?: (presetIds: string[], content: { games: string[], maps: string[] }) => void`.
 
@@ -817,7 +798,7 @@ describe("a pack that left only content behind", () => {
     route: "/downloads/maps",
     at: "2026-01-01T00:00:00.000Z",
     content: { games: ["Game A"], maps: ["Map One", "Map Two"] },
-  };
+  }
 
   it("is here when every map and game it named is installed", () => {
     expect(
@@ -825,8 +806,8 @@ describe("a pack that left only content behind", () => {
         games: new Set(["Game A"]),
         maps: new Set(["Map One", "Map Two"]),
       }),
-    ).toEqual({ state: "here", route: "/downloads/maps" });
-  });
+    ).toEqual({ state: "here", route: "/downloads/maps" })
+  })
 
   it("is gone when one of its maps is missing", () => {
     expect(
@@ -834,14 +815,14 @@ describe("a pack that left only content behind", () => {
         games: new Set(["Game A"]),
         maps: new Set(["Map One"]),
       }),
-    ).toEqual({ state: "gone" });
-  });
+    ).toEqual({ state: "gone" })
+  })
 
   it("waits while the installed content is unknown", () => {
     expect(presenceOf(record, new Set(), undefined, null)).toEqual({
       state: "unknown",
-    });
-  });
+    })
+  })
 
   it("is here on a surviving preset even with its content deleted", () => {
     expect(
@@ -851,9 +832,9 @@ describe("a pack that left only content behind", () => {
         undefined,
         { games: new Set(), maps: new Set() },
       ),
-    ).toEqual({ state: "here", route: "/downloads/maps" });
-  });
-});
+    ).toEqual({ state: "here", route: "/downloads/maps" })
+  })
+})
 ```
 
 - [ ] **Step 2: Run the tests to verify they fail**
@@ -866,9 +847,9 @@ Expected: FAIL. `presenceOf` takes three parameters and answers `gone` for an em
 In `src/hub/importRecord.ts`, add to `HubImportRecord` a `content` field, optional, holding a `games` string array and a `maps` string array, with this comment:
 
 ```ts
-/** The content this import asked to be installed, for a pack that bundled no
- * presets and so created no local ids. Names, not ids: a map and a game are
- * known by name in every store that holds them. */
+  /** The content this import asked to be installed, for a pack that bundled no
+   * presets and so created no local ids. Names, not ids: a map and a game are
+   * known by name in every store that holds them. */
 ```
 
 Then widen `presenceOf`:
@@ -879,29 +860,29 @@ export function presenceOf(
   local: ReadonlySet<string> | null,
   routeFor?: (ref: string) => string,
   installed?: {
-    games: ReadonlySet<string>;
-    maps: ReadonlySet<string>;
+    games: ReadonlySet<string>
+    maps: ReadonlySet<string>
   } | null,
 ): HubItemPresence {
-  if (!record) return { state: "none" };
-  if (!local) return { state: "unknown" };
-  const alive = record.refs.find((ref) => local.has(ref));
+  if (!record) return { state: "none" }
+  if (!local) return { state: "unknown" }
+  const alive = record.refs.find((ref) => local.has(ref))
   if (alive !== undefined) {
-    return { state: "here", route: routeFor ? routeFor(alive) : record.route };
+    return { state: "here", route: routeFor ? routeFor(alive) : record.route }
   }
   // A pack that bundled no presets left no ids behind, so what it asked for is
   // the only evidence it is still here. All of it, because a collection half
   // installed is not the collection somebody shared.
   if (record.content) {
-    if (installed === null) return { state: "unknown" };
+    if (installed === null) return { state: "unknown" }
     if (installed) {
       const hasAll =
         record.content.games.every((g) => installed.games.has(g)) &&
-        record.content.maps.every((m) => installed.maps.has(m));
-      if (hasAll) return { state: "here", route: record.route };
+        record.content.maps.every((m) => installed.maps.has(m))
+      if (hasAll) return { state: "here", route: record.route }
     }
   }
-  return { state: "gone" };
+  return { state: "gone" }
 }
 ```
 
@@ -924,7 +905,7 @@ In `src/packs/pages/components/ImportPackForm.tsx`, widen `onImported` and call 
 onImported?.(savedIds, {
   games: (pending.games ?? []).map((g) => g.name),
   maps: pending.maps ?? [],
-});
+})
 ```
 
 In `src/downloads/pages/MapsPage.tsx`, pass that content through to `recordHubImport` as its fourth argument, so a content-only import records something to check.

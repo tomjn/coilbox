@@ -28,7 +28,6 @@
 ### Task 1: Backend `play_launch_replay` command
 
 **Files:**
-
 - Modify: `crates/tauri-plugin-coilbox-play/src/lib.rs`
 - Modify: `crates/tauri-plugin-coilbox-play/build.rs:5`
 - Modify: `crates/tauri-plugin-coilbox-play/permissions/default.toml:5-9`
@@ -163,7 +162,6 @@ git commit -m "feat(play): add play_launch_replay command"
 ### Task 2: Frontend `playLaunchReplay` binding
 
 **Files:**
-
 - Modify: `src/play/bindings.ts` (after `playLaunch`, before `playCancel`)
 
 - [ ] **Step 1: Add the binding**
@@ -206,7 +204,6 @@ git commit -m "feat(play): add playLaunchReplay binding"
 Resolves which installed engine to launch a demo with, given its recorded version, and produces a `PlayTarget` carrying the engine **executable** (which `ScanTarget` omits — the executable lives on the `Engine` records in content state). Colocated with `usePreferredTarget` in `src/play/config.ts` because it produces the same `PlayTarget` shape and shares its content-state derivation.
 
 **Files:**
-
 - Modify: `src/play/config.ts` (add import at top; add hook after `usePreferredTarget`, ~line 68)
 
 - [ ] **Step 1: Add the `compareEngineVersions` import**
@@ -263,24 +260,15 @@ export function useReplayTarget(demoVersion: string): {
   // Exact version match wins.
   for (const r of roots) {
     for (const e of r.engines) {
-      if (
-        compareEngineVersions(demoVersion, e.syncVersion ?? e.version) === 0
-      ) {
-        return {
-          resolved: { target: build(r.path, e), matched: true },
-          loading,
-        };
+      if (compareEngineVersions(demoVersion, e.syncVersion ?? e.version) === 0) {
+        return { resolved: { target: build(r.path, e), matched: true }, loading };
       }
     }
   }
   // Fallback: preferred engine, else the first engine in any root.
   for (const r of roots) {
     const e = r.engines.find((en) => en.id === resolvedId);
-    if (e)
-      return {
-        resolved: { target: build(r.path, e), matched: false },
-        loading,
-      };
+    if (e) return { resolved: { target: build(r.path, e), matched: false }, loading };
   }
   const first = roots.find((r) => r.engines.length > 0);
   if (first) {
@@ -313,7 +301,6 @@ git commit -m "feat(play): add useReplayTarget hook"
 Owns the launch call, running state and error/mismatch messaging. Kept out of `ReplayDetailPage` so that page stays lean.
 
 **Files:**
-
 - Create: `src/content/pages/components/WatchButton.tsx`
 
 - [ ] **Step 1: Write the component**
@@ -418,7 +405,6 @@ git commit -m "feat(content): add WatchButton for replay playback"
 ### Task 5: Wire `WatchButton` into the replay detail header
 
 **Files:**
-
 - Modify: `src/content/pages/ReplayDetailPage.tsx:3` (import), `:429-452` (header)
 
 - [ ] **Step 1: Import the component**
@@ -434,31 +420,31 @@ import { WatchButton } from "./components/WatchButton";
 Replace the entire `<header>...</header>` block (lines 430-452) with:
 
 ```tsx
-<header className="flex items-start justify-between gap-4">
-  <div className="flex min-w-0 flex-col gap-1">
-    <Link
-      to="/content/replays"
-      className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:underline"
-    >
-      <ArrowLeft className="size-3.5" /> Replays
-    </Link>
-    <h1 className="break-words text-lg font-semibold">
-      {info?.mapName || filename}
-    </h1>
-    <p className="break-all font-mono text-xs text-muted-foreground">
-      {filename}
-    </p>
-    {/* Delete lands in a later iteration. */}
-    <div className="mt-2">
-      <Button disabled title="Coming soon">
-        Delete
-      </Button>
-    </div>
-  </div>
-  {replay && info && (
-    <WatchButton replayPath={replay.path} engineVersion={info.engineVersion} />
-  )}
-</header>;
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <Link
+            to="/content/replays"
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:underline"
+          >
+            <ArrowLeft className="size-3.5" /> Replays
+          </Link>
+          <h1 className="break-words text-lg font-semibold">
+            {info?.mapName || filename}
+          </h1>
+          <p className="break-all font-mono text-xs text-muted-foreground">
+            {filename}
+          </p>
+          {/* Delete lands in a later iteration. */}
+          <div className="mt-2">
+            <Button disabled title="Coming soon">
+              Delete
+            </Button>
+          </div>
+        </div>
+        {replay && info && (
+          <WatchButton replayPath={replay.path} engineVersion={info.engineVersion} />
+        )}
+      </header>
 ```
 
 (The `WatchButton` renders only once the replay is found and its demo decoded, so `info.engineVersion` and `replay.path` are available. `Button` is already imported at the top of the file.)
@@ -505,7 +491,6 @@ Run: `bun run typecheck` Expected: PASS.
 Run: `bun tauri dev`
 
 Verify, on a content root that has replays:
-
 1. Open a replay whose recorded engine **is** installed → the top-right shows **Watch** (no amber note); clicking it launches the engine into playback; the button reads "Watching…" until the engine exits.
 2. Open a replay whose recorded engine is **not** installed but another engine is → **Watch** is enabled with the amber "may not sync" note showing both versions.
 3. With **no** engine installed on the selected root → **Watch** is disabled; hovering shows "Install an engine to watch replays."
@@ -526,4 +511,4 @@ git commit -m "chore: lint fixes for replay watch button"
 - **Not guarded:** whether the demo's game/map are installed. `gameType` is a display string, not a rapid/archive key, so there is no reliable "is this game installed" check. If content is missing the engine surfaces its own error, which `WatchButton` shows via the nonzero-exit / catch paths. This is intentional (see spec) — do not add a fake readiness check.
 - **Detached HEAD:** this worktree may be on a detached `HEAD`. Before the first commit, confirm with the user which branch to commit to (per their global rule that commits happen only when asked, on a named branch).
 - **ACL is load-bearing:** skipping Task 1 Steps 5-6 makes `play_launch_replay` compile but be blocked at runtime with an ACL error. Both `build.rs` and `default.toml` must be updated.
-  </content>
+</content>

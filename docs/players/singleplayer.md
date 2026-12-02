@@ -39,12 +39,12 @@ To watch instead of play, turn on Spectate at the top of the page. The AIs then 
 
 Each row has four settings.
 
-| Column  | What it does                                                                                                                                       |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Colour  | The square at the start of the row. Select it to pick the player's colour.                                                                         |
-| Faction | Which side the player fights as. Random picks one when the battle starts.                                                                          |
-| Team    | Players on the same team share one army and control it together. Give each player their own team unless you want that.                             |
-| Ally    | Players with the same letter are on the same side and do not fight each other. Give yourself and your allies one letter, and your enemies another. |
+| Column | What it does |
+| --- | --- |
+| Colour | The square at the start of the row. Select it to pick the player's colour. |
+| Faction | Which side the player fights as. Random picks one when the battle starts. |
+| Team | Players on the same team share one army and control it together. Give each player their own team unless you want that. |
+| Ally | Players with the same letter are on the same side and do not fight each other. Give yourself and your allies one letter, and your enemies another. |
 
 When two rows share a team, the second row takes its colour, faction and ally from the first.
 

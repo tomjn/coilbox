@@ -14,13 +14,13 @@ Some sections have their own guides:
 
 Engine settings changes the settings the game reads when it starts. It has five pages of settings:
 
-| Page             | What it has                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------- |
-| Display          | Fullscreen, borderless window, resolution and VSync.                               |
-| Graphics         | Shadows, water, particles, ground detail and anti-aliasing.                        |
-| Sound            | Master volume, and the volume of each kind of sound, such as music, battle and UI. |
-| Input and camera | Camera mode, edge scrolling, scroll wheel speed and the mouse.                     |
-| In game          | Your player name and team highlight.                                               |
+| Page | What it has |
+| --- | --- |
+| Display | Fullscreen, borderless window, resolution and VSync. |
+| Graphics | Shadows, water, particles, ground detail and anti-aliasing. |
+| Sound | Master volume, and the volume of each kind of sound, such as music, battle and UI. |
+| Input and camera | Camera mode, edge scrolling, scroll wheel speed and the mouse. |
+| In game | Your player name and team highlight. |
 
 Each setting is a tick box, a list, a slider or a box you type in. Coilbox saves a change as soon as you make it. The game uses it the next time it starts. A setting you have changed has a Reset button beside it, which puts back the engine's default.
 
@@ -160,7 +160,6 @@ The tools for making games, maps and missions are under Tools on the General pag
 - Uberstress, to load test a lobby server.
 
 If you had Advanced mode turned on before these switches were added, they all start on.
-
 - animation, to convert unit animation scripts.
 
 These are covered in the [game developer guides](../developers/index.md). You do not need any of them to play.
