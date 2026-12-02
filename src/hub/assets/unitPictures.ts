@@ -53,12 +53,16 @@ export interface PlanPicture {
 export const PLAN_VARIANT = renderVariant(TOP_RENDER_ANGLE);
 
 /** What to ask the hub for one building's picture. */
-export function unitPictureIdentity(game: string, def: string): AssetIdentity {
+export function unitPictureIdentity(
+  game: string,
+  def: string,
+  variant: string = PLAN_VARIANT,
+): AssetIdentity {
   return {
     keyed_on: "unit",
     game,
     unit_name: def.toLowerCase(),
-    variant: PLAN_VARIANT,
+    variant,
   };
 }
 

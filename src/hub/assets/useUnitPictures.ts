@@ -49,6 +49,9 @@ export function useHeldUnitPictures(
    *  leave the old model on the plan. A caller without one still gets its renders
    *  and the `RENDER_VERSION` check on them. */
   archive?: string,
+  /** The angle to ask for. A plan is a view from above, which is the default.
+   *  The game units grid asks for the angled view in place of a build pic. */
+  variant: string = PLAN_VARIANT,
 ): ReadonlyMap<string, PlanPicture> {
   const [pictures, setPictures] = useState<ReadonlyMap<string, PlanPicture>>(
     new Map(),
@@ -73,7 +76,7 @@ export function useHeldUnitPictures(
       const found = new Map<string, PlanPicture>();
       const held = await localRenders(
         game,
-        PLAN_VARIANT,
+        variant,
         RENDER_VERSION,
         names,
         archive,
@@ -90,7 +93,7 @@ export function useHeldUnitPictures(
       if (!missing.length || !isHubEnabled()) return;
       const answers = await Promise.all(
         missing.map((def) =>
-          heldPicture(hubUrl, unitPictureIdentity(game, def)),
+          heldPicture(hubUrl, unitPictureIdentity(game, def, variant)),
         ),
       );
       if (!live) return;
@@ -105,7 +108,7 @@ export function useHeldUnitPictures(
     return () => {
       live = false;
     };
-  }, [game, wanted, hubUrl, archive]);
+  }, [game, wanted, hubUrl, archive, variant]);
 
   return pictures;
 }
