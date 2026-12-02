@@ -56,32 +56,46 @@ const opts = {
   skip: new Set<number>(),
 };
 
+function must<T>(value: T | undefined, what: string): T {
+  if (value === undefined) throw new Error(`${what} is missing`);
+  return value;
+}
+
 describe("layoutLevelledMap", () => {
   it("stands a town on level ground", () => {
     const map = layoutLevelledMap(doc, slope, undefined, opts);
-    const t = map.towns![0];
-    const h = (dx: number) =>
-      map.layout.surface!.groundHeightAtWorld(t.x + dx, t.z);
+    const t = must(map.towns?.[0], "the first town");
+    const surface = must(map.layout.surface, "the surface");
+    const h = (dx: number) => surface.groundHeightAtWorld(t.x + dx, t.z);
     expect(h(t.radius * 0.5)).toBeCloseTo(h(-t.radius * 0.5), 3);
   });
 
   it("leaves a skipped location's ground as it was", () => {
-    const raw = layoutStrategicMap(doc, slope, 256).surface!;
+    const raw = must(
+      layoutStrategicMap(doc, slope, 256).surface,
+      "the raw surface",
+    );
     const map = layoutLevelledMap(doc, slope, undefined, {
       ...opts,
       skip: new Set([0]),
     });
-    const t = map.towns!.find((town) => town.node === 0)!;
-    expect(map.layout.surface!.groundHeightAtWorld(t.x + 1, t.z)).toBe(
-      raw.groundHeightAtWorld(t.x + 1, t.z),
+    const t = must(
+      map.towns?.find((town) => town.node === 0),
+      "the town on node 0",
     );
+    expect(
+      must(map.layout.surface, "the surface").groundHeightAtWorld(t.x + 1, t.z),
+    ).toBe(raw.groundHeightAtWorld(t.x + 1, t.z));
     const levelled = layoutLevelledMap(doc, slope, undefined, {
       ...opts,
       skip: new Set<number>(),
     });
-    expect(levelled.layout.surface!.groundHeightAtWorld(t.x + 1, t.z)).not.toBe(
-      raw.groundHeightAtWorld(t.x + 1, t.z),
-    );
+    expect(
+      must(levelled.layout.surface, "the levelled surface").groundHeightAtWorld(
+        t.x + 1,
+        t.z,
+      ),
+    ).not.toBe(raw.groundHeightAtWorld(t.x + 1, t.z));
   });
 
   it("hands the same heights on when no towns are drawn", () => {

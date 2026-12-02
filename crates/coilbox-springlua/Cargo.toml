@@ -9,7 +9,7 @@ license = "MIT"
 # Real Lua VM. `lua51` matches Spring/Recoil's dialect; `vendored` compiles Lua
 # from source (no system Lua needed, portable across our build targets);
 # `serde` powers `from_value` deserialization into typed structs.
-mlua = { version = "0.11", features = ["lua51", "vendored", "serde"] }
+mlua = { version = "0.12", features = ["lua51", "vendored", "serde"] }
 # Where the pieces are and how they move, shared with the compiled-script
 # runtime so a preview cannot mean one thing for Lua and another for a `.cob`.
 coilbox-unitpose = { path = "../coilbox-unitpose" }

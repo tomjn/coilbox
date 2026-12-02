@@ -81,6 +81,36 @@ interface Seen {
   draftZones: ScenarioZone[] | undefined;
 }
 
+/** Mounts the mode and writes what it produced into `seen`. */
+function Harness({
+  seen,
+  scenario,
+  paths,
+  onSelectMany,
+}: {
+  seen: Seen;
+  scenario: Scenario;
+  paths: PathSource[];
+  onSelectMany: (keys: string[], add: boolean) => void;
+}) {
+  const behaviour = selectMode.use({
+    scenario,
+    onChange: () => {},
+    selected: null,
+    selectedNow: () => null,
+    onSelect: () => {},
+    placements: drawn,
+    paths,
+    onSelectMany,
+    layoutEdit: () => "own",
+    layout: null,
+    onLayout: () => {},
+  });
+  seen.draw = behaviour.draw ?? null;
+  seen.draftZones = behaviour.draftZones;
+  return null;
+}
+
 /** The mode, resolved, with everything it produced written out where the test
  *  can reach it. `scenario` and `paths` default to nothing to catch beyond
  *  `drawn`, and can be overridden to drive what the box has to test against
@@ -93,25 +123,14 @@ function drive(
   latest: () => Seen;
 } {
   const seen: Seen = { draw: null, draftZones: undefined };
-  function Harness() {
-    const behaviour = selectMode.use({
-      scenario,
-      onChange: () => {},
-      selected: null,
-      selectedNow: () => null,
-      onSelect: () => {},
-      placements: drawn,
-      paths,
-      onSelectMany,
-      layoutEdit: () => "own",
-      layout: null,
-      onLayout: () => {},
-    });
-    seen.draw = behaviour.draw ?? null;
-    seen.draftZones = behaviour.draftZones;
-    return null;
-  }
-  render(<Harness />);
+  render(
+    <Harness
+      seen={seen}
+      scenario={scenario}
+      paths={paths}
+      onSelectMany={onSelectMany}
+    />,
+  );
   return { latest: () => seen };
 }
 

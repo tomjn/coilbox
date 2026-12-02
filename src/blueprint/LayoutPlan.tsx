@@ -357,16 +357,14 @@ function TerrainMark({ step }: { step: TerrainDraw }) {
           vectorEffect="non-scaling-stroke"
         />
         {step.arrow ? (
-          <>
-            <path
-              d={`${pathOf([step.arrow[0], step.arrow[1]], false)} ${pathOf([step.arrow[2], step.arrow[1]], false)} ${pathOf([step.arrow[3], step.arrow[1]], false)}`}
-              fill="none"
-              strokeOpacity={START}
-              strokeWidth={1.5}
-              strokeLinecap="butt"
-              vectorEffect="non-scaling-stroke"
-            />
-          </>
+          <path
+            d={`${pathOf([step.arrow[0], step.arrow[1]], false)} ${pathOf([step.arrow[2], step.arrow[1]], false)} ${pathOf([step.arrow[3], step.arrow[1]], false)}`}
+            fill="none"
+            strokeOpacity={START}
+            strokeWidth={1.5}
+            strokeLinecap="butt"
+            vectorEffect="non-scaling-stroke"
+          />
         ) : null}
       </g>
     );

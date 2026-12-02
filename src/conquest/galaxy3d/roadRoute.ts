@@ -577,7 +577,7 @@ export function markRivers(
         for (let i = i0; i <= i1; i++) {
           const rx = i * stepX - ax;
           let t = (rx * dx + ry * dy) * inv;
-          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          t = t < 0 ? 0 : Math.min(t, 1);
           const ex = dx * t - rx;
           const ey = dy * t - ry;
           const d2 = ex * ex + ey * ey;

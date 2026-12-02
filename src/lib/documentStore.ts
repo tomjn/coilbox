@@ -89,6 +89,7 @@ export function createDocumentStore<T>(
     }
   }
 
+  // biome-ignore lint/correctness/noComponentHookFactories: createDocumentStore runs once at module level, so useStore is one stable hook
   function useStore() {
     const [data, setData] = useState<T>(cache ?? initial);
     const [loading, setLoading] = useState(cache === null);

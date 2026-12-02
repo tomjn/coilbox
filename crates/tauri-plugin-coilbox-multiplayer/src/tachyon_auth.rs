@@ -93,7 +93,7 @@ pub async fn discover(base_url: &str) -> Result<Endpoints, AuthError> {
     }
 
     let url = format!("{base}{DISCOVERY_PATH}");
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .timeout(HTTP_TIMEOUT)
         .build()
         .map_err(|e| AuthError::Http(e.to_string()))?;
@@ -557,7 +557,7 @@ mod tests {
             }
             let target = format!("{redirect}?{}", reply(&state));
             tokio::spawn(async move {
-                let _ = reqwest::get(&target).await;
+                let _ = coilbox_http::client().unwrap().get(&target).send().await;
             });
             Ok(())
         }

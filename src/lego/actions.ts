@@ -124,8 +124,6 @@ export function triggerProblem(
 /** A pose's offset on an axis: the destination of one `Turn` or `Move`. */
 type Values = { turn: number[]; move: number[] };
 
-const REST: Values = { turn: [0, 0, 0], move: [0, 0, 0] };
-
 /** Rounded to the four places the script is written to, before anything is
  *  compared, so floating point dust is not read as movement. */
 function round4(n: number): number {
@@ -188,11 +186,6 @@ export function actionPieces(
  *  the engine moves a piece once a frame. Zero for a key with no time. */
 export function framesOf(seconds: number): number {
   return seconds <= 0 ? 0 : Math.max(1, Math.round(seconds * FPS));
-}
-
-interface Target {
-  piece: LegoPiece;
-  name: string;
 }
 
 /** The axes each piece moves on, by kind. */

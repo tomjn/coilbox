@@ -716,7 +716,8 @@ describe("buildTerrainMesh with a surround round a picture from a file", () => {
     expect(load).not.toHaveBeenCalled();
     load.mockRestore();
     const mat = sheet.mesh.material as THREE.MeshBasicMaterial;
-    expect((mat.map?.image as { width: number }).width).toBe(8);
+    if (!mat.map) throw new Error("the material has no map");
+    expect((mat.map.image as { width: number }).width).toBe(8);
     const ring = scene.getObjectByName("terrain-margin") as THREE.Mesh;
     expect(ring.raycast).not.toBe(THREE.Mesh.prototype.raycast);
   });

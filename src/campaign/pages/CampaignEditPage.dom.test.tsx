@@ -903,10 +903,15 @@ describe("importing and replacing a mission file before either write lands", () 
   /** The `onSave` the last Edit click handed the drawer, callable on its own. */
   function missionOnSave(): (updated: CampaignMission) => Promise<void> {
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    const { content } = drawerOpen.mock.calls.at(-1)?.[0] as {
-      content: { props: { onSave: (m: CampaignMission) => Promise<void> } };
-    };
-    return content.props.onSave;
+    const opened = drawerOpen.mock.calls.at(-1)?.[0] as
+      | {
+          content: {
+            props: { onSave: (m: CampaignMission) => Promise<void> };
+          };
+        }
+      | undefined;
+    if (!opened) throw new Error("the drawer was never opened");
+    return opened.content.props.onSave;
   }
 
   it("still deletes a file imported and then cleared before either write lands", async () => {

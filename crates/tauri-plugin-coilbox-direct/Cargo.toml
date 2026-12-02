@@ -26,7 +26,7 @@ tauri = { version = "2", features = ["test"] }
 tauri = { version = "2" }
 serde = { workspace = true }
 serde_json = { workspace = true }
-picoframe-core = "0.0.4"
+picoframe-core = "0.6.0"
 coilbox-lobby-protocol = { path = "../coilbox-lobby-protocol" }
 tokio = { version = "1", features = ["net", "io-util", "sync", "rt", "macros", "time"] }
 # Address reuse and the multicast options, which std's UdpSocket does not expose.
@@ -36,7 +36,7 @@ tokio-util = { version = "0.7", features = ["codec"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink"] }
 # Asking a router to open a port. Two protocols because a home router speaks
 # one, the other, both or neither.
-igd-next = { version = "0.17.1", default-features = false, features = ["aio_tokio"] }
+igd-next = { version = "0.18.0", default-features = false, features = ["aio_tokio"] }
 crab_nat = "0.8.1"
 # The other half of the same question: what the internet sees, in `stun.rs`.
 # This was hand rolled while the argument against a crate held, which was that
@@ -49,5 +49,5 @@ stun = "0.17"
 # gateway beside it. The beacon needs the netmask to address a broadcast to the
 # subnet it is leaving by, and port mapping needs the gateway to speak NAT-PMP
 # to, and both are per platform work: this is one crate for the two of them.
-netdev = "0.46.0"
+netdev = "0.47.0"
 mdns-sd = "0.21.0"

@@ -3226,19 +3226,17 @@ function Builder({ id }: { id: string | undefined }) {
 
                 <ButtonGroup>
                   {imported ? null : (
-                    <>
-                      <Button
-                        size="sm"
-                        variant={strip === "inventory" ? "default" : "outline"}
-                        onClick={() => {
-                          setStrip("inventory");
-                          setStripOpen(true);
-                        }}
-                        aria-pressed={strip === "inventory"}
-                      >
-                        <Trans>Inventory</Trans>
-                      </Button>
-                    </>
+                    <Button
+                      size="sm"
+                      variant={strip === "inventory" ? "default" : "outline"}
+                      onClick={() => {
+                        setStrip("inventory");
+                        setStripOpen(true);
+                      }}
+                      aria-pressed={strip === "inventory"}
+                    >
+                      <Trans>Inventory</Trans>
+                    </Button>
                   )}
                   <Button
                     size="sm"

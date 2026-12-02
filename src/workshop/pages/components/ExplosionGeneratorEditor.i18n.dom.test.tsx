@@ -48,10 +48,13 @@ describe("the create effect button", () => {
     ["explosionGenerator", "Einschlageffekt", "Einschlageffekt erstellen"],
     ["bounceExplosionGenerator", "Abprall-Effekt", "Abprall-Effekt erstellen"],
     ["cegTag", "Spureffekt", "Spureffekt erstellen"],
-  ] as const)("takes the German catalog's sentence for %s", (field, label, name) => {
-    i18n.loadAndActivate({ locale: "de", messages: deMessages });
-    draw(field, label);
-    const button = screen.getByRole("button", { name });
-    expect(button.textContent).not.toMatch(/\b(a|an)\b/);
-  });
+  ] as const)(
+    "takes the German catalog's sentence for %s",
+    (field, label, name) => {
+      i18n.loadAndActivate({ locale: "de", messages: deMessages });
+      draw(field, label);
+      const button = screen.getByRole("button", { name });
+      expect(button.textContent).not.toMatch(/\b(a|an)\b/);
+    },
+  );
 });

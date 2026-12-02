@@ -247,7 +247,13 @@ mod tests {
         let f = std::fs::File::open(&dest).expect("open");
         let mut zip = zip::ZipArchive::new(f).expect("zip");
         let names: Vec<String> = (0..zip.len())
-            .map(|i| zip.by_index(i).expect("entry").name().to_string())
+            .map(|i| {
+                zip.by_index(i)
+                    .expect("entry")
+                    .name()
+                    .expect("name")
+                    .into_owned()
+            })
             .collect();
         for path in &expected_paths {
             assert!(names.contains(path), "{path} missing from the archive");
@@ -283,7 +289,13 @@ mod tests {
 
         let mut zip = zip::ZipArchive::new(std::fs::File::open(&dest).expect("open")).expect("zip");
         let names: Vec<String> = (0..zip.len())
-            .map(|i| zip.by_index(i).expect("entry").name().to_string())
+            .map(|i| {
+                zip.by_index(i)
+                    .expect("entry")
+                    .name()
+                    .expect("name")
+                    .into_owned()
+            })
             .collect();
         assert_eq!(names, ["z.bin", "a.lua"]);
         let mut bytes = Vec::new();

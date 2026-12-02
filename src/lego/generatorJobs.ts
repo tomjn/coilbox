@@ -186,7 +186,7 @@ export function jobProblems(
   }
 
   const first = job.slots[0]?.count;
-  if (!first || first[0] !== 1 || first[1] !== 1) {
+  if (first?.[0] !== 1 || first[1] !== 1) {
     problems.push(`${job.id} slots: the first slot is the one chassis`);
   }
   const ids = new Set<string>();

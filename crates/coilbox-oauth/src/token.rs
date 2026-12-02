@@ -71,7 +71,7 @@ pub struct TokenResponse {
 
 /// POST to the token endpoint and read the tokens out of the answer.
 pub async fn post_token(request: TokenRequest<'_>) -> Result<TokenResponse, AuthError> {
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .timeout(HTTP_TIMEOUT)
         .build()
         .map_err(|e| AuthError::Http(e.to_string()))?;

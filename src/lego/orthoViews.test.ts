@@ -29,26 +29,27 @@ const OPPOSITES: [StandardView, StandardView][] = [
 ];
 
 describe("STANDARD_VIEWS", () => {
-  it.each(
-    VIEWS,
-  )("%s names the screen axes a real camera has looking that way", (id) => {
-    const axes = STANDARD_VIEWS[id];
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-    camera.position.set(...axes.toCamera).multiplyScalar(5);
-    camera.up.set(0, 1, 0);
-    camera.lookAt(0, 0, 0);
-    camera.updateMatrixWorld(true);
+  it.each(VIEWS)(
+    "%s names the screen axes a real camera has looking that way",
+    (id) => {
+      const axes = STANDARD_VIEWS[id];
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+      camera.position.set(...axes.toCamera).multiplyScalar(5);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld(true);
 
-    const right = new THREE.Vector3().setFromMatrixColumn(
-      camera.matrixWorld,
-      0,
-    );
-    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-    expect(right.distanceTo(new THREE.Vector3(...axes.right))).toBeLessThan(
-      1e-3,
-    );
-    expect(up.distanceTo(new THREE.Vector3(...axes.up))).toBeLessThan(1e-3);
-  });
+      const right = new THREE.Vector3().setFromMatrixColumn(
+        camera.matrixWorld,
+        0,
+      );
+      const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+      expect(right.distanceTo(new THREE.Vector3(...axes.right))).toBeLessThan(
+        1e-3,
+      );
+      expect(up.distanceTo(new THREE.Vector3(...axes.up))).toBeLessThan(1e-3);
+    },
+  );
 
   it("puts the unit's front (+z) on the left of the side view and at the bottom of the top view", () => {
     // Projected on the screen's right and up, +z lands left in the side view
@@ -68,15 +69,19 @@ describe("STANDARD_VIEWS", () => {
     expect(dot([1, 0, 0], STANDARD_VIEWS.back.right)).toBeLessThan(0);
   });
 
-  it.each(
-    OPPOSITES,
-  )("looks from opposite ends of one axis in %s and %s", (a, b) => {
-    const [from, to] = [STANDARD_VIEWS[a].toCamera, STANDARD_VIEWS[b].toCamera];
-    // Opposite, to within the lean that gives straight up and down an up.
-    for (let i = 0; i < 3; i++) {
-      expect(Math.abs(from[i] + to[i])).toBeLessThanOrEqual(2 * TOP_LEAN);
-    }
-  });
+  it.each(OPPOSITES)(
+    "looks from opposite ends of one axis in %s and %s",
+    (a, b) => {
+      const [from, to] = [
+        STANDARD_VIEWS[a].toCamera,
+        STANDARD_VIEWS[b].toCamera,
+      ];
+      // Opposite, to within the lean that gives straight up and down an up.
+      for (let i = 0; i < 3; i++) {
+        expect(Math.abs(from[i] + to[i])).toBeLessThanOrEqual(2 * TOP_LEAN);
+      }
+    },
+  );
 });
 
 describe("orthoFitHeight", () => {

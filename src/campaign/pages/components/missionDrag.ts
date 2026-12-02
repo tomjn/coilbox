@@ -120,7 +120,7 @@ export function useMissionDrag(onDrop: (from: number, to: number) => void) {
       const box = scroller.getBoundingClientRect();
       const above = box.top + EDGE_ZONE - pointerY.current;
       const below = pointerY.current - (box.bottom - EDGE_ZONE);
-      const into = above > 0 ? -above : below > 0 ? below : 0;
+      const into = above > 0 ? -above : Math.max(below, 0);
       if (into === 0) return;
       const speed =
         (Math.min(Math.abs(into), EDGE_ZONE) / EDGE_ZONE) * EDGE_SPEED;

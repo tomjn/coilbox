@@ -345,7 +345,7 @@ fn global_edit(
         for table in &candidates {
             if let Ok(Some(Expression::TableConstructor(inner))) = find_field(table, segment, text)
             {
-                next.push(inner);
+                next.push(&**inner);
             }
         }
         if next.is_empty() {
@@ -409,7 +409,7 @@ fn linked_fields(table: &TableConstructor, global: &str, exclude: &Segment) -> V
                 Field::NameKey { value, .. } | Field::ExpressionKey { value, .. } => value,
                 _ => return None,
             };
-            match value {
+            match &**value {
                 Expression::Var(Var::Name(token))
                     if identifier(token).eq_ignore_ascii_case(global) =>
                 {
@@ -472,7 +472,7 @@ fn walk(source: &str, tables: Vec<&TableConstructor>, edit: &Edit) -> Result<Pla
                 return replace(source, value, edit, &style(source, unit_table, table));
             }
             match value {
-                Expression::TableConstructor(inner) => next.push(inner),
+                Expression::TableConstructor(inner) => next.push(&**inner),
                 other if literal(other).is_some() => {
                     return Err(Refusal::new(
                         RefusalKind::NotATable,
@@ -522,8 +522,9 @@ fn walk(source: &str, tables: Vec<&TableConstructor>, edit: &Edit) -> Result<Pla
     // `[1] = "armsolar",`, so a list is either that or bare values.
     let numbered = !fields.is_empty()
         && fields.iter().enumerate().all(|(at, field)| {
-            matches!(field, Field::ExpressionKey { key: Expression::Number(number), .. }
-                if number.token().to_string().parse::<usize>().ok() == Some(at + 1))
+            matches!(field, Field::ExpressionKey { key, .. }
+                if matches!(&**key, Expression::Number(number)
+                    if number.token().to_string().parse::<usize>().ok() == Some(at + 1)))
         });
     if numbered {
         let position = fields.len() + 1;
@@ -678,7 +679,7 @@ fn include_argument(call: &full_moon::ast::FunctionCall) -> Option<&Expression> 
     if identifier(prefix) != "VFS" || identifier(name) != "Include" {
         return None;
     }
-    match args {
+    match &**args {
         FunctionArgs::Parentheses { arguments, .. } => arguments.iter().next(),
         _ => None,
     }
@@ -769,7 +770,7 @@ fn single_argument_call(expression: &Expression) -> Option<&Expression> {
     else {
         return None;
     };
-    match args {
+    match &**args {
         FunctionArgs::Parentheses { arguments, .. } if arguments.len() == 1 => {
             arguments.iter().next()
         }
@@ -783,7 +784,7 @@ fn single_argument_call(expression: &Expression) -> Option<&Expression> {
 fn unit_key(field: &Field, scope: &Scope<'_>) -> Option<String> {
     match field {
         Field::NameKey { key, .. } => Some(identifier(key)),
-        Field::ExpressionKey { key, .. } => string_value(key).or_else(|| match key {
+        Field::ExpressionKey { key, .. } => string_value(key).or_else(|| match &**key {
             Expression::Var(Var::Name(name)) => scope
                 .single(&identifier(name))
                 .ok()
@@ -831,7 +832,7 @@ pub fn rename(source: &str, unit: &str, new_unit: &str) -> Result<Plan, Refusal>
                 // string elsewhere is replaced by the string itself, since
                 // that name may be read for other things, such as a
                 // `buildpic` built from it.
-                let quote = match key {
+                let quote = match &**key {
                     Expression::String(_) => literal(key).unwrap_or(Quote::Double),
                     _ => Quote::Double,
                 };
@@ -893,7 +894,7 @@ pub fn removal_plan(
         let mut next = Vec::new();
         for table in &candidates {
             match find_field(table, segment, source)? {
-                Some(Expression::TableConstructor(inner)) => next.push(inner),
+                Some(Expression::TableConstructor(inner)) => next.push(&**inner),
                 Some(other) => {
                     let (start, end) = other.span();
                     return Err(Refusal::new(
@@ -1159,13 +1160,12 @@ fn find_field<'a>(
             (Field::ExpressionKey { key, .. }, Segment::Key(name)) => {
                 string_value(key).is_some_and(|key| key.eq_ignore_ascii_case(name))
             }
-            (
-                Field::ExpressionKey {
-                    key: Expression::Number(number),
-                    ..
-                },
-                Segment::Index(index),
-            ) => number.token().to_string().trim().parse::<usize>().ok() == Some(*index),
+            (Field::ExpressionKey { key, .. }, Segment::Index(index)) => match &**key {
+                Expression::Number(number) => {
+                    number.token().to_string().trim().parse::<usize>().ok() == Some(*index)
+                }
+                _ => false,
+            },
             (Field::NoKey(_), Segment::Index(index)) => {
                 position += 1;
                 position == *index
@@ -1378,13 +1378,8 @@ fn first_list_numbered(table: &TableConstructor) -> Option<bool> {
     let fields: Vec<&Field> = table.fields().iter().collect();
     let numbered = !fields.is_empty()
         && fields.iter().all(|field| {
-            matches!(
-                field,
-                Field::ExpressionKey {
-                    key: Expression::Number(_),
-                    ..
-                }
-            )
+            matches!(field, Field::ExpressionKey { key, .. }
+                if matches!(&**key, Expression::Number(_)))
         });
     if numbered {
         return Some(true);
@@ -1393,14 +1388,10 @@ fn first_list_numbered(table: &TableConstructor) -> Option<bool> {
         return Some(false);
     }
     fields.iter().find_map(|field| match field {
-        Field::NameKey {
-            value: Expression::TableConstructor(inner),
-            ..
-        }
-        | Field::ExpressionKey {
-            value: Expression::TableConstructor(inner),
-            ..
-        } => first_list_numbered(inner),
+        Field::NameKey { value, .. } | Field::ExpressionKey { value, .. } => match &**value {
+            Expression::TableConstructor(inner) => first_list_numbered(inner),
+            _ => None,
+        },
         _ => None,
     })
 }

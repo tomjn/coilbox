@@ -381,6 +381,26 @@ describe("duplicating a dialogue line", () => {
   });
 });
 
+/** The panel under the real validator, with one empty-text item. */
+function ProblemHarness() {
+  const [document, setDocument] = useState<Scenario>(() =>
+    scenario([line({ text: "" })]),
+  );
+  const issues = useMemo(() => {
+    const found = missionProblemsIn(document);
+    return [...found.blocking, ...found.warnings];
+  }, [document]);
+
+  return (
+    <DialoguePanel
+      scenario={document}
+      onChange={setDocument}
+      onUndo={() => {}}
+      issues={issues}
+    />
+  );
+}
+
 /**
  * A dialogue line with no text, which `checkText` in validate.ts reports
  * (issue #2339, extending #2287's pattern to a field the dialogue panel
@@ -389,25 +409,6 @@ describe("duplicating a dialogue line", () => {
  * the drawer would say too.
  */
 describe("a dialogue line's text the validator has flagged", () => {
-  function ProblemHarness() {
-    const [document, setDocument] = useState<Scenario>(() =>
-      scenario([line({ text: "" })]),
-    );
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-
-    return (
-      <DialoguePanel
-        scenario={document}
-        onChange={setDocument}
-        onUndo={() => {}}
-        issues={issues}
-      />
-    );
-  }
-
   it("shows the warning next to the text field without marking it invalid", () => {
     render(<ProblemHarness />);
     fireEvent.click(screen.getByRole("button", { name: /^Dialogue/ }));

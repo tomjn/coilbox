@@ -159,7 +159,10 @@ fn updater_pubkey<R: Runtime>(app: &AppHandle<R>) -> Result<String, String> {
 /// Held in memory rather than streamed to disk because the signature covers the
 /// whole file: nothing should reach the filesystem before it has been checked.
 async fn download<R: Runtime>(app: &AppHandle<R>, url: &str) -> Result<Vec<u8>, String> {
-    let mut response = reqwest::get(url)
+    let mut response = coilbox_http::client()
+        .map_err(|e| format!("could not fetch the update: {e}"))?
+        .get(url)
+        .send()
         .await
         .map_err(|e| format!("could not fetch the update: {e}"))?
         .error_for_status()
@@ -228,9 +231,12 @@ fn unpack(bytes: &[u8], dest: &Path) -> Result<(), String> {
         let mut entry = archive
             .by_index(i)
             .map_err(|e| format!("could not read the update: {e}"))?;
-        let rel = entry
-            .enclosed_name()
-            .ok_or_else(|| format!("the update contains an unsafe path: {}", entry.name()))?;
+        let rel = entry.enclosed_name().ok_or_else(|| {
+            format!(
+                "the update contains an unsafe path: {}",
+                String::from_utf8_lossy(entry.name_raw())
+            )
+        })?;
         let out = dest.join(&rel);
         if entry.is_dir() {
             std::fs::create_dir_all(&out).map_err(|e| format!("could not unpack: {e}"))?;

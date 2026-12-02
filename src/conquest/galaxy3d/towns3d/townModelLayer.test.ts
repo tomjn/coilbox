@@ -206,7 +206,8 @@ describe("buildTownModelLayer", () => {
           o.position.x === town.x &&
           o.position.z === town.z,
       );
-      const pos = (group?.children[0] as THREE.Mesh).geometry.getAttribute(
+      if (!group) throw new Error(`no group for town ${town.node}`);
+      const pos = (group.children[0] as THREE.Mesh).geometry.getAttribute(
         "position",
       );
       let far = 0;

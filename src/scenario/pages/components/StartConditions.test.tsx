@@ -51,6 +51,19 @@ function open() {
   fireEvent.click(screen.getByRole("button", { name: /^Start conditions/ }));
 }
 
+/** The panel under the real validator, told which units the game has. */
+function StartUnitsHarness({ initial }: { initial: () => Scenario }) {
+  const [document] = useState<Scenario>(initial);
+  const issues = useMemo(() => {
+    const found = missionProblemsIn(document, undefined, [{ name: "armcom" }]);
+    return [...found.blocking, ...found.warnings];
+  }, [document]);
+
+  return (
+    <StartConditions scenario={document} issues={issues} onChange={() => {}} />
+  );
+}
+
 describe("amount field names", () => {
   it("names the bank fields without a possessive", () => {
     render(
@@ -82,26 +95,8 @@ describe("a team's start units the validator has flagged", () => {
     };
   }
 
-  function StartUnitsHarness() {
-    const [document] = useState<Scenario>(withUnknownStartUnit);
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document, undefined, [
-        { name: "armcom" },
-      ]);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-
-    return (
-      <StartConditions
-        scenario={document}
-        issues={issues}
-        onChange={() => {}}
-      />
-    );
-  }
-
   it("says so under that team's start units, in the validator's own words", () => {
-    render(<StartUnitsHarness />);
+    render(<StartUnitsHarness initial={withUnknownStartUnit} />);
     open();
 
     expect(

@@ -18,7 +18,7 @@ crate-type = ["cdylib"]
 [dependencies]
 # Runtime dlopen of the engine's libunitsync.* (NOT a link-time dependency — the
 # library lives in the user's engine install, not in our build).
-libloading = "0.8"
+libloading = "0.9"
 serde = { workspace = true }
 serde_json = { workspace = true }
 # Reads a map's `.smf` and `mapinfo.lua` straight out of a `.sd7`, stopping
@@ -97,4 +97,4 @@ coilbox-compat = { path = "../coilbox-compat" }
 # Stock Lua 5.1 used ONLY to unit-test the injected serializer + wrapper against a
 # faithful interpreter (the real test target, unitsync's LuaParser, needs a live
 # libunitsync and is exercised manually).
-mlua = { version = "0.11", features = ["lua51", "vendored"] }
+mlua = { version = "0.12", features = ["lua51", "vendored"] }

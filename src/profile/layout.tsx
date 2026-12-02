@@ -87,6 +87,7 @@ export function buildLogoSlot(
   const content = resolveLogoContent(logo, image);
   if (!content) return null;
   const href = logo && isLinkable(logo.href) ? logo.href : undefined;
+  // biome-ignore lint/correctness/noComponentHookFactories: built once per logo when the profile loads, never during a render
   const Component = () => {
     const inner =
       "image" in content ? (

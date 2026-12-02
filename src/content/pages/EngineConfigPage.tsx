@@ -115,6 +115,7 @@ export function EngineConfigPage({ category }: { category: string }) {
  * so each category needs a component of its own rather than a prop.
  */
 export function engineConfigPage(category: string) {
+  // biome-ignore lint/correctness/noComponentHookFactories: called once per category when the plugin is declared, never during a render, and the frame passes no props
   return function CategoryPage() {
     return <EngineConfigPage category={category} />;
   };

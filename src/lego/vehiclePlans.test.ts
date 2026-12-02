@@ -223,29 +223,28 @@ describe.each([
     }
   });
 
-  it.each<"min" | "max" | "fallback">([
-    "min",
-    "max",
-    "fallback",
-  ])("stands on the ground and balances at every %s", (end) => {
-    const proportions = Object.fromEntries(
-      plan.proportions.map((p) => [p.id, p[end]]),
-    );
-    const pack = bundledPack();
-    const project = withParts(fromPlan(plan, proportions));
-    // Already resting on y = 0, so there is nothing to drop.
-    expect(sitOnGround(project, pack, null)).toBe(project);
-    const result = checkBalance(project, pack, null);
-    expect(result.status).toBe("inside");
-    if (result.status === "inside") {
-      expect([...result.resting].sort()).toEqual(
-        project.pieces
-          .filter((p) => p.role === "wheel" || p.role === "track")
-          .map((p) => p.id)
-          .sort(),
+  it.each<"min" | "max" | "fallback">(["min", "max", "fallback"])(
+    "stands on the ground and balances at every %s",
+    (end) => {
+      const proportions = Object.fromEntries(
+        plan.proportions.map((p) => [p.id, p[end]]),
       );
-    }
-  });
+      const pack = bundledPack();
+      const project = withParts(fromPlan(plan, proportions));
+      // Already resting on y = 0, so there is nothing to drop.
+      expect(sitOnGround(project, pack, null)).toBe(project);
+      const result = checkBalance(project, pack, null);
+      expect(result.status).toBe("inside");
+      if (result.status === "inside") {
+        expect([...result.resting].sort()).toEqual(
+          project.pieces
+            .filter((p) => p.role === "wheel" || p.role === "track")
+            .map((p) => p.id)
+            .sort(),
+        );
+      }
+    },
+  );
 });
 
 describe("the wheeled plan", () => {

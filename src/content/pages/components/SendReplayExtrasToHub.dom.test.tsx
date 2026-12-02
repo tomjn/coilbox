@@ -289,16 +289,19 @@ describe("sending a replay's analysis and track from its page", () => {
   it.each([
     [4, /Send track/],
     [5, /Track on the hub/],
-  ])("with a version %s track on the hub and a version 5 one recorded, shows %s (#5525)", (theirs, name) => {
-    analysisOnHub("kept");
-    const record = extras[GAME_ID];
-    if (record) record.trackRecorderVersion = theirs;
-    tracks = new Map([
-      [GAME_ID, { gameId: GAME_ID, state: "current", recorderVersion: 5 }],
-    ]);
-    render(<SendReplayExtrasToHub info={INFO} />);
-    expect(button(name)).toBeTruthy();
-  });
+  ])(
+    "with a version %s track on the hub and a version 5 one recorded, shows %s (#5525)",
+    (theirs, name) => {
+      analysisOnHub("kept");
+      const record = extras[GAME_ID];
+      if (record) record.trackRecorderVersion = theirs;
+      tracks = new Map([
+        [GAME_ID, { gameId: GAME_ID, state: "current", recorderVersion: 5 }],
+      ]);
+      render(<SendReplayExtrasToHub info={INFO} />);
+      expect(button(name)).toBeTruthy();
+    },
+  );
 
   it("says the hub is keeping its older track, and lets the track go again (#5525)", () => {
     analysisOnHub("kept");

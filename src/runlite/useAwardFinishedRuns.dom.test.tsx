@@ -86,24 +86,28 @@ function written(): RogueliteMeta[] {
 }
 
 /** Fresh modules per test, since the stores live at module level. */
+let runs: typeof import("./runs");
+let award: typeof import("./useAwardFinishedRuns");
+let saveRun: (id: string, run: RogueliteRun) => Promise<void> = async () => {};
+
+function Page({ id }: { id: string }) {
+  const { run: r, loading } = runs.useRun(id);
+  award.useAwardFinishedRuns(r ? { [id]: r } : {}, loading);
+  return null;
+}
+
+function List() {
+  const api = runs.useRuns();
+  saveRun = api.saveRun;
+  award.useAwardFinishedRuns(api.runs, api.loading);
+  return null;
+}
+
 async function load() {
   vi.resetModules();
-  const runs = await import("./runs");
-  const award = await import("./useAwardFinishedRuns");
-  let saveRun: (id: string, run: RogueliteRun) => Promise<void> =
-    async () => {};
-
-  function Page({ id }: { id: string }) {
-    const { run: r, loading } = runs.useRun(id);
-    award.useAwardFinishedRuns(r ? { [id]: r } : {}, loading);
-    return null;
-  }
-  function List() {
-    const api = runs.useRuns();
-    saveRun = api.saveRun;
-    award.useAwardFinishedRuns(api.runs, api.loading);
-    return null;
-  }
+  runs = await import("./runs");
+  award = await import("./useAwardFinishedRuns");
+  saveRun = async () => {};
   return {
     Page,
     List,
@@ -251,20 +255,20 @@ describe("a missing meta file", () => {
   const pluginDefault =
     '{"schemaVersion":1,"loadouts":[],"eventPools":[],"ascensionTier":0,"stats":{"runs":0,"wins":0,"deepest":0}}';
 
-  it.each([
-    pluginDefault,
-    "",
-  ])("is seeded as an empty meta: %j", async (json) => {
-    hoisted.stateLoad.mockResolvedValue(stateDoc({ old: run("won") }));
-    hoisted.metaLoad.mockResolvedValue({ json });
-    const { List } = await load();
-    render(<List />);
-    await waitFor(() => expect(hoisted.metaSave).toHaveBeenCalledTimes(1));
-    const meta = written()[0];
-    expect(meta.seenSeeded).toBe(true);
-    expect(meta.legacy.seen).toEqual(["old"]);
-    expect(meta.legacy.stats.runs).toBe(0);
-  });
+  it.each([pluginDefault, ""])(
+    "is seeded as an empty meta: %j",
+    async (json) => {
+      hoisted.stateLoad.mockResolvedValue(stateDoc({ old: run("won") }));
+      hoisted.metaLoad.mockResolvedValue({ json });
+      const { List } = await load();
+      render(<List />);
+      await waitFor(() => expect(hoisted.metaSave).toHaveBeenCalledTimes(1));
+      const meta = written()[0];
+      expect(meta.seenSeeded).toBe(true);
+      expect(meta.legacy.seen).toEqual(["old"]);
+      expect(meta.legacy.stats.runs).toBe(0);
+    },
+  );
 });
 
 describe("writes", () => {

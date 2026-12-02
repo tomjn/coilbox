@@ -575,22 +575,18 @@ describe("a module's tile", () => {
   });
 });
 
+const manyParts = Array.from({ length: 30 }, (_, i) => part(`p${i}`));
+
+function Page({ parts = manyParts }: { parts?: LegoPartInfo[] }) {
+  const root = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={root} data-testid="page">
+      <TileGrid pack={pack} sections={sections({ parts })} scrollRoot={root} />
+    </div>
+  );
+}
+
 describe("scrolling with the page", () => {
-  const many = Array.from({ length: 30 }, (_, i) => part(`p${i}`));
-
-  function Page({ parts = many }: { parts?: LegoPartInfo[] }) {
-    const root = useRef<HTMLDivElement>(null);
-    return (
-      <div ref={root} data-testid="page">
-        <TileGrid
-          pack={pack}
-          sections={sections({ parts })}
-          scrollRoot={root}
-        />
-      </div>
-    );
-  }
-
   it("has no scroller of its own, and is as tall as its rows", () => {
     render(<Page />);
     const page = screen.getByTestId("page");

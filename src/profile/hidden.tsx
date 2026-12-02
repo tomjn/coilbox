@@ -129,13 +129,17 @@ export function gateProfileHidden(
 ): () => Promise<{ default: ComponentType }> {
   return async () => {
     const { default: Page } = await loader();
-    function GatedProfilePage() {
-      return (
-        <NavGate use={() => !isProfileHidden(id)}>
-          <Page />
-        </NavGate>
-      );
-    }
-    return { default: GatedProfilePage };
+    return { default: gatedPage(Page, id) };
   };
+}
+
+function gatedPage(Page: ComponentType, id: string) {
+  function GatedProfilePage() {
+    return (
+      <NavGate use={() => !isProfileHidden(id)}>
+        <Page />
+      </NavGate>
+    );
+  }
+  return GatedProfilePage;
 }

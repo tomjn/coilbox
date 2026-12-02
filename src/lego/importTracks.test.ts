@@ -43,6 +43,12 @@ function readBack(project: LegoProject) {
 
 const FIXTURES = trackUnits();
 
+function firstTracks(project: LegoProject) {
+  const first = project.actions?.[0];
+  if (!first) throw new Error("the unit has no actions");
+  return first.tracks ?? [];
+}
+
 /** The action's tracks, whether it was read as tracks or as pose keys. */
 function tracksOfRead(
   project: LegoProject,
@@ -200,9 +206,7 @@ describe("reading a hand written script with pieces on different frames", () => 
     ]);
     const { read, action: got } = readBack(project);
 
-    expect(got?.tracks).toEqual(
-      normaliseTracks((project.actions?.[0] as LegoAction).tracks ?? [], true),
-    );
+    expect(got?.tracks).toEqual(normaliseTracks(firstTracks(project), true));
     expect(got?.tracks?.[0].keys.at(-1)).toEqual({ frame: 40, value: 1 });
     expect(read?.poses).toEqual([]);
   });
@@ -304,7 +308,7 @@ describe("a script that does not fit stays the unit's own", () => {
   });
 
   it("still writes a blended action the same from its normalised tracks", () => {
-    const tracks = (FIXTURES.staggered.actions?.[0] as LegoAction).tracks ?? [];
+    const tracks = firstTracks(FIXTURES.staggered);
     const options = { loop: false, trigger: "Shot1", blendIn: 0.5 };
 
     expect(written(tracked(normaliseTracks(tracks), options))).toBe(

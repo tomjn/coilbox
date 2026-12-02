@@ -362,7 +362,7 @@ pub async fn is_behind_hub_vocabulary(hub_url: &str) -> bool {
 /// mean a hub that has moved its project stays wrong until the app restarts.
 pub async fn discover(hub_url: &str) -> Result<HubAuth, AuthError> {
     let url = format!("{}{DISCOVERY_PATH}", account_key(hub_url));
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .timeout(HTTP_TIMEOUT)
         .build()
         .map_err(|e| AuthError::Http(e.to_string()))?;
@@ -709,7 +709,7 @@ async fn post_logout(
     access_token: &str,
     deadline: Duration,
 ) -> Result<(), AuthError> {
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .timeout(deadline)
         .build()
         .map_err(|e| AuthError::Http(e.to_string()))?;
@@ -1605,7 +1605,7 @@ mod tests {
             let target = format!("{}&code=an-authorization-code", query["redirect_to"]);
             *record.lock().unwrap() = Some(parsed);
             tokio::spawn(async move {
-                let _ = reqwest::get(&target).await;
+                let _ = coilbox_http::client().unwrap().get(&target).send().await;
             });
             Ok(())
         })
@@ -1941,7 +1941,7 @@ mod tests {
         let url = authorize_url(&config, "discord", &request).unwrap();
         println!("authorize: {url}");
         assert_eq!(url.host_str(), Some("hub.coilbox.org"));
-        let client = reqwest::Client::builder()
+        let client = coilbox_http::builder()
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .unwrap();
@@ -1995,7 +1995,8 @@ mod tests {
             panic!("the live hub lists no logout route");
         };
         println!("logout: {logout}");
-        let bare = reqwest::Client::new()
+        let bare = coilbox_http::client()
+            .unwrap()
             .post(Url::clone(logout))
             .send()
             .await

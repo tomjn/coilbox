@@ -149,7 +149,7 @@ fn check_url(url: &Url, hosts: &[String], redirected: bool) -> Result<(), UiErro
 /// anything.
 async fn fetch_pack(address: &str, hosts: &[String]) -> Result<String, UiError> {
     let mut url = Url::parse(address.trim()).map_err(|_| bad_address())?;
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .user_agent("coilbox")
         .timeout(REQUEST_TIMEOUT)
         .redirect(reqwest::redirect::Policy::none())

@@ -132,7 +132,7 @@ pub fn member_names(root: &Path) -> Result<Vec<String>, String> {
             let file = std::fs::File::open(root).map_err(|e| format!("{e}"))?;
             let mut zip = zip::ZipArchive::new(file).map_err(|e| format!("{e}"))?;
             Ok((0..zip.len())
-                .filter_map(|i| zip.by_index(i).ok().map(|f| f.name().to_string()))
+                .filter_map(|i| Some(zip.by_index(i).ok()?.name().ok()?.into_owned()))
                 .collect())
         }
         Kind::SevenZip => {

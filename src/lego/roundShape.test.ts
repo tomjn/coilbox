@@ -1,51 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type LegoProject, newProject } from "./model";
-import type { LegoPartInfo, LoadedPack } from "./pack";
 import { roundNumbers, withRoundNumber } from "./roundShape";
-import { DEFAULT_CYLINDER_SIDES, type LegoShape } from "./shapes";
-
-const SWATCHES = ["green", "tan", "grey"].map((id) => ({
-  id,
-  uv: { min: [0, 0] as [number, number], max: [0.1, 0.1] as [number, number] },
-  tile: 1.56,
-}));
-
-function pack(swatches = SWATCHES): Pick<LoadedPack, "manifest" | "byId"> {
-  const parts = [
-    { id: "g", colourway: "green" },
-    { id: "t", colourway: "tan" },
-  ] as LegoPartInfo[];
-  return {
-    manifest: { swatches } as LoadedPack["manifest"],
-    byId: new Map(parts.map((part) => [part.id, part])),
-  };
-}
-
-function unit(partIds: string[]): LegoProject {
-  const base = newProject({
-    id: "p",
-    rootPieceId: "root",
-    name: "u",
-    packId: "lego",
-    packVersion: "1",
-    now: "2026-10-17T00:00:00Z",
-  });
-  return {
-    ...base,
-    pieces: [
-      ...base.pieces,
-      ...partIds.map((partId, i) => ({
-        id: `p${i}`,
-        name: `p${i}`,
-        parentId: "root",
-        partId,
-        position: [0, 0, 0] as [number, number, number],
-        rotation: [0, 0, 0] as [number, number, number],
-        scale: [1, 1, 1] as [number, number, number],
-      })),
-    ],
-  };
-}
+import type { LegoShape } from "./shapes";
 
 describe("withRoundNumber", () => {
   const cylinder: LegoShape = {

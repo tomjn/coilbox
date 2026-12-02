@@ -76,7 +76,7 @@ pub(crate) async fn send(
     };
     let body =
         serde_json::json!({ "logger_version": logger_version, "events": events }).to_string();
-    let client = match reqwest::Client::builder()
+    let client = match coilbox_http::builder()
         .connect_timeout(coilbox_oauth::HTTP_TIMEOUT)
         .build()
     {

@@ -22,10 +22,14 @@ function bare(project: LegoProject): LegoProject {
 }
 
 const TRACKS = trackUnits();
-const staggered = (TRACKS.staggered.actions?.[0] as LegoAction).tracks ?? [];
-const loopOffsets =
-  (TRACKS.loopOffsets.actions?.[0] as LegoAction).tracks ?? [];
-const frameZero = (TRACKS.frameZero.actions?.[0] as LegoAction).tracks ?? [];
+function firstTracks(project: LegoProject) {
+  const first = project.actions?.[0];
+  if (!first) throw new Error("the unit has no actions");
+  return first.tracks ?? [];
+}
+const staggered = firstTracks(TRACKS.staggered);
+const loopOffsets = firstTracks(TRACKS.loopOffsets);
+const frameZero = firstTracks(TRACKS.frameZero);
 
 const UNITS: Record<string, LegoProject> = {
   ...Object.fromEntries(

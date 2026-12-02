@@ -305,7 +305,7 @@ pub(crate) async fn ask_in_batches(
     token: &str,
     keys: &[AssetKey],
 ) -> Result<Vec<HaveResult>, String> {
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(HAVE_TIMEOUT)
         .build()
@@ -798,7 +798,11 @@ mod tests {
     async fn a_stray_request_to_the_stand_in_hub_is_not_counted() {
         use tokio::io::AsyncWriteExt as _;
         let hub = HaveServer::holding(&[]);
-        let stray = reqwest::get(hub.url().replace("/api/v1/assets/have", "/")).await;
+        let stray = coilbox_http::client()
+            .unwrap()
+            .get(hub.url().replace("/api/v1/assets/have", "/"))
+            .send()
+            .await;
         assert!(stray.is_err(), "the stand-in answered a GET /");
 
         // A TLS ClientHello that is then held open, waiting for a reply.
@@ -902,7 +906,8 @@ mod tests {
     #[ignore = "reaches a running hub, so it cannot run in CI"]
     async fn live_have_needs_a_token() {
         let url = api_url("http://localhost:3000", HAVE_PATH, "Asking").unwrap();
-        let response = reqwest::Client::new()
+        let response = coilbox_http::client()
+            .unwrap()
             .post(&url)
             .header(reqwest::header::CONTENT_TYPE, "application/json")
             .body(serde_json::json!({ "keys": [unit("bar", "armsolar", "src-a")] }).to_string())

@@ -109,29 +109,25 @@ describe("showStandardView", () => {
     expect(turnedFromStandardView(state)).toBe(false);
   });
 
-  it.each([
-    "front",
-    "back",
-    "side",
-    "otherSide",
-    "top",
-    "bottom",
-  ] as const)("fits the whole box on screen in the %s view", (id) => {
-    const { state } = scene();
-    showStandardView(state, id, BOX);
-    for (const x of [BOX.min.x, BOX.max.x]) {
-      for (const y of [BOX.min.y, BOX.max.y]) {
-        for (const z of [BOX.min.z, BOX.max.z]) {
-          const at = ndc(state, new THREE.Vector3(x, y, z));
-          expect(Math.abs(at.x)).toBeLessThanOrEqual(1);
-          expect(Math.abs(at.y)).toBeLessThanOrEqual(1);
-          // In front of the near plane and inside the far one.
-          expect(at.z).toBeGreaterThan(-1);
-          expect(at.z).toBeLessThan(1);
+  it.each(["front", "back", "side", "otherSide", "top", "bottom"] as const)(
+    "fits the whole box on screen in the %s view",
+    (id) => {
+      const { state } = scene();
+      showStandardView(state, id, BOX);
+      for (const x of [BOX.min.x, BOX.max.x]) {
+        for (const y of [BOX.min.y, BOX.max.y]) {
+          for (const z of [BOX.min.z, BOX.max.z]) {
+            const at = ndc(state, new THREE.Vector3(x, y, z));
+            expect(Math.abs(at.x)).toBeLessThanOrEqual(1);
+            expect(Math.abs(at.y)).toBeLessThanOrEqual(1);
+            // In front of the near plane and inside the far one.
+            expect(at.z).toBeGreaterThan(-1);
+            expect(at.z).toBeLessThan(1);
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   it("draws equal things equal however far away they are", () => {
     const { state } = scene();

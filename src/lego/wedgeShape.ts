@@ -6,8 +6,6 @@
  */
 
 import { t } from "@lingui/core/macro";
-import type { LegoProject } from "./model";
-import type { LoadedPack } from "./pack";
 import { type LegoShape, wedgeProfile } from "./shapes";
 import { type Anchor, type Bounds, localAnchors } from "./snapping";
 

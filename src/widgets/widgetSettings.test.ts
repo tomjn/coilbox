@@ -15,6 +15,8 @@ import {
 
 /** What luajit makes of a whole file, as JSON with every key tagged by its
  *  type, so a test can check the handler would read it back. */
+type Tree = { [key: string]: Tree };
+
 function readBack(lua: string): unknown {
   const script = `
     local f, err = loadstring(io.read("*a"))
@@ -170,19 +172,14 @@ describe("readSettings", () => {
     expect(find(root, "name").kind).toBe("other");
   });
 
-  it.each([
-    "\\127",
-    "\\128",
-    "\\129",
-    "\\130",
-    "\\255",
-    "\\x80",
-    "\\xff",
-  ])("will not offer a string holding the byte escape %s", (byte) => {
-    const src = `return {\n\tdata = {\n\t\tA = {\n\t\t\ts = "a${byte}b",\n\t\t},\n\t},\n}`;
-    const root = readSettings(src, nested, sw("A"))?.root as SettingNode;
-    expect(find(root, "s").kind).toBe(byte === "\\127" ? "string" : "other");
-  });
+  it.each(["\\127", "\\128", "\\129", "\\130", "\\255", "\\x80", "\\xff"])(
+    "will not offer a string holding the byte escape %s",
+    (byte) => {
+      const src = `return {\n\tdata = {\n\t\tA = {\n\t\t\ts = "a${byte}b",\n\t\t},\n\t},\n}`;
+      const root = readSettings(src, nested, sw("A"))?.root as SettingNode;
+      expect(find(root, "s").kind).toBe(byte === "\\127" ? "string" : "other");
+    },
+  );
 
   it("reads a separate data file as a table keyed by widget name", () => {
     const got = readSettings(FLAT_DATA, separate, sw("Chili Minimap"));
@@ -235,10 +232,9 @@ describe("writeSettings", () => {
       edit(["label"], 'a "b"\\c\nd'),
       edit(["colours", "1"], 0.25),
     ]);
-    const before = readBack(NESTED_FILE) as Record<string, any>;
-    const after = readBack(out) as Record<string, any>;
-    const mine = (o: Record<string, any>) =>
-      o["string:data"]["string:Build Watch"];
+    const before = readBack(NESTED_FILE) as Tree;
+    const after = readBack(out) as Tree;
+    const mine = (o: Tree) => o["string:data"]["string:Build Watch"];
     expect(mine(after)["string:size"]).toBe(18.5);
     expect(mine(after)["string:enabled"]).toBe(false);
     expect(mine(after)["string:label"]).toBe('a "b"\\c\nd');
@@ -256,16 +252,13 @@ describe("writeSettings", () => {
   });
 
   it("writes a negative or exponent number Lua reads back", () => {
-    const got = readBack(write([edit(["size"], -1e-7)])) as Record<string, any>;
+    const got = readBack(write([edit(["size"], -1e-7)])) as Tree;
     expect(got["string:data"]["string:Build Watch"]["string:size"]).toBe(-1e-7);
   });
 
   it("writes a string with control characters Lua reads back", () => {
     const value = "tab\there\u0001\u007f and \u00e9";
-    const got = readBack(write([edit(["label"], value)])) as Record<
-      string,
-      any
-    >;
+    const got = readBack(write([edit(["label"], value)])) as Tree;
     expect(got["string:data"]["string:Build Watch"]["string:label"]).toBe(
       value,
     );

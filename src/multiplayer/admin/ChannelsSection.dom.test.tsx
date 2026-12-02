@@ -214,16 +214,19 @@ describe("settings", () => {
       "channelAntispam",
       "Antispam is off for #main.",
     ],
-  ] as const)("%s sends :%s %s", async (button, command, value, shape, shown) => {
-    mpAdminCommand.mockResolvedValue(
-      answered({ shape, channel: "main", on: value === "on" }),
-    );
-    draw();
-    typeChannel("main");
-    fireEvent.click(screen.getByRole("button", { name: button }));
-    sentWith(command, ["main", value], shape);
-    expect(await screen.findByText(shown)).toBeTruthy();
-  });
+  ] as const)(
+    "%s sends :%s %s",
+    async (button, command, value, shape, shown) => {
+      mpAdminCommand.mockResolvedValue(
+        answered({ shape, channel: "main", on: value === "on" }),
+      );
+      draw();
+      typeChannel("main");
+      fireEvent.click(screen.getByRole("button", { name: button }));
+      sentWith(command, ["main", value], shape);
+      expect(await screen.findByText(shown)).toBeTruthy();
+    },
+  );
 });
 
 describe("bans and mutes", () => {

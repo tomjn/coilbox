@@ -128,50 +128,49 @@ function MapCard({
   return (
     <HelpHost.Provider value={helpHost}>
       <section className="flex flex-col gap-2" aria-label={t`Map`}>
-        <>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <div className="flex items-center gap-1">
-              <h2 className="text-sm font-medium">
-                <Trans>Map · {infoMapName}</Trans>
-              </h2>
-              <span ref={setHelpHost} className="contents" />
-            </div>
-            <ToggleGroup
-              type="single"
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="flex items-center gap-1">
+            <h2 className="text-sm font-medium">
+              <Trans>Map · {infoMapName}</Trans>
+            </h2>
+            <span ref={setHelpHost} className="contents" />
+          </div>
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            spacing={1}
+            aria-label={t`Map view`}
+            value={mode ?? ""}
+            onValueChange={(next) => {
+              if (next) setPicked(next as Mode);
+            }}
+          >
+            <ModeItem value="units" reason={unitsReason}>
+              <Trans>Units</Trans>
+            </ModeItem>
+            <ModeItem value="heat" reason={null}>
+              <Trans>Heat</Trans>
+            </ModeItem>
+            <ModeItem value="3d" reason={sceneReason}>
+              <Trans>3D</Trans>
+            </ModeItem>
+          </ToggleGroup>
+          {!stored && replayPath && !analysisRunHidden() && (
+            <Button
+              type="button"
               variant="outline"
               size="sm"
-              spacing={1}
-              aria-label={t`Map view`}
-              value={mode ?? ""}
-              onValueChange={(next) => {
-                if (next) setPicked(next as Mode);
-              }}
+              className="gap-1.5"
+              onClick={onAnalyse}
             >
-              <ModeItem value="units" reason={unitsReason}>
-                <Trans>Units</Trans>
-              </ModeItem>
-              <ModeItem value="heat" reason={null}>
-                <Trans>Heat</Trans>
-              </ModeItem>
-              <ModeItem value="3d" reason={sceneReason}>
-                <Trans>3D</Trans>
-              </ModeItem>
-            </ToggleGroup>
-            {!stored && replayPath && !analysisRunHidden() && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="gap-1.5"
-                onClick={onAnalyse}
-              >
-                <ScanSearch className="size-4" />
-                <Trans>Analyse replay</Trans>
-              </Button>
-            )}
-          </div>
-          {stored?.state === "stale" && <NotShown words={staleWords()} />}
-        </>
+              <ScanSearch className="size-4" />
+              <Trans>Analyse replay</Trans>
+            </Button>
+          )}
+        </div>
+        {stored?.state === "stale" && <NotShown words={staleWords()} />}
+
         <div className="rounded-lg border border-border/50 bg-card p-3 text-sm">
           {mode === null ? (
             <Reading />

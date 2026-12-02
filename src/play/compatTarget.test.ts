@@ -62,12 +62,15 @@ describe("resolveCompatTarget", () => {
   it.each([
     ["has no entry", {}],
     ["is switched off", { "xta-9.65.sd7": { enabled: false, version: 2 } }],
-  ])("leaves the game alone and reads nothing when it %s", async (_n, settings) => {
-    expect(await resolve(settings)).toEqual({ kind: "off" });
-    expect(primeGameInfo).not.toHaveBeenCalled();
-    expect(compatStatus).not.toHaveBeenCalled();
-    expect(primeScan).not.toHaveBeenCalled();
-  });
+  ])(
+    "leaves the game alone and reads nothing when it %s",
+    async (_n, settings) => {
+      expect(await resolve(settings)).toEqual({ kind: "off" });
+      expect(primeGameInfo).not.toHaveBeenCalled();
+      expect(compatStatus).not.toHaveBeenCalled();
+      expect(primeScan).not.toHaveBeenCalled();
+    },
+  );
 
   it("ignores another game's switch", async () => {
     expect(

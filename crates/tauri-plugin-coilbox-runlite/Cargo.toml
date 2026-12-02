@@ -13,7 +13,7 @@ tauri-plugin = { version = "2", features = ["build"] }
 
 [dependencies]
 tauri = { version = "2" }
-picoframe-core = "0.0.4"
+picoframe-core = "0.6.0"
 coilbox-portable = { path = "../coilbox-portable" }
 serde_json = { workspace = true }
 

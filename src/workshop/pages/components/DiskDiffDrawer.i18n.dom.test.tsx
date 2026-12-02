@@ -118,38 +118,47 @@ describe("the disk diff drawer's plurals", () => {
   it.each([
     [1, "This deletes the original coilbox kept of 1 file."],
     [3, "This deletes the originals coilbox kept of 3 files."],
-  ])("says the right English for %i file(s) before accepting", async (count, start) => {
-    diffsResponse = files(count);
-    draw();
-    await openAccept();
-    expect(screen.getByText(new RegExp(`^${start}`))).toBeTruthy();
-  });
+  ])(
+    "says the right English for %i file(s) before accepting",
+    async (count, start) => {
+      diffsResponse = files(count);
+      draw();
+      await openAccept();
+      expect(screen.getByText(new RegExp(`^${start}`))).toBeTruthy();
+    },
+  );
 
   it.each([
     [1, "Put 1 file back as it was."],
     [3, "Put 3 files back as they were."],
-  ])("says the right English after undoing %i file(s)", async (count, sentence) => {
-    diffsResponse = files(count);
-    draw();
-    fireEvent.click(await enabledButton("Undo"));
-    expect(await screen.findByText(sentence)).toBeTruthy();
-  });
+  ])(
+    "says the right English after undoing %i file(s)",
+    async (count, sentence) => {
+      diffsResponse = files(count);
+      draw();
+      fireEvent.click(await enabledButton("Undo"));
+      expect(await screen.findByText(sentence)).toBeTruthy();
+    },
+  );
 
   it.each([
     [1, "Fixture: 1 original gardé", "Fixture: 1 fichier remis"],
     [3, "Fixture: 3 originaux gardés", "Fixture: 3 fichiers remis"],
-  ])("takes the fixture catalog's plural for %i file(s)", async (count, pending, undone) => {
-    i18n.loadAndActivate({ locale: "fr", messages: fixtureCatalog() });
-    diffsResponse = files(count);
-    draw();
-    await openAccept();
-    expect(screen.getByText(new RegExp(`^${pending}`))).toBeTruthy();
-    expect(screen.queryByText(/This deletes/)).toBeNull();
-    // Close the confirm popover's trigger path by undoing from the toolbar.
-    fireEvent.keyDown(document.body, { key: "Escape" });
-    await act(async () => {
-      fireEvent.click(screen.getAllByRole("button", { name: "Undo" })[0]);
-    });
-    expect(await screen.findByText(undone)).toBeTruthy();
-  });
+  ])(
+    "takes the fixture catalog's plural for %i file(s)",
+    async (count, pending, undone) => {
+      i18n.loadAndActivate({ locale: "fr", messages: fixtureCatalog() });
+      diffsResponse = files(count);
+      draw();
+      await openAccept();
+      expect(screen.getByText(new RegExp(`^${pending}`))).toBeTruthy();
+      expect(screen.queryByText(/This deletes/)).toBeNull();
+      // Close the confirm popover's trigger path by undoing from the toolbar.
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      await act(async () => {
+        fireEvent.click(screen.getAllByRole("button", { name: "Undo" })[0]);
+      });
+      expect(await screen.findByText(undone)).toBeTruthy();
+    },
+  );
 });

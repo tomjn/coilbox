@@ -193,7 +193,7 @@ describe("the role rules", () => {
       ...(n.shop?.offers.map((o) => o.option) ?? []),
     ]);
     const lab2 = offers.find((o) => o.kind === "unlock" && o.unit === "lab2");
-    if (!lab2 || lab2.kind !== "unlock") {
+    if (lab2?.kind !== "unlock") {
       throw new Error("no offer of lab2 in this seed");
     }
     expect(lab2.opens).toEqual(

@@ -60,7 +60,6 @@ import {
   groundSteps,
   REFERENCE_PARK_X,
 } from "../../buildPlate";
-import { mouseButtonsFor } from "../../cameraNavigation";
 import { getNavigationPreset } from "../../cameraNavigationStore";
 import { driveReach as driveReachOf } from "../../drive";
 import {

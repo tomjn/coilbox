@@ -310,13 +310,16 @@ describe("auto-update", () => {
   it.each([
     { kind: "status", status: 404 },
     { kind: "unreachable", detail: "dns error" },
-  ] as const)("writes nothing after a check that failed with $kind", async (problem) => {
-    updateSources(() => [on]);
-    answers({ kind: "failed", problem });
-    await checkWidgetUpdates([file()]);
-    expect(sent).toEqual([]);
-    expect(readSources()).toEqual([on]);
-  });
+  ] as const)(
+    "writes nothing after a check that failed with $kind",
+    async (problem) => {
+      updateSources(() => [on]);
+      answers({ kind: "failed", problem });
+      await checkWidgetUpdates([file()]);
+      expect(sent).toEqual([]);
+      expect(readSources()).toEqual([on]);
+    },
+  );
 
   it("writes nothing for a new file coilbox cannot read", async () => {
     updateSources(() => [on]);

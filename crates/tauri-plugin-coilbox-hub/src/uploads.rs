@@ -481,7 +481,7 @@ async fn drive(
     path: &Path,
     sending: &Sending<'_>,
 ) -> Result<(), End> {
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .connect_timeout(HTTP_TIMEOUT)
         .build()
         .map_err(|e| Stop::local("unreachable", e.to_string()))?;

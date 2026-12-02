@@ -245,17 +245,18 @@ describe("dataCandidates", () => {
     ["luaui/mosaicwidgets.lua", ["LuaUI/configs/ZK_data.lua"]],
   ] as const;
 
-  it.each(
-    markers,
-  )("%s keeps widgets' saved settings in %j", async (marker, expected) => {
-    const handler = await recogniseHandler(
-      ["luaui.lua", marker],
-      async () => "LuaHandler/handler.lua",
-    );
-    expect(dataCandidates(handler?.config as WidgetConfigFile, "Zk")).toEqual(
-      expected,
-    );
-  });
+  it.each(markers)(
+    "%s keeps widgets' saved settings in %j",
+    async (marker, expected) => {
+      const handler = await recogniseHandler(
+        ["luaui.lua", marker],
+        async () => "LuaHandler/handler.lua",
+      );
+      expect(dataCandidates(handler?.config as WidgetConfigFile, "Zk")).toEqual(
+        expected,
+      );
+    },
+  );
 
   it("gives only a handler that keeps its order apart a data file of its own", async () => {
     const own = ["ca", "jauria", "jk", "legacy"];

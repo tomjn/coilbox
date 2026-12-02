@@ -1137,7 +1137,7 @@ mod tests {
     #[tokio::test]
     async fn a_stray_request_to_the_stand_in_hub_is_not_counted() {
         let hub = GameHubServer::accepting();
-        let stray = reqwest::get(hub.base()).await;
+        let stray = coilbox_http::client().unwrap().get(hub.base()).send().await;
         assert!(stray.is_err(), "the stand-in answered a GET /");
 
         send_facts(
@@ -1311,7 +1311,8 @@ mod tests {
     #[ignore = "reaches a running hub, so it cannot run in CI"]
     async fn live_game_facts_need_a_token() {
         let url = api_url("http://localhost:3000", SUBMIT_PATH, "Sending").unwrap();
-        let response = reqwest::Client::new()
+        let response = coilbox_http::client()
+            .unwrap()
             .post(&url)
             .header(reqwest::header::CONTENT_TYPE, "application/json")
             .body(check_and_build(&game()).unwrap())

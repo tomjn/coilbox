@@ -52,7 +52,7 @@ pub enum Answer {
 }
 
 pub(crate) fn client(https_only: bool) -> Result<reqwest::Client, reqwest::Error> {
-    reqwest::Client::builder()
+    coilbox_http::builder()
         .user_agent("coilbox")
         .https_only(https_only)
         .connect_timeout(CONNECT_TIMEOUT)

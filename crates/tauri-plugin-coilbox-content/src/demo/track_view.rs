@@ -1163,11 +1163,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         put(dir.path(), ID, &bytes());
         let path = track_store::track_path(dir.path(), ID).unwrap();
-        let old =
-            filetime::FileTime::from_unix_time(filetime::FileTime::now().seconds() - 86_400, 0);
-        filetime::set_file_mtime(&path, old).unwrap();
-        let mtime =
-            || filetime::FileTime::from_last_modification_time(&std::fs::metadata(&path).unwrap());
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap();
+        let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(now.as_secs() - 86_400);
+        std::fs::set_times(&path, std::fs::FileTimes::new().set_modified(old)).unwrap();
+        let mtime = || std::fs::metadata(&path).unwrap().modified().unwrap();
 
         view_window(dir.path(), ID, 0, &Channel::new(|_| Ok(())));
         assert_eq!(mtime(), old);

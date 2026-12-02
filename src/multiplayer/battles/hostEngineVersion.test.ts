@@ -61,12 +61,15 @@ describe("hostEngineVersion", () => {
     ["blank", ""],
     ["whitespace", "   "],
     ["a hidden folder", ".spring"],
-  ])("refuses when the engine reports a version that is %s", async (_name, bad) => {
-    verify.mockResolvedValue({ engine: { syncVersion: bad } });
-    await expect(
-      hostEngineVersion({ executable: "/e/spring" }),
-    ).rejects.toThrow("Could not read the engine's version.");
-  });
+  ])(
+    "refuses when the engine reports a version that is %s",
+    async (_name, bad) => {
+      verify.mockResolvedValue({ engine: { syncVersion: bad } });
+      await expect(
+        hostEngineVersion({ executable: "/e/spring" }),
+      ).rejects.toThrow("Could not read the engine's version.");
+    },
+  );
 
   it("trims the version it advertises", async () => {
     await expect(

@@ -174,8 +174,9 @@ fn ee_archive() -> PathBuf {
 fn read_from_zip(archive: &mut zip::ZipArchive<std::fs::File>, path: &str) -> Option<String> {
     let name = archive
         .file_names()
+        .filter_map(Result::ok)
         .find(|n| n.eq_ignore_ascii_case(path))?
-        .to_string();
+        .into_owned();
     let mut text = String::new();
     std::io::Read::read_to_string(&mut archive.by_name(&name).ok()?, &mut text).ok()?;
     Some(text)

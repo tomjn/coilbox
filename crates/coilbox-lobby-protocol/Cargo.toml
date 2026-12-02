@@ -8,5 +8,5 @@ license = "MIT"
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
-md-5 = "0.10"
+md-5 = "0.11"
 base64 = { workspace = true }

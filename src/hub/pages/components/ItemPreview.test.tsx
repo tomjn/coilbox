@@ -283,14 +283,14 @@ describe("a warpath run across a land map (issue #3582)", () => {
     },
   });
 
-  it.each([
-    "cities",
-    "territories",
-  ])("draws the route on the %s land", (style) => {
-    const html = markup(land(style));
-    expect(html).toContain('data-part="land"');
-    expect(html).toContain('data-part="route"');
-    expect(html).toContain("from the start to the boss");
-    expect(html).toContain("Boss");
-  });
+  it.each(["cities", "territories"])(
+    "draws the route on the %s land",
+    (style) => {
+      const html = markup(land(style));
+      expect(html).toContain('data-part="land"');
+      expect(html).toContain('data-part="route"');
+      expect(html).toContain("from the start to the boss");
+      expect(html).toContain("Boss");
+    },
+  );
 });

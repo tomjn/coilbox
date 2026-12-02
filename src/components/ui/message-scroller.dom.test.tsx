@@ -113,26 +113,24 @@ describe("MessageScrollerViewport keeps following", () => {
     expect(viewport.scrollTop).toBe(2 * ITEM_HEIGHT);
   });
 
-  it.each([
-    "ArrowDown",
-    "End",
-    "PageDown",
-    " ",
-  ])("after %j pressed at the bottom, where it moves nothing", async (key) => {
-    const { viewport, rerender } = await mountAtBottom();
+  it.each(["ArrowDown", "End", "PageDown", " "])(
+    "after %j pressed at the bottom, where it moves nothing",
+    async (key) => {
+      const { viewport, rerender } = await mountAtBottom();
 
-    act(() => {
-      viewport.dispatchEvent(
-        new KeyboardEvent("keydown", { key, bubbles: true }),
-      );
-    });
-    await frame();
+      act(() => {
+        viewport.dispatchEvent(
+          new KeyboardEvent("keydown", { key, bubbles: true }),
+        );
+      });
+      await frame();
 
-    rerender(<Thread count={9} />);
-    await frame();
+      rerender(<Thread count={9} />);
+      await frame();
 
-    expect(distanceToBottom(viewport)).toBe(0);
-  });
+      expect(distanceToBottom(viewport)).toBe(0);
+    },
+  );
 
   it("but not after ArrowUp scrolls the view up", async () => {
     const { viewport, rerender } = await mountAtBottom();

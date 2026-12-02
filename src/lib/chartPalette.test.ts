@@ -58,13 +58,13 @@ describe("CHART_PALETTE", () => {
     expect(close).toEqual([]);
   });
 
-  it.each([
-    "protan",
-    "deutan",
-  ] as const)("keeps every pair apart under %s simulation", (kind) => {
-    const close = pairs.filter(([a, b]) => deltaE(a, b, kind) < CVD_TARGET);
-    expect(close).toEqual([]);
-  });
+  it.each(["protan", "deutan"] as const)(
+    "keeps every pair apart under %s simulation",
+    (kind) => {
+      const close = pairs.filter(([a, b]) => deltaE(a, b, kind) < CVD_TARGET);
+      expect(close).toEqual([]);
+    },
+  );
 
   it("covers all 22 presets", () => {
     expect(SURFACES).toHaveLength(BASES.length + 1);

@@ -209,7 +209,10 @@ fn unpack(zip_path: &Path, dest: &Path, limits: Limits) -> Result<usize, String>
         let entry = archive
             .by_index(index)
             .map_err(|e| format!("Could not read the zip file: {e}"))?;
-        let raw = entry.name().to_string();
+        let raw = entry
+            .name()
+            .map_err(|e| format!("Could not read the zip file: {e}"))?
+            .into_owned();
         if entry.is_symlink() {
             return Err(format!(
                 "The zip holds \"{raw}\", which is a link to another file. A map may hold only files."
@@ -643,8 +646,13 @@ mod tests {
         let mut archive = zip::ZipArchive::new(File::open(&zip).unwrap()).unwrap();
         assert_eq!(archive.by_name("p.png").unwrap().size(), 10);
 
+        // zip 9 stops reading at the declared size, so the lie is caught
+        // before the cap counts the real bytes.
         let err = stage(&zip, &d.staging, SMALL).unwrap_err();
-        assert!(err.contains("larger than a map may be"), "{err}");
+        assert!(
+            err.contains("larger than its declared uncompressed size"),
+            "{err}"
+        );
         assert!(leftovers(&d).is_empty());
     }
 

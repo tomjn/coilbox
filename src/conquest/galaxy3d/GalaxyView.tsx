@@ -2223,7 +2223,6 @@ export function GalaxyView({
       style={{ overflow: "hidden" }}
     >
       {labelIcons.map(({ host, Icon }, i) =>
-        // biome-ignore lint/suspicious/noArrayIndexKey: one slot per label, rebuilt with the scene
         createPortal(<Icon size={12} strokeWidth={2.5} aria-hidden />, host, i),
       )}
       {fade.shown && (

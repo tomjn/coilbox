@@ -260,16 +260,19 @@ describe("TestDrawer on a game with compatibility mode", () => {
     ["Launch", LAUNCH],
     ["Launch sandbox", SANDBOX],
     ["Check it loads", CHECK],
-  ])("%s stops and names Rebuild when the mutator is not usable", async (_n, button) => {
-    const message = `Compatibility mode is on for ${GAME.name}, but its mutator has not been built. Open ${GAME.name} under Library > Games and choose Rebuild.`;
-    resolveCompatTarget.mockResolvedValue({ kind: "blocked", message });
-    open();
-    press(button);
+  ])(
+    "%s stops and names Rebuild when the mutator is not usable",
+    async (_n, button) => {
+      const message = `Compatibility mode is on for ${GAME.name}, but its mutator has not been built. Open ${GAME.name} under Library > Games and choose Rebuild.`;
+      resolveCompatTarget.mockResolvedValue({ kind: "blocked", message });
+      open();
+      press(button);
 
-    expect(await screen.findByText(message)).toBeTruthy();
-    expect(writeScratchGame).not.toHaveBeenCalled();
-    expect(prepareSandbox).not.toHaveBeenCalled();
-    expect(launch).not.toHaveBeenCalled();
-    expect(contentUnitCheck).not.toHaveBeenCalled();
-  });
+      expect(await screen.findByText(message)).toBeTruthy();
+      expect(writeScratchGame).not.toHaveBeenCalled();
+      expect(prepareSandbox).not.toHaveBeenCalled();
+      expect(launch).not.toHaveBeenCalled();
+      expect(contentUnitCheck).not.toHaveBeenCalled();
+    },
+  );
 });

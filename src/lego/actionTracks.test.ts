@@ -412,11 +412,11 @@ describe("a turn of half a circle or more", () => {
   });
 
   it("is raised at half a circle, and not just under it", () => {
-    const half = tracked([track("arm", "turn", 2, [[30, 3.1416]])], {
+    const half = tracked([track("arm", "turn", 2, [[30, Math.PI]])], {
       loop: false,
     });
     expect(actionProblems(half)).toHaveLength(1);
-    const under = tracked([track("arm", "turn", 2, [[30, 3.1415]])], {
+    const under = tracked([track("arm", "turn", 2, [[30, Math.PI - 1e-4]])], {
       loop: false,
     });
     expect(actionProblems(under)).toEqual([]);

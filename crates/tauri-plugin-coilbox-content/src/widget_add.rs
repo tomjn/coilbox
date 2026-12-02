@@ -194,7 +194,7 @@ fn stage_zip(source: &Path, into: &Path, stage: &mut Stage) -> Result<(), String
             return Err(format!(
                 "{} holds {}, which would land outside the widget folder",
                 source.display(),
-                entry.name()
+                String::from_utf8_lossy(entry.name_raw())
             ));
         };
         if skipped(&rel) {
@@ -208,7 +208,7 @@ fn stage_zip(source: &Path, into: &Path, stage: &mut Stage) -> Result<(), String
         let mut f = std::fs::File::create(&out)
             .map_err(|e| format!("could not create {}: {e}", out.display()))?;
         io::copy(&mut entry, &mut f)
-            .map_err(|e| format!("could not unpack {}: {e}", entry.name()))?;
+            .map_err(|e| format!("could not unpack {}: {e}", rel.display()))?;
         stage.files.push(rel_key(&rel));
     }
     Ok(())

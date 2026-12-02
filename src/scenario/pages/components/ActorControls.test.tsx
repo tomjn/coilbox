@@ -53,6 +53,42 @@ function actor(state?: ActorState): ScenarioActor {
   };
 }
 
+/** One actor under the real validator. `editable` lets the team field write
+ *  back to the document. `knownUnits` is handed to the validator. */
+function ValidatedActorHarness({
+  initial,
+  editable = false,
+  knownUnits,
+}: {
+  initial: () => Scenario;
+  editable?: boolean;
+  knownUnits?: { name: string }[];
+}) {
+  const [document, setDocument] = useState<Scenario>(initial);
+  const issues = useMemo(() => {
+    const found = knownUnits
+      ? missionProblemsIn(document, undefined, knownUnits)
+      : missionProblemsIn(document);
+    return [...found.blocking, ...found.warnings];
+  }, [document, knownUnits]);
+
+  return (
+    <ActorControls
+      actor={document.actors[0]}
+      participants={document.setup.participants}
+      issues={issues}
+      onEdit={(patch) => {
+        if (!editable) return;
+        setDocument((doc) => ({
+          ...doc,
+          actors: [{ ...doc.actors[0], ...patch }],
+        }));
+      }}
+      onState={() => {}}
+    />
+  );
+}
+
 /** The selection bar in miniature: one actor, the real undo stack, and an Undo
  *  button standing in for the shortcut. */
 function ActorHarness({ initial }: { initial?: ActorState }) {
@@ -260,31 +296,8 @@ describe("an actor's team the validator has flagged", () => {
     };
   }
 
-  function TeamHarness() {
-    const [document, setDocument] = useState<Scenario>(withGhostTeam);
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-
-    return (
-      <ActorControls
-        actor={document.actors[0]}
-        participants={document.setup.participants}
-        issues={issues}
-        onEdit={(patch) =>
-          setDocument((doc) => ({
-            ...doc,
-            actors: [{ ...doc.actors[0], ...patch }],
-          }))
-        }
-        onState={() => {}}
-      />
-    );
-  }
-
   it("marks the team field invalid and says why, next to it", () => {
-    render(<TeamHarness />);
+    render(<ValidatedActorHarness initial={withGhostTeam} editable />);
 
     const field = screen.getByLabelText("Team");
     const message = screen.getByText('no team called "ghost"');
@@ -317,26 +330,8 @@ describe("an actor standing off the map", () => {
     };
   }
 
-  function OffMapHarness() {
-    const [document] = useState<Scenario>(withOffMapActor);
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-
-    return (
-      <ActorControls
-        actor={document.actors[0]}
-        participants={document.setup.participants}
-        issues={issues}
-        onEdit={() => {}}
-        onState={() => {}}
-      />
-    );
-  }
-
   it("says so in the Details popover, in the validator's own words", () => {
-    render(<OffMapHarness />);
+    render(<ValidatedActorHarness initial={withOffMapActor} />);
     fireEvent.click(screen.getByRole("button", { name: /Details/ }));
 
     expect(
@@ -369,28 +364,13 @@ describe("an actor whose unit type the game has not got", () => {
     };
   }
 
-  function UnknownUnitHarness() {
-    const [document] = useState<Scenario>(withUnknownUnit);
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document, undefined, [
-        { name: "armcom" },
-      ]);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-
-    return (
-      <ActorControls
-        actor={document.actors[0]}
-        participants={document.setup.participants}
-        issues={issues}
-        onEdit={() => {}}
-        onState={() => {}}
-      />
-    );
-  }
-
   it("says so in the Details popover, in the validator's own words", () => {
-    render(<UnknownUnitHarness />);
+    render(
+      <ValidatedActorHarness
+        initial={withUnknownUnit}
+        knownUnits={[{ name: "armcom" }]}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: /Details/ }));
 
     expect(

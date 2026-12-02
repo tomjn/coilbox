@@ -1,0 +1,16 @@
+[package]
+name = "coilbox-http"
+version = "0.0.0"
+description = "The one place coilbox builds an HTTP client: reqwest on rustls with ring, trusting the webpki roots."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+reqwest = { workspace = true }
+# The same rustls and roots the multiplayer TLS code uses, so every connection
+# coilbox makes trusts the same certificates.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt", "net", "io-util"] }

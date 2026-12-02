@@ -777,6 +777,66 @@ describe("a trigger's cooldown when the value is refused", () => {
   });
 });
 
+/** A trigger whose only condition names a zone, and a button standing in
+ *  for the panel's own zone picker: driving a Radix `Select` open in
+ *  happy-dom is avoided project-wide (see `TriggerStepGroups.test.tsx`), so
+ *  fixing the reference is done the way `setStepParam` already is, which is
+ *  the same write the picker itself makes. */
+function ZoneHarness({ zones }: { zones: ScenarioZone[] }) {
+  const [document, setDocument] = useState<Scenario>(() =>
+    scenario(
+      [
+        trigger({
+          id: "wave-one",
+          conditions: {
+            op: "all",
+            conditions: [{ type: "units_in_zone", params: { zone: "north" } }],
+          },
+        }),
+      ],
+      zones,
+    ),
+  );
+  const issues = useMemo(() => {
+    const found = missionProblemsIn(document);
+    return [...found.blocking, ...found.warnings];
+  }, [document]);
+
+  return (
+    <>
+      <TriggerPanel
+        scenario={document}
+        onChange={setDocument}
+        units={[]}
+        unitsLoading={false}
+        gate={NO_GATE}
+        extensions={NO_EXTENSIONS}
+        note={null}
+        issues={issues}
+        picking={null}
+        onPick={() => {}}
+        onUndo={() => {}}
+      />
+      <button
+        type="button"
+        onClick={() =>
+          setDocument((doc) =>
+            setStepParam(
+              doc,
+              { triggerId: "wave-one", list: "conditions", index: 0 },
+              "zone",
+              "south",
+            ),
+          )
+        }
+      >
+        Point the condition at south instead
+      </button>
+      <output>{JSON.stringify(document.triggers)}</output>
+    </>
+  );
+}
+
 /**
  * A trigger's condition pointing at a zone the document no longer has (issue
  * #2287). The validator caught this before this panel said anything about
@@ -797,68 +857,6 @@ describe("a trigger's condition pointing at a zone the document no longer has", 
   }
 
   const zoneField = "Units in zone zone";
-
-  /** A trigger whose only condition names a zone, and a button standing in
-   *  for the panel's own zone picker: driving a Radix `Select` open in
-   *  happy-dom is avoided project-wide (see `TriggerStepGroups.test.tsx`), so
-   *  fixing the reference is done the way `setStepParam` already is, which is
-   *  the same write the picker itself makes. */
-  function ZoneHarness({ zones }: { zones: ScenarioZone[] }) {
-    const [document, setDocument] = useState<Scenario>(() =>
-      scenario(
-        [
-          trigger({
-            id: "wave-one",
-            conditions: {
-              op: "all",
-              conditions: [
-                { type: "units_in_zone", params: { zone: "north" } },
-              ],
-            },
-          }),
-        ],
-        zones,
-      ),
-    );
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-
-    return (
-      <>
-        <TriggerPanel
-          scenario={document}
-          onChange={setDocument}
-          units={[]}
-          unitsLoading={false}
-          gate={NO_GATE}
-          extensions={NO_EXTENSIONS}
-          note={null}
-          issues={issues}
-          picking={null}
-          onPick={() => {}}
-          onUndo={() => {}}
-        />
-        <button
-          type="button"
-          onClick={() =>
-            setDocument((doc) =>
-              setStepParam(
-                doc,
-                { triggerId: "wave-one", list: "conditions", index: 0 },
-                "zone",
-                "south",
-              ),
-            )
-          }
-        >
-          Point the condition at south instead
-        </button>
-        <output>{JSON.stringify(document.triggers)}</output>
-      </>
-    );
-  }
 
   function openZonePanel(zones: ScenarioZone[]) {
     render(<ZoneHarness zones={zones} />);

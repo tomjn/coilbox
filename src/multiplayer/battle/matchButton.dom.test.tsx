@@ -168,14 +168,13 @@ describe("the main button once a match is running", () => {
 });
 
 describe("how long the match has been going", () => {
-  it.each<MatchAction>([
-    "rejoin",
-    "watch",
-    "ingame",
-  ])("is said beside the button when it reads %s", (action) => {
-    drawHeader({ action, runningSince: NOW - 12 * MINUTE });
-    expect(screen.getByText("Started 12m ago")).toBeTruthy();
-  });
+  it.each<MatchAction>(["rejoin", "watch", "ingame"])(
+    "is said beside the button when it reads %s",
+    (action) => {
+      drawHeader({ action, runningSince: NOW - 12 * MINUTE });
+      expect(screen.getByText("Started 12m ago")).toBeTruthy();
+    },
+  );
 
   it("is said without a number when the start is unknown", () => {
     drawHeader({ action: "ingame", runningSince: null });

@@ -256,21 +256,20 @@ describe("tools in the bar", () => {
 });
 
 describe("icons", () => {
-  it.each([
-    "solid",
-    "wireframe",
-    "both",
-  ] as const)("gives no two buttons the same icon, drawing %s", (drawMode) => {
-    render(<ViewportBar {...props({ ...everything(), drawMode })} />);
-    const names = within(bar())
-      .getAllByRole("button")
-      .map((button) => {
-        const svg = button.querySelector("svg.lucide");
-        return svg ? lucideName(svg) : "none";
-      });
-    expect(names).not.toContain(undefined);
-    expect(new Set(names).size).toBe(names.length);
-  });
+  it.each(["solid", "wireframe", "both"] as const)(
+    "gives no two buttons the same icon, drawing %s",
+    (drawMode) => {
+      render(<ViewportBar {...props({ ...everything(), drawMode })} />);
+      const names = within(bar())
+        .getAllByRole("button")
+        .map((button) => {
+          const svg = button.querySelector("svg.lucide");
+          return svg ? lucideName(svg) : "none";
+        });
+      expect(names).not.toContain(undefined);
+      expect(new Set(names).size).toBe(names.length);
+    },
+  );
 
   it("does not give the guides a ruler, which the measure tool has", () => {
     render(<ViewportBar {...props()} />);

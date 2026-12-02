@@ -115,19 +115,18 @@ describe("a moving target", () => {
 
   /** The stand-in snaps back to frame 0 when the preview loops, so a crossing
    *  and an approach are fitted to whole passes to make that no jump at all. */
-  it.each([
-    "crossing",
-    "approaching",
-    "retreating",
-  ] as const)("ends where it began when %s", (path) => {
-    for (const speed of [0.25, 1, 2.5]) {
-      const m = motion({ path, speed });
-      const first = targetAt(m, 0, SCALE).at;
-      const last = targetAt(m, PREVIEW_FRAMES, SCALE).at;
-      expect(last[0]).toBeCloseTo(first[0], 6);
-      expect(last[1]).toBeCloseTo(first[1], 6);
-    }
-  });
+  it.each(["crossing", "approaching", "retreating"] as const)(
+    "ends where it began when %s",
+    (path) => {
+      for (const speed of [0.25, 1, 2.5]) {
+        const m = motion({ path, speed });
+        const first = targetAt(m, 0, SCALE).at;
+        const last = targetAt(m, PREVIEW_FRAMES, SCALE).at;
+        expect(last[0]).toBeCloseTo(first[0], 6);
+        expect(last[1]).toBeCloseTo(first[1], 6);
+      }
+    },
+  );
 });
 
 describe("targetTrack", () => {

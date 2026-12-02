@@ -188,7 +188,7 @@ fn cancel_slots(op_id: &Option<String>) -> (Arc<AtomicBool>, Arc<Mutex<Option<Ch
 /// shared, matching the existing per-call `reqwest::get` usage. The evolutionrts
 /// mirror refuses archive requests that carry no `User-Agent`.
 fn timed_client() -> Result<reqwest::Client, String> {
-    reqwest::Client::builder()
+    coilbox_http::builder()
         .user_agent("coilbox")
         .connect_timeout(DL_CONNECT_LIMIT)
         .read_timeout(DL_IDLE_LIMIT)

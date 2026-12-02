@@ -35,6 +35,7 @@ export function legacyTarget(
  * single-`name` builder could express.
  */
 export function makeLegacyRedirect(template: string) {
+  // biome-ignore lint/correctness/noComponentHookFactories: called once per route when the plugin is declared, never during a render
   return function LegacyRedirect() {
     const params = useParams();
     const { search } = useLocation();

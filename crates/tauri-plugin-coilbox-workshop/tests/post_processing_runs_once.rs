@@ -303,7 +303,7 @@ fn balanced_annihilation() -> Option<Game> {
     let mut weapons = Vec::new();
     for i in 0..archive.len() {
         let mut entry = archive.by_index(i).expect("an entry");
-        let name = entry.name().to_string();
+        let name = entry.name().expect("a name").into_owned();
         let weapon = name.starts_with("weapons/") && name.ends_with(".lua");
         if !wanted.contains(&name.as_str()) && !weapon {
             continue;

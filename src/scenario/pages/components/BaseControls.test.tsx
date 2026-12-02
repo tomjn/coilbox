@@ -52,12 +52,27 @@ function withGhostTeam(): Scenario {
   };
 }
 
-function BaseHarness() {
-  const [document, setDocument] = useState<Scenario>(withGhostTeam);
+/** A game with the base's own def in it, and nothing it can build. */
+const storageOnly = [
+  { name: "armllt", buildOptions: [] },
+] as unknown as ComponentProps<typeof BaseControls>["units"];
+
+function BaseHarness({
+  initial = withGhostTeam,
+  editable = true,
+  knownUnits,
+}: {
+  initial?: () => Scenario;
+  editable?: boolean;
+  knownUnits?: { name: string }[];
+}) {
+  const [document, setDocument] = useState<Scenario>(initial);
   const issues = useMemo(() => {
-    const found = missionProblemsIn(document);
+    const found = knownUnits
+      ? missionProblemsIn(document, undefined, knownUnits)
+      : missionProblemsIn(document);
     return [...found.blocking, ...found.warnings];
-  }, [document]);
+  }, [document, knownUnits]);
   const base = document.bases[0];
 
   return (
@@ -82,12 +97,60 @@ function BaseHarness() {
       gameArchive={undefined}
       moving={false}
       issues={issues}
-      onEdit={(patch) =>
+      onEdit={(patch) => {
+        if (!editable) return;
         setDocument((doc) => ({
           ...doc,
           bases: [{ ...doc.bases[0], ...patch }],
-        }))
-      }
+        }));
+      }}
+      onRename={() => {}}
+      onOrdered={() => {}}
+      onMoveBuilding={() => {}}
+      onPlay={() => {}}
+      onSharedEdit={() => {}}
+      onQueue={() => {}}
+      onMove={() => {}}
+      onSnapToGrid={() => {}}
+      onSubstitute={() => {}}
+      onDelete={() => {}}
+    />
+  );
+}
+
+/** Like `BaseHarness` but with no issues passed and a queue on the building. */
+function QueueHarness({ queue }: { queue?: string[] }) {
+  const document = useMemo(() => {
+    const base = withGhostTeam();
+    return queue
+      ? { ...base, bases: [{ ...base.bases[0], buildings: [{ queue }] }] }
+      : base;
+  }, [queue]);
+  const base = document.bases[0];
+
+  return (
+    <BaseControls
+      base={base}
+      buildings={baseBuildings(document.blueprints, base)}
+      index={0}
+      layoutName="Outpost"
+      ordered={false}
+      sharedWith={0}
+      sharedEdit={false}
+      overlaps={[]}
+      unstable={[]}
+      tooDeep={[]}
+      tooShallow={[]}
+      absent={[]}
+      onMap=""
+      participants={document.setup.participants}
+      units={storageOnly}
+      unitsLoading={false}
+      sides={[]}
+      gameArchive={undefined}
+      moving={false}
+      issues={[]}
+      onEdit={() => {}}
       onRename={() => {}}
       onOrdered={() => {}}
       onMoveBuilding={() => {}}
@@ -158,53 +221,8 @@ describe("a base and its buildings the validator has flagged", () => {
     };
   }
 
-  function BaseIssuesHarness() {
-    const [document] = useState<Scenario>(withBaseIssues);
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-    const base = document.bases[0];
-
-    return (
-      <BaseControls
-        base={base}
-        buildings={baseBuildings(document.blueprints, base)}
-        index={0}
-        layoutName="Outpost"
-        ordered={false}
-        sharedWith={0}
-        sharedEdit={false}
-        overlaps={[]}
-        unstable={[]}
-        tooDeep={[]}
-        tooShallow={[]}
-        absent={[]}
-        onMap=""
-        participants={document.setup.participants}
-        units={[]}
-        unitsLoading={false}
-        sides={[]}
-        gameArchive={undefined}
-        moving={false}
-        issues={issues}
-        onEdit={() => {}}
-        onRename={() => {}}
-        onOrdered={() => {}}
-        onMoveBuilding={() => {}}
-        onPlay={() => {}}
-        onSharedEdit={() => {}}
-        onQueue={() => {}}
-        onMove={() => {}}
-        onSnapToGrid={() => {}}
-        onSubstitute={() => {}}
-        onDelete={() => {}}
-      />
-    );
-  }
-
   it("names the building whose id collides with the actor's", () => {
-    render(<BaseIssuesHarness />);
+    render(<BaseHarness initial={withBaseIssues} editable={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Outpost" }));
 
     expect(
@@ -215,7 +233,7 @@ describe("a base and its buildings the validator has flagged", () => {
   });
 
   it("names the building standing off the map", () => {
-    render(<BaseIssuesHarness />);
+    render(<BaseHarness initial={withBaseIssues} editable={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Outpost" }));
 
     expect(
@@ -258,55 +276,14 @@ describe("a base building's queue naming a unit the game has not got", () => {
     };
   }
 
-  function BadQueueHarness() {
-    const [document] = useState<Scenario>(withBadQueue);
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document, undefined, [
-        { name: "armllt" },
-      ]);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-    const base = document.bases[0];
-
-    return (
-      <BaseControls
-        base={base}
-        buildings={baseBuildings(document.blueprints, base)}
-        index={0}
-        layoutName="Outpost"
-        ordered={false}
-        sharedWith={0}
-        sharedEdit={false}
-        overlaps={[]}
-        unstable={[]}
-        tooDeep={[]}
-        tooShallow={[]}
-        absent={[]}
-        onMap=""
-        participants={document.setup.participants}
-        units={[]}
-        unitsLoading={false}
-        sides={[]}
-        gameArchive={undefined}
-        moving={false}
-        issues={issues}
-        onEdit={() => {}}
-        onRename={() => {}}
-        onOrdered={() => {}}
-        onMoveBuilding={() => {}}
-        onPlay={() => {}}
-        onSharedEdit={() => {}}
-        onQueue={() => {}}
-        onMove={() => {}}
-        onSnapToGrid={() => {}}
-        onSubstitute={() => {}}
-        onDelete={() => {}}
-      />
-    );
-  }
-
   it("names the building whose queue names the unknown unit", () => {
-    render(<BadQueueHarness />);
+    render(
+      <BaseHarness
+        initial={withBadQueue}
+        editable={false}
+        knownUnits={[{ name: "armllt" }]}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Outpost" }));
 
     expect(
@@ -350,55 +327,14 @@ describe("a base building's own unit type the game has not got", () => {
     };
   }
 
-  function UnknownDefHarness() {
-    const [document] = useState<Scenario>(withUnknownDef);
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document, undefined, [
-        { name: "armllt" },
-      ]);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-    const base = document.bases[0];
-
-    return (
-      <BaseControls
-        base={base}
-        buildings={baseBuildings(document.blueprints, base)}
-        index={0}
-        layoutName="Outpost"
-        ordered={false}
-        sharedWith={0}
-        sharedEdit={false}
-        overlaps={[]}
-        unstable={[]}
-        tooDeep={[]}
-        tooShallow={[]}
-        absent={[]}
-        onMap=""
-        participants={document.setup.participants}
-        units={[]}
-        unitsLoading={false}
-        sides={[]}
-        gameArchive={undefined}
-        moving={false}
-        issues={issues}
-        onEdit={() => {}}
-        onRename={() => {}}
-        onOrdered={() => {}}
-        onMoveBuilding={() => {}}
-        onPlay={() => {}}
-        onSharedEdit={() => {}}
-        onQueue={() => {}}
-        onMove={() => {}}
-        onSnapToGrid={() => {}}
-        onSubstitute={() => {}}
-        onDelete={() => {}}
-      />
-    );
-  }
-
   it("does not add a second, validator-driven note for the building's own def", () => {
-    render(<UnknownDefHarness />);
+    render(
+      <BaseHarness
+        initial={withUnknownDef}
+        editable={false}
+        knownUnits={[{ name: "armllt" }]}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Outpost" }));
 
     expect(screen.queryByText(/no unit type called "notaunit"/)).toBeNull();
@@ -418,57 +354,6 @@ describe("a base building's own unit type the game has not got", () => {
  * complained about.
  */
 describe("the queue button on a building that builds nothing", () => {
-  /** A game with the base's own def in it, and nothing it can build. */
-  const storageOnly = [
-    { name: "armllt", buildOptions: [] },
-  ] as unknown as ComponentProps<typeof BaseControls>["units"];
-
-  function QueueHarness({ queue }: { queue?: string[] }) {
-    const document = useMemo(() => {
-      const base = withGhostTeam();
-      return queue
-        ? { ...base, bases: [{ ...base.bases[0], buildings: [{ queue }] }] }
-        : base;
-    }, [queue]);
-    const base = document.bases[0];
-
-    return (
-      <BaseControls
-        base={base}
-        buildings={baseBuildings(document.blueprints, base)}
-        index={0}
-        layoutName="Outpost"
-        ordered={false}
-        sharedWith={0}
-        sharedEdit={false}
-        overlaps={[]}
-        unstable={[]}
-        tooDeep={[]}
-        tooShallow={[]}
-        absent={[]}
-        onMap=""
-        participants={document.setup.participants}
-        units={storageOnly}
-        unitsLoading={false}
-        sides={[]}
-        gameArchive={undefined}
-        moving={false}
-        issues={[]}
-        onEdit={() => {}}
-        onRename={() => {}}
-        onOrdered={() => {}}
-        onMoveBuilding={() => {}}
-        onPlay={() => {}}
-        onSharedEdit={() => {}}
-        onQueue={() => {}}
-        onMove={() => {}}
-        onSnapToGrid={() => {}}
-        onSubstitute={() => {}}
-        onDelete={() => {}}
-      />
-    );
-  }
-
   it("is not offered at all", () => {
     render(<QueueHarness />);
 

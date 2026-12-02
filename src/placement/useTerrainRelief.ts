@@ -24,7 +24,6 @@ import type { LayoutPlacement, StepResult } from "@/blueprint/terraform";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { Point } from "./geometry";
 import { drawRelief, easeRelief, type HeightRange } from "./reliefSurface";
-import { groundHeight } from "./terrain";
 import {
   createTerrainLayer,
   type TerrainLayer,

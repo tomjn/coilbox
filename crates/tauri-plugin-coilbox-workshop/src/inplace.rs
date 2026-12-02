@@ -2237,9 +2237,8 @@ mod tests {
     /// something older to move away from regardless of filesystem
     /// resolution.
     fn backdate(path: &Path) {
-        let day_ago =
-            filetime::FileTime::from_unix_time(filetime::FileTime::now().seconds() - 86_400, 0);
-        filetime::set_file_mtime(path, day_ago).unwrap();
+        let day_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(86_400);
+        std::fs::set_times(path, std::fs::FileTimes::new().set_modified(day_ago)).unwrap();
     }
 
     fn mtime(path: &Path) -> std::time::SystemTime {

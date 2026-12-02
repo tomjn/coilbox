@@ -110,27 +110,33 @@ function mission(over: Partial<CampaignMission> = {}): CampaignMission {
  * go through Radix without ever reaching the drawer body. Driving the real
  * drawer is what makes them testable at all.
  */
+function Opener({
+  m,
+  onSave,
+}: {
+  m: CampaignMission;
+  onSave: (mission: CampaignMission) => Promise<void>;
+}) {
+  const { open } = useDrawer();
+  useEffect(() => {
+    open({
+      title: `Edit mission: ${m.title}`,
+      content: (
+        <MissionEditorDrawer campaignId="c1" mission={m} onSave={onSave} />
+      ),
+    });
+  }, [open, m, onSave]);
+  return null;
+}
+
 function openDrawer(
   m: CampaignMission,
   onSave: (mission: CampaignMission) => Promise<void> = async () => {},
   strict = false,
 ) {
-  function Opener() {
-    const { open } = useDrawer();
-    useEffect(() => {
-      open({
-        title: `Edit mission: ${m.title}`,
-        content: (
-          <MissionEditorDrawer campaignId="c1" mission={m} onSave={onSave} />
-        ),
-      });
-    }, [open]);
-    return null;
-  }
-
   const tree = (
     <DrawerProvider>
-      <Opener />
+      <Opener m={m} onSave={onSave} />
       <DrawerHost />
     </DrawerProvider>
   );

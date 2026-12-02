@@ -1,32 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type LegoProject, newProject } from "./model";
-import type { LoadedPack } from "./pack";
 import type { LegoShape } from "./shapes";
 import { wedgeAnchors, wedgeNumbers, withWedgeNumber } from "./wedgeShape";
-
-const SWATCHES = ["green", "tan"].map((id) => ({
-  id,
-  uv: { min: [0, 0] as [number, number], max: [0.1, 0.1] as [number, number] },
-  tile: 1.56,
-}));
-
-function pack(swatches = SWATCHES): Pick<LoadedPack, "manifest" | "byId"> {
-  return {
-    manifest: { swatches } as LoadedPack["manifest"],
-    byId: new Map(),
-  };
-}
-
-function unit(): LegoProject {
-  return newProject({
-    id: "p",
-    rootPieceId: "root",
-    name: "u",
-    packId: "lego",
-    packVersion: "1",
-    now: "2026-10-17T00:00:00Z",
-  });
-}
 
 const ramp: LegoShape = {
   kind: "wedge",

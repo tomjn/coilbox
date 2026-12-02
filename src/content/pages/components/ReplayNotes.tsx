@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { Eye, X } from "lucide-react";
 import { useState } from "react";

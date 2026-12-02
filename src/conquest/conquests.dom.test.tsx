@@ -24,15 +24,31 @@ beforeEach(() => {
   hoisted.discardUnits.mockReset().mockResolvedValue(undefined);
 });
 
+function Probe({
+  useState,
+  onApi,
+}: {
+  useState: typeof import("./conquests").useConquestState;
+  onApi: (
+    api: ReturnType<typeof import("./conquests").useConquestState>,
+  ) => void;
+}) {
+  onApi(useState());
+  return null;
+}
+
 async function load() {
   vi.resetModules();
   const mod = await import("./conquests");
   let api: ReturnType<typeof mod.useConquestState>;
-  function Probe() {
-    api = mod.useConquestState();
-    return null;
-  }
-  render(<Probe />);
+  render(
+    <Probe
+      useState={mod.useConquestState}
+      onApi={(a) => {
+        api = a;
+      }}
+    />,
+  );
   return () => api;
 }
 

@@ -15,7 +15,7 @@ tauri-plugin = { version = "2", features = ["build"] }
 tauri = { version = "2" }
 serde = { workspace = true }
 serde_json = { workspace = true, features = ["raw_value"] }
-picoframe-core = "0.0.4"
+picoframe-core = "0.6.0"
 coilbox-portable = { path = "../coilbox-portable" }
 coilbox-proc = { path = "../coilbox-proc" }
 coilbox-ui-error = { path = "../coilbox-ui-error" }
@@ -33,4 +33,4 @@ windows-sys = { version = "0.61", features = [
 ] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-x11rb = "0.13"
+x11rb = "0.14"

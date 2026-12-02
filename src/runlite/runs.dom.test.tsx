@@ -67,16 +67,19 @@ const goodMeta = JSON.stringify({
 });
 
 /** Fresh modules per test, since the stores live at module level. */
+let runs: typeof import("./runs");
+let runsApi: ReturnType<typeof runs.useRuns>;
+let metaApi: ReturnType<typeof runs.useRunMeta>;
+
+function Probe() {
+  runsApi = runs.useRuns();
+  metaApi = runs.useRunMeta();
+  return null;
+}
+
 async function load() {
   vi.resetModules();
-  const runs = await import("./runs");
-  let runsApi: ReturnType<typeof runs.useRuns>;
-  let metaApi: ReturnType<typeof runs.useRunMeta>;
-  function Probe() {
-    runsApi = runs.useRuns();
-    metaApi = runs.useRunMeta();
-    return null;
-  }
+  runs = await import("./runs");
   render(<Probe />);
   return {
     runsApi: () => runsApi,
