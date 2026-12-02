@@ -33,7 +33,8 @@
 #
 #   COILBOX_SPRING_HEADLESS  the binary, as for scripts/mission-headless.sh.
 #   COILBOX_SPRING_DATA      where games/ and maps/ are. Default ~/.spring.
-#   COILBOX_LOGGER_SF        Splinter Faction's archive under games/.
+#   COILBOX_LOGGER_SF        Splinter Faction's archive under games/. Default is
+#                            the newest SplinterFaction_<version>.sdz installed.
 #   COILBOX_LOGGER_MF        Metal Factions' archive under games/.
 #   COILBOX_LOGGER_MAP       the map's archive under maps/.
 #   UNITSYNC_WORKER          the unitsync worker. Default
@@ -49,7 +50,14 @@ DATA_DIR="${COILBOX_SPRING_DATA:-$HOME/.spring}"
 # The engine and the base content to run it on, shared with every harness.
 . "$ROOT/scripts/mission-engine.sh"
 
-SF_ARCHIVE="${COILBOX_LOGGER_SF:-SplinterFaction_0.1.96.sdz}"
+SF_ARCHIVE="${COILBOX_LOGGER_SF:-}"
+if [ -z "$SF_ARCHIVE" ]; then
+  SF_ARCHIVE="$(ls "$DATA_DIR"/games/ 2>/dev/null | grep -E '^SplinterFaction_[0-9.]+\.sdz$' | sort -V | tail -n 1 || true)"
+  if [ -z "$SF_ARCHIVE" ]; then
+    echo "no SplinterFaction_<version>.sdz in $DATA_DIR/games, and COILBOX_LOGGER_SF is not set" >&2
+    exit 2
+  fi
+fi
 MF_ARCHIVE="${COILBOX_LOGGER_MF:-metal_factions-v2.58.sdz}"
 MAP_ARCHIVE="${COILBOX_LOGGER_MAP:-Tumult.sd7}"
 for needed in "games/$SF_ARCHIVE" "games/$MF_ARCHIVE" "maps/$MAP_ARCHIVE"; do
