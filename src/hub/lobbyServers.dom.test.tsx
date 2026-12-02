@@ -42,8 +42,19 @@ function hubServer(name: string): HubLobbyServer {
   return {
     slug: "example",
     name,
+    description: null,
+    page: null,
     icon: ICON,
-    addresses: [{ host: "lobby.example.org", port: 8200 }],
+    addresses: [
+      {
+        host: "lobby.example.org",
+        port: 8200,
+        protocol: "tasserver",
+        tls: null,
+        selfSigned: false,
+      },
+    ],
+    games: [],
   };
 }
 

@@ -622,9 +622,68 @@ describe("readLobbyServersBody", () => {
         {
           slug: "bar",
           name: "Beyond All Reason",
+          description: null,
+          page: null,
           icon: BAR.icon,
-          addresses: [{ host: "server4.beyondallreason.info", port: 8200 }],
+          addresses: [
+            {
+              host: "server4.beyondallreason.info",
+              port: 8200,
+              protocol: "tasserver",
+              tls: null,
+              selfSigned: false,
+            },
+          ],
+          games: [],
         },
+      ],
+    });
+  });
+
+  it("reads the description, page, games and each address's TLS settings", () => {
+    const result = readLobbyServersBody(
+      envelope([
+        {
+          ...BAR,
+          description: "A server.",
+          page: "https://hub.coilbox.org/servers/bar",
+          addresses: [
+            {
+              host: "a.example",
+              port: 443,
+              protocol: "tachyon",
+              tls: "direct",
+              self_signed: false,
+            },
+            {
+              host: "a.example",
+              port: 8200,
+              protocol: null,
+              tls: "stls",
+              self_signed: true,
+            },
+            { host: "b.example", port: 1, tls: "bogus" },
+          ],
+          games: [
+            { name: "Beyond All Reason", shortname: "byar" },
+            { name: "Unknown game", shortname: null },
+            { shortname: "x" },
+            null,
+          ],
+        },
+      ]),
+    );
+    expect(result.ok && result.value[0]).toMatchObject({
+      description: "A server.",
+      page: "https://hub.coilbox.org/servers/bar",
+      addresses: [
+        { port: 443, protocol: "tachyon", tls: "direct", selfSigned: false },
+        { port: 8200, protocol: null, tls: "stls", selfSigned: true },
+        { port: 1, protocol: null, tls: null, selfSigned: false },
+      ],
+      games: [
+        { name: "Beyond All Reason", shortname: "byar" },
+        { name: "Unknown game", shortname: null },
       ],
     });
   });

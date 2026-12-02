@@ -14,8 +14,17 @@ function hubServer(
   return {
     slug: name.toLowerCase(),
     name,
+    description: null,
+    page: null,
     icon,
-    addresses: addresses.map(([host, port]) => ({ host, port })),
+    addresses: addresses.map(([host, port]) => ({
+      host,
+      port,
+      protocol: "tasserver",
+      tls: null,
+      selfSigned: false,
+    })),
+    games: [],
   };
 }
 

@@ -547,23 +547,48 @@ export function fetchHubGames(
   return getJson(hubGamesUrl(base), readGamesBody, signal);
 }
 
+/** How the hub says a lobby address starts TLS. Null when nobody has set it. */
+export type HubLobbyTls = "none" | "stls" | "direct";
+
 /** One place to connect to a lobby server the hub lists. */
 export interface HubLobbyAddress {
   /** Lower case, with no trailing dot. */
   host: string;
   port: number;
+  /**
+   * `tasserver`, `tachyon` or `zerok`, or null when nobody has set it. Any other
+   * word is kept as sent, so a protocol Coilbox does not speak is not mistaken
+   * for one it does.
+   */
+  protocol: string | null;
+  /** Null when nobody has set it. */
+  tls: HubLobbyTls | null;
+  /** The certificate is self-signed, which is `allowSelfSigned` on a server. */
+  selfSigned: boolean;
+}
+
+/** A game the hub's replays show on a lobby server. */
+export interface HubLobbyGame {
+  name: string;
+  /** Null when the hub shows no game by that name. */
+  shortname: string | null;
 }
 
 /**
- * A lobby server as `GET /api/v1/lobby-servers` lists it (issue #5581). Only the
- * fields coilbox reads are typed. `icon` is a full address on the hub, which the
- * caller still checks with `hubIconUrl` before fetching it.
+ * A lobby server as `GET /api/v1/lobby-servers` lists it (issues #5581 and
+ * #5582). Only the fields coilbox reads are typed. `icon` is a full address on
+ * the hub, which the caller still checks with `hubIconUrl` before fetching it,
+ * and `page` is one the caller checks with `isHubOrigin` before opening it.
  */
 export interface HubLobbyServer {
   slug: string;
   name: string;
+  description: string | null;
+  /** The server's page on the hub. */
+  page: string | null;
   icon: string | null;
   addresses: HubLobbyAddress[];
+  games: HubLobbyGame[];
 }
 
 /** Build the lobby servers listing URL. */
@@ -591,17 +616,47 @@ export function readLobbyServersBody(
   const value: HubLobbyServer[] = [];
   for (const entry of servers) {
     if (typeof entry !== "object" || entry === null) continue;
-    const { slug, name, icon, addresses } = entry as Record<string, unknown>;
+    const { slug, name, description, page, icon, addresses, games } =
+      entry as Record<string, unknown>;
     if (typeof slug !== "string" || typeof name !== "string") continue;
     value.push({
       slug,
       name,
+      description: typeof description === "string" ? description : null,
+      page: typeof page === "string" ? page : null,
       icon: typeof icon === "string" ? icon : null,
       addresses: Array.isArray(addresses)
         ? addresses.flatMap((a): HubLobbyAddress[] => {
-            const { host, port } = (a ?? {}) as Record<string, unknown>;
-            return typeof host === "string" && typeof port === "number"
-              ? [{ host, port }]
+            const { host, port, protocol, tls, self_signed } = (a ??
+              {}) as Record<string, unknown>;
+            if (typeof host !== "string" || typeof port !== "number") return [];
+            return [
+              {
+                host,
+                port,
+                protocol: typeof protocol === "string" ? protocol : null,
+                tls:
+                  tls === "none" || tls === "stls" || tls === "direct"
+                    ? tls
+                    : null,
+                selfSigned: self_signed === true,
+              },
+            ];
+          })
+        : [],
+      games: Array.isArray(games)
+        ? games.flatMap((g): HubLobbyGame[] => {
+            const { name: gameName, shortname } = (g ?? {}) as Record<
+              string,
+              unknown
+            >;
+            return typeof gameName === "string"
+              ? [
+                  {
+                    name: gameName,
+                    shortname: typeof shortname === "string" ? shortname : null,
+                  },
+                ]
               : [];
           })
         : [],
