@@ -267,18 +267,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
-name = "attohttpc"
-version = "0.30.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "16e2cdb6d5ed835199484bb92bb8b3edd526effe995c61732580439c1a67e2e9"
-dependencies = [
- "base64 0.22.1",
- "http",
- "log",
- "url",
-]
-
-[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -667,11 +655,11 @@ dependencies = [
 name = "coilbox"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-webview2",
- "minisign-verify 0.2.5",
+ "minisign-verify",
  "picoframe-core",
  "reqwest 0.12.28",
  "serde",
@@ -775,8 +763,8 @@ dependencies = [
 name = "coilbox-lobby-protocol"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
- "md-5",
+ "base64 0.23.1",
+ "md-5 0.11.0",
  "serde",
  "serde_json",
 ]
@@ -802,8 +790,8 @@ dependencies = [
 name = "coilbox-oauth"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
- "getrandom 0.3.4",
+ "base64 0.23.1",
+ "getrandom 0.4.3",
  "reqwest 0.12.28",
  "serde_json",
  "sha2",
@@ -892,7 +880,7 @@ version = "0.0.0"
 name = "coilbox-texture"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "ddsfile",
  "image 0.25.10",
  "texpresso",
@@ -951,7 +939,7 @@ dependencies = [
 name = "coilbox-unitsync-worker"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "coilbox-3do",
  "coilbox-3do-convert",
  "coilbox-assets",
@@ -964,7 +952,7 @@ dependencies = [
  "coilbox-texture",
  "coilbox-thumb-cache",
  "image 0.25.10",
- "libloading 0.8.9",
+ "libloading",
  "mlua",
  "regex",
  "serde",
@@ -1855,9 +1843,9 @@ dependencies = [
 
 [[package]]
 name = "full_moon"
-version = "2.2.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a083d6f598bbe9d70e694f2a5cf78f0354678a8c13528da2df6467b089586404"
+checksum = "e93b034e105ab618e1834ee44b734e4012c66e687d673b6754a2d676b38b6ac3"
 dependencies = [
  "bytecount",
  "cfg-if",
@@ -2663,11 +2651,10 @@ dependencies = [
 
 [[package]]
 name = "igd-next"
-version = "0.17.1"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "de7238d487a9aff61f81b5ab41c0a841532a115a398b5fa92a2fadd0885e2581"
+checksum = "c71312255fdc5364bff7eec0adf68146bc4e72aba85075261af40d234c11be99"
 dependencies = [
- "attohttpc",
  "bytes",
  "futures",
  "http",
@@ -2676,8 +2663,10 @@ dependencies = [
  "hyper-util",
  "log",
  "rand 0.10.4",
+ "thiserror 2.0.21",
  "tokio",
  "url",
+ "xml-rs",
  "xmltree",
 ]
 
@@ -3152,7 +3141,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b76d3d67eb285f611b14654cd097f52eb7e83acc2b59913147f8ac695b61149"
 dependencies = [
  "gtk-sys",
- "libloading 0.9.1",
+ "libloading",
 ]
 
 [[package]]
@@ -3175,16 +3164,6 @@ checksum = "328c4789d42200f1eeec05bd86c9c13c7f091d2ba9a6ea35acdf51f31bc0f043"
 dependencies = [
  "cc",
  "pkg-config",
-]
-
-[[package]]
-name = "libloading"
-version = "0.8.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
-dependencies = [
- "cfg-if",
- "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -3282,9 +3261,9 @@ dependencies = [
 
 [[package]]
 name = "lzma-rust2"
-version = "0.19.0"
+version = "0.25.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c1bf3331fb5cf60f2ef15b63361f6cc39492a5d94c096053c395515e17d147f"
+checksum = "ef1d73c59a56771343712b22ea5615092c612c16ba291c0979e3105dfeec4890"
 
 [[package]]
 name = "mac-addr"
@@ -3325,6 +3304,16 @@ checksum = "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
 dependencies = [
  "cfg-if",
  "digest 0.10.7",
+]
+
+[[package]]
+name = "md-5"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"
+dependencies = [
+ "cfg-if",
+ "digest 0.11.3",
 ]
 
 [[package]]
@@ -3381,12 +3370,6 @@ dependencies = [
  "mime",
  "unicase",
 ]
-
-[[package]]
-name = "minisign-verify"
-version = "0.2.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22f9645cb765ea72b8111f36c522475d2daa0d22c957a9826437e97534bc4e9e"
 
 [[package]]
 name = "minisign-verify"
@@ -3544,9 +3527,9 @@ dependencies = [
 
 [[package]]
 name = "netdev"
-version = "0.46.3"
+version = "0.47.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3c52c2584961c68f5a6e3356797344061f818c93b8acc9cd6d7e284795e563e"
+checksum = "98a4d13f8061600697d721c5fd45262aba533a7d4a7670e7c64fd02d68e4a9fb"
 dependencies = [
  "block2",
  "dispatch2",
@@ -5262,9 +5245,9 @@ dependencies = [
 
 [[package]]
 name = "sevenz-rust2"
-version = "0.21.6"
+version = "0.25.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b7e6633e9d494e3b8e69b6e806cd76fb19e5d60b7aedcf35ac051e78c4f0c27c"
+checksum = "e5e465701779cbc6d0d10cf907f175035cfdd50b8d3cb628d7f1f435ef02972f"
 dependencies = [
  "aes",
  "bzip2",
@@ -5495,7 +5478,7 @@ dependencies = [
  "base64 0.22.1",
  "crc",
  "lazy_static",
- "md-5",
+ "md-5 0.10.6",
  "rand 0.9.5",
  "ring",
  "subtle",
@@ -5924,7 +5907,7 @@ dependencies = [
 name = "tauri-plugin-coilbox-content"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "coilbox-3do-convert",
  "coilbox-gamebackup",
  "coilbox-portable",
@@ -6017,7 +6000,7 @@ dependencies = [
 name = "tauri-plugin-coilbox-lego"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "coilbox-3do",
  "coilbox-3do-convert",
  "coilbox-assimp",
@@ -6076,7 +6059,7 @@ dependencies = [
 name = "tauri-plugin-coilbox-multiplayer"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "coilbox-lobby-protocol",
  "coilbox-oauth",
  "coilbox-portable",
@@ -6128,7 +6111,7 @@ dependencies = [
 name = "tauri-plugin-coilbox-profile"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "coilbox-portable",
  "objc2",
  "objc2-app-kit",
@@ -6157,7 +6140,7 @@ dependencies = [
 name = "tauri-plugin-coilbox-scenario"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "coilbox-portable",
  "coilbox-springlua",
  "flate2",
@@ -6189,7 +6172,7 @@ dependencies = [
 name = "tauri-plugin-coilbox-unitsync"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-springlua",
@@ -6207,7 +6190,7 @@ dependencies = [
 name = "tauri-plugin-coilbox-workshop"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "coilbox-gamebackup",
  "coilbox-portable",
  "coilbox-springlua",
@@ -6413,7 +6396,7 @@ dependencies = [
  "infer",
  "libc",
  "log",
- "minisign-verify 0.3.0",
+ "minisign-verify",
  "osakit",
  "percent-encoding",
  "reqwest 0.13.5",
@@ -6950,7 +6933,7 @@ dependencies = [
  "base64 0.22.1",
  "futures",
  "log",
- "md-5",
+ "md-5 0.10.6",
  "portable-atomic",
  "precis-profiles",
  "rand 0.9.5",

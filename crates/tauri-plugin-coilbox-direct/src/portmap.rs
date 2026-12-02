@@ -406,12 +406,10 @@ pub async fn open(wanted: &[PortRequest]) -> Result<Open, Refused> {
     // and NAT-PMP wants that address. A network with UPnP switched off pays
     // `SSDP_TIMEOUT` for the answer "nothing there", once, when a host ticks a
     // box.
-    let gateway = search_gateway(SearchOptions {
-        timeout: Some(SSDP_TIMEOUT),
-        single_search_timeout: Some(SSDP_TIMEOUT),
-        ..SearchOptions::default()
-    })
-    .await;
+    let mut options = SearchOptions::default();
+    options.timeout = Some(SSDP_TIMEOUT);
+    options.single_search_timeout = Some(SSDP_TIMEOUT);
+    let gateway = search_gateway(options).await;
     let discovered = match &gateway {
         Ok(found) => match found.addr.ip() {
             IpAddr::V4(v4) => Some(v4),

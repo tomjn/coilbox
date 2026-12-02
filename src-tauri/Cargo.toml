@@ -48,7 +48,7 @@ serde = { workspace = true }
 # minisign-verify and base64 are the same pair the updater plugin verifies its own
 # artifacts with, and both are already in the tree through it.
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
-minisign-verify = "0.2"
+minisign-verify = "0.3"
 base64 = { workspace = true }
 zip = { workspace = true }
 # Dev-only AI-agent bridge: runs an MCP socket server so agents can screenshot/

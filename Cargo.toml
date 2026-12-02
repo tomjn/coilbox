@@ -98,7 +98,7 @@ tempfile = "3"
 
 # One codec for the tokens, hashes and other binary-to-text values that cross a
 # protocol or config boundary, shared by 9 crates instead of copied into each.
-base64 = "0.22"
+base64 = "0.23"
 
 # The .sdz/.zip reader content, mapconv and scenario all use, pinned once
 # instead of three times.
@@ -106,7 +106,7 @@ zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 
 # The .sd7/7z reader downloads, mapconv and scenario all use, pinned once
 # instead of three times.
-sevenz-rust2 = "0.21.1"
+sevenz-rust2 = "0.25.0"
 
 # The decoder/encoder backend shared by six crates. Each enables a different
 # subset of formats for its own reason (see the comment at each call site), so

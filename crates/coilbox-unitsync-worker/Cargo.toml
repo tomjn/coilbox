@@ -18,7 +18,7 @@ crate-type = ["cdylib"]
 [dependencies]
 # Runtime dlopen of the engine's libunitsync.* (NOT a link-time dependency — the
 # library lives in the user's engine install, not in our build).
-libloading = "0.8"
+libloading = "0.9"
 serde = { workspace = true }
 serde_json = { workspace = true }
 # Reads a map's `.smf` and `mapinfo.lua` straight out of a `.sd7`, stopping
