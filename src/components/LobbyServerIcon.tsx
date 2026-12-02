@@ -1,5 +1,5 @@
 import { cn } from "@picoframe/frame";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useCachedImage } from "@/content/branding";
 
 /**
@@ -8,18 +8,20 @@ import { useCachedImage } from "@/content/branding";
  * pictures are, so it also shows offline. It is decoration, since the name is
  * always next to it, so it has no alt text. It draws nothing when there is no
  * address, while the picture loads, when the proxy cannot fetch it, and when the
- * webview cannot decode what came back.
+ * webview cannot decode what came back, or draws `fallback` in those cases.
  */
 export function LobbyServerIcon({
   url,
   className,
+  fallback = null,
 }: {
   url: string | null | undefined;
   className?: string;
+  fallback?: ReactNode;
 }) {
   const src = useCachedImage(url ? [url] : undefined);
   const [failed, setFailed] = useState<string | null>(null);
-  if (!src || failed === src) return null;
+  if (!src || failed === src) return fallback;
   return (
     <img
       src={src}

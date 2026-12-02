@@ -176,6 +176,10 @@ export function BattleMembersTable({
   // the founder. `self` marks our own row, so the roster already names us.
   const me = rows.find((r) => r.self)?.name;
   const ownsABot = rows.some((r) => r.kind === "bot" && r.owner === me);
+  // The bots "Clear AIs" removes: every one when we host, else our own.
+  const removableBots = rows.filter(
+    (r) => r.kind === "bot" && (selfHost || r.owner === me),
+  );
   // Another human's row has a menu whoever is looking, for the friend, follow
   // and ignore entries every player list offers.
   const playerActions = usePlayerActions(serverKey);
@@ -593,24 +597,41 @@ export function BattleMembersTable({
         </div>
       )}
 
-      {(canAddBot || botsRefused) && (
+      {(canAddBot || botsRefused || removableBots.length > 0) && (
         <div className="flex shrink-0 items-center gap-2 border-t border-border/40 bg-card p-2">
-          <span className="text-xs font-medium text-muted-foreground">
-            <Trans>Add AI</Trans>
-          </span>
-          {canAddBot ? (
-            addAiControls
-          ) : (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="inline-flex items-center gap-2">
-                    {addAiControls}
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>{botsRefused}</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+          {(canAddBot || botsRefused) && (
+            <>
+              <span className="text-xs font-medium text-muted-foreground">
+                <Trans>Add AI</Trans>
+              </span>
+              {canAddBot ? (
+                addAiControls
+              ) : (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex items-center gap-2">
+                        {addAiControls}
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>{botsRefused}</TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+            </>
+          )}
+          {removableBots.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="ml-auto"
+              onClick={() => {
+                for (const bot of removableBots)
+                  hostControls.removeBot(bot.name);
+              }}
+            >
+              <Trans>Clear AIs</Trans>
+            </Button>
           )}
         </div>
       )}

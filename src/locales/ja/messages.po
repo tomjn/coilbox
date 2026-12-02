@@ -16519,6 +16519,7 @@ msgstr "{label} をクリア"
 msgid "Clear {lowerLabel}"
 msgstr "{lowerLabel} をクリア"
 
+#: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
 msgid "Clear AIs"

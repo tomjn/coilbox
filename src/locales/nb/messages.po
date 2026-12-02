@@ -16522,6 +16522,7 @@ msgstr "Tøm {label}"
 msgid "Clear {lowerLabel}"
 msgstr "Tøm {lowerLabel}"
 
+#: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
 msgid "Clear AIs"

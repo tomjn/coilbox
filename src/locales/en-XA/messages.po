@@ -13502,6 +13502,7 @@ msgstr ""
 msgid "Clear {lowerLabel}"
 msgstr ""
 
+#: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 msgid "Clear AIs"
 msgstr ""
