@@ -75,6 +75,18 @@ describe("chooseHubAddress", () => {
     expect(chooseHubAddress(hubServer([plain, unset]))).toBe(plain);
   });
 
+  it("skips a host or port the custom server form would refuse", () => {
+    const good = address({ host: "ok.example.org", port: 8201 });
+    const bad = [
+      address({ port: 0 }),
+      address({ port: 65536 }),
+      address({ port: 8200.5 }),
+      address({ host: "not a host" }),
+    ];
+    expect(chooseHubAddress(hubServer([...bad, good]))).toBe(good);
+    expect(chooseHubAddress(hubServer(bad))).toBeNull();
+  });
+
   it("gives null for a server with no address", () => {
     expect(chooseHubAddress(hubServer([]))).toBeNull();
   });

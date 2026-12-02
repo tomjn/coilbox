@@ -662,7 +662,8 @@ describe("readLobbyServersBody", () => {
               tls: "stls",
               self_signed: true,
             },
-            { host: "b.example", port: 1, tls: "bogus" },
+            { host: "b.example", port: 1 },
+            { host: "c.example", port: 2, tls: "bogus" },
           ],
           games: [
             { name: "Beyond All Reason", shortname: "byar" },

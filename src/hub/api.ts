@@ -630,15 +630,22 @@ export function readLobbyServersBody(
             const { host, port, protocol, tls, self_signed } = (a ??
               {}) as Record<string, unknown>;
             if (typeof host !== "string" || typeof port !== "number") return [];
+            // A TLS mode Coilbox does not know is not plain, so the address is
+            // dropped rather than read as one.
+            if (
+              tls != null &&
+              tls !== "none" &&
+              tls !== "stls" &&
+              tls !== "direct"
+            ) {
+              return [];
+            }
             return [
               {
                 host,
                 port,
                 protocol: typeof protocol === "string" ? protocol : null,
-                tls:
-                  tls === "none" || tls === "stls" || tls === "direct"
-                    ? tls
-                    : null,
+                tls: tls ?? null,
                 selfSigned: self_signed === true,
               },
             ];

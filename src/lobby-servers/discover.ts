@@ -1,5 +1,6 @@
 import type { HubLobbyAddress, HubLobbyServer } from "../hub/api";
 import { matchHubLobbyServer } from "../hub/lobbyServers";
+import { normaliseHostPort } from "./address";
 import { BUILTIN_SERVERS, type LobbyServer } from "./config";
 
 /*
@@ -27,7 +28,8 @@ function protocolOf(address: HubLobbyAddress): string | null {
 /**
  * The address to add a hub server by. Pure.
  *
- * Addresses for a protocol Coilbox does not speak are skipped. Of the rest, the
+ * Addresses for a protocol Coilbox does not speak, or with a host or port that is
+ * not an address, are skipped. Of the rest, the
  * protocol it supports best comes first, then one with its protocol stated over
  * one with none, then one that does not need a self-signed certificate (a new
  * server accepts none until #5584), then an encrypted one over a plain one. A tie
@@ -38,7 +40,9 @@ export function chooseHubAddress(
 ): HubLobbyAddress | null {
   const usable = server.addresses.flatMap((address) => {
     const protocol = protocolOf(address);
-    return protocol ? [{ address, protocol }] : [];
+    // A host or port the custom server form would refuse is not offered.
+    if (!protocol || !normaliseHostPort(address.host, address.port)) return [];
+    return [{ address, protocol }];
   });
   const key = ({ address, protocol }: (typeof usable)[number]): number[] => [
     PROTOCOL_ORDER.indexOf(protocol),
