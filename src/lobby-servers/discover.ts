@@ -25,14 +25,17 @@ function protocolOf(address: HubLobbyAddress): string | null {
   return PROTOCOL_ORDER.includes(protocol) ? protocol : null;
 }
 
+const usesTls = (address: HubLobbyAddress) =>
+  address.tls === "stls" || address.tls === "direct";
+
 /**
  * The address to add a hub server by. Pure.
  *
  * Addresses for a protocol Coilbox does not speak, or with a host or port that is
  * not an address, are skipped. Of the rest, the
  * protocol it supports best comes first, then one with its protocol stated over
- * one with none, then one that does not need a self-signed certificate (a new
- * server accepts none until #5584), then an encrypted one over a plain one. A tie
+ * one with none, then one that does not need a self-signed certificate (the
+ * player is asked before a new server accepts one, #5584), then an encrypted one over a plain one. A tie
  * goes to the one the hub lists first. Null when nothing is left.
  */
 export function chooseHubAddress(
@@ -48,7 +51,7 @@ export function chooseHubAddress(
     PROTOCOL_ORDER.indexOf(protocol),
     address.protocol === null ? 1 : 0,
     address.selfSigned ? 1 : 0,
-    address.tls === "stls" || address.tls === "direct" ? 0 : 1,
+    usesTls(address) ? 0 : 1,
   ];
   const sorted = [...usable].sort((a, b) => {
     const [ka, kb] = [key(a), key(b)];
@@ -61,12 +64,24 @@ export function chooseHubAddress(
 }
 
 /**
+ * Whether adding this hub server by {@link chooseHubAddress} means accepting a
+ * self-signed certificate. A plain address has no certificate to accept. Pure.
+ */
+export function hubServerNeedsSelfSigned(
+  server: Pick<HubLobbyServer, "addresses">,
+): boolean {
+  const address = chooseHubAddress(server);
+  return address?.selfSigned === true && usesTls(address);
+}
+
+/**
  * A hub server as a custom server, connecting by {@link chooseHubAddress}, or
  * null when it has no address Coilbox can use. Pure.
  *
  * An address with no `tls` is plain, which is what a new custom server starts
- * as. `allowSelfSigned` is always false for now, even for an address the hub
- * marks self-signed.
+ * as. `allowSelfSigned` is false, even for an address the hub marks self-signed.
+ * The caller sets it after asking the player, when
+ * {@link hubServerNeedsSelfSigned} says to.
  */
 export function hubServerToLobbyServer(
   server: HubLobbyServer,
@@ -75,7 +90,7 @@ export function hubServerToLobbyServer(
   const address = chooseHubAddress(server);
   if (!address) return null;
   const protocol = protocolOf(address);
-  const tls = address.tls === "stls" || address.tls === "direct";
+  const tls = usesTls(address);
   const added: LobbyServer = {
     id,
     name: server.name.trim() || address.host,
