@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
+import { Server } from "lucide-react";
 import {
   type MutableRefObject,
   type ReactNode,
@@ -10,6 +11,7 @@ import {
   useState,
 } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { LobbyServerIcon } from "@/components/LobbyServerIcon";
 import type { SkirmishDraft } from "@/play/drafts";
 import { useScanTargetSelection } from "../../content/config";
 import {
@@ -85,6 +87,7 @@ import { isOaBattle } from "../oaHost";
 import { forgetOaPassword, holdOaHostPassword } from "../oaPassword";
 import { protocolForKey, relayHostingAvailable } from "../protocol";
 import { newScriptPassword } from "../scriptPassword";
+import { useServerLookForKey } from "../serverLook";
 import {
   initialMirror,
   liveRoomKey,
@@ -160,6 +163,7 @@ function ServerBattles({
   const connection = useConnection(serverKey);
   const mirror = connection?.mirror ?? initialMirror;
   const servers = useProtocolServers();
+  const serverLook = useServerLookForKey();
   const protocol = protocolForKey(serverKey, servers);
   const directRoom = connection?.direct ?? false;
   const all = useMemo(
@@ -382,6 +386,7 @@ function ServerBattles({
   const shownCount = shown.length;
   const username = usernameFromKey(serverKey);
   const serverName = serverNameFor(serverKey, servers);
+  const serverIconUrl = serverLook(serverKey, servers).iconUrl;
   const countLabel =
     shownCount === totalCount
       ? t`(${totalCount})`
@@ -425,7 +430,12 @@ function ServerBattles({
     return (
       <section className="border-b border-border">
         <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <LobbyServerIcon
+              url={serverIconUrl}
+              className="size-3.5"
+              fallback={<Server aria-hidden className="size-3.5 shrink-0" />}
+            />
             <Trans>
               {username} on {serverName}
             </Trans>
