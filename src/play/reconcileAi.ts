@@ -1,6 +1,6 @@
 import { type AiSubstitution, reconcileAi } from "@/conquest/ai";
 import type { SkirmishAi } from "@/content/bindings";
-import type { Participant } from "./participants";
+import { aiPatch, type Participant } from "./participants";
 
 /**
  * Reconcile every AI slot in a roster against a target game version's actual AI
@@ -48,24 +48,30 @@ export function reconcileParticipantAis(
     return { participants, substitutions, unresolvedCount, changed };
   }
 
-  const next = participants.map((p) => {
-    if (p.kind !== "ai" || !p.ai) return p;
+  // Built a row at a time so a renamed bot sees the names given before it.
+  const next = [...participants];
+  next.forEach((p, i) => {
+    if (p.kind !== "ai" || !p.ai) return;
     const outcome = reconcileAi(p.ai, ais);
-    if (outcome.status === "kept") return p;
+    if (outcome.status === "kept") return;
     if (outcome.status === "unresolved" || !outcome.ai) {
       unresolvedCount++;
-      return p;
+      return;
     }
     // status === "substituted": the desired AI isn't in this game's list.
     changed = true;
     substitutions.push({ from: p.ai.shortName, to: outcome.ai.shortName });
-    return {
+    next[i] = {
       ...p,
-      ai: {
-        kind: outcome.ai.kind,
-        shortName: outcome.ai.shortName,
-        name: outcome.ai.name,
-      },
+      ...aiPatch(
+        p,
+        {
+          kind: outcome.ai.kind,
+          shortName: outcome.ai.shortName,
+          name: outcome.ai.name,
+        },
+        next,
+      ),
     };
   });
 

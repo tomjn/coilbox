@@ -2,7 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg, select, t } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { AlertTriangle, Dices, X } from "lucide-react";
+import { AlertTriangle, Bot as BotIcon, Dices, X } from "lucide-react";
 import { Link } from "react-router";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +40,7 @@ import {
 } from "@/play/gameAi";
 import {
   aiByline,
+  aiPatch,
   effectiveTeams,
   gameRandomSide,
   hexToRgb,
@@ -369,73 +370,88 @@ export function ParticipantsTable({
                       </div>
                     ) : (
                       <div className="min-w-0 flex-1 leading-tight">
-                        <Select
-                          value={p.ai ? aiValue(p.ai) : ""}
-                          disabled={disabled}
-                          onValueChange={(v) => {
-                            const [kind, shortName] = v.split(/:(.*)/s);
-                            const found = ais.find(
-                              (a) =>
-                                a.kind === kind && a.shortName === shortName,
-                            );
-                            onUpdate(p.id, {
-                              ai: {
-                                kind: kind as "native" | "lua",
-                                shortName,
-                                name: found?.name,
-                              },
-                            });
-                          }}
-                        >
-                          <SelectTrigger
-                            size="sm"
-                            className="w-full"
-                            aria-invalid={!p.ai}
+                        {/* The name the game shows for this bot, beside its
+                            picker as a multiplayer room shows it. */}
+                        <div className="flex min-w-0 items-center gap-2">
+                          <div className="flex w-32 shrink-0 items-center gap-1">
+                            <BotIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                            <span className="truncate" title={playerName}>
+                              {playerName}
+                            </span>
+                          </div>
+                          <Select
+                            value={p.ai ? aiValue(p.ai) : ""}
+                            disabled={disabled}
+                            onValueChange={(v) => {
+                              const [kind, shortName] = v.split(/:(.*)/s);
+                              const found = ais.find(
+                                (a) =>
+                                  a.kind === kind && a.shortName === shortName,
+                              );
+                              onUpdate(
+                                p.id,
+                                aiPatch(
+                                  p,
+                                  {
+                                    kind: kind as "native" | "lua",
+                                    shortName,
+                                    name: found?.name,
+                                  },
+                                  participants,
+                                ),
+                              );
+                            }}
                           >
-                            <SelectValue placeholder={t`Pick an AI`} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {nativeAis.length > 0 && (
-                              <SelectGroup>
-                                <SelectLabel>
-                                  <Trans>Engine AIs</Trans>
-                                </SelectLabel>
-                                {nativeAis.map((a) => (
-                                  <SelectItem
-                                    key={aiValue(a)}
-                                    value={aiValue(a)}
-                                    description={aiByline(a)}
-                                    trailing={pipsFor(a)}
-                                  >
-                                    {aiLabel(a)}
-                                  </SelectItem>
-                                ))}
-                              </SelectGroup>
-                            )}
-                            {luaAis.length > 0 && (
-                              <SelectGroup>
-                                <SelectLabel>
-                                  <Trans>Game AIs (Lua)</Trans>
-                                </SelectLabel>
-                                {luaAis.map((a) => (
-                                  <SelectItem
-                                    key={aiValue(a)}
-                                    value={aiValue(a)}
-                                    description={aiByline(a)}
-                                    trailing={pipsFor(a)}
-                                  >
-                                    {aiLabel(a)}
-                                  </SelectItem>
-                                ))}
-                              </SelectGroup>
-                            )}
-                            {ais.length === 0 && (
-                              <div className="px-2 py-1.5 text-xs text-muted-foreground">
-                                <Trans>No AIs found</Trans>
-                              </div>
-                            )}
-                          </SelectContent>
-                        </Select>
+                            <SelectTrigger
+                              size="sm"
+                              className="w-full"
+                              aria-invalid={!p.ai}
+                            >
+                              <SelectValue placeholder={t`Pick an AI`} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {nativeAis.length > 0 && (
+                                <SelectGroup>
+                                  <SelectLabel>
+                                    <Trans>Engine AIs</Trans>
+                                  </SelectLabel>
+                                  {nativeAis.map((a) => (
+                                    <SelectItem
+                                      key={aiValue(a)}
+                                      value={aiValue(a)}
+                                      description={aiByline(a)}
+                                      trailing={pipsFor(a)}
+                                    >
+                                      {aiLabel(a)}
+                                    </SelectItem>
+                                  ))}
+                                </SelectGroup>
+                              )}
+                              {luaAis.length > 0 && (
+                                <SelectGroup>
+                                  <SelectLabel>
+                                    <Trans>Game AIs (Lua)</Trans>
+                                  </SelectLabel>
+                                  {luaAis.map((a) => (
+                                    <SelectItem
+                                      key={aiValue(a)}
+                                      value={aiValue(a)}
+                                      description={aiByline(a)}
+                                      trailing={pipsFor(a)}
+                                    >
+                                      {aiLabel(a)}
+                                    </SelectItem>
+                                  ))}
+                                </SelectGroup>
+                              )}
+                              {ais.length === 0 && (
+                                <div className="px-2 py-1.5 text-xs text-muted-foreground">
+                                  <Trans>No AIs found</Trans>
+                                </div>
+                              )}
+                            </SelectContent>
+                          </Select>
+                        </div>
                         {/* A bonus belongs to the team, which takes it from its
                             first row, so a row sharing a team has none of its
                             own. It sits under the AI picker, not in its own

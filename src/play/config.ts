@@ -31,6 +31,7 @@ export type { Participant, Rgb } from "./participants";
 export {
   aiByline,
   aiKey,
+  aiPatch,
   applyRestrictions,
   defaultAi,
   effectiveTeams,
@@ -38,6 +39,7 @@ export {
   hexToRgb,
   initialParticipants,
   makeAiParticipant,
+  nameNumberedAis,
   PALETTE,
   RANDOM_SIDE,
   resolveAi,

@@ -220,8 +220,83 @@ export function initialParticipants(): Participant[] {
   ];
 }
 
+/** The name an AI's bots are called by: its short name. */
+const aiNameBase = (ai: NonNullable<Participant["ai"]>) =>
+  ai.shortName.trim() || "AI";
+
 /**
- * Build a fresh AI opponent, cycling the colour palette and numbering by count.
+ * A name for a bot playing `ai` that no other row in `participants` has: the
+ * AI's short name, then a number when that is taken (`BARb`, `BARb 2`). The
+ * engine hands this name to the game, which shows it as the player, so two
+ * bots never share one. `selfId` is the row being named, whose own name does
+ * not count as taken.
+ */
+export function aiName(
+  ai: NonNullable<Participant["ai"]>,
+  participants: Participant[],
+  selfId?: string,
+): string {
+  const taken = new Set(
+    participants.filter((p) => p.id !== selfId).map((p) => p.name),
+  );
+  const base = aiNameBase(ai);
+  let name = base;
+  for (let n = 2; taken.has(name); n++) name = `${base} ${n}`;
+  return name;
+}
+
+/** A bot name from before bots were named after their AI. */
+const NUMBERED_AI = /^AI \d+$/;
+
+/**
+ * Whether a bot's name is one Coilbox gave it rather than one from a preset:
+ * a numbered "AI 1", or its current AI's short name with or without a number.
+ * Without the space is how a multiplayer room numbers its bots.
+ */
+function isAutoAiName(p: Participant): boolean {
+  if (NUMBERED_AI.test(p.name)) return true;
+  if (!p.ai) return false;
+  const base = aiNameBase(p.ai);
+  return (
+    p.name.startsWith(base) && /^( ?\d+)?$/.test(p.name.slice(base.length))
+  );
+}
+
+/**
+ * The patch that gives row `p` the AI `ai`, renaming it after that AI when its
+ * name is one Coilbox gave it. A name from a preset is kept.
+ */
+export function aiPatch(
+  p: Participant,
+  ai: NonNullable<Participant["ai"]>,
+  participants: Participant[],
+): Pick<Participant, "ai" | "name"> {
+  return {
+    ai,
+    name: isAutoAiName(p) ? aiName(ai, participants, p.id) : p.name,
+  };
+}
+
+/**
+ * Rename every bot still called "AI 1" and so on that has an AI, after that
+ * AI. Covers drafts and presets saved before bots were named this way, and a
+ * slot the default AI has just filled. Returns the same array reference when
+ * no row needed a new name.
+ */
+export function nameNumberedAis(participants: Participant[]): Participant[] {
+  if (!participants.some((p) => p.ai && NUMBERED_AI.test(p.name)))
+    return participants;
+  const next = [...participants];
+  next.forEach((p, i) => {
+    if (p.ai && NUMBERED_AI.test(p.name))
+      next[i] = { ...p, name: aiName(p.ai, next, p.id) };
+  });
+  return next;
+}
+
+/**
+ * Build a fresh AI opponent, cycling the colour palette. It is named after its
+ * AI, or "AI" and the lowest free number while it has none yet.
  * `defaultSide` defaults to `RANDOM_SIDE` so a newly added bot rolls a faction at
  * launch rather than always taking the game's first side (issue #332).
  */
@@ -230,11 +305,13 @@ export function makeAiParticipant(
   defaultSide: string = RANDOM_SIDE,
   ai?: Participant["ai"],
 ): Participant {
-  const aiCount = existing.filter((p) => p.kind === "ai").length;
+  const taken = new Set(existing.map((p) => p.name));
+  let n = 1;
+  while (taken.has(`AI ${n}`)) n++;
   return {
     id: freshId(new Set(existing.map((p) => p.id))),
     kind: "ai",
-    name: `AI ${aiCount + 1}`,
+    name: ai ? aiName(ai, existing) : `AI ${n}`,
     ai,
     side: defaultSide,
     // Prefer the palette, but skip colours already taken (and never black), then
