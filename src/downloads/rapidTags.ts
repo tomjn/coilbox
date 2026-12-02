@@ -4,6 +4,8 @@ import { dlRepos, dlVersions, type Version } from "./bindings";
 export interface RapidTag {
   md5: string;
   installed: boolean;
+  /** The master that lists the tag's repository, to fetch it from. */
+  masterUrl: string;
 }
 
 /**
@@ -23,13 +25,13 @@ export async function loadRapidTags(
   const wanted = [...new Set(tags)];
   if (wanted.length === 0) return { tags: {}, stale: false };
   let stale = false;
-  const repoUrls = new Map<string, string>();
+  const repos = new Map<string, { url: string; masterUrl: string }>();
   for (const masterUrl of masterUrls) {
     try {
       const listed = await dlRepos({ masterUrl, revalidate });
       stale ||= listed.stale;
       for (const r of listed.repos)
-        if (!repoUrls.has(r.name)) repoUrls.set(r.name, r.url);
+        if (!repos.has(r.name)) repos.set(r.name, { url: r.url, masterUrl });
     } catch {
       // A master that cannot be read cannot vouch for any tag.
     }
@@ -37,8 +39,9 @@ export async function loadRapidTags(
   const out: Record<string, RapidTag> = {};
   const versions = new Map<string, Awaited<ReturnType<typeof dlVersions>>>();
   for (const tag of wanted) {
-    const repoUrl = repoUrls.get(tag.split(":")[0]);
-    if (!repoUrl) continue;
+    const repo = repos.get(tag.split(":")[0]);
+    if (!repo) continue;
+    const repoUrl = repo.url;
     try {
       let read = versions.get(repoUrl);
       if (!read) {
@@ -47,7 +50,12 @@ export async function loadRapidTags(
         versions.set(repoUrl, read);
       }
       const v = read.versions.find((x) => x.tag === tag);
-      if (v) out[tag] = { md5: v.md5, installed: v.installed };
+      if (v)
+        out[tag] = {
+          md5: v.md5,
+          installed: v.installed,
+          masterUrl: repo.masterUrl,
+        };
     } catch {
       // Leave the tag out. The game page reports an unreadable index.
     }
