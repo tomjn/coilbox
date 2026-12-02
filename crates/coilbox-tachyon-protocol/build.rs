@@ -188,7 +188,8 @@ fn write_types(text: &str, out: &PathBuf) {
         .add_root_schema(schema)
         .expect("turn the schema into a type space");
 
-    write_rust(out, &space.to_stream().to_string());
+    let stream = space.to_stream().expect("generate the Rust types");
+    write_rust(out, &stream.to_string());
 }
 
 /// Turns each failed response's `reason` from a closed enum into a plain string,
