@@ -3,7 +3,7 @@ import { buttonVariants, Input } from "@picoframe/frame";
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { useHeldUnitPictures } from "@/hub/assets/useUnitPictures";
+import { useHeldUnitPictureLookup } from "@/hub/assets/useUnitPictures";
 import { renderVariant } from "@/hub/assets/vocabulary";
 import type { UnitDisplay } from "../bindings";
 import {
@@ -135,12 +135,13 @@ export default function GameUnitsPage() {
         : [],
     [buildpics, allCellIds],
   );
-  const renders = useHeldUnitPictures(
-    game?.info.shortname?.trim() || undefined,
-    withoutPics,
-    game?.name,
-    renderVariant("angled"),
-  );
+  const { pictures: renders, pending: rendersPending } =
+    useHeldUnitPictureLookup(
+      game?.info.shortname?.trim() || undefined,
+      withoutPics,
+      game?.name,
+      renderVariant("angled"),
+    );
 
   if (error && !data)
     return (
@@ -270,7 +271,7 @@ export default function GameUnitsPage() {
                   gameName={game.name}
                   display={buildpics?.units[cell.id]}
                   render={renders.get(cell.id.toLowerCase())?.url}
-                  pending={buildpicsPending}
+                  pending={buildpicsPending || rendersPending}
                 />
               ))}
             </ul>

@@ -54,16 +54,17 @@ let mockBuildpics: { units: Record<string, { iconFile?: string }> } | null =
 /** Every unit list the render lookup was handed, and what it answers. */
 let renderAsks: { defs: readonly string[]; variant?: string }[] = [];
 let mockRenders = new Map<string, { url: string }>();
+let mockRendersPending = false;
 
 vi.mock("@/hub/assets/useUnitPictures", () => ({
-  useHeldUnitPictures: (
+  useHeldUnitPictureLookup: (
     _game: string | undefined,
     defs: readonly string[],
     _archive?: string,
     variant?: string,
   ) => {
     renderAsks.push({ defs, variant });
-    return mockRenders;
+    return { pictures: mockRenders, pending: mockRendersPending };
   },
 }));
 
@@ -108,6 +109,7 @@ afterEach(() => {
   cleanup();
   mockBuildpics = null;
   mockRenders = new Map();
+  mockRendersPending = false;
   renderAsks = [];
 });
 
@@ -390,5 +392,13 @@ describe("GameUnitsPage", () => {
     renderPage({ units: [{ name: "wisp", fullName: "Wisp" }], sides: [] });
     await screen.findByText("Wisp");
     expect(renderAsks.every((ask) => ask.defs.length === 0)).toBe(true);
+  });
+
+  it("shows a placeholder, not no pic, while the render lookup is out", async () => {
+    mockBuildpics = { units: { wisp: {} } };
+    mockRendersPending = true;
+    renderPage({ units: [{ name: "wisp", fullName: "Wisp" }], sides: [] });
+    await screen.findByText("Wisp");
+    expect(screen.queryByText("no pic")).toBeNull();
   });
 });

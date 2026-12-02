@@ -67,7 +67,10 @@ vi.mock("@/content/bindings", () => ({
 import type { AssetIdentity } from "./have";
 import { forgetHeldPictures } from "./heldPictures";
 import type { AssetPicture } from "./pictures";
-import { useHeldUnitPictures } from "./useUnitPictures";
+import {
+  useHeldUnitPictureLookup,
+  useHeldUnitPictures,
+} from "./useUnitPictures";
 
 const HELD: AssetPicture = {
   tier: "static",
@@ -273,5 +276,27 @@ describe("useHeldUnitPictures", () => {
     await waitFor(() => expect(result.current.size).toBe(0));
     expect(localAsks).toHaveLength(0);
     expect(fn).not.toHaveBeenCalled();
+  });
+
+  /** A unit whose answer has not come back is not a unit nothing holds a
+   *  picture of, so a caller can wait rather than say there is none. */
+  it("reports the lookup as pending until every answer is in", async () => {
+    stubHub([]);
+
+    const { result } = renderHook(
+      () => useHeldUnitPictureLookup("bar", ["armsolar"]),
+      { wrapper },
+    );
+
+    expect(result.current.pending).toBe(true);
+    await waitFor(() => expect(result.current.pending).toBe(false));
+    expect(result.current.pictures.size).toBe(0);
+  });
+
+  it("is not pending with nothing to look up", () => {
+    const { result } = renderHook(() => useHeldUnitPictureLookup("bar", []), {
+      wrapper,
+    });
+    expect(result.current.pending).toBe(false);
   });
 });
