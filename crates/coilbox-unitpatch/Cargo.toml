@@ -11,7 +11,7 @@ license = "MIT"
 # splice into the original text. With default features off it parses Lua 5.1
 # only, which is the dialect Spring and Recoil run. The `serde` feature it
 # enables by default is for serialising its syntax tree, which nothing here does.
-full_moon = { version = "2.2.0", default-features = false }
+full_moon = { version = "3.0.0", default-features = false }
 # Evaluates the file before and after the edit, to prove only the edited field
 # changed.
 coilbox-springlua = { path = "../coilbox-springlua" }
