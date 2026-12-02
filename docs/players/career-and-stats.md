@@ -63,13 +63,13 @@ If you have made sets of replays on the Replays page, a Replays list appears at 
 
 Achievements are milestones you earn by playing. Each one shows a lock until you earn it and a tick once you have, with the date you earned it and a bar showing how far you have got.
 
-| Group | Achievements |
-| --- | --- |
-| Milestones | First game, then 10, 50 and 100 games played |
-| Victories | First win, then 10 and 50 games won |
-| Streaks | 3, 5 and 10 wins in a row |
-| Variety | 3 different factions played, 3 and 5 different AIs beaten, 5 and 15 different maps played |
-| Activity | 10 games played within 7 days |
+| Group      | Achievements                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| Milestones | First game, then 10, 50 and 100 games played                                              |
+| Victories  | First win, then 10 and 50 games won                                                       |
+| Streaks    | 3, 5 and 10 wins in a row                                                                 |
+| Variety    | 3 different factions played, 3 and 5 different AIs beaten, 5 and 15 different maps played |
+| Activity   | 10 games played within 7 days                                                             |
 
 Each achievement's name and what it needs is on the page.
 

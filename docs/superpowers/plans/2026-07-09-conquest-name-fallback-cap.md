@@ -17,6 +17,7 @@
 ### Task 1: Themed numeral fallback in the star namer
 
 **Files:**
+
 - Modify: `src/conquest/names.ts` (new `toRoman`, `makeStarNamer` at line 288)
 - Test: `src/conquest/names.test.ts`
 
@@ -25,37 +26,37 @@
 Add to `src/conquest/names.test.ts` inside the `makeStarNamer` describe block:
 
 ```ts
-  it("extends an exhausted pool with roman numerals before synthesis", () => {
-    const names = resolveConquestNames({ starNames: ["Vega", "Altair"] });
-    const namer = makeStarNamer(mulberry32(1), names);
-    const used = new Set<string>();
-    const out = Array.from({ length: 6 }, () => namer(used));
-    expect(new Set(out).size).toBe(6);
-    // Two base names, then the same two with II, then III — never invented.
-    expect(out).toEqual(
-      expect.arrayContaining([
-        "Vega",
-        "Altair",
-        "Vega II",
-        "Altair II",
-        "Vega III",
-        "Altair III",
-      ]),
-    );
-  });
+it("extends an exhausted pool with roman numerals before synthesis", () => {
+  const names = resolveConquestNames({ starNames: ["Vega", "Altair"] });
+  const namer = makeStarNamer(mulberry32(1), names);
+  const used = new Set<string>();
+  const out = Array.from({ length: 6 }, () => namer(used));
+  expect(new Set(out).size).toBe(6);
+  // Two base names, then the same two with II, then III — never invented.
+  expect(out).toEqual(
+    expect.arrayContaining([
+      "Vega",
+      "Altair",
+      "Vega II",
+      "Altair II",
+      "Vega III",
+      "Altair III",
+    ]),
+  );
+});
 
-  it("falls back to synthesis only when the pool is empty", () => {
-    const names = resolveConquestNames({
-      starNames: [],
-      starPrefixes: ["Xo"],
-      starSuffixes: ["ra"],
-    });
-    // resolveConquestNames refills starNames from the built-ins, so force empty.
-    const namer = makeStarNamer(mulberry32(1), { ...names, starNames: [] });
-    const used = new Set<string>();
-    const out = Array.from({ length: 3 }, () => namer(used));
-    for (const n of out) expect(n.startsWith("Xora")).toBe(true);
+it("falls back to synthesis only when the pool is empty", () => {
+  const names = resolveConquestNames({
+    starNames: [],
+    starPrefixes: ["Xo"],
+    starSuffixes: ["ra"],
   });
+  // resolveConquestNames refills starNames from the built-ins, so force empty.
+  const namer = makeStarNamer(mulberry32(1), { ...names, starNames: [] });
+  const used = new Set<string>();
+  const out = Array.from({ length: 3 }, () => namer(used));
+  for (const n of out) expect(n.startsWith("Xora")).toBe(true);
+});
 ```
 
 And a new top-level describe block (import `toRoman` in the existing import from `./names`):
@@ -165,6 +166,7 @@ git commit -m "feat(conquest): extend exhausted star pools with roman numerals"
 ### Task 2: `limitToNamed` on the naming schema
 
 **Files:**
+
 - Modify: `src/conquest/names.ts` (`ConquestNames` line 27, `ResolvedNames` line 41, `mergeConquestNames` line 250, `resolveConquestNames` line 272)
 - Test: `src/conquest/names.test.ts`
 
@@ -173,30 +175,28 @@ git commit -m "feat(conquest): extend exhausted star pools with roman numerals"
 Add to the `mergeConquestNames` describe block:
 
 ```ts
-  it("carries limitToNamed profile-over-branding", () => {
-    expect(
-      mergeConquestNames({ limitToNamed: true }, {})?.limitToNamed,
-    ).toBe(true);
-    expect(
-      mergeConquestNames({}, { limitToNamed: true })?.limitToNamed,
-    ).toBe(true);
-    // Profile explicitly off wins over branding on.
-    expect(
-      mergeConquestNames({ limitToNamed: false }, { limitToNamed: true })
-        ?.limitToNamed,
-    ).toBe(false);
-  });
+it("carries limitToNamed profile-over-branding", () => {
+  expect(mergeConquestNames({ limitToNamed: true }, {})?.limitToNamed).toBe(
+    true,
+  );
+  expect(mergeConquestNames({}, { limitToNamed: true })?.limitToNamed).toBe(
+    true,
+  );
+  // Profile explicitly off wins over branding on.
+  expect(
+    mergeConquestNames({ limitToNamed: false }, { limitToNamed: true })
+      ?.limitToNamed,
+  ).toBe(false);
+});
 ```
 
 Add to the `resolveConquestNames` describe block:
 
 ```ts
-  it("surfaces limitToNamed, defaulting to false", () => {
-    expect(resolveConquestNames().limitToNamed).toBe(false);
-    expect(
-      resolveConquestNames({ limitToNamed: true }).limitToNamed,
-    ).toBe(true);
-  });
+it("surfaces limitToNamed, defaulting to false", () => {
+  expect(resolveConquestNames().limitToNamed).toBe(false);
+  expect(resolveConquestNames({ limitToNamed: true }).limitToNamed).toBe(true);
+});
 ```
 
 - [ ] **Step 2: Run tests to verify they fail**
@@ -215,7 +215,7 @@ In `ConquestNames` (after the `factions` field, line 37):
 In `ResolvedNames` (after `factions`, line 46):
 
 ```ts
-  limitToNamed: boolean;
+limitToNamed: boolean;
 ```
 
 In `mergeConquestNames`, add to the `merged` object (after `factions`, line 260) — note this uses `??` not `firstNonEmpty` since it's a boolean:
@@ -248,6 +248,7 @@ git commit -m "feat(conquest): limitToNamed flag on the naming schema"
 ### Task 3: Apply the cap in the generator
 
 **Files:**
+
 - Modify: `src/conquest/generate.ts` (`generateGalaxy`, the `nodeCount`/`names` lines ~289-292)
 - Test: `src/conquest/generate.test.ts`
 
@@ -256,45 +257,49 @@ git commit -m "feat(conquest): limitToNamed flag on the naming schema"
 Add to the `generateGalaxy` describe block in `src/conquest/generate.test.ts`:
 
 ```ts
-  it("caps node count to the named pool when limitToNamed is set", () => {
-    const starNames = Array.from({ length: 20 }, (_, i) => `Star ${i}`);
-    const doc = generateGalaxy(
-      { ...base, nodeCount: 60, names: { starNames, limitToNamed: true } },
-      "t0",
-    );
-    expect(doc.nodes).toHaveLength(20);
-    expect(doc.generated?.nodeCount).toBe(20);
-    // Every star has a unique base name — no numeral/synthesized fallback.
-    const namesOut = doc.nodes.map((n) => n.name);
-    expect(new Set(namesOut).size).toBe(20);
-    for (const n of namesOut) expect(starNames.includes(n)).toBe(true);
-  });
+it("caps node count to the named pool when limitToNamed is set", () => {
+  const starNames = Array.from({ length: 20 }, (_, i) => `Star ${i}`);
+  const doc = generateGalaxy(
+    { ...base, nodeCount: 60, names: { starNames, limitToNamed: true } },
+    "t0",
+  );
+  expect(doc.nodes).toHaveLength(20);
+  expect(doc.generated?.nodeCount).toBe(20);
+  // Every star has a unique base name — no numeral/synthesized fallback.
+  const namesOut = doc.nodes.map((n) => n.name);
+  expect(new Set(namesOut).size).toBe(20);
+  for (const n of namesOut) expect(starNames.includes(n)).toBe(true);
+});
 
-  it("leaves node count alone when the pool is larger than the request", () => {
-    const starNames = Array.from({ length: 40 }, (_, i) => `Star ${i}`);
-    const doc = generateGalaxy(
-      { ...base, nodeCount: 16, names: { starNames, limitToNamed: true } },
-      "t0",
-    );
-    expect(doc.nodes).toHaveLength(16);
-  });
+it("leaves node count alone when the pool is larger than the request", () => {
+  const starNames = Array.from({ length: 40 }, (_, i) => `Star ${i}`);
+  const doc = generateGalaxy(
+    { ...base, nodeCount: 16, names: { starNames, limitToNamed: true } },
+    "t0",
+  );
+  expect(doc.nodes).toHaveLength(16);
+});
 
-  it("floors a tiny capped pool at the generator minimum", () => {
-    const doc = generateGalaxy(
-      { ...base, nodeCount: 40, names: { starNames: ["Solo"], limitToNamed: true } },
-      "t0",
-    );
-    expect(doc.nodes).toHaveLength(8);
-  });
+it("floors a tiny capped pool at the generator minimum", () => {
+  const doc = generateGalaxy(
+    {
+      ...base,
+      nodeCount: 40,
+      names: { starNames: ["Solo"], limitToNamed: true },
+    },
+    "t0",
+  );
+  expect(doc.nodes).toHaveLength(8);
+});
 
-  it("ignores limitToNamed when unset (default overflow)", () => {
-    const starNames = Array.from({ length: 12 }, (_, i) => `Star ${i}`);
-    const doc = generateGalaxy(
-      { ...base, nodeCount: 30, names: { starNames } },
-      "t0",
-    );
-    expect(doc.nodes).toHaveLength(30);
-  });
+it("ignores limitToNamed when unset (default overflow)", () => {
+  const starNames = Array.from({ length: 12 }, (_, i) => `Star ${i}`);
+  const doc = generateGalaxy(
+    { ...base, nodeCount: 30, names: { starNames } },
+    "t0",
+  );
+  expect(doc.nodes).toHaveLength(30);
+});
 ```
 
 - [ ] **Step 2: Run tests to verify they fail**
@@ -306,27 +311,27 @@ Run: `bun run test src/conquest/generate.test.ts` Expected: FAIL — first three
 In `src/conquest/generate.ts`, the head of `generateGalaxy` currently reads:
 
 ```ts
-  const rng = mulberry32(opts.seed);
-  const nodeCount = Math.min(80, Math.max(8, Math.round(opts.nodeCount)));
-  const enemyCount = Math.min(3, Math.max(1, Math.round(opts.factionCount)));
-  const names = resolveConquestNames(opts.names);
+const rng = mulberry32(opts.seed);
+const nodeCount = Math.min(80, Math.max(8, Math.round(opts.nodeCount)));
+const enemyCount = Math.min(3, Math.max(1, Math.round(opts.factionCount)));
+const names = resolveConquestNames(opts.names);
 ```
 
 Reorder so `names` is resolved first, then derive the (possibly capped) count. Replace those four lines with:
 
 ```ts
-  const rng = mulberry32(opts.seed);
-  const enemyCount = Math.min(3, Math.max(1, Math.round(opts.factionCount)));
-  const names = resolveConquestNames(opts.names);
-  // limitToNamed caps the galaxy to the named-star pool (no fallback names);
-  // the 8-node floor still applies, so pools smaller than 8 fill the few
-  // extra names via the numeral fallback.
-  const requested = Math.round(opts.nodeCount);
-  const capped =
-    names.limitToNamed && names.starNames.length > 0
-      ? Math.min(requested, names.starNames.length)
-      : requested;
-  const nodeCount = Math.min(80, Math.max(8, capped));
+const rng = mulberry32(opts.seed);
+const enemyCount = Math.min(3, Math.max(1, Math.round(opts.factionCount)));
+const names = resolveConquestNames(opts.names);
+// limitToNamed caps the galaxy to the named-star pool (no fallback names);
+// the 8-node floor still applies, so pools smaller than 8 fill the few
+// extra names via the numeral fallback.
+const requested = Math.round(opts.nodeCount);
+const capped =
+  names.limitToNamed && names.starNames.length > 0
+    ? Math.min(requested, names.starNames.length)
+    : requested;
+const nodeCount = Math.min(80, Math.max(8, capped));
 ```
 
 (`nodeCount` is still `const` and used identically downstream, including in the `generated` block from PR A, so the capped value persists automatically.)
@@ -347,6 +352,7 @@ git commit -m "feat(conquest): cap generated galaxies to the named-star pool"
 ### Task 4: Wizard caption when capped
 
 **Files:**
+
 - Modify: `src/conquest/pages/ConquestListPage.tsx` (`GenerateGalaxyForm`, the preview block added in PR A)
 
 No unit test (derived JSX over Tauri hooks). Verified by typecheck and live smoke.
@@ -356,28 +362,32 @@ No unit test (derived JSX over Tauri hooks). Verified by typecheck and live smok
 The PR A preview block reads:
 
 ```tsx
-          {preview && (
-            <div className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium">Preview</span>
-              <GalaxyPreview2D galaxy={preview} />
-            </div>
-          )}
+{
+  preview && (
+    <div className="flex flex-col gap-1.5 text-sm">
+      <span className="font-medium">Preview</span>
+      <GalaxyPreview2D galaxy={preview} />
+    </div>
+  );
+}
 ```
 
 Replace it with a version that notes a cap when the realized galaxy is smaller than the requested size:
 
 ```tsx
-          {preview && (
-            <div className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium">Preview</span>
-              <GalaxyPreview2D galaxy={preview} />
-              {preview.nodes.length < Number(size) && (
-                <span className="text-xs text-muted-foreground">
-                  Capped at {preview.nodes.length} named systems.
-                </span>
-              )}
-            </div>
-          )}
+{
+  preview && (
+    <div className="flex flex-col gap-1.5 text-sm">
+      <span className="font-medium">Preview</span>
+      <GalaxyPreview2D galaxy={preview} />
+      {preview.nodes.length < Number(size) && (
+        <span className="text-xs text-muted-foreground">
+          Capped at {preview.nodes.length} named systems.
+        </span>
+      )}
+    </div>
+  );
+}
 ```
 
 - [ ] **Step 2: Typecheck + lint**
@@ -406,6 +416,7 @@ Run: `cargo fmt --all --check && cargo clippy --all-targets --all-features -- -D
 - [ ] **Step 3: STOP — user live test**
 
 Per project CLAUDE.md, offer `bun tauri dev` before any PR:
+
 - A game whose catalog/profile sets a small `starNames` pool with `limitToNamed`: the wizard caps the galaxy and shows "Capped at N named systems"; regenerate keeps the cap.
 - A large themed pool with an 80-system galaxy: overflow names read as "Name II"/"Name III", not invented syllables.
 - No `limitToNamed`: default 80-system galaxy overflows the 50 real stars with "Altair II" etc.

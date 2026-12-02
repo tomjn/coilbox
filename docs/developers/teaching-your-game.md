@@ -15,11 +15,11 @@ This page follows that route in order. Each step links to the page that covers i
 
 Each of these exists in the scenario editor now.
 
-| You want to | Use | Documented in |
-| --- | --- | --- |
-| Tell the player what to do | Objectives, settled by the `complete_objective` and `fail_objective` actions | [Objectives](scenarios.md#objectives) |
-| Show the player where to look | The `camera_pan` action, which moves the camera to a point over a number of seconds | [Actions](scenarios.md#actions) |
-| Mark a place on the map | The `map_marker` action, with an optional label | [Actions](scenarios.md#actions) |
+| You want to                              | Use                                                                                                                      | Documented in                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Tell the player what to do               | Objectives, settled by the `complete_objective` and `fail_objective` actions                                             | [Objectives](scenarios.md#objectives)                                                             |
+| Show the player where to look            | The `camera_pan` action, which moves the camera to a point over a number of seconds                                      | [Actions](scenarios.md#actions)                                                                   |
+| Mark a place on the map                  | The `map_marker` action, with an optional label                                                                          | [Actions](scenarios.md#actions)                                                                   |
 | Stop the player using a unit or building | Scenario restrictions, which `unlock_unit` can lift later. A campaign mission also has a plain **Restricted Units** list | [Restrictions](scenarios.md#restrictions) and [Unit restrictions](campaigns.md#unit-restrictions) |
 
 Two other things help a lesson.
@@ -88,8 +88,14 @@ This is the part of the first scenario that matters for teaching. It is the scen
       "conditions": { "op": "all", "conditions": [] },
       "actions": [
         { "type": "dialogue", "params": { "line": "welcome" } },
-        { "type": "camera_pan", "params": { "pos": { "x": 2400, "z": 1800 }, "seconds": 2 } },
-        { "type": "map_marker", "params": { "pos": { "x": 2400, "z": 1800 }, "text": "Landing pad" } }
+        {
+          "type": "camera_pan",
+          "params": { "pos": { "x": 2400, "z": 1800 }, "seconds": 2 }
+        },
+        {
+          "type": "map_marker",
+          "params": { "pos": { "x": 2400, "z": 1800 }, "text": "Landing pad" }
+        }
       ]
     },
     {
@@ -100,11 +106,17 @@ This is the part of the first scenario that matters for teaching. It is the scen
       "conditions": {
         "op": "all",
         "conditions": [
-          { "type": "units_in_zone", "params": { "zone": "zone-pad", "team": "p1", "min": 1 } }
+          {
+            "type": "units_in_zone",
+            "params": { "zone": "zone-pad", "team": "p1", "min": 1 }
+          }
         ]
       },
       "actions": [
-        { "type": "complete_objective", "params": { "objective": "reach-pad" } },
+        {
+          "type": "complete_objective",
+          "params": { "objective": "reach-pad" }
+        },
         { "type": "victory", "params": {} }
       ]
     }

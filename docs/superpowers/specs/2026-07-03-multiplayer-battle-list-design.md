@@ -20,12 +20,14 @@ Reference for patterns: the recently-built Chat hub (`pages/ChatPage.tsx`, `chat
 ## Scope
 
 In scope:
+
 - New nav item + route `multiplayer.battles` → `/battles`.
 - Battle list: rows with title, map, game, host, occupancy, spectators, lock/password.
 - Search box + toggles: hide-empty, hide-passworded/locked, hide-full. Column sort.
 - Join action, incl. password prompt for passworded battles, with success/failure status shown in place. Leave action while joined.
 
 Out of scope (later passes):
+
 - Battle-room UI (members/teams/allies/ready/start, start rects).
 - Battle chat (SAIDBATTLE) — the ChatPane reuse seam is noted but not built here.
 - Launching the game (`mpBuildBattleConfig` → `play` plugin).
@@ -48,16 +50,16 @@ src/multiplayer/
 ### Data flow (read-only off the mirror)
 
 ```ts
-const { mirror, activeKey, busy, lastJoinError } = useMultiplayer()
-const battles = Object.values(mirror.state?.battles ?? {})   // auto-fresh
-const ready   = mirror.phase === "ready"
-const joined  = mirror.state?.currentBattle ?? null           // number | null
+const { mirror, activeKey, busy, lastJoinError } = useMultiplayer();
+const battles = Object.values(mirror.state?.battles ?? {}); // auto-fresh
+const ready = mirror.phase === "ready";
+const joined = mirror.state?.currentBattle ?? null; // number | null
 
 // occupancy computed defensively — host is NOT guaranteed in `members`
 // (classic TASServer sends no JOINEDBATTLE for the founder):
 function occupancy(b: Battle): number {
-  const m = Object.keys(b.members).length
-  return b.host in b.members ? m : m + 1
+  const m = Object.keys(b.members).length;
+  return b.host in b.members ? m : m + 1;
 }
 ```
 

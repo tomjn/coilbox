@@ -38,10 +38,12 @@
 ### Task 1: The grid's model
 
 **Files:**
+
 - Create: `src/content/unitEncyclopedia.ts`
 - Create: `src/content/unitEncyclopedia.test.ts`
 
 **Interfaces:**
+
 - Consumes: `buildTechForest(units, roots)` and `factionGroups(forest, ids, label, heading, match)` from `src/content/techForest.ts`, `morphGroups(units)` and `groupOf(groups)` from `src/content/morphGraph.ts`, the `UnitDatasetEntry` type from `src/content/bindings.ts`.
 - Produces:
   - `interface UnitCell { id: string; label: string; upgrades: number; stages: string[] }`
@@ -98,7 +100,10 @@ describe("encyclopediaSections", () => {
   });
 
   it("gives a unit that morphs nowhere no upgrades", () => {
-    const units = [unit("armcom", { buildOptions: ["armsolar"] }), unit("armsolar")];
+    const units = [
+      unit("armcom", { buildOptions: ["armsolar"] }),
+      unit("armsolar"),
+    ];
     const sections = encyclopediaSections(units, ARMADA, "");
     const solar = sections[0].cells.find((c) => c.id === "armsolar");
     expect(solar?.upgrades).toBe(0);
@@ -111,7 +116,9 @@ describe("encyclopediaSections", () => {
       unit("armsolar", { fullName: "Solar Collector" }),
     ];
     const sections = encyclopediaSections(units, ARMADA, "armsolar");
-    expect(sections.flatMap((s) => s.cells).map((c) => c.id)).toEqual(["armsolar"]);
+    expect(sections.flatMap((s) => s.cells).map((c) => c.id)).toEqual([
+      "armsolar",
+    ]);
   });
 
   it("finds a unit by the name a player sees", () => {
@@ -120,7 +127,9 @@ describe("encyclopediaSections", () => {
       unit("armsolar", { fullName: "Solar Collector" }),
     ];
     const sections = encyclopediaSections(units, ARMADA, "solar coll");
-    expect(sections.flatMap((s) => s.cells).map((c) => c.id)).toEqual(["armsolar"]);
+    expect(sections.flatMap((s) => s.cells).map((c) => c.id)).toEqual([
+      "armsolar",
+    ]);
   });
 
   it("finds a folded stage by its own def key", () => {
@@ -131,7 +140,9 @@ describe("encyclopediaSections", () => {
       unit("armcom1"),
     ];
     const sections = encyclopediaSections(units, ARMADA, "armcom1");
-    expect(sections.flatMap((s) => s.cells).map((c) => c.id)).toEqual(["armcom"]);
+    expect(sections.flatMap((s) => s.cells).map((c) => c.id)).toEqual([
+      "armcom",
+    ]);
   });
 
   it("drops a section left empty by the search", () => {
@@ -150,17 +161,22 @@ describe("encyclopediaSections", () => {
   });
 
   it("matches case insensitively and ignores surrounding space", () => {
-    const units = [unit("armcom"), unit("armsolar", { fullName: "Solar Collector" })];
+    const units = [
+      unit("armcom"),
+      unit("armsolar", { fullName: "Solar Collector" }),
+    ];
     const sections = encyclopediaSections(units, ARMADA, "  ARMSOLAR ");
-    expect(sections.flatMap((s) => s.cells).map((c) => c.id)).toEqual(["armsolar"]);
+    expect(sections.flatMap((s) => s.cells).map((c) => c.id)).toEqual([
+      "armsolar",
+    ]);
   });
 });
 
 describe("unitLabel", () => {
   it("prefers the name a player sees", () => {
-    expect(unitLabel({ name: "armsolar", fullName: "Solar Collector" }, "armsolar")).toBe(
-      "Solar Collector",
-    );
+    expect(
+      unitLabel({ name: "armsolar", fullName: "Solar Collector" }, "armsolar"),
+    ).toBe("Solar Collector");
   });
 
   it("falls back to the def key when the game names nothing", () => {
@@ -314,12 +330,14 @@ git commit -m "Model a game's units as a grid grouped by faction"
 ### Task 2: The grid page
 
 **Files:**
+
 - Create: `src/content/pages/GameUnitsPage.tsx`
 - Create: `src/content/pages/GameUnitsPage.dom.test.tsx`
 - Modify: `src/content/index.ts` (routes list, beside `content/games/:name`)
 - Modify: `src/content/pages/GameDetailPage.tsx` (a link into the encyclopedia)
 
 **Interfaces:**
+
 - Consumes: `encyclopediaSections`, `UnitSection`, `UnitCell`, `unitLabel` from Task 1.
 - Produces: the route `content/games/:name/units`, and a default-exported `GameUnitsPage` component.
 
@@ -333,7 +351,11 @@ Create `src/content/pages/GameUnitsPage.dom.test.tsx`. Follow the mocking shape 
 it("shows one cell for a commander and its upgrades", async () => {
   renderPage({
     units: [
-      { name: "armcom", fullName: "Commander", morphTargets: [{ into: "armcom1" }] },
+      {
+        name: "armcom",
+        fullName: "Commander",
+        morphTargets: [{ into: "armcom1" }],
+      },
       { name: "armcom1", fullName: "Commander" },
     ],
     sides: [{ name: "Armada", startUnit: "armcom" }],
@@ -346,7 +368,11 @@ it("shows one cell for a commander and its upgrades", async () => {
 it("finds a folded stage by its def key", async () => {
   renderPage({
     units: [
-      { name: "armcom", fullName: "Commander", morphTargets: [{ into: "armcom1" }] },
+      {
+        name: "armcom",
+        fullName: "Commander",
+        morphTargets: [{ into: "armcom1" }],
+      },
       { name: "armcom1", fullName: "Commander" },
       { name: "armsolar", fullName: "Solar Collector" },
     ],
@@ -424,11 +450,13 @@ git commit -m "Browse a game's units as a grid grouped by faction"
 ### Task 3: A unit's page, with its model
 
 **Files:**
+
 - Create: `src/content/pages/GameUnitPage.tsx`
 - Create: `src/content/pages/GameUnitPage.dom.test.tsx`
 - Modify: `src/content/index.ts` (one more route)
 
 **Interfaces:**
+
 - Consumes: `unitLabel` from Task 1, `UnitModelPanel` from `src/content/pages/components/UnitModelPanel.tsx`.
 - Produces: the route `content/games/:name/units/:unit`, and a default-exported `GameUnitPage` component.
 
@@ -443,7 +471,9 @@ Create `src/content/pages/GameUnitPage.dom.test.tsx`, mocking hooks the same way
 ```tsx
 it("names the unit and shows its def key", async () => {
   renderUnit("armsolar", [{ name: "armsolar", fullName: "Solar Collector" }]);
-  expect(await screen.findByRole("heading", { name: "Solar Collector" })).toBeTruthy();
+  expect(
+    await screen.findByRole("heading", { name: "Solar Collector" }),
+  ).toBeTruthy();
   expect(screen.getByText("armsolar")).toBeTruthy();
 });
 
@@ -452,12 +482,12 @@ it("is readable while the model is still loading", async () => {
   // decision, so everything the dataset already holds must be on screen anyway.
   // Task 4 adds the stats and relationships below this, and they inherit the
   // same guarantee.
-  renderUnit(
-    "armsolar",
-    [{ name: "armsolar", fullName: "Solar Collector" }],
-    { modelPending: true },
-  );
-  expect(await screen.findByRole("heading", { name: "Solar Collector" })).toBeTruthy();
+  renderUnit("armsolar", [{ name: "armsolar", fullName: "Solar Collector" }], {
+    modelPending: true,
+  });
+  expect(
+    await screen.findByRole("heading", { name: "Solar Collector" }),
+  ).toBeTruthy();
   expect(screen.getByText("armsolar")).toBeTruthy();
 });
 
@@ -512,12 +542,14 @@ git commit -m "Give every unit a page that leads with its model"
 ### Task 4: What the unit page tells you
 
 **Files:**
+
 - Create: `src/content/pages/components/UnitStatsTable.tsx`
 - Create: `src/content/pages/components/UnitStatsTable.test.tsx`
 - Modify: `src/content/pages/GameUnitPage.tsx`
 - Modify: `src/content/pages/GameUnitPage.dom.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `UnitDatasetEntry` and its `stats` map, `unitLabel` from Task 1, `morphGroups`/`groupOf` from `src/content/morphGraph.ts`.
 - Produces: `UnitStatsTable({ unit }: { unit: UnitDatasetEntry })`, standalone so the build tree drawer can adopt it later. Moving the drawer onto it is not part of this work.
 
@@ -529,7 +561,9 @@ The stats a unit carries are documented in `shared/unitdef-stats.json`: `health`
 
 ```tsx
 it("shows a stat the def declares", () => {
-  render(<UnitStatsTable unit={{ name: "armsolar", stats: { metalCost: 155 } }} />);
+  render(
+    <UnitStatsTable unit={{ name: "armsolar", stats: { metalCost: 155 } }} />,
+  );
   expect(screen.getByText("Metal cost")).toBeTruthy();
   expect(screen.getByText("155")).toBeTruthy();
 });
@@ -537,7 +571,9 @@ it("shows a stat the def declares", () => {
 it("shows no row for a stat the def does not declare", () => {
   // Absent is a fact about the reader, not a claim about the game. A zero here
   // would be putting a number in the game's mouth.
-  render(<UnitStatsTable unit={{ name: "armsolar", stats: { metalCost: 155 } }} />);
+  render(
+    <UnitStatsTable unit={{ name: "armsolar", stats: { metalCost: 155 } }} />,
+  );
   expect(screen.queryByText("Health")).toBeNull();
 });
 
@@ -547,7 +583,9 @@ it("lists a weapon's damage, reload, range and kind", () => {
       unit={{
         name: "armflash",
         stats: {
-          weapons: [{ damage: 32, reload: 0.3, range: 230, projectile: "LaserCannon" }],
+          weapons: [
+            { damage: 32, reload: 0.3, range: 230, projectile: "LaserCannon" },
+          ],
         },
       }}
     />,
@@ -580,18 +618,28 @@ it("lists a unit's morph stages with what the game asks for", async () => {
     {
       name: "fedcommander",
       fullName: "Commander",
-      morphTargets: [{ into: "fedcommander_up1", research: 150, require: "tech1" }],
+      morphTargets: [
+        { into: "fedcommander_up1", research: 150, require: "tech1" },
+      ],
     },
     { name: "fedcommander_up1", fullName: "Commander Tech 1" },
   ]);
-  expect(await screen.findByRole("link", { name: "Commander Tech 1" })).toBeTruthy();
+  expect(
+    await screen.findByRole("link", { name: "Commander Tech 1" }),
+  ).toBeTruthy();
   expect(screen.getByText(/research/i)).toBeTruthy();
   expect(screen.getByText(/150/)).toBeTruthy();
 });
 
 it("shows where a building may stand", async () => {
   renderUnit("armsolar", [
-    { name: "armsolar", footprintX: 4, footprintZ: 4, maxSlope: 10, floatOnWater: false },
+    {
+      name: "armsolar",
+      footprintX: 4,
+      footprintZ: 4,
+      maxSlope: 10,
+      floatOnWater: false,
+    },
   ]);
   expect(await screen.findByText(/4 by 4/)).toBeTruthy();
 });

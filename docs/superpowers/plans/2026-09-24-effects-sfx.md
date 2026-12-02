@@ -53,10 +53,12 @@
 ### Task 1: Panel notes for what is still not drawn
 
 **Files:**
+
 - Modify: `crates/coilbox-unitpose/src/lib.rs` (`EFFECTS_NOTE` at :25-27, `ScriptOutput::is_effect` at :220-227, `Model::finish` at :688-700, tests module from :790)
 - Modify: `crates/tauri-plugin-coilbox-anim/src/cobrun_tests.rs:1064-1086`
 
 **Interfaces:**
+
 - Produces, in `coilbox_unitpose`:
   - `pub const EFFECTS_NOTE: &str = "Explode debris and sounds are marked on the scrubber, not drawn.";`
   - `pub const CEG_NOTE: &str = "CEGs are drawn as a plain puff. The game's own effect needs its definition.";`
@@ -230,11 +232,13 @@ git commit -m "Say which script outputs the preview still cannot draw"
 ### Task 2: Heat cloud, explo and wake bitmaps
 
 **Files:**
+
 - Modify: `src/lego/effects.ts:105-110` (bitmap slot constants and the `Sprites.bitmaps` doc at :79-81)
 - Modify: `src/lego/effectBitmaps.ts` (`RESOURCES_LUA` at :34-81, `BitmapFile.key` doc at :84, `slotOf` at :129-138)
 - Test: `src/lego/effectBitmaps.test.ts`
 
 **Interfaces:**
+
 - Produces, in `src/lego/effects.ts`: `BITMAP_HEATCLOUD = 3`, `BITMAP_EXPLO = 4`, `BITMAP_WAKE = 5`, and `BITMAP_SMOKE` moves from 3 to 6. Smoke n stays at `BITMAP_SMOKE + n - 1`.
 - `slotOf("heatcloud")`, `slotOf("explo")`, `slotOf("wake")` answer those slots.
 
@@ -243,22 +247,22 @@ git commit -m "Say which script outputs the preview still cannot draw"
 In `src/lego/effectBitmaps.test.ts`, add `BITMAP_EXPLO`, `BITMAP_HEATCLOUD` and `BITMAP_WAKE` to the import from `./effects`, then add to the `slotOf` describe block:
 
 ```ts
-  it("puts the sfx bitmaps in their own slots, before the smoke set", () => {
-    expect(slotOf("heatcloud")).toBe(BITMAP_HEATCLOUD);
-    expect(slotOf("explo")).toBe(BITMAP_EXPLO);
-    expect(slotOf("wake")).toBe(BITMAP_WAKE);
-    expect(
-      new Set([
-        BITMAP_MUZZLE_FLAME,
-        BITMAP_LASER,
-        BITMAP_LASER_END,
-        BITMAP_HEATCLOUD,
-        BITMAP_EXPLO,
-        BITMAP_WAKE,
-      ]).size,
-    ).toBe(6);
-    expect(BITMAP_SMOKE).toBeGreaterThan(BITMAP_WAKE);
-  });
+it("puts the sfx bitmaps in their own slots, before the smoke set", () => {
+  expect(slotOf("heatcloud")).toBe(BITMAP_HEATCLOUD);
+  expect(slotOf("explo")).toBe(BITMAP_EXPLO);
+  expect(slotOf("wake")).toBe(BITMAP_WAKE);
+  expect(
+    new Set([
+      BITMAP_MUZZLE_FLAME,
+      BITMAP_LASER,
+      BITMAP_LASER_END,
+      BITMAP_HEATCLOUD,
+      BITMAP_EXPLO,
+      BITMAP_WAKE,
+    ]).size,
+  ).toBe(6);
+  expect(BITMAP_SMOKE).toBeGreaterThan(BITMAP_WAKE);
+});
 ```
 
 Add a new describe block after `slotOf`:
@@ -266,7 +270,9 @@ Add a new describe block after `slotOf`:
 ```ts
 describe("RESOURCES_LUA", () => {
   it("asks for the heat cloud, explo and wake bitmaps, with the base content's names as defaults", () => {
-    expect(RESOURCES_LUA).toContain("add('heatcloud', field(textures, 'heatcloud'))");
+    expect(RESOURCES_LUA).toContain(
+      "add('heatcloud', field(textures, 'heatcloud'))",
+    );
     expect(RESOURCES_LUA).toContain("add('explo', field(textures, 'explo'))");
     expect(RESOURCES_LUA).toContain("add('wake', field(textures, 'wake'))");
     expect(RESOURCES_LUA).toContain("heatcloud = 'explo.tga'");
@@ -347,11 +353,13 @@ git commit -m "Load the heat cloud, explo and wake bitmaps for the preview"
 ### Task 3: Sprites that lie flat
 
 **Files:**
+
 - Modify: `src/lego/effects.ts` (`Sprites` at :71-92, `SpriteArrays` at :297-309, every push in `flameSprites`, `tracerEndCap`, `tracerSprites`, and the arrays in `particlesAt`)
 - Modify: `src/lego/pages/components/effectsLayer.ts` (`SPRITE_VERTEX` at :60-105, `spriteGeometry` at :130-170, `update` at :303-335)
 - Test: `src/lego/effects.test.ts`, `src/lego/pages/components/effectsLayer.dom.test.ts`
 
 **Interfaces:**
+
 - Produces: `Sprites.sides: Float32Array`, three per sprite, a world-space unit direction the quad's width runs along. Zero for every existing sprite. When set, the sprite also sets `axes` and `halfLengths`, and the quad spans `axis * halfLength` by `side * halfSize` in world space rather than turning to the camera.
 - The sprite geometry gains an instanced `side` attribute, size 3.
 
@@ -399,45 +407,45 @@ function withSprites(
 3. Add to the `the sprite mesh` describe block:
 
 ```ts
-  it("writes a flat sprite's side onto the instanced attributes", () => {
-    const layer = buildEffectsLayer();
-    layer.update(withSprites(1, 0, [1, 0, 0], 5, [0, 0, 1]));
-    expect(
-      Array.from(spriteGeometry(layer).getAttribute("side").array).slice(0, 3),
-    ).toEqual([0, 0, 1]);
-    layer.dispose();
-  });
+it("writes a flat sprite's side onto the instanced attributes", () => {
+  const layer = buildEffectsLayer();
+  layer.update(withSprites(1, 0, [1, 0, 0], 5, [0, 0, 1]));
+  expect(
+    Array.from(spriteGeometry(layer).getAttribute("side").array).slice(0, 3),
+  ).toEqual([0, 0, 1]);
+  layer.dispose();
+});
 ```
 
 In `src/lego/effects.test.ts`, add to `particlesAt with flames and tracers`:
 
 ```ts
-  it("turns every flame and tracer sprite to the camera, with no side of its own", () => {
-    const { sprites } = particlesAt(
-      [
-        {
-          kind: "flame",
-          birth: 0,
-          at: [0, 0, 0],
-          dir: [0, 0, 1],
-          size: DEFAULT_FLAME_SIZE,
-          seed: 1,
-        },
-        {
-          kind: "tracer",
-          birth: 0,
-          at: [0, 0, 0],
-          to: [0, 0, 100],
-          seed: 2,
-          weapon: 1,
-        },
-      ],
-      2,
-    );
-    expect(sprites.count).toBeGreaterThan(0);
-    expect(sprites.sides).toHaveLength(sprites.count * 3);
-    expect(sprites.sides.every((value) => value === 0)).toBe(true);
-  });
+it("turns every flame and tracer sprite to the camera, with no side of its own", () => {
+  const { sprites } = particlesAt(
+    [
+      {
+        kind: "flame",
+        birth: 0,
+        at: [0, 0, 0],
+        dir: [0, 0, 1],
+        size: DEFAULT_FLAME_SIZE,
+        seed: 1,
+      },
+      {
+        kind: "tracer",
+        birth: 0,
+        at: [0, 0, 0],
+        to: [0, 0, 100],
+        seed: 2,
+        weapon: 1,
+      },
+    ],
+    2,
+  );
+  expect(sprites.count).toBeGreaterThan(0);
+  expect(sprites.sides).toHaveLength(sprites.count * 3);
+  expect(sprites.sides.every((value) => value === 0)).toBe(true);
+});
 ```
 
 - [ ] **Step 2: Run the tests to verify they fail**
@@ -452,11 +460,11 @@ In `src/lego/effects.ts`:
 1. Add to `Sprites`, after `axes`:
 
 ```ts
-  /** Three per sprite, a world-space unit direction the quad's width runs
-   *  along, zero for a sprite that turns to face the camera. Only a sprite
-   *  lying flat on the ground, a wake, sets it, together with `axes` and
-   *  `halfLengths`. */
-  sides: Float32Array;
+/** Three per sprite, a world-space unit direction the quad's width runs
+ *  along, zero for a sprite that turns to face the camera. Only a sprite
+ *  lying flat on the ground, a wake, sets it, together with `axes` and
+ *  `halfLengths`. */
+sides: Float32Array;
 ```
 
 2. Add `sides: number[];` to `SpriteArrays` after `axes`.
@@ -468,10 +476,10 @@ In `src/lego/pages/components/effectsLayer.ts`:
 1. In `spriteGeometry`, after the `axis` attribute, add:
 
 ```ts
-  geometry.setAttribute(
-    "side",
-    new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3),
-  );
+geometry.setAttribute(
+  "side",
+  new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3),
+);
 ```
 
 2. In `update`, after `writeSprite("axis", sprite.axes);` add `writeSprite("side", sprite.sides);`.
@@ -531,10 +539,12 @@ git commit -m "Let an effects sprite lie flat along two fixed directions"
 ### Task 4: Smoke, VTOL and wake particles
 
 **Files:**
+
 - Modify: `src/lego/effects.ts` (header comment, new emission types after `TracerEmission`, the `Emission` union, new sprite functions before `particlesAt`, dispatch in `particlesAt`)
 - Test: `src/lego/effects.test.ts`
 
 **Interfaces:**
+
 - Consumes: `BITMAP_HEATCLOUD`, `BITMAP_WAKE`, `BITMAP_SMOKE` (Task 2), `Sprites.sides` and `SpriteArrays.sides` (Task 3), `unitFloat`, `ballPoint`.
 - Produces, exported from `src/lego/effects.ts`:
 
@@ -670,12 +680,10 @@ describe("sfx VTOL", () => {
       const first = particlesAt([vtol([0, 0, 1], { seed })], 0).sprites;
       expect(first.halfSizes[0]).toBeGreaterThanOrEqual(3.2 - 1e-6);
       expect(first.halfSizes[0]).toBeLessThanOrEqual(3.5 + 1e-6);
-      expect(
-        particlesAt([vtol([0, 0, 1], { seed })], 8).sprites.count,
-      ).toBe(1);
-      expect(
-        particlesAt([vtol([0, 0, 1], { seed })], 14).sprites.count,
-      ).toBe(0);
+      expect(particlesAt([vtol([0, 0, 1], { seed })], 8).sprites.count).toBe(1);
+      expect(particlesAt([vtol([0, 0, 1], { seed })], 14).sprites.count).toBe(
+        0,
+      );
     }
   });
 
@@ -688,10 +696,7 @@ describe("sfx VTOL", () => {
   });
 });
 
-function wake(
-  dir: Vec3,
-  overrides: Partial<WakeEmission> = {},
-): WakeEmission {
+function wake(dir: Vec3, overrides: Partial<WakeEmission> = {}): WakeEmission {
   return {
     kind: "wake",
     birth: 0,
@@ -731,14 +736,19 @@ describe("sfx wake", () => {
       expect(colors[0]).toBe(colors[3]);
       return colors[3];
     });
-    for (let k = 1; k < 4; k++) expect(alphas[k]).toBeGreaterThan(alphas[k - 1]);
+    for (let k = 1; k < 4; k++)
+      expect(alphas[k]).toBeGreaterThan(alphas[k - 1]);
     for (let k = 4; k < 8; k++) expect(alphas[k]).toBeLessThan(alphas[k - 1]);
   });
 
   it("lasts until its alpha runs out at 0.004 a frame", () => {
     for (let seed = 0; seed < 20; seed++) {
-      expect(particlesAt([wake([1, 0, 0], { seed })], 70).sprites.count).toBe(1);
-      expect(particlesAt([wake([1, 0, 0], { seed })], 130).sprites.count).toBe(0);
+      expect(particlesAt([wake([1, 0, 0], { seed })], 70).sprites.count).toBe(
+        1,
+      );
+      expect(particlesAt([wake([1, 0, 0], { seed })], 130).sprites.count).toBe(
+        0,
+      );
     }
   });
 
@@ -926,8 +936,7 @@ function wakeSprites(
   const alphaStart = 0.3 + unitFloat(emission.seed, 5) * 0.2;
   const alphaAdd = alphaStart / WAKE_FADEUP_TIME;
   const alpha =
-    Math.min(updates, WAKE_FADEUP_TIME) * alphaAdd -
-    updates * WAKE_ALPHA_DECAY;
+    Math.min(updates, WAKE_FADEUP_TIME) * alphaAdd - updates * WAKE_ALPHA_DECAY;
   if (updates > WAKE_FADEUP_TIME && alpha < 0) return;
 
   const wobble = ballPoint(emission.seed, 0);
@@ -995,10 +1004,12 @@ git commit -m "Draw sfx smoke, VTOL heat clouds and wakes as the engine does"
 ### Task 5: CEG puff, detonation burst, and reading an sfx number
 
 **Files:**
+
 - Modify: `src/lego/effects.ts`
 - Test: `src/lego/effects.test.ts`
 
 **Interfaces:**
+
 - Consumes: `BITMAP_EXPLO` (Task 2), `pushBillboard`, `SmokeEmission`, `VtolEmission`, `WakeEmission` (Task 4), `TracerEmission` (PR B).
 - Produces, exported from `src/lego/effects.ts`:
 
@@ -1278,10 +1289,12 @@ git commit -m "Read an sfx number the engine's way, and draw CEGs and detonation
 ### Task 6: Resolve sfx outputs in playback
 
 **Files:**
+
 - Modify: `src/lego/pages/components/effectsPlayback.ts` (header comment :1-11, imports :16-23, a `DIR` vector beside `AT` at :38, the `timeline.events.forEach` in `resolve` at :189-261)
 - Test: `src/lego/pages/components/ModelViewport.dom.test.tsx` (the `placeEffects` describe block, from :721)
 
 **Interfaces:**
+
 - Consumes: `sfxEmission` (Task 5), `emitPoint`, `PieceVertices`, `groupOfPiece`.
 - Produces: nothing new. `placeEffects` now draws sfx.
 
@@ -1290,69 +1303,69 @@ git commit -m "Read an sfx number the engine's way, and draw CEGs and detonation
 Add to the `placeEffects` describe block in `src/lego/pages/components/ModelViewport.dom.test.tsx`, after `draws no tracer for a shot from no piece`:
 
 ```ts
-    /** The arm's emit vertex is ten elmos above its origin, and the arm's
-     *  rest position in `standInScene` is y = 4. */
-    const upTheArm: PieceVertices = (piece) =>
-      piece === "arm"
-        ? [
-            [0, 10, 0],
-            [1, 10, 0],
-          ]
-        : [];
+/** The arm's emit vertex is ten elmos above its origin, and the arm's
+ *  rest position in `standInScene` is y = 4. */
+const upTheArm: PieceVertices = (piece) =>
+  piece === "arm"
+    ? [
+        [0, 10, 0],
+        [1, 10, 0],
+      ]
+    : [];
 
-    it("draws sfx smoke at the emit vertex, on the pose of the frame before", () => {
-      const state = sprayScene();
-      const timeline = run(40, (frame) => frame * 100, [
-        { frame: 5, kind: "sfx", piece: "arm", sfx: 257 },
-      ]);
-      placeEffects(
-        state,
-        doc,
-        { ...aiming, track: null },
-        true,
-        timeline,
-        5,
-        upTheArm,
-      );
-      expect(sprites(state).instanceCount).toBe(1);
-      const center = sprites(state).getAttribute("center").array;
-      // Frame 4's pose puts the arm at x = 400. One update of smoke moves it
-      // at most half an elmo sideways and 1.1 plus or minus half an elmo up.
-      expectNear(center[0], 400, 0.51);
-      expectNear(center[1], 14 + 1.1, 0.51);
-    });
+it("draws sfx smoke at the emit vertex, on the pose of the frame before", () => {
+  const state = sprayScene();
+  const timeline = run(40, (frame) => frame * 100, [
+    { frame: 5, kind: "sfx", piece: "arm", sfx: 257 },
+  ]);
+  placeEffects(
+    state,
+    doc,
+    { ...aiming, track: null },
+    true,
+    timeline,
+    5,
+    upTheArm,
+  );
+  expect(sprites(state).instanceCount).toBe(1);
+  const center = sprites(state).getAttribute("center").array;
+  // Frame 4's pose puts the arm at x = 400. One update of smoke moves it
+  // at most half an elmo sideways and 1.1 plus or minus half an elmo up.
+  expectNear(center[0], 400, 0.51);
+  expectNear(center[1], 14 + 1.1, 0.51);
+});
 
-    it("fires sfx 2048 + n as a tracer along the emit direction, with no stand-in", () => {
-      const state = sprayScene();
-      const timeline = run(40, () => 0, [
-        { frame: 5, kind: "sfx", piece: "arm", sfx: 2048 },
-      ]);
-      placeEffects(
-        state,
-        doc,
-        { ...aiming, track: null },
-        true,
-        timeline,
-        6,
-        upTheArm,
-      );
-      expect(sprites(state).instanceCount).toBe(6);
-      const axis = sprites(state).getAttribute("axis").array;
-      const bodyOuter = 2;
-      expectNear(axis[bodyOuter * 3], 1, 1e-6);
-      expectNear(axis[bodyOuter * 3 + 1], 0, 1e-6);
-      expectNear(axis[bodyOuter * 3 + 2], 0, 1e-6);
-    });
+it("fires sfx 2048 + n as a tracer along the emit direction, with no stand-in", () => {
+  const state = sprayScene();
+  const timeline = run(40, () => 0, [
+    { frame: 5, kind: "sfx", piece: "arm", sfx: 2048 },
+  ]);
+  placeEffects(
+    state,
+    doc,
+    { ...aiming, track: null },
+    true,
+    timeline,
+    6,
+    upTheArm,
+  );
+  expect(sprites(state).instanceCount).toBe(6);
+  const axis = sprites(state).getAttribute("axis").array;
+  const bodyOuter = 2;
+  expectNear(axis[bodyOuter * 3], 1, 1e-6);
+  expectNear(axis[bodyOuter * 3 + 1], 0, 1e-6);
+  expectNear(axis[bodyOuter * 3 + 2], 0, 1e-6);
+});
 
-    it("draws nothing for a bubble or an sfx from a piece the model does not have", () => {
-      const state = sprayScene();
-      const timeline = run(40, () => 0, [
-        { frame: 5, kind: "sfx", piece: "arm", sfx: 259 },
-        { frame: 5, kind: "sfx", piece: "nowhere", sfx: 257 },
-      ]);
-      placeEffects(state, doc, aiming, true, timeline, 5, upTheArm);
-      expect(sprites(state).instanceCount).toBe(0);
-    });
+it("draws nothing for a bubble or an sfx from a piece the model does not have", () => {
+  const state = sprayScene();
+  const timeline = run(40, () => 0, [
+    { frame: 5, kind: "sfx", piece: "arm", sfx: 259 },
+    { frame: 5, kind: "sfx", piece: "nowhere", sfx: 257 },
+  ]);
+  placeEffects(state, doc, aiming, true, timeline, 5, upTheArm);
+  expect(sprites(state).instanceCount).toBe(0);
+});
 ```
 
 - [ ] **Step 2: Run the tests to verify they fail**

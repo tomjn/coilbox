@@ -20,12 +20,12 @@ The removal:
 - `Spring.UnitScript.GetUnitValue` and `SetUnitValue` call the same `CUnitScript::GetUnitVal` and `SetUnitVal` (`rts/Sim/Units/Scripts/LuaUnitScript.cpp:1262`), so a converted script that passes these ids to the engine fails exactly as the COB did.
 - The id layout, fixed since 0.77b1 (`git show 101.0:rts/Sim/Units/Scripts/UnitScript.h`):
 
-| Kind | Ids | Count | Keyed by |
-|---|---|---|---|
-| Unit | 1024-1031 | 8 | the unit, or another unit through the first argument |
-| Team | 2048-2111 | 64 | the unit's team at the time of the call |
-| Allyteam | 3072-3135 | 64 | the unit's allyteam at the time of the call |
-| Global | 4096-8191 | 4096 | nothing, one set for the game |
+| Kind     | Ids       | Count | Keyed by                                             |
+| -------- | --------- | ----- | ---------------------------------------------------- |
+| Unit     | 1024-1031 | 8     | the unit, or another unit through the first argument |
+| Team     | 2048-2111 | 64    | the unit's team at the time of the call              |
+| Allyteam | 3072-3135 | 64    | the unit's allyteam at the time of the call          |
+| Global   | 4096-8191 | 4096  | nothing, one set for the game                        |
 
 - Unit values had three forms (`git show 101.0:rts/Sim/Units/Scripts/UnitScript.cpp`, lines 1338-1364). `get 1024+n` with first argument 0 read the unit's own value. With a positive first argument it read that unit's value, or 0 if the unit was missing. With a negative first argument it set unit `-p1`'s value to the second argument and returned 1, or 0 if the unit was missing. `set 1024+n to v` set the unit's own value. Every value started at 0.
 - `CURRENT_FUEL` (93) has returned 0 and ignored sets with no error since fuel was removed in 101.0. `ALPHA_THRESHOLD` (103) was removed in 99.0 (commit `9072350aca`) and now hits the unknown-constant error.
@@ -92,11 +92,13 @@ In coilbox:
 ### Task 1: The preview answers shared values and rules params as the engine does
 
 **Files:**
+
 - Modify: `crates/coilbox-unitpose/src/unitvalue.rs` (new function above `known`, new test in `mod tests`)
 - Modify: `crates/coilbox-springlua/src/unitscript.rs` (`Sim` at line 196, `install_unit_value`, and the rules param stubs in `install_spring` from line 1436)
 - Test: `crates/coilbox-springlua/src/unitscript_tests.rs` (`mod world`, from line 1501)
 
 **Interfaces:**
+
 - Produces: `pub fn removed_shared(id: i32) -> bool` in `coilbox_unitpose::unitvalue`. True for 1024..=1031, 2048..=2111, 3072..=3135 and 4096..=8191.
 - Produces, in the preview's `Spring` table: `SetUnitRulesParam` and `GetUnitRulesParam` act only for unit `unitvalue::UNIT_ID` (1). `SetTeamRulesParam` and `GetTeamRulesParam` act only for team 0. `ValidUnitID(id)` is true only for unit 1. `GetUnitAllyTeam` returns 0. `GetTeamList()` and `GetTeamList(0)` return `{ 0 }`, and any other allyteam returns nil. `GetTeamInfo(0)` returns 0, and any other team returns nil.
 
@@ -383,11 +385,13 @@ git commit -m "Answer shared COB unit values and rules params in the Lua preview
 ### Task 2: Converted scripts keep shared values as rules params
 
 **Files:**
+
 - Create: `crates/coilbox-bos2lua/src/shared_values.lua`
 - Modify: `crates/coilbox-bos2lua/src/emit.rs` (import at line 18, `HELPER_NAMES` at line 840, `helper` at line 1037, `finish` at line 895, `Expr::Get` at line 1153, `StmtKind::Set` at line 2160)
 - Create: `crates/coilbox-bos2lua/tests/removed_values.rs`
 
 **Interfaces:**
+
 - Consumes: `coilbox_unitpose::unitvalue::removed_shared(id: i32) -> bool` and the preview stubs from Task 1.
 - Produces: Lua locals `cobAllied`, `cobGet(id, ...)` and `cobSet(id, value)` in converted output, reading and writing the rules params named in Global constraints.
 - Produces: a warning containing `rules params` for a shared id known when converting, and one containing `while running` for an id only known at runtime.
@@ -712,12 +716,14 @@ git commit -m "Keep shared COB unit values as rules params when converting BOS t
 ### Task 3: The polyfill for the game's gadgets and widgets
 
 **Files:**
+
 - Create: `crates/coilbox-bos2lua/src/cob_vars.lua`
 - Modify: `crates/coilbox-bos2lua/src/lib.rs` (`Conversion` struct at line 20, new constant after `SCRIPTOR_LINEAR`)
 - Modify: `crates/coilbox-bos2lua/src/emit.rs` (`finish`)
 - Test: `crates/coilbox-bos2lua/tests/removed_values.rs`
 
 **Interfaces:**
+
 - Consumes: the rules param names from Global constraints, and `helpers.contains("cobAllied")` from Task 2.
 - Produces: `pub const COB_VARS_POLYFILL: &str` in `coilbox_bos2lua`, the text of `lualibs/cob_vars.lua`.
 - Produces: `pub shared_values: bool` on `Conversion`, true when the Lua carries `shared_values.lua`.
@@ -1054,11 +1060,13 @@ git commit -m "Add a polyfill for setting and reading shared COB values from gad
 ### Task 4: The BOS to Lua page offers the polyfill
 
 **Files:**
+
 - Modify: `crates/tauri-plugin-coilbox-anim/src/lib.rs` (the `CliResult::ok(json!({ ... }))` in `anim_bos2lua`, around line 192)
 - Modify: `src/animation/bindings.ts` (`animBos2lua` at line 72)
 - Modify: `src/animation/pages/Bos2LuaPage.tsx`
 
 **Interfaces:**
+
 - Consumes: `Conversion::shared_values` and `coilbox_bos2lua::COB_VARS_POLYFILL` from Task 3.
 - Produces: `anim_bos2lua` returns `cobVars: string | null`, the polyfill text when the conversion shares values.
 
@@ -1112,67 +1120,69 @@ Change the `.then` in the effect to:
 Replace the `copied` state and `copyLua` with one copy function for both buttons:
 
 ```tsx
-  const [copied, setCopied] = useState<"lua" | "cobVars" | null>(null);
+const [copied, setCopied] = useState<"lua" | "cobVars" | null>(null);
 ```
 
 ```tsx
-  async function copy(text: string, which: "lua" | "cobVars") {
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(which);
-      setTimeout(() => setCopied(null), 1500);
-    } catch {
-      // The clipboard may be unavailable, and the textarea stays selectable.
-    }
+async function copy(text: string, which: "lua" | "cobVars") {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    setCopied(which);
+    setTimeout(() => setCopied(null), 1500);
+  } catch {
+    // The clipboard may be unavailable, and the textarea stays selectable.
   }
+}
 ```
 
 Change the header's copy button to:
 
 ```tsx
-            <Button
-              size="sm"
-              onClick={() => void copy(converted.lua, "lua")}
-              disabled={!converted.lua}
-            >
-              {copied === "lua" ? <Check /> : <Copy />}{" "}
-              {copied === "lua" ? "Copied" : "Copy Lua"}
-            </Button>
+<Button
+  size="sm"
+  onClick={() => void copy(converted.lua, "lua")}
+  disabled={!converted.lua}
+>
+  {copied === "lua" ? <Check /> : <Copy />}{" "}
+  {copied === "lua" ? "Copied" : "Copy Lua"}
+</Button>;
 ```
 
 Add directly after the warnings list, inside the same column:
 
 ```tsx
-          {converted.cobVars && (
-            <section
-              aria-labelledby="cob-vars-heading"
-              className="flex flex-col gap-2 rounded-md border border-border p-3 text-xs"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h2 id="cob-vars-heading" className="text-sm font-medium">
-                  Add <code>lualibs/cob_vars.lua</code> to the game
-                </h2>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void copy(converted.cobVars ?? "", "cobVars")}
-                >
-                  {copied === "cobVars" ? <Check /> : <Copy />}{" "}
-                  {copied === "cobVars" ? "Copied" : "Copy file"}
-                </Button>
-              </div>
-              <p className="text-muted-foreground">
-                This script shares values with other units, and keeps them as
-                rules params. The file lets the game's gadgets and widgets set
-                and read them through <code>Spring.SetUnitCOBValue</code>,{" "}
-                <code>Spring.GetCOBTeamVar</code> and their siblings. Put{" "}
-                <code>VFS.Include("lualibs/cob_vars.lua")</code> on the first
-                line of <code>LuaRules/main.lua</code>,{" "}
-                <code>LuaRules/draw.lua</code> and <code>luaui.lua</code>.
-              </p>
-            </section>
-          )}
+{
+  converted.cobVars && (
+    <section
+      aria-labelledby="cob-vars-heading"
+      className="flex flex-col gap-2 rounded-md border border-border p-3 text-xs"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="cob-vars-heading" className="text-sm font-medium">
+          Add <code>lualibs/cob_vars.lua</code> to the game
+        </h2>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void copy(converted.cobVars ?? "", "cobVars")}
+        >
+          {copied === "cobVars" ? <Check /> : <Copy />}{" "}
+          {copied === "cobVars" ? "Copied" : "Copy file"}
+        </Button>
+      </div>
+      <p className="text-muted-foreground">
+        This script shares values with other units, and keeps them as rules
+        params. The file lets the game's gadgets and widgets set and read them
+        through <code>Spring.SetUnitCOBValue</code>,{" "}
+        <code>Spring.GetCOBTeamVar</code> and their siblings. Put{" "}
+        <code>VFS.Include("lualibs/cob_vars.lua")</code> on the first line of{" "}
+        <code>LuaRules/main.lua</code>, <code>LuaRules/draw.lua</code> and{" "}
+        <code>luaui.lua</code>.
+      </p>
+    </section>
+  );
+}
 ```
 
 - [ ] **Step 4: Check it compiles and lints**
@@ -1198,10 +1208,12 @@ git commit -m "Offer the COB vars polyfill on the BOS to Lua page when a script 
 ### Task 5: Warn on CURRENT_FUEL and ALPHA_THRESHOLD
 
 **Files:**
+
 - Modify: `crates/coilbox-bos2lua/src/emit.rs` (new method beside `unit_value_call`, the `Expr::Get` and `StmtKind::Set` arms)
 - Test: `crates/coilbox-bos2lua/tests/removed_values.rs`
 
 **Interfaces:**
+
 - Consumes: `Writer::unit_value_call` and the two match arms as Task 2 left them.
 - Produces: `Writer::removed_value(&mut self, id: Option<i64>)`. Warnings containing `CURRENT_FUEL` and `ALPHA_THRESHOLD`, and a trailing note on the Lua line that uses either.
 
@@ -1290,6 +1302,7 @@ git commit -m "Say when a converted script uses CURRENT_FUEL or ALPHA_THRESHOLD"
 The model editor imports a game's unit, plays a `.cob` with the COB runtime (`src/lego/pages/components/AnimationPanel.tsx:202`) and Lua with the preview runtime, converts a `.bos` through `anim_bos2lua` (`src/lego/adoptGameScript.ts:172`), and exports the Lua (`lego_export` in `crates/tauri-plugin-coilbox-lego/src/lib.rs`). Tasks 1-3 already reach its Lua path. This task covers the two gaps: the COB runtime says nothing about shared values, and an export never writes the polyfill.
 
 **Files:**
+
 - Modify: `crates/coilbox-bos2lua/src/lib.rs` (new function beside `COB_VARS_POLYFILL`)
 - Test: `crates/coilbox-bos2lua/tests/removed_values.rs`
 - Modify: `crates/tauri-plugin-coilbox-anim/src/cobrun.rs` (`unit_value` near line 1030, the `SET` arm near line 845)
@@ -1299,6 +1312,7 @@ The model editor imports a game's unit, plays a `.cob` with the COB runtime (`sr
 - Test: `src/lego/pages/components/ExportDrawer.dom.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `coilbox_bos2lua::COB_VARS_POLYFILL` and the line `local cobAllied = { allied = true }` in `shared_values.lua`, from Tasks 2 and 3. `coilbox_unitpose::unitvalue::removed_shared` from Task 1.
 - Produces: `pub fn shares_values(lua: &str) -> bool` in `coilbox_bos2lua`, true when the Lua carries `shared_values.lua`. It reads the script's text, so it still answers for a script the user edited and saved.
 - Produces: `fn write_cob_vars(root: &Path, scratch: bool, script: Option<&str>) -> Result<(Option<String>, bool), String>` in the lego plugin. `lego_export` answers two more fields, `cobVars: string | null` (the path written) and `cobVarsKept: boolean` (a file was already there and was left alone).
@@ -1546,41 +1560,42 @@ Expected: all pass, including `writes_the_cob_vars_polyfill_only_beside_a_script
 In `src/lego/bindings.ts`, add to the `legoExport` result type, after `scriptKept`:
 
 ```ts
-    /**
-     * `lualibs/cob_vars.lua`, written because the script keeps shared COB unit
-     * values. Null when the script shares none or a file was already there.
-     */
-    cobVars: string | null;
-    /** True when `lualibs/cob_vars.lua` was already there and was left alone. */
-    cobVarsKept: boolean;
+/**
+ * `lualibs/cob_vars.lua`, written because the script keeps shared COB unit
+ * values. Null when the script shares none or a file was already there.
+ */
+cobVars: string | null;
+/** True when `lualibs/cob_vars.lua` was already there and was left alone. */
+cobVarsKept: boolean;
 ```
 
 In `src/lego/pages/components/ExportDrawer.tsx`, add the same two fields to the `done` arm of `Result`, after `scriptKept: boolean;`:
 
 ```tsx
-      cobVars: string | null;
-      cobVarsKept: boolean;
+cobVars: string | null;
+cobVarsKept: boolean;
 ```
 
 `setResult` spreads `...exported`, so the values arrive without further change. In the result list, directly after the `result.scriptKept` paragraph:
 
 ```tsx
-                {result.cobVars ? (
-                  <code className="break-all">{result.cobVars}</code>
-                ) : null}
-                {result.cobVars || result.cobVarsKept ? (
-                  <p className="text-muted-foreground">
-                    {result.cobVarsKept
-                      ? "lualibs/cob_vars.lua was already there and has been left alone. "
-                      : null}
-                    This unit's script keeps shared COB unit values as rules
-                    params. For the game's gadgets and widgets to set and read
-                    them, put{" "}
-                    <code>VFS.Include("lualibs/cob_vars.lua")</code> on the
-                    first line of <code>LuaRules/main.lua</code>,{" "}
-                    <code>LuaRules/draw.lua</code> and <code>luaui.lua</code>.
-                  </p>
-                ) : null}
+{
+  result.cobVars ? <code className="break-all">{result.cobVars}</code> : null;
+}
+{
+  result.cobVars || result.cobVarsKept ? (
+    <p className="text-muted-foreground">
+      {result.cobVarsKept
+        ? "lualibs/cob_vars.lua was already there and has been left alone. "
+        : null}
+      This unit's script keeps shared COB unit values as rules params. For the
+      game's gadgets and widgets to set and read them, put{" "}
+      <code>VFS.Include("lualibs/cob_vars.lua")</code> on the first line of{" "}
+      <code>LuaRules/main.lua</code>, <code>LuaRules/draw.lua</code> and{" "}
+      <code>luaui.lua</code>.
+    </p>
+  ) : null;
+}
 ```
 
 - [ ] **Step 13: Cover the drawer**

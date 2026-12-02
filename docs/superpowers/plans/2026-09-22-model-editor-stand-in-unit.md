@@ -84,6 +84,7 @@ The spec says the visibility toggle is "placed with the existing environment and
 ### Task 1: The track types and key interpolation
 
 **Files:**
+
 - Modify: `src/lego/scriptPlayback.ts` (types only, beside `Scenario` at `:87-93`)
 - Create: `src/lego/standIn.ts`
 - Test: `src/lego/standIn.test.ts`
@@ -463,10 +464,12 @@ git commit -m "Give a scenario a stand-in track, and read it per frame"
 The aim resolver needs to know where `AimFromWeapon1`'s piece sits. `pieceRest` gives parent-relative document offsets, and the viewport animates baked offsets, which differ whenever an ancestor carries rotation or scale. This gives the accumulated world translation off the bake, which is what an s3o stores and what the engine animates.
 
 **Files:**
+
 - Modify: `src/lego/s3oBuild.ts`
 - Test: `src/lego/s3oBuild.test.ts`
 
 **Interfaces:**
+
 - Consumes: `bakedPieces` from `s3oBuild.ts:93`.
 - Produces: `pieceWorldRest(project: LegoProject, pack: LoadedPack, raw: RawGeometry | null): Map<string, [number, number, number]>`, keyed by **piece name**.
 
@@ -573,6 +576,7 @@ git commit -m "Read where a piece rests in the unit's own space"
 ### Task 3: The aim resolver
 
 **Files:**
+
 - Modify: `src/lego/scriptPlayback.ts` (the `aimAtStandIn` marker on `ScriptEvent`)
 - Create: `src/lego/aimResolver.ts`
 - Test: `src/lego/aimResolver.test.ts`
@@ -582,6 +586,7 @@ git commit -m "Read where a piece rests in the unit's own space"
 - Consumes, from `standIn.ts`: `standInAt`, `STAND_IN_MID_Y`.
 - Consumes, from `scriptPlayback.ts`: `Scenario`, `ScriptEvent`, `StandInTrack`.
 - Produces:
+
   ```ts
   export interface AimContext {
     /** The stand-in's radius beside this unit, in elmos. */
@@ -1033,10 +1038,12 @@ git commit -m "Work an aim out from where the stand-in is, using the engine's fo
 ### Task 4: The scenarios
 
 **Files:**
+
 - Modify: `src/lego/scriptPlayback.ts:148-252`
 - Test: `src/lego/scriptPlayback.test.ts`
 
 **Interfaces:**
+
 - Consumes: `StandInTrack` and `aimAtStandIn` from Tasks 1 and 3.
 - Produces: `building`, `firing` and `building-factory` carrying tracks, and two new scenarios, `transport-load` and `transport-unload`.
 
@@ -1045,103 +1052,103 @@ git commit -m "Work an aim out from where the stand-in is, using the engine's fo
 Replace the `keep the mobile builder aiming where it was told to` test in `src/lego/scriptPlayback.test.ts` (`:127-134`) with:
 
 ```ts
-  /** The mobile builder aims at the stand-in rather than at two numbers
-   *  somebody picked, which is the only way a wrong aim is visible. */
-  it("aims the mobile builder at its stand-in", () => {
-    const build = scenarioById("building")?.events.find(
-      (e) => e.callin === "StartBuilding",
-    );
+/** The mobile builder aims at the stand-in rather than at two numbers
+ *  somebody picked, which is the only way a wrong aim is visible. */
+it("aims the mobile builder at its stand-in", () => {
+  const build = scenarioById("building")?.events.find(
+    (e) => e.callin === "StartBuilding",
+  );
 
-    expect(build?.aimAtStandIn).toEqual({ from: "midPos" });
-    expect(build?.args).toBeUndefined();
-  });
+  expect(build?.aimAtStandIn).toEqual({ from: "midPos" });
+  expect(build?.args).toBeUndefined();
+});
 
-  it("aims the weapon at its stand-in from the aim piece", () => {
-    const aim = scenarioById("firing")?.events.find(
-      (e) => e.callin === "AimWeapon1",
-    );
+it("aims the weapon at its stand-in from the aim piece", () => {
+  const aim = scenarioById("firing")?.events.find(
+    (e) => e.callin === "AimWeapon1",
+  );
 
-    expect(aim?.aimAtStandIn).toEqual({ from: "AimFromWeapon" });
-    expect(aim?.args).toBeUndefined();
-  });
+  expect(aim?.aimAtStandIn).toEqual({ from: "AimFromWeapon" });
+  expect(aim?.args).toBeUndefined();
+});
 
-  /** Every event that aims at a stand-in is in a scenario that has one, and
-   *  every track's keys are inside the preview. */
-  it("never aims at a stand-in a scenario does not place", () => {
-    for (const scenario of SCENARIOS) {
-      for (const event of scenario.events) {
-        if (!event.aimAtStandIn) continue;
-        expect(scenario.standIn?.keys.length ?? 0).toBeGreaterThan(0);
-      }
-      for (const key of scenario.standIn?.keys ?? []) {
-        expect(key.frame).toBeGreaterThanOrEqual(0);
-        expect(key.frame).toBeLessThan(PREVIEW_FRAMES);
-      }
+/** Every event that aims at a stand-in is in a scenario that has one, and
+ *  every track's keys are inside the preview. */
+it("never aims at a stand-in a scenario does not place", () => {
+  for (const scenario of SCENARIOS) {
+    for (const event of scenario.events) {
+      if (!event.aimAtStandIn) continue;
+      expect(scenario.standIn?.keys.length ?? 0).toBeGreaterThan(0);
     }
-  });
+    for (const key of scenario.standIn?.keys ?? []) {
+      expect(key.frame).toBeGreaterThanOrEqual(0);
+      expect(key.frame).toBeLessThan(PREVIEW_FRAMES);
+    }
+  }
+});
 
-  /**
-   * A factory spawns what it builds at the piece `QueryBuildInfo` names
-   * (`rts/Sim/Units/UnitTypes/Factory.cpp:95-101,178`), and leaves it there.
-   * It does not carry it, so the stand-in sits at the piece's rest position
-   * rather than riding it.
-   */
-  it("puts a factory's stand-in on its build piece, sitting still", () => {
-    expect(scenarioById("building-factory")?.standIn?.attach).toEqual({
-      from: "QueryBuildInfo",
-      frame: at(2),
-      until: null,
-      follow: false,
-    });
+/**
+ * A factory spawns what it builds at the piece `QueryBuildInfo` names
+ * (`rts/Sim/Units/UnitTypes/Factory.cpp:95-101,178`), and leaves it there.
+ * It does not carry it, so the stand-in sits at the piece's rest position
+ * rather than riding it.
+ */
+it("puts a factory's stand-in on its build piece, sitting still", () => {
+  expect(scenarioById("building-factory")?.standIn?.attach).toEqual({
+    from: "QueryBuildInfo",
+    frame: at(2),
+    until: null,
+    follow: false,
   });
+});
 
-  /**
-   * Air transport, which is the only kind in scope. The engine's air arm calls
-   * `BeginTransport` then attaches with the piece `QueryTransport` names
-   * (`rts/Sim/Units/CommandAI/MobileCAI.cpp:1448-1455`). `TransportPickup` is
-   * the ground and ship arm and is deliberately absent.
-   */
-  it("loads a transport the way the engine's air arm does", () => {
-    const load = scenarioById("transport-load");
-    const callins = load?.events.map((e) => e.callin) ?? [];
-    expect(callins).toContain("BeginTransport");
-    expect(callins).not.toContain("TransportPickup");
-    expect(load?.standIn?.attach?.from).toBe("QueryTransport");
-    expect(load?.standIn?.attach?.follow).toBe(true);
-    // Attached from the frame the transport is told it has a passenger.
-    const begin = load?.events.find((e) => e.callin === "BeginTransport");
-    expect(load?.standIn?.attach?.frame).toBe(begin?.frame);
-  });
+/**
+ * Air transport, which is the only kind in scope. The engine's air arm calls
+ * `BeginTransport` then attaches with the piece `QueryTransport` names
+ * (`rts/Sim/Units/CommandAI/MobileCAI.cpp:1448-1455`). `TransportPickup` is
+ * the ground and ship arm and is deliberately absent.
+ */
+it("loads a transport the way the engine's air arm does", () => {
+  const load = scenarioById("transport-load");
+  const callins = load?.events.map((e) => e.callin) ?? [];
+  expect(callins).toContain("BeginTransport");
+  expect(callins).not.toContain("TransportPickup");
+  expect(load?.standIn?.attach?.from).toBe("QueryTransport");
+  expect(load?.standIn?.attach?.follow).toBe(true);
+  // Attached from the frame the transport is told it has a passenger.
+  const begin = load?.events.find((e) => e.callin === "BeginTransport");
+  expect(load?.standIn?.attach?.frame).toBe(begin?.frame);
+});
 
-  /**
-   * `StartUnload` is not here on purpose: nothing in `rts/` outside the script
-   * interface files calls it, the same reason `QueryLandingPad` has no
-   * scenario.
-   */
-  it("unloads with the two call-ins the engine actually fires", () => {
-    const unload = scenarioById("transport-unload");
-    const callins = unload?.events.map((e) => e.callin) ?? [];
-    expect(callins).toContain("TransportDrop");
-    expect(callins).toContain("EndTransport");
-    expect(callins).not.toContain("StartUnload");
-    // It comes off on the frame it is dropped, and not before.
-    const drop = unload?.events.find((e) => e.callin === "TransportDrop");
-    expect(unload?.standIn?.attach?.until).toBe(drop?.frame);
-  });
+/**
+ * `StartUnload` is not here on purpose: nothing in `rts/` outside the script
+ * interface files calls it, the same reason `QueryLandingPad` has no
+ * scenario.
+ */
+it("unloads with the two call-ins the engine actually fires", () => {
+  const unload = scenarioById("transport-unload");
+  const callins = unload?.events.map((e) => e.callin) ?? [];
+  expect(callins).toContain("TransportDrop");
+  expect(callins).toContain("EndTransport");
+  expect(callins).not.toContain("StartUnload");
+  // It comes off on the frame it is dropped, and not before.
+  const drop = unload?.events.find((e) => e.callin === "TransportDrop");
+  expect(unload?.standIn?.attach?.until).toBe(drop?.frame);
+});
 
-  /** `TransportDrop` takes a unit id then x, y and z in Lua, which is the form
-   *  the scenarios are written in. `LuaUnitScript.cpp:806-826`. */
-  it("writes the transport call-ins in their Lua form", () => {
-    const unload = scenarioById("transport-unload");
-    expect(
-      unload?.events.find((e) => e.callin === "TransportDrop")?.args,
-    ).toHaveLength(4);
-    expect(
-      scenarioById("transport-load")?.events.find(
-        (e) => e.callin === "BeginTransport",
-      )?.args,
-    ).toHaveLength(1);
-  });
+/** `TransportDrop` takes a unit id then x, y and z in Lua, which is the form
+ *  the scenarios are written in. `LuaUnitScript.cpp:806-826`. */
+it("writes the transport call-ins in their Lua form", () => {
+  const unload = scenarioById("transport-unload");
+  expect(
+    unload?.events.find((e) => e.callin === "TransportDrop")?.args,
+  ).toHaveLength(4);
+  expect(
+    scenarioById("transport-load")?.events.find(
+      (e) => e.callin === "BeginTransport",
+    )?.args,
+  ).toHaveLength(1);
+});
 ```
 
 Add `at` to the imports at the top of the test file.
@@ -1379,10 +1386,12 @@ git commit -m "Give the scenarios something to aim at, build and carry"
 Both runtimes are handed the same scenario, and the two want different numbers for the same call-in. `cobrun.rs` already handles that for angles. This adds the transport call-ins.
 
 **Files:**
+
 - Modify: `crates/tauri-plugin-coilbox-anim/src/cobrun.rs:198-206, 405-420`
 - Test: `crates/tauri-plugin-coilbox-anim/src/cobrun_tests.rs`
 
 **Interfaces:**
+
 - Consumes: the Lua-form scenarios from Task 4.
 - Produces: `fn cob_args(callin: &str, args: &[f64]) -> Vec<i32>` in `cobrun.rs`, replacing the inline `takes_angles` scaling at `:413-418`.
 
@@ -1576,10 +1585,12 @@ Both candidates ship in this commit. Task 9 screenshots them, picks one and dele
 **Outcome:** the chamfered box won and the domed prism was deleted, so `STAND_IN_SHAPE` is gone and `buildStandIn` calls one geometry. Looking at the winner in the viewport also turned up that ten of its sixteen triangles were wound inside out, which front-face culling had been showing as a solid shape with its colours in the wrong places. `standIn.test.ts` gained a check that every face normal agrees with the direction out of the shape's middle.
 
 **Files:**
+
 - Modify: `src/lego/standIn.ts`
 - Test: `src/lego/standIn.test.ts`
 
 **Interfaces:**
+
 - Consumes: `standInRadius` and `STAND_IN_MID_Y` from Task 1.
 - Produces: `STAND_IN_SHAPE: "wedge" | "glacis"`, `buildStandIn(radius: number): THREE.Group`, `disposeStandIn(group: THREE.Group): void`.
 
@@ -1758,8 +1769,12 @@ function wedgeGeometry(radius: number): THREE.BufferGeometry {
     // The two triangles of the skirt between base and deck. The pair carrying
     // the front vertex is the nose facet.
     const skirt = [
-      ...base[i], ...base[j], ...deck[j],
-      ...base[i], ...deck[j], ...deck[i],
+      ...base[i],
+      ...base[j],
+      ...deck[j],
+      ...base[i],
+      ...deck[j],
+      ...deck[i],
     ];
     const isNose = i === 0 || j === 0;
     (isNose ? noseFaces : body).push(...skirt);
@@ -1959,6 +1974,7 @@ git commit -m "Build two candidate shapes for the stand-in"
 ### Task 7: Put the stand-in in the scene
 
 **Files:**
+
 - Modify: `src/lego/pages/components/sceneState.ts`
 - Create: `src/lego/pages/components/standInPlayback.ts`
 - Modify: `src/lego/pages/components/useScriptFrameStepping.ts`
@@ -1970,12 +1986,14 @@ git commit -m "Build two candidate shapes for the stand-in"
 - Consumes, from `standIn.ts`: `standInAt`, `attachedAt`, `buildStandIn`, `disposeStandIn`, `standInRadius`.
 - Consumes, from `scriptPlayback.ts`: `StandInTrack`.
 - Produces, added to `SceneState`:
+
   ```ts
   standIn: THREE.Group
   disposeStandIn: () => void
   standInRadius: number
   ```
 - Produces, from `standInPlayback.ts`:
+
   ```ts
   export interface StandInPlacement {
     track: StandInTrack | null
@@ -2159,15 +2177,15 @@ Expected: FAIL, "Failed to resolve import ./standInPlayback".
 In `src/lego/pages/components/sceneState.ts`, after the `reference` and `disposeReference` pair (`:63-69`):
 
 ```ts
-  /** The crude second unit a scenario aims at, builds or carries. A view aid
-   *  like `reference`, but rebuilt whenever the edited unit's size changes,
-   *  because its own size comes from that. */
-  standIn: THREE.Group;
-  /** Frees whichever shape `standIn` currently is. */
-  disposeStandIn: () => void;
-  /** How big it was built, in elmos, so a track's radius multiples are read
-   *  against the shape actually in the scene. */
-  standInRadius: number;
+/** The crude second unit a scenario aims at, builds or carries. A view aid
+ *  like `reference`, but rebuilt whenever the edited unit's size changes,
+ *  because its own size comes from that. */
+standIn: THREE.Group;
+/** Frees whichever shape `standIn` currently is. */
+disposeStandIn: () => void;
+/** How big it was built, in elmos, so a track's radius multiples are read
+ *  against the shape actually in the scene. */
+standInRadius: number;
 ```
 
 - [ ] **Step 4: Write `standInPlayback.ts`**
@@ -2302,38 +2320,38 @@ In `src/lego/pages/components/useScriptFrameStepping.ts`:
 Add `standIn: StandInPlacement` to `ScriptFrameSteppingDeps`, destructure it, and add a ref beside the others so the running tick reads the current one without tearing the bake down:
 
 ```ts
-  // Read inside the tick for the same reason the timeline is: switching
-  // scenario must not rebuild the bake.
-  const standInRef = useRef(standIn);
-  standInRef.current = standIn;
+// Read inside the tick for the same reason the timeline is: switching
+// scenario must not rebuild the bake.
+const standInRef = useRef(standIn);
+standInRef.current = standIn;
 ```
 
 In the running tick, after `applyTimeline(...)`:
 
 ```ts
-          placeStandIn(
-            state,
-            projectRef.current,
-            standInRef.current,
-            frameAt(timeline, elapsed),
-          );
+placeStandIn(
+  state,
+  projectRef.current,
+  standInRef.current,
+  frameAt(timeline, elapsed),
+);
 ```
 
 and in the preset branch, which has no timeline and therefore no scenario:
 
 ```ts
-          state.standIn.visible = false;
+state.standIn.visible = false;
 ```
 
 In the paused-frame effect, after `applyTimelineFrame(...)`:
 
 ```ts
-    placeStandIn(
-      state,
-      projectRef.current,
-      standInRef.current,
-      clampFrame(scriptTimeline, scriptFrame),
-    );
+placeStandIn(
+  state,
+  projectRef.current,
+  standInRef.current,
+  clampFrame(scriptTimeline, scriptFrame),
+);
 ```
 
 Add `standIn` to that effect's dependency array.
@@ -2341,9 +2359,9 @@ Add `standIn` to that effect's dependency array.
 In the running effect's cleanup, beside `restoreFromPlayback(current)`:
 
 ```ts
-      // Stopping puts the scene back to the built pose, and the built pose has
-      // nothing standing beside it.
-      current.standIn.visible = false;
+// Stopping puts the scene back to the built pose, and the built pose has
+// nothing standing beside it.
+current.standIn.visible = false;
 ```
 
 - [ ] **Step 6: Build, dispose and toggle it in `ModelViewport.tsx`**
@@ -2367,7 +2385,7 @@ Destructure it with `standIn = { track: null, attachPieces: new Map(), show: tru
 Add the toggle state beside the other view settings (`:503-509`):
 
 ```ts
-  const [showStandIn, setShowStandIn] = useState(true);
+const [showStandIn, setShowStandIn] = useState(true);
 ```
 
 On by default, because a scenario that defines a track wants it seen, and the toggle exists for getting it out of the way.
@@ -2375,13 +2393,13 @@ On by default, because a scenario that defines a track wants it seen, and the to
 In the scene build, after the reference figure (`:616-619`):
 
 ```ts
-      // The stand-in a scenario aims at, builds or carries. Hidden until a
-      // scenario with a track plays, and rebuilt whenever the edited unit's
-      // size changes, since its own size comes from that.
-      const radius = standInRadius(unitBounds(project, pack, raw));
-      const standInGroup = buildStandIn(radius);
-      standInGroup.visible = false;
-      scene.add(standInGroup);
+// The stand-in a scenario aims at, builds or carries. Hidden until a
+// scenario with a track plays, and rebuilt whenever the edited unit's
+// size changes, since its own size comes from that.
+const radius = standInRadius(unitBounds(project, pack, raw));
+const standInGroup = buildStandIn(radius);
+standInGroup.visible = false;
+scene.add(standInGroup);
 ```
 
 Add the three `SceneState` fields to the `state` literal:
@@ -2395,15 +2413,15 @@ Add the three `SceneState` fields to the `state` literal:
 In the disposer, beside `state.disposeReference()`:
 
 ```ts
-          // Not `standInGroup`: the shape is rebuilt when the unit's size
-          // changes, so the one in the scene may not be the one built here.
-          state.disposeStandIn();
+// Not `standInGroup`: the shape is rebuilt when the unit's size
+// changes, so the one in the scene may not be the one built here.
+state.disposeStandIn();
 ```
 
 Add a hook that rebuilds it when the radius changes, next to the other `use*` calls:
 
 ```ts
-  useStandInSize(sceneRef, project, pack, raw);
+useStandInSize(sceneRef, project, pack, raw);
 ```
 
 Write `useStandInSize` at the bottom of `ModelViewport.tsx`, beside `paintCompass`:
@@ -2449,13 +2467,13 @@ function useStandInSize(
 Add the toggle in `ViewControls`, between `ReferencePicker` and the shortcuts button:
 
 ```tsx
-            <ViewToggle
-              icon={Target}
-              on={showStandIn}
-              onChange={setShowStandIn}
-              hideTitle="Hide the stand-in unit"
-              showTitle="Show the stand-in unit, the thing a scenario aims at, builds or carries"
-            />
+<ViewToggle
+  icon={Target}
+  on={showStandIn}
+  onChange={setShowStandIn}
+  hideTitle="Hide the stand-in unit"
+  showTitle="Show the stand-in unit, the thing a scenario aims at, builds or carries"
+/>;
 ```
 
 `Target` from `lucide-react`. Pass the toggle down into the playback deps:
@@ -2487,6 +2505,7 @@ git commit -m "Put the stand-in in the viewport, and place it per frame"
 ### Task 8: Probe, resolve and wire the panel
 
 **Files:**
+
 - Modify: `src/lego/pages/components/AnimationPanel.tsx`
 - Modify: `src/lego/pages/BuilderPage.tsx`
 
@@ -2533,77 +2552,79 @@ function attachNotes(
 Replace `start` with one that probes, resolves, reports the track and then runs:
 
 ```ts
-  const start = useCallback(
-    async (scenarioId: string) => {
-      const scenario = scenarioById(scenarioId);
-      if (!scenario) return;
+const start = useCallback(
+  async (scenarioId: string) => {
+    const scenario = scenarioById(scenarioId);
+    if (!scenario) return;
 
-      // No stand-in, no probe and no resolve: most scenarios want neither.
-      if (!scenario.standIn && !scenario.events.some((e) => e.aimAtStandIn)) {
-        onStandIn({ track: null, attachPieces: new Map() });
-        setStandInNotes([]);
-        return runEvents(scenario.events, values);
-      }
+    // No stand-in, no probe and no resolve: most scenarios want neither.
+    if (!scenario.standIn && !scenario.events.some((e) => e.aimAtStandIn)) {
+      onStandIn({ track: null, attachPieces: new Map() });
+      setStandInNotes([]);
+      return runEvents(scenario.events, values);
+    }
 
-      const pieces = project.pieces.map((piece) => piece.name);
-      // A compiled script has no probe: `anim_cob_run` plays bytecode and
-      // there is no `anim_cob_probe` beside it. Such a unit gets its stand-in
-      // where the keys put it and is told the piece is unknown, which is the
-      // same answer a Lua script that names none gets.
-      const probes = compiled
-        ? null
-        : await legoProbeScript({
-            script: project.script ?? "",
-            unitName: project.unitName,
-            pieces,
-            callins: STAND_IN_PROBES,
-            unitDef: project.gameUnitDef ?? null,
-            includes: project.gameScriptIncludes ?? null,
-            rest: pieceRest(project),
-          });
+    const pieces = project.pieces.map((piece) => piece.name);
+    // A compiled script has no probe: `anim_cob_run` plays bytecode and
+    // there is no `anim_cob_probe` beside it. Such a unit gets its stand-in
+    // where the keys put it and is told the piece is unknown, which is the
+    // same answer a Lua script that names none gets.
+    const probes = compiled
+      ? null
+      : await legoProbeScript({
+          script: project.script ?? "",
+          unitName: project.unitName,
+          pieces,
+          callins: STAND_IN_PROBES,
+          unitDef: project.gameUnitDef ?? null,
+          includes: project.gameScriptIncludes ?? null,
+          rest: pieceRest(project),
+        });
 
-      const named = new Map<string, string>();
-      for (const probe of probes?.probes ?? []) {
-        const first = probe.pieces[0];
-        if (first) named.set(probe.callin, first);
-      }
+    const named = new Map<string, string>();
+    for (const probe of probes?.probes ?? []) {
+      const first = probe.pieces[0];
+      if (first) named.set(probe.callin, first);
+    }
 
-      const { events, notes } = resolveScenario(scenario, {
-        radius: standInRadius(bounds),
-        mid: aimPoint(project, bounds),
-        pieceRest: pieceWorldRest(project, pack, raw),
-        probed: (callin) => named.get(callin) ?? null,
-      });
+    const { events, notes } = resolveScenario(scenario, {
+      radius: standInRadius(bounds),
+      mid: aimPoint(project, bounds),
+      pieceRest: pieceWorldRest(project, pack, raw),
+      probed: (callin) => named.get(callin) ?? null,
+    });
 
-      // What the preview could not work out, said rather than hidden. A script
-      // that names no transport piece is exactly the bug this preview exists
-      // to expose, so it is not something to fall silent about.
-      setStandInNotes([
-        ...notes,
-        ...attachNotes(scenario, named, compiled !== undefined),
-      ]);
-      onStandIn({ track: scenario.standIn ?? null, attachPieces: named });
-      return runEvents(events, values);
-    },
-    [runEvents, values, project, compiled, bounds, pack, raw, onStandIn],
-  );
+    // What the preview could not work out, said rather than hidden. A script
+    // that names no transport piece is exactly the bug this preview exists
+    // to expose, so it is not something to fall silent about.
+    setStandInNotes([
+      ...notes,
+      ...attachNotes(scenario, named, compiled !== undefined),
+    ]);
+    onStandIn({ track: scenario.standIn ?? null, attachPieces: named });
+    return runEvents(events, values);
+  },
+  [runEvents, values, project, compiled, bounds, pack, raw, onStandIn],
+);
 ```
 
 Hold `standInNotes` in state beside `failure`, and render them with the run's own warnings (`AnimationPanel.tsx:708-712`):
 
 ```tsx
-          {standInNotes.map((note) => (
-            <p key={note} className="text-xs text-muted-foreground">
-              {note}
-            </p>
-          ))}
+{
+  standInNotes.map((note) => (
+    <p key={note} className="text-xs text-muted-foreground">
+      {note}
+    </p>
+  ));
+}
 ```
 
 `stop` clears the track:
 
 ```ts
-    onStandIn({ track: null, attachPieces: new Map() });
-    setStandInNotes([]);
+onStandIn({ track: null, attachPieces: new Map() });
+setStandInNotes([]);
 ```
 
 Everywhere `start` is voided, keep the existing `void start(...)` form. It already returns a promise.
@@ -2611,16 +2632,16 @@ Everywhere `start` is voided, keep the existing `void start(...)` form. It alrea
 Add the new props to `Props` and to the destructure:
 
 ```ts
-  /** The unit's measured box, for sizing the stand-in and for the aim point
-   *  the builder's own formula measures from. */
-  bounds: UnitBounds;
-  /** Both needed to work out where a piece rests, which is where an aim is
-   *  measured from. */
-  pack: LoadedPack;
-  raw: RawGeometry | null;
-  /** The track the running scenario puts a stand-in on, and the pieces its
-   *  attachments resolved to, for the viewport to place it. */
-  onStandIn: (placement: {
+/** The unit's measured box, for sizing the stand-in and for the aim point
+ *  the builder's own formula measures from. */
+bounds: UnitBounds;
+/** Both needed to work out where a piece rests, which is where an aim is
+ *  measured from. */
+pack: LoadedPack;
+raw: RawGeometry | null;
+/** The track the running scenario puts a stand-in on, and the pieces its
+ *  attachments resolved to, for the viewport to place it. */
+onStandIn: (placement: {
     track: StandInTrack | null;
     attachPieces: Map<string, string>;
   }) => void;
@@ -2631,12 +2652,12 @@ Add the new props to `Props` and to the destructure:
 Beside the other playback state (`BuilderPage.tsx:197-207`):
 
 ```ts
-  /** The stand-in the running scenario asks for, and the pieces it sits on.
-   *  Empty whenever nothing is playing or the scenario places none. */
-  const [standIn, setStandIn] = useState<{
-    track: StandInTrack | null;
-    attachPieces: Map<string, string>;
-  }>({ track: null, attachPieces: new Map() });
+/** The stand-in the running scenario asks for, and the pieces it sits on.
+ *  Empty whenever nothing is playing or the scenario places none. */
+const [standIn, setStandIn] = useState<{
+  track: StandInTrack | null;
+  attachPieces: Map<string, string>;
+}>({ track: null, attachPieces: new Map() });
 ```
 
 Clear it where `setScriptTimeline(null)` already happens at `:703`.
@@ -2644,19 +2665,19 @@ Clear it where `setScriptTimeline(null)` already happens at `:703`.
 Add a memo beside the existing ones. Measured once per document rather than per consumer, since the panel sizes the stand-in from it:
 
 ```ts
-  const bounds = useMemo(
-    () => unitBounds(draft, loaded, raw),
-    [draft, loaded, raw],
-  );
+const bounds = useMemo(
+  () => unitBounds(draft, loaded, raw),
+  [draft, loaded, raw],
+);
 ```
 
 On `<AnimationPanel>`:
 
 ```tsx
-                  bounds={bounds}
-                  pack={loaded}
-                  raw={raw}
-                  onStandIn={setStandIn}
+bounds = { bounds };
+pack = { loaded };
+raw = { raw };
+onStandIn = { setStandIn };
 ```
 
 `loaded` and `raw` above are placeholders. Match whatever names `BuilderPage` actually uses for the pack and the raw geometry.
@@ -2690,6 +2711,7 @@ git commit -m "Resolve a scenario's stand-in before running it"
 This is the step the spec reserves for judgement. Do not skip it and do not decide from the code.
 
 **Files:**
+
 - Modify: `src/lego/standIn.ts` (delete the losing candidate)
 - Modify: `src/lego/standIn.test.ts` if it named the loser
 - Create: two screenshots under `docs/reports/`
@@ -2801,16 +2823,16 @@ Build artefacts fill the disk. Offer to remove the debug build and the portable 
 
 **Spec coverage**
 
-| Spec section | Task |
-|---|---|
-| 1. The stand-in, `src/lego/standIn.ts` | 1, 6 |
-| 2. Shape and material, candidates judged by looking | 6, 9 |
-| 3. Where it sits, `StandInTrack`, radius from the unit's size | 1, 7 |
-| 4. Attachment, piece from the static probe, note when none | 1, 7, 8 |
-| 5. Making aim honest, `aimResolver.ts`, sign convention asserted | 3 |
-| 6. Scenarios, five of them, Lua argument form | 4, 5 |
-| 7. UI, one toggle with the other view controls | 7 |
-| 8. Testing, four test files | 1, 2, 3, 4, 6, 7 |
+| Spec section                                                     | Task             |
+| ---------------------------------------------------------------- | ---------------- |
+| 1. The stand-in, `src/lego/standIn.ts`                           | 1, 6             |
+| 2. Shape and material, candidates judged by looking              | 6, 9             |
+| 3. Where it sits, `StandInTrack`, radius from the unit's size    | 1, 7             |
+| 4. Attachment, piece from the static probe, note when none       | 1, 7, 8          |
+| 5. Making aim honest, `aimResolver.ts`, sign convention asserted | 3                |
+| 6. Scenarios, five of them, Lua argument form                    | 4, 5             |
+| 7. UI, one toggle with the other view controls                   | 7                |
+| 8. Testing, four test files                                      | 1, 2, 3, 4, 6, 7 |
 
 Every spec section has a task. The spec's `standIn.test.ts`, `aimResolver.test.ts`, `scriptPlayback.test.ts` and `ModelViewport.dom.test.tsx` are all covered, plus `s3oBuild.test.ts` and `cobrun_tests.rs`, which the spec did not anticipate needing.
 

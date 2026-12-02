@@ -79,17 +79,17 @@ A preset paints each part from a slot of the colourway it is given: `hull`, `hul
 
 ## Families
 
-| Family | Reference | Design | Footprints | Height |
-|---|---|---|---|---|
-| Habitat dome | Mars domes | Ribbed dome on a drum ring, with vestibule entries, a crown skylight and boxy annexes against the drum. Presets: one dome, a dome with wings, twin domes on one plinth, a great dome ringed by annexes. | 1x1, 2x1, 2x2 | low to mid |
-| Industrial deck | Grey and orange block | Low, wide hull with a sunken hatch court on top, banks of tanks along two sides, ladders, railings and hazard-striped rims. | 1x1, 2x1 | low |
-| Stacked tower | Orange and grey tower | Panelled segments stacked with offset bands, braced accent panels and a roof cap with plant. Presets differ in segment count. | 1x1 | mid to tall |
-| Spire | Desert spire | Tall tapering shaft with buttress fins at its foot, vertical window lines and a mast at its tip. | 2x2 | landmark |
-| Saucer tower | Desert tower, grey saucer tower | Core shaft with cylinders and pods clinging to it, under a wide disc with a window band and antennas. | 1x1, 2x2 | tall, one landmark preset |
-| Perched fortress | Pods on a trestle | Blocky rounded pods cantilevered from a braced trestle base, with a ramp to the plate. | 1x1, 2x1 | mid |
-| Capsule stack | Huge white block | Long rounded capsule hulls stacked and offset, gantries between them, wide ramps at the foot. | 2x1, 2x2 | mid |
-| Research complex | Snow base | Tall slab with accent stripes up it, a cluster of cylinders on top, and a curved gallery wing with a window band at its foot. | 2x1, 2x2 | tall |
-| Utility | Detail in every image | Low and small, to thin an outpost at its edge: a tank farm, a comms mast with a dish, a landing pad, a radiator array, an airlock hut. | 1x1 | lowest |
+| Family           | Reference                       | Design                                                                                                                                                                                                  | Footprints    | Height                    |
+| ---------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------- |
+| Habitat dome     | Mars domes                      | Ribbed dome on a drum ring, with vestibule entries, a crown skylight and boxy annexes against the drum. Presets: one dome, a dome with wings, twin domes on one plinth, a great dome ringed by annexes. | 1x1, 2x1, 2x2 | low to mid                |
+| Industrial deck  | Grey and orange block           | Low, wide hull with a sunken hatch court on top, banks of tanks along two sides, ladders, railings and hazard-striped rims.                                                                             | 1x1, 2x1      | low                       |
+| Stacked tower    | Orange and grey tower           | Panelled segments stacked with offset bands, braced accent panels and a roof cap with plant. Presets differ in segment count.                                                                           | 1x1           | mid to tall               |
+| Spire            | Desert spire                    | Tall tapering shaft with buttress fins at its foot, vertical window lines and a mast at its tip.                                                                                                        | 2x2           | landmark                  |
+| Saucer tower     | Desert tower, grey saucer tower | Core shaft with cylinders and pods clinging to it, under a wide disc with a window band and antennas.                                                                                                   | 1x1, 2x2      | tall, one landmark preset |
+| Perched fortress | Pods on a trestle               | Blocky rounded pods cantilevered from a braced trestle base, with a ramp to the plate.                                                                                                                  | 1x1, 2x1      | mid                       |
+| Capsule stack    | Huge white block                | Long rounded capsule hulls stacked and offset, gantries between them, wide ramps at the foot.                                                                                                           | 2x1, 2x2      | mid                       |
+| Research complex | Snow base                       | Tall slab with accent stripes up it, a cluster of cylinders on top, and a curved gallery wing with a window band at its foot.                                                                           | 2x1, 2x2      | tall                      |
+| Utility          | Detail in every image           | Low and small, to thin an outpost at its edge: a tank farm, a comms mast with a dish, a landing pad, a radiator array, an airlock hut.                                                                  | 1x1           | lowest                    |
 
 Heights span 0.18 to 3.6, the range the cuboids cover today. Three or four presets per family, about 30 in all. That count is a choice and changes if the harness shows repeats.
 
@@ -103,12 +103,12 @@ Heights span 0.18 to 3.6, the range the cuboids cover today. Three or four prese
 
 Starting sets, first guesses tuned on screen:
 
-| Planet | Common | Others | Rare |
-|---|---|---|---|
-| Moon | white with orange | white with blue-grey, pale grey with yellow stripes | graphite with orange |
-| Red | cream with terracotta, copper domes | white with orange, weathered grey with rust | bronze |
-| Volcanic | gunmetal with yellow stripes | grey with orange, soot black with red | pale grey |
-| Acid | pale green-grey with teal | white with yellow, gunmetal with lime | copper |
+| Planet   | Common                              | Others                                              | Rare                 |
+| -------- | ----------------------------------- | --------------------------------------------------- | -------------------- |
+| Moon     | white with orange                   | white with blue-grey, pale grey with yellow stripes | graphite with orange |
+| Red      | cream with terracotta, copper domes | white with orange, weathered grey with rust         | bronze               |
+| Volcanic | gunmetal with yellow stripes        | grey with orange, soot black with red               | pale grey            |
+| Acid     | pale green-grey with teal           | white with yellow, gunmetal with lime               | copper               |
 
 Red's copper goes only on domes and capsule stacks.
 

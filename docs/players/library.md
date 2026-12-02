@@ -33,13 +33,13 @@ Each game shows its art, its name and a line under the name:
 
 The badge at the top of a game says where it stands:
 
-| Badge | What it means |
-| --- | --- |
-| Installed | You have the game. |
-| Update, and a version number | You have the game, and a newer version is out. |
-| Downloading | The game is downloading now. |
-| Queued | The game is waiting for another download to finish. |
-| Local | You have the game, and the hub does not list it. |
+| Badge                        | What it means                                       |
+| ---------------------------- | --------------------------------------------------- |
+| Installed                    | You have the game.                                  |
+| Update, and a version number | You have the game, and a newer version is out.      |
+| Downloading                  | The game is downloading now.                        |
+| Queued                       | The game is waiting for another download to finish. |
+| Local                        | You have the game, and the hub does not list it.    |
 
 A game with no badge is one you can install.
 

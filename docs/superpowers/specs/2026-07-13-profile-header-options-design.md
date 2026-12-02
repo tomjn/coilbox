@@ -6,7 +6,7 @@ Finish [#254](https://github.com/tomjn/coilbox/issues/254): let a distribution p
 
 ## Context
 
-#258 (merged) added `ProfileLayout` (`src/profile/profile.ts`) and the `buildLayoutConfig` / slot builders (`src/profile/layout.tsx`), covering breadcrumb-hide, history-button lock, popover menu-button *branding*, and a centered top-bar logo. Those already satisfy "profile not user" (bare-value locks, no user toggle). This spec adds the rest.
+#258 (merged) added `ProfileLayout` (`src/profile/profile.ts`) and the `buildLayoutConfig` / slot builders (`src/profile/layout.tsx`), covering breadcrumb-hide, history-button lock, popover menu-button _branding_, and a centered top-bar logo. Those already satisfy "profile not user" (bare-value locks, no user toggle). This spec adds the rest.
 
 Relevant existing wiring:
 
@@ -95,7 +95,8 @@ Extend `src/profile/layout.test.ts` (pure builders):
 ## Live smoke
 
 `bun tauri dev` with a portable profile exercising: `popover: true` (menu button
-+ branding), `sidebarCollapsed: true`, `fullscreenButton: false` (button gone, F11 inert), and left/right/center logos with an `href` (click opens browser).
+
+- branding), `sidebarCollapsed: true`, `fullscreenButton: false` (button gone, F11 inert), and left/right/center logos with an `href` (click opens browser).
 
 ## Docs
 

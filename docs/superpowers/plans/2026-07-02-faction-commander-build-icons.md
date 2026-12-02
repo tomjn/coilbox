@@ -24,6 +24,7 @@
 ## Task 1: Add DDS decoder dependencies to the worker
 
 **Files:**
+
 - Modify: `crates/coilbox-unitsync-worker/Cargo.toml`
 
 - [ ] **Step 1: Add the two decode crates**
@@ -56,6 +57,7 @@ git commit -m "build(unitsync-worker): add ddsfile + texpresso for DDS decode"
 A new module that decodes any supported texture (adding DDS) to an `image::RgbaImage`, and encodes an icon-sized PNG `data:` URL preserving alpha. Kept separate from `buildpic.rs` so archive preview / header art can adopt it later.
 
 **Files:**
+
 - Create: `crates/coilbox-unitsync-worker/src/texture.rs`
 - Modify: `crates/coilbox-unitsync-worker/src/main.rs` (add `mod texture;`)
 
@@ -239,6 +241,7 @@ git commit -m "feat(unitsync-worker): shared texture decode with DDS/BCn support
 ## Task 3: `UnitBuildpicsOutput` model type
 
 **Files:**
+
 - Modify: `crates/coilbox-unitsync-worker/src/model.rs` (after the `GameInfoOutput` struct, ~line 224)
 
 - [ ] **Step 1: Add the output struct**
@@ -275,6 +278,7 @@ git commit -m "feat(unitsync-worker): UnitBuildpicsOutput model"
 The core worker logic. Pure helpers (Lua-result parsing, candidate filename ordering) are TDD'd; the unitsync-driven `render` is exercised by the live smoke test in Task 9.
 
 **Files:**
+
 - Create: `crates/coilbox-unitsync-worker/src/buildpic.rs`
 - Modify: `crates/coilbox-unitsync-worker/src/main.rs` (add `mod buildpic;`)
 
@@ -655,6 +659,7 @@ git commit -m "feat(unitsync-worker): resolve unit build pics (lua field + unitp
 ## Task 5: Wire `--unit-buildpics` into the worker CLI
 
 **Files:**
+
 - Modify: `crates/coilbox-unitsync-worker/src/main.rs` (`Args` struct, `parse_args`, `run` dispatch)
 
 - [ ] **Step 1: Add fields to `Args`**
@@ -744,6 +749,7 @@ git commit -m "feat(unitsync-worker): --unit-buildpics CLI mode"
 ## Task 6: Plugin arg builder + command
 
 **Files:**
+
 - Modify: `crates/tauri-plugin-coilbox-unitsync/src/sidecar.rs`
 - Modify: `crates/tauri-plugin-coilbox-unitsync/src/lib.rs`
 - Modify: `crates/tauri-plugin-coilbox-unitsync/build.rs`
@@ -896,6 +902,7 @@ git commit -m "feat(unitsync-plugin): unitsync_unit_buildpics command"
 ## Task 7: TypeScript binding + hook
 
 **Files:**
+
 - Modify: `src/content/bindings.ts` (after `unitsyncGameInfo`, ~line 313)
 - Modify: `src/content/config.ts` (after `useUnitsyncGameInfo`, ~line 435)
 
@@ -945,7 +952,13 @@ export function useUnitsyncUnitBuildpics(
   const unitsKey = (units ?? []).slice().sort().join(",");
 
   useEffect(() => {
-    if (!enginePath || !dataDir || !gameArchive || !units || units.length === 0) {
+    if (
+      !enginePath ||
+      !dataDir ||
+      !gameArchive ||
+      !units ||
+      units.length === 0
+    ) {
       setData(null);
       return;
     }
@@ -989,6 +1002,7 @@ git commit -m "feat(content): unitsync_unit_buildpics binding + hook"
 ## Task 8: Render icons in the Sides section
 
 **Files:**
+
 - Modify: `src/content/pages/GameDetailPage.tsx`
 
 - [ ] **Step 1: Import the hook + `useMemo`**
@@ -1000,25 +1014,25 @@ In `GameDetailPage.tsx`, add `useMemo` to the React import (add `import { useMem
 After the `useUnitsyncGameInfo` call (~line 43-47), add:
 
 ```tsx
-  const startUnits = useMemo(
-    () =>
-      gameInfo
-        ? Array.from(
-            new Set(
-              gameInfo.sides
-                .map((s) => s.startUnit)
-                .filter((u): u is string => !!u),
-            ),
-          )
-        : [],
-    [gameInfo],
-  );
-  const buildpics = useUnitsyncUnitBuildpics(
-    selected?.enginePath,
-    selected?.rootPath,
-    game?.primaryArchive.name,
-    startUnits,
-  );
+const startUnits = useMemo(
+  () =>
+    gameInfo
+      ? Array.from(
+          new Set(
+            gameInfo.sides
+              .map((s) => s.startUnit)
+              .filter((u): u is string => !!u),
+          ),
+        )
+      : [],
+  [gameInfo],
+);
+const buildpics = useUnitsyncUnitBuildpics(
+  selected?.enginePath,
+  selected?.rootPath,
+  game?.primaryArchive.name,
+  startUnits,
+);
 ```
 
 - [ ] **Step 3: Render the icon in each side's `<li>`**
@@ -1026,42 +1040,42 @@ After the `useUnitsyncGameInfo` call (~line 43-47), add:
 Replace the `<li>` body in the Sides list (~lines 133-143) with an icon-aware layout. Change:
 
 ```tsx
-                <li
-                  key={s.name}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-card p-3"
-                >
-                  <span className="font-medium">{s.name}</span>
-                  {(s.startUnitName || s.startUnit) && (
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {s.startUnitName ?? s.startUnit}
-                    </span>
-                  )}
-                </li>
+<li
+  key={s.name}
+  className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-card p-3"
+>
+  <span className="font-medium">{s.name}</span>
+  {(s.startUnitName || s.startUnit) && (
+    <span className="font-mono text-xs text-muted-foreground">
+      {s.startUnitName ?? s.startUnit}
+    </span>
+  )}
+</li>;
 ```
 
 to:
 
 ```tsx
-                <li
-                  key={s.name}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-card p-3"
-                >
-                  <div className="flex items-center gap-2">
-                    {s.startUnit && buildpics?.buildpics[s.startUnit] && (
-                      <img
-                        src={buildpics.buildpics[s.startUnit]}
-                        alt=""
-                        className="h-8 w-8 shrink-0 rounded object-contain"
-                      />
-                    )}
-                    <span className="font-medium">{s.name}</span>
-                  </div>
-                  {(s.startUnitName || s.startUnit) && (
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {s.startUnitName ?? s.startUnit}
-                    </span>
-                  )}
-                </li>
+<li
+  key={s.name}
+  className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-card p-3"
+>
+  <div className="flex items-center gap-2">
+    {s.startUnit && buildpics?.buildpics[s.startUnit] && (
+      <img
+        src={buildpics.buildpics[s.startUnit]}
+        alt=""
+        className="h-8 w-8 shrink-0 rounded object-contain"
+      />
+    )}
+    <span className="font-medium">{s.name}</span>
+  </div>
+  {(s.startUnitName || s.startUnit) && (
+    <span className="font-mono text-xs text-muted-foreground">
+      {s.startUnitName ?? s.startUnit}
+    </span>
+  )}
+</li>;
 ```
 
 (The icon is decorative — the faction name and start-unit name are already text — so `alt=""` is correct per the a11y rule against redundant alt text.)
@@ -1098,6 +1112,7 @@ Run: `bun run sidecar:unitsync` Expected: builds the worker; `bun tauri dev` wil
 - [ ] **Step 3: Live smoke via `bun tauri dev`**
 
 Hand off to the user (per CLAUDE.md, give them a chance to test):
+
 - Open a game detail page for a real game that ships DDS build pics (BAR, or Balanced Annihilation).
 - Confirm each faction row in the Sides section shows the commander's build icon at 32px, with a transparent background (not a black/opaque box), left of the faction name.
 - Confirm a game with no resolvable build pic (or a non-unit game) still renders the Sides list without broken-image placeholders.
@@ -1125,7 +1140,7 @@ git push -u origin feat/faction-commander-build-icons
 
 - [ ] **Step 2: Draft the PR description and get user approval**
 
-Per the user's global rules, get approval on the PR description before creating the PR. Keep it short: the *why* (commander icons next to factions; reuses the header-cache pattern; adds a shared DDS decoder other surfaces can adopt), not a diff restatement. Note the known limitations: build pics read from the primary archive only (like headers); uncompressed/BC4-7 DDS unsupported.
+Per the user's global rules, get approval on the PR description before creating the PR. Keep it short: the _why_ (commander icons next to factions; reuses the header-cache pattern; adds a shared DDS decoder other surfaces can adopt), not a diff restatement. Note the known limitations: build pics read from the primary archive only (like headers); uncompressed/BC4-7 DDS unsupported.
 
 - [ ] **Step 3: Create the PR**
 
@@ -1140,4 +1155,5 @@ gh pr create --base main --head feat/faction-commander-build-icons --title "..."
 - **Spec coverage:** worker mode (T4/T5), DDS shared decoder (T2), cache mirroring headers (T4), plugin command + ACL wiring (T6), binding + session hook (T7), UI icons with null fallback (T8), tests + live smoke (T2/T4/T6/T9). All spec sections map to a task.
 - **Type consistency:** `UnitBuildpicsOutput.buildpics` (Rust `BTreeMap<String,String>`) ↔ `UnitBuildpicsResult.buildpics` (`Record<string,string>`); command name `unitsync_unit_buildpics` used identically in worker CLI (`--unit-buildpics`), `build_unit_buildpics_args`, plugin command, `build.rs` COMMANDS, `default.toml` (`allow-unitsync-unit-buildpics`), and the TS `defineCommand`.
 - **Known limitations (intentional, noted in PR):** primary-archive-only texture read (same as header art); BC1/2/3 only.
+```
 ```

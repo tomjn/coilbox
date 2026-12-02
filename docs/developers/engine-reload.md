@@ -6,16 +6,16 @@ It answers issue #3344, and #4146 for textures. The sandbox is #3341 and its rel
 
 ## The answer
 
-| Part of the unit | Reloads in a running game | How | Live units | Evidence |
-|---|---|---|---|---|
-| Lua unit script | Yes | `/cheat 1`, then `/luarules reload`, or reload the unit script framework gadget alone | Get the new script, and `script.Create` runs again | Engine run and source |
-| COB unit script | Yes | `/cheat 1`, then `/reloadcob <unit>` | Get the new script | Source, and an engine run showing it ignores a Lua script |
-| Unit definition, `units/<unit>.lua` | No | Restart | Keep their old values | Engine run and source |
-| Unit definition values, edited from Lua | Partly | `/cheat 1`, `/editdefs 1`, then a synced gadget writes `UnitDefs[id].<key>` | Keep their old values, and only new units get the edit | Engine run and source |
-| Model, `.s3o` | No | Restart | Keep the old model, and so do new units | Engine run and source |
-| Texture, `.s3o` model | Yes, for a file that already existed | `/reloadtextures s3o`, sent from Lua, not from the autohost | Get the new texture, and so do new units | Windowed engine run and source |
-| Any file that did not exist when the game started | No | Restart | Not applicable | Engine run and source |
-| Full restart | Yes | Quit and launch again, or `Spring.Reload(script)` from Lua | All gone, new game | Engine run and source |
+| Part of the unit                                  | Reloads in a running game            | How                                                                                   | Live units                                             | Evidence                                                  |
+| ------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| Lua unit script                                   | Yes                                  | `/cheat 1`, then `/luarules reload`, or reload the unit script framework gadget alone | Get the new script, and `script.Create` runs again     | Engine run and source                                     |
+| COB unit script                                   | Yes                                  | `/cheat 1`, then `/reloadcob <unit>`                                                  | Get the new script                                     | Source, and an engine run showing it ignores a Lua script |
+| Unit definition, `units/<unit>.lua`               | No                                   | Restart                                                                               | Keep their old values                                  | Engine run and source                                     |
+| Unit definition values, edited from Lua           | Partly                               | `/cheat 1`, `/editdefs 1`, then a synced gadget writes `UnitDefs[id].<key>`           | Keep their old values, and only new units get the edit | Engine run and source                                     |
+| Model, `.s3o`                                     | No                                   | Restart                                                                               | Keep the old model, and so do new units                | Engine run and source                                     |
+| Texture, `.s3o` model                             | Yes, for a file that already existed | `/reloadtextures s3o`, sent from Lua, not from the autohost                           | Get the new texture, and so do new units               | Windowed engine run and source                            |
+| Any file that did not exist when the game started | No                                   | Restart                                                                               | Not applicable                                         | Engine run and source                                     |
+| Full restart                                      | Yes                                  | Quit and launch again, or `Spring.Reload(script)` from Lua                            | All gone, new game                                     | Engine run and source                                     |
 
 All of it was tested on Splinter Faction 0.1.89 with `spring-headless` from engine 2026.07.04-46-g04f42e2, on this Mac, apart from textures, which were tested with the windowed `spring` from the same engine. Source lines are from the RecoilEngine checkout at commit `212c369b4c`.
 

@@ -155,14 +155,12 @@ describe("isOaBattle", () => {
     expect(isOaBattle({ engine: "Open Annihilation" })).toBe(true);
   });
 
-  it.each([
-    "spring",
-    "recoil",
-    "",
-    "Another Engine",
-  ])("is false for %j", (engine) => {
-    expect(isOaBattle({ engine })).toBe(false);
-  });
+  it.each(["spring", "recoil", "", "Another Engine"])(
+    "is false for %j",
+    (engine) => {
+      expect(isOaBattle({ engine })).toBe(false);
+    },
+  );
 });
 
 describe("shownBattleTitle", () => {

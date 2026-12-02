@@ -68,17 +68,17 @@ Two kinds are added:
 
 `Kind::Int` and `Kind::Float` gain optional bounds so a number field can refuse an out-of-range value instead of the engine clamping it silently.
 
-| Key | Was | Becomes | From the engine |
-| --- | --- | --- | --- |
-| VSync | number | enum | -6 to 6, negative adaptive, positive standard, 0 disabled |
-| Shadows | number | enum | -1 force off, 0 off, 1 full, 2 fast |
-| Water | number | enum | 0 basic, 1 reflective, 2 reflective and refractive, 3 dynamic, 4 bumpmapped |
-| CamMode | number | enum | 0 FPS, 1 overhead, 2 spring, 3 rotatable overhead, 4 free, 5 overview |
-| snd_vol, six keys | number | range | 0 to 200, not 0 to 100 as assumed |
-| GroundDetail | number | number, 4 to 200 | min 4, max 200 |
-| ShadowMapSize | number | number, min 32 | min 32 |
-| MSAALevel | number | number, 0 to 32 | samples, any value in range is legal |
-| TeamHighlight | number | number, 0 to 2 | undocumented in the engine, so no invented labels |
+| Key               | Was    | Becomes          | From the engine                                                             |
+| ----------------- | ------ | ---------------- | --------------------------------------------------------------------------- |
+| VSync             | number | enum             | -6 to 6, negative adaptive, positive standard, 0 disabled                   |
+| Shadows           | number | enum             | -1 force off, 0 off, 1 full, 2 fast                                         |
+| Water             | number | enum             | 0 basic, 1 reflective, 2 reflective and refractive, 3 dynamic, 4 bumpmapped |
+| CamMode           | number | enum             | 0 FPS, 1 overhead, 2 spring, 3 rotatable overhead, 4 free, 5 overview       |
+| snd_vol, six keys | number | range            | 0 to 200, not 0 to 100 as assumed                                           |
+| GroundDetail      | number | number, 4 to 200 | min 4, max 200                                                              |
+| ShadowMapSize     | number | number, min 32   | min 32                                                                      |
+| MSAALevel         | number | number, 0 to 32  | samples, any value in range is legal                                        |
+| TeamHighlight     | number | number, 0 to 2   | undocumented in the engine, so no invented labels                           |
 
 Each setting also carries the engine's own `description` where it has one, shown as a hint under the label. `EngineConfigSetting` gains `options`, `min`, `max` and `description`. Its `type` gains `"enum"` and `"range"`.
 

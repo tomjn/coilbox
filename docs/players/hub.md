@@ -55,15 +55,15 @@ Under the details are:
 
 Coilbox opens the page where that kind of thing lives, with the item ready to add:
 
-| Kind | Where it opens |
-| --- | --- |
-| Singleplayer preset | Play > Singleplayer |
-| Conquest challenge | Play > Conquest |
-| Warpath challenge | Play > Warpath |
-| Setup pack | Library > Maps |
-| Scenario | Play > Scenarios |
-| Base blueprint | Library > Blueprints |
-| Unit tweak project | Unit tweaks, which needs Unit tools turned on in Settings > General |
+| Kind                | Where it opens                                                      |
+| ------------------- | ------------------------------------------------------------------- |
+| Singleplayer preset | Play > Singleplayer                                                 |
+| Conquest challenge  | Play > Conquest                                                     |
+| Warpath challenge   | Play > Warpath                                                      |
+| Setup pack          | Library > Maps                                                      |
+| Scenario            | Play > Scenarios                                                    |
+| Base blueprint      | Library > Blueprints                                                |
+| Unit tweak project  | Unit tweaks, which needs Unit tools turned on in Settings > General |
 
 If it needs a game or a map you do not have, coilbox offers to download it before it saves anything.
 
@@ -98,14 +98,14 @@ If you are not signed in, the drawer offers Sign in with Discord, and Copy code 
 
 Where the Share button is for each kind:
 
-| Kind | Where to find Share |
-| --- | --- |
-| Conquest challenge | The share button on a conquest's card on the Conquest page |
-| Warpath challenge | The share button on a run's card on the Warpath page |
-| Scenario | Share in a scenario's menu in Campaign builder > Scenarios, or in the menu at the top of the scenario editor |
-| Base blueprint | Share on a blueprint's page. See [Publish to the hub](blueprints.md#publish-to-the-hub) |
-| Unit tweak project | Share in a project's menu on the Unit tweaks page |
-| Setup pack | Share, then Share a pack, on the Coilbox hub page |
+| Kind               | Where to find Share                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Conquest challenge | The share button on a conquest's card on the Conquest page                                                   |
+| Warpath challenge  | The share button on a run's card on the Warpath page                                                         |
+| Scenario           | Share in a scenario's menu in Campaign builder > Scenarios, or in the menu at the top of the scenario editor |
+| Base blueprint     | Share on a blueprint's page. See [Publish to the hub](blueprints.md#publish-to-the-hub)                      |
+| Unit tweak project | Share in a project's menu on the Unit tweaks page                                                            |
+| Setup pack         | Share, then Share a pack, on the Coilbox hub page                                                            |
 
 Campaign builder is in the sidebar once Mission builders is turned on in Settings > General, and Unit tweaks once Unit tools is.
 

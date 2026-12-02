@@ -70,12 +70,12 @@ then blocks until the end of the file:
   payload
 ```
 
-| Kind | Block | Payload |
-| --- | --- | --- |
-| 1 | header | JSON text. Always the first block |
-| 2 | piece tree | JSON text. One for each unit definition, written before the first frame block that mentions a unit of it |
-| 3 | frame | 32 bit floats. One block for every simulation frame, in order |
-| 4 | end | JSON text. The last block of a recording that finished |
+| Kind | Block      | Payload                                                                                                  |
+| ---- | ---------- | -------------------------------------------------------------------------------------------------------- |
+| 1    | header     | JSON text. Always the first block                                                                        |
+| 2    | piece tree | JSON text. One for each unit definition, written before the first frame block that mentions a unit of it |
+| 3    | frame      | 32 bit floats. One block for every simulation frame, in order                                            |
+| 4    | end        | JSON text. The last block of a recording that finished                                                   |
 
 A reader skips a block kind it does not know by its length.
 
@@ -85,26 +85,26 @@ The file is flushed after every block. A run that was stopped has no end block, 
 
 One JSON object.
 
-| Field | Meaning |
-| --- | --- |
-| `format` | the format version, 1 |
-| `engine` | the engine's full version |
-| `game`, `gameVersion` | the game's name and version. In an analysis run these are the generated game's, not the game the replay was recorded on |
-| `map`, `mapSizeX`, `mapSizeZ` | the map's name and its size in elmos |
-| `squareSize` | elmos between two heightmap corners, 8 |
-| `gameSpeed` | simulation frames a second, 30 |
-| `maxUnits` | the engine's unit id limit. Builder work names a feature as its id plus this |
-| `unitFrames` | frames between two samples of every unit, 3 |
-| `lastFrame` | the last frame the recorder was asked to record. Left out when it was given none |
-| `terrain` | `false` when the recorder could not listen for heightmap changes, so the dump holds none. `true` otherwise |
-| `teams` | one object for each team, Gaia included |
-| `unitDefs` | unit definition names. Entry `n`, counting from 1, is definition id `n` |
-| `unitRadii` | each unit definition's radius in elmos, in the order of `unitDefs`. A dump made before issue #3782 has none, and the thinning refuses it |
-| `unitFootprints` | each unit definition's footprint, in the order of `unitDefs`, as a pair: the engine's `xsize` and `zsize`. Both count heightmap squares of `squareSize` elmos, and `xsize` is twice the definition's `footprintX`. A dump made before issue #3807 has none, and the thinning refuses it |
-| `featureDefs` | feature definition names. Entry `n`, counting from 1, is definition id `n` |
-| `weaponDefs` | weapon definition names. Entry `n`, counting from 0, is definition id `n` |
-| `teamParams` | the names of the team rules parameters the request asked for, in the request's order. A parameter number in a frame block is a place in this list, counting from 1 |
-| `gameParams` | the same for game rules parameters |
+| Field                         | Meaning                                                                                                                                                                                                                                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`                      | the format version, 1                                                                                                                                                                                                                                                                   |
+| `engine`                      | the engine's full version                                                                                                                                                                                                                                                               |
+| `game`, `gameVersion`         | the game's name and version. In an analysis run these are the generated game's, not the game the replay was recorded on                                                                                                                                                                 |
+| `map`, `mapSizeX`, `mapSizeZ` | the map's name and its size in elmos                                                                                                                                                                                                                                                    |
+| `squareSize`                  | elmos between two heightmap corners, 8                                                                                                                                                                                                                                                  |
+| `gameSpeed`                   | simulation frames a second, 30                                                                                                                                                                                                                                                          |
+| `maxUnits`                    | the engine's unit id limit. Builder work names a feature as its id plus this                                                                                                                                                                                                            |
+| `unitFrames`                  | frames between two samples of every unit, 3                                                                                                                                                                                                                                             |
+| `lastFrame`                   | the last frame the recorder was asked to record. Left out when it was given none                                                                                                                                                                                                        |
+| `terrain`                     | `false` when the recorder could not listen for heightmap changes, so the dump holds none. `true` otherwise                                                                                                                                                                              |
+| `teams`                       | one object for each team, Gaia included                                                                                                                                                                                                                                                 |
+| `unitDefs`                    | unit definition names. Entry `n`, counting from 1, is definition id `n`                                                                                                                                                                                                                 |
+| `unitRadii`                   | each unit definition's radius in elmos, in the order of `unitDefs`. A dump made before issue #3782 has none, and the thinning refuses it                                                                                                                                                |
+| `unitFootprints`              | each unit definition's footprint, in the order of `unitDefs`, as a pair: the engine's `xsize` and `zsize`. Both count heightmap squares of `squareSize` elmos, and `xsize` is twice the definition's `footprintX`. A dump made before issue #3807 has none, and the thinning refuses it |
+| `featureDefs`                 | feature definition names. Entry `n`, counting from 1, is definition id `n`                                                                                                                                                                                                              |
+| `weaponDefs`                  | weapon definition names. Entry `n`, counting from 0, is definition id `n`                                                                                                                                                                                                               |
+| `teamParams`                  | the names of the team rules parameters the request asked for, in the request's order. A parameter number in a frame block is a place in this list, counting from 1                                                                                                                      |
+| `gameParams`                  | the same for game rules parameters                                                                                                                                                                                                                                                      |
 
 A team object has `team`, `allyTeam`, `side`, `leader` (the leading player's name) and `color` (red, green and blue from 0 to 255). An AI team also has `ai`, the AI's name. The Gaia team also has `gaia: true`.
 
@@ -113,9 +113,14 @@ Every definition id in a frame block is the id this run's engine gave. The ids c
 ### Piece tree block
 
 ```json
-{"def": 12, "pieces": ["base", "turret", "flare"], "parents": [0, 1, 2], "modelType": "s3o",
- "offsets": [[0, 0, 0], [0, 10, -2.5], [0, 3, 14]],
- "bounds": [[-8, 0, -12, 8, 10, 12], [-5, 0, -5, 5, 4, 5], []]}
+{
+  "def": 12,
+  "pieces": ["base", "turret", "flare"],
+  "parents": [0, 1, 2],
+  "modelType": "s3o",
+  "offsets": [[0, 0, 0], [0, 10, -2.5], [0, 3, 14]],
+  "bounds": [[-8, 0, -12, 8, 10, 12], [-5, 0, -5, 5, 4, 5], []]
+}
 ```
 
 `def` is a unit definition id. `pieces` are the piece names in the engine's order, so a piece number in a frame block is a position in this list counting from 1. `parents` gives each piece's parent as a piece number, and 0 for the root.
@@ -131,7 +136,7 @@ The engine gives a piece of an Assimp or glTF model a rest rotation, and Lua has
 ### End block
 
 ```json
-{"reason": "game_over", "frame": 23091, "frames": 23092, "winners": [0]}
+{ "reason": "game_over", "frame": 23091, "frames": 23092, "winners": [0] }
 ```
 
 - `reason` is `game_over`, or `last_frame` for a replay whose stream ran out with no game over in it.
@@ -155,24 +160,24 @@ then sections until the end of the block:
 
 A section is left out when it has nothing in it. A code appears at most once in a block. A reader skips a code it does not know by its count. The sections of a block are in no promised order.
 
-| Code | Section | Numbers in a row | Row |
-| --- | --- | --- | --- |
-| 1 | units created | 16 | unit id, unit definition id, team, then a pose |
-| 2 | units destroyed | 14 | unit id, then the pose it was last read in |
-| 3 | units given | 2 | unit id, its new team |
-| 4 | unit samples | 14 | unit id, then a pose |
-| 5 | weapon targets | 6 | unit id, weapon number from 1, kind, `a`, `b`, `c` |
-| 6 | builder work | 8 | unit id, command, target, build power, has a place, x, y, z |
-| 7 | build queues | varies | unit id, number of items, then for each item: unit definition id, x, z, facing |
-| 8 | piece poses | 14 | unit id, piece number from 1, then 12 numbers of a matrix |
-| 9 | features created | 12 | feature id, feature definition id, team or -1, x, y, z, front x, y, z, up x, y, z |
-| 10 | features destroyed | 1 | feature id |
-| 11 | projectiles | 10 | projectile id, weapon definition id or -1, team or -1, the unit that fired it or -1, x, y, z, velocity x, y, z |
-| 12 | terrain | 4 | heightmap x, heightmap z, height before, height after |
-| 13 | team resources | 3 | team, metal held, energy held |
-| 14 | team economy | 17 | team, then for metal and then for energy: storage, pull, income, expense, share level, sent, received, excess |
-| 15 | team rules parameters | 3 | team, parameter number from 1, value |
-| 16 | game rules parameters | 2 | parameter number from 1, value |
+| Code | Section               | Numbers in a row | Row                                                                                                            |
+| ---- | --------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1    | units created         | 16               | unit id, unit definition id, team, then a pose                                                                 |
+| 2    | units destroyed       | 14               | unit id, then the pose it was last read in                                                                     |
+| 3    | units given           | 2                | unit id, its new team                                                                                          |
+| 4    | unit samples          | 14               | unit id, then a pose                                                                                           |
+| 5    | weapon targets        | 6                | unit id, weapon number from 1, kind, `a`, `b`, `c`                                                             |
+| 6    | builder work          | 8                | unit id, command, target, build power, has a place, x, y, z                                                    |
+| 7    | build queues          | varies           | unit id, number of items, then for each item: unit definition id, x, z, facing                                 |
+| 8    | piece poses           | 14               | unit id, piece number from 1, then 12 numbers of a matrix                                                      |
+| 9    | features created      | 12               | feature id, feature definition id, team or -1, x, y, z, front x, y, z, up x, y, z                              |
+| 10   | features destroyed    | 1                | feature id                                                                                                     |
+| 11   | projectiles           | 10               | projectile id, weapon definition id or -1, team or -1, the unit that fired it or -1, x, y, z, velocity x, y, z |
+| 12   | terrain               | 4                | heightmap x, heightmap z, height before, height after                                                          |
+| 13   | team resources        | 3                | team, metal held, energy held                                                                                  |
+| 14   | team economy          | 17               | team, then for metal and then for energy: storage, pull, income, expense, share level, sent, received, excess  |
+| 15   | team rules parameters | 3                | team, parameter number from 1, value                                                                           |
+| 16   | game rules parameters | 2                | parameter number from 1, value                                                                                 |
 
 A pose is 13 numbers: position x, y, z, front direction x, y, z, up direction x, y, z, health, maximum health, build progress from 0 to 1, and flags. Bit 0 of the flags is set when the unit is switched on.
 
@@ -211,12 +216,12 @@ The engine reuses unit ids. A unit id in a units created section is a new unit, 
 
 One row for each weapon whose target changed since the last sample, for every weapon a unit has. A weapon that has had no target yet has no row.
 
-| Kind | The engine's name | `a`, `b`, `c` |
-| --- | --- | --- |
-| 0 | no target | 0, 0, 0 |
-| 1 | a unit | unit id, 0, 0 |
-| 2 | a position | x, y, z |
-| 3 | a projectile to shoot down | projectile id, 0, 0 |
+| Kind | The engine's name          | `a`, `b`, `c`       |
+| ---- | -------------------------- | ------------------- |
+| 0    | no target                  | 0, 0, 0             |
+| 1    | a unit                     | unit id, 0, 0       |
+| 2    | a position                 | x, y, z             |
+| 3    | a projectile to shoot down | projectile id, 0, 0 |
 
 These are the engine's own codes, from `rts/Sim/Weapons/WeaponTarget.h`. The track's codes are different: its 128 is the engine's 2, and its 4 is the engine's 3. The engine has no weapon target that is a feature.
 
@@ -224,15 +229,15 @@ These are the engine's own codes, from `rts/Sim/Weapons/WeaponTarget.h`. The tra
 
 One row when what a builder is working on changes, for every unit that can build, factories included. `command` and `target` are what `Spring.GetUnitWorkerTask` answers, and build power is what `Spring.GetUnitCurrentBuildPower` answers, a fraction from 0 to 1 in steps of one fifteenth.
 
-| `command` | Work | `target` | Track kind |
-| --- | --- | --- | --- |
-| 0 | nothing | -1 | 0 |
-| below 0 | building. The command is minus the unit definition being built | unit id | 16 |
-| 40 | repairing | unit id | 16 |
-| 90 | reclaiming | a unit id below `maxUnits`, or a feature id plus `maxUnits` | 17 or 18 |
-| 125 | resurrecting | feature id plus `maxUnits` | 19 |
-| 130 | capturing | unit id | 20 |
-| 110 | terraforming | -1 | 129 |
+| `command` | Work                                                           | `target`                                                    | Track kind |
+| --------- | -------------------------------------------------------------- | ----------------------------------------------------------- | ---------- |
+| 0         | nothing                                                        | -1                                                          | 0          |
+| below 0   | building. The command is minus the unit definition being built | unit id                                                     | 16         |
+| 40        | repairing                                                      | unit id                                                     | 16         |
+| 90        | reclaiming                                                     | a unit id below `maxUnits`, or a feature id plus `maxUnits` | 17 or 18   |
+| 125       | resurrecting                                                   | feature id plus `maxUnits`                                  | 19         |
+| 130       | capturing                                                      | unit id                                                     | 20         |
+| 110       | terraforming                                                   | -1                                                          | 129        |
 
 Terraforming has no target. The engine does not tell Lua where a builder is terraforming, so the recorder takes the place of the order at the front of the builder's queue when that order is to restore ground or to build. `has a place` is 1 and x, y, z hold it. For a builder that is helping another terraform, the front order is neither, `has a place` is 0 and x, y, z are 0.
 
@@ -303,22 +308,22 @@ A gadget reads every team's parameters whatever their access level, the unsynced
 
 On an Apple M1 Pro with a load average between 3.9 and 6.3, through the analysis run, on 13 October 2026. The spike's figures are from `docs/reports/2026-10-12-replay-rewind-spike.md`.
 
-| | Splinter Faction, 23,091 frames | BAR, 82,496 frames |
-| --- | --- | --- |
-| Dump | 23,122,540 bytes | 661,358,183 bytes |
-| The spike's dump of the same replay | 32,173,373 bytes | 889,864,406 bytes |
-| Wall clock of the engine, recording, two runs | 29.34 s and 28.39 s | 153.67 s and 155.65 s |
-| Wall clock of the engine with no recorder | 24.41 s | 88.53 s |
-| The spike's wall clock, recording | 20.51 s | 133.35 s |
-| Units created in the dump | 57 | 1,368 |
-| Units produced in the replay's trailer | 57 | 1,368 |
-| Unit samples | 233,755 | 6,996,909 |
-| Piece pose rows | 149,811 | 4,332,299 |
-| Projectile rows | 26,859 | 480,653 |
-| Distinct projectiles, and those with no weapon definition | 627 and 349 | 20,609 and 1,895 |
-| Weapon target rows | 85 | 5,893 |
-| Of them for a weapon after the first | 0 | 1,613 |
-| Terrain rows | 4,939 | 272,135 |
+|                                                           | Splinter Faction, 23,091 frames | BAR, 82,496 frames    |
+| --------------------------------------------------------- | ------------------------------- | --------------------- |
+| Dump                                                      | 23,122,540 bytes                | 661,358,183 bytes     |
+| The spike's dump of the same replay                       | 32,173,373 bytes                | 889,864,406 bytes     |
+| Wall clock of the engine, recording, two runs             | 29.34 s and 28.39 s             | 153.67 s and 155.65 s |
+| Wall clock of the engine with no recorder                 | 24.41 s                         | 88.53 s               |
+| The spike's wall clock, recording                         | 20.51 s                         | 133.35 s              |
+| Units created in the dump                                 | 57                              | 1,368                 |
+| Units produced in the replay's trailer                    | 57                              | 1,368                 |
+| Unit samples                                              | 233,755                         | 6,996,909             |
+| Piece pose rows                                           | 149,811                         | 4,332,299             |
+| Projectile rows                                           | 26,859                          | 480,653               |
+| Distinct projectiles, and those with no weapon definition | 627 and 349                     | 20,609 and 1,895      |
+| Weapon target rows                                        | 85                              | 5,893                 |
+| Of them for a weapon after the first                      | 0                               | 1,613                 |
+| Terrain rows                                              | 4,939                           | 272,135               |
 
 The BAR runs were made with the generated game's short name set to BAR's. The generated game now takes the short name of the game it depends on (issue #3943), so a BAR replay reproduces without that change.
 

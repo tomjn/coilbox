@@ -26,13 +26,13 @@ These came from the brief and are not reopened here.
 
 ## Scope of stops in this spec
 
-| Stop | Today | After this spec |
-|---|---|---|
-| boss | town plus goal pole | stronghold |
-| battle or elite on an enemy capital | does not occur yet | stronghold |
-| one event stop per map | town in violet mist | ruined castle, in the same mist |
-| every other event stop | town in violet mist | unchanged |
-| start, reward, shop, elite, battle | town | unchanged |
+| Stop                                | Today               | After this spec                 |
+| ----------------------------------- | ------------------- | ------------------------------- |
+| boss                                | town plus goal pole | stronghold                      |
+| battle or elite on an enemy capital | does not occur yet  | stronghold                      |
+| one event stop per map              | town in violet mist | ruined castle, in the same mist |
+| every other event stop              | town in violet mist | unchanged                       |
+| start, reward, shop, elite, battle  | town                | unchanged                       |
 
 In a warpath today the only capitals are the start and the boss (`galaxyAdapter.ts`, the `kind: "capital"` lines), and the start is the player's. So the boss is the only stronghold a run gets now.
 
@@ -44,17 +44,17 @@ The ruin goes on one event stop, chosen from the run's event stops by the run's 
 
 New folder `src/conquest/galaxy3d/landmarks/`. Each file has one job.
 
-| File | Job | Depends on |
-|---|---|---|
-| `kit.ts` | Geometry helpers (`box`, `shaft`, `block`, `sweep`, `tube`, `at`, `on`, `polar`, `seeded`, `noise3`) and the `Builder` that merges parts into one geometry with colour, kind and a part tag per vertex | three |
-| `material.ts` | The landmark surface shader: kind patterns, sun and ambient lighting, baked shadow, fog dimming and mist | three, `terrain.ts` constants |
-| `palettes.ts` | One palette per landmark per planet, typed `Record<PlanetId, …>` so a missing planet fails the build | `planets.ts` |
-| `site.ts` | Pure: pick the site, the facing, the size and the ground function for a landmark at a node | terrain surface |
-| `shadow.ts` | Bake one shadow map per landmark, and the ground decal that shows it | three |
-| `shield.ts` | The faint dome, sized from the bounds of the parts it must cover | three |
-| `stronghold.ts` | The boss stronghold, ported from `bastion.ts` | kit, palettes |
-| `ruin.ts` | The ruined castle, from `citadel.ts` | kit, palettes |
-| `landmarkLayer.ts` | Builds every landmark for a map, owns their meshes, exposes `setStyle`, `prepare` and `dispose` | all of the above |
+| File               | Job                                                                                                                                                                                                    | Depends on                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| `kit.ts`           | Geometry helpers (`box`, `shaft`, `block`, `sweep`, `tube`, `at`, `on`, `polar`, `seeded`, `noise3`) and the `Builder` that merges parts into one geometry with colour, kind and a part tag per vertex | three                         |
+| `material.ts`      | The landmark surface shader: kind patterns, sun and ambient lighting, baked shadow, fog dimming and mist                                                                                               | three, `terrain.ts` constants |
+| `palettes.ts`      | One palette per landmark per planet, typed `Record<PlanetId, …>` so a missing planet fails the build                                                                                                   | `planets.ts`                  |
+| `site.ts`          | Pure: pick the site, the facing, the size and the ground function for a landmark at a node                                                                                                             | terrain surface               |
+| `shadow.ts`        | Bake one shadow map per landmark, and the ground decal that shows it                                                                                                                                   | three                         |
+| `shield.ts`        | The faint dome, sized from the bounds of the parts it must cover                                                                                                                                       | three                         |
+| `stronghold.ts`    | The boss stronghold, ported from `bastion.ts`                                                                                                                                                          | kit, palettes                 |
+| `ruin.ts`          | The ruined castle, from `citadel.ts`                                                                                                                                                                   | kit, palettes                 |
+| `landmarkLayer.ts` | Builds every landmark for a map, owns their meshes, exposes `setStyle`, `prepare` and `dispose`                                                                                                        | all of the above              |
 
 ### How a stop becomes a landmark
 
@@ -257,4 +257,3 @@ The deal reads the map and never the player. `landmarkKinds` no longer takes the
 A run is unchanged: it passes its own identities, and a conquest map's dressing is dealt only when none are given.
 
 A first version built the sealed planets' habitat structures on open planets. The user ruled that out the same day: the outposts meant were depots.
-

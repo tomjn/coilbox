@@ -1149,26 +1149,29 @@ describe("WidgetsPage", () => {
       ["an edited file", [file], [], [edited], [orders]],
       ["a file that starts giving orders", [], [file], [orders], [edited]],
       ["both", [file], [file], [edited, orders], []],
-    ])("asks before replacing %s", async (_, editedFiles, startsOrders, said, unsaid) => {
-      updateAnswers.push(
-        { kind: "confirm", edited: editedFiles, startsOrders },
-        done,
-      );
-      page();
-      await update();
-      const confirm = await screen.findByRole("button", {
-        name: "Update anyway",
-      });
-      for (const text of said) expect(screen.getByText(text)).toBeTruthy();
-      for (const text of unsaid) expect(screen.queryByText(text)).toBeNull();
-      expect(updateCalls).toHaveLength(1);
-      fireEvent.click(confirm);
-      expect(await screen.findByText("Updated BuildWatch.")).toBeTruthy();
-      expect(updateCalls[1]).toMatchObject({
-        acceptEdited: editedFiles.length > 0,
-        acceptOrders: startsOrders.length > 0,
-      });
-    });
+    ])(
+      "asks before replacing %s",
+      async (_, editedFiles, startsOrders, said, unsaid) => {
+        updateAnswers.push(
+          { kind: "confirm", edited: editedFiles, startsOrders },
+          done,
+        );
+        page();
+        await update();
+        const confirm = await screen.findByRole("button", {
+          name: "Update anyway",
+        });
+        for (const text of said) expect(screen.getByText(text)).toBeTruthy();
+        for (const text of unsaid) expect(screen.queryByText(text)).toBeNull();
+        expect(updateCalls).toHaveLength(1);
+        fireEvent.click(confirm);
+        expect(await screen.findByText("Updated BuildWatch.")).toBeTruthy();
+        expect(updateCalls[1]).toMatchObject({
+          acceptEdited: editedFiles.length > 0,
+          acceptOrders: startsOrders.length > 0,
+        });
+      },
+    );
 
     it("writes nothing more when the question is cancelled", async () => {
       updateAnswers.push({ kind: "confirm", edited: [file], startsOrders: [] });

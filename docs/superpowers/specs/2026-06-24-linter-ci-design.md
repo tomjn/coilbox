@@ -14,26 +14,29 @@ Out of scope: commit-message / Conventional-Commits linting (explicitly deferred
 
 ## Tooling decisions
 
-| Surface | Tool | Notes |
-|---------|------|-------|
-| TS/React lint + format | **Biome** | One Rust-based binary, one `biome.json`, recommended ruleset. Formatting **is enforced**. |
-| TS typecheck | **tsc** | Reuse existing `tsc --noEmit`; run as its own CI step. |
-| Rust lint | **clippy** | `cargo clippy --all-targets -- -D warnings` — warnings fail CI. |
-| Rust format | **rustfmt** | `cargo fmt --all --check`. Default style, no `rustfmt.toml`. |
+| Surface                | Tool        | Notes                                                                                     |
+| ---------------------- | ----------- | ----------------------------------------------------------------------------------------- |
+| TS/React lint + format | **Biome**   | One Rust-based binary, one `biome.json`, recommended ruleset. Formatting **is enforced**. |
+| TS typecheck           | **tsc**     | Reuse existing `tsc --noEmit`; run as its own CI step.                                    |
+| Rust lint              | **clippy**  | `cargo clippy --all-targets -- -D warnings` — warnings fail CI.                           |
+| Rust format            | **rustfmt** | `cargo fmt --all --check`. Default style, no `rustfmt.toml`.                              |
 
 ## Components
 
 ### 1. `biome.json` (repo root)
+
 - `extends`/recommended ruleset enabled for lint **and** formatter.
 - Scope to the frontend (`src/`, plus root `vite.config.ts` etc.); ignore `dist/`, `target/`, `node_modules/`, `src-tauri/`, generated files.
 - React rules (react-hooks correctness) are part of Biome's recommended set.
 
 ### 2. `package.json` scripts
+
 - `"lint": "biome check ."` — lint + format check (no writes).
 - `"format": "biome format --write ."` — local convenience.
 - Add `@biomejs/biome` to `devDependencies` (pinned), via `bun add -D`.
 
 ### 3. `.github/workflows/lint.yml`
+
 Triggers: `pull_request`, and `push` to `main`.
 
 Two parallel jobs, both on `ubuntu-22.04`:
@@ -50,7 +53,7 @@ Two parallel jobs, both on `ubuntu-22.04`:
   2. `dtolnay/rust-toolchain@stable` with `components: clippy, rustfmt`
   3. Install Linux build deps (mirror `release.yml`: `libwebkit2gtk-4.1-dev
      libappindicator3-dev librsvg2-dev patchelf libdevil-dev`) — clippy must
-     *compile* the Tauri crate before it can lint it.
+     _compile_ the Tauri crate before it can lint it.
   4. `rust-cache` (Swatinem/rust-cache) to keep clippy compile times sane.
   5. `cargo fmt --all --check`
   6. `cargo clippy --all-targets --all-features -- -D warnings`
@@ -62,7 +65,7 @@ The lint job does **not** fetch the SpringMapConvNG sidecars or set a version �
 Setting a linter on never-linted code surfaces a backlog. Plan:
 
 1. **Format:** run `biome format --write .` once → commit the reformat (may touch many of the 31 frontend files). One-time clean baseline.
-2. **Biome lint:** run `biome check --write` for safe auto-fixes; for anything left, either fix it or relax that *specific* rule in `biome.json` (documented inline). No blanket disabling.
+2. **Biome lint:** run `biome check --write` for safe auto-fixes; for anything left, either fix it or relax that _specific_ rule in `biome.json` (documented inline). No blanket disabling.
 3. **rustfmt:** run `cargo fmt --all` → commit any reformatting.
 4. **clippy:** run `cargo clippy --all-targets -- -D warnings` locally; fix each warning. Only `#[allow(...)]` with an inline justification if a lint is a genuine false positive.
 

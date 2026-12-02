@@ -251,20 +251,20 @@ describe("a missing meta file", () => {
   const pluginDefault =
     '{"schemaVersion":1,"loadouts":[],"eventPools":[],"ascensionTier":0,"stats":{"runs":0,"wins":0,"deepest":0}}';
 
-  it.each([
-    pluginDefault,
-    "",
-  ])("is seeded as an empty meta: %j", async (json) => {
-    hoisted.stateLoad.mockResolvedValue(stateDoc({ old: run("won") }));
-    hoisted.metaLoad.mockResolvedValue({ json });
-    const { List } = await load();
-    render(<List />);
-    await waitFor(() => expect(hoisted.metaSave).toHaveBeenCalledTimes(1));
-    const meta = written()[0];
-    expect(meta.seenSeeded).toBe(true);
-    expect(meta.legacy.seen).toEqual(["old"]);
-    expect(meta.legacy.stats.runs).toBe(0);
-  });
+  it.each([pluginDefault, ""])(
+    "is seeded as an empty meta: %j",
+    async (json) => {
+      hoisted.stateLoad.mockResolvedValue(stateDoc({ old: run("won") }));
+      hoisted.metaLoad.mockResolvedValue({ json });
+      const { List } = await load();
+      render(<List />);
+      await waitFor(() => expect(hoisted.metaSave).toHaveBeenCalledTimes(1));
+      const meta = written()[0];
+      expect(meta.seenSeeded).toBe(true);
+      expect(meta.legacy.seen).toEqual(["old"]);
+      expect(meta.legacy.stats.runs).toBe(0);
+    },
+  );
 });
 
 describe("writes", () => {

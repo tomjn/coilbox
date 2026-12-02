@@ -38,11 +38,11 @@ The player unzips one of these and runs the binary directly.
 
 ## Per-OS notes
 
-| OS | Binary | Where `.coilbox` goes | Package as |
-| --- | --- | --- | --- |
-| Windows | `coilbox.exe` | Beside the `.exe` | `.zip` |
-| Linux | `coilbox.AppImage` (`chmod +x`, then run) | Beside the `.AppImage` | `.zip` (or `.tar.gz`) |
-| macOS | `Coilbox.app` | **Beside** `Coilbox.app` (Coilbox looks up out of `Coilbox.app/Contents/MacOS/` and anchors on the folder the bundle sits in) | `.zip`, **not `.dmg`** |
+| OS      | Binary                                    | Where `.coilbox` goes                                                                                                         | Package as             |
+| ------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Windows | `coilbox.exe`                             | Beside the `.exe`                                                                                                             | `.zip`                 |
+| Linux   | `coilbox.AppImage` (`chmod +x`, then run) | Beside the `.AppImage`                                                                                                        | `.zip` (or `.tar.gz`)  |
+| macOS   | `Coilbox.app`                             | **Beside** `Coilbox.app` (Coilbox looks up out of `Coilbox.app/Contents/MacOS/` and anchors on the folder the bundle sits in) | `.zip`, **not `.dmg`** |
 
 > **Why a `.zip` for macOS, not a `.dmg`.** A `.dmg` nudges the player to drag only `Coilbox.app` into their Applications folder — which orphans the `.coilbox` folder and the game inside it, so portable mode never turns on. A `.zip` that expands to a single `SplinterFaction/` folder keeps the three pieces together. The same "ship a folder" logic is why all three targets are zips: if the player relocates a loose binary, the hidden `.coilbox` folder won't come with it.
 
@@ -115,11 +115,11 @@ If the copy fails, the card says why and offers Try again beside the normal engi
 
 Measured on one Mac with Apple silicon, to help you judge your download size:
 
-| What | Size | Copied on first run |
-| --- | --- | --- |
-| The engine for `macos_arm64` | 149,066,152 bytes | Yes, in 1.5 to 2.4 seconds |
-| `SplinterFaction_0.1.86.sdz` | 769 MB | No |
-| A map | 787 KB (`duck.sd7`) to 180 MB (`proving_grounds_v1.0.sd7`) | No |
+| What                         | Size                                                       | Copied on first run        |
+| ---------------------------- | ---------------------------------------------------------- | -------------------------- |
+| The engine for `macos_arm64` | 149,066,152 bytes                                          | Yes, in 1.5 to 2.4 seconds |
+| `SplinterFaction_0.1.86.sdz` | 769 MB                                                     | No                         |
+| A map                        | 787 KB (`duck.sd7`) to 180 MB (`proving_grounds_v1.0.sd7`) | No                         |
 
 Only the engine takes space twice on the player's drive, once in the package and once in their download folder.
 
@@ -226,12 +226,12 @@ To ship a branded, self-contained Coilbox for your game:
 1. **Get a Coilbox build** for each OS you're targeting (Windows `.exe`, Linux binary/AppImage, macOS `.app`). Put each in its own distribution folder.
 2. **Add `.coilbox/`** next to the binary.
 3. **Add `profile.json`** in `.coilbox/` to brand and narrow the app — title, theme, hidden nav, a welcome screen, links. See [distribution-profile.md](distribution-profile.md), and [routes.md](../reference/routes.md) for the exact route/nav ids those fields use.
-4. **Bundle the game content**, in [`.coilbox/content/`](#bundle-the-engine-the-game-and-maps) or as a [Portable root in the app folder](#bundle-the-game-in-the-app-folder), *or* configure `release` to download it, *or* leave downloads on for the player to fetch. Bundling plus `release` together gives an offline-ready package that still self-updates.
+4. **Bundle the game content**, in [`.coilbox/content/`](#bundle-the-engine-the-game-and-maps) or as a [Portable root in the app folder](#bundle-the-game-in-the-app-folder), _or_ configure `release` to download it, _or_ leave downloads on for the player to fetch. Bundling plus `release` together gives an offline-ready package that still self-updates.
 5. **Bundle any campaigns** by dropping their exported `.json` into `.coilbox/campaigns/` and their media alongside — see [campaigns.md](campaigns.md). Standalone missions go in `.coilbox/scenarios/` the same way — see [scenarios.md](scenarios.md#ship-a-scenario-in-a-distribution).
 6. **Test the package** by moving/renaming the whole folder and launching — a correctly-portable package keeps working after it's moved. Confirm **Settings > Distribution profile** shows your profile loaded, and that bundled content and campaigns appear.
 7. **Zip the folder** and distribute. Players unzip and run the binary directly.
 
-> Coilbox has no installer requirement in this mode — the folder *is* the install. That's the whole point: a player can keep it on a USB stick, delete it cleanly, or run it next to whatever else they already have.
+> Coilbox has no installer requirement in this mode — the folder _is_ the install. That's the whole point: a player can keep it on a USB stick, delete it cleanly, or run it next to whatever else they already have.
 
 ## Test the package
 

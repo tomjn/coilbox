@@ -12,17 +12,17 @@ A file is a header, then a graph of pieces reached by absolute file offsets. Sec
 
 ### Header, 52 bytes at offset 0
 
-| Offset | Type | Field |
-| --- | --- | --- |
-| 0 | `char[12]` | magic, `Spring unit\0` |
-| 12 | `int32` | version, always 0 |
-| 16 | `float` | radius of the collision sphere |
-| 20 | `float` | height of the whole object |
-| 24 | `float[3]` | midx, midy, midz |
-| 36 | `uint32` | file offset of the root piece |
-| 40 | `uint32` | collision data offset, must be 0 |
-| 44 | `uint32` | file offset of the first texture name |
-| 48 | `uint32` | file offset of the second texture name |
+| Offset | Type       | Field                                  |
+| ------ | ---------- | -------------------------------------- |
+| 0      | `char[12]` | magic, `Spring unit\0`                 |
+| 12     | `int32`    | version, always 0                      |
+| 16     | `float`    | radius of the collision sphere         |
+| 20     | `float`    | height of the whole object             |
+| 24     | `float[3]` | midx, midy, midz                       |
+| 36     | `uint32`   | file offset of the root piece          |
+| 40     | `uint32`   | collision data offset, must be 0       |
+| 44     | `uint32`   | file offset of the first texture name  |
+| 48     | `uint32`   | file offset of the second texture name |
 
 Texture names are NUL-terminated strings anywhere in the file. An offset of 0 means no texture. PNG works, so DDS is not required.
 
@@ -34,29 +34,29 @@ Texture names are NUL-terminated strings anywhere in the file. An offset of 0 me
 
 ### Piece, 52 bytes
 
-| Offset | Type | Field |
-| --- | --- | --- |
-| 0 | `uint32` | file offset of the piece name |
-| 4 | `uint32` | number of children |
-| 8 | `uint32` | file offset of the child table, an array of `uint32` piece offsets |
-| 12 | `uint32` | number of vertices |
-| 16 | `uint32` | file offset of the vertex array |
-| 20 | `uint32` | vertex type, always 0 |
-| 24 | `uint32` | primitive type: 0 triangles, 1 triangle strips, 2 quads |
-| 28 | `uint32` | number of indices |
-| 32 | `uint32` | file offset of the index array, `uint32` each |
-| 36 | `uint32` | collision data offset, must be 0 |
-| 40 | `float[3]` | xoffset, yoffset, zoffset from the parent piece |
+| Offset | Type       | Field                                                              |
+| ------ | ---------- | ------------------------------------------------------------------ |
+| 0      | `uint32`   | file offset of the piece name                                      |
+| 4      | `uint32`   | number of children                                                 |
+| 8      | `uint32`   | file offset of the child table, an array of `uint32` piece offsets |
+| 12     | `uint32`   | number of vertices                                                 |
+| 16     | `uint32`   | file offset of the vertex array                                    |
+| 20     | `uint32`   | vertex type, always 0                                              |
+| 24     | `uint32`   | primitive type: 0 triangles, 1 triangle strips, 2 quads            |
+| 28     | `uint32`   | number of indices                                                  |
+| 32     | `uint32`   | file offset of the index array, `uint32` each                      |
+| 36     | `uint32`   | collision data offset, must be 0                                   |
+| 40     | `float[3]` | xoffset, yoffset, zoffset from the parent piece                    |
 
 The offset is a translation. There is no rotation or scale field, so anything that generates models has to bake those into vertex positions and emit only the translation.
 
 ### Vertex, 32 bytes
 
-| Offset | Type | Field |
-| --- | --- | --- |
-| 0 | `float[3]` | position, relative to the piece origin |
-| 12 | `float[3]` | normal |
-| 24 | `float[2]` | u, v |
+| Offset | Type       | Field                                  |
+| ------ | ---------- | -------------------------------------- |
+| 0      | `float[3]` | position, relative to the piece origin |
+| 12     | `float[3]` | normal                                 |
+| 24     | `float[2]` | u, v                                   |
 
 ## Conventions the struct does not state
 

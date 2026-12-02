@@ -37,7 +37,7 @@ ba:test,dd57d8bc4e04ce8edee09a9cf84bbc04,,Balanced Annihilation V15.9.8
 
 The installed package `cc956b08…` is reachable only from a `git:` tag, so it is a snapshot. The md5 in a pool archive's filename is the md5 in `versions.gz`, so the join is a plain lookup.
 
-Reading the tag beats reading the name. Here the tag called `ba:test` points at the released V15.9.8, while the build *named* `test-7183-001edc3` is the snapshot. A rule that matched on the word test would get both backwards.
+Reading the tag beats reading the name. Here the tag called `ba:test` points at the released V15.9.8, while the build _named_ `test-7183-001edc3` is the snapshot. A rule that matched on the word test would get both backwards.
 
 This keeps a contributor whose only Beyond All Reason install came from `byar:stable` useful, which matters because rapid is how most people install that game. A rule that refused every rapid package would be simpler and would keep the largest game in the ecosystem out of the catalog for everyone.
 

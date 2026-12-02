@@ -35,22 +35,22 @@ Each page is an entry in one ordered list:
 
 ```ts
 interface WizardPage {
-  id: string;                 // stable forever, used in onboarding.settled
-  relevant(ctx: WizardContext): boolean | null;  // null while still unknown
+  id: string; // stable forever, used in onboarding.settled
+  relevant(ctx: WizardContext): boolean | null; // null while still unknown
   Component: React.FC<WizardPageProps>;
 }
 ```
 
 Order and relevance:
 
-| id | Shows when | Settles on |
-|---|---|---|
-| `language` | `general.language` has no stored value | Continue or Skip |
-| `appearance` | the profile leaves `mode` unset, or leaves the colours unset | Continue or Skip |
-| `games` | no game installed, and the profile's game filter does not resolve to exactly one catalog game | Continue or Skip |
-| `hub` | `profile.hub` is not false and `useHubAccount` reports signed out | sign in, Continue or Skip |
-| `server` | `lobbyServers.accounts` holds no saved login | log in, register, Continue or Skip |
-| `done` | `done` is unsettled and at least one other page shows | Start playing |
+| id           | Shows when                                                                                    | Settles on                         |
+| ------------ | --------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `language`   | `general.language` has no stored value                                                        | Continue or Skip                   |
+| `appearance` | the profile leaves `mode` unset, or leaves the colours unset                                  | Continue or Skip                   |
+| `games`      | no game installed, and the profile's game filter does not resolve to exactly one catalog game | Continue or Skip                   |
+| `hub`        | `profile.hub` is not false and `useHubAccount` reports signed out                             | sign in, Continue or Skip          |
+| `server`     | `lobbyServers.accounts` holds no saved login                                                  | log in, register, Continue or Skip |
+| `done`       | `done` is unsettled and at least one other page shows                                         | Start playing                      |
 
 ### Language
 

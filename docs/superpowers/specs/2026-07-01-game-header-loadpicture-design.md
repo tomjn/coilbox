@@ -49,7 +49,7 @@ Worker `game_header(lib, archive, loadpicture, checksum, cache_dir)` flow:
      starts with `bitmaps/loadpictures/` and ends in
      `.jpg/.jpeg/.png/.gif/.bmp/.tga`, and pick one. The pick index is
      `SystemTime` nanos mod count (adequate one-time randomness; no `rand` dep).
-   On the first candidate that encodes: write `<checksum>.dataurl`, return the `data:` URL. If no candidate encodes: write `<checksum>.none`, return `{ dataUrl: None }`.
+     On the first candidate that encodes: write `<checksum>.dataurl`, return the `data:` URL. If no candidate encodes: write `<checksum>.none`, return `{ dataUrl: None }`.
 
 Because the resolved URL is frozen on disk, the random folder pick is **stable across launches** until the archive (hence checksum) changes.
 

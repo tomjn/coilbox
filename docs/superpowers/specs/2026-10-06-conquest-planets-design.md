@@ -54,15 +54,15 @@ A new `src/conquest/planets.ts` holds one record per planet:
 
 Colours are chosen on screen during the build. The spec fixes what each planet has, not its RGB values.
 
-| Planet | Ground | Sea | Crossing |
-|---|---|---|---|
-| Temperate | grass, forest, desert, tundra, rock, scree, snow, beach | water | shipping lane |
-| Desert | dunes, rock flats, mesa, scrub, salt pan | scarce water | shipping lane |
-| Ice | snowfield, bare ice, tundra, rock | ice sheet | causeway |
-| Red | red dust, dark basalt, pale dunes, rock | dry basin | track |
-| Moon | regolith, bright highland, rock | dark maria | track |
-| Volcanic | dark basalt, brown rock, ash, cooled flows | lava | none |
-| Acid | dull yellow and brown ground, brown forest | green acid | none |
+| Planet    | Ground                                                  | Sea          | Crossing      |
+| --------- | ------------------------------------------------------- | ------------ | ------------- |
+| Temperate | grass, forest, desert, tundra, rock, scree, snow, beach | water        | shipping lane |
+| Desert    | dunes, rock flats, mesa, scrub, salt pan                | scarce water | shipping lane |
+| Ice       | snowfield, bare ice, tundra, rock                       | ice sheet    | causeway      |
+| Red       | red dust, dark basalt, pale dunes, rock                 | dry basin    | track         |
+| Moon      | regolith, bright highland, rock                         | dark maria   | track         |
+| Volcanic  | dark basalt, brown rock, ash, cooled flows              | lava         | none          |
+| Acid      | dull yellow and brown ground, brown forest              | green acid   | none          |
 
 Notes on single planets:
 

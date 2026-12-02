@@ -74,12 +74,12 @@ The battle room has the players on the left, with battle chat under them. The ma
 
 Your row in the player list is the only one you can change.
 
-| Column | What it does |
-| --- | --- |
-| Colour | The square on your row. Select it to pick your colour. |
-| Faction | Which side you fight as. |
-| Team | Players on the same team share one army and control it together. |
-| Ally | Players with the same letter are on the same side and do not fight each other. |
+| Column  | What it does                                                                   |
+| ------- | ------------------------------------------------------------------------------ |
+| Colour  | The square on your row. Select it to pick your colour.                         |
+| Faction | Which side you fight as.                                                       |
+| Team    | Players on the same team share one army and control it together.               |
+| Ally    | Players with the same letter are on the same side and do not fight each other. |
 
 These work the same as in a [singleplayer battle](singleplayer.md#set-factions-teams-and-allies). Some servers choose teams and colours for you, and then those columns are not shown.
 

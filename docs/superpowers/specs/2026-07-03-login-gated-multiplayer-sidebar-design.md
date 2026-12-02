@@ -14,11 +14,11 @@ The multiplayer plugin currently contributes three always-visible sidebar items 
 
 ## The reconciled visibility model
 
-| Sidebar item | Visible when | Kind |
-| --- | --- | --- |
-| **Login** (renamed from Lobby) | `!connected` | toggles both ways |
-| **Chat** | `revealed` (`hasConnectedThisSession`) | sticky — never re-hides in a session |
-| **Battles** | `revealed` | sticky |
+| Sidebar item                   | Visible when                           | Kind                                 |
+| ------------------------------ | -------------------------------------- | ------------------------------------ |
+| **Login** (renamed from Lobby) | `!connected`                           | toggles both ways                    |
+| **Chat**                       | `revealed` (`hasConnectedThisSession`) | sticky — never re-hides in a session |
+| **Battles**                    | `revealed`                             | sticky                               |
 
 A full session:
 
@@ -91,7 +91,7 @@ Retained as a global connection-status dot with quick connect/reconnect/logout f
 
 - No picoframe frame changes.
 - No `/lobby` -> `/login` path rename (decided: keep `/lobby`; only the item label and crumb read "Login").
-- No forced redirect when connecting via the topbar popover from an unrelated page — the redirect-to-Battles requirement is the login-*screen* flow, handled by its `NavGate`.
+- No forced redirect when connecting via the topbar popover from an unrelated page — the redirect-to-Battles requirement is the login-_screen_ flow, handled by its `NavGate`.
 - No persistence of `revealed` across app restarts.
 
 ## Verification

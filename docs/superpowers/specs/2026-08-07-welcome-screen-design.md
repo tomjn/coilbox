@@ -132,18 +132,20 @@ Step 4 always succeeds, so no card is ever artless and the milestone is not bloc
 
 ```jsonc
 {
-  "welcome":    { "html": "…", "css": "…" },   // unchanged, wholesale replacement
-  "onboarding": "below",                        // unchanged
+  "welcome": { "html": "…", "css": "…" }, // unchanged, wholesale replacement
+  "onboarding": "below", // unchanged
 
   "home": {
     "layout": "stacked",
-    "background": "@.coilbox/art/bg.jpg",       // or false
+    "background": "@.coilbox/art/bg.jpg", // or false
     "zones": [
       { "zone": "greeting", "title": "…", "tagline": "…" },
       { "zone": "continue" },
-      { "zone": "cards",
-        "art": { "warpath": "@.coilbox/art/warpath.png", "replays": false } },
-      { "html": "@.coilbox/community.html" },   // custom zone, any position
+      {
+        "zone": "cards",
+        "art": { "warpath": "@.coilbox/art/warpath.png", "replays": false }
+      },
+      { "html": "@.coilbox/community.html" }, // custom zone, any position
       { "zone": "suggested", "before": "<p>This week's pick</p>" }
     ]
   }

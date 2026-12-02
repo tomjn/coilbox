@@ -31,9 +31,11 @@
 ### Task 1: The rapid parser keeps the md5 and says which tags are releases
 
 **Files:**
+
 - Modify: `crates/tauri-plugin-coilbox-downloads/src/rapid.rs`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: `pub struct Version { pub tag: String, pub md5: String, pub name: String }` and `pub fn release_md5s(body: &str) -> Vec<String>`.
 
@@ -155,11 +157,13 @@ git commit -m "Keep a rapid package's md5, and say which tags name a release"
 ### Task 2: A command that reads the local rapid tags
 
 **Files:**
+
 - Modify: `crates/tauri-plugin-coilbox-downloads/src/lib.rs`
 - Modify: `crates/tauri-plugin-coilbox-downloads/build.rs`
 - Modify: `crates/tauri-plugin-coilbox-downloads/permissions/default.toml`
 
 **Interfaces:**
+
 - Consumes: `rapid::release_md5s` from Task 1.
 - Produces: command `dl_rapid_release_archives`, taking `dataDir: String`, answering `{ "md5s": string[] }`. Also `fn local_release_md5s(data_dir: &Path) -> Vec<String>` for the tests to call without Tauri.
 
@@ -318,12 +322,14 @@ git commit -m "Read which rapid packages this machine holds as releases"
 ### Task 3: The sweep refuses a snapshot install
 
 **Files:**
+
 - Modify: `src/downloads/bindings.ts`
 - Modify: `src/content/format.ts`
 - Modify: `src/hub/games/factsSweep.ts`
 - Test: `src/hub/games/factsSweep.test.ts`
 
 **Interfaces:**
+
 - Consumes: command `dl_rapid_release_archives` from Task 2.
 - Produces: `isSdpName(name?: string): boolean`, `dlRapidReleaseArchives`, `gamesToSend(games, releaseMd5s: ReadonlySet<string>)`, and `GameSweepTools.releases`.
 
@@ -332,63 +338,64 @@ git commit -m "Read which rapid packages this machine holds as releases"
 In `src/hub/games/factsSweep.test.ts`, add to the `gamesToSend` describe block:
 
 ```ts
-  /// A commit snapshot is a private build. It never speaks for a game, even
-  /// when it is the only install, because the catalog describes a game as its
-  /// players know it.
-  it("skips a rapid install no named tag points at, and sends nothing in its place", () => {
-    const { sendable, skipped } = gamesToSend(
-      [
-        game("Beyond All Reason test-30922", "ded9b29714a05164.sdp", {
-          shortname: "BYAR",
-        }),
-      ],
-      new Set<string>(),
-    );
+/// A commit snapshot is a private build. It never speaks for a game, even
+/// when it is the only install, because the catalog describes a game as its
+/// players know it.
+it("skips a rapid install no named tag points at, and sends nothing in its place", () => {
+  const { sendable, skipped } = gamesToSend(
+    [
+      game("Beyond All Reason test-30922", "ded9b29714a05164.sdp", {
+        shortname: "BYAR",
+      }),
+    ],
+    new Set<string>(),
+  );
 
-    expect(sendable).toEqual([]);
-    expect(skipped).toEqual([
-      { game: "Beyond All Reason test-30922", reason: "snapshot-build" },
-    ]);
-  });
+  expect(sendable).toEqual([]);
+  expect(skipped).toEqual([
+    { game: "Beyond All Reason test-30922", reason: "snapshot-build" },
+  ]);
+});
 
-  /// Rapid is how most people install Beyond All Reason, so a rule that refused
-  /// every pool install would keep the largest game out of the catalog.
-  it("sends a rapid install a named tag points at", () => {
-    const { sendable } = gamesToSend(
-      [
-        game("Beyond All Reason 1.2.3", "ded9b29714a05164.sdp", {
-          shortname: "BYAR",
-        }),
-      ],
-      new Set(["ded9b29714a05164"]),
-    );
+/// Rapid is how most people install Beyond All Reason, so a rule that refused
+/// every pool install would keep the largest game out of the catalog.
+it("sends a rapid install a named tag points at", () => {
+  const { sendable } = gamesToSend(
+    [
+      game("Beyond All Reason 1.2.3", "ded9b29714a05164.sdp", {
+        shortname: "BYAR",
+      }),
+    ],
+    new Set(["ded9b29714a05164"]),
+  );
 
-    expect(sendable.map((s) => s.game.name)).toEqual([
-      "Beyond All Reason 1.2.3",
-    ]);
-  });
+  expect(sendable.map((s) => s.game.name)).toEqual(["Beyond All Reason 1.2.3"]);
+});
 
-  /// The bug this rule exists for: a name holding `test-` beats a tagged
-  /// version under a plain string comparison, because `t` sorts above `V`.
-  it("prefers the packaged release over a snapshot whatever the two names sort like", () => {
-    const { sendable, skipped } = gamesToSend(
-      [
-        game("Balanced Annihilation test-7183-001edc3", "cc956b0843d10d36.sdp"),
-        game("Balanced Annihilation V15.9.8", "balanced_annihilation-v15.9.8.sdz"),
-      ],
-      new Set<string>(),
-    );
+/// The bug this rule exists for: a name holding `test-` beats a tagged
+/// version under a plain string comparison, because `t` sorts above `V`.
+it("prefers the packaged release over a snapshot whatever the two names sort like", () => {
+  const { sendable, skipped } = gamesToSend(
+    [
+      game("Balanced Annihilation test-7183-001edc3", "cc956b0843d10d36.sdp"),
+      game(
+        "Balanced Annihilation V15.9.8",
+        "balanced_annihilation-v15.9.8.sdz",
+      ),
+    ],
+    new Set<string>(),
+  );
 
-    expect(sendable.map((s) => s.game.name)).toEqual([
-      "Balanced Annihilation V15.9.8",
-    ]);
-    expect(skipped).toEqual([
-      {
-        game: "Balanced Annihilation test-7183-001edc3",
-        reason: "snapshot-build",
-      },
-    ]);
-  });
+  expect(sendable.map((s) => s.game.name)).toEqual([
+    "Balanced Annihilation V15.9.8",
+  ]);
+  expect(skipped).toEqual([
+    {
+      game: "Balanced Annihilation test-7183-001edc3",
+      reason: "snapshot-build",
+    },
+  ]);
+});
 ```
 
 Update the four existing `gamesToSend(...)` calls in that file to pass a second argument of `new Set<string>()`. None of them use a `.sdp`, so the rule does not change their outcome.
@@ -471,7 +478,7 @@ export function gamesToSend(
 Add to `GameSweepTools`:
 
 ```ts
-  releases: typeof dlRapidReleaseArchives;
+releases: typeof dlRapidReleaseArchives;
 ```
 
 Add to `liveGameSweepTools`:
@@ -483,13 +490,13 @@ Add to `liveGameSweepTools`:
 In `sweepGameFacts`, replace the scan block:
 
 ```ts
-  onProgress({ phase: "scanning", done: 0, total: 0 });
-  const { md5s } = await tools.releases({ dataDir });
-  const scanned = await tools.scan({ enginePath, dataDir });
-  const { sendable, skipped } = gamesToSend(
-    scanned.games,
-    new Set(md5s.map((m) => m.toLowerCase())),
-  );
+onProgress({ phase: "scanning", done: 0, total: 0 });
+const { md5s } = await tools.releases({ dataDir });
+const scanned = await tools.scan({ enginePath, dataDir });
+const { sendable, skipped } = gamesToSend(
+  scanned.games,
+  new Set(md5s.map((m) => m.toLowerCase())),
+);
 ```
 
 - [ ] **Step 6: Run the tests to verify they pass**
@@ -530,25 +537,38 @@ The command lives in Rust, so a running `bun tauri dev` will not have it until t
 In the running app, run the scan and the split without sending anything:
 
 ```js
-window.__s = 'pending';
+window.__s = "pending";
 Promise.all([
-  import('/src/content/bindings.ts'),
-  import('/src/downloads/bindings.ts'),
-  import('/src/hub/games/factsSweep.ts'),
-]).then(([b, d, m]) =>
-  Promise.all([
-    b.unitsyncScan({ enginePath: '/Users/tomjn/.spring', dataDir: '/Users/tomjn/.spring' }),
-    d.dlRapidReleaseArchives({ dataDir: '/Users/tomjn/.spring' }),
-  ]).then(([r, rel]) => {
-    const split = m.gamesToSend(r.games, new Set(rel.md5s.map((x) => x.toLowerCase())));
-    window.__s = JSON.stringify({
-      releases: rel.md5s.length,
-      sendable: split.sendable.map((s) => ({ name: s.game.name, release: s.release })),
-      skipped: split.skipped,
-    });
-  }),
-).catch((e) => { window.__s = 'ERR: ' + (e && e.message ? e.message : String(e)); });
-'started'
+  import("/src/content/bindings.ts"),
+  import("/src/downloads/bindings.ts"),
+  import("/src/hub/games/factsSweep.ts"),
+])
+  .then(([b, d, m]) =>
+    Promise.all([
+      b.unitsyncScan({
+        enginePath: "/Users/tomjn/.spring",
+        dataDir: "/Users/tomjn/.spring",
+      }),
+      d.dlRapidReleaseArchives({ dataDir: "/Users/tomjn/.spring" }),
+    ]).then(([r, rel]) => {
+      const split = m.gamesToSend(
+        r.games,
+        new Set(rel.md5s.map((x) => x.toLowerCase())),
+      );
+      window.__s = JSON.stringify({
+        releases: rel.md5s.length,
+        sendable: split.sendable.map((s) => ({
+          name: s.game.name,
+          release: s.release,
+        })),
+        skipped: split.skipped,
+      });
+    }),
+  )
+  .catch((e) => {
+    window.__s = "ERR: " + (e && e.message ? e.message : String(e));
+  });
+("started");
 ```
 
 Expected, from the spec:

@@ -343,40 +343,48 @@ describe("GameUnitBrowser", () => {
         "/tmp/objects3d/armsolar.dae",
         "armsolar",
       ],
-    ] as const)("lifts a piece off %s with its subtree, textures and trimmed geometry", async (label, read, imp, path, unitName) => {
-      mocks[read].mockResolvedValue({ textures: ["tileA"] });
-      mocks[imp].mockResolvedValue(
-        importResult(
-          imported("base", "m0", [
-            imported("turret", "m1", [imported("barrel", "m2")]),
-          ]),
-        ),
-      );
-      const onLift = vi.fn(async (_compound: LegoProject) => {});
-      const project = unit({ game: gameRecordFor(sf, [sf, xta]) });
-      render(<GameUnitBrowser project={project} query="" onLift={onLift} />);
-      fireEvent.click(screen.getByRole("button", { name: new RegExp(label) }));
-      fireEvent.click(
-        await screen.findByRole("button", {
-          name: "Lift turret into the inventory",
-        }),
-      );
-      await waitFor(() => expect(onLift).toHaveBeenCalledTimes(1));
+    ] as const)(
+      "lifts a piece off %s with its subtree, textures and trimmed geometry",
+      async (label, read, imp, path, unitName) => {
+        mocks[read].mockResolvedValue({ textures: ["tileA"] });
+        mocks[imp].mockResolvedValue(
+          importResult(
+            imported("base", "m0", [
+              imported("turret", "m1", [imported("barrel", "m2")]),
+            ]),
+          ),
+        );
+        const onLift = vi.fn(async (_compound: LegoProject) => {});
+        const project = unit({ game: gameRecordFor(sf, [sf, xta]) });
+        render(<GameUnitBrowser project={project} query="" onLift={onLift} />);
+        fireEvent.click(
+          screen.getByRole("button", { name: new RegExp(label) }),
+        );
+        fireEvent.click(
+          await screen.findByRole("button", {
+            name: "Lift turret into the inventory",
+          }),
+        );
+        await waitFor(() => expect(onLift).toHaveBeenCalledTimes(1));
 
-      const compound = onLift.mock.calls[0][0];
-      expect(compound.pieces.map((p) => p.name)).toEqual(["turret", "barrel"]);
-      expect(
-        compound.pieces.every((p) => p.lifted?.game.shortname === "SF"),
-      ).toBe(true);
-      expect(compound.pieces[0].lifted?.unit).toBe(unitName);
-      expect(compound.pieces[0].lifted?.texture?.key).toBe("aa.png");
-      // The lift imports under the module's own id, then trims to its meshes.
-      expect(mocks[imp]).toHaveBeenLastCalledWith({ path, id: compound.id });
-      expect(mocks.trim).toHaveBeenCalledWith(
-        expect.objectContaining({ id: compound.id }),
-      );
-      expect(mocks.stageTextures.mock.calls.at(-1)?.[4]).toEqual(["tileA"]);
-    });
+        const compound = onLift.mock.calls[0][0];
+        expect(compound.pieces.map((p) => p.name)).toEqual([
+          "turret",
+          "barrel",
+        ]);
+        expect(
+          compound.pieces.every((p) => p.lifted?.game.shortname === "SF"),
+        ).toBe(true);
+        expect(compound.pieces[0].lifted?.unit).toBe(unitName);
+        expect(compound.pieces[0].lifted?.texture?.key).toBe("aa.png");
+        // The lift imports under the module's own id, then trims to its meshes.
+        expect(mocks[imp]).toHaveBeenLastCalledWith({ path, id: compound.id });
+        expect(mocks.trim).toHaveBeenCalledWith(
+          expect.objectContaining({ id: compound.id }),
+        );
+        expect(mocks.stageTextures.mock.calls.at(-1)?.[4]).toEqual(["tileA"]);
+      },
+    );
 
     it("trims an .s3o lift the same way", async () => {
       const onLift = vi.fn(async (_compound: LegoProject) => {});

@@ -51,17 +51,17 @@ The page address holds the time, so a link to the page opens at that moment.
 
 The keys work while focus is on the map or the timeline. You cannot change them on this page. In the engine you can.
 
-| Key | Does |
-| --- | --- |
-| Space | Play or pause |
-| R | Play the other way |
-| Left, Right | Back or forward 1 second |
-| Shift and Left, Shift and Right | Back or forward 10 seconds |
-| Comma, Full stop | Back or forward one frame |
-| Home, End | Go to the start or the end |
-| `[`, `]` | Go to the previous or the next mark |
-| Minus | Slower |
-| Equals or Plus | Faster |
+| Key                             | Does                                |
+| ------------------------------- | ----------------------------------- |
+| Space                           | Play or pause                       |
+| R                               | Play the other way                  |
+| Left, Right                     | Back or forward 1 second            |
+| Shift and Left, Shift and Right | Back or forward 10 seconds          |
+| Comma, Full stop                | Back or forward one frame           |
+| Home, End                       | Go to the start or the end          |
+| `[`, `]`                        | Go to the previous or the next mark |
+| Minus                           | Slower                              |
+| Equals or Plus                  | Faster                              |
 
 A key held with Ctrl, Alt or Meta is never taken.
 
@@ -69,14 +69,14 @@ A key held with Ctrl, Alt or Meta is never taken.
 
 "Watch with rewind" is beside "Watch" on the replay page. Plain "Watch" is unchanged. The button does one of these, depending on the replay.
 
-| The replay has | The button does |
-| --- | --- |
-| A current track | Opens the engine on the match, playing from the start. There is no recording step. |
-| No track | Asks "Record this replay, then watch it with rewind?" It shows the time and the track size the run is expected to cost. "Start" records the replay and opens the engine when the recording ends. |
-| An out of date track | Asks "The recorded track is out of date. Record it again, then watch it with rewind?" |
-| A recording that failed last time | Asks "The last recording failed. Try again, then watch it with rewind?" and says why it failed. |
-| A recording in progress | Is disabled, with a spinner. Hover over it for "This replay is being recorded." |
-| A playback that did not match | Says "The playback did not reproduce this match when it was recorded, so there is no track to rewind." and offers "Watch", which is the plain Watch. |
+| The replay has                    | The button does                                                                                                                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A current track                   | Opens the engine on the match, playing from the start. There is no recording step.                                                                                                               |
+| No track                          | Asks "Record this replay, then watch it with rewind?" It shows the time and the track size the run is expected to cost. "Start" records the replay and opens the engine when the recording ends. |
+| An out of date track              | Asks "The recorded track is out of date. Record it again, then watch it with rewind?"                                                                                                            |
+| A recording that failed last time | Asks "The last recording failed. Try again, then watch it with rewind?" and says why it failed.                                                                                                  |
+| A recording in progress           | Is disabled, with a spinner. Hover over it for "This replay is being recorded."                                                                                                                  |
+| A playback that did not match     | Says "The playback did not reproduce this match when it was recorded, so there is no track to rewind." and offers "Watch", which is the plain Watch.                                             |
 
 The button is also disabled when a run cannot start, and the hover text says why. A game already running is one reason: it says "A game is already running." Another is a replay engine that is not installed. A distribution that turns recording off says "Recording is turned off in this distribution."
 

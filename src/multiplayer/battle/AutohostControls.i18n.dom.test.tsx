@@ -66,17 +66,21 @@ describe("the autohost command table under a fixture catalog", () => {
     { locked: true, directRoom: false },
     { locked: false, directRoom: true },
     { locked: true, directRoom: true },
-  ])("sends the exact `!` commands (locked: $locked, direct room: $directRoom)", (state) => {
-    const onCommand = renderControls(state);
-    for (const button of screen.getAllByRole("button")) fireEvent.click(button);
-    const sent = onCommand.mock.calls.map((call) => call[0]);
-    const lock = state.locked ? "!unlock" : "!lock";
-    expect(sent).toEqual(
-      state.directRoom
-        ? ["!balance", "!ring", lock]
-        : ["!balance", "!fixcolors", "!ring", lock],
-    );
-  });
+  ])(
+    "sends the exact `!` commands (locked: $locked, direct room: $directRoom)",
+    (state) => {
+      const onCommand = renderControls(state);
+      for (const button of screen.getAllByRole("button"))
+        fireEvent.click(button);
+      const sent = onCommand.mock.calls.map((call) => call[0]);
+      const lock = state.locked ? "!unlock" : "!lock";
+      expect(sent).toEqual(
+        state.directRoom
+          ? ["!balance", "!ring", lock]
+          : ["!balance", "!fixcolors", "!ring", lock],
+      );
+    },
+  );
 
   it("labels the buttons from the catalog", () => {
     renderControls({ locked: false, directRoom: false });

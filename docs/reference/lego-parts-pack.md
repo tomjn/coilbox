@@ -50,7 +50,7 @@ An extension pack is a normal pack with three differences:
 
 A pack that extends nothing, extends a pack that is not installed, or names a texture other than the base pack's is skipped, and the Lego parts screen says why. The atlas rule is not a policy choice: an s3o names one texture and every piece in the model samples it, so a unit is bound to exactly one atlas and there is no way to export a mix.
 
-A pack that brings its own atlas *instead of* parts is a different thing. See atlas packs below.
+A pack that brings its own atlas _instead of_ parts is a different thing. See atlas packs below.
 
 **Part ids have to be unique across packs.** Ids are global, and the first pack to claim one keeps it: the base pack loads first, then extension packs by folder name. A later pack's part whose id is already taken is skipped and reported. Nothing silently changes what an id draws, which is what would otherwise break every saved unit that used it. Content-hash ids, as `scripts/legopack/` generates, give this for free.
 
@@ -104,14 +104,22 @@ The manifest is the index. Search and filtering run entirely against it, so a pi
   "schemaVersion": 1,
   "id": "splinterfaction-legosv2",
   "version": "2026.07.28",
-  "source": { "wings": "legosv2.wings", "wingsSha256": "...", "atlas": "...", "atlasSha256": "..." },
+  "source": {
+    "wings": "legosv2.wings",
+    "wingsSha256": "...",
+    "atlas": "...",
+    "atlasSha256": "..."
+  },
   "licence": "...",
   "atlas": { "width": 2048, "height": 2048 },
   "textures": { "tex1": "atlas.png" },
   "unit": 0.25,
   "geometry": {
-    "file": "parts.bin.gz", "encoding": "gzip", "bytes": 24438000,
-    "sha256": "...", "vertexStride": 32
+    "file": "parts.bin.gz",
+    "encoding": "gzip",
+    "bytes": 24438000,
+    "sha256": "...",
+    "vertexStride": 32
   },
   "categories": [{ "id": "green", "label": "Team colour" }],
   "parts": [
@@ -123,7 +131,10 @@ The manifest is the index. Search and filtering run entirely against it, so a pi
       "shape": "block",
       "material": "default",
       "tags": ["block", "tiny", "row7"],
-      "vFirst": 0, "vCount": 24, "iFirst": 0, "iCount": 36,
+      "vFirst": 0,
+      "vCount": 24,
+      "iFirst": 0,
+      "iCount": 36,
       "bbox": { "min": [-0.5, -0.25, -0.25], "max": [0.5, 0.25, 0.25] },
       "uvBox": { "min": [0.12, 0.44], "max": [0.19, 0.51] },
       "pivot": [0, 0, 0],
@@ -256,15 +267,15 @@ Only the base pack's round panels count, as with swatches. A panel with no id, a
 
 Gzipped on disk. Inflated it is:
 
-| Offset | Size | Field |
-| --- | --- | --- |
-| 0 | 8 | magic, `CBLEGO\0\0` |
-| 8 | 4 | `uint32` version, currently 1 |
-| 12 | 4 | `uint32` part count |
-| 16 | 4 | `uint32` offset of the vertex block |
-| 20 | 4 | `uint32` length of the vertex block |
-| 24 | 4 | `uint32` offset of the index block |
-| 28 | 4 | `uint32` length of the index block |
+| Offset | Size | Field                               |
+| ------ | ---- | ----------------------------------- |
+| 0      | 8    | magic, `CBLEGO\0\0`                 |
+| 8      | 4    | `uint32` version, currently 1       |
+| 12     | 4    | `uint32` part count                 |
+| 16     | 4    | `uint32` offset of the vertex block |
+| 20     | 4    | `uint32` length of the vertex block |
+| 24     | 4    | `uint32` offset of the index block  |
+| 28     | 4    | `uint32` length of the index block  |
 
 The vertex block is per-part runs of 32-byte records: `float32` x, y, z, nx, ny, nz, u, v, little endian. That is deliberately the same record s3o uses, so exporting a part is a transform and a copy rather than a conversion.
 

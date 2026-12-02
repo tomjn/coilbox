@@ -42,33 +42,33 @@ Chunks start on 64 byte blocks so that Lua can address them. A block number belo
 
 96 bytes at offset 0.
 
-| Offset | Type | Field |
-| --- | --- | --- |
-| 0 | `char[4]` | magic, `CBTK` |
-| 4 | `u16` | format version, 1 |
-| 6 | `u16` | header size in bytes, 96 |
-| 8 | `u16` | recorder version |
-| 10 | `u16` | frames per second of the simulation. The engine's `GAME_SPEED` is 30 |
-| 12 | `u32` | first frame recorded |
-| 16 | `u32` | last frame recorded |
-| 20 | `u32` | window length in frames, 1 to 65,535, so that an offset in a window fits 16 bits |
-| 24 | `u32` | number of windows |
-| 28 | `f32` | tolerance in elmos. No recorded sample is further than this from the track, measured as [the tolerance](#what-the-tolerance-measures) says |
-| 32 | `u8` | position shift. The position step is 1 elmo divided by 2 to this power |
-| 33 | `u8` | velocity shift. The velocity step is 1 elmo per frame divided by 2 to this power |
-| 34 | `u8` | rotation bits, 8 to 16 |
-| 35 | `u8` | frames between the recorder's unit samples. For information only |
-| 36 | `u32` | block number of the info chunk |
-| 40 | `u32` | length of the info chunk in bytes |
-| 44 | `u32` | block number of the features chunk |
-| 48 | `u32` | length of the features chunk in bytes |
-| 52 | `u32` | number of units in the match |
-| 56 | `u32` | number of projectiles in the match |
-| 60 | `u32` | number of features in the match |
-| 64 | `u8[16]` | the replay's game id, copied from the replay header |
-| 80 | `f32` | resource tolerance. No recorded [team number](#team-numbers) that is thinned is further than this from the track, unless the resource fraction allows it more. 0 in a track from before recorder version 4 |
-| 84 | `f32` | resource fraction. A recorded team number may be this part of its own size from the track, when that is more than the resource tolerance. 0 in a track from before recorder version 4 |
-| 88 | `u8[8]` | reserved, zero |
+| Offset | Type      | Field                                                                                                                                                                                                      |
+| ------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0      | `char[4]` | magic, `CBTK`                                                                                                                                                                                              |
+| 4      | `u16`     | format version, 1                                                                                                                                                                                          |
+| 6      | `u16`     | header size in bytes, 96                                                                                                                                                                                   |
+| 8      | `u16`     | recorder version                                                                                                                                                                                           |
+| 10     | `u16`     | frames per second of the simulation. The engine's `GAME_SPEED` is 30                                                                                                                                       |
+| 12     | `u32`     | first frame recorded                                                                                                                                                                                       |
+| 16     | `u32`     | last frame recorded                                                                                                                                                                                        |
+| 20     | `u32`     | window length in frames, 1 to 65,535, so that an offset in a window fits 16 bits                                                                                                                           |
+| 24     | `u32`     | number of windows                                                                                                                                                                                          |
+| 28     | `f32`     | tolerance in elmos. No recorded sample is further than this from the track, measured as [the tolerance](#what-the-tolerance-measures) says                                                                 |
+| 32     | `u8`      | position shift. The position step is 1 elmo divided by 2 to this power                                                                                                                                     |
+| 33     | `u8`      | velocity shift. The velocity step is 1 elmo per frame divided by 2 to this power                                                                                                                           |
+| 34     | `u8`      | rotation bits, 8 to 16                                                                                                                                                                                     |
+| 35     | `u8`      | frames between the recorder's unit samples. For information only                                                                                                                                           |
+| 36     | `u32`     | block number of the info chunk                                                                                                                                                                             |
+| 40     | `u32`     | length of the info chunk in bytes                                                                                                                                                                          |
+| 44     | `u32`     | block number of the features chunk                                                                                                                                                                         |
+| 48     | `u32`     | length of the features chunk in bytes                                                                                                                                                                      |
+| 52     | `u32`     | number of units in the match                                                                                                                                                                               |
+| 56     | `u32`     | number of projectiles in the match                                                                                                                                                                         |
+| 60     | `u32`     | number of features in the match                                                                                                                                                                            |
+| 64     | `u8[16]`  | the replay's game id, copied from the replay header                                                                                                                                                        |
+| 80     | `f32`     | resource tolerance. No recorded [team number](#team-numbers) that is thinned is further than this from the track, unless the resource fraction allows it more. 0 in a track from before recorder version 4 |
+| 84     | `f32`     | resource fraction. A recorded team number may be this part of its own size from the track, when that is more than the resource tolerance. 0 in a track from before recorder version 4                      |
+| 88     | `u8[8]`   | reserved, zero                                                                                                                                                                                             |
 
 A block number times 64 is the chunk's offset in the file. Every `u32` in the header and index is at most 16,777,215.
 
@@ -86,23 +86,23 @@ A change that adds a column or a header field keeps version 1, because readers s
 
 The recorder version is separate. It changes when the recorder would produce different keys from the same replay, and when a track gains something a reader depends on. Issue #3786 uses it to mark a track as stale, and a stale track is recorded again.
 
-| Recorder version | What changed |
-| --- | --- |
-| 2 | Pose keys are relative to the parent piece (issue #3783) |
-| 3 | The info chunk has a footprint for each unit definition, columns 181 and 182 (issue #3807). The format version is still 1, because a column was added and nothing changed its meaning |
-| 4 | The main chunk has the [team numbers](#team-numbers), columns 104 to 108, the header has their tolerance and fraction in bytes that were reserved, and the info chunk names the rules parameters, columns 183 to 186 (issue #3982). The format version is still 1. Columns and header fields were added, one of them of a new type, and a reader skips a type it does not know. Playback depends on the numbers, so a track without them is stale |
-| 5 | The main chunk has [team keys](#team-keys), columns 13 to 15, so a unit that was given to another team or captured is on its new team from the frame it changed (issue #3948). The format version is still 1, because columns were added. A track from recorder version 4 has a unit on the team it was made on for the whole match, so it is stale |
+| Recorder version | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2                | Pose keys are relative to the parent piece (issue #3783)                                                                                                                                                                                                                                                                                                                                                                                          |
+| 3                | The info chunk has a footprint for each unit definition, columns 181 and 182 (issue #3807). The format version is still 1, because a column was added and nothing changed its meaning                                                                                                                                                                                                                                                             |
+| 4                | The main chunk has the [team numbers](#team-numbers), columns 104 to 108, the header has their tolerance and fraction in bytes that were reserved, and the info chunk names the rules parameters, columns 183 to 186 (issue #3982). The format version is still 1. Columns and header fields were added, one of them of a new type, and a reader skips a type it does not know. Playback depends on the numbers, so a track without them is stale |
+| 5                | The main chunk has [team keys](#team-keys), columns 13 to 15, so a unit that was given to another team or captured is on its new team from the frame it changed (issue #3948). The format version is still 1, because columns were added. A track from recorder version 4 has a unit on the team it was made on for the whole match, so it is stale                                                                                               |
 
 ## Window index
 
 The index starts at the header size. It has one 16 byte entry for each window, in order.
 
-| Offset | Type | Field |
-| --- | --- | --- |
-| 0 | `u32` | block number of the main chunk |
-| 4 | `u32` | length of the main chunk in bytes |
-| 8 | `u32` | block number of the terrain chunk, or 0 |
-| 12 | `u32` | length of the terrain chunk in bytes, or 0 when no terrain changed in the window |
+| Offset | Type  | Field                                                                            |
+| ------ | ----- | -------------------------------------------------------------------------------- |
+| 0      | `u32` | block number of the main chunk                                                   |
+| 4      | `u32` | length of the main chunk in bytes                                                |
+| 8      | `u32` | block number of the terrain chunk, or 0                                          |
+| 12     | `u32` | length of the terrain chunk in bytes, or 0 when no terrain changed in the window |
 
 A reader that has the header and the index knows where every window is without touching one.
 
@@ -175,26 +175,26 @@ A kept component is never larger in size than `sqrt(1/2)`, so `n` fits in the nu
 
 One chunk, read once. A list of strings is two columns: the length of each string in bytes as `u16`, and the bytes of all of them end to end as `u8`. Strings are UTF-8 with no terminator.
 
-| Id | Type | Column |
-| --- | --- | --- |
+| Id       | Type    | Column                                                                                                                         |
+| -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | 160, 161 | strings | track text. In order: engine version, game name and version, map name, the name and version of the program that wrote the file |
-| 162, 163 | strings | unit definition names |
-| 164, 165 | strings | weapon definition names |
-| 166, 167 | strings | feature definition names |
-| 168 | `u16` | for each unit definition with posed pieces, its index in the unit definition names |
-| 169 | `u16` | for each of those, how many posed piece names it has |
-| 170, 171 | strings | posed piece names, grouped in the order of column 168 |
-| 172 | `u8` | team id |
-| 173 | `u8` | ally team of each team |
-| 174 | `u8` | team flags. Bit 0 is set for an AI team |
-| 175 | `u8` | team colour, three values for each team: red, green, blue |
-| 176, 177 | strings | side name of each team |
-| 178, 179 | strings | leader name of each team |
-| 180 | `u32` | two values, the map's size along x and z in elmos |
-| 181 | `u16` | for each unit definition, the size of its footprint across the unit, in elmos |
-| 182 | `u16` | for each unit definition, the size of its footprint along the way the unit faces, in elmos |
-| 183, 184 | strings | names of the team rules parameters the track has, as the game spells them |
-| 185, 186 | strings | names of the game rules parameters the track has |
+| 162, 163 | strings | unit definition names                                                                                                          |
+| 164, 165 | strings | weapon definition names                                                                                                        |
+| 166, 167 | strings | feature definition names                                                                                                       |
+| 168      | `u16`   | for each unit definition with posed pieces, its index in the unit definition names                                             |
+| 169      | `u16`   | for each of those, how many posed piece names it has                                                                           |
+| 170, 171 | strings | posed piece names, grouped in the order of column 168                                                                          |
+| 172      | `u8`    | team id                                                                                                                        |
+| 173      | `u8`    | ally team of each team                                                                                                         |
+| 174      | `u8`    | team flags. Bit 0 is set for an AI team                                                                                        |
+| 175      | `u8`    | team colour, three values for each team: red, green, blue                                                                      |
+| 176, 177 | strings | side name of each team                                                                                                         |
+| 178, 179 | strings | leader name of each team                                                                                                       |
+| 180      | `u32`   | two values, the map's size along x and z in elmos                                                                              |
+| 181      | `u16`   | for each unit definition, the size of its footprint across the unit, in elmos                                                  |
+| 182      | `u16`   | for each unit definition, the size of its footprint along the way the unit faces, in elmos                                     |
+| 183, 184 | strings | names of the team rules parameters the track has, as the game spells them                                                      |
+| 185, 186 | strings | names of the game rules parameters the track has                                                                               |
 
 Every other chunk refers to a definition by its index in these lists, counting from 0. A definition is stored by name because its id changes between builds of a game (issue #1176). A piece is stored by name for the same reason.
 
@@ -208,16 +208,16 @@ The text of a definition is not stored. The game the track is played back in has
 
 One chunk for the whole match, with one entry for each feature. Features appear and go but are not recorded as moving, so one list is smaller than repeating them in each window.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 128 | `u16` | the engine's feature id |
-| 129 | `u16` | feature definition |
-| 130 | `u8` | team, or 255 for none |
-| 131 | `u8` | flags. Bit 0: it was there before the first frame. Bit 1: it was still there after the last frame |
-| 132 | `u32` | first frame it exists |
-| 133 | `u32` | last frame it exists |
-| 134, 135, 136 | `s32` | position x, y, z, plain |
-| 137 | `u8` | rotation: which component is dropped |
+| Id            | Type  | Column                                                                                                             |
+| ------------- | ----- | ------------------------------------------------------------------------------------------------------------------ |
+| 128           | `u16` | the engine's feature id                                                                                            |
+| 129           | `u16` | feature definition                                                                                                 |
+| 130           | `u8`  | team, or 255 for none                                                                                              |
+| 131           | `u8`  | flags. Bit 0: it was there before the first frame. Bit 1: it was still there after the last frame                  |
+| 132           | `u32` | first frame it exists                                                                                              |
+| 133           | `u32` | last frame it exists                                                                                               |
+| 134, 135, 136 | `s32` | position x, y, z, plain                                                                                            |
+| 137           | `u8`  | rotation: which component is dropped                                                                               |
 | 138, 139, 140 | `u16` | rotation: the three kept components, plain. Each is the signed whole number `n` as a 16 bit two's complement value |
 
 A feature exists at frame `f` when `first <= f <= last`.
@@ -230,21 +230,21 @@ One for each window. Offsets in it are frames counted from the window's first fr
 
 One entry for each unit that exists at any frame of the window.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 1 | `u16` | the engine's unit id. The engine's `MAX_UNITS` is 32,000 |
-| 2 | `u32` | serial number, counting from 0 in order of first appearance in the match |
-| 3 | `u16` | unit definition |
-| 4 | `u8` | team at the unit's first frame in this window. [Team keys](#team-keys) has each change after it |
-| 5 | `u8` | flags. Bit 0: it existed before this window. Bit 1: it exists after this window |
-| 6 | `u16` | offset of the first frame in this window at which it exists |
-| 7 | `u16` | offset of the last frame in this window at which it exists |
-| 8 | `u16` | number of transform keys |
-| 9 | `u16` | number of status keys |
-| 10 | `u8` | number of target tracks |
-| 11 | `u16` | number of pose tracks |
-| 12 | `u16` | number of build queue keys |
-| 13 | `u16` | number of team keys |
+| Id  | Type  | Column                                                                                          |
+| --- | ----- | ----------------------------------------------------------------------------------------------- |
+| 1   | `u16` | the engine's unit id. The engine's `MAX_UNITS` is 32,000                                        |
+| 2   | `u32` | serial number, counting from 0 in order of first appearance in the match                        |
+| 3   | `u16` | unit definition                                                                                 |
+| 4   | `u8`  | team at the unit's first frame in this window. [Team keys](#team-keys) has each change after it |
+| 5   | `u8`  | flags. Bit 0: it existed before this window. Bit 1: it exists after this window                 |
+| 6   | `u16` | offset of the first frame in this window at which it exists                                     |
+| 7   | `u16` | offset of the last frame in this window at which it exists                                      |
+| 8   | `u16` | number of transform keys                                                                        |
+| 9   | `u16` | number of status keys                                                                           |
+| 10  | `u8`  | number of target tracks                                                                         |
+| 11  | `u16` | number of pose tracks                                                                           |
+| 12  | `u16` | number of build queue keys                                                                      |
+| 13  | `u16` | number of team keys                                                                             |
 
 The engine reuses unit ids, so the serial number is what identifies a unit across windows. Two entries in one window can share a unit id when one unit died and a later one took its id.
 
@@ -254,12 +254,12 @@ Every key column below holds the keys of the first unit, then the second, and so
 
 At least one for each unit.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 16 | `u16` | time |
-| 17, 18, 19 | `s16` | position x, y, z, difference with an escape |
-| 20, 21, 22 | `s32` | the wide columns for x, y and z |
-| 23 | `u8` | rotation: which component is dropped, 0 to 3 for x, y, z, w |
+| Id         | Type  | Column                                                           |
+| ---------- | ----- | ---------------------------------------------------------------- |
+| 16         | `u16` | time                                                             |
+| 17, 18, 19 | `s16` | position x, y, z, difference with an escape                      |
+| 20, 21, 22 | `s32` | the wide columns for x, y and z                                  |
+| 23         | `u8`  | rotation: which component is dropped, 0 to 3 for x, y, z, w      |
 | 24, 25, 26 | `u16` | rotation: the three kept components, wrapping difference, signed |
 
 Between two keys the position is a straight line. The rotation is the two quaternions blended in the same proportion and then scaled back to unit length, with the second one negated first when the dot product of the two is negative. A blend does not run at an even speed, so a window that starts part way along a blend, with a key added at its edge, matches the whole curve only to within rounding when the two keys are close in rotation. Keys kept by thinning are.
@@ -268,12 +268,12 @@ Between two keys the position is a straight line. The rotation is the two quater
 
 At least one for each unit.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 32 | `u16` | time |
-| 33 | `u16` | health as a fraction of the unit's maximum at that frame, 65,535 for full. Wrapping difference |
-| 34 | `u16` | build progress, 65,535 for complete. Wrapping difference |
-| 35 | `u8` | flags, plain. Bit 0: the unit is switched on |
+| Id  | Type  | Column                                                                                         |
+| --- | ----- | ---------------------------------------------------------------------------------------------- |
+| 32  | `u16` | time                                                                                           |
+| 33  | `u16` | health as a fraction of the unit's maximum at that frame, 65,535 for full. Wrapping difference |
+| 34  | `u16` | build progress, 65,535 for complete. Wrapping difference                                       |
+| 35  | `u8`  | flags, plain. Bit 0: the unit is switched on                                                   |
 
 Health and build progress run in a straight line between keys. Flags hold until the next key.
 
@@ -285,29 +285,29 @@ A unit has one target track for each weapon that had a target in the window, and
 
 Column 10 says how many tracks each unit has. The tracks of the first unit come first.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 40 | `u8` | for each track, the weapon number from 1, or 0 for builder work. The engine's `MAX_WEAPONS_PER_UNIT` is 32 |
-| 41 | `u16` | for each track, its number of keys |
-| 42 | `u16` | time |
-| 43 | `u8` | kind |
-| 44 | `u32` | reference, 0 when the kind has none |
-| 45 | `u8` | for builder work, the build power in use, 255 for full. 0 for a weapon |
-| 46, 47, 48 | `s32` | position x, y, z in position steps, plain. One entry for each key whose kind is 128 or more |
+| Id         | Type  | Column                                                                                                     |
+| ---------- | ----- | ---------------------------------------------------------------------------------------------------------- |
+| 40         | `u8`  | for each track, the weapon number from 1, or 0 for builder work. The engine's `MAX_WEAPONS_PER_UNIT` is 32 |
+| 41         | `u16` | for each track, its number of keys                                                                         |
+| 42         | `u16` | time                                                                                                       |
+| 43         | `u8`  | kind                                                                                                       |
+| 44         | `u32` | reference, 0 when the kind has none                                                                        |
+| 45         | `u8`  | for builder work, the build power in use, 255 for full. 0 for a weapon                                     |
+| 46, 47, 48 | `s32` | position x, y, z in position steps, plain. One entry for each key whose kind is 128 or more                |
 
-| Kind | Meaning | Reference |
-| --- | --- | --- |
-| 0 | nothing | |
-| 1 | a unit | index in this window's units |
-| 2 | a feature | index in the features chunk |
-| 4 | a projectile | index in this window's projectiles |
-| 16 | building or repairing a unit | index in this window's units |
-| 17 | reclaiming a unit | index in this window's units |
-| 18 | reclaiming a feature | index in the features chunk |
-| 19 | resurrecting a feature | index in the features chunk |
-| 20 | capturing a unit | index in this window's units |
-| 128 | a position | none. Takes the next entry of columns 46 to 48 |
-| 129 | terraforming at a position | none. Takes the next entry of columns 46 to 48 |
+| Kind | Meaning                      | Reference                                      |
+| ---- | ---------------------------- | ---------------------------------------------- |
+| 0    | nothing                      |                                                |
+| 1    | a unit                       | index in this window's units                   |
+| 2    | a feature                    | index in the features chunk                    |
+| 4    | a projectile                 | index in this window's projectiles             |
+| 16   | building or repairing a unit | index in this window's units                   |
+| 17   | reclaiming a unit            | index in this window's units                   |
+| 18   | reclaiming a feature         | index in the features chunk                    |
+| 19   | resurrecting a feature       | index in the features chunk                    |
+| 20   | capturing a unit             | index in this window's units                   |
+| 128  | a position                   | none. Takes the next entry of columns 46 to 48 |
+| 129  | terraforming at a position   | none. Takes the next entry of columns 46 to 48 |
 
 A target holds until the next key. A reader treats a kind it does not know as nothing, and still takes a position entry for it when the kind is 128 or more.
 
@@ -339,15 +339,15 @@ A reader sets the six values on the piece and gets the recorded pose. Four thing
 - When the angle about x is a quarter turn, the rotation depends on the angles about y and z only through their difference or their sum. The writer keeps the angle about z it had on the sample before.
 - A model in a format that bakes a rest rotation into a piece, which Assimp and glTF models can do, has that rotation between the two steps, and the engine has no Lua call that reads it. For such a model the angles hold the rest rotation and the script's turn together. They still give the recorded pose when composed as above, and they are not what to pass to `Turn`. `3do` and `s3o` models have no rest rotation, and every unit with a posed piece in the two benchmark matches has one of those. `coilbox-track-thin` reports the unit definitions this applies to.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 56 | `u16` | for each track, the piece: an index into the posed piece names of the unit's definition |
-| 57 | `u16` | for each track, its number of keys |
-| 58 | `u16` | time |
-| 59, 60, 61 | `s16` | angle about x, y, z, difference with an escape |
-| 62, 63, 64 | `s32` | the wide columns for the angles |
-| 65, 66, 67 | `s16` | offset x, y, z from the piece's rest position, difference with an escape |
-| 68, 69, 70 | `s32` | the wide columns for the offsets |
+| Id         | Type  | Column                                                                                  |
+| ---------- | ----- | --------------------------------------------------------------------------------------- |
+| 56         | `u16` | for each track, the piece: an index into the posed piece names of the unit's definition |
+| 57         | `u16` | for each track, its number of keys                                                      |
+| 58         | `u16` | time                                                                                    |
+| 59, 60, 61 | `s16` | angle about x, y, z, difference with an escape                                          |
+| 62, 63, 64 | `s32` | the wide columns for the angles                                                         |
+| 65, 66, 67 | `s16` | offset x, y, z from the piece's rest position, difference with an escape                |
+| 68, 69, 70 | `s32` | the wide columns for the offsets                                                        |
 
 All six values run in a straight line between keys. An angle is not reduced to one turn when it is read. If two keys are a turn and a half apart, the piece turns a turn and a half between them.
 
@@ -357,13 +357,13 @@ An angle cannot be stored without limit, because a piece that spins all match lo
 
 Column 12 says how many keys each unit has. A unit with none has an empty queue for the whole window.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 72 | `u16` | time |
-| 73 | `u8` | for each key, the number of items in the queue |
-| 74 | `u16` | for each item, the unit definition |
+| Id     | Type  | Column                                                   |
+| ------ | ----- | -------------------------------------------------------- |
+| 72     | `u16` | time                                                     |
+| 73     | `u8`  | for each key, the number of items in the queue           |
+| 74     | `u16` | for each item, the unit definition                       |
 | 75, 76 | `s32` | for each item, position x and z in position steps, plain |
-| 77 | `u8` | for each item, the facing, 0 to 3 |
+| 77     | `u8`  | for each item, the facing, 0 to 3                        |
 
 A queue holds until the next key.
 
@@ -371,10 +371,10 @@ A queue holds until the next key.
 
 A unit can change team during a match: a player gives it to an ally, or an enemy captures it. Column 13 says how many times each unit's team changed in the window. A unit with none is on the team in column 4 for the whole window, and that is almost every unit.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 14 | `u16` | time |
-| 15 | `u8` | the team from this frame on |
+| Id  | Type  | Column                      |
+| --- | ----- | --------------------------- |
+| 14  | `u16` | time                        |
+| 15  | `u8`  | the team from this frame on |
 
 A team holds until the next key. A key is a change, so it is later than the unit's first offset in the window. A window that starts after a change has the new team in column 4 and no key for it.
 
@@ -386,21 +386,21 @@ A reader that does not know these columns gives the team in column 4 for the who
 
 One entry for each projectile that exists at any frame of the window.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 80 | `u32` | serial number, counting from 0 in order of first appearance in the match |
-| 81 | `u16` | weapon definition, or 65,535 for a projectile that has none |
-| 82 | `u8` | team, or 255 for none. A piece of debris can have none |
-| 83 | `u8` | flags. Bit 0: it existed before this window. Bit 1: it exists after this window |
-| 84 | `u16` | the unit that fired it, as an index in this window's units, or 65,535. A unit that is not in the window counts as none |
-| 85 | `u16` | offset of the first frame in this window at which it exists |
-| 86 | `u16` | offset of the last frame in this window at which it exists |
-| 87 | `u16` | number of keys |
-| 88 | `u16` | time |
-| 89, 90, 91 | `s16` | position x, y, z, difference with an escape |
-| 92, 93, 94 | `s32` | the wide columns for position |
-| 95, 96, 97 | `s16` | velocity x, y, z, difference with an escape |
-| 98, 99, 100 | `s32` | the wide columns for velocity |
+| Id          | Type  | Column                                                                                                                 |
+| ----------- | ----- | ---------------------------------------------------------------------------------------------------------------------- |
+| 80          | `u32` | serial number, counting from 0 in order of first appearance in the match                                               |
+| 81          | `u16` | weapon definition, or 65,535 for a projectile that has none                                                            |
+| 82          | `u8`  | team, or 255 for none. A piece of debris can have none                                                                 |
+| 83          | `u8`  | flags. Bit 0: it existed before this window. Bit 1: it exists after this window                                        |
+| 84          | `u16` | the unit that fired it, as an index in this window's units, or 65,535. A unit that is not in the window counts as none |
+| 85          | `u16` | offset of the first frame in this window at which it exists                                                            |
+| 86          | `u16` | offset of the last frame in this window at which it exists                                                             |
+| 87          | `u16` | number of keys                                                                                                         |
+| 88          | `u16` | time                                                                                                                   |
+| 89, 90, 91  | `s16` | position x, y, z, difference with an escape                                                                            |
+| 92, 93, 94  | `s32` | the wide columns for position                                                                                          |
+| 95, 96, 97  | `s16` | velocity x, y, z, difference with an escape                                                                            |
+| 98, 99, 100 | `s32` | the wide columns for velocity                                                                                          |
 
 Coilbox's writer puts the entries in order of serial number, which is the order they were born in, so their first offsets never fall. That is not a rule of the format. A reader that searches the entries by first offset has to check the order first, as the Lua reader does.
 
@@ -420,28 +420,28 @@ The velocity is the slope of that curve, divided by `n`.
 
 What each team holds, the rest of its economy, and the rules parameters a game keeps its own numbers in (issue #3982). Each number of each team is one track: a list of keys, each a frame and a value. Playback sets the engine's own team resources from them, so a resource bar shows the match and not the playback.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 104 | `u8` | for each track, the team's id, or 255 for a number that is the game's and no team's |
-| 105 | `u16` | for each track, the code of the number |
-| 106 | `u16` | for each track, its number of keys |
-| 107 | `u16` | time |
-| 108 | `f32` | value, plain |
+| Id  | Type  | Column                                                                              |
+| --- | ----- | ----------------------------------------------------------------------------------- |
+| 104 | `u8`  | for each track, the team's id, or 255 for a number that is the game's and no team's |
+| 105 | `u16` | for each track, the code of the number                                              |
+| 106 | `u16` | for each track, its number of keys                                                  |
+| 107 | `u16` | time                                                                                |
+| 108 | `f32` | value, plain                                                                        |
 
 The tracks of a window are in rising order of team and then of code, and a team and code appear once. The keys of all the tracks follow each other in columns 107 and 108, in the order of the tracks.
 
-| Code | Number |
-| --- | --- |
-| 0 | metal the team holds |
-| 1 | metal storage |
-| 2 | metal pull |
-| 3 | metal income |
-| 4 | metal expense |
-| 5 | metal share level, 0 to 1. The engine hands what a team holds above this part of its storage to its allies |
-| 6 | metal sent to other teams |
-| 7 | metal received from other teams |
-| 8 | metal excess, which is what was wasted because storage was full |
-| 16 to 24 | the same nine for energy |
+| Code       | Number                                                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 0          | metal the team holds                                                                                                                    |
+| 1          | metal storage                                                                                                                           |
+| 2          | metal pull                                                                                                                              |
+| 3          | metal income                                                                                                                            |
+| 4          | metal expense                                                                                                                           |
+| 5          | metal share level, 0 to 1. The engine hands what a team holds above this part of its storage to its allies                              |
+| 6          | metal sent to other teams                                                                                                               |
+| 7          | metal received from other teams                                                                                                         |
+| 8          | metal excess, which is what was wasted because storage was full                                                                         |
+| 16 to 24   | the same nine for energy                                                                                                                |
 | 256 and up | a rules parameter: 256 plus its index in the info chunk's names, counting from 0. Column 183 for a team's and column 185 for the game's |
 
 Codes 0 to 8 are in the order `Spring.GetTeamResources` gives its nine numbers. Pull, income, expense, sent, received and excess are the engine's own figures, which are sums over the 30 frames before it last added a team's economy up (`TEAM_SLOWUPDATE_RATE` in `rts/Sim/Misc/GlobalConstants.h`). They are not rates per second.
@@ -473,13 +473,13 @@ The player sets no team's resources from a track older than recorder version 4, 
 
 One for each window in which the heightmap changed. It has one row for each height that changed, sorted by frame, then z, then x.
 
-| Id | Type | Column |
-| --- | --- | --- |
-| 112 | `u16` | frames since the previous row. For the first row, frames since the window's first frame |
-| 113 | `u16` | heightmap x, as a wrapping difference from the previous row |
-| 114 | `u16` | heightmap z, as a wrapping difference from the previous row |
+| Id  | Type  | Column                                                                                                                                    |
+| --- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 112 | `u16` | frames since the previous row. For the first row, frames since the window's first frame                                                   |
+| 113 | `u16` | heightmap x, as a wrapping difference from the previous row                                                                               |
+| 114 | `u16` | heightmap z, as a wrapping difference from the previous row                                                                               |
 | 115 | `s32` | height before the change in position steps, as a difference from the previous row's height before. The first row's is a difference from 0 |
-| 116 | `s32` | height after minus height before. Never 0 |
+| 116 | `s32` | height after minus height before. Never 0                                                                                                 |
 
 Heightmap x and z count heightmap corners, which are 8 elmos apart (`SQUARE_SIZE`). All three running values start at 0 at the top of each chunk.
 
@@ -561,13 +561,13 @@ Rule: the largest power of two step whose rounding moves a point no further than
 A coarser step makes each key smaller but uses up tolerance, so thinning keeps more keys. Both were measured on the larger benchmark. The keys column is unit positions thinned to 0.5 elmo with the kept keys rounded to the step. The size column is the whole track laid out as this page describes.
 
 | Step in elmos | Largest rounding error | Position keys kept | Against no rounding | Track size in bytes |
-| --- | --- | --- | --- | --- |
-| no rounding | 0 | 254,777 | | |
-| 1/32 | 0.0271 | 254,987 | +0.08% | 5,264,256 |
-| 1/16 | 0.0541 | 255,248 | +0.18% | 5,037,056 |
-| 1/8 | 0.1083 | 255,812 | +0.41% | 4,805,376 |
-| 1/4 | 0.2165 | 258,035 | +1.28% | 4,569,728 |
-| 1/2 | 0.4330 | 265,497 | +4.21% | 4,329,344 |
+| ------------- | ---------------------- | ------------------ | ------------------- | ------------------- |
+| no rounding   | 0                      | 254,777            |                     |                     |
+| 1/32          | 0.0271                 | 254,987            | +0.08%              | 5,264,256           |
+| 1/16          | 0.0541                 | 255,248            | +0.18%              | 5,037,056           |
+| 1/8           | 0.1083                 | 255,812            | +0.41%              | 4,805,376           |
+| 1/4           | 0.2165                 | 258,035            | +1.28%              | 4,569,728           |
+| 1/2           | 0.4330                 | 265,497            | +4.21%              | 4,329,344           |
 
 Each halving of the step costs between 227,200 and 240,384 bytes and saves a fraction of a percent of keys, so size alone favours a coarse step. The quarter rule is a limit on how much of the stated tolerance is rounding. At one eighth the worst case is 22% of it. At one quarter it would be 43%.
 
@@ -580,25 +580,25 @@ Rule: the smallest width at which rounding cannot move a point at the unit's edg
 Measured over every transform key of the larger benchmark, with the unit's radius as the length:
 
 | Bits | Largest turn from rounding, radians | The rule's bound, radians | Largest movement at the unit's radius, elmos |
-| --- | --- | --- | --- |
-| 10 | 0.003550 | 0.004793 | 0.0987 |
-| 11 | 0.001812 | 0.002394 | 0.0389 |
-| 12 | 0.000868 | 0.001197 | 0.0182 |
-| 13 | 0.000437 | 0.000598 | 0.0122 |
-| 16 | 0.000055 | 0.000075 | 0.0016 |
+| ---- | ----------------------------------- | ------------------------- | -------------------------------------------- |
+| 10   | 0.003550                            | 0.004793                  | 0.0987                                       |
+| 11   | 0.001812                            | 0.002394                  | 0.0389                                       |
+| 12   | 0.000868                            | 0.001197                  | 0.0182                                       |
+| 13   | 0.000437                            | 0.000598                  | 0.0122                                       |
+| 16   | 0.000055                            | 0.000075                  | 0.0016                                       |
 
 The largest unit radius is 85 elmos in the larger benchmark and 130 in the smaller. The rule gives 12 bits for the first and 13 for the second. Going from 11 bits to 12 cost 98,240 bytes on the larger benchmark, and from 12 to 13 cost 95,424.
 
 Rotation rounding costs almost no keys. Issue #3782 thinned both recordings at each width, with everything else the same. 16 bits is the widest the format has and stands in for no rounding.
 
 | Bits | BAR transform keys kept | Against 16 bits | BAR track in bytes | Splinter Faction transform keys kept | Splinter Faction track in bytes |
-| --- | --- | --- | --- | --- | --- |
-| 10 | 368,826 | +0.35% | 7,418,391 | 29,120 | 330,729 |
-| 11 | 367,992 | +0.12% | 7,532,759 | 29,070 | 338,071 |
-| 12 | 367,658 | +0.03% | 7,646,679 | 29,040 | 345,159 |
-| 13 | 367,554 | +0.00% | 7,755,287 | 29,044 | 352,362 |
-| 14 | 367,518 | -0.01% | 7,863,639 | 29,040 | 358,714 |
-| 16 | 367,547 | | 8,079,063 | 29,042 | 371,924 |
+| ---- | ----------------------- | --------------- | ------------------ | ------------------------------------ | ------------------------------- |
+| 10   | 368,826                 | +0.35%          | 7,418,391          | 29,120                               | 330,729                         |
+| 11   | 367,992                 | +0.12%          | 7,532,759          | 29,070                               | 338,071                         |
+| 12   | 367,658                 | +0.03%          | 7,646,679          | 29,040                               | 345,159                         |
+| 13   | 367,554                 | +0.00%          | 7,755,287          | 29,044                               | 352,362                         |
+| 14   | 367,518                 | -0.01%          | 7,863,639          | 29,040                               | 358,714                         |
+| 16   | 367,547                 |                 | 8,079,063          | 29,042                               | 371,924                         |
 
 Each bit from 10 to 14 costs between 108,352 and 114,368 bytes on the BAR track and saves at most 834 keys, so size alone favours a narrow width, as it does for the position step. The quarter rule is what keeps the width up.
 
@@ -615,15 +615,15 @@ Rule: 900 frames, which is 30 seconds.
 A window stands alone, so every unit alive at its start costs a starting value in each window. Short windows pay that often. Measured on the larger benchmark:
 
 | Window length in frames | Track size in bytes | Largest main chunk, decompressed |
-| --- | --- | --- |
-| 150 | 8,509,504 | 186,996 |
-| 300 | 6,365,056 | 293,316 |
-| 450 | 5,626,752 | 263,068 |
-| 600 | 5,218,176 | 334,032 |
-| 900 | 4,805,376 | 462,824 |
-| 1,200 | 4,581,504 | 597,460 |
-| 1,800 | 4,342,784 | 857,956 |
-| 3,600 | 4,066,624 | 1,496,812 |
+| ----------------------- | ------------------- | -------------------------------- |
+| 150                     | 8,509,504           | 186,996                          |
+| 300                     | 6,365,056           | 293,316                          |
+| 450                     | 5,626,752           | 263,068                          |
+| 600                     | 5,218,176           | 334,032                          |
+| 900                     | 4,805,376           | 462,824                          |
+| 1,200                   | 4,581,504           | 597,460                          |
+| 1,800                   | 4,342,784           | 857,956                          |
+| 3,600                   | 4,066,624           | 1,496,812                        |
 
 900 is the longest of these at which the largest window still fits the engine's second buffer of 524,288 bytes, so the engine decompresses it at most twice. No length in the table fits the first buffer of 262,144 bytes in every window.
 
@@ -635,32 +635,32 @@ One window of a track with a window length of 900, a position shift of 3 and 12 
 
 The columns, as a writer builds them:
 
-| Id | Type | Values | What they are |
-| --- | --- | --- | --- |
-| 1 | `u16` | 7983 | unit id |
-| 2 | `u32` | 0 | serial number |
-| 3 | `u16` | 0 | unit definition |
-| 4 | `u8` | 0 | team |
-| 5 | `u8` | 2 | flags: exists after this window |
-| 6 | `u16` | 0 | first offset |
-| 7 | `u16` | 900 | last offset |
-| 8 | `u16` | 3 | transform keys |
-| 9 | `u16` | 1 | status keys |
-| 16 | `u16` | 0 300 120 | time |
-| 17 | `s16` | -32768 0 480 | x |
-| 18 | `s16` | -32768 0 6 | y |
-| 19 | `s16` | -32768 0 0 | z |
-| 20 | `s32` | 5792 | wide x |
-| 21 | `s32` | 1764 | wide y |
-| 22 | `s32` | 6400 | wide z |
-| 23 | `u8` | 3 3 3 | dropped component: w |
-| 24 | `u16` | 0 0 0 | kept component x |
-| 25 | `u16` | 0 0 1447 | kept component y |
-| 26 | `u16` | 0 0 0 | kept component z |
-| 32 | `u16` | 0 | status time |
-| 33 | `u16` | 65535 | health |
-| 34 | `u16` | 65535 | build progress |
-| 35 | `u8` | 1 | flags: switched on |
+| Id  | Type  | Values       | What they are                   |
+| --- | ----- | ------------ | ------------------------------- |
+| 1   | `u16` | 7983         | unit id                         |
+| 2   | `u32` | 0            | serial number                   |
+| 3   | `u16` | 0            | unit definition                 |
+| 4   | `u8`  | 0            | team                            |
+| 5   | `u8`  | 2            | flags: exists after this window |
+| 6   | `u16` | 0            | first offset                    |
+| 7   | `u16` | 900          | last offset                     |
+| 8   | `u16` | 3            | transform keys                  |
+| 9   | `u16` | 1            | status keys                     |
+| 16  | `u16` | 0 300 120    | time                            |
+| 17  | `s16` | -32768 0 480 | x                               |
+| 18  | `s16` | -32768 0 6   | y                               |
+| 19  | `s16` | -32768 0 0   | z                               |
+| 20  | `s32` | 5792         | wide x                          |
+| 21  | `s32` | 1764         | wide y                          |
+| 22  | `s32` | 6400         | wide z                          |
+| 23  | `u8`  | 3 3 3        | dropped component: w            |
+| 24  | `u16` | 0 0 0        | kept component x                |
+| 25  | `u16` | 0 0 1447     | kept component y                |
+| 26  | `u16` | 0 0 0        | kept component z                |
+| 32  | `u16` | 0            | status time                     |
+| 33  | `u16` | 65535        | health                          |
+| 34  | `u16` | 65535        | build progress                  |
+| 35  | `u8`  | 1            | flags: switched on              |
 
 Columns 10, 11 and 12 are left out, so the unit has no target tracks, pose tracks or queue keys.
 
@@ -717,27 +717,27 @@ The keys are the ones the benchmark's own thinning kept. The key counts are the 
 
 ### BAR, 82,496 frames
 
-| What | Count in the spike | Written | Bytes each before compression | Bytes before | Bytes compressed |
-| --- | --- | --- | --- | --- | --- |
-| Unit entries, 92 windows | 1,367 units | 24,620 | 23 | 566,260 | 175,366 |
-| Transform keys | 328,679 | 353,031 | 15, and 12 more for a unit's first in a window | 5,590,905 | 2,224,426 |
-| Status keys | 22,467 | 45,686 | 7 | 319,802 | 92,222 |
-| Target keys | 33,064 | 35,146 | 8, and 3 for each track | 291,515 | 64,854 |
-| Pose keys | 422,060 | 433,676 | 14, and 24 more for a track's first in a window, and 4 for each track | 6,484,256 | 811,962 |
-| Build queue keys and items | 1,325 and 1,176 | 2,888 and 3,505 | 3 and 11 | 47,219 | 29,604 |
-| Projectile entries | 20,609 | 21,139 | 16 | 338,224 | 134,341 |
-| Projectile keys | 145,332 | 146,158 | 14, and 24 more for a projectile's first in a window | 2,553,548 | 1,039,457 |
+| What                       | Count in the spike | Written         | Bytes each before compression                                         | Bytes before | Bytes compressed |
+| -------------------------- | ------------------ | --------------- | --------------------------------------------------------------------- | ------------ | ---------------- |
+| Unit entries, 92 windows   | 1,367 units        | 24,620          | 23                                                                    | 566,260      | 175,366          |
+| Transform keys             | 328,679            | 353,031         | 15, and 12 more for a unit's first in a window                        | 5,590,905    | 2,224,426        |
+| Status keys                | 22,467             | 45,686          | 7                                                                     | 319,802      | 92,222           |
+| Target keys                | 33,064             | 35,146          | 8, and 3 for each track                                               | 291,515      | 64,854           |
+| Pose keys                  | 422,060            | 433,676         | 14, and 24 more for a track's first in a window, and 4 for each track | 6,484,256    | 811,962          |
+| Build queue keys and items | 1,325 and 1,176    | 2,888 and 3,505 | 3 and 11                                                              | 47,219       | 29,604           |
+| Projectile entries         | 20,609             | 21,139          | 16                                                                    | 338,224      | 134,341          |
+| Projectile keys            | 145,332            | 146,158         | 14, and 24 more for a projectile's first in a window                  | 2,553,548    | 1,039,457        |
 
 The compressed figure for each row is that row's columns compressed on their own, to show where the bytes go. The total below is from compressing each window whole, which is what a track does.
 
-| Part | Bytes |
-| --- | --- |
+| Part                                                | Bytes     |
+| --------------------------------------------------- | --------- |
 | 92 main chunks, 16,279,132 bytes before compression | 4,641,024 |
-| 43 terrain chunks, 110,652 rows of 14 bytes | 150,080 |
-| Features chunk, 636 features | 10,496 |
-| Info chunk | 2,176 |
-| Header and index | 1,600 |
-| Total | 4,805,376 |
+| 43 terrain chunks, 110,652 rows of 14 bytes         | 150,080   |
+| Features chunk, 636 features                        | 10,496    |
+| Info chunk                                          | 2,176     |
+| Header and index                                    | 1,600     |
+| Total                                               | 4,805,376 |
 
 The benchmark file for the same match is 37,187,696 bytes. `37,187,696 / 4,805,376` is 7.74.
 
@@ -745,24 +745,24 @@ The features chunk that was measured stores a heading where this page stores a r
 
 ### Splinter Faction, 23,091 frames
 
-| What | Count in the spike | Written | Bytes before | Bytes compressed |
-| --- | --- | --- | --- | --- |
-| Unit entries, 26 windows | 57 units | 829 | 19,067 | 6,753 |
-| Transform keys | 26,176 | 26,966 | 414,438 | 183,972 |
-| Status keys | 1,558 | 2,269 | 15,883 | 4,170 |
-| Target keys | 1,791 | 1,817 | 14,785 | 2,648 |
-| Pose keys | 125,284 | 125,915 | 1,785,770 | 25,156 |
-| Build queue keys and items | 38 and 72 | 54 and 105 | 1,317 | 963 |
-| Projectile entries and keys | 627 and 5,926 | 631 and 5,930 | 108,756 | 48,327 |
+| What                        | Count in the spike | Written       | Bytes before | Bytes compressed |
+| --------------------------- | ------------------ | ------------- | ------------ | ---------------- |
+| Unit entries, 26 windows    | 57 units           | 829           | 19,067       | 6,753            |
+| Transform keys              | 26,176             | 26,966        | 414,438      | 183,972          |
+| Status keys                 | 1,558              | 2,269         | 15,883       | 4,170            |
+| Target keys                 | 1,791              | 1,817         | 14,785       | 2,648            |
+| Pose keys                   | 125,284            | 125,915       | 1,785,770    | 25,156           |
+| Build queue keys and items  | 38 and 72          | 54 and 105    | 1,317        | 963              |
+| Projectile entries and keys | 627 and 5,926      | 631 and 5,930 | 108,756      | 48,327           |
 
-| Part | Bytes |
-| --- | --- |
+| Part                                               | Bytes   |
+| -------------------------------------------------- | ------- |
 | 26 main chunks, 2,378,424 bytes before compression | 283,648 |
-| Terrain chunks | 0 |
-| Features chunk, 172 features | 2,432 |
-| Info chunk | 640 |
-| Header and index | 512 |
-| Total | 287,232 |
+| Terrain chunks                                     | 0       |
+| Features chunk, 172 features                       | 2,432   |
+| Info chunk                                         | 640     |
+| Header and index                                   | 512     |
+| Total                                              | 287,232 |
 
 The benchmark file for the same match is 5,965,824 bytes. `5,965,824 / 287,232` is 20.77.
 
@@ -801,46 +801,46 @@ The recordings are `bar-3.dump`, 661,354,318 bytes, and `sf-3.dump`, 23,124,566 
 
 "Kept" is what thinning kept over the whole match. "Written" is what the file holds, counted over every window, so it has the keys added at window edges and counts a unit once for each window it is in.
 
-| | BAR kept | BAR written | Splinter Faction kept | Splinter Faction written |
-| --- | --- | --- | --- | --- |
-| Units, or unit entries | 1,368 | 24,619 | 57 | 829 |
-| Transform keys | 367,658 | 389,965 | 29,044 | 29,730 |
-| Status keys | 35,855 | 58,043 | 2,181 | 2,919 |
-| Target tracks and keys | 664 and 23,215 | 3,769 and 26,984 | 24 and 1,580 | 83 and 1,663 |
-| Pose tracks and keys | 4,312 and 1,503,679 | 50,689 and 1,546,293 | 245 and 136,116 | 3,828 and 139,388 |
-| Build queue keys and items | 1,508 and 1,168 | 3,296 and 3,511 | 38 and 72 | 60 and 105 |
-| Projectiles and keys | 20,609 and 54,654 | 21,113 and 55,158 | 627 and 1,769 | 631 and 1,773 |
-| Features | 637 | 637 | 173 | 173 |
-| Terrain rows | 271,409 | 155,859 | 4,939 | 4,311 |
+|                            | BAR kept            | BAR written          | Splinter Faction kept | Splinter Faction written |
+| -------------------------- | ------------------- | -------------------- | --------------------- | ------------------------ |
+| Units, or unit entries     | 1,368               | 24,619               | 57                    | 829                      |
+| Transform keys             | 367,658             | 389,965              | 29,044                | 29,730                   |
+| Status keys                | 35,855              | 58,043               | 2,181                 | 2,919                    |
+| Target tracks and keys     | 664 and 23,215      | 3,769 and 26,984     | 24 and 1,580          | 83 and 1,663             |
+| Pose tracks and keys       | 4,312 and 1,503,679 | 50,689 and 1,546,293 | 245 and 136,116       | 3,828 and 139,388        |
+| Build queue keys and items | 1,508 and 1,168     | 3,296 and 3,511      | 38 and 72             | 60 and 105               |
+| Projectiles and keys       | 20,609 and 54,654   | 21,113 and 55,158    | 627 and 1,769         | 631 and 1,773            |
+| Features                   | 637                 | 637                  | 173                   | 173                      |
+| Terrain rows               | 271,409             | 155,859              | 4,939                 | 4,311                    |
 
 The samples they were thinned from: 6,998,315 unit samples, 4,332,299 piece rows and 480,653 projectile rows for BAR, and 233,770, 149,811 and 26,859 for Splinter Faction.
 
-| | BAR | Splinter Faction |
-| --- | --- | --- |
-| Track | 7,646,679 bytes | 352,362 bytes |
-| Projected above | 4,805,376 bytes | 287,232 bytes |
-| BAR-Rewind's file for the same match | 37,187,696 bytes, 4.86 times the track | 5,965,824 bytes, 16.93 times the track |
-| Main chunks | 7,404,163 bytes, from 32,181,872 | 340,490 bytes, from 2,636,620 |
-| Terrain chunks | 220,569 bytes | 6,452 bytes |
-| Largest main chunk, decompressed | 937,916 bytes | 319,548 bytes |
-| Furthest unit sample from the track | 0.49999689 elmo | 0.49989960 elmo |
-| Furthest piece sample | 0.49999757 elmo | 0.49999905 elmo |
-| Furthest projectile sample | 0.49983939 elmo | 0.49954246 elmo |
-| Furthest health or build progress sample, in steps of 1/65,535 | 0.996 | 0.566 |
-| Time to scan, thin, check and write, on an Apple M1 Pro | 10.16 s | 0.80 s |
-| Peak memory, the maximum resident set size from `/usr/bin/time -l` | 193,036,288 bytes | 32,358,400 bytes |
+|                                                                    | BAR                                    | Splinter Faction                       |
+| ------------------------------------------------------------------ | -------------------------------------- | -------------------------------------- |
+| Track                                                              | 7,646,679 bytes                        | 352,362 bytes                          |
+| Projected above                                                    | 4,805,376 bytes                        | 287,232 bytes                          |
+| BAR-Rewind's file for the same match                               | 37,187,696 bytes, 4.86 times the track | 5,965,824 bytes, 16.93 times the track |
+| Main chunks                                                        | 7,404,163 bytes, from 32,181,872       | 340,490 bytes, from 2,636,620          |
+| Terrain chunks                                                     | 220,569 bytes                          | 6,452 bytes                            |
+| Largest main chunk, decompressed                                   | 937,916 bytes                          | 319,548 bytes                          |
+| Furthest unit sample from the track                                | 0.49999689 elmo                        | 0.49989960 elmo                        |
+| Furthest piece sample                                              | 0.49999757 elmo                        | 0.49999905 elmo                        |
+| Furthest projectile sample                                         | 0.49983939 elmo                        | 0.49954246 elmo                        |
+| Furthest health or build progress sample, in steps of 1/65,535     | 0.996                                  | 0.566                                  |
+| Time to scan, thin, check and write, on an Apple M1 Pro            | 10.16 s                                | 0.80 s                                 |
+| Peak memory, the maximum resident set size from `/usr/bin/time -l` | 193,036,288 bytes                      | 32,358,400 bytes                       |
 
 Each section's columns compressed on their own, as in the projection:
 
-| Section | BAR | BAR projected | Splinter Faction | Splinter Faction projected |
-| --- | --- | --- | --- | --- |
-| Unit entries | 49,209 | 175,366 | 1,985 | 6,753 |
-| Transform keys | 2,368,079 | 2,224,426 | 189,619 | 183,972 |
-| Status keys | 86,555 | 92,222 | 3,570 | 4,170 |
-| Target keys | 52,009 | 64,854 | 1,627 | 2,648 |
-| Pose keys | 3,780,198 | 811,962 | 90,374 | 25,156 |
-| Build queue keys and items | 16,408 | 29,604 | 404 | 963 |
-| Projectile entries and keys | 693,276 | 1,173,798 | 22,938 | 48,327 |
+| Section                     | BAR       | BAR projected | Splinter Faction | Splinter Faction projected |
+| --------------------------- | --------- | ------------- | ---------------- | -------------------------- |
+| Unit entries                | 49,209    | 175,366       | 1,985            | 6,753                      |
+| Transform keys              | 2,368,079 | 2,224,426     | 189,619          | 183,972                    |
+| Status keys                 | 86,555    | 92,222        | 3,570            | 4,170                      |
+| Target keys                 | 52,009    | 64,854        | 1,627            | 2,648                      |
+| Pose keys                   | 3,780,198 | 811,962       | 90,374           | 25,156                     |
+| Build queue keys and items  | 16,408    | 29,604        | 404              | 963                        |
+| Projectile entries and keys | 693,276   | 1,173,798     | 22,938           | 48,327                     |
 
 ### Where the real figures differ from the projection
 
@@ -855,22 +855,22 @@ Each section's columns compressed on their own, as in the projection:
 
 Both replays were recorded again on 13 October 2026, as `bar-4.dump`, 661,462,501 bytes, and `sf-4.dump`, 23,140,583 bytes, because the piece trees of the dumps before them had no rest offsets. `coilbox-track-thin` made a track from each at a tolerance of 0.5 elmo, with each pose relative to its parent piece. Nothing else about the thinning changed, and every key count but the poses is the same as in the section above.
 
-| | BAR before | BAR after | Splinter Faction before | Splinter Faction after |
-| --- | --- | --- | --- | --- |
-| Pose keys kept | 1,503,679 | 470,973 | 136,116 | 124,271 |
-| Pose tracks kept | 4,312 | 2,148 | 245 | 105 |
-| Pose tracks and keys written | 50,689 and 1,546,293 | 14,847 and 480,861 | 3,828 and 139,388 | 1,273 and 125,204 |
-| Pose columns before compression | 23,084,538 bytes | 7,154,666 bytes | 2,058,616 bytes | 1,788,500 bytes |
-| Pose columns compressed on their own | 3,780,198 bytes | 875,757 bytes | 90,374 bytes | 28,377 bytes |
-| Track | 7,646,679 bytes | 4,713,582 bytes | 352,362 bytes | 289,328 bytes |
-| Projected above | 4,805,376 bytes | | 287,232 bytes | |
-| BAR-Rewind's file, as a multiple of the track | 4.86 | 7.89 | 16.93 | 20.62 |
-| Main chunks | 7,404,163 bytes, from 32,181,872 | 4,470,488 bytes, from 16,251,884 | 340,490 bytes, from 2,636,620 | 277,633 bytes, from 2,366,536 |
-| Largest main chunk, decompressed | 937,916 bytes | 454,968 bytes | 319,548 bytes | 290,592 bytes |
-| Furthest piece sample | 0.49999757 elmo | 0.5 elmo | 0.49999905 elmo | 0.49999905 elmo |
-| Furthest unit sample | 0.49999689 elmo | 0.49999689 elmo | 0.49989960 elmo | 0.49989960 elmo |
-| Time to scan, thin, check and write, on an Apple M1 Pro | 10.16 s | 7.57 s | 0.80 s | 0.71 s |
-| Peak memory, the maximum resident set size from `/usr/bin/time -l` | 193,036,288 bytes | 156,663,808 bytes | 32,358,400 bytes | 31,932,416 bytes |
+|                                                                    | BAR before                       | BAR after                        | Splinter Faction before       | Splinter Faction after        |
+| ------------------------------------------------------------------ | -------------------------------- | -------------------------------- | ----------------------------- | ----------------------------- |
+| Pose keys kept                                                     | 1,503,679                        | 470,973                          | 136,116                       | 124,271                       |
+| Pose tracks kept                                                   | 4,312                            | 2,148                            | 245                           | 105                           |
+| Pose tracks and keys written                                       | 50,689 and 1,546,293             | 14,847 and 480,861               | 3,828 and 139,388             | 1,273 and 125,204             |
+| Pose columns before compression                                    | 23,084,538 bytes                 | 7,154,666 bytes                  | 2,058,616 bytes               | 1,788,500 bytes               |
+| Pose columns compressed on their own                               | 3,780,198 bytes                  | 875,757 bytes                    | 90,374 bytes                  | 28,377 bytes                  |
+| Track                                                              | 7,646,679 bytes                  | 4,713,582 bytes                  | 352,362 bytes                 | 289,328 bytes                 |
+| Projected above                                                    | 4,805,376 bytes                  |                                  | 287,232 bytes                 |                               |
+| BAR-Rewind's file, as a multiple of the track                      | 4.86                             | 7.89                             | 16.93                         | 20.62                         |
+| Main chunks                                                        | 7,404,163 bytes, from 32,181,872 | 4,470,488 bytes, from 16,251,884 | 340,490 bytes, from 2,636,620 | 277,633 bytes, from 2,366,536 |
+| Largest main chunk, decompressed                                   | 937,916 bytes                    | 454,968 bytes                    | 319,548 bytes                 | 290,592 bytes                 |
+| Furthest piece sample                                              | 0.49999757 elmo                  | 0.5 elmo                         | 0.49999905 elmo               | 0.49999905 elmo               |
+| Furthest unit sample                                               | 0.49999689 elmo                  | 0.49999689 elmo                  | 0.49989960 elmo               | 0.49989960 elmo               |
+| Time to scan, thin, check and write, on an Apple M1 Pro            | 10.16 s                          | 7.57 s                           | 0.80 s                        | 0.71 s                        |
+| Peak memory, the maximum resident set size from `/usr/bin/time -l` | 193,036,288 bytes                | 156,663,808 bytes                | 32,358,400 bytes              | 31,932,416 bytes              |
 
 The piece samples thinned are 4,332,308 for BAR and 149,812 for Splinter Faction. That is the dump's 4,332,299 and 149,811 piece rows, and 9 and 1 more for a piece whose parent has a row on a frame when it has none.
 
@@ -886,14 +886,14 @@ What the figures say:
 
 Most of what is left is not aiming. Counted over the keys written to each track, by what the unit was doing at the key's frame:
 
-| | BAR | Splinter Faction |
-| --- | --- | --- |
-| Pose keys written | 480,861 | 125,204 |
-| While the unit is moving or turning | 445,476, 92.64% | 124,416, 99.37% |
-| While it stands still and a weapon has a target | 16,912, 3.52% | 277, 0.22% |
-| While it stands still and no weapon has a target | 18,473, 3.84% | 511, 0.41% |
+|                                                                                                  | BAR                                  | Splinter Faction                   |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------ | ---------------------------------- |
+| Pose keys written                                                                                | 480,861                              | 125,204                            |
+| While the unit is moving or turning                                                              | 445,476, 92.64%                      | 124,416, 99.37%                    |
+| While it stands still and a weapon has a target                                                  | 16,912, 3.52%                        | 277, 0.22%                         |
+| While it stands still and no weapon has a target                                                 | 18,473, 3.84%                        | 511, 0.41%                         |
 | On a piece of a unit definition that has under 1% of its keys while standing still with a target | 371,271, 77.21%, on 73 of 206 pieces | 123,931, 98.98%, on 6 of 10 pieces |
-| Keys whose three offsets are all 0 | 314,880, 65.48% | 94,451, 75.44% |
+| Keys whose three offsets are all 0                                                               | 314,880, 65.48%                      | 94,451, 75.44%                     |
 
 A unit counts as moving or turning at a frame when the track gives it a different position or rotation 3 frames before and 3 frames after.
 
@@ -913,17 +913,17 @@ The section sizes below are from the `section_bytes` example in `coilbox-track-t
 
 Keys at a tolerance of 0.5 elmo. "Straight lines" is the throwaway thinner in the first comment on #3784, run on the raw samples of the same two matches with keys rounded to the track's steps. The crate has no straight line thinning, so the straight line figure is a key count only and has no byte figure of its own.
 
-| | BAR | Splinter Faction |
-| --- | --- | --- |
-| Projectile samples in the dump | 480,653 | 26,859 |
-| Keys with straight lines | 146,192 | 5,836 |
-| Keys with the cubic, kept | 54,654 | 1,769 |
-| Keys with the cubic, written to the file | 55,158 | 1,773 |
-| Projectile entries written | 21,113 | 631 |
-| Projectile columns before compression | 1,640,420 bytes | 51,808 bytes |
-| Projectile columns compressed on their own | 722,410 bytes | 24,024 bytes |
-| The track | 4,713,582 bytes | 289,328 bytes |
-| Furthest projectile sample from the track | 0.49983939 elmo | 0.49954246 elmo |
+|                                            | BAR             | Splinter Faction |
+| ------------------------------------------ | --------------- | ---------------- |
+| Projectile samples in the dump             | 480,653         | 26,859           |
+| Keys with straight lines                   | 146,192         | 5,836            |
+| Keys with the cubic, kept                  | 54,654          | 1,769            |
+| Keys with the cubic, written to the file   | 55,158          | 1,773            |
+| Projectile entries written                 | 21,113          | 631              |
+| Projectile columns before compression      | 1,640,420 bytes | 51,808 bytes     |
+| Projectile columns compressed on their own | 722,410 bytes   | 24,024 bytes     |
+| The track                                  | 4,713,582 bytes | 289,328 bytes    |
+| Furthest projectile sample from the track  | 0.49983939 elmo | 0.49954246 elmo  |
 
 The cubic keeps 37.4% of the keys straight lines needed for BAR and 30.3% for Splinter Faction. `54,654 / 146,192` and `1,769 / 5,836`.
 
@@ -931,14 +931,14 @@ The cubic keeps 37.4% of the keys straight lines needed for BAR and 30.3% for Sp
 
 The tolerance covers position only. `coilbox-track-thin` now also measures, for every recorded projectile sample thinning dropped, the distance between the recorded velocity and the slope of the track's curve, in elmos per frame. A sample that is a key holds the velocity it was given, to within rounding, so it is not counted. The report prints the worst as "projectile velocity".
 
-| | BAR | Splinter Faction |
-| --- | --- | --- |
-| Worst velocity error at a dropped sample | 929.996 elmos per frame, projectile 2658 on frame 31544 | 0.4927 elmo per frame, projectile 466 on frame 23036 |
-| Checks of a dropped sample, counted once for each window it is in | 425,999 | 25,090 |
-| Of them over 0.5 elmo per frame | 11,798 | 0 |
-| Of them over 100 elmos per frame | 10,253 | 0 |
-| Median error | 0.061 | 0.048 |
-| 99th percentile | 480.2 | 0.077 |
+|                                                                   | BAR                                                     | Splinter Faction                                     |
+| ----------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------- |
+| Worst velocity error at a dropped sample                          | 929.996 elmos per frame, projectile 2658 on frame 31544 | 0.4927 elmo per frame, projectile 466 on frame 23036 |
+| Checks of a dropped sample, counted once for each window it is in | 425,999                                                 | 25,090                                               |
+| Of them over 0.5 elmo per frame                                   | 11,798                                                  | 0                                                    |
+| Of them over 100 elmos per frame                                  | 10,253                                                  | 0                                                    |
+| Median error                                                      | 0.061                                                   | 0.048                                                |
+| 99th percentile                                                   | 480.2                                                   | 0.077                                                |
 
 The counts and percentiles are from a temporary line that printed each check, taken out again. The worst figures are the ones the report prints.
 
@@ -952,16 +952,16 @@ No bound was added. A bound is only worth having if it comes from what playback 
 
 Before issue #3790 a unit had target tracks for its first weapon and for builder work. Now it has one for each weapon that had a target in the window. The "before" figures are what the file would hold without the tracks for weapon 2 and above. They come from taking those tracks out of each window as read and writing the window again, so they are the file as it would have been if the recorder had stopped at the first weapon. Builder work is weapon 0 and stays. The target columns are 10, which counts each unit's tracks, and 40 to 48.
 
-| | BAR | Splinter Faction |
-| --- | --- | --- |
-| Target tracks and keys written, with every weapon | 3,769 and 26,984 | 83 and 1,663 |
-| Of them for a weapon after the first | 324 and 2,027 | 0 and 0 |
-| Target columns before compression, first weapon only | 243,780 bytes | 16,712 bytes |
-| Target columns before compression, every weapon | 261,000 bytes | 16,712 bytes |
-| Target columns compressed on their own, first weapon only | 66,240 bytes | 3,755 bytes |
-| Target columns compressed on their own, every weapon | 69,946 bytes | 3,755 bytes |
-| Main chunks compressed, first weapon only | 4,466,579 bytes | 277,633 bytes |
-| Main chunks compressed, every weapon | 4,470,488 bytes | 277,633 bytes |
+|                                                           | BAR              | Splinter Faction |
+| --------------------------------------------------------- | ---------------- | ---------------- |
+| Target tracks and keys written, with every weapon         | 3,769 and 26,984 | 83 and 1,663     |
+| Of them for a weapon after the first                      | 324 and 2,027    | 0 and 0          |
+| Target columns before compression, first weapon only      | 243,780 bytes    | 16,712 bytes     |
+| Target columns before compression, every weapon           | 261,000 bytes    | 16,712 bytes     |
+| Target columns compressed on their own, first weapon only | 66,240 bytes     | 3,755 bytes      |
+| Target columns compressed on their own, every weapon      | 69,946 bytes     | 3,755 bytes      |
+| Main chunks compressed, first weapon only                 | 4,466,579 bytes  | 277,633 bytes    |
+| Main chunks compressed, every weapon                      | 4,470,488 bytes  | 277,633 bytes    |
 
 Weapons after the first cost the BAR track 3,909 bytes of main chunks, which is 0.08% of its 4,713,582. They cost the Splinter Faction track nothing, since none of its units had a target on a second weapon.
 
@@ -973,35 +973,35 @@ A unit with one weapon has one target track, and a second weapon that never had 
 
 Both benchmark replays were recorded again on 13 October 2026 with the recorder that reads the teams, and `coilbox-track-thin` made a track from each. The tracks without team numbers are those of the section above. The Splinter Faction recording asked for the three rules parameters its adapter names, `supplyUsed`, `supplyMax` and `researchPoints`. BAR has no adapter, so its recording has none.
 
-| | BAR, 82,496 frames | Splinter Faction, 23,091 frames |
-| --- | --- | --- |
-| Teams, Gaia included | 3 | 3 |
-| Rows in the dump for what a team holds | 162,172 | 16,413 |
-| Rows in the dump for the rest of a team's economy | 5,930 | 176 |
-| Rows in the dump for rules parameters | 0 | 1,567 |
-| The dump | 664,492,186 bytes | 23,503,213 bytes |
-| Samples the thinning read, one for each number on each frame | 4,454,838 | 1,328,322 |
-| Tracks and keys kept | 34 and 178,805 | 36 and 20,407 |
-| Tracks and keys written, over every window | 2,936 and 181,035 | 905 and 21,186 |
-| Team number columns before compression | 1,107,388 bytes | 133,488 bytes |
-| Team number columns compressed on their own | 509,351 bytes | 30,160 bytes |
-| Main chunks compressed, without and with them | 4,470,488 and 5,012,794 bytes | 277,633 and 309,081 bytes |
-| The track without team numbers | 4,713,582 bytes | 289,328 bytes |
-| The track with them | 5,255,917 bytes | 321,116 bytes |
-| What they cost | 542,335 bytes, 11.5% | 31,788 bytes, 11.0% |
-| Furthest thinned sample from the track, and what it was allowed | 0.5 and 0.5 | 1.7438 and 1.7459 |
+|                                                                 | BAR, 82,496 frames            | Splinter Faction, 23,091 frames |
+| --------------------------------------------------------------- | ----------------------------- | ------------------------------- |
+| Teams, Gaia included                                            | 3                             | 3                               |
+| Rows in the dump for what a team holds                          | 162,172                       | 16,413                          |
+| Rows in the dump for the rest of a team's economy               | 5,930                         | 176                             |
+| Rows in the dump for rules parameters                           | 0                             | 1,567                           |
+| The dump                                                        | 664,492,186 bytes             | 23,503,213 bytes                |
+| Samples the thinning read, one for each number on each frame    | 4,454,838                     | 1,328,322                       |
+| Tracks and keys kept                                            | 34 and 178,805                | 36 and 20,407                   |
+| Tracks and keys written, over every window                      | 2,936 and 181,035             | 905 and 21,186                  |
+| Team number columns before compression                          | 1,107,388 bytes               | 133,488 bytes                   |
+| Team number columns compressed on their own                     | 509,351 bytes                 | 30,160 bytes                    |
+| Main chunks compressed, without and with them                   | 4,470,488 and 5,012,794 bytes | 277,633 and 309,081 bytes       |
+| The track without team numbers                                  | 4,713,582 bytes               | 289,328 bytes                   |
+| The track with them                                             | 5,255,917 bytes               | 321,116 bytes                   |
+| What they cost                                                  | 542,335 bytes, 11.5%          | 31,788 bytes, 11.0%             |
+| Furthest thinned sample from the track, and what it was allowed | 0.5 and 0.5                   | 1.7438 and 1.7459               |
 
 What a team holds is nearly all of it. In the Splinter Faction track 5,196 of the 21,186 keys are metal held, 10,870 are energy held and 3,211 are the three rules parameters. Storage has 88 keys for each resource, and every other number between 78 and 279.
 
 The tolerance and the fraction were chosen from these runs of the same two dumps.
 
-| Resource tolerance | Resource fraction | BAR track | Splinter Faction track |
-| --- | --- | --- | --- |
-| 0.05 | 0 | 5,448,109 bytes | 324,764 bytes |
-| 0.5 | 0 | 5,380,333 bytes | 322,900 bytes |
-| 0.5 | 1/4096 | 5,358,701 bytes | not measured |
-| 0.5 | 1/1024 | 5,255,917 bytes | 321,116 bytes |
-| 0.5 | 1/256 | 5,031,597 bytes | 314,159 bytes |
+| Resource tolerance | Resource fraction | BAR track       | Splinter Faction track |
+| ------------------ | ----------------- | --------------- | ---------------------- |
+| 0.05               | 0                 | 5,448,109 bytes | 324,764 bytes          |
+| 0.5                | 0                 | 5,380,333 bytes | 322,900 bytes          |
+| 0.5                | 1/4096            | 5,358,701 bytes | not measured           |
+| 0.5                | 1/1024            | 5,255,917 bytes | 321,116 bytes          |
+| 0.5                | 1/256             | 5,031,597 bytes | 314,159 bytes          |
 
 A tolerance ten times tighter costs 67,776 bytes more for BAR, 1.3% of the track, so the tolerance buys little, because what a team holds seldom runs in a straight line for long. Half a unit was kept as the least a bar that draws whole numbers can show. The fraction does more for BAR, whose teams hold thousands. 1/1024 was chosen over 1/256, which saves another 224,320 bytes, because a resource bar prints the figure as well as drawing it. At 1/1024 a team that holds 10,000 reads within 9.8 of the recording, and at 1/256 within 39. Neither was looked at on a screen for BAR.
 
@@ -1013,24 +1013,24 @@ Not measured: a match with many teams. Both benchmarks have two playing teams an
 
 Each was measured on the BAR benchmark against the 4,805,376 byte projection unless it says otherwise.
 
-| Saving | Measured | Why not |
-| --- | --- | --- |
-| The quaternion packed into one 32 bit word, 10 bits a component | 4,702,208 bytes, against 4,608,192 for the same 10 bits in three 16 bit columns | It is 2.0% larger than the columns. A packed word cannot be stored as a difference from the key before, and the columns can. Lua also cannot read a 32 bit word exactly. At 10 bits, rounding moved the edge of the largest Splinter Faction unit by 0.16 elmo |
-| Three turn angles for a unit's rotation in place of a quaternion | 4,564,224 bytes at 4,096 steps a turn, 5.0% smaller | When a unit points straight up or down two of the three angles have no fixed value, and a straight line between angles does not follow the rotation near there. Thinning can only answer that with more keys, and how many was not measured. Both readers would also have to apply the angles in the engine's order |
-| Each 16 bit column split into a column of low bytes and a column of high bytes | 4,640,768 bytes, 3.4% smaller | Lua would need two unpack calls and a multiply and add for every value, where one call now gives the values |
-| Storing a position as the error of a guess that the unit keeps its last speed | 4,663,104 bytes, 3.0% smaller | The guess is a multiply and a divide that Lua's 32 bit floats and Rust must round the same way for every key. One disagreement moves every later key of that unit. The same goes for guessing a projectile's position from its velocity, which was not measured |
-| Time as an offset from the window start in place of a difference | 5,183,360 bytes, 7.9% larger | Larger |
-| Rotation as plain values in place of differences | 4,900,800 bytes, 2.0% larger | Larger |
-| Terrain columns as plain values in place of differences | 4,854,912 bytes, 1.0% larger | Larger |
-| Longer windows | 4,066,624 bytes at 3,600 frames, 15.4% smaller | The largest window grows to 1,496,812 bytes, which the engine decompresses four times over, and a seek has to unpack all of it |
-| A coarser position step of a quarter of an elmo | 4,569,728 bytes, 4.9% smaller, with 0.87% more position keys | Rounding would be 43% of the stated tolerance |
-| Listing every definition of the game, not only those used | 9,408 bytes larger | Not needed. A writer may do it |
-| Time in 8 bits | Not measured | 0.78% of the gaps between a unit's transform keys in the BAR benchmark are over 255 frames, so it would need an escape. The 16 bit column already compresses to under half a byte a key |
-| Variable length integers | Not measured | The engine's Lua has no call that reads them, so each value would be read one at a time |
-| Another compressor | Not measured | `VFS.ZlibDecompress` is the only one the engine's Lua has |
-| A snapshot of the terrain in each window | Not measured | 93,245 heightmap points had changed by the end of the BAR benchmark, so the last window's snapshot alone would hold that many |
-| Features listed in each window | Not measured | 636 features in 92 windows, where one list holds them once |
-| Health as a number of hit points | Not measured | The fraction is what a health bar draws and what playback sets. A unit's maximum changed during the match for 409 of 1,367 units in the BAR benchmark, so hit points would need the maximum stored beside them |
+| Saving                                                                         | Measured                                                                        | Why not                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The quaternion packed into one 32 bit word, 10 bits a component                | 4,702,208 bytes, against 4,608,192 for the same 10 bits in three 16 bit columns | It is 2.0% larger than the columns. A packed word cannot be stored as a difference from the key before, and the columns can. Lua also cannot read a 32 bit word exactly. At 10 bits, rounding moved the edge of the largest Splinter Faction unit by 0.16 elmo                                                      |
+| Three turn angles for a unit's rotation in place of a quaternion               | 4,564,224 bytes at 4,096 steps a turn, 5.0% smaller                             | When a unit points straight up or down two of the three angles have no fixed value, and a straight line between angles does not follow the rotation near there. Thinning can only answer that with more keys, and how many was not measured. Both readers would also have to apply the angles in the engine's order |
+| Each 16 bit column split into a column of low bytes and a column of high bytes | 4,640,768 bytes, 3.4% smaller                                                   | Lua would need two unpack calls and a multiply and add for every value, where one call now gives the values                                                                                                                                                                                                         |
+| Storing a position as the error of a guess that the unit keeps its last speed  | 4,663,104 bytes, 3.0% smaller                                                   | The guess is a multiply and a divide that Lua's 32 bit floats and Rust must round the same way for every key. One disagreement moves every later key of that unit. The same goes for guessing a projectile's position from its velocity, which was not measured                                                     |
+| Time as an offset from the window start in place of a difference               | 5,183,360 bytes, 7.9% larger                                                    | Larger                                                                                                                                                                                                                                                                                                              |
+| Rotation as plain values in place of differences                               | 4,900,800 bytes, 2.0% larger                                                    | Larger                                                                                                                                                                                                                                                                                                              |
+| Terrain columns as plain values in place of differences                        | 4,854,912 bytes, 1.0% larger                                                    | Larger                                                                                                                                                                                                                                                                                                              |
+| Longer windows                                                                 | 4,066,624 bytes at 3,600 frames, 15.4% smaller                                  | The largest window grows to 1,496,812 bytes, which the engine decompresses four times over, and a seek has to unpack all of it                                                                                                                                                                                      |
+| A coarser position step of a quarter of an elmo                                | 4,569,728 bytes, 4.9% smaller, with 0.87% more position keys                    | Rounding would be 43% of the stated tolerance                                                                                                                                                                                                                                                                       |
+| Listing every definition of the game, not only those used                      | 9,408 bytes larger                                                              | Not needed. A writer may do it                                                                                                                                                                                                                                                                                      |
+| Time in 8 bits                                                                 | Not measured                                                                    | 0.78% of the gaps between a unit's transform keys in the BAR benchmark are over 255 frames, so it would need an escape. The 16 bit column already compresses to under half a byte a key                                                                                                                             |
+| Variable length integers                                                       | Not measured                                                                    | The engine's Lua has no call that reads them, so each value would be read one at a time                                                                                                                                                                                                                             |
+| Another compressor                                                             | Not measured                                                                    | `VFS.ZlibDecompress` is the only one the engine's Lua has                                                                                                                                                                                                                                                           |
+| A snapshot of the terrain in each window                                       | Not measured                                                                    | 93,245 heightmap points had changed by the end of the BAR benchmark, so the last window's snapshot alone would hold that many                                                                                                                                                                                       |
+| Features listed in each window                                                 | Not measured                                                                    | 636 features in 92 windows, where one list holds them once                                                                                                                                                                                                                                                          |
+| Health as a number of hit points                                               | Not measured                                                                    | The fraction is what a health bar draws and what playback sets. A unit's maximum changed during the match for 409 of 1,367 units in the BAR benchmark, so hit points would need the maximum stored beside them                                                                                                      |
 
 The issue's guide was a 12 byte transform key before compression. This design's is 15, because the rotation is three 16 bit columns and a byte in place of 4 packed bytes. The packed form was measured and is larger once compressed.
 

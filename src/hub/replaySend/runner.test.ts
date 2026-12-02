@@ -346,24 +346,27 @@ describe("sending finished matches", () => {
     ["hub", "unauthorised", 401],
     ["hub", "lapsed", 200],
     ["hub", "not_sent", 404],
-  ] as const)("tries again after %s says %s, once the wait is over", async (source, code, status) => {
-    stopped(source, code, status);
-    finish();
-    await runDueReplaySends(context());
-    expect(readReplaySendQueue()).toMatchObject([
-      { attempts: 1, notBefore: now + RETRY_DELAYS_MS[0] },
-    ]);
-    expect(notified).not.toHaveBeenCalled();
+  ] as const)(
+    "tries again after %s says %s, once the wait is over",
+    async (source, code, status) => {
+      stopped(source, code, status);
+      finish();
+      await runDueReplaySends(context());
+      expect(readReplaySendQueue()).toMatchObject([
+        { attempts: 1, notBefore: now + RETRY_DELAYS_MS[0] },
+      ]);
+      expect(notified).not.toHaveBeenCalled();
 
-    await runDueReplaySends(context());
-    expect(started).toHaveBeenCalledTimes(1);
+      await runDueReplaySends(context());
+      expect(started).toHaveBeenCalledTimes(1);
 
-    now += RETRY_DELAYS_MS[0];
-    listed();
-    await runDueReplaySends(context());
-    expect(started).toHaveBeenCalledTimes(2);
-    expect(readReplaySendQueue()).toEqual([]);
-  });
+      now += RETRY_DELAYS_MS[0];
+      listed();
+      await runDueReplaySends(context());
+      expect(started).toHaveBeenCalledTimes(2);
+      expect(readReplaySendQueue()).toEqual([]);
+    },
+  );
 
   it("keeps waiting at the longest delay", async () => {
     finish();
@@ -534,21 +537,24 @@ describe("sending finished matches", () => {
       } as const,
       1,
     ],
-  ])("waits for a send started from the replay's page and %s", async (_what, outcome, left) => {
-    await followArchiveUploads();
-    announce(state({ opId: "manual", phase: "sending" }));
-    finish();
-    const pass = runDueReplaySends(context());
-    await vi.waitFor(() => expect(demoInfo).toHaveBeenCalled());
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    announce(state({ opId: "manual", phase: "done", outcome }));
-    await pass;
-    expect(started).not.toHaveBeenCalled();
-    expect(readReplaySendQueue()).toHaveLength(left);
-    expect(marked).toHaveBeenCalledTimes(outcome.kind === "listed" ? 1 : 0);
-    // The one message is the manual send's own.
-    expect(notified).toHaveBeenCalledTimes(1);
-  });
+  ])(
+    "waits for a send started from the replay's page and %s",
+    async (_what, outcome, left) => {
+      await followArchiveUploads();
+      announce(state({ opId: "manual", phase: "sending" }));
+      finish();
+      const pass = runDueReplaySends(context());
+      await vi.waitFor(() => expect(demoInfo).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      announce(state({ opId: "manual", phase: "done", outcome }));
+      await pass;
+      expect(started).not.toHaveBeenCalled();
+      expect(readReplaySendQueue()).toHaveLength(left);
+      expect(marked).toHaveBeenCalledTimes(outcome.kind === "listed" ? 1 : 0);
+      // The one message is the manual send's own.
+      expect(notified).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("sends nothing once the setting is off", async () => {
     finish();

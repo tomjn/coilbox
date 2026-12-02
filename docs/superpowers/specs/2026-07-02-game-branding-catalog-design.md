@@ -61,19 +61,32 @@ Authoring note: every `regex`/`names` value must be verified against the **real*
       "id": "splinter-faction",
       "match": { "regex": "^Splinter Faction" },
       "title": "Splinter Faction",
-      "banner":  ["https://img.itch.zone/aW1nLzIxNjg5NTc3LnBuZw==/original/W1YpP9.png"],
-      "logo":    ["https://splinterfaction.info/images/logo.webp"],
+      "banner": [
+        "https://img.itch.zone/aW1nLzIxNjg5NTc3LnBuZw==/original/W1YpP9.png"
+      ],
+      "logo": ["https://splinterfaction.info/images/logo.webp"],
       "screenshots": [
-        { "urls": ["https://img.itch.zone/aW1nLzIxNjg5NTc3LnBuZw==/original/W1YpP9.png"],
-          "caption": "Splinter Faction" }
+        {
+          "urls": [
+            "https://img.itch.zone/aW1nLzIxNjg5NTc3LnBuZw==/original/W1YpP9.png"
+          ],
+          "caption": "Splinter Faction"
+        }
       ],
       "videos": [
         { "kind": "youtube", "id": "xxxxxxxxxxx", "title": "Trailer" },
-        { "kind": "link", "url": "https://example.com/clip.mp4", "title": "Gameplay" }
+        {
+          "kind": "link",
+          "url": "https://example.com/clip.mp4",
+          "title": "Gameplay"
+        }
       ],
       "links": [
         { "label": "Website", "url": "https://splinterfaction.info/" },
-        { "label": "itch.io", "url": "https://frozenyak.itch.io/splinterfaction" }
+        {
+          "label": "itch.io",
+          "url": "https://frozenyak.itch.io/splinterfaction"
+        }
       ]
     }
   ]

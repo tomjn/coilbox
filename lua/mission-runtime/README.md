@@ -8,7 +8,7 @@ The Lua that plays a coilbox scenario inside the engine. It is coilbox-authored 
 - `luarules/mission_runtime/`, the runtime's own modules. `coilbox_start.lua` turns a compiled mission into the team setup and the list of units to place. `coilbox_triggers.lua` is the trigger engine. `coilbox_difficulty.lua` is the difficulty ladder and the one comparison every other module gates on. `coilbox_unit_conditions.lua` registers the conditions that read units and hear them being hit, `coilbox_player_actions.lua` the three that read what a player did, `coilbox_zones.lua` the conditions that read zones, `coilbox_vars.lua` the mission's variables, `coilbox_groups.lua` its groups and what it orders them to do, `coilbox_economy.lua` its teams' banks, income and storage, `coilbox_objectives.lua` its objectives, `coilbox_dialogue.lua` what it says, `coilbox_view.lua` where it points the player, `coilbox_pause.lua` the two actions that pause the game, `coilbox_reveal.lua` what it shows them, `coilbox_restrictions.lua` what its teams may build and do, `coilbox_bases.lua` a base's ground and `spawn_base`, `coilbox_terraform.lua` the ground model it uses, `coilbox_gameover.lua` how it ends, `coilbox_call.lua` the one action that reaches the game's own Lua, and `coilbox_extensions.lua` the condition and action types a game declares for itself. The first two are pure, with no engine calls and no state, so the gadget reads the engine, asks them what the mission wants, and carries the answer out. `coilbox_dialogue.lua` and `coilbox_view.lua` are pure as well, because saying a line, moving a camera and dropping a marker are all deciding that the mission asked and nothing more.
 - `luaui/widgets/coilbox_mission_ui.lua`, the widget: the objectives panel, the dialogue panel, the debrief and the name over a named actor. `luaui/mission_ui/coilbox_panel_model.lua` is everything it decides before it draws, pure and tested outside the engine.
 - `missions/runtime.lua`, the version marker and capability table. Coilbox reads it out of an installed game to decide what the editor may offer.
-- `missions/extensions.lua` is *not* here, and never installed. It is the game's own file, declaring the game's own trigger types, and both the runtime and the editor read it out of whatever game has one. See [Game extensions](#game-extensions).
+- `missions/extensions.lua` is _not_ here, and never installed. It is the game's own file, declaring the game's own trigger types, and both the runtime and the editor read it out of whatever game has one. See [Game extensions](#game-extensions).
 - `tests/`, checks that run outside the engine with `luajit`, and `tests/headless/`, the probe and scratch game that run inside one. Not part of what a game vendors.
 
 A game vendoring the runtime takes `luarules/`, `luaui/` and `missions/`, and nothing else.
@@ -89,7 +89,7 @@ The gadget sits at `layer = 1000`, behind a game's own gadgets. `gadgetHandler` 
 
 ## Triggers
 
-A scenario's triggers are a flat list of "when these conditions hold, run these actions". Triggers that enable and disable other triggers are what turn the list into a state machine, so `coilbox_triggers.lua` owns the arming and nothing else. What a condition or action *means* is registered onto it:
+A scenario's triggers are a flat list of "when these conditions hold, run these actions". Triggers that enable and disable other triggers are what turn the list into a state machine, so `coilbox_triggers.lua` owns the arming and nothing else. What a condition or action _means_ is registered onto it:
 
 ```lua
 GG.CoilboxMission.triggers:addCondition("units_in_zone", {
@@ -114,7 +114,7 @@ Samplers run at the top of every polled tick, before the pass, and never on an e
 
 Evaluation splits two ways:
 
-- Events. The runtime raises `unit_created`, `unit_finished`, `unit_destroyed`, `unit_captured`, `command_given`, `selection_changed` and `unit_attacked`, and anything may raise its own name with `engine:event(name, payload)`. A trigger is woken by an event only when *every* one of its conditions watches events, because a trigger that fired on a unit's death without rechecking its zone condition would be firing on a half-truth.
+- Events. The runtime raises `unit_created`, `unit_finished`, `unit_destroyed`, `unit_captured`, `command_given`, `selection_changed` and `unit_attacked`, and anything may raise its own name with `engine:event(name, payload)`. A trigger is woken by an event only when _every_ one of its conditions watches events, because a trigger that fired on a unit's death without rechecking its zone condition would be firing on a half-truth.
 - The polled tick, every 15 frames. Aggregates land here: unit counts, zone occupancy, elapsed time. A trigger with one polled condition is polled.
 
 A trigger fires when its condition group holds. The group is flat, one `op` over one list, with no nesting. An empty list holds under `all` and does not under `any`. Firing settles the trigger's own state first and runs its actions second, so an action has the last word: a fire-once trigger that re-enables itself stays armed.
@@ -124,7 +124,7 @@ A trigger fires when its condition group holds. The group is flat, one `op` over
 - `onBecomingTrue = true`, on a repeating trigger, fires it only as its conditions go from not holding to holding. Enabling a disabled trigger while they hold counts, and so does mission start. A cooldown delays the firing and the conditions are still tested while it runs. Straight after a firing they are tested again with no event, so `unit_attacked`, `command_given` and `dialogue_dismissed` are used up and the next one fires it. Such a trigger is on the polled tick as well as on its events, because nothing raises an event when a condition stops holding ([issue #5295](https://github.com/tomjn/coilbox/issues/5295)).
 - A condition may carry `latched = true`, and then, once it has held, it holds for the rest of the mission ([issue #5296](https://github.com/tomjn/coilbox/issues/5296)). It is asked only while its trigger is armed, but then on every pass that reaches the trigger, whatever the other conditions answer and during a cooldown. What is remembered is the answer after `negate`. Which conditions have held is kept per trigger, by their place in the list, and re-arming does not clear it. Nothing changes about when a trigger is evaluated, so a trigger of event-driven conditions is still woken only by its events.
 - Nothing is raised while the start window is open, so a mission's own placed units are not counted as units its team built.
-- A condition may carry `negate = true`, and then it holds when the type underneath it does not. That is how a mission asks whether something has *not* happened, which is what a bonus objective for finishing without building a fusion plant is made of. A flag rather than a table of opposite types, because "has not built one" is the question `unit_built` already asks read the other way round, and a second table would have to grow every time the first one did.
+- A condition may carry `negate = true`, and then it holds when the type underneath it does not. That is how a mission asks whether something has _not_ happened, which is what a bonus objective for finishing without building a fusion plant is made of. A flag rather than a table of opposite types, because "has not built one" is the question `unit_built` already asks read the other way round, and a second table would have to grow every time the first one did.
 - A negated condition is polled, whatever the type underneath it watches. Its events are the moments the answer becomes no: "has not built a factory", woken only by a unit being finished, is a question that can only ever answer no. Only a real answer is turned over, so a condition nothing implements and one that raised are false either way round, and a broken trigger does not start firing on the first frame instead of never.
 - A condition type nothing has registered is false, and an action type nothing has registered does nothing. Both are reported once. This is what a mission built for a newer runtime does, and it is why the capability table in `missions/runtime.lua` exists.
 - Triggers that set each other off inside one frame are cut off after sixteen passes and reported. Synced Lua that does not return takes the game with it.
@@ -370,7 +370,7 @@ A base may carry `terrain`, steps that raise, level, ramp or smooth the ground, 
 
 A base may carry `dormant = true`, and then it is not placed at the start. `spawn_base` places it: its ground first, then its buildings, through the same two steps the start takes. Once only, because a raise step is measured from the ground it finds, so setting a base's ground twice would raise its walls twice. A second `spawn_base` is reported. Which dormant bases have been placed is kept in `coilbox_mission_base_<id>`, so a runtime reloaded into a running mission does not place one again.
 
-```lua
+````lua
 GG.CoilboxMission.bases.placed("outpost")
 GG.CoilboxMission.bases.spawn("outpost")
 ``` Build orders always append, so nothing clears the queue either. `repeat` goes last and needs its 0-or-1 parameter, and the engine refuses it outright for a factory whose def cannot repeat, which is the game's decision rather than the mission's.
@@ -390,7 +390,7 @@ GG.CoilboxMission.economy.give("player", { metal = 500, energy = -50 })
 GG.CoilboxMission.economy.setIncome("player", { energy = -5 })
 GG.CoilboxMission.economy.giveStorage("player", { metal = 1000 })
 GG.CoilboxMission.economy.income("player")   -- what it is paid per second now
-```
+````
 
 ## Calling the game's own Lua
 
@@ -488,14 +488,14 @@ The panels' own words, such as "Objectives" and "Mission accomplished", come fro
 
 Anything that never changes, the widget reads out of the compiled mission itself. Everything else is a game rules param, because the engine keeps one table of them for every Lua handle and answers `Spring.GetGameRulesParam` from all of them:
 
-| Param | What it says |
-| --- | --- |
-| `coilbox_mission_objective_<id>` | `0` active, `1` complete, `-1` failed |
-| `coilbox_mission_var_<name>` | the var's number |
-| `coilbox_mission_actor_<id>` | the unit that actor is, or `0` when it is not on the map |
-| `coilbox_mission_over` | `1` once the mission has ended |
-| `coilbox_mission_winners` | how many ally teams won |
-| `coilbox_mission_winner_<allyTeam>` | `1` for each of them |
+| Param                               | What it says                                             |
+| ----------------------------------- | -------------------------------------------------------- |
+| `coilbox_mission_objective_<id>`    | `0` active, `1` complete, `-1` failed                    |
+| `coilbox_mission_var_<name>`        | the var's number                                         |
+| `coilbox_mission_actor_<id>`        | the unit that actor is, or `0` when it is not on the map |
+| `coilbox_mission_over`              | `1` once the mission has ended                           |
+| `coilbox_mission_winners`           | how many ally teams won                                  |
+| `coilbox_mission_winner_<allyTeam>` | `1` for each of them                                     |
 
 Every one of those is written before the first frame, so a reader never finds one missing.
 
@@ -541,18 +541,18 @@ GG.CoilboxMission.gameOver.defeat("player")
 
 What it keeps, and where it comes from:
 
-| State | Kept in |
-|---|---|
-| Which unit each actor is | the `coilbox_mission_actor_<id>` param, checked against the unit's def and that it is alive |
-| Which actors are invulnerable | the scenario's `state.invulnerable`, applied to the actors found again |
-| Which units are anchors | a `coilbox_mission_anchor_<team>` param |
-| Variables | the `coilbox_mission_var_<name>` mirror, which the engine holds as a float |
-| Objectives | the `coilbox_mission_objective_<id>` mirror |
+| State                                                                                                                                      | Kept in                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Which unit each actor is                                                                                                                   | the `coilbox_mission_actor_<id>` param, checked against the unit's def and that it is alive                  |
+| Which actors are invulnerable                                                                                                              | the scenario's `state.invulnerable`, applied to the actors found again                                       |
+| Which units are anchors                                                                                                                    | a `coilbox_mission_anchor_<team>` param                                                                      |
+| Variables                                                                                                                                  | the `coilbox_mission_var_<name>` mirror, which the engine holds as a float                                   |
+| Objectives                                                                                                                                 | the `coilbox_mission_objective_<id>` mirror                                                                  |
 | Which triggers are armed, when a repeating one may fire next, and whether an `onBecomingTrue` one has fired for conditions that still hold | `coilbox_mission_trigger_<id>`, `coilbox_mission_trigger_ready_<id>` and `coilbox_mission_trigger_held_<id>` |
-| Which `latched` conditions have held | `coilbox_mission_trigger_latched_<id>` |
-| Whether the mission has ended | `coilbox_mission_over` |
-| What a team is paid after a `set_income` | `coilbox_mission_income_<team>_<kind>` |
-| What `unlock_unit` freed | `coilbox_mission_unlocked_<team>_<def id>` |
+| Which `latched` conditions have held                                                                                                       | `coilbox_mission_trigger_latched_<id>`                                                                       |
+| Whether the mission has ended                                                                                                              | `coilbox_mission_over`                                                                                       |
+| What a team is paid after a `set_income`                                                                                                   | `coilbox_mission_income_<team>_<kind>`                                                                       |
+| What `unlock_unit` freed                                                                                                                   | `coilbox_mission_unlocked_<team>_<def id>`                                                                   |
 
 Params rather than a table in `GG`, because `GG` is cleared by the same reload. They are the cheapest store the engine holds across it, and most of them were already being written for the mission panel.
 

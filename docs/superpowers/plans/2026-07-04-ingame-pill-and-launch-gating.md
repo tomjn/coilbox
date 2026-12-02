@@ -17,6 +17,7 @@
 ## File structure
 
 **Rust — `crates/tauri-plugin-coilbox-play/`:**
+
 - Create `src/focus.rs` — per-platform `focus_pid(pid: u32) -> bool`.
 - Modify `src/lib.rs` — add `mod focus;`, the `play_focus` command, register it in `generate_handler!`.
 - Modify `Cargo.toml` — target-gated deps.
@@ -24,6 +25,7 @@
 - Modify `permissions/default.toml` — add `allow-play-focus`.
 
 **Frontend — `src/play/`:**
+
 - Modify `bindings.ts` — add `playFocus` binding.
 - Create `PlayProvider.tsx` — the shared context.
 - Create `InGameBadge.tsx` — the pill (default export).
@@ -31,6 +33,7 @@
 - Modify `pages/SkirmishPage.tsx` — delegate launch to the provider.
 
 **Frontend — other launchers:**
+
 - Modify `src/multiplayer/battle/useBattleLaunch.ts` — delegate to the provider (public shape unchanged).
 - Modify `src/content/pages/components/WatchButton.tsx` — delegate replay launch to the provider.
 
@@ -39,6 +42,7 @@
 ## Task 1: Rust `play_focus` command + per-platform focus module
 
 **Files:**
+
 - Create: `crates/tauri-plugin-coilbox-play/src/focus.rs`
 - Modify: `crates/tauri-plugin-coilbox-play/Cargo.toml`
 - Modify: `crates/tauri-plugin-coilbox-play/build.rs`
@@ -280,6 +284,7 @@ git commit -m "feat(play): play_focus command to raise the running game window"
 ## Task 2: Frontend `playFocus` binding
 
 **Files:**
+
 - Modify: `src/play/bindings.ts`
 
 - [ ] **Step 1: Add the binding after `playCancel` (end of file)**
@@ -290,10 +295,10 @@ git commit -m "feat(play): play_focus command to raise the running game window"
  * live engine process on the Rust side. Best-effort — resolves `focused:false`
  * when no window could be raised (e.g. Wayland).
  */
-export const playFocus = defineCommand<
-  { runId: string },
-  { focused: boolean }
->("coilbox-play", "play_focus");
+export const playFocus = defineCommand<{ runId: string }, { focused: boolean }>(
+  "coilbox-play",
+  "play_focus",
+);
 ```
 
 - [ ] **Step 2: Typecheck**
@@ -312,6 +317,7 @@ git commit -m "feat(play): playFocus binding"
 ## Task 3: `PlayProvider` shared context
 
 **Files:**
+
 - Create: `src/play/PlayProvider.tsx`
 
 The provider owns the single run lifecycle. `runningRef` mirrors the backend's single-game guard on the frontend so a second concurrent `launch` throws immediately **without** clobbering the first run's `running`/`activeRunId` state (e.g. the joined-battle auto-launch effect firing while a skirmish already runs).
@@ -462,6 +468,7 @@ git commit -m "feat(play): PlayProvider shared game-run context"
 ## Task 4: `InGameBadge` pill + plugin registration
 
 **Files:**
+
 - Create: `src/play/InGameBadge.tsx`
 - Modify: `src/play/index.ts`
 
@@ -533,6 +540,7 @@ git commit -m "feat(play): in-game pill in the top bar"
 ## Task 5: Skirmish page delegates to the provider
 
 **Files:**
+
 - Modify: `src/play/pages/SkirmishPage.tsx`
 
 - [ ] **Step 1: Swap imports**
@@ -540,14 +548,17 @@ git commit -m "feat(play): in-game pill in the top bar"
 Remove the now-unused `Channel` import (line 2) and the `type LaunchEvent, playLaunch` import (line 13). Replace the bindings import line with the provider hook:
 
 Delete line 2:
+
 ```tsx
 import { Channel } from "@tauri-apps/api/core";
 ```
 Delete line 13:
+
 ```tsx
 import { type LaunchEvent, playLaunch } from "../bindings";
 ```
 Add (next to the other `../` imports, e.g. after the `../config` import block):
+
 ```tsx
 import { usePlay } from "../PlayProvider";
 ```
@@ -555,12 +566,14 @@ import { usePlay } from "../PlayProvider";
 - [ ] **Step 2: Replace local `running` state with the provider**
 
 Delete line 55:
+
 ```tsx
-  const [running, setRunning] = useState(false);
+const [running, setRunning] = useState(false);
 ```
 Add near the top of the component body (after `const dataDir = target?.dataDir;`, line 37):
+
 ```tsx
-  const { running, launch } = usePlay();
+const { running, launch } = usePlay();
 ```
 (`useState` is still used by other state, so keep its import.)
 
@@ -569,36 +582,36 @@ Add near the top of the component body (after `const dataDir = target?.dataDir;`
 Replace the whole `onStart` function (lines 198-236) with:
 
 ```tsx
-  async function onStart() {
-    if (!target || !selectedGame || !selectedMap) return;
-    setError(null);
-    try {
-      // Only send options the user actually changed from their default; the
-      // engine applies the rest.
-      const overrides: Record<string, string> = {};
-      for (const o of modOptions) {
-        const v = modOptionValues[o.key];
-        if (v !== undefined && v !== (o.default ?? "")) overrides[o.key] = v;
-      }
-      const config = toBattleConfig({
-        participants,
-        mapName: selectedMap.name,
-        gameType: selectedGame.name,
-        startPosType,
-        modOptions: overrides,
-      });
-      const res = await launch("skirmish", {
-        config,
-        executable: target.executable,
-        dataDir: target.dataDir,
-      });
-      if (res.exitCode && res.exitCode !== 0) {
-        setError(`Engine exited with code ${res.exitCode}.`);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+async function onStart() {
+  if (!target || !selectedGame || !selectedMap) return;
+  setError(null);
+  try {
+    // Only send options the user actually changed from their default; the
+    // engine applies the rest.
+    const overrides: Record<string, string> = {};
+    for (const o of modOptions) {
+      const v = modOptionValues[o.key];
+      if (v !== undefined && v !== (o.default ?? "")) overrides[o.key] = v;
     }
+    const config = toBattleConfig({
+      participants,
+      mapName: selectedMap.name,
+      gameType: selectedGame.name,
+      startPosType,
+      modOptions: overrides,
+    });
+    const res = await launch("skirmish", {
+      config,
+      executable: target.executable,
+      dataDir: target.dataDir,
+    });
+    if (res.exitCode && res.exitCode !== 0) {
+      setError(`Engine exited with code ${res.exitCode}.`);
+    }
+  } catch (e) {
+    setError(e instanceof Error ? e.message : String(e));
   }
+}
 ```
 
 (`running` is unchanged in `canStart` and the button label — it now reflects app-wide state, so the skirmish Start disables while a multiplayer battle or replay runs too. The freeze banner and frozen inputs likewise reflect any running game, which is correct: you cannot start a second game regardless.)
@@ -619,6 +632,7 @@ git commit -m "refactor(play): skirmish launch via PlayProvider"
 ## Task 6: Multiplayer battle launch delegates to the provider
 
 **Files:**
+
 - Modify: `src/multiplayer/battle/useBattleLaunch.ts`
 
 The public shape `{ running, error, launch }` is preserved, so `BattleRoomPage` needs no change. `running` becomes app-wide; `error` stays local.
@@ -687,6 +701,7 @@ git commit -m "refactor(multiplayer): battle launch via PlayProvider"
 ## Task 7: Replay Watch button delegates to the provider
 
 **Files:**
+
 - Modify: `src/content/pages/components/WatchButton.tsx`
 
 `running` (app-wide) drives `disabled`; a local `pending` flag preserves the per-button "Watching…" feedback and a distinct title so other replay rows show "a game is running" rather than all claiming to be watching.

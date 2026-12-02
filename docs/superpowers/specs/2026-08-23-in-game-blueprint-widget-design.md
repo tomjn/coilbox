@@ -12,12 +12,12 @@ A widget that lists the blueprints in their coilbox library, places one at the c
 
 Coilbox launches the engine with `SPRING_DATADIR` set to the content root and no `--write-dir`. Each engine folder carries a `springsettings.cfg`, which makes the engine folder the write dir. The content root is read only from the engine's point of view.
 
-| File | Who writes | Who reads | Where |
-|---|---|---|---|
-| `LuaUI/Widgets/coilbox_blueprints.lua` and `LuaUI/coilbox_blueprints/*.lua` | coilbox, on install | the widget handler | content root |
-| `LuaUI/Config/coilbox_blueprints.json` | coilbox, on every library change | the widget | content root |
-| `LuaUI/Config/coilbox_blueprints_spool.json` | the widget | coilbox, when no game is running | `engine/<version>/` |
-| `LuaUI/Config/blueprints.json` | BAR's widget | the widget | wherever BAR put it |
+| File                                                                        | Who writes                       | Who reads                        | Where               |
+| --------------------------------------------------------------------------- | -------------------------------- | -------------------------------- | ------------------- |
+| `LuaUI/Widgets/coilbox_blueprints.lua` and `LuaUI/coilbox_blueprints/*.lua` | coilbox, on install              | the widget handler               | content root        |
+| `LuaUI/Config/coilbox_blueprints.json`                                      | coilbox, on every library change | the widget                       | content root        |
+| `LuaUI/Config/coilbox_blueprints_spool.json`                                | the widget                       | coilbox, when no game is running | `engine/<version>/` |
+| `LuaUI/Config/blueprints.json`                                              | BAR's widget                     | the widget                       | wherever BAR put it |
 
 The spool has a different name from the library file on purpose. The engine's raw search order puts the write dir first, so a spool with the library's name would shadow the library.
 

@@ -11,6 +11,7 @@
 **Design spec:** `docs/superpowers/specs/2026-07-02-multiplayer-chat-channels-dms-design.md`
 
 **Verification commands (CI-equivalent, run from repo root):**
+
 - `cargo fmt --all --check`
 - `cargo clippy --all-targets --all-features -- -D warnings`
 - `cargo test -p coilbox-lobby-protocol` (and `-p tauri-plugin-coilbox-multiplayer`)
@@ -24,6 +25,7 @@
 ### Task 1: Message timestamps via `reduce_at`
 
 **Files:**
+
 - Modify: `crates/coilbox-lobby-protocol/src/state.rs` (add `at` to `ChatMsg`; derive `Deserialize`)
 - Modify: `crates/coilbox-lobby-protocol/src/reduce.rs` (add `reduce_at`, stamp every `ChatMsg`)
 - Modify: `crates/coilbox-lobby-protocol/src/lib.rs` (export `reduce_at`)
@@ -174,6 +176,7 @@ git commit -m "feat(lobby-protocol): timestamped chat via reduce_at"
 ### Task 2: DM store (incoming, outgoing, echo-guard)
 
 **Files:**
+
 - Modify: `crates/coilbox-lobby-protocol/src/state.rs` (`dms` field)
 - Modify: `crates/coilbox-lobby-protocol/src/reduce.rs` (store `SaidPrivate`, `record_outgoing_private`, `push_dm` helper)
 - Modify: `crates/coilbox-lobby-protocol/src/lib.rs` (export `record_outgoing_private`)
@@ -320,6 +323,7 @@ git commit -m "feat(lobby-protocol): DM store with echo-guard + outgoing record"
 ### Task 3: Channel directory (`CHANNELS` / `CHANNEL` / `ENDOFCHANNELS`)
 
 **Files:**
+
 - Modify: `crates/coilbox-lobby-protocol/src/state.rs` (`DirChannel`, `channel_directory`)
 - Modify: `crates/coilbox-lobby-protocol/src/message.rs` (`ChannelInfo`, `EndOfChannels` variants + parse)
 - Modify: `crates/coilbox-lobby-protocol/src/reduce.rs` (reduce arms, `begin_channel_list`, `ChannelListReceived` delta)
@@ -498,6 +502,7 @@ git commit -m "feat(lobby-protocol): CHANNELS directory (parse, state, command)"
 Mechanical refactor so the connection task can act on outgoing DMs. No behavior change yet.
 
 **Files:**
+
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/src/conn.rs`
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/src/lib.rs`
 
@@ -580,6 +585,7 @@ git commit -m "refactor(multiplayer): typed Outbound channel"
 ### Task 5: `DmLog` - JSONL persistence helper
 
 **Files:**
+
 - Create: `crates/tauri-plugin-coilbox-multiplayer/src/dmlog.rs`
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/src/lib.rs` (`mod dmlog;`)
 
@@ -738,6 +744,7 @@ git commit -m "feat(multiplayer): DmLog JSONL persistence helper"
 Thread a `DmLog` and app data dir into the connection, preload DM history, use `reduce_at`, and persist incoming + outgoing DMs (completing the `SayPrivate` arm).
 
 **Files:**
+
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/src/conn.rs`
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/src/lib.rs`
 
@@ -925,6 +932,7 @@ git commit -m "feat(multiplayer): persist DMs + timestamp reduce in conn task"
 ### Task 7: `mp_say_private` posts `SayPrivate`; add `mp_list_channels` + ACL
 
 **Files:**
+
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/src/lib.rs`
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/build.rs`
 - Modify: `crates/tauri-plugin-coilbox-multiplayer/permissions/default.toml`
@@ -1009,6 +1017,7 @@ git commit -m "feat(multiplayer): mp_list_channels + DM send via typed channel"
 ### Task 8: Extend TypeScript bindings
 
 **Files:**
+
 - Modify: `src/multiplayer/bindings.ts`
 
 - [ ] **Step 1: Add `at` to `ChatMsg`:**
@@ -1078,6 +1087,7 @@ git commit -m "feat(multiplayer): bindings for DMs, channel directory, timestamp
 Add conversation-id helpers and provider-level unread state (baseline seeded on connect so persisted history isn't unread; survives navigation).
 
 **Files:**
+
 - Create: `src/multiplayer/chat/conversation.ts`
 - Modify: `src/multiplayer/store.tsx`
 
@@ -1160,36 +1170,36 @@ import { conversationCounts } from "./chat/conversation";
 Inside `MultiplayerProvider`, add the seen map + baseline effect + callbacks:
 
 ```ts
-  // Per-conversation "seen up to N messages" marks. Seeded to the connect-time
-  // snapshot so persisted DM history and already-present channel logs don't show
-  // as unread; conversations appearing AFTER connect start unseen (fully unread).
-  const seenRef = useRef<Record<string, number>>({});
-  const [, forceSeenTick] = useReducer((n: number) => n + 1, 0);
-  const baselineDoneRef = useRef(false);
+// Per-conversation "seen up to N messages" marks. Seeded to the connect-time
+// snapshot so persisted DM history and already-present channel logs don't show
+// as unread; conversations appearing AFTER connect start unseen (fully unread).
+const seenRef = useRef<Record<string, number>>({});
+const [, forceSeenTick] = useReducer((n: number) => n + 1, 0);
+const baselineDoneRef = useRef(false);
 
-  useEffect(() => {
-    if (activeKey == null) {
-      seenRef.current = {};
-      baselineDoneRef.current = false;
-      return;
-    }
-    if (!baselineDoneRef.current && mirror.state) {
-      seenRef.current = conversationCounts(mirror.state);
-      baselineDoneRef.current = true;
-      forceSeenTick();
-    }
-  }, [activeKey, mirror.state]);
-
-  const unreadFor = useCallback((id: string, count: number) => {
-    const seen = seenRef.current[id] ?? 0;
-    return Math.max(0, count - seen);
-  }, []);
-
-  const markSeen = useCallback((id: string, count: number) => {
-    if (seenRef.current[id] === count) return;
-    seenRef.current[id] = count;
+useEffect(() => {
+  if (activeKey == null) {
+    seenRef.current = {};
+    baselineDoneRef.current = false;
+    return;
+  }
+  if (!baselineDoneRef.current && mirror.state) {
+    seenRef.current = conversationCounts(mirror.state);
+    baselineDoneRef.current = true;
     forceSeenTick();
-  }, []);
+  }
+}, [activeKey, mirror.state]);
+
+const unreadFor = useCallback((id: string, count: number) => {
+  const seen = seenRef.current[id] ?? 0;
+  return Math.max(0, count - seen);
+}, []);
+
+const markSeen = useCallback((id: string, count: number) => {
+  if (seenRef.current[id] === count) return;
+  seenRef.current[id] = count;
+  forceSeenTick();
+}, []);
 ```
 
 Add `unreadFor` and `markSeen` to the context provider `value={{ ... }}`.
@@ -1214,6 +1224,7 @@ git commit -m "feat(multiplayer): conversation ids + unread tracking"
 ### Task 10: `useConversation` hook
 
 **Files:**
+
 - Create: `src/multiplayer/chat/useConversation.ts`
 
 - [ ] **Step 1: Write the hook.** Create the file:
@@ -1264,7 +1275,11 @@ export function useConversation(
       const trimmed = text.trim();
       if (!activeKey || !desc || !trimmed) return;
       if (desc.kind === "channel") {
-        await mpSay({ serverKey: activeKey, channel: desc.name, message: trimmed });
+        await mpSay({
+          serverKey: activeKey,
+          channel: desc.name,
+          message: trimmed,
+        });
       } else {
         await mpSayPrivate({
           serverKey: activeKey,
@@ -1276,7 +1291,11 @@ export function useConversation(
     [activeKey, desc],
   );
 
-  const title = !desc ? "" : desc.kind === "channel" ? `#${desc.name}` : desc.peer;
+  const title = !desc
+    ? ""
+    : desc.kind === "channel"
+      ? `#${desc.name}`
+      : desc.peer;
   const subtitle =
     desc?.kind === "channel"
       ? (state?.channels[desc.name]?.topic ?? undefined)
@@ -1302,6 +1321,7 @@ git commit -m "feat(multiplayer): useConversation hook"
 ### Task 11: `ChatPane` (presentational) + `MemberList`
 
 **Files:**
+
 - Create: `src/multiplayer/chat/ChatPane.tsx`
 - Create: `src/multiplayer/chat/MemberList.tsx`
 
@@ -1448,7 +1468,9 @@ export function ChatPane({
           )}
         </div>
         {headerActions && (
-          <div className="flex shrink-0 items-center gap-1">{headerActions}</div>
+          <div className="flex shrink-0 items-center gap-1">
+            {headerActions}
+          </div>
         )}
       </header>
 
@@ -1463,7 +1485,11 @@ export function ChatPane({
                 <div
                   // biome-ignore lint/suspicious/noArrayIndexKey: append-only log, index is stable identity.
                   key={`${m.from}-${m.at}-${i}`}
-                  className={own ? "flex flex-col items-end" : "flex flex-col items-start"}
+                  className={
+                    own
+                      ? "flex flex-col items-end"
+                      : "flex flex-col items-start"
+                  }
                 >
                   <div
                     className={
@@ -1477,7 +1503,9 @@ export function ChatPane({
                         {m.from}
                       </span>
                     )}
-                    <span className="whitespace-pre-wrap break-words">{m.text}</span>
+                    <span className="whitespace-pre-wrap break-words">
+                      {m.text}
+                    </span>
                   </div>
                   <span className="px-1 pt-0.5 text-[10px] text-muted-foreground">
                     {formatTime(m.at)}
@@ -1527,6 +1555,7 @@ git commit -m "feat(multiplayer): presentational ChatPane + MemberList"
 ### Task 12: `ConversationSidebar`
 
 **Files:**
+
 - Create: `src/multiplayer/chat/ConversationSidebar.tsx`
 
 - [ ] **Step 1: Write the sidebar.** Lists joined channels + DM threads with unread badges, a "Browse channels" button, and a new-DM input:
@@ -1582,7 +1611,11 @@ export function ConversationSidebar({
     <nav className="flex w-60 shrink-0 flex-col border-r border-border">
       <div className="flex items-center justify-between px-3 py-3">
         <span className="text-sm font-semibold">Channels</span>
-        <Button onClick={onBrowse} aria-label="Browse channels" className="h-7 px-2">
+        <Button
+          onClick={onBrowse}
+          aria-label="Browse channels"
+          className="h-7 px-2"
+        >
           <Search className="size-4" />
         </Button>
       </div>
@@ -1611,7 +1644,9 @@ export function ConversationSidebar({
         )}
       </ul>
 
-      <div className="mt-4 px-3 py-2 text-sm font-semibold">Direct messages</div>
+      <div className="mt-4 px-3 py-2 text-sm font-semibold">
+        Direct messages
+      </div>
       <ul className="flex flex-col gap-0.5 px-2">
         {peers.map((peer) => {
           const id = `dm:${peer}`;
@@ -1664,6 +1699,7 @@ git commit -m "feat(multiplayer): conversation sidebar with unread badges"
 ### Task 13: `ChannelBrowser` drawer
 
 **Files:**
+
 - Create: `src/multiplayer/chat/ChannelBrowser.tsx`
 
 - [ ] **Step 1: Write the drawer.** A slide-in `<aside>` (not a modal); on open it requests the directory, lists it, and joins on click:
@@ -1733,7 +1769,9 @@ export function ChannelBrowser({
           <div className="flex items-center gap-1">
             <Button
               className="h-7 px-2"
-              onClick={() => activeKey && mpListChannels({ serverKey: activeKey })}
+              onClick={() =>
+                activeKey && mpListChannels({ serverKey: activeKey })
+              }
             >
               Refresh
             </Button>
@@ -1747,7 +1785,9 @@ export function ChannelBrowser({
             <li className="text-sm text-muted-foreground">Loading channels…</li>
           )}
           {!loading && directory.length === 0 && (
-            <li className="text-sm text-muted-foreground">No channels found.</li>
+            <li className="text-sm text-muted-foreground">
+              No channels found.
+            </li>
           )}
           {directory.map((c) => (
             <li
@@ -1795,6 +1835,7 @@ git commit -m "feat(multiplayer): channel browser drawer"
 ### Task 14: `ChatPage` hub
 
 **Files:**
+
 - Create: `src/multiplayer/pages/ChatPage.tsx`
 
 - [ ] **Step 1: Write the hub page.** Composes the sidebar, `ChatPane` (via `useConversation`), the member panel, and the drawer; handles not-connected and no-selection states; marks the active conversation seen:
@@ -1918,6 +1959,7 @@ git commit -m "feat(multiplayer): chat hub page"
 ### Task 15: Register the Chat nav item + route
 
 **Files:**
+
 - Modify: `src/multiplayer/index.ts`
 
 - [ ] **Step 1: Add the nav item + route.** Update `index.ts`:

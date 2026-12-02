@@ -14,7 +14,7 @@ Provide a lightweight Lua input box, scoped to a content archive, that runs the 
 
 ## Result model
 
-unitsync's Lua parser is a *read-a-config-table* C API, not a print-based REPL. The only reliable output channel is the table the script returns, read back via `lpRootTable` / `lpGet*`. To make any return value (table or scalar) surface uniformly, the worker wraps the user's source:
+unitsync's Lua parser is a _read-a-config-table_ C API, not a print-based REPL. The only reliable output channel is the table the script returns, read back via `lpRootTable` / `lpGet*`. To make any return value (table or scalar) surface uniformly, the worker wraps the user's source:
 
 ```lua
 return { result = (function()
@@ -33,6 +33,7 @@ Caveat: wrapping shifts line numbers in any parser error messages by the number 
 New CLI mode that takes `--lib`, `--datadir`, `--archive <name>`, and a `--source-file <path>` (the Lua source is passed via a temp file, not a CLI arg, to avoid argument-length limits).
 
 Flow:
+
 1. `dlopen` the user's `libunitsync.*`; set data dir (existing init path).
 2. `AddAllArchives(archive)` — mount the archive and its dependencies into the global VFS so `VFS.Include(...)` resolves against the archive.
 3. Read the source file, wrap it (see Result model).

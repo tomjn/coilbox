@@ -185,11 +185,12 @@ function pieceForBone(project: LegoProject, bone: string) {
 }
 
 describe("body plans", () => {
-  it.each(
-    [...BODY_PLANS, STILTS].map((plan) => [plan.id, plan]),
-  )("%s makes a sound skeleton", (_id, plan) => {
-    expect(planProblems(plan)).toEqual([]);
-  });
+  it.each([...BODY_PLANS, STILTS].map((plan) => [plan.id, plan]))(
+    "%s makes a sound skeleton",
+    (_id, plan) => {
+      expect(planProblems(plan)).toEqual([]);
+    },
+  );
 
   it("has unique plan ids, each found by id", () => {
     const ids = BODY_PLANS.map((plan) => plan.id);

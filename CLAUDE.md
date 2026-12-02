@@ -1,8 +1,8 @@
 ## Before Creating PRs
 
- - Make sure to give the user an opportunity to test via `bun tauri dev`
- - ensure any new GUIs are actually wired into the GUI and can be reached by the user
- - This is not a website so the chrome MCP will not be useful to you. There is a Tauri MCP
+- Make sure to give the user an opportunity to test via `bun tauri dev`
+- ensure any new GUIs are actually wired into the GUI and can be reached by the user
+- This is not a website so the chrome MCP will not be useful to you. There is a Tauri MCP
 
 ## PR's
 
@@ -64,7 +64,7 @@ Giving your app its own socket is only half of it, because the session's MCP ser
 Prefer picoframe's components over native elements or hand-rolled ones. picoframe ships UI through **two channels**:
 
 - **`@picoframe/frame` (npm)** exports only `Button`, `Input`, and `cn` - the primitives importable directly in plugin code. By design it will never export the other inputs.
-- **`@picoframe` shadcn registry** provides everything else (`select`, `checkbox`, `textarea`, `label`, `radio-group`, `switch`, `slider`, `form`, `dialog`, `tooltip`, `popover`, `collapsible`). These are shadcn *source* components: pull them with `bunx shadcn@latest add @picoframe/<name>`, which copies the file into `src/components/ui/`. `components.json` is already wired to the registry; the `@/` alias resolves to `src/`.
+- **`@picoframe` shadcn registry** provides everything else (`select`, `checkbox`, `textarea`, `label`, `radio-group`, `switch`, `slider`, `form`, `dialog`, `tooltip`, `popover`, `collapsible`). These are shadcn _source_ components: pull them with `bunx shadcn@latest add @picoframe/<name>`, which copies the file into `src/components/ui/`. `components.json` is already wired to the registry; the `@/` alias resolves to `src/`.
 
 So: import `Button`/`Input` from `@picoframe/frame`; add anything else from the registry. Don't reach for native `<select>`/`<input type=checkbox>`/`<textarea>` or restyle your own. `src/components/OptionSelect.tsx` is a thin wrapper that composes the registry `Select` for the simple options-list case, and `src/components/Field.tsx` is the shared labelled-form-row wrapper (plus `CheckField` for a checkbox and label row). Both live beside `src/components/ui/` rather than inside it, so a future `bunx shadcn@latest add @picoframe/<name>` can never overwrite them.
 

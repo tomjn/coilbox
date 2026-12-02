@@ -227,15 +227,15 @@ return {
 
 A parameter's `kind` is one of:
 
-| kind | the field the author gets |
-| --- | --- |
-| `string` | a text box |
-| `number` | a number box |
-| `boolean` | a switch |
-| `strings` | a list of typed values |
-| `point` | a place clicked on the map |
-| `orders` | the order editor a group's own orders use |
-| `enum` | a dropdown over your `values = { ... }` |
+| kind                                                                                   | the field the author gets                                                                                          |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `string`                                                                               | a text box                                                                                                         |
+| `number`                                                                               | a number box                                                                                                       |
+| `boolean`                                                                              | a switch                                                                                                           |
+| `strings`                                                                              | a list of typed values                                                                                             |
+| `point`                                                                                | a place clicked on the map                                                                                         |
+| `orders`                                                                               | the order editor a group's own orders use                                                                          |
+| `enum`                                                                                 | a dropdown over your `values = { ... }`                                                                            |
 | `zoneId` `actorId` `groupId` `triggerId` `objectiveId` `dialogueId` `teamId` `varName` | a dropdown over the scenario's own zones, actors, groups, triggers, objectives, dialogue lines, teams or variables |
 
 Add `optional = true` for a parameter an author may leave out. Your code then gets `nil` and applies its own default.

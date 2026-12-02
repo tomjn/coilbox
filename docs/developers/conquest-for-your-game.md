@@ -4,7 +4,7 @@ This page is for people who make or maintain a game. It covers the names, factio
 
 ## Ways to customise conquest
 
-If you author or maintain a game, there are five ways to make conquest feel like *yours* rather than generic space — from lightest to most involved:
+If you author or maintain a game, there are five ways to make conquest feel like _yours_ rather than generic space — from lightest to most involved:
 
 - **Names and factions** — supply star/faction name pools and lore factions so a generated galaxy reads as your setting. Set them on your [branding-catalog](branding-catalog.md) entry's `conquest` field to reach every user with no app release, or in a [distribution profile](distribution-profile.md#conquest-object)'s `conquest` for a copy you package. See [Names and factions](#names-and-factions) for the schema and merge order.
 - **AI rankings** — rank your AIs hardest to easiest, name the standard one, and say which are mini-games or belong on neutral worlds. A node's difficulty then picks the opponent: a frontier world is a gentler fight than an enemy capital. Set them on your [branding-catalog](branding-catalog.md#ai-rankings) entry's `ai` field, or in a [distribution profile](distribution-profile.md#ai-object).
@@ -13,11 +13,11 @@ If you author or maintain a game, there are five ways to make conquest feel like
 - **Ship a hand-made map of land** — paint provinces in an image editor and describe them in a text file. A distribution can bundle the folder, a player can import it as a zip, and a game archive can carry it. See the [hand-made maps guide](hand-made-maps.md).
 - **Faction AI sides / colours** — each lore faction's `side` and `color` control which in-game side its AI plays and how it's drawn on the map (see the schema in [Names and factions](#names-and-factions)).
 
-The strategic model itself is theme-agnostic (it speaks of *systems* and *lanes*), so all of the above except the land map styles is presentation layered on identical rules.
+The strategic model itself is theme-agnostic (it speaks of _systems_ and _lanes_), so all of the above except the land map styles is presentation layered on identical rules.
 
 ## Names and factions
 
-The strategic model is theme-agnostic — it speaks of *systems* and *lanes*, and "galaxy / star / faction" is presentation. Star names, faction names, and whole lore factions can be supplied so a generated galaxy reads as *your* game rather than generic space. Two sources, one schema:
+The strategic model is theme-agnostic — it speaks of _systems_ and _lanes_, and "galaxy / star / faction" is presentation. Star names, faction names, and whole lore factions can be supplied so a generated galaxy reads as _your_ game rather than generic space. Two sources, one schema:
 
 1. the game's **[branding catalog](branding-catalog.md)** entry provides per-game defaults (a `conquest` field on the entry — reaches every user, no app release), and
 2. a **[distribution profile](distribution-profile.md#conquest-object)**'s `conquest` field overrides those on top (for a copy you packaged).
@@ -28,19 +28,19 @@ The schema (every field optional):
 
 ```jsonc
 {
-  "starNames":    ["Uros", "Ophvor", "..."],   // full system names, used first
-  "starPrefixes": ["Al", "Bel", "Cyg"],         // syllables for synthesized names
-  "starSuffixes": ["ara", "ion", "eth"],        // (used once starNames run out)
-  "placeNames":    ["Harrowgate", "..."],       // the same three, for Cities and Territories
-  "placePrefixes": ["Iron", "North"],           // (see "Land maps" below)
+  "starNames": ["Uros", "Ophvor", "..."], // full system names, used first
+  "starPrefixes": ["Al", "Bel", "Cyg"], // syllables for synthesized names
+  "starSuffixes": ["ara", "ion", "eth"], // (used once starNames run out)
+  "placeNames": ["Harrowgate", "..."], // the same three, for Cities and Territories
+  "placePrefixes": ["Iron", "North"], // (see "Land maps" below)
   "placeSuffixes": ["coast", "march"],
-  "factionNames": ["Sovereign Syndicate"],      // full names, if no `factions`
+  "factionNames": ["Sovereign Syndicate"], // full names, if no `factions`
   "factions": [
     {
       "name": "Sovereign Syndicate",
-      "color": "#00c853",   // #rrggbb; omitted uses the built-in palette slot
-      "side": "Core",       // in-game side its AI plays
-      "aggression": 0.4     // 0..1 chance per turn of opening an incursion
+      "color": "#00c853", // #rrggbb; omitted uses the built-in palette slot
+      "side": "Core", // in-game side its AI plays
+      "aggression": 0.4 // 0..1 chance per turn of opening an incursion
     }
   ]
 }
@@ -54,7 +54,7 @@ How they're used when a galaxy is generated:
 
 Merge order per field is **profile > catalog > built-in**; an empty array is treated as absent, so an override never blanks a pool.
 
-The bundled catalog ships this for the Total Annihilation lineage — **Balanced Annihilation**, **XTA**, and **Basically OTA** — giving each a flat pool of world names drawn from the TA campaigns and expansions (the original planets Empyrrean, Core Prime, Thalassean, Barathrum, Rougpelt, …; *Core Contingency* worlds Hydross, Lusch, Temblor, Gelidus; *Battle Tactics* locales Destral II, Yrdac, Neovestral II, …; moons such as Dump, Novaspin IV and Nayrb; a few community easter-egg names; and the *TA: Kingdoms* kingdoms Aramon, Veruna, Taros, Zhon and Creon) plus the two **Arm** / **Core** lore factions. Names are drawn from one shared pool regardless of who holds the system (ownership shifts in play), so it reads as a TA galaxy rather than mapping planets to a side. Each faction's `side` uses that game's own casing (`ARM`/`CORE` for BA and BOTA, `Arm`/`Core` for XTA) so its AI launches on the right faction; colours are left to the palette (player blue, enemy red).
+The bundled catalog ships this for the Total Annihilation lineage — **Balanced Annihilation**, **XTA**, and **Basically OTA** — giving each a flat pool of world names drawn from the TA campaigns and expansions (the original planets Empyrrean, Core Prime, Thalassean, Barathrum, Rougpelt, …; _Core Contingency_ worlds Hydross, Lusch, Temblor, Gelidus; _Battle Tactics_ locales Destral II, Yrdac, Neovestral II, …; moons such as Dump, Novaspin IV and Nayrb; a few community easter-egg names; and the _TA: Kingdoms_ kingdoms Aramon, Veruna, Taros, Zhon and Creon) plus the two **Arm** / **Core** lore factions. Names are drawn from one shared pool regardless of who holds the system (ownership shifts in play), so it reads as a TA galaxy rather than mapping planets to a side. Each faction's `side` uses that game's own casing (`ARM`/`CORE` for BA and BOTA, `Arm`/`Core` for XTA) so its AI launches on the right faction; colours are left to the palette (player blue, enemy red).
 
 ## Bundle a galaxy
 

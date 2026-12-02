@@ -8,15 +8,15 @@ This guide takes you from an empty folder to a map a player can play. It follows
 
 The sample map is in the coilbox repository at [`docs/examples/handmade-map`](https://github.com/tomjn/coilbox/tree/main/docs/examples/handmade-map). Copy the folder and change it. It holds these files.
 
-| File | What it is |
-| --- | --- |
-| `map.json` | The manifest. It names the other files and lists the factions, provinces and links. |
-| `picture.png` | The map picture the player sees. |
-| `provinces.png` | The province image. Each province is one flat colour. |
-| `heightmap.png` | A greyscale image that raises the land. Optional. |
-| `cairn.gltf` | A model stood on the land. Optional. |
-| `ironcoast-siege.json` | A scenario played in place of a skirmish. Optional. |
-| `README.md` | A walk through the files. |
+| File                   | What it is                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| `map.json`             | The manifest. It names the other files and lists the factions, provinces and links. |
+| `picture.png`          | The map picture the player sees.                                                    |
+| `provinces.png`        | The province image. Each province is one flat colour.                               |
+| `heightmap.png`        | A greyscale image that raises the land. Optional.                                   |
+| `cairn.gltf`           | A model stood on the land. Optional.                                                |
+| `ironcoast-siege.json` | A scenario played in place of a skirmish. Optional.                                 |
+| `README.md`            | A walk through the files.                                                           |
 
 The manifest must be called `map.json`. The images can have any name, because the manifest names them in `files`.
 
@@ -183,61 +183,61 @@ This is the sample's `map.json`.
 
 ### Top level
 
-| Key | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `formatVersion` | number | Yes | Always `1`. |
-| `id` | text | Yes | Letters, digits and `-`. Saved games record it, so do not change it once players have the map. |
-| `title` | text | Yes | The map's name. |
-| `description` | text | No | A sentence or two about the map. |
-| `game` | object | Yes | The game the map is for. See [Game](#game). |
-| `size` | object | Yes | `width` and `height` in map units. Each is a number above 0. |
-| `files` | object | Yes | The file names of the images. See [Files](#files). |
-| `heightScale` | number | No | How high a white heightmap pixel is, in map units. A number above 0. See [The heightmap](#the-heightmap) for the default. |
-| `background` | colour | No | `#rrggbb` of a colour that belongs to no province. No default. |
-| `towns` | true or false | No | Whether coilbox paints towns on the map. Defaults to false. See [Towns](#towns). |
-| `factions` | list | Yes | At least one faction. See [Factions](#factions). |
-| `playerFaction` | text | No | The id of the faction picked by default. It must be a faction the player can pick. Defaults to the first one the player can pick. |
-| `provinces` | list | Yes | The painted provinces. See [Provinces and locations](#provinces-and-locations). |
-| `locations` | list | No | Point locations, such as cities. |
-| `crossings` | list of pairs | No | See [Crossings, blocked borders and roads](#crossings-blocked-borders-and-roads). |
-| `blockedBorders` | list of pairs | No | See the same section. |
-| `roads` | list of pairs | No | See the same section. |
-| `warpath` | object | No | The start and the goal of a Warpath run, as `start` and `goal`. See [Warpath markings](#warpath-markings). |
-| `models` | list | No | Models stood on the land. See [Placing models](#placing-models). |
+| Key              | Type          | Required | What it is                                                                                                                        |
+| ---------------- | ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `formatVersion`  | number        | Yes      | Always `1`.                                                                                                                       |
+| `id`             | text          | Yes      | Letters, digits and `-`. Saved games record it, so do not change it once players have the map.                                    |
+| `title`          | text          | Yes      | The map's name.                                                                                                                   |
+| `description`    | text          | No       | A sentence or two about the map.                                                                                                  |
+| `game`           | object        | Yes      | The game the map is for. See [Game](#game).                                                                                       |
+| `size`           | object        | Yes      | `width` and `height` in map units. Each is a number above 0.                                                                      |
+| `files`          | object        | Yes      | The file names of the images. See [Files](#files).                                                                                |
+| `heightScale`    | number        | No       | How high a white heightmap pixel is, in map units. A number above 0. See [The heightmap](#the-heightmap) for the default.         |
+| `background`     | colour        | No       | `#rrggbb` of a colour that belongs to no province. No default.                                                                    |
+| `towns`          | true or false | No       | Whether coilbox paints towns on the map. Defaults to false. See [Towns](#towns).                                                  |
+| `factions`       | list          | Yes      | At least one faction. See [Factions](#factions).                                                                                  |
+| `playerFaction`  | text          | No       | The id of the faction picked by default. It must be a faction the player can pick. Defaults to the first one the player can pick. |
+| `provinces`      | list          | Yes      | The painted provinces. See [Provinces and locations](#provinces-and-locations).                                                   |
+| `locations`      | list          | No       | Point locations, such as cities.                                                                                                  |
+| `crossings`      | list of pairs | No       | See [Crossings, blocked borders and roads](#crossings-blocked-borders-and-roads).                                                 |
+| `blockedBorders` | list of pairs | No       | See the same section.                                                                                                             |
+| `roads`          | list of pairs | No       | See the same section.                                                                                                             |
+| `warpath`        | object        | No       | The start and the goal of a Warpath run, as `start` and `goal`. See [Warpath markings](#warpath-markings).                        |
+| `models`         | list          | No       | Models stood on the land. See [Placing models](#placing-models).                                                                  |
 
 The map needs at least one location. `provinces` must be present, and `provinces` and `locations` cannot both be empty.
 
 ### Game
 
-| Key | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `shortname` | text | Yes | The `shortname` in the game's modinfo. |
-| `pinnedName` | text | No | The exact archive name of one version of the game. A scenario on the map is checked against it. |
+| Key          | Type | Required | What it is                                                                                      |
+| ------------ | ---- | -------- | ----------------------------------------------------------------------------------------------- |
+| `shortname`  | text | Yes      | The `shortname` in the game's modinfo.                                                          |
+| `pinnedName` | text | No       | The exact archive name of one version of the game. A scenario on the map is checked against it. |
 
 ### Files
 
 Each value is the name of a file inside the map folder. It can be a path into a folder inside the map folder, written with `/`. It cannot start with `/`, contain a backslash, contain a `..` step, or be a URL.
 
-| Key | Required | What it is |
-| --- | --- | --- |
-| `picture` | Yes | The map picture shown to the player. |
-| `provinces` | Yes | The province image. It must be the same size in pixels as the picture. |
-| `heightmap` | No | A greyscale image, black lowest and white highest. |
-| `surround` | No | An object naming a wider `picture` and a wider `heightmap`, so the land carries on past the frame. See [The surround](#the-surround). |
+| Key         | Required | What it is                                                                                                                            |
+| ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `picture`   | Yes      | The map picture shown to the player.                                                                                                  |
+| `provinces` | Yes      | The province image. It must be the same size in pixels as the picture.                                                                |
+| `heightmap` | No       | A greyscale image, black lowest and white highest.                                                                                    |
+| `surround`  | No       | An object naming a wider `picture` and a wider `heightmap`, so the land carries on past the frame. See [The surround](#the-surround). |
 
 ### Factions
 
 Each entry in `factions` is an object.
 
-| Key | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `id` | text | Yes | A short id that provinces use as their `owner`. It cannot be `neutral`. Two factions cannot share one. |
-| `name` | text | Yes | The name shown to the player. |
-| `color` | colour | Yes | `#rrggbb`. The tint on the map and the team colour in battle. |
-| `aggression` | number | No | From 0 to 1. How often this faction attacks when the computer plays it. |
-| `aiKey` | text | No | The skirmish AI that plays this faction, as `kind:shortName`. |
-| `side` | text | No | The in-game side this faction plays, such as "Core". |
-| `playable` | true or false | No | Whether the player may pick this faction. Defaults to true. |
+| Key          | Type          | Required | What it is                                                                                             |
+| ------------ | ------------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| `id`         | text          | Yes      | A short id that provinces use as their `owner`. It cannot be `neutral`. Two factions cannot share one. |
+| `name`       | text          | Yes      | The name shown to the player.                                                                          |
+| `color`      | colour        | Yes      | `#rrggbb`. The tint on the map and the team colour in battle.                                          |
+| `aggression` | number        | No       | From 0 to 1. How often this faction attacks when the computer plays it.                                |
+| `aiKey`      | text          | No       | The skirmish AI that plays this faction, as `kind:shortName`.                                          |
+| `side`       | text          | No       | The in-game side this faction plays, such as "Core".                                                   |
+| `playable`   | true or false | No       | Whether the player may pick this faction. Defaults to true.                                            |
 
 At least one faction must be one the player can pick.
 
@@ -245,30 +245,30 @@ At least one faction must be one the player can pick.
 
 A province is painted on the province image. A point location has a position and no painted area. A city is a point location. Both take these keys.
 
-| Key | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `name` | text | Yes | The name shown to the player. |
-| `id` | text | No | The id that crossings, blocked borders, roads, Warpath markings and saved games use. Letters, digits, `-` and `_`. See below for the default. |
-| `owner` | text | No | A faction id, or `neutral`. Defaults to `neutral`. |
-| `capital` | true or false | No | True for a faction's capital. A capital needs an owner. |
-| `difficulty` | whole number | No | From 1 to 5. How hard the battle is. Defaults to 1. |
-| `battle` | object | No | The battle fought here. See [Battle](#battle). |
-| `blurb` | text | No | A sentence or two about the location. |
-| `warpath` | object | No | What the location is on a Warpath run, as `kind`. See [Warpath markings](#warpath-markings). |
-| `scenario` | text | No | The name of a scenario file in the folder, played in place of a skirmish. See [Giving a location a scenario](#giving-a-location-a-scenario). |
+| Key          | Type          | Required | What it is                                                                                                                                    |
+| ------------ | ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`       | text          | Yes      | The name shown to the player.                                                                                                                 |
+| `id`         | text          | No       | The id that crossings, blocked borders, roads, Warpath markings and saved games use. Letters, digits, `-` and `_`. See below for the default. |
+| `owner`      | text          | No       | A faction id, or `neutral`. Defaults to `neutral`.                                                                                            |
+| `capital`    | true or false | No       | True for a faction's capital. A capital needs an owner.                                                                                       |
+| `difficulty` | whole number  | No       | From 1 to 5. How hard the battle is. Defaults to 1.                                                                                           |
+| `battle`     | object        | No       | The battle fought here. See [Battle](#battle).                                                                                                |
+| `blurb`      | text          | No       | A sentence or two about the location.                                                                                                         |
+| `warpath`    | object        | No       | What the location is on a Warpath run, as `kind`. See [Warpath markings](#warpath-markings).                                                  |
+| `scenario`   | text          | No       | The name of a scenario file in the folder, played in place of a skirmish. See [Giving a location a scenario](#giving-a-location-a-scenario).  |
 
 A province also takes these.
 
-| Key | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `color` | colour | Yes | `#rrggbb`, the one flat colour the province is painted in. It cannot be the `background` colour, and two provinces cannot share one. Upper and lower case letters read the same. |
-| `anchor` | position | No | Where the province's marker sits, as `[x, y]`. Defaults to a point well inside the painted area. |
+| Key      | Type     | Required | What it is                                                                                                                                                                       |
+| -------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `color`  | colour   | Yes      | `#rrggbb`, the one flat colour the province is painted in. It cannot be the `background` colour, and two provinces cannot share one. Upper and lower case letters read the same. |
+| `anchor` | position | No       | Where the province's marker sits, as `[x, y]`. Defaults to a point well inside the painted area.                                                                                 |
 
 A point location also takes this.
 
-| Key | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `pos` | position | Yes | Where it is, as `[x, y]`. |
+| Key   | Type     | Required | What it is                |
+| ----- | -------- | -------- | ------------------------- |
+| `pos` | position | Yes      | Where it is, as `[x, y]`. |
 
 The default `id` is the name in lower case, with every run of other characters turned into one `-`. "Lower Saxony" becomes `lower-saxony`. Two rules follow from that.
 
@@ -281,26 +281,26 @@ Each faction needs exactly one capital. That includes a faction the player canno
 
 Leave `battle` out when you do not need a particular map. Coilbox then picks a battle map from the maps the player has, by the location's difficulty, when the player starts a conquest. The pick is saved with the conquest, so a location keeps its battlefield.
 
-| Key | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `mapName` | text | Yes | The name of the map the battle is fought on. |
-| `enemyAiCount` | whole number | No | From 1 to 8. How many enemy AIs. By default it comes from the difficulty. |
-| `enemyAiKey` | text | No | The skirmish AI for this location's enemies, as `kind:shortName`. |
-| `startPosType` | whole number | No | 0 or above. The battle's start position type. |
-| `handicap` | whole number | No | From 0 to 300. The enemy team's handicap as a percentage. By default it comes from the difficulty. |
-| `mapDownload` | object | No | Where to get the map when its download name differs from its name. It needs a `springName` or a `searchUrl`. |
-| `modOptionValues` | object | No | Game option names and their values. Every value is text. |
-| `disabledUnits` | list of text | No | Internal names of units the battle forbids. |
+| Key               | Type         | Required | What it is                                                                                                   |
+| ----------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `mapName`         | text         | Yes      | The name of the map the battle is fought on.                                                                 |
+| `enemyAiCount`    | whole number | No       | From 1 to 8. How many enemy AIs. By default it comes from the difficulty.                                    |
+| `enemyAiKey`      | text         | No       | The skirmish AI for this location's enemies, as `kind:shortName`.                                            |
+| `startPosType`    | whole number | No       | 0 or above. The battle's start position type.                                                                |
+| `handicap`        | whole number | No       | From 0 to 300. The enemy team's handicap as a percentage. By default it comes from the difficulty.           |
+| `mapDownload`     | object       | No       | Where to get the map when its download name differs from its name. It needs a `springName` or a `searchUrl`. |
+| `modOptionValues` | object       | No       | Game option names and their values. Every value is text.                                                     |
+| `disabledUnits`   | list of text | No       | Internal names of units the battle forbids.                                                                  |
 
 ## Crossings, blocked borders and roads
 
 The reader works out neighbours from the paint. Three lists in the manifest change that. Each list holds pairs of location ids, such as `["kent", "calais"]`.
 
-| List | What a pair does |
-| --- | --- |
-| `crossings` | Joins two locations that do not touch, such as the two sides of a strait. |
+| List             | What a pair does                                                                  |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `crossings`      | Joins two locations that do not touch, such as the two sides of a strait.         |
 | `blockedBorders` | Stops movement between two provinces that touch, such as across a mountain ridge. |
-| `roads` | Joins two locations by a road. This is how a point location joins the map. |
+| `roads`          | Joins two locations by a road. This is how a point location joins the map.        |
 
 These rules apply.
 
@@ -379,12 +379,12 @@ The land fades out completely by the end of the surround, so its end never shows
 Use the share below, which is what a generated map gets. At the furthest zoom, looking straight down at the edge of the map, the fade then fills half of the space past the edge. The values come from `terrainMarginPixels` in `src/conquest/galaxy3d/terrain.ts`.
 
 | Locations on the map | Pixels to add to each side, as a share of the longer side |
-| --- | --- |
-| 5 | 0.97 |
-| 10 | 0.69 |
-| 20 | 0.49 |
-| 40 | 0.35 |
-| 80 | 0.31 |
+| -------------------- | --------------------------------------------------------- |
+| 5                    | 0.97                                                      |
+| 10                   | 0.69                                                      |
+| 20                   | 0.49                                                      |
+| 40                   | 0.35                                                      |
+| 80                   | 0.31                                                      |
 
 ### When a surround cannot be used
 
@@ -410,13 +410,13 @@ Set `towns` to `true` to turn both on together.
 
 The `models` list stands models on the land as scenery. A model is not a location, cannot be selected and has no effect on the rules. Each entry is an object.
 
-| Key | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `model` | object | Yes | Which model. Either `{ "game": "NAME" }` or `{ "file": "FILE" }`, never both. |
-| `pos` | position | Yes | Where it stands, as `[x, y]` in map units. |
-| `height` | number | No | The height of the model's origin in map units above zero. Without it the model stands on the ground at `pos`. |
-| `rotation` | number | No | Degrees about the vertical axis, anticlockwise seen from above. 90 turns a model that faced the bottom of the picture to face its right. |
-| `scale` | number | No | A size multiplier above 0. At 1, the default, one unit of the model is one map unit. |
+| Key        | Type     | Required | What it is                                                                                                                               |
+| ---------- | -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `model`    | object   | Yes      | Which model. Either `{ "game": "NAME" }` or `{ "file": "FILE" }`, never both.                                                            |
+| `pos`      | position | Yes      | Where it stands, as `[x, y]` in map units.                                                                                               |
+| `height`   | number   | No       | The height of the model's origin in map units above zero. Without it the model stands on the ground at `pos`.                            |
+| `rotation` | number   | No       | Degrees about the vertical axis, anticlockwise seen from above. 90 turns a model that faced the bottom of the picture to face its right. |
+| `scale`    | number   | No       | A size multiplier above 0. At 1, the default, one unit of the model is one map unit.                                                     |
 
 Coilbox cannot know how big a model should be against your map, so set `scale` to suit it.
 
@@ -472,22 +472,22 @@ This only matters for a scenario where something is set to appear only on some d
 
 In Conquest the level comes from the threat level the player started at and the location's `difficulty`, which count equally. A higher threat level or a higher `difficulty` never makes it easier.
 
-| Threat level | `difficulty` 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| 0 | Easy | Easy | Easy | Normal | Normal |
-| 1 | Easy | Easy | Normal | Normal | Hard |
-| 2 | Normal | Normal | Normal | Hard | Hard |
-| 3 | Normal | Normal | Hard | Hard | Hard |
+| Threat level | `difficulty` 1 | 2      | 3      | 4      | 5      |
+| ------------ | -------------- | ------ | ------ | ------ | ------ |
+| 0            | Easy           | Easy   | Easy   | Normal | Normal |
+| 1            | Easy           | Easy   | Normal | Normal | Hard   |
+| 2            | Normal         | Normal | Normal | Hard   | Hard   |
+| 3            | Normal         | Normal | Hard   | Hard   | Hard   |
 
 In Warpath the level comes from the run's difficulty and how far along the route the location is, which count equally. Coilbox measures how far along by the same tech tier the skirmishes around it use, from 1 at the start to 5 at the goal. Ascension adds to the run's difficulty, as it does for a skirmish, up to the top row.
 
-| Run difficulty | Tier 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| 1 | Easy | Easy | Easy | Normal | Normal |
-| 2 | Easy | Easy | Normal | Normal | Normal |
-| 3 | Easy | Normal | Normal | Normal | Hard |
-| 4 | Normal | Normal | Normal | Hard | Hard |
-| 5 or more | Normal | Normal | Hard | Hard | Hard |
+| Run difficulty | Tier 1 | 2      | 3      | 4      | 5      |
+| -------------- | ------ | ------ | ------ | ------ | ------ |
+| 1              | Easy   | Easy   | Easy   | Normal | Normal |
+| 2              | Easy   | Easy   | Normal | Normal | Normal |
+| 3              | Easy   | Normal | Normal | Normal | Hard   |
+| 4              | Normal | Normal | Normal | Hard   | Hard   |
+| 5 or more      | Normal | Normal | Hard   | Hard   | Hard   |
 
 Defending a scenario location in Conquest is a skirmish, so the location's `difficulty` sets it as it does any other.
 
@@ -531,158 +531,158 @@ The reader reports problems in stages. Fix what it reports, then read again. In 
 
 ### Problems with map.json
 
-| Message | What it means | What to do |
-| --- | --- | --- |
-| `map.json is not valid JSON: DETAIL` | The file is not JSON. DETAIL is the parser's own description. | Look for a missing comma, quote or bracket near the place DETAIL names. |
-| `map.json must hold one JSON object.` | The file is JSON, but it is a list or a single value. | Wrap the manifest in `{` and `}`. |
-| `map.json: KEY PROBLEM` | A key is missing or holds a value the reader does not accept. See [Key problems](#key-problems). | Fix the key that KEY names. |
-| `map.json: "NAME" and "NAME" are both listed with the colour COLOUR. Each province needs its own colour.` | Two provinces list the same colour. | Repaint one province in a new colour and list that colour. |
-| `map.json: "NAME" and "NAME" both have the id "ID". Give one of them its own "id".` | Two locations have the same id, set by hand or made from their names. | Add an `id` to one of them. |
-| `map.json: "NAME" has a scenario and a battle. A location plays one or the other, so remove one of them.` | A location has both `scenario` and `battle`. | Remove one. |
-| `The faction "NAME" has no capital. Set "capital": true on one location it owns.` | A faction owns no capital. | Set `"capital": true` on one location that faction owns. |
-| `The faction "NAME" has N capitals: NAMES. Keep "capital": true on one of them.` | A faction owns more than one capital. | Remove `capital` from all but one. |
-| `map.json: LIST[N] names "ID", which is not the id of any location.` | A crossing, blocked border or road names a location that does not exist. LIST is `crossings`, `blockedBorders` or `roads`. N counts from 0. | Check the spelling. The default id is the name in lower case with `-` between words. |
-| `"NAME" and "NAME" have a blocked border and a crossing. Remove one of the two.` | The same pair is blocked and joined by a crossing. | Remove the pair from one list. |
-| `"NAME" and "NAME" have a blocked border and a road. Remove one of the two.` | The same pair is blocked and joined by a road. | Remove the pair from one list. |
-| `map.json: "NAME" has the Warpath kind "KIND", which Warpath does not know. Use one of: battle, elite, shop, event, reward.` | A location's `warpath.kind` is not one of the five. | Use one of the kinds the message lists. |
-| `map.json: warpath.start names "ID", which is not the id of any location.` | The Warpath start is not a location. The same message exists for `warpath.goal`. | Check the spelling of the id. |
-| `map.json: warpath has a start and no goal. Warpath needs both. Add warpath.goal, or remove warpath.start to offer the map in Conquest only.` | Only one end is given. The same message exists with start and goal swapped. | Give both, or remove `warpath`. |
-| `map.json: the Warpath start and goal are both "NAME". They must be different locations.` | Both ends are one location. | Pick two locations. |
-| `map.json: "NAME" is the Warpath END, so it cannot also have the kind "KIND". Remove the kind, or move the END.` | The start or goal has a `warpath.kind`. END is `start` or `goal`. | Remove the kind. |
+| Message                                                                                                                                       | What it means                                                                                                                               | What to do                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `map.json is not valid JSON: DETAIL`                                                                                                          | The file is not JSON. DETAIL is the parser's own description.                                                                               | Look for a missing comma, quote or bracket near the place DETAIL names.              |
+| `map.json must hold one JSON object.`                                                                                                         | The file is JSON, but it is a list or a single value.                                                                                       | Wrap the manifest in `{` and `}`.                                                    |
+| `map.json: KEY PROBLEM`                                                                                                                       | A key is missing or holds a value the reader does not accept. See [Key problems](#key-problems).                                            | Fix the key that KEY names.                                                          |
+| `map.json: "NAME" and "NAME" are both listed with the colour COLOUR. Each province needs its own colour.`                                     | Two provinces list the same colour.                                                                                                         | Repaint one province in a new colour and list that colour.                           |
+| `map.json: "NAME" and "NAME" both have the id "ID". Give one of them its own "id".`                                                           | Two locations have the same id, set by hand or made from their names.                                                                       | Add an `id` to one of them.                                                          |
+| `map.json: "NAME" has a scenario and a battle. A location plays one or the other, so remove one of them.`                                     | A location has both `scenario` and `battle`.                                                                                                | Remove one.                                                                          |
+| `The faction "NAME" has no capital. Set "capital": true on one location it owns.`                                                             | A faction owns no capital.                                                                                                                  | Set `"capital": true` on one location that faction owns.                             |
+| `The faction "NAME" has N capitals: NAMES. Keep "capital": true on one of them.`                                                              | A faction owns more than one capital.                                                                                                       | Remove `capital` from all but one.                                                   |
+| `map.json: LIST[N] names "ID", which is not the id of any location.`                                                                          | A crossing, blocked border or road names a location that does not exist. LIST is `crossings`, `blockedBorders` or `roads`. N counts from 0. | Check the spelling. The default id is the name in lower case with `-` between words. |
+| `"NAME" and "NAME" have a blocked border and a crossing. Remove one of the two.`                                                              | The same pair is blocked and joined by a crossing.                                                                                          | Remove the pair from one list.                                                       |
+| `"NAME" and "NAME" have a blocked border and a road. Remove one of the two.`                                                                  | The same pair is blocked and joined by a road.                                                                                              | Remove the pair from one list.                                                       |
+| `map.json: "NAME" has the Warpath kind "KIND", which Warpath does not know. Use one of: battle, elite, shop, event, reward.`                  | A location's `warpath.kind` is not one of the five.                                                                                         | Use one of the kinds the message lists.                                              |
+| `map.json: warpath.start names "ID", which is not the id of any location.`                                                                    | The Warpath start is not a location. The same message exists for `warpath.goal`.                                                            | Check the spelling of the id.                                                        |
+| `map.json: warpath has a start and no goal. Warpath needs both. Add warpath.goal, or remove warpath.start to offer the map in Conquest only.` | Only one end is given. The same message exists with start and goal swapped.                                                                 | Give both, or remove `warpath`.                                                      |
+| `map.json: the Warpath start and goal are both "NAME". They must be different locations.`                                                     | Both ends are one location.                                                                                                                 | Pick two locations.                                                                  |
+| `map.json: "NAME" is the Warpath END, so it cannot also have the kind "KIND". Remove the kind, or move the END.`                              | The start or goal has a `warpath.kind`. END is `start` or `goal`.                                                                           | Remove the kind.                                                                     |
 
 ### Key problems
 
 Each of these follows `map.json:` and the key. A province or point location is named by its place in the list and its name, such as `provinces[2] ("Midvale").owner`. Places count from 0. A model entry is named the same way, by its place and its file or game name, such as `models[0] ("cairn.gltf").pos`.
 
-| Key | Problem as written | What to do |
-| --- | --- | --- |
-| `formatVersion` | `must be 1.` | Set `"formatVersion": 1`. |
-| `formatVersion` | `is N, which is newer than this coilbox reads (1). Update coilbox to use this map.` | Update coilbox. The map was written for a newer version. |
-| `id`, `title`, `game.shortname`, a faction's `id` or `name`, a location's `name` | `must be text and cannot be empty.` | Add the key, in quotes, with a value. |
-| `id` | `may only use letters, digits and -.` | Remove spaces and other characters from the map's id. |
-| `description`, `playerFaction`, `game.pinnedName`, a faction's `aiKey` or `side`, a location's `id`, `owner` or `blurb`, a battle's `enemyAiKey`, `warpath.start`, `warpath.goal`, a location's `warpath.kind` | `must be text.` | Put the value in quotes. |
-| `game` | `must be an object such as { "shortname": "BYAR" }.` | Write `game` as an object with a `shortname`. |
-| `size` | `must be an object such as { "width": 2000, "height": 1500 }.` | Write `size` as an object with `width` and `height`. |
-| `size.width`, `size.height` | `must be a number above 0.` | Give a number above 0, without quotes. |
-| `files` | `must be an object naming the picture and provinces files.` | Write `files` as an object with `picture` and `provinces`. |
-| `files.picture`, `files.provinces`, `files.heightmap` | `must be the name of a file inside the map folder.` | Give a file name or a path inside the folder, written with `/`. |
-| `heightScale` | `must be a number above 0.` | Give a number above 0, or remove the key. |
-| `background` | `must be a colour such as #ffffff.` | Write the colour as `#` and six hex digits. |
-| `factions` | `must list at least one faction.` | Add a faction. |
-| `factions` | `must have at least one faction the player can pick.` | Remove `"playable": false` from at least one faction. |
-| An entry in `factions`, `provinces`, `locations` | `must be an object.` | Write the entry inside `{` and `}`. |
-| A faction's or a province's `color` | `must be a colour such as #cc3333.` | Write the colour as `#` and six hex digits. |
-| A faction's `id` | `cannot be "neutral", which means no owner.` | Pick another id. |
-| A faction's `id` | `"ID" is used by two factions.` | Give each faction its own id. |
-| A faction's `aggression` | `must be a number from 0 to 1.` | Give a number from 0 to 1. |
-| `towns`, a faction's `playable`, a location's `capital` | `must be true or false.` | Write `true` or `false` without quotes. |
-| `playerFaction` | `"ID" is not the id of a faction the player can pick.` | Use the id of a faction that is not `"playable": false`. |
-| `provinces` | `must be a list of provinces.` | Add `provinces` as a list, inside `[` and `]`. |
-| `provinces` | `is empty, and the map needs at least one location.` | Add a province or a point location. |
-| `locations` | `must be a list of point locations.` | Write `locations` as a list, or remove it. |
-| A location's `id` | `may only use letters, digits, - and _.` | Remove spaces and other characters from the id. |
-| A location's `id` | `is needed, because the name has no letters or digits to make one from.` | Add an `id` by hand. |
-| A location's `owner` | `"ID" is not a faction id. Use one of: IDS.` | Use one of the ids the message lists. |
-| A location's `capital` | `is true, so the location needs an owner.` | Set `owner` to a faction id. |
-| A location's `difficulty` | `must be a whole number from 1 to 5.` | Give 1, 2, 3, 4 or 5. |
-| A location's `scenario` | `must be the name of a .json scenario file inside the map folder.` | Give a file name that ends in `.json`, inside the folder. |
-| A location's `warpath` | `must be an object such as { "kind": "shop" }.` | Write `warpath` as an object. |
-| `warpath` | `must be an object such as { "start": "kent", "goal": "calais" }.` | Write `warpath` as an object with `start` and `goal`. |
-| A province's `color` | `is COLOUR, the same as the background.` | Repaint the province in another colour, or change `background`. |
-| A province's `anchor`, a point location's `pos`, a model's `pos` | `must be a position such as [120, 340].` | Write two numbers inside `[` and `]`. |
-| A province's `anchor`, a point location's `pos`, a model's `pos` | `is [X, Y], which is outside the map (WIDTH by HEIGHT).` | Move the position inside the map. Positions are in map units, not pixels. |
-| A location's `battle` | `must be an object such as { "mapName": "Comet Catcher Redux" }.` | Write `battle` as an object, or remove it. |
-| A battle's `mapName` | `must be the name of a map. Leave the whole battle out to have one picked.` | Give a map name, or remove `battle`. |
-| A battle's `enemyAiCount` | `must be a whole number from 1 to 8.` | Give a whole number from 1 to 8. |
-| A battle's `startPosType` | `must be a whole number, 0 or above.` | Give a whole number, 0 or above. |
-| A battle's `handicap` | `must be a whole number from 0 to 300.` | Give a whole number from 0 to 300. |
-| A battle's `mapDownload` | `must have a springName or a searchUrl.` | Add one of the two, as text. |
-| A battle's `modOptionValues` | `must map option names to text values.` | Put every value in quotes. |
-| A battle's `disabledUnits` | `must be a list of unit names.` | Write a list of unit names in quotes. |
-| `crossings`, `blockedBorders`, `roads` | `must be a list of pairs of location ids.` | Write the key as a list of pairs. |
-| An entry in `crossings`, `blockedBorders` or `roads` | `must be a pair of location ids such as ["kent", "calais"].` | Write two ids in quotes inside `[` and `]`. |
-| An entry in `crossings`, `blockedBorders` or `roads` | `joins "NAME" to itself.` | Name two different locations. |
-| `models` | `must be a list of models.` | Write `models` as a list. |
-| An entry in `models` | `must be an object such as { "model": { "file": "tower.glb" }, "pos": [120, 340] }.` | Write the entry as an object. |
-| A model's `model` | `must name one model: { "file": "tower.glb" } for a file in the map folder, or { "game": "armcom" } for a model the game has.` | Give `file` or `game`, not both and not neither. |
-| A model's `model.game` | `must be text and cannot be empty.` | Give a model name in quotes. |
-| A model's `model.file` | `must be the name of a file inside the map folder.` | Give a path inside the folder, written with `/`. |
-| A model's `model.file` | `is "FILE", which is not a glTF model. The name must end in .gltf or .glb.` | Use a `.gltf` or `.glb` file. |
-| A model's `height`, `rotation` | `must be a number.` | Give a number without quotes. |
-| A model's `scale` | `must be a number above 0.` | Give a number above 0. |
-| An entry in `models` | `is not a model the map can place.` | Check each key of the entry. |
+| Key                                                                                                                                                                                                            | Problem as written                                                                                                             | What to do                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `formatVersion`                                                                                                                                                                                                | `must be 1.`                                                                                                                   | Set `"formatVersion": 1`.                                                 |
+| `formatVersion`                                                                                                                                                                                                | `is N, which is newer than this coilbox reads (1). Update coilbox to use this map.`                                            | Update coilbox. The map was written for a newer version.                  |
+| `id`, `title`, `game.shortname`, a faction's `id` or `name`, a location's `name`                                                                                                                               | `must be text and cannot be empty.`                                                                                            | Add the key, in quotes, with a value.                                     |
+| `id`                                                                                                                                                                                                           | `may only use letters, digits and -.`                                                                                          | Remove spaces and other characters from the map's id.                     |
+| `description`, `playerFaction`, `game.pinnedName`, a faction's `aiKey` or `side`, a location's `id`, `owner` or `blurb`, a battle's `enemyAiKey`, `warpath.start`, `warpath.goal`, a location's `warpath.kind` | `must be text.`                                                                                                                | Put the value in quotes.                                                  |
+| `game`                                                                                                                                                                                                         | `must be an object such as { "shortname": "BYAR" }.`                                                                           | Write `game` as an object with a `shortname`.                             |
+| `size`                                                                                                                                                                                                         | `must be an object such as { "width": 2000, "height": 1500 }.`                                                                 | Write `size` as an object with `width` and `height`.                      |
+| `size.width`, `size.height`                                                                                                                                                                                    | `must be a number above 0.`                                                                                                    | Give a number above 0, without quotes.                                    |
+| `files`                                                                                                                                                                                                        | `must be an object naming the picture and provinces files.`                                                                    | Write `files` as an object with `picture` and `provinces`.                |
+| `files.picture`, `files.provinces`, `files.heightmap`                                                                                                                                                          | `must be the name of a file inside the map folder.`                                                                            | Give a file name or a path inside the folder, written with `/`.           |
+| `heightScale`                                                                                                                                                                                                  | `must be a number above 0.`                                                                                                    | Give a number above 0, or remove the key.                                 |
+| `background`                                                                                                                                                                                                   | `must be a colour such as #ffffff.`                                                                                            | Write the colour as `#` and six hex digits.                               |
+| `factions`                                                                                                                                                                                                     | `must list at least one faction.`                                                                                              | Add a faction.                                                            |
+| `factions`                                                                                                                                                                                                     | `must have at least one faction the player can pick.`                                                                          | Remove `"playable": false` from at least one faction.                     |
+| An entry in `factions`, `provinces`, `locations`                                                                                                                                                               | `must be an object.`                                                                                                           | Write the entry inside `{` and `}`.                                       |
+| A faction's or a province's `color`                                                                                                                                                                            | `must be a colour such as #cc3333.`                                                                                            | Write the colour as `#` and six hex digits.                               |
+| A faction's `id`                                                                                                                                                                                               | `cannot be "neutral", which means no owner.`                                                                                   | Pick another id.                                                          |
+| A faction's `id`                                                                                                                                                                                               | `"ID" is used by two factions.`                                                                                                | Give each faction its own id.                                             |
+| A faction's `aggression`                                                                                                                                                                                       | `must be a number from 0 to 1.`                                                                                                | Give a number from 0 to 1.                                                |
+| `towns`, a faction's `playable`, a location's `capital`                                                                                                                                                        | `must be true or false.`                                                                                                       | Write `true` or `false` without quotes.                                   |
+| `playerFaction`                                                                                                                                                                                                | `"ID" is not the id of a faction the player can pick.`                                                                         | Use the id of a faction that is not `"playable": false`.                  |
+| `provinces`                                                                                                                                                                                                    | `must be a list of provinces.`                                                                                                 | Add `provinces` as a list, inside `[` and `]`.                            |
+| `provinces`                                                                                                                                                                                                    | `is empty, and the map needs at least one location.`                                                                           | Add a province or a point location.                                       |
+| `locations`                                                                                                                                                                                                    | `must be a list of point locations.`                                                                                           | Write `locations` as a list, or remove it.                                |
+| A location's `id`                                                                                                                                                                                              | `may only use letters, digits, - and _.`                                                                                       | Remove spaces and other characters from the id.                           |
+| A location's `id`                                                                                                                                                                                              | `is needed, because the name has no letters or digits to make one from.`                                                       | Add an `id` by hand.                                                      |
+| A location's `owner`                                                                                                                                                                                           | `"ID" is not a faction id. Use one of: IDS.`                                                                                   | Use one of the ids the message lists.                                     |
+| A location's `capital`                                                                                                                                                                                         | `is true, so the location needs an owner.`                                                                                     | Set `owner` to a faction id.                                              |
+| A location's `difficulty`                                                                                                                                                                                      | `must be a whole number from 1 to 5.`                                                                                          | Give 1, 2, 3, 4 or 5.                                                     |
+| A location's `scenario`                                                                                                                                                                                        | `must be the name of a .json scenario file inside the map folder.`                                                             | Give a file name that ends in `.json`, inside the folder.                 |
+| A location's `warpath`                                                                                                                                                                                         | `must be an object such as { "kind": "shop" }.`                                                                                | Write `warpath` as an object.                                             |
+| `warpath`                                                                                                                                                                                                      | `must be an object such as { "start": "kent", "goal": "calais" }.`                                                             | Write `warpath` as an object with `start` and `goal`.                     |
+| A province's `color`                                                                                                                                                                                           | `is COLOUR, the same as the background.`                                                                                       | Repaint the province in another colour, or change `background`.           |
+| A province's `anchor`, a point location's `pos`, a model's `pos`                                                                                                                                               | `must be a position such as [120, 340].`                                                                                       | Write two numbers inside `[` and `]`.                                     |
+| A province's `anchor`, a point location's `pos`, a model's `pos`                                                                                                                                               | `is [X, Y], which is outside the map (WIDTH by HEIGHT).`                                                                       | Move the position inside the map. Positions are in map units, not pixels. |
+| A location's `battle`                                                                                                                                                                                          | `must be an object such as { "mapName": "Comet Catcher Redux" }.`                                                              | Write `battle` as an object, or remove it.                                |
+| A battle's `mapName`                                                                                                                                                                                           | `must be the name of a map. Leave the whole battle out to have one picked.`                                                    | Give a map name, or remove `battle`.                                      |
+| A battle's `enemyAiCount`                                                                                                                                                                                      | `must be a whole number from 1 to 8.`                                                                                          | Give a whole number from 1 to 8.                                          |
+| A battle's `startPosType`                                                                                                                                                                                      | `must be a whole number, 0 or above.`                                                                                          | Give a whole number, 0 or above.                                          |
+| A battle's `handicap`                                                                                                                                                                                          | `must be a whole number from 0 to 300.`                                                                                        | Give a whole number from 0 to 300.                                        |
+| A battle's `mapDownload`                                                                                                                                                                                       | `must have a springName or a searchUrl.`                                                                                       | Add one of the two, as text.                                              |
+| A battle's `modOptionValues`                                                                                                                                                                                   | `must map option names to text values.`                                                                                        | Put every value in quotes.                                                |
+| A battle's `disabledUnits`                                                                                                                                                                                     | `must be a list of unit names.`                                                                                                | Write a list of unit names in quotes.                                     |
+| `crossings`, `blockedBorders`, `roads`                                                                                                                                                                         | `must be a list of pairs of location ids.`                                                                                     | Write the key as a list of pairs.                                         |
+| An entry in `crossings`, `blockedBorders` or `roads`                                                                                                                                                           | `must be a pair of location ids such as ["kent", "calais"].`                                                                   | Write two ids in quotes inside `[` and `]`.                               |
+| An entry in `crossings`, `blockedBorders` or `roads`                                                                                                                                                           | `joins "NAME" to itself.`                                                                                                      | Name two different locations.                                             |
+| `models`                                                                                                                                                                                                       | `must be a list of models.`                                                                                                    | Write `models` as a list.                                                 |
+| An entry in `models`                                                                                                                                                                                           | `must be an object such as { "model": { "file": "tower.glb" }, "pos": [120, 340] }.`                                           | Write the entry as an object.                                             |
+| A model's `model`                                                                                                                                                                                              | `must name one model: { "file": "tower.glb" } for a file in the map folder, or { "game": "armcom" } for a model the game has.` | Give `file` or `game`, not both and not neither.                          |
+| A model's `model.game`                                                                                                                                                                                         | `must be text and cannot be empty.`                                                                                            | Give a model name in quotes.                                              |
+| A model's `model.file`                                                                                                                                                                                         | `must be the name of a file inside the map folder.`                                                                            | Give a path inside the folder, written with `/`.                          |
+| A model's `model.file`                                                                                                                                                                                         | `is "FILE", which is not a glTF model. The name must end in .gltf or .glb.`                                                    | Use a `.gltf` or `.glb` file.                                             |
+| A model's `height`, `rotation`                                                                                                                                                                                 | `must be a number.`                                                                                                            | Give a number without quotes.                                             |
+| A model's `scale`                                                                                                                                                                                              | `must be a number above 0.`                                                                                                    | Give a number above 0.                                                    |
+| An entry in `models`                                                                                                                                                                                           | `is not a model the map can place.`                                                                                            | Check each key of the entry.                                              |
 
 ### Problems with the files, the paint and the Warpath route
 
-| Message | What it means | What to do |
-| --- | --- | --- |
-| `map.json names the province image "FILE", but the folder has no file with that name.` | The file in `files.provinces` is not in the folder. | Check the file name, including upper and lower case. |
-| `map.json names the picture "FILE", but the folder has no file with that name.` | The file in `files.picture` is not in the folder. | Check the file name. |
-| `map.json names the heightmap "FILE", but the folder has no file with that name.` | The file in `files.heightmap` is not in the folder. | Check the file name, or remove `heightmap` from `files`. |
-| `"FILE" could not be opened as an image. Save it again as a PNG.` | The province image, the map picture or the heightmap is not an image coilbox can open. | Save it again as a PNG. |
-| `The province image "FILE" is W by H pixels and the map picture "FILE" is W by H. They must be the same size.` | The two images differ in size. | Resize one to match the other. Turn smoothing off when you resize the province image. |
-| `The province image has the colour COLOUR at pixel X, Y (counted from the top left), but map.json lists no province with that colour. Add a province for it, or repaint the area.` | A patch of a colour that no province lists. The pixel is inside the patch. Each separate patch is reported once. | Go to that pixel in your image editor. Repaint the patch, or add a province with that colour. |
-| `The province "NAME" (COLOUR) is listed in map.json, but its colour is not painted anywhere on the province image. Check the colour matches exactly.` | No pixel has that province's colour. | Pick the colour from the image and copy its value into `map.json`. |
-| `map.json blocks the border between "NAME" (COLOUR) and "NAME" (COLOUR), but they do not touch on the province image.` | A blocked border is listed between two provinces that are not neighbours. A point location is shown by its name alone. | Remove the pair, or repaint so the two provinces share an edge. |
-| `The province "NAME" (COLOUR) cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in map.json, or paint it so it touches a neighbour.` | The province has no link to any other location. | Add a crossing or a road, or repaint it. |
-| `The province "NAME" (COLOUR) cannot be reached from the rest of the map. It is joined only to NAMES. Add a crossing or a road in map.json, or paint it so it touches a neighbour.` | The province is in a small group that is cut off from the main body of the map. | Add a crossing or a road from the group to the main body. |
-| `The location "NAME" cannot be reached from the rest of the map.` followed by `No road or crossing joins it.` or `It is joined only to NAMES.`, then `Add a road or a crossing to it in map.json.` | The same, for a point location. | Add a road or a crossing to it. A point location cannot be painted. |
-| `A Warpath run cannot get from the start NAME to the goal NAME. Join them with a crossing or a road in map.json, or paint the land between them so it touches.` | The goal cannot be reached from the start. | Join the two with links, or remove `warpath`. |
-| `map.json: "NAME" names the scenario file "FILE", but the folder has no file with that name.` | The scenario file is not in the folder. | Check the file name. |
-| `The scenario file "FILE" for "NAME" cannot be used. WHY` | The file is there but is not a scenario coilbox can play. WHY is one of the two sentences below, or the scenario importer's own reason. | Export the scenario again from the scenario builder. |
-| WHY: `The file could not be read.` | The file is in the folder but its text could not be fetched. | Check the file is a valid text file. |
-| WHY: `It has no game and map yet. Set it up in the scenario builder and export it again.` | The scenario has no game or no map. | Set both in the scenario builder and export again. |
-| `The scenario file "FILE" for "NAME" is for the game "GAME", and this map is for "GAME". A location can only play a scenario made for the map's game.` | The scenario was made for another game. | Export a scenario for the map's game, or change the map's `game`. |
-| `map.json: models[N] names the model file "FILE", but the folder has no file with that name.` | A `file` model is not in the folder. | Check the file name. |
-| `map.json: models[N] names the model "FILE", which needs the file "PATH", but the folder has no file with that name.` | A `.gltf` names a `.bin` or texture that is not in the folder. | Add the file, or save the model with its data inside. |
-| `map.json: models[N] names the model "FILE", which points at "PATH" outside the map folder. Put the file in the folder and point at it there.` | A `.gltf` names a file outside the folder. | Move the file into the folder and edit the path in the `.gltf`. |
+| Message                                                                                                                                                                                            | What it means                                                                                                                           | What to do                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `map.json names the province image "FILE", but the folder has no file with that name.`                                                                                                             | The file in `files.provinces` is not in the folder.                                                                                     | Check the file name, including upper and lower case.                                          |
+| `map.json names the picture "FILE", but the folder has no file with that name.`                                                                                                                    | The file in `files.picture` is not in the folder.                                                                                       | Check the file name.                                                                          |
+| `map.json names the heightmap "FILE", but the folder has no file with that name.`                                                                                                                  | The file in `files.heightmap` is not in the folder.                                                                                     | Check the file name, or remove `heightmap` from `files`.                                      |
+| `"FILE" could not be opened as an image. Save it again as a PNG.`                                                                                                                                  | The province image, the map picture or the heightmap is not an image coilbox can open.                                                  | Save it again as a PNG.                                                                       |
+| `The province image "FILE" is W by H pixels and the map picture "FILE" is W by H. They must be the same size.`                                                                                     | The two images differ in size.                                                                                                          | Resize one to match the other. Turn smoothing off when you resize the province image.         |
+| `The province image has the colour COLOUR at pixel X, Y (counted from the top left), but map.json lists no province with that colour. Add a province for it, or repaint the area.`                 | A patch of a colour that no province lists. The pixel is inside the patch. Each separate patch is reported once.                        | Go to that pixel in your image editor. Repaint the patch, or add a province with that colour. |
+| `The province "NAME" (COLOUR) is listed in map.json, but its colour is not painted anywhere on the province image. Check the colour matches exactly.`                                              | No pixel has that province's colour.                                                                                                    | Pick the colour from the image and copy its value into `map.json`.                            |
+| `map.json blocks the border between "NAME" (COLOUR) and "NAME" (COLOUR), but they do not touch on the province image.`                                                                             | A blocked border is listed between two provinces that are not neighbours. A point location is shown by its name alone.                  | Remove the pair, or repaint so the two provinces share an edge.                               |
+| `The province "NAME" (COLOUR) cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in map.json, or paint it so it touches a neighbour.`                        | The province has no link to any other location.                                                                                         | Add a crossing or a road, or repaint it.                                                      |
+| `The province "NAME" (COLOUR) cannot be reached from the rest of the map. It is joined only to NAMES. Add a crossing or a road in map.json, or paint it so it touches a neighbour.`                | The province is in a small group that is cut off from the main body of the map.                                                         | Add a crossing or a road from the group to the main body.                                     |
+| `The location "NAME" cannot be reached from the rest of the map.` followed by `No road or crossing joins it.` or `It is joined only to NAMES.`, then `Add a road or a crossing to it in map.json.` | The same, for a point location.                                                                                                         | Add a road or a crossing to it. A point location cannot be painted.                           |
+| `A Warpath run cannot get from the start NAME to the goal NAME. Join them with a crossing or a road in map.json, or paint the land between them so it touches.`                                    | The goal cannot be reached from the start.                                                                                              | Join the two with links, or remove `warpath`.                                                 |
+| `map.json: "NAME" names the scenario file "FILE", but the folder has no file with that name.`                                                                                                      | The scenario file is not in the folder.                                                                                                 | Check the file name.                                                                          |
+| `The scenario file "FILE" for "NAME" cannot be used. WHY`                                                                                                                                          | The file is there but is not a scenario coilbox can play. WHY is one of the two sentences below, or the scenario importer's own reason. | Export the scenario again from the scenario builder.                                          |
+| WHY: `The file could not be read.`                                                                                                                                                                 | The file is in the folder but its text could not be fetched.                                                                            | Check the file is a valid text file.                                                          |
+| WHY: `It has no game and map yet. Set it up in the scenario builder and export it again.`                                                                                                          | The scenario has no game or no map.                                                                                                     | Set both in the scenario builder and export again.                                            |
+| `The scenario file "FILE" for "NAME" is for the game "GAME", and this map is for "GAME". A location can only play a scenario made for the map's game.`                                             | The scenario was made for another game.                                                                                                 | Export a scenario for the map's game, or change the map's `game`.                             |
+| `map.json: models[N] names the model file "FILE", but the folder has no file with that name.`                                                                                                      | A `file` model is not in the folder.                                                                                                    | Check the file name.                                                                          |
+| `map.json: models[N] names the model "FILE", which needs the file "PATH", but the folder has no file with that name.`                                                                              | A `.gltf` names a `.bin` or texture that is not in the folder.                                                                          | Add the file, or save the model with its data inside.                                         |
+| `map.json: models[N] names the model "FILE", which points at "PATH" outside the map folder. Put the file in the folder and point at it there.`                                                     | A `.gltf` names a file outside the folder.                                                                                              | Move the file into the folder and edit the path in the `.gltf`.                               |
 
 ### Problems with the surround
 
 These are warnings. The map still loads and uses a short fading edge, and each message ends by saying so.
 
-| Message | What it means | What to do |
-| --- | --- | --- |
-| `map.json: files.surround must name a picture and a heightmap, each a file inside the map folder.` | One of the two is missing, or a name is not a file inside the folder. | Name both, as paths inside the folder written with `/`. |
-| `map.json names a surround in files.surround, but no heightmap in files.heightmap. A surround needs both.` | The map has no heightmap of its own. | Add `files.heightmap`, or remove `files.surround`. |
-| `The surround file "FILE" is not in the map folder.` | A file in `files.surround` is not in the folder, or coilbox could not read it out of a game archive. | Check the file name, including upper and lower case. |
-| `The surround file "FILE" could not be opened as an image.` | The file is not an image coilbox can open. | Save it again as a PNG. |
-| `The surround heightmap "FILE" is W by H pixels and the heightmap "FILE" is W by H. The surround must add the same whole number of pixels to all four sides.` | The two heightmaps do not line up. | Resize the surround heightmap. See [How big to make it](#how-big-to-make-it). |
-| `The surround picture "FILE" is W by H pixels. It must be W by H to reach as far as the surround heightmap.` | The surround picture reaches further or less far than the surround heightmap. | Resize the surround picture to the size the message gives. |
+| Message                                                                                                                                                       | What it means                                                                                        | What to do                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `map.json: files.surround must name a picture and a heightmap, each a file inside the map folder.`                                                            | One of the two is missing, or a name is not a file inside the folder.                                | Name both, as paths inside the folder written with `/`.                       |
+| `map.json names a surround in files.surround, but no heightmap in files.heightmap. A surround needs both.`                                                    | The map has no heightmap of its own.                                                                 | Add `files.heightmap`, or remove `files.surround`.                            |
+| `The surround file "FILE" is not in the map folder.`                                                                                                          | A file in `files.surround` is not in the folder, or coilbox could not read it out of a game archive. | Check the file name, including upper and lower case.                          |
+| `The surround file "FILE" could not be opened as an image.`                                                                                                   | The file is not an image coilbox can open.                                                           | Save it again as a PNG.                                                       |
+| `The surround heightmap "FILE" is W by H pixels and the heightmap "FILE" is W by H. The surround must add the same whole number of pixels to all four sides.` | The two heightmaps do not line up.                                                                   | Resize the surround heightmap. See [How big to make it](#how-big-to-make-it). |
+| `The surround picture "FILE" is W by H pixels. It must be W by H to reach as far as the surround heightmap.`                                                  | The surround picture reaches further or less far than the surround heightmap.                        | Resize the surround picture to the size the message gives.                    |
 
 ### Problems with an installed map
 
 These come from the Conquest page, the import and the game archive reader.
 
-| Message | What it means | What to do |
-| --- | --- | --- |
-| `map.json: the id "ID" does not match the folder "FOLDER" the map is stored in.` | An imported map's folder was renamed or copied in by hand. Coilbox stores an imported map in a folder named after its id. | Import the map from a zip instead. |
-| `No hand-made map with the id "ID" is installed, and no installed game carries one. A game update may have removed it.` | Coilbox was asked for a map it does not have. | Bundle or import the map, or update the game. |
-| `The game "GAME" carries a map with the id "ID", and a map a game carries cannot be replaced. Change the id in map.json and import it again.` | You imported a zip whose id a game archive already uses. | Give your map another `id`. |
-| `A map with the id "ID" ships with this copy of coilbox and cannot be replaced.` | You imported a zip whose id a bundled map uses. | Give your map another `id`. |
-| `The map was installed as "ID" but could not be read back, and taking it out again failed. Remove it from the Conquest page. DETAIL` | The import copied the map and could not read it. | Remove the map from the Conquest page, then import it again. |
-| `map.json: the game shortname "NAME" is not "NAME", the shortname of the game that carries the map.` | A map in a game archive names another game. | Set `game.shortname` to the game's own shortname. |
-| `"FILE" is in the game archive, but WHY` | The reader could not read a file from the game archive. See [Inside a game archive](#inside-a-game-archive). | Follow WHY. |
-| `coilbox/maps/index.json is not valid JSON, so its settings are not used.` | The game archive's settings file is not JSON. | Fix the JSON. |
-| `coilbox/maps/index.json must hold an object such as { "onlyOwnMaps": true }.` | The settings file is a list or a single value. | Wrap it in `{` and `}`. |
-| `coilbox/maps/index.json: onlyOwnMaps must be true or false.` | `onlyOwnMaps` holds something else. | Write `true` or `false` without quotes. |
+| Message                                                                                                                                       | What it means                                                                                                             | What to do                                                   |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `map.json: the id "ID" does not match the folder "FOLDER" the map is stored in.`                                                              | An imported map's folder was renamed or copied in by hand. Coilbox stores an imported map in a folder named after its id. | Import the map from a zip instead.                           |
+| `No hand-made map with the id "ID" is installed, and no installed game carries one. A game update may have removed it.`                       | Coilbox was asked for a map it does not have.                                                                             | Bundle or import the map, or update the game.                |
+| `The game "GAME" carries a map with the id "ID", and a map a game carries cannot be replaced. Change the id in map.json and import it again.` | You imported a zip whose id a game archive already uses.                                                                  | Give your map another `id`.                                  |
+| `A map with the id "ID" ships with this copy of coilbox and cannot be replaced.`                                                              | You imported a zip whose id a bundled map uses.                                                                           | Give your map another `id`.                                  |
+| `The map was installed as "ID" but could not be read back, and taking it out again failed. Remove it from the Conquest page. DETAIL`          | The import copied the map and could not read it.                                                                          | Remove the map from the Conquest page, then import it again. |
+| `map.json: the game shortname "NAME" is not "NAME", the shortname of the game that carries the map.`                                          | A map in a game archive names another game.                                                                               | Set `game.shortname` to the game's own shortname.            |
+| `"FILE" is in the game archive, but WHY`                                                                                                      | The reader could not read a file from the game archive. See [Inside a game archive](#inside-a-game-archive).              | Follow WHY.                                                  |
+| `coilbox/maps/index.json is not valid JSON, so its settings are not used.`                                                                    | The game archive's settings file is not JSON.                                                                             | Fix the JSON.                                                |
+| `coilbox/maps/index.json must hold an object such as { "onlyOwnMaps": true }.`                                                                | The settings file is a list or a single value.                                                                            | Wrap it in `{` and `}`.                                      |
+| `coilbox/maps/index.json: onlyOwnMaps must be true or false.`                                                                                 | `onlyOwnMaps` holds something else.                                                                                       | Write `true` or `false` without quotes.                      |
 
 ### Problems with a zip
 
 The import refuses a zip with one of these sentences. See [As a zip](#as-a-zip) for the rules behind them.
 
-| Message | What to do |
-| --- | --- |
-| `This is not a zip file: DETAIL` or `Could not open the zip file: DETAIL` or `Could not read the zip file: DETAIL` | Zip the folder again. |
-| `The zip holds N entries, and a map may hold N at most.` | Remove files the map does not use. |
-| `The zip holds "PATH", which is a link to another file. A map may hold only files.` | Replace the link with the file. |
-| `The zip holds "PATH", which is an absolute path.` | Zip the folder from inside its parent, so paths are relative. |
-| `The zip holds "PATH", which has a character a file name cannot use.` | Rename the file without backslashes, colons or control characters. |
-| `The zip holds "PATH", which points outside the map folder.` | Remove the `..` step from the path. |
-| `The zip has no map.json at its top level or inside a single folder.` | Put `map.json` at the top of the zip, or keep every file inside one folder. |
-| `The zip unpacks to more than N MB, which is larger than a map may be.` | Shrink the images, or leave out files the map does not use. |
-| `Could not unpack "PATH": DETAIL` | Two entries may share a name. Rename one and zip again. |
-| `map.json needs an "id" made of letters, digits and -.` | Fix the `id`. |
+| Message                                                                                                            | What to do                                                                  |
+| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `This is not a zip file: DETAIL` or `Could not open the zip file: DETAIL` or `Could not read the zip file: DETAIL` | Zip the folder again.                                                       |
+| `The zip holds N entries, and a map may hold N at most.`                                                           | Remove files the map does not use.                                          |
+| `The zip holds "PATH", which is a link to another file. A map may hold only files.`                                | Replace the link with the file.                                             |
+| `The zip holds "PATH", which is an absolute path.`                                                                 | Zip the folder from inside its parent, so paths are relative.               |
+| `The zip holds "PATH", which has a character a file name cannot use.`                                              | Rename the file without backslashes, colons or control characters.          |
+| `The zip holds "PATH", which points outside the map folder.`                                                       | Remove the `..` step from the path.                                         |
+| `The zip has no map.json at its top level or inside a single folder.`                                              | Put `map.json` at the top of the zip, or keep every file inside one folder. |
+| `The zip unpacks to more than N MB, which is larger than a map may be.`                                            | Shrink the images, or leave out files the map does not use.                 |
+| `Could not unpack "PATH": DETAIL`                                                                                  | Two entries may share a name. Rename one and zip again.                     |
+| `map.json needs an "id" made of letters, digits and -.`                                                            | Fix the `id`.                                                               |
 
 ## Ship a map
 

@@ -81,6 +81,7 @@ Each file starts with an optional **frontmatter** block — a `---`-fenced set o
 
 ```markdown
 ---
+
 path: rules
 title: House Rules
 icon: info
@@ -97,15 +98,15 @@ background: pages/bg.jpg
 See the [about page](#/pages/about) for more.
 ```
 
-| Key          | Meaning                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------ |
+| Key          | Meaning                                                                                                                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `path`       | Route slug. The page is served at `#/pages/<path>` (always namespaced under `pages/` so it can't collide with a built-in screen). Lowercase `a-z 0-9 - /`; omitted → derived from the filename. |
-| `title`      | Breadcrumb and sidebar label. Omitted → the slug.                                                |
-| `icon`       | Sidebar icon — same name list as [`links`](#links-object).                                       |
-| `nav`        | `false` keeps the page reachable by link/route but adds **no** sidebar item (a hidden-but-linkable page). Default `true`. |
-| `group`      | Sidebar group heading; pages sharing a `group` collect under it. Omitted → a top-level item.     |
-| `order`      | Sort order among pages (sidebar + routes).                                                        |
-| `background` | A full-page background image. `.coilbox`-relative (e.g. `pages/bg.jpg`) or an inline `data:`/`https:` URL. |
+| `title`      | Breadcrumb and sidebar label. Omitted → the slug.                                                                                                                                               |
+| `icon`       | Sidebar icon — same name list as [`links`](#links-object).                                                                                                                                      |
+| `nav`        | `false` keeps the page reachable by link/route but adds **no** sidebar item (a hidden-but-linkable page). Default `true`.                                                                       |
+| `group`      | Sidebar group heading; pages sharing a `group` collect under it. Omitted → a top-level item.                                                                                                    |
+| `order`      | Sort order among pages (sidebar + routes).                                                                                                                                                      |
+| `background` | A full-page background image. `.coilbox`-relative (e.g. `pages/bg.jpg`) or an inline `data:`/`https:` URL.                                                                                      |
 
 Notes:
 
@@ -137,10 +138,10 @@ A distribution can change Coilbox's wording in a language it ships, or add a lan
 { "code": "eo", "name": "Esperanto", "direction": "ltr" }
 ```
 
-| Key         | Meaning |
-| ----------- | ------- |
-| `code`      | The language code. It must match the folder's name. |
-| `name`      | The language's name in its own language, as the Language picker lists it. |
+| Key         | Meaning                                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| `code`      | The language code. It must match the folder's name.                                                   |
+| `name`      | The language's name in its own language, as the Language picker lists it.                             |
 | `direction` | `ltr` or `rtl`. Default `ltr`. Coilbox records it, but lays every language out left to right for now. |
 
 `messages.json` is the catalog `lingui compile --namespace json` writes for one locale. In a Coilbox checkout, edit the translations in `src/locales/<code>/messages.po` and run `bunx lingui compile --namespace json`, which writes `messages.json` beside it. For a language Coilbox does not ship, add its code to `LOCALES` in `src/i18n/locales.ts` and run `bun run i18n:extract` first, to get a `.po` file to fill in. A message is keyed by an id Lingui makes from the English text, so a pack works only against the Coilbox release whose catalog it was compiled from. A message whose English changes in a later release gets a new id and shows Coilbox's own text again.
@@ -153,11 +154,11 @@ A distribution can change Coilbox's wording in a language it ships, or add a lan
 
 Profile content is composable through a single `@<namespace>/<rest>` token. The first segment after `@` is a namespace, so there's no ambiguity between (say) a file named `route` and the route namespace:
 
-| Token                          | Means                                                                 |
-| ------------------------------ | --------------------------------------------------------------------- |
-| `@.coilbox/<path>`             | A **file** under the portable `.coilbox/` folder. A path that escapes the folder (`..`, absolute) is rejected — it can only read files you shipped. |
-| `@route/<app-route>`           | An **in-app route**, e.g. `@route/singleplayer`, `@route/library/games`. |
-| `@widget/<name>[/<arg>]`       | An embedded **live Coilbox component** (see [widgets](#widget-catalogue) below). |
+| Token                    | Means                                                                                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@.coilbox/<path>`       | A **file** under the portable `.coilbox/` folder. A path that escapes the folder (`..`, absolute) is rejected — it can only read files you shipped. |
+| `@route/<app-route>`     | An **in-app route**, e.g. `@route/singleplayer`, `@route/library/games`.                                                                            |
+| `@widget/<name>[/<arg>]` | An embedded **live Coilbox component** (see [widgets](#widget-catalogue) below).                                                                    |
 
 Anything that can't be resolved (a missing file, an unknown widget, an escaping path) renders a **visible error/placeholder**, never a silent blank — so a typo in a bundle is obvious rather than mysterious.
 
@@ -166,7 +167,12 @@ Anything that can't be resolved (a missing file, an unknown widget, an escaping 
 The [`welcome`](#welcome-object) `html`/`css` fields accept a `@.coilbox/<path>` reference instead of an inline fragment, so you can keep the markup in its own file:
 
 ```json
-{ "welcome": { "html": "@.coilbox/welcome.html", "css": "@.coilbox/welcome.css" } }
+{
+  "welcome": {
+    "html": "@.coilbox/welcome.html",
+    "css": "@.coilbox/welcome.css"
+  }
+}
 ```
 
 The referenced `.html` file's raw HTML is injected as-is — the **one** place raw HTML is allowed (it's your own trusted, script-free file, same as the inline fragment).
@@ -212,13 +218,13 @@ Drop a live piece of Coilbox GUI into a page by putting a `@widget/<name>` token
 @widget/faction-button/Beyond All Reason
 ```
 
-| Widget                          | Renders                                                                 |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| `@widget/onboarding`            | The first-run "Set up Coilbox" + get-started download cards.            |
-| `@widget/welcome`               | The branded [`welcome`](#welcome-object) screen.                        |
-| `@widget/map-pack`              | The curated [map-pack](#maplists-object) download banner.               |
-| `@widget/build-tree/<game>`     | A game's full build-tree graph (all factions, tabbed) in the page.      |
-| `@widget/faction-button/<game>` | Per-faction buttons that open the build-tree drawer.                    |
+| Widget                          | Renders                                                            |
+| ------------------------------- | ------------------------------------------------------------------ |
+| `@widget/onboarding`            | The first-run "Set up Coilbox" + get-started download cards.       |
+| `@widget/welcome`               | The branded [`welcome`](#welcome-object) screen.                   |
+| `@widget/map-pack`              | The curated [map-pack](#maplists-object) download banner.          |
+| `@widget/build-tree/<game>`     | A game's full build-tree graph (all factions, tabbed) in the page. |
+| `@widget/faction-button/<game>` | Per-faction buttons that open the build-tree drawer.               |
 
 The `<game>` arg matches a game's name or shortname (case-insensitive); on a single-game install it can be omitted. While the game is being scanned, or if it isn't installed, the widget shows a skeleton/notice rather than a blank.
 
@@ -314,20 +320,20 @@ Forces a built-in base, the neutral tint behind the whole shell. It is separate 
 
 Hides top-level navigation items (sidebar + welcome launcher) by id, and makes their routes redirect home. Currently these nav ids can be hidden:
 
-| id                   | Sidebar item          |
-| -------------------- | --------------------- |
-| `library.rapid`      | Library > Rapid repositories (Archives and Rapid) |
-| `library.games`      | Library > Games       |
-| `content.setupPacks` | Coilbox hub's "Share a pack" button |
-| `multiplayer.stats`  | Records > Player stats |
-| `conquest.list`      | Play > Conquest       |
-| `runlite.list`       | Play > Warpath        |
-| `career.overview`    | Records > Career      |
-| `campaign.builder`   | Campaign builder > Builder |
-| `analytics.matchStats` | The match statistics on a replay's page (the chart, build orders and recorded events, and the roster's totals and APM), the Replays page figures and the player dossier's match figures |
-| `analytics.spatialLayers` | The layers on a replay's map: start positions, buildings ordered, building density and order density, with their toggles. The start boxes stay |
-| `analytics.mapInsight` | The "How this map is played" section on a map's page: one picture of every match on that map in the library. Hiding `multiplayer.stats` hides it too, because it is built from the same records |
-| `analytics.run` | The button that runs the engine over a replay to analyse it, and everything that steers a run. An analysis that is already stored still shows |
+| id                        | Sidebar item                                                                                                                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `library.rapid`           | Library > Rapid repositories (Archives and Rapid)                                                                                                                                               |
+| `library.games`           | Library > Games                                                                                                                                                                                 |
+| `content.setupPacks`      | Coilbox hub's "Share a pack" button                                                                                                                                                             |
+| `multiplayer.stats`       | Records > Player stats                                                                                                                                                                          |
+| `conquest.list`           | Play > Conquest                                                                                                                                                                                 |
+| `runlite.list`            | Play > Warpath                                                                                                                                                                                  |
+| `career.overview`         | Records > Career                                                                                                                                                                                |
+| `campaign.builder`        | Campaign builder > Builder                                                                                                                                                                      |
+| `analytics.matchStats`    | The match statistics on a replay's page (the chart, build orders and recorded events, and the roster's totals and APM), the Replays page figures and the player dossier's match figures         |
+| `analytics.spatialLayers` | The layers on a replay's map: start positions, buildings ordered, building density and order density, with their toggles. The start boxes stay                                                  |
+| `analytics.mapInsight`    | The "How this map is played" section on a map's page: one picture of every match on that map in the library. Hiding `multiplayer.stats` hides it too, because it is built from the same records |
+| `analytics.run`           | The button that runs the engine over a replay to analyse it, and everything that steers a run. An analysis that is already stored still shows                                                   |
 
 ```json
 { "version": 1, "hide": ["library.games", "library.rapid"] }
@@ -349,20 +355,20 @@ Hides top-level navigation items (sidebar + welcome launcher) by id, and makes t
 
 Hides settings sections from the Settings navigation by id. **Any** app settings section can be hidden:
 
-| id                | Settings section   |
-| ----------------- | ------------------ |
-| `general`         | General            |
-| `content-folders` | Content Folders    |
-| `engines`         | Engines            |
-| `engine-settings` | Engine settings    |
-| `sources`         | Sources            |
-| `lobby-servers`   | Lobby servers      |
-| `uberstress`      | uberstress         |
-| `mapconv`         | mapconv            |
-| `updates`         | Updates            |
-| `game-updates`    | Game updates       |
-| `profile`         | Distribution profile |
-| `frame.appearance`| Appearance (theme/accent) |
+| id                 | Settings section          |
+| ------------------ | ------------------------- |
+| `general`          | General                   |
+| `content-folders`  | Content Folders           |
+| `engines`          | Engines                   |
+| `engine-settings`  | Engine settings           |
+| `sources`          | Sources                   |
+| `lobby-servers`    | Lobby servers             |
+| `uberstress`       | uberstress                |
+| `mapconv`          | mapconv                   |
+| `updates`          | Updates                   |
+| `game-updates`     | Game updates              |
+| `profile`          | Distribution profile      |
+| `frame.appearance` | Appearance (theme/accent) |
 
 ```json
 { "version": 1, "hideSettings": ["engines", "engine-settings", "sources"] }
@@ -371,7 +377,12 @@ Hides settings sections from the Settings navigation by id. **Any** app settings
 Hiding the built-in **Appearance** section pairs well with forcing `mode` / `accent` — it removes the theme controls so the brand's look is fixed:
 
 ```json
-{ "version": 1, "mode": "dark", "accent": "orange", "hideSettings": ["frame.appearance"] }
+{
+  "version": 1,
+  "mode": "dark",
+  "accent": "orange",
+  "hideSettings": ["frame.appearance"]
+}
 ```
 
 > Note: hiding is presentational — a hidden section is still reachable by a direct
@@ -444,7 +455,10 @@ Instead of inlining the markup, point `html`/`css` at a **file** in your `.coilb
 ```json
 {
   "version": 1,
-  "welcome": { "html": "@.coilbox/welcome.html", "css": "@.coilbox/welcome.css" }
+  "welcome": {
+    "html": "@.coilbox/welcome.html",
+    "css": "@.coilbox/welcome.css"
+  }
 }
 ```
 
@@ -499,14 +513,17 @@ Leaving `onboarding` out of a [`home.zones`](#home-object) list hides the cards 
 Names a campaign or a scenario you bundle as where a new player starts. The home page shows a "Start here" card for it in the place the [`continue`](#the-zones) card takes, on a fresh install where there is nothing to resume yet.
 
 ```json
-{ "version": 1, "start": { "campaign": "b2f6c1d0-7e3a-4c55-9a41-0d8f5e2a6c17" } }
+{
+  "version": 1,
+  "start": { "campaign": "b2f6c1d0-7e3a-4c55-9a41-0d8f5e2a6c17" }
+}
 ```
 
-| Field      | Meaning                                                                                              |
-| ---------- | ---------------------------------------------------------------------------------------------------- |
-| `campaign` | The `id` of a campaign in `.coilbox/campaigns/`. Required.                                           |
-| `mission`  | The `id` of one mission in that campaign. Leave it out to start on the campaign's first mission.     |
-| `scenario` | The `id` of a scenario in `.coilbox/scenarios/`. Use it in place of `campaign`, never beside it.     |
+| Field      | Meaning                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| `campaign` | The `id` of a campaign in `.coilbox/campaigns/`. Required.                                       |
+| `mission`  | The `id` of one mission in that campaign. Leave it out to start on the campaign's first mission. |
+| `scenario` | The `id` of a scenario in `.coilbox/scenarios/`. Use it in place of `campaign`, never beside it. |
 
 Give `campaign` or `scenario`, not both. `campaign` and `mission` are the `id` values inside the campaign's exported `.json`, not its title or file name. See [Bundling a campaign in a distribution](campaigns.md#bundle-a-campaign-in-a-distribution) for how the campaign gets into the package.
 
@@ -523,7 +540,10 @@ What the card does:
 A scenario you bundle on its own, with no campaign around it, can be the starting point too.
 
 ```json
-{ "version": 1, "start": { "scenario": "0c9d4a7e-52b1-4f3a-9e68-7a1d2c3b4e5f" } }
+{
+  "version": 1,
+  "start": { "scenario": "0c9d4a7e-52b1-4f3a-9e68-7a1d2c3b4e5f" }
+}
 ```
 
 `scenario` is the `id` inside the scenario's exported `.json`. See [Ship a scenario in a distribution](scenarios.md#ship-a-scenario-in-a-distribution) for how the scenario gets into the package.
@@ -569,15 +589,18 @@ A profile with both gets the welcome, and `home` is ignored: a page that has bee
     "zones": [
       { "zone": "greeting", "title": "Ironhold", "tagline": "Hold the line." },
       { "zone": "continue" },
-      { "zone": "cards", "art": { "runlite.list": "@.coilbox/art/warpath.png" } },
+      {
+        "zone": "cards",
+        "art": { "runlite.list": "@.coilbox/art/warpath.png" }
+      },
       { "html": "@.coilbox/home/community.html" }
     ]
   }
 }
 ```
 
-| Field        | Meaning                                                                                     |
-| ------------ | ------------------------------------------------------------------------------------------- |
+| Field        | Meaning                                                                                      |
+| ------------ | -------------------------------------------------------------------------------------------- |
 | `layout`     | The named arrangement of the zones. Omit it to track the Coilbox default.                    |
 | `background` | A [`@.coilbox/<path>` reference](#file-references) to a backdrop image, or `false` for none. |
 | `zones`      | The page, in order. Omit it to track the Coilbox default.                                    |
@@ -586,28 +609,28 @@ A profile with both gets the welcome, and `home` is ignored: a page that has bee
 
 Six zones make up the page. Each one is self-contained and draws nothing when it has nothing to say, so a page never has a hole in it.
 
-| Zone id      | Draws                                                                                                                     | Draws nothing when                                                                        |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `onboarding` | The "Set up Coilbox" card (content folder and engine) and the get-started download suggestions.                            | Setup is done, the player has a game and at least three maps, the player dismissed the card, or [`onboarding`](#onboarding-string) is `"off"`. |
-| `greeting`   | The page heading and the line under it. Greets by lobby name once logged in.                                              | Never. An app always has a title, though the line under it depends on your other zones. See [What the greeting says depends on the rest of your list](#what-the-greeting-says-depends-on-the-rest-of-your-list). |
-| `continue`   | One card for the thing you were last doing: a Warpath run, the next campaign mission, a conquest, a battle you can still rejoin, or your last skirmish setup. | There is nothing to resume, which includes every fresh install unless [`start`](#start-object) names a mission. |
-| `resume`     | Up to three runners-up the `continue` card did not take, plus a "log in as" card when you are logged out with a saved login. | There are no runners-up.                                                                   |
-| `cards`      | Every sidebar destination as a card, in the sidebar's own groups. A group's external links share one card at its end.      | The build has no navigation left outside Home.                                             |
-| `suggested`  | One curated map to download that the player does not already have, chosen by date. Sits in the tool grid's Downloads group, or at the top of the page when the player has no maps at all and the `onboarding` zone is offering none. | The player already has every curated map, or the catalog offers none that can be installed and pictured. |
+| Zone id      | Draws                                                                                                                                                                                                                                | Draws nothing when                                                                                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onboarding` | The "Set up Coilbox" card (content folder and engine) and the get-started download suggestions.                                                                                                                                      | Setup is done, the player has a game and at least three maps, the player dismissed the card, or [`onboarding`](#onboarding-string) is `"off"`.                                                                   |
+| `greeting`   | The page heading and the line under it. Greets by lobby name once logged in.                                                                                                                                                         | Never. An app always has a title, though the line under it depends on your other zones. See [What the greeting says depends on the rest of your list](#what-the-greeting-says-depends-on-the-rest-of-your-list). |
+| `continue`   | One card for the thing you were last doing: a Warpath run, the next campaign mission, a conquest, a battle you can still rejoin, or your last skirmish setup.                                                                        | There is nothing to resume, which includes every fresh install unless [`start`](#start-object) names a mission.                                                                                                  |
+| `resume`     | Up to three runners-up the `continue` card did not take, plus a "log in as" card when you are logged out with a saved login.                                                                                                         | There are no runners-up.                                                                                                                                                                                         |
+| `cards`      | Every sidebar destination as a card, in the sidebar's own groups. A group's external links share one card at its end.                                                                                                                | The build has no navigation left outside Home.                                                                                                                                                                   |
+| `suggested`  | One curated map to download that the player does not already have, chosen by date. Sits in the tool grid's Downloads group, or at the top of the page when the player has no maps at all and the `onboarding` zone is offering none. | The player already has every curated map, or the catalog offers none that can be installed and pictured.                                                                                                         |
 
 The ids in the first column are what you write in `zones`.
 
 Each entry is an object naming one zone, plus whatever that zone takes:
 
-| Entry key  | Applies to      | Meaning                                                                       |
-| ---------- | --------------- | ----------------------------------------------------------------------------- |
-| `zone`     | any entry       | The zone id from the table above.                                              |
-| `html`     | an entry with no `zone` | Your own markup, as a block between zones. See [Markup around and between zones](#markup-around-and-between-zones). |
-| `before`   | any entry       | Markup at the head of that entry.                                              |
-| `after`    | any entry       | Markup at the foot of that entry.                                              |
-| `title`    | `greeting`      | The heading, replacing the one Coilbox would have chosen.                      |
-| `tagline`  | `greeting`      | The line under the heading.                                                    |
-| `art`      | `cards`         | Per-tool card pictures. See [Card art for one tool](#card-art-for-one-tool).   |
+| Entry key | Applies to              | Meaning                                                                                                             |
+| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `zone`    | any entry               | The zone id from the table above.                                                                                   |
+| `html`    | an entry with no `zone` | Your own markup, as a block between zones. See [Markup around and between zones](#markup-around-and-between-zones). |
+| `before`  | any entry               | Markup at the head of that entry.                                                                                   |
+| `after`   | any entry               | Markup at the foot of that entry.                                                                                   |
+| `title`   | `greeting`              | The heading, replacing the one Coilbox would have chosen.                                                           |
+| `tagline` | `greeting`              | The line under the heading.                                                                                         |
+| `art`     | `cards`                 | Per-tool card pictures. See [Card art for one tool](#card-art-for-one-tool).                                        |
 
 A key written on an entry that does not take it is ignored, so `title` on `cards` does nothing, and `html` on an entry that names a `zone` does nothing either. Coilbox says which key and which entry, on the console and in the profile panel, and says it whatever the value is: the fix is to move the key, not to correct it.
 
@@ -655,11 +678,11 @@ So keep `onboarding` in your list unless you mean to remove the offer, and use `
 
 The greeting is the one zone that talks about the others, so leaving a zone out changes the line under the heading:
 
-| Your list has                     | The line under the heading                                                 |
-| --------------------------------- | -------------------------------------------------------------------------- |
-| `continue` or `resume`, with something waiting | "Pick up where you left off."                                   |
-| `cards`                           | "Choose a tool to get started.", or "No tools available yet." if the grid draws no card |
-| none of those three               | Nothing. The heading stands on its own.                                    |
+| Your list has                                  | The line under the heading                                                              |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `continue` or `resume`, with something waiting | "Pick up where you left off."                                                           |
+| `cards`                                        | "Choose a tool to get started.", or "No tools available yet." if the grid draws no card |
+| none of those three                            | Nothing. The heading stands on its own.                                                 |
 
 Every one of those sentences is about a zone. Left on a page that does not carry it, each points at something the player cannot see: a resume that is not offered, or a grid you chose not to show described as an install with no tools in it. So Coilbox drops the sentence rather than the zone.
 
@@ -674,7 +697,10 @@ Every entry takes `before` and `after` markup, and an entry with `html` instead 
   "version": 1,
   "home": {
     "zones": [
-      { "zone": "greeting", "before": "<p class=\"kicker\">Ironhold Command</p>" },
+      {
+        "zone": "greeting",
+        "before": "<p class=\"kicker\">Ironhold Command</p>"
+      },
       { "zone": "cards", "after": "@.coilbox/home/roster.html" },
       { "html": "@.coilbox/home/community.html" }
     ]
@@ -751,22 +777,22 @@ You write this JSON by hand and nothing checks it before you ship. So a mistake 
 
 A release build does not expose that console, so the same list is in the app: Settings > Distribution profile, "Validate profile". The `home` row names every entry it dropped and every `@.coilbox/` file it could not read, in the words the console got. The summary above it says which layout drew the page, how many zones it drew, and whether that was your list or the tracking default, so a zone list that was thrown away for being empty or all-bad shows as a zone count you did not write.
 
-| You wrote                                          | You get                                                      |
-| -------------------------------------------------- | ------------------------------------------------------------ |
-| `home` as a string, number, boolean or array        | The stock page.                                              |
-| `layout` that is not a string, or a name this build does not ship | The default layout, and a list of the names it does ship. |
-| `zones` that is not an array, or is empty           | The stock page. An empty page is indistinguishable from a crash. |
-| A zone entry that is not an object                  | That entry dropped, the rest of the list kept.               |
-| An unknown zone name                                | That entry dropped, named in the warning.                    |
-| The same zone twice                                 | The first kept, the second dropped.                          |
-| An entry with neither `zone` nor `html`             | That entry dropped.                                          |
-| Every entry bad                                     | The stock page.                                              |
-| `title`, `tagline`, `before` or `after` that is not a string | That key ignored, the entry drawn as Coilbox would draw it. |
-| A key on an entry that does not take it, such as `title` on `cards` or `html` beside a `zone` | Nothing, and a line saying so rather than one about its value. A `@.coilbox/` file it names is not read either. |
-| `art` that is not an object                         | The whole map ignored, every card walks the chain.           |
-| An `art` value that is neither a `@.coilbox/` reference nor `false` | That tool dropped from the map and walking the chain, the rest of the map kept. |
-| `background` that is neither a `@.coilbox/` reference nor `false` | The default wash.                                |
-| A `@.coilbox/` file that is not there               | A visible error block for markup, a card that falls back to the icon for art, and the default wash for the backdrop. |
+| You wrote                                                                                     | You get                                                                                                              |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `home` as a string, number, boolean or array                                                  | The stock page.                                                                                                      |
+| `layout` that is not a string, or a name this build does not ship                             | The default layout, and a list of the names it does ship.                                                            |
+| `zones` that is not an array, or is empty                                                     | The stock page. An empty page is indistinguishable from a crash.                                                     |
+| A zone entry that is not an object                                                            | That entry dropped, the rest of the list kept.                                                                       |
+| An unknown zone name                                                                          | That entry dropped, named in the warning.                                                                            |
+| The same zone twice                                                                           | The first kept, the second dropped.                                                                                  |
+| An entry with neither `zone` nor `html`                                                       | That entry dropped.                                                                                                  |
+| Every entry bad                                                                               | The stock page.                                                                                                      |
+| `title`, `tagline`, `before` or `after` that is not a string                                  | That key ignored, the entry drawn as Coilbox would draw it.                                                          |
+| A key on an entry that does not take it, such as `title` on `cards` or `html` beside a `zone` | Nothing, and a line saying so rather than one about its value. A `@.coilbox/` file it names is not read either.      |
+| `art` that is not an object                                                                   | The whole map ignored, every card walks the chain.                                                                   |
+| An `art` value that is neither a `@.coilbox/` reference nor `false`                           | That tool dropped from the map and walking the chain, the rest of the map kept.                                      |
+| `background` that is neither a `@.coilbox/` reference nor `false`                             | The default wash.                                                                                                    |
+| A `@.coilbox/` file that is not there                                                         | A visible error block for markup, a card that falls back to the icon for art, and the default wash for the backdrop. |
 
 The rule behind the table is that one mistake costs the thing it was written for and nothing else.
 
@@ -842,20 +868,34 @@ What each part of it is doing:
 
 Adds external links to the sidebar **and** the home launcher — e.g. a Discord invite or a wiki. Each entry:
 
-| Field   | Required | Meaning                                                        |
-| ------- | -------- | -------------------------------------------------------------- |
-| `label` | yes      | Sidebar/launcher text, e.g. `"Discord"`.                       |
-| `href`  | yes      | URL opened in the system browser. Must be `http(s)` / `mailto` / `tel`. |
-| `icon`  | no       | Icon name from the list below; unknown or omitted uses a generic link icon. |
+| Field   | Required | Meaning                                                                                                                                                            |
+| ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `label` | yes      | Sidebar/launcher text, e.g. `"Discord"`.                                                                                                                           |
+| `href`  | yes      | URL opened in the system browser. Must be `http(s)` / `mailto` / `tel`.                                                                                            |
+| `icon`  | no       | Icon name from the list below; unknown or omitted uses a generic link icon.                                                                                        |
 | `group` | no       | Sidebar group heading. Links sharing a `group` merge into one section; omitting it uses a default **Links** group. These groups sit below the built-in navigation. |
 
 ```json
 {
   "version": 1,
   "links": [
-    { "label": "Discord", "href": "https://discord.gg/xxxx", "icon": "discord" },
-    { "label": "Wiki", "href": "https://wiki.example", "icon": "docs", "group": "Community" },
-    { "label": "Donate", "href": "https://example.com/donate", "icon": "heart", "group": "Community" }
+    {
+      "label": "Discord",
+      "href": "https://discord.gg/xxxx",
+      "icon": "discord"
+    },
+    {
+      "label": "Wiki",
+      "href": "https://wiki.example",
+      "icon": "docs",
+      "group": "Community"
+    },
+    {
+      "label": "Donate",
+      "href": "https://example.com/donate",
+      "icon": "heart",
+      "group": "Community"
+    }
   ]
 }
 ```
@@ -868,21 +908,21 @@ Malformed entries (missing `label` / `href`, or an href scheme the browser opene
 
 Controls the multiplayer **lobby-server** presets a distribution ships: a preferred "official" server, which stock presets appear, and the chat channels a player joins on login. It narrows and brands the Settings > Lobby servers list without ever locking the player out — they can still add their own servers and remove their own logins.
 
-| Field      | Required | Meaning                                                          |
-| ---------- | -------- | ---------------------------------------------------------------- |
-| `official` | no       | The preferred server. Either a built-in **id** (a string, e.g. `"recoil-official"`) to promote an existing preset, or an inline server object (below). Shown with an **Official** badge, listed first, and not removable. |
-| `presets`  | no       | Allow-list of built-in server **ids** to keep. Omitted → all built-ins shown (the default). Present → only these appear (plus `official`); `[]` hides every stock preset, leaving just the official one. Never restricts the player's own custom servers. |
+| Field      | Required | Meaning                                                                                                                                                                                                                                                                         |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `official` | no       | The preferred server. Either a built-in **id** (a string, e.g. `"recoil-official"`) to promote an existing preset, or an inline server object (below). Shown with an **Official** badge, listed first, and not removable.                                                       |
+| `presets`  | no       | Allow-list of built-in server **ids** to keep. Omitted → all built-ins shown (the default). Present → only these appear (plus `official`); `[]` hides every stock preset, leaving just the official one. Never restricts the player's own custom servers.                       |
 | `channels` | no       | Channels seeded into the auto-join list the **first** time a login connects to the official server. A seed, not a lock: the player can leave them afterwards and they stay gone. Each entry is a channel name string, or `{ "name": "...", "key": "..." }` for a keyed channel. |
 
 An inline `official` server object:
 
-| Field             | Required | Meaning                                          |
-| ----------------- | -------- | ------------------------------------------------ |
-| `host`            | yes      | Hostname, e.g. `"lobby.example.org"`.            |
-| `name`            | no       | Display name; defaults to the host.              |
-| `port`            | no       | TCP port. Defaults to `8200`.                    |
-| `tls`             | no       | Connect over TLS. Defaults to `false`.           |
-| `allowSelfSigned` | no       | Accept a self-signed cert. Defaults to `false`.  |
+| Field             | Required | Meaning                                         |
+| ----------------- | -------- | ----------------------------------------------- |
+| `host`            | yes      | Hostname, e.g. `"lobby.example.org"`.           |
+| `name`            | no       | Display name; defaults to the host.             |
+| `port`            | no       | TCP port. Defaults to `8200`.                   |
+| `tls`             | no       | Connect over TLS. Defaults to `false`.          |
+| `allowSelfSigned` | no       | Accept a self-signed cert. Defaults to `false`. |
 
 A single-server distribution — one official server, no stock presets:
 
@@ -952,12 +992,12 @@ Ships your own background music. Coilbox plays it while the player is in Coilbox
 }
 ```
 
-| Field     | Type     | Meaning                                                                 |
-| --------- | -------- | ----------------------------------------------------------------------- |
+| Field     | Type     | Meaning                                                                                  |
+| --------- | -------- | ---------------------------------------------------------------------------------------- |
 | `tracks`  | string[] | Paths relative to the `.coilbox/` folder. Without any, the rest of `sound` does nothing. |
-| `enabled` | boolean  | Start playing on launch. Default `false`, so music waits for the player to turn it on. |
-| `volume`  | number   | Starting music volume, `0` to `100`. Default `50`.                      |
-| `shuffle` | boolean  | Play the tracks in a random order rather than as listed. Default `false`. |
+| `enabled` | boolean  | Start playing on launch. Default `false`, so music waits for the player to turn it on.   |
+| `volume`  | number   | Starting music volume, `0` to `100`. Default `50`.                                       |
+| `shuffle` | boolean  | Play the tracks in a random order rather than as listed. Default `false`.                |
 
 With tracks set, Settings > Sound offers "Bundled" as the music source and picks it by default. `enabled` and `volume` are starting values. The player can change the source, the volume or turn music off there, and their choice wins on every launch after.
 
@@ -1056,7 +1096,11 @@ Coilbox checks the list when it fetches, on the address and on every redirect, a
 Points Coilbox at your own copy of the hub's pictures, instead of the built-in `https://tomjn.github.io/coilbox-assets/`. Set it with [`hubUrl`](#huburl-string) when you run your own hub, or your hub's items are drawn with pictures from the public one.
 
 ```json
-{ "version": 1, "hubUrl": "https://hub.example.com", "hubAssetsUrl": "https://assets.example.com/" }
+{
+  "version": 1,
+  "hubUrl": "https://hub.example.com",
+  "hubAssetsUrl": "https://assets.example.com/"
+}
 ```
 
 A trailing slash is optional. An empty string counts as not set. There is no player setting for this one.
@@ -1213,14 +1257,14 @@ This sets the starting state, like [`fullscreen`](#fullscreen-boolean). The play
 
 Starts Coilbox with chosen tool switches on or off. Each key is one switch and overrides `advanced` for that switch. A key you leave out follows `advanced`.
 
-| Key          | Switch in Settings > General | What it shows |
-| ------------ | ---------------------------- | ------------- |
-| `units`      | Unit tools         | unit builder and workshop |
-| `mapping`    | Mapping tools      | Mapping tools, and Decompile on map pages |
-| `animation`  | Animation tools    | Animation |
-| `archives`   | Archives and Rapid | Library > Archives, Library > Rapid repositories, and the Archives tab on game pages |
-| `missions`   | Mission builders   | Campaign builder, and Campaign on game pages |
-| `uberstress` | Uberstress         | uberstress |
+| Key          | Switch in Settings > General | What it shows                                                                        |
+| ------------ | ---------------------------- | ------------------------------------------------------------------------------------ |
+| `units`      | Unit tools                   | unit builder and workshop                                                            |
+| `mapping`    | Mapping tools                | Mapping tools, and Decompile on map pages                                            |
+| `animation`  | Animation tools              | Animation                                                                            |
+| `archives`   | Archives and Rapid           | Library > Archives, Library > Rapid repositories, and the Archives tab on game pages |
+| `missions`   | Mission builders             | Campaign builder, and Campaign on game pages                                         |
+| `uberstress` | Uberstress                   | uberstress                                                                           |
 
 ```json
 { "version": 1, "features": { "mapping": true, "missions": true } }
@@ -1261,33 +1305,33 @@ Controls the app-frame chrome — the sidebar mode, the breadcrumb, the top-bar 
 }
 ```
 
-| Field              | Type    | Meaning                                                                 |
-| ------------------ | ------- | ----------------------------------------------------------------------- |
-| `popover`          | boolean | `true` forces the sidebar into popover mode (a menu button opens it as an overlay); omitted/`false` is a persistent sidebar. A lock — the user has no toggle. |
-| `sidebarCollapsed` | boolean | **Seed** the sidebar to start collapsed. The user can still expand it, and their choice persists. Only meaningful when `popover` is off. |
-| `hideBreadcrumb`   | boolean | Hide the breadcrumb region in the top bar entirely.                     |
-| `historyButtons`   | boolean | Force the top-bar back/forward buttons on (`true`) or off (`false`).    |
-| `fullscreenButton` | boolean | `false` hides the top-bar fullscreen button and makes F11 inert. It does not force fullscreen, which is what [`fullscreenLocked`](#fullscreenlocked-boolean) does. Default `true`. |
-| `menu`             | object  | Branding for the popover menu button (see below).                       |
-| `left` / `center` / `right` | object | A logo/text in the corresponding top-bar slot (see below).     |
+| Field                       | Type    | Meaning                                                                                                                                                                            |
+| --------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `popover`                   | boolean | `true` forces the sidebar into popover mode (a menu button opens it as an overlay); omitted/`false` is a persistent sidebar. A lock — the user has no toggle.                      |
+| `sidebarCollapsed`          | boolean | **Seed** the sidebar to start collapsed. The user can still expand it, and their choice persists. Only meaningful when `popover` is off.                                           |
+| `hideBreadcrumb`            | boolean | Hide the breadcrumb region in the top bar entirely.                                                                                                                                |
+| `historyButtons`            | boolean | Force the top-bar back/forward buttons on (`true`) or off (`false`).                                                                                                               |
+| `fullscreenButton`          | boolean | `false` hides the top-bar fullscreen button and makes F11 inert. It does not force fullscreen, which is what [`fullscreenLocked`](#fullscreenlocked-boolean) does. Default `true`. |
+| `menu`                      | object  | Branding for the popover menu button (see below).                                                                                                                                  |
+| `left` / `center` / `right` | object  | A logo/text in the corresponding top-bar slot (see below).                                                                                                                         |
 
 **`menu` (popover menu-button branding).** When the sidebar is in popover mode (`popover: true`) a menu button in the top bar opens it; this rebrands that button. It is **only visible in popover mode**.
 
-| Field          | Type    | Meaning                                                                         |
-| -------------- | ------- | ------------------------------------------------------------------------------- |
-| `label`        | string  | The button's accessible name and tooltip.                                       |
-| `labelVisible` | boolean | Show the label/logo beside the icon. Defaults to `true` when `label` or `image` is set; set `false` for an icon-only button that still has your `label` as its tooltip. |
-| `icon`         | string  | Icon name (same list as [`links`](#links-object)) for the closed state.         |
-| `iconOpen`     | string  | Icon name for the open state.                                                   |
+| Field          | Type    | Meaning                                                                                                                                                                                                                             |
+| -------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`        | string  | The button's accessible name and tooltip.                                                                                                                                                                                           |
+| `labelVisible` | boolean | Show the label/logo beside the icon. Defaults to `true` when `label` or `image` is set; set `false` for an icon-only button that still has your `label` as its tooltip.                                                             |
+| `icon`         | string  | Icon name (same list as [`links`](#links-object)) for the closed state.                                                                                                                                                             |
+| `iconOpen`     | string  | Icon name for the open state.                                                                                                                                                                                                       |
 | `image`        | string  | A logo shown in place of the label text. Same source rules as [`splash.image`](#splash-object) (`.coilbox`-relative path, or inline `data:`/`https:`). Wins over `label` as the visible content; `label` stays the accessible name. |
 
 **`left` / `center` / `right` (top-bar logos).** Each places a logo or text in that top-bar slot. Same shape:
 
-| Field   | Type   | Meaning                                                                          |
-| ------- | ------ | -------------------------------------------------------------------------------- |
-| `text`  | string | Text shown when no image resolves.                                               |
+| Field   | Type   | Meaning                                                                                                                                               |
+| ------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`  | string | Text shown when no image resolves.                                                                                                                    |
 | `image` | string | Logo image. Same source rules as [`splash.image`](#splash-object). **Wins over `text`** when it resolves; falls back to `text` if it can't be loaded. |
-| `href`  | string | Makes the logo a link opened in the system browser (`http(s)`/`mailto`/`tel`; other schemes are ignored). |
+| `href`  | string | Makes the logo a link opened in the system browser (`http(s)`/`mailto`/`tel`; other schemes are ignored).                                             |
 
 ### `ai` (object)
 
@@ -1320,7 +1364,12 @@ Supplies system/faction names — and whole lore factions — for **[Galactic Co
   "conquest": {
     "starNames": ["Uros", "Ophvor", "Loz"],
     "factions": [
-      { "name": "Sovereign Syndicate", "color": "#00c853", "side": "Core", "aggression": 0.4 }
+      {
+        "name": "Sovereign Syndicate",
+        "color": "#00c853",
+        "side": "Core",
+        "aggression": 0.4
+      }
     ]
   }
 }

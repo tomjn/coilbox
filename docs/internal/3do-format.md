@@ -8,14 +8,14 @@ Everything here is verified two ways: against `rts/Rendering/Models/3DOParser.h`
 
 Both formats are a tree of named pieces with an offset from the parent, and past that they have little in common.
 
-| | `.3do` | `.s3o` |
-| --- | --- | --- |
-| Coordinates | `int32`, 1/65536 of a unit, Z runs the other way | `float`, engine units |
-| Faces | any number of corners, mostly quads | triangles, strips or quads |
-| Texture | one per face, by name, no UV | one or two for the whole model, with UVs |
-| Normals | none, derived on load | one per vertex, stored |
-| Tree | first child plus next sibling | a child count and a table of offsets |
-| Bounds | none, derived on load | radius, height and middle in the header |
+|             | `.3do`                                           | `.s3o`                                   |
+| ----------- | ------------------------------------------------ | ---------------------------------------- |
+| Coordinates | `int32`, 1/65536 of a unit, Z runs the other way | `float`, engine units                    |
+| Faces       | any number of corners, mostly quads              | triangles, strips or quads               |
+| Texture     | one per face, by name, no UV                     | one or two for the whole model, with UVs |
+| Normals     | none, derived on load                            | one per vertex, stored                   |
+| Tree        | first child plus next sibling                    | a child count and a table of offsets     |
+| Bounds      | none, derived on load                            | radius, height and middle in the header  |
 
 The per-face texture is the difference that matters to anything that draws these. An `.s3o` binds one texture and draws the whole model, a `.3do` binds a texture per face.
 
@@ -27,19 +27,19 @@ The root object always starts at offset 0.
 
 ### Object, 52 bytes
 
-| Offset | Type | Field |
-| --- | --- | --- |
-| 0 | `int32` | version signature, always 1 |
-| 4 | `int32` | number of vertices |
-| 8 | `int32` | number of primitives |
-| 12 | `int32` | selection primitive, or -1 |
-| 16 | `int32[3]` | x, y, z from the parent |
-| 28 | `int32` | file offset of the object name |
-| 32 | `int32` | always 0 |
-| 36 | `int32` | file offset of the vertex array |
-| 40 | `int32` | file offset of the primitive array |
-| 44 | `int32` | file offset of the next sibling object, 0 for none |
-| 48 | `int32` | file offset of the first child object, 0 for none |
+| Offset | Type       | Field                                              |
+| ------ | ---------- | -------------------------------------------------- |
+| 0      | `int32`    | version signature, always 1                        |
+| 4      | `int32`    | number of vertices                                 |
+| 8      | `int32`    | number of primitives                               |
+| 12     | `int32`    | selection primitive, or -1                         |
+| 16     | `int32[3]` | x, y, z from the parent                            |
+| 28     | `int32`    | file offset of the object name                     |
+| 32     | `int32`    | always 0                                           |
+| 36     | `int32`    | file offset of the vertex array                    |
+| 40     | `int32`    | file offset of the primitive array                 |
+| 44     | `int32`    | file offset of the next sibling object, 0 for none |
+| 48     | `int32`    | file offset of the first child object, 0 for none  |
 
 ### Vertex, 12 bytes
 
@@ -47,14 +47,14 @@ Three `int32`: x, y, z.
 
 ### Primitive, 32 bytes
 
-| Offset | Type | Field |
-| --- | --- | --- |
-| 0 | `int32` | palette entry |
-| 4 | `int32` | number of vertex indices |
-| 8 | `int32` | always 0 |
-| 12 | `int32` | file offset of the index array, `uint16` each |
-| 16 | `int32` | file offset of the texture name, 0 for none |
-| 20 | `int32[3]` | colour data the engine does not read |
+| Offset | Type       | Field                                         |
+| ------ | ---------- | --------------------------------------------- |
+| 0      | `int32`    | palette entry                                 |
+| 4      | `int32`    | number of vertex indices                      |
+| 8      | `int32`    | always 0                                      |
+| 12     | `int32`    | file offset of the index array, `uint16` each |
+| 16     | `int32`    | file offset of the texture name, 0 for none   |
+| 20     | `int32[3]` | colour data the engine does not read          |
 
 ## Conventions the struct does not state
 

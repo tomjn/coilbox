@@ -40,21 +40,24 @@ describe("useEngineConfirmation", () => {
   it.each([
     ["whitespace", "   "],
     ["a hidden folder", ".spring"],
-  ])("asks an engine that reported a version that is %s", async (_name, bad) => {
-    verify.mockResolvedValue({ engine: { syncVersion: RECORDED } });
-    const targets = [target(bad)];
-    const { result } = renderHook(() =>
-      useEngineConfirmation(requirements, targets, false),
-    );
-    expect(result.current.conclusion).toEqual({
-      kind: "verify",
-      executable: "/root/engine/folder/spring",
-    });
-    await waitFor(() =>
-      expect(result.current.conclusion).toEqual({ kind: "installed" }),
-    );
-    expect(result.current.targets[0].syncVersion).toBe(RECORDED);
-  });
+  ])(
+    "asks an engine that reported a version that is %s",
+    async (_name, bad) => {
+      verify.mockResolvedValue({ engine: { syncVersion: RECORDED } });
+      const targets = [target(bad)];
+      const { result } = renderHook(() =>
+        useEngineConfirmation(requirements, targets, false),
+      );
+      expect(result.current.conclusion).toEqual({
+        kind: "verify",
+        executable: "/root/engine/folder/spring",
+      });
+      await waitFor(() =>
+        expect(result.current.conclusion).toEqual({ kind: "installed" }),
+      );
+      expect(result.current.targets[0].syncVersion).toBe(RECORDED);
+    },
+  );
 
   it("does not take an implausible answer from the engine as its version", async () => {
     verify.mockResolvedValue({ engine: { syncVersion: ".spring" } });

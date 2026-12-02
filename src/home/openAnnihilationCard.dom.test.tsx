@@ -165,13 +165,16 @@ it("shows the message when the launch is refused, and clears it on the next pres
 it.each([
   ["set", MAC_OA],
   ["not set", null],
-])("is hidden by a profile narrowed to a game when the program is %s", (_, program) => {
-  state.program = program;
-  state.matcher = (name) => name === "Splinter Faction";
-  show();
-  expect(screen.getByText("Battles")).toBeTruthy();
-  expect(screen.queryByText(/open annihilation/i)).toBeNull();
-});
+])(
+  "is hidden by a profile narrowed to a game when the program is %s",
+  (_, program) => {
+    state.program = program;
+    state.matcher = (name) => name === "Splinter Faction";
+    show();
+    expect(screen.getByText("Battles")).toBeTruthy();
+    expect(screen.queryByText(/open annihilation/i)).toBeNull();
+  },
+);
 
 it("is a link chip in the links card, with no card or picture, when the program is not set", () => {
   show();

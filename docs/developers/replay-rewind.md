@@ -162,19 +162,19 @@ return {
 
 Every key is optional. A key that is not in this table is refused, so a misspelling cannot quietly switch nothing off.
 
-| Key | Value | Does |
-| --- | --- | --- |
-| `name` | text | The name the log line shows. `unnamed` without it. |
-| `shortname` | text | The game's `shortname` from its `modinfo.lua`, compared without regard to case. Coilbox uses it to match an adapter it ships to a game. It is required in a shipped adapter and ignored in one in your own archive. |
-| `versions` | `{ min = "...", max = "..." }` | The versions a shipped adapter is for, both ends included and either end optional. Without it every version matches. Ignored in your own archive. |
-| `gadgets` | list of file names | Gadgets to switch off, as paths inside `luarules/gadgets/`, such as `game_end.lua` or `sub/folder/other.lua`. |
-| `widgets` | list of file names | Widgets to switch off, as paths inside `luaui/widgets/`. |
-| `units` | list of names | Unit definitions the player never creates. |
-| `features` | list of names | Feature definitions the player never creates. |
-| `teamParams` | list of names | Team rules parameters that are the recording's to set, described under [Your game's own numbers](#your-games-own-numbers). |
-| `gameParams` | list of names | The same for game rules parameters. |
-| `matchTimeWidgets` | list of file names | Widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`, described under [The match's time](#the-matchs-time). |
-| `hooks` | table of functions | Optional functions, described under [Hooks](#hooks). |
+| Key                | Value                          | Does                                                                                                                                                                                                                |
+| ------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`             | text                           | The name the log line shows. `unnamed` without it.                                                                                                                                                                  |
+| `shortname`        | text                           | The game's `shortname` from its `modinfo.lua`, compared without regard to case. Coilbox uses it to match an adapter it ships to a game. It is required in a shipped adapter and ignored in one in your own archive. |
+| `versions`         | `{ min = "...", max = "..." }` | The versions a shipped adapter is for, both ends included and either end optional. Without it every version matches. Ignored in your own archive.                                                                   |
+| `gadgets`          | list of file names             | Gadgets to switch off, as paths inside `luarules/gadgets/`, such as `game_end.lua` or `sub/folder/other.lua`.                                                                                                       |
+| `widgets`          | list of file names             | Widgets to switch off, as paths inside `luaui/widgets/`.                                                                                                                                                            |
+| `units`            | list of names                  | Unit definitions the player never creates.                                                                                                                                                                          |
+| `features`         | list of names                  | Feature definitions the player never creates.                                                                                                                                                                       |
+| `teamParams`       | list of names                  | Team rules parameters that are the recording's to set, described under [Your game's own numbers](#your-games-own-numbers).                                                                                          |
+| `gameParams`       | list of names                  | The same for game rules parameters.                                                                                                                                                                                 |
+| `matchTimeWidgets` | list of file names             | Widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`, described under [The match's time](#the-matchs-time).                                     |
+| `hooks`            | table of functions             | Optional functions, described under [Hooks](#hooks).                                                                                                                                                                |
 
 Coilbox runs the file in `coilbox-springlua`, the sandboxed Spring Lua evaluator it uses for a game's other config. The file has no `io`, no `os` and no way to read another file, but it can compute its lists in Lua. Coilbox reads everything except `hooks` before the engine starts. The player reads the file again in the engine, for `units`, `features`, `teamParams`, `gameParams` and `hooks`.
 
@@ -215,14 +215,14 @@ A recording made before a name was added to the adapter does not have that param
 
 A hook is an optional function in `hooks`. The player calls the first three and no others, and knows the names of the rest. It logs a name in `hooks` that is not one of them, or is not a function, since it is most likely a misspelling. A hook that raises is logged once and not called again, and the player carries on.
 
-| Hook | Called | Arguments |
-| --- | --- | --- |
-| `started` | Once, when the player has opened the track, before the first frame and so before anything of the track is in the world. | None. |
-| `unitPlaced` | After the player created a unit and put it in place, and again for a unit made again after a seek. A seek that needs many units made spreads them over several frames, so this can come some frames after the seek. | The engine's unit id, the unit definition's engine id, the track frame, the clock, and `effect`, which is true when the player is about to show its arrival effect for the unit. Return true to say you showed your own. |
-| `afterFrame` | At the end of every simulation frame, after every stage. | The track frame and the clock. |
-| `drawQueuedBuilding` | Not the player's. The ghosts widget calls it in unsynced Lua, in `DrawWorld`, once for each queued building it would draw, inside a matrix of its own. It replaces the engine's own shape and the footprint outline, so use it to draw the building the way your game does. | The unit definition's engine id, the team, x, the height the engine would build at (`Spring.Pos2BuildPos`), z and the facing from 0 to 3. A facing of 0 is south, 1 east, 2 north and 3 west. |
-| `queuedBuildingsDrawn` | Not the player's. The ghosts widget calls it once at the end of every pass of `DrawWorld`, after the last `drawQueuedBuilding`, and once more when the widget shuts down. It is called for a pass that drew nothing too, and while the ghosts are switched off. | How many buildings the pass drew. 0 for a pass that drew none and for the call at shutdown. |
-| `timelineClearance` | Not the player's. The timeline widget calls it in unsynced Lua on every draw. It gives how far from the left of the view, in pixels, your game's panels along the bottom reach. The timeline keeps to the right of that, and gets narrower if it has to. | None. Give 0 or nothing when there is no such panel. |
+| Hook                   | Called                                                                                                                                                                                                                                                                      | Arguments                                                                                                                                                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `started`              | Once, when the player has opened the track, before the first frame and so before anything of the track is in the world.                                                                                                                                                     | None.                                                                                                                                                                                                                    |
+| `unitPlaced`           | After the player created a unit and put it in place, and again for a unit made again after a seek. A seek that needs many units made spreads them over several frames, so this can come some frames after the seek.                                                         | The engine's unit id, the unit definition's engine id, the track frame, the clock, and `effect`, which is true when the player is about to show its arrival effect for the unit. Return true to say you showed your own. |
+| `afterFrame`           | At the end of every simulation frame, after every stage.                                                                                                                                                                                                                    | The track frame and the clock.                                                                                                                                                                                           |
+| `drawQueuedBuilding`   | Not the player's. The ghosts widget calls it in unsynced Lua, in `DrawWorld`, once for each queued building it would draw, inside a matrix of its own. It replaces the engine's own shape and the footprint outline, so use it to draw the building the way your game does. | The unit definition's engine id, the team, x, the height the engine would build at (`Spring.Pos2BuildPos`), z and the facing from 0 to 3. A facing of 0 is south, 1 east, 2 north and 3 west.                            |
+| `queuedBuildingsDrawn` | Not the player's. The ghosts widget calls it once at the end of every pass of `DrawWorld`, after the last `drawQueuedBuilding`, and once more when the widget shuts down. It is called for a pass that drew nothing too, and while the ghosts are switched off.             | How many buildings the pass drew. 0 for a pass that drew none and for the call at shutdown.                                                                                                                              |
+| `timelineClearance`    | Not the player's. The timeline widget calls it in unsynced Lua on every draw. It gives how far from the left of the view, in pixels, your game's panels along the bottom reach. The timeline keeps to the right of that, and gets narrower if it has to.                    | None. Give 0 or nothing when there is no such panel.                                                                                                                                                                     |
 
 The clock is the player's, and a hook only reads it. `clock.jumped` says the frame was reached by a seek or a step. `clock.direction` is 1 or -1. `clock.speed` is how many frames of the track one simulation frame covers.
 
@@ -258,12 +258,12 @@ end,
 
 No unit builds anything in a playback, so the engine draws no build particles of its own. The player draws a builder's stream as the engine would, with your particle texture, and stops when your game sets `MaxNanoParticles` to 0 to draw its own (issue #4029). A build effect of your own that asks the engine in the unsynced half of a gadget gets the recording's answers from `Spring.GetUnitWorkerTask` and `Spring.GetUnitCurrentBuildPower`, with a power of 0 while paused or played backward. `Spring.GetUnitIsBuilding`, widgets and the synced half get nothing. Your builders' scripts are told `StartBuilding` and `StopBuilding` ([Units with COB scripts](#units-with-cob-scripts)), so an effect your script makes shows. For anything else, the player publishes each builder's recorded work in unit rules parameters, set when it changes. Read them with `Spring.GetUnitRulesParam(unitID, name)` from a widget, a gadget or a hook. A playback is running when `Spring.GetGameRulesParam("coilbox_rewind_first_frame")` is a number.
 
-| Parameter | Value |
-| --- | --- |
-| `coilbox_rewind_work_command` | what `Spring.GetUnitWorkerTask` gives first in a match: minus the unit definition's id while building it, `CMD.REPAIR` once it is finished, `CMD.RECLAIM`, `CMD.RESURRECT`, `CMD.CAPTURE`, `CMD.RESTORE`, and 0 for no work |
-| `coilbox_rewind_work_target` | what it gives second: the unit id, or the feature id plus `Game.maxUnits`, and -1 for none |
-| `coilbox_rewind_work_power` | the build power in use, from 0 to 1 |
-| `coilbox_rewind_work_x`, `coilbox_rewind_work_y`, `coilbox_rewind_work_z` | where the work is, when the command or the target last changed |
+| Parameter                                                                 | Value                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `coilbox_rewind_work_command`                                             | what `Spring.GetUnitWorkerTask` gives first in a match: minus the unit definition's id while building it, `CMD.REPAIR` once it is finished, `CMD.RECLAIM`, `CMD.RESURRECT`, `CMD.CAPTURE`, `CMD.RESTORE`, and 0 for no work |
+| `coilbox_rewind_work_target`                                              | what it gives second: the unit id, or the feature id plus `Game.maxUnits`, and -1 for none                                                                                                                                  |
+| `coilbox_rewind_work_power`                                               | the build power in use, from 0 to 1                                                                                                                                                                                         |
+| `coilbox_rewind_work_x`, `coilbox_rewind_work_y`, `coilbox_rewind_work_z` | where the work is, when the command or the target last changed                                                                                                                                                              |
 
 The work follows the recording and not the clock, so a builder keeps its work while the playback is paused or played backward. No hook is needed for it.
 
@@ -285,14 +285,14 @@ A shipped adapter matches a game when its `shortname` equals the game's, without
 
 A version is the numbers it starts with. Coilbox skips whatever comes before the first digit, reads numbers joined by single dots and stops at anything else. It compares numbers one at a time, and a missing number counts as 0.
 
-| The game declares | Is read as |
-| --- | --- |
-| `0.1.89` | 0.1.89 |
-| `V15.9.8` | 15.9.8 |
-| `v2.58` | 2.58 |
-| `stable-8405` | 8405 |
-| `test-30922-8064a43` | 30922 |
-| `1.7 (Beta 10.1)` | 1.7 |
+| The game declares                   | Is read as |
+| ----------------------------------- | ---------- |
+| `0.1.89`                            | 0.1.89     |
+| `V15.9.8`                           | 15.9.8     |
+| `v2.58`                             | 2.58       |
+| `stable-8405`                       | 8405       |
+| `test-30922-8064a43`                | 30922      |
+| `1.7 (Beta 10.1)`                   | 1.7        |
 | `$VERSION`, `KRE $VERSION`, nothing | no version |
 
 An adapter with a `versions` range is for no game that has no version. A game folder under development declares `$VERSION`, so only an adapter without `versions`, or the game's own, applies to it. `min` and `max` are read the same way, and one with no number in it is refused. `max = "0.1"` means up to 0.1.0, so write `max = "0.1.99"` for every 0.1 release.

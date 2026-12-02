@@ -6,10 +6,10 @@ These are the rules for the words coilbox puts on screen. Cite them by number in
 
 Coilbox has two readers. An author debugging a mission wants the path the mission was written to. A player pressing Play does not, and showing it to them is noise.
 
-| Reader | Knows about | Example |
-| --- | --- | --- |
-| Author | Paths, versions, the test mutator, which route a launch took | "{game} bundles mission runtime version {installed}, and this scenario needs version {required}. The scenario is played through the test mutator instead." |
-| Player | What they can do next, usually install something or update coilbox | "{game} cannot play a scenario on its own, so coilbox sets up what it needs. Your copy of {game} is not changed." |
+| Reader | Knows about                                                        | Example                                                                                                                                                    |
+| ------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Author | Paths, versions, the test mutator, which route a launch took       | "{game} bundles mission runtime version {installed}, and this scenario needs version {required}. The scenario is played through the test mutator instead." |
+| Player | What they can do next, usually install something or update coilbox | "{game} cannot play a scenario on its own, so coilbox sets up what it needs. Your copy of {game} is not changed."                                          |
 
 A screen only one reader opens, such as the scenario editor, is written for that reader. When one fact reaches both, keep both sentences in one function that takes the reader, as `src/scenario/wording.ts` does, so they cannot drift apart.
 

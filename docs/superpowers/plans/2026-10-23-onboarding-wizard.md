@@ -36,11 +36,13 @@
 ### Task 1: Settled list and run planning
 
 **Files:**
+
 - Create: `src/onboarding/ids.ts`
 - Create: `src/onboarding/settle.ts`
 - Test: `src/onboarding/settle.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `ids.ts`: `PAGE_IDS = ["language","appearance","games","hub","server","done"] as const`, `type PageId`, `BACKGROUND_IDS = ["engine","game"] as const`, `type BackgroundId`, `type SettleId = PageId | BackgroundId`, `SETTLED_KEY = "onboarding.settled"`. No React imports, so `main.tsx` can import it.
   - `settle.ts`:
@@ -54,43 +56,107 @@
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
-const all = (r: Relevance) => ({ language: r, appearance: r, games: r, hub: r, server: r });
+const all = (r: Relevance) => ({
+  language: r,
+  appearance: r,
+  games: r,
+  hub: r,
+  server: r,
+});
 
 it("waits while an unsettled page is unknown", () => {
-  expect(planRun({ settled: [], relevance: { ...all(true), hub: null }, rerun: false }).status).toBe("waiting");
+  expect(
+    planRun({
+      settled: [],
+      relevance: { ...all(true), hub: null },
+      rerun: false,
+    }).status,
+  ).toBe("waiting");
 });
 it("ignores unknown relevance on a settled page", () => {
-  expect(planRun({ settled: ["hub"], relevance: { ...all(false), hub: null }, rerun: false }).status).toBe("none");
+  expect(
+    planRun({
+      settled: ["hub"],
+      relevance: { ...all(false), hub: null },
+      rerun: false,
+    }).status,
+  ).toBe("none");
 });
 it("settles irrelevant pages without opening", () => {
-  expect(planRun({ settled: [], relevance: all(false), rerun: false }))
-    .toEqual({ status: "none", settleNow: ["language","appearance","games","hub","server","done"] });
+  expect(planRun({ settled: [], relevance: all(false), rerun: false })).toEqual(
+    {
+      status: "none",
+      settleNow: ["language", "appearance", "games", "hub", "server", "done"],
+    },
+  );
 });
 it("opens a first run with relevant pages and done, settling only irrelevant ones", () => {
-  expect(planRun({ settled: [], relevance: { ...all(false), language: true, server: true }, rerun: false }))
-    .toEqual({ status: "open", pages: ["language","server","done"], settleNow: ["appearance","games","hub"], newPagesRun: false });
+  expect(
+    planRun({
+      settled: [],
+      relevance: { ...all(false), language: true, server: true },
+      rerun: false,
+    }),
+  ).toEqual({
+    status: "open",
+    pages: ["language", "server", "done"],
+    settleNow: ["appearance", "games", "hub"],
+    newPagesRun: false,
+  });
 });
 it("leaves out done and marks a new pages run once done is settled", () => {
-  const plan = planRun({ settled: ["language","appearance","games","hub","done"], relevance: all(true), rerun: false });
-  expect(plan).toEqual({ status: "open", pages: ["server"], settleNow: [], newPagesRun: true });
+  const plan = planRun({
+    settled: ["language", "appearance", "games", "hub", "done"],
+    relevance: all(true),
+    rerun: false,
+  });
+  expect(plan).toEqual({
+    status: "open",
+    pages: ["server"],
+    settleNow: [],
+    newPagesRun: true,
+  });
 });
 it("keeps done for a first run closed partway", () => {
-  const plan = planRun({ settled: ["language"], relevance: { ...all(false), server: true }, rerun: false });
-  expect(plan.status === "open" && plan.pages).toEqual(["server","done"]);
+  const plan = planRun({
+    settled: ["language"],
+    relevance: { ...all(false), server: true },
+    rerun: false,
+  });
+  expect(plan.status === "open" && plan.pages).toEqual(["server", "done"]);
 });
 it("rerun ignores the settled list and includes done", () => {
-  const plan = planRun({ settled: ["language","appearance","games","hub","server","done"], relevance: { ...all(false), hub: true }, rerun: true });
-  expect(plan).toMatchObject({ status: "open", pages: ["hub","done"], newPagesRun: false });
+  const plan = planRun({
+    settled: ["language", "appearance", "games", "hub", "server", "done"],
+    relevance: { ...all(false), hub: true },
+    rerun: true,
+  });
+  expect(plan).toMatchObject({
+    status: "open",
+    pages: ["hub", "done"],
+    newPagesRun: false,
+  });
 });
 it("addSettled dedupes", () => {
-  expect(addSettled(["language"], ["language","hub"])).toEqual(["language","hub"]);
+  expect(addSettled(["language"], ["language", "hub"])).toEqual([
+    "language",
+    "hub",
+  ]);
 });
 it("seeds every id on an existing install", () => {
   const m = new Map<string, string>();
-  seedExistingInstall({ get: k => m.get(k) ?? null, set: (k, v) => m.set(k, v) }, 3);
-  expect(JSON.parse(m.get(SETTLED_KEY)!)).toEqual([...PAGE_IDS, ...BACKGROUND_IDS]);
+  seedExistingInstall(
+    { get: (k) => m.get(k) ?? null, set: (k, v) => m.set(k, v) },
+    3,
+  );
+  expect(JSON.parse(m.get(SETTLED_KEY)!)).toEqual([
+    ...PAGE_IDS,
+    ...BACKGROUND_IDS,
+  ]);
 });
-it("does not seed a fresh install or overwrite an existing list", () => { /* loadedKeyCount 0 leaves the key unset, and an existing ["hub"] stays ["hub"] */ });
+it("does not seed a fresh install or overwrite an existing list", () => {
+  /* loadedKeyCount 0 leaves the key unset, and an existing ["hub"] stays ["hub"] */
+});
 ```
 
 - [ ] **Step 2: Run** `bunx vitest run src/onboarding/settle.test.ts`. Expected: FAIL, module not found.
@@ -108,10 +174,12 @@ it("does not seed a fresh install or overwrite an existing list", () => { /* loa
 ### Task 2: Relevance rules and the games decision
 
 **Files:**
+
 - Create: `src/onboarding/relevance.ts`
 - Test: `src/onboarding/relevance.test.ts`
 
 **Interfaces:**
+
 - Consumes: `Relevance`, `AskedPage` from Task 1. `SuggestedGame` from `src/content/branding.ts`.
 - Produces:
   - `type GamesDecision = { kind: "none" } | { kind: "auto"; game: SuggestedGame } | { kind: "pick"; games: SuggestedGame[] }`
@@ -122,40 +190,94 @@ it("does not seed a fresh install or overwrite an existing list", () => { /* loa
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
-const g = (name: string) => ({ name } as SuggestedGame);
-it("games: unknown while candidates are unknown", () => expect(decideGames({ candidates: null, hasGameFilter: false })).toBeNull());
+const g = (name: string) => ({ name }) as SuggestedGame;
+it("games: unknown while candidates are unknown", () =>
+  expect(decideGames({ candidates: null, hasGameFilter: false })).toBeNull());
 it("games: none when nothing is offered (installed, or filter matched nothing)", () =>
-  expect(decideGames({ candidates: [], hasGameFilter: true })).toEqual({ kind: "none" }));
+  expect(decideGames({ candidates: [], hasGameFilter: true })).toEqual({
+    kind: "none",
+  }));
 it("games: auto when the filter resolves to one game", () =>
-  expect(decideGames({ candidates: [g("SF")], hasGameFilter: true })).toEqual({ kind: "auto", game: g("SF") }));
+  expect(decideGames({ candidates: [g("SF")], hasGameFilter: true })).toEqual({
+    kind: "auto",
+    game: g("SF"),
+  }));
 it("games: pick when the filter resolves to several", () =>
-  expect(decideGames({ candidates: [g("A"), g("B")], hasGameFilter: true })).toEqual({ kind: "pick", games: [g("A"), g("B")] }));
+  expect(
+    decideGames({ candidates: [g("A"), g("B")], hasGameFilter: true }),
+  ).toEqual({ kind: "pick", games: [g("A"), g("B")] }));
 it("games: pick for one featured game with no filter", () =>
-  expect(decideGames({ candidates: [g("A")], hasGameFilter: false })).toEqual({ kind: "pick", games: [g("A")] }));
+  expect(decideGames({ candidates: [g("A")], hasGameFilter: false })).toEqual({
+    kind: "pick",
+    games: [g("A")],
+  }));
 
-const base: WizardContext = { languageStored: false, profileMode: false, profileColours: false, hubEnabled: true,
-  hub: { loading: false, signedIn: false, unknown: false }, lobbyAccountCount: 0, games: { kind: "pick", games: [g("A")] } };
+const base: WizardContext = {
+  languageStored: false,
+  profileMode: false,
+  profileColours: false,
+  hubEnabled: true,
+  hub: { loading: false, signedIn: false, unknown: false },
+  lobbyAccountCount: 0,
+  games: { kind: "pick", games: [g("A")] },
+};
 it("everything relevant on a bare install", () =>
-  expect(pageRelevance(base)).toEqual({ language: true, appearance: true, games: true, hub: true, server: true }));
-it("language: stored value", () => expect(pageRelevance({ ...base, languageStored: true }).language).toBe(false));
+  expect(pageRelevance(base)).toEqual({
+    language: true,
+    appearance: true,
+    games: true,
+    hub: true,
+    server: true,
+  }));
+it("language: stored value", () =>
+  expect(pageRelevance({ ...base, languageStored: true }).language).toBe(
+    false,
+  ));
 it("appearance: only when the profile sets both", () => {
   expect(pageRelevance({ ...base, profileMode: true }).appearance).toBe(true);
-  expect(pageRelevance({ ...base, profileMode: true, profileColours: true }).appearance).toBe(false);
+  expect(
+    pageRelevance({ ...base, profileMode: true, profileColours: true })
+      .appearance,
+  ).toBe(false);
 });
 it("games: auto and none are not pages, unknown is unknown", () => {
-  expect(pageRelevance({ ...base, games: { kind: "auto", game: g("SF") } }).games).toBe(false);
+  expect(
+    pageRelevance({ ...base, games: { kind: "auto", game: g("SF") } }).games,
+  ).toBe(false);
   expect(pageRelevance({ ...base, games: { kind: "none" } }).games).toBe(false);
   expect(pageRelevance({ ...base, games: null }).games).toBeNull();
 });
 it("hub: off, signed in, loading, unknown", () => {
   expect(pageRelevance({ ...base, hubEnabled: false }).hub).toBe(false);
-  expect(pageRelevance({ ...base, hub: { loading: false, signedIn: true, unknown: false } }).hub).toBe(false);
-  expect(pageRelevance({ ...base, hub: { loading: true, signedIn: false, unknown: false } }).hub).toBeNull();
-  expect(pageRelevance({ ...base, hub: { loading: false, signedIn: false, unknown: true } }).hub).toBe(true);
+  expect(
+    pageRelevance({
+      ...base,
+      hub: { loading: false, signedIn: true, unknown: false },
+    }).hub,
+  ).toBe(false);
+  expect(
+    pageRelevance({
+      ...base,
+      hub: { loading: true, signedIn: false, unknown: false },
+    }).hub,
+  ).toBeNull();
+  expect(
+    pageRelevance({
+      ...base,
+      hub: { loading: false, signedIn: false, unknown: true },
+    }).hub,
+  ).toBe(true);
 });
 it("hub: disabled hub is irrelevant even while loading", () =>
-  expect(pageRelevance({ ...base, hubEnabled: false, hub: { loading: true, signedIn: false, unknown: false } }).hub).toBe(false));
-it("server: any saved login", () => expect(pageRelevance({ ...base, lobbyAccountCount: 1 }).server).toBe(false));
+  expect(
+    pageRelevance({
+      ...base,
+      hubEnabled: false,
+      hub: { loading: true, signedIn: false, unknown: false },
+    }).hub,
+  ).toBe(false));
+it("server: any saved login", () =>
+  expect(pageRelevance({ ...base, lobbyAccountCount: 1 }).server).toBe(false));
 ```
 
 - [ ] **Step 2: Run** `bunx vitest run src/onboarding/relevance.test.ts`. Expected: FAIL.
@@ -166,11 +288,13 @@ it("server: any saved login", () => expect(pageRelevance({ ...base, lobbyAccount
 ### Task 3: Profile `base` field
 
 **Files:**
+
 - Modify: `src/profile/profile.ts` (`Profile` near line 306, `StoredTheme`, `ThemeBeforeProfile`, `parseBeforeProfile`, `planProfileTheme`, `forceProfileTheme`, lines 577-716)
 - Test: `src/profile/profile.test.ts` (the `planProfileTheme` describe at line 56)
 - Modify: the profile docs page if one documents `accent` (`grep -rn '"accent"' docs/` to find it)
 
 **Interfaces:**
+
 - Produces: `Profile.base?: Base` (type `Base` from `@picoframe/frame`), forced into localStorage key `picoframe.base` exactly as `accent` is forced into `picoframe.accent`. `planProfileTheme(stored: StoredTheme, profile: Pick<Profile, "mode" | "accent" | "base">)`, with `StoredTheme.base: string | null`.
 
 - [ ] **Step 1: Write failing tests** in the existing describe, mirroring the existing accent cases. A profile `base: "slate"` writes `{ key: "picoframe.base", value: "\"slate\"" }` and records the player's previous base in `coilbox.theme.beforeProfile`. A later launch with no `base` restores it.
@@ -184,6 +308,7 @@ it("server: any saved login", () => expect(pageRelevance({ ...base, lobbyAccount
 Pure moves. No behaviour change, so the existing tests are the check.
 
 **Files:**
+
 - Create: `src/lobby-servers/AddAccountForm.tsx`, holding `AddAccountForm` moved from `src/lobby-servers/pages/SettingsSection.tsx:747-857`, plus any helpers only it uses (`AddFooter`, and whichever of `loginTaken`, `serverOptions` and `identifierFieldProps` are local to that file). Helpers still used by `SettingsSection.tsx` are exported from the new file and imported back.
 - Modify: `src/lobby-servers/pages/SettingsSection.tsx` to import it.
 - Modify: `src/content/pages/components/SuggestionsList.tsx` to export `suggestionRequest` (line 53).
@@ -191,6 +316,7 @@ Pure moves. No behaviour change, so the existing tests are the check.
 - Modify: `src/content/pages/components/SetupCard.tsx:110-141` so `downloadEngine` calls it.
 
 **Interfaces:**
+
 - Produces:
   - `export function AddAccountForm(props: { draft: LobbyAccount; accounts: LobbyAccount[]; servers: LobbyServer[]; onAdd: (a: LobbyAccount) => void; onCancel: () => void })`, unchanged props.
   - `export async function suggestionRequest(dl: SuggestedDownload, kind: "game" | "map", label: string, writePath: string, repos: GameRepo[]): Promise<EnqueueInput>`
@@ -203,6 +329,7 @@ Pure moves. No behaviour change, so the existing tests are the check.
 ### Task 5: The onboarding plugin, state hook and wizard shell
 
 **Files:**
+
 - Create: `src/onboarding/index.ts`: plugin `{ id: "onboarding", Provider: OnboardingProvider }`. Copy the plugin shape from `src/notify/index.ts`.
 - Create: `src/onboarding/rerun.ts`
 - Create: `src/onboarding/useWizardContext.ts`
@@ -216,6 +343,7 @@ Pure moves. No behaviour change, so the existing tests are the check.
 - Test: `src/onboarding/wizard.dom.test.tsx`. Base the provider setup on `src/account/pages/accountSettings.dom.test.tsx`.
 
 **Interfaces:**
+
 - Consumes: Tasks 1 and 2.
 - Produces:
   - `rerun.ts`: `requestOnboardingRerun(): void`, `useOnboardingRerun(): { rerun: boolean; clear(): void }` (a `useSyncExternalStore` module store).
@@ -242,16 +370,19 @@ Pure moves. No behaviour change, so the existing tests are the check.
 ### Task 6: Background engine and game downloads
 
 **Files:**
+
 - Create: `src/onboarding/useBackgroundDownloads.ts`
 - Create: `src/onboarding/DownloadsPill.tsx`
 - Modify: `src/onboarding/OnboardingProvider.tsx`. It calls the hook whether or not the wizard opens, and passes `items` to `Wizard`.
 - Test: `src/onboarding/backgroundDownloads.dom.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `engineDownloadRequest` and `suggestionRequest` (Task 4), `GamesDecision` (Task 2), `useSetupStatus`, `useBundledEngine`, `useDefaultWriteRoot`, `useWriteRootPath`, `contentCreateStandardRoot`, `useDownloadQueue` (`enqueue`, `cancel`, `items`).
 - Produces: `useBackgroundDownloads(args: { settled: readonly string[]; games: GamesDecision | null; onSettle(id: BackgroundId): void }): { items: QueueItem[]; cancel(id: string): void; retry(id: string): void }`
 
 Rules:
+
 - **Engine.** Runs while `engine` is unsettled, `needsEngine` is true and the bundled engine does not cover it (the same `bundleCovers` test as `SetupCard.tsx:50-53`). When `needsFolder` is true and there is no `missingRoot`, it first creates the standard folder the way `SetupCard.createFolder` does. If `engine` is unsettled and an engine is found, it settles `engine` at once.
 - **Game.** Runs while `game` is unsettled and `games?.kind === "auto"`. It queues `suggestionRequest(game.downloads[0] ...)` once a write path exists. Copy how `SuggestionsList` picks a game's download and label. Any other decision settles `game` at once.
 - **Settling.** Each id settles when its queue item reaches `done`, `error` or `canceled`.

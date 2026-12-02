@@ -11,7 +11,8 @@ This is a step toward retiring the dedicated login screen. LobbyPage itself is r
 ## Motivation
 
 Today, connecting requires navigating to `/lobby`, using an inline server picker
-+ Connect/Disconnect section, and the connection status is only visible on that page. A persistent breadcrumb-bar control makes connection state visible from anywhere and makes connecting a one-click, in-context action.
+
+- Connect/Disconnect section, and the connection status is only visible on that page. A persistent breadcrumb-bar control makes connection state visible from anywhere and makes connecting a one-click, in-context action.
 
 ## Current state (as of this branch)
 
@@ -43,7 +44,7 @@ Backed by `useState`. On a successful transition to a connected state, close the
 Registered in `src/multiplayer/index.ts`:
 
 ```ts
-slots: [{ slot: "topbar.right", order: -10, Component: LobbyStatusButton }]
+slots: [{ slot: "topbar.right", order: -10, Component: LobbyStatusButton }];
 ```
 
 (order -10 places it to the left of the updater badge at order 0.)
@@ -69,7 +70,7 @@ The panel may live in the same file as the button or a sibling `LoginPopover.tsx
 ### 4. LobbyPage -- `src/multiplayer/pages/LobbyPage.tsx`
 
 - **Remove** the "Connection controls" section (server picker + Connect/Disconnect
-  + status line, ~lines 117-153).
+  - status line, ~lines 117-153).
 - **Keep** the page and all other content (server/protocol console, battles, online users, battle chat), still gated on an active connection.
 - Replace the page's not-connected empty state with a short hint + a button that calls `openLoginPopover()` (no inline picker).
 

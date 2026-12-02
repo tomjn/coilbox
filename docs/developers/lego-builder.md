@@ -93,14 +93,14 @@ A generated shape is a piece coilbox makes from a kind and a few numbers, rather
 
 There are six. Each has its numbers in the piece panel, in elmos.
 
-| Kind | Numbers |
-| --- | --- |
-| Cylinder | Axis, Radius, Length, Sides |
-| Tube | Axis, Radius, Length, Wall, Sides |
-| Cone | Axis, Bottom radius, Top radius, Height, Sides |
-| Sphere | Whole, Dome or Bowl, Radius X, Radius Y, Radius Z, Rings, Sides |
-| Dome | A sphere set to Dome, so Radius Y reads Height |
-| Wedge | High at back or High at front, Width, Depth, Height, Low end |
+| Kind     | Numbers                                                         |
+| -------- | --------------------------------------------------------------- |
+| Cylinder | Axis, Radius, Length, Sides                                     |
+| Tube     | Axis, Radius, Length, Wall, Sides                               |
+| Cone     | Axis, Bottom radius, Top radius, Height, Sides                  |
+| Sphere   | Whole, Dome or Bowl, Radius X, Radius Y, Radius Z, Rings, Sides |
+| Dome     | A sphere set to Dome, so Radius Y reads Height                  |
+| Wedge    | High at back or High at front, Width, Depth, Height, Low end    |
 
 - Sides start at 12 and rings at 4. Fewer of either makes a lighter mesh.
 - A cone with a top radius of 0 comes to a point, and one above 0 is a cut cone. A top as wide as the bottom is refused, with a line saying to add a cylinder.
@@ -327,31 +327,31 @@ Legs come in numbered pairs, with pair 1 at the front and the numbers going back
 
 Then open the **Animation** tab. Each preset says what it does and what it needs, and one it cannot use yet names the missing role rather than sitting greyed out with no explanation:
 
-| Preset | Needs |
-| --- | --- |
-| Walk, two legs | A thigh and a shin on each side of one pair |
-| Walk, four legs | A thigh on all four legs |
-| Walk, any number of legs | A thigh and a shin on every leg, up to the last pair |
-| Turret sweep | A turret, and a barrel if there is one |
-| Wheels turning | At least one wheel |
-| Rudder follows turns | At least one rudder |
-| Front wheels steer | At least one wheel |
-| Body rocks on starting and stopping | A body |
-| Wake while moving | At least one wake point |
-| Landing gear | At least one landing gear piece |
-| Build arm | A build arm |
-| Doors | At least one door |
-| Hover and bob | A body |
-| Aim point | An aim point |
-| Recoil on firing | A barrel |
-| Idle sway | A body |
-| Body settles after a shot | A body |
-| Turret looks around when idle | A turret |
-| Wreck pose | A body |
-| Break apart | Nothing |
-| Aim while building | A build arm |
-| Factory build cycle | A door |
-| Nano from the nozzle | A nano emit point |
+| Preset                              | Needs                                                |
+| ----------------------------------- | ---------------------------------------------------- |
+| Walk, two legs                      | A thigh and a shin on each side of one pair          |
+| Walk, four legs                     | A thigh on all four legs                             |
+| Walk, any number of legs            | A thigh and a shin on every leg, up to the last pair |
+| Turret sweep                        | A turret, and a barrel if there is one               |
+| Wheels turning                      | At least one wheel                                   |
+| Rudder follows turns                | At least one rudder                                  |
+| Front wheels steer                  | At least one wheel                                   |
+| Body rocks on starting and stopping | A body                                               |
+| Wake while moving                   | At least one wake point                              |
+| Landing gear                        | At least one landing gear piece                      |
+| Build arm                           | A build arm                                          |
+| Doors                               | At least one door                                    |
+| Hover and bob                       | A body                                               |
+| Aim point                           | An aim point                                         |
+| Recoil on firing                    | A barrel                                             |
+| Idle sway                           | A body                                               |
+| Body settles after a shot           | A body                                               |
+| Turret looks around when idle       | A turret                                             |
+| Wreck pose                          | A body                                               |
+| Break apart                         | Nothing                                              |
+| Aim while building                  | A build arm                                          |
+| Factory build cycle                 | A door                                               |
+| Nano from the nozzle                | A nano emit point                                    |
 
 Applying one gives you sliders for its own parameters: stride time, thigh swing, sweep angle, kick distance and so on.
 
@@ -553,19 +553,19 @@ Press **New unit** and pick a body plan from the list under **Blank**. Set the s
 
 A plan is built only from the roles and presets that already exist, so it can do only what they can. The line under each plan in the list says what it is, and for a hovercraft, ship or aircraft what it will not do.
 
-| Plan | Bones with a role | Presets it applies |
-| --- | --- | --- |
-| Two legs | A hip with the Body role, and a thigh, shin and foot on each side | Walk, two legs |
-| Four legs | A body, and a thigh, shin and foot on each of four legs | Walk, four legs |
-| Six legs | A body, and a thigh, shin and foot on each of six legs | Walk, any number of legs |
-| Eight legs | A body, and a thigh, shin and foot on each of eight legs | Walk, any number of legs |
-| Wheels | A body, and a wheel at each end of each axle | Wheels turning |
-| Tracks | A body, and a run of road wheels on each track | Wheels turning |
-| Turret building | A base with the Body role, a turret, a barrel and a muzzle flare | Turret sweep, Recoil on firing |
-| Building | A base with the Body role | None |
-| Hovercraft | A hull with the Body role | Hover and bob |
-| Ship | A hull with the Body role, a turret, a barrel and a muzzle flare | Turret sweep, Recoil on firing |
-| Aircraft | A body, a turret, a barrel and a muzzle flare | Turret sweep, Recoil on firing |
+| Plan            | Bones with a role                                                 | Presets it applies             |
+| --------------- | ----------------------------------------------------------------- | ------------------------------ |
+| Two legs        | A hip with the Body role, and a thigh, shin and foot on each side | Walk, two legs                 |
+| Four legs       | A body, and a thigh, shin and foot on each of four legs           | Walk, four legs                |
+| Six legs        | A body, and a thigh, shin and foot on each of six legs            | Walk, any number of legs       |
+| Eight legs      | A body, and a thigh, shin and foot on each of eight legs          | Walk, any number of legs       |
+| Wheels          | A body, and a wheel at each end of each axle                      | Wheels turning                 |
+| Tracks          | A body, and a run of road wheels on each track                    | Wheels turning                 |
+| Turret building | A base with the Body role, a turret, a barrel and a muzzle flare  | Turret sweep, Recoil on firing |
+| Building        | A base with the Body role                                         | None                           |
+| Hovercraft      | A hull with the Body role                                         | Hover and bob                  |
+| Ship            | A hull with the Body role, a turret, a barrel and a muzzle flare  | Turret sweep, Recoil on firing |
+| Aircraft        | A body, a turret, a barrel and a muzzle flare                     | Turret sweep, Recoil on firing |
 
 No plan sets a movement class, so every one exports as a unit that cannot move until you pick one under [Movement](#movement).
 
@@ -581,12 +581,12 @@ Six and eight legs use the same legs again, with the pairs spaced evenly along t
 
 **Time on the ground** picks the gait:
 
-| Legs | At half the cycle | Longer on the ground |
-| --- | --- | --- |
-| Two | The legs in opposition, as **Walk, two legs** | Both feet down for part of each step |
-| Four | The trot, as **Walk, four legs** | The crawl at three quarters, one foot up at a time |
-| Six | The tripod: front and rear left with the middle right, then the other three | Fewer feet up at a time, and one at a time from five sixths |
-| Eight | Four at a time, alternating | Fewer feet up at a time, and one at a time from seven eighths |
+| Legs  | At half the cycle                                                           | Longer on the ground                                          |
+| ----- | --------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Two   | The legs in opposition, as **Walk, two legs**                               | Both feet down for part of each step                          |
+| Four  | The trot, as **Walk, four legs**                                            | The crawl at three quarters, one foot up at a time            |
+| Six   | The tripod: front and rear left with the middle right, then the other three | Fewer feet up at a time, and one at a time from five sixths   |
+| Eight | Four at a time, alternating                                                 | Fewer feet up at a time, and one at a time from seven eighths |
 
 It starts at the least time on the ground that keeps three feet down on average: half for six or more legs, and three quarters for four. Three quarters is where the range McGhee and Frank (1968) found the four legged crawl most stable over begins.
 
@@ -712,12 +712,12 @@ Fitting differs from [opening a unit from a game](#opening-a-unit-from-a-game). 
 
 A unit with a Lua script can have its plan and picks worked out for you. Press **Propose a skeleton**, the button beside **Fit a body plan**. Coilbox reads the unit's roles from its script, as opening a unit from a game does, and opens the drawer on the plan they point to with the bones picked:
 
-| What the script shows | Plan |
-| --- | --- |
-| Legs in pairs, one to four pairs | Two, Four, Six or Eight legs |
-| Wheels in pairs across the unit, two to five pairs | Wheels, with an axle for each pair |
-| No legs or wheels, a unit definition that does not move, and a turret | Turret building |
-| No legs or wheels, a unit definition that does not move, and no turret | Building |
+| What the script shows                                                  | Plan                               |
+| ---------------------------------------------------------------------- | ---------------------------------- |
+| Legs in pairs, one to four pairs                                       | Two, Four, Six or Eight legs       |
+| Wheels in pairs across the unit, two to five pairs                     | Wheels, with an axle for each pair |
+| No legs or wheels, a unit definition that does not move, and a turret  | Turret building                    |
+| No legs or wheels, a unit definition that does not move, and no turret | Building                           |
 
 A turret on a walker or a wheeled unit adds **Gun**, and a build arm role adds **Builds**. Each leg bone takes its proposed piece, and the body takes the piece every leg, or every wheel, hangs from. Each wheel goes by its side and its place front to back. The turret, barrel, muzzle flare and build arm bones take the piece with that role. The root bone takes the unit's root, unless the legs or wheels hang straight from the root. Then the root is the body and the root bone is left unmatched.
 
@@ -1096,7 +1096,7 @@ A ship:
 
 - Works today. The engine sends it `StartMoving` and `StopMoving` like a tank, so Driving along a path, Idle sway, turrets and weapons all work. **Rudder follows turns** swings the rudder with the ship's turning, up to its **Largest angle** slider. It reads the heading every 6 frames, because the engine never sends a Lua script `ChangeHeading` for a turn it can make, and gives 0.5 degrees of rudder for each degree a second the ship turns. Play it under **Driving along a path**. **Wake while moving** emits a wake from each wake point every **Time between wakes**, which starts at 0.12 seconds, Balanced Annihilation's interval at full speed. It emits a reverse wake when the engine says the ship is backing up. The engine drops a wake emitted on land, so the script does not check. **Hover and bob** with a small bob reads as a ship rolling on the swell. The sea under **Ground** shows how the hull sits in the water.
 - Does not work. The preview tells the script it is on land even on the sea ([issue #4367](https://github.com/tomjn/coilbox/issues/4367)).
-- By hand. A ship floats with the model's origin at sea level unless its definition sets `waterline`, the depth in elmos it sits below the surface. The builder does not write it, so set it in Unit tweaks. A ship class in `movedefs.lua` can override it with `overrideUnitWaterline`. 
+- By hand. A ship floats with the model's origin at sea level unless its definition sets `waterline`, the depth in elmos it sits below the surface. The builder does not write it, so set it in Unit tweaks. A ship class in `movedefs.lua` can override it with `overrideUnitWaterline`.
 
 ### Fit to the game
 

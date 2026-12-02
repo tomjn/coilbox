@@ -25,14 +25,14 @@ There is a third, smaller problem. The existing Build arm preset hooks `Activate
 
 ## Engine facts this is built on
 
-| Fact | Source |
-| --- | --- |
-| A builder gets `StartBuilding(heading, pitch)`, radians, relative to its own facing, recomputed from the build target on every call | `Builder.cpp:942-955` |
-| A factory gets `StartBuilding()` with no arguments, once when a build begins, and `StopBuilding()` when it ends | `Factory.cpp:197`, `Factory.cpp:314` |
-| Both are thread-wrapped, so `Turn`, `WaitForTurn` and `Sleep` are legal inside them | `unit_script.lua:66-67` |
-| `QueryNanoPiece` is commented out of `thread_wrap`, so it must return immediately and may not wait | `unit_script.lua:68` |
-| Build stance is written only by the script | `UnitScript.cpp:1581` |
-| A unit's script file is the unitdef's `script` key, resolved under `scripts/` by exact match, basename match, then both again with `.cob` swapped for `.lua` | `unit_script.lua:558-567` |
+| Fact                                                                                                                                                         | Source                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| A builder gets `StartBuilding(heading, pitch)`, radians, relative to its own facing, recomputed from the build target on every call                          | `Builder.cpp:942-955`                |
+| A factory gets `StartBuilding()` with no arguments, once when a build begins, and `StopBuilding()` when it ends                                              | `Factory.cpp:197`, `Factory.cpp:314` |
+| Both are thread-wrapped, so `Turn`, `WaitForTurn` and `Sleep` are legal inside them                                                                          | `unit_script.lua:66-67`              |
+| `QueryNanoPiece` is commented out of `thread_wrap`, so it must return immediately and may not wait                                                           | `unit_script.lua:68`                 |
+| Build stance is written only by the script                                                                                                                   | `UnitScript.cpp:1581`                |
+| A unit's script file is the unitdef's `script` key, resolved under `scripts/` by exact match, basename match, then both again with `.cob` swapped for `.lua` | `unit_script.lua:558-567`            |
 
 The asymmetry in the first two rows is the reason "aim" means different things here. A builder points at something outside itself. A factory builds inside itself and the engine hands it nothing to point at, so a factory preset animates opening and closing rather than aiming.
 
@@ -159,20 +159,20 @@ Two tiers, kept apart in the interface because they differ in kind.
 
 **Stated.** The script returns the piece. This is its own answer.
 
-| Callin | Role |
-| --- | --- |
+| Callin                                                 | Role            |
+| ------------------------------------------------------ | --------------- |
 | `QueryNanoPiece()`, called repeatedly to catch a cycle | `buildarm.nano` |
-| `AimFromWeapon1()` | `aim` |
-| `QueryWeapon1()` | `flare` |
+| `AimFromWeapon1()`                                     | `aim`           |
+| `QueryWeapon1()`                                       | `flare`         |
 
 **Observed.** Drive a callin and watch what moves.
 
-| Driven | What happens | Role |
-| --- | --- | --- |
-| `AimWeapon1(h, p)` | turns on y | `turret` |
-| `AimWeapon1(h, p)` | turns on x | `barrel` |
+| Driven                | What happens          | Role                            |
+| --------------------- | --------------------- | ------------------------------- |
+| `AimWeapon1(h, p)`    | turns on y            | `turret`                        |
+| `AimWeapon1(h, p)`    | turns on x            | `barrel`                        |
 | `StartBuilding(h, p)` | turns on y, then on x | `buildarm.base`, `buildarm.arm` |
-| `StartMoving()` | spins | `wheel` |
+| `StartMoving()`       | spins                 | `wheel`                         |
 
 Legs are deliberately excluded. Which of six moving pieces is the front left shin is not something motion reveals, and a wrong leg role is worse than no role, because the presets then animate the unit inside out.
 

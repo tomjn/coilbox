@@ -128,25 +128,25 @@ describe("AutohostControls in a direct room", () => {
 });
 
 describe("AutohostControls for a founder hosting the battle themselves", () => {
-  it.each([
-    false,
-    true,
-  ])("offers Ring unready alone, and rings without a chat command (direct room: %s)", (directRoom) => {
-    const onCommand = vi.fn();
-    const onRing = vi.fn();
-    render(
-      <AutohostControls
-        locked={false}
-        directRoom={directRoom}
-        selfHost={true}
-        onCommand={onCommand}
-        onRing={onRing}
-      />,
-    );
-    expect(screen.getByText("Host commands")).toBeTruthy();
-    expect(screen.getAllByRole("button")).toHaveLength(1);
-    fireEvent.click(screen.getByText("Ring unready"));
-    expect(onRing).toHaveBeenCalledTimes(1);
-    expect(onCommand).not.toHaveBeenCalled();
-  });
+  it.each([false, true])(
+    "offers Ring unready alone, and rings without a chat command (direct room: %s)",
+    (directRoom) => {
+      const onCommand = vi.fn();
+      const onRing = vi.fn();
+      render(
+        <AutohostControls
+          locked={false}
+          directRoom={directRoom}
+          selfHost={true}
+          onCommand={onCommand}
+          onRing={onRing}
+        />,
+      );
+      expect(screen.getByText("Host commands")).toBeTruthy();
+      expect(screen.getAllByRole("button")).toHaveLength(1);
+      fireEvent.click(screen.getByText("Ring unready"));
+      expect(onRing).toHaveBeenCalledTimes(1);
+      expect(onCommand).not.toHaveBeenCalled();
+    },
+  );
 });

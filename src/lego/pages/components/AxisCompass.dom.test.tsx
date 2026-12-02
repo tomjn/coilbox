@@ -50,13 +50,14 @@ describe("the axis ends", () => {
     ]);
   });
 
-  it.each(
-    COMPASS_ENDS.map((end) => [end.id, end.view] as const),
-  )("asks for the %s end's view, %s, when it is pressed", (id, view) => {
-    const { onView } = compass();
-    fireEvent.click(document.querySelector(`[data-end="${id}"]`) as Element);
-    expect(onView).toHaveBeenCalledExactlyOnceWith(view);
-  });
+  it.each(COMPASS_ENDS.map((end) => [end.id, end.view] as const))(
+    "asks for the %s end's view, %s, when it is pressed",
+    (id, view) => {
+      const { onView } = compass();
+      fireEvent.click(document.querySelector(`[data-end="${id}"]`) as Element);
+      expect(onView).toHaveBeenCalledExactlyOnceWith(view);
+    },
+  );
 
   it("can all be reached with Tab, in the order of the axes, before the middle", () => {
     compass();

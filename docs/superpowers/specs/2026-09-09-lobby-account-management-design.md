@@ -12,15 +12,15 @@ Coilbox can create a lobby account and log in to one. It cannot do anything else
 
 Verified by reading the two server implementations rather than the protocol documentation, which is marked `[GAP]` for this whole area (`~/dev/uberserver/PROTOCOL.md:736`).
 
-| Command | uberserver | Teiserver (BAR) |
-|---|---|---|
-| `RESETPASSWORDREQUEST <email>` | Pre-auth. Emails an 8 digit code, replies `RESETPASSWORDREQUESTACCEPTED <email>` | Pre-auth, ignores the argument, replies `OK cmd=https://<host>/password_reset` |
-| `RESETPASSWORD <email> <code>` | Pre-auth. Generates a random 10 character password, emails it, replies `RESETPASSWORDACCEPTED <email> <username>`, then disconnects | Not implemented |
-| `CHANGEPASSWORD <old> <new>` | Signed in. Both arguments hashed. Replies with a bare `SERVERMSG`, no accept or deny token | Handler exists, marked `# Unused`, returns an error |
-| `CHANGEEMAILREQUEST <email>` | Signed in. Emails a code, replies `CHANGEEMAILREQUESTACCEPTED` or `...DENIED <reason>` | Same |
-| `CHANGEEMAIL <email> <code>` | Signed in. Replies `CHANGEEMAILACCEPTED <email>` or `CHANGEEMAILDENIED <reason>` | Same |
-| `RESENDVERIFICATION <email>` | Replies `RESENDVERIFICATIONACCEPTED` or `...DENIED <reason>` | Not implemented |
-| `GETUSERINFO` | Three `SERVERMSG` lines, no reply token | Three `SERVERMSG` lines with the same three labels |
+| Command                        | uberserver                                                                                                                          | Teiserver (BAR)                                                                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `RESETPASSWORDREQUEST <email>` | Pre-auth. Emails an 8 digit code, replies `RESETPASSWORDREQUESTACCEPTED <email>`                                                    | Pre-auth, ignores the argument, replies `OK cmd=https://<host>/password_reset` |
+| `RESETPASSWORD <email> <code>` | Pre-auth. Generates a random 10 character password, emails it, replies `RESETPASSWORDACCEPTED <email> <username>`, then disconnects | Not implemented                                                                |
+| `CHANGEPASSWORD <old> <new>`   | Signed in. Both arguments hashed. Replies with a bare `SERVERMSG`, no accept or deny token                                          | Handler exists, marked `# Unused`, returns an error                            |
+| `CHANGEEMAILREQUEST <email>`   | Signed in. Emails a code, replies `CHANGEEMAILREQUESTACCEPTED` or `...DENIED <reason>`                                              | Same                                                                           |
+| `CHANGEEMAIL <email> <code>`   | Signed in. Replies `CHANGEEMAILACCEPTED <email>` or `CHANGEEMAILDENIED <reason>`                                                    | Same                                                                           |
+| `RESENDVERIFICATION <email>`   | Replies `RESENDVERIFICATIONACCEPTED` or `...DENIED <reason>`                                                                        | Not implemented                                                                |
+| `GETUSERINFO`                  | Three `SERVERMSG` lines, no reply token                                                                                             | Three `SERVERMSG` lines with the same three labels                             |
 
 Sources: `~/dev/uberserver/protocol/Protocol.py:3137,3303,3994,4052,4071,4218`, `~/dev/uberserver/PROTOCOL.md:186`, `~/dev/teiserver/lib/teiserver/protocols/spring/spring_in.ex:56,433,440,475,500`, `~/dev/teiserver/lib/teiserver/protocols/spring/spring_out.ex:128`.
 
@@ -87,12 +87,12 @@ ResendVerificationDenied     { reason }
 
 Four new `LoginPhase` values:
 
-| Phase | Entered on | Leaves by |
-|---|---|---|
-| `AwaitRecoveryRequest` | `RESETPASSWORDREQUEST` sent | one of the three below, or `Denied` |
-| `AwaitRecoveryCode` | `RESETPASSWORDREQUESTACCEPTED` | `submit_recovery_code(code)` sends `RESETPASSWORD` |
-| `Recovered` | `RESETPASSWORDACCEPTED`, terminal | the server disconnects us |
-| `RecoveryRedirected` | `Ok { text }` while in `AwaitRecoveryRequest`, terminal | client disconnects |
+| Phase                  | Entered on                                              | Leaves by                                          |
+| ---------------------- | ------------------------------------------------------- | -------------------------------------------------- |
+| `AwaitRecoveryRequest` | `RESETPASSWORDREQUEST` sent                             | one of the three below, or `Denied`                |
+| `AwaitRecoveryCode`    | `RESETPASSWORDREQUESTACCEPTED`                          | `submit_recovery_code(code)` sends `RESETPASSWORD` |
+| `Recovered`            | `RESETPASSWORDACCEPTED`, terminal                       | the server disconnects us                          |
+| `RecoveryRedirected`   | `Ok { text }` while in `AwaitRecoveryRequest`, terminal | client disconnects                                 |
 
 `RESETPASSWORDDENIED` returns to `AwaitRecoveryCode` rather than `Denied`, because uberserver allows three attempts before locking the entry and the user should get the other two.
 

@@ -95,15 +95,15 @@ beforeEach(() => {
 });
 
 describe("the launch warm-up", () => {
-  it.each([
-    true,
-    false,
-  ])("checks the widgets for updates once, with scan on startup %s", async (on) => {
-    h.autoScan = on;
-    launch();
-    await waitFor(() => expect(h.calls).toContain("lists"));
-    expect(h.widgetChecks).toBe(1);
-  });
+  it.each([true, false])(
+    "checks the widgets for updates once, with scan on startup %s",
+    async (on) => {
+      h.autoScan = on;
+      launch();
+      await waitFor(() => expect(h.calls).toContain("lists"));
+      expect(h.widgetChecks).toBe(1);
+    },
+  );
 
   it("starts the rapid pool before the scan returns", async () => {
     let open: () => void = () => {};

@@ -13,6 +13,7 @@
 ## File Structure
 
 **Create:**
+
 - `src/notify/route.ts` — pure `route(focused, osEnabled, permGranted)` decision. No Tauri/sonner imports (node-testable).
 - `src/notify/route.test.ts` — unit tests for `route()`.
 - `src/notify/prefs.ts` — module-level in-memory bridge: OS-enabled flag + cached permission, get/set. Seeded by the React Provider.
@@ -25,6 +26,7 @@
 - `src/downloads/downloadNotify.test.ts` — wrapper unit tests (notify module mocked).
 
 **Modify:**
+
 - `package.json` — add `@tauri-apps/plugin-notification` and `sonner`.
 - `src-tauri/Cargo.toml` — add `tauri-plugin-notification`.
 - `src-tauri/src/main.rs` — register the notification plugin.
@@ -39,12 +41,14 @@
 ## Task 1: Install sonner (shadcn component) and adapt to picoframe theme
 
 **Files:**
+
 - Modify: `package.json` (adds `sonner`)
 - Create: `src/components/ui/sonner.tsx`
 
 - [ ] **Step 1: Pull the sonner component from the shadcn registry**
 
 Run:
+
 ```bash
 bunx shadcn@latest add sonner
 ```
@@ -101,6 +105,7 @@ git commit -m "feat(notify): add sonner toast component themed to picoframe"
 ## Task 2: Wire the OS notification backend plugin
 
 **Files:**
+
 - Modify: `package.json` (adds `@tauri-apps/plugin-notification`)
 - Modify: `src-tauri/Cargo.toml`
 - Modify: `src-tauri/src/main.rs:82-85`
@@ -109,10 +114,12 @@ git commit -m "feat(notify): add sonner toast component themed to picoframe"
 - [ ] **Step 1: Add the JS and Rust packages**
 
 Run:
+
 ```bash
 bun add @tauri-apps/plugin-notification
 ```
 Then add to `src-tauri/Cargo.toml` after the `tauri-plugin-process = "2"` line (around line 30):
+
 ```toml
 tauri-plugin-notification = "2"
 ```
@@ -120,6 +127,7 @@ tauri-plugin-notification = "2"
 - [ ] **Step 2: Register the plugin in `src-tauri/src/main.rs`**
 
 After the `.plugin(tauri_plugin_process::init())` line (line 84), add:
+
 ```rust
         .plugin(tauri_plugin_notification::init())
 ```
@@ -127,6 +135,7 @@ After the `.plugin(tauri_plugin_process::init())` line (line 84), add:
 - [ ] **Step 3: Grant the capability**
 
 In `src-tauri/capabilities/default.json`, add `"notification:default"` to the `permissions` array (after `"process:allow-exit"`):
+
 ```json
     "process:allow-exit",
     "notification:default"
@@ -148,12 +157,14 @@ git commit -m "feat(notify): register the tauri notification plugin and capabili
 ## Task 3: Pure focus/permission routing (`route`)
 
 **Files:**
+
 - Create: `src/notify/route.ts`
 - Create: `src/notify/route.test.ts`
 
 - [ ] **Step 1: Write the failing test**
 
 `src/notify/route.test.ts`:
+
 ```ts
 import { describe, expect, it } from "vitest";
 import { route } from "./route";
@@ -221,6 +232,7 @@ git commit -m "feat(notify): pure focus/permission routing decision"
 ## Task 4: Prefs bridge and the `notify()` IO helper
 
 **Files:**
+
 - Create: `src/notify/prefs.ts`
 - Create: `src/notify/notify.ts`
 
@@ -334,6 +346,7 @@ git commit -m "feat(notify): imperative focus-aware notify() helper and prefs br
 ## Task 5: Provider, settings section, and plugin registration
 
 **Files:**
+
 - Create: `src/notify/NotifyProvider.tsx`
 - Create: `src/notify/NotificationsSettings.tsx`
 - Create: `src/notify/index.ts`
@@ -345,9 +358,7 @@ Mounts the toast host and keeps the prefs bridge in sync with the React setting 
 
 ```tsx
 import { useSetting } from "@picoframe/frame";
-import {
-  isPermissionGranted,
-} from "@tauri-apps/plugin-notification";
+import { isPermissionGranted } from "@tauri-apps/plugin-notification";
 import { type ReactNode, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { setOsEnabled, setPermGranted } from "./prefs";
@@ -500,10 +511,12 @@ export default notifyPlugin;
 - [ ] **Step 4: Register the plugin in `src/app.plugins.ts`**
 
 Add the import next to the other frame-level plugins (after the `import updaterPlugin` line, line 16):
+
 ```ts
 import notifyPlugin from "./notify";
 ```
 Add it to the `plugins` array after `gameUpdatesPlugin` (line 37):
+
 ```ts
   gameUpdatesPlugin,
   notifyPlugin,
@@ -525,6 +538,7 @@ git commit -m "feat(notify): toast host, notifications settings section, plugin 
 ## Task 6: Trigger — download complete / failed
 
 **Files:**
+
 - Create: `src/downloads/downloadNotify.ts`
 - Create: `src/downloads/downloadNotify.test.ts`
 - Modify: `src/downloads/bindings.ts`
@@ -629,6 +643,7 @@ Run: `bunx vitest run src/downloads/downloadNotify.test.ts` Expected: PASS (3 te
 - [ ] **Step 5: Wrap the download-start exports in `src/downloads/bindings.ts`**
 
 Add the import at the top (after the existing imports, around line 2):
+
 ```ts
 import { withDownloadNotify } from "./downloadNotify";
 ```
@@ -652,6 +667,7 @@ export const dlDownload = withDownloadNotify(
 ```
 
 Apply the same treatment to the other four (their `defineCommand<...>(...)` bodies are unchanged — only the `withDownloadNotify(..., label)` wrapper and label are added). Exact arg field names, confirmed against the definitions in this file:
+
 - `dlDownloadMap` (arg key `springName: string`) → label `(a) => a.springName`.
 - `dlDownloadFile` (arg key `filename: string`) → label `(a) => a.filename`.
 - `dlDownloadEngineRecoil` (arg key `version: string`) → label `(a) => \`Engine ${a.version}\``.
@@ -675,11 +691,13 @@ git commit -m "feat(notify): notify on download completion and failure"
 ## Task 7: Trigger — app update available
 
 **Files:**
+
 - Modify: `src/updater/UpdaterProvider.tsx:53-65`
 
 - [ ] **Step 1: Add the notify import**
 
 At the top of `src/updater/UpdaterProvider.tsx`, add:
+
 ```ts
 import { notify } from "../notify/notify";
 ```
@@ -687,15 +705,16 @@ import { notify } from "../notify/notify";
 - [ ] **Step 2: Fire the notification when an update is found**
 
 In `runCheck`, after `setUpdate(found);` (line 58), add a guarded notify so it only fires when a newer release actually exists:
+
 ```ts
-      setUpdate(found);
-      if (found) {
-        void notify({
-          title: "Update available",
-          body: `Coilbox ${found.version} is ready to install.`,
-          level: "info",
-        });
-      }
+setUpdate(found);
+if (found) {
+  void notify({
+    title: "Update available",
+    body: `Coilbox ${found.version} is ready to install.`,
+    level: "info",
+  });
+}
 ```
 
 - [ ] **Step 3: Verify typecheck**
@@ -714,6 +733,7 @@ git commit -m "feat(notify): notify when an app update is available"
 ## Task 8: Trigger — game update available
 
 **Files:**
+
 - Modify: `src/game-updates/GameUpdatesProvider.tsx`
 
 `updateAvailable` is a derived `useMemo` boolean. Fire once when it transitions false→true, using a ref to avoid re-notifying on every re-render.
@@ -721,6 +741,7 @@ git commit -m "feat(notify): notify when an app update is available"
 - [ ] **Step 1: Add imports**
 
 At the top of `src/game-updates/GameUpdatesProvider.tsx`, extend the React import to include `useRef` and add the notify import:
+
 ```ts
 import { notify } from "../notify/notify";
 ```
@@ -729,19 +750,20 @@ Ensure `useRef` is in the existing `react` import list (it currently imports `cr
 - [ ] **Step 2: Notify on the false→true transition**
 
 After the `updateAvailable` `useMemo` block (ends line 121), add:
+
 ```ts
-  const notifiedRef = useRef(false);
-  useEffect(() => {
-    if (updateAvailable && !notifiedRef.current) {
-      notifiedRef.current = true;
-      void notify({
-        title: "Game update available",
-        body: "A newer game version is available to download.",
-        level: "info",
-      });
-    }
-    if (!updateAvailable) notifiedRef.current = false;
-  }, [updateAvailable]);
+const notifiedRef = useRef(false);
+useEffect(() => {
+  if (updateAvailable && !notifiedRef.current) {
+    notifiedRef.current = true;
+    void notify({
+      title: "Game update available",
+      body: "A newer game version is available to download.",
+      level: "info",
+    });
+  }
+  if (!updateAvailable) notifiedRef.current = false;
+}, [updateAvailable]);
 ```
 
 - [ ] **Step 3: Verify typecheck and lint**
@@ -764,6 +786,7 @@ git commit -m "feat(notify): notify when a game update is available"
 - [ ] **Step 1: Run the exact CI checks**
 
 Run:
+
 ```bash
 cargo fmt --all --check
 cargo clippy --all-targets --all-features -- -D warnings
@@ -778,6 +801,7 @@ Expected: all PASS. Fix any failures before proceeding (run `cargo fmt --all` if
 Run: `bun tauri dev`
 
 Verify:
+
 1. Settings → Notifications section exists; toggle + "Grant permission" + "Send test notification" render.
 2. Click "Send test notification" with the window focused → an in-app toast appears (no OS banner).
 3. Click "Grant permission", accept the OS prompt → status shows "Permission granted."
@@ -802,4 +826,5 @@ git commit -m "fix(notify): address manual test findings"
 - **Type consistency:** `notify(NotifyInput)`, `route(boolean,boolean,boolean)`, `withDownloadNotify(fn,label)`, `NOTIFY_OS_ENABLED_KEY`, prefs get/set names are used identically across tasks.
 - **Known limitation (from spec):** automatic/background downloads (branding prefetch, conquest mid-battle map) also fire a toast; focus-aware routing keeps them to a toast (never an OS banner). Gate later only if noisy.
 - **Cancellation guard:** the download wrapper suppresses `/cancel/i` errors so user-cancelled downloads don't show "Download failed".
+```
 ```

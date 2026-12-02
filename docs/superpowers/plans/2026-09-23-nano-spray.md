@@ -21,35 +21,37 @@
 
 ## File map
 
-| File | Change |
-|---|---|
-| `crates/coilbox-unitpose/src/nanopiece.rs` | New. The engine's `NanoPieceCache` rule. |
-| `crates/coilbox-unitpose/src/lib.rs` | `EngineAction::NanoStart`, `NanoStop`, `ScriptOutput::Nano`, `Model` spray state and `spray`. |
-| `crates/tauri-plugin-coilbox-anim/src/cobrun.rs` | Handle the actions, ask `QueryNanoPiece` inline each spraying frame. |
-| `crates/tauri-plugin-coilbox-anim/src/cobrun_tests.rs` | `mod engine_nano`. |
-| `crates/coilbox-springlua/src/unitscript.rs` | Same as the compiled runtime, in Lua's conventions. |
-| `crates/coilbox-springlua/src/unitscript_tests.rs` | `mod engine_nano`. |
-| `src/lego/scriptPlayback.ts` | `ScriptOutput` nano, `ScriptEvent.engine` values, `Scenario.nano`, two scenarios. |
-| `src/lego/scriptMarks.ts` | No marks for nano, words for nano. |
-| `src/lego/pages/components/AnimationPanel.tsx` | Marks row condition, pass the nano style on. |
-| `src/lego/pages/BuilderPage.tsx` | Carry the nano style in its stand-in state. |
-| `src/lego/effects.ts` | New. Pure: emissions to particles. |
-| `src/lego/pages/components/effectsLayer.ts` | New. The instanced dot mesh. |
-| `src/lego/pages/components/effectsPlayback.ts` | New. Outputs to emissions, cached per timeline, and `placeEffects`. |
-| `src/lego/pages/components/standInPlayback.ts` | Export `groupOfPiece`, add `nano` to `StandInPlacement`. |
-| `src/lego/pages/components/sceneState.ts` | `effects` on `SceneState`. |
-| `src/lego/pages/components/useScriptFrameStepping.ts` | Call `placeEffects` beside `placeStandIn`. |
-| `src/lego/pages/components/ModelViewport.tsx` | Build and free the layer, the toggle. |
+| File                                                   | Change                                                                                        |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `crates/coilbox-unitpose/src/nanopiece.rs`             | New. The engine's `NanoPieceCache` rule.                                                      |
+| `crates/coilbox-unitpose/src/lib.rs`                   | `EngineAction::NanoStart`, `NanoStop`, `ScriptOutput::Nano`, `Model` spray state and `spray`. |
+| `crates/tauri-plugin-coilbox-anim/src/cobrun.rs`       | Handle the actions, ask `QueryNanoPiece` inline each spraying frame.                          |
+| `crates/tauri-plugin-coilbox-anim/src/cobrun_tests.rs` | `mod engine_nano`.                                                                            |
+| `crates/coilbox-springlua/src/unitscript.rs`           | Same as the compiled runtime, in Lua's conventions.                                           |
+| `crates/coilbox-springlua/src/unitscript_tests.rs`     | `mod engine_nano`.                                                                            |
+| `src/lego/scriptPlayback.ts`                           | `ScriptOutput` nano, `ScriptEvent.engine` values, `Scenario.nano`, two scenarios.             |
+| `src/lego/scriptMarks.ts`                              | No marks for nano, words for nano.                                                            |
+| `src/lego/pages/components/AnimationPanel.tsx`         | Marks row condition, pass the nano style on.                                                  |
+| `src/lego/pages/BuilderPage.tsx`                       | Carry the nano style in its stand-in state.                                                   |
+| `src/lego/effects.ts`                                  | New. Pure: emissions to particles.                                                            |
+| `src/lego/pages/components/effectsLayer.ts`            | New. The instanced dot mesh.                                                                  |
+| `src/lego/pages/components/effectsPlayback.ts`         | New. Outputs to emissions, cached per timeline, and `placeEffects`.                           |
+| `src/lego/pages/components/standInPlayback.ts`         | Export `groupOfPiece`, add `nano` to `StandInPlacement`.                                      |
+| `src/lego/pages/components/sceneState.ts`              | `effects` on `SceneState`.                                                                    |
+| `src/lego/pages/components/useScriptFrameStepping.ts`  | Call `placeEffects` beside `placeStandIn`.                                                    |
+| `src/lego/pages/components/ModelViewport.tsx`          | Build and free the layer, the toggle.                                                         |
 
 ---
 
 ### Task 1: The nano piece cache and the new types in `coilbox-unitpose`
 
 **Files:**
+
 - Create: `crates/coilbox-unitpose/src/nanopiece.rs`
 - Modify: `crates/coilbox-unitpose/src/lib.rs` (module list at `:18-21`, `EngineAction` at `:86-91`, `ScriptOutput` at `:150-176`, `Model` at `:336-360`, next to `play_sound` at `:533-535`)
 
 **Interfaces:**
+
 - Produces: `coilbox_unitpose::NanoPieces`, `EngineAction::NanoStart` (`"nano-start"`), `EngineAction::NanoStop` (`"nano-stop"`), `ScriptOutput::Nano { frame: u32, piece: Option<String> }` serialised as `{ "kind": "nano", "frame", "piece" }`, and on `Model`: `spraying: bool`, `nano: NanoPieces`, `fn spray(&mut self, frame: u32, answer: Option<Option<usize>>)`.
 
 - [ ] **Step 1: Write the failing tests**
@@ -318,10 +320,12 @@ git commit -m "Record which piece a builder sprays nano from, with the engine's 
 ### Task 2: Nano in the compiled runtime
 
 **Files:**
+
 - Modify: `crates/tauri-plugin-coilbox-anim/src/cobrun.rs` (`fire_due` at `:446-501`, `engine` at `:511-530`, next to `query_transport` at `:544-576`)
 - Test: `crates/tauri-plugin-coilbox-anim/src/cobrun_tests.rs`, new `mod engine_nano` after `mod engine_attach`
 
 **Interfaces:**
+
 - Consumes: Task 1's `EngineAction::NanoStart`, `NanoStop`, `Model::spray`, `Model::spraying`, `Model::nano.wants_answer()`.
 - Produces: `nano` outputs on the timeline of a compiled run.
 
@@ -524,10 +528,12 @@ git commit -m "Spray nano in the compiled runtime, asking QueryNanoPiece as the 
 ### Task 3: Nano in the Lua runtime
 
 **Files:**
+
 - Modify: `crates/coilbox-springlua/src/unitscript.rs` (`fire_due` at `:578-617`, `engine` at `:627-666`, next to `query_transport` at `:675-699`)
 - Test: `crates/coilbox-springlua/src/unitscript_tests.rs`, new `mod engine_nano` after `mod engine_attach` (`:2767`)
 
 **Interfaces:**
+
 - Consumes: Task 1's types.
 - Produces: the same `nano` outputs as Task 2 for an equivalent script.
 
@@ -721,6 +727,7 @@ git commit -m "Spray nano in the Lua runtime, with Lua's answer for a missing Qu
 ### Task 4: Nano in the TypeScript types, the scenarios and the scrubber
 
 **Files:**
+
 - Modify: `src/lego/scriptPlayback.ts` (`ScriptEvent.engine` at `:58`, `ScriptOutput` at `:76-81`, `Scenario` at `:213-222`, `building` at `:338-384`, `building-factory` at `:385-418`)
 - Modify: `src/lego/scriptMarks.ts`
 - Modify: `src/lego/pages/components/AnimationPanel.tsx` (`:88-95`, `:224-229`, `:410-413`, `:457`, `:656`)
@@ -729,6 +736,7 @@ git commit -m "Spray nano in the Lua runtime, with Lua's answer for a missing Qu
 - Test: `src/lego/scriptMarks.test.ts`, `src/lego/scriptPlayback.test.ts`
 
 **Interfaces:**
+
 - Produces: `type NanoStyle = "builder" | "factory"` exported from `src/lego/scriptPlayback.ts`, `ScriptOutput` member `{ frame: number; kind: "nano"; piece: string | null }`, `Scenario.nano?: NanoStyle`, `StandInPlacement.nano?: NanoStyle | null`, `isMarked(event: ScriptOutput): boolean` from `scriptMarks.ts`.
 
 - [ ] **Step 1: Write the failing tests**
@@ -918,34 +926,36 @@ git commit -m "Spray nano in the building scenarios, and keep it off the scrubbe
 ### Task 5: Particles as a pure function of the frame
 
 **Files:**
+
 - Create: `src/lego/effects.ts`
 - Test: `src/lego/effects.test.ts`
 
 **Interfaces:**
+
 - Consumes: `NanoStyle` from `./scriptPlayback`.
 - Produces:
 
 ```ts
-export type Vec3 = [number, number, number]
+export type Vec3 = [number, number, number];
 export interface NanoEmission {
-  kind: "nano"
-  birth: number
-  at: Vec3
-  to: Vec3
+  kind: "nano";
+  birth: number;
+  at: Vec3;
+  to: Vec3;
   /** Half the buildee's radius, as `Builder.cpp:353` passes it. */
-  radius: number
-  style: NanoStyle
-  seed: number
+  radius: number;
+  style: NanoStyle;
+  seed: number;
 }
-export type Emission = NanoEmission
+export type Emission = NanoEmission;
 export interface Particles {
-  count: number
-  centers: Float32Array // 3 per particle
-  halfSizes: Float32Array // 1 per particle
-  colors: Float32Array // 3 per particle, sRGB 0 to 1
+  count: number;
+  centers: Float32Array; // 3 per particle
+  halfSizes: Float32Array; // 1 per particle
+  colors: Float32Array; // 3 per particle, sRGB 0 to 1
 }
-export function unitFloat(seed: number, draw: number): number
-export function particlesAt(emissions: Emission[], frame: number): Particles
+export function unitFloat(seed: number, draw: number): number;
+export function particlesAt(emissions: Emission[], frame: number): Particles;
 ```
 
 - [ ] **Step 1: Write the failing tests**
@@ -1109,7 +1119,8 @@ const NANO_HIGHLIGHT_MIX = 0.6;
 
 /** A number in [0, 1) that is the same for the same seed and draw. */
 export function unitFloat(seed: number, draw: number): number {
-  let x = Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(draw + 1, 0xc2b2ae35);
+  let x =
+    Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(draw + 1, 0xc2b2ae35);
   x ^= x >>> 16;
   x = Math.imul(x, 0x7feb352d);
   x ^= x >>> 15;
@@ -1211,20 +1222,22 @@ git commit -m "Nano particles as a closed form of the frame, drawn the TA way"
 ### Task 6: The dot layer
 
 **Files:**
+
 - Create: `src/lego/pages/components/effectsLayer.ts`
 - Test: `src/lego/pages/components/effectsLayer.dom.test.ts`
 
 **Interfaces:**
+
 - Consumes: `Particles` from `../../effects`.
 - Produces:
 
 ```ts
 export interface EffectsLayer {
-  object: THREE.Mesh
-  update(particles: Particles): void
-  dispose(): void
+  object: THREE.Mesh;
+  update(particles: Particles): void;
+  dispose(): void;
 }
-export function buildEffectsLayer(): EffectsLayer
+export function buildEffectsLayer(): EffectsLayer;
 ```
 
 - [ ] **Step 1: Write the failing test**
@@ -1251,9 +1264,9 @@ describe("buildEffectsLayer", () => {
 
     layer.update(particles(2));
     expect(geometry.instanceCount).toBe(2);
-    expect(Array.from(geometry.getAttribute("center").array).slice(0, 6)).toEqual([
-      0, 1, 2, 3, 4, 5,
-    ]);
+    expect(
+      Array.from(geometry.getAttribute("center").array).slice(0, 6),
+    ).toEqual([0, 1, 2, 3, 4, 5]);
 
     layer.update(particles(500));
     expect(geometry.instanceCount).toBe(500);
@@ -1325,15 +1338,27 @@ export function buildEffectsLayer(): EffectsLayer {
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.setAttribute(
     "position",
-    new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3),
+    new THREE.Float32BufferAttribute(
+      [-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0],
+      3,
+    ),
   );
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
   let capacity = 0;
   const grow = (count: number) => {
     capacity = Math.max(count, capacity * 2, 64);
-    geometry.setAttribute("center", new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3));
-    geometry.setAttribute("halfSize", new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1));
-    geometry.setAttribute("tint", new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3));
+    geometry.setAttribute(
+      "center",
+      new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3),
+    );
+    geometry.setAttribute(
+      "halfSize",
+      new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1),
+    );
+    geometry.setAttribute(
+      "tint",
+      new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3),
+    );
   };
   grow(0);
   geometry.instanceCount = 0;
@@ -1350,7 +1375,9 @@ export function buildEffectsLayer(): EffectsLayer {
     update(particles) {
       if (particles.count > capacity) grow(particles.count);
       const write = (name: string, values: Float32Array) => {
-        const attribute = geometry.getAttribute(name) as THREE.InstancedBufferAttribute;
+        const attribute = geometry.getAttribute(
+          name,
+        ) as THREE.InstancedBufferAttribute;
         (attribute.array as Float32Array).set(values);
         attribute.needsUpdate = true;
       };
@@ -1386,12 +1413,14 @@ git commit -m "An instanced layer of camera-facing dots for script effects"
 ### Task 7: Resolve nano outputs to emissions, and place them each frame
 
 **Files:**
+
 - Create: `src/lego/pages/components/effectsPlayback.ts`
 - Modify: `src/lego/pages/components/standInPlayback.ts` (export `groupOfPiece` at `:174`)
 - Modify: `src/lego/pages/components/sceneState.ts` (`SceneState` beside `standInRadius` at `:78`)
 - Test: `src/lego/pages/components/ModelViewport.dom.test.tsx`, inside `describe("placeStandIn")` after its last test, where `standInScene`, `doc` and `run` are in scope
 
 **Interfaces:**
+
 - Consumes: `particlesAt`, `Emission` (Task 5), `EffectsLayer` (Task 6), `StandInPlacement`, `placeStandIn`, `groupOfPiece`, `applyTimelineFrame`, `STAND_IN_MID_Y` from `../../standIn`.
 - Produces:
 
@@ -1403,7 +1432,7 @@ export function placeEffects(
   show: boolean,
   timeline: ScriptTimeline | null,
   frame: number,
-): void
+): void;
 ```
 
 and `SceneState.effects: EffectsLayer`.
@@ -1411,78 +1440,84 @@ and `SceneState.effects: EffectsLayer`.
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
-  describe("placeEffects", () => {
-    const beside: StandInPlacement = {
-      track: { keys: [{ frame: 0, pos: [1, 0, 2] }] },
-      attachPieces: new Map(),
-      show: true,
-      nano: "builder",
-    };
+describe("placeEffects", () => {
+  const beside: StandInPlacement = {
+    track: { keys: [{ frame: 0, pos: [1, 0, 2] }] },
+    attachPieces: new Map(),
+    show: true,
+    nano: "builder",
+  };
 
-    function sprayScene(): SceneState {
-      const state = standInScene();
-      (state as { effects: EffectsLayer }).effects = buildEffectsLayer();
-      return state;
-    }
+  function sprayScene(): SceneState {
+    const state = standInScene();
+    (state as { effects: EffectsLayer }).effects = buildEffectsLayer();
+    return state;
+  }
 
-    function geometry(state: SceneState) {
-      return state.effects.object.geometry as THREE.InstancedBufferGeometry;
-    }
+  function geometry(state: SceneState) {
+    return state.effects.object.geometry as THREE.InstancedBufferGeometry;
+  }
 
-    it("sprays from the nano piece on the frame it was emitted", () => {
-      const state = sprayScene();
-      const timeline = run(40, () => 0, [
-        { frame: 5, kind: "nano", piece: "arm" },
-      ]);
-      placeEffects(state, doc, beside, true, timeline, 5);
+  it("sprays from the nano piece on the frame it was emitted", () => {
+    const state = sprayScene();
+    const timeline = run(40, () => 0, [
+      { frame: 5, kind: "nano", piece: "arm" },
+    ]);
+    placeEffects(state, doc, beside, true, timeline, 5);
 
-      expect(state.effects.object.visible).toBe(true);
-      expect(geometry(state).instanceCount).toBe(1);
-      expect(Array.from(geometry(state).getAttribute("center").array).slice(0, 3)).toEqual([0, 4, 0]);
-    });
-
-    /** The engine places a frame-N emission where the pieces were at the end
-     *  of frame N - 1's animation. */
-    it("uses the pose of the frame before", () => {
-      const state = sprayScene();
-      const timeline = run(40, (frame) => frame, [
-        { frame: 5, kind: "nano", piece: "arm" },
-      ]);
-      placeEffects(state, doc, beside, true, timeline, 5);
-
-      expect(geometry(state).getAttribute("center").array[0]).toBe(4);
-    });
-
-    it("leaves the scene posed on the frame it was asked for", () => {
-      const state = sprayScene();
-      const timeline = run(40, (frame) => frame, [
-        { frame: 5, kind: "nano", piece: "arm" },
-      ]);
-      applyTimelineFrame(state, doc, timeline, 12);
-      placeEffects(state, doc, beside, true, timeline, 12);
-
-      expect(state.groups.get("arm")?.position.x).toBe(12);
-    });
-
-    it("draws nothing for a scenario that does not spray, or with the toggle off", () => {
-      const timeline = run(40, () => 0, [{ frame: 5, kind: "nano", piece: "arm" }]);
-      const quiet = sprayScene();
-      placeEffects(quiet, doc, { ...beside, nano: null }, true, timeline, 5);
-      expect(geometry(quiet).instanceCount).toBe(0);
-
-      const hidden = sprayScene();
-      placeEffects(hidden, doc, beside, false, timeline, 5);
-      expect(hidden.effects.object.visible).toBe(false);
-    });
-
-    it("sprays at the stand-in even while the stand-in is hidden", () => {
-      const state = sprayScene();
-      const timeline = run(40, () => 0, [{ frame: 5, kind: "nano", piece: "arm" }]);
-      placeEffects(state, doc, { ...beside, show: false }, true, timeline, 5);
-      expect(geometry(state).instanceCount).toBe(1);
-      expect(state.standIn.visible).toBe(false);
-    });
+    expect(state.effects.object.visible).toBe(true);
+    expect(geometry(state).instanceCount).toBe(1);
+    expect(
+      Array.from(geometry(state).getAttribute("center").array).slice(0, 3),
+    ).toEqual([0, 4, 0]);
   });
+
+  /** The engine places a frame-N emission where the pieces were at the end
+   *  of frame N - 1's animation. */
+  it("uses the pose of the frame before", () => {
+    const state = sprayScene();
+    const timeline = run(40, (frame) => frame, [
+      { frame: 5, kind: "nano", piece: "arm" },
+    ]);
+    placeEffects(state, doc, beside, true, timeline, 5);
+
+    expect(geometry(state).getAttribute("center").array[0]).toBe(4);
+  });
+
+  it("leaves the scene posed on the frame it was asked for", () => {
+    const state = sprayScene();
+    const timeline = run(40, (frame) => frame, [
+      { frame: 5, kind: "nano", piece: "arm" },
+    ]);
+    applyTimelineFrame(state, doc, timeline, 12);
+    placeEffects(state, doc, beside, true, timeline, 12);
+
+    expect(state.groups.get("arm")?.position.x).toBe(12);
+  });
+
+  it("draws nothing for a scenario that does not spray, or with the toggle off", () => {
+    const timeline = run(40, () => 0, [
+      { frame: 5, kind: "nano", piece: "arm" },
+    ]);
+    const quiet = sprayScene();
+    placeEffects(quiet, doc, { ...beside, nano: null }, true, timeline, 5);
+    expect(geometry(quiet).instanceCount).toBe(0);
+
+    const hidden = sprayScene();
+    placeEffects(hidden, doc, beside, false, timeline, 5);
+    expect(hidden.effects.object.visible).toBe(false);
+  });
+
+  it("sprays at the stand-in even while the stand-in is hidden", () => {
+    const state = sprayScene();
+    const timeline = run(40, () => 0, [
+      { frame: 5, kind: "nano", piece: "arm" },
+    ]);
+    placeEffects(state, doc, { ...beside, show: false }, true, timeline, 5);
+    expect(geometry(state).instanceCount).toBe(1);
+    expect(state.standIn.visible).toBe(false);
+  });
+});
 ```
 
 Add imports at the top of the file: `placeEffects` from `./effectsPlayback`, `buildEffectsLayer` and `type EffectsLayer` from `./effectsLayer`, `type StandInPlacement` from `./standInPlayback`, `applyTimelineFrame` from `./animationPlayback` if not already imported.
@@ -1497,8 +1532,8 @@ Expected: FAIL, module not found.
 In `sceneState.ts`, after `standInRadius`:
 
 ```ts
-  /** The dots a script's effects are drawn with. A view aid, never exported. */
-  effects: EffectsLayer;
+/** The dots a script's effects are drawn with. A view aid, never exported. */
+effects: EffectsLayer;
 ```
 
 importing `type EffectsLayer` from `./effectsLayer`. In `standInPlayback.ts`, `function groupOfPiece` becomes `export function groupOfPiece`.
@@ -1524,7 +1559,11 @@ import type { NanoStyle, ScriptTimeline } from "../../scriptPlayback";
 import { STAND_IN_MID_Y } from "../../standIn";
 import { applyTimelineFrame } from "./animationPlayback";
 import type { SceneState } from "./sceneState";
-import { groupOfPiece, placeStandIn, type StandInPlacement } from "./standInPlayback";
+import {
+  groupOfPiece,
+  placeStandIn,
+  type StandInPlacement,
+} from "./standInPlayback";
 
 const AT = new THREE.Vector3();
 const NOTHING = particlesAt([], 0);
@@ -1632,10 +1671,12 @@ git commit -m "Place nano emissions from the pose of the frame before, once per 
 ### Task 8: Wire the layer into the viewport, with a toggle
 
 **Files:**
+
 - Modify: `src/lego/pages/components/ModelViewport.tsx` (lucide import at `:28-34`, stand-in build at `:649-655`, state at `:842-844`, teardown at `:1018-1020`, `showStandIn` at `:532`, `useScriptFrameStepping` call at `:1075-1090`, stand-in toggle at `:1376-1382`)
 - Modify: `src/lego/pages/components/useScriptFrameStepping.ts`
 
 **Interfaces:**
+
 - Consumes: `buildEffectsLayer` (Task 6), `placeEffects` (Task 7).
 - Produces: `ScriptFrameSteppingDeps.showEffects: boolean`.
 
@@ -1644,21 +1685,21 @@ git commit -m "Place nano emissions from the pose of the frame before, once per 
 In `useScriptFrameStepping.ts`, add `showEffects: boolean` to `ScriptFrameSteppingDeps` with the comment `/** The viewport's effects toggle. */`, destructure it, and keep it in a ref beside `standInRef`:
 
 ```ts
-  const showEffectsRef = useRef(showEffects);
-  showEffectsRef.current = showEffects;
+const showEffectsRef = useRef(showEffects);
+showEffectsRef.current = showEffects;
 ```
 
 In the tick, straight after `placeStandIn(...)`:
 
 ```ts
-          placeEffects(
-            state,
-            projectRef.current,
-            standInRef.current,
-            showEffectsRef.current,
-            timeline,
-            frameAt(timeline, elapsed),
-          );
+placeEffects(
+  state,
+  projectRef.current,
+  standInRef.current,
+  showEffectsRef.current,
+  timeline,
+  frameAt(timeline, elapsed),
+);
 ```
 
 In the presets branch, after `state.standIn.visible = false;`: `state.effects.object.visible = false;`. In the cleanup, after `current.standIn.visible = false;`: `current.effects.object.visible = false;`.
@@ -1666,7 +1707,14 @@ In the presets branch, after `state.standIn.visible = false;`: `state.effects.ob
 In the paused effect, after `placeStandIn(...)`:
 
 ```ts
-    placeEffects(state, projectRef.current, standIn, showEffects, scriptTimeline, frame);
+placeEffects(
+  state,
+  projectRef.current,
+  standIn,
+  showEffects,
+  scriptTimeline,
+  frame,
+);
 ```
 
 and add `showEffects` to that effect's dependency list. Import `placeEffects` from `./effectsPlayback`.
@@ -1679,11 +1727,11 @@ In `ModelViewport.tsx`:
 - After `scene.add(standInGroup);`:
 
 ```ts
-      // The dots a script's effects are drawn with. Hidden until a run that
-      // emits something plays.
-      const effects = buildEffectsLayer();
-      effects.object.visible = false;
-      scene.add(effects.object);
+// The dots a script's effects are drawn with. Hidden until a run that
+// emits something plays.
+const effects = buildEffectsLayer();
+effects.object.visible = false;
+scene.add(effects.object);
 ```
 
 - In the state object after `standInRadius: radius,`: `effects,`
@@ -1693,13 +1741,13 @@ In `ModelViewport.tsx`:
 - After the stand-in `ViewToggle`:
 
 ```tsx
-            <ViewToggle
-              icon={Sparkles}
-              on={showEffects}
-              onChange={setShowEffects}
-              hideTitle="Hide script effects"
-              showTitle="Show script effects, such as nano spray, from the unit's own script"
-            />
+<ViewToggle
+  icon={Sparkles}
+  on={showEffects}
+  onChange={setShowEffects}
+  hideTitle="Hide script effects"
+  showTitle="Show script effects, such as nano spray, from the unit's own script"
+/>;
 ```
 
 Import `buildEffectsLayer` from `./effectsLayer`.
@@ -1741,6 +1789,7 @@ Expected: every one passes. Fix any failure in the task that caused it and commi
 Follow "Driving the app" in `CLAUDE.md` and the `separate-target-dir-dev-instance` memory: a seeded portable instance, its own port and socket, a second MCP server over stdio. Import a Balanced Annihilation construction unit (for example `armck`) and a factory (for example `armlab`) from the installed game.
 
 Pass means:
+
 1. Under `building`, a stream of opaque green dots, some lighter and some darker, runs from the nano nozzle to the stand-in's middle while it builds, and stops when it stops.
 2. From both nozzles if the unit's `QueryNanoPiece` alternates.
 3. Under `building-factory`, the factory's spray moves at a third of the speed.

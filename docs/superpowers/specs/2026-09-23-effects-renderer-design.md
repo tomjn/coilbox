@@ -23,16 +23,16 @@ From `~/dev/RecoilEngine`. These facts set the design.
 
 **An sfx number picks a kind** (`CobDefines.h:9-20`, `UnitScript.cpp:651-800`). The order of the checks matters, because the high ranges are bit tests:
 
-| Number | Kind | Engine draws |
-|---|---|---|
-| 0 | VTOL | `CHeatCloudProjectile`, speed from the emit direction (`:701-718`) |
-| 2 to 5 | wake, reverse wake | `CWakeProjectile`, only when `IsInWater()` (`:634`, `:653-676`) |
-| 257, 258 | white, black smoke | `CSmokeProjectile`, 60 frames, colour 0.5 or 0.6 (`:694-699`) |
-| 259 | bubble | `CBubbleProjectile`, pinned just under sea level (`BubbleProjectile.cpp:68-71`) |
-| 16384 + n | global CEG | generator n by load-time id (`:721-735`) |
-| 1024 + n | unit CEG | the unit's generator n (`:736-750`) |
-| 2048 + n | fire weapon n | fires from the piece at a point one elmo along the emit direction (`:752-786`) |
-| 4096 + n | detonate weapon n | the weapon's explosion at the piece (`:788-`) |
+| Number    | Kind               | Engine draws                                                                    |
+| --------- | ------------------ | ------------------------------------------------------------------------------- |
+| 0         | VTOL               | `CHeatCloudProjectile`, speed from the emit direction (`:701-718`)              |
+| 2 to 5    | wake, reverse wake | `CWakeProjectile`, only when `IsInWater()` (`:634`, `:653-676`)                 |
+| 257, 258  | white, black smoke | `CSmokeProjectile`, 60 frames, colour 0.5 or 0.6 (`:694-699`)                   |
+| 259       | bubble             | `CBubbleProjectile`, pinned just under sea level (`BubbleProjectile.cpp:68-71`) |
+| 16384 + n | global CEG         | generator n by load-time id (`:721-735`)                                        |
+| 1024 + n  | unit CEG           | the unit's generator n (`:736-750`)                                             |
+| 2048 + n  | fire weapon n      | fires from the piece at a point one elmo along the emit direction (`:752-786`)  |
+| 4096 + n  | detonate weapon n  | the weapon's explosion at the piece (`:788-`)                                   |
 
 A global CEG's id is assigned at load time and has no name even with the game's archive, so it can only ever be a neutral puff.
 
@@ -95,6 +95,7 @@ The scenarios change:
 - `building-factory` gains `nano: "factory"`, and one pair on its `StartBuilding` and `StopBuilding` frames (`:399-400`).
 
 A missing `QueryNanoPiece` answers as the engine's does. COB seeds the call with `[1, -1]` and returns slot 0 (`CobInstance.cpp:411-421`), so a missing call-in or one that waits answers script piece 1. Lua's `RunQueryCallIn` answers -1, which names no piece. The run notes either case once.
+
 - `firing` replaces its two `Shot1` events with `{ engine: "fire", weapon: 1 }` on the same frames.
 
 The scrubber marks `flare` and `shot`, reading "Flare from flare1" and "Shot, weapon 1 from flare1". It does not mark `nano`, because a build span records one on every frame and would bury the other marks. The `StartBuilding` call-in already shows where a span starts.
@@ -105,12 +106,20 @@ A new module, `src/lego/effects.ts`, turns the outputs into emissions. An emissi
 
 ```ts
 interface Emission {
-  kind: "nano" | "flame" | "tracer" | "smoke" | "vtol" | "wake" | "puff" | "burst",
-  birth: number, // frame
-  at: Vec3, // world space
-  dir: Vec3, // world space, unit length
-  to?: Vec3, // nano and tracer: where it goes
-  seed: number,
+  kind:
+    | "nano"
+    | "flame"
+    | "tracer"
+    | "smoke"
+    | "vtol"
+    | "wake"
+    | "puff"
+    | "burst";
+  birth: number; // frame
+  at: Vec3; // world space
+  dir: Vec3; // world space, unit length
+  to?: Vec3; // nano and tracer: where it goes
+  seed: number;
   // kind-specific values: colour, variant (white or black smoke, builder or factory nano)
 }
 ```

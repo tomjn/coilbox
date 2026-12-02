@@ -35,10 +35,12 @@
 ### Task 1: Planet records
 
 **Files:**
+
 - Create: `planets.ts`
 - Test: `planets.test.ts`
 
 **Interfaces:**
+
 - Consumes: `hashString`, `mulberry32`, `pick` from `./rng`.
 - Produces:
 
@@ -85,14 +87,14 @@ Temperate's slots, in order, with today's colours from `terrainGen.ts:665`: gras
 
 The other six planets, with starting colours. These RGB values and climate numbers are my first picks, not measured from anything. Use them as given. The user tunes them after seeing the whole build.
 
-| Planet | Slots (name, sRGB, pattern, farm) | Climate | Sea look, shallow, deep, crossing |
-|---|---|---|---|
-| desert | dunes 214,186,128 dry no. rock flats 168,138,104 rock no. mesa 150,96,70 rock no. scrub 150,148,96 grass yes. salt pan 226,220,204 snow no. beach 222,206,160 dry no | wet -0.35, cold -0.2 | water, 78,150,160, 30,78,104, lane |
-| ice | snowfield 238,242,246 snow no. bare ice 176,208,224 snow no. tundra 132,138,126 tundra no. rock 104,104,110 rock no | wet 0, cold 0.6 | ice, 206,226,236, 150,186,206, solid |
-| red | red dust 170,92,62 dry no. dark basalt 84,60,54 rock no. pale dunes 204,150,112 dry no. rock 128,78,60 rock no | wet -0.3, cold 0 | basin, 128,74,54, 92,54,44, solid |
-| moon | regolith 142,142,146 dry no. bright highland 196,196,200 tundra no. rock 108,108,114 rock no | wet 0, cold 0 | maria, 86,88,96, 58,60,68, solid |
-| volcanic | dark basalt 54,48,48 rock no. brown rock 96,70,54 rock no. ash 122,116,112 dry no. cooled flows 34,30,32 rock no | wet -0.2, cold -0.3 | lava, 240,120,30, 150,36,16, none |
-| acid | dull yellow ground 156,148,96 dry no. brown ground 118,98,70 tundra no. brown forest 84,62,44 forest no. rock 110,104,92 rock no | wet 0, cold 0 | acid, 126,170,72, 52,96,40, none |
+| Planet   | Slots (name, sRGB, pattern, farm)                                                                                                                                    | Climate              | Sea look, shallow, deep, crossing    |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------ |
+| desert   | dunes 214,186,128 dry no. rock flats 168,138,104 rock no. mesa 150,96,70 rock no. scrub 150,148,96 grass yes. salt pan 226,220,204 snow no. beach 222,206,160 dry no | wet -0.35, cold -0.2 | water, 78,150,160, 30,78,104, lane   |
+| ice      | snowfield 238,242,246 snow no. bare ice 176,208,224 snow no. tundra 132,138,126 tundra no. rock 104,104,110 rock no                                                  | wet 0, cold 0.6      | ice, 206,226,236, 150,186,206, solid |
+| red      | red dust 170,92,62 dry no. dark basalt 84,60,54 rock no. pale dunes 204,150,112 dry no. rock 128,78,60 rock no                                                       | wet -0.3, cold 0     | basin, 128,74,54, 92,54,44, solid    |
+| moon     | regolith 142,142,146 dry no. bright highland 196,196,200 tundra no. rock 108,108,114 rock no                                                                         | wet 0, cold 0        | maria, 86,88,96, 58,60,68, solid     |
+| volcanic | dark basalt 54,48,48 rock no. brown rock 96,70,54 rock no. ash 122,116,112 dry no. cooled flows 34,30,32 rock no                                                     | wet -0.2, cold -0.3  | lava, 240,120,30, 150,36,16, none    |
+| acid     | dull yellow ground 156,148,96 dry no. brown ground 118,98,70 tundra no. brown forest 84,62,44 forest no. rock 110,104,92 rock no                                     | wet 0, cold 0        | acid, 126,170,72, 52,96,40, none     |
 
 Each new planet's rule follows Temperate's shape: pick the lowland slot from `wet`, then `blend` towards the highland slots as `h` passes Temperate's thresholds (0.42, 0.66, 0.84). `craters` is true for moon only. `shore` is the beach slot where a planet has one and its first slot otherwise.
 
@@ -101,43 +103,47 @@ Each new planet's rule follows Temperate's shape: pick the lowland slot from `we
 ```ts
 it("gives every planet 1 to 8 slots", () => {
   for (const id of PLANETS) {
-    const n = planetOf(id).biomes.length
-    expect(n).toBeGreaterThanOrEqual(1)
-    expect(n).toBeLessThanOrEqual(BIOME_SLOTS)
+    const n = planetOf(id).biomes.length;
+    expect(n).toBeGreaterThanOrEqual(1);
+    expect(n).toBeLessThanOrEqual(BIOME_SLOTS);
   }
-})
+});
 it("gives shares that sum to 1 with none in an unused slot", () => {
   for (const id of PLANETS) {
-    const p = planetOf(id)
-    const out = new Float64Array(BIOME_SLOTS)
+    const p = planetOf(id);
+    const out = new Float64Array(BIOME_SLOTS);
     for (const h of [0, 0.01, 0.3, 0.5, 0.7, 0.9, 1])
       for (const wet of [0, 0.3, 0.45, 0.7, 1])
         for (const cold of [0, 0.5, 1]) {
-          p.weights(h, wet, cold, out)
-          expect(out.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9)
-          for (let s = p.biomes.length; s < BIOME_SLOTS; s++) expect(out[s]).toBe(0)
-          for (const v of out) expect(v).toBeGreaterThanOrEqual(0)
+          p.weights(h, wet, cold, out);
+          expect(out.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9);
+          for (let s = p.biomes.length; s < BIOME_SLOTS; s++)
+            expect(out[s]).toBe(0);
+          for (const v of out) expect(v).toBeGreaterThanOrEqual(0);
         }
   }
-})
+});
 it("mixes Temperate to the colour biomeColour gave", () => {
   // h 0.5, wet 0.6, cold 0.2: the old chain gives this colour to within rounding.
   // Compute the expected value by copying biomeColour's chain into the test.
-})
+});
 it("writes bytes that sum to 255", () => {
-  const out = new Uint8Array(8)
-  weightBytes(Float64Array.of(1 / 3, 1 / 3, 1 / 3, 0, 0, 0, 0, 0), out, 0)
-  expect([...out]).toEqual([85, 85, 85, 0, 0, 0, 0, 0])
-  weightBytes(Float64Array.of(0.5, 0.3, 0.2, 0, 0, 0, 0, 0), out, 0)
-  expect(out.reduce((a, b) => a + b, 0)).toBe(255)
-})
+  const out = new Uint8Array(8);
+  weightBytes(Float64Array.of(1 / 3, 1 / 3, 1 / 3, 0, 0, 0, 0, 0), out, 0);
+  expect([...out]).toEqual([85, 85, 85, 0, 0, 0, 0, 0]);
+  weightBytes(Float64Array.of(0.5, 0.3, 0.2, 0, 0, 0, 0, 0), out, 0);
+  expect(out.reduce((a, b) => a + b, 0)).toBe(255);
+});
 it("resolves a planet", () => {
-  expect(resolvePlanet(undefined, 7)).toBe("temperate")
-  expect(resolvePlanet("nonsense", 7)).toBe("temperate")
-  expect(resolvePlanet("moon", 7)).toBe("moon")
-  expect(resolvePlanet("random", 7)).toBe(resolvePlanet("random", 7))
-  expect(new Set(Array.from({ length: 64 }, (_, s) => resolvePlanet("random", s))).size).toBeGreaterThan(1)
-})
+  expect(resolvePlanet(undefined, 7)).toBe("temperate");
+  expect(resolvePlanet("nonsense", 7)).toBe("temperate");
+  expect(resolvePlanet("moon", 7)).toBe("moon");
+  expect(resolvePlanet("random", 7)).toBe(resolvePlanet("random", 7));
+  expect(
+    new Set(Array.from({ length: 64 }, (_, s) => resolvePlanet("random", s)))
+      .size,
+  ).toBeGreaterThan(1);
+});
 ```
 
 - [ ] **Step 2: Run** `bun run test planets` and confirm it fails because `./planets` does not exist.
@@ -150,12 +156,14 @@ it("resolves a planet", () => {
 ### Task 2: The generator writes weights and mixes the picture from them
 
 **Files:**
+
 - Modify: `terrainGen.ts` (palette constants at 662 to 710, `climateColour` at 884, `resolveLandLayout` at 55, `TerrainOptions` and `GeneratedTerrain` at 87 to 118, `buildTerrain` at 926)
 - Modify: `fixtures/territories/hashes.txt` and `fixtures/cities/` by regeneration
 - Create: `terrainGen.test.ts`
 - Test: `terrainGen.test.ts`, `terrainGolden.test.ts`, `citiesGolden.test.ts`
 
 **Interfaces:**
+
 - Consumes: everything task 1 produces.
 - Produces:
 
@@ -185,42 +193,54 @@ Decisions:
 - [ ] **Step 1: Write the failing tests** in `terrainGen.test.ts`
 
 ```ts
-const opts = { seed: 11, shape: "continent" as const }
+const opts = { seed: 11, shape: "continent" as const };
 it("keeps land and heights whatever the planet", () => {
-  const base = generateTerrain(opts)
-  for (const planet of PLANETS.filter((p) => planetOf(p).sea.crossing !== "none" && !planetOf(p).craters)) {
-    const t = generateTerrain({ ...opts, planet })
-    expect(t.land).toEqual(base.land)
-    expect(t.heightmap).toEqual(base.heightmap)
+  const base = generateTerrain(opts);
+  for (const planet of PLANETS.filter(
+    (p) => planetOf(p).sea.crossing !== "none" && !planetOf(p).craters,
+  )) {
+    const t = generateTerrain({ ...opts, planet });
+    expect(t.land).toEqual(base.land);
+    expect(t.heightmap).toEqual(base.heightmap);
   }
-})
+});
 it("gives land weights that sum to 255 and sea none", () => {
   for (const planet of PLANETS) {
-    const t = generateTerrain({ ...opts, planet })
+    const t = generateTerrain({ ...opts, planet });
     for (let i = 0; i < t.land.length; i++) {
-      let sum = 0
-      for (let c = 0; c < 4; c++) sum += t.biomes.a[i * 4 + c] + t.biomes.b[i * 4 + c]
-      expect(sum).toBe(t.land[i] ? 255 : 0)
+      let sum = 0;
+      for (let c = 0; c < 4; c++)
+        sum += t.biomes.a[i * 4 + c] + t.biomes.b[i * 4 + c];
+      expect(sum).toBe(t.land[i] ? 255 : 0);
     }
   }
-})
+});
 it("paints level inland ground in the palette mixed by the weights", () => {
   // For land pixels more than 6 coast-distance units inland whose north-west
   // and south-east heights are equal, image bytes equal landColour written
   // through a Uint8ClampedArray.
-})
+});
 it("keeps one land mass where the sea cannot be crossed", () => {
   for (const planet of ["volcanic", "acid"] as const)
     for (const shape of landLayoutsFor(planet))
-      expect(labelLandMasses(generateTerrain({ seed: 5, shape, planet, maxMasses: 40 })).sizes.length).toBe(1)
-})
+      expect(
+        labelLandMasses(
+          generateTerrain({ seed: 5, shape, planet, maxMasses: 40 }),
+        ).sizes.length,
+      ).toBe(1);
+});
 it("resolves a shape the planet does not offer to one continent", () => {
-  const rng = mulberry32(3)
-  expect(resolveLandLayout("archipelago", rng, "volcanic")).toBe("continent")
-  expect(rng()).toBe(mulberry32(3)())
-  expect(landLayoutsFor("volcanic")).toEqual(["continent", "coast", "inlandsea", "landlocked"])
-  expect(landLayoutsFor("ice")).toEqual(LAND_LAYOUTS)
-})
+  const rng = mulberry32(3);
+  expect(resolveLandLayout("archipelago", rng, "volcanic")).toBe("continent");
+  expect(rng()).toBe(mulberry32(3)());
+  expect(landLayoutsFor("volcanic")).toEqual([
+    "continent",
+    "coast",
+    "inlandsea",
+    "landlocked",
+  ]);
+  expect(landLayoutsFor("ice")).toEqual(LAND_LAYOUTS);
+});
 ```
 
 - [ ] **Step 2: Run** `bun run test terrainGen` and confirm the new tests fail.
@@ -237,10 +257,12 @@ it("resolves a shape the planet does not offer to one continent", () => {
 ### Task 3: Craters on Moon
 
 **Files:**
+
 - Modify: `terrainGen.ts` (after the heightmap loop at 1013)
 - Test: `terrainGen.test.ts`
 
 **Interfaces:**
+
 - Consumes: `Planet.craters`.
 - Produces: no new export. `generateTerrain({ planet: "moon" })` returns a cratered heightmap.
 
@@ -256,17 +278,17 @@ Decisions:
 
 ```ts
 it("craters the Moon without moving its coast", () => {
-  const plain = generateTerrain({ seed: 9, shape: "continent" })
-  const moon = generateTerrain({ seed: 9, shape: "continent", planet: "moon" })
-  expect(moon.land).toEqual(plain.land)
-  expect(moon.coastDistance).toEqual(plain.coastDistance)
-  expect(moon.heightmap).not.toEqual(plain.heightmap)
+  const plain = generateTerrain({ seed: 9, shape: "continent" });
+  const moon = generateTerrain({ seed: 9, shape: "continent", planet: "moon" });
+  expect(moon.land).toEqual(plain.land);
+  expect(moon.coastDistance).toEqual(plain.coastDistance);
+  expect(moon.heightmap).not.toEqual(plain.heightmap);
   for (let i = 0; i < moon.land.length; i++)
-    expect(moon.heightmap[i] === 0).toBe(moon.land[i] === 0)
-})
+    expect(moon.heightmap[i] === 0).toBe(moon.land[i] === 0);
+});
 it("leaves the Moon's edge rows and columns as they were", () => {
   // Row 0, row 511, column 0 and column 511 of the heightmap equal the plain terrain's.
-})
+});
 ```
 
 - [ ] **Step 2: Run** `bun run test terrainGen` and confirm they fail.
@@ -279,16 +301,22 @@ it("leaves the Moon's edge rows and columns as they were", () => {
 ### Task 4: Weights past the map's edge
 
 **Files:**
+
 - Modify: `terrainGen.ts` (`TerrainMargin` at 1151, `generateTerrainWithMargin` at 1213, `ExtendedTerrain` at 1379, `extendTerrain` at 1396)
 - Test: `terrainGen.test.ts`
 
 **Interfaces:**
+
 - Consumes: task 2's weight filling and `landColour`.
 - Produces:
 
 ```ts
-export interface TerrainMargin { /* as now, plus */ biomes: TerrainBiomes }     // at the margin's own width and height
-export interface ExtendedTerrain { /* as now, plus */ biomes: TerrainBiomes }  // at the extended width and height
+export interface TerrainMargin {
+  /* as now, plus */ biomes: TerrainBiomes;
+} // at the margin's own width and height
+export interface ExtendedTerrain {
+  /* as now, plus */ biomes: TerrainBiomes;
+} // at the extended width and height
 ```
 
 `extendTerrain`'s `terrain` parameter gains `"biomes"` in its `Pick`.
@@ -303,24 +331,38 @@ Decisions:
 
 ```ts
 it("carries weights past the edge", () => {
-  const { terrain, margin } = generateTerrainWithMargin({ seed: 4, shape: "coast", planet: "desert" }, 64)
-  const wide = extendTerrain(terrain, margin)
-  expect(wide.biomes.a.length).toBe(wide.width * wide.height * 4)
+  const { terrain, margin } = generateTerrainWithMargin(
+    { seed: 4, shape: "coast", planet: "desert" },
+    64,
+  );
+  const wide = extendTerrain(terrain, margin);
+  expect(wide.biomes.a.length).toBe(wide.width * wide.height * 4);
   // The middle equals the map's own bytes exactly.
-  const M = wide.margin
-  for (const [x, y] of [[0, 0], [100, 200], [511, 511]]) {
-    const o = ((y + M) * wide.width + (x + M)) * 4
-    const m = (y * terrain.width + x) * 4
-    expect([...wide.biomes.a.subarray(o, o + 4)]).toEqual([...terrain.biomes.a.subarray(m, m + 4)])
-    expect([...wide.biomes.b.subarray(o, o + 4)]).toEqual([...terrain.biomes.b.subarray(m, m + 4)])
+  const M = wide.margin;
+  for (const [x, y] of [
+    [0, 0],
+    [100, 200],
+    [511, 511],
+  ]) {
+    const o = ((y + M) * wide.width + (x + M)) * 4;
+    const m = (y * terrain.width + x) * 4;
+    expect([...wide.biomes.a.subarray(o, o + 4)]).toEqual([
+      ...terrain.biomes.a.subarray(m, m + 4),
+    ]);
+    expect([...wide.biomes.b.subarray(o, o + 4)]).toEqual([
+      ...terrain.biomes.b.subarray(m, m + 4),
+    ]);
   }
-})
+});
 it("leaves the map unchanged when it has a margin", () => {
-  const plain = generateTerrain({ seed: 4, shape: "coast", planet: "desert" })
-  const { terrain } = generateTerrainWithMargin({ seed: 4, shape: "coast", planet: "desert" }, 64)
-  expect(terrain.biomes).toEqual(plain.biomes)
-  expect(terrain.image).toEqual(plain.image)
-})
+  const plain = generateTerrain({ seed: 4, shape: "coast", planet: "desert" });
+  const { terrain } = generateTerrainWithMargin(
+    { seed: 4, shape: "coast", planet: "desert" },
+    64,
+  );
+  expect(terrain.biomes).toEqual(plain.biomes);
+  expect(terrain.image).toEqual(plain.image);
+});
 ```
 
 - [ ] **Step 2: Run** and confirm they fail.
@@ -333,6 +375,7 @@ it("leaves the map unchanged when it has a margin", () => {
 ### Task 5: The planet on the document, in the generators and in share codes
 
 **Files:**
+
 - Modify: `model.ts` (`generated` type at 315, its reader near 596)
 - Modify: `generate.ts` (`GenerateOptions` at 131)
 - Modify: `territories.ts` (`landTerrain` at 747, `generatedTerrain` at 762, `generatedTerrainWithMargin` at 772, and where `generateTerritories` writes `generated`)
@@ -342,6 +385,7 @@ it("leaves the map unchanged when it has a margin", () => {
 - Test: `model.test.ts`, `challenge.test.ts`, `territories.test.ts`, `mapStyle.test.ts`
 
 **Interfaces:**
+
 - Consumes: `resolvePlanet`, `isPlanetId`, `planetOf`, `resolveLandLayout(layout, rng, planet)`.
 - Produces:
 
@@ -375,37 +419,61 @@ Decisions:
 ```ts
 // model.test.ts
 it("keeps a known planet and drops an unknown one", () => {
-  expect(readDoc({ ...doc, generated: { seed: 1, planet: "moon" } }).generated?.planet).toBe("moon")
-  expect(readDoc({ ...doc, generated: { seed: 1, planet: "random" } }).generated?.planet).toBe("random")
-  expect(readDoc({ ...doc, generated: { seed: 1, planet: "pluto" } }).generated?.planet).toBeUndefined()
-})
+  expect(
+    readDoc({ ...doc, generated: { seed: 1, planet: "moon" } }).generated
+      ?.planet,
+  ).toBe("moon");
+  expect(
+    readDoc({ ...doc, generated: { seed: 1, planet: "random" } }).generated
+      ?.planet,
+  ).toBe("random");
+  expect(
+    readDoc({ ...doc, generated: { seed: 1, planet: "pluto" } }).generated
+      ?.planet,
+  ).toBeUndefined();
+});
 // challenge.test.ts
-it("carries the planet through a code", () => { /* encode a Territories doc with planet "ice", decode, expect settings.planet "ice" and optionsFromChallenge(...).planet "ice" */ })
-it("reads a code with no planet as it always did", () => { /* decode an existing fixture code, expect settings.planet undefined */ })
+it("carries the planet through a code", () => {
+  /* encode a Territories doc with planet "ice", decode, expect settings.planet "ice" and optionsFromChallenge(...).planet "ice" */
+});
+it("reads a code with no planet as it always did", () => {
+  /* decode an existing fixture code, expect settings.planet undefined */
+});
 it("builds one continent from a Volcanic code that names an archipelago", () => {
   /* settings with skin "territories", layout "archipelago", planet "volcanic": generateMap twice,
      both docs deep-equal, and labelLandMasses(generatedTerrain(doc)).sizes.length is 1 */
-})
+});
 // territories.test.ts
-it("writes no planet when none was asked for", () => { expect("planet" in (generateTerritories(base).generated ?? {})).toBe(false) })
+it("writes no planet when none was asked for", () => {
+  expect("planet" in (generateTerritories(base).generated ?? {})).toBe(false);
+});
 it("builds the land of the planet it stores", () => {
-  const doc = generateTerritories({ ...base, planet: "red" })
-  expect(doc.generated?.planet).toBe("red")
-  expect(generatedTerrain(doc)?.planet).toBe("red")
-})
+  const doc = generateTerritories({ ...base, planet: "red" });
+  expect(doc.generated?.planet).toBe("red");
+  expect(generatedTerrain(doc)?.planet).toBe("red");
+});
 it("gives a Volcanic map of the largest size no crossings", () => {
-  const count = Math.max(...LARGE_SIZES.map((s) => s.count))
-  const doc = generateTerritories({ ...base, nodeCount: count, planet: "volcanic", layout: "random" })
-  expect(doc.links.every((l) => l.kind !== "crossing")).toBe(true)
+  const count = Math.max(...LARGE_SIZES.map((s) => s.count));
+  const doc = generateTerritories({
+    ...base,
+    nodeCount: count,
+    planet: "volcanic",
+    layout: "random",
+  });
+  expect(doc.links.every((l) => l.kind !== "crossing")).toBe(true);
   // And every node is reachable from the first over doc.links.
-})
+});
 it("does not let the planet choice move the land", () => {
-  const a = generatedTerrain(generateTerritories({ ...base, planet: "desert" }))
-  const b = generatedTerrain(generateTerritories(base))
-  expect(a?.land).toEqual(b?.land)
-})
+  const a = generatedTerrain(
+    generateTerritories({ ...base, planet: "desert" }),
+  );
+  const b = generatedTerrain(generateTerritories(base));
+  expect(a?.land).toEqual(b?.land);
+});
 // mapStyle.test.ts
-it("keeps the planet on a reroll", () => { /* regenerateGalaxy of a doc with planet "ice" has generated.planet "ice" */ })
+it("keeps the planet on a reroll", () => {
+  /* regenerateGalaxy of a doc with planet "ice" has generated.planet "ice" */
+});
 ```
 
 Use the reader, fixture and link field names those test files already use. The names above stand for them.
@@ -421,6 +489,7 @@ Use the reader, fixture and link field names those test files already use. The n
 ### Task 6: The view uploads the weights and the shader reads them
 
 **Files:**
+
 - Modify: `mapStyle.ts` (`generatedTerrainPixels` at 92)
 - Modify: `galaxy3d/terrainLoad.ts` (`TerrainPixels` at 23)
 - Modify: `galaxy3d/terrainMesh.ts` (`TerrainExtension` at 112, `buildTerrainMesh` at 175)
@@ -429,24 +498,35 @@ Use the reader, fixture and link field names those test files already use. The n
 - Test: `galaxy3d/terrainMesh.test.ts`, `mapStyle.test.ts`
 
 **Interfaces:**
+
 - Consumes: `GeneratedTerrain.biomes`, `GeneratedTerrain.planet`, `ExtendedTerrain.biomes`, `planetOf`.
 - Produces:
 
 ```ts
 // terrainMesh.ts
-export interface BiomePixels { a: Uint8Array, b: Uint8Array, width: number, height: number, planet: PlanetId }
-export interface TerrainExtension { /* as now, plus */ biomes?: BiomePixels }
+export interface BiomePixels {
+  a: Uint8Array;
+  b: Uint8Array;
+  width: number;
+  height: number;
+  planet: PlanetId;
+}
+export interface TerrainExtension {
+  /* as now, plus */ biomes?: BiomePixels;
+}
 // terrainLoad.ts
-export interface TerrainPixels { /* as now, plus */ biomes?: BiomePixels }
+export interface TerrainPixels {
+  /* as now, plus */ biomes?: BiomePixels;
+}
 // terrainShader.ts
 export interface TerrainShading {
-  normals: THREE.Texture | null
+  normals: THREE.Texture | null;
   /** The generator's weights and its planet. Null for a hand-made map, which gets no detail. */
-  biomes: { a: THREE.Texture, b: THREE.Texture, planet: PlanetId } | null
+  biomes: { a: THREE.Texture; b: THREE.Texture; planet: PlanetId } | null;
   /** Draw the detail. Off in performance mode. */
-  detail: boolean
-  frame?: TerrainFrame
-  ground?: GroundShading
+  detail: boolean;
+  frame?: TerrainFrame;
+  ground?: GroundShading;
 }
 ```
 
@@ -468,23 +548,27 @@ Decisions:
 ```ts
 // mapStyle.test.ts
 it("hands the view the weights and the planet", () => {
-  const px = generatedTerrainPixels(generateTerritories({ ...base, planet: "ice" }))
-  expect(px?.biomes?.planet).toBe("ice")
-  expect(px?.biomes?.a.length).toBe(512 * 512 * 4)
-  expect(px?.extension?.biomes?.a.length).toBe(px!.extension!.image.width * px!.extension!.image.height * 4)
-})
+  const px = generatedTerrainPixels(
+    generateTerritories({ ...base, planet: "ice" }),
+  );
+  expect(px?.biomes?.planet).toBe("ice");
+  expect(px?.biomes?.a.length).toBe(512 * 512 * 4);
+  expect(px?.extension?.biomes?.a.length).toBe(
+    px!.extension!.image.width * px!.extension!.image.height * 4,
+  );
+});
 // terrainMesh.test.ts, with the scene helpers that file already has
 it("binds the weights when detail is on and not when it is off", () => {
   // Build with biomes and detail true: compile the material's onBeforeCompile against a stub
   // shader and expect uniforms.uBiomeA.value to be a DataTexture and uTerrainDetail.value 1.
   // Build with detail false: uTerrainDetail.value 0.
-})
+});
 it("turns water effects off on a sea that is not liquid", () => {
   // planet "moon": uniforms.uSeaLiquid.value is 0. planet "acid": 1.
-})
+});
 it("gives a hand-made map no detail", () => {
   // No biomes passed: uTerrainDetail.value 0, as today for a picture given by URL.
-})
+});
 ```
 
 - [ ] **Step 2: Run** `bun run test mapStyle terrainMesh` and confirm the new tests fail.
@@ -497,12 +581,14 @@ it("gives a hand-made map no detail", () => {
 ### Task 7: Fields follow the weights
 
 **Files:**
+
 - Modify: `galaxy3d/towns.ts` (`BIOMES` and `farmBiome` at 381 to 409, `farmableAt` at 417)
 - Modify: `galaxy3d/townLayer.ts` (`buildTownLayer` at 84 and its `farmableAt` call at 115)
 - Modify: `galaxy3d/GalaxyView.tsx` (the `buildTownLayer` call at 613)
 - Test: `galaxy3d/towns.test.ts`
 
 **Interfaces:**
+
 - Consumes: `BiomePixels`, `planetOf(...).biomes[].farm`.
 - Produces:
 
@@ -512,7 +598,7 @@ export function farmableAt(
   worldWidth: number,
   worldDepth: number,
   buildable: (x: number, z: number) => number,
-): (x: number, z: number) => number
+): (x: number, z: number) => number;
 ```
 
 `buildTownLayer`'s `picture?: ColorPixels` parameter becomes `biomes?: BiomePixels`.
@@ -529,13 +615,13 @@ Decisions:
 it("puts fields on farm slots and nowhere else", () => {
   // A 2 by 1 BiomePixels for "temperate": texel 0 all grass (slot 0 = 255), texel 1 all forest (slot 2 = 255).
   // With buildable always 1: farmableAt(...) is 1 at texel 0's centre and 0 at texel 1's.
-})
+});
 it("puts no fields on a planet with no farm slot", () => {
   // The same pixels read as "moon": 0 at both.
-})
+});
 it("decides a blended texel by the larger share", () => {
   // grass 128, forest 127: 1. grass 127, forest 128: 0.
-})
+});
 ```
 
 - [ ] **Step 2: Run** `bun run test towns` and confirm they fail.
@@ -548,17 +634,23 @@ it("decides a blended texel by the larger share", () => {
 ### Task 8: Crossings over a sea that is not liquid
 
 **Files:**
+
 - Modify: `galaxy3d/crossingLine.ts` (the fragment shader's sea branch at 149, `crossingMaterial` at 193)
 - Modify: `galaxy3d/cueLayer.ts` (`buildCueLayer` at 117, the `crossingMaterial` call at 352)
 - Modify: `galaxy3d/GalaxyView.tsx` (the `buildCueLayer` call at 817)
 - Test: `galaxy3d/cueLayer.test.ts`
 
 **Interfaces:**
+
 - Consumes: `planetOf(...).sea.crossing`.
 - Produces:
 
 ```ts
-export function crossingMaterial(width: number, lane: THREE.Color, solid?: boolean): THREE.ShaderMaterial
+export function crossingMaterial(
+  width: number,
+  lane: THREE.Color,
+  solid?: boolean,
+): THREE.ShaderMaterial;
 ```
 
 `buildCueLayer` gains a last parameter `solidCrossings = false`.
@@ -574,7 +666,7 @@ Decisions:
 it("draws crossings solid when asked", () => {
   // Build the cue layer with solidCrossings true: the crossing mesh's material.uniforms.uSolid.value is 1.
   // With it left out: 0.
-})
+});
 ```
 
 - [ ] **Step 2: Run** `bun run test cueLayer` and confirm it fails.
@@ -587,6 +679,7 @@ it("draws crossings solid when asked", () => {
 ### Task 9: The planet picker in the generation drawer
 
 **Files:**
+
 - Modify: `generateChoices.ts` (`GenerateChoices` at 13, `readGenerateChoices` at 32)
 - Modify: `pages/ConquestListPage.tsx` (`LAND_LAYOUT_OPTIONS` at 1125, `layoutOptionsFor` at 1135, the choices at 1326, `genOptions` at 1378, the "Shape" field at 1625)
 - Create: `pages/components/PlanetSwatch.tsx`
@@ -594,14 +687,21 @@ it("draws crossings solid when asked", () => {
 - Test: `generateChoices.test.ts`, `pages/ConquestGenerateChoices.dom.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `PLANETS`, `planetOf`, `isPlanetId`, `landLayoutsFor`, `GenerateOptions.planet`.
 - Produces:
 
 ```ts
 // generateChoices.ts
-export interface GenerateChoices { /* as now, plus */ planet: string }
+export interface GenerateChoices {
+  /* as now, plus */ planet: string;
+}
 // PlanetSwatch.tsx
-export function PlanetSwatch({ planet }: { planet: PlanetId | "random" }): JSX.Element
+export function PlanetSwatch({
+  planet,
+}: {
+  planet: PlanetId | "random";
+}): JSX.Element;
 ```
 
 Decisions:
@@ -618,17 +718,23 @@ Decisions:
 ```ts
 // generateChoices.test.ts
 it("reads a stored planet and drops one of the wrong type", () => {
-  expect(readGenerateChoices({ planet: "ice" }).planet).toBe("ice")
-  expect(readGenerateChoices({ planet: 3 }).planet).toBeUndefined()
-})
+  expect(readGenerateChoices({ planet: "ice" }).planet).toBe("ice");
+  expect(readGenerateChoices({ planet: 3 }).planet).toBeUndefined();
+});
 // ConquestGenerateChoices.dom.test.tsx, with that file's render helper
-it("offers a planet for a land style and not for a galaxy", async () => { /* style galaxy: no "Planet" label. style territories: the label and eight options. */ })
-it("narrows the shapes for Volcanic", async () => { /* choose Volcanic, open Shape: Surprise me, One continent, Coast, Inland sea, Landlocked and no others */ })
+it("offers a planet for a land style and not for a galaxy", async () => {
+  /* style galaxy: no "Planet" label. style territories: the label and eight options. */
+});
+it("narrows the shapes for Volcanic", async () => {
+  /* choose Volcanic, open Shape: Surprise me, One continent, Coast, Inland sea, Landlocked and no others */
+});
 it("drops a remembered shape Volcanic does not offer", async () => {
   /* stored choices { style: "territories", layout: "continents", planet: "volcanic" }:
      the Shape trigger reads "Surprise me" and generateMap is called with layout "random", planet "volcanic" */
-})
-it("falls back to Surprise me for a stored planet nobody defined", async () => { /* planet "pluto": the trigger reads "Surprise me" */ })
+});
+it("falls back to Surprise me for a stored planet nobody defined", async () => {
+  /* planet "pluto": the trigger reads "Surprise me" */
+});
 ```
 
 - [ ] **Step 2: Run** `bun run test generateChoices ConquestGenerateChoices` and confirm the new tests fail.
@@ -641,6 +747,7 @@ it("falls back to Surprise me for a stored planet nobody defined", async () => {
 ### Task 10: Check on screen once, run the full suite
 
 **Files:**
+
 - Modify: `planets.ts` (colours, climate biases), `terrainGen.ts` (crater count and radius)
 - Modify: `docs/conquest.md` (a short section on planets)
 - Modify: golden fixtures by regeneration if any Temperate value was touched. None should be.

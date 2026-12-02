@@ -169,19 +169,19 @@ The map section shows the minimap beside a 3D view of the map. Fullscreen previe
 
 The buttons under the map turn layers on and off.
 
-| Layer | Shows |
-| --- | --- |
-| Start boxes | Where each side was allowed to start |
-| Start positions | A dot where each player started. Point at a dot to see who it was and how they opened |
-| Buildings ordered | A mark for each building a player ordered, in their colour |
-| Building density | Where buildings were ordered most |
-| Order density | Where players aimed their orders |
-| Bases | A close view of each player's start, with the buildings they ordered there |
-| Deaths | Where units died |
-| Damage dealt | Where damage landed, or where it came from |
-| Buildings finished | An outline for each building that was finished |
-| Starting unit deaths | Where each player's first unit, usually the commander, ended |
-| Starting unit paths | Where each player's first unit went |
+| Layer                | Shows                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| Start boxes          | Where each side was allowed to start                                                  |
+| Start positions      | A dot where each player started. Point at a dot to see who it was and how they opened |
+| Buildings ordered    | A mark for each building a player ordered, in their colour                            |
+| Building density     | Where buildings were ordered most                                                     |
+| Order density        | Where players aimed their orders                                                      |
+| Bases                | A close view of each player's start, with the buildings they ordered there            |
+| Deaths               | Where units died                                                                      |
+| Damage dealt         | Where damage landed, or where it came from                                            |
+| Buildings finished   | An outline for each building that was finished                                        |
+| Starting unit deaths | Where each player's first unit, usually the commander, ended                          |
+| Starting unit paths  | Where each player's first unit went                                                   |
 
 The last five layers need an analysis. Until then they are greyed out, and Go to the analysis section takes you there.
 

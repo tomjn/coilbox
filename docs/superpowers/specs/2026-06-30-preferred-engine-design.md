@@ -4,7 +4,7 @@ Date: 2026-06-30
 
 ## Problem
 
-The app discovers multiple engine installs across content roots, but there is no single "this is the engine to use" choice. Unitsync scanning currently defaults to the *first discovered* engine (`useScanTargetSelection` → `targets[0]`), and any future battle-launching would face the same ambiguity. We want the user to pick a preferred engine, defaulting to the newest version available.
+The app discovers multiple engine installs across content roots, but there is no single "this is the engine to use" choice. Unitsync scanning currently defaults to the _first discovered_ engine (`useScanTargetSelection` → `targets[0]`), and any future battle-launching would face the same ambiguity. We want the user to pick a preferred engine, defaulting to the newest version available.
 
 ## Scope (decided)
 

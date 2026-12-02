@@ -13,12 +13,14 @@
 ## File structure
 
 **Create:**
+
 - `src/profile/health.ts` — types + pure `deriveHealthChecks(inputs): HealthCheck[]`.
 - `src/profile/health.test.ts` — Vitest tests for the pure core.
 - `src/profile/useHealthChecks.ts` — hook assembling async inputs → `HealthCheck[]`.
 - `src/profile/HealthChecklist.tsx` — dumb renderer.
 
 **Modify:**
+
 - `src/profile/profile.ts` — retain + expose `getProfileError()`.
 - `src/profile/SettingsSection.tsx` — render `<HealthChecklist>` under the facts `<dl>`.
 - `src/downloads/bindings.ts` — add `dlPathWritable` binding.
@@ -31,6 +33,7 @@
 ## Task 1: Rust `dl_path_writable` command
 
 **Files:**
+
 - Modify: `crates/tauri-plugin-coilbox-downloads/src/lib.rs`
 - Modify: `crates/tauri-plugin-coilbox-downloads/build.rs`
 - Modify: `crates/tauri-plugin-coilbox-downloads/permissions/default.toml`
@@ -143,6 +146,7 @@ git commit -m "feat: dl_path_writable command for folder-writability checks"
 ## Task 2: `dlPathWritable` frontend binding
 
 **Files:**
+
 - Modify: `src/downloads/bindings.ts`
 
 - [ ] **Step 1: Add the binding**
@@ -174,6 +178,7 @@ git commit -m "feat: dlPathWritable binding"
 ## Task 3: `getProfileError()` in profile.ts
 
 **Files:**
+
 - Modify: `src/profile/profile.ts`
 
 - [ ] **Step 1: Add the module singleton + getter, populated in loadProfile()**
@@ -236,6 +241,7 @@ git commit -m "feat: retain and expose profile load error"
 ## Task 4: Pure `deriveHealthChecks` core + types
 
 **Files:**
+
 - Create: `src/profile/health.ts`
 - Test: `src/profile/health.test.ts`
 
@@ -274,16 +280,16 @@ describe("deriveHealthChecks", () => {
   });
 
   it("flags a profile parse error", () => {
-    const c = byId({ ...base(), profileError: "Unexpected token }" }, "profile");
+    const c = byId(
+      { ...base(), profileError: "Unexpected token }" },
+      "profile",
+    );
     expect(c.status).toBe("error");
     expect(c.hint).toContain("Unexpected token");
   });
 
   it("warns when the game filter matches zero installed games", () => {
-    const c = byId(
-      { ...base(), gameFilter: { regex: "^Nope" } },
-      "gameFilter",
-    );
+    const c = byId({ ...base(), gameFilter: { regex: "^Nope" } }, "gameFilter");
     expect(c.status).toBe("warn");
     expect(c.label).toContain("0");
   });
@@ -303,13 +309,22 @@ describe("deriveHealthChecks", () => {
   });
 
   it("warns when the write root is outside the package", () => {
-    const c = byId({ ...base(), writeRootPath: "/home/user/.spring" }, "writeRoot");
+    const c = byId(
+      { ...base(), writeRootPath: "/home/user/.spring" },
+      "writeRoot",
+    );
     expect(c.status).toBe("warn");
   });
 
   it("errors when a folder is read-only", () => {
     const c = byId(
-      { ...base(), writable: { writeRoot: { writable: false, error: "denied" }, dataDir: { writable: true } } },
+      {
+        ...base(),
+        writable: {
+          writeRoot: { writable: false, error: "denied" },
+          dataDir: { writable: true },
+        },
+      },
       "writable",
     );
     expect(c.status).toBe("error");
@@ -327,7 +342,10 @@ describe("deriveHealthChecks", () => {
 
   it("warns when the package has no engine or no games", () => {
     const c = byId(
-      { ...base(), roots: [{ path: "/pkg/game", portable: true, engineCount: 0 }] },
+      {
+        ...base(),
+        roots: [{ path: "/pkg/game", portable: true, engineCount: 0 }],
+      },
       "content",
     );
     expect(c.status).toBe("warn");
@@ -401,7 +419,10 @@ function countFilterMatches(
     try {
       re = new RegExp(filter.regex, "i");
     } catch (e) {
-      return { count: 0, regexError: e instanceof Error ? e.message : String(e) };
+      return {
+        count: 0,
+        regexError: e instanceof Error ? e.message : String(e),
+      };
     }
   }
   const names = filter.names?.map((n) => n.toLowerCase()) ?? [];
@@ -419,8 +440,16 @@ export function deriveHealthChecks(i: HealthInputs): HealthCheck[] {
   // 1. Portable mode
   checks.push(
     portable
-      ? { id: "portable", status: "ok", label: `Portable mode active — ${i.portableRoot}` }
-      : { id: "portable", status: "unknown", label: "Not portable (standard per-user install)" },
+      ? {
+          id: "portable",
+          status: "ok",
+          label: `Portable mode active — ${i.portableRoot}`,
+        }
+      : {
+          id: "portable",
+          status: "unknown",
+          label: "Not portable (standard per-user install)",
+        },
   );
 
   // 2. Profile source / parse error
@@ -451,45 +480,87 @@ export function deriveHealthChecks(i: HealthInputs): HealthCheck[] {
 
   // 3. Content roots (portable coverage)
   if (i.roots.length === 0) {
-    checks.push({ id: "roots", status: "warn", label: "No content folders configured", hint: "Add a Content Folder so Coilbox can find the game." });
+    checks.push({
+      id: "roots",
+      status: "warn",
+      label: "No content folders configured",
+      hint: "Add a Content Folder so Coilbox can find the game.",
+    });
   } else {
     const portableRoots = i.roots.filter((r) => r.portable).length;
     const label = `${i.roots.length} content folder(s), ${portableRoots} portable`;
     checks.push(
       portable && portableRoots === 0
-        ? { id: "roots", status: "warn", label, hint: "No content folder is portable — nothing would ship with the package. Tick Portable on the bundled folder." }
+        ? {
+            id: "roots",
+            status: "warn",
+            label,
+            hint: "No content folder is portable — nothing would ship with the package. Tick Portable on the bundled folder.",
+          }
         : { id: "roots", status: "ok", label },
     );
   }
 
   // 4. Game filter reality check
   if (!i.gameFilter || (!i.gameFilter.regex && !i.gameFilter.names?.length)) {
-    checks.push({ id: "gameFilter", status: "unknown", label: "No game filter set" });
+    checks.push({
+      id: "gameFilter",
+      status: "unknown",
+      label: "No game filter set",
+    });
   } else {
-    const { count, regexError } = countFilterMatches(i.gameFilter, i.installedGames);
+    const { count, regexError } = countFilterMatches(
+      i.gameFilter,
+      i.installedGames,
+    );
     if (regexError) {
-      checks.push({ id: "gameFilter", status: "error", label: "Game filter regex is invalid", hint: `Invalid regex: ${regexError}` });
+      checks.push({
+        id: "gameFilter",
+        status: "error",
+        label: "Game filter regex is invalid",
+        hint: `Invalid regex: ${regexError}`,
+      });
     } else {
       checks.push({
         id: "gameFilter",
         status: count === 0 ? "warn" : "ok",
         label: `Game filter matches ${count} installed game(s)`,
-        hint: count === 0 ? "Check the regex/names, or install the game." : undefined,
+        hint:
+          count === 0
+            ? "Check the regex/names, or install the game."
+            : undefined,
       });
     }
   }
 
   // 5. Write root portable
   if (!portable) {
-    checks.push({ id: "writeRoot", status: "unknown", label: "Write root portability n/a (not portable)" });
+    checks.push({
+      id: "writeRoot",
+      status: "unknown",
+      label: "Write root portability n/a (not portable)",
+    });
   } else if (i.writeRootPath === undefined) {
-    checks.push({ id: "writeRoot", status: "unknown", label: "No download write root set" });
+    checks.push({
+      id: "writeRoot",
+      status: "unknown",
+      label: "No download write root set",
+    });
   } else {
     const inside = i.writeRootPath.startsWith(appDirOf(i.portableRoot));
     checks.push(
       inside
-        ? { id: "writeRoot", status: "ok", label: "Download write root is inside the package" }
-        : { id: "writeRoot", status: "warn", label: "Download write root is outside the package", hint: "Downloads and release updates would land outside the package. Point the write root at a bundled folder." },
+        ? {
+            id: "writeRoot",
+            status: "ok",
+            label: "Download write root is inside the package",
+          }
+        : {
+            id: "writeRoot",
+            status: "warn",
+            label: "Download write root is outside the package",
+            hint: "Downloads and release updates would land outside the package. Point the write root at a bundled folder.",
+          },
     );
   }
 
@@ -499,7 +570,12 @@ export function deriveHealthChecks(i: HealthInputs): HealthCheck[] {
     checks.push(
       total === 0
         ? { id: "campaigns", status: "ok", label: "All campaigns loaded" }
-        : { id: "campaigns", status: "warn", label: `${total} campaign(s) failed to load`, hint: "Check the JSON in .coilbox/campaigns/." },
+        : {
+            id: "campaigns",
+            status: "warn",
+            label: `${total} campaign(s) failed to load`,
+            hint: "Check the JSON in .coilbox/campaigns/.",
+          },
     );
   }
 
@@ -508,11 +584,25 @@ export function deriveHealthChecks(i: HealthInputs): HealthCheck[] {
     const engines = i.roots.reduce((n, r) => n + r.engineCount, 0);
     const games = i.installedGames.length;
     if (engines === 0) {
-      checks.push({ id: "content", status: "warn", label: "No engine found", hint: "Install or bundle an engine — the game can't launch without one." });
+      checks.push({
+        id: "content",
+        status: "warn",
+        label: "No engine found",
+        hint: "Install or bundle an engine — the game can't launch without one.",
+      });
     } else if (games === 0) {
-      checks.push({ id: "content", status: "warn", label: "No games found", hint: "Bundle or download the game archive (.sdz/.sd7)." });
+      checks.push({
+        id: "content",
+        status: "warn",
+        label: "No games found",
+        hint: "Bundle or download the game archive (.sdz/.sd7).",
+      });
     } else {
-      checks.push({ id: "content", status: "ok", label: `${engines} engine(s), ${games} game(s) found` });
+      checks.push({
+        id: "content",
+        status: "ok",
+        label: `${engines} engine(s), ${games} game(s) found`,
+      });
     }
   }
 
@@ -522,13 +612,26 @@ export function deriveHealthChecks(i: HealthInputs): HealthCheck[] {
       (p): p is WritableResult => p !== undefined,
     );
     if (probes.length === 0) {
-      checks.push({ id: "writable", status: "unknown", label: "Folder writability not checked" });
+      checks.push({
+        id: "writable",
+        status: "unknown",
+        label: "Folder writability not checked",
+      });
     } else {
       const bad = probes.find((p) => !p.writable);
       checks.push(
         bad
-          ? { id: "writable", status: "error", label: "A folder is read-only", hint: `Downloads and updates will fail (${bad.error ?? "not writable"}). Move the package somewhere writable — not a mounted disk image or a protected system folder.` }
-          : { id: "writable", status: "ok", label: "Download + data folders are writable" },
+          ? {
+              id: "writable",
+              status: "error",
+              label: "A folder is read-only",
+              hint: `Downloads and updates will fail (${bad.error ?? "not writable"}). Move the package somewhere writable — not a mounted disk image or a protected system folder.`,
+            }
+          : {
+              id: "writable",
+              status: "ok",
+              label: "Download + data folders are writable",
+            },
       );
     }
   }
@@ -553,6 +656,7 @@ git commit -m "feat: pure deriveHealthChecks core + tests"
 ## Task 5: `useHealthChecks` hook
 
 **Files:**
+
 - Create: `src/profile/useHealthChecks.ts`
 
 - [ ] **Step 1: Implement the hook**
@@ -568,8 +672,17 @@ import { parseCampaignJson } from "../campaign/model";
 import { contentStateLoad } from "../content/bindings";
 import { dlInstalledContent, dlPathWritable } from "../downloads/bindings";
 import { useDownloadsConfig } from "../downloads/config";
-import { deriveHealthChecks, type HealthCheck, type HealthInputs } from "./health";
-import { getProfile, getProfileError, getProfileRoot, getProfileSource } from "./profile";
+import {
+  deriveHealthChecks,
+  type HealthCheck,
+  type HealthInputs,
+} from "./health";
+import {
+  getProfile,
+  getProfileError,
+  getProfileRoot,
+  getProfileSource,
+} from "./profile";
 
 /** Assemble health-check inputs and derive the checklist. Fails soft: any input
  * that can't be read falls back to an empty/neutral value, so the affected check
@@ -671,6 +784,7 @@ git commit -m "feat: useHealthChecks hook assembling health inputs"
 ## Task 6: `HealthChecklist` renderer
 
 **Files:**
+
 - Create: `src/profile/HealthChecklist.tsx`
 
 - [ ] **Step 1: Implement the renderer**
@@ -724,9 +838,7 @@ function Row({ check }: { check: HealthCheck }) {
       <Icon size={16} className={`mt-0.5 shrink-0 ${COLOURS[check.status]}`} />
       <div className="min-w-0">
         <p className="font-medium">{check.label}</p>
-        {check.hint && (
-          <p className="text-muted-foreground">{check.hint}</p>
-        )}
+        {check.hint && <p className="text-muted-foreground">{check.hint}</p>}
       </div>
     </li>
   );
@@ -749,6 +861,7 @@ git commit -m "feat: HealthChecklist renderer"
 ## Task 7: Wire the checklist into ProfileSettings
 
 **Files:**
+
 - Modify: `src/profile/SettingsSection.tsx`
 
 - [ ] **Step 1: Render `<HealthChecklist>` in both branches**
@@ -808,6 +921,7 @@ Run: `cargo fmt --all --check` Run: `cargo clippy --all-targets --all-features -
 - [ ] **Step 2: Manual smoke test**
 
 Run: `bun tauri dev`
+
 - Open Settings > Distribution profile. Confirm the **Health** section renders with 8 rows and sensible statuses for the current (non-portable dev) environment.
 - Create `target/debug/.coilbox/` with a deliberately malformed `profile.json` (e.g. `{ "title": }`), relaunch, and confirm the **profile.json failed to parse** row shows the parse error.
 - Confirm no console errors from the health panel.

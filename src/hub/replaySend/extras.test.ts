@@ -291,28 +291,28 @@ describe("sending a match's analysis and track", () => {
     expect(notified).not.toHaveBeenCalled();
   });
 
-  it.each([
-    "no_analysis",
-    "uploading",
-  ])("tries the track again later on %s, and says nothing yet", async (code) => {
-    onHub();
-    queued();
-    analysed.mockResolvedValueOnce(sent("kept"));
-    trackEnds({
-      kind: "stopped",
-      source: "hub",
-      code,
-      status: 409,
-      said: "said",
-    });
-    await runDueReplaySends(context());
-    expect(readReplayExtrasQueue()[0]).toMatchObject({
-      attempts: 1,
-      notBefore: now + RETRY_DELAYS_MS[0],
-    });
-    expect(readReplayExtras()[GAME_ID]?.trackRecorderVersion).toBeUndefined();
-    expect(notified).not.toHaveBeenCalled();
-  });
+  it.each(["no_analysis", "uploading"])(
+    "tries the track again later on %s, and says nothing yet",
+    async (code) => {
+      onHub();
+      queued();
+      analysed.mockResolvedValueOnce(sent("kept"));
+      trackEnds({
+        kind: "stopped",
+        source: "hub",
+        code,
+        status: 409,
+        said: "said",
+      });
+      await runDueReplaySends(context());
+      expect(readReplayExtrasQueue()[0]).toMatchObject({
+        attempts: 1,
+        notBefore: now + RETRY_DELAYS_MS[0],
+      });
+      expect(readReplayExtras()[GAME_ID]?.trackRecorderVersion).toBeUndefined();
+      expect(notified).not.toHaveBeenCalled();
+    },
+  );
 
   it("gives up on a track the hub will not take", async () => {
     onHub();

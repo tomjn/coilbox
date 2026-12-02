@@ -73,17 +73,17 @@ A server ban takes a number of days, not a length of time. Type `7` for a week, 
 
 If you also moderate by typing commands, these are the lines coilbox sends. `chan` is the channel name without the `#`, and `name` is the player.
 
-| Action | Command |
-| --- | --- |
-| Make operator | `SAYPRIVATE ChanServ :op chan name` |
-| Remove operator | `SAYPRIVATE ChanServ :deop chan name` |
-| Mute | `SAYPRIVATE ChanServ :mute chan name 10m reason` |
-| Unmute | `SAYPRIVATE ChanServ :unmute chan name` |
-| Kick from channel | `SAYPRIVATE ChanServ :kick chan name` |
-| Ban from channel | `SAYPRIVATE ChanServ :ban chan name 1d reason` |
-| Unban from channel | `SAYPRIVATE ChanServ :unban chan name` |
-| Set topic | `SAYPRIVATE ChanServ :topic chan text` |
-| Get IP | `GETIP name` |
-| Get user ID | `GETUSERID name` |
-| Kick from server | `KICK name reason` |
-| Ban from server | `BAN name 1 reason` |
+| Action             | Command                                          |
+| ------------------ | ------------------------------------------------ |
+| Make operator      | `SAYPRIVATE ChanServ :op chan name`              |
+| Remove operator    | `SAYPRIVATE ChanServ :deop chan name`            |
+| Mute               | `SAYPRIVATE ChanServ :mute chan name 10m reason` |
+| Unmute             | `SAYPRIVATE ChanServ :unmute chan name`          |
+| Kick from channel  | `SAYPRIVATE ChanServ :kick chan name`            |
+| Ban from channel   | `SAYPRIVATE ChanServ :ban chan name 1d reason`   |
+| Unban from channel | `SAYPRIVATE ChanServ :unban chan name`           |
+| Set topic          | `SAYPRIVATE ChanServ :topic chan text`           |
+| Get IP             | `GETIP name`                                     |
+| Get user ID        | `GETUSERID name`                                 |
+| Kick from server   | `KICK name reason`                               |
+| Ban from server    | `BAN name 1 reason`                              |

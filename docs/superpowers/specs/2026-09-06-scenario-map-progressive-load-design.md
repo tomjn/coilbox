@@ -6,10 +6,10 @@ Opening a scenario waits for the map, the terrain and every unit before it shows
 
 Measured on 6 September 2026 in `bun tauri dev` on "Silence the Jericho" (AcidicQuarry 5.17, 66 placements, 11 distinct unit models).
 
-| Case | Canvas visible | All units drawn |
-|---|---|---|
-| Cold (full reload, disk caches warm) | 3.4s | 9.3s |
-| Warm (navigate out and back) | 2.4s | not measured |
+| Case                                 | Canvas visible | All units drawn |
+| ------------------------------------ | -------------- | --------------- |
+| Cold (full reload, disk caches warm) | 3.4s           | 9.3s            |
+| Warm (navigate out and back)         | 2.4s           | not measured    |
 
 Findings that drive the design:
 
@@ -55,12 +55,12 @@ interface MapLoad {
 
 A new module, `src/placement/assetCache.ts`, holds what is expensive to decode and independent of any renderer:
 
-| Entry | Key | Value |
-|---|---|---|
-| Height grid | `dataDir::enginePath::mapName` | `HeightGrid` (the `Uint16Array` and its size) |
-| Minimap | same | `ImageBitmap` |
-| Skybox | same | the parsed DDS data |
-| Unit model | `dataDir::enginePath::gameArchive::object` | merged `BufferGeometry` per material key, the texture atlas canvas, and the material descriptions that do not depend on team colour |
+| Entry       | Key                                        | Value                                                                                                                               |
+| ----------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Height grid | `dataDir::enginePath::mapName`             | `HeightGrid` (the `Uint16Array` and its size)                                                                                       |
+| Minimap     | same                                       | `ImageBitmap`                                                                                                                       |
+| Skybox      | same                                       | the parsed DDS data                                                                                                                 |
+| Unit model  | `dataDir::enginePath::gameArchive::object` | merged `BufferGeometry` per material key, the texture atlas canvas, and the material descriptions that do not depend on team colour |
 
 Team colour is applied at build time through the material, so one cached model serves every team. The units layer builds per-colour materials on top of the cached geometry instead of merging again.
 
