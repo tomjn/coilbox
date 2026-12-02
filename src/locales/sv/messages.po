@@ -16522,6 +16522,7 @@ msgstr "Rensa {label}"
 msgid "Clear {lowerLabel}"
 msgstr "Rensa {lowerLabel}"
 
+#: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
 msgid "Clear AIs"

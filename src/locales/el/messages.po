@@ -16522,6 +16522,7 @@ msgstr "Καθαρισμός: {label}"
 msgid "Clear {lowerLabel}"
 msgstr "Καθαρισμός: {lowerLabel}"
 
+#: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
 msgid "Clear AIs"

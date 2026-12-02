@@ -16519,6 +16519,7 @@ msgstr "{label} leeren"
 msgid "Clear {lowerLabel}"
 msgstr "{lowerLabel} leeren"
 
+#: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
 msgid "Clear AIs"

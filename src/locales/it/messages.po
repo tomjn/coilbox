@@ -16522,6 +16522,7 @@ msgstr "Cancella {label}"
 msgid "Clear {lowerLabel}"
 msgstr "Cancella {lowerLabel}"
 
+#: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
 msgid "Clear AIs"
