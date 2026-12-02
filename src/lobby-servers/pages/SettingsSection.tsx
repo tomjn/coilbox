@@ -22,9 +22,13 @@ import { Switch } from "@/components/ui/switch";
 import { describeError } from "@/i18n/uiError";
 import { identifierFieldProps } from "@/lib/identifierField";
 import { updateStoredSetting } from "@/lib/storedSetting";
-import { useTrustedHubUrl } from "../../hub/config";
+import type { HubLobbyServer } from "../../hub/api";
+import { assetCdnBase } from "../../hub/assets/tier";
+import { isHubOrigin, useTrustedHubUrl } from "../../hub/config";
+import { hubIconUrl } from "../../hub/gameIcons";
 import {
   refreshHubLobbyServers,
+  useHubLobbyServers,
   useLobbyServerLook,
 } from "../../hub/lobbyServers";
 import {
@@ -72,6 +76,7 @@ import {
   useCustomServers,
   useLobbyAccounts,
 } from "../config";
+import { discoverableHubServers, hubServerToLobbyServer } from "../discover";
 import { onDrawerRequest, takeDrawerRequest } from "../drawerRequest";
 import { PasswordRecoveryForm } from "../PasswordRecoveryForm";
 import { RegisterForm } from "../RegisterForm";
@@ -97,6 +102,8 @@ type DrawerState<T> =
       mode: "edit";
       id: string;
       added?: boolean;
+      /** Offer to sign in or register on the server, as it was found on the hub. */
+      offer?: boolean;
       /** Put the cursor in the password field, for a refused password. */
       focusPassword?: boolean;
     };
@@ -151,6 +158,8 @@ export default function LobbyServersSettings() {
   // connection is live.
   const [consoleServerKey, setConsoleServerKey] = useState<string | null>(null);
   const [registerOpen, setRegisterOpen] = useState(false);
+  // The server the register drawer starts on, when it was opened for one.
+  const [registerServerId, setRegisterServerId] = useState<string>();
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   // The login drawer: a draft being added, or a saved login (null = closed).
   const [accountDrawer, setAccountDrawer] =
@@ -179,6 +188,7 @@ export default function LobbyServersSettings() {
   useEffect(() => {
     if (hubUrl) void refreshHubLobbyServers(hubUrl);
   }, [hubUrl]);
+  const discoverable = discoverableHubServers(useHubLobbyServers(), servers);
 
   // The drawer request effect below runs once, so it reads the logins through
   // this rather than the render it was made in.
@@ -313,6 +323,34 @@ export default function LobbyServersSettings() {
     return onDrawerRequest(open);
   }, []);
 
+  // One click adds the hub's server as a custom one and opens it, with an offer
+  // to sign in or register. Nothing is signed in or registered by the click.
+  const addDiscoveredServer = (hub: HubLobbyServer) => {
+    const added = hubServerToLobbyServer(hub, crypto.randomUUID());
+    if (!added) return;
+    writeServers((prev) => [...prev, added]);
+    setServerDrawer({ mode: "edit", id: added.id, added: true, offer: true });
+  };
+
+  const offerSignIn = (serverId: string) => {
+    setServerDrawer(null);
+    setAccountDrawer({
+      mode: "add",
+      draft: {
+        id: crypto.randomUUID(),
+        serverId,
+        username: "",
+        hasSecret: false,
+      },
+    });
+  };
+
+  const offerRegister = (serverId: string) => {
+    setServerDrawer(null);
+    setRegisterServerId(serverId);
+    setRegisterOpen(true);
+  };
+
   const commitCustomServer = (s: LobbyServer) => {
     writeServers((prev) => [...prev, s]);
     setServerDrawer({ mode: "edit", id: s.id, added: true });
@@ -438,7 +476,10 @@ export default function LobbyServersSettings() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setRegisterOpen((o) => !o)}
+              onClick={() => {
+                setRegisterServerId(undefined);
+                setRegisterOpen((o) => !o);
+              }}
               disabled={servers.length === 0}
             >
               <UserPlus /> <Trans>Register</Trans>
@@ -517,11 +558,19 @@ export default function LobbyServersSettings() {
             />
           ))}
         </ul>
+        {discoverable.length > 0 && hubUrl && (
+          <DiscoverServers
+            servers={discoverable}
+            hubUrl={hubUrl}
+            onAdd={addDiscoveredServer}
+          />
+        )}
       </section>
 
       <RegisterDrawer
         open={registerOpen}
         servers={servers}
+        defaultServerId={registerServerId}
         onClose={() => setRegisterOpen(false)}
       />
       <RecoveryDrawer
@@ -549,6 +598,8 @@ export default function LobbyServersSettings() {
         onAdd={commitCustomServer}
         onChange={updateCustomServer}
         onRemove={removeCustomServer}
+        onSignIn={offerSignIn}
+        onRegister={offerRegister}
         onClose={() => setServerDrawer(null)}
       />
       <ConsoleDrawer
@@ -788,10 +839,12 @@ function EditFooter({
 function RegisterDrawer({
   open,
   servers,
+  defaultServerId,
   onClose,
 }: {
   open: boolean;
   servers: LobbyServer[];
+  defaultServerId?: string;
   onClose: () => void;
 }) {
   const { t } = useLingui();
@@ -800,6 +853,7 @@ function RegisterDrawer({
       <div className="flex-1 overflow-y-auto p-4">
         <RegisterForm
           servers={servers}
+          defaultServerId={defaultServerId}
           onSuccess={onClose}
           onCancel={onClose}
         />
@@ -1222,6 +1276,83 @@ function TachyonSignIn({
 }
 
 /**
+ * Servers the hub lists that the player has not added. Each row has the hub's
+ * icon, description and games, a button that adds it as a custom server, and a
+ * link to its page on the hub.
+ */
+function DiscoverServers({
+  servers,
+  hubUrl,
+  onAdd,
+}: {
+  servers: HubLobbyServer[];
+  hubUrl: string;
+  onAdd: (server: HubLobbyServer) => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-sm font-semibold">
+        <Trans>Discover servers</Trans>
+      </h3>
+      <ul className="divide-y divide-border overflow-hidden rounded-md border border-border">
+        {servers.map((hub) => {
+          const page =
+            hub.page && isHubOrigin(hub.page, hubUrl) ? hub.page : null;
+          const games = hub.games.map((g) => g.name).join(", ");
+          return (
+            <li
+              key={hub.slug}
+              className="flex items-start gap-3 px-4 py-2.5 text-sm"
+            >
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex items-center gap-2">
+                  <LobbyServerIcon
+                    url={hubIconUrl(hub.icon, hubUrl, assetCdnBase())}
+                  />
+                  <span className="min-w-0 truncate font-medium">
+                    {hub.name}
+                  </span>
+                </div>
+                {hub.description && (
+                  <p className="line-clamp-3 whitespace-pre-line text-xs text-muted-foreground">
+                    {hub.description}
+                  </p>
+                )}
+                {games && (
+                  <p className="truncate text-xs text-muted-foreground">
+                    <Trans>Games: {games}</Trans>
+                  </p>
+                )}
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {page && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    aria-label={t`Open ${hub.name} on the hub`}
+                    onClick={() => openUrl(page).catch(() => {})}
+                  >
+                    <ExternalLink /> <Trans>Hub page</Trans>
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  aria-label={t`Add ${hub.name}`}
+                  onClick={() => onAdd(hub)}
+                >
+                  <Plus /> <Trans>Add</Trans>
+                </Button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/**
  * One row in the server list, for every kind of entry. A custom server passes
  * `onOpen` and so renders as a button into its editor drawer. A built-in and the
  * profile's official server pass nothing and are inert, because changing either
@@ -1336,6 +1467,8 @@ function ServerDrawer({
   onAdd,
   onChange,
   onRemove,
+  onSignIn,
+  onRegister,
   onClose,
 }: {
   state: DrawerState<LobbyServer> | null;
@@ -1343,6 +1476,8 @@ function ServerDrawer({
   onAdd: (s: LobbyServer) => void;
   onChange: (id: string, patch: Partial<LobbyServer>) => void;
   onRemove: (s: LobbyServer) => void;
+  onSignIn: (serverId: string) => void;
+  onRegister: (serverId: string) => void;
   onClose: () => void;
 }) {
   const { t } = useLingui();
@@ -1372,6 +1507,14 @@ function ServerDrawer({
           key={server.id}
           server={server}
           added={state?.mode === "edit" && state.added === true}
+          offer={
+            state?.mode === "edit" && state.offer === true
+              ? {
+                  onSignIn: () => onSignIn(server.id),
+                  onRegister: () => onRegister(server.id),
+                }
+              : undefined
+          }
           onChange={(patch) => onChange(server.id, patch)}
           onRemove={() => onRemove(server)}
           onDone={onClose}
@@ -1421,12 +1564,15 @@ function AddServerForm({
 function CustomServerForm({
   server: s,
   added,
+  offer,
   onChange,
   onRemove,
   onDone,
 }: {
   server: LobbyServer;
   added: boolean;
+  /** Set for a server just found on the hub: buttons to sign in or register on it. */
+  offer?: { onSignIn: () => void; onRegister: () => void };
   onChange: (patch: Partial<LobbyServer>) => void;
   onRemove: () => void;
   onDone: () => void;
@@ -1441,6 +1587,24 @@ function CustomServerForm({
   return (
     <>
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        {offer && (
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2.5">
+            <Button type="button" size="sm" onClick={offer.onSignIn}>
+              <Plus /> <Trans>Add login</Trans>
+            </Button>
+            {/* A Tachyon server has no account for Coilbox to create. */}
+            {serverProtocol(s) !== "tachyon" && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={offer.onRegister}
+              >
+                <UserPlus /> <Trans>Register</Trans>
+              </Button>
+            )}
+          </div>
+        )}
         <ServerFields
           server={s}
           onChange={(patch) => {
