@@ -1603,8 +1603,8 @@ mod tests {
         let world = World::new(REPLAY_SCRIPT);
         world.record(RECORDER_VERSION);
         let stored = track_store::track_path(&world.tracks, ID).unwrap();
-        filetime::set_file_mtime(&stored, filetime::FileTime::from_unix_time(1_000_000, 0))
-            .unwrap();
+        let long_ago = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000);
+        std::fs::set_times(&stored, std::fs::FileTimes::new().set_modified(long_ago)).unwrap();
 
         world.prepare(None).unwrap();
 

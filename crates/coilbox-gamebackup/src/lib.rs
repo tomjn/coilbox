@@ -42,7 +42,8 @@ pub fn is_sdd(game_dir: &Path) -> bool {
 /// Best effort: a failure here leaves the cache stale rather than losing any
 /// of the write it followed, so it is never treated as the write's own error.
 pub fn touch(game_dir: &Path) {
-    let _ = filetime::set_file_mtime(game_dir, filetime::FileTime::now());
+    let now = std::fs::FileTimes::new().set_modified(std::time::SystemTime::now());
+    let _ = std::fs::set_times(game_dir, now);
 }
 
 /// Whether `game_dir` sits directly in a folder named `games`, the only place
