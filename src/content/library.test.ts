@@ -405,16 +405,24 @@ describe("buildLibrary update state", () => {
   it("raises an update for a rapid game whose tag md5 moved", () => {
     const game = ba({
       history: rapidRecord(null),
-      rapidVersions: { "ba:stable": { md5: "bbbb", installed: false } },
+      rapidVersions: {
+        "ba:stable": { md5: "bbbb", installed: false, masterUrl: "https://m" },
+      },
     });
     expect(game?.state).toBe("update");
-    expect(game?.rapidUpdate).toEqual({ tag: "ba:stable", md5: "bbbb" });
+    expect(game?.rapidUpdate).toEqual({
+      tag: "ba:stable",
+      md5: "bbbb",
+      masterUrl: "https://m",
+    });
   });
 
   it("raises nothing while the tag md5 is the installed one", () => {
     const game = ba({
       history: rapidRecord(null),
-      rapidVersions: { "ba:stable": { md5: "aaaa", installed: true } },
+      rapidVersions: {
+        "ba:stable": { md5: "aaaa", installed: true, masterUrl: "" },
+      },
     });
     expect(game?.state).toBe("installed");
     expect(game?.rapidUpdate).toBeUndefined();
@@ -434,7 +442,9 @@ describe("buildLibrary update state", () => {
     };
     const game = ba({
       history,
-      rapidVersions: { "ba:stable": { md5: "bbbb", installed: false } },
+      rapidVersions: {
+        "ba:stable": { md5: "bbbb", installed: false, masterUrl: "" },
+      },
     });
     expect(game?.state).toBe("installed");
   });

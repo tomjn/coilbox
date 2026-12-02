@@ -9,12 +9,18 @@ import type { LibraryGame, LibrarySource } from "./library";
 export interface RapidTagState {
   md5: string;
   installed: boolean;
+  /** The rapid master that lists the tag's repository. */
+  masterUrl: string;
 }
 
-/** A rapid tag whose package has changed since the game was installed. */
+/**
+ * A rapid tag whose package has changed since the game was installed, and the
+ * master to fetch it from.
+ */
 export interface RapidUpdate {
   tag: string;
   md5: string;
+  masterUrl: string;
 }
 
 /**
@@ -76,7 +82,7 @@ export function rapidGameUpdate(
   const now = tags[last.reference];
   if (!now?.md5 || now.installed) return undefined;
   if (last.md5 && last.md5 === now.md5) return undefined;
-  return { tag: last.reference, md5: now.md5 };
+  return { tag: last.reference, md5: now.md5, masterUrl: now.masterUrl };
 }
 
 export interface EngineUpdateInput {

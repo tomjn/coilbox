@@ -180,11 +180,39 @@ describe("download requests", () => {
   });
 
   it("updates a rapid game from the tag that moved", async () => {
-    const ba = { ...byId("ba"), rapidUpdate: { tag: "ba:stable", md5: "abc" } };
+    const ba = {
+      ...byId("ba"),
+      rapidUpdate: {
+        tag: "ba:stable",
+        md5: "abc",
+        masterUrl: "https://repos.springrts.com",
+      },
+    };
     expect(await updateRequest(ba, "/data")).toEqual({
       kind: "rapid",
       label: "Balanced Annihilation",
-      args: { tag: "ba:stable" },
+      args: {
+        tag: "ba:stable",
+        masterUrl: "https://repos.springrts.com",
+        writePath: "/data",
+      },
     });
+  });
+
+  // A `byar` tag is only on BAR's own master, which pr-downloader never asks
+  // unless it is told to.
+  it("updates a BAR tag from the master that listed it", async () => {
+    const bar = {
+      ...byId("ba"),
+      rapidUpdate: {
+        tag: "byar:test",
+        md5: "abc",
+        masterUrl: "https://repos-cdn.beyondallreason.dev",
+      },
+    };
+    const request = await updateRequest(bar, "/data");
+    expect(request.kind === "rapid" && request.args.masterUrl).toBe(
+      "https://repos-cdn.beyondallreason.dev",
+    );
   });
 });

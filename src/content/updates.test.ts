@@ -82,6 +82,7 @@ describe("engineUpdate", () => {
 });
 
 describe("rapidGameUpdate", () => {
+  const M = "https://repos.springrts.com";
   const record = (over: Record<string, unknown> = {}) => ({
     source: "rapid" as const,
     outcome: "ok" as const,
@@ -98,15 +99,15 @@ describe("rapidGameUpdate", () => {
   it("flags a tag whose md5 is not in the pool", () => {
     expect(
       rapidGameUpdate([record()], {
-        "ba:stable": { md5: "bbbb", installed: false },
+        "ba:stable": { md5: "bbbb", installed: false, masterUrl: M },
       }),
-    ).toEqual({ tag: "ba:stable", md5: "bbbb" });
+    ).toEqual({ tag: "ba:stable", md5: "bbbb", masterUrl: M });
   });
 
   it("flags nothing when the recorded md5 is the tag's md5", () => {
     expect(
       rapidGameUpdate([record({ md5: "bbbb" })], {
-        "ba:stable": { md5: "bbbb", installed: false },
+        "ba:stable": { md5: "bbbb", installed: false, masterUrl: M },
       }),
     ).toBeUndefined();
   });
@@ -114,7 +115,7 @@ describe("rapidGameUpdate", () => {
   it("flags nothing when the tag has no md5", () => {
     expect(
       rapidGameUpdate([record()], {
-        "ba:stable": { md5: "", installed: false },
+        "ba:stable": { md5: "", installed: false, masterUrl: M },
       }),
     ).toBeUndefined();
   });

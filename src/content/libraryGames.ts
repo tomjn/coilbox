@@ -275,7 +275,12 @@ export async function updateRequest(
   const request = g.update && sourceRequest(g.update, g.title, writePath);
   if (request) return request;
   if (g.rapidUpdate) {
-    return { kind: "rapid", label: g.title, args: { tag: g.rapidUpdate.tag } };
+    const { tag, masterUrl } = g.rapidUpdate;
+    return {
+      kind: "rapid",
+      label: g.title,
+      args: { tag, masterUrl, writePath },
+    };
   }
   return installRequest(g, writePath);
 }
