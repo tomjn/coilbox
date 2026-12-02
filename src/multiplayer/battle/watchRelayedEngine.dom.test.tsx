@@ -201,19 +201,20 @@ it("names the run it started to the sidecar when the battle is relayed", async (
   expect(mpWatchEngine).toHaveBeenCalledTimes(1);
 });
 
+function Host({ onEngineStarted }: { onEngineStarted: () => void }) {
+  const { launch } = useBattleLaunch(ALICE, target, true);
+  return (
+    <button type="button" onClick={() => void launch({ onEngineStarted })}>
+      host now
+    </button>
+  );
+}
+
 it("tells the room when the engine exists, for a host's in-game flag", async () => {
   const onEngineStarted = vi.fn();
-  function Host() {
-    const { launch } = useBattleLaunch(ALICE, target, true);
-    return (
-      <button type="button" onClick={() => void launch({ onEngineStarted })}>
-        host now
-      </button>
-    );
-  }
   const { getByText } = render(
     <PlayProvider>
-      <Host />
+      <Host onEngineStarted={onEngineStarted} />
     </PlayProvider>,
   );
 

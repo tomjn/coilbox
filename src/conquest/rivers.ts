@@ -294,7 +294,7 @@ function eachNear(
       for (let x = x0; x <= x1; x++) {
         const rx = x + 0.5 - ax;
         let t = (rx * dx + ry * dy) * inv;
-        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        t = t < 0 ? 0 : Math.min(t, 1);
         const ex = dx * t - rx;
         const ey = dy * t - ry;
         const edge =

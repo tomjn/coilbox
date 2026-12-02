@@ -314,7 +314,6 @@ export function HeatWindowPlot({
         style={{ left, width }}
         {...grab("move")}
       >
-        {/* biome-ignore lint/a11y/useSemanticElements: a slider on a box's edge, which a range input cannot be. */}
         <div
           role="slider"
           tabIndex={0}
@@ -331,7 +330,6 @@ export function HeatWindowPlot({
         >
           <span aria-hidden className={pill} />
         </div>
-        {/* biome-ignore lint/a11y/useSemanticElements: a slider on a box's edge, which a range input cannot be. */}
         <div
           role="slider"
           tabIndex={0}

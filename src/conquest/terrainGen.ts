@@ -307,7 +307,7 @@ export function coarseNoise(
 /** A random seed for one noise field. */
 const noiseSeed = (rng: Rng) => Math.floor(rng() * 4294967296) | 0;
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const clamp01 = (v: number) => (v < 0 ? 0 : Math.min(v, 1));
 
 /**
  * The broad shape of the land: positive where the shape wants land, falling
@@ -398,7 +398,7 @@ function towardSides(
     let v = mask(x, y);
     for (const side of open) {
       const t = 1 - toSide(x, y, side) / reach;
-      if (t > 0) v += lift * (t < cap ? t : cap);
+      if (t > 0) v += lift * Math.min(t, cap);
     }
     return v;
   };
@@ -877,7 +877,7 @@ export function seaDepthOf(
         (0.45 + 1.1 * vary(x, y));
       // The pixel beside the land is 3, and stands at the water line.
       const offShore = ((coast[o] - 3) * scale) / 3 / shelf;
-      raw[o] = offShore < SHELF_EDGE ? offShore : SHELF_EDGE;
+      raw[o] = Math.min(offShore, SHELF_EDGE);
     }
   }
   // Only the shelf is smoothed. The bed is smooth as it comes, and a blur
@@ -941,7 +941,7 @@ export function shoreOf(
         const slope = Math.sqrt(gx * gx + gy * gy);
         const here = level[o] < 0 ? -level[o] : level[o];
         d = slope > 0 ? here / slope : SHORE_FAR;
-        d = d < SHORE_NEAR ? SHORE_NEAR : d > SHORE_FAR ? SHORE_FAR : d;
+        d = d < SHORE_NEAR ? SHORE_NEAR : Math.min(d, SHORE_FAR);
       }
       out[o] = (land[o] ? d : -d) * scale;
     }
@@ -1628,7 +1628,7 @@ function buildTerrain(opts: TerrainOptions): {
         const se =
           relief[(y < S - 1 ? y + 1 : y) * S + (x < S - 1 ? x + 1 : x)];
         shade = 1 + (se - nw) * 0.03;
-        shade = shade < 0.75 ? 0.75 : shade > 1.25 ? 1.25 : shade;
+        shade = shade < 0.75 ? 0.75 : Math.min(shade, 1.25);
       } else {
         rgb = seaColour(
           planet,
@@ -1645,7 +1645,7 @@ function buildTerrain(opts: TerrainOptions): {
           const se =
             maria[(y < S - 1 ? y + 1 : y) * S + (x < S - 1 ? x + 1 : x)];
           shade = 1 + (se - nw) * 0.03;
-          shade = shade < 0.75 ? 0.75 : shade > 1.25 ? 1.25 : shade;
+          shade = shade < 0.75 ? 0.75 : Math.min(shade, 1.25);
         }
       }
       // The clamped array rounds half to even on the way in.
@@ -2007,7 +2007,7 @@ export function generateTerrainWithMargin(
         const nw = relief[Math.max(0, j - 1) * W + Math.max(0, i - 1)];
         const se = relief[Math.min(W - 1, j + 1) * W + Math.min(W - 1, i + 1)];
         shade = 1 + ((se - nw) * 0.03) / k;
-        shade = shade < 0.75 ? 0.75 : shade > 1.25 ? 1.25 : shade;
+        shade = shade < 0.75 ? 0.75 : Math.min(shade, 1.25);
       } else {
         rgb = seaColour(
           planet,

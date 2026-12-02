@@ -73,7 +73,7 @@ export function widgetNames(
     }
     const others = files
       .filter(
-        (other, j) =>
+        (_other, j) =>
           j !== i &&
           names[j] === name &&
           loadedBy[j].some((g) => loadedBy[i].includes(g)),

@@ -60,15 +60,23 @@ function documentState() {
 }
 
 /** A page with the two links every phase of these tests navigates by. */
-function pageNamed(name: string): () => Promise<{ default: ComponentType }> {
-  const Page = () => (
+function Page({ name }: { name: string }) {
+  return (
     <div>
       <p>{name}</p>
       <Link to="/ordinary">to ordinary</Link>
       <Link to="/map">to map</Link>
     </div>
   );
-  return () => Promise.resolve({ default: Page });
+}
+
+const OrdinaryPage = () => <Page name="ordinary" />;
+const MapPage = () => <Page name="map" />;
+
+function lazyPage(
+  component: ComponentType,
+): () => Promise<{ default: ComponentType }> {
+  return () => Promise.resolve({ default: component });
 }
 
 /**
@@ -81,10 +89,10 @@ const plugin: FramePlugin = {
   id: "test",
   version: "0.0.0",
   routes: [
-    { path: "ordinary", lazy: pageNamed("ordinary"), crumb: "Ordinary" },
+    { path: "ordinary", lazy: lazyPage(OrdinaryPage), crumb: "Ordinary" },
     {
       path: "map",
-      lazy: pageNamed("map"),
+      lazy: lazyPage(MapPage),
       crumb: "Map",
       appearance: "dark",
     },

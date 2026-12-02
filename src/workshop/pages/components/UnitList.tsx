@@ -416,7 +416,7 @@ export function UnitList({
   // always exactly one rendered row to tab on to, even when the selection has
   // been scrolled out of the DOM.
   const tabStop = Math.min(
-    Math.max(selectedRow < 0 ? 0 : selectedRow, start),
+    Math.max(Math.max(selectedRow, 0), start),
     Math.max(start, end - 1),
   );
 

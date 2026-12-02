@@ -12,7 +12,6 @@ import type { LegoPiece, LegoProject } from "../../model";
 import { descendantIds, pieceById } from "../../model";
 import { type LoadedPack, partUnit } from "../../pack";
 import { pieceMesh, type RawGeometry } from "../../rawGeometry";
-import type { Seat } from "../../seat";
 import { isRoundShapeKind, type LegoShape } from "../../shapes";
 import {
   type Anchor,

@@ -337,6 +337,26 @@ describe("deleting an objective", () => {
   });
 });
 
+/** The panel under the real validator, with one empty-text item. */
+function ProblemHarness() {
+  const [document, setDocument] = useState<Scenario>(() =>
+    scenario([objective({ text: "" })]),
+  );
+  const issues = useMemo(() => {
+    const found = missionProblemsIn(document);
+    return [...found.blocking, ...found.warnings];
+  }, [document]);
+
+  return (
+    <ObjectivePanel
+      scenario={document}
+      onChange={setDocument}
+      onUndo={() => {}}
+      issues={issues}
+    />
+  );
+}
+
 /**
  * An objective with no text, which `checkText` in validate.ts reports (issue
  * #2339, extending #2287's pattern to a field the objectives panel already
@@ -345,25 +365,6 @@ describe("deleting an objective", () => {
  * too.
  */
 describe("an objective's text the validator has flagged", () => {
-  function ProblemHarness() {
-    const [document, setDocument] = useState<Scenario>(() =>
-      scenario([objective({ text: "" })]),
-    );
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-
-    return (
-      <ObjectivePanel
-        scenario={document}
-        onChange={setDocument}
-        onUndo={() => {}}
-        issues={issues}
-      />
-    );
-  }
-
   it("shows the warning next to the text field without marking it invalid", () => {
     render(<ProblemHarness />);
     fireEvent.click(screen.getByRole("button", { name: /^Objectives/ }));

@@ -101,6 +101,7 @@ export const DEFAULT_MAP_GRAVITY = 130;
 
 /** Sine and cosine of 45 degrees, as `GetStaticRange2D` writes them
  *  (`Cannon.cpp:256`). */
+// biome-ignore lint/suspicious/noApproximativeNumericConstant: the engine writes this single precision literal, so Math.SQRT1_2 would differ
 const CANNON_SPEED_FACTOR = 0.7071067;
 
 /** Below this far under the shooter the height boost applies whole

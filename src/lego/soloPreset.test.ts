@@ -58,7 +58,9 @@ describe("the scenario for each preset", () => {
       const filled = Object.entries(result?.hooks ?? {})
         .filter(([, lines]) => (lines?.length ?? 0) > 0)
         .map(([name]) => name);
-      const fired = scenarioCallins(scenarioById(SOLO_SCENARIOS[preset.id])!);
+      const scenario = scenarioById(SOLO_SCENARIOS[preset.id]);
+      if (!scenario) throw new Error(`no scenario for ${preset.id}`);
+      const fired = scenarioCallins(scenario);
       if (preset.id === "build.nano") {
         expect(filled).toEqual(["QueryNanoPiece"]);
       } else if (preset.id === "hover.bob") {

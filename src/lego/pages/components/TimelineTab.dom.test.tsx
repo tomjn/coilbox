@@ -281,7 +281,9 @@ describe("opening an action from the Animation panel", () => {
       screen.getByRole("button", { name: "Keys of arm on frame 30" }),
     );
     expect(seen.playing).toBe(false);
-    fireEvent.click(screen.getAllByRole("switch", { name: "Loop" }).at(-1)!);
+    const loop = screen.getAllByRole("switch", { name: "Loop" }).at(-1);
+    if (!loop) throw new Error("no Loop switch");
+    fireEvent.click(loop);
     // The panel would run the edited script again once its edits settled.
     await new Promise((resolve) => setTimeout(resolve, 600));
     expect(runLua).toHaveBeenCalledTimes(1);

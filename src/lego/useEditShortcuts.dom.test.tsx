@@ -54,19 +54,20 @@ function fired(handlers: Record<keyof EditShortcuts, Spy>): string[] {
  * The hook, mounted, plus a text field and a rich-text area on the page for
  * the tests about typing.
  */
+function Harness({ on }: { on: EditShortcuts }) {
+  useEditShortcuts(on);
+  return (
+    <div>
+      <input aria-label="name" />
+      <textarea aria-label="script" />
+      {/* Stands in for a rich text field, which the builder's script editor
+          is. Nothing here focuses it, so it needs no role of its own. */}
+      <div contentEditable />
+    </div>
+  );
+}
+
 function mount(handlers: EditShortcuts) {
-  function Harness({ on }: { on: EditShortcuts }) {
-    useEditShortcuts(on);
-    return (
-      <div>
-        <input aria-label="name" />
-        <textarea aria-label="script" />
-        {/* Stands in for a rich text field, which the builder's script editor
-            is. Nothing here focuses it, so it needs no role of its own. */}
-        <div contentEditable />
-      </div>
-    );
-  }
   const view = render(<Harness on={handlers} />);
   return {
     rebind: (next: EditShortcuts) =>

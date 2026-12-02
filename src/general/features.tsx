@@ -95,13 +95,17 @@ export function gateFeature(
 ): () => Promise<{ default: ComponentType }> {
   return async () => {
     const { default: Page } = await loader();
-    function GatedFeaturePage() {
-      return (
-        <NavGate use={featureVisible(feature)}>
-          <Page />
-        </NavGate>
-      );
-    }
-    return { default: GatedFeaturePage };
+    return { default: gatedPage(Page, feature) };
   };
+}
+
+function gatedPage(Page: ComponentType, feature: Feature) {
+  function GatedFeaturePage() {
+    return (
+      <NavGate use={featureVisible(feature)}>
+        <Page />
+      </NavGate>
+    );
+  }
+  return GatedFeaturePage;
 }

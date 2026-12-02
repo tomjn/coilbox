@@ -402,6 +402,20 @@ describe("a screen's download", () => {
  * through. `shouldAdvanceTime` keeps real time moving underneath, which is what
  * `waitFor` needs to poll.
  */
+// Stands in for navigating away from the panel that started the download
+// and coming back to it: the same provider, a fresh mount of the screen.
+function Panel() {
+  const dl = useQueuedDownload(mapRequest("Isis"));
+  return (
+    <div>
+      <button type="button" onClick={() => void dl.start()}>
+        Download
+      </button>
+      <span data-testid="why">{dl.error ?? ""}</span>
+    </div>
+  );
+}
+
 describe("a download that failed", () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -450,19 +464,6 @@ describe("a download that failed", () => {
   });
 
   it("says why to a screen opened after the row was dropped", async () => {
-    // Stands in for navigating away from the panel that started the download
-    // and coming back to it: the same provider, a fresh mount of the screen.
-    function Panel() {
-      const dl = useQueuedDownload(mapRequest("Isis"));
-      return (
-        <div>
-          <button type="button" onClick={() => void dl.start()}>
-            Download
-          </button>
-          <span data-testid="why">{dl.error ?? ""}</span>
-        </div>
-      );
-    }
     const panel = (open: boolean) => (
       <DownloadQueueProvider>{open ? <Panel /> : null}</DownloadQueueProvider>
     );
@@ -819,19 +820,28 @@ describe("a download reported from outside the queue", () => {
   });
 });
 
+function Grab({
+  onQueue,
+}: {
+  onQueue: (queue: ReturnType<typeof useDownloadQueue>) => void;
+}) {
+  onQueue(useDownloadQueue());
+  return null;
+}
+
 describe("the indicator's popover", () => {
   it("says what each download is and how big the queue is (issue #3141)", async () => {
     const { dlDownloadFile } = await import("./bindings");
     vi.mocked(dlDownloadFile).mockImplementation(() => new Promise(() => {}));
     let queue: ReturnType<typeof useDownloadQueue> | null = null;
-    function Grab() {
-      queue = useDownloadQueue();
-      return null;
-    }
     render(
       <MemoryRouter>
         <DownloadQueueProvider>
-          <Grab />
+          <Grab
+            onQueue={(q) => {
+              queue = q;
+            }}
+          />
           <DownloadQueueBadge />
         </DownloadQueueProvider>
       </MemoryRouter>,

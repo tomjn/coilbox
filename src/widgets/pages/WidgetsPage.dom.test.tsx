@@ -1380,6 +1380,11 @@ describe("WidgetsPage", () => {
   });
 });
 
+function Go({ onNavigate }: { onNavigate: (go: NavigateFunction) => void }) {
+  onNavigate(useNavigate());
+  return null;
+}
+
 describe("a hub widget link (issue #5552)", () => {
   const stubHub = () =>
     vi.stubGlobal(
@@ -1408,13 +1413,13 @@ describe("a hub widget link (issue #5552)", () => {
   it("is refused while the drawer is already open", async () => {
     stubHub();
     let go: NavigateFunction | undefined;
-    function Go() {
-      go = useNavigate();
-      return null;
-    }
     render(
       <MemoryRouter initialEntries={["/library/widgets"]}>
-        <Go />
+        <Go
+          onNavigate={(navigate) => {
+            go = navigate;
+          }}
+        />
         <WidgetsPage />
       </MemoryRouter>,
     );

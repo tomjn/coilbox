@@ -183,16 +183,17 @@ describe("the hub's lobby server list", () => {
   });
 });
 
+function Timer({ on }: { on: boolean }) {
+  useTimedHubLobbyServersRefresh(on);
+  return null;
+}
+
 describe("the timed refresh", () => {
   it("reads the list again every interval while enabled", async () => {
     vi.useFakeTimers();
     try {
       hoisted.fetchHubLobbyServers.mockReturnValue(answer([hubServer("Hub")]));
       await loadHubLobbyServers("https://hub.example");
-      function Timer({ on }: { on: boolean }) {
-        useTimedHubLobbyServersRefresh(on);
-        return null;
-      }
       const { rerender } = render(<Timer on={true} />);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(HUB_LOBBY_SERVERS_REFRESH_MS);

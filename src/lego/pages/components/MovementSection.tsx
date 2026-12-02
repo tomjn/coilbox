@@ -435,9 +435,8 @@ export function MovementSection({ project, bounds, onMovementChange }: Props) {
               onChange={(event) => setNumber("brakeRate", event.target.value)}
             />
           </Field>
-          {movement.flies ? (
-            <>
-              {bankingKeys(movement.flies).map((entry) => {
+          {movement.flies
+            ? bankingKeys(movement.flies).map((entry) => {
                 const { key } = entry;
                 const engineDefault = entry.engineDefault;
                 if (key === "bankingAllowed") {
@@ -477,9 +476,8 @@ export function MovementSection({ project, bounds, onMovementChange }: Props) {
                     />
                   </Field>
                 );
-              })}
-            </>
-          ) : null}
+              })
+            : null}
           {!movement.speed ? (
             <p className="text-xs text-muted-foreground">
               <Trans>With no speed the engine treats it as static.</Trans>

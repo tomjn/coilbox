@@ -141,17 +141,22 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe("a content card waiting on a download", () => {
-  const requirement = exactGameRequirement("Game 1.0");
-  const useCard = () => ({
-    card: useResolveContent(
-      [requirement],
-      { enginePath: ENGINE, dataDir: dir },
-      false,
-    ),
-    queue: useDownloadQueue(),
-  });
+const requirement = exactGameRequirement("Game 1.0");
+const useCard = () => ({
+  card: useResolveContent(
+    [requirement],
+    { enginePath: ENGINE, dataDir: dir },
+    false,
+  ),
+  queue: useDownloadQueue(),
+});
 
+const useList = () => ({
+  scan: useUnitsyncScan(ENGINE, dir),
+  queue: useDownloadQueue(),
+});
+
+describe("a content card waiting on a download", () => {
   it("clears when a rapid download finishes", async () => {
     unitsyncScan.mockImplementation(async () => scanOf(["A"]));
     const { result } = renderHook(useCard, { wrapper });
@@ -204,11 +209,6 @@ describe("a content card waiting on a download", () => {
 });
 
 describe("a list on screen while the queue runs", () => {
-  const useList = () => ({
-    scan: useUnitsyncScan(ENGINE, dir),
-    queue: useDownloadQueue(),
-  });
-
   it("costs one scan for one finished download", async () => {
     unitsyncScan.mockImplementation(async () => scanOf(["A"]));
     const { result } = renderHook(useList, { wrapper });

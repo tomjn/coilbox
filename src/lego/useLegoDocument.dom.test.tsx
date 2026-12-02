@@ -53,6 +53,22 @@ function walker(): LegoProject {
   });
 }
 
+function Harness({
+  capture,
+  onSession,
+}: {
+  capture?: () => HTMLCanvasElement | null;
+  onSession: (doc: LegoDocumentSession) => void;
+}) {
+  const doc = useLegoDocument("walker");
+  onSession(doc);
+  const onCapture = doc.onCapture;
+  useEffect(() => {
+    if (capture) onCapture(capture);
+  }, [onCapture, capture]);
+  return null;
+}
+
 /**
  * The session, and a capture registered the way the viewport registers one:
  * from an effect, once the scene is up.
@@ -62,16 +78,14 @@ function open(capture?: () => HTMLCanvasElement | null): {
   unmount: () => void;
 } {
   let latest: LegoDocumentSession | null = null;
-  function Harness() {
-    const doc = useLegoDocument("walker");
-    latest = doc;
-    const onCapture = doc.onCapture;
-    useEffect(() => {
-      if (capture) onCapture(capture);
-    }, [onCapture]);
-    return null;
-  }
-  const view = render(<Harness />);
+  const view = render(
+    <Harness
+      capture={capture}
+      onSession={(doc) => {
+        latest = doc;
+      }}
+    />,
+  );
   return {
     doc: () => {
       if (!latest) throw new Error("the hook never ran");

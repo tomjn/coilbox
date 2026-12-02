@@ -139,7 +139,7 @@ export function draftToHostSeed(opts: {
   const sideIndex = (name: string): number => {
     if (!name) return 0;
     const i = sides.findIndex((s) => s.name === name);
-    return i >= 0 ? i : 0;
+    return Math.max(i, 0);
   };
 
   const { teamIndexById } = effectiveTeams(resolved);

@@ -46,15 +46,19 @@ const visible = isHubItemPageReachable;
 function gated(loader: () => Promise<{ default: ComponentType }>) {
   return async () => {
     const { default: Page } = await loader();
-    function GatedHubPage() {
-      return (
-        <NavGate use={visible}>
-          <Page />
-        </NavGate>
-      );
-    }
-    return { default: GatedHubPage };
+    return { default: gatedPage(Page) };
   };
+}
+
+function gatedPage(Page: ComponentType) {
+  function GatedHubPage() {
+    return (
+      <NavGate use={visible}>
+        <Page />
+      </NavGate>
+    );
+  }
+  return GatedHubPage;
 }
 
 const hubPlugin: FramePlugin = {

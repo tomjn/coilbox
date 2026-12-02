@@ -225,6 +225,25 @@ describe("the frame", () => {
   });
 });
 
+function Workshop() {
+  const [selected, setSelected] = useState<InventoryRef>({
+    kind: "part",
+    id: grey.id,
+  });
+  return (
+    <ThemeProvider>
+      <DetailPanel
+        pack={packWith()}
+        selected={selected}
+        compounds={compounds}
+        onSelect={setSelected}
+        onClose={() => {}}
+        moduleActions={actions()}
+      />
+    </ThemeProvider>
+  );
+}
+
 describe("a part", () => {
   it("shows its name, size and where it came from", () => {
     const { container } = show({ kind: "part", id: grey.id });
@@ -303,24 +322,6 @@ describe("a part", () => {
             removeEventListener: () => {},
           }) as unknown as MediaQueryList,
       );
-      function Workshop() {
-        const [selected, setSelected] = useState<InventoryRef>({
-          kind: "part",
-          id: grey.id,
-        });
-        return (
-          <ThemeProvider>
-            <DetailPanel
-              pack={packWith()}
-              selected={selected}
-              compounds={compounds}
-              onSelect={setSelected}
-              onClose={() => {}}
-              moduleActions={actions()}
-            />
-          </ThemeProvider>
-        );
-      }
       render(<Workshop />);
       expect(document.documentElement.classList.contains("dark")).toBe(true);
       for (let n = 0; n < 20; n++) {

@@ -11,7 +11,6 @@
  * it, is in the top right of the viewport rather than here.
  */
 
-import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { Grid2x2, Keyboard, ListChecks } from "lucide-react";

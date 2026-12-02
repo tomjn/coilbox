@@ -60,7 +60,6 @@ export function usePoseMode(
 
   // The document is a dependency because a change to it bakes the scene again,
   // which puts every piece back at rest underneath the pose.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: project is what a rebake answers to
   useEffect(() => {
     const state = sceneRef.current;
     if (!state || !posing) return;

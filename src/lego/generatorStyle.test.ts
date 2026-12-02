@@ -197,7 +197,7 @@ describe("a style on the generator", () => {
   it("keeps every proportion inside the job's range", () => {
     // Medium is the plan's default size for an assault unit.
     const job = GENERATOR_JOBS.find((j) => j.id === "assault");
-    if (!job || job.size.medium !== 1) throw new Error("assault changed");
+    if (job?.size.medium !== 1) throw new Error("assault changed");
     let checked = 0;
     for (const planId of ["biped", "quadruped", "tracked", "hover", "ship"]) {
       const plan = bodyPlanById(planId) as BodyPlan;

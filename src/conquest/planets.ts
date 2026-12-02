@@ -154,7 +154,7 @@ export function blend(out: Float64Array, slot: number, t: number): void {
  * The rules use only add, subtract, multiply, divide and comparisons, so every
  * platform gets the same shares for the same inputs.
  */
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const clamp01 = (v: number) => (v < 0 ? 0 : Math.min(v, 1));
 
 /** How far `v` has got from `start`, over `span`, 0 to 1. */
 const ramp = (v: number, start: number, span: number) =>

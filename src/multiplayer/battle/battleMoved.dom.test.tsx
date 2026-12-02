@@ -107,15 +107,22 @@ describe("a battle that moves under the people sitting in it", () => {
   });
 });
 
+function Probe({ onSeen }: { onSeen: (seen: number | null) => void }) {
+  onSeen(useBattleMoved());
+  return null;
+}
+
 describe("forgetting a move", () => {
   /** Reads the record the way the panel does, without rendering the panel. */
   function reading() {
     let seen: number | null = null;
-    function Probe() {
-      seen = useBattleMoved();
-      return null;
-    }
-    render(<Probe />);
+    render(
+      <Probe
+        onSeen={(value) => {
+          seen = value;
+        }}
+      />,
+    );
     return seen;
   }
 

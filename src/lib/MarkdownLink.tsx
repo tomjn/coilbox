@@ -61,6 +61,7 @@ interface MarkdownLinkProps {
  * link can tell which of their files it came from.
  */
 export function externalOnlyLink(source: string) {
+  // biome-ignore lint/correctness/noComponentHookFactories: called once per surface at module level, never during a render
   return function MarkdownLink({
     href,
     title,

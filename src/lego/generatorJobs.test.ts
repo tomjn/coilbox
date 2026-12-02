@@ -262,12 +262,10 @@ describe("what each job makes", () => {
 
   it("holds an artillery quadruped's body long against its legs", () => {
     for (const seed of [1, 2, 3, 4, 5]) {
-      const { bodyLength, legLength } = generate(
-        seed,
-        "quadruped",
-        "artillery",
-        "medium",
-      ).skeleton?.proportions as Record<string, number>;
+      const proportions = generate(seed, "quadruped", "artillery", "medium")
+        .skeleton?.proportions;
+      if (!proportions) throw new Error(`seed ${seed} has no proportions`);
+      const { bodyLength, legLength } = proportions as Record<string, number>;
       const ratio = (bodyLength as number) / (legLength as number);
       expect(ratio).toBeGreaterThanOrEqual(1.6);
       expect(ratio).toBeLessThanOrEqual(2.2);

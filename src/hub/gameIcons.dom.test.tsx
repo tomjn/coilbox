@@ -228,38 +228,39 @@ describe("hub game list", () => {
   });
 });
 
-describe("useHubGames", () => {
-  function Probe() {
-    const games = useHubGames();
-    return <span data-testid="probe">{games ? games.length : "none"}</span>;
-  }
+function GamesProbe() {
+  const games = useHubGames();
+  return <span data-testid="probe">{games ? games.length : "none"}</span>;
+}
 
+describe("useHubGames", () => {
   it("is null with no trusted hub", async () => {
     hoisted.hub = null;
-    render(<Probe />);
+    render(<GamesProbe />);
     await act(async () => {});
     expect(screen.getByTestId("probe").textContent).toBe("none");
     expect(hoisted.fetchHubGames).not.toHaveBeenCalled();
   });
 });
 
+function FailureProbe() {
+  const failure = useHubGamesFailure();
+  return <span data-testid="probe">{failure ?? "none"}</span>;
+}
+
 describe("useHubGamesFailure", () => {
-  function Probe() {
-    const failure = useHubGamesFailure();
-    return <span data-testid="probe">{failure ?? "none"}</span>;
-  }
   const probe = () => screen.getByTestId("probe").textContent;
 
   it("gives the hub client's reason when the read fails", async () => {
     hoisted.fetchHubGames.mockResolvedValue({ ok: false, reason: "down" });
-    render(<Probe />);
+    render(<FailureProbe />);
     await act(async () => {});
     expect(probe()).toBe("down");
   });
 
   it("gives the thrown message when the read throws", async () => {
     hoisted.fetchHubGames.mockRejectedValue(new Error("boom"));
-    render(<Probe />);
+    render(<FailureProbe />);
     await act(async () => {});
     expect(probe()).toBe("boom");
   });
@@ -268,38 +269,39 @@ describe("useHubGamesFailure", () => {
     hoisted.fetchHubGames.mockResolvedValueOnce({ ok: false, reason: "down" });
     await loadHubGames("https://hub.example", false);
     hoisted.fetchHubGames.mockImplementation(() => answer([]));
-    render(<Probe />);
+    render(<FailureProbe />);
     await act(async () => {});
     expect(probe()).toBe("none");
   });
 
   it("is null with no trusted hub", async () => {
     hoisted.hub = null;
-    render(<Probe />);
+    render(<FailureProbe />);
     await act(async () => {});
     expect(probe()).toBe("none");
   });
 });
 
+function RefreshProbe() {
+  const games = useHubGames();
+  const failure = useHubGamesFailure();
+  return (
+    <span data-testid="probe">
+      {games ? games.map((g) => g.shortname).join(",") : "none"}
+      {failure ? ` (${failure})` : ""}
+    </span>
+  );
+}
+
 describe("refreshHubGames", () => {
   const HUB = "https://hub.example";
-  function Probe() {
-    const games = useHubGames();
-    const failure = useHubGamesFailure();
-    return (
-      <span data-testid="probe">
-        {games ? games.map((g) => g.shortname).join(",") : "none"}
-        {failure ? ` (${failure})` : ""}
-      </span>
-    );
-  }
   const probe = () => screen.getByTestId("probe").textContent;
 
   it("shows a game published since the list was read on a page already open", async () => {
     hoisted.fetchHubGames.mockImplementation(() =>
       answer([hubGame("SF", null)]),
     );
-    render(<Probe />);
+    render(<RefreshProbe />);
     await act(async () => {});
     expect(probe()).toBe("SF");
 
@@ -318,7 +320,7 @@ describe("refreshHubGames", () => {
     hoisted.fetchHubGames.mockImplementation(() =>
       answer([hubGame("SF", null)]),
     );
-    render(<Probe />);
+    render(<RefreshProbe />);
     await act(async () => {});
     hoisted.fetchHubGames.mockResolvedValue({ ok: false, reason: "down" });
     await act(async () => {
@@ -329,7 +331,7 @@ describe("refreshHubGames", () => {
 
   it("replaces a remembered failure once the hub answers", async () => {
     hoisted.fetchHubGames.mockResolvedValueOnce({ ok: false, reason: "down" });
-    render(<Probe />);
+    render(<RefreshProbe />);
     await act(async () => {});
     expect(probe()).toBe(" (down)");
 
@@ -362,7 +364,7 @@ describe("refreshHubGames", () => {
     hoisted.fetchHubGames.mockImplementation(() =>
       answer([hubGame("SF", null)]),
     );
-    render(<Probe />);
+    render(<RefreshProbe />);
     await act(async () => {});
     hoisted.fetchHubGames.mockImplementation(() =>
       answer([hubGame("TA", null)]),
@@ -375,12 +377,12 @@ describe("refreshHubGames", () => {
   });
 });
 
-describe("useTimedHubGamesRefresh", () => {
-  function Timer({ enabled }: { enabled: boolean }) {
-    useTimedHubGamesRefresh(enabled);
-    return null;
-  }
+function Timer({ enabled }: { enabled: boolean }) {
+  useTimedHubGamesRefresh(enabled);
+  return null;
+}
 
+describe("useTimedHubGamesRefresh", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });

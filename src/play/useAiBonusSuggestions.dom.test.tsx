@@ -79,17 +79,21 @@ const participants: Participant[] = [
   },
 ];
 
+/** The hook from the module copy `freshHook` last loaded. */
+let useFresh: typeof import("./useAiBonusSuggestions").useAiBonusSuggestions;
+
+function Probe() {
+  const s = useFresh(participants, GAME);
+  return (
+    <div data-testid="out">{s.rows.a ? `try ${s.rows.a.percent}` : "none"}</div>
+  );
+}
+
 async function freshHook() {
   vi.resetModules();
   const { useAiBonusSuggestions } = await import("./useAiBonusSuggestions");
-  return function Probe() {
-    const s = useAiBonusSuggestions(participants, GAME);
-    return (
-      <div data-testid="out">
-        {s.rows.a ? `try ${s.rows.a.percent}` : "none"}
-      </div>
-    );
-  };
+  useFresh = useAiBonusSuggestions;
+  return Probe;
 }
 
 beforeEach(() => {

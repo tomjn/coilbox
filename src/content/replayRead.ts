@@ -57,6 +57,7 @@ export function createReplayRead<T>(read: (replayPath: string) => Promise<T>) {
     for (const listener of listeners) listener();
   }
 
+  // biome-ignore lint/correctness/noComponentHookFactories: createReplayRead runs once at module level, so useRead is one stable hook
   function useRead(replayPath: string) {
     const current = useSyncExternalStore(subscribe, () =>
       held?.path === replayPath ? held.read : idle,

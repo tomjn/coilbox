@@ -421,7 +421,7 @@ describe("a layout nothing places", () => {
     expect(next.bases[0].origin).toEqual({ x: 1024, z: 61 });
   });
 
-  it("hands the same document back for a layout that is not there", () => {
+  it("hands the same document back when placing a layout that is not there", () => {
     const before = unplaced();
     expect(
       placeBlueprint(before, "b2", "nope", {

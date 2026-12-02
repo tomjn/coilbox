@@ -73,6 +73,48 @@ function CountHarness({ initial }: { initial: number }) {
   );
 }
 
+/** One group under the real validator. `editable` lets edits write back to the
+ *  document. `knownUnits` is handed to the validator. */
+function ScenarioGroupHarness({
+  initial,
+  editable = false,
+  knownUnits,
+}: {
+  initial: () => Scenario;
+  editable?: boolean;
+  knownUnits?: { name: string }[];
+}) {
+  const [document, setDocument] = useState<Scenario>(initial);
+  const issues = useMemo(() => {
+    const found = knownUnits
+      ? missionProblemsIn(document, undefined, knownUnits)
+      : missionProblemsIn(document);
+    return [...found.blocking, ...found.warnings];
+  }, [document, knownUnits]);
+
+  return (
+    <GroupControls
+      group={document.groups[0]}
+      fallbackName="Group 1"
+      participants={document.setup.participants}
+      units={[]}
+      unitsLoading={false}
+      targets={[]}
+      issues={issues}
+      onEdit={(patch) => {
+        if (!editable) return;
+        setDocument((doc) => ({
+          ...doc,
+          groups: [{ ...doc.groups[0], ...patch }],
+        }));
+      }}
+      onDelete={() => {}}
+      drawing={null}
+      onDraw={() => {}}
+    />
+  );
+}
+
 function asInput(field: HTMLElement): HTMLInputElement {
   return field as HTMLInputElement;
 }
@@ -177,37 +219,8 @@ describe("a group's own fields the validator has flagged", () => {
     };
   }
 
-  function GroupHarness() {
-    const [document, setDocument] = useState<Scenario>(withGhosts);
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-
-    return (
-      <GroupControls
-        group={document.groups[0]}
-        fallbackName="Group 1"
-        participants={document.setup.participants}
-        units={[]}
-        unitsLoading={false}
-        targets={[]}
-        issues={issues}
-        onEdit={(patch) =>
-          setDocument((doc) => ({
-            ...doc,
-            groups: [{ ...doc.groups[0], ...patch }],
-          }))
-        }
-        onDelete={() => {}}
-        drawing={null}
-        onDraw={() => {}}
-      />
-    );
-  }
-
   it("marks the team field invalid and says why, next to it", () => {
-    render(<GroupHarness />);
+    render(<ScenarioGroupHarness initial={withGhosts} editable />);
 
     const field = screen.getByLabelText("Team");
     const message = screen.getByText('no team called "ghost"');
@@ -217,7 +230,7 @@ describe("a group's own fields the validator has flagged", () => {
   });
 
   it("marks an order's target invalid and says why, next to it", () => {
-    render(<GroupHarness />);
+    render(<ScenarioGroupHarness initial={withGhosts} editable />);
     fireEvent.click(screen.getByRole("button", { name: /order/i }));
 
     const field = screen.getByLabelText("Order target");
@@ -254,32 +267,8 @@ describe("a group standing off the map", () => {
     };
   }
 
-  function OffMapHarness() {
-    const [document] = useState<Scenario>(withOffMapGroup);
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-
-    return (
-      <GroupControls
-        group={document.groups[0]}
-        fallbackName="Group 1"
-        participants={document.setup.participants}
-        units={[]}
-        unitsLoading={false}
-        targets={[]}
-        issues={issues}
-        onEdit={() => {}}
-        onDelete={() => {}}
-        drawing={null}
-        onDraw={() => {}}
-      />
-    );
-  }
-
   it("says so in the units popover, in the validator's own words", () => {
-    render(<OffMapHarness />);
+    render(<ScenarioGroupHarness initial={withOffMapGroup} />);
     fireEvent.click(screen.getByRole("button", { name: /unit/i }));
 
     expect(
@@ -509,34 +498,13 @@ describe("a group unit whose type the game has not got", () => {
     };
   }
 
-  function UnknownUnitHarness() {
-    const [document] = useState<Scenario>(withUnknownUnit);
-    const issues = useMemo(() => {
-      const found = missionProblemsIn(document, undefined, [
-        { name: "armcom" },
-      ]);
-      return [...found.blocking, ...found.warnings];
-    }, [document]);
-
-    return (
-      <GroupControls
-        group={document.groups[0]}
-        fallbackName="Group 1"
-        participants={document.setup.participants}
-        units={[]}
-        unitsLoading={false}
-        targets={[]}
-        issues={issues}
-        onEdit={() => {}}
-        onDelete={() => {}}
-        drawing={null}
-        onDraw={() => {}}
-      />
-    );
-  }
-
   it("says so under the unit row, in the validator's own words", () => {
-    render(<UnknownUnitHarness />);
+    render(
+      <ScenarioGroupHarness
+        initial={withUnknownUnit}
+        knownUnits={[{ name: "armcom" }]}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: /unit/i }));
 
     expect(

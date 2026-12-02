@@ -542,16 +542,10 @@ describe("a long list", () => {
         text: `line ${i}`,
       }),
     );
-  let observed: (height: number) => void = () => {};
   class FixedResizeObserver {
     #cb: ResizeObserverCallback;
     constructor(cb: ResizeObserverCallback) {
       this.#cb = cb;
-      observed = (h) =>
-        cb(
-          [{ contentRect: { height: h } } as ResizeObserverEntry],
-          this as unknown as ResizeObserver,
-        );
     }
     observe() {
       this.#cb(
@@ -571,7 +565,6 @@ describe("a long list", () => {
   });
   afterEach(() => {
     globalThis.ResizeObserver = original;
-    observed = () => {};
   });
 
   it("draws only the rows in view", async () => {

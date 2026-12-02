@@ -23,7 +23,7 @@ vi.mock("@picoframe/frame", async () => ({
 
 /** What the hook answers. The section is given the real fold of it. */
 let REPLAYS: ReplayUnitOrders[] = [];
-let LISTS: (r: ReplayUnitOrders) => ReplayLists = () => ({
+let listsFor: (r: ReplayUnitOrders) => ReplayLists = () => ({
   stream: { kind: "none" },
   events: null,
 });
@@ -37,7 +37,7 @@ vi.mock("../../useUnitUsage", () => ({
       name,
       new Map(REPLAYS.map((r) => [r.path, r])),
       new Set(),
-      LISTS,
+      listsFor,
     ),
     reading: READING,
     error: ERROR,
@@ -137,7 +137,7 @@ const body = () =>
 describe("PlayerUnitUsage", () => {
   it("lists the units by metal, with games and wins as counts", () => {
     REPLAYS = [replay("a", 2, 5), replay("b", 1, 1), replay("c", 1, 0)];
-    LISTS = () => NAMED;
+    listsFor = () => NAMED;
     show([record("a", 1, true), record("b", 2, false), record("c", 3)]);
 
     expect(screen.getByText("From 3 of 3 games.")).toBeTruthy();
@@ -151,7 +151,7 @@ describe("PlayerUnitUsage", () => {
 
   it("sorts by a column when its header is pressed", () => {
     REPLAYS = [replay("a", 2, 5)];
-    LISTS = () => NAMED;
+    listsFor = () => NAMED;
     show([record("a", 1, true)]);
     const names = () => body().map((cells) => cells[0]);
     expect(names()).toEqual(["Tank", "Mex"]);
@@ -166,7 +166,7 @@ describe("PlayerUnitUsage", () => {
 
   it("shows the metal by kind of unit", () => {
     REPLAYS = [replay("a", 2, 5)];
-    LISTS = () => NAMED;
+    listsFor = () => NAMED;
     show([record("a", 1, true)]);
     const split = within(screen.getByTestId("unit-usage-split"));
     expect(split.getByText("Economy")).toBeTruthy();
@@ -178,7 +178,7 @@ describe("PlayerUnitUsage", () => {
 
   it("says how many games are left out, and why in the help", () => {
     REPLAYS = [replay("a", 2, 5), replay("b", 1, 1)];
-    LISTS = (r) =>
+    listsFor = (r) =>
       r.path === "a" ? NAMED : { stream: { kind: "none" }, events: null };
     show([record("a", 1, true), record("b", 2, true)]);
 
@@ -205,7 +205,7 @@ describe("PlayerUnitUsage", () => {
       }),
       replay("b", 1, 0),
     ];
-    LISTS = (r) => ({ ...NAMED, events: r.path === "a" ? UNITS : null });
+    listsFor = (r) => ({ ...NAMED, events: r.path === "a" ? UNITS : null });
     show([record("a", 1, true), record("b", 2, true)]);
 
     expect(
@@ -229,7 +229,7 @@ describe("PlayerUnitUsage", () => {
         ],
       }),
     ];
-    LISTS = () => ({ ...NAMED, events: UNITS });
+    listsFor = () => ({ ...NAMED, events: UNITS });
     show([record("a", 1, true)]);
 
     const [tank, mex] = body();
@@ -272,7 +272,7 @@ describe("PlayerUnitUsage", () => {
 
   it("says so when there are no build orders", () => {
     REPLAYS = [replay("a", 0, 0, { seats: [] })];
-    LISTS = () => NAMED;
+    listsFor = () => NAMED;
     show([record("a", 1, true)]);
     expect(screen.getByText("No build orders to show.")).toBeTruthy();
     expect(screen.queryByRole("table")).toBeNull();

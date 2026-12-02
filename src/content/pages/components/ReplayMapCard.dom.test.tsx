@@ -244,12 +244,12 @@ vi.mock("../../../profile/profile", async (orig) => ({
 /** What the open-in-engine button reaches for: the running state, the launch
  *  and the engine the replay page resolves for Watch. */
 let RUNNING = false;
-let LAUNCH: (opts: Record<string, unknown>) => Promise<unknown>;
+let launchReplay: (opts: Record<string, unknown>) => Promise<unknown>;
 const launches: Record<string, unknown>[] = [];
 vi.mock("../../../play/PlayProvider", () => ({
   usePlay: () => ({
     running: RUNNING,
-    launchReplayPlayback: (opts: Record<string, unknown>) => LAUNCH(opts),
+    launchReplayPlayback: (opts: Record<string, unknown>) => launchReplay(opts),
   }),
 }));
 vi.mock("../../../play/LaunchContentProvider", () => ({
@@ -347,7 +347,7 @@ beforeEach(() => {
   startBoxesAsked.mockClear();
   RUNNING = false;
   launches.length = 0;
-  LAUNCH = async (opts) => {
+  launchReplay = async (opts) => {
     launches.push(opts);
     return { exitCode: 0, signal: null };
   };
@@ -1940,7 +1940,7 @@ describe("opening the engine at the moment shown", () => {
   });
 
   it("shows the reason when the launch is refused", async () => {
-    LAUNCH = async () => {
+    launchReplay = async () => {
       throw new Error(
         "this replay has no track yet, so it has to be recorded first",
       );
@@ -1954,7 +1954,7 @@ describe("opening the engine at the moment shown", () => {
   });
 
   it("shows a refusal that is not an Error", async () => {
-    LAUNCH = async () => {
+    launchReplay = async () => {
       throw "a game is already running";
     };
     await show("current", "/replay?frame=20");
@@ -1964,7 +1964,7 @@ describe("opening the engine at the moment shown", () => {
   });
 
   it("says when the engine exits with a code", async () => {
-    LAUNCH = async () => ({ exitCode: 3, signal: null });
+    launchReplay = async () => ({ exitCode: 3, signal: null });
     await show("current", "/replay?frame=20");
     fireEvent.click(open());
     await settle();
@@ -1977,23 +1977,23 @@ describe("opening the engine at the moment shown", () => {
   });
 });
 
-describe("the page's match clock", () => {
-  /** A section elsewhere on the page that reads the clock. */
-  const renders = { table: 0 };
-  function Elsewhere() {
-    const frame = useMatchFrame();
-    const { range } = useMatchClock();
-    return (
-      <span data-testid="elsewhere">
-        {`${Math.round(frame)} ${range.source} ${range.firstFrame}-${range.lastFrame}`}
-      </span>
-    );
-  }
-  function Table() {
-    renders.table++;
-    return <span data-testid="table">{Math.round(useSettledFrame())}</span>;
-  }
+/** A section elsewhere on the page that reads the clock. */
+const renders = { table: 0 };
+function Elsewhere() {
+  const frame = useMatchFrame();
+  const { range } = useMatchClock();
+  return (
+    <span data-testid="elsewhere">
+      {`${Math.round(frame)} ${range.source} ${range.firstFrame}-${range.lastFrame}`}
+    </span>
+  );
+}
+function Table() {
+  renders.table++;
+  return <span data-testid="table">{Math.round(useSettledFrame())}</span>;
+}
 
+describe("the page's match clock", () => {
   async function showInPage(url = "/replay") {
     seedReplayTracksForTests([track("current")]);
     navigations.length = 0;
@@ -2822,11 +2822,11 @@ describe("start boxes and start positions in Units (#5312)", () => {
 
   it("rings the dot of the player the table points at", async () => {
     await open();
-    const ring = (team: string) =>
-      (
-        dotMarks().find((d) => d.dataset.team === team)
-          ?.firstElementChild as HTMLElement
-      ).className;
+    const ring = (team: string) => {
+      const dot = dotMarks().find((d) => d.dataset.team === team);
+      if (!dot?.firstElementChild) throw new Error(`no dot for team ${team}`);
+      return dot.firstElementChild.className;
+    };
     expect(ring("0")).not.toContain("ring-2 ring-white");
     await act(async () => emphasisStore.hover([0]));
     await settle();

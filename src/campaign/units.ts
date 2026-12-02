@@ -46,7 +46,7 @@ import {
 import { type LoadedPack, loadPack } from "../lego/pack";
 import { buildPlayerLimitGadget } from "../lego/playerLimit";
 import { loadRawGeometryIfAny, type RawGeometry } from "../lego/rawGeometry";
-import { footprintSteps, movedUnitDef, renderUnitDef } from "../lego/unitDef";
+import { movedUnitDef, renderUnitDef } from "../lego/unitDef";
 import { piecesElsewhereRefusal } from "../lego/unitGame";
 import { playerLimitFolder, unitsFolder } from "../lib/generatedGames";
 import { readStoredSetting } from "../lib/storedSetting";

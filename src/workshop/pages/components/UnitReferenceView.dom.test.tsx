@@ -288,70 +288,239 @@ describe("UnitReferenceView select every shown row (issue #3113)", () => {
   });
 });
 
-describe("UnitReferenceView editing (issue #3113)", () => {
-  const units: Record<string, Record<string, unknown>> = {
-    armtank: { health: 1000, metalCost: 200 },
-    corcom: { health: 3000, metalCost: 1000 },
-  };
-  const names: Record<string, string> = {
-    armtank: "Tank",
-    corcom: "Commander",
-  };
+const editingUnits: Record<string, Record<string, unknown>> = {
+  armtank: { health: 1000, metalCost: 200 },
+  corcom: { health: 3000, metalCost: 1000 },
+};
+const editingNames: Record<string, string> = {
+  armtank: "Tank",
+  corcom: "Commander",
+};
 
-  /** A page that owns its overrides and its rules, counting each write the
-   *  way the undo history would record a step. */
-  function Harness({ onWrite }: { onWrite: () => void }) {
-    const [overrides, setOverrides] = useState<UnitOverrides>({});
-    const [relative, setRelative] = useState<RelativeEdits | undefined>();
-    const rowOf = (key: string, o: UnitOverrides) =>
-      unitReferenceRow(key, names[key], resolvedDef(units[key], o[key]), {});
-    const editing: ReferenceEditing = {
-      units,
-      overrides,
-      relative,
-      updateOverrides: (update) => {
-        onWrite();
-        setOverrides(update);
-      },
-      draftRow: (key, columnId, value) =>
-        rowOf(key, setReferenceValue(overrides, units, key, columnId, value)),
-      applyBatch: (keys, fieldKeys, operation, rounding, follow) => {
-        onWrite();
-        const rows = computeBatchRows(
-          keys,
-          fieldKeys,
-          units,
-          overrides,
-          operation,
-          rounding,
-        );
-        if (!follow) {
-          setOverrides((o) => applyBatchRows(o, rows, units));
-          return;
-        }
-        const next = applyFollowBatchRows(
-          { ...EMPTY_EDITS, overrides, relative },
-          rows,
-          units,
-          operation,
-          rounding,
-        );
-        setOverrides(next.overrides);
-        setRelative(next.relative);
-      },
-      rangePlan: () => ({ rows: [], overrides, library: {}, equipped: {} }),
-      applyRange: () => {},
-    };
-    return (
-      <UnitReferenceView
-        rows={Object.keys(units).map((key) => rowOf(key, overrides))}
-        renderName={(r) => r.name}
-        unitHref={(r) => `/unit/${r.key}`}
-        editing={editing}
-      />
+/** A page that owns its overrides and its rules, counting each write the
+ *  way the undo history would record a step. */
+function EditingHarness({ onWrite }: { onWrite: () => void }) {
+  const units = editingUnits;
+  const [overrides, setOverrides] = useState<UnitOverrides>({});
+  const [relative, setRelative] = useState<RelativeEdits | undefined>();
+  const rowOf = (key: string, o: UnitOverrides) =>
+    unitReferenceRow(
+      key,
+      editingNames[key],
+      resolvedDef(units[key], o[key]),
+      {},
     );
-  }
+  const editing: ReferenceEditing = {
+    units,
+    overrides,
+    relative,
+    updateOverrides: (update) => {
+      onWrite();
+      setOverrides(update);
+    },
+    draftRow: (key, columnId, value) =>
+      rowOf(key, setReferenceValue(overrides, units, key, columnId, value)),
+    applyBatch: (keys, fieldKeys, operation, rounding, follow) => {
+      onWrite();
+      const rows = computeBatchRows(
+        keys,
+        fieldKeys,
+        units,
+        overrides,
+        operation,
+        rounding,
+      );
+      if (!follow) {
+        setOverrides((o) => applyBatchRows(o, rows, units));
+        return;
+      }
+      const next = applyFollowBatchRows(
+        { ...EMPTY_EDITS, overrides, relative },
+        rows,
+        units,
+        operation,
+        rounding,
+      );
+      setOverrides(next.overrides);
+      setRelative(next.relative);
+    },
+    rangePlan: () => ({ rows: [], overrides, library: {}, equipped: {} }),
+    applyRange: () => {},
+  };
+  return (
+    <UnitReferenceView
+      rows={Object.keys(units).map((key) => rowOf(key, overrides))}
+      renderName={(r) => r.name}
+      unitHref={(r) => `/unit/${r.key}`}
+      editing={editing}
+    />
+  );
+}
 
+// A.K.'s own laser, cut down to what `weaponStats` reads: raising its
+// damage is the issue's own worked example, and DPS has nowhere to be
+// written directly, so it can only ever get a game value from the
+// baseline row rather than from `referenceCell`.
+const derivedGameUnits: Record<string, Record<string, unknown>> = {
+  ak: {
+    health: 1000,
+    metalCost: 200,
+    weapons: [{ name: "ak_laser" }],
+    weapondefs: {
+      laser: {
+        weaponType: "Cannon",
+        range: 300,
+        reloadTime: 1,
+        damage: { default: 50 },
+      },
+    },
+  },
+};
+
+function DerivedHarness() {
+  const gameUnits = derivedGameUnits;
+  const [overrides] = useState<UnitOverrides>({
+    ak: { "weapondefs.laser.damage.default": 65 },
+  });
+  const rowOf = (key: string, o: UnitOverrides) =>
+    unitReferenceRow(key, "A.K.", resolvedDef(gameUnits[key], o[key]), {});
+  const editing: ReferenceEditing = {
+    units: gameUnits,
+    overrides,
+    updateOverrides: () => {},
+    draftRow: (key, columnId, value) =>
+      rowOf(key, setReferenceValue(overrides, gameUnits, key, columnId, value)),
+    applyBatch: () => {},
+    rangePlan: () => ({ rows: [], overrides, library: {}, equipped: {} }),
+    applyRange: () => {},
+  };
+  return (
+    <UnitReferenceView
+      rows={[rowOf("ak", overrides)]}
+      renderName={(r) => r.name}
+      unitHref={(r) => `/unit/${r.key}`}
+      baselineOf={(key) => unitReferenceRow(key, "A.K.", gameUnits[key], {})}
+      editing={editing}
+    />
+  );
+}
+
+// Tank carries its own laser. Commander still fires the game's shared
+// `arm_dgun`, uncopied, so raising its range takes copying it into the
+// project's library first, the same as the Weapons tab's "Give this unit
+// its own copy".
+const rangeGameUnits: Record<string, Record<string, unknown>> = {
+  armtank: {
+    health: 1000,
+    metalCost: 200,
+    weapons: [{ name: "armtank_laser" }],
+    weapondefs: { laser: { weaponType: "Cannon", range: 300 } },
+  },
+  corcom: {
+    health: 3000,
+    metalCost: 1000,
+    weapons: [{ name: "arm_dgun" }],
+  },
+};
+const rangeWeaponDefs: Record<string, Record<string, unknown>> = {
+  arm_dgun: { weaponType: "Cannon", range: 500 },
+};
+const rangeNames: Record<string, string> = {
+  armtank: "Tank",
+  corcom: "Commander",
+};
+
+function RangeHarness({ onWrite }: { onWrite: () => void }) {
+  const gameUnits = rangeGameUnits;
+  const weaponDefs = rangeWeaponDefs;
+  const [overrides, setOverrides] = useState<UnitOverrides>({});
+  const [library, setLibrary] = useState<WeaponLibrary>({});
+  const [equipped, setEquipped] = useState<EquippedWeapons>({});
+  const rowOf = (
+    key: string,
+    o: UnitOverrides,
+    lib: WeaponLibrary,
+    eq: EquippedWeapons,
+  ) =>
+    unitReferenceRow(
+      key,
+      rangeNames[key],
+      resolvedDef(gameUnits[key], o[key]),
+      weaponDefs,
+      lib,
+      eq[key],
+    );
+  const rangeCtx = (
+    o: UnitOverrides,
+    lib: WeaponLibrary,
+    eq: EquippedWeapons,
+  ): RangeEditContext => ({
+    units: gameUnits,
+    ownClones: {},
+    weaponDefs,
+    overrides: o,
+    library: lib,
+    equipped: eq,
+    checksum: undefined,
+    beforePostOf: () => undefined,
+  });
+  const editing: ReferenceEditing = {
+    units: gameUnits,
+    overrides,
+    updateOverrides: (update) => {
+      onWrite();
+      setOverrides(update);
+    },
+    draftRow: (key, columnId, value) => {
+      if (columnId !== "maxRange")
+        return rowOf(
+          key,
+          setReferenceValue(overrides, gameUnits, key, columnId, value),
+          library,
+          equipped,
+        );
+      const plan = planRangeChanges(
+        rangeCtx(overrides, library, equipped),
+        [key],
+        { kind: "set", value },
+        { kind: "none" },
+      );
+      return rowOf(key, plan.overrides, plan.library, plan.equipped);
+    },
+    applyBatch: () => {},
+    rangePlan: (keys, operation, rounding) =>
+      planRangeChanges(
+        rangeCtx(overrides, library, equipped),
+        keys,
+        operation,
+        rounding,
+      ),
+    applyRange: (keys, operation, rounding) => {
+      const plan = planRangeChanges(
+        rangeCtx(overrides, library, equipped),
+        keys,
+        operation,
+        rounding,
+      );
+      onWrite();
+      setOverrides(plan.overrides);
+      setLibrary(plan.library);
+      setEquipped(plan.equipped);
+    },
+  };
+  return (
+    <UnitReferenceView
+      rows={Object.keys(gameUnits).map((key) =>
+        rowOf(key, overrides, library, equipped),
+      )}
+      renderName={(r) => r.name}
+      unitHref={(r) => `/unit/${r.key}`}
+      editing={editing}
+    />
+  );
+}
+
+describe("UnitReferenceView editing (issue #3113)", () => {
   it("is read only without a project to write to", () => {
     renderView(
       <UnitReferenceView
@@ -367,7 +536,7 @@ describe("UnitReferenceView editing (issue #3113)", () => {
 
   it("edits a cell in place and moves derived columns while typing", () => {
     let writes = 0;
-    renderView(<Harness onWrite={() => writes++} />);
+    renderView(<EditingHarness onWrite={() => writes++} />);
     fireEvent.click(screen.getByLabelText(/^Edit Health for Tank/));
     const box = screen.getByLabelText("Health for Tank");
     fireEvent.change(box, { target: { value: "2000" } });
@@ -384,7 +553,7 @@ describe("UnitReferenceView editing (issue #3113)", () => {
 
   it("puts a cell back on Escape without writing", () => {
     let writes = 0;
-    renderView(<Harness onWrite={() => writes++} />);
+    renderView(<EditingHarness onWrite={() => writes++} />);
     fireEvent.click(screen.getByLabelText(/^Edit Health for Tank/));
     const box = screen.getByLabelText("Health for Tank");
     fireEvent.change(box, { target: { value: "2000" } });
@@ -397,7 +566,7 @@ describe("UnitReferenceView editing (issue #3113)", () => {
 
   it("raises the selection's health by 10% with a preview, as one write", () => {
     let writes = 0;
-    renderView(<Harness onWrite={() => writes++} />);
+    renderView(<EditingHarness onWrite={() => writes++} />);
     fireEvent.click(screen.getByLabelText("Select every unit shown"));
     fireEvent.click(screen.getByRole("button", { name: "Change values" }));
     fireEvent.change(screen.getByLabelText("Value"), {
@@ -421,7 +590,7 @@ describe("UnitReferenceView editing (issue #3113)", () => {
   });
 
   it("shows a raw cell's game value and the difference on hover", () => {
-    renderView(<Harness onWrite={() => {}} />);
+    renderView(<EditingHarness onWrite={() => {}} />);
     fireEvent.click(screen.getByLabelText(/^Edit Health for Tank/));
     fireEvent.change(screen.getByLabelText("Health for Tank"), {
       target: { value: "1200" },
@@ -438,58 +607,8 @@ describe("UnitReferenceView editing (issue #3113)", () => {
 });
 
 describe("UnitReferenceView game/project difference on a derived column (issue #3114)", () => {
-  // A.K.'s own laser, cut down to what `weaponStats` reads: raising its
-  // damage is the issue's own worked example, and DPS has nowhere to be
-  // written directly, so it can only ever get a game value from the
-  // baseline row rather than from `referenceCell`.
-  const gameUnits: Record<string, Record<string, unknown>> = {
-    ak: {
-      health: 1000,
-      metalCost: 200,
-      weapons: [{ name: "ak_laser" }],
-      weapondefs: {
-        laser: {
-          weaponType: "Cannon",
-          range: 300,
-          reloadTime: 1,
-          damage: { default: 50 },
-        },
-      },
-    },
-  };
-
-  function Harness() {
-    const [overrides] = useState<UnitOverrides>({
-      ak: { "weapondefs.laser.damage.default": 65 },
-    });
-    const rowOf = (key: string, o: UnitOverrides) =>
-      unitReferenceRow(key, "A.K.", resolvedDef(gameUnits[key], o[key]), {});
-    const editing: ReferenceEditing = {
-      units: gameUnits,
-      overrides,
-      updateOverrides: () => {},
-      draftRow: (key, columnId, value) =>
-        rowOf(
-          key,
-          setReferenceValue(overrides, gameUnits, key, columnId, value),
-        ),
-      applyBatch: () => {},
-      rangePlan: () => ({ rows: [], overrides, library: {}, equipped: {} }),
-      applyRange: () => {},
-    };
-    return (
-      <UnitReferenceView
-        rows={[rowOf("ak", overrides)]}
-        renderName={(r) => r.name}
-        unitHref={(r) => `/unit/${r.key}`}
-        baselineOf={(key) => unitReferenceRow(key, "A.K.", gameUnits[key], {})}
-        editing={editing}
-      />
-    );
-  }
-
   it("shows DPS's game value, the project's and the difference", () => {
-    renderView(<Harness />);
+    renderView(<DerivedHarness />);
     // Game DPS is 50 (damage 50 / reloadTime 1), the project's edit raises it
     // to 65, a rise of 15.
     expect(
@@ -500,7 +619,7 @@ describe("UnitReferenceView game/project difference on a derived column (issue #
   });
 
   it("leaves an unmoved derived column as plain text", () => {
-    renderView(<Harness />);
+    renderView(<DerivedHarness />);
     // Cost per HP (metalCost / health) is untouched by the weapon edit, so
     // there is no game value to compare against and no tooltip button.
     expect(screen.queryByLabelText(/^Cost per HP for A\.K\./)).toBeNull();
@@ -509,122 +628,9 @@ describe("UnitReferenceView game/project difference on a derived column (issue #
 });
 
 describe("UnitReferenceView editing Range (issue #3157)", () => {
-  // Tank carries its own laser. Commander still fires the game's shared
-  // `arm_dgun`, uncopied, so raising its range takes copying it into the
-  // project's library first, the same as the Weapons tab's "Give this unit
-  // its own copy".
-  const gameUnits: Record<string, Record<string, unknown>> = {
-    armtank: {
-      health: 1000,
-      metalCost: 200,
-      weapons: [{ name: "armtank_laser" }],
-      weapondefs: { laser: { weaponType: "Cannon", range: 300 } },
-    },
-    corcom: {
-      health: 3000,
-      metalCost: 1000,
-      weapons: [{ name: "arm_dgun" }],
-    },
-  };
-  const weaponDefs: Record<string, Record<string, unknown>> = {
-    arm_dgun: { weaponType: "Cannon", range: 500 },
-  };
-  const names: Record<string, string> = {
-    armtank: "Tank",
-    corcom: "Commander",
-  };
-
-  function Harness({ onWrite }: { onWrite: () => void }) {
-    const [overrides, setOverrides] = useState<UnitOverrides>({});
-    const [library, setLibrary] = useState<WeaponLibrary>({});
-    const [equipped, setEquipped] = useState<EquippedWeapons>({});
-    const rowOf = (
-      key: string,
-      o: UnitOverrides,
-      lib: WeaponLibrary,
-      eq: EquippedWeapons,
-    ) =>
-      unitReferenceRow(
-        key,
-        names[key],
-        resolvedDef(gameUnits[key], o[key]),
-        weaponDefs,
-        lib,
-        eq[key],
-      );
-    const rangeCtx = (
-      o: UnitOverrides,
-      lib: WeaponLibrary,
-      eq: EquippedWeapons,
-    ): RangeEditContext => ({
-      units: gameUnits,
-      ownClones: {},
-      weaponDefs,
-      overrides: o,
-      library: lib,
-      equipped: eq,
-      checksum: undefined,
-      beforePostOf: () => undefined,
-    });
-    const editing: ReferenceEditing = {
-      units: gameUnits,
-      overrides,
-      updateOverrides: (update) => {
-        onWrite();
-        setOverrides(update);
-      },
-      draftRow: (key, columnId, value) => {
-        if (columnId !== "maxRange")
-          return rowOf(
-            key,
-            setReferenceValue(overrides, gameUnits, key, columnId, value),
-            library,
-            equipped,
-          );
-        const plan = planRangeChanges(
-          rangeCtx(overrides, library, equipped),
-          [key],
-          { kind: "set", value },
-          { kind: "none" },
-        );
-        return rowOf(key, plan.overrides, plan.library, plan.equipped);
-      },
-      applyBatch: () => {},
-      rangePlan: (keys, operation, rounding) =>
-        planRangeChanges(
-          rangeCtx(overrides, library, equipped),
-          keys,
-          operation,
-          rounding,
-        ),
-      applyRange: (keys, operation, rounding) => {
-        const plan = planRangeChanges(
-          rangeCtx(overrides, library, equipped),
-          keys,
-          operation,
-          rounding,
-        );
-        onWrite();
-        setOverrides(plan.overrides);
-        setLibrary(plan.library);
-        setEquipped(plan.equipped);
-      },
-    };
-    return (
-      <UnitReferenceView
-        rows={Object.keys(gameUnits).map((key) =>
-          rowOf(key, overrides, library, equipped),
-        )}
-        renderName={(r) => r.name}
-        unitHref={(r) => `/unit/${r.key}`}
-        editing={editing}
-      />
-    );
-  }
-
   it("raises every selected unit's weapons by 10%, copying a shared one", () => {
     let writes = 0;
-    renderView(<Harness onWrite={() => writes++} />);
+    renderView(<RangeHarness onWrite={() => writes++} />);
     fireEvent.click(screen.getByLabelText("Select every unit shown"));
     fireEvent.click(screen.getByRole("button", { name: "Change values" }));
     fireEvent.click(screen.getByLabelText("Column"));
@@ -652,7 +658,7 @@ describe("UnitReferenceView editing Range (issue #3157)", () => {
 
   it("edits one unit's Range cell in place, as one write", () => {
     let writes = 0;
-    renderView(<Harness onWrite={() => writes++} />);
+    renderView(<RangeHarness onWrite={() => writes++} />);
     fireEvent.click(screen.getByLabelText(/^Edit Range for Tank/));
     const box = screen.getByLabelText("Range for Tank");
     fireEvent.change(box, { target: { value: "450" } });

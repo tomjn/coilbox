@@ -104,6 +104,42 @@ interface Bench {
   run: (fn: () => void) => void;
 }
 
+function Harness({
+  initial,
+  edit,
+  onRender,
+}: {
+  initial: LegoProject;
+  edit: () => void;
+  onRender: (
+    doc: LegoProject,
+    setProject: (change: (p: LegoProject) => LegoProject) => void,
+    session: SymmetrySession,
+  ) => void;
+}) {
+  const [doc, setDoc] = useState(initial);
+  const session = useSymmetry({
+    project: doc,
+    edit: (change) => {
+      edit();
+      setDoc((current) => change(current));
+    },
+  });
+  onRender(doc, (change) => setDoc((current) => change(current)), session);
+  return null;
+}
+
+function SessionOnly({
+  edit,
+  onSession,
+}: {
+  edit: () => void;
+  onSession: (session: SymmetrySession) => void;
+}) {
+  onSession(useSymmetry({ project: null, edit }));
+  return null;
+}
+
 function open(initial: LegoProject): Bench {
   const known = new Set(initial.pieces.map((piece) => piece.id));
   let session: SymmetrySession | null = null;
@@ -111,20 +147,17 @@ function open(initial: LegoProject): Bench {
   let setProject: (change: (p: LegoProject) => LegoProject) => void = () => {};
   const edit = vi.fn();
 
-  function Harness() {
-    const [doc, setDoc] = useState(initial);
-    project = doc;
-    setProject = (change) => setDoc((current) => change(current));
-    session = useSymmetry({
-      project: doc,
-      edit: (change) => {
-        edit();
-        setDoc((current) => change(current));
-      },
-    });
-    return null;
-  }
-  render(<Harness />);
+  render(
+    <Harness
+      initial={initial}
+      edit={edit}
+      onRender={(doc, set, current) => {
+        project = doc;
+        setProject = set;
+        session = current;
+      }}
+    />,
+  );
 
   const run = (fn: () => void) => {
     act(() => {
@@ -249,11 +282,14 @@ describe("giving a piece a twin", () => {
     // The builder renders before the stored unit arrives.
     let session: SymmetrySession | null = null;
     const edit = vi.fn();
-    function Harness() {
-      session = useSymmetry({ project: null, edit });
-      return null;
-    }
-    render(<Harness />);
+    render(
+      <SessionOnly
+        edit={edit}
+        onSession={(s) => {
+          session = s;
+        }}
+      />,
+    );
     act(() => {
       session?.setOn(true);
       session?.queueTwin("leg");

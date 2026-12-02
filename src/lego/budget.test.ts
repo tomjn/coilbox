@@ -98,7 +98,8 @@ describe("overBudgetLoadouts", () => {
       ...duplicateLoadout(chassis(), { newId }),
       budget: 200,
     };
-    const [a, b] = two.loadouts?.map((l) => l.id) as string[];
+    if (!two.loadouts) throw new Error("the unit has no loadouts");
+    const [a, b] = two.loadouts.map((l) => l.id);
     const cost = { [a]: 150, [b]: 260 };
     const over = overBudgetLoadouts(
       two,

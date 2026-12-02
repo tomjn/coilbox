@@ -254,6 +254,102 @@ function Harness({
   );
 }
 
+function Bare({ bare }: { bare: LoadedPack }) {
+  const view = useInventoryView(bare, modules);
+  return <InventoryFilters view={view} pack={bare} compounds={modules} />;
+}
+
+const filterRowModules = [
+  { ...module("leg"), category: "Leg" },
+  { ...module("turret"), category: "Turret" },
+  module("plain"),
+];
+
+function Filters({ showGameUnits = false }: { showGameUnits?: boolean }) {
+  const view = useInventoryView(pack, filterRowModules);
+  return (
+    <InventoryFilters
+      view={view}
+      pack={pack}
+      compounds={filterRowModules}
+      onLoadModuleFile={() => {}}
+      showGameUnits={showGameUnits}
+    />
+  );
+}
+
+function Grids({ page }: { page: boolean }) {
+  const view = useInventoryView(pack, modules);
+  return (
+    <InventoryGrids
+      view={view}
+      pack={pack}
+      compounds={modules}
+      scrollRoot={page ? createRef<HTMLElement>() : undefined}
+      onDeleteModule={vi.fn()}
+      onRenameModule={vi.fn()}
+      onCopyModule={vi.fn()}
+    />
+  );
+}
+
+const tinted = (id: string, shapeId: string, colourway: string) =>
+  ({
+    ...part(id),
+    shapeId,
+    category: colourway,
+    colourway,
+    bbox: { min: [0, 0, 0], max: [1, 1, 1] },
+  }) as unknown as LegoPartInfo;
+const parts = [
+  tinted("beam-grey", "beam", "grey"),
+  tinted("beam-tan", "beam", "tan"),
+  tinted("block-grey", "block", "grey"),
+  tinted("panel-mixed", "panel", "mixed"),
+];
+const tans = {
+  manifest: {
+    categories: [
+      { id: "tan", label: "Tan" },
+      { id: "grey", label: "Grey" },
+      { id: "mixed", label: "Mixed" },
+    ],
+    swatches: [{ id: "grey" }, { id: "tan" }],
+  },
+  library: { packs: [], atlases: [], dir: "", problems: [] },
+  parts,
+  byId: new Map(parts.map((p) => [p.id, p])),
+} as unknown as LoadedPack;
+
+function Drawer({
+  onSelectPart,
+  onSwitchPlacingPart,
+  placing,
+}: {
+  onSelectPart: (part: LegoPartInfo, alt: boolean) => void;
+  onSwitchPlacingPart?: (part: LegoPartInfo) => void;
+  /** The part the builder is placing. */
+  placing?: string;
+}) {
+  const view = useInventoryView(tans, modules);
+  return (
+    <>
+      <InventoryFilters view={view} pack={tans} compounds={modules} />
+      <InventoryGrids
+        view={view}
+        pack={tans}
+        compounds={modules}
+        onSelectPart={onSelectPart}
+        onSwitchPlacingPart={onSwitchPlacingPart}
+        selectedPartId={placing}
+        onDeleteModule={vi.fn()}
+        onRenameModule={vi.fn()}
+        onCopyModule={vi.fn()}
+      />
+    </>
+  );
+}
+
 const names = (grid: string) =>
   [...screen.getByLabelText(grid).querySelectorAll("li")].map((li) =>
     li.firstChild?.textContent?.trim(),
@@ -413,11 +509,7 @@ describe("shapes", () => {
       ...pack,
       manifest: { ...pack.manifest, swatches: [] },
     } as unknown as LoadedPack;
-    function Bare() {
-      const view = useInventoryView(bare, modules);
-      return <InventoryFilters view={view} pack={bare} compounds={modules} />;
-    }
-    render(<Bare />);
+    render(<Bare bare={bare} />);
     pickTab("Parts");
     expect(menuEntries()).not.toContain("Shapes");
   });
@@ -557,24 +649,6 @@ describe("favourites", () => {
  * nothing out, so this checks which controls are there and in what order.
  */
 describe("the filter row", () => {
-  function Filters({ showGameUnits = false }: { showGameUnits?: boolean }) {
-    const view = useInventoryView(pack, known);
-    return (
-      <InventoryFilters
-        view={view}
-        pack={pack}
-        compounds={known}
-        onLoadModuleFile={() => {}}
-        showGameUnits={showGameUnits}
-      />
-    );
-  }
-  const known = [
-    { ...module("leg"), category: "Leg" },
-    { ...module("turret"), category: "Turret" },
-    module("plain"),
-  ];
-
   /** Each control's name, in the order the row has them. */
   function controls(container: HTMLElement) {
     const row = container.firstElementChild as HTMLElement;
@@ -787,21 +861,6 @@ describe("the Recent and Favourites toggle", () => {
  * scroller in the grid.
  */
 describe("one scroll for the page", () => {
-  function Grids({ page }: { page: boolean }) {
-    const view = useInventoryView(pack, modules);
-    return (
-      <InventoryGrids
-        view={view}
-        pack={pack}
-        compounds={modules}
-        scrollRoot={page ? createRef<HTMLElement>() : undefined}
-        onDeleteModule={vi.fn()}
-        onRenameModule={vi.fn()}
-        onCopyModule={vi.fn()}
-      />
-    );
-  }
-
   function openDetail() {
     fireEvent.click(screen.getByRole("button", { name: "pick beam" }));
   }
@@ -895,65 +954,8 @@ describe("the detail panel", () => {
 
 /** One tile per shape in the chosen colourway (#4540). */
 describe("a colourway", () => {
-  const tinted = (id: string, shapeId: string, colourway: string) =>
-    ({
-      ...part(id),
-      shapeId,
-      category: colourway,
-      colourway,
-      bbox: { min: [0, 0, 0], max: [1, 1, 1] },
-    }) as unknown as LegoPartInfo;
-  const parts = [
-    tinted("beam-grey", "beam", "grey"),
-    tinted("beam-tan", "beam", "tan"),
-    tinted("block-grey", "block", "grey"),
-    tinted("panel-mixed", "panel", "mixed"),
-  ];
-  const tans = {
-    manifest: {
-      categories: [
-        { id: "tan", label: "Tan" },
-        { id: "grey", label: "Grey" },
-        { id: "mixed", label: "Mixed" },
-      ],
-      swatches: [{ id: "grey" }, { id: "tan" }],
-    },
-    library: { packs: [], atlases: [], dir: "", problems: [] },
-    parts,
-    byId: new Map(parts.map((p) => [p.id, p])),
-  } as unknown as LoadedPack;
-
   const headings = () =>
     screen.getAllByRole("heading").map((heading) => heading.textContent);
-
-  function Drawer({
-    onSelectPart,
-    onSwitchPlacingPart,
-    placing,
-  }: {
-    onSelectPart: (part: LegoPartInfo, alt: boolean) => void;
-    onSwitchPlacingPart?: (part: LegoPartInfo) => void;
-    /** The part the builder is placing. */
-    placing?: string;
-  }) {
-    const view = useInventoryView(tans, modules);
-    return (
-      <>
-        <InventoryFilters view={view} pack={tans} compounds={modules} />
-        <InventoryGrids
-          view={view}
-          pack={tans}
-          compounds={modules}
-          onSelectPart={onSelectPart}
-          onSwitchPlacingPart={onSwitchPlacingPart}
-          selectedPartId={placing}
-          onDeleteModule={vi.fn()}
-          onRenameModule={vi.fn()}
-          onCopyModule={vi.fn()}
-        />
-      </>
-    );
-  }
 
   it("lists every part, a shape's colourways together, under All categories", () => {
     render(<Drawer onSelectPart={vi.fn()} />);

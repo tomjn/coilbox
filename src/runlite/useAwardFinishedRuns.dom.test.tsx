@@ -86,24 +86,28 @@ function written(): RogueliteMeta[] {
 }
 
 /** Fresh modules per test, since the stores live at module level. */
+let runs: typeof import("./runs");
+let award: typeof import("./useAwardFinishedRuns");
+let saveRun: (id: string, run: RogueliteRun) => Promise<void> = async () => {};
+
+function Page({ id }: { id: string }) {
+  const { run: r, loading } = runs.useRun(id);
+  award.useAwardFinishedRuns(r ? { [id]: r } : {}, loading);
+  return null;
+}
+
+function List() {
+  const api = runs.useRuns();
+  saveRun = api.saveRun;
+  award.useAwardFinishedRuns(api.runs, api.loading);
+  return null;
+}
+
 async function load() {
   vi.resetModules();
-  const runs = await import("./runs");
-  const award = await import("./useAwardFinishedRuns");
-  let saveRun: (id: string, run: RogueliteRun) => Promise<void> =
-    async () => {};
-
-  function Page({ id }: { id: string }) {
-    const { run: r, loading } = runs.useRun(id);
-    award.useAwardFinishedRuns(r ? { [id]: r } : {}, loading);
-    return null;
-  }
-  function List() {
-    const api = runs.useRuns();
-    saveRun = api.saveRun;
-    award.useAwardFinishedRuns(api.runs, api.loading);
-    return null;
-  }
+  runs = await import("./runs");
+  award = await import("./useAwardFinishedRuns");
+  saveRun = async () => {};
   return {
     Page,
     List,

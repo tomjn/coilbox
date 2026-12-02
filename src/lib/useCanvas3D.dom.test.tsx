@@ -169,6 +169,27 @@ function Empty() {
   return <div ref={hostRef} />;
 }
 
+/** A view that leaves settings on its renderer and hands the renderer out. */
+function Dirty({
+  onHanded,
+}: {
+  onHanded: (renderer: THREE.WebGLRenderer) => void;
+}) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  useCanvas3D(
+    hostRef,
+    ({ renderer }) => {
+      onHanded(renderer);
+      renderer.localClippingEnabled = true;
+      renderer.clippingPlanes = [{} as THREE.Plane];
+      renderer.setScissorTest(true);
+      return { render: () => {}, resize: () => {}, dispose: () => {} };
+    },
+    [],
+  );
+  return <div ref={hostRef} />;
+}
+
 describe("useCanvas3D", () => {
   it("draws nothing once the canvas is gone", () => {
     const view = render(<Harness />);
@@ -201,22 +222,13 @@ describe("useCanvas3D", () => {
 
   it("hands the next view a renderer with the last view's settings undone", () => {
     let handed: THREE.WebGLRenderer | undefined;
-    function Dirty() {
-      const hostRef = useRef<HTMLDivElement | null>(null);
-      useCanvas3D(
-        hostRef,
-        ({ renderer }) => {
+    render(
+      <Dirty
+        onHanded={(renderer) => {
           handed = renderer;
-          renderer.localClippingEnabled = true;
-          renderer.clippingPlanes = [{} as THREE.Plane];
-          renderer.setScissorTest(true);
-          return { render: () => {}, resize: () => {}, dispose: () => {} };
-        },
-        [],
-      );
-      return <div ref={hostRef} />;
-    }
-    render(<Dirty />).unmount();
+        }}
+      />,
+    ).unmount();
     const dirty = handed as unknown as { stateResets: number };
     const resetsBefore = dirty.stateResets;
     render(<Harness />);

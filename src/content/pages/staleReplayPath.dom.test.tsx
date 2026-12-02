@@ -182,6 +182,12 @@ function list(path: string, info: DemoInfo) {
   );
 }
 
+// The timeline dock reads the same lines, through the same hook.
+function Dock({ path }: { path: string }) {
+  useReplayChat(path);
+  return null;
+}
+
 describe("ReplayEventList chat", () => {
   const chat = (text: string) => ({
     incomplete: false,
@@ -220,14 +226,10 @@ describe("ReplayEventList chat", () => {
   it("reads the chat once for the page, not once per surface", async () => {
     bindings.contentDemoChat.mockResolvedValue(chat("gg"));
     // The timeline dock reads the same lines, through the same hook.
-    function Dock() {
-      useReplayChat(a);
-      return null;
-    }
     render(
       <>
         {list(a, noAnalysis)}
-        <Dock />
+        <Dock path={a} />
       </>,
     );
     await screen.findByText("gg", { exact: false });

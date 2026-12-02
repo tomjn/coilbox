@@ -247,7 +247,7 @@ function restCalls(block: Block, blending: boolean): MoveCall[] | null {
   for (const line of block.body.slice(1)) {
     const guarded = blending ? OWNER_LINE.exec(line) : null;
     const call = readCall(guarded ? guarded[1] : line, blending);
-    if (!call || call.value !== 0) return null;
+    if (call?.value !== 0) return null;
     calls.push(call);
   }
   return calls;
