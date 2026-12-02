@@ -100,6 +100,7 @@ import {
   effectiveTeams,
   initialParticipants,
   makeAiParticipant,
+  nameNumberedAis,
   type Participant,
   RANDOM_SIDE,
   resolveRandomSides,
@@ -439,6 +440,14 @@ export default function SkirmishPage() {
       return changed ? next : ps;
     });
   }, [lastAi, ais, aisReady]);
+
+  // Name each bot after its AI once it has one, so the game shows "BARb" over
+  // its commander rather than "AI 3". Covers drafts and presets saved with
+  // numbered names and a slot the pass above has just filled.
+  useEffect(() => {
+    const named = nameNumberedAis(participants);
+    if (named !== participants) setParticipants(named);
+  }, [participants]);
 
   // Reconcile every AI slot against the selected game's actual AI list (#501).
   // Presets and drafts are reused across games and versions, so switching the

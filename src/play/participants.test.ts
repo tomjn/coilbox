@@ -3,11 +3,14 @@ import { isBlackHex } from "@/lib/teamColor";
 import type { BattleConfig } from "./bindings";
 import {
   aiByline,
+  aiName,
+  aiPatch,
   applyRestrictions,
   effectiveTeams,
   initialParticipants,
   latestAiVersions,
   makeAiParticipant,
+  nameNumberedAis,
   PALETTE,
   type Participant,
   RANDOM_SIDE,
@@ -80,6 +83,76 @@ describe("makeAiParticipant default side", () => {
   it("honours an explicit side when given one", () => {
     const p = makeAiParticipant(initialParticipants(), "Armada");
     expect(p.side).toBe("Armada");
+  });
+});
+
+describe("AI names", () => {
+  const barb = { kind: "native" as const, shortName: "BARb" };
+  const simple = { kind: "lua" as const, shortName: "Simple AI" };
+  const named = (id: string, name: string, a?: Participant["ai"]) => ({
+    ...ai(id, [0, 0, 1]),
+    name,
+    ai: a,
+  });
+
+  it("names a new bot after its AI, numbering repeats", () => {
+    let ps = [you([1, 0, 0])];
+    for (let i = 0; i < 3; i++) ps = [...ps, makeAiParticipant(ps, "", barb)];
+    expect(ps.slice(1).map((p) => p.name)).toEqual([
+      "BARb",
+      "BARb 2",
+      "BARb 3",
+    ]);
+  });
+
+  it("keeps the spaces in the AI's short name", () => {
+    expect(aiName(simple, [])).toBe("Simple AI");
+  });
+
+  it("gives a bot with no AI yet the lowest free number, not a count", () => {
+    const ps = [you([1, 0, 0]), named("b", "AI 2"), named("c", "AI 3")];
+    expect(makeAiParticipant(ps).name).toBe("AI 1");
+    expect(makeAiParticipant([...ps, named("d", "AI 1")]).name).toBe("AI 4");
+  });
+
+  it("renames a bot after the AI it is switched to", () => {
+    const p = named("b", "BARb", barb);
+    expect(aiPatch(p, simple, [p]).name).toBe("Simple AI");
+  });
+
+  it("keeps a name that came from a preset when the AI changes", () => {
+    const p = named("b", "Raptor Queen", barb);
+    expect(aiPatch(p, simple, [p]).name).toBe("Raptor Queen");
+  });
+
+  it("does not take a name another bot already has", () => {
+    const ps = [named("a", "Simple AI", simple), named("b", "BARb 2", barb)];
+    expect(aiPatch(ps[1], simple, ps).name).toBe("Simple AI 2");
+  });
+
+  it("renames a bot numbered as a multiplayer room numbers them", () => {
+    const p = named("b", "BARb1", barb);
+    expect(aiPatch(p, simple, [p]).name).toBe("Simple AI");
+  });
+
+  it("renames numbered bots that have an AI, each to a free name", () => {
+    const ps = [
+      you([1, 0, 0]),
+      named("a", "AI 1", barb),
+      named("b", "AI 2", barb),
+      named("c", "AI 3"),
+    ];
+    expect(nameNumberedAis(ps).map((p) => p.name)).toEqual([
+      "You",
+      "BARb",
+      "BARb 2",
+      "AI 3",
+    ]);
+  });
+
+  it("returns the same roster when no bot needs a new name", () => {
+    const ps = [you([1, 0, 0]), named("a", "BARb", barb)];
+    expect(nameNumberedAis(ps)).toBe(ps);
   });
 });
 

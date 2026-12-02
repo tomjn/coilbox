@@ -42,6 +42,21 @@ describe("reconcileParticipantAis", () => {
     expect(res.participants).toBe(parts);
   });
 
+  it("renames bots named after a remapped AI, each to a free name", () => {
+    const dai = { kind: "lua" as const, shortName: "DAI" };
+    const parts = [
+      you(),
+      { ...bot("a", dai), name: "DAI" },
+      { ...bot("b", dai), name: "DAI 2" },
+    ];
+    const res = reconcileParticipantAis(parts, GAME_AIS, true);
+    const to = res.participants[1].ai?.shortName ?? "";
+    expect(res.participants.slice(1).map((p) => p.name)).toEqual([
+      to,
+      `${to} 2`,
+    ]);
+  });
+
   it("remaps an unavailable AI and reports the substitution", () => {
     const parts = [you(), bot("a", { kind: "native", shortName: "DAI" })];
     const res = reconcileParticipantAis(parts, GAME_AIS, true);
