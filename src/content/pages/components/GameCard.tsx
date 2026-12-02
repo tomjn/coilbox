@@ -15,15 +15,12 @@ import { useTrustedHubUrl } from "@/hub/config";
 import { hubIconUrl } from "@/hub/gameIcons";
 import { generatedGameNote } from "@/lib/generatedGames";
 import { versionLabel } from "@/lib/utils";
-import {
-  useBrandingEntry,
-  useBrandingImage,
-  useCachedImage,
-} from "../../branding";
+import { useBrandingEntry, useBrandingImageState } from "../../branding";
 import { isSdd } from "../../format";
 import { missingDependencyNotes } from "../../gameDependencies";
 import type { LibraryGame } from "../../library";
 import { sourceKinds } from "../../libraryGames";
+import { CardRenders, cardRenderUrls } from "./CardRenders";
 import { GameCardShell } from "./GameCardShell";
 
 const BADGE_TONES = {
@@ -90,7 +87,8 @@ const RAISED = "pointer-events-auto relative z-10";
  * A card on the Games grid for one library record: the art, the title, the
  * installed version or the source kinds, a state badge, and the action the
  * state calls for. Art is the hub's card, then the hub's banner, then the
- * branding banner, then the game's own loading screen.
+ * branding banner, then the game's own loading screen, then the unit renders
+ * the hub draws for a game with no art.
  *
  * An installed card links to the game's detail page through a stretched
  * overlay, with the buttons raised above it so a `<button>` never sits inside
@@ -136,17 +134,23 @@ export function GameCard({
   const { t } = useLingui();
   const installed = game.installed[0];
   const brand = useBrandingEntry(installed);
-  const brandBanner = useBrandingImage(brand?.banner, true);
+  const brandBanner = useBrandingImageState(brand?.banner, true);
   const hubUrl = useTrustedHubUrl();
   const cardUrl = hubUrl
     ? hubIconUrl(game.hub?.card, hubUrl, assetCdnBase())
     : null;
-  const hubCard = useCachedImage(cardUrl ? [cardUrl] : undefined);
+  const hubCard = useBrandingImageState(cardUrl ? [cardUrl] : undefined);
   const bannerUrl = hubUrl
     ? hubIconUrl(game.hub?.banner, hubUrl, assetCdnBase())
     : null;
-  const hubBanner = useCachedImage(bannerUrl ? [bannerUrl] : undefined);
-  const art = hubCard ?? hubBanner ?? brandBanner ?? headerUrl;
+  const hubBanner = useBrandingImageState(bannerUrl ? [bannerUrl] : undefined);
+  const art = hubCard.src ?? hubBanner.src ?? brandBanner.src ?? headerUrl;
+  // The renders wait for every picture above them to settle, so a card whose
+  // banner is still loading never shows them first.
+  const settled =
+    !loading && !hubCard.loading && !hubBanner.loading && !brandBanner.loading;
+  const renderUrls =
+    !art && settled ? cardRenderUrls(game.hub?.card_renders, hubUrl) : [];
   const title = brand?.title ?? game.title;
   const { state } = game;
   const running = state === "downloading" || state === "queued";
@@ -225,6 +229,9 @@ export function GameCard({
       name={installed?.name ?? game.title}
       title={title}
       artUrl={art}
+      art={
+        renderUrls.length > 0 ? <CardRenders urls={renderUrls} /> : undefined
+      }
       alt={t`${title} art`}
       sdd={installed ? isSdd(installed.primaryArchive) : false}
       generated={
