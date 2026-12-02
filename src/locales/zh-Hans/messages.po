@@ -10784,12 +10784,18 @@ msgstr ""
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Add"
 msgstr "添加"
+
+#. placeholder {0}: hub.name
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Add {0}"
+msgstr ""
 
 #: src/multiplayer/pages/ChatPage.tsx
 #, fuzzy
@@ -21046,6 +21052,10 @@ msgstr "已断开连接：{disconnectError}"
 msgid "Disconnected: {error}"
 msgstr "已断开连接：{error}"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Discover servers"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Disguised as"
@@ -25516,6 +25526,10 @@ msgstr "游戏通常会附带自己的配乐。Coilbox 可以在大厅中播放�
 msgid "games or maps"
 msgstr "游戏或地图"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Games: {games}"
+msgstr ""
+
 #: src/lego/bodyPlans.ts
 #, fuzzy
 msgid "Gap between leg pairs"
@@ -27200,6 +27214,7 @@ msgstr "中心"
 msgid "Hub on ends"
 msgstr "两端带轮毂"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Hub page"
 msgstr ""
@@ -37499,6 +37514,11 @@ msgstr "打开"
 #, fuzzy
 msgid "Open .cob…"
 msgstr "打开 .cob…"
+
+#. placeholder {0}: hub.name
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Open {0} on the hub"
+msgstr ""
 
 #: src/multiplayer/battles/BattleRow.tsx
 #, fuzzy

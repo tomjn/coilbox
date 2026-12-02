@@ -8803,10 +8803,16 @@ msgstr ""
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 msgid "Add"
+msgstr ""
+
+#. placeholder {0}: hub.name
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Add {0}"
 msgstr ""
 
 #: src/multiplayer/pages/ChatPage.tsx
@@ -17205,6 +17211,10 @@ msgstr ""
 msgid "Disconnected: {error}"
 msgstr ""
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Discover servers"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Disguised as"
 msgstr ""
@@ -20869,6 +20879,10 @@ msgstr ""
 msgid "games or maps"
 msgstr ""
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Games: {games}"
+msgstr ""
+
 #: src/lego/bodyPlans.ts
 msgid "Gap between leg pairs"
 msgstr ""
@@ -22236,6 +22250,7 @@ msgstr ""
 msgid "Hub on ends"
 msgstr ""
 
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Hub page"
 msgstr ""
@@ -30638,6 +30653,11 @@ msgstr ""
 
 #: src/animation/pages/CobPage.tsx
 msgid "Open .cob…"
+msgstr ""
+
+#. placeholder {0}: hub.name
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Open {0} on the hub"
 msgstr ""
 
 #: src/multiplayer/battles/BattleRow.tsx

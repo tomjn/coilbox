@@ -10784,12 +10784,18 @@ msgstr ""
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Add"
 msgstr "Ajouter"
+
+#. placeholder {0}: hub.name
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Add {0}"
+msgstr ""
 
 #: src/multiplayer/pages/ChatPage.tsx
 #, fuzzy
@@ -21046,6 +21052,10 @@ msgstr "Déconnecté : {disconnectError}"
 msgid "Disconnected: {error}"
 msgstr "Déconnecté : {error}"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Discover servers"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Disguised as"
@@ -25516,6 +25526,10 @@ msgstr "Les jeux fournissent souvent leur propre bande-son. Coilbox peut la joue
 msgid "games or maps"
 msgstr "jeux ou cartes"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Games: {games}"
+msgstr ""
+
 #: src/lego/bodyPlans.ts
 #, fuzzy
 msgid "Gap between leg pairs"
@@ -27200,6 +27214,7 @@ msgstr "Hub"
 msgid "Hub on ends"
 msgstr "Moyeu aux extrémités"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Hub page"
 msgstr ""
@@ -37499,6 +37514,11 @@ msgstr "Ouvrir"
 #, fuzzy
 msgid "Open .cob…"
 msgstr "Ouvrir un .cob…"
+
+#. placeholder {0}: hub.name
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Open {0} on the hub"
+msgstr ""
 
 #: src/multiplayer/battles/BattleRow.tsx
 #, fuzzy

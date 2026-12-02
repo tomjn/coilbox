@@ -8804,11 +8804,17 @@ msgstr "Adaptive"
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 msgid "Add"
 msgstr "Add"
+
+#. placeholder {0}: hub.name
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Add {0}"
+msgstr "Add {0}"
 
 #: src/multiplayer/pages/ChatPage.tsx
 msgid "Add {dmPeer} to friends"
@@ -17206,6 +17212,10 @@ msgstr "Disconnected: {disconnectError}"
 msgid "Disconnected: {error}"
 msgstr "Disconnected: {error}"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Discover servers"
+msgstr "Discover servers"
+
 #: src/content/unitFieldNotes.ts
 msgid "Disguised as"
 msgstr "Disguised as"
@@ -20870,6 +20880,10 @@ msgstr "Games often ship their own soundtrack. Coilbox can play it in the lobby,
 msgid "games or maps"
 msgstr "games or maps"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Games: {games}"
+msgstr "Games: {games}"
+
 #: src/lego/bodyPlans.ts
 msgid "Gap between leg pairs"
 msgstr "Gap between leg pairs"
@@ -22237,6 +22251,7 @@ msgstr "Hub"
 msgid "Hub on ends"
 msgstr "Hub on ends"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Hub page"
 msgstr "Hub page"
@@ -30640,6 +30655,11 @@ msgstr "Open"
 #: src/animation/pages/CobPage.tsx
 msgid "Open .cob…"
 msgstr "Open .cob…"
+
+#. placeholder {0}: hub.name
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Open {0} on the hub"
+msgstr "Open {0} on the hub"
 
 #: src/multiplayer/battles/BattleRow.tsx
 msgid "Open {battleTitle}"

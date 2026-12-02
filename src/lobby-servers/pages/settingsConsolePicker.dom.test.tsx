@@ -15,6 +15,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 // over the network.
 vi.mock("../../hub/lobbyServers", () => ({
   refreshHubLobbyServers: vi.fn(),
+  useHubLobbyServers: () => null,
   useLobbyServerLook: () => (server: { name: string } | undefined) =>
     server ? { name: server.name, iconUrl: null } : null,
 }));

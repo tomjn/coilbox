@@ -10785,12 +10785,18 @@ msgstr ""
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Add"
 msgstr "Lägg till"
+
+#. placeholder {0}: hub.name
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Add {0}"
+msgstr ""
 
 #: src/multiplayer/pages/ChatPage.tsx
 #, fuzzy
@@ -21050,6 +21056,10 @@ msgstr "Frånkopplad: {disconnectError}"
 msgid "Disconnected: {error}"
 msgstr "Frånkopplad: {error}"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Discover servers"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Disguised as"
@@ -25524,6 +25534,10 @@ msgstr "Spel har ofta med ett eget soundtrack. Coilbox kan spela det i lobbyn, �
 msgid "games or maps"
 msgstr "spel eller kartor"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Games: {games}"
+msgstr ""
+
 #: src/lego/bodyPlans.ts
 #, fuzzy
 msgid "Gap between leg pairs"
@@ -27208,6 +27222,7 @@ msgstr "Hubb"
 msgid "Hub on ends"
 msgstr "Nav i ändarna"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Hub page"
 msgstr ""
@@ -37513,6 +37528,11 @@ msgstr "Öppna"
 #, fuzzy
 msgid "Open .cob…"
 msgstr "Öppna .cob…"
+
+#. placeholder {0}: hub.name
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Open {0} on the hub"
+msgstr ""
 
 #: src/multiplayer/battles/BattleRow.tsx
 #, fuzzy
