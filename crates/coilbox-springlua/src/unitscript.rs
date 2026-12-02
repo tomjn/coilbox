@@ -28,9 +28,9 @@ use std::cell::{Cell, RefCell};
 use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
 
+use mlua::thread::ThreadStatus;
 use mlua::{
-    FromLuaMulti, Function, Lua, LuaOptions, LuaSerdeExt, MultiValue, StdLib, Table, Thread,
-    ThreadStatus, Value,
+    FromLuaMulti, Function, Lua, LuaOptions, LuaSerdeExt, MultiValue, StdLib, Table, Thread, Value,
 };
 use serde::Serialize;
 
@@ -1417,7 +1417,7 @@ fn sandbox(
             .every_nth_instruction(HOOK_EVERY)
             .every_line(),
         move |_lua, debug| {
-            if debug.event() == mlua::DebugEvent::Line {
+            if debug.event() == mlua::debug::DebugEvent::Line {
                 if debug.source().source.as_deref() == Some(main_chunk_name.as_str()) {
                     if let Some(line) = debug.current_line() {
                         seen.borrow_mut().insert(line as u32);
