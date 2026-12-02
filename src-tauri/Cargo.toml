@@ -10,7 +10,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
-picoframe-core = "0.0.4"
+picoframe-core = "0.6.0"
 coilbox-portable = { path = "../crates/coilbox-portable" }
 coilbox-proc = { path = "../crates/coilbox-proc" }
 coilbox-webview2 = { path = "../crates/coilbox-webview2" }
@@ -47,7 +47,8 @@ serde = { workspace = true }
 # runs, so it fetches and checks a signed zip itself (see src/portable_update.rs).
 # minisign-verify and base64 are the same pair the updater plugin verifies its own
 # artifacts with, and both are already in the tree through it.
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+reqwest = { workspace = true }
+coilbox-http = { path = "../crates/coilbox-http" }
 minisign-verify = "0.3"
 base64 = { workspace = true }
 zip = { workspace = true }

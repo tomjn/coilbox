@@ -166,7 +166,7 @@ mod tests {
             let state = query.get("state").cloned().unwrap();
             let target = format!("{redirect}?{}", reply(&state));
             tokio::spawn(async move {
-                let _ = reqwest::get(&target).await;
+                let _ = coilbox_http::client().unwrap().get(&target).send().await;
             });
             Ok(())
         }

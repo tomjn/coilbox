@@ -15,13 +15,14 @@ tauri-plugin = { version = "2", features = ["build"] }
 tauri = { version = "2" }
 serde = { workspace = true }
 serde_json = { workspace = true }
-picoframe-core = "0.0.4"
+picoframe-core = "0.6.0"
 coilbox-proc = { path = "../coilbox-proc" }
 coilbox-portable = { path = "../coilbox-portable" }
 coilbox-ui-error = { path = "../coilbox-ui-error" }
 # Rapid-repo browsing: fetch gzipped index files over HTTPS and inflate them.
-# rustls-tls avoids an OpenSSL build dependency across platforms.
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+# Clients come from coilbox-http.
+reqwest = { workspace = true }
+coilbox-http = { path = "../coilbox-http" }
 flate2 = "1"
 # Extract Recoil engine release archives (.7z). Same crate the mapconv plugin uses.
 sevenz-rust2 = { workspace = true }

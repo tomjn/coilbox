@@ -26,7 +26,7 @@ tauri = { version = "2", features = ["test"] }
 tauri = { version = "2" }
 serde = { workspace = true }
 serde_json = { workspace = true }
-picoframe-core = "0.0.4"
+picoframe-core = "0.6.0"
 coilbox-lobby-protocol = { path = "../coilbox-lobby-protocol" }
 tokio = { version = "1", features = ["net", "io-util", "sync", "rt", "macros", "time"] }
 # Address reuse and the multicast options, which std's UdpSocket does not expose.

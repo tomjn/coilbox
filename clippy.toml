@@ -1,0 +1,5 @@
+disallowed-methods = [
+  { path = "reqwest::Client::builder", reason = "use coilbox_http::builder(), which gives the client its ring TLS config" },
+  { path = "reqwest::Client::new", reason = "use coilbox_http::client(), which gives the client its ring TLS config" },
+  { path = "reqwest::get", reason = "use coilbox_http::client(), which gives the client its ring TLS config" },
+]

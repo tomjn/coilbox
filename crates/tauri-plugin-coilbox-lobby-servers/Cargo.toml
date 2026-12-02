@@ -15,5 +15,5 @@ tauri-plugin = { version = "2", features = ["build"] }
 tauri = { version = "2" }
 serde = { workspace = true }
 serde_json = { workspace = true }
-picoframe-core = "0.0.4"
+picoframe-core = "0.6.0"
 keyring = "4"

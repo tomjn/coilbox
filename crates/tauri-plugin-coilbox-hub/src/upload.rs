@@ -807,7 +807,7 @@ pub(crate) async fn run(
             .count(),
     );
 
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(UPLOAD_TIMEOUT)
         .build()
@@ -2476,7 +2476,8 @@ mod tests {
                 .mime_str("image/webp")
                 .unwrap(),
         );
-        let response = reqwest::Client::new()
+        let response = coilbox_http::client()
+            .unwrap()
             .post(&url)
             .multipart(form)
             .send()

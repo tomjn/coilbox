@@ -1271,7 +1271,8 @@ mod tests {
             ),
         ] {
             let url = api_url("http://localhost:3000", path, "Asking").unwrap();
-            let response = reqwest::Client::new()
+            let response = coilbox_http::client()
+                .unwrap()
                 .post(&url)
                 .header(reqwest::header::CONTENT_TYPE, "application/json")
                 .body(body.to_string())

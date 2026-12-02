@@ -10,9 +10,9 @@ license = "MIT"
 # note on SERVICE in account.rs says why its lobby name is reused here.
 tauri-plugin-coilbox-lobby-servers = { path = "../tauri-plugin-coilbox-lobby-servers" }
 serde_json = { workspace = true }
-# rustls-tls keeps OpenSSL out of the build, the same reason the downloads plugin
-# picks it.
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+# Clients come from coilbox-http. `form` is the token request's body shape.
+reqwest = { workspace = true, features = ["form"] }
+coilbox-http = { path = "../coilbox-http" }
 url = "2"
 sha2 = { workspace = true }
 base64 = { workspace = true }

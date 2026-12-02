@@ -217,7 +217,7 @@ fn extension_for(content_type: &str) -> &'static str {
 /// Fetch the catalog JSON text over HTTP, giving up after `CATALOG_FETCH_TIMEOUT`.
 /// Errors carry the reqwest message.
 pub(crate) async fn fetch_catalog_text(url: &str) -> Result<String, String> {
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .timeout(CATALOG_FETCH_TIMEOUT)
         .build()
         .map_err(|e| e.to_string())?;
@@ -469,7 +469,7 @@ fn outcome_for_status(status: reqwest::StatusCode) -> Fetched {
 /// JPEG-encoded (for opaque photographic art). Bytes that can't be decoded
 /// (SVG/WebP) pass through raw.
 async fn fetch_image(url: &str, reencode: bool) -> Fetched {
-    let client = match reqwest::Client::builder()
+    let client = match coilbox_http::builder()
         .connect_timeout(IMAGE_CONNECT_TIMEOUT)
         .read_timeout(IMAGE_READ_TIMEOUT)
         .build()

@@ -3,6 +3,7 @@ resolver = "2"
 members = [
   "src-tauri",
   "crates/coilbox-portable",
+  "crates/coilbox-http",
   "crates/coilbox-proc",
   "crates/coilbox-webview2",
   "crates/coilbox-s3o",
@@ -103,6 +104,10 @@ base64 = "0.23"
 # The .sdz/.zip reader content, mapconv and scenario all use, pinned once
 # instead of three times.
 zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
+
+# The HTTP client every crate builds through coilbox-http. No crypto provider
+# here: coilbox-http hands each client a ring config with the webpki roots.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
 
 # The .sd7/7z reader downloads, mapconv and scenario all use, pinned once
 # instead of three times.

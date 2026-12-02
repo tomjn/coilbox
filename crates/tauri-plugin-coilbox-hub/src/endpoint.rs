@@ -156,7 +156,7 @@ async fn post_json(
 /// A client with both deadlines set. One per call rather than one per request,
 /// so a run that makes several reuses the connection.
 pub fn json_client() -> Result<reqwest::Client, String> {
-    reqwest::Client::builder()
+    coilbox_http::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(REQUEST_TIMEOUT)
         .build()
@@ -261,7 +261,8 @@ mod tests {
                 });
             }
         });
-        let response = reqwest::Client::new()
+        let response = coilbox_http::client()
+            .unwrap()
             .get(format!("http://127.0.0.1:{port}/"))
             .send()
             .await

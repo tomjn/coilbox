@@ -159,7 +159,10 @@ fn updater_pubkey<R: Runtime>(app: &AppHandle<R>) -> Result<String, String> {
 /// Held in memory rather than streamed to disk because the signature covers the
 /// whole file: nothing should reach the filesystem before it has been checked.
 async fn download<R: Runtime>(app: &AppHandle<R>, url: &str) -> Result<Vec<u8>, String> {
-    let mut response = reqwest::get(url)
+    let mut response = coilbox_http::client()
+        .map_err(|e| format!("could not fetch the update: {e}"))?
+        .get(url)
+        .send()
         .await
         .map_err(|e| format!("could not fetch the update: {e}"))?
         .error_for_status()

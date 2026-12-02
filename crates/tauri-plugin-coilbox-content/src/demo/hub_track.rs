@@ -89,7 +89,7 @@ fn offer(tracks: Vec<Listed>) -> Option<Offer> {
 }
 
 fn client() -> Result<reqwest::Client, String> {
-    reqwest::Client::builder()
+    coilbox_http::builder()
         .user_agent("coilbox")
         .connect_timeout(CONNECT_TIMEOUT)
         .read_timeout(IDLE_TIMEOUT)

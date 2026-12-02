@@ -70,7 +70,7 @@ fn address_asked(url: &str) -> String {
         .local_addr()
         .unwrap()
         .port();
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .proxy(reqwest::Proxy::all(format!("http://127.0.0.1:{port}")).unwrap())
         .build()
         .unwrap();

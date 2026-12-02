@@ -98,7 +98,7 @@ pub(crate) async fn post(
     body: &impl Serialize,
 ) -> Result<Answer, String> {
     let body = serde_json::to_string(body).map_err(|e| e.to_string())?;
-    let client = reqwest::Client::builder()
+    let client = coilbox_http::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(PUBLISH_TIMEOUT)
         .build()
@@ -210,7 +210,8 @@ mod tests {
     #[ignore = "reaches the live hub, so it cannot run in CI"]
     async fn live_publish_needs_a_token() {
         let url = publish_url("https://hub.coilbox.org").unwrap();
-        let response = reqwest::Client::new()
+        let response = coilbox_http::client()
+            .unwrap()
             .post(&url)
             .header(reqwest::header::CONTENT_TYPE, "application/json")
             .body(serde_json::json!({ "code": "not-a-code", "title": "t" }).to_string())

@@ -721,12 +721,13 @@ name = "coilbox"
 version = "0.0.0"
 dependencies = [
  "base64 0.23.1",
+ "coilbox-http",
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-webview2",
  "minisign-verify",
  "picoframe-core",
- "reqwest 0.12.28",
+ "reqwest",
  "serde",
  "serde_json",
  "tauri",
@@ -825,6 +826,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-http"
+version = "0.0.0"
+dependencies = [
+ "reqwest",
+ "rustls",
+ "tokio",
+ "webpki-roots",
+]
+
+[[package]]
 name = "coilbox-lobby-protocol"
 version = "0.0.0"
 dependencies = [
@@ -856,8 +867,9 @@ name = "coilbox-oauth"
 version = "0.0.0"
 dependencies = [
  "base64 0.23.1",
+ "coilbox-http",
  "getrandom 0.4.3",
- "reqwest 0.12.28",
+ "reqwest",
  "serde_json",
  "sha2",
  "tauri-plugin-coilbox-lobby-servers",
@@ -2199,10 +2211,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0"
 dependencies = [
  "cfg-if",
- "js-sys",
  "libc",
  "wasi",
- "wasm-bindgen",
 ]
 
 [[package]]
@@ -2585,7 +2595,6 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "tower-service",
- "webpki-roots",
 ]
 
 [[package]]
@@ -3442,12 +3451,6 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
-
-[[package]]
-name = "lru-slab"
-version = "0.1.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
 name = "lua-src"
@@ -4478,13 +4481,15 @@ dependencies = [
 
 [[package]]
 name = "picoframe-core"
-version = "0.0.4"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "abf2bee40b2fdda26710446ddd54ae37f7e2a3581cbf087163a96e6e5ac8788b"
+checksum = "75f69560665e2b5bcf0ac55f6d7712e1f3d3fee077c4bb4c4d6bb32f9c8180e1"
 dependencies = [
  "block2",
+ "getrandom 0.4.3",
  "objc2",
  "objc2-app-kit",
+ "reqwest",
  "serde",
  "serde_json",
  "tauri",
@@ -4725,62 +4730,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "quinn"
-version = "0.11.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4051e23e9185c255a7e33ef59cdbca87a22d359052eecd22fc6b901fb37d9d11"
-dependencies = [
- "bytes",
- "cfg_aliases",
- "pin-project-lite",
- "quinn-proto",
- "quinn-udp",
- "rustc-hash",
- "rustls",
- "socket2",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "web-time",
-]
-
-[[package]]
-name = "quinn-proto"
-version = "0.11.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e750cca55fe4f0439a15d0bb529da9651e79993e8e72c61a899a36d462befbe"
-dependencies = [
- "bytes",
- "getrandom 0.4.3",
- "lru-slab",
- "rand 0.10.4",
- "rand_pcg",
- "ring",
- "rustc-hash",
- "rustls",
- "rustls-pki-types",
- "slab",
- "thiserror 2.0.21",
- "tinyvec",
- "tracing",
- "web-time",
-]
-
-[[package]]
-name = "quinn-udp"
-version = "0.5.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af66907df18639dcf4db56ca65490cabc4b27a97dbadd96f2926cca73298f016"
-dependencies = [
- "cfg_aliases",
- "libc",
- "once_cell",
- "socket2",
- "tracing",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4846,15 +4795,6 @@ name = "rand_core"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
-
-[[package]]
-name = "rand_pcg"
-version = "0.10.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb95882a1e14462c69aea9984bb261293ccfe6022ef8de0eda18bd5afb0052df"
-dependencies = [
- "rand_core 0.10.1",
-]
 
 [[package]]
 name = "raw-window-handle"
@@ -4990,12 +4930,13 @@ dependencies = [
 
 [[package]]
 name = "reqwest"
-version = "0.12.28"
+version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eddd3ca559203180a307f12d114c268abf583f59b03cb906fd0b3ff8646c1147"
+checksum = "16a1cfa75cc186dd73d5818e510e042e40927bccc9c236b061cea97e1eb08029"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "bytes",
+ "futures-channel",
  "futures-core",
  "futures-util",
  "http",
@@ -5009,50 +4950,12 @@ dependencies = [
  "mime_guess",
  "percent-encoding",
  "pin-project-lite",
- "quinn",
- "rustls",
- "rustls-pki-types",
- "serde",
- "serde_json",
- "serde_urlencoded",
- "sync_wrapper",
- "tokio",
- "tokio-rustls",
- "tower",
- "tower-http",
- "tower-service",
- "url",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "webpki-roots",
-]
-
-[[package]]
-name = "reqwest"
-version = "0.13.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "16a1cfa75cc186dd73d5818e510e042e40927bccc9c236b061cea97e1eb08029"
-dependencies = [
- "base64 0.23.1",
- "bytes",
- "futures-core",
- "futures-util",
- "http",
- "http-body",
- "http-body-util",
- "hyper",
- "hyper-rustls",
- "hyper-util",
- "js-sys",
- "log",
- "percent-encoding",
- "pin-project-lite",
  "rustls",
  "rustls-pki-types",
  "rustls-platform-verifier",
  "serde",
  "serde_json",
+ "serde_urlencoded",
  "sync_wrapper",
  "tokio",
  "tokio-rustls",
@@ -5178,7 +5081,6 @@ version = "1.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "102f35f7de7b06d8c61f1cff6592f5253e0dea431c74867aad5dfd70f44663fb"
 dependencies = [
- "web-time",
  "zeroize",
 ]
 
@@ -6065,7 +5967,7 @@ dependencies = [
  "percent-encoding",
  "plist",
  "raw-window-handle",
- "reqwest 0.13.5",
+ "reqwest",
  "serde",
  "serde_json",
  "serde_repr",
@@ -6249,6 +6151,7 @@ dependencies = [
  "base64 0.23.1",
  "coilbox-3do-convert",
  "coilbox-gamebackup",
+ "coilbox-http",
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-springlua",
@@ -6260,7 +6163,7 @@ dependencies = [
  "image 0.25.10",
  "notify",
  "picoframe-core",
- "reqwest 0.12.28",
+ "reqwest",
  "serde",
  "serde_json",
  "sha2",
@@ -6298,12 +6201,13 @@ dependencies = [
 name = "tauri-plugin-coilbox-downloads"
 version = "0.0.0"
 dependencies = [
+ "coilbox-http",
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-ui-error",
  "flate2",
  "picoframe-core",
- "reqwest 0.12.28",
+ "reqwest",
  "serde",
  "serde_json",
  "sevenz-rust2",
@@ -6319,12 +6223,13 @@ name = "tauri-plugin-coilbox-hub"
 version = "0.0.0"
 dependencies = [
  "coilbox-assets",
+ "coilbox-http",
  "coilbox-map-catalog",
  "coilbox-oauth",
  "coilbox-portable",
  "coilbox-ui-error",
  "picoframe-core",
- "reqwest 0.12.28",
+ "reqwest",
  "serde",
  "serde_json",
  "sha2",
@@ -6399,6 +6304,7 @@ name = "tauri-plugin-coilbox-multiplayer"
 version = "0.0.0"
 dependencies = [
  "base64 0.23.1",
+ "coilbox-http",
  "coilbox-lobby-protocol",
  "coilbox-oauth",
  "coilbox-portable",
@@ -6409,7 +6315,7 @@ dependencies = [
  "coilbox-zerok-protocol",
  "futures-util",
  "picoframe-core",
- "reqwest 0.12.28",
+ "reqwest",
  "ring",
  "rustls",
  "serde",
@@ -6738,7 +6644,7 @@ dependencies = [
  "minisign-verify",
  "osakit",
  "percent-encoding",
- "reqwest 0.13.5",
+ "reqwest",
  "rustls",
  "semver",
  "serde",
