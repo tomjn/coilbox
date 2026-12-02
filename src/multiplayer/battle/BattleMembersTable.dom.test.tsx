@@ -481,4 +481,15 @@ describe("Clear AIs", () => {
     renderTable([row({ name: "Me", self: true, host: true })]);
     expect(screen.queryByRole("button", { name: "Clear AIs" })).toBeNull();
   });
+
+  it("is absent when somebody else hosts and every bot is theirs", () => {
+    renderTable(
+      [
+        row({ name: "Me", self: true }),
+        row({ name: "TheirBot", kind: "bot", owner: "Bob" }),
+      ],
+      { selfHost: false },
+    );
+    expect(screen.queryByRole("button", { name: "Clear AIs" })).toBeNull();
+  });
 });
