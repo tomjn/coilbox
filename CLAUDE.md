@@ -57,7 +57,7 @@ Giving your app its own socket is only half of it, because the session's MCP ser
 
 **Do not `git rebase`.** The `git-safe` hook blocks it and offers `allow: rebase` in `.git-safe` as the escape. Do not take it: editing the guard configuration is the user's call. Update a conflicting branch by merging `origin/main` into it, which needs no force push either.
 
-**Never run `git checkout` or `git pull` in a checkout somebody else is working in.** It switches the shared working tree out from under them, and a commit made in that window lands on the wrong branch. `gh pr merge` and `git fetch` do the job without touching the tree.
+**Never run `git checkout` or `git pull` in a checkout somebody else is working in.** It switches the shared working tree out from under them, and a commit made in that window lands on the wrong branch. `gh pr merge` and `git fetch` do the job without touching the tree. If you must make changes, ask the user, ask the other agent, or use a worktree. Do not assume another agent is present but actually check.
 
 ## UI components
 
@@ -83,3 +83,11 @@ Working notes from the orchestrate-milestone skill stay in the root as `ORCHESTR
 ## Disk Space
 
 Be mindful that work trees can contain large amounts of data that can fill up the disk with build artefacts. Make sure that when work is done and a PR is created that you offer to clean up the build artefacts, and that the build folder does not inflate out of control to multiple tens of GB.
+
+Cargo never deletes old builds. Each time a crate's features, flags or dependency versions change, it writes a new copy under `target/<profile>/build/<crate>/<hash>/` and keeps the old one. A day of dependency bumps or switching between clippy, tests and `tauri dev` can leave dozens of copies of every crate. `perl scripts/sweep-target.pl` deletes the copies no current build uses:
+
+- `--hours N` deletes folders unused by the `scripts/check.sh` builds and unchanged for N hours.
+- `--max-size 20GB` also deletes the oldest unused folders until the target folder fits that size.
+- Without `--delete` it is a dry run that lists what it would remove and the space freed.
+
+It runs `cargo clippy --all-targets` and `cargo test --workspace --no-run` first to ask cargo which folders are current, so on stale code it compiles before it deletes. It refuses to delete while a cargo build holds the target lock. Prefer it to `cargo clean`, which throws away the current builds too. In a worktree, set `CARGO_TARGET_DIR` as you do for builds and it sweeps that folder. cargo-sweep does not work here: it reads the folder layout cargo used before 1.100.
