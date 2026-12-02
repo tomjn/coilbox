@@ -3,6 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { cn } from "@picoframe/frame";
 import { UserCheck } from "lucide-react";
 import { Children, type ReactNode } from "react";
+import { LobbyServerIcon } from "@/components/LobbyServerIcon";
 import type { FriendStatus } from "../friendsAcrossServers";
 import { PRESENCE_META } from "./presence";
 
@@ -27,6 +28,7 @@ export function FriendRow({
   status,
   battle,
   serverLabel,
+  serverIconUrl,
   serverTitle,
   serverFriend,
   active,
@@ -42,6 +44,8 @@ export function FriendRow({
   battle?: { id: number; title: string } | null;
   /** The server's name, for a list that mixes servers. */
   serverLabel?: string;
+  /** The server's icon from the hub, drawn before its name. */
+  serverIconUrl?: string | null;
   /** Longer hover text for the server, such as the account and server. */
   serverTitle?: string;
   serverFriend: boolean;
@@ -89,8 +93,11 @@ export function FriendRow({
             <span className={cn("truncate", dim && "text-muted-foreground")}>
               {name}
             </span>
-            <span className="truncate text-xs font-normal text-muted-foreground">
-              {subline}
+            <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
+              {serverLabel && (
+                <LobbyServerIcon url={serverIconUrl} className="size-3" />
+              )}
+              <span className="truncate">{subline}</span>
             </span>
           </span>
         ) : (

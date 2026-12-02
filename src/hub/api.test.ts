@@ -17,6 +17,7 @@ import {
   readGamesBody,
   readItemBody,
   readItemsBody,
+  readLobbyServersBody,
   readMapPacksBody,
 } from "./api";
 
@@ -592,5 +593,67 @@ describe("fetchHubWidget", () => {
       ok: false,
       reason: "This widget is no longer on the hub.",
     });
+  });
+});
+
+describe("readLobbyServersBody", () => {
+  const envelope = (servers: unknown) => ({
+    format: "coilbox-hub-lobby-servers",
+    version: 1,
+    servers,
+  });
+  const BAR = {
+    slug: "bar",
+    name: "Beyond All Reason",
+    icon: "https://hub.coilbox.org/assets/lobby-servers/2/icon/abc",
+    addresses: [
+      {
+        host: "server4.beyondallreason.info",
+        port: 8200,
+        protocol: "tasserver",
+      },
+    ],
+  };
+
+  it("reads a server's name, icon and addresses", () => {
+    expect(readLobbyServersBody(envelope([BAR]))).toEqual({
+      ok: true,
+      value: [
+        {
+          slug: "bar",
+          name: "Beyond All Reason",
+          icon: BAR.icon,
+          addresses: [{ host: "server4.beyondallreason.info", port: 8200 }],
+        },
+      ],
+    });
+  });
+
+  it("reads an empty list as one", () => {
+    expect(readLobbyServersBody(envelope([]))).toEqual({ ok: true, value: [] });
+  });
+
+  it("reads a missing icon as null", () => {
+    const result = readLobbyServersBody(envelope([{ ...BAR, icon: null }]));
+    expect(result.ok && result.value[0].icon).toBeNull();
+  });
+
+  it("drops an entry with no name and an address with no port, keeping the rest", () => {
+    const result = readLobbyServersBody(
+      envelope([
+        { slug: "x", addresses: [] },
+        null,
+        { ...BAR, addresses: [{ host: "a.example" }, ...BAR.addresses] },
+      ]),
+    );
+    expect(result.ok && result.value.map((s) => s.slug)).toEqual(["bar"]);
+    expect(result.ok && result.value[0].addresses).toHaveLength(1);
+  });
+
+  it("refuses a body that is not a lobby servers list", () => {
+    expect(readLobbyServersBody({ ...envelope([]), format: "other" }).ok).toBe(
+      false,
+    );
+    expect(readLobbyServersBody(envelope(undefined)).ok).toBe(false);
   });
 });

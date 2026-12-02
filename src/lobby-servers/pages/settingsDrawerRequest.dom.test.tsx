@@ -12,6 +12,14 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { requestDrawer, takeDrawerRequest } from "../drawerRequest";
 
+// The hub's server list is not under test here, and a real read would go out
+// over the network.
+vi.mock("../../hub/lobbyServers", () => ({
+  refreshHubLobbyServers: vi.fn(),
+  useLobbyServerLook: () => (server: { name: string } | undefined) =>
+    server ? { name: server.name, iconUrl: null } : null,
+}));
+
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));
 
 const lsBindings = vi.hoisted(() => ({

@@ -67,6 +67,9 @@ vi.mock("../store", async (importOriginal) => ({
       : undefined,
   connectionLabelIfSeveral: () => null,
 }));
+vi.mock("../serverLook", () => ({
+  useServerLookForKey: () => () => ({ name: "", iconUrl: null }),
+}));
 vi.mock("@/direct/hostedRoom", () => ({ useHostedRoom: () => null }));
 vi.mock("@/direct/PendingJoins", () => ({
   PendingJoinsPanel: () => null,
@@ -80,7 +83,10 @@ vi.mock("@/direct/room", async (importOriginal) => ({
 }));
 vi.mock("@/direct/stopRoom", () => ({ stopHostedRoom: vi.fn() }));
 vi.mock("@/factions/logos", () => ({ useFactionLogos: () => ({}) }));
-vi.mock("@/content/branding", () => ({ useBrandingEntry: () => undefined }));
+vi.mock("@/content/branding", () => ({
+  useBrandingEntry: () => undefined,
+  useCachedImage: () => undefined,
+}));
 vi.mock("@/play/config", () => ({
   useSkirmishAis: () => ({ ais: [], loaded: true }),
 }));

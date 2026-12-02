@@ -51181,6 +51181,10 @@ msgid "The hub sent a listing with no items in it."
 msgstr "Хаб надіслав перелік без жодного елемента."
 
 #: src/hub/api.ts
+msgid "The hub sent a lobby server list with no servers in it."
+msgstr ""
+
+#: src/hub/api.ts
 #, fuzzy
 msgid "The hub sent a map pack list with no packs in it."
 msgstr "Хаб надіслав список пакетів мап без жодного пакета."

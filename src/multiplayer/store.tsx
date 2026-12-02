@@ -178,18 +178,20 @@ export function serverNameFor(
 /**
  * "alice on Recoil Official" for a connection, or null unless more than one
  * connection is live. With one there is nothing to tell apart, so a screen
- * that belongs to a single connection stays as it was.
+ * that belongs to a single connection stays as it was. `serverName` replaces
+ * the catalog's name, for a caller that has the hub's.
  */
 export function connectionLabelIfSeveral(
   serverKey: string | null,
   connections: Connections,
   servers: LobbyServer[],
+  serverName?: string,
 ): string | null {
   if (!serverKey || liveConnectionKeys(connections, null).length < 2) {
     return null;
   }
   const user = usernameFromKey(serverKey);
-  const server = serverNameFor(serverKey, servers);
+  const server = serverName ?? serverNameFor(serverKey, servers);
   return t`${user} on ${server}`;
 }
 

@@ -41828,6 +41828,10 @@ msgid "The hub sent a listing with no items in it."
 msgstr ""
 
 #: src/hub/api.ts
+msgid "The hub sent a lobby server list with no servers in it."
+msgstr ""
+
+#: src/hub/api.ts
 msgid "The hub sent a map pack list with no packs in it."
 msgstr ""
 

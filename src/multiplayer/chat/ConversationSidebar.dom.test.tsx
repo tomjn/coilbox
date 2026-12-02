@@ -26,6 +26,12 @@ vi.mock("@picoframe/frame", () => ({
   ],
 }));
 
+// The icon is fetched through the Rust image proxy, which is not under test.
+vi.mock("@/content/branding", () => ({
+  useCachedImage: (urls?: string[]) =>
+    urls?.length ? `cache://${urls[0]}` : undefined,
+}));
+
 vi.mock("../../notify/notify", () => ({ notify: async () => {} }));
 
 vi.mock("../bindings", () => ({
@@ -46,6 +52,17 @@ const KEY_B = "Zeta@techa.example:8200";
 const wire = vi.hoisted(() => ({
   joins: [] as unknown[],
   favourites: {} as Record<string, string[]>,
+  /** The catalog `useProtocolServers` returns. */
+  servers: [] as {
+    id: string;
+    name: string;
+    host: string;
+    port: number;
+    tls: boolean;
+    allowSelfSigned: boolean;
+  }[],
+  /** The hub's look for a server, by host. A host with none is not on the hub. */
+  looks: {} as Record<string, { name: string; iconUrl: string | null }>,
   connections: {} as Record<
     string,
     {
@@ -65,9 +82,17 @@ vi.mock("../store", () => ({
   }),
   useConnection: (serverKey: string | null) =>
     serverKey ? (wire.connections[serverKey] ?? null) : null,
-  useProtocolServers: () => [],
+  useProtocolServers: () => wire.servers,
   usernameFromKey: (serverKey: string) => serverKey.split("@")[0],
   serverNameFor: (serverKey: string) => serverKey.split("@")[1],
+}));
+
+vi.mock("../../hub/lobbyServers", () => ({
+  useLobbyServerLook:
+    () => (server: { name: string; host: string } | undefined) =>
+      server
+        ? (wire.looks[server.host] ?? { name: server.name, iconUrl: null })
+        : null,
 }));
 
 function emptyState(username: string): LobbyState {
@@ -117,6 +142,8 @@ afterEach(() => {
   wire.connections = {};
   wire.favourites = {};
   wire.joins = [];
+  wire.servers = [];
+  wire.looks = {};
 });
 
 describe("ConversationSidebar: grouped by connection", () => {
@@ -166,6 +193,75 @@ describe("ConversationSidebar: grouped by connection", () => {
 
     expect(screen.queryByText(/on techa.example/)).toBeNull();
     expect(screen.getAllByText("Channels").length).toBe(1);
+  });
+});
+
+describe("ConversationSidebar: the hub's lobby server icons (#5581)", () => {
+  const ICON = "https://hub.coilbox.org/assets/lobby-servers/2/icon/abc";
+  const catalog = [
+    {
+      id: "bar",
+      name: "Beyond All Reason",
+      host: "bar.example",
+      port: 8200,
+      tls: false,
+      allowSelfSigned: false,
+    },
+    {
+      id: "techa",
+      name: "Tech Annihilation",
+      host: "techa.example",
+      port: 8200,
+      tls: false,
+      allowSelfSigned: false,
+    },
+  ];
+  const twoConnections = () => {
+    wire.servers = catalog;
+    wire.connections = {
+      [KEY_A]: connectionFor(KEY_A),
+      [KEY_B]: connectionFor(KEY_B),
+    };
+  };
+
+  it("draws a matched server's icon in its heading, and none for a server the hub lacks", () => {
+    twoConnections();
+    wire.looks = {
+      "bar.example": { name: "Beyond All Reason", iconUrl: ICON },
+    };
+    renderSidebar();
+
+    const first = screen.getByText("AF on Beyond All Reason");
+    expect(first.querySelector("img")?.getAttribute("src")).toBe(
+      `cache://${ICON}`,
+    );
+    const second = screen.getByText("Zeta on Tech Annihilation");
+    expect(second.querySelector("img")).toBeNull();
+  });
+
+  it("names the server as the hub does where its name differs", () => {
+    twoConnections();
+    wire.looks = {
+      "bar.example": { name: "BAR from the hub", iconUrl: ICON },
+    };
+    renderSidebar();
+
+    expect(screen.getByText("AF on BAR from the hub")).toBeTruthy();
+    expect(screen.queryByText("AF on Beyond All Reason")).toBeNull();
+  });
+
+  it("draws the icon on a row of the all-servers friends list", () => {
+    twoConnections();
+    wire.favourites = { [KEY_A]: ["amy"], [KEY_B]: ["bob"] };
+    wire.looks = {
+      "bar.example": { name: "Beyond All Reason", iconUrl: ICON },
+    };
+    renderSidebar();
+
+    const label = screen.getByText("Beyond All Reason");
+    expect(label.parentElement?.querySelector("img")?.getAttribute("src")).toBe(
+      `cache://${ICON}`,
+    );
   });
 });
 
