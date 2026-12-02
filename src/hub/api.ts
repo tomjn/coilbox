@@ -481,6 +481,12 @@ export interface HubGame {
   card: string | null;
   /** Absent from a hub that predates it. */
   banner?: string | null;
+  /**
+   * Unit renders the hub's own games page draws on a game with no card art,
+   * start units first. Empty for a game with card art or no renders. Absent
+   * from a hub that predates it. Each `url` resolves like `card`.
+   */
+  card_renders?: HubCardRender[];
   /** The modinfo shortname of the game this is a mutator of. Absent from a hub that predates it. */
   base_game?: string | null;
   /** Every release the hub holds facts for, newest first, verbatim as each
@@ -489,6 +495,14 @@ export interface HubGame {
   faction_count: number;
   unit_count: number;
   item_count: number;
+}
+
+/** One unit render in a game's {@link HubGame.card_renders}. */
+export interface HubCardRender {
+  url: string;
+  width: number;
+  height: number;
+  label: string | null;
 }
 
 /** Build the games listing URL. */

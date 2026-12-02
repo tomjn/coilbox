@@ -2073,7 +2073,9 @@ export async function primeGameHeaders(
 export function useUnitsyncGameHeaders(enginePath?: string, dataDir?: string) {
   const scan = useScanToken(enginePath, dataDir);
   const [headers, setHeaders] = useState<Map<string, string>>(new Map());
-  const [loading, setLoading] = useState(false);
+  // Loading from the first render when there is something to read, so a
+  // caller never sees a settled empty batch before the read starts.
+  const [loading, setLoading] = useState(!!enginePath && !!dataDir);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a newer scan is what re-runs the read, not read in the body
   useEffect(() => {
