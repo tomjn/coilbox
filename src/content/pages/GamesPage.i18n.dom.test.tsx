@@ -57,6 +57,7 @@ vi.mock("../branding", () => ({
   filterUninstalledGames: () => [],
   useBrandingCatalog: () => [],
   useBrandingEntry: () => null,
+  useBrandingEntryState: () => ({ entry: null, loading: false }),
   useBrandingImage: () => undefined,
   useBrandingImageState: () => ({ src: undefined, loading: false }),
   useCachedImage: () => undefined,

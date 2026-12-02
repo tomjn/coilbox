@@ -15,7 +15,7 @@ import { useTrustedHubUrl } from "@/hub/config";
 import { hubIconUrl } from "@/hub/gameIcons";
 import { generatedGameNote } from "@/lib/generatedGames";
 import { versionLabel } from "@/lib/utils";
-import { useBrandingEntry, useBrandingImageState } from "../../branding";
+import { useBrandingEntryState, useBrandingImageState } from "../../branding";
 import { isSdd } from "../../format";
 import { missingDependencyNotes } from "../../gameDependencies";
 import type { LibraryGame } from "../../library";
@@ -133,7 +133,8 @@ export function GameCard({
 }) {
   const { t } = useLingui();
   const installed = game.installed[0];
-  const brand = useBrandingEntry(installed);
+  const { entry: brand, loading: brandLoading } =
+    useBrandingEntryState(installed);
   const brandBanner = useBrandingImageState(brand?.banner, true);
   const hubUrl = useTrustedHubUrl();
   const cardUrl = hubUrl
@@ -148,7 +149,11 @@ export function GameCard({
   // The renders wait for every picture above them to settle, so a card whose
   // banner is still loading never shows them first.
   const settled =
-    !loading && !hubCard.loading && !hubBanner.loading && !brandBanner.loading;
+    !loading &&
+    !brandLoading &&
+    !hubCard.loading &&
+    !hubBanner.loading &&
+    !brandBanner.loading;
   const renderUrls =
     !art && settled ? cardRenderUrls(game.hub?.card_renders, hubUrl) : [];
   const title = brand?.title ?? game.title;

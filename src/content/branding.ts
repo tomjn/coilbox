@@ -291,7 +291,15 @@ export function loadBrandingCatalog(): Promise<CompiledEntry[]> {
 
 /** The compiled catalog entries, loaded once. */
 export function useBrandingCatalog(): CompiledEntry[] {
-  const [entries, setEntries] = useState<CompiledEntry[]>([]);
+  return useBrandingCatalogState().entries;
+}
+
+/** {@link useBrandingCatalog}, plus whether the catalog is still loading. */
+function useBrandingCatalogState(): {
+  entries: CompiledEntry[];
+  loading: boolean;
+} {
+  const [entries, setEntries] = useState<CompiledEntry[] | null>(null);
   useEffect(() => {
     let cancelled = false;
     loadBrandingCatalog().then((e) => {
@@ -301,7 +309,7 @@ export function useBrandingCatalog(): CompiledEntry[] {
       cancelled = true;
     };
   }, []);
-  return entries;
+  return { entries: entries ?? [], loading: entries === null };
 }
 
 /** The catalog's game suggestions once per session, for non-React callers. */
@@ -489,13 +497,24 @@ export function filterUninstalledMaps(
 export function useBrandingEntry(
   game: GameItem | undefined,
 ): BrandingEntry | null {
-  const entries = useBrandingCatalog();
+  return useBrandingEntryState(game).entry;
+}
+
+/**
+ * {@link useBrandingEntry}, plus whether the catalog that decides it is still
+ * loading. Never loading for no game.
+ */
+export function useBrandingEntryState(game: GameItem | undefined): {
+  entry: BrandingEntry | null;
+  loading: boolean;
+} {
+  const { entries, loading } = useBrandingCatalogState();
   const entry = game ? resolveBranding(entries, game) : null;
   useEffect(() => {
     if (game && entry)
       console.debug(`branding: "${game.name}" -> entry "${entry.id}"`);
   }, [game, entry]);
-  return entry;
+  return { entry, loading: !!game && loading };
 }
 
 const imageCache = new Map<string, Promise<ImageResult>>();

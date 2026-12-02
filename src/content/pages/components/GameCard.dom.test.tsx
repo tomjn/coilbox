@@ -13,10 +13,14 @@ import { buildLibrary, type LibraryGame } from "../../library";
 // loading, and the cached-image hook hands a render's URL straight back.
 const pictures = vi.hoisted(() => ({
   hubUrl: null as string | null,
+  brandLoading: false,
   resolved: new Map<string, string | undefined>(),
 }));
 vi.mock("../../branding", () => ({
-  useBrandingEntry: () => null,
+  useBrandingEntryState: () => ({
+    entry: null,
+    loading: pictures.brandLoading,
+  }),
   useBrandingImageState: (urls?: string[]) => {
     const url = urls?.[0];
     if (!url) return { src: undefined, loading: false };
@@ -35,6 +39,7 @@ import { GameCard } from "./GameCard";
 afterEach(() => {
   cleanup();
   pictures.hubUrl = null;
+  pictures.brandLoading = false;
   pictures.resolved.clear();
 });
 
@@ -195,6 +200,21 @@ describe("Games card unit renders", () => {
     renderCard(
       withHub({ card: null, banner: "/banner.webp", card_renders: render3 }),
     );
+    expect(renders()).toEqual([]);
+  });
+
+  it("waits for the loading screen batch rather than flashing the renders", () => {
+    pictures.hubUrl = HUB;
+    renderCard(withHub({ card: null, banner: null, card_renders: render3 }), {
+      loading: true,
+    });
+    expect(renders()).toEqual([]);
+  });
+
+  it("waits for the branding catalog rather than flashing the renders", () => {
+    pictures.hubUrl = HUB;
+    pictures.brandLoading = true;
+    renderCard(withHub({ card: null, banner: null, card_renders: render3 }));
     expect(renders()).toEqual([]);
   });
 
