@@ -38,9 +38,9 @@ describe("shortcodeIndex", () => {
   it("resolves the Slack shortcodes people actually type", () => {
     expect(index.get("tada")).toBe("🎉");
     expect(index.get("joy")).toBe("😂");
-    // Emoji presentation, variation selector and all - what we insert should be
-    // the character other clients expect to receive.
-    expect(index.get("+1")).toBe("\u{1F44D}\u{FE0F}");
+    // Unicode's fully-qualified form: thumbs up shows as an emoji by
+    // default, so emojibase 18 stores it without a variation selector.
+    expect(index.get("+1")).toBe("\u{1F44D}");
   });
 
   it("resolves an alias", () => {
