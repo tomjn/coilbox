@@ -68,7 +68,7 @@ fn base_content(path: &Path) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     for i in 0..archive.len() {
         let mut entry = archive.by_index(i).expect("an entry");
-        let name = entry.name().to_string();
+        let name = entry.name().expect("a name").into_owned();
         if !name.to_lowercase().starts_with("gamedata/") || !name.ends_with(".lua") {
             continue;
         }

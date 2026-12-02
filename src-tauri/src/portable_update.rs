@@ -228,9 +228,12 @@ fn unpack(bytes: &[u8], dest: &Path) -> Result<(), String> {
         let mut entry = archive
             .by_index(i)
             .map_err(|e| format!("could not read the update: {e}"))?;
-        let rel = entry
-            .enclosed_name()
-            .ok_or_else(|| format!("the update contains an unsafe path: {}", entry.name()))?;
+        let rel = entry.enclosed_name().ok_or_else(|| {
+            format!(
+                "the update contains an unsafe path: {}",
+                String::from_utf8_lossy(entry.name_raw())
+            )
+        })?;
         let out = dest.join(&rel);
         if entry.is_dir() {
             std::fs::create_dir_all(&out).map_err(|e| format!("could not unpack: {e}"))?;

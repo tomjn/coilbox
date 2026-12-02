@@ -1101,7 +1101,7 @@ mod tests {
             let zip = zip::ZipArchive::new(file).unwrap();
             let in_folder = |folder: &str| -> Vec<String> {
                 zip.file_names()
-                    .map(str::to_lowercase)
+                    .map(|n| n.expect("a name").to_lowercase())
                     .filter_map(|path| path.strip_prefix(folder).map(str::to_owned))
                     .filter(|rest| !rest.contains('/'))
                     .collect()

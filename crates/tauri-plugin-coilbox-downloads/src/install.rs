@@ -52,7 +52,10 @@ fn member_names(path: &Path) -> Result<Vec<String>, String> {
         Some("sdz") => {
             let file = std::fs::File::open(path).map_err(|e| unreadable(e.to_string()))?;
             let zip = zip::ZipArchive::new(file).map_err(|e| unreadable(e.to_string()))?;
-            Ok(zip.file_names().map(|n| n.replace('\\', "/")).collect())
+            zip.file_names()
+                .map(|n| n.map(|n| n.replace('\\', "/")))
+                .collect::<Result<_, _>>()
+                .map_err(|e| unreadable(e.to_string()))
         }
         Some("sd7") => {
             let archive = sevenz_rust2::ArchiveReader::open(path, sevenz_rust2::Password::empty())
