@@ -3,6 +3,8 @@ import { buttonVariants, Input } from "@picoframe/frame";
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useHeldUnitPictureLookup } from "@/hub/assets/useUnitPictures";
+import { renderVariant } from "@/hub/assets/vocabulary";
 import type { UnitDisplay } from "../bindings";
 import {
   useScanTargetSelection,
@@ -12,6 +14,7 @@ import {
   useUnitsyncUnitDataset,
 } from "../config";
 import { encyclopediaSections, type UnitCell } from "../unitEncyclopedia";
+import { unitIconSrc } from "../unitIcon";
 import { DetailError, DetailLoading, NotFound } from "./components/states";
 import { UnitIcon } from "./components/UnitIcon";
 
@@ -120,6 +123,25 @@ export default function GameUnitsPage() {
   // No pics yet is not the same as no pics: a cell said nothing about a
   // unit's picture either way, which read the same as a game that ships none.
   const buildpicsPending = !buildpics && allCellIds.length > 0;
+
+  // A unit the game ships no build pic for is drawn from its angled render
+  // instead, this machine's own first and the hub's second. Only those units
+  // are asked about, and only once the build pics have answered, so a game
+  // whose units all have pics asks nothing.
+  const withoutPics = useMemo(
+    () =>
+      buildpics
+        ? allCellIds.filter((id) => !unitIconSrc(buildpics.units[id]))
+        : [],
+    [buildpics, allCellIds],
+  );
+  const { pictures: renders, pending: rendersPending } =
+    useHeldUnitPictureLookup(
+      game?.info.shortname?.trim() || undefined,
+      withoutPics,
+      game?.name,
+      renderVariant("angled"),
+    );
 
   if (error && !data)
     return (
@@ -248,7 +270,8 @@ export default function GameUnitsPage() {
                   cell={cell}
                   gameName={game.name}
                   display={buildpics?.units[cell.id]}
-                  pending={buildpicsPending}
+                  render={renders.get(cell.id.toLowerCase())?.url}
+                  pending={buildpicsPending || rendersPending}
                 />
               ))}
             </ul>
@@ -272,11 +295,13 @@ function UnitCellItem({
   cell,
   gameName,
   display,
+  render,
   pending,
 }: {
   cell: UnitCell;
   gameName: string;
   display?: UnitDisplay;
+  render?: string;
   pending: boolean;
 }) {
   return (
@@ -285,7 +310,12 @@ function UnitCellItem({
         to={`/library/games/${encodeURIComponent(gameName)}/units/${encodeURIComponent(cell.id)}`}
         className="flex flex-col items-center gap-1 rounded-lg border border-border/50 bg-card p-2 text-center transition-colors hover:border-border hover:bg-accent/50"
       >
-        <UnitIcon display={display} pending={pending} size="2xl" />
+        <UnitIcon
+          display={display}
+          fallbackSrc={render}
+          pending={pending}
+          size="2xl"
+        />
         {/* Wraps to a second line rather than truncating: a game unit's name
             (e.g. SplinterFaction's "Federation of Kala Command Unit") is
             often too long for the cell, and cutting it off leaves cells

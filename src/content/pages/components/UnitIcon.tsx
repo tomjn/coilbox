@@ -23,13 +23,16 @@ export function UnitIcon({
   display,
   pending = false,
   size = "default",
+  fallbackSrc,
 }: {
   display?: UnitDisplay;
+  /** A render of the unit, drawn when the game ships no build pic for it. */
+  fallbackSrc?: string;
   /** The pics are still being read, so this one is not missing, just not here. */
   pending?: boolean;
   size?: "sm" | "default" | "lg" | "xl" | "2xl";
 }) {
-  const src = unitIconSrc(display);
+  const src = unitIconSrc(display) ?? fallbackSrc;
   const box =
     size === "sm"
       ? "size-5"

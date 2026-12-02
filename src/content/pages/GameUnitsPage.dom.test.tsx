@@ -48,6 +48,25 @@ let mockDataset: { units: UnitDatasetEntry[]; errors: string[] } = {
 /** Every id list `useUnitsyncUnitBuildpics` was called with, in render order,
  * so a test can check whether typing in the search box changed it. */
 let buildpicsCalls: (string[] | undefined)[] = [];
+/** What `useUnitsyncUnitBuildpics` answers. Null is still reading. */
+let mockBuildpics: { units: Record<string, { iconFile?: string }> } | null =
+  null;
+/** Every unit list the render lookup was handed, and what it answers. */
+let renderAsks: { defs: readonly string[]; variant?: string }[] = [];
+let mockRenders = new Map<string, { url: string }>();
+let mockRendersPending = false;
+
+vi.mock("@/hub/assets/useUnitPictures", () => ({
+  useHeldUnitPictureLookup: (
+    _game: string | undefined,
+    defs: readonly string[],
+    _archive?: string,
+    variant?: string,
+  ) => {
+    renderAsks.push({ defs, variant });
+    return { pictures: mockRenders, pending: mockRendersPending };
+  },
+}));
 
 vi.mock("../config", () => ({
   useScanTargetSelection: () => ({ selected: SELECTED }),
@@ -80,13 +99,19 @@ vi.mock("../config", () => ({
     units?: string[],
   ) => {
     buildpicsCalls.push(units);
-    return null;
+    return mockBuildpics;
   },
 }));
 
 const { default: GameUnitsPage } = await import("./GameUnitsPage");
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  mockBuildpics = null;
+  mockRenders = new Map();
+  mockRendersPending = false;
+  renderAsks = [];
+});
 
 interface UnitFixture {
   name: string;
@@ -338,5 +363,53 @@ describe("GameUnitsPage", () => {
     const idsAfter = buildpicsCalls[buildpicsCalls.length - 1];
     expect(idsAfter).toBe(idsBefore);
     expect(idsAfter).toEqual(["armcom", "armsolar"]);
+  });
+
+  it("draws a render for a unit the game ships no build pic for", async () => {
+    mockBuildpics = {
+      units: { armlab: { iconFile: "armlab.png" }, wisp: {} },
+    };
+    mockRenders = new Map([["wisp", { url: "coilbox://render/wisp.webp" }]]);
+    const { container } = renderPage({
+      units: [
+        { name: "armlab", fullName: "Lab" },
+        { name: "wisp", fullName: "Wisp" },
+      ],
+      sides: [],
+    });
+    await screen.findByText("Wisp");
+    const srcs = [...container.querySelectorAll("img")].map((img) =>
+      img.getAttribute("src"),
+    );
+    expect(srcs).toContain("coilbox://render/wisp.webp");
+    // Only the unit with no build pic is looked up, from the angled view.
+    const last = renderAsks[renderAsks.length - 1];
+    expect(last.defs).toEqual(["wisp"]);
+    expect(last.variant).toBe("render:angled");
+  });
+
+  it("asks for no renders while the build pics are still reading", async () => {
+    renderPage({ units: [{ name: "wisp", fullName: "Wisp" }], sides: [] });
+    await screen.findByText("Wisp");
+    expect(renderAsks.every((ask) => ask.defs.length === 0)).toBe(true);
+  });
+
+  it("shows a placeholder, not no pic, while the render lookup is out", async () => {
+    mockBuildpics = { units: { wisp: {} } };
+    mockRendersPending = true;
+    const { container } = renderPage({
+      units: [{ name: "wisp", fullName: "Wisp" }],
+      sides: [],
+    });
+    await screen.findByText("Wisp");
+    expect(container.querySelector(".animate-pulse")).not.toBeNull();
+    expect(screen.queryByText("no pic")).toBeNull();
+  });
+
+  it("says no pic once the render lookup finds nothing", async () => {
+    mockBuildpics = { units: { wisp: {} } };
+    renderPage({ units: [{ name: "wisp", fullName: "Wisp" }], sides: [] });
+    await screen.findByText("Wisp");
+    expect(screen.getByText("no pic")).toBeTruthy();
   });
 });

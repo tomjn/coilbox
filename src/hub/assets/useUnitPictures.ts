@@ -44,12 +44,26 @@ import { RENDER_VERSION } from "./vocabulary";
 export function useHeldUnitPictures(
   game: string | null | undefined,
   defs: readonly string[],
+  archive?: string,
+  variant: string = PLAN_VARIANT,
+): ReadonlyMap<string, PlanPicture> {
+  return useHeldUnitPictureLookup(game, defs, archive, variant).pictures;
+}
+
+/** The same pictures, and whether the lookup is still out, so a caller can tell
+ *  a unit nothing holds a picture of from one whose answer has not come back. */
+export function useHeldUnitPictureLookup(
+  game: string | null | undefined,
+  defs: readonly string[],
   /** The game's archive, when the caller knows which one this plan is for. Given,
    *  a render drawn against a different one is not used, so a game update does not
    *  leave the old model on the plan. A caller without one still gets its renders
    *  and the `RENDER_VERSION` check on them. */
   archive?: string,
-): ReadonlyMap<string, PlanPicture> {
+  /** The angle to ask for. A plan is a view from above, which is the default.
+   *  The game units grid asks for the angled view in place of a build pic. */
+  variant: string = PLAN_VARIANT,
+): { pictures: ReadonlyMap<string, PlanPicture>; pending: boolean } {
   const [pictures, setPictures] = useState<ReadonlyMap<string, PlanPicture>>(
     new Map(),
   );
@@ -62,18 +76,32 @@ export function useHeldUnitPictures(
     [defs],
   );
   const hubUrl = useHubUrl();
+  // Which lookup last finished, so a new one reads as pending from the render
+  // that starts it rather than one render later.
+  const lookup = [game, wanted, hubUrl, archive, variant].join("\0");
+  const [answered, setAnswered] = useState<string | null>(null);
 
   useEffect(() => {
     setPictures(new Map());
     if (!game || !wanted) return;
     let live = true;
     const names = wanted.split("\n");
+    const key = [game, wanted, hubUrl, archive, variant].join("\0");
 
     void (async () => {
+      try {
+        await find();
+      } finally {
+        if (live) setAnswered(key);
+      }
+    })();
+
+    async function find() {
+      if (!game) return;
       const found = new Map<string, PlanPicture>();
       const held = await localRenders(
         game,
-        PLAN_VARIANT,
+        variant,
         RENDER_VERSION,
         names,
         archive,
@@ -90,7 +118,7 @@ export function useHeldUnitPictures(
       if (!missing.length || !isHubEnabled()) return;
       const answers = await Promise.all(
         missing.map((def) =>
-          heldPicture(hubUrl, unitPictureIdentity(game, def)),
+          heldPicture(hubUrl, unitPictureIdentity(game, def, variant)),
         ),
       );
       if (!live) return;
@@ -100,12 +128,12 @@ export function useHeldUnitPictures(
         if (picture) found.set(missing[at], picture);
       });
       setPictures(new Map(found));
-    })();
+    }
 
     return () => {
       live = false;
     };
-  }, [game, wanted, hubUrl, archive]);
+  }, [game, wanted, hubUrl, archive, variant]);
 
-  return pictures;
+  return { pictures, pending: !!game && !!wanted && answered !== lookup };
 }
