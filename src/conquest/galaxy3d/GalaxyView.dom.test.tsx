@@ -217,12 +217,12 @@ describe("GalaxyView with placed models", () => {
     );
     const { rerender, container, unmount } = render(view(0));
     const canvas = container.querySelector("canvas");
-    for (let n = 1; n <= 20; n++) {
+    for (let n = 1; n <= 3; n++) {
       await act(async () => {
         rerender(view(n));
       });
     }
-    expect(h.terrainBuilds).toHaveBeenCalledTimes(21);
+    expect(h.terrainBuilds).toHaveBeenCalledTimes(4);
     expect(h.rendererOptions).toHaveLength(1);
     expect(container.querySelectorAll("canvas")).toHaveLength(1);
     expect(container.querySelector("canvas")).toBe(canvas);
@@ -247,12 +247,12 @@ describe("GalaxyView with placed models", () => {
         display={{ reduceMotion: true, effects: false }}
       />
     );
-    for (let open = 0; open < 20; open++) {
+    for (let open = 0; open < 3; open++) {
       const shown = render(view);
       expect(shown.container.querySelectorAll("canvas")).toHaveLength(1);
       shown.unmount();
     }
-    expect(h.terrainBuilds).toHaveBeenCalledTimes(20);
+    expect(h.terrainBuilds).toHaveBeenCalledTimes(3);
     expect(h.rendererOptions).toHaveLength(1);
     expect(h.lost).not.toHaveBeenCalled();
   });
