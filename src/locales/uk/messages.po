@@ -45326,6 +45326,10 @@ msgstr "Надіслати необроблену команду…"
 msgid "Send again"
 msgstr ""
 
+#: src/hub/pages/components/UsageReportControl.tsx
+msgid "Send an anonymous usage report once a day"
+msgstr ""
+
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "Send analysis"
 msgstr ""
@@ -45489,6 +45493,10 @@ msgstr "Надсилання: {game}"
 #, fuzzy
 msgid "Sending…"
 msgstr "Надсилання…"
+
+#: src/hub/pages/components/UsageReportControl.tsx
+msgid "Sends only your Coilbox version, and whether this is the first report this week."
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -57220,6 +57228,10 @@ msgstr "Завантаження…"
 #, fuzzy
 msgid "Upright"
 msgstr "Вертикально"
+
+#: src/hub/pages/components/UsageReportControl.tsx
+msgid "Usage report"
+msgstr ""
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
