@@ -10,7 +10,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LIBRARY_GAMES_INPUT } from "../../fixtures/libraryGames";
 import { buildLibrary } from "../../library";
@@ -99,6 +99,11 @@ beforeEach(() => {
   });
 });
 
+/** Shows where the router is, to see a redirect land. */
+function Where() {
+  return <p>at {useLocation().pathname}</p>;
+}
+
 function renderPreview(shortname: string) {
   render(
     <MemoryRouter>
@@ -149,6 +154,21 @@ describe("HubGamePreview", () => {
     fireEvent.click(screen.getByRole("button", { name: "Discord" }));
     expect(state.openUrl).toHaveBeenCalledWith("https://discord.test/mf");
     expect(screen.queryByRole("button", { name: "Script" })).toBeNull();
+  });
+
+  it("hands over to the full page under the scanned name once installed", () => {
+    const ba = games.find((g) => g.id === "ba");
+    const name = ba?.installed[0]?.name ?? "";
+    expect(name).not.toBe("");
+    render(
+      <MemoryRouter>
+        <HubGamePreview shortname="BA" scan={null} />
+        <Where />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByText(`at /library/games/${encodeURIComponent(name)}`),
+    ).toBeTruthy();
   });
 
   it("waits for the hub's list before saying a game is missing", () => {

@@ -3,7 +3,7 @@ import { Button } from "@picoframe/frame";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ArrowLeft, Download, ExternalLink, Loader2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, Navigate } from "react-router";
 import { useWriteRootPath } from "@/downloads/config";
 import { useDownloadQueue } from "@/downloads/DownloadQueueProvider";
 import {
@@ -136,6 +136,18 @@ export function HubGamePreview({
   if (!game || !hub) {
     if (hubLoading) return <DetailLoading backTo="/library/games" />;
     return <NotFound backTo="/library/games" label={t`game`} />;
+  }
+
+  // The hub shortname is rarely the scanned name, so once the game is
+  // installed this page hands over to the full one under its scanned name.
+  const installed = game.installed[0];
+  if (installed) {
+    return (
+      <Navigate
+        replace
+        to={`/library/games/${encodeURIComponent(installed.name)}`}
+      />
+    );
   }
 
   const install = async () => {
