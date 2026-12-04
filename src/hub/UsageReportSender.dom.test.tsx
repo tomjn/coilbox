@@ -13,7 +13,10 @@ vi.mock("@picoframe/frame", () => ({
 vi.mock("@tauri-apps/api/app", () => ({
   getVersion: async () => "1.35.0",
 }));
-vi.mock("./config", () => ({ useTrustedHubUrl: () => state.hubUrl }));
+vi.mock("./config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./config")>()),
+  useTrustedHubUrl: () => state.hubUrl,
+}));
 
 import {
   installSettingsStorage,

@@ -18,6 +18,7 @@ import {
   readStoredSettingIfInstalled,
   writeStoredSetting,
 } from "@/lib/storedSetting";
+import { DEFAULT_HUB_URL, LEGACY_HUB_ORIGIN } from "./config";
 
 /** The player's switch, on by default. */
 export const USAGE_REPORT_ENABLED_KEY = "hub.usageReport.enabled";
@@ -91,9 +92,20 @@ export function usageReportDue(
   return { firstThisWeek: last.week !== isoWeek(now) };
 }
 
-/** Where to send the report. Same prefix handling as the download count. */
+/**
+ * Where to send the report. Same prefix handling as the download count. A hub
+ * address still set to the hub's old Vercel address is sent to the hub itself,
+ * because everything through Vercel arrives from Vercel's addresses and would
+ * share one rate limit.
+ */
 export function usageReportUrl(base: string): string {
-  return `${base.replace(/\/+$/, "")}/api/v1/usage`;
+  let hub = base;
+  try {
+    if (new URL(base).origin === LEGACY_HUB_ORIGIN) hub = DEFAULT_HUB_URL;
+  } catch {
+    // Not a URL, so the fetch fails like any other bad address.
+  }
+  return `${hub.replace(/\/+$/, "")}/api/v1/usage`;
 }
 
 /**
