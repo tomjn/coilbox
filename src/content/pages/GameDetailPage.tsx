@@ -60,6 +60,7 @@ import { GameLibrarySummary } from "./components/GameLibrarySummary";
 import { GameMutatorsTab } from "./components/GameMutatorsTab";
 import { GameSourcesTab } from "./components/GameSourcesTab";
 import { GameVersionsTab } from "./components/GameVersionsTab";
+import { HubGamePreview } from "./components/HubGamePreview";
 import { MissionRuntimeSection } from "./components/MissionRuntimeSection";
 import { OptionCards } from "./components/OptionsList";
 import { StartModeActions } from "./components/StartModeActions";
@@ -68,7 +69,6 @@ import {
   DetailError,
   DetailLoading,
   MissingDependencyBanner,
-  NotFound,
   WarningBanner,
 } from "./components/states";
 
@@ -227,7 +227,8 @@ export default function GameDetailPage() {
       />
     );
   if (!data || loading) return <DetailLoading backTo="/library/games" />;
-  if (!game) return <NotFound backTo="/library/games" label={t`game`} />;
+  // A game not on disk opens here from its card by hub shortname.
+  if (!game) return <HubGamePreview shortname={decoded} scan={data} />;
 
   const checksum = gameInfo?.checksum;
   const dependencyCount = game.dependencyArchives.length;

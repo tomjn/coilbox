@@ -1456,6 +1456,11 @@ msgstr "{0}（この試合を再現できませんでした）"
 msgid "{0} {resourceName}"
 msgstr "{0} {resourceName}"
 
+#. placeholder {0}: hub.title
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "{0} art"
+msgstr ""
+
 #. placeholder {0}: found.unnamed
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
@@ -13182,6 +13187,7 @@ msgstr "後"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
 #: src/i18n/frameStrings.ts
@@ -15292,6 +15298,7 @@ msgstr "自身のユニットにダメージを与えない"
 #: src/content/pages/components/DeleteReplayButton.tsx
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GatherReplaysButton.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/KeyBindingEditor.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
 #: src/content/pages/components/MissionRuntimeSection.tsx
@@ -23573,6 +23580,7 @@ msgid "Faction logos were not sent. {0}"
 msgstr "勢力のロゴは送信されませんでした。{0}"
 
 #: src/content/pages/components/BuildTreeExportButton.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
@@ -25190,6 +25198,7 @@ msgstr "銀河を征服"
 msgid "Galaxy layout preview"
 msgstr "銀河の配置のプレビュー"
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -27916,6 +27925,7 @@ msgstr "キューの途中に挿入"
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameMutatorsTab.tsx
 #: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/downloads/pages/components/EngineInstaller.tsx
@@ -28623,6 +28633,10 @@ msgstr "斜体"
 #, fuzzy
 msgid "Item"
 msgstr "アイテム"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "Items"
+msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -29488,6 +29502,10 @@ msgstr "レイテンシー (p50 / p95 / p99)"
 #, fuzzy
 msgid "Latest"
 msgstr "最新"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "Latest release"
+msgstr ""
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 msgid "Latest release {releaseName}"
@@ -45668,6 +45686,7 @@ msgstr "ダウンロードを有効にするには、<0>コンテンツフォル
 msgid "Set a download folder in <0>Content folders settings</0> to install it."
 msgstr "インストールするには、<0>コンテンツフォルダーの設定</0>でダウンロードフォルダーを設定してください。"
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GamesPage.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders</0> to install games."
@@ -47517,6 +47536,7 @@ msgstr "ソースマップ"
 msgid "Source rebuilt from the file. Compiling it gives back this .cob."
 msgstr "ファイルからソースを再構築しました。これをコンパイルすると、この .cob に戻ります。"
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/downloads/index.ts
 #, fuzzy
@@ -51146,6 +51166,10 @@ msgstr ""
 msgid "The hub keeps the name of your account, privately."
 msgstr "ハブはアカウント名を非公開で保持します。"
 
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "The hub lists no download source for this game."
+msgstr ""
+
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
 msgid "The hub lists this as {listed}, but what it sent is {sent}."
@@ -51211,6 +51235,10 @@ msgstr "ハブが画像の検索を拒否しました（HTTP {status}）。"
 #, fuzzy
 msgid "The hub refused these factions, so they have no logo: {names}."
 msgstr "ハブがこれらの勢力を拒否したため、ロゴがありません：{names}。"
+
+#: src/hub/api.ts
+msgid "The hub sent a faction list with no factions in it."
+msgstr ""
 
 #: src/hub/api.ts
 #, fuzzy
@@ -56568,6 +56596,7 @@ msgstr "ユニットの範囲"
 
 #: src/content/index.ts
 #: src/content/matchStats.ts
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
 #: src/content/pages/GameDetailPage.tsx
@@ -57660,6 +57689,10 @@ msgstr "ゲームを表示"
 #, fuzzy
 msgid "View map"
 msgstr "マップを表示"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "View on hub"
+msgstr ""
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx

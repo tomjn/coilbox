@@ -1213,6 +1213,11 @@ msgstr ""
 msgid "{0} {resourceName}"
 msgstr ""
 
+#. placeholder {0}: hub.title
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "{0} art"
+msgstr ""
+
 #. placeholder {0}: found.unnamed
 #: src/content/pages/components/PlayerNamedStarts.tsx
 msgid "{0} at a position with no name."
@@ -10761,6 +10766,7 @@ msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
 #: src/i18n/frameStrings.ts
@@ -12485,6 +12491,7 @@ msgstr ""
 #: src/content/pages/components/DeleteReplayButton.tsx
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GatherReplaysButton.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/KeyBindingEditor.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
 #: src/content/pages/components/MissionRuntimeSection.tsx
@@ -19288,6 +19295,7 @@ msgid "Faction logos were not sent. {0}"
 msgstr ""
 
 #: src/content/pages/components/BuildTreeExportButton.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
 msgid "Factions"
@@ -20598,6 +20606,7 @@ msgstr ""
 msgid "Galaxy layout preview"
 msgstr ""
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -22829,6 +22838,7 @@ msgstr ""
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameMutatorsTab.tsx
 #: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/downloads/pages/components/EngineInstaller.tsx
@@ -23407,6 +23417,10 @@ msgstr ""
 #: src/downloads/pages/ActivityPage.tsx
 #: src/hub/index.tsx
 msgid "Item"
+msgstr ""
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "Items"
 msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
@@ -24106,6 +24120,10 @@ msgstr ""
 
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 msgid "Latest"
+msgstr ""
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "Latest release"
 msgstr ""
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
@@ -37330,6 +37348,7 @@ msgstr ""
 msgid "Set a download folder in <0>Content folders settings</0> to install it."
 msgstr ""
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GamesPage.tsx
 msgid "Set a download folder in <0>Content folders</0> to install games."
 msgstr ""
@@ -38841,6 +38860,7 @@ msgstr ""
 msgid "Source rebuilt from the file. Compiling it gives back this .cob."
 msgstr ""
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/downloads/index.ts
 msgid "Sources"
@@ -41805,6 +41825,10 @@ msgstr ""
 msgid "The hub keeps the name of your account, privately."
 msgstr ""
 
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "The hub lists no download source for this game."
+msgstr ""
+
 #: src/hub/pages/ItemPage.tsx
 msgid "The hub lists this as {listed}, but what it sent is {sent}."
 msgstr ""
@@ -41859,6 +41883,10 @@ msgstr ""
 
 #: src/hub/assets/pictureSweep.ts
 msgid "The hub refused these factions, so they have no logo: {names}."
+msgstr ""
+
+#: src/hub/api.ts
+msgid "The hub sent a faction list with no factions in it."
 msgstr ""
 
 #: src/hub/api.ts
@@ -46210,6 +46238,7 @@ msgstr ""
 
 #: src/content/index.ts
 #: src/content/matchStats.ts
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
 #: src/content/pages/GameDetailPage.tsx
@@ -47110,6 +47139,10 @@ msgstr ""
 #: src/content/pages/ArchiveDetailPage.tsx
 #: src/content/pages/components/ArchiveRow.tsx
 msgid "View map"
+msgstr ""
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "View on hub"
 msgstr ""
 
 #: src/hub/pages/ItemPage.tsx

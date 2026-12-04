@@ -1456,6 +1456,11 @@ msgstr "{0} (no reprodujo esta partida)"
 msgid "{0} {resourceName}"
 msgstr "{0} {resourceName}"
 
+#. placeholder {0}: hub.title
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "{0} art"
+msgstr ""
+
 #. placeholder {0}: found.unnamed
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
@@ -13182,6 +13187,7 @@ msgstr "trasero"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
 #: src/i18n/frameStrings.ts
@@ -15292,6 +15298,7 @@ msgstr "No puede dañar a su propia unidad"
 #: src/content/pages/components/DeleteReplayButton.tsx
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GatherReplaysButton.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/KeyBindingEditor.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
 #: src/content/pages/components/MissionRuntimeSection.tsx
@@ -23573,6 +23580,7 @@ msgid "Faction logos were not sent. {0}"
 msgstr "No se enviaron los logotipos de facciones. {0}"
 
 #: src/content/pages/components/BuildTreeExportButton.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
@@ -25190,6 +25198,7 @@ msgstr "Galaxia conquistada"
 msgid "Galaxy layout preview"
 msgstr "Vista previa de la disposición de la galaxia"
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -27916,6 +27925,7 @@ msgstr "insertada a mitad de la cola"
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameMutatorsTab.tsx
 #: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/downloads/pages/components/EngineInstaller.tsx
@@ -28623,6 +28633,10 @@ msgstr "Cursiva"
 #, fuzzy
 msgid "Item"
 msgstr "Elemento"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "Items"
+msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -29488,6 +29502,10 @@ msgstr "Latencia (p50 / p95 / p99)"
 #, fuzzy
 msgid "Latest"
 msgstr "Más reciente"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "Latest release"
+msgstr ""
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 msgid "Latest release {releaseName}"
@@ -45668,6 +45686,7 @@ msgstr "Configura una carpeta de descargas en <0>Ajustes de carpetas de contenid
 msgid "Set a download folder in <0>Content folders settings</0> to install it."
 msgstr "Configura una carpeta de descargas en <0>Ajustes de carpetas de contenido</0> para instalarlo."
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GamesPage.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders</0> to install games."
@@ -47517,6 +47536,7 @@ msgstr "Mapas de origen"
 msgid "Source rebuilt from the file. Compiling it gives back this .cob."
 msgstr "Código fuente reconstruido a partir del archivo. Al compilarlo se obtiene de nuevo este .cob."
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/downloads/index.ts
 #, fuzzy
@@ -51146,6 +51166,10 @@ msgstr ""
 msgid "The hub keeps the name of your account, privately."
 msgstr "El hub guarda el nombre de tu cuenta, de forma privada."
 
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "The hub lists no download source for this game."
+msgstr ""
+
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
 msgid "The hub lists this as {listed}, but what it sent is {sent}."
@@ -51211,6 +51235,10 @@ msgstr "El hub rechazó la búsqueda de imágenes (HTTP {status})."
 #, fuzzy
 msgid "The hub refused these factions, so they have no logo: {names}."
 msgstr "El hub rechazó estas facciones, así que no tienen logotipo: {names}."
+
+#: src/hub/api.ts
+msgid "The hub sent a faction list with no factions in it."
+msgstr ""
 
 #: src/hub/api.ts
 #, fuzzy
@@ -56568,6 +56596,7 @@ msgstr "Volumen de la unidad"
 
 #: src/content/index.ts
 #: src/content/matchStats.ts
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
 #: src/content/pages/GameDetailPage.tsx
@@ -57660,6 +57689,10 @@ msgstr "Ver juego"
 #, fuzzy
 msgid "View map"
 msgstr "Ver mapa"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "View on hub"
+msgstr ""
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
