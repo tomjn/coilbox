@@ -2,6 +2,7 @@ import { useHubUrl } from "../config";
 import { ReplayAutoSendControl } from "../replaySend/ReplayAutoSendControl";
 import { MapArchivesControl } from "./components/MapArchivesControl";
 import { ShareAssetsPanel } from "./components/ShareAssetsPanel";
+import { UsageReportControl } from "./components/UsageReportControl";
 
 /**
  * The hub plugin's settings section (`/settings/hub`, issue #1353): signing in and
@@ -26,7 +27,8 @@ import { ShareAssetsPanel } from "./components/ShareAssetsPanel";
  *
  * Sending finished matches (`../replaySend/ReplayAutoSendControl.tsx`, issue
  * #5494) and uploading map files in bulk (`./components/MapArchivesControl.tsx`)
- * sit below the panel and only here, not in the Share menu.
+ * sit below the panel and only here, not in the Share menu, as does the daily
+ * usage report's switch (`./components/UsageReportControl.tsx`, issue #5606).
  */
 export default function HubSettings() {
   const hubUrl = useHubUrl();
@@ -35,6 +37,7 @@ export default function HubSettings() {
       <ShareAssetsPanel hubUrl={hubUrl} />
       <ReplayAutoSendControl />
       <MapArchivesControl hubUrl={hubUrl} />
+      <UsageReportControl />
     </div>
   );
 }
