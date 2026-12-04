@@ -162,6 +162,16 @@ describe("sendUsageReportIfDue", () => {
     expect(readStoredSetting(USAGE_REPORT_LAST_KEY, null)).toBeNull();
   });
 
+  it("sends to the hub itself, never its old Vercel address", () => {
+    for (const old of [
+      "https://coilbox-hub.vercel.app/",
+      "http://coilbox-hub.vercel.app",
+      "https://coilbox-hub.vercel.app:443/hub",
+    ]) {
+      expect(usageReportUrl(old)).toBe("https://hub.coilbox.org/api/v1/usage");
+    }
+  });
+
   it("builds the address under a prefixed hub", () => {
     expect(usageReportUrl("https://hub.test/sub/")).toBe(
       "https://hub.test/sub/api/v1/usage",
