@@ -113,8 +113,10 @@ describe("Games card per state", () => {
     expect(buttons()).toEqual(["Install"]);
     fireEvent.click(screen.getByRole("button", { name: "Install" }));
     expect(onInstall).toHaveBeenCalledOnce();
-    // Not installed, so there is no detail page to link to.
-    expect(screen.queryByRole("link")).toBeNull();
+    // Not installed, so the card opens the hub preview by shortname.
+    expect(
+      screen.getByRole("link", { name: "Metal Factions" }).getAttribute("href"),
+    ).toBe("/library/games/MF");
   });
 
   it("local: Local badge, not on the hub, Play", () => {

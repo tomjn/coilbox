@@ -41,6 +41,17 @@ vi.mock("@picoframe/frame", async () => ({
   useDrawer: () => ({ open: () => {}, close: () => {}, isOpen: false }),
 }));
 
+// A game missing from the scan falls through to the hub preview, which shows
+// the same notice when the hub does not list it either. That has its own test.
+vi.mock("./components/HubGamePreview", async () => {
+  const { NotFound } = await vi.importActual<
+    typeof import("./components/states")
+  >("./components/states");
+  return {
+    HubGamePreview: () => <NotFound backTo="/library/games" label="game" />,
+  };
+});
+
 vi.mock("../config", () => {
   const scan = () => ({
     data: {

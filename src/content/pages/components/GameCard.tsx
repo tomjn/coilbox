@@ -90,9 +90,9 @@ const RAISED = "pointer-events-auto relative z-10";
  * branding banner, then the game's own loading screen, then the unit renders
  * the hub draws for a game with no art.
  *
- * An installed card links to the game's detail page through a stretched
- * overlay, with the buttons raised above it so a `<button>` never sits inside
- * an `<a>`.
+ * A card links to the game's detail page through a stretched overlay, with
+ * the buttons raised above it so a `<button>` never sits inside an `<a>`. A
+ * game not on disk links by its hub shortname, which opens the hub preview.
  */
 export function GameCard({
   game,
@@ -273,9 +273,9 @@ export function GameCard({
         </div>
       }
     >
-      {installed && (
+      {(installed || game.hub) && (
         <Link
-          to={`/library/games/${encodeURIComponent(installed.name)}`}
+          to={`/library/games/${encodeURIComponent(installed?.name ?? game.hub?.shortname ?? "")}`}
           aria-label={title}
           className="absolute inset-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         />
