@@ -163,9 +163,13 @@ describe("sendUsageReportIfDue", () => {
   });
 
   it("sends to the hub itself, never its old Vercel address", () => {
-    expect(usageReportUrl("https://coilbox-hub.vercel.app/")).toBe(
-      "https://hub.coilbox.org/api/v1/usage",
-    );
+    for (const old of [
+      "https://coilbox-hub.vercel.app/",
+      "http://coilbox-hub.vercel.app",
+      "https://coilbox-hub.vercel.app:443/hub",
+    ]) {
+      expect(usageReportUrl(old)).toBe("https://hub.coilbox.org/api/v1/usage");
+    }
   });
 
   it("builds the address under a prefixed hub", () => {

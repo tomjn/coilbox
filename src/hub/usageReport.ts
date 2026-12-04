@@ -101,7 +101,9 @@ export function usageReportDue(
 export function usageReportUrl(base: string): string {
   let hub = base;
   try {
-    if (new URL(base).origin === LEGACY_HUB_ORIGIN) hub = DEFAULT_HUB_URL;
+    // By host, so `http://` or a port still counts as the old address.
+    const legacyHost = new URL(LEGACY_HUB_ORIGIN).hostname;
+    if (new URL(base).hostname === legacyHost) hub = DEFAULT_HUB_URL;
   } catch {
     // Not a URL, so the fetch fails like any other bad address.
   }
