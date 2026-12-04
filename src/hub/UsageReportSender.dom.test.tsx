@@ -49,6 +49,17 @@ describe("UsageReportSender", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("https://hub.test/api/v1/usage");
   });
 
+  it("sends nothing when the hub address changes", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 404 }));
+    const { rerender } = render(<UsageReportSender />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    resetUsageReportAttempt();
+    state.hubUrl = "https://h";
+    rerender(<UsageReportSender />);
+    await settle();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("sends nothing with the setting off", async () => {
     state.on = false;
     render(<UsageReportSender />);

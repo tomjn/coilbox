@@ -1,6 +1,6 @@
 import { useSetting } from "@picoframe/frame";
 import { getVersion } from "@tauri-apps/api/app";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTrustedHubUrl } from "./config";
 import { sendUsageReportIfDue, USAGE_REPORT_ENABLED_KEY } from "./usageReport";
 
@@ -16,13 +16,18 @@ const CHECK_EVERY_MS = 60 * 60 * 1000;
 export default function UsageReportSender() {
   const [on] = useSetting<boolean>(USAGE_REPORT_ENABLED_KEY, true);
   const hubUrl = useTrustedHubUrl();
+  // Read when a check runs, so typing a new address in settings sends nothing.
+  const hubUrlRef = useRef(hubUrl);
+  hubUrlRef.current = hubUrl;
+  const hasHub = hubUrl !== null;
   useEffect(() => {
-    if (!on || !hubUrl) return;
+    if (!on || !hasHub) return;
     let cancelled = false;
     const check = () => {
       void getVersion()
         .then((version) => {
-          if (!cancelled) return sendUsageReportIfDue(hubUrl, version);
+          const base = hubUrlRef.current;
+          if (!cancelled && base) return sendUsageReportIfDue(base, version);
         })
         .catch(() => undefined);
     };
@@ -32,6 +37,6 @@ export default function UsageReportSender() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [on, hubUrl]);
+  }, [on, hasHub]);
   return null;
 }
