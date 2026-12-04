@@ -37045,6 +37045,10 @@ msgstr ""
 msgid "Send again"
 msgstr ""
 
+#: src/hub/pages/components/UsageReportControl.tsx
+msgid "Send an anonymous usage report once a day"
+msgstr ""
+
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "Send analysis"
 msgstr ""
@@ -37182,6 +37186,10 @@ msgstr ""
 #: src/multiplayer/ConsoleDrawer.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Sending…"
+msgstr ""
+
+#: src/hub/pages/components/UsageReportControl.tsx
+msgid "Sends only your Coilbox version, and whether this is the first report this week."
 msgstr ""
 
 #: src/lego/animPresets.ts
@@ -46746,6 +46754,10 @@ msgstr ""
 
 #: src/lego/pages/components/EnvironmentPicker.tsx
 msgid "Upright"
+msgstr ""
+
+#: src/hub/pages/components/UsageReportControl.tsx
+msgid "Usage report"
 msgstr ""
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx

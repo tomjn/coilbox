@@ -45348,6 +45348,10 @@ msgstr "Een ruwe opdracht versturen…"
 msgid "Send again"
 msgstr ""
 
+#: src/hub/pages/components/UsageReportControl.tsx
+msgid "Send an anonymous usage report once a day"
+msgstr ""
+
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "Send analysis"
 msgstr ""
@@ -45511,6 +45515,10 @@ msgstr "Versturen: {game}"
 #, fuzzy
 msgid "Sending…"
 msgstr "Versturen…"
+
+#: src/hub/pages/components/UsageReportControl.tsx
+msgid "Sends only your Coilbox version, and whether this is the first report this week."
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -57251,6 +57259,10 @@ msgstr "Uploaden…"
 #, fuzzy
 msgid "Upright"
 msgstr "Rechtop"
+
+#: src/hub/pages/components/UsageReportControl.tsx
+msgid "Usage report"
+msgstr ""
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy

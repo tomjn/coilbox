@@ -9,6 +9,7 @@ import UploadRunBadge from "./assets/UploadRunBadge";
 import { isHubItemPageReachable } from "./config";
 import HubSettings from "./pages/SettingsSection";
 import ReplayAutoSend from "./replaySend/ReplayAutoSend";
+import UsageReportSender from "./UsageReportSender";
 import ArchiveUploadBadge from "./upload/ArchiveUploadBadge";
 
 /**
@@ -74,6 +75,8 @@ const hubPlugin: FramePlugin = {
     // Draws nothing. It sends finished matches while the player has asked for
     // that (issue #5494).
     { slot: "topbar.right", order: 2.7, Component: ReplayAutoSend },
+    // Draws nothing. It sends the daily usage report (issue #5606).
+    { slot: "topbar.right", order: 2.8, Component: UsageReportSender },
   ],
   settings: [
     {
