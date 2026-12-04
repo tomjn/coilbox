@@ -1456,6 +1456,11 @@ msgstr "{0} (nie odtworzono tego meczu)"
 msgid "{0} {resourceName}"
 msgstr "{0} {resourceName}"
 
+#. placeholder {0}: hub.title
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "{0} art"
+msgstr ""
+
 #. placeholder {0}: found.unnamed
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
@@ -13182,6 +13187,7 @@ msgstr "tył"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
 #: src/i18n/frameStrings.ts
@@ -15292,6 +15298,7 @@ msgstr "Nie może ranić własnej jednostki"
 #: src/content/pages/components/DeleteReplayButton.tsx
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GatherReplaysButton.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/KeyBindingEditor.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
 #: src/content/pages/components/MissionRuntimeSection.tsx
@@ -23573,6 +23580,7 @@ msgid "Faction logos were not sent. {0}"
 msgstr "Nie wysłano logo frakcji. {0}"
 
 #: src/content/pages/components/BuildTreeExportButton.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
@@ -25190,6 +25198,7 @@ msgstr "Galaktyka podbita"
 msgid "Galaxy layout preview"
 msgstr "Podgląd układu galaktyki"
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -27916,6 +27925,7 @@ msgstr "wstawiony w środek kolejki"
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameMutatorsTab.tsx
 #: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/downloads/pages/components/EngineInstaller.tsx
@@ -28623,6 +28633,10 @@ msgstr "Kursywa"
 #, fuzzy
 msgid "Item"
 msgstr "Element"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "Items"
+msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -29488,6 +29502,10 @@ msgstr "Opóźnienie (p50 / p95 / p99)"
 #, fuzzy
 msgid "Latest"
 msgstr "Najnowsze"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "Latest release"
+msgstr ""
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 msgid "Latest release {releaseName}"
@@ -45668,6 +45686,7 @@ msgstr "Ustaw folder pobierania w <0>ustawieniach folderów zawartości</0>, aby
 msgid "Set a download folder in <0>Content folders settings</0> to install it."
 msgstr "Ustaw folder pobierania w <0>ustawieniach folderów zawartości</0>, aby ją zainstalować."
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GamesPage.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders</0> to install games."
@@ -47517,6 +47536,7 @@ msgstr "Mapy źródłowe"
 msgid "Source rebuilt from the file. Compiling it gives back this .cob."
 msgstr "Źródło odtworzone z pliku. Jego kompilacja daje ten sam .cob."
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/downloads/index.ts
 #, fuzzy
@@ -51146,6 +51166,10 @@ msgstr ""
 msgid "The hub keeps the name of your account, privately."
 msgstr "Hub prywatnie przechowuje nazwę twojego konta."
 
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "The hub lists no download source for this game."
+msgstr ""
+
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
 msgid "The hub lists this as {listed}, but what it sent is {sent}."
@@ -51211,6 +51235,10 @@ msgstr "Hub odrzucił wyszukiwanie obrazków (HTTP {status})."
 #, fuzzy
 msgid "The hub refused these factions, so they have no logo: {names}."
 msgstr "Hub odrzucił te frakcje, więc nie mają logo: {names}."
+
+#: src/hub/api.ts
+msgid "The hub sent a faction list with no factions in it."
+msgstr ""
 
 #: src/hub/api.ts
 #, fuzzy
@@ -56568,6 +56596,7 @@ msgstr "Bryła jednostki"
 
 #: src/content/index.ts
 #: src/content/matchStats.ts
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
 #: src/content/pages/GameDetailPage.tsx
@@ -57660,6 +57689,10 @@ msgstr "Pokaż grę"
 #, fuzzy
 msgid "View map"
 msgstr "Pokaż mapę"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "View on hub"
+msgstr ""
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx

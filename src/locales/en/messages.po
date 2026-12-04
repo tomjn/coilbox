@@ -1213,6 +1213,11 @@ msgstr "{0} (did not reproduce this match)"
 msgid "{0} {resourceName}"
 msgstr "{0} {resourceName}"
 
+#. placeholder {0}: hub.title
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "{0} art"
+msgstr "{0} art"
+
 #. placeholder {0}: found.unnamed
 #: src/content/pages/components/PlayerNamedStarts.tsx
 msgid "{0} at a position with no name."
@@ -10762,6 +10767,7 @@ msgstr "back"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
 #: src/i18n/frameStrings.ts
@@ -12486,6 +12492,7 @@ msgstr "Can't damage its own unit"
 #: src/content/pages/components/DeleteReplayButton.tsx
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GatherReplaysButton.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/KeyBindingEditor.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
 #: src/content/pages/components/MissionRuntimeSection.tsx
@@ -19289,6 +19296,7 @@ msgid "Faction logos were not sent. {0}"
 msgstr "Faction logos were not sent. {0}"
 
 #: src/content/pages/components/BuildTreeExportButton.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
 msgid "Factions"
@@ -20599,6 +20607,7 @@ msgstr "Galaxy conquered"
 msgid "Galaxy layout preview"
 msgstr "Galaxy layout preview"
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -22830,6 +22839,7 @@ msgstr "inserted mid-queue"
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameMutatorsTab.tsx
 #: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/downloads/pages/components/EngineInstaller.tsx
@@ -23409,6 +23419,10 @@ msgstr "Italic"
 #: src/hub/index.tsx
 msgid "Item"
 msgstr "Item"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "Items"
+msgstr "Items"
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 msgid "its {list}, deleted from disk"
@@ -24108,6 +24122,10 @@ msgstr "Latency (p50 / p95 / p99)"
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 msgid "Latest"
 msgstr "Latest"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "Latest release"
+msgstr "Latest release"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 msgid "Latest release {releaseName}"
@@ -37331,6 +37349,7 @@ msgstr "Set a download folder in <0>Content folders settings</0> to enable downl
 msgid "Set a download folder in <0>Content folders settings</0> to install it."
 msgstr "Set a download folder in <0>Content folders settings</0> to install it."
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GamesPage.tsx
 msgid "Set a download folder in <0>Content folders</0> to install games."
 msgstr "Set a download folder in <0>Content folders</0> to install games."
@@ -38842,6 +38861,7 @@ msgstr "Source maps"
 msgid "Source rebuilt from the file. Compiling it gives back this .cob."
 msgstr "Source rebuilt from the file. Compiling it gives back this .cob."
 
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/downloads/index.ts
 msgid "Sources"
@@ -41806,6 +41826,10 @@ msgstr "The hub is keeping its older track of this match, because it cannot repl
 msgid "The hub keeps the name of your account, privately."
 msgstr "The hub keeps the name of your account, privately."
 
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "The hub lists no download source for this game."
+msgstr "The hub lists no download source for this game."
+
 #: src/hub/pages/ItemPage.tsx
 msgid "The hub lists this as {listed}, but what it sent is {sent}."
 msgstr "The hub lists this as {listed}, but what it sent is {sent}."
@@ -41861,6 +41885,10 @@ msgstr "The hub refused the picture lookup (HTTP {status})."
 #: src/hub/assets/pictureSweep.ts
 msgid "The hub refused these factions, so they have no logo: {names}."
 msgstr "The hub refused these factions, so they have no logo: {names}."
+
+#: src/hub/api.ts
+msgid "The hub sent a faction list with no factions in it."
+msgstr "The hub sent a faction list with no factions in it."
 
 #: src/hub/api.ts
 msgid "The hub sent a games list with no games in it."
@@ -46211,6 +46239,7 @@ msgstr "Unit volume"
 
 #: src/content/index.ts
 #: src/content/matchStats.ts
+#: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
 #: src/content/pages/GameDetailPage.tsx
@@ -47112,6 +47141,10 @@ msgstr "View game"
 #: src/content/pages/components/ArchiveRow.tsx
 msgid "View map"
 msgstr "View map"
+
+#: src/content/pages/components/HubGamePreview.tsx
+msgid "View on hub"
+msgstr "View on hub"
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
