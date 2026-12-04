@@ -35,6 +35,8 @@ const ITEMS_FORMAT = "coilbox-hub-items";
 const ITEM_FORMAT = "coilbox-hub-item";
 /** From `lib/api/gameList.ts` in tomjn/coilbox-hub. */
 const GAMES_FORMAT = "coilbox-hub-games";
+/** `GET /api/v1/games/{shortname}/factions`. */
+const FACTIONS_FORMAT = "coilbox-hub-factions";
 /** `GET /api/v1/lobby-servers`, documented in `docs/lobby-servers.md` in tomjn/coilbox-hub. */
 const LOBBY_SERVERS_FORMAT = "coilbox-hub-lobby-servers";
 /** `GET /api/v1/map-packs` (issue #3143), proposed but not yet built on the hub -
@@ -492,9 +494,26 @@ export interface HubGame {
   /** Every release the hub holds facts for, newest first, verbatim as each
    *  game's modinfo spelled it. Absent from a hub that predates it. */
   releases?: string[];
+  /** The links the game's owner listed, in their order. Absent from a hub
+   *  that predates it (tomjn/coilbox-hub#884). */
+  links?: HubGameLink[];
   faction_count: number;
   unit_count: number;
   item_count: number;
+}
+
+/** One of a game's {@link HubGame.links}. */
+export interface HubGameLink {
+  label: string;
+  url: string;
+}
+
+/** A faction as `GET /api/v1/games/{shortname}/factions` lists it. */
+export interface HubFaction {
+  key: string;
+  name: string;
+  tagline: string | null;
+  description: string | null;
 }
 
 /** One unit render in a game's {@link HubGame.card_renders}. */
@@ -559,6 +578,56 @@ export function fetchHubGames(
   signal?: AbortSignal,
 ): Promise<HubResult<HubGame[]>> {
   return getJson(hubGamesUrl(base), readGamesBody, signal);
+}
+
+/** Build the URL of one game's faction list. */
+export function hubGameFactionsUrl(base: string, shortname: string): string {
+  return hubUrl(
+    base,
+    `/api/v1/games/${encodeURIComponent(shortname)}/factions`,
+  ).toString();
+}
+
+/**
+ * Read a faction list that already came back 2xx. An entry with no name is
+ * dropped, and a tagline or description that is not text is read as none.
+ */
+export function readFactionsBody(body: unknown): HubResult<HubFaction[]> {
+  const envelope = readEnvelope(body, FACTIONS_FORMAT);
+  if (!envelope.ok) return { ok: false, reason: envelope.reason };
+  const { factions } = envelope.body;
+  if (!Array.isArray(factions)) {
+    return {
+      ok: false,
+      reason: t`The hub sent a faction list with no factions in it.`,
+    };
+  }
+  const text = (v: unknown) => (typeof v === "string" && v.trim() ? v : null);
+  return {
+    ok: true,
+    value: factions.flatMap((f) => {
+      if (!f || typeof f !== "object") return [];
+      const { key, name, tagline, description } = f as Record<string, unknown>;
+      if (typeof name !== "string" || !name.trim()) return [];
+      return [
+        {
+          key: typeof key === "string" ? key : name,
+          name,
+          tagline: text(tagline),
+          description: text(description),
+        },
+      ];
+    }),
+  };
+}
+
+/** Fetch one game's factions with their taglines and descriptions. Never throws. */
+export function fetchHubGameFactions(
+  base: string,
+  shortname: string,
+  signal?: AbortSignal,
+): Promise<HubResult<HubFaction[]>> {
+  return getJson(hubGameFactionsUrl(base, shortname), readFactionsBody, signal);
 }
 
 /** How the hub says a lobby address starts TLS. Null when nobody has set it. */

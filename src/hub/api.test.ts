@@ -8,12 +8,14 @@ import {
   fetchHubWidget,
   HUB_KINDS,
   HUB_LIST_KINDS,
+  hubGameFactionsUrl,
   hubGamesUrl,
   hubItemsUrl,
   hubItemUrl,
   hubMapPacksUrl,
   kindLabelPlural,
   kindsPlural,
+  readFactionsBody,
   readGamesBody,
   readItemBody,
   readItemsBody,
@@ -274,6 +276,52 @@ const A_GAME = {
 describe("hubGamesUrl", () => {
   it("builds the games listing address", () => {
     expect(hubGamesUrl(BASE)).toBe(`${BASE}/api/v1/games`);
+  });
+});
+
+describe("readFactionsBody", () => {
+  const body = (factions: unknown) => ({
+    format: "coilbox-hub-factions",
+    version: 1,
+    shortname: "SF",
+    factions,
+  });
+
+  it("reads each faction, with blank text read as none", () => {
+    const result = readFactionsBody(
+      body([
+        { key: "a", name: "Arm", tagline: "Robots", description: "Long" },
+        { key: "c", name: "Core", tagline: " ", description: null },
+      ]),
+    );
+    expect(result).toEqual({
+      ok: true,
+      value: [
+        { key: "a", name: "Arm", tagline: "Robots", description: "Long" },
+        { key: "c", name: "Core", tagline: null, description: null },
+      ],
+    });
+  });
+
+  it("drops an entry with no name", () => {
+    const result = readFactionsBody(body([{ key: "x" }, null, "Arm"]));
+    expect(result).toEqual({ ok: true, value: [] });
+  });
+
+  it("refuses a body whose factions are missing", () => {
+    expect(readFactionsBody(body(undefined))).toMatchObject({ ok: false });
+  });
+
+  it("refuses another format", () => {
+    expect(
+      readFactionsBody({ ...body([]), format: "coilbox-hub-games" }),
+    ).toMatchObject({ ok: false });
+  });
+
+  it("builds the URL with the shortname encoded", () => {
+    expect(hubGameFactionsUrl(`${BASE}/`, "S F")).toBe(
+      `${BASE}/api/v1/games/S%20F/factions`,
+    );
   });
 });
 

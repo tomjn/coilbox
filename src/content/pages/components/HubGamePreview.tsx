@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ArrowLeft, Download, ExternalLink, Loader2, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useWriteRootPath } from "@/downloads/config";
 import { useDownloadQueue } from "@/downloads/DownloadQueueProvider";
@@ -10,6 +10,11 @@ import {
   QueueProgress,
   StartingBar,
 } from "@/downloads/pages/components/ProgressBar";
+import {
+  fetchHubGameFactions,
+  type HubFaction,
+  type HubGameLink,
+} from "@/hub/api";
 import { assetCdnBase } from "@/hub/assets/tier";
 import { useTrustedHubUrl } from "@/hub/config";
 import { hubIconUrl, useHubGames } from "@/hub/gameIcons";
@@ -24,10 +29,58 @@ import { useUpdateSources } from "../../useUpdates";
 import { CardRenders, cardRenderUrls } from "./CardRenders";
 import { DetailLoading, NotFound } from "./states";
 
+/** A link from the hub that is safe to hand to the browser: http or https. */
+function openableLinks(links: readonly HubGameLink[] | undefined) {
+  if (!Array.isArray(links)) return [];
+  return links.filter((l) => {
+    if (!l || typeof l.label !== "string" || typeof l.url !== "string") {
+      return false;
+    }
+    try {
+      const { protocol } = new URL(l.url);
+      return protocol === "https:" || protocol === "http:";
+    } catch {
+      return false;
+    }
+  });
+}
+
+type FactionsState =
+  | { status: "idle" | "loading" }
+  | { status: "ok"; factions: HubFaction[] }
+  | { status: "failed"; reason: string };
+
+/** The game's factions from the hub, read only when `wanted`. */
+function useHubFactions(
+  hubUrl: string | null,
+  shortname: string | undefined,
+  wanted: boolean,
+): FactionsState {
+  const [state, setState] = useState<FactionsState>({ status: "idle" });
+  useEffect(() => {
+    if (!hubUrl || !shortname || !wanted) {
+      setState({ status: "idle" });
+      return;
+    }
+    const controller = new AbortController();
+    setState({ status: "loading" });
+    fetchHubGameFactions(hubUrl, shortname, controller.signal).then((r) => {
+      if (controller.signal.aborted) return;
+      setState(
+        r.ok
+          ? { status: "ok", factions: r.value }
+          : { status: "failed", reason: r.reason },
+      );
+    });
+    return () => controller.abort();
+  }, [hubUrl, shortname, wanted]);
+  return state;
+}
+
 /**
  * A game the player does not have yet, from what the hub knows about it: its
- * art, description, counts and latest release, with Install and a link to the
- * game's page on the hub. `GameDetailPage` shows it when no installed game
+ * art, icon, description, counts, latest release, links and factions, with
+ * Install and a link to the game's page on the hub. `GameDetailPage` shows it when no installed game
  * matches the URL, so the full page takes over once the install is scanned.
  */
 export function HubGamePreview({
@@ -61,6 +114,13 @@ export function HubGamePreview({
       hubIconUrl(hub?.card, hubUrl, assetCdnBase()))
     : null;
   const image = useBrandingImageState(imageUrl ? [imageUrl] : undefined);
+  const logoUrl = hubUrl ? hubIconUrl(hub?.logo, hubUrl, assetCdnBase()) : null;
+  const logo = useBrandingImageState(logoUrl ? [logoUrl] : undefined);
+  const factions = useHubFactions(
+    hubUrl,
+    hub?.shortname,
+    (hub?.faction_count ?? 0) > 0,
+  );
   const renderUrls =
     !image.src && !image.loading
       ? cardRenderUrls(hub?.card_renders, hubUrl)
@@ -96,6 +156,8 @@ export function HubGamePreview({
   const progress = download ? itemFor(download.identity) : null;
   const shownFailure = failure ?? download?.error;
   const latest = hub.releases?.[0];
+  const links = openableLinks(hub.links);
+  const factionList = factions.status === "ok" ? factions.factions : [];
   const sources = sourceKinds(game).join(" · ");
   const facts = [
     hub.faction_count > 0 && [t`Factions`, hub.faction_count],
@@ -131,7 +193,16 @@ export function HubGamePreview({
       </div>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{hub.title}</h1>
+        <div className="flex min-w-0 items-center gap-3">
+          {logo.src && (
+            <img
+              src={logo.src}
+              alt=""
+              className="size-12 shrink-0 rounded-md object-contain"
+            />
+          )}
+          <h1 className="text-2xl font-semibold">{hub.title}</h1>
+        </div>
         <div className="flex items-center gap-2">
           {hubUrl && (
             <Button
@@ -210,6 +281,53 @@ export function HubGamePreview({
             </div>
           ))}
         </dl>
+      )}
+
+      {links.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {links.map((l) => (
+            <li key={`${l.label} ${l.url}`}>
+              <Button
+                size="sm"
+                variant="outline"
+                title={l.url}
+                onClick={() => openUrl(l.url).catch(() => {})}
+              >
+                <ExternalLink className="size-4" />
+                {l.label}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {factions.status !== "idle" && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">
+            <Trans>Factions</Trans>
+          </h2>
+          {factions.status === "loading" ? (
+            <Loader2 className="size-4 animate-spin text-muted-foreground" />
+          ) : factions.status === "failed" ? (
+            <p className="text-sm text-muted-foreground">{factions.reason}</p>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {factionList.map((f) => (
+                <li key={f.key} className="rounded-lg border p-3">
+                  <p className="font-medium">{f.name}</p>
+                  {f.tagline && (
+                    <p className="text-sm text-muted-foreground">{f.tagline}</p>
+                  )}
+                  {f.description && (
+                    <p className="mt-2 whitespace-pre-line text-sm">
+                      {f.description}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
     </div>
   );

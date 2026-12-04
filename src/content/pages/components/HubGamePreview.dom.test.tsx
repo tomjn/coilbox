@@ -11,7 +11,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LIBRARY_GAMES_INPUT } from "../../fixtures/libraryGames";
 import { buildLibrary } from "../../library";
 
@@ -20,11 +20,35 @@ const state = vi.hoisted(() => ({
   enqueue: vi.fn(),
   openUrl: vi.fn(() => Promise.resolve()),
   installRequest: vi.fn(() => Promise.resolve({ request: "mf" })),
+  fetchFactions: vi.fn(),
 }));
 
 const { games } = buildLibrary(LIBRARY_GAMES_INPUT);
 
-vi.mock("../../useLibrary", () => ({ useLibrary: () => ({ games }) }));
+/** Metal Factions as the hub might describe it once it lists links. */
+const withHubExtras = games.map((g) =>
+  g.id === "mf" && g.hub
+    ? {
+        ...g,
+        hub: {
+          ...g.hub,
+          faction_count: 2,
+          links: [
+            { label: "Discord", url: "https://discord.test/mf" },
+            { label: "Script", url: "javascript:alert(1)" },
+          ],
+        },
+      }
+    : g,
+);
+
+vi.mock("../../useLibrary", () => ({
+  useLibrary: () => ({ games: withHubExtras }),
+}));
+vi.mock("@/hub/api", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@/hub/api")),
+  fetchHubGameFactions: state.fetchFactions,
+}));
 vi.mock("../../useUpdates", () => ({
   useUpdateSources: () => ({ catalogues: [], rapidVersions: undefined }),
 }));
@@ -62,6 +86,17 @@ afterEach(() => {
   state.enqueue.mockClear();
   state.openUrl.mockClear();
   state.installRequest.mockClear();
+  state.fetchFactions.mockReset();
+});
+
+beforeEach(() => {
+  state.fetchFactions.mockResolvedValue({
+    ok: true,
+    value: [
+      { key: "arm", name: "Arm", tagline: "Robots", description: null },
+      { key: "core", name: "Core", tagline: null, description: "Tanks" },
+    ],
+  });
 });
 
 function renderPreview(shortname: string) {
@@ -89,6 +124,31 @@ describe("HubGamePreview", () => {
     renderPreview("MF");
     fireEvent.click(screen.getByRole("button", { name: "View on hub" }));
     expect(state.openUrl).toHaveBeenCalledWith("https://hub.test/games/MF");
+  });
+
+  it("lists the factions the hub describes", async () => {
+    renderPreview("MF");
+    expect(await screen.findByText("Arm")).toBeTruthy();
+    expect(screen.getByText("Robots")).toBeTruthy();
+    expect(screen.getByText("Tanks")).toBeTruthy();
+    expect(state.fetchFactions).toHaveBeenCalledWith(
+      "https://hub.test",
+      "MF",
+      expect.anything(),
+    );
+  });
+
+  it("says why the factions could not be read", async () => {
+    state.fetchFactions.mockResolvedValue({ ok: false, reason: "Hub down." });
+    renderPreview("MF");
+    expect(await screen.findByText("Hub down.")).toBeTruthy();
+  });
+
+  it("opens the owner's links, leaving out any that are not web addresses", () => {
+    renderPreview("MF");
+    fireEvent.click(screen.getByRole("button", { name: "Discord" }));
+    expect(state.openUrl).toHaveBeenCalledWith("https://discord.test/mf");
+    expect(screen.queryByRole("button", { name: "Script" })).toBeNull();
   });
 
   it("waits for the hub's list before saying a game is missing", () => {
