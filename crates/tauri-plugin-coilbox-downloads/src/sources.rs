@@ -421,9 +421,17 @@ pub fn validate_repo(repo: &str) -> Result<String, String> {
 /// The Recoil 7z asset suffix for the current platform, e.g. `amd64-linux.7z`.
 /// `None` on platforms with no official build (macOS).
 pub fn recoil_asset_suffix() -> Option<&'static str> {
-    match std::env::consts::OS {
-        "linux" => Some("amd64-linux.7z"),
-        "windows" => Some("amd64-windows.7z"),
+    recoil_asset_suffix_for(std::env::consts::OS, std::env::consts::ARCH)
+}
+
+/// [`recoil_asset_suffix`] for a given OS and architecture, as
+/// `std::env::consts` names them. RecoilEngine releases ship
+/// `recoil_<version>_arm64-linux.7z` beside the amd64 builds (issue #5616).
+fn recoil_asset_suffix_for(os: &str, arch: &str) -> Option<&'static str> {
+    match (os, arch) {
+        ("linux", "aarch64") => Some("arm64-linux.7z"),
+        ("linux", _) => Some("amd64-linux.7z"),
+        ("windows", _) => Some("amd64-windows.7z"),
         _ => None,
     }
 }
@@ -570,6 +578,23 @@ mod tests {
             "engine_macosx_arm64",
         ]
         .contains(&springfiles_engine_category()));
+    }
+
+    #[test]
+    fn linux_on_arm_picks_the_arm64_build() {
+        assert_eq!(
+            recoil_asset_suffix_for("linux", "aarch64"),
+            Some("arm64-linux.7z")
+        );
+        assert_eq!(
+            recoil_asset_suffix_for("linux", "x86_64"),
+            Some("amd64-linux.7z")
+        );
+        assert_eq!(
+            recoil_asset_suffix_for("windows", "x86_64"),
+            Some("amd64-windows.7z")
+        );
+        assert_eq!(recoil_asset_suffix_for("macos", "aarch64"), None);
     }
 
     #[test]
