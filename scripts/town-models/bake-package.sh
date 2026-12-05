@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 SHARDS=${SHARDS:-4}
 export BAKE=1
-export DENSITY=${DENSITY:-256}
+export DENSITY=${DENSITY:-512}
 LOGS=../../docs/reports/town-models/shard-logs
 mkdir -p "$LOGS"
 pids=()

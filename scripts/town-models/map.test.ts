@@ -3,7 +3,8 @@
  * as features on a flat 12 by 12 map, at 512 elmos per world unit. Writes the
  * map's source images and its archive folder. mapconv is run afterwards.
  *
- * Run with DENSITY=256 so textures match the exported set's resolution.
+ * Run with DENSITY=256, the resolution every Persepolis release has used.
+ * The model package bakes at 512.
  */
 import { createHash } from "node:crypto";
 import {

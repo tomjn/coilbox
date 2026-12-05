@@ -16,7 +16,7 @@ export const OUT = new URL(
 export const MM = 100;
 /** Texels per world unit, and the largest atlas side. */
 export const DENSITY = Number(process.env.DENSITY ?? 512);
-const MAX_SIDE = 2048;
+export const MAX_SIDE = 2048;
 /** Empty texels round each chart, so filtering never reaches the next one. */
 const PAD = 2;
 export const OPEN_PLANETS = ["temperate", "desert", "ice"] as const;
@@ -106,9 +106,15 @@ function axisOf(n: THREE.Vector3): [number, number] {
 
 /**
  * Charts are faces joined at an edge that face the same way along the same
- * axis, each projected flat along it, then packed in shelves.
+ * axis, each projected flat along it, then packed in shelves. Given
+ * `minSide`, a model small enough to fit a smaller atlas at `DENSITY` is
+ * baked denser instead, so it fills one `minSide` on its longer side.
  */
-export function unwrap(g: THREE.BufferGeometry): Unwrap {
+export function unwrap(
+  g: THREE.BufferGeometry,
+  maxSide = MAX_SIDE,
+  minSide = 0,
+): Unwrap {
   const pos = g.getAttribute("position");
   const tris = pos.count / 3;
   const v = [0, 1, 2].map(() => new THREE.Vector3());
@@ -171,7 +177,7 @@ export function unwrap(g: THREE.BufferGeometry): Unwrap {
       }
   }
   const list = [...charts.values()];
-  // Shelf-pack at a density, or null if it will not fit in MAX_SIDE.
+  // Shelf-pack at a density, or null if it will not fit in maxSide.
   const pack = (density: number) => {
     const rects = list
       .map((c, i) => ({
@@ -184,7 +190,7 @@ export function unwrap(g: THREE.BufferGeometry): Unwrap {
     const widest = Math.max(...rects.map((r) => r.w));
     let side = 64;
     while (side < Math.max(widest, Math.sqrt(area))) side *= 2;
-    for (; side <= MAX_SIDE; side *= 2) {
+    for (; side <= maxSide; side *= 2) {
       const at = new Map<number, [number, number]>();
       let x = 0,
         y = 0,
@@ -213,6 +219,16 @@ export function unwrap(g: THREE.BufferGeometry): Unwrap {
   while (!packed) {
     density *= 0.9;
     packed = pack(density);
+  }
+  const side = Math.max(packed.w, packed.h);
+  if (side < minSide) {
+    density *= minSide / side;
+    packed = pack(density);
+    // The padding round each chart does not grow with density, so the first try can overflow.
+    while (!packed || Math.max(packed.w, packed.h) > minSide) {
+      density *= 0.95;
+      packed = pack(density);
+    }
   }
   const uv = new Float32Array(pos.count * 2);
   list.forEach((c, i) => {
@@ -448,19 +464,73 @@ function relief(
   return 0;
 }
 
-/** Paint worn through to the primer on an open town's painted metal: how far, 0 to 1. */
+/**
+ * Paint worn through to the primer on painted metal: how far, 0 to 1. Without
+ * `weather` only an open town's metal wears, in noise patches. With it, any
+ * metal does at the weather's level, more where it faces the open sky.
+ */
 function scuff(
   kind: number,
   p: THREE.Vector3,
   step: number,
   outpost: boolean,
+  weather?: { exposure: number; level: number },
 ): number {
-  if (outpost || !((kind > 10.5 && kind < 12.5) || kind > 13.5)) return 0;
+  if (!((kind > 10.5 && kind < 12.5) || kind > 13.5)) return 0;
+  if (outpost && !weather) return 0;
   const near = clamp01(1 - step * 30);
   const sc =
     noise3(p.x * 9, p.y * 9, p.z * 9) * 0.6 +
     noise3(p.x * 31, p.y * 31, p.z * 31) * 0.4;
-  return 0.75 * smoothstep(0.66, 0.74, sc) * near;
+  if (!weather) return 0.75 * smoothstep(0.66, 0.74, sc) * near;
+  const shift = 0.14 * weather.exposure - 0.06;
+  return (
+    weather.level * 0.75 * smoothstep(0.66 - shift, 0.74 - shift, sc) * near
+  );
+}
+
+/** How hard weather marks a model, 0 for none. */
+export interface WeatherLevels {
+  /** Dirt in inside corners, under overhangs and along the foot of walls. */
+  grime: number;
+  /** Rain streaks running down a wall below a sill or ledge. */
+  streak: number;
+  /** Faces open to the sky going lighter. */
+  bleach: number;
+  /** Paint worn through to the primer. */
+  scuff: number;
+}
+/** Open towns, on temperate, desert and ice planets. */
+export const WEATHER_OPEN: WeatherLevels = {
+  grime: 0.35,
+  streak: 0.4,
+  bleach: 0.12,
+  scuff: 1,
+};
+/** Outposts, on red, moon, volcanic and acid planets, which wear them harder. */
+export const WEATHER_OUTPOST: WeatherLevels = {
+  grime: 0.5,
+  streak: 0.55,
+  bleach: 0.2,
+  scuff: 0.25,
+};
+/** How far grime climbs up a wall from the ground, in world units. */
+const WALL_FOOT = 0.04;
+/** How far a rain streak runs below the ledge it falls from, in world units. */
+const STREAK_LENGTH = 0.12;
+/** The colour grime multiplies a surface by, at full strength. */
+const GRIME = [0.52, 0.47, 0.41];
+
+/**
+ * What the GPU bake traced for a model's shape, which weathering reads: per
+ * texel the open sky above, 0 to 1, and how far up the nearest thing over
+ * it is, or -1 for nothing.
+ */
+export interface Weather {
+  sky: Float32Array;
+  over: Float32Array;
+  ground: number;
+  levels: WeatherLevels;
 }
 
 const toSrgb = (c: number) => {
@@ -658,14 +728,19 @@ export interface ShapeBake {
   /** Per texel, the covering triangle's first vertex, or -1 for none. */
   tri: Int32Array;
   /** Per texel, the barycentric weights, three to a texel. */
-  weight: Float64Array;
+  weight: Float32Array;
   /** Per texel, the pattern's shade, the wear toward primer, the AO light and the corner light. */
-  shade: Float64Array;
-  worn: Float64Array;
-  lit: Float64Array;
-  edge: Float64Array;
+  shade: Float32Array;
+  worn: Float32Array;
+  lit: Float32Array;
+  edge: Float32Array;
+  /** Per texel, the grime and the lightening weather leaves, 0 to 1. */
+  grime: Float32Array;
+  bleach: Float32Array;
   /** Per texel, whether the texel's centre is inside the triangle. */
   inside: Uint8Array;
+  /** Per texel, 1 on lamps and glass, which no light is baked onto. */
+  plain: Uint8Array;
   /** The second texture, given `pbr` to `bakeShape`. */
   pbr?: Uint8Array;
 }
@@ -713,6 +788,11 @@ export function bakeShape(
   pbr: boolean,
   ao?: Float32Array,
   edges = EDGE_STRENGTH,
+  more: {
+    /** Pattern samples per texel along each side, averaged. */
+    samples?: number;
+    weather?: Weather;
+  } = {},
 ): ShapeBake {
   const nor = g.getAttribute("normal");
   const kinds = g.getAttribute("kind");
@@ -720,13 +800,39 @@ export function bakeShape(
   const shape: ShapeBake = {
     u,
     tri: new Int32Array(texels).fill(-1),
-    weight: new Float64Array(texels * 3),
-    shade: new Float64Array(texels),
-    worn: new Float64Array(texels),
-    lit: new Float64Array(texels),
-    edge: new Float64Array(texels),
+    weight: new Float32Array(texels * 3),
+    shade: new Float32Array(texels),
+    worn: new Float32Array(texels),
+    lit: new Float32Array(texels),
+    edge: new Float32Array(texels),
+    grime: new Float32Array(texels),
+    bleach: new Float32Array(texels),
     inside: new Uint8Array(texels),
+    plain: new Uint8Array(texels),
     pbr: pbr ? new Uint8Array(texels * 4) : undefined,
+  };
+  const samples = more.samples ?? 1;
+  const weather = more.weather;
+  const uv = u.uv;
+  const q = new THREE.Vector3();
+  const corners = [0, 1, 2].map(() => new THREE.Vector3());
+  /** The point on triangle i0's plane at atlas position (x, y). */
+  const pointAt = (i0: number, x: number, y: number) => {
+    const ax = uv[i0 * 2],
+      ay = uv[i0 * 2 + 1];
+    const bx = uv[i0 * 2 + 2],
+      by = uv[i0 * 2 + 3];
+    const cx = uv[i0 * 2 + 4],
+      cy = uv[i0 * 2 + 5];
+    const area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+    const w1 = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / area;
+    const w2 = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / area;
+    for (let k = 0; k < 3; k++) corners[k].fromBufferAttribute(pos, i0 + k);
+    return q
+      .copy(corners[0])
+      .multiplyScalar(1 - w1 - w2)
+      .addScaledVector(corners[1], w1)
+      .addScaledVector(corners[2], w2);
   };
   const step = 1 / u.density;
   const n = new THREE.Vector3();
@@ -739,10 +845,53 @@ export function bakeShape(
     const t = o / 4;
     n.fromBufferAttribute(nor, i0).normalize();
     const kind = kinds.getX(i0);
-    const s = pattern(kind, p, n, step, outpost);
-    const worn = scuff(kind, p, step, outpost);
+    let s = 0;
+    if (samples === 1) s = pattern(kind, p, n, step, outpost);
+    else {
+      // Average the pattern over a grid in the texel, each sample reading it at its own finer step.
+      const x = t % u.w,
+        y = Math.floor(t / u.w);
+      for (let j = 0; j < samples; j++)
+        for (let i = 0; i < samples; i++)
+          s += pattern(
+            kind,
+            pointAt(i0, x + (i + 0.5) / samples, y + (j + 0.5) / samples),
+            n,
+            step / samples,
+            outpost,
+          );
+      s /= samples * samples;
+    }
     const shaded = kind >= 0 && Math.round(kind) !== 3;
     const open = ao && shaded ? ao[t] : 1;
+    let exposure = 0;
+    if (weather && shaded) {
+      const { sky, over, ground, levels } = weather;
+      // A roof sees the whole sky above, a wall half of it, an underside none.
+      exposure = clamp01(sky[t] / Math.max(0.05, 0.5 + 0.5 * n.y));
+      const wall = Math.abs(n.y) < 0.3;
+      const corner = smoothstep(0.75, 0.35, open);
+      const foot = wall ? 1 - smoothstep(0, WALL_FOOT, p.y - ground) : 0;
+      let streak = 0;
+      if (wall && over[t] > 0) {
+        const along = Math.abs(n.x) > Math.abs(n.z) ? p.z : p.x;
+        const lines = smoothstep(0.45, 0.75, noise3(along * 60, p.y * 2, kind));
+        streak = Math.exp(-over[t] / STREAK_LENGTH) * lines;
+      }
+      shape.grime[t] = clamp01(
+        levels.grime * Math.max(corner * 0.8, (1 - exposure) * 0.6, foot) +
+          levels.streak * streak,
+      );
+      shape.bleach[t] =
+        levels.bleach * smoothstep(0.55, 1, exposure) * (n.y > 0.5 ? 1 : 0.5);
+    }
+    const worn = scuff(
+      kind,
+      p,
+      step,
+      outpost,
+      weather && { exposure, level: weather.levels.scuff },
+    );
     // A catch-light along outside corners, fading over EDGE_WIDTH texels.
     let edge = 0;
     if (shaded)
@@ -763,6 +912,7 @@ export function bakeShape(
     shape.lit[t] = mix(1, open, AO_STRENGTH);
     shape.edge[t] = edges * edge;
     shape.inside[t] = inside ? 1 : 0;
+    shape.plain[t] = shaded ? 0 : 1;
     if (shape.pbr) {
       // Occluded corners are rougher and less metallic, so they do not catch reflections the AO has darkened.
       const m = material(kind, worn);
@@ -784,8 +934,16 @@ export function bakeShape(
   return shape;
 }
 
-/** A colourway's texture from its shape's bake and the colours in `g`, which has that shape. */
-export function paint(shape: ShapeBake, g: THREE.BufferGeometry): Uint8Array {
+/**
+ * A colourway's texture from its shape's bake and the colours in `g`, which
+ * has that shape. Given `light` from the GPU bake, its sky light with bounce
+ * stands in for the AO, and its lamp light is added.
+ */
+export function paint(
+  shape: ShapeBake,
+  g: THREE.BufferGeometry,
+  light?: { sky: Float32Array; lamp: Float32Array },
+): Uint8Array {
   const { u } = shape;
   const col = g.getAttribute("color");
   const img = new Uint8Array(u.w * u.h * 4);
@@ -799,8 +957,14 @@ export function paint(shape: ShapeBake, g: THREE.BufferGeometry): Uint8Array {
         col.getComponent(i0, c) * shape.weight[t * 3] +
         col.getComponent(i0 + 1, c) * shape.weight[t * 3 + 1] +
         col.getComponent(i0 + 2, c) * shape.weight[t * 3 + 2];
-      const tone =
-        mix(base * shape.shade[t], primer[c], shape.worn[t]) * shape.lit[t];
+      const albedo = mix(base * shape.shade[t], primer[c], shape.worn[t]);
+      let tone = albedo * mix(1, GRIME[c], shape.grime[t]);
+      tone = mix(tone, Math.min(1, tone * 0.85 + 0.12), shape.bleach[t]);
+      if (!light || shape.plain[t]) tone *= shape.lit[t];
+      else
+        tone =
+          tone * mix(1, light.sky[t * 3 + c], AO_STRENGTH) +
+          albedo * light.lamp[t * 3 + c];
       img[o + c] = toSrgb(
         mix(tone, Math.min(1, tone * 1.6 + 0.08), shape.edge[t]),
       );

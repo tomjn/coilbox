@@ -1,0 +1,22 @@
+[package]
+name = "coilbox-town-bake"
+version = "0.0.0"
+description = "Bakes light into the town model package's textures on the GPU: AO, sky light with one bounce, weathering inputs, lamp light and the preview pictures. A command-line tool for scripts/town-models, never shipped in the app."
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+# Compute shaders on the Mac's GPU. Metal is the one the bake runs on. Vulkan
+# and DX12 are there so the crate builds on CI's Linux and Windows runners.
+wgpu = { version = "31", default-features = false, features = [
+    "std",
+    "metal",
+    "vulkan",
+    "dx12",
+    "wgsl",
+] }
+bytemuck = { version = "1", features = ["derive"] }
+# wgpu's device and readback calls are futures. This blocks on them without
+# adding an executor crate, as futures-lite is already in the lock file.
+futures-lite = "2"
