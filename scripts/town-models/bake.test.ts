@@ -448,7 +448,9 @@ async function bakeModel(
     for (let i = 3; i < pbr.length; i += 4) pbr[i] = 255;
     const pbrPng = t.time("png", () => png(pbr, u.w, u.h, true));
     gpu().setEmission(windowEmission(shape));
-    const normals = t.time("normals", () => bakeNormals(g0, u, ao));
+    const normals = t.time("normals", () =>
+      bakeNormals(g0, u, ao, job.outpost),
+    );
     const normalsPng = t.time("png", () => png(normals, u.w, u.h));
     const leadName = `${job.folder}-${job.name}-${lead}`;
     writeFileSync(`${dir}textures/${lead}_normals.png`, normalsPng);

@@ -282,8 +282,12 @@ export function obj(
 
 // --- bake ----------------------------------------------------------------
 
-/** A glass pane, wide then tall: three across and two up a storey, so rows never straddle a floor. */
-const PANE: [number, number] = [STOREY / 3, STOREY / 2];
+/** An open town's glass pane, wide then tall: 8 by 12 elmos at 512 elmos per world unit. */
+const TOWN_PANE: [number, number] = [8 / 512, 12 / 512];
+/** An outpost's glass pane, three across and two up a storey. */
+const OUTPOST_PANE: [number, number] = [STOREY / 3, STOREY / 2];
+/** Pane rows to a lit floor in an open town: the lower row stays dark, so floors read as bands. */
+const ROWS_PER_FLOOR = 2;
 /** A lit window's colour, linear: warm interior light. */
 const WINDOW_GLOW = [1, 0.78, 0.5];
 /** How bright a lit window's light is on what it falls on, where the open sky is 1. */
@@ -317,6 +321,43 @@ function noise3(x: number, y: number, z: number): number {
 }
 
 /**
+ * The glass pane a point on glass is in. Panes are measured along the face,
+ * so an octagon's angled faces get panes as wide as its square ones. Only
+ * upright faces have panes: a sloped crown would cut through the grid, so it
+ * is plain glass.
+ */
+function paneAt(
+  p: THREE.Vector3,
+  n: THREE.Vector3,
+  step: number,
+  outpost: boolean,
+) {
+  if (Math.abs(n.y) >= 0.2) return undefined;
+  const size = outpost ? OUTPOST_PANE : TOWN_PANE;
+  const len = Math.hypot(n.x, n.z);
+  const u = (p.x * -n.z + p.z * n.x) / len;
+  const bx = u / size[0],
+    by = p.y / size[1];
+  const fx = fract(bx),
+    fy = fract(by);
+  return {
+    size,
+    col: Math.floor(bx),
+    row: Math.floor(by),
+    fx,
+    fy,
+    /** Which of eight ways the face looks. */
+    face: Math.round(Math.atan2(n.z, n.x) / (Math.PI / 4)),
+    edge: Math.min(
+      Math.min(fx, 1 - fx) * size[0],
+      Math.min(fy, 1 - fy) * size[1],
+    ),
+    fade: clamp01(1 - Math.max(step / size[0], step / size[1]) * 1.6),
+    h: hash2(Math.floor(bx), Math.floor(by)),
+  };
+}
+
+/**
  * The shade the landmark material multiplies a surface's colour by at a
  * point, before any lighting: a port of the pattern half of its fragment
  * shader. `step` is one texel in world units, standing in for fwidth.
@@ -326,7 +367,7 @@ function pattern(
   p: THREE.Vector3,
   n: THREE.Vector3,
   step: number,
-  _outpost: boolean,
+  outpost: boolean,
 ): number {
   const side = Math.abs(n.y) < 0.75;
   const u = Math.abs(n.x) > Math.abs(n.z) ? p.z : p.x;
@@ -358,8 +399,8 @@ function pattern(
       s = mix(1, 0.86 + 0.28 * c.h, c.fade);
     }
   } else if (kind > 2.5 && kind < 3.5) {
-    if (side) {
-      const c = cell(PANE, false);
+    const c = paneAt(p, n, step, outpost);
+    if (c) {
       const seam = 1 - smoothstep(0.001, 0.004, c.edge);
       s = mix(1, (0.78 + 0.44 * c.h) * (1 - 0.4 * seam), c.fade);
     }
@@ -409,6 +450,7 @@ function relief(
   p: THREE.Vector3,
   n: THREE.Vector3,
   step: number,
+  outpost = false,
 ): number {
   const side = Math.abs(n.y) < 0.75;
   const u = Math.abs(n.x) > Math.abs(n.z) ? p.z : p.x;
@@ -443,8 +485,8 @@ function relief(
   }
   if (kind > 2.5 && kind < 3.5) {
     // A pane sits back from the frame round it.
-    if (!side) return 0;
-    const c = cell(PANE, false);
+    const c = paneAt(p, n, step, outpost);
+    if (!c) return 0;
     return SEAM_DEPTH * joint(c.edge, 0.003) * c.fade;
   }
   if ((kind > 7.5 && kind < 8.5) || (kind > 4.5 && kind < 5.5)) {
@@ -486,30 +528,25 @@ function windowLit(
   step: number,
   outpost: boolean,
 ): number {
-  if (!(kind > 2.5 && kind < 3.5) || Math.abs(n.y) >= 0.75) return 0;
-  const u = Math.abs(n.x) > Math.abs(n.z) ? p.z : p.x;
-  const face =
-    Math.abs(n.x) > Math.abs(n.z) ? (n.x > 0 ? 1 : 2) : n.z > 0 ? 3 : 4;
-  const col = Math.floor(u / PANE[0]);
-  const fx = fract(u / PANE[0]);
+  if (!(kind > 2.5 && kind < 3.5)) return 0;
+  const c = paneAt(p, n, step, outpost);
+  if (!c) return 0;
+  // A texel of dark frame on each side of a lit pane, so runs never merge into bars.
+  const across = smoothstep(
+    0.5 * step,
+    1.5 * step,
+    Math.min(c.fx, 1 - c.fx) * c.size[0],
+  );
   if (outpost)
     // Split along the glass only, so a slit or band lights in whole lengths.
-    return hash3(col, face, 3.7) < 0.7
-      ? smoothstep(1.5 * step, 2.5 * step, Math.min(fx, 1 - fx) * PANE[0])
-      : 0;
-  const row = Math.floor(p.y / PANE[1]);
-  if (((row % 2) + 2) % 2 !== 1) return 0;
-  const fy = fract(p.y / PANE[1]);
-  const edge = Math.min(
-    Math.min(fx, 1 - fx) * PANE[0],
-    Math.min(fy, 1 - fy) * PANE[1],
-  );
-  const frame = smoothstep(1.5 * step, 2.5 * step, edge);
-  const storey = Math.floor(row / 2);
-  const floor = hash3(storey, face, 17.3);
-  if (floor < 0.15) return 0;
-  if (floor < 0.25) return frame;
-  return hash3(storey, Math.floor(col / 3), face + 5.1) < 0.3 ? frame : 0;
+    return hash3(c.col, c.face, 3.7) < 0.7 ? across : 0;
+  const floor = Math.floor(c.row / ROWS_PER_FLOOR);
+  if (c.row - floor * ROWS_PER_FLOOR !== ROWS_PER_FLOOR - 1) return 0;
+  const frame = smoothstep(0.5 * step, 1.5 * step, c.edge);
+  const whole = hash3(floor, c.face, 17.3);
+  if (whole < 0.15) return 0;
+  if (whole < 0.25) return frame;
+  return hash3(floor, Math.floor(c.col / 3), c.face + 5.1) < 0.3 ? frame : 0;
 }
 
 /**
@@ -1079,6 +1116,7 @@ export function bakeNormals(
   g: THREE.BufferGeometry,
   u: Unwrap,
   ao?: Float32Array,
+  outpost = false,
 ): Uint8Array {
   const pos = g.getAttribute("position");
   const nor = g.getAttribute("normal");
@@ -1126,6 +1164,7 @@ export function bakeNormals(
         q.copy(p).addScaledVector(t, dt).addScaledVector(b, db),
         n,
         step,
+        outpost,
       );
     const st = (h(step / 2, 0) - h(-step / 2, 0)) / step;
     const sb = (h(0, step / 2) - h(0, -step / 2)) / step;
