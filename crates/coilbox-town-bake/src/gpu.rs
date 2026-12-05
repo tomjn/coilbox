@@ -62,7 +62,8 @@ struct LightParams {
     min_d2: f32,
     lamp_area: f32,
     seed: u32,
-    pad: [u32; 3],
+    has_emission: u32,
+    pad: [u32; 2],
 }
 
 #[repr(C)]
@@ -368,12 +369,23 @@ impl Gpu {
 
     /// One colourway's light, from per vertex linear colours: the sky light
     /// with one bounce, then the lamp light, each RGB per texel, padded.
+    /// `emission`, RGB per texel, is light surfaces give off, such as lit
+    /// windows, which the bounce carries to what is near them.
     pub fn light(
         &self,
         l: &Loaded,
         colours: &[f32],
+        emission: Option<&[f32]>,
         s: &LightSettings,
     ) -> Result<[Vec<f32>; 2], String> {
+        if emission.is_some_and(|e| e.len() != l.mesh.w * l.mesh.h * 3) {
+            return Err("the emission map does not match the atlas".into());
+        }
+        let emission_buf = storage(
+            &self.device,
+            "emission",
+            bytemuck::cast_slice(emission.unwrap_or(&[])),
+        );
         let Some(ao) = &l.ao else {
             return Err("light needs the shape pass first".into());
         };
@@ -408,7 +420,8 @@ impl Gpu {
                 min_d2: 4.0 * texel * texel,
                 lamp_area: l.lamp_area,
                 seed: c as u32,
-                pad: [0; 3],
+                has_emission: emission.is_some() as u32,
+                pad: [0; 2],
             });
             let samples = self.sample_buffer(chunk);
             let bytes = self.run(
@@ -422,6 +435,7 @@ impl Gpu {
                     (6, &ao_buf),
                     (7, &l.lamps),
                     (9, &params),
+                    (10, &emission_buf),
                 ],
                 8,
                 chunk.len() as u64 * 32,
@@ -564,6 +578,7 @@ mod tests {
             .light(
                 &l,
                 &colours,
+                None,
                 &LightSettings {
                     bounce_rays: 64,
                     reach: 0.3,
@@ -586,6 +601,7 @@ mod tests {
             .light(
                 &lit,
                 &colours,
+                None,
                 &LightSettings {
                     bounce_rays: 16,
                     reach: 0.3,
@@ -602,6 +618,19 @@ mod tests {
         );
         assert!(lamp[under * 3] > lamp[under * 3 + 1] * 2.0);
         assert!(lamp[open * 3] < lamp[under * 3] / 2.0);
+        // A glowing roof, given as emission, brightens the floor under it.
+        let settings = LightSettings {
+            bounce_rays: 16,
+            reach: 0.3,
+            ground_albedo: 0.25,
+            lamp_samples: 8,
+            lamp_power: 1.0,
+        };
+        let [dark, _] = g.light(&l, &colours, None, &settings).unwrap();
+        let glow = vec![2.0f32; 128 * 64 * 3];
+        let [bright, _] = g.light(&l, &colours, Some(&glow), &settings).unwrap();
+        assert!(bright[under * 3] > dark[under * 3] + 0.2);
+        assert!(g.light(&l, &colours, Some(&glow[3..]), &settings).is_err());
         let img = g
             .preview(
                 &l,

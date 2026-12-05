@@ -143,6 +143,20 @@ export class GpuBake {
     };
   }
 
+  /** The emission map `light` uses, written once per shape. */
+  private emission = "-";
+
+  /** Set the light surfaces give off, RGB per texel, for every `light` until the next call. */
+  setEmission(map: Float32Array | undefined) {
+    this.emission = "-";
+    if (!map) return;
+    this.emission = `${this.dir}emission.bin`;
+    writeFileSync(
+      this.emission,
+      Buffer.from(map.buffer, map.byteOffset, map.byteLength),
+    );
+  }
+
   /** One colourway's sky light with one bounce and its lamp light, RGB per texel each. */
   async light(
     g: THREE.BufferGeometry,
@@ -170,6 +184,7 @@ export class GpuBake {
       s.groundAlbedo,
       s.lampSamples,
       s.lampPower,
+      this.emission,
     ]);
     const all = floats(out);
     const k = all.length / 2;

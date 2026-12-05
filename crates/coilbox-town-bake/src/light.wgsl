@@ -15,7 +15,8 @@ struct Params {
     min_d2: f32,
     lamp_area: f32,
     seed: u32,
-    pad0: u32,
+    // 1 when `emission` holds lit windows' light.
+    has_emission: u32,
     pad1: u32,
     pad2: u32,
 }
@@ -34,12 +35,26 @@ struct Params {
 // Per sample: sky light with bounce, then lamp light, each rgb and 0.
 @group(0) @binding(8) var<storage, read_write> out: array<vec4<f32>>;
 @group(0) @binding(9) var<uniform> P: Params;
+// Per texel: the light the surface gives off, rgb, three floats to a texel.
+@group(0) @binding(10) var<storage, read> emission: array<f32>;
 
 fn ao_at(tri: u32, u: f32, v: f32) -> f32 {
     let uv = uvs[tri * 3u] * (1.0 - u - v) + uvs[tri * 3u + 1u] * u + uvs[tri * 3u + 2u] * v;
     let x = clamp(u32(max(uv.x, 0.0)), 0u, P.atlas_w - 1u);
     let y = clamp(u32(max(uv.y, 0.0)), 0u, P.atlas_h - 1u);
     return ao_map[y * P.atlas_w + x];
+}
+
+// The light a surface gives off where a ray met it.
+fn emission_at(tri: u32, u: f32, v: f32) -> vec3<f32> {
+    if P.has_emission == 0u {
+        return vec3<f32>(0.0);
+    }
+    let uv = uvs[tri * 3u] * (1.0 - u - v) + uvs[tri * 3u + 1u] * u + uvs[tri * 3u + 2u] * v;
+    let x = clamp(u32(max(uv.x, 0.0)), 0u, P.atlas_w - 1u);
+    let y = clamp(u32(max(uv.y, 0.0)), 0u, P.atlas_h - 1u);
+    let o = (y * P.atlas_w + x) * 3u;
+    return vec3<f32>(emission[o], emission[o + 1u], emission[o + 2u]);
 }
 
 fn colour_at(tri: u32, u: f32, v: f32) -> vec3<f32> {
@@ -93,8 +108,8 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         }
         let h = trace(o, d, reach, false);
         if h.tri != NONE {
-            // The surface met, lit by the open sky it sees.
-            seen += colour_at(h.tri, h.u, h.v) * ao_at(h.tri, h.u, h.v);
+            // The surface met, lit by the open sky it sees, plus any light it gives off.
+            seen += colour_at(h.tri, h.u, h.v) * ao_at(h.tri, h.u, h.v) + emission_at(h.tri, h.u, h.v);
             blocked++;
         } else if ground {
             seen += vec3<f32>(P.ground_albedo);
