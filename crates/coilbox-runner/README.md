@@ -18,19 +18,6 @@ It runs on Linux, on x86_64 and arm64 machines. It needs no browser, no screen a
 
 While it works on a replay, it tells the hub it is still working every third of the claim's lease, which is every 5 minutes at the hub's current setting. If it stops, the hub gives the replay to another runner.
 
-## Get a runner key
-
-1. Sign in to the hub.
-2. Go to your account page and find "Replay runner keys".
-3. Type a name for the computer and select "Make a key".
-4. Copy the key. It starts `cbrn_` and the hub shows it only once.
-
-Give each computer its own key. You can delete a key on the same page, and the runner using it stops working.
-
-If you run a SPADS autohost, the autohost key you already have (`cbah_...`) works too.
-
-Everything a runner sends counts as sent by your account.
-
 ## Write the config file
 
 The config file is in TOML. For example, `/etc/coilbox-runner.toml`:
@@ -51,8 +38,8 @@ max_content_gb = 40
 |---|---|
 | `hub` | The hub's address. |
 | `runner` | A name for this computer, 1 to 100 characters. The hub remembers failures by your account and this name. |
-| `key` | Your runner key. You can leave it out and set the `COILBOX_RUNNER_KEY` environment variable instead, which is safer. The variable wins when both are set. |
-| `work_dir` | Where the runner keeps engines, games, maps and its working files. |
+| `key` | Optional. A key made on your account page, or an autohost key. Leave it out when you use `login`. The `COILBOX_RUNNER_KEY` environment variable is safer, and wins when both are set. |
+| `work_dir` | Where the runner keeps engines, games, maps, its working files and the key `login` saves. |
 
 Everything under `[limits]` is optional:
 
@@ -66,13 +53,76 @@ Everything under `[limits]` is optional:
 
 Each list holds 1 to 100 names, and each name is 1 to 255 characters.
 
+## Get a runner key
+
+Run `login` on the runner's computer, as the user the runner will run as. For a systemd service that is the service's user:
+
+```sh
+sudo -u coilbox-runner coilbox-runner login --config /etc/coilbox-runner.toml
+```
+
+That user must be able to write to `work_dir`. To make a user and its folder:
+
+```sh
+sudo useradd --system --create-home --home-dir /var/lib/coilbox-runner coilbox-runner
+```
+
+`login` prints a web address and a code:
+
+```
+To add this runner to your hub account:
+
+  1. Open https://hub.coilbox.org/add-runner
+  2. Type the code WDJB-MJHT
+
+Waiting for you to approve attic-1. The code lasts 15 minutes.
+```
+
+Open the address on any device, sign in to the hub, type the code and approve the runner. The runner gets its key from the hub and saves it in a file named `key` in `work_dir`. Only the user that ran `login` can read the file. The runner never prints the key, and never deletes the file when it clears space.
+
+`login` stops with a message when:
+
+- you refuse the runner on the hub.
+- the code runs out. Run `login` again.
+- the hub says the runner is too old. Download the latest release.
+- the config file has a mistake.
+
+If it cannot reach the hub while it waits, it keeps trying until the code runs out.
+
+Give each computer its own key. Run `login` again to replace a key. You can delete a key on your account page, and the runner using it stops working.
+
+Everything a runner sends counts as sent by your account.
+
+### Make a key on your account page instead
+
+Use this for a computer where you cannot run `login`.
+
+1. Sign in to the hub.
+2. Go to your account page and find "Replay runner keys".
+3. Type a name for the computer and select "Make a key".
+4. Copy the key. It starts `cbrn_` and the hub shows it only once.
+
+Give the runner the key in the `COILBOX_RUNNER_KEY` environment variable, or as `key` in the config file.
+
+If you run a SPADS autohost, the autohost key you already have (`cbah_...`) works too. Give it to the runner the same way.
+
+### Which key the runner uses
+
+`run` and `check` use the first key they find, in this order:
+
+1. The `COILBOX_RUNNER_KEY` environment variable.
+2. `key` in the config file.
+3. The key `login` saved.
+
+## Check the config
+
 Check the file before you start the runner:
 
 ```sh
-COILBOX_RUNNER_KEY=cbrn_... coilbox-runner check --config /etc/coilbox-runner.toml
+coilbox-runner check --config /etc/coilbox-runner.toml
 ```
 
-It prints what the runner will send to the hub and stops. It never prints the key. A mistake in the file stops it with a message that names the setting.
+It prints what the runner will send to the hub and stops. It says whether it found a key, and never prints the key. A mistake in the file stops it with a message that names the setting.
 
 ## Check the machine can play replays
 
@@ -100,8 +150,10 @@ If `status` is not `reproduced`, the runner would fail replays like this one. Te
 ## Run it
 
 ```sh
-COILBOX_RUNNER_KEY=cbrn_... coilbox-runner run --config /etc/coilbox-runner.toml
+coilbox-runner run --config /etc/coilbox-runner.toml
 ```
+
+With no key anywhere, it stops and tells you to run `login`.
 
 Add `--once` to take one replay and stop.
 
@@ -111,13 +163,7 @@ To stop it, send it `SIGINT` (Ctrl+C) or `SIGTERM`. It stops the engine, deletes
 
 ### As a systemd service
 
-Put the key in a file only root can read, such as `/etc/coilbox-runner.env`:
-
-```sh
-COILBOX_RUNNER_KEY=cbrn_...
-```
-
-Then make `/etc/systemd/system/coilbox-runner.service`:
+Make `/etc/systemd/system/coilbox-runner.service`:
 
 ```ini
 [Unit]
@@ -127,7 +173,6 @@ After=network-online.target
 
 [Service]
 User=coilbox-runner
-EnvironmentFile=/etc/coilbox-runner.env
 ExecStart=/usr/local/bin/coilbox-runner run --config /etc/coilbox-runner.toml
 Restart=on-failure
 RestartSec=5min
@@ -137,6 +182,14 @@ WantedBy=multi-user.target
 ```
 
 The 5 minute restart wait is a suggestion. It stops a runner that the hub has refused from asking again and again.
+
+The service finds the key `login` saved, as long as you ran `login` as the `coilbox-runner` user. If you made a key on your account page instead, put it in a file only root can read, such as `/etc/coilbox-runner.env`:
+
+```sh
+COILBOX_RUNNER_KEY=cbrn_...
+```
+
+Then add `EnvironmentFile=/etc/coilbox-runner.env` under `[Service]`.
 
 Start it and follow what it does:
 
@@ -152,7 +205,8 @@ The `coilbox-runner` user must be able to write to `work_dir`.
 The runner exits with an error, and does not ask again, when:
 
 - the hub says the runner is too old. Download the latest release.
-- the hub refuses the key. Check the key on your account page.
+- it has no key. Run `login`.
+- the hub refuses the key. Check the key on your account page, or run `login` again.
 - the config file has a mistake.
 
 When it cannot reach the hub, it waits and tries again. It waits 30 seconds at first, and longer each time, up to 15 minutes.
@@ -169,6 +223,7 @@ Everything goes under `work_dir`:
 | `content/maps/` | Maps from the hub, springfiles or maps.evolutionrts.info. |
 | `scratch/` | One folder for the replay being played. The runner deletes it when it finishes with the replay, and deletes anything left there when it starts. |
 | `content-usage.json` | When each engine, game and map was last used. |
+| `key` | The key `login` saved. The runner never deletes it. |
 
 The runner checks every download against the size and hash its source gives, when the source gives one.
 
