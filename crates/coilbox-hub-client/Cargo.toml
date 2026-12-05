@@ -1,0 +1,25 @@
+[package]
+name = "coilbox-hub-client"
+version = "0.0.0"
+description = "Talking to a coilbox hub with no app around it: the chunked upload to a mirror, the analysis post and the JSON requests they share. No tauri, so a command line tool can use it."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The hash of a replay file, which the hub's replay route asks for.
+sha2 = { workspace = true }
+# Clients come from coilbox-http. `multipart` is the upload route's body shape
+# (issue #1633): a JSON declaration beside the encoded bytes, neither of which
+# belongs inside the other.
+reqwest = { workspace = true, features = ["multipart"] }
+coilbox-http = { path = "../coilbox-http" }
+coilbox-ui-error = { path = "../coilbox-ui-error" }
+url = "2"
+# The timer and the select that race a cancel flag against a request in flight,
+# and the blocking thread a chunk is read on.
+tokio = { version = "1", features = ["macros", "time", "rt"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util"] }
