@@ -231,9 +231,9 @@ const LIGHT = {
   reach: AO_REACH,
   /** The ground's colour under the model, a mid grey, as the planet under it varies. */
   groundAlbedo: 0.25,
-  lampSamples: 32,
-  /** A lamp shines as bright as its colour, where the open sky is 1. */
-  lampPower: 1,
+  lampSamples: 512,
+  /** A lamp shines 4 times as bright as its colour, where the open sky is 1, so its light shows by day. */
+  lampPower: 4,
 };
 const PICTURE = {
   size: 256,

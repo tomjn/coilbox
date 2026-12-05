@@ -260,6 +260,13 @@ export function lampModel(dx: number, dz: number): THREE.BufferGeometry {
       origin,
       paint(),
     );
+    // The lit panel under the housing.
+    b.glow(
+      slab(dx ? 6 : 3, dz ? 6 : 3, 36.6, 37, dx * 15, dz * 15),
+      [255, 236, 190],
+      origin,
+      1.2,
+    );
   });
 }
 
@@ -283,7 +290,7 @@ export function signalModel(dx: number): THREE.BufferGeometry {
         [25, [226, 164, 32]],
         [22.5, [44, 184, 84]],
       ] as [number, Rgb][])
-        b.add(slab(2.2, 3.4, y - 1, y + 1, x, 0), colour, origin, paint());
+        b.glow(slab(2.2, 3.4, y - 1, y + 1, x, 0), colour, origin, 1.2);
     }
   });
 }
