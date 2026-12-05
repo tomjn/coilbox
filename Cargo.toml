@@ -50,6 +50,7 @@ members = [
   "crates/tauri-plugin-coilbox-hub",
   "crates/tauri-plugin-coilbox-multiplayer",
   "crates/tauri-plugin-coilbox-direct",
+  "crates/coilbox-town-bake",
 ]
 
 # Line tables rather than full debug info. A backtrace or a panic still names
