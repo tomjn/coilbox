@@ -412,7 +412,7 @@ pub(crate) async fn content_unit_check_cancel<R: Runtime>(app: AppHandle<R>) -> 
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use crate::demo::analysis::launch::tests::fake_engine;
+    use coilbox_replay::analysis::launch::fixture::fake_engine;
 
     struct World {
         dir: tempfile::TempDir,

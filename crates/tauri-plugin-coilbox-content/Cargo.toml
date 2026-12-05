@@ -18,6 +18,9 @@ serde_json = { workspace = true }
 picoframe-core = "0.6.0"
 coilbox-portable = { path = "../coilbox-portable" }
 coilbox-proc = { path = "../coilbox-proc" }
+# The replay reader, the headless analysis run and the divergence rules, which
+# a command line replay runner uses without Tauri (issue #5616).
+coilbox-replay = { path = "../coilbox-replay" }
 # The backup-before-write helpers the .3do installer shares with the
 # workshop's edit-in-place route (issue #2635).
 coilbox-gamebackup = { path = "../coilbox-gamebackup" }
@@ -60,3 +63,5 @@ image = { workspace = true, features = [
 
 [dev-dependencies]
 tempfile = { workspace = true }
+# The replay and stream builders the tests here share with that crate's.
+coilbox-replay = { path = "../coilbox-replay", features = ["test-support"] }

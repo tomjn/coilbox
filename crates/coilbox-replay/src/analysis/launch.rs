@@ -175,7 +175,7 @@ impl RunControl {
 
     /// Whether the run has been cancelled. The thinning that follows the
     /// engine asks it, and so does a test's stand-in engine.
-    pub(super) fn was_cancelled(&self) -> bool {
+    pub fn was_cancelled(&self) -> bool {
         self.state
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -185,7 +185,7 @@ impl RunControl {
     /// The process id of the engine the run is running, for a test to look
     /// for afterwards.
     #[cfg(test)]
-    pub(super) fn engine_pid(&self) -> Option<u32> {
+    pub fn engine_pid(&self) -> Option<u32> {
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         state.child.as_ref().map(Child::id)
     }
@@ -356,15 +356,15 @@ pub fn run_headless(launch: &Launch, control: &RunControl) -> Result<EngineExit,
     }
 }
 
-#[cfg(all(test, unix))]
-pub(crate) mod tests {
+#[cfg(all(unix, any(test, feature = "test-support")))]
+pub mod fixture {
     use super::*;
     use std::os::unix::fs::PermissionsExt;
 
     /// A shell script standing in for `spring-headless`. CI has no engine, and
     /// what is under test here is what this launch does around one: the
     /// arguments, the environment, the captured output, the limit and the kill.
-    pub(crate) fn fake_engine(dir: &Path, body: &str) -> PathBuf {
+    pub fn fake_engine(dir: &Path, body: &str) -> PathBuf {
         let engine_dir = dir.join("engine");
         std::fs::create_dir_all(&engine_dir).unwrap();
         let bin = engine_dir.join("spring-headless");
@@ -372,6 +372,12 @@ pub(crate) mod tests {
         std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
         bin
     }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::fixture::fake_engine;
+    use super::*;
 
     struct Run {
         dir: tempfile::TempDir,
@@ -437,35 +443,6 @@ pub(crate) mod tests {
 
         assert_eq!(lines.next(), Some(run.log().trim()));
         assert!(lines.next().unwrap().ends_with("spring-headless"));
-    }
-
-    /// The coilbox that gets killed in
-    /// `a_coilbox_killed_outright_leaves_its_engine_for_the_next_sweep`. It is
-    /// a test only so that it can be started as a process of its own, and does
-    /// nothing otherwise.
-    #[test]
-    #[ignore = "started as a child process by the queue's killed coilbox test"]
-    fn the_coilbox_that_gets_killed() {
-        let Some(root) = std::env::var_os("COILBOX_KILLED_RUN_ROOT") else {
-            return;
-        };
-        let scratch = PathBuf::from(root).join(format!("run-{}-0", std::process::id()));
-        std::fs::create_dir_all(&scratch).unwrap();
-        let engine = fake_engine(&scratch, "while :; do sleep 1; done");
-        let _ = run_headless(
-            &Launch {
-                engine: &engine,
-                demo: &scratch.join("replay.sdfz"),
-                write_dir: &scratch.join("write"),
-                config: &scratch.join("engine.cfg"),
-                pid_file: &scratch.join(PID_FILE),
-                data_dirs: &[],
-                log: &scratch.join("engine.log"),
-                timeout: LONG,
-                on_poll: &|| {},
-            },
-            &RunControl::default(),
-        );
     }
 
     #[test]
