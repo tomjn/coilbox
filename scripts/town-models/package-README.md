@@ -12,11 +12,12 @@ Each folder's README shows a picture of every model in it, and each model's READ
 
 ## In each model's folder
 
-- `previews/<colourway>.png` is a picture of the model in that colourway, from the south-east at the isometric angle.
+- `previews/<colourway>.png` is a picture of the model in that colourway, from the south-east at the isometric angle. It is path traced under a low sun and a soft sky, with shadows, and keeps the shadow the model casts on the ground.
 - `<model>.stl` is the plain geometry, with no colour.
 - `colourways/<model>-<colourway>.obj` is the same geometry with UVs. Each has its own `.mtl` pointing at its texture. Select one in Finder and press space to preview it, then use the arrow keys to step through the colourways.
 - `textures/<colourway>.png` is the baked texture for that colourway.
-- `<model>_ao.png` is the model's ambient occlusion on its own, white where a surface sees open sky and dark where it is enclosed. It is already baked into every texture. Use it if you light the model yourself and want the occlusion as a separate map.
+- `textures/<colourway>_normals.png` is the colourway's normal map: the relief of its joints, grooves and panels, and rounded outside corners. Each `.mtl` names it as a bump map. Colourways with the same wall finishes share the same file.
+- `<model>_ao.png` is the model's ambient occlusion on its own, white where a surface sees open sky and dark where it is enclosed. The light baked into every texture already includes it. Use it if you light the model yourself and want the occlusion as a separate map.
 
 Every colourway of a model shares one geometry and one UV layout, so any texture fits any of that model's OBJs, and the AO map fits them all.
 
@@ -36,9 +37,10 @@ Every colourway of a model shares one geometry and one UV layout, so any texture
 ## What the textures hold
 
 - The textures hold the game's surface colour and its painted patterns: stone courses, brick, glass panes, cast panels, ribs, metal plate and hazard stripes.
-- Ambient occlusion is baked in, so corners, recesses and wall bases are darker. Outside corners have a thin lighter edge. Lamps and glass are left as they are.
-- Sunlight is not baked in. In the game, glass reflects the sky and metal catches the sun, so glass looks darker here than it does in play.
-- Every texture is baked at 256 texels per world unit. Brick courses are finer than that, so brick walls show an even tone.
+- Light from an even sky is baked in, with one bounce. Corners, recesses and courtyards are darker, and a surface beside a coloured wall takes on some of its colour. Outside corners have a thin lighter edge. Lamps and glass are left as they are.
+- Weathering follows each model's shape. Grime gathers in inside corners, under overhangs and along the foot of walls, rain streaks run down below ledges, and faces open to the sky are a little lighter. Painted metal wears through to the primer, more where it is exposed. Outposts weather harder than open towns.
+- Sunlight and sun shadows are not baked in, so a texture looks right under a sun from any side. In the game, glass reflects the sky and metal catches the sun, so glass looks darker here than it does in play.
+- Every texture is baked at 512 texels per world unit, with each texel averaging 4 samples of its pattern. Models small enough to fit a smaller texture are baked denser, so every texture is at least 1024 texels on its longer side.
 
 ## The Recoil models
 
@@ -46,7 +48,8 @@ Every colourway of a model shares one geometry and one UV layout, so any texture
 - The models are at 512 elmos per world unit, so an open-town lot is 128 elmos across, or 8 footprint squares. This is the scale the Persepolis map uses.
 - The first texture's alpha is 0 everywhere, so no part takes team colour.
 - The second texture holds glow in red, metalness in green and roughness in blue, as Recoil's model shaders read it. Lamps glow, glass is smooth, and occluded corners are rougher so they do not catch reflections.
-- To use one as a map feature, add a feature def with `object = "<name>.s3o"` and a footprint to match its lot.
+- `recoil/unittextures/<folder>-<model>-<colourway>_normals.png` is the normal map, in the tangent space BAR's and Splinter Faction's model shaders read. A model only uses it when its feature or unit def sets `customparams = { normaltex = "unittextures/<name>_normals.png" }`.
+- To use one as a map feature, add a feature def with `object = "<name>.s3o"`, a footprint to match its lot and the `normaltex` above.
 
 ## Printing
 

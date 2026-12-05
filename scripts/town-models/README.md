@@ -17,9 +17,11 @@ The package is published as the [coilbox-town-assets](https://github.com/tomjn/c
 rsync -a --delete --exclude .git ../../docs/reports/town-models/out/coilbox-town-models/ <clone>/
 ```
 
+The bake traces its light on the GPU with `crates/coilbox-town-bake`, a command-line tool the bake builds with cargo and starts once per process. Nothing in the app uses it. It needs a GPU wgpu can use, which on a Mac is Metal.
+
 `bake-package.sh` bakes in 4 shards side by side, then a last run that writes the package. Baked models are kept in `docs/reports/town-models/package-bake-cache/` and hard-linked into the package, so a model is baked again only when its geometry, the bake code or a bake setting changes, and a run that stops part way carries on where it left off. Each run writes the seconds each model took, by phase, to `out/timing.txt`, or `out/timing-<shard>.txt` for a shard.
 
-`BAKE=1 DENSITY=256 bunx vitest run bake.test.ts --testTimeout=0` is the same bake in one process. Without `BAKE=1` it writes the geometry and the plan but no textures or previews. `ONLY=tower` bakes one model and keeps the rest of the package.
+`BAKE=1 bunx vitest run bake.test.ts --testTimeout=0` is the same bake in one process. Without `BAKE=1` it writes the geometry and the plan but no textures or previews. `ONLY=tower` bakes one model and keeps the rest of the package.
 
 `compare.test.ts` checks a bake against an earlier one, such as a clone of the repo, PNGs by their pixels and other files byte for byte. Run it after changing the bake code where the output should not change:
 

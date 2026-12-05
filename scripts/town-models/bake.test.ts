@@ -36,13 +36,13 @@ import {
   signalModel,
   treeModel,
 } from "./furniture";
-import { previewPaint, previewShape } from "./preview";
+import { GPU_SOURCES, GpuBake } from "./gpu";
 import {
   AO_RAYS,
   AO_REACH,
   AO_STRENGTH,
   aoImage,
-  bakeAo,
+  bakeNormals,
   bakeShape,
   built,
   DENSITY,
@@ -54,10 +54,11 @@ import {
   obj,
   paint,
   png,
-  type ShapeBake,
   s3o,
   stl,
   unwrap,
+  WEATHER_OPEN,
+  WEATHER_OUTPOST,
 } from "./townkit";
 
 const BAKE = process.env.BAKE === "1";
@@ -188,8 +189,7 @@ const FOLDERS: Record<string, string> = {
   "street-furniture":
     "Street furniture from the Persepolis map: rows of bollards and railings, a utility cabinet, a mailbox and a bus shelter in a bollard row, a kiosk, a street lamp, a traffic signal and a tree.",
 };
-/** Preview pictures' side in pixels, and how wide a README shows them in its grid. */
-const PREVIEW = 256;
+/** How wide a README shows preview pictures in its grid. */
 const PREVIEW_SHOWN = 200;
 const COLUMNS = 4;
 /** A markdown table of `cells`, COLUMNS to a row, under an empty header row. */
@@ -205,6 +205,46 @@ function grid(cells: string[]): string {
 
 /** Elmos per world unit in the .s3o files: Persepolis's scale, where an open-town lot is 128 elmos. */
 const S3O_SCALE = 512;
+/**
+ * The largest atlas side. Twice townkit's, so the models that fill 2048 at
+ * 256 texels per world unit still get twice the detail at 512.
+ */
+const MAX_SIDE = 4096;
+/**
+ * The smallest atlas side. A street lamp is 64 texels square at 512 texels
+ * per world unit, so small models are baked denser until they fill this.
+ */
+const MIN_SIDE = 1024;
+/** Pattern samples per texel along each side, averaged so fine patterns do not alias. */
+const SAMPLES = 2;
+/** What the GPU traces. Reaches are in world units, where an open-town lot is 0.25. */
+const SHAPE = {
+  aoRays: AO_RAYS,
+  aoReach: AO_REACH,
+  skyRays: 64,
+  skyReach: 2,
+  overReach: 0.5,
+};
+const LIGHT = {
+  /** Rays per texel for the colour the bounce brings. How much is blocked comes from the AO's rays. */
+  bounceRays: 16,
+  reach: AO_REACH,
+  /** The ground's colour under the model, a mid grey, as the planet under it varies. */
+  groundAlbedo: 0.25,
+  lampSamples: 32,
+  /** A lamp shines as bright as its colour, where the open sky is 1. */
+  lampPower: 1,
+};
+const PICTURE = {
+  size: 256,
+  /** Samples per pixel along each side. */
+  samples: 4,
+  /** Towards the sun: low, from the upper left of the picture. */
+  sun: [-0.6, 0.55, 0.55] as [number, number, number],
+  sunRadius: 0.03,
+  contactRays: 8,
+  contactReach: AO_REACH,
+};
 /** The package is written here, to be copied into the coilbox-town-assets repo. */
 const PACKAGE = `${OUT}coilbox-town-models/`;
 /**
@@ -230,14 +270,13 @@ const SHARD = process.env.SHARD
 const SETTINGS = JSON.stringify([
   ...[
     "./townkit.ts",
-    "./preview.ts",
+    "./gpu.ts",
     "./bake.test.ts",
     "../../src/conquest/galaxy3d/landmarks/material.ts",
-  ].map((f) =>
-    createHash("sha256")
-      .update(readFileSync(new URL(f, import.meta.url).pathname))
-      .digest("hex"),
-  ),
+  ]
+    .map((f) => new URL(f, import.meta.url).pathname)
+    .concat(GPU_SOURCES)
+    .map((f) => createHash("sha256").update(readFileSync(f)).digest("hex")),
   BAKE,
   DENSITY,
   AO_RAYS,
@@ -274,7 +313,7 @@ const filesUnder = (dir: string): string[] =>
 function deal(all: Job[], [i, n]: [number, number]): Set<Job> {
   const cost = all.map((j) => {
     const g = j.variants[0].geometry();
-    const u = unwrap(g);
+    const u = unwrap(g, MAX_SIDE, MIN_SIDE);
     return u.w * u.h * (g.getAttribute("position").count / 3);
   });
   const load = new Array<number>(n).fill(0);
@@ -293,11 +332,20 @@ class Phases {
   time<T>(phase: string, run: () => T): T {
     const start = performance.now();
     const out = run();
+    this.add(phase, start);
+    return out;
+  }
+  async wait<T>(phase: string, run: () => Promise<T>): Promise<T> {
+    const start = performance.now();
+    const out = await run();
+    this.add(phase, start);
+    return out;
+  }
+  private add(phase: string, start: number) {
     this.spent.set(
       phase,
       (this.spent.get(phase) ?? 0) + (performance.now() - start) / 1000,
     );
-    return out;
   }
   line(): string {
     let total = 0;
@@ -322,11 +370,12 @@ interface Meta {
  * renamed into place last, so a run stopped part way leaves no entry that
  * looks whole.
  */
-function bakeModel(
+async function bakeModel(
   job: Job,
   geometries: THREE.BufferGeometry[],
   entry: string,
   t: Phases,
+  gpu: () => GpuBake,
 ) {
   const work = `${entry.slice(0, -1)}.partial/`;
   rmSync(work, { recursive: true, force: true });
@@ -341,70 +390,110 @@ function bakeModel(
   ])
     mkdirSync(d, { recursive: true });
   const [first] = geometries;
-  const u = t.time("unwrap", () => unwrap(first));
+  const u = t.time("unwrap", () => unwrap(first, MAX_SIDE, MIN_SIDE));
   t.time("stl", () => writeFileSync(`${dir}${job.name}.stl`, stl(first)));
-  // Colourways share the shape, so one AO map and one preview layout serve them all.
+  // Colourways share the shape, so one AO map serves them all.
   first.computeBoundingBox();
   const box = first.boundingBox as THREE.Box3;
-  const ao = BAKE ? t.time("ao", () => bakeAo(first, u, box.min.y)) : undefined;
+  const traced = BAKE
+    ? await t.wait("ao", async () => {
+        await gpu().load(first, u, box.min.y);
+        return gpu().shape(SHAPE);
+      })
+    : undefined;
+  const ao = traced?.ao;
   if (ao)
     t.time("png", () =>
       writeFileSync(`${dir}${job.name}_ao.png`, png(aoImage(ao), u.w, u.h)),
     );
-  const pictures = BAKE
-    ? t.time("preview", () => previewShape(first, u, PREVIEW))
-    : undefined;
-  /** Each shape's bake and its second texture's PNG, as colourways that differ only in colour share them. */
-  const shapes = new Map<string, { shape: ShapeBake; pbr: Buffer }>();
-  job.variants.forEach((v, k) => {
-    const g = geometries[k];
-    t.time("obj", () => {
-      const o = obj(`${job.name}-${v.id}`, first, u, v.id);
-      writeFileSync(`${dir}colourways/${job.name}-${v.id}.obj`, o.obj);
-      writeFileSync(
-        `${dir}colourways/${job.name}-${v.id}.mtl`,
-        o.mtl.replace("map_Kd textures/", "map_Kd ../textures/"),
-      );
-    });
-    if (!BAKE || !ao || !pictures) return;
-    const key = t.time("hash", () => attributesHash(g, "color"));
-    let shaped = shapes.get(key);
-    if (!shaped) {
-      const shape = t.time("shape", () =>
-        bakeShape(g, u, job.outpost, true, ao),
-      );
-      const pbr = shape.pbr as Uint8Array;
-      for (let i = 3; i < pbr.length; i += 4) pbr[i] = 255;
-      shaped = { shape, pbr: t.time("png", () => png(pbr, u.w, u.h, true)) };
-      shapes.set(key, shaped);
-    }
-    const colour = t.time("paint", () => paint(shaped.shape, g));
-    const picture = t.time("preview", () => previewPaint(pictures, colour));
-    t.time("png", () => {
-      writeFileSync(`${dir}textures/${v.id}.png`, png(colour, u.w, u.h));
-      writeFileSync(
-        `${dir}previews/${v.id}.png`,
-        png(picture, PREVIEW, PREVIEW, true),
-      );
-    });
-    // Recoil reads tex1's alpha as the team colour mask, 0 keeping the building's own colour,
-    // and cuts out any texel whose tex2 alpha is 0.
-    const name = `${job.folder}-${job.name}-${v.id}`;
-    for (let i = 3; i < colour.length; i += 4) colour[i] = 0;
-    t.time("png", () =>
-      writeFileSync(
-        `${recoil}unittextures/${name}.png`,
-        png(colour, u.w, u.h, true),
-      ),
-    );
-    writeFileSync(`${recoil}unittextures/${name}_2.png`, shaped.pbr);
-    t.time("s3o", () =>
-      writeFileSync(
-        `${recoil}objects3d/${name}.s3o`,
-        s3o(first, u, `${name}.png`, `${name}_2.png`, S3O_SCALE).bytes,
-      ),
-    );
+  // Colourways that differ only in colour share a shape: its bake, its
+  // second texture and its normal map, which is written once and linked.
+  const groups = new Map<string, number[]>();
+  job.variants.forEach((_, k) => {
+    const key = BAKE
+      ? t.time("hash", () => attributesHash(geometries[k], "color"))
+      : "";
+    groups.set(key, [...(groups.get(key) ?? []), k]);
   });
+  for (const members of groups.values()) {
+    const lead = job.variants[members[0]].id;
+    for (const k of members) {
+      const v = job.variants[k];
+      t.time("obj", () => {
+        const o = obj(`${job.name}-${v.id}`, first, u, v.id);
+        writeFileSync(`${dir}colourways/${job.name}-${v.id}.obj`, o.obj);
+        writeFileSync(
+          `${dir}colourways/${job.name}-${v.id}.mtl`,
+          o.mtl.replace("map_Kd textures/", "map_Kd ../textures/") +
+            (BAKE ? `map_Bump ../textures/${v.id}_normals.png\n` : ""),
+        );
+      });
+    }
+    if (!BAKE || !ao || !traced) continue;
+    const g0 = geometries[members[0]];
+    const shape = t.time("shape", () =>
+      bakeShape(g0, u, job.outpost, true, ao, EDGE_STRENGTH, {
+        samples: SAMPLES,
+        weather: {
+          sky: traced.sky,
+          over: traced.over,
+          ground: box.min.y,
+          levels: job.outpost ? WEATHER_OUTPOST : WEATHER_OPEN,
+        },
+      }),
+    );
+    const pbr = shape.pbr as Uint8Array;
+    for (let i = 3; i < pbr.length; i += 4) pbr[i] = 255;
+    const pbrPng = t.time("png", () => png(pbr, u.w, u.h, true));
+    const normals = t.time("normals", () => bakeNormals(g0, u, ao));
+    const normalsPng = t.time("png", () => png(normals, u.w, u.h));
+    const leadName = `${job.folder}-${job.name}-${lead}`;
+    writeFileSync(`${dir}textures/${lead}_normals.png`, normalsPng);
+    writeFileSync(`${recoil}unittextures/${leadName}_normals.png`, normalsPng);
+    for (const k of members) {
+      const v = job.variants[k];
+      const g = geometries[k];
+      const light = await t.wait("light", () => gpu().light(g, LIGHT));
+      const colour = t.time("paint", () => paint(shape, g, light));
+      const picture = await t.wait("preview", () =>
+        gpu().preview(colour, PICTURE),
+      );
+      t.time("png", () => {
+        writeFileSync(`${dir}textures/${v.id}.png`, png(colour, u.w, u.h));
+        writeFileSync(
+          `${dir}previews/${v.id}.png`,
+          png(picture, PICTURE.size, PICTURE.size, true),
+        );
+      });
+      // Recoil reads tex1's alpha as the team colour mask, 0 keeping the building's own colour,
+      // and cuts out any texel whose tex2 alpha is 0.
+      const name = `${job.folder}-${job.name}-${v.id}`;
+      if (v.id !== lead) {
+        linkSync(
+          `${dir}textures/${lead}_normals.png`,
+          `${dir}textures/${v.id}_normals.png`,
+        );
+        linkSync(
+          `${recoil}unittextures/${leadName}_normals.png`,
+          `${recoil}unittextures/${name}_normals.png`,
+        );
+      }
+      for (let i = 3; i < colour.length; i += 4) colour[i] = 0;
+      t.time("png", () =>
+        writeFileSync(
+          `${recoil}unittextures/${name}.png`,
+          png(colour, u.w, u.h, true),
+        ),
+      );
+      writeFileSync(`${recoil}unittextures/${name}_2.png`, pbrPng);
+      t.time("s3o", () =>
+        writeFileSync(
+          `${recoil}objects3d/${name}.s3o`,
+          s3o(first, u, `${name}.png`, `${name}_2.png`, S3O_SCALE).bytes,
+        ),
+      );
+    }
+  }
   const size = box.getSize(new THREE.Vector3());
   const at = (scale: number, unit: string) =>
     `${Math.round(size.x * scale)} by ${Math.round(size.z * scale)} ${unit}, ${Math.round(size.y * scale)} ${unit} tall`;
@@ -459,7 +548,7 @@ function place(job: Job, entry: string) {
   }
 }
 
-test("export town models", () => {
+test("export town models", async () => {
   const all = jobs().filter(
     (j) => !process.env.ONLY || j.name === process.env.ONLY,
   );
@@ -472,6 +561,14 @@ test("export town models", () => {
   let texels = 0;
   let files = 0;
   let lowest = Infinity;
+  // The GPU bake starts only if a model needs baking, and each shard has its own files.
+  let tool: GpuBake | undefined;
+  const gpu = () => {
+    tool ??= new GpuBake(
+      `${CACHE}../gpu-work-${SHARD ? SHARD[0] : "main"}-${process.pid}/`,
+    );
+    return tool;
+  };
   /** Each folder's models, with the colourway its README shows. */
   const shown = new Map<
     string,
@@ -503,7 +600,13 @@ test("export town models", () => {
     );
     const entry = `${CACHE}${job.folder}__${job.name}__${key}/`;
     const cached = existsSync(entry);
-    if (!cached) bakeModel(job, geometries, entry, t);
+    if (!cached)
+      try {
+        await bakeModel(job, geometries, entry, t, gpu);
+      } catch (e) {
+        tool?.close();
+        throw e;
+      }
     timing.push(
       `${job.folder}/${job.name} ${cached ? "cached" : "baked"} ${t.line()}`,
     );
@@ -515,6 +618,7 @@ test("export town models", () => {
     files += job.variants.length;
     lowest = Math.min(lowest, meta.density);
   }
+  tool?.close();
   writeFileSync(
     `${OUT}timing${SHARD ? `-${SHARD[0]}` : ""}.txt`,
     `${timing.join("\n")}\n`,
