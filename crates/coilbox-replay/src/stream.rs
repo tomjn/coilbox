@@ -19,23 +19,23 @@
 //! skirmish AI. Every `NETMSG_AICOMMAND` measured came from a Lua widget.
 //!
 //! `NETMSG_LUAMSG` is read as far as its header, then offered to the decoders
-//! in [`super::lua_msg`]. Its layout agrees with all 346,587 of them in a Beyond
+//! in [`crate::lua_msg`]. Its layout agrees with all 346,587 of them in a Beyond
 //! All Reason replay from engine 2026.06.24.
 //!
 //! A stream that breaks is not an error. The walk stops, reports where, and
 //! keeps what it had, and the trailer is unaffected because
-//! [`super::decode_trailer`] finds it from the header's sizes and never from
+//! [`crate::demofile::decode_trailer`] finds it from the header's sizes and never from
 //! where a walk got to.
 
 use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::Path;
 
-use super::lua_msg::{LuaDecoder, LuaMsg, DECODERS};
-use super::{
+use crate::demofile::{
     open_maybe_gzip, read_all_maybe_gzip, recorded_game, DemoHeader, DEMO_VERSION, HEADER_V5_SIZE,
     MAGIC, MIN_HEADER,
 };
+use crate::lua_msg::{LuaDecoder, LuaMsg, DECODERS};
 use crate::model::{
     ChatDest, CommandOrigin, DemoStream, LeaveReason, LuaMessageCounts, Order, StreamEvent,
     StreamEventKind, StreamStop, TeamAction, TeamStartPosition, PREGAME_FRAME,
@@ -84,7 +84,7 @@ const CHAT_TO_EVERYONE: u8 = 254;
 
 /// Walk a replay's demo stream and return what each player did.
 ///
-/// The whole file is read, the same as [`super::read_trailer`]. An error means
+/// The whole file is read, the same as [`crate::demofile::read_trailer`]. An error means
 /// the file is not a replay this decoder knows the shape of. A stream that is
 /// damaged or cut short is not an error, see [`DemoStream::stopped`].
 pub fn read_stream(demo: &Path) -> Result<DemoStream, String> {
@@ -94,7 +94,7 @@ pub fn read_stream(demo: &Path) -> Result<DemoStream, String> {
 
 /// Walk the opening of a replay's demo stream, up to the first packet after the
 /// frame clock reaches `frame`. A `frame` of 0 is the pregame alone.
-pub(super) fn read_opening(demo: &Path, frame: i32) -> Result<DemoStream, String> {
+pub fn read_opening(demo: &Path, frame: i32) -> Result<DemoStream, String> {
     let mut rdr = open_maybe_gzip(demo)?;
     let mut bytes = Vec::new();
     let mut want = FIRST_READ;
@@ -136,7 +136,7 @@ const FIRST_READ: usize = 256 * 1024;
 /// A team the stream never mentions is absent. So is a team whose last message
 /// says its player never readied and carries no position at all, which is the
 /// server's zero vector for a position nobody sent.
-pub(super) fn start_positions(
+pub fn start_positions(
     stream: &DemoStream,
     is_team: impl Fn(i32) -> bool,
 ) -> Vec<TeamStartPosition> {
@@ -176,7 +176,7 @@ enum Until {
 }
 
 /// Find the stream in a whole replay's bytes and walk it.
-pub(super) fn decode_stream(bytes: &[u8]) -> Result<DemoStream, String> {
+pub fn decode_stream(bytes: &[u8]) -> Result<DemoStream, String> {
     decode_stream_until(bytes, Until::TheEnd)
 }
 
@@ -238,7 +238,7 @@ fn unknown_format(
 ///
 /// With [`Until::Frame`] the walk ends at the first packet after the frame clock
 /// reaches that frame, and says nothing about why in `stopped`.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn walk(stream: &[u8], until: Until) -> DemoStream {
     walk_with(stream, until, "", DECODERS)
 }
@@ -736,36 +736,36 @@ fn new_player(payload: &[u8]) -> Option<StreamEventKind> {
 /// A synthetic demo stream, built byte by byte for the same reason
 /// `DemoFixture` is: a layout read at the wrong offset returns values, not an
 /// error, so only a stream whose every byte a test chose proves an offset.
-#[cfg(test)]
-pub(crate) mod fixture {
+#[cfg(any(test, feature = "test-support"))]
+pub mod fixture {
     use super::*;
 
     /// Packets in recording order. Each one's `modGameTime` is half a second
     /// after the one before, starting at zero, so a test can assert it.
     #[derive(Default)]
-    pub(crate) struct Packets {
+    pub struct Packets {
         bytes: Vec<u8>,
         count: u32,
     }
 
     impl Packets {
-        pub(crate) fn bytes(&self) -> Vec<u8> {
+        pub fn bytes(&self) -> Vec<u8> {
             self.bytes.clone()
         }
 
         /// The packets walked to the end, for a test of something that reads a
         /// walked stream.
-        pub(crate) fn walked(&self) -> DemoStream {
+        pub fn walked(&self) -> DemoStream {
             walk(&self.bytes, Until::TheEnd)
         }
 
         /// The same, as a replay of `game`.
-        pub(crate) fn walked_as(&self, game: &str) -> DemoStream {
+        pub fn walked_as(&self, game: &str) -> DemoStream {
             walk_with(&self.bytes, Until::TheEnd, game, DECODERS)
         }
 
         /// One chunk: `f32 modGameTime, u32 length`, then the payload as given.
-        pub(crate) fn raw(mut self, payload: &[u8]) -> Self {
+        pub fn raw(mut self, payload: &[u8]) -> Self {
             let time = self.count as f32 * 0.5;
             self.bytes.extend_from_slice(&time.to_le_bytes());
             self.bytes
@@ -790,41 +790,41 @@ pub(crate) mod fixture {
             self.raw(&p)
         }
 
-        pub(crate) fn keyframe(self, frame: i32) -> Self {
+        pub fn keyframe(self, frame: i32) -> Self {
             let mut p = vec![NETMSG_KEYFRAME];
             p.extend_from_slice(&frame.to_le_bytes());
             self.raw(&p)
         }
 
-        pub(crate) fn newframes(mut self, n: usize) -> Self {
+        pub fn newframes(mut self, n: usize) -> Self {
             for _ in 0..n {
                 self = self.raw(&[NETMSG_NEWFRAME]);
             }
             self
         }
 
-        pub(crate) fn player_name(self, player: u8, name: &str) -> Self {
+        pub fn player_name(self, player: u8, name: &str) -> Self {
             let mut b = vec![player];
             b.extend_from_slice(name.as_bytes());
             b.push(0);
             self.sized8(NETMSG_PLAYERNAME, &b)
         }
 
-        pub(crate) fn chat(self, from: u8, dest: u8, text: &str) -> Self {
+        pub fn chat(self, from: u8, dest: u8, text: &str) -> Self {
             let mut b = vec![from, dest];
             b.extend_from_slice(text.as_bytes());
             b.push(0);
             self.sized8(NETMSG_CHAT, &b)
         }
 
-        pub(crate) fn system_message(self, player: u8, text: &str) -> Self {
+        pub fn system_message(self, player: u8, text: &str) -> Self {
             let mut b = vec![player];
             b.extend_from_slice(text.as_bytes());
             b.push(0);
             self.sized16(NETMSG_SYSTEMMSG, &b)
         }
 
-        pub(crate) fn lua_msg(self, player: u8, handle: u16, mode: u8, data: &[u8]) -> Self {
+        pub fn lua_msg(self, player: u8, handle: u16, mode: u8, data: &[u8]) -> Self {
             let mut b = vec![player];
             b.extend_from_slice(&handle.to_le_bytes());
             b.push(mode);
@@ -849,7 +849,7 @@ pub(crate) mod fixture {
             b
         }
 
-        pub(crate) fn command(self, player: u8, o: &Order) -> Self {
+        pub fn command(self, player: u8, o: &Order) -> Self {
             let mut b = vec![player];
             b.extend(Self::order_bytes(o, None));
             self.sized16(NETMSG_COMMAND, &b)
@@ -857,7 +857,7 @@ pub(crate) mod fixture {
 
         /// `NETMSG_AICOMMAND`, or `NETMSG_AICOMMAND_TRACKED` when given a
         /// tracking id.
-        pub(crate) fn unit_command(
+        pub fn unit_command(
             self,
             player: u8,
             ai: u8,
@@ -878,7 +878,7 @@ pub(crate) mod fixture {
 
         /// `NETMSG_AICOMMANDS`, folding a value every order shares into the
         /// header the way `SendCommandsToUnits` does.
-        pub(crate) fn unit_commands(
+        pub fn unit_commands(
             self,
             player: u8,
             pairwise: bool,
@@ -926,7 +926,7 @@ pub(crate) mod fixture {
             self.sized16(NETMSG_AICOMMANDS, &b)
         }
 
-        pub(crate) fn select(self, player: u8, units: &[u16]) -> Self {
+        pub fn select(self, player: u8, units: &[u16]) -> Self {
             let mut b = vec![player];
             for u in units {
                 b.extend_from_slice(&u.to_le_bytes());
@@ -934,13 +934,13 @@ pub(crate) mod fixture {
             self.sized16(NETMSG_SELECT, &b)
         }
 
-        pub(crate) fn game_over(self, player: u8, winning_ally_teams: &[u8]) -> Self {
+        pub fn game_over(self, player: u8, winning_ally_teams: &[u8]) -> Self {
             let mut b = vec![player];
             b.extend_from_slice(winning_ally_teams);
             self.sized8(NETMSG_GAMEOVER, &b)
         }
 
-        pub(crate) fn start_pos(self, player: u8, team: u8, ready: u8, pos: [f32; 3]) -> Self {
+        pub fn start_pos(self, player: u8, team: u8, ready: u8, pos: [f32; 3]) -> Self {
             let mut p = vec![NETMSG_STARTPOS, player, team, ready];
             for v in pos {
                 p.extend_from_slice(&v.to_le_bytes());
@@ -948,19 +948,19 @@ pub(crate) mod fixture {
             self.raw(&p)
         }
 
-        pub(crate) fn pause(self, player: u8, paused: u8) -> Self {
+        pub fn pause(self, player: u8, paused: u8) -> Self {
             self.raw(&[NETMSG_PAUSE, player, paused])
         }
 
-        pub(crate) fn player_left(self, player: u8, intended: u8) -> Self {
+        pub fn player_left(self, player: u8, intended: u8) -> Self {
             self.raw(&[NETMSG_PLAYERLEFT, player, intended])
         }
 
-        pub(crate) fn team(self, player: u8, action: u8, param1: u8, param2: u8) -> Self {
+        pub fn team(self, player: u8, action: u8, param1: u8, param2: u8) -> Self {
             self.raw(&[NETMSG_TEAM, player, action, param1, param2])
         }
 
-        pub(crate) fn new_player(self, player: u8, spectator: u8, team: u8, name: &str) -> Self {
+        pub fn new_player(self, player: u8, spectator: u8, team: u8, name: &str) -> Self {
             let mut b = vec![player, spectator, team];
             b.extend_from_slice(name.as_bytes());
             b.push(0);

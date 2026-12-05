@@ -25,7 +25,7 @@
 use std::io::{Read, Write};
 use std::path::Path;
 
-use super::{
+use crate::demofile::{
     atomic_write, find_game, i32_at, open_maybe_gzip, parse_tdf, put_i32_at, read_all_maybe_gzip,
     read_at_least, replace_gametype, same_path, MAGIC, MIN_HEADER, OFF_DEMO_STREAM_SIZE,
     OFF_HEADER_SIZE, OFF_SCRIPT_SIZE,
@@ -74,14 +74,14 @@ fn swap_gametype(script: &[u8], gametype: &str) -> Result<Vec<u8>, String> {
 ///
 /// Everything after the first stream packet is copied as it is, trailer
 /// included, so the result still decodes to the same winners and totals.
-pub(super) fn retarget(bytes: &[u8], gametype: &str) -> Result<Vec<u8>, String> {
+pub fn retarget(bytes: &[u8], gametype: &str) -> Result<Vec<u8>, String> {
     retarget_with(bytes, gametype, Ok)
 }
 
 /// [`retarget`], with `stamp` applied to the header's start script after its
 /// `gametype` is replaced. The remix stamps its marker there. The packet's own
 /// script gets only the new `gametype`.
-pub(super) fn retarget_with(
+pub fn retarget_with(
     bytes: &[u8],
     gametype: &str,
     stamp: impl FnOnce(String) -> Result<String, String>,
@@ -166,7 +166,7 @@ pub(super) fn retarget_with(
 /// plays it on. `None` when the file has no readable game data packet.
 ///
 /// Reads only the file's prefix: the header, the script and the one packet.
-pub(super) fn packet_game_of(demo: &Path) -> Option<String> {
+pub fn packet_game_of(demo: &Path) -> Option<String> {
     let mut rdr = open_maybe_gzip(demo).ok()?;
     let mut buf = Vec::new();
     read_at_least(&mut rdr, &mut buf, MIN_HEADER).ok()?;
@@ -223,15 +223,13 @@ pub fn write_retargeted(src: &Path, dst: &Path, gametype: &str) -> Result<(), St
     atomic_write(dst, &payload)
 }
 
-#[cfg(test)]
-pub(super) mod tests {
-    use super::super::{decode_trailer, find_game, parse_tdf, read_trailer, tests::*};
+#[cfg(any(test, feature = "test-support"))]
+pub mod fixture {
     use super::*;
-    use crate::model::TeamStatSample;
 
     /// A game data packet the way `GameData::Pack` writes one, framed as the
     /// first chunk of a demo stream, followed by `rest`.
-    pub(in super::super) fn stream_with_game_data(script: &str, rest: &[u8]) -> Vec<u8> {
+    pub fn stream_with_game_data(script: &str, rest: &[u8]) -> Vec<u8> {
         let compressed = deflate(script.as_bytes()).unwrap();
         // 64 bytes of map checksum, 64 of game checksum, a 4 byte random seed.
         let tail: Vec<u8> = (0..132u8).collect();
@@ -247,6 +245,24 @@ pub(super) mod tests {
         stream.extend_from_slice(rest);
         stream
     }
+
+    /// A hash of a file's bytes. Not a cryptographic claim, only "these bytes
+    /// did not change".
+    pub fn hash_of(path: &Path) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        std::fs::read(path).unwrap().hash(&mut hasher);
+        hasher.finish()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fixture::{hash_of, stream_with_game_data};
+    use super::*;
+    use crate::demofile::fixture::DemoFixture;
+    use crate::demofile::{decode_trailer, find_game, parse_tdf, read_trailer};
+    use crate::model::TeamStatSample;
 
     const SCRIPT: &str = "[game]\n{\n[modoptions]\n{\ndeathmode=com;\n}\n\
         [player0]\n{\nteam=0;\nname=You;\n}\n\
@@ -398,15 +414,6 @@ pub(super) mod tests {
     #[test]
     fn a_file_that_is_not_a_replay_is_refused() {
         assert!(retarget(&[b'x'; 400], "x").is_err());
-    }
-
-    /// A hash of a file's bytes. Not a cryptographic claim, only "these bytes
-    /// did not change".
-    pub(in super::super) fn hash_of(path: &Path) -> u64 {
-        use std::hash::{Hash, Hasher};
-        let mut hasher = std::collections::hash_map::DefaultHasher::new();
-        std::fs::read(path).unwrap().hash(&mut hasher);
-        hasher.finish()
     }
 
     /// The original is the player's own file. Its bytes and its modified time

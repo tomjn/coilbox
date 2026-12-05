@@ -643,7 +643,7 @@ mod tests {
 
     /// The game id `DemoFixture` writes by default, as hex.
     fn fixture_id() -> String {
-        super::super::tests::DemoFixture::default()
+        coilbox_replay::demofile::fixture::DemoFixture::default()
             .game_id
             .iter()
             .map(|b| format!("{b:02x}"))
@@ -651,9 +651,9 @@ mod tests {
     }
 
     fn replay(game_id: [u8; 16]) -> Vec<u8> {
-        super::super::tests::DemoFixture {
+        coilbox_replay::demofile::fixture::DemoFixture {
             script: SCRIPT.into(),
-            stream: super::super::retarget::tests::stream_with_game_data(SCRIPT, &[]),
+            stream: coilbox_replay::retarget::fixture::stream_with_game_data(SCRIPT, &[]),
             game_id,
             ..Default::default()
         }
@@ -663,7 +663,7 @@ mod tests {
     fn fixture_replay(path: &Path) {
         std::fs::write(
             path,
-            replay(super::super::tests::DemoFixture::default().game_id),
+            replay(coilbox_replay::demofile::fixture::DemoFixture::default().game_id),
         )
         .unwrap();
     }

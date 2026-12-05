@@ -44,10 +44,8 @@ use super::analysis::store;
 use super::track_store::{self, TrackState};
 use super::{find_game, index_suffix, parse_tdf, read_header_and_script, Section};
 
-include!(concat!(env!("OUT_DIR"), "/rewind_player_files.rs"));
-include!(concat!(env!("OUT_DIR"), "/rewind_player_adapters.rs"));
-
-pub(crate) mod adapter;
+pub(crate) use coilbox_replay::playback::adapter;
+pub use coilbox_replay::playback::{BaseGame, REWIND_PLAYER_ADAPTERS, REWIND_PLAYER_FILES};
 
 /// The game's folder name under a content root's `games/`.
 pub const FOLDER: &str = "coilbox-replay-playback.sdd";
@@ -470,17 +468,6 @@ pub struct Prepare<'a> {
     /// The adapters coilbox ships, as file names and sources. A launch passes
     /// [`REWIND_PLAYER_ADAPTERS`].
     pub adapters: &'a [(&'a str, &'a str)],
-}
-
-/// What a launch needs to know about the game the playback depends on.
-pub struct BaseGame {
-    /// The game's short name, which only the engine's archive scan knows.
-    pub short_name: String,
-    /// The game's version, when it declares one.
-    pub version: Option<String>,
-    /// The adapter the game holds at [`adapter::PATH`] in its own archive, when
-    /// it holds one, or why it could not be read.
-    pub own_adapter: Result<Option<String>, String>,
 }
 
 /// Write the playback game and its start script for a replay, and return the
@@ -1380,7 +1367,7 @@ mod tests {
 
     // ---- preparing a launch ----------------------------------------------
 
-    use super::super::tests::DemoFixture;
+    use coilbox_replay::demofile::fixture::DemoFixture;
     use coilbox_track::{Settings, Track};
     use coilbox_track_thin::RECORDER_VERSION;
 
@@ -1969,6 +1956,7 @@ end
             },
             &RunControl::default(),
             &|_| {},
+            &super::super::analysis::UnitsyncLookup,
         )
         .expect("the recording run");
         assert_eq!(run.report.status, AnalysisStatus::Reproduced);

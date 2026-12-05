@@ -28,7 +28,7 @@ use coilbox_springlua::SpringLua;
 use serde::Deserialize;
 
 use super::REWIND_PLAYER_FILES;
-use crate::demo::analysis::game::lua_string;
+use crate::analysis::game::lua_string;
 
 /// Where the playback game holds the adapter in use, and where a game holds its
 /// own inside its archive. The player's `Adapter.PATH` is the same string, and a

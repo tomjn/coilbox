@@ -63,13 +63,13 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::super::def_sets::UnitDef;
 use super::log::{unit_defs_of, EventLog, LogLine, LoggedTeam, UnitEvent};
 use crate::model::{DemoTrailer, TeamStatSample};
+use crate::unit_def::UnitDef;
 
 /// `GAME_SPEED` in `rts/Sim/Misc/GlobalConstants.h`: simulation frames a
 /// second. A constant of the engine, not a setting.
-pub(super) const FRAMES_PER_SECOND: i32 = 30;
+pub const FRAMES_PER_SECOND: i32 = 30;
 
 /// One figure the run and the replay disagree on.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -443,15 +443,14 @@ pub fn compare(
     found.0
 }
 
-#[cfg(test)]
-pub(super) mod tests {
-    use super::super::log::{parse_log, tests::FIXTURE};
+#[cfg(any(test, feature = "test-support"))]
+pub mod fixture {
     use super::*;
     use crate::model::TeamStatSeries;
 
     /// The trailer of the match the logger's fixture file records: the same
     /// winners, sample counts and totals, as the engine would have written them.
-    pub(in super::super) fn fixture_trailer() -> DemoTrailer {
+    pub fn fixture_trailer() -> DemoTrailer {
         let early = |frame| TeamStatSample {
             frame,
             ..Default::default()
@@ -509,7 +508,15 @@ pub(super) mod tests {
     }
 
     /// 1501 frames is 50 whole seconds.
-    pub(in super::super) const FIXTURE_SECONDS: u32 = 50;
+    pub const FIXTURE_SECONDS: u32 = 50;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::log::{fixture::FIXTURE, parse_log};
+    use super::fixture::{fixture_trailer, FIXTURE_SECONDS};
+    use super::*;
+    use crate::model::TeamStatSeries;
 
     #[test]
     fn a_run_that_matches_its_replay_has_nothing_to_report() {

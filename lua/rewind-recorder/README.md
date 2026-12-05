@@ -6,7 +6,7 @@ This page is for whoever reads the dump. It has the byte layout, what each numbe
 
 ## Where it runs
 
-Coilbox's replay analysis generates a game that depends on the game a replay was recorded on, and plays a scratch copy of the replay in it (`crates/tauri-plugin-coilbox-content/src/demo/analysis.rs`). The replay logger is always in that game. The recorder goes in only when the run asks for a recording, by setting `record` on the `AnalysisRequest`.
+Coilbox's replay analysis generates a game that depends on the game a replay was recorded on, and plays a scratch copy of the replay in it (`crates/coilbox-replay/src/analysis.rs`). The replay logger is always in that game. The recorder goes in only when the run asks for a recording, by setting `record` on the `AnalysisRequest`.
 
 A run that records adds two files to the generated game:
 

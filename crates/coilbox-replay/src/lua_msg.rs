@@ -13,13 +13,12 @@ use std::io::Read;
 
 use flate2::read::ZlibDecoder;
 
-use super::def_sets::{usable_text, MAX_NAME_BYTES, MAX_UNITS};
-use super::faction_picks;
+use crate::faction_picks;
 use crate::model::{RecordedAward, RecordedAwardId, RecordedPlace, StreamEventKind};
+use crate::unit_def::{usable_text, MAX_NAME_BYTES, MAX_UNITS};
 
 /// One `NETMSG_LUAMSG`, borrowed from the stream.
-#[cfg_attr(not(test), expect(dead_code, reason = "no decoder reads `mode` yet"))]
-pub(super) struct LuaMsg<'a> {
+pub struct LuaMsg<'a> {
     /// The game the replay was recorded on, as the start script's `gametype`
     /// names it, version included. For a remix it is the game before the remix,
     /// which is the one that sent the messages. Empty when the script names none.
@@ -38,7 +37,7 @@ pub(super) struct LuaMsg<'a> {
 }
 
 /// Reads one kind of message.
-pub(super) struct LuaDecoder {
+pub struct LuaDecoder {
     /// What the walk counts this decoder's messages under. Unique in the list.
     pub name: &'static str,
     /// The event a message makes, or `None` for a message that is not this
@@ -48,7 +47,7 @@ pub(super) struct LuaDecoder {
 }
 
 /// Every decoder the walk tries, in order. The first to claim a message has it.
-pub(super) const DECODERS: &[LuaDecoder] = &[
+pub const DECODERS: &[LuaDecoder] = &[
     LuaDecoder {
         name: "barAwards",
         decode: bar_awards,
@@ -72,7 +71,7 @@ pub(super) const DECODERS: &[LuaDecoder] = &[
 ];
 
 /// LuaRules, as [`LuaMsg::handle`] numbers it.
-pub(super) const LUA_RULES: u16 = 100;
+pub const LUA_RULES: u16 = 100;
 
 /// Beyond All Reason's awards, sent once at game over. The message is a run of
 /// fields, each a marker byte and then ASCII `team:score`, or the team alone for

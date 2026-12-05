@@ -641,12 +641,12 @@ pub(crate) async fn content_replay_analysis_delete<R: Runtime>(
 
 #[cfg(test)]
 pub(super) mod tests {
-    use super::super::super::tests::DemoFixture;
     use super::super::launch::EngineExit;
-    use super::super::log::tests::FIXTURE;
     use super::super::log::{parse_log, LogHeader};
     use super::super::AnalysisReport;
     use super::*;
+    use coilbox_replay::analysis::log::fixture::FIXTURE;
+    use coilbox_replay::demofile::fixture::DemoFixture;
 
     pub(in super::super) const ID: &str = "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf";
     const OTHER: &str = "00000000000000000000000000000001";
@@ -1072,7 +1072,7 @@ pub(super) mod tests {
     fn replay(game_id: [u8; 16]) -> Vec<u8> {
         DemoFixture {
             script: SCRIPT.into(),
-            stream: super::super::super::retarget::tests::stream_with_game_data(SCRIPT, &[]),
+            stream: coilbox_replay::retarget::fixture::stream_with_game_data(SCRIPT, &[]),
             game_id,
             ..Default::default()
         }
