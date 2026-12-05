@@ -1,0 +1,185 @@
+# coilbox-runner
+
+A replay runner is a program you leave running on a spare computer. It asks the coilbox hub for a replay that has no analysis or track yet, plays it back in the engine with no window, and sends the results to the hub. It then asks for the next one.
+
+It does the same thing the analyse button in Coilbox does. The hub checks what it sends with the same rules it uses for a player's results.
+
+It runs on Linux, on x86_64 and arm64 machines. It needs no browser, no screen and no Coilbox install.
+
+## What it does with each replay
+
+1. Asks the hub for a replay.
+2. Downloads the replay and checks it is the file the hub described.
+3. Downloads the engine, game and map the replay needs, if it does not have them already.
+4. Plays the replay back with Coilbox's replay logger and recorder.
+5. Checks the playback reproduced the match.
+6. Sends the log, waits for the hub to check it, then sends the track.
+7. Tells the hub it has finished, or why it could not.
+
+While it works on a replay, it tells the hub it is still working every third of the claim's lease, which is every 5 minutes at the hub's current setting. If it stops, the hub gives the replay to another runner.
+
+## Get a runner key
+
+1. Sign in to the hub.
+2. Go to your account page and find "Replay runner keys".
+3. Type a name for the computer and select "Make a key".
+4. Copy the key. It starts `cbrn_` and the hub shows it only once.
+
+Give each computer its own key. You can delete a key on the same page, and the runner using it stops working.
+
+If you run a SPADS autohost, the autohost key you already have (`cbah_...`) works too.
+
+Everything a runner sends counts as sent by your account.
+
+## Write the config file
+
+The config file is in TOML. For example, `/etc/coilbox-runner.toml`:
+
+```toml
+hub = "https://hub.coilbox.org"
+runner = "attic-1"
+work_dir = "/var/lib/coilbox-runner"
+
+[limits]
+games = { only = ["Beyond All Reason"] }
+max_duration = 3600
+max_players = 8
+max_content_gb = 40
+```
+
+| Setting | What it does |
+|---|---|
+| `hub` | The hub's address. |
+| `runner` | A name for this computer, 1 to 100 characters. The hub remembers failures by your account and this name. |
+| `key` | Your runner key. You can leave it out and set the `COILBOX_RUNNER_KEY` environment variable instead, which is safer. The variable wins when both are set. |
+| `work_dir` | Where the runner keeps engines, games, maps and its working files. |
+
+Everything under `[limits]` is optional:
+
+| Limit | What it does |
+|---|---|
+| `games` | `{ only = [...] }` takes only these games, and `{ except = [...] }` takes all but these. Use the game's name without its version, such as `"Beyond All Reason"`. |
+| `engines` | The same, for engine versions, such as `"2025.06.21"`. |
+| `max_duration` | The longest match to take, in game seconds. |
+| `max_players` | The most players and AIs in a match, not counting spectators. |
+| `max_content_gb` | How many gigabytes the engines, games and maps may take. Leave it out for no limit. |
+
+Each list holds 1 to 100 names, and each name is 1 to 255 characters.
+
+Check the file before you start the runner:
+
+```sh
+COILBOX_RUNNER_KEY=cbrn_... coilbox-runner check --config /etc/coilbox-runner.toml
+```
+
+It prints what the runner will send to the hub and stops. It never prints the key. A mistake in the file stops it with a message that names the setting.
+
+## Check the machine can play replays
+
+Before you run it for the hub, play one replay you already have:
+
+```sh
+coilbox-runner analyse --config /etc/coilbox-runner.toml match.sdfz
+```
+
+This needs no key and sends nothing to the hub. It downloads what the replay needs, plays it back and prints one JSON object:
+
+| Field | What it is |
+|---|---|
+| `status` | `reproduced`, or `failed` with a `reason` and `detail`. |
+| `disagreements` | How many figures the playback and the replay disagree on. |
+| `exit` | How the engine stopped. |
+| `wall_seconds` | How long the playback took. |
+| `match_seconds` | How long the match was. |
+| `engine_peak_memory_bytes` | The most memory the engine used. |
+| `scratch_peak_bytes` | The most disk the playback's working folder used. |
+| `track_bytes` | The size of the track it made. |
+
+If `status` is not `reproduced`, the runner would fail replays like this one. Tell us on the issue tracker with the JSON it printed.
+
+## Run it
+
+```sh
+COILBOX_RUNNER_KEY=cbrn_... coilbox-runner run --config /etc/coilbox-runner.toml
+```
+
+Add `--once` to take one replay and stop.
+
+It writes one line for each step to the standard error, with the time and the claim it is working on.
+
+To stop it, send it `SIGINT` (Ctrl+C) or `SIGTERM`. It stops the engine, deletes its working files and exits. It does not report the replay as failed, so the hub gives it to another runner later.
+
+### As a systemd service
+
+Put the key in a file only root can read, such as `/etc/coilbox-runner.env`:
+
+```sh
+COILBOX_RUNNER_KEY=cbrn_...
+```
+
+Then make `/etc/systemd/system/coilbox-runner.service`:
+
+```ini
+[Unit]
+Description=coilbox replay runner
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=coilbox-runner
+EnvironmentFile=/etc/coilbox-runner.env
+ExecStart=/usr/local/bin/coilbox-runner run --config /etc/coilbox-runner.toml
+Restart=on-failure
+RestartSec=5min
+
+[Install]
+WantedBy=multi-user.target
+```
+
+The 5 minute restart wait is a suggestion. It stops a runner that the hub has refused from asking again and again.
+
+Start it and follow what it does:
+
+```sh
+sudo systemctl enable --now coilbox-runner
+journalctl -u coilbox-runner -f
+```
+
+The `coilbox-runner` user must be able to write to `work_dir`.
+
+## When it stops by itself
+
+The runner exits with an error, and does not ask again, when:
+
+- the hub says the runner is too old. Download the latest release.
+- the hub refuses the key. Check the key on your account page.
+- the config file has a mistake.
+
+When it cannot reach the hub, it waits and tries again. It waits 30 seconds at first, and longer each time, up to 15 minutes.
+
+## What it downloads and where
+
+Everything goes under `work_dir`:
+
+| Folder | What is in it |
+|---|---|
+| `content/engine/<version>/` | Engine builds, from RecoilEngine's GitHub releases or the hub. |
+| `content/packages/` and `content/pool/` | Games from rapid. Beyond All Reason comes from its own server, and other games from `repos.springrts.com`. |
+| `content/games/` | Games from springfiles, when rapid does not have them. |
+| `content/maps/` | Maps from the hub, springfiles or maps.evolutionrts.info. |
+| `scratch/` | One folder for the replay being played. The runner deletes it when it finishes with the replay, and deletes anything left there when it starts. |
+| `content-usage.json` | When each engine, game and map was last used. |
+
+The runner checks every download against the size and hash its source gives, when the source gives one.
+
+## Disk use
+
+Engines, games and maps are kept for the next replay. The runner downloads a new version of a game each time a replay needs one. Rapid games share files between versions, so a second version of a game takes less than the first.
+
+Set `max_content_gb` to limit this. After each replay, if the content folder is over the limit, the runner deletes the engine, game or map it used least recently, until it is under. It never deletes what the replay it just played used, so one replay's engine, game and map can still take more than the limit.
+
+The `scratch` folder is extra. It holds one replay, its recording and its track while the runner works on it. Run `analyse` to see how large it gets.
+
+## Releases
+
+Each release is tagged `runner-v<version>` on the Coilbox repository, with a `coilbox-runner_<version>_<platform>.tar.gz` for `amd64-linux` and `arm64-linux`. The archive holds the program and this file.

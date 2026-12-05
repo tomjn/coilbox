@@ -53,6 +53,7 @@ members = [
   "crates/coilbox-town-bake",
   "crates/coilbox-hub-client",
   "crates/coilbox-replay",
+  "crates/coilbox-runner",
 ]
 
 # Line tables rather than full debug info. A backtrace or a panic still names

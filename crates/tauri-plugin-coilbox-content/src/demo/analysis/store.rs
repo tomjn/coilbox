@@ -40,7 +40,7 @@ use serde_json::json;
 use tauri::{AppHandle, Runtime};
 
 use super::divergence::Disagreement;
-use super::log::{kind_of, EventCounts, FORMAT_VERSION, LOGGER_VERSION};
+use super::log::{is_sent_to_hub, EventCounts, FORMAT_VERSION, LOGGER_VERSION};
 use super::{AnalysisRun, AnalysisStatus};
 
 /// The folder under `<data dir>/content/` that holds the files.
@@ -337,7 +337,7 @@ pub fn write(
         for line in events
             .unwrap_or_default()
             .iter()
-            .filter(|line| kind_of(line).as_deref() != Some("unit_def"))
+            .filter(|line| is_sent_to_hub(line))
         {
             gz.write_all(line.as_bytes())?;
             gz.write_all(b"\n")?;
@@ -721,7 +721,7 @@ pub(super) mod tests {
         let expected: Vec<String> = parse_log(FIXTURE)
             .raw
             .into_iter()
-            .filter(|line| kind_of(line).as_deref() != Some("unit_def"))
+            .filter(|line| is_sent_to_hub(line))
             .collect();
         let sent: Vec<&str> = events.lines().collect();
         assert_eq!(sent, expected);

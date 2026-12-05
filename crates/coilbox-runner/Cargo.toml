@@ -1,0 +1,43 @@
+[package]
+name = "coilbox-runner"
+version = "0.1.0"
+description = "A replay runner: takes replays from a coilbox hub, plays each back headless under coilbox's logger and recorder, and sends the log and the track to the hub (issue #5616). No Tauri."
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "coilbox-runner"
+path = "src/main.rs"
+
+[dependencies]
+coilbox-replay = { path = "../coilbox-replay" }
+coilbox-hub-client = { path = "../coilbox-hub-client" }
+coilbox-track = { path = "../coilbox-track" }
+coilbox-track-thin = { path = "../coilbox-track-thin" }
+coilbox-http = { path = "../coilbox-http" }
+coilbox-springlua = { path = "../coilbox-springlua" }
+coilbox-proc = { path = "../coilbox-proc" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The owner's config file.
+toml = "1"
+# Engine builds are .7z, and games and maps come as .sd7 or .sdz.
+sevenz-rust2 = { workspace = true }
+zip = { workspace = true }
+# Rapid's indexes, packages and pool files are gzip.
+flate2 = "1"
+# The replay and an engine build are checked by SHA-256, and rapid pool files
+# and springfiles downloads by MD5.
+sha2 = { workspace = true }
+md-5 = "0.11"
+reqwest = { workspace = true }
+url = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "signal", "sync"] }
+
+[target.'cfg(unix)'.dependencies]
+# The engine's peak memory, from getrusage.
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = { workspace = true }
+coilbox-replay = { path = "../coilbox-replay", features = ["test-support"] }
