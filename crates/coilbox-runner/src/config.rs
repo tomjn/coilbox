@@ -23,6 +23,16 @@ const MAX_RUNNER_CHARS: usize = 100;
 pub struct Key(String);
 
 impl Key {
+    /// A key from text, trimmed. Only a runner key or an autohost key is one.
+    pub fn parse(text: &str) -> Result<Self, String> {
+        let key = text.trim();
+        if key.starts_with("cbrn_") || key.starts_with("cbah_") {
+            Ok(Self(key.to_string()))
+        } else {
+            Err("the key must be a runner key (cbrn_...) or an autohost key (cbah_...)".into())
+        }
+    }
+
     pub fn expose(&self) -> &str {
         &self.0
     }
@@ -72,11 +82,28 @@ impl Config {
         self.work_dir.join("scratch")
     }
 
-    /// The key, or the sentence that says there is none.
-    pub fn key(&self) -> Result<&Key, String> {
-        self.key.as_ref().ok_or_else(|| {
-            format!("there is no runner key: set {KEY_VARIABLE} or `key` in the config file")
-        })
+    /// Where `login` saves the key. It sits beside the scratch and content
+    /// folders, not in them, so clearing scratch and keeping content under
+    /// `max_content_gb` never reach it.
+    pub fn key_file(&self) -> PathBuf {
+        self.work_dir.join("key")
+    }
+
+    /// The key: [`KEY_VARIABLE`] or `key` in the config file, which `load` has
+    /// already read in that order, then the file `login` saved. Answers the
+    /// sentence that says there is none.
+    pub fn find_key(&self) -> Result<Key, String> {
+        if let Some(key) = &self.key {
+            return Ok(key.clone());
+        }
+        let path = self.key_file();
+        match std::fs::read_to_string(&path) {
+            Ok(text) => Key::parse(&text).map_err(|e| format!("{}: {e}", path.display())),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Err(format!(
+                "there is no runner key: run `coilbox-runner login`, or set {KEY_VARIABLE} or `key` in the config file"
+            )),
+            Err(e) => Err(format!("could not read {}: {e}", path.display())),
+        }
     }
 }
 
@@ -136,14 +163,8 @@ pub fn parse(text: &str, env_key: Option<&str>) -> Result<Config, String> {
         .filter(|k| !k.trim().is_empty())
         .map(str::to_string)
         .or(raw.key)
-        .map(|k| k.trim().to_string());
-    if let Some(key) = &key {
-        if !(key.starts_with("cbrn_") || key.starts_with("cbah_")) {
-            return Err(
-                "the key must be a runner key (cbrn_...) or an autohost key (cbah_...)".into(),
-            );
-        }
-    }
+        .map(|k| Key::parse(&k))
+        .transpose()?;
 
     if raw.work_dir.as_os_str().is_empty() {
         return Err("work_dir must name a folder".into());
@@ -161,7 +182,7 @@ pub fn parse(text: &str, env_key: Option<&str>) -> Result<Config, String> {
     Ok(Config {
         hub,
         runner,
-        key: key.map(Key),
+        key,
         work_dir: raw.work_dir,
         limits,
     })
@@ -278,7 +299,68 @@ max_content_gb = 40
         )
         .unwrap();
         assert_eq!(config.limits, Limits::default());
-        assert!(config.key().is_err());
+        assert!(config.key.is_none());
+    }
+
+    /// A config in a fresh work folder, with `key` in the file when given.
+    fn in_work_dir(file_key: Option<&str>, env_key: Option<&str>) -> (tempfile::TempDir, Config) {
+        let work = tempfile::tempdir().unwrap();
+        let key = file_key
+            .map(|k| format!("key = \"{k}\"\n"))
+            .unwrap_or_default();
+        let text = format!(
+            "hub = \"https://h.example\"\nrunner = \"a\"\n{key}work_dir = {:?}\n",
+            work.path().to_str().unwrap()
+        );
+        let config = parse(&text, env_key).unwrap();
+        (work, config)
+    }
+
+    #[test]
+    fn the_key_is_the_variable_then_the_config_then_the_saved_file() {
+        let found = |config: &Config| config.find_key().unwrap().expose().to_string();
+
+        let (_work, config) = in_work_dir(Some("cbrn_config"), Some("cbrn_env"));
+        std::fs::write(config.key_file(), "cbrn_saved\n").unwrap();
+        assert_eq!(found(&config), "cbrn_env");
+
+        let (_work, config) = in_work_dir(Some("cbrn_config"), None);
+        std::fs::write(config.key_file(), "cbrn_saved\n").unwrap();
+        assert_eq!(found(&config), "cbrn_config");
+
+        let (_work, config) = in_work_dir(None, None);
+        std::fs::write(config.key_file(), "cbrn_saved\n").unwrap();
+        assert_eq!(found(&config), "cbrn_saved");
+    }
+
+    #[test]
+    fn a_key_from_the_variable_or_the_config_works_with_no_saved_file() {
+        let (_work, config) = in_work_dir(None, Some("cbah_env"));
+        assert!(!config.key_file().exists());
+        assert_eq!(config.find_key().unwrap().expose(), "cbah_env");
+
+        let (_work, config) = in_work_dir(Some("cbrn_config"), None);
+        assert_eq!(config.find_key().unwrap().expose(), "cbrn_config");
+
+        // A broken saved file is never read while another key is set.
+        std::fs::write(config.key_file(), "not a key").unwrap();
+        assert_eq!(config.find_key().unwrap().expose(), "cbrn_config");
+    }
+
+    #[test]
+    fn with_no_key_anywhere_the_owner_is_told_to_log_in() {
+        let (_work, config) = in_work_dir(None, None);
+        let error = config.find_key().unwrap_err();
+        assert!(error.contains("coilbox-runner login"), "{error}");
+
+        std::fs::write(
+            config.key_file(),
+            "cbrn_secret_but_wrong_prefix".replace("cbrn_", "x"),
+        )
+        .unwrap();
+        let error = config.find_key().unwrap_err();
+        assert!(error.contains("must be a runner key"), "{error}");
+        assert!(!error.contains("secret"), "{error}");
     }
 
     fn with_limits(limits: &str) -> Result<Config, String> {

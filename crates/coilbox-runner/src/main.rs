@@ -12,6 +12,7 @@ mod halt;
 mod http;
 mod hub;
 mod job;
+mod login;
 mod lookup;
 mod platform;
 mod rapid;
@@ -32,6 +33,7 @@ use crate::hub::{ClaimAnswer, ClaimBody, Hub};
 
 const USAGE: &str = "\
 usage:
+  coilbox-runner login --config <file>
   coilbox-runner run --config <file> [--once]
   coilbox-runner analyse --config <file> <replay.sdfz>
   coilbox-runner check --config <file>";
@@ -39,6 +41,7 @@ usage:
 /// A command line, read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Command {
+    Login { config: PathBuf },
     Run { config: PathBuf, once: bool },
     Analyse { config: PathBuf, replay: PathBuf },
     Check { config: PathBuf },
@@ -62,6 +65,7 @@ fn parse_args(args: &[String]) -> Result<Command, String> {
     }
     let config = config.ok_or("--config <file> is required")?;
     match (command.as_str(), loose.as_slice()) {
+        ("login", []) => Ok(Command::Login { config }),
         ("run", []) => Ok(Command::Run { config, once }),
         ("check", []) => Ok(Command::Check { config }),
         ("analyse" | "analyze", [replay]) => Ok(Command::Analyse {
@@ -69,7 +73,7 @@ fn parse_args(args: &[String]) -> Result<Command, String> {
             replay: replay.clone(),
         }),
         ("analyse" | "analyze", _) => Err("analyse takes one replay file".into()),
-        ("run" | "check", _) => Err(format!("{command} takes no file")),
+        ("login" | "run" | "check", _) => Err(format!("{command} takes no file")),
         _ => Err(format!("unknown command {command}")),
     }
 }
@@ -92,6 +96,7 @@ fn main() -> ExitCode {
     };
     runtime.block_on(async {
         match command {
+            Command::Login { config } => login(&config).await,
             Command::Check { config } => check(&config),
             Command::Run { config, once } => run(&config, once).await,
             Command::Analyse { config, replay } => analyse(&config, &replay).await,
@@ -126,9 +131,53 @@ fn check(path: &Path) -> ExitCode {
         Some(bytes) => eprintln!("disk budget for engines, games and maps: {bytes} bytes"),
         None => eprintln!("no disk budget for engines, games and maps"),
     }
-    match config.key() {
+    match config.find_key() {
         Ok(_) => {
             eprintln!("key: set");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// `login`: get a key from the hub with the owner's approval, and save it.
+async fn login(path: &Path) -> ExitCode {
+    let config = match config::load(path) {
+        Ok(config) => config,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let (platform, client) = match (platform::platform(), http::client()) {
+        (Ok(platform), Ok(client)) => (platform, client),
+        (Err(e), _) | (_, Err(e)) => {
+            eprintln!("{e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let hub = Hub::without_key(&config.hub, client);
+    let body = login::LoginBody::new(&config, platform);
+    let mut say = |line: &str| println!("{line}");
+    match login::login(
+        &hub,
+        &body,
+        &config.key_file(),
+        &mut say,
+        tokio::time::sleep,
+    )
+    .await
+    {
+        Ok(()) => {
+            if config.key.is_some() {
+                println!(
+                    "{} or `key` in the config file is set, and run and check use that key before the saved one.",
+                    config::KEY_VARIABLE
+                );
+            }
             ExitCode::SUCCESS
         }
         Err(e) => {
@@ -196,7 +245,7 @@ async fn run(path: &Path, once: bool) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let (platform, key) = match (platform::platform(), config.key()) {
+    let (platform, key) = match (platform::platform(), config.find_key()) {
         (Ok(platform), Ok(key)) => (platform, key.expose().to_string()),
         (Err(e), _) | (_, Err(e)) => {
             say::line(None, &e);
@@ -446,6 +495,12 @@ mod tests {
             })
         );
         assert_eq!(
+            parse_args(&args("login --config r.toml")),
+            Ok(Command::Login {
+                config: "r.toml".into()
+            })
+        );
+        assert_eq!(
             parse_args(&args("check --config r.toml")),
             Ok(Command::Check {
                 config: "r.toml".into()
@@ -457,6 +512,8 @@ mod tests {
             "run --config",
             "run --config r.toml extra",
             "check --config r.toml --once",
+            "login --config r.toml --once",
+            "login --config r.toml extra",
             "analyse --config r.toml",
             "analyse --config r.toml a b",
             "fly --config r.toml",
