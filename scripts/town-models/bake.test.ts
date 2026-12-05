@@ -11,7 +11,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, isAbsolute } from "node:path";
 import * as THREE from "three";
 import { test } from "vitest";
 import { townPalette } from "../../src/conquest/galaxy3d/landmarks/palettes";
@@ -246,8 +246,38 @@ const PICTURE = {
   contactRays: 8,
   contactReach: AO_REACH,
 };
-/** The package is written here, to be copied into the coilbox-town-assets repo. */
-const PACKAGE = `${OUT}coilbox-town-models/`;
+/**
+ * Where the package is written. PACKAGE_DIR, an absolute path to a clone of
+ * the coilbox-town-assets repo, has it written in place, so git shows what
+ * changed and no second copy of the package is kept.
+ */
+const PACKAGE = process.env.PACKAGE_DIR
+  ? `${process.env.PACKAGE_DIR.replace(/\/$/, "")}/`
+  : `${OUT}coilbox-town-models/`;
+/** The first line of the package's README, which marks a folder as holding the package. */
+const PACKAGE_TITLE = "# Coilbox conquest town models";
+
+/**
+ * Empty the package folder for a full run, keeping its dotfiles, such as a
+ * clone's .git. It refuses a folder that is not empty and does not hold the
+ * package, so a mistyped PACKAGE_DIR cannot delete anything else.
+ */
+function clearPackage() {
+  if (process.env.PACKAGE_DIR && !isAbsolute(process.env.PACKAGE_DIR))
+    throw new Error("PACKAGE_DIR must be an absolute path");
+  if (!existsSync(PACKAGE)) return;
+  const names = readdirSync(PACKAGE).filter((n) => !n.startsWith("."));
+  if (names.length === 0) return;
+  const readme = `${PACKAGE}README.md`;
+  if (
+    !existsSync(readme) ||
+    !readFileSync(readme, "utf8").startsWith(PACKAGE_TITLE)
+  )
+    throw new Error(
+      `${PACKAGE} is not empty and is not the town model package, so it was left alone`,
+    );
+  for (const n of names) rmSync(`${PACKAGE}${n}`, { recursive: true });
+}
 /**
  * Baked models kept between runs, outside the package, which a full run
  * deletes. An entry holds one model's files, keyed on every colourway's
@@ -558,8 +588,7 @@ test("export town models", async () => {
     (j) => !process.env.ONLY || j.name === process.env.ONLY,
   );
   const mine = SHARD ? deal(all, SHARD) : new Set(all);
-  if (!process.env.ONLY && !SHARD)
-    rmSync(PACKAGE, { recursive: true, force: true });
+  if (!process.env.ONLY && !SHARD) clearPackage();
   mkdirSync(CACHE, { recursive: true });
   const lines: string[] = [];
   const timing: string[] = [];
