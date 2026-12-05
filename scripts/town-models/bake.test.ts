@@ -1,4 +1,10 @@
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import * as THREE from "three";
 import { test } from "vitest";
 import { townPalette } from "../../src/conquest/galaxy3d/landmarks/palettes";
@@ -40,6 +46,12 @@ import {
 } from "./townkit";
 
 const BAKE = process.env.BAKE === "1";
+/**
+ * Carry on a run that stopped part way: keep the package and skip every model
+ * whose README is written, as that is the last file a model gets. plan.txt
+ * then lists only the models this run baked.
+ */
+const RESUME = process.env.RESUME === "1";
 interface Job {
   folder: string;
   name: string;
@@ -184,11 +196,12 @@ function grid(cells: string[]): string {
 
 /** Elmos per world unit in the .s3o files: Persepolis's scale, where an open-town lot is 128 elmos. */
 const S3O_SCALE = 512;
-/** The package is written here, to be zipped as coilbox-town-models.zip. */
+/** The package is written here, to be copied into the coilbox-town-assets repo. */
 const PACKAGE = `${OUT}coilbox-town-models/`;
 
 test("export town models", () => {
-  if (!process.env.ONLY) rmSync(PACKAGE, { recursive: true, force: true });
+  if (!process.env.ONLY && !RESUME)
+    rmSync(PACKAGE, { recursive: true, force: true });
   const recoil = `${PACKAGE}recoil/`;
   mkdirSync(`${recoil}objects3d`, { recursive: true });
   mkdirSync(`${recoil}unittextures`, { recursive: true });
@@ -205,6 +218,14 @@ test("export town models", () => {
     (j) => !process.env.ONLY || j.name === process.env.ONLY,
   )) {
     const dir = `${PACKAGE}${job.folder}/${job.name}/`;
+    const folder = shown.get(job.folder) ?? [];
+    shown.set(job.folder, folder);
+    folder.push({
+      name: job.name,
+      first: job.variants[0].id,
+      count: job.variants.length,
+    });
+    if (RESUME && existsSync(`${dir}README.md`)) continue;
     mkdirSync(`${dir}textures`, { recursive: true });
     mkdirSync(`${dir}colourways`, { recursive: true });
     if (BAKE) mkdirSync(`${dir}previews`, { recursive: true });
@@ -278,9 +299,6 @@ test("export town models", () => {
           : ids.map((id) => `- \`${id}\``).join("\n"),
       ].join("\n"),
     );
-    const folder = shown.get(job.folder) ?? [];
-    folder.push({ name: job.name, first: ids[0], count: ids.length });
-    shown.set(job.folder, folder);
   }
   if (!process.env.ONLY) {
     copyFileSync(
