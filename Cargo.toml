@@ -51,6 +51,7 @@ members = [
   "crates/tauri-plugin-coilbox-multiplayer",
   "crates/tauri-plugin-coilbox-direct",
   "crates/coilbox-town-bake",
+  "crates/coilbox-hub-client",
   "crates/coilbox-replay",
 ]
 

@@ -874,6 +874,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-hub-client"
+version = "0.0.0"
+dependencies = [
+ "coilbox-http",
+ "coilbox-ui-error",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "url",
+]
+
+[[package]]
 name = "coilbox-lobby-protocol"
 version = "0.0.0"
 dependencies = [
@@ -6477,6 +6491,7 @@ version = "0.0.0"
 dependencies = [
  "coilbox-assets",
  "coilbox-http",
+ "coilbox-hub-client",
  "coilbox-map-catalog",
  "coilbox-oauth",
  "coilbox-portable",
@@ -6485,7 +6500,6 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
- "sha2",
  "tauri",
  "tauri-plugin",
  "tauri-plugin-opener",
