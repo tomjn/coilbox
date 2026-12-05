@@ -20,7 +20,7 @@ struct Params {
     pad2: u32,
 }
 
-@group(0) @binding(2) var<storage, read> samples: array<vec4<f32>>;
+@group(0) @binding(2) var<storage, read> samples: array<vec4<u32>>;
 @group(0) @binding(3) var<storage, read> tri_info: array<vec4<f32>>;
 // Per vertex: texel coordinates.
 @group(0) @binding(4) var<storage, read> uvs: array<vec2<f32>>;
@@ -30,7 +30,7 @@ struct Params {
 @group(0) @binding(6) var<storage, read> ao_map: array<f32>;
 // Per lamp triangle, four vec4s: the running total of lamp area up to and
 // including it with its index in the model, then its three corners.
-@group(0) @binding(7) var<storage, read> lamps: array<vec4<f32>>;
+@group(0) @binding(7) var<storage, read> lamps: array<vec4<u32>>;
 // Per sample: sky light with bounce, then lamp light, each rgb and 0.
 @group(0) @binding(8) var<storage, read_write> out: array<vec4<f32>>;
 @group(0) @binding(9) var<uniform> P: Params;
@@ -52,7 +52,7 @@ fn pick_lamp(x: f32) -> u32 {
     var hi = P.lamps - 1u;
     while lo < hi {
         let mid = (lo + hi) / 2u;
-        if lamps[mid * 4u].x < x {
+        if bitcast<f32>(lamps[mid * 4u].x) < x {
             lo = mid + 1u;
         } else {
             hi = mid;
@@ -68,8 +68,8 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         return;
     }
     let s = samples[i];
-    let o = s.xyz;
-    let own = bitcast<u32>(s.w);
+    let o = bitcast<vec3<f32>>(s.xyz);
+    let own = s.w;
     let n = tri_info[own].xyz;
     var seed = pcg(bitcast<u32>(o.x) ^ pcg(bitcast<u32>(o.y) ^ pcg(bitcast<u32>(o.z) ^ P.seed)));
     let f = frame(n);
@@ -110,7 +110,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         for (var k = 0u; k < P.lamp_samples; k++) {
             let x = (f32(k) + rand(&seed)) / f32(P.lamp_samples) * P.lamp_area;
             let l = pick_lamp(x) * 4u;
-            let t = bitcast<u32>(lamps[l].y);
+            let t = lamps[l].y;
             var a = rand(&seed);
             var b = rand(&seed);
             if a + b > 1.0 {
@@ -118,7 +118,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
                 b = 1.0 - b;
             }
             let base = t * 3u;
-            let q = lamps[l + 1u].xyz * (1.0 - a - b) + lamps[l + 2u].xyz * a + lamps[l + 3u].xyz * b;
+            let q = bitcast<vec3<f32>>(lamps[l + 1u].xyz) * (1.0 - a - b) + bitcast<vec3<f32>>(lamps[l + 2u].xyz) * a + bitcast<vec3<f32>>(lamps[l + 3u].xyz) * b;
             let to = q - o;
             let d2 = max(dot(to, to), P.min_d2);
             let dist = sqrt(dot(to, to));

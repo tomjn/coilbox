@@ -1,8 +1,10 @@
 // Ray tracing against the model's BVH, shared by every pass. `mesh.rs` lays
 // the buffers out: two vec4s per node, three per triangle.
 
-@group(0) @binding(0) var<storage, read> nodes: array<vec4<f32>>;
-@group(0) @binding(1) var<storage, read> tris: array<vec4<f32>>;
+// Buffers that mix floats with indices are read as u32 and the floats bitcast
+// out, so no GPU can flush a small index, a subnormal as a float, to zero.
+@group(0) @binding(0) var<storage, read> nodes: array<vec4<u32>>;
+@group(0) @binding(1) var<storage, read> tris: array<vec4<u32>>;
 
 const PI: f32 = 3.14159265;
 const NONE: u32 = 0xffffffffu;
@@ -39,15 +41,15 @@ fn trace(o: vec3<f32>, d: vec3<f32>, tmax: f32, any: bool) -> Hit {
         let node = stack[top];
         let lo = nodes[node * 2u];
         let hi = nodes[node * 2u + 1u];
-        let t0 = (lo.xyz - o) * inv;
-        let t1 = (hi.xyz - o) * inv;
+        let t0 = (bitcast<vec3<f32>>(lo.xyz) - o) * inv;
+        let t1 = (bitcast<vec3<f32>>(hi.xyz) - o) * inv;
         let near = max(max(min(t0.x, t1.x), min(t0.y, t1.y)), max(min(t0.z, t1.z), 0.0));
         let far = min(min(max(t0.x, t1.x), max(t0.y, t1.y)), max(t0.z, t1.z));
         if far < near || near > hit.t {
             continue;
         }
-        let start = bitcast<u32>(lo.w);
-        let count = bitcast<u32>(hi.w);
+        let start = lo.w;
+        let count = hi.w;
         if count == 0u {
             if top + 2u <= 64u {
                 stack[top] = start;
@@ -58,16 +60,16 @@ fn trace(o: vec3<f32>, d: vec3<f32>, tmax: f32, any: bool) -> Hit {
         }
         for (var i = start; i < start + count; i++) {
             // Möller-Trumbore.
-            let a = tris[i * 3u];
-            let e1 = tris[i * 3u + 1u].xyz - a.xyz;
-            let e2 = tris[i * 3u + 2u].xyz - a.xyz;
+            let a = bitcast<vec3<f32>>(tris[i * 3u].xyz);
+            let e1 = bitcast<vec3<f32>>(tris[i * 3u + 1u].xyz) - a;
+            let e2 = bitcast<vec3<f32>>(tris[i * 3u + 2u].xyz) - a;
             let p = cross(d, e2);
             let det = dot(e1, p);
             if abs(det) < 1e-12 {
                 continue;
             }
             let k = 1.0 / det;
-            let s = o - a.xyz;
+            let s = o - a;
             let bu = dot(s, p) * k;
             if bu < 0.0 || bu > 1.0 {
                 continue;
@@ -79,7 +81,7 @@ fn trace(o: vec3<f32>, d: vec3<f32>, tmax: f32, any: bool) -> Hit {
             }
             let t = dot(e2, q) * k;
             if t > 1e-6 && t < hit.t {
-                hit = Hit(t, bitcast<u32>(a.w), bu, bv);
+                hit = Hit(t, tris[i * 3u].w, bu, bv);
                 if any {
                     return hit;
                 }
@@ -89,7 +91,7 @@ fn trace(o: vec3<f32>, d: vec3<f32>, tmax: f32, any: bool) -> Hit {
     return hit;
 }
 
-// A hash to a float in [0, 1).
+// A hash of a u32 to a u32.
 fn pcg(v: u32) -> u32 {
     let state = v * 747796405u + 2891336453u;
     let word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;

@@ -26,6 +26,15 @@ fn num<T: std::str::FromStr>(f: &[&str], i: usize) -> Result<T, String> {
         .map_err(|_| format!("field {i} is not a number"))
 }
 
+/// A ray or sample count, which must be at least 1 or the shaders divide by zero.
+fn count(f: &[&str], i: usize) -> Result<u32, String> {
+    let n: u32 = num(f, i)?;
+    if n == 0 {
+        return Err(format!("field {i} must be at least 1"));
+    }
+    Ok(n)
+}
+
 fn floats(path: &str) -> Result<Vec<f32>, String> {
     let b = fs::read(path).map_err(|e| format!("{path}: {e}"))?;
     if b.len() % 4 != 0 {
@@ -39,19 +48,20 @@ fn floats(path: &str) -> Result<Vec<f32>, String> {
 }
 
 fn write_maps(path: &str, maps: &[Vec<f32>]) -> Result<(), String> {
-    let mut b = Vec::new();
+    let fail = |e: io::Error| format!("{path}: {e}");
+    let mut out = io::BufWriter::new(fs::File::create(path).map_err(fail)?);
     for m in maps {
-        for x in m {
-            b.extend(x.to_le_bytes());
-        }
+        out.write_all(bytemuck::cast_slice(m)).map_err(fail)?;
     }
-    fs::write(path, b).map_err(|e| format!("{path}: {e}"))
+    out.flush().map_err(fail)
 }
 
 fn run(g: &gpu::Gpu, loaded: &mut Option<gpu::Loaded>, line: &str) -> Result<(), String> {
     let f: Vec<&str> = line.split('\t').collect();
     match f[0] {
         "load" => {
+            // A failed load leaves no model, so nothing bakes the one before it.
+            *loaded = None;
             let file =
                 fs::File::open(f.get(1).ok_or("missing model path")?).map_err(|e| e.to_string())?;
             let m = mesh::Mesh::read(io::BufReader::new(file)).map_err(|e| e.to_string())?;
@@ -63,9 +73,9 @@ fn run(g: &gpu::Gpu, loaded: &mut Option<gpu::Loaded>, line: &str) -> Result<(),
             let maps = g.shape(
                 l,
                 &gpu::ShapeSettings {
-                    ao_rays: num(&f, 2)?,
+                    ao_rays: count(&f, 2)?,
                     ao_reach: num(&f, 3)?,
-                    sky_rays: num(&f, 4)?,
+                    sky_rays: count(&f, 4)?,
                     sky_reach: num(&f, 5)?,
                     over_reach: num(&f, 6)?,
                 },
@@ -79,10 +89,10 @@ fn run(g: &gpu::Gpu, loaded: &mut Option<gpu::Loaded>, line: &str) -> Result<(),
                 l,
                 &colours,
                 &gpu::LightSettings {
-                    bounce_rays: num(&f, 3)?,
+                    bounce_rays: count(&f, 3)?,
                     reach: num(&f, 4)?,
                     ground_albedo: num(&f, 5)?,
-                    lamp_samples: num(&f, 6)?,
+                    lamp_samples: count(&f, 6)?,
                     lamp_power: num(&f, 7)?,
                 },
             )?;
@@ -96,11 +106,11 @@ fn run(g: &gpu::Gpu, loaded: &mut Option<gpu::Loaded>, line: &str) -> Result<(),
                 l,
                 &texture,
                 &gpu::PreviewSettings {
-                    size: num(&f, 3)?,
-                    samples: num(&f, 4)?,
+                    size: count(&f, 3)?,
+                    samples: count(&f, 4)?,
                     sun: [num(&f, 5)?, num(&f, 6)?, num(&f, 7)?],
                     sun_radius: num(&f, 8)?,
-                    contact_rays: num(&f, 9)?,
+                    contact_rays: count(&f, 9)?,
                     contact_reach: num(&f, 10)?,
                 },
             )?;

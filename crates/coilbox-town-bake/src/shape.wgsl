@@ -13,7 +13,7 @@ struct Params {
 }
 
 // Per sample: the point rays leave from, and its triangle in w.
-@group(0) @binding(2) var<storage, read> samples: array<vec4<f32>>;
+@group(0) @binding(2) var<storage, read> samples: array<vec4<u32>>;
 // Per triangle: its normal, and its kind in w.
 @group(0) @binding(3) var<storage, read> tri_info: array<vec4<f32>>;
 // Per sample: AO, sky, overhang distance or -1, and 0.
@@ -35,8 +35,8 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         return;
     }
     let s = samples[i];
-    let o = s.xyz;
-    let n = tri_info[bitcast<u32>(s.w)].xyz;
+    let o = bitcast<vec3<f32>>(s.xyz);
+    let n = tri_info[s.w].xyz;
     var seed = pcg(bitcast<u32>(o.x) ^ pcg(bitcast<u32>(o.y) ^ pcg(bitcast<u32>(o.z) ^ P.seed)));
     // A square grid of strata, shifted per texel so neighbours do not share a pattern.
     let jx = rand(&seed);

@@ -574,51 +574,49 @@ test("export town models", async () => {
     string,
     { name: string; first: string; count: number }[]
   >();
-  for (const job of all) {
-    const folder = shown.get(job.folder) ?? [];
-    shown.set(job.folder, folder);
-    folder.push({
-      name: job.name,
-      first: job.variants[0].id,
-      count: job.variants.length,
-    });
-    if (!mine.has(job)) continue;
-    const t = new Phases();
-    const geometries = t.time("geometry", () =>
-      job.variants.map((v) => v.geometry()),
-    );
-    const key = t.time("hash", () =>
-      createHash("sha256")
-        .update(SETTINGS)
-        .update(job.folder)
-        .update(job.name)
-        .update(job.outpost ? "outpost" : "open")
-        .update(JSON.stringify(job.variants.map((v) => v.id)))
-        .update(JSON.stringify(geometries.map((g) => attributesHash(g))))
-        .digest("hex")
-        .slice(0, 16),
-    );
-    const entry = `${CACHE}${job.folder}__${job.name}__${key}/`;
-    const cached = existsSync(entry);
-    if (!cached)
-      try {
-        await bakeModel(job, geometries, entry, t, gpu);
-      } catch (e) {
-        tool?.close();
-        throw e;
-      }
-    timing.push(
-      `${job.folder}/${job.name} ${cached ? "cached" : "baked"} ${t.line()}`,
-    );
-    if (SHARD) continue;
-    t.time("place", () => place(job, entry));
-    const meta: Meta = JSON.parse(readFileSync(`${entry}meta.json`, "utf8"));
-    lines.push(meta.plan);
-    texels += meta.texels;
-    files += job.variants.length;
-    lowest = Math.min(lowest, meta.density);
+  try {
+    for (const job of all) {
+      const folder = shown.get(job.folder) ?? [];
+      shown.set(job.folder, folder);
+      folder.push({
+        name: job.name,
+        first: job.variants[0].id,
+        count: job.variants.length,
+      });
+      if (!mine.has(job)) continue;
+      const t = new Phases();
+      const geometries = t.time("geometry", () =>
+        job.variants.map((v) => v.geometry()),
+      );
+      const key = t.time("hash", () =>
+        createHash("sha256")
+          .update(SETTINGS)
+          .update(job.folder)
+          .update(job.name)
+          .update(job.outpost ? "outpost" : "open")
+          .update(JSON.stringify(job.variants.map((v) => v.id)))
+          .update(JSON.stringify(geometries.map((g) => attributesHash(g))))
+          .digest("hex")
+          .slice(0, 16),
+      );
+      const entry = `${CACHE}${job.folder}__${job.name}__${key}/`;
+      const cached = existsSync(entry);
+      if (!cached) await bakeModel(job, geometries, entry, t, gpu);
+      timing.push(
+        `${job.folder}/${job.name} ${cached ? "cached" : "baked"} ${t.line()}`,
+      );
+      if (SHARD) continue;
+      t.time("place", () => place(job, entry));
+      const meta: Meta = JSON.parse(readFileSync(`${entry}meta.json`, "utf8"));
+      lines.push(meta.plan);
+      texels += meta.texels;
+      files += job.variants.length;
+      lowest = Math.min(lowest, meta.density);
+    }
+  } finally {
+    // The tool and its files go however the run ends.
+    tool?.close();
   }
-  tool?.close();
   writeFileSync(
     `${OUT}timing${SHARD ? `-${SHARD[0]}` : ""}.txt`,
     `${timing.join("\n")}\n`,

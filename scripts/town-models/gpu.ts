@@ -4,6 +4,7 @@
  */
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { createInterface, type Interface } from "node:readline";
 import type * as THREE from "three";
 import type { Unwrap } from "./townkit";
@@ -28,7 +29,8 @@ function build(): string {
     ["build", "--release", "--quiet", "-p", "coilbox-town-bake"],
     { cwd: ROOT, stdio: ["ignore", "inherit", "inherit"] },
   );
-  const target = process.env.CARGO_TARGET_DIR ?? `${ROOT}target`;
+  // Cargo reads a relative target folder from the cwd it was given, ROOT.
+  const target = resolve(ROOT, process.env.CARGO_TARGET_DIR ?? "target");
   return `${target}/release/coilbox-town-bake`;
 }
 
@@ -37,6 +39,8 @@ export class GpuBake {
   private lines: Interface;
   private waiting: ((line: string) => void)[] = [];
   private stderr = "";
+  /** Why the tool stopped, once it has. */
+  private dead?: string;
   /** Where files for the tool go, one set at a time. */
   private dir: string;
 
@@ -49,17 +53,23 @@ export class GpuBake {
     });
     this.lines = createInterface({ input: this.child.stdout as never });
     this.lines.on("line", (line) => this.waiting.shift()?.(line));
-    this.child.on("exit", (code) => {
-      const fail = `GPU bake exited with ${code}: ${this.stderr.trim()}`;
-      for (const w of this.waiting.splice(0)) w(`error ${fail}`);
-    });
+    const stop = (why: string) => {
+      this.dead ??= why;
+      for (const w of this.waiting.splice(0)) w(`error ${this.dead}`);
+    };
+    this.child.on("error", (e) => stop(`GPU bake could not run: ${e.message}`));
+    this.child.on("exit", (code) =>
+      stop(`GPU bake exited with ${code}: ${this.stderr.trim()}`),
+    );
+    this.child.stdin?.on("error", (e) => stop(`GPU bake input: ${e.message}`));
   }
 
   private send(fields: (string | number)[]): Promise<void> {
-    return new Promise((resolve, reject) => {
+    if (this.dead) return Promise.reject(new Error(this.dead));
+    return new Promise((done, reject) => {
       this.waiting.push((line) =>
         line === "ok"
-          ? resolve()
+          ? done()
           : reject(new Error(`GPU bake: ${line.replace(/^error /, "")}`)),
       );
       this.child.stdin?.write(`${fields.join("\t")}\n`);
