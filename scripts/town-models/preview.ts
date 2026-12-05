@@ -11,13 +11,23 @@ const SUPERSAMPLE = 2;
 /** The share of a face's brightness its angle to the sun decides. */
 const SUN = 0.45;
 
-/** An RGBA image `size` square of `g` with the atlas `colour` laid on it through `u`. */
-export function preview(
+/**
+ * Where the picture's samples land on a model, which depends only on its
+ * shape: per sample, the atlas texel seen there, or -1 for none, and the
+ * sunlight on it. Every colourway of the model shares one.
+ */
+export interface PreviewShape {
+  size: number;
+  texel: Int32Array;
+  light: Float64Array;
+}
+
+/** The samples of a picture `size` square of `g`, its atlas laid on through `u`. */
+export function previewShape(
   g: THREE.BufferGeometry,
   u: Unwrap,
-  colour: Uint8Array,
   size: number,
-): Uint8Array {
+): PreviewShape {
   const pos = g.getAttribute("position");
   const view = new THREE.Matrix4().lookAt(
     new THREE.Vector3(1, 1, 1),
@@ -51,7 +61,8 @@ export function preview(
     sx[i] = big / 2 + (sx[i] - (lo[0] + hi[0]) / 2) * scale;
     sy[i] = big / 2 - (sy[i] - (lo[1] + hi[1]) / 2) * scale;
   }
-  const rgb = new Float32Array(big * big * 3);
+  const texel = new Int32Array(big * big).fill(-1);
+  const lit = new Float64Array(big * big);
   const depth = new Float32Array(big * big).fill(-Infinity);
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
@@ -97,9 +108,25 @@ export function preview(
           u.uv[i0 * 2 + 1] * w0 + u.uv[i1 * 2 + 1] * w1 + u.uv[i2 * 2 + 1] * w2;
         const tx = Math.min(u.w - 1, Math.max(0, Math.floor(tu)));
         const ty = Math.min(u.h - 1, Math.max(0, Math.floor(tv)));
-        const s = (ty * u.w + tx) * 4;
-        for (let k = 0; k < 3; k++) rgb[o * 3 + k] = colour[s + k] * light;
+        texel[o] = ty * u.w + tx;
+        lit[o] = light;
       }
+  }
+  return { size, texel, light: lit };
+}
+
+/** A colourway's picture, RGBA, from its model's samples and its atlas `colour`. */
+export function previewPaint(
+  shape: PreviewShape,
+  colour: Uint8Array,
+): Uint8Array {
+  const { size, texel, light } = shape;
+  const big = size * SUPERSAMPLE;
+  const rgb = new Float32Array(big * big * 3);
+  for (let o = 0; o < big * big; o++) {
+    if (texel[o] < 0) continue;
+    const s = texel[o] * 4;
+    for (let k = 0; k < 3; k++) rgb[o * 3 + k] = colour[s + k] * light[o];
   }
   // Each pixel averages the samples that hit the model, and its alpha is the share that did.
   const img = new Uint8Array(size * size * 4);
@@ -110,7 +137,7 @@ export function preview(
       for (let j = 0; j < SUPERSAMPLE; j++)
         for (let i = 0; i < SUPERSAMPLE; i++) {
           const o = (y * SUPERSAMPLE + j) * big + x * SUPERSAMPLE + i;
-          if (depth[o] === -Infinity) continue;
+          if (texel[o] < 0) continue;
           hits++;
           for (let k = 0; k < 3; k++) sum[k] += rgb[o * 3 + k];
         }
@@ -121,4 +148,14 @@ export function preview(
       img[o + 3] = Math.round((255 * hits) / SUPERSAMPLE ** 2);
     }
   return img;
+}
+
+/** An RGBA image `size` square of `g` with the atlas `colour` laid on it through `u`. */
+export function preview(
+  g: THREE.BufferGeometry,
+  u: Unwrap,
+  colour: Uint8Array,
+  size: number,
+): Uint8Array {
+  return previewPaint(previewShape(g, u, size), colour);
 }
