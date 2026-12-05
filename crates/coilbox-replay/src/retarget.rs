@@ -1,6 +1,6 @@
-//! Pointing a replay at a different game: the code the remix
-//! ([`super::rewrite_demo`]) and the replay analysis copy ([`write_retargeted`],
-//! issues #1183, #1155 and #3861) share.
+//! Pointing a replay at a different game: the code the remix (`rewrite_demo`
+//! in the app's content plugin) and the replay analysis copy
+//! ([`write_retargeted`], issues #1183, #1155 and #3861) share.
 //!
 //! The remix writes a sibling file into the replay library, stamps a
 //! `[coilbox]` marker and refuses a file that already carries one. The analysis
