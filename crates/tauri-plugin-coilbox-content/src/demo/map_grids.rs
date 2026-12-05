@@ -748,9 +748,9 @@ pub fn sweep(cache_dir: &Path, live: impl IntoIterator<Item = PathBuf>) -> usize
 mod tests {
     use super::super::analysis::log::{DamageLine, LogHeader, LogLine, UnitEvent};
     use super::super::stream::fixture::Packets;
-    use super::super::tests::DemoFixture;
     use super::*;
     use crate::model::Order;
+    use coilbox_replay::demofile::fixture::DemoFixture;
 
     const CMD_MOVE: i32 = 10;
 

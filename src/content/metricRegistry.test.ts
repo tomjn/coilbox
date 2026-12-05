@@ -17,7 +17,7 @@ import { describe, expect, it } from "vitest";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SRC = join(REPO, "src");
-const MODEL_RS = join(REPO, "crates/tauri-plugin-coilbox-content/src/model.rs");
+const MODEL_RS = join(REPO, "crates/coilbox-replay/src/model.rs");
 const METRICS_RS = join(
   REPO,
   "crates/tauri-plugin-coilbox-content/src/metrics.rs",

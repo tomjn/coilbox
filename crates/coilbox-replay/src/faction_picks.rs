@@ -2,7 +2,7 @@
 //! does not say.
 //!
 //! A game that lets players pick sends each pick to its own Lua after the lobby
-//! has written the start script, as a message [`super::lua_msg`] offers to the
+//! has written the start script, as a message [`crate::lua_msg`] offers to the
 //! decoders here. [`counted_picks`] says which of them count.
 //!
 //! hub.coilbox.org checks a replay upload against the same rule
@@ -11,7 +11,7 @@
 
 use std::collections::BTreeMap;
 
-use super::lua_msg::{LuaMsg, LUA_RULES};
+use crate::lua_msg::{LuaMsg, LUA_RULES};
 use crate::model::{DemoStream, PickedFaction, RecordedPick, StreamEventKind, PREGAME_FRAME};
 
 /// The start of each `gametype` below, up to where the version begins.
@@ -34,7 +34,7 @@ const PHASE_END: i32 = 900;
 const PHASE_CLOSES_AFTER: i32 = 91;
 
 /// Beyond All Reason's `changeStartUnit` and then the commander's def id.
-pub(super) fn bar_pick(msg: &LuaMsg) -> Option<StreamEventKind> {
+pub fn bar_pick(msg: &LuaMsg) -> Option<StreamEventKind> {
     if !msg.game.starts_with(BAR) {
         return None;
     }
@@ -42,7 +42,7 @@ pub(super) fn bar_pick(msg: &LuaMsg) -> Option<StreamEventKind> {
 }
 
 /// The byte 0x8A and then the commander's def id.
-pub(super) fn byte_pick(msg: &LuaMsg) -> Option<StreamEventKind> {
+pub fn byte_pick(msg: &LuaMsg) -> Option<StreamEventKind> {
     if !BYTE_GAMES.iter().any(|game| msg.game.starts_with(game)) {
         return None;
     }
@@ -50,7 +50,7 @@ pub(super) fn byte_pick(msg: &LuaMsg) -> Option<StreamEventKind> {
 }
 
 /// Metal Factions' `PICKFACTION|` and then the faction's name.
-pub(super) fn metal_factions_pick(msg: &LuaMsg) -> Option<StreamEventKind> {
+pub fn metal_factions_pick(msg: &LuaMsg) -> Option<StreamEventKind> {
     if !msg.game.starts_with(METAL_FACTIONS) || msg.handle != LUA_RULES {
         return None;
     }
@@ -79,7 +79,7 @@ fn unit_pick(msg: &LuaMsg, prefix: &[u8]) -> Option<StreamEventKind> {
 
 /// The frame a walk of a replay of `game` has to reach to hold every pick that
 /// can count, or `None` for a game whose picks nothing here reads.
-pub(super) fn picks_end(game: &str) -> Option<i32> {
+pub fn picks_end(game: &str) -> Option<i32> {
     if PHASE_GAMES.iter().any(|g| game.starts_with(g)) {
         Some(PHASE_END)
     } else if [BAR, TAP, METAL_FACTIONS]
@@ -104,7 +104,7 @@ pub(super) fn picks_end(game: &str) -> Option<i32> {
 ///
 /// A unit id pick is named from the unit list the replay carries, when the walk
 /// met one.
-pub(super) fn counted_picks(
+pub fn counted_picks(
     game: &str,
     stream: &DemoStream,
     teams: &BTreeMap<u8, i32>,
@@ -165,7 +165,7 @@ pub(super) fn counted_picks(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::demo::stream::fixture::Packets;
+    use crate::stream::fixture::Packets;
 
     // Whole packets out of real replays.
 

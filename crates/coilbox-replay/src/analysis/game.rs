@@ -24,7 +24,22 @@
 
 use std::path::{Path, PathBuf};
 
-use tauri_plugin_coilbox_scenario::mutator::write_file;
+/// Write one generated file into the game, creating its folder.
+///
+/// Removing before writing bumps the containing folder's modification time,
+/// which is what the engine's archive scanner keys its cache off. Rewriting a
+/// file in place leaves the folder looking untouched, and a change made since
+/// the last scan would never load. This is the scenario test mutator's writer,
+/// copied so this crate depends on nothing of the app's.
+fn write_file(target: &Path, contents: &str) -> Result<(), String> {
+    if let Some(parent) = target.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
+    }
+    let _ = std::fs::remove_file(target);
+    std::fs::write(target, contents)
+        .map_err(|e| format!("could not write {}: {e}", target.display()))
+}
 
 /// The game's folder name under a data directory's `games/`.
 pub const FOLDER: &str = "coilbox-replay-analysis.sdd";
@@ -34,7 +49,7 @@ const VERSION: &str = "1";
 
 /// The logger, compiled in so a run needs nothing on disk but the engine.
 pub const LOGGER: &str =
-    include_str!("../../../../../lua/replay-logger/luarules/gadgets/coilbox_replay_logger.lua");
+    include_str!("../../../../lua/replay-logger/luarules/gadgets/coilbox_replay_logger.lua");
 
 /// Where a game's gadget handler looks. Every handler measured scans this
 /// folder of every mounted archive: Splinter Faction's own `gadgets.lua`, and
@@ -48,7 +63,7 @@ pub const EVENTS_FILE: &str = "coilbox-replay-events.jsonl";
 /// The rewind recorder, the second gadget, which goes in only for a run that
 /// asks for a recording (issue #3780).
 pub const RECORDER: &str =
-    include_str!("../../../../../lua/rewind-recorder/luarules/gadgets/coilbox_rewind_recorder.lua");
+    include_str!("../../../../lua/rewind-recorder/luarules/gadgets/coilbox_rewind_recorder.lua");
 
 const RECORDER_PATH: &str = "luarules/gadgets/coilbox_rewind_recorder.lua";
 
@@ -95,7 +110,7 @@ pub fn gametype() -> String {
 }
 
 /// A Lua string literal holding `text`.
-pub(crate) fn lua_string(text: &str) -> String {
+pub fn lua_string(text: &str) -> String {
     let mut out = String::with_capacity(text.len() + 2);
     out.push('"');
     for c in text.chars() {

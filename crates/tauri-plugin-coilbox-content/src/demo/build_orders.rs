@@ -851,7 +851,11 @@ mod tests {
         assert!(seen > 0, "no replays in {dir}");
     }
 
-    impl DemoBuildOrders {
+    trait WithLastFrame {
+        fn with_last_frame(self, frame: i32) -> Self;
+    }
+
+    impl WithLastFrame for DemoBuildOrders {
         fn with_last_frame(mut self, frame: i32) -> Self {
             self.last_frame = frame;
             self

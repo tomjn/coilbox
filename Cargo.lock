@@ -959,6 +959,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-replay"
+version = "0.0.0"
+dependencies = [
+ "coilbox-proc",
+ "coilbox-springlua",
+ "flate2",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "zip",
+]
+
+[[package]]
 name = "coilbox-s3o"
 version = "0.0.0"
 
@@ -6393,6 +6406,7 @@ dependencies = [
  "coilbox-http",
  "coilbox-portable",
  "coilbox-proc",
+ "coilbox-replay",
  "coilbox-springlua",
  "coilbox-tdf",
  "coilbox-track",

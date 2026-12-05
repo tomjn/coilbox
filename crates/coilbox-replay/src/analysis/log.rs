@@ -14,7 +14,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::super::def_sets::UnitDef;
+use crate::unit_def::UnitDef;
 
 /// The format this reader was written against. The logger raises its own
 /// number when a line loses or changes a field, never for an addition.
@@ -425,15 +425,30 @@ pub fn parse_log(text: &str) -> EventLog {
     log
 }
 
-#[cfg(test)]
-pub(super) mod tests {
-    use super::*;
-
+#[cfg(any(test, feature = "test-support"))]
+pub mod fixture {
     /// What the logger's own fixture match writes. `lua/replay-logger/tests/
     /// logger_test.lua` fails if the logger stops producing exactly this, and
     /// the tests here fail if the reader stops understanding it.
-    pub(in super::super) const FIXTURE: &str =
-        include_str!("../../../../../lua/replay-logger/tests/fixtures/match.jsonl");
+    pub const FIXTURE: &str =
+        include_str!("../../../../lua/replay-logger/tests/fixtures/match.jsonl");
+
+    /// What the logger's own upgrade match writes: a start unit swapped for
+    /// another, and some fighting. `logger_test.lua` fails if the logger stops
+    /// producing exactly this.
+    pub const UPGRADE_FIXTURE: &str =
+        include_str!("../../../../lua/replay-logger/tests/fixtures/upgrade.jsonl");
+
+    /// What the logger writes for the unit definitions in its own test, which
+    /// fails if the logger stops producing exactly this.
+    pub const UNIT_DEFS_FIXTURE: &str =
+        include_str!("../../../../lua/replay-logger/tests/fixtures/unit_defs.jsonl");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fixture::{FIXTURE, UNIT_DEFS_FIXTURE, UPGRADE_FIXTURE};
+    use super::*;
 
     #[test]
     fn the_fixture_match_reads_with_the_counts_the_logger_test_asserts() {
@@ -460,12 +475,6 @@ pub(super) mod tests {
         assert_eq!(log.malformed, 0);
         assert!(!log.truncated);
     }
-
-    /// What the logger's own upgrade match writes: a start unit swapped for
-    /// another, and some fighting. `logger_test.lua` fails if the logger stops
-    /// producing exactly this.
-    pub(in super::super) const UPGRADE_FIXTURE: &str =
-        include_str!("../../../../../lua/replay-logger/tests/fixtures/upgrade.jsonl");
 
     #[test]
     fn a_replaced_start_unit_names_the_old_unit_the_new_one_and_the_place() {
@@ -815,11 +824,6 @@ pub(super) mod tests {
         assert_eq!(kind_of("{\"no\":\"kind\"}"), None);
     }
 
-    /// What the logger writes for the unit definitions in its own test, which
-    /// fails if the logger stops producing exactly this.
-    pub(in super::super::super) const UNIT_DEFS_FIXTURE: &str =
-        include_str!("../../../../../lua/replay-logger/tests/fixtures/unit_defs.jsonl");
-
     #[test]
     fn the_engines_unit_definitions_read_in_id_order() {
         let log = parse_log(UNIT_DEFS_FIXTURE);
@@ -867,7 +871,7 @@ pub(super) mod tests {
     #[test]
     fn income_declared_in_custom_params_is_read_and_kept() {
         let log = parse_log(include_str!(
-            "../../../../../lua/replay-logger/tests/fixtures/unit_defs_income.jsonl"
+            "../../../../lua/replay-logger/tests/fixtures/unit_defs_income.jsonl"
         ));
 
         assert_eq!(log.malformed, 0);
