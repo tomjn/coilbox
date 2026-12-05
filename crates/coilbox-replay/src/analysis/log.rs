@@ -388,6 +388,26 @@ pub fn kind_of(line: &str) -> Option<String> {
     serde_json::from_str::<Kind>(line).ok().map(|k| k.kind)
 }
 
+/// Whether one of the logger's lines goes to the hub. Every line does except
+/// the engine's unit definitions, which the app keeps once per set rather than
+/// per replay and the hub's check reads none of.
+pub fn is_sent_to_hub(line: &str) -> bool {
+    kind_of(line).as_deref() != Some("unit_def")
+}
+
+/// A run's log as the hub's analysis route takes it (`events`): the lines
+/// [`is_sent_to_hub`] keeps, each ending in a newline. The app's stored copy
+/// gives the hub the same text, so the app and the replay runner send
+/// identical logs for one run.
+pub fn hub_events(lines: &[String]) -> String {
+    let mut events = String::new();
+    for line in lines.iter().filter(|line| is_sent_to_hub(line)) {
+        events.push_str(line);
+        events.push('\n');
+    }
+    events
+}
+
 /// The engine's unit definitions from the logger's own text. See
 /// [`unit_defs_of`].
 pub fn unit_defs_of_raw(raw: &[String]) -> Option<Vec<UnitDef>> {
@@ -449,6 +469,38 @@ pub mod fixture {
 mod tests {
     use super::fixture::{FIXTURE, UNIT_DEFS_FIXTURE, UPGRADE_FIXTURE};
     use super::*;
+
+    #[test]
+    fn the_hub_gets_every_line_but_the_unit_definitions_each_with_a_newline() {
+        let lines: Vec<String> = [
+            r#"{"kind":"header","format":1}"#,
+            r#"{"kind":"unit_def","id":1}"#,
+            r#"{"kind":"game_start","frame":0}"#,
+            r#"{"kind":"future_kind","frame":3}"#,
+        ]
+        .map(str::to_string)
+        .to_vec();
+
+        assert_eq!(
+            hub_events(&lines),
+            "{\"kind\":\"header\",\"format\":1}\n\
+             {\"kind\":\"game_start\",\"frame\":0}\n\
+             {\"kind\":\"future_kind\",\"frame\":3}\n"
+        );
+        assert_eq!(hub_events(&[]), "");
+    }
+
+    #[test]
+    fn the_hub_log_of_the_unit_definitions_fixture_has_none_of_them() {
+        let raw = parse_log(UNIT_DEFS_FIXTURE).raw;
+        let events = hub_events(&raw);
+        assert!(raw.iter().any(|line| !is_sent_to_hub(line)));
+        assert!(events.lines().all(is_sent_to_hub));
+        assert_eq!(
+            events.lines().count(),
+            raw.iter().filter(|line| is_sent_to_hub(line)).count()
+        );
+    }
 
     #[test]
     fn the_fixture_match_reads_with_the_counts_the_logger_test_asserts() {
