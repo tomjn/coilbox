@@ -1,0 +1,120 @@
+name: runner-release
+
+# Build the replay runner (crates/coilbox-runner, issue #5616) for Linux and
+# publish it on a release of its own, so a runner fix does not wait for a
+# desktop release.
+#
+# The desktop app's updater reads this repository's latest release, so a runner
+# release is created with --latest=false and must never become it. release.yml
+# triggers on bare version tags only ("[0-9]+.[0-9]+" and
+# "[0-9]+.[0-9]+.[0-9]+"), which a tag starting "runner-v" cannot match.
+#
+# The version is the crate's own, in crates/coilbox-runner/Cargo.toml, which
+# the runner reports in its User-Agent. Raise it there first. The workflow stops
+# when the tag and the crate disagree.
+
+on:
+  push:
+    tags:
+      - "runner-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Runner version, e.g. 0.1.0 (no leading v), matching crates/coilbox-runner/Cargo.toml"
+        required: true
+        type: string
+
+concurrency:
+  group: runner-release-${{ inputs.version || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  # Settle the version and make the release every build job uploads to.
+  prepare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Settle the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            version="$INPUT_VERSION"
+          else
+            version="${REF_NAME#runner-v}"
+          fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The version must be N.N.N, and was \"$version\"."
+            exit 1
+          fi
+          crate=$(grep -m1 '^version = ' crates/coilbox-runner/Cargo.toml | cut -d'"' -f2)
+          if [ "$crate" != "$version" ]; then
+            echo "::error::crates/coilbox-runner/Cargo.toml says $crate and the release says $version. Raise the crate's version first."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=runner-v$version" >> "$GITHUB_OUTPUT"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG exists. The builds upload to it."
+            exit 0
+          fi
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "coilbox-runner $VERSION" \
+            --notes "The replay runner, for amd64-linux and arm64-linux. See crates/coilbox-runner/README.md." \
+            --latest=false
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            platform: amd64-linux
+          - os: ubuntu-22.04-arm
+            platform: arm64-linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      # The runner has no Tauri, so none of the webkit packages the app's
+      # build installs are needed here.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: runner-${{ matrix.platform }}
+      - name: Build
+        run: cargo build --release -p coilbox-runner --locked
+      - name: Package
+        id: package
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          name="coilbox-runner_${VERSION}_${PLATFORM}"
+          mkdir -p "dist/$name"
+          cp target/release/coilbox-runner crates/coilbox-runner/README.md "dist/$name/"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          echo "archive=dist/$name.tar.gz" >> "$GITHUB_OUTPUT"
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: gh release upload "$TAG" "$ARCHIVE" --clobber
