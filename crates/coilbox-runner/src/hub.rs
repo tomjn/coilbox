@@ -131,11 +131,11 @@ pub fn retry_after(header: Option<&str>) -> Option<Duration> {
     header?.trim().parse::<u64>().ok().map(Duration::from_secs)
 }
 
-fn text(body: &Value, key: &str) -> Option<String> {
+pub fn text(body: &Value, key: &str) -> Option<String> {
     body.get(key).and_then(Value::as_str).map(str::to_string)
 }
 
-fn error_of(status: u16, body: &Value) -> String {
+pub fn error_of(status: u16, body: &Value) -> String {
     text(body, "error").unwrap_or_else(|| format!("the hub answered {status}"))
 }
 
@@ -235,34 +235,46 @@ pub fn clip_detail(detail: &str) -> String {
 /// The runner's side of the conversation.
 pub struct Hub {
     base: String,
-    key: String,
+    /// `None` for `login`, which asks for a key and so has none to send.
+    key: Option<String>,
     client: reqwest::Client,
 }
 
 /// A request that came back.
-struct Answer {
-    status: u16,
-    retry_after: Option<String>,
-    body: Vec<u8>,
+pub struct Answer {
+    pub status: u16,
+    pub retry_after: Option<String>,
+    pub body: Vec<u8>,
 }
 
 impl Hub {
     pub fn new(base: &str, key: &str, client: reqwest::Client) -> Self {
         Self {
             base: base.trim_end_matches('/').to_string(),
-            key: key.to_string(),
+            key: Some(key.to_string()),
             client,
         }
     }
 
-    async fn post(&self, path: &str, body: Option<String>) -> Result<Answer, String> {
+    /// A hub that sends no `Authorization` header.
+    pub fn without_key(base: &str, client: reqwest::Client) -> Self {
+        Self {
+            base: base.trim_end_matches('/').to_string(),
+            key: None,
+            client,
+        }
+    }
+
+    pub async fn post(&self, path: &str, body: Option<String>) -> Result<Answer, String> {
         let url = coilbox_hub_client::endpoint::api_url(&self.base, path, "Talking to the hub")?;
         let mut request = self
             .client
             .post(&url)
             .timeout(REQUEST_TIMEOUT)
-            .bearer_auth(&self.key)
             .header(reqwest::header::ACCEPT, "application/json");
+        if let Some(key) = &self.key {
+            request = request.bearer_auth(key);
+        }
         if let Some(body) = body {
             request = request
                 .header(reqwest::header::CONTENT_TYPE, "application/json")
