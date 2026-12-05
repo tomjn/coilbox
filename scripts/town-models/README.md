@@ -8,16 +8,16 @@ Run every command from this folder.
 
 ## The model package
 
-`bake.test.ts` writes `coilbox-town-models/` to `docs/reports/town-models/out/`. It has every open town building, lot filler and outpost as STL, OBJ per colourway, baked textures and AO, plus Recoil `.s3o` models.
+`bake.test.ts` writes `coilbox-town-models/` to `docs/reports/town-models/out/`. It has every open town building, lot filler, outpost and piece of Persepolis street furniture as STL, OBJ per colourway, baked textures and AO, plus Recoil `.s3o` models. Every model gets a preview picture per colourway and a README showing them, and every folder a README showing its models. `package-README.md` becomes the package's own README.
+
+The package is published as the [coilbox-town-assets](https://github.com/tomjn/coilbox-town-assets) repo, whose GitHub page browses it and offers it as a zip. To update it, bake, then copy the package over a clone of the repo and commit:
 
 ```sh
 BAKE=1 DENSITY=256 bunx vitest run bake.test.ts --testTimeout=0
-cp package-README.md ../../docs/reports/town-models/out/coilbox-town-models/README.md
-cd ../../docs/reports/town-models/out
-zip -r -q -X ../coilbox-town-models-$(date +%F).zip coilbox-town-models -x '*.DS_Store'
+rsync -a --delete --exclude .git ../../docs/reports/town-models/out/coilbox-town-models/ <clone>/
 ```
 
-Without `BAKE=1` it writes the geometry and the plan but no textures. `ONLY=tower` bakes one building and keeps the rest of the package.
+Without `BAKE=1` it writes the geometry and the plan but no textures or previews. `ONLY=tower` bakes one model and keeps the rest of the package.
 
 ## Persepolis
 
