@@ -618,6 +618,19 @@ mod tests {
         );
         assert!(lamp[under * 3] > lamp[under * 3 + 1] * 2.0);
         assert!(lamp[open * 3] < lamp[under * 3] / 2.0);
+        // A glowing roof, given as emission, brightens the floor under it.
+        let settings = LightSettings {
+            bounce_rays: 16,
+            reach: 0.3,
+            ground_albedo: 0.25,
+            lamp_samples: 8,
+            lamp_power: 1.0,
+        };
+        let [dark, _] = g.light(&l, &colours, None, &settings).unwrap();
+        let glow = vec![2.0f32; 128 * 64 * 3];
+        let [bright, _] = g.light(&l, &colours, Some(&glow), &settings).unwrap();
+        assert!(bright[under * 3] > dark[under * 3] + 0.2);
+        assert!(g.light(&l, &colours, Some(&glow[3..]), &settings).is_err());
         let img = g
             .preview(
                 &l,

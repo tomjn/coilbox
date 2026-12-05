@@ -108,7 +108,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         }
         let h = trace(o, d, reach, false);
         if h.tri != NONE {
-            // The surface met, lit by the open sky it sees.
+            // The surface met, lit by the open sky it sees, plus any light it gives off.
             seen += colour_at(h.tri, h.u, h.v) * ao_at(h.tri, h.u, h.v) + emission_at(h.tri, h.u, h.v);
             blocked++;
         } else if ground {

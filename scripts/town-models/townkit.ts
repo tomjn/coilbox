@@ -322,9 +322,9 @@ function noise3(x: number, y: number, z: number): number {
 
 /**
  * The glass pane a point on glass is in. Panes are measured along the face,
- * so an octagon's angled faces get panes as wide as its square ones. Only
- * upright faces have panes: a sloped crown would cut through the grid, so it
- * is plain glass.
+ * so an octagon's angled faces get panes as wide as its square ones. An open
+ * town only has panes on upright faces, because its sloped glass is clad. An
+ * outpost keeps panes on gentle slopes.
  */
 function paneAt(
   p: THREE.Vector3,
@@ -1210,7 +1210,11 @@ export function bakeNormals(
       z = 1;
     // Lean towards each outside corner close by, as a rounded edge does.
     const open = ao ? smoothstep(0.6, 0.85, ao[o / 4]) : 1;
-    if (kind >= 0 && Math.round(kind) !== 3 && open > 0)
+    if (
+      kind >= 0 &&
+      (Math.round(kind) !== 3 || clad(kind, n, outpost)) &&
+      open > 0
+    )
       for (let k = 0; k < 3; k++) {
         if (!convex[i0 + k]) continue;
         a.fromBufferAttribute(pos, i0 + k);
