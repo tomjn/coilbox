@@ -332,7 +332,8 @@ function paneAt(
   step: number,
   outpost: boolean,
 ) {
-  if (Math.abs(n.y) >= 0.2) return undefined;
+  // An outpost keeps panes on its gentler slopes, as before. A town's sloped glass is clad instead.
+  if (Math.abs(n.y) >= (outpost ? 0.75 : 0.2)) return undefined;
   const size = outpost ? OUTPOST_PANE : TOWN_PANE;
   const len = Math.hypot(n.x, n.z);
   const u = (p.x * -n.z + p.z * n.x) / len;
@@ -355,6 +356,28 @@ function paneAt(
     fade: clamp01(1 - Math.max(step / size[0], step / size[1]) * 1.6),
     h: hash2(Math.floor(bx), Math.floor(by)),
   };
+}
+
+/** Standing seams on clad glass, apart along the face: 6 elmos at 512 elmos per world unit. */
+const SEAM_STEP = 6 / 512;
+
+/**
+ * Whether a point on an open town's glass is on a slope, such as a tower's
+ * crown, which is clad in metal with standing seams down the slope rather
+ * than glazed: one pane there would be a window several storeys tall.
+ */
+const clad = (kind: number, n: THREE.Vector3, outpost: boolean) =>
+  !outpost &&
+  kind > 2.5 &&
+  kind < 3.5 &&
+  Math.abs(n.y) >= 0.2 &&
+  Math.abs(n.y) < 0.95;
+
+/** How far a point is from the nearest standing seam, in world units. */
+function seamDistance(p: THREE.Vector3, n: THREE.Vector3): number {
+  const len = Math.hypot(n.x, n.z) || 1;
+  const f = fract((p.x * -n.z + p.z * n.x) / len / SEAM_STEP);
+  return Math.min(f, 1 - f) * SEAM_STEP;
 }
 
 /**
@@ -398,6 +421,11 @@ function pattern(
       const c = cell([0.018, 0.007], true);
       s = mix(1, 0.86 + 0.28 * c.h, c.fade);
     }
+  } else if (clad(kind, n, outpost)) {
+    // Darker than the glass, with a dark line along each seam.
+    const fade = clamp01(1 - (step / SEAM_STEP) * 1.6);
+    const seam = 1 - smoothstep(0.0005, 0.0015, seamDistance(p, n));
+    s = 0.62 * mix(1, 0.7, seam * fade);
   } else if (kind > 2.5 && kind < 3.5) {
     const c = paneAt(p, n, step, outpost);
     if (c) {
@@ -484,6 +512,13 @@ function relief(
     return -SEAM_DEPTH * 0.5 * joint(c.edge, 0.001) * c.fade;
   }
   if (kind > 2.5 && kind < 3.5) {
+    // A standing seam stands proud of the cladding.
+    if (clad(kind, n, outpost))
+      return (
+        SEAM_DEPTH *
+        (1 - smoothstep(0, Math.max(0.0015, step), seamDistance(p, n))) *
+        clamp01(1 - (step / SEAM_STEP) * 1.6)
+      );
     // A pane sits back from the frame round it.
     const c = paneAt(p, n, step, outpost);
     if (!c) return 0;
@@ -633,8 +668,9 @@ function material(
   kind: number,
   worn: number,
   lit = 0,
+  cladding = false,
 ): [number, number, number, number] {
-  const k = Math.round(kind);
+  const k = cladding ? 13 : Math.round(kind);
   const [glow, metal, rough] =
     k < 0
       ? [1, 0, 0.5] // a lamp
@@ -953,7 +989,8 @@ export function bakeShape(
           );
       s /= samples * samples;
     }
-    const shaded = kind >= 0 && Math.round(kind) !== 3;
+    const shaded =
+      kind >= 0 && (Math.round(kind) !== 3 || clad(kind, n, outpost));
     const open = ao && shaded ? ao[t] : 1;
     let exposure = 0;
     if (weather && shaded) {
@@ -1008,7 +1045,7 @@ export function bakeShape(
     shape.window[t] = lit;
     if (shape.pbr) {
       // Occluded corners are rougher and less metallic, so they do not catch reflections the AO has darkened.
-      const m = material(kind, worn, shape.window[t]);
+      const m = material(kind, worn, shape.window[t], clad(kind, n, outpost));
       if (shaded && ao) {
         const hidden = (1 - open) * AO_STRENGTH;
         m[1] = Math.round(m[1] * (1 - hidden));
