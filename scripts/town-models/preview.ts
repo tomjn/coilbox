@@ -1,7 +1,7 @@
 /**
  * A picture of a baked model for browsing the package: drawn from the
  * south-east and above at the true isometric angle, its baked texture lit by
- * a sun from the upper left, on a blue-grey background.
+ * a sun from the upper left, on a transparent background.
  */
 import * as THREE from "three";
 import type { Unwrap } from "./townkit";
@@ -120,25 +120,5 @@ export function preview(
         img[o + k] = Math.min(255, Math.round(sum[k] / hits));
       img[o + 3] = Math.round((255 * hits) / SUPERSAMPLE ** 2);
     }
-  return onBackground(img, size);
-}
-
-/** The background, a blue-grey from TOP at the top edge to BOTTOM at the bottom, mid-toned so pale and dark models both stand out. */
-const TOP = [183, 195, 204];
-const BOTTOM = [135, 150, 162];
-/** Lays the RGBA `img`, `size` square, over the background, leaving it opaque. */
-export function onBackground(img: Uint8Array, size: number): Uint8Array {
-  for (let y = 0; y < size; y++) {
-    const t = y / (size - 1);
-    for (let x = 0; x < size; x++) {
-      const o = (y * size + x) * 4;
-      const a = img[o + 3] / 255;
-      for (let k = 0; k < 3; k++) {
-        const bg = TOP[k] + (BOTTOM[k] - TOP[k]) * t;
-        img[o + k] = Math.round(img[o + k] * a + bg * (1 - a));
-      }
-      img[o + 3] = 255;
-    }
-  }
   return img;
 }

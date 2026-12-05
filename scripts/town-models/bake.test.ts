@@ -237,7 +237,7 @@ test("export town models", () => {
       writeFileSync(`${dir}textures/${v.id}.png`, png(colour, u.w, u.h));
       writeFileSync(
         `${dir}previews/${v.id}.png`,
-        png(preview(first, u, colour, PREVIEW), PREVIEW, PREVIEW),
+        png(preview(first, u, colour, PREVIEW), PREVIEW, PREVIEW, true),
       );
       // Recoil reads tex1's alpha as the team colour mask, 0 keeping the building's own colour,
       // and cuts out any texel whose tex2 alpha is 0.
