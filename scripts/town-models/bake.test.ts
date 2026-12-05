@@ -59,6 +59,7 @@ import {
   unwrap,
   WEATHER_OPEN,
   WEATHER_OUTPOST,
+  windowEmission,
 } from "./townkit";
 
 const BAKE = process.env.BAKE === "1";
@@ -434,6 +435,7 @@ async function bakeModel(
     const shape = t.time("shape", () =>
       bakeShape(g0, u, job.outpost, true, ao, EDGE_STRENGTH, {
         samples: SAMPLES,
+        windows: true,
         weather: {
           sky: traced.sky,
           over: traced.over,
@@ -445,6 +447,7 @@ async function bakeModel(
     const pbr = shape.pbr as Uint8Array;
     for (let i = 3; i < pbr.length; i += 4) pbr[i] = 255;
     const pbrPng = t.time("png", () => png(pbr, u.w, u.h, true));
+    gpu().setEmission(windowEmission(shape));
     const normals = t.time("normals", () => bakeNormals(g0, u, ao));
     const normalsPng = t.time("png", () => png(normals, u.w, u.h));
     const leadName = `${job.folder}-${job.name}-${lead}`;

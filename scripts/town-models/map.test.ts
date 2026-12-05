@@ -58,6 +58,7 @@ import {
   bakeNormals,
   built,
   DENSITY,
+  EDGE_STRENGTH,
   png,
   png16,
   s3o,
@@ -1902,7 +1903,7 @@ test("city map", () => {
       const pbr = new Uint8Array(u.w * u.h * 4);
       // The terrain round the slab is at the model's origin.
       const ao = bakeAo(g, u, 0);
-      const colour = toneDown(bake(g, u, false, pbr, ao));
+      const colour = toneDown(bake(g, u, false, pbr, ao, EDGE_STRENGTH, true));
       const normals = bakeNormals(g, u, ao);
       const floors = floorTriangles(model);
       const full = withFloors(g, u, colour, floors);
@@ -2010,7 +2011,7 @@ test("city map", () => {
       const u = unwrap(g);
       const pbr = new Uint8Array(u.w * u.h * 4);
       const ao = bakeAo(g, u, 0);
-      const colour = toneDown(bake(g, u, false, pbr, ao));
+      const colour = toneDown(bake(g, u, false, pbr, ao, EDGE_STRENGTH, true));
       const normals = bakeNormals(g, u, ao);
       for (let i = 3; i < colour.length; i += 4) colour[i] = 0;
       for (let i = 3; i < pbr.length; i += 4) pbr[i] = 255;

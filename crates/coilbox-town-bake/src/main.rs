@@ -5,8 +5,9 @@
 //! - `load <model>` reads a model file and puts it on the GPU.
 //! - `shape <out> <ao rays> <ao reach> <sky rays> <sky reach> <overhang reach>`
 //!   writes the loaded model's AO, sky above and overhang maps.
-//! - `light <colours> <out> <bounce rays> <reach> <ground albedo> <lamp samples> <lamp power>`
-//!   writes one colourway's sky light with bounce and its lamp light.
+//! - `light <colours> <out> <bounce rays> <reach> <ground albedo> <lamp samples> <lamp power> <emission>`
+//!   writes one colourway's sky light with bounce and its lamp light. `emission`
+//!   is a map of the light lit windows give off, or `-` for none.
 //! - `preview <texture> <out> <size> <samples> <sun x> <sun y> <sun z> <sun radius> <contact rays> <contact reach>`
 //!   writes one colourway's preview picture.
 //!
@@ -85,9 +86,14 @@ fn run(g: &gpu::Gpu, loaded: &mut Option<gpu::Loaded>, line: &str) -> Result<(),
         "light" => {
             let l = loaded.as_ref().ok_or("no model loaded")?;
             let colours = floats(f.get(1).ok_or("missing colours path")?)?;
+            let emission = match f.get(8) {
+                None | Some(&"-") => None,
+                Some(p) => Some(floats(p)?),
+            };
             let maps = g.light(
                 l,
                 &colours,
+                emission.as_deref(),
                 &gpu::LightSettings {
                     bounce_rays: count(&f, 3)?,
                     reach: num(&f, 4)?,
