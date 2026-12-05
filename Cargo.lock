@@ -986,6 +986,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-runner"
+version = "0.1.0"
+dependencies = [
+ "coilbox-http",
+ "coilbox-hub-client",
+ "coilbox-proc",
+ "coilbox-replay",
+ "coilbox-springlua",
+ "coilbox-track",
+ "coilbox-track-thin",
+ "flate2",
+ "libc",
+ "md-5 0.11.0",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sevenz-rust2",
+ "sha2",
+ "tempfile",
+ "tokio",
+ "toml",
+ "url",
+ "zip",
+]
+
+[[package]]
 name = "coilbox-s3o"
 version = "0.0.0"
 
