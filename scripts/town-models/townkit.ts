@@ -1,4 +1,4 @@
-import { deflateSync } from "node:zlib";
+import { crc32, deflateSync } from "node:zlib";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Builder } from "../../src/conquest/galaxy3d/landmarks/kit";
@@ -647,73 +647,31 @@ function convexEdges(g: THREE.BufferGeometry): Uint8Array {
 }
 
 /**
- * Bake a model's colours and patterns into its atlas. Given `pbr`, the same
- * size as the result, it is filled with the matching second texture. Given
- * `ao` from `bakeAo` on the same unwrap, colours are darkened by it at
- * `AO_STRENGTH`, except on lamps and glass.
+ * What `bake` works out for each texel that depends only on a model's shape,
+ * normals and kinds, not on its colours: which triangle covers the texel and
+ * where, and how the pattern, wear, AO and corner light change the colour
+ * there. Colourways that differ only in colour share one, and `paint` turns
+ * it into each one's texture.
  */
-export function bake(
-  g: THREE.BufferGeometry,
-  u: Unwrap,
-  outpost: boolean,
-  pbr?: Uint8Array,
-  ao?: Float32Array,
-  edges = EDGE_STRENGTH,
-): Uint8Array {
-  const nor = g.getAttribute("normal");
-  const col = g.getAttribute("color");
-  const kinds = g.getAttribute("kind");
-  const img = new Uint8Array(u.w * u.h * 4);
-  const step = 1 / u.density;
-  const n = new THREE.Vector3();
-  const primer = [0.16, 0.11, 0.08];
-  const pos = g.getAttribute("position");
-  const convex = convexEdges(g);
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const width = EDGE_WIDTH / u.density;
-  rasterise(g, u, (i0, o, p, w, inside) => {
-    n.fromBufferAttribute(nor, i0).normalize();
-    const kind = kinds.getX(i0);
-    const s = pattern(kind, p, n, step, outpost);
-    const worn = scuff(kind, p, step, outpost);
-    const shaded = kind >= 0 && Math.round(kind) !== 3;
-    const open = ao && shaded ? ao[o / 4] : 1;
-    const lit = mix(1, open, AO_STRENGTH);
-    // A catch-light along outside corners, fading over EDGE_WIDTH texels.
-    let edge = 0;
-    if (shaded)
-      for (let k = 0; k < 3; k++) {
-        if (!convex[i0 + k]) continue;
-        a.fromBufferAttribute(pos, i0 + k);
-        b.fromBufferAttribute(pos, i0 + ((k + 1) % 3));
-        edge = Math.max(edge, 1 - smoothstep(0, width, distToSegment(p, a, b)));
-      }
-    // A box standing on a roof has an outside corner at its foot, but the roof hides it: AO tells the two apart.
-    if (ao) edge *= smoothstep(0.6, 0.85, open);
-    for (let c = 0; c < 3; c++) {
-      const base =
-        col.getComponent(i0, c) * w[0] +
-        col.getComponent(i0 + 1, c) * w[1] +
-        col.getComponent(i0 + 2, c) * w[2];
-      const paint = mix(base * s, primer[c], worn) * lit;
-      img[o + c] = toSrgb(
-        mix(paint, Math.min(1, paint * 1.6 + 0.08), edges * edge),
-      );
-    }
-    img[o + 3] = inside ? 255 : 254;
-    if (pbr) {
-      // Occluded corners are rougher and less metallic, so they do not catch reflections the AO has darkened.
-      const m = material(kind, worn);
-      if (shaded && ao) {
-        const hidden = (1 - open) * AO_STRENGTH;
-        m[1] = Math.round(m[1] * (1 - hidden));
-        m[2] = Math.round(mix(m[2], 255, hidden));
-      }
-      pbr.set(m, o);
-    }
-  });
-  // Grow each chart into its padding so filtering at a seam takes its own colour.
+export interface ShapeBake {
+  u: Unwrap;
+  /** Per texel, the covering triangle's first vertex, or -1 for none. */
+  tri: Int32Array;
+  /** Per texel, the barycentric weights, three to a texel. */
+  weight: Float64Array;
+  /** Per texel, the pattern's shade, the wear toward primer, the AO light and the corner light. */
+  shade: Float64Array;
+  worn: Float64Array;
+  lit: Float64Array;
+  edge: Float64Array;
+  /** Per texel, whether the texel's centre is inside the triangle. */
+  inside: Uint8Array;
+  /** The second texture, given `pbr` to `bakeShape`. */
+  pbr?: Uint8Array;
+}
+
+/** Grow each chart into its padding so filtering at a seam takes its own colour, choosing by `img`'s alpha. */
+function padCharts(u: Unwrap, img: Uint8Array, pbr?: Uint8Array) {
   for (let pass = 0; pass < PAD; pass++) {
     const prev = img.slice();
     const prevPbr = pbr?.slice();
@@ -741,7 +699,135 @@ export function bake(
         }
       }
   }
+}
+
+/**
+ * The colour-free half of `bake`. With `pbr` it also bakes the second
+ * texture, which depends on nothing else. Given `ao` from `bakeAo` on the same
+ * unwrap, colours are darkened by it at `AO_STRENGTH`, except on lamps and glass.
+ */
+export function bakeShape(
+  g: THREE.BufferGeometry,
+  u: Unwrap,
+  outpost: boolean,
+  pbr: boolean,
+  ao?: Float32Array,
+  edges = EDGE_STRENGTH,
+): ShapeBake {
+  const nor = g.getAttribute("normal");
+  const kinds = g.getAttribute("kind");
+  const texels = u.w * u.h;
+  const shape: ShapeBake = {
+    u,
+    tri: new Int32Array(texels).fill(-1),
+    weight: new Float64Array(texels * 3),
+    shade: new Float64Array(texels),
+    worn: new Float64Array(texels),
+    lit: new Float64Array(texels),
+    edge: new Float64Array(texels),
+    inside: new Uint8Array(texels),
+    pbr: pbr ? new Uint8Array(texels * 4) : undefined,
+  };
+  const step = 1 / u.density;
+  const n = new THREE.Vector3();
+  const pos = g.getAttribute("position");
+  const convex = convexEdges(g);
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const width = EDGE_WIDTH / u.density;
+  rasterise(g, u, (i0, o, p, w, inside) => {
+    const t = o / 4;
+    n.fromBufferAttribute(nor, i0).normalize();
+    const kind = kinds.getX(i0);
+    const s = pattern(kind, p, n, step, outpost);
+    const worn = scuff(kind, p, step, outpost);
+    const shaded = kind >= 0 && Math.round(kind) !== 3;
+    const open = ao && shaded ? ao[t] : 1;
+    // A catch-light along outside corners, fading over EDGE_WIDTH texels.
+    let edge = 0;
+    if (shaded)
+      for (let k = 0; k < 3; k++) {
+        if (!convex[i0 + k]) continue;
+        a.fromBufferAttribute(pos, i0 + k);
+        b.fromBufferAttribute(pos, i0 + ((k + 1) % 3));
+        edge = Math.max(edge, 1 - smoothstep(0, width, distToSegment(p, a, b)));
+      }
+    // A box standing on a roof has an outside corner at its foot, but the roof hides it: AO tells the two apart.
+    if (ao) edge *= smoothstep(0.6, 0.85, open);
+    shape.tri[t] = i0;
+    shape.weight[t * 3] = w[0];
+    shape.weight[t * 3 + 1] = w[1];
+    shape.weight[t * 3 + 2] = w[2];
+    shape.shade[t] = s;
+    shape.worn[t] = worn;
+    shape.lit[t] = mix(1, open, AO_STRENGTH);
+    shape.edge[t] = edges * edge;
+    shape.inside[t] = inside ? 1 : 0;
+    if (shape.pbr) {
+      // Occluded corners are rougher and less metallic, so they do not catch reflections the AO has darkened.
+      const m = material(kind, worn);
+      if (shaded && ao) {
+        const hidden = (1 - open) * AO_STRENGTH;
+        m[1] = Math.round(m[1] * (1 - hidden));
+        m[2] = Math.round(mix(m[2], 255, hidden));
+      }
+      shape.pbr.set(m, o);
+    }
+  });
+  if (shape.pbr) {
+    // The padding grows by coverage alone, so it is chosen as `paint` will choose it.
+    const cover = new Uint8Array(texels * 4);
+    for (let t = 0; t < texels; t++)
+      if (shape.tri[t] >= 0) cover[t * 4 + 3] = shape.inside[t] ? 255 : 254;
+    padCharts(u, cover, shape.pbr);
+  }
+  return shape;
+}
+
+/** A colourway's texture from its shape's bake and the colours in `g`, which has that shape. */
+export function paint(shape: ShapeBake, g: THREE.BufferGeometry): Uint8Array {
+  const { u } = shape;
+  const col = g.getAttribute("color");
+  const img = new Uint8Array(u.w * u.h * 4);
+  const primer = [0.16, 0.11, 0.08];
+  for (let t = 0; t < u.w * u.h; t++) {
+    const i0 = shape.tri[t];
+    if (i0 < 0) continue;
+    const o = t * 4;
+    for (let c = 0; c < 3; c++) {
+      const base =
+        col.getComponent(i0, c) * shape.weight[t * 3] +
+        col.getComponent(i0 + 1, c) * shape.weight[t * 3 + 1] +
+        col.getComponent(i0 + 2, c) * shape.weight[t * 3 + 2];
+      const tone =
+        mix(base * shape.shade[t], primer[c], shape.worn[t]) * shape.lit[t];
+      img[o + c] = toSrgb(
+        mix(tone, Math.min(1, tone * 1.6 + 0.08), shape.edge[t]),
+      );
+    }
+    img[o + 3] = shape.inside[t] ? 255 : 254;
+  }
+  padCharts(u, img);
   return img;
+}
+
+/**
+ * Bake a model's colours and patterns into its atlas. Given `pbr`, the same
+ * size as the result, it is filled with the matching second texture. Given
+ * `ao` from `bakeAo` on the same unwrap, colours are darkened by it at
+ * `AO_STRENGTH`, except on lamps and glass.
+ */
+export function bake(
+  g: THREE.BufferGeometry,
+  u: Unwrap,
+  outpost: boolean,
+  pbr?: Uint8Array,
+  ao?: Float32Array,
+  edges = EDGE_STRENGTH,
+): Uint8Array {
+  const shape = bakeShape(g, u, outpost, !!pbr, ao, edges);
+  if (pbr && shape.pbr) pbr.set(shape.pbr);
+  return paint(shape, g);
 }
 
 /** How far an outside corner's normal leans over its edge, 0 to 1, where 1 is halfway to the next face. */
@@ -1204,16 +1290,11 @@ export function s3o(
 
 // --- png -----------------------------------------------------------------
 
-const CRC = new Uint32Array(256).map((_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-function crc32(b: Buffer): number {
-  let c = 0xffffffff;
-  for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
+/**
+ * zlib's level for every PNG. On a 512 by 512 texture level 9 took 9.1 ms and
+ * level 6 took 2.9 ms for a file 1.5% bigger, issue #5610's measurement.
+ */
+const PNG_LEVEL = 6;
 /** An 8-bit PNG: RGB, or with `alpha` RGBA, taking that alpha from the buffer. */
 export function png(
   rgba: Uint8Array,
@@ -1243,7 +1324,7 @@ export function png(
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", ihdr),
-    chunk("IDAT", deflateSync(raw, { level: 9 })),
+    chunk("IDAT", deflateSync(raw, { level: PNG_LEVEL })),
     chunk("IEND", Buffer.alloc(0)),
   ]);
 }
@@ -1270,7 +1351,7 @@ export function png16(gray: Uint16Array, w: number, h: number): Buffer {
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", ihdr),
-    chunk("IDAT", deflateSync(raw, { level: 9 })),
+    chunk("IDAT", deflateSync(raw, { level: PNG_LEVEL })),
     chunk("IEND", Buffer.alloc(0)),
   ]);
 }
