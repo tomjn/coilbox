@@ -1,5 +1,11 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import type * as THREE from "three";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import * as THREE from "three";
 import { test } from "vitest";
 import { townPalette } from "../../src/conquest/galaxy3d/landmarks/palettes";
 import { BUILDINGS } from "../../src/conquest/galaxy3d/towns3d/buildings";
@@ -16,10 +22,20 @@ import {
 } from "../../src/conquest/galaxy3d/towns3d/outpostColourways";
 import { OUTPOSTS } from "../../src/conquest/galaxy3d/towns3d/outposts";
 import {
+  lampModel,
+  postsAlong,
+  type RowStyle,
+  rowModel,
+  signalModel,
+  treeModel,
+} from "./furniture";
+import { preview } from "./preview";
+import {
   aoImage,
   bake,
   bakeAo,
   built,
+  MM,
   OPEN_PLANETS,
   OUT,
   obj,
@@ -30,6 +46,12 @@ import {
 } from "./townkit";
 
 const BAKE = process.env.BAKE === "1";
+/**
+ * Carry on a run that stopped part way: keep the package and skip every model
+ * whose README is written, as that is the last file a model gets. plan.txt
+ * then lists only the models this run baked.
+ */
+const RESUME = process.env.RESUME === "1";
 interface Job {
   folder: string;
   name: string;
@@ -96,16 +118,90 @@ function jobs(): Job[] {
       variants,
     });
   }
+  // Persepolis's street furniture. Each row style is one short row along x,
+  // grey and in the yellow it takes beside a start square.
+  const furniture = (name: string, variants: Job["variants"]) =>
+    list.push({ folder: "street-furniture", name, outpost: false, variants });
+  const styles: RowStyle[] = [
+    "bollards",
+    "railing",
+    "cabinet",
+    "mailbox",
+    "shelter",
+  ];
+  for (const style of styles)
+    furniture(
+      style,
+      [false, true].map((yellow) => ({
+        id: yellow ? "yellow" : "grey",
+        geometry: () =>
+          rowModel(
+            { alongX: true, len: FURNITURE_ROW, style, yellow },
+            postsAlong(FURNITURE_ROW, false),
+          ),
+      })),
+    );
+  furniture("kiosk", [
+    {
+      id: "standard",
+      geometry: () =>
+        rowModel({ alongX: true, len: KIOSK, style: "kiosk" }, []),
+    },
+  ]);
+  furniture("street-lamp", [
+    { id: "standard", geometry: () => lampModel(1, 0) },
+  ]);
+  furniture("traffic-signal", [
+    { id: "standard", geometry: () => signalModel(1) },
+  ]);
+  furniture(
+    "tree",
+    OPEN_PLANETS.map((planet) => ({
+      id: planet,
+      geometry: () => treeModel(townPalette(planet).tree),
+    })),
+  );
   return list;
+}
+
+/** A street furniture row's length in elmos, and a kiosk's, as Persepolis has them. */
+const FURNITURE_ROW = 256;
+const KIOSK = 48;
+
+/** Each folder's line in its README. */
+const FOLDERS: Record<string, string> = {
+  "open-town":
+    "Buildings from the open towns on temperate, desert and ice planets.",
+  "open-town-fillers":
+    "Lot fillers from the open towns: parks, courts, car parks and squares.",
+  outpost:
+    "Structures from the sealed outposts on red, moon, volcanic and acid planets.",
+  "street-furniture":
+    "Street furniture from the Persepolis map: rows of bollards and railings, a utility cabinet, a mailbox and a bus shelter in a bollard row, a kiosk, a street lamp, a traffic signal and a tree.",
+};
+/** Preview pictures' side in pixels, and how wide a README shows them in its grid. */
+const PREVIEW = 256;
+const PREVIEW_SHOWN = 200;
+const COLUMNS = 4;
+/** A markdown table of `cells`, COLUMNS to a row, under an empty header row. */
+function grid(cells: string[]): string {
+  const rows = [`|${" |".repeat(COLUMNS)}`, `|${"---|".repeat(COLUMNS)}`];
+  for (let i = 0; i < cells.length; i += COLUMNS) {
+    const row = cells.slice(i, i + COLUMNS);
+    while (row.length < COLUMNS) row.push(" ");
+    rows.push(`| ${row.join(" | ")} |`);
+  }
+  return `${rows.join("\n")}\n`;
 }
 
 /** Elmos per world unit in the .s3o files: Persepolis's scale, where an open-town lot is 128 elmos. */
 const S3O_SCALE = 512;
-/** The package is written here, to be zipped as coilbox-town-models.zip. */
+/** The package is written here, to be copied into the coilbox-town-assets repo. */
 const PACKAGE = `${OUT}coilbox-town-models/`;
 
 test("export town models", () => {
-  if (!process.env.ONLY) rmSync(PACKAGE, { recursive: true, force: true });
+  if (!process.env.ONLY && !RESUME)
+    rmSync(PACKAGE, { recursive: true, force: true });
   const recoil = `${PACKAGE}recoil/`;
   mkdirSync(`${recoil}objects3d`, { recursive: true });
   mkdirSync(`${recoil}unittextures`, { recursive: true });
@@ -113,12 +209,26 @@ test("export town models", () => {
   let texels = 0;
   let files = 0;
   let lowest = Infinity;
+  /** Each folder's models, with the colourway its README shows. */
+  const shown = new Map<
+    string,
+    { name: string; first: string; count: number }[]
+  >();
   for (const job of jobs().filter(
     (j) => !process.env.ONLY || j.name === process.env.ONLY,
   )) {
     const dir = `${PACKAGE}${job.folder}/${job.name}/`;
+    const folder = shown.get(job.folder) ?? [];
+    shown.set(job.folder, folder);
+    folder.push({
+      name: job.name,
+      first: job.variants[0].id,
+      count: job.variants.length,
+    });
+    if (RESUME && existsSync(`${dir}README.md`)) continue;
     mkdirSync(`${dir}textures`, { recursive: true });
     mkdirSync(`${dir}colourways`, { recursive: true });
+    if (BAKE) mkdirSync(`${dir}previews`, { recursive: true });
     const first = job.variants[0].geometry();
     const u = unwrap(first);
     lowest = Math.min(lowest, u.density);
@@ -146,6 +256,10 @@ test("export town models", () => {
       const pbr = new Uint8Array(u.w * u.h * 4);
       const colour = bake(v.geometry(), u, job.outpost, pbr, ao);
       writeFileSync(`${dir}textures/${v.id}.png`, png(colour, u.w, u.h));
+      writeFileSync(
+        `${dir}previews/${v.id}.png`,
+        png(preview(first, u, colour, PREVIEW), PREVIEW, PREVIEW, true),
+      );
       // Recoil reads tex1's alpha as the team colour mask, 0 keeping the building's own colour,
       // and cuts out any texel whose tex2 alpha is 0.
       const name = `${job.folder}-${job.name}-${v.id}`;
@@ -164,6 +278,49 @@ test("export town models", () => {
         s3o(first, u, `${name}.png`, `${name}_2.png`, S3O_SCALE).bytes,
       );
     }
+    const size = (first.boundingBox as THREE.Box3).getSize(new THREE.Vector3());
+    const at = (scale: number, unit: string) =>
+      `${Math.round(size.x * scale)} by ${Math.round(size.z * scale)} ${unit}, ${Math.round(size.y * scale)} ${unit} tall`;
+    const ids = job.variants.map((v) => v.id);
+    writeFileSync(
+      `${dir}README.md`,
+      [
+        `# ${job.name}`,
+        "",
+        `${ids.length} ${ids.length === 1 ? "colourway" : "colourways"}. ${at(MM, "mm")} in the STL and OBJ files, and ${at(S3O_SCALE, "elmos")} as a Recoil model. The [package README](../../README.md) says what each file is.`,
+        "",
+        BAKE
+          ? grid(
+              ids.map(
+                (id) =>
+                  `<img src="previews/${id}.png" width="${PREVIEW_SHOWN}" alt="${job.name} in ${id}"><br>\`${id}\``,
+              ),
+            )
+          : ids.map((id) => `- \`${id}\``).join("\n"),
+      ].join("\n"),
+    );
+  }
+  if (!process.env.ONLY) {
+    copyFileSync(
+      new URL("./package-README.md", import.meta.url).pathname,
+      `${PACKAGE}README.md`,
+    );
+    for (const [folder, models] of shown)
+      writeFileSync(
+        `${PACKAGE}${folder}/README.md`,
+        [
+          `# ${folder}`,
+          "",
+          FOLDERS[folder],
+          "",
+          grid(
+            models.map(
+              (m) =>
+                `${BAKE ? `[<img src="${m.name}/previews/${m.first}.png" width="${PREVIEW_SHOWN}" alt="${m.name}">](${m.name}/)<br>` : ""}[\`${m.name}\`](${m.name}/), ${m.count} ${m.count === 1 ? "colourway" : "colourways"}`,
+            ),
+          ),
+        ].join("\n"),
+      );
   }
   lines.push(
     `total colourways=${files} texels=${texels} lowestDensity=${lowest.toFixed(0)}`,
