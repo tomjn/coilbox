@@ -615,9 +615,9 @@ mod tests {
     use super::super::analysis::log::{LogLine, UnitDamageLine, UnitEvent};
     use super::super::def_sets::{Origin, Source};
     use super::super::stream::fixture::Packets;
-    use super::super::tests::DemoFixture;
     use super::*;
     use crate::model::Order;
+    use coilbox_replay::demofile::fixture::DemoFixture;
 
     const SHIFT_KEY: u8 = 1 << 5;
     const NO_AI: u8 = 255;

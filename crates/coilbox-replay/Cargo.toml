@@ -1,0 +1,23 @@
+[package]
+name = "coilbox-replay"
+version = "0.0.0"
+description = "Reads a Spring/Recoil replay and runs it again headless under coilbox's logger and recorder gadgets. No Tauri, so a command line tool can use it."
+edition = "2021"
+license = "MIT"
+
+[features]
+# The replay and stream builders the tests of this crate use, for the tests of
+# other crates to use as well.
+test-support = []
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+flate2 = "1"
+coilbox-proc = { path = "../coilbox-proc" }
+# Reads the data half of a game's playback adapter, which is Lua (issue #3799).
+coilbox-springlua = { path = "../coilbox-springlua" }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+zip = { workspace = true }

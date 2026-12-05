@@ -8,14 +8,15 @@ Run every command from this folder.
 
 ## The model package
 
-`bake.test.ts` writes `coilbox-town-models/` to `docs/reports/town-models/out/`. It has every open town building, lot filler, outpost and piece of Persepolis street furniture as STL, OBJ per colourway, baked textures and AO, plus Recoil `.s3o` models. Every model gets a preview picture per colourway and a README showing them, and every folder a README showing its models. `package-README.md` becomes the package's own README.
+`bake.test.ts` writes the model package, to `PACKAGE_DIR` or `docs/reports/town-models/out/coilbox-town-models/`. It has every open town building, lot filler, outpost and piece of Persepolis street furniture as STL, OBJ per colourway, baked textures and AO, plus Recoil `.s3o` models. Every model gets a preview picture per colourway and a README showing them, and every folder a README showing its models. `package-README.md` becomes the package's own README.
 
-The package is published as the [coilbox-town-assets](https://github.com/tomjn/coilbox-town-assets) repo, whose GitHub page browses it and offers it as a zip. To update it, bake, then copy the package over a clone of the repo and commit:
+The package is published as the [coilbox-town-assets](https://github.com/tomjn/coilbox-town-assets) repo, whose GitHub page browses it and offers it as a zip. To update it, bake straight into a clone of the repo, then commit there:
 
 ```sh
-./bake-package.sh
-rsync -a --delete --exclude .git ../../docs/reports/town-models/out/coilbox-town-models/ <clone>/
+PACKAGE_DIR=<absolute path to the clone> ./bake-package.sh
 ```
+
+The package's files are hard links to the bake cache, so the clone takes no disk beyond its own `.git`. A full run empties the folder first but keeps its dotfiles, and refuses a folder that holds anything other than the package. Without `PACKAGE_DIR` the package goes to `docs/reports/town-models/out/coilbox-town-models/`.
 
 The bake traces its light on the GPU with `crates/coilbox-town-bake`, a command-line tool the bake builds with cargo and starts once per process. Nothing in the app uses it. It needs a GPU wgpu can use, which on a Mac is Metal.
 

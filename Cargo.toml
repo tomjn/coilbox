@@ -52,6 +52,7 @@ members = [
   "crates/tauri-plugin-coilbox-direct",
   "crates/coilbox-town-bake",
   "crates/coilbox-hub-client",
+  "crates/coilbox-replay",
 ]
 
 # Line tables rather than full debug info. A backtrace or a panic still names

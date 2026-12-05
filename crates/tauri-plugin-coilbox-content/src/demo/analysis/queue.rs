@@ -54,6 +54,7 @@ use super::super::track_budget;
 use super::super::track_store;
 use super::launch::RunControl;
 use super::RecordingOutcome;
+use super::UnitsyncLookup;
 use super::{
     analyse_replay, divergence, now_ms, read_unit_list, run_timeout, store, AnalysisRequest,
     AnalysisRun, AnalysisStatus, RunPhase, RunProgress, UnitListRun, SCRATCH_DIR,
@@ -178,6 +179,7 @@ impl Engine for HeadlessEngine {
             },
             control,
             on_poll,
+            &UnitsyncLookup,
         )
     }
 
@@ -203,6 +205,7 @@ impl Engine for HeadlessEngine {
             },
             control,
             on_poll,
+            &UnitsyncLookup,
         )
     }
 
@@ -1966,7 +1969,7 @@ mod tests {
     /// A run by a logger that lists the engine's unit definitions: the four of
     /// the logger's own fixture, then the fixture match.
     fn run_with_unit_defs(status: AnalysisStatus) -> AnalysisRun {
-        use super::super::log::tests::{FIXTURE, UNIT_DEFS_FIXTURE};
+        use coilbox_replay::analysis::log::fixture::{FIXTURE, UNIT_DEFS_FIXTURE};
         let match_lines = FIXTURE.split_once('\n').expect("a header line").1;
         let log = super::super::log::parse_log(&format!("{UNIT_DEFS_FIXTURE}{match_lines}"));
         let mut run = run_with(status);
@@ -2683,7 +2686,7 @@ mod tests {
         let mut coilbox = std::process::Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
-                "demo::analysis::launch::tests::the_coilbox_that_gets_killed",
+                "demo::analysis::killed_child::the_coilbox_that_gets_killed",
                 "--ignored",
             ])
             .env("COILBOX_KILLED_RUN_ROOT", root.path())
@@ -3720,20 +3723,17 @@ mod tests {
 
     #[cfg(unix)]
     mod job_for {
-        use super::super::super::super::tests::DemoFixture;
-        use super::super::super::divergence::tests::fixture_trailer;
-        use super::super::super::launch::tests::fake_engine;
         use super::super::*;
+        use coilbox_replay::analysis::divergence::fixture::fixture_trailer;
+        use coilbox_replay::analysis::launch::fixture::fake_engine;
+        use coilbox_replay::demofile::fixture::DemoFixture;
 
         const SCRIPT: &str = "[game]\n{\ngametype=Some Game 1.0;\nmapname=Some Map;\n}\n";
 
         fn finished() -> DemoFixture {
             DemoFixture {
                 script: SCRIPT.into(),
-                stream: super::super::super::super::retarget::tests::stream_with_game_data(
-                    SCRIPT,
-                    &[],
-                ),
+                stream: coilbox_replay::retarget::fixture::stream_with_game_data(SCRIPT, &[]),
                 winning_ally_teams: vec![0],
                 team_samples: fixture_trailer()
                     .teams
@@ -3802,10 +3802,7 @@ mod tests {
             );
             let playback = DemoFixture {
                 script: script.clone(),
-                stream: super::super::super::super::retarget::tests::stream_with_game_data(
-                    &script,
-                    &[],
-                ),
+                stream: coilbox_replay::retarget::fixture::stream_with_game_data(&script, &[]),
                 ..finished()
             };
             let (_dir, replay, engine) = world(playback.gzipped());

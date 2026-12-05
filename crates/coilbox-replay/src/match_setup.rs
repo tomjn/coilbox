@@ -19,7 +19,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use super::{index_suffix, Section};
+use crate::demofile::{index_suffix, Section};
 
 /// `MAX_PLAYERS` and `MAX_TEAMS` in the engine's
 /// `rts/Sim/Misc/GlobalConstants.h`. The engine looks for sections numbered
@@ -127,7 +127,7 @@ fn section_map(section: Option<&Section>) -> BTreeMap<String, String> {
 /// refuse to start: a team led by a player that is not there, a team on an ally
 /// team that is not there, or an AI on a team or hosted by a player that is not
 /// there. A replay of a match that was played has none of these.
-pub(super) fn match_setup(game: &Section) -> Option<MatchSetup> {
+pub fn match_setup(game: &Section) -> Option<MatchSetup> {
     // `LoadPlayers`: the player's new number is its place among the sections.
     let player_sections = numbered(game, "player", MAX_PLAYERS);
     let player_remap: HashMap<i32, i32> = player_sections
@@ -277,12 +277,12 @@ pub(super) fn match_setup(game: &Section) -> Option<MatchSetup> {
 
 #[cfg(test)]
 mod tests {
-    use super::super::{find_game, parse_tdf};
     use super::*;
+    use crate::demofile::{find_game, parse_tdf};
 
     /// The shape the unitsync worker reads, from its own tests.
     const FIXTURE: &str =
-        include_str!("../../../coilbox-unitsync-worker/tests/fixtures/match_setup.json");
+        include_str!("../../coilbox-unitsync-worker/tests/fixtures/match_setup.json");
 
     /// Sections numbered with gaps and out of order, a spectator on a team, a
     /// team colour, a start box and an old style handicap.
