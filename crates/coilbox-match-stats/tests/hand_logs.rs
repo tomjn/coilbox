@@ -546,7 +546,7 @@ fn the_file_reads_back_as_it_was_written() {
             .unwrap(),
     )
     .unwrap();
-    assert_eq!(json["statsVersion"], 5);
+    assert_eq!(json["statsVersion"], 6);
     assert_eq!(json["advantageRules"]["stretch"], 1800);
     assert!(json["advantage"]["metalIncome"].is_array());
     assert!(json["keyMoments"]["swing"].is_array());
