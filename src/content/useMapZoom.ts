@@ -11,6 +11,7 @@ import {
   type MapZoom,
   panBy,
   WHOLE_MAP,
+  wholeMap,
   zoomAbout,
 } from "./replayMapView/zoom";
 
@@ -41,12 +42,30 @@ export interface MapZoomControls {
     metaKey: boolean;
     altKey: boolean;
   }): boolean;
-  /** Shows this view, held inside the map, as a panel choosing a place does. */
-  zoomTo(view: MapZoom): void;
+  /** Shows the view `place` gives for the box's shape, held inside the map,
+   *  as a panel choosing a place does. */
+  zoomTo(place: (aspect: number) => MapZoom): void;
+  /** One step in or out about the middle of the view, as `+` and `-` are. */
+  zoomIn(): void;
+  zoomOut(): void;
+  /** Back to the whole map, which is the view the map opens on. */
+  showWhole(): void;
 }
 
 const same = (a: MapZoom, b: MapZoom) =>
-  a.zoom === b.zoom && a.x === b.x && a.y === b.y;
+  a.zoom === b.zoom && a.x === b.x && a.y === b.y && a.aspect === b.aspect;
+
+/** Marks the map's own buttons, which press like buttons and do not pan,
+ *  zoom or draw a box. */
+export const MAP_BUTTONS_ATTRIBUTE = "data-map-buttons";
+
+/** Whether a pointer event began on the map's own buttons. */
+export function onMapButtons(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    target.closest(`[${MAP_BUTTONS_ATTRIBUTE}]`) !== null
+  );
+}
 
 /**
  * Zoom and pan for a flat map's box (#5624), as the hub's map has them. The
@@ -56,9 +75,13 @@ const same = (a: MapZoom, b: MapZoom) =>
  * map. A drag with Shift held is left alone, for a box to select with.
  *
  * A press that panned the map is not a click, so it picks nothing.
+ *
+ * `ratio` is the map's width over its height. The box may have another shape
+ * (#5721), which the view follows as the box is resized.
  */
 export function useMapZoom(
   groundRef: RefObject<HTMLElement | null>,
+  ratio: number,
 ): MapZoomControls {
   const [view, setViewState] = useState<MapZoom>(WHOLE_MAP);
   const viewRef = useRef(view);
@@ -67,6 +90,24 @@ export function useMapZoom(
     viewRef.current = next;
     setViewState(next);
   }, []);
+
+  // The box's shape, measured as it is laid out and each time it changes.
+  useEffect(() => {
+    const ground = groundRef.current;
+    if (!ground || !(ratio > 0)) return;
+    const measure = () => {
+      const { width, height } = ground.getBoundingClientRect();
+      if (!(width > 0) || !(height > 0)) return;
+      setView(
+        clampZoom({ ...viewRef.current, aspect: width / height / ratio }),
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const resized = new ResizeObserver(measure);
+    resized.observe(ground);
+    return () => resized.disconnect();
+  }, [groundRef, ratio, setView]);
 
   useEffect(() => {
     const ground = groundRef.current;
@@ -133,6 +174,7 @@ export function useMapZoom(
     };
     const onPointerDown = (event: PointerEvent) => {
       armed = true;
+      if (onMapButtons(event.target)) return;
       if (event.button !== 0 || event.shiftKey || pointers.size >= 2) return;
       if (pointers.size === 0) {
         panned = false;
@@ -186,7 +228,10 @@ export function useMapZoom(
       event.stopPropagation();
       event.preventDefault();
     };
-    const onDoubleClick = () => setView(WHOLE_MAP);
+    const onDoubleClick = (event: MouseEvent) => {
+      if (onMapButtons(event.target)) return;
+      setView(wholeMap(viewRef.current.aspect));
+    };
     const onLeave = () => {
       armed = false;
     };
@@ -217,21 +262,29 @@ export function useMapZoom(
     };
   }, [groundRef, setView]);
 
+  const zoomIn = useCallback(
+    () => setView(zoomAbout(viewRef.current, 0.5, 0.5, KEY_ZOOM_STEP)),
+    [setView],
+  );
+  const zoomOut = useCallback(
+    () => setView(zoomAbout(viewRef.current, 0.5, 0.5, 1 / KEY_ZOOM_STEP)),
+    [setView],
+  );
+  const showWhole = useCallback(
+    () => setView(wholeMap(viewRef.current.aspect)),
+    [setView],
+  );
+
   const onKey = useCallback<MapZoomControls["onKey"]>(
     (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return false;
-      const step = (factor: number) =>
-        zoomAbout(viewRef.current, 0.5, 0.5, factor);
-      let next: MapZoom;
-      if (event.key === "0") next = WHOLE_MAP;
-      else if (event.key === "+" || event.key === "=")
-        next = step(KEY_ZOOM_STEP);
-      else if (event.key === "-") next = step(1 / KEY_ZOOM_STEP);
+      if (event.key === "0") showWhole();
+      else if (event.key === "+" || event.key === "=") zoomIn();
+      else if (event.key === "-") zoomOut();
       else return false;
-      setView(next);
       return true;
     },
-    [setView],
+    [showWhole, zoomIn, zoomOut],
   );
 
   const groundClass =
@@ -239,8 +292,9 @@ export function useMapZoom(
       ? "cursor-grab touch-none active:cursor-grabbing"
       : "touch-pan-x touch-pan-y";
   const zoomTo = useCallback(
-    (next: MapZoom) => setView(clampZoom(next)),
+    (place: (aspect: number) => MapZoom) =>
+      setView(clampZoom(place(viewRef.current.aspect ?? 1))),
     [setView],
   );
-  return { view, groundClass, onKey, zoomTo };
+  return { view, groundClass, onKey, zoomTo, zoomIn, zoomOut, showWhole };
 }

@@ -215,7 +215,6 @@ export function ReplayMap3D({
 
   return (
     <ReplayMapLayout
-      shape={null}
       map={
         <div
           ref={frameRef}

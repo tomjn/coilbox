@@ -614,7 +614,7 @@ describe("when there is nothing to draw", () => {
     await show();
     expect(document.querySelector("img")).toBeNull();
     const ground = document.querySelector("[data-map-ground]") as HTMLElement;
-    expect(ground.style.aspectRatio).toBe("8192 / 6144");
+    expect(ground.style.getPropertyValue("--map-fit")).toContain("6144 / 8192");
     screen.getByText(/picture of this map is not available/);
     // The units are still drawn.
     expect(pictures()).toBe(1);
@@ -629,7 +629,7 @@ describe("a current track", () => {
     // At full colour, not dimmed.
     expect(img.className).not.toMatch(/opacity|saturate/);
     const ground = document.querySelector("[data-map-ground]") as HTMLElement;
-    expect(ground.style.aspectRatio).toBe("8192 / 6144");
+    expect(ground.style.getPropertyValue("--map-fit")).toContain("6144 / 8192");
     expect(canvas()).not.toBeNull();
     expect(headerReads).toEqual([ID]);
   });
@@ -2500,35 +2500,92 @@ describe("the map card's modes", () => {
     expect(navigations).toEqual([]);
   });
 
-  it("gives the map all the card's width, in its own shape, limited by its column's height", async () => {
+  it("gives the map all the card's width and height beside a rail that does not grow (#5721)", async () => {
     await show();
     const ground = document.querySelector("[data-map-ground]") as HTMLElement;
-    expect(ground.style.aspectRatio).toBe("8192 / 6144");
-    // No wider than lets the map keep its shape inside the height of the
-    // column the page puts the card in, less what is around the map, and no
-    // fixed cap.
-    const column = ground.closest("[data-map-column]") as HTMLElement;
-    expect(column.style.maxWidth).toBe(
-      "calc(max(16rem, 100cqh - var(--replay-dock-reserve, 0px) - 4.5rem) * 8192 / 6144)",
+    // As tall as the map may be beside the rail, and above it no taller than
+    // the map needs at the card's width.
+    const height =
+      "max(16rem, 100cqh - var(--replay-dock-reserve, 0px) - 4.5rem)";
+    expect(ground.style.getPropertyValue("--map-fill")).toBe(height);
+    expect(ground.style.getPropertyValue("--map-fit")).toBe(
+      "min(var(--map-fill), 100cqw * 6144 / 8192)",
     );
+    expect(ground.className).toContain("@xl:h-(--map-fill)");
+    expect(ground.style.aspectRatio).toBe("");
 
-    // The rail takes the width the map's cap leaves, so it is flush with the
-    // card's right edge for a tall map as for a wide one.
+    // The map's column takes all the width the rail leaves, with no cap, and
+    // the rail keeps its own width on a wide card, at the right.
+    const column = ground.closest("[data-map-column]") as HTMLElement;
+    expect(column.style.maxWidth).toBe("");
+    expect(column.className).toContain("@xl:flex-1");
     const railBox = rail();
-    expect(railBox.className).toContain("@xl:grow");
+    expect(railBox.className).toContain("@xl:w-64");
     expect(railBox.className).toContain("@xl:shrink-0");
-    expect(railBox.className).not.toContain("@xl:w-52");
-    expect(column.className).toContain("@xl:grow-0");
-    expect(column.className).not.toContain("@xl:flex-1");
+    expect(railBox.className).not.toMatch(/@xl:(grow|basis|flex-1)/);
+    expect(
+      column.compareDocumentPosition(railBox) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     await pick("Heat");
     const flat = document.querySelector("[data-map-ground]") as HTMLElement;
-    expect(flat.style.aspectRatio).toBe("513 / 385");
-    expect(
-      (flat.closest("[data-map-column]") as HTMLElement).style.maxWidth,
-    ).toBe(
-      `calc(max(16rem, 100cqh - var(--replay-dock-reserve, 0px) - 4.5rem) * ${513 / 385} / 1)`,
+    expect(flat.style.getPropertyValue("--map-fit")).toBe(
+      `min(var(--map-fill), 100cqw * 1 / ${513 / 385})`,
     );
+    expect(
+      (flat.closest("[data-map-column]") as HTMLElement).className,
+    ).toContain("@xl:flex-1");
+    expect(rail().className).toContain("@xl:w-64");
+  });
+
+  it("centres the whole map in a wider box, and fills the box once zoomed in (#5721)", async () => {
+    // A box twice as wide for its height as the 8,192 by 6,144 elmo map.
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 2048,
+      bottom: 768,
+      width: 2048,
+      height: 768,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    await show();
+    const layer = () =>
+      document.querySelector("[data-map-layer]") as HTMLElement;
+    const at = () => {
+      const { left, top, width, height } = layer().style;
+      return [left, top, width, height].map((v) => Number.parseFloat(v));
+    };
+    // The whole map, half the box's width, in its middle.
+    expect(at()).toEqual([25, 0, 50, 100]);
+
+    for (let i = 0; i < 4; i++) {
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+      });
+      const [left, top, width, height] = at();
+      if (width < 100) continue;
+      // Once the map is wider than the box, it covers all of it.
+      expect(left).toBeLessThanOrEqual(0);
+      expect(top).toBeLessThanOrEqual(0);
+      expect(left + width).toBeGreaterThanOrEqual(100 - 1e-9);
+      expect(top + height).toBeGreaterThanOrEqual(100 - 1e-9);
+    }
+    expect(at()[2]).toBeGreaterThan(100);
+  });
+
+  it("has zoom buttons over the flat maps and none over 3D (#5722)", async () => {
+    await show();
+    const buttons = () =>
+      document.querySelector("[data-map-ground] [data-map-buttons]");
+    expect(buttons()).not.toBeNull();
+    await pick("Heat");
+    expect(buttons()).not.toBeNull();
+    await pick("3D");
+    expect(screen.queryByRole("button", { name: "Zoom in" })).toBeNull();
   });
 });
 

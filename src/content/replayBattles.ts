@@ -1,5 +1,10 @@
 import type { MatchStats } from "./bindings";
-import { clampZoom, MAX_ZOOM, type MapZoom } from "./replayMapView/zoom";
+import {
+  clampZoom,
+  MAX_ZOOM,
+  type MapZoom,
+  scales,
+} from "./replayMapView/zoom";
 
 /**
  * The match's battles from its stats file, for the replay page's Battles tab,
@@ -206,26 +211,40 @@ export function battleAt(
 
 /**
  * The map view that shows `box` whole and centred, for a map `worldWidth` by
- * `worldHeight` elmos. Held between the whole map and the largest zoom, and
- * inside the map's edge.
+ * `worldHeight` elmos in a box of the shape `aspect` (see {@link MapZoom}).
+ * Held between the whole map and the largest zoom, and inside the map's edge.
  */
 export function zoomToBox(
   box: BattleBox,
   worldWidth: number,
   worldHeight: number,
+  aspect = 1,
 ): MapZoom {
   if (!(worldWidth > 0) || !(worldHeight > 0)) {
-    return { zoom: 1, x: 0, y: 0 };
+    return clampZoom({ zoom: 1, x: 0, y: 0, aspect });
   }
   const x0 = box.minX / worldWidth;
   const x1 = box.maxX / worldWidth;
   const y0 = box.minZ / worldHeight;
   const y1 = box.maxZ / worldHeight;
-  const across = Math.max(x1 - x0, y1 - y0, 1 / MAX_ZOOM);
-  const zoom = Math.min(MAX_ZOOM, Math.max(1, 1 / across));
+  // The scales at a zoom of 1, which the zoom multiplies.
+  const unit = scales({ zoom: 1, x: 0, y: 0, aspect });
+  const least = 1 / MAX_ZOOM;
+  const zoom = Math.min(
+    MAX_ZOOM,
+    Math.max(
+      1,
+      Math.min(
+        1 / (unit.across * Math.max(x1 - x0, least)),
+        1 / (unit.down * Math.max(y1 - y0, least)),
+      ),
+    ),
+  );
+  const { across, down } = scales({ zoom, x: 0, y: 0, aspect });
   return clampZoom({
     zoom,
-    x: (x0 + x1) / 2 - 0.5 / zoom,
-    y: (y0 + y1) / 2 - 0.5 / zoom,
+    x: (x0 + x1) / 2 - 0.5 / across,
+    y: (y0 + y1) / 2 - 0.5 / down,
+    aspect,
   });
 }
