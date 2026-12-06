@@ -459,6 +459,7 @@ end
                     + counts.start_unit_replaced
                     + counts.damage
                     + counts.unit_damage
+                    + counts.unit_type_damage
                     + counts.game_over
                     + counts.unknown
             );
@@ -490,6 +491,8 @@ end
     /// and check the track's unit types (issue #5634): one known unit type's
     /// cost and longest range, and that the match stats file made from the
     /// track's unit types is the one made from the log's `unit_def` lines.
+    /// Then checks that each team's `unit_type_damage` pairs add up to what its
+    /// `unit_damage` lines dealt (issue #5629).
     ///
     /// Checks the same on any replay, where
     /// `the_rewind_recorder_records_its_fixture_match` checks a scripted one.
@@ -604,6 +607,8 @@ end
         assert_eq!(from_track.unit_types, from_log.unit_types);
         assert_eq!(from_track, from_log);
 
+        type_damage_adds_up(&log, run.events.as_deref().expect("events"));
+
         // Thinning has already checked every sample's flags, shield charge and
         // stockpile against the track. This checks the recording has a state
         // in it at all. Of the five, the replay this was written against,
@@ -631,6 +636,62 @@ end
             .map(|(name, _)| *name)
             .collect::<Vec<_>>()
             .join(", ")
+        );
+    }
+
+    /// Checks a real match's `unit_type_damage` line against its `unit_damage`
+    /// lines (issue #5629): for each team, the damage in its pairs adds up to
+    /// the `dealt` of its units, give or take each line's rounding to a tenth.
+    /// Prints what the line adds to the log the hub is sent.
+    fn type_damage_adds_up(log: &coilbox_replay::analysis::log::EventLog, raw: &[String]) {
+        use coilbox_replay::analysis::log::{hub_events, kind_of, LogLine};
+        use std::collections::BTreeMap;
+        let lines: Vec<_> = log
+            .lines
+            .iter()
+            .filter_map(|line| match line {
+                LogLine::UnitTypeDamage(line) => Some(line),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(lines.len(), 1, "one unit_type_damage line");
+        // team -> (sum from the pairs, sum of dealt, lines added up)
+        let mut sums: BTreeMap<i32, (f64, f64, usize)> = BTreeMap::new();
+        let mut kills = 0;
+        for entry in lines[0].entries() {
+            let sum = sums.entry(entry.team).or_default();
+            sum.0 += entry.damage;
+            sum.2 += 1;
+            kills += entry.kills;
+        }
+        for (team, dealt) in log.lines.iter().filter_map(|line| match line {
+            LogLine::UnitDamage(line) => Some((line.team, line.dealt?)),
+            _ => None,
+        }) {
+            let sum = sums.entry(team).or_default();
+            sum.1 += dealt;
+            sum.2 += 1;
+        }
+        eprintln!(
+            "unit_type_damage: {} pairs, {kills} kills",
+            lines[0].pairs.len() / 6
+        );
+        for (team, (pairs, dealt, count)) in &sums {
+            eprintln!("  team {team}: pairs {pairs:.1}, dealt {dealt:.1}, over {count} lines");
+            assert!(
+                (pairs - dealt).abs() <= 0.05 * *count as f64 + 1e-6,
+                "team {team}: the pairs add up to {pairs} and its units dealt {dealt}"
+            );
+        }
+        let sent = hub_events(raw).len();
+        let without: Vec<String> = raw
+            .iter()
+            .filter(|line| kind_of(line).as_deref() != Some("unit_type_damage"))
+            .cloned()
+            .collect();
+        eprintln!(
+            "the log the hub is sent: {} bytes without the line, {sent} with it",
+            hub_events(&without).len()
         );
     }
 

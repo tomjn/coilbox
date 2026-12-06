@@ -26,7 +26,7 @@ pub const FORMAT_VERSION: u32 = 1;
 /// stored analysis, so a file from before the change can be told from one made
 /// after it. `the_logger_writes_the_kinds_this_version_stands_for` fails when
 /// the gadget gains a kind and this was not raised with it.
-pub const LOGGER_VERSION: u32 = 9;
+pub const LOGGER_VERSION: u32 = 10;
 
 /// The first [`LOGGER_VERSION`] that wrote `unit_damage` lines. An analysis from
 /// before it has no line for any unit, which is not the same as every unit
@@ -193,6 +193,54 @@ pub struct UnitDamageLine {
     pub taken: Option<f64>,
 }
 
+/// What each unit type of each team did to each unit type of each other team
+/// over the whole match. Written once, at game over.
+///
+/// `pairs` is a flat list of six numbers for each pair that did any damage or
+/// made any kill: the attacker's team and def, the victim's team and def, the
+/// damage dealt and the number of kills, in order of the four ids. A hit counts
+/// by the rule [`UnitDamageLine::dealt`] follows, under the def and team the
+/// attacker's `unit_damage` line has, so for each team the damage here adds up
+/// to the `dealt` of its `unit_damage` lines, give or take the rounding of each
+/// line to a tenth. [`UnitTypeDamageLine::entries`] reads the list.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct UnitTypeDamageLine {
+    pub frame: i32,
+    #[serde(default)]
+    pub pairs: Vec<f64>,
+}
+
+/// One pair of a [`UnitTypeDamageLine`].
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct UnitTypeDamage {
+    pub team: i32,
+    pub def: i32,
+    pub target_team: i32,
+    pub target_def: i32,
+    pub damage: f64,
+    pub kills: u32,
+}
+
+impl UnitTypeDamageLine {
+    /// The pairs, in the order the line has them. A list whose length is not a
+    /// multiple of six loses its last, partial entry.
+    pub fn entries(&self) -> impl Iterator<Item = UnitTypeDamage> + '_ {
+        self.pairs
+            .as_chunks::<6>()
+            .0
+            .iter()
+            .map(|p| UnitTypeDamage {
+                team: p[0] as i32,
+                def: p[1] as i32,
+                target_team: p[2] as i32,
+                target_def: p[3] as i32,
+                damage: p[4],
+                kills: p[5] as u32,
+            })
+    }
+}
+
 /// One of the engine's unit definitions, as the run's own `UnitDefs` table had
 /// it. The logger writes one for each, in id order, straight after the header.
 /// Every `def` on a later line is an `id` here.
@@ -268,6 +316,7 @@ pub enum LogLine {
     StartUnitReplaced(StartUnitReplaced),
     Damage(DamageLine),
     UnitDamage(UnitDamageLine),
+    UnitTypeDamage(UnitTypeDamageLine),
     GameOver(LoggedGameOver),
     /// A kind a later logger writes and this reader does not know.
     #[serde(other)]
@@ -293,6 +342,7 @@ pub struct EventCounts {
     pub start_unit_replaced: usize,
     pub damage: usize,
     pub unit_damage: usize,
+    pub unit_type_damage: usize,
     pub game_over: usize,
     /// Lines of a kind this reader does not know.
     pub unknown: usize,
@@ -345,6 +395,7 @@ impl EventLog {
                 LogLine::StartUnitReplaced(_) => counts.start_unit_replaced += 1,
                 LogLine::Damage(_) => counts.damage += 1,
                 LogLine::UnitDamage(_) => counts.unit_damage += 1,
+                LogLine::UnitTypeDamage(_) => counts.unit_type_damage += 1,
                 LogLine::GameOver(_) => counts.game_over += 1,
                 LogLine::Unknown => counts.unknown += 1,
             }
@@ -520,6 +571,7 @@ mod tests {
                 start_unit_replaced: 0,
                 damage: 0,
                 unit_damage: 0,
+                unit_type_damage: 1,
                 game_over: 1,
                 unknown: 0,
             }
@@ -641,6 +693,60 @@ mod tests {
         );
     }
 
+    #[test]
+    fn what_each_unit_type_did_to_each_other_is_read_pair_by_pair() {
+        let log = parse_log(UPGRADE_FIXTURE);
+        let lines: Vec<&UnitTypeDamageLine> = log
+            .lines
+            .iter()
+            .filter_map(|line| match line {
+                LogLine::UnitTypeDamage(line) => Some(line),
+                _ => None,
+            })
+            .collect();
+
+        assert_eq!(log.counts().unit_type_damage, 1);
+        assert_eq!(lines[0].frame, 601);
+        assert_eq!(
+            lines[0].entries().collect::<Vec<_>>(),
+            vec![
+                UnitTypeDamage {
+                    team: 0,
+                    def: 13,
+                    target_team: 1,
+                    target_def: 31,
+                    damage: 150.0,
+                    kills: 1,
+                },
+                UnitTypeDamage {
+                    team: 1,
+                    def: 31,
+                    target_team: 0,
+                    target_def: 13,
+                    damage: 5.5,
+                    kills: 0,
+                },
+            ]
+        );
+        // Each team's pairs add up to the dealt of its unit_damage lines.
+        for team in [0, 1] {
+            let pairs: f64 = lines[0]
+                .entries()
+                .filter(|e| e.team == team)
+                .map(|e| e.damage)
+                .sum();
+            let dealt: f64 = log
+                .lines
+                .iter()
+                .filter_map(|line| match line {
+                    LogLine::UnitDamage(d) if d.team == team => d.dealt,
+                    _ => None,
+                })
+                .sum();
+            assert_eq!(pairs, dealt, "team {team}");
+        }
+    }
+
     /// Ties [`LOGGER_VERSION`] to the gadget. A stored analysis is called
     /// outdated by that number alone, so a gadget that gains a kind without it
     /// being raised would leave old files looking current.
@@ -663,7 +769,7 @@ mod tests {
         assert_eq!(
             (LOGGER_VERSION, kinds),
             (
-                9,
+                10,
                 vec![
                     "damage",
                     "game_over",
@@ -677,7 +783,8 @@ mod tests {
                     "unit_def",
                     "unit_destroyed",
                     "unit_finished",
-                    "unit_given"
+                    "unit_given",
+                    "unit_type_damage"
                 ]
             ),
             "the gadget writes a different set of kinds: raise LOGGER_VERSION and update this list"

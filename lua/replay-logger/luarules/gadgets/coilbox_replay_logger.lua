@@ -36,6 +36,7 @@
 --   start_unit_replaced  frame, unit, by, team, x, z
 --   damage               frame, team, target, at, origin, off
 --   unit_damage          frame, unit, def, team, dealt, taken
+--   unit_type_damage     frame, pairs
 --   game_over            frame, winners, teams, dying
 --
 -- The game over line is the last one. The engine is told to quit as soon as it
@@ -138,6 +139,16 @@
 -- "taken" holds every hit. "dealt" leaves out a hit on the unit itself or on an
 -- ally, and a hit with no attacker: water, or a shot that lands after the unit
 -- that fired it has been removed. Paralysis and healing are not counted.
+--
+-- "unit_type_damage" is what each unit type of each team did to each unit type
+-- of each other team over the whole match. It is written once, at game over,
+-- before the last damage lines and the game over line. "pairs" is a flat list of six numbers for each
+-- pair that did any damage or made any kill: the attacker's team and def, the
+-- victim's team and def, the damage dealt and the number of kills. The pairs
+-- are in order of those four ids. A hit counts by the rule "dealt" follows,
+-- under the def and team its unit_damage line has, so for each team the damage
+-- here adds up to the "dealt" of its unit_damage lines. A kill counts by the
+-- same rule: a unit destroyed with an attacker that is not itself or an ally.
 
 -- Raised when a line gains or loses a field a reader depends on. Adding a kind
 -- or an optional field does not raise it.
@@ -402,14 +413,62 @@ if gadgetHandler:IsSyncedCode() then
 		end
 	end
 
+	-- What each unit type did to each other one: "team def team def" -> the
+	-- pair, { team, def, targetTeam, targetDef, damage, kills, carry }. One
+	-- pair adds up far more hits than one unit does, and a Lua number in the
+	-- engine is a 32 bit float, so the damage is a compensated sum and "carry"
+	-- is what the last addition lost.
+	local typePairs = {}
+	local pairList = {}
+
+	local function pairOf(team, def, targetTeam, targetDef)
+		local key = team .. " " .. def .. " " .. targetTeam .. " " .. targetDef
+		local pair = typePairs[key]
+		if not pair then
+			pair = { team, def, targetTeam, targetDef, 0, 0, 0 }
+			typePairs[key] = pair
+			pairList[#pairList + 1] = pair
+		end
+		return pair
+	end
+
+	-- A hit or a kill that counts as dealt: one with an attacker that is
+	-- neither the unit itself nor on its team or an allied one.
+	local function byEnemy(unitID, unitTeam, attackerID, attackerTeam)
+		return attackerID and attackerID ~= unitID and attackerTeam and attackerTeam ~= unitTeam
+			and not AreTeamsAllied(attackerTeam, unitTeam)
+	end
+
 	local function recordHit(unitID, unitDefID, unitTeam, damage, attackerID, attackerDefID, attackerTeam)
 		local target = tallyOf(unitID, unitDefID, unitTeam)
 		target.taken = target.taken + damage
-		if attackerID and attackerID ~= unitID and attackerTeam ~= unitTeam
-			and not AreTeamsAllied(attackerTeam, unitTeam) then
+		if byEnemy(unitID, unitTeam, attackerID, attackerTeam) then
 			local attacker = tallyOf(attackerID, attackerDefID, attackerTeam)
 			attacker.dealt = attacker.dealt + damage
+			local pair = pairOf(attacker.team, attacker.def, target.team, target.def)
+			local add = damage - pair[7]
+			local total = pair[5] + add
+			pair[7] = (total - pair[5]) - add
+			pair[5] = total
 		end
+	end
+
+	local function writeTypeDamage()
+		table.sort(pairList, function(a, b)
+			for index = 1, 4 do
+				if a[index] ~= b[index] then
+					return a[index] < b[index]
+				end
+			end
+			return false
+		end)
+		local parts = {}
+		for index, pair in ipairs(pairList) do
+			parts[index] = number(pair[1]) .. "," .. number(pair[2]) .. "," .. number(pair[3])
+				.. "," .. number(pair[4]) .. "," .. amount(pair[5]) .. "," .. number(pair[6])
+		end
+		send('{"kind":"unit_type_damage","frame":' .. number(GetGameFrame())
+			.. ',"pairs":[' .. table.concat(parts, ",") .. "]}")
 	end
 
 	function gadget:GameStart()
@@ -793,6 +852,10 @@ if gadgetHandler:IsSyncedCode() then
 		end
 		dead[unitID] = true
 		deadInOrder[#deadInOrder + 1] = unitID
+		if attackerDefID and byEnemy(unitID, unitTeam, attackerID, attackerTeam) then
+			local pair = pairOf(attackerTeam, attackerDefID, unitTeam, unitDefID)
+			pair[6] = pair[6] + 1
+		end
 
 		-- A unit that could have been a successor and died first is not one.
 		local old = successorOf[unitID]
@@ -984,6 +1047,7 @@ if gadgetHandler:IsSyncedCode() then
 		for index = 1, #tallied do
 			writeTally(tallied[index])
 		end
+		writeTypeDamage()
 		flushDamage()
 
 		local winners = {}

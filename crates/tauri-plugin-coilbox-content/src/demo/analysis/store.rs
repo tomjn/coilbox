@@ -813,10 +813,10 @@ pub(super) mod tests {
         assert!(p.disagreements.is_empty());
 
         let page = read_events(dir.path(), ID, None, 0, None).unwrap();
-        assert_eq!(page.total, 24);
-        assert_eq!(page.events.len(), 24);
+        assert_eq!(page.total, 25);
+        assert_eq!(page.events.len(), 25);
         assert_eq!(page.events[0]["kind"], "header");
-        assert_eq!(page.events[23]["kind"], "game_over");
+        assert_eq!(page.events[24]["kind"], "game_over");
         // What comes back is what the logger wrote, every line of it.
         let original: Vec<serde_json::Value> = FIXTURE
             .lines()
@@ -921,7 +921,7 @@ pub(super) mod tests {
         assert_eq!(window.events[1], all.events[2]);
 
         let past = read_events(dir.path(), ID, None, 100, Some(5)).unwrap();
-        assert_eq!((past.total, past.events.len()), (24, 0));
+        assert_eq!((past.total, past.events.len()), (25, 0));
     }
 
     /// What tells a reader to offer a new run: a file from a logger older than
@@ -944,7 +944,7 @@ pub(super) mod tests {
         assert!(!is_current(dir.path(), ID));
         assert_eq!(
             read_events(dir.path(), ID, None, 0, None).unwrap().total,
-            24
+            25
         );
 
         let other_format = Provenance {
@@ -982,7 +982,7 @@ pub(super) mod tests {
         assert_eq!(listed[0].provenance.game_id, ID);
         assert_eq!(
             read_events(dir.path(), ID, None, 0, None).unwrap().total,
-            24
+            25
         );
     }
 

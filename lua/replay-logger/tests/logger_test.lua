@@ -152,7 +152,7 @@ do
 	check("there is exactly one game_start and one game_over",
 		#ofKind(engine, "game_start") == 1 and #ofKind(engine, "game_over") == 1)
 	check("the game over line is the last one", lines[#lines].kind == "game_over")
-	check("nothing else was written", #lines == 1 + 1 + 7 + 6 + 4 + 2 + 2 + 1, tostring(#lines))
+	check("nothing else was written", #lines == 1 + 1 + 7 + 6 + 4 + 2 + 2 + 1 + 1, tostring(#lines))
 end
 
 --------------------------------------------------------------------------------
@@ -420,8 +420,8 @@ do
 	engine.synced:GameOver({ 0 })
 	local lines = decoded(engine)
 	check("a share asked for on the last frame is written before the game over line",
-		lines[#lines - 1].kind == "resource_transfer" and lines[#lines - 1].amount == 75
-			and lines[#lines].kind == "game_over")
+		lines[#lines - 2].kind == "resource_transfer" and lines[#lines - 2].amount == 75
+			and lines[#lines - 1].kind == "unit_type_damage" and lines[#lines].kind == "game_over")
 end
 
 --------------------------------------------------------------------------------
@@ -1136,6 +1136,12 @@ do
 				return 5
 			end,
 			GiveOrderToUnit = function() end,
+			AddUnitDamage = function(unitID, damage, _, attackerID)
+				engine.damage(unitID, damage, attackerID)
+				if engine.units[unitID].health <= 0 then
+					engine.destroy(unitID, attackerID, -1)
+				end
+			end,
 			SetUnitBlocking = function() end,
 			SetUnitPosition = engine.move,
 			GameOver = function() end,
@@ -1240,6 +1246,7 @@ do
 	-- As on a game that has already made each team's start unit.
 	playFixture("two_gadgets", spawned, { [0] = 1, [1] = 1 })
 	playFixture("transfer", { "fixture_transfer.lua" }, nil, true)
+	playFixture("type_damage", { "fixture_type_damage.lua" }, nil, true)
 end
 
 --------------------------------------------------------------------------------
@@ -1516,6 +1523,100 @@ do
 	check("a new unit under an old id starts from nothing",
 		again == a and #line == 2 and line[1].def == 12 and line[1].dealt == 20
 			and line[2].def == 40 and line[2].dealt == 30)
+end
+
+--------------------------------------------------------------------------------
+-- What each unit type did to each other one.
+--------------------------------------------------------------------------------
+
+-- The one unit_type_damage line's pairs, each as a list of six numbers.
+local function typePairs(engine)
+	local lines = ofKind(engine, "unit_type_damage")
+	local found = {}
+	local flat = lines[1] and lines[1].pairs or {}
+	for index = 1, #flat, 6 do
+		found[#found + 1] = { flat[index], flat[index + 1], flat[index + 2], flat[index + 3], flat[index + 4],
+			flat[index + 5] }
+	end
+	return found, #lines
+end
+
+local function same(pair, expected)
+	for index = 1, 6 do
+		if pair == nil or pair[index] ~= expected[index] then
+			return false
+		end
+	end
+	return true
+end
+
+do
+	local engine, a, b = damageMatch()
+	local second = engine.create(12, 0, 300, 5, 200)
+	engine.runTo(10)
+	engine.damage(b, 40, a)
+	engine.damage(b, 5000, a)
+	engine.damage(b, 2.5, second)
+	engine.damage(a, 7, b)
+	engine.destroy(b, second, 7)
+	engine.runTo(20)
+	engine.synced:GameOver({ 0 })
+	local found, count = typePairs(engine)
+	local lines = decoded(engine)
+
+	check("game over writes one unit_type_damage line, before the game over line",
+		count == 1 and lines[#lines].kind == "game_over" and ofKind(engine, "unit_type_damage")[1].frame == 20)
+	check("one pair for each attacker type and team against each victim type and team", #found == 2, tostring(#found))
+	check("two units of one type add up into one pair, capped as dealt is, with the kill",
+		same(found[1], { 0, 12, 1, 31, 142.5, 1 }), table.concat(found[1] or {}, ","))
+	check("and the other way round, with no kill", same(found[2], { 1, 31, 0, 12, 7, 0 }),
+		table.concat(found[2] or {}, ","))
+	local dealt = 0
+	for _, line in ipairs(ofKind(engine, "unit_damage")) do
+		if line.team == 0 then
+			dealt = dealt + (line.dealt or 0)
+		end
+	end
+	check("a team's pairs add up to the dealt of its unit_damage lines", dealt == 142.5, tostring(dealt))
+end
+
+do
+	local engine = newEngine({ teams = { 0, 1, 3 }, gaiaTeam = 2, allyTeams = { [0] = 0, [3] = 0, [1] = 1 } })
+	local a = engine.create(12, 0, 100, 5, 200)
+	local friend = engine.create(13, 3, 200, 5, 200)
+	local own = engine.create(14, 0, 300, 5, 200)
+	local enemy = engine.create(31, 1, 400, 5, 200)
+	engine.damage(a, 7, a)
+	engine.damage(friend, 11, a)
+	engine.damage(own, 13, a)
+	engine.damage(enemy, 12)
+	engine.destroy(friend, a, 7)
+	engine.destroy(own, a, 7)
+	engine.destroy(enemy)
+	engine.runTo(10)
+	engine.synced:GameOver({})
+	local found, count = typePairs(engine)
+
+	check("a hit or a kill on itself, an ally, a team mate or with no attacker makes no pair",
+		count == 1 and #found == 0, tostring(#found))
+	check("and the line is still written, with an empty list",
+		engine.raw:find('"kind":"unit_type_damage","frame":10,"pairs":[]}', 1, true) ~= nil)
+end
+
+do
+	-- The dying unit's own blast kills, after its line has been written.
+	local engine, a, b = damageMatch()
+	engine.damage(b, 60, a)
+	engine.destroy(b, a, 7)
+	engine.synced:UnitDamaged(a, 12, 0, 25, false, 7, -1, b, 31, 1)
+	engine.synced:UnitDestroyed(a, 12, 0, b, 31, 1, 7)
+	engine.units[a] = nil
+	engine.runTo(10)
+	engine.synced:GameOver({})
+	local found = typePairs(engine)
+	check("a kill and damage by a unit already dead count for its type",
+		same(found[1], { 0, 12, 1, 31, 60, 1 }) and same(found[2], { 1, 31, 0, 12, 25, 1 }),
+		table.concat(found[1] or {}, ",") .. " " .. table.concat(found[2] or {}, ","))
 end
 
 --------------------------------------------------------------------------------

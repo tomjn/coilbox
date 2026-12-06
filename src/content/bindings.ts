@@ -1348,6 +1348,9 @@ export interface ReplayEventCounts {
   damage?: number;
   /** Absent from a file written before the logger recorded damage by unit. */
   unitDamage?: number;
+  /** Absent from a file written before the logger recorded damage by unit
+   *  type against unit type. */
+  unitTypeDamage?: number;
   gameOver: number;
   /** Lines of a kind this build does not know. */
   unknown: number;

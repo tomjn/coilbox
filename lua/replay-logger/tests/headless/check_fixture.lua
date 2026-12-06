@@ -3,7 +3,7 @@
 --
 --   luajit lua/replay-logger/tests/headless/check_fixture.lua <fixture> <events.jsonl>
 --
--- <fixture> is "building", "two_gadgets" or "transfer". logger_test.lua holds the same claims
+-- <fixture> is "building", "two_gadgets", "transfer" or "type_damage". logger_test.lua holds the same claims
 -- against the stub engine, and scripts/replay-logger-headless.sh against a real one.
 
 local M = {}
@@ -13,6 +13,7 @@ local KILLED_BY_SCRIPT = -21
 local function read(lines, json)
 	local byKind = {
 		replaced = {}, created = { [0] = {}, [1] = {} }, destroyed = {}, transfers = {}, totals = {},
+		typeDamage = {}, unitDamage = {},
 		definitions = 0, withIconType = 0, listed = 0,
 	}
 	for _, text in ipairs(lines) do
@@ -31,6 +32,10 @@ local function read(lines, json)
 			list[#list + 1] = line
 		elseif line.kind == "unit_destroyed" then
 			byKind.destroyed[line.unit] = line
+		elseif line.kind == "unit_type_damage" then
+			byKind.typeDamage[#byKind.typeDamage + 1] = line
+		elseif line.kind == "unit_damage" then
+			byKind.unitDamage[#byKind.unitDamage + 1] = line
 		elseif line.kind == "resource_transfer" then
 			byKind.transfers[#byKind.transfers + 1] = line
 		elseif line.kind == "game_over" then
@@ -152,6 +157,47 @@ function CLAIMS.transfer(log, claim)
 		local total = sent and sent[resource .. "Sent"]
 		claim("the " .. resource .. " lines add up to what team 0 sent by the end",
 			total ~= nil and math.abs(sum - total) <= 0.05 * lines, true)
+	end
+end
+
+function CLAIMS.type_damage(log, claim)
+	local first, second = log.created[0][1], log.created[1][1]
+	claim("each team made its one unit", #log.created[0] + #log.created[1], 2)
+	claim("of two unit types", first and second and first.def ~= second.def, true)
+	claim("one unit_type_damage line", #log.typeDamage, 1)
+	local flat = log.typeDamage[1] and log.typeDamage[1].pairs or {}
+	claim("holding two pairs of six numbers", #flat, 12)
+	local entries = {}
+	for index = 1, #flat, 6 do
+		entries[#entries + 1] = { unpack(flat, index, index + 5) }
+	end
+	local kill, back = entries[1] or {}, entries[2] or {}
+	claim("first, team 0's type against team 1's", first and second
+		and kill[1] == 0 and kill[2] == first.def and kill[3] == 1 and kill[4] == second.def, true)
+	claim("which killed it once", kill[6], 1)
+	claim("and hit it", (kill[5] or 0) > 0, true)
+	claim("then team 1's type against team 0's", first and second
+		and back[1] == 1 and back[2] == second.def and back[3] == 0 and back[4] == first.def, true)
+	claim("which hit it and killed nothing", (back[5] or 0) > 0 and back[6] == 0, true)
+	local gone = log.destroyed[second and second.unit or -1]
+	claim("the kill is the destroyed line's attacker", gone and gone.attacker, first and first.unit)
+
+	-- Each team's pairs add up to the dealt of its unit_damage lines, each line
+	-- written to a tenth.
+	for team = 0, 1 do
+		local fromPairs, dealt, lines = 0, 0, 0
+		for _, pair in ipairs(entries) do
+			if pair[1] == team then
+				fromPairs, lines = fromPairs + pair[5], lines + 1
+			end
+		end
+		for _, line in ipairs(log.unitDamage) do
+			if line.team == team and line.dealt then
+				dealt, lines = dealt + line.dealt, lines + 1
+			end
+		end
+		claim("team " .. team .. "'s pairs add up to what its units dealt",
+			dealt > 0 and math.abs(fromPairs - dealt) <= 0.05 * lines, true)
 	end
 end
 
