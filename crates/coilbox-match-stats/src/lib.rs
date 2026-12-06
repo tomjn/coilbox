@@ -26,13 +26,14 @@ use flate2::Compression;
 use serde::{Deserialize, Serialize};
 
 mod composition;
+mod kills;
 mod value;
 
 pub use composition::why;
 
 /// The version of the file's format. Raised whenever a part is added or a
 /// part's meaning changes, so a reader can tell a file made before the change.
-pub const STATS_VERSION: u32 = 1;
+pub const STATS_VERSION: u32 = 2;
 
 /// Frames between two samples of [`Value`].
 pub const VALUE_STEP: u32 = 30;
@@ -74,6 +75,12 @@ pub struct MatchStats {
     pub composition: Option<Composition>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub value: Option<Value>,
+    /// Added in version 2.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kills: Option<Kills>,
+    /// Added in version 2.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub team_unit_types: Option<TeamUnitTypes>,
 }
 
 /// Every unit type a unit of the match was made from, as columns. A unit type
@@ -108,6 +115,50 @@ pub struct Composition {
     pub built: Vec<i8>,
     /// The change to the count of units still being built: -1, 0 or 1.
     pub building: Vec<i8>,
+}
+
+/// Every unit lost, in the composition's order, as columns. A unit given to
+/// another team or replaced by its game's script is not lost.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Kills {
+    pub frame: Vec<i32>,
+    /// The engine's id of the unit that died.
+    pub unit: Vec<i32>,
+    /// An index into [`UnitTypes`].
+    #[serde(rename = "type")]
+    pub unit_type: Vec<u32>,
+    pub team: Vec<i32>,
+    /// The engine's id of the unit that killed it, its type and its team.
+    /// `null` where the engine named none.
+    pub killer: Vec<Option<i32>>,
+    pub killer_type: Vec<Option<u32>>,
+    pub killer_team: Vec<Option<i32>>,
+    /// What had been built of it: its cost times its build progress, rounded.
+    pub metal: Vec<i64>,
+    pub energy: Vec<i64>,
+}
+
+/// What each team did with each unit type, one row for each pair that had a
+/// composition row, a kill or any damage, ordered by team and then type.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TeamUnitTypes {
+    pub team: Vec<i32>,
+    /// An index into [`UnitTypes`].
+    #[serde(rename = "type")]
+    pub unit_type: Vec<u32>,
+    /// Units the team finished.
+    pub built: Vec<u32>,
+    /// The team's rows in [`Kills`].
+    pub lost: Vec<u32>,
+    /// Kills of another team's units, and the value of what they killed.
+    pub kills: Vec<u32>,
+    pub killed_metal: Vec<i64>,
+    pub killed_energy: Vec<i64>,
+    /// From the log's `unit_damage` lines, rounded.
+    pub damage_dealt: Vec<i64>,
+    pub damage_taken: Vec<i64>,
 }
 
 /// A pair of series, one for metal and one for energy.
@@ -247,6 +298,9 @@ pub fn compute<R: Read + Seek>(
     let frames = value::sample_frames(first_frame, last_frame, VALUE_STEP);
     let production = value::production(track, unit_defs, &frames)?;
     let value = value::value(&composed.composition, &composed.types, &frames, production);
+    let progress = kills::progress(track, &composed.deaths)?;
+    let kills = kills::kills(&composed.deaths, &progress, &composed.types);
+    let team_unit_types = kills::team_unit_types(&composed.composition, &kills, &composed.damage);
 
     Ok(MatchStats {
         stats_version: STATS_VERSION,
@@ -260,6 +314,8 @@ pub fn compute<R: Read + Seek>(
         unit_types: Some(composed.types),
         composition: Some(composed.composition),
         value: Some(value),
+        kills: Some(kills),
+        team_unit_types: Some(team_unit_types),
     })
 }
 

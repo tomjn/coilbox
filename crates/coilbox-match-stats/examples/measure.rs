@@ -9,11 +9,15 @@
 //! The analysis and the unit definition set are the files the app keeps in
 //! `content/replay-analyses/` and `content/replay-unit-def-sets/`. Work on
 //! copies, never on a real profile.
+//!
+//! It also checks each team's count of units lost in the file against the
+//! log's `unit_destroyed` lines less its `start_unit_replaced` lines.
 
+use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{BufReader, Read};
 
-use coilbox_replay::analysis::log::parse_log;
+use coilbox_replay::analysis::log::{parse_log, LogLine};
 use coilbox_replay::unit_def::UnitDef;
 use coilbox_track::TrackReader;
 use flate2::read::GzDecoder;
@@ -72,8 +76,37 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "samples        {}",
         value.map_or(0, |v| v.production.metal.first().map_or(0, Vec::len))
     );
+    let kills = stats.kills.as_ref().map_or(0, |k| k.frame.len());
+    println!("kills          {kills}");
+    println!(
+        "team types     {}",
+        stats.team_unit_types.as_ref().map_or(0, |t| t.team.len())
+    );
     println!("json bytes     {}", json.len());
     println!("gzip bytes     {}", file.len());
     println!("computed in    {took:.2?}");
+
+    let mut expected: BTreeMap<i32, i64> = BTreeMap::new();
+    for line in &log.lines {
+        match line {
+            LogLine::UnitDestroyed(e) => *expected.entry(e.team).or_default() += 1,
+            LogLine::StartUnitReplaced(r) => *expected.entry(r.team).or_default() -= 1,
+            _ => {}
+        }
+    }
+    let mut lost: BTreeMap<i32, i64> = BTreeMap::new();
+    for &team in stats.kills.iter().flat_map(|k| &k.team) {
+        *lost.entry(team).or_default() += 1;
+    }
+    expected.retain(|_, n| *n != 0);
+    for (team, n) in &expected {
+        println!(
+            "team {team:<4}      lost {} in the file, {n} in the log",
+            lost.get(team).copied().unwrap_or(0)
+        );
+    }
+    if lost != expected {
+        return Err("units lost in the file differ from the log".into());
+    }
     Ok(())
 }

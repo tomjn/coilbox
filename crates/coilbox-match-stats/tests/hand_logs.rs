@@ -428,8 +428,261 @@ fn the_file_reads_back_as_it_was_written() {
             .unwrap(),
     )
     .unwrap();
-    assert_eq!(json["statsVersion"], 1);
+    assert_eq!(json["statsVersion"], 2);
+    assert_eq!(json["kills"]["killerTeam"], serde_json::json!([1]));
+    assert_eq!(
+        json["teamUnitTypes"]["killedMetal"],
+        serde_json::json!([0, 100])
+    );
     assert_eq!(json["composition"]["type"], serde_json::json!([0, 0, 0]));
     assert_eq!(json["value"]["classes"][2], "offence");
     assert_eq!(json["missing"], serde_json::json!([]));
+}
+
+/// The kills list as one row for each death: frame, unit, type, team, killer,
+/// killer type, killer team, metal and energy.
+type KillRow = (
+    i32,
+    i32,
+    u32,
+    i32,
+    Option<i32>,
+    Option<u32>,
+    Option<i32>,
+    i64,
+    i64,
+);
+
+fn kills(stats: &MatchStats) -> Vec<KillRow> {
+    let k = stats.kills.as_ref().unwrap();
+    (0..k.frame.len())
+        .map(|i| {
+            (
+                k.frame[i],
+                k.unit[i],
+                k.unit_type[i],
+                k.team[i],
+                k.killer[i],
+                k.killer_type[i],
+                k.killer_team[i],
+                k.metal[i],
+                k.energy[i],
+            )
+        })
+        .collect()
+}
+
+/// What each team did with each unit type, as one row for each: team, type,
+/// built, lost, kills, metal and energy killed, damage dealt and taken.
+type TeamUnitTypeRow = (i32, u32, u32, u32, u32, i64, i64, i64, i64);
+
+fn team_unit_types(stats: &MatchStats) -> Vec<TeamUnitTypeRow> {
+    let t = stats.team_unit_types.as_ref().unwrap();
+    (0..t.team.len())
+        .map(|i| {
+            (
+                t.team[i],
+                t.unit_type[i],
+                t.built[i],
+                t.lost[i],
+                t.kills[i],
+                t.killed_metal[i],
+                t.killed_energy[i],
+                t.damage_dealt[i],
+                t.damage_taken[i],
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn a_finished_unit_killed_by_another_team_is_a_kill_worth_its_whole_cost() {
+    let over = game_over(&[(0, 1, 1), (1, 1, 0)]);
+    let log = lines(&[
+        START,
+        r#"{"kind":"unit_created","frame":0,"unit":20,"def":1,"team":1,"x":0,"y":0,"z":0,"startUnit":true}"#,
+        r#"{"kind":"unit_finished","frame":0,"unit":20,"def":1,"team":1,"x":0,"y":0,"z":0,"startUnit":true}"#,
+        BUILT_AND_KILLED[0],
+        BUILT_AND_KILLED[1],
+        BUILT_AND_KILLED[2],
+        r#"{"kind":"unit_damage","frame":150,"unit":10,"def":1,"team":0,"dealt":12.4,"taken":250}"#,
+        r#"{"kind":"unit_damage","frame":180,"unit":20,"def":1,"team":1,"dealt":250,"taken":12.4}"#,
+        &over,
+    ]);
+    let stats = stats(&log, &built_and_killed_track()).unwrap();
+
+    assert_eq!(
+        kills(&stats),
+        vec![(150, 10, 0, 0, Some(20), Some(0), Some(1), 100, 1000)]
+    );
+    assert_eq!(
+        team_unit_types(&stats),
+        vec![
+            (0, 0, 1, 1, 0, 0, 0, 12, 250),
+            (1, 0, 1, 0, 1, 100, 1000, 250, 12),
+        ]
+    );
+}
+
+#[test]
+fn a_death_with_no_attacker_is_lost_and_is_nobody_s_kill() {
+    let over = game_over(&[(0, 1, 1)]);
+    let log = lines(&[
+        START,
+        BUILT_AND_KILLED[0],
+        BUILT_AND_KILLED[1],
+        r#"{"kind":"unit_destroyed","frame":150,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        &over,
+    ]);
+    let stats = stats(&log, &built_and_killed_track()).unwrap();
+
+    assert_eq!(
+        kills(&stats),
+        vec![(150, 10, 0, 0, None, None, None, 100, 1000)]
+    );
+    assert_eq!(team_unit_types(&stats), vec![(0, 0, 1, 1, 0, 0, 0, 0, 0)]);
+}
+
+#[test]
+fn a_unit_killed_half_built_is_worth_half_its_cost() {
+    let over = game_over(&[(0, 1, 1), (1, 0, 0)]);
+    // Killed on frame 100, the first frame of the track's second window, and
+    // last in the track on frame 99, in the first.
+    let log = lines(&[
+        START,
+        r#"{"kind":"unit_created","frame":30,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"builder":2}"#,
+        r#"{"kind":"unit_destroyed","frame":100,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"attacker":20,"attackerDef":2,"attackerTeam":1,"weapon":1}"#,
+        &over,
+    ]);
+    let track = [Recorded {
+        id: 10,
+        def: 0,
+        team: 0,
+        frames: (30, 99),
+        progress: vec![(30, 0.0), (99, 0.5)],
+        teams: vec![],
+    }];
+    let stats = stats(&log, &track).unwrap();
+
+    assert_eq!(
+        kills(&stats),
+        vec![(100, 10, 0, 0, Some(20), Some(1), Some(1), 50, 500)]
+    );
+    assert_eq!(
+        stats.unit_types.as_ref().unwrap().name,
+        vec!["tank", "plant"]
+    );
+    assert_eq!(
+        team_unit_types(&stats),
+        vec![(0, 0, 0, 1, 0, 0, 0, 0, 0), (1, 1, 0, 0, 1, 50, 500, 0, 0)]
+    );
+}
+
+/// The engine hands a dead unit's id to a later unit, and the track's unit
+/// with that id that lasted to the death is the one that died.
+#[test]
+fn a_half_built_unit_is_valued_from_its_own_track_unit_when_its_id_was_used_before() {
+    let over = game_over(&[(0, 2, 2)]);
+    let log = lines(&[
+        START,
+        r#"{"kind":"unit_created","frame":0,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_destroyed","frame":20,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_created","frame":40,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_destroyed","frame":80,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        &over,
+    ]);
+    let track = [
+        Recorded {
+            id: 10,
+            def: 0,
+            team: 0,
+            frames: (0, 20),
+            progress: vec![(0, 0.0), (20, 0.9)],
+            teams: vec![],
+        },
+        Recorded {
+            id: 10,
+            def: 0,
+            team: 0,
+            frames: (40, 80),
+            progress: vec![(40, 0.0), (80, 0.2)],
+            teams: vec![],
+        },
+    ];
+    let stats = stats(&log, &track).unwrap();
+
+    let metal: Vec<i64> = kills(&stats).iter().map(|k| k.7).collect();
+    assert_eq!(metal, vec![90, 20]);
+}
+
+#[test]
+fn a_start_unit_the_game_swapped_for_another_is_not_in_the_kills() {
+    // The engine counts each replaced start unit as died.
+    let over = game_over(&[(0, 3, 3), (1, 1, 0)]);
+    let log = lines(&[
+        START,
+        r#"{"kind":"unit_created","frame":0,"unit":1,"def":1,"team":0,"x":0,"y":0,"z":0,"startUnit":true}"#,
+        r#"{"kind":"unit_finished","frame":0,"unit":1,"def":1,"team":0,"x":0,"y":0,"z":0,"startUnit":true}"#,
+        r#"{"kind":"unit_created","frame":0,"unit":20,"def":1,"team":1,"x":0,"y":0,"z":0,"startUnit":true}"#,
+        r#"{"kind":"unit_finished","frame":0,"unit":20,"def":1,"team":1,"x":0,"y":0,"z":0,"startUnit":true}"#,
+        // Replaced, with the replacement line after the death.
+        r#"{"kind":"unit_destroyed","frame":60,"unit":1,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_created","frame":60,"unit":3,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_finished","frame":60,"unit":3,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"start_unit_replaced","frame":60,"unit":1,"by":3,"team":0,"x":0,"z":0}"#,
+        // Replaced again, with the replacement line first.
+        r#"{"kind":"start_unit_replaced","frame":90,"unit":3,"by":4,"team":0,"x":0,"z":0}"#,
+        r#"{"kind":"unit_destroyed","frame":90,"unit":3,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_created","frame":90,"unit":4,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_finished","frame":90,"unit":4,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_destroyed","frame":150,"unit":4,"def":1,"team":0,"x":0,"y":0,"z":0,"attacker":20,"attackerDef":1,"attackerTeam":1,"weapon":1}"#,
+        &over,
+    ]);
+    let stats = stats(&log, &[]).unwrap();
+
+    assert_eq!(
+        kills(&stats),
+        vec![(150, 4, 0, 0, Some(20), Some(0), Some(1), 100, 1000)]
+    );
+    assert_eq!(
+        team_unit_types(&stats),
+        vec![
+            (0, 0, 3, 1, 0, 0, 0, 0, 0),
+            (1, 0, 1, 0, 1, 100, 1000, 0, 0),
+        ]
+    );
+}
+
+#[test]
+fn a_unit_killed_on_the_frame_it_was_created_keeps_its_killer_when_its_death_is_written_first() {
+    let over = game_over(&[(0, 1, 1)]);
+    let log = lines(&[
+        START,
+        r#"{"kind":"unit_destroyed","frame":60,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"attacker":20,"attackerDef":1,"attackerTeam":1,"weapon":1}"#,
+        r#"{"kind":"unit_created","frame":60,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"builder":2}"#,
+        &over,
+    ]);
+    let stats = stats(&log, &[]).unwrap();
+
+    assert_eq!(
+        kills(&stats),
+        vec![(60, 10, 0, 0, Some(20), Some(0), Some(1), 0, 0)]
+    );
+}
+
+/// A unit that killed one of its own team's units gets no kill for it.
+#[test]
+fn a_kill_of_a_unit_on_the_killer_s_own_team_is_lost_but_no_kill() {
+    let over = game_over(&[(0, 1, 1)]);
+    let log = lines(&[
+        START,
+        BUILT_AND_KILLED[0],
+        BUILT_AND_KILLED[1],
+        r#"{"kind":"unit_destroyed","frame":150,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"attacker":11,"attackerDef":1,"attackerTeam":0,"weapon":1}"#,
+        &over,
+    ]);
+    let stats = stats(&log, &built_and_killed_track()).unwrap();
+
+    assert_eq!(kills(&stats).len(), 1);
+    assert_eq!(team_unit_types(&stats), vec![(0, 0, 1, 1, 0, 0, 0, 0, 0)]);
 }
