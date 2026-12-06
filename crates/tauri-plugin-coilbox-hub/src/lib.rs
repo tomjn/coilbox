@@ -678,6 +678,38 @@ async fn hub_replay_track_upload_start<R: Runtime>(
     }
 }
 
+/// `hub_replay_stats_send`: send a match's stats file to the hub, as whoever
+/// is signed in (issue #5647).
+///
+/// `path` is the stored file and `stats_version` the version in it, as
+/// `content_replay_stats_upload_facts` answers. Answers `answer` as
+/// `hub_replay_analysis_send` does. Sending the same file again answers with
+/// how the first send's check has gone. `grant` is the one a press of the
+/// stats's send button opened. Without one the switch that sends finished
+/// matches has to be on.
+#[tauri::command]
+async fn hub_replay_stats_send<R: Runtime>(
+    app: AppHandle<R>,
+    hub_url: String,
+    game_id: String,
+    path: String,
+    stats_version: u32,
+    grant: Option<String>,
+) -> CliResult {
+    let consent = match consent::AssetUploadConsent::check_replay(&app, grant.as_deref()) {
+        Ok(consent) => consent,
+        Err(refused) => return CliResult::err(refused),
+    };
+    if !hub_game_id(&game_id) {
+        return CliResult::err(NO_GAME_ID);
+    }
+    let path = std::path::PathBuf::from(&path);
+    match uploads::stats::send_signed_in(hub_url, &game_id, &path, stats_version, &consent).await {
+        Ok(answer) => CliResult::ok(json!({ "answer": answer })),
+        Err(said) => CliResult::err(said),
+    }
+}
+
 /// `hub_archive_upload_list`: every archive upload this run of the app has
 /// started, finished ones included, so a page opened after one began can find
 /// it by `sha256` and read how far it got.
@@ -720,6 +752,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             hub_replay_upload_start,
             hub_replay_analysis_send,
             hub_replay_track_upload_start,
+            hub_replay_stats_send,
             hub_archive_upload_list,
             hub_archive_upload_cancel
         ])

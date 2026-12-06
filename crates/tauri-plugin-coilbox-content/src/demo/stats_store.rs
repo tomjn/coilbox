@@ -281,6 +281,56 @@ pub(crate) async fn content_replay_match_stats<R: Runtime>(
     }
 }
 
+/// What sending a match's file to the hub needs: the stored file's path and
+/// the version in it, after [`ensure`] has made it.
+fn upload_facts(folders: Folders<'_>, game_id: &str) -> Result<(PathBuf, u32), Unavailable> {
+    let stats = ensure(folders, game_id)?;
+    let path =
+        stats_path(folders.stats, game_id).map_err(|e| unavailable(Reason::NoAnalysis, e))?;
+    if !path.is_file() {
+        return Err(unavailable(
+            Reason::Refused,
+            "the match stats could not be stored",
+        ));
+    }
+    Ok((path, stats.stats_version))
+}
+
+/// `content_replay_stats_upload_facts`: what sending a match's stats file to
+/// the hub needs, made first as `content_replay_match_stats` does. Answers
+/// `stats` with `path` and `statsVersion`, or null when the match has none,
+/// with `unavailable` saying why.
+#[tauri::command]
+pub(crate) async fn content_replay_stats_upload_facts<R: Runtime>(
+    app: AppHandle<R>,
+    game_id: String,
+) -> CliResult {
+    let dirs = store::app_store_dir(&app)
+        .and_then(|analyses| Ok((track_store::app_store_dir(&app)?, analyses)));
+    let (tracks, analyses) = match dirs {
+        Ok(dirs) => dirs,
+        Err(e) => return CliResult::err(e),
+    };
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let stats = dir_beside(&analyses);
+        let folders = Folders {
+            analyses: &analyses,
+            tracks: &tracks,
+            stats: &stats,
+        };
+        upload_facts(folders, &game_id)
+    })
+    .await;
+    match answer {
+        Ok(Ok((path, version))) => CliResult::ok(json!({
+            "stats": { "path": path.to_string_lossy(), "statsVersion": version },
+            "unavailable": null,
+        })),
+        Ok(Err(why)) => CliResult::ok(json!({ "stats": null, "unavailable": why })),
+        Err(e) => CliResult::err(format!("match stats task failed: {e}")),
+    }
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -422,6 +472,30 @@ pub(crate) mod tests {
             .ends_with("content/replay-stats/00112233445566778899aabbccddeeff.stats.json.gz"));
         // Asking again reads the file.
         assert_eq!(world.ensure(), Ok(stats));
+    }
+
+    #[test]
+    fn the_upload_facts_name_the_stored_file_and_its_version() {
+        let world = analysed(match_lines());
+        let (analyses, tracks, stats) = (world.analyses(), world.tracks(), world.stats());
+        let folders = Folders {
+            analyses: &analyses,
+            tracks: &tracks,
+            stats: &stats,
+        };
+
+        let (path, version) = upload_facts(folders, ID).unwrap();
+
+        assert_eq!(path, stats_path(&stats, ID).unwrap());
+        assert_eq!(version, STATS_VERSION);
+        assert!(path.is_file());
+
+        track_store::remove(&tracks, ID).unwrap();
+        remove(&stats, ID).unwrap();
+        assert_eq!(
+            upload_facts(folders, ID).unwrap_err().reason,
+            Reason::NoTrack
+        );
     }
 
     #[test]

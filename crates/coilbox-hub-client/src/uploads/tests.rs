@@ -1635,3 +1635,61 @@ async fn a_stats_file_sent_before_the_track_stops_with_the_hub_s_reason() {
         stats::StatsAnswer::Stopped { ref code, status: Some(409), .. } if code == "no_track"
     ));
 }
+
+#[tokio::test]
+async fn a_kept_stats_file_is_sent_as_whoever_is_signed_in() {
+    let (hub, seen) = stats_hub(vec![(202, stats_record("kept", None))]);
+    let token = || -> TokenFuture { Box::pin(async { Ok("hub-bearer".to_owned()) }) };
+
+    let answer = stats::send(
+        &hub.base,
+        &token,
+        Duration::from_millis(1),
+        GAME_ID,
+        7,
+        STATS_FILE,
+    )
+    .await;
+
+    assert_eq!(
+        answer,
+        stats::StatsAnswer::Sent {
+            id: Some(4),
+            state: "kept".into(),
+            reason: None,
+            again: false,
+        }
+    );
+    assert_eq!(
+        seen.lock().unwrap()[0].1.as_deref(),
+        Some("Bearer hub-bearer")
+    );
+}
+
+#[tokio::test]
+async fn a_hub_without_the_stats_route_stops_with_not_found() {
+    // What Laravel answers for a route it does not know: no `reason`.
+    let (hub, _) = stats_hub(vec![(404, json!({ "message": "Not Found" }))]);
+
+    let answer = stats::send_with_bearer(&hub.base, "k", GAME_ID, 7, STATS_FILE).await;
+
+    assert!(matches!(
+        answer,
+        stats::StatsAnswer::Stopped { ref code, status: Some(404), .. } if code == "not_found"
+    ));
+}
+
+#[tokio::test]
+async fn a_stats_file_for_a_replay_the_hub_does_not_list_stops_with_not_listed() {
+    let (hub, _) = stats_hub(vec![(
+        404,
+        json!({ "error": "The hub lists no replay with this game id.", "reason": "not_listed" }),
+    )]);
+
+    let answer = stats::send_with_bearer(&hub.base, "k", GAME_ID, 7, STATS_FILE).await;
+
+    assert!(matches!(
+        answer,
+        stats::StatsAnswer::Stopped { ref code, status: Some(404), .. } if code == "not_listed"
+    ));
+}

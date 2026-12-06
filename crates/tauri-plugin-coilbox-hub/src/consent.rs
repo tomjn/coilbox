@@ -107,6 +107,8 @@ pub enum SendSubject {
     Analysis { game_id: String },
     /// A match's recorded track, by the replay's game id (issue #5495).
     Track { game_id: String },
+    /// A match's stats file, by the replay's game id (issue #5647).
+    Stats { game_id: String },
 }
 
 impl SendSubject {
@@ -115,9 +117,10 @@ impl SendSubject {
             Self::Game { shortname } => shortname,
             Self::Map { map_name } => map_name,
             Self::Engine { filename } => filename,
-            Self::Replay { game_id } | Self::Analysis { game_id } | Self::Track { game_id } => {
-                game_id
-            }
+            Self::Replay { game_id }
+            | Self::Analysis { game_id }
+            | Self::Track { game_id }
+            | Self::Stats { game_id } => game_id,
         }
     }
 
@@ -311,6 +314,17 @@ impl AssetUploadConsent {
             Agreed::Pictures => Err(REPLAY_NEEDS_GRANT.to_string()),
             Agreed::Replays => Ok(()),
             Agreed::Grant(SendSubject::Track { game_id: granted }) if granted == game_id => Ok(()),
+            Agreed::Grant(subject) => Err(subject.refuse(game_id)),
+        }
+    }
+
+    /// Whether this match's stats file may go, on the same terms as its
+    /// analysis.
+    pub fn admits_stats(&self, game_id: &str) -> Result<(), String> {
+        match &self.0 {
+            Agreed::Pictures => Err(REPLAY_NEEDS_GRANT.to_string()),
+            Agreed::Replays => Ok(()),
+            Agreed::Grant(SendSubject::Stats { game_id: granted }) if granted == game_id => Ok(()),
             Agreed::Grant(subject) => Err(subject.refuse(game_id)),
         }
     }
@@ -660,6 +674,20 @@ mod tests {
         let auto = AssetUploadConsent::for_test_auto_replays();
         assert!(auto.admits_analysis(id).is_ok());
         assert!(auto.admits_track(id).is_ok());
+        assert!(auto.admits_stats(id).is_ok());
+    }
+
+    #[test]
+    fn a_stats_file_needs_its_own_grant() {
+        let id = "9f2c4b1ad07e5386c1f4a92b6e8d0375";
+        let stats = AssetUploadConsent::for_test_subject(SendSubject::Stats { game_id: id.into() });
+        assert!(stats.admits_stats(id).is_ok());
+        assert!(stats.admits_stats(&"0".repeat(32)).is_err());
+        assert!(stats.admits_track(id).is_err());
+        assert!(stats.admits_analysis(id).is_err());
+        let track = AssetUploadConsent::for_test_subject(SendSubject::Track { game_id: id.into() });
+        assert!(track.admits_stats(id).is_err());
+        assert!(AssetUploadConsent::for_test().admits_stats(id).is_err());
     }
 
     #[test]

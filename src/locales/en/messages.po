@@ -25811,6 +25811,18 @@ msgstr "Match statistics exported."
 msgid "Match statistics image exported."
 msgstr "Match statistics image exported."
 
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "Match stats not sent"
+msgstr "Match stats not sent"
+
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "Match stats on the hub"
+msgstr "Match stats on the hub"
+
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "Match stats refused"
+msgstr "Match stats refused"
+
 #: src/content/replayMatchFigures.ts
 msgid "match total"
 msgstr "match total"
@@ -37149,6 +37161,10 @@ msgstr "Send analysis"
 msgid "Send code"
 msgstr "Send code"
 
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "Send match stats"
+msgstr "Send match stats"
+
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 msgid "Send my finished multiplayer matches to the hub"
 msgstr "Send my finished multiplayer matches to the hub"
@@ -37238,6 +37254,10 @@ msgstr "Sending {done} of {total}"
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "Sending analysis…"
 msgstr "Sending analysis…"
+
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "Sending match stats…"
+msgstr "Sending match stats…"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "Sending or saving this strips {strippedList}. A blueprint is geometry, so there is nowhere for them to go. They stay in this scenario."
@@ -41796,6 +41816,10 @@ msgstr "The hub could not answer."
 msgid "The hub could not finish checking the analysis."
 msgstr "The hub could not finish checking the analysis."
 
+#: src/hub/replayExtras/messages.ts
+msgid "The hub could not finish checking the match stats."
+msgstr "The hub could not finish checking the match stats."
+
 #: src/hub/upload/messages.ts
 msgid "The hub could not finish checking the replay. You can send it again."
 msgstr "The hub could not finish checking the replay. You can send it again."
@@ -41803,6 +41827,10 @@ msgstr "The hub could not finish checking the replay. You can send it again."
 #: src/hub/publish.ts
 msgid "The hub could not publish it."
 msgstr "The hub could not publish it."
+
+#: src/hub/replayExtras/messages.ts
+msgid "The hub could not read the match stats."
+msgstr "The hub could not read the match stats."
 
 #: src/hub/upload/messages.ts
 msgid "The hub could not read the replay file. It may be damaged or too large."
@@ -41835,6 +41863,10 @@ msgstr "The hub does not know this game yet. Send it to the hub first, then uplo
 #: src/hub/upload/messages.ts
 msgid "The hub does not know this map yet. Send it to the hub first, then upload the file."
 msgstr "The hub does not know this map yet. Send it to the hub first, then upload the file."
+
+#: src/hub/replayExtras/messages.ts
+msgid "The hub does not list a track of this match yet. Try again once the track is on the hub."
+msgstr "The hub does not list a track of this match yet. Try again once the track is on the hub."
 
 #: src/hub/replayExtras/messages.ts
 msgid "The hub does not list this replay yet. Send the replay first."
@@ -41877,6 +41909,10 @@ msgid "The hub has no track of this match that this version of coilbox can play.
 msgstr "The hub has no track of this match that this version of coilbox can play."
 
 #: src/hub/replayExtras/messages.ts
+msgid "The hub has not kept an analysis of this match yet. Try again once its check has finished."
+msgstr "The hub has not kept an analysis of this match yet. Try again once its check has finished."
+
+#: src/hub/replayExtras/messages.ts
 msgid "The hub has not passed an analysis of this match yet. Try again once its check has finished."
 msgstr "The hub has not passed an analysis of this match yet. Try again once its check has finished."
 
@@ -41899,6 +41935,10 @@ msgstr "The hub is checking it…"
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "The hub is checking the analysis…"
 msgstr "The hub is checking the analysis…"
+
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "The hub is checking the match stats…"
+msgstr "The hub is checking the match stats…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "The hub is checking the track…"
@@ -42010,6 +42050,10 @@ msgstr "The hub stopped answering part way through."
 msgid "The hub stopped listing the replay before it checked the analysis."
 msgstr "The hub stopped listing the replay before it checked the analysis."
 
+#: src/hub/replayExtras/messages.ts
+msgid "The hub stopped listing the replay, its analysis or its track before it checked the match stats."
+msgstr "The hub stopped listing the replay, its analysis or its track before it checked the match stats."
+
 #: src/hub/api.ts
 msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr "The hub will not accept it as it stands, so trying again will not help."
@@ -42048,6 +42092,10 @@ msgstr "The hub's answer {index} is not a result."
 #: src/hub/replayExtras/messages.ts
 msgid "The hub's check found the analysis does not match the replay."
 msgstr "The hub's check found the analysis does not match the replay."
+
+#: src/hub/replayExtras/messages.ts
+msgid "The hub's check found the match stats do not match the analysis."
+msgstr "The hub's check found the match stats do not match the analysis."
 
 #: src/i18n/uiError.ts
 msgid "The hub's track is not a playable track of this match, so it was not kept."
@@ -44079,6 +44127,10 @@ msgstr "This hub answers with a newer map lookup than this copy of coilbox under
 msgid "This hub answers with a newer picture lookup than this copy of coilbox understands. Update coilbox."
 msgstr "This hub answers with a newer picture lookup than this copy of coilbox understands. Update coilbox."
 
+#: src/hub/replayExtras/messages.ts
+msgid "This hub cannot take match stats yet."
+msgstr "This hub cannot take match stats yet."
+
 #: src/hub/api.ts
 msgid "This hub is newer than this copy of coilbox understands. Update coilbox to browse it."
 msgstr "This hub is newer than this copy of coilbox understands. Update coilbox to browse it."
@@ -44269,6 +44321,10 @@ msgstr "This map's heights could not be read. Nothing here has been checked agai
 #: src/mapconv/skyboxNote.ts
 msgid "This map's skybox is a DDS, but not a cube map, so the preview draws a sky from the map's colours instead."
 msgstr "This map's skybox is a DDS, but not a cube map, so the preview draws a sky from the map's colours instead."
+
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "This match has no match stats to send."
+msgstr "This match has no match stats to send."
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "This match has no track to send."

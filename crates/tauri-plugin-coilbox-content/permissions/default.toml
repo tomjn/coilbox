@@ -46,6 +46,7 @@ permissions = [
   "allow-content-replay-tracks",
   "allow-content-replay-track-upload-facts",
   "allow-content-replay-match-stats",
+  "allow-content-replay-stats-upload-facts",
   "allow-content-replay-tracks-clear",
   "allow-content-replay-track-header",
   "allow-content-replay-track-window",

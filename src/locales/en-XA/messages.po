@@ -25810,6 +25810,18 @@ msgstr ""
 msgid "Match statistics image exported."
 msgstr ""
 
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "Match stats not sent"
+msgstr ""
+
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "Match stats on the hub"
+msgstr ""
+
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "Match stats refused"
+msgstr ""
+
 #: src/content/replayMatchFigures.ts
 msgid "match total"
 msgstr ""
@@ -37148,6 +37160,10 @@ msgstr ""
 msgid "Send code"
 msgstr ""
 
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "Send match stats"
+msgstr ""
+
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 msgid "Send my finished multiplayer matches to the hub"
 msgstr ""
@@ -37236,6 +37252,10 @@ msgstr ""
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "Sending analysis…"
+msgstr ""
+
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "Sending match stats…"
 msgstr ""
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
@@ -41795,12 +41815,20 @@ msgstr ""
 msgid "The hub could not finish checking the analysis."
 msgstr ""
 
+#: src/hub/replayExtras/messages.ts
+msgid "The hub could not finish checking the match stats."
+msgstr ""
+
 #: src/hub/upload/messages.ts
 msgid "The hub could not finish checking the replay. You can send it again."
 msgstr ""
 
 #: src/hub/publish.ts
 msgid "The hub could not publish it."
+msgstr ""
+
+#: src/hub/replayExtras/messages.ts
+msgid "The hub could not read the match stats."
 msgstr ""
 
 #: src/hub/upload/messages.ts
@@ -41833,6 +41861,10 @@ msgstr ""
 
 #: src/hub/upload/messages.ts
 msgid "The hub does not know this map yet. Send it to the hub first, then upload the file."
+msgstr ""
+
+#: src/hub/replayExtras/messages.ts
+msgid "The hub does not list a track of this match yet. Try again once the track is on the hub."
 msgstr ""
 
 #: src/hub/replayExtras/messages.ts
@@ -41876,6 +41908,10 @@ msgid "The hub has no track of this match that this version of coilbox can play.
 msgstr ""
 
 #: src/hub/replayExtras/messages.ts
+msgid "The hub has not kept an analysis of this match yet. Try again once its check has finished."
+msgstr ""
+
+#: src/hub/replayExtras/messages.ts
 msgid "The hub has not passed an analysis of this match yet. Try again once its check has finished."
 msgstr ""
 
@@ -41897,6 +41933,10 @@ msgstr ""
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "The hub is checking the analysis…"
+msgstr ""
+
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "The hub is checking the match stats…"
 msgstr ""
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
@@ -42009,6 +42049,10 @@ msgstr ""
 msgid "The hub stopped listing the replay before it checked the analysis."
 msgstr ""
 
+#: src/hub/replayExtras/messages.ts
+msgid "The hub stopped listing the replay, its analysis or its track before it checked the match stats."
+msgstr ""
+
 #: src/hub/api.ts
 msgid "The hub will not accept it as it stands, so trying again will not help."
 msgstr ""
@@ -42046,6 +42090,10 @@ msgstr ""
 
 #: src/hub/replayExtras/messages.ts
 msgid "The hub's check found the analysis does not match the replay."
+msgstr ""
+
+#: src/hub/replayExtras/messages.ts
+msgid "The hub's check found the match stats do not match the analysis."
 msgstr ""
 
 #: src/i18n/uiError.ts
@@ -44078,6 +44126,10 @@ msgstr ""
 msgid "This hub answers with a newer picture lookup than this copy of coilbox understands. Update coilbox."
 msgstr ""
 
+#: src/hub/replayExtras/messages.ts
+msgid "This hub cannot take match stats yet."
+msgstr ""
+
 #: src/hub/api.ts
 msgid "This hub is newer than this copy of coilbox understands. Update coilbox to browse it."
 msgstr ""
@@ -44267,6 +44319,10 @@ msgstr ""
 
 #: src/mapconv/skyboxNote.ts
 msgid "This map's skybox is a DDS, but not a cube map, so the preview draws a sky from the map's colours instead."
+msgstr ""
+
+#: src/content/pages/components/SendReplayExtrasToHub.tsx
+msgid "This match has no match stats to send."
 msgstr ""
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx

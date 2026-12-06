@@ -36,6 +36,7 @@ pub use coilbox_hub_client::uploads::{
 };
 
 pub mod analysis;
+pub mod stats;
 #[cfg(test)]
 mod tests;
 

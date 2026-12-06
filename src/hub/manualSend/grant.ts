@@ -63,17 +63,17 @@ export async function beginReplaySend(gameId: string): Promise<string> {
 }
 
 const hubReplayExtraSendBegin = defineCommand<
-  { subject: { kind: "analysis" | "track"; game_id: string } },
+  { subject: { kind: "analysis" | "track" | "stats"; game_id: string } },
   { grant: string }
 >("coilbox-hub", "hub_manual_send_begin");
 
 /**
- * Open a grant for sending one match's analysis or track (issue #5495), named
+ * Open a grant for sending one match's analysis, track (issue #5495) or stats file (issue #5647), named
  * by the replay's game id. A grant for the replay itself does not cover
  * either.
  */
 export async function beginReplayExtraSend(
-  kind: "analysis" | "track",
+  kind: "analysis" | "track" | "stats",
   gameId: string,
 ): Promise<string> {
   const { grant } = await hubReplayExtraSendBegin({

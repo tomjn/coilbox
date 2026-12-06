@@ -294,6 +294,51 @@ export async function sendReplayAnalysis(
   return answer;
 }
 
+/** What the hub's check has made of a stats file. `kept` and `older` both
+ *  passed: `older` is a file the hub keeps a newer one in place of. */
+export type StatsCheck = "checking" | "kept" | "older" | "refused";
+
+/** What the hub said to a sent stats file, as `hub_replay_stats_send`
+ *  answers. The same shape as an analysis's. */
+export type StatsAnswer =
+  | (Omit<Extract<AnalysisAnswer, { kind: "sent" }>, "state"> & {
+      state: StatsCheck;
+    })
+  | Extract<AnalysisAnswer, { kind: "stopped" }>;
+
+const hubReplayStatsSend = defineCommand<
+  {
+    hubUrl: string;
+    gameId: string;
+    path: string;
+    statsVersion: number;
+    grant?: string;
+  },
+  { answer: StatsAnswer }
+>("coilbox-hub", "hub_replay_stats_send");
+
+/**
+ * Send a match's stats file to the hub (issue #5647). Never rejects for what
+ * the hub said, only when the send could not start. Sending the same file
+ * again answers with the first send's check.
+ */
+export async function sendReplayStats(
+  hubUrl: string,
+  gameId: string,
+  path: string,
+  statsVersion: number,
+  grant?: string,
+): Promise<StatsAnswer> {
+  const { answer } = await hubReplayStatsSend({
+    hubUrl,
+    gameId,
+    path,
+    statsVersion,
+    ...(grant ? { grant } : {}),
+  });
+  return answer;
+}
+
 const hubArchiveUploadList = defineCommand<
   Record<string, never>,
   { uploads: ArchiveUploadState[] }

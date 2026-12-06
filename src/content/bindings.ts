@@ -2026,6 +2026,16 @@ export const contentReplayMatchStats = defineCommand<
 >("coilbox-content", "content_replay_match_stats");
 
 /**
+ * What sending a match's stats file to the hub needs (issue #5647), made first
+ * as `contentReplayMatchStats` does. `stats` is null when the match has none.
+ */
+export const contentReplayStatsUploadFacts = defineCommand<
+  { gameId: string },
+  | { stats: { path: string; statsVersion: number }; unavailable: null }
+  | { stats: null; unavailable: MatchStatsUnavailable }
+>("coilbox-content", "content_replay_stats_upload_facts");
+
+/**
  * Whether the hub has a track of a match that this build can play (issue
  * #5520). Null when it has none, or does not list the replay. Asking tells the
  * hub the replay's game id, so only ask when the player does.

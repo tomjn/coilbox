@@ -14,7 +14,10 @@ import { beginReplayExtraSend, endManualSend } from "@/hub/manualSend/grant";
 import {
   describeAnalysisRefusal,
   describeAnalysisStop,
+  describeStatsRefusal,
+  describeStatsStop,
   describeTrackEnd,
+  statsWorthAnotherTry,
 } from "@/hub/replayExtras/messages";
 import {
   analysisPassed,
@@ -25,6 +28,7 @@ import {
 import {
   ANALYSIS_RECHECK_MS,
   sendStoredAnalysis,
+  sendStoredStats,
   startStoredTrack,
   trackFilename,
 } from "@/hub/replayExtras/send";
@@ -41,7 +45,7 @@ import { useStoredTracks } from "../../replayTracks";
 
 /** Run one send under a grant a press opened, and close the grant after. */
 async function granted<T>(
-  kind: "analysis" | "track",
+  kind: "analysis" | "track" | "stats",
   gameId: string,
   send: (grant: string) => Promise<T>,
 ): Promise<T> {
@@ -61,7 +65,8 @@ async function granted<T>(
  *
  * Shown once the hub lists the replay, to a player signed in to the hub who
  * was in the battle, or to a replay seeder whether they were in it or not. It offers the analysis when one reproduced the match, and
- * the track once the hub's check has passed the analysis. A run that diverged
+ * the track once the hub's check has passed the analysis, and the match stats
+ * file once the hub lists the track (issue #5647). A run that diverged
  * is never offered. While the hub checks an analysis the page sends it again
  * now and then, because that is how the hub says how the check went.
  */
@@ -78,6 +83,10 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
   const uploads = useArchiveUploads();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [statsProblem, setStatsProblem] = useState<{
+    said: string;
+    retry: boolean;
+  } | null>(null);
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -101,6 +110,8 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
       ? record.analysis
       : undefined;
   const checking = sentAnalysis?.state === "checking";
+  const sentStats = record?.stats;
+  const statsChecking = sentStats?.state === "checking";
   const shown =
     gameId !== undefined &&
     (playedIn || canSeed) &&
@@ -120,6 +131,19 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
     }, ANALYSIS_RECHECK_MS);
     return () => clearInterval(timer);
   }, [shown, checking, gameId, hubUrl]);
+
+  // A stats file is checked the same way.
+  useEffect(() => {
+    if (!shown || !statsChecking || !gameId) return;
+    const timer = setInterval(() => {
+      void granted("stats", gameId, (grant) =>
+        sendStoredStats(hubUrl, gameId, grant),
+      ).catch((e: unknown) => {
+        console.warn("could not ask the hub about a stats file", e);
+      });
+    }, ANALYSIS_RECHECK_MS);
+    return () => clearInterval(timer);
+  }, [shown, statsChecking, gameId, hubUrl]);
 
   if (!shown || !gameId) return null;
   const label = t`the match on ${info.mapName}`;
@@ -181,11 +205,36 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
     }
   };
 
-  const panel = (trigger: string, body: ReactNode) => (
+  const sendStats = async () => {
+    setBusy(true);
+    setStatsProblem(null);
+    try {
+      const answer = await granted("stats", gameId, (grant) =>
+        sendStoredStats(hubUrl, gameId, grant),
+      );
+      if (answer.kind === "none") {
+        setStatsProblem({
+          said: t`This match has no match stats to send.`,
+          retry: false,
+        });
+      } else if (answer.kind === "stopped") {
+        setStatsProblem({
+          said: describeStatsStop(answer),
+          retry: statsWorthAnotherTry(answer),
+        });
+      }
+    } catch (e) {
+      setStatsProblem({ said: describeError(e), retry: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const panel = (trigger: string, body: ReactNode, done = false) => (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button size="sm" variant="outline" className="gap-1.5">
-          {icons(trigger)}
+          {icons(trigger, done)}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 space-y-3 text-sm">
@@ -240,9 +289,51 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
       : null;
 
   if (hubHasTrack(record, track) || ending?.kind === "listed") {
+    // The stats file goes once the hub lists the track (issue #5647).
+    if (sentStats?.state === "checking") {
+      return waiting(t`The hub is checking the match stats…`);
+    }
+    if (sentStats?.state === "refused") {
+      return panel(
+        t`Match stats refused`,
+        <p>{describeStatsRefusal(sentStats.reason)}</p>,
+      );
+    }
+    if (sentStats) {
+      // `older` passed too: the hub keeps a newer file of the match.
+      return (
+        <Button size="sm" variant="outline" className="gap-1.5" disabled>
+          {icons(t`Match stats on the hub`, true)}
+        </Button>
+      );
+    }
+    if (busy) return waiting(t`Sending match stats…`);
+    if (statsProblem?.retry) {
+      return panel(
+        t`Match stats not sent`,
+        <>
+          <p>{statsProblem.said}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={() => void sendStats()}>
+              {t`Send again`}
+            </Button>
+          </div>
+        </>,
+      );
+    }
+    if (statsProblem) {
+      // Nothing to send, or a hub that cannot take it: the analysis and the
+      // track are still on the hub.
+      return panel(t`Track on the hub`, <p>{statsProblem.said}</p>, true);
+    }
     return (
-      <Button size="sm" variant="outline" className="gap-1.5" disabled>
-        {icons(t`Track on the hub`, true)}
+      <Button
+        size="sm"
+        variant="outline"
+        className="gap-1.5"
+        onClick={() => void sendStats()}
+      >
+        {icons(t`Send match stats`)}
       </Button>
     );
   }
