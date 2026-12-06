@@ -48,6 +48,12 @@ import {
   DEATH_BLASTS,
   SHOT_BLASTS,
 } from "./blasts3d";
+import {
+  type CircleCounts,
+  type CirclesContext,
+  paintCirclesOnGround,
+  type UnitCircles,
+} from "./circles";
 import type { ReplayClock } from "./clock";
 import { createShots, createWrecks } from "./effects3d";
 import type { UnitIcons } from "./icons";
@@ -205,6 +211,8 @@ export interface UnitDotsDeps {
   bars?: boolean;
   /** The chosen unit's range rings (#5642). Left out or null there are none. */
   rings?: RangeRings | null;
+  /** The shield and decloak circles (#5651). Left out or null there are none. */
+  circles?: UnitCircles | null;
   /** Which lines to targets to draw, as the flat map's Targets and Builder
    *  work switches say. Left out there are none. */
   targets?: TargetLines;
@@ -225,6 +233,12 @@ export interface UnitDotsLayer {
   setRings(rings: RangeRings | null): void;
   /** How many range rings the last picture drew on the overlay. */
   lastRings(): number;
+  /** Draw these shield and decloak circles from the next picture, or none
+   *  for null. */
+  setCircles(circles: UnitCircles | null): void;
+  /** How many circles the last picture drew on the overlay, or null when there
+   *  is no overlay. */
+  lastCircles(): CircleCounts | null;
   /** Draw these lines to targets from the next picture. */
   setTargets(lines: TargetLines): void;
   /** How many lines the last picture drew on the overlay, or null when there
@@ -380,6 +394,8 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   let barCounts: BarCounts | null = null;
   let rings = deps.rings ?? null;
   let ringCount = 0;
+  let circles = deps.circles ?? null;
+  let circleCounts: CircleCounts | null = null;
   const ringPoint = new Float32Array(3);
   let targets = deps.targets ?? NO_LINES;
   let targetCounts: TargetCounts | null = null;
@@ -418,6 +434,7 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     stateCounts = null;
     barCounts = null;
     ringCount = 0;
+    circleCounts = null;
     targetCounts = null;
     if (collected.frame < 0) return;
     const place = (i: number, out: MarkPlace) => {
@@ -433,6 +450,34 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
         out,
       );
     };
+    // The circles go under the rest, as on the flat map.
+    circleCounts = paintCirclesOnGround(
+      overlayCtx as CirclesContext,
+      collected,
+      circles,
+      (x, z, out) => {
+        stand(x, z, ringPoint, 0);
+        return projectToCanvas(
+          view.camera,
+          ringPoint[0],
+          ringPoint[1],
+          ringPoint[2],
+          width,
+          height,
+          out,
+        );
+      },
+      (i, elmos) =>
+        sizeOnCanvas(
+          view.camera,
+          allPositions[i * 3],
+          allPositions[i * 3 + 1],
+          allPositions[i * 3 + 2],
+          elmos * view.scale,
+          height,
+        ),
+      ratio,
+    );
     targetCounts = paintTargets(
       overlayCtx as TargetsContext,
       collected,
@@ -748,7 +793,13 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       rings = next;
       invalidate();
     },
+    setCircles(next) {
+      if (next === circles) return;
+      circles = next;
+      invalidate();
+    },
     lastRings: () => ringCount,
+    lastCircles: () => circleCounts,
     setTargets(next) {
       if (
         next.weapons === targets.weapons &&

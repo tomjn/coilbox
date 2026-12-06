@@ -16905,6 +16905,10 @@ msgstr "Costo dell’occultamento"
 msgid "Cloak cost moving"
 msgstr "Costo dell’occultamento in movimento"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Cloak radius"
+msgstr ""
+
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -46696,6 +46700,10 @@ msgstr "Durata della visibilità dello scudo quando colpito"
 #, fuzzy
 msgid "Shield visible-on-hit duration (old name)"
 msgstr "Durata della visibilità dello scudo quando colpito (vecchio nome)"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Shields"
+msgstr ""
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy

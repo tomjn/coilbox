@@ -16902,6 +16902,10 @@ msgstr "隐形消耗"
 msgid "Cloak cost moving"
 msgstr "移动时隐形消耗"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Cloak radius"
+msgstr ""
+
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -46673,6 +46677,10 @@ msgstr "护盾受击可见时长"
 #, fuzzy
 msgid "Shield visible-on-hit duration (old name)"
 msgstr "护盾受击可见时长（旧名称）"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Shields"
+msgstr ""
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy

@@ -34,6 +34,11 @@ import { layerStyle } from "../../replayMapView/zoom";
 import { teamLabel } from "../../replaySideLabel";
 import type { ReplayTrackError, ReplayTrackHandle } from "../../replayTrack";
 import { useUnitMapBars } from "../../unitMapBars";
+import {
+  useUnitCircles,
+  useUnitMapCloakRadius,
+  useUnitMapShields,
+} from "../../unitMapCircles";
 import { type UnitDrawing, useUnitDrawing } from "../../unitMapDrawing";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapRings } from "../../unitMapRings";
@@ -628,6 +633,11 @@ function UnitsView({
   const rings = useChosenRings(header, chosen, ringsOn);
   const ringsRef = useRef(rings);
   ringsRef.current = rings;
+  const [shieldsOn, setShieldsOn] = useUnitMapShields();
+  const [cloakOn, setCloakOn] = useUnitMapCloakRadius();
+  const circles = useUnitCircles(header.unitTypes, shieldsOn, cloakOn);
+  const circlesRef = useRef(circles);
+  circlesRef.current = circles;
   const [weaponLines, setWeaponLines] = useUnitMapTargetLines();
   const [builderLines, setBuilderLines] = useUnitMapBuilderLines();
   const chosenSerial = chosen?.serial ?? null;
@@ -684,6 +694,7 @@ function UnitsView({
       states: statesRef.current,
       bars: barsRef.current,
       rings: ringsRef.current,
+      circles: circlesRef.current,
       targets: targetsRef.current,
       surface: () => {
         if (!ctx || canvas.width === 0) return null;
@@ -802,6 +813,10 @@ function UnitsView({
   useEffect(() => {
     viewRef.current?.setRings(rings);
   }, [rings]);
+
+  useEffect(() => {
+    viewRef.current?.setCircles(circles);
+  }, [circles]);
 
   useEffect(() => {
     viewRef.current?.setTargets(targets);
@@ -1010,6 +1025,8 @@ function UnitsView({
               ...(statesOn ? ["states"] : []),
               ...(bars ? ["bars"] : []),
               ...(ringsOn ? ["rings"] : []),
+              ...(shieldsOn ? ["shields"] : []),
+              ...(cloakOn ? ["cloak"] : []),
               ...(weaponLines ? ["targets"] : []),
               ...(builderLines ? ["builders"] : []),
             ]}
@@ -1018,6 +1035,8 @@ function UnitsView({
               setStatesOn(picked.includes("states"));
               setBars(picked.includes("bars"));
               setRingsOn(picked.includes("rings"));
+              setShieldsOn(picked.includes("shields"));
+              setCloakOn(picked.includes("cloak"));
               setWeaponLines(picked.includes("targets"));
               setBuilderLines(picked.includes("builders"));
             }}
@@ -1033,6 +1052,12 @@ function UnitsView({
             </RailSwitch>
             <RailSwitch value="rings">
               <Trans>Rings</Trans>
+            </RailSwitch>
+            <RailSwitch value="shields">
+              <Trans>Shields</Trans>
+            </RailSwitch>
+            <RailSwitch value="cloak">
+              <Trans>Cloak radius</Trans>
             </RailSwitch>
             <RailSwitch value="targets">
               <Trans>Targets</Trans>

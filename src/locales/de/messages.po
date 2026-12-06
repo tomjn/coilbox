@@ -16902,6 +16902,10 @@ msgstr "Tarnkosten"
 msgid "Cloak cost moving"
 msgstr "Tarnkosten in Bewegung"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Cloak radius"
+msgstr ""
+
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -46673,6 +46677,10 @@ msgstr "Sichtbarkeitsdauer des Schilds bei Treffer"
 #, fuzzy
 msgid "Shield visible-on-hit duration (old name)"
 msgstr "Sichtbarkeitsdauer des Schilds bei Treffer (alter Name)"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Shields"
+msgstr ""
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy

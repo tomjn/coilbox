@@ -48,7 +48,19 @@ function strokedLines(scene: MapScene, lines: TargetLines, alone = true) {
           return true;
         }),
       }
-    : paintScene(ctx, scene, VIEW, TEAMS, null, null, null, false, null, lines);
+    : paintScene(
+        ctx,
+        scene,
+        VIEW,
+        TEAMS,
+        null,
+        null,
+        null,
+        false,
+        null,
+        null,
+        lines,
+      );
   const segments: { at: number[]; colour: string; dashed: boolean }[] = [];
   let from: number[] | null = null;
   let dashed = false;

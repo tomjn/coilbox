@@ -16902,6 +16902,10 @@ msgstr "Coût du camouflage"
 msgid "Cloak cost moving"
 msgstr "Coût du camouflage en mouvement"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Cloak radius"
+msgstr ""
+
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -46673,6 +46677,10 @@ msgstr "Durée de visibilité du bouclier à l’impact"
 #, fuzzy
 msgid "Shield visible-on-hit duration (old name)"
 msgstr "Durée de visibilité du bouclier à l’impact (ancien nom)"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Shields"
+msgstr ""
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy

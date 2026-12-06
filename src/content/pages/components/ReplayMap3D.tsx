@@ -13,11 +13,16 @@ import { fieldFromGrid } from "@/placement/terrain";
 import { useHeightGrid } from "@/placement/useHeightGrid";
 import { MapPreview3D } from "../../../mapconv/pages/components/MapPreview3D";
 import type { ExpandBounds } from "../../../mapconv/pages/components/useExpandedFrame";
-import type { DemoInfo } from "../../bindings";
+import type { DemoInfo, ReplayTrackUnitType } from "../../bindings";
 import { useUnitsyncHeightField, useUnitsyncMapSkybox } from "../../config";
 import { paramColours } from "../../replayMapView/states";
 import type { ReplayTrackHandle } from "../../replayTrack";
 import { useUnitMapBars } from "../../unitMapBars";
+import {
+  useUnitCircles,
+  useUnitMapCloakRadius,
+  useUnitMapShields,
+} from "../../unitMapCircles";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapRings } from "../../unitMapRings";
 import { useUnitMapStates } from "../../unitMapStates";
@@ -57,6 +62,7 @@ const REPLAY_DOCK_ATTRIBUTE = "data-replay-dock";
 const NO_TEAMS: ReplayTrackHandle["header"]["teams"] = [];
 const NO_UNIT_DEFS: readonly string[] = [];
 const NO_PARAMS: readonly string[] = [];
+const NO_UNIT_TYPES: readonly ReplayTrackUnitType[] = [];
 
 /**
  * The 3D mode of the replay's map card: the map as terrain, with the 3D view's
@@ -185,6 +191,14 @@ export function ReplayMap3D({
   // And its Rings switch, round the unit chosen there.
   const [ringsOn] = useUnitMapRings();
   const rings = useChosenRings(track?.header ?? null, chosen, ringsOn);
+  // And its Shields and Cloak radius switches.
+  const [shieldsOn] = useUnitMapShields();
+  const [cloakOn] = useUnitMapCloakRadius();
+  const circles = useUnitCircles(
+    track?.header.unitTypes ?? NO_UNIT_TYPES,
+    shieldsOn,
+    cloakOn,
+  );
   useUnitDots3d(
     handle,
     track,
@@ -195,6 +209,7 @@ export function ReplayMap3D({
     statesOn ? colours : null,
     bars,
     rings,
+    circles,
     targets,
   );
 

@@ -6,6 +6,7 @@ import {
   noBars,
   paintBars,
 } from "./bars";
+import { type CircleCounts, paintCircles, type UnitCircles } from "./circles";
 import type { UnitIcons } from "./icons";
 import { paintRings, type RangeRings } from "./rings";
 import type { MapScene } from "./scene";
@@ -69,6 +70,8 @@ export interface PaintCounts {
   states: StateCounts;
   /** How many health and build bars were drawn, all 0 with the bars off. */
   bars: BarCounts;
+  /** How many shield and decloak circles were drawn. */
+  circles: CircleCounts;
   /** How many target and builder lines were drawn. */
   targets: TargetCounts;
 }
@@ -253,6 +256,8 @@ export function buildAlpha(build: number): number {
  * units large enough to read them. A carried unit is never drawn on its own.
  * `rings` are the chosen
  * unit's range rings (#5642), drawn over the rest, or null for none.
+ * `circles` turns on the shield and decloak circles of `circles.ts` (#5651),
+ * drawn under the units, or null for none.
  * `targets` says which lines from units to what they aim at and work on are
  * drawn (#5653), under the units.
  */
@@ -266,6 +271,7 @@ export function paintScene(
   states: readonly string[] | null = null,
   bars = false,
   rings: RangeRings | null = null,
+  circles: UnitCircles | null = null,
   targets: TargetLines = NO_LINES,
 ): PaintCounts {
   const { scale, pixelRatio: u, originX, originZ } = view;
@@ -274,6 +280,7 @@ export function paintScene(
   ctx.clearRect(0, 0, view.width, view.height);
 
   paintWrecks(ctx, scene, view);
+  const circleCounts = paintCircles(ctx, scene, circles, view);
   const lines =
     scene.lines === 0
       ? noTargets()
@@ -348,6 +355,7 @@ export function paintScene(
     ring,
     states: marks,
     bars: barCounts,
+    circles: circleCounts,
     targets: lines,
   };
 }

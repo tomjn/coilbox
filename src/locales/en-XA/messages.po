@@ -13845,6 +13845,10 @@ msgstr ""
 msgid "Cloak cost moving"
 msgstr ""
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Cloak radius"
+msgstr ""
+
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -38219,6 +38223,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Shield visible-on-hit duration (old name)"
+msgstr ""
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Shields"
 msgstr ""
 
 #: src/scenario/pages/components/ContentsList.tsx

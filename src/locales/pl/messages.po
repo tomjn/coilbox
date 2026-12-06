@@ -16902,6 +16902,10 @@ msgstr "Koszt maskowania"
 msgid "Cloak cost moving"
 msgstr "Koszt maskowania w ruchu"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Cloak radius"
+msgstr ""
+
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -46673,6 +46677,10 @@ msgstr "Czas widoczności tarczy po trafieniu"
 #, fuzzy
 msgid "Shield visible-on-hit duration (old name)"
 msgstr "Czas widoczności tarczy po trafieniu (stara nazwa)"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Shields"
+msgstr ""
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
