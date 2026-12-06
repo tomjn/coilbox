@@ -655,8 +655,10 @@ end
     /// Runs the analysis on a replay a dedicated server recorded, such as any
     /// Zero-K replay, and prints what the check found (issue #5699). Such a
     /// replay has no team totals, so the run is checked only on the desync
-    /// warnings, the winners and the game over frame. Reads what to run from
-    /// the environment and does nothing without it:
+    /// warnings, the winners and the game over frame. A Beyond All Reason
+    /// autohost's replay has each team's final totals, and the run is checked
+    /// on those too (issue #5719). Reads what to run from the environment and
+    /// does nothing without it:
     ///
     /// - `COILBOX_SERVER_REPLAY`: the replay.
     /// - `COILBOX_SERVER_REPLAY_ENGINE_DIR`: the engine to play it on.
@@ -695,6 +697,9 @@ end
                 copy
             }
         };
+        let (_, outcome) =
+            coilbox_replay::analysis::divergence::read_recorded_outcome(&replay).unwrap();
+        let outcome = outcome.expect("a replay with an outcome to check");
         let run = analyse_with(
             &AnalysisRequest {
                 replay,
@@ -733,7 +738,7 @@ end
         for line in &report.log_excerpt {
             eprintln!("engine: {line}");
         }
-        assert!(report.totals_unchecked);
+        assert_eq!(report.totals_unchecked, !outcome.has_totals());
         assert!(
             matches!(
                 report.status,
