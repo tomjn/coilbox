@@ -1294,6 +1294,11 @@ msgstr "{0} was not sent"
 msgid "{0}'s own widgets"
 msgstr "{0}'s own widgets"
 
+#. placeholder {0}: parts[i]
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "{0}%"
+msgstr "{0}%"
+
 #: src/placement/preview.ts
 msgid "{absent, plural, one {# is a unit this game has not got, in violet.} other {# are units this game has not got, in violet.}}"
 msgstr "{absent, plural, one {# is a unit this game has not got, in violet.} other {# are units this game has not got, in violet.}}"
@@ -10373,6 +10378,10 @@ msgstr "Arms a trigger so its conditions are checked again."
 msgid "Army"
 msgstr "Army"
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Army value"
+msgstr "Army value"
+
 #: src/content/pages/components/MapRecords.tsx
 msgid "Around {x}, {z}"
 msgstr "Around {x}, {z}"
@@ -18439,6 +18448,10 @@ msgstr "energy per second"
 msgid "Energy produced"
 msgstr "Energy produced"
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Energy produced a minute"
+msgstr "Energy produced a minute"
+
 #: src/content/metricLabels.ts
 msgid "Energy received"
 msgstr "Energy received"
@@ -26065,6 +26078,10 @@ msgstr "metal per second"
 #: src/content/metricLabels.ts
 msgid "Metal produced"
 msgstr "Metal produced"
+
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Metal produced a minute"
+msgstr "Metal produced a minute"
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Metal produced and damage taken are the engine's totals at the end of the game. The time without a kill runs from the start of the game, and stops when a team has no units left."
@@ -38313,6 +38330,10 @@ msgstr "Sidebar as popover menu"
 msgid "Sides"
 msgstr "Sides"
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Sides at {time}"
+msgstr "Sides at {time}"
+
 #: src/lego/roundShape.ts
 #: src/lego/sphereShape.ts
 msgid "Sides must be a whole number, 3 or more."
@@ -45324,6 +45345,10 @@ msgstr "Total mass"
 msgid "Total metal"
 msgstr "Total metal"
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Total value"
+msgstr "Total value"
+
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 msgid "Tourney"
 msgstr "Tourney"
@@ -45897,6 +45922,7 @@ msgid "UI volume"
 msgstr "UI volume"
 
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Unassigned"
 msgstr "Unassigned"
@@ -47003,6 +47029,7 @@ msgstr "Value {id}"
 msgid "Value in the game"
 msgstr "Value in the game"
 
+#: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Value killed"
 msgstr "Value killed"

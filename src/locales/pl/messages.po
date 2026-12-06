@@ -1549,6 +1549,11 @@ msgstr ""
 msgid "{0}'s own widgets"
 msgstr "Własne widżety {0}"
 
+#. placeholder {0}: parts[i]
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "{0}%"
+msgstr ""
+
 #: src/placement/preview.ts
 #, fuzzy
 msgid "{absent, plural, one {# is a unit this game has not got, in violet.} other {# are units this game has not got, in violet.}}"
@@ -12705,6 +12710,10 @@ msgstr "Uzbraja wyzwalacz, aby jego warunki były sprawdzane ponownie."
 msgid "Army"
 msgstr ""
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Army value"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "Around {x}, {z}"
@@ -22529,6 +22538,10 @@ msgstr "energia na sekundę"
 msgid "Energy produced"
 msgstr "Wyprodukowana energia"
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Energy produced a minute"
+msgstr ""
+
 #: src/content/metricLabels.ts
 #, fuzzy
 msgid "Energy received"
@@ -31861,6 +31874,10 @@ msgstr "metal na sekundę"
 #, fuzzy
 msgid "Metal produced"
 msgstr "Wyprodukowany metal"
+
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Metal produced a minute"
+msgstr ""
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Metal produced and damage taken are the engine's totals at the end of the game. The time without a kill runs from the start of the game, and stops when a team has no units left."
@@ -46865,6 +46882,10 @@ msgstr "Pasek boczny jako menu podręczne"
 msgid "Sides"
 msgstr "Frakcje"
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Sides at {time}"
+msgstr ""
+
 #: src/lego/roundShape.ts
 #: src/lego/sphereShape.ts
 #, fuzzy
@@ -55470,6 +55491,10 @@ msgstr "Łączna masa"
 msgid "Total metal"
 msgstr "Łączny metal"
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Total value"
+msgstr ""
+
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
 msgid "Tourney"
@@ -56175,6 +56200,7 @@ msgid "UI volume"
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #, fuzzy
 msgid "Unassigned"
@@ -57516,6 +57542,7 @@ msgstr "Wartość {id}"
 msgid "Value in the game"
 msgstr "Wartość w grze"
 
+#: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Value killed"
 msgstr ""
