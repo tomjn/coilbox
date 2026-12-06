@@ -82,6 +82,10 @@ const ANSWER_LIMIT: usize = 1024 * 1024;
 /// `faction_key` is the key the game's facts gave the faction (issue #4387): the
 /// side name, trimmed and lowercased. The hub creates a faction's row from those
 /// facts and refuses a logo for a faction it has no row for.
+///
+/// `icon_type` is the name of one of the game's map icon types (issue #5636), as
+/// the game's facts listed it in `iconTypes`. The hub refuses a picture for an
+/// icon type the facts did not list, so the facts go first here too.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(tag = "keyed_on", rename_all = "snake_case")]
 pub enum AssetIdentity {
@@ -99,6 +103,11 @@ pub enum AssetIdentity {
         faction_key: String,
         variant: String,
     },
+    Icon {
+        game: String,
+        icon_type: String,
+        variant: String,
+    },
 }
 
 impl AssetIdentity {
@@ -106,7 +115,8 @@ impl AssetIdentity {
         match self {
             Self::Unit { variant, .. }
             | Self::Map { variant, .. }
-            | Self::Faction { variant, .. } => variant,
+            | Self::Faction { variant, .. }
+            | Self::Icon { variant, .. } => variant,
         }
     }
 }
@@ -250,6 +260,16 @@ fn check_keys(keys: &[AssetKey]) -> Result<(), String> {
                     return Err(format!("{at} has no faction key."));
                 }
             }
+            AssetIdentity::Icon {
+                game, icon_type, ..
+            } => {
+                if game.trim().is_empty() {
+                    return Err(format!("{at} has no game shortname."));
+                }
+                if icon_type.trim().is_empty() {
+                    return Err(format!("{at} has no icon type."));
+                }
+            }
         }
         if key.source_hash.trim().is_empty() {
             return Err(format!(
@@ -266,6 +286,7 @@ fn check_keys(keys: &[AssetKey]) -> Result<(), String> {
             AssetIdentity::Unit { .. } => KeyedOn::Unit,
             AssetIdentity::Map { .. } => KeyedOn::Map,
             AssetIdentity::Faction { .. } => KeyedOn::Faction,
+            AssetIdentity::Icon { .. } => KeyedOn::Icon,
         };
         if wants != keyed_on {
             return Err(format!(
@@ -287,6 +308,7 @@ fn name_of(keyed_on: KeyedOn) -> &'static str {
         KeyedOn::Unit => "unit",
         KeyedOn::Map => "map",
         KeyedOn::Faction => "faction",
+        KeyedOn::Icon => "icon",
     }
 }
 
@@ -616,6 +638,43 @@ mod tests {
         assert!(refused.contains("game"), "{refused}");
         let refused = check_keys(&[faction("bar", " ", "src-f")]).unwrap_err();
         assert!(refused.contains("faction key"), "{refused}");
+    }
+
+    /// The hub's icon key is these five fields, from its `docs/unit-icons.md`
+    /// (issue #5636).
+    #[test]
+    fn an_icon_key_is_the_hubs_own_shape() {
+        let key = AssetKey {
+            identity: AssetIdentity::Icon {
+                game: "bar".into(),
+                icon_type: "armcom".into(),
+                variant: "icon".into(),
+            },
+            source_hash: "src-i".into(),
+        };
+        assert_eq!(
+            serde_json::to_value(&key).unwrap(),
+            serde_json::json!({
+                "keyed_on": "icon",
+                "game": "bar",
+                "icon_type": "armcom",
+                "variant": "icon",
+                "source_hash": "src-i",
+            })
+        );
+        check_keys(std::slice::from_ref(&key)).expect("askable");
+
+        let mut blank = key.clone();
+        if let AssetIdentity::Icon { icon_type, .. } = &mut blank.identity {
+            *icon_type = " ".into();
+        }
+        assert!(check_keys(&[blank]).unwrap_err().contains("icon type"));
+
+        let mut logo = key;
+        if let AssetIdentity::Icon { variant, .. } = &mut logo.identity {
+            *variant = "logo".into();
+        }
+        assert!(check_keys(&[logo]).unwrap_err().contains("logo"));
     }
 
     #[test]

@@ -217,6 +217,11 @@ fn identity_key(identity: &AssetIdentity) -> String {
             faction_key,
             variant,
         } => format!("faction\u{0}{game}\u{0}{faction_key}\u{0}{variant}"),
+        AssetIdentity::Icon {
+            game,
+            icon_type,
+            variant,
+        } => format!("icon\u{0}{game}\u{0}{icon_type}\u{0}{variant}"),
     }
 }
 

@@ -220,6 +220,11 @@ impl AssetUpload {
                 faction_key,
                 variant,
             } => format!("{game}'s {faction_key} {variant}"),
+            AssetIdentity::Icon {
+                game,
+                icon_type,
+                variant,
+            } => format!("{game}'s {icon_type} {variant}"),
         }
     }
 
@@ -227,7 +232,8 @@ impl AssetUpload {
         match &self.identity {
             AssetIdentity::Unit { variant, .. }
             | AssetIdentity::Map { variant, .. }
-            | AssetIdentity::Faction { variant, .. } => variant,
+            | AssetIdentity::Faction { variant, .. }
+            | AssetIdentity::Icon { variant, .. } => variant,
         }
     }
 
@@ -375,6 +381,7 @@ fn check(asset: &AssetUpload, bytes: u64) -> Result<(), String> {
         AssetIdentity::Unit { .. } => KeyedOn::Unit,
         AssetIdentity::Map { .. } => KeyedOn::Map,
         AssetIdentity::Faction { .. } => KeyedOn::Faction,
+        AssetIdentity::Icon { .. } => KeyedOn::Icon,
     };
     if class.keyed_on != keyed_on {
         return Err(format!(
@@ -383,6 +390,7 @@ fn check(asset: &AssetUpload, bytes: u64) -> Result<(), String> {
                 KeyedOn::Unit => "unit",
                 KeyedOn::Map => "map",
                 KeyedOn::Faction => "faction",
+                KeyedOn::Icon => "icon",
             }
         ));
     }
@@ -1277,6 +1285,35 @@ mod tests {
         );
         check(&logo, 321).expect("a logo within the class is sendable");
         assert!(check(&logo, 65537).unwrap_err().contains("at most 65536"));
+    }
+
+    /// An icon type's picture carries the fields the hub's `docs/unit-icons.md`
+    /// names in place of `unit_name` (issue #5636).
+    #[test]
+    fn an_icon_declaration_has_exactly_the_fields_the_hub_takes() {
+        let icon = AssetUpload {
+            identity: AssetIdentity::Icon {
+                game: "bar".into(),
+                icon_type: "armcom".into(),
+                variant: "icon".into(),
+            },
+            source_hash: "src-i".into(),
+            encode_profile: "webp-lossless-128".into(),
+            origin: AssetOrigin::Extracted,
+            mime: "image/webp".into(),
+            source_archive: "Beyond All Reason test-1.sdd".into(),
+            map_width: None,
+            map_height: None,
+            world_height_min: None,
+            world_height_max: None,
+            path: PathBuf::from("/tmp/never-sent.webp"),
+        };
+        assert_eq!(
+            declaration_json(&icon, 321).unwrap(),
+            r#"{"keyed_on":"icon","game":"bar","icon_type":"armcom","variant":"icon","source_hash":"src-i","encode_profile":"webp-lossless-128","origin":"extracted","mime":"image/webp","source_archive":"Beyond All Reason test-1.sdd","bytes":321}"#
+        );
+        check(&icon, 321).expect("an icon within the class is sendable");
+        assert!(check(&icon, 65537).unwrap_err().contains("at most 65536"));
     }
 
     #[test]

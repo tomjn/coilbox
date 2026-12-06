@@ -213,7 +213,7 @@ impl AssetUploadConsent {
     }
 
     /// Whether every picture named here belongs to this proof's subject. A game's
-    /// unit and faction pictures belong to the game, and a map's to the map.
+    /// unit, faction and icon pictures belong to the game, and a map's to the map.
     pub fn admits_assets<'a>(
         &self,
         identities: impl IntoIterator<Item = &'a AssetIdentity>,
@@ -225,7 +225,9 @@ impl AssetUploadConsent {
             let fits = match (subject, identity) {
                 (
                     SendSubject::Game { shortname },
-                    AssetIdentity::Unit { game, .. } | AssetIdentity::Faction { game, .. },
+                    AssetIdentity::Unit { game, .. }
+                    | AssetIdentity::Faction { game, .. }
+                    | AssetIdentity::Icon { game, .. },
                 ) => game.eq_ignore_ascii_case(shortname),
                 (
                     SendSubject::Map { map_name },
@@ -237,7 +239,9 @@ impl AssetUploadConsent {
             };
             if !fits {
                 let other = match identity {
-                    AssetIdentity::Unit { game, .. } | AssetIdentity::Faction { game, .. } => game,
+                    AssetIdentity::Unit { game, .. }
+                    | AssetIdentity::Faction { game, .. }
+                    | AssetIdentity::Icon { game, .. } => game,
                     AssetIdentity::Map { map_name, .. } => map_name,
                 };
                 return Err(subject.refuse(other));
