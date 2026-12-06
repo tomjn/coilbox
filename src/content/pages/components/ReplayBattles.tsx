@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDown, Crosshair, Loader2 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import {
   Collapsible,
@@ -214,9 +214,10 @@ function BattleRow({
           <Button
             type="button"
             variant="ghost"
-            className="h-auto px-1 py-0.5 -mx-1 text-sm font-medium underline underline-offset-4"
+            className="h-auto cursor-pointer gap-1.5 px-1 py-0.5 -mx-1 text-sm font-medium underline underline-offset-4"
             onClick={onChoose}
           >
+            <Crosshair className="size-3.5" aria-hidden />
             {t`Battle ${number} at ${at}`}
           </Button>
         </h3>

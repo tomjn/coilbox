@@ -4,11 +4,7 @@ import { Button } from "@picoframe/frame";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDuration, formatNumber } from "@/lib/format";
 import { isProfileHidden } from "../../../profile/hidden";
-import type {
-  DemoInfo,
-  ReplayTrackHeader,
-  UnitDatasetEntry,
-} from "../../bindings";
+import type { DemoInfo, ReplayTrackHeader } from "../../bindings";
 import { useUnitsyncUnitBuildpics } from "../../config";
 import type {
   ReplayTrackHandle,
@@ -20,7 +16,7 @@ import { TARGET_KIND } from "../../replayTrack/trackWindow";
 import { deathOf, killsBy } from "../../replayUnitKills";
 import { useMatchFrameValue } from "../../useMatchClock";
 import { useMatchStatsFile } from "../../useMatchStatsFile";
-import { useReplayUnits } from "../../useReplayUnits";
+import { useUnitNames } from "../../useUnitNames";
 import { useTrackVersion } from "./ReplayBoxCount";
 import { UnitIcon } from "./UnitIcon";
 
@@ -156,12 +152,7 @@ export function SelectedUnitCard({
   if (read !== undefined) last.current = read;
   const detail = read === undefined ? last.current : read;
 
-  const units = useReplayUnits(info, true, "events");
-  const byKey = useMemo(() => {
-    const out = new Map<string, UnitDatasetEntry>();
-    for (const u of units.units ?? []) out.set(u.name.toLowerCase(), u);
-    return out;
-  }, [units.units]);
+  const { units, byKey, nameOf } = useUnitNames(info);
   const defName = header.unitDefs[chosen.def] ?? "";
   const entry = byKey.get(defName.toLowerCase());
   const pics = useUnitsyncUnitBuildpics(
@@ -172,8 +163,6 @@ export function SelectedUnitCard({
   );
   const noPictures =
     units.source !== null && units.picturesArchive === undefined;
-  const nameOf = (name: string) =>
-    byKey.get(name.toLowerCase())?.fullName || name || t`unknown unit`;
 
   const died = life !== null && life.last < header.lastFrame;
   const gone = died && life !== null && frame > life.last;

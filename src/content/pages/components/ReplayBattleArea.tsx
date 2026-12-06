@@ -67,14 +67,25 @@ function Outline({
       data-battle-area={span.index}
       role="img"
       aria-label={t`Area of battle ${number}`}
-      // A dark line under a pink one, so it shows on any minimap.
-      className="pointer-events-none absolute rounded-sm border-2 border-pink-400 shadow-[0_0_0_1px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(0,0,0,0.8)]"
+      // A dark line under a pink one, so it shows on any minimap, and a faint
+      // fill so the units inside stay clear.
+      className="pointer-events-none absolute rounded-sm border-2 border-pink-400 bg-pink-400/10 shadow-[0_0_0_1px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(0,0,0,0.8)]"
       style={{
         left: `${(box.minX / worldWidth) * 100}%`,
         top: `${(box.minZ / worldHeight) * 100}%`,
         width: `${((box.maxX - box.minX) / worldWidth) * 100}%`,
         height: `${((box.maxZ - box.minZ) / worldHeight) * 100}%`,
       }}
-    />
+    >
+      {/* The layer is laid out at the zoom, not scaled, so the label keeps
+          its size on screen. */}
+      <span
+        data-battle-label
+        aria-hidden
+        className="absolute left-0 top-0 m-0.5 whitespace-nowrap rounded bg-pink-400 px-1 text-[10px] font-bold leading-tight text-black shadow"
+      >
+        {t`Battle ${number}`}
+      </span>
+    </div>
   );
 }

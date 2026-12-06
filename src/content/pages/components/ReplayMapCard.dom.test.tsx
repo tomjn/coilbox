@@ -117,6 +117,8 @@ let HEIGHTMAP: { width: number; height: number } | null = {
   width: 513,
   height: 385,
 };
+/** The installed game's units, when a test gives it some. */
+let UNIT_DATASET: { units: { name: string; fullName: string }[] } | null = null;
 vi.mock("../../config", () => ({
   useUnitsyncMinimap: () => ({ url: MINIMAP, loading: false }),
   useUnitsyncHeightmap: () => ({
@@ -135,7 +137,10 @@ vi.mock("../../config", () => ({
     selected: { enginePath: "/engine", rootPath: "/data" },
   }),
   useUnitsyncScan: () => ({ data: { games: GAMES }, loading: false }),
-  useUnitsyncUnitDataset: () => ({ dataset: null, status: "idle" }),
+  useUnitsyncUnitDataset: () =>
+    UNIT_DATASET
+      ? { dataset: UNIT_DATASET, status: "ready" }
+      : { dataset: null, status: "idle" },
   useUnitsyncUnitBuildpics: () => ({ units: {}, errors: [] }),
 }));
 vi.mock("@picoframe/frame", async (orig) => ({
@@ -1236,6 +1241,30 @@ describe("the box (#5643)", () => {
     expect(panel.textContent).toContain("armpw");
     // The drag chose no unit.
     expect(screen.getByTestId("recorded-unit-name").textContent).toBe("");
+  });
+
+  it("names the units in it as the unit card does, from the game's unit list (#5730)", async () => {
+    UNIT_DATASET = { units: [{ name: "armpw", fullName: "Pawn" }] };
+    resetKeptUnitListsForTests();
+    GAMES = [
+      {
+        name: "Some Game 1.0",
+        primaryArchive: { name: "some.sdz" },
+        dependencyArchives: [],
+        info: { shortname: "SG" },
+      } as unknown as GameItem,
+    ];
+    try {
+      await show();
+      await press("PageUp", 3);
+      drag([300, 200], [450, 300], true);
+      await settle();
+      const panel = screen.getByRole("region", { name: "Units in the box" });
+      await vi.waitFor(() => expect(panel.textContent).toContain("Pawn"));
+      expect(panel.textContent).not.toContain("armpw");
+    } finally {
+      UNIT_DATASET = null;
+    }
   });
 
   it("is not drawn by a plain drag, which pans", async () => {

@@ -47,6 +47,7 @@ vi.mock("../../config", () => ({ useUnitsyncUnitBuildpics: () => null }));
 
 const { ReplayBattles } = await import("./ReplayBattles");
 const { BattlesLanePlot } = await import("./ReplayBattlesLane");
+const { BattleArea } = await import("./ReplayBattleArea");
 const { ReplayBattlesProvider, useReplayBattles } = await import(
   "../../useReplayBattles"
 );
@@ -108,6 +109,7 @@ async function mount() {
           <Probe />
           <ReplayBattles info={match} />
           <Lane />
+          <BattleArea worldWidth={8192} worldHeight={8192} />
         </ReplayBattlesProvider>
       </MatchClockProvider>
     </MemoryRouter>,
@@ -152,6 +154,26 @@ describe("ReplayBattles", () => {
         .querySelector('li[data-battle="1"]')
         ?.getAttribute("aria-current"),
     ).toBe("true");
+  });
+
+  it("labels the map's outline with the battle's number on the tab", async () => {
+    STATS = battlesFile();
+    await mount();
+    for (const index of [0, 1]) {
+      const row = document.querySelector(
+        `li[data-battle="${index}"]`,
+      ) as HTMLElement;
+      const choose = within(row).getByRole("button", { name: /^Battle/ });
+      const title = choose.textContent ?? "";
+      act(() => {
+        fireEvent.click(choose);
+      });
+      const outline = document.querySelector("[data-battle-area]");
+      expect(outline?.getAttribute("data-battle-area")).toBe(String(index));
+      const label = outline?.querySelector("[data-battle-label]")?.textContent;
+      expect(label).toBe(`Battle ${index + 1}`);
+      expect(title.startsWith(`${label} at`)).toBe(true);
+    }
   });
 
   it("opens a battle's units by type with what each side brought and lost", async () => {
