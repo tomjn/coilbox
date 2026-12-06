@@ -70,9 +70,9 @@ const KNOWN_GAME_ARCHIVE: &str = "SplinterFaction_0.2.08.sdz";
 const KNOWN_GAME_VERSION: &str = "SplinterFaction 0.2.08";
 const KNOWN_MAP_ARCHIVE: &str = "Tumult.sd7";
 const KNOWN_MAP_NAME: &str = "Tumult";
-/// The two units the fixture creates. Splinter Faction spawns no commander in
+/// The four units the fixture creates. Splinter Faction spawns no commander in
 /// the first 900 frames, while its players choose a faction.
-const KNOWN_UNITS: usize = 2;
+const KNOWN_UNITS: usize = 4;
 const KNOWN_UNITS_DESTROYED: usize = 1;
 const KNOWN_FEATURES: usize = 30;
 /// The fixture ends the match at frame 360, and the recorder's last frame is
@@ -83,7 +83,7 @@ const KNOWN_LAST_FRAME: u32 = 360;
 const KNOWN_TEAM_RESOURCE_ROWS: usize = 15;
 const KNOWN_TEAM_ECONOMY_ROWS: usize = 8;
 /// The samples of the dump that thinning measures against the track.
-const KNOWN_SAMPLES_CHECKED: u64 = 214;
+const KNOWN_SAMPLES_CHECKED: u64 = 448;
 /// The frames at which the track is compared with the engine's own report of
 /// where the fixture's moving unit was: at its start, on the move, nearly
 /// there and stopped.
@@ -93,28 +93,40 @@ const POSITION_FRAMES: [u32; 4] = [30, 90, 150, 270];
 /// the unitsync worker's `--unit-dataset` reads from the game's files, so they
 /// do not come from the recorder they check.
 const KNOWN_UNIT_TYPE: (&str, f32, f32, f32) = ("fedak", 68.0, 204.0, 400.0);
-/// The unit types in the run's match stats file: both of the fixture's units
-/// are the one type.
-const KNOWN_STATS_UNIT_TYPES: usize = 1;
+/// The unit types in the run's match stats file: the two units that move and
+/// die are one type, and the shield generator and the air scout one each.
+const KNOWN_STATS_UNIT_TYPES: usize = 3;
 /// The units the track has as ever cloaked, stunned and carried: the fixture
 /// puts its second unit in each state in turn.
 const KNOWN_UNITS_CLOAKED: usize = 1;
 const KNOWN_UNITS_STUNNED: usize = 1;
 const KNOWN_UNITS_CARRIED: usize = 1;
+/// The units the track has with a shield below full at some frame, and with
+/// a stockpile above zero: the fixture's shield generator, whose charge it
+/// sets to half, and its air scout (`airscoutxl`), whose stockpile it gives one shot.
+const KNOWN_UNITS_SHIELD_BELOW_FULL: usize = 1;
+const KNOWN_UNITS_STOCKPILED: usize = 1;
+/// The fixture's shield's lowest charge, as a fraction of full power, and the
+/// most shots the stockpile holds. The shield regenerates from half, so the
+/// track's lowest is half or a little above.
+const KNOWN_SHIELD_LOWEST: f64 = 0.5;
+const KNOWN_STOCKPILE_MOST: u16 = 1;
 
 /// Records a scripted Splinter Faction match with the real rewind recorder
 /// and checks the dump, the track thinned from it, and the same replay put
 /// through the analysis queue.
 ///
 /// 1. Plays the fixture in `lua/rewind-recorder/tests/headless/`: one moving
-///    unit, a second one cloaked, stunned, carried and then destroyed, and the
-///    match ended at frame 360. The engine records a replay.
+///    unit, a second one cloaked, stunned, carried and then destroyed, a
+///    shield generator at half charge, an air scout with one stockpiled shot,
+///    and the match ended at frame 360. The engine records a replay.
 /// 2. Plays the replay under the analysis game with the recorder in it, the
 ///    route the app takes.
 /// 3. Counts what the dump holds with `dump_summary.lua`, thins it into a
 ///    track and reads the track back, against the values above.
 /// 4. Checks the moving unit's position in the track against the engine's own
-///    report, and the cloaked, stunned and carried unit (issue #5627).
+///    report, and the cloaked, stunned and carried unit (issue #5627), the
+///    shield and the stockpile (issue #5676).
 /// 5. Checks one unit type's cost and range in the track, and that the match
 ///    stats file from the track's unit types is the one from the log's
 ///    `unit_def` lines (issue #5634).
@@ -172,6 +184,16 @@ fn the_rewind_recorder_records_its_fixture_match() {
         claim(
             "the fixture carried a unit",
             played.said("FIXTURE carried "),
+            1,
+        ),
+        claim(
+            "the fixture lowered a shield",
+            played.said("FIXTURE shield "),
+            1,
+        ),
+        claim(
+            "the fixture filled a stockpile",
+            played.said("FIXTURE stockpile "),
             1,
         ),
     ]);
@@ -232,8 +254,11 @@ fn the_rewind_recorder_records_its_fixture_match() {
                 let mut reader = open();
                 let header = reader.header().clone();
                 let mut serials = BTreeSet::new();
-                // Cloaked, stunned and carried.
-                let mut states: [BTreeSet<u32>; 3] = Default::default();
+                // Cloaked, stunned, carried, a shield below full and a
+                // stockpile above zero.
+                let mut states: [BTreeSet<u32>; 5] = Default::default();
+                let mut shield_lowest = f64::INFINITY;
+                let mut stockpile_most = 0;
                 for k in 0..header.window_count as usize {
                     for u in reader.window(k).unwrap().units {
                         serials.insert(u.unit.serial);
@@ -242,7 +267,14 @@ fn the_rewind_recorder_records_its_fixture_match() {
                                 key.flags & status_flag::CLOAKED != 0,
                                 key.flags & status_flag::STUNNED != 0,
                                 key.flags & status_flag::CARRIED != 0,
+                                key.shield != 0 && key.shield < u16::MAX,
+                                key.stockpile > 0,
                             ];
+                            if key.shield != 0 {
+                                shield_lowest =
+                                    shield_lowest.min(f64::from(key.shield) / f64::from(u16::MAX));
+                            }
+                            stockpile_most = stockpile_most.max(key.stockpile);
                             for (set, found) in states.iter_mut().zip(found) {
                                 if found {
                                     set.insert(u.unit.serial);
@@ -251,7 +283,8 @@ fn the_rewind_recorder_records_its_fixture_match() {
                         }
                     }
                 }
-                let [cloaked, stunned, carried] = states.map(|s| s.len());
+                let [cloaked, stunned, carried, shield_below_full, stockpiled] =
+                    states.map(|s| s.len());
                 eprintln!(
                     "  the furthest sample is {} elmos from the track, tolerance {}",
                     report.worst_error(),
@@ -277,6 +310,27 @@ fn the_rewind_recorder_records_its_fixture_match() {
                     claim("units cloaked in the track", cloaked, KNOWN_UNITS_CLOAKED),
                     claim("units stunned in the track", stunned, KNOWN_UNITS_STUNNED),
                     claim("units carried in the track", carried, KNOWN_UNITS_CARRIED),
+                    claim(
+                        "units with a shield below full in the track",
+                        shield_below_full,
+                        KNOWN_UNITS_SHIELD_BELOW_FULL,
+                    ),
+                    claim(
+                        "units with a stockpile in the track",
+                        stockpiled,
+                        KNOWN_UNITS_STOCKPILED,
+                    ),
+                    // Two decimal places, as the charge is rounded to a u16.
+                    claim(
+                        "the shield's lowest charge in the track",
+                        format!("{:.2}", shield_lowest),
+                        format!("{KNOWN_SHIELD_LOWEST:.2}"),
+                    ),
+                    claim(
+                        "the most shots a stockpile holds in the track",
+                        stockpile_most,
+                        KNOWN_STOCKPILE_MOST,
+                    ),
                     claim(
                         "the furthest sample is within the tolerance",
                         report.worst_error() <= f64::from(options.tolerance),

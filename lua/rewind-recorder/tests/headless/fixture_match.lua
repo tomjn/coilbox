@@ -5,7 +5,9 @@
 -- it creates one unit of its own at a fixed place, orders it to a fixed place,
 -- destroys a second one of its own, and ends the match at a fixed frame. Before
 -- the second one is destroyed it is cloaked, then stunned, then carried by the
--- first, one after another (issue #5627). Every
+-- first, one after another (issue #5627). It also creates a shield generator,
+-- whose charge it lowers to half, and an air scout, whose stockpile it gives
+-- one shot (issue #5676). Every
 -- number the script asserts about the first unit comes from the engine's own
 -- report in this file, and none from the track under test.
 --
@@ -29,6 +31,14 @@ local TEAM = 0
 local VICTIM_TEAM = 1
 -- How far south of the moving unit the other team's unit starts, in elmos.
 local VICTIM_OFFSET = 160
+-- A unit with a shield and a unit whose weapon stockpiles. They are the other
+-- team's, because the check of the moving unit's position takes the first of
+-- team 0's units in the track.
+local SHIELD_UNIT = "smallshieldgenerator"
+local STOCKPILE_UNIT = "airscoutxl"
+-- How far west of the centre they stand, in elmos, clear of the moving unit's
+-- path east and outside the shield's 250 elmo radius from it.
+local WEST = 320
 -- Frames. The order is given long after every start gadget has finished, and
 -- the unit has stopped moving well before the match ends.
 local CREATE_FRAME = 10
@@ -40,13 +50,17 @@ local DESTROY_FRAME = 300
 local CLOAK_FRAME, DECLOAK_FRAME = 60, 120
 local STUN_FRAME, UNSTUN_FRAME = 150, 200
 local CARRY_FRAME, DROP_FRAME = 275, 295
+-- When the shield's charge is lowered and the stockpile filled.
+local SHIELD_FRAME, STOCKPILE_FRAME = 60, 60
+-- The shield's charge after it is lowered, as a fraction of its full power.
+local SHIELD_FRACTION = 0.5
 local END_FRAME = 360
 local REPORT_EVERY = 30
 -- How far east of the map's centre the unit is sent, in elmos.
 local DISTANCE = 320
 
 if gadgetHandler:IsSyncedCode() then
-	local unitID, victimID
+	local unitID, victimID, shieldID, stockpileID
 	local start = {}
 
 	function gadget:GameFrame(frame)
@@ -63,6 +77,9 @@ if gadgetHandler:IsSyncedCode() then
 			Spring.GiveOrderToUnit(unitID, CMD.FIRE_STATE, { 0 }, 0)
 			Spring.GiveOrderToUnit(victimID, CMD.FIRE_STATE, { 0 }, 0)
 			Spring.Echo(string.format("FIXTURE created %s as %s and %s", UNIT, tostring(unitID), tostring(victimID)))
+			shieldID = Spring.CreateUnit(SHIELD_UNIT, start.x - WEST, start.y, start.z, "east", VICTIM_TEAM)
+			stockpileID = Spring.CreateUnit(STOCKPILE_UNIT, start.x - WEST, start.y, start.z + VICTIM_OFFSET, "east", VICTIM_TEAM)
+			Spring.GiveOrderToUnit(stockpileID, CMD.FIRE_STATE, { 0 }, 0)
 		elseif frame == ORDER_FRAME and unitID then
 			Spring.GiveOrderToUnit(unitID, CMD.MOVE, { start.x + DISTANCE, start.y, start.z }, 0)
 		end
@@ -93,6 +110,24 @@ if gadgetHandler:IsSyncedCode() then
 				Spring.Echo("FIXTURE carried " .. tostring(victimID) .. " at frame " .. frame)
 			elseif frame == DROP_FRAME then
 				Spring.UnitDetach(victimID)
+			end
+		end
+
+		if frame == SHIELD_FRAME and shieldID then
+			-- Sets the charge as a hit would leave it. The shield then
+			-- regenerates 25 power a second towards its full 1200, so it is
+			-- still below full when the match ends.
+			local power = WeaponDefs[UnitDefs[Spring.GetUnitDefID(shieldID)].shieldWeaponDef].shieldPower
+			Spring.SetUnitShieldState(shieldID, true, power * SHIELD_FRACTION)
+			local _, charge = Spring.GetUnitShieldState(shieldID)
+			Spring.Echo(string.format("FIXTURE shield %s at %.1f of %.1f at frame %d", tostring(shieldID), charge, power, frame))
+		end
+		if frame == STOCKPILE_FRAME and stockpileID then
+			Spring.SetUnitStockpile(stockpileID, 1)
+			-- Nothing when the unit has no weapon that stockpiles.
+			local shots = Spring.GetUnitStockpile(stockpileID)
+			if shots then
+				Spring.Echo(string.format("FIXTURE stockpile %s holds %d at frame %d", tostring(stockpileID), shots, frame))
 			end
 		end
 
