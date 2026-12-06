@@ -191,7 +191,7 @@ function mount(url = "/") {
 }
 
 const row = (name: string) =>
-  document.querySelector<HTMLElement>(`[data-row="${name}"]`);
+  document.querySelector<HTMLElement>(`[data-bar="${name}"]`);
 const sharesOf = (name: string) =>
   [...(row(name)?.querySelectorAll("[data-share]") ?? [])].map(
     (s) => s.textContent,

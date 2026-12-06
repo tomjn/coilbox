@@ -160,7 +160,7 @@ export function ReplaySideBars({
       <h2 className="text-sm font-medium">{t`Sides at ${time}`}</h2>
       <div className="flex flex-col gap-3 rounded-lg border border-border/50 bg-card p-3">
         {shown.map(({ row, values, total, parts }) => (
-          <div key={row} data-row={row} className="flex flex-col gap-1">
+          <div key={row} data-bar={row} className="flex flex-col gap-1">
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span>{labels[row]}</span>
               <span data-total className="tabular-nums">
