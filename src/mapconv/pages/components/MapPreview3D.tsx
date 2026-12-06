@@ -326,6 +326,7 @@ export function MapPreview3D({
   autoSpin,
   interactive = true,
   chrome = true,
+  mapTools = true,
   framed = true,
   showSky = true,
   showClouds = true,
@@ -390,6 +391,10 @@ export function MapPreview3D({
   /** Render the surrounding UI chrome (fullscreen button, Water/Wireframe panel,
    * caption). Default true; false for the embedded mission slots. */
   chrome?: boolean;
+  /** Show the map tools' controls, the Water and Wireframe panel and the height
+   * note, inside the chrome. Default true. False for the replay's 3D mode,
+   * where a player watching a match has no use for them (issue #5739). */
+  mapTools?: boolean;
   /** Render the default bordered/aspect container. When false the canvas fills its
    * parent (no border/rounded/aspect). Default true. */
   framed?: boolean;
@@ -1482,25 +1487,27 @@ uniform vec2 wPlane;`,
 
       {chrome && stage && (
         <>
-          <div className="absolute right-2 top-2 flex flex-col gap-1.5 rounded-md border border-border bg-card/80 px-2.5 py-2 text-xs backdrop-blur">
-            {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association) */}
-            <label className="flex items-center gap-2">
-              <Checkbox
-                checked={water}
-                onCheckedChange={(v) => setWater(v === true)}
-              />
-              <Trans>Water</Trans>
-            </label>
-            {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association) */}
-            <label className="flex items-center gap-2">
-              <Checkbox
-                checked={wireframe}
-                onCheckedChange={(v) => setWireframe(v === true)}
-              />
-              <Trans>Wireframe</Trans>
-            </label>
-          </div>
-          {reliefOn && (
+          {mapTools && (
+            <div className="absolute right-2 top-2 flex flex-col gap-1.5 rounded-md border border-border bg-card/80 px-2.5 py-2 text-xs backdrop-blur">
+              {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association) */}
+              <label className="flex items-center gap-2">
+                <Checkbox
+                  checked={water}
+                  onCheckedChange={(v) => setWater(v === true)}
+                />
+                <Trans>Water</Trans>
+              </label>
+              {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association) */}
+              <label className="flex items-center gap-2">
+                <Checkbox
+                  checked={wireframe}
+                  onCheckedChange={(v) => setWireframe(v === true)}
+                />
+                <Trans>Wireframe</Trans>
+              </label>
+            </div>
+          )}
+          {mapTools && reliefOn && (
             <p className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 rounded bg-card/70 px-2 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur">
               <Box size={12} />{" "}
               <Trans>
