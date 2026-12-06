@@ -29,7 +29,8 @@ import {
   useStoredAnalyses,
 } from "../replayAnalysis";
 import { otherGameVersion } from "../replayAnalysisOffer";
-import { DOCK_MAX_HEIGHT } from "../replayDockRows";
+import { useDockFolded } from "../replayDockFold";
+import { DOCK_FOLDED_HEIGHT, DOCK_MAX_HEIGHT } from "../replayDockRows";
 import { replayDependencyBlock } from "../replayEngine";
 import { provenanceLink } from "../replayProvenanceLink";
 import { teamResultLabel } from "../replaySideLabel";
@@ -187,6 +188,9 @@ export default function ReplayDetailPage() {
     window.addEventListener(SHOW_ANALYSIS_EVENT, show);
     return () => window.removeEventListener(SHOW_ANALYSIS_EVENT, show);
   }, [tab, setTab]);
+
+  // A folded dock gives the room its lanes took to the map above it (#5720).
+  const [dockFolded] = useDockFolded();
 
   // Remount the preview after a successful map download so it refetches.
   const [previewNonce, setPreviewNonce] = useState(0);
@@ -519,7 +523,11 @@ export default function ReplayDetailPage() {
               <div
                 className="flex flex-col gap-4 p-4 [--replay-dock-reserve:var(--replay-dock-max)] xl:grid xl:min-h-64 xl:flex-1 xl:grid-cols-2 xl:grid-rows-[minmax(0,1fr)] xl:[--replay-dock-reserve:0px]"
                 style={
-                  { "--replay-dock-max": DOCK_MAX_HEIGHT } as CSSProperties
+                  {
+                    "--replay-dock-max": dockFolded
+                      ? DOCK_FOLDED_HEIGHT
+                      : DOCK_MAX_HEIGHT,
+                  } as CSSProperties
                 }
               >
                 {/* A size container when the column has a height of its own,

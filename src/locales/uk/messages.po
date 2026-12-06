@@ -24641,6 +24641,10 @@ msgstr "Туман війни"
 msgid "Fold the extra lanes"
 msgstr "Згорнути зайві доріжки"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Fold the timeline"
+msgstr ""
+
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Folder"
@@ -38251,6 +38255,10 @@ msgstr "Відкрити сценарій"
 #, fuzzy
 msgid "Open the Script tab"
 msgstr "Відкрити вкладку «Скрипт»"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Open the timeline"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy

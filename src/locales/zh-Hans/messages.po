@@ -24641,6 +24641,10 @@ msgstr "战争迷雾"
 msgid "Fold the extra lanes"
 msgstr "折叠多余的通道"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Fold the timeline"
+msgstr ""
+
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Folder"
@@ -38251,6 +38255,10 @@ msgstr "打开场景"
 #, fuzzy
 msgid "Open the Script tab"
 msgstr "打开脚本标签页"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Open the timeline"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy

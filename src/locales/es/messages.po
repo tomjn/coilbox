@@ -24641,6 +24641,10 @@ msgstr "Niebla de guerra"
 msgid "Fold the extra lanes"
 msgstr "Plegar los carriles adicionales"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Fold the timeline"
+msgstr ""
+
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Folder"
@@ -38251,6 +38255,10 @@ msgstr "Abrir el escenario"
 #, fuzzy
 msgid "Open the Script tab"
 msgstr "Abrir la pestaña Script"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Open the timeline"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy

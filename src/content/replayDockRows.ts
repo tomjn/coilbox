@@ -61,6 +61,12 @@ export const DOCK_ROW_PX = {
   heat: 32,
 } as const satisfies Record<string, number>;
 
+/** The height of the dock folded down to its transport row and scrubber
+ *  (#5720), as a CSS length. It has no lanes and no axis. */
+export const DOCK_FOLDED_HEIGHT = `${
+  DOCK_ROW_PX.frame + DOCK_ROW_PX.transport + DOCK_ROW_PX.scrubber
+}px`;
+
 /** The height of the dock with these lanes. */
 export function dockHeight(lanes: readonly DockLane[]): number {
   const { frame, transport, scrubber, axis } = DOCK_ROW_PX;

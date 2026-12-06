@@ -44,6 +44,7 @@ import {
   resetReplayAnalysisForTests,
   seedReplayAnalysisForTests,
 } from "../../replayAnalysis";
+import { resetDockFoldedForTests } from "../../replayDockFold";
 import type { ReplayWatch } from "../../replayEngine";
 import { resetReplayEventReadsForTests } from "../../replayEventRead";
 import { BLAST_FILL, FAINT_UNITS } from "../../replayMapView/paint";
@@ -1656,6 +1657,53 @@ describe("the lanes of the dock", () => {
     expect(clockFrame()).toBe(100);
     key(view(), "[");
     expect(clockFrame()).toBe(30);
+  });
+
+  describe("folding the dock (#5720)", () => {
+    const clear = () => {
+      localStorage.removeItem("coilbox.replayMap.dockFolded");
+      resetDockFoldedForTests();
+    };
+    beforeEach(clear);
+    afterEach(clear);
+    const LANE_NAMES = ["Kills", "Chat", "Players", "Heat window"];
+
+    it("hides every lane and keeps the scrubber, and is kept after a reload", async () => {
+      analysed();
+      LOGGED = kills([30, 100]);
+      await show();
+      for (const name of LANE_NAMES) lane(name);
+
+      const fold = screen.getByRole("button", { name: "Fold the timeline" });
+      expect(fold.getAttribute("aria-expanded")).toBe("true");
+      fireEvent.click(fold);
+      for (const name of LANE_NAMES) {
+        expect(screen.queryByRole("group", { name })).toBeNull();
+      }
+      expect(screen.queryByTestId("timeline-axis")).toBeNull();
+      screen.getByRole("slider", { name: "Time in the match" });
+      screen.getByTestId("match-clock");
+      screen.getByRole("button", { name: "Play" });
+      expect(localStorage.getItem("coilbox.replayMap.dockFolded")).toBe("on");
+
+      // Folded, the keys still step through the marks the lanes held.
+      key(view(), "]");
+      expect(clockFrame()).toBe(30);
+      key(view(), "]");
+      expect(clockFrame()).toBe(100);
+
+      // A reload of the page opens it folded.
+      cleanup();
+      resetDockFoldedForTests();
+      await show();
+      expect(screen.queryByRole("group", { name: "Kills" })).toBeNull();
+      const open = screen.getByRole("button", { name: "Open the timeline" });
+      expect(open.getAttribute("aria-expanded")).toBe("false");
+      fireEvent.click(open);
+      for (const name of LANE_NAMES) lane(name);
+      screen.getByTestId("timeline-axis");
+      expect(localStorage.getItem("coilbox.replayMap.dockFolded")).toBe("off");
+    });
   });
 
   describe("team emphasis on the chat lane", () => {

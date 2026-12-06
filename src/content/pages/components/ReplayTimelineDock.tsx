@@ -5,6 +5,8 @@ import { Button } from "@picoframe/frame";
 import {
   ChevronsDown,
   ChevronsUp,
+  PanelBottomClose,
+  PanelBottomOpen,
   Pause,
   Play,
   Rewind,
@@ -37,6 +39,7 @@ import { isProfileHidden } from "../../../profile/hidden";
 import type { DemoInfo } from "../../bindings";
 import { formatPoints, keyMoments } from "../../replayAdvantage";
 import type { BattleSpan } from "../../replayBattles";
+import { useDockFolded } from "../../replayDockFold";
 import {
   DOCK_MAX_HEIGHT,
   type DockLane,
@@ -681,6 +684,9 @@ export function ReplayTimelineDock({
   // transport row opens them again inside the same cap, scrolling.
   const windowHeight = useWindowHeight();
   const [opened, setOpened] = useState(false);
+  // Folded by its own button, the dock keeps only the transport row and the
+  // scrubber (#5720). The keys still step through every lane's marks.
+  const [dockFolded, setDockFolded] = useDockFolded();
   const present = useMemo<DockLane[]>(
     () => [
       "kills",
@@ -695,8 +701,9 @@ export function ReplayTimelineDock({
     [battlesPresent, momentsPresent, stallsPresent, metricLane, heatPresent],
   );
   const fitting = fittingLanes(windowHeight, present);
-  const folded = fitting.length < present.length;
-  const shows = (lane: DockLane) => opened || fitting.includes(lane);
+  const folded = !dockFolded && fitting.length < present.length;
+  const shows = (lane: DockLane) =>
+    !dockFolded && (opened || fitting.includes(lane));
   const heatShown = heatPresent && shows("heat");
   const metricShown = metricLane !== null && shows("metric");
   const battlesShown = battlesPresent && shows("battles");
@@ -827,6 +834,27 @@ export function ReplayTimelineDock({
               </Button>
             </Tip>
           )}
+          <Tip
+            label={dockFolded ? tr`Open the timeline` : tr`Fold the timeline`}
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-7"
+              aria-label={
+                dockFolded ? tr`Open the timeline` : tr`Fold the timeline`
+              }
+              aria-expanded={!dockFolded}
+              onClick={() => setDockFolded(!dockFolded)}
+            >
+              {dockFolded ? (
+                <PanelBottomOpen className="size-4" />
+              ) : (
+                <PanelBottomClose className="size-4" />
+              )}
+            </Button>
+          </Tip>
           <OpenInEngineButton
             replayPath={replayPath}
             engineVersion={info.engineVersion}
@@ -1007,22 +1035,24 @@ export function ReplayTimelineDock({
               )}
               <Playhead range={range} />
             </div>
-            <div
-              data-testid="timeline-axis"
-              className="relative h-4 border-t border-border/60 text-muted-foreground"
-            >
-              {ticks.map((tick) => (
-                <span
-                  key={tick}
-                  className="absolute top-0.5 -translate-x-1/2 text-xs leading-3 tabular-nums first:translate-x-0"
-                  style={{
-                    left: `${totalSec > 0 ? (tick / totalSec) * 100 : 0}%`,
-                  }}
-                >
-                  {formatDuration(tick)}
-                </span>
-              ))}
-            </div>
+            {!dockFolded && (
+              <div
+                data-testid="timeline-axis"
+                className="relative h-4 border-t border-border/60 text-muted-foreground"
+              >
+                {ticks.map((tick) => (
+                  <span
+                    key={tick}
+                    className="absolute top-0.5 -translate-x-1/2 text-xs leading-3 tabular-nums first:translate-x-0"
+                    style={{
+                      left: `${totalSec > 0 ? (tick / totalSec) * 100 : 0}%`,
+                    }}
+                  >
+                    {formatDuration(tick)}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
