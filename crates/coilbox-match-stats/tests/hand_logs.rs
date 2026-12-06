@@ -547,7 +547,7 @@ fn the_file_reads_back_as_it_was_written() {
             .unwrap(),
     )
     .unwrap();
-    assert_eq!(json["statsVersion"], 7);
+    assert_eq!(json["statsVersion"], 8);
     assert_eq!(json["advantageRules"]["stretch"], 1800);
     assert!(json["advantage"]["metalIncome"].is_array());
     assert!(json["keyMoments"]["swing"].is_array());
@@ -561,10 +561,11 @@ fn the_file_reads_back_as_it_was_written() {
     assert_eq!(json["value"]["classes"][2], "offence");
     assert_eq!(json["matchups"]["killedEnergy"], serde_json::json!([1000]));
     // A log with no damage stretches has no battles, and one with no
-    // `unit_type_damage` line has no damage in its matchups.
+    // `unit_type_damage` line has no damage in its matchups. A track that
+    // lists no teams says nothing of sides, so there are no awards.
     assert_eq!(
         json["missing"],
-        serde_json::json!(["battles", "matchups.damage"])
+        serde_json::json!(["battles", "matchups.damage", "awards"])
     );
 }
 

@@ -112,6 +112,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(m) = &stats.matchups {
         println!("matchup rows   {}", m.team.len());
     }
+    if let Some(a) = &stats.awards {
+        println!("award rows     {}", a.award.len());
+    }
     println!("missing        {:?}", stats.missing);
     println!("json bytes     {}", json.len());
     println!("gzip bytes     {}", file.len());
