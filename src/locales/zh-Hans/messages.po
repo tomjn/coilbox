@@ -16677,6 +16677,10 @@ msgstr "点击地图将 {askedLabel} 的 {askedParam} 放在那里"
 msgid "Click the map to put this base's origin there, buildings and all"
 msgstr "点击地图将此基地的原点连同所有建筑放在那里"
 
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Click the map, then scroll to zoom in where the pointer is. A pinch zooms too. Drag to move about, and double click to see the whole map again."
+msgstr ""
+
 #: src/lego/pages/components/AnchorList.tsx
 #, fuzzy
 msgid "Click the model"
@@ -31147,6 +31151,10 @@ msgstr "地图未安装：<0>{missingName}</0>"
 #, fuzzy
 msgid "Map not installed. Click to download."
 msgstr "地图未安装。点击下载。"
+
+#: src/content/pages/components/ReplayMapHeat.tsx
+msgid "Map of {mapName}"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -46659,6 +46667,10 @@ msgstr "显示时间轴"
 msgid "Show the top, front and side views beside the perspective view, or go back to one view"
 msgstr "在透视视图旁显示顶视、前视和侧视视图，或返回单一视图"
 
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Show the whole map"
+msgstr ""
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Show this sheet"
@@ -58892,6 +58904,10 @@ msgstr "地面变化的方向"
 msgid "Which weapon fields to show"
 msgstr "要显示的武器字段"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "While focus is in the map, + and - zoom rather than change the speed."
+msgstr ""
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "While placing a part or module, join by its next face"
@@ -60482,3 +60498,11 @@ msgstr "区域"
 #, fuzzy
 msgid "Zoom"
 msgstr "缩放"
+
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Zoom in"
+msgstr ""
+
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Zoom out"
+msgstr ""

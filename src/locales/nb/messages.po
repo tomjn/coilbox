@@ -16680,6 +16680,10 @@ msgstr "Klikk på kartet for å sette {askedParam} for {askedLabel} der"
 msgid "Click the map to put this base's origin there, buildings and all"
 msgstr "Klikk på kartet for å sette origo for denne basen der, med alle bygningene"
 
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Click the map, then scroll to zoom in where the pointer is. A pinch zooms too. Drag to move about, and double click to see the whole map again."
+msgstr ""
+
 #: src/lego/pages/components/AnchorList.tsx
 #, fuzzy
 msgid "Click the model"
@@ -31158,6 +31162,10 @@ msgstr "Kartet er ikke installert: <0>{missingName}</0>"
 #, fuzzy
 msgid "Map not installed. Click to download."
 msgstr "Kartet er ikke installert. Klikk for å laste ned."
+
+#: src/content/pages/components/ReplayMapHeat.tsx
+msgid "Map of {mapName}"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -46682,6 +46690,10 @@ msgstr "Vis tidslinjen"
 msgid "Show the top, front and side views beside the perspective view, or go back to one view"
 msgstr "Vis visningene ovenfra, forfra og fra siden ved siden av perspektivvisningen, eller gå tilbake til én visning"
 
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Show the whole map"
+msgstr ""
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Show this sheet"
@@ -58923,6 +58935,10 @@ msgstr "Hvilken vei bakken endres"
 msgid "Which weapon fields to show"
 msgstr "Hvilke våpenfelt som skal vises"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "While focus is in the map, + and - zoom rather than change the speed."
+msgstr ""
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "While placing a part or module, join by its next face"
@@ -60514,3 +60530,11 @@ msgstr "Soner"
 #, fuzzy
 msgid "Zoom"
 msgstr "Zoom"
+
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Zoom in"
+msgstr ""
+
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Zoom out"
+msgstr ""
