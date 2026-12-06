@@ -132,6 +132,9 @@ const KNOWN_STOCKPILE_MOST: u16 = 1;
 ///    `unit_def` lines (issue #5634).
 /// 6. Puts the replay through the analysis queue as a recording (issue #3785).
 ///
+/// `COILBOX_REWIND_KEEP_TRACK` names a path to copy the thinned track to,
+/// for anything that needs a real track with every unit state in it.
+///
 /// `COILBOX_REWIND_GAME` and `COILBOX_REWIND_MAP` name other archives under
 /// `games/` and `maps/`. The known values are for one version of each, and the
 /// test stops before playing when given another.
@@ -204,6 +207,10 @@ fn the_rewind_recorder_records_its_fixture_match() {
     let track = work.join("fixture.track");
     let options = ThinOptions::default();
     let report = thin_dump(&dump, &track, &options).expect("the dump thins");
+    if let Some(keep) = var("COILBOX_REWIND_KEEP_TRACK") {
+        std::fs::copy(&track, &keep).expect("the track copies");
+        eprintln!("track kept at {keep}");
+    }
     let open = || {
         TrackReader::open(std::io::BufReader::new(
             std::fs::File::open(&track).unwrap(),
@@ -257,6 +264,9 @@ fn the_rewind_recorder_records_its_fixture_match() {
                 // Cloaked, stunned, carried, a shield below full and a
                 // stockpile above zero.
                 let mut states: [BTreeSet<u32>; 5] = Default::default();
+                // The first unit and frame in each state, as serial, engine
+                // id and frame, printed for anyone looking for them.
+                let mut first: [Option<(u32, u16, u32)>; 5] = Default::default();
                 let mut shield_lowest = f64::INFINITY;
                 let mut stockpile_most = 0;
                 for k in 0..header.window_count as usize {
@@ -275,9 +285,15 @@ fn the_rewind_recorder_records_its_fixture_match() {
                                     shield_lowest.min(f64::from(key.shield) / f64::from(u16::MAX));
                             }
                             stockpile_most = stockpile_most.max(key.stockpile);
-                            for (set, found) in states.iter_mut().zip(found) {
+                            for ((set, first), found) in
+                                states.iter_mut().zip(&mut first).zip(found)
+                            {
                                 if found {
                                     set.insert(u.unit.serial);
+                                    let at = (u.unit.serial, u.unit.engine_id, key.frame);
+                                    if first.is_none_or(|f| at.2 < f.2) {
+                                        *first = Some(at);
+                                    }
                                 }
                             }
                         }
@@ -285,6 +301,20 @@ fn the_rewind_recorder_records_its_fixture_match() {
                 }
                 let [cloaked, stunned, carried, shield_below_full, stockpiled] =
                     states.map(|s| s.len());
+                let names = [
+                    "cloaked",
+                    "stunned",
+                    "carried",
+                    "shield below full",
+                    "stockpiled",
+                ];
+                for (name, first) in names.iter().zip(first) {
+                    if let Some((serial, engine_id, frame)) = first {
+                        eprintln!(
+                            "  first {name}: serial {serial}, engine id {engine_id}, frame {frame}"
+                        );
+                    }
+                }
                 eprintln!(
                     "  the furthest sample is {} elmos from the track, tolerance {}",
                     report.worst_error(),
