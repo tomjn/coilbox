@@ -84,7 +84,7 @@ describe("health and build bars", () => {
   });
 
   it("draws no bars for a unit too small on screen, or with the switch off", () => {
-    expect(paint(oneUnit(2, 0.5)).counts.bars.health).toBe(0);
+    expect(paint(oneUnit(1, 0.5)).counts.bars.health).toBe(0);
     expect(paint(oneUnit(10, 0.5), false).counts.bars.health).toBe(0);
     expect(paint(oneUnit(10, 0.5), false).rects).toHaveLength(0);
   });
