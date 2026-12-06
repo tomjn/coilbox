@@ -35,6 +35,17 @@ export interface GameUnitFacts {
    *  stores it as schemaless JSON and renders what arrives, so nothing here
    *  narrows it. Sent even when empty, the way `buildOptions` is. */
   stats: Record<string, unknown>;
+  /** The map icon type the engine draws this unit with when zoomed out, as the
+   *  game's files say it (issue #5636). Left off when the game's icons could
+   *  not be read, and then the hub keeps the one it holds. */
+  iconType?: string;
+}
+
+/** One of the game's map icon types (issue #5636). */
+export interface GameIconType {
+  name: string;
+  /** A multiplier on the engine's base icon size. */
+  size: number;
 }
 
 /** One faction, as the game's modinfo spells it. */
@@ -84,6 +95,10 @@ export interface GameFacts {
    *  this game, so leaving the field off is how a caller says nothing about
    *  them rather than saying there are none. */
   factions?: GameFaction[];
+  /** Every map icon type the game defines (issue #5636). Sending them replaces
+   *  the hub's held set and an empty list removes them all, so leaving the
+   *  field off is how a caller that could not read the icons says nothing. */
+  iconTypes?: GameIconType[];
   units: GameUnitFacts[];
 }
 

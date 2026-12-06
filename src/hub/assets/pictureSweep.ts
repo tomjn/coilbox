@@ -1,11 +1,17 @@
 import { plural, t } from "@lingui/core/macro";
-import type { GameItem, Side, UnitDatasetEntry } from "@/content/bindings";
+import type {
+  GameItem,
+  Side,
+  UnitDatasetEntry,
+  UnitIconsResult,
+} from "@/content/bindings";
 import {
   unitsyncFactionLogos,
   unitsyncGameInfo,
   unitsyncScan,
   unitsyncUnitBuildpics,
   unitsyncUnitDataset,
+  unitsyncUnitIcons,
   unitsyncUnitRenderKeys,
 } from "@/content/bindings";
 import { loadBrandingCatalog } from "@/content/branding";
@@ -15,6 +21,7 @@ import { publishGameFacts } from "../games/facts";
 import {
   factsFor,
   type GameSkipReason,
+  gameIcons,
   gamesToSend,
   type Sendable,
   type SkippedGame,
@@ -41,6 +48,7 @@ import {
 } from "./budget";
 import { sendFactionLogos } from "./factionLogos";
 import { type AssetKey, assetsTheHubWants } from "./have";
+import { sendIconPictures } from "./iconPictures";
 import { type AssetUpload, uploadAssetsToHub } from "./upload";
 import { RENDER_VERSION } from "./vocabulary";
 
@@ -124,6 +132,14 @@ import { RENDER_VERSION } from "./vocabulary";
  * already run, and it means this button works on a machine that never pressed
  * that one.
  *
+ * ## Map icons (issue #5636)
+ *
+ * The same facts carry each unit's map icon type and the game's list of icon
+ * types, and each type's picture follows them, for the same reason: the hub
+ * refuses a picture for an icon type the facts did not list. A unit gaining an
+ * icon type changes its facts, so a game shared before this existed gets its
+ * icon types the next time this runs, and its pictures straight after.
+ *
  * ## Which games
  *
  * `gamesToSend` decides, which is the same rule the game facts sweep uses:
@@ -185,6 +201,9 @@ export interface GamePictures {
    *  them, or reading or sending them failed. Left off when every faction got
    *  one or there was nothing to say. */
   logoNotes?: string[];
+  /** Map icons the hub took (issue #5636). Left off when there were none, and
+   *  kept apart from {@link written} because they are not unit pictures. */
+  icons?: number;
   /** Why the run did less than the whole game, when it did. */
   stopped?: string;
 }
@@ -212,6 +231,8 @@ export interface PictureSweepTools {
   publishFacts: typeof publishGameFacts;
   /** Every faction logo in a game, extracted and encoded ready to offer. */
   factionLogos: typeof unitsyncFactionLogos;
+  /** A game's map icon types, with each picture encoded ready to offer. */
+  icons: typeof unitsyncUnitIcons;
   renderKeys: typeof unitsyncUnitRenderKeys;
   ask: typeof assetsTheHubWants;
   releases: typeof dlRapidReleaseArchives;
@@ -240,6 +261,7 @@ export const livePictureSweepTools: PictureSweepTools = {
   branding: loadBrandingCatalog,
   publishFacts: publishGameFacts,
   factionLogos: unitsyncFactionLogos,
+  icons: unitsyncUnitIcons,
   renderKeys: unitsyncUnitRenderKeys,
   ask: assetsTheHubWants,
   releases: dlRapidReleaseArchives,
@@ -458,13 +480,26 @@ async function sweepOneGame(
     }
   }
 
-  // The game's facts, then its faction logos (issue #4387).
+  // The game's map icons, read with their pictures encoded for the hub (issue
+  // #5636). A read that fails leaves the facts saying nothing about icons.
+  let icons: UnitIconsResult | null = null;
+  if (dataset.units.length > 0) {
+    try {
+      icons = await tools.icons({ ...mount, assets: true });
+      errors.push(...icons.errors);
+    } catch (e) {
+      errors.push(describeError(e));
+    }
+  }
+
+  // The game's facts, then its faction logos (issue #4387) and map icons.
   const logos = sidesFailed
     ? {
         written: 0,
         notes: [
           t`Coilbox could not read the factions, so no faction logos were sent. ${sidesFailed}`,
         ],
+        icons: 0,
       }
     : await sendLogos(
         target,
@@ -473,6 +508,7 @@ async function sweepOneGame(
         sides ?? [],
         brandingEntries,
         tools,
+        icons,
       );
   const blank: GamePictures = {
     game: game.name,
@@ -483,6 +519,7 @@ async function sweepOneGame(
     written: 0,
     ...(logos.written > 0 ? { logos: logos.written } : {}),
     ...(logos.notes.length > 0 ? { logoNotes: logos.notes } : {}),
+    ...(logos.icons > 0 ? { icons: logos.icons } : {}),
   };
 
   // Each faction's start unit first, so the hour's allowance reaches them.
@@ -573,12 +610,14 @@ async function sweepOneGame(
 }
 
 /**
- * Send a game's facts and then its faction logos, and say how many logos the hub
- * took (issue #4387).
+ * Send a game's facts and then its faction logos and map icons, and say how many
+ * of each the hub took (issues #4387 and #5636).
  *
  * The facts go first because the hub makes a faction's row from them and refuses
- * a logo for one it has none for. A faction the hub refused inside the facts is
- * left out of the logos for the same reason.
+ * a logo for one it has none for, and refuses an icon picture for an icon type
+ * they did not list. A faction the hub refused inside the facts is left out of
+ * the logos for the same reason. The icons are sent only when the facts carried
+ * the icon types, which a read with errors does not.
  *
  * Nothing here stops the unit pictures. If the facts or the logos fail, the
  * reason comes back in `notes` and the game carries on to its units, since the
@@ -592,14 +631,16 @@ async function sendLogos(
   sides: readonly Side[],
   brandingEntries: Awaited<ReturnType<typeof loadBrandingCatalog>>,
   tools: PictureSweepTools,
-): Promise<{ written: number; notes: string[] }> {
+  icons: UnitIconsResult | null,
+): Promise<{ written: number; notes: string[]; icons: number }> {
   // A game with no units is not a game the hub could hold facts for, and the
   // facts sweep skips it for the same reason.
-  if (dataset.length === 0) return { written: 0, notes: [] };
+  if (dataset.length === 0) return { written: 0, notes: [], icons: 0 };
   const { hubUrl, enginePath, dataDir } = target;
   const gameArchive = entry.game.primaryArchive.name;
+  const iconFacts = gameIcons(icons);
   try {
-    const facts = factsFor(entry, dataset, sides, brandingEntries);
+    const facts = factsFor(entry, dataset, sides, brandingEntries, iconFacts);
     const results = await tools.publishFacts(hubUrl, facts);
     const refused = new Set(
       results
@@ -616,6 +657,18 @@ async function sendLogos(
       { logos: tools.factionLogos, ask: tools.ask, upload: tools.upload },
     );
     const notes = [...pass.errors];
+    let iconsWritten = 0;
+    if (icons && iconFacts) {
+      try {
+        const sent = await sendIconPictures(hubUrl, entry.shortname, icons, {
+          ask: tools.ask,
+          upload: tools.upload,
+        });
+        iconsWritten = sent.written;
+      } catch (e) {
+        notes.push(t`Map icons were not sent. ${describeError(e)}`);
+      }
+    }
     if (refused.size > 0) {
       const names = [...refused].join(", ");
       notes.push(
@@ -626,11 +679,12 @@ async function sendLogos(
       const names = pass.unshipped.join(", ");
       notes.push(t`The game has no logo for these factions: ${names}.`);
     }
-    return { written: pass.written, notes };
+    return { written: pass.written, notes, icons: iconsWritten };
   } catch (e) {
     return {
       written: 0,
       notes: [t`Faction logos were not sent. ${describeError(e)}`],
+      icons: 0,
     };
   }
 }
@@ -753,6 +807,14 @@ function keyOf(asset: AssetUpload): AssetKey {
         variant: asset.variant,
         source_hash: asset.source_hash,
       };
+    case "icon":
+      return {
+        keyed_on: "icon",
+        game: asset.game,
+        icon_type: asset.icon_type,
+        variant: asset.variant,
+        source_hash: asset.source_hash,
+      };
   }
 }
 
@@ -794,13 +856,22 @@ export function pictureSweepSummary(report: PictureSweepReport): string {
     0,
   );
   const logos = report.games.reduce((sum, one) => sum + (one.logos ?? 0), 0);
-  const logoNote =
+  const icons = report.games.reduce((sum, one) => sum + (one.icons ?? 0), 0);
+  const logoNote = `${
     logos === 0
       ? ""
       : ` ${plural(logos, {
           one: "Sent one faction logo.",
           other: "Sent # faction logos.",
-        })}`;
+        })}`
+  }${
+    icons === 0
+      ? ""
+      : ` ${plural(icons, {
+          one: "Sent one map icon.",
+          other: "Sent # map icons.",
+        })}`
+  }`;
 
   if (written === 0 && left === 0) {
     return `${t`The hub already has a picture of every unit in your games.`}${logoNote}`;

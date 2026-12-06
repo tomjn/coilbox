@@ -104,6 +104,10 @@ function echoes(
         result.game === identity.game &&
         result.faction_key === identity.faction_key
       );
+    case "icon":
+      return (
+        result.game === identity.game && result.icon_type === identity.icon_type
+      );
     case "unit":
       return (
         result.game === identity.game && result.unit_name === identity.unit_name

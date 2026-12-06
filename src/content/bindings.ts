@@ -3506,7 +3506,14 @@ export interface UnitIconType {
     | "sub-image"
     | "encode-failed"
     | "not-written";
+  /** The picture encoded as the hub's `icon` asset and written to disk, present
+   *  only when the call asked for `assets` and one came out (#5636). */
+  asset?: IconTypeAsset;
 }
+
+/** An icon type's picture encoded as the asset the hub takes, written to disk.
+ *  Same shape as {@link UnitBuildpicAsset}, with `variant` always `icon`. */
+export type IconTypeAsset = UnitBuildpicAsset;
 
 export interface UnitIconsResult {
   /** Every unit's icon type, under the unit's lowercase name. The value is
@@ -3528,10 +3535,15 @@ export interface UnitIconsResult {
  * A type whose picture is missing or unreadable has no `file` and the call still
  * answers for the rest. The unit names are the keys of the replay recording's
  * `unitDefs` header.
+ *
+ * `assets` encodes each picture as the hub's `icon` asset and writes it where
+ * the uploader can read it (#5636). Only the picture sweep asks for that, and
+ * such a call always mounts the archive.
  */
-export const unitsyncUnitIcons = (args: GameReadArgs) =>
+export const unitsyncUnitIcons = (args: UnitIconsArgs) =>
   unitIconsCommand(withGameArchivePath(args));
-const unitIconsCommand = defineCommand<GameReadArgs, UnitIconsResult>(
+type UnitIconsArgs = GameReadArgs & { assets?: boolean };
+const unitIconsCommand = defineCommand<UnitIconsArgs, UnitIconsResult>(
   "coilbox-unitsync",
   "unitsync_unit_icons",
 );

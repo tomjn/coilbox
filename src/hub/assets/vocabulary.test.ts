@@ -233,6 +233,7 @@ describe("classForVariant", () => {
 
   it("keys a faction logo on the game and the faction", () => {
     expect(classForVariant("logo")?.keyedOn).toBe("faction");
+    expect(classForVariant("icon")?.keyedOn).toBe("icon");
   });
 
   it("has nothing for a variant the hub would refuse", () => {
