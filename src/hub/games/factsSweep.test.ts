@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import type { GameItem, Side, UnitDatasetEntry } from "@/content/bindings";
+import type {
+  GameItem,
+  Side,
+  UnitDatasetEntry,
+  UnitIconsResult,
+} from "@/content/bindings";
 import type { BrandingEntry } from "@/content/branding";
 import { MUTATOR_FOLDER, SCRATCH_FOLDER } from "@/lib/generatedGames";
 import type { GameFacts, GameFactsResult } from "./facts";
@@ -7,6 +12,7 @@ import {
   factionKeys,
   type GameSweepTools,
   gameFactions,
+  gameIcons,
   gameSweepSummary,
   gamesToSend,
   sweepGameFacts,
@@ -62,6 +68,7 @@ function tools(
   sides: Record<string, Side[]> = {},
   outcomes: GameFactsResult[] = [],
   brandingEntries: BrandingEntry[] = [],
+  icons: Record<string, UnitIconsResult | Error> = {},
 ): GameSweepTools & { sent: () => GameFacts[]; mounted: () => string[] } {
   const sent: GameFacts[] = [];
   const mounted: string[] = [];
@@ -85,6 +92,15 @@ function tools(
       units: units[gameArchive] ?? [unit("armcom")],
       errors: [],
     })) as unknown as GameSweepTools["dataset"],
+    icons: vi.fn(async ({ gameArchive }: { gameArchive: string }) => {
+      const read = icons[gameArchive] ?? {
+        unitTypes: {},
+        types: {},
+        errors: [],
+      };
+      if (read instanceof Error) throw read;
+      return read;
+    }) as unknown as GameSweepTools["icons"],
     send: vi.fn(async (_hubUrl: string, facts: GameFacts) => {
       sent.push(facts);
       return outcomes;
@@ -99,6 +115,42 @@ function tools(
     mounted: () => mounted,
   };
 }
+
+describe("gameIcons", () => {
+  it("lists the icon types sorted by name and keeps each unit's", () => {
+    expect(
+      gameIcons({
+        unitTypes: { armcom: "kbot" },
+        types: { kbot: { size: 1.25 }, default: { size: 1 } },
+        errors: [],
+      }),
+    ).toEqual({
+      iconTypes: [
+        { name: "default", size: 1 },
+        { name: "kbot", size: 1.25 },
+      ],
+      unitTypes: { armcom: "kbot" },
+    });
+  });
+
+  it("says nothing for a read that failed, so the hub keeps what it holds", () => {
+    expect(gameIcons(null)).toBeNull();
+    expect(
+      gameIcons({
+        unitTypes: { armcom: "default" },
+        types: { default: { size: 1 } },
+        errors: ["it broke"],
+      }),
+    ).toBeNull();
+    expect(
+      gameIcons({
+        unitTypes: {},
+        types: { default: { size: 1 } },
+        errors: [],
+      }),
+    ).toBeNull();
+  });
+});
 
 describe("gamesToSend", () => {
   /// The rule the whole issue rests on: a public catalog gets released games and
@@ -403,6 +455,74 @@ describe("sweepGameFacts", () => {
     await sweepGameFacts(target, () => {}, kit);
 
     expect(kit.sent()[0]).not.toHaveProperty("factions");
+  });
+
+  it("sends each unit's map icon type and the game's icon types (#5636)", async () => {
+    const kit = tools(
+      [game("Balanced Annihilation 12.24", "ba1224.sdz")],
+      { "ba1224.sdz": [unit("ARMCOM", ["armlab"]), unit("armlab")] },
+      {},
+      [],
+      [],
+      {
+        "ba1224.sdz": {
+          unitTypes: { armcom: "commander", armlab: "default" },
+          types: {
+            default: { file: "d.png", size: 1 },
+            commander: { file: "c.png", size: 1.5 },
+            ghost: { size: 2, skipped: "no-source" },
+          },
+          errors: [],
+        },
+      },
+    );
+
+    const report = await sweepGameFacts(target, () => {}, kit);
+
+    expect(report.sent).toBe(1);
+    const [facts] = kit.sent();
+    // Every type the game defines, with or without a picture, by name.
+    expect(facts.iconTypes).toEqual([
+      { name: "commander", size: 1.5 },
+      { name: "default", size: 1 },
+      { name: "ghost", size: 2 },
+    ]);
+    expect(facts.units.map((one) => [one.name, one.iconType])).toEqual([
+      ["ARMCOM", "commander"],
+      ["armlab", "default"],
+    ]);
+  });
+
+  it("sends no icon types for a game whose icons did not read, and still sends it", async () => {
+    const reads: Record<string, UnitIconsResult | Error> = {
+      "empty.sdz": { unitTypes: {}, types: {}, errors: [] },
+      "broken.sdz": {
+        unitTypes: { armcom: "default" },
+        types: { default: { size: 1 } },
+        errors: ["could not read gamedata/icontypes.lua: boom"],
+      },
+      "throws.sdz": new Error("worker died"),
+    };
+    for (const [archive, read] of Object.entries(reads)) {
+      const kit = tools(
+        [game("Balanced Annihilation 12.24", archive)],
+        {},
+        {},
+        [],
+        [],
+        { [archive]: read },
+      );
+
+      const report = await sweepGameFacts(target, () => {}, kit);
+
+      expect(report.sent, archive).toBe(1);
+      expect(report.failed, archive).toEqual([]);
+      const [facts] = kit.sent();
+      expect(facts, archive).not.toHaveProperty("iconTypes");
+      for (const sent of facts.units) {
+        expect(sent, archive).not.toHaveProperty("iconType");
+      }
+    }
   });
 
   it("sends what one game says about its units", async () => {

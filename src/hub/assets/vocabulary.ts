@@ -23,7 +23,7 @@ import raw from "../../../shared/asset-vocabulary.json";
  */
 
 /** Which of the hub's three key shapes addresses this class of picture. */
-export type AssetKeyedOn = "unit" | "map" | "faction";
+export type AssetKeyedOn = "unit" | "map" | "faction" | "icon";
 
 /**
  * What one class of picture may be, checked against the encoded bytes by the hub

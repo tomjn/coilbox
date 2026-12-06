@@ -552,8 +552,9 @@ fn dispatch(args: &Args) -> i32 {
     // before the --game game-detail mode.
     if let Some(Mode::UnitIcons(mode)) = &args.unit_icons {
         let cache_dir = mode.cache_dir.as_deref().map(Path::new);
+        let asset_dir = mode.asset_dir.as_deref().map(Path::new);
         return run_mode(
-            || uniticons::render(&args.lib, &mode.game, cache_dir),
+            || uniticons::render(&args.lib, &mode.game, cache_dir, asset_dir),
             print_ok,
             || uniticons::emit_error("worker panicked while reading unit icons".into()),
         );
@@ -1831,12 +1832,16 @@ fn absolutize(args: &mut Args) {
             }
         }
     }
-    // `Mode::UnitIcons` holds its own copy of `--cache-dir`, read separately
-    // from `raw` in `parse_args`, so it needs the same treatment.
+    // `Mode::UnitIcons` holds its own copy of `--cache-dir` and `--asset-dir`,
+    // read separately from `raw` in `parse_args`, so it needs the same
+    // treatment.
     if let Some(Mode::UnitIcons(mode)) = args.unit_icons.as_mut() {
-        if let Some(dir) = &mut mode.cache_dir {
-            if let Some(abs) = absolute_path(dir) {
-                *dir = abs;
+        for path in [mode.cache_dir.as_mut(), mode.asset_dir.as_mut()]
+            .into_iter()
+            .flatten()
+        {
+            if let Some(abs) = absolute_path(path) {
+                *path = abs;
             }
         }
     }

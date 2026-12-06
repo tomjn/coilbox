@@ -186,8 +186,8 @@ export async function uploadAssetsToHub(
  * Read off the assets rather than passed in alongside them, so a caller cannot
  * name one game in the report and send another game's pictures. A map picture
  * has no game at all, which makes the whole run unattributable rather than
- * attributable to whatever the units in it happened to say. A faction logo is
- * for a game the way a unit picture is.
+ * attributable to whatever the units in it happened to say. A faction logo or a
+ * map icon is for a game the way a unit picture is.
  */
 export function gameUploadedFor(assets: readonly AssetUpload[]): string | null {
   let game: string | null = null;

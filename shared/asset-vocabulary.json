@@ -93,6 +93,18 @@
       "square": false,
       "minBitDepth": null,
       "grayscale": false
+    },
+    "icon": {
+      "keyedOn": "icon",
+      "mime": "image/webp",
+      "encodeProfile": "webp-lossless-128",
+      "lossless": true,
+      "quality": null,
+      "maxEdgePx": 128,
+      "maxBytes": 65536,
+      "square": false,
+      "minBitDepth": null,
+      "grayscale": false
     }
   },
   "maxObjectBytes": 2097152,

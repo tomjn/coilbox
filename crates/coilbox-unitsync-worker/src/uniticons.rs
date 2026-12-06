@@ -13,11 +13,15 @@
 //! the webview fetches them over `coilbox://unitsyncbuildpic/` as it does build
 //! pictures, and a record beside them names every file. A second call for the
 //! same game is answered from that record.
+//!
+//! With an asset directory, each picture is also encoded as the hub's `icon`
+//! asset (issue #5636). That run neither reads nor writes the record, because the
+//! files it makes are the thing it is asked for, as `--faction-logos` does.
 
 use crate::ffi::Unitsync;
 use coilbox_unitsync_worker::cached::{read_unit_icons, unit_icons_record_name};
 use coilbox_unitsync_worker::cachekey;
-use coilbox_unitsync_worker::model::{IconPictureSkip, IconType, UnitIconsOutput};
+use coilbox_unitsync_worker::model::{IconPictureSkip, IconType, IconTypeAsset, UnitIconsOutput};
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -36,6 +40,10 @@ const DEFAULT_BITMAP: &str = "bitmaps/defaultradardot.png";
 
 /// The type a unit has when it names none, or names one the game does not define.
 const DEFAULT_TYPE: &str = "default";
+
+/// The hub's variant for an icon type's picture, the key of its class in
+/// `shared/asset-vocabulary.json`.
+const ICON_VARIANT: &str = "icon";
 
 /// The Lua that reads the unit and icon type tables, with
 /// [`crate::lua::CHUNKED_RESULT`] and [`crate::lua::DEFS_ENV_SHIM`] prepended.
@@ -160,13 +168,23 @@ fn picture_file_name(base: &str, type_name: &str) -> String {
     format!("{base}_icontype_{}.png", &hash[..16])
 }
 
+/// Where an asset run writes the hub's `icon` assets, and the archive name they
+/// say they came out of.
+#[derive(Clone, Copy)]
+struct AssetTarget<'a> {
+    dir: &'a Path,
+    source_archive: &'a str,
+}
+
 /// Turn what the Lua read into the answer, writing each type's picture into
-/// `dir`. `read` gives the bytes of a file in the game's file system.
+/// `dir`. `read` gives the bytes of a file in the game's file system. With
+/// `assets`, each picture is also encoded as the hub's `icon` asset.
 fn build(
     defs: IconDefs,
     base: &str,
     dir: &Path,
     read: &dyn Fn(&str) -> Option<Vec<u8>>,
+    assets: Option<AssetTarget>,
 ) -> UnitIconsOutput {
     let mut type_defs = defs.types;
     // The engine adds this type itself when the game defines none.
@@ -193,7 +211,7 @@ fn build(
 
     let types = type_defs
         .iter()
-        .map(|(name, def)| (name.clone(), picture(name, def, base, dir, read)))
+        .map(|(name, def)| (name.clone(), picture(name, def, base, dir, read, assets)))
         .collect();
 
     UnitIconsOutput {
@@ -210,11 +228,13 @@ fn picture(
     base: &str,
     dir: &Path,
     read: &dyn Fn(&str) -> Option<Vec<u8>>,
+    assets: Option<AssetTarget>,
 ) -> IconType {
     let skipped = |why| IconType {
         file: None,
         size: def.size,
         skipped: Some(why),
+        asset: None,
     };
     if def.sub_image {
         return skipped(IconPictureSkip::SubImage);
@@ -227,6 +247,9 @@ fn picture(
     let Some(decoded) = crate::texture::decode_texture(ext, &raw) else {
         return skipped(IconPictureSkip::Undecodable);
     };
+    // A picture the hub's class will not take costs this type its asset and
+    // nothing else: the map still draws it.
+    let asset = assets.and_then(|target| encode_icon_asset(target, bitmap, &raw, &decoded).ok());
     let Some(png) = crate::texture::encode_icon_png(decoded) else {
         return skipped(IconPictureSkip::EncodeFailed);
     };
@@ -238,11 +261,63 @@ fn picture(
         file: Some(file),
         size: def.size,
         skipped: None,
+        asset,
     }
 }
 
-/// Load `game_archive` and resolve its unit icon types.
-pub fn render(lib: &str, game_archive: &str, cache_dir: Option<&Path>) -> UnitIconsOutput {
+/// Encode one icon type's picture to the hub's `icon` profile and write it into
+/// the asset directory, named after the hash of its own bytes like the hub's
+/// object path.
+///
+/// `source_hash` is over the bitmap as read, so it does not move when the
+/// decoder or libwebp does. A picture larger than the class's longest edge is
+/// scaled down to it, and the picture is sent as the game ships it, untinted.
+fn encode_icon_asset(
+    target: AssetTarget,
+    member: &str,
+    raw: &[u8],
+    decoded: &image::RgbaImage,
+) -> Result<IconTypeAsset, String> {
+    use crate::assetencode::{encode_variant, ext_for_mime, sha256_hex, EXTRACTED_ORIGIN};
+
+    let encoded = encode_variant(
+        ICON_VARIANT,
+        &image::DynamicImage::ImageRgba8(decoded.clone()),
+    )
+    .map_err(|e| e.to_string())?;
+    let hash = sha256_hex(&encoded.bytes);
+    let path = target
+        .dir
+        .join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
+    std::fs::create_dir_all(target.dir).map_err(|e| format!("could not write: {e}"))?;
+    // Same content, same name, so a file already there is already this asset.
+    if !path.exists() {
+        std::fs::write(&path, &encoded.bytes).map_err(|e| format!("could not write: {e}"))?;
+    }
+    Ok(IconTypeAsset {
+        variant: ICON_VARIANT.to_string(),
+        origin: EXTRACTED_ORIGIN.to_string(),
+        source_archive: target.source_archive.to_string(),
+        path: path.to_string_lossy().into_owned(),
+        hash,
+        source_hash: sha256_hex(raw),
+        source_member: member.to_string(),
+        encode_profile: encoded.encode_profile,
+        mime: encoded.mime,
+        width: encoded.width,
+        height: encoded.height,
+        bytes: encoded.bytes.len() as u64,
+    })
+}
+
+/// Load `game_archive` and resolve its unit icon types. With `asset_dir`, also
+/// encode each picture as the hub's `icon` asset there.
+pub fn render(
+    lib: &str,
+    game_archive: &str,
+    cache_dir: Option<&Path>,
+    asset_dir: Option<&Path>,
+) -> UnitIconsOutput {
     let us = match unsafe { Unitsync::load(Path::new(lib)) } {
         Ok(u) => u,
         Err(e) => {
@@ -253,7 +328,7 @@ pub fn render(lib: &str, game_archive: &str, cache_dir: Option<&Path>) -> UnitIc
         }
     };
     us.init_game(game_archive);
-    let out = resolve(&us, game_archive, cache_dir);
+    let out = resolve(&us, game_archive, cache_dir, asset_dir);
     us.uninit();
     out
 }
@@ -266,6 +341,7 @@ pub(crate) fn resolve(
     us: &Unitsync,
     game_archive: &str,
     cache_dir: Option<&Path>,
+    asset_dir: Option<&Path>,
 ) -> UnitIconsOutput {
     let mut errors = us.drain_errors();
     let failed = |errors: Vec<String>| UnitIconsOutput {
@@ -282,9 +358,20 @@ pub(crate) fn resolve(
         return failed(errors);
     };
     let base = cachekey::unit_icons_key(&stamp);
-    if let Some(hit) = read_unit_icons(dir, &base) {
-        return hit;
+    if asset_dir.is_none() {
+        if let Some(hit) = read_unit_icons(dir, &base) {
+            return hit;
+        }
     }
+    // Resolved before the mount, the way build pics do, so the asset names the
+    // archive the bytes were read out of.
+    let source_archive = asset_dir
+        .map(|_| crate::archive::archive_name_for_game(us, game_archive))
+        .unwrap_or_default();
+    let assets = asset_dir.map(|dir| AssetTarget {
+        dir,
+        source_archive: &source_archive,
+    });
 
     if !us.add_all_archives(game_archive) {
         errors.push("this engine's libunitsync can't load game archives".into());
@@ -302,15 +389,19 @@ pub(crate) fn resolve(
     let notes = defs.notes.clone();
     errors.extend(notes.iter().cloned());
 
-    let mut out = build(defs, &base, dir, &|path| {
-        us.read_vfs_file(path, PICTURE_READ_CAP)
-    });
+    let mut out = build(
+        defs,
+        &base,
+        dir,
+        &|path| us.read_vfs_file(path, PICTURE_READ_CAP),
+        assets,
+    );
     errors.extend(us.drain_errors());
     us.remove_all_archives();
 
     // A read that found no units or that raised is not an answer: the key stays
     // the same across retries, so remembering it would make the failure last.
-    if !out.unit_types.is_empty() && notes.is_empty() {
+    if !out.unit_types.is_empty() && notes.is_empty() && assets.is_none() {
         write_record(dir, &base, &out);
     }
     out.errors = errors;
@@ -424,7 +515,7 @@ mod tests {
         let defs = parse_icon_lines(&run_script(&root));
         assert!(defs.notes.is_empty(), "notes: {:?}", defs.notes);
 
-        let out = build(defs, "abc", &cache, &read_from(&root));
+        let out = build(defs, "abc", &cache, &read_from(&root), None);
 
         // A unit has the type it names, whatever the case of the key, under its
         // lowercase name. One that names none or an unknown one is `default`.
@@ -460,6 +551,63 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
+    /// An asset run encodes each picture as the hub's `icon` class (issue
+    /// #5636): a lossless WebP at most 128 pixels on its longest edge, keyed on
+    /// the bitmap as read. A 143 pixel picture, the largest the hub's doc found
+    /// in a real game, is scaled down to fit.
+    #[test]
+    fn an_asset_run_encodes_each_picture_as_the_hubs_icon_class() {
+        let root = fixture("assets");
+        let big = coilbox_texture::encode_png(&image::RgbaImage::from_pixel(
+            143,
+            143,
+            image::Rgba([200, 200, 200, 255]),
+        ))
+        .unwrap();
+        std::fs::write(root.join("icons/kbot.png"), &big).unwrap();
+        let assets = root.join("assets");
+        let defs = parse_icon_lines(&run_script(&root));
+        let out = build(
+            defs,
+            "abc",
+            &root.join("cache"),
+            &read_from(&root),
+            Some(AssetTarget {
+                dir: &assets,
+                source_archive: "Fixture Game 1.0",
+            }),
+        );
+
+        let commander = out.types["commander"].asset.as_ref().expect("an asset");
+        assert_eq!(commander.variant, "icon");
+        assert_eq!(commander.encode_profile, "webp-lossless-128");
+        assert_eq!(commander.mime, "image/webp");
+        assert_eq!(commander.origin, "extracted");
+        assert_eq!(commander.source_archive, "Fixture Game 1.0");
+        assert_eq!(commander.source_member, "icons/commander.png");
+        assert_eq!((commander.width, commander.height), (32, 32));
+        let raw = std::fs::read(root.join("icons/commander.png")).unwrap();
+        assert_eq!(commander.source_hash, crate::assetencode::sha256_hex(&raw));
+        let written = std::fs::read(&commander.path).unwrap();
+        assert_eq!(written.len() as u64, commander.bytes);
+        assert!(commander.bytes <= 65_536);
+
+        let kbot = out.types["kbot"].asset.as_ref().expect("an asset");
+        assert_eq!((kbot.width, kbot.height), (128, 128));
+        assert_eq!(kbot.source_hash, crate::assetencode::sha256_hex(&big));
+
+        // A type with no picture has no asset either, and the PNG the map draws
+        // is still written for the rest.
+        assert!(out.types["ghost"].asset.is_none());
+        assert!(out.types["commander"].file.is_some());
+
+        // Without an asset directory nothing is encoded.
+        let defs = parse_icon_lines(&run_script(&root));
+        let plain = build(defs, "abc", &root.join("cache"), &read_from(&root), None);
+        assert!(plain.types.values().all(|t| t.asset.is_none()));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
     #[test]
     fn a_game_with_its_own_default_type_keeps_it() {
         let defs = parse_icon_lines("U\tarmcom\t\nT\tdefault\ticons/mine.png\t3\t0\n");
@@ -474,7 +622,7 @@ mod tests {
             .unwrap(),
         )
         .unwrap();
-        let out = build(defs, "abc", &root.join("cache"), &read_from(&root));
+        let out = build(defs, "abc", &root.join("cache"), &read_from(&root), None);
         assert_eq!(out.unit_types["armcom"], "default");
         assert_eq!(out.types["default"].size, 3.0);
         assert!(out.types["default"].file.is_some());
@@ -486,7 +634,7 @@ mod tests {
         let root = fixture("undecodable");
         std::fs::write(root.join("icons/ghost.png"), b"not a png").unwrap();
         let defs = parse_icon_lines("T\tghost\ticons/ghost.png\t1\t0\nT\tnone\t\t1\t0\n");
-        let out = build(defs, "abc", &root.join("cache"), &read_from(&root));
+        let out = build(defs, "abc", &root.join("cache"), &read_from(&root), None);
         assert_eq!(
             out.types["ghost"].skipped,
             Some(IconPictureSkip::Undecodable)
@@ -499,7 +647,7 @@ mod tests {
     fn a_type_that_draws_part_of_a_picture_is_left_without_one() {
         let root = fixture("subimage");
         let defs = parse_icon_lines("T\tcommander\ticons/commander.png\t1\t1\n");
-        let out = build(defs, "abc", &root.join("cache"), &read_from(&root));
+        let out = build(defs, "abc", &root.join("cache"), &read_from(&root), None);
         assert_eq!(out.types["commander"].file, None);
         assert_eq!(
             out.types["commander"].skipped,
@@ -543,7 +691,7 @@ mod tests {
         let root = fixture("record");
         let cache = root.join("cache");
         let defs = parse_icon_lines(&run_script(&root));
-        let out = build(defs, "abc", &cache, &read_from(&root));
+        let out = build(defs, "abc", &cache, &read_from(&root), None);
         write_record(&cache, "abc", &out);
 
         let again = read_unit_icons(&cache, "abc").expect("a hit");
@@ -569,7 +717,7 @@ mod tests {
         write_record(
             &cache,
             &base,
-            &build(defs, &base, &cache, &read_from(&root)),
+            &build(defs, &base, &cache, &read_from(&root), None),
         );
 
         let answered = coilbox_unitsync_worker::cached::unit_icons(&cache, &archive).expect("hit");

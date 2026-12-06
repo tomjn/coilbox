@@ -88,6 +88,10 @@ const MAX_DESCRIPTION: usize = 4_000;
 /// The most links a submission may carry, matching what the hub's own edit
 /// form caps a hand written list at.
 const MAX_LINKS: usize = 12;
+/// The most map icon types a game may list, and the longest an icon type's name
+/// may be (issue #5636), from the hub's `docs/unit-icons.md`.
+const MAX_ICON_TYPES: usize = 2_000;
+const MAX_ICON_TYPE: usize = 128;
 
 /// One unit as the game declares it.
 ///
@@ -122,6 +126,11 @@ pub struct GameUnitFacts {
     /// extraction, and sent anyway so the shape does not change when it does.
     #[serde(default)]
     pub stats: Map<String, Value>,
+    /// The icon type the engine draws this unit with on a zoomed out map, as the
+    /// game's files say it (issue #5636). `None` says nothing about it, and the
+    /// hub keeps the one it holds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon_type: Option<String>,
 }
 
 /// One faction, as the game's modinfo spells it (issue #1878).
@@ -133,6 +142,14 @@ pub struct GameFaction {
     pub key: String,
     /// The name a player sees, in the game's own spelling.
     pub name: String,
+}
+
+/// One of the game's map icon types (issue #5636): its name and its size, a
+/// multiplier on the engine's base icon size.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GameIconType {
+    pub name: String,
+    pub size: f64,
 }
 
 /// One place to find the game or its people (issue #1950), the shape
@@ -148,7 +165,7 @@ pub struct GameLink {
 /// No `complete` and no envelope: both are this module's to decide, and
 /// `complete` in particular is the field that would make a partial read retire
 /// the units it did not manage to read.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GameFacts {
     /// The modinfo shortname, never an archive name. It is what the hub files a
@@ -187,6 +204,12 @@ pub struct GameFacts {
     /// not read the sides sends `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub factions: Option<Vec<GameFaction>>,
+    /// Every map icon type the game defines (issue #5636). Sending them replaces
+    /// the set the hub holds, and an empty list removes them all, so a caller
+    /// that could not read the game's icons sends `None`, the way it does for
+    /// `factions`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon_types: Option<Vec<GameIconType>>,
     pub units: Vec<GameUnitFacts>,
 }
 
@@ -291,6 +314,9 @@ fn check_and_build(game: &GameFacts) -> Result<String, String> {
     if let Some(base_game) = &game.base_game {
         built["baseGame"] = serde_json::json!(base_game.trim());
     }
+    if let Some(icon_types) = &game.icon_types {
+        built["iconTypes"] = serde_json::json!(icon_types);
+    }
     let body = built.to_string();
     if body.len() > MAX_BYTES {
         return Err(format!(
@@ -385,6 +411,32 @@ fn check_game(game: &GameFacts) -> Result<(), String> {
         }
     }
 
+    if let Some(icon_types) = &game.icon_types {
+        if icon_types.len() > MAX_ICON_TYPES {
+            return Err(format!(
+                "{} declares {} map icon types and the hub takes at most {MAX_ICON_TYPES}.",
+                game.shortname.trim(),
+                icon_types.len()
+            ));
+        }
+        let mut seen = std::collections::HashSet::with_capacity(icon_types.len());
+        for icon in icon_types {
+            text("a map icon type", &icon.name, MAX_ICON_TYPE)?;
+            if !seen.insert(icon.name.trim()) {
+                return Err(format!(
+                    "the map icon type {} is listed twice, and the hub refuses that.",
+                    icon.name.trim()
+                ));
+            }
+            if !icon.size.is_finite() {
+                return Err(format!(
+                    "the map icon type {} has no size the hub can store.",
+                    icon.name.trim()
+                ));
+            }
+        }
+    }
+
     for unit in &game.units {
         text("a unit name", &unit.name, MAX_UNIT_NAME)?;
         let about = |field: &str| format!("{}'s {field}", unit.name);
@@ -402,6 +454,9 @@ fn check_game(game: &GameFacts) -> Result<(), String> {
         }
         for option in &unit.build_options {
             text(&about("build options"), option, MAX_BUILD_OPTION)?;
+        }
+        if let Some(icon_type) = &unit.icon_type {
+            text(&about("map icon type"), icon_type, MAX_ICON_TYPE)?;
         }
         let stats = serde_json::to_string(&unit.stats).unwrap_or_default();
         if stats.len() > MAX_STATS_JSON {
@@ -485,6 +540,7 @@ mod tests {
             build_options: Vec::new(),
             morph_targets: Vec::new(),
             stats: Map::new(),
+            icon_type: None,
         }
     }
 
@@ -515,6 +571,7 @@ mod tests {
                 faction("armada", "Armada"),
                 faction("cortex", "Cortex"),
             ]),
+            icon_types: None,
             units: vec![unit("armcom"), unit("corcom")],
         }
     }
@@ -591,6 +648,78 @@ mod tests {
             sent["factions"][0].as_object().unwrap().keys().collect();
         faction_fields.sort();
         assert_eq!(faction_fields, vec!["key", "name"]);
+    }
+
+    // ------------------------------------------------------------- map icons
+
+    /// A game with icons sends each unit's icon type and every icon type with
+    /// its size, under the names the hub's `docs/unit-icons.md` gives (issue
+    /// #5636).
+    #[test]
+    fn a_game_with_icons_sends_each_units_icon_type_and_the_types() {
+        let mut facts = game();
+        facts.icon_types = Some(vec![
+            GameIconType {
+                name: "commander".into(),
+                size: 1.5,
+            },
+            GameIconType {
+                name: "default".into(),
+                size: 1.0,
+            },
+        ]);
+        facts.units[0].icon_type = Some("commander".into());
+        facts.units[1].icon_type = Some("default".into());
+        let sent: Value = serde_json::from_str(&check_and_build(&facts).unwrap()).unwrap();
+
+        assert_eq!(
+            sent["iconTypes"],
+            serde_json::json!([
+                { "name": "commander", "size": 1.5 },
+                { "name": "default", "size": 1.0 },
+            ])
+        );
+        assert_eq!(sent["units"][0]["iconType"], "commander");
+        assert_eq!(sent["units"][1]["iconType"], "default");
+    }
+
+    /// A game whose icons were not read says nothing about them: neither field
+    /// is sent, so the hub keeps what it holds, and the game is still sendable.
+    #[test]
+    fn a_game_with_no_icon_types_sends_none_and_is_still_sent() {
+        let sent: Value = serde_json::from_str(&check_and_build(&game()).unwrap()).unwrap();
+        assert!(sent.get("iconTypes").is_none());
+        assert!(sent["units"][0].get("iconType").is_none());
+    }
+
+    #[test]
+    fn icon_types_the_hub_would_refuse_are_refused_here() {
+        let icon = |name: &str, size: f64| GameIconType {
+            name: name.into(),
+            size,
+        };
+        let with = |types: Vec<GameIconType>| GameFacts {
+            icon_types: Some(types),
+            ..game()
+        };
+        let twice = check_and_build(&with(vec![icon("kbot", 1.0), icon(" kbot ", 2.0)]));
+        assert!(twice.unwrap_err().contains("listed twice"));
+        let blank = check_and_build(&with(vec![icon(" ", 1.0)]));
+        assert!(blank.unwrap_err().contains("map icon type"));
+        let long = check_and_build(&with(vec![icon(&"k".repeat(129), 1.0)]));
+        assert!(long.unwrap_err().contains("128"));
+        let nan = check_and_build(&with(vec![icon("kbot", f64::NAN)]));
+        assert!(nan.unwrap_err().contains("size"));
+        let many = (0..=MAX_ICON_TYPES)
+            .map(|at| icon(&format!("t{at}"), 1.0))
+            .collect();
+        assert!(check_and_build(&with(many)).unwrap_err().contains("2000"));
+
+        let mut facts = game();
+        facts.units[0].icon_type = Some(String::new());
+        assert!(check_and_build(&facts)
+            .unwrap_err()
+            .contains("map icon type"));
     }
 
     // --------------------------------------------------- name, description, links
@@ -1352,6 +1481,7 @@ mod tests {
                 faction("armada", "Armada"),
                 faction("cortex", "Cortex"),
             ]),
+            icon_types: None,
             units: vec![
                 GameUnitFacts {
                     build_options: vec!["armlab".into()],

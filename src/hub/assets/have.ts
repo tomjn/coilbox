@@ -20,7 +20,7 @@
 import { defineCommand } from "@picoframe/plugin-sdk";
 
 /**
- * Which of the hub's three key shapes addresses a picture. They are different
+ * Which of the hub's key shapes addresses a picture. They are different
  * shapes on purpose and do not unify: a caller says which one it means rather
  * than filling in whichever fields it happens to have.
  *
@@ -50,6 +50,16 @@ export type AssetIdentity =
        *  `key`: the side name, trimmed and lowercased. The hub makes the faction
        *  row from those facts and refuses a logo for one it has no row for. */
       faction_key: string;
+      variant: string;
+    }
+  | {
+      keyed_on: "icon";
+      /** The game's modinfo shortname, as for a unit. */
+      game: string;
+      /** The name of one of the game's map icon types, as the game's facts
+       *  listed it in `iconTypes` (issue #5636). The hub refuses a picture for
+       *  an icon type the facts did not list. */
+      icon_type: string;
       variant: string;
     };
 

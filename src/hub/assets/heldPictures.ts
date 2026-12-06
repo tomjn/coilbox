@@ -38,6 +38,8 @@ export function identityKey(identity: AssetIdentity): string {
       return `map\n${identity.map_name}\n${identity.variant}`;
     case "faction":
       return `faction\n${identity.game}\n${identity.faction_key}\n${identity.variant}`;
+    case "icon":
+      return `icon\n${identity.game}\n${identity.icon_type}\n${identity.variant}`;
     case "unit":
       return `unit\n${identity.game}\n${identity.unit_name}\n${identity.variant}`;
   }

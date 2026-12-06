@@ -3615,6 +3615,10 @@ msgstr "{hours} t {mins} m"
 msgid "{iconError}. `icon` is a PNG file, by its path relative to the .coilbox folder."
 msgstr "{iconError}. `icon` er en PNG-fil, angitt med stien relativt til .coilbox-mappen."
 
+#: src/hub/assets/pictureSweep.ts
+msgid "{icons, plural, one {Sent one map icon.} other {Sent # map icons.}}"
+msgstr ""
+
 #: src/content/replaySideLabel.ts
 #, fuzzy
 msgid "{ids} won"
@@ -31164,6 +31168,11 @@ msgstr "Kartmappe «{folder}»"
 #, fuzzy
 msgid "Map icon"
 msgstr "Kartikon"
+
+#. placeholder {0}: describeError(e)
+#: src/hub/assets/pictureSweep.ts
+msgid "Map icons were not sent. {0}"
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

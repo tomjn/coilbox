@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { GameItem, UnitDatasetEntry } from "@/content/bindings";
+import type {
+  GameItem,
+  UnitDatasetEntry,
+  UnitIconsResult,
+} from "@/content/bindings";
+import type { GameFacts } from "../games/facts";
 import type { BackfillReport, BackfillUnit } from "./blueprintBackfill";
 import type { AssetKey, HaveResult } from "./have";
 import {
@@ -68,6 +73,14 @@ interface Watch {
   asked: AssetKey[][];
   startedBy: string[];
   progress: PictureSweepProgress[];
+  /** The facts each game sent. */
+  published: GameFacts[];
+  /** The icon types each icon upload was of. */
+  iconsSent: string[][];
+  /** Whether each icon read asked for the hub's assets. */
+  iconReads: (boolean | undefined)[];
+  /** Facts and icon uploads in the order they happened. */
+  order: string[];
 }
 
 function watcher(
@@ -86,6 +99,11 @@ function watcher(
     writesLeft?: number;
     /** Units the fill claims to have covered. Defaults to all it was given. */
     covered?: (units: readonly BackfillUnit[]) => number;
+    /** What the game's icon read answers, or the error it throws. Defaults to a
+     *  read that found nothing. */
+    icons?: UnitIconsResult | Error;
+    /** Which icon types the hub already holds the picture of. */
+    hubHasIcon?: (type: string) => boolean;
   } = {},
 ): Watch {
   const games = options.games ?? [game("Balanced Annihilation", "ba")];
@@ -96,6 +114,8 @@ function watcher(
   const affordable = options.affordable ?? 100;
   const writesLeft = options.writesLeft ?? 500;
   const covered = options.covered ?? ((units) => units.length);
+  const icons = options.icons ?? { unitTypes: {}, types: {}, errors: [] };
+  const hubHasIcon = options.hubHasIcon ?? (() => false);
 
   const watch: Watch = {
     fills: [],
@@ -106,6 +126,10 @@ function watcher(
     asked: [],
     startedBy: [],
     progress: [],
+    published: [],
+    iconsSent: [],
+    iconReads: [],
+    order: [],
     tools: undefined as never,
   };
 
@@ -116,8 +140,17 @@ function watcher(
       ({ units: dataset(gameArchive), errors: [] }) as never,
     info: async () => ({ sides: [], errors: [] }) as never,
     branding: async () => [],
-    publishFacts: async () => [],
+    publishFacts: async (_hubUrl, facts) => {
+      watch.published.push(facts);
+      watch.order.push("facts");
+      return [];
+    },
     factionLogos: async () => ({ logos: [], errors: [] }),
+    icons: async ({ assets }) => {
+      watch.iconReads.push(assets);
+      if (icons instanceof Error) throw icons;
+      return icons;
+    },
     renderKeys: async ({ units }) => {
       const keys: Record<string, unknown> = {};
       for (const unit of units) {
@@ -150,10 +183,12 @@ function watcher(
       watch.asked.push(keys);
       return keys.map((key): HaveResult => {
         const held =
-          key.keyed_on === "unit" &&
-          (key.variant === "buildpic"
-            ? hubHasPic(key.unit_name)
-            : hubHas(key.unit_name));
+          key.keyed_on === "icon"
+            ? hubHasIcon(key.icon_type)
+            : key.keyed_on === "unit" &&
+              (key.variant === "buildpic"
+                ? hubHasPic(key.unit_name)
+                : hubHas(key.unit_name));
         return { ...key, status: held ? "have" : "missing" } as HaveResult;
       });
     },
@@ -183,6 +218,15 @@ function watcher(
       return { units: out, errors: [] } as never;
     },
     upload: async (_hubUrl, assets) => {
+      if (assets.every((asset) => asset.keyed_on === "icon")) {
+        watch.order.push("icons");
+        watch.iconsSent.push(
+          assets.map((asset) =>
+            asset.keyed_on === "icon" ? asset.icon_type : "",
+          ),
+        );
+        return { outcomes: [], written: assets.length, error: null };
+      }
       watch.picsSent.push(
         assets.map((asset) =>
           asset.keyed_on === "unit" ? asset.unit_name : "",
@@ -700,6 +744,100 @@ describe("a sweep over the installed games", () => {
       { game: "SplinterFaction", reason: "development-folder" },
     ]);
     expect(watch.asked).toEqual([]);
+  });
+});
+
+/** A game whose icon read found two types with pictures and one without. */
+function readIcons(errors: string[] = []): UnitIconsResult {
+  const asset = (type: string) => ({
+    variant: "icon",
+    origin: "extracted",
+    sourceArchive: "BA V15",
+    path: `/assets/${type}.webp`,
+    hash: `hash-${type}`,
+    sourceHash: `icon-src-${type}`,
+    sourceMember: `icons/${type}.png`,
+    encodeProfile: "webp-lossless-128",
+    mime: "image/webp",
+    width: 128,
+    height: 128,
+    bytes: 2000,
+  });
+  return {
+    unitTypes: { unit0: "commander", unit1: "default" },
+    types: {
+      commander: { file: "c.png", size: 1.5, asset: asset("commander") },
+      default: { file: "d.png", size: 1, asset: asset("default") },
+      ghost: { size: 2, skipped: "no-source" },
+    },
+    errors,
+  };
+}
+
+describe("a game's map icons (#5636)", () => {
+  it("sends the icon types in the facts, then the pictures the hub lacks", async () => {
+    const watch = watcher({
+      dataset: () => roster(2),
+      icons: readIcons(),
+      hubHasIcon: (type) => type === "default",
+    });
+
+    const report = await run(watch);
+
+    // The read asks for the hub's assets.
+    expect(watch.iconReads).toEqual([true]);
+    const [facts] = watch.published;
+    expect(facts.iconTypes).toEqual([
+      { name: "commander", size: 1.5 },
+      { name: "default", size: 1 },
+      { name: "ghost", size: 2 },
+    ]);
+    expect(facts.units.map((unit) => unit.iconType)).toEqual([
+      "commander",
+      "default",
+    ]);
+    // Facts first, since the hub refuses a picture for a type it was not told
+    // about, and only the one picture the hub lacks.
+    expect(watch.order).toEqual(["facts", "icons"]);
+    expect(watch.iconsSent).toEqual([["commander"]]);
+    const askedIcons = watch.asked
+      .flat()
+      .filter((key) => key.keyed_on === "icon");
+    expect(askedIcons).toEqual([
+      {
+        keyed_on: "icon",
+        game: "ba",
+        icon_type: "commander",
+        variant: "icon",
+        source_hash: "icon-src-commander",
+      },
+      {
+        keyed_on: "icon",
+        game: "ba",
+        icon_type: "default",
+        variant: "icon",
+        source_hash: "icon-src-default",
+      },
+    ]);
+    expect(report.games[0].icons).toBe(1);
+    expect(pictureSweepSummary(report)).toContain("Sent one map icon.");
+  });
+
+  it("sends no icon types or pictures for a read with errors, and still sends the game", async () => {
+    for (const icons of [
+      readIcons(["could not read gamedata/icontypes.lua"]),
+      new Error("worker died"),
+    ]) {
+      const watch = watcher({ dataset: () => roster(2), icons });
+
+      const report = await run(watch);
+
+      expect(report.failed).toEqual([]);
+      expect(watch.published).toHaveLength(1);
+      expect(watch.published[0]).not.toHaveProperty("iconTypes");
+      expect(watch.iconsSent).toEqual([]);
+      expect(report.games[0]).not.toHaveProperty("icons");
+    }
   });
 });
 

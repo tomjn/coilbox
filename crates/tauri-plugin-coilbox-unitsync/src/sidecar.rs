@@ -232,6 +232,8 @@ pub fn build_unit_defs_args(
 
 /// Build args for `--unit-icons` mode: the game whose units' map icon types to
 /// read, and the cache directory the pictures and the record are written to.
+/// `asset_dir` additionally encodes each picture as the hub's `icon` asset
+/// (issue #5636).
 ///
 /// The mode's fields live once in `coilbox_unitsync_worker::UnitIconsArgs`, so
 /// this function only has to add `--lib`/`--datadir`.
@@ -240,12 +242,14 @@ pub fn build_unit_icons_args(
     datadir: &str,
     game: &str,
     cache_dir: Option<&str>,
+    asset_dir: Option<&str>,
 ) -> Vec<String> {
     let mut args = build_args(lib, datadir);
     args.extend(
         coilbox_unitsync_worker::Mode::UnitIcons(coilbox_unitsync_worker::UnitIconsArgs {
             game: game.into(),
             cache_dir: cache_dir.map(String::from),
+            asset_dir: asset_dir.map(String::from),
         })
         .to_args(),
     );
@@ -1873,6 +1877,7 @@ mod tests {
             "/data",
             "SplinterFaction.sdd",
             Some("/cache/buildpics"),
+            Some("/assets"),
         );
         assert!(a.contains(&"--unit-icons".to_string()));
         let recovered = UnitIconsArgs::from_args(&a).expect("valid argv");
@@ -1881,6 +1886,7 @@ mod tests {
             UnitIconsArgs {
                 game: "SplinterFaction.sdd".into(),
                 cache_dir: Some("/cache/buildpics".into()),
+                asset_dir: Some("/assets".into()),
             }
         );
         // The neighbouring def reads are named by their own flags.

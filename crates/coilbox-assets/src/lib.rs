@@ -32,7 +32,7 @@ const VOCABULARY_JSON: &str = include_str!("../../../shared/asset-vocabulary.jso
 /// identity and changes nothing about what the picture may be.
 pub const RENDER_CLASS: &str = "render";
 
-/// Which of the hub's three key shapes addresses this class of picture. They are
+/// Which of the hub's key shapes addresses this class of picture. They are
 /// different shapes on purpose and are not unified.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -40,6 +40,9 @@ pub enum KeyedOn {
     Unit,
     Map,
     Faction,
+    /// A game's map icon type (issue #5636), keyed on the game and the type's
+    /// name.
+    Icon,
 }
 
 /// What one class of picture may be, checked against the encoded bytes by the hub
@@ -612,6 +615,20 @@ mod tests {
         );
     }
 
+    /// The hub's own numbers for a map icon, from its `docs/unit-icons.md`
+    /// (issue #5636).
+    #[test]
+    fn a_map_icon_is_a_lossless_webp_keyed_on_the_icon_type() {
+        let icon = class_for_variant("icon").unwrap();
+        assert_eq!(icon.keyed_on, KeyedOn::Icon);
+        assert_eq!(icon.mime, "image/webp");
+        assert_eq!(icon.encode_profile, "webp-lossless-128");
+        assert!(icon.lossless);
+        assert_eq!(icon.max_edge_px, Some(128));
+        assert_eq!(icon.max_bytes, Some(65536));
+        assert!(!icon.square);
+    }
+
     #[test]
     fn units_key_on_the_unit_and_maps_key_on_the_map() {
         assert_eq!(
@@ -650,7 +667,7 @@ mod tests {
     fn digests_the_shared_document_as_an_outside_tool_does() {
         assert_eq!(
             vocabulary_digest(),
-            "sha256:aa7bb65284e18bc20baa21e6179f01b3d06d7a574efcafceb7d036d4f90fa007"
+            "sha256:b138c4bbc97f9eb477d178e101d455ba43c8c85ceb52a4d411a7b2e056ab0f00"
         );
     }
 

@@ -1458,6 +1458,39 @@ pub struct IconType {
     /// Why there is no `file`.
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub skipped: Option<IconPictureSkip>,
+    /// The picture encoded as the hub's `icon` asset and written to disk. Set
+    /// only by a run given an asset directory (issue #5636), which writes no
+    /// cache record, so a record never holds one.
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub asset: Option<IconTypeAsset>,
+}
+
+/// An icon type's picture encoded as the asset the hub takes, written to disk.
+/// The same shape as [`FactionLogoAsset`] with `variant` always `icon`, and the
+/// bytes are in the file at `path` rather than here.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct IconTypeAsset {
+    /// The hub's variant name, always `icon`.
+    pub variant: String,
+    /// Always `extracted`.
+    pub origin: String,
+    /// The name the game archive declares for itself, see
+    /// [`crate::archive::archive_name_for_game`].
+    pub source_archive: String,
+    /// Absolute path to the encoded file, named after `hash`.
+    pub path: String,
+    /// sha256 of the encoded bytes.
+    pub hash: String,
+    /// sha256 of the bitmap file as read, before any decode.
+    pub source_hash: String,
+    /// The bitmap's path in the game's file system, as `icontypes.lua` names it.
+    pub source_member: String,
+    pub encode_profile: String,
+    pub mime: String,
+    pub width: u32,
+    pub height: u32,
+    pub bytes: u64,
 }
 
 /// Output of `--unit-icons`: the icon type each unit draws on the map, and each

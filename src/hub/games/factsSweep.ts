@@ -1,9 +1,15 @@
 import { plural, t } from "@lingui/core/macro";
-import type { GameItem, Side, UnitDatasetEntry } from "@/content/bindings";
+import type {
+  GameItem,
+  Side,
+  UnitDatasetEntry,
+  UnitIconsResult,
+} from "@/content/bindings";
 import {
   unitsyncGameInfo,
   unitsyncScan,
   unitsyncUnitDataset,
+  unitsyncUnitIcons,
 } from "@/content/bindings";
 import { loadBrandingCatalog, resolveBranding } from "@/content/branding";
 import { isSddName, isSdpName } from "@/content/format";
@@ -20,6 +26,7 @@ import {
   type GameFaction,
   type GameFacts,
   type GameFactsResult,
+  type GameIconType,
   type GameUnitFacts,
   publishGameFacts,
 } from "./facts";
@@ -70,8 +77,8 @@ import {
  *
  * ## Why it is a button and not something that happens
  *
- * A sweep mounts each game's archive set twice, once for its sides and once for
- * its unit graph, which is seconds a game. Nothing about opening a settings page
+ * A sweep mounts each game's archive set three times, once for its sides, once
+ * for its unit graph and once for its map icons, which is seconds a game. Nothing about opening a settings page
  * says that is wanted now, which is the reason the map catalog sweep is a button
  * too.
  */
@@ -127,6 +134,8 @@ export interface GameSweepTools {
   scan: typeof unitsyncScan;
   info: typeof unitsyncGameInfo;
   dataset: typeof unitsyncUnitDataset;
+  /** Each unit's map icon type and the game's icon types (issue #5636). */
+  icons: typeof unitsyncUnitIcons;
   send: typeof publishGameFacts;
   releases: typeof dlRapidReleaseArchives;
   /** The branding catalog links are matched against (issue #1950), read once
@@ -138,6 +147,7 @@ export const liveGameSweepTools: GameSweepTools = {
   scan: unitsyncScan,
   info: unitsyncGameInfo,
   dataset: unitsyncUnitDataset,
+  icons: unitsyncUnitIcons,
   send: publishGameFacts,
   releases: dlRapidReleaseArchives,
   branding: loadBrandingCatalog,
@@ -312,14 +322,52 @@ export function factionKeys(
   return keys;
 }
 
+/** What a game says about its map icons, as the facts carry it. */
+export interface GameIcons {
+  iconTypes: GameIconType[];
+  /** Each unit's icon type, under the unit's lowercase name. */
+  unitTypes: Record<string, string>;
+}
+
+/**
+ * The game's map icon types and each unit's, out of what unitsync read, or null
+ * when the read cannot be trusted to be the whole game (issue #5636).
+ *
+ * Sending `iconTypes` replaces every icon type the hub holds for the game, so a
+ * read that failed must not travel as a game with fewer of them. A read that
+ * reported any error, or found no units, says nothing instead. A good read is
+ * never empty: unitsync adds the engine's `default` type when a game defines
+ * none, as the engine does.
+ *
+ * Exported for its own test.
+ */
+export function gameIcons(
+  read: Pick<UnitIconsResult, "unitTypes" | "types" | "errors"> | null,
+): GameIcons | null {
+  if (!read || read.errors.length > 0) return null;
+  const names = Object.keys(read.types);
+  if (names.length === 0 || Object.keys(read.unitTypes).length === 0) {
+    return null;
+  }
+  return {
+    iconTypes: names.sort().map((name) => ({
+      name,
+      size: read.types[name]?.size ?? 1,
+    })),
+    unitTypes: read.unitTypes,
+  };
+}
+
 /** The factions, units and start units of one game, ready to send. Exported for
  *  the picture sweep, which sends a game's facts before its faction logos (issue
- *  #4387). */
+ *  #4387) and its map icons (issue #5636). `icons` is null for a game whose
+ *  icons were not read, and then the facts say nothing about them. */
 export function factsFor(
   { game, shortname, release, baseGame }: Sendable,
   units: readonly UnitDatasetEntry[],
   sides: readonly Side[],
   brandingEntries: Awaited<ReturnType<typeof loadBrandingCatalog>>,
+  icons: GameIcons | null = null,
 ): GameFacts {
   const keys = factionKeys(units, sides);
 
@@ -353,8 +401,10 @@ export function factsFor(
       .map((side) => side.startUnit?.trim())
       .filter((start): start is string => !!start),
     ...(factions.length > 0 ? { factions } : {}),
+    ...(icons ? { iconTypes: icons.iconTypes } : {}),
     units: units.map((unit): GameUnitFacts => {
       const key = keys.get(unit.name.toLowerCase());
+      const iconType = icons?.unitTypes[unit.name.toLowerCase()];
       // The name a player reads, falling back to the name the game knows the
       // unit by. A unitdef that declares no `name`, or declares it as a space,
       // still has to print as something in a list, and `armcom` is the truest
@@ -378,6 +428,7 @@ export function factsFor(
         // and the hub renders whatever arrives. A worker too old to report any
         // sends `{}`, which is a unit page with no table rather than a refusal.
         stats: unit.stats ?? {},
+        ...(iconType ? { iconType } : {}),
       };
     }),
   };
@@ -435,12 +486,19 @@ export async function sweepGameFacts(
     });
 
     try {
-      // Two mounts: the sides root the build graph, and the dataset is the graph.
-      const [info, dataset] = await Promise.all([
+      // Three mounts: the sides root the build graph, the dataset is the graph,
+      // and the icons are each unit's map icon (issue #5636). A game whose icons
+      // cannot be read still sends its units, saying nothing about icons.
+      const [info, dataset, icons] = await Promise.all([
         tools.info({ enginePath, dataDir, gameArchive }),
         tools.dataset({ enginePath, dataDir, gameArchive }),
+        tools.icons({ enginePath, dataDir, gameArchive }).catch(() => null),
       ]);
-      report.errors.push(...info.errors, ...dataset.errors);
+      report.errors.push(
+        ...info.errors,
+        ...dataset.errors,
+        ...(icons?.errors ?? []),
+      );
 
       // A complete submission with no units in it would retire everything the
       // hub holds for this game, so a read that came back empty is a skip.
@@ -457,7 +515,13 @@ export async function sweepGameFacts(
       });
       const results = await tools.send(
         hubUrl,
-        factsFor(entry, dataset.units, info.sides, brandingEntries),
+        factsFor(
+          entry,
+          dataset.units,
+          info.sides,
+          brandingEntries,
+          gameIcons(icons),
+        ),
       );
       report.sent += 1;
       report.refused.push(
