@@ -53,10 +53,20 @@ const header: ReplayTrackHeader = {
     [32, 48],
     [16, 16],
   ],
+  unitTypes: [],
+  unitParams: [],
   weaponDefs: ["laser"],
   featureDefs: ["armmex_dead"],
   teams: [],
-  features: { def: [0], team: [1], x: [10], z: [20], first: [0], last: [150] },
+  features: {
+    def: [0],
+    team: [1],
+    x: [10],
+    z: [20],
+    first: [0],
+    last: [150],
+    metal: [0],
+  },
 };
 
 /** What the commands layer does, held in the test's hands. */

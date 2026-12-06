@@ -8,7 +8,13 @@ import { ReplayTrackError } from "./fault";
  * Every array is a view of one `ArrayBuffer`, so reading a window copies
  * nothing. A frame `F` is absolute. A unit's keys are the slice of each key
  * array from `unitTransformStart[i]` to `unitTransformStart[i + 1]`, and the
- * same for status keys and for a projectile's.
+ * same for status keys, target tracks and a projectile's keys. A status key's
+ * unit rules parameters are `paramStart[s]` to `paramStart[s + 1]`, and a
+ * target track's keys `targetKeyStart[t]` to `targetKeyStart[t + 1]`.
+ *
+ * Read a value at a frame with the functions in `curves.ts` (`statusFlagsAt`,
+ * `shieldAt`, `stockpileAt`, `unitParamAt`, `targetKeyAt`) rather than
+ * searching the arrays again.
  *
  * Do not pass a `TrackWindow` or one of its arrays as a React prop. React's
  * development build diffs a typed array element by element, which cost 2
@@ -30,6 +36,8 @@ export interface TrackWindow {
   unitTransformStart: Uint32Array;
   /** `unitCount + 1` entries. */
   unitStatusStart: Uint32Array;
+  /** `unitCount + 1` entries, into the target track arrays. */
+  unitTargetStart: Uint32Array;
   /** An index in the header's `unitDefs`. */
   unitDef: Uint16Array;
   unitTeam: Uint8Array;
@@ -49,6 +57,41 @@ export interface TrackWindow {
   /** 0 to 65,535. */
   statusHealth: Uint16Array;
   statusBuild: Uint16Array;
+  /** 0 to 65,535 of the unit type's `shieldPower`. 0 with no shield. */
+  statusShield: Uint16Array;
+  /** Shots in the stockpile. */
+  statusStockpile: Uint16Array;
+  /** {@link STATUS_FLAG} bits. All 0 in a track from before recorder 7. */
+  statusFlags: Uint8Array;
+  /** `statusCount + 1` entries, into the parameter arrays. */
+  paramStart: Uint32Array;
+
+  /**
+   * Every unit rules parameter a status key has a number for, in rising order
+   * of `paramIndex`. One that is missing has never been set, which is not 0.
+   */
+  paramValue: Float32Array;
+  /** An index in the header's `unitParams`. */
+  paramIndex: Uint8Array;
+
+  /** The weapon number from 1, or 0 for builder work. */
+  targetWeapon: Uint8Array;
+  /** `targetTracks + 1` entries, into the target key arrays. */
+  targetKeyStart: Uint32Array;
+  targetFrame: Uint32Array;
+  /** See {@link TARGET_KIND}. A kind not listed there means no target. */
+  targetKind: Uint8Array;
+  /**
+   * For a unit kind, an index in this window's units. For a projectile, an
+   * index in this window's projectiles. For a feature kind, an index in the
+   * header's `features`. 0 otherwise.
+   */
+  targetReference: Uint32Array;
+  /** Elmos, for a kind of 128 or more. 0 otherwise. */
+  targetX: Float32Array;
+  targetZ: Float32Array;
+  /** Build power in use, 255 for full. 0 for a weapon. */
+  targetBuildPower: Uint8Array;
 
   projectileCount: number;
   projectileSerial: Uint32Array;
@@ -70,9 +113,33 @@ export interface TrackWindow {
 }
 
 /** Must match `LAYOUT_VERSION` in `track_view.rs`. */
-export const LAYOUT_VERSION = 1;
+export const LAYOUT_VERSION = 2;
 
-const HEADER_WORDS = 10;
+const HEADER_WORDS = 12;
+
+/** The bits of {@link TrackWindow.statusFlags}. */
+export const STATUS_FLAG = {
+  on: 1,
+  cloaked: 2,
+  stunned: 4,
+  /** A transport is carrying it. */
+  carried: 8,
+} as const;
+
+/** The kinds of target, as `docs/reference/replay-track-format.md` lists them. */
+export const TARGET_KIND = {
+  none: 0,
+  unit: 1,
+  feature: 2,
+  projectile: 4,
+  buildUnit: 16,
+  reclaimUnit: 17,
+  reclaimFeature: 18,
+  resurrectFeature: 19,
+  captureUnit: 20,
+  position: 128,
+  terraform: 129,
+} as const;
 
 function bad(message: string): ReplayTrackError {
   return new ReplayTrackError({
@@ -103,6 +170,9 @@ export function decodeWindowPayload(
     statuses,
     projectiles,
     keys,
+    targetTracks,
+    targetKeys,
+    params,
   ] = head;
 
   let at = HEADER_WORDS * 4;
@@ -139,6 +209,7 @@ export function decodeWindowPayload(
     unitLast: u32(units),
     unitTransformStart: u32(units + 1),
     unitStatusStart: u32(units + 1),
+    unitTargetStart: u32(units + 1),
     unitDef: u16(units),
     unitTeam: u8(units),
     transformFrame: u32(transforms),
@@ -149,8 +220,22 @@ export function decodeWindowPayload(
     rotationC: i16(transforms),
     rotationDropped: u8(transforms),
     statusFrame: u32(statuses),
+    paramStart: u32(statuses + 1),
     statusHealth: u16(statuses),
     statusBuild: u16(statuses),
+    statusShield: u16(statuses),
+    statusStockpile: u16(statuses),
+    statusFlags: u8(statuses),
+    paramValue: f32(params),
+    paramIndex: u8(params),
+    targetKeyStart: u32(targetTracks + 1),
+    targetWeapon: u8(targetTracks),
+    targetFrame: u32(targetKeys),
+    targetReference: u32(targetKeys),
+    targetX: f32(targetKeys),
+    targetZ: f32(targetKeys),
+    targetKind: u8(targetKeys),
+    targetBuildPower: u8(targetKeys),
     projectileCount: projectiles,
     projectileSerial: u32(projectiles),
     projectileFirst: u32(projectiles),
@@ -171,6 +256,9 @@ export function decodeWindowPayload(
   if (
     window.unitTransformStart[units] !== transforms ||
     window.unitStatusStart[units] !== statuses ||
+    window.unitTargetStart[units] !== targetTracks ||
+    window.paramStart[statuses] !== params ||
+    window.targetKeyStart[targetTracks] !== targetKeys ||
     window.projectileKeyStart[projectiles] !== keys
   ) {
     throw bad("a unit's key ranges do not add up to the keys");
