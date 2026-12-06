@@ -40980,6 +40980,10 @@ msgstr "退出按钮"
 msgid "Quote"
 msgstr "引用"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Radar"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Radar cannot pick the unit up at all. A unit still being built is not stealthed."
@@ -41175,6 +41179,10 @@ msgstr "每消耗射程"
 #, fuzzy
 msgid "Range used for damage scaling"
 msgstr "用于伤害缩放的射程"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Ranges as the match began."
+msgstr ""
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -43803,6 +43811,7 @@ msgstr "提醒未准备的玩家"
 msgid "ringed gas giant"
 msgstr "带环气态巨行星"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Rings"
@@ -47202,6 +47211,7 @@ msgstr "为获得射击角度而侧移"
 msgid "sidetexture and fronttexture: the same bitmap used for both faces of the flame."
 msgstr "sidetexture 和 fronttexture：火焰两个面使用的同一张位图。"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/workshop/unitReference.ts
 #, fuzzy
 msgid "Sight"
@@ -58667,6 +58677,10 @@ msgstr "已排除的武器：{line}"
 #, fuzzy
 msgid "Weapon name"
 msgstr "武器名称"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Weapon range"
+msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy

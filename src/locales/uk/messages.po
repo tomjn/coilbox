@@ -40980,6 +40980,10 @@ msgstr "Кнопка виходу"
 msgid "Quote"
 msgstr "Цитувати"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Radar"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Radar cannot pick the unit up at all. A unit still being built is not stealthed."
@@ -41175,6 +41179,10 @@ msgstr "Дальність на вартість"
 #, fuzzy
 msgid "Range used for damage scaling"
 msgstr "Дальність для масштабування шкоди"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Ranges as the match began."
+msgstr ""
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -43803,6 +43811,7 @@ msgstr "Нагадати неготовим"
 msgid "ringed gas giant"
 msgstr "газовий гігант із кільцями"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Rings"
@@ -47202,6 +47211,7 @@ msgstr "Робить крок убік, щоб вистрілити"
 msgid "sidetexture and fronttexture: the same bitmap used for both faces of the flame."
 msgstr "sidetexture і fronttexture: той самий растр для обох граней полум’я."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/workshop/unitReference.ts
 #, fuzzy
 msgid "Sight"
@@ -58667,6 +58677,10 @@ msgstr "Зброю не враховано: {line}"
 #, fuzzy
 msgid "Weapon name"
 msgstr "Назва зброї"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Weapon range"
+msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy

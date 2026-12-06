@@ -21,6 +21,13 @@ import {
   type MapViewStatus,
 } from "../../replayMapView/loop";
 import type { PaintCounts, TeamStyle } from "../../replayMapView/paint";
+import {
+  type RangeRings,
+  RING_KINDS,
+  RING_STYLES,
+  type RingKind,
+  rangeRings,
+} from "../../replayMapView/rings";
 import { paramColours } from "../../replayMapView/states";
 import { TIMELINE_KEYS } from "../../replayMapView/timelineKeys";
 import { layerStyle } from "../../replayMapView/zoom";
@@ -29,6 +36,7 @@ import type { ReplayTrackError, ReplayTrackHandle } from "../../replayTrack";
 import { useUnitMapBars } from "../../unitMapBars";
 import { type UnitDrawing, useUnitDrawing } from "../../unitMapDrawing";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
+import { useUnitMapRings } from "../../unitMapRings";
 import { useUnitMapStates } from "../../unitMapStates";
 import { useMapZoom } from "../../useMapZoom";
 import { useMatchClock } from "../../useMatchClock";
@@ -339,6 +347,72 @@ export function StateKey({
   );
 }
 
+/**
+ * The chosen unit's range rings from the header's unit types, or null with
+ * the Rings switch off, no unit chosen or no facts in the track.
+ */
+export function useChosenRings(
+  header: ReplayTrackHeader | null,
+  chosen: ChosenUnit | null,
+  on: boolean,
+): RangeRings | null {
+  const types = header?.unitTypes;
+  const serial = chosen?.serial;
+  const def = chosen?.def;
+  return useMemo(
+    () =>
+      on && types && serial !== undefined && def !== undefined
+        ? rangeRings(types, serial, def)
+        : null,
+    [on, types, serial, def],
+  );
+}
+
+/** What each of the chosen unit's rings is, drawn in its own line. */
+export function RingKey({ rings }: { rings: RangeRings | null }) {
+  const { t: tr } = useLingui();
+  if (!rings) return null;
+  const words: Record<RingKind, string> = {
+    weapon: tr`Weapon range`,
+    sight: tr`Sight`,
+    radar: tr`Radar`,
+  };
+  const shown = RING_KINDS.filter((kind) =>
+    rings.rings.some((ring) => ring.kind === kind),
+  );
+  return (
+    <div data-ring-key className="flex flex-col gap-1 text-xs">
+      <ul className="flex flex-col gap-1">
+        {shown.map((kind) => (
+          <li key={kind} className="flex items-center gap-1.5">
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="6"
+              className="shrink-0"
+              viewBox="0 0 16 6"
+            >
+              <line
+                x1="0"
+                y1="3"
+                x2="16"
+                y2="3"
+                stroke={RING_STYLES[kind].colour}
+                strokeWidth="2"
+                strokeDasharray={RING_STYLES[kind].dash.join(" ") || undefined}
+              />
+            </svg>
+            {words[kind]}
+          </li>
+        ))}
+      </ul>
+      <p className="text-muted-foreground">
+        <Trans>Ranges as the match began.</Trans>
+      </p>
+    </div>
+  );
+}
+
 /** Whose a team is, in words, so two teams are told apart without colour. */
 /** The space between the unit's name and its ring or the map's edge, in CSS
  *  pixels. */
@@ -439,6 +513,8 @@ export function ReplayMapUnits({
   adopted,
   mapName,
   minimapUrl,
+  chosen,
+  onChoose,
 }: {
   handle: ReplayTrackHandle;
   /** Whose colours the teams wear: the chart's, from the replay's own match. */
@@ -448,6 +524,9 @@ export function ReplayMapUnits({
   adopted: boolean;
   mapName: string;
   minimapUrl: string | null;
+  /** The clicked unit, held by the card so the 3D mode can ring it too. */
+  chosen: ChosenUnit | null;
+  onChoose: (chosen: ChosenUnit | null) => void;
 }) {
   const { clock } = useMatchClock();
   if (!adopted) return null;
@@ -459,6 +538,8 @@ export function ReplayMapUnits({
       clock={clock}
       mapName={mapName}
       minimapUrl={minimapUrl}
+      chosen={chosen}
+      setChosen={onChoose}
     />
   );
 }
@@ -478,6 +559,8 @@ function UnitsView({
   clock,
   mapName,
   minimapUrl,
+  chosen,
+  setChosen,
 }: {
   handle: ReplayTrackHandle;
   info: DemoInfo;
@@ -485,6 +568,8 @@ function UnitsView({
   clock: ReplayClock;
   mapName: string;
   minimapUrl: string | null;
+  chosen: ChosenUnit | null;
+  setChosen: (chosen: ChosenUnit | null) => void;
 }) {
   const { t: tr } = useLingui();
   const keys = useTimelineKeys();
@@ -503,7 +588,6 @@ function UnitsView({
   zoomRef.current = zoom.view;
   const [status, setStatus] = useState<MapViewStatus>({ kind: "ready" });
   const [pointed, setPointed] = useState<Named | null>(null);
-  const [chosen, setChosen] = useState<ChosenUnit | null>(null);
   const life = useUnitLife(handle, chosen);
   // Read by the loop when it is made, and handed to it again as they change.
   const styles = useUnitMapStyles(info, replayPath, header.teams);
@@ -528,6 +612,10 @@ function UnitsView({
   const [bars, setBars] = useUnitMapBars();
   const barsRef = useRef(bars);
   barsRef.current = bars;
+  const [ringsOn, setRingsOn] = useUnitMapRings();
+  const rings = useChosenRings(header, chosen, ringsOn);
+  const ringsRef = useRef(rings);
+  ringsRef.current = rings;
   const layers = useMapLayerToggles(UNIT_MAP_LAYERS);
   const { on } = layers;
   // The map's size in world units, which a Zero-K file's areas are placed in.
@@ -570,6 +658,7 @@ function UnitsView({
       explosions: explosionsRef.current,
       states: statesRef.current,
       bars: barsRef.current,
+      rings: ringsRef.current,
       surface: () => {
         if (!ctx || canvas.width === 0) return null;
         const { zoom: z, x, y } = zoomRef.current;
@@ -683,6 +772,10 @@ function UnitsView({
   useEffect(() => {
     viewRef.current?.setBars(bars);
   }, [bars]);
+
+  useEffect(() => {
+    viewRef.current?.setRings(rings);
+  }, [rings]);
 
   // The ring goes round the unit the pointer is on, or the chosen one.
   const named = pointed ?? chosen;
@@ -886,11 +979,13 @@ function UnitsView({
               ...(explosions ? ["explosions"] : []),
               ...(statesOn ? ["states"] : []),
               ...(bars ? ["bars"] : []),
+              ...(ringsOn ? ["rings"] : []),
             ]}
             onValueChange={(picked) => {
               setExplosions(picked.includes("explosions"));
               setStatesOn(picked.includes("states"));
               setBars(picked.includes("bars"));
+              setRingsOn(picked.includes("rings"));
             }}
           >
             <RailSwitch value="explosions">
@@ -902,8 +997,12 @@ function UnitsView({
             <RailSwitch value="bars">
               <Trans>Bars</Trans>
             </RailSwitch>
+            <RailSwitch value="rings">
+              <Trans>Rings</Trans>
+            </RailSwitch>
           </ToggleGroup>
           {statesOn && <StateKey names={header.unitParams} colours={colours} />}
+          <RingKey rings={rings} />
           {layers.layersShown ? (
             <div data-map-controls className="flex flex-col gap-3">
               <LayerSwitches layers={layers} only={UNIT_MAP_LAYERS} />

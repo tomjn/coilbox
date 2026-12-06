@@ -7,6 +7,7 @@ import {
   paintBars,
 } from "./bars";
 import type { UnitIcons } from "./icons";
+import { paintRings, type RangeRings } from "./rings";
 import type { MapScene } from "./scene";
 import {
   CLOAKED_ALPHA,
@@ -241,6 +242,8 @@ export function buildAlpha(build: number): number {
  * ring, and the rest beside units large enough to read them. Null leaves them
  * off. `bars` turns on the health and build bars of `bars.ts` (#5625), under
  * units large enough to read them. A carried unit is never drawn on its own.
+ * `rings` are the chosen
+ * unit's range rings (#5642), drawn over the rest, or null for none.
  */
 export function paintScene(
   ctx: PaintContext,
@@ -251,6 +254,7 @@ export function paintScene(
   icons: UnitIcons | null = null,
   states: readonly string[] | null = null,
   bars = false,
+  rings: RangeRings | null = null,
 ): PaintCounts {
   const { scale, pixelRatio: u, originX, originZ } = view;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -296,6 +300,7 @@ export function paintScene(
     : noStates();
   paintProjectiles(ctx, scene, view);
   paintExplosions(ctx, scene, view);
+  paintRings(ctx, scene, rings, view);
 
   let ring: PaintCounts["ring"] = null;
   if (ringed >= 0) {

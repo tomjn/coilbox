@@ -40998,6 +40998,10 @@ msgstr "Avslutt-knapp"
 msgid "Quote"
 msgstr "Siter"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Radar"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Radar cannot pick the unit up at all. A unit still being built is not stealthed."
@@ -41193,6 +41197,10 @@ msgstr "Rekkevidde per kostnad"
 #, fuzzy
 msgid "Range used for damage scaling"
 msgstr "Rekkevidde brukt til skadeskalering"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Ranges as the match began."
+msgstr ""
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -43823,6 +43831,7 @@ msgstr "Ring til de som ikke er klare"
 msgid "ringed gas giant"
 msgstr "gassgigant med ringer"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Rings"
@@ -47225,6 +47234,7 @@ msgstr "Tar sidesteg for å få skuddhold"
 msgid "sidetexture and fronttexture: the same bitmap used for both faces of the flame."
 msgstr "sidetexture og fronttexture: samme bitmap brukt på begge sider av flammen."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/workshop/unitReference.ts
 #, fuzzy
 msgid "Sight"
@@ -58698,6 +58708,10 @@ msgstr "Våpen utelatt: {line}"
 #, fuzzy
 msgid "Weapon name"
 msgstr "Våpennavn"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Weapon range"
+msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy

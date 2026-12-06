@@ -40980,6 +40980,10 @@ msgstr "Bouton Quitter"
 msgid "Quote"
 msgstr "Citer"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Radar"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Radar cannot pick the unit up at all. A unit still being built is not stealthed."
@@ -41175,6 +41179,10 @@ msgstr "Portée par coût"
 #, fuzzy
 msgid "Range used for damage scaling"
 msgstr "Portée utilisée pour moduler les dégâts"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Ranges as the match began."
+msgstr ""
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -43803,6 +43811,7 @@ msgstr "Sonner les non-prêts"
 msgid "ringed gas giant"
 msgstr "géante gazeuse à anneaux"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Rings"
@@ -47202,6 +47211,7 @@ msgstr "Se décale pour obtenir un tir"
 msgid "sidetexture and fronttexture: the same bitmap used for both faces of the flame."
 msgstr "sidetexture et fronttexture : le même bitmap utilisé pour les deux faces de la flamme."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/workshop/unitReference.ts
 #, fuzzy
 msgid "Sight"
@@ -58667,6 +58677,10 @@ msgstr "Arme omise : {line}"
 #, fuzzy
 msgid "Weapon name"
 msgstr "Nom de l’arme"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Weapon range"
+msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy

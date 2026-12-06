@@ -19,6 +19,7 @@ import {
   staleWords,
   useAdoptedTrack,
 } from "./ReplayMapUnits";
+import type { ChosenUnit } from "./ReplaySelectedUnit";
 
 type Mode = "units" | "heat" | "3d";
 
@@ -99,6 +100,9 @@ function MapCard({
           maxHeight: heightmap.data.maxHeight ?? 0,
         }
       : null;
+
+  // The unit clicked on the Units map, kept here so the 3D mode rings it too.
+  const [chosen, setChosen] = useState<ChosenUnit | null>(null);
 
   // Where the heading has room for the help entry of the mode that is open.
   const [helpHost, setHelpHost] = useState<HTMLElement | null>(null);
@@ -187,6 +191,8 @@ function MapCard({
                   adopted={adopted}
                   mapName={info.mapName}
                   minimapUrl={minimap.url}
+                  chosen={chosen}
+                  onChoose={setChosen}
                 />
               ) : (
                 <NotShown
@@ -226,6 +232,7 @@ function MapCard({
               heightmap={heightmap.data}
               preview={preview}
               track={adopted && track.status === "ready" ? track.handle : null}
+              chosen={chosen}
             />
           ) : (
             <div className="flex h-48 items-center justify-center">
