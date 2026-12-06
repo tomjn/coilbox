@@ -14940,6 +14940,10 @@ msgstr "Bygger inget än."
 msgid "built"
 msgstr "byggd"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Built"
+msgstr ""
+
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
 msgid "Built <0>{builtColour}</0>."
@@ -19951,6 +19955,7 @@ msgstr "Målhöjd för cylinder"
 msgid "Cylinder targeting height (old spelling)"
 msgstr "Målhöjd för cylinder (gammal stavning)"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
 #: src/content/unitFieldNotes.ts
 #: src/workshop/weaponSlots.ts
@@ -19972,6 +19977,7 @@ msgstr "Skada kommer från att spela upp en match, vilket görs från reprisens 
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Damage dealt"
 msgstr "Utdelad skada"
@@ -20020,6 +20026,10 @@ msgstr "Skada per sekund mot standardpansarklassen, summerad över varje vapen s
 #, fuzzy
 msgid "Damage received"
 msgstr "Mottagen skada"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Damage taken"
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -29350,8 +29360,13 @@ msgstr "Slår tillbaka eldröret längs sin egen lopp när vapnet skjuter, och f
 msgid "Kill"
 msgstr "Fällning"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Killed for each metal"
+msgstr ""
+
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Kills"
 msgstr "Dödade"
@@ -30877,6 +30892,7 @@ msgid "lost"
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Lost"
 msgstr "Förlorade"
@@ -35640,6 +35656,10 @@ msgstr "Inga enheter matchar ”{trimmedQuery}”."
 msgid "No units match."
 msgstr "Inga enheter matchar."
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "No units were counted."
+msgstr ""
+
 #: src/workshop/pages/components/UnitReferenceView.tsx
 #, fuzzy
 msgid "No units."
@@ -36988,6 +37008,10 @@ msgstr "ingenting, vapnet stannar i biblioteket"
 
 #: src/profile/SettingsSection.tsx
 msgid "Nothing, this is standard Coilbox"
+msgstr ""
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Nothing."
 msgstr ""
 
 #: src/notify/NotificationsSettings.tsx
@@ -39863,6 +39887,10 @@ msgstr "Slå upp spelare"
 #, fuzzy
 msgid "Player name"
 msgstr "Spelarnamn"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Player or side"
+msgstr ""
 
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/multiplayer/index.tsx
@@ -54295,6 +54323,10 @@ msgstr ""
 msgid "This match has no track to send."
 msgstr ""
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "This match needs analysing again to count its units."
+msgstr ""
+
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "This match needs analysing again to find its battles."
 msgstr ""
@@ -54303,8 +54335,13 @@ msgstr ""
 msgid "This match needs analysing again to find who was ahead."
 msgstr ""
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "This match needs analysing again to see what each unit killed."
+msgstr ""
+
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "This match needs analysing again."
 msgstr ""
 
@@ -56395,6 +56432,7 @@ msgstr ""
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Unassigned"
 msgstr "Ej tilldelad"
@@ -56612,6 +56650,7 @@ msgstr "enhet"
 #: src/content/index.ts
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #: src/lego/pages/components/ReferencePicker.tsx
 #: src/scenario/validate.ts
 #, fuzzy
@@ -56844,7 +56883,9 @@ msgstr "Enhetsvolym"
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
+#: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/scenario/triggerTypes.ts
@@ -57755,11 +57796,13 @@ msgstr "Värde i spelet"
 
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Value killed"
 msgstr ""
 
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Value lost"
 msgstr ""
 
@@ -58539,6 +58582,10 @@ msgstr "västra kanten"
 msgid "What {builderName} offers, in the order the buttons appear. Drag a row by its handle to move it, or focus the handle and use the arrow keys. The picker covers the whole game, so another side's units go in here the same way this side's do. Taking a unit out of this menu does not remove it from the game. A unit switched off on its own page keeps its place here and is marked disabled instead of disappearing."
 msgstr "Det som {builderName} erbjuder, i den ordning knapparna visas. Dra en rad i dess handtag för att flytta den, eller fokusera handtaget och använd piltangenterna. Väljaren omfattar hela spelet, så en annan sidas enheter läggs in här på samma sätt som den här sidans. Att ta bort en enhet från den här menyn tar inte bort den från spelet. En enhet som stängts av på sin egen sida behåller sin plats här och markeras som avstängd i stället för att försvinna."
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "What {name} killed"
+msgstr ""
+
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy
 msgid "What {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
@@ -58652,6 +58699,10 @@ msgstr "Vad den bygger med"
 #, fuzzy
 msgid "What it changes"
 msgstr "Vad den ändrar"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "What killed {name}"
+msgstr ""
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -59266,6 +59317,10 @@ msgstr "Hela modellen"
 msgid "Whole project"
 msgstr "Hela projektet"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Whole side"
+msgstr ""
+
 #: src/hub/maps/catalogSweep.ts
 #, fuzzy
 msgid "whose archive coilbox could not read"
@@ -59685,6 +59740,7 @@ msgstr "Härlett från det som rörde sig"
 #: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Working out the figures…"
 msgstr ""
 

@@ -69,6 +69,7 @@ import {
   ReplayTimelineDock,
   TimelineKeysProvider,
 } from "./components/ReplayTimelineDock";
+import { ReplayUnitStats } from "./components/ReplayUnitStats";
 import { SendReplayExtrasToHub } from "./components/SendReplayExtrasToHub";
 import { SendReplayToHub } from "./components/SendReplayToHub";
 import { StaleRemixNotice } from "./components/StaleRemixNotice";
@@ -625,6 +626,10 @@ export default function ReplayDetailPage() {
                       battles:
                         replay && showStats ? (
                           <ReplayBattles info={info} />
+                        ) : undefined,
+                      units:
+                        replay && showStats ? (
+                          <ReplayUnitStats info={info} />
                         ) : undefined,
                       builds:
                         replay && showStats ? (

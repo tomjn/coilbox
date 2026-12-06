@@ -143,6 +143,9 @@ vi.mock("./components/ReplayArmies", () => ({
 vi.mock("./components/ReplayBattles", () => ({
   ReplayBattles: () => null,
 }));
+vi.mock("./components/ReplayUnitStats", () => ({
+  ReplayUnitStats: () => <p>units section</p>,
+}));
 vi.mock("./components/ReplayBaseCrops", () => ({
   BasePicturesProvider: ({ children }: { children: ReactNode }) => children,
 }));

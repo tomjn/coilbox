@@ -159,6 +159,9 @@ vi.mock("./components/ReplayArmies", () => ({
 vi.mock("./components/ReplayBattles", () => ({
   ReplayBattles: () => <p>battles section</p>,
 }));
+vi.mock("./components/ReplayUnitStats", () => ({
+  ReplayUnitStats: () => <p>units section</p>,
+}));
 vi.mock("./components/ReplayBaseCrops", () => ({
   BasePicturesProvider: ({ children }: { children: ReactNode }) => children,
 }));
@@ -276,6 +279,7 @@ describe("ReplayDetailPage", () => {
     it.each([
       ["economy", "Economy", "match stats chart"],
       ["armies", "Armies", "armies section"],
+      ["units", "Units", "units section"],
       ["builds", "Build orders", "build orders section"],
       ["events", "Events and chat", "event list with analysis"],
     ])("shows the %s tab the address names", (param, name, section) => {
