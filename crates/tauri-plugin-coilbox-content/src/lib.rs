@@ -1304,6 +1304,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             demo::analysis::store::content_replay_analysis_delete,
             demo::track_store::content_replay_tracks,
             demo::track_store::content_replay_track_upload_facts,
+            demo::stats_store::content_replay_match_stats,
             demo::playback::content_replay_playback_launch,
             startboxes::content_start_boxes,
             demo::track_budget::content_replay_tracks_clear,

@@ -1786,6 +1786,96 @@ export const contentReplayTrackUploadFacts = defineCommand<
   }
 >("coilbox-content", "content_replay_track_upload_facts");
 
+/** A pair of series, one for metal and one for energy. */
+export interface MatchStatsResources<T> {
+  metal: T;
+  energy: T;
+}
+
+/**
+ * A replay's match stats file (#5632), as `docs/reference/match-stats-format.md`
+ * describes it. Each part is columns of equal length. A unit type is an index
+ * into `unitTypes`. A part this file does not hold is absent and named in
+ * `missing`, and a file from an older `statsVersion` lacks the parts added
+ * since.
+ */
+export interface MatchStats {
+  statsVersion: number;
+  gameId: string;
+  loggerVersion: number;
+  recorderVersion: number;
+  framesPerSecond: number;
+  firstFrame: number;
+  lastFrame: number;
+  missing: string[];
+  unitTypes?: {
+    name: string[];
+    class: UnitCategory[];
+    metal: (number | null)[];
+    energy: (number | null)[];
+    icon: (string | null)[];
+  };
+  composition?: {
+    frame: number[];
+    team: number[];
+    type: number[];
+    why: number[];
+    built: number[];
+    building: number[];
+  };
+  value?: {
+    step: number;
+    classes: UnitCategory[];
+    teams: number[];
+    /** Team, then class, then sample. */
+    alive: MatchStatsResources<number[][][]>;
+    /** Team, then sample. */
+    production: MatchStatsResources<number[][]>;
+  };
+  /** Added in version 2. */
+  kills?: {
+    frame: number[];
+    unit: number[];
+    type: number[];
+    team: number[];
+    killer: (number | null)[];
+    killerType: (number | null)[];
+    killerTeam: (number | null)[];
+    metal: number[];
+    energy: number[];
+  };
+  /** Added in version 2. */
+  teamUnitTypes?: {
+    team: number[];
+    type: number[];
+    built: number[];
+    lost: number[];
+    kills: number[];
+    killedMetal: number[];
+    killedEnergy: number[];
+    damageDealt: number[];
+    damageTaken: number[];
+  };
+}
+
+/** Why a replay has no match stats file. */
+export interface MatchStatsUnavailable {
+  reason: "noAnalysis" | "diverged" | "noTrack" | "noUnitList" | "refused";
+  message: string;
+}
+
+/**
+ * A replay's match stats file (#5638). When it is missing, or older than this
+ * build's, Rust works it out from the stored analysis and track first, with no
+ * engine run, so the answer can take a moment on a long match. `stats` is null
+ * when the replay has none, and `unavailable` says why.
+ */
+export const contentReplayMatchStats = defineCommand<
+  { gameId: string },
+  | { stats: MatchStats; unavailable: null }
+  | { stats: null; unavailable: MatchStatsUnavailable }
+>("coilbox-content", "content_replay_match_stats");
+
 /**
  * Whether the hub has a track of a match that this build can play (issue
  * #5520). Null when it has none, or does not list the replay. Asking tells the

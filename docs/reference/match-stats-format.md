@@ -20,6 +20,14 @@ Version 1 has [unit types](#unit-types), [composition](#composition) and [value]
 
 The file is made in parts. Later versions add matchups, battles, advantage, key moments, economy health and first sight, each raising `statsVersion`. A part the writer could not make is left out of the file and named in `missing`.
 
+## In the app
+
+Coilbox keeps one file per analysed match at `content/replay-stats/<game id>.stats.json.gz` in its data folder, beside the stored analysis and track. It makes the file after each analysis that reproduced the match. When a replay's page asks for a file that is missing or has an older `statsVersion`, Coilbox makes it from the stored analysis, the engine's unit list and the track, with no engine run. If the track has gone by then, the older file is used as it is.
+
+A match whose analysis diverged has no file, and neither has one whose counts fail the [checks](#checks). The file is deleted with its analysis. It stays when the track is removed to save space, and the track budget does not count it.
+
+The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings.ts`, which answers the decoded file as `stats`, or `unavailable` with a reason.
+
 ## Header
 
 | Key | Type | What it is |

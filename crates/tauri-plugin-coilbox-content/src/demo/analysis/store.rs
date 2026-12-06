@@ -631,6 +631,8 @@ pub(crate) async fn content_replay_analysis_delete<R: Runtime>(
         let deleted = delete(&dir, &game_id)?;
         // The engine's list of unit definitions numbered that file's events.
         super::super::def_sets::unlink_engine(&super::super::def_sets::dir_beside(&dir), &game_id)?;
+        // The match stats file was made from them.
+        super::super::stats_store::remove(&super::super::stats_store::dir_beside(&dir), &game_id)?;
         Ok(deleted)
     });
     match deleted {

@@ -6465,6 +6465,7 @@ dependencies = [
  "coilbox-3do-convert",
  "coilbox-gamebackup",
  "coilbox-http",
+ "coilbox-match-stats",
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-replay",

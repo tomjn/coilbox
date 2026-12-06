@@ -56,6 +56,7 @@ pub mod map_grids;
 mod orders;
 pub(crate) mod playback;
 pub mod recording_costs;
+pub mod stats_store;
 pub mod track_budget;
 pub mod track_store;
 pub mod track_view;
@@ -475,6 +476,10 @@ pub fn delete_replays(
                     out.skipped.push(format!("analysis {game_id}: {e}"));
                     continue;
                 }
+            }
+            // The match stats file was made from it.
+            if let Err(e) = stats_store::remove(&stats_store::dir_beside(dir), &game_id) {
+                out.skipped.push(format!("match stats {game_id}: {e}"));
             }
         }
         out.analyses += 1;
