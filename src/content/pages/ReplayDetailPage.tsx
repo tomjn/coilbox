@@ -59,6 +59,7 @@ import {
   useReplayTab,
 } from "./components/ReplayPanel";
 import { ReplayRoster } from "./components/ReplayRoster";
+import { ReplaySideBars } from "./components/ReplaySideBars";
 import { ReplayStatsGrid } from "./components/ReplayStatsGrid";
 import {
   ReplayTimelineDock,
@@ -528,6 +529,10 @@ export default function ReplayDetailPage() {
                           )}
                           <ReplayRoster info={info} replayPath={replay?.path} />
                           <ReplayStatsGrid
+                            info={info}
+                            replayPath={replay?.path}
+                          />
+                          <ReplaySideBars
                             info={info}
                             replayPath={replay?.path}
                           />

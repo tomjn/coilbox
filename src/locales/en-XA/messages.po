@@ -1294,6 +1294,11 @@ msgstr ""
 msgid "{0}'s own widgets"
 msgstr ""
 
+#. placeholder {0}: parts[i]
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "{0}%"
+msgstr ""
+
 #: src/placement/preview.ts
 msgid "{absent, plural, one {# is a unit this game has not got, in violet.} other {# are units this game has not got, in violet.}}"
 msgstr ""
@@ -10372,6 +10377,10 @@ msgstr ""
 msgid "Army"
 msgstr ""
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Army value"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 msgid "Around {x}, {z}"
 msgstr ""
@@ -18438,6 +18447,10 @@ msgstr ""
 msgid "Energy produced"
 msgstr ""
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Energy produced a minute"
+msgstr ""
+
 #: src/content/metricLabels.ts
 msgid "Energy received"
 msgstr ""
@@ -26063,6 +26076,10 @@ msgstr ""
 
 #: src/content/metricLabels.ts
 msgid "Metal produced"
+msgstr ""
+
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Metal produced a minute"
 msgstr ""
 
 #: src/content/pages/components/ReplayAwards.tsx
@@ -38312,6 +38329,10 @@ msgstr ""
 msgid "Sides"
 msgstr ""
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Sides at {time}"
+msgstr ""
+
 #: src/lego/roundShape.ts
 #: src/lego/sphereShape.ts
 msgid "Sides must be a whole number, 3 or more."
@@ -45323,6 +45344,10 @@ msgstr ""
 msgid "Total metal"
 msgstr ""
 
+#: src/content/pages/components/ReplaySideBars.tsx
+msgid "Total value"
+msgstr ""
+
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 msgid "Tourney"
 msgstr ""
@@ -45896,6 +45921,7 @@ msgid "UI volume"
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Unassigned"
 msgstr ""
@@ -47002,6 +47028,7 @@ msgstr ""
 msgid "Value in the game"
 msgstr ""
 
+#: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Value killed"
 msgstr ""
