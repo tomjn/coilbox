@@ -1,5 +1,7 @@
 import { t as coreT, plural } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { Button, cn } from "@picoframe/frame";
+import { Expand, ZoomIn, ZoomOut } from "lucide-react";
 import {
   type ComponentProps,
   type CSSProperties,
@@ -21,6 +23,8 @@ import {
   type MapLayer,
   oneOfDeathsAndDamage,
 } from "../../replayMapLayerToggles";
+import { MAX_ZOOM } from "../../replayMapView/zoom";
+import { MAP_BUTTONS_ATTRIBUTE, type MapZoomControls } from "../../useMapZoom";
 import type { ReplayMapLayers } from "../../useReplayMapLayers";
 import { RailSwitch } from "./RailSwitch";
 import { EventLayerHelp } from "./ReplayEventLayers";
@@ -46,20 +50,23 @@ import { SectionHelp } from "./SectionHelp";
 export const MAP_VIEW_HEIGHT =
   "max(16rem, 100cqh - var(--replay-dock-reserve, 0px) - 4.5rem)";
 
+/** The widest the rail beside the map is, so the map has the rest (#5721).
+ *  Its longest switch, "Starting unit deaths", and its notes fit in it. */
+export const RAIL_WIDTH_CLASS = "@xl:w-64";
+
 /**
  * The map and the rail beside it, in every mode of the map card. The rail holds
  * what steers the map and what the map is read by, so a mode puts its switches
  * there and, under them, the legend for each thing that is on. Below a wide
  * window the rail drops under the map.
+ *
+ * Beside the map the rail has a fixed width at the card's right, and the map's
+ * column takes all the width left (#5721), whatever its column gives the card.
  */
 export function ReplayMapLayout({
-  shape,
   map,
   rail,
 }: {
-  /** The map's width and height, which give the box its shape. Null for a view
-   *  that fills the column whatever its size, as the 3D view does. */
-  shape: { width: number; height: number } | null;
   map: ReactNode;
   rail: ReactNode;
 }) {
@@ -68,21 +75,7 @@ export function ReplayMapLayout({
     // for it, which in the page's two columns is not a matter of the window's.
     <div className="@container">
       <div className="flex flex-col gap-4 @xl:flex-row @xl:items-start">
-        <div
-          data-map-column
-          // All the width the card has less the rail's, and no wider than lets
-          // the map keep its shape inside the share of the window's height it
-          // may take, so a tall map still fits on screen. The rail takes the
-          // width the map does not.
-          style={
-            shape
-              ? {
-                  maxWidth: `calc(${MAP_VIEW_HEIGHT} * ${shape.width} / ${shape.height})`,
-                }
-              : undefined
-          }
-          className="min-w-0 @xl:w-full @xl:shrink @xl:grow-0"
-        >
+        <div data-map-column className="min-w-0 @xl:flex-1">
           {map}
         </div>
         <div
@@ -92,11 +85,81 @@ export function ReplayMapLayout({
           // legends does not run past the card. Under the map it is as tall as
           // it needs to be. The padding keeps a focus ring from being clipped.
           style={{ "--rail-max-height": MAP_VIEW_HEIGHT } as CSSProperties}
-          className="flex min-w-0 flex-col gap-3 @xl:basis-52 @xl:grow @xl:shrink-0 @xl:max-h-(--rail-max-height) @xl:overflow-x-hidden @xl:overflow-y-auto @xl:p-1"
+          className={cn(
+            "flex min-w-0 flex-col gap-3 @xl:shrink-0 @xl:max-h-(--rail-max-height) @xl:overflow-x-hidden @xl:overflow-y-auto @xl:p-1",
+            RAIL_WIDTH_CLASS,
+          )}
         >
           {rail}
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The size of a flat map's box, for its `[data-map-ground]`. Beside the rail
+ * it is as tall as the map may be. Above the rail, where the page scrolls, it
+ * is no taller than the map needs at the card's width, so no band of empty
+ * ground pushes the rail down. The map is drawn whole and centred in it.
+ */
+export function flatMapBox(shape: { width: number; height: number }): {
+  style: CSSProperties;
+  className: string;
+} {
+  return {
+    style: {
+      "--map-fill": MAP_VIEW_HEIGHT,
+      "--map-fit": `min(var(--map-fill), 100cqw * ${shape.height} / ${shape.width})`,
+    } as CSSProperties,
+    className: "h-(--map-fit) @xl:h-(--map-fill)",
+  };
+}
+
+/** Zoom in, zoom out and the whole map, for a corner over a flat map (#5722). */
+export function MapZoomButtons({ zoom }: { zoom: MapZoomControls }) {
+  const { t } = useLingui();
+  const { view } = zoom;
+  const buttons = [
+    {
+      label: t`Zoom in`,
+      icon: ZoomIn,
+      onClick: zoom.zoomIn,
+      disabled: view.zoom >= MAX_ZOOM,
+    },
+    {
+      label: t`Zoom out`,
+      icon: ZoomOut,
+      onClick: zoom.zoomOut,
+      disabled: view.zoom <= 1,
+    },
+    {
+      label: t`Show the whole map`,
+      icon: Expand,
+      onClick: zoom.showWhole,
+      disabled: view.zoom <= 1,
+    },
+  ];
+  return (
+    <div
+      {...{ [MAP_BUTTONS_ATTRIBUTE]: "" }}
+      className="absolute bottom-1.5 right-1.5 z-30 flex flex-col gap-1"
+    >
+      {buttons.map(({ label, icon: Icon, onClick, disabled }) => (
+        <Button
+          key={label}
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={label}
+          title={label}
+          disabled={disabled}
+          onClick={onClick}
+          className="size-7 bg-background/80 shadow-sm"
+        >
+          <Icon className="size-4" />
+        </Button>
+      ))}
     </div>
   );
 }

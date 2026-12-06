@@ -7,7 +7,12 @@ import type { DemoInfo } from "../../bindings";
 import { FRAMES_PER_SECOND } from "../../chatClock";
 import { playerLabels, teamLabel } from "../../replayAnalysisEvents";
 import { type MapWorld, NEUTRAL_TEAM_COLOUR } from "../../replayMapLayers";
-import { boxStyle, type MapZoom, toBox } from "../../replayMapView/zoom";
+import {
+  boxCanvasHeight,
+  boxStyle,
+  type MapZoom,
+  toBox,
+} from "../../replayMapView/zoom";
 import {
   placeTrack,
   type StartUnitEnd,
@@ -119,8 +124,12 @@ export function StartUnitCanvas({
     [startUpgrades, world],
   );
   const height =
-    world.worldWidth > 0
-      ? Math.round((CANVAS_WIDTH * world.worldHeight) / world.worldWidth)
+    world.worldWidth > 0 && world.worldHeight > 0
+      ? boxCanvasHeight(
+          view,
+          CANVAS_WIDTH,
+          world.worldWidth / world.worldHeight,
+        )
       : CANVAS_WIDTH;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the emphasis state stands for isLit and dimming

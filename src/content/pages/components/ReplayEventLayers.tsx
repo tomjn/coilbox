@@ -19,7 +19,12 @@ import {
   NEUTRAL_SHAPE,
   NEUTRAL_TEAM_COLOUR,
 } from "../../replayMapLayers";
-import { boxStyle, type MapZoom, toBox } from "../../replayMapView/zoom";
+import {
+  boxCanvasHeight,
+  boxStyle,
+  type MapZoom,
+  toBox,
+} from "../../replayMapView/zoom";
 import { REPLAY_SOURCE_NOTES } from "../../replaySources";
 import { UNIT_CATEGORIES } from "../../unitCategory";
 import type { EventLayers } from "../../useReplayEventLayers";
@@ -134,8 +139,8 @@ export function EventLayerCanvases({
   }, [finishedMarks, colours, emphasis.state, view]);
 
   const marksH =
-    worldWidth > 0
-      ? Math.round((MARKS_WIDTH * worldHeight) / worldWidth)
+    worldWidth > 0 && worldHeight > 0
+      ? boxCanvasHeight(view, MARKS_WIDTH, worldWidth / worldHeight)
       : MARKS_WIDTH;
 
   return (

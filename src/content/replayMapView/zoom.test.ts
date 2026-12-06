@@ -11,6 +11,7 @@ import {
   toBox,
   toMap,
   WHOLE_MAP,
+  wholeMap,
   zoomAbout,
 } from "./zoom";
 
@@ -96,5 +97,69 @@ describe("iconGrowth", () => {
       sizes.add(iconGrowth(zoom));
     }
     expect(sizes.size).toBe((LARGEST_ICON_GROWTH - 1) / 0.25 + 1);
+  });
+});
+
+describe("a box of another shape than the map (#5721)", () => {
+  it("shows the whole map centred along the side it does not fill", () => {
+    // Twice as wide for its height as the map.
+    expect(layerStyle(wholeMap(2))).toEqual({
+      left: "25%",
+      top: "0%",
+      width: "50%",
+      height: "100%",
+    });
+    // Twice as tall.
+    expect(layerStyle(wholeMap(0.5))).toEqual({
+      left: "0%",
+      top: "25%",
+      width: "100%",
+      height: "50%",
+    });
+  });
+
+  it("covers the whole box once zoomed in past the map's width, wherever it is panned", () => {
+    for (const aspect of [2, 0.5, 1.7]) {
+      for (const zoom of [2.5, 4, MAX_ZOOM]) {
+        for (const [dx, dy] of [
+          [10, 10],
+          [-10, -10],
+          [0.1, -0.3],
+        ]) {
+          const view = panBy({ zoom, x: 0.3, y: 0.3, aspect }, dx, dy);
+          const tl = toBox(view, 0, 0);
+          const br = toBox(view, 1, 1);
+          expect(tl.x).toBeLessThanOrEqual(1e-12);
+          expect(tl.y).toBeLessThanOrEqual(1e-12);
+          expect(br.x).toBeGreaterThanOrEqual(1 - 1e-12);
+          expect(br.y).toBeGreaterThanOrEqual(1 - 1e-12);
+        }
+      }
+    }
+  });
+
+  it("keeps the map point under the pointer, and pans by the drag, in a wide box", () => {
+    const pointer = { x: 0.8, y: 0.4 };
+    let view = wholeMap(2);
+    view = zoomAbout(view, 0.5, 0.5, 3);
+    const under = toMap(view, pointer.x, pointer.y);
+    view = zoomAbout(view, pointer.x, pointer.y, 1.5);
+    const after = toBox(view, under.x, under.y);
+    expect(after.x).toBeCloseTo(pointer.x, 10);
+    expect(after.y).toBeCloseTo(pointer.y, 10);
+    const moved = panBy(view, 0.1, 0.05);
+    const shifted = toBox(moved, under.x, under.y);
+    expect(shifted.x).toBeCloseTo(pointer.x + 0.1, 10);
+    expect(shifted.y).toBeCloseTo(pointer.y + 0.05, 10);
+  });
+
+  it("puts a box covering canvas over exactly the box", () => {
+    const view = clampZoom({ zoom: 3, x: 0.2, y: 0.1, aspect: 2 });
+    const box = boxStyle(view);
+    const layer = layerStyle(view);
+    const pc = (v: string) => Number.parseFloat(v) / 100;
+    expect(pc(box.left) * pc(layer.width) + pc(layer.left)).toBeCloseTo(0, 10);
+    expect(pc(box.width) * pc(layer.width)).toBeCloseTo(1, 10);
+    expect(pc(box.height) * pc(layer.height)).toBeCloseTo(1, 10);
   });
 });

@@ -1,9 +1,22 @@
 // @vitest-environment happy-dom
 /** The flat maps' wheel, drag and double click (#5624). */
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type MapZoom, toBox, toMap } from "./replayMapView/zoom";
+import { MapZoomButtons } from "./pages/components/ReplayMapRail";
+import {
+  KEY_ZOOM_STEP,
+  MAX_ZOOM,
+  type MapZoom,
+  toBox,
+  toMap,
+} from "./replayMapView/zoom";
 import { useMapZoom } from "./useMapZoom";
 
 let seen: MapZoom;
@@ -11,13 +24,14 @@ const clicked = vi.fn();
 
 function Ground() {
   const ref = useRef<HTMLDivElement | null>(null);
-  const { view } = useMapZoom(ref);
-  seen = view;
+  const zoom = useMapZoom(ref, 2);
+  seen = zoom.view;
   return (
     <div ref={ref} data-testid="ground">
       <button type="button" onClick={clicked}>
         unit
       </button>
+      <MapZoomButtons zoom={zoom} />
     </div>
   );
 }
@@ -30,7 +44,7 @@ function mount() {
     ({ left: 100, top: 50, width: 400, height: 200 }) as DOMRect;
   ground.setPointerCapture = () => {};
   ground.hasPointerCapture = () => false;
-  return { ground, unit: getByRole("button") };
+  return { ground, unit: getByRole("button", { name: "unit" }) };
 }
 
 const wheel = (el: HTMLElement, x: number, y: number, deltaY: number) =>
@@ -91,7 +105,7 @@ describe("useMapZoom", () => {
     expect(clicked).toHaveBeenCalledOnce();
 
     fireEvent.doubleClick(ground);
-    expect(seen).toEqual({ zoom: 1, x: 0, y: 0 });
+    expect(seen).toMatchObject({ zoom: 1, x: 0, y: 0 });
   });
 
   it("leaves a drag with Shift held alone", () => {
@@ -108,5 +122,53 @@ describe("useMapZoom", () => {
     });
     fireEvent.pointerMove(ground, { clientX: 200, clientY: 100 });
     expect(seen).toEqual(zoomed);
+  });
+
+  describe("its buttons (#5722)", () => {
+    const button = (name: string) =>
+      screen.getByRole("button", { name }) as HTMLButtonElement;
+
+    it("zoom in and out a step about the middle, and go back to the whole map", () => {
+      mount();
+      expect(button("Zoom out").disabled).toBe(true);
+      expect(button("Show the whole map").disabled).toBe(true);
+      expect(button("Zoom in").disabled).toBe(false);
+
+      fireEvent.click(button("Zoom in"));
+      expect(seen.zoom).toBeCloseTo(KEY_ZOOM_STEP, 10);
+      // The middle of the map stays in the middle of the box.
+      const middle = toBox(seen, 0.5, 0.5);
+      expect(middle.x).toBeCloseTo(0.5, 10);
+      expect(middle.y).toBeCloseTo(0.5, 10);
+      fireEvent.click(button("Zoom in"));
+      expect(seen.zoom).toBeCloseTo(KEY_ZOOM_STEP ** 2, 10);
+      expect(button("Zoom out").disabled).toBe(false);
+
+      fireEvent.click(button("Zoom out"));
+      expect(seen.zoom).toBeCloseTo(KEY_ZOOM_STEP, 10);
+      fireEvent.click(button("Show the whole map"));
+      expect(seen).toMatchObject({ zoom: 1, x: 0, y: 0 });
+      expect(button("Zoom out").disabled).toBe(true);
+    });
+
+    it("stops at the largest zoom", () => {
+      mount();
+      while (!button("Zoom in").disabled) fireEvent.click(button("Zoom in"));
+      expect(seen.zoom).toBe(MAX_ZOOM);
+      expect(button("Zoom out").disabled).toBe(false);
+    });
+
+    it("neither pan the map nor reset it when pressed quickly", () => {
+      const { ground } = mount();
+      fireEvent.click(button("Zoom in"));
+      const zoomed = seen;
+      const zoomIn = button("Zoom in");
+      fireEvent.pointerDown(zoomIn, { clientX: 480, clientY: 230, button: 0 });
+      fireEvent.pointerMove(ground, { clientX: 300, clientY: 100 });
+      fireEvent.pointerUp(zoomIn, { button: 0 });
+      expect(seen).toEqual(zoomed);
+      fireEvent.doubleClick(zoomIn);
+      expect(seen).toEqual(zoomed);
+    });
   });
 });

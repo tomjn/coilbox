@@ -96,16 +96,11 @@ export function useReplayMapLayers({
     [heightmap?.width, heightmap?.height],
   );
   const sized = world.worldWidth > 0 && world.worldHeight > 0;
-  // The map's shape, for the box it is drawn in, as a ratio and as the CSS
-  // `aspect-ratio` that says it.
+  // The map's shape, its width over its height.
   const ratio =
     heightmap?.width && heightmap?.height
       ? heightmap.width / heightmap.height
       : 1;
-  const aspect =
-    heightmap?.width && heightmap?.height
-      ? `${heightmap.width} / ${heightmap.height}`
-      : "1 / 1";
 
   // Build orders are read once for the page. A layer that draws them asks for
   // them when it is switched on, including one left on from the last visit.
@@ -267,7 +262,6 @@ export function useReplayMapLayers({
     world,
     sized,
     ratio,
-    aspect,
     orders,
     wantOrders,
     result,

@@ -134,6 +134,6 @@ describe("zoomToBox", () => {
   it("shows the whole map for a box as big as it", () => {
     expect(
       zoomToBox({ minX: 0, minZ: 0, maxX: 8192, maxZ: 4096 }, 8192, 4096),
-    ).toEqual({ zoom: 1, x: 0, y: 0 });
+    ).toEqual({ zoom: 1, x: 0, y: 0, aspect: 1 });
   });
 });

@@ -10,7 +10,7 @@ import { useReplayBattles } from "../../useReplayBattles";
  * it the map's `zoomTo` and its size in elmos.
  */
 export function useBattleZoom(
-  zoomTo: (view: MapZoom) => void,
+  zoomTo: (place: (aspect: number) => MapZoom) => void,
   worldWidth: number,
   worldHeight: number,
 ): void {
@@ -23,7 +23,8 @@ export function useBattleZoom(
     if (!focus || focus.n === seen.current) return;
     seen.current = focus.n;
     const span = spans?.[focus.index];
-    if (span) zoomTo(zoomToBox(span.area, worldWidth, worldHeight));
+    if (span)
+      zoomTo((aspect) => zoomToBox(span.area, worldWidth, worldHeight, aspect));
   }, [focus, spans, zoomTo, worldWidth, worldHeight]);
 }
 

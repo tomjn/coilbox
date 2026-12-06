@@ -30,7 +30,7 @@ import {
 } from "../../replayMapView/rings";
 import { paramColours } from "../../replayMapView/states";
 import { TIMELINE_KEYS } from "../../replayMapView/timelineKeys";
-import { layerStyle } from "../../replayMapView/zoom";
+import { layerStyle, scales } from "../../replayMapView/zoom";
 import { teamLabel } from "../../replaySideLabel";
 import type { ReplayTrackError, ReplayTrackHandle } from "../../replayTrack";
 import { useUnitMapBars } from "../../unitMapBars";
@@ -61,8 +61,10 @@ import { RailSwitch } from "./RailSwitch";
 import { BattleArea, useBattleZoom } from "./ReplayBattleArea";
 import { BoxCountPanel, SelectedBox, useBoxSelect } from "./ReplayBoxCount";
 import {
+  flatMapBox,
   LayerSwitches,
   MapHelp,
+  MapZoomButtons,
   ReplayMapLayout,
   ZoomHelp,
 } from "./ReplayMapRail";
@@ -599,7 +601,7 @@ function UnitsView({
   const countsRef = useRef<HTMLParagraphElement | null>(null);
   const nameRef = useRef<HTMLParagraphElement | null>(null);
   const viewRef = useRef<MapView | null>(null);
-  const zoom = useMapZoom(groundRef);
+  const zoom = useMapZoom(groundRef, mapX / mapZ);
   useBattleZoom(zoom.zoomTo, mapX, mapZ);
   const boxSelect = useBoxSelect(groundRef, mapX, mapZ, zoom.view);
   // Read by the loop at each picture, so a pan draws without a new loop.
@@ -707,12 +709,13 @@ function UnitsView({
       surface: () => {
         if (!ctx || canvas.width === 0) return null;
         const { zoom: z, x, y } = zoomRef.current;
+        const { across } = scales(zoomRef.current);
         return {
           ctx,
           view: {
             width: canvas.width,
             height: canvas.height,
-            scale: (canvas.width * z) / mapX,
+            scale: (canvas.width * across) / mapX,
             pixelRatio,
             originX: x * mapX,
             originZ: y * mapZ,
@@ -753,10 +756,14 @@ function UnitsView({
 
     // The canvas has the screen's own pixels, so a mark's edge is sharp.
     const resize = () => {
-      const width = ground.getBoundingClientRect().width;
+      const box = ground.getBoundingClientRect();
       pixelRatio = window.devicePixelRatio || 1;
-      const w = Math.round(width * pixelRatio);
-      const h = Math.round((w * mapZ) / mapX);
+      const w = Math.round(box.width * pixelRatio);
+      // A box with no height yet, as in a test, is drawn in the map's shape.
+      const h =
+        box.height > 0
+          ? Math.round(box.height * pixelRatio)
+          : Math.round((w * mapZ) / mapX);
       if (canvas.width === w && canvas.height === h) return;
       canvas.width = w;
       canvas.height = h;
@@ -843,6 +850,8 @@ function UnitsView({
     viewRef.current?.setHighlight(named?.serial ?? null);
   }, [named?.serial]);
 
+  const groundBox = flatMapBox({ width: mapX, height: mapZ });
+
   const unitAt = (event: { clientX: number; clientY: number }) => {
     const canvas = canvasRef.current;
     if (!canvas || !viewRef.current) return null;
@@ -857,7 +866,6 @@ function UnitsView({
 
   return (
     <ReplayMapLayout
-      shape={{ width: mapX, height: mapZ }}
       map={
         // biome-ignore lint/a11y/useSemanticElements: a box that holds the map, which a fieldset would restyle.
         <div
@@ -896,9 +904,10 @@ function UnitsView({
           <div
             ref={groundRef}
             data-map-ground
-            style={{ aspectRatio: `${mapX} / ${mapZ}` }}
+            style={groundBox.style}
             className={cn(
               "relative w-full overflow-hidden rounded-md border border-border/50 bg-[#0d1117]",
+              groundBox.className,
               zoom.groundClass,
             )}
           >
@@ -986,6 +995,7 @@ function UnitsView({
                 </span>
               </div>
             )}
+            <MapZoomButtons zoom={zoom} />
           </div>
           {!minimapUrl && (
             <p className="text-xs text-muted-foreground">

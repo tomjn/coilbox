@@ -23,6 +23,7 @@ import type { TeamStyle } from "../../replayMapView/paint";
 import { type MapZoom, toMap } from "../../replayMapView/zoom";
 import { teamLabel } from "../../replaySideLabel";
 import type { ReplayTrackHandle } from "../../replayTrack";
+import { onMapButtons } from "../../useMapZoom";
 import { useMatchFrameValue } from "../../useMatchClock";
 import { useMatchStatsFile } from "../../useMatchStatsFile";
 import { useUnitNames } from "../../useUnitNames";
@@ -68,6 +69,7 @@ export function useBoxSelect(
     let drew = false;
     const onDown = (event: PointerEvent) => {
       if (!event.shiftKey || event.button !== 0 || start) return;
+      if (onMapButtons(event.target)) return;
       // No text selection, and focus goes to the map so Escape reaches it.
       event.preventDefault();
       ground.closest<HTMLElement>("[tabindex]")?.focus({ preventScroll: true });

@@ -17,6 +17,7 @@ import {
   startDotName,
 } from "../../replayMapLayers";
 import {
+  boxCanvasHeight,
   boxStyle,
   layerStyle,
   type MapZoom,
@@ -30,10 +31,12 @@ import { BattleArea, useBattleZoom } from "./ReplayBattleArea";
 import { EventLayerCanvases, EventLayerNotes } from "./ReplayEventLayers";
 import {
   FLAT_LAYERS,
+  flatMapBox,
   HeatLegends,
   LayerSwitches,
   LayersHelp,
   MapHelp,
+  MapZoomButtons,
   ReadNotes,
   ReplayMapLayout,
   ZoomHelp,
@@ -206,7 +209,6 @@ export function ReplayMapHeat({
     layersShown,
     on,
     ratio,
-    aspect,
     world,
     colours,
     dots,
@@ -222,7 +224,7 @@ export function ReplayMapHeat({
 
   const emphasis = useSeriesEmphasis();
   const groundRef = useRef<HTMLDivElement | null>(null);
-  const zoom = useMapZoom(groundRef);
+  const zoom = useMapZoom(groundRef, ratio);
   const { view } = zoom;
   useBattleZoom(zoom.zoomTo, world.worldWidth, world.worldHeight);
   const marksRef = useRef<HTMLCanvasElement | null>(null);
@@ -262,14 +264,17 @@ export function ReplayMapHeat({
     info,
     extent: on.startBoxes ? extent : null,
   });
-  const [marksW, marksH] = [MARKS_WIDTH, Math.round(MARKS_WIDTH / ratio)];
+  const [marksW, marksH] = [
+    MARKS_WIDTH,
+    boxCanvasHeight(view, MARKS_WIDTH, ratio),
+  ];
+  const groundBox = flatMapBox({ width: ratio, height: 1 });
   const recordedGame = units.recorded;
   const differentBuild = otherBuild(units.source);
   const differentBuildName = differentBuild?.name ?? "";
 
   return (
     <ReplayMapLayout
-      shape={{ width: ratio, height: 1 }}
       map={
         // biome-ignore lint/a11y/useSemanticElements: a box that holds the map, which a fieldset would restyle.
         <div
@@ -288,9 +293,10 @@ export function ReplayMapHeat({
               event.preventDefault();
             }
           }}
-          style={{ aspectRatio: aspect }}
+          style={groundBox.style}
           className={cn(
             "relative w-full overflow-hidden rounded-md border border-border/50 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            groundBox.className,
             zoom.groundClass,
           )}
         >
@@ -357,6 +363,7 @@ export function ReplayMapHeat({
               worldHeight={world.worldHeight}
             />
           </div>
+          <MapZoomButtons zoom={zoom} />
         </div>
       }
       rail={
