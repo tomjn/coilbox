@@ -17,6 +17,7 @@ mod lookup;
 mod platform;
 mod rapid;
 mod say;
+mod stats;
 
 #[cfg(test)]
 mod fake_hub;
@@ -281,8 +282,8 @@ async fn run(path: &Path, once: bool) -> ExitCode {
     say::line(
         None,
         &format!(
-            "runner {} on {platform}, logger version {}, recorder version {}, asking {}",
-            config.runner, body.logger_version, body.recorder_version, config.hub
+            "runner {} on {platform}, logger version {}, recorder version {}, stats version {}, asking {}",
+            config.runner, body.logger_version, body.recorder_version, body.stats_version, config.hub
         ),
     );
 
@@ -327,12 +328,16 @@ async fn run(path: &Path, once: bool) -> ExitCode {
             ClaimAnswer::Outdated {
                 logger_version,
                 recorder_version,
+                stats_version,
             } => {
+                let stats = stats_version
+                    .map(|v| format!(" and stats version {v}"))
+                    .unwrap_or_default();
                 say::line(
                     None,
                     &format!(
-                        "the hub takes no work from this runner until it is updated: the hub is at logger version {logger_version} and recorder version {recorder_version}, this runner at {} and {}",
-                        body.logger_version, body.recorder_version
+                        "the hub takes no work from this runner until it is updated: the hub is at logger version {logger_version}, recorder version {recorder_version}{stats}, this runner at logger version {}, recorder version {} and stats version {}",
+                        body.logger_version, body.recorder_version, body.stats_version
                     ),
                 );
                 return ExitCode::FAILURE;
@@ -440,6 +445,26 @@ async fn analyse(path: &Path, replay: &Path) -> ExitCode {
         }
         _ => None,
     };
+    let stats_bytes = match (&ran.run, track_bytes) {
+        (Ok(run), Some(_)) => {
+            let raw = run.events.as_deref().unwrap_or_default();
+            match stats::make_off_runtime(
+                coilbox_replay::analysis::log::hub_events(raw),
+                coilbox_replay::analysis::log::unit_defs_of_raw(raw),
+                coilbox_replay::analysis::log::LOGGER_VERSION,
+                job::track_path(&scratch.0),
+            )
+            .await
+            {
+                Ok(file) => Some(file.len()),
+                Err(e) => {
+                    say(&format!("no stats file for this replay: {e}"));
+                    None
+                }
+            }
+        }
+        _ => None,
+    };
     canceller.abort();
     let report = ran.run.as_ref().ok().map(|run| &run.report);
     let (status, reason, detail) = match &verdict {
@@ -460,6 +485,7 @@ async fn analyse(path: &Path, replay: &Path) -> ExitCode {
             "engine_peak_memory_bytes": peak_memory,
             "scratch_peak_bytes": ran.scratch_peak,
             "track_bytes": track_bytes,
+            "stats_bytes": stats_bytes,
         }))
         .unwrap_or_default()
     );

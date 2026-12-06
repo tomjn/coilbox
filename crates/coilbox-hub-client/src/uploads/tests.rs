@@ -1540,3 +1540,98 @@ fn an_analysis_answer_has_the_shape_the_page_reads() {
         json!({ "kind": "sent", "id": 1, "state": "kept", "reason": null, "again": true })
     );
 }
+
+// --------------------------------------------------------------- stats files
+
+/// A stats file's bytes. Not gzip, which the client never reads.
+const STATS_FILE: &[u8] = b"\x1f\x8b not really gzip \xff";
+
+/// Each stats request's path, authorization and body.
+type StatsSeen = Arc<Mutex<Vec<(String, Option<String>, String)>>>;
+
+/// A hub whose stats route answers with each of `answers` in turn, the last
+/// for every send after, and keeps each request.
+fn stats_hub(answers: Vec<(u16, Value)>) -> (super::fakes::Server, StatsSeen) {
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let log = seen.clone();
+    let answers = Mutex::new(std::collections::VecDeque::from(answers));
+    let server = super::fakes::Server::start(move |request| {
+        log.lock().unwrap().push((
+            request.path.clone(),
+            request.headers.get("authorization").cloned(),
+            String::from_utf8_lossy(&request.body).into_owned(),
+        ));
+        let mut answers = answers.lock().unwrap();
+        let (status, body) = if answers.len() > 1 {
+            answers.pop_front().unwrap()
+        } else {
+            answers.front().cloned().unwrap()
+        };
+        super::fakes::Reply::Json(status, body)
+    });
+    (server, seen)
+}
+
+fn stats_record(state: &str, reason: Option<&str>) -> Value {
+    json!({ "stats": { "id": 4, "game_id": GAME_ID, "stats_version": 7, "state": state, "reason": reason } })
+}
+
+#[tokio::test]
+async fn a_stats_file_is_sent_as_base64_with_its_version_and_is_checked() {
+    use base64::Engine as _;
+    let (hub, seen) = stats_hub(vec![(202, stats_record("checking", None))]);
+
+    let answer = stats::send_with_bearer(&hub.base, "cbrn_key", GAME_ID, 7, STATS_FILE).await;
+
+    assert_eq!(
+        answer,
+        stats::StatsAnswer::Sent {
+            id: Some(4),
+            state: "checking".into(),
+            reason: None,
+            again: false,
+        }
+    );
+    let seen = seen.lock().unwrap();
+    assert_eq!(seen.len(), 1);
+    assert_eq!(seen[0].0, format!("/api/v1/replays/{GAME_ID}/stats"));
+    assert_eq!(seen[0].1.as_deref(), Some("Bearer cbrn_key"));
+    let body: Value = serde_json::from_str(&seen[0].2).unwrap();
+    assert_eq!(body["stats_version"], 7);
+    let file = base64::engine::general_purpose::STANDARD
+        .decode(body["file"].as_str().unwrap())
+        .unwrap();
+    assert_eq!(file, STATS_FILE);
+}
+
+#[tokio::test]
+async fn a_refused_stats_file_carries_the_check_s_reason() {
+    let (hub, _) = stats_hub(vec![(200, stats_record("refused", Some("count_mismatch")))]);
+
+    let answer = stats::send_with_bearer(&hub.base, "k", GAME_ID, 7, STATS_FILE).await;
+
+    assert_eq!(
+        answer,
+        stats::StatsAnswer::Sent {
+            id: Some(4),
+            state: "refused".into(),
+            reason: Some("count_mismatch".into()),
+            again: true,
+        }
+    );
+}
+
+#[tokio::test]
+async fn a_stats_file_sent_before_the_track_stops_with_the_hub_s_reason() {
+    let (hub, _) = stats_hub(vec![(
+        409,
+        json!({ "error": "The hub lists no track for this replay.", "reason": "no_track" }),
+    )]);
+
+    let answer = stats::send_with_bearer(&hub.base, "k", GAME_ID, 7, STATS_FILE).await;
+
+    assert!(matches!(
+        answer,
+        stats::StatsAnswer::Stopped { ref code, status: Some(409), .. } if code == "no_track"
+    ));
+}

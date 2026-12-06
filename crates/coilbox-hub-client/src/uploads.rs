@@ -59,6 +59,7 @@ use crate::HTTP_TIMEOUT;
 pub mod analysis;
 #[cfg(test)]
 mod fakes;
+pub mod stats;
 #[cfg(test)]
 mod tests;
 

@@ -13,8 +13,11 @@ It runs on Linux, on x86_64 and arm64 machines. It needs no browser, no screen a
 3. Downloads the engine, game and map the replay needs, if it does not have them already.
 4. Plays the replay back with Coilbox's replay logger and recorder.
 5. Checks the playback reproduced the match.
-6. Sends the log, waits for the hub to check it, then sends the track.
-7. Tells the hub it has finished, or why it could not.
+6. Works out the match stats file from the log and the track.
+7. Sends the log, waits for the hub to check it, then sends the track, then the match stats file.
+8. Tells the hub it has finished, or why it could not.
+
+A replay whose stats file cannot be worked out, because Coilbox counts its units differently from the log, still gets its log and track. The hub can ask a runner for its stats file later. If the hub refuses a stats file, the runner tells the hub the replay failed.
 
 While it works on a replay, it tells the hub it is still working every third of the claim's lease, which is every 5 minutes at the hub's current setting. If it stops, the hub gives the replay to another runner.
 
@@ -144,6 +147,7 @@ This needs no key and sends nothing to the hub. It downloads what the replay nee
 | `engine_peak_memory_bytes` | The most memory the engine used. |
 | `scratch_peak_bytes` | The most disk the playback's working folder used. |
 | `track_bytes` | The size of the track it made. |
+| `stats_bytes` | The size of the match stats file it made, or `null` if it could not make one. |
 
 If `status` is not `reproduced`, the runner would fail replays like this one. Tell us on the issue tracker with the JSON it printed.
 

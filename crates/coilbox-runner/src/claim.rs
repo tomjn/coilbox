@@ -7,21 +7,27 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use coilbox_hub_client::uploads::analysis::{send_with_bearer, AnalysisAnswer};
+use coilbox_hub_client::uploads::stats::StatsAnswer;
 use coilbox_hub_client::uploads::{
     self, Env, Outcome, Pacing, Sending, Source, TokenFuture, TrackRequest, UploadState,
 };
 use coilbox_replay::analysis::launch::RunControl;
-use coilbox_replay::analysis::log::{hub_events, LOGGER_VERSION};
+use coilbox_replay::analysis::log::{hub_events, unit_defs_of_raw, LOGGER_VERSION};
 
 use crate::content::Content;
 use crate::halt::{self, Halt, Why};
 use crate::hub::{Claim, ClaimUpdate, Hub, Reason};
-use crate::{http, job, say};
+use crate::{http, job, say, stats};
 
 /// How long to wait before sending an analysis again while the hub checks it.
 /// The app's background sender waits the same (`RECHECK_MS` in
 /// `src/hub/replaySend/runner.ts`).
 const CHECKING_WAIT: Duration = Duration::from_secs(60);
+
+/// The needs this runner works by playing the replay back. The hub's `stats`
+/// and `newer_stats` need no engine run, and this runner does not do them yet
+/// (issue #5640).
+const RUN_NEEDS: [&str; 4] = ["analysis", "track", "newer_analysis", "newer_track"];
 
 /// How a claim ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -146,6 +152,12 @@ impl Worker {
                 claim.id
             ));
         }
+        if !RUN_NEEDS.contains(&claim.need.as_str()) {
+            return Ended::Dropped(format!(
+                "the claim's need is {:?}, which this runner does not know how to do",
+                claim.need
+            ));
+        }
         let scratch = Scratch(self.scratch_root.join(&claim.id));
         let _ = std::fs::remove_dir_all(&scratch.0);
         if let Err(e) = std::fs::create_dir_all(&scratch.0) {
@@ -244,22 +256,78 @@ impl Worker {
         };
         say(&format!("track is {track_bytes} bytes"));
 
-        // The log.
-        let events = hub_events(run.events.as_deref().unwrap_or_default());
-        match self.send_log(claim, halt, say, &events).await {
-            Ok(()) => {}
-            Err(ended) => return ended,
+        // The stats file, from the run's own log and track.
+        let raw = run.events.as_deref().unwrap_or_default();
+        let events = hub_events(raw);
+        let made = stats::make_off_runtime(
+            events.clone(),
+            unit_defs_of_raw(raw),
+            LOGGER_VERSION,
+            job::track_path(&scratch.0),
+        )
+        .await;
+        if let Some(why) = halt.why() {
+            return Ended::Stopped(why);
         }
+        // A file that cannot be made, such as one whose unit counts differ
+        // from the log's, takes nothing from the analysis and the track. The
+        // claim goes on without it.
+        let stats_file = match made {
+            Ok(file) => {
+                say(&format!("stats file is {} bytes", file.len()));
+                Some(file)
+            }
+            Err(e) => {
+                say(&format!("no stats file for this replay: {e}"));
+                None
+            }
+        };
 
-        // The track.
-        match self
-            .send_track(claim, halt, say, &scratch.0, upload_cancel)
+        self.send_results(
+            claim,
+            halt,
+            say,
+            &events,
+            &scratch.0,
+            upload_cancel,
+            stats_file.as_deref(),
+        )
+        .await
+    }
+
+    /// Send the log, then the track, then the stats file when there is one,
+    /// each once the hub has accepted the one before, and tell the hub the
+    /// claim is done.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) async fn send_results(
+        &self,
+        claim: &Claim,
+        halt: &Halt,
+        say: &(dyn Fn(&str) + Sync),
+        events: &str,
+        scratch: &Path,
+        upload_cancel: &Arc<AtomicBool>,
+        stats_file: Option<&[u8]>,
+    ) -> Ended {
+        if let Err(ended) = self.send_log(claim, halt, say, events).await {
+            return ended;
+        }
+        if let Err(ended) = self
+            .send_track(claim, halt, say, scratch, upload_cancel)
             .await
         {
-            Ok(()) => {}
-            Err(ended) => return ended,
+            return ended;
         }
+        if let Some(file) = stats_file {
+            if let Err(ended) = self.send_stats(claim, halt, say, file).await {
+                return ended;
+            }
+        }
+        self.finish(claim).await
+    }
 
+    /// Tell the hub the claim is done.
+    pub async fn finish(&self, claim: &Claim) -> Ended {
         match self.hub.done(&claim.id).await {
             ClaimUpdate::Ok { .. } => Ended::Done,
             ClaimUpdate::Lapsed => Ended::Stopped(Why::Lapsed),
@@ -307,6 +375,54 @@ impl Worker {
                     return Err(self.fail(claim, say, Reason::Refused, &detail).await);
                 }
                 LogStep::Drop(why) => return Err(Ended::Dropped(why)),
+            }
+        }
+    }
+
+    /// Send a stats file and wait out the hub's check. A file the hub refuses
+    /// fails the claim. One the hub did not take for any other reason, such as
+    /// a hub that could not be reached, is left to a later stats claim, as the
+    /// analysis and the track are already in.
+    pub async fn send_stats(
+        &self,
+        claim: &Claim,
+        halt: &Halt,
+        say: &(dyn Fn(&str) + Sync),
+        file: &[u8],
+    ) -> Result<(), Ended> {
+        say(&format!("sending the stats file, {} bytes", file.len()));
+        loop {
+            let answer = unless(
+                halt,
+                coilbox_hub_client::uploads::stats::send_with_bearer(
+                    &self.hub_url,
+                    &self.key,
+                    &claim.replay.game_id,
+                    coilbox_match_stats::STATS_VERSION,
+                    file,
+                ),
+            )
+            .await
+            .map_err(Ended::Stopped)?;
+            match stats_step(&answer) {
+                LogStep::Accepted(state) => {
+                    say(&format!("the hub's check of the stats file ended {state}"));
+                    return Ok(());
+                }
+                LogStep::Checking => {
+                    say("the hub is checking the stats file");
+                    if let Some(why) = halt::sleep(halt, CHECKING_WAIT).await {
+                        return Err(Ended::Stopped(why));
+                    }
+                }
+                LogStep::Refused(reason) => {
+                    let detail = format!("the hub refused the stats file: {reason}");
+                    return Err(self.fail(claim, say, Reason::Refused, &detail).await);
+                }
+                LogStep::Drop(why) => {
+                    say(&format!("going on without the stats file: {why}"));
+                    return Ok(());
+                }
             }
         }
     }
@@ -428,6 +544,24 @@ pub fn log_step(answer: &AnalysisAnswer) -> LogStep {
     }
 }
 
+/// What to do after a stats file answer. `kept` and `older` both mean the hub
+/// accepted the file.
+pub fn stats_step(answer: &StatsAnswer) -> LogStep {
+    match answer {
+        StatsAnswer::Sent { state, reason, .. } => match state.as_str() {
+            "kept" | "older" => LogStep::Accepted(state.clone()),
+            "checking" => LogStep::Checking,
+            "refused" => {
+                LogStep::Refused(reason.clone().unwrap_or_else(|| "no reason given".into()))
+            }
+            other => LogStep::Drop(format!("the hub answered a stats state of {other}")),
+        },
+        StatsAnswer::Stopped { code, said, .. } => {
+            LogStep::Drop(format!("the stats file was not sent ({code}): {said}"))
+        }
+    }
+}
+
 /// What to do after a track upload.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TrackStep {
@@ -498,6 +632,25 @@ mod tests {
             said: "down".into(),
         };
         assert!(matches!(log_step(&stopped), LogStep::Drop(_)));
+    }
+
+    #[test]
+    fn a_stats_file_goes_on_waits_or_is_refused_by_its_state() {
+        for state in ["kept", "older"] {
+            assert_eq!(
+                stats_step(&sent(state, None)),
+                LogStep::Accepted(state.into())
+            );
+        }
+        assert_eq!(stats_step(&sent("checking", None)), LogStep::Checking);
+        assert_eq!(
+            stats_step(&sent("refused", Some("count_mismatch"))),
+            LogStep::Refused("count_mismatch".into())
+        );
+        assert!(matches!(
+            stats_step(&sent("agreed", None)),
+            LogStep::Drop(_)
+        ));
     }
 
     fn stopped(source: Source, code: &str) -> Outcome {

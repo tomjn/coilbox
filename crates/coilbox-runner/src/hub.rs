@@ -30,6 +30,8 @@ pub struct ClaimBody {
     pub logger_version: u32,
     pub recorder_version: u32,
     pub track_format: u32,
+    /// The version of the match stats files this runner makes.
+    pub stats_version: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub games: Option<Restriction>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -49,6 +51,7 @@ impl ClaimBody {
             logger_version: coilbox_replay::analysis::log::LOGGER_VERSION,
             recorder_version: u32::from(coilbox_track_thin::RECORDER_VERSION),
             track_format: u32::from(coilbox_track::FORMAT_VERSION),
+            stats_version: coilbox_match_stats::STATS_VERSION,
             games: config.limits.games.clone(),
             engines: config.limits.engines.clone(),
             max_duration: config.limits.max_duration,
@@ -98,9 +101,11 @@ pub enum ClaimAnswer {
         why: String,
     },
     /// The runner is too old to take work. The hub's current versions.
+    /// `stats_version` is `None` from a hub too old to send it.
     Outdated {
         logger_version: u64,
         recorder_version: u64,
+        stats_version: Option<u64>,
     },
     /// The hub will not take this runner's requests: a bad key or a bad body.
     /// Asking again gets the same answer.
@@ -166,6 +171,7 @@ pub fn read_claim_answer(status: u16, retry: Option<&str>, body: &[u8]) -> Claim
                 .get("recorder_version")
                 .and_then(Value::as_u64)
                 .unwrap_or(0),
+            stats_version: json.get("stats_version").and_then(Value::as_u64),
         },
         (409, Some("too_many_claims")) => wait("this account holds as many claims as it may"),
         (429, _) => wait("this account has asked for work too often"),
@@ -370,6 +376,7 @@ pub mod tests {
                 "logger_version": coilbox_replay::analysis::log::LOGGER_VERSION,
                 "recorder_version": coilbox_track_thin::RECORDER_VERSION,
                 "track_format": coilbox_track::FORMAT_VERSION,
+                "stats_version": coilbox_match_stats::STATS_VERSION,
             })
         );
     }
@@ -449,11 +456,24 @@ pub mod tests {
             read_claim_answer(
                 409,
                 None,
+                br#"{"error":"x","reason":"outdated","logger_version":11,"recorder_version":6,"stats_version":8}"#
+            ),
+            ClaimAnswer::Outdated {
+                logger_version: 11,
+                recorder_version: 6,
+                stats_version: Some(8),
+            }
+        );
+        assert_eq!(
+            read_claim_answer(
+                409,
+                None,
                 br#"{"error":"x","reason":"outdated","logger_version":11,"recorder_version":6}"#
             ),
             ClaimAnswer::Outdated {
                 logger_version: 11,
-                recorder_version: 6
+                recorder_version: 6,
+                stats_version: None,
             }
         );
     }
