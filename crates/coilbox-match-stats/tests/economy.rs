@@ -17,6 +17,8 @@ const LAST: u32 = 3000;
 const OUT_OF_ENERGY: u32 = 1200;
 /// Team 1's builder starts work on this frame.
 const WORK: u32 = 1500;
+/// The first frames of the three steps team 1 loses energy to full storage in.
+const TEAM_1_EXCESS: [u32; 3] = [600, 900, 1200];
 
 /// Definition 1 is a factory, 2 a tank and 3 a builder that moves.
 fn defs() -> Vec<UnitDef> {
@@ -87,7 +89,8 @@ fn keys(points: &[(u32, f32)]) -> Vec<ValueKey> {
 /// Team 0 holds 500 energy but none from [`OUT_OF_ENERGY`] for 300 frames,
 /// while its units ask for 300 a second and it makes 100. It loses 60 metal a
 /// second to full storage from frame 2400 for 60 frames. Team 1's builder,
-/// unit 10, has no work until [`WORK`].
+/// unit 10, has no work until [`WORK`], and team 1 loses a little energy to
+/// full storage in each of [`TEAM_1_EXCESS`].
 fn track(recorder_version: u16) -> TrackReader<Cursor<Vec<u8>>> {
     let mut track = Track::new(Settings {
         recorder_version,
@@ -140,6 +143,22 @@ fn track(recorder_version: u16) -> TrackReader<Cursor<Vec<u8>>> {
                 keys: keys(&points),
             });
         }
+        // Team 1 loses 1.4 energy to full storage in each of three steps
+        // apart, so its stretches round to 1 each.
+        let mut points = vec![(0, 0.0)];
+        for start in TEAM_1_EXCESS {
+            points.extend([
+                (start - 1, 0.0),
+                (start, 1.4),
+                (start + 29, 1.4),
+                (start + 30, 0.0),
+            ]);
+        }
+        track.values.push(ValueTrack {
+            team: 1,
+            code: value_code::ENERGY + value_code::EXCESS,
+            keys: keys(&points),
+        });
     }
     let q: Quantiser = track.quantiser().unwrap();
     let position = [q.position(1000.0).unwrap(), 0, q.position(1000.0).unwrap()];
@@ -236,7 +255,36 @@ fn metal_lost_to_full_storage_is_added_up() {
     assert_eq!(s.unit[row], None);
     assert_eq!(e.excess.as_ref().unwrap().metal, vec![120, 0]);
     assert_eq!(e.excess_frames.as_ref().unwrap().metal, vec![60, 0]);
-    assert_eq!(e.excess.as_ref().unwrap().energy, vec![0, 0]);
+    assert_eq!(e.excess.as_ref().unwrap().energy[0], 0);
+}
+
+/// Each stretch's amount is rounded, and the total is those amounts added up
+/// rather than the unrounded loss rounded, so the two agree (issue #5684).
+#[test]
+fn a_teams_losses_to_full_storage_are_its_stretches_amounts_added_up() {
+    let stats = stats(5);
+    let e = stats.economy.as_ref().unwrap();
+    let starts: Vec<(i32, i32)> = TEAM_1_EXCESS
+        .iter()
+        .map(|&s| (s as i32, s as i32 + 30))
+        .collect();
+    assert_eq!(stretches(&stats, 1, economy_kind::ENERGY_EXCESS), starts);
+    // 4.2 lost in all, but 1 in each of three stretches.
+    assert_eq!(e.excess.as_ref().unwrap().energy[1], 3);
+    let excess = e.excess.as_ref().unwrap();
+    for (t, &team) in e.teams.iter().enumerate() {
+        for (kind, total) in [
+            (economy_kind::METAL_EXCESS, excess.metal[t]),
+            (economy_kind::ENERGY_EXCESS, excess.energy[t]),
+        ] {
+            let s = &e.stretches;
+            let added: i64 = (0..s.kind.len())
+                .filter(|&r| s.team[r] == team && s.kind[r] == kind)
+                .map(|r| s.amount[r].unwrap())
+                .sum();
+            assert_eq!(added, total, "team {team} kind {kind}");
+        }
+    }
 }
 
 #[test]
