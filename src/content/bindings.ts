@@ -1814,6 +1814,8 @@ export interface MatchStats {
     metal: (number | null)[];
     energy: (number | null)[];
     icon: (string | null)[];
+    /** Absent in a file before version 3. */
+    mobile?: boolean[];
   };
   composition?: {
     frame: number[];
