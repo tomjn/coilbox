@@ -1127,7 +1127,30 @@ These figures are from the recorder's own scripted match, `the_rewind_recorder_r
 | Rows in the dump for unit rules parameters | 0 | 3 |
 | The track | 2,753 bytes | 2,850 bytes, 97 more |
 
-Each run was made once, so the 0.01 second between them says nothing. The match is too short and has too few units to say what the parameters cost on a real one. Zero-K is the game they are for, and no Zero-K match has been recorded with its adapter yet.
+Each run was made once, so the 0.01 second between them says nothing. The match is too short and has too few units to say what the parameters cost on a real one.
+
+### On Zero-K (issue #5694)
+
+These figures are from `the_zero_k_adapter_records_its_fixture_match_s_unit_states`, run on 6 December 2026 on an Apple M1 Pro. It plays a scripted 1,800 frame fight on Zero-K v1.14.10.3, Tumult and engine 2026.09.03. Three Moderators slow a Minotaur, three Pyros set a second on fire, three Racketeers disarm a third, and an Iris area cloaks the attackers. Zero-K's own weapons and gadgets set the parameters. Each state then wears off, and the Iris is switched off. The same replay is then recorded twice, with the Zero-K adapter as it ships and with its `unitParams` taken out.
+
+| | Without `unitParams` | With the Zero-K adapter |
+| --- | --- | --- |
+| Analysis run with the recorder | 14.54 s | 16.57 s |
+| The dump | 1,755,521 bytes | 1,757,068 bytes |
+| The track | 22,450 bytes | 22,833 bytes, 383 more |
+
+Each run was made once, so the 2 seconds between them may be noise. The track holds each of the four parameters out of 0 and back to 0, at the frames the engine reported them:
+
+| Parameter | Unit | Out of 0 in the track | Back to 0 in the track | The engine's report, every 30 frames |
+| --- | --- | --- | --- | --- |
+| `slowState` | Minotaur | frame 36 | frame 993 | out of 0 from 60, 0 at 1020 |
+| `on_fire` | Minotaur | frame 45 | frame 600 | out of 0 from 60, 0 at 600 |
+| `disarmed` | Minotaur | frame 792 | frame 1101 | out of 0 from 810, 0 at 1110 |
+| `cloak_shield` | Iris | frame 30 | frame 1200 | out of 0 from 60, 0 at 1200 |
+
+`slowState` ran from 0 to 0.58 and changed on almost every status key while it wore off. `on_fire` and `disarmed` were only 0 or 1. `cloak_shield` was 2 while on and 0 once switched off. The 1 it takes when the Iris is asked to cloak and cannot did not come up.
+
+No real Zero-K replay could be used. Zero-K's replays are recorded by its server, which writes no team statistics, and the analysis refuses a replay without them. Zero-K also plays on engine 2026.07.04, which has no build for an Apple silicon Mac.
 
 ## Savings considered and rejected
 
