@@ -94,6 +94,7 @@ The recorder version is separate. It changes when the recorder would produce dif
 | 5 | The main chunk has [team keys](#team-keys), columns 13 to 15, so a unit that was given to another team or captured is on its new team from the frame it changed (issue #3948). The format version is still 1, because columns were added. A track from recorder version 4 has a unit on the team it was made on for the whole match, so it is stale |
 | 6 | The info chunk has a [unit type](#unit-types) for each unit definition, columns 187 to 218: its costs, health, icon type, ranges and what the unit classifier reads (issue #5634). The format version is still 1, because columns were added. A track from recorder version 5 cannot be drawn or have its match stats made without the game installed, so it is stale |
 | 7 | [Status keys](#status-keys) say whether a unit is cloaked, stunned or carried, in bits 1 to 3 of the flags, and hold its shield charge and stockpile, columns 36 and 37 (issue #5627). The format version is still 1, because columns and bits were added and bit 0 keeps its meaning. A track from recorder version 6 has none of them, so it is stale |
+| 8 | The [features chunk](#features-chunk) holds the metal each feature had when the recorder first saw it, column 141 (issue #5633). The format version is still 1, because a column was added. A track from recorder version 7 has no metal for any feature, so it is stale |
 
 ## Window index
 
@@ -264,8 +265,11 @@ One chunk for the whole match, with one entry for each feature. Features appear 
 | 134, 135, 136 | `s32` | position x, y, z, plain |
 | 137 | `u8` | rotation: which component is dropped |
 | 138, 139, 140 | `u16` | rotation: the three kept components, plain. Each is the signed whole number `n` as a 16 bit two's complement value |
+| 141 | `u32` | metal, in whole metal rounded to the nearest, when the recorder first saw it |
 
 A feature exists at frame `f` when `first <= f <= last`.
+
+Column 141 is the first number `Spring.GetFeatureResources` gives. For a wreck that is what it is worth before anyone reclaims it, which is what the match stats file weighs a field of wrecks by (issue #5644). A tree or a rock has whatever its definition holds, which is often 0. The value is not followed as a reclaim lowers it. A track written before recorder version 8 has no column 141, and a reader gives no metal for any of its features.
 
 ## Main chunk
 

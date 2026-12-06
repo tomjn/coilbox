@@ -297,6 +297,11 @@ pub(crate) fn encode_features(features: &[Feature]) -> Chunk {
             features.iter().map(|f| f.rotation.kept[a] as u16).collect(),
         );
     }
+    // Left out unless every feature has a value, which is how a track from an
+    // older recorder reads back.
+    if let Some(metal) = features.iter().map(|f| f.metal).collect::<Option<Vec<_>>>() {
+        c.set_u32(141, metal);
+    }
     c
 }
 
@@ -319,12 +324,16 @@ pub(crate) fn decode_features(c: &Chunk) -> Result<Vec<Feature>> {
     let pos = [c.s32s(134)?, c.s32s(135)?, c.s32s(136)?];
     let dropped = c.u8s(137)?;
     let kept = [c.u16s(138)?, c.u16s(139)?, c.u16s(140)?];
+    let metal = c.u32s(141)?;
     check(defs.len(), 129)?;
     check(teams.len(), 130)?;
     check(flags.len(), 131)?;
     check(first.len(), 132)?;
     check(last.len(), 133)?;
     check(dropped.len(), 137)?;
+    if !metal.is_empty() {
+        check(metal.len(), 141)?;
+    }
     for a in 0..3 {
         check(pos[a].len(), 134 + a as u16)?;
         check(kept[a].len(), 138 + a as u16)?;
@@ -342,6 +351,7 @@ pub(crate) fn decode_features(c: &Chunk) -> Result<Vec<Feature>> {
                 dropped: dropped[i],
                 kept: [kept[0][i] as i16, kept[1][i] as i16, kept[2][i] as i16],
             },
+            metal: metal.get(i).copied(),
         })
         .collect())
 }

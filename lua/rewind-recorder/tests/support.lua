@@ -424,6 +424,13 @@ function M.newEngine(options)
 			end
 			return f.x, f.y, f.z
 		end,
+		GetFeatureResources = function(featureID)
+			local f = engine.features[featureID]
+			if not f then
+				return nil
+			end
+			return f.metal, f.metal, 0, 0, 1, 1
+		end,
 		GetFeatureDirection = function(featureID)
 			local f = engine.features[featureID]
 			if not f then
@@ -643,11 +650,12 @@ function M.newEngine(options)
 	end
 
 	--- Put a feature on the map. With `quietly`, no call-in is made, as for one
-	-- that was there before the gadget loaded.
-	function engine.feature(def, team, x, y, z, quietly)
+	-- that was there before the gadget loaded. `metal` is 0 when not given.
+	function engine.feature(def, team, x, y, z, quietly, metal)
 		local featureID = newID()
 		engine.features[featureID] = {
 			def = def, team = team, x = x, y = y, z = z, front = { 1, 0, 0 }, up = { 0, 0.6, 0.8 },
+			metal = metal or 0,
 		}
 		engine.featureOrder[#engine.featureOrder + 1] = featureID
 		if not quietly then

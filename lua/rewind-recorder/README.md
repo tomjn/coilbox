@@ -63,7 +63,7 @@ Every multi-byte value is in the byte order of the machine that recorded, becaus
 
 ```
 "CBRD"            4 bytes
-u32               format version, 2
+u32               format version, 3
 then blocks until the end of the file:
   u32             kind
   u32             length of the payload in bytes
@@ -87,7 +87,7 @@ One JSON object.
 
 | Field | Meaning |
 | --- | --- |
-| `format` | the format version, 2. Version 2 added the last two numbers of a pose (issue #5627). A reader refuses another version |
+| `format` | the format version, 3. Version 2 added the last two numbers of a pose (issue #5627). Version 3 added a created feature's metal (issue #5633). A reader refuses another version |
 | `engine` | the engine's full version |
 | `game`, `gameVersion` | the game's name and version. In an analysis run these are the generated game's, not the game the replay was recorded on |
 | `map`, `mapSizeX`, `mapSizeZ` | the map's name and its size in elmos |
@@ -166,7 +166,7 @@ A section is left out when it has nothing in it. A code appears at most once in 
 | 6 | builder work | 8 | unit id, command, target, build power, has a place, x, y, z |
 | 7 | build queues | varies | unit id, number of items, then for each item: unit definition id, x, z, facing |
 | 8 | piece poses | 14 | unit id, piece number from 1, then 12 numbers of a matrix |
-| 9 | features created | 12 | feature id, feature definition id, team or -1, x, y, z, front x, y, z, up x, y, z |
+| 9 | features created | 13 | feature id, feature definition id, team or -1, x, y, z, front x, y, z, up x, y, z, metal |
 | 10 | features destroyed | 1 | feature id |
 | 11 | projectiles | 10 | projectile id, weapon definition id or -1, team or -1, the unit that fired it or -1, x, y, z, velocity x, y, z |
 | 12 | terrain | 4 | heightmap x, heightmap z, height before, height after |
@@ -267,6 +267,8 @@ A piece above a real muzzle is still written when a walk moves it, such as a pel
 ### Features
 
 A feature in the first frame block was on the map before the first frame. `FeatureCreated` and `FeatureDestroyed` are used when they arrive, and the engine's list of features is gone through on every sample frame for the ones they missed.
+
+The metal is what `Spring.GetFeatureResources` gives when the recorder first sees the feature. It is what a wreck is worth before anyone reclaims it, and a tree or rock gives whatever its definition holds, often 0. The recorder does not follow the value as it falls.
 
 On an engine whose `Spring.GetFeatureDirection` answers only the front, the up direction is written as 0, 1, 0. The engine this was tested on answers both.
 

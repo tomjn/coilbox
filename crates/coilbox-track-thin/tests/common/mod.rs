@@ -20,7 +20,7 @@ pub struct FrameSpec {
     pub poses: Vec<[f32; 14]>,
     pub destroyed: Vec<[f32; 16]>,
     pub given: Vec<[f32; 2]>,
-    pub features_created: Vec<[f32; 12]>,
+    pub features_created: Vec<[f32; 13]>,
     pub features_destroyed: Vec<f32>,
     pub projectiles: Vec<[f32; 10]>,
     pub terrain: Vec<[f32; 4]>,
@@ -81,7 +81,7 @@ pub struct DumpBuilder {
 impl DumpBuilder {
     pub fn new() -> Self {
         let mut bytes = b"CBRD".to_vec();
-        bytes.extend(2u32.to_le_bytes());
+        bytes.extend(3u32.to_le_bytes());
         Self { bytes }
     }
 

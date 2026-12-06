@@ -673,6 +673,7 @@ mod tests {
                 last_frame: 150,
                 position: [q.position(1200.5).unwrap(), 30, q.position(300.25).unwrap()],
                 rotation: q.rotation([0.0, 0.0, 0.0, 1.0]),
+                metal: Some(0),
             },
             Feature {
                 engine_id: 6,
@@ -683,6 +684,7 @@ mod tests {
                 last_frame: 150,
                 position: [0, 0, 0],
                 rotation: q.rotation([0.0, 0.0, 0.0, 1.0]),
+                metal: Some(0),
             },
         ];
         let transform = |frame, x: f64, z: f64, rot: [f64; 4]| TransformKey {

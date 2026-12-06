@@ -939,10 +939,10 @@ fn features_are_listed_once_with_the_frames_they_exist_on() {
     let mut scene = Scene::new(100);
     scene.unit(1, 1, 0, 100, |_| At::place(100.0, 0.0, 100.0));
     let tree = [
-        40.0, 1.0, -1.0, 10.0, 2.0, 30.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0,
+        40.0, 1.0, -1.0, 10.0, 2.0, 30.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0,
     ];
     let wreck = [
-        41.0, 2.0, 1.0, 50.0, 2.0, 60.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0,
+        41.0, 2.0, 1.0, 50.0, 2.0, 60.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 152.6,
     ];
     scene.frame(0).features_created.push(tree);
     scene.frame(20).features_created.push(wreck);
@@ -956,6 +956,8 @@ fn features_are_listed_once_with_the_frames_they_exist_on() {
     assert_eq!(listed, [(40, 255, 3, 0, 100), (41, 1, 0, 20, 50)]);
     assert_eq!(read.info.feature_defs, ["tree", "wreck"]);
     assert_eq!(read.features[0].position, [80, 16, 240]);
+    let metal: Vec<_> = read.features.iter().map(|f| f.metal).collect();
+    assert_eq!(metal, [Some(0), Some(153)]);
 }
 
 #[test]

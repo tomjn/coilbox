@@ -205,6 +205,7 @@ struct FeatureSeen {
     position: [f64; 3],
     front: [f64; 3],
     up: [f64; 3],
+    metal: u32,
 }
 
 /// What is left when every frame has been heard: everything in a track that
@@ -782,6 +783,8 @@ impl Interpreter {
                 position: f3(row.position),
                 front: f3(row.front),
                 up: f3(row.up),
+                // A float cast saturates, so a negative or NaN value is 0.
+                metal: row.metal.round() as u32,
             });
         }
 
@@ -1047,6 +1050,7 @@ impl Interpreter {
                     q.position(f.position[2])?,
                 ],
                 rotation: q.rotation_from_front_up(f.front, f.up),
+                metal: Some(f.metal),
             });
         }
 
