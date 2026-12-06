@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import {
   contentDemoInfo,
   contentReplayAnalysis,
+  contentReplayStatsUploadFacts,
   contentReplayTrackUploadFacts,
   type DemoInfo,
 } from "@/content/bindings";
@@ -20,7 +21,10 @@ import {
   analysisWorthAnotherTry,
   describeAnalysisRefusal,
   describeAnalysisStop,
+  describeStatsRefusal,
+  describeStatsStop,
   describeTrackEnd,
+  statsWorthAnotherTry,
   trackWorthAnotherTry,
 } from "../replayExtras/messages";
 import {
@@ -28,9 +32,11 @@ import {
   readReplayExtras,
   rememberTrackOnHub,
   replayExtrasOn,
+  statsSentFor,
 } from "../replayExtras/onHub";
 import {
   sendStoredAnalysis,
+  sendStoredStats,
   startStoredTrack,
   trackFilename,
 } from "../replayExtras/send";
@@ -73,10 +79,10 @@ import {
  * while the hub or a mirror cannot take it, and given up on when the hub
  * refuses it.
  *
- * Once the hub lists a match, its analysis and then its track are sent when an
- * analysis run of it finishes (issue #5495). An analysis the hub is checking
- * is sent again every {@link RECHECK_MS}, because the hub answers a repeat of
- * the same log with how the check went.
+ * Once the hub lists a match, its analysis, its track and then its stats file
+ * are sent when an analysis run of it finishes (issues #5495 and #5689). An
+ * analysis or stats file the hub is checking is sent again every
+ * {@link RECHECK_MS}, because the hub answers a repeat with how the check went.
  */
 
 const MINUTE = 60_000;
@@ -281,7 +287,7 @@ async function send(item: QueuedReplay, context: SendContext): Promise<Step> {
   }
 }
 
-/** Send a queued match's analysis, then its track. */
+/** Send a queued match's analysis, then its track, then its stats file. */
 async function sendExtras(
   item: QueuedExtras,
   context: SendContext,
@@ -334,51 +340,107 @@ async function sendExtras(
       return { kind: "done" };
     }
     const { track } = await contentReplayTrackUploadFacts({ gameId });
-    if (hubHasTrack(record, track)) return { kind: "done" };
-
-    await followArchiveUploads();
-    const filename = trackFilename(gameId);
-    const held = uploadOf(readArchiveUploads(), hubUrl, "track", filename);
-    // A send of this track started from its page is waited for, not doubled.
-    const theirs = held && held.phase !== "done" ? held : null;
-    let running = theirs;
-    let unmute = () => {};
-    try {
-      if (!running) {
-        if (!stillQueuedExtras(item)) return { kind: "done" };
-        unmute = muteReplayUpload(filename);
-        running = await startStoredTrack(hubUrl, gameId, match);
-        // No track yet. One recorded later queues the match again.
-        if (!running) return { kind: "done" };
-        current = running.opId;
-      }
-      const state = await ended(running.opId);
-      const { outcome } = state;
-      if (!outcome || outcome.kind === "cancelled") return { kind: "done" };
-      if (outcome.kind === "listed") {
-        if (state.recorderVersion !== undefined) {
-          rememberTrackOnHub(gameId, state.hubUrl, state.recorderVersion);
-        }
-        return { kind: "done" };
-      }
-      // The hub cannot replace its track yet. It is asked again when the match
-      // is next analysed and recorded, or from the replay's page (issue #5525).
-      if (outcome.code === "older_kept") return { kind: "done" };
-      const again = trackWorthAnotherTry(outcome);
-      if (theirs && !again) return { kind: "done" };
-      const said = describeTrackEnd(outcome, match, state.heldAlready);
-      return {
-        kind: again ? "retry" : "giveUp",
-        label: trackLabel,
-        why: said.body ?? outcome.said,
-      };
-    } finally {
-      unmute();
-      current = null;
+    if (!hubHasTrack(record, track)) {
+      const step = await sendTrack(item, context, match, trackLabel);
+      if (step) return step;
     }
+    return await sendStats(item, context, match);
   } catch (e) {
     return { kind: "retry", label: analysisLabel, why: describeError(e) };
   }
+}
+
+/** Send a queued match's track. Null once the hub lists it, so its stats
+ *  file can follow. */
+async function sendTrack(
+  item: QueuedExtras,
+  context: SendContext,
+  match: string,
+  trackLabel: string,
+): Promise<Step | null> {
+  const { gameId } = item;
+  const { hubUrl } = context;
+  await followArchiveUploads();
+  const filename = trackFilename(gameId);
+  const held = uploadOf(readArchiveUploads(), hubUrl, "track", filename);
+  // A send of this track started from its page is waited for, not doubled.
+  const theirs = held && held.phase !== "done" ? held : null;
+  let running = theirs;
+  let unmute = () => {};
+  try {
+    if (!running) {
+      if (!stillQueuedExtras(item)) return { kind: "done" };
+      unmute = muteReplayUpload(filename);
+      running = await startStoredTrack(hubUrl, gameId, match);
+      // No track yet. One recorded later queues the match again.
+      if (!running) return { kind: "done" };
+      current = running.opId;
+    }
+    const state = await ended(running.opId);
+    const { outcome } = state;
+    if (!outcome || outcome.kind === "cancelled") return { kind: "done" };
+    if (outcome.kind === "listed") {
+      if (state.recorderVersion !== undefined) {
+        rememberTrackOnHub(gameId, state.hubUrl, state.recorderVersion);
+      }
+      return null;
+    }
+    // The hub cannot replace its track yet. It is asked again when the match
+    // is next analysed and recorded, or from the replay's page (issue #5525).
+    if (outcome.code === "older_kept") return { kind: "done" };
+    const again = trackWorthAnotherTry(outcome);
+    if (theirs && !again) return { kind: "done" };
+    const said = describeTrackEnd(outcome, match, state.heldAlready);
+    return {
+      kind: again ? "retry" : "giveUp",
+      label: trackLabel,
+      why: said.body ?? outcome.said,
+    };
+  } finally {
+    unmute();
+    current = null;
+  }
+}
+
+/**
+ * Send a queued match's stats file once the hub lists its track (issue #5689),
+ * as the replay's page does. One the hub has at this version or a newer one is
+ * not sent again. A match with no stats file, or a hub that cannot take one,
+ * still has its analysis and track on the hub, so that is not a failure.
+ */
+async function sendStats(
+  item: QueuedExtras,
+  context: SendContext,
+  match: string,
+): Promise<Step> {
+  const { gameId } = item;
+  const { hubUrl } = context;
+  const statsLabel = t`The match stats of ${match}`;
+  // Makes the file current first, so a newer version is the one compared.
+  const { stats } = await contentReplayStatsUploadFacts({ gameId });
+  if (!stats) return { kind: "done" };
+  const record = replayExtrasOn(readReplayExtras(), hubUrl, gameId);
+  const sent = statsSentFor(record, stats.statsVersion);
+  if (sent && sent.state !== "checking") return { kind: "done" };
+  await settingsWritten();
+  if (!stillQueuedExtras(item)) return { kind: "done" };
+  const answer = await sendStoredStats(hubUrl, gameId);
+  if (answer.kind === "none") return { kind: "done" };
+  if (answer.kind === "stopped") {
+    if (!statsWorthAnotherTry(answer)) return { kind: "done" };
+    return { kind: "retry", label: statsLabel, why: describeStatsStop(answer) };
+  }
+  if (answer.state === "checking") {
+    return { kind: "later", afterMs: RECHECK_MS };
+  }
+  if (answer.state === "refused") {
+    return {
+      kind: "giveUp",
+      label: statsLabel,
+      why: describeStatsRefusal(answer.reason),
+    };
+  }
+  return { kind: "done" };
 }
 
 function stillQueuedExtras(item: QueuedExtras): boolean {

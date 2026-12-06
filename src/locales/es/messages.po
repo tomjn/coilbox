@@ -51768,6 +51768,10 @@ msgstr ""
 msgid "the match on {mapName}"
 msgstr ""
 
+#: src/hub/replaySend/runner.ts
+msgid "The match stats of {match}"
+msgstr ""
+
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
 msgid "the matchup"

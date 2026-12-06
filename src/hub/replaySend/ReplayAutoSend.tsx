@@ -1,5 +1,6 @@
 import { useSetting } from "@picoframe/frame";
 import { useEffect, useRef, useState } from "react";
+import { contentMatchStatsVersion } from "@/content/bindings";
 import { useStoredAnalyses } from "@/content/replayAnalysis";
 import { signedInLobbyNames } from "@/content/replayHubName";
 import { useStoredTracks } from "@/content/replayTracks";
@@ -11,6 +12,7 @@ import {
   hubHasTrack,
   readReplayExtras,
   replayExtrasOn,
+  statsSentFor,
 } from "../replayExtras/onHub";
 import {
   AUTO_SEND_REPLAYS_KEY,
@@ -50,33 +52,69 @@ export default function ReplayAutoSend() {
  * be read after the match has been sent without it. That queues the match
  * again. The analysis's time says whether the recording is new: a track's own
  * time moves when it is watched (issue #5523).
+ *
+ * A match whose stats file was sent at a lower version than this build makes
+ * is queued too, whenever its run finished, so the newer file goes (issue
+ * #5689). Only one with a current track, from which the file can be made
+ * again.
  */
 function FinishedRuns() {
   const [since] = useState(Date.now);
   const hubUrl = useHubUrl();
   const analyses = useStoredAnalyses();
   const tracks = useStoredTracks();
+  const statsVersion = useStatsVersion();
   const seen = useRef(new Set<string>());
   useEffect(() => {
     const held = readReplayExtras();
     for (const analysis of analyses.values()) {
       const { gameId, analysedAtMs, outcome, map } = analysis;
-      if (analysedAtMs < since || outcome !== "reproduced") continue;
-      const keys = [`${gameId}:${analysedAtMs}`];
-      // A track the hub is known to hold has nothing to be sent, which is
-      // every track downloaded from it (issue #5520). One from a newer
-      // recorder than the hub's does (issue #5525).
+      if (outcome !== "reproduced") continue;
       const track = tracks.get(gameId);
       const record = replayExtrasOn(held, hubUrl, gameId);
-      if (track?.state === "current" && !hubHasTrack(record, track)) {
-        keys.push(`${gameId}:${analysedAtMs}:track`);
+      const keys: string[] = [];
+      if (analysedAtMs >= since) {
+        keys.push(`${gameId}:${analysedAtMs}`);
+        // A track the hub is known to hold has nothing to be sent, which is
+        // every track downloaded from it (issue #5520). One from a newer
+        // recorder than the hub's does (issue #5525).
+        if (track?.state === "current" && !hubHasTrack(record, track)) {
+          keys.push(`${gameId}:${analysedAtMs}:track`);
+        }
+      }
+      if (
+        statsVersion !== null &&
+        track?.state === "current" &&
+        record?.stats &&
+        !statsSentFor(record, statsVersion)
+      ) {
+        keys.push(`${gameId}:stats:${statsVersion}`);
       }
       if (keys.every((key) => seen.current.has(key))) continue;
       for (const key of keys) seen.current.add(key);
       queueReplayExtras({ gameId, mapName: map });
     }
-  }, [analyses, tracks, since, hubUrl]);
+  }, [analyses, tracks, since, hubUrl, statsVersion]);
   return null;
+}
+
+/** The stats version this build makes, or null until it is known. */
+function useStatsVersion(): number | null {
+  const [version, setVersion] = useState<number | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    contentMatchStatsVersion({})
+      .then(({ statsVersion }) => {
+        if (!cancelled) setVersion(statsVersion);
+      })
+      .catch((e: unknown) => {
+        console.warn("could not read the match stats version", e);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return version;
 }
 
 function Sender() {

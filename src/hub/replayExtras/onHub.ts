@@ -22,8 +22,9 @@ export interface AnalysisOnHub {
 }
 
 export interface StatsOnHub {
-  /** The version of the stats file that was sent. */
-  statsVersion: number;
+  /** The version of the stats file that was sent. Missing from a record
+   *  written before versions were compared, which counts as the lowest. */
+  statsVersion?: number;
   state: StatsCheck;
   /** Why the check refused it, when it did. */
   reason: string | null;
@@ -126,6 +127,22 @@ export function hubHasTrack(
   const theirs = record?.trackRecorderVersion;
   if (theirs === undefined) return false;
   return (track?.recorderVersion ?? 0) <= theirs;
+}
+
+/**
+ * What was sent of a match's stats file, when it covers a local file of
+ * `localVersion` (issue #5689). Undefined when none was sent, or the one sent
+ * is older, so the local file is worth sending. An `older` answer is recorded
+ * at the version sent, so that file is not sent again.
+ */
+export function statsSentFor(
+  record: ReplayExtrasOnHub | undefined,
+  localVersion: number | undefined,
+): StatsOnHub | undefined {
+  const sent = record?.stats;
+  if (!sent) return undefined;
+  if (localVersion === undefined) return sent;
+  return (sent.statsVersion ?? 0) >= localVersion ? sent : undefined;
 }
 
 /** Everything this machine has sent besides replays, kept current. */

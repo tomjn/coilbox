@@ -2035,6 +2035,12 @@ export const contentReplayStatsUploadFacts = defineCommand<
   | { stats: null; unavailable: MatchStatsUnavailable }
 >("coilbox-content", "content_replay_stats_upload_facts");
 
+/** The `statsVersion` of the stats files this build makes (issue #5689). */
+export const contentMatchStatsVersion = defineCommand<
+  Record<string, never>,
+  { statsVersion: number }
+>("coilbox-content", "content_match_stats_version");
+
 /**
  * Whether the hub has a track of a match that this build can play (issue
  * #5520). Null when it has none, or does not list the replay. Asking tells the

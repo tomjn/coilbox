@@ -19,6 +19,7 @@ let track: {
   formatVersion: number;
   recorderVersion: number;
 } | null = null;
+let statsFile: { path: string; statsVersion: number } | null = null;
 vi.mock("@/content/bindings", async (actual) => ({
   ...(await actual<typeof import("@/content/bindings")>()),
   contentReplayAnalysis: async () => ({ analysis: stored }),
@@ -29,14 +30,17 @@ vi.mock("@/content/bindings", async (actual) => ({
         : null,
   }),
   contentReplayTrackUploadFacts: async () => ({ track }),
+  contentReplayStatsUploadFacts: async () => ({ stats: statsFile }),
 }));
 
 const analysed = vi.fn();
 const trackStarted = vi.fn();
+const statsSent = vi.fn();
 let announce: (state: ArchiveUploadState) => void = () => {};
 vi.mock("@/hub/archiveUploads", () => ({
   sendReplayAnalysis: (...args: unknown[]) => analysed(...args),
   startTrackUpload: (...args: unknown[]) => trackStarted(...args),
+  sendReplayStats: (...args: unknown[]) => statsSent(...args),
   startReplayUpload: async () => {
     throw new Error("no replay is sent here");
   },
@@ -61,7 +65,11 @@ vi.mock("@/notify/notify", () => ({
 }));
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: async () => {} }));
 
-import { readReplayExtras, rememberTrackOnHub } from "@/hub/replayExtras/onHub";
+import {
+  REPLAY_EXTRAS_ON_HUB_KEY,
+  readReplayExtras,
+  rememberTrackOnHub,
+} from "@/hub/replayExtras/onHub";
 import { rememberReplayOnHub } from "@/hub/replaysOnHub";
 import { forgetArchiveUploads } from "@/hub/upload/store";
 import {
@@ -143,6 +151,8 @@ beforeEach(() => {
   };
   analysed.mockReset();
   trackStarted.mockReset();
+  statsSent.mockReset();
+  statsFile = null;
   notified.mockClear();
 });
 afterEach(async () => {
@@ -333,5 +343,159 @@ describe("sending a match's analysis and track", () => {
         body: "The hub does not take tracks in this format.",
       }),
     );
+  });
+});
+
+describe("sending a match's stats file (#5689)", () => {
+  const STATS_PATH = `/data/content/replay-stats/${GAME_ID}.json.gz`;
+
+  it("sends the analysis, the track and then the stats file", async () => {
+    onHub();
+    queued();
+    statsFile = { path: STATS_PATH, statsVersion: 7 };
+    analysed.mockResolvedValueOnce(sent("kept"));
+    trackEnds({ kind: "listed" });
+    statsSent.mockResolvedValueOnce(sent("kept"));
+    await runDueReplaySends(context());
+    const [analysisAt] = analysed.mock.invocationCallOrder;
+    const [trackAt] = trackStarted.mock.invocationCallOrder;
+    const [statsAt] = statsSent.mock.invocationCallOrder;
+    expect(analysisAt).toBeLessThan(trackAt);
+    expect(trackAt).toBeLessThan(statsAt);
+    expect(statsSent).toHaveBeenCalledWith(
+      HUB,
+      GAME_ID,
+      STATS_PATH,
+      7,
+      undefined,
+    );
+    expect(readReplayExtras()[GAME_ID]?.stats).toEqual({
+      statsVersion: 7,
+      state: "kept",
+      reason: null,
+    });
+    expect(readReplayExtrasQueue()).toEqual([]);
+    expect(notified).not.toHaveBeenCalled();
+  });
+
+  it("counts the analysis and track as sent when there is no stats file", async () => {
+    onHub();
+    queued();
+    analysed.mockResolvedValueOnce(sent("kept"));
+    trackEnds({ kind: "listed" });
+    await runDueReplaySends(context());
+    expect(statsSent).not.toHaveBeenCalled();
+    expect(readReplayExtrasQueue()).toEqual([]);
+    expect(notified).not.toHaveBeenCalled();
+  });
+
+  /** A match whose analysis and track the hub already has. */
+  function sentBefore() {
+    onHub();
+    analysed.mockResolvedValueOnce(sent("kept"));
+    trackEnds({ kind: "listed" });
+  }
+
+  it("sends a newer stats file again, and not an unchanged one", async () => {
+    sentBefore();
+    statsFile = { path: STATS_PATH, statsVersion: 6 };
+    statsSent.mockResolvedValue(sent("kept"));
+    queued();
+    await runDueReplaySends(context());
+    expect(statsSent).toHaveBeenCalledTimes(1);
+
+    queued();
+    await runDueReplaySends(context());
+    expect(statsSent).toHaveBeenCalledTimes(1);
+    expect(trackStarted).toHaveBeenCalledTimes(1);
+
+    statsFile = { path: STATS_PATH, statsVersion: 7 };
+    queued();
+    await runDueReplaySends(context());
+    expect(statsSent).toHaveBeenCalledTimes(2);
+    expect(statsSent).toHaveBeenLastCalledWith(
+      HUB,
+      GAME_ID,
+      STATS_PATH,
+      7,
+      undefined,
+    );
+    expect(readReplayExtras()[GAME_ID]?.stats?.statsVersion).toBe(7);
+    expect(analysed).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not send a file again once the hub says it keeps a newer one", async () => {
+    sentBefore();
+    statsFile = { path: STATS_PATH, statsVersion: 7 };
+    statsSent.mockResolvedValue(sent("older"));
+    queued();
+    await runDueReplaySends(context());
+    expect(statsSent).toHaveBeenCalledTimes(1);
+    expect(readReplayExtras()[GAME_ID]?.stats).toEqual({
+      statsVersion: 7,
+      state: "older",
+      reason: null,
+    });
+
+    queued();
+    await runDueReplaySends(context());
+    expect(statsSent).toHaveBeenCalledTimes(1);
+    expect(readReplayExtrasQueue()).toEqual([]);
+    expect(notified).not.toHaveBeenCalled();
+  });
+
+  it("sends once more a file recorded before versions were kept", async () => {
+    onHub();
+    writeStoredSetting(REPLAY_EXTRAS_ON_HUB_KEY, {
+      [GAME_ID]: {
+        hubUrl: HUB,
+        analysis: { loggerVersion: 8, state: "kept", reason: null },
+        trackRecorderVersion: 5,
+        stats: { state: "kept", reason: null },
+      },
+    });
+    statsFile = { path: STATS_PATH, statsVersion: 1 };
+    statsSent.mockResolvedValue(sent("kept"));
+    queued();
+    await runDueReplaySends(context());
+    expect(analysed).not.toHaveBeenCalled();
+    expect(trackStarted).not.toHaveBeenCalled();
+    expect(statsSent).toHaveBeenCalledTimes(1);
+    expect(readReplayExtras()[GAME_ID]?.stats?.statsVersion).toBe(1);
+  });
+
+  it("asks again while the hub checks the stats file", async () => {
+    sentBefore();
+    statsFile = { path: STATS_PATH, statsVersion: 7 };
+    statsSent.mockResolvedValueOnce(sent("checking"));
+    queued();
+    await runDueReplaySends(context());
+    expect(readReplayExtrasQueue()[0]).toMatchObject({
+      notBefore: now + RECHECK_MS,
+    });
+
+    now += RECHECK_MS;
+    statsSent.mockResolvedValueOnce({ ...sent("kept"), again: true });
+    await runDueReplaySends(context());
+    expect(statsSent).toHaveBeenCalledTimes(2);
+    expect(readReplayExtras()[GAME_ID]?.stats?.state).toBe("kept");
+    expect(readReplayExtrasQueue()).toEqual([]);
+  });
+
+  it("stops quietly on a hub without the stats route", async () => {
+    sentBefore();
+    statsFile = { path: STATS_PATH, statsVersion: 7 };
+    statsSent.mockResolvedValueOnce({
+      kind: "stopped",
+      source: "hub",
+      code: "not_found",
+      status: 404,
+      said: "said",
+    });
+    queued();
+    await runDueReplaySends(context());
+    expect(readReplayExtrasQueue()).toEqual([]);
+    expect(readReplayExtras()[GAME_ID]?.stats).toBeUndefined();
+    expect(notified).not.toHaveBeenCalled();
   });
 });

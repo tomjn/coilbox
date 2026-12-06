@@ -55,6 +55,10 @@ vi.mock("@/content/replayAnalysis", () => ({
 vi.mock("@/content/replayTracks", () => ({
   useStoredTracks: () => tracks,
 }));
+let statsVersion = 7;
+vi.mock("@/content/bindings", () => ({
+  contentMatchStatsVersion: async () => ({ statsVersion }),
+}));
 vi.mock("@/lobby-servers/config", () => ({
   useLobbyAccounts: () => [
     { accounts: [{ serverId: "s", username: "Alice", lastUsedAt: 1 }] },
@@ -67,7 +71,7 @@ import {
   memorySettingsStorage,
   writeStoredSetting,
 } from "@/lib/storedSetting";
-import { rememberTrackOnHub } from "../replayExtras/onHub";
+import { rememberStatsOnHub, rememberTrackOnHub } from "../replayExtras/onHub";
 import {
   dropQueuedExtras,
   queueFinishedReplay,
@@ -92,6 +96,7 @@ beforeEach(() => {
   signedIn = true;
   analyses = new Map();
   tracks = new Map();
+  statsVersion = 7;
   stored.clear();
   installSettingsStorage(memorySettingsStorage());
   run.mockClear();
@@ -217,6 +222,35 @@ describe("the background sender", () => {
     tracks = new Map([["m", recorded(5)]]);
     rerender(<ReplayAutoSend />);
     expect(readReplayExtrasQueue().map((one) => one.gameId)).toEqual(["m"]);
+  });
+
+  it("queues a match whose stats file was sent at an older version, once (#5689)", async () => {
+    turn(true);
+    rememberStatsOnHub("old", "https://hub.test", {
+      statsVersion: 6,
+      state: "kept",
+      reason: null,
+    });
+    rememberStatsOnHub("same", "https://hub.test", {
+      statsVersion: 7,
+      state: "older",
+      reason: null,
+    });
+    analyses = new Map([
+      ["old", analysis("old", 1)],
+      ["same", analysis("same", 1)],
+    ]);
+    tracks = new Map([
+      ["old", track("old")],
+      ["same", track("same")],
+    ]);
+    const { rerender } = render(<ReplayAutoSend />);
+    await act(async () => {});
+    expect(readReplayExtrasQueue().map((one) => one.gameId)).toEqual(["old"]);
+    act(() => dropQueuedExtras("old"));
+    tracks = new Map(tracks);
+    rerender(<ReplayAutoSend />);
+    expect(readReplayExtrasQueue()).toEqual([]);
   });
 
   it("stops everything while the setting is off", () => {
