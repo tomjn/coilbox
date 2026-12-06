@@ -91,7 +91,7 @@ local DEFS = {
 		},
 		{
 			name = "builder", weapons = {}, isBuilder = true, isMobileBuilder = true, radius = 12, xsize = 2, zsize = 2,
-			speed = 1.5, buildOptions = { 3 }, radarDistance = 700, customParams = { income_metal = "1.5" },
+			speed = 1.5, canFly = true, buildOptions = { 3 }, radarDistance = 700, customParams = { income_metal = "1.5" },
 		},
 		{
 			name = "factory", weapons = {}, isBuilder = true, radius = 48, xsize = 12, zsize = 10,
@@ -165,6 +165,7 @@ do
 	same("a unit type has its longest weapon range and sight", tank.maxWeaponRange .. " " .. tank.sightDistance, "400 500")
 	same("a unit with a weapon and a speed is armed and mobile", tostring(tank.armed) .. " " .. tostring(tank.mobile), "true true")
 	same("a builder with a build menu says both", tostring(builder.builder) .. " " .. tostring(builder.builds), "true true")
+	same("a unit that can fly says so, and one that cannot leaves it out", tostring(builder.flies) .. " " .. tostring(tank.flies), "true nil")
 	same("a unit type has its radar and the income its game's Lua pays",
 		builder.radarDistance .. " " .. builder.incomeMetal, "700 1.5")
 	same("a shield's radius and power come from its weapon definition",
