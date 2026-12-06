@@ -39,6 +39,7 @@ import { useUnitMapIcons } from "../../useUnitMapIcons";
 import { useUnitMapStyles } from "../../useUnitMapStyles";
 import { RailSwitch } from "./RailSwitch";
 import { BattleArea, useBattleZoom } from "./ReplayBattleArea";
+import { BoxCountPanel, SelectedBox, useBoxSelect } from "./ReplayBoxCount";
 import {
   LayerSwitches,
   MapHelp,
@@ -250,6 +251,15 @@ function Legend({
         <Trans>The keys work while focus is in the map or the timeline.</Trans>
       </p>
       <ZoomHelp />
+      <p>
+        <Trans>
+          Hold Shift and drag to draw a box. Beside the map, each side's units
+          in the box are counted with what they are worth in metal, as the match
+          plays. A unit still being built counts for the part that is built, and
+          a unit in a transport counts where its transport is. Escape clears the
+          box.
+        </Trans>
+      </p>
       <p className="text-muted-foreground">
         <Trans>
           While focus is in the map, + and - zoom rather than change the speed.
@@ -469,6 +479,7 @@ function UnitsView({
   const viewRef = useRef<MapView | null>(null);
   const zoom = useMapZoom(groundRef);
   useBattleZoom(zoom.zoomTo, mapX, mapZ);
+  const boxSelect = useBoxSelect(groundRef, mapX, mapZ, zoom.view);
   // Read by the loop at each picture, so a pan draws without a new loop.
   const zoomRef = useRef(zoom.view);
   zoomRef.current = zoom.view;
@@ -679,6 +690,12 @@ function UnitsView({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: where keyboard focus lands to use the timeline's keys on the map.
           tabIndex={0}
           onKeyDown={(event) => {
+            if (event.key === "Escape" && boxSelect.box) {
+              event.preventDefault();
+              event.stopPropagation();
+              boxSelect.clear();
+              return;
+            }
             // The map's own zoom keys come first while focus is in it, and
             // the timeline has the rest.
             if (
@@ -722,6 +739,11 @@ function UnitsView({
               {on.startBoxes && <StartAreas set={startAreas} named={false} />}
               <StartDotMarks dots={dots} />
               <BattleArea worldWidth={mapX} worldHeight={mapZ} />
+              <SelectedBox
+                box={boxSelect.box}
+                worldWidth={mapX}
+                worldHeight={mapZ}
+              />
             </div>
             <canvas
               ref={canvasRef}
@@ -850,6 +872,13 @@ function UnitsView({
           <p
             ref={countsRef}
             className="min-h-4 text-xs text-muted-foreground tabular-nums"
+          />
+          <BoxCountPanel
+            handle={handle}
+            info={info}
+            box={boxSelect.box}
+            styles={styles}
+            onClear={boxSelect.clear}
           />
           <TeamKey header={header} styles={styles} />
         </>

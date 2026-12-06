@@ -439,6 +439,10 @@ msgstr "（{shownCount} / {totalCount}）"
 msgid "({totalCount})"
 msgstr "（{totalCount}）"
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "({unpriced} of unknown cost)"
+msgstr ""
+
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "(copies into the library)"
@@ -1122,6 +1126,7 @@ msgstr "{0, plural, other {# 体のユニット（順番どおり）}}"
 #. placeholder {0}: c.units
 #. placeholder {0}: counts.units
 #: src/content/pages/components/GameLibrarySummary.tsx
+#: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/workshop/pages/components/ArmorClassPanel.tsx
@@ -1181,7 +1186,9 @@ msgstr "{0, plural, other {# 個のウィジェットがサブフォルダーに
 msgid "{0, plural, one {# win} other {# wins}}"
 msgstr "{0, plural, other {# 勝}}"
 
+#. placeholder {0}: count.wrecks
 #. placeholder {0}: counts.wrecks
+#: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "{0, plural, one {# wreck} other {# wrecks}}"
@@ -7674,6 +7681,10 @@ msgstr "{units, plural, other {# 体のユニットのみ}}"
 msgid "{units} · {orders}"
 msgstr "{units} · {orders}"
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "{units}, {value} metal"
+msgstr ""
+
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "{unitsInScope} in scope, {changed} will change."
@@ -8263,6 +8274,10 @@ msgstr "{words} を選択中。"
 #, fuzzy
 msgid "{worldWidth} × {worldHeight} elmos"
 msgstr "{worldWidth} × {worldHeight} elmo"
+
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "{wrecks}, {wreckMetal} metal"
+msgstr ""
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -14405,6 +14420,10 @@ msgstr "エリアのプリセット"
 msgid "Box size"
 msgstr "ボックスの大きさ"
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Box to count units in"
+msgstr ""
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Brake rate, elmos a frame squared"
@@ -16619,6 +16638,10 @@ msgstr "すべてのトラックをクリア"
 #, fuzzy
 msgid "Clear ally {letter}'s start box"
 msgstr "味方 {letter} の開始エリアをクリア"
+
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Clear box"
+msgstr ""
 
 #: src/content/pages/components/ReclaimCachesButton.tsx
 msgid "Clear caches"
@@ -26752,6 +26775,10 @@ msgstr "射撃停止"
 msgid "Hold position"
 msgstr "その場で待機"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
+msgstr ""
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #, fuzzy
 msgid "Hold the landing pad for two minutes"
@@ -36664,6 +36691,10 @@ msgstr "{toSide} で表せるものがなかったため、そのまま残して
 #, fuzzy
 msgid "Nothing in that box."
 msgstr "その範囲には何もありません。"
+
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Nothing in the box."
+msgstr ""
 
 #: src/content/pages/components/MapExportButtons.tsx
 #, fuzzy
@@ -57010,6 +57041,10 @@ msgstr "チームに譲渡されたユニット（ログの集計による）"
 msgid "Units in {activeName}"
 msgstr "{activeName} のユニット"
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Units in the box"
+msgstr ""
+
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #, fuzzy
@@ -57178,6 +57213,7 @@ msgstr "サイズ不明"
 msgid "unknown type"
 msgstr "不明な種類"
 
+#: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "unknown unit"

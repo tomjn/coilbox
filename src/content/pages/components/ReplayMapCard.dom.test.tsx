@@ -1171,6 +1171,79 @@ describe("the address", () => {
   });
 });
 
+describe("the box (#5643)", () => {
+  const ground = () => document.querySelector("[data-map-ground]") as Element;
+  const view = () => screen.getByRole("group", { name: "Recorded match" });
+  /** A drag on the map from one canvas point to another. */
+  function drag(from: [number, number], to: [number, number], shift: boolean) {
+    const init = { pointerId: 7, button: 0, shiftKey: shift };
+    fireEvent.pointerDown(canvas(), {
+      ...init,
+      clientX: from[0],
+      clientY: from[1],
+    });
+    fireEvent.pointerMove(canvas(), {
+      ...init,
+      clientX: to[0],
+      clientY: to[1],
+    });
+    fireEvent.pointerUp(canvas(), { ...init, clientX: to[0], clientY: to[1] });
+    fireEvent.click(canvas(), { clientX: to[0], clientY: to[1] });
+  }
+
+  it("is drawn by a drag with Shift, and counts each side's units in it", async () => {
+    await show();
+    await press("PageUp", 3);
+    // Around unit 1, an armpw of team 1 at 375, 250 on the canvas.
+    drag([300, 200], [450, 300], true);
+    await settle();
+    expect(ground().querySelector("[data-box-select]")).not.toBeNull();
+    const panel = screen.getByRole("region", { name: "Units in the box" });
+    expect(panel.textContent).toContain("Team 2");
+    expect(panel.textContent).not.toContain("Team 1");
+    // An armpw costs 50 metal and is half built at frame 30.
+    expect(panel.textContent).toMatch(/1 unit, 25 metal/);
+    expect(panel.textContent).toContain("armpw");
+    // The drag chose no unit.
+    expect(screen.getByTestId("recorded-unit-name").textContent).toBe("");
+  });
+
+  it("is not drawn by a plain drag, which pans", async () => {
+    await show();
+    drag([300, 200], [450, 300], false);
+    await settle();
+    expect(ground().querySelector("[data-box-select]")).toBeNull();
+    expect(
+      screen.queryByRole("region", { name: "Units in the box" }),
+    ).toBeNull();
+  });
+
+  it("is cleared by Escape in the map, which goes no further", async () => {
+    await show();
+    drag([300, 200], [450, 300], true);
+    await settle();
+    const outside = vi.fn();
+    document.addEventListener("keydown", outside);
+    fireEvent.keyDown(view(), { key: "Escape" });
+    await settle();
+    expect(ground().querySelector("[data-box-select]")).toBeNull();
+    expect(outside).not.toHaveBeenCalled();
+    // With no box, Escape is left to the page.
+    fireEvent.keyDown(view(), { key: "Escape" });
+    expect(outside).toHaveBeenCalledTimes(1);
+    document.removeEventListener("keydown", outside);
+  });
+
+  it("is cleared by its button", async () => {
+    await show();
+    drag([300, 200], [450, 300], true);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Clear box" }));
+    await settle();
+    expect(ground().querySelector("[data-box-select]")).toBeNull();
+  });
+});
+
 describe("the keys", () => {
   it("each does its job while focus is in the view", async () => {
     await show("current", "/replay?frame=60");
