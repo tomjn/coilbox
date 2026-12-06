@@ -695,6 +695,8 @@ mod tests {
             health: q.fraction(health),
             build_progress: q.fraction(build),
             flags: 1,
+            shield: 0,
+            stockpile: 0,
         };
         let unit = |serial, unit_def, team, first, last, transform, status| Unit {
             engine_id: 7000 + serial as u16,
@@ -1224,10 +1226,10 @@ mod tests {
                         "window": k, "serial": u.serial, "frame": f,
                         "x": p[0], "z": p[2], "q": r,
                     }));
-                    let (health, build, _) = status_at(&u.status, f).unwrap();
+                    let s = status_at(&u.status, f).unwrap();
                     status.push(json!({
                         "window": k, "serial": u.serial, "frame": f,
-                        "health": health, "build": build,
+                        "health": s.health, "build": s.build,
                     }));
                 }
             }

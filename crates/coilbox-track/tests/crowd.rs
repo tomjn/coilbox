@@ -278,6 +278,8 @@ fn a_crowd_of_real_definitions_is_written() {
                 health,
                 build_progress: 65535,
                 flags: 1,
+                shield: 0,
+                stockpile: 0,
             }],
             targets,
             poses,

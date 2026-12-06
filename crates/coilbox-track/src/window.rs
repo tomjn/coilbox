@@ -159,6 +159,7 @@ impl Window {
         let mut kept: [Vec<u16>; 3] = Default::default();
         let mut status_time = Vec::new();
         let (mut health, mut build, mut status_flags) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut shield, mut stockpile) = (Vec::new(), Vec::new());
         let mut track_weapon = Vec::new();
         let mut track_keys = Vec::new();
         let mut target_time = Vec::new();
@@ -239,11 +240,13 @@ impl Window {
                 start,
                 &what,
             )?;
-            let (mut h, mut b) = (0u16, 0u16);
+            let (mut h, mut b, mut sh) = (0u16, 0u16, 0u16);
             for k in &u.status {
                 health.push(wrap(&mut h, k.health));
                 build.push(wrap(&mut b, k.build_progress));
                 status_flags.push(k.flags);
+                shield.push(wrap(&mut sh, k.shield));
+                stockpile.push(k.stockpile);
             }
 
             for t in &u.targets {
@@ -363,6 +366,13 @@ impl Window {
         c.set_u16(33, health);
         c.set_u16(34, build);
         c.set_u8(35, status_flags);
+        // A column that is not listed is 0 for every key.
+        if shield.iter().any(|n| *n != 0) {
+            c.set_u16(36, shield);
+        }
+        if stockpile.iter().any(|n| *n != 0) {
+            c.set_u16(37, stockpile);
+        }
         c.set_u8(40, track_weapon);
         c.set_u16(41, track_keys);
         c.set_u16(42, target_time);
@@ -518,6 +528,14 @@ fn counts<T: Copy + Into<usize>>(col: &[T], n: usize, id: u16) -> Result<Vec<usi
         return Ok(vec![0; n]);
     }
     Ok(exactly(col, n, id)?.iter().map(|c| (*c).into()).collect())
+}
+
+/// A column a writer leaves out when it is 0 for every value.
+fn or_zero<T: Copy + Default>(col: &[T], n: usize, id: u16) -> Result<Vec<T>> {
+    if col.is_empty() {
+        return Ok(vec![T::default(); n]);
+    }
+    Ok(exactly(col, n, id)?.to_vec())
 }
 
 fn frames(raw: &[u16], start: u32, what: &str) -> Result<Vec<u32>> {
@@ -765,19 +783,24 @@ fn decode_status(c: &Chunk, units: &mut [WindowUnit], counts: &[usize], start: u
     let health = exactly(c.u16s(33)?, total, 33)?;
     let build = exactly(c.u16s(34)?, total, 34)?;
     let flags = exactly(c.u8s(35)?, total, 35)?;
+    let shield = or_zero(c.u16s(36)?, total, 36)?;
+    let stockpile = or_zero(c.u16s(37)?, total, 37)?;
     let mut pos = 0;
     for (u, k) in units.iter_mut().zip(counts) {
         let what = format!("the status keys of unit {}", u.unit.serial);
         let at = frames(&times[pos..pos + k], start, &what)?;
-        let (mut h, mut b) = (0u16, 0u16);
+        let (mut h, mut b, mut sh) = (0u16, 0u16, 0u16);
         for i in 0..*k {
             h = h.wrapping_add(health[pos + i]);
             b = b.wrapping_add(build[pos + i]);
+            sh = sh.wrapping_add(shield[pos + i]);
             u.unit.status.push(StatusKey {
                 frame: at[i],
                 health: h,
                 build_progress: b,
                 flags: flags[pos + i],
+                shield: sh,
+                stockpile: stockpile[pos + i],
             });
         }
         pos += k;
@@ -1032,8 +1055,12 @@ pub struct UnitState {
     pub health: f64,
     /// 1 for complete.
     pub build_progress: f64,
-    /// Bit 0: the unit is switched on.
+    /// See [`crate::status_flag`].
     pub flags: u8,
+    /// Its shield's charge as a fraction of full power. 0 for no shield.
+    pub shield: f64,
+    /// How many shots its stockpile holds.
+    pub stockpile: u16,
     /// A weapon with no track has no target.
     pub targets: Vec<TargetState>,
     /// A piece with no track is at rest.
@@ -1095,7 +1122,7 @@ impl Window {
             }
             let (position, rotation) = curve::transform_at(&u.transform, q, frame)
                 .ok_or_else(|| corrupt(format!("unit {} has no transform keys", u.serial)))?;
-            let (health, build_progress, flags) = curve::status_at(&u.status, frame)
+            let status = curve::status_at(&u.status, frame)
                 .ok_or_else(|| corrupt(format!("unit {} has no status keys", u.serial)))?;
             let targets = u
                 .targets
@@ -1134,9 +1161,11 @@ impl Window {
                 team: u.team_at(frame),
                 position,
                 rotation,
-                health,
-                build_progress,
-                flags,
+                health: status.health,
+                build_progress: status.build,
+                flags: status.flags,
+                shield: status.shield,
+                stockpile: status.stockpile,
                 targets,
                 poses,
                 queue,
