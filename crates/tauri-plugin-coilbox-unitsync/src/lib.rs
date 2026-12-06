@@ -1356,6 +1356,10 @@ async fn unitsync_unit_defs<R: Runtime>(
 /// Answered from the cache, with no worker, once a game has been read and its
 /// pictures are all still on disk. `archive_path` is the game's file, which is
 /// what the cache is keyed on.
+///
+/// `assets` `Some(true)` also encodes each picture as the hub's `icon` asset
+/// (issue #5636), carried on the type as `asset`. Such a call always runs the
+/// worker, since the cache holds no assets.
 #[tauri::command]
 async fn unitsync_unit_icons<R: Runtime>(
     app: AppHandle<R>,
@@ -1363,16 +1367,35 @@ async fn unitsync_unit_icons<R: Runtime>(
     data_dir: String,
     game_archive: String,
     archive_path: Option<String>,
+    assets: Option<bool>,
 ) -> CliResult {
     let cache_dir = buildpic_cache_dir(&app);
-    if let Some(hit) = answered(
-        "unit icons",
-        cache_dir
-            .as_deref()
-            .zip(archive_path.as_deref())
-            .and_then(|(dir, path)| cached::unit_icons(dir, Path::new(path)))
-            .and_then(|out| serde_json::to_value(out).ok()),
-    ) {
+    let asset_dir = match assets {
+        Some(true) => match hub_asset_dir(&app) {
+            Some(dir) => Some(dir.to_string_lossy().into_owned()),
+            None => {
+                return CliResult::err(
+                    "no cache directory on this platform, so there is nowhere to write the icon pictures"
+                        .to_string(),
+                )
+            }
+        },
+        _ => None,
+    };
+    if let Some(hit) = asset_dir
+        .is_none()
+        .then(|| {
+            answered(
+                "unit icons",
+                cache_dir
+                    .as_deref()
+                    .zip(archive_path.as_deref())
+                    .and_then(|(dir, path)| cached::unit_icons(dir, Path::new(path)))
+                    .and_then(|out| serde_json::to_value(out).ok()),
+            )
+        })
+        .flatten()
+    {
         return hit;
     }
     let (bin, libpath, engine_dir) = match prepare(&engine_path) {
@@ -1385,6 +1408,7 @@ async fn unitsync_unit_icons<R: Runtime>(
         &data_dir,
         &game_archive,
         cache_arg.as_deref(),
+        asset_dir.as_deref(),
     );
     let envs = loader_envs(&engine_dir, &data_dir);
     run_worker(bin, args, envs, SCAN_TIMEOUT, "unit icons", None).await
@@ -2639,20 +2663,24 @@ pub fn unit_defs_blocking(
 }
 
 /// The worker's `unitsync_unit_icons` answer for `archive`, written to and read
-/// from `cache_dir`. Blocking, and not a command of its own: the test that runs
-/// it against a real game reads the answer without an app.
+/// from `cache_dir`, with each picture encoded as the hub's `icon` asset into
+/// `asset_dir` when one is given. Blocking, and not a command of its own: the
+/// test that runs it against a real game reads the answer without an app.
 pub fn unit_icons_blocking(
     engine_path: &str,
     data_dir: &str,
     archive: &str,
     cache_dir: &Path,
+    asset_dir: Option<&Path>,
 ) -> Result<String, String> {
     let (bin, libpath, engine_dir) = prepare(engine_path)?;
+    let asset_arg = asset_dir.map(|dir| dir.to_string_lossy().into_owned());
     let args = build_unit_icons_args(
         &libpath.to_string_lossy(),
         data_dir,
         archive,
         Some(&cache_dir.to_string_lossy()),
+        asset_arg.as_deref(),
     );
     let envs = loader_envs(&engine_dir, data_dir);
     run_page_blocking(bin, args, envs, SCAN_TIMEOUT, "unit icons")

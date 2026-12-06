@@ -1593,15 +1593,21 @@ impl UnitDefsArgs {
 /// the one a unit shows in a menu and is read per unit out of `unitpics/`. A map
 /// icon belongs to a type that many units share, and comes from the game's
 /// `gamedata/icontypes.lua`, which has to be run as Lua.
+///
+/// With `asset_dir` it also encodes each icon type's picture as the hub's `icon`
+/// asset (issue #5636), and such a run skips the cache, as `--faction-logos`
+/// does.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct UnitIconsArgs {
     pub game: String,
     pub cache_dir: Option<String>,
+    pub asset_dir: Option<String>,
 }
 
 impl UnitIconsArgs {
     /// Build the flags for `--unit-icons` mode: the flag itself, the game and
-    /// the cache directory the pictures and the record go to.
+    /// the cache directory the pictures and the record go to, and the optional
+    /// asset directory.
     pub fn to_args(&self) -> Vec<String> {
         let mut args = vec![
             "--unit-icons".to_string(),
@@ -1612,6 +1618,10 @@ impl UnitIconsArgs {
             args.push("--cache-dir".to_string());
             args.push(dir.clone());
         }
+        if let Some(dir) = &self.asset_dir {
+            args.push("--asset-dir".to_string());
+            args.push(dir.clone());
+        }
         args
     }
 
@@ -1620,17 +1630,20 @@ impl UnitIconsArgs {
     pub fn from_args(args: &[String]) -> Result<Self, String> {
         let mut game = None;
         let mut cache_dir = None;
+        let mut asset_dir = None;
         let mut it = args.iter();
         while let Some(a) = it.next() {
             match a.as_str() {
                 "--game" => game = it.next().cloned(),
                 "--cache-dir" => cache_dir = it.next().cloned(),
+                "--asset-dir" => asset_dir = it.next().cloned(),
                 _ => {}
             }
         }
         Ok(UnitIconsArgs {
             game: game.unwrap_or_default(),
             cache_dir,
+            asset_dir,
         })
     }
 }
@@ -3024,6 +3037,7 @@ mod tests {
         let original = UnitIconsArgs {
             game: "SplinterFaction.sdd".into(),
             cache_dir: Some("/cache/buildpics".into()),
+            asset_dir: Some("/assets".into()),
         };
         let recovered = UnitIconsArgs::from_args(&original.to_args()).expect("valid argv");
         assert_eq!(recovered, original);
