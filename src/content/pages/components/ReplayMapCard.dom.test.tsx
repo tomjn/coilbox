@@ -694,6 +694,31 @@ describe("a current track", () => {
     expect(screen.getByTestId("recorded-unit-name").textContent).toBe("");
   });
 
+  it("shows a card for the clicked unit that stays after it dies, and Escape clears it", async () => {
+    await show();
+    await press("PageUp", 3);
+    fireEvent.click(canvas(), { clientX: 375, clientY: 250 });
+    await settle();
+    const card = () => screen.queryByRole("region", { name: "Selected unit" });
+    expect(card()?.textContent).toContain("armpw");
+    expect(card()?.textContent).toContain("Bot (AI), Team 2");
+    expect(card()?.textContent).toContain("Health");
+    expect(document.querySelector("[data-death-mark]")).toBeNull();
+
+    // Unit 1 dies at frame 89, and the card stays to say so.
+    await press("End");
+    expect(card()?.querySelector("[data-unit-death]")?.textContent).toBe(
+      "Destroyed at 0:02.",
+    );
+    expect(document.querySelector("[data-death-mark]")).not.toBeNull();
+
+    const map = screen.getByRole("group", { name: "Recorded match" });
+    fireEvent.keyDown(map, { key: "Escape" });
+    await settle();
+    expect(card()).toBeNull();
+    expect(document.querySelector("[data-death-mark]")).toBeNull();
+  });
+
   it("stops asking for frames while the document is hidden, and draws when it is seen again", async () => {
     await show();
     const [drawn, asked] = [pictures(), raf.asked];
