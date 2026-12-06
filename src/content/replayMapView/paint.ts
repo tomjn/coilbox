@@ -1,5 +1,6 @@
 import type { ReplayTrackTeam } from "../bindings";
 import type { UnitIcons } from "./icons";
+import { paintRings, type RangeRings } from "./rings";
 import type { MapScene } from "./scene";
 import {
   CLOAKED_ALPHA,
@@ -229,7 +230,8 @@ export function buildAlpha(build: number): number {
  * `states` is the colour of each unit rules parameter, and turns on the state
  * marks of `states.ts` (#5650): a cloaked unit part see-through with a dashed
  * ring, and the rest beside units large enough to read them. Null leaves them
- * off. A carried unit is never drawn on its own.
+ * off. A carried unit is never drawn on its own. `rings` are the chosen
+ * unit's range rings (#5642), drawn over the rest, or null for none.
  */
 export function paintScene(
   ctx: PaintContext,
@@ -239,6 +241,7 @@ export function paintScene(
   highlight: number | null,
   icons: UnitIcons | null = null,
   states: readonly string[] | null = null,
+  rings: RangeRings | null = null,
 ): PaintCounts {
   const { scale, pixelRatio: u, originX, originZ } = view;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -271,6 +274,7 @@ export function paintScene(
     : noStates();
   paintProjectiles(ctx, scene, view);
   paintExplosions(ctx, scene, view);
+  paintRings(ctx, scene, rings, view);
 
   let ring: PaintCounts["ring"] = null;
   if (ringed >= 0) {

@@ -17,7 +17,8 @@
  * The state marks (#5650) are the flat map's too. A cloaked unit is part
  * see-through and a carried one is not drawn. The rest are painted by
  * `paintStates` on a flat canvas laid over the view, at each unit's place on
- * screen, again whenever the camera moves.
+ * screen, again whenever the camera moves. The chosen unit's range rings
+ * (#5642) are painted there too, each point stood on the ground.
  *
  * The layer draws when the clock moves or a window of the track arrives, once
  * per animation frame however many of those came first, and asks for no frame
@@ -41,6 +42,11 @@ import { createShots, createWrecks } from "./effects3d";
 import type { UnitIcons } from "./icons";
 import type { MapViewEnv } from "./loop";
 import { buildAlpha, SHOT_FRAMES, type TeamStyle } from "./paint";
+import {
+  paintRingsOnGround,
+  type RangeRings,
+  type RingsContext,
+} from "./rings";
 import { collectScene, createMapScene, type MapScene } from "./scene";
 import {
   CLOAKED_ALPHA,
@@ -174,6 +180,8 @@ export interface UnitDotsDeps {
   /** The colour of each unit rules parameter, which turns on the state marks,
    *  as the flat map's States switch says. Left out or null they are off. */
   states?: readonly string[] | null;
+  /** The chosen unit's range rings (#5642). Left out or null there are none. */
+  rings?: RangeRings | null;
 }
 
 export interface UnitDotsLayer {
@@ -185,6 +193,10 @@ export interface UnitDotsLayer {
   setExplosions(on: boolean): void;
   /** Draw the state marks in these parameter colours, or none for null. */
   setStates(states: readonly string[] | null): void;
+  /** Draw these range rings from the next picture, or none for null. */
+  setRings(rings: RangeRings | null): void;
+  /** How many range rings the last picture drew on the overlay. */
+  lastRings(): number;
   /** How many of each state mark the last picture drew on the overlay, or
    *  null when there is no overlay. */
   lastStates(): StateCounts | null;
@@ -311,6 +323,9 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   let explosions = deps.explosions ?? false;
   let states = deps.states ?? null;
   let stateCounts: StateCounts | null = null;
+  let rings = deps.rings ?? null;
+  let ringCount = 0;
+  const ringPoint = new Float32Array(3);
   /** The size on screen, in CSS pixels, of each unit drawn in the last
    *  picture, 0 for one not drawn. */
   let sizeOf = new Float32Array(0);
@@ -340,6 +355,27 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     if (overlay.height !== height) overlay.height = height;
     overlayCtx.setTransform(1, 0, 0, 1, 0, 0);
     overlayCtx.clearRect(0, 0, width, height);
+    ringCount =
+      collected.frame < 0
+        ? 0
+        : paintRingsOnGround(
+            overlayCtx as RingsContext,
+            collected,
+            rings,
+            (x, z, out) => {
+              stand(x, z, ringPoint, 0);
+              return projectToCanvas(
+                view.camera,
+                ringPoint[0],
+                ringPoint[1],
+                ringPoint[2],
+                width,
+                height,
+                out,
+              );
+            },
+            ratio,
+          );
     if (!states || collected.frame < 0) {
       stateCounts = null;
       return;
@@ -574,6 +610,12 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       states = next;
       invalidate();
     },
+    setRings(next) {
+      if (next === rings) return;
+      rings = next;
+      invalidate();
+    },
+    lastRings: () => ringCount,
     lastStates: () => stateCounts,
     drawNow: draw,
     dispose() {

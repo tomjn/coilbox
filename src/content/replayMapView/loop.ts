@@ -10,6 +10,7 @@ import {
   paintScene,
   type TeamStyle,
 } from "./paint";
+import type { RangeRings } from "./rings";
 import { collectScene, createMapScene, unitAt } from "./scene";
 
 /** What the view can say about the frame it was last asked to draw. */
@@ -37,6 +38,8 @@ export interface MapViewOptions {
   /** The colour of each unit rules parameter, which turns on the state marks
    *  (#5650). Left out or null they are off. */
   states?: readonly string[] | null;
+  /** The chosen unit's range rings (#5642). Left out or null there are none. */
+  rings?: RangeRings | null;
   /** The canvas's context and its size now, or null when there is none. */
   surface(): { ctx: PaintContext; view: MapViewport } | null;
   env: MapViewEnv;
@@ -65,6 +68,8 @@ export interface MapView {
   /** Draw the state marks in these parameter colours from the next picture,
    *  or none for null. */
   setStates(states: readonly string[] | null): void;
+  /** Draw these range rings from the next picture, or none for null. */
+  setRings(rings: RangeRings | null): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
   pick(
     x: number,
@@ -98,6 +103,7 @@ export function createMapView(options: MapViewOptions): MapView {
   let icons = options.icons ?? null;
   let explosions = options.explosions ?? false;
   let states = options.states ?? null;
+  let rings = options.rings ?? null;
   const scene = createMapScene();
   let shown = false;
   let dirty = true;
@@ -136,6 +142,7 @@ export function createMapView(options: MapViewOptions): MapView {
       highlight,
       icons,
       states,
+      rings,
     );
     painted = surface.view;
     say({ kind: "ready" });
@@ -202,6 +209,11 @@ export function createMapView(options: MapViewOptions): MapView {
     setStates(next) {
       if (next === states) return;
       states = next;
+      invalidate();
+    },
+    setRings(next) {
+      if (next === rings) return;
+      rings = next;
       invalidate();
     },
     pick(x, y) {
