@@ -331,6 +331,14 @@ pub(crate) async fn content_replay_stats_upload_facts<R: Runtime>(
     }
 }
 
+/// `content_match_stats_version`: the [`STATS_VERSION`] this build makes, as
+/// `statsVersion`. The background sender compares it with the version it sent
+/// to find matches whose file is worth sending again (issue #5689).
+#[tauri::command]
+pub(crate) fn content_match_stats_version() -> CliResult {
+    CliResult::ok(json!({ "statsVersion": STATS_VERSION }))
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
