@@ -19,7 +19,7 @@ pub struct Request {
 pub struct Reply {
     pub status: u16,
     pub headers: Vec<(&'static str, String)>,
-    pub body: String,
+    pub body: Vec<u8>,
 }
 
 impl Reply {
@@ -27,7 +27,15 @@ impl Reply {
         Self {
             status,
             headers: Vec::new(),
-            body: body.to_string(),
+            body: body.to_string().into_bytes(),
+        }
+    }
+
+    pub fn bytes(status: u16, body: Vec<u8>) -> Self {
+        Self {
+            status,
+            headers: Vec::new(),
+            body,
         }
     }
 
@@ -35,7 +43,7 @@ impl Reply {
         Self {
             status,
             headers: Vec::new(),
-            body: String::new(),
+            body: Vec::new(),
         }
     }
 }
@@ -98,7 +106,7 @@ fn serve(mut stream: TcpStream, handler: &Handler, log: &Mutex<Vec<Seen>>) {
     }
     head.push_str("\r\n");
     let _ = stream.write_all(head.as_bytes());
-    let _ = stream.write_all(reply.body.as_bytes());
+    let _ = stream.write_all(&reply.body);
     let _ = stream.flush();
 }
 
@@ -246,7 +254,7 @@ mod tests {
         let fake = FakeHub::start(|_| Reply {
             status: 204,
             headers: vec![("Retry-After", "42".into())],
-            body: String::new(),
+            body: Vec::new(),
         });
         assert!(matches!(
             hub_at(&fake.base).claim(&body()).await,
@@ -443,12 +451,189 @@ mod tests {
         let scratch = tempfile::tempdir().unwrap();
         let worker = worker_for(&fake, scratch.path());
         let mut claim = claim();
-        claim.need = "stats".into();
+        claim.need = "summary".into();
 
         let (ended, needs) = worker.work(&claim, &Halt::new()).await;
 
-        assert!(matches!(ended, crate::claim::Ended::Dropped(ref why) if why.contains("stats")));
+        assert!(matches!(ended, crate::claim::Ended::Dropped(ref why) if why.contains("summary")));
         assert!(needs.is_empty());
+        assert!(fake.requests().is_empty());
+    }
+
+    // ------------------------------------------------------------ a stats claim
+
+    const TRACK_PATH: &str = "/mirror/track.cbtrack";
+    const LOG: &str = "{\"kind\":\"game_start\",\"frame\":0}\n{\"kind\":\"game_over\",\"frame\":180,\"winners\":[1],\"teams\":[{\"team\":0,\"unitsProduced\":0,\"unitsDied\":0}]}\n";
+
+    /// A track of a match with no units, from `recorder_version`, holding one
+    /// unit type when `with_types`.
+    fn track_bytes(recorder_version: u16, with_types: bool) -> Vec<u8> {
+        use coilbox_track::{Settings, Track, UnitType};
+        let mut track = Track::new(Settings {
+            recorder_version,
+            first_frame: 0,
+            last_frame: 180,
+            window_length: 100,
+            game_id: [0x9f; 16],
+            ..Settings::default()
+        });
+        track.info.unit_defs = vec!["tank".into()];
+        track.info.unit_footprints = vec![[16, 16]];
+        if with_types {
+            track.info.unit_types = vec![UnitType {
+                engine_id: 1,
+                mobile: true,
+                metal_cost: 100.0,
+                ..UnitType::default()
+            }];
+        }
+        track.to_bytes().unwrap()
+    }
+
+    /// A hub that serves the kept log and, as the mirror, `track`, and keeps
+    /// the stats file it is sent.
+    fn stats_hub(track: Vec<u8>) -> FakeHub {
+        FakeHub::start(move |request| {
+            let path = request.path.as_str();
+            match (request.method.as_str(), path) {
+                ("GET", TRACK_PATH) => Reply::bytes(200, track.clone()),
+                ("GET", _) if path.ends_with("/log") => Reply::bytes(200, LOG.into()),
+                _ => results_reply(
+                    request,
+                    &json!({ "stats": { "id": 3, "game_id": GAME_ID, "stats_version": 7, "state": "kept", "reason": null } }),
+                ),
+            }
+        })
+    }
+
+    fn stats_claim(fake: &FakeHub, track: &[u8], logger_version: Option<u32>) -> crate::hub::Claim {
+        use sha2::Digest;
+        let mut claim = claim();
+        claim.need = "stats".into();
+        claim.track = Some(crate::hub::ClaimedTrack {
+            url: format!("{}{TRACK_PATH}", fake.base),
+            sha256: crate::http::hex(&sha2::Sha256::digest(track)),
+            size: track.len() as u64,
+        });
+        claim.log = Some(crate::hub::ClaimedLog {
+            url: format!("{}/api/v1/runner/claims/{ID}/log", fake.base),
+            logger_version,
+        });
+        claim
+    }
+
+    async fn work_stats(
+        track: Vec<u8>,
+        logger_version: Option<u32>,
+    ) -> (FakeHub, crate::claim::Ended) {
+        let fake = stats_hub(track.clone());
+        let scratch = tempfile::tempdir().unwrap();
+        let worker = worker_for(&fake, scratch.path());
+        let claim = stats_claim(&fake, &track, logger_version);
+        let (ended, needs) = worker.work(&claim, &Halt::new()).await;
+        assert!(needs.is_empty(), "a stats claim needs no content");
+        assert_eq!(
+            std::fs::read_dir(scratch.path()).unwrap().count(),
+            0,
+            "nothing is left in the scratch folder, and no content was fetched"
+        );
+        (fake, ended)
+    }
+
+    fn fail_body(fake: &FakeHub) -> Value {
+        let seen = fake.requests();
+        let (last, _, body) = seen.last().unwrap();
+        assert_eq!(last, &format!("POST /api/v1/runner/claims/{ID}/fail"));
+        serde_json::from_str(body).unwrap()
+    }
+
+    #[tokio::test]
+    async fn a_stats_claim_fetches_the_log_and_track_and_sends_one_stats_file() {
+        let (fake, ended) = work_stats(track_bytes(6, true), Some(8)).await;
+
+        assert_eq!(ended, crate::claim::Ended::Done);
+        assert_eq!(
+            paths(&fake),
+            [
+                format!("GET /api/v1/runner/claims/{ID}/log"),
+                format!("GET {TRACK_PATH}"),
+                format!("POST /api/v1/replays/{GAME_ID}/stats"),
+                format!("POST /api/v1/runner/claims/{ID}/done"),
+            ]
+        );
+        let seen = fake.requests();
+        assert_eq!(seen[0].1.as_deref(), Some("Bearer cbrn_secret"));
+        let sent: Value = serde_json::from_str(&seen[2].2).unwrap();
+        assert_eq!(sent["stats_version"], coilbox_match_stats::STATS_VERSION);
+        use base64::Engine as _;
+        let gz = base64::engine::general_purpose::STANDARD
+            .decode(sent["file"].as_str().unwrap())
+            .unwrap();
+        let stats = coilbox_match_stats::decode(&gz).unwrap();
+        assert_eq!(
+            stats.logger_version, 8,
+            "stamped with the kept log's version"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_track_with_no_unit_types_fails_the_stats_claim_as_unusable() {
+        let (fake, ended) = work_stats(track_bytes(5, false), Some(8)).await;
+
+        assert_eq!(ended, crate::claim::Ended::Failed(Reason::TrackUnusable));
+        let failed = fail_body(&fake);
+        assert_eq!(failed["reason"], "track_unusable");
+        assert!(failed["detail"]
+            .as_str()
+            .unwrap()
+            .contains("recorder version 5"));
+        assert!(!paths(&fake)
+            .iter()
+            .any(|p| p.ends_with("/stats") || p.ends_with("/done")));
+    }
+
+    #[tokio::test]
+    async fn a_stats_claim_with_no_logger_version_fails_before_fetching_anything() {
+        let (fake, ended) = work_stats(track_bytes(6, true), None).await;
+
+        assert_eq!(ended, crate::claim::Ended::Failed(Reason::NoReplay));
+        assert!(fail_body(&fake)["detail"]
+            .as_str()
+            .unwrap()
+            .contains("log.logger_version"));
+        assert_eq!(fake.requests().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn a_track_that_is_not_the_one_described_fails_the_stats_claim_as_no_replay() {
+        let fake = stats_hub(track_bytes(6, true));
+        let scratch = tempfile::tempdir().unwrap();
+        let worker = worker_for(&fake, scratch.path());
+        let mut claim = stats_claim(&fake, &track_bytes(6, true), Some(8));
+        claim.track.as_mut().unwrap().sha256 = "00".repeat(32);
+
+        let (ended, _) = worker.work(&claim, &Halt::new()).await;
+
+        assert_eq!(ended, crate::claim::Ended::Failed(Reason::NoReplay));
+        assert!(fail_body(&fake)["detail"]
+            .as_str()
+            .unwrap()
+            .contains("SHA-256"));
+    }
+
+    #[tokio::test]
+    async fn the_key_goes_only_to_a_log_address_on_the_hub() {
+        let fake = stats_hub(track_bytes(6, true));
+        let scratch = tempfile::tempdir().unwrap();
+        let worker = worker_for(&fake, scratch.path());
+        let mut claim = stats_claim(&fake, &track_bytes(6, true), Some(8));
+        claim.log.as_mut().unwrap().url = "http://127.0.0.1:1/api/v1/runner/claims/x/log".into();
+
+        let (ended, _) = worker.work(&claim, &Halt::new()).await;
+
+        assert!(
+            matches!(ended, crate::claim::Ended::Dropped(ref why) if why.contains("not on the hub"))
+        );
         assert!(fake.requests().is_empty());
     }
 }

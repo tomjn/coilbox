@@ -19,6 +19,17 @@ It runs on Linux, on x86_64 and arm64 machines. It needs no browser, no screen a
 
 A replay whose stats file cannot be worked out, because Coilbox counts its units differently from the log, still gets its log and track. The hub can ask a runner for its stats file later. If the hub refuses a stats file, the runner tells the hub the replay failed.
 
+Some replays need only a new stats file, such as after Coilbox changes how the file is worked out. The hub already has their log and track, so the runner needs no engine, game or map for them, and the work takes seconds:
+
+1. Fetches the hub's copy of the log.
+2. Downloads the track and checks it is the file the hub described.
+3. Works out the match stats file from the two.
+4. Sends the stats file and tells the hub it has finished.
+
+The hub's copy of the log has no unit types, so the runner reads them from the track. A track made by a recorder older than version 6 has none, and the runner tells the hub the track is unusable. The hub then asks for a new track first. The track is kept in the claim's working folder and deleted when the claim ends.
+
+Your `games` and `engines` limits apply to these replays too, as the hub chooses them.
+
 While it works on a replay, it tells the hub it is still working every third of the claim's lease, which is every 5 minutes at the hub's current setting. If it stops, the hub gives the replay to another runner.
 
 ## Write the config file

@@ -11,12 +11,13 @@ use coilbox_hub_client::uploads::stats::StatsAnswer;
 use coilbox_hub_client::uploads::{
     self, Env, Outcome, Pacing, Sending, Source, TokenFuture, TrackRequest, UploadState,
 };
+use coilbox_match_stats::StatsError;
 use coilbox_replay::analysis::launch::RunControl;
 use coilbox_replay::analysis::log::{hub_events, unit_defs_of_raw, LOGGER_VERSION};
 
 use crate::content::Content;
 use crate::halt::{self, Halt, Why};
-use crate::hub::{Claim, ClaimUpdate, Hub, Reason};
+use crate::hub::{Claim, ClaimUpdate, Hub, LogAnswer, Reason};
 use crate::{http, job, say, stats};
 
 /// How long to wait before sending an analysis again while the hub checks it.
@@ -24,10 +25,12 @@ use crate::{http, job, say, stats};
 /// `src/hub/replaySend/runner.ts`).
 const CHECKING_WAIT: Duration = Duration::from_secs(60);
 
-/// The needs this runner works by playing the replay back. The hub's `stats`
-/// and `newer_stats` need no engine run, and this runner does not do them yet
-/// (issue #5640).
+/// The needs this runner works by playing the replay back.
 const RUN_NEEDS: [&str; 4] = ["analysis", "track", "newer_analysis", "newer_track"];
+
+/// The needs this runner works from the hub's kept log and listed track, with
+/// no engine run.
+const STATS_NEEDS: [&str; 2] = ["stats", "newer_stats"];
 
 /// How a claim ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -152,7 +155,8 @@ impl Worker {
                 claim.id
             ));
         }
-        if !RUN_NEEDS.contains(&claim.need.as_str()) {
+        let for_stats = STATS_NEEDS.contains(&claim.need.as_str());
+        if !for_stats && !RUN_NEEDS.contains(&claim.need.as_str()) {
             return Ended::Dropped(format!(
                 "the claim's need is {:?}, which this runner does not know how to do",
                 claim.need
@@ -162,6 +166,13 @@ impl Worker {
         let _ = std::fs::remove_dir_all(&scratch.0);
         if let Err(e) = std::fs::create_dir_all(&scratch.0) {
             return Ended::Dropped(format!("could not create {}: {e}", scratch.0.display()));
+        }
+        if for_stats {
+            say(&format!(
+                "claimed {}, need {}",
+                claim.replay.game_id, claim.need
+            ));
+            return self.stats_steps(claim, halt, say, &scratch.0).await;
         }
         say(&format!(
             "claimed {} ({}), need {}",
@@ -295,6 +306,87 @@ impl Worker {
         .await
     }
 
+    /// Work a `stats` or `newer_stats` claim: fetch the kept log from the hub
+    /// and the listed track from its mirror into `scratch`, make the stats
+    /// file from the two and send it. No replay, engine, game or map is
+    /// fetched. The track goes when `scratch` is removed at the claim's end.
+    async fn stats_steps(
+        &self,
+        claim: &Claim,
+        halt: &Halt,
+        say: &(dyn Fn(&str) + Sync),
+        scratch: &Path,
+    ) -> Ended {
+        let (Some(log), Some(track)) = (&claim.log, &claim.track) else {
+            let detail = format!(
+                "the hub's {} claim has no log or no track to make the stats file from",
+                claim.need
+            );
+            return self.fail(claim, say, Reason::NoReplay, &detail).await;
+        };
+        let Some(logger_version) = log.logger_version else {
+            let detail = format!(
+                "the hub's {} claim does not say which logger version wrote the kept log (log.logger_version), so the stats file cannot be stamped with it",
+                claim.need
+            );
+            return self.fail(claim, say, Reason::NoReplay, &detail).await;
+        };
+
+        say("fetching the kept log");
+        let events = match unless(halt, self.hub.log(&log.url)).await {
+            Err(why) => return Ended::Stopped(why),
+            Ok(LogAnswer::Log(events)) => events,
+            Ok(LogAnswer::Lapsed) => return Ended::Stopped(Why::Lapsed),
+            Ok(LogAnswer::NoLog) => {
+                let detail = "the hub keeps no log for this replay";
+                return self.fail(claim, say, Reason::NoReplay, detail).await;
+            }
+            Ok(LogAnswer::Other(why)) => {
+                return Ended::Dropped(format!("could not fetch the kept log: {why}"))
+            }
+        };
+
+        say("fetching the track");
+        let path = job::track_path(scratch);
+        let expect = http::Expect {
+            size: Some(track.size),
+            sha256: Some(&track.sha256),
+            md5: None,
+        };
+        match unless(
+            halt,
+            http::download(&self.content.client, &track.url, &path, &expect),
+        )
+        .await
+        {
+            Err(why) => return Ended::Stopped(why),
+            Ok(Err(e)) => return self.fail(claim, say, Reason::NoReplay, &e).await,
+            Ok(Ok(_)) => {}
+        }
+
+        let made = stats::make_off_runtime(events, None, logger_version, path).await;
+        if let Some(why) = halt.why() {
+            return Ended::Stopped(why);
+        }
+        let file = match made {
+            Ok(file) => file,
+            Err(e) => {
+                return match stats_failure(&e) {
+                    Some(reason) => {
+                        let detail = format!("no stats file from this track and log: {e}");
+                        self.fail(claim, say, reason, &detail).await
+                    }
+                    None => Ended::Dropped(format!("could not make the stats file: {e}")),
+                }
+            }
+        };
+        say(&format!("stats file is {} bytes", file.len()));
+        if let Err(ended) = self.send_stats_or_drop(claim, halt, say, &file).await {
+            return ended;
+        }
+        self.finish(claim).await
+    }
+
     /// Send the log, then the track, then the stats file when there is one,
     /// each once the hub has accepted the one before, and tell the hub the
     /// claim is done.
@@ -390,6 +482,24 @@ impl Worker {
         say: &(dyn Fn(&str) + Sync),
         file: &[u8],
     ) -> Result<(), Ended> {
+        match self.send_stats_or_drop(claim, halt, say, file).await {
+            Err(Ended::Dropped(why)) => {
+                say(&format!("going on without the stats file: {why}"));
+                Ok(())
+            }
+            other => other,
+        }
+    }
+
+    /// [`Self::send_stats`] for a claim whose only work is the stats file: a
+    /// file the hub did not take lets the claim go.
+    async fn send_stats_or_drop(
+        &self,
+        claim: &Claim,
+        halt: &Halt,
+        say: &(dyn Fn(&str) + Sync),
+        file: &[u8],
+    ) -> Result<(), Ended> {
         say(&format!("sending the stats file, {} bytes", file.len()));
         loop {
             let answer = unless(
@@ -419,10 +529,7 @@ impl Worker {
                     let detail = format!("the hub refused the stats file: {reason}");
                     return Err(self.fail(claim, say, Reason::Refused, &detail).await);
                 }
-                LogStep::Drop(why) => {
-                    say(&format!("going on without the stats file: {why}"));
-                    return Ok(());
-                }
+                LogStep::Drop(why) => return Err(Ended::Dropped(why)),
             }
         }
     }
@@ -559,6 +666,18 @@ pub fn stats_step(answer: &StatsAnswer) -> LogStep {
         StatsAnswer::Stopped { code, said, .. } => {
             LogStep::Drop(format!("the stats file was not sent ({code}): {said}"))
         }
+    }
+}
+
+/// The failure to report when a stats claim's file cannot be made. A track
+/// with no unit types, one that cannot be read, or one that disagrees with the
+/// kept log is `track_unusable`, so the hub offers the replay for a newer
+/// track. A problem on this machine is no fault of the track: `None` lets the
+/// claim go.
+pub fn stats_failure(e: &StatsError) -> Option<Reason> {
+    match e {
+        StatsError::Io(_) | StatsError::Json(_) => None,
+        _ => Some(Reason::TrackUnusable),
     }
 }
 
