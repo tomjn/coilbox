@@ -182,7 +182,7 @@ function WreckLine({ count }: { count: BoxCount }) {
 }
 
 /** Goes up each time a window of the track arrives, is dropped or fails. */
-function useTrackVersion(handle: ReplayTrackHandle): number {
+export function useTrackVersion(handle: ReplayTrackHandle): number {
   const version = useRef(0);
   const subscribe = useMemo(
     () => (listener: () => void) =>

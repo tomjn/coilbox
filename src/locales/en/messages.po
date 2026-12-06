@@ -663,6 +663,11 @@ msgstr "{0, plural, one {# inert same-named piece was dropped.} other {# inert s
 msgid "{0, plural, one {# is written as typed, and the game may load it as something else.} other {# are written as typed, and the game may load them as something else.}}"
 msgstr "{0, plural, one {# is written as typed, and the game may load it as something else.} other {# are written as typed, and the game may load them as something else.}}"
 
+#. placeholder {0}: tally.count
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "{0, plural, one {# kill} other {# kills}}"
+msgstr "{0, plural, one {# kill} other {# kills}}"
+
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
 msgid "{0, plural, one {# link icon unknown} other {# link icons unknown}}"
@@ -3110,6 +3115,10 @@ msgstr "{keyCount, plural, one {{trigger}, # key} other {{trigger}, # keys}}"
 msgid "{keys}: nothing bound"
 msgstr "{keys}: nothing bound"
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "{killCount}, {killedMetal} metal destroyed"
+msgstr "{killCount}, {killedMetal} metal destroyed"
+
 #: src/container/names.ts
 msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
 msgstr "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
@@ -4383,6 +4392,10 @@ msgstr "{name}, {partTags}"
 msgid "{name}, {shapeSize}"
 msgstr "{name}, {shapeSize}"
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "{name}, {whose}"
+msgstr "{name}, {whose}"
+
 #: src/blueprint/bar.ts
 msgid "{named, plural, one {the trigger name on # building} other {the trigger name on # buildings}}"
 msgstr "{named, plural, one {the trigger name on # building} other {the trigger name on # buildings}}"
@@ -5615,6 +5628,10 @@ msgstr "{still, plural, one {# did not move and shows as a dot alone.} other {# 
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 msgid "{still, plural, one {# did not move in this window and shows as a dot alone.} other {# did not move in this window and show as a dot alone.}}"
 msgstr "{still, plural, one {# did not move in this window and shows as a dot alone.} other {# did not move in this window and show as a dot alone.}}"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "{stockpile} in its stockpile"
+msgstr "{stockpile} in its stockpile"
 
 #: src/lego/pages/components/MovementSection.tsx
 msgid "{stored} is not from this unit's game, because it has none."
@@ -7454,6 +7471,10 @@ msgstr "A factory keeps working on a finished unit until it is at full health be
 msgid "A factory opening its yard and waiting for its own script to be ready before it builds, which is a different pair of call-ins from a construction unit's."
 msgstr "A factory opening its yard and waiting for its own script to be ready before it builds, which is a different pair of call-ins from a construction unit's."
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "a feature"
+msgstr "a feature"
+
 #: src/blueprint/pages/components/ImportPackForm.tsx
 msgid "A file of blueprints is what the community gallery hands you, and what a game writes its own saved bases into. Coilbox reads every blueprint in it, draws each one, and keeps only the ones you tick. The file itself is never written to."
 msgstr "A file of blueprints is what the community gallery hands you, and what a game writes its own saved bases into. Coilbox reads every blueprint in it, draws each one, and keeps only the ones you tick. The file itself is never written to."
@@ -7833,6 +7854,10 @@ msgstr "A project changes one game. Start another for a second game."
 #: src/workshop/pages/ProjectsPage.tsx
 msgid "A project is one game's edits under a name, saved as you work and exportable as a file somebody else can open. Open one to change what its game's units cost, carry and can do."
 msgstr "A project is one game's edits under a name, saved as you work and exportable as a file somebody else can open. Open one to change what its game's units cost, carry and can do."
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "a projectile"
+msgstr "a projectile"
 
 #: src/placement/SurfaceBars.tsx
 msgid "A quarter turn. A unit faces one of four ways and nothing in between."
@@ -9332,6 +9357,10 @@ msgstr "Aiming and firing"
 msgid "Aiming and firing while driving"
 msgstr "Aiming and firing while driving"
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Aiming at"
+msgstr "Aiming at"
+
 #: src/lego/scriptPlayback.ts
 msgid "Aims at a target that keeps moving and fires two volleys at it."
 msgstr "Aims at a target that keeps moving and fires two volleys at it."
@@ -9403,6 +9432,10 @@ msgstr "Align {axisName} middle. A piece with no shape lines up by its origin."
 #: src/content/pages/components/ReplayArmies.tsx
 msgid "alive"
 msgstr "alive"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Alive for {lived}"
+msgstr "Alive for {lived}"
 
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
@@ -10235,6 +10268,10 @@ msgstr "App icon: {iconPath}"
 #: src/profile/index.ts
 msgid "Appearance"
 msgstr "Appearance"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Appears at {appears}."
+msgstr "Appears at {appears}."
 
 #: src/play/PresetTweaksView.tsx
 msgid "Applied \"{projectName}\""
@@ -11431,6 +11468,10 @@ msgstr "Behind the unit"
 #: src/content/pages/components/ReplayArmies.tsx
 msgid "being built"
 msgstr "being built"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Being built, {built}% done"
+msgstr "Being built, {built}% done"
 
 #: src/play/PresetPartsView.tsx
 msgid "Belongs to {presetGame}, and this room is running {currentGameName}."
@@ -13638,6 +13679,10 @@ msgstr "Clear filters"
 #: src/play/PresetList.tsx
 msgid "Clear record"
 msgstr "Clear record"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Clear selection"
+msgstr "Clear selection"
 
 #: src/content/pages/ReplaysPage.tsx
 msgid "Clear the map filter"
@@ -17137,6 +17182,14 @@ msgstr "Desktop"
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 msgid "destroyed"
 msgstr "destroyed"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Destroyed at {when} by {killer}, {whose}."
+msgstr "Destroyed at {when} by {killer}, {whose}."
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Destroyed at {when}."
+msgstr "Destroyed at {when}."
 
 #: src/content/replayAnalysis.ts
 msgid "Desync warnings from the engine"
@@ -21567,6 +21620,7 @@ msgstr "Heading"
 msgid "health"
 msgstr "health"
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
 #: src/content/unitFieldNotes.ts
 #: src/lego/pages/components/WorthSection.tsx
@@ -32819,8 +32873,8 @@ msgid "PNG image"
 msgstr "PNG image"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
-msgid "Point at a unit to name it. Click one to keep it named, and click the ground to let it go."
-msgstr "Point at a unit to name it. Click one to keep it named, and click the ground to let it go."
+msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
+msgstr "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
 
 #: src/content/mapAggregate.ts
 msgid "point of damage"
@@ -37241,6 +37295,10 @@ msgstr "Selected asset preview"
 msgid "Selected sound"
 msgstr "Selected sound"
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Selected unit"
+msgstr "Selected unit"
+
 #: src/content/unitFieldNotes.ts
 msgid "Selection volume axis"
 msgstr "Selection volume axis"
@@ -37994,6 +38052,10 @@ msgstr "Sharing"
 #: src/workshop/weaponSlots.ts
 msgid "Shield"
 msgstr "Shield"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Shield {shield}% charged"
+msgstr "Shield {shield}% charged"
 
 #: src/content/unitFieldNotes.ts
 msgid "Shield armour class"
@@ -39044,6 +39106,10 @@ msgstr "Someone else who was in the match is sending it right now. Try again lat
 #: src/sound/events.ts
 msgid "Someone says your name, or one of your highlight words, in chat or a private message."
 msgstr "Someone says your name, or one of your highlight words, in chat or a private message."
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "something"
+msgstr "something"
 
 #: src/sound/events.ts
 msgid "Something failed"
@@ -41847,6 +41913,10 @@ msgstr "the geometry file's index is not readable"
 #: src/runlite/mapRun.ts
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "the ground"
+msgstr "the ground"
 
 #: src/content/unitFieldNotes.ts
 msgid "The ground under the building is levelled when it goes up. Only matters for a building."
@@ -46829,6 +46899,7 @@ msgstr "unknown type"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
+#: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "unknown unit"
 msgstr "unknown unit"
 
@@ -48423,6 +48494,10 @@ msgstr "where the most matches were at their own busiest, {over}. Each match is 
 #: src/multiplayer/index.tsx
 msgid "Where the Open Annihilation program is, and which version it is."
 msgstr "Where the Open Annihilation program is, and which version it is."
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Where the selected unit died"
+msgstr "Where the selected unit died"
 
 #: src/content/pages/components/SectionHelp.tsx
 msgid "Where these numbers come from"

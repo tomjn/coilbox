@@ -46,6 +46,12 @@ import {
   ReplayMapLayout,
   ZoomHelp,
 } from "./ReplayMapRail";
+import {
+  type ChosenUnit,
+  DeathMark,
+  SelectedUnitCard,
+  useUnitLife,
+} from "./ReplaySelectedUnit";
 import { StartAreas, StartDotMarks } from "./ReplayStartAreas";
 import { ownedByTarget, useTimelineKeys } from "./ReplayTimelineDock";
 
@@ -221,8 +227,12 @@ function Legend({
       )}
       <p>
         <Trans>
-          Point at a unit to name it. Click one to keep it named, and click the
-          ground to let it go.
+          Point at a unit to name it. Click one to keep it named and see its
+          card beside the map, with its health, how long it has been alive and
+          what its weapons aim at. With an analysed replay the card also has its
+          kills and the metal they cost. After the unit dies the card says when
+          and what killed it, and a cross marks where. Click the ground or press
+          Escape to let it go. With a box drawn, Escape clears the box first.
         </Trans>
       </p>
       <p>
@@ -485,7 +495,8 @@ function UnitsView({
   zoomRef.current = zoom.view;
   const [status, setStatus] = useState<MapViewStatus>({ kind: "ready" });
   const [pointed, setPointed] = useState<Named | null>(null);
-  const [chosen, setChosen] = useState<Named | null>(null);
+  const [chosen, setChosen] = useState<ChosenUnit | null>(null);
+  const life = useUnitLife(handle, chosen);
   // Read by the loop when it is made, and handed to it again as they change.
   const styles = useUnitMapStyles(info, replayPath, header.teams);
   const stylesRef = useRef(styles);
@@ -580,10 +591,9 @@ function UnitsView({
           plural(counts.wrecks, { one: "# wreck", other: "# wrecks" }),
         ].join(", ");
       },
-      onHighlightLost: () => {
-        setPointed(null);
-        setChosen(null);
-      },
+      // A unit that dies under the pointer lets go of the ring, and a chosen
+      // one stays chosen so its card can say how it died.
+      onHighlightLost: () => setPointed(null),
     });
     viewRef.current = view;
     if (import.meta.env.DEV) {
@@ -696,6 +706,13 @@ function UnitsView({
               boxSelect.clear();
               return;
             }
+            // The box goes first, then the chosen unit.
+            if (event.key === "Escape" && chosen) {
+              event.preventDefault();
+              event.stopPropagation();
+              setChosen(null);
+              return;
+            }
             // The map's own zoom keys come first while focus is in it, and
             // the timeline has the rest.
             if (
@@ -744,6 +761,12 @@ function UnitsView({
                 worldWidth={mapX}
                 worldHeight={mapZ}
               />
+              <DeathMark
+                life={life}
+                matchLastFrame={header.lastFrame}
+                worldWidth={mapX}
+                worldHeight={mapZ}
+              />
             </div>
             <canvas
               ref={canvasRef}
@@ -758,7 +781,10 @@ function UnitsView({
                 );
               }}
               onPointerLeave={() => setPointed(null)}
-              onClick={(event) => setChosen(unitAt(event))}
+              onClick={(event) => {
+                const found = unitAt(event);
+                setChosen(found ? { ...found, frame: clock.frame } : null);
+              }}
             />
             {/* Above the ringed unit, placed after each picture so it follows
                 the unit as it moves. Hidden until it has been placed. */}
@@ -873,6 +899,17 @@ function UnitsView({
             ref={countsRef}
             className="min-h-4 text-xs text-muted-foreground tabular-nums"
           />
+          {chosen && (
+            <SelectedUnitCard
+              key={chosen.serial}
+              handle={handle}
+              info={info}
+              chosen={chosen}
+              life={life}
+              owner={(team) => ownerWords(header, team)}
+              onClear={() => setChosen(null)}
+            />
+          )}
           <BoxCountPanel
             handle={handle}
             info={info}
