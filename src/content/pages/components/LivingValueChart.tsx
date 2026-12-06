@@ -2,7 +2,8 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn, useTheme } from "@picoframe/frame";
-import { useEffect, useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useMemo, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -15,31 +16,20 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatDuration, formatNumber } from "@/lib/format";
 import type { DemoInfo } from "../../bindings";
-import { FRAMES_PER_SECOND } from "../../chatClock";
 import { type ChartSeries, seriesTeams } from "../../matchStats";
+import { peakOf, type ValueResource, valueRows } from "../../matchStatsValue";
 import { analysisRunHidden, useStoredAnalyses } from "../../replayAnalysis";
-import type { LogEvent } from "../../replayAnalysisEvents";
 import {
   type EventState,
   eventState,
   OUTDATED_NOTE,
 } from "../../replayEventLayers";
-import { readReplayEvents } from "../../replayEventRead";
-import {
-  GIVEN_LOGGER_VERSION,
-  LIVING_VALUE_KINDS,
-  livingValue,
-  peakOf,
-  type ValueResource,
-  valueRows,
-} from "../../replayLivingValue";
 import { SPLIT_BUCKETS, type SplitBucket } from "../../replayOpening";
 import { SPLIT_COLOURS } from "../../splitColours";
-import { useReplayUnits } from "../../useReplayUnits";
+import { useMatchStatsFile } from "../../useMatchStatsFile";
 import { useSeriesEmphasis } from "../../useSeriesEmphasis";
 import { ChartPlayhead } from "./ChartPlayhead";
 import { SectionHelp } from "./SectionHelp";
-import { StoredListNote } from "./UnitListNotes";
 
 /**
  * What each player's living units were worth, by kind of unit, as small charts
@@ -47,8 +37,8 @@ import { StoredListNote } from "./UnitListNotes";
  * (#1174, #5321).
  *
  * It is not a metric in the registry, for the reason commands per minute is
- * not: the registry is the trailer's fields, and this comes from an analysis's
- * events and the installed game's unit definitions. It takes the match chart's
+ * not: the registry is the trailer's fields, and this comes from the match
+ * stats file's value part (#5646). It takes the match chart's
  * own lines, so names, the Players and Teams view and the roster's unchecked
  * seats carry over, and its samples sit on the trailer's own period.
  *
@@ -70,10 +60,9 @@ const axisTime = (sec: number) => formatDuration(Math.round(sec));
 const axisValue = (v: number) =>
   v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(Math.round(v));
 
-type Read =
-  | { status: "loading" }
-  | { status: "failed" }
-  | { status: "done"; events: LogEvent[] };
+/** The first logger that records a unit changing hands. Before it, a unit
+ *  given away or captured stays with its first owner for good. */
+const GIVEN_LOGGER_VERSION = 2;
 
 interface ChartProps {
   info: DemoInfo;
@@ -159,9 +148,8 @@ export function LivingValueChart(props: ChartProps) {
   return <OpenValueChart {...props} state={state} />;
 }
 
-/** The charts, drawn only while their entry is picked. The events and the
- *  game's units are read here and nowhere above, so nothing is read until the
- *  reader picks it. */
+/** The charts, drawn only while their entry is picked. The stats file is read
+ *  here and nowhere above, so nothing is read until the reader picks it. */
 function OpenValueChart({
   info,
   series,
@@ -171,105 +159,53 @@ function OpenValueChart({
 }: ChartProps & { state: Extract<EventState, { kind: "ready" }> }) {
   const { t, i18n } = useLingui();
   const [resource, setResource] = useState<ValueResource>("metal");
-  const [read, setRead] = useState<Read>({ status: "loading" });
-  const units = useReplayUnits(info, true, "events");
+  const file = useMatchStatsFile(state.gameId);
   const emphasis = useSeriesEmphasis();
   const { resolved: theme } = useTheme();
   const colours = SPLIT_COLOURS[theme === "light" ? "light" : "dark"];
+  const stats = file.stats;
 
-  const { gameId, analysedAtMs: atMs } = state;
-  useEffect(() => {
-    let stale = false;
-    setRead({ status: "loading" });
-    readReplayEvents(gameId, atMs, LIVING_VALUE_KINDS).then(
-      (events) => {
-        if (!stale) setRead({ status: "done", events });
-      },
-      () => {
-        if (!stale) setRead({ status: "failed" });
-      },
-    );
-    return () => {
-      stale = true;
-    };
-  }, [gameId, atMs]);
-
-  const value = useMemo(
-    () =>
-      read.status === "done" && units.units
-        ? livingValue(
-            read.events,
-            units.units,
-            periodSec,
-            endSec * FRAMES_PER_SECOND,
-          )
-        : null,
-    [read, units.units, periodSec, endSec],
-  );
   const panels = useMemo(
     () =>
-      value
+      stats
         ? series.map((s) => {
             const teams = seriesTeams(s, info);
             return {
               series: s,
               teams,
-              rows: valueRows(value, teams, resource),
+              rows: valueRows(stats, teams, resource, periodSec, endSec),
             };
           })
         : [],
-    [value, series, info, resource],
+    [stats, series, info, resource, periodSec, endSec],
+  );
+  const samples = useMemo(
+    () =>
+      stats ? valueRows(stats, [], resource, periodSec, endSec).length : 0,
+    [stats, resource, periodSec, endSec],
   );
   const peak = useMemo(
     () => Math.max(0, ...panels.map((p) => peakOf(p.rows))),
     [panels],
   );
 
-  const recordedGame = units.recorded;
-  const installedGame =
-    units.source?.kind === "differentBuild" ? units.source.game.name : "";
   const resourceName = resource === "metal" ? t`metal` : t`energy`;
   const body = () => {
-    if (read.status === "failed")
+    if (file.loading)
       return (
-        <p className="text-xs text-destructive">
-          <Trans>
-            The events could not be read from this replay's analysis.
-          </Trans>
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Loader2 className="size-3 animate-spin" aria-hidden />
+          {t`Working out the figures…`}
         </p>
       );
-    if (
-      read.status === "loading" ||
-      units.status === "loading" ||
-      !units.source
-    )
-      return note(t`Reading events and unit definitions…`);
-    if (units.source.kind === "notInstalled") {
-      const game = units.recorded || t`This replay's game`;
-      return note(
-        t`${game} is not installed, so nothing says what a unit costs or what it is for.`,
-      );
-    }
-    if (!value)
-      return note(
-        t`The units of this replay's game could not be read, so nothing says what a unit costs or what it is for.`,
-      );
-    if (value.seconds.length < 2)
+    const reason = file.error ?? file.unavailable?.message;
+    if (!stats?.value) return reason ? note(reason) : null;
+    if (samples < 2)
       return note(
         t`This replay is shorter than one ${periodSec} second period, so there is nothing to draw.`,
       );
     return (
       <>
-        <StoredListNote source={units.source} subject={t`Costs and kinds`} />
-        {units.source.kind === "differentBuild" && (
-          <p className="text-xs text-amber-600 dark:text-amber-400">
-            <Trans>
-              This replay was played on {recordedGame}, which is not installed.
-              Costs and kinds come from {installedGame}, a different build, and
-              may be wrong.
-            </Trans>
-          </p>
-        )}
         {state.outdated && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
             {OUTDATED_NOTE}
@@ -407,36 +343,20 @@ function OpenValueChart({
     );
   };
 
-  const explained =
-    read.status === "done" &&
-    !!units.source &&
-    units.source.kind !== "notInstalled" &&
-    !!value &&
-    value.seconds.length >= 2;
-  const unpricedCount = value ? formatNumber(value.unpriced) : "";
-  const finishedCount = value ? formatNumber(value.finished) : "";
+  const explained = !!stats?.value && samples >= 2;
   return frame(
     body(),
-    explained && value ? (
+    explained ? (
       <p>
         <Trans>
           The {resourceName} cost of each line's finished, living units every{" "}
           {periodSec} seconds, stacked by what each unit is for. A unit counts
           from the moment it is finished until it is destroyed, and moves with
           it when it is given away or captured. A unit still being built counts
-          nothing. Costs and kinds come from the installed game's unit
-          definitions, and every panel has the same scale. Metal and energy are
-          never added together.
+          nothing. Costs and kinds come from the unit definitions of the run
+          that analysed the replay, and every panel has the same scale. Metal
+          and energy are never added together.
         </Trans>
-        {value.unpriced > 0 && (
-          <>
-            {" "}
-            <Trans>
-              {unpricedCount} of {finishedCount} finished units have no cost in
-              the installed game and count nothing.
-            </Trans>
-          </>
-        )}
       </p>
     ) : undefined,
   );

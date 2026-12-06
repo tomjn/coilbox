@@ -1,33 +1,30 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { type ReactNode, useMemo } from "react";
 import { formatDuration, formatList, formatNumber } from "@/lib/format";
 import type { DemoInfo } from "../../bindings";
 import { formatTotal, seatsByTeam } from "../../matchStats";
-import { analysisRunHidden, useStoredAnalyses } from "../../replayAnalysis";
-import type { LogEvent } from "../../replayAnalysisEvents";
 import {
-  AWARD_KINDS,
   type Award,
   type AwardId,
   type AwardSource,
-  matchAwards,
+  awardsOf,
   pickAwards,
-} from "../../replayAwards";
+} from "../../matchStatsAwards";
+import { analysisRunHidden, useStoredAnalyses } from "../../replayAnalysis";
 import { type EventState, eventState } from "../../replayEventLayers";
-import { readReplayEvents } from "../../replayEventRead";
 import type { ReplaySource } from "../../replaySources";
+import { useMatchStatsFile } from "../../useMatchStatsFile";
 import { useReplayChat } from "../../useReplayChat";
-import { useReplayUnits } from "../../useReplayUnits";
 import { SectionHelp } from "./SectionHelp";
-import { StoredListNote } from "./UnitListNotes";
 
 /**
  * The match awards on the Summary tab. A replay that recorded its game's own
- * awards shows those (#5490). Any other shows the ones worked out from its
- * analysis (#5492), and nothing without one: the map card and the analysis
- * section already say how to make one.
+ * awards shows those (#5490). Any other shows the ones its match stats file
+ * worked out from its analysis (#5492, #5646), and nothing without one: the
+ * map card and the analysis section already say how to make one.
  */
 
 const TITLE: Record<AwardId, MessageDescriptor> = {
@@ -70,113 +67,54 @@ export function ReplayAwards({
       </Frame>
     );
   if (state.kind !== "ready") return null;
-  return <AnalysedAwardsSection info={info} state={state} seats={seats} />;
+  return <AnalysedAwardsSection state={state} seats={seats} />;
 }
 
-type Read =
-  | { status: "loading" }
-  | { status: "failed" }
-  | { status: "done"; events: LogEvent[] };
-
 function AnalysedAwardsSection({
-  info,
   state,
   seats,
 }: {
-  info: DemoInfo;
   state: Extract<EventState, { kind: "ready" }>;
   seats: Seats;
 }) {
   const { t } = useLingui();
-  const [read, setRead] = useState<Read>({ status: "loading" });
-  const units = useReplayUnits(info, true, "events");
+  const file = useMatchStatsFile(state.gameId);
+  const analysed = useMemo(
+    () => (file.stats ? awardsOf(file.stats) : null),
+    [file.stats],
+  );
 
-  const { gameId, analysedAtMs: atMs } = state;
-  useEffect(() => {
-    let stale = false;
-    setRead({ status: "loading" });
-    readReplayEvents(gameId, atMs, AWARD_KINDS).then(
-      (events) => {
-        if (!stale) setRead({ status: "done", events });
-      },
-      () => {
-        if (!stale) setRead({ status: "failed" });
-      },
-    );
-    return () => {
-      stale = true;
-    };
-  }, [gameId, atMs]);
-
-  const analysed = useMemo(() => {
-    if (read.status !== "done") return null;
-    const allyTeams = new Map<number, number>();
-    for (const seat of [
-      ...info.players.filter((p) => !p.spectator),
-      ...info.ais,
-    ])
-      if (seat.team !== undefined && seat.allyTeam !== undefined)
-        allyTeams.set(seat.team, seat.allyTeam);
-    return matchAwards(read.events, units.units, allyTeams);
-  }, [read, units.units, info]);
-
-  if (read.status === "failed")
+  if (file.loading)
     return (
       <Frame source="log">
-        <p className="text-xs text-destructive">
-          <Trans>
-            The events could not be read from this replay's analysis.
-          </Trans>
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Loader2 className="size-3 animate-spin" aria-hidden />
+          {t`Working out the figures…`}
         </p>
       </Frame>
     );
-  if (!analysed)
+  if (file.error)
     return (
       <Frame source="log">
-        <Note>{t`Reading events…`}</Note>
+        <p className="text-xs text-destructive">{file.error}</p>
       </Frame>
     );
-
-  const shown = pickAwards({ recorded: null, analysed: analysed.awards });
-  if (!shown) return null;
-
-  const loadingUnits =
-    !units.units && (!units.source || units.status === "loading");
-  const recordedGame = units.recorded;
-  const installedGame =
-    units.source?.kind === "differentBuild" ? units.source.game.name : "";
-  const game = units.recorded || t`This replay's game`;
+  const shown = pickAwards({
+    recorded: null,
+    analysed: analysed?.awards ?? null,
+  });
+  if (!analysed || !shown) return null;
 
   return (
     <Frame source="log" help={<Method />}>
-      {loadingUnits ? (
-        <Note>{t`Reading unit definitions…`}</Note>
-      ) : units.source?.kind === "notInstalled" ? (
-        <Note>{t`${game} is not installed, so nothing says what a unit costs. The awards that need a cost are left out.`}</Note>
-      ) : !units.units ? (
-        <Note>{t`The units of this replay's game could not be read, so the awards that need a cost are left out.`}</Note>
-      ) : (
-        <>
-          <StoredListNote source={units.source} subject={t`Costs and kinds`} />
-          {units.source?.kind === "differentBuild" && (
-            <p className="text-xs text-amber-600 dark:text-amber-400">
-              <Trans>
-                This replay was played on {recordedGame}, which is not
-                installed. Costs and kinds come from {installedGame}, a
-                different build, and may be wrong.
-              </Trans>
-            </p>
-          )}
-          {analysed.unpriced > 0 && (
-            <Note>
-              <Plural
-                value={analysed.unpriced}
-                one="# destroyed unit has no metal cost in this unit list and counts nothing."
-                other="# destroyed units have no metal cost in this unit list and count nothing."
-              />
-            </Note>
-          )}
-        </>
+      {analysed.unpriced > 0 && (
+        <Note>
+          <Plural
+            value={analysed.unpriced}
+            one="# destroyed unit has no metal cost in this unit list and counts nothing."
+            other="# destroyed units have no metal cost in this unit list and count nothing."
+          />
+        </Note>
       )}
       <AwardList {...shown} seats={seats} />
     </Frame>

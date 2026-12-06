@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { type ChatLine, contentDemoChat, type TimelineEvent } from "./bindings";
-import type { Award } from "./replayAwards";
+import type { Award } from "./matchStatsAwards";
 
 interface ChatRead {
   messages: ChatLine[];
