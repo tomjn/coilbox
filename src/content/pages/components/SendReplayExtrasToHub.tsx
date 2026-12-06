@@ -23,6 +23,7 @@ import {
   analysisPassed,
   hubHasTrack,
   replayExtrasOn,
+  statsSentFor,
   useReplayExtras,
 } from "@/hub/replayExtras/onHub";
 import {
@@ -42,6 +43,7 @@ import type { DemoInfo } from "../../bindings";
 import { useStoredAnalyses } from "../../replayAnalysis";
 import { signedInLobbyNames, userNameInReplay } from "../../replayHubName";
 import { useStoredTracks } from "../../replayTracks";
+import { useMatchStatsFile } from "../../useMatchStatsFile";
 
 /** Run one send under a grant a press opened, and close the grant after. */
 async function granted<T>(
@@ -110,14 +112,18 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
       ? record.analysis
       : undefined;
   const checking = sentAnalysis?.state === "checking";
-  const sentStats = record?.stats;
-  const statsChecking = sentStats?.state === "checking";
   const shown =
     gameId !== undefined &&
     (playedIn || canSeed) &&
     onHub &&
     account.signedIn &&
     reproduced;
+  // A file made since by a newer version is offered again (issue #5689).
+  const local = useMatchStatsFile(
+    shown && record?.stats ? (gameId ?? null) : null,
+  );
+  const sentStats = statsSentFor(record, local.stats?.statsVersion);
+  const statsChecking = sentStats?.state === "checking";
 
   // The hub answers a repeat of the same log with how its check went.
   useEffect(() => {

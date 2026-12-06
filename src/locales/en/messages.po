@@ -42348,6 +42348,10 @@ msgstr "the match on {0}"
 msgid "the match on {mapName}"
 msgstr "the match on {mapName}"
 
+#: src/hub/replaySend/runner.ts
+msgid "The match stats of {match}"
+msgstr "The match stats of {match}"
+
 #: src/content/pages/MatchupPage.tsx
 msgid "the matchup"
 msgstr "the matchup"

@@ -73,6 +73,15 @@ let tracks = new Map<string, unknown>();
 vi.mock("../../replayTracks", () => ({
   useStoredTracks: () => tracks,
 }));
+let localStatsVersion: number | null = null;
+vi.mock("../../useMatchStatsFile", () => ({
+  useMatchStatsFile: (gameId: string | null) => ({
+    stats:
+      gameId !== null && localStatsVersion !== null
+        ? { statsVersion: localStatsVersion }
+        : null,
+  }),
+}));
 
 import { forgetArchiveUploads, rememberUpload } from "@/hub/upload/store";
 import { SendReplayExtrasToHub } from "./SendReplayExtrasToHub";
@@ -151,6 +160,7 @@ beforeEach(() => {
   extras = {};
   analyses = reproduced();
   tracks = new Map();
+  localStatsVersion = null;
   account = signedIn();
   forgetArchiveUploads();
   begun.mockClear();
@@ -418,6 +428,31 @@ describe("sending a replay's match stats file after its track (#5647)", () => {
     trackOnHub({ statsVersion: 6, state, reason: null });
     render(<SendReplayExtrasToHub info={INFO} />);
     expect(button(/Match stats on the hub/)).toHaveProperty("disabled", true);
+  });
+
+  it("offers a stats file made since at a newer version again (#5689)", async () => {
+    trackOnHub({ statsVersion: 6, state: "kept", reason: null });
+    localStatsVersion = 7;
+    statsSent.mockResolvedValue({ kind: "sent", state: "checking" });
+    render(<SendReplayExtrasToHub info={INFO} />);
+    await act(async () => {
+      fireEvent.click(button(/Send match stats/));
+    });
+    expect(statsSent).toHaveBeenCalledWith(HUB, GAME_ID, "grant-1");
+  });
+
+  it("does not offer an unchanged stats file again (#5689)", () => {
+    trackOnHub({ statsVersion: 7, state: "older", reason: null });
+    localStatsVersion = 7;
+    render(<SendReplayExtrasToHub info={INFO} />);
+    expect(button(/Match stats on the hub/)).toHaveProperty("disabled", true);
+  });
+
+  it("offers once more a stats file recorded with no version (#5689)", () => {
+    trackOnHub({ state: "kept", reason: null });
+    localStatsVersion = 1;
+    render(<SendReplayExtrasToHub info={INFO} />);
+    expect(button(/Send match stats/)).toBeTruthy();
   });
 
   it("asks the hub again while it checks the stats file", async () => {
