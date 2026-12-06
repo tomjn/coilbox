@@ -5,10 +5,9 @@
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Seek};
 
-use coilbox_replay::unit_def::UnitDef;
 use coilbox_track::{status_at, TrackReader};
 
-use crate::{Composition, Resources, StatsError, UnitTypes, Value, CLASSES, VALUE_STEP};
+use crate::{Composition, Defs, Resources, StatsError, UnitTypes, Value, CLASSES, VALUE_STEP};
 
 /// The frames the value series is sampled on.
 pub(crate) fn sample_frames(first: i32, last: i32, step: u32) -> Vec<i32> {
@@ -24,11 +23,11 @@ pub(crate) type Production = BTreeMap<i32, Resources<Vec<f64>>>;
 /// its build progress times its cost.
 pub(crate) fn production<R: Read + Seek>(
     track: &mut TrackReader<R>,
-    defs: &[UnitDef],
+    defs: &Defs,
     frames: &[i32],
 ) -> Result<Production, StatsError> {
     let costs: HashMap<&str, (f64, f64)> = defs
-        .iter()
+        .values()
         .map(|d| {
             (
                 d.name.as_str(),
