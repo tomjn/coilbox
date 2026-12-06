@@ -3,7 +3,9 @@
 -- It plays on top of the base game's own start, so the two commanders and the
 -- map's features are whatever the game and the map make of them. On top of that
 -- it creates one unit of its own at a fixed place, orders it to a fixed place,
--- destroys a second one of its own, and ends the match at a fixed frame. Every
+-- destroys a second one of its own, and ends the match at a fixed frame. Before
+-- the second one is destroyed it is cloaked, then stunned, then carried by the
+-- first, one after another (issue #5627). Every
 -- number the script asserts about the first unit comes from the engine's own
 -- report in this file, and none from the track under test.
 --
@@ -32,6 +34,12 @@ local VICTIM_OFFSET = 160
 local CREATE_FRAME = 10
 local ORDER_FRAME = 40
 local DESTROY_FRAME = 300
+-- When the second unit is cloaked, stunned and carried, and when each ends.
+-- It is carried only after the first unit's last checked position, at frame
+-- 270, so that carrying it cannot move the first unit before then.
+local CLOAK_FRAME, DECLOAK_FRAME = 60, 120
+local STUN_FRAME, UNSTUN_FRAME = 150, 200
+local CARRY_FRAME, DROP_FRAME = 275, 295
 local END_FRAME = 360
 local REPORT_EVERY = 30
 -- How far east of the map's centre the unit is sent, in elmos.
@@ -57,6 +65,35 @@ if gadgetHandler:IsSyncedCode() then
 			Spring.Echo(string.format("FIXTURE created %s as %s and %s", UNIT, tostring(unitID), tostring(victimID)))
 		elseif frame == ORDER_FRAME and unitID then
 			Spring.GiveOrderToUnit(unitID, CMD.MOVE, { start.x + DISTANCE, start.y, start.z }, 0)
+		end
+
+		if victimID then
+			if frame == CLOAK_FRAME then
+				-- Splinter Faction's decloak ruleset charges a cloaked unit
+				-- energy unless an area cloaker covers it, and says so with this
+				-- parameter. Without it the team's economy would change.
+				Spring.SetUnitRulesParam(victimID, "areacloaked", 1)
+				Spring.SetUnitCloak(victimID, true)
+				Spring.Echo("FIXTURE cloaked " .. tostring(victimID) .. " at frame " .. frame)
+			elseif frame == DECLOAK_FRAME then
+				Spring.SetUnitCloak(victimID, false)
+				Spring.SetUnitRulesParam(victimID, "areacloaked", 0)
+			elseif frame == STUN_FRAME then
+				-- Paralysis above its maximum health stuns it whatever the game
+				-- measures paralysis against.
+				local _, maxHealth = Spring.GetUnitHealth(victimID)
+				Spring.SetUnitHealth(victimID, { paralyze = 10 * maxHealth })
+				Spring.Echo("FIXTURE stunned " .. tostring(victimID) .. " at frame " .. frame)
+			elseif frame == UNSTUN_FRAME then
+				Spring.SetUnitHealth(victimID, { paralyze = -1 })
+			elseif frame == CARRY_FRAME and unitID then
+				-- The first unit is no transport, so the engine attaches it by
+				-- force. Piece 1 is the model's root.
+				Spring.UnitAttach(unitID, victimID, 1)
+				Spring.Echo("FIXTURE carried " .. tostring(victimID) .. " at frame " .. frame)
+			elseif frame == DROP_FRAME then
+				Spring.UnitDetach(victimID)
+			end
 		end
 
 		if frame == DESTROY_FRAME and victimID then

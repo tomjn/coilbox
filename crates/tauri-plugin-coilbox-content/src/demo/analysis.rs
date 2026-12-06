@@ -465,6 +465,8 @@ end
     ///   recorded with.
     /// - `COILBOX_UNIT_TYPES_DATA_DIRS`: the content folders holding its game
     ///   and map, separated the way `SPRING_DATADIR` is.
+    /// - `COILBOX_UNIT_TYPES_KEEP_TRACK`: optional, a path to copy the thinned
+    ///   track to.
     #[test]
     #[ignore = "needs an engine and Splinter Faction"]
     fn a_recorded_track_gives_the_unit_types_the_log_gives() {
@@ -483,6 +485,7 @@ end
         let scratch = tempfile::tempdir().unwrap();
         let out = tempfile::tempdir().unwrap();
         let dump = out.path().join("recording.dump");
+        let started = std::time::Instant::now();
         let run = analyse_with(
             &AnalysisRequest {
                 replay: PathBuf::from(replay),
@@ -503,6 +506,7 @@ end
             game::LOGGER,
         )
         .expect("the run");
+        let engine_seconds = started.elapsed().as_secs_f64();
         assert_eq!(run.report.status, AnalysisStatus::Reproduced);
         assert!(
             matches!(run.recording, Some(RecordingOutcome::Kept { .. })),
@@ -513,6 +517,14 @@ end
         let track = out.path().join("recording.cbtrack");
         coilbox_track_thin::thin_dump(&dump, &track, &coilbox_track_thin::ThinOptions::default())
             .expect("the dump thins");
+        if let Some(keep) = var("COILBOX_UNIT_TYPES_KEEP_TRACK") {
+            std::fs::copy(&track, &keep).expect("the track is copied");
+        }
+        eprintln!(
+            "run with recording: {engine_seconds:.1} s, dump {} bytes, track {} bytes",
+            std::fs::metadata(&dump).unwrap().len(),
+            std::fs::metadata(&track).unwrap().len()
+        );
         let open = || {
             coilbox_track::TrackReader::open(std::io::BufReader::new(
                 std::fs::File::open(&track).unwrap(),
@@ -555,6 +567,86 @@ end
         assert!(!types.name.is_empty());
         assert_eq!(from_track.unit_types, from_log.unit_types);
         assert_eq!(from_track, from_log);
+
+        // Thinning has already checked every sample's flags, shield charge and
+        // stockpile against the track. This checks the recording has a state
+        // in it at all. Of the five, the replay this was written against,
+        // 2026-11-27_13-09-52-305_Altair_Crossing_V4.1, has cloaked units
+        // and none of the others.
+        let states = unit_states(&mut open());
+        eprintln!("units in each state in the track: {states:?}");
+        assert!(states.cloaked > 0, "no unit is ever cloaked: {states:?}");
+        if states.shielded > 0 {
+            assert!(
+                states.shield_below_full > 0,
+                "every shield is always full: {states:?}"
+            );
+        }
+        eprintln!(
+            "never seen: {}",
+            [
+                ("stunned", states.stunned),
+                ("carried", states.carried),
+                ("shielded", states.shielded),
+                ("stockpiled", states.stockpiled),
+            ]
+            .iter()
+            .filter(|(_, n)| *n == 0)
+            .map(|(name, _)| *name)
+            .collect::<Vec<_>>()
+            .join(", ")
+        );
+    }
+
+    /// How many of a track's units were ever in each state its status keys
+    /// hold (issue #5627), by serial.
+    #[derive(Debug, Default)]
+    struct UnitStates {
+        cloaked: usize,
+        stunned: usize,
+        carried: usize,
+        shielded: usize,
+        stockpiled: usize,
+        /// Of the units with a shield, those whose charge was ever below full.
+        shield_below_full: usize,
+    }
+
+    fn unit_states<R: std::io::Read + std::io::Seek>(
+        track: &mut coilbox_track::TrackReader<R>,
+    ) -> UnitStates {
+        use coilbox_track::status_flag;
+        use std::collections::HashSet;
+        let mut seen: [HashSet<u32>; 6] = Default::default();
+        for k in 0..track.header().window_count as usize {
+            for wu in track.window(k).unwrap().units {
+                let u = &wu.unit;
+                for key in &u.status {
+                    let found = [
+                        key.flags & status_flag::CLOAKED != 0,
+                        key.flags & status_flag::STUNNED != 0,
+                        key.flags & status_flag::CARRIED != 0,
+                        key.shield != 0,
+                        key.stockpile != 0,
+                        key.shield != 0 && key.shield < coilbox_track::FRACTION_FULL,
+                    ];
+                    for (set, found) in seen.iter_mut().zip(found) {
+                        if found {
+                            set.insert(u.serial);
+                        }
+                    }
+                }
+            }
+        }
+        let [cloaked, stunned, carried, shielded, stockpiled, shield_below_full] =
+            seen.map(|s| s.len());
+        UnitStates {
+            cloaked,
+            stunned,
+            carried,
+            shielded,
+            stockpiled,
+            shield_below_full,
+        }
     }
 }
 
