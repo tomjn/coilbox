@@ -7,7 +7,9 @@
 -- the second one is destroyed it is cloaked, then stunned, then carried by the
 -- first, one after another (issue #5627). It also creates a shield generator,
 -- whose charge it lowers to half, and an air scout, whose stockpile it gives
--- one shot (issue #5676). Every
+-- one shot (issue #5676). It sets a made-up unit rules parameter on the shield
+-- generator and changes it twice, which the fixture game's own adapter names
+-- (issue #5628). Every
 -- number the script asserts about the first unit comes from the engine's own
 -- report in this file, and none from the track under test.
 --
@@ -54,6 +56,10 @@ local CARRY_FRAME, DROP_FRAME = 275, 295
 local SHIELD_FRAME, STOCKPILE_FRAME = 60, 60
 -- The shield's charge after it is lowered, as a fraction of its full power.
 local SHIELD_FRACTION = 0.5
+-- The made-up unit rules parameter, and the frame and value of each time it is
+-- set. Every frame is one the recorder samples on.
+local PARAM = "coilboxFixtureHeat"
+local PARAM_STEPS = { { 60, 1 }, { 120, 2.5 }, { 180, 0 } }
 local END_FRAME = 360
 local REPORT_EVERY = 30
 -- How far east of the map's centre the unit is sent, in elmos.
@@ -121,6 +127,12 @@ if gadgetHandler:IsSyncedCode() then
 			Spring.SetUnitShieldState(shieldID, true, power * SHIELD_FRACTION)
 			local _, charge = Spring.GetUnitShieldState(shieldID)
 			Spring.Echo(string.format("FIXTURE shield %s at %.1f of %.1f at frame %d", tostring(shieldID), charge, power, frame))
+		end
+		for _, step in ipairs(PARAM_STEPS) do
+			if frame == step[1] and shieldID then
+				Spring.SetUnitRulesParam(shieldID, PARAM, step[2])
+				Spring.Echo(string.format("FIXTURE param %s %s %g at frame %d", tostring(shieldID), PARAM, step[2], frame))
+			end
 		end
 		if frame == STOCKPILE_FRAME and stockpileID then
 			Spring.SetUnitStockpile(stockpileID, 1)

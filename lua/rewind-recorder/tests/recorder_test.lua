@@ -985,11 +985,49 @@ do
 	check("and one that differs is", rowIs(engine.rows(5, dump.TEAM_PARAMS)[1], { 0, 1, 4 }))
 end
 
+-- Unit rules parameters: read on each sample, and written when they change.
+do
+	local engine = newEngine(with({
+		request = { lastFrame = 1000, unitParams = { "slowState", false, "on_fire" } },
+	}))
+	local header = engine.read().blocks[1].json
+	same("the header lists the unit parameters asked for, and leaves out a name that is not text",
+		table.concat(header.unitParams, " "), "slowState on_fire")
+
+	local slowed = engine.create(1, 0, 10, 0, 10, { params = { slowState = 0.5, other = 2 } })
+	local plain = engine.create(1, 0, 20, 0, 20)
+	engine.step() -- frame 0, a sample
+	local rows = engine.rows(0, dump.UNIT_PARAMS)
+	same("a parameter that is set is written, and one the request does not name is not", #rows, 1)
+	check("as the unit, the parameter's place in the header's list and the value",
+		rowIs(rows[1], { slowed, 1, 0.5 }), show(rows[1]))
+
+	engine.units[slowed].params.slowState = 0.25
+	engine.step() -- frame 1
+	engine.step() -- frame 2
+	same("between samples nothing is read", #engine.rows(1, dump.UNIT_PARAMS) + #engine.rows(2, dump.UNIT_PARAMS), 0)
+	engine.units[plain].params = { on_fire = 1 }
+	engine.step() -- frame 3, a sample
+	rows = engine.rows(3, dump.UNIT_PARAMS)
+	same("each parameter that changed is a row", #rows, 2)
+	check("the first unit's new number", rowIs(rows[1], { slowed, 1, 0.25 }), show(rows[1]))
+	check("the second unit's first", rowIs(rows[2], { plain, 2, 1 }), show(rows[2]))
+
+	engine.units[slowed].params.slowState = nil
+	engine.units[plain].params.on_fire = "yes"
+	engine.runTo(6)
+	same("a parameter that is taken away or is not a number is not written", #engine.rows(6, dump.UNIT_PARAMS), 0)
+	engine.units[slowed].params.slowState = 0
+	engine.runTo(9)
+	check("and a number after it is", rowIs(engine.rows(9, dump.UNIT_PARAMS)[1], { slowed, 1, 0 }))
+end
+
 -- A request that names none.
 do
 	local engine = newEngine(with())
 	local header = engine.read().blocks[1].json
 	same("with no parameters asked for the header lists none", #header.teamParams + #header.gameParams, 0)
+	same("and no unit parameters", #header.unitParams, 0)
 	engine.teams[0] = { params = { supplyUsed = 3 } }
 	engine.gameParams.wave = 1
 	engine.runTo(2)

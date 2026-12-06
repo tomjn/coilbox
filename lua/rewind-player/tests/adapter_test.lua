@@ -37,7 +37,7 @@ do
 	t.same("a problem the coilbox side found is no adapter", adapter, nil)
 	t.same("and is the reason", why, "the file could not be read")
 
-	for key, value in pairs({ gadgets = "game_end.lua", widgets = 4, units = true, features = {}, teamParams = "supplyUsed", gameParams = 7 }) do
+	for key, value in pairs({ gadgets = "game_end.lua", widgets = 4, units = true, features = {}, teamParams = "supplyUsed", gameParams = 7, unitParams = "slowState" }) do
 		adapter, why = Adapter.normalize({ [key] = value })
 		if key == "features" then
 			t.check("an empty " .. key .. " list is fine", adapter ~= nil, why)

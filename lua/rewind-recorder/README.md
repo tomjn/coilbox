@@ -11,7 +11,7 @@ Coilbox's replay analysis generates a game that depends on the game a replay was
 A run that records adds two files to the generated game:
 
 - `luarules/gadgets/coilbox_rewind_recorder.lua`, the gadget in this folder
-- `luarules/configs/coilbox_rewind_request.lua`, a Lua table holding `lastFrame`, the last frame in the replay's stream, and `teamParams` and `gameParams`, the names of the rules parameters to record (see [Team resources](#team-resources))
+- `luarules/configs/coilbox_rewind_request.lua`, a Lua table holding `lastFrame`, the last frame in the replay's stream, `teamParams` and `gameParams`, the names of the team and game rules parameters to record (see [Team resources](#team-resources)), and `unitParams`, the names of the unit rules parameters to record (see [Unit rules parameters](#unit-rules-parameters))
 
 The recorder writes `coilbox-rewind.dump` in the engine's write directory, which is the only place the engine lets Lua open a file. When the engine exits, coilbox moves the file to the path the request gave, whether or not the run reproduced the match. `AnalysisRun.recording` says what became of it.
 
@@ -106,6 +106,7 @@ One JSON object.
 | `weaponDefs` | weapon definition names. Entry `n`, counting from 0, is definition id `n` |
 | `teamParams` | the names of the team rules parameters the request asked for, in the request's order. A parameter number in a frame block is a place in this list, counting from 1 |
 | `gameParams` | the same for game rules parameters |
+| `unitParams` | the same for unit rules parameters (issue #5628). A dump made before it has none |
 
 A team object has `team`, `allyTeam`, `side`, `leader` (the leading player's name) and `color` (red, green and blue from 0 to 255). An AI team also has `ai`, the AI's name. The Gaia team also has `gaia: true`.
 
@@ -174,6 +175,7 @@ A section is left out when it has nothing in it. A code appears at most once in 
 | 14 | team economy | 17 | team, then for metal and then for energy: storage, pull, income, expense, share level, sent, received, excess |
 | 15 | team rules parameters | 3 | team, parameter number from 1, value |
 | 16 | game rules parameters | 2 | parameter number from 1, value |
+| 17 | unit rules parameters | 3 | unit id, parameter number from 1, value |
 
 A pose is 15 numbers: position x, y, z, front direction x, y, z, up direction x, y, z, health, maximum health, build progress from 0 to 1, flags, shield charge and stockpile.
 
@@ -312,6 +314,12 @@ A team starts as all zero, so a team that never has anything has no row. A numbe
 A game keeps numbers of its own as rules parameters, such as supply and research points. The recorder cannot know which of a game's parameters matter, so the request names them, and coilbox takes the names from the game's playback adapter (`teamParams` and `gameParams` in `lua/rewind-player/README.md`). A parameter is written when its value changes, in section 15 for a team's and 16 for the game's. Only a number is written. A parameter that holds text or a boolean, or that is not set, has no row, so a parameter with no row yet had not been set. A parameter that is taken away after it was set keeps its last row.
 
 A gadget reads every team's parameters whatever their access level, the unsynced half included, so a private one is recorded too.
+
+### Unit rules parameters
+
+A game can keep numbers for each unit as unit rules parameters, such as how slowed a unit is. The request names the ones to keep, from `unitParams` in the game's playback adapter (issue #5628). The recorder reads each one for every unit it samples, on the frames it samples units, and writes a row in section 17 when the number is not the one last written for that unit. A unit starts with nothing written, so its first number is always a row, even when it is 0.
+
+As for a team, only a number is written. A parameter that holds text or a boolean, or that is taken away, has no row, and a reader holds the last row of that unit. A parameter the unit never had has no row at all. The section adds no numbers to a dump row of any other section, and a reader that does not know section 17 skips it by its count, so the dump's version is still 3.
 
 ## What was measured
 

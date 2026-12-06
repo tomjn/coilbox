@@ -123,6 +123,9 @@ pub struct Adapter {
     pub team_params: Vec<String>,
     /// Game rules parameters the recorder keeps and the player sets back.
     pub game_params: Vec<String>,
+    /// Unit rules parameters the recorder keeps. The player does not set
+    /// them back.
+    pub unit_params: Vec<String>,
     /// Widget files, relative to `luaui/widgets/`, that are told the match's
     /// time when they ask the engine for the game's frame or seconds.
     pub match_time_widgets: Vec<String>,
@@ -147,6 +150,8 @@ struct Raw {
     team_params: List,
     #[serde(rename = "gameParams")]
     game_params: List,
+    #[serde(rename = "unitParams")]
+    unit_params: List,
     #[serde(rename = "matchTimeWidgets")]
     match_time_widgets: List,
     #[serde(rename = "unitPool")]
@@ -289,6 +294,14 @@ impl Adapter {
         names("features", &raw.features.0)?;
         params("teamParams", &raw.team_params.0)?;
         params("gameParams", &raw.game_params.0)?;
+        params("unitParams", &raw.unit_params.0)?;
+        // A track names a unit parameter in one byte.
+        if raw.unit_params.0.len() > 256 {
+            return Err(format!(
+                "unitParams names {} parameters, and a track holds at most 256",
+                raw.unit_params.0.len()
+            ));
+        }
         files(
             "matchTimeWidgets",
             "luaui/widgets/",
@@ -316,6 +329,7 @@ impl Adapter {
             features: raw.features.0,
             team_params: raw.team_params.0,
             game_params: raw.game_params.0,
+            unit_params: raw.unit_params.0,
             match_time_widgets: raw.match_time_widgets.0,
             unit_pool: raw.unit_pool.unwrap_or(false),
         })
@@ -532,13 +546,16 @@ mod tests {
     #[test]
     fn an_adapter_names_the_rules_parameters_to_keep() {
         let adapter = Adapter::parse(
-            "return { teamParams = { 'supplyUsed', 'researchPoints' }, gameParams = { 'wave' } }",
+            "return { teamParams = { 'supplyUsed', 'researchPoints' }, gameParams = { 'wave' }, \
+             unitParams = { 'slowState' } }",
         )
         .unwrap();
 
         assert_eq!(adapter.team_params, ["supplyUsed", "researchPoints"]);
         assert_eq!(adapter.game_params, ["wave"]);
+        assert_eq!(adapter.unit_params, ["slowState"]);
         assert!(Adapter::parse(FULL).unwrap().team_params.is_empty());
+        assert!(Adapter::parse(FULL).unwrap().unit_params.is_empty());
     }
 
     #[test]
@@ -550,6 +567,8 @@ mod tests {
             "return { teamParams = 'supplyUsed' }",
             "return { teamParams = { 'a', 'a' } }",
             "return { gameParams = { 'wave', 'wave' } }",
+            "return { unitParams = { 'slowState', 'slowState' } }",
+            "return { unitParams = { '' } }",
         ] {
             assert!(Adapter::parse(source).is_err(), "{source}");
         }

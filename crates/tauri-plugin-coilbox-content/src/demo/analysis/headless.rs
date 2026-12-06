@@ -118,6 +118,11 @@ const KNOWN_STOCKPILE_MOST: u16 = 1;
 /// the fixture destroys (issue #5633). Every other feature is on the map from
 /// the start.
 const KNOWN_WRECKS_WITH_METAL: usize = 1;
+/// The made-up unit rules parameter the fixture game's own adapter names, and
+/// each value the fixture sets it to on the shield generator (issue #5628).
+/// The recorder writes one row each time it changes.
+const KNOWN_UNIT_PARAM: &str = "coilboxFixtureHeat";
+const KNOWN_UNIT_PARAM_VALUES: [f32; 3] = [1.0, 2.5, 0.0];
 
 /// Records a scripted Splinter Faction match with the real rewind recorder
 /// and checks the dump, the track thinned from it, and the same replay put
@@ -126,15 +131,17 @@ const KNOWN_WRECKS_WITH_METAL: usize = 1;
 /// 1. Plays the fixture in `lua/rewind-recorder/tests/headless/`: one moving
 ///    unit, a second one cloaked, stunned, carried and then destroyed, a
 ///    shield generator at half charge, an air scout with one stockpiled shot,
-///    and the match ended at frame 360. The engine records a replay.
+///    a made-up unit rules parameter set on the shield generator and changed
+///    twice, and the match ended at frame 360. The engine records a replay.
 /// 2. Plays the replay under the analysis game with the recorder in it, the
 ///    route the app takes.
 /// 3. Counts what the dump holds with `dump_summary.lua`, thins it into a
 ///    track and reads the track back, against the values above.
 /// 4. Checks the moving unit's position in the track against the engine's own
 ///    report, and the cloaked, stunned and carried unit (issue #5627), the
-///    shield and the stockpile (issue #5676), and that the destroyed unit's
-///    wreck holds metal (issue #5633).
+///    shield and the stockpile (issue #5676), the made-up parameter's values
+///    (issue #5628), and that the destroyed unit's wreck holds metal
+///    (issue #5633).
 /// 5. Checks one unit type's cost and range in the track, and that the match
 ///    stats file from the track's unit types is the one from the log's
 ///    `unit_def` lines (issue #5634).
@@ -164,6 +171,10 @@ fn the_rewind_recorder_records_its_fixture_match() {
             gadgets: &[(
                 headless.join("fixture_match.lua"),
                 "coilbox_rewind_fixture_match.lua".into(),
+            )],
+            files: &[(
+                headless.join("adapter.lua"),
+                coilbox_replay::playback::adapter::PATH,
             )],
             script_words: &[],
             known: Some((KNOWN_GAME_VERSION, KNOWN_MAP_NAME)),
@@ -206,6 +217,11 @@ fn the_rewind_recorder_records_its_fixture_match() {
             "the fixture filled a stockpile",
             played.said("FIXTURE stockpile "),
             1,
+        ),
+        claim(
+            "the fixture set its unit parameter",
+            played.said("FIXTURE param "),
+            KNOWN_UNIT_PARAM_VALUES.len(),
         ),
     ]);
 
@@ -253,12 +269,22 @@ fn the_rewind_recorder_records_its_fixture_match() {
                     ),
                     // The recorder keeps the rules parameters the request
                     // names, taken from the game's playback adapter. The
-                    // fixture game has a short name of its own, so no adapter
-                    // is for it and none is asked for.
+                    // fixture game carries its own, which names one unit
+                    // parameter and nothing else.
                     claim(
                         "team rules parameters asked for",
                         line("team parameters asked for"),
                         "",
+                    ),
+                    claim(
+                        "unit rules parameters asked for",
+                        line("unit parameters asked for"),
+                        KNOWN_UNIT_PARAM,
+                    ),
+                    claim(
+                        "unit parameter rows",
+                        line("unit parameter rows"),
+                        KNOWN_UNIT_PARAM_VALUES.len(),
                     ),
                 ]);
             }),
@@ -277,6 +303,9 @@ fn the_rewind_recorder_records_its_fixture_match() {
                 let mut first: [Option<(u32, u16, u32)>; 5] = Default::default();
                 let mut shield_lowest = f64::INFINITY;
                 let mut stockpile_most = 0;
+                // Each unit's values of the made-up parameter, in the order
+                // its status keys changed them, and the frame of each change.
+                let mut param_values: BTreeMap<u32, Vec<(u32, f32)>> = BTreeMap::new();
                 for k in 0..header.window_count as usize {
                     for u in reader.window(k).unwrap().units {
                         serials.insert(u.unit.serial);
@@ -293,6 +322,12 @@ fn the_rewind_recorder_records_its_fixture_match() {
                                     shield_lowest.min(f64::from(key.shield) / f64::from(u16::MAX));
                             }
                             stockpile_most = stockpile_most.max(key.stockpile);
+                            if let Some(p) = key.params.iter().find(|p| p.index == 0) {
+                                let values = param_values.entry(u.unit.serial).or_default();
+                                if values.last().is_none_or(|(_, v)| *v != p.value()) {
+                                    values.push((key.frame, p.value()));
+                                }
+                            }
                             for ((set, first), found) in
                                 states.iter_mut().zip(&mut first).zip(found)
                             {
@@ -328,6 +363,12 @@ fn the_rewind_recorder_records_its_fixture_match() {
                     report.worst_error(),
                     options.tolerance
                 );
+                for (serial, values) in &param_values {
+                    eprintln!(
+                        "  {KNOWN_UNIT_PARAM} of serial {serial}, as frame and value: {values:?}"
+                    );
+                }
+                let unit_params = reader.info().unwrap().unit_params;
                 let features = reader.features().unwrap();
                 let feature_defs = reader.info().unwrap().feature_defs;
                 // Bit 0 of a feature's flags: it was there before the first frame.
@@ -386,6 +427,28 @@ fn the_rewind_recorder_records_its_fixture_match() {
                         "the most shots a stockpile holds in the track",
                         stockpile_most,
                         KNOWN_STOCKPILE_MOST,
+                    ),
+                    claim(
+                        "unit rules parameters the track names",
+                        unit_params.join(" "),
+                        KNOWN_UNIT_PARAM,
+                    ),
+                    claim(
+                        "units with the unit parameter in the track",
+                        param_values.len(),
+                        1,
+                    ),
+                    claim(
+                        "the unit parameter's values in the track",
+                        format!(
+                            "{:?}",
+                            param_values
+                                .values()
+                                .next()
+                                .map(|v| v.iter().map(|(_, v)| *v).collect::<Vec<_>>())
+                                .unwrap_or_default()
+                        ),
+                        format!("{KNOWN_UNIT_PARAM_VALUES:?}"),
                     ),
                     claim(
                         "the furthest sample is within the tolerance",
@@ -671,6 +734,7 @@ fn the_replay_logger_follows_its_fixtures_in_the_engine() {
                         modinfo: &fixtures.join("modinfo.lua"),
                         modinfo_words: &[("@NAME@", &title)],
                         gadgets: &gadgets,
+                        files: &[],
                         script_words: &[
                             (
                                 "side=Federation of Kala;",

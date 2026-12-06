@@ -314,6 +314,10 @@ function M.newEngine(options)
 			end
 			return 1, u.shield
 		end,
+		GetUnitRulesParam = function(unitID, name)
+			local u = unit(unitID)
+			return u and u.params and u.params[name]
+		end,
 		-- stockpiled, queued, build progress. Nothing for a unit that does not
 		-- stockpile.
 		GetUnitStockpile = function(unitID)
