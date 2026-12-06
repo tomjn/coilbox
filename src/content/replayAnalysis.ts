@@ -21,6 +21,7 @@ import {
 } from "./bindings";
 import { FRAMES_PER_SECOND } from "./chatClock";
 import { refreshStoredTracks } from "./replayTracks";
+import { forgetMatchStatsFiles } from "./useMatchStatsFile";
 
 /**
  * Replay analysis on the frontend (#1157, #1158): the queue as every window
@@ -99,6 +100,8 @@ type Analyses = ReadonlyMap<string, StoredReplayAnalysis>;
 let queue: ReplayAnalysisQueue = EMPTY_QUEUE;
 let analyses: Analyses = new Map();
 let started = false;
+/** Whether a queue has come from the backend, so its counters mean something. */
+let queueRead = false;
 const listeners = new Set<() => void>();
 
 function emit(): void {
@@ -108,11 +111,16 @@ function emit(): void {
 function setQueue(next: ReplayAnalysisQueue): void {
   const storeChanged = next.stored !== queue.stored;
   const tracksChanged = next.tracks !== queue.tracks;
+  const firstRead = !queueRead;
   queue = next;
+  queueRead = true;
   emit();
   // A run stored or replaced something, so the list is out of date.
   if (storeChanged) void refreshStoredAnalyses();
   if (tracksChanged) void refreshStoredTracks();
+  // Either one makes the next stats call build a newer file (#5710). The first
+  // read only moves the counters off zero, so no file has changed.
+  if (!firstRead && (storeChanged || tracksChanged)) forgetMatchStatsFiles();
 }
 
 /** Read the stored analyses again. Called after anything that changes them. */
@@ -237,6 +245,7 @@ export function resetReplayAnalysisForTests(): void {
   queue = EMPTY_QUEUE;
   analyses = new Map();
   started = false;
+  queueRead = false;
   emit();
 }
 
@@ -246,6 +255,7 @@ export function seedReplayAnalysisForTests(seed: {
   analyses?: StoredReplayAnalysis[];
 }): void {
   started = true;
+  queueRead = true;
   queue = { ...EMPTY_QUEUE, ...seed.queue };
   analyses = new Map((seed.analyses ?? []).map((a) => [a.gameId, a]));
   emit();

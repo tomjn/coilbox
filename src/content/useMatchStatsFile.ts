@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router";
 import { describeError } from "@/i18n/uiError";
 import type { MatchStats, MatchStatsUnavailable } from "./bindings";
@@ -10,26 +10,48 @@ type Answer =
   | { stats: null; unavailable: MatchStatsUnavailable };
 
 /**
- * Answers kept for the session, so the panels reading one replay's file share
- * one read. Only a file is kept: a replay with none may be analysed while the
- * page is open, so the next visit asks again.
+ * Answers kept until a run changes the store, so the panels reading one
+ * replay's file share one read. A replay with no file is asked again on the
+ * next visit, since it may be analysed while the page is open.
  */
 const answers = new Map<string, Promise<Answer>>();
+/** Goes up each time the answers are forgotten, so mounted readers ask again. */
+let generation = 0;
+const listeners = new Set<() => void>();
 
 function loadStats(gameId: string): Promise<Answer> {
   let held = answers.get(gameId);
   if (!held) {
-    held = contentReplayMatchStats({ gameId });
-    answers.set(gameId, held);
-    held.then(
-      (a) => {
-        if (!a.stats) answers.delete(gameId);
-      },
-      () => answers.delete(gameId),
-    );
+    const asked = contentReplayMatchStats({ gameId });
+    held = asked;
+    answers.set(gameId, asked);
+    const forget = () => {
+      if (answers.get(gameId) === asked) answers.delete(gameId);
+    };
+    asked.then((a) => {
+      if (!a.stats) forget();
+    }, forget);
   }
   return held;
 }
+
+/**
+ * Forget every kept answer and make each mounted reader ask again (#5710).
+ * Called when an analysis run stores an analysis or a track, since the next
+ * call then makes a newer file.
+ */
+export function forgetMatchStatsFiles(): void {
+  answers.clear();
+  generation++;
+  for (const listener of listeners) listener();
+}
+
+function subscribe(cb: () => void): () => void {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+
+const readGeneration = () => generation;
 
 /**
  * A replay's match stats file (#5638), by its game id. Pass null to fetch
@@ -42,7 +64,9 @@ export function useMatchStatsFile(gameId: string | null) {
     answer: Answer | null;
     error: string | null;
   } | null>(null);
+  const asked = useSyncExternalStore(subscribe, readGeneration, readGeneration);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: asked is the trigger to read again after a run, not read in the body. The old answer stays on screen until the new one comes.
   useEffect(() => {
     if (gameId === null) return;
     let cancelled = false;
@@ -57,7 +81,7 @@ export function useMatchStatsFile(gameId: string | null) {
     return () => {
       cancelled = true;
     };
-  }, [gameId]);
+  }, [gameId, asked]);
 
   const current = gameId !== null && settled?.gameId === gameId;
   return {
