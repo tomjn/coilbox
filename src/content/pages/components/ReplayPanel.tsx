@@ -8,6 +8,7 @@ export const REPLAY_TABS = [
   "summary",
   "economy",
   "armies",
+  "battles",
   "builds",
   "events",
 ] as const;
@@ -69,6 +70,7 @@ export function ReplayPanel({
     summary: t`Summary`,
     economy: t`Economy`,
     armies: t`Armies`,
+    battles: t`Battles`,
     builds: t`Build orders`,
     events: t`Events and chat`,
   };
