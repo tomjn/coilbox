@@ -90,9 +90,12 @@ function Probe() {
 }
 
 let n = 0;
-async function mount(what: "dock" | "block") {
+async function mount(
+  what: "dock" | "block",
+  players: DemoInfo["players"] = info.players,
+) {
   const gameId = `s${String(++n).padStart(31, "0")}`;
-  const match = { ...info, gameId };
+  const match = { ...info, players, gameId };
   render(
     <MemoryRouter>
       <SeriesEmphasisProvider>
@@ -224,6 +227,33 @@ describe("the Economy tab's block", () => {
     expect(figure(ann, "idle-factory")).toBe("0:00 (0% of factory time)");
     expect(figure(ann, "idle-builders")).toBe("48%");
     expect(figure(ben, "stall-energy")).toBe("0:10");
+  });
+
+  it("puts one player per side in one row, each card naming its side (#5725)", async () => {
+    STATS = altairEconomyFile();
+    await mount("block", [
+      { name: "Ann", team: 0, allyTeam: 0, spectator: false },
+      { name: "Ben", team: 1, allyTeam: 1, spectator: false },
+    ]);
+    expect(screen.queryByRole("region", { name: "Team 1" })).toBeNull();
+    const rows = document.querySelectorAll("[data-economy-cards]");
+    expect(rows).toHaveLength(1);
+    const cards = [
+      ...rows[0].querySelectorAll<HTMLElement>(":scope > article"),
+    ];
+    expect(cards.map((c) => c.dataset.economyTeam)).toEqual(["0", "1"]);
+    expect(cards[0].textContent).toContain("Team 1");
+    expect(within(cards[0]).getByRole("heading").textContent).toBe("Ann");
+    expect(cards[1].textContent).toContain("Team 2");
+    expect(within(cards[1]).getByRole("heading").textContent).toBe("Ben");
+  });
+
+  it("keeps a side's players together in one grid", async () => {
+    STATS = altairEconomyFile();
+    await mount("block");
+    const side = screen.getByRole("region", { name: "Team 1" });
+    const grid = side.querySelector("[data-economy-cards]");
+    expect(grid?.querySelectorAll(":scope > article")).toHaveLength(2);
   });
 
   it("gives idle factory time and its share", async () => {

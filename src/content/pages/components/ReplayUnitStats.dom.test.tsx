@@ -197,6 +197,14 @@ describe("ReplayUnitStats", () => {
     expect(within(by).getByText("bot")).toBeTruthy();
   });
 
+  it("gives a name cut short its full name on hover (#5728)", async () => {
+    STATS = file();
+    await mount();
+    const open = screen.getByRole("button", { name: /Heavy Tank/ });
+    const name = within(open).getByText("Heavy Tank");
+    expect(name.getAttribute("title")).toBe("Heavy Tank");
+  });
+
   it("hides the damage columns for a log from before damage was recorded", async () => {
     const stats = file();
     stats.loggerVersion = 4;

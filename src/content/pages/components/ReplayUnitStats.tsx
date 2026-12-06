@@ -184,7 +184,7 @@ export function ReplayUnitStats({ info }: { info: DemoInfo }) {
                     scope="col"
                     aria-sort={dir}
                     data-column={column}
-                    className={numeric ? "text-right" : undefined}
+                    className={numeric ? "w-px text-right" : undefined}
                   >
                     <Button
                       type="button"
@@ -212,14 +212,16 @@ export function ReplayUnitStats({ info }: { info: DemoInfo }) {
                       <Button
                         type="button"
                         variant="ghost"
-                        className="group -ml-2 h-auto min-w-36 justify-start gap-2 whitespace-normal px-2 py-1 text-left font-normal"
+                        className="group -ml-2 h-auto w-[calc(100%+0.5rem)] min-w-48 justify-start gap-2 px-2 py-1 text-left font-normal"
                         aria-expanded={expanded}
                         onClick={() => setOpen(expanded ? null : row.type)}
                       >
                         {icon(row.type, "lg")}
-                        <span className="min-w-0 break-words">{name}</span>
+                        <span className="min-w-0 truncate" title={name}>
+                          {name}
+                        </span>
                         <ChevronDown
-                          className="size-3.5 shrink-0 text-muted-foreground transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none"
+                          className="ml-auto size-3.5 shrink-0 text-muted-foreground transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none"
                           aria-hidden
                         />
                       </Button>

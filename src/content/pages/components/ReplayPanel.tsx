@@ -54,7 +54,10 @@ export function useReplayTab(
  * listed. The tabs that are listed stay mounted when another is open, so a
  * chart keeps its metric and a section that is loading carries on. When the
  * page has two columns the panel is as tall as they are, and a tab taller than
- * that scrolls inside itself. When the page stacks, the panel takes the height
+ * that scrolls inside itself, with a lane on its right for the scrollbar,
+ * because macOS draws its scrollbar over what is under it (#5726). Padding
+ * makes the lane: `scrollbar-gutter` reserves nothing for an overlay
+ * scrollbar. When the page stacks, the panel takes the height
  * it needs.
  */
 export function ReplayPanel({
@@ -95,7 +98,7 @@ export function ReplayPanel({
           key={id}
           value={id}
           forceMount
-          className="flex min-h-0 flex-col gap-5 focus-visible:ring-2 focus-visible:ring-ring data-[state=inactive]:hidden xl:overflow-y-auto"
+          className="flex min-h-0 flex-col gap-5 focus-visible:ring-2 focus-visible:ring-ring data-[state=inactive]:hidden xl:overflow-y-auto xl:pr-2"
         >
           {content[id]}
         </TabsContent>
