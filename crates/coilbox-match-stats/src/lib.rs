@@ -39,7 +39,7 @@ pub use economy::{kind as economy_kind, RULES as ECONOMY_RULES};
 
 /// The version of the file's format. Raised whenever a part is added or a
 /// part's meaning changes, so a reader can tell a file made before the change.
-pub const STATS_VERSION: u32 = 6;
+pub const STATS_VERSION: u32 = 7;
 
 /// Frames between two samples of [`Value`].
 pub const VALUE_STEP: u32 = 30;
@@ -112,6 +112,34 @@ pub struct MatchStats {
     /// Added in version 6.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub economy: Option<Economy>,
+    /// Added in version 7.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matchups: Option<Matchups>,
+}
+
+/// What each team's unit type did to each other team's unit type, one row for
+/// each pair that made a kill or, by the log's `unit_type_damage` line, did
+/// damage, ordered by attacking team and type and then by victim team and
+/// type, as columns.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Matchups {
+    /// The attacker's team, and an index into [`UnitTypes`].
+    pub team: Vec<i32>,
+    #[serde(rename = "type")]
+    pub unit_type: Vec<u32>,
+    /// The victim's team, and an index into [`UnitTypes`].
+    pub target_team: Vec<i32>,
+    pub target_type: Vec<u32>,
+    /// Damage dealt, rounded. `None` for a log from before logger version 10,
+    /// which has no `unit_type_damage` line.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage: Option<Vec<i64>>,
+    /// Rows of [`Kills`] with this killer and victim, and the value of the
+    /// units they killed.
+    pub kills: Vec<u32>,
+    pub killed_metal: Vec<i64>,
+    pub killed_energy: Vec<i64>,
 }
 
 /// What counted as a stall, as a loss to full storage and as an idle factory.
@@ -697,6 +725,10 @@ fn compute_with<R: Read + Seek>(
             missing.push(format!("economy.{key}"));
         }
     }
+    let matchups = kills::matchups(&kills, composed.type_damage.as_ref());
+    if matchups.damage.is_none() {
+        missing.push("matchups.damage".to_string());
+    }
 
     Ok(MatchStats {
         stats_version: STATS_VERSION,
@@ -719,6 +751,7 @@ fn compute_with<R: Read + Seek>(
         key_moments: Some(key_moments),
         economy_rules: Some(ECONOMY_RULES),
         economy: Some(economy),
+        matchups: Some(matchups),
     })
 }
 

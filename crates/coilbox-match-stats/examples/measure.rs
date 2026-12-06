@@ -10,6 +10,11 @@
 //! `content/replay-analyses/` and `content/replay-unit-def-sets/`. Work on
 //! copies, never on a real profile.
 //!
+//! In place of a stored analysis it takes an event log as the logger wrote
+//! it, a `.jsonl` file such as `COILBOX_UNIT_TYPES_KEEP_LOG` keeps, with `-`
+//! for the unit definition set. The definitions then come from the log's
+//! `unit_def` lines, and the logger version is this build's.
+//!
 //! It also checks each team's count of units lost in the file against the
 //! log's `unit_destroyed` lines less its `start_unit_replaced` lines.
 
@@ -17,7 +22,7 @@ use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{BufReader, Read};
 
-use coilbox_replay::analysis::log::{parse_log, LogLine};
+use coilbox_replay::analysis::log::{parse_log, unit_defs_of, LogLine, LOGGER_VERSION};
 use coilbox_replay::unit_def::UnitDef;
 use coilbox_track::TrackReader;
 use flate2::read::GzDecoder;
@@ -43,17 +48,27 @@ fn gunzip(path: &str) -> Result<String, Box<dyn std::error::Error>> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [analysis, defs, track, out] = args.as_slice() else {
-        return Err("usage: measure <analysis.jsonl.gz> <unit-def-set.json.gz> <track.cbtrack> <out.json.gz>".into());
+        return Err("usage: measure <analysis.jsonl.gz> <unit-def-set.json.gz | -> <track.cbtrack> <out.json.gz>".into());
     };
-    let text = gunzip(analysis)?;
-    let stored: Stored = serde_json::from_str(text.lines().next().unwrap_or("{}"))?;
+    let raw = defs == "-";
+    let text = if raw {
+        std::fs::read_to_string(analysis)?
+    } else {
+        gunzip(analysis)?
+    };
     let log = parse_log(&text);
-    let defs: DefSet = serde_json::from_str(&gunzip(defs)?)?;
+    let (units, logger_version) = if raw {
+        let units = unit_defs_of(&log.lines).ok_or("the log has no unit_def lines")?;
+        (units, LOGGER_VERSION)
+    } else {
+        let stored: Stored = serde_json::from_str(text.lines().next().unwrap_or("{}"))?;
+        let defs: DefSet = serde_json::from_str(&gunzip(defs)?)?;
+        (defs.units, stored.logger_version)
+    };
     let mut reader = TrackReader::open(BufReader::new(File::open(track)?))?;
 
     let started = std::time::Instant::now();
-    let stats =
-        coilbox_match_stats::compute(&log, &defs.units, stored.logger_version, &mut reader)?;
+    let stats = coilbox_match_stats::compute(&log, &units, logger_version, &mut reader)?;
     let took = started.elapsed();
     let json = serde_json::to_vec(&stats)?;
     let file = coilbox_match_stats::encode(&stats)?;
@@ -94,6 +109,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "economy rows   {}",
         stats.economy.as_ref().map_or(0, |e| e.stretches.team.len())
     );
+    if let Some(m) = &stats.matchups {
+        println!("matchup rows   {}", m.team.len());
+    }
+    println!("missing        {:?}", stats.missing);
     println!("json bytes     {}", json.len());
     println!("gzip bytes     {}", file.len());
     println!("computed in    {took:.2?}");

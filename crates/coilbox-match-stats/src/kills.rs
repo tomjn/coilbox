@@ -6,8 +6,8 @@ use std::io::{Read, Seek};
 
 use coilbox_track::{status_at, TrackReader};
 
-use crate::composition::{why, Death};
-use crate::{Composition, Kills, StatsError, TeamUnitTypes, UnitTypes};
+use crate::composition::{why, Death, TypeDamage};
+use crate::{Composition, Kills, Matchups, StatsError, TeamUnitTypes, UnitTypes};
 
 /// How much of each death's unit had been built when it died, as a fraction.
 /// A finished unit is 1. An unfinished one is its build progress in the track
@@ -150,6 +150,58 @@ pub(crate) fn team_unit_types(
         out.killed_energy.push(row.killed_energy);
         out.damage_dealt.push(row.dealt.round() as i64);
         out.damage_taken.push(row.taken.round() as i64);
+    }
+    out
+}
+
+#[derive(Default)]
+struct Matchup {
+    damage: f64,
+    kills: u32,
+    killed_metal: i64,
+    killed_energy: i64,
+}
+
+/// What each team and unit type did to each other team and unit type. Kills
+/// and value killed come from the kills list by the rule
+/// [`team_unit_types`] counts kills by, so a team and type's kills here add
+/// up to its kills there. Damage comes from the log's `unit_type_damage` line,
+/// and is `None` when the log has none.
+pub(crate) fn matchups(kills: &Kills, type_damage: Option<&TypeDamage>) -> Matchups {
+    let mut rows: BTreeMap<(i32, u32, i32, u32), Matchup> = BTreeMap::new();
+    for i in 0..kills.frame.len() {
+        let (Some(team), Some(unit_type)) = (kills.killer_team[i], kills.killer_type[i]) else {
+            continue;
+        };
+        if team == kills.team[i] {
+            continue;
+        }
+        let row = rows
+            .entry((team, unit_type, kills.team[i], kills.unit_type[i]))
+            .or_default();
+        row.kills += 1;
+        row.killed_metal += kills.metal[i];
+        row.killed_energy += kills.energy[i];
+    }
+    for (&key, &damage) in type_damage.into_iter().flatten() {
+        rows.entry(key).or_default().damage += damage;
+    }
+
+    let mut out = Matchups {
+        damage: type_damage.map(|_| Vec::new()),
+        ..Matchups::default()
+    };
+    for ((team, unit_type, target_team, target_type), row) in rows {
+        out.team.push(team);
+        out.unit_type.push(unit_type);
+        out.target_team.push(target_team);
+        out.target_type.push(target_type);
+        if let Some(damage) = &mut out.damage {
+            damage.push(row.damage.round() as i64);
+        }
+        out.kills.push(row.kills);
+        out.killed_metal.push(row.killed_metal);
+        out.killed_energy.push(row.killed_energy);
     }
     out
 }

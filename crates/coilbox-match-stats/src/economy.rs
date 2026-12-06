@@ -216,8 +216,8 @@ fn team_numbers<R: Read + Seek>(
         start = end;
     }
     for (t, &team) in teams.iter().enumerate() {
-        for r in 0..2 {
-            for (which, run) in runs[t][r].iter_mut().enumerate() {
+        for (r, resource) in runs[t].iter_mut().enumerate() {
+            for (which, run) in resource.iter_mut().enumerate() {
                 pick(&mut out.excess, r)[t] += close(run, team, r, which, last + 1, stretches);
             }
         }
