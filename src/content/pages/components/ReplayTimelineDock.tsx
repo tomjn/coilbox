@@ -35,6 +35,7 @@ import {
 import { formatDuration } from "@/lib/format";
 import { isProfileHidden } from "../../../profile/hidden";
 import type { DemoInfo } from "../../bindings";
+import { formatPoints, keyMoments } from "../../replayAdvantage";
 import type { BattleSpan } from "../../replayBattles";
 import {
   DOCK_MAX_HEIGHT,
@@ -52,8 +53,10 @@ import {
   groupMarks,
   type MarkGroup,
   type MarkLane,
+  type PlacedMark,
   stepToMark,
 } from "../../replayMapView/timelineMarks";
+import { teamLabel } from "../../replaySideLabel";
 import { axisTicks, type MarkKind } from "../../replayTimeline";
 import {
   type MatchRange,
@@ -62,6 +65,7 @@ import {
   usePlaybackState,
   useSettledFrame,
 } from "../../useMatchClock";
+import { useMatchStatsFile } from "../../useMatchStatsFile";
 import { useReplayBattles } from "../../useReplayBattles";
 import {
   type KillsLane,
@@ -107,6 +111,7 @@ const LANES = [
   { lane: "kills", name: msg`Kills` },
   { lane: "chat", name: msg`Chat` },
   { lane: "players", name: msg`Players` },
+  { lane: "moments", name: msg`Key moments` },
 ] as const satisfies readonly { lane: MarkLane; name: MessageDescriptor }[];
 
 /** A replay with no battles, kept as one value so the keys' list holds still. */
@@ -317,6 +322,13 @@ function groupWords(range: MatchRange, group: MarkGroup): string {
             one: `# player event from ${when}`,
             other: `# player events from ${when}`,
           });
+    case "moments":
+      return n === 1 && text
+        ? t`${text}, ${when}`
+        : plural(n, {
+            one: `# key moment from ${when}`,
+            other: `# key moments from ${when}`,
+          });
   }
 }
 
@@ -357,6 +369,13 @@ function Glyph({ group }: { group: MarkGroup }) {
         <span
           aria-hidden
           className={`block rotate-45 bg-foreground/70 ${many ? "size-2.5" : "size-1.5"}`}
+        />
+      );
+    case "moments":
+      return (
+        <span
+          aria-hidden
+          className={`block w-1 rounded-full bg-amber-600 dark:bg-amber-400 ${many ? "h-3.5" : "h-3"}`}
         />
       );
   }
@@ -596,7 +615,32 @@ export function ReplayTimelineDock({
   const keys = useTimelineKeys();
   const emphasis = useSeriesEmphasis();
   const settled = useSettledFrame();
-  const { marks, kills } = useReplayTimelineMarks(info, replayPath);
+  const { marks: eventMarks, kills } = useReplayTimelineMarks(info, replayPath);
+  // The key moments, where one side's share of army value rose most (#5659).
+  // Each is marked where its share rose fastest, and a press goes there.
+  const statsFile = useMatchStatsFile(showStats ? (info.gameId ?? null) : null);
+  const moments = useMemo(
+    () => (statsFile.stats ? keyMoments(statsFile.stats) : []),
+    [statsFile.stats],
+  );
+  const momentsPresent = moments.length > 0;
+  const marks = useMemo<PlacedMark[]>(
+    () => [
+      ...eventMarks,
+      ...moments.map((m) => {
+        const side = teamLabel(m.side);
+        const points = formatPoints(m.points);
+        return {
+          lane: "moments" as const,
+          frame: m.frame,
+          text: tr`${side} gained ${points} points of army value share`,
+          teams: m.teams,
+          battle: m.battle,
+        };
+      }),
+    ],
+    [eventMarks, moments, tr],
+  );
   const animates = range.source === "track";
   const totalSec = (range.lastFrame - range.firstFrame) / range.framesPerSecond;
   // Null with no statistics, and then there is no metric lane.
@@ -631,10 +675,11 @@ export function ReplayTimelineDock({
       "chat",
       "players",
       ...(battlesPresent ? (["battles"] as const) : []),
+      ...(momentsPresent ? (["moments"] as const) : []),
       ...(metricLane ? (["metric"] as const) : []),
       ...(heatPresent ? (["heat"] as const) : []),
     ],
-    [battlesPresent, metricLane, heatPresent],
+    [battlesPresent, momentsPresent, metricLane, heatPresent],
   );
   const fitting = fittingLanes(windowHeight, present);
   const folded = fitting.length < present.length;
@@ -711,7 +756,9 @@ export function ReplayTimelineDock({
       : undefined);
 
   const ticks = axisTicks(totalSec);
-  const shownLanes = LANES.filter(({ lane }) => shows(lane));
+  const shownLanes = LANES.filter(
+    ({ lane }) => present.includes(lane) && shows(lane),
+  );
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -856,7 +903,13 @@ export function ReplayTimelineDock({
                           data-emphasised={
                             group.teams.length > 0 ? lit : undefined
                           }
-                          onClick={() => playback.seek(group.frame)}
+                          onClick={() =>
+                            // A key moment in a battle picks the battle too,
+                            // and stays at the moment's own frame.
+                            group.battle !== null && battles
+                              ? battles.choose(group.battle, group.frame)
+                              : playback.seek(group.frame)
+                          }
                           onPointerEnter={(ev) => {
                             setPointed({ lane, column: group.column });
                             point?.onPointerEnter(ev);

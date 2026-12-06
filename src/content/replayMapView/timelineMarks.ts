@@ -3,7 +3,7 @@
  * the page's address. Arithmetic on plain values.
  */
 
-export type MarkLane = "kills" | "chat" | "players";
+export type MarkLane = "kills" | "chat" | "players" | "moments";
 
 /** An event on the axis, at a frame of the match. */
 export interface PlacedMark {
@@ -20,6 +20,11 @@ export interface PlacedMark {
    *  no team: a spectator's, the server's, a system line, or a player the
    *  replay gives no number. */
   team?: number;
+  /** The engine teams of a side, for a mark that stands for a whole side, as
+   *  a key moment does. */
+  teams?: readonly number[];
+  /** The row of the stats file's battles the event happened in, or null. */
+  battle?: number | null;
 }
 
 /** The marks of one lane that share a column of the bar. */
@@ -38,6 +43,8 @@ export interface MarkGroup {
   before: boolean;
   /** The teams behind the group's marks, ascending. Empty when none has one. */
   teams: number[];
+  /** The battle of the earliest event, or null when it was in none. */
+  battle: number | null;
 }
 
 /**
@@ -57,7 +64,10 @@ export function groupMarks(
   const groups = new Map<string, MarkGroup>();
   // The frame each group's earliest event was recorded at, before it was held.
   const earliest = new Map<string, number>();
-  for (const { lane, frame: recorded, text, kind, team } of marks) {
+  for (const mark of marks) {
+    const { lane, frame: recorded, text, kind, team } = mark;
+    const own = mark.teams ?? (team === undefined ? [] : [team]);
+    const battle = mark.battle ?? null;
     const frame = Math.min(range.last, Math.max(range.first, recorded));
     const column =
       length <= 0
@@ -71,15 +81,14 @@ export function groupMarks(
     if (held) {
       held.count++;
       if (held.kind !== kind) held.kind = undefined;
-      if (team !== undefined && !held.teams.includes(team)) {
-        held.teams.push(team);
-        held.teams.sort((a, b) => a - b);
-      }
+      for (const t of own) if (!held.teams.includes(t)) held.teams.push(t);
+      held.teams.sort((a, b) => a - b);
       if (recorded < (earliest.get(key) ?? recorded)) {
         earliest.set(key, recorded);
         held.frame = frame;
         held.text = text;
         held.before = recorded < range.first;
+        held.battle = battle;
       }
     } else {
       groups.set(key, {
@@ -90,7 +99,8 @@ export function groupMarks(
         text,
         kind,
         before: recorded < range.first,
-        teams: team === undefined ? [] : [team],
+        teams: [...own].sort((a, b) => a - b),
+        battle,
       });
       earliest.set(key, recorded);
     }
