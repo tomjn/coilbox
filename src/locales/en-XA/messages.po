@@ -20194,6 +20194,10 @@ msgstr ""
 msgid "Fold the extra lanes"
 msgstr ""
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Fold the timeline"
+msgstr ""
+
 #: src/mapconv/pages/ProjectsPage.tsx
 msgid "Folder"
 msgstr ""
@@ -31328,6 +31332,10 @@ msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Open the Script tab"
+msgstr ""
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Open the timeline"
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx

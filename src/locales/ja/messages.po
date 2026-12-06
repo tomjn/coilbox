@@ -24641,6 +24641,10 @@ msgstr "戦場の霧"
 msgid "Fold the extra lanes"
 msgstr "余分なレーンを折りたたむ"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Fold the timeline"
+msgstr ""
+
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Folder"
@@ -38251,6 +38255,10 @@ msgstr "シナリオを開く"
 #, fuzzy
 msgid "Open the Script tab"
 msgstr "スクリプトタブを開く"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Open the timeline"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy

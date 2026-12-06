@@ -24641,6 +24641,10 @@ msgstr "Mgła wojny"
 msgid "Fold the extra lanes"
 msgstr "Zwiń dodatkowe ścieżki"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Fold the timeline"
+msgstr ""
+
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Folder"
@@ -38251,6 +38255,10 @@ msgstr "Otwórz scenariusz"
 #, fuzzy
 msgid "Open the Script tab"
 msgstr "Otwórz kartę Skrypt"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Open the timeline"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy

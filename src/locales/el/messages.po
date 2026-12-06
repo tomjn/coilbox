@@ -24648,6 +24648,10 @@ msgstr "Ομίχλη πολέμου"
 msgid "Fold the extra lanes"
 msgstr "Σύμπτυξη των επιπλέον λωρίδων"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Fold the timeline"
+msgstr ""
+
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Folder"
@@ -38266,6 +38270,10 @@ msgstr "Άνοιγμα του σεναρίου"
 #, fuzzy
 msgid "Open the Script tab"
 msgstr "Άνοιγμα της καρτέλας Script"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Open the timeline"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy

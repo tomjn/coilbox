@@ -20195,6 +20195,10 @@ msgstr "Fog of war"
 msgid "Fold the extra lanes"
 msgstr "Fold the extra lanes"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Fold the timeline"
+msgstr "Fold the timeline"
+
 #: src/mapconv/pages/ProjectsPage.tsx
 msgid "Folder"
 msgstr "Folder"
@@ -31330,6 +31334,10 @@ msgstr "Open the scenario"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Open the Script tab"
 msgstr "Open the Script tab"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Open the timeline"
+msgstr "Open the timeline"
 
 #: src/career/pages/CareerPage.tsx
 msgid "Open Warpath"

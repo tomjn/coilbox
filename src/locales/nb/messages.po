@@ -24648,6 +24648,10 @@ msgstr "Krigståke"
 msgid "Fold the extra lanes"
 msgstr "Fold sammen de ekstra radene"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Fold the timeline"
+msgstr ""
+
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Folder"
@@ -38266,6 +38270,10 @@ msgstr "Åpne scenarioet"
 #, fuzzy
 msgid "Open the Script tab"
 msgstr "Åpne Skript-fanen"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Open the timeline"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
