@@ -19,6 +19,7 @@ import {
   NEUTRAL_SHAPE,
   NEUTRAL_TEAM_COLOUR,
 } from "../../replayMapLayers";
+import { boxStyle, type MapZoom, toBox } from "../../replayMapView/zoom";
 import { REPLAY_SOURCE_NOTES } from "../../replaySources";
 import { UNIT_CATEGORIES } from "../../unitCategory";
 import type { EventLayers } from "../../useReplayEventLayers";
@@ -59,11 +60,15 @@ export function EventLayerCanvases({
   colours,
   worldWidth,
   worldHeight,
+  view,
 }: {
   ev: EventLayers;
   colours: ReadonlyMap<number, string>;
   worldWidth: number;
   worldHeight: number;
+  /** The map's zoom. Put this in its layer: the heat grows with the map, and
+   *  the marks are drawn over the box at their own size. */
+  view: MapZoom;
 }) {
   const emphasis = useSeriesEmphasis();
   const heatRef = useRef<HTMLCanvasElement | null>(null);
@@ -111,7 +116,8 @@ export function EventLayerCanvases({
         path = new Path2D(MARK_SHAPES[shape]);
         paths.set(shape, path);
       }
-      ctx.setTransform(size, 0, 0, size, mark.left * width, mark.top * height);
+      const at = toBox(view, mark.left, mark.top);
+      ctx.setTransform(size, 0, 0, size, at.x * width, at.y * height);
       ctx.globalAlpha = emphasis.dimming && !lit(mark.team) ? DIMMED : 0.95;
       // A dark line under the colour, so the outline reads on pale ground.
       ctx.lineWidth = 0.42;
@@ -125,7 +131,7 @@ export function EventLayerCanvases({
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
-  }, [finishedMarks, colours, emphasis.state]);
+  }, [finishedMarks, colours, emphasis.state, view]);
 
   const marksH =
     worldWidth > 0
@@ -154,7 +160,8 @@ export function EventLayerCanvases({
           width={MARKS_WIDTH}
           height={marksH}
           data-layer="finished"
-          className="pointer-events-none absolute inset-0 size-full"
+          className="pointer-events-none absolute"
+          style={boxStyle(view)}
         />
       )}
     </>

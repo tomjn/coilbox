@@ -16680,6 +16680,10 @@ msgstr "Κάντε κλικ στον χάρτη για να βάλετε εκε�
 msgid "Click the map to put this base's origin there, buildings and all"
 msgstr "Κάντε κλικ στον χάρτη για να βάλετε εκεί την αρχή αξόνων αυτής της βάσης, μαζί με τα κτίρια"
 
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Click the map, then scroll to zoom in where the pointer is. A pinch zooms too. Drag to move about, and double click to see the whole map again."
+msgstr ""
+
 #: src/lego/pages/components/AnchorList.tsx
 #, fuzzy
 msgid "Click the model"
@@ -31158,6 +31162,10 @@ msgstr "Ο χάρτης δεν είναι εγκατεστημένος: <0>{miss
 #, fuzzy
 msgid "Map not installed. Click to download."
 msgstr "Ο χάρτης δεν είναι εγκατεστημένος. Κάντε κλικ για λήψη."
+
+#: src/content/pages/components/ReplayMapHeat.tsx
+msgid "Map of {mapName}"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -46682,6 +46690,10 @@ msgstr "Εμφάνιση της χρονογραμμής"
 msgid "Show the top, front and side views beside the perspective view, or go back to one view"
 msgstr "Εμφάνιση των προβολών από πάνω, μπροστά και πλάι δίπλα στην προοπτική προβολή, ή επιστροφή σε μία προβολή"
 
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Show the whole map"
+msgstr ""
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Show this sheet"
@@ -58923,6 +58935,10 @@ msgstr "Προς ποια κατεύθυνση αλλάζει το έδαφος"
 msgid "Which weapon fields to show"
 msgstr "Ποια πεδία όπλων να εμφανίζονται"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "While focus is in the map, + and - zoom rather than change the speed."
+msgstr ""
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "While placing a part or module, join by its next face"
@@ -60514,3 +60530,11 @@ msgstr "Ζώνες"
 #, fuzzy
 msgid "Zoom"
 msgstr "Ζουμ"
+
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Zoom in"
+msgstr ""
+
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Zoom out"
+msgstr ""

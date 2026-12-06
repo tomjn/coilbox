@@ -16677,6 +16677,10 @@ msgstr "マップをクリックして {askedLabel} の {askedParam} をそこ�
 msgid "Click the map to put this base's origin there, buildings and all"
 msgstr "マップをクリックして、このベースの原点を建物ごとそこに置く"
 
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Click the map, then scroll to zoom in where the pointer is. A pinch zooms too. Drag to move about, and double click to see the whole map again."
+msgstr ""
+
 #: src/lego/pages/components/AnchorList.tsx
 #, fuzzy
 msgid "Click the model"
@@ -31147,6 +31151,10 @@ msgstr "マップが未インストール：<0>{missingName}</0>"
 #, fuzzy
 msgid "Map not installed. Click to download."
 msgstr "マップが未インストールです。クリックしてダウンロードしてください。"
+
+#: src/content/pages/components/ReplayMapHeat.tsx
+msgid "Map of {mapName}"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -46659,6 +46667,10 @@ msgstr "タイムラインを表示"
 msgid "Show the top, front and side views beside the perspective view, or go back to one view"
 msgstr "上面・正面・側面のビューを透視ビューと並べて表示する、または1つのビューに戻す"
 
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Show the whole map"
+msgstr ""
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Show this sheet"
@@ -58892,6 +58904,10 @@ msgstr "地面が変わる向き"
 msgid "Which weapon fields to show"
 msgstr "表示する武器のフィールド"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "While focus is in the map, + and - zoom rather than change the speed."
+msgstr ""
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "While placing a part or module, join by its next face"
@@ -60482,3 +60498,11 @@ msgstr "ゾーン"
 #, fuzzy
 msgid "Zoom"
 msgstr "ズーム"
+
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Zoom in"
+msgstr ""
+
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Zoom out"
+msgstr ""

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createReplayClock } from "./clock";
 import type { UnitIcons } from "./icons";
 import { createMapView, type MapViewStatus } from "./loop";
-import { teamStyles } from "./paint";
+import { type MapViewport, teamStyles } from "./paint";
 import { fixtureHeader, recordingContext, testTrack } from "./testTrack";
 
 /** Animation frames, run by hand. */
@@ -39,15 +39,21 @@ function setup(frame = 45, explosions = false) {
   const painted: { frame: number; units: number }[] = [];
   const blasts: number[] = [];
   const lost = vi.fn();
+  let viewport: MapViewport = {
+    width: 1024,
+    height: 768,
+    scale: 1024 / 8192,
+    pixelRatio: 1,
+    originX: 0,
+    originZ: 0,
+    zoom: 1,
+  };
   const view = createMapView({
     handle: track.handle,
     clock,
     teams: teamStyles(fixtureHeader.teams),
     explosions,
-    surface: () => ({
-      ctx,
-      view: { width: 1024, height: 768, scale: 1024 / 8192, pixelRatio: 1 },
-    }),
+    surface: () => ({ ctx, view: viewport }),
     env: raf.env,
     onStatus: (s) => statuses.push(s),
     onPainted: (f, counts) => {
@@ -74,6 +80,19 @@ function setup(frame = 45, explosions = false) {
     pictures,
     load,
     lost,
+    /** Draws from the next picture at this zoom, with this world point in
+     *  the canvas's top left corner, as the page does. */
+    zoomTo(zoom: number, originX: number, originZ: number) {
+      viewport = {
+        ...viewport,
+        scale: (1024 / 8192) * zoom,
+        originX,
+        originZ,
+        zoom,
+      };
+      view.invalidate();
+      raf.run();
+    },
   };
 }
 
@@ -251,6 +270,25 @@ describe("createMapView", () => {
     // A mark is at least 3 pixels, so 1 pixel off the middle still finds it.
     expect(s.view.pick(376, 251)?.serial).toBe(1);
     expect(s.view.pick(600, 600)).toBeNull();
+  });
+
+  it("finds the same unit when zoomed in (#5624)", async () => {
+    const s = setup(30);
+    s.view.setShown(true);
+    s.raf.run();
+    await s.load();
+    // Unit 1 is at 3000, 2000 elmos. At 4 times with 2000, 1000 in the top
+    // left corner, it is 4 times 1000 by 1000 elmos an eighth, 500, 500.
+    s.zoomTo(4, 2000, 1000);
+    expect(s.view.pick(500, 500)).toEqual({ serial: 1, def: 1, team: 1 });
+    // Where it was at the whole map is now another part of the ground.
+    expect(s.view.pick(375, 250)).toBeNull();
+    // Its footprint grows with the zoom, so at 16 times a point 5 pixels off
+    // its middle is still on it and one 30 pixels off is not.
+    s.zoomTo(16, 2800, 1900);
+    expect(s.view.pick(400, 200)?.serial).toBe(1);
+    expect(s.view.pick(405, 200)?.serial).toBe(1);
+    expect(s.view.pick(430, 200)).toBeNull();
   });
 
   it("finds a unit by its icon's bounds while icons are on, and by its footprint after", async () => {

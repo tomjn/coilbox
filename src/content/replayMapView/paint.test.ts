@@ -20,7 +20,15 @@ import {
 
 const styles = teamStyles(fixtureHeader.teams);
 /** A canvas 1,024 pixels wide for the fixture's 8,192 elmo map. */
-const view = { width: 1024, height: 768, scale: 1024 / 8192, pixelRatio: 1 };
+const view = {
+  width: 1024,
+  height: 768,
+  scale: 1024 / 8192,
+  pixelRatio: 1,
+  originX: 0,
+  originZ: 0,
+  zoom: 1,
+};
 
 async function painted(frame: number, highlight: number | null = null) {
   const track = testTrack();

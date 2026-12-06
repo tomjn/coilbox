@@ -13633,6 +13633,10 @@ msgstr "Click the map to put {askedLabel}'s {askedParam} there"
 msgid "Click the map to put this base's origin there, buildings and all"
 msgstr "Click the map to put this base's origin there, buildings and all"
 
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Click the map, then scroll to zoom in where the pointer is. A pinch zooms too. Drag to move about, and double click to see the whole map again."
+msgstr "Click the map, then scroll to zoom in where the pointer is. A pinch zooms too. Drag to move about, and double click to see the whole map again."
+
 #: src/lego/pages/components/AnchorList.tsx
 msgid "Click the model"
 msgstr "Click the model"
@@ -25474,6 +25478,10 @@ msgstr "Map not installed: <0>{missingName}</0>"
 #: src/multiplayer/battles/BattleRowMapThumb.tsx
 msgid "Map not installed. Click to download."
 msgstr "Map not installed. Click to download."
+
+#: src/content/pages/components/ReplayMapHeat.tsx
+msgid "Map of {mapName}"
+msgstr "Map of {mapName}"
 
 #: src/content/pages/MapDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -38143,6 +38151,10 @@ msgstr "Show the timeline"
 msgid "Show the top, front and side views beside the perspective view, or go back to one view"
 msgstr "Show the top, front and side views beside the perspective view, or go back to one view"
 
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Show the whole map"
+msgstr "Show the whole map"
+
 #: src/lego/shortcuts.ts
 msgid "Show this sheet"
 msgstr "Show this sheet"
@@ -48124,6 +48136,10 @@ msgstr "Which way the ground changes"
 msgid "Which weapon fields to show"
 msgstr "Which weapon fields to show"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "While focus is in the map, + and - zoom rather than change the speed."
+msgstr "While focus is in the map, + and - zoom rather than change the speed."
+
 #: src/lego/shortcuts.ts
 msgid "While placing a part or module, join by its next face"
 msgstr "While placing a part or module, join by its next face"
@@ -49412,3 +49428,11 @@ msgstr "Zones"
 #: src/lego/pages/components/ShortcutSheet.tsx
 msgid "Zoom"
 msgstr "Zoom"
+
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#: src/content/pages/components/ReplayMapRail.tsx
+msgid "Zoom out"
+msgstr "Zoom out"

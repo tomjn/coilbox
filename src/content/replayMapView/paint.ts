@@ -1,14 +1,30 @@
 import type { ReplayTrackTeam } from "../bindings";
 import type { UnitIcons } from "./icons";
 import type { MapScene } from "./scene";
+import { iconGrowth } from "./zoom";
 
 /** The canvas the scene is drawn on. `width` and `height` are its own pixels,
- *  `scale` is pixels for each elmo, and `pixelRatio` is the screen's. */
+ *  `scale` is pixels for each elmo, and `pixelRatio` is the screen's.
+ *  `originX`, `originZ` is the world point at the canvas's top left corner, in
+ *  elmos, and `zoom` is how many times the whole map the view is, which icons
+ *  grow with as {@link iconGrowth} says.
+ *
+ *  A world point is at `(x - originX) * scale`, `(z - originZ) * scale` on the
+ *  canvas. A size in elmos times `scale` grows with the zoom, and a size in CSS
+ *  pixels times `pixelRatio` keeps its size on screen. */
 export interface MapViewport {
   width: number;
   height: number;
   scale: number;
   pixelRatio: number;
+  originX: number;
+  originZ: number;
+  zoom: number;
+}
+
+/** Canvas pixels for each CSS pixel of an icon at this view. */
+export function iconRatio(view: MapViewport): number {
+  return view.pixelRatio * iconGrowth(view.zoom);
 }
 
 /** What one picture put on the canvas. */
@@ -202,7 +218,7 @@ export function paintScene(
   highlight: number | null,
   icons: UnitIcons | null = null,
 ): PaintCounts {
-  const { scale, pixelRatio: u } = view;
+  const { scale, pixelRatio: u, originX, originZ } = view;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.clearRect(0, 0, view.width, view.height);
@@ -221,7 +237,7 @@ export function paintScene(
 
   let ring: PaintCounts["ring"] = null;
   if (ringed >= 0) {
-    const iconEdge = icons?.edge(scene.unitDef[ringed], u) ?? 0;
+    const iconEdge = icons?.edge(scene.unitDef[ringed], iconRatio(view)) ?? 0;
     const reach =
       (iconEdge > 0
         ? (iconEdge / 2) * Math.SQRT2
@@ -231,22 +247,14 @@ export function paintScene(
             LEAST_HALF_MARK * u,
           ) * Math.SQRT2) +
       3 * u;
+    const x = (scene.unitX[ringed] - originX) * scale;
+    const y = (scene.unitZ[ringed] - originZ) * scale;
     ctx.beginPath();
-    ctx.arc(
-      scene.unitX[ringed] * scale,
-      scene.unitZ[ringed] * scale,
-      reach,
-      0,
-      Math.PI * 2,
-    );
+    ctx.arc(x, y, reach, 0, Math.PI * 2);
     ctx.lineWidth = 1.5 * u;
     ctx.strokeStyle = RING;
     ctx.stroke();
-    ring = {
-      x: scene.unitX[ringed] * scale,
-      y: scene.unitZ[ringed] * scale,
-      radius: reach,
-    };
+    ring = { x, y, radius: reach };
   }
 
   return {
@@ -263,15 +271,15 @@ export function paintScene(
 function paintWrecks(
   ctx: PaintContext,
   scene: MapScene,
-  { scale, pixelRatio: u }: MapViewport,
+  { scale, pixelRatio: u, originX, originZ }: MapViewport,
 ): void {
   if (scene.wrecks === 0) return;
   const half = HALF_WRECK * u;
   ctx.beginPath();
   for (let i = 0; i < scene.wrecks; i++) {
     ctx.rect(
-      scene.wreckX[i] * scale - half,
-      scene.wreckZ[i] * scale - half,
+      (scene.wreckX[i] - originX) * scale - half,
+      (scene.wreckZ[i] - originZ) * scale - half,
       half * 2,
       half * 2,
     );
@@ -296,14 +304,15 @@ function paintUnits(
   highlight: number | null,
   icons: UnitIcons | null,
 ): { ringed: number; iconed: number } {
-  const { scale, pixelRatio: u } = view;
+  const { scale, pixelRatio: u, originX, originZ } = view;
+  const iconU = iconRatio(view);
   const least = LEAST_HALF_MARK * u;
   const hasIcon = (i: number) =>
-    icons !== null && icons.edge(scene.unitDef[i], u) > 0;
+    icons !== null && icons.edge(scene.unitDef[i], iconU) > 0;
   let iconed = 0;
   const outline = (i: number) => {
-    const cx = scene.unitX[i] * scale;
-    const cz = scene.unitZ[i] * scale;
+    const cx = (scene.unitX[i] - originX) * scale;
+    const cz = (scene.unitZ[i] - originZ) * scale;
     let fx = scene.unitFx[i];
     let fz = scene.unitFz[i];
     const length = Math.hypot(fx, fz);
@@ -328,8 +337,8 @@ function paintUnits(
     ctx.closePath();
   };
   const facing = (i: number) => {
-    const cx = scene.unitX[i] * scale;
-    const cz = scene.unitZ[i] * scale;
+    const cx = (scene.unitX[i] - originX) * scale;
+    const cz = (scene.unitZ[i] - originZ) * scale;
     const fx = scene.unitFx[i];
     const fz = scene.unitFz[i];
     const length = Math.hypot(fx, fz);
@@ -413,7 +422,7 @@ function paintUnits(
           scene.unitDef[i],
           style.fill,
           style.lit === true,
-          u,
+          iconU,
         );
         if (!sprite) continue;
         const shown = buildAlpha(scene.unitBuild[i]) * teamAlpha;
@@ -426,8 +435,8 @@ function paintUnits(
         const { width, height } = sprite as { width: number; height: number };
         ctx.drawImage(
           sprite,
-          scene.unitX[i] * scale - width / 2,
-          scene.unitZ[i] * scale - height / 2,
+          (scene.unitX[i] - originX) * scale - width / 2,
+          (scene.unitZ[i] - originZ) * scale - height / 2,
         );
         iconed++;
       }
@@ -441,13 +450,13 @@ function paintUnits(
 function paintProjectiles(
   ctx: PaintContext,
   scene: MapScene,
-  { scale, pixelRatio: u }: MapViewport,
+  { scale, pixelRatio: u, originX, originZ }: MapViewport,
 ): void {
   if (scene.projectiles === 0) return;
   ctx.beginPath();
   for (let i = 0; i < scene.projectiles; i++) {
-    const x = scene.shotX[i] * scale;
-    const z = scene.shotZ[i] * scale;
+    const x = (scene.shotX[i] - originX) * scale;
+    const z = (scene.shotZ[i] - originZ) * scale;
     const vx = scene.shotVx[i];
     const vz = scene.shotVz[i];
     const speed = Math.hypot(vx, vz);
@@ -480,7 +489,7 @@ function paintProjectiles(
 function paintExplosions(
   ctx: PaintContext,
   scene: MapScene,
-  { scale, pixelRatio: u }: MapViewport,
+  { scale, pixelRatio: u, originX, originZ }: MapViewport,
 ): void {
   if (scene.blasts === 0) return;
   ctx.fillStyle = BLAST_FILL;
@@ -500,8 +509,8 @@ function paintExplosions(
       // Quick at first and slower after, as a burst spreads.
       const radius =
         full * (BLAST_START + (1 - BLAST_START) * Math.sqrt(progress));
-      const x = scene.blastX[i] * scale;
-      const z = scene.blastZ[i] * scale;
+      const x = (scene.blastX[i] - originX) * scale;
+      const z = (scene.blastZ[i] - originZ) * scale;
       ctx.moveTo(x + radius, z);
       ctx.arc(x, z, radius, 0, Math.PI * 2);
       any = true;

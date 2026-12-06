@@ -106,7 +106,10 @@ const matchTime = (range: MatchRange, frame: number) =>
   formatDuration(Math.max(0, frame - range.firstFrame) / range.framesPerSecond);
 
 /** Whether a key press belongs to the control it landed on, which keeps it. */
-function ownedByTarget(target: EventTarget | null, key: string): boolean {
+export function ownedByTarget(
+  target: EventTarget | null,
+  key: string,
+): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
   if (target.closest("input, textarea, select, [role=textbox]")) return true;

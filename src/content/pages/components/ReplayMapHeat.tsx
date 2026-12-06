@@ -16,6 +16,13 @@ import {
   type StartDot,
   startDotName,
 } from "../../replayMapLayers";
+import {
+  boxStyle,
+  layerStyle,
+  type MapZoom,
+  toBox,
+} from "../../replayMapView/zoom";
+import { useMapZoom } from "../../useMapZoom";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
 import { useReplayStartAreas } from "../../useReplayStartAreas";
 import { useSeriesEmphasis } from "../../useSeriesEmphasis";
@@ -28,9 +35,11 @@ import {
   MapHelp,
   ReadNotes,
   ReplayMapLayout,
+  ZoomHelp,
 } from "./ReplayMapRail";
 import { StartAreas, StartDotMark } from "./ReplayStartAreas";
 import { StartUnitCanvas, StartUnitNotes } from "./ReplayStartUnitLayer";
+import { ownedByTarget } from "./ReplayTimelineDock";
 import { StoredListNote } from "./UnitListNotes";
 
 /** How many pixels wide the marks are drawn at, before the page scales the
@@ -48,6 +57,7 @@ const DIMMED = 0.18;
 
 function drawMarks(
   canvas: HTMLCanvasElement,
+  view: MapZoom,
   marks: readonly BuildMark[],
   colours: ReadonlyMap<number, string>,
   lit: (team: number | undefined) => boolean,
@@ -72,7 +82,8 @@ function drawMarks(
       path = new Path2D(MARK_SHAPES[shape]);
       paths.set(shape, path);
     }
-    ctx.setTransform(size, 0, 0, size, mark.left * width, mark.top * height);
+    const at = toBox(view, mark.left, mark.top);
+    ctx.setTransform(size, 0, 0, size, at.x * width, at.y * height);
     ctx.globalAlpha = dimming && !lit(mark.team) ? DIMMED : 0.95;
     // A dark edge under the colour, so a mark reads on pale ground and on a
     // player colour close to the map's own.
@@ -209,6 +220,9 @@ export function ReplayMapHeat({
   } = layers;
 
   const emphasis = useSeriesEmphasis();
+  const groundRef = useRef<HTMLDivElement | null>(null);
+  const zoom = useMapZoom(groundRef);
+  const { view } = zoom;
   const marksRef = useRef<HTMLCanvasElement | null>(null);
   const heatRef = useRef<HTMLCanvasElement | null>(null);
   const orderHeatRef = useRef<HTMLCanvasElement | null>(null);
@@ -219,12 +233,13 @@ export function ReplayMapHeat({
     if (!canvas || !marks) return;
     drawMarks(
       canvas,
+      view,
       marks,
       colours,
       (team) => team !== undefined && emphasis.isLit([team]),
       emphasis.dimming,
     );
-  }, [marks, colours, emphasis.state]);
+  }, [marks, colours, emphasis.state, view]);
   useEffect(() => {
     const canvas = heatRef.current;
     if (canvas && field)
@@ -254,62 +269,88 @@ export function ReplayMapHeat({
     <ReplayMapLayout
       shape={{ width: ratio, height: 1 }}
       map={
+        // biome-ignore lint/a11y/useSemanticElements: a box that holds the map, which a fieldset would restyle.
         <div
+          ref={groundRef}
           data-map-ground
+          role="group"
+          aria-label={t`Map of ${mapName}`}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: where keyboard focus lands to zoom the map with its keys.
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (
+              !event.defaultPrevented &&
+              !ownedByTarget(event.target, event.key) &&
+              zoom.onKey(event)
+            ) {
+              event.preventDefault();
+            }
+          }}
           style={{ aspectRatio: aspect }}
-          className="relative w-full overflow-hidden rounded-md border border-border/50"
+          className={cn(
+            "relative w-full overflow-hidden rounded-md border border-border/50 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            zoom.groundClass,
+          )}
         >
-          <img
-            src={minimapUrl}
-            alt={t`Minimap of ${mapName}`}
-            className="block size-full object-fill"
-          />
-          {/* Orders cover most of a map and buildings a few patches of it,
+          {/* The whole map at the zoom, so the minimap is drawn from its own
+              pixels and a dot keeps its size. */}
+          <div data-map-layer className="absolute" style={layerStyle(view)}>
+            <img
+              src={minimapUrl}
+              alt={t`Minimap of ${mapName}`}
+              draggable={false}
+              className="absolute inset-0 size-full object-fill"
+            />
+            {/* Orders cover most of a map and buildings a few patches of it,
                 so the sparser layer goes on top where it can still be seen. */}
-          {orderField && orderField.peak > 0 && (
-            <canvas
-              ref={orderHeatRef}
-              data-layer="orderDensity"
-              className={cn(
-                "pointer-events-none absolute inset-0 size-full",
-                HEAT_EDGE_CLASS,
-              )}
+            {orderField && orderField.peak > 0 && (
+              <canvas
+                ref={orderHeatRef}
+                data-layer="orderDensity"
+                className={cn(
+                  "pointer-events-none absolute inset-0 size-full",
+                  HEAT_EDGE_CLASS,
+                )}
+              />
+            )}
+            {field && field.peak > 0 && (
+              <canvas
+                ref={heatRef}
+                data-layer="density"
+                className={cn(
+                  "pointer-events-none absolute inset-0 size-full",
+                  HEAT_EDGE_CLASS,
+                )}
+              />
+            )}
+            {on.startBoxes && <StartAreas set={startAreas} named />}
+            {marks && marks.length > 0 && (
+              <canvas
+                ref={marksRef}
+                width={marksW}
+                height={marksH}
+                data-layer="buildings"
+                className="pointer-events-none absolute"
+                style={boxStyle(view)}
+              />
+            )}
+            <EventLayerCanvases
+              ev={ev}
+              colours={colours}
+              worldWidth={world.worldWidth}
+              worldHeight={world.worldHeight}
+              view={view}
             />
-          )}
-          {field && field.peak > 0 && (
-            <canvas
-              ref={heatRef}
-              data-layer="density"
-              className={cn(
-                "pointer-events-none absolute inset-0 size-full",
-                HEAT_EDGE_CLASS,
-              )}
+            <StartUnitCanvas
+              ev={ev}
+              info={info}
+              colours={colours}
+              world={world}
+              view={view}
             />
-          )}
-          {on.startBoxes && <StartAreas set={startAreas} named />}
-          {marks && marks.length > 0 && (
-            <canvas
-              ref={marksRef}
-              width={marksW}
-              height={marksH}
-              data-layer="buildings"
-              className="pointer-events-none absolute inset-0 size-full"
-            />
-          )}
-          <EventLayerCanvases
-            ev={ev}
-            colours={colours}
-            worldWidth={world.worldWidth}
-            worldHeight={world.worldHeight}
-          />
-          <StartUnitCanvas
-            ev={ev}
-            info={info}
-            colours={colours}
-            world={world}
-          />
-          {on.starts &&
-            dots.map((dot) => <StartDotButton key={dot.team} dot={dot} />)}
+            {on.starts &&
+              dots.map((dot) => <StartDotButton key={dot.team} dot={dot} />)}
+          </div>
         </div>
       }
       rail={
@@ -320,6 +361,7 @@ export function ReplayMapHeat({
             detail={t`Start boxes come from the match setup.`}
           >
             <LayersHelp layers={layers} info={info} flat />
+            <ZoomHelp />
           </MapHelp>
 
           {!layersShown && startAreas.areas.length > 0 && (

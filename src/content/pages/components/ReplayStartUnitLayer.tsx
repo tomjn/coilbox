@@ -7,6 +7,7 @@ import type { DemoInfo } from "../../bindings";
 import { FRAMES_PER_SECOND } from "../../chatClock";
 import { playerLabels, teamLabel } from "../../replayAnalysisEvents";
 import { type MapWorld, NEUTRAL_TEAM_COLOUR } from "../../replayMapLayers";
+import { boxStyle, type MapZoom, toBox } from "../../replayMapView/zoom";
 import {
   placeTrack,
   type StartUnitEnd,
@@ -75,11 +76,15 @@ export function StartUnitCanvas({
   info,
   colours,
   world,
+  view,
 }: {
   ev: EventLayers;
   info: DemoInfo;
   colours: ReadonlyMap<number, string>;
   world: MapWorld;
+  /** The map's zoom. Put this in its layer: the lines and marks are drawn
+   *  over the box at their own size, and the names follow them. */
+  view: MapZoom;
 }) {
   const emphasis = useSeriesEmphasis();
   const ref = useRef<HTMLCanvasElement | null>(null);
@@ -124,6 +129,11 @@ export function StartUnitCanvas({
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const { width: w, height: h } = canvas;
+    // Where a place on the map is on the canvas, which covers the box.
+    const px = (p: { left: number; top: number }) => {
+      const at = toBox(view, p.left, p.top);
+      return { x: at.x * w, y: at.y * h };
+    };
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.lineJoin = "round";
@@ -143,8 +153,9 @@ export function StartUnitCanvas({
       const trace = () => {
         ctx.beginPath();
         line.placed.forEach((p, i) => {
-          if (i === 0) ctx.moveTo(p.left * w, p.top * h);
-          else ctx.lineTo(p.left * w, p.top * h);
+          const at = px(p);
+          if (i === 0) ctx.moveTo(at.x, at.y);
+          else ctx.lineTo(at.x, at.y);
         });
       };
       // A dark line under the colour, so a path reads on pale ground and on a
@@ -158,9 +169,9 @@ export function StartUnitCanvas({
       ctx.strokeStyle = colour(line.team);
       ctx.stroke();
       // Where the path begins, so its direction can be read.
-      const first = line.placed[0];
+      const first = px(line.placed[0]);
       ctx.beginPath();
-      ctx.arc(first.left * w, first.top * h, 4, 0, Math.PI * 2);
+      ctx.arc(first.x, first.y, 4, 0, Math.PI * 2);
       ctx.fillStyle = colour(line.team);
       ctx.fill();
       ctx.lineWidth = 1.5;
@@ -171,14 +182,8 @@ export function StartUnitCanvas({
     const diamond = new Path2D(DIAMOND);
     const upgradeSize = w * UPGRADE_SIZE;
     for (const upgrade of byLit(upgrades)) {
-      ctx.setTransform(
-        upgradeSize,
-        0,
-        0,
-        upgradeSize,
-        upgrade.left * w,
-        upgrade.top * h,
-      );
+      const at = px(upgrade);
+      ctx.setTransform(upgradeSize, 0, 0, upgradeSize, at.x, at.y);
       ctx.globalAlpha = alpha(upgrade.team);
       ctx.fillStyle = colour(upgrade.team);
       ctx.fill(diamond);
@@ -191,7 +196,8 @@ export function StartUnitCanvas({
     const size = w * END_SIZE;
     for (const end of byLit(ends)) {
       const path = new Path2D(end.cause === "destroyed" ? CROSS : RING);
-      ctx.setTransform(size, 0, 0, size, end.left * w, end.top * h);
+      const at = px(end);
+      ctx.setTransform(size, 0, 0, size, at.x, at.y);
       ctx.globalAlpha = alpha(end.team);
       ctx.lineWidth = 0.62;
       ctx.strokeStyle = EDGE;
@@ -202,7 +208,7 @@ export function StartUnitCanvas({
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
     ctx.globalAlpha = 1;
-  }, [lines, ends, upgrades, colours, emphasis.state]);
+  }, [lines, ends, upgrades, colours, emphasis.state, view]);
 
   if (lines.length === 0 && ends.length === 0) return null;
   return (
@@ -212,7 +218,8 @@ export function StartUnitCanvas({
         width={CANVAS_WIDTH}
         height={height}
         data-layer="startUnits"
-        className="pointer-events-none absolute inset-0 size-full"
+        className="pointer-events-none absolute"
+        style={boxStyle(view)}
       />
       {lines.map((line) => {
         const last = line.placed[line.placed.length - 1];
