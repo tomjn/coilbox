@@ -16901,6 +16901,10 @@ msgstr "Kostnad för kamouflage"
 msgid "Cloak cost moving"
 msgstr "Kostnad för kamouflage i rörelse"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Cloak radius"
+msgstr ""
+
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -46692,6 +46696,10 @@ msgstr "Hur länge skölden syns efter träff"
 #, fuzzy
 msgid "Shield visible-on-hit duration (old name)"
 msgstr "Hur länge skölden syns efter träff (gammalt namn)"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Shields"
+msgstr ""
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy

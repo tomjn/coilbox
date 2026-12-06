@@ -16898,6 +16898,10 @@ msgstr "クロークのコスト"
 msgid "Cloak cost moving"
 msgstr "移動中のクロークのコスト"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Cloak radius"
+msgstr ""
+
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -46669,6 +46673,10 @@ msgstr "被弾時のシールド表示時間"
 #, fuzzy
 msgid "Shield visible-on-hit duration (old name)"
 msgstr "被弾時のシールド表示時間（旧名）"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Shields"
+msgstr ""
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
