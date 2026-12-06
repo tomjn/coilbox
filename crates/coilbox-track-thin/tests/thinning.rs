@@ -2,7 +2,7 @@
 
 mod common;
 
-use coilbox_track::{projectile_at, transform_at, Quantiser, TrackReader};
+use coilbox_track::{projectile_at, status_flag, transform_at, Quantiser, TrackReader};
 use coilbox_track_thin::{
     check_track, thin_dump, thin_dump_cancellable, ThinError, ThinOptions, ThinReport,
 };
@@ -219,6 +219,65 @@ fn switching_a_unit_off_keeps_a_status_key_where_it_changes() {
     let status = &read.unit(0, 1).status;
     assert_eq!(frames(status), [0, 60]);
     assert_eq!(status.iter().map(|k| k.flags).collect::<Vec<_>>(), [1, 0]);
+}
+
+#[test]
+fn cloaked_stunned_and_carried_each_keep_a_status_key_where_they_change() {
+    let mut scene = Scene::new(300);
+    scene.unit(1, 1, 0, 300, |f| {
+        let mut at = At::place(100.0, 0.0, 100.0);
+        at.states = match f {
+            0..30 => 0,
+            30..90 => status_flag::CLOAKED,
+            90..150 => status_flag::STUNNED,
+            150..210 => status_flag::CARRIED,
+            _ => 0,
+        };
+        at
+    });
+    let (report, read) = thin(&scene);
+    let status = &read.unit(0, 1).status;
+    assert_eq!(frames(status), [0, 30, 90, 150, 210]);
+    assert_eq!(
+        status.iter().map(|k| k.flags).collect::<Vec<_>>(),
+        [1, 3, 5, 9, 1]
+    );
+    assert_eq!(report.samples.units, 101);
+}
+
+#[test]
+fn a_shield_that_charges_at_an_even_rate_keeps_its_two_ends() {
+    let mut scene = Scene::new(300);
+    scene.unit(1, 1, 0, 300, |f| {
+        let mut at = At::place(100.0, 0.0, 100.0);
+        at.shield = f.min(150) as f32 / 150.0;
+        at
+    });
+    let (report, read) = thin(&scene);
+    let status = &read.unit(0, 1).status;
+    assert_eq!(frames(status), [0, 150]);
+    assert_eq!(
+        status.iter().map(|k| k.shield).collect::<Vec<_>>(),
+        [0, 65535]
+    );
+    assert!(report.worst.status.unwrap().error <= 1.0 / 65535.0);
+}
+
+#[test]
+fn a_stockpile_keeps_a_status_key_where_it_changes() {
+    let mut scene = Scene::new(300);
+    scene.unit(1, 1, 0, 300, |f| {
+        let mut at = At::place(100.0, 0.0, 100.0);
+        at.stockpile = if f < 99 { 0.0 } else { 2.0 };
+        at
+    });
+    let (_, read) = thin(&scene);
+    let status = &read.unit(0, 1).status;
+    assert_eq!(frames(status), [0, 99]);
+    assert_eq!(
+        status.iter().map(|k| k.stockpile).collect::<Vec<_>>(),
+        [0, 2]
+    );
 }
 
 #[test]

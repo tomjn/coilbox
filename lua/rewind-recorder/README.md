@@ -63,7 +63,7 @@ Every multi-byte value is in the byte order of the machine that recorded, becaus
 
 ```
 "CBRD"            4 bytes
-u32               format version, 1
+u32               format version, 2
 then blocks until the end of the file:
   u32             kind
   u32             length of the payload in bytes
@@ -87,7 +87,7 @@ One JSON object.
 
 | Field | Meaning |
 | --- | --- |
-| `format` | the format version, 1 |
+| `format` | the format version, 2. Version 2 added the last two numbers of a pose (issue #5627). A reader refuses another version |
 | `engine` | the engine's full version |
 | `game`, `gameVersion` | the game's name and version. In an analysis run these are the generated game's, not the game the replay was recorded on |
 | `map`, `mapSizeX`, `mapSizeZ` | the map's name and its size in elmos |
@@ -158,10 +158,10 @@ A section is left out when it has nothing in it. A code appears at most once in 
 
 | Code | Section | Numbers in a row | Row |
 | --- | --- | --- | --- |
-| 1 | units created | 16 | unit id, unit definition id, team, then a pose |
-| 2 | units destroyed | 14 | unit id, then the pose it was last read in |
+| 1 | units created | 18 | unit id, unit definition id, team, then a pose |
+| 2 | units destroyed | 16 | unit id, then the pose it was last read in |
 | 3 | units given | 2 | unit id, its new team |
-| 4 | unit samples | 14 | unit id, then a pose |
+| 4 | unit samples | 16 | unit id, then a pose |
 | 5 | weapon targets | 6 | unit id, weapon number from 1, kind, `a`, `b`, `c` |
 | 6 | builder work | 8 | unit id, command, target, build power, has a place, x, y, z |
 | 7 | build queues | varies | unit id, number of items, then for each item: unit definition id, x, z, facing |
@@ -175,7 +175,18 @@ A section is left out when it has nothing in it. A code appears at most once in 
 | 15 | team rules parameters | 3 | team, parameter number from 1, value |
 | 16 | game rules parameters | 2 | parameter number from 1, value |
 
-A pose is 13 numbers: position x, y, z, front direction x, y, z, up direction x, y, z, health, maximum health, build progress from 0 to 1, and flags. Bit 0 of the flags is set when the unit is switched on.
+A pose is 15 numbers: position x, y, z, front direction x, y, z, up direction x, y, z, health, maximum health, build progress from 0 to 1, flags, shield charge and stockpile.
+
+The flags are a whole number:
+
+| Bit | Value | Set when |
+| --- | --- | --- |
+| 0 | 1 | the unit is switched on, `Spring.GetUnitIsActive` |
+| 1 | 2 | the unit is cloaked, `Spring.GetUnitIsCloaked` |
+| 2 | 4 | the unit is paralysed. The engine also stuns a unit that a transport carries, unless the transport is a fire base, so for a carried unit the recorder uses the engine's rule for paralysis itself: paralysis damage above its health, or above its maximum health when the game sets `paralyzeOnMaxHealth` |
+| 3 | 8 | a transport carries the unit, `Spring.GetUnitTransporter` |
+
+The shield charge is the unit's shield power from `Spring.GetUnitShieldState` divided by the full power of the shield its unit definition's `shieldWeaponDef` names, which is the shield the engine gives the unit. A game can set a charge above full, and the recorder writes it as it is. It is 0 for a unit with no shield. The stockpile is how many shots the unit's stockpile holds, the first number `Spring.GetUnitStockpile` gives, and 0 for a unit that does not stockpile.
 
 ## What the numbers mean
 

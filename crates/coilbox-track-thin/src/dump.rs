@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use std::io::Read;
 
 pub const MAGIC: [u8; 4] = *b"CBRD";
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 const BLOCK_HEADER: u32 = 1;
 const BLOCK_PIECES: u32 = 2;
@@ -126,7 +126,7 @@ pub struct DumpEnd {
     pub winners: Vec<i32>,
 }
 
-/// A unit's thirteen pose numbers.
+/// A unit's fifteen pose numbers.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct UnitPose {
     pub position: [f32; 3],
@@ -137,9 +137,18 @@ pub struct UnitPose {
     pub max_health: f32,
     /// From 0 to 1.
     pub build: f32,
-    /// Bit 0 is set when the unit is switched on.
+    /// Bit 0 switched on, bit 1 cloaked, bit 2 stunned, bit 3 carried by a
+    /// transport.
     pub flags: f32,
+    /// Its shield's charge as a fraction of full power. 0 for no shield.
+    pub shield: f32,
+    /// How many shots its stockpile holds. 0 for a unit that does not
+    /// stockpile.
+    pub stockpile: f32,
 }
+
+/// How many numbers a pose is.
+const POSE: usize = 15;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct UnitCreated {
@@ -338,6 +347,8 @@ fn pose(v: &[f32]) -> UnitPose {
         max_health: v[10],
         build: v[11],
         flags: v[12],
+        shield: v[13],
+        stockpile: v[14],
     }
 }
 
@@ -400,7 +411,7 @@ impl Frame {
             }
             match code {
                 1 => {
-                    for r in rows(v, 16, code, frame)? {
+                    for r in rows(v, 3 + POSE, code, frame)? {
                         out.created.push(UnitCreated {
                             unit: id(r[0], "a unit id", frame)?,
                             def: id(r[1], "a unit definition", frame)?,
@@ -415,7 +426,7 @@ impl Frame {
                     } else {
                         &mut out.samples
                     };
-                    for r in rows(v, 14, code, frame)? {
+                    for r in rows(v, 1 + POSE, code, frame)? {
                         into.push(UnitRow {
                             unit: id(r[0], "a unit id", frame)?,
                             pose: pose(&r[1..]),

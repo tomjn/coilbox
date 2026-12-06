@@ -5,7 +5,9 @@
 //! Splinter Faction match made by the rewind recorder: its header, two of its
 //! piece trees, the ten frame blocks that are the smallest to hold each kind
 //! of section, and its end block. The frames are not consecutive, so it reads
-//! as a dump but is not a match.
+//! as a dump but is not a match. It was recorded at dump version 1, and each
+//! of its poses was given a shield charge and a stockpile of 0 to make it
+//! version 2.
 
 mod common;
 
@@ -39,12 +41,19 @@ fn frame_payloads(bytes: &[u8]) -> Vec<&[u8]> {
     out
 }
 
-fn pose(p: &UnitPose) -> [f32; 13] {
-    let mut out = [0.0; 13];
+fn pose(p: &UnitPose) -> [f32; 15] {
+    let mut out = [0.0; 15];
     out[0..3].copy_from_slice(&p.position);
     out[3..6].copy_from_slice(&p.front);
     out[6..9].copy_from_slice(&p.up);
-    out[9..13].copy_from_slice(&[p.health, p.max_health, p.build, p.flags]);
+    out[9..15].copy_from_slice(&[
+        p.health,
+        p.max_health,
+        p.build,
+        p.flags,
+        p.shield,
+        p.stockpile,
+    ]);
     out
 }
 
@@ -267,7 +276,7 @@ fn a_piece_of_a_real_recording_reads() {
     let Block::Header(header) = &blocks[0] else {
         panic!("the first block is not the header");
     };
-    assert_eq!(header.format, 1);
+    assert_eq!(header.format, 2);
     assert_eq!(header.map, "All That Glitters v2.2.3");
     assert_eq!((header.unit_frames, header.max_units), (3, 32000));
     assert_eq!(header.unit_defs.len(), 154);
@@ -448,6 +457,7 @@ fn a_section_that_runs_past_its_frame_is_an_error() {
 #[test]
 fn a_file_that_is_not_a_dump_is_refused() {
     assert!(DumpReader::open(&b"CBTK\x01\0\0\0"[..]).is_err());
-    assert!(DumpReader::open(&b"CBRD\x02\0\0\0"[..]).is_err());
+    assert!(DumpReader::open(&b"CBRD\x01\0\0\0"[..]).is_err());
+    assert!(DumpReader::open(&b"CBRD\x03\0\0\0"[..]).is_err());
     assert!(DumpReader::open(&b"CB"[..]).is_err());
 }

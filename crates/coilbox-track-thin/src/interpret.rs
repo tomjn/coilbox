@@ -25,7 +25,10 @@ pub(crate) struct UnitPoint {
     /// Fractions from 0 to 1.
     pub health: f64,
     pub build: f64,
+    pub shield: f64,
+    /// See [`coilbox_track::status_flag`].
     pub flags: u8,
+    pub stockpile: u16,
 }
 
 #[derive(Debug, Clone)]
@@ -279,7 +282,11 @@ fn point(frame: u32, pose: &UnitPose) -> UnitPoint {
         // the track stores it as a fraction of the maximum.
         health: fraction(pose.health as f64 / pose.max_health as f64),
         build: fraction(pose.build as f64),
-        flags: (pose.flags != 0.0) as u8,
+        shield: fraction(pose.shield as f64),
+        // Whole numbers as the recorder writes them. A cast saturates, so a
+        // number out of range cannot wrap.
+        flags: pose.flags as u8,
+        stockpile: pose.stockpile as u16,
     }
 }
 

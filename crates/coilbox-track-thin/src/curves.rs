@@ -84,18 +84,20 @@ impl Curve for TransformCurve {
     }
 }
 
-/// A unit's health and build progress as fractions from 0 to 1, and its
-/// flags.
+/// A unit's health, build progress and shield charge as fractions from 0 to
+/// 1, and its flags and stockpile.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct StatusSample {
     pub frame: u32,
     pub health: f64,
     pub build: f64,
+    pub shield: f64,
     pub flags: u8,
+    pub stockpile: u16,
 }
 
-/// The furthest a dropped health or build progress sample may be from the
-/// track: one step of the 65,535 the track stores a fraction in.
+/// The furthest a dropped health, build progress or shield charge sample may
+/// be from the track: one step of the 65,535 the track stores a fraction in.
 ///
 /// The tolerance in a track's header is a distance, and a fraction of a
 /// unit's health is not one, so the header's tolerance cannot be used here.
@@ -122,16 +124,20 @@ impl Curve for StatusCurve {
             health: q.fraction(s.health),
             build_progress: q.fraction(s.build),
             flags: s.flags,
+            shield: q.fraction(s.shield),
+            stockpile: s.stockpile,
         })
     }
 
-    /// The larger of the two fractions' errors. Flags are not on a scale, so
-    /// a sample whose flags the track gets wrong is infinitely far from it.
+    /// The largest of the three fractions' errors. Flags and a stockpile are
+    /// not on a scale, so a sample whose flags or stockpile the track gets
+    /// wrong is infinitely far from it.
     fn error(&self, _: &Quantiser, keys: &[StatusKey], s: &StatusSample) -> f64 {
         match status_at(keys, s.frame) {
-            Some((health, build, flags)) if flags == s.flags => {
-                (health - s.health).abs().max((build - s.build).abs())
-            }
+            Some(t) if t.flags == s.flags && t.stockpile == s.stockpile => (t.health - s.health)
+                .abs()
+                .max((t.build - s.build).abs())
+                .max((t.shield - s.shield).abs()),
             _ => f64::INFINITY,
         }
     }
