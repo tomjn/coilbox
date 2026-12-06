@@ -355,6 +355,10 @@ msgstr ""
 msgid "({totalCount})"
 msgstr ""
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "({unpriced} of unknown cost)"
+msgstr ""
+
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "(copies into the library)"
 msgstr ""
@@ -931,6 +935,7 @@ msgstr ""
 #. placeholder {0}: c.units
 #. placeholder {0}: counts.units
 #: src/content/pages/components/GameLibrarySummary.tsx
+#: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/workshop/pages/components/ArmorClassPanel.tsx
@@ -981,7 +986,9 @@ msgstr ""
 msgid "{0, plural, one {# win} other {# wins}}"
 msgstr ""
 
+#. placeholder {0}: count.wrecks
 #. placeholder {0}: counts.wrecks
+#: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "{0, plural, one {# wreck} other {# wrecks}}"
 msgstr ""
@@ -6243,6 +6250,10 @@ msgstr ""
 msgid "{units} · {orders}"
 msgstr ""
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "{units}, {value} metal"
+msgstr ""
+
 #: src/workshop/pages/components/RandomModDrawer.tsx
 msgid "{unitsInScope} in scope, {changed} will change."
 msgstr ""
@@ -6715,6 +6726,10 @@ msgstr ""
 
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "{worldWidth} × {worldHeight} elmos"
+msgstr ""
+
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "{wrecks}, {wreckMetal} metal"
 msgstr ""
 
 #: src/workshop/compatibility.ts
@@ -11770,6 +11785,10 @@ msgstr ""
 msgid "Box size"
 msgstr ""
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Box to count units in"
+msgstr ""
+
 #: src/lego/pages/components/MovementSection.tsx
 msgid "Brake rate, elmos a frame squared"
 msgstr ""
@@ -13595,6 +13614,10 @@ msgstr ""
 
 #: src/startbox/StartBoxEditor.tsx
 msgid "Clear ally {letter}'s start box"
+msgstr ""
+
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Clear box"
 msgstr ""
 
 #: src/content/pages/components/ReclaimCachesButton.tsx
@@ -21900,6 +21923,10 @@ msgstr ""
 msgid "Hold position"
 msgstr ""
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
+msgstr ""
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 msgid "Hold the landing pad for two minutes"
 msgstr ""
@@ -30004,6 +30031,10 @@ msgstr ""
 
 #: src/scenario/pages/components/selection.ts
 msgid "Nothing in that box."
+msgstr ""
+
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Nothing in the box."
 msgstr ""
 
 #: src/content/pages/components/MapExportButtons.tsx
@@ -46639,6 +46670,10 @@ msgstr ""
 msgid "Units in {activeName}"
 msgstr ""
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Units in the box"
+msgstr ""
+
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Units killed"
@@ -46779,6 +46814,7 @@ msgstr ""
 msgid "unknown type"
 msgstr ""
 
+#: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "unknown unit"
 msgstr ""

@@ -439,6 +439,10 @@ msgstr "({shownCount} z {totalCount})"
 msgid "({totalCount})"
 msgstr "({totalCount})"
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "({unpriced} of unknown cost)"
+msgstr ""
+
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "(copies into the library)"
@@ -1122,6 +1126,7 @@ msgstr "{0, plural, one {# jednostka, w kolejności} few {# jednostki, w kolejno
 #. placeholder {0}: c.units
 #. placeholder {0}: counts.units
 #: src/content/pages/components/GameLibrarySummary.tsx
+#: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/workshop/pages/components/ArmorClassPanel.tsx
@@ -1181,7 +1186,9 @@ msgstr "{0, plural, one {# widżet leży w podfolderze, którego te gry nie wczy
 msgid "{0, plural, one {# win} other {# wins}}"
 msgstr "{0, plural, one {# wygrana} few {# wygrane} many {# wygranych} other {# wygranej}}"
 
+#. placeholder {0}: count.wrecks
 #. placeholder {0}: counts.wrecks
+#: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "{0, plural, one {# wreck} other {# wrecks}}"
@@ -7674,6 +7681,10 @@ msgstr "{units, plural, one {Tylko # jednostka} few {Tylko # jednostki} many {Ty
 msgid "{units} · {orders}"
 msgstr "{units} · {orders}"
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "{units}, {value} metal"
+msgstr ""
+
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "{unitsInScope} in scope, {changed} will change."
@@ -8263,6 +8274,10 @@ msgstr "Zaznaczono: {words}."
 #, fuzzy
 msgid "{worldWidth} × {worldHeight} elmos"
 msgstr "{worldWidth} × {worldHeight} elmo"
+
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "{wrecks}, {wreckMetal} metal"
+msgstr ""
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -14401,6 +14416,10 @@ msgstr "Szablony stref"
 msgid "Box size"
 msgstr "Wymiary"
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Box to count units in"
+msgstr ""
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Brake rate, elmos a frame squared"
@@ -16615,6 +16634,10 @@ msgstr "Wyczyść wszystkie ścieżki"
 #, fuzzy
 msgid "Clear ally {letter}'s start box"
 msgstr "Wyczyść strefę startową sojuszu {letter}"
+
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Clear box"
+msgstr ""
 
 #: src/content/pages/components/ReclaimCachesButton.tsx
 msgid "Clear caches"
@@ -26748,6 +26771,10 @@ msgstr "Wstrzymaj ogień"
 msgid "Hold position"
 msgstr "Utrzymuj pozycję"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
+msgstr ""
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #, fuzzy
 msgid "Hold the landing pad for two minutes"
@@ -36660,6 +36687,10 @@ msgstr "Nic z tego nie dało się wyrazić w {toSide}, więc zostaje bez zmian."
 #, fuzzy
 msgid "Nothing in that box."
 msgstr "Nic w tym prostokącie."
+
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Nothing in the box."
+msgstr ""
 
 #: src/content/pages/components/MapExportButtons.tsx
 #, fuzzy
@@ -57002,6 +57033,10 @@ msgstr "Jednostki przekazane drużynie według dziennika"
 msgid "Units in {activeName}"
 msgstr "Jednostki w {activeName}"
 
+#: src/content/pages/components/ReplayBoxCount.tsx
+msgid "Units in the box"
+msgstr ""
+
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #, fuzzy
@@ -57170,6 +57205,7 @@ msgstr "Nieznany rozmiar"
 msgid "unknown type"
 msgstr "nieznany typ"
 
+#: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "unknown unit"
