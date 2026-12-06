@@ -44,7 +44,8 @@ export interface MapViewOptions {
   onStatus(status: MapViewStatus): void;
   /** Called after every picture, with what it drew. */
   onPainted(frame: number, counts: PaintCounts): void;
-  /** Called once when the ringed unit is no longer in the picture. */
+  /** Called once each time the ringed unit leaves the picture. It stays the
+   *  ringed unit, and is ringed again if it comes back. */
   onHighlightLost(): void;
 }
 
@@ -103,6 +104,8 @@ export function createMapView(options: MapViewOptions): MapView {
   let pending: number | null = null;
   let disposed = false;
   let highlight: number | null = null;
+  /** Whether the ringed unit was in the last picture. */
+  let ringed = false;
   let status: string | null = null;
   /** The size the scene was last painted at, for the pointer. */
   let painted: MapViewport | null = null;
@@ -137,10 +140,10 @@ export function createMapView(options: MapViewOptions): MapView {
     painted = surface.view;
     say({ kind: "ready" });
     options.onPainted(frame, counts);
-    if (highlight !== null && !counts.highlighted) {
-      highlight = null;
+    if (highlight !== null && ringed && !counts.highlighted) {
       options.onHighlightLost();
     }
+    ringed = counts.highlighted;
     return counts;
   };
 
@@ -178,6 +181,7 @@ export function createMapView(options: MapViewOptions): MapView {
     setHighlight(serial) {
       if (serial === highlight) return;
       highlight = serial;
+      ringed = true;
       invalidate();
     },
     setTeams(next) {

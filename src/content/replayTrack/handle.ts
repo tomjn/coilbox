@@ -15,6 +15,12 @@ import { type ExplosionMark, forEachExplosion } from "./explosions";
 import type { ReplayTrackError } from "./fault";
 import type { TrackWindow } from "./trackWindow";
 import {
+  findUnitLife,
+  type UnitDetail,
+  type UnitLife,
+  unitDetailIn,
+} from "./unitLife";
+import {
   createWindowStore,
   type Direction,
   type WindowStore,
@@ -120,6 +126,18 @@ export interface ReplayTrackHandle {
     span: number,
     visit: (explosion: ExplosionMark) => void,
   ): boolean;
+  /**
+   * The unit with `serial` at `frame`: its health, shield, stockpile and what
+   * its weapons aim at. Undefined while the frame's window loads, and null when
+   * the unit is not alive then.
+   */
+  unitDetail(serial: number, frame: number): UnitDetail | null | undefined;
+  /**
+   * The whole life of the unit with `serial`, which is alive at `frame`: its
+   * engine id and its first and last frame (#5652). Reads the windows it needs
+   * without holding them. Null when it is not in the window at `frame`.
+   */
+  unitLife(serial: number, frame: number): Promise<UnitLife | null>;
   /** Why the window that has `frame` could not be read, if it could not. */
   windowFault(frame: number): ReplayTrackError | undefined;
   /** The indexes of the windows held now, rising. */
@@ -238,6 +256,20 @@ export function createReplayTrackHandle(
       forEachExplosion(w, store.windowAt(w.index - 1), frame, span, visit);
       return true;
     },
+    unitDetail(serial, frame) {
+      const w = store.windowFor(frame);
+      return w ? unitDetailIn(w, serial, frame) : undefined;
+    },
+    unitLife: (serial, frame) =>
+      findUnitLife(
+        header,
+        (k) => {
+          const held = store.windowAt(k);
+          return held ? Promise.resolve(held) : load(k);
+        },
+        serial,
+        frame,
+      ),
     windowFault: (frame) => store.failure(windowOfFrame(header, frame)),
     heldWindows: () => store.held(),
     subscribe: (listener) => store.subscribe(listener),

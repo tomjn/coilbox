@@ -5,5 +5,6 @@ export type {
   ReplayTrackHandle,
   UnitMark,
 } from "./handle";
+export type { UnitDetail, UnitLife, UnitTarget } from "./unitLife";
 export { type ReplayTrackState, useReplayTrack } from "./useReplayTrack";
 export type { Direction } from "./windowStore";
