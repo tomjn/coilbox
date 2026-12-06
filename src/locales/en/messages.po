@@ -10369,6 +10369,10 @@ msgstr "Armoured vanguard"
 msgid "Arms a trigger so its conditions are checked again."
 msgstr "Arms a trigger so its conditions are checked again."
 
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Army"
+msgstr "Army"
+
 #: src/content/pages/components/MapRecords.tsx
 msgid "Around {x}, {z}"
 msgstr "Around {x}, {z}"
@@ -16284,6 +16288,7 @@ msgstr "Damage comes from playing a match back, which is run from a replay's own
 #: src/content/mapAggregate.ts
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Damage dealt"
 msgstr "Damage dealt"
 
@@ -18100,6 +18105,7 @@ msgstr "Easy"
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #: src/scenario/triggerTypes.ts
 msgid "Economy"
@@ -31300,6 +31306,7 @@ msgstr "other"
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/storageLabels.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 msgid "Other"
@@ -40170,6 +40177,7 @@ msgid "team"
 msgstr "team"
 
 #: src/content/libraryMaps.ts
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
@@ -40229,6 +40237,7 @@ msgstr "Team-colour mask (greyscale, optional)"
 
 #: src/content/matchStatsImage.ts
 #: src/content/pages/components/MatchStatsChart.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battles/zerokBattle.ts
 msgid "Teams"
@@ -40237,6 +40246,10 @@ msgstr "Teams"
 #: src/play/presetParts.ts
 msgid "Teams and bots"
 msgstr "Teams and bots"
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Teams at {time}"
+msgstr "Teams at {time}"
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Teams with the same score share a place, and a score of nothing wins nothing. A team wins every award by being alone in first place in all of the others. Energy is not counted, because metal and energy are never added together."
@@ -45884,6 +45897,7 @@ msgid "UI volume"
 msgstr "UI volume"
 
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Unassigned"
 msgstr "Unassigned"
 
@@ -46254,6 +46268,7 @@ msgstr "Unit volume"
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/scenario/triggerTypes.ts
@@ -46308,11 +46323,13 @@ msgid "Units in {activeName}"
 msgstr "Units in {activeName}"
 
 #: src/content/metricLabels.ts
+#: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Units killed"
 msgstr "Units killed"
 
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayEventLayers.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/replayAnalysis.ts
 msgid "Units lost"
 msgstr "Units lost"
@@ -46973,6 +46990,7 @@ msgstr "valid JSON but does not match the campaign schema"
 msgid "valid JSON but does not match the scenario schema"
 msgstr "valid JSON but does not match the scenario schema"
 
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "Value"
 msgstr "Value"
@@ -46984,6 +47002,14 @@ msgstr "Value {id}"
 #: src/workshop/pages/UnitPage.tsx
 msgid "Value in the game"
 msgstr "Value in the game"
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Value killed"
+msgstr "Value killed"
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Value lost"
+msgstr "Value lost"
 
 #: src/content/pages/components/LivingValueChart.tsx
 msgid "Value of living units by kind"
@@ -48550,6 +48576,10 @@ msgstr "Worked out again from the game's value whenever the game changes. Typing
 #: src/lego/pages/components/GameScriptPanel.tsx
 msgid "Worked out from what moved"
 msgstr "Worked out from what moved"
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Working out the figures…"
+msgstr "Working out the figures…"
 
 #: src/i18n/frameStrings.ts
 msgid "Working: {op}"
