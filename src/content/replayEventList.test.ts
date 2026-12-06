@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { ChatLine, TimelineEvent } from "./bindings";
+import type { ChatLine, ReplayDrawing, TimelineEvent } from "./bindings";
 import { ALL_KINDS, ALL_PLAYERS, type LogEvent } from "./replayAnalysisEvents";
 import {
   describeChat,
   describeLogEvent,
+  describeRow,
   type EventRow,
   markedIndex,
   mergeRows,
   playerChoices,
   rowGroup,
+  rowKindLabel,
   rowTime,
   selectRows,
 } from "./replayEventList";
@@ -107,6 +109,57 @@ describe("mergeRows", () => {
       1,
       undefined,
     ]);
+  });
+});
+
+describe("labelled points drawn on the map (#5635)", () => {
+  const point = (over: Partial<ReplayDrawing>): ReplayDrawing =>
+    ({
+      frame: 40,
+      player: 1,
+      playerName: "Bob",
+      team: 1,
+      kind: "point",
+      x: 10,
+      z: 20,
+      label: "push here",
+      ...over,
+    }) as ReplayDrawing;
+  const line = {
+    frame: 40,
+    player: 1,
+    kind: "line",
+    x1: 0,
+    z1: 0,
+    x2: 1,
+    z2: 1,
+  } as ReplayDrawing;
+  const merged = () =>
+    mergeRows([chat({ frame: 40 })], [joined({ frame: 40 })], [], teamOf, [
+      point({}),
+      point({ label: "" }),
+      line,
+    ]);
+  const context = {
+    names: new Map<number, string>(),
+    unitName: () => "",
+    labels,
+  };
+
+  it("lists a labelled point after chat in its frame, and no other drawing", () => {
+    expect(merged().map((r) => r.source)).toEqual(["chat", "point", "player"]);
+  });
+
+  it("is a chat row, named as a map point, with who drew it and the label", () => {
+    const row = merged()[1] as EventRow;
+    expect(rowGroup(row)).toBe("chat");
+    expect(rowKindLabel(row)).toBe("Map point");
+    expect(describeRow(row, context)).toBe("Bob: push here");
+    expect(
+      selectRows(merged(), { ...all, player: "team:1" }, labels).map(
+        (r) => r.source,
+      ),
+    ).toEqual(["point", "player"]);
   });
 });
 

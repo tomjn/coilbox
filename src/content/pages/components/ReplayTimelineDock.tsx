@@ -293,6 +293,8 @@ function chatKindLabel(kind: string | undefined): string {
       return t`Whispers`;
     case "system":
       return t`System`;
+    case "point":
+      return t`Map point`;
     default:
       return t`Everyone`;
   }
@@ -343,6 +345,7 @@ const CHAT_DOT: Record<string, string> = {
   spectators: "bg-sky-600 dark:bg-sky-400",
   whisper: "bg-violet-600 dark:bg-violet-400",
   system: "border border-foreground/70",
+  point: "bg-fuchsia-600 dark:bg-fuchsia-400",
 };
 
 /**

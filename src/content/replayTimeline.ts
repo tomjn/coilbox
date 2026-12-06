@@ -8,7 +8,9 @@ export type MarkKind =
   | "allies"
   | "spectators"
   | "whisper"
-  | "system";
+  | "system"
+  /** A point a player drew on the map (#5635). */
+  | "point";
 
 /** A system line is a system line. A player line with no destination went to everyone. */
 export function markKind(line: ChatLine): MarkKind {
