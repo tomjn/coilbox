@@ -1989,6 +1989,22 @@ export interface MatchStats {
       amount: (number | null)[];
     };
   };
+  /**
+   * What each team's unit type did to each other team's unit type, one row
+   * for each pair. `type` and `targetType` index `unitTypes`. Added in
+   * version 7.
+   */
+  matchups?: {
+    team: number[];
+    type: number[];
+    targetTeam: number[];
+    targetType: number[];
+    /** Absent for a log from before logger version 10, and named in `missing`. */
+    damage?: number[];
+    kills: number[];
+    killedMetal: number[];
+    killedEnergy: number[];
+  };
 }
 
 /** Why a replay has no match stats file. */

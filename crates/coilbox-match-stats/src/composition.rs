@@ -31,7 +31,14 @@ pub(crate) struct Composed {
     pub deaths: Vec<Death>,
     /// Damage dealt and taken by each team and unit type.
     pub damage: BTreeMap<(i32, u32), (f64, f64)>,
+    /// Damage each team and unit type dealt to each other team and unit type,
+    /// from the log's `unit_type_damage` line. `None` for a log without one,
+    /// which is any log from before logger version 10.
+    pub type_damage: Option<TypeDamage>,
 }
+
+/// Damage by attacker team and type, then victim team and type.
+pub(crate) type TypeDamage = BTreeMap<(i32, u32, i32, u32), f64>;
 
 /// One unit that was lost, and what the log says killed it.
 pub(crate) struct Death {
@@ -122,6 +129,7 @@ pub(crate) fn compose(log: &EventLog, defs: &Defs) -> Result<Composed, StatsErro
             | LogLine::UnitGiven(e) => Some((e.frame, line)),
             LogLine::StartUnitReplaced(r) => Some((r.frame, line)),
             LogLine::UnitDamage(d) => Some((d.frame, line)),
+            LogLine::UnitTypeDamage(d) => Some((d.frame, line)),
             _ => None,
         })
         .collect();
@@ -148,6 +156,7 @@ pub(crate) fn compose(log: &EventLog, defs: &Defs) -> Result<Composed, StatsErro
     let mut died_unmade: HashMap<i32, &UnitEvent> = HashMap::new();
     let mut deaths = Vec::new();
     let mut damage: BTreeMap<(i32, u32), (f64, f64)> = BTreeMap::new();
+    let mut type_damage: Option<TypeDamage> = None;
 
     for (_, line) in lines {
         match line {
@@ -228,6 +237,18 @@ pub(crate) fn compose(log: &EventLog, defs: &Defs) -> Result<Composed, StatsErro
                 sum.0 += d.dealt.unwrap_or(0.0);
                 sum.1 += d.taken.unwrap_or(0.0);
             }
+            LogLine::UnitTypeDamage(d) => {
+                let pairs = type_damage.get_or_insert_default();
+                for e in d.entries() {
+                    let key = (
+                        e.team,
+                        types.of(e.def)?,
+                        e.target_team,
+                        types.of(e.target_def)?,
+                    );
+                    *pairs.entry(key).or_default() += e.damage;
+                }
+            }
             _ => {}
         }
     }
@@ -264,6 +285,7 @@ pub(crate) fn compose(log: &EventLog, defs: &Defs) -> Result<Composed, StatsErro
         tally,
         deaths,
         damage,
+        type_damage,
     })
 }
 

@@ -506,6 +506,9 @@ end
     ///   and map, separated the way `SPRING_DATADIR` is.
     /// - `COILBOX_UNIT_TYPES_KEEP_TRACK`: optional, a path to copy the thinned
     ///   track to.
+    /// - `COILBOX_UNIT_TYPES_KEEP_LOG`: optional, a path to write the event log
+    ///   to, every line as the logger wrote it. The match stats `measure`
+    ///   example reads it with the track.
     #[test]
     #[ignore = "needs an engine and Splinter Faction"]
     fn a_recorded_track_gives_the_unit_types_the_log_gives() {
@@ -521,6 +524,7 @@ end
             );
             return;
         };
+        let game_id = store::replay_key(Path::new(&replay)).expect("the replay's game id");
         let scratch = tempfile::tempdir().unwrap();
         let out = tempfile::tempdir().unwrap();
         let dump = out.path().join("recording.dump");
@@ -554,8 +558,14 @@ end
         );
 
         let track = out.path().join("recording.cbtrack");
-        coilbox_track_thin::thin_dump(&dump, &track, &coilbox_track_thin::ThinOptions::default())
-            .expect("the dump thins");
+        // Named as the app names a stored track: the replay's game id, and the
+        // game it was recorded on rather than the generated one it ran in.
+        let options = coilbox_track_thin::ThinOptions {
+            game_id: crate::demo::track_store::id_bytes(&game_id).expect("a game id"),
+            game: Some(run.report.recorded_game.clone()).filter(|game| !game.trim().is_empty()),
+            ..coilbox_track_thin::ThinOptions::default()
+        };
+        coilbox_track_thin::thin_dump(&dump, &track, &options).expect("the dump thins");
         if let Some(keep) = var("COILBOX_UNIT_TYPES_KEEP_TRACK") {
             std::fs::copy(&track, &keep).expect("the track is copied");
         }
@@ -592,6 +602,9 @@ end
             .iter()
             .map(|line| format!("{line}\n"))
             .collect();
+        if let Some(keep) = var("COILBOX_UNIT_TYPES_KEEP_LOG") {
+            std::fs::write(&keep, &text).expect("the log is written");
+        }
         let log = coilbox_replay::analysis::log::parse_log(&text);
         let defs = coilbox_replay::analysis::log::unit_defs_of(&log.lines)
             .expect("the log's unit_def lines");

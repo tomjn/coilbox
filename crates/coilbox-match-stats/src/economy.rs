@@ -151,7 +151,6 @@ fn team_numbers<R: Read + Seek>(
         excess: zeros(teams.len()),
         excess_frames: zeros(teams.len()),
     };
-    let mut excess_sum = vec![[0.0f64; 2]; teams.len()];
     // Team, then resource, then stall and excess.
     let mut runs: Vec<[[Run; 2]; 2]> = (0..teams.len()).map(|_| Default::default()).collect();
 
@@ -207,10 +206,9 @@ fn team_numbers<R: Read + Seek>(
                             pick(&mut out.stall_frames, r)[t] += frames;
                         } else {
                             pick(&mut out.excess_frames, r)[t] += frames;
-                            excess_sum[t][r] += lost[t][r];
                         }
                     } else {
-                        close(run, team, r, which, start, stretches);
+                        pick(&mut out.excess, r)[t] += close(run, team, r, which, start, stretches);
                     }
                 }
             }
@@ -218,11 +216,10 @@ fn team_numbers<R: Read + Seek>(
         start = end;
     }
     for (t, &team) in teams.iter().enumerate() {
-        for r in 0..2 {
-            for (which, run) in runs[t][r].iter_mut().enumerate() {
-                close(run, team, r, which, last + 1, stretches);
+        for (r, resource) in runs[t].iter_mut().enumerate() {
+            for (which, run) in resource.iter_mut().enumerate() {
+                pick(&mut out.excess, r)[t] += close(run, team, r, which, last + 1, stretches);
             }
-            pick(&mut out.excess, r)[t] = excess_sum[t][r].round() as i64;
         }
     }
     Ok(Some(out))
@@ -236,7 +233,9 @@ fn pick<T>(pair: &mut Resources<T>, resource: usize) -> &mut T {
     }
 }
 
-/// End an open run of stalls (`which` 0) or excess (`which` 1) at `end`.
+/// End an open run of stalls (`which` 0) or excess (`which` 1) at `end`, and
+/// give the whole metal or energy its stretch says was lost, so a team's total
+/// is its stretches' amounts added up.
 fn close(
     run: &mut Run,
     team: i32,
@@ -244,9 +243,9 @@ fn close(
     which: usize,
     end: i32,
     out: &mut Vec<Stretch>,
-) {
+) -> i64 {
     let Some(start) = run.start.take() else {
-        return;
+        return 0;
     };
     let amount = std::mem::take(&mut run.amount);
     let kind = match (which, resource) {
@@ -263,6 +262,7 @@ fn close(
         unit: None,
         amount: (which == 1).then(|| amount.round() as i64),
     });
+    out.last().and_then(|s| s.amount).unwrap_or(0)
 }
 
 /// Where one team's number is in a window's numbers.
