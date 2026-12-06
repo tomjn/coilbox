@@ -12,7 +12,10 @@
 #    back (crates/coilbox-track-thin/examples/rewind_fixture.rs).
 # 4. Compares the counts to the values below, which are known for one version
 #    of Splinter Faction on one map.
-# 5. Puts the same replay through the analysis queue as a recording, which is
+# 5. Checks one known unit type's cost and longest range in the track, and
+#    makes the match stats file of the run from the track's unit types and from
+#    the log's unit_def lines, which must agree (issue #5634).
+# 6. Puts the same replay through the analysis queue as a recording, which is
 #    the route the app takes (issue #3785), and checks it ends with one track
 #    and no dump.
 #
@@ -29,7 +32,7 @@
 # a built unitsync worker (bun run sidecar:unitsync, or cargo build -p
 # coilbox-unitsync-worker). CI has none of these and does not run this script.
 # Run it after changing lua/rewind-recorder, crates/coilbox-track,
-# crates/coilbox-track-thin or the analysis game.
+# crates/coilbox-track-thin, crates/coilbox-match-stats or the analysis game.
 #
 # Usage: scripts/rewind-headless.sh
 #
@@ -49,8 +52,8 @@ RECORDER_TESTS="$ROOT/lua/rewind-recorder/tests"
 
 # The values this script knows, and what they are for: the game and map named
 # here, played by the fixture in lua/rewind-recorder/tests/headless/.
-KNOWN_GAME_ARCHIVE="SplinterFaction_0.1.96.sdz"
-KNOWN_GAME_VERSION="SplinterFaction 0.1.96"
+KNOWN_GAME_ARCHIVE="SplinterFaction_0.2.08.sdz"
+KNOWN_GAME_VERSION="SplinterFaction 0.2.08"
 KNOWN_MAP_ARCHIVE="Tumult.sd7"
 KNOWN_MAP_NAME="Tumult"
 # The two units the fixture creates. Splinter Faction spawns no commander in
@@ -71,6 +74,17 @@ KNOWN_SAMPLES_CHECKED=214
 # where the fixture's moving unit was: at its start, on the move, nearly there
 # and stopped.
 POSITION_FRAMES=(30 90 150 270)
+# The unit type the fixture creates, and what the engine says it costs and how
+# far its longest weapon reaches, in metal, energy and elmos. These are the
+# figures the unitsync worker's --unit-dataset reads from the game's files, so
+# they do not come from the recorder they check.
+KNOWN_UNIT_TYPE="fedak"
+KNOWN_UNIT_METAL=68
+KNOWN_UNIT_ENERGY=204
+KNOWN_UNIT_RANGE=400
+# The unit types in the run's match stats file: both of the fixture's units are
+# the one type.
+KNOWN_STATS_UNIT_TYPES=1
 
 DATA_DIR="${COILBOX_SPRING_DATA:-$HOME/.spring}"
 
@@ -218,6 +232,7 @@ rm "$WORK/data/base"
 echo "== recording it under the analysis game"
 ANALYSIS_LOG="$WORK/analysis.log"
 DUMP="$WORK/fixture.dump"
+KEPT="$WORK/kept"
 if ! (
   cd "$ROOT"
   UNITSYNC_WORKER="$WORKER" \
@@ -226,6 +241,7 @@ if ! (
     COILBOX_ANALYSIS_DATA_DIRS="$WORK/data" \
     COILBOX_ANALYSIS_TIMEOUT_SECS=300 \
     COILBOX_ANALYSIS_RECORD="$DUMP" \
+    COILBOX_ANALYSIS_KEEP="$KEPT" \
     cargo nextest run -p tauri-plugin-coilbox-content --run-ignored only --no-capture \
     -E 'test(a_real_replay_reproduces_under_the_analysis_game)'
 ) >"$ANALYSIS_LOG" 2>&1; then
@@ -302,6 +318,30 @@ for frame in "${POSITION_FRAMES[@]}"; do
     failures=$((failures + 1))
   fi
 done
+
+echo "== the unit types in the track"
+type_line="$(awk -v name="$KNOWN_UNIT_TYPE" '$1 == "unit_type" && $2 == name { print $4, $5, $6; exit }' "$FACTS")"
+read -r metal energy range <<<"$type_line"
+expect "$KNOWN_UNIT_TYPE's metal cost" "${metal:-}" "$KNOWN_UNIT_METAL"
+expect "$KNOWN_UNIT_TYPE's energy cost" "${energy:-}" "$KNOWN_UNIT_ENERGY"
+expect "$KNOWN_UNIT_TYPE's longest weapon range" "${range:-}" "$KNOWN_UNIT_RANGE"
+
+TYPES="$WORK/types.txt"
+if (cd "$ROOT" && cargo run -q -p coilbox-match-stats --example track_unit_types -- \
+  "$KEPT/events.jsonl" "$TRACK") >"$TYPES" 2>"$WORK/types.log"; then
+  types() { # a line's name
+    awk -v name="$1" '$1 == name { print $2; exit }' "$TYPES"
+  }
+  # Counts, so a run with no unit types at all does not pass.
+  expect "unit types the stats file has from the log" "$(types unit_types_from_log)" "$KNOWN_STATS_UNIT_TYPES"
+  expect "unit types it has from the track" "$(types unit_types_from_track)" "$KNOWN_STATS_UNIT_TYPES"
+  expect "the unit types from the track are the log's" "$(types same_unit_types)" yes
+  expect "the whole stats file from the track is the log's" "$(types same_file)" yes
+else
+  echo "  fail making the match stats file failed:"
+  sed 's/^/    /' "$WORK/types.log"
+  failures=$((failures + 1))
+fi
 
 echo "== recording it through the analysis queue"
 QUEUE_LOG="$WORK/queue.log"
