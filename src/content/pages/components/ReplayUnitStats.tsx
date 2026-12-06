@@ -204,8 +204,8 @@ export function ReplayUnitStats({ info }: { info: DemoInfo }) {
       { column: "lostMetal", label: t`Value lost` },
       ...(damage
         ? [
-            { column: "damageDealt" as const, label: t`Damage dealt` },
-            { column: "damageTaken" as const, label: t`Damage taken` },
+            { column: "dealt" as const, label: t`Damage dealt` },
+            { column: "taken" as const, label: t`Damage taken` },
           ]
         : []),
       { column: "perMetal", label: t`Killed for each metal` },
@@ -274,8 +274,8 @@ export function ReplayUnitStats({ info }: { info: DemoInfo }) {
                     <Value value={row.lostMetal} column="lostMetal" />
                     {damage && (
                       <>
-                        <Value value={row.damageDealt} column="damageDealt" />
-                        <Value value={row.damageTaken} column="damageTaken" />
+                        <Value value={row.damageDealt} column="dealt" />
+                        <Value value={row.damageTaken} column="taken" />
                       </>
                     )}
                     <TableCell

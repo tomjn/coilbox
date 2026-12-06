@@ -147,7 +147,7 @@ describe("ReplayUnitStats", () => {
     expect(cell(tank, "kills")).toBe("2");
     expect(cell(tank, "killedMetal")).toBe("100");
     expect(cell(tank, "lostMetal")).toBe("100");
-    expect(cell(tank, "damageDealt")).toBe("900");
+    expect(cell(tank, "dealt")).toBe("900");
     // 100 metal killed for 300 spent.
     expect(cell(tank, "perMetal")).toBe("0.33");
   });
@@ -161,8 +161,8 @@ describe("ReplayUnitStats", () => {
       "kills",
       "killedMetal",
       "lostMetal",
-      "damageDealt",
-      "damageTaken",
+      "dealt",
+      "taken",
     ])
       expect(cell(mex, column)).toBe("0");
     expect(cell(mex, "perMetal")).toBe("0.00");
@@ -204,7 +204,7 @@ describe("ReplayUnitStats", () => {
     stats.missing = ["matchups.damage"];
     STATS = stats;
     await mount();
-    expect(document.querySelector('[data-column="damageDealt"]')).toBeNull();
+    expect(document.querySelector('[data-column="dealt"]')).toBeNull();
     act(() =>
       fireEvent.click(screen.getByRole("button", { name: /Heavy Tank/ })),
     );

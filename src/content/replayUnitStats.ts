@@ -37,8 +37,8 @@ export const UNIT_STAT_COLUMNS = [
   "kills",
   "killedMetal",
   "lostMetal",
-  "damageDealt",
-  "damageTaken",
+  "dealt",
+  "taken",
   "perMetal",
 ] as const;
 export type UnitStatColumn = (typeof UNIT_STAT_COLUMNS)[number];
@@ -130,11 +130,15 @@ export function sortUnitStatRows(
   return [...rows].sort((a, b) => {
     if (sort.column === "name")
       return sort.dir === "asc" ? byName(a, b) : byName(b, a);
-    const col = sort.column;
-    return (
-      compareFigures(a[col] ?? undefined, b[col] ?? undefined, sort.dir) ||
-      byName(a, b)
-    );
+    const value = (row: UnitStatRow) =>
+      sort.column === "dealt"
+        ? row.damageDealt
+        : sort.column === "taken"
+          ? row.damageTaken
+          : (row[
+              sort.column as Exclude<UnitStatColumn, "name" | "dealt" | "taken">
+            ] ?? undefined);
+    return compareFigures(value(a), value(b), sort.dir) || byName(a, b);
   });
 }
 
