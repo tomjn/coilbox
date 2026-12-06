@@ -50,6 +50,12 @@
 //! warnings, the winners and its game over frame, and the report says the
 //! totals were not checked. See [`RecordedOutcome::NoTotals`].
 //!
+//! A Beyond All Reason replay its autohost recorded has one sample per team,
+//! which is that team's final totals (issue #5719). A run of one is checked on
+//! those totals, with the game over frame placed by the stream's first game
+//! over report and the sample's frame rather than by the header's length. See
+//! [`RecordedOutcome::FinalTotals`].
+//!
 //! Everything is compared for equality. No tolerance is applied, because none
 //! was needed: on the runs measured for this issue every figure matched to the
 //! last bit. Those were a 769 second Splinter Faction match
@@ -277,12 +283,34 @@ pub enum RecordedOutcome {
     /// sent that frame before it records the report, so the run's game over
     /// can be no later.
     NoTotals { first_report: i32 },
+    /// A Beyond All Reason autohost recorded it (issue #5719). Its trailer has
+    /// one sample per team, as no engine writes one: a server writes none, as
+    /// for [`RecordedOutcome::NoTotals`], and a player's engine writes a
+    /// sample every statistics period. The one sample is the team's running
+    /// totals when the game ended, which `CTeam::SlowUpdate` in
+    /// `rts/Sim/Misc/Team.cpp` labels with the frame its next sample was due.
+    /// Those totals are the same on every player's machine, and they are what
+    /// each player's game sends the server as `NETMSG_TEAMSTAT` from
+    /// `CGame::GameEnd`. The header's length is the server's last frame, as
+    /// for a server's replay, so `first_report` places the game over instead,
+    /// and the sample's frame places it within one statistics period.
+    FinalTotals { first_report: i32 },
 }
 
 impl RecordedOutcome {
     /// Whether a run was checked against every team's final totals.
     pub fn has_totals(self) -> bool {
-        self == RecordedOutcome::Totals
+        !matches!(self, RecordedOutcome::NoTotals { .. })
+    }
+
+    /// The frame of the stream's first game over report, for a replay whose
+    /// header's length is not the game over's.
+    fn first_report(self) -> Option<i32> {
+        match self {
+            RecordedOutcome::Totals => None,
+            RecordedOutcome::NoTotals { first_report }
+            | RecordedOutcome::FinalTotals { first_report } => Some(first_report),
+        }
     }
 }
 
@@ -293,14 +321,22 @@ impl RecordedOutcome {
 /// time, so a match that was quit part way through has no teams in its
 /// trailer. A server writes its block even then, with no samples, so for a
 /// replay with no samples a game over report in the stream is what says the
-/// match ended. `first_game_over` reads the stream, which costs reading the
-/// whole file, and is only called for such a replay.
+/// match ended. A Beyond All Reason autohost's replay has one sample per team
+/// and needs the report too. `first_game_over` reads the stream, which costs
+/// reading the whole file, and is only called for those two kinds.
+///
+/// A player's engine writes a team's first sample at frame 0 and keeps its
+/// running totals as one more, so a match it recorded has at least two.
 pub fn recorded_outcome(
     trailer: &DemoTrailer,
     first_game_over: impl FnOnce() -> Option<i32>,
 ) -> Option<RecordedOutcome> {
     if trailer.teams.is_empty() {
         return None;
+    }
+    if trailer.team_stat_period_sec > 0 && trailer.teams.iter().all(|team| team.samples.len() == 1)
+    {
+        return first_game_over().map(|first_report| RecordedOutcome::FinalTotals { first_report });
     }
     if trailer.teams.iter().all(|team| !team.samples.is_empty()) {
         return Some(RecordedOutcome::Totals);
@@ -342,7 +378,9 @@ pub fn read_recorded_outcome(
 ///
 /// For a replay with [`RecordedOutcome::NoTotals`] only the desync warnings,
 /// the winners and the game over frame are compared, as the rest is not in
-/// the file.
+/// the file. For one with [`RecordedOutcome::FinalTotals`] the header's
+/// length is left out, and each team's sample count is the one its sample's
+/// frame says the run should have.
 ///
 /// Empty means the run reproduced the match.
 pub fn compare(
@@ -382,7 +420,7 @@ pub fn compare(
         });
     }
 
-    if let RecordedOutcome::NoTotals { first_report } = outcome {
+    if let Some(first_report) = outcome.first_report() {
         if over.frame > first_report {
             found.0.push(Disagreement {
                 figure: "gameOverFrame".into(),
@@ -393,15 +431,17 @@ pub fn compare(
                 last_unit: None,
             });
         }
-        return found.0;
     }
-
-    found.count(
-        "gameSeconds",
-        None,
-        i64::from(game_seconds),
-        i64::from(over.frame / FRAMES_PER_SECOND),
-    );
+    match outcome {
+        RecordedOutcome::NoTotals { .. } => return found.0,
+        RecordedOutcome::FinalTotals { .. } => {}
+        RecordedOutcome::Totals => found.count(
+            "gameSeconds",
+            None,
+            i64::from(game_seconds),
+            i64::from(over.frame / FRAMES_PER_SECOND),
+        ),
+    }
     found.count(
         "teams",
         None,
@@ -433,15 +473,25 @@ pub fn compare(
             found.count("samples", Some(team), series.samples.len() as i64, 0);
             continue;
         };
+        let Some(last) = series.samples.last() else {
+            found.count("samples", Some(team), 0, observed.samples as i64);
+            continue;
+        };
+        let recorded_samples = match outcome {
+            // The sample is labelled with the frame the next was due, and the
+            // first is at frame 0, so the frame says how many the team had.
+            RecordedOutcome::FinalTotals { .. } => {
+                let period = trailer.team_stat_period_sec as i32 * FRAMES_PER_SECOND;
+                i64::from(last.frame / period) + 1
+            }
+            _ => series.samples.len() as i64,
+        };
         found.count(
             "samples",
             Some(team),
-            series.samples.len() as i64,
+            recorded_samples,
             observed.samples as i64,
         );
-        let Some(last) = series.samples.last() else {
-            continue;
-        };
         found.team(team, last, observed);
 
         // The logger against the trailer: one line per unit made and per unit
@@ -691,6 +741,83 @@ mod tests {
         // A server writes its block when it shuts down, so one quit part way
         // through has teams and no report.
         assert_eq!(recorded_outcome(&server_trailer(), || None), None);
+    }
+
+    /// The fixture match's trailer as a Beyond All Reason autohost writes it:
+    /// one sample per team, the team's last, labelled with the frame its next
+    /// sample was due. The fixture's teams had 3 and 2 samples, the first at
+    /// frame 0, 480 frames apart.
+    fn autohost_trailer() -> DemoTrailer {
+        let mut trailer = fixture_trailer();
+        for team in &mut trailer.teams {
+            let count = team.samples.len() as i32;
+            let mut last = team.samples.pop().unwrap();
+            last.frame = (count - 1) * 480;
+            team.samples = vec![last];
+        }
+        trailer
+    }
+
+    const AUTOHOST: RecordedOutcome = RecordedOutcome::FinalTotals { first_report: 1510 };
+
+    #[test]
+    fn a_run_of_an_autohost_replay_is_checked_on_its_final_totals() {
+        // The header's length is the server's last frame, after the game over.
+        let found = super::compare(&autohost_trailer(), AUTOHOST, 70, &parse_log(FIXTURE), 0);
+        assert_eq!(found, Vec::new());
+
+        let mut trailer = autohost_trailer();
+        trailer.teams[1].samples[0].metal_used += 1.0;
+        let d = only(super::compare(
+            &trailer,
+            AUTOHOST,
+            70,
+            &parse_log(FIXTURE),
+            0,
+        ));
+        assert_eq!((d.figure.as_str(), d.team), ("metalUsed", Some(1)));
+
+        let mut trailer = autohost_trailer();
+        trailer.teams[0].samples[0].units_produced += 1;
+        let found = super::compare(&trailer, AUTOHOST, 70, &parse_log(FIXTURE), 0);
+        let figures: Vec<_> = found.iter().map(|d| d.figure.as_str()).collect();
+        assert_eq!(figures, ["unitsProduced", "unitCreatedLines"]);
+    }
+
+    #[test]
+    fn a_run_that_ended_in_another_statistics_period_than_the_autohost_s_sample_diverged() {
+        let mut trailer = autohost_trailer();
+        trailer.teams[0].samples[0].frame += 480;
+        let d = only(super::compare(
+            &trailer,
+            AUTOHOST,
+            70,
+            &parse_log(FIXTURE),
+            0,
+        ));
+        assert_eq!(d.figure, "samples");
+        assert_eq!((d.recorded.as_str(), d.observed.as_str()), ("4", "3"));
+
+        let reported = RecordedOutcome::FinalTotals { first_report: 1500 };
+        let d = only(super::compare(
+            &autohost_trailer(),
+            reported,
+            70,
+            &parse_log(FIXTURE),
+            0,
+        ));
+        assert_eq!(d.figure, "gameOverFrame");
+    }
+
+    #[test]
+    fn an_autohost_replay_with_a_game_over_report_has_final_totals() {
+        assert_eq!(
+            recorded_outcome(&autohost_trailer(), || Some(1510)),
+            Some(AUTOHOST)
+        );
+        assert!(AUTOHOST.has_totals());
+        // Nothing places the game over without a report.
+        assert_eq!(recorded_outcome(&autohost_trailer(), || None), None);
     }
 
     #[test]

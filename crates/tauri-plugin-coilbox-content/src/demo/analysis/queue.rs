@@ -3710,7 +3710,11 @@ pub(super) mod tests {
         data_dirs: Vec<PathBuf>,
     ) {
         let dir = tempfile::tempdir().unwrap();
-        let (analyses, tracks) = (dir.path().join("analyses"), dir.path().join("tracks"));
+        // The app's folder names, so a kept copy is laid out as it stores them.
+        let (analyses, tracks) = (
+            dir.path().join("replay-analyses"),
+            dir.path().join("replay-tracks"),
+        );
         let (scratch_root, recordings) = (dir.path().join("scratch"), dir.path().join("dumps"));
         let heard = Arc::new(Mutex::new(Vec::<QueueSnapshot>::new()));
         let listener = heard.clone();
@@ -3803,6 +3807,18 @@ pub(super) mod tests {
             info.engine_version,
             frames.len(),
         );
+        // `COILBOX_ANALYSIS_KEEP_DIR` names a profile's content folder to copy
+        // the analysis, the track and the match stats file into, as the app
+        // stores them.
+        if let Some(keep) = std::env::var_os("COILBOX_ANALYSIS_KEEP_DIR") {
+            for folder in [&analyses, &tracks, &stats_store::dir_beside(&analyses)] {
+                let to = Path::new(&keep).join(folder.file_name().unwrap());
+                std::fs::create_dir_all(&to).unwrap();
+                for name in files_in(folder) {
+                    std::fs::copy(folder.join(&name), to.join(&name)).unwrap();
+                }
+            }
+        }
     }
 
     #[cfg(unix)]
