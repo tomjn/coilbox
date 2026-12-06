@@ -370,6 +370,33 @@ A writer leaves out all three columns from a window in which no unit has a param
 
 A number is the engine's own 32 bit float, so the track has exactly what the game set. A number that is not finite is not one a reader can draw: the recorder skips one that is not a number, and `coilbox-track-thin` writes 0 for one with no end.
 
+#### Sight
+
+A track can hold which ally teams had each unit in line of sight and which had it on radar (issue #5631). It is present only when the analysis run asked the recorder for it, and no run in the app does yet. A track recorded without it has none of the three columns below, and is byte for byte what it was before the columns existed. The recorder version stays 10 either way.
+
+A status key holds every ally team that had the unit in line of sight or on radar at its frame, with two bits for each:
+
+| Bit | Value | Set when |
+| --- | --- | --- |
+| 0 | 1 | the ally team has the unit in line of sight |
+| 1 | 2 | the ally team has the unit on radar |
+
+An ally team that has neither is not held. The unit's own ally team always has both. The bits are the engine's own, read with `Spring.GetUnitLosState` on the frames the recorder samples units. The engine's bits for what an ally team saw before are not kept.
+
+The file stores only what changed, as for unit rules parameters. Each status key carries the ally teams whose bits are not what the unit's key before it in the window had. An ally team that stops seeing the unit is carried with 0. A unit's first status key in a window carries every ally team that sees it.
+
+| Id | Type | Column |
+| --- | --- | --- |
+| 52 | `u8` | for each status key, how many ally teams it carries |
+| 53 | `u8` | for each ally team carried, its number, as in the info chunk's column 173 |
+| 54 | `u8` | for each ally team carried, its bits, 0 to 3 |
+
+Columns 53 and 54 are in the order of the status keys, and the ally teams of one key are in rising order.
+
+To read who sees a unit at frame `f`, start with nobody at the unit's first status key in the window. At each key up to the last one at or before `f`, set each ally team the key carries to its bits, and take out one whose bits are 0. Sight holds until the next key, like the flags.
+
+A writer leaves out all three columns from a window in which no unit is seen by anybody. Thinning keeps a status key wherever an ally team's bits change.
+
 ### Target tracks
 
 A unit has one target track for each weapon that had a target in the window, and one for its builder work if it did any. A track that is missing means no target for the whole window. So a unit with one weapon costs one track, and a second weapon costs nothing until it has a target of its own.
@@ -1151,6 +1178,22 @@ Each run was made once, so the 2 seconds between them may be noise. The track ho
 `slowState` ran from 0 to 0.58 and changed on almost every status key while it wore off. `on_fire` and `disarmed` were only 0 or 1. `cloak_shield` was 2 while on and 0 once switched off. The 1 it takes when the Iris is asked to cloak and cannot did not come up.
 
 No real Zero-K replay could be used. Zero-K's replays are recorded by its server, which writes no team statistics, and the analysis refuses a replay without them. Zero-K also plays on engine 2026.07.04, which has no build for an Apple silicon Mac.
+
+## Measured with the sight of issue #5631
+
+These figures are from three matches recorded on 6 December 2026 on an Apple M1 Pro, each once with [sight](#sight) off and once with it on. The engine time is the whole analysis run with the recorder in it, timed once each. The load average is the 1 minute figure before each run.
+
+Neither benchmark match could be used. The 12.83 minute Splinter Faction match has no replay that plays here, so the 9.5 minute Altair Crossing match of issue #5627 stands in for it, `2026-11-27_13-09-52-305_Altair_Crossing_V4.1_2026.09.03.sdfz`. The 45.83 minute BAR match was recorded on an engine build that is not installed. A 14.63 minute BAR autohost match on All That Glitters stands in for it, `2026-11-29_22-45-33-234_All That Glitters v2.2.3_2026.09.03.sdfz`, with 16 players in 2 ally teams. Both reproduced with sight on and off. The third pair is the recorder's own 360 frame scripted match, `the_rewind_recorder_records_its_fixture_match`.
+
+| Match | Ally teams, Gaia's included | Run, off | Run, on | Track, off | Track, on |
+| --- | --- | --- | --- | --- | --- |
+| Altair Crossing, Splinter Faction 0.2.01 | 3 | 41.54 s at load 6.7 | 42.69 s at load 6.3 | 926,512 bytes | 934,228 bytes, 0.8% more |
+| All That Glitters, BAR | 3 | 154.61 s at load 5.0 | 168.91 s at load 6.5 | 8,593,412 bytes | 8,671,492 bytes, 0.9% more |
+| The scripted match, Splinter Faction 0.2.08 | 3 | 18.15 s | 16.04 s | 2,850 bytes | 2,884 bytes |
+
+The scripted pair ran at a load average of 10.8 and in the same test run, so its times say nothing about the cost. The BAR match took 14.3 seconds longer with sight on, 9.2%. Each run was made once, and the Altair Crossing runs of issue #5627 differed by up to 7.8 seconds with nothing changed, so how much of that is sight is not known. The BAR dump has 7,132,246 unit samples, and the recorder asks the engine once for each ally team on each, 21,396,738 times. It wrote 18,424 sight rows.
+
+No match with 8 or more ally teams could be recorded. The only replays here with that many are 7 Zero-K matches recorded by Zero-K's server on engine 2026.07.04, which is not installed and has no build for an Apple silicon Mac, and whose replays hold no team statistics for an analysis to check against. The recorder's cost rises with the number of ally teams, so a free for all of 8 is expected to cost more than these, by an amount not measured. The faster ways the issue names, sampling sight less often or having the synced half pass on the engine's `UnitEnteredLos` and `UnitLeftLos` call-ins, were not tried.
 
 ## Savings considered and rejected
 

@@ -63,6 +63,28 @@ pub struct StatusKey {
     /// in rising order of index. A parameter it has no number for yet is not
     /// in the list, which is not the same as one that is 0.
     pub params: Vec<UnitParam>,
+    /// Every ally team that had the unit in line of sight or on radar at this
+    /// frame, in rising order of ally team (issue #5631). Empty for a unit no
+    /// ally team could see, and for every unit of a track recorded without
+    /// sight.
+    pub sight: Vec<Sight>,
+}
+
+/// One ally team's sight of a unit on a [`StatusKey`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Sight {
+    pub ally_team: u8,
+    /// See [`sight_flag`]. Never 0: an ally team that sees nothing of the
+    /// unit is not in the list.
+    pub flags: u8,
+}
+
+/// The bits of a [`Sight`]'s flags.
+pub mod sight_flag {
+    /// The ally team has the unit in line of sight.
+    pub const LOS: u8 = 1;
+    /// The ally team has the unit on radar.
+    pub const RADAR: u8 = 2;
 }
 
 /// One unit rules parameter's number on a [`StatusKey`].

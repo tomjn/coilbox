@@ -76,6 +76,7 @@ local TEAM_ECONOMY = 14
 local TEAM_PARAMS = 15
 local GAME_PARAMS = 16
 local UNIT_PARAMS = 17
+local UNIT_SIGHT = 18
 
 function gadget:GetInfo()
 	return {
@@ -162,6 +163,7 @@ local GetUnitTransporter = Spring.GetUnitTransporter
 local GetUnitShieldState = Spring.GetUnitShieldState
 local GetUnitStockpile = Spring.GetUnitStockpile
 local GetUnitRulesParam = Spring.GetUnitRulesParam
+local GetUnitLosState = Spring.GetUnitLosState
 local GetUnitWeaponTarget = Spring.GetUnitWeaponTarget
 local GetUnitWeaponVectors = Spring.GetUnitWeaponVectors
 local GetUnitPiecePosDir = Spring.GetUnitPiecePosDir
@@ -456,6 +458,9 @@ local function remember(unitID, unitDefID, team, frame)
 		-- The unit rules parameters as last written, by their place in the
 		-- request's list.
 		params = {},
+		-- What each ally team saw of it as last written, by ally team. An
+		-- ally team that is not in here saw nothing.
+		sight = {},
 	}
 	local slot = createdCount * 18
 	created[slot + 1], created[slot + 2], created[slot + 3] = unitID, unitDefID, team
@@ -535,6 +540,31 @@ local function sampleParams(unitID, unit)
 			unitParams[unitParamCount + 1], unitParams[unitParamCount + 2] = unitID, param
 			unitParams[unitParamCount + 3] = value
 			unitParamCount = unitParamCount + 3
+		end
+	end
+end
+
+-- Whether the request asked for which ally teams see each unit (issue #5631),
+-- and the ally teams of the match.
+local sightOn = false
+local allyTeams = {}
+local sightRows, sightRowCount = {}, 0
+
+-- Each ally team whose sight of the unit is not what was last written for it:
+-- 1 for line of sight, 2 for radar, both or neither. The engine's own number
+-- for an ally team also says whether the unit was ever seen, which is left
+-- out. Ally teams that see nothing are not written until they first see it.
+local function sampleSight(unitID, unit)
+	local held = unit.sight
+	for index = 1, #allyTeams do
+		local allyTeam = allyTeams[index]
+		local state = GetUnitLosState(unitID, allyTeam, true)
+		state = type(state) == "number" and state % 4 or 0
+		if (held[allyTeam] or 0) ~= state then
+			held[allyTeam] = state
+			sightRows[sightRowCount + 1], sightRows[sightRowCount + 2] = unitID, allyTeam
+			sightRows[sightRowCount + 3] = state
+			sightRowCount = sightRowCount + 3
 		end
 	end
 end
@@ -765,6 +795,9 @@ local function sampleUnits(all)
 				if unitParamNames[1] then
 					sampleParams(unitID, unit)
 				end
+				if sightOn then
+					sampleSight(unitID, unit)
+				end
 				local team = GetUnitTeam(unitID)
 				if team and team ~= unit.team then
 					unit.team = team
@@ -793,6 +826,8 @@ local function sampleUnits(all)
 	section(BUILD_QUEUES, queues, queueCount)
 	section(PIECE_POSES, poses, poseCount)
 	section(UNIT_PARAMS, unitParams, unitParamCount)
+	section(UNIT_SIGHT, sightRows, sightRowCount)
+	sightRowCount = 0
 	targetCount, workCount, queueCount, poseCount, unitParamCount = 0, 0, 0, 0, 0
 end
 
@@ -1402,6 +1437,7 @@ local function header()
 		.. ',"teamParams":' .. quoted(teamParamNames)
 		.. ',"gameParams":' .. quoted(gameParamNames)
 		.. ',"unitParams":' .. quoted(unitParamNames)
+		.. (sightOn and ',"sight":true' or "")
 		.. "}"
 end
 
@@ -1431,6 +1467,11 @@ function gadget:Initialize()
 	teamParamNames = paramNames(request.teamParams)
 	gameParamNames = paramNames(request.gameParams)
 	unitParamNames = paramNames(request.unitParams)
+	if request.sight == true then
+		sightOn = true
+		allyTeams = Spring.GetAllyTeamList() or {}
+		table.sort(allyTeams)
+	end
 
 	local opened, reason = io.open(DUMP_FILE, "wb")
 	if not opened then

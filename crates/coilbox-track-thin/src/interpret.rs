@@ -10,8 +10,8 @@ use crate::dump::{BuilderWork, DumpHeader, Frame, PieceTree, UnitPose, WeaponTar
 use crate::error::{Result, ThinError};
 use crate::pose::{self, ModelSample, PieceSample};
 use coilbox_track::{
-    quaternion_from_front_up, value_code, Feature, Info, PosedPieces, Quantiser, Team, TerrainRow,
-    UnitParam, UnitType, NO_TEAM, UNIT_TYPE_NUMBERS,
+    quaternion_from_front_up, value_code, Feature, Info, PosedPieces, Quantiser, Sight, Team,
+    TerrainRow, UnitParam, UnitType, NO_TEAM, UNIT_TYPE_NUMBERS,
 };
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -32,6 +32,8 @@ pub(crate) struct UnitPoint {
     /// The unit rules parameters it has a number for, in rising order of
     /// index.
     pub params: Vec<UnitParam>,
+    /// The ally teams that see it, in rising order of ally team.
+    pub sight: Vec<Sight>,
 }
 
 #[derive(Debug, Clone)]
@@ -190,6 +192,9 @@ struct LiveUnit {
     /// Its unit rules parameters as the dump last gave them, in rising order
     /// of index. One it has had no row for is not set.
     params: Vec<UnitParam>,
+    /// The ally teams that see it as the dump last gave them, in rising
+    /// order of ally team.
+    sight: Vec<Sight>,
 }
 
 struct LiveProjectile {
@@ -280,7 +285,7 @@ fn fraction(value: f64) -> f64 {
     }
 }
 
-fn point(frame: u32, pose: &UnitPose, params: &[UnitParam]) -> UnitPoint {
+fn point(frame: u32, pose: &UnitPose, params: &[UnitParam], sight: &[Sight]) -> UnitPoint {
     UnitPoint {
         frame,
         position: f3(pose.position),
@@ -295,6 +300,7 @@ fn point(frame: u32, pose: &UnitPose, params: &[UnitParam]) -> UnitPoint {
         flags: pose.flags as u8,
         stockpile: pose.stockpile as u16,
         params: params.to_vec(),
+        sight: sight.to_vec(),
     }
 }
 
@@ -486,7 +492,7 @@ impl Interpreter {
         let last = frame.saturating_sub(1).max(unit.first_frame);
         if let Some(pose) = pose {
             if unit.last.frame < last {
-                sink.unit_point(unit.serial, &point(last, pose, &unit.params))?;
+                sink.unit_point(unit.serial, &point(last, pose, &unit.params, &unit.sight))?;
             }
         }
         self.projectile_targets -= unit.targets.iter().filter(|(_, t)| t.kind == 4).count();
@@ -660,7 +666,7 @@ impl Interpreter {
                 frame,
                 radius,
             })?;
-            let at = point(frame, &row.pose, &[]);
+            let at = point(frame, &row.pose, &[], &[]);
             // A unit that is also sampled in this block gets its point from
             // the sample, which was read later.
             if !sampled.contains(&row.unit) {
@@ -677,6 +683,7 @@ impl Interpreter {
                     last: at,
                     targets: Vec::new(),
                     params: Vec::new(),
+                    sight: Vec::new(),
                 },
             );
         }
@@ -970,11 +977,39 @@ impl Interpreter {
             }
         }
 
+        // Which ally teams see a unit, before its sample on this frame, read
+        // the same way: a row holds until the next one for that ally team.
+        for row in &block.sight {
+            let (Ok(ally_team), Ok(flags @ 0..=3)) =
+                (u8::try_from(row.ally_team), u8::try_from(row.flags))
+            else {
+                return Err(ThinError::Dump(format!(
+                    "frame {frame} has ally team {} with sight flags {}, and a track holds ally teams to 255 and flags to 3",
+                    row.ally_team, row.flags
+                )));
+            };
+            let Some(unit) = self.units.get_mut(&row.unit) else {
+                continue;
+            };
+            let s = Sight { ally_team, flags };
+            match (
+                unit.sight.binary_search_by_key(&ally_team, |n| n.ally_team),
+                flags,
+            ) {
+                (Ok(at), 0) => {
+                    unit.sight.remove(at);
+                }
+                (Ok(at), _) => unit.sight[at] = s,
+                (Err(_), 0) => {}
+                (Err(at), _) => unit.sight.insert(at, s),
+            }
+        }
+
         for row in &block.samples {
             let Some(unit) = self.units.get_mut(&row.unit) else {
                 continue;
             };
-            unit.last = point(frame, &row.pose, &unit.params);
+            unit.last = point(frame, &row.pose, &unit.params, &unit.sight);
             sink.unit_point(unit.serial, &unit.last)?;
         }
 

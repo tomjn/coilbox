@@ -15,7 +15,8 @@ use crate::pose::{self, PieceSample};
 use crate::thin::{Curve, Rules};
 use coilbox_track::{
     pose_at, projectile_at, status_at, transform_at, value_allowance, value_at, value_code,
-    PoseKey, ProjectileKey, Quantiser, StatusKey, TransformKey, UnitParam, ValueKey, FRACTION_FULL,
+    PoseKey, ProjectileKey, Quantiser, Sight, StatusKey, TransformKey, UnitParam, ValueKey,
+    FRACTION_FULL,
 };
 
 fn distance(a: [f64; 3], b: [f64; 3]) -> f64 {
@@ -85,7 +86,8 @@ impl Curve for TransformCurve {
 }
 
 /// A unit's health, build progress and shield charge as fractions from 0 to
-/// 1, its flags and stockpile, and its unit rules parameters.
+/// 1, its flags and stockpile, its unit rules parameters, and the ally teams
+/// that see it.
 #[derive(Debug, Clone)]
 pub(crate) struct StatusSample {
     pub frame: u32,
@@ -95,6 +97,7 @@ pub(crate) struct StatusSample {
     pub flags: u8,
     pub stockpile: u16,
     pub params: Vec<UnitParam>,
+    pub sight: Vec<Sight>,
 }
 
 /// The furthest a dropped health, build progress or shield charge sample may
@@ -128,15 +131,22 @@ impl Curve for StatusCurve {
             shield: q.fraction(s.shield),
             stockpile: s.stockpile,
             params: s.params.clone(),
+            sight: s.sight.clone(),
         })
     }
 
-    /// The largest of the three fractions' errors. Flags, a stockpile and the
-    /// unit rules parameters are not on a scale, so a sample whose flags,
-    /// stockpile or parameters the track gets wrong is infinitely far from it.
+    /// The largest of the three fractions' errors. Flags, a stockpile, the
+    /// unit rules parameters and sight are not on a scale, so a sample whose
+    /// flags, stockpile, parameters or sight the track gets wrong is infinitely
+    /// far from it.
     fn error(&self, _: &Quantiser, keys: &[StatusKey], s: &StatusSample) -> f64 {
         match status_at(keys, s.frame) {
-            Some(t) if t.flags == s.flags && t.stockpile == s.stockpile && t.params == s.params => {
+            Some(t)
+                if t.flags == s.flags
+                    && t.stockpile == s.stockpile
+                    && t.params == s.params
+                    && t.sight == s.sight =>
+            {
                 (t.health - s.health)
                     .abs()
                     .max((t.build - s.build).abs())

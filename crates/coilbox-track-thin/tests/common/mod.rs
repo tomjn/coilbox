@@ -35,6 +35,8 @@ pub struct FrameSpec {
     pub game_params: Vec<[f32; 2]>,
     /// A unit, a unit parameter's number from 1, and its value.
     pub unit_params: Vec<[f32; 3]>,
+    /// A unit, an ally team and its sight flags (issue #5631).
+    pub sight: Vec<[f32; 3]>,
 }
 
 fn section(out: &mut Vec<f32>, code: u32, numbers: Vec<f32>) {
@@ -62,6 +64,7 @@ pub fn frame_payload(frame: u32, f: &FrameSpec) -> Vec<u8> {
     section(&mut n, 7, f.queues.iter().flatten().copied().collect());
     section(&mut n, 8, flat(&f.poses));
     section(&mut n, 17, flat(&f.unit_params));
+    section(&mut n, 18, flat(&f.sight));
     section(&mut n, 2, flat(&f.destroyed));
     section(&mut n, 3, flat(&f.given));
     section(&mut n, 9, flat(&f.features_created));
@@ -258,6 +261,14 @@ impl Scene {
         self.frame(frame)
             .unit_params
             .push([unit as f32, param as f32, value]);
+    }
+
+    /// What ally team `ally_team` sees of unit `unit` from block `frame` on,
+    /// which is a sample frame as the recorder writes it.
+    pub fn sight(&mut self, frame: u32, unit: u32, ally_team: u32, flags: u32) {
+        self.frame(frame)
+            .sight
+            .push([unit as f32, ally_team as f32, flags as f32]);
     }
 
     /// What team `team` holds from block `frame` on.

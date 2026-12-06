@@ -49,6 +49,7 @@ local NAMES = {
 	[dump.TEAM_PARAMS] = "team parameter rows",
 	[dump.GAME_PARAMS] = "game parameter rows",
 	[dump.UNIT_PARAMS] = "unit parameter rows",
+	[dump.UNIT_SIGHT] = "unit sight rows",
 }
 
 local header, ending
@@ -161,12 +162,13 @@ line("ended", ending and (ending.reason .. " at frame " .. ending.frame) or "no 
 line("winners", ending and table.concat(ending.winners, " ") or "")
 line("cut short inside a block", tostring(truncated))
 line("piece trees", trees)
-for code = 1, 17 do
+for code = 1, 18 do
 	line(NAMES[code], rows[code] or 0)
 end
 line("team parameters asked for", header and table.concat(header.teamParams or {}, " ") or "")
 line("game parameters asked for", header and table.concat(header.gameParams or {}, " ") or "")
 line("unit parameters asked for", header and table.concat(header.unitParams or {}, " ") or "")
+line("sight asked for", tostring(header and header.sight == true or false))
 line("build queue items", queueItems)
 local teams = {}
 for team in pairs(createdByTeam) do

@@ -11,7 +11,7 @@ Coilbox's replay analysis generates a game that depends on the game a replay was
 A run that records adds two files to the generated game:
 
 - `luarules/gadgets/coilbox_rewind_recorder.lua`, the gadget in this folder
-- `luarules/configs/coilbox_rewind_request.lua`, a Lua table holding `lastFrame`, the last frame in the replay's stream, `teamParams` and `gameParams`, the names of the team and game rules parameters to record (see [Team resources](#team-resources)), and `unitParams`, the names of the unit rules parameters to record (see [Unit rules parameters](#unit-rules-parameters))
+- `luarules/configs/coilbox_rewind_request.lua`, a Lua table holding `lastFrame`, the last frame in the replay's stream, `teamParams` and `gameParams`, the names of the team and game rules parameters to record (see [Team resources](#team-resources)), `unitParams`, the names of the unit rules parameters to record (see [Unit rules parameters](#unit-rules-parameters)), and `sight = true` when the run asks for which ally teams see each unit (see [Sight](#sight))
 
 The recorder writes `coilbox-rewind.dump` in the engine's write directory, which is the only place the engine lets Lua open a file. When the engine exits, coilbox moves the file to the path the request gave, whether or not the run reproduced the match. `AnalysisRun.recording` says what became of it.
 
@@ -107,6 +107,7 @@ One JSON object.
 | `teamParams` | the names of the team rules parameters the request asked for, in the request's order. A parameter number in a frame block is a place in this list, counting from 1 |
 | `gameParams` | the same for game rules parameters |
 | `unitParams` | the same for unit rules parameters (issue #5628). A dump made before it has none |
+| `sight` | `true` when the request asked for [sight](#sight). Left out otherwise |
 
 A team object has `team`, `allyTeam`, `side`, `leader` (the leading player's name) and `color` (red, green and blue from 0 to 255). An AI team also has `ai`, the AI's name. The Gaia team also has `gaia: true`.
 
@@ -176,6 +177,7 @@ A section is left out when it has nothing in it. A code appears at most once in 
 | 15 | team rules parameters | 3 | team, parameter number from 1, value |
 | 16 | game rules parameters | 2 | parameter number from 1, value |
 | 17 | unit rules parameters | 3 | unit id, parameter number from 1, value |
+| 18 | sight | 3 | unit id, ally team, flags: 1 in line of sight, 2 on radar, 3 both, 0 neither |
 
 A pose is 15 numbers: position x, y, z, front direction x, y, z, up direction x, y, z, health, maximum health, build progress from 0 to 1, flags, shield charge and stockpile.
 
@@ -320,6 +322,14 @@ A gadget reads every team's parameters whatever their access level, the unsynced
 A game can keep numbers for each unit as unit rules parameters, such as how slowed a unit is. The request names the ones to keep, from `unitParams` in the game's playback adapter (issue #5628). The recorder reads each one for every unit it samples, on the frames it samples units, and writes a row in section 17 when the number is not the one last written for that unit. A unit starts with nothing written, so its first number is always a row, even when it is 0.
 
 As for a team, only a number is written. A parameter that holds text or a boolean, or that is taken away, has no row, and a reader holds the last row of that unit. A parameter the unit never had has no row at all. The section adds no numbers to a dump row of any other section, and a reader that does not know section 17 skips it by its count, so the dump's version is still 3.
+
+### Sight
+
+A run can ask which ally teams can see each unit (issue #5631). It is off unless the request has `sight = true`. With it off, nothing is read and the dump is what it was before.
+
+With it on, the recorder asks the engine for every unit it samples against every ally team of the match, on the frames it samples units. It uses `Spring.GetUnitLosState` with its third argument `true`, which gives a number. Bit 0 of it is line of sight and bit 1 is radar. The engine's other bits say whether the unit was ever seen, and are left out. The recorder writes a row in section 18 when an ally team's two bits are not the ones last written for that unit. A unit starts as seen by nobody, so an ally team that never sees it has no row, and one that stops seeing it has a row of 0. The unit's own ally team always sees it, so it has a row too.
+
+The section adds no numbers to a row of any other section, and a reader that does not know section 18 skips it by its count, so the dump's version is still 3.
 
 ## What was measured
 

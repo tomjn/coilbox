@@ -162,6 +162,8 @@ impl Window {
         let (mut shield, mut stockpile) = (Vec::new(), Vec::new());
         let (mut param_count, mut param_index, mut param_value) =
             (Vec::new(), Vec::new(), Vec::new());
+        let (mut sight_count, mut sight_ally, mut sight_flags) =
+            (Vec::new(), Vec::new(), Vec::new());
         let mut track_weapon = Vec::new();
         let mut track_keys = Vec::new();
         let mut target_time = Vec::new();
@@ -244,6 +246,7 @@ impl Window {
             )?;
             let (mut h, mut b, mut sh) = (0u16, 0u16, 0u16);
             let mut params: &[UnitParam] = &[];
+            let mut sight: &[Sight] = &[];
             for k in &u.status {
                 health.push(wrap(&mut h, k.health));
                 build.push(wrap(&mut b, k.build_progress));
@@ -262,6 +265,22 @@ impl Window {
                 }
                 param_count.push(carried);
                 params = &k.params;
+                let changed = sight_changes(sight, &k.sight);
+                sight_count.push(u8::try_from(changed.len()).map_err(|_| {
+                    TrackError::OutOfRange {
+                        what: format!(
+                            "the ally teams whose sight of {what} changes at frame {}",
+                            k.frame
+                        ),
+                        value: changed.len() as i64,
+                        limit: u8::MAX as i64,
+                    }
+                })?);
+                for s in changed {
+                    sight_ally.push(s.ally_team);
+                    sight_flags.push(s.flags);
+                }
+                sight = &k.sight;
             }
 
             for t in &u.targets {
@@ -392,6 +411,11 @@ impl Window {
             c.set_u8(49, param_count);
             c.set_u8(50, param_index);
             c.set_f32_bits(51, param_value);
+        }
+        if !sight_ally.is_empty() {
+            c.set_u8(52, sight_count);
+            c.set_u8(53, sight_ally);
+            c.set_u8(54, sight_flags);
         }
         c.set_u8(40, track_weapon);
         c.set_u16(41, track_keys);
@@ -797,6 +821,27 @@ fn decode_transform(
     wide.iter().try_for_each(Wide::finished)
 }
 
+/// The ally teams whose sight of a unit is not as the key before had it, in
+/// rising order of ally team. One that no longer sees the unit has flags 0.
+fn sight_changes(before: &[Sight], now: &[Sight]) -> Vec<Sight> {
+    let mut changed: Vec<Sight> = now
+        .iter()
+        .filter(|s| !before.contains(s))
+        .copied()
+        .collect();
+    for gone in before
+        .iter()
+        .filter(|b| !now.iter().any(|s| s.ally_team == b.ally_team))
+    {
+        changed.push(Sight {
+            ally_team: gone.ally_team,
+            flags: 0,
+        });
+    }
+    changed.sort_by_key(|s| s.ally_team);
+    changed
+}
+
 fn decode_status(c: &Chunk, units: &mut [WindowUnit], counts: &[usize], start: u32) -> Result<()> {
     let total: usize = counts.iter().sum();
     let times = exactly(c.u16s(32)?, total, 32)?;
@@ -810,12 +855,18 @@ fn decode_status(c: &Chunk, units: &mut [WindowUnit], counts: &[usize], start: u
     let param_index = exactly(c.u8s(50)?, entries, 50)?;
     let param_value = exactly(c.f32_bits(51)?, entries, 51)?;
     let mut entry = 0;
+    let sight_count = or_zero(c.u8s(52)?, total, 52)?;
+    let sight_entries: usize = sight_count.iter().map(|n| *n as usize).sum();
+    let sight_ally = exactly(c.u8s(53)?, sight_entries, 53)?;
+    let sight_flags = exactly(c.u8s(54)?, sight_entries, 54)?;
+    let mut sight_entry = 0;
     let mut pos = 0;
     for (u, k) in units.iter_mut().zip(counts) {
         let what = format!("the status keys of unit {}", u.unit.serial);
         let at = frames(&times[pos..pos + k], start, &what)?;
         let (mut h, mut b, mut sh) = (0u16, 0u16, 0u16);
         let mut params: Vec<UnitParam> = Vec::new();
+        let mut sight: Vec<Sight> = Vec::new();
         for i in 0..*k {
             h = h.wrapping_add(health[pos + i]);
             b = b.wrapping_add(build[pos + i]);
@@ -831,6 +882,24 @@ fn decode_status(c: &Chunk, units: &mut [WindowUnit], counts: &[usize], start: u
                     Err(at) => params.insert(at, p),
                 }
             }
+            for _ in 0..sight_count[pos + i] {
+                let s = Sight {
+                    ally_team: sight_ally[sight_entry],
+                    flags: sight_flags[sight_entry],
+                };
+                sight_entry += 1;
+                match (
+                    sight.binary_search_by_key(&s.ally_team, |n| n.ally_team),
+                    s.flags,
+                ) {
+                    (Ok(at), 0) => {
+                        sight.remove(at);
+                    }
+                    (Ok(at), _) => sight[at] = s,
+                    (Err(_), 0) => {}
+                    (Err(at), _) => sight.insert(at, s),
+                }
+            }
             u.unit.status.push(StatusKey {
                 frame: at[i],
                 health: h,
@@ -839,6 +908,7 @@ fn decode_status(c: &Chunk, units: &mut [WindowUnit], counts: &[usize], start: u
                 shield: sh,
                 stockpile: stockpile[pos + i],
                 params: params.clone(),
+                sight: sight.clone(),
             });
         }
         pos += k;
@@ -1102,6 +1172,8 @@ pub struct UnitState {
     /// The unit rules parameters it has a number for, by their index in
     /// [`crate::Info::unit_params`].
     pub params: Vec<UnitParam>,
+    /// The ally teams that see it, as [`StatusKey::sight`].
+    pub sight: Vec<Sight>,
     /// A weapon with no track has no target.
     pub targets: Vec<TargetState>,
     /// A piece with no track is at rest.
@@ -1208,6 +1280,7 @@ impl Window {
                 shield: status.shield,
                 stockpile: status.stockpile,
                 params: status.params,
+                sight: status.sight,
                 targets,
                 poses,
                 queue,

@@ -177,6 +177,7 @@ impl Engine for HeadlessEngine {
                 scratch_root: self.scratch_root.clone(),
                 timeout: run_timeout(job.match_seconds),
                 record: Some(record_to.to_path_buf()),
+                record_sight: false,
             },
             control,
             on_poll,
@@ -203,6 +204,7 @@ impl Engine for HeadlessEngine {
                 // says a shorter one is safe.
                 timeout: run_timeout(job.match_seconds),
                 record: None,
+                record_sight: false,
             },
             control,
             on_poll,

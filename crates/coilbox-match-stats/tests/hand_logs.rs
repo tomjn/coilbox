@@ -121,6 +121,7 @@ fn track_of(
                     shield: 0,
                     stockpile: 0,
                     params: Vec::new(),
+                    sight: Vec::new(),
                 })
                 .collect(),
             targets: vec![],

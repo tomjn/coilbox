@@ -66,6 +66,10 @@ pub struct DumpHeader {
     /// before issue #5628 has none.
     #[serde(default)]
     pub unit_params: Vec<String>,
+    /// Whether the recorder was asked to record which ally teams see each
+    /// unit (issue #5631). A dump made without it has no sight rows.
+    #[serde(default)]
+    pub sight: bool,
 }
 
 /// One entry of the header's `unitTypes`. A flag that is false and a number
@@ -295,6 +299,15 @@ pub struct UnitParamRow {
     pub value: f32,
 }
 
+/// An ally team whose sight of a unit changed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SightRow {
+    pub unit: u32,
+    pub ally_team: u32,
+    /// Bit 0: in line of sight. Bit 1: on radar. 0 when it sees nothing.
+    pub flags: u32,
+}
+
 /// One frame block, cut into its sections.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Frame {
@@ -316,6 +329,7 @@ pub struct Frame {
     /// Team rules parameters, then game rules parameters.
     pub params: Vec<ParamRow>,
     pub unit_params: Vec<UnitParamRow>,
+    pub sight: Vec<SightRow>,
 }
 
 #[derive(Debug, Clone)]
@@ -604,6 +618,15 @@ impl Frame {
                             unit: id(r[0], "a unit id", frame)?,
                             param: id(r[1], "a unit parameter's number", frame)?,
                             value: r[2],
+                        });
+                    }
+                }
+                18 => {
+                    for r in rows(v, 3, code, frame)? {
+                        out.sight.push(SightRow {
+                            unit: id(r[0], "a unit id", frame)?,
+                            ally_team: id(r[1], "an ally team", frame)?,
+                            flags: id(r[2], "sight flags", frame)?,
                         });
                     }
                 }

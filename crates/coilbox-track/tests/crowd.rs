@@ -281,6 +281,7 @@ fn a_crowd_of_real_definitions_is_written() {
                 shield: 0,
                 stockpile: 0,
                 params: Vec::new(),
+                sight: Vec::new(),
             }],
             targets,
             poses,

@@ -13,7 +13,7 @@ use super::super::fixture_match::{self, root, FixtureGame, Played, Setup};
 use super::queue::tests::recorded_through_the_queue;
 use super::real_engine::{reproduce, Reproduce};
 use super::*;
-use coilbox_track::{status_flag, TrackReader};
+use coilbox_track::{sight_flag, status_flag, TrackReader};
 use coilbox_track_thin::{thin_dump, ThinOptions};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -50,6 +50,7 @@ fn analyse(
     played: &Played,
     setup: &Setup,
     record: Option<PathBuf>,
+    record_sight: bool,
     keep: Option<PathBuf>,
 ) -> AnalysisRun {
     reproduce(&Reproduce {
@@ -60,6 +61,7 @@ fn analyse(
         substitute: None,
         substitute_reads: false,
         record,
+        record_sight,
         keep,
     })
 }
@@ -227,10 +229,20 @@ fn the_rewind_recorder_records_its_fixture_match() {
 
     let work = played.dir.path();
     let dump = work.join("fixture.dump");
-    let run = analyse(&played, &setup, Some(dump.clone()), None);
+    let started = std::time::Instant::now();
+    let run = analyse(&played, &setup, Some(dump.clone()), false, None);
+    eprintln!(
+        "the analysis run without sight took {:.2} s, dump {} bytes",
+        started.elapsed().as_secs_f64(),
+        std::fs::metadata(&dump).unwrap().len()
+    );
     let track = work.join("fixture.track");
     let options = ThinOptions::default();
     let report = thin_dump(&dump, &track, &options).expect("the dump thins");
+    eprintln!(
+        "track without sight {} bytes",
+        std::fs::metadata(&track).unwrap().len()
+    );
     if let Some(keep) = var("COILBOX_REWIND_KEEP_TRACK") {
         std::fs::copy(&track, &keep).expect("the track copies");
         eprintln!("track kept at {keep}");
@@ -286,8 +298,28 @@ fn the_rewind_recorder_records_its_fixture_match() {
                         line("unit parameter rows"),
                         KNOWN_UNIT_PARAM_VALUES.len(),
                     ),
+                    claim("sight asked for", line("sight asked for"), false),
+                    claim("unit sight rows", line("unit sight rows"), 0),
                 ]);
             }),
+        ),
+        (
+            "the track is the one recorded before sight could be",
+            Box::new(|| {
+                // Recorded with this test at 190d4c0bb, before issue #5631.
+                // A change that means to change the track records it again
+                // with COILBOX_REWIND_KEEP_TRACK.
+                let before = std::fs::read(headless.join("fixture_match.cbtrack")).unwrap();
+                let now = std::fs::read(&track).unwrap();
+                claims(&[
+                    claim("bytes in the track", now.len(), before.len()),
+                    claim("the track is the same", now == before, true),
+                ]);
+            }),
+        ),
+        (
+            "recording it again with sight",
+            Box::new(|| sight_is_recorded(&played, &setup, work)),
         ),
         (
             "reading the track back",
@@ -595,6 +627,153 @@ fn the_rewind_recorder_records_its_fixture_match() {
     ]);
 }
 
+/// The frames at which sight is checked, from the first after the fixture's
+/// units exist to the end. The recorder samples on every third frame.
+const SIGHT_FRAMES: std::ops::RangeInclusive<u32> = 15..=KNOWN_LAST_FRAME;
+/// A unit is clearly in an enemy's sight when it is within this part of an
+/// enemy unit's sight radius, and clearly out of it when it is further than
+/// the radius and this many elmos from every enemy unit. The engine's line of
+/// sight is kept on a grid of 16 elmo squares on Splinter Faction, the
+/// `losMipLevel` 1 in its `gamedata/modrules.lua`, and updated now and then,
+/// so a unit near the edge of a radius can be either.
+const CLEARLY_IN: f64 = 0.8;
+const CLEARLY_OUT: f64 = 64.0;
+
+/// Records the fixture's replay again with the recorder asked for sight
+/// (issue #5631), and checks the track against the units' positions and the
+/// sight radius of each unit type, which the track has from the engine's own
+/// definitions.
+///
+/// A unit is out of an enemy's sight when it is further than every enemy's
+/// sight radius, or when it is cloaked, which the engine checks before any
+/// radius (`CLosHandler::InLos` in `rts/Sim/Misc/LosHandler.cpp`). Every
+/// fixture unit is within the 800 elmo sight radius Splinter Faction gives
+/// `fedak`, so the second unit's cloak is what puts it out of sight. An
+/// aircraft is seen by a sight radius of its own, and is not checked. Nor is
+/// a carried unit, which the engine said ally team 0 did not see at frame 285
+/// while its own carrier stood beside it. Why was not looked into.
+fn sight_is_recorded(played: &Played, setup: &Setup, work: &Path) {
+    let dump = work.join("sight.dump");
+    let started = std::time::Instant::now();
+    analyse(played, setup, Some(dump.clone()), true, None);
+    eprintln!(
+        "the analysis run with sight took {:.2} s, dump {} bytes",
+        started.elapsed().as_secs_f64(),
+        std::fs::metadata(&dump).unwrap().len()
+    );
+    let track = work.join("sight.track");
+    thin_dump(&dump, &track, &ThinOptions::default()).expect("the dump thins");
+    eprintln!(
+        "track with sight {} bytes",
+        std::fs::metadata(&track).unwrap().len()
+    );
+    if let Some(keep) = var("COILBOX_REWIND_KEEP_SIGHT_TRACK") {
+        std::fs::copy(&track, &keep).expect("the track copies");
+        eprintln!("track with sight kept at {keep}");
+    }
+    let summary = dump_summary(&dump);
+    let line = |name: &str| summary.get(name).cloned().unwrap_or_default();
+    eprintln!("unit sight rows in the dump: {}", line("unit sight rows"));
+
+    let mut reader = TrackReader::open(std::io::BufReader::new(
+        std::fs::File::open(&track).unwrap(),
+    ))
+    .unwrap();
+    let info = reader.info().unwrap();
+    let ally = |team: u8| {
+        info.teams
+            .iter()
+            .find(|t| t.id == team)
+            .map(|t| t.ally_team)
+    };
+    let (mut clearly_in, mut seen, mut clearly_out, mut unseen) = (0, 0, 0, 0);
+    let mut radar = 0;
+    // The units cloaked at the frame before, so that one whose cloak has just
+    // changed, and whose sight the engine works out a frame later, is not
+    // checked.
+    let mut was_cloaked = BTreeSet::new();
+    for frame in SIGHT_FRAMES.step_by(15) {
+        let units = reader.sample(frame).unwrap().units;
+        let cloaked_now: BTreeSet<u32> = units
+            .iter()
+            .filter(|u| u.flags & status_flag::CLOAKED != 0)
+            .map(|u| u.serial)
+            .collect();
+        for target in &units {
+            let ty = &info.unit_types[usize::from(target.unit_def)];
+            if ty.flies || target.flags & status_flag::CARRIED != 0 {
+                continue;
+            }
+            let cloaked = cloaked_now.contains(&target.serial);
+            if cloaked != was_cloaked.contains(&target.serial) {
+                continue;
+            }
+            let enemies: BTreeSet<u8> = units
+                .iter()
+                .filter_map(|u| ally(u.team))
+                .filter(|a| Some(*a) != ally(target.team))
+                .collect();
+            for enemy in enemies {
+                let gaps: Vec<(f64, f64)> = units
+                    .iter()
+                    .filter(|u| ally(u.team) == Some(enemy))
+                    .map(|u| {
+                        let dx = u.position[0] - target.position[0];
+                        let dz = u.position[2] - target.position[2];
+                        let radius = info.unit_types[usize::from(u.unit_def)].sight_distance;
+                        (dx.hypot(dz), f64::from(radius))
+                    })
+                    .collect();
+                let flags = target
+                    .sight
+                    .iter()
+                    .find(|s| s.ally_team == enemy)
+                    .map_or(0, |s| s.flags);
+                radar += usize::from(flags & sight_flag::RADAR != 0);
+                let in_los = flags & sight_flag::LOS != 0;
+                if !cloaked && gaps.iter().any(|(gap, radius)| *gap < radius * CLEARLY_IN) {
+                    clearly_in += 1;
+                    seen += usize::from(in_los);
+                    if !in_los {
+                        eprintln!(
+                            "  frame {frame}: serial {} is in sight of ally team {enemy} and recorded as unseen",
+                            target.serial
+                        );
+                    }
+                } else if cloaked || gaps.iter().all(|(gap, radius)| *gap > radius + CLEARLY_OUT) {
+                    clearly_out += 1;
+                    unseen += usize::from(!in_los);
+                    if in_los {
+                        eprintln!(
+                            "  frame {frame}: serial {} is out of sight of ally team {enemy} and recorded as seen",
+                            target.serial
+                        );
+                    }
+                }
+            }
+        }
+        was_cloaked = cloaked_now;
+    }
+    eprintln!(
+        "  {clearly_in} times a unit was clearly in an enemy's sight, {clearly_out} times clearly out of it, {radar} times on an enemy's radar"
+    );
+    claims(&[
+        claim("sight asked for", line("sight asked for"), true),
+        claim(
+            "a unit is clearly in an enemy's sight at some frame",
+            clearly_in > 0,
+            true,
+        ),
+        claim("each time, the track has it seen", seen, clearly_in),
+        claim(
+            "a unit is clearly out of an enemy's sight at some frame",
+            clearly_out > 0,
+            true,
+        ),
+        claim("each time, the track has it unseen", unseen, clearly_out),
+    ]);
+}
+
 /// The lines `dump_summary.lua` prints for a dump, by name.
 fn dump_summary(dump: &Path) -> BTreeMap<String, String> {
     let out = Command::new("luajit")
@@ -759,7 +938,7 @@ fn the_replay_logger_follows_its_fixtures_in_the_engine() {
                     played.log
                 );
                 let keep = played.dir.path().join("keep");
-                analyse(&played, setup, None, Some(keep.clone()));
+                analyse(&played, setup, None, false, Some(keep.clone()));
                 let status = Command::new("luajit")
                     .arg(fixtures.join("check_fixture.lua"))
                     .arg(run.fixture)
@@ -985,6 +1164,7 @@ fn the_zero_k_adapter_records_its_fixture_match_s_unit_states() {
                 scratch_root: scratch.path().to_path_buf(),
                 timeout: Duration::from_secs(600),
                 record: Some(dump.clone()),
+                record_sight: false,
             },
             &launch::RunControl::default(),
             &|_| {},
