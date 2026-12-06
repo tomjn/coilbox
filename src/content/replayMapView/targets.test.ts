@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import fixture from "../fixtures/replay-track-window.json";
 import { forEachTargetIn, type TargetMark } from "../replayTrack/targets";
 import { TARGET_KIND, type TrackWindow } from "../replayTrack/trackWindow";
+import { storedLines } from "../unitMapTargets";
 import { type MapViewport, paintScene, type TeamStyle } from "./paint";
 import { collectScene, createMapScene, type MapScene } from "./scene";
 import { NO_LINES, paintTargets, type TargetLines } from "./targets";
@@ -218,5 +219,13 @@ describe("forEachTargetIn", () => {
 
   it("has no target before a weapon's first key", () => {
     expect(visits(5)).toEqual([]);
+  });
+});
+
+describe("the Targets and Builder work switches", () => {
+  it("start off when nothing is stored, and stay as chosen after", () => {
+    expect(storedLines(null)).toBe(false);
+    expect(storedLines("off")).toBe(false);
+    expect(storedLines("on")).toBe(true);
   });
 });
