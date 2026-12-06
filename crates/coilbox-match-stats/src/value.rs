@@ -69,7 +69,7 @@ pub(crate) fn production<R: Read + Seek>(
                 if frame < unit.first_frame || frame > unit.last_frame {
                     continue;
                 }
-                let Some((_, progress, _)) = status_at(&unit.status, frame) else {
+                let Some(progress) = status_at(&unit.status, frame).map(|s| s.build) else {
                     continue;
                 };
                 if progress >= 1.0 {

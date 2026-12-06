@@ -183,7 +183,9 @@ impl Sink for Thinner {
                 frame: point.frame,
                 health: point.health,
                 build: point.build,
+                shield: point.shield,
                 flags: point.flags,
+                stockpile: point.stockpile,
             },
             &mut b.unit.status,
         )?;

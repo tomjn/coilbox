@@ -63,9 +63,8 @@ pub(crate) fn progress<R: Read + Seek>(
                 if found[i].is_some_and(|last| last >= unit.last_frame) {
                     continue;
                 }
-                if let Some((_, progress, _)) = status_at(&unit.status, frame.min(unit.last_frame))
-                {
-                    out[i] = progress.clamp(0.0, 1.0);
+                if let Some(status) = status_at(&unit.status, frame.min(unit.last_frame)) {
+                    out[i] = status.build.clamp(0.0, 1.0);
                     found[i] = Some(unit.last_frame);
                 }
             }

@@ -284,10 +284,44 @@ function M.newEngine(options)
 			if not u then
 				return nil
 			end
-			return u.health, u.maxHealth, 0, 0, u.build
+			return u.health, u.maxHealth, u.paralysis or 0, 0, u.build
 		end,
 		GetUnitIsActive = function(unitID)
 			return unit(unitID) and unit(unitID).active
+		end,
+		GetUnitIsCloaked = function(unitID)
+			return unit(unitID) and unit(unitID).cloaked or false
+		end,
+		-- stunned or being built, stunned, being built. The engine stuns a
+		-- unit a transport that is not a fire base carries.
+		GetUnitIsStunned = function(unitID)
+			local u = unit(unitID)
+			if not u then
+				return nil
+			end
+			local stunned = (u.paralysis ~= nil and u.paralysis > u.health) or u.transporter ~= nil
+			return stunned or u.build < 1, stunned, u.build < 1
+		end,
+		GetUnitTransporter = function(unitID)
+			return unit(unitID) and unit(unitID).transporter
+		end,
+		-- enabled as a number, then the current power. Nothing for a unit
+		-- with no shield.
+		GetUnitShieldState = function(unitID)
+			local u = unit(unitID)
+			if not (u and u.shield) then
+				return nil
+			end
+			return 1, u.shield
+		end,
+		-- stockpiled, queued, build progress. Nothing for a unit that does not
+		-- stockpile.
+		GetUnitStockpile = function(unitID)
+			local u = unit(unitID)
+			if not (u and u.stockpile) then
+				return nil
+			end
+			return u.stockpile, 0, 0
 		end,
 		-- The engine's own answers: the type alone for no target, then
 		-- isUserTarget and a unit id, a position table or a projectile id.

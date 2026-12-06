@@ -51,12 +51,16 @@ fn a_curve_that_crosses_a_window_boundary_reads_the_same_either_side() {
                 health: 0,
                 build_progress: 65535,
                 flags: 0,
+                shield: 0,
+                stockpile: 0,
             },
             StatusKey {
                 frame: 300,
                 health: 65535,
                 build_progress: 65535,
                 flags: 0,
+                shield: 0,
+                stockpile: 0,
             },
         ],
         targets: vec![],
@@ -143,15 +147,19 @@ fn every_value_matches_the_curve_within_the_quantisation_step() {
                 let (pos, rot) = transform_at(&unit.transform, &q, frame).unwrap();
                 close(&got.position, &pos, step, "unit position", frame);
                 close(&got.rotation, &rot, 4.0 * rstep, "unit rotation", frame);
-                let (health, build, flags) = status_at(&unit.status, frame).unwrap();
+                let status = status_at(&unit.status, frame).unwrap();
                 close(
-                    &[got.health, got.build_progress],
-                    &[health, build],
+                    &[got.health, got.build_progress, got.shield],
+                    &[status.health, status.build, status.shield],
                     1.0 / 65535.0,
                     "status",
                     frame,
                 );
-                assert_eq!(got.flags, flags, "flags at frame {frame}");
+                assert_eq!(got.flags, status.flags, "flags at frame {frame}");
+                assert_eq!(
+                    got.stockpile, status.stockpile,
+                    "stockpile at frame {frame}"
+                );
                 assert_eq!(got.team, unit.team_at(frame), "team at frame {frame}");
 
                 for track in &unit.poses {
@@ -365,6 +373,8 @@ fn a_value_over_the_limit_is_refused() {
             health: 1,
             build_progress: 1,
             flags: 0,
+            shield: 0,
+            stockpile: 0,
         }],
         targets: vec![],
         poses: vec![],

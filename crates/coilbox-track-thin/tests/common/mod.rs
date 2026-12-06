@@ -11,14 +11,14 @@ use std::path::{Path, PathBuf};
 /// One frame block as rows of numbers, in the README's column order.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct FrameSpec {
-    pub created: Vec<[f32; 16]>,
-    pub samples: Vec<[f32; 14]>,
+    pub created: Vec<[f32; 18]>,
+    pub samples: Vec<[f32; 16]>,
     pub targets: Vec<[f32; 6]>,
     pub work: Vec<[f32; 8]>,
     /// Each queue is a unit, a count, then four numbers an item.
     pub queues: Vec<Vec<f32>>,
     pub poses: Vec<[f32; 14]>,
-    pub destroyed: Vec<[f32; 14]>,
+    pub destroyed: Vec<[f32; 16]>,
     pub given: Vec<[f32; 2]>,
     pub features_created: Vec<[f32; 12]>,
     pub features_destroyed: Vec<f32>,
@@ -81,7 +81,7 @@ pub struct DumpBuilder {
 impl DumpBuilder {
     pub fn new() -> Self {
         let mut bytes = b"CBRD".to_vec();
-        bytes.extend(1u32.to_le_bytes());
+        bytes.extend(2u32.to_le_bytes());
         Self { bytes }
     }
 
@@ -123,6 +123,11 @@ pub struct At {
     pub max_health: f32,
     pub build: f32,
     pub on: bool,
+    /// The flags above bit 0: cloaked, stunned and carried.
+    pub states: u8,
+    /// A fraction of full power.
+    pub shield: f32,
+    pub stockpile: f32,
 }
 
 impl At {
@@ -134,6 +139,9 @@ impl At {
             max_health: 100.0,
             build: 1.0,
             on: true,
+            states: 0,
+            shield: 0.0,
+            stockpile: 0.0,
         }
     }
 
@@ -142,8 +150,8 @@ impl At {
         self
     }
 
-    /// The thirteen numbers of a pose.
-    pub fn pose(&self) -> [f32; 13] {
+    /// The fifteen numbers of a pose.
+    pub fn pose(&self) -> [f32; 15] {
         let [x, y, z] = self.position;
         let (s, c) = self.heading.sin_cos();
         [
@@ -159,12 +167,14 @@ impl At {
             self.health,
             self.max_health,
             self.build,
-            if self.on { 1.0 } else { 0.0 },
+            (self.states | self.on as u8) as f32,
+            self.shield,
+            self.stockpile,
         ]
     }
 }
 
-fn row<const N: usize>(head: &[f32], pose: &[f32; 13]) -> [f32; N] {
+fn row<const N: usize>(head: &[f32], pose: &[f32; 15]) -> [f32; N] {
     let mut out = [0.0; N];
     out[..head.len()].copy_from_slice(head);
     out[head.len()..].copy_from_slice(pose);

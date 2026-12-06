@@ -104,24 +104,40 @@ pub fn transform_at(
     }
 }
 
-/// Health and build progress as fractions, in a straight line between keys,
-/// and the flags, which hold until the next key.
-pub fn status_at(keys: &[StatusKey], frame: u32) -> Option<(f64, f64, u8)> {
+/// A unit's status at one frame.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Status {
+    /// Fractions from 0 to 1.
+    pub health: f64,
+    pub build: f64,
+    pub shield: f64,
+    /// See [`crate::status_flag`].
+    pub flags: u8,
+    pub stockpile: u16,
+}
+
+/// Health, build progress and shield charge as fractions, in a straight line
+/// between keys, and the flags and stockpile, which hold until the next key.
+pub fn status_at(keys: &[StatusKey], frame: u32) -> Option<Status> {
     let full = crate::quant::FRACTION_FULL as f64;
     match span(keys, frame) {
         Span::Empty => None,
-        Span::Hold(k) => Some((
-            k.health as f64 / full,
-            k.build_progress as f64 / full,
-            k.flags,
-        )),
+        Span::Hold(k) => Some(Status {
+            health: k.health as f64 / full,
+            build: k.build_progress as f64 / full,
+            shield: k.shield as f64 / full,
+            flags: k.flags,
+            stockpile: k.stockpile,
+        }),
         Span::Between { a, b, s, .. } => {
             let mix = |x: u16, y: u16| (x as f64 + (y as f64 - x as f64) * s) / full;
-            Some((
-                mix(a.health, b.health),
-                mix(a.build_progress, b.build_progress),
-                a.flags,
-            ))
+            Some(Status {
+                health: mix(a.health, b.health),
+                build: mix(a.build_progress, b.build_progress),
+                shield: mix(a.shield, b.shield),
+                flags: a.flags,
+                stockpile: a.stockpile,
+            })
         }
     }
 }
@@ -232,12 +248,14 @@ impl Linear for StatusKey {
         if let Span::Hold(_) | Span::Empty = span(keys, frame) {
             return Ok(held_at(keys, frame));
         }
-        let (h, b, flags) = status_at(keys, frame).expect("not empty");
+        let s = status_at(keys, frame).expect("not empty");
         Ok(StatusKey {
             frame,
-            health: q.fraction(h),
-            build_progress: q.fraction(b),
-            flags,
+            health: q.fraction(s.health),
+            build_progress: q.fraction(s.build),
+            flags: s.flags,
+            shield: q.fraction(s.shield),
+            stockpile: s.stockpile,
         })
     }
 }

@@ -58,7 +58,7 @@ pub struct WorstErrors {
     pub pose: Option<Worst>,
     /// A projectile's position, in elmos.
     pub projectile: Option<Worst>,
-    /// Health or build progress, as a fraction.
+    /// Health, build progress or shield charge, as a fraction.
     pub status: Option<Worst>,
     /// A projectile's velocity at a frame thinning dropped, in elmos per
     /// frame. Reported, and not part of [`WorstErrors::elmos`], since the
@@ -375,14 +375,19 @@ impl<R: Read + Seek> Sink for Verifier<R> {
                     frame,
                     health: point.health,
                     build: point.build,
+                    shield: point.shield,
                     flags: point.flags,
+                    stockpile: point.stockpile,
                 },
             );
             if error.is_infinite() {
-                return Err(wrong("its flags are not the dump's".into()));
+                return Err(wrong("its flags or stockpile are not the dump's".into()));
             }
             note(&mut self.worst.status, error, frame, || {
-                format!("the health or build progress of {}", e.name())
+                format!(
+                    "the health, build progress or shield charge of {}",
+                    e.name()
+                )
             });
 
             // Every weapon the dump or the track has a target for.

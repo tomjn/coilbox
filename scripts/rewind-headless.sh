@@ -12,10 +12,13 @@
 #    back (crates/coilbox-track-thin/examples/rewind_fixture.rs).
 # 4. Compares the counts to the values below, which are known for one version
 #    of Splinter Faction on one map.
-# 5. Checks one known unit type's cost and longest range in the track, and
+# 5. Checks that the unit the fixture cloaks, stuns and carries is in the
+#    track in each of those states (issue #5627). The match has no unit with a
+#    shield or a stockpile, so those are not checked here.
+# 6. Checks one known unit type's cost and longest range in the track, and
 #    makes the match stats file of the run from the track's unit types and from
 #    the log's unit_def lines, which must agree (issue #5634).
-# 6. Puts the same replay through the analysis queue as a recording, which is
+# 7. Puts the same replay through the analysis queue as a recording, which is
 #    the route the app takes (issue #3785), and checks it ends with one track
 #    and no dump.
 #
@@ -85,6 +88,11 @@ KNOWN_UNIT_RANGE=400
 # The unit types in the run's match stats file: both of the fixture's units are
 # the one type.
 KNOWN_STATS_UNIT_TYPES=1
+# The units the track has as ever cloaked, stunned and carried: the fixture
+# puts its second unit in each state in turn.
+KNOWN_UNITS_CLOAKED=1
+KNOWN_UNITS_STUNNED=1
+KNOWN_UNITS_CARRIED=1
 
 DATA_DIR="${COILBOX_SPRING_DATA:-$HOME/.spring}"
 
@@ -214,6 +222,9 @@ fi
 # the gadget did not load has none of these lines.
 expect "the fixture created its units" "$(grep -c 'FIXTURE created ' "$MATCH_LOG" || true)" 1
 expect "the fixture ended the match" "$(grep -c 'FIXTURE done ' "$MATCH_LOG" || true)" 1
+expect "the fixture cloaked a unit" "$(grep -c 'FIXTURE cloaked ' "$MATCH_LOG" || true)" 1
+expect "the fixture stunned a unit" "$(grep -c 'FIXTURE stunned ' "$MATCH_LOG" || true)" 1
+expect "the fixture carried a unit" "$(grep -c 'FIXTURE carried ' "$MATCH_LOG" || true)" 1
 if [ "$failures" -ne 0 ]; then
   echo "  fail the fixture game did not run in the engine, see $MATCH_LOG"
   exit 1
@@ -287,6 +298,9 @@ expect "units in the track" "$(fact units)" "$KNOWN_UNITS"
 expect "features in the track" "$(fact features)" "$KNOWN_FEATURES"
 expect "last frame of the track" "$(fact last_frame)" "$KNOWN_LAST_FRAME"
 expect "samples measured against the track" "$(fact samples_checked)" "$KNOWN_SAMPLES_CHECKED"
+expect "units cloaked in the track" "$(fact units_cloaked)" "$KNOWN_UNITS_CLOAKED"
+expect "units stunned in the track" "$(fact units_stunned)" "$KNOWN_UNITS_STUNNED"
+expect "units carried in the track" "$(fact units_carried)" "$KNOWN_UNITS_CARRIED"
 
 TOLERANCE="$(fact tolerance)"
 WORST="$(fact worst_error)"

@@ -10,11 +10,13 @@
 //! thinning's own report, except `samples_checked` and `worst_error`, which
 //! are the check the thinning made of every sample of the dump against that
 //! file. One `unit_type` line gives each unit definition's name, engine id,
-//! metal cost, energy cost and longest weapon range. For each frame named, one
+//! metal cost, energy cost and longest weapon range. `units_cloaked`,
+//! `units_stunned`, `units_carried`, `units_shielded` and `units_stockpiled`
+//! count the units that were ever in that state. For each frame named, one
 //! `unit` line gives every unit in the track at that frame. The thinning fails, and so does this, when a sample is further
 //! from the track than the tolerance.
 
-use coilbox_track::TrackReader;
+use coilbox_track::{status_flag, TrackReader};
 use coilbox_track_thin::{thin_dump, ThinOptions};
 use std::collections::BTreeSet;
 use std::fs::File;
@@ -53,11 +55,33 @@ fn run() -> Result<(), String> {
     println!("last_frame {}", header.last_frame);
 
     let mut serials = BTreeSet::new();
+    // Cloaked, stunned, carried, with shield charge and with a stockpile.
+    let mut states: [BTreeSet<u32>; 5] = Default::default();
     for k in 0..header.window_count as usize {
         let window = reader.window(k).map_err(|e| e.to_string())?;
         serials.extend(window.units.iter().map(|u| u.unit.serial));
+        for u in &window.units {
+            for key in &u.unit.status {
+                let found = [
+                    key.flags & status_flag::CLOAKED != 0,
+                    key.flags & status_flag::STUNNED != 0,
+                    key.flags & status_flag::CARRIED != 0,
+                    key.shield != 0,
+                    key.stockpile != 0,
+                ];
+                for (set, found) in states.iter_mut().zip(found) {
+                    if found {
+                        set.insert(u.unit.serial);
+                    }
+                }
+            }
+        }
     }
     println!("units {}", serials.len());
+    let names = ["cloaked", "stunned", "carried", "shielded", "stockpiled"];
+    for (name, set) in names.iter().zip(&states) {
+        println!("units_{name} {}", set.len());
+    }
     println!(
         "features {}",
         reader.features().map_err(|e| e.to_string())?.len()

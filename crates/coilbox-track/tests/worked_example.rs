@@ -94,6 +94,8 @@ fn example_track() -> Track {
             health: 65535,
             build_progress: 65535,
             flags: 1,
+            shield: 0,
+            stockpile: 0,
         }],
         targets: vec![],
         poses: vec![],

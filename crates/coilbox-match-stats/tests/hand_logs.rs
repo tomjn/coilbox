@@ -118,6 +118,8 @@ fn track_of(
                     health: 65535,
                     build_progress: (progress * 65535.0).round() as u16,
                     flags: 0,
+                    shield: 0,
+                    stockpile: 0,
                 })
                 .collect(),
             targets: vec![],

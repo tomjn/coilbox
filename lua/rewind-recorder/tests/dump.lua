@@ -10,7 +10,7 @@ local ffi = require("ffi")
 local M = {}
 
 M.MAGIC = "CBRD"
-M.VERSION = 1
+M.VERSION = 2
 
 M.BLOCK_HEADER = 1
 M.BLOCK_PIECES = 2
@@ -37,10 +37,10 @@ M.GAME_PARAMS = 16
 --- How many numbers one row of each section holds. Build queues are the one
 -- section whose rows vary: a unit, a count, then four numbers for each item.
 M.ROW = {
-	[M.UNITS_CREATED] = 16,
-	[M.UNITS_DESTROYED] = 14,
+	[M.UNITS_CREATED] = 18,
+	[M.UNITS_DESTROYED] = 16,
 	[M.UNITS_GIVEN] = 2,
-	[M.UNIT_SAMPLES] = 14,
+	[M.UNIT_SAMPLES] = 16,
 	[M.WEAPON_TARGETS] = 6,
 	[M.BUILDER_WORK] = 8,
 	[M.PIECE_POSES] = 14,

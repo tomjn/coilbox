@@ -153,6 +153,10 @@ pub fn unit_types() -> Vec<UnitType> {
 /// length. The last window is cut short so the partial window is covered.
 pub fn random_track(seed: u64, windows: u32, window_length: u32, units: usize) -> Track {
     let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+    // The states of issue #5627 come from a generator of their own, so the
+    // tracks made before them, and the fixture the Lua reader is checked
+    // against, keep every other value.
+    let mut states = Rng(seed.wrapping_mul(0xD1B5_4A32_D192_ED03) | 1);
     let first = 100;
     let last = first + (windows - 1) * window_length + window_length / 3 + 1;
     let settings = settings(first, last, window_length);
@@ -249,7 +253,9 @@ pub fn random_track(seed: u64, windows: u32, window_length: u32, units: usize) -
                 frame: f,
                 health,
                 build_progress: rng.range(0, 65535) as u16,
-                flags: rng.below(2) as u8,
+                flags: rng.below(2) as u8 | (states.below(8) as u8) << 1,
+                shield: states.range(0, 65535) as u16,
+                stockpile: states.below(3) as u16,
             });
         }
         for weapon in 0..=2u8 {

@@ -93,6 +93,7 @@ The recorder version is separate. It changes when the recorder would produce dif
 | 4 | The main chunk has the [team numbers](#team-numbers), columns 104 to 108, the header has their tolerance and fraction in bytes that were reserved, and the info chunk names the rules parameters, columns 183 to 186 (issue #3982). The format version is still 1. Columns and header fields were added, one of them of a new type, and a reader skips a type it does not know. Playback depends on the numbers, so a track without them is stale |
 | 5 | The main chunk has [team keys](#team-keys), columns 13 to 15, so a unit that was given to another team or captured is on its new team from the frame it changed (issue #3948). The format version is still 1, because columns were added. A track from recorder version 4 has a unit on the team it was made on for the whole match, so it is stale |
 | 6 | The info chunk has a [unit type](#unit-types) for each unit definition, columns 187 to 218: its costs, health, icon type, ranges and what the unit classifier reads (issue #5634). The format version is still 1, because columns were added. A track from recorder version 5 cannot be drawn or have its match stats made without the game installed, so it is stale |
+| 7 | [Status keys](#status-keys) say whether a unit is cloaked, stunned or carried, in bits 1 to 3 of the flags, and hold its shield charge and stockpile, columns 36 and 37 (issue #5627). The format version is still 1, because columns and bits were added and bit 0 keeps its meaning. A track from recorder version 6 has none of them, so it is stale |
 
 ## Window index
 
@@ -317,9 +318,26 @@ At least one for each unit.
 | 32 | `u16` | time |
 | 33 | `u16` | health as a fraction of the unit's maximum at that frame, 65,535 for full. Wrapping difference |
 | 34 | `u16` | build progress, 65,535 for complete. Wrapping difference |
-| 35 | `u8` | flags, plain. Bit 0: the unit is switched on |
+| 35 | `u8` | flags, plain. See below |
+| 36 | `u16` | shield charge as a fraction of the shield's full power, 65,535 for full. Wrapping difference. 0 for a unit with no shield |
+| 37 | `u16` | how many shots the unit's stockpile holds, plain. 0 for a unit that does not stockpile |
 
-Health and build progress run in a straight line between keys. Flags hold until the next key.
+The bits of the flags:
+
+| Bit | Value | Set when |
+| --- | --- | --- |
+| 0 | 1 | the unit is switched on |
+| 1 | 2 | the unit is cloaked |
+| 2 | 4 | the unit is stunned by paralysis. A unit that a transport carries is not counted as stunned for being carried |
+| 3 | 8 | a transport is carrying the unit |
+
+A reader treats a bit it does not know as not set.
+
+Health, build progress and shield charge run in a straight line between keys. Flags and stockpile hold until the next key.
+
+A writer leaves out column 36 or 37 when every key in the window has 0 in it, and a reader then reads 0 for every key. A track written before recorder version 7 has neither column, and no bit above bit 0. A reader that needs them treats such a track as stale.
+
+The full power that the shield charge is a fraction of is the unit type's column 196. The recorder reads the charge from the shield with the largest radius, which is the one the engine gives the unit and the one that column describes. A game can set a charge above full power, and a writer clamps it to 65,535.
 
 A writer clamps health to the range before storing it. In the larger benchmark 850 of 22,467 status keys had health above the maximum and 172 had it below zero.
 
@@ -575,7 +593,7 @@ A reader that holds a whole track as one Lua string can only address the first 1
 - The check in issue #3782, that no dropped sample is further from the track than the tolerance, runs against the rounded values a reader will see. It does not run against the values before rounding. `coilbox-track-thin` reads each window of the file it has made and measures every recorded sample against what the reader's curve functions give from that window's keys.
 - A recorded sample that falls on a window's edge is kept as a key. When none falls on an edge, the samples either side of it are kept. Then no window has a value between two samples that was worked out from the curve and rounded a second time, which could put a sample up to one position rounding, 0.108 elmo, further from the track than thinning measured.
 - Of three keys in a row with the same value, the middle one is left out, for every curve that runs in a straight line between keys. A unit that stands still for the whole match has one transform key, and the keys above give it one in each window.
-- A value that does not fit is an error, not a silent wrap. That covers a position, a velocity, an offset, a height and every value a column stores, including a difference from the key before. Nothing is clamped except health and build progress, which go to the range 0 to 65,535 as the status keys say.
+- A value that does not fit is an error, not a silent wrap. That covers a position, a velocity, an offset, a height and every value a column stores, including a difference from the key before. Nothing is clamped except health, build progress and shield charge, which go to the range 0 to 65,535 as the status keys say.
 - A team number's track is cut into windows the same way: the keys that fall in the window, and a key worked out from the whole curve at an end no key sits on. A resource track that is 0 for the whole of a window is left out of it. A rules parameter has no key before the frame it was first set on, and has one on the first frame of every window after that.
 - A team number that is not a finite number is an error. So is a rules parameter the info chunk does not name, and two tracks for one team and code.
 - Any zlib level reads the same. Level 9 was 1.6% smaller than level 6 on the larger benchmark.
@@ -588,8 +606,8 @@ The header's tolerance is one distance in elmos. How far a recorded sample is fr
 - A piece. The distance between the recorded offset and the track's, plus the piece's reach times the angle in radians between the recorded rotation and the track's. Both are relative to the piece's parent, as a pose key is. The reach is how far the model's geometry gets from the piece's origin, counting the piece's own geometry and that of every piece below it, with all of them at rest. So no point of that geometry is further than the tolerance from where a script's values for this piece put it. A piece with no geometry on it or below it, such as the point a barrel fires from, has no reach of its own and takes the unit's radius. The recorder writes each piece's rest offset and the box round its geometry in the dump's piece tree.
 - A piece is measured against its parent and not against the unit. A barrel on a sleeve on a turret is drawn with the error of all three, so in the unit's model space a point on it can be up to three tolerances from where it was recorded. How far the pieces of the benchmark tracks are in model space was not measured.
 - A projectile. The distance between the recorded position and the cubic's. Velocity has no tolerance. Its worst error is reported, and [Projectile velocity](#projectile-velocity) has what it came to.
-- Health and build progress. These are fractions and not distances, so the header's tolerance does not apply. A sample is within one step of the 65,535 a fraction is stored in.
-- Flags, targets, build queues, teams, and the frames a unit or a projectile exists on have no tolerance. The track has what was recorded or it is wrong.
+- Health, build progress and shield charge. These are fractions and not distances, so the header's tolerance does not apply. A sample is within one step of the 65,535 a fraction is stored in.
+- Flags, stockpiles, targets, build queues, teams, and the frames a unit or a projectile exists on have no tolerance. The track has what was recorded or it is wrong.
 - A team number. These are amounts of metal and energy and not distances, so they have the header's resource tolerance and resource fraction and not its tolerance in elmos. A thinned sample is within `max(resource tolerance, resource fraction * |sample|)` of the track. Storage, share level and rules parameters are not thinned, and the track has what was recorded. [Team numbers](#team-numbers) has which is which.
 
 A track that is further from a recorded sample than its tolerance is a failed recording. `coilbox-track-thin` writes no file for one and names the sample.
@@ -1052,6 +1070,20 @@ A tolerance ten times tighter costs 67,776 bytes more for BAR, 1.3% of the track
 Thinning the BAR dump took 8.57 seconds with the team numbers in it. What it took without them was not measured on the same day.
 
 Not measured: a match with many teams. Both benchmarks have two playing teams and Gaia. The cost is by team, so a 16 team match would cost several times as much for the same length, and what an 8 against 8 costs is not known.
+
+## Measured with the unit states of issue #5627
+
+Neither benchmark match could be recorded again for issue #5627. The BAR benchmark's game is a rapid package that its track no longer matches, and the build of Splinter Faction the other was played on is not installed. These figures are from a 9.5 minute Splinter Faction 0.2.01 match between AIs on Altair Crossing V4.1, `2026-11-27_13-09-52-305_Altair_Crossing_V4.1_2026.09.03.sdfz`, recorded on 6 December 2026 by the ignored test `a_recorded_track_gives_the_unit_types_the_log_gives` on an Apple M1 Pro. The engine time is the whole analysis run with the recorder in it, timed once before the change and three times after.
+
+| | Recorder version 6 | Recorder version 7 |
+| --- | --- | --- |
+| Analysis run with the recorder | 35.1 s | 34.5 s, 42.3 s and 34.8 s |
+| The dump | 65,025,975 bytes | 68,954,047 bytes, 6.0% more |
+| The track | 925,920 bytes | 926,448 bytes, 528 bytes more |
+
+The runs after the change differ by up to 7.8 seconds with nothing changed in the recorder between them. The change in run time is smaller than how much one run differs from the next on this machine, and was not measured more closely.
+
+45 units of that match were cloaked at some point. None was stunned, carried, given a shield or a stockpile, so what those cost was not measured. The dump grows by two numbers a pose, 8 bytes a unit sample.
 
 ## Savings considered and rejected
 

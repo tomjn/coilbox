@@ -36,7 +36,7 @@ mod track;
 mod window;
 
 pub use chunk::{compress, decompress, Chunk, Column};
-pub use curve::{held, pose_at, projectile_at, status_at, transform_at, value_at};
+pub use curve::{held, pose_at, projectile_at, status_at, transform_at, value_at, Status};
 pub use error::{Result, TrackError};
 pub use header::{
     value_allowance, Extent, Header, Settings, WindowEntry, BLOCK_SIZE, FORMAT_VERSION,

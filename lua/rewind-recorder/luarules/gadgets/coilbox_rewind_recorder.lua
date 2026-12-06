@@ -25,7 +25,7 @@
 -- before a block is written.
 
 -- Raised when a reader of an older dump would misread a newer one.
-local FORMAT_VERSION = 1
+local FORMAT_VERSION = 2
 
 -- Where coilbox puts the request, inside the generated game. A game without
 -- it did not ask for a recording.
@@ -155,6 +155,11 @@ local GetUnitDirection = Spring.GetUnitDirection
 local GetUnitVectors = Spring.GetUnitVectors
 local GetUnitHealth = Spring.GetUnitHealth
 local GetUnitIsActive = Spring.GetUnitIsActive
+local GetUnitIsCloaked = Spring.GetUnitIsCloaked
+local GetUnitIsStunned = Spring.GetUnitIsStunned
+local GetUnitTransporter = Spring.GetUnitTransporter
+local GetUnitShieldState = Spring.GetUnitShieldState
+local GetUnitStockpile = Spring.GetUnitStockpile
 local GetUnitWeaponTarget = Spring.GetUnitWeaponTarget
 local GetUnitWeaponVectors = Spring.GetUnitWeaponVectors
 local GetUnitPiecePosDir = Spring.GetUnitPiecePosDir
@@ -277,12 +282,37 @@ local function frontAndUp(unitID)
 	return fx, fy, fz, ux, uy, uz
 end
 
--- Put a unit's thirteen pose numbers into `into` from index `at + 1`. Returns
+-- Whether paralysis is measured against a unit's maximum health and not its
+-- health, as the engine decides it.
+local PARALYSE_ON_MAX = Game.paralyzeOnMaxHealth and true or false
+
+-- unit definition -> the full power of the shield the engine gives a unit of
+-- it, or false for none. The engine's shield is the one with the largest
+-- radius, and so is the definition's shieldWeaponDef.
+local shieldPowers = {}
+
+local function shieldPower(unitID)
+	local unitDefID = GetUnitDefID(unitID)
+	local power = unitDefID and shieldPowers[unitDefID]
+	if power == nil and unitDefID then
+		local unitDef = UnitDefs[unitDefID]
+		local shield = unitDef and unitDef.shieldWeaponDef and WeaponDefs[unitDef.shieldWeaponDef]
+		power = shield and tonumber(shield.shieldPower) or 0
+		power = power > 0 and power or false
+		shieldPowers[unitDefID] = power
+	end
+	return power
+end
+
+-- The bits of a pose's flags.
+local ON, CLOAKED, STUNNED, CARRIED = 1, 2, 4, 8
+
+-- Put a unit's fifteen pose numbers into `into` from index `at + 1`. Returns
 -- false, and writes nothing, when the unit is no longer there to read.
 local function pose(unitID, into, at)
 	local x, y, z = GetUnitPosition(unitID)
 	local fx, fy, fz, ux, uy, uz = frontAndUp(unitID)
-	local health, maxHealth, _, _, build = GetUnitHealth(unitID)
+	local health, maxHealth, paralysis, _, build = GetUnitHealth(unitID)
 	if not (z and uz and health and maxHealth and build) then
 		return false
 	end
@@ -291,7 +321,36 @@ local function pose(unitID, into, at)
 	into[at + 7], into[at + 8], into[at + 9] = ux, uy, uz
 	-- As the engine has them. Health can be above the maximum and below zero.
 	into[at + 10], into[at + 11], into[at + 12] = health, maxHealth, build
-	into[at + 13] = GetUnitIsActive(unitID) and 1 or 0
+
+	local flags = GetUnitIsActive(unitID) and ON or 0
+	if GetUnitIsCloaked(unitID) then
+		flags = flags + CLOAKED
+	end
+	local carried = GetUnitTransporter(unitID) ~= nil
+	local _, stunned = GetUnitIsStunned(unitID)
+	if carried then
+		flags = flags + CARRIED
+		-- The engine also stuns what a transport carries, unless the transport
+		-- is a fire base. The bit is for paralysis, so it is the engine's own
+		-- rule for that.
+		paralysis = paralysis or 0
+		stunned = paralysis > 0 and paralysis > (PARALYSE_ON_MAX and maxHealth or health)
+	end
+	if stunned then
+		flags = flags + STUNNED
+	end
+	into[at + 13] = flags
+
+	-- A fraction of the shield's full power, as the engine has it. A game can
+	-- set the charge above full.
+	local charge = 0
+	local power = shieldPower(unitID)
+	if power then
+		local _, current = GetUnitShieldState(unitID)
+		charge = (tonumber(current) or 0) / power
+	end
+	into[at + 14] = charge
+	into[at + 15] = GetUnitStockpile(unitID) or 0
 	return true
 end
 
@@ -374,7 +433,7 @@ local function remember(unitID, unitDefID, team, frame)
 		-- engine listed it on.
 		at = knownCount,
 		seen = frame,
-		-- The thirteen numbers of its pose as last read.
+		-- The fifteen numbers of its pose as last read.
 		pose = held,
 		-- Four numbers a weapon: the kind of target and what it is.
 		targets = {},
@@ -392,9 +451,9 @@ local function remember(unitID, unitDefID, team, frame)
 		queue = {},
 		queued = 0,
 	}
-	local slot = createdCount * 16
+	local slot = createdCount * 18
 	created[slot + 1], created[slot + 2], created[slot + 3] = unitID, unitDefID, team
-	for index = 1, 13 do
+	for index = 1, 15 do
 		created[slot + 3 + index] = held[index]
 	end
 	createdCount = createdCount + 1
@@ -410,9 +469,9 @@ local function forget(unitID, unit)
 	knownCount = knownCount - 1
 	units[unitID] = nil
 
-	local slot = destroyedCount * 14
+	local slot = destroyedCount * 16
 	destroyed[slot + 1] = unitID
-	for index = 1, 13 do
+	for index = 1, 15 do
 		destroyed[slot + 1 + index] = unit.pose[index]
 	end
 	destroyedCount = destroyedCount + 1
@@ -670,10 +729,10 @@ local function sampleUnits(all)
 				forget(unitID, unit)
 			elseif pose(unitID, held, 0) then
 				out[n + 1] = unitID
-				for value = 1, 13 do
+				for value = 1, 15 do
 					out[n + 1 + value] = held[value]
 				end
-				n = n + 14
+				n = n + 16
 
 				local team = GetUnitTeam(unitID)
 				if team and team ~= unit.team then
@@ -1044,13 +1103,13 @@ local function writeFrame(frame, last)
 		all = GetAllUnits() or {}
 		trackUnits(all, frame)
 	end
-	section(UNITS_CREATED, created, createdCount * 16)
+	section(UNITS_CREATED, created, createdCount * 18)
 	createdCount = 0
 	if sampling then
 		sampleUnits(all)
 		trackFeatures(frame)
 	end
-	section(UNITS_DESTROYED, destroyed, destroyedCount * 14)
+	section(UNITS_DESTROYED, destroyed, destroyedCount * 16)
 	section(UNITS_GIVEN, given, givenCount * 2)
 	section(FEATURES_CREATED, featuresCreated, featuresCreatedCount * 12)
 	section(FEATURES_DESTROYED, featuresDestroyed, featuresDestroyedCount)

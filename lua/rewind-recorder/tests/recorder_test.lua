@@ -135,11 +135,11 @@ end
 do
 	local engine = newEngine(with({ request = { lastFrame = 4321 } }))
 	same("the file starts with its magic", engine.bytes:sub(1, 4), "CBRD")
-	same("then its version, as a 32 bit word", engine.bytes:sub(5, 8), "\1\0\0\0")
+	same("then its version, as a 32 bit word", engine.bytes:sub(5, 8), "\2\0\0\0")
 	local read = engine.read()
 	same("the header is the first block", read.blocks[1].kind, dump.BLOCK_HEADER)
 	local header = read.blocks[1].json
-	same("the header gives the format", header.format, 1)
+	same("the header gives the format", header.format, 2)
 	same("the header gives the engine", header.engine, "2026.01.0 test")
 	same("the header gives the game", header.game .. " " .. header.gameVersion, "Test Game 1.0")
 	same("the header gives the map", header.map .. " " .. header.mapSizeX .. " " .. header.mapSizeZ, "Test Map 64 32")
@@ -196,7 +196,7 @@ do
 	local made = engine.rows(1, dump.UNITS_CREATED)
 	same("a unit made during a frame is in the next block", #made, 1)
 	check("a created unit has its definition, team and pose",
-		rowIs(made[1], { wall, 4, 1, 100, 5, 200, 0.6, 0, 0.8, 0, 1, 0, 40, 80, 0.5, 1 }), show(made[1]))
+		rowIs(made[1], { wall, 4, 1, 100, 5, 200, 0.6, 0, 0.8, 0, 1, 0, 40, 80, 0.5, 1, 0, 0 }), show(made[1]))
 	same("frame 1 is not a sample frame", #engine.rows(1, dump.UNIT_SAMPLES), 0)
 
 	engine.units[wall].x = 110
@@ -206,7 +206,7 @@ do
 	local sampled = engine.rows(3, dump.UNIT_SAMPLES)
 	same("every unit is sampled every third frame", #sampled, 1)
 	check("a sample is the unit's pose at that frame",
-		rowIs(sampled[1], { wall, 110, 5, 200, 0.6, 0, 0.8, 0, 1, 0, 40, 80, 0.5, 0 }), show(sampled[1]))
+		rowIs(sampled[1], { wall, 110, 5, 200, 0.6, 0, 0.8, 0, 1, 0, 40, 80, 0.5, 0, 0, 0 }), show(sampled[1]))
 	same("a unit is created once", #engine.rows(3, dump.UNITS_CREATED), 0)
 
 	-- Health the engine reports outside its own range goes in as it is.
@@ -230,7 +230,7 @@ do
 	local gone = engine.rows(16, dump.UNITS_DESTROYED)
 	same("a destroyed unit is written once", #gone, 1)
 	check("a destroyed unit has the pose it died in",
-		rowIs(gone[1], { wall, 120, 5, 200, 0.6, 0, 0.8, 0, 1, 0, -12.5, 80, 0.5, 0 }), show(gone[1]))
+		rowIs(gone[1], { wall, 120, 5, 200, 0.6, 0, 0.8, 0, 1, 0, -12.5, 80, 0.5, 0, 0, 0 }), show(gone[1]))
 	engine.runTo(18)
 	same("a destroyed unit is sampled no more", #engine.rows(18, dump.UNIT_SAMPLES), 0)
 
@@ -241,6 +241,57 @@ do
 	engine.step() -- frame 19
 	same("a unit that lived inside one frame is created", engine.rows(19, dump.UNITS_CREATED)[1][1], brief)
 	same("and destroyed in the same block", engine.rows(19, dump.UNITS_DESTROYED)[1][1], brief)
+end
+
+--------------------------------------------------------------------------------
+-- What a unit's pose says about it beyond where it is: cloaked, stunned,
+-- carried, its shield's charge and its stockpile.
+--------------------------------------------------------------------------------
+
+do
+	local engine = newEngine(with())
+	engine.step() -- frame 0
+	-- The factory's definition names the bubble, whose full power is 900.
+	local factory = engine.create(3, 0, 10, 0, 10, { shield = 450 })
+	local wall = engine.create(4, 0, 20, 0, 20, { stockpile = 3 })
+	engine.runTo(3)
+	local function sample(frame, unitID)
+		for _, row in ipairs(engine.rows(frame, dump.UNIT_SAMPLES)) do
+			if row[1] == unitID then
+				return row
+			end
+		end
+	end
+	-- A row is the unit, then its pose: flags, shield charge and stockpile are
+	-- its last three numbers.
+	local function tail(row)
+		return row and table.concat({ row[14], row[15], row[16] }, " ") or "no row"
+	end
+	same("a shield's charge is a fraction of its full power", tail(sample(3, factory)), "1 0.5 0")
+	same("a unit that stockpiles has its count, and no shield", tail(sample(3, wall)), "1 0 3")
+
+	engine.units[wall].cloaked = true
+	engine.runTo(6)
+	same("bit 1 is cloaked", tail(sample(6, wall)), "3 0 3")
+
+	engine.units[wall].cloaked = false
+	engine.units[wall].paralysis = 150
+	engine.runTo(9)
+	same("bit 2 is stunned, when paralysis is above the unit's health", tail(sample(9, wall)), "5 0 3")
+
+	engine.units[wall].paralysis = 0
+	engine.units[wall].transporter = factory
+	engine.runTo(12)
+	same("bit 3 is carried, and the engine stunning what a transport carries is not paralysis",
+		tail(sample(12, wall)), "9 0 3")
+
+	engine.units[wall].paralysis = 150
+	engine.runTo(15)
+	same("a carried unit can be paralysed too", tail(sample(15, wall)), "13 0 3")
+
+	engine.units[factory].shield = 1200
+	engine.runTo(18)
+	same("a charge above full goes in as it is", tail(sample(18, factory)), "1 1.3333333730698 0")
 end
 
 -- Another gadget that raises in a call-in stops the call from reaching the

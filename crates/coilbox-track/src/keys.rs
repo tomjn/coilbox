@@ -51,8 +51,26 @@ pub struct StatusKey {
     pub health: u16,
     /// 65,535 for complete.
     pub build_progress: u16,
-    /// Bit 0: the unit is switched on.
+    /// See [`status_flag`].
     pub flags: u8,
+    /// Its shield's charge as a fraction of the shield's full power, 65,535
+    /// for full. 0 for a unit with no shield.
+    pub shield: u16,
+    /// How many shots its stockpile holds. 0 for a unit that does not
+    /// stockpile.
+    pub stockpile: u16,
+}
+
+/// The bits of a [`StatusKey`]'s flags.
+pub mod status_flag {
+    /// The unit is switched on.
+    pub const ON: u8 = 1;
+    /// The unit is cloaked.
+    pub const CLOAKED: u8 = 2;
+    /// The unit is paralysed.
+    pub const STUNNED: u8 = 4;
+    /// A transport is carrying the unit.
+    pub const CARRIED: u8 = 8;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
