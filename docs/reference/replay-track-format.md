@@ -96,6 +96,7 @@ The recorder version is separate. It changes when the recorder would produce dif
 | 7 | [Status keys](#status-keys) say whether a unit is cloaked, stunned or carried, in bits 1 to 3 of the flags, and hold its shield charge and stockpile, columns 36 and 37 (issue #5627). The format version is still 1, because columns and bits were added and bit 0 keeps its meaning. A track from recorder version 6 has none of them, so it is stale |
 | 8 | The [features chunk](#features-chunk) holds the metal each feature had when the recorder first saw it, column 141 (issue #5633). The format version is still 1, because a column was added. A track from recorder version 7 has no metal for any feature, so it is stale |
 | 9 | Bit 4 of a [unit type](#unit-types)'s flags, column 188, says it can fly (issue #5677). The format version is still 1, because a bit was added and the others keep their meaning. A track from recorder version 8 has the bit clear for every unit type, aircraft included, so it is stale |
+| 10 | [Status keys](#unit-rules-parameters) hold the unit rules parameters a game's adapter names, columns 49 to 51, and the info chunk names them, columns 219 and 220 (issue #5628). The format version is still 1, because columns were added. A track from recorder version 9 has no unit rules parameters, so it is stale |
 
 ## Window index
 
@@ -200,6 +201,7 @@ One chunk, read once. A list of strings is two columns: the length of each strin
 | 183, 184 | strings | names of the team rules parameters the track has, as the game spells them |
 | 185, 186 | strings | names of the game rules parameters the track has |
 | 187 to 218 | | the [unit types](#unit-types), one value for each unit definition |
+| 219, 220 | strings | names of the [unit rules parameters](#unit-rules-parameters) the track has, as the game spells them |
 
 Every other chunk refers to a definition by its index in these lists, counting from 0. A definition is stored by name because its id changes between builds of a game (issue #1176). A piece is stored by name for the same reason.
 
@@ -345,6 +347,28 @@ A writer leaves out column 36 or 37 when every key in the window has 0 in it, an
 The full power that the shield charge is a fraction of is the unit type's column 196. The recorder reads the charge from the shield with the largest radius, which is the one the engine gives the unit and the one that column describes. A game can set a charge above full power, and a writer clamps it to 65,535.
 
 A writer clamps health to the range before storing it. In the larger benchmark 850 of 22,467 status keys had health above the maximum and 172 had it below zero.
+
+#### Unit rules parameters
+
+A game keeps numbers of its own for a unit as unit rules parameters, which the engine knows nothing about. Zero-K's `slowState` is how slowed a unit is, and its `on_fire` is 1 while the unit burns. A track holds the ones the game's playback adapter names in its `unitParams` (issue #5628), and the info chunk's columns 219 and 220 name them. A parameter is known by its index in those names, counting from 0.
+
+A status key holds every parameter the unit had a number for at its frame. A unit has no number for a parameter until the game first sets one, and that is not the same as a number of 0. Once it has one it holds the last number until the game sets another. The engine can also hold text or a boolean in a rules parameter, or take one away. Neither changes what the track holds.
+
+The file stores only what changed. Each status key carries the parameters whose number is not what the unit's key before it in the window had. A unit's first status key in a window has no key before it, so it carries every parameter the unit has.
+
+| Id | Type | Column |
+| --- | --- | --- |
+| 49 | `u8` | for each status key, how many parameters it carries |
+| 50 | `u8` | for each parameter carried, its index in the info chunk's columns 219 and 220 |
+| 51 | `f32` | for each parameter carried, its number, plain |
+
+Columns 50 and 51 are in the order of the status keys, and the parameters of one key are in rising order of index.
+
+To read a unit's parameters at frame `f`, start with none at the unit's first status key in the window. At each key up to the last one at or before `f`, set each parameter the key carries to its number. A parameter does not run in a straight line between keys. Like the flags, it holds until the next key.
+
+A writer leaves out all three columns from a window in which no unit has a parameter. A reader then reads no parameters for any unit. A track written before recorder version 10 has none of the five columns. A reader that needs them treats such a track as stale.
+
+A number is the engine's own 32 bit float, so the track has exactly what the game set. A number that is not finite is not one a reader can draw: the recorder skips one that is not a number, and `coilbox-track-thin` writes 0 for one with no end.
 
 ### Target tracks
 
@@ -588,6 +612,7 @@ To give every value at frame `f`:
 6. For terrain, apply the rows between the frame last shown and `f`.
 7. A unit's team is the team of its last team key at or before `f`. When no key is at or before `f`, it is the team in column 4.
 8. A team number is its track's value at `f`. A resource with no track in the window is 0. A rules parameter with no track, or with a first key after `f`, is not set.
+9. A unit's rules parameters are the ones its status keys carry, from its first key in the window up to its last key at or before `f`, each with the last number carried.
 
 A reader that holds a whole track as one Lua string can only address the first 16,777,216 bytes of it exactly. Past that it either needs `io`, with `file:seek` to the block and `file:read` of the length, or has to cut the string into pieces short enough to address. The Lua reader in `lua/rewind-player` takes the way bytes are fetched as a function. Its string fetch cuts the string, since the player runs in synced Lua, which has no `io`.
 
@@ -601,6 +626,8 @@ A reader that holds a whole track as one Lua string can only address the first 1
 - A value that does not fit is an error, not a silent wrap. That covers a position, a velocity, an offset, a height and every value a column stores, including a difference from the key before. Nothing is clamped except health, build progress and shield charge, which go to the range 0 to 65,535 as the status keys say.
 - A team number's track is cut into windows the same way: the keys that fall in the window, and a key worked out from the whole curve at an end no key sits on. A resource track that is 0 for the whole of a window is left out of it. A rules parameter has no key before the frame it was first set on, and has one on the first frame of every window after that.
 - A team number that is not a finite number is an error. So is a rules parameter the info chunk does not name, and two tracks for one team and code.
+- A unit rules parameter that is not a finite number is an error. So is one the info chunk does not name, and a status key that has fewer parameters than the key before it, since a parameter holds its last number. A track names at most 256 unit rules parameters.
+- A status key is kept where a unit rules parameter changes, as it is where the flags or the stockpile change.
 - Any zlib level reads the same. Level 9 was 1.6% smaller than level 6 on the larger benchmark.
 
 ## What the tolerance measures
@@ -1089,6 +1116,18 @@ Neither benchmark match could be recorded again for issue #5627. The BAR benchma
 The runs after the change differ by up to 7.8 seconds with nothing changed in the recorder between them. The change in run time is smaller than how much one run differs from the next on this machine, and was not measured more closely.
 
 45 units of that match were cloaked at some point. None was stunned, carried, given a shield or a stockpile, so what those cost was not measured. The dump grows by two numbers a pose, 8 bytes a unit sample.
+
+## Measured with the unit rules parameters of issue #5628
+
+These figures are from the recorder's own scripted match, `the_rewind_recorder_records_its_fixture_match`, a 360 frame Splinter Faction 0.2.08 match on Tumult, run on 6 December 2026 on an Apple M1 Pro. The fixture game's adapter names one made-up parameter, which the fixture sets on one unit and changes twice. The run without it is the same test with the fixture game's adapter left out, so nothing is asked for.
+
+| | No unit rules parameters | One parameter, set three times |
+| --- | --- | --- |
+| Analysis run with the recorder | 14.32 s | 14.31 s |
+| Rows in the dump for unit rules parameters | 0 | 3 |
+| The track | 2,753 bytes | 2,850 bytes, 97 more |
+
+Each run was made once, so the 0.01 second between them says nothing. The match is too short and has too few units to say what the parameters cost on a real one. Zero-K is the game they are for, and no Zero-K match has been recorded with its adapter yet.
 
 ## Savings considered and rejected
 

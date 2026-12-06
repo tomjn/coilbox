@@ -169,6 +169,8 @@ pub struct FixtureGame<'a> {
     pub modinfo_words: &'a [(&'a str, &'a str)],
     /// The gadgets it carries: the file, and its name in `luarules/gadgets/`.
     pub gadgets: &'a [(PathBuf, String)],
+    /// Any other files it carries: the file, and its path in the game.
+    pub files: &'a [(PathBuf, &'a str)],
     /// Text to replace in the start script, such as the teams' sides.
     pub script_words: &'a [(&'a str, &'a str)],
     /// The names the base game's and the map's archives must declare, for a
@@ -332,6 +334,11 @@ pub fn play(setup: &Setup, game_archive: &str, map_archive: &str, fixture: &Fixt
     for (from, name) in fixture.gadgets {
         std::fs::copy(from, game.join("luarules/gadgets").join(name))
             .unwrap_or_else(|e| panic!("{}: {e}", from.display()));
+    }
+    for (from, path) in fixture.files {
+        let to = game.join(path);
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::copy(from, to).unwrap_or_else(|e| panic!("{}: {e}", from.display()));
     }
     let mut modinfo = std::fs::read_to_string(fixture.modinfo)
         .unwrap()

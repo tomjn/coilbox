@@ -58,10 +58,11 @@ use std::path::Path;
 /// cloaked, stunned or carried, and hold its shield charge and stockpile
 /// (issue #5627). 8 is the first whose features chunk holds the metal each
 /// feature had when it was made (issue #5633). 9 is the first whose unit
-/// types say whether each can fly (issue #5677).
+/// types say whether each can fly (issue #5677). 10 is the first whose status
+/// keys hold the unit rules parameters a game's adapter names (issue #5628).
 ///
 /// The writer's default and the app's stale check both read this constant.
-pub const RECORDER_VERSION: u16 = 9;
+pub const RECORDER_VERSION: u16 = 10;
 
 /// The resource tolerance a track made today has: the furthest a recorded
 /// sample of what a team holds, pulls, makes, spends, sends, receives or

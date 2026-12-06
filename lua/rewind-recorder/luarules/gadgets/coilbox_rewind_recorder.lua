@@ -75,6 +75,7 @@ local TEAM_RESOURCES = 13
 local TEAM_ECONOMY = 14
 local TEAM_PARAMS = 15
 local GAME_PARAMS = 16
+local UNIT_PARAMS = 17
 
 function gadget:GetInfo()
 	return {
@@ -160,6 +161,7 @@ local GetUnitIsStunned = Spring.GetUnitIsStunned
 local GetUnitTransporter = Spring.GetUnitTransporter
 local GetUnitShieldState = Spring.GetUnitShieldState
 local GetUnitStockpile = Spring.GetUnitStockpile
+local GetUnitRulesParam = Spring.GetUnitRulesParam
 local GetUnitWeaponTarget = Spring.GetUnitWeaponTarget
 local GetUnitWeaponVectors = Spring.GetUnitWeaponVectors
 local GetUnitPiecePosDir = Spring.GetUnitPiecePosDir
@@ -451,6 +453,9 @@ local function remember(unitID, unitDefID, team, frame)
 		-- The build queue as last written, four numbers an item.
 		queue = {},
 		queued = 0,
+		-- The unit rules parameters as last written, by their place in the
+		-- request's list.
+		params = {},
 	}
 	local slot = createdCount * 18
 	created[slot + 1], created[slot + 2], created[slot + 3] = unitID, unitDefID, team
@@ -506,11 +511,33 @@ local function section(code, rows, count)
 	close(at)
 end
 
+-- The unit rules parameters the request names, from the game's playback
+-- adapter. A game keeps numbers of its own for a unit in them, such as how
+-- slowed it is.
+local unitParamNames = {}
+
 -- The buffers a pass over the units fills beside the samples.
+local unitParams, unitParamCount = {}, 0
 local targets, targetCount = {}, 0
 local work, workCount = {}, 0
 local queues, queueCount = {}, 0
 local poses, poseCount = {}, 0
+
+-- Each named parameter that holds a number not yet written for the unit. A
+-- parameter can also hold text or a boolean, or be taken away, and then
+-- nothing is written and a reader holds the last number.
+local function sampleParams(unitID, unit)
+	local held = unit.params
+	for param = 1, #unitParamNames do
+		local value = GetUnitRulesParam(unitID, unitParamNames[param])
+		if type(value) == "number" and value == value and held[param] ~= value then
+			held[param] = value
+			unitParams[unitParamCount + 1], unitParams[unitParamCount + 2] = unitID, param
+			unitParams[unitParamCount + 3] = value
+			unitParamCount = unitParamCount + 3
+		end
+	end
+end
 
 local function sampleTargets(unitID, unit)
 	local held = unit.targets
@@ -735,6 +762,9 @@ local function sampleUnits(all)
 				end
 				n = n + 16
 
+				if unitParamNames[1] then
+					sampleParams(unitID, unit)
+				end
 				local team = GetUnitTeam(unitID)
 				if team and team ~= unit.team then
 					unit.team = team
@@ -762,7 +792,8 @@ local function sampleUnits(all)
 	section(BUILDER_WORK, work, workCount)
 	section(BUILD_QUEUES, queues, queueCount)
 	section(PIECE_POSES, poses, poseCount)
-	targetCount, workCount, queueCount, poseCount = 0, 0, 0, 0
+	section(UNIT_PARAMS, unitParams, unitParamCount)
+	targetCount, workCount, queueCount, poseCount, unitParamCount = 0, 0, 0, 0, 0
 end
 
 --------------------------------------------------------------------------------
@@ -1370,6 +1401,7 @@ local function header()
 		.. ',"weaponDefs":' .. names(WeaponDefs, 0)
 		.. ',"teamParams":' .. quoted(teamParamNames)
 		.. ',"gameParams":' .. quoted(gameParamNames)
+		.. ',"unitParams":' .. quoted(unitParamNames)
 		.. "}"
 end
 
@@ -1398,6 +1430,7 @@ function gadget:Initialize()
 	end
 	teamParamNames = paramNames(request.teamParams)
 	gameParamNames = paramNames(request.gameParams)
+	unitParamNames = paramNames(request.unitParams)
 
 	local opened, reason = io.open(DUMP_FILE, "wb")
 	if not opened then

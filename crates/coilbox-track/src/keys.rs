@@ -59,6 +59,34 @@ pub struct StatusKey {
     /// How many shots its stockpile holds. 0 for a unit that does not
     /// stockpile.
     pub stockpile: u16,
+    /// Every unit rules parameter the unit had a number for at this frame,
+    /// in rising order of index. A parameter it has no number for yet is not
+    /// in the list, which is not the same as one that is 0.
+    pub params: Vec<UnitParam>,
+}
+
+/// One unit rules parameter's number on a [`StatusKey`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UnitParam {
+    /// Its index in [`Info::unit_params`].
+    pub index: u8,
+    /// The bits of the float. [`UnitParam::value`] gives the number.
+    pub bits: u32,
+}
+
+impl UnitParam {
+    pub fn new(index: u8, value: f32) -> Self {
+        // Nothing and minus nothing are one value, and have to compare as one.
+        let value = if value == 0.0 { 0.0 } else { value };
+        Self {
+            index,
+            bits: value.to_bits(),
+        }
+    }
+
+    pub fn value(&self) -> f32 {
+        f32::from_bits(self.bits)
+    }
 }
 
 /// The bits of a [`StatusKey`]'s flags.
@@ -490,4 +518,8 @@ pub struct Info {
     pub team_params: Vec<String>,
     /// The names of the game rules parameters the track holds.
     pub game_params: Vec<String>,
+    /// The names of the unit rules parameters the track holds. A
+    /// [`UnitParam`] names one by its index here. Empty in a track written
+    /// before recorder version 10, and for a game whose adapter names none.
+    pub unit_params: Vec<String>,
 }

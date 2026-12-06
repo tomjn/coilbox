@@ -677,6 +677,7 @@ fn recording_for(
         last_frame,
         team_params: adapter.map(|a| a.team_params.clone()).unwrap_or_default(),
         game_params: adapter.map(|a| a.game_params.clone()).unwrap_or_default(),
+        unit_params: adapter.map(|a| a.unit_params.clone()).unwrap_or_default(),
     })
 }
 
@@ -1113,7 +1114,7 @@ mod tests {
 
     /// The recorder keeps the rules parameters that the game's playback adapter
     /// names, so a recording of a game with an adapter asks for them, and one
-    /// of a game with none asks for none (issue #3982).
+    /// of a game with none asks for none (issues #3982 and #5628).
     #[test]
     fn a_recording_asks_for_the_rules_parameters_the_games_adapter_names() {
         let request_for = |short_name: &str| {
@@ -1147,8 +1148,16 @@ mod tests {
             ),
             "{beyond_all_reason}"
         );
+        let zero_k = request_for("ZK");
+        assert!(
+            zero_k.contains(
+                "unitParams = {\"slowState\", \"on_fire\", \"disarmed\", \"cloak_shield\"},"
+            ),
+            "{zero_k}"
+        );
         let other = request_for("some_game");
         assert!(other.contains("teamParams = {},"), "{other}");
+        assert!(other.contains("unitParams = {},"), "{other}");
     }
 
     /// The run every analysis has made so far: no recorder in the game, and a

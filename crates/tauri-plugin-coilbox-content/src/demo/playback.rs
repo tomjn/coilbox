@@ -2401,6 +2401,7 @@ end
                     root().join("lua/rewind-player/tests/headless/fixture_match.lua"),
                     "coilbox_rewind_playback_fixture_match.lua".into(),
                 )],
+                files: &[],
                 script_words: &[],
                 known: None,
             },

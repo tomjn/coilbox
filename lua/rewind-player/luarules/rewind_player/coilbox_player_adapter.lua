@@ -53,7 +53,11 @@ M.HOOKS = {
 	timelineClearance = true,
 }
 
-local LISTS = { "gadgets", "widgets", "units", "features", "teamParams", "gameParams", "matchTimeWidgets" }
+-- unitParams is the recorder's (issue #5628). The player sets none of them, and
+-- checks the list as it does the others.
+local LISTS = {
+	"gadgets", "widgets", "units", "features", "teamParams", "gameParams", "unitParams", "matchTimeWidgets",
+}
 
 --- A copy of a list of names, which are case sensitive and kept as they are.
 local function copied(list)

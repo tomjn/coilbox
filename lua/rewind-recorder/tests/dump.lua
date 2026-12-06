@@ -33,6 +33,7 @@ M.TEAM_RESOURCES = 13
 M.TEAM_ECONOMY = 14
 M.TEAM_PARAMS = 15
 M.GAME_PARAMS = 16
+M.UNIT_PARAMS = 17
 
 --- How many numbers one row of each section holds. Build queues are the one
 -- section whose rows vary: a unit, a count, then four numbers for each item.
@@ -52,6 +53,7 @@ M.ROW = {
 	[M.TEAM_ECONOMY] = 17,
 	[M.TEAM_PARAMS] = 3,
 	[M.GAME_PARAMS] = 2,
+	[M.UNIT_PARAMS] = 3,
 }
 
 local u32 = ffi.typeof("uint32_t[1]")

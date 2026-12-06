@@ -15,7 +15,7 @@ use crate::pose::{self, PieceSample};
 use crate::thin::{Curve, Rules};
 use coilbox_track::{
     pose_at, projectile_at, status_at, transform_at, value_allowance, value_at, value_code,
-    PoseKey, ProjectileKey, Quantiser, StatusKey, TransformKey, ValueKey, FRACTION_FULL,
+    PoseKey, ProjectileKey, Quantiser, StatusKey, TransformKey, UnitParam, ValueKey, FRACTION_FULL,
 };
 
 fn distance(a: [f64; 3], b: [f64; 3]) -> f64 {
@@ -85,8 +85,8 @@ impl Curve for TransformCurve {
 }
 
 /// A unit's health, build progress and shield charge as fractions from 0 to
-/// 1, and its flags and stockpile.
-#[derive(Debug, Clone, Copy)]
+/// 1, its flags and stockpile, and its unit rules parameters.
+#[derive(Debug, Clone)]
 pub(crate) struct StatusSample {
     pub frame: u32,
     pub health: f64,
@@ -94,6 +94,7 @@ pub(crate) struct StatusSample {
     pub shield: f64,
     pub flags: u8,
     pub stockpile: u16,
+    pub params: Vec<UnitParam>,
 }
 
 /// The furthest a dropped health, build progress or shield charge sample may
@@ -126,18 +127,21 @@ impl Curve for StatusCurve {
             flags: s.flags,
             shield: q.fraction(s.shield),
             stockpile: s.stockpile,
+            params: s.params.clone(),
         })
     }
 
-    /// The largest of the three fractions' errors. Flags and a stockpile are
-    /// not on a scale, so a sample whose flags or stockpile the track gets
-    /// wrong is infinitely far from it.
+    /// The largest of the three fractions' errors. Flags, a stockpile and the
+    /// unit rules parameters are not on a scale, so a sample whose flags,
+    /// stockpile or parameters the track gets wrong is infinitely far from it.
     fn error(&self, _: &Quantiser, keys: &[StatusKey], s: &StatusSample) -> f64 {
         match status_at(keys, s.frame) {
-            Some(t) if t.flags == s.flags && t.stockpile == s.stockpile => (t.health - s.health)
-                .abs()
-                .max((t.build - s.build).abs())
-                .max((t.shield - s.shield).abs()),
+            Some(t) if t.flags == s.flags && t.stockpile == s.stockpile && t.params == s.params => {
+                (t.health - s.health)
+                    .abs()
+                    .max((t.build - s.build).abs())
+                    .max((t.shield - s.shield).abs())
+            }
             _ => f64::INFINITY,
         }
     }

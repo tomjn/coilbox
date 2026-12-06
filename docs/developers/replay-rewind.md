@@ -173,6 +173,7 @@ Every key is optional. A key that is not in this table is refused, so a misspell
 | `features` | list of names | Feature definitions the player never creates. |
 | `teamParams` | list of names | Team rules parameters that are the recording's to set, described under [Your game's own numbers](#your-games-own-numbers). |
 | `gameParams` | list of names | The same for game rules parameters. |
+| `unitParams` | list of names | Unit rules parameters to record, described under [Your units' own numbers](#your-units-own-numbers). The player does not set them. |
 | `matchTimeWidgets` | list of file names | Widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`, described under [The match's time](#the-matchs-time). |
 | `hooks` | table of functions | Optional functions, described under [Hooks](#hooks). |
 
@@ -210,6 +211,16 @@ A parameter the match had not set yet at the frame showing is left alone. The pl
 Name a parameter when a gadget that stays loaded would otherwise write the playback's own figure into it. Splinter Faction's supply gadget counts the units in the world, and in a playback those are the units the player has placed. Its adapter names `supplyUsed`, `supplyMax` and `researchPoints`, and keeps both gadgets, because the game's build menu asks them what a team may build.
 
 A recording made before a name was added to the adapter does not have that parameter. The player logs the name and leaves the parameter to your game. Clearing the track and recording the replay again adds it.
+
+### Your units' own numbers
+
+A game can keep numbers for each unit too, set with `Spring.SetUnitRulesParam`. Zero-K keeps how slowed a unit is in `slowState`, and whether it burns in `on_fire`. Name the ones a replay should show in `unitParams`, spelt as your gadget spells them (issue #5628).
+
+When a replay is recorded, the recorder reads each named parameter for every unit each time it samples the units, which is every third frame. It writes a parameter when its number changes. Only a number is recorded. A parameter that holds text or a boolean, or that your game takes away, keeps the last number the track has for it. A unit your game never gave the parameter has no number for it in the track, which is not the same as a number of 0.
+
+The track holds them for the hub and for coilbox's own views to read. The player does not set them in a playback, so your game's gadgets and widgets see only what the playback itself sets. Each name costs a lookup for every unit on every sample, so name the parameters a viewer would want to see, not every one your game has.
+
+Coilbox ships a Zero-K adapter that names `slowState`, `on_fire`, `disarmed` and `cloak_shield`. It switches nothing off, since no Zero-K track has been played back yet to see what fights one.
 
 ### Hooks
 
@@ -413,7 +424,7 @@ Recorded:
 - Every feature, and every projectile on every frame.
 - Terrain changes.
 - Team resources, read on every frame. For metal and for energy: what each team holds, its storage, income, expense, pull, share level, what it sent and received, and what it wasted with storage full.
-- The rules parameters your adapter names, whenever one changes. See [Your game's own numbers](#your-games-own-numbers).
+- The rules parameters your adapter names, whenever one changes. See [Your game's own numbers](#your-games-own-numbers) and [Your units' own numbers](#your-units-own-numbers).
 
 Positions in the track are within half an elmo of the sampled ones. That is the track's tolerance. What a team holds is within half a unit of the recorded figure, or within a 1,024th of the figure when that is more. Storage, share level and rules parameters are exact.
 

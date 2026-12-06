@@ -33,6 +33,8 @@ pub struct FrameSpec {
     pub team_params: Vec<[f32; 3]>,
     /// A parameter's number from 1, and its value.
     pub game_params: Vec<[f32; 2]>,
+    /// A unit, a unit parameter's number from 1, and its value.
+    pub unit_params: Vec<[f32; 3]>,
 }
 
 fn section(out: &mut Vec<f32>, code: u32, numbers: Vec<f32>) {
@@ -59,6 +61,7 @@ pub fn frame_payload(frame: u32, f: &FrameSpec) -> Vec<u8> {
     section(&mut n, 6, flat(&f.work));
     section(&mut n, 7, f.queues.iter().flatten().copied().collect());
     section(&mut n, 8, flat(&f.poses));
+    section(&mut n, 17, flat(&f.unit_params));
     section(&mut n, 2, flat(&f.destroyed));
     section(&mut n, 3, flat(&f.given));
     section(&mut n, 9, flat(&f.features_created));
@@ -207,6 +210,9 @@ pub struct Scene {
     /// The rules parameters the header names. `None` leaves both lists out of
     /// the header, as a dump from before issue #3982.
     pub params: Option<(Vec<String>, Vec<String>)>,
+    /// The unit rules parameters the header names. Empty leaves the list out
+    /// of the header, as a dump from before issue #5628.
+    pub unit_params: Vec<String>,
 }
 
 /// Every model: a base, a turret 5 elmos up from it, a barrel 2 up and 3
@@ -242,7 +248,16 @@ impl Scene {
             rest: true,
             model_type: "s3o".into(),
             params: None,
+            unit_params: Vec::new(),
         }
+    }
+
+    /// Unit `unit`'s parameter number `param`, from 1, is `value` from
+    /// block `frame` on, which is a sample frame as the recorder writes it.
+    pub fn unit_param(&mut self, frame: u32, unit: u32, param: u32, value: f32) {
+        self.frame(frame)
+            .unit_params
+            .push([unit as f32, param as f32, value]);
     }
 
     /// What team `team` holds from block `frame` on.
@@ -344,6 +359,9 @@ impl Scene {
         }
         if let Some((team, game)) = &self.params {
             radii += &format!(",\"teamParams\":{team:?},\"gameParams\":{game:?}");
+        }
+        if !self.unit_params.is_empty() {
+            radii += &format!(",\"unitParams\":{:?}", self.unit_params);
         }
         format!(
             concat!(

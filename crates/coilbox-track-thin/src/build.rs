@@ -186,6 +186,7 @@ impl Sink for Thinner {
                 shield: point.shield,
                 flags: point.flags,
                 stockpile: point.stockpile,
+                params: point.params.clone(),
             },
             &mut b.unit.status,
         )?;

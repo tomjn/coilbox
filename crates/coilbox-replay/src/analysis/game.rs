@@ -87,6 +87,8 @@ pub struct Recording {
     pub team_params: Vec<String>,
     /// The game rules parameters to keep.
     pub game_params: Vec<String>,
+    /// The unit rules parameters to keep (issue #5628).
+    pub unit_params: Vec<String>,
 }
 
 /// The recorder's request file: a Lua table.
@@ -96,10 +98,11 @@ fn recorder_request(recording: &Recording) -> String {
         format!("{{{}}}", quoted.join(", "))
     };
     format!(
-        "-- Asks the coilbox rewind recorder to record this run.\nreturn {{\n  lastFrame = {},\n  teamParams = {},\n  gameParams = {},\n}}\n",
+        "-- Asks the coilbox rewind recorder to record this run.\nreturn {{\n  lastFrame = {},\n  teamParams = {},\n  gameParams = {},\n  unitParams = {},\n}}\n",
         recording.last_frame,
         list(&recording.team_params),
         list(&recording.game_params),
+        list(&recording.unit_params),
     )
 }
 
@@ -258,7 +261,7 @@ mod tests {
         let request = std::fs::read_to_string(dir.join(RECORDER_REQUEST_PATH)).expect("read");
         assert!(
             request.contains(
-                "return {\n  lastFrame = 23200,\n  teamParams = {},\n  gameParams = {},\n}"
+                "return {\n  lastFrame = 23200,\n  teamParams = {},\n  gameParams = {},\n  unitParams = {},\n}"
             ),
             "{request}"
         );
@@ -272,11 +275,12 @@ mod tests {
             last_frame: 9,
             team_params: vec!["supplyUsed".into(), "odd \"name\"".into()],
             game_params: vec!["wave".into()],
+            unit_params: vec!["slowState".into()],
         });
 
         assert!(
             request.contains(
-                "  teamParams = {\"supplyUsed\", \"odd \\\"name\\\"\"},\n  gameParams = {\"wave\"},\n"
+                "  teamParams = {\"supplyUsed\", \"odd \\\"name\\\"\"},\n  gameParams = {\"wave\"},\n  unitParams = {\"slowState\"},\n"
             ),
             "{request}"
         );
@@ -287,6 +291,7 @@ mod tests {
     fn the_recorder_reads_the_parameter_lists_this_side_writes() {
         assert!(RECORDER.contains("request.teamParams"));
         assert!(RECORDER.contains("request.gameParams"));
+        assert!(RECORDER.contains("request.unitParams"));
     }
 
     /// The recorder reads its request and writes its file by names of its own

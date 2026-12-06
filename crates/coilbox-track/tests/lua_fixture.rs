@@ -33,8 +33,12 @@ fn dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../lua/rewind-player/tests/fixtures")
 }
 
+/// The unit rules parameters are in the fixture so that the Lua reader is
+/// checked against a track that has their columns (issue #5628).
 fn built() -> Track {
-    common::random_track(SEED, WINDOWS, WINDOW_LENGTH, UNITS)
+    let mut track = common::random_track(SEED, WINDOWS, WINDOW_LENGTH, UNITS);
+    common::with_unit_params(&mut track);
+    track
 }
 
 fn num(v: f64) -> String {

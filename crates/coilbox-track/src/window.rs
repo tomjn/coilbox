@@ -160,6 +160,8 @@ impl Window {
         let mut status_time = Vec::new();
         let (mut health, mut build, mut status_flags) = (Vec::new(), Vec::new(), Vec::new());
         let (mut shield, mut stockpile) = (Vec::new(), Vec::new());
+        let (mut param_count, mut param_index, mut param_value) =
+            (Vec::new(), Vec::new(), Vec::new());
         let mut track_weapon = Vec::new();
         let mut track_keys = Vec::new();
         let mut target_time = Vec::new();
@@ -241,12 +243,25 @@ impl Window {
                 &what,
             )?;
             let (mut h, mut b, mut sh) = (0u16, 0u16, 0u16);
+            let mut params: &[UnitParam] = &[];
             for k in &u.status {
                 health.push(wrap(&mut h, k.health));
                 build.push(wrap(&mut b, k.build_progress));
                 status_flags.push(k.flags);
                 shield.push(wrap(&mut sh, k.shield));
                 stockpile.push(k.stockpile);
+                // A key carries the parameters that are not as the key before
+                // had them, so the unit's first key in the window has all.
+                let mut carried = 0u8;
+                for p in &k.params {
+                    if !params.contains(p) {
+                        param_index.push(p.index);
+                        param_value.push(p.bits);
+                        carried += 1;
+                    }
+                }
+                param_count.push(carried);
+                params = &k.params;
             }
 
             for t in &u.targets {
@@ -372,6 +387,11 @@ impl Window {
         }
         if stockpile.iter().any(|n| *n != 0) {
             c.set_u16(37, stockpile);
+        }
+        if !param_index.is_empty() {
+            c.set_u8(49, param_count);
+            c.set_u8(50, param_index);
+            c.set_f32_bits(51, param_value);
         }
         c.set_u8(40, track_weapon);
         c.set_u16(41, track_keys);
@@ -785,15 +805,32 @@ fn decode_status(c: &Chunk, units: &mut [WindowUnit], counts: &[usize], start: u
     let flags = exactly(c.u8s(35)?, total, 35)?;
     let shield = or_zero(c.u16s(36)?, total, 36)?;
     let stockpile = or_zero(c.u16s(37)?, total, 37)?;
+    let carried = or_zero(c.u8s(49)?, total, 49)?;
+    let entries: usize = carried.iter().map(|n| *n as usize).sum();
+    let param_index = exactly(c.u8s(50)?, entries, 50)?;
+    let param_value = exactly(c.f32_bits(51)?, entries, 51)?;
+    let mut entry = 0;
     let mut pos = 0;
     for (u, k) in units.iter_mut().zip(counts) {
         let what = format!("the status keys of unit {}", u.unit.serial);
         let at = frames(&times[pos..pos + k], start, &what)?;
         let (mut h, mut b, mut sh) = (0u16, 0u16, 0u16);
+        let mut params: Vec<UnitParam> = Vec::new();
         for i in 0..*k {
             h = h.wrapping_add(health[pos + i]);
             b = b.wrapping_add(build[pos + i]);
             sh = sh.wrapping_add(shield[pos + i]);
+            for _ in 0..carried[pos + i] {
+                let p = UnitParam {
+                    index: param_index[entry],
+                    bits: param_value[entry],
+                };
+                entry += 1;
+                match params.binary_search_by_key(&p.index, |n| n.index) {
+                    Ok(at) => params[at] = p,
+                    Err(at) => params.insert(at, p),
+                }
+            }
             u.unit.status.push(StatusKey {
                 frame: at[i],
                 health: h,
@@ -801,6 +838,7 @@ fn decode_status(c: &Chunk, units: &mut [WindowUnit], counts: &[usize], start: u
                 flags: flags[pos + i],
                 shield: sh,
                 stockpile: stockpile[pos + i],
+                params: params.clone(),
             });
         }
         pos += k;
@@ -1061,6 +1099,9 @@ pub struct UnitState {
     pub shield: f64,
     /// How many shots its stockpile holds.
     pub stockpile: u16,
+    /// The unit rules parameters it has a number for, by their index in
+    /// [`crate::Info::unit_params`].
+    pub params: Vec<UnitParam>,
     /// A weapon with no track has no target.
     pub targets: Vec<TargetState>,
     /// A piece with no track is at rest.
@@ -1166,6 +1207,7 @@ impl Window {
                 flags: status.flags,
                 shield: status.shield,
                 stockpile: status.stockpile,
+                params: status.params,
                 targets,
                 poses,
                 queue,
