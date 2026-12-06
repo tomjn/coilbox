@@ -14858,6 +14858,10 @@ msgstr "bygger"
 msgid "Builder"
 msgstr "Bygger"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Builder work"
+msgstr ""
+
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Builders"
@@ -49534,6 +49538,10 @@ msgstr "XP-bonus for forutsigelse av mål"
 msgid "Targeting facility"
 msgstr "Sikteanlegg"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Targets"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Targets the edge, not the centre"
@@ -53104,6 +53112,10 @@ msgstr "Høydekartet for omgivelsene «{file}» er {wideWidth} ganger {wideHeigh
 #, fuzzy
 msgid "The surround picture \"{file}\" is {wideWidth} by {wideHeight} pixels. It must be {wantWidth} by {wantHeight} to reach as far as the surround heightmap."
 msgstr "Omgivelsesbildet «{file}» er {wideWidth} ganger {wideHeight} piksler. Det må være {wantWidth} ganger {wantHeight} for å nå like langt som høydekartet for omgivelsene."
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "The Targets switch draws a thin line from each unit to what it is shooting at, and Builder work a dashed line to what it is building, repairing or reclaiming. A selected unit shows only its own lines and the lines aimed at it."
+msgstr ""
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy

@@ -20,6 +20,13 @@ import {
   paintStates,
   type StateCounts,
 } from "./states";
+import {
+  NO_LINES,
+  noTargets,
+  paintTargets,
+  type TargetCounts,
+  type TargetLines,
+} from "./targets";
 import { iconGrowth } from "./zoom";
 
 /** The canvas the scene is drawn on. `width` and `height` are its own pixels,
@@ -66,6 +73,8 @@ export interface PaintCounts {
   bars: BarCounts;
   /** How many shield and decloak circles were drawn. */
   circles: CircleCounts;
+  /** How many target and builder lines were drawn. */
+  targets: TargetCounts;
 }
 
 /** The part of a 2D context the painter uses, so a test can hand it a
@@ -251,6 +260,8 @@ export function buildAlpha(build: number): number {
  * `circles` turns on the shield and decloak circles of `circles.ts` (#5651),
  * drawn under the units, or null for none. `drawings` are what players drew
  * on the map (#5635), drawn last over everything, or null for none.
+ * `targets` says which lines from units to what they aim at and work on are
+ * drawn (#5653), under the units.
  */
 export function paintScene(
   ctx: PaintContext,
@@ -264,6 +275,7 @@ export function paintScene(
   rings: RangeRings | null = null,
   circles: UnitCircles | null = null,
   drawings: readonly ReplayDrawing[] | null = null,
+  targets: TargetLines = NO_LINES,
 ): PaintCounts {
   const { scale, pixelRatio: u, originX, originZ } = view;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -272,6 +284,17 @@ export function paintScene(
 
   paintWrecks(ctx, scene, view);
   const circleCounts = paintCircles(ctx, scene, circles, view);
+  const lines =
+    scene.lines === 0
+      ? noTargets()
+      : paintTargets(ctx, scene, teams, u, targets, (l, out) => {
+          const from = scene.lineFrom[l];
+          out.fromX = (scene.unitX[from] - originX) * scale;
+          out.fromY = (scene.unitZ[from] - originZ) * scale;
+          out.toX = (scene.lineToX[l] - originX) * scale;
+          out.toY = (scene.lineToZ[l] - originZ) * scale;
+          return true;
+        });
   const { ringed, iconed } = paintUnits(
     ctx,
     scene,
@@ -337,6 +360,7 @@ export function paintScene(
     states: marks,
     bars: barCounts,
     circles: circleCounts,
+    targets: lines,
   };
 }
 

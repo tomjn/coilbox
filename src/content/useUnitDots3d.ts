@@ -5,6 +5,7 @@ import type { UnitCircles } from "./replayMapView/circles";
 import type { UnitIcons } from "./replayMapView/icons";
 import type { TeamStyle } from "./replayMapView/paint";
 import type { RangeRings } from "./replayMapView/rings";
+import { NO_LINES, type TargetLines } from "./replayMapView/targets";
 import {
   createUnitDotsLayer,
   type DotGround,
@@ -33,6 +34,7 @@ export function useUnitDots3d(
   bars = false,
   rings: RangeRings | null = null,
   circles: UnitCircles | null = null,
+  targets: TargetLines = NO_LINES,
 ): void {
   const barsRef = useRef(bars);
   barsRef.current = bars;
@@ -40,6 +42,8 @@ export function useUnitDots3d(
   ringsRef.current = rings;
   const circlesRef = useRef(circles);
   circlesRef.current = circles;
+  const targetsRef = useRef(targets);
+  targetsRef.current = targets;
   const explosionsRef = useRef(explosions);
   explosionsRef.current = explosions;
   const statesRef = useRef(states);
@@ -65,6 +69,7 @@ export function useUnitDots3d(
       bars: barsRef.current,
       rings: ringsRef.current,
       circles: circlesRef.current,
+      targets: targetsRef.current,
       env: {
         requestFrame: (callback) => requestAnimationFrame(callback),
         cancelFrame: (id) => cancelAnimationFrame(id),
@@ -104,4 +109,8 @@ export function useUnitDots3d(
   useEffect(() => {
     layerRef.current?.setCircles(circles);
   }, [circles]);
+
+  useEffect(() => {
+    layerRef.current?.setTargets(targets);
+  }, [targets]);
 }

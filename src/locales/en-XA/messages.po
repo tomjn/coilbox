@@ -12154,6 +12154,10 @@ msgstr ""
 msgid "Builder"
 msgstr ""
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Builder work"
+msgstr ""
+
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 msgid "Builders"
 msgstr ""
@@ -40539,6 +40543,10 @@ msgstr ""
 msgid "Targeting facility"
 msgstr ""
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Targets"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Targets the edge, not the centre"
 msgstr ""
@@ -43468,6 +43476,10 @@ msgstr ""
 
 #: src/conquest/handmade/read.ts
 msgid "The surround picture \"{file}\" is {wideWidth} by {wideHeight} pixels. It must be {wantWidth} by {wantHeight} to reach as far as the surround heightmap."
+msgstr ""
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "The Targets switch draws a thin line from each unit to what it is shooting at, and Builder work a dashed line to what it is building, repairing or reclaiming. A selected unit shows only its own lines and the lines aimed at it."
 msgstr ""
 
 #: src/content/pages/components/ReplayMap3D.tsx

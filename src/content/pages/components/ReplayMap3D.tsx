@@ -26,6 +26,10 @@ import {
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapRings } from "../../unitMapRings";
 import { useUnitMapStates } from "../../unitMapStates";
+import {
+  useUnitMapBuilderLines,
+  useUnitMapTargetLines,
+} from "../../unitMapTargets";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
 import { useUnitDots3d } from "../../useUnitDots3d";
 import { useUnitMapIcons } from "../../useUnitMapIcons";
@@ -170,6 +174,18 @@ export function ReplayMap3D({
   // And its States switch.
   const [statesOn] = useUnitMapStates();
   const [bars] = useUnitMapBars();
+  // And its Targets and Builder work switches, and the unit chosen there.
+  const [weaponLines] = useUnitMapTargetLines();
+  const [builderLines] = useUnitMapBuilderLines();
+  const chosenSerial = chosen?.serial ?? null;
+  const targets = useMemo(
+    () => ({
+      weapons: weaponLines,
+      builders: builderLines,
+      selected: chosenSerial,
+    }),
+    [weaponLines, builderLines, chosenSerial],
+  );
   const params = track?.header.unitParams ?? NO_PARAMS;
   const colours = useMemo(() => paramColours(params), [params]);
   // And its Rings switch, round the unit chosen there.
@@ -194,6 +210,7 @@ export function ReplayMap3D({
     bars,
     rings,
     circles,
+    targets,
   );
 
   return (

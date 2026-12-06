@@ -12155,6 +12155,10 @@ msgstr "builder"
 msgid "Builder"
 msgstr "Builder"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Builder work"
+msgstr "Builder work"
+
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 msgid "Builders"
 msgstr "Builders"
@@ -40540,6 +40544,10 @@ msgstr "Target-leading XP bonus"
 msgid "Targeting facility"
 msgstr "Targeting facility"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Targets"
+msgstr "Targets"
+
 #: src/content/unitFieldNotes.ts
 msgid "Targets the edge, not the centre"
 msgstr "Targets the edge, not the centre"
@@ -43470,6 +43478,10 @@ msgstr "The surround heightmap \"{file}\" is {wideWidth} by {wideHeight} pixels 
 #: src/conquest/handmade/read.ts
 msgid "The surround picture \"{file}\" is {wideWidth} by {wideHeight} pixels. It must be {wantWidth} by {wantHeight} to reach as far as the surround heightmap."
 msgstr "The surround picture \"{file}\" is {wideWidth} by {wideHeight} pixels. It must be {wantWidth} by {wantHeight} to reach as far as the surround heightmap."
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "The Targets switch draws a thin line from each unit to what it is shooting at, and Builder work a dashed line to what it is building, repairing or reclaiming. A selected unit shows only its own lines and the lines aimed at it."
+msgstr "The Targets switch draws a thin line from each unit to what it is shooting at, and Builder work a dashed line to what it is building, repairing or reclaiming. A selected unit shows only its own lines and the lines aimed at it."
 
 #: src/content/pages/components/ReplayMap3D.tsx
 msgid "The terrain comes from the map's own height data."

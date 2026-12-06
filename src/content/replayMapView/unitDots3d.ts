@@ -20,7 +20,9 @@
  * screen, again whenever the camera moves. The health and build bars (#5625)
  * are painted there too, by `paintBars`, under a unit whose footprint is large
  * enough on screen, so a far camera shows none. The chosen unit's range rings
- * (#5642) are painted there too, each point stood on the ground.
+ * (#5642) are painted there too, each point stood on the ground. The lines to
+ * targets (#5653) are painted there first, by `paintTargets`, from each unit's dot to its
+ * target's dot or to the ground under a place, feature or projectile.
  *
  * The layer draws when the clock moves or a window of the track arrives, once
  * per animation frame however many of those came first, and asks for no frame
@@ -72,6 +74,15 @@ import {
   type StateCounts,
   type StatesContext,
 } from "./states";
+import {
+  type LineEnds,
+  NO_LINES,
+  paintTargets,
+  type TargetCounts,
+  type TargetLines,
+  type TargetsContext,
+  wantsLines,
+} from "./targets";
 
 /** The ground the dots stand on: the map's extent in elmos, its relief and the
  *  pair of heights the terrain's displacement is scaled by. */
@@ -202,6 +213,9 @@ export interface UnitDotsDeps {
   rings?: RangeRings | null;
   /** The shield and decloak circles (#5651). Left out or null there are none. */
   circles?: UnitCircles | null;
+  /** Which lines to targets to draw, as the flat map's Targets and Builder
+   *  work switches say. Left out there are none. */
+  targets?: TargetLines;
 }
 
 export interface UnitDotsLayer {
@@ -225,6 +239,11 @@ export interface UnitDotsLayer {
   /** How many circles the last picture drew on the overlay, or null when there
    *  is no overlay. */
   lastCircles(): CircleCounts | null;
+  /** Draw these lines to targets from the next picture. */
+  setTargets(lines: TargetLines): void;
+  /** How many lines the last picture drew on the overlay, or null when there
+   *  is no overlay. */
+  lastTargets(): TargetCounts | null;
   /** How many of each state mark the last picture drew on the overlay, or
    *  null when there is no overlay. */
   lastStates(): StateCounts | null;
@@ -359,7 +378,8 @@ function disposeGroup(group: Group): void {
 export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   const { view, track, clock, ground, env } = deps;
   const collected = createMapScene();
-  let colours = dotColours(deps.teams);
+  let teams = deps.teams;
+  let colours = dotColours(teams);
   let icons = deps.icons ?? null;
   let allPositions = new Float32Array(0);
   let allRgb = new Float32Array(0);
@@ -377,6 +397,11 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   let circles = deps.circles ?? null;
   let circleCounts: CircleCounts | null = null;
   const ringPoint = new Float32Array(3);
+  let targets = deps.targets ?? NO_LINES;
+  let targetCounts: TargetCounts | null = null;
+  /** A scene position for the far end of a line, reused. */
+  const lineEnd = new Float32Array(3);
+  const lineAt: MarkPlace = { x: 0, y: 0, reach: 0 };
   /** The size on screen, in CSS pixels, of each unit drawn in the last
    *  picture, 0 for one not drawn. */
   let sizeOf = new Float32Array(0);
@@ -410,6 +435,7 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     barCounts = null;
     ringCount = 0;
     circleCounts = null;
+    targetCounts = null;
     if (collected.frame < 0) return;
     const place = (i: number, out: MarkPlace) => {
       if (sizeOf[i] === 0) return false;
@@ -451,6 +477,42 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
           height,
         ),
       ratio,
+    );
+    targetCounts = paintTargets(
+      overlayCtx as TargetsContext,
+      collected,
+      teams,
+      ratio,
+      targets,
+      (l: number, out: LineEnds) => {
+        const from = collected.lineFrom[l];
+        if (sizeOf[from] === 0) return false;
+        if (!place(from, lineAt)) return false;
+        out.fromX = lineAt.x;
+        out.fromY = lineAt.y;
+        const to = collected.lineTo[l];
+        if (to >= 0) {
+          if (!place(to, lineAt)) return false;
+        } else {
+          stand(collected.lineToX[l], collected.lineToZ[l], lineEnd, 0);
+          if (
+            !projectToCanvas(
+              view.camera,
+              lineEnd[0],
+              lineEnd[1],
+              lineEnd[2],
+              width,
+              height,
+              lineAt,
+            )
+          ) {
+            return false;
+          }
+        }
+        out.toX = lineAt.x;
+        out.toY = lineAt.y;
+        return true;
+      },
     );
     if (bars) {
       // An icon is the same size at any distance, so the unit's footprint on
@@ -619,7 +681,11 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   const draw = (): number | null => {
     const frame = clock.frame;
     track.follow(frame, clock.direction);
-    if (!collectScene(track, frame, collected, explosions)) return null;
+    if (
+      !collectScene(track, frame, collected, explosions, wantsLines(targets))
+    ) {
+      return null;
+    }
     writeBlasts(deaths, 1);
     writeBlasts(landings, 0);
     writeWrecks();
@@ -697,6 +763,7 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
 
   return {
     setTeams(next) {
+      teams = next;
       colours = dotColours(next);
       invalidate();
     },
@@ -733,6 +800,18 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     },
     lastRings: () => ringCount,
     lastCircles: () => circleCounts,
+    setTargets(next) {
+      if (
+        next.weapons === targets.weapons &&
+        next.builders === targets.builders &&
+        next.selected === targets.selected
+      ) {
+        return;
+      }
+      targets = next;
+      invalidate();
+    },
+    lastTargets: () => targetCounts,
     lastStates: () => stateCounts,
     lastBars: () => barCounts,
     drawNow: draw,

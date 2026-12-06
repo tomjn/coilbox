@@ -14,6 +14,7 @@ import {
 } from "./paint";
 import type { RangeRings } from "./rings";
 import { collectScene, createMapScene, unitAt } from "./scene";
+import { NO_LINES, type TargetLines, wantsLines } from "./targets";
 
 /** What the view can say about the frame it was last asked to draw. */
 export type MapViewStatus =
@@ -48,6 +49,8 @@ export interface MapViewOptions {
   circles?: UnitCircles | null;
   /** What players drew on the map (#5635). Left out or null there are none. */
   drawings?: readonly ReplayDrawing[] | null;
+  /** Which lines to targets to draw (#5653). Left out there are none. */
+  targets?: TargetLines;
   /** The canvas's context and its size now, or null when there is none. */
   surface(): { ctx: PaintContext; view: MapViewport } | null;
   env: MapViewEnv;
@@ -86,6 +89,8 @@ export interface MapView {
   /** Draw what players drew on the map from the next picture, or none for
    *  null. */
   setDrawings(drawings: readonly ReplayDrawing[] | null): void;
+  /** Draw these lines to targets from the next picture. */
+  setTargets(lines: TargetLines): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
   pick(
     x: number,
@@ -123,6 +128,7 @@ export function createMapView(options: MapViewOptions): MapView {
   let rings = options.rings ?? null;
   let circles = options.circles ?? null;
   let drawings = options.drawings ?? null;
+  let targets = options.targets ?? NO_LINES;
   const scene = createMapScene();
   let shown = false;
   let dirty = true;
@@ -148,7 +154,7 @@ export function createMapView(options: MapViewOptions): MapView {
     handle.follow(frame, clock.direction);
     const surface = options.surface();
     if (!surface) return null;
-    if (!collectScene(handle, frame, scene, explosions)) {
+    if (!collectScene(handle, frame, scene, explosions, wantsLines(targets))) {
       const error = handle.windowFault(frame);
       say(error ? { kind: "fault", error } : { kind: "loading" });
       return null;
@@ -165,6 +171,7 @@ export function createMapView(options: MapViewOptions): MapView {
       rings,
       circles,
       drawings,
+      targets,
     );
     painted = surface.view;
     say({ kind: "ready" });
@@ -251,6 +258,17 @@ export function createMapView(options: MapViewOptions): MapView {
     setDrawings(next) {
       if (next === drawings) return;
       drawings = next;
+      invalidate();
+    },
+    setTargets(next) {
+      if (
+        next.weapons === targets.weapons &&
+        next.builders === targets.builders &&
+        next.selected === targets.selected
+      ) {
+        return;
+      }
+      targets = next;
       invalidate();
     },
     pick(x, y) {
