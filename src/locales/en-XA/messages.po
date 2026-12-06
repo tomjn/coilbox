@@ -2569,14 +2569,6 @@ msgstr ""
 msgid "{game} does not declare {names}."
 msgstr ""
 
-#: src/content/pages/components/LivingValueChart.tsx
-msgid "{game} is not installed, so nothing says what a unit costs or what it is for."
-msgstr ""
-
-#: src/content/pages/components/ReplayAwards.tsx
-msgid "{game} is not installed, so nothing says what a unit costs. The awards that need a cost are left out."
-msgstr ""
-
 #: src/content/pages/components/ReplayEventList.tsx
 msgid "{game} is not installed, so the units cannot be named. Each event shows its unit definition id."
 msgstr ""
@@ -6280,10 +6272,6 @@ msgstr ""
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 msgid "{unplacedCount, plural, one {# unit left out: its game has no short name coilbox knows.} other {# units left out: their games have no short name coilbox knows.}}"
-msgstr ""
-
-#: src/content/pages/components/LivingValueChart.tsx
-msgid "{unpricedCount} of {finishedCount} finished units have no cost in the installed game and count nothing."
 msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
@@ -15491,11 +15479,6 @@ msgstr ""
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 msgid "Costs"
-msgstr ""
-
-#: src/content/pages/components/LivingValueChart.tsx
-#: src/content/pages/components/ReplayAwards.tsx
-msgid "Costs and kinds"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -33753,11 +33736,6 @@ msgstr ""
 msgid "Reading engine versions…"
 msgstr ""
 
-#: src/content/pages/components/LivingValueChart.tsx
-msgid "Reading events and unit definitions…"
-msgstr ""
-
-#: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 #: src/content/pages/components/ReplayEventList.tsx
 msgid "Reading events…"
@@ -33943,7 +33921,6 @@ msgid "Reading this replay's statistics…"
 msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
-#: src/content/pages/components/ReplayAwards.tsx
 msgid "Reading unit definitions…"
 msgstr ""
 
@@ -40719,7 +40696,7 @@ msgid "the \"{kind}\" zone"
 msgstr ""
 
 #: src/content/pages/components/LivingValueChart.tsx
-msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the installed game's unit definitions, and every panel has the same scale. Metal and energy are never added together."
+msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
@@ -41240,8 +41217,6 @@ msgstr ""
 msgid "the events and chat"
 msgstr ""
 
-#: src/content/pages/components/LivingValueChart.tsx
-#: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 msgid "The events could not be read from this replay's analysis."
 msgstr ""
@@ -43419,16 +43394,8 @@ msgstr ""
 msgid "The units of this replay's game could not be read, so every mark is the same shape."
 msgstr ""
 
-#: src/content/pages/components/LivingValueChart.tsx
-msgid "The units of this replay's game could not be read, so nothing says what a unit costs or what it is for."
-msgstr ""
-
 #: src/content/pages/components/ReplayEventLayers.tsx
 msgid "The units of this replay's game could not be read, so nothing says which finished units are buildings, so this layer needs the game installed."
-msgstr ""
-
-#: src/content/pages/components/ReplayAwards.tsx
-msgid "The units of this replay's game could not be read, so the awards that need a cost are left out."
 msgstr ""
 
 #: src/hub/upload/messages.ts
@@ -44693,11 +44660,6 @@ msgstr ""
 msgid "This replay was played on {recorded}, which is not installed. Unit names come from {gameName}, a different build, and may be wrong."
 msgstr ""
 
-#: src/content/pages/components/LivingValueChart.tsx
-#: src/content/pages/components/ReplayAwards.tsx
-msgid "This replay was played on {recordedGame}, which is not installed. Costs and kinds come from {installedGame}, a different build, and may be wrong."
-msgstr ""
-
 #: src/content/pages/components/ReplayMapHeat.tsx
 msgid "This replay was played on {recordedGame}, which is not installed. Shapes come from {differentBuildName}, a different build, and may be wrong."
 msgstr ""
@@ -44714,8 +44676,6 @@ msgstr ""
 msgid "This replay was recorded on the replay playback game. It has no match of its own to record."
 msgstr ""
 
-#: src/content/pages/components/LivingValueChart.tsx
-#: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 #: src/content/pages/components/ReplayEventList.tsx
@@ -48718,7 +48678,9 @@ msgstr ""
 msgid "Worked out from what moved"
 msgstr ""
 
+#: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
+#: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Working out the figures…"
 msgstr ""

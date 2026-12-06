@@ -3123,15 +3123,6 @@ msgstr "{game} meegebracht door de eigen gepubliceerde tabel van dit spel"
 msgid "{game} does not declare {names}."
 msgstr "{game} declareert {names} niet."
 
-#: src/content/pages/components/LivingValueChart.tsx
-#, fuzzy
-msgid "{game} is not installed, so nothing says what a unit costs or what it is for."
-msgstr "{game} is niet geïnstalleerd, dus niets vertelt wat een eenheid kost of waar hij voor dient."
-
-#: src/content/pages/components/ReplayAwards.tsx
-msgid "{game} is not installed, so nothing says what a unit costs. The awards that need a cost are left out."
-msgstr ""
-
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
 msgid "{game} is not installed, so the units cannot be named. Each event shows its unit definition id."
@@ -7725,11 +7716,6 @@ msgstr "{unopenable, plural, one {# eenheid noemt een model in een formaat dat d
 #, fuzzy
 msgid "{unplacedCount, plural, one {# unit left out: its game has no short name coilbox knows.} other {# units left out: their games have no short name coilbox knows.}}"
 msgstr "{unplacedCount, plural, one {# eenheid weggelaten: het spel ervan heeft geen korte naam die coilbox kent.} other {# eenheden weggelaten: hun spellen hebben geen korte naam die coilbox kent.}}"
-
-#: src/content/pages/components/LivingValueChart.tsx
-#, fuzzy
-msgid "{unpricedCount} of {finishedCount} finished units have no cost in the installed game and count nothing."
-msgstr "{unpricedCount} van {finishedCount} voltooide eenheden hebben geen kosten in het geïnstalleerde spel en tellen niet mee."
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -18938,12 +18924,6 @@ msgstr "Kosten per levenspunt"
 #, fuzzy
 msgid "Costs"
 msgstr "Kosten"
-
-#: src/content/pages/components/LivingValueChart.tsx
-#: src/content/pages/components/ReplayAwards.tsx
-#, fuzzy
-msgid "Costs and kinds"
-msgstr "Kosten en soorten"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -41300,12 +41280,6 @@ msgstr "Inhoud lezen…"
 msgid "Reading engine versions…"
 msgstr "Engineversies lezen…"
 
-#: src/content/pages/components/LivingValueChart.tsx
-#, fuzzy
-msgid "Reading events and unit definitions…"
-msgstr "Gebeurtenissen en eenheidsdefinities lezen…"
-
-#: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
@@ -41533,7 +41507,6 @@ msgid "Reading this replay's statistics…"
 msgstr "De statistieken van deze replay lezen…"
 
 #: src/content/pages/components/MapAggregate.tsx
-#: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "Reading unit definitions…"
 msgstr "Eenheidsdefinities lezen…"
@@ -49824,9 +49797,8 @@ msgid "the \"{kind}\" zone"
 msgstr "de zone \"{kind}\""
 
 #: src/content/pages/components/LivingValueChart.tsx
-#, fuzzy
-msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the installed game's unit definitions, and every panel has the same scale. Metal and energy are never added together."
-msgstr "De kosten in {resourceName} van de voltooide, levende eenheden van elke lijn, elke {periodSec} seconden, gestapeld naar waarvoor elke eenheid dient. Een eenheid telt vanaf het moment dat ze voltooid is tot ze vernietigd wordt, en gaat mee als ze weggegeven of veroverd wordt. Een eenheid die nog gebouwd wordt, telt niet. Kosten en soorten komen uit de eenheidsdefinities van het geïnstalleerde spel, en elk paneel heeft dezelfde schaal. Metaal en energie worden nooit bij elkaar opgeteld."
+msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -50466,8 +50438,6 @@ msgstr "De eenhedenlijst van de engine kon niet gelezen worden."
 msgid "the events and chat"
 msgstr "de gebeurtenissen en chat"
 
-#: src/content/pages/components/LivingValueChart.tsx
-#: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
 msgid "The events could not be read from this replay's analysis."
@@ -53116,19 +53086,10 @@ msgstr "De eenheden van {gameName} konden niet gelezen worden, dus elke order to
 msgid "The units of this replay's game could not be read, so every mark is the same shape."
 msgstr "De eenheden van het spel van deze replay konden niet gelezen worden, dus elke markering heeft dezelfde vorm."
 
-#: src/content/pages/components/LivingValueChart.tsx
-#, fuzzy
-msgid "The units of this replay's game could not be read, so nothing says what a unit costs or what it is for."
-msgstr "De eenheden van het spel van deze replay konden niet gelezen worden, dus niets zegt wat een eenheid kost of waarvoor ze dient."
-
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
 msgid "The units of this replay's game could not be read, so nothing says which finished units are buildings, so this layer needs the game installed."
 msgstr "De eenheden van het spel van deze replay konden niet gelezen worden, dus niets zegt welke voltooide eenheden gebouwen zijn. Deze laag heeft het spel geïnstalleerd nodig."
-
-#: src/content/pages/components/ReplayAwards.tsx
-msgid "The units of this replay's game could not be read, so the awards that need a cost are left out."
-msgstr ""
 
 #: src/hub/upload/messages.ts
 msgid "The upload did not finish in time. Send it again."
@@ -54689,12 +54650,6 @@ msgstr "Deze replay is gespeeld op {0}, dat niet geïnstalleerd is. De vormen en
 msgid "This replay was played on {recorded}, which is not installed. Unit names come from {gameName}, a different build, and may be wrong."
 msgstr "Deze replay is gespeeld op {recorded}, dat niet geïnstalleerd is. De eenheidsnamen komen uit {gameName}, een andere build, en kunnen fout zijn."
 
-#: src/content/pages/components/LivingValueChart.tsx
-#: src/content/pages/components/ReplayAwards.tsx
-#, fuzzy
-msgid "This replay was played on {recordedGame}, which is not installed. Costs and kinds come from {installedGame}, a different build, and may be wrong."
-msgstr "Deze replay is gespeeld op {recordedGame}, dat niet geïnstalleerd is. Kosten en soorten komen uit {installedGame}, een andere build, en kunnen fout zijn."
-
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
 msgid "This replay was played on {recordedGame}, which is not installed. Shapes come from {differentBuildName}, a different build, and may be wrong."
@@ -54715,8 +54670,6 @@ msgstr "Deze replay is opgenomen op engine {version}. Van een engine in een map 
 msgid "This replay was recorded on the replay playback game. It has no match of its own to record."
 msgstr "Deze replay is opgenomen in het afspeelspel voor replays. Er is geen eigen wedstrijd om op te nemen."
 
-#: src/content/pages/components/LivingValueChart.tsx
-#: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 #: src/content/pages/components/ReplayEventList.tsx
@@ -59613,7 +59566,9 @@ msgstr "Opnieuw berekend uit de waarde van het spel telkens als het spel verande
 msgid "Worked out from what moved"
 msgstr "Afgeleid uit wat er bewoog"
 
+#: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
+#: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Working out the figures…"
 msgstr ""
