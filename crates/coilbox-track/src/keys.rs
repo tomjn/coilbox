@@ -314,9 +314,128 @@ pub struct PosedPieces {
     pub pieces: Vec<String>,
 }
 
+/// What the engine said about one unit definition in the recorded match, with
+/// the match's mod options applied (issue #5634). Each number is the engine's
+/// 32 bit float, and 0 where the definition has none of it: no shield, no
+/// weapon, no radar.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct UnitType {
+    /// The id the engine gave the definition in the recorded match. It is the
+    /// `def` on the event log's lines from the same run, and means nothing in
+    /// another build of the game.
+    pub engine_id: u16,
+    /// It moves: its speed is above 0. A building does not.
+    pub mobile: bool,
+    /// The definition says it builds.
+    pub builder: bool,
+    /// It has a build menu.
+    pub builds: bool,
+    /// It has a weapon, a shield included.
+    pub armed: bool,
+    /// The map icon the engine draws it with. The engine gives `default` to a
+    /// definition that names none.
+    pub icon_type: String,
+    pub metal_cost: f32,
+    pub energy_cost: f32,
+    /// The engine's `buildTime`: a builder whose `workerTime` is 1 takes this
+    /// many seconds.
+    pub build_time: f32,
+    pub health: f32,
+    /// Its largest shield's radius in elmos and full power.
+    pub shield_radius: f32,
+    pub shield_power: f32,
+    /// How near an enemy must be to uncloak it, in elmos.
+    pub decloak_distance: f32,
+    /// Its longest weapon's range in elmos.
+    pub max_weapon_range: f32,
+    pub sight_distance: f32,
+    pub radar_distance: f32,
+    pub sonar_distance: f32,
+    pub radar_distance_jam: f32,
+    pub sonar_distance_jam: f32,
+    pub seismic_distance: f32,
+    pub transport_capacity: f32,
+    pub metal_make: f32,
+    pub energy_make: f32,
+    pub makes_metal: f32,
+    pub extracts_metal: f32,
+    pub wind_generator: f32,
+    pub tidal_generator: f32,
+    pub metal_upkeep: f32,
+    pub energy_upkeep: f32,
+    pub metal_storage: f32,
+    pub energy_storage: f32,
+    /// The definition's `customParams.income_energy`, `income_metal` and
+    /// `metal_extractor_mult`, which a game declares when its own Lua pays the
+    /// income, as Zero-K does.
+    pub income_energy: f32,
+    pub income_metal: f32,
+    pub metal_extractor_mult: f32,
+}
+
+/// One number of a [`UnitType`]: its column in the info chunk, the name the
+/// engine's Lua gives it, and the field.
+pub struct UnitTypeNumber {
+    pub column: u16,
+    pub name: &'static str,
+    pub get: fn(&UnitType) -> f32,
+    pub set: fn(&mut UnitType, f32),
+}
+
+macro_rules! unit_type_numbers {
+    ($($column:literal $name:literal $field:ident),* $(,)?) => {
+        /// Every number of a [`UnitType`], in the order of its columns.
+        pub const UNIT_TYPE_NUMBERS: &[UnitTypeNumber] = &[$(UnitTypeNumber {
+            column: $column,
+            name: $name,
+            get: |t| t.$field,
+            set: |t, v| t.$field = v,
+        }),*];
+    };
+}
+
+unit_type_numbers! {
+    191 "metalCost" metal_cost,
+    192 "energyCost" energy_cost,
+    193 "buildTime" build_time,
+    194 "health" health,
+    195 "shieldRadius" shield_radius,
+    196 "shieldPower" shield_power,
+    197 "decloakDistance" decloak_distance,
+    198 "maxWeaponRange" max_weapon_range,
+    199 "sightDistance" sight_distance,
+    200 "radarDistance" radar_distance,
+    201 "sonarDistance" sonar_distance,
+    202 "radarDistanceJam" radar_distance_jam,
+    203 "sonarDistanceJam" sonar_distance_jam,
+    204 "seismicDistance" seismic_distance,
+    205 "transportCapacity" transport_capacity,
+    206 "metalMake" metal_make,
+    207 "energyMake" energy_make,
+    208 "makesMetal" makes_metal,
+    209 "extractsMetal" extracts_metal,
+    210 "windGenerator" wind_generator,
+    211 "tidalGenerator" tidal_generator,
+    212 "metalUpkeep" metal_upkeep,
+    213 "energyUpkeep" energy_upkeep,
+    214 "metalStorage" metal_storage,
+    215 "energyStorage" energy_storage,
+    216 "incomeEnergy" income_energy,
+    217 "incomeMetal" income_metal,
+    218 "metalExtractorMult" metal_extractor_mult,
+}
+
+/// The bits of a [`UnitType`]'s flags column.
+pub mod unit_type_flag {
+    pub const MOBILE: u8 = 1;
+    pub const BUILDER: u8 = 2;
+    pub const BUILDS: u8 = 4;
+    pub const ARMED: u8 = 8;
+}
+
 /// Names, teams and the map. Every other part of the file refers to a
 /// definition by its index in these lists, counting from 0.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Info {
     pub engine_version: String,
     /// The game's name and version.
@@ -329,6 +448,10 @@ pub struct Info {
     /// its size across the unit, then along the way it faces. Empty in a track
     /// written before recorder version 3, which has none.
     pub unit_footprints: Vec<[u16; 2]>,
+    /// What the engine said about each unit definition, in the order of
+    /// `unit_defs`. Empty in a track written before recorder version 6, which
+    /// has none.
+    pub unit_types: Vec<UnitType>,
     pub weapon_defs: Vec<String>,
     pub feature_defs: Vec<String>,
     pub posed_pieces: Vec<PosedPieces>,

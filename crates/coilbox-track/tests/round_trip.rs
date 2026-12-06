@@ -252,6 +252,48 @@ fn footprints_that_do_not_pair_with_the_names_are_refused() {
 }
 
 #[test]
+fn each_unit_definition_keeps_its_unit_type() {
+    let track = random_track(9, 3, 40, 4);
+    let info = open(&track).info().unwrap();
+    assert_eq!(info.unit_types, unit_types());
+    let kbot = &info.unit_types[1];
+    assert_eq!(kbot.engine_id, 11);
+    assert_eq!(kbot.icon_type, "kbot");
+    assert!(kbot.mobile && kbot.armed && !kbot.builder && !kbot.builds);
+    assert_eq!(kbot.metal_cost, 1000.25);
+    assert_eq!(kbot.max_weapon_range, 1007.25);
+    assert_eq!(kbot.metal_extractor_mult, 1027.25);
+}
+
+#[test]
+fn a_track_written_with_no_unit_types_reads_as_having_none() {
+    let mut track = random_track(9, 3, 40, 4);
+    track.info.unit_types.clear();
+    let info = open(&track).info().unwrap();
+    assert_eq!(info.unit_defs.len(), 3);
+    assert!(info.unit_types.is_empty());
+}
+
+#[test]
+fn a_unit_type_of_zeros_keeps_its_place() {
+    let mut track = random_track(9, 3, 40, 4);
+    track.info.unit_types = vec![UnitType::default(); 3];
+    let info = open(&track).info().unwrap();
+    assert_eq!(info.unit_types, vec![UnitType::default(); 3]);
+}
+
+#[test]
+fn unit_types_that_do_not_pair_with_the_names_are_refused() {
+    let mut track = random_track(9, 3, 40, 4);
+    track.info.unit_types.pop();
+    let error = track.to_bytes().unwrap_err().to_string();
+    assert!(
+        error.contains("2 unit types") && error.contains("3 unit definitions"),
+        "{error}"
+    );
+}
+
+#[test]
 fn terrain_rows_follow_the_height_the_writer_last_wrote() {
     let mut track = Track::new(settings(0, 200, 100));
     let row = |frame, before, after| TerrainRow {

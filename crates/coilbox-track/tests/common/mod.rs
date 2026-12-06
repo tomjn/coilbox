@@ -125,6 +125,28 @@ fn frames(rng: &mut Rng, first: u32, last: u32, max_gap: u32) -> Vec<u32> {
     out
 }
 
+/// A unit type for each of [`random_track`]'s three definitions. Every number
+/// of every type differs, so a number read from the wrong column shows.
+pub fn unit_types() -> Vec<UnitType> {
+    (0..3u16)
+        .map(|i| {
+            let mut t = UnitType {
+                engine_id: 10 + i,
+                mobile: i == 1,
+                builder: i == 0,
+                builds: i == 0,
+                armed: i != 2,
+                icon_type: ["commander", "kbot", "energy"][i as usize].into(),
+                ..UnitType::default()
+            };
+            for (n, number) in UNIT_TYPE_NUMBERS.iter().enumerate() {
+                (number.set)(&mut t, 1000.0 * f32::from(i) + n as f32 + 0.25);
+            }
+            t
+        })
+        .collect()
+}
+
 /// A track with a few units that live for the whole match (the anchors, which
 /// everything else may target), units that come and go, projectiles, and
 /// terrain. `windows` is the number of windows and `window_length` their
@@ -147,6 +169,7 @@ pub fn random_track(seed: u64, windows: u32, window_length: u32, units: usize) -
     track.info.writer = "coilbox-track tests".into();
     track.info.unit_defs = vec!["armcom".into(), "armpw".into(), "armsolar".into()];
     track.info.unit_footprints = vec![[32, 32], [32, 48], [80, 64]];
+    track.info.unit_types = unit_types();
     track.info.weapon_defs = vec!["laser".into(), "missile".into()];
     track.info.feature_defs = vec!["rock".into()];
     track.info.posed_pieces = vec![PosedPieces {
