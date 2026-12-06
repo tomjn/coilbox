@@ -1,9 +1,9 @@
 //! Composition: each change to a team's count of a unit type, from the log's
 //! unit lines, and the check of those changes against the engine's totals.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
-use coilbox_replay::analysis::log::{EventLog, LogLine, LoggedGameOver};
+use coilbox_replay::analysis::log::{EventLog, LogLine, LoggedGameOver, UnitEvent};
 use coilbox_replay::unit_def::UnitDef;
 
 use crate::{Composition, CountDifference, StatsError, TeamCounts, UnitTypes};
@@ -29,6 +29,25 @@ pub(crate) struct Composed {
     pub types: UnitTypes,
     pub composition: Composition,
     pub tally: Tally,
+    /// Every `lost` row, in the composition's order.
+    pub deaths: Vec<Death>,
+    /// Damage dealt and taken by each team and unit type.
+    pub damage: BTreeMap<(i32, u32), (f64, f64)>,
+}
+
+/// One unit that was lost, and what the log says killed it.
+pub(crate) struct Death {
+    pub frame: i32,
+    pub unit: i32,
+    pub unit_type: u32,
+    pub team: i32,
+    /// Whether it had been finished.
+    pub built: bool,
+    pub killer: Option<i32>,
+    pub killer_type: Option<u32>,
+    pub killer_team: Option<i32>,
+    /// Its row in the composition.
+    row: usize,
 }
 
 /// What the composition counted, for the check.
@@ -102,6 +121,7 @@ pub(crate) fn compose(log: &EventLog, defs: &[UnitDef]) -> Result<Composed, Stat
             | LogLine::UnitDestroyed(e)
             | LogLine::UnitGiven(e) => Some((e.frame, line)),
             LogLine::StartUnitReplaced(r) => Some((r.frame, line)),
+            LogLine::UnitDamage(d) => Some((d.frame, line)),
             _ => None,
         })
         .collect();
@@ -121,8 +141,10 @@ pub(crate) fn compose(log: &EventLog, defs: &[UnitDef]) -> Result<Composed, Stat
     let mut replaced_early: HashSet<i32> = HashSet::new();
     // A unit destroyed on the frame it was created can have its
     // `unit_destroyed` line before its `unit_created` line. The 45 minute
-    // Beyond All Reason benchmark has one. Each such death, by unit and frame.
-    let mut died_unmade: HashMap<i32, i32> = HashMap::new();
+    // Beyond All Reason benchmark has one. Each such death, by unit.
+    let mut died_unmade: HashMap<i32, &UnitEvent> = HashMap::new();
+    let mut deaths = Vec::new();
+    let mut damage: BTreeMap<(i32, u32), (f64, f64)> = BTreeMap::new();
 
     for (_, line) in lines {
         match line {
@@ -140,9 +162,10 @@ pub(crate) fn compose(log: &EventLog, defs: &[UnitDef]) -> Result<Composed, Stat
                     },
                 );
                 out.push(e.frame, e.team, unit_type, why::STARTED, 0, 1);
-                if died_unmade.remove(&e.unit) == Some(e.frame) {
+                if let Some(death) = died_unmade.remove(&e.unit).filter(|d| d.frame == e.frame) {
                     let unit = living.remove(&e.unit).expect("inserted above");
                     destroyed_at.insert(e.unit, out.len());
+                    deaths.push(death_of(death, &unit, out.len(), &mut types)?);
                     out.push(e.frame, unit.team, unit.unit_type, why::LOST, 0, -1);
                 }
             }
@@ -161,9 +184,12 @@ pub(crate) fn compose(log: &EventLog, defs: &[UnitDef]) -> Result<Composed, Stat
                     };
                     let (built, building) = counts(&unit, -1);
                     destroyed_at.insert(e.unit, out.len());
+                    if reason == why::LOST {
+                        deaths.push(death_of(e, &unit, out.len(), &mut types)?);
+                    }
                     out.push(e.frame, unit.team, unit.unit_type, reason, built, building);
                 } else {
-                    died_unmade.insert(e.unit, e.frame);
+                    died_unmade.insert(e.unit, e);
                 }
             }
             LogLine::UnitGiven(e) => {
@@ -194,6 +220,11 @@ pub(crate) fn compose(log: &EventLog, defs: &[UnitDef]) -> Result<Composed, Stat
                     replaced_early.insert(r.unit);
                 }
             },
+            LogLine::UnitDamage(d) => {
+                let sum = damage.entry((d.team, types.of(d.def)?)).or_default();
+                sum.0 += d.dealt.unwrap_or(0.0);
+                sum.1 += d.taken.unwrap_or(0.0);
+            }
             _ => {}
         }
     }
@@ -221,10 +252,36 @@ pub(crate) fn compose(log: &EventLog, defs: &[UnitDef]) -> Result<Composed, Stat
         }
     }
 
+    // A death a later `start_unit_replaced` line turned into a replacement.
+    deaths.retain(|death| out.why[death.row] == why::LOST);
+
     Ok(Composed {
         types: types.columns,
         composition: out,
         tally,
+        deaths,
+        damage,
+    })
+}
+
+/// The death of `unit` on its `unit_destroyed` line, which is row `row` of the
+/// composition.
+fn death_of(
+    line: &UnitEvent,
+    unit: &Living,
+    row: usize,
+    types: &mut Types,
+) -> Result<Death, StatsError> {
+    Ok(Death {
+        frame: line.frame,
+        unit: line.unit,
+        unit_type: unit.unit_type,
+        team: unit.team,
+        built: unit.built,
+        killer: line.attacker,
+        killer_type: line.attacker_def.map(|def| types.of(def)).transpose()?,
+        killer_team: line.attacker_team,
+        row,
     })
 }
 
