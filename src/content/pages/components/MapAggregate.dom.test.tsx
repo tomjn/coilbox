@@ -388,7 +388,12 @@ describe("the picture of every match on a map", () => {
     // Definition 1 is an armed building in the installed build.
     UNITS = {
       "Some Game 1.0": [
-        { mobile: false, buildOptions: [], stats: { weapons: [{}] } },
+        {
+          mobile: false,
+          buildOptions: [],
+          class: "defence",
+          stats: { weapons: [{}] },
+        },
       ],
     };
     show(twoMatches());
@@ -415,14 +420,21 @@ describe("the picture of every match on a map", () => {
     const defence = {
       mobile: false,
       buildOptions: [],
+      class: "defence",
       stats: { weapons: [{}] },
     };
     const mine = {
       mobile: false,
       buildOptions: [],
+      class: "economy",
       stats: { extractsMetal: 1 },
     };
-    const tank = { mobile: true, buildOptions: [], stats: { weapons: [{}] } };
+    const tank = {
+      mobile: true,
+      buildOptions: [],
+      class: "offence",
+      stats: { weapons: [{}] },
+    };
 
     /** Three matches of one game. `plain` and `wrong` have no setup, so they
      *  share a read of the game's own list. `optioned` was played with a mod
@@ -1022,7 +1034,12 @@ describe("the section's explanation", () => {
   it("keeps the different build warning and a short layout warning in the page", async () => {
     UNITS = {
       "Some Game 1.0": [
-        { mobile: false, buildOptions: [], stats: { weapons: [{}] } },
+        {
+          mobile: false,
+          buildOptions: [],
+          class: "defence",
+          stats: { weapons: [{}] },
+        },
       ],
     };
     show(twoMatches());

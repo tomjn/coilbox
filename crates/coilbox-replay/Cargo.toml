@@ -17,6 +17,8 @@ flate2 = "1"
 coilbox-proc = { path = "../coilbox-proc" }
 # Reads the data half of a game's playback adapter, which is Lua (issue #3799).
 coilbox-springlua = { path = "../coilbox-springlua" }
+# The unit class rule, so a stored list goes to a reader with each class.
+coilbox-unit-class = { path = "../coilbox-unit-class" }
 
 [dev-dependencies]
 tempfile = { workspace = true }

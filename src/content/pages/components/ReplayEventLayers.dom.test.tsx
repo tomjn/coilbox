@@ -159,10 +159,22 @@ const UNITS = [
     name: "factory",
     fullName: "Land Factory",
     buildOptions: ["tank"],
+    class: "factory",
     stats: { builder: true, metalCost: 600 },
   },
-  { name: "tank", fullName: "Tank", mobile: true, stats: { metalCost: 100 } },
-  { name: "wall", fullName: "Wall", stats: { weapons: [{}], metalCost: 20 } },
+  {
+    name: "tank",
+    fullName: "Tank",
+    mobile: true,
+    class: "unclassified",
+    stats: { metalCost: 100 },
+  },
+  {
+    name: "wall",
+    fullName: "Wall",
+    class: "defence",
+    stats: { weapons: [{}], metalCost: 20 },
+  },
 ] as unknown as UnitDatasetEntry[];
 
 const FINISHED = [

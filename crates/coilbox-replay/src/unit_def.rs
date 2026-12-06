@@ -1,7 +1,10 @@
 //! The unit definition a replay was read against, and the bounds on what one may
 //! hold. The store that keeps lists of them is in the app.
 
+use coilbox_unit_class::{classify, UnitTraits};
 use serde::{Deserialize, Serialize};
+
+pub use coilbox_unit_class::UnitClass;
 
 /// The most definitions a list may hold.
 ///
@@ -127,6 +130,56 @@ impl UnitDef {
             self.metal_extractor_mult,
         ]
     }
+
+    /// What the unit is for, by the one rule in `coilbox-unit-class`.
+    pub fn class(&self) -> UnitClass {
+        let n = |value: Option<f64>| value.unwrap_or(0.0);
+        classify(&UnitTraits {
+            mobile: self.mobile,
+            builder: self.builder,
+            builds: self.builds,
+            armed: self.armed,
+            transport_capacity: n(self.transport_capacity),
+            metal_make: n(self.metal_make),
+            energy_make: n(self.energy_make),
+            makes_metal: n(self.makes_metal),
+            extracts_metal: n(self.extracts_metal),
+            income_energy: n(self.income_energy),
+            income_metal: n(self.income_metal),
+            metal_extractor_mult: n(self.metal_extractor_mult),
+            wind_generator: n(self.wind_generator),
+            tidal_generator: n(self.tidal_generator),
+            metal_upkeep: n(self.metal_upkeep),
+            energy_upkeep: n(self.energy_upkeep),
+            metal_storage: n(self.metal_storage),
+            energy_storage: n(self.energy_storage),
+            radar_distance: n(self.radar_distance),
+            sonar_distance: n(self.sonar_distance),
+            radar_distance_jam: n(self.radar_distance_jam),
+            sonar_distance_jam: n(self.sonar_distance_jam),
+            seismic_distance: n(self.seismic_distance),
+        })
+    }
+}
+
+/// A unit definition as it goes to a reader, with its class beside it. The
+/// class is never stored, so it is no part of a list's digest.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct ClassedUnitDef<'a> {
+    #[serde(flatten)]
+    pub def: &'a UnitDef,
+    pub class: UnitClass,
+}
+
+/// Each definition of a list with its class, for sending to a reader.
+pub fn classed(units: &[UnitDef]) -> Vec<ClassedUnitDef<'_>> {
+    units
+        .iter()
+        .map(|def| ClassedUnitDef {
+            def,
+            class: def.class(),
+        })
+        .collect()
 }
 
 /// Whether text can be a definition's key or name: no longer than

@@ -22,6 +22,13 @@ const RECORDED: LogEvent[] = readFileSync(
   .split("\n")
   .map((line) => JSON.parse(line));
 
+const CLASS_OF = {
+  mex: "economy",
+  tank: "offence",
+  turret: "defence",
+  radar: "intelligence",
+} as const;
+
 const unit = (
   metalCost: number,
   kind: "mex" | "tank" | "turret" | "radar" = "radar",
@@ -30,6 +37,7 @@ const unit = (
     name: `${kind}${metalCost}`,
     mobile: kind === "tank",
     buildOptions: [],
+    class: CLASS_OF[kind],
     stats: {
       metalCost,
       ...(kind === "mex" ? { extractsMetal: 1 } : {}),

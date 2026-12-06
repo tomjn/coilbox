@@ -65,11 +65,22 @@ const UNITS = [
   {
     name: "cheap",
     mobile: false,
+    class: "economy",
     stats: { metalCost: 50, extractsMetal: 1 },
   },
-  { name: "tank", mobile: true, stats: { metalCost: 400 } },
-  { name: "wall", mobile: false, stats: { weapons: [{}], metalCost: 10 } },
-  { name: "freebie", mobile: true },
+  {
+    name: "tank",
+    mobile: true,
+    class: "unclassified",
+    stats: { metalCost: 400 },
+  },
+  {
+    name: "wall",
+    mobile: false,
+    class: "defence",
+    stats: { weapons: [{}], metalCost: 10 },
+  },
+  { name: "freebie", mobile: true, class: "unclassified" },
 ] as unknown as UnitDatasetEntry[];
 
 /** The column and row of a field's brightest cell. */

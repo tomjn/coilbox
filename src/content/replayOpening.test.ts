@@ -193,24 +193,32 @@ describe("orderedSplit", () => {
   const units: UnitDatasetEntry[] = [
     {
       name: "mex",
+      class: "economy",
       stats: { metalCost: 50, energyCost: 500, extractsMetal: 1 },
     },
     {
       name: "tower",
+      class: "defence",
       stats: { metalCost: 100, energyCost: 10, weapons: [gun] },
     },
     {
       name: "tank",
       mobile: true,
+      class: "offence",
       stats: { metalCost: 200, energyCost: 20, weapons: [gun] },
     },
     {
       name: "lab",
       buildOptions: ["tank"],
+      class: "factory",
       stats: { metalCost: 300, energyCost: 30, builder: true },
     },
-    { name: "blob", stats: { metalCost: 7, energyCost: 70 } },
-    { name: "free", stats: { health: 10 } },
+    {
+      name: "blob",
+      class: "unclassified",
+      stats: { metalCost: 7, energyCost: 70 },
+    },
+    { name: "free", class: "unclassified", stats: { health: 10 } },
   ];
 
   it("puts each order's cost in the column of its unit's kind", () => {

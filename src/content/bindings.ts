@@ -5,6 +5,7 @@ import type { ArchiveFacts } from "../hub/archiveUploads";
 import type { LaunchEvent, LaunchOutcome } from "../play/bindings";
 import type { Award } from "./replayAwards";
 import { gameArchivePath, gameRefs, mapHint, mapRefs } from "./scanHints";
+import type { UnitCategory } from "./unitCategory";
 
 /**
  * Typed bindings to `plugin:coilbox-content|*` (crate `tauri-plugin-coilbox-content`,
@@ -2073,6 +2074,9 @@ export interface StoredUnitDef {
   incomeEnergy?: number;
   incomeMetal?: number;
   metalExtractorMult?: number;
+  /** What the unit is for, which Rust adds when it sends a stored list (#5623).
+   *  Never stored, and never sent back. */
+  class?: UnitCategory;
 }
 
 /**
@@ -3381,7 +3385,7 @@ export interface UnitDatasetEntry {
    * `maxVelocity`, `range`, and a `weapons` array of one object per weapon,
    * plus what a unit makes, stores and senses and whether it builds (the
    * engine's own keys, such as `energyMake`, `extractsMetal`, `energyStorage`,
-   * `radarDistance` and `builder`). `classifyUnit` in `unitCategory.ts` reads
+   * `radarDistance` and `builder`). The unit class rule in Rust reads
    * those. `shared/unitdef-stats.json` writes the list down.
    *
    * Untyped on purpose. The hub stores these as schemaless JSON and renders
@@ -3408,6 +3412,9 @@ export interface UnitDatasetEntry {
    * wrote it, which the unit map answers with the game's own icon type.
    */
   iconType?: string;
+  /** What the unit is for, which Rust works out from `mobile`, `buildOptions`
+   *  and `stats` and adds on the way out (#5623). Read it with `classifyUnit`. */
+  class?: UnitCategory;
 }
 
 export interface UnitDatasetResult {

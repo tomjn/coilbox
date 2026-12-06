@@ -25,6 +25,8 @@ coilbox-thumb-cache = { path = "../coilbox-thumb-cache" }
 # from, so a migrated mode's flags are defined once rather than written by
 # hand here and in the worker's `main.rs` (issue #2448).
 coilbox-unitsync-worker = { path = "../coilbox-unitsync-worker" }
+# The unit class rule, added to every unit of a unit dataset read.
+coilbox-unit-class = { path = "../coilbox-unit-class" }
 
 [dev-dependencies]
 tempfile = { workspace = true }

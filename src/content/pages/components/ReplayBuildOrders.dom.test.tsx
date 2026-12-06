@@ -422,14 +422,20 @@ describe("ReplayBuildOrders", () => {
       GAMES = [game("SplinterFaction 0.1.88", "SplinterFaction_0.1.88.sdz")];
       DATASET = {
         units: [
-          { name: "condenser", stats: { metalCost: 5, energyCost: 6 } },
+          {
+            name: "condenser",
+            class: "unclassified",
+            stats: { metalCost: 5, energyCost: 6 },
+          },
           {
             name: "f1landfac",
             buildOptions: ["fedengineer"],
+            class: "factory",
             stats: { metalCost: 100, energyCost: 1000, builder: true },
           },
           {
             name: "fedengineer",
+            class: "economy",
             stats: { metalCost: 10, energyCost: 50, energyMake: 3 },
           },
         ],

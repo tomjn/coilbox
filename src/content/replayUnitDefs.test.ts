@@ -19,6 +19,7 @@ import {
   unitToStored,
 } from "./replayUnitDefs";
 import { classifyUnit } from "./unitCategory";
+import { classifyUnitByRule } from "./unitCategoryRule";
 
 const UNITS = (dataset as { units: UnitDatasetEntry[] }).units;
 
@@ -41,13 +42,17 @@ describe("a unit list through the store and back", () => {
 
   it("sorts every unit of a real game into the kind the dataset does", () => {
     const back = UNITS.map(unitToStored).map(storedToUnit);
-    expect(back.map(classifyUnit)).toEqual(UNITS.map(classifyUnit));
+    expect(back.map(classifyUnitByRule)).toEqual(UNITS.map(classifyUnitByRule));
     // The fixture uses every kind but one, so this is not all one answer.
     expect(new Set(UNITS.map(classifyUnit)).size).toBeGreaterThan(5);
   });
 
   it("prices and splits an opening the same from a stored list", () => {
-    const back = UNITS.map(unitToStored).map(storedToUnit);
+    // Rust classes a stored list, so the round trip is given the class it had.
+    const back = UNITS.map((u) => ({
+      ...storedToUnit(unitToStored(u)),
+      class: u.class,
+    }));
     const orders = UNITS.map((_, i) => ({
       frame: i,
       player: 0,
@@ -126,9 +131,9 @@ describe("income a game declares in customParams", () => {
       energyCost: 70,
       incomeEnergy: 2,
     });
-    expect(classifyUnit(solar)).toBe("economy");
-    expect(classifyUnit(extractor)).toBe("economy");
-    expect(classifyUnit(rock)).toBe("unclassified");
+    expect(classifyUnitByRule(solar)).toBe("economy");
+    expect(classifyUnitByRule(extractor)).toBe("economy");
+    expect(classifyUnitByRule(rock)).toBe("unclassified");
   });
 
   it("is kept from an installed game's list too", () => {
@@ -139,7 +144,7 @@ describe("income a game declares in customParams", () => {
     ]) {
       const back = storedToUnit(unitToStored({ name: "paid", stats }));
       expect(back.stats).toEqual(stats);
-      expect(classifyUnit(back)).toBe("economy");
+      expect(classifyUnitByRule(back)).toBe("economy");
     }
   });
 });

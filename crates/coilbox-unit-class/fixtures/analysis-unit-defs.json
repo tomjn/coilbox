@@ -1,0 +1,4773 @@
+{
+"source": "The engine list a Beyond All Reason test-30922-8064a43 replay analysis stored, sha256:0c983bbdf9d3c5f13fef94f82a7e33d122d40a97df6bd778f38921c47a569c08",
+"units": [
+{
+"name": "arm_leftshoulder_nationwars_eec",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "arm_leftshoulder_nationwars_ger",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "arm_leftshoulder_nationwars_us",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "armaak",
+"metalCost": 520.0,
+"energyCost": 5600.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armaap",
+"metalCost": 2900.0,
+"energyCost": 29000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0,
+"radarDistance": 1000.0
+},
+{
+"name": "armaas",
+"metalCost": 1000.0,
+"energyCost": 12000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armaca",
+"metalCost": 340.0,
+"energyCost": 12000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 10.0,
+"energyStorage": 50.0,
+"radarDistance": 50.0
+},
+{
+"name": "armack",
+"metalCost": 430.0,
+"energyCost": 6900.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 14.0,
+"energyStorage": 100.0,
+"radarDistance": 50.0
+},
+{
+"name": "armacsub",
+"metalCost": 700.0,
+"energyCost": 9000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 30.0,
+"energyStorage": 150.0,
+"radarDistance": 50.0
+},
+{
+"name": "armacv",
+"metalCost": 550.0,
+"energyCost": 6800.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 20.0,
+"energyStorage": 100.0,
+"radarDistance": 50.0
+},
+{
+"name": "armadvsol",
+"metalCost": 350.0,
+"energyCost": 5000.0,
+"energyMake": 80.0,
+"energyStorage": 100.0
+},
+{
+"name": "armafus",
+"metalCost": 9700.0,
+"energyCost": 69000.0,
+"energyMake": 3000.0,
+"energyStorage": 9000.0
+},
+{
+"name": "armageo",
+"metalCost": 1600.0,
+"energyCost": 27000.0,
+"energyMake": 1250.0,
+"energyStorage": 12000.0
+},
+{
+"name": "armah",
+"metalCost": 230.0,
+"energyCost": 4500.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 350.0
+},
+{
+"name": "armalab",
+"metalCost": 2600.0,
+"energyCost": 15000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "armamb",
+"metalCost": 2500.0,
+"energyCost": 17000.0,
+"armed": true
+},
+{
+"name": "armamd",
+"metalCost": 1500.0,
+"energyCost": 38000.0,
+"armed": true,
+"radarDistance": 50.0
+},
+{
+"name": "armamex",
+"metalCost": 200.0,
+"energyCost": 1500.0,
+"extractsMetal": 0.001,
+"energyUpkeep": 3.0,
+"metalStorage": 75.0
+},
+{
+"name": "armamph",
+"metalCost": 260.0,
+"energyCost": 2700.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armamsub",
+"metalCost": 1200.0,
+"energyCost": 5500.0,
+"builder": true,
+"builds": true,
+"energyStorage": 150.0
+},
+{
+"name": "armanac",
+"metalCost": 270.0,
+"energyCost": 2400.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armanavaldefturret",
+"metalCost": 1750.0,
+"energyCost": 26000.0,
+"armed": true,
+"energyStorage": 1250.0
+},
+{
+"name": "armanni",
+"metalCost": 3500.0,
+"energyCost": 74000.0,
+"armed": true,
+"energyStorage": 1000.0,
+"radarDistance": 1500.0
+},
+{
+"name": "armantiship",
+"metalCost": 1400.0,
+"energyCost": 12000.0,
+"mobile": true,
+"builder": true,
+"armed": true,
+"energyMake": 300.0,
+"energyStorage": 1500.0,
+"radarDistance": 2950.0,
+"sonarDistance": 760.0
+},
+{
+"name": "armap",
+"metalCost": 650.0,
+"energyCost": 1100.0,
+"builder": true,
+"builds": true,
+"metalStorage": 100.0,
+"energyStorage": 100.0,
+"radarDistance": 510.0
+},
+{
+"name": "armarad",
+"metalCost": 400.0,
+"energyCost": 14000.0,
+"radarDistance": 3500.0
+},
+{
+"name": "armart",
+"metalCost": 135.0,
+"energyCost": 2200.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armaser",
+"metalCost": 78.0,
+"energyCost": 1400.0,
+"mobile": true,
+"energyUpkeep": 80.0,
+"radarDistanceJam": 450.0
+},
+{
+"name": "armason",
+"metalCost": 170.0,
+"energyCost": 2600.0,
+"sonarDistance": 1600.0
+},
+{
+"name": "armassistdrone",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"mobile": true,
+"builder": true,
+"builds": true
+},
+{
+"name": "armassistdrone_land",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"mobile": true,
+"builder": true,
+"builds": true
+},
+{
+"name": "armasy",
+"metalCost": 2900.0,
+"energyCost": 9700.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "armatl",
+"metalCost": 1000.0,
+"energyCost": 8500.0,
+"armed": true,
+"sonarDistance": 400.0
+},
+{
+"name": "armatlas",
+"metalCost": 68.0,
+"energyCost": 1300.0,
+"mobile": true,
+"transportCapacity": 1.0
+},
+{
+"name": "armavp",
+"metalCost": 2600.0,
+"energyCost": 14000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "armawac",
+"metalCost": 175.0,
+"energyCost": 8600.0,
+"mobile": true,
+"radarDistance": 2500.0,
+"sonarDistance": 1200.0
+},
+{
+"name": "armbanth",
+"metalCost": 13500.0,
+"energyCost": 286000.0,
+"mobile": true,
+"armed": true,
+"energyMake": 150.0,
+"energyStorage": 2500.0
+},
+{
+"name": "armbats",
+"metalCost": 3300.0,
+"energyCost": 22000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armbeamer",
+"metalCost": 190.0,
+"energyCost": 1500.0,
+"armed": true
+},
+{
+"name": "armbeaver",
+"metalCost": 150.0,
+"energyCost": 3100.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 8.0,
+"energyStorage": 50.0
+},
+{
+"name": "armblade",
+"metalCost": 1250.0,
+"energyCost": 22000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armbrawl",
+"metalCost": 310.0,
+"energyCost": 6200.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armbrtha",
+"metalCost": 4500.0,
+"energyCost": 64000.0,
+"armed": true
+},
+{
+"name": "armbull",
+"metalCost": 950.0,
+"energyCost": 13000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armca",
+"metalCost": 110.0,
+"energyCost": 3000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 5.0,
+"energyStorage": 25.0
+},
+{
+"name": "armcarry",
+"metalCost": 1400.0,
+"energyCost": 12000.0,
+"mobile": true,
+"builder": true,
+"armed": true,
+"energyMake": 300.0,
+"energyUpkeep": 25.0,
+"energyStorage": 1500.0,
+"radarDistance": 2950.0,
+"sonarDistance": 760.0
+},
+{
+"name": "armch",
+"metalCost": 200.0,
+"energyCost": 2700.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 11.0,
+"energyStorage": 75.0,
+"radarDistance": 50.0
+},
+{
+"name": "armcir",
+"metalCost": 750.0,
+"energyCost": 7300.0,
+"armed": true
+},
+{
+"name": "armck",
+"metalCost": 110.0,
+"energyCost": 1600.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 7.0,
+"energyStorage": 50.0
+},
+{
+"name": "armckfus",
+"metalCost": 3550.0,
+"energyCost": 22000.0,
+"energyMake": 750.0,
+"energyStorage": 2500.0
+},
+{
+"name": "armclaw",
+"metalCost": 340.0,
+"energyCost": 1600.0,
+"armed": true,
+"radarDistanceJam": 8.0
+},
+{
+"name": "armcom",
+"metalCost": 2700.0,
+"energyCost": 26000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 2.0,
+"energyMake": 30.0,
+"metalStorage": 500.0,
+"energyStorage": 500.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "armcomcon",
+"metalCost": 2700.0,
+"energyCost": 26000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 2.0,
+"energyMake": 30.0,
+"metalStorage": 500.0,
+"energyStorage": 500.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "armcomlvl10",
+"metalCost": 11000.0,
+"energyCost": 110000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 50.0,
+"energyMake": 2000.0,
+"metalStorage": 500.0,
+"energyStorage": 10000.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armcomlvl2",
+"metalCost": 3000.0,
+"energyCost": 30000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 3.0,
+"energyMake": 50.0,
+"metalStorage": 500.0,
+"energyStorage": 1000.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "armcomlvl3",
+"metalCost": 4000.0,
+"energyCost": 40000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 5.0,
+"energyMake": 75.0,
+"metalStorage": 500.0,
+"energyStorage": 1500.0,
+"radarDistance": 1100.0,
+"sonarDistance": 550.0
+},
+{
+"name": "armcomlvl4",
+"metalCost": 5000.0,
+"energyCost": 50000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 9.0,
+"energyMake": 125.0,
+"metalStorage": 500.0,
+"energyStorage": 2000.0,
+"radarDistance": 1100.0,
+"sonarDistance": 550.0
+},
+{
+"name": "armcomlvl5",
+"metalCost": 6000.0,
+"energyCost": 60000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 14.0,
+"energyMake": 200.0,
+"metalStorage": 500.0,
+"energyStorage": 2500.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armcomlvl6",
+"metalCost": 7000.0,
+"energyCost": 70000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 20.0,
+"energyMake": 325.0,
+"metalStorage": 500.0,
+"energyStorage": 3000.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armcomlvl7",
+"metalCost": 8000.0,
+"energyCost": 80000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 27.0,
+"energyMake": 525.0,
+"metalStorage": 500.0,
+"energyStorage": 3500.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armcomlvl8",
+"metalCost": 9000.0,
+"energyCost": 90000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 34.0,
+"energyMake": 850.0,
+"metalStorage": 500.0,
+"energyStorage": 5000.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armcomlvl9",
+"metalCost": 10000.0,
+"energyCost": 100000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 42.0,
+"energyMake": 1375.0,
+"metalStorage": 500.0,
+"energyStorage": 7500.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armcomnew",
+"metalCost": 2700.0,
+"energyCost": 26000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 2.0,
+"energyMake": 30.0,
+"metalStorage": 500.0,
+"energyStorage": 500.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "armconsul",
+"metalCost": 250.0,
+"energyCost": 4300.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 15.0,
+"energyStorage": 100.0
+},
+{
+"name": "armcroc",
+"metalCost": 750.0,
+"energyCost": 15000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 279.0
+},
+{
+"name": "armcrus",
+"metalCost": 1000.0,
+"energyCost": 12000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 375.0
+},
+{
+"name": "armcs",
+"metalCost": 200.0,
+"energyCost": 2000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 7.0,
+"energyStorage": 50.0
+},
+{
+"name": "armcsa",
+"metalCost": 150.0,
+"energyCost": 7800.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 20.0,
+"energyStorage": 75.0
+},
+{
+"name": "armcv",
+"metalCost": 135.0,
+"energyCost": 1950.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 10.0,
+"energyStorage": 50.0,
+"radarDistance": 50.0
+},
+{
+"name": "armdecade",
+"metalCost": 175.0,
+"energyCost": 1500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armdecom",
+"metalCost": 770.0,
+"energyCost": 12000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"energyMake": 15.0,
+"energyStorage": 50.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "armdecomlvl10",
+"metalCost": 11000.0,
+"energyCost": 110000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 50.0,
+"energyMake": 2000.0,
+"metalStorage": 500.0,
+"energyStorage": 10000.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armdecomlvl2",
+"metalCost": 3000.0,
+"energyCost": 30000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 3.0,
+"energyMake": 50.0,
+"metalStorage": 500.0,
+"energyStorage": 1000.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "armdecomlvl3",
+"metalCost": 4000.0,
+"energyCost": 40000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 5.0,
+"energyMake": 75.0,
+"metalStorage": 500.0,
+"energyStorage": 1500.0,
+"radarDistance": 1100.0,
+"sonarDistance": 550.0
+},
+{
+"name": "armdecomlvl4",
+"metalCost": 5000.0,
+"energyCost": 50000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 9.0,
+"energyMake": 125.0,
+"metalStorage": 500.0,
+"energyStorage": 2000.0,
+"radarDistance": 1100.0,
+"sonarDistance": 550.0
+},
+{
+"name": "armdecomlvl5",
+"metalCost": 6000.0,
+"energyCost": 60000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 14.0,
+"energyMake": 200.0,
+"metalStorage": 500.0,
+"energyStorage": 2500.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armdecomlvl6",
+"metalCost": 7000.0,
+"energyCost": 70000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 20.0,
+"energyMake": 325.0,
+"metalStorage": 500.0,
+"energyStorage": 3000.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armdecomlvl7",
+"metalCost": 8000.0,
+"energyCost": 80000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 27.0,
+"energyMake": 525.0,
+"metalStorage": 500.0,
+"energyStorage": 3500.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armdecomlvl8",
+"metalCost": 9000.0,
+"energyCost": 90000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 34.0,
+"energyMake": 850.0,
+"metalStorage": 500.0,
+"energyStorage": 5000.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armdecomlvl9",
+"metalCost": 10000.0,
+"energyCost": 100000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 42.0,
+"energyMake": 1375.0,
+"metalStorage": 500.0,
+"energyStorage": 7500.0,
+"radarDistance": 1200.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armdf",
+"metalCost": 270.0,
+"energyCost": 100.0
+},
+{
+"name": "armdfly",
+"metalCost": 320.0,
+"energyCost": 10000.0,
+"mobile": true,
+"armed": true,
+"transportCapacity": 1.0
+},
+{
+"name": "armdl",
+"metalCost": 240.0,
+"energyCost": 2200.0,
+"armed": true,
+"sonarDistance": 600.0
+},
+{
+"name": "armdrag",
+"metalCost": 8.0,
+"energyCost": 0.0
+},
+{
+"name": "armdrone",
+"metalCost": 25.0,
+"energyCost": 600.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armdronecarry",
+"metalCost": 1700.0,
+"energyCost": 17000.0,
+"mobile": true,
+"armed": true,
+"energyMake": 25.0,
+"energyUpkeep": 25.0,
+"energyStorage": 1500.0,
+"radarDistance": 1500.0,
+"sonarDistance": 700.0
+},
+{
+"name": "armdroneold",
+"metalCost": 55.0,
+"energyCost": 1100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armemp",
+"metalCost": 1600.0,
+"energyCost": 29000.0,
+"armed": true
+},
+{
+"name": "armepoch",
+"metalCost": 20000.0,
+"energyCost": 190000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 1530.0
+},
+{
+"name": "armestor",
+"metalCost": 170.0,
+"energyCost": 1700.0,
+"energyStorage": 6000.0
+},
+{
+"name": "armexcalibur",
+"metalCost": 900.0,
+"energyCost": 16000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 200.0
+},
+{
+"name": "armeyes",
+"metalCost": 32.0,
+"energyCost": 850.0,
+"energyUpkeep": 3.0
+},
+{
+"name": "armfark",
+"metalCost": 210.0,
+"energyCost": 3000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 12.0,
+"energyStorage": 25.0,
+"radarDistance": 50.0
+},
+{
+"name": "armfast",
+"metalCost": 160.0,
+"energyCost": 3800.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armfatf",
+"metalCost": 800.0,
+"energyCost": 7300.0,
+"energyUpkeep": 150.0
+},
+{
+"name": "armfav",
+"metalCost": 31.0,
+"energyCost": 370.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armfboy",
+"metalCost": 1400.0,
+"energyCost": 20000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armfdrag",
+"metalCost": 15.0,
+"energyCost": 0.0
+},
+{
+"name": "armferret",
+"metalCost": 330.0,
+"energyCost": 5700.0,
+"armed": true
+},
+{
+"name": "armfflak",
+"metalCost": 820.0,
+"energyCost": 13000.0,
+"armed": true
+},
+{
+"name": "armfgate",
+"metalCost": 3900.0,
+"energyCost": 72000.0,
+"armed": true
+},
+{
+"name": "armfhlt",
+"metalCost": 470.0,
+"energyCost": 6200.0,
+"armed": true
+},
+{
+"name": "armfhp",
+"metalCost": 670.0,
+"energyCost": 2000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "armfido",
+"metalCost": 285.0,
+"energyCost": 6300.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armfig",
+"metalCost": 73.0,
+"energyCost": 2900.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armflak",
+"metalCost": 820.0,
+"energyCost": 13000.0,
+"armed": true
+},
+{
+"name": "armflash",
+"metalCost": 110.0,
+"energyCost": 900.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armflea",
+"metalCost": 21.0,
+"energyCost": 300.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armfmine3",
+"metalCost": 32.0,
+"energyCost": 1600.0,
+"armed": true
+},
+{
+"name": "armfmkr",
+"metalCost": 1.0,
+"energyCost": 1150.0
+},
+{
+"name": "armfort",
+"metalCost": 40.0,
+"energyCost": 500.0
+},
+{
+"name": "armfrad",
+"metalCost": 130.0,
+"energyCost": 1000.0,
+"radarDistance": 2100.0,
+"sonarDistance": 900.0
+},
+{
+"name": "armfrock",
+"metalCost": 360.0,
+"energyCost": 5700.0,
+"armed": true
+},
+{
+"name": "armfrt",
+"metalCost": 80.0,
+"energyCost": 900.0,
+"armed": true
+},
+{
+"name": "armfus",
+"metalCost": 3350.0,
+"energyCost": 18000.0,
+"energyMake": 750.0,
+"energyStorage": 2500.0
+},
+{
+"name": "armgate",
+"metalCost": 3000.0,
+"energyCost": 54000.0,
+"armed": true,
+"energyStorage": 1000.0
+},
+{
+"name": "armgeo",
+"metalCost": 560.0,
+"energyCost": 13000.0,
+"energyMake": 300.0,
+"energyStorage": 1000.0
+},
+{
+"name": "armgmm",
+"metalCost": 1150.0,
+"energyCost": 25000.0,
+"energyMake": 750.0,
+"energyStorage": 1500.0
+},
+{
+"name": "armgplat",
+"metalCost": 110.0,
+"energyCost": 900.0,
+"armed": true
+},
+{
+"name": "armgremlin",
+"metalCost": 230.0,
+"energyCost": 3700.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armguard",
+"metalCost": 1250.0,
+"energyCost": 12500.0,
+"armed": true
+},
+{
+"name": "armhaap",
+"metalCost": 4600.0,
+"energyCost": 72000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0,
+"radarDistance": 750.0
+},
+{
+"name": "armhaapuw",
+"metalCost": 1900.0,
+"energyCost": 24000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0,
+"radarDistance": 1000.0
+},
+{
+"name": "armhaca",
+"metalCost": 1000.0,
+"energyCost": 31200.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 20.0,
+"energyStorage": 75.0
+},
+{
+"name": "armhack",
+"metalCost": 1260.0,
+"energyCost": 18000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 12.0,
+"energyStorage": 25.0,
+"radarDistance": 50.0
+},
+{
+"name": "armhacs",
+"metalCost": 1140.0,
+"energyCost": 25600.0,
+"mobile": true,
+"builder": true,
+"builds": true
+},
+{
+"name": "armhacv",
+"metalCost": 1300.0,
+"energyCost": 18800.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 15.0,
+"energyStorage": 100.0
+},
+{
+"name": "armhalab",
+"metalCost": 4800.0,
+"energyCost": 58000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0
+},
+{
+"name": "armham",
+"metalCost": 130.0,
+"energyCost": 1300.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armhasy",
+"metalCost": 5000.0,
+"energyCost": 44000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0
+},
+{
+"name": "armhavp",
+"metalCost": 4900.0,
+"energyCost": 51000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0
+},
+{
+"name": "armhawk",
+"metalCost": 150.0,
+"energyCost": 6100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armhlt",
+"metalCost": 440.0,
+"energyCost": 4700.0,
+"armed": true
+},
+{
+"name": "armhp",
+"metalCost": 670.0,
+"energyCost": 2000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "armhvytrans",
+"metalCost": 190.0,
+"energyCost": 4000.0,
+"mobile": true,
+"transportCapacity": 1.0
+},
+{
+"name": "armjam",
+"metalCost": 105.0,
+"energyCost": 1700.0,
+"mobile": true,
+"energyUpkeep": 80.0,
+"radarDistanceJam": 450.0
+},
+{
+"name": "armjamt",
+"metalCost": 240.0,
+"energyCost": 8500.0,
+"energyUpkeep": 40.0,
+"radarDistanceJam": 500.0
+},
+{
+"name": "armjanus",
+"metalCost": 240.0,
+"energyCost": 2600.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armjeth",
+"metalCost": 125.0,
+"energyCost": 1100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armjuno",
+"metalCost": 640.0,
+"energyCost": 17000.0,
+"armed": true
+},
+{
+"name": "armkam",
+"metalCost": 135.0,
+"energyCost": 2300.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armkraken",
+"metalCost": 1000.0,
+"energyCost": 13000.0,
+"armed": true
+},
+{
+"name": "armlab",
+"metalCost": 500.0,
+"energyCost": 950.0,
+"builder": true,
+"builds": true,
+"metalStorage": 100.0,
+"energyStorage": 100.0
+},
+{
+"name": "armlance",
+"metalCost": 400.0,
+"energyCost": 8000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 800.0,
+"sonarDistance": 800.0
+},
+{
+"name": "armlatnk",
+"metalCost": 330.0,
+"energyCost": 6400.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armliche",
+"metalCost": 2200.0,
+"energyCost": 46000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armllt",
+"metalCost": 85.0,
+"energyCost": 680.0,
+"armed": true
+},
+{
+"name": "armlship",
+"metalCost": 570.0,
+"energyCost": 11400.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 750.0
+},
+{
+"name": "armlun",
+"metalCost": 1150.0,
+"energyCost": 23000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 550.0
+},
+{
+"name": "armmakr",
+"metalCost": 1.0,
+"energyCost": 1150.0
+},
+{
+"name": "armmanni",
+"metalCost": 1200.0,
+"energyCost": 18500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armmar",
+"metalCost": 970.0,
+"energyCost": 21000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armmark",
+"metalCost": 100.0,
+"energyCost": 1250.0,
+"mobile": true,
+"radarDistance": 2200.0
+},
+{
+"name": "armmart",
+"metalCost": 320.0,
+"energyCost": 4900.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armmav",
+"metalCost": 650.0,
+"energyCost": 11000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armmercury",
+"metalCost": 1600.0,
+"energyCost": 33000.0,
+"armed": true
+},
+{
+"name": "armmerl",
+"metalCost": 920.0,
+"energyCost": 6500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armmex",
+"metalCost": 50.0,
+"energyCost": 500.0,
+"extractsMetal": 0.001,
+"energyUpkeep": 3.0,
+"metalStorage": 50.0
+},
+{
+"name": "armmh",
+"metalCost": 175.0,
+"energyCost": 3000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armmine1",
+"metalCost": 7.0,
+"energyCost": 270.0,
+"armed": true
+},
+{
+"name": "armmine2",
+"metalCost": 25.0,
+"energyCost": 1050.0,
+"armed": true
+},
+{
+"name": "armmine3",
+"metalCost": 50.0,
+"energyCost": 2800.0,
+"armed": true
+},
+{
+"name": "armmls",
+"metalCost": 190.0,
+"energyCost": 3200.0,
+"mobile": true,
+"builder": true,
+"builds": true
+},
+{
+"name": "armmlv",
+"metalCost": 57.0,
+"energyCost": 1100.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"radarDistanceJam": 64.0
+},
+{
+"name": "armmmkr",
+"metalCost": 380.0,
+"energyCost": 21000.0
+},
+{
+"name": "armmoho",
+"metalCost": 620.0,
+"energyCost": 7700.0,
+"extractsMetal": 0.004,
+"energyUpkeep": 20.0,
+"metalStorage": 600.0
+},
+{
+"name": "armmship",
+"metalCost": 2000.0,
+"energyCost": 10000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 1000.0
+},
+{
+"name": "armmstor",
+"metalCost": 330.0,
+"energyCost": 570.0,
+"metalStorage": 3000.0
+},
+{
+"name": "armnanotc",
+"metalCost": 230.0,
+"energyCost": 3200.0,
+"builder": true
+},
+{
+"name": "armnanotc2plat",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true
+},
+{
+"name": "armnanotcplat",
+"metalCost": 230.0,
+"energyCost": 3200.0,
+"builder": true
+},
+{
+"name": "armnanotct2",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true
+},
+{
+"name": "armnavaldefturret",
+"metalCost": 750.0,
+"energyCost": 10000.0,
+"armed": true
+},
+{
+"name": "armpb",
+"metalCost": 680.0,
+"energyCost": 14000.0,
+"armed": true
+},
+{
+"name": "armpeep",
+"metalCost": 52.0,
+"energyCost": 1550.0,
+"mobile": true,
+"radarDistance": 1140.0
+},
+{
+"name": "armpincer",
+"metalCost": 200.0,
+"energyCost": 2000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 180.0
+},
+{
+"name": "armplat",
+"metalCost": 1450.0,
+"energyCost": 5000.0,
+"builder": true,
+"builds": true,
+"energyStorage": 200.0,
+"radarDistance": 750.0,
+"sonarDistance": 600.0
+},
+{
+"name": "armpnix",
+"metalCost": 230.0,
+"energyCost": 12500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armprowl",
+"metalCost": 970.0,
+"energyCost": 21000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armpship",
+"metalCost": 380.0,
+"energyCost": 2550.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armpt",
+"metalCost": 150.0,
+"energyCost": 1000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 1000.0,
+"sonarDistance": 400.0
+},
+{
+"name": "armpw",
+"metalCost": 54.0,
+"energyCost": 900.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armrad",
+"metalCost": 60.0,
+"energyCost": 630.0,
+"radarDistance": 2100.0
+},
+{
+"name": "armraz",
+"metalCost": 3800.0,
+"energyCost": 68000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armrecl",
+"metalCost": 240.0,
+"energyCost": 3500.0,
+"mobile": true,
+"builder": true,
+"sonarDistance": 150.0
+},
+{
+"name": "armrectr",
+"metalCost": 130.0,
+"energyCost": 1400.0,
+"mobile": true,
+"builder": true,
+"radarDistance": 50.0
+},
+{
+"name": "armrespawn",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"builder": true
+},
+{
+"name": "armrl",
+"metalCost": 80.0,
+"energyCost": 900.0,
+"armed": true
+},
+{
+"name": "armrock",
+"metalCost": 120.0,
+"energyCost": 1000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armroy",
+"metalCost": 880.0,
+"energyCost": 6600.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 375.0
+},
+{
+"name": "armsaap",
+"metalCost": 3500.0,
+"energyCost": 35000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0,
+"radarDistance": 1000.0
+},
+{
+"name": "armsaber",
+"metalCost": 210.0,
+"energyCost": 6400.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armsack",
+"metalCost": 400.0,
+"energyCost": 6900.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 14.0,
+"energyStorage": 100.0,
+"radarDistance": 50.0
+},
+{
+"name": "armsacsub",
+"metalCost": 500.0,
+"energyCost": 9000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 30.0,
+"energyStorage": 150.0,
+"radarDistance": 50.0
+},
+{
+"name": "armsacv",
+"metalCost": 450.0,
+"energyCost": 6800.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 20.0,
+"energyStorage": 100.0,
+"radarDistance": 50.0
+},
+{
+"name": "armsalab",
+"metalCost": 3500.0,
+"energyCost": 35000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "armsam",
+"metalCost": 150.0,
+"energyCost": 2100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armsasy",
+"metalCost": 3500.0,
+"energyCost": 35000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "armsat",
+"metalCost": 4000.0,
+"energyCost": 40000.0,
+"mobile": true,
+"radarDistance": 700.0
+},
+{
+"name": "armsavp",
+"metalCost": 3500.0,
+"energyCost": 35000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "armsb",
+"metalCost": 240.0,
+"energyCost": 7500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armscab",
+"metalCost": 1150.0,
+"energyCost": 30000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 50.0
+},
+{
+"name": "armsd",
+"metalCost": 710.0,
+"energyCost": 7100.0,
+"energyUpkeep": 125.0,
+"seismicDistance": 2000.0
+},
+{
+"name": "armseadragon",
+"metalCost": 8000.0,
+"energyCost": 85000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 50.0,
+"sonarDistance": 1000.0
+},
+{
+"name": "armseap",
+"metalCost": 290.0,
+"energyCost": 6500.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 535.0
+},
+{
+"name": "armseer",
+"metalCost": 125.0,
+"energyCost": 2000.0,
+"mobile": true,
+"radarDistance": 2300.0
+},
+{
+"name": "armsehak",
+"metalCost": 125.0,
+"energyCost": 7000.0,
+"mobile": true,
+"radarDistance": 2250.0,
+"sonarDistance": 900.0
+},
+{
+"name": "armserp",
+"metalCost": 1800.0,
+"energyCost": 27000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 400.0
+},
+{
+"name": "armsfig",
+"metalCost": 90.0,
+"energyCost": 4500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armsfig2",
+"metalCost": 90.0,
+"energyCost": 4500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armsh",
+"metalCost": 85.0,
+"energyCost": 1250.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armshltx",
+"metalCost": 7900.0,
+"energyCost": 58000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0
+},
+{
+"name": "armshltxuw",
+"metalCost": 7900.0,
+"energyCost": 58000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0
+},
+{
+"name": "armshockwave",
+"metalCost": 1200.0,
+"energyCost": 14000.0,
+"armed": true,
+"extractsMetal": 0.004,
+"energyUpkeep": 20.0,
+"metalStorage": 600.0
+},
+{
+"name": "armsilo",
+"metalCost": 8100.0,
+"energyCost": 90000.0,
+"armed": true,
+"radarDistance": 50.0
+},
+{
+"name": "armsjam",
+"metalCost": 310.0,
+"energyCost": 5000.0,
+"mobile": true,
+"energyUpkeep": 90.0,
+"radarDistanceJam": 980.0
+},
+{
+"name": "armsnipe",
+"metalCost": 680.0,
+"energyCost": 20000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armsolar",
+"metalCost": 155.0,
+"energyCost": 0.0,
+"energyUpkeep": -20.0,
+"energyStorage": 50.0
+},
+{
+"name": "armsonar",
+"metalCost": 20.0,
+"energyCost": 450.0,
+"sonarDistance": 1200.0
+},
+{
+"name": "armspid",
+"metalCost": 250.0,
+"energyCost": 5000.0,
+"mobile": true,
+"builder": true,
+"armed": true
+},
+{
+"name": "armsptk",
+"metalCost": 400.0,
+"energyCost": 4500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armspy",
+"metalCost": 135.0,
+"energyCost": 8800.0,
+"mobile": true,
+"builder": true,
+"armed": true
+},
+{
+"name": "armstil",
+"metalCost": 460.0,
+"energyCost": 38000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armstump",
+"metalCost": 225.0,
+"energyCost": 2100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armsub",
+"metalCost": 440.0,
+"energyCost": 3100.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 400.0
+},
+{
+"name": "armsubk",
+"metalCost": 950.0,
+"energyCost": 17000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 525.0
+},
+{
+"name": "armsy",
+"metalCost": 450.0,
+"energyCost": 950.0,
+"builder": true,
+"builds": true,
+"metalStorage": 100.0,
+"energyStorage": 100.0
+},
+{
+"name": "armtarg",
+"metalCost": 810.0,
+"energyCost": 7200.0,
+"energyUpkeep": 100.0
+},
+{
+"name": "armtdrone",
+"metalCost": 30.0,
+"energyCost": 750.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 400.0
+},
+{
+"name": "armthor",
+"metalCost": 9000.0,
+"energyCost": 240000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armthund",
+"metalCost": 150.0,
+"energyCost": 4400.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armtide",
+"metalCost": 90.0,
+"energyCost": 200.0,
+"tidalGenerator": 1.0,
+"energyStorage": 50.0
+},
+{
+"name": "armtl",
+"metalCost": 170.0,
+"energyCost": 1500.0,
+"armed": true,
+"sonarDistance": 400.0
+},
+{
+"name": "armtorps",
+"metalCost": 300.0,
+"energyCost": 3000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 500.0
+},
+{
+"name": "armtrident",
+"metalCost": 1050.0,
+"energyCost": 10500.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 620.0
+},
+{
+"name": "armuwadves",
+"metalCost": 830.0,
+"energyCost": 10000.0,
+"energyStorage": 40000.0
+},
+{
+"name": "armuwadvms",
+"metalCost": 750.0,
+"energyCost": 11500.0,
+"metalStorage": 10000.0
+},
+{
+"name": "armuwageo",
+"metalCost": 1600.0,
+"energyCost": 27000.0,
+"energyMake": 1250.0,
+"energyStorage": 12000.0
+},
+{
+"name": "armuwes",
+"metalCost": 170.0,
+"energyCost": 1700.0,
+"energyStorage": 6000.0
+},
+{
+"name": "armuwfus",
+"metalCost": 5200.0,
+"energyCost": 33500.0,
+"energyMake": 1200.0,
+"energyStorage": 2500.0
+},
+{
+"name": "armuwgeo",
+"metalCost": 560.0,
+"energyCost": 13000.0,
+"energyMake": 300.0,
+"energyStorage": 1000.0
+},
+{
+"name": "armuwmme",
+"metalCost": 620.0,
+"energyCost": 7700.0,
+"extractsMetal": 0.004,
+"energyUpkeep": 20.0,
+"metalStorage": 600.0
+},
+{
+"name": "armuwmmm",
+"metalCost": 380.0,
+"energyCost": 21000.0
+},
+{
+"name": "armuwms",
+"metalCost": 330.0,
+"energyCost": 570.0,
+"metalStorage": 3000.0
+},
+{
+"name": "armvader",
+"metalCost": 65.0,
+"energyCost": 5800.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armvang",
+"metalCost": 3300.0,
+"energyCost": 71000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armveil",
+"metalCost": 125.0,
+"energyCost": 19000.0,
+"energyUpkeep": 125.0,
+"radarDistanceJam": 760.0
+},
+{
+"name": "armvp",
+"metalCost": 590.0,
+"energyCost": 1550.0,
+"builder": true,
+"builds": true,
+"metalStorage": 100.0,
+"energyStorage": 100.0
+},
+{
+"name": "armvulc",
+"metalCost": 70000.0,
+"energyCost": 830000.0,
+"armed": true
+},
+{
+"name": "armwar",
+"metalCost": 270.0,
+"energyCost": 3100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armwin",
+"metalCost": 40.0,
+"energyCost": 175.0,
+"windGenerator": 25.0,
+"energyStorage": 0.5
+},
+{
+"name": "armyork",
+"metalCost": 450.0,
+"energyCost": 9100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "armzeus",
+"metalCost": 350.0,
+"energyCost": 6100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "ceg_test_projectile_unit",
+"metalCost": 100.0,
+"energyCost": 100.0,
+"mobile": true
+},
+{
+"name": "chip",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "comeffigylvl1",
+"metalCost": 1000.0,
+"energyCost": 4000.0
+},
+{
+"name": "comeffigylvl2",
+"metalCost": 1500.0,
+"energyCost": 6000.0
+},
+{
+"name": "comeffigylvl3",
+"metalCost": 2250.0,
+"energyCost": 9000.0
+},
+{
+"name": "comeffigylvl4",
+"metalCost": 3375.0,
+"energyCost": 13500.0
+},
+{
+"name": "comeffigylvl5",
+"metalCost": 5000.0,
+"energyCost": 20000.0
+},
+{
+"name": "cor_hat_fightnight",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "cor_hat_gnome",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "cor_hat_hw",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "cor_hat_legfn",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "cor_hat_pirate",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "cor_hat_viking",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "cor_leftshoulder_nationwars_eec",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "cor_leftshoulder_nationwars_ger",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "cor_leftshoulder_nationwars_us",
+"metalCost": 1000.0,
+"energyCost": 10000.0
+},
+{
+"name": "coraak",
+"metalCost": 650.0,
+"energyCost": 6200.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "coraap",
+"metalCost": 2900.0,
+"energyCost": 28000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0,
+"radarDistance": 1000.0
+},
+{
+"name": "coraca",
+"metalCost": 360.0,
+"energyCost": 11000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 10.0,
+"energyStorage": 50.0,
+"radarDistance": 50.0
+},
+{
+"name": "corack",
+"metalCost": 470.0,
+"energyCost": 6900.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 14.0,
+"energyStorage": 100.0,
+"radarDistance": 50.0
+},
+{
+"name": "coracsub",
+"metalCost": 700.0,
+"energyCost": 9000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 30.0,
+"energyStorage": 150.0,
+"radarDistance": 50.0
+},
+{
+"name": "coracv",
+"metalCost": 580.0,
+"energyCost": 7000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 20.0,
+"energyStorage": 100.0,
+"radarDistance": 50.0
+},
+{
+"name": "coradvsol",
+"metalCost": 370.0,
+"energyCost": 4000.0,
+"energyMake": 80.0,
+"energyStorage": 100.0
+},
+{
+"name": "corafus",
+"metalCost": 9700.0,
+"energyCost": 48000.0,
+"energyMake": 3000.0,
+"energyStorage": 9000.0
+},
+{
+"name": "corageo",
+"metalCost": 1500.0,
+"energyCost": 27000.0,
+"energyMake": 1250.0,
+"energyStorage": 12000.0
+},
+{
+"name": "corah",
+"metalCost": 250.0,
+"energyCost": 4700.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 350.0
+},
+{
+"name": "corak",
+"metalCost": 43.0,
+"energyCost": 820.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "coralab",
+"metalCost": 2600.0,
+"energyCost": 16000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "coramph",
+"metalCost": 330.0,
+"energyCost": 9500.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 300.0,
+"sonarDistance": 300.0
+},
+{
+"name": "coramsub",
+"metalCost": 1200.0,
+"energyCost": 5600.0,
+"builder": true,
+"builds": true,
+"energyStorage": 160.0
+},
+{
+"name": "coranavaldefturret",
+"metalCost": 2000.0,
+"energyCost": 22500.0,
+"armed": true,
+"energyStorage": 1000.0
+},
+{
+"name": "corantiship",
+"metalCost": 1400.0,
+"energyCost": 12000.0,
+"mobile": true,
+"builder": true,
+"armed": true,
+"energyMake": 300.0,
+"energyStorage": 1500.0,
+"radarDistance": 2950.0,
+"sonarDistance": 760.0
+},
+{
+"name": "corap",
+"metalCost": 630.0,
+"energyCost": 1100.0,
+"builder": true,
+"builds": true,
+"metalStorage": 100.0,
+"energyStorage": 100.0,
+"radarDistance": 510.0
+},
+{
+"name": "corape",
+"metalCost": 370.0,
+"energyCost": 6800.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corarad",
+"metalCost": 400.0,
+"energyCost": 14000.0,
+"radarDistance": 3500.0
+},
+{
+"name": "corarch",
+"metalCost": 1000.0,
+"energyCost": 12000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corason",
+"metalCost": 160.0,
+"energyCost": 2400.0,
+"sonarDistance": 1600.0
+},
+{
+"name": "corassistdrone",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"mobile": true,
+"builder": true,
+"builds": true
+},
+{
+"name": "corassistdrone_land",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"mobile": true,
+"builder": true,
+"builds": true
+},
+{
+"name": "corasy",
+"metalCost": 2800.0,
+"energyCost": 10000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "coratl",
+"metalCost": 1050.0,
+"energyCost": 8500.0,
+"armed": true,
+"sonarDistance": 400.0
+},
+{
+"name": "coravp",
+"metalCost": 2600.0,
+"energyCost": 16000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "corawac",
+"metalCost": 180.0,
+"energyCost": 8300.0,
+"mobile": true,
+"radarDistance": 2400.0,
+"sonarDistance": 1200.0
+},
+{
+"name": "corban",
+"metalCost": 1000.0,
+"energyCost": 23000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corbats",
+"metalCost": 3400.0,
+"energyCost": 23000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corbhmth",
+"metalCost": 3100.0,
+"energyCost": 35000.0,
+"armed": true,
+"energyMake": 450.0,
+"energyStorage": 500.0
+},
+{
+"name": "corblackhy",
+"metalCost": 21000.0,
+"energyCost": 190000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 1510.0
+},
+{
+"name": "corbuzz",
+"metalCost": 68000.0,
+"energyCost": 800000.0,
+"armed": true
+},
+{
+"name": "corbw",
+"metalCost": 58.0,
+"energyCost": 1300.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corca",
+"metalCost": 115.0,
+"energyCost": 3200.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 5.0,
+"energyStorage": 25.0,
+"radarDistance": 50.0
+},
+{
+"name": "corcan",
+"metalCost": 560.0,
+"energyCost": 9300.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corcarry",
+"metalCost": 1400.0,
+"energyCost": 17000.0,
+"mobile": true,
+"builder": true,
+"armed": true,
+"energyMake": 300.0,
+"energyUpkeep": 25.0,
+"energyStorage": 1500.0,
+"radarDistance": 2700.0,
+"sonarDistance": 740.0
+},
+{
+"name": "corcat",
+"metalCost": 4900.0,
+"energyCost": 80000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corch",
+"metalCost": 190.0,
+"energyCost": 3000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 11.0,
+"energyStorage": 75.0,
+"radarDistance": 50.0
+},
+{
+"name": "corck",
+"metalCost": 120.0,
+"energyCost": 1750.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 7.0,
+"energyStorage": 50.0
+},
+{
+"name": "corcom",
+"metalCost": 2700.0,
+"energyCost": 26000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 2.0,
+"energyMake": 30.0,
+"metalStorage": 500.0,
+"energyStorage": 500.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "corcomcon",
+"metalCost": 2700.0,
+"energyCost": 26000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 2.0,
+"energyMake": 30.0,
+"metalStorage": 500.0,
+"energyStorage": 500.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "corcomlvl10",
+"metalCost": 11000.0,
+"energyCost": 110000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 50.0,
+"energyMake": 2000.0,
+"metalStorage": 500.0,
+"energyStorage": 10000.0,
+"radarDistance": 1500.0,
+"sonarDistance": 700.0
+},
+{
+"name": "corcomlvl2",
+"metalCost": 3000.0,
+"energyCost": 30000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 3.0,
+"energyMake": 50.0,
+"metalStorage": 500.0,
+"energyStorage": 1000.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "corcomlvl3",
+"metalCost": 4000.0,
+"energyCost": 40000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 5.0,
+"energyMake": 75.0,
+"metalStorage": 500.0,
+"energyStorage": 1500.0,
+"radarDistance": 700.0,
+"sonarDistance": 550.0
+},
+{
+"name": "corcomlvl4",
+"metalCost": 5000.0,
+"energyCost": 50000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 9.0,
+"energyMake": 125.0,
+"metalStorage": 500.0,
+"energyStorage": 2000.0,
+"radarDistance": 700.0,
+"sonarDistance": 550.0
+},
+{
+"name": "corcomlvl5",
+"metalCost": 6000.0,
+"energyCost": 60000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 14.0,
+"energyMake": 200.0,
+"metalStorage": 500.0,
+"energyStorage": 2500.0,
+"radarDistance": 1000.0,
+"sonarDistance": 550.0
+},
+{
+"name": "corcomlvl6",
+"metalCost": 7000.0,
+"energyCost": 70000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 20.0,
+"energyMake": 325.0,
+"metalStorage": 500.0,
+"energyStorage": 3000.0,
+"radarDistance": 1000.0,
+"sonarDistance": 550.0
+},
+{
+"name": "corcomlvl7",
+"metalCost": 8000.0,
+"energyCost": 80000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 27.0,
+"energyMake": 525.0,
+"metalStorage": 500.0,
+"energyStorage": 3500.0,
+"radarDistance": 1000.0,
+"sonarDistance": 550.0
+},
+{
+"name": "corcomlvl8",
+"metalCost": 9000.0,
+"energyCost": 90000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 34.0,
+"energyMake": 850.0,
+"metalStorage": 500.0,
+"energyStorage": 5000.0,
+"radarDistance": 1500.0,
+"sonarDistance": 600.0
+},
+{
+"name": "corcomlvl9",
+"metalCost": 10000.0,
+"energyCost": 100000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 42.0,
+"energyMake": 1375.0,
+"metalStorage": 500.0,
+"energyStorage": 7500.0,
+"radarDistance": 1500.0,
+"sonarDistance": 600.0
+},
+{
+"name": "corcrash",
+"metalCost": 125.0,
+"energyCost": 1100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corcrus",
+"metalCost": 1000.0,
+"energyCost": 12000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 375.0
+},
+{
+"name": "corcrwh",
+"metalCost": 5100.0,
+"energyCost": 72000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corcs",
+"metalCost": 200.0,
+"energyCost": 2000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 7.0,
+"energyStorage": 50.0
+},
+{
+"name": "corcsa",
+"metalCost": 140.0,
+"energyCost": 8200.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 20.0,
+"energyStorage": 75.0
+},
+{
+"name": "corcut",
+"metalCost": 230.0,
+"energyCost": 5400.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corcv",
+"metalCost": 145.0,
+"energyCost": 2100.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 10.0,
+"energyStorage": 50.0,
+"radarDistance": 50.0
+},
+{
+"name": "cordecom",
+"metalCost": 750.0,
+"energyCost": 13000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"energyMake": 15.0,
+"energyStorage": 50.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "cordecomlvl10",
+"metalCost": 11000.0,
+"energyCost": 110000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 50.0,
+"energyMake": 2000.0,
+"metalStorage": 500.0,
+"energyStorage": 10000.0,
+"radarDistance": 1500.0,
+"sonarDistance": 700.0
+},
+{
+"name": "cordecomlvl2",
+"metalCost": 3000.0,
+"energyCost": 30000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 3.0,
+"energyMake": 50.0,
+"metalStorage": 500.0,
+"energyStorage": 1000.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "cordecomlvl3",
+"metalCost": 4000.0,
+"energyCost": 40000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 5.0,
+"energyMake": 75.0,
+"metalStorage": 500.0,
+"energyStorage": 1500.0,
+"radarDistance": 700.0,
+"sonarDistance": 550.0
+},
+{
+"name": "cordecomlvl4",
+"metalCost": 5000.0,
+"energyCost": 50000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 9.0,
+"energyMake": 125.0,
+"metalStorage": 500.0,
+"energyStorage": 2000.0,
+"radarDistance": 700.0,
+"sonarDistance": 550.0
+},
+{
+"name": "cordecomlvl5",
+"metalCost": 6000.0,
+"energyCost": 60000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 14.0,
+"energyMake": 200.0,
+"metalStorage": 500.0,
+"energyStorage": 2500.0,
+"radarDistance": 1000.0,
+"sonarDistance": 550.0
+},
+{
+"name": "cordecomlvl6",
+"metalCost": 7000.0,
+"energyCost": 70000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 20.0,
+"energyMake": 325.0,
+"metalStorage": 500.0,
+"energyStorage": 3000.0,
+"radarDistance": 1000.0,
+"sonarDistance": 550.0
+},
+{
+"name": "cordecomlvl7",
+"metalCost": 8000.0,
+"energyCost": 80000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 27.0,
+"energyMake": 525.0,
+"metalStorage": 500.0,
+"energyStorage": 3500.0,
+"radarDistance": 1000.0,
+"sonarDistance": 550.0
+},
+{
+"name": "cordecomlvl8",
+"metalCost": 9000.0,
+"energyCost": 90000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 34.0,
+"energyMake": 850.0,
+"metalStorage": 500.0,
+"energyStorage": 5000.0,
+"radarDistance": 1500.0,
+"sonarDistance": 600.0
+},
+{
+"name": "cordecomlvl9",
+"metalCost": 10000.0,
+"energyCost": 100000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"metalMake": 42.0,
+"energyMake": 1375.0,
+"metalStorage": 500.0,
+"energyStorage": 7500.0,
+"radarDistance": 1500.0,
+"sonarDistance": 600.0
+},
+{
+"name": "cordemon",
+"metalCost": 6000.0,
+"energyCost": 90000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "cordesolator",
+"metalCost": 9000.0,
+"energyCost": 95000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 50.0,
+"sonarDistance": 1100.0
+},
+{
+"name": "cordl",
+"metalCost": 250.0,
+"energyCost": 2200.0,
+"armed": true,
+"sonarDistance": 600.0
+},
+{
+"name": "cordoom",
+"metalCost": 3000.0,
+"energyCost": 37000.0,
+"armed": true,
+"energyStorage": 1000.0,
+"radarDistance": 1200.0
+},
+{
+"name": "cordrag",
+"metalCost": 8.0,
+"energyCost": 0.0
+},
+{
+"name": "cordrone",
+"metalCost": 30.0,
+"energyCost": 750.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "cordronecarry",
+"metalCost": 1700.0,
+"energyCost": 17000.0,
+"mobile": true,
+"armed": true,
+"energyMake": 25.0,
+"energyUpkeep": 25.0,
+"energyStorage": 1500.0,
+"radarDistance": 1500.0,
+"sonarDistance": 700.0
+},
+{
+"name": "cordroneold",
+"metalCost": 29.0,
+"energyCost": 650.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corenaa",
+"metalCost": 850.0,
+"energyCost": 14000.0,
+"armed": true
+},
+{
+"name": "corerad",
+"metalCost": 800.0,
+"energyCost": 7900.0,
+"armed": true
+},
+{
+"name": "corestor",
+"metalCost": 175.0,
+"energyCost": 1800.0,
+"energyStorage": 6000.0
+},
+{
+"name": "coresupp",
+"metalCost": 100.0,
+"energyCost": 1000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "coreter",
+"metalCost": 105.0,
+"energyCost": 1900.0,
+"mobile": true,
+"energyUpkeep": 80.0,
+"radarDistanceJam": 450.0
+},
+{
+"name": "corexp",
+"metalCost": 240.0,
+"energyCost": 1900.0,
+"armed": true,
+"extractsMetal": 0.001,
+"energyUpkeep": 3.0,
+"metalStorage": 75.0
+},
+{
+"name": "coreyes",
+"metalCost": 32.0,
+"energyCost": 850.0,
+"energyUpkeep": 5.0
+},
+{
+"name": "corfast",
+"metalCost": 210.0,
+"energyCost": 3800.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 15.0,
+"energyStorage": 100.0
+},
+{
+"name": "corfatf",
+"metalCost": 800.0,
+"energyCost": 7500.0,
+"energyUpkeep": 150.0
+},
+{
+"name": "corfav",
+"metalCost": 26.0,
+"energyCost": 270.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corfdoom",
+"metalCost": 1200.0,
+"energyCost": 15000.0,
+"armed": true,
+"energyStorage": 1000.0
+},
+{
+"name": "corfdrag",
+"metalCost": 15.0,
+"energyCost": 0.0
+},
+{
+"name": "corfgate",
+"metalCost": 4100.0,
+"energyCost": 74000.0,
+"armed": true
+},
+{
+"name": "corfhlt",
+"metalCost": 480.0,
+"energyCost": 6200.0,
+"armed": true
+},
+{
+"name": "corfhp",
+"metalCost": 670.0,
+"energyCost": 2000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "corfink",
+"metalCost": 51.0,
+"energyCost": 1450.0,
+"mobile": true,
+"radarDistance": 1120.0
+},
+{
+"name": "corflak",
+"metalCost": 850.0,
+"energyCost": 14000.0,
+"armed": true
+},
+{
+"name": "corfmd",
+"metalCost": 1500.0,
+"energyCost": 40000.0,
+"armed": true,
+"radarDistance": 50.0
+},
+{
+"name": "corfmine3",
+"metalCost": 32.0,
+"energyCost": 1600.0,
+"armed": true
+},
+{
+"name": "corfmkr",
+"metalCost": 1.0,
+"energyCost": 1250.0
+},
+{
+"name": "corfort",
+"metalCost": 40.0,
+"energyCost": 500.0
+},
+{
+"name": "corfrad",
+"metalCost": 130.0,
+"energyCost": 1000.0,
+"radarDistance": 2100.0,
+"sonarDistance": 900.0
+},
+{
+"name": "corfrock",
+"metalCost": 315.0,
+"energyCost": 6100.0,
+"armed": true
+},
+{
+"name": "corfrt",
+"metalCost": 80.0,
+"energyCost": 850.0,
+"armed": true
+},
+{
+"name": "corfship",
+"metalCost": 630.0,
+"energyCost": 9400.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 750.0
+},
+{
+"name": "corfus",
+"metalCost": 3600.0,
+"energyCost": 22000.0,
+"energyMake": 850.0,
+"energyStorage": 2500.0
+},
+{
+"name": "corgant",
+"metalCost": 8400.0,
+"energyCost": 62000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0
+},
+{
+"name": "corgantuw",
+"metalCost": 8350.0,
+"energyCost": 62500.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0
+},
+{
+"name": "corgarp",
+"metalCost": 220.0,
+"energyCost": 2600.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 175.0
+},
+{
+"name": "corgate",
+"metalCost": 3200.0,
+"energyCost": 55000.0,
+"armed": true,
+"energyStorage": 1000.0
+},
+{
+"name": "corgator",
+"metalCost": 120.0,
+"energyCost": 1100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corgeo",
+"metalCost": 540.0,
+"energyCost": 13000.0,
+"energyMake": 300.0,
+"energyStorage": 1000.0
+},
+{
+"name": "corgol",
+"metalCost": 1650.0,
+"energyCost": 28000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corgplat",
+"metalCost": 120.0,
+"energyCost": 950.0,
+"armed": true
+},
+{
+"name": "corhaap",
+"metalCost": 4700.0,
+"energyCost": 65000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0,
+"radarDistance": 750.0
+},
+{
+"name": "corhaapuw",
+"metalCost": 1900.0,
+"energyCost": 23000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0,
+"radarDistance": 1000.0
+},
+{
+"name": "corhaca",
+"metalCost": 1040.0,
+"energyCost": 28800.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 20.0,
+"energyStorage": 75.0
+},
+{
+"name": "corhack",
+"metalCost": 1260.0,
+"energyCost": 22800.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 15.0,
+"energyStorage": 100.0
+},
+{
+"name": "corhacs",
+"metalCost": 1180.0,
+"energyCost": 23600.0,
+"mobile": true,
+"builder": true,
+"builds": true
+},
+{
+"name": "corhacv",
+"metalCost": 1520.0,
+"energyCost": 17200.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 25.0,
+"energyStorage": 50.0
+},
+{
+"name": "corhal",
+"metalCost": 640.0,
+"energyCost": 13000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corhalab",
+"metalCost": 4900.0,
+"energyCost": 52200.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0
+},
+{
+"name": "corhasy",
+"metalCost": 5000.0,
+"energyCost": 40000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0
+},
+{
+"name": "corhavp",
+"metalCost": 4900.0,
+"energyCost": 46000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0
+},
+{
+"name": "corhllt",
+"metalCost": 195.0,
+"energyCost": 1750.0,
+"armed": true
+},
+{
+"name": "corhlt",
+"metalCost": 480.0,
+"energyCost": 4700.0,
+"armed": true,
+"energyStorage": 200.0
+},
+{
+"name": "corhp",
+"metalCost": 670.0,
+"energyCost": 2000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "corhrk",
+"metalCost": 600.0,
+"energyCost": 5800.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corhunt",
+"metalCost": 130.0,
+"energyCost": 6900.0,
+"mobile": true,
+"radarDistance": 2200.0,
+"sonarDistance": 900.0
+},
+{
+"name": "corhurc",
+"metalCost": 310.0,
+"energyCost": 18500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corhvytrans",
+"metalCost": 190.0,
+"energyCost": 4000.0,
+"mobile": true,
+"transportCapacity": 1.0
+},
+{
+"name": "corint",
+"metalCost": 4600.0,
+"energyCost": 67000.0,
+"armed": true
+},
+{
+"name": "corjamt",
+"metalCost": 100.0,
+"energyCost": 4500.0,
+"energyUpkeep": 25.0,
+"radarDistanceJam": 360.0
+},
+{
+"name": "corjugg",
+"metalCost": 20000.0,
+"energyCost": 513000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corjuno",
+"metalCost": 660.0,
+"energyCost": 16000.0,
+"armed": true
+},
+{
+"name": "corkarg",
+"metalCost": 2500.0,
+"energyCost": 57000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corkorg",
+"metalCost": 29000.0,
+"energyCost": 615000.0,
+"mobile": true,
+"armed": true,
+"energyMake": 300.0,
+"energyStorage": 5000.0
+},
+{
+"name": "corlab",
+"metalCost": 470.0,
+"energyCost": 1050.0,
+"builder": true,
+"builds": true,
+"metalStorage": 100.0,
+"energyStorage": 100.0
+},
+{
+"name": "corlevlr",
+"metalCost": 220.0,
+"energyCost": 2600.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corllt",
+"metalCost": 90.0,
+"energyCost": 700.0,
+"armed": true
+},
+{
+"name": "cormabm",
+"metalCost": 1250.0,
+"energyCost": 32000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 50.0
+},
+{
+"name": "cormadsam",
+"metalCost": 350.0,
+"energyCost": 5500.0,
+"armed": true
+},
+{
+"name": "cormakr",
+"metalCost": 1.0,
+"energyCost": 1250.0
+},
+{
+"name": "cormando",
+"metalCost": 1200.0,
+"energyCost": 15500.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"energyMake": 10.0,
+"energyStorage": 20.0,
+"radarDistance": 900.0,
+"radarDistanceJam": 150.0
+},
+{
+"name": "cormart",
+"metalCost": 400.0,
+"energyCost": 4400.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "cormaw",
+"metalCost": 290.0,
+"energyCost": 1550.0,
+"armed": true,
+"radarDistanceJam": 8.0
+},
+{
+"name": "cormex",
+"metalCost": 50.0,
+"energyCost": 500.0,
+"extractsMetal": 0.001,
+"energyUpkeep": 3.0,
+"metalStorage": 50.0
+},
+{
+"name": "cormexp",
+"metalCost": 2400.0,
+"energyCost": 12000.0,
+"armed": true,
+"extractsMetal": 0.004,
+"energyUpkeep": 20.0,
+"metalStorage": 600.0
+},
+{
+"name": "cormh",
+"metalCost": 200.0,
+"energyCost": 3300.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "cormine1",
+"metalCost": 7.0,
+"energyCost": 270.0,
+"armed": true
+},
+{
+"name": "cormine2",
+"metalCost": 25.0,
+"energyCost": 1050.0,
+"armed": true
+},
+{
+"name": "cormine3",
+"metalCost": 50.0,
+"energyCost": 2800.0,
+"armed": true
+},
+{
+"name": "cormine4",
+"metalCost": 16.0,
+"energyCost": 1050.0,
+"armed": true
+},
+{
+"name": "cormist",
+"metalCost": 155.0,
+"energyCost": 2400.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "cormls",
+"metalCost": 200.0,
+"energyCost": 3300.0,
+"mobile": true,
+"builder": true,
+"builds": true
+},
+{
+"name": "cormlv",
+"metalCost": 65.0,
+"energyCost": 1300.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"armed": true,
+"radarDistanceJam": 64.0
+},
+{
+"name": "cormmkr",
+"metalCost": 370.0,
+"energyCost": 21000.0
+},
+{
+"name": "cormoho",
+"metalCost": 640.0,
+"energyCost": 8100.0,
+"extractsMetal": 0.004,
+"energyUpkeep": 20.0,
+"metalStorage": 600.0
+},
+{
+"name": "cormort",
+"metalCost": 400.0,
+"energyCost": 2800.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "cormship",
+"metalCost": 2000.0,
+"energyCost": 10000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 1000.0
+},
+{
+"name": "cormstor",
+"metalCost": 340.0,
+"energyCost": 590.0,
+"metalStorage": 3000.0
+},
+{
+"name": "cormuskrat",
+"metalCost": 170.0,
+"energyCost": 3500.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 8.0
+},
+{
+"name": "cornanotc",
+"metalCost": 230.0,
+"energyCost": 3200.0,
+"builder": true
+},
+{
+"name": "cornanotc2plat",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true
+},
+{
+"name": "cornanotcplat",
+"metalCost": 230.0,
+"energyCost": 3200.0,
+"builder": true
+},
+{
+"name": "cornanotct2",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true
+},
+{
+"name": "cornavaldefturret",
+"metalCost": 700.0,
+"energyCost": 9000.0,
+"armed": true
+},
+{
+"name": "cornecro",
+"metalCost": 130.0,
+"energyCost": 1400.0,
+"mobile": true,
+"builder": true,
+"radarDistance": 50.0
+},
+{
+"name": "coronager",
+"metalCost": 950.0,
+"energyCost": 17000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 200.0
+},
+{
+"name": "corparrow",
+"metalCost": 1050.0,
+"energyCost": 21000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 289.0
+},
+{
+"name": "corphantom",
+"metalCost": 300.0,
+"energyCost": 4500.0,
+"mobile": true,
+"radarDistance": 1000.0,
+"sonarDistance": 350.0
+},
+{
+"name": "corplat",
+"metalCost": 1400.0,
+"energyCost": 5500.0,
+"builder": true,
+"builds": true,
+"energyStorage": 200.0,
+"sonarDistance": 800.0
+},
+{
+"name": "corprince",
+"metalCost": 13500.0,
+"energyCost": 115000.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 1530.0
+},
+{
+"name": "corprinter",
+"metalCost": 330.0,
+"energyCost": 4700.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 25.0,
+"energyStorage": 50.0
+},
+{
+"name": "corpship",
+"metalCost": 420.0,
+"energyCost": 2800.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corpt",
+"metalCost": 210.0,
+"energyCost": 1400.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 1000.0,
+"sonarDistance": 400.0
+},
+{
+"name": "corpun",
+"metalCost": 1300.0,
+"energyCost": 13500.0,
+"armed": true
+},
+{
+"name": "corpyro",
+"metalCost": 200.0,
+"energyCost": 3000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corrad",
+"metalCost": 60.0,
+"energyCost": 630.0,
+"radarDistance": 2100.0
+},
+{
+"name": "corraid",
+"metalCost": 235.0,
+"energyCost": 2400.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "correap",
+"metalCost": 690.0,
+"energyCost": 10000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "correcl",
+"metalCost": 240.0,
+"energyCost": 3500.0,
+"mobile": true,
+"builder": true,
+"sonarDistance": 150.0
+},
+{
+"name": "correspawn",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"builder": true
+},
+{
+"name": "corrl",
+"metalCost": 80.0,
+"energyCost": 850.0,
+"armed": true
+},
+{
+"name": "corroach",
+"metalCost": 69.0,
+"energyCost": 5800.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corroy",
+"metalCost": 960.0,
+"energyCost": 7200.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 400.0
+},
+{
+"name": "corsaap",
+"metalCost": 3500.0,
+"energyCost": 35000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0,
+"radarDistance": 1000.0
+},
+{
+"name": "corsack",
+"metalCost": 400.0,
+"energyCost": 6900.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 14.0,
+"energyStorage": 100.0,
+"radarDistance": 50.0
+},
+{
+"name": "corsacv",
+"metalCost": 450.0,
+"energyCost": 7000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 20.0,
+"energyStorage": 100.0,
+"radarDistance": 50.0
+},
+{
+"name": "corsacvsub",
+"metalCost": 500.0,
+"energyCost": 9000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 30.0,
+"energyStorage": 150.0,
+"radarDistance": 50.0
+},
+{
+"name": "corsala",
+"metalCost": 350.0,
+"energyCost": 7000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 299.0
+},
+{
+"name": "corsalab",
+"metalCost": 3500.0,
+"energyCost": 35000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "corsasy",
+"metalCost": 3500.0,
+"energyCost": 35000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "corsat",
+"metalCost": 4000.0,
+"energyCost": 40000.0,
+"mobile": true,
+"radarDistance": 580.0
+},
+{
+"name": "corsavp",
+"metalCost": 3500.0,
+"energyCost": 35000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 200.0,
+"energyStorage": 200.0
+},
+{
+"name": "corsb",
+"metalCost": 200.0,
+"energyCost": 8200.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corscreamer",
+"metalCost": 1650.0,
+"energyCost": 32000.0,
+"armed": true
+},
+{
+"name": "corsd",
+"metalCost": 750.0,
+"energyCost": 6700.0,
+"energyUpkeep": 125.0,
+"seismicDistance": 2000.0
+},
+{
+"name": "corseah",
+"metalCost": 370.0,
+"energyCost": 9000.0,
+"mobile": true,
+"transportCapacity": 1.0
+},
+{
+"name": "corseal",
+"metalCost": 480.0,
+"energyCost": 9100.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 299.0
+},
+{
+"name": "corseap",
+"metalCost": 230.0,
+"energyCost": 5500.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 535.0
+},
+{
+"name": "corsent",
+"metalCost": 470.0,
+"energyCost": 10500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corsentinel",
+"metalCost": 1350.0,
+"energyCost": 13500.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 700.0
+},
+{
+"name": "corsfig",
+"metalCost": 90.0,
+"energyCost": 4600.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corsfig2",
+"metalCost": 90.0,
+"energyCost": 4600.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corsh",
+"metalCost": 75.0,
+"energyCost": 1500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corshad",
+"metalCost": 150.0,
+"energyCost": 4600.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corshark",
+"metalCost": 730.0,
+"energyCost": 14000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 525.0
+},
+{
+"name": "corshiva",
+"metalCost": 1600.0,
+"energyCost": 23000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corshroud",
+"metalCost": 130.0,
+"energyCost": 20000.0,
+"energyUpkeep": 125.0,
+"radarDistanceJam": 700.0
+},
+{
+"name": "corsiegebreaker",
+"metalCost": 1100.0,
+"energyCost": 15000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corsilo",
+"metalCost": 7700.0,
+"energyCost": 82000.0,
+"armed": true,
+"radarDistance": 50.0
+},
+{
+"name": "corsjam",
+"metalCost": 280.0,
+"energyCost": 4200.0,
+"mobile": true,
+"energyUpkeep": 80.0,
+"radarDistanceJam": 900.0
+},
+{
+"name": "corsktl",
+"metalCost": 755.0,
+"energyCost": 27000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corsnap",
+"metalCost": 300.0,
+"energyCost": 3100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corsok",
+"metalCost": 950.0,
+"energyCost": 19000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 550.0
+},
+{
+"name": "corsolar",
+"metalCost": 150.0,
+"energyCost": 0.0,
+"energyUpkeep": -20.0,
+"energyStorage": 50.0
+},
+{
+"name": "corsonar",
+"metalCost": 20.0,
+"energyCost": 450.0,
+"sonarDistance": 1200.0
+},
+{
+"name": "corspec",
+"metalCost": 75.0,
+"energyCost": 1550.0,
+"mobile": true,
+"energyUpkeep": 80.0,
+"radarDistanceJam": 450.0
+},
+{
+"name": "corspy",
+"metalCost": 165.0,
+"energyCost": 12500.0,
+"mobile": true,
+"builder": true,
+"armed": true
+},
+{
+"name": "corssub",
+"metalCost": 1900.0,
+"energyCost": 29000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 400.0
+},
+{
+"name": "corstorm",
+"metalCost": 110.0,
+"energyCost": 1150.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corsub",
+"metalCost": 580.0,
+"energyCost": 4000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 400.0
+},
+{
+"name": "corsumo",
+"metalCost": 2200.0,
+"energyCost": 35000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corsy",
+"metalCost": 450.0,
+"energyCost": 950.0,
+"builder": true,
+"builds": true,
+"metalStorage": 100.0,
+"energyStorage": 100.0
+},
+{
+"name": "cortarg",
+"metalCost": 800.0,
+"energyCost": 7500.0,
+"energyUpkeep": 100.0
+},
+{
+"name": "cortdrone",
+"metalCost": 40.0,
+"energyCost": 1000.0,
+"mobile": true,
+"armed": true,
+"sonarDistance": 500.0
+},
+{
+"name": "cortermite",
+"metalCost": 540.0,
+"energyCost": 8100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corthud",
+"metalCost": 140.0,
+"energyCost": 1150.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "cortide",
+"metalCost": 85.0,
+"energyCost": 250.0,
+"tidalGenerator": 1.0,
+"energyStorage": 50.0
+},
+{
+"name": "cortitan",
+"metalCost": 410.0,
+"energyCost": 8200.0,
+"mobile": true,
+"armed": true,
+"radarDistance": 800.0,
+"sonarDistance": 800.0
+},
+{
+"name": "cortl",
+"metalCost": 170.0,
+"energyCost": 1800.0,
+"armed": true,
+"sonarDistance": 400.0
+},
+{
+"name": "cortoast",
+"metalCost": 2500.0,
+"energyCost": 17000.0,
+"armed": true
+},
+{
+"name": "cortrem",
+"metalCost": 1850.0,
+"energyCost": 49000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "cortron",
+"metalCost": 1200.0,
+"energyCost": 14000.0,
+"armed": true
+},
+{
+"name": "coruwadves",
+"metalCost": 840.0,
+"energyCost": 11000.0,
+"energyStorage": 40000.0
+},
+{
+"name": "coruwadvms",
+"metalCost": 760.0,
+"energyCost": 11000.0,
+"metalStorage": 10000.0
+},
+{
+"name": "coruwageo",
+"metalCost": 1500.0,
+"energyCost": 27000.0,
+"energyMake": 1250.0,
+"energyStorage": 12000.0
+},
+{
+"name": "coruwes",
+"metalCost": 175.0,
+"energyCost": 1800.0,
+"energyStorage": 6000.0
+},
+{
+"name": "coruwfus",
+"metalCost": 5400.0,
+"energyCost": 34000.0,
+"energyMake": 1220.0,
+"energyStorage": 2500.0
+},
+{
+"name": "coruwgeo",
+"metalCost": 540.0,
+"energyCost": 13000.0,
+"energyMake": 300.0,
+"energyStorage": 1000.0
+},
+{
+"name": "coruwmme",
+"metalCost": 640.0,
+"energyCost": 8100.0,
+"extractsMetal": 0.004,
+"energyUpkeep": 20.0,
+"metalStorage": 600.0
+},
+{
+"name": "coruwmmm",
+"metalCost": 370.0,
+"energyCost": 21000.0
+},
+{
+"name": "coruwms",
+"metalCost": 340.0,
+"energyCost": 590.0,
+"metalStorage": 3000.0
+},
+{
+"name": "corvac",
+"metalCost": 370.0,
+"energyCost": 5500.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 15.0,
+"energyStorage": 50.0
+},
+{
+"name": "corvacct",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"mobile": true,
+"builder": true,
+"builds": true
+},
+{
+"name": "corvalk",
+"metalCost": 74.0,
+"energyCost": 1450.0,
+"mobile": true,
+"transportCapacity": 1.0
+},
+{
+"name": "corvamp",
+"metalCost": 145.0,
+"energyCost": 5100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corveng",
+"metalCost": 73.0,
+"energyCost": 2800.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corvipe",
+"metalCost": 730.0,
+"energyCost": 14000.0,
+"armed": true
+},
+{
+"name": "corvoyr",
+"metalCost": 99.0,
+"energyCost": 1350.0,
+"mobile": true,
+"radarDistance": 2200.0
+},
+{
+"name": "corvp",
+"metalCost": 570.0,
+"energyCost": 1550.0,
+"builder": true,
+"builds": true,
+"metalStorage": 100.0,
+"energyStorage": 100.0
+},
+{
+"name": "corvrad",
+"metalCost": 92.0,
+"energyCost": 1300.0,
+"mobile": true,
+"radarDistance": 2200.0
+},
+{
+"name": "corvroc",
+"metalCost": 880.0,
+"energyCost": 6700.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "corwin",
+"metalCost": 43.0,
+"energyCost": 175.0,
+"windGenerator": 25.0,
+"energyStorage": 0.5
+},
+{
+"name": "corwolv",
+"metalCost": 170.0,
+"energyCost": 2500.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "critter_ant",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "critter_crab",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "critter_duck",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "critter_goldfish",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true,
+"sonarDistance": 550.0
+},
+{
+"name": "critter_gull",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "critter_penguin",
+"metalCost": 15.0,
+"energyCost": 200.0,
+"mobile": true
+},
+{
+"name": "critter_penguinbro",
+"metalCost": 1500.0,
+"energyCost": 15000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "critter_penguinking",
+"metalCost": 20000.0,
+"energyCost": 400000.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "dbg_sphere",
+"metalCost": 175.0,
+"energyCost": 3400.0,
+"mobile": true
+},
+{
+"name": "dbg_sphere_fullmetal",
+"metalCost": 175.0,
+"energyCost": 3400.0,
+"mobile": true
+},
+{
+"name": "dice",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "dummycom",
+"metalCost": 2700.0,
+"energyCost": 26000.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"metalMake": 2.0,
+"energyMake": 30.0,
+"metalStorage": 500.0,
+"energyStorage": 500.0,
+"radarDistance": 700.0,
+"sonarDistance": 450.0
+},
+{
+"name": "freefusion",
+"metalCost": 40.0,
+"energyCost": 50.0,
+"energyMake": 850.0,
+"energyStorage": 150.0
+},
+{
+"name": "legassistdrone",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"mobile": true,
+"builder": true
+},
+{
+"name": "legassistdrone_land",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"mobile": true,
+"builder": true
+},
+{
+"name": "leghaap",
+"metalCost": 4700.0,
+"energyCost": 62000.0,
+"builder": true,
+"builds": true,
+"metalStorage": 800.0,
+"energyStorage": 1400.0,
+"radarDistance": 750.0
+},
+{
+"name": "leghaca",
+"metalCost": 960.0,
+"energyCost": 32800.0,
+"mobile": true,
+"builder": true,
+"builds": true,
+"energyMake": 20.0,
+"energyStorage": 75.0
+},
+{
+"name": "legnanotcbase",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"builder": true
+},
+{
+"name": "lootboxbronze",
+"metalCost": 375.0,
+"energyCost": 25000.0,
+"mobile": true,
+"metalMake": 20.0,
+"energyMake": 400.0
+},
+{
+"name": "lootboxgold",
+"metalCost": 1500.0,
+"energyCost": 25000.0,
+"mobile": true,
+"metalMake": 80.0,
+"energyMake": 1600.0
+},
+{
+"name": "lootboxnano_t1_var1",
+"metalCost": 420.0,
+"energyCost": 6400.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t1_var2",
+"metalCost": 420.0,
+"energyCost": 6400.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t1_var3",
+"metalCost": 420.0,
+"energyCost": 6400.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t1_var4",
+"metalCost": 420.0,
+"energyCost": 6400.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t1_var5",
+"metalCost": 420.0,
+"energyCost": 6400.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t1_var6",
+"metalCost": 420.0,
+"energyCost": 6400.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t1_var7",
+"metalCost": 420.0,
+"energyCost": 6400.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t1_var8",
+"metalCost": 420.0,
+"energyCost": 6400.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t1_var9",
+"metalCost": 420.0,
+"energyCost": 6400.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t2_var1",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t2_var2",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t2_var3",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t2_var4",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t2_var5",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t2_var6",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t2_var7",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t2_var8",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t2_var9",
+"metalCost": 840.0,
+"energyCost": 12800.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t3_var1",
+"metalCost": 1680.0,
+"energyCost": 25600.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t3_var2",
+"metalCost": 1680.0,
+"energyCost": 25600.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t3_var3",
+"metalCost": 1680.0,
+"energyCost": 25600.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t3_var4",
+"metalCost": 1680.0,
+"energyCost": 25600.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t3_var5",
+"metalCost": 1680.0,
+"energyCost": 25600.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t3_var6",
+"metalCost": 1680.0,
+"energyCost": 25600.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t3_var7",
+"metalCost": 1680.0,
+"energyCost": 25600.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t3_var8",
+"metalCost": 1680.0,
+"energyCost": 25600.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t3_var9",
+"metalCost": 1680.0,
+"energyCost": 25600.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t4_var1",
+"metalCost": 3360.0,
+"energyCost": 51200.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t4_var2",
+"metalCost": 3360.0,
+"energyCost": 51200.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t4_var3",
+"metalCost": 3360.0,
+"energyCost": 51200.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t4_var4",
+"metalCost": 3360.0,
+"energyCost": 51200.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t4_var5",
+"metalCost": 3360.0,
+"energyCost": 51200.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t4_var6",
+"metalCost": 3360.0,
+"energyCost": 51200.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t4_var7",
+"metalCost": 3360.0,
+"energyCost": 51200.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t4_var8",
+"metalCost": 3360.0,
+"energyCost": 51200.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxnano_t4_var9",
+"metalCost": 3360.0,
+"energyCost": 51200.0,
+"builder": true,
+"builds": true
+},
+{
+"name": "lootboxplatinum",
+"metalCost": 2500.0,
+"energyCost": 25000.0,
+"mobile": true,
+"metalMake": 140.0,
+"energyMake": 2800.0
+},
+{
+"name": "lootboxsilver",
+"metalCost": 750.0,
+"energyCost": 25000.0,
+"mobile": true,
+"metalMake": 40.0,
+"energyMake": 800.0
+},
+{
+"name": "lootdroppod_gold",
+"metalCost": 400.0,
+"energyCost": 25000.0,
+"armed": true,
+"energyStorage": 1000.0,
+"radarDistance": 900.0
+},
+{
+"name": "lootdroppod_printer",
+"metalCost": 400.0,
+"energyCost": 25000.0,
+"armed": true,
+"energyStorage": 1000.0,
+"radarDistance": 900.0
+},
+{
+"name": "meteor",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"armed": true,
+"radarDistance": 900.0
+},
+{
+"name": "mission_command_tower",
+"metalCost": 10000.0,
+"energyCost": 100000.0,
+"energyMake": 250.0
+},
+{
+"name": "nuketest",
+"metalCost": 400.0,
+"energyCost": 25000.0,
+"armed": true,
+"energyStorage": 1000.0,
+"radarDistance": 900.0
+},
+{
+"name": "nuketestcor",
+"metalCost": 400.0,
+"energyCost": 25000.0,
+"armed": true,
+"energyStorage": 1000.0,
+"radarDistance": 900.0
+},
+{
+"name": "nuketestorg",
+"metalCost": 400.0,
+"energyCost": 25000.0,
+"armed": true,
+"energyStorage": 1000.0,
+"radarDistance": 900.0
+},
+{
+"name": "pbr_cube",
+"metalCost": 175.0,
+"energyCost": 3400.0,
+"mobile": true
+},
+{
+"name": "resourcecheat",
+"metalCost": 1.0,
+"energyCost": 1.0,
+"metalMake": 1000000.0,
+"energyMake": 1000000.0,
+"metalStorage": 1000000.0,
+"energyStorage": 1000000.0
+},
+{
+"name": "volcano_projectile_unit",
+"metalCost": 100.0,
+"energyCost": 100.0,
+"mobile": true,
+"armed": true
+},
+{
+"name": "xmasball1_1",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball1_2",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball1_3",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball1_4",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball1_5",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball1_6",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball2_1",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball2_2",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball2_3",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball2_4",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball2_5",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+},
+{
+"name": "xmasball2_6",
+"metalCost": 0.0,
+"energyCost": 1.0,
+"mobile": true
+}
+]
+}

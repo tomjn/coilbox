@@ -13,6 +13,7 @@ import type {
   UnitDatasetEntry,
 } from "../../bindings";
 import type { PlayerGame } from "../../stats";
+import type { UnitCategory } from "../../unitCategory";
 import { foldUnitUsage, type ReplayLists } from "../../unitUsage";
 
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));
@@ -55,6 +56,7 @@ afterEach(() => {
 
 const unit = (
   name: string,
+  cls: UnitCategory,
   mobile: boolean,
   stats: Record<string, unknown>,
 ): UnitDatasetEntry =>
@@ -63,13 +65,14 @@ const unit = (
     fullName: name[0].toUpperCase() + name.slice(1),
     mobile,
     buildOptions: [],
+    class: cls,
     stats,
   }) as UnitDatasetEntry;
 
 /** Ids: 1 mex, 2 tank. */
 const UNITS = [
-  unit("mex", false, { metalCost: 50, extractsMetal: 1 }),
-  unit("tank", true, { metalCost: 100, weapons: [{}] }),
+  unit("mex", "economy", false, { metalCost: 50, extractsMetal: 1 }),
+  unit("tank", "offence", true, { metalCost: 100, weapons: [{}] }),
 ];
 
 function record(path: string, startTimeMs: number, won?: boolean): StatRecord {

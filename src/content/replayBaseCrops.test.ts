@@ -197,7 +197,12 @@ describe("a mark inside a crop", () => {
 
   it("classifies a mark from the same units the main map uses", () => {
     const units = [
-      { name: "mex", fullName: "Metal Extractor", stats: { extractsMetal: 1 } },
+      {
+        name: "mex",
+        fullName: "Metal Extractor",
+        class: "economy",
+        stats: { extractsMetal: 1 },
+      },
     ] as unknown as UnitDatasetEntry[];
     const [crop] = baseCrops(
       [dot(0, 2048, 2048)],

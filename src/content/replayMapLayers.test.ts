@@ -283,14 +283,20 @@ describe("a team's colour", () => {
 });
 
 const UNITS = [
-  { name: "mex", fullName: "Metal Extractor", stats: { extractsMetal: 1 } },
+  {
+    name: "mex",
+    fullName: "Metal Extractor",
+    class: "economy",
+    stats: { extractsMetal: 1 },
+  },
   {
     name: "factory",
     fullName: "Land Factory",
     buildOptions: ["tank"],
+    class: "factory",
     stats: { builder: true },
   },
-  { name: "odd" },
+  { name: "odd", class: "unclassified" },
 ] as unknown as UnitDatasetEntry[];
 
 describe("building marks", () => {

@@ -441,7 +441,12 @@ describe("how many matches are behind each layer", () => {
 
   it("numbers a build's categories from one", () => {
     const table = defCategories([
-      { mobile: false, buildOptions: [], stats: { weapons: [{}] } },
+      {
+        mobile: false,
+        buildOptions: [],
+        class: "defence",
+        stats: { weapons: [{}] },
+      },
     ] as never);
     expect(table[0]).toBeUndefined();
     expect(table[1]).toBe("defence");

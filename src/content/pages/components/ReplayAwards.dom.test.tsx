@@ -56,6 +56,7 @@ const UNITS = Array.from({ length: 60 }, (_, i) => ({
   name: `unit${i + 1}`,
   mobile: i + 1 === 31,
   buildOptions: [],
+  class: i + 1 === 50 ? "economy" : i + 1 === 31 ? "offence" : "unclassified",
   stats:
     i + 1 === 50
       ? { metalCost: 200, extractsMetal: 1 }

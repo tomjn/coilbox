@@ -603,9 +603,11 @@ pub(crate) async fn content_replay_unit_orders<R: Runtime>(
     })
     .await
     {
-        Ok((replays, sets, failed)) => {
-            CliResult::ok(json!({ "replays": replays, "sets": sets, "failed": failed }))
-        }
+        Ok((replays, sets, failed)) => CliResult::ok(json!({
+            "replays": replays,
+            "sets": def_sets::classed_sets(&sets),
+            "failed": failed,
+        })),
         Err(e) => CliResult::err(format!("replay unit orders task failed: {e}")),
     }
 }

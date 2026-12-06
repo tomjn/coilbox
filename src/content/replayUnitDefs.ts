@@ -101,6 +101,7 @@ export function storedToUnit(def: StoredUnitDef): UnitDatasetEntry {
     mobile: def.mobile === true,
     stats,
     ...(def.iconType ? { iconType: def.iconType } : {}),
+    ...(def.class ? { class: def.class } : {}),
   } as UnitDatasetEntry;
 }
 

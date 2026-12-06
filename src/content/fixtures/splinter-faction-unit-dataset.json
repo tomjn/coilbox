@@ -1,8 +1,9 @@
 {
-  "_source": "SplinterFaction dev checkout (commit 1c312814, 26 August 2026), read on 10 October 2026 by coilbox-unitsync-worker --unit-dataset. All 154 units, unchanged. The game ships a CC-BY-SA-4.0 licence file; only unit names and numbers are kept here, as with src/workshop/fixtures/ba-units-slice.json. Regenerate by running the worker against the game and replacing units.",
+  "_source": "SplinterFaction dev checkout (commit 1c312814, 26 August 2026), read on 10 October 2026 by coilbox-unitsync-worker --unit-dataset. All 154 units, unchanged but for each unit's class, which unitsync_unit_dataset adds with the coilbox-unit-class crate. The game ships a CC-BY-SA-4.0 licence file; only unit names and numbers are kept here, as with src/workshop/fixtures/ba-units-slice.json. Regenerate by running the worker against the game and replacing units.",
   "units": [
     {
       "name": "airscout",
+      "class": "intelligence",
       "fullName": "Gnat",
       "mobile": true,
       "objectName": "airscout.s3o",
@@ -30,6 +31,7 @@
     },
     {
       "name": "airscoutxl",
+      "class": "offence",
       "fullName": "Cicada",
       "mobile": true,
       "objectName": "airscoutxl.s3o",
@@ -66,6 +68,7 @@
     },
     {
       "name": "atm",
+      "class": "economy",
       "fullName": "ATM Machine",
       "mobile": false,
       "objectName": "efusion2.s3o",
@@ -93,6 +96,7 @@
     },
     {
       "name": "beacon",
+      "class": "economy",
       "fullName": "Spawn Beacon",
       "mobile": false,
       "objectName": "beacon.s3o",
@@ -116,6 +120,7 @@
     },
     {
       "name": "blackholepowerplant",
+      "class": "economy",
       "fullName": "Black Hole Power Facility",
       "mobile": false,
       "objectName": "powerplant16x16.s3o",
@@ -141,6 +146,7 @@
     },
     {
       "name": "chickenanarchid",
+      "class": "offence",
       "fullName": "Anarchid",
       "mobile": true,
       "objectName": "chickenanarchid.s3o",
@@ -190,6 +196,7 @@
     },
     {
       "name": "chickenbasher",
+      "class": "offence",
       "fullName": "Basher",
       "mobile": true,
       "objectName": "chickenbasher.s3o",
@@ -227,6 +234,7 @@
     },
     {
       "name": "chickendroplet",
+      "class": "offence",
       "fullName": "Droplet",
       "mobile": true,
       "objectName": "chickendroplet.s3o",
@@ -264,6 +272,7 @@
     },
     {
       "name": "chickenemperormenlo",
+      "class": "defence",
       "fullName": "Emperor Menlo",
       "mobile": false,
       "objectName": "chickenemperormenlo.s3o",
@@ -298,6 +307,7 @@
     },
     {
       "name": "chickeneurypterid",
+      "class": "offence",
       "fullName": "Eurypterid",
       "mobile": true,
       "objectName": "chickeneurypterid.s3o",
@@ -335,6 +345,7 @@
     },
     {
       "name": "chickenhealer_mk1",
+      "class": "builder",
       "fullName": "ORB - Tech 1",
       "mobile": true,
       "objectName": "chickenhealer_mk1.s3o",
@@ -363,6 +374,7 @@
     },
     {
       "name": "chickenhealer_mk2",
+      "class": "builder",
       "fullName": "ORB - Tech 2",
       "mobile": true,
       "objectName": "chickenhealer_mk2.s3o",
@@ -391,6 +403,7 @@
     },
     {
       "name": "chickenhealer_mk3",
+      "class": "builder",
       "fullName": "ORB - Tech 3",
       "mobile": true,
       "objectName": "chickenhealer_mk3.s3o",
@@ -419,6 +432,7 @@
     },
     {
       "name": "chickenhealer_mk4",
+      "class": "builder",
       "fullName": "ORB - Tech 4",
       "mobile": true,
       "objectName": "chickenhealer_mk4.s3o",
@@ -447,6 +461,7 @@
     },
     {
       "name": "chickenmossberg",
+      "class": "offence",
       "fullName": "Mossberg",
       "mobile": true,
       "objectName": "chickenmossberg.s3o",
@@ -484,6 +499,7 @@
     },
     {
       "name": "chickenrecluse",
+      "class": "offence",
       "fullName": "Recluse",
       "mobile": true,
       "objectName": "chickenrecluse.s3o",
@@ -521,6 +537,7 @@
     },
     {
       "name": "chickensbeacon",
+      "class": "unclassified",
       "fullName": "Beacon",
       "mobile": false,
       "objectName": "chickensbeacon.s3o",
@@ -548,6 +565,7 @@
     },
     {
       "name": "chickensledge",
+      "class": "offence",
       "fullName": "Sledge",
       "mobile": true,
       "objectName": "chickensledge.s3o",
@@ -585,6 +603,7 @@
     },
     {
       "name": "chickenvulture",
+      "class": "offence",
       "fullName": "Vulture",
       "mobile": true,
       "objectName": "chickenvulture.s3o",
@@ -621,6 +640,7 @@
     },
     {
       "name": "cloakingtower",
+      "class": "intelligence",
       "fullName": "Cloaking Tower",
       "mobile": false,
       "objectName": "ejammer3.s3o",
@@ -648,6 +668,7 @@
     },
     {
       "name": "coldfusionpowerplant",
+      "class": "economy",
       "fullName": "Cold Fusion Energy Generator",
       "mobile": false,
       "objectName": "coldfusionpowerplant2.s3o",
@@ -673,6 +694,7 @@
     },
     {
       "name": "condenser",
+      "class": "economy",
       "fullName": "Geothermal Condenser Resource Storage and Supply Depot Facility",
       "mobile": false,
       "objectName": "condenser.s3o",
@@ -698,6 +720,7 @@
     },
     {
       "name": "f1landfac",
+      "class": "factory",
       "fullName": "Land Factory",
       "buildOptions": [
         "fedengineer_up1",
@@ -742,6 +765,7 @@
     },
     {
       "name": "f2landfac",
+      "class": "factory",
       "fullName": "Land Factory",
       "buildOptions": [
         "lozengineer_up1",
@@ -784,6 +808,7 @@
     },
     {
       "name": "fedairengineer",
+      "class": "builder",
       "fullName": "Originator",
       "buildOptions": [
         "f1landfac",
@@ -837,6 +862,7 @@
     },
     {
       "name": "fedairplant",
+      "class": "factory",
       "fullName": "VTOL Factory",
       "buildOptions": [
         "fedairengineer",
@@ -874,6 +900,7 @@
     },
     {
       "name": "fedak",
+      "class": "offence",
       "fullName": "A.K.",
       "mobile": true,
       "objectName": "fedakmk1.s3o",
@@ -911,6 +938,7 @@
     },
     {
       "name": "fedavalanche",
+      "class": "offence",
       "fullName": "Avalanche",
       "mobile": true,
       "objectName": "fedavalanche.s3o",
@@ -954,6 +982,7 @@
     },
     {
       "name": "fedbear",
+      "class": "offence",
       "fullName": "Bear",
       "mobile": true,
       "objectName": "fedbear.s3o",
@@ -997,6 +1026,7 @@
     },
     {
       "name": "fedbertha",
+      "class": "defence",
       "fullName": "Big Bertha",
       "mobile": false,
       "objectName": "fedbertha.s3o",
@@ -1031,6 +1061,7 @@
     },
     {
       "name": "fedcobra",
+      "class": "offence",
       "fullName": "Cobra",
       "mobile": true,
       "objectName": "fedcobra.s3o",
@@ -1074,6 +1105,7 @@
     },
     {
       "name": "fedcolossus",
+      "class": "offence",
       "fullName": "Colossus",
       "mobile": true,
       "objectName": "fedcolossus.s3o",
@@ -1141,6 +1173,7 @@
     },
     {
       "name": "fedcommander",
+      "class": "builder",
       "fullName": "Federation of Kala Command Unit",
       "buildOptions": [
         "f1landfac",
@@ -1216,6 +1249,7 @@
     },
     {
       "name": "fedcommander_up1",
+      "class": "builder",
       "fullName": "Federation of Kala Command Unit",
       "buildOptions": [
         "f1landfac",
@@ -1292,6 +1326,7 @@
     },
     {
       "name": "fedcommander_up2",
+      "class": "builder",
       "fullName": "Federation of Kala Command Unit",
       "buildOptions": [
         "f1landfac",
@@ -1368,6 +1403,7 @@
     },
     {
       "name": "fedcommander_up3",
+      "class": "builder",
       "fullName": "Federation of Kala Command Unit",
       "buildOptions": [
         "f1landfac",
@@ -1444,6 +1480,7 @@
     },
     {
       "name": "fedcommander_up4",
+      "class": "builder",
       "fullName": "Federation of Kala Command Unit",
       "buildOptions": [
         "f1landfac",
@@ -1508,6 +1545,7 @@
     },
     {
       "name": "fedcondor",
+      "class": "transport",
       "fullName": "Condor",
       "mobile": true,
       "objectName": "fedcondor.s3o",
@@ -1544,6 +1582,7 @@
     },
     {
       "name": "fedconqueror",
+      "class": "offence",
       "fullName": "Conqueror",
       "mobile": true,
       "objectName": "fedconqueror.s3o",
@@ -1581,6 +1620,7 @@
     },
     {
       "name": "fedcrasher",
+      "class": "offence",
       "fullName": "Crasher",
       "mobile": true,
       "objectName": "fedcrasher.s3o",
@@ -1618,6 +1658,7 @@
     },
     {
       "name": "fedcrow",
+      "class": "offence",
       "fullName": "Crow",
       "mobile": true,
       "objectName": "fedcrow.s3o",
@@ -1659,6 +1700,7 @@
     },
     {
       "name": "fedcrusader",
+      "class": "offence",
       "fullName": "Crusader",
       "mobile": true,
       "objectName": "fedcrusader.s3o",
@@ -1702,6 +1744,7 @@
     },
     {
       "name": "feddeleter",
+      "class": "offence",
       "fullName": "Deleter",
       "mobile": true,
       "objectName": "feddeleter.s3o",
@@ -1740,6 +1783,7 @@
     },
     {
       "name": "feddominator",
+      "class": "offence",
       "fullName": "Dominator",
       "mobile": true,
       "objectName": "feddominator.s3o",
@@ -1777,6 +1821,7 @@
     },
     {
       "name": "fedeagle",
+      "class": "transport",
       "fullName": "Eagle",
       "mobile": true,
       "objectName": "fedeagle.s3o",
@@ -1813,6 +1858,7 @@
     },
     {
       "name": "fedengineer",
+      "class": "builder",
       "fullName": "Lifter - Tech 0",
       "mobile": true,
       "objectName": "fedengineer.s3o",
@@ -1841,6 +1887,7 @@
     },
     {
       "name": "fedengineer_up1",
+      "class": "builder",
       "fullName": "Lifter",
       "buildOptions": [
         "f1landfac",
@@ -1895,6 +1942,7 @@
     },
     {
       "name": "fedengineer_up2",
+      "class": "builder",
       "fullName": "Lifter - Tech 2",
       "mobile": true,
       "objectName": "fedengineer_up2.s3o",
@@ -1923,6 +1971,7 @@
     },
     {
       "name": "fedengineer_up3",
+      "class": "builder",
       "fullName": "Lifter - Tech 3",
       "mobile": true,
       "objectName": "fedengineer_up3.s3o",
@@ -1951,6 +2000,7 @@
     },
     {
       "name": "fedequalizer",
+      "class": "offence",
       "fullName": "Equalizer",
       "mobile": true,
       "objectName": "fedequalizer.s3o",
@@ -1988,6 +2038,7 @@
     },
     {
       "name": "fedfalcon",
+      "class": "offence",
       "fullName": "Falcon",
       "mobile": true,
       "objectName": "fedfalcon.s3o",
@@ -2023,6 +2074,7 @@
     },
     {
       "name": "fedgoliath",
+      "class": "offence",
       "fullName": "Goliath",
       "mobile": true,
       "objectName": "fedgoliath3.s3o",
@@ -2078,6 +2130,7 @@
     },
     {
       "name": "fedguardian",
+      "class": "defence",
       "fullName": "Guardian",
       "mobile": false,
       "objectName": "fedguardian2.s3o",
@@ -2112,6 +2165,7 @@
     },
     {
       "name": "fedharbinger",
+      "class": "offence",
       "fullName": "Harbinger",
       "mobile": true,
       "objectName": "fedharbinger.s3o",
@@ -2185,6 +2239,7 @@
     },
     {
       "name": "fedhawk",
+      "class": "offence",
       "fullName": "Hawk",
       "mobile": true,
       "objectName": "fedhawk.s3o",
@@ -2220,6 +2275,7 @@
     },
     {
       "name": "fedimmolator",
+      "class": "defence",
       "fullName": "Immolator",
       "mobile": false,
       "objectName": "fedimmolator.s3o",
@@ -2254,6 +2310,7 @@
     },
     {
       "name": "fedjavelin",
+      "class": "defence",
       "fullName": "Javelin",
       "mobile": false,
       "objectName": "fedjavelin.s3o",
@@ -2288,6 +2345,7 @@
     },
     {
       "name": "fedjuggernaut",
+      "class": "offence",
       "fullName": "Juggernaut",
       "mobile": true,
       "objectName": "fedjuggernaut2.s3o",
@@ -2355,6 +2413,7 @@
     },
     {
       "name": "fedmenlo",
+      "class": "defence",
       "fullName": "Menlo",
       "mobile": false,
       "objectName": "fedmenlo.s3o",
@@ -2389,6 +2448,7 @@
     },
     {
       "name": "fedmenlomk2",
+      "class": "defence",
       "fullName": "Menlo Mark II",
       "mobile": false,
       "objectName": "fedmenlomk2.s3o",
@@ -2423,6 +2483,7 @@
     },
     {
       "name": "fedmetalextractor",
+      "class": "economy",
       "fullName": "E->M Converter (Tech 0)",
       "mobile": false,
       "objectName": "newmetalextractor.s3o",
@@ -2461,6 +2522,7 @@
     },
     {
       "name": "fedmetalextractor_up1",
+      "class": "economy",
       "fullName": "E->M Converter (Tech 1)",
       "mobile": false,
       "objectName": "newmetalextractor.s3o",
@@ -2499,6 +2561,7 @@
     },
     {
       "name": "fedmetalextractor_up2",
+      "class": "economy",
       "fullName": "E->M Converter (Tech 2)",
       "mobile": false,
       "objectName": "newmetalextractor.s3o",
@@ -2537,6 +2600,7 @@
     },
     {
       "name": "fedmetalextractor_up3",
+      "class": "economy",
       "fullName": "E->M Converter (Tech 3)",
       "mobile": false,
       "objectName": "newmetalextractor.s3o",
@@ -2575,6 +2639,7 @@
     },
     {
       "name": "fedmetalextractor_up4",
+      "class": "economy",
       "fullName": "E->M Converter (Tech 4)",
       "mobile": false,
       "objectName": "newmetalextractor.s3o",
@@ -2601,6 +2666,7 @@
     },
     {
       "name": "fedphalanx",
+      "class": "offence",
       "fullName": "Phalanx",
       "mobile": true,
       "objectName": "fedphalanx.s3o",
@@ -2638,6 +2704,7 @@
     },
     {
       "name": "fedpiranha",
+      "class": "offence",
       "fullName": "Piranha",
       "mobile": true,
       "objectName": "fedpiranha.s3o",
@@ -2676,6 +2743,7 @@
     },
     {
       "name": "fedseaplant",
+      "class": "factory",
       "fullName": "Sea Factory",
       "buildOptions": [
         "fedpiranha",
@@ -2710,6 +2778,7 @@
     },
     {
       "name": "fedsparrow",
+      "class": "offence",
       "fullName": "Sparrow",
       "mobile": true,
       "objectName": "fedsparrow.s3o",
@@ -2745,6 +2814,7 @@
     },
     {
       "name": "fedstinger",
+      "class": "defence",
       "fullName": "Stinger",
       "mobile": false,
       "objectName": "fedstinger.s3o",
@@ -2779,6 +2849,7 @@
     },
     {
       "name": "fedstorm",
+      "class": "offence",
       "fullName": "Storm",
       "mobile": true,
       "objectName": "fedstorm.s3o",
@@ -2816,6 +2887,7 @@
     },
     {
       "name": "fedstriker",
+      "class": "offence",
       "fullName": "Striker",
       "mobile": true,
       "objectName": "fedstriker.s3o",
@@ -2859,6 +2931,7 @@
     },
     {
       "name": "fedthud",
+      "class": "offence",
       "fullName": "Thud",
       "mobile": true,
       "objectName": "ehbotthud_legs.s3o",
@@ -2896,6 +2969,7 @@
     },
     {
       "name": "fissionpowerplant",
+      "class": "economy",
       "fullName": "Fission Energy Generator",
       "mobile": false,
       "objectName": "fissionpowerplant2.s3o",
@@ -2921,6 +2995,7 @@
     },
     {
       "name": "fusionpowerplant",
+      "class": "economy",
       "fullName": "Fusion Energy Generator",
       "mobile": false,
       "objectName": "fusionpowerplant2.s3o",
@@ -2946,6 +3021,7 @@
     },
     {
       "name": "geometalmaker",
+      "class": "economy",
       "fullName": "Geothermal E->M Converter",
       "mobile": false,
       "objectName": "metalmaker_geo_t4.s3o",
@@ -2973,6 +3049,7 @@
     },
     {
       "name": "geothermalpowerplant",
+      "class": "economy",
       "fullName": "Geothermal Energy Generator",
       "mobile": false,
       "objectName": "geothermalpowerplant.s3o",
@@ -2998,6 +3075,7 @@
     },
     {
       "name": "healstation",
+      "class": "unclassified",
       "fullName": "Healstation",
       "mobile": false,
       "objectName": "healstation.s3o",
@@ -3025,6 +3103,7 @@
     },
     {
       "name": "largecloakingtower",
+      "class": "intelligence",
       "fullName": "Large Cloaking Tower",
       "mobile": false,
       "objectName": "largecloakingtower.s3o",
@@ -3052,6 +3131,7 @@
     },
     {
       "name": "largeshieldgenerator",
+      "class": "defence",
       "fullName": "Large Shield Generator",
       "mobile": false,
       "objectName": "largeshieldgenerator.s3o",
@@ -3082,6 +3162,7 @@
     },
     {
       "name": "largestorage",
+      "class": "economy",
       "fullName": "Large Resource Storage Facility and Supply Depot",
       "mobile": false,
       "objectName": "largestorage3.s3o",
@@ -3107,6 +3188,7 @@
     },
     {
       "name": "lootbox_t1",
+      "class": "economy",
       "fullName": "Tier 1 Lootbox",
       "mobile": false,
       "objectName": "lootbox_t1.s3o",
@@ -3133,6 +3215,7 @@
     },
     {
       "name": "lootbox_t2",
+      "class": "economy",
       "fullName": "Tier 2 Lootbox",
       "mobile": false,
       "objectName": "lootbox_t2.s3o",
@@ -3159,6 +3242,7 @@
     },
     {
       "name": "lootbox_t3",
+      "class": "economy",
       "fullName": "Tier 3 Lootbox",
       "mobile": false,
       "objectName": "lootbox_t3.s3o",
@@ -3185,6 +3269,7 @@
     },
     {
       "name": "lootbox_t4",
+      "class": "economy",
       "fullName": "Tier 4 Lootbox",
       "mobile": false,
       "objectName": "lootbox_t4.s3o",
@@ -3211,6 +3296,7 @@
     },
     {
       "name": "lootboxbronze",
+      "class": "economy",
       "fullName": "Lootbox",
       "mobile": true,
       "objectName": "lootboxes/lootbox3x3.s3o",
@@ -3233,6 +3319,7 @@
     },
     {
       "name": "lootboxgold",
+      "class": "economy",
       "fullName": "Lootbox",
       "mobile": true,
       "objectName": "lootboxes/lootbox5x5.s3o",
@@ -3255,6 +3342,7 @@
     },
     {
       "name": "lootboxplatinum",
+      "class": "economy",
       "fullName": "Lootbox",
       "mobile": true,
       "objectName": "lootboxes/lootbox6x6.s3o",
@@ -3277,6 +3365,7 @@
     },
     {
       "name": "lootboxsilver",
+      "class": "economy",
       "fullName": "Lootbox",
       "mobile": true,
       "objectName": "lootboxes/lootbox4x4.s3o",
@@ -3299,6 +3388,7 @@
     },
     {
       "name": "lootdroppod_gold",
+      "class": "defence",
       "fullName": "Lootbox Droppod",
       "mobile": false,
       "objectName": "scavs/cube.s3o",
@@ -3331,6 +3421,7 @@
     },
     {
       "name": "lozairengineer",
+      "class": "builder",
       "fullName": "Fabricator",
       "buildOptions": [
         "f2landfac",
@@ -3383,6 +3474,7 @@
     },
     {
       "name": "lozairplant",
+      "class": "factory",
       "fullName": "VTOL Factory",
       "buildOptions": [
         "lozairengineer",
@@ -3421,6 +3513,7 @@
     },
     {
       "name": "lozannihilator",
+      "class": "defence",
       "fullName": "Annihilator",
       "mobile": false,
       "objectName": "lozannihilator2.s3o",
@@ -3455,6 +3548,7 @@
     },
     {
       "name": "lozbumblebee",
+      "class": "offence",
       "fullName": "Bumblebee",
       "mobile": true,
       "objectName": "lozbumblebee.s3o",
@@ -3496,6 +3590,7 @@
     },
     {
       "name": "lozcauterizer",
+      "class": "offence",
       "fullName": "Cauterizer",
       "mobile": true,
       "objectName": "lozcauterizer.s3o",
@@ -3533,6 +3628,7 @@
     },
     {
       "name": "lozcommander",
+      "class": "builder",
       "fullName": "Loz Alliance Command Unit",
       "buildOptions": [
         "f2landfac",
@@ -3607,6 +3703,7 @@
     },
     {
       "name": "lozcommander_up1",
+      "class": "builder",
       "fullName": "Loz Alliance Command Unit",
       "buildOptions": [
         "f2landfac",
@@ -3682,6 +3779,7 @@
     },
     {
       "name": "lozcommander_up2",
+      "class": "builder",
       "fullName": "Loz Alliance Command Unit",
       "buildOptions": [
         "f2landfac",
@@ -3757,6 +3855,7 @@
     },
     {
       "name": "lozcommander_up3",
+      "class": "builder",
       "fullName": "Loz Alliance Command Unit",
       "buildOptions": [
         "f2landfac",
@@ -3832,6 +3931,7 @@
     },
     {
       "name": "lozcommander_up4",
+      "class": "builder",
       "fullName": "Loz Alliance Command Unit",
       "buildOptions": [
         "f2landfac",
@@ -3895,6 +3995,7 @@
     },
     {
       "name": "lozcrane",
+      "class": "transport",
       "fullName": "Crane",
       "mobile": true,
       "objectName": "lozcrane.s3o",
@@ -3931,6 +4032,7 @@
     },
     {
       "name": "lozdiamondback",
+      "class": "offence",
       "fullName": "Diamondback",
       "mobile": true,
       "objectName": "lozdiamondback.s3o",
@@ -3968,6 +4070,7 @@
     },
     {
       "name": "lozdragonfly",
+      "class": "transport",
       "fullName": "Dragonfly",
       "mobile": true,
       "objectName": "lozdragonfly.s3o",
@@ -3995,6 +4098,7 @@
     },
     {
       "name": "lozearthquakemine",
+      "class": "defence",
       "fullName": "Earthquake Mine",
       "mobile": false,
       "objectName": "fedearthquakemine.s3o",
@@ -4029,6 +4133,7 @@
     },
     {
       "name": "lozemperorscorpion",
+      "class": "offence",
       "fullName": "Emperor Scorpion",
       "mobile": true,
       "objectName": "lozemperorscorpion.s3o",
@@ -4066,6 +4171,7 @@
     },
     {
       "name": "lozenforcer",
+      "class": "offence",
       "fullName": "Enforcer",
       "mobile": true,
       "objectName": "lozenforcer.s3o",
@@ -4109,6 +4215,7 @@
     },
     {
       "name": "lozengineer",
+      "class": "builder",
       "fullName": "Architect - Tech 0",
       "mobile": true,
       "objectName": "lozengineer.s3o",
@@ -4137,6 +4244,7 @@
     },
     {
       "name": "lozengineer_up1",
+      "class": "builder",
       "fullName": "Architect",
       "buildOptions": [
         "f2landfac",
@@ -4190,6 +4298,7 @@
     },
     {
       "name": "lozengineer_up2",
+      "class": "builder",
       "fullName": "Architect - Tech 2",
       "mobile": true,
       "objectName": "lozengineer_up2.s3o",
@@ -4218,6 +4327,7 @@
     },
     {
       "name": "lozengineer_up3",
+      "class": "builder",
       "fullName": "Architect - Tech 3",
       "mobile": true,
       "objectName": "lozengineer_up3.s3o",
@@ -4246,6 +4356,7 @@
     },
     {
       "name": "lozexecutioner",
+      "class": "offence",
       "fullName": "Executioner",
       "mobile": true,
       "objectName": "lozexecutioner.s3o",
@@ -4308,6 +4419,7 @@
     },
     {
       "name": "lozflashpoint",
+      "class": "offence",
       "fullName": "Flashpoint",
       "mobile": true,
       "objectName": "lozflashpoint.s3o",
@@ -4345,6 +4457,7 @@
     },
     {
       "name": "lozflea",
+      "class": "intelligence",
       "fullName": "Flea",
       "mobile": true,
       "objectName": "lozflea2.s3o",
@@ -4373,6 +4486,7 @@
     },
     {
       "name": "lozhornet",
+      "class": "offence",
       "fullName": "Hornet",
       "mobile": true,
       "objectName": "lozhornet.s3o",
@@ -4414,6 +4528,7 @@
     },
     {
       "name": "lozinferno",
+      "class": "defence",
       "fullName": "Inferno",
       "mobile": false,
       "objectName": "lozinferno.s3o",
@@ -4448,6 +4563,7 @@
     },
     {
       "name": "lozintimidator",
+      "class": "defence",
       "fullName": "Intimidator",
       "mobile": false,
       "objectName": "lozintimidator.s3o",
@@ -4482,6 +4598,7 @@
     },
     {
       "name": "lozjericho",
+      "class": "defence",
       "fullName": "Jericho",
       "mobile": false,
       "objectName": "lozjericho.s3o",
@@ -4516,6 +4633,7 @@
     },
     {
       "name": "lozleviathan",
+      "class": "offence",
       "fullName": "leviathan",
       "mobile": true,
       "objectName": "lozleviathan.s3o",
@@ -4583,6 +4701,7 @@
     },
     {
       "name": "lozlocust",
+      "class": "offence",
       "fullName": "Locust",
       "mobile": true,
       "objectName": "lozlocust.s3o",
@@ -4654,6 +4773,7 @@
     },
     {
       "name": "lozluger",
+      "class": "offence",
       "fullName": "Luger",
       "mobile": true,
       "objectName": "lozluger.s3o",
@@ -4691,6 +4811,7 @@
     },
     {
       "name": "lozmammoth",
+      "class": "offence",
       "fullName": "Mammoth",
       "mobile": true,
       "objectName": "lozmammoth.s3o",
@@ -4740,6 +4861,7 @@
     },
     {
       "name": "lozmetalextractor",
+      "class": "economy",
       "fullName": "E->M Converter (Tech 0)",
       "mobile": false,
       "objectName": "newmetalextractor.s3o",
@@ -4778,6 +4900,7 @@
     },
     {
       "name": "lozmetalextractor_up1",
+      "class": "economy",
       "fullName": "E->M Converter (Tech 1)",
       "mobile": false,
       "objectName": "newmetalextractor.s3o",
@@ -4816,6 +4939,7 @@
     },
     {
       "name": "lozmetalextractor_up2",
+      "class": "economy",
       "fullName": "E->M Converter (Tech 2)",
       "mobile": false,
       "objectName": "newmetalextractor.s3o",
@@ -4854,6 +4978,7 @@
     },
     {
       "name": "lozmetalextractor_up3",
+      "class": "economy",
       "fullName": "E->M Converter (Tech 3)",
       "mobile": false,
       "objectName": "newmetalextractor.s3o",
@@ -4892,6 +5017,7 @@
     },
     {
       "name": "lozmetalextractor_up4",
+      "class": "economy",
       "fullName": "E->M Converter (Tech 4)",
       "mobile": false,
       "objectName": "newmetalextractor.s3o",
@@ -4918,6 +5044,7 @@
     },
     {
       "name": "lozprotector",
+      "class": "offence",
       "fullName": "Protector",
       "mobile": true,
       "objectName": "lozprotector.s3o",
@@ -4959,6 +5086,7 @@
     },
     {
       "name": "lozpulverizer",
+      "class": "offence",
       "fullName": "Pulverizer",
       "mobile": true,
       "objectName": "lozpulverizer.s3o",
@@ -5002,6 +5130,7 @@
     },
     {
       "name": "lozrattlesnake",
+      "class": "defence",
       "fullName": "Rattlesnake",
       "mobile": false,
       "objectName": "lozrattlesnake.s3o",
@@ -5036,6 +5165,7 @@
     },
     {
       "name": "lozrazor",
+      "class": "defence",
       "fullName": "Razor",
       "mobile": false,
       "objectName": "lozrazor.s3o",
@@ -5070,6 +5200,7 @@
     },
     {
       "name": "lozreaper",
+      "class": "offence",
       "fullName": "Reaper",
       "mobile": true,
       "objectName": "lozreaper2.s3o",
@@ -5113,6 +5244,7 @@
     },
     {
       "name": "lozroach",
+      "class": "offence",
       "fullName": "Roach",
       "mobile": true,
       "objectName": "lozroach.s3o",
@@ -5150,6 +5282,7 @@
     },
     {
       "name": "lozscorpion",
+      "class": "offence",
       "fullName": "Scorpion",
       "mobile": true,
       "objectName": "lozscorpion.s3o",
@@ -5187,6 +5320,7 @@
     },
     {
       "name": "lozseaplant",
+      "class": "factory",
       "fullName": "Sea Factory",
       "buildOptions": [
         "lozsnake",
@@ -5221,6 +5355,7 @@
     },
     {
       "name": "lozsilverback",
+      "class": "offence",
       "fullName": "Silverback",
       "mobile": true,
       "objectName": "lozsilverback.s3o",
@@ -5270,6 +5405,7 @@
     },
     {
       "name": "lozsnake",
+      "class": "offence",
       "fullName": "Snake",
       "mobile": true,
       "objectName": "lozsnake.s3o",
@@ -5308,6 +5444,7 @@
     },
     {
       "name": "lozsuperjericho",
+      "class": "unclassified",
       "mobile": false,
       "objectName": "empty.s3o",
       "footprintX": 2,
@@ -5331,6 +5468,7 @@
     },
     {
       "name": "loztitan",
+      "class": "transport",
       "fullName": "Titan",
       "mobile": true,
       "objectName": "loztitan.s3o",
@@ -5367,6 +5505,7 @@
     },
     {
       "name": "lozwarlord",
+      "class": "offence",
       "fullName": "Warlord",
       "mobile": true,
       "objectName": "lozwarlord.s3o",
@@ -5428,6 +5567,7 @@
     },
     {
       "name": "lozwasp",
+      "class": "offence",
       "fullName": "Wasp",
       "mobile": true,
       "objectName": "lozwasp.s3o",
@@ -5463,6 +5603,7 @@
     },
     {
       "name": "mediumstorage",
+      "class": "economy",
       "fullName": "Medium Resource Storage Facility",
       "mobile": false,
       "objectName": "mediumstorage3.s3o",
@@ -5488,6 +5629,7 @@
     },
     {
       "name": "mediumsupplydepot",
+      "class": "unclassified",
       "fullName": "Medium Supply Depot",
       "mobile": false,
       "objectName": "mediumsupplydepot.s3o",
@@ -5513,6 +5655,7 @@
     },
     {
       "name": "neutralinferno",
+      "class": "defence",
       "fullName": "Inferno",
       "mobile": false,
       "objectName": "lozinferno.s3o",
@@ -5547,6 +5690,7 @@
     },
     {
       "name": "neutraljericho",
+      "class": "defence",
       "fullName": "Jericho",
       "mobile": false,
       "objectName": "lozjericho.s3o",
@@ -5581,6 +5725,7 @@
     },
     {
       "name": "neutralrazor",
+      "class": "defence",
       "fullName": "Razor",
       "mobile": false,
       "objectName": "lozrazor.s3o",
@@ -5615,6 +5760,7 @@
     },
     {
       "name": "nukesilo",
+      "class": "defence",
       "fullName": "Eradicator",
       "mobile": false,
       "objectName": "esilo2.s3o",
@@ -5650,6 +5796,7 @@
     },
     {
       "name": "researchcenter",
+      "class": "unclassified",
       "fullName": "Research Center",
       "mobile": false,
       "objectName": "researchcenter.s3o",
@@ -5675,6 +5822,7 @@
     },
     {
       "name": "scanner_probe",
+      "class": "unclassified",
       "fullName": "Scanner Sweep",
       "mobile": false,
       "objectName": "emine.s3o",
@@ -5699,6 +5847,7 @@
     },
     {
       "name": "scavengerdroppod",
+      "class": "defence",
       "fullName": "Scavenger Droppod",
       "mobile": false,
       "objectName": "scavs/cube.s3o",
@@ -5731,6 +5880,7 @@
     },
     {
       "name": "scavengerdroppodbeacon",
+      "class": "defence",
       "fullName": "Scavenger Spawn Beacon",
       "mobile": false,
       "objectName": "scavs/scavbeacon.s3o",
@@ -5763,6 +5913,7 @@
     },
     {
       "name": "scavengerdroppodfriendly",
+      "class": "defence",
       "fullName": "Friendly Droppod",
       "mobile": false,
       "objectName": "scavs/cube.s3o",
@@ -5795,6 +5946,7 @@
     },
     {
       "name": "sensortower",
+      "class": "intelligence",
       "fullName": "Seismic Sensor",
       "mobile": false,
       "objectName": "sensortower.s3o",
@@ -5821,6 +5973,7 @@
     },
     {
       "name": "smallshieldgenerator",
+      "class": "defence",
       "fullName": "Small Shield Generator",
       "mobile": false,
       "objectName": "smallshieldgenerator.s3o",
@@ -5851,6 +6004,7 @@
     },
     {
       "name": "supplydepot",
+      "class": "unclassified",
       "fullName": "Basic Supply/Storage Depot",
       "mobile": false,
       "objectName": "supplydepot.s3o",

@@ -21,6 +21,7 @@ mod renderindex;
 mod sidecar;
 
 use base64::Engine;
+use coilbox_unit_class::{classify, UnitTraits};
 use coilbox_unitsync_worker::matchsetup::MatchSetup;
 use coilbox_unitsync_worker::{cached, RenderSource};
 use picoframe_core::CliResult;
@@ -1265,7 +1266,7 @@ async fn unitsync_unit_dataset<R: Runtime>(
             },
         ),
     ) {
-        return hit;
+        return with_unit_classes(hit);
     }
     let (bin, libpath, engine_dir) = match prepare(&engine_path) {
         Ok(v) => v,
@@ -1292,6 +1293,24 @@ async fn unitsync_unit_dataset<R: Runtime>(
     let result = run_worker(bin, args, envs, SCAN_TIMEOUT, "unit dataset", None).await;
     if let Some(path) = setup_file {
         let _ = std::fs::remove_file(path);
+    }
+    with_unit_classes(result)
+}
+
+/// Give every unit of a unit dataset read its `class`, by the one rule in
+/// `coilbox-unit-class` (issue #5623). It is added here rather than by the
+/// worker so a read cached before the class existed gets one too.
+fn with_unit_classes(mut result: CliResult) -> CliResult {
+    let units = result
+        .data
+        .as_mut()
+        .and_then(|data| data.get_mut("units"))
+        .and_then(serde_json::Value::as_array_mut);
+    for unit in units.into_iter().flatten() {
+        let class = classify(&UnitTraits::from_dataset_entry(unit));
+        if let Some(fields) = unit.as_object_mut() {
+            fields.insert("class".into(), serde_json::json!(class));
+        }
     }
     result
 }
@@ -3074,6 +3093,32 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_unit_dataset_read_gives_every_unit_its_class() {
+        let read = CliResult::ok(serde_json::json!({
+            "units": [
+                { "name": "lab", "buildOptions": ["tank"], "stats": { "builder": true } },
+                { "name": "tank", "mobile": true, "stats": { "weapons": [{}] } },
+                { "name": "rock" },
+            ],
+            "errors": [],
+        }));
+        let classes: Vec<_> = with_unit_classes(read).data.unwrap()["units"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|unit| unit["class"].clone())
+            .collect();
+        assert_eq!(classes, ["factory", "offence", "unclassified"]);
+    }
+
+    #[test]
+    fn a_failed_unit_dataset_read_is_left_as_it_is() {
+        let failed = with_unit_classes(CliResult::err("no engine"));
+        assert!(!failed.success);
+        assert!(failed.data.is_none());
+    }
 
     #[test]
     fn reads_each_archive_widget_info_and_keeps_errors_apart() {
