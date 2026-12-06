@@ -35,6 +35,7 @@ import {
 import { formatDuration } from "@/lib/format";
 import { isProfileHidden } from "../../../profile/hidden";
 import type { DemoInfo } from "../../bindings";
+import type { BattleSpan } from "../../replayBattles";
 import {
   DOCK_MAX_HEIGHT,
   type DockLane,
@@ -61,12 +62,14 @@ import {
   usePlaybackState,
   useSettledFrame,
 } from "../../useMatchClock";
+import { useReplayBattles } from "../../useReplayBattles";
 import {
   type KillsLane,
   useReplayTimelineMarks,
 } from "../../useReplayTimelineMarks";
 import { useSeriesEmphasis } from "../../useSeriesEmphasis";
 import { OpenInEngineButton } from "./OpenInEngineButton";
+import { BattlesLanePlot } from "./ReplayBattlesLane";
 import {
   HeatWindowLabel,
   HeatWindowPlot,
@@ -94,12 +97,20 @@ const KNOB_PX = 16;
  * its lane in `timelineMarks.ts`, say what its marks are in `groupWords` and
  * draw them in `Glyph`. A lane with something else to say in place of marks, as
  * the Kills lane does when there is no analysis, takes it in `LaneNote`.
+ *
+ * A lane of stretches, with a start and an end, is drawn after these, as the
+ * Battles lane is: add it to `DockLane` in `replayDockRows.ts`, put it in
+ * `present`, give it a label and a plot like `BattlesLanePlot`, and add its
+ * starts to `stops` so the keys step through it.
  */
 const LANES = [
   { lane: "kills", name: msg`Kills` },
   { lane: "chat", name: msg`Chat` },
   { lane: "players", name: msg`Players` },
 ] as const satisfies readonly { lane: MarkLane; name: MessageDescriptor }[];
+
+/** A replay with no battles, kept as one value so the keys' list holds still. */
+const NO_SPANS: readonly BattleSpan[] = [];
 
 /** The time into the match a frame is, as a clock. */
 const matchTime = (range: MatchRange, frame: number) =>
@@ -135,7 +146,9 @@ export function performAction(
     playback: Playback;
     clock: ReplayClock;
     range: MatchRange;
-    groups: readonly MarkGroup[];
+    /** What the keys step through: the marks, and the starts of the
+     *  stretches lanes such as Battles draw. */
+    groups: readonly { frame: number }[];
   },
 ): void {
   const animates = range.source === "track";
@@ -191,9 +204,9 @@ export function timelineKeyHandler(run: (action: TimelineAction) => void) {
 }
 
 interface TimelineKeys {
-  /** Written by the dock with the marks it draws, for the keys that go to the
-   *  next mark. */
-  groupsRef: MutableRefObject<readonly MarkGroup[]>;
+  /** Written by the dock with the marks it draws and the starts of the
+   *  stretches it draws, for the keys that go to the next mark. */
+  groupsRef: MutableRefObject<readonly { frame: number }[]>;
   onKeyDown: (event: KeyboardEvent) => void;
 }
 
@@ -207,7 +220,7 @@ const TimelineKeysContext = createContext<TimelineKeys | null>(null);
  */
 export function TimelineKeysProvider({ children }: { children: ReactNode }) {
   const { clock, playback, range } = useMatchClock();
-  const groupsRef = useRef<readonly MarkGroup[]>([]);
+  const groupsRef = useRef<readonly { frame: number }[]>([]);
   const value = useMemo<TimelineKeys>(
     () => ({
       groupsRef,
@@ -601,6 +614,11 @@ export function ReplayTimelineDock({
   );
   const heatPresent =
     heatWindow !== null && !isProfileHidden("analytics.spatialLayers");
+  // The match's battles, a lane of stretches under the lanes of marks. A
+  // replay with none found has no lane.
+  const battles = useReplayBattles();
+  const battleSpans = battles?.spans ?? NO_SPANS;
+  const battlesPresent = battleSpans.length > 0;
 
   // The dock takes a share of the window's height and no more. In a window too
   // short for every lane the last lanes fold away, and the button in the
@@ -612,16 +630,18 @@ export function ReplayTimelineDock({
       "kills",
       "chat",
       "players",
+      ...(battlesPresent ? (["battles"] as const) : []),
       ...(metricLane ? (["metric"] as const) : []),
       ...(heatPresent ? (["heat"] as const) : []),
     ],
-    [metricLane, heatPresent],
+    [battlesPresent, metricLane, heatPresent],
   );
   const fitting = fittingLanes(windowHeight, present);
   const folded = fitting.length < present.length;
   const shows = (lane: DockLane) => opened || fitting.includes(lane);
   const heatShown = heatPresent && shows("heat");
   const metricShown = metricLane !== null && shows("metric");
+  const battlesShown = battlesPresent && shows("battles");
 
   const labelId = useId();
   const lanesRef = useRef<HTMLDivElement | null>(null);
@@ -668,8 +688,14 @@ export function ReplayTimelineDock({
     () => groupMarks(marks, axis, columns),
     [marks, axis, columns],
   );
+  // The keys step through the battles' starts too, whether or not the lane
+  // has folded away.
+  const stops = useMemo(
+    () => [...groups, ...battleSpans.map((span) => ({ frame: span.start }))],
+    [groups, battleSpans],
+  );
   const groupsRef = keys?.groupsRef;
-  if (groupsRef) groupsRef.current = groups;
+  if (groupsRef) groupsRef.current = stops;
 
   const [pointed, setPointed] = useState<Pointed | null>(null);
   // What the pointer or focus is on, or else the mark the match is at, which is
@@ -760,6 +786,11 @@ export function ReplayTimelineDock({
                 {i18n._(name)}
               </span>
             ))}
+            {battlesShown && (
+              <span id={`${labelId}-battles`} className="flex h-5 items-center">
+                {tr`Battles`}
+              </span>
+            )}
             {metricShown && (
               <div className="h-12">
                 <MetricLaneLabel lane={metricLane} id={`${labelId}-metric`} />
@@ -860,6 +891,16 @@ export function ReplayTimelineDock({
                   </div>
                 );
               })}
+              {/* Stretches rather than marks, so a sibling of the rows above. */}
+              {battlesShown && battles && (
+                <BattlesLanePlot
+                  spans={battleSpans}
+                  range={range}
+                  chosen={battles.chosen}
+                  labelId={`${labelId}-battles`}
+                  onChoose={battles.choose}
+                />
+              )}
               {/* Not made of marks, so it is a sibling of the rows above and
                * not one of them. It is the one lane taller than a line of
                * text, because a line chart needs the height to be read. */}
