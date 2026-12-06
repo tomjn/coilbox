@@ -11,12 +11,12 @@ use crate::error::{Result, ThinError};
 use crate::pose::{self, ModelSample, PieceSample};
 use coilbox_track::{
     quaternion_from_front_up, value_code, Feature, Info, PosedPieces, Quantiser, Team, TerrainRow,
-    UnitType, NO_TEAM, UNIT_TYPE_NUMBERS,
+    UnitParam, UnitType, NO_TEAM, UNIT_TYPE_NUMBERS,
 };
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// A unit on one frame.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(crate) struct UnitPoint {
     pub frame: u32,
     pub position: [f64; 3],
@@ -29,6 +29,9 @@ pub(crate) struct UnitPoint {
     /// See [`coilbox_track::status_flag`].
     pub flags: u8,
     pub stockpile: u16,
+    /// The unit rules parameters it has a number for, in rising order of
+    /// index.
+    pub params: Vec<UnitParam>,
 }
 
 #[derive(Debug, Clone)]
@@ -184,6 +187,9 @@ struct LiveUnit {
     last: UnitPoint,
     /// What each weapon aims at, and weapon 0 for builder work.
     targets: Vec<(u8, TargetValue)>,
+    /// Its unit rules parameters as the dump last gave them, in rising order
+    /// of index. One it has had no row for is not set.
+    params: Vec<UnitParam>,
 }
 
 struct LiveProjectile {
@@ -274,7 +280,7 @@ fn fraction(value: f64) -> f64 {
     }
 }
 
-fn point(frame: u32, pose: &UnitPose) -> UnitPoint {
+fn point(frame: u32, pose: &UnitPose, params: &[UnitParam]) -> UnitPoint {
     UnitPoint {
         frame,
         position: f3(pose.position),
@@ -288,6 +294,7 @@ fn point(frame: u32, pose: &UnitPose) -> UnitPoint {
         // number out of range cannot wrap.
         flags: pose.flags as u8,
         stockpile: pose.stockpile as u16,
+        params: params.to_vec(),
     }
 }
 
@@ -306,6 +313,13 @@ impl Interpreter {
                 "the dump's header names {} unit definitions and gives {} radii",
                 header.unit_defs.len(),
                 radii.len()
+            )));
+        }
+        // A status key names a unit rules parameter in one byte.
+        if header.unit_params.len() > 256 {
+            return Err(ThinError::Dump(format!(
+                "the dump's header names {} unit rules parameters, and a track holds at most 256",
+                header.unit_params.len()
             )));
         }
         let squares = header.unit_footprints.clone().ok_or_else(|| {
@@ -472,7 +486,7 @@ impl Interpreter {
         let last = frame.saturating_sub(1).max(unit.first_frame);
         if let Some(pose) = pose {
             if unit.last.frame < last {
-                sink.unit_point(unit.serial, &point(last, pose))?;
+                sink.unit_point(unit.serial, &point(last, pose, &unit.params))?;
             }
         }
         self.projectile_targets -= unit.targets.iter().filter(|(_, t)| t.kind == 4).count();
@@ -646,7 +660,7 @@ impl Interpreter {
                 frame,
                 radius,
             })?;
-            let at = point(frame, &row.pose);
+            let at = point(frame, &row.pose, &[]);
             // A unit that is also sampled in this block gets its point from
             // the sample, which was read later.
             if !sampled.contains(&row.unit) {
@@ -662,6 +676,7 @@ impl Interpreter {
                     pieces: Vec::new(),
                     last: at,
                     targets: Vec::new(),
+                    params: Vec::new(),
                 },
             );
         }
@@ -923,11 +938,43 @@ impl Interpreter {
             }
         }
 
+        // A unit's rules parameters, before its sample on this frame. The
+        // recorder reads both on the same frame and writes a parameter when its
+        // number changes, so the number holds until the next row.
+        let names = self.header.unit_params.len();
+        for row in &block.unit_params {
+            let index = row
+                .param
+                .checked_sub(1)
+                .filter(|i| (*i as usize) < names)
+                .and_then(|i| u8::try_from(i).ok())
+                .ok_or_else(|| {
+                    ThinError::Dump(format!(
+                        "frame {frame} has unit rules parameter {}, and the dump's header names {names}",
+                        row.param
+                    ))
+                })?;
+            // A number with no end is nothing a reader can draw, as for a team.
+            let value = if row.value.is_finite() {
+                row.value
+            } else {
+                0.0
+            };
+            let Some(unit) = self.units.get_mut(&row.unit) else {
+                continue;
+            };
+            let p = UnitParam::new(index, value);
+            match unit.params.binary_search_by_key(&index, |n| n.index) {
+                Ok(at) => unit.params[at] = p,
+                Err(at) => unit.params.insert(at, p),
+            }
+        }
+
         for row in &block.samples {
             let Some(unit) = self.units.get_mut(&row.unit) else {
                 continue;
             };
-            unit.last = point(frame, &row.pose);
+            unit.last = point(frame, &row.pose, &unit.params);
             sink.unit_point(unit.serial, &unit.last)?;
         }
 
@@ -1117,6 +1164,7 @@ impl Interpreter {
             map_size: [h.map_size_x, h.map_size_z],
             team_params: h.team_params.clone(),
             game_params: h.game_params.clone(),
+            unit_params: h.unit_params.clone(),
         };
         Ok(Rest {
             first_frame,

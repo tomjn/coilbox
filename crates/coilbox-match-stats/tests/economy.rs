@@ -188,6 +188,7 @@ fn track(recorder_version: u16) -> TrackReader<Cursor<Vec<u8>>> {
             flags: 0,
             shield: 0,
             stockpile: 0,
+            params: Vec::new(),
         }],
         targets: vec![TargetTrack {
             weapon: 0,

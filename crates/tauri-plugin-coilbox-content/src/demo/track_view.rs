@@ -699,6 +699,7 @@ mod tests {
             flags: 1,
             shield: 0,
             stockpile: 0,
+            params: Vec::new(),
         };
         let unit = |serial, unit_def, team, first, last, transform, status| Unit {
             engine_id: 7000 + serial as u16,

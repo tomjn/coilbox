@@ -125,6 +125,7 @@ fn track(
                 flags: 0,
                 shield: 0,
                 stockpile: 0,
+                params: Vec::new(),
             }],
             targets: vec![],
             poses: vec![],

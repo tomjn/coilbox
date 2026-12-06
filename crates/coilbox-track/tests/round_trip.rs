@@ -4,6 +4,7 @@ mod common;
 
 use coilbox_track::*;
 use common::*;
+use std::collections::BTreeSet;
 use std::io::Cursor;
 
 fn open(track: &Track) -> TrackReader<Cursor<Vec<u8>>> {
@@ -53,6 +54,7 @@ fn a_curve_that_crosses_a_window_boundary_reads_the_same_either_side() {
                 flags: 0,
                 shield: 0,
                 stockpile: 0,
+                params: Vec::new(),
             },
             StatusKey {
                 frame: 300,
@@ -61,6 +63,7 @@ fn a_curve_that_crosses_a_window_boundary_reads_the_same_either_side() {
                 flags: 0,
                 shield: 0,
                 stockpile: 0,
+                params: Vec::new(),
             },
         ],
         targets: vec![],
@@ -409,6 +412,7 @@ fn a_value_over_the_limit_is_refused() {
             flags: 0,
             shield: 0,
             stockpile: 0,
+            params: Vec::new(),
         }],
         targets: vec![],
         poses: vec![],
@@ -471,4 +475,71 @@ fn a_rotation_from_front_and_up_matches_the_documented_formulas() {
     ];
     close(&f, &front, 1e-3, "front", 0);
     close(&u, &up, 1e-3, "up", 0);
+}
+
+#[test]
+fn unit_rules_parameters_round_trip_and_each_window_carries_what_it_starts_with() {
+    let mut track = random_track(3792, 4, 600, 5);
+    let (serial, at) = with_unit_params(&mut track);
+    let last = track
+        .units
+        .iter()
+        .find(|u| u.serial == serial)
+        .unwrap()
+        .last_frame;
+    let mut reader = open(&track);
+    assert_eq!(reader.info().unwrap().unit_params, ["slowState", "on_fire"]);
+    let q = reader.header().quantiser().unwrap();
+    let none = vec![];
+    let fire = vec![UnitParam::new(1, 1.0)];
+    let both = vec![UnitParam::new(0, 0.5), UnitParam::new(1, 1.0)];
+    let zero = vec![UnitParam::new(0, 0.0), UnitParam::new(1, 1.0)];
+    let mut windows = BTreeSet::new();
+    for (frame, expected) in [
+        (at[0] - 1, &none),
+        (at[0], &fire),
+        (at[1] - 1, &fire),
+        (at[1], &both),
+        (at[2], &zero),
+        (last, &zero),
+    ] {
+        let k = reader.header().window_of_frame(frame) as usize;
+        windows.insert(k);
+        let state = reader.window(k).unwrap().sample(frame, &q).unwrap();
+        let unit = state.units.iter().find(|u| u.serial == serial).unwrap();
+        assert_eq!(&unit.params, expected, "at frame {frame}");
+    }
+    assert!(
+        windows.len() > 1,
+        "the frames are all in window {windows:?}"
+    );
+}
+
+#[test]
+fn a_track_with_no_unit_rules_parameters_has_none_of_their_columns() {
+    let track = random_track(3792, 4, 600, 5);
+    let mut reader = open(&track);
+    assert!(reader.info().unwrap().unit_params.is_empty());
+    for k in 0..reader.header().window_count as usize {
+        let chunk = reader.window_chunk(k).unwrap();
+        assert!(chunk.ids().all(|id| !(49..=51).contains(&id)));
+    }
+}
+
+#[test]
+fn a_unit_rules_parameter_the_info_does_not_name_is_refused() {
+    let mut track = random_track(3792, 4, 600, 5);
+    with_unit_params(&mut track);
+    track.info.unit_params.pop();
+    assert!(track.to_bytes().is_err());
+}
+
+#[test]
+fn a_status_key_that_drops_a_unit_rules_parameter_is_refused() {
+    let mut track = random_track(3792, 4, 600, 5);
+    let (serial, _) = with_unit_params(&mut track);
+    let unit = track.units.iter_mut().find(|u| u.serial == serial).unwrap();
+    let last = unit.status.last_mut().unwrap();
+    last.params.remove(1);
+    assert!(track.to_bytes().is_err());
 }

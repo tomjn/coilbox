@@ -105,7 +105,7 @@ pub fn transform_at(
 }
 
 /// A unit's status at one frame.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Status {
     /// Fractions from 0 to 1.
     pub health: f64,
@@ -114,10 +114,13 @@ pub struct Status {
     /// See [`crate::status_flag`].
     pub flags: u8,
     pub stockpile: u16,
+    /// The unit rules parameters it has a number for.
+    pub params: Vec<UnitParam>,
 }
 
 /// Health, build progress and shield charge as fractions, in a straight line
-/// between keys, and the flags and stockpile, which hold until the next key.
+/// between keys, and the flags, stockpile and unit rules parameters, which
+/// hold until the next key.
 pub fn status_at(keys: &[StatusKey], frame: u32) -> Option<Status> {
     let full = crate::quant::FRACTION_FULL as f64;
     match span(keys, frame) {
@@ -128,6 +131,7 @@ pub fn status_at(keys: &[StatusKey], frame: u32) -> Option<Status> {
             shield: k.shield as f64 / full,
             flags: k.flags,
             stockpile: k.stockpile,
+            params: k.params.clone(),
         }),
         Span::Between { a, b, s, .. } => {
             let mix = |x: u16, y: u16| (x as f64 + (y as f64 - x as f64) * s) / full;
@@ -137,6 +141,7 @@ pub fn status_at(keys: &[StatusKey], frame: u32) -> Option<Status> {
                 shield: mix(a.shield, b.shield),
                 flags: a.flags,
                 stockpile: a.stockpile,
+                params: a.params.clone(),
             })
         }
     }
@@ -256,6 +261,7 @@ impl Linear for StatusKey {
             flags: s.flags,
             shield: q.fraction(s.shield),
             stockpile: s.stockpile,
+            params: s.params,
         })
     }
 }

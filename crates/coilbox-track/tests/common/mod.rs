@@ -257,6 +257,7 @@ pub fn random_track(seed: u64, windows: u32, window_length: u32, units: usize) -
                 flags: rng.below(2) as u8 | (states.below(8) as u8) << 1,
                 shield: states.range(0, 65535) as u16,
                 stockpile: states.below(3) as u16,
+                params: Vec::new(),
             });
         }
         for weapon in 0..=2u8 {
@@ -517,4 +518,32 @@ pub fn random_track(seed: u64, windows: u32, window_length: u32, units: usize) -
         track.values.push(ValueTrack { team, code, keys });
     }
     track
+}
+
+/// Gives the first unit of a random track with four status keys a made-up
+/// parameter from its second key on, sets a second one from its third key and
+/// changes the first again from its fourth. Gives the unit's serial and the
+/// frames of those three keys.
+pub fn with_unit_params(track: &mut Track) -> (u32, [u32; 3]) {
+    track.info.unit_params = vec!["slowState".into(), "on_fire".into()];
+    let unit = track
+        .units
+        .iter_mut()
+        .find(|u| u.status.len() >= 4)
+        .expect("a unit with four status keys");
+    let serial = unit.serial;
+    let status = &mut unit.status;
+    let at = [status[1].frame, status[2].frame, status[3].frame];
+    for k in status.iter_mut() {
+        k.params = if k.frame >= at[2] {
+            vec![UnitParam::new(0, 0.0), UnitParam::new(1, 1.0)]
+        } else if k.frame >= at[1] {
+            vec![UnitParam::new(0, 0.5), UnitParam::new(1, 1.0)]
+        } else if k.frame >= at[0] {
+            vec![UnitParam::new(1, 1.0)]
+        } else {
+            vec![]
+        };
+    }
+    (serial, at)
 }

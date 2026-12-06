@@ -227,6 +227,41 @@ impl Track {
             }
             rising(&what, &u.transform, u.first_frame, u.last_frame)?;
             rising(&what, &u.status, u.first_frame, u.last_frame)?;
+            let mut before: &[UnitParam] = &[];
+            for k in &u.status {
+                // A parameter holds its last number, so a key has every
+                // parameter the key before it had. A window's writer counts
+                // on it to write only what changed.
+                if let Some(p) = before
+                    .iter()
+                    .find(|p| !k.params.iter().any(|n| n.index == p.index))
+                {
+                    return Err(TrackError::invalid(format!(
+                        "{what} loses unit rules parameter {} at frame {}, and a parameter holds its last number",
+                        p.index, k.frame
+                    )));
+                }
+                before = &k.params;
+                let rises = k.params.windows(2).all(|w| w[0].index < w[1].index);
+                let named = k
+                    .params
+                    .iter()
+                    .all(|p| (p.index as usize) < self.info.unit_params.len());
+                if !rises || !named {
+                    return Err(TrackError::invalid(format!(
+                        "{what} has unit rules parameters at frame {} that are not in rising order or that the info does not name",
+                        k.frame
+                    )));
+                }
+                if let Some(p) = k.params.iter().find(|p| !p.value().is_finite()) {
+                    return Err(TrackError::invalid(format!(
+                        "{what} has unit rules parameter {} at {} on frame {}, which is not a number a reader can draw",
+                        p.index,
+                        p.value(),
+                        k.frame
+                    )));
+                }
+            }
             rising(&what, &u.queue, u.first_frame, u.last_frame)?;
             for t in &u.targets {
                 rising(&what, &t.keys, u.first_frame, u.last_frame)?;

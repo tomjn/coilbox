@@ -62,6 +62,10 @@ pub struct DumpHeader {
     /// The game rules parameters the recorder was asked to keep.
     #[serde(default)]
     pub game_params: Vec<String>,
+    /// The unit rules parameters the recorder was asked to keep. A dump made
+    /// before issue #5628 has none.
+    #[serde(default)]
+    pub unit_params: Vec<String>,
 }
 
 /// One entry of the header's `unitTypes`. A flag that is false and a number
@@ -282,6 +286,15 @@ pub struct ParamRow {
     pub value: f32,
 }
 
+/// A unit rules parameter that changed.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct UnitParamRow {
+    pub unit: u32,
+    /// From 1, a position in the header's list of unit parameter names.
+    pub param: u32,
+    pub value: f32,
+}
+
 /// One frame block, cut into its sections.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Frame {
@@ -302,6 +315,7 @@ pub struct Frame {
     pub team_economy: Vec<TeamEconomy>,
     /// Team rules parameters, then game rules parameters.
     pub params: Vec<ParamRow>,
+    pub unit_params: Vec<UnitParamRow>,
 }
 
 #[derive(Debug, Clone)]
@@ -581,6 +595,15 @@ impl Frame {
                             team: None,
                             param: id(r[0], "a game parameter's number", frame)?,
                             value: r[1],
+                        });
+                    }
+                }
+                17 => {
+                    for r in rows(v, 3, code, frame)? {
+                        out.unit_params.push(UnitParamRow {
+                            unit: id(r[0], "a unit id", frame)?,
+                            param: id(r[1], "a unit parameter's number", frame)?,
+                            value: r[2],
                         });
                     }
                 }

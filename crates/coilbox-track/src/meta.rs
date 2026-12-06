@@ -108,6 +108,7 @@ pub(crate) fn encode_info(info: &Info) -> Result<Chunk> {
     c.set_u16(182, info.unit_footprints.iter().map(|f| f[1]).collect());
     put_strings(&mut c, 183, 184, &info.team_params)?;
     put_strings(&mut c, 185, 186, &info.game_params)?;
+    put_strings(&mut c, 219, 220, &info.unit_params)?;
     let types = &info.unit_types;
     c.set_u16(187, types.iter().map(|t| t.engine_id).collect());
     c.set_u8(
@@ -275,6 +276,8 @@ pub(crate) fn decode_info(c: &Chunk) -> Result<Info> {
         // A track from before recorder version 4 has none of the four columns.
         team_params: get_strings(c, 183, 184)?,
         game_params: get_strings(c, 185, 186)?,
+        // A track from before recorder version 10 has neither column.
+        unit_params: get_strings(c, 219, 220)?,
     })
 }
 

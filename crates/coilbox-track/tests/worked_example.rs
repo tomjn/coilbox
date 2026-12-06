@@ -96,6 +96,7 @@ fn example_track() -> Track {
             flags: 1,
             shield: 0,
             stockpile: 0,
+            params: Vec::new(),
         }],
         targets: vec![],
         poses: vec![],

@@ -193,6 +193,11 @@ fn spec(f: &Frame) -> FrameSpec {
             .filter(|r| r.team.is_none())
             .map(|r| [r.param as f32, r.value])
             .collect(),
+        unit_params: f
+            .unit_params
+            .iter()
+            .map(|r| [r.unit as f32, r.param as f32, r.value])
+            .collect(),
     }
 }
 
