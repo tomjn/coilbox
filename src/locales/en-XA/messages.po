@@ -20119,6 +20119,11 @@ msgstr ""
 msgid "Follow"
 msgstr ""
 
+#: src/content/pages/components/ReplayEventList.tsx
+msgctxt "Follow the match clock"
+msgid "Follow"
+msgstr ""
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 msgid "Follow {name}"
 msgstr ""

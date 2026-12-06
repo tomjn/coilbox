@@ -24571,6 +24571,11 @@ msgstr ""
 msgid "Follow"
 msgstr "Suivre"
 
+#: src/content/pages/components/ReplayEventList.tsx
+msgctxt "Follow the match clock"
+msgid "Follow"
+msgstr ""
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
 msgid "Follow {name}"

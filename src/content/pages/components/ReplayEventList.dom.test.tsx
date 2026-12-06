@@ -604,6 +604,52 @@ describe("a long list", () => {
     expect(scroller?.scrollTop ?? 0).toBe(0);
   });
 
+  it("stops following the clock when scrolled by hand, until Follow is pressed", async () => {
+    CHAT = { messages: chat(5000), incomplete: false, events: [] };
+    show();
+    await ready();
+    const scroller = screen.getByRole("list").parentElement
+      ?.parentElement as HTMLElement;
+    seek(30 * 3000);
+    await screen.findByText("Alice: line 2999");
+    expect(screen.queryByRole("button", { name: "Follow" })).toBeNull();
+
+    // The list's own scrolling is not the reader's.
+    fireEvent.scroll(scroller);
+    expect(screen.queryByRole("button", { name: "Follow" })).toBeNull();
+
+    fireEvent.wheel(scroller, { deltaY: 100 });
+    const follow = await screen.findByRole("button", { name: "Follow" });
+    const top = scroller.scrollTop;
+    seek(30 * 4000);
+    await waitFor(() => expect(marked()).toHaveLength(0));
+    expect(scroller.scrollTop).toBe(top);
+    expect(screen.queryByText("Alice: line 3999")).toBeNull();
+
+    fireEvent.click(follow);
+    const row = await screen.findByText("Alice: line 3999");
+    expect(row.closest("button")?.getAttribute("aria-current")).toBe("true");
+    await waitFor(() =>
+      expect(document.activeElement).toBe(row.closest("button")),
+    );
+    expect(screen.queryByRole("button", { name: "Follow" })).toBeNull();
+  });
+
+  it("follows again when a row is pressed", async () => {
+    CHAT = { messages: chat(5000), incomplete: false, events: [] };
+    show();
+    await ready();
+    const scroller = screen.getByRole("list").parentElement
+      ?.parentElement as HTMLElement;
+    fireEvent.keyDown(scroller, { key: "PageDown" });
+    await screen.findByRole("button", { name: "Follow" });
+    fireEvent.click(screen.getByText("Alice: line 2"));
+    expect(clock.clock.frame).toBe(90);
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Follow" })).toBeNull(),
+    );
+  });
+
   it("lets one row be tabbed to and moves with the arrow keys", async () => {
     CHAT = { messages: chat(50), incomplete: false, events: [] };
     show();
