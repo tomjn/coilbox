@@ -13842,6 +13842,10 @@ msgstr "Cloak cost"
 msgid "Cloak cost moving"
 msgstr "Cloak cost moving"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Cloak radius"
+msgstr "Cloak radius"
+
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -38217,6 +38221,10 @@ msgstr "Shield visible-on-hit duration"
 #: src/content/unitFieldNotes.ts
 msgid "Shield visible-on-hit duration (old name)"
 msgstr "Shield visible-on-hit duration (old name)"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Shields"
+msgstr "Shields"
 
 #: src/scenario/pages/components/ContentsList.tsx
 msgid "Shift-click a row to select it as well, rather than instead."

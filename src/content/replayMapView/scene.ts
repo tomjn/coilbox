@@ -36,6 +36,8 @@ export interface MapScene {
   unitFlags: Uint8Array;
   /** Shots in the unit's stockpile. */
   unitStockpile: Uint16Array;
+  /** Its shield's charge, 0 to 1, and 0 with no shield (#5651). */
+  unitShield: Float32Array;
   /** A bit for each unit rules parameter above 0, as `UnitMark.params`. */
   unitParams: Uint32Array;
   /** How many carried units this one is carrying. */
@@ -85,6 +87,7 @@ export function createMapScene(): MapScene {
     unitSerial: new Uint32Array(START),
     unitFlags: new Uint8Array(START),
     unitStockpile: new Uint16Array(START),
+    unitShield: new Float32Array(START),
     unitParams: new Uint32Array(START),
     unitCarrying: new Uint16Array(START),
     projectiles: 0,
@@ -128,6 +131,7 @@ function growUnits(s: MapScene): void {
   s.unitSerial = grown(s.unitSerial);
   s.unitFlags = grown(s.unitFlags);
   s.unitStockpile = grown(s.unitStockpile);
+  s.unitShield = grown(s.unitShield);
   s.unitParams = grown(s.unitParams);
   s.unitCarrying = grown(s.unitCarrying);
 }
@@ -180,6 +184,7 @@ export function collectScene(
     scene.unitSerial[units] = u.serial;
     scene.unitFlags[units] = u.flags;
     scene.unitStockpile[units] = u.stockpile;
+    scene.unitShield[units] = u.shield;
     scene.unitParams[units] = u.params;
     scene.unitCarrying[units] = 0;
     units++;

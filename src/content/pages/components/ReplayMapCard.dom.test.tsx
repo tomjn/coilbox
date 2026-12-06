@@ -60,6 +60,7 @@ import {
 } from "../../replayTracks";
 import type { EmphasisStore } from "../../seriesEmphasis";
 import { resetBarsForTests } from "../../unitMapBars";
+import { resetCirclesForTests } from "../../unitMapCircles";
 import { resetUnitDrawingForTests } from "../../unitMapDrawing";
 import { resetExplosionsForTests } from "../../unitMapExplosions";
 import { resetRingsForTests } from "../../unitMapRings";
@@ -3390,5 +3391,35 @@ describe("the range rings (#5642)", () => {
     });
     await settle();
     expect(key()?.textContent).toContain("Weapon range");
+  });
+});
+
+describe("the shield and cloak radius switches (#5651)", () => {
+  statesOff();
+  const KEYS = ["coilbox.replayMap.shields", "coilbox.replayMap.cloakRadius"];
+  const clear = () => {
+    for (const key of KEYS) localStorage.removeItem(key);
+    resetCirclesForTests();
+  };
+  beforeEach(clear);
+  afterEach(clear);
+
+  it("start off, and each switch remembers its choice", async () => {
+    await show();
+    const shields = screen.getByRole("button", { name: "Shields" });
+    const cloak = screen.getByRole("button", { name: "Cloak radius" });
+    expect(shields.getAttribute("aria-pressed")).toBe("false");
+    expect(cloak.getAttribute("aria-pressed")).toBe("false");
+
+    await act(async () => fireEvent.click(shields));
+    await settle();
+    expect(shields.getAttribute("aria-pressed")).toBe("true");
+    expect(localStorage.getItem("coilbox.replayMap.shields")).toBe("on");
+    expect(localStorage.getItem("coilbox.replayMap.cloakRadius")).toBe("off");
+
+    await act(async () => fireEvent.click(cloak));
+    await settle();
+    expect(cloak.getAttribute("aria-pressed")).toBe("true");
+    expect(localStorage.getItem("coilbox.replayMap.cloakRadius")).toBe("on");
   });
 });

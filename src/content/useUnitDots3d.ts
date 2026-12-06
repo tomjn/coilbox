@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
+import type { UnitCircles } from "./replayMapView/circles";
 import type { UnitIcons } from "./replayMapView/icons";
 import type { TeamStyle } from "./replayMapView/paint";
 import type { RangeRings } from "./replayMapView/rings";
@@ -31,11 +32,14 @@ export function useUnitDots3d(
   states: readonly string[] | null = null,
   bars = false,
   rings: RangeRings | null = null,
+  circles: UnitCircles | null = null,
 ): void {
   const barsRef = useRef(bars);
   barsRef.current = bars;
   const ringsRef = useRef(rings);
   ringsRef.current = rings;
+  const circlesRef = useRef(circles);
+  circlesRef.current = circles;
   const explosionsRef = useRef(explosions);
   explosionsRef.current = explosions;
   const statesRef = useRef(states);
@@ -60,6 +64,7 @@ export function useUnitDots3d(
       states: statesRef.current,
       bars: barsRef.current,
       rings: ringsRef.current,
+      circles: circlesRef.current,
       env: {
         requestFrame: (callback) => requestAnimationFrame(callback),
         cancelFrame: (id) => cancelAnimationFrame(id),
@@ -95,4 +100,8 @@ export function useUnitDots3d(
   useEffect(() => {
     layerRef.current?.setRings(rings);
   }, [rings]);
+
+  useEffect(() => {
+    layerRef.current?.setCircles(circles);
+  }, [circles]);
 }

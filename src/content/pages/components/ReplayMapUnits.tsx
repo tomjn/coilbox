@@ -34,6 +34,11 @@ import { layerStyle } from "../../replayMapView/zoom";
 import { teamLabel } from "../../replaySideLabel";
 import type { ReplayTrackError, ReplayTrackHandle } from "../../replayTrack";
 import { useUnitMapBars } from "../../unitMapBars";
+import {
+  useUnitCircles,
+  useUnitMapCloakRadius,
+  useUnitMapShields,
+} from "../../unitMapCircles";
 import { type UnitDrawing, useUnitDrawing } from "../../unitMapDrawing";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapRings } from "../../unitMapRings";
@@ -616,6 +621,11 @@ function UnitsView({
   const rings = useChosenRings(header, chosen, ringsOn);
   const ringsRef = useRef(rings);
   ringsRef.current = rings;
+  const [shieldsOn, setShieldsOn] = useUnitMapShields();
+  const [cloakOn, setCloakOn] = useUnitMapCloakRadius();
+  const circles = useUnitCircles(header.unitTypes, shieldsOn, cloakOn);
+  const circlesRef = useRef(circles);
+  circlesRef.current = circles;
   const layers = useMapLayerToggles(UNIT_MAP_LAYERS);
   const { on } = layers;
   // The map's size in world units, which a Zero-K file's areas are placed in.
@@ -659,6 +669,7 @@ function UnitsView({
       states: statesRef.current,
       bars: barsRef.current,
       rings: ringsRef.current,
+      circles: circlesRef.current,
       surface: () => {
         if (!ctx || canvas.width === 0) return null;
         const { zoom: z, x, y } = zoomRef.current;
@@ -776,6 +787,10 @@ function UnitsView({
   useEffect(() => {
     viewRef.current?.setRings(rings);
   }, [rings]);
+
+  useEffect(() => {
+    viewRef.current?.setCircles(circles);
+  }, [circles]);
 
   // The ring goes round the unit the pointer is on, or the chosen one.
   const named = pointed ?? chosen;
@@ -980,12 +995,16 @@ function UnitsView({
               ...(statesOn ? ["states"] : []),
               ...(bars ? ["bars"] : []),
               ...(ringsOn ? ["rings"] : []),
+              ...(shieldsOn ? ["shields"] : []),
+              ...(cloakOn ? ["cloak"] : []),
             ]}
             onValueChange={(picked) => {
               setExplosions(picked.includes("explosions"));
               setStatesOn(picked.includes("states"));
               setBars(picked.includes("bars"));
               setRingsOn(picked.includes("rings"));
+              setShieldsOn(picked.includes("shields"));
+              setCloakOn(picked.includes("cloak"));
             }}
           >
             <RailSwitch value="explosions">
@@ -999,6 +1018,12 @@ function UnitsView({
             </RailSwitch>
             <RailSwitch value="rings">
               <Trans>Rings</Trans>
+            </RailSwitch>
+            <RailSwitch value="shields">
+              <Trans>Shields</Trans>
+            </RailSwitch>
+            <RailSwitch value="cloak">
+              <Trans>Cloak radius</Trans>
             </RailSwitch>
           </ToggleGroup>
           {statesOn && <StateKey names={header.unitParams} colours={colours} />}

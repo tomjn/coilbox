@@ -16901,6 +16901,10 @@ msgstr "Κόστος αορατότητας"
 msgid "Cloak cost moving"
 msgstr "Κόστος αορατότητας εν κινήσει"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Cloak radius"
+msgstr ""
+
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -46692,6 +46696,10 @@ msgstr "Διάρκεια ορατότητας ασπίδας κατά το χτ�
 #, fuzzy
 msgid "Shield visible-on-hit duration (old name)"
 msgstr "Διάρκεια ορατότητας ασπίδας κατά το χτύπημα (παλιό όνομα)"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Shields"
+msgstr ""
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy

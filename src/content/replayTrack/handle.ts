@@ -6,6 +6,7 @@ import {
   type ProjectileValue,
   projectileAt,
   type StatusValue,
+  shieldAt,
   statusAt,
   statusKeyAt,
   type TransformValue,
@@ -54,6 +55,9 @@ export interface UnitMark {
   flags: number;
   /** Shots in its stockpile. */
   stockpile: number;
+  /** Its shield's charge, 0 to 1 of its unit type's `shieldPower`. 0 for a
+   *  unit type with no shield. */
+  shield: number;
   /** A bit for each of the header's first {@link PARAM_BITS} `unitParams`
    *  whose number is above 0, bit `k` for index `k`. */
   params: number;
@@ -181,6 +185,7 @@ export function createReplayTrackHandle(
     build: 1,
     flags: 0,
     stockpile: 0,
+    shield: 0,
     params: 0,
   };
   const projectile: ProjectileMark = {
@@ -222,6 +227,10 @@ export function createReplayTrackHandle(
         const key = statusKeyAt(w, i, frame);
         unit.flags = key < 0 ? 0 : w.statusFlags[key];
         unit.stockpile = key < 0 ? 0 : w.statusStockpile[key];
+        unit.shield =
+          (header.unitTypes[unit.def]?.shieldPower ?? 0) > 0
+            ? shieldAt(w, i, frame)
+            : 0;
         let params = 0;
         if (key >= 0) {
           for (let p = w.paramStart[key]; p < w.paramStart[key + 1]; p++) {
