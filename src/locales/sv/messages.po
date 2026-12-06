@@ -8973,6 +8973,10 @@ msgstr "En cirkel åt vänster"
 msgid "A clip is copied into this scenario, so the author's own file can move afterwards. Both travel with an export, and both are written beside the compiled mission at launch, where the engine loads them by name."
 msgstr "Ett klipp kopieras in i det här scenariot, så författarens egen fil kan flyttas efteråt. Båda följer med en export, och båda skrivs bredvid det kompilerade uppdraget vid start, där motorn läser in dem efter namn."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "A cloaked unit is part see-through with a dashed ring. A unit inside a transport is not drawn, and the transport has the number it carries above its left side. Where a unit is large enough on screen, a violet diamond beside it means it is stunned, a yellow number is a silo's stockpile, and coloured dots under it are states the game records, named in the key. The States switch turns these off."
+msgstr ""
+
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "A coilbox remix — rewritten to run on a local build"
@@ -48532,6 +48536,10 @@ msgstr "state.json är inte giltig JSON"
 #, fuzzy
 msgid "state.json was made by a newer version of coilbox (file version {fileVersion}, this version reads {supportedVersion})"
 msgstr "state.json skapades av en nyare version av coilbox (filversion {fileVersion}, den här versionen läser {supportedVersion})"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "States"
+msgstr ""
 
 #: src/lego/pack.ts
 #, fuzzy
