@@ -17947,6 +17947,10 @@ msgstr "Drawing: {game}"
 msgid "Drawing…"
 msgstr "Drawing…"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Drawings"
+msgstr "Drawings"
+
 #: src/placement/LayoutControls.tsx
 msgid "Drawn for {designedFor}. A blueprint shaped around one map's terrain does not always fit another's."
 msgstr "Drawn for {designedFor}. A blueprint shaped around one map's terrain does not always fit another's."
@@ -25753,6 +25757,11 @@ msgstr "map panorama"
 #: src/placement/mapLoad.ts
 msgid "Map picture"
 msgstr "Map picture"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/replayEventList.ts
+msgid "Map point"
+msgstr "Map point"
 
 #: src/conquest/pages/components/GalaxyPreview2D.tsx
 msgid "Map preview"

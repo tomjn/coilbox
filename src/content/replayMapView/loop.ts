@@ -1,3 +1,4 @@
+import type { ReplayDrawing } from "../bindings";
 import type { ReplayTrackError, ReplayTrackHandle } from "../replayTrack";
 import type { UnitCircles } from "./circles";
 import type { ReplayClock } from "./clock";
@@ -46,6 +47,8 @@ export interface MapViewOptions {
   rings?: RangeRings | null;
   /** The shield and decloak circles (#5651). Left out or null there are none. */
   circles?: UnitCircles | null;
+  /** What players drew on the map (#5635). Left out or null there are none. */
+  drawings?: readonly ReplayDrawing[] | null;
   /** Which lines to targets to draw (#5653). Left out there are none. */
   targets?: TargetLines;
   /** The canvas's context and its size now, or null when there is none. */
@@ -83,6 +86,9 @@ export interface MapView {
   /** Draw these shield and decloak circles from the next picture, or none
    *  for null. */
   setCircles(circles: UnitCircles | null): void;
+  /** Draw what players drew on the map from the next picture, or none for
+   *  null. */
+  setDrawings(drawings: readonly ReplayDrawing[] | null): void;
   /** Draw these lines to targets from the next picture. */
   setTargets(lines: TargetLines): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
@@ -121,6 +127,7 @@ export function createMapView(options: MapViewOptions): MapView {
   let bars = options.bars ?? false;
   let rings = options.rings ?? null;
   let circles = options.circles ?? null;
+  let drawings = options.drawings ?? null;
   let targets = options.targets ?? NO_LINES;
   const scene = createMapScene();
   let shown = false;
@@ -163,6 +170,7 @@ export function createMapView(options: MapViewOptions): MapView {
       bars,
       rings,
       circles,
+      drawings,
       targets,
     );
     painted = surface.view;
@@ -245,6 +253,11 @@ export function createMapView(options: MapViewOptions): MapView {
     setCircles(next) {
       if (next === circles) return;
       circles = next;
+      invalidate();
+    },
+    setDrawings(next) {
+      if (next === drawings) return;
+      drawings = next;
       invalidate();
     },
     setTargets(next) {

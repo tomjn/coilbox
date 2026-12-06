@@ -40,6 +40,7 @@ import {
   useUnitMapShields,
 } from "../../unitMapCircles";
 import { type UnitDrawing, useUnitDrawing } from "../../unitMapDrawing";
+import { useUnitMapDrawings } from "../../unitMapDrawings";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapRings } from "../../unitMapRings";
 import { useUnitMapStates } from "../../unitMapStates";
@@ -50,6 +51,7 @@ import {
 import { useMapZoom } from "../../useMapZoom";
 import { useMatchClock } from "../../useMatchClock";
 import { usePrimaryPlayer } from "../../usePrimaryPlayer";
+import { useReplayChat } from "../../useReplayChat";
 import { useMapLayerToggles } from "../../useReplayMapLayers";
 import { useReplayStartAreas } from "../../useReplayStartAreas";
 import { useSpawnedStarts } from "../../useSpawnedStarts";
@@ -638,6 +640,11 @@ function UnitsView({
   const circles = useUnitCircles(header.unitTypes, shieldsOn, cloakOn);
   const circlesRef = useRef(circles);
   circlesRef.current = circles;
+  const [drawingsOn, setDrawingsOn] = useUnitMapDrawings();
+  const chat = useReplayChat(replayPath ?? "");
+  const drawings = drawingsOn ? chat.drawings : null;
+  const drawingsRef = useRef(drawings);
+  drawingsRef.current = drawings;
   const [weaponLines, setWeaponLines] = useUnitMapTargetLines();
   const [builderLines, setBuilderLines] = useUnitMapBuilderLines();
   const chosenSerial = chosen?.serial ?? null;
@@ -695,6 +702,7 @@ function UnitsView({
       bars: barsRef.current,
       rings: ringsRef.current,
       circles: circlesRef.current,
+      drawings: drawingsRef.current,
       targets: targetsRef.current,
       surface: () => {
         if (!ctx || canvas.width === 0) return null;
@@ -817,6 +825,10 @@ function UnitsView({
   useEffect(() => {
     viewRef.current?.setCircles(circles);
   }, [circles]);
+
+  useEffect(() => {
+    viewRef.current?.setDrawings(drawings);
+  }, [drawings]);
 
   useEffect(() => {
     viewRef.current?.setTargets(targets);
@@ -1027,6 +1039,7 @@ function UnitsView({
               ...(ringsOn ? ["rings"] : []),
               ...(shieldsOn ? ["shields"] : []),
               ...(cloakOn ? ["cloak"] : []),
+              ...(drawingsOn ? ["drawings"] : []),
               ...(weaponLines ? ["targets"] : []),
               ...(builderLines ? ["builders"] : []),
             ]}
@@ -1037,6 +1050,7 @@ function UnitsView({
               setRingsOn(picked.includes("rings"));
               setShieldsOn(picked.includes("shields"));
               setCloakOn(picked.includes("cloak"));
+              setDrawingsOn(picked.includes("drawings"));
               setWeaponLines(picked.includes("targets"));
               setBuilderLines(picked.includes("builders"));
             }}
@@ -1058,6 +1072,9 @@ function UnitsView({
             </RailSwitch>
             <RailSwitch value="cloak">
               <Trans>Cloak radius</Trans>
+            </RailSwitch>
+            <RailSwitch value="drawings">
+              <Trans>Drawings</Trans>
             </RailSwitch>
             <RailSwitch value="targets">
               <Trans>Targets</Trans>

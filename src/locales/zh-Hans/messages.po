@@ -21896,6 +21896,10 @@ msgstr "绘制中：{game}"
 msgid "Drawing…"
 msgstr "正在绘制…"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Drawings"
+msgstr ""
+
 #: src/placement/LayoutControls.tsx
 #, fuzzy
 msgid "Drawn for {designedFor}. A blueprint shaped around one map's terrain does not always fit another's."
@@ -31428,6 +31432,11 @@ msgstr "地图全景"
 #, fuzzy
 msgid "Map picture"
 msgstr "地图图片"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/replayEventList.ts
+msgid "Map point"
+msgstr ""
 
 #: src/conquest/pages/components/GalaxyPreview2D.tsx
 #, fuzzy

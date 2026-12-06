@@ -62,6 +62,7 @@ import type { EmphasisStore } from "../../seriesEmphasis";
 import { resetBarsForTests } from "../../unitMapBars";
 import { resetCirclesForTests } from "../../unitMapCircles";
 import { resetUnitDrawingForTests } from "../../unitMapDrawing";
+import { resetDrawingsForTests } from "../../unitMapDrawings";
 import { resetExplosionsForTests } from "../../unitMapExplosions";
 import { resetRingsForTests } from "../../unitMapRings";
 import { resetStatesForTests } from "../../unitMapStates";
@@ -3421,5 +3422,26 @@ describe("the shield and cloak radius switches (#5651)", () => {
     await settle();
     expect(cloak.getAttribute("aria-pressed")).toBe("true");
     expect(localStorage.getItem("coilbox.replayMap.cloakRadius")).toBe("on");
+  });
+});
+
+describe("the Drawings switch (#5635)", () => {
+  statesOff();
+  const clear = () => {
+    localStorage.removeItem("coilbox.replayMap.drawings");
+    resetDrawingsForTests();
+  };
+  beforeEach(clear);
+  afterEach(clear);
+
+  it("starts on, and remembers being turned off", async () => {
+    await show();
+    const drawings = screen.getByRole("button", { name: "Drawings" });
+    expect(drawings.getAttribute("aria-pressed")).toBe("true");
+
+    await act(async () => fireEvent.click(drawings));
+    await settle();
+    expect(drawings.getAttribute("aria-pressed")).toBe("false");
+    expect(localStorage.getItem("coilbox.replayMap.drawings")).toBe("off");
   });
 });

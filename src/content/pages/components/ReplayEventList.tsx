@@ -553,8 +553,15 @@ export function ReplayEventList({
   const teamOf = useMemo(() => playerTeams(info.players), [info.players]);
   const names = useMemo(() => chatNames(chat.messages ?? []), [chat.messages]);
   const rows = useMemo(
-    () => mergeRows(chat.messages ?? [], chat.events, logged, teamOf),
-    [chat.messages, chat.events, logged, teamOf],
+    () =>
+      mergeRows(
+        chat.messages ?? [],
+        chat.events,
+        logged,
+        teamOf,
+        chat.drawings,
+      ),
+    [chat.messages, chat.events, logged, teamOf, chat.drawings],
   );
   const visible = useMemo(
     () => selectRows(rows, { filter: active, kind, player }, labels),

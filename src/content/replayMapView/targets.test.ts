@@ -60,6 +60,7 @@ function strokedLines(scene: MapScene, lines: TargetLines, alone = true) {
         false,
         null,
         null,
+        null,
         lines,
       );
   const segments: { at: number[]; colour: string; dashed: boolean }[] = [];
