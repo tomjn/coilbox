@@ -546,7 +546,7 @@ fn the_file_reads_back_as_it_was_written() {
             .unwrap(),
     )
     .unwrap();
-    assert_eq!(json["statsVersion"], 3);
+    assert_eq!(json["statsVersion"], 4);
     assert_eq!(json["unitTypes"]["mobile"], serde_json::json!([true]));
     assert_eq!(json["kills"]["killerTeam"], serde_json::json!([1]));
     assert_eq!(
@@ -555,7 +555,8 @@ fn the_file_reads_back_as_it_was_written() {
     );
     assert_eq!(json["composition"]["type"], serde_json::json!([0, 0, 0]));
     assert_eq!(json["value"]["classes"][2], "offence");
-    assert_eq!(json["missing"], serde_json::json!([]));
+    // A log with no damage stretches has no battles.
+    assert_eq!(json["missing"], serde_json::json!(["battles"]));
 }
 
 /// The kills list as one row for each death: frame, unit, type, team, killer,

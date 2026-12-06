@@ -2,7 +2,7 @@
 
 A match stats file holds figures worked out once from an analysed replay, so a reader can draw them without the event log or the track. It says what each team owned at every moment of the match and what that was worth. Coilbox, the replay runner and the hub read the same file.
 
-This page is the contract with the hub. It describes version 3. The Rust crate `crates/coilbox-match-stats` (issue #5632) writes it, from the event log and the [track](replay-track-format.md) of one analysis. The design it follows is `docs/superpowers/specs/2026-12-05-replay-unit-state-and-match-stats-design.md`.
+This page is the contract with the hub. It describes version 4. The Rust crate `crates/coilbox-match-stats` (issue #5632) writes it, from the event log and the [track](replay-track-format.md) of one analysis. The design it follows is `docs/superpowers/specs/2026-12-05-replay-unit-state-and-match-stats-design.md`.
 
 ## The file
 
@@ -14,11 +14,11 @@ Frames are simulation frames, counted from the start of the match. `framesPerSec
 
 ## Versions
 
-`statsVersion` is 3 in this version. It goes up when a part is added to the file or a part changes what it means. A file with an older `statsVersion` than the reader's is out of date, and the app and the runner make it again from the same log and track with no engine run.
+`statsVersion` is 4 in this version. It goes up when a part is added to the file or a part changes what it means. A file with an older `statsVersion` than the reader's is out of date, and the app and the runner make it again from the same log and track with no engine run.
 
-Version 1 has [unit types](#unit-types), [composition](#composition) and [value](#value). Version 2 adds [kills](#kills) and [team unit types](#team-unit-types), and changes nothing in the version 1 parts. Version 3 adds the `mobile` column to [unit types](#unit-types), and changes no other column.
+Version 1 has [unit types](#unit-types), [composition](#composition) and [value](#value). Version 2 adds [kills](#kills) and [team unit types](#team-unit-types), and changes nothing in the version 1 parts. Version 3 adds the `mobile` column to [unit types](#unit-types), and changes no other column. Version 4 adds [battles](#battles) and the `battleRules` header key, and changes nothing in the earlier parts.
 
-The file is made in parts. Later versions add matchups, battles, advantage, key moments, economy health and first sight, each raising `statsVersion`. A part the writer could not make is left out of the file and named in `missing`.
+The file is made in parts. Later versions add matchups, advantage, key moments, economy health and first sight, each raising `statsVersion`. A part the writer could not make is left out of the file and named in `missing`. A column the writer could not fill is named there as the part's key, a dot and the column's key, such as `battles.wreckMetal`, and the part is still in the file.
 
 ## In the app
 
@@ -32,7 +32,7 @@ The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings
 
 | Key | Type | What it is |
 |---|---|---|
-| `statsVersion` | integer | The format version, 3 |
+| `statsVersion` | integer | The format version, 4 |
 | `gameId` | string | The replay's game id, 32 lowercase hex digits, from the track's header |
 | `loggerVersion` | integer | The version of the logger that wrote the event log, as stamped on the stored analysis |
 | `recorderVersion` | integer | The version of the recorder that wrote the track, from the track's header |
@@ -45,6 +45,8 @@ The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings
 | `value` | object | [Value](#value). Absent when named in `missing` |
 | `kills` | object | [Kills](#kills). Absent when named in `missing`, and in a version 1 file |
 | `teamUnitTypes` | object | [Team unit types](#team-unit-types). Absent when named in `missing`, and in a version 1 file |
+| `battleRules` | object | The rules [battles](#battles) were found with. Present whenever `battles` is |
+| `battles` | object | [Battles](#battles). Absent when named in `missing`, and in a file before version 4 |
 
 ## Unit types
 
@@ -146,6 +148,84 @@ What each team did with each unit type over the whole match. There is one row fo
 
 Damage follows the rule the logger's `unit_damage` line uses. Each hit counts for at most the target's maximum health. Damage taken includes every hit. Damage dealt leaves out hits on the unit itself, on an ally, and hits with no attacker.
 
+## Battles
+
+The fights of the match. A battle is a group of kills and damage close together in place and time. A single unit picked off far from anything else is not one.
+
+### How a battle is found
+
+The event log's `damage` lines give the damage each team did to another's, added up on a grid over the map for each stretch of `damageFrames` frames. The grid's size is in the log's header, and a cell is one 256th of the map's longer side. The log's `unit_destroyed` lines give each death's frame, place and killer.
+
+1. The map is cut into squares `cell` elmos across, counted from the map's north west corner, and time into the log's stretches.
+2. A square in one stretch is active when the damage one team did to another in it comes to `minCellDamage` or more, or when a unit was killed in it by another team's unit. Damage a team did to itself, and damage with no attacker, count for nothing. The damage is placed at the middle of the log's grid cell it fell in, and a kill at the place the unit died.
+3. Two active squares join when they touch, at a side or a corner, and the first frames of their stretches are at most `quietFrames` apart. Joining carries on through every square joined, so a fight that moves stays one battle. A battle ends once its area has had nothing active for `quietFrames` frames.
+4. A group of joined squares is a battle when it holds at least `minDeaths` kills.
+
+Only units killed by another team's unit are a battle's losses. A cancelled build, a self destruct, a reclaim and a kill by the unit's own team are in [kills](#kills) but in no battle.
+
+### Rules
+
+`battleRules` holds the values the file's battles were found with, so a reader knows what counted as a battle. They were chosen by reading the battles found in the two matches under [sizes](#sizes), and a later version may change them. Distances are in elmos, the engine's unit of length on the map.
+
+| Key | Type | Value in version 4 | What it is |
+|---|---|---|---|
+| `damageFrames` | integer | 450 | Frames in one of the log's damage stretches, from the log's header |
+| `cell` | integer | 384 | The side of the squares the map is cut into |
+| `quietFrames` | integer | 900 | How long a battle's area has to have nothing active for the battle to end. With stretches of 450 frames, one quiet stretch between two keeps them one battle and two end it |
+| `minCellDamage` | number | 2000 | The damage in one square in one stretch that makes it active |
+| `minDeaths` | integer | 2 | The kills a battle needs |
+| `margin` | integer | 256 | How far outside a battle's box a unit or a wreck still counts as in its area |
+| `presenceFrames` | integer | 150 | How long a unit has to be in the area to count as one its team had there |
+| `sampleStep` | integer | 30 | Frames between two looks at where the units are |
+
+### Columns
+
+A table with one row for each battle, in order of `start`. Every other table in the part names a battle by its row here, counting from 0.
+
+| Column | Type | What it is |
+|---|---|---|
+| `start` | integer | The first frame of the battle: the earliest kill in it, or the first frame of the earliest damage stretch in it |
+| `end` | integer | The last frame of the battle: the latest kill in it, or the last frame of the latest damage stretch in it, and never after `lastFrame` |
+| `minX`, `minZ`, `maxX`, `maxZ` | integer | The battle's area, as a box on the map in elmos. `x` runs west to east and `z` north to south, both from the map's north west corner, as the engine's own positions do. The box holds every log grid cell its damage fell in and every place a unit was killed in it |
+| `wreckMetal` | integer or `null` | The metal of the wrecks left in the area: features that appeared from `start` to `end`, lay within `margin` of the box and were still there at `end`. Each counts for the metal it held when it appeared. `null` when the track holds no feature metal, which is a track from before recorder version 8, and then `missing` names `battles.wreckMetal` |
+| `teams` | object | [Battle teams](#battle-teams) |
+| `types` | object | [Battle unit types](#battle-unit-types) |
+
+Boxes of two battles can overlap. Two fights in one place at different times are two battles, and two fights at once can join where they come within a square of each other.
+
+### Battle teams
+
+One row for each team in each battle, in order of battle and then team. A team is in a battle when it lost a unit there, did or took damage there, or had a unit there.
+
+| Column | Type | What it is |
+|---|---|---|
+| `battle` | integer | A row of the battles table |
+| `team` | integer | The team |
+| `lost` | integer | The team's units killed by another team in the battle |
+| `lostMetal` | integer | The sum of `metal` over those units' rows in [kills](#kills) |
+| `lostEnergy` | integer | The sum of `energy` over the same rows |
+| `damageDealt` | integer | Damage the team did to other teams in the battle's active squares, from the log's `damage` lines, rounded |
+| `damageTaken` | integer | Damage the team's units took from other teams there, worked out the same way |
+| `present` | integer | The team's units in the battle: each unit lost in it, and each unit the track has within `margin` of the box for at least `presenceFrames` frames between `start` and `end` |
+| `presentMetal` | integer | The metal those units were worth, each its cost times its build progress at its last look in the area, rounded |
+| `presentEnergy` | integer | The energy they were worth, worked out the same way |
+
+A unit's place is looked at every `sampleStep` frames from `start`, and it counts as in the area for `sampleStep` frames at each look that finds it there. A unit that drives through the area in a few seconds is not counted, and a unit that fights from further than `margin` outside the box, such as artillery or aircraft, is not counted either. So a team can have dealt damage in a battle and have `present` 0. A unit lost in the battle always counts, with the team that lost it.
+
+### Battle unit types
+
+One row for each team and unit type in each battle that lost or had a unit of the type, in order of battle, team and type.
+
+| Column | Type | What it is |
+|---|---|---|
+| `battle` | integer | A row of the battles table |
+| `team` | integer | The team |
+| `type` | integer | A row of [unit types](#unit-types) |
+| `lost` | integer | The team's units of the type lost in the battle |
+| `present` | integer | The team's units of the type in the battle, counted as `present` is |
+
+The rows of one battle and team add up to its `lost` and `present` in battle teams.
+
 ## Checks
 
 The writer checks its own work before it writes anything. For each team on the log's `game_over` line, the number of `started` rows must equal the engine's `unitsProduced`, and the number of `lost` and `replaced` rows must equal the engine's `unitsDied`. A unit the `game_over` line lists in `dying` had a `unit_destroyed` line and was not yet counted by the engine, so its row is left out of the second count. A file that fails either count is not written.
@@ -162,15 +242,17 @@ A reader that keeps the analysis log can repeat the count check. Nothing else in
 
 Measured on 6 December 2026 with `cargo run --release -p coilbox-match-stats --example measure`, on copies of the stored analysis, unit definition set and track. "JSON" is the file before gzip and "gzip" is the file as stored and sent.
 
-| Match | Length | Frames | Teams | Unit types | Composition rows | Value samples | Kills rows | Team unit types rows | JSON bytes | gzip bytes |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Beyond All Reason, the track format page's benchmark, `6e52cd6a04243a12ff259e18e463ffda` | 45.83 minutes | 82,496 | 2 | 101 | 3,516 | 2,750 | 856 | 129 | 517,204 | 65,440 |
-| Splinter Faction, `2081096badb8e5a0a4634e7c370c9bb4` | 9.5 minutes | 17,117 | 2 | 27 | 870 | 571 | 218 | 41 | 98,900 | 14,722 |
+| Match | Length | Frames | Teams | Unit types | Composition rows | Value samples | Kills rows | Team unit types rows | Battles | JSON bytes | gzip bytes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Beyond All Reason, the track format page's benchmark, `6e52cd6a04243a12ff259e18e463ffda` | 45.83 minutes | 82,496 | 2 | 101 | 3,516 | 2,750 | 856 | 129 | 21 | 524,114 | 67,421 |
+| Splinter Faction, `2081096badb8e5a0a4634e7c370c9bb4` | 9.5 minutes | 17,117 | 2 | 27 | 870 | 571 | 218 | 41 | 4 | 100,729 | 15,349 |
 
-In version 1, before kills and team unit types, the same matches were 482,556 and 90,355 bytes of JSON, and 54,310 and 11,853 bytes of gzip.
+In version 3, before battles, the same matches were 517,204 and 98,900 bytes of JSON, and 65,440 and 14,722 bytes of gzip. In version 1, before kills and team unit types, they were 482,556 and 90,355 bytes of JSON, and 54,310 and 11,853 bytes of gzip.
+
+Neither track holds feature metal, as both were recorded before recorder version 8, so both files name `battles.wreckMetal` in `missing`. `cargo run --release -p coilbox-match-stats --example battles` prints a match's battles, and checks them against the units killed by another team in the log.
 
 The Splinter Faction row is not the 12.83 minute benchmark the track format page measures. That replay's stored analysis is from logger version 1 and diverged, its track is no longer stored, and the game build it was recorded on, `SplinterFaction $VERSION`, is not installed, so it could not be recorded again. The row is instead the longest Splinter Faction match that had a stored analysis and a track in the profile measured, and its analysis reproduced the match.
 
-The hub takes the file in one request with a limit of 5 MB. The larger file is 65,440 bytes compressed, under 2% of that.
+The hub takes the file in one request with a limit of 5 MB. The larger file is 67,421 bytes compressed, under 2% of that.
 
-Each file took under 0.1 seconds to compute on an Apple silicon Mac: 110 ms for the Beyond All Reason match and 23 ms for the Splinter Faction one, in a release build. Version 1 took 77 ms and 14 ms.
+Each file took under 0.2 seconds to compute on an Apple silicon Mac: 196 ms for the Beyond All Reason match and 34 ms for the Splinter Faction one, in a release build. Finding battles reads the track a second time for the units in each battle's area. Version 3 took 110 ms and 23 ms, and version 1 took 77 ms and 14 ms.

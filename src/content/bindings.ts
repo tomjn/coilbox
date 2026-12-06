@@ -1858,6 +1858,47 @@ export interface MatchStats {
     damageDealt: number[];
     damageTaken: number[];
   };
+  /** What counted as a battle. Added in version 4, present with `battles`. */
+  battleRules?: {
+    damageFrames: number;
+    cell: number;
+    quietFrames: number;
+    minCellDamage: number;
+    minDeaths: number;
+    margin: number;
+    presenceFrames: number;
+    sampleStep: number;
+  };
+  /** Added in version 4. Positions are in elmos. */
+  battles?: {
+    start: number[];
+    end: number[];
+    minX: number[];
+    minZ: number[];
+    maxX: number[];
+    maxZ: number[];
+    /** `null` for a track with no feature metal. */
+    wreckMetal: (number | null)[];
+    teams: {
+      battle: number[];
+      team: number[];
+      lost: number[];
+      lostMetal: number[];
+      lostEnergy: number[];
+      damageDealt: number[];
+      damageTaken: number[];
+      present: number[];
+      presentMetal: number[];
+      presentEnergy: number[];
+    };
+    types: {
+      battle: number[];
+      team: number[];
+      type: number[];
+      lost: number[];
+      present: number[];
+    };
+  };
 }
 
 /** Why a replay has no match stats file. */

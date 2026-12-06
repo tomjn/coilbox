@@ -25,15 +25,17 @@ use flate2::write::GzEncoder;
 use flate2::Compression;
 use serde::{Deserialize, Serialize};
 
+mod battles;
 mod composition;
 mod kills;
 mod value;
 
+pub use battles::RULES as BATTLE_RULES;
 pub use composition::why;
 
 /// The version of the file's format. Raised whenever a part is added or a
 /// part's meaning changes, so a reader can tell a file made before the change.
-pub const STATS_VERSION: u32 = 3;
+pub const STATS_VERSION: u32 = 4;
 
 /// Frames between two samples of [`Value`].
 pub const VALUE_STEP: u32 = 30;
@@ -81,6 +83,89 @@ pub struct MatchStats {
     /// Added in version 2.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub team_unit_types: Option<TeamUnitTypes>,
+    /// The rules [`MatchStats::battles`] was found with. Added in version 4,
+    /// and present whenever `battles` is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub battle_rules: Option<BattleRules>,
+    /// Added in version 4.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub battles: Option<Battles>,
+}
+
+/// What counted as a battle. Distances are in elmos.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BattleRules {
+    /// Frames in one of the log's damage stretches, which time is cut into.
+    pub damage_frames: u32,
+    /// The side of the square cells the map is cut into.
+    pub cell: u32,
+    /// Two active cells that touch are in one battle when their stretches
+    /// start at most this many frames apart, so a battle ends once its area
+    /// has had no activity for this long.
+    pub quiet_frames: u32,
+    /// The damage in one cell in one stretch that makes it active. A kill by
+    /// another team makes it active whatever the damage.
+    pub min_cell_damage: f64,
+    /// The kills a group of active cells needs to be a battle.
+    pub min_deaths: u32,
+    /// How far outside a battle's box a unit still counts as in its area.
+    pub margin: u32,
+    /// How long a unit has to be in the area to count as one its team had
+    /// there.
+    pub presence_frames: u32,
+    /// Frames between two looks at where the units are.
+    pub sample_step: u32,
+}
+
+/// The battles of the match, in order of their start, as columns. A battle is
+/// found elsewhere in the part by its row here.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Battles {
+    pub start: Vec<i32>,
+    pub end: Vec<i32>,
+    /// The box the battle's damage and kills fell in, in elmos.
+    pub min_x: Vec<i32>,
+    pub min_z: Vec<i32>,
+    pub max_x: Vec<i32>,
+    pub max_z: Vec<i32>,
+    /// The metal of the wrecks made in the area during the battle that were
+    /// still there at its end. `null` for a track with no feature metal.
+    pub wreck_metal: Vec<Option<i64>>,
+    pub teams: BattleTeams,
+    pub types: BattleTypes,
+}
+
+/// Each team in each battle.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BattleTeams {
+    /// A row of [`Battles`].
+    pub battle: Vec<u32>,
+    pub team: Vec<i32>,
+    pub lost: Vec<u32>,
+    pub lost_metal: Vec<i64>,
+    pub lost_energy: Vec<i64>,
+    pub damage_dealt: Vec<i64>,
+    pub damage_taken: Vec<i64>,
+    pub present: Vec<u32>,
+    pub present_metal: Vec<i64>,
+    pub present_energy: Vec<i64>,
+}
+
+/// Each unit type each team lost or had in each battle.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BattleTypes {
+    /// A row of [`Battles`].
+    pub battle: Vec<u32>,
+    pub team: Vec<i32>,
+    /// An index into [`UnitTypes`].
+    #[serde(rename = "type")]
+    pub unit_type: Vec<u32>,
+    pub lost: Vec<u32>,
+    pub present: Vec<u32>,
 }
 
 /// Every unit type a unit of the match was made from, as columns. A unit type
@@ -401,6 +486,32 @@ fn compute_with<R: Read + Seek>(
     let progress = kills::progress(track, &composed.deaths)?;
     let kills = kills::kills(&composed.deaths, &progress, &composed.types);
     let team_unit_types = kills::team_unit_types(&composed.composition, &kills, &composed.damage);
+    let mut missing = Vec::new();
+    let (battle_rules, battles) =
+        match battles::find(log, &composed.deaths, &BATTLE_RULES, last_frame) {
+            Some(found) => {
+                let (battles, wreck_metal) = battles::measure(
+                    track,
+                    &found,
+                    &composed.deaths,
+                    &kills,
+                    &composed.types,
+                    &BATTLE_RULES,
+                )?;
+                if !wreck_metal {
+                    missing.push("battles.wreckMetal".to_string());
+                }
+                let rules = BattleRules {
+                    damage_frames: log.header().map_or(0, |h| h.damage_frames as u32),
+                    ..BATTLE_RULES
+                };
+                (Some(rules), Some(battles))
+            }
+            None => {
+                missing.push("battles".to_string());
+                (None, None)
+            }
+        };
 
     Ok(MatchStats {
         stats_version: STATS_VERSION,
@@ -410,12 +521,14 @@ fn compute_with<R: Read + Seek>(
         frames_per_second: header.frames_per_second.into(),
         first_frame,
         last_frame,
-        missing: vec![],
+        missing,
         unit_types: Some(composed.types),
         composition: Some(composed.composition),
         value: Some(value),
         kills: Some(kills),
         team_unit_types: Some(team_unit_types),
+        battle_rules,
+        battles,
     })
 }
 
