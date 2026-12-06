@@ -37,8 +37,8 @@ use crate::demofile::{
 };
 use crate::lua_msg::{LuaDecoder, LuaMsg, DECODERS};
 use crate::model::{
-    ChatDest, CommandOrigin, DemoStream, LeaveReason, LuaMessageCounts, Order, StreamEvent,
-    StreamEventKind, StreamStop, TeamAction, TeamStartPosition, PREGAME_FRAME,
+    ChatDest, CommandOrigin, DemoStream, LeaveReason, LuaMessageCounts, MapDrawing, Order,
+    StreamEvent, StreamEventKind, StreamStop, TeamAction, TeamStartPosition, PREGAME_FRAME,
 };
 
 /// `DemoStreamChunkHeader`: `f32 modGameTime`, `u32 length`.
@@ -55,6 +55,7 @@ const NETMSG_PAUSE: u8 = 13;
 const NETMSG_AICOMMAND: u8 = 14;
 const NETMSG_AICOMMANDS: u8 = 15;
 const NETMSG_GAMEOVER: u8 = 30;
+const NETMSG_MAPDRAW: u8 = 32;
 const NETMSG_SYSTEMMSG: u8 = 35;
 const NETMSG_STARTPOS: u8 = 36;
 const NETMSG_PLAYERLEFT: u8 = 39;
@@ -65,6 +66,11 @@ const NETMSG_AICOMMAND_TRACKED: u8 = 76;
 
 /// `PLAYER_RDYSTATE_FAILED` in `rts/Game/Players/Player.h`.
 const RDYSTATE_FAILED: u8 = 3;
+
+// The `MapDrawAction` sub actions of `NETMSG_MAPDRAW`.
+const MAPDRAW_POINT: u8 = 0;
+const MAPDRAW_ERASE: u8 = 1;
+const MAPDRAW_LINE: u8 = 2;
 
 // The `TEAMMSG_*` sub actions of `NETMSG_TEAM`.
 const TEAMMSG_GIVEAWAY: u8 = 1;
@@ -355,6 +361,7 @@ fn decoder(id: u8) -> Option<Decode> {
         NETMSG_AICOMMAND | NETMSG_AICOMMAND_TRACKED => unit_command,
         NETMSG_AICOMMANDS => unit_commands,
         NETMSG_GAMEOVER => game_over,
+        NETMSG_MAPDRAW => map_draw,
         NETMSG_SYSTEMMSG => system_message,
         NETMSG_STARTPOS => start_pos,
         NETMSG_PAUSE => pause,
@@ -657,6 +664,44 @@ fn game_over(payload: &[u8]) -> Option<StreamEventKind> {
     })
 }
 
+/// `SendMapDrawPoint`, `SendMapDrawLine` and `SendMapErase`: `u8 size,
+/// u8 player, u8 action`, then by action:
+///
+/// ```text
+/// point   u32 x, u32 z, u8 fromLua, string label
+/// line    u32 x1, u32 z1, u32 x2, u32 z2, u8 fromLua
+/// erase   u32 x, u32 z
+/// ```
+///
+/// Checked against BAR replay `978e086b2b9160e9f8290685b1942b16.sdfz` and a
+/// local Valles Marineris replay, where every one decoded.
+fn map_draw(payload: &[u8]) -> Option<StreamEventKind> {
+    let mut r = Reader::sized8(payload)?;
+    let player = r.u8()?;
+    let drawing = match r.u8()? {
+        MAPDRAW_POINT => MapDrawing::Point {
+            x: r.u32()?,
+            z: r.u32()?,
+            from_lua: r.u8()? != 0,
+            label: r.cstr()?,
+        },
+        MAPDRAW_LINE => MapDrawing::Line {
+            x1: r.u32()?,
+            z1: r.u32()?,
+            x2: r.u32()?,
+            z2: r.u32()?,
+            from_lua: r.u8()? != 0,
+        },
+        MAPDRAW_ERASE => MapDrawing::Erase {
+            x: r.u32()?,
+            z: r.u32()?,
+        },
+        _ => return None,
+    };
+    r.done()
+        .then_some(StreamEventKind::MapDraw { player, drawing })
+}
+
 /// `SendStartPos`: `u8 player, u8 team, u8 ready, f32 x, f32 y, f32 z`, with no
 /// size field.
 fn start_pos(payload: &[u8]) -> Option<StreamEventKind> {
@@ -938,6 +983,32 @@ pub mod fixture {
             let mut b = vec![player];
             b.extend_from_slice(winning_ally_teams);
             self.sized8(NETMSG_GAMEOVER, &b)
+        }
+
+        pub fn map_point(self, player: u8, x: u32, z: u32, from_lua: u8, label: &str) -> Self {
+            let mut b = vec![player, MAPDRAW_POINT];
+            b.extend_from_slice(&x.to_le_bytes());
+            b.extend_from_slice(&z.to_le_bytes());
+            b.push(from_lua);
+            b.extend_from_slice(label.as_bytes());
+            b.push(0);
+            self.sized8(NETMSG_MAPDRAW, &b)
+        }
+
+        pub fn map_line(self, player: u8, ends: [u32; 4], from_lua: u8) -> Self {
+            let mut b = vec![player, MAPDRAW_LINE];
+            for v in ends {
+                b.extend_from_slice(&v.to_le_bytes());
+            }
+            b.push(from_lua);
+            self.sized8(NETMSG_MAPDRAW, &b)
+        }
+
+        pub fn map_erase(self, player: u8, x: u32, z: u32) -> Self {
+            let mut b = vec![player, MAPDRAW_ERASE];
+            b.extend_from_slice(&x.to_le_bytes());
+            b.extend_from_slice(&z.to_le_bytes());
+            self.sized8(NETMSG_MAPDRAW, &b)
         }
 
         pub fn start_pos(self, player: u8, team: u8, ready: u8, pos: [f32; 3]) -> Self {
@@ -1610,6 +1681,125 @@ mod tests {
             serde_json::json!({
                 "type": "newPlayer", "player": 6, "spectator": true, "team": 7, "name": "n"
             })
+        );
+    }
+
+    #[test]
+    fn a_point_a_line_and_an_erase_are_read_with_their_positions() {
+        let s = walked(
+            Packets::default()
+                .map_point(3, 1200, 3400, 0, "NUKE")
+                .map_point(3, 0, 0, 1, "")
+                .map_line(4, [10, 20, 70_000, 40], 0)
+                .map_erase(3, 1210, 3390),
+        );
+        let draw = |player, drawing| StreamEventKind::MapDraw { player, drawing };
+        assert_eq!(
+            kinds(&s),
+            vec![
+                draw(
+                    3,
+                    MapDrawing::Point {
+                        x: 1200,
+                        z: 3400,
+                        label: "NUKE".into(),
+                        from_lua: false,
+                    }
+                ),
+                draw(
+                    3,
+                    MapDrawing::Point {
+                        x: 0,
+                        z: 0,
+                        label: String::new(),
+                        from_lua: true,
+                    }
+                ),
+                draw(
+                    4,
+                    MapDrawing::Line {
+                        x1: 10,
+                        z1: 20,
+                        x2: 70_000,
+                        z2: 40,
+                        from_lua: false,
+                    }
+                ),
+                draw(3, MapDrawing::Erase { x: 1210, z: 3390 }),
+            ]
+        );
+        assert_eq!(s.undecoded, 0);
+        assert_eq!(
+            serde_json::to_value(&s.events[2].kind).unwrap(),
+            serde_json::json!({
+                "type": "mapDraw", "player": 4,
+                "drawing": {
+                    "kind": "line", "x1": 10, "z1": 20, "x2": 70_000, "z2": 40,
+                    "fromLua": false
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn a_drawing_that_does_not_fit_its_action_is_undecoded() {
+        let s = walk(
+            &Packets::default()
+                // An erase with a line's length.
+                .raw(&[
+                    NETMSG_MAPDRAW,
+                    20,
+                    3,
+                    MAPDRAW_ERASE,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                ])
+                // An action the engine does not define.
+                .raw(&[NETMSG_MAPDRAW, 12, 3, 9, 0, 0, 0, 0, 0, 0, 0, 0])
+                // A point whose label has no terminator.
+                .raw(&[
+                    NETMSG_MAPDRAW,
+                    13,
+                    3,
+                    MAPDRAW_POINT,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    b'x',
+                ])
+                .map_erase(3, 1, 2)
+                .bytes(),
+            Until::TheEnd,
+        );
+        assert_eq!(s.undecoded, 3);
+        assert_eq!(
+            kinds(&s),
+            vec![StreamEventKind::MapDraw {
+                player: 3,
+                drawing: MapDrawing::Erase { x: 1, z: 2 },
+            }]
         );
     }
 

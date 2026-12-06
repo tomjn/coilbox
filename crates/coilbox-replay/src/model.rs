@@ -722,6 +722,45 @@ pub enum StreamEventKind {
     /// the pick depends on when it was sent.
     #[serde(rename_all = "camelCase")]
     FactionPick { player: u8, picked: PickedFaction },
+    /// `NETMSG_MAPDRAW`. `player` drew on the map, or erased the drawings near
+    /// a spot.
+    #[serde(rename_all = "camelCase")]
+    MapDraw { player: u8, drawing: MapDrawing },
+}
+
+/// What a `NETMSG_MAPDRAW` drew, from the engine's `MAPDRAW_*` actions.
+///
+/// Positions are world coordinates in elmos, as whole numbers. The packet has
+/// no height, because the engine puts every drawing on the ground.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum MapDrawing {
+    /// `MAPDRAW_POINT`. A marker, with a label that is empty when the player
+    /// typed none.
+    #[serde(rename_all = "camelCase")]
+    Point {
+        x: u32,
+        z: u32,
+        label: String,
+        /// Sent by a Lua widget. The engine shows these only when the game
+        /// allows Lua map drawing.
+        from_lua: bool,
+    },
+    /// `MAPDRAW_LINE`. A line from (`x1`, `z1`) to (`x2`, `z2`).
+    #[serde(rename_all = "camelCase")]
+    Line {
+        x1: u32,
+        z1: u32,
+        x2: u32,
+        z2: u32,
+        /// As for a point.
+        from_lua: bool,
+    },
+    /// `MAPDRAW_ERASE`. The engine's `CInMapDrawModel::EraseNear` removes the
+    /// points, and the lines by their first end, close to this spot. The
+    /// packet carries only the spot.
+    #[serde(rename_all = "camelCase")]
+    Erase { x: u32, z: u32 },
 }
 
 /// How a game's Lua message names the faction picked.

@@ -3154,6 +3154,7 @@ mod tests {
                         StreamEventKind::NewPlayer { .. } => "newPlayer",
                         StreamEventKind::MatchAwards { .. } => "matchAwards",
                         StreamEventKind::FactionPick { .. } => "factionPick",
+                        StreamEventKind::MapDraw { .. } => "mapDraw",
                     })
                     .or_default() += 1;
             }
