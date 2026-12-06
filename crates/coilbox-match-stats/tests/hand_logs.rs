@@ -428,7 +428,8 @@ fn the_file_reads_back_as_it_was_written() {
             .unwrap(),
     )
     .unwrap();
-    assert_eq!(json["statsVersion"], 2);
+    assert_eq!(json["statsVersion"], 3);
+    assert_eq!(json["unitTypes"]["mobile"], serde_json::json!([true]));
     assert_eq!(json["kills"]["killerTeam"], serde_json::json!([1]));
     assert_eq!(
         json["teamUnitTypes"]["killedMetal"],

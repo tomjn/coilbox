@@ -33,7 +33,7 @@ pub use composition::why;
 
 /// The version of the file's format. Raised whenever a part is added or a
 /// part's meaning changes, so a reader can tell a file made before the change.
-pub const STATS_VERSION: u32 = 2;
+pub const STATS_VERSION: u32 = 3;
 
 /// Frames between two samples of [`Value`].
 pub const VALUE_STEP: u32 = 30;
@@ -96,6 +96,10 @@ pub struct UnitTypes {
     pub energy: Vec<Option<f64>>,
     /// The map icon type. `null` when the definition gave none.
     pub icon: Vec<Option<String>>,
+    /// Whether the definition can move. False for a building. Added in
+    /// version 3, so `None` in an older file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mobile: Option<Vec<bool>>,
 }
 
 /// Each change to a team's count of one unit type, in frame order, as

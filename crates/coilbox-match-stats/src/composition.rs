@@ -88,6 +88,10 @@ impl Types<'_> {
         self.columns.metal.push(unit.metal_cost);
         self.columns.energy.push(unit.energy_cost);
         self.columns.icon.push(unit.icon_type.clone());
+        self.columns
+            .mobile
+            .get_or_insert_default()
+            .push(unit.mobile);
         self.index.insert(def, index);
         Ok(index)
     }
@@ -131,7 +135,10 @@ pub(crate) fn compose(log: &EventLog, defs: &[UnitDef]) -> Result<Composed, Stat
     let mut types = Types {
         defs,
         index: HashMap::new(),
-        columns: UnitTypes::default(),
+        columns: UnitTypes {
+            mobile: Some(Vec::new()),
+            ..UnitTypes::default()
+        },
     };
     let mut out = Composition::default();
     let mut living: HashMap<i32, Living> = HashMap::new();
@@ -319,5 +326,40 @@ pub(crate) fn check(over: &LoggedGameOver, tally: &Tally) -> Result<(), StatsErr
         Ok(())
     } else {
         Err(StatsError::CountsDiffer(differences))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use coilbox_unit_class::UnitClass;
+
+    #[test]
+    fn a_building_and_a_unit_that_moves_of_one_class_differ_in_mobile() {
+        let defs = [
+            UnitDef {
+                name: "nanotower".into(),
+                builder: true,
+                ..Default::default()
+            },
+            UnitDef {
+                name: "conbot".into(),
+                builder: true,
+                builds: true,
+                mobile: true,
+                ..Default::default()
+            },
+        ];
+        let mut types = Types {
+            defs: &defs,
+            index: HashMap::new(),
+            columns: UnitTypes {
+                mobile: Some(Vec::new()),
+                ..UnitTypes::default()
+            },
+        };
+        assert_eq!((types.of(1).unwrap(), types.of(2).unwrap()), (0, 1));
+        assert_eq!(types.columns.class, vec![UnitClass::Builder; 2]);
+        assert_eq!(types.columns.mobile, Some(vec![false, true]));
     }
 }
