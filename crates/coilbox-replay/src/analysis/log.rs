@@ -226,14 +226,18 @@ impl UnitTypeDamageLine {
     /// The pairs, in the order the line has them. A list whose length is not a
     /// multiple of six loses its last, partial entry.
     pub fn entries(&self) -> impl Iterator<Item = UnitTypeDamage> + '_ {
-        self.pairs.chunks_exact(6).map(|p| UnitTypeDamage {
-            team: p[0] as i32,
-            def: p[1] as i32,
-            target_team: p[2] as i32,
-            target_def: p[3] as i32,
-            damage: p[4],
-            kills: p[5] as u32,
-        })
+        self.pairs
+            .as_chunks::<6>()
+            .0
+            .iter()
+            .map(|p| UnitTypeDamage {
+                team: p[0] as i32,
+                def: p[1] as i32,
+                target_team: p[2] as i32,
+                target_def: p[3] as i32,
+                damage: p[4],
+                kills: p[5] as u32,
+            })
     }
 }
 

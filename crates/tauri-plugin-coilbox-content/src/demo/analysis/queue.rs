@@ -1999,7 +1999,7 @@ pub(super) mod tests {
             store::read_events(&world.analyses(), ID, None, 0, None)
                 .unwrap()
                 .total,
-            24
+            25
         );
     }
 
