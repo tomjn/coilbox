@@ -135,11 +135,11 @@ end
 do
 	local engine = newEngine(with({ request = { lastFrame = 4321 } }))
 	same("the file starts with its magic", engine.bytes:sub(1, 4), "CBRD")
-	same("then its version, as a 32 bit word", engine.bytes:sub(5, 8), "\2\0\0\0")
+	same("then its version, as a 32 bit word", engine.bytes:sub(5, 8), "\3\0\0\0")
 	local read = engine.read()
 	same("the header is the first block", read.blocks[1].kind, dump.BLOCK_HEADER)
 	local header = read.blocks[1].json
-	same("the header gives the format", header.format, 2)
+	same("the header gives the format", header.format, 3)
 	same("the header gives the engine", header.engine, "2026.01.0 test")
 	same("the header gives the game", header.game .. " " .. header.gameVersion, "Test Game 1.0")
 	same("the header gives the map", header.map .. " " .. header.mapSizeX .. " " .. header.mapSizeZ, "Test Map 64 32")
@@ -686,14 +686,16 @@ do
 	engine.step() -- frame 0
 	local rows = engine.rows(0, dump.FEATURES_CREATED)
 	same("a feature that was there before the gadget loaded is in the first block", #rows, 1)
-	check("a feature has its definition, team, place, front and up",
-		rowIs(rows[1], { tree, 1, -1, 10, 1, 20, 1, 0, 0, 0, 0.6, 0.8 }), show(rows[1]))
+	check("a feature has its definition, team, place, front, up and metal",
+		rowIs(rows[1], { tree, 1, -1, 10, 1, 20, 1, 0, 0, 0, 0.6, 0.8, 0 }), show(rows[1]))
 
-	local wreck = engine.feature(2, 1, 30, 2, 40)
+	local wreck = engine.feature(2, 1, 30, 2, 40, false, 152.5)
 	engine.step() -- frame 1
 	rows = engine.rows(1, dump.FEATURES_CREATED)
 	check("a feature that appears is written with its team", #rows == 1 and rows[1][1] == wreck and rows[1][3] == 1,
 		show(rows[1]))
+	same("a wreck is written with the metal it holds", rows[1][13], 152.5)
+	engine.features[wreck].metal = 20
 	engine.runTo(4)
 	same("a feature is written once", #engine.rows(3, dump.FEATURES_CREATED), 0)
 

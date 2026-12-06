@@ -111,6 +111,10 @@ const KNOWN_UNITS_STOCKPILED: usize = 1;
 /// track's lowest is half or a little above.
 const KNOWN_SHIELD_LOWEST: f64 = 0.5;
 const KNOWN_STOCKPILE_MOST: u16 = 1;
+/// The features made during the match that hold metal: the wreck of the unit
+/// the fixture destroys (issue #5633). Every other feature is on the map from
+/// the start.
+const KNOWN_WRECKS_WITH_METAL: usize = 1;
 
 /// Records a scripted Splinter Faction match with the real rewind recorder
 /// and checks the dump, the track thinned from it, and the same replay put
@@ -126,7 +130,8 @@ const KNOWN_STOCKPILE_MOST: u16 = 1;
 ///    track and reads the track back, against the values above.
 /// 4. Checks the moving unit's position in the track against the engine's own
 ///    report, and the cloaked, stunned and carried unit (issue #5627), the
-///    shield and the stockpile (issue #5676).
+///    shield and the stockpile (issue #5676), and that the destroyed unit's
+///    wreck holds metal (issue #5633).
 /// 5. Checks one unit type's cost and range in the track, and that the match
 ///    stats file from the track's unit types is the one from the log's
 ///    `unit_def` lines (issue #5634).
@@ -320,12 +325,30 @@ fn the_rewind_recorder_records_its_fixture_match() {
                     report.worst_error(),
                     options.tolerance
                 );
+                let features = reader.features().unwrap();
+                let feature_defs = reader.info().unwrap().feature_defs;
+                // Bit 0 of a feature's flags: it was there before the first frame.
+                let wrecks: Vec<_> = features
+                    .iter()
+                    .filter(|f| f.flags & 1 == 0 && f.metal.is_some_and(|m| m > 0))
+                    .collect();
+                for f in &wrecks {
+                    eprintln!(
+                        "  wreck {} from frame {}: {} metal",
+                        feature_defs
+                            .get(usize::from(f.feature_def))
+                            .map_or("?", String::as_str),
+                        f.first_frame,
+                        f.metal.unwrap_or_default()
+                    );
+                }
                 claims(&[
                     claim("units in the track", serials.len(), KNOWN_UNITS),
+                    claim("features in the track", features.len(), KNOWN_FEATURES),
                     claim(
-                        "features in the track",
-                        reader.features().unwrap().len(),
-                        KNOWN_FEATURES,
+                        "features made in the match that hold metal",
+                        wrecks.len(),
+                        KNOWN_WRECKS_WITH_METAL,
                     ),
                     claim(
                         "last frame of the track",

@@ -232,6 +232,29 @@ fn the_info_and_features_round_trip() {
 }
 
 #[test]
+fn each_feature_keeps_its_metal() {
+    let track = random_track(9, 3, 40, 4);
+    let metal: Vec<_> = open(&track)
+        .features()
+        .unwrap()
+        .iter()
+        .map(|f| f.metal)
+        .collect();
+    assert_eq!(metal, [Some(0), Some(25), Some(50), Some(75), Some(100)]);
+}
+
+#[test]
+fn a_track_written_with_no_metal_reads_as_having_none() {
+    let mut track = random_track(9, 3, 40, 4);
+    for f in &mut track.features {
+        f.metal = None;
+    }
+    let features = open(&track).features().unwrap();
+    assert_eq!(features.len(), 5);
+    assert!(features.iter().all(|f| f.metal.is_none()));
+}
+
+#[test]
 fn each_unit_definition_keeps_its_footprint() {
     let track = random_track(9, 3, 40, 4);
     let info = open(&track).info().unwrap();

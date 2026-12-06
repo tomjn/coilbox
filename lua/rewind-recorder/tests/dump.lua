@@ -10,7 +10,7 @@ local ffi = require("ffi")
 local M = {}
 
 M.MAGIC = "CBRD"
-M.VERSION = 2
+M.VERSION = 3
 
 M.BLOCK_HEADER = 1
 M.BLOCK_PIECES = 2
@@ -44,7 +44,7 @@ M.ROW = {
 	[M.WEAPON_TARGETS] = 6,
 	[M.BUILDER_WORK] = 8,
 	[M.PIECE_POSES] = 14,
-	[M.FEATURES_CREATED] = 12,
+	[M.FEATURES_CREATED] = 13,
 	[M.FEATURES_DESTROYED] = 1,
 	[M.PROJECTILES] = 10,
 	[M.TERRAIN] = 4,

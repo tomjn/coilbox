@@ -292,6 +292,10 @@ pub struct Feature {
     pub last_frame: u32,
     pub position: [i32; 3],
     pub rotation: Rotation,
+    /// The whole metal it held when the recorder first saw it, rounded. For a
+    /// wreck that is its worth before any reclaim. A track from a recorder
+    /// before version 8 has none.
+    pub metal: Option<u32>,
 }
 
 impl Feature {

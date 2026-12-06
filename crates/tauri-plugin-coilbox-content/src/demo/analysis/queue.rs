@@ -1677,11 +1677,11 @@ pub(super) mod tests {
     /// each of 301 frames and the end.
     fn fixture_dump() -> Vec<u8> {
         let mut out = b"CBRD".to_vec();
-        out.extend(2u32.to_le_bytes());
+        out.extend(3u32.to_le_bytes());
         block(
             &mut out,
             1,
-            br#"{"format":2,"engine":"2026.01.0 test","game":"Coilbox replay analysis","gameVersion":"1","map":"Some Map","mapSizeX":4096,"mapSizeZ":4096,"squareSize":8,"gameSpeed":30,"maxUnits":32000,"unitFrames":3,"lastFrame":300,"terrain":true,"teams":[{"team":0,"allyTeam":0,"side":"arm","leader":"Ada","color":[10,20,30]}],"unitDefs":["tank"],"unitRadii":[10],"unitFootprints":[[4,4]],"unitTypes":[{"metalCost":100}],"featureDefs":["tree"],"weaponDefs":["nothing"]}"#,
+            br#"{"format":3,"engine":"2026.01.0 test","game":"Coilbox replay analysis","gameVersion":"1","map":"Some Map","mapSizeX":4096,"mapSizeZ":4096,"squareSize":8,"gameSpeed":30,"maxUnits":32000,"unitFrames":3,"lastFrame":300,"terrain":true,"teams":[{"team":0,"allyTeam":0,"side":"arm","leader":"Ada","color":[10,20,30]}],"unitDefs":["tank"],"unitRadii":[10],"unitFootprints":[[4,4]],"unitTypes":[{"metalCost":100}],"featureDefs":["tree"],"weaponDefs":["nothing"]}"#,
         );
         block(
             &mut out,

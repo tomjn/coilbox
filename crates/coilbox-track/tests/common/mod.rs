@@ -200,6 +200,7 @@ pub fn random_track(seed: u64, windows: u32, window_length: u32, units: usize) -
             last_frame: last,
             position: [i as i32 * 800, 100, 400],
             rotation: random_rotation(&mut rng, &q),
+            metal: Some(i as u32 * 25),
         });
     }
 

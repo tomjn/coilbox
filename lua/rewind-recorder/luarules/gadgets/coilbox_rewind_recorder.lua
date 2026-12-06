@@ -25,7 +25,7 @@
 -- before a block is written.
 
 -- Raised when a reader of an older dump would misread a newer one.
-local FORMAT_VERSION = 2
+local FORMAT_VERSION = 3
 
 -- Where coilbox puts the request, inside the generated game. A game without
 -- it did not ask for a recording.
@@ -172,6 +172,7 @@ local GetFeatureDefID = Spring.GetFeatureDefID
 local GetFeatureTeam = Spring.GetFeatureTeam
 local GetFeaturePosition = Spring.GetFeaturePosition
 local GetFeatureDirection = Spring.GetFeatureDirection
+local GetFeatureResources = Spring.GetFeatureResources
 local GetProjectilePosition = Spring.GetProjectilePosition
 local GetProjectileVelocity = Spring.GetProjectileVelocity
 local GetProjectileDefID = Spring.GetProjectileDefID
@@ -790,12 +791,16 @@ local function rememberFeature(featureID, frame)
 	features[featureID] = frame
 	knownFeatureCount = knownFeatureCount + 1
 	knownFeatures[knownFeatureCount] = featureID
-	local slot = featuresCreatedCount * 12
+	-- The metal it holds when first seen. A reclaim lowers it later, and that
+	-- fall is not recorded.
+	local metal = GetFeatureResources(featureID) or 0
+	local slot = featuresCreatedCount * 13
 	local into = featuresCreated
 	into[slot + 1], into[slot + 2], into[slot + 3] = featureID, def, GetFeatureTeam(featureID) or -1
 	into[slot + 4], into[slot + 5], into[slot + 6] = x, y, z
 	into[slot + 7], into[slot + 8], into[slot + 9] = fx, fy, fz
 	into[slot + 10], into[slot + 11], into[slot + 12] = ux, uy, uz
+	into[slot + 13] = metal
 	featuresCreatedCount = featuresCreatedCount + 1
 end
 
@@ -1111,7 +1116,7 @@ local function writeFrame(frame, last)
 	end
 	section(UNITS_DESTROYED, destroyed, destroyedCount * 16)
 	section(UNITS_GIVEN, given, givenCount * 2)
-	section(FEATURES_CREATED, featuresCreated, featuresCreatedCount * 12)
+	section(FEATURES_CREATED, featuresCreated, featuresCreatedCount * 13)
 	section(FEATURES_DESTROYED, featuresDestroyed, featuresDestroyedCount)
 	destroyedCount, givenCount, featuresCreatedCount, featuresDestroyedCount = 0, 0, 0, 0
 	sampleProjectiles()

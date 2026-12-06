@@ -7,7 +7,8 @@
 //! of section, and its end block. The frames are not consecutive, so it reads
 //! as a dump but is not a match. It was recorded at dump version 1, and each
 //! of its poses was given a shield charge and a stockpile of 0 to make it
-//! version 2.
+//! version 2. Each feature it creates was then given a metal of 0 to make it
+//! version 3.
 
 mod common;
 
@@ -134,11 +135,12 @@ fn spec(f: &Frame) -> FrameSpec {
             .features_created
             .iter()
             .map(|r| {
-                let mut row = [0.0; 12];
+                let mut row = [0.0; 13];
                 row[0..3].copy_from_slice(&[r.feature as f32, r.def as f32, r.team as f32]);
                 row[3..6].copy_from_slice(&r.position);
                 row[6..9].copy_from_slice(&r.front);
                 row[9..12].copy_from_slice(&r.up);
+                row[12] = r.metal;
                 row
             })
             .collect(),
@@ -458,6 +460,7 @@ fn a_section_that_runs_past_its_frame_is_an_error() {
 fn a_file_that_is_not_a_dump_is_refused() {
     assert!(DumpReader::open(&b"CBTK\x01\0\0\0"[..]).is_err());
     assert!(DumpReader::open(&b"CBRD\x01\0\0\0"[..]).is_err());
-    assert!(DumpReader::open(&b"CBRD\x03\0\0\0"[..]).is_err());
+    assert!(DumpReader::open(&b"CBRD\x02\0\0\0"[..]).is_err());
+    assert!(DumpReader::open(&b"CBRD\x04\0\0\0"[..]).is_err());
     assert!(DumpReader::open(&b"CB"[..]).is_err());
 }

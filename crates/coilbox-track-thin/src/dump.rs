@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use std::io::Read;
 
 pub const MAGIC: [u8; 4] = *b"CBRD";
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 const BLOCK_HEADER: u32 = 1;
 const BLOCK_PIECES: u32 = 2;
@@ -228,6 +228,8 @@ pub struct FeatureCreated {
     pub position: [f32; 3],
     pub front: [f32; 3],
     pub up: [f32; 3],
+    /// The metal it held when the recorder first saw it.
+    pub metal: f32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -503,7 +505,7 @@ impl Frame {
                     }
                 }
                 9 => {
-                    for r in rows(v, 12, code, frame)? {
+                    for r in rows(v, 13, code, frame)? {
                         out.features_created.push(FeatureCreated {
                             feature: id(r[0], "a feature id", frame)?,
                             def: id(r[1], "a feature definition", frame)?,
@@ -511,6 +513,7 @@ impl Frame {
                             position: three(&r[3..6]),
                             front: three(&r[6..9]),
                             up: three(&r[9..12]),
+                            metal: r[12],
                         });
                     }
                 }
