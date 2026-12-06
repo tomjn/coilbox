@@ -1454,6 +1454,7 @@ Every key is optional except `shortname` in an adapter that coilbox ships. A key
 | `features` | list of names | feature definitions the player never creates |
 | `teamParams` | list of names | team rules parameters that are the recording's to set, see [Rules parameters](#rules-parameters) |
 | `gameParams` | list of names | the same for game rules parameters |
+| `unitParams` | list of names | unit rules parameters for the recorder to keep (issue #5628). The player checks the list and sets none of them |
 | `matchTimeWidgets` | list of file names | widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`. See [The match's time](#the-matchs-time) |
 | `unitPool` | true or false | whether a seek parks the units it removes and uses them again, off without it. See [The unit pool](#the-unit-pool) |
 | `hooks` | table of functions | see [Hooks](#hooks) |
