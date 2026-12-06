@@ -1,12 +1,89 @@
 // @vitest-environment happy-dom
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
-import { MatchClockProvider, useMatchClock } from "./useMatchClock";
-import { secondFrame, useStatsFrame } from "./useMatchStatsFile";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { MatchStats, ReplayAnalysisQueue } from "./bindings";
+
+/** The file the next stats call answers with, told apart by `version`. */
+let FILE = "first";
+const statsRead = vi.fn();
+let queueListener: ((event: { payload: ReplayAnalysisQueue }) => void) | null =
+  null;
+const QUEUE: ReplayAnalysisQueue = {
+  running: null,
+  queued: [],
+  waitingForGame: false,
+  failures: [],
+  stored: 1,
+  tracks: 1,
+};
+
+vi.mock("./bindings", async (original) => ({
+  ...(await original<typeof import("./bindings")>()),
+  contentReplayMatchStats: async (args: { gameId: string }) => {
+    statsRead(args);
+    return {
+      stats: { version: FILE } as unknown as MatchStats,
+      unavailable: null,
+    };
+  },
+  contentAnalysisQueue: async () => ({ queue: QUEUE }),
+  contentReplayAnalyses: async () => ({ analyses: [] }),
+  contentReplayTracks: async () => ({
+    tracks: [],
+    totalBytes: 0,
+    defaultBudgetBytes: null,
+    recordingCosts: [],
+  }),
+}));
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: async (
+    _event: string,
+    cb: (event: { payload: ReplayAnalysisQueue }) => void,
+  ) => {
+    queueListener = cb;
+    return () => {};
+  },
+}));
+
+const { MatchClockProvider, useMatchClock } = await import("./useMatchClock");
+const { secondFrame, useMatchStatsFile, useStatsFrame } = await import(
+  "./useMatchStatsFile"
+);
+const { useAnalysisQueue } = await import("./replayAnalysis");
 
 afterEach(cleanup);
+
+describe("useMatchStatsFile", () => {
+  const version = (stats: MatchStats | null) =>
+    (stats as unknown as { version: string } | null)?.version;
+
+  it("reads the new file in every mounted reader once a run finishes (#5710)", async () => {
+    const { result } = renderHook(() => {
+      useAnalysisQueue();
+      return {
+        a: useMatchStatsFile("game"),
+        b: useMatchStatsFile("game"),
+      };
+    });
+    await waitFor(() => expect(version(result.current.b.stats)).toBe("first"));
+    expect(version(result.current.a.stats)).toBe("first");
+    // The two readers share one read.
+    expect(statsRead).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(queueListener).not.toBeNull());
+
+    // The run stores its analysis and its track, and the next call makes a
+    // newer file.
+    FILE = "second";
+    act(() => queueListener?.({ payload: { ...QUEUE, stored: 2, tracks: 2 } }));
+    await waitFor(() => {
+      expect(version(result.current.a.stats)).toBe("second");
+      expect(version(result.current.b.stats)).toBe("second");
+    });
+    expect(statsRead).toHaveBeenCalledTimes(2);
+  });
+});
 
 function render(url = "/") {
   const renders = { count: 0 };

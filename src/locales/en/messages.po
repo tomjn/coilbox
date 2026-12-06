@@ -338,6 +338,11 @@ msgstr "\"{title}\" was not removed. {reason}"
 msgid "\"{trimmed}\" — replay it from Singleplayer → Presets."
 msgstr "\"{trimmed}\" — replay it from Singleplayer → Presets."
 
+#. placeholder {0}: percent(f.idleFactory.share)
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "({0} of factory time)"
+msgstr "({0} of factory time)"
+
 #: src/workshop/inPlace.ts
 msgid "({file}, line {line})"
 msgstr "({file}, line {line})"
@@ -18505,6 +18510,10 @@ msgstr "Energy excess"
 msgid "Energy income"
 msgstr "Energy income"
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Energy lost to full storage"
+msgstr "Energy lost to full storage"
+
 #: src/content/unitFieldNotes.ts
 msgid "Energy made"
 msgstr "Energy made"
@@ -18688,6 +18697,11 @@ msgstr "Engine required"
 #: src/general/index.ts
 msgid "Engine settings"
 msgstr "Engine settings"
+
+#. placeholder {0}: f.team
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Engine team {0}"
+msgstr "Engine team {0}"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "Engine to use"
@@ -20107,6 +20121,11 @@ msgstr "Folders"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/play/FollowedPacksView.tsx
+msgid "Follow"
+msgstr "Follow"
+
+#: src/content/pages/components/ReplayEventList.tsx
+msgctxt "Follow the match clock"
 msgid "Follow"
 msgstr "Follow"
 
@@ -22455,6 +22474,18 @@ msgstr "Identity"
 #: src/content/unitFieldNotes.ts
 msgid "Idle before self repair"
 msgstr "Idle before self repair"
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Idle build power, on average"
+msgstr "Idle build power, on average"
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Idle factory time"
+msgstr "Idle factory time"
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Idle factory, {from} to {to}"
+msgstr "Idle factory, {from} to {to}"
 
 #: src/content/unitFieldNotes.ts
 msgid "Idle self repair"
@@ -26177,6 +26208,10 @@ msgstr "Metal income"
 msgid "Metal is the units ordered times the unit's metal cost, from the unit list of the build each game was played on. Other is builders, factories, sensors and transports. Unclassified is a unit whose definition does not say what it is for."
 msgstr "Metal is the units ordered times the unit's metal cost, from the unit list of the build each game was played on. Other is builders, factories, sensors and transports. Unclassified is a unit whose definition does not say what it is for."
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Metal lost to full storage"
+msgstr "Metal lost to full storage"
+
 #: src/content/unitFieldNotes.ts
 msgid "Metal made"
 msgstr "Metal made"
@@ -27788,6 +27823,10 @@ msgstr "No build orders were recorded in this replay."
 msgid "No builder matches that."
 msgstr "No builder matches that."
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "No builders"
+msgstr "No builders"
+
 #: src/blueprint/countLine.ts
 msgid "No buildings"
 msgstr "No buildings"
@@ -28061,6 +28100,10 @@ msgstr "No faction is recorded for these matches."
 #: src/content/pages/StatsPage.tsx
 msgid "No factions recorded."
 msgstr "No factions recorded."
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "No factory"
+msgstr "No factory"
 
 #: src/downloads/pages/ActivityPage.tsx
 msgid "No failed downloads."
@@ -29289,6 +29332,7 @@ msgid "none"
 msgstr "none"
 
 #: src/animation/pages/Bos2LuaPage.tsx
+#: src/content/pages/components/ReplayStallsLane.tsx
 #: src/lego/builderFields.ts
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
@@ -39288,6 +39332,30 @@ msgstr "stale"
 msgid "stalled"
 msgstr "stalled"
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Stalled on energy"
+msgstr "Stalled on energy"
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Stalled on energy, {from} to {to}"
+msgstr "Stalled on energy, {from} to {to}"
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Stalled on metal"
+msgstr "Stalled on metal"
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Stalled on metal, {from} to {to}"
+msgstr "Stalled on metal, {from} to {to}"
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Stalls, waste and idle factories"
+msgstr "Stalls, waste and idle factories"
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Stalls: {name}"
+msgstr "Stalls: {name}"
+
 #: src/lego/bodyPlans.ts
 msgid "Stance width"
 msgstr "Stance width"
@@ -44439,6 +44507,10 @@ msgstr "This match needs analysing again to count its units."
 msgid "This match needs analysing again to find its battles."
 msgstr "This match needs analysing again to find its battles."
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "This match needs analysing again to find its stalls."
+msgstr "This match needs analysing again to find its stalls."
+
 #: src/content/pages/components/AdvantageChart.tsx
 msgid "This match needs analysing again to find who was ahead."
 msgstr "This match needs analysing again to find who was ahead."
@@ -44449,6 +44521,7 @@ msgstr "This match needs analysing again to see what each unit killed."
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "This match needs analysing again."
 msgstr "This match needs analysing again."
@@ -46137,12 +46210,13 @@ msgstr "Uberstress"
 msgid "UI volume"
 msgstr "UI volume"
 
+#: src/content/pages/components/playerOrSide.ts
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
-#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Unassigned"
 msgstr "Unassigned"
 
@@ -48519,7 +48593,7 @@ msgstr "Whole model"
 msgid "Whole project"
 msgstr "Whole project"
 
-#: src/content/pages/components/ReplayUnitStats.tsx
+#: src/content/pages/components/playerOrSide.ts
 msgid "Whole side"
 msgstr "Whole side"
 
@@ -48864,6 +48938,7 @@ msgstr "Worked out from what moved"
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Working out the figures…"

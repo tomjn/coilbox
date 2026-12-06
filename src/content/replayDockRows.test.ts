@@ -19,7 +19,7 @@ describe("the dock's cap", () => {
 
 describe("fittingLanes", () => {
   it("keeps every lane in a tall window", () => {
-    expect(fittingLanes(940, ALL)).toEqual(ALL);
+    expect(fittingLanes(970, ALL)).toEqual(ALL);
   });
 
   it("keeps the dock within its share at every window height that has room for the rows that always show", () => {
@@ -33,7 +33,7 @@ describe("fittingLanes", () => {
     }
   });
 
-  it("gives up the Heat window first, then the metric, then Key moments, then Battles, then Players, then Chat", () => {
+  it("gives up the Heat window first, then the metric, then Stalls, then Key moments, then Battles, then Players, then Chat", () => {
     const heights = [];
     for (let height = 1000; height >= 300; height -= 5) {
       heights.push(fittingLanes(height, ALL).length);
@@ -42,15 +42,24 @@ describe("fittingLanes", () => {
     for (let i = 1; i < heights.length; i++) {
       expect(heights[i]).toBeLessThanOrEqual(heights[i - 1]);
     }
-    expect(fittingLanes(800, ALL)).toEqual([
+    expect(fittingLanes(870, ALL)).toEqual([
       "kills",
       "chat",
       "players",
       "battles",
       "moments",
+      "stalls",
       "metric",
     ]);
     expect(fittingLanes(760, ALL)).toEqual([
+      "kills",
+      "chat",
+      "players",
+      "battles",
+      "moments",
+      "stalls",
+    ]);
+    expect(fittingLanes(640, ALL)).toEqual([
       "kills",
       "chat",
       "players",
@@ -71,10 +80,10 @@ describe("fittingLanes", () => {
 
   it("only considers the lanes the replay has", () => {
     const noMetric = ALL.filter((lane) => lane !== "metric");
-    expect(fittingLanes(940, noMetric)).toEqual(noMetric);
+    expect(fittingLanes(970, noMetric)).toEqual(noMetric);
     // Without the metric lane the Heat window fits where it would not after it.
-    expect(fittingLanes(750, noMetric)).toEqual(noMetric);
-    expect(fittingLanes(750, ALL)).not.toContain("heat");
+    expect(fittingLanes(820, noMetric)).toEqual(noMetric);
+    expect(fittingLanes(820, ALL)).not.toContain("heat");
     expect(fittingLanes(550, noMetric)).toEqual(["kills", "chat", "players"]);
   });
 });
