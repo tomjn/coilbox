@@ -652,6 +652,98 @@ end
         );
     }
 
+    /// Runs the analysis on a replay a dedicated server recorded, such as any
+    /// Zero-K replay, and prints what the check found (issue #5699). Such a
+    /// replay has no team totals, so the run is checked only on the desync
+    /// warnings, the winners and the game over frame. Reads what to run from
+    /// the environment and does nothing without it:
+    ///
+    /// - `COILBOX_SERVER_REPLAY`: the replay.
+    /// - `COILBOX_SERVER_REPLAY_ENGINE_DIR`: the engine to play it on.
+    /// - `COILBOX_SERVER_REPLAY_DATA_DIRS`: the content folders holding its
+    ///   game and map, separated the way `SPRING_DATADIR` is.
+    /// - `COILBOX_SERVER_REPLAY_AS_ENGINE`: optional. The engine refuses a
+    ///   replay recorded by another engine version, so a copy whose header
+    ///   names this version is played instead. The match may then drift from
+    ///   the one that was played, which the check is there to say.
+    #[test]
+    #[ignore = "needs an engine, a server recorded replay and its game"]
+    fn a_server_recorded_replay_is_checked_on_what_it_holds() {
+        let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
+        let (Some(replay), Some(engine_dir), Some(data_dirs)) = (
+            var("COILBOX_SERVER_REPLAY"),
+            var("COILBOX_SERVER_REPLAY_ENGINE_DIR"),
+            var("COILBOX_SERVER_REPLAY_DATA_DIRS"),
+        ) else {
+            eprintln!(
+                "did nothing: set COILBOX_SERVER_REPLAY, COILBOX_SERVER_REPLAY_ENGINE_DIR and \
+                 COILBOX_SERVER_REPLAY_DATA_DIRS to run it"
+            );
+            return;
+        };
+        let scratch = tempfile::tempdir().unwrap();
+        let replay = match var("COILBOX_SERVER_REPLAY_AS_ENGINE") {
+            None => PathBuf::from(replay),
+            Some(version) => {
+                let (mut bytes, _) =
+                    coilbox_replay::demofile::read_all_maybe_gzip(Path::new(&replay)).unwrap();
+                let at = coilbox_replay::demofile::OFF_VERSION_STRING;
+                bytes[at..at + 256].fill(0);
+                bytes[at..at + version.len()].copy_from_slice(version.as_bytes());
+                let copy = scratch.path().join("replay.sdf");
+                std::fs::write(&copy, bytes).unwrap();
+                copy
+            }
+        };
+        let run = analyse_with(
+            &AnalysisRequest {
+                replay,
+                engine_dir: PathBuf::from(engine_dir),
+                data_dirs: data_dirs
+                    .split(coilbox_proc::DATADIR_SEP)
+                    .map(PathBuf::from)
+                    .collect(),
+                game: None,
+                game_short_name: None,
+                scratch_root: scratch.path().join("run"),
+                timeout: Duration::from_secs(3600),
+                record: None,
+            },
+            &RunControl::default(),
+            &|_| {},
+            &UnitsyncLookup,
+            game::LOGGER,
+        )
+        .expect("the run");
+        let report = &run.report;
+        eprintln!(
+            "status {:?}, totals unchecked {}, match {} s, engine took {:.0} s, exit {:?}",
+            report.status,
+            report.totals_unchecked,
+            report.match_seconds,
+            report.exit.wall_seconds,
+            report.exit.code
+        );
+        for d in &report.disagreements {
+            eprintln!(
+                "disagreement: {} {:?}: recorded {}, observed {}",
+                d.figure, d.team, d.recorded, d.observed
+            );
+        }
+        for line in &report.log_excerpt {
+            eprintln!("engine: {line}");
+        }
+        assert!(report.totals_unchecked);
+        assert!(
+            matches!(
+                report.status,
+                AnalysisStatus::Reproduced | AnalysisStatus::Diverged
+            ),
+            "the run did not reach the end: {:?}",
+            report.status
+        );
+    }
+
     /// Checks a real match's `unit_type_damage` line against its `unit_damage`
     /// lines (issue #5629): for each team, the damage in its pairs adds up to
     /// the `dealt` of its units, give or take each line's rounding to a tenth.
