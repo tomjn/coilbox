@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { ArrowLeft, Code2 } from "lucide-react";
 import {
   type CSSProperties,
+  type ReactNode,
   useCallback,
   useEffect,
   useRef,
@@ -35,6 +36,7 @@ import { teamResultLabel } from "../replaySideLabel";
 import { useReplayUserState } from "../replayUserState";
 import { gameNamesMatch } from "../resolveContent";
 import { MatchClockProvider } from "../useMatchClock";
+import { ReplayBattlesProvider } from "../useReplayBattles";
 import { useReplayEngine } from "../useReplayEngine";
 import { useReplayFactions } from "../useReplayFactions";
 import { useReplaysRoot } from "../useReplaysRoot";
@@ -49,6 +51,7 @@ import { ReplayAnalysisSection } from "./components/ReplayAnalysisSection";
 import { ReplayArmies } from "./components/ReplayArmies";
 import { ReplayAwards } from "./components/ReplayAwards";
 import { BasePicturesProvider } from "./components/ReplayBaseCrops";
+import { ReplayBattles } from "./components/ReplayBattles";
 import { ReplayBuildOrders } from "./components/ReplayBuildOrders";
 import { ReplayEventList } from "./components/ReplayEventList";
 import { ReplayMapCard } from "./components/ReplayMapCard";
@@ -87,6 +90,22 @@ function playedAt(ms: number, withTime: boolean): string {
     withTime
       ? { dateStyle: "medium", timeStyle: "short" }
       : { dateStyle: "medium" },
+  );
+}
+
+/** The timeline's keys and the match's battles, which the panel, the map and
+ *  the dock share (#5656). Inside the page's match clock. */
+function TimelineProviders({
+  battlesGameId,
+  children,
+}: {
+  battlesGameId: string | null;
+  children: ReactNode;
+}) {
+  return (
+    <ReplayBattlesProvider gameId={battlesGameId}>
+      <TimelineKeysProvider>{children}</TimelineKeysProvider>
+    </ReplayBattlesProvider>
   );
 }
 
@@ -485,7 +504,9 @@ export default function ReplayDetailPage() {
           {/* One match time for every section (#5305). Inside the keyed
            * provider, so it starts again for each replay. */}
           <MatchClockProvider durationSec={info.durationSec}>
-            <TimelineKeysProvider>
+            <TimelineProviders
+              battlesGameId={showStats ? (info.gameId ?? null) : null}
+            >
               {/* Two columns from the xl breakpoint, the map card on the left
                * and the panel on the right, each as tall as the row and
                * scrolling inside itself. Below it they stack, and the page
@@ -601,6 +622,10 @@ export default function ReplayDetailPage() {
                         replay && showStats ? (
                           <ReplayArmies info={info} />
                         ) : undefined,
+                      battles:
+                        replay && showStats ? (
+                          <ReplayBattles info={info} />
+                        ) : undefined,
                       builds:
                         replay && showStats ? (
                           <BasePicturesProvider
@@ -640,7 +665,7 @@ export default function ReplayDetailPage() {
                   game={playbackGame?.name}
                 />
               )}
-            </TimelineKeysProvider>
+            </TimelineProviders>
           </MatchClockProvider>
         </SeriesEmphasisProvider>
       ) : null}

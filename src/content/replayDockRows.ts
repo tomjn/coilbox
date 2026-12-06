@@ -4,7 +4,7 @@
  */
 
 /** The most of the window's height the dock takes: 30%. A design choice. A
- *  window of 940 pixels gives the dock 282 pixels, which is more than the 231
+ *  window of 940 pixels gives the dock 282 pixels, which is more than the 251
  *  that all its rows need, and a window of 600 gives it 180. */
 export const DOCK_MAX_SHARE = 0.3;
 
@@ -14,7 +14,13 @@ export const DOCK_MAX_HEIGHT = `${DOCK_MAX_SHARE * 100}vh`;
 
 /** A lane the dock can fold away, in the order it is kept: the first is the
  *  last to go. */
-export type DockLane = "kills" | "chat" | "players" | "metric" | "heat";
+export type DockLane =
+  | "kills"
+  | "chat"
+  | "players"
+  | "battles"
+  | "metric"
+  | "heat";
 
 /** The order a lane is kept in. Kills come first because a match is told by who
  *  died, and the Heat window comes last because it only steers the map. */
@@ -22,6 +28,7 @@ export const DOCK_LANE_ORDER: readonly DockLane[] = [
   "kills",
   "chat",
   "players",
+  "battles",
   "metric",
   "heat",
 ];
@@ -29,7 +36,8 @@ export const DOCK_LANE_ORDER: readonly DockLane[] = [
 /**
  * The heights the dock's rows have in CSS pixels. They repeat the classes in
  * `ReplayTimelineDock.tsx` (`h-5`, `h-12`, `h-8`, `h-4`, `py-2`, `gap-1.5` and
- * the top border). The whole dock measured 231 pixels with every lane.
+ * the top border). The whole dock measured 231 pixels with every lane before
+ * the Battles lane, which adds a 20 pixel row.
  */
 export const DOCK_ROW_PX = {
   /** The padding and the top border, and the gap between the two blocks. */
@@ -41,6 +49,7 @@ export const DOCK_ROW_PX = {
   kills: 20,
   chat: 20,
   players: 20,
+  battles: 20,
   metric: 48,
   heat: 32,
 } as const satisfies Record<string, number>;

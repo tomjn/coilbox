@@ -26,6 +26,7 @@ import { useMapZoom } from "../../useMapZoom";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
 import { useReplayStartAreas } from "../../useReplayStartAreas";
 import { useSeriesEmphasis } from "../../useSeriesEmphasis";
+import { BattleArea, useBattleZoom } from "./ReplayBattleArea";
 import { EventLayerCanvases, EventLayerNotes } from "./ReplayEventLayers";
 import {
   FLAT_LAYERS,
@@ -223,6 +224,7 @@ export function ReplayMapHeat({
   const groundRef = useRef<HTMLDivElement | null>(null);
   const zoom = useMapZoom(groundRef);
   const { view } = zoom;
+  useBattleZoom(zoom.zoomTo, world.worldWidth, world.worldHeight);
   const marksRef = useRef<HTMLCanvasElement | null>(null);
   const heatRef = useRef<HTMLCanvasElement | null>(null);
   const orderHeatRef = useRef<HTMLCanvasElement | null>(null);
@@ -350,6 +352,10 @@ export function ReplayMapHeat({
             />
             {on.starts &&
               dots.map((dot) => <StartDotButton key={dot.team} dot={dot} />)}
+            <BattleArea
+              worldWidth={world.worldWidth}
+              worldHeight={world.worldHeight}
+            />
           </div>
         </div>
       }
