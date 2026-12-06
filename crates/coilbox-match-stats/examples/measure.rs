@@ -82,6 +82,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "team types     {}",
         stats.team_unit_types.as_ref().map_or(0, |t| t.team.len())
     );
+    println!(
+        "battles        {}",
+        stats.battles.as_ref().map_or(0, |b| b.start.len())
+    );
     println!("json bytes     {}", json.len());
     println!("gzip bytes     {}", file.len());
     println!("computed in    {took:.2?}");
