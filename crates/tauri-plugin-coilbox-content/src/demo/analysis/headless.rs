@@ -776,3 +776,318 @@ fn the_replay_logger_follows_its_fixtures_in_the_engine() {
         .collect();
     fixture_match::steps(steps);
 }
+
+/// Zero-K v1.14.10.3's rapid package, the version the Zero-K adapter's names
+/// were read from.
+const ZERO_K_PACKAGE: &str = "ea34cf7623f03a43a2ab5f263f00e849.sdp";
+const ZERO_K_VERSION: &str = "Zero-K v1.14.10.3";
+/// The unit rules parameters the Zero-K adapter names, each of which the
+/// fixture puts a unit in.
+const ZERO_K_UNIT_PARAMS: [&str; 4] = ["slowState", "on_fire", "disarmed", "cloak_shield"];
+
+/// Records a scripted Zero-K fight with the Zero-K adapter, and again with the
+/// adapter's `unitParams` taken out, and checks the unit rules parameters in
+/// the track against what the engine held (issue #5694). Prints each run's
+/// wall time and track size.
+///
+/// No real Zero-K replay will do: Zero-K's replays are recorded by its
+/// dedicated server, which writes no team statistics, so the analysis refuses
+/// them as having no outcome to check against. And Zero-K plays on engine
+/// 2026.07.04, which has no build for an Apple silicon Mac.
+///
+/// 1. Plays `lua/rewind-recorder/tests/headless/zero-k/`, in which Zero-K's
+///    own weapons slow, burn and disarm three Minotaurs and an Iris cloaks
+///    the attackers. Each state then wears off and the match ends at frame
+///    1800. The engine records a replay.
+/// 2. Plays the replay under the analysis game with the recorder twice, with
+///    and without the adapter's `unitParams`.
+/// 3. Checks that the track holds each parameter out of 0 and back to 0, at
+///    frames the engine's own report agrees with.
+///
+/// `COILBOX_ZK_GAME` names another rapid package under `packages/`, and
+/// `COILBOX_ZK_KEEP_TRACK` a path to copy the track made with the adapter to,
+/// and `COILBOX_ZK_KEEP_LOG` a path to write the match's engine log to.
+#[test]
+#[ignore = "needs spring-headless, Zero-K v1.14.10.3 from rapid, the map Tumult, luajit and a built unitsync worker"]
+fn the_zero_k_adapter_records_its_fixture_match_s_unit_states() {
+    let setup = Setup::find();
+    let game = var("COILBOX_ZK_GAME").unwrap_or_else(|| ZERO_K_PACKAGE.into());
+    let headless = root().join("lua/rewind-recorder/tests/headless/zero-k");
+    let played = fixture_match::play(
+        &setup,
+        &game,
+        KNOWN_MAP_ARCHIVE,
+        &FixtureGame {
+            folder: "coilbox-zero-k-states-fixture.sdd",
+            modinfo: &headless.join("modinfo.lua"),
+            modinfo_words: &[],
+            gadgets: &[(
+                headless.join("unit_states.lua"),
+                "coilbox_zero_k_unit_states.lua".into(),
+            )],
+            files: &[],
+            // Zero-K has no sides to choose. Its game over gadget ends a
+            // match in which only one ally team has a player or an AI, so the
+            // targets' team is given Zero-K's own Lua AI that does nothing.
+            script_words: &[
+                ("side=Federation of Kala;", ""),
+                ("side=Loz Alliance;", ""),
+                (
+                    "[allyteam0]",
+                    "[ai0]\n\t{\n\t\tname=targets;\n\t\tshortname=Null AI;\n\t\tteam=1;\n\t\thost=0;\n\t}\n\t[allyteam0]",
+                ),
+            ],
+            known: Some((ZERO_K_VERSION, KNOWN_MAP_NAME)),
+        },
+    );
+    if let Some(keep) = var("COILBOX_ZK_KEEP_LOG") {
+        std::fs::write(&keep, &played.log).expect("the log is written");
+    }
+    claims(&[
+        claim(
+            "the fixture created its units",
+            played.said("FIXTURE created 3 targets"),
+            1,
+        ),
+        claim(
+            "the fixture ended the match",
+            played.said("FIXTURE done "),
+            1,
+        ),
+    ]);
+
+    // What the engine held: for each parameter, the frames the fixture saw it
+    // out of 0, and the first frame after those at which it was 0 again.
+    let mut engine: BTreeMap<String, (Vec<u32>, Option<u32>)> = BTreeMap::new();
+    for line in played.log.lines() {
+        let Some(rest) = line.split("FIXTURE state ").nth(1) else {
+            continue;
+        };
+        let words: Vec<&str> = rest.split_whitespace().collect();
+        let [frame, _, _, param, value] = words[..] else {
+            continue;
+        };
+        let frame: u32 = frame.parse().unwrap();
+        let value: f32 = value.parse().unwrap_or(0.0);
+        let seen = engine.entry(param.to_string()).or_default();
+        if value != 0.0 {
+            seen.0.push(frame);
+        } else if !seen.0.is_empty() && seen.1.is_none() {
+            seen.1 = Some(frame);
+        }
+    }
+    for (param, (out, back)) in &engine {
+        eprintln!(
+            "engine: {param} out of 0 at {} of the reported frames, from frame {:?} to {:?}, 0 again at {back:?}",
+            out.len(),
+            out.first(),
+            out.last()
+        );
+    }
+
+    let changed = "return {\n\tname = \"Zero-K\",\n\tshortname = \"ZK\",\n}\n";
+    let mut tracks = Vec::new();
+    for without in [false, true] {
+        let adapters: Vec<(&str, &str)> = coilbox_replay::playback::REWIND_PLAYER_ADAPTERS
+            .iter()
+            .map(|&(file, source)| match file {
+                "zero_k.lua" if without => (file, changed),
+                _ => (file, source),
+            })
+            .collect();
+        let work = played.dir.path();
+        let name = if without { "without" } else { "with" };
+        let dump = work.join(format!("{name}.dump"));
+        let scratch = tempfile::tempdir().unwrap();
+        let started = std::time::Instant::now();
+        let run = analyse_with_adapters(
+            &AnalysisRequest {
+                replay: played.replay.clone(),
+                engine_dir: setup.engine_dir(),
+                data_dirs: vec![played.data.clone()],
+                game: None,
+                game_short_name: None,
+                scratch_root: scratch.path().to_path_buf(),
+                timeout: Duration::from_secs(600),
+                record: Some(dump.clone()),
+            },
+            &launch::RunControl::default(),
+            &|_| {},
+            &UnitsyncLookup,
+            game::LOGGER,
+            &adapters,
+        )
+        .expect("the run");
+        let seconds = started.elapsed().as_secs_f64();
+        assert_eq!(
+            run.report.status,
+            AnalysisStatus::Reproduced,
+            "{:#?}",
+            run.report
+        );
+        let track = work.join(format!("{name}.cbtrack"));
+        thin_dump(&dump, &track, &ThinOptions::default()).expect("the dump thins");
+        eprintln!(
+            "run {name} the adapter's unitParams: {seconds:.2} s, dump {} bytes, track {} bytes",
+            std::fs::metadata(&dump).unwrap().len(),
+            std::fs::metadata(&track).unwrap().len()
+        );
+        if !without {
+            if let Some(keep) = var("COILBOX_ZK_KEEP_TRACK") {
+                std::fs::copy(&track, &keep).expect("the track copies");
+                eprintln!("track kept at {keep}");
+            }
+            let events = run.events.as_deref().expect("events");
+            let text: String = events.iter().map(|line| format!("{line}\n")).collect();
+            if let Some(keep) = var("COILBOX_ZK_KEEP_EVENTS") {
+                std::fs::write(&keep, &text).expect("the event log is written");
+            }
+            let log = coilbox_replay::analysis::log::parse_log(&text);
+            let mut reader = TrackReader::open(std::io::BufReader::new(
+                std::fs::File::open(&track).unwrap(),
+            ))
+            .unwrap();
+            // Printed rather than checked: the stats file is not what this
+            // test is for.
+            match coilbox_match_stats::compute_from_track(&log, 0, &mut reader) {
+                Ok(stats) => eprintln!(
+                    "economy in the stats file: {}",
+                    serde_json::to_string(&stats.economy).unwrap()
+                ),
+                Err(e) => eprintln!("no stats file: {e:?}"),
+            }
+        }
+        tracks.push(track);
+    }
+
+    let read = |track: &Path| {
+        let mut reader =
+            TrackReader::open(std::io::BufReader::new(std::fs::File::open(track).unwrap()))
+                .unwrap();
+        let info = reader.info().unwrap();
+        let mut params = vec![ParamSeen::default(); info.unit_params.len()];
+        for k in 0..reader.header().window_count as usize {
+            for wu in reader.window(k).unwrap().units {
+                for key in &wu.unit.status {
+                    for p in &key.params {
+                        params[p.index as usize].saw(
+                            &wu.unit,
+                            &info.unit_defs,
+                            key.frame,
+                            p.value(),
+                        );
+                    }
+                }
+            }
+        }
+        (info.unit_params, params)
+    };
+    let (names, params) = read(&tracks[0]);
+    for (name, p) in names.iter().zip(&params) {
+        eprintln!("track: {name}: {p}");
+    }
+    let (without_names, _) = read(&tracks[1]);
+    let mut checks = vec![
+        claim(
+            "parameters in the track",
+            names.join(" "),
+            ZERO_K_UNIT_PARAMS.join(" "),
+        ),
+        claim(
+            "parameters in the track without them",
+            without_names.join(" "),
+            "",
+        ),
+    ];
+    for name in ZERO_K_UNIT_PARAMS {
+        let p = names
+            .iter()
+            .position(|n| n == name)
+            .map(|i| &params[i])
+            .cloned()
+            .unwrap_or_default();
+        let (out, back) = engine.get(name).cloned().unwrap_or_default();
+        checks.push((
+            "a unit out of 0 in the track and the engine",
+            format!("{name} {} {}", p.units_nonzero > 0, !out.is_empty()),
+            format!("{name} true true"),
+        ));
+        checks.push((
+            "a unit back to 0 in the track and the engine",
+            format!("{name} {} {}", p.units_back_to_zero > 0, back.is_some()),
+            format!("{name} true true"),
+        ));
+    }
+    claims(&checks);
+}
+
+/// What a track holds of one unit rules parameter, over its status keys.
+#[derive(Clone, Default)]
+struct ParamSeen {
+    keys: usize,
+    values: BTreeMap<String, usize>,
+    min: Option<f32>,
+    max: Option<f32>,
+    last: BTreeMap<u32, f32>,
+    units: BTreeSet<u32>,
+    units_nonzero: usize,
+    nonzero: BTreeSet<u32>,
+    units_back_to_zero: usize,
+    back: BTreeSet<u32>,
+    /// The first few units seen out of 0: serial, type, first frame out of 0,
+    /// and the frame it went back to 0.
+    examples: Vec<(u32, String, u32, Option<u32>)>,
+}
+
+impl ParamSeen {
+    fn saw(&mut self, u: &coilbox_track::Unit, defs: &[String], frame: u32, value: f32) {
+        self.keys += 1;
+        self.units.insert(u.serial);
+        self.min = Some(self.min.map_or(value, |m| m.min(value)));
+        self.max = Some(self.max.map_or(value, |m| m.max(value)));
+        let bucket = if value == 0.0 || value.fract() == 0.0 {
+            format!("{value}")
+        } else {
+            format!("({}, {})", value.floor(), value.floor() + 1.0)
+        };
+        *self.values.entry(bucket).or_default() += 1;
+        let before = self.last.insert(u.serial, value).unwrap_or(0.0);
+        if value != 0.0 && self.nonzero.insert(u.serial) {
+            self.units_nonzero += 1;
+            if self.examples.len() < 5 {
+                let def = defs.get(u.unit_def as usize).cloned().unwrap_or_default();
+                self.examples.push((u.serial, def, frame, None));
+            }
+        }
+        if value == 0.0 && before != 0.0 {
+            if self.back.insert(u.serial) {
+                self.units_back_to_zero += 1;
+            }
+            if let Some(e) = self
+                .examples
+                .iter_mut()
+                .find(|e| e.0 == u.serial && e.3.is_none())
+            {
+                e.3 = Some(frame);
+            }
+        }
+    }
+}
+
+impl std::fmt::Display for ParamSeen {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(
+            f,
+            "held by {} status keys of {} units, min {:?}, max {:?}, {} units out of 0, {} of them back to 0, \
+             values {:?}, first units out of 0 (serial, type, frame, back to 0) {:?}",
+            self.keys,
+            self.units.len(),
+            self.min,
+            self.max,
+            self.units_nonzero,
+            self.units_back_to_zero,
+            self.values,
+            self.examples
+        )
+    }
+}
