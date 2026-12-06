@@ -1,0 +1,435 @@
+//! The match stats of small logs and tracks written by hand, one for each
+//! thing a unit can do, and the check that refuses a log with a line missing.
+
+use std::io::Cursor;
+
+use coilbox_match_stats::{
+    compute, decode, encode, why, CountDifference, MatchStats, StatsError, CLASSES,
+};
+use coilbox_replay::analysis::log::parse_log;
+use coilbox_replay::unit_def::UnitDef;
+use coilbox_track::{
+    Quantiser, Settings, StatusKey, TeamKey, Track, TrackReader, TransformKey, Unit,
+};
+use coilbox_unit_class::UnitClass;
+
+const GAME_ID: [u8; 16] = [0xab; 16];
+
+/// Definition 1 is an armed unit that moves, which is offence. Definition 2
+/// builds and does not move, which is a factory.
+fn defs() -> Vec<UnitDef> {
+    vec![
+        UnitDef {
+            name: "tank".into(),
+            metal_cost: Some(100.0),
+            energy_cost: Some(1000.0),
+            mobile: true,
+            armed: true,
+            icon_type: Some("tank".into()),
+            ..Default::default()
+        },
+        UnitDef {
+            name: "plant".into(),
+            metal_cost: Some(300.0),
+            builder: true,
+            builds: true,
+            ..Default::default()
+        },
+    ]
+}
+
+/// One unit as the track holds it: its build progress at each key, as a
+/// fraction, and the team it went to at each change.
+struct Recorded {
+    id: u16,
+    def: u16,
+    team: u8,
+    frames: (u32, u32),
+    progress: Vec<(u32, f64)>,
+    teams: Vec<(u32, u8)>,
+}
+
+/// A track of frames 0 to 180 in windows of 100 frames, so the samples at
+/// frames 90 and 120 are in different windows.
+fn track(units: &[Recorded]) -> TrackReader<Cursor<Vec<u8>>> {
+    let mut track = Track::new(Settings {
+        recorder_version: 5,
+        first_frame: 0,
+        last_frame: 180,
+        window_length: 100,
+        game_id: GAME_ID,
+        ..Settings::default()
+    });
+    track.info.unit_defs = vec!["tank".into(), "plant".into()];
+    track.info.unit_footprints = vec![[16, 16], [64, 64]];
+    let q: Quantiser = track.quantiser().unwrap();
+    let rotation = q.rotation([0.0, 0.0, 0.0, 1.0]);
+    for (serial, unit) in units.iter().enumerate() {
+        track.units.push(Unit {
+            engine_id: unit.id,
+            serial: serial as u32,
+            unit_def: unit.def,
+            team: unit.team,
+            first_frame: unit.frames.0,
+            last_frame: unit.frames.1,
+            transform: vec![TransformKey {
+                frame: unit.frames.0,
+                position: [800, 0, 800],
+                rotation,
+            }],
+            status: unit
+                .progress
+                .iter()
+                .map(|&(frame, progress)| StatusKey {
+                    frame,
+                    health: 65535,
+                    build_progress: (progress * 65535.0).round() as u16,
+                    flags: 0,
+                })
+                .collect(),
+            targets: vec![],
+            poses: vec![],
+            queue: vec![],
+            teams: unit
+                .teams
+                .iter()
+                .map(|&(frame, team)| TeamKey { frame, team })
+                .collect(),
+        });
+    }
+    TrackReader::open(Cursor::new(track.to_bytes().unwrap())).unwrap()
+}
+
+fn lines(lines: &[&str]) -> String {
+    lines.iter().map(|line| format!("{line}\n")).collect()
+}
+
+fn stats(log: &str, units: &[Recorded]) -> Result<MatchStats, StatsError> {
+    compute(&parse_log(log), &defs(), 9, &mut track(units))
+}
+
+/// The composition as one row for each change: frame, team, type, why, built
+/// and building.
+fn rows(stats: &MatchStats) -> Vec<(i32, i32, u32, u8, i8, i8)> {
+    let c = stats.composition.as_ref().unwrap();
+    (0..c.frame.len())
+        .map(|i| {
+            (
+                c.frame[i],
+                c.team[i],
+                c.unit_type[i],
+                c.why[i],
+                c.built[i],
+                c.building[i],
+            )
+        })
+        .collect()
+}
+
+/// A team's metal in one class at the sample on `frame`.
+fn alive_metal(stats: &MatchStats, team: i32, class: UnitClass, frame: i32) -> i64 {
+    let value = stats.value.as_ref().unwrap();
+    let t = value.teams.iter().position(|&x| x == team).unwrap();
+    let c = CLASSES.iter().position(|&x| x == class).unwrap();
+    value.alive.metal[t][c][(frame / value.step as i32) as usize]
+}
+
+fn production_metal(stats: &MatchStats, team: i32, frame: i32) -> i64 {
+    let value = stats.value.as_ref().unwrap();
+    let t = value.teams.iter().position(|&x| x == team).unwrap();
+    value.production.metal[t][(frame / value.step as i32) as usize]
+}
+
+const START: &str = r#"{"kind":"game_start","frame":0}"#;
+const BUILT_AND_KILLED: [&str; 3] = [
+    r#"{"kind":"unit_created","frame":30,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"builder":2}"#,
+    r#"{"kind":"unit_finished","frame":90,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+    r#"{"kind":"unit_destroyed","frame":150,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"attacker":20,"attackerDef":1,"attackerTeam":1,"weapon":1}"#,
+];
+
+fn game_over(teams: &[(i32, i32, i32)]) -> String {
+    let teams: Vec<String> = teams
+        .iter()
+        .map(|(team, produced, died)| {
+            format!(r#"{{"team":{team},"unitsProduced":{produced},"unitsDied":{died}}}"#)
+        })
+        .collect();
+    format!(
+        r#"{{"kind":"game_over","frame":180,"winners":[1],"teams":[{}]}}"#,
+        teams.join(",")
+    )
+}
+
+fn built_and_killed_track() -> Vec<Recorded> {
+    vec![Recorded {
+        id: 10,
+        def: 0,
+        team: 0,
+        frames: (30, 150),
+        progress: vec![(30, 0.0), (90, 1.0)],
+        teams: vec![],
+    }]
+}
+
+#[test]
+fn a_unit_built_and_killed_is_started_finished_and_lost_and_counts_half_while_half_built() {
+    let over = game_over(&[(0, 1, 1), (1, 0, 0)]);
+    let mut log = vec![START];
+    log.extend(BUILT_AND_KILLED);
+    log.push(&over);
+    let stats = stats(&lines(&log), &built_and_killed_track()).unwrap();
+
+    assert_eq!(
+        rows(&stats),
+        vec![
+            (30, 0, 0, why::STARTED, 0, 1),
+            (90, 0, 0, why::FINISHED, 1, -1),
+            (150, 0, 0, why::LOST, -1, 0),
+        ]
+    );
+    let types = stats.unit_types.as_ref().unwrap();
+    assert_eq!(types.name, vec!["tank"]);
+    assert_eq!(types.class, vec![UnitClass::Offence]);
+    assert_eq!(
+        (types.metal[0], types.energy[0], types.icon[0].as_deref()),
+        (Some(100.0), Some(1000.0), Some("tank"))
+    );
+    assert_eq!(
+        (stats.first_frame, stats.last_frame, stats.game_id.as_str()),
+        (0, 180, "abababababababababababababababab")
+    );
+    assert_eq!((stats.logger_version, stats.recorder_version), (9, 5));
+
+    // Half built at frame 60, so half its cost is in production.
+    assert_eq!(production_metal(&stats, 0, 30), 0);
+    assert_eq!(production_metal(&stats, 0, 60), 50);
+    assert_eq!(alive_metal(&stats, 0, UnitClass::Offence, 60), 0);
+    // Finished on frame 90: alive, and no longer in production.
+    assert_eq!(production_metal(&stats, 0, 90), 0);
+    assert_eq!(alive_metal(&stats, 0, UnitClass::Offence, 90), 100);
+    assert_eq!(alive_metal(&stats, 0, UnitClass::Offence, 120), 100);
+    assert_eq!(alive_metal(&stats, 0, UnitClass::Offence, 150), 0);
+    let value = stats.value.as_ref().unwrap();
+    assert_eq!(value.teams, vec![0]);
+    assert_eq!(value.alive.energy[0][2], vec![0, 0, 0, 1000, 1000, 0, 0]);
+}
+
+#[test]
+fn a_unit_killed_half_built_leaves_production_and_was_never_alive() {
+    let over = game_over(&[(0, 1, 1)]);
+    let log = lines(&[
+        START,
+        r#"{"kind":"unit_created","frame":30,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"builder":2}"#,
+        r#"{"kind":"unit_destroyed","frame":90,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"attacker":20,"attackerDef":1,"attackerTeam":1,"weapon":1}"#,
+        &over,
+    ]);
+    let track = [Recorded {
+        id: 10,
+        def: 0,
+        team: 0,
+        frames: (30, 89),
+        progress: vec![(30, 0.0), (89, 0.5)],
+        teams: vec![],
+    }];
+    let stats = stats(&log, &track).unwrap();
+
+    assert_eq!(
+        rows(&stats),
+        vec![(30, 0, 0, why::STARTED, 0, 1), (90, 0, 0, why::LOST, 0, -1),]
+    );
+    let value = stats.value.as_ref().unwrap();
+    assert!(value.alive.metal[0].iter().flatten().all(|&v| v == 0));
+    // A quarter built at frame 60.
+    assert_eq!(value.production.metal[0], vec![0, 0, 25, 0, 0, 0, 0]);
+}
+
+#[test]
+fn a_unit_given_to_another_team_moves_its_count_and_its_value() {
+    let over = game_over(&[(0, 1, 0), (1, 0, 1)]);
+    let log = lines(&[
+        START,
+        r#"{"kind":"unit_created","frame":0,"unit":10,"def":2,"team":0,"x":0,"y":0,"z":0,"startUnit":true}"#,
+        r#"{"kind":"unit_finished","frame":0,"unit":10,"def":2,"team":0,"x":0,"y":0,"z":0,"startUnit":true}"#,
+        r#"{"kind":"unit_given","frame":120,"unit":10,"def":2,"team":1,"from":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_destroyed","frame":150,"unit":10,"def":2,"team":1,"x":0,"y":0,"z":0}"#,
+        &over,
+    ]);
+    let track = [Recorded {
+        id: 10,
+        def: 1,
+        team: 0,
+        frames: (0, 150),
+        progress: vec![(0, 1.0)],
+        teams: vec![(120, 1)],
+    }];
+    let stats = stats(&log, &track).unwrap();
+
+    assert_eq!(
+        rows(&stats),
+        vec![
+            (0, 0, 0, why::STARTED, 0, 1),
+            (0, 0, 0, why::FINISHED, 1, -1),
+            (120, 0, 0, why::GIVEN, -1, 0),
+            (120, 1, 0, why::RECEIVED, 1, 0),
+            (150, 1, 0, why::LOST, -1, 0),
+        ]
+    );
+    assert_eq!(
+        stats.unit_types.as_ref().unwrap().class,
+        vec![UnitClass::Factory]
+    );
+    assert_eq!(alive_metal(&stats, 0, UnitClass::Factory, 90), 300);
+    assert_eq!(alive_metal(&stats, 1, UnitClass::Factory, 90), 0);
+    assert_eq!(alive_metal(&stats, 0, UnitClass::Factory, 120), 0);
+    assert_eq!(alive_metal(&stats, 1, UnitClass::Factory, 120), 300);
+    assert_eq!(alive_metal(&stats, 1, UnitClass::Factory, 150), 0);
+}
+
+#[test]
+fn a_log_with_a_unit_line_removed_is_refused() {
+    let over = game_over(&[(0, 1, 1), (1, 0, 0)]);
+    let differs = |figure| CountDifference {
+        team: 0,
+        figure,
+        log: 1,
+        counted: 0,
+    };
+    // A unit with no `unit_created` line is never alive, so its death goes
+    // uncounted too.
+    for (removed, expected) in [
+        (0, vec![differs("created"), differs("destroyed")]),
+        (2, vec![differs("destroyed")]),
+    ] {
+        let mut log = vec![START];
+        log.extend(
+            BUILT_AND_KILLED
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| *i != removed)
+                .map(|(_, line)| *line),
+        );
+        log.push(&over);
+        match stats(&lines(&log), &built_and_killed_track()) {
+            Err(StatsError::CountsDiffer(differences)) => assert_eq!(differences, expected),
+            other => panic!("removing line {removed} gave {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn a_log_with_no_game_over_is_refused() {
+    let mut log = vec![START];
+    log.extend(BUILT_AND_KILLED);
+    let result = stats(&lines(&log), &built_and_killed_track());
+    assert!(matches!(result, Err(StatsError::NoGameOver)), "{result:?}");
+}
+
+/// The 45 minute Beyond All Reason benchmark has a unit whose
+/// `unit_destroyed` line comes before its `unit_created` line on one frame.
+#[test]
+fn a_unit_destroyed_on_the_frame_it_was_created_is_counted_when_its_death_is_written_first() {
+    let over = game_over(&[(0, 1, 1)]);
+    let log = lines(&[
+        START,
+        r#"{"kind":"unit_destroyed","frame":60,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"weapon":-21}"#,
+        r#"{"kind":"unit_created","frame":60,"unit":10,"def":1,"team":0,"x":0,"y":0,"z":0,"builder":2}"#,
+        &over,
+    ]);
+    let stats = stats(&log, &[]).unwrap();
+
+    assert_eq!(
+        rows(&stats),
+        vec![(60, 0, 0, why::STARTED, 0, 1), (60, 0, 0, why::LOST, 0, -1)]
+    );
+}
+
+#[test]
+fn a_start_unit_the_game_swapped_for_another_is_replaced_and_not_lost() {
+    let over = game_over(&[(0, 2, 1)]);
+    let log = lines(&[
+        START,
+        r#"{"kind":"unit_created","frame":0,"unit":1,"def":1,"team":0,"x":0,"y":0,"z":0,"startUnit":true}"#,
+        r#"{"kind":"unit_finished","frame":0,"unit":1,"def":1,"team":0,"x":0,"y":0,"z":0,"startUnit":true}"#,
+        r#"{"kind":"unit_destroyed","frame":60,"unit":1,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_created","frame":60,"unit":3,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"unit_finished","frame":60,"unit":3,"def":1,"team":0,"x":0,"y":0,"z":0}"#,
+        r#"{"kind":"start_unit_replaced","frame":60,"unit":1,"by":3,"team":0,"x":0,"z":0}"#,
+        &over,
+    ]);
+    let stats = stats(&log, &[]).unwrap();
+
+    let whys: Vec<u8> = rows(&stats).iter().map(|row| row.3).collect();
+    assert_eq!(
+        whys,
+        vec![
+            why::STARTED,
+            why::FINISHED,
+            why::REPLACED,
+            why::STARTED,
+            why::FINISHED
+        ]
+    );
+    assert_eq!(alive_metal(&stats, 0, UnitClass::Offence, 60), 100);
+}
+
+/// A unit the engine still held when the game ended is not in its count of
+/// units died, and the game over line names it.
+#[test]
+fn a_unit_still_dying_at_game_over_is_not_counted_as_destroyed() {
+    let log = lines(&[
+        START,
+        BUILT_AND_KILLED[0],
+        BUILT_AND_KILLED[1],
+        BUILT_AND_KILLED[2],
+        r#"{"kind":"game_over","frame":180,"winners":[1],"teams":[{"team":0,"unitsProduced":1,"unitsDied":0}],"dying":[10]}"#,
+    ]);
+    assert!(stats(&log, &built_and_killed_track()).is_ok());
+}
+
+#[test]
+fn a_track_from_another_run_is_refused() {
+    let over = game_over(&[(0, 1, 1)]);
+    let mut log = vec![START];
+    log.extend(BUILT_AND_KILLED);
+    log.push(&over);
+    let result = compute(
+        &parse_log(&lines(&log)),
+        &defs()[..1],
+        9,
+        &mut track(&[Recorded {
+            id: 4,
+            def: 1,
+            team: 0,
+            frames: (0, 60),
+            progress: vec![(0, 0.5)],
+            teams: vec![],
+        }]),
+    );
+    assert!(
+        matches!(&result, Err(StatsError::TrackUnitDefUnknown(name)) if name == "plant"),
+        "{result:?}"
+    );
+}
+
+#[test]
+fn the_file_reads_back_as_it_was_written() {
+    let over = game_over(&[(0, 1, 1), (1, 0, 0)]);
+    let mut log = vec![START];
+    log.extend(BUILT_AND_KILLED);
+    log.push(&over);
+    let stats = stats(&lines(&log), &built_and_killed_track()).unwrap();
+    let file = encode(&stats).unwrap();
+
+    assert_eq!(&file[..2], &[0x1f, 0x8b], "gzip");
+    assert_eq!(decode(&file).unwrap(), stats);
+    let json: serde_json::Value = serde_json::from_slice(
+        &std::io::Read::bytes(flate2::read::GzDecoder::new(&file[..]))
+            .collect::<Result<Vec<u8>, _>>()
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(json["statsVersion"], 1);
+    assert_eq!(json["composition"]["type"], serde_json::json!([0, 0, 0]));
+    assert_eq!(json["value"]["classes"][2], "offence");
+    assert_eq!(json["missing"], serde_json::json!([]));
+}

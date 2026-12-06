@@ -1,0 +1,266 @@
+//! Composition: each change to a team's count of a unit type, from the log's
+//! unit lines, and the check of those changes against the engine's totals.
+
+use std::collections::{HashMap, HashSet};
+
+use coilbox_replay::analysis::log::{EventLog, LogLine, LoggedGameOver};
+use coilbox_replay::unit_def::UnitDef;
+
+use crate::{Composition, CountDifference, StatsError, TeamCounts, UnitTypes};
+
+/// Why a team's count changed: the codes of [`Composition::why`].
+pub mod why {
+    /// A unit was created and is being built.
+    pub const STARTED: u8 = 0;
+    /// A unit was finished.
+    pub const FINISHED: u8 = 1;
+    /// A unit was destroyed: killed, cancelled, reclaimed or self destructed.
+    pub const LOST: u8 = 2;
+    /// A unit went to another team, as a gift or a capture.
+    pub const GIVEN: u8 = 3;
+    /// A unit came from another team.
+    pub const RECEIVED: u8 = 4;
+    /// A start unit the game's own script swapped for another, which is no
+    /// death. The unit that replaced it has its own `STARTED` change.
+    pub const REPLACED: u8 = 5;
+}
+
+pub(crate) struct Composed {
+    pub types: UnitTypes,
+    pub composition: Composition,
+    pub tally: Tally,
+}
+
+/// What the composition counted, for the check.
+#[derive(Default)]
+pub(crate) struct Tally {
+    pub created: TeamCounts,
+    pub destroyed: TeamCounts,
+}
+
+struct Living {
+    team: i32,
+    unit_type: u32,
+    built: bool,
+}
+
+/// The unit types the match used, each added the first time a unit of it is
+/// created.
+struct Types<'a> {
+    defs: &'a [UnitDef],
+    index: HashMap<i32, u32>,
+    columns: UnitTypes,
+}
+
+impl Types<'_> {
+    fn of(&mut self, def: i32) -> Result<u32, StatsError> {
+        if let Some(&index) = self.index.get(&def) {
+            return Ok(index);
+        }
+        // The engine numbers definitions from 1, in the order of the list.
+        let unit = usize::try_from(def)
+            .ok()
+            .and_then(|id| id.checked_sub(1))
+            .and_then(|at| self.defs.get(at))
+            .ok_or(StatsError::UnknownUnitDef(def))?;
+        let index = self.columns.name.len() as u32;
+        self.columns.name.push(unit.name.clone());
+        self.columns.class.push(unit.class());
+        self.columns.metal.push(unit.metal_cost);
+        self.columns.energy.push(unit.energy_cost);
+        self.columns.icon.push(unit.icon_type.clone());
+        self.index.insert(def, index);
+        Ok(index)
+    }
+}
+
+impl Composition {
+    fn push(&mut self, frame: i32, team: i32, unit_type: u32, why: u8, built: i8, building: i8) {
+        self.frame.push(frame);
+        self.team.push(team);
+        self.unit_type.push(unit_type);
+        self.why.push(why);
+        self.built.push(built);
+        self.building.push(building);
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.frame.len()
+    }
+}
+
+/// The changes to the composition in frame order, and the unit types they
+/// name. A line about a unit that was never created, or a second creation of
+/// a living unit, changes nothing, and the check then fails.
+pub(crate) fn compose(log: &EventLog, defs: &[UnitDef]) -> Result<Composed, StatsError> {
+    let mut lines: Vec<(i32, &LogLine)> = log
+        .lines
+        .iter()
+        .filter_map(|line| match line {
+            LogLine::UnitCreated(e)
+            | LogLine::UnitFinished(e)
+            | LogLine::UnitDestroyed(e)
+            | LogLine::UnitGiven(e) => Some((e.frame, line)),
+            LogLine::StartUnitReplaced(r) => Some((r.frame, line)),
+            _ => None,
+        })
+        .collect();
+    // Stable, so lines on one frame keep the order the logger wrote them in.
+    lines.sort_by_key(|(frame, _)| *frame);
+
+    let mut types = Types {
+        defs,
+        index: HashMap::new(),
+        columns: UnitTypes::default(),
+    };
+    let mut out = Composition::default();
+    let mut living: HashMap<i32, Living> = HashMap::new();
+    // The change that removed each unit id last, as the engine hands ids out
+    // again.
+    let mut destroyed_at: HashMap<i32, usize> = HashMap::new();
+    let mut replaced_early: HashSet<i32> = HashSet::new();
+    // A unit destroyed on the frame it was created can have its
+    // `unit_destroyed` line before its `unit_created` line. The 45 minute
+    // Beyond All Reason benchmark has one. Each such death, by unit and frame.
+    let mut died_unmade: HashMap<i32, i32> = HashMap::new();
+
+    for (_, line) in lines {
+        match line {
+            LogLine::UnitCreated(e) => {
+                if living.contains_key(&e.unit) {
+                    continue;
+                }
+                let unit_type = types.of(e.def)?;
+                living.insert(
+                    e.unit,
+                    Living {
+                        team: e.team,
+                        unit_type,
+                        built: false,
+                    },
+                );
+                out.push(e.frame, e.team, unit_type, why::STARTED, 0, 1);
+                if died_unmade.remove(&e.unit) == Some(e.frame) {
+                    let unit = living.remove(&e.unit).expect("inserted above");
+                    destroyed_at.insert(e.unit, out.len());
+                    out.push(e.frame, unit.team, unit.unit_type, why::LOST, 0, -1);
+                }
+            }
+            LogLine::UnitFinished(e) => {
+                if let Some(unit) = living.get_mut(&e.unit).filter(|u| !u.built) {
+                    unit.built = true;
+                    out.push(e.frame, unit.team, unit.unit_type, why::FINISHED, 1, -1);
+                }
+            }
+            LogLine::UnitDestroyed(e) => {
+                if let Some(unit) = living.remove(&e.unit) {
+                    let reason = if replaced_early.remove(&e.unit) {
+                        why::REPLACED
+                    } else {
+                        why::LOST
+                    };
+                    let (built, building) = counts(&unit, -1);
+                    destroyed_at.insert(e.unit, out.len());
+                    out.push(e.frame, unit.team, unit.unit_type, reason, built, building);
+                } else {
+                    died_unmade.insert(e.unit, e.frame);
+                }
+            }
+            LogLine::UnitGiven(e) => {
+                if let Some(unit) = living.get_mut(&e.unit) {
+                    let (built, building) = counts(unit, 1);
+                    out.push(
+                        e.frame,
+                        unit.team,
+                        unit.unit_type,
+                        why::GIVEN,
+                        -built,
+                        -building,
+                    );
+                    unit.team = e.team;
+                    out.push(
+                        e.frame,
+                        unit.team,
+                        unit.unit_type,
+                        why::RECEIVED,
+                        built,
+                        building,
+                    );
+                }
+            }
+            LogLine::StartUnitReplaced(r) => match destroyed_at.get(&r.unit) {
+                Some(&at) if !living.contains_key(&r.unit) => out.why[at] = why::REPLACED,
+                _ => {
+                    replaced_early.insert(r.unit);
+                }
+            },
+            _ => {}
+        }
+    }
+
+    let mut tally = Tally::default();
+    let dying: HashSet<usize> = log
+        .game_over()
+        .map(|over| {
+            over.dying
+                .iter()
+                .filter_map(|unit| destroyed_at.get(unit).copied())
+                .collect()
+        })
+        .unwrap_or_default();
+    for i in 0..out.len() {
+        let team = out.team[i];
+        match out.why[i] {
+            why::STARTED => *tally.created.entry(team).or_default() += 1,
+            // The engine counts a unit as died only once it removes it, and the
+            // game over line names those it still held.
+            why::LOST | why::REPLACED if !dying.contains(&i) => {
+                *tally.destroyed.entry(team).or_default() += 1
+            }
+            _ => {}
+        }
+    }
+
+    Ok(Composed {
+        types: types.columns,
+        composition: out,
+        tally,
+    })
+}
+
+/// The changes to the built and building counts that one unit makes.
+fn counts(unit: &Living, sign: i8) -> (i8, i8) {
+    if unit.built {
+        (sign, 0)
+    } else {
+        (0, sign)
+    }
+}
+
+/// The counts of units created and destroyed for each team on the game over
+/// line against what the composition counted.
+pub(crate) fn check(over: &LoggedGameOver, tally: &Tally) -> Result<(), StatsError> {
+    let mut differences = Vec::new();
+    for team in &over.teams {
+        let pairs = [
+            ("created", team.units_produced, &tally.created),
+            ("destroyed", team.units_died, &tally.destroyed),
+        ];
+        for (figure, log, counted) in pairs {
+            let counted = counted.get(&team.team).copied().unwrap_or(0);
+            if i64::from(log) != counted {
+                differences.push(CountDifference {
+                    team: team.team,
+                    figure,
+                    log: log.into(),
+                    counted,
+                });
+            }
+        }
+    }
+    if differences.is_empty() {
+        Ok(())
+    } else {
+        Err(StatsError::CountsDiffer(differences))
+    }
+}

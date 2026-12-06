@@ -915,6 +915,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-match-stats"
+version = "0.0.0"
+dependencies = [
+ "coilbox-replay",
+ "coilbox-track",
+ "coilbox-unit-class",
+ "flate2",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "coilbox-oauth"
 version = "0.0.0"
 dependencies = [
