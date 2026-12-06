@@ -161,6 +161,7 @@ export function useMapZoom(
             : moved;
       }
       if (same(next, before)) return;
+      setView(next);
       if (!panned) {
         panned = true;
         dragged = true;
@@ -171,7 +172,6 @@ export function useMapZoom(
           }
         }
       }
-      setView(next);
     };
     const lift = (event: PointerEvent) => {
       if (!pointers.delete(event.pointerId)) return;
