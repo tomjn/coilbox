@@ -15,6 +15,9 @@ export function describeAnalysisRefusal(reason: string | null): string {
       return t`The hub stopped listing the replay before it checked the analysis.`;
     case "check_failed":
       return t`The hub could not finish checking the analysis.`;
+    // A replay the hub listed before it could check server recorded replays.
+    case "no_totals":
+      return t`The hub cannot check an analysis of this replay yet.`;
     default:
       return t`The hub's check found the analysis does not match the replay.`;
   }

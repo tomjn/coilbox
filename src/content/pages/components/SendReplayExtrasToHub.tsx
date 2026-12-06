@@ -104,12 +104,9 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
   );
   const record = replayExtrasOn(extras, hubUrl, gameId);
   const stored = gameId ? analyses.get(gameId) : undefined;
-  // The hub checks a run against the replay's team totals, so a run of a
-  // replay with none is not offered.
-  const reproduced =
-    stored !== undefined &&
-    stored.outcome === "reproduced" &&
-    !stored.totalsUnchecked;
+  // A partly checked run of a server recorded replay is sent too, as the hub
+  // checks it on what the replay holds (#5706).
+  const reproduced = stored !== undefined && stored.outcome === "reproduced";
   const sentAnalysis =
     record?.analysis &&
     stored &&

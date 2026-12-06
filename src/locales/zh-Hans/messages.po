@@ -51295,6 +51295,10 @@ msgstr "中心用不同的键回答了键 {index}。"
 msgid "The hub answered name {index} with a different name."
 msgstr "中心用不同的名称回答了名称 {index}。"
 
+#: src/hub/replayExtras/messages.ts
+msgid "The hub cannot check an analysis of this replay yet."
+msgstr ""
+
 #: src/hub/widgetListing.ts
 msgid "The hub could not add it."
 msgstr ""

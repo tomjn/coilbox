@@ -200,6 +200,21 @@ describe("sending a replay's analysis and track from its page", () => {
           [GAME_ID, { gameId: GAME_ID, outcome: "diverged", loggerVersion: 8 }],
         ])),
     ],
+    [
+      "the run of a server recorded replay diverged",
+      () =>
+        (analyses = new Map([
+          [
+            GAME_ID,
+            {
+              gameId: GAME_ID,
+              outcome: "diverged",
+              loggerVersion: 8,
+              totalsUnchecked: true,
+            },
+          ],
+        ])),
+    ],
     ["there is no analysis", () => (analyses = new Map())],
     [
       "the user was not in the battle",
@@ -215,6 +230,36 @@ describe("sending a replay's analysis and track from its page", () => {
     const { container } = render(<SendReplayExtrasToHub info={INFO} />);
     expect(container.textContent).toBe("");
     INFO.players = players;
+  });
+
+  it("offers the partly checked analysis of a server recorded replay (#5706)", async () => {
+    analyses = new Map([
+      [
+        GAME_ID,
+        {
+          gameId: GAME_ID,
+          outcome: "reproduced",
+          loggerVersion: 8,
+          totalsUnchecked: true,
+        },
+      ],
+    ]);
+    analysisSent.mockResolvedValue({ kind: "sent", state: "checking" });
+    render(<SendReplayExtrasToHub info={INFO} />);
+    await act(async () => {
+      fireEvent.click(button(/Send analysis/));
+    });
+    expect(analysisSent).toHaveBeenCalledWith(HUB, GAME_ID, "grant-1");
+  });
+
+  it("says the hub cannot check a replay it listed before it took server recorded ones", () => {
+    analysisOnHub("refused", "no_totals");
+    render(<SendReplayExtrasToHub info={INFO} />);
+    fireEvent.click(button(/Analysis refused/));
+    expect(
+      screen.getByText("The hub cannot check an analysis of this replay yet."),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Send analysis/ })).toBeNull();
   });
 
   it("offers a replay seeder the analysis of a battle they were not in", async () => {
