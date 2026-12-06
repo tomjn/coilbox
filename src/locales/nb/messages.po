@@ -1666,6 +1666,10 @@ msgstr "{aiShortName} er ikke tilgjengelig i dette spillet"
 msgid "{aiWins} won"
 msgstr "{aiWins} vunnet"
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "{alive} alive, {building} being built, {lost} lost"
+msgstr ""
+
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
 msgid "{already, plural, one {# already was.} other {# already were.}}"
@@ -4141,6 +4145,10 @@ msgstr "{lostCount, plural, one {Dette fjerner {lostNames}. Det som henger på d
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} lysår ({count, plural, one {# system} other {# systemer}})"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "{m} metal, {e} energy"
+msgstr ""
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -11466,6 +11474,10 @@ msgstr "Juster {axisName} midt"
 msgid "Align {axisName} middle. A piece with no shape lines up by its origin."
 msgstr "Juster {axisName} midt. En del uten form justeres etter origo."
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "alive"
+msgstr ""
+
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/components/BuildTreeExportButton.tsx
@@ -12666,6 +12678,15 @@ msgstr "Armløft"
 msgid "Armed at the start"
 msgstr "Aktiv ved start"
 
+#: src/content/pages/components/ReplayArmies.tsx
+#: src/content/pages/components/ReplayPanel.tsx
+msgid "Armies"
+msgstr ""
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Armies at {time}"
+msgstr ""
+
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -12707,6 +12728,7 @@ msgstr "Pansret fortropp"
 msgid "Arms a trigger so its conditions are checked again."
 msgstr "Aktiverer en utløser så betingelsene sjekkes igjen."
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Army"
 msgstr ""
@@ -13913,6 +13935,10 @@ msgstr "Bak boksen i raden Varmevindu, {activityLabel} for alle lag."
 #, fuzzy
 msgid "Behind the unit"
 msgstr "Bak enheten"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "being built"
+msgstr ""
 
 #: src/play/PresetPartsView.tsx
 #, fuzzy
@@ -22134,6 +22160,7 @@ msgstr "Lett"
 #: src/content/matchStats.ts
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -26507,6 +26534,10 @@ msgstr "Skjul dette kartet"
 msgid "Hide unit details"
 msgstr "Skjul enhetsdetaljer"
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Hide unit types no longer held"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "hideSettings id ''{id}'' matches nothing"
@@ -27824,6 +27855,10 @@ msgstr ""
 #, fuzzy
 msgid "In place"
 msgstr "Direkte"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "In production"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
@@ -30802,6 +30837,10 @@ msgstr "Tap"
 #, fuzzy
 msgid "Losses"
 msgstr "Tap"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "lost"
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -38329,6 +38368,7 @@ msgstr "annet"
 #: src/content/mapAggregate.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/storageLabels.ts
@@ -56230,6 +56270,7 @@ msgstr "Uberstress"
 msgid "UI volume"
 msgstr ""
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -56781,6 +56822,10 @@ msgstr "Enheter laget"
 #, fuzzy
 msgid "units matching \"{query}\""
 msgstr "enheter som passer til «{query}»"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Units of {name}"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -57557,6 +57602,7 @@ msgstr "gyldig JSON, men samsvarer ikke med kampanjeskjemaet"
 msgid "valid JSON but does not match the scenario schema"
 msgstr "gyldig JSON, men samsvarer ikke med scenarioskjemaet"
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -59498,6 +59544,7 @@ msgstr "Regnes ut på nytt fra spillets verdi hver gang spillet endres. Skriver 
 msgid "Worked out from what moved"
 msgstr "Utledet fra det som flyttet seg"
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Working out the figures…"
 msgstr ""

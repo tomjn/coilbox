@@ -178,6 +178,9 @@ vi.mock("./components/RemixPanel", () => ({ RemixPanel: () => null }));
 vi.mock("./components/ReplayBuildOrders", () => ({
   ReplayBuildOrders: () => null,
 }));
+vi.mock("./components/ReplayArmies", () => ({
+  ReplayArmies: () => null,
+}));
 vi.mock("./components/ReplayBaseCrops", () => ({
   BasePicturesProvider: ({ children }: { children: ReactNode }) => children,
 }));

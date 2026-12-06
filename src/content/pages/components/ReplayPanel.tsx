@@ -4,7 +4,13 @@ import { useSearchParams } from "react-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /** The tabs of the replay page's panel, in the order they are listed. */
-export const REPLAY_TABS = ["summary", "economy", "builds", "events"] as const;
+export const REPLAY_TABS = [
+  "summary",
+  "economy",
+  "armies",
+  "builds",
+  "events",
+] as const;
 export type ReplayTab = (typeof REPLAY_TABS)[number];
 
 /** The address's `?tab=`, which holds the open tab so a link opens on it. */
@@ -62,6 +68,7 @@ export function ReplayPanel({
   const names: Record<ReplayTab, string> = {
     summary: t`Summary`,
     economy: t`Economy`,
+    armies: t`Armies`,
     builds: t`Build orders`,
     events: t`Events and chat`,
   };
