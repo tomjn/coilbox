@@ -1179,6 +1179,22 @@ Each run was made once, so the 2 seconds between them may be noise. The track ho
 
 No real Zero-K replay could be used. Zero-K's replays are recorded by its server, which writes no team statistics, and the analysis refuses a replay without them. Zero-K also plays on engine 2026.07.04, which has no build for an Apple silicon Mac.
 
+## Measured with the sight of issue #5631
+
+These figures are from three matches recorded on 6 December 2026 on an Apple M1 Pro, each once with [sight](#sight) off and once with it on. The engine time is the whole analysis run with the recorder in it, timed once each. The load average is the 1 minute figure before each run.
+
+Neither benchmark match could be used. The 12.83 minute Splinter Faction match has no replay that plays here, so the 9.5 minute Altair Crossing match of issue #5627 stands in for it, `2026-11-27_13-09-52-305_Altair_Crossing_V4.1_2026.09.03.sdfz`. The 45.83 minute BAR match was recorded on an engine build that is not installed. A 14.63 minute BAR autohost match on All That Glitters stands in for it, `2026-11-29_22-45-33-234_All That Glitters v2.2.3_2026.09.03.sdfz`, with 16 players in 2 ally teams. Both reproduced with sight on and off. The third pair is the recorder's own 360 frame scripted match, `the_rewind_recorder_records_its_fixture_match`.
+
+| Match | Ally teams, Gaia's included | Run, off | Run, on | Track, off | Track, on |
+| --- | --- | --- | --- | --- | --- |
+| Altair Crossing, Splinter Faction 0.2.01 | 3 | 41.54 s at load 6.7 | 42.69 s at load 6.3 | 926,512 bytes | 934,228 bytes, 0.8% more |
+| All That Glitters, BAR | 3 | 154.61 s at load 5.0 | 168.91 s at load 6.5 | 8,593,412 bytes | 8,671,492 bytes, 0.9% more |
+| The scripted match, Splinter Faction 0.2.08 | 3 | 18.15 s | 16.04 s | 2,850 bytes | 2,884 bytes |
+
+The scripted pair ran at a load average of 10.8 and in the same test run, so its times say nothing about the cost. The BAR match took 14.3 seconds longer with sight on, 9.2%. Each run was made once, and the Altair Crossing runs of issue #5627 differed by up to 7.8 seconds with nothing changed, so how much of that is sight is not known. The BAR dump has 7,132,246 unit samples, and the recorder asks the engine once for each ally team on each, 21,396,738 times. It wrote 18,424 sight rows.
+
+No match with 8 or more ally teams could be recorded. The only replays here with that many are 7 Zero-K matches recorded by Zero-K's server on engine 2026.07.04, which is not installed and has no build for an Apple silicon Mac, and whose replays hold no team statistics for an analysis to check against. The recorder's cost rises with the number of ally teams, so a free for all of 8 is expected to cost more than these, by an amount not measured. The faster ways the issue names, sampling sight less often or having the synced half pass on the engine's `UnitEnteredLos` and `UnitLeftLos` call-ins, were not tried.
+
 ## Savings considered and rejected
 
 Each was measured on the BAR benchmark against the 4,805,376 byte projection unless it says otherwise.
