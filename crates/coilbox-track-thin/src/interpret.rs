@@ -369,6 +369,7 @@ impl Interpreter {
                     builder: t.builder,
                     builds: t.builds,
                     armed: t.armed,
+                    flies: t.flies,
                     icon_type: t.icon_type.clone(),
                     ..UnitType::default()
                 };

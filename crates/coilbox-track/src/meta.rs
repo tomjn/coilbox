@@ -121,6 +121,7 @@ pub(crate) fn encode_info(info: &Info) -> Result<Chunk> {
                     (t.builder, BUILDER),
                     (t.builds, BUILDS),
                     (t.armed, ARMED),
+                    (t.flies, FLIES),
                 ]
                 .iter()
                 .filter(|(set, _)| *set)
@@ -173,6 +174,7 @@ fn decode_unit_types(c: &Chunk, unit_defs: usize) -> Result<Vec<UnitType>> {
                 builder: flag(unit_type_flag::BUILDER),
                 builds: flag(unit_type_flag::BUILDS),
                 armed: flag(unit_type_flag::ARMED),
+                flies: flag(unit_type_flag::FLIES),
                 icon_type: icons.get(i).cloned().unwrap_or_default(),
                 ..UnitType::default()
             }

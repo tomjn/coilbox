@@ -283,6 +283,17 @@ fn footprints_that_do_not_pair_with_the_names_are_refused() {
 }
 
 #[test]
+fn a_unit_type_that_can_fly_reads_back_as_flying() {
+    let mut track = random_track(9, 3, 40, 4);
+    track.info.unit_types[1].flies = true;
+    let info = open(&track).info().unwrap();
+    let flies: Vec<bool> = info.unit_types.iter().map(|t| t.flies).collect();
+    assert_eq!(flies, [false, true, false]);
+    let kbot = &info.unit_types[1];
+    assert!(kbot.mobile && kbot.armed && !kbot.builder && !kbot.builds);
+}
+
+#[test]
 fn each_unit_definition_keeps_its_unit_type() {
     let track = random_track(9, 3, 40, 4);
     let info = open(&track).info().unwrap();

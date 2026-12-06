@@ -93,6 +93,9 @@ const POSITION_FRAMES: [u32; 4] = [30, 90, 150, 270];
 /// the unitsync worker's `--unit-dataset` reads from the game's files, so they
 /// do not come from the recorder they check.
 const KNOWN_UNIT_TYPE: (&str, f32, f32, f32) = ("fedak", 68.0, 204.0, 400.0);
+/// The fixture's aircraft, whose definition in the game's files sets
+/// `canFly`. `fedak`, a ground unit, does not.
+const KNOWN_AIRCRAFT: &str = "airscoutxl";
 /// The unit types in the run's match stats file: the two units that move and
 /// die are one type, and the shield generator and the air scout one each.
 const KNOWN_STATS_UNIT_TYPES: usize = 3;
@@ -446,6 +449,14 @@ fn the_rewind_recorder_records_its_fixture_match() {
                     .iter()
                     .position(|n| n == name)
                     .map(|i| &info.unit_types[i]);
+                let flies = |n: &str| {
+                    info.unit_defs
+                        .iter()
+                        .position(|d| d == n)
+                        .map_or("not in the track".to_string(), |i| {
+                            info.unit_types[i].flies.to_string()
+                        })
+                };
                 let text: String = run
                     .events
                     .as_deref()
@@ -478,6 +489,12 @@ fn the_rewind_recorder_records_its_fixture_match() {
                         known.map_or(f32::NAN, |t| t.max_weapon_range),
                         range,
                     ),
+                    claim(
+                        &format!("{KNOWN_AIRCRAFT} can fly"),
+                        flies(KNOWN_AIRCRAFT),
+                        true,
+                    ),
+                    claim(&format!("{name} can fly"), flies(name), false),
                     // Counts, so a run with no unit types at all does not pass.
                     claim(
                         "unit types the stats file has from the log",

@@ -1258,7 +1258,8 @@ local TYPE_PARAMS = {
 -- ranges and what the unit classifier reads. The unsynced half reads the
 -- engine's definitions with the match's mod options applied. "mobile",
 -- "builder", "builds" and "armed" follow the replay logger's unit_def line, so
--- a track and a log of one run class a unit alike.
+-- a track and a log of one run class a unit alike. "flies" is the engine's
+-- canFly.
 local function unitType(def)
 	local parts = {}
 	local function add(key, value)
@@ -1281,6 +1282,9 @@ local function unitType(def)
 	end
 	if type(def.weapons) == "table" and #def.weapons > 0 then
 		parts[#parts + 1] = '"armed":true'
+	end
+	if def.canFly then
+		parts[#parts + 1] = '"flies":true'
 	end
 	for _, key in ipairs(TYPE_NUMBERS) do
 		add(key, def[key])

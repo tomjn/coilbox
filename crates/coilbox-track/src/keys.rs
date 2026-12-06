@@ -354,6 +354,9 @@ pub struct UnitType {
     pub builds: bool,
     /// It has a weapon, a shield included.
     pub armed: bool,
+    /// It can fly: the engine's `canFly`. A track from before recorder
+    /// version 9 says no for every unit type.
+    pub flies: bool,
     /// The map icon the engine draws it with. The engine gives `default` to a
     /// definition that names none.
     pub icon_type: String,
@@ -453,6 +456,7 @@ pub mod unit_type_flag {
     pub const BUILDER: u8 = 2;
     pub const BUILDS: u8 = 4;
     pub const ARMED: u8 = 8;
+    pub const FLIES: u8 = 16;
 }
 
 /// Names, teams and the map. Every other part of the file refers to a
