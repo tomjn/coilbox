@@ -546,7 +546,10 @@ fn the_file_reads_back_as_it_was_written() {
             .unwrap(),
     )
     .unwrap();
-    assert_eq!(json["statsVersion"], 4);
+    assert_eq!(json["statsVersion"], 5);
+    assert_eq!(json["advantageRules"]["stretch"], 1800);
+    assert!(json["advantage"]["metalIncome"].is_array());
+    assert!(json["keyMoments"]["swing"].is_array());
     assert_eq!(json["unitTypes"]["mobile"], serde_json::json!([true]));
     assert_eq!(json["kills"]["killerTeam"], serde_json::json!([1]));
     assert_eq!(

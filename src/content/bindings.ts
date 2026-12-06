@@ -1899,6 +1899,45 @@ export interface MatchStats {
       present: number[];
     };
   };
+  /**
+   * How the advantage was sampled and what counted as a key moment. Added in
+   * version 5, present with `advantage`. Shares and swings are in ten
+   * thousandths.
+   */
+  advantageRules?: {
+    step: number;
+    stretch: number;
+    moments: number;
+    minSwing: number;
+    minArmy: number;
+  };
+  /**
+   * Each side's share of all sides' amount, side then sample, in ten
+   * thousandths that add up to 10000 at every sample. Sample `i` is at frame
+   * `firstFrame + i * advantageRules.step`. Added in version 5.
+   */
+  advantage?: {
+    /** Each side's ally team. */
+    sides: number[];
+    /** The teams on each side. */
+    teams: number[][];
+    army: number[][];
+    economy: number[][];
+    /** Absent for a track with no team numbers, and named in `missing`. */
+    metalIncome?: number[][];
+    energyIncome?: number[][];
+  };
+  /** The largest swings in army share, largest first. Added in version 5. */
+  keyMoments?: {
+    frame: number[];
+    start: number[];
+    end: number[];
+    /** The ally team of the side that gained. */
+    side: number[];
+    swing: number[];
+    /** A row of `battles`, or `null`. */
+    battle: (number | null)[];
+  };
 }
 
 /** Why a replay has no match stats file. */

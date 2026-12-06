@@ -25,17 +25,19 @@ use flate2::write::GzEncoder;
 use flate2::Compression;
 use serde::{Deserialize, Serialize};
 
+mod advantage;
 mod battles;
 mod composition;
 mod kills;
 mod value;
 
+pub use advantage::{RULES as ADVANTAGE_RULES, WHOLE as WHOLE_SHARE};
 pub use battles::RULES as BATTLE_RULES;
 pub use composition::why;
 
 /// The version of the file's format. Raised whenever a part is added or a
 /// part's meaning changes, so a reader can tell a file made before the change.
-pub const STATS_VERSION: u32 = 4;
+pub const STATS_VERSION: u32 = 5;
 
 /// Frames between two samples of [`Value`].
 pub const VALUE_STEP: u32 = 30;
@@ -90,6 +92,75 @@ pub struct MatchStats {
     /// Added in version 4.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub battles: Option<Battles>,
+    /// The rules [`MatchStats::advantage`] and [`MatchStats::key_moments`]
+    /// were worked out with. Added in version 5, and present whenever
+    /// `advantage` is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advantage_rules: Option<AdvantageRules>,
+    /// Added in version 5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advantage: Option<Advantage>,
+    /// Added in version 5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key_moments: Option<KeyMoments>,
+}
+
+/// How the advantage was sampled and what counted as a key moment. Shares
+/// and swings are in ten thousandths of a whole.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct AdvantageRules {
+    /// Frames between two samples of [`Advantage`], a whole number of
+    /// [`VALUE_STEP`]s.
+    pub step: u32,
+    /// The frames a swing is measured over, a whole number of steps.
+    pub stretch: u32,
+    /// The most key moments kept.
+    pub moments: u32,
+    /// The least rise in a side's share of army value that is a key moment.
+    pub min_swing: i64,
+    /// The least army value all sides together must have at both ends of a
+    /// stretch for it to hold a key moment, as a part of the most they had
+    /// at any sample of the match.
+    pub min_army: i64,
+}
+
+/// Each side's share of what all sides had, sampled every
+/// [`AdvantageRules::step`] frames from the file's first frame. A share is in
+/// ten thousandths, and the sides' shares add up to 10,000 at every sample.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Advantage {
+    /// Each side's ally team, in rising order.
+    pub sides: Vec<i32>,
+    /// The teams on each side.
+    pub teams: Vec<Vec<i32>>,
+    /// Side, then sample.
+    pub army: Vec<Vec<i64>>,
+    pub economy: Vec<Vec<i64>>,
+    /// `None` for a track with no team numbers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metal_income: Option<Vec<Vec<i64>>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub energy_income: Option<Vec<Vec<i64>>>,
+}
+
+/// The largest swings in a side's share of army value, largest first, as
+/// columns.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct KeyMoments {
+    /// The sample in the stretch where the side's share rose most.
+    pub frame: Vec<i32>,
+    /// The stretch the swing was measured over.
+    pub start: Vec<i32>,
+    pub end: Vec<i32>,
+    /// The ally team of the side that gained.
+    pub side: Vec<i32>,
+    /// How much its share of army value rose over the stretch.
+    pub swing: Vec<i64>,
+    /// A row of [`Battles`], or `None` where no battle was being fought.
+    pub battle: Vec<Option<u32>>,
 }
 
 /// What counted as a battle. Distances are in elmos.
@@ -512,6 +583,26 @@ fn compute_with<R: Read + Seek>(
                 (None, None)
             }
         };
+    let gaia_team = log.header().map(|h| h.gaia_team);
+    let (advantage, has_income, army_totals) = advantage::advantage(
+        track,
+        &value,
+        first_frame,
+        last_frame,
+        gaia_team,
+        &ADVANTAGE_RULES,
+    )?;
+    if !has_income {
+        missing.push("advantage.metalIncome".to_string());
+        missing.push("advantage.energyIncome".to_string());
+    }
+    let key_moments = advantage::key_moments(
+        &advantage,
+        &army_totals,
+        battles.as_ref(),
+        first_frame,
+        &ADVANTAGE_RULES,
+    );
 
     Ok(MatchStats {
         stats_version: STATS_VERSION,
@@ -529,6 +620,9 @@ fn compute_with<R: Read + Seek>(
         team_unit_types: Some(team_unit_types),
         battle_rules,
         battles,
+        advantage_rules: Some(ADVANTAGE_RULES),
+        advantage: Some(advantage),
+        key_moments: Some(key_moments),
     })
 }
 

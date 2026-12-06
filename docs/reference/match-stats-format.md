@@ -2,7 +2,7 @@
 
 A match stats file holds figures worked out once from an analysed replay, so a reader can draw them without the event log or the track. It says what each team owned at every moment of the match and what that was worth. Coilbox, the replay runner and the hub read the same file.
 
-This page is the contract with the hub. It describes version 4. The Rust crate `crates/coilbox-match-stats` (issue #5632) writes it, from the event log and the [track](replay-track-format.md) of one analysis. The design it follows is `docs/superpowers/specs/2026-12-05-replay-unit-state-and-match-stats-design.md`.
+This page is the contract with the hub. It describes version 5. The Rust crate `crates/coilbox-match-stats` (issue #5632) writes it, from the event log and the [track](replay-track-format.md) of one analysis. The design it follows is `docs/superpowers/specs/2026-12-05-replay-unit-state-and-match-stats-design.md`.
 
 ## The file
 
@@ -14,11 +14,11 @@ Frames are simulation frames, counted from the start of the match. `framesPerSec
 
 ## Versions
 
-`statsVersion` is 4 in this version. It goes up when a part is added to the file or a part changes what it means. A file with an older `statsVersion` than the reader's is out of date, and the app and the runner make it again from the same log and track with no engine run.
+`statsVersion` is 5 in this version. It goes up when a part is added to the file or a part changes what it means. A file with an older `statsVersion` than the reader's is out of date, and the app and the runner make it again from the same log and track with no engine run.
 
-Version 1 has [unit types](#unit-types), [composition](#composition) and [value](#value). Version 2 adds [kills](#kills) and [team unit types](#team-unit-types), and changes nothing in the version 1 parts. Version 3 adds the `mobile` column to [unit types](#unit-types), and changes no other column. Version 4 adds [battles](#battles) and the `battleRules` header key, and changes nothing in the earlier parts.
+Version 1 has [unit types](#unit-types), [composition](#composition) and [value](#value). Version 2 adds [kills](#kills) and [team unit types](#team-unit-types), and changes nothing in the version 1 parts. Version 3 adds the `mobile` column to [unit types](#unit-types), and changes no other column. Version 4 adds [battles](#battles) and the `battleRules` header key, and changes nothing in the earlier parts. Version 5 adds [advantage](#advantage), [key moments](#key-moments) and the `advantageRules` header key, and changes nothing in the earlier parts.
 
-The file is made in parts. Later versions add matchups, advantage, key moments, economy health and first sight, each raising `statsVersion`. A part the writer could not make is left out of the file and named in `missing`. A column the writer could not fill is named there as the part's key, a dot and the column's key, such as `battles.wreckMetal`, and the part is still in the file.
+The file is made in parts. Later versions add matchups, economy health and first sight, each raising `statsVersion`. A part the writer could not make is left out of the file and named in `missing`. A column the writer could not fill is named there as the part's key, a dot and the column's key, such as `battles.wreckMetal`, and the part is still in the file.
 
 ## In the app
 
@@ -32,7 +32,7 @@ The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings
 
 | Key | Type | What it is |
 |---|---|---|
-| `statsVersion` | integer | The format version, 4 |
+| `statsVersion` | integer | The format version, 5 |
 | `gameId` | string | The replay's game id, 32 lowercase hex digits, from the track's header |
 | `loggerVersion` | integer | The version of the logger that wrote the event log, as stamped on the stored analysis |
 | `recorderVersion` | integer | The version of the recorder that wrote the track, from the track's header |
@@ -47,6 +47,9 @@ The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings
 | `teamUnitTypes` | object | [Team unit types](#team-unit-types). Absent when named in `missing`, and in a version 1 file |
 | `battleRules` | object | The rules [battles](#battles) were found with. Present whenever `battles` is |
 | `battles` | object | [Battles](#battles). Absent when named in `missing`, and in a file before version 4 |
+| `advantageRules` | object | The [rules](#advantage-rules) advantage and key moments were worked out with. Present whenever `advantage` is |
+| `advantage` | object | [Advantage](#advantage). Absent in a file before version 5 |
+| `keyMoments` | object | [Key moments](#key-moments). Absent in a file before version 5 |
 
 ## Unit types
 
@@ -226,6 +229,65 @@ One row for each team and unit type in each battle that lost or had a unit of th
 
 The rows of one battle and team add up to its `lost` and `present` in battle teams.
 
+## Advantage
+
+Which side was ahead over the match: each side's share of what all sides had, sampled at a fixed step.
+
+A side is an ally team: the teams that fought together. The track's info chunk says which ally team each team is on, and Gaia's team, which the log's header names, is no side. A match can have more than two sides.
+
+| Key | Type | What it is |
+|---|---|---|
+| `sides` | array of integers | Each side's ally team, in rising order. Every other array in the part has one entry for each side, in this order |
+| `teams` | array of arrays of integers | The teams on each side, in rising order |
+| `army` | array of arrays of integers | Each side's share of all sides' army value: side, then sample |
+| `economy` | array of arrays of integers | Each side's share of all sides' economy value: side, then sample |
+| `metalIncome` | array of arrays of integers | Each side's share of all sides' metal income: side, then sample. Absent when the track has no team numbers, and then `missing` names `advantage.metalIncome` |
+| `energyIncome` | array of arrays of integers | Each side's share of all sides' energy income, the same way. Absent with `metalIncome`, and then `missing` names `advantage.energyIncome` |
+
+Sample `i` is at frame `firstFrame + i * advantageRules.step`, and there are `floor((lastFrame - firstFrame) / advantageRules.step) + 1` samples. The step is a whole number of [value](#value) steps, so sample `i` is value sample `i * advantageRules.step / value.step`.
+
+A share is an integer in ten thousandths: 10,000 is the whole and 5,000 is half. At every sample the sides' shares add up to exactly 10,000. Each side gets the whole ten thousandths of its exact share, rounded down, and the ten thousandths left over go one each to the sides that lost most by rounding down, the earlier side first on a tie. When every side's amount is 0, as at the start of a match, the sides share the whole equally, because no side is ahead.
+
+What each share is of:
+
+- Army value is the metal of the side's finished, living units of the `offence` and `defence` classes, from `value.alive.metal`. It is the grids' army column, so a chart of shares agrees with the grids.
+- Economy value is the metal of the side's finished, living units of the `economy` class, the same way. Every other class is in neither.
+- Metal income and energy income are the side's teams' income numbers in the track's [team numbers](replay-track-format.md#team-numbers), codes 3 and 19, at the sample's frame. A team with no track for the code in a window had 0. A track from before recorder version 4 holds no team numbers.
+
+## Key moments
+
+The moments the lead in army value changed most. A table with one row for each moment, largest swing first.
+
+| Column | Type | What it is |
+|---|---|---|
+| `frame` | integer | The sample in the stretch at which the side's army share rose most since the sample before it. This is where to mark the moment on a timeline |
+| `start` | integer | The frame of the sample the swing was measured from |
+| `end` | integer | The frame of the sample the swing was measured to, `advantageRules.stretch` frames after `start` |
+| `side` | integer | The ally team of the side that gained, one of `advantage.sides` |
+| `swing` | integer | How much the side's `army` share rose from `start` to `end`, in ten thousandths |
+| `battle` | integer or `null` | The row of [battles](#battles) being fought between `frame - advantageRules.step` and `frame`. When several were, the one in which the most metal was lost, the earlier on a tie. `null` when none was, as when a side built its army up faster than the other |
+
+How the moments are chosen:
+
+1. Every stretch of `stretch` frames between two samples is a candidate for each side whose army share rose by at least `minSwing` over it.
+2. A stretch counts only when all sides' army value together, at both its ends, is at least `minArmy` ten thousandths of the most it was at any sample of the match. A few units early in a match move the shares a long way, and this leaves those out.
+3. Candidates are taken largest swing first, then earliest `end`, then earliest side, and one is kept unless its stretch overlaps the stretch of a moment already kept. Stretches that only touch at one end do not overlap.
+4. At most `moments` are kept. A quiet match can have fewer, or none.
+
+Two moments can be in the same battle. A long battle can turn more than once, and in a long match one battle can last most of the late game.
+
+### Advantage rules
+
+`advantageRules` holds the values the file's advantage and key moments were worked out with. They were chosen by reading the moments found in the two matches under [sizes](#sizes) against their kills, value and battles, and a later version may change them.
+
+| Key | Type | Value in version 5 | What it is |
+|---|---|---|---|
+| `step` | integer | 150 | Frames between two samples of advantage, so one every 5 seconds |
+| `stretch` | integer | 1800 | Frames a swing is measured over, so 60 seconds |
+| `moments` | integer | 5 | The most key moments kept |
+| `minSwing` | integer | 500 | The least rise in army share, in ten thousandths, that is a key moment |
+| `minArmy` | integer | 2000 | The least army value of all sides together at both ends of a stretch, in ten thousandths of the most they had at any sample |
+
 ## Checks
 
 The writer checks its own work before it writes anything. For each team on the log's `game_over` line, the number of `started` rows must equal the engine's `unitsProduced`, and the number of `lost` and `replaced` rows must equal the engine's `unitsDied`. A unit the `game_over` line lists in `dying` had a `unit_destroyed` line and was not yet counted by the engine, so its row is left out of the second count. A file that fails either count is not written.
@@ -242,17 +304,19 @@ A reader that keeps the analysis log can repeat the count check. Nothing else in
 
 Measured on 6 December 2026 with `cargo run --release -p coilbox-match-stats --example measure`, on copies of the stored analysis, unit definition set and track. "JSON" is the file before gzip and "gzip" is the file as stored and sent.
 
-| Match | Length | Frames | Teams | Unit types | Composition rows | Value samples | Kills rows | Team unit types rows | Battles | JSON bytes | gzip bytes |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Beyond All Reason, the track format page's benchmark, `6e52cd6a04243a12ff259e18e463ffda` | 45.83 minutes | 82,496 | 2 | 101 | 3,516 | 2,750 | 856 | 129 | 21 | 524,114 | 67,421 |
-| Splinter Faction, `2081096badb8e5a0a4634e7c370c9bb4` | 9.5 minutes | 17,117 | 2 | 27 | 870 | 571 | 218 | 41 | 4 | 100,729 | 15,349 |
+| Match | Length | Frames | Teams | Unit types | Composition rows | Value samples | Kills rows | Team unit types rows | Battles | Key moments | JSON bytes | gzip bytes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Beyond All Reason, the track format page's benchmark, `6e52cd6a04243a12ff259e18e463ffda` | 45.83 minutes | 82,496 | 2 | 101 | 3,516 | 2,750 | 856 | 129 | 21 | 5 | 546,510 | 75,100 |
+| Splinter Faction, `2081096badb8e5a0a4634e7c370c9bb4` | 9.5 minutes | 17,117 | 2 | 27 | 870 | 571 | 218 | 41 | 4 | 4 | 105,624 | 17,194 |
 
-In version 3, before battles, the same matches were 517,204 and 98,900 bytes of JSON, and 65,440 and 14,722 bytes of gzip. In version 1, before kills and team unit types, they were 482,556 and 90,355 bytes of JSON, and 54,310 and 11,853 bytes of gzip.
+In version 4, before advantage and key moments, the same matches were 524,114 and 100,729 bytes of JSON, and 67,421 and 15,349 bytes of gzip. In version 3, before battles, the same matches were 517,204 and 98,900 bytes of JSON, and 65,440 and 14,722 bytes of gzip. In version 1, before kills and team unit types, they were 482,556 and 90,355 bytes of JSON, and 54,310 and 11,853 bytes of gzip.
 
-Neither track holds feature metal, as both were recorded before recorder version 8, so both files name `battles.wreckMetal` in `missing`. `cargo run --release -p coilbox-match-stats --example battles` prints a match's battles, and checks them against the units killed by another team in the log.
+Neither track holds feature metal, as both were recorded before recorder version 8, so both files name `battles.wreckMetal` in `missing`. `cargo run --release -p coilbox-match-stats --example battles` prints a match's battles, and checks them against the units killed by another team in the log. `--example moments` prints its key moments, with each side's army value, share and metal lost over each moment's stretch.
+
+Both tracks hold team numbers, from recorder versions 4 and 5, so both files have the income shares.
 
 The Splinter Faction row is not the 12.83 minute benchmark the track format page measures. That replay's stored analysis is from logger version 1 and diverged, its track is no longer stored, and the game build it was recorded on, `SplinterFaction $VERSION`, is not installed, so it could not be recorded again. The row is instead the longest Splinter Faction match that had a stored analysis and a track in the profile measured, and its analysis reproduced the match.
 
-The hub takes the file in one request with a limit of 5 MB. The larger file is 67,421 bytes compressed, under 2% of that.
+The hub takes the file in one request with a limit of 5 MB. The larger file is 75,100 bytes compressed, under 2% of that.
 
-Each file took under 0.2 seconds to compute on an Apple silicon Mac: 196 ms for the Beyond All Reason match and 34 ms for the Splinter Faction one, in a release build. Finding battles reads the track a second time for the units in each battle's area. Version 3 took 110 ms and 23 ms, and version 1 took 77 ms and 14 ms.
+Each file took under 0.3 seconds to compute on an Apple silicon Mac: 278 ms for the Beyond All Reason match and 48 ms for the Splinter Faction one, in a release build. Finding battles reads the track a second time for the units in each battle's area, and the income shares read it a third time for the team numbers. Version 4 took 196 ms and 34 ms. Version 3 took 110 ms and 23 ms, and version 1 took 77 ms and 14 ms.
