@@ -53,6 +53,7 @@ import { ReplayAwards } from "./components/ReplayAwards";
 import { BasePicturesProvider } from "./components/ReplayBaseCrops";
 import { ReplayBattles } from "./components/ReplayBattles";
 import { ReplayBuildOrders } from "./components/ReplayBuildOrders";
+import { ReplayEconomyHealth } from "./components/ReplayEconomyHealth";
 import { ReplayEventList } from "./components/ReplayEventList";
 import { ReplayMapCard } from "./components/ReplayMapCard";
 import { ReplayNotes } from "./components/ReplayNotes";
@@ -613,11 +614,14 @@ export default function ReplayDetailPage() {
                       ),
                       economy:
                         replay && showStats ? (
-                          <MatchStatsSection
-                            part="chart"
-                            info={info}
-                            replayPath={replay.path}
-                          />
+                          <>
+                            <MatchStatsSection
+                              part="chart"
+                              info={info}
+                              replayPath={replay.path}
+                            />
+                            <ReplayEconomyHealth info={info} />
+                          </>
                         ) : undefined,
                       armies:
                         replay && showStats ? (
