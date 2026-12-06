@@ -2,14 +2,14 @@
  * The value of a curve at a frame, from the keys either side of it (#3806).
  *
  * This is `crates/coilbox-track/src/curve.rs` for the curves a top down map
- * view draws: a unit's position and facing, its health and build progress, and
- * a projectile. It is the same arithmetic in the same order, in `number`s,
+ * view draws: a unit's position and facing, its health, build progress, shield,
+ * flags, stockpile, unit rules parameters and targets, and a projectile. It is the same arithmetic in the same order, in `number`s,
  * which are the `f64`s the Rust uses. Positions and velocities arrive as `f32`
  * holding whole steps of a power of two, so they are exact. The test
  * `curves.test.ts` holds this to the values the Rust reader gives.
  *
  * Not ported, because the map view does not use them: a unit's height, its
- * pose tracks, its targets and its build queue.
+ * pose tracks and its build queue.
  *
  * Before a curve's first key its value is that key's value, and after its last
  * key the same. A frame on a key gives that key's value exactly.
@@ -233,6 +233,115 @@ export function statusAt(
   out.health = mix(w.statusHealth[a], w.statusHealth[b]);
   out.build = mix(w.statusBuild[a], w.statusBuild[b]);
   return true;
+}
+
+/**
+ * The status key unit `unit` is on at `frame`: the last at or before it, or
+ * the first when the frame is before them all. -1 when the unit has no status
+ * keys. Flags, stockpile and unit rules parameters hold from one key to the
+ * next, so this key's are the unit's at `frame`.
+ */
+export function statusKeyAt(
+  w: TrackWindow,
+  unit: number,
+  frame: number,
+): number {
+  return locate(
+    w.statusFrame,
+    w.unitStatusStart[unit],
+    w.unitStatusStart[unit + 1],
+    frame,
+  )
+    ? span.a
+    : -1;
+}
+
+/** Unit `unit`'s `STATUS_FLAG` bits at `frame`, 0 when it has no status keys. */
+export function statusFlagsAt(
+  w: TrackWindow,
+  unit: number,
+  frame: number,
+): number {
+  const s = statusKeyAt(w, unit, frame);
+  return s < 0 ? 0 : w.statusFlags[s];
+}
+
+/** How many shots unit `unit`'s stockpile holds at `frame`. */
+export function stockpileAt(
+  w: TrackWindow,
+  unit: number,
+  frame: number,
+): number {
+  const s = statusKeyAt(w, unit, frame);
+  return s < 0 ? 0 : w.statusStockpile[s];
+}
+
+/**
+ * Unit `unit`'s shield charge at `frame`, from 0 to 1 of its unit type's
+ * `shieldPower`, in a straight line between keys. 0 when it has no status keys
+ * or no shield.
+ */
+export function shieldAt(w: TrackWindow, unit: number, frame: number): number {
+  if (
+    !locate(
+      w.statusFrame,
+      w.unitStatusStart[unit],
+      w.unitStatusStart[unit + 1],
+      frame,
+    )
+  ) {
+    return 0;
+  }
+  const { a, b, s } = span;
+  const from = w.statusShield[a];
+  if (b < 0) return from / FRACTION_FULL;
+  return (from + (w.statusShield[b] - from) * s) / FRACTION_FULL;
+}
+
+/**
+ * Unit `unit`'s number for the unit rules parameter `param`, an index in the
+ * header's `unitParams`, at `frame`. Undefined when the unit has never had one,
+ * which is not the same as 0.
+ */
+export function unitParamAt(
+  w: TrackWindow,
+  unit: number,
+  param: number,
+  frame: number,
+): number | undefined {
+  const s = statusKeyAt(w, unit, frame);
+  if (s < 0) return undefined;
+  for (let i = w.paramStart[s]; i < w.paramStart[s + 1]; i++) {
+    if (w.paramIndex[i] === param) return w.paramValue[i];
+  }
+  return undefined;
+}
+
+/**
+ * The target key unit `unit` holds at `frame` for weapon `weapon`, counting
+ * from 1, or 0 for its builder work. Read the target with `targetKind[k]`,
+ * `targetReference[k]`, `targetX[k]`, `targetZ[k]` and `targetBuildPower[k]`.
+ * -1 when the unit has no target on that weapon anywhere in the window. A key
+ * whose kind `TARGET_KIND` does not list also means no target.
+ */
+export function targetKeyAt(
+  w: TrackWindow,
+  unit: number,
+  weapon: number,
+  frame: number,
+): number {
+  for (let t = w.unitTargetStart[unit]; t < w.unitTargetStart[unit + 1]; t++) {
+    if (w.targetWeapon[t] !== weapon) continue;
+    return locate(
+      w.targetFrame,
+      w.targetKeyStart[t],
+      w.targetKeyStart[t + 1],
+      frame,
+    )
+      ? span.a
+      : -1;
+  }
+  return -1;
 }
 
 /**

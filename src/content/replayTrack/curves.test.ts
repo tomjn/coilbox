@@ -19,11 +19,21 @@ import {
   type ProjectileValue,
   projectileAt,
   type StatusValue,
+  shieldAt,
   statusAt,
+  statusFlagsAt,
+  stockpileAt,
   type TransformValue,
+  targetKeyAt,
   transformAt,
+  unitParamAt,
 } from "./curves";
-import { decodeWindowPayload, type TrackWindow } from "./trackWindow";
+import {
+  decodeWindowPayload,
+  STATUS_FLAG,
+  TARGET_KIND,
+  type TrackWindow,
+} from "./trackWindow";
 import { windowOfFrame } from "./windowStore";
 
 const EPSILON = 1e-9;
@@ -182,6 +192,107 @@ describe("statusAt", () => {
       );
       near(out.health, c.health, `${where} health`);
       near(out.build, c.build, `${where} build`);
+    }
+  });
+});
+
+describe("a unit's state", () => {
+  it("reads the cloak back off before frame 75 and on from it", () => {
+    // Unit 0 cloaks at frame 75, part way through window 1 (frames 60 to
+    // 120), and uncloaks at frame 130 in window 2.
+    const w = windows[1];
+    const unit = unitIndex(w, 0);
+    const cloaked = (frame: number) =>
+      (statusFlagsAt(w, unit, frame) & STATUS_FLAG.cloaked) !== 0;
+    expect(cloaked(60)).toBe(false);
+    expect(cloaked(74)).toBe(false);
+    expect(cloaked(75)).toBe(true);
+    expect(cloaked(119)).toBe(true);
+    expect(statusFlagsAt(w, unit, 74) & STATUS_FLAG.on).toBe(STATUS_FLAG.on);
+    const later = windows[2];
+    expect(
+      statusFlagsAt(later, unitIndex(later, 0), 130) & STATUS_FLAG.cloaked,
+    ).toBe(0);
+  });
+
+  it("gives flags, shield, stockpile and parameters as the Rust reader gives them", () => {
+    expect(fixture.status.some((c) => c.flags & STATUS_FLAG.cloaked)).toBe(
+      true,
+    );
+    for (const c of fixture.status) {
+      const w = windows[c.window];
+      const unit = unitIndex(w, c.serial);
+      const where = `unit ${c.serial} frame ${c.frame} window ${c.window}`;
+      expect(statusFlagsAt(w, unit, c.frame), `${where} flags`).toBe(c.flags);
+      expect(stockpileAt(w, unit, c.frame), `${where} stockpile`).toBe(
+        c.stockpile,
+      );
+      near(shieldAt(w, unit, c.frame), c.shield, `${where} shield`);
+      const names = fixture.header.unitParams;
+      for (let p = 0; p < names.length; p++) {
+        const set = c.params.find(([index]) => index === p);
+        expect(unitParamAt(w, unit, p, c.frame), `${where} ${names[p]}`).toBe(
+          set?.[1],
+        );
+      }
+    }
+  });
+});
+
+describe("targetKeyAt", () => {
+  it("gives each weapon's target as the Rust reader gives it", () => {
+    const kinds = new Set(fixture.target.map((c) => c.kind));
+    for (const kind of [
+      TARGET_KIND.unit,
+      TARGET_KIND.position,
+      TARGET_KIND.buildUnit,
+      TARGET_KIND.reclaimFeature,
+    ]) {
+      expect(kinds.has(kind), `the fixture has kind ${kind}`).toBe(true);
+    }
+    for (const c of fixture.target) {
+      const w = windows[c.window];
+      const where = `unit ${c.serial} weapon ${c.weapon} frame ${c.frame} window ${c.window}`;
+      const k = targetKeyAt(w, unitIndex(w, c.serial), c.weapon, c.frame);
+      expect(k, where).toBeGreaterThanOrEqual(0);
+      expect(w.targetKind[k], `${where} kind`).toBe(c.kind);
+      if (c.targetSerial !== null) {
+        expect(w.unitSerial[w.targetReference[k]], `${where} unit`).toBe(
+          c.targetSerial,
+        );
+      } else {
+        expect(w.targetReference[k], `${where} reference`).toBe(c.reference);
+      }
+      expect(w.targetX[k], `${where} x`).toBe(c.x);
+      expect(w.targetZ[k], `${where} z`).toBe(c.z);
+      expect(w.targetBuildPower[k], `${where} power`).toBe(c.buildPower);
+    }
+  });
+
+  it("gives -1 for a weapon with no target in the window", () => {
+    const w = windows[1];
+    expect(targetKeyAt(w, unitIndex(w, 1), 1, 70)).toBe(-1);
+    expect(targetKeyAt(w, unitIndex(w, 0), 2, 70)).toBe(-1);
+  });
+});
+
+describe("a track from recorder version 5", () => {
+  it("loads, with no unit types and no state", () => {
+    const old = fixture.recorder5;
+    expect(old.header.recorderVersion).toBe(5);
+    expect(old.header.unitTypes).toEqual([]);
+    expect(old.header.unitParams).toEqual([]);
+    expect(old.header.features.metal).toEqual([null, null]);
+    const w = decodeWindowPayload(bytes(old.payload), fixture.rotationBits);
+    expect(w.unitCount).toBe(3);
+    expect(w.paramValue.length).toBe(0);
+    for (let unit = 0; unit < w.unitCount; unit++) {
+      for (const frame of [w.startFrame, 90, w.endFrame]) {
+        expect(statusFlagsAt(w, unit, frame)).toBe(0);
+        expect(shieldAt(w, unit, frame)).toBe(0);
+        expect(stockpileAt(w, unit, frame)).toBe(0);
+        expect(unitParamAt(w, unit, 0, frame)).toBeUndefined();
+      }
     }
   });
 });

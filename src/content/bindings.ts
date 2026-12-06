@@ -2175,6 +2175,16 @@ export interface ReplayTrackHeader {
    * mark from it (#3807).
    */
   unitFootprints: [number, number][];
+  /**
+   * What the engine said about each unit definition, in the order of
+   * `unitDefs` (#5634). Empty for a track from before recorder version 6.
+   */
+  unitTypes: ReplayTrackUnitType[];
+  /**
+   * The unit rules parameters a window's `paramIndex` names (#5628). Empty for
+   * a track from before recorder version 10.
+   */
+  unitParams: string[];
   weaponDefs: string[];
   featureDefs: string[];
   teams: ReplayTrackTeam[];
@@ -2185,7 +2195,63 @@ export interface ReplayTrackHeader {
     z: number[];
     first: number[];
     last: number[];
+    /** Whole metal (#5633). Null for a track from before recorder version 8. */
+    metal: (number | null)[];
   };
+}
+
+/**
+ * One unit definition's facts from a track's info chunk (#5634). Each number
+ * is 0 where the definition has none of it: no shield, no weapon, no radar.
+ * The names are the engine's, and `coilbox_track::UNIT_TYPE_NUMBERS` lists
+ * them.
+ */
+export interface ReplayTrackUnitType {
+  /** Its speed is above 0. */
+  mobile: boolean;
+  /** The definition says it builds. */
+  builder: boolean;
+  /** It has a build menu. */
+  builds: boolean;
+  /** It has a weapon, a shield included. */
+  armed: boolean;
+  /** False for every type in a track from before recorder version 9. */
+  flies: boolean;
+  /** The engine's map icon, `default` when the definition names none. */
+  iconType: string;
+  metalCost: number;
+  energyCost: number;
+  /** Seconds for a builder whose `workerTime` is 1. */
+  buildTime: number;
+  health: number;
+  /** Its largest shield's radius in elmos. */
+  shieldRadius: number;
+  /** Its largest shield's full power. A window's shield charge is out of it. */
+  shieldPower: number;
+  /** In elmos. */
+  decloakDistance: number;
+  /** Its longest weapon's range in elmos. */
+  maxWeaponRange: number;
+  sightDistance: number;
+  radarDistance: number;
+  sonarDistance: number;
+  radarDistanceJam: number;
+  sonarDistanceJam: number;
+  seismicDistance: number;
+  transportCapacity: number;
+  metalMake: number;
+  energyMake: number;
+  makesMetal: number;
+  extractsMetal: number;
+  windGenerator: number;
+  tidalGenerator: number;
+  metalUpkeep: number;
+  energyUpkeep: number;
+  metalStorage: number;
+  energyStorage: number;
+  incomeEnergy: number;
+  incomeMetal: number;
+  metalExtractorMult: number;
 }
 
 /**

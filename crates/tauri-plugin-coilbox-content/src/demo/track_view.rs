@@ -39,19 +39,26 @@
 //!
 //! All numbers are little endian and every array starts on a multiple of 4
 //! bytes, so the frontend can view each one in place. The arrays follow a
-//! header of ten `u32`, in the order below. `F` is a frame number, always
+//! header of twelve `u32`, in the order below. `F` is a frame number, always
 //! absolute.
 //!
 //! ```text
-//! header   layout version (1), window index, start F, end F,
+//! header   layout version (2), window index, start F, end F,
 //!          units U, transform keys T, status keys S,
-//!          projectiles P, projectile keys K, 0
+//!          projectiles P, projectile keys K,
+//!          target tracks W, target keys G, unit parameter values R
 //! units    serial u32[U], first F u32[U], last F u32[U],
 //!          transform start u32[U+1], status start u32[U+1],
-//!          definition u16[U], team u8[U]
+//!          target track start u32[U+1], definition u16[U], team u8[U]
 //! transform keys   F u32[T], x f32[T], z f32[T],
 //!                  kept components i16[T] three times, dropped component u8[T]
-//! status keys      F u32[S], health u16[S], build progress u16[S]
+//! status keys      F u32[S], parameter start u32[S+1], health u16[S],
+//!                  build progress u16[S], shield u16[S], stockpile u16[S],
+//!                  flags u8[S]
+//! unit parameters  value f32[R], index u8[R]
+//! target tracks    key start u32[W+1], weapon u8[W]
+//! target keys      F u32[G], reference u32[G], x f32[G], z f32[G],
+//!                  kind u8[G], build power u8[G]
 //! projectiles      serial u32[P], first F u32[P], last F u32[P],
 //!                  key start u32[P+1], weapon u16[P], team u8[P]
 //! projectile keys  F u32[K], x f32[K], z f32[K], velocity x f32[K], velocity z f32[K]
@@ -60,18 +67,42 @@
 //! Units are in order of first frame, so "every unit alive at `f`" is the
 //! prefix with `first <= f`, kept to those with `last >= f`, and never reads a
 //! key. A unit's keys are `start[i]..start[i+1]` of each key array, in time
-//! order. Positions and velocities are in elmos and elmos per frame. The file
+//! order, and the same for its target tracks.
+//!
+//! Health, build progress and shield charge are out of 65,535 and go in a
+//! straight line between keys. Flags (`coilbox_track::status_flag`), stockpile
+//! and unit rules parameters hold until the next key. A status key's
+//! parameters are `start[s]..start[s+1]` of the parameter arrays: every
+//! parameter the unit has a number for at that key, in rising order of index
+//! into the header's `unitParams`. A parameter that is not there has never been
+//! set, which is not the same as 0. A track from before recorder version 7 has
+//! every flag, shield and stockpile 0, and one from before version 10 has no
+//! parameters.
+//!
+//! A unit has one target track for each weapon that had a target in the window,
+//! with `weapon` counting from 1, and one with `weapon` 0 for builder work. A
+//! target holds until its track's next key, and a unit with no track for a
+//! weapon has no target on it for the whole window. `kind` is as the track
+//! format says. For a unit kind (1, 16, 17, 20) `reference` is the target's
+//! index in this payload's units, for 4 its index in this payload's
+//! projectiles, and for a feature kind (2, 18, 19) its index in the header's
+//! features. `x` and `z` are elmos for a kind of 128 or more, and 0 otherwise.
+//! Build power is 255 for full, and 0 for a weapon.
+//!
+//! Positions and velocities are in elmos and elmos per frame. The file
 //! stores them as whole steps of a power of two, and a step count under 2 to
 //! the power 24 is exact as an `f32`, so dequantising here loses nothing. A
 //! rotation is sent as the file stores it, because the dropped component comes
 //! back through a square root that the frontend does in the same `f64`
 //! arithmetic as `coilbox-track`. Height is not sent: the map view is top down.
-//! A pose, a target and a build queue are not sent either.
+//! A pose and a build queue are not sent either.
 
 use std::io::{Read, Seek};
 use std::path::Path;
 
-use coilbox_track::{Quantiser, TrackError, TrackReader, Window, FORMAT_VERSION};
+use coilbox_track::{
+    Quantiser, TrackError, TrackReader, UnitType, Window, FORMAT_VERSION, UNIT_TYPE_NUMBERS,
+};
 use coilbox_track_thin::RECORDER_VERSION;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -81,7 +112,7 @@ use tauri::{AppHandle, Runtime};
 use super::track_store;
 
 /// The first word of a window payload. Changes with the layout above.
-pub const LAYOUT_VERSION: u32 = 1;
+pub const LAYOUT_VERSION: u32 = 2;
 
 /// Why a track or a window could not be read. Each kind is one the replay page
 /// shows differently.
@@ -176,6 +207,41 @@ pub struct FeatureColumns {
     pub z: Vec<f64>,
     pub first: Vec<u32>,
     pub last: Vec<u32>,
+    /// Whole metal, from recorder version 8. `None` in an older track.
+    pub metal: Vec<Option<u32>>,
+}
+
+/// What the engine said about one unit definition (#5634). `numbers` holds
+/// every entry of `coilbox_track::UNIT_TYPE_NUMBERS` under its name, such as
+/// `metalCost` and `shieldPower`, and is flattened into this object.
+#[derive(Serialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct UnitTypeView {
+    pub mobile: bool,
+    pub builder: bool,
+    pub builds: bool,
+    pub armed: bool,
+    pub flies: bool,
+    pub icon_type: String,
+    #[serde(flatten)]
+    pub numbers: serde_json::Map<String, Value>,
+}
+
+impl UnitTypeView {
+    fn of(t: &UnitType) -> Self {
+        Self {
+            mobile: t.mobile,
+            builder: t.builder,
+            builds: t.builds,
+            armed: t.armed,
+            flies: t.flies,
+            icon_type: t.icon_type.clone(),
+            numbers: UNIT_TYPE_NUMBERS
+                .iter()
+                .map(|n| (n.name.to_string(), json!((n.get)(t))))
+                .collect(),
+        }
+    }
 }
 
 /// What the whole track says about itself.
@@ -210,6 +276,12 @@ pub struct HeaderView {
     /// Each unit definition's footprint in elmos, in the order of `unit_defs`:
     /// across the unit, then along the way it faces.
     pub unit_footprints: Vec<[u16; 2]>,
+    /// Each unit definition's facts, in the order of `unit_defs`. Empty for a
+    /// track from before recorder version 6.
+    pub unit_types: Vec<UnitTypeView>,
+    /// The unit rules parameters a window's parameter indexes name. Empty for
+    /// a track from before recorder version 10.
+    pub unit_params: Vec<String>,
     pub weapon_defs: Vec<String>,
     pub feature_defs: Vec<String>,
     pub teams: Vec<TeamView>,
@@ -282,6 +354,7 @@ pub fn header_view<R: Read + Seek>(
         columns.z.push(q.position_value(f.position[2]));
         columns.first.push(f.first_frame);
         columns.last.push(f.last_frame);
+        columns.metal.push(f.metal);
     }
     Ok(HeaderView {
         game_id: game_id.to_string(),
@@ -307,6 +380,8 @@ pub fn header_view<R: Read + Seek>(
         map_size: info.map_size,
         unit_defs: info.unit_defs,
         unit_footprints: info.unit_footprints,
+        unit_types: info.unit_types.iter().map(UnitTypeView::of).collect(),
+        unit_params: info.unit_params,
         weapon_defs: info.weapon_defs,
         feature_defs: info.feature_defs,
         teams: info
@@ -378,18 +453,56 @@ fn starts(counts: impl Iterator<Item = usize>) -> Vec<u32> {
 
 /// A window as the payload the module note describes.
 pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
-    let mut units: Vec<_> = window.units.iter().map(|u| &u.unit).collect();
-    units.sort_by_key(|u| (u.first_frame, u.serial));
-    let mut projectiles: Vec<_> = window.projectiles.iter().map(|p| &p.projectile).collect();
-    projectiles.sort_by_key(|p| (p.first_frame, p.serial));
+    // The window's own index of each entry, in the order they are sent.
+    let mut unit_order: Vec<usize> = (0..window.units.len()).collect();
+    unit_order.sort_by_key(|&i| {
+        let u = &window.units[i].unit;
+        (u.first_frame, u.serial)
+    });
+    let mut projectile_order: Vec<usize> = (0..window.projectiles.len()).collect();
+    projectile_order.sort_by_key(|&i| {
+        let p = &window.projectiles[i].projectile;
+        (p.first_frame, p.serial)
+    });
+    let units: Vec<_> = unit_order.iter().map(|&i| &window.units[i].unit).collect();
+    let projectiles: Vec<_> = projectile_order
+        .iter()
+        .map(|&i| &window.projectiles[i].projectile)
+        .collect();
+    // A target names a unit or projectile by its index in the window, which
+    // becomes its index in what is sent.
+    let sent_index = |order: &[usize]| {
+        let mut to = vec![0u32; order.len()];
+        for (sent, &i) in order.iter().enumerate() {
+            to[i] = sent as u32;
+        }
+        to
+    };
+    let (unit_to, projectile_to) = (sent_index(&unit_order), sent_index(&projectile_order));
+    let reference = |kind: u8, r: u32| -> u32 {
+        let remap = |to: &[u32]| to.get(r as usize).copied().unwrap_or(r);
+        match kind {
+            1 | 16 | 17 | 20 => remap(&unit_to),
+            4 => remap(&projectile_to),
+            _ => r,
+        }
+    };
 
     let transforms = units.iter().flat_map(|u| u.transform.iter());
     let statuses = units.iter().flat_map(|u| u.status.iter());
+    let params = statuses.clone().flat_map(|key| key.params.iter());
+    let target_tracks = units.iter().flat_map(|u| u.targets.iter());
+    let targets = target_tracks.clone().flat_map(|t| t.keys.iter());
     let shots = projectiles.iter().flat_map(|p| p.keys.iter());
     let (t, s, k) = (
         transforms.clone().count(),
         statuses.clone().count(),
         shots.clone().count(),
+    );
+    let (w, g, r) = (
+        target_tracks.clone().count(),
+        targets.clone().count(),
+        params.clone().count(),
     );
 
     let mut out = Out(Vec::new());
@@ -403,7 +516,9 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
         s as u32,
         projectiles.len() as u32,
         k as u32,
-        0,
+        w as u32,
+        g as u32,
+        r as u32,
     ]);
 
     out.u32s(units.iter().map(|u| u.serial));
@@ -411,6 +526,7 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
     out.u32s(units.iter().map(|u| u.last_frame));
     out.u32s(starts(units.iter().map(|u| u.transform.len())));
     out.u32s(starts(units.iter().map(|u| u.status.len())));
+    out.u32s(starts(units.iter().map(|u| u.targets.len())));
     out.u16s(units.iter().map(|u| u.unit_def));
     out.u8s(units.iter().map(|u| u.team));
 
@@ -431,8 +547,36 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
     out.u8s(transforms.map(|key| key.rotation.dropped));
 
     out.u32s(statuses.clone().map(|key| key.frame));
+    out.u32s(starts(statuses.clone().map(|key| key.params.len())));
     out.u16s(statuses.clone().map(|key| key.health));
-    out.u16s(statuses.map(|key| key.build_progress));
+    out.u16s(statuses.clone().map(|key| key.build_progress));
+    out.u16s(statuses.clone().map(|key| key.shield));
+    out.u16s(statuses.clone().map(|key| key.stockpile));
+    out.u8s(statuses.map(|key| key.flags));
+
+    out.f32s(params.clone().map(|p| p.value()));
+    out.u8s(params.map(|p| p.index));
+
+    out.u32s(starts(target_tracks.clone().map(|t| t.keys.len())));
+    out.u8s(target_tracks.map(|t| t.weapon));
+
+    let at_position = |key: &coilbox_track::TargetKey, axis: usize| {
+        if key.kind >= 128 {
+            q.position_value(key.position[axis]) as f32
+        } else {
+            0.0
+        }
+    };
+    out.u32s(targets.clone().map(|key| key.frame));
+    out.u32s(
+        targets
+            .clone()
+            .map(|key| reference(key.kind, key.reference)),
+    );
+    out.f32s(targets.clone().map(|key| at_position(key, 0)));
+    out.f32s(targets.clone().map(|key| at_position(key, 2)));
+    out.u8s(targets.clone().map(|key| key.kind));
+    out.u8s(targets.map(|key| key.build_power));
 
     out.u32s(projectiles.iter().map(|p| p.serial));
     out.u32s(projectiles.iter().map(|p| p.first_frame));
@@ -601,8 +745,9 @@ pub(crate) async fn content_replay_track_window<R: Runtime>(
 mod tests {
     use super::*;
     use coilbox_track::{
-        projectile_at, status_at, transform_at, Feature, Info, Projectile, ProjectileKey, Settings,
-        StatusKey, Team, Track, TransformKey, Unit,
+        held, projectile_at, status_at, status_flag, transform_at, Feature, Info, Projectile,
+        ProjectileKey, Settings, StatusKey, TargetKey, TargetTrack, Team, Track, TransformKey,
+        Unit, UnitParam,
     };
     use std::cell::RefCell;
     use std::io::{Cursor, SeekFrom};
@@ -661,6 +806,28 @@ mod tests {
                 },
             ],
             map_size: [8192, 6144],
+            unit_types: vec![
+                UnitType {
+                    mobile: true,
+                    builder: true,
+                    builds: true,
+                    armed: true,
+                    icon_type: "commander".into(),
+                    metal_cost: 1250.5,
+                    shield_power: 400.0,
+                    max_weapon_range: 300.0,
+                    ..UnitType::default()
+                },
+                UnitType {
+                    mobile: true,
+                    armed: true,
+                    flies: true,
+                    icon_type: "default".into(),
+                    metal_cost: 50.0,
+                    ..UnitType::default()
+                },
+            ],
+            unit_params: vec!["morphing".into(), "captureProgress".into()],
             ..Info::default()
         };
         track.features = vec![
@@ -673,7 +840,7 @@ mod tests {
                 last_frame: 150,
                 position: [q.position(1200.5).unwrap(), 30, q.position(300.25).unwrap()],
                 rotation: q.rotation([0.0, 0.0, 0.0, 1.0]),
-                metal: Some(0),
+                metal: Some(325),
             },
             Feature {
                 engine_id: 6,
@@ -696,10 +863,32 @@ mod tests {
             frame,
             health: q.fraction(health),
             build_progress: q.fraction(build),
-            flags: 1,
+            flags: status_flag::ON,
             shield: 0,
             stockpile: 0,
             params: Vec::new(),
+        };
+        // Unit 0's state: a shield that drains and fills, a stockpile, two
+        // unit rules parameters, and a cloak from frame 75, part way through
+        // window 1, to frame 130.
+        let state = |mut key: StatusKey, flags, shield: f64, stockpile, params: &[(u8, f32)]| {
+            key.flags = flags;
+            key.shield = q.fraction(shield);
+            key.stockpile = stockpile;
+            key.params = params.iter().map(|&(i, v)| UnitParam::new(i, v)).collect();
+            key
+        };
+        let cloaked = status_flag::ON | status_flag::CLOAKED;
+        let target = |frame, kind, reference, build_power, at: [f64; 2]| TargetKey {
+            frame,
+            kind,
+            reference,
+            build_power,
+            position: if kind >= 128 {
+                [q.position(at[0]).unwrap(), 0, q.position(at[1]).unwrap()]
+            } else {
+                [0; 3]
+            },
         };
         let unit = |serial, unit_def, team, first, last, transform, status| Unit {
             engine_id: 7000 + serial as u16,
@@ -730,9 +919,28 @@ mod tests {
                     transform(150, 410.0, 90.0, [0.0, 0.7, 0.0, 0.71]),
                 ],
                 vec![
-                    status(0, 1.0, 0.0),
-                    status(40, 0.9, 1.0),
-                    status(130, 0.25, 1.0),
+                    state(status(0, 1.0, 0.0), status_flag::ON, 1.0, 0, &[(0, 3.0)]),
+                    state(
+                        status(40, 0.9, 1.0),
+                        status_flag::ON,
+                        0.5,
+                        2,
+                        &[(0, 3.0), (1, 0.25)],
+                    ),
+                    state(
+                        status(75, 0.8, 1.0),
+                        cloaked,
+                        0.75,
+                        2,
+                        &[(0, 3.0), (1, 0.25)],
+                    ),
+                    state(
+                        status(130, 0.25, 1.0),
+                        status_flag::ON,
+                        0.0,
+                        1,
+                        &[(0, 3.0), (1, 0.5)],
+                    ),
                 ],
             ),
             // Dies in the middle of window 1. The second rotation is across
@@ -764,6 +972,30 @@ mod tests {
                 vec![status(100, 1.0, 1.0)],
             ),
         ];
+        // Unit 0 shoots unit 1 until it dies, then the ground, and builds
+        // unit 2 from frame 100. Unit 2 reclaims the first feature. Targets
+        // name units by serial here, and the writer turns them into indexes.
+        track.units[0].targets = vec![
+            TargetTrack {
+                weapon: 1,
+                keys: vec![
+                    target(30, 1, 1, 0, [0.0; 2]),
+                    target(90, 0, 0, 0, [0.0; 2]),
+                    target(110, 128, 0, 0, [500.5, 600.25]),
+                ],
+            },
+            TargetTrack {
+                weapon: 0,
+                keys: vec![
+                    target(100, 16, 2, 255, [0.0; 2]),
+                    target(140, 0, 0, 0, [0.0; 2]),
+                ],
+            },
+        ];
+        track.units[2].targets = vec![TargetTrack {
+            weapon: 0,
+            keys: vec![target(105, 18, 0, 136, [0.0; 2])],
+        }];
         let shot = |frame, p: [f64; 3], v: [f64; 3]| ProjectileKey {
             frame,
             position: p.map(|c| q.position(c).unwrap()),
@@ -859,6 +1091,97 @@ mod tests {
         }
     }
 
+    /// The arrays of a payload this test file reads, cut out in the order the
+    /// module note gives.
+    #[derive(Default)]
+    struct Decoded {
+        serial: Vec<u32>,
+        status_start: Vec<u32>,
+        target_start: Vec<u32>,
+        status_frame: Vec<u32>,
+        param_start: Vec<u32>,
+        shield: Vec<u16>,
+        stockpile: Vec<u16>,
+        flags: Vec<u8>,
+        param_value: Vec<f32>,
+        param_index: Vec<u8>,
+        key_start: Vec<u32>,
+        weapon: Vec<u8>,
+        target_frame: Vec<u32>,
+        reference: Vec<u32>,
+        target_x: Vec<f32>,
+        target_z: Vec<f32>,
+        kind: Vec<u8>,
+        build_power: Vec<u8>,
+    }
+
+    fn decode(payload: &[u8]) -> Decoded {
+        let mut at = 0usize;
+        let mut take = |n: usize, width: usize| {
+            let bytes = &payload[at..at + n * width];
+            at += (n * width).div_ceil(4) * 4;
+            bytes.chunks(width).map(|c| c.to_vec()).collect::<Vec<_>>()
+        };
+        let u32s = |v: Vec<Vec<u8>>| -> Vec<u32> {
+            v.iter()
+                .map(|c| u32::from_le_bytes(c[..].try_into().unwrap()))
+                .collect()
+        };
+        let f32s = |v: Vec<Vec<u8>>| -> Vec<f32> {
+            v.iter()
+                .map(|c| f32::from_le_bytes(c[..].try_into().unwrap()))
+                .collect()
+        };
+        let u16s = |v: Vec<Vec<u8>>| -> Vec<u16> {
+            v.iter()
+                .map(|c| u16::from_le_bytes(c[..].try_into().unwrap()))
+                .collect()
+        };
+        let u8s = |v: Vec<Vec<u8>>| -> Vec<u8> { v.iter().map(|c| c[0]).collect() };
+        let head = u32s(take(12, 4));
+        assert_eq!(head[0], LAYOUT_VERSION);
+        let [u, t, s, p, k, w, g, r] = [4, 5, 6, 7, 8, 9, 10, 11].map(|i| head[i] as usize);
+        let mut d = Decoded {
+            serial: u32s(take(u, 4)),
+            ..Decoded::default()
+        };
+        take(u, 4);
+        take(u, 4);
+        take(u + 1, 4);
+        d.status_start = u32s(take(u + 1, 4));
+        d.target_start = u32s(take(u + 1, 4));
+        take(u, 2);
+        take(u, 1);
+        for width in [4, 4, 4, 2, 2, 2, 1] {
+            take(t, width);
+        }
+        d.status_frame = u32s(take(s, 4));
+        d.param_start = u32s(take(s + 1, 4));
+        take(s, 2);
+        take(s, 2);
+        d.shield = u16s(take(s, 2));
+        d.stockpile = u16s(take(s, 2));
+        d.flags = u8s(take(s, 1));
+        d.param_value = f32s(take(r, 4));
+        d.param_index = u8s(take(r, 1));
+        d.key_start = u32s(take(w + 1, 4));
+        d.weapon = u8s(take(w, 1));
+        d.target_frame = u32s(take(g, 4));
+        d.reference = u32s(take(g, 4));
+        d.target_x = f32s(take(g, 4));
+        d.target_z = f32s(take(g, 4));
+        d.kind = u8s(take(g, 1));
+        d.build_power = u8s(take(g, 1));
+        for (n, width) in [(p, 4), (p, 4), (p, 4), (p + 1, 4), (p, 2), (p, 1)] {
+            take(n, width);
+        }
+        for _ in 0..5 {
+            take(k, 4);
+        }
+        assert_eq!(at, payload.len(), "the payload has bytes past its arrays");
+        d
+    }
+
     fn json_of(result: &picoframe_core::CliResult) -> Value {
         assert!(result.success, "{:?}", result.error);
         result.data.clone().unwrap()
@@ -902,6 +1225,131 @@ mod tests {
         assert_eq!(h.features.z, [300.25, 0.0]);
         assert_eq!(h.features.first, [40, 0]);
         assert_eq!(h.features.last, [150, 150]);
+        assert_eq!(h.features.metal, [Some(325), Some(0)]);
+        assert_eq!(h.unit_params, ["morphing", "captureProgress"]);
+        let types = serde_json::to_value(&h.unit_types).unwrap();
+        assert_eq!(types[0]["iconType"], "commander");
+        assert_eq!(types[0]["builder"], true);
+        assert_eq!(types[0]["flies"], false);
+        assert_eq!(types[0]["metalCost"], 1250.5);
+        assert_eq!(types[0]["shieldPower"], 400.0);
+        assert_eq!(types[1]["flies"], true);
+        assert_eq!(types[1]["metalExtractorMult"], 0.0);
+        assert_eq!(
+            types[0].as_object().unwrap().len(),
+            6 + UNIT_TYPE_NUMBERS.len()
+        );
+    }
+
+    /// The acceptance case of issue #5641: a unit cloaks at frame 75, part way
+    /// through window 1, which holds frames 60 to 120.
+    #[test]
+    fn a_unit_that_cloaks_part_way_through_a_window_sends_the_flag_on_its_key() {
+        let (payload, ..) = read_window(Cursor::new(bytes()), ID, 1).unwrap();
+        let d = decode(&payload);
+        let unit = d.serial.iter().position(|&s| s == 0).unwrap();
+        let keys = d.status_start[unit] as usize..d.status_start[unit + 1] as usize;
+        let frames = &d.status_frame[keys.clone()];
+        assert_eq!(frames, [60, 75, 120], "the window edges and the cloak");
+        let (edge, cloak) = (keys.start, keys.start + 1);
+        assert_eq!(d.flags[edge], status_flag::ON);
+        assert_eq!(d.flags[cloak], status_flag::ON | status_flag::CLOAKED);
+        assert_eq!(d.shield[cloak], 49_151);
+        assert_eq!(d.stockpile[cloak], 2);
+        let params = d.param_start[cloak] as usize..d.param_start[cloak + 1] as usize;
+        assert_eq!(&d.param_index[params.clone()], [0, 1]);
+        assert_eq!(&d.param_value[params], [3.0, 0.25]);
+        assert_eq!(*d.param_start.last().unwrap() as usize, d.param_value.len());
+    }
+
+    #[test]
+    fn a_target_names_a_unit_by_its_index_in_what_is_sent() {
+        let (payload, ..) = read_window(Cursor::new(bytes()), ID, 1).unwrap();
+        let d = decode(&payload);
+        let unit = |serial| d.serial.iter().position(|&s| s == serial).unwrap();
+        let track_of = |u: usize, weapon: u8| {
+            (d.target_start[u] as usize..d.target_start[u + 1] as usize)
+                .find(|&t| d.weapon[t] == weapon)
+                .unwrap()
+        };
+        let keys = |t: usize| d.key_start[t] as usize..d.key_start[t + 1] as usize;
+
+        let gun = keys(track_of(unit(0), 1));
+        let rows: Vec<_> = gun
+            .map(|i| (d.target_frame[i], d.kind[i], d.target_x[i], d.target_z[i]))
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                (60, 1, 0.0, 0.0),
+                (90, 0, 0.0, 0.0),
+                (110, 128, 500.5, 600.25)
+            ]
+        );
+        let first = d.key_start[track_of(unit(0), 1)] as usize;
+        assert_eq!(d.serial[d.reference[first] as usize], 1);
+
+        let build = keys(track_of(unit(0), 0))
+            .find(|&i| d.target_frame[i] == 100)
+            .unwrap();
+        assert_eq!((d.target_frame[build], d.kind[build]), (100, 16));
+        assert_eq!(d.serial[d.reference[build] as usize], 2);
+        assert_eq!(d.build_power[build], 255);
+
+        let reclaim = keys(track_of(unit(2), 0))
+            .find(|&i| d.target_frame[i] == 105)
+            .unwrap();
+        assert_eq!((d.kind[reclaim], d.reference[reclaim]), (18, 0));
+        assert_eq!(d.build_power[reclaim], 136);
+    }
+
+    /// The test track as recorder version 5 wrote it: no unit types, no
+    /// flags, shields, stockpiles or unit rules parameters, and no wreck metal.
+    fn recorder_5_bytes() -> Vec<u8> {
+        let mut old = track(ID, 5);
+        old.info.unit_types.clear();
+        old.info.unit_params.clear();
+        for f in &mut old.features {
+            f.metal = None;
+        }
+        for u in &mut old.units {
+            for key in &mut u.status {
+                key.flags = 0;
+                key.shield = 0;
+                key.stockpile = 0;
+                key.params.clear();
+            }
+        }
+        old.to_bytes().unwrap()
+    }
+
+    /// A track from recorder version 5 has no unit types, no flags, shields,
+    /// stockpiles or unit rules parameters, and no wreck metal. The command
+    /// still answers it as stale, but its header and windows read, with every
+    /// state empty.
+    #[test]
+    fn a_recorder_5_track_reads_with_no_state() {
+        let file = recorder_5_bytes();
+        let mut reader = TrackReader::open(Cursor::new(file.clone())).unwrap();
+        let h = header_view(&mut reader, ID).unwrap();
+        assert!(h.unit_types.is_empty());
+        assert!(h.unit_params.is_empty());
+        assert_eq!(h.features.metal, [None, None]);
+        let q = reader.quantiser().unwrap();
+        for k in 0..3 {
+            let d = decode(&encode_window(&reader.window(k).unwrap(), &q));
+            assert!(d.flags.iter().all(|&f| f == 0), "window {k}");
+            assert!(d.shield.iter().all(|&s| s == 0), "window {k}");
+            assert!(d.stockpile.iter().all(|&s| s == 0), "window {k}");
+            assert!(d.param_value.is_empty(), "window {k}");
+        }
+        assert!(matches!(
+            open_checked(Cursor::new(file), ID),
+            Err(Fault::Stale {
+                recorder_version: 5,
+                ..
+            })
+        ));
     }
 
     /// A track holds each team's resources and a game's rules parameters from
@@ -967,16 +1415,16 @@ mod tests {
         let (units, transforms, statuses) = (p.word(4) as usize, p.word(5), p.word(6));
         // Units 0, 1 and 2 all exist somewhere in window 1.
         assert_eq!(units, 3);
-        let serial = p.u32s(10, units);
-        let first = p.u32s(10 + units, units);
-        let last = p.u32s(10 + 2 * units, units);
+        let serial = p.u32s(12, units);
+        let first = p.u32s(12 + units, units);
+        let last = p.u32s(12 + 2 * units, units);
         // Window 1 holds frames 60 to 120. The unit that existed before it
         // starts at its first frame, and one that appears later at its own.
         assert_eq!(serial, [0, 1, 2]);
         assert_eq!(first, [60, 60, 100]);
         assert_eq!(last, [120, 89, 120]);
-        let t_start = p.u32s(10 + 3 * units, units + 1);
-        let s_start = p.u32s(10 + 4 * units + 1, units + 1);
+        let t_start = p.u32s(12 + 3 * units, units + 1);
+        let s_start = p.u32s(12 + 4 * units + 1, units + 1);
         assert_eq!(t_start[0], 0);
         assert_eq!(*t_start.last().unwrap(), transforms);
         assert_eq!(s_start[0], 0);
@@ -1210,7 +1658,8 @@ mod tests {
         ];
 
         let mut windows = vec![];
-        let (mut transform, mut status, mut projectile) = (vec![], vec![], vec![]);
+        let (mut transform, mut status, mut projectile, mut target) =
+            (vec![], vec![], vec![], vec![]);
         for k in 0..3usize {
             let window = reader.window(k).unwrap();
             windows.push(json!({
@@ -1230,10 +1679,43 @@ mod tests {
                         "x": p[0], "z": p[2], "q": r,
                     }));
                     let s = status_at(&u.status, f).unwrap();
+                    let params: Vec<_> = s
+                        .params
+                        .iter()
+                        .map(|p| json!([p.index, p.value()]))
+                        .collect();
                     status.push(json!({
                         "window": k, "serial": u.serial, "frame": f,
                         "health": s.health, "build": s.build,
+                        "shield": s.shield, "flags": s.flags,
+                        "stockpile": s.stockpile, "params": params,
                     }));
+                    // A target names a unit by its index in the window. The
+                    // fixture names it by serial, which does not depend on
+                    // the order the units are sent in.
+                    for t in &u.targets {
+                        let key = held(&t.keys, f).unwrap();
+                        let target_serial = match key.kind {
+                            1 | 16 | 17 | 20 => {
+                                json!(window.units[key.reference as usize].unit.serial)
+                            }
+                            _ => Value::Null,
+                        };
+                        let at = |axis| {
+                            if key.kind >= 128 {
+                                q.position_value(key.position[axis])
+                            } else {
+                                0.0
+                            }
+                        };
+                        target.push(json!({
+                            "window": k, "serial": u.serial, "frame": f,
+                            "weapon": t.weapon, "kind": key.kind,
+                            "targetSerial": target_serial,
+                            "reference": key.reference,
+                            "x": at(0), "z": at(2), "buildPower": key.build_power,
+                        }));
+                    }
                 }
             }
             for wp in &window.projectiles {
@@ -1275,8 +1757,18 @@ mod tests {
             alive.push(json!({ "frame": f, "units": units, "projectiles": projectiles }));
         }
         let header = header_view(&mut reader, ID).unwrap();
+        // Window 1 of the same match as recorder version 5 wrote it, for the
+        // test that the page reads such a track with no state marks.
+        let mut old = TrackReader::open(Cursor::new(recorder_5_bytes())).unwrap();
+        let old_q = old.quantiser().unwrap();
+        let recorder_5 = json!({
+            "header": header_view(&mut old, ID).unwrap(),
+            "payload": base64::engine::general_purpose::STANDARD
+                .encode(encode_window(&old.window(1).unwrap(), &old_q)),
+        });
         let fixture = json!({
             "header": header,
+            "recorder5": recorder_5,
             "alive": alive,
             "layoutVersion": LAYOUT_VERSION,
             "rotationBits": q.rotation_bits(),
@@ -1289,6 +1781,7 @@ mod tests {
             "windows": windows,
             "transform": transform,
             "status": status,
+            "target": target,
             "projectile": projectile,
         });
         let text = serde_json::to_string_pretty(&fixture).unwrap() + "\n";
