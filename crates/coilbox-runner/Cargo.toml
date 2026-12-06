@@ -1,7 +1,7 @@
 [package]
 name = "coilbox-runner"
 version = "0.1.0"
-description = "A replay runner: takes replays from a coilbox hub, plays each back headless under coilbox's logger and recorder, and sends the log and the track to the hub (issue #5616). No Tauri."
+description = "A replay runner: takes replays from a coilbox hub, plays each back headless under coilbox's logger and recorder, and sends the log, the track and the match stats file to the hub (issue #5616). No Tauri."
 edition = "2021"
 license = "MIT"
 
@@ -14,6 +14,7 @@ coilbox-replay = { path = "../coilbox-replay" }
 coilbox-hub-client = { path = "../coilbox-hub-client" }
 coilbox-track = { path = "../coilbox-track" }
 coilbox-track-thin = { path = "../coilbox-track-thin" }
+coilbox-match-stats = { path = "../coilbox-match-stats" }
 coilbox-http = { path = "../coilbox-http" }
 coilbox-springlua = { path = "../coilbox-springlua" }
 coilbox-proc = { path = "../coilbox-proc" }

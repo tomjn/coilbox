@@ -280,4 +280,175 @@ mod tests {
         assert_eq!(halt.why(), Some(Why::Lapsed));
         assert_eq!(fake.requests().len(), 1);
     }
+
+    // ------------------------------------------------------------ a claim's results
+
+    const GAME_ID: &str = "9f2c4b1ad07e5386c1f4a92b6e8d0375";
+
+    /// How a hub answers that keeps the analysis, already lists the track,
+    /// answers a stats file with `stats`, and takes done and fail.
+    fn results_reply(request: &Request, stats: &Value) -> Reply {
+        let path = request.path.as_str();
+        match path {
+            _ if path.ends_with("/analyses") => Reply::json(
+                202,
+                json!({ "analysis": { "id": 1, "state": "kept", "reason": null } }),
+            ),
+            _ if path.ends_with("/tracks/uploads") => Reply::json(
+                200,
+                json!({ "track": { "state": "listed", "recorder_version": coilbox_track_thin::RECORDER_VERSION } }),
+            ),
+            _ if path.ends_with("/stats") => Reply::json(202, stats.clone()),
+            _ if path.ends_with("/done") || path.ends_with("/fail") => Reply::empty(204),
+            _ => Reply::json(404, json!({ "error": "no route" })),
+        }
+    }
+
+    fn results_hub(stats: Value) -> FakeHub {
+        FakeHub::start(move |request| results_reply(request, &stats))
+    }
+
+    fn worker_for(fake: &FakeHub, scratch: &std::path::Path) -> crate::claim::Worker {
+        let client = crate::http::client().unwrap();
+        crate::claim::Worker {
+            hub: std::sync::Arc::new(Hub::new(&fake.base, "cbrn_secret", client.clone())),
+            hub_url: fake.base.clone(),
+            key: "cbrn_secret".into(),
+            content: crate::content::Content {
+                dir: scratch.join("content"),
+                work_dir: scratch.to_path_buf(),
+                hub: fake.base.clone(),
+                client,
+            },
+            scratch_root: scratch.to_path_buf(),
+        }
+    }
+
+    fn claim() -> crate::hub::Claim {
+        let ClaimAnswer::Claimed(claim) =
+            crate::hub::read_claim_answer(201, None, crate::hub::tests::CLAIM.as_bytes())
+        else {
+            panic!("a claim");
+        };
+        *claim
+    }
+
+    /// Send a claim's results: a log, a track file of a few bytes, and `stats`.
+    async fn send_results(fake: &FakeHub, stats: Option<&[u8]>) -> crate::claim::Ended {
+        let scratch = tempfile::tempdir().unwrap();
+        std::fs::write(crate::job::track_path(scratch.path()), b"a track").unwrap();
+        let worker = worker_for(fake, scratch.path());
+        let say = |_: &str| {};
+        worker
+            .send_results(
+                &claim(),
+                &Halt::new(),
+                &say,
+                "{\"kind\":\"game_over\"}\n",
+                scratch.path(),
+                &std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+                stats,
+            )
+            .await
+    }
+
+    fn paths(fake: &FakeHub) -> Vec<String> {
+        fake.requests()
+            .into_iter()
+            .map(|(path, _, _)| path)
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn a_claim_sends_its_log_then_its_track_then_its_stats_file() {
+        let fake = results_hub(
+            json!({ "stats": { "id": 3, "game_id": GAME_ID, "stats_version": 7, "state": "kept", "reason": null } }),
+        );
+
+        let ended = send_results(&fake, Some(b"gzip bytes")).await;
+
+        assert_eq!(ended, crate::claim::Ended::Done);
+        assert_eq!(
+            paths(&fake),
+            [
+                format!("POST /api/v1/replays/{GAME_ID}/analyses"),
+                format!("POST /api/v1/replays/{GAME_ID}/tracks/uploads"),
+                format!("POST /api/v1/replays/{GAME_ID}/stats"),
+                format!("POST /api/v1/runner/claims/{ID}/done"),
+            ]
+        );
+        let seen = fake.requests();
+        let stats: Value = serde_json::from_str(&seen[2].2).unwrap();
+        assert_eq!(stats["stats_version"], coilbox_match_stats::STATS_VERSION);
+        assert_eq!(stats["file"], "Z3ppcCBieXRlcw==");
+        assert_eq!(seen[2].1.as_deref(), Some("Bearer cbrn_secret"));
+    }
+
+    #[tokio::test]
+    async fn a_refused_stats_file_fails_the_claim_with_refused() {
+        let fake = results_hub(
+            json!({ "stats": { "id": 3, "game_id": GAME_ID, "stats_version": 7, "state": "refused", "reason": "count_mismatch" } }),
+        );
+
+        let ended = send_results(&fake, Some(b"gzip bytes")).await;
+
+        assert_eq!(ended, crate::claim::Ended::Failed(Reason::Refused));
+        let seen = fake.requests();
+        let (last, _, body) = seen.last().unwrap();
+        assert_eq!(last, &format!("POST /api/v1/runner/claims/{ID}/fail"));
+        let failed: Value = serde_json::from_str(body).unwrap();
+        assert_eq!(failed["reason"], "refused");
+        assert!(failed["detail"]
+            .as_str()
+            .unwrap()
+            .contains("count_mismatch"));
+        assert!(!paths(&fake).iter().any(|p| p.ends_with("/done")));
+    }
+
+    #[tokio::test]
+    async fn a_claim_with_no_stats_file_still_sends_its_log_and_track_and_is_done() {
+        let fake = results_hub(json!({}));
+
+        let ended = send_results(&fake, None).await;
+
+        assert_eq!(ended, crate::claim::Ended::Done);
+        assert_eq!(
+            paths(&fake),
+            [
+                format!("POST /api/v1/replays/{GAME_ID}/analyses"),
+                format!("POST /api/v1/replays/{GAME_ID}/tracks/uploads"),
+                format!("POST /api/v1/runner/claims/{ID}/done"),
+            ]
+        );
+    }
+
+    #[tokio::test]
+    async fn a_stats_file_the_hub_cannot_take_leaves_the_claim_done() {
+        let fake = FakeHub::start(|request| {
+            if request.path.ends_with("/stats") {
+                return Reply::json(409, json!({ "error": "No track.", "reason": "no_track" }));
+            }
+            results_reply(request, &json!({}))
+        });
+
+        let ended = send_results(&fake, Some(b"gzip bytes")).await;
+
+        assert_eq!(ended, crate::claim::Ended::Done);
+        assert!(paths(&fake).last().unwrap().ends_with("/done"));
+    }
+
+    #[tokio::test]
+    async fn a_claim_for_a_need_this_runner_does_not_know_is_let_go_untouched() {
+        let fake = results_hub(json!({}));
+        let scratch = tempfile::tempdir().unwrap();
+        let worker = worker_for(&fake, scratch.path());
+        let mut claim = claim();
+        claim.need = "stats".into();
+
+        let (ended, needs) = worker.work(&claim, &Halt::new()).await;
+
+        assert!(matches!(ended, crate::claim::Ended::Dropped(ref why) if why.contains("stats")));
+        assert!(needs.is_empty());
+        assert!(fake.requests().is_empty());
+    }
 }
