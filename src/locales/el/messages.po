@@ -14858,6 +14858,10 @@ msgstr "κατασκευαστής"
 msgid "Builder"
 msgstr "Κατασκευαστής"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Builder work"
+msgstr ""
+
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Builders"
@@ -49507,6 +49511,10 @@ msgstr "Μπόνους XP πρόβλεψης στόχου"
 msgid "Targeting facility"
 msgstr "Εγκατάσταση στόχευσης"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Targets"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Targets the edge, not the centre"
@@ -53077,6 +53085,10 @@ msgstr "Το heightmap περιβάλλοντος «{file}» είναι {wideWid
 #, fuzzy
 msgid "The surround picture \"{file}\" is {wideWidth} by {wideHeight} pixels. It must be {wantWidth} by {wantHeight} to reach as far as the surround heightmap."
 msgstr "Η εικόνα περιβάλλοντος «{file}» είναι {wideWidth} επί {wideHeight} pixel. Πρέπει να είναι {wantWidth} επί {wantHeight} για να φτάνει όσο το heightmap περιβάλλοντος."
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "The Targets switch draws a thin line from each unit to what it is shooting at, and Builder work a dashed line to what it is building, repairing or reclaiming. A selected unit shows only its own lines and the lines aimed at it."
+msgstr ""
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy

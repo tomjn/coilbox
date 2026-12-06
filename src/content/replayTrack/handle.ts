@@ -13,6 +13,7 @@ import {
 } from "./curves";
 import { type ExplosionMark, forEachExplosion } from "./explosions";
 import type { ReplayTrackError } from "./fault";
+import { forEachTargetIn, type TargetMark } from "./targets";
 import type { TrackWindow } from "./trackWindow";
 import {
   findUnitLife,
@@ -126,6 +127,12 @@ export interface ReplayTrackHandle {
     span: number,
     visit: (explosion: ExplosionMark) => void,
   ): boolean;
+  /**
+   * Calls `visit` for every unit's target at `frame` (#5653): what its weapons
+   * are aimed at, and what it is building, repairing or reclaiming. Weapons on
+   * one target are one visit. False if not ready.
+   */
+  forEachTarget(frame: number, visit: (target: TargetMark) => void): boolean;
   /**
    * The unit with `serial` at `frame`: its health, shield, stockpile and what
    * its weapons aim at. Undefined while the frame's window loads, and null when
@@ -254,6 +261,12 @@ export function createReplayTrackHandle(
       const w = store.windowFor(frame);
       if (!w) return false;
       forEachExplosion(w, store.windowAt(w.index - 1), frame, span, visit);
+      return true;
+    },
+    forEachTarget(frame, visit) {
+      const w = store.windowFor(frame);
+      if (!w) return false;
+      forEachTargetIn(w, header.features, frame, visit);
       return true;
     },
     unitDetail(serial, frame) {

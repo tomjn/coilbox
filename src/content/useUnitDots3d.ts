@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { UnitIcons } from "./replayMapView/icons";
 import type { TeamStyle } from "./replayMapView/paint";
+import { NO_LINES, type TargetLines } from "./replayMapView/targets";
 import {
   createUnitDotsLayer,
   type DotGround,
@@ -29,9 +30,12 @@ export function useUnitDots3d(
   explosions: boolean,
   states: readonly string[] | null = null,
   bars = false,
+  targets: TargetLines = NO_LINES,
 ): void {
   const barsRef = useRef(bars);
   barsRef.current = bars;
+  const targetsRef = useRef(targets);
+  targetsRef.current = targets;
   const explosionsRef = useRef(explosions);
   explosionsRef.current = explosions;
   const statesRef = useRef(states);
@@ -55,6 +59,7 @@ export function useUnitDots3d(
       explosions: explosionsRef.current,
       states: statesRef.current,
       bars: barsRef.current,
+      targets: targetsRef.current,
       env: {
         requestFrame: (callback) => requestAnimationFrame(callback),
         cancelFrame: (id) => cancelAnimationFrame(id),
@@ -86,4 +91,8 @@ export function useUnitDots3d(
   useEffect(() => {
     layerRef.current?.setBars(bars);
   }, [bars]);
+
+  useEffect(() => {
+    layerRef.current?.setTargets(targets);
+  }, [targets]);
 }

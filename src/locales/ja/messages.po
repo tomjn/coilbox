@@ -14857,6 +14857,10 @@ msgstr "建設ユニット"
 msgid "Builder"
 msgstr "建設ユニット"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Builder work"
+msgstr ""
+
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Builders"
@@ -49477,6 +49481,10 @@ msgstr "偏差射撃の経験値ボーナス"
 msgid "Targeting facility"
 msgstr "照準施設"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Targets"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Targets the edge, not the centre"
@@ -53047,6 +53055,10 @@ msgstr "サラウンドのハイトマップ「{file}」は {wideWidth} × {wide
 #, fuzzy
 msgid "The surround picture \"{file}\" is {wideWidth} by {wideHeight} pixels. It must be {wantWidth} by {wantHeight} to reach as far as the surround heightmap."
 msgstr "サラウンドの画像「{file}」は {wideWidth} × {wideHeight} ピクセルです。サラウンドのハイトマップの範囲まで届くには、{wantWidth} × {wantHeight} である必要があります。"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "The Targets switch draws a thin line from each unit to what it is shooting at, and Builder work a dashed line to what it is building, repairing or reclaiming. A selected unit shows only its own lines and the lines aimed at it."
+msgstr ""
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy

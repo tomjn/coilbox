@@ -14857,6 +14857,10 @@ msgstr "Baueinheit"
 msgid "Builder"
 msgstr "Baueinheit"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Builder work"
+msgstr ""
+
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Builders"
@@ -49477,6 +49481,10 @@ msgstr "EP-Bonus beim Vorhalten"
 msgid "Targeting facility"
 msgstr "Zielerfassungsanlage"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Targets"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Targets the edge, not the centre"
@@ -53047,6 +53055,10 @@ msgstr "Die Umgebungs-Höhenkarte „{file}“ ist {wideWidth} mal {wideHeight} 
 #, fuzzy
 msgid "The surround picture \"{file}\" is {wideWidth} by {wideHeight} pixels. It must be {wantWidth} by {wantHeight} to reach as far as the surround heightmap."
 msgstr "Das Umgebungsbild „{file}“ ist {wideWidth} mal {wideHeight} Pixel groß. Es muss {wantWidth} mal {wantHeight} groß sein, um so weit wie die Umgebungs-Höhenkarte zu reichen."
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "The Targets switch draws a thin line from each unit to what it is shooting at, and Builder work a dashed line to what it is building, repairing or reclaiming. A selected unit shows only its own lines and the lines aimed at it."
+msgstr ""
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy

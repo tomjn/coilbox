@@ -20,6 +20,10 @@ import type { ReplayTrackHandle } from "../../replayTrack";
 import { useUnitMapBars } from "../../unitMapBars";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapStates } from "../../unitMapStates";
+import {
+  useUnitMapBuilderLines,
+  useUnitMapTargetLines,
+} from "../../unitMapTargets";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
 import { useUnitDots3d } from "../../useUnitDots3d";
 import { useUnitMapIcons } from "../../useUnitMapIcons";
@@ -158,6 +162,14 @@ export function ReplayMap3D({
   // And its States switch.
   const [statesOn] = useUnitMapStates();
   const [bars] = useUnitMapBars();
+  // And its Targets and Builder work switches. The 3D view has no selected
+  // unit, so it draws what the switches say.
+  const [weaponLines] = useUnitMapTargetLines();
+  const [builderLines] = useUnitMapBuilderLines();
+  const targets = useMemo(
+    () => ({ weapons: weaponLines, builders: builderLines, selected: null }),
+    [weaponLines, builderLines],
+  );
   const params = track?.header.unitParams ?? NO_PARAMS;
   const colours = useMemo(() => paramColours(params), [params]);
   useUnitDots3d(
@@ -169,6 +181,7 @@ export function ReplayMap3D({
     explosions,
     statesOn ? colours : null,
     bars,
+    targets,
   );
 
   return (

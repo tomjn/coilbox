@@ -57,6 +57,18 @@ export interface MapScene {
   blastProgress: Float32Array;
   /** 1 for a unit's death and 0 for a shot landing. */
   blastDeath: Uint8Array;
+  /** A line from a unit to what it aims at or works on (#5653). */
+  lines: number;
+  /** The unit it runs from, as an index into the unit arrays. */
+  lineFrom: Uint32Array;
+  /** The unit it runs to, as an index into the unit arrays, or -1 for a place,
+   *  a feature or a projectile. */
+  lineTo: Int32Array;
+  /** Where it ends, in elmos. */
+  lineToX: Float32Array;
+  lineToZ: Float32Array;
+  /** 1 for builder work and 0 for a weapon. */
+  lineBuilder: Uint8Array;
 }
 
 /** How long a circle takes to fade, in seconds of match time. A fraction of a
@@ -100,10 +112,21 @@ export function createMapScene(): MapScene {
     blastZ: new Float32Array(START),
     blastProgress: new Float32Array(START),
     blastDeath: new Uint8Array(START),
+    lines: 0,
+    lineFrom: new Uint32Array(START),
+    lineTo: new Int32Array(START),
+    lineToX: new Float32Array(START),
+    lineToZ: new Float32Array(START),
+    lineBuilder: new Uint8Array(START),
   };
 }
 
-type Arrays = Float32Array | Uint8Array | Uint16Array | Uint32Array;
+type Arrays =
+  | Float32Array
+  | Uint8Array
+  | Uint16Array
+  | Uint32Array
+  | Int32Array;
 
 function grown<T extends Arrays>(array: T): T {
   const next = new (array.constructor as new (n: number) => T)(
@@ -148,6 +171,10 @@ function growShots(s: MapScene): void {
  * died just before `frame`. They depend on the frame alone, so a frame has the
  * same circles however time got to it.
  *
+ * `targets` also collects a line for each unit's target (#5653), from the unit
+ * to the unit, place, feature or projectile it aims at or works on. Off, the
+ * scene has none.
+ *
  * A wreck is a feature that appeared after the track's first frame. A feature
  * that was there from the start is the map's own scenery, a tree or a rock,
  * and the map's picture already shows it.
@@ -157,6 +184,7 @@ export function collectScene(
   frame: number,
   scene: MapScene,
   explosions = false,
+  targets = false,
 ): boolean {
   if (!handle.isReady(frame)) return false;
   const { unitFootprints, features, firstFrame, framesPerSecond } =
@@ -229,12 +257,52 @@ export function collectScene(
     });
   }
 
+  scene.lines = targets ? collectLines(handle, frame, scene, units) : 0;
   scene.frame = frame;
   scene.blasts = blasts;
   scene.units = units;
   scene.projectiles = shots;
   scene.wrecks = wrecks;
   return true;
+}
+
+/** Each unit's index in the scene by its serial, filled again for each frame
+ *  that collects lines. */
+const indexOf = new Map<number, number>();
+
+/** Fills the scene's lines, after its first `units` units. A line from or to a
+ *  carried unit is left out, as the unit is not drawn. */
+function collectLines(
+  handle: ReplayTrackHandle,
+  frame: number,
+  scene: MapScene,
+  units: number,
+): number {
+  indexOf.clear();
+  for (let i = 0; i < units; i++) indexOf.set(scene.unitSerial[i], i);
+  const carried = (i: number) =>
+    (scene.unitFlags[i] & STATUS_FLAG.carried) !== 0;
+  let lines = 0;
+  handle.forEachTarget(frame, (t) => {
+    const from = indexOf.get(t.from);
+    if (from === undefined || carried(from)) return;
+    const to = t.to < 0 ? -1 : (indexOf.get(t.to) ?? -1);
+    if (to >= 0 && carried(to)) return;
+    if (lines === scene.lineFrom.length) {
+      scene.lineFrom = grown(scene.lineFrom);
+      scene.lineTo = grown(scene.lineTo);
+      scene.lineToX = grown(scene.lineToX);
+      scene.lineToZ = grown(scene.lineToZ);
+      scene.lineBuilder = grown(scene.lineBuilder);
+    }
+    scene.lineFrom[lines] = from;
+    scene.lineTo[lines] = to;
+    scene.lineToX[lines] = to >= 0 ? scene.unitX[to] : t.x;
+    scene.lineToZ[lines] = to >= 0 ? scene.unitZ[to] : t.z;
+    scene.lineBuilder[lines] = t.builder ? 1 : 0;
+    lines++;
+  });
+  return lines;
 }
 
 /**

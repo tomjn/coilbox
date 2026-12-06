@@ -17,6 +17,13 @@ import {
   paintStates,
   type StateCounts,
 } from "./states";
+import {
+  NO_LINES,
+  noTargets,
+  paintTargets,
+  type TargetCounts,
+  type TargetLines,
+} from "./targets";
 import { iconGrowth } from "./zoom";
 
 /** The canvas the scene is drawn on. `width` and `height` are its own pixels,
@@ -61,6 +68,8 @@ export interface PaintCounts {
   states: StateCounts;
   /** How many health and build bars were drawn, all 0 with the bars off. */
   bars: BarCounts;
+  /** How many target and builder lines were drawn. */
+  targets: TargetCounts;
 }
 
 /** The part of a 2D context the painter uses, so a test can hand it a
@@ -240,7 +249,9 @@ export function buildAlpha(build: number): number {
  * marks of `states.ts` (#5650): a cloaked unit part see-through with a dashed
  * ring, and the rest beside units large enough to read them. Null leaves them
  * off. `bars` turns on the health and build bars of `bars.ts` (#5625), under
- * units large enough to read them. A carried unit is never drawn on its own.
+ * units large enough to read them. `targets` says which lines from units to
+ * what they aim at and work on are drawn (#5653), under the units. A carried
+ * unit is never drawn on its own.
  */
 export function paintScene(
   ctx: PaintContext,
@@ -251,6 +262,7 @@ export function paintScene(
   icons: UnitIcons | null = null,
   states: readonly string[] | null = null,
   bars = false,
+  targets: TargetLines = NO_LINES,
 ): PaintCounts {
   const { scale, pixelRatio: u, originX, originZ } = view;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -258,6 +270,17 @@ export function paintScene(
   ctx.clearRect(0, 0, view.width, view.height);
 
   paintWrecks(ctx, scene, view);
+  const lines =
+    scene.lines === 0
+      ? noTargets()
+      : paintTargets(ctx, scene, teams, u, targets, (l, out) => {
+          const from = scene.lineFrom[l];
+          out.fromX = (scene.unitX[from] - originX) * scale;
+          out.fromY = (scene.unitZ[from] - originZ) * scale;
+          out.toX = (scene.lineToX[l] - originX) * scale;
+          out.toY = (scene.lineToZ[l] - originZ) * scale;
+          return true;
+        });
   const { ringed, iconed } = paintUnits(
     ctx,
     scene,
@@ -320,6 +343,7 @@ export function paintScene(
     ring,
     states: marks,
     bars: barCounts,
+    targets: lines,
   };
 }
 

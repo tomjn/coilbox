@@ -30,6 +30,10 @@ import { useUnitMapBars } from "../../unitMapBars";
 import { type UnitDrawing, useUnitDrawing } from "../../unitMapDrawing";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapStates } from "../../unitMapStates";
+import {
+  useUnitMapBuilderLines,
+  useUnitMapTargetLines,
+} from "../../unitMapTargets";
 import { useMapZoom } from "../../useMapZoom";
 import { useMatchClock } from "../../useMatchClock";
 import { usePrimaryPlayer } from "../../usePrimaryPlayer";
@@ -209,6 +213,14 @@ function Legend({
           Where a unit is large enough on screen, a bar under it shows its
           health while it is damaged, green falling to red, and a blue bar shows
           how far it is built. The Bars switch turns them off.
+        </Trans>
+      </p>
+      <p>
+        <Trans>
+          The Targets switch draws a thin line from each unit to what it is
+          shooting at, and Builder work a dashed line to what it is building,
+          repairing or reclaiming. A selected unit shows only its own lines and
+          the lines aimed at it.
         </Trans>
       </p>
       {boxes && (
@@ -528,6 +540,19 @@ function UnitsView({
   const [bars, setBars] = useUnitMapBars();
   const barsRef = useRef(bars);
   barsRef.current = bars;
+  const [weaponLines, setWeaponLines] = useUnitMapTargetLines();
+  const [builderLines, setBuilderLines] = useUnitMapBuilderLines();
+  const chosenSerial = chosen?.serial ?? null;
+  const targets = useMemo(
+    () => ({
+      weapons: weaponLines,
+      builders: builderLines,
+      selected: chosenSerial,
+    }),
+    [weaponLines, builderLines, chosenSerial],
+  );
+  const targetsRef = useRef(targets);
+  targetsRef.current = targets;
   const layers = useMapLayerToggles(UNIT_MAP_LAYERS);
   const { on } = layers;
   // The map's size in world units, which a Zero-K file's areas are placed in.
@@ -570,6 +595,7 @@ function UnitsView({
       explosions: explosionsRef.current,
       states: statesRef.current,
       bars: barsRef.current,
+      targets: targetsRef.current,
       surface: () => {
         if (!ctx || canvas.width === 0) return null;
         const { zoom: z, x, y } = zoomRef.current;
@@ -683,6 +709,10 @@ function UnitsView({
   useEffect(() => {
     viewRef.current?.setBars(bars);
   }, [bars]);
+
+  useEffect(() => {
+    viewRef.current?.setTargets(targets);
+  }, [targets]);
 
   // The ring goes round the unit the pointer is on, or the chosen one.
   const named = pointed ?? chosen;
@@ -886,11 +916,15 @@ function UnitsView({
               ...(explosions ? ["explosions"] : []),
               ...(statesOn ? ["states"] : []),
               ...(bars ? ["bars"] : []),
+              ...(weaponLines ? ["targets"] : []),
+              ...(builderLines ? ["builders"] : []),
             ]}
             onValueChange={(picked) => {
               setExplosions(picked.includes("explosions"));
               setStatesOn(picked.includes("states"));
               setBars(picked.includes("bars"));
+              setWeaponLines(picked.includes("targets"));
+              setBuilderLines(picked.includes("builders"));
             }}
           >
             <RailSwitch value="explosions">
@@ -901,6 +935,12 @@ function UnitsView({
             </RailSwitch>
             <RailSwitch value="bars">
               <Trans>Bars</Trans>
+            </RailSwitch>
+            <RailSwitch value="targets">
+              <Trans>Targets</Trans>
+            </RailSwitch>
+            <RailSwitch value="builders">
+              <Trans>Builder work</Trans>
             </RailSwitch>
           </ToggleGroup>
           {statesOn && <StateKey names={header.unitParams} colours={colours} />}
