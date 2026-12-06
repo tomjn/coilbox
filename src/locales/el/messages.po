@@ -40994,6 +40994,10 @@ msgstr "Κουμπί εξόδου"
 msgid "Quote"
 msgstr "Παράθεση"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Radar"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Radar cannot pick the unit up at all. A unit still being built is not stealthed."
@@ -41189,6 +41193,10 @@ msgstr "Εμβέλεια ανά κόστος"
 #, fuzzy
 msgid "Range used for damage scaling"
 msgstr "Εμβέλεια για την κλιμάκωση ζημιάς"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Ranges as the match began."
+msgstr ""
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -43819,6 +43827,7 @@ msgstr "Κουδούνισμα στους μη έτοιμους"
 msgid "ringed gas giant"
 msgstr "αέριος γίγαντας με δακτυλίους"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Rings"
@@ -47221,6 +47230,7 @@ msgstr "Μετακινείται πλάγια για να βρει βολή"
 msgid "sidetexture and fronttexture: the same bitmap used for both faces of the flame."
 msgstr "sidetexture και fronttexture: το ίδιο bitmap για τις δύο όψεις της φλόγας."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/workshop/unitReference.ts
 #, fuzzy
 msgid "Sight"
@@ -58694,6 +58704,10 @@ msgstr "Παραλείφθηκε όπλο: {line}"
 #, fuzzy
 msgid "Weapon name"
 msgstr "Όνομα όπλου"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Weapon range"
+msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy

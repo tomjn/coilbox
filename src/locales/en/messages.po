@@ -33549,6 +33549,10 @@ msgstr "Quit button"
 msgid "Quote"
 msgstr "Quote"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Radar"
+msgstr "Radar"
+
 #: src/content/unitFieldNotes.ts
 msgid "Radar cannot pick the unit up at all. A unit still being built is not stealthed."
 msgstr "Radar cannot pick the unit up at all. A unit still being built is not stealthed."
@@ -33707,6 +33711,10 @@ msgstr "Range per cost"
 #: src/content/unitFieldNotes.ts
 msgid "Range used for damage scaling"
 msgstr "Range used for damage scaling"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Ranges as the match began."
+msgstr "Ranges as the match began."
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -35862,6 +35870,7 @@ msgstr "Ring unready"
 msgid "ringed gas giant"
 msgstr "ringed gas giant"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 msgid "Rings"
 msgstr "Rings"
@@ -38647,6 +38656,7 @@ msgstr "Sidesteps to get a shot"
 msgid "sidetexture and fronttexture: the same bitmap used for both faces of the flame."
 msgstr "sidetexture and fronttexture: the same bitmap used for both faces of the flame."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/workshop/unitReference.ts
 msgid "Sight"
 msgstr "Sight"
@@ -48034,6 +48044,10 @@ msgstr "Weapon left out: {line}"
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 msgid "Weapon name"
 msgstr "Weapon name"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Weapon range"
+msgstr "Weapon range"
 
 #: src/lego/pages/components/ViewportBar.tsx
 msgid "Weapon ranges"
