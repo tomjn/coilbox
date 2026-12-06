@@ -1,0 +1,14 @@
+[package]
+name = "coilbox-match-stats"
+version = "0.0.0"
+description = "Works out a replay's match stats file from its event log and its track: what each team owned and what it was worth at every moment. No Tauri, so the app, the replay runner and a command line tool share it."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+flate2 = "1"
+coilbox-replay = { path = "../coilbox-replay" }
+coilbox-track = { path = "../coilbox-track" }
+coilbox-unit-class = { path = "../coilbox-unit-class" }
