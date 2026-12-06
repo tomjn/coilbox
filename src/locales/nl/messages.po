@@ -13749,6 +13749,10 @@ msgstr "Gevecht {battleId}"
 msgid "Battle {linkBattle} is no longer open on {name}."
 msgstr "Gevecht {linkBattle} is niet meer open op {name}."
 
+#: src/content/pages/components/ReplayBattleArea.tsx
+msgid "Battle {number}"
+msgstr ""
+
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "Battle {number} at {at}"
 msgstr ""
@@ -57360,9 +57364,8 @@ msgstr "Onbekende grootte"
 msgid "unknown type"
 msgstr "onbekend type"
 
-#: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
-#: src/content/pages/components/ReplaySelectedUnit.tsx
+#: src/content/useUnitNames.ts
 #, fuzzy
 msgid "unknown unit"
 msgstr "onbekende eenheid"
