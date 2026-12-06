@@ -44,6 +44,9 @@ pub(crate) struct Death {
     pub killer: Option<i32>,
     pub killer_type: Option<u32>,
     pub killer_team: Option<i32>,
+    /// Where it died, in elmos.
+    pub x: f32,
+    pub z: f32,
     /// Its row in the composition.
     row: usize,
 }
@@ -281,6 +284,8 @@ fn death_of(
         killer: line.attacker,
         killer_type: line.attacker_def.map(|def| types.of(def)).transpose()?,
         killer_team: line.attacker_team,
+        x: line.x,
+        z: line.z,
         row,
     })
 }
