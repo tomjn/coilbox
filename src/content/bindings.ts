@@ -3,7 +3,7 @@ import type { Channel } from "@tauri-apps/api/core";
 import type { DownloadProgress } from "../downloads/bindings";
 import type { ArchiveFacts } from "../hub/archiveUploads";
 import type { LaunchEvent, LaunchOutcome } from "../play/bindings";
-import type { Award } from "./replayAwards";
+import type { Award, AwardId } from "./matchStatsAwards";
 import { gameArchivePath, gameRefs, mapHint, mapRefs } from "./scanHints";
 import type { UnitCategory } from "./unitCategory";
 
@@ -2004,6 +2004,20 @@ export interface MatchStats {
     kills: number[];
     killedMetal: number[];
     killedEnergy: number[];
+  };
+  /**
+   * Each place in each award, in award order and then best first. An award
+   * nobody earned has no row. Added in version 8, and named in `missing` when
+   * the track names no sides.
+   */
+  awards?: {
+    award: AwardId[];
+    place: number[];
+    team: number[];
+    /** Null for winning every award. */
+    score: (number | null)[];
+    /** Finished enemy units destroyed that have no metal cost. */
+    unpriced: number;
   };
 }
 

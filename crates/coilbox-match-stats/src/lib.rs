@@ -12,7 +12,7 @@
 //! log's game over line, and [`compute`] returns an error rather than a file
 //! when they differ.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::io::{Read, Seek, Write};
 
@@ -26,6 +26,7 @@ use flate2::Compression;
 use serde::{Deserialize, Serialize};
 
 mod advantage;
+mod awards;
 mod battles;
 mod composition;
 mod economy;
@@ -33,13 +34,14 @@ mod kills;
 mod value;
 
 pub use advantage::{RULES as ADVANTAGE_RULES, WHOLE as WHOLE_SHARE};
+pub use awards::IDS as AWARD_IDS;
 pub use battles::RULES as BATTLE_RULES;
 pub use composition::why;
 pub use economy::{kind as economy_kind, RULES as ECONOMY_RULES};
 
 /// The version of the file's format. Raised whenever a part is added or a
 /// part's meaning changes, so a reader can tell a file made before the change.
-pub const STATS_VERSION: u32 = 7;
+pub const STATS_VERSION: u32 = 8;
 
 /// Frames between two samples of [`Value`].
 pub const VALUE_STEP: u32 = 30;
@@ -115,6 +117,28 @@ pub struct MatchStats {
     /// Added in version 7.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub matchups: Option<Matchups>,
+    /// Added in version 8.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub awards: Option<Awards>,
+}
+
+/// Each place in each award, in the order of [`AWARD_IDS`] and then best
+/// first, as columns. An award nobody earned has no row.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Awards {
+    /// The award's id. See [`AWARD_IDS`].
+    pub award: Vec<String>,
+    /// 1 is first. Teams with the same score share a place.
+    pub place: Vec<u32>,
+    pub team: Vec<i32>,
+    /// Metal for the two kill awards and for metal produced, metal destroyed
+    /// for each metal spent for efficiency, damage for damage taken and
+    /// seconds for the time without a kill. `None` for winning everything.
+    pub score: Vec<Option<f64>>,
+    /// Finished units of another side destroyed whose type has no metal cost,
+    /// which count nothing.
+    pub unpriced: u32,
 }
 
 /// What each team's unit type did to each other team's unit type, one row for
@@ -729,6 +753,25 @@ fn compute_with<R: Read + Seek>(
     if matchups.damage.is_none() {
         missing.push("matchups.damage".to_string());
     }
+    let sides: HashMap<i32, i32> = advantage
+        .sides
+        .iter()
+        .zip(&advantage.teams)
+        .flat_map(|(&side, teams)| teams.iter().map(move |&team| (team, side)))
+        .collect();
+    let awards = if sides.is_empty() {
+        missing.push("awards".to_string());
+        None
+    } else {
+        Some(awards::awards(
+            log,
+            over,
+            unit_defs,
+            &sides,
+            first_frame,
+            f64::from(header.frames_per_second),
+        ))
+    };
 
     Ok(MatchStats {
         stats_version: STATS_VERSION,
@@ -752,6 +795,7 @@ fn compute_with<R: Read + Seek>(
         economy_rules: Some(ECONOMY_RULES),
         economy: Some(economy),
         matchups: Some(matchups),
+        awards,
     })
 }
 

@@ -210,3 +210,16 @@ fn a_track_with_no_team_numbers_names_the_income_missing() {
     );
     assert_eq!(stats.key_moments.as_ref().unwrap().frame[0], FIGHT);
 }
+
+#[test]
+fn the_awards_go_to_teams_by_the_track_s_sides() {
+    let stats = stats(4);
+    let a = stats.awards.as_ref().unwrap();
+    let fighting: Vec<(u32, i32, Option<f64>)> = (0..a.award.len())
+        .filter(|&i| a.award[i] == "fightingKilled")
+        .map(|i| (a.place[i], a.team[i], a.score[i]))
+        .collect();
+
+    assert_eq!(fighting, [(1, 0, Some(500.0)), (2, 1, Some(300.0))]);
+    assert!(!stats.missing.contains(&"awards".to_string()));
+}

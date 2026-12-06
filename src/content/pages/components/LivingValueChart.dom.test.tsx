@@ -2,7 +2,7 @@
 /**
  * The value by kind charts under the match chart (#1174): what they say with
  * no analysis, that nothing is read until asked, and what each state of the
- * analysis and of the installed game says.
+ * analysis and of its match stats file says (#5646).
  *
  * Nothing is plotted. The test environment gives a chart no size, so this
  * asserts the DOM round the plots: reasons, warnings, the legend, the toggle
@@ -15,20 +15,26 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type {
   DemoInfo,
-  GameItem,
+  MatchStats,
   StoredReplayAnalysis,
-  UnitDatasetEntry,
 } from "../../bindings";
 import type { ChartSeries } from "../../matchStats";
 
 let HIDE: string[] = [];
-let EVENTS: Record<string, unknown>[] = [];
-let GAMES: GameItem[] = [];
-let DATASET: { units: UnitDatasetEntry[] } | null = null;
-const eventsRead = vi.fn();
+let STATS: MatchStats | null = null;
+let FAILURE: Error | null = null;
+const statsRead = vi.fn();
 
 vi.mock("../../../profile/profile", async (orig) => ({
   ...(await orig<typeof import("../../../profile/profile")>()),
@@ -36,25 +42,16 @@ vi.mock("../../../profile/profile", async (orig) => ({
 }));
 vi.mock("../../bindings", async (original) => ({
   ...(await original<typeof import("../../bindings")>()),
-  contentReplayAnalysisEvents: async (args: { kinds?: string[] }) => {
-    eventsRead(args);
-    return {
-      total: EVENTS.length,
-      events: EVENTS.filter(
-        (e) => !args.kinds || args.kinds.includes(e.kind as string),
-      ),
-    };
+  contentReplayMatchStats: async (args: { gameId: string }) => {
+    statsRead(args);
+    if (FAILURE) throw FAILURE;
+    return STATS
+      ? { stats: STATS, unavailable: null }
+      : {
+          stats: null,
+          unavailable: { reason: "noTrack", message: "No track was kept." },
+        };
   },
-}));
-vi.mock("../../config", () => ({
-  useScanTargetSelection: () => ({
-    selected: { enginePath: "/engine", rootPath: "/data" },
-  }),
-  useUnitsyncScan: () => ({ data: { games: GAMES }, loading: false }),
-  useUnitsyncUnitDataset: (_e: string, _d: string, archive?: string) =>
-    archive && DATASET
-      ? { dataset: DATASET, status: "ready" }
-      : { dataset: null, status: archive ? "error" : "idle" },
 }));
 vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
@@ -63,46 +60,58 @@ vi.mock("@picoframe/frame", async (orig) => ({
 vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
 
 const { LivingValueChart } = await import("./LivingValueChart");
-const { resetReplayEventReadsForTests } = await import("../../replayEventRead");
 const { resetReplayAnalysisForTests, seedReplayAnalysisForTests } =
   await import("../../replayAnalysis");
 const { SeriesEmphasisProvider } = await import("../../useSeriesEmphasis");
 
-const INFO = {
-  gameId: "game-a",
-  gameType: "Some Game 1.0",
-  remixed: false,
-  durationSec: 60,
-  players: [
-    { name: "Alice", team: 0, allyTeam: 0, spectator: false },
-    { name: "Bob", team: 1, allyTeam: 1, spectator: false },
-  ],
-  ais: [],
-  allyTeams: [],
-} as unknown as DemoInfo;
+/** Each test reads its own game id, as answers are kept for the session. */
+let n = 0;
+let INFO: DemoInfo;
+const info = () =>
+  ({
+    gameId: `game-${++n}`,
+    gameType: "Some Game 1.0",
+    remixed: false,
+    durationSec: 60,
+    players: [
+      { name: "Alice", team: 0, allyTeam: 0, spectator: false },
+      { name: "Bob", team: 1, allyTeam: 1, spectator: false },
+    ],
+    ais: [],
+    allyTeams: [],
+  }) as unknown as DemoInfo;
 
 const SERIES = [
   { id: "team0", label: "Alice", color: "#ff0000", samples: [] },
   { id: "team1", label: "Bob", color: "#0000ff", samples: [] },
 ] as ChartSeries[];
 
-const UNITS = [
-  { name: "mex", stats: { metalCost: 50, energyCost: 500, extractsMetal: 1 } },
-  { name: "rock", stats: {} },
-] as unknown as UnitDatasetEntry[];
-
-const FINISHED = [
-  { kind: "unit_finished", frame: 300, unit: 1, def: 1, team: 0 },
-  { kind: "unit_finished", frame: 400, unit: 2, def: 2, team: 1 },
-  { kind: "unit_created", frame: 10, unit: 1, def: 1, team: 0 },
-];
-
-const game = (name: string): GameItem => ({
-  name,
-  primaryArchive: { name: `${name}.sdz` },
-  dependencyArchives: [],
-  info: {},
-});
+/** Alice finishes a 50 metal, 500 energy mex at 10 seconds. A sample every
+ *  second for a minute. */
+const file = (): MatchStats =>
+  ({
+    statsVersion: 8,
+    framesPerSecond: 30,
+    firstFrame: 0,
+    lastFrame: 1800,
+    missing: [],
+    value: {
+      step: 30,
+      classes: ["economy"],
+      teams: [0, 1],
+      alive: {
+        metal: [
+          [Array.from({ length: 61 }, (_, i) => (i >= 10 ? 50 : 0))],
+          [Array(61).fill(0)],
+        ],
+        energy: [
+          [Array.from({ length: 61 }, (_, i) => (i >= 10 ? 500 : 0))],
+          [Array(61).fill(0)],
+        ],
+      },
+      production: { metal: [], energy: [] },
+    },
+  }) as unknown as MatchStats;
 
 const analysed = (over: Partial<StoredReplayAnalysis> = {}) =>
   seedReplayAnalysisForTests({
@@ -111,7 +120,7 @@ const analysed = (over: Partial<StoredReplayAnalysis> = {}) =>
         state: "current",
         sizeBytes: 10,
         kind: "analysis",
-        gameId: "game-a",
+        gameId: INFO.gameId,
         analysedAtMs: 5,
         loggerVersion: 2,
         map: "Some Map",
@@ -154,15 +163,17 @@ beforeAll(() => {
   };
 });
 
+beforeEach(() => {
+  INFO = info();
+});
+
 afterEach(() => {
   cleanup();
-  resetReplayEventReadsForTests();
   resetReplayAnalysisForTests();
-  eventsRead.mockClear();
+  statsRead.mockClear();
   HIDE = [];
-  GAMES = [];
-  DATASET = null;
-  EVENTS = [];
+  STATS = null;
+  FAILURE = null;
 });
 
 describe("a replay the charts cannot be drawn for", () => {
@@ -176,7 +187,7 @@ describe("a replay the charts cannot be drawn for", () => {
     expect(help()).toMatch(
       /The replay itself records what was produced and lost, not what a player owned at any moment/,
     );
-    expect(eventsRead).not.toHaveBeenCalled();
+    expect(statsRead).not.toHaveBeenCalled();
   });
 
   it("says when this copy of coilbox cannot analyse", () => {
@@ -196,28 +207,37 @@ describe("a replay the charts cannot be drawn for", () => {
     show({ ...INFO, remixed: true } as DemoInfo);
     expect(text()).toMatch(/a remix has no analysis of its own/);
   });
+
+  it("says why an analysed replay has no stats file", async () => {
+    analysed();
+    show();
+    await waitFor(() => expect(text()).toMatch(/No track was kept\./));
+    expect(document.querySelector("[data-value-panel]")).toBeNull();
+  });
+
+  it("says when the stats file cannot be made", async () => {
+    analysed();
+    FAILURE = new Error("The track could not be read.");
+    show();
+    await waitFor(() => expect(text()).toMatch(/The track could not be read/));
+  });
 });
 
 describe("an analysed replay", () => {
-  it("reads only the kinds the sum needs", async () => {
+  it("reads the replay's stats file, and says so while it is being made", async () => {
     analysed();
-    EVENTS = FINISHED;
-    GAMES = [game("Some Game 1.0")];
-    DATASET = { units: UNITS };
+    STATS = file();
     show();
-    await screen.findByTestId("living-value");
-    await waitFor(() => expect(eventsRead).toHaveBeenCalledTimes(1));
-    expect(eventsRead).toHaveBeenCalledWith({
-      gameId: "game-a",
-      kinds: ["unit_finished", "unit_destroyed", "unit_given"],
-    });
+    expect(text()).toMatch(/Working out the figures…/);
+    await waitFor(() =>
+      expect(statsRead).toHaveBeenCalledWith({ gameId: INFO.gameId }),
+    );
+    await screen.findByRole("radio", { name: "Metal cost" });
   });
 
   it("draws one panel for each line, with a legend that names every kind", async () => {
     analysed();
-    EVENTS = FINISHED;
-    GAMES = [game("Some Game 1.0")];
-    DATASET = { units: UNITS };
+    STATS = file();
     show();
     await waitFor(() =>
       expect(document.querySelectorAll("[data-value-panel]")).toHaveLength(2),
@@ -235,9 +255,7 @@ describe("an analysed replay", () => {
 
   it("keeps metal and energy as two views and says they are never added", async () => {
     analysed();
-    EVENTS = FINISHED;
-    GAMES = [game("Some Game 1.0")];
-    DATASET = { units: UNITS };
+    STATS = file();
     show();
     await screen.findByRole("radio", { name: "Metal cost" });
     expect(text()).not.toMatch(/never added together/);
@@ -254,68 +272,13 @@ describe("an analysed replay", () => {
     );
   });
 
-  it("says how many finished units have no cost", async () => {
-    analysed();
-    EVENTS = FINISHED;
-    GAMES = [game("Some Game 1.0")];
-    DATASET = { units: UNITS };
-    show();
-    await screen.findByRole("radio", { name: "Metal cost" });
-    expect(text()).not.toMatch(/have no cost in the installed game/);
-    expect(help()).toMatch(
-      /1 of 2 finished units have no cost in the installed game and count nothing/,
-    );
-  });
-
-  it("says the game is not installed, and draws nothing", async () => {
-    analysed();
-    EVENTS = FINISHED;
-    show();
-    await waitFor(() =>
-      expect(text()).toMatch(
-        /Some Game 1\.0 is not installed, so nothing says what a unit costs or what it is for/,
-      ),
-    );
-    expect(document.querySelector("[data-value-panel]")).toBeNull();
-  });
-
-  it("warns that costs and kinds come from a different build", async () => {
-    analysed();
-    EVENTS = FINISHED;
-    GAMES = [game("Some Game 1.1")];
-    DATASET = { units: UNITS };
-    show();
-    await waitFor(() =>
-      expect(text()).toMatch(
-        /played on Some Game 1\.0, which is not installed\. Costs and kinds come from Some Game 1\.1, a different build, and may be wrong/,
-      ),
-    );
-  });
-
   it("says what an analysis from an older logger gets wrong", async () => {
     analysed({ state: "outdated", loggerVersion: 1 });
-    EVENTS = FINISHED;
-    GAMES = [game("Some Game 1.0")];
-    DATASET = { units: UNITS };
+    STATS = file();
     show();
     await waitFor(() =>
       expect(text()).toMatch(
         /It did not record a unit changing hands, so a unit that was given away or captured is counted for its first owner throughout/,
-      ),
-    );
-  });
-
-  it("says when the events cannot be read", async () => {
-    analysed();
-    GAMES = [game("Some Game 1.0")];
-    DATASET = { units: UNITS };
-    eventsRead.mockImplementationOnce(() => {
-      throw new Error("gone");
-    });
-    show();
-    await waitFor(() =>
-      expect(text()).toMatch(
-        /events could not be read from this replay's analysis/,
       ),
     );
   });

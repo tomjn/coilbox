@@ -2,7 +2,7 @@
 
 A match stats file holds figures worked out once from an analysed replay, so a reader can draw them without the event log or the track. It says what each team owned at every moment of the match and what that was worth. Coilbox, the replay runner and the hub read the same file.
 
-This page is the contract with the hub. It describes version 7. The Rust crate `crates/coilbox-match-stats` (issue #5632) writes it, from the event log and the [track](replay-track-format.md) of one analysis. The design it follows is `docs/superpowers/specs/2026-12-05-replay-unit-state-and-match-stats-design.md`.
+This page is the contract with the hub. It describes version 8. The Rust crate `crates/coilbox-match-stats` (issue #5632) writes it, from the event log and the [track](replay-track-format.md) of one analysis. The design it follows is `docs/superpowers/specs/2026-12-05-replay-unit-state-and-match-stats-design.md`.
 
 ## The file
 
@@ -14,9 +14,9 @@ Frames are simulation frames, counted from the start of the match. `framesPerSec
 
 ## Versions
 
-`statsVersion` is 7 in this version. It goes up when a part is added to the file or a part changes what it means. A file with an older `statsVersion` than the reader's is out of date, and the app and the runner make it again from the same log and track with no engine run.
+`statsVersion` is 8 in this version. It goes up when a part is added to the file or a part changes what it means. A file with an older `statsVersion` than the reader's is out of date, and the app and the runner make it again from the same log and track with no engine run.
 
-Version 1 has [unit types](#unit-types), [composition](#composition) and [value](#value). Version 2 adds [kills](#kills) and [team unit types](#team-unit-types), and changes nothing in the version 1 parts. Version 3 adds the `mobile` column to [unit types](#unit-types), and changes no other column. Version 4 adds [battles](#battles) and the `battleRules` header key, and changes nothing in the earlier parts. Version 5 adds [advantage](#advantage), [key moments](#key-moments) and the `advantageRules` header key, and changes nothing in the earlier parts. Version 6 adds [economy](#economy) and the `economyRules` header key, and changes nothing in the earlier parts. Version 7 adds [matchups](#matchups). It also makes economy's `excess` the sum of its stretches' `amount`, which moves a team's total by at most 1 from a version 6 file of the same match, and changes nothing else in the earlier parts.
+Version 1 has [unit types](#unit-types), [composition](#composition) and [value](#value). Version 2 adds [kills](#kills) and [team unit types](#team-unit-types), and changes nothing in the version 1 parts. Version 3 adds the `mobile` column to [unit types](#unit-types), and changes no other column. Version 4 adds [battles](#battles) and the `battleRules` header key, and changes nothing in the earlier parts. Version 5 adds [advantage](#advantage), [key moments](#key-moments) and the `advantageRules` header key, and changes nothing in the earlier parts. Version 6 adds [economy](#economy) and the `economyRules` header key, and changes nothing in the earlier parts. Version 7 adds [matchups](#matchups). It also makes economy's `excess` the sum of its stretches' `amount`, which moves a team's total by at most 1 from a version 6 file of the same match, and changes nothing else in the earlier parts. Version 8 adds [awards](#awards), and changes nothing in the earlier parts.
 
 The file is made in parts. A later version adds first sight, raising `statsVersion`. A part the writer could not make is left out of the file and named in `missing`. A column the writer could not fill is named there as the part's key, a dot and the column's key, such as `battles.wreckMetal`, and the part is still in the file.
 
@@ -32,7 +32,7 @@ The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings
 
 | Key | Type | What it is |
 |---|---|---|
-| `statsVersion` | integer | The format version, 7 |
+| `statsVersion` | integer | The format version, 8 |
 | `gameId` | string | The replay's game id, 32 lowercase hex digits, from the track's header |
 | `loggerVersion` | integer | The version of the logger that wrote the event log, as stamped on the stored analysis |
 | `recorderVersion` | integer | The version of the recorder that wrote the track, from the track's header |
@@ -53,6 +53,7 @@ The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings
 | `economyRules` | object | The [rules](#economy-rules) economy was worked out with. Present whenever `economy` is |
 | `economy` | object | [Economy](#economy). Absent in a file before version 6 |
 | `matchups` | object | [Matchups](#matchups). Absent in a file before version 7 |
+| `awards` | object | [Awards](#awards). Absent when named in `missing`, and in a file before version 8 |
 
 ## Unit types
 
@@ -174,6 +175,35 @@ Kills and value killed come from [kills](#kills), counted as [team unit types](#
 Damage comes from the `unit_type_damage` line, which the logger writes once, at game over, from version 10. It follows the rule of [team unit types](#team-unit-types)' `damageDealt`, so the rows of one `team` and `type` add up to its `damageDealt` there, give or take rounding: each pair is rounded on its own, and the line rounds each pair to a tenth first. A log from before logger version 10 has no such line, so its file has kills and value killed and no `damage`.
 
 A pair that only did damage has 0 kills. A pair with less than half a point of damage and no kill has a row with 0 in both.
+
+## Awards
+
+Which teams destroyed, produced, took and waited the most. There is one row for each place in each award, in the order of the table below and then best first. An award nobody earned has no row. These are the awards the replay page showed before version 8, when it worked them out from the analysis itself. A replay whose game recorded its own awards shows those, and they are not in this file.
+
+| Column | Type | What it is |
+|---|---|---|
+| `award` | string | The award, one of the ids below |
+| `place` | integer | 1 is first. Teams with the same score share a place, and the next place after two firsts is 3 |
+| `team` | integer | The team that holds the place |
+| `score` | number or `null` | What the team scored, in the award's unit below. Not rounded. `null` for `everything` |
+
+The part also has `unpriced`, an integer: the finished units of another side that were destroyed and whose type has no metal cost. They count nothing towards the three kill awards.
+
+| Award | Places | Score | What wins it |
+|---|---|---|---|
+| `economyKilled` | 3 | metal | The metal cost of the other sides' finished economy buildings it destroyed. A unit of the economy class that can move is not a building |
+| `fightingKilled` | 3 | metal | The metal cost of the other sides' finished offence and defence units it destroyed |
+| `efficiency` | 3 | metal per metal | The metal cost of every finished unit of another side it destroyed, divided by the `metalUsed` the `game_over` line gives it. A team that spent nothing has no score |
+| `produced` | 1 | metal | `metalProduced` on the `game_over` line |
+| `damageTaken` | 1 | damage | `damageReceived` on the `game_over` line |
+| `noKill` | 1 | seconds | Its longest time without destroying a unit of another side, from `firstFrame` |
+| `everything` | 1 | `null` | Being alone in first place in all six of the others |
+
+A score of 0 wins nothing. A unit counts as a kill for the team the log's `unit_destroyed` line names as `attackerTeam`, when that team is on a different side from the unit's team. A unit still being built when it was destroyed counts towards no kill award, as it had not cost its price yet, and it still ends the killer's wait for a kill. Kills by Gaia, and of Gaia's units, count for nothing.
+
+The time without a kill runs from `firstFrame`, or from the team's last kill, to `lastFrame`. A team stops waiting on the frame it has no units left, so the first team knocked out of a match does not win it by sitting out the rest. A kill made after that, by a shot already in the air, ends no wait. A team that never had a unit has no score. Seconds are frames divided by `framesPerSecond`.
+
+The part needs the track's teams, which say which side each team is on, and the costs and classes of the unit definitions, which a file made from the track alone takes from the track's unit types. The engine's totals come from the log's `game_over` line. A track that lists no teams leaves the part out and names `awards` in `missing`.
 
 ## Battles
 
@@ -409,14 +439,14 @@ A reader that keeps the analysis log can repeat the count check. Nothing else in
 
 ## Sizes
 
-Measured on 6 December 2026 with `cargo run --release -p coilbox-match-stats --example measure`. The Beyond All Reason row is from copies of the stored analysis, unit definition set and track. The Splinter Faction row is from a log and track recorded again with logger version 10 and recorder version 8, kept by `a_recorded_track_gives_the_unit_types_the_log_gives` with `COILBOX_UNIT_TYPES_KEEP_LOG` and `COILBOX_UNIT_TYPES_KEEP_TRACK`. "JSON" is the file before gzip and "gzip" is the file as stored and sent.
+Measured on 6 December 2026 with `cargo run --release -p coilbox-match-stats --example measure`, in version 8. The Beyond All Reason row is from copies of the stored analysis, unit definition set and track. The Splinter Faction row is from a log and track recorded again with logger version 10 and recorder version 8, kept by `a_recorded_track_gives_the_unit_types_the_log_gives` with `COILBOX_UNIT_TYPES_KEEP_LOG` and `COILBOX_UNIT_TYPES_KEEP_TRACK`. "JSON" is the file before gzip and "gzip" is the file as stored and sent.
 
 | Match | Length | Frames | Teams | Unit types | Composition rows | Value samples | Kills rows | Team unit types rows | Battles | Key moments | Economy stretches | Matchups rows | JSON bytes | gzip bytes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Beyond All Reason, the track format page's benchmark, `6e52cd6a04243a12ff259e18e463ffda` | 45.83 minutes | 82,496 | 2 | 101 | 3,516 | 2,750 | 856 | 129 | 21 | 5 | 90 | 312 | 561,199 | 79,014 |
-| Splinter Faction, `2081096badb8e5a0a4634e7c370c9bb4` | 9.5 minutes | 17,117 | 2 | 27 | 870 | 571 | 218 | 41 | 4 | 4 | 33 | 71 | 109,673 | 18,418 |
+| Beyond All Reason, the track format page's benchmark, `6e52cd6a04243a12ff259e18e463ffda` | 45.83 minutes | 82,496 | 2 | 101 | 3,516 | 2,750 | 856 | 129 | 21 | 5 | 90 | 312 | 561,538 | 79,208 |
+| Splinter Faction, `2081096badb8e5a0a4634e7c370c9bb4` | 9.5 minutes | 17,117 | 2 | 27 | 870 | 571 | 218 | 41 | 4 | 4 | 33 | 71 | 109,999 | 18,586 |
 
-In version 6, before matchups, they were 554,686 and 108,006 bytes of JSON, and 77,373 and 17,929 bytes of gzip, the Splinter Faction one from its logger version 8 log and recorder version 5 track. In version 5, before economy, the same matches were 546,510 and 105,624 bytes of JSON, and 75,100 and 17,194 bytes of gzip. In version 4, before advantage and key moments, the same matches were 524,114 and 100,729 bytes of JSON, and 67,421 and 15,349 bytes of gzip. In version 3, before battles, the same matches were 517,204 and 98,900 bytes of JSON, and 65,440 and 14,722 bytes of gzip. In version 1, before kills and team unit types, they were 482,556 and 90,355 bytes of JSON, and 54,310 and 11,853 bytes of gzip.
+Each has 9 award rows. In version 7, before awards, they were 561,199 and 109,673 bytes of JSON, and 79,014 and 18,418 bytes of gzip. In version 6, before matchups, they were 554,686 and 108,006 bytes of JSON, and 77,373 and 17,929 bytes of gzip, the Splinter Faction one from its logger version 8 log and recorder version 5 track. In version 5, before economy, the same matches were 546,510 and 105,624 bytes of JSON, and 75,100 and 17,194 bytes of gzip. In version 4, before advantage and key moments, the same matches were 524,114 and 100,729 bytes of JSON, and 67,421 and 15,349 bytes of gzip. In version 3, before battles, the same matches were 517,204 and 98,900 bytes of JSON, and 65,440 and 14,722 bytes of gzip. In version 1, before kills and team unit types, they were 482,556 and 90,355 bytes of JSON, and 54,310 and 11,853 bytes of gzip.
 
 The Beyond All Reason track was recorded before recorder version 8 and holds no feature metal, so its file names `battles.wreckMetal` in `missing`. Its log is from before logger version 10, so the file names `matchups.damage` too, and its matchups have kills and value killed only. The Splinter Faction track is from recorder version 8, and its four battles left wrecks worth 12, 40, 2 and 24 metal. Its log is from logger version 10, so its file has every part and `missing` is empty. `cargo run --release -p coilbox-match-stats --example battles` prints a match's battles, and checks them against the units killed by another team in the log. `--example moments` prints its key moments, with each side's army value, share and metal lost over each moment's stretch. `--example economy` prints each team's economy totals and stretches, checks each stall against the engine paying a team short, and counts the builders that have builder work in the track.
 
