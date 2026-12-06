@@ -43,13 +43,14 @@
 //! absolute.
 //!
 //! ```text
-//! header   layout version (2), window index, start F, end F,
+//! header   layout version (3), window index, start F, end F,
 //!          units U, transform keys T, status keys S,
 //!          projectiles P, projectile keys K,
 //!          target tracks W, target keys G, unit parameter values R
 //! units    serial u32[U], first F u32[U], last F u32[U],
 //!          transform start u32[U+1], status start u32[U+1],
-//!          target track start u32[U+1], definition u16[U], team u8[U]
+//!          target track start u32[U+1], definition u16[U],
+//!          engine id u16[U], team u8[U]
 //! transform keys   F u32[T], x f32[T], z f32[T],
 //!                  kept components i16[T] three times, dropped component u8[T]
 //! status keys      F u32[S], parameter start u32[S+1], health u16[S],
@@ -112,7 +113,7 @@ use tauri::{AppHandle, Runtime};
 use super::track_store;
 
 /// The first word of a window payload. Changes with the layout above.
-pub const LAYOUT_VERSION: u32 = 2;
+pub const LAYOUT_VERSION: u32 = 3;
 
 /// Why a track or a window could not be read. Each kind is one the replay page
 /// shows differently.
@@ -528,6 +529,7 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
     out.u32s(starts(units.iter().map(|u| u.status.len())));
     out.u32s(starts(units.iter().map(|u| u.targets.len())));
     out.u16s(units.iter().map(|u| u.unit_def));
+    out.u16s(units.iter().map(|u| u.engine_id));
     out.u8s(units.iter().map(|u| u.team));
 
     out.u32s(transforms.clone().map(|key| key.frame));
@@ -1150,6 +1152,7 @@ mod tests {
         take(u + 1, 4);
         d.status_start = u32s(take(u + 1, 4));
         d.target_start = u32s(take(u + 1, 4));
+        take(u, 2);
         take(u, 2);
         take(u, 1);
         for width in [4, 4, 4, 2, 2, 2, 1] {
