@@ -419,6 +419,11 @@ msgstr "No se quitó “{title}”. {reason}"
 msgid "\"{trimmed}\" — replay it from Singleplayer → Presets."
 msgstr "“{trimmed}”: vuelve a jugarla desde Un jugador → Plantillas."
 
+#. placeholder {0}: percent(f.idleFactory.share)
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "({0} of factory time)"
+msgstr ""
+
 #: src/workshop/inPlace.ts
 #, fuzzy
 msgid "({file}, line {line})"
@@ -22585,6 +22590,10 @@ msgstr "Exceso de energía"
 msgid "Energy income"
 msgstr ""
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Energy lost to full storage"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Energy made"
@@ -22805,6 +22814,11 @@ msgstr "Hace falta un motor"
 #, fuzzy
 msgid "Engine settings"
 msgstr "Ajustes del motor"
+
+#. placeholder {0}: f.team
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Engine team {0}"
+msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -27431,6 +27445,18 @@ msgstr "Identidad"
 msgid "Idle before self repair"
 msgstr "Inactividad antes de la autorreparación"
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Idle build power, on average"
+msgstr ""
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Idle factory time"
+msgstr ""
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Idle factory, {from} to {to}"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Idle self repair"
@@ -31960,6 +31986,10 @@ msgstr ""
 msgid "Metal is the units ordered times the unit's metal cost, from the unit list of the build each game was played on. Other is builders, factories, sensors and transports. Unclassified is a unit whose definition does not say what it is for."
 msgstr "Metal es el número de unidades encargadas por el coste de metal de la unidad, según la lista de unidades de la versión con la que se jugó cada partida. Otros son unidades constructoras, fábricas, sensores y transportes. Sin clasificar es una unidad cuya definición no dice para qué sirve."
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Metal lost to full storage"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Metal made"
@@ -33932,6 +33962,10 @@ msgstr "No se registraron órdenes de construcción en esta repetición."
 msgid "No builder matches that."
 msgstr "Ninguna unidad constructora coincide."
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "No builders"
+msgstr ""
+
 #: src/blueprint/countLine.ts
 #, fuzzy
 msgid "No buildings"
@@ -34270,6 +34304,10 @@ msgstr "No hay ninguna facción registrada para estas partidas."
 #, fuzzy
 msgid "No factions recorded."
 msgstr "No hay facciones registradas."
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "No factory"
+msgstr ""
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -35785,6 +35823,7 @@ msgid "none"
 msgstr "ninguno"
 
 #: src/animation/pages/Bos2LuaPage.tsx
+#: src/content/pages/components/ReplayStallsLane.tsx
 #: src/lego/builderFields.ts
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
@@ -48003,6 +48042,30 @@ msgstr "obsoleto"
 msgid "stalled"
 msgstr "detenido"
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Stalled on energy"
+msgstr ""
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Stalled on energy, {from} to {to}"
+msgstr ""
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Stalled on metal"
+msgstr ""
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Stalled on metal, {from} to {to}"
+msgstr ""
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Stalls, waste and idle factories"
+msgstr ""
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Stalls: {name}"
+msgstr ""
+
 #: src/lego/bodyPlans.ts
 #, fuzzy
 msgid "Stance width"
@@ -54301,6 +54364,10 @@ msgstr ""
 msgid "This match needs analysing again to find its battles."
 msgstr ""
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "This match needs analysing again to find its stalls."
+msgstr ""
+
 #: src/content/pages/components/AdvantageChart.tsx
 msgid "This match needs analysing again to find who was ahead."
 msgstr ""
@@ -54311,6 +54378,7 @@ msgstr ""
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "This match needs analysing again."
 msgstr ""
@@ -56396,12 +56464,13 @@ msgstr "Uberstress"
 msgid "UI volume"
 msgstr ""
 
+#: src/content/pages/components/playerOrSide.ts
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
-#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Unassigned"
 msgstr "Sin asignar"
@@ -59286,7 +59355,7 @@ msgstr "Todo el modelo"
 msgid "Whole project"
 msgstr "Todo el proyecto"
 
-#: src/content/pages/components/ReplayUnitStats.tsx
+#: src/content/pages/components/playerOrSide.ts
 msgid "Whole side"
 msgstr ""
 
@@ -59708,6 +59777,7 @@ msgstr "Deducido de lo que se movió"
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Working out the figures…"

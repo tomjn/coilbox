@@ -419,6 +419,11 @@ msgstr "「{title}」は削除されませんでした。{reason}"
 msgid "\"{trimmed}\" — replay it from Singleplayer → Presets."
 msgstr "「{trimmed}」はシングルプレイ → プリセットから再プレイできます。"
 
+#. placeholder {0}: percent(f.idleFactory.share)
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "({0} of factory time)"
+msgstr ""
+
 #: src/workshop/inPlace.ts
 #, fuzzy
 msgid "({file}, line {line})"
@@ -22585,6 +22590,10 @@ msgstr "エネルギーの余剰"
 msgid "Energy income"
 msgstr ""
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Energy lost to full storage"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Energy made"
@@ -22805,6 +22814,11 @@ msgstr "エンジンが必要"
 #, fuzzy
 msgid "Engine settings"
 msgstr "エンジンの設定"
+
+#. placeholder {0}: f.team
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Engine team {0}"
+msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -27431,6 +27445,18 @@ msgstr "識別情報"
 msgid "Idle before self repair"
 msgstr "自己修復までの待機"
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Idle build power, on average"
+msgstr ""
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Idle factory time"
+msgstr ""
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Idle factory, {from} to {to}"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Idle self repair"
@@ -31960,6 +31986,10 @@ msgstr ""
 msgid "Metal is the units ordered times the unit's metal cost, from the unit list of the build each game was played on. Other is builders, factories, sensors and transports. Unclassified is a unit whose definition does not say what it is for."
 msgstr "メタルは、命令したユニット数にユニットのメタルコストを掛けたもので、各試合がプレイされたビルドのユニット一覧に基づきます。その他は建設ユニット、工場、センサー、輸送ユニットです。未分類は、定義に用途が書かれていないユニットです。"
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Metal lost to full storage"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Metal made"
@@ -33932,6 +33962,10 @@ msgstr "このリプレイにはビルドオーダーが記録されていませ
 msgid "No builder matches that."
 msgstr "一致する建設ユニットはありません。"
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "No builders"
+msgstr ""
+
 #: src/blueprint/countLine.ts
 #, fuzzy
 msgid "No buildings"
@@ -34270,6 +34304,10 @@ msgstr "これらの試合には勢力が記録されていません。"
 #, fuzzy
 msgid "No factions recorded."
 msgstr "勢力の記録はありません。"
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "No factory"
+msgstr ""
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -35785,6 +35823,7 @@ msgid "none"
 msgstr "なし"
 
 #: src/animation/pages/Bos2LuaPage.tsx
+#: src/content/pages/components/ReplayStallsLane.tsx
 #: src/lego/builderFields.ts
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
@@ -48003,6 +48042,30 @@ msgstr "古い"
 msgid "stalled"
 msgstr "停滞"
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Stalled on energy"
+msgstr ""
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Stalled on energy, {from} to {to}"
+msgstr ""
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Stalled on metal"
+msgstr ""
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Stalled on metal, {from} to {to}"
+msgstr ""
+
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "Stalls, waste and idle factories"
+msgstr ""
+
+#: src/content/pages/components/ReplayStallsLane.tsx
+msgid "Stalls: {name}"
+msgstr ""
+
 #: src/lego/bodyPlans.ts
 #, fuzzy
 msgid "Stance width"
@@ -54301,6 +54364,10 @@ msgstr ""
 msgid "This match needs analysing again to find its battles."
 msgstr ""
 
+#: src/content/pages/components/ReplayEconomyHealth.tsx
+msgid "This match needs analysing again to find its stalls."
+msgstr ""
+
 #: src/content/pages/components/AdvantageChart.tsx
 msgid "This match needs analysing again to find who was ahead."
 msgstr ""
@@ -54311,6 +54378,7 @@ msgstr ""
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "This match needs analysing again."
 msgstr ""
@@ -56396,12 +56464,13 @@ msgstr "Uberstress"
 msgid "UI volume"
 msgstr ""
 
+#: src/content/pages/components/playerOrSide.ts
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
-#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Unassigned"
 msgstr "未割り当て"
@@ -59286,7 +59355,7 @@ msgstr "モデル全体"
 msgid "Whole project"
 msgstr "プロジェクト全体"
 
-#: src/content/pages/components/ReplayUnitStats.tsx
+#: src/content/pages/components/playerOrSide.ts
 msgid "Whole side"
 msgstr ""
 
@@ -59708,6 +59777,7 @@ msgstr "動いたものから算出"
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Working out the figures…"
