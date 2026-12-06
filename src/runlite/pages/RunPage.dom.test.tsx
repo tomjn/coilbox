@@ -155,6 +155,7 @@ describe("RunPage arsenal", () => {
         fullName: "Commander",
         mobile: true,
         buildOptions: ["armsolar", "armlocked"],
+        class: "builder",
         stats: { builder: true },
       },
       {
@@ -162,6 +163,7 @@ describe("RunPage arsenal", () => {
         fullName: "Solar Collector",
         mobile: false,
         buildOptions: [],
+        class: "economy",
         stats: { energyMake: 20 },
       },
       {
@@ -169,6 +171,7 @@ describe("RunPage arsenal", () => {
         fullName: "Locked Thing",
         mobile: false,
         buildOptions: [],
+        class: "defence",
         stats: { weapons: [{}] },
       },
     ];

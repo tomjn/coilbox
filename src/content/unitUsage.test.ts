@@ -9,6 +9,7 @@ import type {
   UnitDefOrders,
 } from "./bindings";
 import { gamesFor } from "./stats";
+import type { UnitCategory } from "./unitCategory";
 import {
   DEFAULT_USAGE_SORT,
   damagePerMetal,
@@ -28,6 +29,7 @@ import {
 
 const unit = (
   name: string,
+  cls: UnitCategory,
   mobile: boolean,
   stats: Record<string, unknown>,
   buildOptions: string[] = [],
@@ -37,21 +39,28 @@ const unit = (
     fullName: name[0].toUpperCase() + name.slice(1),
     mobile,
     buildOptions,
+    class: cls,
     stats,
   }) as UnitDatasetEntry;
 
-const mex = unit("mex", false, { metalCost: 50, extractsMetal: 1 });
-const lab = unit("lab", false, { metalCost: 600, builder: true }, ["tank"]);
-const scout = unit("scout", true, {});
+const mex = unit("mex", "economy", false, { metalCost: 50, extractsMetal: 1 });
+const lab = unit("lab", "factory", false, { metalCost: 600, builder: true }, [
+  "tank",
+]);
+const scout = unit("scout", "unclassified", true, {});
 
 /** Ids: 1 mex, 2 tank, 3 lab. */
-const V1 = [mex, unit("tank", true, { metalCost: 100, weapons: [{}] }), lab];
+const V1 = [
+  mex,
+  unit("tank", "offence", true, { metalCost: 100, weapons: [{}] }),
+  lab,
+];
 /** Ids: 1 lab, 2 mex, 3 scout, 4 tank. */
 const V2 = [
   lab,
   mex,
   scout,
-  unit("tank", true, { metalCost: 120, weapons: [{}] }),
+  unit("tank", "offence", true, { metalCost: 120, weapons: [{}] }),
 ];
 
 const placed = (def: number, n: number): UnitDefOrders => ({

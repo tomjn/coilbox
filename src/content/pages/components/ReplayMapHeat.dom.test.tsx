@@ -128,11 +128,17 @@ const PLACED = orders([
 ]);
 
 const UNITS = [
-  { name: "mex", fullName: "Metal Extractor", stats: { extractsMetal: 1 } },
+  {
+    name: "mex",
+    fullName: "Metal Extractor",
+    class: "economy",
+    stats: { extractsMetal: 1 },
+  },
   {
     name: "factory",
     fullName: "Land Factory",
     buildOptions: ["tank"],
+    class: "factory",
     stats: { builder: true },
   },
 ] as unknown as UnitDatasetEntry[];

@@ -16,19 +16,29 @@ import {
 /** Definition ids count from 1: an extractor, a tank, a turret, a factory, and
  *  a thing with no cost. */
 const UNITS = [
-  { name: "mex", stats: { metalCost: 50, energyCost: 500, extractsMetal: 1 } },
+  {
+    name: "mex",
+    class: "economy",
+    stats: { metalCost: 50, energyCost: 500, extractsMetal: 1 },
+  },
   {
     name: "tank",
     mobile: true,
+    class: "offence",
     stats: { metalCost: 100, energyCost: 1000, weapons: [{}] },
   },
-  { name: "turret", stats: { metalCost: 80, energyCost: 0, weapons: [{}] } },
+  {
+    name: "turret",
+    class: "defence",
+    stats: { metalCost: 80, energyCost: 0, weapons: [{}] },
+  },
   {
     name: "factory",
     buildOptions: ["tank"],
+    class: "factory",
     stats: { metalCost: 600, energyCost: 2000, builder: true },
   },
-  { name: "rock", stats: {} },
+  { name: "rock", class: "unclassified", stats: {} },
 ] as unknown as UnitDatasetEntry[];
 
 const SEC = 30;
