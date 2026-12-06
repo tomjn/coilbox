@@ -66,6 +66,10 @@ import {
 } from "./components/ReplayPanel";
 import { ReplayRoster } from "./components/ReplayRoster";
 import { ReplaySideBars } from "./components/ReplaySideBars";
+import {
+  ReplaySplitHandle,
+  useReplaySplit,
+} from "./components/ReplaySplitHandle";
 import { ReplayStatsGrid } from "./components/ReplayStatsGrid";
 import {
   ReplayTimelineDock,
@@ -191,6 +195,7 @@ export default function ReplayDetailPage() {
 
   // A folded dock gives the room its lanes took to the map above it (#5720).
   const [dockFolded] = useDockFolded();
+  const split = useReplaySplit();
 
   // Remount the preview after a successful map download so it refetches.
   const [previewNonce, setPreviewNonce] = useState(0);
@@ -516,14 +521,17 @@ export default function ReplayDetailPage() {
               {/* Two columns from the xl breakpoint, the map card on the left
                * and the panel on the right, each as tall as the row and
                * scrolling inside itself. Below it they stack, and the page
-               * scrolls (#5304). */}
+               * scrolls (#5304). A divider between them sets how the width
+               * is shared, from an even split (#5723). */}
               {/* The stacked page keeps the dock's cap free below the map, which
                * the dock would cover. In two columns the dock is not over a
                * column, so nothing is kept (#5356). */}
               <div
-                className="flex flex-col gap-4 p-4 [--replay-dock-reserve:var(--replay-dock-max)] xl:grid xl:min-h-64 xl:flex-1 xl:grid-cols-2 xl:grid-rows-[minmax(0,1fr)] xl:[--replay-dock-reserve:0px]"
+                ref={split.gridRef}
+                className="flex flex-col gap-4 p-4 [--replay-dock-reserve:var(--replay-dock-max)] xl:relative xl:grid xl:min-h-64 xl:flex-1 xl:grid-cols-[var(--replay-map-width,minmax(0,1fr))_minmax(0,1fr)] xl:grid-rows-[minmax(0,1fr)] xl:[--replay-dock-reserve:0px]"
                 style={
                   {
+                    ...split.gridStyle,
                     "--replay-dock-max": dockFolded
                       ? DOCK_FOLDED_HEIGHT
                       : DOCK_MAX_HEIGHT,
@@ -532,7 +540,10 @@ export default function ReplayDetailPage() {
               >
                 {/* A size container when the column has a height of its own,
                  * so the map can be sized to it and not to the window. */}
-                <div className="min-w-0 xl:min-h-0 xl:overflow-y-auto xl:[container-type:size]">
+                <div
+                  id={split.mapId}
+                  className="min-w-0 xl:min-h-0 xl:overflow-y-auto xl:[container-type:size]"
+                >
                   {/* The one map: the recorded match, the flat map with its
                    * layers and the 3D view, one mode at a time (#5310). Keyed
                    * so a map that has just been downloaded is read again. */}
@@ -545,6 +556,7 @@ export default function ReplayDetailPage() {
                     onAnalyse={onAnalyse}
                   />
                 </div>
+                {split.handle && <ReplaySplitHandle {...split.handle} />}
                 <div className="min-w-0 xl:min-h-0">
                   <ReplayPanel
                     tab={tab}

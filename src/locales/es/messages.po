@@ -43450,6 +43450,10 @@ msgstr "Redimensionar barra lateral"
 msgid "Resize the details panel"
 msgstr "Cambiar el tamaño del panel de detalles"
 
+#: src/content/pages/components/ReplaySplitHandle.tsx
+msgid "Resize the map and the panels"
+msgstr ""
+
 #: src/multiplayer/chat/MemberListResizer.tsx
 #, fuzzy
 msgid "Resize the member list"

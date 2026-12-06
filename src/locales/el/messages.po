@@ -43469,6 +43469,10 @@ msgstr "Αλλαγή μεγέθους πλαϊνής στήλης"
 msgid "Resize the details panel"
 msgstr "Αλλαγή μεγέθους πάνελ λεπτομερειών"
 
+#: src/content/pages/components/ReplaySplitHandle.tsx
+msgid "Resize the map and the panels"
+msgstr ""
+
 #: src/multiplayer/chat/MemberListResizer.tsx
 #, fuzzy
 msgid "Resize the member list"
