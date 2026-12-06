@@ -115,6 +115,10 @@
         150,
         150
       ],
+      "metal": [
+        325,
+        0
+      ],
       "team": [
         1,
         255
@@ -186,6 +190,84 @@
         16
       ]
     ],
+    "unitParams": [
+      "morphing",
+      "captureProgress"
+    ],
+    "unitTypes": [
+      {
+        "armed": true,
+        "buildTime": 0.0,
+        "builder": true,
+        "builds": true,
+        "decloakDistance": 0.0,
+        "energyCost": 0.0,
+        "energyMake": 0.0,
+        "energyStorage": 0.0,
+        "energyUpkeep": 0.0,
+        "extractsMetal": 0.0,
+        "flies": false,
+        "health": 0.0,
+        "iconType": "commander",
+        "incomeEnergy": 0.0,
+        "incomeMetal": 0.0,
+        "makesMetal": 0.0,
+        "maxWeaponRange": 300.0,
+        "metalCost": 1250.5,
+        "metalExtractorMult": 0.0,
+        "metalMake": 0.0,
+        "metalStorage": 0.0,
+        "metalUpkeep": 0.0,
+        "mobile": true,
+        "radarDistance": 0.0,
+        "radarDistanceJam": 0.0,
+        "seismicDistance": 0.0,
+        "shieldPower": 400.0,
+        "shieldRadius": 0.0,
+        "sightDistance": 0.0,
+        "sonarDistance": 0.0,
+        "sonarDistanceJam": 0.0,
+        "tidalGenerator": 0.0,
+        "transportCapacity": 0.0,
+        "windGenerator": 0.0
+      },
+      {
+        "armed": true,
+        "buildTime": 0.0,
+        "builder": false,
+        "builds": false,
+        "decloakDistance": 0.0,
+        "energyCost": 0.0,
+        "energyMake": 0.0,
+        "energyStorage": 0.0,
+        "energyUpkeep": 0.0,
+        "extractsMetal": 0.0,
+        "flies": true,
+        "health": 0.0,
+        "iconType": "default",
+        "incomeEnergy": 0.0,
+        "incomeMetal": 0.0,
+        "makesMetal": 0.0,
+        "maxWeaponRange": 0.0,
+        "metalCost": 50.0,
+        "metalExtractorMult": 0.0,
+        "metalMake": 0.0,
+        "metalStorage": 0.0,
+        "metalUpkeep": 0.0,
+        "mobile": true,
+        "radarDistance": 0.0,
+        "radarDistanceJam": 0.0,
+        "seismicDistance": 0.0,
+        "shieldPower": 0.0,
+        "shieldRadius": 0.0,
+        "sightDistance": 0.0,
+        "sonarDistance": 0.0,
+        "sonarDistanceJam": 0.0,
+        "tidalGenerator": 0.0,
+        "transportCapacity": 0.0,
+        "windGenerator": 0.0
+      }
+    ],
     "velocityShift": 11,
     "weaponDefs": [
       "laser"
@@ -194,7 +276,7 @@
     "windowLength": 60,
     "writer": "track_view tests"
   },
-  "layoutVersion": 1,
+  "layoutVersion": 2,
   "projectile": [
     {
       "frame": 30,
@@ -296,252 +378,1097 @@
       "z": 20.0
     }
   ],
+  "recorder5": {
+    "header": {
+      "engineVersion": "2025.04.8",
+      "featureCount": 2,
+      "featureDefs": [
+        "armmex_dead"
+      ],
+      "features": {
+        "def": [
+          0,
+          0
+        ],
+        "first": [
+          40,
+          0
+        ],
+        "last": [
+          150,
+          150
+        ],
+        "metal": [
+          null,
+          null
+        ],
+        "team": [
+          1,
+          255
+        ],
+        "x": [
+          1200.5,
+          0.0
+        ],
+        "z": [
+          300.25,
+          0.0
+        ]
+      },
+      "firstFrame": 0,
+      "formatVersion": 1,
+      "framesPerSecond": 30,
+      "game": "Test Game 1",
+      "gameId": "00112233445566778899aabbccddeeff",
+      "lastFrame": 150,
+      "lengthFrames": 150,
+      "map": "Test Map",
+      "mapSize": [
+        8192,
+        6144
+      ],
+      "positionShift": 3,
+      "projectileCount": 3,
+      "recorderVersion": 5,
+      "rotationBits": 12,
+      "teams": [
+        {
+          "allyTeam": 0,
+          "colour": [
+            255,
+            0,
+            10
+          ],
+          "id": 0,
+          "isAi": false,
+          "leader": "Ann",
+          "side": "arm"
+        },
+        {
+          "allyTeam": 1,
+          "colour": [
+            0,
+            128,
+            255
+          ],
+          "id": 1,
+          "isAi": true,
+          "leader": "Bot",
+          "side": "core"
+        }
+      ],
+      "tolerance": 0.5,
+      "unitCount": 3,
+      "unitDefs": [
+        "armcom",
+        "armpw"
+      ],
+      "unitFootprints": [
+        [
+          32,
+          48
+        ],
+        [
+          16,
+          16
+        ]
+      ],
+      "unitParams": [],
+      "unitTypes": [],
+      "velocityShift": 11,
+      "weaponDefs": [
+        "laser"
+      ],
+      "windowCount": 3,
+      "windowLength": 60,
+      "writer": "track_view tests"
+    },
+    "payload": "AgAAAAEAAAA8AAAAeAAAAAMAAAAJAAAABgAAAAIAAAAEAAAAAwAAAAcAAAAAAAAAAAAAAAEAAAACAAAAPAAAADwAAABkAAAAeAAAAFkAAAB4AAAAAAAAAAQAAAAHAAAACQAAAAAAAAADAAAABQAAAAYAAAAAAAAAAgAAAAIAAAADAAAAAAABAAAAAAAAAQEAPAAAAD0AAABkAAAAeAAAADwAAABGAAAAWQAAAGQAAAB4AAAAACAuQwAAL0MAAMhDAADKQwAwQEUAwEFFAEBORQAASEIAgFhCAPCCQwAAg0MAAMhCAADAQgCw/kQAIABFAIAJRQAASEIAZgFFAAAAAAAAAAAQASMBIwEAAAAAAABwBaIF8AfwBwAAAAAAAAAAdwAAAAAAAAAAAAAA8vtv/2//AAAAAAAAAwMDAwEBAQMDAAAAPAAAAEsAAAB4AAAAPAAAAFkAAABkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMXXzMyZWeo+AAD//////////xXB/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAFAAAABwAAAAEAAAA8AAAAWgAAAG4AAAA8AAAAZAAAAGQAAABpAAAAAQAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAED6QwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQFkQAAAAAAAAAAAAAAAAAAAAAAQCAABAAEgAAAAAA/wCIAAEAAAACAAAAPAAAAFoAAABLAAAAZAAAAAAAAAACAAAABAAAAAAA//8B/wAAPAAAAEsAAABaAAAAZAAAAACAWUQAQE5EAAAgQQAAoEEAAGFEAABhRAAAIEEAAKBBAABAwAAAQMAAAIA/AACAPwAAAAAAAAAAAACAPwAAgD8="
+  },
   "rotationBits": 12,
   "status": [
     {
       "build": 0.0,
+      "flags": 1,
       "frame": 0,
       "health": 1.0,
+      "params": [
+        [
+          0,
+          3.0
+        ]
+      ],
       "serial": 0,
+      "shield": 1.0,
+      "stockpile": 0,
       "window": 0
     },
     {
       "build": 0.025,
+      "flags": 1,
       "frame": 1,
       "health": 0.9975001907377737,
+      "params": [
+        [
+          0,
+          3.0
+        ]
+      ],
       "serial": 0,
+      "shield": 0.9875001907377736,
+      "stockpile": 0,
       "window": 0
     },
     {
       "build": 0.175,
+      "flags": 1,
       "frame": 7,
       "health": 0.982501335164416,
+      "params": [
+        [
+          0,
+          3.0
+        ]
+      ],
       "serial": 0,
+      "shield": 0.912501335164416,
+      "stockpile": 0,
       "window": 0
     },
     {
       "build": 0.75,
+      "flags": 1,
       "frame": 30,
       "health": 0.9250057221332113,
+      "params": [
+        [
+          0,
+          3.0
+        ]
+      ],
       "serial": 0,
+      "shield": 0.6250057221332113,
+      "stockpile": 0,
       "window": 0
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 44,
-      "health": 0.8711192492561227,
+      "health": 0.8885786221103227,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.5285786221103228,
+      "stockpile": 2,
       "window": 0
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 45,
-      "health": 0.8638971541924163,
+      "health": 0.8857213702601663,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.5357213702601663,
+      "stockpile": 2,
       "window": 0
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 52,
-      "health": 0.8133424887464714,
+      "health": 0.8657206073090715,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.5857206073090715,
+      "stockpile": 2,
       "window": 0
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 59,
-      "health": 0.7627878233005265,
+      "health": 0.8457198443579766,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.6357198443579767,
+      "stockpile": 2,
       "window": 0
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 60,
-      "health": 0.75556572823682,
+      "health": 0.8428625925078203,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.6428625925078203,
+      "stockpile": 2,
       "window": 0
     },
     {
       "build": 0.5000076295109483,
+      "flags": 1,
       "frame": 30,
       "health": 0.5000076295109483,
+      "params": [],
       "serial": 1,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 0
     },
     {
       "build": 0.6186485592940159,
+      "flags": 1,
       "frame": 44,
       "health": 0.3813595788509957,
+      "params": [],
       "serial": 1,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 0
     },
     {
       "build": 0.6271229114213779,
+      "flags": 1,
       "frame": 45,
       "health": 0.37288471808957047,
+      "params": [],
       "serial": 1,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 0
     },
     {
       "build": 0.6864433763129116,
+      "flags": 1,
       "frame": 52,
       "health": 0.31356069275959414,
+      "params": [],
       "serial": 1,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 0
     },
     {
       "build": 0.7457638412044454,
+      "flags": 1,
       "frame": 59,
       "health": 0.25423666742961776,
+      "params": [],
       "serial": 1,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 0
     },
     {
       "build": 0.7542381933318074,
+      "flags": 1,
       "frame": 60,
       "health": 0.24576180666819256,
+      "params": [],
       "serial": 1,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 0
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 60,
-      "health": 0.75556572823682,
+      "health": 0.8428625925078203,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.6428625925078203,
+      "stockpile": 2,
       "window": 1
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 61,
-      "health": 0.748343378856082,
+      "health": 0.8400050863406322,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.6500048320236006,
+      "stockpile": 2,
       "window": 1
     },
     {
       "build": 1.0,
+      "flags": 3,
       "frame": 75,
-      "health": 0.6472304875257496,
+      "health": 0.8,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.7499961852445258,
+      "stockpile": 2,
       "window": 1
     },
     {
       "build": 1.0,
+      "flags": 3,
       "frame": 89,
-      "health": 0.5461175961954172,
+      "health": 0.6599988131871858,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.5590902232055814,
+      "stockpile": 2,
       "window": 1
     },
     {
       "build": 1.0,
+      "flags": 3,
       "frame": 90,
-      "health": 0.5388952468146792,
+      "health": 0.649998728414842,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.5454540830599426,
+      "stockpile": 2,
       "window": 1
     },
     {
       "build": 1.0,
+      "flags": 3,
       "frame": 100,
-      "health": 0.46667175300729896,
+      "health": 0.5499978806914032,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.4090926816035536,
+      "stockpile": 2,
       "window": 1
     },
     {
       "build": 1.0,
+      "flags": 3,
       "frame": 120,
-      "health": 0.32222476539253836,
+      "health": 0.3499961852445258,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.1363698786907759,
+      "stockpile": 2,
       "window": 1
     },
     {
       "build": 0.7542381933318074,
+      "flags": 1,
       "frame": 60,
       "health": 0.24576180666819256,
+      "params": [],
       "serial": 1,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 1
     },
     {
       "build": 0.7627127383893313,
+      "flags": 1,
       "frame": 61,
       "health": 0.23728726161066868,
+      "params": [],
       "serial": 1,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 1
     },
     {
       "build": 0.8813563691946656,
+      "flags": 1,
       "frame": 75,
       "health": 0.11864363080533433,
+      "params": [],
       "serial": 1,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 1
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 89,
       "health": 0.0,
+      "params": [],
       "serial": 1,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 1
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 100,
       "health": 1.0,
+      "params": [],
       "serial": 2,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 1
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 120,
       "health": 1.0,
+      "params": [],
       "serial": 2,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 1
     },
     {
       "build": 1.0,
+      "flags": 3,
       "frame": 120,
-      "health": 0.32222476539253836,
+      "health": 0.3499961852445258,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.1363698786907759,
+      "stockpile": 2,
       "window": 2
     },
     {
       "build": 1.0,
+      "flags": 3,
       "frame": 121,
-      "health": 0.31500267032883195,
+      "health": 0.33999694819562065,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
       "serial": 0,
+      "shield": 0.12273289082169833,
+      "stockpile": 2,
       "window": 2
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 149,
       "health": 0.2500038147554742,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.5
+        ]
+      ],
       "serial": 0,
+      "shield": 0.0,
+      "stockpile": 1,
       "window": 2
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 150,
       "health": 0.2500038147554742,
+      "params": [
+        [
+          0,
+          3.0
+        ],
+        [
+          1,
+          0.5
+        ]
+      ],
       "serial": 0,
+      "shield": 0.0,
+      "stockpile": 1,
       "window": 2
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 120,
       "health": 1.0,
+      "params": [],
       "serial": 2,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 2
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 121,
       "health": 1.0,
+      "params": [],
       "serial": 2,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 2
     },
     {
       "build": 1.0,
+      "flags": 1,
       "frame": 149,
       "health": 1.0,
+      "params": [],
       "serial": 2,
+      "shield": 0.0,
+      "stockpile": 0,
       "window": 2
+    }
+  ],
+  "target": [
+    {
+      "buildPower": 0,
+      "frame": 0,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 1,
+      "window": 0,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 1,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 1,
+      "window": 0,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 7,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 1,
+      "window": 0,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 30,
+      "kind": 1,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 1,
+      "weapon": 1,
+      "window": 0,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 44,
+      "kind": 1,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 1,
+      "weapon": 1,
+      "window": 0,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 45,
+      "kind": 1,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 1,
+      "weapon": 1,
+      "window": 0,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 52,
+      "kind": 1,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 1,
+      "weapon": 1,
+      "window": 0,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 59,
+      "kind": 1,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 1,
+      "weapon": 1,
+      "window": 0,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 60,
+      "kind": 1,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 1,
+      "weapon": 1,
+      "window": 0,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 60,
+      "kind": 1,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 1,
+      "weapon": 1,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 60,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 61,
+      "kind": 1,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 1,
+      "weapon": 1,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 61,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 75,
+      "kind": 1,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 1,
+      "weapon": 1,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 75,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 89,
+      "kind": 1,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 1,
+      "weapon": 1,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 89,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 90,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 1,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 90,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 100,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 1,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 255,
+      "frame": 100,
+      "kind": 16,
+      "reference": 2,
+      "serial": 0,
+      "targetSerial": 2,
+      "weapon": 0,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 120,
+      "kind": 128,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 1,
+      "window": 1,
+      "x": 500.5,
+      "z": 600.25
+    },
+    {
+      "buildPower": 255,
+      "frame": 120,
+      "kind": 16,
+      "reference": 2,
+      "serial": 0,
+      "targetSerial": 2,
+      "weapon": 0,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 100,
+      "kind": 0,
+      "reference": 0,
+      "serial": 2,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 136,
+      "frame": 120,
+      "kind": 18,
+      "reference": 0,
+      "serial": 2,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 1,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 120,
+      "kind": 128,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 1,
+      "window": 2,
+      "x": 500.5,
+      "z": 600.25
+    },
+    {
+      "buildPower": 255,
+      "frame": 120,
+      "kind": 16,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 2,
+      "weapon": 0,
+      "window": 2,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 121,
+      "kind": 128,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 1,
+      "window": 2,
+      "x": 500.5,
+      "z": 600.25
+    },
+    {
+      "buildPower": 255,
+      "frame": 121,
+      "kind": 16,
+      "reference": 1,
+      "serial": 0,
+      "targetSerial": 2,
+      "weapon": 0,
+      "window": 2,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 149,
+      "kind": 128,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 1,
+      "window": 2,
+      "x": 500.5,
+      "z": 600.25
+    },
+    {
+      "buildPower": 0,
+      "frame": 149,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 2,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 0,
+      "frame": 150,
+      "kind": 128,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 1,
+      "window": 2,
+      "x": 500.5,
+      "z": 600.25
+    },
+    {
+      "buildPower": 0,
+      "frame": 150,
+      "kind": 0,
+      "reference": 0,
+      "serial": 0,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 2,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 136,
+      "frame": 120,
+      "kind": 18,
+      "reference": 0,
+      "serial": 2,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 2,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 136,
+      "frame": 121,
+      "kind": 18,
+      "reference": 0,
+      "serial": 2,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 2,
+      "x": 0.0,
+      "z": 0.0
+    },
+    {
+      "buildPower": 136,
+      "frame": 149,
+      "kind": 18,
+      "reference": 0,
+      "serial": 2,
+      "targetSerial": null,
+      "weapon": 0,
+      "window": 2,
+      "x": 0.0,
+      "z": 0.0
     }
   ],
   "transform": [
@@ -1054,15 +1981,15 @@
   "windows": [
     {
       "index": 0,
-      "payload": "AQAAAAAAAAAAAAAAPAAAAAIAAAAFAAAABQAAAAIAAAAFAAAAAAAAAAAAAAABAAAAAAAAAB4AAAA8AAAAPAAAAAAAAAADAAAABQAAAAAAAAADAAAABQAAAAAAAQAAAQAAAAAAAC0AAAA8AAAAHgAAADwAAAAAAMhCAIAgQwAgLkMAgDtFADBARQAASEMAIIJDAPCCQwAA+kQAsP5EAAAAAAAAAAAQAQAAAABDAnAFAAAAAAAAAAAAAAAAAADy+wAAAwMDAwEAAAAAAAAAKAAAADwAAAAeAAAAPAAAAP//ZuZswQCA6j4AAAAA/////wCAFcEAAAAAAAABAAAACgAAADIAAAAyAAAAPAAAAAAAAAADAAAABQAAAAAAAAAAAQAACgAAAB4AAAAyAAAAMgAAADwAAAAAAMhCAACWQwAA+kMAAGFEAIBZRAAASEMAAJZDAADIQwAAYUQAAGFEAAAgQQAAIEEAACBBAABAwAAAQMAAAKBAAACgQAAAoEAAAAAAAAAAAA=="
+      "payload": "AgAAAAAAAAAAAAAAPAAAAAIAAAAFAAAABQAAAAIAAAAFAAAAAQAAAAIAAAAFAAAAAAAAAAEAAAAAAAAAHgAAADwAAAA8AAAAAAAAAAMAAAAFAAAAAAAAAAMAAAAFAAAAAAAAAAEAAAABAAAAAAABAAABAAAAAAAALQAAADwAAAAeAAAAPAAAAAAAyEIAgCBDACAuQwCAO0UAMEBFAABIQwAggkMA8IJDAAD6RACw/kQAAAAAAAAAABABAAAAAEMCcAUAAAAAAAAAAAAAAAAAAPL7AAADAwMDAQAAAAAAAAAoAAAAPAAAAB4AAAA8AAAAAAAAAAEAAAADAAAABQAAAAUAAAAFAAAA//9m5sXXAIDqPgAAAAD/////AIAVwQAA//8AgJKkAAAAAAAAAAACAAIAAAAAAAAAAQEBAQEAAAAAAEBAAABAQAAAgD4AAEBAAACAPgAAAQABAAAAAAAAAAIAAAABAAAAAAAAAB4AAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAACgAAADIAAAAyAAAAPAAAAAAAAAADAAAABQAAAAAAAAAAAQAACgAAAB4AAAAyAAAAMgAAADwAAAAAAMhCAACWQwAA+kMAAGFEAIBZRAAASEMAAJZDAADIQwAAYUQAAGFEAAAgQQAAIEEAACBBAABAwAAAQMAAAKBAAACgQAAAoEAAAAAAAAAAAA=="
     },
     {
       "index": 1,
-      "payload": "AQAAAAEAAAA8AAAAeAAAAAMAAAAJAAAABQAAAAIAAAAEAAAAAAAAAAAAAAABAAAAAgAAADwAAAA8AAAAZAAAAHgAAABZAAAAeAAAAAAAAAAEAAAABwAAAAkAAAAAAAAAAgAAAAQAAAAFAAAAAAABAAAAAAAAAQEAPAAAAD0AAABkAAAAeAAAADwAAABGAAAAWQAAAGQAAAB4AAAAACAuQwAAL0MAAMhDAADKQwAwQEUAwEFFAEBORQAASEIAgFhCAPCCQwAAg0MAAMhCAADAQgCw/kQAIABFAIAJRQAASEIAZgFFAAAAAAAAAAAQASMBIwEAAAAAAABwBaIF8AfwBwAAAAAAAAAAdwAAAAAAAAAAAAAA8vtv/2//AAAAAAAAAwMDAwEBAQMDAAAAPAAAAHgAAAA8AAAAWQAAAGQAAABswX1S6j4AAP//AAD/////FcH/////AAABAAAAAgAAADwAAABaAAAASwAAAGQAAAAAAAAAAgAAAAQAAAAAAP//Af8AADwAAABLAAAAWgAAAGQAAAAAgFlEAEBORAAAIEEAAKBBAABhRAAAYUQAACBBAACgQQAAQMAAAEDAAACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/"
+      "payload": "AgAAAAEAAAA8AAAAeAAAAAMAAAAJAAAABgAAAAIAAAAEAAAAAwAAAAcAAAAGAAAAAAAAAAEAAAACAAAAPAAAADwAAABkAAAAeAAAAFkAAAB4AAAAAAAAAAQAAAAHAAAACQAAAAAAAAADAAAABQAAAAYAAAAAAAAAAgAAAAIAAAADAAAAAAABAAAAAAAAAQEAPAAAAD0AAABkAAAAeAAAADwAAABGAAAAWQAAAGQAAAB4AAAAACAuQwAAL0MAAMhDAADKQwAwQEUAwEFFAEBORQAASEIAgFhCAPCCQwAAg0MAAMhCAADAQgCw/kQAIABFAIAJRQAASEIAZgFFAAAAAAAAAAAQASMBIwEAAAAAAABwBaIF8AfwBwAAAAAAAAAAdwAAAAAAAAAAAAAA8vtv/2//AAAAAAAAAwMDAwEBAQMDAAAAPAAAAEsAAAB4AAAAPAAAAFkAAABkAAAAAAAAAAIAAAAEAAAABgAAAAYAAAAGAAAABgAAAMXXzMyZWeo+AAD//////////xXB/////5Kk/7/pIgAAAAAAAAIAAgACAAAAAAAAAAEDAwEBAQAAAABAQAAAgD4AAEBAAACAPgAAQEAAAIA+AAEAAQABAAAAAAAAAwAAAAUAAAAHAAAAAQAAADwAAABaAAAAbgAAADwAAABkAAAAZAAAAGkAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAQPpDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAWRAAAAAAAAAAAAAAAAAAAAAABAIAAEAASAAAAAAD/AIgAAQAAAAIAAAA8AAAAWgAAAEsAAABkAAAAAAAAAAIAAAAEAAAAAAD//wH/AAA8AAAASwAAAFoAAABkAAAAAIBZRABATkQAACBBAACgQQAAYUQAAGFEAAAgQQAAoEEAAEDAAABAwAAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPw=="
     },
     {
       "index": 2,
-      "payload": "AQAAAAIAAAB4AAAAlgAAAAIAAAAEAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAACAAAAeAAAAHgAAACWAAAAlQAAAAAAAAACAAAABAAAAAAAAAACAAAAAwAAAAAAAAAAAQAAeAAAAJYAAAB4AAAAlQAAAAAAykMAAM1DAIBYQgAAcEIAAMBCAAC0QgBmAUUAQJxFAAAAAAAAAADwB/AHdwAjAQAAAAAAAAAAAwMDA3gAAACCAAAAeAAAAH1SAED//wAA////////AAAAAAAA"
+      "payload": "AgAAAAIAAAB4AAAAlgAAAAIAAAAEAAAAAwAAAAAAAAAAAAAAAwAAAAQAAAAEAAAAAAAAAAIAAAB4AAAAeAAAAJYAAACVAAAAAAAAAAIAAAAEAAAAAAAAAAIAAAADAAAAAAAAAAIAAAADAAAAAAAAAAABAAB4AAAAlgAAAHgAAACVAAAAAADKQwAAzUMAgFhCAABwQgAAwEIAALRCAGYBRQBAnEUAAAAAAAAAAPAH8Ad3ACMBAAAAAAAAAAADAwMDeAAAAIIAAAB4AAAAAAAAAAIAAAAEAAAABAAAAJlZAED//wAA////////AADpIgAAAAAAAAIAAQAAAAAAAwEBAAAAQEAAAIA+AABAQAAAAD8AAQABAAAAAAEAAAADAAAABAAAAAEAAAB4AAAAeAAAAIwAAAB4AAAAAAAAAAEAAAAAAAAAAAAAAABA+kMAAAAAAAAAAAAAAAAAEBZEAAAAAAAAAAAAAAAAgBAAEgD/AIgAAAAA"
     }
   ]
 }
