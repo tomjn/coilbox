@@ -593,6 +593,8 @@ do
 		GetUnitBuildFacing = true,
 		GetUnitHealth = true,
 		GetUnitIsDead = true,
+		GetUnitDefID = true,
+		GetUnitTeam = true,
 		GetTeamStatsHistory = true,
 		GetGaiaTeamID = true,
 		GetTeamList = true,
@@ -1617,6 +1619,73 @@ do
 	check("a kill and damage by a unit already dead count for its type",
 		same(found[1], { 0, 12, 1, 31, 60, 1 }) and same(found[2], { 1, 31, 0, 12, 25, 1 }),
 		table.concat(found[1] or {}, ",") .. " " .. table.concat(found[2] or {}, ","))
+end
+
+--------------------------------------------------------------------------------
+-- A gadget handler that passes UnitDamaged the attacker before the projectile.
+--------------------------------------------------------------------------------
+
+-- What a unit_damage line said of team 0's unit `a`, and the team of every damage line.
+local function creditOf(engine, a)
+	local dealt, teams = 0, {}
+	for _, line in ipairs(aboutUnit(engine, a)) do
+		dealt = dealt + (line.dealt or 0)
+	end
+	for _, line in ipairs(ofKind(engine, "damage")) do
+		teams[#teams + 1] = tostring(line.team)
+	end
+	return dealt, table.concat(teams, ",")
+end
+
+do
+	-- Zero-K's order, with a projectile id that is also a living unit's id.
+	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2, attackerFirst = true, projectileID = 3 })
+	local a = engine.create(12, 0, 100, 5, 200)
+	local b = engine.create(31, 1, 3900, 10, 1800)
+	assert(engine.create(40, 1, 500, 5, 500) == 3)
+	-- A hit with no attacker comes first and settles nothing. Zero-K can name
+	-- a team for it, in the place the engine has the attacker's type.
+	engine.synced:UnitDamaged(b, 31, 1, 3, false, 7, nil, nil, 0, 3)
+	engine.damage(b, 10, a)
+	engine.damage(b, 5, a)
+	engine.damage(a, 4, b)
+	engine.destroy(b, a, 7)
+	engine.runTo(10)
+	engine.synced:GameOver({ 0 })
+
+	local dealt, teams = creditOf(engine, a)
+	check("Zero-K's order credits the attacker with what it dealt", dealt == 15, tostring(dealt))
+	check("and its damage lines are for the attacker's team, and nobody's for the hit with no attacker",
+		teams == "nil,0,1", teams)
+	local found = typePairs(engine)
+	check("and its pairs are the attackers' real types and teams",
+		same(found[1], { 0, 12, 1, 31, 15, 1 }) and same(found[2], { 1, 31, 0, 12, 4, 0 }) and #found == 2,
+		table.concat(found[1] or {}, ",") .. " " .. table.concat(found[2] or {}, ","))
+end
+
+do
+	-- Evolution RTS and The Cursed pass no projectile at all.
+	local engine, a, b = damageMatch()
+	engine.units[b].health = 90
+	engine.synced:UnitDamaged(b, 31, 1, 10, false, 7, a, 12, 0)
+	engine.runTo(10)
+	engine.synced:GameOver({})
+	local dealt = creditOf(engine, a)
+	check("an order with no projectile credits the attacker too", dealt == 10, tostring(dealt))
+end
+
+do
+	-- The engine's order, where the projectile id is a living unit's id.
+	local engine = newEngine({ teams = { 0, 1 }, gaiaTeam = 2, projectileID = 1 })
+	local a = engine.create(12, 0, 100, 5, 200)
+	local b = engine.create(31, 1, 3900, 10, 1800)
+	engine.damage(b, 10, a)
+	engine.damage(a, 4, b)
+	engine.runTo(10)
+	engine.synced:GameOver({})
+	local dealt, teams = creditOf(engine, a)
+	check("the engine's order still credits the attacker", dealt == 10 and teams == "0,1",
+		tostring(dealt) .. " " .. teams)
 end
 
 --------------------------------------------------------------------------------
