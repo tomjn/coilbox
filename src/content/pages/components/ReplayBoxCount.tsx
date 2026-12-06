@@ -25,6 +25,7 @@ import { teamLabel } from "../../replaySideLabel";
 import type { ReplayTrackHandle } from "../../replayTrack";
 import { useMatchFrameValue } from "../../useMatchClock";
 import { useMatchStatsFile } from "../../useMatchStatsFile";
+import { useUnitNames } from "../../useUnitNames";
 
 export interface BoxSelect {
   /** The box on the map, while one has been drawn or is being drawn. */
@@ -221,6 +222,7 @@ function Counted({
     () => unitCosts(header, file.stats?.unitTypes),
     [header, file.stats],
   );
+  const { nameOf } = useUnitNames(info);
   const frame = useMatchFrameValue((at) => at);
   const version = useTrackVersion(handle);
   // While the frame's window loads, the last count stays.
@@ -280,7 +282,7 @@ function Counted({
                   {side.types.map(({ def, count }) => (
                     <li key={def} className="flex justify-between gap-2">
                       <span className="truncate">
-                        {header.unitDefs[def] ?? t`unknown unit`}
+                        {nameOf(header.unitDefs[def] ?? "")}
                       </span>
                       <span>{count}</span>
                     </li>
