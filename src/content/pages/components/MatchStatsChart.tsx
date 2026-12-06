@@ -56,6 +56,7 @@ import {
   valueTable,
 } from "../../matchStats";
 import {
+  ADVANTAGE_KEY,
   COMMAND_RATE_KEY,
   LIVING_VALUE_KEY,
   replayEntry,
@@ -64,6 +65,7 @@ import { plotInsets } from "../../replayTimeline";
 import { useChartSeries } from "../../useChartSeries";
 import { usePrimaryPlayer } from "../../usePrimaryPlayer";
 import { useChartChoice, useSeriesEmphasis } from "../../useSeriesEmphasis";
+import { AdvantageChart } from "./AdvantageChart";
 import { CHART_PRESS_TARGET, ChartPlayhead } from "./ChartPlayhead";
 import { CommandRateChart } from "./CommandRateChart";
 import { LivingValueChart } from "./LivingValueChart";
@@ -427,6 +429,12 @@ export function MatchStatsChart({
       hidden,
     ],
   );
+  // The advantage chart's sides wear their Teams view colours whichever view
+  // the lines are on.
+  const paintedSides = useMemo(
+    () => colorSeries(sides, trailer, info, colorMode, theme),
+    [sides, trailer, info, colorMode, theme],
+  );
   const partial = useMemo(
     () => partlyHidden(drawn, info, chartedTeams, hidden),
     [drawn, info, chartedTeams, hidden],
@@ -531,6 +539,7 @@ export function MatchStatsChart({
           options={VIEWS}
           label={t`Charted lines`}
           onChange={setChosen}
+          disabled={entry?.key === ADVANTAGE_KEY}
         />
         <Choice
           value={display}
@@ -621,6 +630,8 @@ export function MatchStatsChart({
                 series={drawn}
                 endSec={endSec}
               />
+            ) : entry?.key === ADVANTAGE_KEY ? (
+              <AdvantageChart info={info} sides={paintedSides} />
             ) : entry?.key === LIVING_VALUE_KEY ? (
               <LivingValueChart
                 info={info}
