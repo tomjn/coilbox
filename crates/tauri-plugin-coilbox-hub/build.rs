@@ -24,6 +24,7 @@ const COMMANDS: &[&str] = &[
     "hub_replay_upload_start",
     "hub_replay_analysis_send",
     "hub_replay_track_upload_start",
+    "hub_replay_stats_send",
     "hub_archive_upload_list",
     "hub_archive_upload_cancel",
 ];

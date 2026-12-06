@@ -46,6 +46,7 @@ const COMMANDS: &[&str] = &[
     "content_replay_tracks",
     "content_replay_track_upload_facts",
     "content_replay_match_stats",
+    "content_replay_stats_upload_facts",
     "content_replay_tracks_clear",
     "content_replay_track_header",
     "content_replay_track_window",
