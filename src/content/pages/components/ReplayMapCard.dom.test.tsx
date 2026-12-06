@@ -47,6 +47,7 @@ import {
 import type { ReplayWatch } from "../../replayEngine";
 import { resetReplayEventReadsForTests } from "../../replayEventRead";
 import { BLAST_FILL, FAINT_UNITS } from "../../replayMapView/paint";
+import { RING_STYLES } from "../../replayMapView/rings";
 import { recordingContext } from "../../replayMapView/testTrack";
 import { ReplayTrackError } from "../../replayTrack/fault";
 import {
@@ -60,6 +61,7 @@ import {
 import type { EmphasisStore } from "../../seriesEmphasis";
 import { resetUnitDrawingForTests } from "../../unitMapDrawing";
 import { resetExplosionsForTests } from "../../unitMapExplosions";
+import { resetRingsForTests } from "../../unitMapRings";
 import { resetStatesForTests } from "../../unitMapStates";
 import { resetKeptUnitListsForTests } from "../../useReplayUnits";
 import { resetUnitMapIconsForTests } from "../../useUnitMapIcons";
@@ -3317,5 +3319,70 @@ describe("the explosions switch (#5317)", () => {
     await settle();
     expect(explosions().getAttribute("aria-pressed")).toBe("false");
     expect(blastFills()).toHaveLength(0);
+  });
+});
+
+describe("the range rings (#5642)", () => {
+  statesOff();
+  const rings = () => screen.getByRole("button", { name: "Rings" });
+  const key = () => document.querySelector("[data-ring-key]");
+  /** The weapon rings in the last picture, by radius. */
+  const weaponRings = () => {
+    const last = ctx.calls.slice(
+      ctx.calls.map((c) => c.op).lastIndexOf("clearRect"),
+    );
+    return last.filter(
+      (c) => c.op === "stroke" && c.strokeStyle === RING_STYLES.weapon.colour,
+    ).length;
+  };
+
+  beforeEach(() => {
+    resetRingsForTests();
+    localStorage.removeItem("coilbox.replayMap.rings");
+  });
+
+  afterEach(() => {
+    localStorage.removeItem("coilbox.replayMap.rings");
+    resetRingsForTests();
+  });
+
+  it("rings the chosen unit with its weapon range, names it in the key, and the switch turns it off", async () => {
+    await show();
+    // Unit 0, an armcom with a 300 elmo weapon and no sight or radar in the
+    // fixture, is at 100, 200 elmos at frame 0: 12.5, 25 on the canvas.
+    fireEvent.click(canvas(), { clientX: 12.5, clientY: 25 });
+    await settle();
+    expect(rings().getAttribute("aria-pressed")).toBe("true");
+    expect(weaponRings()).toBe(1);
+    const arcs = ctx.calls.filter((c) => c.op === "arc");
+    expect(arcs.some((c) => c.args[2] === 300 * 0.125)).toBe(true);
+    expect(key()?.textContent).toContain("Weapon range");
+    expect(key()?.textContent).not.toContain("Sight");
+    expect(key()?.textContent).toContain("Ranges as the match began.");
+
+    await act(async () => fireEvent.click(rings()));
+    await settle();
+    expect(weaponRings()).toBe(0);
+    expect(key()).toBeNull();
+    expect(localStorage.getItem("coilbox.replayMap.rings")).toBe("off");
+  });
+
+  it("draws none for a unit only pointed at", async () => {
+    await show();
+    fireEvent.pointerMove(canvas(), { clientX: 12.5, clientY: 25 });
+    await settle();
+    expect(weaponRings()).toBe(0);
+    expect(key()).toBeNull();
+  });
+
+  it("keeps the chosen unit's key when the card changes to 3D", async () => {
+    await show();
+    fireEvent.click(canvas(), { clientX: 12.5, clientY: 25 });
+    await settle();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("radio", { name: "3D" }));
+    });
+    await settle();
+    expect(key()?.textContent).toContain("Weapon range");
   });
 });

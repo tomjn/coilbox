@@ -18,6 +18,7 @@ import { useUnitsyncHeightField, useUnitsyncMapSkybox } from "../../config";
 import { paramColours } from "../../replayMapView/states";
 import type { ReplayTrackHandle } from "../../replayTrack";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
+import { useUnitMapRings } from "../../unitMapRings";
 import { useUnitMapStates } from "../../unitMapStates";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
 import { useUnitDots3d } from "../../useUnitDots3d";
@@ -34,7 +35,8 @@ import {
   ReplayMapLayout,
   SCENE_LAYERS,
 } from "./ReplayMapRail";
-import { StateKey } from "./ReplayMapUnits";
+import { RingKey, StateKey, useChosenRings } from "./ReplayMapUnits";
+import type { ChosenUnit } from "./ReplaySelectedUnit";
 
 /** What `MapPreview3D` needs besides the scene hook and the sky. */
 export type Preview3D = Omit<
@@ -70,6 +72,7 @@ export function ReplayMap3D({
   heightmap,
   preview,
   track,
+  chosen = null,
 }: {
   info: DemoInfo;
   replayPath: string | undefined;
@@ -81,6 +84,9 @@ export function ReplayMap3D({
   /** The open track once the match clock has its range, else null and no units
    *  are drawn. */
   track: ReplayTrackHandle | null;
+  /** The unit chosen on the Units map, whose range rings stand on the ground
+   *  here. */
+  chosen?: ChosenUnit | null;
 }) {
   const { t } = useLingui();
   const layers = useReplayMapLayers({
@@ -158,6 +164,9 @@ export function ReplayMap3D({
   const [statesOn] = useUnitMapStates();
   const params = track?.header.unitParams ?? NO_PARAMS;
   const colours = useMemo(() => paramColours(params), [params]);
+  // And its Rings switch, round the unit chosen there.
+  const [ringsOn] = useUnitMapRings();
+  const rings = useChosenRings(track?.header ?? null, chosen, ringsOn);
   useUnitDots3d(
     handle,
     track,
@@ -166,6 +175,7 @@ export function ReplayMap3D({
     icons,
     explosions,
     statesOn ? colours : null,
+    rings,
   );
 
   return (
@@ -205,6 +215,7 @@ export function ReplayMap3D({
               <ReadNotes layers={layers} />
               <HeatLegends layers={layers} />
               {statesOn && <StateKey names={params} colours={colours} />}
+              <RingKey rings={rings} />
             </div>
           </div>
         </>
