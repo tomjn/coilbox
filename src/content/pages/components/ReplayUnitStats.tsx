@@ -22,8 +22,7 @@ import { isProfileHidden } from "../../../profile/hidden";
 import type { DemoInfo, UnitDatasetEntry } from "../../bindings";
 import { useUnitsyncUnitBuildpics } from "../../config";
 import { formatFigure } from "../../replayMatchFigures";
-import { buildRoster, type RosterRow } from "../../replayRoster";
-import { teamLabel } from "../../replaySideLabel";
+import { buildRoster } from "../../replayRoster";
 import {
   DEFAULT_UNIT_STAT_SORT,
   matchupDamageRecorded,
@@ -39,15 +38,8 @@ import {
 } from "../../replayUnitStats";
 import { useMatchStatsFile } from "../../useMatchStatsFile";
 import { useReplayUnits } from "../../useReplayUnits";
+import { pickedChoice, playerOrSideChoices } from "./playerOrSide";
 import { UnitIcon } from "./UnitIcon";
-
-function seatNames(row: RosterRow): string {
-  return row.seats
-    .map((s) =>
-      s.kind === "player" ? s.player.name : s.ai.shortName || s.ai.name || "AI",
-    )
-    .join(", ");
-}
 
 function ariaSort(
   sort: UnitStatSort,
@@ -64,11 +56,6 @@ function SortIcon({ dir }: { dir: "ascending" | "descending" | "none" }) {
   ) : (
     <ArrowDown className="size-3" aria-hidden />
   );
-}
-
-/** A choice in the picker: one player's team, or every team on a side. */
-function choiceValue(kind: "team" | "side", id: number): string {
-  return `${kind}:${id}`;
 }
 
 /**
@@ -90,42 +77,12 @@ export function ReplayUnitStats({ info }: { info: DemoInfo }) {
   const roster = useMemo(() => buildRoster(info), [info]);
   // The roster's players that have a row, grouped by side. A side of more than
   // one player can be chosen whole.
-  const options = useMemo(() => {
-    if (!stats) return [];
-    const have = teamsWithUnitStats(stats);
-    const out: {
-      value: string;
-      label: string;
-      group: string;
-      teams: Set<number>;
-    }[] = [];
-    for (const side of roster.sides) {
-      const rows = roster.rows.filter(
-        (r) => r.allyTeam === side && r.team !== undefined && have.has(r.team),
-      );
-      if (rows.length === 0) continue;
-      const group = side === -1 ? t`Unassigned` : teamLabel(side);
-      if (rows.length > 1)
-        out.push({
-          value: choiceValue("side", side),
-          label: t`Whole side`,
-          group,
-          teams: new Set(rows.map((r) => r.team as number)),
-        });
-      for (const r of rows)
-        out.push({
-          value: choiceValue("team", r.team as number),
-          label: seatNames(r),
-          group,
-          teams: new Set([r.team as number]),
-        });
-    }
-    return out;
-  }, [stats, roster, t]);
-  const choice =
-    options.find((o) => o.value === picked) ??
-    options.find((o) => o.value.startsWith("team:")) ??
-    null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: t follows the app language, which the choices' words are in.
+  const options = useMemo(
+    () => (stats ? playerOrSideChoices(roster, teamsWithUnitStats(stats)) : []),
+    [stats, roster, t],
+  );
+  const choice = pickedChoice(options, picked);
 
   const rows = useMemo(
     () => (stats && choice ? unitStatRows(stats, choice.teams) : null),
