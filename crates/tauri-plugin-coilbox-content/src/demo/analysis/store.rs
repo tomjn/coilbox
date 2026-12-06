@@ -175,8 +175,9 @@ pub struct Provenance {
     pub attempts: Vec<Attempt>,
     /// The replay holds no team totals, as a server recorded it, so the run
     /// was checked only on the winners, the game over frame and the desync
-    /// warnings (issue #5699). The hub cannot check such a run yet, so it is
-    /// not sent. A file written before this was recorded reads as checked.
+    /// warnings (issue #5699). It is sent all the same, as the hub checks such
+    /// a run on what the replay holds (issue #5706). A file written before
+    /// this was recorded reads as checked.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub totals_unchecked: bool,
 }
@@ -513,10 +514,7 @@ pub fn log_for_hub(dir: &Path, game_id: &str) -> Result<Option<(u32, String)>, S
     let Some(stored) = read_stored(&path) else {
         return Ok(None);
     };
-    // The hub checks a run against the replay's team totals, so it refuses
-    // one whose replay has none.
-    if stored.provenance.outcome != StoredOutcome::Reproduced || stored.provenance.totals_unchecked
-    {
+    if stored.provenance.outcome != StoredOutcome::Reproduced {
         return Ok(None);
     }
     let lines = lines_of(&path).map_err(|e| format!("could not read the stored analysis: {e}"))?;
@@ -750,9 +748,10 @@ pub(super) mod tests {
     }
 
     /// A run of a replay a server recorded is stored and kept, says it was
-    /// partly checked, and is not sent, as the hub would refuse it.
+    /// partly checked, and is sent, as the hub checks it on what the replay
+    /// holds (issue #5706).
     #[test]
-    fn a_run_checked_without_totals_is_kept_and_has_no_log_for_the_hub() {
+    fn a_run_checked_without_totals_is_kept_and_sent_to_the_hub() {
         let dir = tempfile::tempdir().unwrap();
         let mut run = run_with(AnalysisStatus::Reproduced);
         run.report.totals_unchecked = true;
@@ -762,7 +761,9 @@ pub(super) mod tests {
         let stored = read_stored(&file_path(dir.path(), ID).unwrap()).expect("stored");
         assert!(stored.provenance.totals_unchecked);
         assert_eq!(stored.provenance.outcome, StoredOutcome::Reproduced);
-        assert_eq!(log_for_hub(dir.path(), ID).unwrap(), None);
+        let (version, events) = log_for_hub(dir.path(), ID).unwrap().expect("a log");
+        assert_eq!(version, LOGGER_VERSION);
+        assert!(!events.is_empty());
 
         // A fully checked run writes nothing for it, so a file from before the
         // flag reads the same as one after.
@@ -771,6 +772,19 @@ pub(super) mod tests {
         assert!(!text.contains("totalsUnchecked"));
         let read: Provenance = serde_json::from_str(&text).unwrap();
         assert!(!read.totals_unchecked);
+    }
+
+    /// A server recorded replay whose run diverged is held back, as any
+    /// diverged run is.
+    #[test]
+    fn a_diverged_run_checked_without_totals_has_no_log_for_the_hub() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut run = run_with(AnalysisStatus::Diverged);
+        run.report.totals_unchecked = true;
+        let provenance = Provenance::of(ID, &run, 1_700_000_000_000).expect("a stored outcome");
+        write(dir.path(), &provenance, run.events.as_deref()).unwrap();
+
+        assert_eq!(log_for_hub(dir.path(), ID).unwrap(), None);
     }
 
     #[test]

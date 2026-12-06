@@ -51356,6 +51356,10 @@ msgstr "L’hub ha risposto alla chiave {index} con una chiave diversa."
 msgid "The hub answered name {index} with a different name."
 msgstr "L’hub ha risposto al nome {index} con un nome diverso."
 
+#: src/hub/replayExtras/messages.ts
+msgid "The hub cannot check an analysis of this replay yet."
+msgstr ""
+
 #: src/hub/widgetListing.ts
 msgid "The hub could not add it."
 msgstr ""

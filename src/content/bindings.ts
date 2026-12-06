@@ -1733,7 +1733,7 @@ export interface StoredReplayAnalysis {
   /**
    * The replay holds no team totals, as a server recorded it, so the run was
    * checked only on the winners, the game over frame and the desync warnings.
-   * Absent when it was fully checked. Such a run is not sent to the hub.
+   * Absent when it was fully checked. Such a run is still sent to the hub.
    */
   totalsUnchecked?: boolean;
 }
