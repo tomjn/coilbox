@@ -495,6 +495,27 @@ pub fn analyse_with(
     lookup: &dyn GameLookup,
     logger: &str,
 ) -> Result<AnalysisRun, String> {
+    analyse_with_adapters(
+        request,
+        control,
+        on_poll,
+        lookup,
+        logger,
+        crate::playback::REWIND_PLAYER_ADAPTERS,
+    )
+}
+
+/// [`analyse_with`] choosing the recorder's adapter from `shipped` rather than
+/// from the adapters coilbox ships, so a measurement can record a match with
+/// an adapter changed (issue #5694).
+pub fn analyse_with_adapters(
+    request: &AnalysisRequest,
+    control: &RunControl,
+    on_poll: &dyn Fn(RunProgress),
+    lookup: &dyn GameLookup,
+    logger: &str,
+    shipped: &[(&str, &str)],
+) -> Result<AnalysisRun, String> {
     let trailer = crate::demofile::read_trailer(&request.replay)?;
     if !divergence::has_recorded_outcome(&trailer) {
         return Err(
@@ -538,7 +559,6 @@ pub fn analyse_with(
         .collect::<Vec<_>>()
         .join(&coilbox_proc::DATADIR_SEP.to_string());
     let unread = |e: String| format!("could not read the short name of {base_game}: {e}");
-    let shipped = crate::playback::REWIND_PLAYER_ADAPTERS;
     let (short_name, chosen) = match (&request.game_short_name, &request.record) {
         // The caller knows the game and not its version or its archive, so
         // only a shipped adapter for every version of it can apply.

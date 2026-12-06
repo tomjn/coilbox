@@ -277,21 +277,31 @@ fn archive_name(cache: &Path, archive: &str, modtype: u32) -> Option<String> {
 /// recorder's start script for them, and plays it. Panics, with the log, if the
 /// engine fails or records no replay.
 pub fn play(setup: &Setup, game_archive: &str, map_archive: &str, fixture: &FixtureGame) -> Played {
-    setup.needs("games", game_archive);
+    // A game installed through rapid, such as Zero-K, is a package under
+    // `packages/` whose files are in `pool/`.
+    let folder = if game_archive.ends_with(".sdp") {
+        "packages"
+    } else {
+        "games"
+    };
+    setup.needs(folder, game_archive);
     setup.needs("maps", map_archive);
     let dir = tempfile::tempdir().unwrap();
     let data = dir.path().join("data");
     let write = dir.path().join("write");
-    for sub in ["games", "maps"] {
+    for sub in ["games", "maps", folder] {
         std::fs::create_dir_all(data.join(sub)).unwrap();
     }
     std::fs::create_dir_all(&write).unwrap();
     let link = |from: &Path, to: &Path| std::os::unix::fs::symlink(from, to).unwrap();
     link(&setup.base, &data.join("base"));
     link(
-        &setup.data_dir.join("games").join(game_archive),
-        &data.join("games").join(game_archive),
+        &setup.data_dir.join(folder).join(game_archive),
+        &data.join(folder).join(game_archive),
     );
+    if folder == "packages" {
+        link(&setup.data_dir.join("pool"), &data.join("pool"));
+    }
     link(
         &setup.data_dir.join("maps").join(map_archive),
         &data.join("maps").join(map_archive),
