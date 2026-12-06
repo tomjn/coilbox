@@ -2,7 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { save } from "@tauri-apps/plugin-dialog";
-import { Download, Loader2 } from "lucide-react";
+import { Download, Loader2, LocateFixed } from "lucide-react";
 import {
   type KeyboardEvent,
   useCallback,
@@ -80,6 +80,18 @@ const OVERSCAN = 8;
 /** How tall the list is taken to be until it has been measured, which is a
  *  frame after it first draws. It only sizes the first window of rows. */
 const UNMEASURED_HEIGHT = 480;
+
+/** Keys that scroll the list or move between its rows, so pressing one is the
+ *  reader moving through the list by hand. */
+const SCROLL_KEYS = new Set([
+  "ArrowDown",
+  "ArrowUp",
+  "PageDown",
+  "PageUp",
+  "Home",
+  "End",
+  " ",
+]);
 
 /** Where the unit names came from, or why there are none. */
 function UnitNote({
@@ -197,11 +209,14 @@ function DownloadButton({
  * The rows in view of a list that scrolls inside itself. Only those rows, and a
  * few either side, are in the page.
  *
- * `marked` is the row at the scrubber's time. When it changes, the list scrolls
- * the least that puts it in view, and when the scrubber was moved to a row off
- * screen it puts it in the middle. While the match plays the list follows only
- * a reader who has the marked row in view, so one who scrolled away to read is
- * not pulled back.
+ * `marked` is the row at the scrubber's time. While the list follows the clock
+ * (#5626), a change of `marked` scrolls the least that puts it in view, and a
+ * jump to a row off screen puts it in the middle. Scrolling the list by hand
+ * stops it following, and a "Follow" button over the list starts it again.
+ * Pressing a row moves the clock there and follows again.
+ *
+ * Only the reader's wheel, touch, scrollbar and keys count as scrolling by
+ * hand. The list's own scrolling sets `scrollTop`, which raises none of those.
  *
  * Only one row can be tabbed to, since a row out of the window is not in the
  * page. The arrow keys, Home and End move between rows.
@@ -228,6 +243,35 @@ function VirtualRows({
   const [viewportHeight, setViewportHeight] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
   const [focusRow, setFocusRow] = useState<number | null>(null);
+  const [following, setFollowing] = useState(true);
+  // A list shorter than its box cannot be scrolled, so a wheel over it is not
+  // the reader moving away from the clock.
+  const scrollable = useRef(false);
+  scrollable.current = rows.length * ROW_HEIGHT > viewportHeight;
+
+  // Scrolling by hand stops the list following the clock.
+  useEffect(() => {
+    if (!scroller) return;
+    const byHand = (e: Event) => {
+      if (e instanceof globalThis.KeyboardEvent && !SCROLL_KEYS.has(e.key)) {
+        return;
+      }
+      // A press on the box itself and not on a row is on its scrollbar.
+      if (e.type === "pointerdown" && e.target !== scroller) return;
+      if (scrollable.current) setFollowing(false);
+    };
+    const passive = { passive: true };
+    scroller.addEventListener("wheel", byHand, passive);
+    scroller.addEventListener("touchmove", byHand, passive);
+    scroller.addEventListener("pointerdown", byHand);
+    scroller.addEventListener("keydown", byHand);
+    return () => {
+      scroller.removeEventListener("wheel", byHand);
+      scroller.removeEventListener("touchmove", byHand);
+      scroller.removeEventListener("pointerdown", byHand);
+      scroller.removeEventListener("keydown", byHand);
+    };
+  }, [scroller]);
 
   useEffect(() => {
     if (!scroller) return;
@@ -278,24 +322,30 @@ function VirtualRows({
 
   // What the last pass saw, so a change can be told from a first look. A new
   // list has new rows under the same numbers, so it starts again.
-  const seen = useRef<{ rows: readonly EventRow[]; marked: number } | null>(
-    null,
-  );
+  const seen = useRef<{
+    rows: readonly EventRow[];
+    marked: number;
+    following: boolean;
+  } | null>(null);
   useLayoutEffect(() => {
     // A list that is not laid out, as in a tab that is not open, cannot be
     // scrolled. It is looked at again when it has a height.
     if (!scroller || viewportHeight <= 0) return;
     const before = seen.current;
-    seen.current = { rows, marked };
-    if (marked < 0) return;
+    seen.current = { rows, marked, following };
+    if (!following || marked < 0) return;
     const sameList = before?.rows === rows;
-    if (sameList && before.marked === marked) return;
+    const wasFollowing = before?.following === true;
+    if (sameList && wasFollowing && before.marked === marked) return;
     if (inView(marked)) return;
-    if (playing && sameList && before.marked >= 0 && !inView(before.marked)) {
-      return;
-    }
     const top = marked * ROW_HEIGHT;
-    if (playing && sameList) {
+    if (
+      playing &&
+      sameList &&
+      wasFollowing &&
+      before.marked >= 0 &&
+      inView(before.marked)
+    ) {
       // One row at a time, as the match reaches it.
       scrollTo(
         top < scroller.scrollTop ? top : top + ROW_HEIGHT - viewportHeight,
@@ -305,16 +355,27 @@ function VirtualRows({
         scrollTopForRow(marked, rows.length, viewportHeight, ROW_HEIGHT),
       );
     }
-  }, [scroller, viewportHeight, rows, marked, playing, inView, scrollTo]);
+  }, [
+    scroller,
+    viewportHeight,
+    rows,
+    marked,
+    following,
+    playing,
+    inView,
+    scrollTo,
+  ]);
 
   // A row waiting for keyboard focus, once the scroll has mounted it.
   useLayoutEffect(() => {
     if (focusRow === null) return;
+    // Wait for a scroll made in the same pass to draw the row.
+    if (focusRow < start || focusRow >= end) return;
     scroller
       ?.querySelector<HTMLButtonElement>(`[data-row="${focusRow}"]`)
       ?.focus();
     setFocusRow(null);
-  }, [focusRow, scroller]);
+  }, [focusRow, scroller, start, end]);
 
   const moveFocus = (to: number) => {
     if (!scroller || rows.length === 0) return;
@@ -348,6 +409,12 @@ function VirtualRows({
     moveFocus(to);
   };
 
+  const follow = () => {
+    setFollowing(true);
+    // The button goes once pressed, so its focus moves to the row it showed.
+    setFocusRow(marked < 0 ? start : marked);
+  };
+
   // The marked row, or the first in the window, kept inside the window so
   // there is always one rendered row to tab on to.
   const tabStop = Math.min(
@@ -356,55 +423,71 @@ function VirtualRows({
   );
 
   return (
-    <div
-      ref={setScroller}
-      onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
-      className="min-h-64 flex-1 overflow-y-auto rounded-lg border border-border/50 bg-card"
-    >
-      {/* The length of the whole list, so the scrollbar is the size of the
-       * match and not of the rows in the page. */}
-      <div style={{ height: rows.length * ROW_HEIGHT }}>
-        <ul
-          aria-label={t`Events and chat`}
-          onKeyDown={onKeyDown}
-          style={{ transform: `translateY(${start * ROW_HEIGHT}px)` }}
-        >
-          {rows.slice(start, end).map((row, i) => {
-            const index = start + i;
-            const { time, kind, text } = renderRow(row);
-            return (
-              <li
-                // Rows are never reordered, and two events can be identical.
-                key={index}
-                aria-posinset={index + 1}
-                aria-setsize={rows.length}
-              >
-                <button
-                  type="button"
-                  data-row={index}
-                  aria-current={index === marked ? "true" : undefined}
-                  tabIndex={index === tabStop ? 0 : -1}
-                  title={text}
-                  style={{ height: ROW_HEIGHT }}
-                  onClick={() => onPress(row)}
-                  className={cn(
-                    "grid w-full grid-cols-[3.5rem_4.5rem_minmax(0,1fr)] items-center gap-2 border-l-2 border-transparent px-3 text-left text-sm hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring",
-                    index === marked && "border-primary bg-primary/10",
-                  )}
+    <div className="relative flex min-h-64 flex-1 flex-col">
+      <div
+        ref={setScroller}
+        onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+        className="min-h-64 flex-1 overflow-y-auto rounded-lg border border-border/50 bg-card"
+      >
+        {/* The length of the whole list, so the scrollbar is the size of the
+         * match and not of the rows in the page. */}
+        <div style={{ height: rows.length * ROW_HEIGHT }}>
+          <ul
+            aria-label={t`Events and chat`}
+            onKeyDown={onKeyDown}
+            style={{ transform: `translateY(${start * ROW_HEIGHT}px)` }}
+          >
+            {rows.slice(start, end).map((row, i) => {
+              const index = start + i;
+              const { time, kind, text } = renderRow(row);
+              return (
+                <li
+                  // Rows are never reordered, and two events can be identical.
+                  key={index}
+                  aria-posinset={index + 1}
+                  aria-setsize={rows.length}
                 >
-                  <span className="tabular-nums text-xs text-muted-foreground">
-                    {time}
-                  </span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {kind}
-                  </span>
-                  <span className="truncate">{text}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                  <button
+                    type="button"
+                    data-row={index}
+                    aria-current={index === marked ? "true" : undefined}
+                    tabIndex={index === tabStop ? 0 : -1}
+                    title={text}
+                    style={{ height: ROW_HEIGHT }}
+                    onClick={() => {
+                      setFollowing(true);
+                      onPress(row);
+                    }}
+                    className={cn(
+                      "grid w-full grid-cols-[3.5rem_4.5rem_minmax(0,1fr)] items-center gap-2 border-l-2 border-transparent px-3 text-left text-sm hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring",
+                      index === marked && "border-primary bg-primary/10",
+                    )}
+                  >
+                    <span className="tabular-nums text-xs text-muted-foreground">
+                      {time}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {kind}
+                    </span>
+                    <span className="truncate">{text}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
+      {!following && (
+        <Button
+          type="button"
+          size="sm"
+          className="absolute right-3 bottom-3 gap-1.5 shadow-md"
+          onClick={follow}
+        >
+          <LocateFixed className="size-4" aria-hidden />
+          <Trans context="Follow the match clock">Follow</Trans>
+        </Button>
+      )}
     </div>
   );
 }
