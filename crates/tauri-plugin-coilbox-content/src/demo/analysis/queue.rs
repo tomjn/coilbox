@@ -2097,7 +2097,7 @@ pub(super) mod tests {
         let provenance = store::read(&analyses, ID).unwrap().unwrap().provenance;
         assert_eq!(provenance.counts.unit_def, 4);
         let events = store::read_events(&analyses, ID, None, 0, None).unwrap();
-        assert_eq!(events.total, 24);
+        assert_eq!(events.total, 25);
         assert!(events.events.iter().all(|e| e["kind"] != "unit_def"));
 
         // A second match on the same build shares the one list.

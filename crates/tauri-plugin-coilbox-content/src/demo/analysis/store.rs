@@ -813,10 +813,10 @@ pub(super) mod tests {
         assert!(p.disagreements.is_empty());
 
         let page = read_events(dir.path(), ID, None, 0, None).unwrap();
-        assert_eq!(page.total, 24);
-        assert_eq!(page.events.len(), 24);
+        assert_eq!(page.total, 25);
+        assert_eq!(page.events.len(), 25);
         assert_eq!(page.events[0]["kind"], "header");
-        assert_eq!(page.events[23]["kind"], "game_over");
+        assert_eq!(page.events[24]["kind"], "game_over");
         // What comes back is what the logger wrote, every line of it.
         let original: Vec<serde_json::Value> = FIXTURE
             .lines()

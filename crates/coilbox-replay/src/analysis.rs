@@ -915,7 +915,7 @@ mod tests {
             (1, 7, 6, 4, 2, 2, 1)
         );
         assert_eq!(run.report.header.as_ref().unwrap().game, "Test Game");
-        assert_eq!(run.events.as_ref().unwrap().len(), 24);
+        assert_eq!(run.events.as_ref().unwrap().len(), 25);
         assert!(run.report.log_excerpt.is_empty());
     }
 
@@ -1188,7 +1188,7 @@ mod tests {
         let run = world.analyse(&writes(FIXTURE), LONG).unwrap();
 
         assert_eq!(run.report.status, AnalysisStatus::Reproduced);
-        assert_eq!(run.events.as_ref().unwrap().len(), 24);
+        assert_eq!(run.events.as_ref().unwrap().len(), 25);
         assert_eq!(run.recording, Some(RecordingOutcome::NotWritten));
         assert!(!world.dir.path().join("match.dump").exists());
     }

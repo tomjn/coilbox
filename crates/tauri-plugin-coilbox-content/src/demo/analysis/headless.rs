@@ -565,7 +565,9 @@ struct LoggerRun<'a> {
 /// gadget handler of its own and Metal Factions uses the engine's, and
 /// `getfenv` depends on how a handler loads a gadget. The transfer fixture
 /// plays on both too, because Splinter Faction cuts a share down to what the
-/// receiver has room for.
+/// receiver has room for. The unit type damage fixture plays on Splinter
+/// Faction, and checks the `unit_type_damage` line for one unit type that hits
+/// another, is hit back and kills it.
 ///
 /// `COILBOX_LOGGER_SF` names a Splinter Faction archive under `games/`, by
 /// default the newest `SplinterFaction_<version>.sdz`. `COILBOX_LOGGER_MF`
@@ -619,6 +621,12 @@ fn the_replay_logger_follows_its_fixtures_in_the_engine() {
             archive: &mf,
             sides: mf_sides,
             gadgets: &["fixture_transfer.lua"],
+        },
+        LoggerRun {
+            fixture: "type_damage",
+            archive: &sf,
+            sides: sf_sides,
+            gadgets: &["fixture_type_damage.lua"],
         },
     ];
     let names: Vec<String> = runs
