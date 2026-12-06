@@ -557,7 +557,7 @@ These are the reasons the code and the pull requests established.
 
 Nothing in the interface names a game or a unit. Where unitsync cannot answer, the feature shows unit ids and says so.
 
-The unit classifier is `classifyUnit` in `src/content/unitCategory.ts`. It reads only fields in the unit list and applies these rules from the top, stopping at the first match.
+The unit classifier is `classify` in the `coilbox-unit-class` crate, so the app, the replay runner and the hub sort units the same way. Rust adds each unit's class as `class` on every unit dataset and stored unit list it sends, and the app reads it with `classifyUnit` in `src/content/unitCategory.ts`. The classifier reads only fields in the unit list and applies these rules from the top, stopping at the first match.
 
 1. Builder or factory. This needs the `builder` flag. A static unit with a build menu is a factory and any other builder is a builder.
 2. Transport, from a transport capacity above zero.
@@ -599,7 +599,7 @@ All paths are under `crates/tauri-plugin-coilbox-content/src/`.
 | What the library store keeps | `stats.rs` |
 | The recording gadget | `lua/replay-logger/luarules/gadgets/coilbox_replay_logger.lua` |
 
-The unit classifier is in `src/content/unitCategory.ts`.
+The unit classifier is in `crates/coilbox-unit-class/src/lib.rs`.
 
 ### Adding a stream message
 

@@ -978,6 +978,7 @@ version = "0.0.0"
 dependencies = [
  "coilbox-proc",
  "coilbox-springlua",
+ "coilbox-unit-class",
  "flate2",
  "serde",
  "serde_json",
@@ -1086,6 +1087,14 @@ dependencies = [
 
 [[package]]
 name = "coilbox-ui-error"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "coilbox-unit-class"
 version = "0.0.0"
 dependencies = [
  "serde",
@@ -6715,6 +6724,7 @@ dependencies = [
  "coilbox-proc",
  "coilbox-springlua",
  "coilbox-thumb-cache",
+ "coilbox-unit-class",
  "coilbox-unitsync-worker",
  "picoframe-core",
  "serde",

@@ -54,6 +54,7 @@ members = [
   "crates/coilbox-hub-client",
   "crates/coilbox-replay",
   "crates/coilbox-runner",
+  "crates/coilbox-unit-class",
 ]
 
 # Line tables rather than full debug info. A backtrace or a panic still names

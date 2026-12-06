@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { UnitDatasetEntry } from "./bindings";
+import rustClasses from "../../crates/coilbox-unit-class/fixtures/analysis-unit-classes.json";
+import analysis from "../../crates/coilbox-unit-class/fixtures/analysis-unit-defs.json";
+import type { StoredUnitDef, UnitDatasetEntry } from "./bindings";
 import fixture from "./fixtures/splinter-faction-unit-dataset.json";
+import { storedToUnit } from "./replayUnitDefs";
+import { UNIT_CATEGORIES, type UnitCategory } from "./unitCategory";
 import {
   type ClassifiableUnit,
-  classifyUnit,
-  UNIT_CATEGORIES,
-  type UnitCategory,
-} from "./unitCategory";
+  classifyUnitByRule as classifyUnit,
+} from "./unitCategoryRule";
 
 const gun = { damage: 10, range: 300 };
 
@@ -165,5 +167,19 @@ describe("classifyUnit over a real game", () => {
   it("leaves a unit the engine keys cannot describe unclassified", () => {
     // Its storage and supply are set outside the unitdef's engine keys.
     expect(byName("supplydepot")).toBe("unclassified");
+  });
+});
+
+/**
+ * The old rule against the new one, kept until this file's rule is deleted.
+ * `analysis-unit-classes.json` holds a class for every unit of a stored
+ * analysis, and the `coilbox-unit-class` crate's tests check `classify` gives
+ * those same classes. So when both pass the two rules agree on every unit.
+ */
+describe("the TypeScript rule and the Rust rule", () => {
+  it("agree on every unit of a stored analysis", () => {
+    const units = (analysis.units as StoredUnitDef[]).map(storedToUnit);
+    expect(units).toHaveLength(600);
+    expect(units.map(classifyUnit)).toEqual(rustClasses);
   });
 });

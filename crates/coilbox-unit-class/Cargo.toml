@@ -1,0 +1,10 @@
+[package]
+name = "coilbox-unit-class"
+version = "0.0.0"
+description = "Sorts a unit into a class such as economy, offence or builder from the numbers its definition declares, so the app, the replay runner and the hub use one rule."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }

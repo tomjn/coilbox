@@ -63,7 +63,9 @@ const DIGEST_PREFIX: &str = "sha256:";
 /// How many hex digits a sha256 has.
 const DIGEST_HEX: usize = 64;
 
-pub use coilbox_replay::unit_def::{usable_text, UnitDef, MAX_NAME_BYTES, MAX_UNITS};
+pub use coilbox_replay::unit_def::{
+    classed, usable_text, ClassedUnitDef, UnitDef, MAX_NAME_BYTES, MAX_UNITS,
+};
 
 /// Refuse a list that is not one before anything is hashed or written. A list
 /// arrives from the frontend or out of an engine's log, and both are input.
@@ -537,11 +539,29 @@ pub struct ReplayDefSets {
     pub stream: Option<Link>,
     /// The link that names the ids in the replay's analysis events, if any.
     pub events: Option<Link>,
-    /// The lists `stream` and `events` name, by digest.
+    /// The lists `stream` and `events` name, by digest, each unit with its
+    /// class.
+    #[serde(serialize_with = "serialize_classed")]
     pub sets: BTreeMap<String, Vec<UnitDef>>,
     /// The version of the read of a match that this build of coilbox makes, so
     /// a reader can tell a link with a lower `list_version` is out of date.
     pub match_list_version: u32,
+}
+
+/// Lists by digest as they go to a reader, each unit with its class.
+pub fn classed_sets(
+    sets: &BTreeMap<String, Vec<UnitDef>>,
+) -> BTreeMap<&str, Vec<ClassedUnitDef<'_>>> {
+    sets.iter()
+        .map(|(digest, units)| (digest.as_str(), classed(units)))
+        .collect()
+}
+
+fn serialize_classed<S: serde::Serializer>(
+    sets: &BTreeMap<String, Vec<UnitDef>>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    classed_sets(sets).serialize(serializer)
 }
 
 /// Read what is recorded for a replay. A link whose list is gone or does not
@@ -1175,6 +1195,25 @@ pub(crate) mod tests {
                 ..Default::default()
             }
         );
+    }
+
+    #[test]
+    fn a_replay_s_lists_go_out_with_each_unit_s_class_and_are_stored_without_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut solar = unit("solar", 1.0);
+        solar.energy_make = Some(20.0);
+        let digest = store_set(dir.path(), &[solar.clone()]).unwrap();
+        link(dir.path(), ID, link_of(&digest, Origin::Folder, 1)).unwrap();
+
+        let sent = json!(for_replay(dir.path(), ID).unwrap());
+
+        assert_eq!(sent["sets"][&digest][0]["name"], "solar");
+        assert_eq!(sent["sets"][&digest][0]["class"], "economy");
+        assert_eq!(
+            read_set(dir.path(), &digest).unwrap(),
+            Some(vec![solar.clone()])
+        );
+        assert_eq!(digest, super::digest(&[solar]));
     }
 
     /// A link whose file has gone must not leave the replay with no names
