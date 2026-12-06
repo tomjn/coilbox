@@ -56,7 +56,20 @@ const unit = (
   x: number,
   z: number,
   build = 1,
-): UnitMark => ({ serial: 0, def, team, x, z, fx: 0, fz: 1, health: 1, build });
+): UnitMark => ({
+  serial: 0,
+  def,
+  team,
+  x,
+  z,
+  fx: 0,
+  fz: 1,
+  health: 1,
+  build,
+  flags: 0,
+  stockpile: 0,
+  params: 0,
+});
 
 function track(h: ReplayTrackHeader, units: UnitMark[], ready = true) {
   return {
