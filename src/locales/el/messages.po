@@ -14940,6 +14940,10 @@ msgstr "Δεν κατασκευάζει τίποτα ακόμη."
 msgid "built"
 msgstr "κατασκευάστηκε"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Built"
+msgstr ""
+
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
 msgid "Built <0>{builtColour}</0>."
@@ -19951,6 +19955,7 @@ msgstr "Ύψος στόχευσης κυλίνδρου"
 msgid "Cylinder targeting height (old spelling)"
 msgstr "Ύψος στόχευσης κυλίνδρου (παλιά γραφή)"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
 #: src/content/unitFieldNotes.ts
 #: src/workshop/weaponSlots.ts
@@ -19972,6 +19977,7 @@ msgstr "Η ζημιά προέρχεται από την αναπαραγωγή 
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Damage dealt"
 msgstr "Ζημιά που προκλήθηκε"
@@ -20020,6 +20026,10 @@ msgstr "Ζημιά ανά δευτερόλεπτο εναντίον της πρ�
 #, fuzzy
 msgid "Damage received"
 msgstr "Ζημιά που δέχτηκε"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Damage taken"
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -29350,8 +29360,13 @@ msgstr "Σπρώχνει την κάννη πίσω κατά μήκος του �
 msgid "Kill"
 msgstr "Εξουδετέρωση"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Killed for each metal"
+msgstr ""
+
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Kills"
 msgstr "Εξοντώσεις"
@@ -30877,6 +30892,7 @@ msgid "lost"
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Lost"
 msgstr "Ηττήθηκε"
@@ -35640,6 +35656,10 @@ msgstr "Καμία μονάδα δεν ταιριάζει με «{trimmedQuery}�
 msgid "No units match."
 msgstr "Καμία μονάδα δεν ταιριάζει."
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "No units were counted."
+msgstr ""
+
 #: src/workshop/pages/components/UnitReferenceView.tsx
 #, fuzzy
 msgid "No units."
@@ -36988,6 +37008,10 @@ msgstr "τίποτα, το όπλο μένει στη βιβλιοθήκη"
 
 #: src/profile/SettingsSection.tsx
 msgid "Nothing, this is standard Coilbox"
+msgstr ""
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Nothing."
 msgstr ""
 
 #: src/notify/NotificationsSettings.tsx
@@ -39863,6 +39887,10 @@ msgstr "Αναζήτηση παίκτη"
 #, fuzzy
 msgid "Player name"
 msgstr "Όνομα παίκτη"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Player or side"
+msgstr ""
 
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/multiplayer/index.tsx
@@ -54295,6 +54323,10 @@ msgstr ""
 msgid "This match has no track to send."
 msgstr ""
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "This match needs analysing again to count its units."
+msgstr ""
+
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "This match needs analysing again to find its battles."
 msgstr ""
@@ -54303,8 +54335,13 @@ msgstr ""
 msgid "This match needs analysing again to find who was ahead."
 msgstr ""
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "This match needs analysing again to see what each unit killed."
+msgstr ""
+
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "This match needs analysing again."
 msgstr ""
 
@@ -56395,6 +56432,7 @@ msgstr ""
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Unassigned"
 msgstr "Χωρίς ανάθεση"
@@ -56612,6 +56650,7 @@ msgstr "μονάδα"
 #: src/content/index.ts
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #: src/lego/pages/components/ReferencePicker.tsx
 #: src/scenario/validate.ts
 #, fuzzy
@@ -56844,7 +56883,9 @@ msgstr "Όγκος μονάδας"
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
+#: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/scenario/triggerTypes.ts
@@ -57755,11 +57796,13 @@ msgstr "Τιμή στο παιχνίδι"
 
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Value killed"
 msgstr ""
 
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Value lost"
 msgstr ""
 
@@ -58539,6 +58582,10 @@ msgstr "δυτική άκρη"
 msgid "What {builderName} offers, in the order the buttons appear. Drag a row by its handle to move it, or focus the handle and use the arrow keys. The picker covers the whole game, so another side's units go in here the same way this side's do. Taking a unit out of this menu does not remove it from the game. A unit switched off on its own page keeps its place here and is marked disabled instead of disappearing."
 msgstr "Τι προσφέρει το {builderName}, με τη σειρά που εμφανίζονται τα κουμπιά. Σύρετε μια γραμμή από τη λαβή της για να τη μετακινήσετε ή εστιάστε στη λαβή και χρησιμοποιήστε τα βελάκια. Ο επιλογέας καλύπτει ολόκληρο το παιχνίδι, οπότε οι μονάδες άλλης φατρίας μπαίνουν εδώ με τον ίδιο τρόπο. Η αφαίρεση μιας μονάδας από αυτό το μενού δεν την αφαιρεί από το παιχνίδι. Μια μονάδα απενεργοποιημένη στη δική της σελίδα κρατά τη θέση της εδώ και σημειώνεται ως ανενεργή αντί να εξαφανιστεί."
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "What {name} killed"
+msgstr ""
+
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy
 msgid "What {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
@@ -58652,6 +58699,10 @@ msgstr "Με τι κατασκευάζει"
 #, fuzzy
 msgid "What it changes"
 msgstr "Τι αλλάζει"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "What killed {name}"
+msgstr ""
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -59266,6 +59317,10 @@ msgstr "Ολόκληρο το μοντέλο"
 msgid "Whole project"
 msgstr "Ολόκληρο το έργο"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Whole side"
+msgstr ""
+
 #: src/hub/maps/catalogSweep.ts
 #, fuzzy
 msgid "whose archive coilbox could not read"
@@ -59685,6 +59740,7 @@ msgstr "Υπολογίστηκε από ό,τι κινήθηκε"
 #: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Working out the figures…"
 msgstr ""
 

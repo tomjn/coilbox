@@ -12209,6 +12209,10 @@ msgstr "Builds nothing yet."
 msgid "built"
 msgstr "built"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Built"
+msgstr "Built"
+
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 msgid "Built <0>{builtColour}</0>."
 msgstr "Built <0>{builtColour}</0>."
@@ -16322,6 +16326,7 @@ msgstr "Cylinder targeting height"
 msgid "Cylinder targeting height (old spelling)"
 msgstr "Cylinder targeting height (old spelling)"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
 #: src/content/unitFieldNotes.ts
 #: src/workshop/weaponSlots.ts
@@ -16340,6 +16345,7 @@ msgstr "Damage comes from playing a match back, which is run from a replay's own
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Damage dealt"
 msgstr "Damage dealt"
 
@@ -16378,6 +16384,10 @@ msgstr "Damage per second against the default armour class, summed across every 
 #: src/content/metricLabels.ts
 msgid "Damage received"
 msgstr "Damage received"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Damage taken"
+msgstr "Damage taken"
 
 #: src/i18n/frameStrings.ts
 msgid "Dark"
@@ -24011,8 +24021,13 @@ msgstr "Kicks the barrel back along its own bore when the weapon fires, and ease
 msgid "Kill"
 msgstr "Kill"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Killed for each metal"
+msgstr "Killed for each metal"
+
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Kills"
 msgstr "Kills"
 
@@ -25262,6 +25277,7 @@ msgid "lost"
 msgstr "lost"
 
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Lost"
 msgstr "Lost"
 
@@ -29154,6 +29170,10 @@ msgstr "No units match \"{trimmedQuery}\"."
 msgid "No units match."
 msgstr "No units match."
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "No units were counted."
+msgstr "No units were counted."
+
 #: src/workshop/pages/components/UnitReferenceView.tsx
 msgid "No units."
 msgstr "No units."
@@ -30251,6 +30271,10 @@ msgstr "nothing, the weapon stays in the library"
 #: src/profile/SettingsSection.tsx
 msgid "Nothing, this is standard Coilbox"
 msgstr "Nothing, this is standard Coilbox"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Nothing."
+msgstr "Nothing."
 
 #: src/notify/NotificationsSettings.tsx
 msgid "Notification sound"
@@ -32597,6 +32621,10 @@ msgstr "Player lookup"
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 msgid "Player name"
 msgstr "Player name"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Player or side"
+msgstr "Player or side"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/multiplayer/index.tsx
@@ -44391,6 +44419,10 @@ msgstr "This match has no match stats to send."
 msgid "This match has no track to send."
 msgstr "This match has no track to send."
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "This match needs analysing again to count its units."
+msgstr "This match needs analysing again to count its units."
+
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "This match needs analysing again to find its battles."
 msgstr "This match needs analysing again to find its battles."
@@ -44399,8 +44431,13 @@ msgstr "This match needs analysing again to find its battles."
 msgid "This match needs analysing again to find who was ahead."
 msgstr "This match needs analysing again to find who was ahead."
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "This match needs analysing again to see what each unit killed."
+msgstr "This match needs analysing again to see what each unit killed."
+
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "This match needs analysing again."
 msgstr "This match needs analysing again."
 
@@ -46093,6 +46130,7 @@ msgstr "UI volume"
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Unassigned"
 msgstr "Unassigned"
 
@@ -46271,6 +46309,7 @@ msgstr "unit"
 #: src/content/index.ts
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #: src/lego/pages/components/ReferencePicker.tsx
 #: src/scenario/validate.ts
 msgid "Unit"
@@ -46463,7 +46502,9 @@ msgstr "Unit volume"
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
+#: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/scenario/triggerTypes.ts
@@ -47218,11 +47259,13 @@ msgstr "Value in the game"
 
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Value killed"
 msgstr "Value killed"
 
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Value lost"
 msgstr "Value lost"
 
@@ -47862,6 +47905,10 @@ msgstr "west edge"
 msgid "What {builderName} offers, in the order the buttons appear. Drag a row by its handle to move it, or focus the handle and use the arrow keys. The picker covers the whole game, so another side's units go in here the same way this side's do. Taking a unit out of this menu does not remove it from the game. A unit switched off on its own page keeps its place here and is marked disabled instead of disappearing."
 msgstr "What {builderName} offers, in the order the buttons appear. Drag a row by its handle to move it, or focus the handle and use the arrow keys. The picker covers the whole game, so another side's units go in here the same way this side's do. Taking a unit out of this menu does not remove it from the game. A unit switched off on its own page keeps its place here and is marked disabled instead of disappearing."
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "What {name} killed"
+msgstr "What {name} killed"
+
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 msgid "What {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "What {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
@@ -47953,6 +48000,10 @@ msgstr "What it builds with"
 #: src/play/PresetChanges.tsx
 msgid "What it changes"
 msgstr "What it changes"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "What killed {name}"
+msgstr "What killed {name}"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 msgid "What moves with it"
@@ -48456,6 +48507,10 @@ msgstr "Whole model"
 msgid "Whole project"
 msgstr "Whole project"
 
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgid "Whole side"
+msgstr "Whole side"
+
 #: src/hub/maps/catalogSweep.ts
 msgid "whose archive coilbox could not read"
 msgstr "whose archive coilbox could not read"
@@ -48798,6 +48853,7 @@ msgstr "Worked out from what moved"
 #: src/content/pages/components/ReplayAwards.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Working out the figures…"
 msgstr "Working out the figures…"
 
