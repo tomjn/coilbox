@@ -34,6 +34,9 @@ export interface MapViewOptions {
   icons?: UnitIcons | null;
   /** Marks where shots landed and units died. Left out it is off. */
   explosions?: boolean;
+  /** The colour of each unit rules parameter, which turns on the state marks
+   *  (#5650). Left out or null they are off. */
+  states?: readonly string[] | null;
   /** The canvas's context and its size now, or null when there is none. */
   surface(): { ctx: PaintContext; view: MapViewport } | null;
   env: MapViewEnv;
@@ -58,6 +61,9 @@ export interface MapView {
   setIcons(icons: UnitIcons | null): void;
   /** Mark where shots landed and units died from the next picture, or not. */
   setExplosions(on: boolean): void;
+  /** Draw the state marks in these parameter colours from the next picture,
+   *  or none for null. */
+  setStates(states: readonly string[] | null): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
   pick(
     x: number,
@@ -90,6 +96,7 @@ export function createMapView(options: MapViewOptions): MapView {
   let teams = options.teams;
   let icons = options.icons ?? null;
   let explosions = options.explosions ?? false;
+  let states = options.states ?? null;
   const scene = createMapScene();
   let shown = false;
   let dirty = true;
@@ -125,6 +132,7 @@ export function createMapView(options: MapViewOptions): MapView {
       teams,
       highlight,
       icons,
+      states,
     );
     painted = surface.view;
     say({ kind: "ready" });
@@ -185,6 +193,11 @@ export function createMapView(options: MapViewOptions): MapView {
     setExplosions(next) {
       if (next === explosions) return;
       explosions = next;
+      invalidate();
+    },
+    setStates(next) {
+      if (next === states) return;
+      states = next;
       invalidate();
     },
     pick(x, y) {

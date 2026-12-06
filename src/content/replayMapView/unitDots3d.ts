@@ -14,6 +14,11 @@
  * The flat map's wrecks, projectiles and explosion circles are drawn too, from
  * the same scene (`effects3d.ts` and `blasts3d.ts`).
  *
+ * The state marks (#5650) are the flat map's too. A cloaked unit is part
+ * see-through and a carried one is not drawn. The rest are painted by
+ * `paintStates` on a flat canvas laid over the view, at each unit's place on
+ * screen, again whenever the camera moves.
+ *
  * The layer draws when the clock moves or a window of the track arrives, once
  * per animation frame however many of those came first, and asks for no frame
  * while nothing changes.
@@ -37,6 +42,15 @@ import type { UnitIcons } from "./icons";
 import type { MapViewEnv } from "./loop";
 import { buildAlpha, SHOT_FRAMES, type TeamStyle } from "./paint";
 import { collectScene, createMapScene, type MapScene } from "./scene";
+import {
+  CLOAKED_ALPHA,
+  isCarried,
+  isCloaked,
+  type MarkPlace,
+  paintStates,
+  type StateCounts,
+  type StatesContext,
+} from "./states";
 
 /** The ground the dots stand on: the map's extent in elmos, its relief and the
  *  pair of heights the terrain's displacement is scaled by. */
@@ -157,6 +171,9 @@ export interface UnitDotsDeps {
    *  switch says. Left
    *  out it is off. */
   explosions?: boolean;
+  /** The colour of each unit rules parameter, which turns on the state marks,
+   *  as the flat map's States switch says. Left out or null they are off. */
+  states?: readonly string[] | null;
 }
 
 export interface UnitDotsLayer {
@@ -166,11 +183,37 @@ export interface UnitDotsLayer {
   setIcons(icons: UnitIcons | null): void;
   /** Mark where shots landed and units died from the next picture, or not. */
   setExplosions(on: boolean): void;
+  /** Draw the state marks in these parameter colours, or none for null. */
+  setStates(states: readonly string[] | null): void;
+  /** How many of each state mark the last picture drew on the overlay, or
+   *  null when there is no overlay. */
+  lastStates(): StateCounts | null;
   /** Draws the clock's frame now. How many units it drew, or null while the
    *  frame's window is still loading. */
   drawNow(): number | null;
   dispose(): void;
 }
+
+/**
+ * Where a point in scene space is on a canvas `width` by `height` pixels seen
+ * through `camera`, in `out`. False when it is behind the camera.
+ */
+export function projectToCanvas(
+  camera: THREE.Camera,
+  x: number,
+  y: number,
+  z: number,
+  width: number,
+  height: number,
+  out: MarkPlace,
+): boolean {
+  const v = projected.set(x, y, z).project(camera);
+  if (v.z > 1 || v.z < -1) return false;
+  out.x = ((v.x + 1) / 2) * width;
+  out.y = ((1 - v.y) / 2) * height;
+  return true;
+}
+const projected = new THREE.Vector3();
 
 /** One `THREE.Points` with buffers for as many units as it has room for. */
 interface Group {
@@ -266,6 +309,62 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   growGroup(dots, 0);
   view.scene.add(dots.points);
   let explosions = deps.explosions ?? false;
+  let states = deps.states ?? null;
+  let stateCounts: StateCounts | null = null;
+  /** The size on screen, in CSS pixels, of each unit drawn in the last
+   *  picture, 0 for one not drawn. */
+  let sizeOf = new Float32Array(0);
+  // The marks' own canvas over the view's, which takes no pointer events.
+  const canvas = view.renderer?.domElement;
+  const overlay =
+    canvas?.parentElement && typeof document !== "undefined"
+      ? document.createElement("canvas")
+      : null;
+  if (overlay && canvas?.parentElement) {
+    overlay.dataset.layer = "replay-unit-states";
+    overlay.style.position = "absolute";
+    overlay.style.pointerEvents = "none";
+    canvas.parentElement.insertBefore(overlay, canvas.nextSibling);
+  }
+  const overlayCtx = overlay?.getContext("2d") ?? null;
+  const paintOverlay = () => {
+    if (!overlay || !overlayCtx || !canvas) return;
+    const ratio = window.devicePixelRatio || 1;
+    const width = Math.round(canvas.clientWidth * ratio);
+    const height = Math.round(canvas.clientHeight * ratio);
+    overlay.style.left = `${canvas.offsetLeft}px`;
+    overlay.style.top = `${canvas.offsetTop}px`;
+    overlay.style.width = `${canvas.clientWidth}px`;
+    overlay.style.height = `${canvas.clientHeight}px`;
+    if (overlay.width !== width) overlay.width = width;
+    if (overlay.height !== height) overlay.height = height;
+    overlayCtx.setTransform(1, 0, 0, 1, 0, 0);
+    overlayCtx.clearRect(0, 0, width, height);
+    if (!states || collected.frame < 0) {
+      stateCounts = null;
+      return;
+    }
+    stateCounts = paintStates(
+      overlayCtx as StatesContext,
+      collected,
+      (i, out) => {
+        if (sizeOf[i] === 0) return false;
+        out.reach = (sizeOf[i] / 2) * ratio;
+        return projectToCanvas(
+          view.camera,
+          allPositions[i * 3],
+          allPositions[i * 3 + 1],
+          allPositions[i * 3 + 2],
+          width,
+          height,
+          out,
+        );
+      },
+      ratio,
+      states,
+    );
+  };
+  view.controls?.addEventListener("change", paintOverlay);
   const deaths = createBlasts(DEATH_BLASTS, view.scale);
   const landings = createBlasts(SHOT_BLASTS, view.scale);
   const wrecks = createWrecks();
@@ -392,9 +491,17 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     writeDotColours(collected, colours, allRgb);
 
     for (const group of [dots, ...iconGroups.values()]) group.count = 0;
-    const of: Group[] = new Array(units);
+    const of: (Group | null)[] = new Array(units);
+    if (sizeOf.length < units) sizeOf = new Float32Array(units * 2);
     for (let i = 0; i < units; i++) {
+      // A carried unit is drawn as its transport.
+      if (isCarried(collected, i)) {
+        of[i] = null;
+        sizeOf[i] = 0;
+        continue;
+      }
       const group = groupOf(collected.unitDef[i]);
+      sizeOf[i] = group.material.size;
       of[i] = group;
       group.count++;
     }
@@ -405,14 +512,18 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     }
     for (let i = 0; i < units; i++) {
       const group = of[i];
+      if (!group) continue;
       const at = group.count * 3;
       const rgba = group.count * 4;
       for (let k = 0; k < 3; k++) {
         group.positions[at + k] = allPositions[i * 3 + k];
         group.rgba[rgba + k] = allRgb[i * 3 + k];
       }
-      // A unit under construction is faint, as on the flat map.
-      group.rgba[rgba + 3] = buildAlpha(collected.unitBuild[i]);
+      // A unit under construction is faint, and a cloaked one part
+      // see-through, as on the flat map.
+      group.rgba[rgba + 3] =
+        buildAlpha(collected.unitBuild[i]) *
+        (states && isCloaked(collected, i) ? CLOAKED_ALPHA : 1);
       group.count++;
     }
     for (const group of [dots, ...iconGroups.values()]) {
@@ -422,6 +533,7 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       group.geometry.setDrawRange(0, group.count);
     }
     view.render();
+    paintOverlay();
     return units;
   };
 
@@ -457,8 +569,16 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       explosions = next;
       invalidate();
     },
+    setStates(next) {
+      if (next === states) return;
+      states = next;
+      invalidate();
+    },
+    lastStates: () => stateCounts,
     drawNow: draw,
     dispose() {
+      view.controls?.removeEventListener("change", paintOverlay);
+      overlay?.remove();
       disposed = true;
       if (pending !== null) env.cancelFrame(pending);
       pending = null;

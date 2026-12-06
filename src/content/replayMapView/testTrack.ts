@@ -100,6 +100,8 @@ export interface Call {
   args: number[];
   /** What was drawn, for `drawImage`. */
   image?: unknown;
+  /** The words, for `fillText` and `strokeText`. */
+  text?: string;
   fillStyle: string;
   strokeStyle: string;
   globalAlpha: number;
@@ -132,6 +134,7 @@ export function recordingContext(): PaintContext & {
     "arc",
     "fill",
     "stroke",
+    "setLineDash",
   ]) {
     ctx[op] = (...args: number[]) => {
       calls.push({
@@ -153,6 +156,18 @@ export function recordingContext(): PaintContext & {
       globalAlpha: state.globalAlpha,
     });
   };
+  for (const op of ["fillText", "strokeText"]) {
+    ctx[op] = (text: string, ...args: number[]) => {
+      calls.push({
+        op,
+        args,
+        text,
+        fillStyle: state.fillStyle,
+        strokeStyle: state.strokeStyle,
+        globalAlpha: state.globalAlpha,
+      });
+    };
+  }
   return ctx as unknown as PaintContext & {
     calls: Call[];
     count(op: string): number;
