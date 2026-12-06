@@ -43,9 +43,9 @@ use tauri::{AppHandle, Runtime};
 
 use crate::metrics::{self, TeamTotals};
 use crate::model::{
-    AiInfo, AllyTeamInfo, ChatLine, DemoChat, DemoInfo, DemoStream, PlayerInfo, PlayerStats,
-    ReplayFile, StartBox, StreamEvent, StreamEventKind, TeamAction, TimelineEvent,
-    TimelineEventKind, PREGAME_FRAME,
+    AiInfo, AllyTeamInfo, ChatLine, DemoChat, DemoInfo, DemoStream, DrawnShape, MapDrawing,
+    PlayerInfo, PlayerStats, ReplayDrawing, ReplayFile, StartBox, StreamEvent, StreamEventKind,
+    TeamAction, TimelineEvent, TimelineEventKind, PREGAME_FRAME,
 };
 
 pub(crate) mod analysis;
@@ -1430,7 +1430,66 @@ fn chat_from_stream(
     let mut events = Vec::new();
     let mut dead_teams = Vec::new();
     let mut awards = Vec::new();
+    // The team each player draws for, as it changes. A player missing from it
+    // is spectating, which decides whose drawings their erase can take off.
+    let mut drawer = seats.clone();
+    let mut drawings = Vec::new();
     for e in &stream.events {
+        match &e.kind {
+            StreamEventKind::Team { player, action } => match *action {
+                TeamAction::Resign => {
+                    drawer.remove(&u32::from(*player));
+                }
+                TeamAction::JoinTeam { team } => {
+                    drawer.insert(u32::from(*player), team);
+                }
+                // Everyone on a dead team starts spectating, as `CTeam::Died` has it.
+                TeamAction::TeamDied { team } => drawer.retain(|_, t| *t != team),
+                _ => {}
+            },
+            StreamEventKind::NewPlayer {
+                player,
+                spectator,
+                team,
+                ..
+            } => {
+                if *spectator {
+                    drawer.remove(&u32::from(*player));
+                } else {
+                    drawer.insert(u32::from(*player), *team);
+                }
+            }
+            StreamEventKind::MapDraw { player, drawing } => {
+                let team = drawer.get(&u32::from(*player)).copied();
+                let shape = match drawing {
+                    MapDrawing::Point { x, z, label, .. } => DrawnShape::Point {
+                        x: *x,
+                        z: *z,
+                        label: label.clone(),
+                    },
+                    MapDrawing::Line { x1, z1, x2, z2, .. } => DrawnShape::Line {
+                        x1: *x1,
+                        z1: *z1,
+                        x2: *x2,
+                        z2: *z2,
+                    },
+                    MapDrawing::Erase { x, z } => {
+                        erase_near(&mut drawings, *x, *z, team.is_none(), e.frame);
+                        continue;
+                    }
+                };
+                drawings.push(ReplayDrawing {
+                    frame: e.frame,
+                    player: *player,
+                    player_name: names.get(&u32::from(*player)).cloned(),
+                    team,
+                    until: None,
+                    shape,
+                });
+                continue;
+            }
+            _ => {}
+        }
         let (player, dest, text, system) = match &e.kind {
             StreamEventKind::NewPlayer {
                 player,
@@ -1540,6 +1599,31 @@ fn chat_from_stream(
         incomplete: stream.stopped.is_some(),
         events,
         awards,
+        drawings,
+    }
+}
+
+/// How near an erase takes a drawing off, in elmos, from the engine's
+/// `CInMapDrawModel::EraseNear`.
+const ERASE_RADIUS: i64 = 100;
+
+/// Takes off the drawings an erase at (`x`, `z`) reaches, as the engine's
+/// `CInMapDrawModel::EraseNear` does: every point, and every line by its first
+/// end, less than [`ERASE_RADIUS`] away, drawn by a spectator exactly when the
+/// eraser is one.
+fn erase_near(drawings: &mut [ReplayDrawing], x: u32, z: u32, spectator: bool, frame: i32) {
+    for d in drawings.iter_mut() {
+        if d.until.is_some() || d.team.is_none() != spectator {
+            continue;
+        }
+        let (dx, dz) = match d.shape {
+            DrawnShape::Point { x: px, z: pz, .. } => (px, pz),
+            DrawnShape::Line { x1, z1, .. } => (x1, z1),
+        };
+        let (dx, dz) = (i64::from(dx) - i64::from(x), i64::from(dz) - i64::from(z));
+        if dx * dx + dz * dz < ERASE_RADIUS * ERASE_RADIUS {
+            d.until = Some(frame);
+        }
     }
 }
 
@@ -5184,6 +5268,114 @@ mod tests {
         assert_eq!(js["events"][0]["reason"]["kind"], "kicked");
         assert_eq!(js["events"][1]["type"], "resigned");
         assert_eq!(js["messages"], serde_json::json!([]));
+    }
+
+    // ---- map drawings, from the same walk -------------------------------------
+
+    /// (frame, player, team, until) of each drawing.
+    fn drawn(c: &DemoChat) -> Vec<(i32, u8, Option<u8>, Option<i32>)> {
+        c.drawings
+            .iter()
+            .map(|d| (d.frame, d.player, d.team, d.until))
+            .collect()
+    }
+
+    #[test]
+    fn a_point_is_on_the_map_from_its_frame_until_an_erase_near_it() {
+        let s = Packets::default()
+            .new_player(3, 0, 1, "Carol")
+            .keyframe(0)
+            .newframes(2)
+            .map_point(3, 1200, 3400, 0, "NUKE")
+            .map_line(3, [1250, 3450, 4000, 4000], 0)
+            .map_point(3, 1400, 3400, 0, "far")
+            .newframes(3)
+            .map_erase(3, 1210, 3390);
+        let c = chat_of("draw_erase.sdf", fixture_with_stream(s.bytes()));
+        assert_eq!(
+            drawn(&c),
+            [
+                (2, 3, Some(1), Some(5)),
+                (2, 3, Some(1), Some(5)),
+                (2, 3, Some(1), None),
+            ]
+        );
+        assert_eq!(c.drawings[0].player_name.as_deref(), Some("Carol"));
+        assert_eq!(
+            c.drawings[0].shape,
+            DrawnShape::Point {
+                x: 1200,
+                z: 3400,
+                label: "NUKE".into()
+            }
+        );
+    }
+
+    /// A line goes by its first end only, and exactly 100 elmos is too far.
+    #[test]
+    fn an_erase_reaches_a_line_by_its_first_end_and_less_than_100_elmos() {
+        let s = Packets::default()
+            .new_player(3, 0, 1, "Carol")
+            .keyframe(0)
+            .map_line(3, [5000, 5000, 1000, 1000], 0)
+            .map_point(3, 1100, 1000, 0, "")
+            .map_point(3, 1099, 1000, 0, "")
+            .map_erase(3, 1000, 1000);
+        let c = chat_of("draw_reach.sdf", fixture_with_stream(s.bytes()));
+        let until: Vec<_> = c.drawings.iter().map(|d| d.until).collect();
+        assert_eq!(until, [None, None, Some(0)]);
+    }
+
+    /// A spectator's erase takes off only spectators' drawings, and a player who
+    /// resigned draws and erases as a spectator from then on.
+    #[test]
+    fn an_erase_takes_off_only_drawings_by_the_same_kind_of_player() {
+        let s = Packets::default()
+            .new_player(3, 0, 1, "Carol")
+            .new_player(4, 1, 0, "Watcher")
+            .keyframe(0)
+            .map_point(3, 100, 100, 0, "player")
+            .map_point(4, 100, 100, 0, "spectator")
+            .map_erase(4, 100, 100)
+            .team(3, 2, 0, 0)
+            .map_point(3, 100, 100, 0, "resigned")
+            .map_erase(3, 100, 100);
+        let c = chat_of("draw_kind.sdf", fixture_with_stream(s.bytes()));
+        assert_eq!(
+            drawn(&c),
+            [
+                (0, 3, Some(1), None),
+                (0, 4, None, Some(0)),
+                (0, 3, None, Some(0)),
+            ]
+        );
+    }
+
+    #[test]
+    fn drawings_serialise_with_a_kind_and_no_erase_rows() {
+        let s = Packets::default()
+            .new_player(3, 0, 1, "Carol")
+            .keyframe(0)
+            .map_point(3, 10, 20, 1, "<b>here</b>")
+            .map_line(3, [1, 2, 3, 4], 0)
+            .map_erase(3, 5000, 5000);
+        let c = chat_of("draw_json.sdf", fixture_with_stream(s.bytes()));
+        let js = serde_json::to_value(&c).unwrap();
+        assert_eq!(
+            js["drawings"],
+            serde_json::json!([
+                {"frame": 0, "player": 3, "playerName": "Carol", "team": 1,
+                 "kind": "point", "x": 10, "z": 20, "label": "<b>here</b>"},
+                {"frame": 0, "player": 3, "playerName": "Carol", "team": 1,
+                 "kind": "line", "x1": 1, "z1": 2, "x2": 3, "z2": 4},
+            ])
+        );
+        assert!(
+            c.messages.is_empty()
+                && c.events
+                    .iter()
+                    .all(|e| matches!(e.kind, TimelineEventKind::Joined { .. }))
+        );
     }
 
     /// `demo_chat` takes a replay path and nothing else, so it cannot look for

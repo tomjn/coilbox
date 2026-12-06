@@ -222,6 +222,45 @@ pub struct DemoChat {
     /// The awards the game recorded in the replay, from the same walk. Empty
     /// for a game that records none and for a match that never ended.
     pub awards: Vec<RecordedAward>,
+    /// The points and lines players drew on the map, from the same walk, in
+    /// the order they were drawn. An erase is not listed: it sets `until` on
+    /// the drawings it took off.
+    pub drawings: Vec<ReplayDrawing>,
+}
+
+/// A point or line a player drew on the map, and when it was on the map.
+///
+/// Every drawing is kept, including those sent only to the drawer's allies,
+/// since anyone watching the replay could see them.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplayDrawing {
+    /// The simulation frame it was drawn in. 30 frames are one second.
+    pub frame: i32,
+    /// The player who drew it, by `[playerN]` number.
+    pub player: u8,
+    /// That player's name, as it stood when they drew it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub player_name: Option<String>,
+    /// The engine team the player controlled, or none for a spectator.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub team: Option<u8>,
+    /// The first frame it is no longer on the map, because an erase took it
+    /// off. Absent when nothing did.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub until: Option<i32>,
+    #[serde(flatten)]
+    pub shape: DrawnShape,
+}
+
+/// What a [`ReplayDrawing`] is, in world elmos.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum DrawnShape {
+    /// A marker, with a label that is empty when the player typed none.
+    Point { x: u32, z: u32, label: String },
+    /// A line from (`x1`, `z1`) to (`x2`, `z2`).
+    Line { x1: u32, z1: u32, x2: u32, z2: u32 },
 }
 
 /// Something that happened to the match or its players, worth a mark on the

@@ -24,6 +24,7 @@ export interface KillsLane {
  * Chat lines, and players joining, pausing, resigning, giving everything away,
  * leaving and a team dying, come from the replay file through `useReplayChat`.
  * Each chat line carries who it was sent to, which the dock draws as a colour.
+ * Each point a player drew on the map is a chat mark too.
  * Kills are the analysis's `unit_destroyed` events, read through
  * `useEventRead`, as the map's deaths layer reads them. A replay with no
  * readable analysis has no kills, and `kills` says why. A replay whose file has
@@ -53,6 +54,19 @@ export function useReplayTimelineMarks(
         team: line.system ? undefined : teamOf.get(line.player),
       });
     }
+    // Points only: a player draws a line as hundreds of short ones, which
+    // would bury the chat, and an erase is not a drawing.
+    for (const d of chat.drawings) {
+      if (d.kind !== "point") continue;
+      const words = [d.playerName, d.label].filter(Boolean).join(": ");
+      out.push({
+        lane: "chat",
+        frame: d.frame,
+        text: words || undefined,
+        kind: "point",
+        team: d.team,
+      });
+    }
     for (const event of chat.events) {
       // An action this app does not name has nothing to say.
       if (event.type === "other") continue;
@@ -68,7 +82,7 @@ export function useReplayTimelineMarks(
       }
     }
     return out;
-  }, [chat.messages, chat.events, deaths.events, players]);
+  }, [chat.messages, chat.drawings, chat.events, deaths.events, players]);
 
   const kills: KillsLane =
     state.kind !== "ready"

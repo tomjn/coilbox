@@ -930,6 +930,22 @@ export type TimelineEvent = {
   playerName?: string;
 } & TimelineEventKind;
 
+/** A point or line a player drew on the map, in world elmos (#5635). */
+export type ReplayDrawing = {
+  /** The frame it was drawn in. */
+  frame: number;
+  player: number;
+  /** That player's name as it stood when they drew it, when known. */
+  playerName?: string;
+  /** The engine team the player controlled. Absent for a spectator. */
+  team?: number;
+  /** The first frame an erase had taken it off. Absent when none did. */
+  until?: number;
+} & (
+  | { kind: "point"; x: number; z: number; label: string }
+  | { kind: "line"; x1: number; z1: number; x2: number; z2: number }
+);
+
 /**
  * Extract a replay's chat log (its `NETMSG_CHAT`/`SYSTEMMSG` lines) and its
  * timeline events (resignations, departures, pauses, late joiners, team
@@ -945,6 +961,8 @@ export const contentDemoChat = defineCommand<
     events: TimelineEvent[];
     /** The awards the game recorded in the replay. Empty for most games. */
     awards: Award[];
+    /** What players drew on the map, in the order they drew it. */
+    drawings: ReplayDrawing[];
   }
 >("coilbox-content", "content_demo_chat");
 

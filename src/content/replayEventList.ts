@@ -1,6 +1,7 @@
 /**
- * The events and chat list on the replay page (#5320): chat lines, player
- * events and the analysis's logged events as one list in time order.
+ * The events and chat list on the replay page (#5320): chat lines, labelled
+ * points drawn on the map, player events and the analysis's logged events as
+ * one list in time order.
  *
  * Kept free of React so the merge, the filters and the marked row can be tested
  * without a screen.
@@ -11,6 +12,7 @@ import { formatDuration } from "@/lib/format";
 import type {
   ChatDest,
   ChatLine,
+  ReplayDrawing,
   ReplayPlayer,
   TimelineEvent,
 } from "./bindings";
@@ -45,6 +47,13 @@ export type EventRow =
       team: number | undefined;
     }
   | {
+      source: "point";
+      frame: number;
+      drawing: ReplayDrawing & { kind: "point" };
+      /** The engine team of whoever drew it, when a seated player did. */
+      team: number | undefined;
+    }
+  | {
       source: "player";
       frame: number;
       event: TimelineEvent;
@@ -61,7 +70,7 @@ export type RowGroup = "chat" | "players" | "kills" | "other";
 export type RowFilter = "highlights" | "all" | "chat" | "kills" | "players";
 
 export function rowGroup(row: EventRow): RowGroup {
-  if (row.source === "chat") return "chat";
+  if (row.source === "chat" || row.source === "point") return "chat";
   if (row.source === "player") return "players";
   return row.event.kind === KILL_KIND ? "kills" : "other";
 }
@@ -85,8 +94,9 @@ export function playerTeams(
 
 const RANK: Record<EventRow["source"], number> = {
   chat: 0,
-  player: 1,
-  log: 2,
+  point: 1,
+  player: 2,
+  log: 3,
 };
 
 /** A logged event's frame, or negative infinity for one that has none. */
@@ -97,8 +107,10 @@ function logFrame(event: LogEvent): number {
 }
 
 /**
- * The three sources as one list in time order. Events in one frame keep their
- * source's own order, with chat first, then players, then the log. A player
+ * The sources as one list in time order. Events in one frame keep their
+ * source's own order, with chat first, then labelled points drawn on the map
+ * (#5635), then players, then the log. A point with no label says nothing and
+ * is left out. A player
  * action this app does not name has nothing to say and is left out, as it is
  * from the timeline dock.
  */
@@ -107,6 +119,7 @@ export function mergeRows(
   playerEvents: readonly TimelineEvent[],
   logged: readonly LogEvent[],
   teamOf: ReadonlyMap<number, number>,
+  drawings: readonly ReplayDrawing[] = [],
 ): EventRow[] {
   const rows: EventRow[] = [];
   for (const line of chat) {
@@ -115,6 +128,15 @@ export function mergeRows(
       frame: line.frame,
       line,
       team: line.system ? undefined : teamOf.get(line.player),
+    });
+  }
+  for (const drawing of drawings) {
+    if (drawing.kind !== "point" || !drawing.label) continue;
+    rows.push({
+      source: "point",
+      frame: drawing.frame,
+      drawing,
+      team: drawing.team,
     });
   }
   for (const event of playerEvents) {
@@ -241,7 +263,7 @@ export function rowTime(
 export function rowKindLabel(row: EventRow): string {
   switch (rowGroup(row)) {
     case "chat":
-      return t`Chat`;
+      return row.source === "point" ? t`Map point` : t`Chat`;
     case "players":
       return t`Player`;
     case "kills":
@@ -345,6 +367,11 @@ export function describeRow(
   switch (row.source) {
     case "chat":
       return describeChat(row.line, context.names);
+    case "point": {
+      const { label, player, playerName } = row.drawing;
+      const sender = playerName ?? t`Player ${player}`;
+      return `${sender}: ${label}`;
+    }
     case "player":
       return describeEvent(row.event);
     case "log":

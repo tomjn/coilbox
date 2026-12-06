@@ -1,4 +1,4 @@
-import type { ReplayTrackTeam } from "../bindings";
+import type { ReplayDrawing, ReplayTrackTeam } from "../bindings";
 import {
   type BarCounts,
   barsDepth,
@@ -7,6 +7,7 @@ import {
   paintBars,
 } from "./bars";
 import { type CircleCounts, paintCircles, type UnitCircles } from "./circles";
+import { paintDrawings } from "./drawings";
 import type { UnitIcons } from "./icons";
 import { paintRings, type RangeRings } from "./rings";
 import type { MapScene } from "./scene";
@@ -248,7 +249,8 @@ export function buildAlpha(build: number): number {
  * `rings` are the chosen
  * unit's range rings (#5642), drawn over the rest, or null for none.
  * `circles` turns on the shield and decloak circles of `circles.ts` (#5651),
- * drawn under the units, or null for none.
+ * drawn under the units, or null for none. `drawings` are what players drew
+ * on the map (#5635), drawn last over everything, or null for none.
  */
 export function paintScene(
   ctx: PaintContext,
@@ -261,6 +263,7 @@ export function paintScene(
   bars = false,
   rings: RangeRings | null = null,
   circles: UnitCircles | null = null,
+  drawings: readonly ReplayDrawing[] | null = null,
 ): PaintCounts {
   const { scale, pixelRatio: u, originX, originZ } = view;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -321,6 +324,7 @@ export function paintScene(
     ctx.stroke();
     ring = { x, y, radius: reach };
   }
+  paintDrawings(ctx, drawings, scene.frame, view, teams);
 
   return {
     units: scene.units,

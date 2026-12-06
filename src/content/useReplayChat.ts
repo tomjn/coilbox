@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { type ChatLine, contentDemoChat, type TimelineEvent } from "./bindings";
+import {
+  type ChatLine,
+  contentDemoChat,
+  type ReplayDrawing,
+  type TimelineEvent,
+} from "./bindings";
 import type { Award } from "./matchStatsAwards";
 
 interface ChatRead {
@@ -7,6 +12,7 @@ interface ChatRead {
   incomplete: boolean;
   events: TimelineEvent[];
   awards: Award[];
+  drawings: ReplayDrawing[];
 }
 
 /**
@@ -18,6 +24,7 @@ const inFlight = new Map<string, Promise<ChatRead>>();
 
 const NO_EVENTS: TimelineEvent[] = [];
 const NO_AWARDS: Award[] = [];
+const NO_DRAWINGS: ReplayDrawing[] = [];
 
 function readChat(replayPath: string): Promise<ChatRead> {
   let held = inFlight.get(replayPath);
@@ -31,7 +38,8 @@ function readChat(replayPath: string): Promise<ChatRead> {
 }
 
 /**
- * A replay's chat and system lines, its timeline events and its recorded awards,
+ * A replay's chat and system lines, its timeline events, its recorded awards
+ * and what its players drew on the map,
  * read once when the replay is shown. All come from the one command, so one walk
  * of the stream serves them. The
  * result is keyed on the path it was read for, so another replay shows nothing
@@ -69,5 +77,6 @@ export function useReplayChat(replayPath: string) {
     incomplete: current?.data?.incomplete ?? false,
     events: current?.data?.events ?? NO_EVENTS,
     awards: current?.data?.awards ?? NO_AWARDS,
+    drawings: current?.data?.drawings ?? NO_DRAWINGS,
   };
 }
