@@ -957,8 +957,37 @@ if gadgetHandler:IsSyncedCode() then
 		end
 	end
 
-	function gadget:UnitDamaged(unitID, unitDefID, unitTeam, damage, paralyzer, weaponDefID, projectileID,
-		attackerID, attackerDefID, attackerTeam)
+	-- The engine passes the projectile and then the attacker's id, type and
+	-- team. A game's gadget handler can pass them on in another order. Zero-K's
+	-- puts the attacker first and the projectile last, and Evolution RTS and The
+	-- Cursed leave the projectile out. So the logger looks at which of the two
+	-- places holds a living unit of the type and team that follow it, and keeps
+	-- the answer for the rest of the match. Until a hit settles it, a hit with
+	-- no attacker in the engine's place has none at all, which is true in both
+	-- orders, and any other is read in the engine's order.
+	local GetUnitDefID = Spring.GetUnitDefID
+	local GetUnitTeam = Spring.GetUnitTeam
+	local attackerFirst
+
+	local function isAttacker(id, defID, team)
+		return id ~= nil and defID ~= nil and GetUnitDefID(id) == defID and GetUnitTeam(id) == team
+	end
+
+	function gadget:UnitDamaged(unitID, unitDefID, unitTeam, damage, paralyzer, weaponDefID, seventh, eighth, ninth,
+		tenth)
+		local attackerID, attackerDefID, attackerTeam = eighth, ninth, tenth
+		if attackerFirst == nil then
+			local engineOrder = isAttacker(eighth, ninth, tenth)
+			local shifted = isAttacker(seventh, eighth, ninth)
+			if engineOrder ~= shifted then
+				attackerFirst = shifted
+			elseif eighth == nil then
+				attackerID, attackerDefID, attackerTeam = nil, nil, nil
+			end
+		end
+		if attackerFirst then
+			attackerID, attackerDefID, attackerTeam = seventh, eighth, ninth
+		end
 		if paralyzer or not (damage > 0) then
 			return
 		end

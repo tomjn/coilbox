@@ -155,6 +155,14 @@ function M.newEngine(options)
 		end,
 		-- health and maxHealth, in the engine's order. A unit no test has hit
 		-- has all of its health.
+		GetUnitDefID = function(unitID)
+			local unit = engine.units[unitID]
+			return unit and unit.defID
+		end,
+		GetUnitTeam = function(unitID)
+			local unit = engine.units[unitID]
+			return unit and unit.team
+		end,
 		GetUnitBuildFacing = function(unitID)
 			local unit = engine.units[unitID]
 			return unit and (unit.facing or 0)
@@ -402,15 +410,24 @@ function M.newEngine(options)
 	--- Hit a unit, the way the engine does: the damage comes off its health
 	-- first, and UnitDamaged is called after. `attackerID` is nothing for
 	-- damage nothing dealt, such as water. `paralyzer` is paralysis and takes
-	-- no health.
+	-- no health. `options.attackerFirst` passes the attacker before the
+	-- projectile, as Zero-K's gadget handler does, and the projectile is
+	-- `options.projectileID` or -1.
 	function engine.damage(unitID, damage, attackerID, paralyzer)
 		local unit = engine.units[unitID]
 		local attacker = attackerID and engine.units[attackerID]
 		if not paralyzer then
 			unit.health = (unit.health or 100) - damage
 		end
-		engine.synced:UnitDamaged(unitID, unit.defID, unit.team, damage, paralyzer or false, 7, -1,
-			attackerID, attacker and attacker.defID, attacker and attacker.team)
+		local projectileID = options.projectileID or -1
+		local attackerDefID, attackerTeam = attacker and attacker.defID, attacker and attacker.team
+		if options.attackerFirst then
+			engine.synced:UnitDamaged(unitID, unit.defID, unit.team, damage, paralyzer or false, 7,
+				attackerID, attackerDefID, attackerTeam, projectileID)
+		else
+			engine.synced:UnitDamaged(unitID, unit.defID, unit.team, damage, paralyzer or false, 7, projectileID,
+				attackerID, attackerDefID, attackerTeam)
+		end
 	end
 
 	--- Simulate every frame up to and including `frame`. GameFramePost is the

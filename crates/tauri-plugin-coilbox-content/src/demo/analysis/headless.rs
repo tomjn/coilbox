@@ -785,6 +785,79 @@ const ZERO_K_VERSION: &str = "Zero-K v1.14.10.3";
 /// fixture puts a unit in.
 const ZERO_K_UNIT_PARAMS: [&str; 4] = ["slowState", "on_fire", "disarmed", "cloak_shield"];
 
+/// Checks that the damage in a log of the Zero-K fixture is put down to the
+/// units that dealt it, whose ids, types and teams are in their `unit_created`
+/// lines (issue #5700). Zero-K's gadget handler passes `UnitDamaged` the
+/// attacker before the projectile, and a logger that read the engine's order
+/// credited unit ids that were types and teams that were projectiles.
+fn zero_k_damage_is_the_attackers(log: &coilbox_replay::analysis::log::EventLog) {
+    use coilbox_replay::analysis::log::LogLine;
+    let mut created = BTreeMap::new();
+    let mut names = BTreeMap::new();
+    for line in &log.lines {
+        match line {
+            LogLine::UnitCreated(unit) => {
+                created.insert(unit.unit, (unit.def, unit.team));
+            }
+            LogLine::UnitDef(def) => {
+                names.insert(def.id as i32, def.def.name.clone());
+            }
+            _ => {}
+        }
+    }
+    let attacker_types = ["jumpskirm", "jumpraid", "shieldarty"];
+    let is_attacker_type = |def: i32| {
+        names
+            .get(&def)
+            .is_some_and(|name| attacker_types.contains(&name.as_str()))
+    };
+
+    let mut dealers = 0;
+    for line in &log.lines {
+        let LogLine::UnitDamage(line) = line else {
+            continue;
+        };
+        if line.dealt.is_none() {
+            continue;
+        }
+        dealers += 1;
+        assert_eq!(
+            created.get(&line.unit),
+            Some(&(line.def, line.team)),
+            "a unit that dealt damage has the id, type and team it was created with: {line:?}"
+        );
+        assert!(
+            line.team == 0 && is_attacker_type(line.def),
+            "only the fixture's attackers dealt damage: {line:?}"
+        );
+    }
+    assert!(dealers > 1, "{dealers} units are credited with damage");
+
+    let pairs: Vec<_> = log
+        .lines
+        .iter()
+        .filter_map(|line| match line {
+            LogLine::UnitTypeDamage(line) => Some(line.entries().collect::<Vec<_>>()),
+            _ => None,
+        })
+        .flatten()
+        .collect();
+    assert!(!pairs.is_empty(), "the log has unit type pairs");
+    for pair in &pairs {
+        assert!(
+            pair.team == 0
+                && is_attacker_type(pair.def)
+                && pair.target_team == 1
+                && names.get(&pair.target_def).map(String::as_str) == Some("tankassault"),
+            "each pair is an attacker's type and team against a Minotaur: {pair:?}"
+        );
+    }
+    eprintln!(
+        "{dealers} units credited with damage, {} unit type pairs",
+        pairs.len()
+    );
+}
+
 /// Records a scripted Zero-K fight with the Zero-K adapter, and again with the
 /// adapter's `unitParams` taken out, and checks the unit rules parameters in
 /// the track against what the engine held (issue #5694). Prints each run's
@@ -801,7 +874,9 @@ const ZERO_K_UNIT_PARAMS: [&str; 4] = ["slowState", "on_fire", "disarmed", "cloa
 ///    1800. The engine records a replay.
 /// 2. Plays the replay under the analysis game with the recorder twice, with
 ///    and without the adapter's `unitParams`.
-/// 3. Checks that the track holds each parameter out of 0 and back to 0, at
+/// 3. Checks that the damage in the event log is put down to the attackers,
+///    and that a match stats file is made from the log and the track.
+/// 4. Checks that the track holds each parameter out of 0 and back to 0, at
 ///    frames the engine's own report agrees with.
 ///
 /// `COILBOX_ZK_GAME` names another rapid package under `packages/`, and
@@ -947,15 +1022,15 @@ fn the_zero_k_adapter_records_its_fixture_match_s_unit_states() {
                 std::fs::File::open(&track).unwrap(),
             ))
             .unwrap();
-            // Printed rather than checked: the stats file is not what this
+            zero_k_damage_is_the_attackers(&log);
+            // The economy is printed rather than checked: it is not what this
             // test is for.
-            match coilbox_match_stats::compute_from_track(&log, 0, &mut reader) {
-                Ok(stats) => eprintln!(
-                    "economy in the stats file: {}",
-                    serde_json::to_string(&stats.economy).unwrap()
-                ),
-                Err(e) => eprintln!("no stats file: {e:?}"),
-            }
+            let stats = coilbox_match_stats::compute_from_track(&log, 0, &mut reader)
+                .expect("a stats file is made for the match");
+            eprintln!(
+                "economy in the stats file: {}",
+                serde_json::to_string(&stats.economy).unwrap()
+            );
         }
         tracks.push(track);
     }
