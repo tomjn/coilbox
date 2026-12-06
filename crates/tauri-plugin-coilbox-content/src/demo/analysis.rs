@@ -8,6 +8,8 @@
 
 pub use coilbox_replay::analysis::*;
 
+#[cfg(all(test, unix))]
+mod headless;
 pub mod queue;
 pub mod store;
 
@@ -332,13 +334,46 @@ end
             );
             return;
         };
-        let substitute = var("COILBOX_ANALYSIS_LOGGER")
-            .map(|path| std::fs::read_to_string(path).expect("the substitute gadget"));
-        let perturbed = substitute
-            .as_ref()
-            .filter(|_| var("COILBOX_ANALYSIS_LOGGER_READS").is_none());
-        let record = var("COILBOX_ANALYSIS_RECORD").map(PathBuf::from);
-        let replay = PathBuf::from(replay);
+        reproduce(&Reproduce {
+            replay: Path::new(&replay),
+            engine_dir: Path::new(&engine_dir),
+            data_dirs: &data_dirs,
+            timeout: Duration::from_secs(timeout.parse().expect("seconds")),
+            substitute: var("COILBOX_ANALYSIS_LOGGER")
+                .map(|path| std::fs::read_to_string(path).expect("the substitute gadget")),
+            substitute_reads: var("COILBOX_ANALYSIS_LOGGER_READS").is_some(),
+            record: var("COILBOX_ANALYSIS_RECORD").map(PathBuf::from),
+            keep: var("COILBOX_ANALYSIS_KEEP").map(PathBuf::from),
+        });
+    }
+
+    /// What [`reproduce`] runs.
+    pub(super) struct Reproduce<'a> {
+        pub replay: &'a Path,
+        pub engine_dir: &'a Path,
+        /// Separated the way `SPRING_DATADIR` is.
+        pub data_dirs: &'a str,
+        pub timeout: Duration,
+        pub substitute: Option<String>,
+        pub substitute_reads: bool,
+        pub record: Option<PathBuf>,
+        pub keep: Option<PathBuf>,
+    }
+
+    /// The body of [`a_real_replay_reproduces_under_the_analysis_game`], for
+    /// the tests that play their own match first. Gives the run.
+    pub(super) fn reproduce(asked: &Reproduce) -> AnalysisRun {
+        let Reproduce {
+            replay,
+            engine_dir,
+            data_dirs,
+            timeout,
+            ..
+        } = *asked;
+        let substitute = asked.substitute.clone();
+        let perturbed = substitute.as_ref().filter(|_| !asked.substitute_reads);
+        let record = asked.record.clone();
+        let replay = replay.to_path_buf();
         let before = hash_of(&replay);
         let scratch = tempfile::tempdir().unwrap();
         // An engine left to find its own configuration rewrites this file in
@@ -356,7 +391,7 @@ end
         let run = analyse_with(
             &AnalysisRequest {
                 replay: replay.clone(),
-                engine_dir: PathBuf::from(engine_dir),
+                engine_dir: engine_dir.to_path_buf(),
                 data_dirs: data_dirs
                     .split(coilbox_proc::DATADIR_SEP)
                     .map(PathBuf::from)
@@ -364,7 +399,7 @@ end
                 game: None,
                 game_short_name: None,
                 scratch_root: scratch.path().to_path_buf(),
-                timeout: Duration::from_secs(timeout.parse().expect("seconds")),
+                timeout,
                 record: record.clone(),
             },
             &RunControl::default(),
@@ -427,7 +462,7 @@ end
                     + counts.game_over
                     + counts.unknown
             );
-            if let Some(keep) = var("COILBOX_ANALYSIS_KEEP").map(PathBuf::from) {
+            if let Some(keep) = asked.keep.clone() {
                 let events = run.events.as_deref().expect("events");
                 std::fs::create_dir_all(&keep).unwrap();
                 let lines: String = events.iter().map(|line| format!("{line}\n")).collect();
@@ -442,6 +477,7 @@ end
                 );
             }
         }
+        run
     }
 
     /// The unit type the check reads from the track: its name, then metal
@@ -455,9 +491,9 @@ end
     /// cost and longest range, and that the match stats file made from the
     /// track's unit types is the one made from the log's `unit_def` lines.
     ///
-    /// The engine check the recorder's issues run, since an agent cannot start
-    /// `scripts/rewind-headless.sh`. Reads what to run from the environment and
-    /// does nothing without it:
+    /// Checks the same on any replay, where
+    /// `the_rewind_recorder_records_its_fixture_match` checks a scripted one.
+    /// Reads what to run from the environment and does nothing without it:
     ///
     /// - `COILBOX_UNIT_TYPES_REPLAY`: a replay of Splinter Faction 0.2.01 in
     ///   which a unit of [`KNOWN_UNIT_TYPE`] is made. Work on a copy.

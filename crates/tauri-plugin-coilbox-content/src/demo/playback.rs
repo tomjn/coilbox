@@ -1869,6 +1869,8 @@ end
         replay: PathBuf,
         tracks: PathBuf,
         stand_in: Option<String>,
+        /// A path to copy the engine's output to, for a person to read.
+        log_copy: Option<PathBuf>,
     }
 
     impl Prepared {
@@ -1901,41 +1903,73 @@ end
         std::env::var(name).ok().filter(|v| !v.is_empty())
     }
 
-    /// Records the replay named by the environment into a track, the way the
-    /// queue does, and prepares its playback. `None` when the variables are not
-    /// set, which is every run but one made on purpose. With `in_the_middle`
-    /// the launch asks for the track's middle frame, paused, through
-    /// [`Opening`], the way the replay page's button does (issue #3809).
+    /// The replay a playback test records and plays, and how.
+    struct Source {
+        replay: PathBuf,
+        engine_dir: PathBuf,
+        data_dirs: Vec<PathBuf>,
+        /// Another installed game for the playback to depend on.
+        stand_in: Option<String>,
+        /// How long to wait for the log lines.
+        wait: std::time::Duration,
+        /// A path to copy the engine's output to.
+        log_copy: Option<PathBuf>,
+    }
+
+    impl Source {
+        /// The replay named by the environment. `None` when the variables are
+        /// not set, which is every run but one made on purpose.
+        fn from_env() -> Option<Source> {
+            let (Some(replay), Some(engine_dir), Some(data_dirs)) = (
+                var("COILBOX_ANALYSIS_REPLAY"),
+                var("COILBOX_ANALYSIS_ENGINE_DIR"),
+                var("COILBOX_ANALYSIS_DATA_DIRS"),
+            ) else {
+                eprintln!(
+                    "did nothing: set COILBOX_ANALYSIS_REPLAY, COILBOX_ANALYSIS_ENGINE_DIR and \
+                     COILBOX_ANALYSIS_DATA_DIRS to run it"
+                );
+                return None;
+            };
+            Some(Source {
+                replay: PathBuf::from(replay),
+                engine_dir: PathBuf::from(engine_dir),
+                data_dirs: data_dirs
+                    .split(coilbox_proc::DATADIR_SEP)
+                    .map(PathBuf::from)
+                    .collect(),
+                stand_in: var("COILBOX_PLAYBACK_GAME"),
+                wait: std::time::Duration::from_secs(
+                    var("COILBOX_PLAYBACK_SECONDS")
+                        .and_then(|v| v.parse().ok())
+                        .unwrap_or(120),
+                ),
+                log_copy: var("COILBOX_PLAYBACK_LOG").map(PathBuf::from),
+            })
+        }
+    }
+
+    /// [`prepared_from`] the replay named by the environment, or `None`.
     fn prepared(in_the_middle: bool) -> Option<Prepared> {
+        Source::from_env().map(|source| prepared_from(&source, in_the_middle))
+    }
+
+    /// Records a replay into a track, the way the queue does, and prepares its
+    /// playback. With `in_the_middle` the launch asks for the track's middle
+    /// frame, paused, through [`Opening`], the way the replay page's button
+    /// does (issue #3809).
+    fn prepared_from(source: &Source, in_the_middle: bool) -> Prepared {
         use super::super::analysis::launch::RunControl;
         use super::super::analysis::{
             analyse_replay, run_timeout, AnalysisRequest, AnalysisStatus,
         };
         use coilbox_track_thin::{thin_dump_cancellable, ThinOptions};
 
-        let (Some(replay), Some(engine_dir), Some(data_dirs)) = (
-            var("COILBOX_ANALYSIS_REPLAY"),
-            var("COILBOX_ANALYSIS_ENGINE_DIR"),
-            var("COILBOX_ANALYSIS_DATA_DIRS"),
-        ) else {
-            eprintln!(
-                "did nothing: set COILBOX_ANALYSIS_REPLAY, COILBOX_ANALYSIS_ENGINE_DIR and \
-                 COILBOX_ANALYSIS_DATA_DIRS to run it"
-            );
-            return None;
-        };
-        let replay = PathBuf::from(replay);
-        let engine_dir = PathBuf::from(engine_dir);
-        let data_dirs: Vec<PathBuf> = data_dirs
-            .split(coilbox_proc::DATADIR_SEP)
-            .map(PathBuf::from)
-            .collect();
-        let stand_in = var("COILBOX_PLAYBACK_GAME");
-        let wait = std::time::Duration::from_secs(
-            var("COILBOX_PLAYBACK_SECONDS")
-                .and_then(|v| v.parse().ok())
-                .unwrap_or(120),
-        );
+        let replay = source.replay.clone();
+        let engine_dir = source.engine_dir.clone();
+        let data_dirs = source.data_dirs.clone();
+        let stand_in = source.stand_in.clone();
+        let wait = source.wait;
         let dir = tempfile::tempdir().unwrap();
 
         // 1. Record the replay into a track, the way the queue does.
@@ -2026,7 +2060,7 @@ end
         )
         .expect("the playback is prepared");
         let game_dir = content.join("games").join(FOLDER);
-        Some(Prepared {
+        Prepared {
             dir,
             engine_dir,
             data_dirs,
@@ -2037,7 +2071,8 @@ end
             replay,
             tracks,
             stand_in,
-        })
+            log_copy: source.log_copy.clone(),
+        }
     }
 
     /// The engine's log as text. A game can log bytes that are not UTF-8, as
@@ -2104,7 +2139,7 @@ end
         .expect("the engine launches");
         let output = read_logs(&log, &write_dir);
         // For a person to read afterwards, since the folder is removed.
-        if let Some(keep) = var("COILBOX_PLAYBACK_LOG") {
+        if let Some(keep) = &prepared.log_copy {
             let _ = std::fs::write(keep, &output);
         }
         // The game and its script, for a person to open in an engine with a
@@ -2139,9 +2174,14 @@ end
     #[test]
     #[ignore = "needs an engine, a game, a map and a replay recorded with them"]
     fn a_real_replay_is_played_back_in_the_engine() {
-        let Some(prepared) = prepared(false) else {
-            return;
-        };
+        if let Some(source) = Source::from_env() {
+            played_back(&source);
+        }
+    }
+
+    /// The body of [`a_real_replay_is_played_back_in_the_engine`].
+    fn played_back(source: &Source) {
+        let prepared = prepared_from(source, false);
         std::fs::write(prepared.game_dir.join("luarules/gadgets/probe.lua"), PROBE).unwrap();
 
         let (timed_out, output, written) = launch(&prepared, &|text| {
@@ -2317,6 +2357,112 @@ end
         head
     }
 
+    /// The rewind player against a real engine, on a scripted match it plays
+    /// itself (issue #5673). It was `scripts/rewind-playback-headless.sh`,
+    /// which now runs this.
+    ///
+    /// 1. Plays the fixture in `lua/rewind-player/tests/headless/`, on top of
+    ///    Splinter Faction, in which a building is built, a unit dies and
+    ///    leaves a wreck, the wreck goes and the ground changes. The engine
+    ///    records a replay.
+    /// 2. Records that replay into a track and plays it back, seeking about,
+    ///    as [`a_real_track_is_played_at_any_time`] does.
+    /// 3. Does it again with every chunk of the track moved past 16,777,216
+    ///    bytes, which is how a long track is read (issue #3971).
+    /// 4. Checks the playback game and its start script, as
+    ///    [`a_real_replay_is_played_back_in_the_engine`] does.
+    /// 5. Presses the timeline widget's keys and its bar, as
+    ///    [`the_timeline_drives_the_player_in_the_engine`] does.
+    /// 6. Switches things off with an adapter, as
+    ///    [`an_adapter_switches_things_off_in_the_engine`] does.
+    ///
+    /// `COILBOX_REWIND_GAME` names a Splinter Faction archive under `games/`,
+    /// by default the newest `SplinterFaction_<version>.sdz`, and
+    /// `COILBOX_REWIND_MAP` the map's, by default `Tumult.sd7`. The engine is
+    /// headless and draws nothing, so this shows what the engine holds and not
+    /// what a person would see.
+    #[test]
+    #[ignore = "needs spring-headless, Splinter Faction, the map Tumult, luajit and a built unitsync worker"]
+    fn the_rewind_player_plays_its_fixture_match() {
+        use super::super::fixture_match::{self, root, FixtureGame, Setup};
+        let setup = Setup::find();
+        let game = var("COILBOX_REWIND_GAME").unwrap_or_else(|| setup.newest_splinter_faction());
+        let map = var("COILBOX_REWIND_MAP").unwrap_or_else(|| "Tumult.sd7".into());
+        let played = fixture_match::play(
+            &setup,
+            &game,
+            &map,
+            &FixtureGame {
+                folder: "coilbox-rewind-fixture.sdd",
+                // The scratch game's modinfo is the recorder fixture's.
+                modinfo: &root().join("lua/rewind-recorder/tests/headless/modinfo.lua"),
+                modinfo_words: &[],
+                gadgets: &[(
+                    root().join("lua/rewind-player/tests/headless/fixture_match.lua"),
+                    "coilbox_rewind_playback_fixture_match.lua".into(),
+                )],
+                script_words: &[],
+                known: None,
+            },
+        );
+        // The fixture gadget says what it did. A run in which the engine
+        // started and the gadget did not load has none of these lines.
+        for said in [
+            "PLAYBACK_FIXTURE created ",
+            "PLAYBACK_FIXTURE building ",
+            "PLAYBACK_FIXTURE wrecks removed ",
+            "PLAYBACK_FIXTURE done ",
+        ] {
+            assert_eq!(
+                played.said(said),
+                1,
+                "the fixture match did not say '{said}':\n{}",
+                played.log
+            );
+        }
+        for line in played
+            .log
+            .lines()
+            .filter(|l| l.contains("PLAYBACK_FIXTURE "))
+        {
+            eprintln!("  {line}");
+        }
+        let source = Source {
+            replay: played.replay.clone(),
+            engine_dir: setup.engine_dir(),
+            data_dirs: vec![played.data.clone()],
+            // The replay is of the scratch game, whose fixture gadget would
+            // play over the track, so the playback depends on the base game.
+            stand_in: Some(played.base_name.clone()),
+            wait: std::time::Duration::from_secs(300),
+            log_copy: None,
+        };
+        fixture_match::steps(vec![
+            (
+                "playing the track back and seeking about",
+                Box::new(|| played_at_any_time(&source, None)),
+            ),
+            (
+                "the same with the track moved past 16,777,216 bytes",
+                // 300,000 blocks are 19,200,000 bytes, so every chunk is past
+                // 16,777,216.
+                Box::new(|| played_at_any_time(&source, Some(300_000))),
+            ),
+            (
+                "the playback game and its start script",
+                Box::new(|| played_back(&source)),
+            ),
+            (
+                "the timeline widget's keys and its bar",
+                Box::new(|| timeline_drives_the_player(&source)),
+            ),
+            (
+                "a game's adapter, switching off what it names",
+                Box::new(|| adapter_switches_things_off(&source)),
+            ),
+        ]);
+    }
+
     /// The player gadget against a real engine (issue #3794). A replay is
     /// recorded into a track and played back, and a driver gadget seeks the
     /// player about and reports what the engine has each time, measured
@@ -2326,8 +2472,8 @@ end
     /// the ground as the track has it, no dead team and no error from the
     /// player's Lua.
     ///
-    /// `scripts/rewind-playback-headless.sh` records a match that has all of
-    /// that in it and runs this on it. It reads the variables the test above
+    /// `the_rewind_player_plays_its_fixture_match` records a match that has
+    /// all of that in it and runs this on it. It reads the variables the test above
     /// does. `COILBOX_PLAYBACK_PAD_BLOCKS` moves every chunk of the track that
     /// many 64 byte blocks further into the file first, which is how a track
     /// longer than 16,777,216 bytes is played (issue #3971).
@@ -2336,9 +2482,17 @@ end
     #[test]
     #[ignore = "needs an engine, a game, a map and a replay recorded with them"]
     fn a_real_track_is_played_at_any_time() {
-        let Some(prepared) = prepared(true) else {
-            return;
-        };
+        if let Some(source) = Source::from_env() {
+            let blocks = var("COILBOX_PLAYBACK_PAD_BLOCKS")
+                .map(|blocks| blocks.parse().expect("a number of blocks"));
+            played_at_any_time(&source, blocks);
+        }
+    }
+
+    /// The body of [`a_real_track_is_played_at_any_time`], with every chunk
+    /// of the track moved `pad_blocks` blocks further into the file.
+    fn played_at_any_time(source: &Source, pad_blocks: Option<u32>) {
+        let prepared = prepared_from(source, true);
         std::fs::write(
             prepared
                 .game_dir
@@ -2349,8 +2503,8 @@ end
 
         let inside = prepared.game_dir.join(TRACK_PATH);
         let track = std::fs::read(&inside).unwrap();
-        if let Some(blocks) = var("COILBOX_PLAYBACK_PAD_BLOCKS") {
-            let moved = moved_along(&track, blocks.parse().expect("a number of blocks"));
+        if let Some(blocks) = pad_blocks {
+            let moved = moved_along(&track, blocks);
             // The file in the game is a link to the stored track, so it is
             // replaced and not written through.
             std::fs::remove_file(&inside).unwrap();
@@ -2568,14 +2722,19 @@ end
     ///    and the widget emptied, which says what the handlers do with an
     ///    empty file.
     ///
-    /// `scripts/rewind-playback-headless.sh` runs this, and it reads the
-    /// variables the tests above do.
+    /// `the_rewind_player_plays_its_fixture_match` runs its body, and it reads
+    /// the variables the tests above do.
     #[test]
     #[ignore = "needs an engine, a game, a map and a replay recorded with them"]
     fn an_adapter_switches_things_off_in_the_engine() {
-        let Some(prepared) = prepared(false) else {
-            return;
-        };
+        if let Some(source) = Source::from_env() {
+            adapter_switches_things_off(&source);
+        }
+    }
+
+    /// The body of [`an_adapter_switches_things_off_in_the_engine`].
+    fn adapter_switches_things_off(source: &Source) {
+        let prepared = prepared_from(source, false);
         let gadgets = ["game_end.lua>", "game_team_com_ends.lua>"];
         let kill = "the base game asked to kill team";
 
@@ -4061,17 +4220,22 @@ end
     /// every key and a press on the bar have to change what the player
     /// publishes, which is the message going the whole way round.
     ///
-    /// `scripts/rewind-playback-headless.sh` runs this, and it reads the
-    /// variables the tests above do.
+    /// `the_rewind_player_plays_its_fixture_match` runs its body, and it reads
+    /// the variables the tests above do.
     ///
     /// The engine is headless, so the widget draws nothing. A draw that does
     /// not raise is all this shows about how it looks.
     #[test]
     #[ignore = "needs an engine, a game, a map and a replay recorded with them"]
     fn the_timeline_drives_the_player_in_the_engine() {
-        let Some(prepared) = prepared(true) else {
-            return;
-        };
+        if let Some(source) = Source::from_env() {
+            timeline_drives_the_player(&source);
+        }
+    }
+
+    /// The body of [`the_timeline_drives_the_player_in_the_engine`].
+    fn timeline_drives_the_player(source: &Source) {
+        let prepared = prepared_from(source, true);
         std::fs::write(
             prepared
                 .game_dir
