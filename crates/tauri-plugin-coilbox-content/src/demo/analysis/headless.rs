@@ -1,0 +1,582 @@
+//! The rewind recorder's and the replay logger's checks in a real engine,
+//! each on a scripted match it plays itself (issue #5673). They were
+//! `scripts/rewind-headless.sh` and `scripts/replay-logger-headless.sh`, which
+//! now run these.
+//!
+//! Every claim is a count, so a run in which the engine never started or the
+//! Lua never loaded fails rather than passing on the absence of an error.
+//!
+//! Only one engine may run at a time on the owner's machine, so run these one
+//! at a time, with `-E 'test(<name>)'` and `--test-threads 1`.
+
+use super::super::fixture_match::{self, root, FixtureGame, Played, Setup};
+use super::queue::tests::recorded_through_the_queue;
+use super::real_engine::{reproduce, Reproduce};
+use super::*;
+use coilbox_track::{status_flag, TrackReader};
+use coilbox_track_thin::{thin_dump, ThinOptions};
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::Duration;
+
+fn var(name: &str) -> Option<String> {
+    std::env::var(name).ok().filter(|v| !v.is_empty())
+}
+
+/// Prints each claim as the scripts did, and panics if any is wrong. Each is a
+/// name, what the run gave and what it should have given.
+fn claims(claims: &[(&str, String, String)]) {
+    let mut wrong = 0;
+    for (what, actual, expected) in claims {
+        if actual == expected {
+            eprintln!("  ok {what}: {actual}");
+        } else {
+            eprintln!("  fail {what}: expected {expected}, got '{actual}'");
+            wrong += 1;
+        }
+    }
+    assert_eq!(wrong, 0, "{wrong} claims were wrong");
+}
+
+/// A claim from two things that print alike.
+fn claim(what: &str, actual: impl ToString, expected: impl ToString) -> (&str, String, String) {
+    (what, actual.to_string(), expected.to_string())
+}
+
+/// The analysis run of a played match, as the app makes it. It must
+/// reproduce the match. The scripts gave it 300 seconds.
+fn analyse(
+    played: &Played,
+    setup: &Setup,
+    record: Option<PathBuf>,
+    keep: Option<PathBuf>,
+) -> AnalysisRun {
+    reproduce(&Reproduce {
+        replay: &played.replay,
+        engine_dir: &setup.engine_dir(),
+        data_dirs: played.data.to_str().unwrap(),
+        timeout: Duration::from_secs(300),
+        substitute: None,
+        substitute_reads: false,
+        record,
+        keep,
+    })
+}
+
+// The values the recorder's test knows, and what they are for: the game and
+// map named here, played by the fixture in lua/rewind-recorder/tests/headless/.
+const KNOWN_GAME_ARCHIVE: &str = "SplinterFaction_0.2.08.sdz";
+const KNOWN_GAME_VERSION: &str = "SplinterFaction 0.2.08";
+const KNOWN_MAP_ARCHIVE: &str = "Tumult.sd7";
+const KNOWN_MAP_NAME: &str = "Tumult";
+/// The two units the fixture creates. Splinter Faction spawns no commander in
+/// the first 900 frames, while its players choose a faction.
+const KNOWN_UNITS: usize = 2;
+const KNOWN_UNITS_DESTROYED: usize = 1;
+const KNOWN_FEATURES: usize = 30;
+/// The fixture ends the match at frame 360, and the recorder's last frame is
+/// the one it ended on.
+const KNOWN_LAST_FRAME: u32 = 360;
+/// The rows the recorder writes for what the teams hold and for the rest of
+/// their economy, each written when a number changes (issue #3982).
+const KNOWN_TEAM_RESOURCE_ROWS: usize = 15;
+const KNOWN_TEAM_ECONOMY_ROWS: usize = 8;
+/// The samples of the dump that thinning measures against the track.
+const KNOWN_SAMPLES_CHECKED: u64 = 214;
+/// The frames at which the track is compared with the engine's own report of
+/// where the fixture's moving unit was: at its start, on the move, nearly
+/// there and stopped.
+const POSITION_FRAMES: [u32; 4] = [30, 90, 150, 270];
+/// The unit type the fixture creates, and what it costs and how far its
+/// longest weapon reaches, in metal, energy and elmos. These are the figures
+/// the unitsync worker's `--unit-dataset` reads from the game's files, so they
+/// do not come from the recorder they check.
+const KNOWN_UNIT_TYPE: (&str, f32, f32, f32) = ("fedak", 68.0, 204.0, 400.0);
+/// The unit types in the run's match stats file: both of the fixture's units
+/// are the one type.
+const KNOWN_STATS_UNIT_TYPES: usize = 1;
+/// The units the track has as ever cloaked, stunned and carried: the fixture
+/// puts its second unit in each state in turn.
+const KNOWN_UNITS_CLOAKED: usize = 1;
+const KNOWN_UNITS_STUNNED: usize = 1;
+const KNOWN_UNITS_CARRIED: usize = 1;
+
+/// Records a scripted Splinter Faction match with the real rewind recorder
+/// and checks the dump, the track thinned from it, and the same replay put
+/// through the analysis queue.
+///
+/// 1. Plays the fixture in `lua/rewind-recorder/tests/headless/`: one moving
+///    unit, a second one cloaked, stunned, carried and then destroyed, and the
+///    match ended at frame 360. The engine records a replay.
+/// 2. Plays the replay under the analysis game with the recorder in it, the
+///    route the app takes.
+/// 3. Counts what the dump holds with `dump_summary.lua`, thins it into a
+///    track and reads the track back, against the values above.
+/// 4. Checks the moving unit's position in the track against the engine's own
+///    report, and the cloaked, stunned and carried unit (issue #5627).
+/// 5. Checks one unit type's cost and range in the track, and that the match
+///    stats file from the track's unit types is the one from the log's
+///    `unit_def` lines (issue #5634).
+/// 6. Puts the replay through the analysis queue as a recording (issue #3785).
+///
+/// `COILBOX_REWIND_GAME` and `COILBOX_REWIND_MAP` name other archives under
+/// `games/` and `maps/`. The known values are for one version of each, and the
+/// test stops before playing when given another.
+#[test]
+#[ignore = "needs spring-headless, Splinter Faction 0.2.08, the map Tumult, luajit and a built unitsync worker"]
+fn the_rewind_recorder_records_its_fixture_match() {
+    let setup = Setup::find();
+    let game = var("COILBOX_REWIND_GAME").unwrap_or_else(|| KNOWN_GAME_ARCHIVE.into());
+    let map = var("COILBOX_REWIND_MAP").unwrap_or_else(|| KNOWN_MAP_ARCHIVE.into());
+    let headless = root().join("lua/rewind-recorder/tests/headless");
+    let played = fixture_match::play(
+        &setup,
+        &game,
+        &map,
+        &FixtureGame {
+            folder: "coilbox-rewind-fixture.sdd",
+            modinfo: &headless.join("modinfo.lua"),
+            modinfo_words: &[],
+            gadgets: &[(
+                headless.join("fixture_match.lua"),
+                "coilbox_rewind_fixture_match.lua".into(),
+            )],
+            script_words: &[],
+            known: Some((KNOWN_GAME_VERSION, KNOWN_MAP_NAME)),
+        },
+    );
+    // The fixture gadget says what it did. A run in which the engine started
+    // and the gadget did not load has none of these lines.
+    claims(&[
+        claim(
+            "the fixture created its units",
+            played.said("FIXTURE created "),
+            1,
+        ),
+        claim(
+            "the fixture ended the match",
+            played.said("FIXTURE done "),
+            1,
+        ),
+        claim(
+            "the fixture cloaked a unit",
+            played.said("FIXTURE cloaked "),
+            1,
+        ),
+        claim(
+            "the fixture stunned a unit",
+            played.said("FIXTURE stunned "),
+            1,
+        ),
+        claim(
+            "the fixture carried a unit",
+            played.said("FIXTURE carried "),
+            1,
+        ),
+    ]);
+
+    let work = played.dir.path();
+    let dump = work.join("fixture.dump");
+    let run = analyse(&played, &setup, Some(dump.clone()), None);
+    let track = work.join("fixture.track");
+    let options = ThinOptions::default();
+    let report = thin_dump(&dump, &track, &options).expect("the dump thins");
+    let open = || {
+        TrackReader::open(std::io::BufReader::new(
+            std::fs::File::open(&track).unwrap(),
+        ))
+        .unwrap()
+    };
+
+    fixture_match::steps(vec![
+        (
+            "counting the dump",
+            Box::new(|| {
+                let summary = dump_summary(&dump);
+                let line = |name: &str| summary.get(name).cloned().unwrap_or_default();
+                claims(&[
+                    claim("units created", line("units created"), KNOWN_UNITS),
+                    claim(
+                        "units destroyed",
+                        line("units destroyed"),
+                        KNOWN_UNITS_DESTROYED,
+                    ),
+                    claim("features created", line("features created"), KNOWN_FEATURES),
+                    claim("last frame", line("last frame"), KNOWN_LAST_FRAME),
+                    claim(
+                        "team resource rows",
+                        line("team resource rows"),
+                        KNOWN_TEAM_RESOURCE_ROWS,
+                    ),
+                    claim(
+                        "team economy rows",
+                        line("team economy rows"),
+                        KNOWN_TEAM_ECONOMY_ROWS,
+                    ),
+                    // The recorder keeps the rules parameters the request
+                    // names, taken from the game's playback adapter. The
+                    // fixture game has a short name of its own, so no adapter
+                    // is for it and none is asked for.
+                    claim(
+                        "team rules parameters asked for",
+                        line("team parameters asked for"),
+                        "",
+                    ),
+                ]);
+            }),
+        ),
+        (
+            "reading the track back",
+            Box::new(|| {
+                let mut reader = open();
+                let header = reader.header().clone();
+                let mut serials = BTreeSet::new();
+                // Cloaked, stunned and carried.
+                let mut states: [BTreeSet<u32>; 3] = Default::default();
+                for k in 0..header.window_count as usize {
+                    for u in reader.window(k).unwrap().units {
+                        serials.insert(u.unit.serial);
+                        for key in &u.unit.status {
+                            let found = [
+                                key.flags & status_flag::CLOAKED != 0,
+                                key.flags & status_flag::STUNNED != 0,
+                                key.flags & status_flag::CARRIED != 0,
+                            ];
+                            for (set, found) in states.iter_mut().zip(found) {
+                                if found {
+                                    set.insert(u.unit.serial);
+                                }
+                            }
+                        }
+                    }
+                }
+                let [cloaked, stunned, carried] = states.map(|s| s.len());
+                eprintln!(
+                    "  the furthest sample is {} elmos from the track, tolerance {}",
+                    report.worst_error(),
+                    options.tolerance
+                );
+                claims(&[
+                    claim("units in the track", serials.len(), KNOWN_UNITS),
+                    claim(
+                        "features in the track",
+                        reader.features().unwrap().len(),
+                        KNOWN_FEATURES,
+                    ),
+                    claim(
+                        "last frame of the track",
+                        header.last_frame,
+                        KNOWN_LAST_FRAME,
+                    ),
+                    claim(
+                        "samples measured against the track",
+                        report.samples.units,
+                        KNOWN_SAMPLES_CHECKED,
+                    ),
+                    claim("units cloaked in the track", cloaked, KNOWN_UNITS_CLOAKED),
+                    claim("units stunned in the track", stunned, KNOWN_UNITS_STUNNED),
+                    claim("units carried in the track", carried, KNOWN_UNITS_CARRIED),
+                    claim(
+                        "the furthest sample is within the tolerance",
+                        report.worst_error() <= f64::from(options.tolerance),
+                        true,
+                    ),
+                ]);
+            }),
+        ),
+        (
+            "where the engine said the moving unit was",
+            Box::new(|| {
+                let mut reader = open();
+                let mut wrong = 0;
+                for frame in POSITION_FRAMES {
+                    // `FIXTURE unit <frame> <type> <team> <x> <y> <z>`
+                    let said: Option<[f64; 3]> = played.log.lines().find_map(|l| {
+                        let rest = l.split_once(&format!("FIXTURE unit {frame} "))?.1;
+                        let words: Vec<f64> = rest
+                            .split_whitespace()
+                            .skip(2)
+                            .filter_map(|w| w.parse().ok())
+                            .collect();
+                        words.try_into().ok()
+                    });
+                    let kept = reader
+                        .sample(frame)
+                        .unwrap()
+                        .units
+                        .into_iter()
+                        .find(|u| u.team == 0)
+                        .map(|u| u.position);
+                    let (Some(said), Some(kept)) = (said, kept) else {
+                        eprintln!("  fail frame {frame}: the engine said {said:?} and the track has {kept:?}");
+                        wrong += 1;
+                        continue;
+                    };
+                    let distance = said
+                        .iter()
+                        .zip(kept)
+                        .map(|(a, b)| (a - b).powi(2))
+                        .sum::<f64>()
+                        .sqrt();
+                    let ok = distance <= f64::from(options.tolerance);
+                    eprintln!(
+                        "  {} frame {frame}: the engine said {said:?}, the track has {kept:.3?}, {distance:.3} elmos apart",
+                        if ok { "ok" } else { "fail" }
+                    );
+                    wrong += usize::from(!ok);
+                }
+                assert_eq!(wrong, 0, "{wrong} positions are further than the tolerance");
+            }),
+        ),
+        (
+            "the unit types in the track",
+            Box::new(|| {
+                let info = open().info().unwrap();
+                let (name, metal, energy, range) = KNOWN_UNIT_TYPE;
+                let known = info
+                    .unit_defs
+                    .iter()
+                    .position(|n| n == name)
+                    .map(|i| &info.unit_types[i]);
+                let text: String = run
+                    .events
+                    .as_deref()
+                    .expect("events")
+                    .iter()
+                    .map(|l| format!("{l}\n"))
+                    .collect();
+                let log = coilbox_replay::analysis::log::parse_log(&text);
+                let defs = coilbox_replay::analysis::log::unit_defs_of(&log.lines)
+                    .expect("the log's unit_def lines");
+                let from_log = coilbox_match_stats::compute(&log, &defs, 0, &mut open()).unwrap();
+                let from_track =
+                    coilbox_match_stats::compute_from_track(&log, 0, &mut open()).unwrap();
+                let count = |s: &coilbox_match_stats::MatchStats| {
+                    s.unit_types.as_ref().map_or(0, |t| t.name.len())
+                };
+                claims(&[
+                    claim(
+                        &format!("{name}'s metal cost"),
+                        known.map_or(f32::NAN, |t| t.metal_cost),
+                        metal,
+                    ),
+                    claim(
+                        &format!("{name}'s energy cost"),
+                        known.map_or(f32::NAN, |t| t.energy_cost),
+                        energy,
+                    ),
+                    claim(
+                        &format!("{name}'s longest weapon range"),
+                        known.map_or(f32::NAN, |t| t.max_weapon_range),
+                        range,
+                    ),
+                    // Counts, so a run with no unit types at all does not pass.
+                    claim(
+                        "unit types the stats file has from the log",
+                        count(&from_log),
+                        KNOWN_STATS_UNIT_TYPES,
+                    ),
+                    claim(
+                        "unit types it has from the track",
+                        count(&from_track),
+                        KNOWN_STATS_UNIT_TYPES,
+                    ),
+                    claim(
+                        "the unit types from the track are the log's",
+                        from_track.unit_types == from_log.unit_types,
+                        true,
+                    ),
+                    claim(
+                        "the whole stats file from the track is the log's",
+                        from_track == from_log,
+                        true,
+                    ),
+                ]);
+            }),
+        ),
+        (
+            "recording it through the analysis queue",
+            Box::new(|| {
+                recorded_through_the_queue(
+                    &played.replay,
+                    &setup.engine_dir(),
+                    vec![played.data.clone()],
+                )
+            }),
+        ),
+    ]);
+}
+
+/// The lines `dump_summary.lua` prints for a dump, by name.
+fn dump_summary(dump: &Path) -> BTreeMap<String, String> {
+    let out = Command::new("luajit")
+        .arg(root().join("lua/rewind-recorder/tests/dump_summary.lua"))
+        .arg(dump)
+        .output()
+        .expect("luajit");
+    assert!(
+        out.status.success(),
+        "dump_summary.lua failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    // Each line is the name padded to 34 characters, a space and the value.
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter(|l| l.len() >= 34)
+        .map(|l| {
+            (
+                l[..34].trim_end().to_string(),
+                l.get(35..).unwrap_or("").to_string(),
+            )
+        })
+        .collect()
+}
+
+/// One fixture of the replay logger's on one game.
+struct LoggerRun<'a> {
+    fixture: &'a str,
+    archive: &'a str,
+    sides: (&'a str, &'a str),
+    gadgets: &'a [&'a str],
+}
+
+/// Plays the replay logger's fixtures in a real engine and checks what the
+/// logger wrote. No ordinary replay reaches the rule for a building or the
+/// choice between two candidates, and that choice reads the Lua stack with
+/// `getfenv`, so this is the proof that both work on the engine's own Lua and
+/// not only under LuaJIT.
+///
+/// For each fixture in `lua/replay-logger/tests/headless/`, it plays a match
+/// in a scratch game holding the fixture's gadgets, plays the replay under the
+/// analysis game, which must reproduce it, and checks the logger's lines with
+/// `check_fixture.lua`.
+///
+/// The building fixture plays on Splinter Faction, the only one of the two
+/// games whose teams have no unit before a fixture can make one a building.
+/// The two gadget fixture plays on both, because Splinter Faction has a
+/// gadget handler of its own and Metal Factions uses the engine's, and
+/// `getfenv` depends on how a handler loads a gadget. The transfer fixture
+/// plays on both too, because Splinter Faction cuts a share down to what the
+/// receiver has room for.
+///
+/// `COILBOX_LOGGER_SF` names a Splinter Faction archive under `games/`, by
+/// default the newest `SplinterFaction_<version>.sdz`. `COILBOX_LOGGER_MF`
+/// names Metal Factions', by default `metal_factions-v2.58.sdz`, and
+/// `COILBOX_LOGGER_MAP` the map's, by default `Tumult.sd7`.
+#[test]
+#[ignore = "needs spring-headless, Splinter Faction, Metal Factions, the map Tumult, luajit and a built unitsync worker"]
+fn the_replay_logger_follows_its_fixtures_in_the_engine() {
+    let setup = Setup::find();
+    let sf = var("COILBOX_LOGGER_SF").unwrap_or_else(|| setup.newest_splinter_faction());
+    let mf = var("COILBOX_LOGGER_MF").unwrap_or_else(|| "metal_factions-v2.58.sdz".into());
+    let map = var("COILBOX_LOGGER_MAP").unwrap_or_else(|| "Tumult.sd7".into());
+    for archive in [&sf, &mf] {
+        setup.needs("games", archive);
+    }
+    setup.needs("maps", &map);
+    let fixtures = root().join("lua/replay-logger/tests/headless");
+    let sf_sides = ("Federation of Kala", "Loz Alliance");
+    let mf_sides = ("Aven", "Gear");
+    let two_gadgets = [
+        "fixture_two_gadgets_morph.lua",
+        "fixture_two_gadgets_spawner.lua",
+    ];
+    let runs = [
+        LoggerRun {
+            fixture: "building",
+            archive: &sf,
+            sides: sf_sides,
+            gadgets: &["fixture_building.lua"],
+        },
+        LoggerRun {
+            fixture: "two_gadgets",
+            archive: &sf,
+            sides: sf_sides,
+            gadgets: &two_gadgets,
+        },
+        LoggerRun {
+            fixture: "two_gadgets",
+            archive: &mf,
+            sides: mf_sides,
+            gadgets: &two_gadgets,
+        },
+        LoggerRun {
+            fixture: "transfer",
+            archive: &sf,
+            sides: sf_sides,
+            gadgets: &["fixture_transfer.lua"],
+        },
+        LoggerRun {
+            fixture: "transfer",
+            archive: &mf,
+            sides: mf_sides,
+            gadgets: &["fixture_transfer.lua"],
+        },
+    ];
+    let names: Vec<String> = runs
+        .iter()
+        .map(|r| format!("{} on {}", r.fixture, r.archive))
+        .collect();
+    let steps = runs
+        .iter()
+        .zip(&names)
+        .map(|(run, name)| {
+            let (setup, fixtures, map) = (&setup, &fixtures, &map);
+            let step: Box<dyn FnOnce()> = Box::new(move || {
+                let gadgets: Vec<(PathBuf, String)> = run
+                    .gadgets
+                    .iter()
+                    .map(|g| (fixtures.join(g), format!("coilbox_logger_{g}")))
+                    .collect();
+                let title = format!("Coilbox logger fixture {}", run.fixture);
+                let played = fixture_match::play(
+                    setup,
+                    run.archive,
+                    map,
+                    &FixtureGame {
+                        folder: "coilbox-logger-fixture.sdd",
+                        modinfo: &fixtures.join("modinfo.lua"),
+                        modinfo_words: &[("@NAME@", &title)],
+                        gadgets: &gadgets,
+                        script_words: &[
+                            (
+                                "side=Federation of Kala;",
+                                &format!("side={};", run.sides.0),
+                            ),
+                            ("side=Loz Alliance;", &format!("side={};", run.sides.1)),
+                        ],
+                        known: None,
+                    },
+                );
+                // A run in which the engine started and the gadget did not
+                // load has none of these.
+                assert_eq!(
+                    played.said("FIXTURE created "),
+                    1,
+                    "the fixture did not play:\n{}",
+                    played.log
+                );
+                assert!(
+                    played.said("FIXTURE done ") > 0,
+                    "the fixture did not end:\n{}",
+                    played.log
+                );
+                let keep = played.dir.path().join("keep");
+                analyse(&played, setup, None, Some(keep.clone()));
+                let status = Command::new("luajit")
+                    .arg(fixtures.join("check_fixture.lua"))
+                    .arg(run.fixture)
+                    .arg(keep.join("events.jsonl"))
+                    .status()
+                    .expect("luajit");
+                assert!(
+                    status.success(),
+                    "check_fixture.lua found the logger's lines wrong"
+                );
+            });
+            (name.as_str(), step)
+        })
+        .collect();
+    fixture_match::steps(steps);
+}

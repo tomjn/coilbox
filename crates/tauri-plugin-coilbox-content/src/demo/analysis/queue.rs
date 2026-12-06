@@ -1559,7 +1559,7 @@ pub(crate) async fn content_analysis_dismiss(
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::super::launch::EngineExit;
     use super::super::store::tests::{run_with, ID};
     use super::*;
@@ -3675,8 +3675,8 @@ mod tests {
     ///
     /// Reads what to run from the same variables as
     /// `a_real_replay_goes_through_the_queue_into_the_store_and_out_again`, and
-    /// does nothing without them. `scripts/rewind-headless.sh` runs it on a
-    /// scripted Splinter Faction match.
+    /// does nothing without them. `the_rewind_recorder_records_its_fixture_match`
+    /// runs its body on a scripted Splinter Faction match.
     #[test]
     #[ignore = "needs an engine, a game, a map and a replay recorded with them"]
     fn a_real_replay_is_recorded_through_the_queue_into_a_track() {
@@ -3692,11 +3692,23 @@ mod tests {
             );
             return;
         };
-        let replay = PathBuf::from(replay);
-        let data_dirs: Vec<PathBuf> = data_dirs
-            .split(coilbox_proc::DATADIR_SEP)
-            .map(PathBuf::from)
-            .collect();
+        recorded_through_the_queue(
+            Path::new(&replay),
+            Path::new(&engine_dir),
+            data_dirs
+                .split(coilbox_proc::DATADIR_SEP)
+                .map(PathBuf::from)
+                .collect(),
+        );
+    }
+
+    /// The body of [`a_real_replay_is_recorded_through_the_queue_into_a_track`],
+    /// for the tests that play their own match first.
+    pub(crate) fn recorded_through_the_queue(
+        replay: &Path,
+        engine_dir: &Path,
+        data_dirs: Vec<PathBuf>,
+    ) {
         let dir = tempfile::tempdir().unwrap();
         let (analyses, tracks) = (dir.path().join("analyses"), dir.path().join("tracks"));
         let (scratch_root, recordings) = (dir.path().join("scratch"), dir.path().join("dumps"));
@@ -3712,9 +3724,9 @@ mod tests {
             || u64::MAX,
             move |snapshot: &QueueSnapshot| listener.lock().unwrap().push(snapshot.clone()),
         );
-        let spec = job_for(&replay, Path::new(&engine_dir), data_dirs, None, false)
+        let spec = job_for(replay, engine_dir, data_dirs, None, false)
             .expect("a replay that can be analysed");
-        let game_id = store::replay_key(&replay).unwrap();
+        let game_id = store::replay_key(replay).unwrap();
         let limit = run_timeout(spec.match_seconds);
 
         let began = Instant::now();
@@ -3763,7 +3775,7 @@ mod tests {
             track_store::state(&tracks, &game_id).unwrap(),
             Some(track_store::TrackState::Current)
         );
-        let raw = super::super::super::read_header_and_script(&replay).unwrap();
+        let raw = super::super::super::read_header_and_script(replay).unwrap();
         let recorded_game =
             super::super::super::find_game(&super::super::super::parse_tdf(&raw.script))
                 .get("gametype")
