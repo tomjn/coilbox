@@ -80,7 +80,26 @@ pub struct ClaimedReplay {
     pub duration: Option<u64>,
 }
 
-/// A claim the hub gave.
+/// The listed track a `stats` or `newer_stats` claim makes its file from.
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+pub struct ClaimedTrack {
+    pub url: String,
+    pub sha256: String,
+    pub size: u64,
+}
+
+/// Where a `stats` or `newer_stats` claim fetches the replay's kept log, and
+/// the version of the logger that wrote it. `logger_version` is `None` from a
+/// hub too old to send it.
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+pub struct ClaimedLog {
+    pub url: String,
+    #[serde(default)]
+    pub logger_version: Option<u32>,
+}
+
+/// A claim the hub gave. `track` and `log` come only with a `stats` or
+/// `newer_stats` claim.
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 pub struct Claim {
     pub id: String,
@@ -88,6 +107,10 @@ pub struct Claim {
     pub expires_at: u64,
     pub lease_seconds: u64,
     pub replay: ClaimedReplay,
+    #[serde(default)]
+    pub track: Option<ClaimedTrack>,
+    #[serde(default)]
+    pub log: Option<ClaimedLog>,
 }
 
 /// What the hub said to a claim request.
@@ -211,6 +234,9 @@ pub enum Reason {
     Diverged,
     Timeout,
     Crashed,
+    /// Only for a `stats` or `newer_stats` claim: the track lacks what the
+    /// stats file needs.
+    TrackUnusable,
     Refused,
 }
 
@@ -224,6 +250,7 @@ impl Reason {
             Self::Diverged => "diverged",
             Self::Timeout => "timeout",
             Self::Crashed => "crashed",
+            Self::TrackUnusable => "track_unusable",
             Self::Refused => "refused",
         }
     }
@@ -236,6 +263,38 @@ pub const DETAIL_CHARS: usize = 2000;
 /// `detail` cut to what the hub keeps.
 pub fn clip_detail(detail: &str) -> String {
     detail.chars().take(DETAIL_CHARS).collect()
+}
+
+/// The largest kept log read. The hub keeps a log it took in one request, and
+/// its web server refuses bodies over 5 MB (`replay-analyses.md`).
+const LOG_LIMIT: usize = 5 * 1024 * 1024;
+
+/// What the hub said to a request for a claim's kept log.
+#[derive(Debug, Clone, PartialEq)]
+pub enum LogAnswer {
+    Log(String),
+    /// The claim is gone. Stop work on it.
+    Lapsed,
+    /// The replay keeps no analysis.
+    NoLog,
+    /// The hub refused or could not be asked.
+    Other(String),
+}
+
+/// Read a log answer.
+pub fn read_log_answer(status: u16, body: &[u8]) -> LogAnswer {
+    if status == 200 {
+        return match std::str::from_utf8(body) {
+            Ok(text) => LogAnswer::Log(text.to_string()),
+            Err(_) => LogAnswer::Other("the hub's log is not UTF-8 text".into()),
+        };
+    }
+    let json: Value = serde_json::from_slice(body).unwrap_or(Value::Null);
+    match (status, text(&json, "reason").as_deref()) {
+        (404, Some("lapsed")) => LogAnswer::Lapsed,
+        (404, Some("no_log")) => LogAnswer::NoLog,
+        _ => LogAnswer::Other(error_of(status, &json)),
+    }
 }
 
 /// The runner's side of the conversation.
@@ -304,6 +363,35 @@ impl Hub {
             retry_after,
             body,
         })
+    }
+
+    /// Whether `url` is on this hub, so the key may be sent to it.
+    pub fn owns(&self, url: &str) -> bool {
+        match (url::Url::parse(url), url::Url::parse(&self.base)) {
+            (Ok(url), Ok(base)) => url.origin() == base.origin(),
+            _ => false,
+        }
+    }
+
+    /// Fetch a claim's kept log from `url`, its claim's `log.url`, which must
+    /// be on this hub.
+    pub async fn log(&self, url: &str) -> LogAnswer {
+        if !self.owns(url) {
+            return LogAnswer::Other(format!("the log's address {url} is not on the hub"));
+        }
+        let mut request = self.client.get(url).timeout(REQUEST_TIMEOUT);
+        if let Some(key) = &self.key {
+            request = request.bearer_auth(key);
+        }
+        let response = match request.send().await {
+            Ok(response) => response,
+            Err(e) => return LogAnswer::Other(format!("could not fetch the log: {e}")),
+        };
+        let status = response.status().as_u16();
+        match coilbox_hub_client::endpoint::read_capped(response, LOG_LIMIT).await {
+            Ok(body) => read_log_answer(status, &body),
+            Err(e) => LogAnswer::Other(e),
+        }
     }
 
     /// Ask for a replay to run.
@@ -417,6 +505,49 @@ pub mod tests {
             read_claim_answer(201, None, b"{}"),
             ClaimAnswer::Trouble(_)
         ));
+    }
+
+    #[test]
+    fn a_stats_claim_carries_its_track_and_its_log_s_logger_version() {
+        let body = r#"{"claim":{"id":"a","need":"stats","expires_at":1,"lease_seconds":900,"replay":{"game_id":"g","url":"u","sha256":"s","size":1},"track":{"url":"https://mirror.example/t.cbtrack","sha256":"5d41","size":2310455},"log":{"url":"https://hub.example/api/v1/runner/claims/a/log","logger_version":8,"new_field":true}}}"#;
+        let ClaimAnswer::Claimed(claim) = read_claim_answer(201, None, body.as_bytes()) else {
+            panic!("a claim");
+        };
+        assert_eq!(claim.track.unwrap().size, 2_310_455);
+        assert_eq!(claim.log.unwrap().logger_version, Some(8));
+        // A hub that has not sent the version yet still gives a claim.
+        let older = body.replace(r#","logger_version":8"#, "");
+        let ClaimAnswer::Claimed(claim) = read_claim_answer(201, None, older.as_bytes()) else {
+            panic!("a claim");
+        };
+        assert_eq!(claim.log.unwrap().logger_version, None);
+        let ClaimAnswer::Claimed(claim) = read_claim_answer(201, None, CLAIM.as_bytes()) else {
+            panic!("a claim");
+        };
+        assert!(claim.track.is_none() && claim.log.is_none());
+    }
+
+    #[test]
+    fn a_log_answer_is_the_text_or_why_not() {
+        assert_eq!(read_log_answer(200, b"{}\n"), LogAnswer::Log("{}\n".into()));
+        assert_eq!(
+            read_log_answer(404, br#"{"error":"x","reason":"lapsed"}"#),
+            LogAnswer::Lapsed
+        );
+        assert_eq!(
+            read_log_answer(404, br#"{"error":"x","reason":"no_log"}"#),
+            LogAnswer::NoLog
+        );
+        assert!(matches!(read_log_answer(500, b""), LogAnswer::Other(_)));
+    }
+
+    #[test]
+    fn the_key_goes_only_to_the_hub_s_own_origin() {
+        let hub = Hub::new("https://hub.example/", "k", crate::http::client().unwrap());
+        assert!(hub.owns("https://hub.example/api/v1/runner/claims/a/log"));
+        assert!(!hub.owns("https://mirror.example/api/v1/runner/claims/a/log"));
+        assert!(!hub.owns("http://hub.example/api/v1/runner/claims/a/log"));
+        assert!(!hub.owns("not a url"));
     }
 
     #[test]
