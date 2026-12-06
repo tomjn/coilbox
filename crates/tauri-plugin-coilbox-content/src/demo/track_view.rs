@@ -869,6 +869,7 @@ mod tests {
             shield: 0,
             stockpile: 0,
             params: Vec::new(),
+            sight: Vec::new(),
         };
         // Unit 0's state: a shield that drains and fills, a stockpile, two
         // unit rules parameters, and a cloak from frame 75, part way through

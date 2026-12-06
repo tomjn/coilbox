@@ -198,6 +198,11 @@ fn spec(f: &Frame) -> FrameSpec {
             .iter()
             .map(|r| [r.unit as f32, r.param as f32, r.value])
             .collect(),
+        sight: f
+            .sight
+            .iter()
+            .map(|r| [r.unit as f32, r.ally_team as f32, r.flags as f32])
+            .collect(),
     }
 }
 

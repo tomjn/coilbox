@@ -89,6 +89,9 @@ pub struct Recording {
     pub game_params: Vec<String>,
     /// The unit rules parameters to keep (issue #5628).
     pub unit_params: Vec<String>,
+    /// Whether to record which ally teams have each unit in line of sight
+    /// and on radar (issue #5631). Off unless asked for.
+    pub sight: bool,
 }
 
 /// The recorder's request file: a Lua table.
@@ -98,11 +101,12 @@ fn recorder_request(recording: &Recording) -> String {
         format!("{{{}}}", quoted.join(", "))
     };
     format!(
-        "-- Asks the coilbox rewind recorder to record this run.\nreturn {{\n  lastFrame = {},\n  teamParams = {},\n  gameParams = {},\n  unitParams = {},\n}}\n",
+        "-- Asks the coilbox rewind recorder to record this run.\nreturn {{\n  lastFrame = {},\n  teamParams = {},\n  gameParams = {},\n  unitParams = {},\n{}}}\n",
         recording.last_frame,
         list(&recording.team_params),
         list(&recording.game_params),
         list(&recording.unit_params),
+        if recording.sight { "  sight = true,\n" } else { "" },
     )
 }
 
@@ -276,11 +280,12 @@ mod tests {
             team_params: vec!["supplyUsed".into(), "odd \"name\"".into()],
             game_params: vec!["wave".into()],
             unit_params: vec!["slowState".into()],
+            sight: true,
         });
 
         assert!(
             request.contains(
-                "  teamParams = {\"supplyUsed\", \"odd \\\"name\\\"\"},\n  gameParams = {\"wave\"},\n  unitParams = {\"slowState\"},\n"
+                "  teamParams = {\"supplyUsed\", \"odd \\\"name\\\"\"},\n  gameParams = {\"wave\"},\n  unitParams = {\"slowState\"},\n  sight = true,\n}"
             ),
             "{request}"
         );
@@ -292,6 +297,7 @@ mod tests {
         assert!(RECORDER.contains("request.teamParams"));
         assert!(RECORDER.contains("request.gameParams"));
         assert!(RECORDER.contains("request.unitParams"));
+        assert!(RECORDER.contains("request.sight"));
     }
 
     /// The recorder reads its request and writes its file by names of its own

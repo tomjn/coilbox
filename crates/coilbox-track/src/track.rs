@@ -261,6 +261,16 @@ impl Track {
                         k.frame
                     )));
                 }
+                // An ally team that sees nothing is left out, so a window's
+                // reader can take flags 0 to mean it stopped seeing the unit.
+                let all = sight_flag::LOS | sight_flag::RADAR;
+                let rises = k.sight.windows(2).all(|w| w[0].ally_team < w[1].ally_team);
+                if !rises || k.sight.iter().any(|s| s.flags == 0 || s.flags & !all != 0) {
+                    return Err(TrackError::invalid(format!(
+                        "{what} has sight at frame {} that is not in rising order of ally team, or has flags that are 0 or unknown",
+                        k.frame
+                    )));
+                }
             }
             rising(&what, &u.queue, u.first_frame, u.last_frame)?;
             for t in &u.targets {

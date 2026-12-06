@@ -155,6 +155,10 @@ pub struct AnalysisRequest {
     /// Where to leave the rewind recorder's file. `None` runs without the
     /// recorder. A file already there is replaced.
     pub record: Option<PathBuf>,
+    /// Whether the recorder also writes which ally teams have each unit in
+    /// line of sight and on radar (issue #5631). Ignored when `record` is
+    /// `None`.
+    pub record_sight: bool,
 }
 
 /// One run's scratch folder, removed when this is dropped, which is on every
@@ -592,7 +596,11 @@ pub fn analyse_with_adapters(
     };
 
     let recording = match chosen {
-        Some(chosen) => Some(recording_for(&request.replay, chosen.adapter.as_ref())?),
+        Some(chosen) => Some(recording_for(
+            &request.replay,
+            chosen.adapter.as_ref(),
+            request.record_sight,
+        )?),
         None => None,
     };
 
@@ -689,11 +697,13 @@ pub fn analyse_with_adapters(
     })
 }
 
-/// What the recorder is told about a replay: where its stream ends, and the
-/// rules parameters the game's adapter names, when it has one.
+/// What the recorder is told about a replay: where its stream ends, the rules
+/// parameters the game's adapter names, when it has one, and whether to
+/// record sight.
 fn recording_for(
     replay: &Path,
     adapter: Option<&adapter::Adapter>,
+    sight: bool,
 ) -> Result<game::Recording, String> {
     let last_frame = crate::stream::read_stream(replay)?.last_frame;
     if last_frame == crate::model::PREGAME_FRAME {
@@ -704,6 +714,7 @@ fn recording_for(
         team_params: adapter.map(|a| a.team_params.clone()).unwrap_or_default(),
         game_params: adapter.map(|a| a.game_params.clone()).unwrap_or_default(),
         unit_params: adapter.map(|a| a.unit_params.clone()).unwrap_or_default(),
+        sight,
     })
 }
 
@@ -848,6 +859,7 @@ mod tests {
                     scratch_root: self.scratch_root(),
                     timeout,
                     record: self.record.clone(),
+                    record_sight: false,
                 },
                 &RunControl::default(),
                 &|_| {},
@@ -867,6 +879,7 @@ mod tests {
                     scratch_root: self.scratch_root(),
                     timeout,
                     record: None,
+                    record_sight: false,
                 },
                 &RunControl::default(),
                 &|_| {},
@@ -1422,6 +1435,7 @@ mod tests {
                 scratch_root: world.scratch_root(),
                 timeout: LONG,
                 record: None,
+                record_sight: false,
             },
             &RunControl::default(),
             &|_| {},
@@ -1464,6 +1478,7 @@ mod tests {
                 scratch_root: world.scratch_root(),
                 timeout: LONG,
                 record: None,
+                record_sight: false,
             },
             &RunControl::default(),
             &|progress| {

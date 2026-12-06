@@ -126,6 +126,7 @@ pub async fn run(
         scratch_root: scratch.join("run"),
         timeout: run_timeout(match_seconds),
         record: Some(dump_path(&scratch)),
+        record_sight: false,
     };
     let run = tokio::task::spawn_blocking(move || {
         let last = std::cell::Cell::new(None::<Instant>);

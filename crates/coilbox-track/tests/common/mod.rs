@@ -258,6 +258,7 @@ pub fn random_track(seed: u64, windows: u32, window_length: u32, units: usize) -
                 shield: states.range(0, 65535) as u16,
                 stockpile: states.below(3) as u16,
                 params: Vec::new(),
+                sight: Vec::new(),
             });
         }
         for weapon in 0..=2u8 {

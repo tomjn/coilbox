@@ -263,6 +263,7 @@ end
                 scratch_root: scratch.path().to_path_buf(),
                 timeout: Duration::from_secs(timeout.parse().expect("seconds")),
                 record: None,
+                record_sight: false,
             },
             &RunControl::default(),
             &|_| {},
@@ -316,6 +317,8 @@ end
     ///   measured. Nothing is kept from a run that diverged.
     /// - `COILBOX_ANALYSIS_RECORD`: a file to leave the rewind recorder's dump
     ///   in. The run then carries the recorder, and must still reproduce.
+    /// - `COILBOX_ANALYSIS_RECORD_SIGHT`: set to have the recorder also write
+    ///   which ally teams see each unit (issue #5631).
     ///
     /// The scratch folder is a temporary directory, never the app's own cache.
     #[test]
@@ -343,6 +346,7 @@ end
                 .map(|path| std::fs::read_to_string(path).expect("the substitute gadget")),
             substitute_reads: var("COILBOX_ANALYSIS_LOGGER_READS").is_some(),
             record: var("COILBOX_ANALYSIS_RECORD").map(PathBuf::from),
+            record_sight: var("COILBOX_ANALYSIS_RECORD_SIGHT").is_some(),
             keep: var("COILBOX_ANALYSIS_KEEP").map(PathBuf::from),
         });
     }
@@ -357,6 +361,8 @@ end
         pub substitute: Option<String>,
         pub substitute_reads: bool,
         pub record: Option<PathBuf>,
+        /// Whether the recorder also writes sight (issue #5631).
+        pub record_sight: bool,
         pub keep: Option<PathBuf>,
     }
 
@@ -388,6 +394,7 @@ end
             })
             .collect();
 
+        let started = std::time::Instant::now();
         let run = analyse_with(
             &AnalysisRequest {
                 replay: replay.clone(),
@@ -401,6 +408,7 @@ end
                 scratch_root: scratch.path().to_path_buf(),
                 timeout,
                 record: record.clone(),
+                record_sight: asked.record_sight,
             },
             &RunControl::default(),
             &|_| {},
@@ -408,6 +416,10 @@ end
             substitute.as_deref().unwrap_or(game::LOGGER),
         )
         .expect("the run");
+        eprintln!(
+            "the analysis run took {:.2} s",
+            started.elapsed().as_secs_f64()
+        );
 
         eprintln!("{}", serde_json::to_string_pretty(&run.report).unwrap());
         eprintln!("recording: {:?}", run.recording);
@@ -416,6 +428,16 @@ end
                 assert_eq!(path, to);
                 assert_eq!(std::fs::metadata(to).unwrap().len(), *bytes);
                 assert!(*bytes > 0, "the recording is empty");
+                // Thinned beside the dump, so a measurement has the track's
+                // size too.
+                let track = to.with_extension("cbtrack");
+                let options = coilbox_track_thin::ThinOptions::default();
+                coilbox_track_thin::thin_dump(to, &track, &options).expect("the dump thins");
+                eprintln!(
+                    "dump {bytes} bytes, track {} bytes at {}",
+                    std::fs::metadata(&track).unwrap().len(),
+                    track.display()
+                );
             }
             (None, None) => {}
             other => panic!("the recording was not kept: {other:?}"),
@@ -542,6 +564,7 @@ end
                 scratch_root: scratch.path().to_path_buf(),
                 timeout: Duration::from_secs(1800),
                 record: Some(dump.clone()),
+                record_sight: false,
             },
             &RunControl::default(),
             &|_| {},
@@ -713,6 +736,7 @@ end
                 scratch_root: scratch.path().join("run"),
                 timeout: Duration::from_secs(3600),
                 record: None,
+                record_sight: false,
             },
             &RunControl::default(),
             &|_| {},

@@ -1034,6 +1034,46 @@ do
 	same("and none is written", #engine.rows(0, dump.TEAM_PARAMS) + #engine.rows(0, dump.GAME_PARAMS), 0)
 end
 
+-- Sight (issue #5631): which ally teams have each unit in line of sight and on
+-- radar, read on each sample when the request asks, and written when it changes.
+do
+	local engine = newEngine(with({ request = { lastFrame = 1000, sight = true } }))
+	check("the header says sight was asked for", engine.read().blocks[1].json.sight == true)
+
+	-- The engine's number also has bits for what was seen before, which the
+	-- recorder leaves out: 4 and 8, and the masks from 256 up.
+	local seen = engine.create(1, 0, 10, 0, 10, { sight = { [0] = 3 + 256 * 15, [1] = 1 + 4 } })
+	local hidden = engine.create(1, 1, 20, 0, 20, { sight = { [1] = 3 } })
+	engine.step() -- frame 0, a sample
+	local rows = engine.rows(0, dump.UNIT_SIGHT)
+	same("each ally team that sees a unit is a row, and one that sees nothing is not", #rows, 3)
+	check("in order of the engine's ally team list, sorted", rowIs(rows[1], { seen, 0, 3 }), show(rows[1]))
+	check("line of sight alone is 1", rowIs(rows[2], { seen, 1, 1 }), show(rows[2]))
+	check("the other unit's own ally team", rowIs(rows[3], { hidden, 1, 3 }), show(rows[3]))
+
+	engine.units[hidden].sight[0] = 2
+	engine.step() -- frame 1
+	engine.step() -- frame 2
+	same("between samples nothing is read", #engine.rows(1, dump.UNIT_SIGHT) + #engine.rows(2, dump.UNIT_SIGHT), 0)
+	engine.units[seen].sight[1] = 4
+	engine.step() -- frame 3, a sample
+	rows = engine.rows(3, dump.UNIT_SIGHT)
+	same("only what changed is a row", #rows, 2)
+	check("an ally team that lost sight of a unit is 0", rowIs(rows[1], { seen, 1, 0 }), show(rows[1]))
+	check("radar alone is 2", rowIs(rows[2], { hidden, 0, 2 }), show(rows[2]))
+	engine.runTo(6)
+	same("and nothing that did not change", #engine.rows(6, dump.UNIT_SIGHT), 0)
+end
+
+-- Sight not asked for: the header says nothing of it, and nothing is read.
+do
+	local engine = newEngine(with())
+	check("the header has no sight", engine.read().blocks[1].json.sight == nil)
+	engine.create(1, 0, 10, 0, 10, { sight = { [1] = 3 } })
+	engine.runTo(3)
+	same("and no sight is written", #engine.rows(0, dump.UNIT_SIGHT) + #engine.rows(3, dump.UNIT_SIGHT), 0)
+end
+
 --------------------------------------------------------------------------------
 -- Frames, progress and the end.
 --------------------------------------------------------------------------------

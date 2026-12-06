@@ -379,11 +379,13 @@ impl<R: Read + Seek> Sink for Verifier<R> {
                     flags: point.flags,
                     stockpile: point.stockpile,
                     params: point.params.clone(),
+                    sight: point.sight.clone(),
                 },
             );
             if error.is_infinite() {
                 return Err(wrong(
-                    "its flags, stockpile or unit rules parameters are not the dump's".into(),
+                    "its flags, stockpile, unit rules parameters or sight are not the dump's"
+                        .into(),
                 ));
             }
             note(&mut self.worst.status, error, frame, || {

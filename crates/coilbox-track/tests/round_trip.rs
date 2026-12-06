@@ -55,6 +55,7 @@ fn a_curve_that_crosses_a_window_boundary_reads_the_same_either_side() {
                 shield: 0,
                 stockpile: 0,
                 params: Vec::new(),
+                sight: Vec::new(),
             },
             StatusKey {
                 frame: 300,
@@ -64,6 +65,7 @@ fn a_curve_that_crosses_a_window_boundary_reads_the_same_either_side() {
                 shield: 0,
                 stockpile: 0,
                 params: Vec::new(),
+                sight: Vec::new(),
             },
         ],
         targets: vec![],
@@ -413,6 +415,7 @@ fn a_value_over_the_limit_is_refused() {
             shield: 0,
             stockpile: 0,
             params: Vec::new(),
+            sight: Vec::new(),
         }],
         targets: vec![],
         poses: vec![],
@@ -542,4 +545,107 @@ fn a_status_key_that_drops_a_unit_rules_parameter_is_refused() {
     let last = unit.status.last_mut().unwrap();
     last.params.remove(1);
     assert!(track.to_bytes().is_err());
+}
+
+/// Gives the first unit with four status keys sight from its second key on:
+/// ally team 1 in line of sight, then ally team 3 on radar as well, then ally
+/// team 1 no longer. Gives the unit's serial and the frames of those keys.
+fn with_sight(track: &mut Track) -> (u32, [u32; 3]) {
+    let unit = track
+        .units
+        .iter_mut()
+        .find(|u| u.status.len() >= 4)
+        .expect("a unit with four status keys");
+    let status = &mut unit.status;
+    let at = [status[1].frame, status[2].frame, status[3].frame];
+    let los = |ally_team| Sight {
+        ally_team,
+        flags: sight_flag::LOS,
+    };
+    let radar = Sight {
+        ally_team: 3,
+        flags: sight_flag::RADAR,
+    };
+    for k in status.iter_mut() {
+        k.sight = if k.frame >= at[2] {
+            vec![radar]
+        } else if k.frame >= at[1] {
+            vec![los(1), radar]
+        } else if k.frame >= at[0] {
+            vec![los(1)]
+        } else {
+            vec![]
+        };
+    }
+    (unit.serial, at)
+}
+
+/// Sight round trips, an ally team that stops seeing a unit is gone from the
+/// next key, and a window that starts while a unit is seen says so on its own
+/// (issue #5631).
+#[test]
+fn sight_round_trips_and_each_window_carries_what_it_starts_with() {
+    let mut track = random_track(3792, 4, 600, 5);
+    let (serial, at) = with_sight(&mut track);
+    let last = track
+        .units
+        .iter()
+        .find(|u| u.serial == serial)
+        .unwrap()
+        .last_frame;
+    let mut reader = open(&track);
+    let q = reader.header().quantiser().unwrap();
+    let one = Sight {
+        ally_team: 1,
+        flags: sight_flag::LOS,
+    };
+    let three = Sight {
+        ally_team: 3,
+        flags: sight_flag::RADAR,
+    };
+    let mut windows = BTreeSet::new();
+    for (frame, expected) in [
+        (at[0] - 1, vec![]),
+        (at[0], vec![one]),
+        (at[1] - 1, vec![one]),
+        (at[1], vec![one, three]),
+        (at[2], vec![three]),
+        (last, vec![three]),
+    ] {
+        let k = reader.header().window_of_frame(frame) as usize;
+        windows.insert(k);
+        let state = reader.window(k).unwrap().sample(frame, &q).unwrap();
+        let unit = state.units.iter().find(|u| u.serial == serial).unwrap();
+        assert_eq!(unit.sight, expected, "at frame {frame}");
+    }
+    assert!(
+        windows.len() > 1,
+        "the frames are all in window {windows:?}"
+    );
+}
+
+#[test]
+fn a_track_with_no_sight_has_none_of_its_columns() {
+    let track = random_track(3792, 4, 600, 5);
+    let mut reader = open(&track);
+    for k in 0..reader.header().window_count as usize {
+        let chunk = reader.window_chunk(k).unwrap();
+        assert!(chunk.ids().all(|id| !(52..=54).contains(&id)));
+    }
+}
+
+#[test]
+fn sight_out_of_order_or_with_no_flags_is_refused() {
+    for spoil in [
+        |s: &mut Vec<Sight>| s.reverse(),
+        |s: &mut Vec<Sight>| s[0].flags = 0,
+        |s: &mut Vec<Sight>| s[0].flags = 4,
+    ] {
+        let mut track = random_track(3792, 4, 600, 5);
+        let (serial, _) = with_sight(&mut track);
+        let unit = track.units.iter_mut().find(|u| u.serial == serial).unwrap();
+        let key = unit.status.iter_mut().find(|k| k.sight.len() == 2).unwrap();
+        spoil(&mut key.sight);
+        assert!(track.to_bytes().is_err());
+    }
 }

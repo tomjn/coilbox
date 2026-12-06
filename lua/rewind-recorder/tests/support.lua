@@ -196,6 +196,10 @@ function M.newEngine(options)
 		GetTeamList = function()
 			return options.teams or { 0, 1, 2 }
 		end,
+		-- Out of order, as nothing promises an order.
+		GetAllyTeamList = function()
+			return options.allyTeams or { 2, 0, 1 }
+		end,
 		-- teamID, leader, isDead, hasAI, side, allyTeam, in the engine's order.
 		GetTeamInfo = function(teamID)
 			return teamID, teamID == 1 and 0 or teamID, false, teamID == 1, teamID == 0 and "arm" or "core", teamID
@@ -313,6 +317,13 @@ function M.newEngine(options)
 				return nil
 			end
 			return 1, u.shield
+		end,
+		-- The engine's number for an ally team, as a gadget with full read
+		-- access gets it when it asks for a number.
+		GetUnitLosState = function(unitID, allyTeam, raw)
+			local u = unit(unitID)
+			assert(raw == true, "the recorder asks for the number")
+			return u and (u.sight and u.sight[allyTeam] or 0)
 		end,
 		GetUnitRulesParam = function(unitID, name)
 			local u = unit(unitID)

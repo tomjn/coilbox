@@ -116,11 +116,13 @@ pub struct Status {
     pub stockpile: u16,
     /// The unit rules parameters it has a number for.
     pub params: Vec<UnitParam>,
+    /// The ally teams that see it.
+    pub sight: Vec<Sight>,
 }
 
 /// Health, build progress and shield charge as fractions, in a straight line
-/// between keys, and the flags, stockpile and unit rules parameters, which
-/// hold until the next key.
+/// between keys, and the flags, stockpile, unit rules parameters and sight,
+/// which hold until the next key.
 pub fn status_at(keys: &[StatusKey], frame: u32) -> Option<Status> {
     let full = crate::quant::FRACTION_FULL as f64;
     match span(keys, frame) {
@@ -132,6 +134,7 @@ pub fn status_at(keys: &[StatusKey], frame: u32) -> Option<Status> {
             flags: k.flags,
             stockpile: k.stockpile,
             params: k.params.clone(),
+            sight: k.sight.clone(),
         }),
         Span::Between { a, b, s, .. } => {
             let mix = |x: u16, y: u16| (x as f64 + (y as f64 - x as f64) * s) / full;
@@ -142,6 +145,7 @@ pub fn status_at(keys: &[StatusKey], frame: u32) -> Option<Status> {
                 flags: a.flags,
                 stockpile: a.stockpile,
                 params: a.params.clone(),
+                sight: a.sight.clone(),
             })
         }
     }
@@ -262,6 +266,7 @@ impl Linear for StatusKey {
             shield: q.fraction(s.shield),
             stockpile: s.stockpile,
             params: s.params,
+            sight: s.sight,
         })
     }
 }

@@ -370,6 +370,33 @@ A writer leaves out all three columns from a window in which no unit has a param
 
 A number is the engine's own 32 bit float, so the track has exactly what the game set. A number that is not finite is not one a reader can draw: the recorder skips one that is not a number, and `coilbox-track-thin` writes 0 for one with no end.
 
+#### Sight
+
+A track can hold which ally teams had each unit in line of sight and which had it on radar (issue #5631). It is present only when the analysis run asked the recorder for it, and no run in the app does yet. A track recorded without it has none of the three columns below, and is byte for byte what it was before the columns existed. The recorder version stays 10 either way.
+
+A status key holds every ally team that had the unit in line of sight or on radar at its frame, with two bits for each:
+
+| Bit | Value | Set when |
+| --- | --- | --- |
+| 0 | 1 | the ally team has the unit in line of sight |
+| 1 | 2 | the ally team has the unit on radar |
+
+An ally team that has neither is not held. The unit's own ally team always has both. The bits are the engine's own, read with `Spring.GetUnitLosState` on the frames the recorder samples units. The engine's bits for what an ally team saw before are not kept.
+
+The file stores only what changed, as for unit rules parameters. Each status key carries the ally teams whose bits are not what the unit's key before it in the window had. An ally team that stops seeing the unit is carried with 0. A unit's first status key in a window carries every ally team that sees it.
+
+| Id | Type | Column |
+| --- | --- | --- |
+| 52 | `u8` | for each status key, how many ally teams it carries |
+| 53 | `u8` | for each ally team carried, its number, as in the info chunk's column 173 |
+| 54 | `u8` | for each ally team carried, its bits, 0 to 3 |
+
+Columns 53 and 54 are in the order of the status keys, and the ally teams of one key are in rising order.
+
+To read who sees a unit at frame `f`, start with nobody at the unit's first status key in the window. At each key up to the last one at or before `f`, set each ally team the key carries to its bits, and take out one whose bits are 0. Sight holds until the next key, like the flags.
+
+A writer leaves out all three columns from a window in which no unit is seen by anybody. Thinning keeps a status key wherever an ally team's bits change.
+
 ### Target tracks
 
 A unit has one target track for each weapon that had a target in the window, and one for its builder work if it did any. A track that is missing means no target for the whole window. So a unit with one weapon costs one track, and a second weapon costs nothing until it has a target of its own.
