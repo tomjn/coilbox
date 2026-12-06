@@ -97,6 +97,10 @@ pub struct AnalysisReport {
     /// Every figure the run and the replay disagree on. Empty when the run
     /// reproduced the match, and when it never got far enough to compare.
     pub disagreements: Vec<Disagreement>,
+    /// The replay holds no team totals, so the run was checked only on the
+    /// winners, the game over frame and the desync warnings. See
+    /// [`divergence::RecordedOutcome::NoTotals`].
+    pub totals_unchecked: bool,
     /// What the engine said, for a run that did not reproduce: the lines it
     /// marked fatal, or its last lines when it marked none.
     pub log_excerpt: Vec<String>,
@@ -516,13 +520,13 @@ pub fn analyse_with_adapters(
     logger: &str,
     shipped: &[(&str, &str)],
 ) -> Result<AnalysisRun, String> {
-    let trailer = crate::demofile::read_trailer(&request.replay)?;
-    if !divergence::has_recorded_outcome(&trailer) {
+    let (trailer, outcome) = divergence::read_recorded_outcome(&request.replay)?;
+    let Some(outcome) = outcome else {
         return Err(
             "this replay never recorded a game over, so there is nothing to check a run of it against"
                 .into(),
         );
-    }
+    };
     let raw = crate::demofile::read_header_and_script(&request.replay)?;
     let recorded_game = crate::demofile::find_game(&crate::demofile::parse_tdf(&raw.script))
         .get("gametype")
@@ -643,6 +647,7 @@ pub fn analyse_with_adapters(
     } else {
         let found = divergence::compare(
             &trailer,
+            outcome,
             raw.game_time,
             &parsed,
             divergence::desync_warnings(&output),
@@ -672,6 +677,7 @@ pub fn analyse_with_adapters(
             malformed_lines: parsed.malformed,
             truncated: parsed.truncated,
             disagreements,
+            totals_unchecked: !outcome.has_totals(),
             log_excerpt: if reproduced {
                 Vec::new()
             } else {

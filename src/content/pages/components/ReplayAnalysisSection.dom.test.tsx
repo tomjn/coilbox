@@ -681,6 +681,18 @@ describe("a replay with something stored", () => {
     );
     expect(text).toContain("in 25 seconds");
     expect(screen.queryByRole("button", { name: /Analyse/ })).toBeNull();
+    expect(text).not.toContain("Partly checked");
+  });
+
+  it("says a run of a replay with no team totals was only partly checked (#5699)", () => {
+    seedReplayAnalysisForTests({
+      analyses: [{ ...stored(), totalsUnchecked: true }],
+    });
+    show();
+
+    expect(region()).toContain(
+      "Partly checked. This replay holds no team totals to compare.",
+    );
   });
 
   it("deletes the analysis by its game id and leaves the replay alone", async () => {

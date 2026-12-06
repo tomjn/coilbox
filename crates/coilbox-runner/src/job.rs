@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use coilbox_replay::analysis::divergence;
 use coilbox_replay::analysis::launch::RunControl;
 use coilbox_replay::analysis::{
     analyse_replay, run_timeout, AnalysisRequest, AnalysisRun, AnalysisStatus, RecordingOutcome,
@@ -136,6 +137,14 @@ pub async fn run(
             last.set(Some(Instant::now()));
             measured.fetch_max(budget::size_of(&scratch), Ordering::Relaxed);
         };
+        // The hub checks an analysis against the replay's team totals, and a
+        // replay a server recorded has none (issue #5699), so the hub would
+        // refuse the run. It is not played.
+        if let Ok((_, Some(outcome))) = divergence::read_recorded_outcome(&request.replay) {
+            if !outcome.has_totals() {
+                return Err(NO_TOTALS.to_string());
+            }
+        }
         analyse_replay(&request, &control, &on_poll, &ArchiveLookup)
     })
     .await
@@ -145,6 +154,10 @@ pub async fn run(
         scratch_peak: peak.load(Ordering::Relaxed),
     }
 }
+
+/// Why a replay with no team totals is not run.
+pub const NO_TOTALS: &str =
+    "this replay was recorded by a server and holds no team totals, which the hub needs to check an analysis";
 
 /// Where a job's recording is left.
 pub fn dump_path(scratch: &Path) -> PathBuf {
@@ -338,6 +351,7 @@ mod tests {
                 malformed_lines: 0,
                 truncated: false,
                 disagreements: Vec::new(),
+                totals_unchecked: false,
                 log_excerpt: vec!["Fatal: out of cheese".into()],
             },
             events: None,

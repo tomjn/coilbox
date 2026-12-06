@@ -1055,6 +1055,13 @@ function Stored({
               : t`Run ${at} with ${game} on engine ${engine}, in ${took}.`}
             {!diverged && ` ${t`Takes ${onDisk} on disk.`}`}
           </p>
+          {!diverged && stored.totalsUnchecked && (
+            <p className="max-w-prose text-xs text-amber-700 dark:text-amber-400">
+              <Trans>
+                Partly checked. This replay holds no team totals to compare.
+              </Trans>
+            </p>
+          )}
           {difference && (
             <p className="max-w-prose text-xs text-amber-700 dark:text-amber-400">
               {difference}

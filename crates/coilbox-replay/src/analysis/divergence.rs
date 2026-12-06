@@ -45,6 +45,11 @@
 //! with a gift and a capture in it. A logger with no `unit_given` lines failed
 //! that second match on the four counts alone.
 //!
+//! A replay a dedicated server recorded has no team totals, which is every
+//! Zero-K replay (issue #5699). A run of one is compared on the desync
+//! warnings, the winners and its game over frame, and the report says the
+//! totals were not checked. See [`RecordedOutcome::NoTotals`].
+//!
 //! Everything is compared for equality. No tolerance is applied, because none
 //! was needed: on the runs measured for this issue every figure matched to the
 //! last bit. Those were a 769 second Splinter Faction match
@@ -61,10 +66,12 @@
 //! places the end within one statistics period. Both are compared exactly, which
 //! pins the frame to the second.
 
+use std::path::Path;
+
 use serde::{Deserialize, Serialize};
 
 use super::log::{unit_defs_of, EventLog, LogLine, LoggedTeam, UnitEvent};
-use crate::model::{DemoTrailer, TeamStatSample};
+use crate::model::{DemoTrailer, StreamEvent, StreamEventKind, TeamStatSample};
 use crate::unit_def::UnitDef;
 
 /// `GAME_SPEED` in `rts/Sim/Misc/GlobalConstants.h`: simulation frames a
@@ -251,13 +258,79 @@ pub fn desync_warnings(engine_log: &str) -> usize {
     engine_log.matches("[DESYNC WARNING]").count()
 }
 
-/// Whether the replay recorded an outcome to check a run against.
+/// What a replay recorded of how its match ended, and so what a run of it can
+/// be checked against.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RecordedOutcome {
+    /// A player's engine recorded it. The trailer holds every team's final
+    /// totals and the header the game's length at game over.
+    Totals,
+    /// A dedicated server recorded it (issue #5699). In RecoilEngine the
+    /// server writes the winners and leaves the team statistics out, as the
+    /// lines that would write them are commented out in
+    /// `CGameServer::WriteDemoData`. It writes that block when it shuts down,
+    /// so the header's length is the server's last frame rather than the game
+    /// over, and its team count leaves out one team too many when the game
+    /// has Gaia. The replay's stream still holds each player's game over
+    /// report, and `first_report` is the frame of the first. A client sends
+    /// that report once it has simulated the game over, and the server has
+    /// sent that frame before it records the report, so the run's game over
+    /// can be no later.
+    NoTotals { first_report: i32 },
+}
+
+impl RecordedOutcome {
+    /// Whether a run was checked against every team's final totals.
+    pub fn has_totals(self) -> bool {
+        self == RecordedOutcome::Totals
+    }
+}
+
+/// What the replay recorded of its outcome, or `None` when it recorded none
+/// to check a run against.
 ///
-/// The engine writes the statistics when a game ends and at no other time, so a
-/// match that was quit part way through has none, and neither does one whose
-/// statistics were never recorded. There is then nothing to say a run matched.
-pub fn has_recorded_outcome(trailer: &DemoTrailer) -> bool {
-    !trailer.teams.is_empty() && trailer.teams.iter().all(|team| !team.samples.is_empty())
+/// A player's engine writes the statistics when a game ends and at no other
+/// time, so a match that was quit part way through has no teams in its
+/// trailer. A server writes its block even then, with no samples, so for a
+/// replay with no samples a game over report in the stream is what says the
+/// match ended. `first_game_over` reads the stream, which costs reading the
+/// whole file, and is only called for such a replay.
+pub fn recorded_outcome(
+    trailer: &DemoTrailer,
+    first_game_over: impl FnOnce() -> Option<i32>,
+) -> Option<RecordedOutcome> {
+    if trailer.teams.is_empty() {
+        return None;
+    }
+    if trailer.teams.iter().all(|team| !team.samples.is_empty()) {
+        return Some(RecordedOutcome::Totals);
+    }
+    if trailer.teams.iter().all(|team| team.samples.is_empty()) {
+        return first_game_over().map(|first_report| RecordedOutcome::NoTotals { first_report });
+    }
+    None
+}
+
+/// The frame of the first game over report in a replay's stream.
+pub fn first_game_over(events: &[StreamEvent]) -> Option<i32> {
+    events
+        .iter()
+        .filter(|event| matches!(event.kind, StreamEventKind::GameOver { .. }))
+        .map(|event| event.frame)
+        .min()
+}
+
+/// [`recorded_outcome`] of a replay file, with its trailer.
+pub fn read_recorded_outcome(
+    replay: &Path,
+) -> Result<(DemoTrailer, Option<RecordedOutcome>), String> {
+    let trailer = crate::demofile::read_trailer(replay)?;
+    let outcome = recorded_outcome(&trailer, || {
+        crate::stream::read_stream(replay)
+            .ok()
+            .and_then(|stream| first_game_over(&stream.events))
+    });
+    Ok((trailer, outcome))
 }
 
 /// Compare a run with the replay it played.
@@ -267,9 +340,14 @@ pub fn has_recorded_outcome(trailer: &DemoTrailer) -> bool {
 /// line: a run without one did not finish, which is a different answer from one
 /// that diverged and is the caller's to give.
 ///
+/// For a replay with [`RecordedOutcome::NoTotals`] only the desync warnings,
+/// the winners and the game over frame are compared, as the rest is not in
+/// the file.
+///
 /// Empty means the run reproduced the match.
 pub fn compare(
     trailer: &DemoTrailer,
+    outcome: RecordedOutcome,
     game_seconds: u32,
     log: &EventLog,
     desync_warnings: usize,
@@ -302,6 +380,20 @@ pub fn compare(
             difference: None,
             last_unit: None,
         });
+    }
+
+    if let RecordedOutcome::NoTotals { first_report } = outcome {
+        if over.frame > first_report {
+            found.0.push(Disagreement {
+                figure: "gameOverFrame".into(),
+                team: None,
+                recorded: format!("at or before {first_report}"),
+                observed: over.frame.to_string(),
+                difference: Some(f64::from(over.frame - first_report)),
+                last_unit: None,
+            });
+        }
+        return found.0;
     }
 
     found.count(
@@ -517,6 +609,104 @@ mod tests {
     use super::fixture::{fixture_trailer, FIXTURE_SECONDS};
     use super::*;
     use crate::model::TeamStatSeries;
+
+    /// [`super::compare`] for a replay a player's engine recorded.
+    fn compare(
+        trailer: &DemoTrailer,
+        game_seconds: u32,
+        log: &EventLog,
+        desync_warnings: usize,
+    ) -> Vec<Disagreement> {
+        super::compare(
+            trailer,
+            RecordedOutcome::Totals,
+            game_seconds,
+            log,
+            desync_warnings,
+        )
+    }
+
+    /// The fixture match's trailer as a dedicated server writes it: the same
+    /// winners, one team short, and no samples.
+    fn server_trailer() -> DemoTrailer {
+        let mut trailer = fixture_trailer();
+        trailer.teams.pop();
+        for team in &mut trailer.teams {
+            team.samples.clear();
+        }
+        trailer
+    }
+
+    /// The fixture's game over line is at frame 1501.
+    const SERVER: RecordedOutcome = RecordedOutcome::NoTotals { first_report: 1510 };
+
+    #[test]
+    fn a_run_of_a_server_replay_is_checked_on_what_the_server_recorded() {
+        // The server's length is its last frame, long after the game over.
+        let found = super::compare(&server_trailer(), SERVER, 70, &parse_log(FIXTURE), 0);
+        assert_eq!(found, Vec::new());
+
+        let mut trailer = server_trailer();
+        trailer.winning_ally_teams = vec![1];
+        let d = only(super::compare(&trailer, SERVER, 70, &parse_log(FIXTURE), 0));
+        assert_eq!(d.figure, "winners");
+
+        let d = only(super::compare(
+            &server_trailer(),
+            SERVER,
+            70,
+            &parse_log(FIXTURE),
+            3,
+        ));
+        assert_eq!(d.figure, "desyncWarnings");
+    }
+
+    #[test]
+    fn a_run_that_ended_after_a_player_reported_the_game_over_diverged() {
+        let reported = RecordedOutcome::NoTotals { first_report: 1500 };
+
+        let d = only(super::compare(
+            &server_trailer(),
+            reported,
+            70,
+            &parse_log(FIXTURE),
+            0,
+        ));
+        assert_eq!(d.figure, "gameOverFrame");
+        assert_eq!(
+            (d.recorded.as_str(), d.observed.as_str()),
+            ("at or before 1500", "1501")
+        );
+        assert_eq!(d.difference, Some(1.0));
+    }
+
+    #[test]
+    fn a_server_replay_with_a_game_over_report_has_an_outcome_without_totals() {
+        let reported = || Some(1510);
+        assert_eq!(recorded_outcome(&server_trailer(), reported), Some(SERVER));
+        assert_eq!(
+            recorded_outcome(&fixture_trailer(), || panic!("not read")),
+            Some(RecordedOutcome::Totals)
+        );
+        // A server writes its block when it shuts down, so one quit part way
+        // through has teams and no report.
+        assert_eq!(recorded_outcome(&server_trailer(), || None), None);
+    }
+
+    #[test]
+    fn the_first_game_over_report_is_the_earliest() {
+        let over = |frame, player| StreamEvent {
+            frame,
+            time: 0.0,
+            kind: StreamEventKind::GameOver {
+                player,
+                winning_ally_teams: vec![1],
+            },
+        };
+        let events = [over(52310, 2), over(52305, 1), over(52349, 3)];
+        assert_eq!(first_game_over(&events), Some(52305));
+        assert_eq!(first_game_over(&[]), None);
+    }
 
     #[test]
     fn a_run_that_matches_its_replay_has_nothing_to_report() {
@@ -816,14 +1006,15 @@ mod tests {
 
     #[test]
     fn a_replay_that_was_quit_part_way_has_no_outcome_to_check_against() {
-        assert!(has_recorded_outcome(&fixture_trailer()));
+        let none = || -> Option<i32> { panic!("not read") };
+        assert!(recorded_outcome(&fixture_trailer(), none).is_some());
 
         let mut quit = fixture_trailer();
         quit.teams.clear();
-        assert!(!has_recorded_outcome(&quit));
+        assert_eq!(recorded_outcome(&quit, none), None);
 
         let mut unrecorded = fixture_trailer();
         unrecorded.teams[1].samples.clear();
-        assert!(!has_recorded_outcome(&unrecorded));
+        assert_eq!(recorded_outcome(&unrecorded, none), None);
     }
 }
