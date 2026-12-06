@@ -133,7 +133,8 @@ function AwardList({
   seats: Seats;
 }) {
   return (
-    <dl className="flex flex-col gap-2 rounded-lg border border-border/50 bg-card p-3 text-sm">
+    // A small card for each award, as many to a row as fit (#5724).
+    <dl className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2 text-sm">
       {awards.map((award) => (
         <AwardRow key={award.id} source={source} award={award} seats={seats} />
       ))}
@@ -216,16 +217,21 @@ function AwardRow({
     }
   };
   return (
-    <div data-award={award.id} className="flex flex-col gap-0.5">
+    <div
+      data-award={award.id}
+      className="flex flex-col gap-0.5 rounded-lg border border-border/50 bg-card px-2.5 py-2"
+    >
       <dt className="text-xs text-muted-foreground">{i18n._(title)}</dt>
       {award.places.map(({ place, team, score }) => (
-        <dd key={team} className="flex items-baseline gap-2">
+        // The figure follows the name, and goes under it when the card is too
+        // narrow for both.
+        <dd key={team} className="flex flex-wrap items-baseline gap-x-2">
           <span className="w-4 shrink-0 text-xs tabular-nums text-muted-foreground">
             {formatNumber(place)}
           </span>
-          <span className="min-w-0 grow break-words">{nameOf(team)}</span>
+          <span className="min-w-0 break-words">{nameOf(team)}</span>
           {score !== null && (
-            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+            <span className="ms-auto text-xs tabular-nums text-muted-foreground">
               {scoreOf(score)}
             </span>
           )}
