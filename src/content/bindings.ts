@@ -1938,6 +1938,54 @@ export interface MatchStats {
     /** A row of `battles`, or `null`. */
     battle: (number | null)[];
   };
+  /**
+   * What counted as a stall, a loss to full storage and an idle factory.
+   * Added in version 6, present with `economy`. Times are in frames.
+   */
+  economyRules?: {
+    step: number;
+    stallPullFrames: number;
+    minExcess: number;
+    minFactoryIdle: number;
+    builderStep: number;
+  };
+  /**
+   * Each team's stalls, losses to full storage, idle factories and idle
+   * builders. Totals have one entry for each of `teams`, and times are in
+   * frames. Added in version 6.
+   */
+  economy?: {
+    teams: number[];
+    /** Absent for a track with no team numbers, and named in `missing`. */
+    stallFrames?: MatchStatsResources<number[]>;
+    excess?: MatchStatsResources<number[]>;
+    excessFrames?: MatchStatsResources<number[]>;
+    factoryFrames: number[];
+    idleFactoryFrames: number[];
+    builderFrames: number[];
+    idleBuilderFrames: number[];
+    /**
+     * Team, then sample: the share of finished builders with no work in ten
+     * thousandths, or `null` where the team had none. Sample `i` is at frame
+     * `firstFrame + i * economyRules.builderStep`.
+     */
+    idleBuilders: (number | null)[][];
+    stretches: {
+      team: number[];
+      /**
+       * 0 stalled on metal, 1 stalled on energy, 2 metal lost to full
+       * storage, 3 energy lost to full storage, 4 an idle factory.
+       */
+      kind: number[];
+      start: number[];
+      /** The first frame after the stretch. */
+      end: number[];
+      /** The idle factory's unit id, `null` for any other kind. */
+      unit: (number | null)[];
+      /** What was lost to full storage, `null` for any other kind. */
+      amount: (number | null)[];
+    };
+  };
 }
 
 /** Why a replay has no match stats file. */

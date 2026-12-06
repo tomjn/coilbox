@@ -28,16 +28,18 @@ use serde::{Deserialize, Serialize};
 mod advantage;
 mod battles;
 mod composition;
+mod economy;
 mod kills;
 mod value;
 
 pub use advantage::{RULES as ADVANTAGE_RULES, WHOLE as WHOLE_SHARE};
 pub use battles::RULES as BATTLE_RULES;
 pub use composition::why;
+pub use economy::{kind as economy_kind, RULES as ECONOMY_RULES};
 
 /// The version of the file's format. Raised whenever a part is added or a
 /// part's meaning changes, so a reader can tell a file made before the change.
-pub const STATS_VERSION: u32 = 5;
+pub const STATS_VERSION: u32 = 6;
 
 /// Frames between two samples of [`Value`].
 pub const VALUE_STEP: u32 = 30;
@@ -103,6 +105,83 @@ pub struct MatchStats {
     /// Added in version 5.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key_moments: Option<KeyMoments>,
+    /// The rules [`MatchStats::economy`] was worked out with. Added in version
+    /// 6, and present whenever `economy` is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub economy_rules: Option<EconomyRules>,
+    /// Added in version 6.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub economy: Option<Economy>,
+}
+
+/// What counted as a stall, as a loss to full storage and as an idle factory.
+/// Times are in frames.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct EconomyRules {
+    /// Frames in one step. Stalls and losses to full storage are judged a
+    /// step at a time, from the file's first frame.
+    pub step: u32,
+    /// How near to nothing counts as a stall. A team stalled on a resource in
+    /// a step when, on a frame of it, its pull was above its income and it
+    /// held less than its units asked for in this many frames.
+    pub stall_pull_frames: u32,
+    /// The least a team must lose to full storage in a step, in whole metal
+    /// or energy, for the step to count.
+    pub min_excess: u32,
+    /// The shortest time a factory has to stand idle to count.
+    pub min_factory_idle: u32,
+    /// Frames between two samples of [`Economy::idle_builders`].
+    pub builder_step: u32,
+}
+
+/// Each team's stalls, losses to full storage, idle factories and idle
+/// builders. The totals are columns with one entry for each of `teams`.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Economy {
+    /// Every team but Gaia's, in rising order.
+    pub teams: Vec<i32>,
+    /// Frames the team was stalled on each resource. `None` for a track with
+    /// no team numbers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stall_frames: Option<Resources<Vec<u32>>>,
+    /// Whole metal and energy lost because storage was full.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excess: Option<Resources<Vec<i64>>>,
+    /// Frames in which it lost any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excess_frames: Option<Resources<Vec<u32>>>,
+    /// Frames of finished factories, added up over the team's factories.
+    pub factory_frames: Vec<u32>,
+    /// Frames of those in which a factory stood idle, added up the same way.
+    pub idle_factory_frames: Vec<u32>,
+    /// Frames of finished builders, added up over the team's builders, as the
+    /// samples of `idle_builders` stand for them.
+    pub builder_frames: Vec<u32>,
+    pub idle_builder_frames: Vec<u32>,
+    /// The share of the team's finished builders with no work, in ten
+    /// thousandths, at every [`EconomyRules::builder_step`] frames from the
+    /// file's first frame: team, then sample. `None` where it had none.
+    pub idle_builders: Vec<Vec<Option<i64>>>,
+    pub stretches: EconomyStretches,
+}
+
+/// Each stretch of a stall, a loss to full storage or an idle factory, in
+/// order of start, as columns.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct EconomyStretches {
+    pub team: Vec<i32>,
+    /// What it is. See [`economy_kind`].
+    pub kind: Vec<u8>,
+    /// Its first frame, and the first frame after it.
+    pub start: Vec<i32>,
+    pub end: Vec<i32>,
+    /// The engine's id of the idle factory. `None` for any other kind.
+    pub unit: Vec<Option<i32>>,
+    /// Whole metal or energy lost to full storage. `None` for any other kind.
+    pub amount: Vec<Option<i64>>,
 }
 
 /// How the advantage was sampled and what counted as a key moment. Shares
@@ -603,6 +682,21 @@ fn compute_with<R: Read + Seek>(
         first_frame,
         &ADVANTAGE_RULES,
     );
+    let teams: Vec<i32> = advantage.teams.iter().flatten().copied().collect();
+    let (economy, has_numbers) = economy::economy(
+        log,
+        track,
+        unit_defs,
+        &teams,
+        first_frame,
+        last_frame,
+        &ECONOMY_RULES,
+    )?;
+    if !has_numbers {
+        for key in ["stallFrames", "excess", "excessFrames"] {
+            missing.push(format!("economy.{key}"));
+        }
+    }
 
     Ok(MatchStats {
         stats_version: STATS_VERSION,
@@ -623,6 +717,8 @@ fn compute_with<R: Read + Seek>(
         advantage_rules: Some(ADVANTAGE_RULES),
         advantage: Some(advantage),
         key_moments: Some(key_moments),
+        economy_rules: Some(ECONOMY_RULES),
+        economy: Some(economy),
     })
 }
 

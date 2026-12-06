@@ -2,7 +2,7 @@
 
 A match stats file holds figures worked out once from an analysed replay, so a reader can draw them without the event log or the track. It says what each team owned at every moment of the match and what that was worth. Coilbox, the replay runner and the hub read the same file.
 
-This page is the contract with the hub. It describes version 5. The Rust crate `crates/coilbox-match-stats` (issue #5632) writes it, from the event log and the [track](replay-track-format.md) of one analysis. The design it follows is `docs/superpowers/specs/2026-12-05-replay-unit-state-and-match-stats-design.md`.
+This page is the contract with the hub. It describes version 6. The Rust crate `crates/coilbox-match-stats` (issue #5632) writes it, from the event log and the [track](replay-track-format.md) of one analysis. The design it follows is `docs/superpowers/specs/2026-12-05-replay-unit-state-and-match-stats-design.md`.
 
 ## The file
 
@@ -14,11 +14,11 @@ Frames are simulation frames, counted from the start of the match. `framesPerSec
 
 ## Versions
 
-`statsVersion` is 5 in this version. It goes up when a part is added to the file or a part changes what it means. A file with an older `statsVersion` than the reader's is out of date, and the app and the runner make it again from the same log and track with no engine run.
+`statsVersion` is 6 in this version. It goes up when a part is added to the file or a part changes what it means. A file with an older `statsVersion` than the reader's is out of date, and the app and the runner make it again from the same log and track with no engine run.
 
-Version 1 has [unit types](#unit-types), [composition](#composition) and [value](#value). Version 2 adds [kills](#kills) and [team unit types](#team-unit-types), and changes nothing in the version 1 parts. Version 3 adds the `mobile` column to [unit types](#unit-types), and changes no other column. Version 4 adds [battles](#battles) and the `battleRules` header key, and changes nothing in the earlier parts. Version 5 adds [advantage](#advantage), [key moments](#key-moments) and the `advantageRules` header key, and changes nothing in the earlier parts.
+Version 1 has [unit types](#unit-types), [composition](#composition) and [value](#value). Version 2 adds [kills](#kills) and [team unit types](#team-unit-types), and changes nothing in the version 1 parts. Version 3 adds the `mobile` column to [unit types](#unit-types), and changes no other column. Version 4 adds [battles](#battles) and the `battleRules` header key, and changes nothing in the earlier parts. Version 5 adds [advantage](#advantage), [key moments](#key-moments) and the `advantageRules` header key, and changes nothing in the earlier parts. Version 6 adds [economy](#economy) and the `economyRules` header key, and changes nothing in the earlier parts.
 
-The file is made in parts. Later versions add matchups, economy health and first sight, each raising `statsVersion`. A part the writer could not make is left out of the file and named in `missing`. A column the writer could not fill is named there as the part's key, a dot and the column's key, such as `battles.wreckMetal`, and the part is still in the file.
+The file is made in parts. Later versions add matchups and first sight, each raising `statsVersion`. A part the writer could not make is left out of the file and named in `missing`. A column the writer could not fill is named there as the part's key, a dot and the column's key, such as `battles.wreckMetal`, and the part is still in the file.
 
 ## In the app
 
@@ -32,7 +32,7 @@ The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings
 
 | Key | Type | What it is |
 |---|---|---|
-| `statsVersion` | integer | The format version, 5 |
+| `statsVersion` | integer | The format version, 6 |
 | `gameId` | string | The replay's game id, 32 lowercase hex digits, from the track's header |
 | `loggerVersion` | integer | The version of the logger that wrote the event log, as stamped on the stored analysis |
 | `recorderVersion` | integer | The version of the recorder that wrote the track, from the track's header |
@@ -50,6 +50,8 @@ The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings
 | `advantageRules` | object | The [rules](#advantage-rules) advantage and key moments were worked out with. Present whenever `advantage` is |
 | `advantage` | object | [Advantage](#advantage). Absent in a file before version 5 |
 | `keyMoments` | object | [Key moments](#key-moments). Absent in a file before version 5 |
+| `economyRules` | object | The [rules](#economy-rules) economy was worked out with. Present whenever `economy` is |
+| `economy` | object | [Economy](#economy). Absent in a file before version 6 |
 
 ## Unit types
 
@@ -288,6 +290,89 @@ Two moments can be in the same battle. A long battle can turn more than once, an
 | `minSwing` | integer | 500 | The least rise in army share, in ten thousandths, that is a key moment |
 | `minArmy` | integer | 2000 | The least army value of all sides together at both ends of a stretch, in ten thousandths of the most they had at any sample |
 
+## Economy
+
+Where each team's economy let it down: when it stalled on metal or energy, what it lost because its storage was full, when its factories stood idle and how many of its builders had no work. Every team but Gaia's is in it.
+
+All times in this part are in frames. Divide by `framesPerSecond` for seconds.
+
+| Key | Type | What it is |
+|---|---|---|
+| `teams` | array of integers | Every team but Gaia's, in rising order. Every total below has one entry for each team, in this order |
+| `stallFrames` | object | `metal` and `energy`, each an array of integers: the frames the team was [stalled](#stalls) on that resource. Absent when the track has no team numbers, and then `missing` names `economy.stallFrames` |
+| `excess` | object | `metal` and `energy`, each an array of integers: the whole metal or energy the team [lost to full storage](#lost-to-full-storage). Absent with `stallFrames`, and then `missing` names `economy.excess` |
+| `excessFrames` | object | `metal` and `energy`, each an array of integers: the frames in which the team lost any. Absent with `stallFrames`, and then `missing` names `economy.excessFrames` |
+| `factoryFrames` | array of integers | The frames of the team's finished factories, added up over its factories. Two factories for 100 frames are 200 |
+| `idleFactoryFrames` | array of integers | The frames of those in which a factory was [idle](#idle-factories), added up the same way. It is the sum of the team's idle factory stretches |
+| `builderFrames` | array of integers | The frames of the team's finished [builders](#idle-builders), added up over its builders, as the samples of `idleBuilders` count them |
+| `idleBuilderFrames` | array of integers | The frames of those in which a builder had no work, counted the same way |
+| `idleBuilders` | array of arrays | The share of the team's finished builders with no work, in ten thousandths: team, then sample. 10,000 is all of them. `null` at a sample where the team had no finished builder |
+| `stretches` | object | The [stretches](#stretches): a table with a row for each stall, loss to full storage and idle factory |
+
+Sample `i` of `idleBuilders` is at frame `firstFrame + i * economyRules.builderStep`, and there are `floor((lastFrame - firstFrame) / economyRules.builderStep) + 1` samples.
+
+A team with no factory has 0 in `factoryFrames` and `idleFactoryFrames`. A team with no builder has 0 in `builderFrames` and `null` at every sample of `idleBuilders`.
+
+### Stretches
+
+A table with one row for each stretch, in order of `start`, then `team`, then `kind`.
+
+| Column | Type | What it is |
+|---|---|---|
+| `team` | integer | The team, one of `teams` |
+| `kind` | integer | What happened: 0 stalled on metal, 1 stalled on energy, 2 metal lost to full storage, 3 energy lost to full storage, 4 a factory idle |
+| `start` | integer | The stretch's first frame |
+| `end` | integer | The first frame after it, so the stretch is `end - start` frames long |
+| `unit` | integer or `null` | For an idle factory, the engine's unit id of the factory. The engine hands ids out again, so the id names the factory only while it lives. `null` for every other kind |
+| `amount` | integer or `null` | For a loss to full storage, the whole metal or energy lost in the stretch. `null` for every other kind |
+
+The stretches of one team and kind add up to its total: kinds 0 and 1 to `stallFrames`, 2 and 3 to `excessFrames` and `excess`, and 4 to `idleFactoryFrames`. A team with no team numbers has no stretch of kinds 0 to 3.
+
+### Stalls
+
+A team stalls on a resource when its units ask for more than it has, so they build slower or stop. The track's [team numbers](replay-track-format.md#team-numbers) give what the team held (code 0 for metal, 16 for energy), its pull (2 and 18), which is what its units asked for, and its income (3 and 19).
+
+Time is cut into steps of `economyRules.step` frames from `firstFrame`. A team stalled on a resource for a whole step when, on any frame of the step, its pull was above its income and it held less than its units ask for in `economyRules.stallPullFrames` frames. The engine adds pull and income up over 30 frames, so that is `pull / 30 * stallPullFrames`. Consecutive stalled steps are one stretch.
+
+### Lost to full storage
+
+The team numbers' excess (codes 8 and 24) is what the engine threw away because the team's storage was full, added up over 30 frames. A step's loss is the excess of each of its frames divided by 30, added up. A step counts when its loss is at least `economyRules.minExcess`, and consecutive steps that count are one stretch. `excess` adds up the steps that count.
+
+The engine reports pull, income and excess once a second for the second before, so a stretch can start up to a second after what caused it.
+
+### Idle factories
+
+A factory is a unit type that does not move and has a build menu: the `factory` class. A finished factory is busy from the frame the event log's `unit_created` line names it as a unit's `builder` until that unit is finished or destroyed, and idle at every other frame until it is destroyed or the match ends. A factory waiting for metal or energy is busy. An idle stretch counts only when it is at least `economyRules.minFactoryIdle` frames long, as a factory is idle for a few frames between one unit and the next.
+
+A unit destroyed on the frame it was created can have its `unit_destroyed` line before its `unit_created` line. Such a unit does not make its factory busy. A factory given to another team ends its stretch on the old team and starts one on the new.
+
+### Idle builders
+
+A builder is a unit type of the `builder` class, which is anything that builds and is not a factory, nano turrets included. At each sample, a team's finished builders are its units of those types that exist at the frame and have their build progress at full. A builder has no work when the track's builder work for it, its target track with weapon number 0, has no key at or before the frame or its last key is of kind 0. Reclaiming, repairing, resurrecting, capturing and terraforming are all work.
+
+`builderFrames` is the count of finished builders at each sample times `builderStep`, added up, and `idleBuilderFrames` the same for those with no work.
+
+### Economy rules
+
+`economyRules` holds the values the file's economy was worked out with. They were chosen by reading the two matches under [sizes](#sizes), and a later version may change them.
+
+| Key | Type | Value in version 6 | What it is |
+|---|---|---|---|
+| `step` | integer | 30 | Frames in one step of stalls and losses to full storage, so one second. The engine adds a team's economy up once a second, so a shorter step would not show more |
+| `stallPullFrames` | integer | 1 | How near to nothing counts as a stall: the team held less than its units ask for in this many frames |
+| `minExcess` | integer | 1 | The least metal or energy lost in a step for the step to count. The team numbers may be up to half a unit off, so less is not a loss |
+| `minFactoryIdle` | integer | 90 | The shortest idle stretch of a factory that counts, so 3 seconds |
+| `builderStep` | integer | 150 | Frames between two samples of `idleBuilders`, so one every 5 seconds |
+
+Why these values:
+
+- In the Splinter Faction match below, energy held swings by 100 or more within a second as units take it and income arrives, so a team can hold 50 and still pay for everything. In its first stall, from 5:54 to 6:08, the team held under 8 energy on at least one frame of every second. Held below one frame's pull catches those, and every one of the 140 stalled seconds it found was followed by an economy update in which the engine paid the team's units less than they asked for, which is the engine's own sign of a stall. The engine paid short in 6 other seconds.
+- A fixed amount would not fit both games and every stage of a match, as a late game asks for hundreds a frame and an early one for a few.
+- Neither AI in the Beyond All Reason match below held less than 200 metal or 20 energy while its pull was above its income, and the rule finds one second of energy stall in 45 minutes. The engine paid that match's energy short in 1,075 seconds without a stall, while the team held energy, so pull above expense alone is not a stall there.
+- In the Beyond All Reason match, the factories stood idle between two units for 1 to 3 seconds 249 times, and for longer 20 times, up to 592 seconds. The short gaps are the AI giving the next order.
+
+Zero-K pays income through its own Lua. These figures have not been checked on a Zero-K match, so a stall or loss there rests on the engine's numbers matching what the game pays.
+
 ## Checks
 
 The writer checks its own work before it writes anything. For each team on the log's `game_over` line, the number of `started` rows must equal the engine's `unitsProduced`, and the number of `lost` and `replaced` rows must equal the engine's `unitsDied`. A unit the `game_over` line lists in `dying` had a `unit_destroyed` line and was not yet counted by the engine, so its row is left out of the second count. A file that fails either count is not written.
@@ -304,19 +389,19 @@ A reader that keeps the analysis log can repeat the count check. Nothing else in
 
 Measured on 6 December 2026 with `cargo run --release -p coilbox-match-stats --example measure`, on copies of the stored analysis, unit definition set and track. "JSON" is the file before gzip and "gzip" is the file as stored and sent.
 
-| Match | Length | Frames | Teams | Unit types | Composition rows | Value samples | Kills rows | Team unit types rows | Battles | Key moments | JSON bytes | gzip bytes |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Beyond All Reason, the track format page's benchmark, `6e52cd6a04243a12ff259e18e463ffda` | 45.83 minutes | 82,496 | 2 | 101 | 3,516 | 2,750 | 856 | 129 | 21 | 5 | 546,510 | 75,100 |
-| Splinter Faction, `2081096badb8e5a0a4634e7c370c9bb4` | 9.5 minutes | 17,117 | 2 | 27 | 870 | 571 | 218 | 41 | 4 | 4 | 105,624 | 17,194 |
+| Match | Length | Frames | Teams | Unit types | Composition rows | Value samples | Kills rows | Team unit types rows | Battles | Key moments | Economy stretches | JSON bytes | gzip bytes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Beyond All Reason, the track format page's benchmark, `6e52cd6a04243a12ff259e18e463ffda` | 45.83 minutes | 82,496 | 2 | 101 | 3,516 | 2,750 | 856 | 129 | 21 | 5 | 90 | 554,686 | 77,373 |
+| Splinter Faction, `2081096badb8e5a0a4634e7c370c9bb4` | 9.5 minutes | 17,117 | 2 | 27 | 870 | 571 | 218 | 41 | 4 | 4 | 33 | 108,006 | 17,929 |
 
-In version 4, before advantage and key moments, the same matches were 524,114 and 100,729 bytes of JSON, and 67,421 and 15,349 bytes of gzip. In version 3, before battles, the same matches were 517,204 and 98,900 bytes of JSON, and 65,440 and 14,722 bytes of gzip. In version 1, before kills and team unit types, they were 482,556 and 90,355 bytes of JSON, and 54,310 and 11,853 bytes of gzip.
+In version 5, before economy, the same matches were 546,510 and 105,624 bytes of JSON, and 75,100 and 17,194 bytes of gzip. In version 4, before advantage and key moments, the same matches were 524,114 and 100,729 bytes of JSON, and 67,421 and 15,349 bytes of gzip. In version 3, before battles, the same matches were 517,204 and 98,900 bytes of JSON, and 65,440 and 14,722 bytes of gzip. In version 1, before kills and team unit types, they were 482,556 and 90,355 bytes of JSON, and 54,310 and 11,853 bytes of gzip.
 
-Neither track holds feature metal, as both were recorded before recorder version 8, so both files name `battles.wreckMetal` in `missing`. `cargo run --release -p coilbox-match-stats --example battles` prints a match's battles, and checks them against the units killed by another team in the log. `--example moments` prints its key moments, with each side's army value, share and metal lost over each moment's stretch.
+Neither track holds feature metal, as both were recorded before recorder version 8, so both files name `battles.wreckMetal` in `missing`. `cargo run --release -p coilbox-match-stats --example battles` prints a match's battles, and checks them against the units killed by another team in the log. `--example moments` prints its key moments, with each side's army value, share and metal lost over each moment's stretch. `--example economy` prints each team's economy totals and stretches, checks each stall against the engine paying a team short, and counts the builders that have builder work in the track.
 
-Both tracks hold team numbers, from recorder versions 4 and 5, so both files have the income shares.
+Both tracks hold team numbers, from recorder versions 4 and 5, so both files have the income shares, the stalls and the losses to full storage. Of the builders in each track, 138 of 158 in the Beyond All Reason match and 36 of 39 in the Splinter Faction one have any builder work, and the rest never had any.
 
 The Splinter Faction row is not the 12.83 minute benchmark the track format page measures. That replay's stored analysis is from logger version 1 and diverged, its track is no longer stored, and the game build it was recorded on, `SplinterFaction $VERSION`, is not installed, so it could not be recorded again. The row is instead the longest Splinter Faction match that had a stored analysis and a track in the profile measured, and its analysis reproduced the match.
 
-The hub takes the file in one request with a limit of 5 MB. The larger file is 75,100 bytes compressed, under 2% of that.
+The hub takes the file in one request with a limit of 5 MB. The larger file is 77,373 bytes compressed, under 2% of that.
 
-Each file took under 0.3 seconds to compute on an Apple silicon Mac: 278 ms for the Beyond All Reason match and 48 ms for the Splinter Faction one, in a release build. Finding battles reads the track a second time for the units in each battle's area, and the income shares read it a third time for the team numbers. Version 4 took 196 ms and 34 ms. Version 3 took 110 ms and 23 ms, and version 1 took 77 ms and 14 ms.
+Each file took under half a second to compute on an Apple silicon Mac: 431 ms for the Beyond All Reason match and 75 ms for the Splinter Faction one, in a release build, measured with a load average of 6 from other work. Finding battles reads the track a second time for the units in each battle's area, the income shares read it a third time for the team numbers, and economy reads it twice more, for the team numbers of every frame and for the builders. Version 5 took 278 ms and 48 ms. Version 4 took 196 ms and 34 ms. Version 3 took 110 ms and 23 ms, and version 1 took 77 ms and 14 ms.

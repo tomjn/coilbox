@@ -86,6 +86,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "battles        {}",
         stats.battles.as_ref().map_or(0, |b| b.start.len())
     );
+    println!(
+        "key moments    {}",
+        stats.key_moments.as_ref().map_or(0, |m| m.frame.len())
+    );
+    println!(
+        "economy rows   {}",
+        stats.economy.as_ref().map_or(0, |e| e.stretches.team.len())
+    );
     println!("json bytes     {}", json.len());
     println!("gzip bytes     {}", file.len());
     println!("computed in    {took:.2?}");

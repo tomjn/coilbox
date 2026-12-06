@@ -201,7 +201,10 @@ fn a_track_with_no_team_numbers_names_the_income_missing() {
         vec![
             "battles.wreckMetal",
             "advantage.metalIncome",
-            "advantage.energyIncome"
+            "advantage.energyIncome",
+            "economy.stallFrames",
+            "economy.excess",
+            "economy.excessFrames"
         ]
     );
     assert_eq!(stats.key_moments.as_ref().unwrap().frame[0], FIGHT);
