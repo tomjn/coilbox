@@ -68,6 +68,7 @@ const unit = (
   build,
   flags: 0,
   stockpile: 0,
+  shield: 0,
   params: 0,
 });
 

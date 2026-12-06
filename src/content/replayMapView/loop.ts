@@ -1,4 +1,5 @@
 import type { ReplayTrackError, ReplayTrackHandle } from "../replayTrack";
+import type { UnitCircles } from "./circles";
 import type { ReplayClock } from "./clock";
 import type { UnitIcons } from "./icons";
 import {
@@ -42,6 +43,8 @@ export interface MapViewOptions {
   bars?: boolean;
   /** The chosen unit's range rings (#5642). Left out or null there are none. */
   rings?: RangeRings | null;
+  /** The shield and decloak circles (#5651). Left out or null there are none. */
+  circles?: UnitCircles | null;
   /** The canvas's context and its size now, or null when there is none. */
   surface(): { ctx: PaintContext; view: MapViewport } | null;
   env: MapViewEnv;
@@ -74,6 +77,9 @@ export interface MapView {
   setBars(on: boolean): void;
   /** Draw these range rings from the next picture, or none for null. */
   setRings(rings: RangeRings | null): void;
+  /** Draw these shield and decloak circles from the next picture, or none
+   *  for null. */
+  setCircles(circles: UnitCircles | null): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
   pick(
     x: number,
@@ -109,6 +115,7 @@ export function createMapView(options: MapViewOptions): MapView {
   let states = options.states ?? null;
   let bars = options.bars ?? false;
   let rings = options.rings ?? null;
+  let circles = options.circles ?? null;
   const scene = createMapScene();
   let shown = false;
   let dirty = true;
@@ -149,6 +156,7 @@ export function createMapView(options: MapViewOptions): MapView {
       states,
       bars,
       rings,
+      circles,
     );
     painted = surface.view;
     say({ kind: "ready" });
@@ -225,6 +233,11 @@ export function createMapView(options: MapViewOptions): MapView {
     setRings(next) {
       if (next === rings) return;
       rings = next;
+      invalidate();
+    },
+    setCircles(next) {
+      if (next === circles) return;
+      circles = next;
       invalidate();
     },
     pick(x, y) {

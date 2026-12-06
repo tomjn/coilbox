@@ -338,6 +338,7 @@ describe("the unit dots layer", () => {
             health: 1,
             build: 1,
             stockpile: 0,
+            shield: 0,
             params: 0,
             ...u,
           });

@@ -163,6 +163,7 @@ function fakeHandle(units: Partial<UnitMark>[]): ReplayTrackHandle {
           build: 1,
           flags: 0,
           stockpile: 0,
+          shield: 0,
           params: 0,
           ...u,
         });
