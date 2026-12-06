@@ -50,6 +50,7 @@ use coilbox_track_thin::{thin_dump_cancellable, ThinError, ThinOptions, ThinRepo
 
 use super::super::def_sets;
 use super::super::recording_costs;
+use super::super::stats_store;
 use super::super::track_budget;
 use super::super::track_store;
 use super::launch::RunControl;
@@ -389,6 +390,8 @@ struct Shared {
     analyses: PathBuf,
     /// Where tracks are stored. See [`track_store`].
     tracks: PathBuf,
+    /// Where match stats files are stored. See [`stats_store`].
+    stats: PathBuf,
     /// Where a recorder's dump is left until it has been thinned. Outside a
     /// run's scratch folder, which is deleted before the dump is read.
     recordings: PathBuf,
@@ -470,6 +473,7 @@ impl AnalysisQueue {
     ) -> Self {
         AnalysisQueue(Arc::new(Shared {
             engine: Box::new(engine),
+            stats: stats_store::dir_beside(&analyses),
             analyses,
             tracks,
             recordings,
@@ -1044,6 +1048,9 @@ fn work(shared: &Arc<Shared>) {
         if matches!(recorded, Recorded::Stored) {
             keep_cost(shared, &spec, &result, began.elapsed());
         }
+        if matches!(outcome, Outcome::Stored) {
+            keep_stats(shared, &spec, &recorded);
+        }
         finish(shared, outcome, recorded);
     }
 }
@@ -1105,6 +1112,26 @@ fn keep_cost(
     };
     if let Err(e) = recording_costs::record(&shared.tracks, cost) {
         eprintln!("replay recording: {e}");
+    }
+}
+
+/// Make the match stats file for an analysis just stored, from it and the
+/// track just stored (issue #5638). An analysis stored with no new track, which
+/// includes one that diverged, has its earlier file removed, as that file was
+/// made from the earlier run. A file that cannot be made loses the stats page
+/// and nothing else, so it is logged and the run still counts as stored.
+fn keep_stats(shared: &Shared, spec: &JobSpec, recorded: &Recorded) {
+    if matches!(recorded, Recorded::Stored) {
+        let folders = stats_store::Folders {
+            analyses: &shared.analyses,
+            tracks: &shared.tracks,
+            stats: &shared.stats,
+        };
+        if let Err(why) = stats_store::make(folders, &spec.game_id) {
+            eprintln!("match stats: none for {}: {}", spec.game_id, why.message);
+        }
+    } else if let Err(e) = stats_store::remove(&shared.stats, &spec.game_id) {
+        eprintln!("match stats: {e}");
     }
 }
 
@@ -1576,6 +1603,9 @@ mod tests {
         /// Whether the recorder leaves a file. Off is a recorder that did not
         /// load.
         recorder_writes: AtomicBool,
+        /// The logger's lines a finished run gives, in place of the logger's
+        /// fixture match.
+        lines: Mutex<Option<Vec<String>>>,
     }
 
     /// What a fake thinning does with a dump.
@@ -1604,6 +1634,7 @@ mod tests {
                 thin_script: Mutex::new(ThinScript::Real),
                 thinned: AtomicUsize::new(0),
                 recorder_writes: AtomicBool::new(true),
+                lines: Mutex::new(None),
             })
         }
 
@@ -1721,6 +1752,12 @@ mod tests {
                 Script::Finish(status) => {
                     on_poll(progress(60));
                     let mut run = run_with(status);
+                    if let Some(lines) = self.lines.lock().unwrap().clone() {
+                        let log = super::super::log::parse_log(&(lines.join("\n") + "\n"));
+                        run.report.header = log.header().cloned();
+                        run.report.counts = log.counts();
+                        run.events = run.events.is_some().then_some(lines);
+                    }
                     run.recording = self.leave_dump(record_to, true);
                     Ok(run)
                 }
@@ -1964,6 +2001,41 @@ mod tests {
                 .total,
             24
         );
+    }
+
+    #[test]
+    fn an_analysis_job_leaves_a_stats_file() {
+        let world = World::new(Script::Finish(AnalysisStatus::Reproduced));
+        *world.engine.lines.lock().unwrap() = Some(stats_store::tests::match_lines());
+
+        assert_eq!(world.ask(ID), Enqueued::Queued);
+        let idle = world.until_idle();
+
+        assert!(idle.failures.is_empty(), "{:?}", idle.failures);
+        assert_eq!((idle.stored, idle.tracks), (1, 1));
+        let stats = stats_store::read(&stats_store::dir_beside(&world.analyses()), ID)
+            .unwrap()
+            .expect("a stats file");
+        assert_eq!(stats.stats_version, coilbox_match_stats::STATS_VERSION);
+        assert_eq!(stats.game_id, ID);
+    }
+
+    #[test]
+    fn a_diverged_job_removes_the_stats_file_of_the_run_before() {
+        let world = World::new(Script::Finish(AnalysisStatus::Reproduced));
+        *world.engine.lines.lock().unwrap() = Some(stats_store::tests::match_lines());
+        world.ask(ID);
+        world.until_idle();
+        let stats = stats_store::dir_beside(&world.analyses());
+        assert!(stats_store::read(&stats, ID).unwrap().is_some());
+
+        world.engine.set(Script::Finish(AnalysisStatus::Diverged));
+        world.queue.enqueue(job(ID, true)).unwrap();
+        world.until("the second run to finish", |s| {
+            s.stored == 2 && s.running.is_none()
+        });
+
+        assert_eq!(stats_store::read(&stats, ID).unwrap(), None);
     }
 
     /// A run by a logger that lists the engine's unit definitions: the four of

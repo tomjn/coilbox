@@ -42,6 +42,8 @@ coilbox-springlua = { path = "../coilbox-springlua" }
 # replay track store (issue #3786).
 coilbox-track = { path = "../coilbox-track" }
 coilbox-track-thin = { path = "../coilbox-track-thin" }
+# Works out the match stats file kept beside each analysis (issue #5638).
+coilbox-match-stats = { path = "../coilbox-match-stats" }
 # The coded errors a failed track download from the hub is reported as (issue #5520).
 coilbox-ui-error = { path = "../coilbox-ui-error" }
 flate2 = "1"
