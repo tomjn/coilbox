@@ -1,7 +1,7 @@
 import { plural, t } from "@lingui/core/macro";
 import { useLingui as useLocale } from "@lingui/react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@picoframe/frame";
+import { Button, cn } from "@picoframe/frame";
 import { Loader2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ToggleGroup } from "@/components/ui/toggle-group";
@@ -22,10 +22,12 @@ import {
 } from "../../replayMapView/loop";
 import type { PaintCounts, TeamStyle } from "../../replayMapView/paint";
 import { TIMELINE_KEYS } from "../../replayMapView/timelineKeys";
+import { layerStyle } from "../../replayMapView/zoom";
 import { teamLabel } from "../../replaySideLabel";
 import type { ReplayTrackError, ReplayTrackHandle } from "../../replayTrack";
 import { type UnitDrawing, useUnitDrawing } from "../../unitMapDrawing";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
+import { useMapZoom } from "../../useMapZoom";
 import { useMatchClock } from "../../useMatchClock";
 import { usePrimaryPlayer } from "../../usePrimaryPlayer";
 import { useMapLayerToggles } from "../../useReplayMapLayers";
@@ -34,9 +36,14 @@ import { useSpawnedStarts } from "../../useSpawnedStarts";
 import { useUnitMapIcons } from "../../useUnitMapIcons";
 import { useUnitMapStyles } from "../../useUnitMapStyles";
 import { RailSwitch } from "./RailSwitch";
-import { LayerSwitches, MapHelp, ReplayMapLayout } from "./ReplayMapRail";
+import {
+  LayerSwitches,
+  MapHelp,
+  ReplayMapLayout,
+  ZoomHelp,
+} from "./ReplayMapRail";
 import { StartAreas, StartDotMarks } from "./ReplayStartAreas";
-import { useTimelineKeys } from "./ReplayTimelineDock";
+import { ownedByTarget, useTimelineKeys } from "./ReplayTimelineDock";
 
 /** Said under the analysis and recording section, which has already said the
  *  track is out of date. This says what that means here. */
@@ -229,6 +236,12 @@ function Legend({
       <p className="text-muted-foreground">
         <Trans>The keys work while focus is in the map or the timeline.</Trans>
       </p>
+      <ZoomHelp />
+      <p className="text-muted-foreground">
+        <Trans>
+          While focus is in the map, + and - zoom rather than change the speed.
+        </Trans>
+      </p>
     </>
   );
 }
@@ -278,7 +291,15 @@ export function placeName(
 ): void {
   if (!label || !canvas) return;
   const box = canvas.getBoundingClientRect();
-  if (!ring || box.width === 0 || canvas.width === 0) {
+  if (
+    !ring ||
+    box.width === 0 ||
+    canvas.width === 0 ||
+    ring.x < 0 ||
+    ring.y < 0 ||
+    ring.x > canvas.width ||
+    ring.y > canvas.height
+  ) {
     label.style.visibility = "hidden";
     return;
   }
@@ -408,6 +429,10 @@ function UnitsView({
   const countsRef = useRef<HTMLParagraphElement | null>(null);
   const nameRef = useRef<HTMLParagraphElement | null>(null);
   const viewRef = useRef<MapView | null>(null);
+  const zoom = useMapZoom(groundRef);
+  // Read by the loop at each picture, so a pan draws without a new loop.
+  const zoomRef = useRef(zoom.view);
+  zoomRef.current = zoom.view;
   const [status, setStatus] = useState<MapViewStatus>({ kind: "ready" });
   const [pointed, setPointed] = useState<Named | null>(null);
   const [chosen, setChosen] = useState<Named | null>(null);
@@ -463,18 +488,22 @@ function UnitsView({
       teams: stylesRef.current,
       icons: iconsRef.current,
       explosions: explosionsRef.current,
-      surface: () =>
-        ctx && canvas.width > 0
-          ? {
-              ctx,
-              view: {
-                width: canvas.width,
-                height: canvas.height,
-                scale: canvas.width / mapX,
-                pixelRatio,
-              },
-            }
-          : null,
+      surface: () => {
+        if (!ctx || canvas.width === 0) return null;
+        const { zoom: z, x, y } = zoomRef.current;
+        return {
+          ctx,
+          view: {
+            width: canvas.width,
+            height: canvas.height,
+            scale: (canvas.width * z) / mapX,
+            pixelRatio,
+            originX: x * mapX,
+            originZ: y * mapZ,
+            zoom: z,
+          },
+        };
+      },
       env: {
         requestFrame: (callback) => requestAnimationFrame(callback),
         cancelFrame: (id) => cancelAnimationFrame(id),
@@ -553,6 +582,11 @@ function UnitsView({
     viewRef.current?.setTeams(styles);
   }, [styles]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the loop reads the zoom from its ref, and this says it has changed
+  useEffect(() => {
+    viewRef.current?.invalidate();
+  }, [zoom.view]);
+
   useEffect(() => {
     viewRef.current?.setIcons(icons);
   }, [icons]);
@@ -592,26 +626,50 @@ function UnitsView({
           aria-label={tr`Recorded match`}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: where keyboard focus lands to use the timeline's keys on the map.
           tabIndex={0}
-          onKeyDown={keys?.onKeyDown}
+          onKeyDown={(event) => {
+            // The map's own zoom keys come first while focus is in it, and
+            // the timeline has the rest.
+            if (
+              !event.defaultPrevented &&
+              !ownedByTarget(event.target, event.key) &&
+              zoom.onKey(event)
+            ) {
+              event.preventDefault();
+              return;
+            }
+            keys?.onKeyDown(event);
+          }}
           className="flex flex-col gap-1.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div
             ref={groundRef}
             data-map-ground
             style={{ aspectRatio: `${mapX} / ${mapZ}` }}
-            className="relative w-full overflow-hidden rounded-md border border-border/50 bg-[#0d1117]"
-          >
-            {minimapUrl && (
-              <img
-                src={minimapUrl}
-                alt={tr`Minimap of ${mapName}`}
-                className="absolute inset-0 size-full object-fill"
-              />
+            className={cn(
+              "relative w-full overflow-hidden rounded-md border border-border/50 bg-[#0d1117]",
+              zoom.groundClass,
             )}
-            {/* Under the canvas, so a box or a dot never hides a unit or takes
-                the pointer from it. */}
-            {on.startBoxes && <StartAreas set={startAreas} named={false} />}
-            <StartDotMarks dots={dots} />
+          >
+            {/* The whole map at the zoom, so the minimap is drawn from its
+                own pixels and a dot keeps its size. */}
+            <div
+              data-map-layer
+              className="absolute"
+              style={layerStyle(zoom.view)}
+            >
+              {minimapUrl && (
+                <img
+                  src={minimapUrl}
+                  alt={tr`Minimap of ${mapName}`}
+                  draggable={false}
+                  className="absolute inset-0 size-full object-fill"
+                />
+              )}
+              {/* Under the canvas, so a box or a dot never hides a unit or
+                  takes the pointer from it. */}
+              {on.startBoxes && <StartAreas set={startAreas} named={false} />}
+              <StartDotMarks dots={dots} />
+            </div>
             <canvas
               ref={canvasRef}
               data-layer="recorded-units"

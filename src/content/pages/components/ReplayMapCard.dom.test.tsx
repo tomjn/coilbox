@@ -979,7 +979,7 @@ describe("playing", () => {
     expect(hook().clock.direction).toBe(1);
 
     // The speed control and the key say the same thing.
-    key(view(), "=");
+    key(screen.getByRole("group", { name: "Timeline" }), "=");
     await settle();
     screen.getByRole("combobox", { name: "Playback speed" });
     expect(
@@ -1192,14 +1192,33 @@ describe("the keys", () => {
     key(v, "Home");
     expect(clockFrame()).toBe(0);
 
-    // Speed: down and up the list.
+    // In the map, + and - zoom and 0 shows the whole map (#5624). The
+    // speed is left alone.
+    const layer = () =>
+      (v.querySelector("[data-map-layer]") as HTMLElement).style.width;
     key(v, "=");
     key(v, "+", { shiftKey: true });
+    await settle();
+    expect(layer()).toBe("225%");
+    key(v, "-");
+    await settle();
+    expect(layer()).toBe("150%");
+    key(v, "0");
+    await settle();
+    expect(layer()).toBe("100%");
+    expect(
+      screen.getByRole("combobox", { name: "Playback speed" }).textContent,
+    ).toContain("1x");
+
+    // Speed: down and up the list, from the timeline.
+    const dock = screen.getByRole("group", { name: "Timeline" });
+    key(dock, "=");
+    key(dock, "+", { shiftKey: true });
     await settle();
     expect(
       screen.getByRole("combobox", { name: "Playback speed" }).textContent,
     ).toContain("4x");
-    key(v, "-");
+    key(dock, "-");
     await settle();
     expect(
       screen.getByRole("combobox", { name: "Playback speed" }).textContent,
@@ -2693,7 +2712,10 @@ describe("start boxes and start positions in Units (#5312)", () => {
       expect(
         el.compareDocumentPosition(canvas()) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-      expect(el.parentElement).toBe(canvas().parentElement);
+      // In the layer that zooms with the map, which is beside the canvas.
+      expect(el.closest("[data-map-layer]")?.parentElement).toBe(
+        canvas().parentElement,
+      );
     }
   });
 

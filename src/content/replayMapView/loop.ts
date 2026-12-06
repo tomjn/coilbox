@@ -2,6 +2,7 @@ import type { ReplayTrackError, ReplayTrackHandle } from "../replayTrack";
 import type { ReplayClock } from "./clock";
 import type { UnitIcons } from "./icons";
 import {
+  iconRatio,
   LEAST_HALF_MARK,
   type MapViewport,
   type PaintContext,
@@ -188,15 +189,16 @@ export function createMapView(options: MapViewOptions): MapView {
     },
     pick(x, y) {
       if (!painted || scene.frame < 0) return null;
-      const { scale, pixelRatio } = painted;
+      const { scale, pixelRatio, originX, originZ } = painted;
       const drawn = icons;
+      const iconU = iconRatio(painted);
       const found = unitAt(
         scene,
-        x / scale,
-        y / scale,
+        originX + x / scale,
+        originZ + y / scale,
         (LEAST_HALF_MARK * pixelRatio) / scale,
         (PICK_SLOP * pixelRatio) / scale,
-        drawn ? (def) => drawn.edge(def, pixelRatio) / 2 / scale : undefined,
+        drawn ? (def) => drawn.edge(def, iconU) / 2 / scale : undefined,
       );
       if (found < 0) return null;
       return {

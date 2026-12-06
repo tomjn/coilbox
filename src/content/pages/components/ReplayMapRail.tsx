@@ -114,6 +114,35 @@ export function MapHelp(props: ComponentProps<typeof SectionHelp>) {
   return host ? createPortal(help, host) : help;
 }
 
+/** How to zoom and move the flat maps (#5624), for their help. */
+export function ZoomHelp() {
+  const { t } = useLingui();
+  const keys = [
+    ["0", t`Show the whole map`],
+    ["+", t`Zoom in`],
+    ["-", t`Zoom out`],
+  ];
+  return (
+    <>
+      <p>
+        <Trans>
+          Click the map, then scroll to zoom in where the pointer is. A pinch
+          zooms too. Drag to move about, and double click to see the whole map
+          again.
+        </Trans>
+      </p>
+      <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5">
+        {keys.map(([key, does]) => (
+          <div key={key} className="contents">
+            <dt className="font-medium">{key}</dt>
+            <dd>{does}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
 /** The layers the flat map draws. */
 export const FLAT_LAYERS: readonly MapLayer[] = [
   "startBoxes",
