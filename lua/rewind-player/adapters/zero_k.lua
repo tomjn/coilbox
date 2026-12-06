@@ -18,6 +18,10 @@
 --
 -- There is no version range. Zero-K v1.14.8.0 sets the same four, and a name a
 -- version does not set is never written.
+--
+-- the_zero_k_adapter_records_its_fixture_match_s_unit_states puts a unit in
+-- each of the four states with Zero-K's own weapons and checks that the track
+-- holds each one out of 0 and back to 0 (issue #5694).
 
 return {
 	name = "Zero-K",
