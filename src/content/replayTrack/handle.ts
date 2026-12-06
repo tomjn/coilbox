@@ -7,6 +7,7 @@ import {
   projectileAt,
   type StatusValue,
   statusAt,
+  statusKeyAt,
   type TransformValue,
   transformAt,
 } from "./curves";
@@ -43,7 +44,18 @@ export interface UnitMark {
   health: number;
   /** 0 to 1, with 1 for complete. A unit under construction is below 1. */
   build: number;
+  /** `STATUS_FLAG` bits from `trackWindow.ts`: cloaked, stunned, carried. */
+  flags: number;
+  /** Shots in its stockpile. */
+  stockpile: number;
+  /** A bit for each of the header's first {@link PARAM_BITS} `unitParams`
+   *  whose number is above 0, bit `k` for index `k`. */
+  params: number;
 }
+
+/** How many unit rules parameters {@link UnitMark.params} has a bit for, the
+ *  bits in a 32 bit number. */
+export const PARAM_BITS = 32;
 
 /** A projectile at a frame. Reused for every visit as {@link UnitMark} is. */
 export interface ProjectileMark {
@@ -149,6 +161,9 @@ export function createReplayTrackHandle(
     fz: 1,
     health: 1,
     build: 1,
+    flags: 0,
+    stockpile: 0,
+    params: 0,
   };
   const projectile: ProjectileMark = {
     serial: 0,
@@ -186,6 +201,17 @@ export function createReplayTrackHandle(
         unit.fz = transform.fz;
         unit.health = status.health;
         unit.build = status.build;
+        const key = statusKeyAt(w, i, frame);
+        unit.flags = key < 0 ? 0 : w.statusFlags[key];
+        unit.stockpile = key < 0 ? 0 : w.statusStockpile[key];
+        let params = 0;
+        if (key >= 0) {
+          for (let p = w.paramStart[key]; p < w.paramStart[key + 1]; p++) {
+            const index = w.paramIndex[p];
+            if (index < PARAM_BITS && w.paramValue[p] > 0) params |= 1 << index;
+          }
+        }
+        unit.params = params >>> 0;
         visit(unit);
       });
       return true;

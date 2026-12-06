@@ -1,4 +1,5 @@
 import type { ReplayTrackHandle } from "../replayTrack";
+import { STATUS_FLAG } from "../replayTrack/trackWindow";
 
 /**
  * Everything the map view draws at one frame (#3807), as flat arrays the
@@ -26,6 +27,14 @@ export interface MapScene {
   unitTeam: Uint8Array;
   unitDef: Uint16Array;
   unitSerial: Uint32Array;
+  /** `STATUS_FLAG` bits: cloaked, stunned, carried (#5650). */
+  unitFlags: Uint8Array;
+  /** Shots in the unit's stockpile. */
+  unitStockpile: Uint16Array;
+  /** A bit for each unit rules parameter above 0, as `UnitMark.params`. */
+  unitParams: Uint32Array;
+  /** How many carried units this one is carrying. */
+  unitCarrying: Uint16Array;
   projectiles: number;
   shotX: Float32Array;
   shotZ: Float32Array;
@@ -67,6 +76,10 @@ export function createMapScene(): MapScene {
     unitTeam: new Uint8Array(START),
     unitDef: new Uint16Array(START),
     unitSerial: new Uint32Array(START),
+    unitFlags: new Uint8Array(START),
+    unitStockpile: new Uint16Array(START),
+    unitParams: new Uint32Array(START),
+    unitCarrying: new Uint16Array(START),
     projectiles: 0,
     shotX: new Float32Array(START),
     shotZ: new Float32Array(START),
@@ -104,6 +117,10 @@ function growUnits(s: MapScene): void {
   s.unitTeam = grown(s.unitTeam);
   s.unitDef = grown(s.unitDef);
   s.unitSerial = grown(s.unitSerial);
+  s.unitFlags = grown(s.unitFlags);
+  s.unitStockpile = grown(s.unitStockpile);
+  s.unitParams = grown(s.unitParams);
+  s.unitCarrying = grown(s.unitCarrying);
 }
 
 function growShots(s: MapScene): void {
@@ -150,8 +167,13 @@ export function collectScene(
     scene.unitTeam[units] = u.team;
     scene.unitDef[units] = u.def;
     scene.unitSerial[units] = u.serial;
+    scene.unitFlags[units] = u.flags;
+    scene.unitStockpile[units] = u.stockpile;
+    scene.unitParams[units] = u.params;
+    scene.unitCarrying[units] = 0;
     units++;
   });
+  countCarried(scene, units, handle.header.unitTypes);
 
   let shots = 0;
   handle.forEachProjectile(frame, (p) => {
@@ -205,6 +227,36 @@ export function collectScene(
 }
 
 /**
+ * Gives each transport the number of carried units nearest to it. The track
+ * says a unit is carried but not by which transport, and a carried unit moves
+ * with its transport, so the nearest unit whose type can carry is taken as it.
+ * A track from before recorder 6 knows no unit's type, and counts nothing.
+ */
+function countCarried(
+  scene: MapScene,
+  units: number,
+  types: ReplayTrackHandle["header"]["unitTypes"],
+): void {
+  for (let i = 0; i < units; i++) {
+    if ((scene.unitFlags[i] & STATUS_FLAG.carried) === 0) continue;
+    let best = -1;
+    let nearest = Number.POSITIVE_INFINITY;
+    for (let j = 0; j < units; j++) {
+      if ((scene.unitFlags[j] & STATUS_FLAG.carried) !== 0) continue;
+      if (!((types[scene.unitDef[j]]?.transportCapacity ?? 0) > 0)) continue;
+      const dx = scene.unitX[j] - scene.unitX[i];
+      const dz = scene.unitZ[j] - scene.unitZ[i];
+      const distance = dx * dx + dz * dz;
+      if (distance < nearest) {
+        nearest = distance;
+        best = j;
+      }
+    }
+    if (best >= 0) scene.unitCarrying[best]++;
+  }
+}
+
+/**
  * The unit under a point on the map, as an index into the scene, or -1. All
  * four numbers are elmos.
  *
@@ -232,6 +284,8 @@ export function unitAt(
   let found = -1;
   let nearest = Number.POSITIVE_INFINITY;
   for (let i = 0; i < scene.units; i++) {
+    // A carried unit is not drawn, so it cannot be pointed at.
+    if ((scene.unitFlags[i] & STATUS_FLAG.carried) !== 0) continue;
     const dx = x - scene.unitX[i];
     const dz = z - scene.unitZ[i];
     const half = iconHalf ? iconHalf(scene.unitDef[i]) : 0;

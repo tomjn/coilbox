@@ -27,9 +27,12 @@ export function useUnitDots3d(
   ground: DotGround | null,
   icons: UnitIcons | null,
   explosions: boolean,
+  states: readonly string[] | null = null,
 ): void {
   const explosionsRef = useRef(explosions);
   explosionsRef.current = explosions;
+  const statesRef = useRef(states);
+  statesRef.current = states;
   const { clock } = useMatchClock();
   const layerRef = useRef<UnitDotsLayer | null>(null);
   const teamsRef = useRef(teams);
@@ -47,6 +50,7 @@ export function useUnitDots3d(
       ground,
       icons: iconsRef.current,
       explosions: explosionsRef.current,
+      states: statesRef.current,
       env: {
         requestFrame: (callback) => requestAnimationFrame(callback),
         cancelFrame: (id) => cancelAnimationFrame(id),
@@ -70,4 +74,8 @@ export function useUnitDots3d(
   useEffect(() => {
     layerRef.current?.setExplosions(explosions);
   }, [explosions]);
+
+  useEffect(() => {
+    layerRef.current?.setStates(states);
+  }, [states]);
 }

@@ -4,12 +4,15 @@ import { describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { fieldFromGrid } from "@/placement/terrain";
 import fixture from "../fixtures/replay-track-window.json";
+import type { ReplayTrackHandle } from "../replayTrack";
+import { STATUS_FLAG } from "../replayTrack/trackWindow";
 import { DEATH_BLASTS } from "./blasts3d";
 import { createReplayClock } from "./clock";
 import { SHOTS_NAME, WRECKS_NAME } from "./effects3d";
 import type { UnitIcons } from "./icons";
 import type { TeamStyle } from "./paint";
 import { collectScene, createMapScene } from "./scene";
+import { CLOAKED_ALPHA } from "./states";
 import { testTrack } from "./testTrack";
 import {
   createUnitDotsLayer,
@@ -268,6 +271,94 @@ describe("the unit dots layer", () => {
     expect(colour.itemSize).toBe(4);
     expect(colour.array[3]).toBeGreaterThan(0);
     expect(colour.array[3]).toBeLessThanOrEqual(1);
+  });
+
+  it("draws a cloaked unit part see-through while the marks are on, and solid while it is not cloaked", async () => {
+    const { track, clock, view, frames, layer } = await setup();
+    layer.setStates(["morphing"]);
+    const flat = createMapScene();
+    let on = -1;
+    let off = -1;
+    for (let frame = 0; frame <= fixture.header.lastFrame; frame++) {
+      await track.seek(frame);
+      if (!collectScene(track.handle, frame, flat) || flat.units === 0) {
+        continue;
+      }
+      const cloaked = Array.from({ length: flat.units }, (_, i) => i).some(
+        (i) => (flat.unitFlags[i] & STATUS_FLAG.cloaked) !== 0,
+      );
+      const built = Array.from({ length: flat.units }, (_, i) => i).every(
+        (i) => flat.unitBuild[i] >= 1,
+      );
+      if (cloaked && built && on < 0) on = frame;
+      if (!cloaked && built && off < 0) off = frame;
+    }
+    if (on < 0 || off < 0) throw new Error("the fixture has no such frames");
+    const alphas = () => {
+      const geometry = pointsOf(view).geometry;
+      const rgba = geometry.attributes.color.array;
+      return Array.from(
+        { length: geometry.drawRange.count },
+        (_, i) => rgba[i * 4 + 3],
+      );
+    };
+    clock.set(on);
+    await track.seek(on);
+    frames.run();
+    expect(alphas()).toContain(Math.fround(CLOAKED_ALPHA));
+    layer.setStates(null);
+    frames.run();
+    expect(alphas()).not.toContain(Math.fround(CLOAKED_ALPHA));
+    layer.setStates(["morphing"]);
+    clock.set(off);
+    await track.seek(off);
+    frames.run();
+    expect(alphas()).not.toContain(Math.fround(CLOAKED_ALPHA));
+  });
+
+  it("does not draw a carried unit", async () => {
+    const units = [
+      { serial: 1, flags: 0 },
+      { serial: 2, flags: STATUS_FLAG.carried },
+    ];
+    const handle = {
+      header: { ...fixture.header, features: { first: [], last: [] } },
+      follow() {},
+      subscribe: () => () => {},
+      isReady: () => true,
+      forEachUnit(_frame: number, visit: (u: unknown) => void) {
+        for (const u of units) {
+          visit({
+            def: 0,
+            team: 0,
+            x: 500,
+            z: 500,
+            fx: 0,
+            fz: 1,
+            health: 1,
+            build: 1,
+            stockpile: 0,
+            params: 0,
+            ...u,
+          });
+        }
+        return true;
+      },
+      forEachProjectile: () => true,
+      forEachExplosion: () => true,
+    } as unknown as ReplayTrackHandle;
+    const view = fakeView();
+    const frames = manualFrames();
+    createUnitDotsLayer({
+      view,
+      track: handle,
+      clock: createReplayClock(0),
+      teams: TEAMS,
+      ground,
+      env: frames.env,
+    });
+    frames.run();
+    expect(pointsOf(view).geometry.drawRange.count).toBe(1);
   });
 
   it("removes its points and frees the GPU objects when disposed", async () => {

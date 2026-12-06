@@ -15,8 +15,10 @@ import { MapPreview3D } from "../../../mapconv/pages/components/MapPreview3D";
 import type { ExpandBounds } from "../../../mapconv/pages/components/useExpandedFrame";
 import type { DemoInfo } from "../../bindings";
 import { useUnitsyncHeightField, useUnitsyncMapSkybox } from "../../config";
+import { paramColours } from "../../replayMapView/states";
 import type { ReplayTrackHandle } from "../../replayTrack";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
+import { useUnitMapStates } from "../../unitMapStates";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
 import { useUnitDots3d } from "../../useUnitDots3d";
 import { useUnitMapIcons } from "../../useUnitMapIcons";
@@ -32,6 +34,7 @@ import {
   ReplayMapLayout,
   SCENE_LAYERS,
 } from "./ReplayMapRail";
+import { StateKey } from "./ReplayMapUnits";
 
 /** What `MapPreview3D` needs besides the scene hook and the sky. */
 export type Preview3D = Omit<
@@ -46,6 +49,7 @@ const REPLAY_DOCK_ATTRIBUTE = "data-replay-dock";
 
 const NO_TEAMS: ReplayTrackHandle["header"]["teams"] = [];
 const NO_UNIT_DEFS: readonly string[] = [];
+const NO_PARAMS: readonly string[] = [];
 
 /**
  * The 3D mode of the replay's map card: the map as terrain, with the 3D view's
@@ -150,7 +154,19 @@ export function ReplayMap3D({
   );
   // The flat map's Explosions switch, so a choice there holds here too.
   const [explosions] = useUnitMapExplosions();
-  useUnitDots3d(handle, track, teams, ground, icons, explosions);
+  // And its States switch.
+  const [statesOn] = useUnitMapStates();
+  const params = track?.header.unitParams ?? NO_PARAMS;
+  const colours = useMemo(() => paramColours(params), [params]);
+  useUnitDots3d(
+    handle,
+    track,
+    teams,
+    ground,
+    icons,
+    explosions,
+    statesOn ? colours : null,
+  );
 
   return (
     <ReplayMapLayout
@@ -188,6 +204,7 @@ export function ReplayMap3D({
               <EventLayerNotes ev={ev} />
               <ReadNotes layers={layers} />
               <HeatLegends layers={layers} />
+              {statesOn && <StateKey names={params} colours={colours} />}
             </div>
           </div>
         </>
