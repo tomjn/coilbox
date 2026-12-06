@@ -40,6 +40,9 @@ export interface TrackWindow {
   unitTargetStart: Uint32Array;
   /** An index in the header's `unitDefs`. */
   unitDef: Uint16Array;
+  /** The engine's unit id. The engine reuses these after a unit dies, so the
+   *  serial tells two units apart and the id matches the match stats file. */
+  unitEngineId: Uint16Array;
   unitTeam: Uint8Array;
 
   transformFrame: Uint32Array;
@@ -113,7 +116,7 @@ export interface TrackWindow {
 }
 
 /** Must match `LAYOUT_VERSION` in `track_view.rs`. */
-export const LAYOUT_VERSION = 2;
+export const LAYOUT_VERSION = 3;
 
 const HEADER_WORDS = 12;
 
@@ -211,6 +214,7 @@ export function decodeWindowPayload(
     unitStatusStart: u32(units + 1),
     unitTargetStart: u32(units + 1),
     unitDef: u16(units),
+    unitEngineId: u16(units),
     unitTeam: u8(units),
     transformFrame: u32(transforms),
     transformX: f32(transforms),

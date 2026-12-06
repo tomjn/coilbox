@@ -805,6 +805,11 @@ msgstr "{0, plural, one {# pezzo inerte con lo stesso nome è stato scartato.} o
 msgid "{0, plural, one {# is written as typed, and the game may load it as something else.} other {# are written as typed, and the game may load them as something else.}}"
 msgstr "{0, plural, one {# viene scritto come digitato, e il gioco potrebbe caricarlo come qualcos’altro.} other {# vengono scritti come digitati, e il gioco potrebbe caricarli come qualcos’altro.}}"
 
+#. placeholder {0}: tally.count
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "{0, plural, one {# kill} other {# kills}}"
+msgstr ""
+
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
 #, fuzzy
@@ -3788,6 +3793,10 @@ msgstr "{keyCount, plural, one {{trigger}, # chiave} other {{trigger}, # chiavi}
 msgid "{keys}: nothing bound"
 msgstr "{keys}: nessuna assegnazione"
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "{killCount}, {killedMetal} metal destroyed"
+msgstr ""
+
 #: src/container/names.ts
 #, fuzzy
 msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
@@ -5364,6 +5373,10 @@ msgstr "{name}, {partTags}"
 msgid "{name}, {shapeSize}"
 msgstr "{name}, {shapeSize}"
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "{name}, {whose}"
+msgstr ""
+
 #: src/blueprint/bar.ts
 #, fuzzy
 msgid "{named, plural, one {the trigger name on # building} other {the trigger name on # buildings}}"
@@ -6888,6 +6901,10 @@ msgstr "{still, plural, one {# non si è mosso e appare solo come un punto.} oth
 #, fuzzy
 msgid "{still, plural, one {# did not move in this window and shows as a dot alone.} other {# did not move in this window and show as a dot alone.}}"
 msgstr "{still, plural, one {# non si è mosso in questo intervallo e appare solo come un punto.} other {# non si sono mossi in questo intervallo e appaiono solo come un punto.}}"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "{stockpile} in its stockpile"
+msgstr ""
 
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
@@ -9169,6 +9186,10 @@ msgstr "Una fabbrica continua a lavorare su un’unità completata finché non h
 msgid "A factory opening its yard and waiting for its own script to be ready before it builds, which is a different pair of call-ins from a construction unit's."
 msgstr "Una fabbrica che apre il cantiere e aspetta che il suo script sia pronto prima di costruire, che è una coppia di call-in diversa da quella di un’unità di costruzione."
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "a feature"
+msgstr ""
+
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
 msgid "A file of blueprints is what the community gallery hands you, and what a game writes its own saved bases into. Coilbox reads every blueprint in it, draws each one, and keeps only the ones you tick. The file itself is never written to."
@@ -9635,6 +9656,10 @@ msgstr "Un progetto modifica un solo gioco. Avviane un altro per un secondo gioc
 #, fuzzy
 msgid "A project is one game's edits under a name, saved as you work and exportable as a file somebody else can open. Open one to change what its game's units cost, carry and can do."
 msgstr "Un progetto è l’insieme delle modifiche a un gioco sotto un nome, salvato mentre lavori ed esportabile come file che qualcun altro può aprire. Aprine uno per cambiare quanto costano, cosa trasportano e cosa possono fare le unità del suo gioco."
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "a projectile"
+msgstr ""
 
 #: src/placement/SurfaceBars.tsx
 #, fuzzy
@@ -11416,6 +11441,10 @@ msgstr "Mira e fuoco"
 msgid "Aiming and firing while driving"
 msgstr "Mira e fuoco in movimento"
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Aiming at"
+msgstr ""
+
 #: src/lego/scriptPlayback.ts
 #, fuzzy
 msgid "Aims at a target that keeps moving and fires two volleys at it."
@@ -11503,6 +11532,10 @@ msgstr "Allinea {axisName} al centro. Un pezzo senza forma si allinea in base al
 
 #: src/content/pages/components/ReplayArmies.tsx
 msgid "alive"
+msgstr ""
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Alive for {lived}"
 msgstr ""
 
 #: src/content/libraryGames.ts
@@ -12524,6 +12557,10 @@ msgstr "Icona dell’app: {iconPath}"
 #, fuzzy
 msgid "Appearance"
 msgstr "Aspetto"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Appears at {appears}."
+msgstr ""
 
 #: src/play/PresetTweaksView.tsx
 #, fuzzy
@@ -13985,6 +14022,10 @@ msgstr "Dietro l’unità"
 
 #: src/content/pages/components/ReplayArmies.tsx
 msgid "being built"
+msgstr ""
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Being built, {built}% done"
 msgstr ""
 
 #: src/play/PresetPartsView.tsx
@@ -16665,6 +16706,10 @@ msgstr "Cancella i filtri"
 #, fuzzy
 msgid "Clear record"
 msgstr "Cancella i risultati"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Clear selection"
+msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -20938,6 +20983,14 @@ msgstr ""
 #, fuzzy
 msgid "destroyed"
 msgstr "distrutta"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Destroyed at {when} by {killer}, {whose}."
+msgstr ""
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Destroyed at {when}."
+msgstr ""
 
 #: src/content/replayAnalysis.ts
 #, fuzzy
@@ -26342,6 +26395,7 @@ msgstr "Direzione"
 msgid "health"
 msgstr "salute"
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
 #: src/content/unitFieldNotes.ts
 #: src/lego/pages/components/WorthSection.tsx
@@ -40114,9 +40168,8 @@ msgid "PNG image"
 msgstr "Immagine PNG"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
-#, fuzzy
-msgid "Point at a unit to name it. Click one to keep it named, and click the ground to let it go."
-msgstr "Passa sopra un’unità per vederne il nome. Fai clic su una per mantenerne il nome, e fai clic sul terreno per rilasciarla."
+msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
+msgstr ""
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -45527,6 +45580,10 @@ msgstr "Anteprima della risorsa selezionata"
 msgid "Selected sound"
 msgstr "Suono di selezione"
 
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Selected unit"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Selection volume axis"
@@ -46437,6 +46494,10 @@ msgstr ""
 #, fuzzy
 msgid "Shield"
 msgstr "Scudo"
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Shield {shield}% charged"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -47726,6 +47787,10 @@ msgstr ""
 #, fuzzy
 msgid "Someone says your name, or one of your highlight words, in chat or a private message."
 msgstr "Qualcuno scrive il tuo nome, o una delle tue parole evidenziate, in chat o in un messaggio privato."
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "something"
+msgstr ""
 
 #: src/sound/events.ts
 #, fuzzy
@@ -51165,6 +51230,10 @@ msgstr "l’indice del file di geometria non è leggibile"
 #, fuzzy
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "L’obiettivo «{goal}» non può essere raggiunto dalla partenza «{start}»."
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "the ground"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -57254,6 +57323,7 @@ msgstr "tipo sconosciuto"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
+#: src/content/pages/components/ReplaySelectedUnit.tsx
 #, fuzzy
 msgid "unknown unit"
 msgstr "unità sconosciuta"
@@ -59191,6 +59261,10 @@ msgstr "dove la maggior parte delle partite era al proprio picco di attività, {
 #, fuzzy
 msgid "Where the Open Annihilation program is, and which version it is."
 msgstr "Dove si trova il programma Open Annihilation, e quale versione è."
+
+#: src/content/pages/components/ReplaySelectedUnit.tsx
+msgid "Where the selected unit died"
+msgstr ""
 
 #: src/content/pages/components/SectionHelp.tsx
 #, fuzzy
