@@ -84,6 +84,11 @@ import {
   MetricLanePlot,
   useMetricLane,
 } from "./ReplayMetricLane";
+import {
+  StallsLaneLabel,
+  StallsLanePlot,
+  useStallsLane,
+} from "./ReplayStallsLane";
 
 /**
  * Width of a column of the axis in CSS pixels, which is the width of a mark.
@@ -663,6 +668,10 @@ export function ReplayTimelineDock({
   const battles = useReplayBattles();
   const battleSpans = battles?.spans ?? NO_SPANS;
   const battlesPresent = battleSpans.length > 0;
+  // One player's or side's stalls and idle factories (#5657), a lane of
+  // stretches like Battles. A file with no economy part has no lane.
+  const stalls = useStallsLane(info, statsFile.stats);
+  const stallsPresent = stalls !== null;
 
   // The dock takes a share of the window's height and no more. In a window too
   // short for every lane the last lanes fold away, and the button in the
@@ -676,10 +685,11 @@ export function ReplayTimelineDock({
       "players",
       ...(battlesPresent ? (["battles"] as const) : []),
       ...(momentsPresent ? (["moments"] as const) : []),
+      ...(stallsPresent ? (["stalls"] as const) : []),
       ...(metricLane ? (["metric"] as const) : []),
       ...(heatPresent ? (["heat"] as const) : []),
     ],
-    [battlesPresent, momentsPresent, metricLane, heatPresent],
+    [battlesPresent, momentsPresent, stallsPresent, metricLane, heatPresent],
   );
   const fitting = fittingLanes(windowHeight, present);
   const folded = fitting.length < present.length;
@@ -687,6 +697,7 @@ export function ReplayTimelineDock({
   const heatShown = heatPresent && shows("heat");
   const metricShown = metricLane !== null && shows("metric");
   const battlesShown = battlesPresent && shows("battles");
+  const stallsShown = stallsPresent && shows("stalls");
 
   const labelId = useId();
   const lanesRef = useRef<HTMLDivElement | null>(null);
@@ -733,11 +744,16 @@ export function ReplayTimelineDock({
     () => groupMarks(marks, axis, columns),
     [marks, axis, columns],
   );
-  // The keys step through the battles' starts too, whether or not the lane
-  // has folded away.
+  // The keys step through the starts of the battles, stalls and idle
+  // factories too, whether or not their lanes have folded away.
+  const stallStretches = stalls?.stretches;
   const stops = useMemo(
-    () => [...groups, ...battleSpans.map((span) => ({ frame: span.start }))],
-    [groups, battleSpans],
+    () => [
+      ...groups,
+      ...battleSpans.map((span) => ({ frame: span.start })),
+      ...(stallStretches ?? []).map((s) => ({ frame: s.start })),
+    ],
+    [groups, battleSpans, stallStretches],
   );
   const groupsRef = keys?.groupsRef;
   if (groupsRef) groupsRef.current = stops;
@@ -837,6 +853,11 @@ export function ReplayTimelineDock({
               <span id={`${labelId}-battles`} className="flex h-5 items-center">
                 {tr`Battles`}
               </span>
+            )}
+            {stallsShown && stalls && (
+              <div className="h-5">
+                <StallsLaneLabel lane={stalls} id={`${labelId}-stalls`} />
+              </div>
             )}
             {metricShown && (
               <div className="h-12">
@@ -952,6 +973,14 @@ export function ReplayTimelineDock({
                   chosen={battles.chosen}
                   labelId={`${labelId}-battles`}
                   onChoose={battles.choose}
+                />
+              )}
+              {stallsShown && stalls && (
+                <StallsLanePlot
+                  lane={stalls}
+                  range={range}
+                  labelId={`${labelId}-stalls`}
+                  onChoose={(frame) => playback.seek(frame)}
                 />
               )}
               {/* Not made of marks, so it is a sibling of the rows above and

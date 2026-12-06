@@ -4,8 +4,8 @@
  */
 
 /** The most of the window's height the dock takes: 30%. A design choice. A
- *  window of 940 pixels gives the dock 282 pixels, which is more than the 271
- *  that all its rows need, and a window of 600 gives it 180. */
+ *  window of 970 pixels gives the dock 291 pixels, which is the 291 that all its
+ *  rows need, and a window of 600 gives it 180. */
 export const DOCK_MAX_SHARE = 0.3;
 
 /** The dock's cap as a CSS length, which is the same share the rows are fitted
@@ -20,6 +20,7 @@ export type DockLane =
   | "players"
   | "battles"
   | "moments"
+  | "stalls"
   | "metric"
   | "heat";
 
@@ -31,6 +32,7 @@ export const DOCK_LANE_ORDER: readonly DockLane[] = [
   "players",
   "battles",
   "moments",
+  "stalls",
   "metric",
   "heat",
 ];
@@ -39,7 +41,8 @@ export const DOCK_LANE_ORDER: readonly DockLane[] = [
  * The heights the dock's rows have in CSS pixels. They repeat the classes in
  * `ReplayTimelineDock.tsx` (`h-5`, `h-12`, `h-8`, `h-4`, `py-2`, `gap-1.5` and
  * the top border). The whole dock measured 231 pixels with every lane before
- * the Battles lane, which adds a 20 pixel row, as the Key moments lane does.
+ * the Battles lane, which adds a 20 pixel row, as the Key moments and Stalls
+ * lanes do.
  */
 export const DOCK_ROW_PX = {
   /** The padding and the top border, and the gap between the two blocks. */
@@ -53,6 +56,7 @@ export const DOCK_ROW_PX = {
   players: 20,
   battles: 20,
   moments: 20,
+  stalls: 20,
   metric: 48,
   heat: 32,
 } as const satisfies Record<string, number>;
