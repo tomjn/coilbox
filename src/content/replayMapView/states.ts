@@ -119,6 +119,8 @@ export function isCloaked(scene: MapScene, i: number): boolean {
  * Draws the state marks of every unit `place` puts on the canvas. `place`
  * fills `out` and returns false for a unit not on it. `u` is canvas pixels for
  * each CSS pixel, and `colours` the colour of each parameter by index.
+ * `below` says how far under a unit's mark, in CSS pixels, something else is
+ * drawn, such as its bars, so its dots go below that.
  *
  * Each kind of mark is one path, so a frame costs a few fills however many
  * units it has. The counts are text, one call each.
@@ -129,6 +131,7 @@ export function paintStates(
   place: (i: number, out: MarkPlace) => boolean,
   u: number,
   colours: readonly string[],
+  below: ((i: number) => number) | null = null,
 ): StateCounts {
   const counts = noStates();
   const at: MarkPlace = { x: 0, y: 0, reach: 0 };
@@ -201,7 +204,8 @@ export function paintStates(
         total++;
       }
       const x = at.x - ((total - 1) * step) / 2 + before * step;
-      const y = at.y + at.reach + BESIDE * u + radius;
+      const under = below ? below(i) : 0;
+      const y = at.y + at.reach + (under + BESIDE) * u + radius;
       ctx.moveTo(x + radius, y);
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       any = true;

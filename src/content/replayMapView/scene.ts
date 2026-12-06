@@ -24,6 +24,11 @@ export interface MapScene {
   unitAlong: Float32Array;
   /** 0 to 1, with 1 for complete. */
   unitBuild: Float32Array;
+  /** 0 to 1, with 1 for full health. */
+  unitHealth: Float32Array;
+  /** How many bars the last picture drew under the unit (#5625), which the
+   *  state marks' dots go below. */
+  unitBarRows: Uint8Array;
   unitTeam: Uint8Array;
   unitDef: Uint16Array;
   unitSerial: Uint32Array;
@@ -73,6 +78,8 @@ export function createMapScene(): MapScene {
     unitAcross: new Float32Array(START),
     unitAlong: new Float32Array(START),
     unitBuild: new Float32Array(START),
+    unitHealth: new Float32Array(START),
+    unitBarRows: new Uint8Array(START),
     unitTeam: new Uint8Array(START),
     unitDef: new Uint16Array(START),
     unitSerial: new Uint32Array(START),
@@ -114,6 +121,8 @@ function growUnits(s: MapScene): void {
   s.unitAcross = grown(s.unitAcross);
   s.unitAlong = grown(s.unitAlong);
   s.unitBuild = grown(s.unitBuild);
+  s.unitHealth = grown(s.unitHealth);
+  s.unitBarRows = grown(s.unitBarRows);
   s.unitTeam = grown(s.unitTeam);
   s.unitDef = grown(s.unitDef);
   s.unitSerial = grown(s.unitSerial);
@@ -164,6 +173,8 @@ export function collectScene(
     scene.unitAcross[units] = footprint ? footprint[0] / 2 : 0;
     scene.unitAlong[units] = footprint ? footprint[1] / 2 : 0;
     scene.unitBuild[units] = u.build;
+    scene.unitHealth[units] = u.health;
+    scene.unitBarRows[units] = 0;
     scene.unitTeam[units] = u.team;
     scene.unitDef[units] = u.def;
     scene.unitSerial[units] = u.serial;

@@ -17,6 +17,7 @@ import type { DemoInfo } from "../../bindings";
 import { useUnitsyncHeightField, useUnitsyncMapSkybox } from "../../config";
 import { paramColours } from "../../replayMapView/states";
 import type { ReplayTrackHandle } from "../../replayTrack";
+import { useUnitMapBars } from "../../unitMapBars";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapStates } from "../../unitMapStates";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
@@ -156,6 +157,7 @@ export function ReplayMap3D({
   const [explosions] = useUnitMapExplosions();
   // And its States switch.
   const [statesOn] = useUnitMapStates();
+  const [bars] = useUnitMapBars();
   const params = track?.header.unitParams ?? NO_PARAMS;
   const colours = useMemo(() => paramColours(params), [params]);
   useUnitDots3d(
@@ -166,6 +168,7 @@ export function ReplayMap3D({
     icons,
     explosions,
     statesOn ? colours : null,
+    bars,
   );
 
   return (

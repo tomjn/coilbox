@@ -26,6 +26,7 @@ import { TIMELINE_KEYS } from "../../replayMapView/timelineKeys";
 import { layerStyle } from "../../replayMapView/zoom";
 import { teamLabel } from "../../replaySideLabel";
 import type { ReplayTrackError, ReplayTrackHandle } from "../../replayTrack";
+import { useUnitMapBars } from "../../unitMapBars";
 import { type UnitDrawing, useUnitDrawing } from "../../unitMapDrawing";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapStates } from "../../unitMapStates";
@@ -201,6 +202,13 @@ function Legend({
           diamond beside it means it is stunned, a yellow number is a silo's
           stockpile, and coloured dots under it are states the game records,
           named in the key. The States switch turns these off.
+        </Trans>
+      </p>
+      <p>
+        <Trans>
+          Where a unit is large enough on screen, a bar under it shows its
+          health while it is damaged, green falling to red, and a blue bar shows
+          how far it is built. The Bars switch turns them off.
         </Trans>
       </p>
       {boxes && (
@@ -517,6 +525,9 @@ function UnitsView({
   const states = statesOn ? colours : null;
   const statesRef = useRef(states);
   statesRef.current = states;
+  const [bars, setBars] = useUnitMapBars();
+  const barsRef = useRef(bars);
+  barsRef.current = bars;
   const layers = useMapLayerToggles(UNIT_MAP_LAYERS);
   const { on } = layers;
   // The map's size in world units, which a Zero-K file's areas are placed in.
@@ -558,6 +569,7 @@ function UnitsView({
       icons: iconsRef.current,
       explosions: explosionsRef.current,
       states: statesRef.current,
+      bars: barsRef.current,
       surface: () => {
         if (!ctx || canvas.width === 0) return null;
         const { zoom: z, x, y } = zoomRef.current;
@@ -667,6 +679,10 @@ function UnitsView({
   useEffect(() => {
     viewRef.current?.setStates(states);
   }, [states]);
+
+  useEffect(() => {
+    viewRef.current?.setBars(bars);
+  }, [bars]);
 
   // The ring goes round the unit the pointer is on, or the chosen one.
   const named = pointed ?? chosen;
@@ -869,10 +885,12 @@ function UnitsView({
             value={[
               ...(explosions ? ["explosions"] : []),
               ...(statesOn ? ["states"] : []),
+              ...(bars ? ["bars"] : []),
             ]}
             onValueChange={(picked) => {
               setExplosions(picked.includes("explosions"));
               setStatesOn(picked.includes("states"));
+              setBars(picked.includes("bars"));
             }}
           >
             <RailSwitch value="explosions">
@@ -880,6 +898,9 @@ function UnitsView({
             </RailSwitch>
             <RailSwitch value="states">
               <Trans>States</Trans>
+            </RailSwitch>
+            <RailSwitch value="bars">
+              <Trans>Bars</Trans>
             </RailSwitch>
           </ToggleGroup>
           {statesOn && <StateKey names={header.unitParams} colours={colours} />}
