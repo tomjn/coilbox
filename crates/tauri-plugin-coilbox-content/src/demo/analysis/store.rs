@@ -173,6 +173,12 @@ pub struct Provenance {
     /// engine and a game, not of the replay, so each attempt is kept apart.
     #[serde(default)]
     pub attempts: Vec<Attempt>,
+    /// The replay holds no team totals, as a server recorded it, so the run
+    /// was checked only on the winners, the game over frame and the desync
+    /// warnings (issue #5699). The hub cannot check such a run yet, so it is
+    /// not sent. A file written before this was recorded reads as checked.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub totals_unchecked: bool,
 }
 
 /// One run that finished and did not reproduce the match.
@@ -265,6 +271,7 @@ impl Provenance {
             engine_differs,
             game_differs,
             attempts,
+            totals_unchecked: report.totals_unchecked,
         })
     }
 }
@@ -506,7 +513,10 @@ pub fn log_for_hub(dir: &Path, game_id: &str) -> Result<Option<(u32, String)>, S
     let Some(stored) = read_stored(&path) else {
         return Ok(None);
     };
-    if stored.provenance.outcome != StoredOutcome::Reproduced {
+    // The hub checks a run against the replay's team totals, so it refuses
+    // one whose replay has none.
+    if stored.provenance.outcome != StoredOutcome::Reproduced || stored.provenance.totals_unchecked
+    {
         return Ok(None);
     }
     let lines = lines_of(&path).map_err(|e| format!("could not read the stored analysis: {e}"))?;
@@ -687,6 +697,7 @@ pub(super) mod tests {
                 } else {
                     Vec::new()
                 },
+                totals_unchecked: false,
                 log_excerpt: Vec::new(),
             },
             events: reproduced.then_some(log.raw),
@@ -736,6 +747,30 @@ pub(super) mod tests {
         store(dir.path(), ID, AnalysisStatus::Diverged);
         assert_eq!(log_for_hub(dir.path(), ID).unwrap(), None);
         assert!(log_for_hub(dir.path(), "../x").is_err());
+    }
+
+    /// A run of a replay a server recorded is stored and kept, says it was
+    /// partly checked, and is not sent, as the hub would refuse it.
+    #[test]
+    fn a_run_checked_without_totals_is_kept_and_has_no_log_for_the_hub() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut run = run_with(AnalysisStatus::Reproduced);
+        run.report.totals_unchecked = true;
+        let provenance = Provenance::of(ID, &run, 1_700_000_000_000).expect("a stored outcome");
+        write(dir.path(), &provenance, run.events.as_deref()).unwrap();
+
+        let stored = read_stored(&file_path(dir.path(), ID).unwrap()).expect("stored");
+        assert!(stored.provenance.totals_unchecked);
+        assert_eq!(stored.provenance.outcome, StoredOutcome::Reproduced);
+        assert_eq!(log_for_hub(dir.path(), ID).unwrap(), None);
+
+        // A fully checked run writes nothing for it, so a file from before the
+        // flag reads the same as one after.
+        let checked = Provenance::of(ID, &run_with(AnalysisStatus::Reproduced), 0).unwrap();
+        let text = serde_json::to_string(&checked).unwrap();
+        assert!(!text.contains("totalsUnchecked"));
+        let read: Provenance = serde_json::from_str(&text).unwrap();
+        assert!(!read.totals_unchecked);
     }
 
     #[test]

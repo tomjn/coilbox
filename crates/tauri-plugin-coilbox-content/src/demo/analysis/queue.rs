@@ -1317,9 +1317,9 @@ fn check_replay_for(replay: &Path, kind: JobKind) -> Result<(String, u32), Canno
         return Err(CannotAnalyse::PlaybackGame);
     }
     let game_id = store::valid_game_id(&raw.game_id).map_err(|_| CannotAnalyse::NoGameId)?;
-    let finished = super::super::read_trailer(replay)
-        .is_ok_and(|trailer| divergence::has_recorded_outcome(&trailer));
-    if kind == JobKind::Analyse && !finished {
+    let finished =
+        || divergence::read_recorded_outcome(replay).is_ok_and(|(_, outcome)| outcome.is_some());
+    if kind == JobKind::Analyse && !finished() {
         return Err(CannotAnalyse::NoGameOver);
     }
     Ok((game_id, raw.game_time))
