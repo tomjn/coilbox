@@ -84,13 +84,26 @@ end
 
 local DEFS = {
 	unitDefs = {
-		{ name = "tank", weapons = { {}, {} }, radius = 21.5, modeltype = "s3o", xsize = 4, zsize = 6 },
-		{ name = "builder", weapons = {}, isBuilder = true, isMobileBuilder = true, radius = 12, xsize = 2, zsize = 2 },
-		{ name = "factory", weapons = {}, isBuilder = true, radius = 48, xsize = 12, zsize = 10 },
+		{
+			name = "tank", weapons = { {}, {} }, radius = 21.5, modeltype = "s3o", xsize = 4, zsize = 6,
+			iconType = "tank", speed = 2, metalCost = 150, energyCost = 1200.5, buildTime = 3000, health = 640,
+			maxWeaponRange = 400, sightDistance = 500,
+		},
+		{
+			name = "builder", weapons = {}, isBuilder = true, isMobileBuilder = true, radius = 12, xsize = 2, zsize = 2,
+			speed = 1.5, buildOptions = { 3 }, radarDistance = 700, customParams = { income_metal = "1.5" },
+		},
+		{
+			name = "factory", weapons = {}, isBuilder = true, radius = 48, xsize = 12, zsize = 10,
+			buildOptions = { 1, 2 }, shieldWeaponDef = 3,
+		},
 		{ name = "wall", weapons = {} },
 	},
 	featureDefs = { { name = "tree" }, { name = "wreck" } },
-	weaponDefs = { [0] = { name = "nothing" }, { name = "cannon" }, { name = "laser" } },
+	weaponDefs = {
+		[0] = { name = "nothing" }, { name = "cannon" }, { name = "laser" },
+		{ name = "bubble", shieldRadius = 120, shieldPower = 900 },
+	},
 	models = {
 		[1] = {
 			pieces = { "base", "turret", "sleeve", "barrel", "flare", "leg" },
@@ -143,8 +156,23 @@ do
 	end
 	same("each unit definition's footprint in heightmap squares is listed beside its name, and 0 for one that has none",
 		table.concat(footprints, " "), "4x6 2x2 12x10 0x0")
+	local types = header.unitTypes or {}
+	same("each unit definition has a unit type", #types, 4)
+	local tank, builder, factory, wall = types[1] or {}, types[2] or {}, types[3] or {}, types[4] or {}
+	same("a unit type has its icon type, costs, build time and health",
+		table.concat({ tank.iconType, tank.metalCost, tank.energyCost, tank.buildTime, tank.health }, " "),
+		"tank 150 1200.5 3000 640")
+	same("a unit type has its longest weapon range and sight", tank.maxWeaponRange .. " " .. tank.sightDistance, "400 500")
+	same("a unit with a weapon and a speed is armed and mobile", tostring(tank.armed) .. " " .. tostring(tank.mobile), "true true")
+	same("a builder with a build menu says both", tostring(builder.builder) .. " " .. tostring(builder.builds), "true true")
+	same("a unit type has its radar and the income its game's Lua pays",
+		builder.radarDistance .. " " .. builder.incomeMetal, "700 1.5")
+	same("a shield's radius and power come from its weapon definition",
+		factory.shieldRadius .. " " .. factory.shieldPower, "120 900")
+	same("a unit with no shield has none", tank.shieldRadius, nil)
+	same("a unit type with nothing to say is empty", next(wall), nil)
 	same("feature definitions are listed from id 1", table.concat(header.featureDefs, " "), "tree wreck")
-	same("weapon definitions are listed from id 0", table.concat(header.weaponDefs, " "), "nothing cannon laser")
+	same("weapon definitions are listed from id 0", table.concat(header.weaponDefs, " "), "nothing cannon laser bubble")
 	same("every team is listed", #header.teams, 3)
 	local first, second, third = header.teams[1], header.teams[2], header.teams[3]
 	same("a team has its ally team and side", first.team .. " " .. first.allyTeam .. " " .. first.side, "0 0 arm")

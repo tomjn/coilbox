@@ -64,6 +64,13 @@ pub(crate) fn encode_info(info: &Info) -> Result<Chunk> {
             info.unit_defs.len()
         )));
     }
+    if !info.unit_types.is_empty() && info.unit_types.len() != info.unit_defs.len() {
+        return Err(TrackError::invalid(format!(
+            "the info has {} unit types for {} unit definitions",
+            info.unit_types.len(),
+            info.unit_defs.len()
+        )));
+    }
     let mut c = Chunk::new();
     put_strings(
         &mut c,
@@ -101,7 +108,84 @@ pub(crate) fn encode_info(info: &Info) -> Result<Chunk> {
     c.set_u16(182, info.unit_footprints.iter().map(|f| f[1]).collect());
     put_strings(&mut c, 183, 184, &info.team_params)?;
     put_strings(&mut c, 185, 186, &info.game_params)?;
+    let types = &info.unit_types;
+    c.set_u16(187, types.iter().map(|t| t.engine_id).collect());
+    c.set_u8(
+        188,
+        types
+            .iter()
+            .map(|t| {
+                use unit_type_flag::*;
+                [
+                    (t.mobile, MOBILE),
+                    (t.builder, BUILDER),
+                    (t.builds, BUILDS),
+                    (t.armed, ARMED),
+                ]
+                .iter()
+                .filter(|(set, _)| *set)
+                .fold(0, |flags, (_, bit)| flags | bit)
+            })
+            .collect(),
+    );
+    let icons: Vec<&String> = types.iter().map(|t| &t.icon_type).collect();
+    put_strings(&mut c, 189, 190, &icons)?;
+    for number in UNIT_TYPE_NUMBERS {
+        c.set_f32_bits(
+            number.column,
+            types.iter().map(|t| (number.get)(t).to_bits()).collect(),
+        );
+    }
     Ok(c)
+}
+
+/// The unit type columns, 187 to 218. A track from before recorder version 6
+/// has none of them, and gives no unit types. A column a later writer leaves
+/// out holds 0 for every unit type.
+fn decode_unit_types(c: &Chunk, unit_defs: usize) -> Result<Vec<UnitType>> {
+    let columns: Vec<u16> = (187..=190)
+        .chain(UNIT_TYPE_NUMBERS.iter().map(|n| n.column))
+        .collect();
+    if !columns.iter().any(|id| c.column(*id).is_some()) {
+        return Ok(Vec::new());
+    }
+    let check = |len: usize, id: u16| {
+        if len == 0 || len == unit_defs {
+            Ok(())
+        } else {
+            Err(corrupt(
+                "info chunk",
+                format!("column {id} has {len} values for {unit_defs} unit definitions"),
+            ))
+        }
+    };
+    let (ids, flags) = (c.u16s(187)?, c.u8s(188)?);
+    let icons = get_strings(c, 189, 190)?;
+    check(ids.len(), 187)?;
+    check(flags.len(), 188)?;
+    check(icons.len(), 189)?;
+    let mut types: Vec<UnitType> = (0..unit_defs)
+        .map(|i| {
+            let flag = |bit: u8| flags.get(i).is_some_and(|f| f & bit != 0);
+            UnitType {
+                engine_id: ids.get(i).copied().unwrap_or(0),
+                mobile: flag(unit_type_flag::MOBILE),
+                builder: flag(unit_type_flag::BUILDER),
+                builds: flag(unit_type_flag::BUILDS),
+                armed: flag(unit_type_flag::ARMED),
+                icon_type: icons.get(i).cloned().unwrap_or_default(),
+                ..UnitType::default()
+            }
+        })
+        .collect();
+    for number in UNIT_TYPE_NUMBERS {
+        let values = c.f32_bits(number.column)?;
+        check(values.len(), number.column)?;
+        for (t, bits) in types.iter_mut().zip(values) {
+            (number.set)(t, f32::from_bits(*bits));
+        }
+    }
+    Ok(types)
 }
 
 pub(crate) fn decode_info(c: &Chunk) -> Result<Info> {
@@ -168,6 +252,7 @@ pub(crate) fn decode_info(c: &Chunk) -> Result<Info> {
             unit_defs.len()
         )));
     }
+    let unit_types = decode_unit_types(c, unit_defs.len())?;
     Ok(Info {
         engine_version,
         game,
@@ -175,6 +260,7 @@ pub(crate) fn decode_info(c: &Chunk) -> Result<Info> {
         writer,
         unit_defs,
         unit_footprints: across.iter().zip(along).map(|(x, z)| [*x, *z]).collect(),
+        unit_types,
         weapon_defs: get_strings(c, 164, 165)?,
         feature_defs: get_strings(c, 166, 167)?,
         posed_pieces,

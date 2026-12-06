@@ -956,6 +956,53 @@ fn a_dump_with_no_unit_footprints_is_refused() {
 }
 
 #[test]
+fn a_dump_with_no_unit_types_is_refused() {
+    let mut scene = Scene::new(30);
+    scene.unit(1, 1, 0, 30, |_| At::place(100.0, 0.0, 100.0));
+    scene.unit_types = false;
+    let dir = tempfile::tempdir().unwrap();
+    let (dump, track) = scene.write(dir.path());
+    let error = thin_dump(&dump, &track, &ThinOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("unitTypes"), "{error}");
+    assert!(!track.exists());
+}
+
+#[test]
+fn the_track_has_the_unit_type_of_each_unit_definition_it_names() {
+    let mut scene = Scene::new(60);
+    // The tower is heard of first, so it is the track's definition 0.
+    scene.unit(1, 2, 0, 60, |_| At::place(900.0, 0.0, 900.0));
+    scene.unit(2, 1, 30, 60, |_| At::place(100.0, 0.0, 100.0));
+    let (_, read) = thin(&scene);
+    assert_eq!(read.info.unit_defs, ["tower", "tank"]);
+    let [tower, tank] = [&read.info.unit_types[0], &read.info.unit_types[1]];
+    // The engine's id is the dump's, not the track's place.
+    assert_eq!((tower.engine_id, tank.engine_id), (2, 1));
+    assert_eq!(tank.icon_type, "tank");
+    assert!(tank.mobile && tank.armed && !tank.builder && !tank.builds);
+    assert_eq!(
+        (
+            tank.metal_cost,
+            tank.energy_cost,
+            tank.max_weapon_range,
+            tank.sight_distance
+        ),
+        (120.0, 900.5, 300.25, 400.0)
+    );
+    assert_eq!((tank.shield_radius, tank.health), (0.0, 0.0));
+    assert!(tower.builder && tower.builds && !tower.mobile && !tower.armed);
+    assert_eq!(
+        (
+            tower.shield_radius,
+            tower.shield_power,
+            tower.radar_distance,
+            tower.income_metal
+        ),
+        (200.0, 1500.0, 1200.0, 1.5)
+    );
+}
+
+#[test]
 fn a_footprint_too_large_for_the_track_is_refused() {
     let mut scene = Scene::new(30);
     scene.unit(1, 1, 0, 30, |_| At::place(100.0, 0.0, 100.0));

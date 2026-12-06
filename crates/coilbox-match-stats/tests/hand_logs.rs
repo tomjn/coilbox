@@ -4,12 +4,13 @@
 use std::io::Cursor;
 
 use coilbox_match_stats::{
-    compute, decode, encode, why, CountDifference, MatchStats, StatsError, CLASSES,
+    compute, compute_from_track, decode, encode, unit_defs_of_track, why, CountDifference,
+    MatchStats, StatsError, CLASSES,
 };
 use coilbox_replay::analysis::log::parse_log;
 use coilbox_replay::unit_def::UnitDef;
 use coilbox_track::{
-    Quantiser, Settings, StatusKey, TeamKey, Track, TrackReader, TransformKey, Unit,
+    Info, Quantiser, Settings, StatusKey, TeamKey, Track, TrackReader, TransformKey, Unit, UnitType,
 };
 use coilbox_unit_class::UnitClass;
 
@@ -52,8 +53,39 @@ struct Recorded {
 /// A track of frames 0 to 180 in windows of 100 frames, so the samples at
 /// frames 90 and 120 are in different windows.
 fn track(units: &[Recorded]) -> TrackReader<Cursor<Vec<u8>>> {
+    track_of(units, 5, vec![])
+}
+
+/// What a recorder of version 6 writes for [`defs`], in the track's order.
+fn unit_types() -> Vec<UnitType> {
+    vec![
+        UnitType {
+            engine_id: 1,
+            mobile: true,
+            armed: true,
+            icon_type: "tank".into(),
+            metal_cost: 100.0,
+            energy_cost: 1000.0,
+            max_weapon_range: 350.0,
+            ..UnitType::default()
+        },
+        UnitType {
+            engine_id: 2,
+            builder: true,
+            builds: true,
+            metal_cost: 300.0,
+            ..UnitType::default()
+        },
+    ]
+}
+
+fn track_of(
+    units: &[Recorded],
+    recorder_version: u16,
+    unit_types: Vec<UnitType>,
+) -> TrackReader<Cursor<Vec<u8>>> {
     let mut track = Track::new(Settings {
-        recorder_version: 5,
+        recorder_version,
         first_frame: 0,
         last_frame: 180,
         window_length: 100,
@@ -62,6 +94,7 @@ fn track(units: &[Recorded]) -> TrackReader<Cursor<Vec<u8>>> {
     });
     track.info.unit_defs = vec!["tank".into(), "plant".into()];
     track.info.unit_footprints = vec![[16, 16], [64, 64]];
+    track.info.unit_types = unit_types;
     let q: Quantiser = track.quantiser().unwrap();
     let rotation = q.rotation([0.0, 0.0, 0.0, 1.0]);
     for (serial, unit) in units.iter().enumerate() {
@@ -212,6 +245,89 @@ fn a_unit_built_and_killed_is_started_finished_and_lost_and_counts_half_while_ha
     let value = stats.value.as_ref().unwrap();
     assert_eq!(value.teams, vec![0]);
     assert_eq!(value.alive.energy[0][2], vec![0, 0, 0, 1000, 1000, 0, 0]);
+}
+
+#[test]
+fn the_unit_types_of_a_track_give_the_file_the_log_s_unit_definitions_give() {
+    let over = game_over(&[(0, 1, 1), (1, 0, 0)]);
+    let mut log = vec![START];
+    log.extend(BUILT_AND_KILLED);
+    log.push(&over);
+    let log = parse_log(&lines(&log));
+    let from_log = compute(
+        &log,
+        &defs(),
+        9,
+        &mut track_of(&built_and_killed_track(), 6, unit_types()),
+    )
+    .unwrap();
+    let from_track = compute_from_track(
+        &log,
+        9,
+        &mut track_of(&built_and_killed_track(), 6, unit_types()),
+    )
+    .unwrap();
+    assert_eq!(from_track.unit_types.as_ref().unwrap().name, vec!["tank"]);
+    assert_eq!(from_track, from_log);
+}
+
+#[test]
+fn a_track_s_unit_definitions_are_read_as_the_log_writes_them() {
+    let info = Info {
+        unit_defs: vec!["tank".into(), "plant".into()],
+        unit_types: vec![
+            UnitType {
+                metal_cost: 33.3333,
+                radar_distance: 0.00001,
+                ..unit_types()[0].clone()
+            },
+            unit_types()[1].clone(),
+        ],
+        ..Info::default()
+    };
+    let read = unit_defs_of_track(&info);
+    assert_eq!(read.keys().copied().collect::<Vec<_>>(), vec![1, 2]);
+    // Four decimal places, as the logger writes a number, and a number that
+    // rounds to 0 is left out as the logger leaves it out.
+    assert_eq!(read[&1].metal_cost, Some(33.3333));
+    assert_eq!(read[&1].radar_distance, None);
+    assert_eq!(
+        read[&1],
+        UnitDef {
+            metal_cost: Some(33.3333),
+            ..defs()[0].clone()
+        }
+    );
+    // The plant here has no energy cost. A real log writes 0, as the track does.
+    assert_eq!(
+        read[&2],
+        UnitDef {
+            energy_cost: Some(0.0),
+            ..defs()[1].clone()
+        }
+    );
+}
+
+#[test]
+fn a_track_with_no_unit_types_gives_no_file_without_the_log_s_definitions() {
+    let over = game_over(&[(0, 1, 1), (1, 0, 0)]);
+    let mut log = vec![START];
+    log.extend(BUILT_AND_KILLED);
+    log.push(&over);
+    let result = compute_from_track(
+        &parse_log(&lines(&log)),
+        9,
+        &mut track(&built_and_killed_track()),
+    );
+    assert!(
+        matches!(
+            result,
+            Err(StatsError::TrackHasNoUnitTypes {
+                recorder_version: 5
+            })
+        ),
+        "{result:?}"
+    );
 }
 
 #[test]

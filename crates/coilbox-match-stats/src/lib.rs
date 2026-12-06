@@ -18,7 +18,7 @@ use std::io::{Read, Seek, Write};
 
 use coilbox_replay::analysis::log::{EventLog, LogLine};
 use coilbox_replay::unit_def::UnitDef;
-use coilbox_track::{TrackError, TrackReader};
+use coilbox_track::{Info, TrackError, TrackReader};
 use coilbox_unit_class::UnitClass;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
@@ -214,6 +214,11 @@ pub enum StatsError {
     /// The track names a unit definition that `unit_defs` does not hold, so
     /// the track is not from the run the log is.
     TrackUnitDefUnknown(String),
+    /// The track has no unit types to take in place of the log's `unit_def`
+    /// lines: it was recorded before recorder version 6.
+    TrackHasNoUnitTypes {
+        recorder_version: u16,
+    },
     /// The counts of units created and destroyed differ from the log's.
     CountsDiffer(Vec<CountDifference>),
     Track(TrackError),
@@ -234,6 +239,10 @@ impl fmt::Display for StatsError {
             StatsError::TrackUnitDefUnknown(name) => write!(
                 f,
                 "the track names unit definition {name}, which is not in the log's list"
+            ),
+            StatsError::TrackHasNoUnitTypes { recorder_version } => write!(
+                f,
+                "the track is from recorder version {recorder_version}, which wrote no unit types"
             ),
             StatsError::CountsDiffer(differences) => {
                 write!(f, "the unit counts differ from the log's:")?;
@@ -273,6 +282,67 @@ impl From<serde_json::Error> for StatsError {
     }
 }
 
+/// The run's unit definitions by the id the engine gave each, which is the
+/// `def` on the log's lines.
+pub(crate) type Defs = BTreeMap<i32, UnitDef>;
+
+/// A list in id order, as the log's `unit_def` lines give it. The engine
+/// numbers definitions from 1.
+pub(crate) fn by_id(unit_defs: &[UnitDef]) -> Defs {
+    (1..).zip(unit_defs.iter().cloned()).collect()
+}
+
+/// A number of a track's unit type as the log's `unit_def` line writes the
+/// same number: to four decimal places.
+fn as_logged(value: f32) -> f64 {
+    (f64::from(value) * 1e4).round() / 1e4
+}
+
+/// The unit definitions a track's info chunk gives, by the engine's id, read
+/// as the log's `unit_def` lines would give them for the same run: costs
+/// always, and any other number only when it is not 0. A track lists only the
+/// definitions it uses.
+pub fn unit_defs_of_track(info: &Info) -> BTreeMap<i32, UnitDef> {
+    let other = |value: f32| Some(as_logged(value)).filter(|v| *v != 0.0);
+    info.unit_defs
+        .iter()
+        .zip(&info.unit_types)
+        .map(|(name, t)| {
+            let def = UnitDef {
+                name: name.clone(),
+                metal_cost: Some(as_logged(t.metal_cost)),
+                energy_cost: Some(as_logged(t.energy_cost)),
+                mobile: t.mobile,
+                builder: t.builder,
+                builds: t.builds,
+                armed: t.armed,
+                transport_capacity: other(t.transport_capacity),
+                metal_make: other(t.metal_make),
+                energy_make: other(t.energy_make),
+                makes_metal: other(t.makes_metal),
+                extracts_metal: other(t.extracts_metal),
+                wind_generator: other(t.wind_generator),
+                tidal_generator: other(t.tidal_generator),
+                metal_upkeep: other(t.metal_upkeep),
+                energy_upkeep: other(t.energy_upkeep),
+                metal_storage: other(t.metal_storage),
+                energy_storage: other(t.energy_storage),
+                radar_distance: other(t.radar_distance),
+                sonar_distance: other(t.sonar_distance),
+                radar_distance_jam: other(t.radar_distance_jam),
+                sonar_distance_jam: other(t.sonar_distance_jam),
+                seismic_distance: other(t.seismic_distance),
+                icon_type: Some(t.icon_type.clone()).filter(|icon| !icon.is_empty()),
+                income_energy: other(t.income_energy),
+                income_metal: other(t.income_metal),
+                metal_extractor_mult: other(t.metal_extractor_mult),
+                ..UnitDef::default()
+            };
+            (i32::from(t.engine_id), def)
+        })
+        .collect()
+}
+
 /// Work out the match stats of one analysed replay.
 ///
 /// `unit_defs` is the run's own list of unit definitions in id order, which is
@@ -282,6 +352,32 @@ impl From<serde_json::Error> for StatsError {
 pub fn compute<R: Read + Seek>(
     log: &EventLog,
     unit_defs: &[UnitDef],
+    logger_version: u32,
+    track: &mut TrackReader<R>,
+) -> Result<MatchStats, StatsError> {
+    compute_with(log, &by_id(unit_defs), logger_version, track)
+}
+
+/// [`compute`] for a log that has no `unit_def` lines, such as the hub's copy
+/// of one, taking the unit definitions from the track's info chunk instead. A
+/// track from before recorder version 6 has none to give, and is an error.
+pub fn compute_from_track<R: Read + Seek>(
+    log: &EventLog,
+    logger_version: u32,
+    track: &mut TrackReader<R>,
+) -> Result<MatchStats, StatsError> {
+    let info = track.info()?;
+    if info.unit_types.is_empty() {
+        return Err(StatsError::TrackHasNoUnitTypes {
+            recorder_version: track.header().recorder_version,
+        });
+    }
+    compute_with(log, &unit_defs_of_track(&info), logger_version, track)
+}
+
+fn compute_with<R: Read + Seek>(
+    log: &EventLog,
+    unit_defs: &Defs,
     logger_version: u32,
     track: &mut TrackReader<R>,
 ) -> Result<MatchStats, StatsError> {

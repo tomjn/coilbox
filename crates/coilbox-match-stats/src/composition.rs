@@ -3,10 +3,8 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use crate::{Composition, CountDifference, Defs, StatsError, TeamCounts, UnitTypes};
 use coilbox_replay::analysis::log::{EventLog, LogLine, LoggedGameOver, UnitEvent};
-use coilbox_replay::unit_def::UnitDef;
-
-use crate::{Composition, CountDifference, StatsError, TeamCounts, UnitTypes};
 
 /// Why a team's count changed: the codes of [`Composition::why`].
 pub mod why {
@@ -66,7 +64,7 @@ struct Living {
 /// The unit types the match used, each added the first time a unit of it is
 /// created.
 struct Types<'a> {
-    defs: &'a [UnitDef],
+    defs: &'a Defs,
     index: HashMap<i32, u32>,
     columns: UnitTypes,
 }
@@ -76,12 +74,7 @@ impl Types<'_> {
         if let Some(&index) = self.index.get(&def) {
             return Ok(index);
         }
-        // The engine numbers definitions from 1, in the order of the list.
-        let unit = usize::try_from(def)
-            .ok()
-            .and_then(|id| id.checked_sub(1))
-            .and_then(|at| self.defs.get(at))
-            .ok_or(StatsError::UnknownUnitDef(def))?;
+        let unit = self.defs.get(&def).ok_or(StatsError::UnknownUnitDef(def))?;
         let index = self.columns.name.len() as u32;
         self.columns.name.push(unit.name.clone());
         self.columns.class.push(unit.class());
@@ -115,7 +108,7 @@ impl Composition {
 /// The changes to the composition in frame order, and the unit types they
 /// name. A line about a unit that was never created, or a second creation of
 /// a living unit, changes nothing, and the check then fails.
-pub(crate) fn compose(log: &EventLog, defs: &[UnitDef]) -> Result<Composed, StatsError> {
+pub(crate) fn compose(log: &EventLog, defs: &Defs) -> Result<Composed, StatsError> {
     let mut lines: Vec<(i32, &LogLine)> = log
         .lines
         .iter()
@@ -332,6 +325,8 @@ pub(crate) fn check(over: &LoggedGameOver, tally: &Tally) -> Result<(), StatsErr
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::by_id;
+    use coilbox_replay::unit_def::UnitDef;
     use coilbox_unit_class::UnitClass;
 
     #[test]
@@ -350,6 +345,7 @@ mod tests {
                 ..Default::default()
             },
         ];
+        let defs = by_id(&defs);
         let mut types = Types {
             defs: &defs,
             index: HashMap::new(),

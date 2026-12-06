@@ -185,6 +185,8 @@ pub struct Scene {
     pub radii: bool,
     /// Left out of the header when false, as a dump from before issue #3807.
     pub footprints: bool,
+    /// Left out of the header when false, as a dump from before issue #5634.
+    pub unit_types: bool,
     /// Left out when false, as a run that was stopped.
     pub ended: bool,
     /// Left out of the piece trees when false, as a dump from before issue
@@ -206,6 +208,12 @@ pub const REST: [[f32; 3]; 4] = [
     [0.0, 2.0, 3.0],
     [0.0, 0.0, 12.0],
 ];
+/// The header's unit type of `tank` and of `tower`, as the recorder writes
+/// them. A definition a test adds has none of the numbers.
+pub const UNIT_TYPES: [&str; 2] = [
+    r#"{"iconType":"tank","mobile":true,"armed":true,"metalCost":120,"energyCost":900.5,"maxWeaponRange":300.25,"sightDistance":400}"#,
+    r#"{"iconType":"tower","builder":true,"builds":true,"metalCost":400,"health":3000,"shieldRadius":200,"shieldPower":1500,"radarDistance":1200,"incomeMetal":1.5}"#,
+];
 const BOUNDS: &str = "[[-8,0,-12,8,5,12],[-5,0,-5,5,4,5],[-0.5,-0.5,0,0.5,0.5,12],[]]";
 
 impl Scene {
@@ -219,6 +227,7 @@ impl Scene {
             frames: BTreeMap::new(),
             radii: true,
             footprints: true,
+            unit_types: true,
             ended: true,
             rest: true,
             model_type: "s3o".into(),
@@ -316,6 +325,12 @@ impl Scene {
                 .map(|(_, _, f)| format!("[{},{}]", f[0], f[1]))
                 .collect();
             radii += &format!(",\"unitFootprints\":[{}]", footprints.join(","));
+        }
+        if self.unit_types {
+            let types: Vec<&str> = (0..self.unit_defs.len())
+                .map(|i| UNIT_TYPES.get(i).copied().unwrap_or("{}"))
+                .collect();
+            radii += &format!(",\"unitTypes\":[{}]", types.join(","));
         }
         if let Some((team, game)) = &self.params {
             radii += &format!(",\"teamParams\":{team:?},\"gameParams\":{game:?}");

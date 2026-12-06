@@ -443,6 +443,119 @@ end
             }
         }
     }
+
+    /// The unit type the check reads from the track: its name, then metal
+    /// cost, energy cost and longest weapon range in elmos. These are what the
+    /// unitsync worker's `--unit-dataset` reads from Splinter Faction 0.2.01's
+    /// files, so they do not come from the recorder they check.
+    const KNOWN_UNIT_TYPE: (&str, f32, f32, f32) = ("fedak", 68.0, 204.0, 400.0);
+
+    /// Record a real Splinter Faction replay the way the app does, thin it,
+    /// and check the track's unit types (issue #5634): one known unit type's
+    /// cost and longest range, and that the match stats file made from the
+    /// track's unit types is the one made from the log's `unit_def` lines.
+    ///
+    /// The engine check the recorder's issues run, since an agent cannot start
+    /// `scripts/rewind-headless.sh`. Reads what to run from the environment and
+    /// does nothing without it:
+    ///
+    /// - `COILBOX_UNIT_TYPES_REPLAY`: a replay of Splinter Faction 0.2.01 in
+    ///   which a unit of [`KNOWN_UNIT_TYPE`] is made. Work on a copy.
+    /// - `COILBOX_UNIT_TYPES_ENGINE_DIR`: the folder of the engine it was
+    ///   recorded with.
+    /// - `COILBOX_UNIT_TYPES_DATA_DIRS`: the content folders holding its game
+    ///   and map, separated the way `SPRING_DATADIR` is.
+    #[test]
+    #[ignore = "needs an engine and Splinter Faction"]
+    fn a_recorded_track_gives_the_unit_types_the_log_gives() {
+        let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
+        let (Some(replay), Some(engine_dir), Some(data_dirs)) = (
+            var("COILBOX_UNIT_TYPES_REPLAY"),
+            var("COILBOX_UNIT_TYPES_ENGINE_DIR"),
+            var("COILBOX_UNIT_TYPES_DATA_DIRS"),
+        ) else {
+            eprintln!(
+                "did nothing: set COILBOX_UNIT_TYPES_REPLAY, COILBOX_UNIT_TYPES_ENGINE_DIR and \
+                 COILBOX_UNIT_TYPES_DATA_DIRS to run it"
+            );
+            return;
+        };
+        let scratch = tempfile::tempdir().unwrap();
+        let out = tempfile::tempdir().unwrap();
+        let dump = out.path().join("recording.dump");
+        let run = analyse_with(
+            &AnalysisRequest {
+                replay: PathBuf::from(replay),
+                engine_dir: PathBuf::from(engine_dir),
+                data_dirs: data_dirs
+                    .split(coilbox_proc::DATADIR_SEP)
+                    .map(PathBuf::from)
+                    .collect(),
+                game: None,
+                game_short_name: None,
+                scratch_root: scratch.path().to_path_buf(),
+                timeout: Duration::from_secs(1800),
+                record: Some(dump.clone()),
+            },
+            &RunControl::default(),
+            &|_| {},
+            &UnitsyncLookup,
+            game::LOGGER,
+        )
+        .expect("the run");
+        assert_eq!(run.report.status, AnalysisStatus::Reproduced);
+        assert!(
+            matches!(run.recording, Some(RecordingOutcome::Kept { .. })),
+            "the recording was not kept: {:?}",
+            run.recording
+        );
+
+        let track = out.path().join("recording.cbtrack");
+        coilbox_track_thin::thin_dump(&dump, &track, &coilbox_track_thin::ThinOptions::default())
+            .expect("the dump thins");
+        let open = || {
+            coilbox_track::TrackReader::open(std::io::BufReader::new(
+                std::fs::File::open(&track).unwrap(),
+            ))
+            .unwrap()
+        };
+        let info = open().info().unwrap();
+        assert_eq!(info.unit_types.len(), info.unit_defs.len());
+        let (name, metal, energy, range) = KNOWN_UNIT_TYPE;
+        let known = info
+            .unit_defs
+            .iter()
+            .position(|n| n == name)
+            .map(|i| &info.unit_types[i])
+            .expect("the known unit type is in the track");
+        eprintln!("{name} in the track: {known:?}");
+        assert_eq!(
+            (known.metal_cost, known.energy_cost, known.max_weapon_range),
+            (metal, energy, range)
+        );
+
+        let text: String = run
+            .events
+            .as_deref()
+            .expect("events")
+            .iter()
+            .map(|line| format!("{line}\n"))
+            .collect();
+        let log = coilbox_replay::analysis::log::parse_log(&text);
+        let defs = coilbox_replay::analysis::log::unit_defs_of(&log.lines)
+            .expect("the log's unit_def lines");
+        let from_log = coilbox_match_stats::compute(&log, &defs, 0, &mut open()).unwrap();
+        let from_track = coilbox_match_stats::compute_from_track(&log, 0, &mut open()).unwrap();
+        let types = from_track.unit_types.as_ref().expect("unit types");
+        eprintln!(
+            "{} unit types from the track, {} from the log",
+            types.name.len(),
+            from_log.unit_types.as_ref().map_or(0, |t| t.name.len())
+        );
+        assert!(!types.name.is_empty());
+        assert_eq!(from_track.unit_types, from_log.unit_types);
+        assert_eq!(from_track, from_log);
+    }
 }
 
 /// The child process of the queue's

@@ -50,10 +50,14 @@ use std::path::Path;
 /// resources and the rules parameters a game's adapter names, which playback
 /// sets in the engine (issue #3982). 5 is the first that keeps a unit's
 /// changes of team, so a unit that was given away or captured is on its new
-/// team from the frame it changed (issue #3948).
+/// team from the frame it changed (issue #3948). 6 is the first whose info
+/// chunk says what the engine said about each unit definition: its costs,
+/// health, icon type, ranges and what the unit classifier reads, so a track
+/// can be drawn and a match stats file made with no game installed
+/// (issue #5634).
 ///
 /// The writer's default and the app's stale check both read this constant.
-pub const RECORDER_VERSION: u16 = 5;
+pub const RECORDER_VERSION: u16 = 6;
 
 /// The resource tolerance a track made today has: the furthest a recorded
 /// sample of what a team holds, pulls, makes, spends, sends, receives or

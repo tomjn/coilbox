@@ -9,8 +9,9 @@
 //! Everything printed is read from the finished track file, not taken from the
 //! thinning's own report, except `samples_checked` and `worst_error`, which
 //! are the check the thinning made of every sample of the dump against that
-//! file. For each frame named, one `unit` line gives every unit in the track at
-//! that frame. The thinning fails, and so does this, when a sample is further
+//! file. One `unit_type` line gives each unit definition's name, engine id,
+//! metal cost, energy cost and longest weapon range. For each frame named, one
+//! `unit` line gives every unit in the track at that frame. The thinning fails, and so does this, when a sample is further
 //! from the track than the tolerance.
 
 use coilbox_track::TrackReader;
@@ -62,7 +63,14 @@ fn run() -> Result<(), String> {
         reader.features().map_err(|e| e.to_string())?.len()
     );
 
-    let names = reader.info().map_err(|e| e.to_string())?.unit_defs;
+    let info = reader.info().map_err(|e| e.to_string())?;
+    for (name, t) in info.unit_defs.iter().zip(&info.unit_types) {
+        println!(
+            "unit_type {name} {} {} {} {}",
+            t.engine_id, t.metal_cost, t.energy_cost, t.max_weapon_range
+        );
+    }
+    let names = info.unit_defs;
     for frame in frames {
         let state = reader.sample(frame).map_err(|e| e.to_string())?;
         for u in state.units {

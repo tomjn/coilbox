@@ -92,6 +92,7 @@ The recorder version is separate. It changes when the recorder would produce dif
 | 3 | The info chunk has a footprint for each unit definition, columns 181 and 182 (issue #3807). The format version is still 1, because a column was added and nothing changed its meaning |
 | 4 | The main chunk has the [team numbers](#team-numbers), columns 104 to 108, the header has their tolerance and fraction in bytes that were reserved, and the info chunk names the rules parameters, columns 183 to 186 (issue #3982). The format version is still 1. Columns and header fields were added, one of them of a new type, and a reader skips a type it does not know. Playback depends on the numbers, so a track without them is stale |
 | 5 | The main chunk has [team keys](#team-keys), columns 13 to 15, so a unit that was given to another team or captured is on its new team from the frame it changed (issue #3948). The format version is still 1, because columns were added. A track from recorder version 4 has a unit on the team it was made on for the whole match, so it is stale |
+| 6 | The info chunk has a [unit type](#unit-types) for each unit definition, columns 187 to 218: its costs, health, icon type, ranges and what the unit classifier reads (issue #5634). The format version is still 1, because columns were added. A track from recorder version 5 cannot be drawn or have its match stats made without the game installed, so it is stale |
 
 ## Window index
 
@@ -195,12 +196,55 @@ One chunk, read once. A list of strings is two columns: the length of each strin
 | 182 | `u16` | for each unit definition, the size of its footprint along the way the unit faces, in elmos |
 | 183, 184 | strings | names of the team rules parameters the track has, as the game spells them |
 | 185, 186 | strings | names of the game rules parameters the track has |
+| 187 to 218 | | the [unit types](#unit-types), one value for each unit definition |
 
 Every other chunk refers to a definition by its index in these lists, counting from 0. A definition is stored by name because its id changes between builds of a game (issue #1176). A piece is stored by name for the same reason.
 
 Only the definitions and pieces the track uses are listed. A writer may list more.
 
 A footprint is the ground a unit takes up, and it is what the map view on the replay page sizes a unit's mark from (issue #3807). Columns 181 and 182 are in the order of the unit definition names. They are the engine's `xsize` and `zsize` for the definition, each times 8. The engine counts both in heightmap squares, a square is 8 elmos (`SQUARE_SIZE` in `rts/Sim/Misc/GlobalConstants.h`), and `xsize` is twice the definition's `footprintX` (`rts/Sim/Units/UnitDef.cpp`). A track written before recorder version 3 has neither column. A reader that needs a footprint treats such a track as stale and does not guess one.
+
+### Unit types
+
+A unit type is what the engine said about a unit definition in the recorded match, with the match's mod options applied. With it a track can be drawn, and its match stats made, with no game installed and without the event log's `unit_def` lines (issue #5634). The recorder reads each one from the engine's `UnitDefs`, and the shield from the `WeaponDefs` entry its unit definition names.
+
+Every column has one value for each unit definition, in the order of the unit definition names. A track written before recorder version 6 has none of them. A reader that needs a unit type treats such a track as stale. A writer may leave out a column whose values are all 0, and a reader then reads 0 for every unit definition.
+
+| Id | Type | Unit | Column |
+| --- | --- | --- | --- |
+| 187 | `u16` | | the id the engine gave the definition in the recorded match. It is the `def` on the event log's lines from the same run. It is not the same in another build of the game |
+| 188 | `u8` | | flags. Bit 0: it moves, because its speed is above 0. Bit 1: the definition says it builds. Bit 2: it has a build menu. Bit 3: it has a weapon, a shield included |
+| 189, 190 | strings | | the name of the map icon the engine draws it with. The engine gives `default` to a definition that names none |
+| 191 | `f32` | metal | metal cost |
+| 192 | `f32` | energy | energy cost |
+| 193 | `f32` | build power times seconds | build time, the engine's `buildTime`. A builder whose `workerTime` is 1 takes this many seconds |
+| 194 | `f32` | health | maximum health |
+| 195 | `f32` | elmos | shield radius, from its largest shield's weapon definition. 0 for a unit with no shield |
+| 196 | `f32` | shield power | full shield power, from the same weapon definition. 0 for a unit with no shield |
+| 197 | `f32` | elmos | decloak radius: how near an enemy unit must come to make it visible while cloaked. 0 when the definition gives none |
+| 198 | `f32` | elmos | longest weapon range, the engine's `maxWeaponRange`, which counts every weapon a shield included. 0 for a unit with no weapon |
+| 199 | `f32` | elmos | sight radius |
+| 200 | `f32` | elmos | radar radius. 0 for a unit with no radar |
+| 201 | `f32` | elmos | sonar radius |
+| 202 | `f32` | elmos | radar jammer radius |
+| 203 | `f32` | elmos | sonar jammer radius |
+| 204 | `f32` | elmos | seismic detector radius |
+| 205 | `f32` | | transport capacity |
+| 206 | `f32` | metal per second | metal it makes, the engine's `metalMake` |
+| 207 | `f32` | energy per second | energy it makes, `energyMake` |
+| 208 | `f32` | | metal it makes from energy, `makesMetal` |
+| 209 | `f32` | | metal it extracts, `extractsMetal` |
+| 210 | `f32` | | wind generator, `windGenerator` |
+| 211 | `f32` | | tidal generator, `tidalGenerator` |
+| 212 | `f32` | metal per second | metal upkeep. Below 0 is income |
+| 213 | `f32` | energy per second | energy upkeep. Below 0 is income |
+| 214 | `f32` | metal | metal storage |
+| 215 | `f32` | energy | energy storage |
+| 216 | `f32` | energy per second | the definition's `customParams.income_energy`, which a game declares when its own Lua pays the income, as Zero-K does. 0 when it has none |
+| 217 | `f32` | metal per second | `customParams.income_metal` |
+| 218 | `f32` | | `customParams.metal_extractor_mult` |
+
+Every number is the engine's own 32 bit float, plain. The flags and columns 205 to 218 are what the unit classifier reads (`crates/coilbox-unit-class`), with radar, sonar, jammer and seismic radius from columns 200 to 204. The flags follow the replay logger's `unit_def` line, so a track and a log of one run put a unit in the same class. The log writes a number to four decimal places, and a reader that wants the log's figures rounds these the same way.
 
 The text of a definition is not stored. The game the track is played back in has it. The benchmark files spend 3,101,936 and 1,123,360 bytes on definitions and map data as text. The info chunks measured here are 2,130 and 619 bytes.
 
