@@ -38,6 +38,8 @@ export interface MapViewOptions {
   /** The colour of each unit rules parameter, which turns on the state marks
    *  (#5650). Left out or null they are off. */
   states?: readonly string[] | null;
+  /** Draws health and build bars under units (#5625). Left out they are off. */
+  bars?: boolean;
   /** The chosen unit's range rings (#5642). Left out or null there are none. */
   rings?: RangeRings | null;
   /** The canvas's context and its size now, or null when there is none. */
@@ -68,6 +70,8 @@ export interface MapView {
   /** Draw the state marks in these parameter colours from the next picture,
    *  or none for null. */
   setStates(states: readonly string[] | null): void;
+  /** Draw the health and build bars from the next picture, or not. */
+  setBars(on: boolean): void;
   /** Draw these range rings from the next picture, or none for null. */
   setRings(rings: RangeRings | null): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
@@ -103,6 +107,7 @@ export function createMapView(options: MapViewOptions): MapView {
   let icons = options.icons ?? null;
   let explosions = options.explosions ?? false;
   let states = options.states ?? null;
+  let bars = options.bars ?? false;
   let rings = options.rings ?? null;
   const scene = createMapScene();
   let shown = false;
@@ -142,6 +147,7 @@ export function createMapView(options: MapViewOptions): MapView {
       highlight,
       icons,
       states,
+      bars,
       rings,
     );
     painted = surface.view;
@@ -209,6 +215,11 @@ export function createMapView(options: MapViewOptions): MapView {
     setStates(next) {
       if (next === states) return;
       states = next;
+      invalidate();
+    },
+    setBars(next) {
+      if (next === bars) return;
+      bars = next;
       invalidate();
     },
     setRings(next) {

@@ -11168,6 +11168,10 @@ msgstr "Barrel length"
 msgid "Barrel lift"
 msgstr "Barrel lift"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Bars"
+msgstr "Bars"
+
 #: src/scenario/validate.ts
 msgid "base"
 msgstr "base"
@@ -48430,6 +48434,10 @@ msgstr "When you ask for help with a crash, attach the whole file. Its start rec
 #: src/downloads/pages/SettingsSection.tsx
 msgid "When you join a battle whose game or map you don't have, the download starts straight away instead of waiting for a click. The Download button stays available to pause or retry."
 msgstr "When you join a battle whose game or map you don't have, the download starts straight away instead of waiting for a click. The Download button stays available to pause or retry."
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Where a unit is large enough on screen, a bar under it shows its health while it is damaged, green falling to red, and a blue bar shows how far it is built. The Bars switch turns them off."
+msgstr "Where a unit is large enough on screen, a bar under it shows its health while it is damaged, green falling to red, and a blue bar shows how far it is built. The Bars switch turns them off."
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayMapRail.tsx

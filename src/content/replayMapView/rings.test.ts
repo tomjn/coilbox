@@ -125,6 +125,7 @@ describe("paintRings on the flat map", () => {
       null,
       null,
       null,
+      false,
       rangeRings(TYPES, 7, 1),
     );
     expect(

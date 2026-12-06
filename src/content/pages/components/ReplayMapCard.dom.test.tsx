@@ -59,6 +59,7 @@ import {
   seedReplayTracksForTests,
 } from "../../replayTracks";
 import type { EmphasisStore } from "../../seriesEmphasis";
+import { resetBarsForTests } from "../../unitMapBars";
 import { resetUnitDrawingForTests } from "../../unitMapDrawing";
 import { resetExplosionsForTests } from "../../unitMapExplosions";
 import { resetRingsForTests } from "../../unitMapRings";
@@ -2614,16 +2615,21 @@ describe("the Heat window lane (#5309)", () => {
 
 // ---- the players table and the chart's colours (#5311) -----------------------
 
-/** The fixture's unit is cloaked at the frames these tests draw. Its state
- *  marks are tested in `states.test.ts`, so these tests turn them off. */
+/** The fixture's unit is cloaked and damaged at the frames these tests draw.
+ *  Its state marks are tested in `states.test.ts` and its bars in
+ *  `bars.test.ts`, so these tests turn both off. */
 function statesOff() {
   beforeEach(() => {
     localStorage.setItem("coilbox.replayMap.states", "off");
+    localStorage.setItem("coilbox.replayMap.bars", "off");
     resetStatesForTests();
+    resetBarsForTests();
   });
   afterEach(() => {
     localStorage.removeItem("coilbox.replayMap.states");
+    localStorage.removeItem("coilbox.replayMap.bars");
     resetStatesForTests();
+    resetBarsForTests();
   });
 }
 

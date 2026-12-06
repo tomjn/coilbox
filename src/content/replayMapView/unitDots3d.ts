@@ -17,7 +17,9 @@
  * The state marks (#5650) are the flat map's too. A cloaked unit is part
  * see-through and a carried one is not drawn. The rest are painted by
  * `paintStates` on a flat canvas laid over the view, at each unit's place on
- * screen, again whenever the camera moves. The chosen unit's range rings
+ * screen, again whenever the camera moves. The health and build bars (#5625)
+ * are painted there too, by `paintBars`, under a unit whose footprint is large
+ * enough on screen, so a far camera shows none. The chosen unit's range rings
  * (#5642) are painted there too, each point stood on the ground.
  *
  * The layer draws when the clock moves or a window of the track arrives, once
@@ -31,6 +33,13 @@ import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import { groundHeight, type HeightField } from "@/placement/terrain";
 import type { ReplayTrackHandle } from "../replayTrack";
+import {
+  type BarCounts,
+  type BarsContext,
+  barsDepth,
+  LEAST_REACH_FOR_BARS,
+  paintBars,
+} from "./bars";
 import {
   type Blasts,
   createBlasts,
@@ -180,6 +189,9 @@ export interface UnitDotsDeps {
   /** The colour of each unit rules parameter, which turns on the state marks,
    *  as the flat map's States switch says. Left out or null they are off. */
   states?: readonly string[] | null;
+  /** Draws health and build bars, as the flat map's Bars switch says. Left
+   *  out they are off. */
+  bars?: boolean;
   /** The chosen unit's range rings (#5642). Left out or null there are none. */
   rings?: RangeRings | null;
 }
@@ -193,6 +205,8 @@ export interface UnitDotsLayer {
   setExplosions(on: boolean): void;
   /** Draw the state marks in these parameter colours, or none for null. */
   setStates(states: readonly string[] | null): void;
+  /** Draw the health and build bars from the next picture, or not. */
+  setBars(on: boolean): void;
   /** Draw these range rings from the next picture, or none for null. */
   setRings(rings: RangeRings | null): void;
   /** How many range rings the last picture drew on the overlay. */
@@ -200,6 +214,9 @@ export interface UnitDotsLayer {
   /** How many of each state mark the last picture drew on the overlay, or
    *  null when there is no overlay. */
   lastStates(): StateCounts | null;
+  /** How many bars the last picture drew on the overlay, or null when there
+   *  is no overlay or the bars are off. */
+  lastBars(): BarCounts | null;
   /** Draws the clock's frame now. How many units it drew, or null while the
    *  frame's window is still loading. */
   drawNow(): number | null;
@@ -226,6 +243,22 @@ export function projectToCanvas(
   return true;
 }
 const projected = new THREE.Vector3();
+
+/** How many canvas pixels `size` scene units at `x, y, z` cover on a canvas
+ *  `height` pixels tall seen through `camera`. */
+export function sizeOnCanvas(
+  camera: THREE.PerspectiveCamera,
+  x: number,
+  y: number,
+  z: number,
+  size: number,
+  height: number,
+): number {
+  const distance = camera.position.distanceTo(projected.set(x, y, z));
+  if (distance <= 0) return 0;
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  return (size * height) / (2 * distance * tan);
+}
 
 /** One `THREE.Points` with buffers for as many units as it has room for. */
 interface Group {
@@ -323,6 +356,8 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   let explosions = deps.explosions ?? false;
   let states = deps.states ?? null;
   let stateCounts: StateCounts | null = null;
+  let bars = deps.bars ?? false;
+  let barCounts: BarCounts | null = null;
   let rings = deps.rings ?? null;
   let ringCount = 0;
   const ringPoint = new Float32Array(3);
@@ -355,49 +390,75 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     if (overlay.height !== height) overlay.height = height;
     overlayCtx.setTransform(1, 0, 0, 1, 0, 0);
     overlayCtx.clearRect(0, 0, width, height);
-    ringCount =
-      collected.frame < 0
-        ? 0
-        : paintRingsOnGround(
-            overlayCtx as RingsContext,
-            collected,
-            rings,
-            (x, z, out) => {
-              stand(x, z, ringPoint, 0);
-              return projectToCanvas(
-                view.camera,
-                ringPoint[0],
-                ringPoint[1],
-                ringPoint[2],
-                width,
-                height,
-                out,
-              );
-            },
-            ratio,
+    stateCounts = null;
+    barCounts = null;
+    ringCount = 0;
+    if (collected.frame < 0) return;
+    const place = (i: number, out: MarkPlace) => {
+      if (sizeOf[i] === 0) return false;
+      out.reach = (sizeOf[i] / 2) * ratio;
+      return projectToCanvas(
+        view.camera,
+        allPositions[i * 3],
+        allPositions[i * 3 + 1],
+        allPositions[i * 3 + 2],
+        width,
+        height,
+        out,
+      );
+    };
+    if (bars) {
+      // An icon is the same size at any distance, so the unit's footprint on
+      // screen says whether it is close enough for bars.
+      const least = LEAST_REACH_FOR_BARS * ratio;
+      barCounts = paintBars(
+        overlayCtx as BarsContext,
+        collected,
+        (i, out) => {
+          if (!place(i, out)) return false;
+          const half = Math.max(
+            collected.unitAlong[i],
+            collected.unitAcross[i],
           );
-    if (!states || collected.frame < 0) {
-      stateCounts = null;
-      return;
+          const reach = sizeOnCanvas(
+            view.camera,
+            allPositions[i * 3],
+            allPositions[i * 3 + 1],
+            allPositions[i * 3 + 2],
+            half * view.scale,
+            height,
+          );
+          return reach >= least;
+        },
+        ratio,
+      );
     }
-    stateCounts = paintStates(
-      overlayCtx as StatesContext,
+    ringCount = paintRingsOnGround(
+      overlayCtx as RingsContext,
       collected,
-      (i, out) => {
-        if (sizeOf[i] === 0) return false;
-        out.reach = (sizeOf[i] / 2) * ratio;
+      rings,
+      (x, z, out) => {
+        stand(x, z, ringPoint, 0);
         return projectToCanvas(
           view.camera,
-          allPositions[i * 3],
-          allPositions[i * 3 + 1],
-          allPositions[i * 3 + 2],
+          ringPoint[0],
+          ringPoint[1],
+          ringPoint[2],
           width,
           height,
           out,
         );
       },
       ratio,
+    );
+    if (!states) return;
+    stateCounts = paintStates(
+      overlayCtx as StatesContext,
+      collected,
+      place,
+      ratio,
       states,
+      bars ? (i) => barsDepth(collected.unitBarRows[i]) : null,
     );
   };
   view.controls?.addEventListener("change", paintOverlay);
@@ -610,6 +671,11 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       states = next;
       invalidate();
     },
+    setBars(next) {
+      if (next === bars) return;
+      bars = next;
+      invalidate();
+    },
     setRings(next) {
       if (next === rings) return;
       rings = next;
@@ -617,6 +683,7 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     },
     lastRings: () => ringCount,
     lastStates: () => stateCounts,
+    lastBars: () => barCounts,
     drawNow: draw,
     dispose() {
       view.controls?.removeEventListener("change", paintOverlay);

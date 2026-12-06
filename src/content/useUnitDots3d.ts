@@ -29,8 +29,11 @@ export function useUnitDots3d(
   icons: UnitIcons | null,
   explosions: boolean,
   states: readonly string[] | null = null,
+  bars = false,
   rings: RangeRings | null = null,
 ): void {
+  const barsRef = useRef(bars);
+  barsRef.current = bars;
   const ringsRef = useRef(rings);
   ringsRef.current = rings;
   const explosionsRef = useRef(explosions);
@@ -55,6 +58,7 @@ export function useUnitDots3d(
       icons: iconsRef.current,
       explosions: explosionsRef.current,
       states: statesRef.current,
+      bars: barsRef.current,
       rings: ringsRef.current,
       env: {
         requestFrame: (callback) => requestAnimationFrame(callback),
@@ -83,6 +87,10 @@ export function useUnitDots3d(
   useEffect(() => {
     layerRef.current?.setStates(states);
   }, [states]);
+
+  useEffect(() => {
+    layerRef.current?.setBars(bars);
+  }, [bars]);
 
   useEffect(() => {
     layerRef.current?.setRings(rings);
