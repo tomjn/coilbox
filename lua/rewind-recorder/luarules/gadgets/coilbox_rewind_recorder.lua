@@ -1169,6 +1169,80 @@ local function footprints(list)
 	return "[" .. table.concat(found, ",") .. "]"
 end
 
+-- The numbers of a unit definition a track keeps (issue #5634), under the
+-- engine's own names. A number that is zero is left out.
+local TYPE_NUMBERS = {
+	"metalCost", "energyCost", "buildTime", "health",
+	"decloakDistance", "maxWeaponRange", "sightDistance",
+	"radarDistance", "sonarDistance", "radarDistanceJam", "sonarDistanceJam", "seismicDistance",
+	"transportCapacity",
+	"metalMake", "energyMake", "makesMetal", "extractsMetal",
+	"windGenerator", "tidalGenerator",
+	"metalUpkeep", "energyUpkeep",
+	"metalStorage", "energyStorage",
+}
+
+-- Income a game pays from its own Lua, from customParams, which the engine
+-- holds as strings. The replay logger reads the same three.
+local TYPE_PARAMS = {
+	{ "incomeEnergy", "income_energy" },
+	{ "incomeMetal", "income_metal" },
+	{ "metalExtractorMult", "metal_extractor_mult" },
+}
+
+-- What a track says about one unit definition: its costs, health, icon type,
+-- ranges and what the unit classifier reads. The unsynced half reads the
+-- engine's definitions with the match's mod options applied. "mobile",
+-- "builder", "builds" and "armed" follow the replay logger's unit_def line, so
+-- a track and a log of one run class a unit alike.
+local function unitType(def)
+	local parts = {}
+	local function add(key, value)
+		value = tonumber(value)
+		if value and value ~= 0 and value == value and value ~= math.huge and value ~= -math.huge then
+			parts[#parts + 1] = '"' .. key .. '":' .. string.format("%.9g", value)
+		end
+	end
+	if type(def.iconType) == "string" and def.iconType ~= "" then
+		parts[#parts + 1] = '"iconType":' .. quote(def.iconType)
+	end
+	if type(def.speed) == "number" and def.speed > 0 then
+		parts[#parts + 1] = '"mobile":true'
+	end
+	if def.isBuilder then
+		parts[#parts + 1] = '"builder":true'
+	end
+	if type(def.buildOptions) == "table" and #def.buildOptions > 0 then
+		parts[#parts + 1] = '"builds":true'
+	end
+	if type(def.weapons) == "table" and #def.weapons > 0 then
+		parts[#parts + 1] = '"armed":true'
+	end
+	for _, key in ipairs(TYPE_NUMBERS) do
+		add(key, def[key])
+	end
+	local shield = def.shieldWeaponDef and WeaponDefs[def.shieldWeaponDef]
+	if shield then
+		add("shieldRadius", shield.shieldRadius)
+		add("shieldPower", shield.shieldPower)
+	end
+	local params = def.customParams or {}
+	for _, param in ipairs(TYPE_PARAMS) do
+		add(param[1], params[param[2]])
+	end
+	return "{" .. table.concat(parts, ",") .. "}"
+end
+
+local function unitTypes(list)
+	local found = {}
+	local id = 1
+	while list and list[id] do
+		found[#found + 1] = unitType(list[id])
+		id = id + 1
+	end
+	return "[" .. table.concat(found, ",") .. "]"
+end
+
 local function teamLine(teamID, gaia)
 	local _, leader, _, hasAI, side, allyTeam = Spring.GetTeamInfo(teamID, false)
 	local red, green, blue = Spring.GetTeamColor(teamID)
@@ -1223,6 +1297,7 @@ local function header()
 		.. ',"unitDefs":' .. names(UnitDefs, 1)
 		.. ',"unitRadii":' .. radii(UnitDefs)
 		.. ',"unitFootprints":' .. footprints(UnitDefs)
+		.. ',"unitTypes":' .. unitTypes(UnitDefs)
 		.. ',"featureDefs":' .. names(FeatureDefs, 1)
 		.. ',"weaponDefs":' .. names(WeaponDefs, 0)
 		.. ',"teamParams":' .. quoted(teamParamNames)

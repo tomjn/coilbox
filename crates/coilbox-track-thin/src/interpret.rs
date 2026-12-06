@@ -11,7 +11,7 @@ use crate::error::{Result, ThinError};
 use crate::pose::{self, ModelSample, PieceSample};
 use coilbox_track::{
     quaternion_from_front_up, value_code, Feature, Info, PosedPieces, Quantiser, Team, TerrainRow,
-    NO_TEAM,
+    UnitType, NO_TEAM, UNIT_TYPE_NUMBERS,
 };
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -225,6 +225,8 @@ pub(crate) struct Interpreter {
     radii: Vec<f32>,
     /// Each of the dump's unit definitions' footprint in elmos.
     footprints: Vec<[u16; 2]>,
+    /// What the engine said about each of the dump's unit definitions.
+    unit_types: Vec<UnitType>,
     q: Quantiser,
     rigs: HashMap<u32, Rig>,
     unit_defs: Names,
@@ -329,6 +331,45 @@ impl Interpreter {
             .iter()
             .map(|f| Ok([elmos(f[0])?, elmos(f[1])?]))
             .collect::<Result<Vec<_>>>()?;
+        let unit_types = header.unit_types.as_ref().ok_or_else(|| {
+            ThinError::Dump(
+                "the dump's header has no unitTypes, so it was recorded before the recorder \
+                 wrote them (issue #5634). Record the replay again"
+                    .into(),
+            )
+        })?;
+        if unit_types.len() != header.unit_defs.len() {
+            return Err(ThinError::Dump(format!(
+                "the dump's header names {} unit definitions and gives {} unit types",
+                header.unit_defs.len(),
+                unit_types.len()
+            )));
+        }
+        let unit_types = unit_types
+            .iter()
+            .enumerate()
+            .map(|(i, t)| {
+                let engine_id = u16::try_from(i + 1).map_err(|_| {
+                    ThinError::Dump(format!(
+                        "the dump names more than {} unit definitions",
+                        u16::MAX
+                    ))
+                })?;
+                let mut out = UnitType {
+                    engine_id,
+                    mobile: t.mobile,
+                    builder: t.builder,
+                    builds: t.builds,
+                    armed: t.armed,
+                    icon_type: t.icon_type.clone(),
+                    ..UnitType::default()
+                };
+                for number in UNIT_TYPE_NUMBERS {
+                    (number.set)(&mut out, t.numbers.get(number.name).copied().unwrap_or(0.0));
+                }
+                Ok(out)
+            })
+            .collect::<Result<Vec<_>>>()?;
         let mut values = BTreeMap::new();
         for team in &header.teams {
             if team.team == NO_TEAM {
@@ -346,6 +387,7 @@ impl Interpreter {
             header,
             radii,
             footprints,
+            unit_types,
             q,
             values,
             rigs: HashMap::new(),
@@ -1028,9 +1070,11 @@ impl Interpreter {
         // In the order of the track's names, which is the order the dump
         // first used each definition in.
         let mut unit_footprints = vec![[0u16; 2]; self.unit_defs.names.len()];
+        let mut unit_types = vec![UnitType::default(); self.unit_defs.names.len()];
         for (def_id, index) in &self.unit_defs.index {
             // `Names::get` took the name at this place, so the place exists.
             unit_footprints[*index as usize] = self.footprints[*def_id as usize - 1];
+            unit_types[*index as usize] = self.unit_types[*def_id as usize - 1].clone();
         }
 
         let h = &self.header;
@@ -1041,6 +1085,7 @@ impl Interpreter {
             writer: format!("coilbox-track-thin {}", env!("CARGO_PKG_VERSION")),
             unit_defs: self.unit_defs.names,
             unit_footprints,
+            unit_types,
             weapon_defs: self.weapon_defs.names,
             feature_defs: self.feature_defs.names,
             posed_pieces,

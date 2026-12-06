@@ -6,6 +6,7 @@
 
 use crate::error::{Result, ThinError};
 use serde::Deserialize;
+use std::collections::HashMap;
 use std::io::Read;
 
 pub const MAGIC: [u8; 4] = *b"CBRD";
@@ -46,6 +47,9 @@ pub struct DumpHeader {
     /// engine's `xsize` and `zsize`, which count heightmap squares of
     /// `square_size` elmos. A dump made before issue #3807 has none.
     pub unit_footprints: Option<Vec<[u32; 2]>>,
+    /// What the engine said about each unit definition, in the order of
+    /// `unit_defs`. A dump made before issue #5634 has none.
+    pub unit_types: Option<Vec<DumpUnitType>>,
     /// Entry `n`, counting from 1, is definition id `n`.
     pub feature_defs: Vec<String>,
     /// Entry `n`, counting from 0, is definition id `n`.
@@ -58,6 +62,22 @@ pub struct DumpHeader {
     /// The game rules parameters the recorder was asked to keep.
     #[serde(default)]
     pub game_params: Vec<String>,
+}
+
+/// One entry of the header's `unitTypes`. A flag that is false and a number
+/// that is 0 are left out.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DumpUnitType {
+    pub icon_type: String,
+    pub mobile: bool,
+    pub builder: bool,
+    pub builds: bool,
+    pub armed: bool,
+    /// Every number, under the engine's names, which
+    /// [`coilbox_track::UNIT_TYPE_NUMBERS`] lists.
+    #[serde(flatten)]
+    pub numbers: HashMap<String, f32>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
