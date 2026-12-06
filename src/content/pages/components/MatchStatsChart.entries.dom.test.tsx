@@ -316,6 +316,20 @@ describe("the chart's two replay entries", () => {
     expect(ratesRead).not.toHaveBeenCalled();
   });
 
+  it("draws the advantage in the plot area, with no switch it has no use for", async () => {
+    mount();
+    await waitFor(() => expect(chartLines()).toHaveLength(4));
+
+    await choose(chartPicker(), "Advantage");
+
+    expect(await screen.findByTestId("advantage")).toBeTruthy();
+    expect(chartLines()).toHaveLength(0);
+    expect(disabled("Cumulative")).toBe(true);
+    expect(disabled("Table")).toBe(true);
+    expect(disabled("Players")).toBe(true);
+    expect(disabled("Teams")).toBe(true);
+  });
+
   it("leaves the timeline lane named for the entry and drawing nothing", async () => {
     mount();
     await waitFor(() => expect(laneLines()).toHaveLength(4));

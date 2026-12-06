@@ -25,8 +25,9 @@ export interface ReplayBattles {
   chosen: number | null;
   focus: BattleFocus | null;
   /** Moves the match clock to the start of the battle in row `index` of the
-   *  file's `battles`, and asks the maps to zoom to its area. */
-  choose(index: number): void;
+   *  file's `battles`, or to frame `at` in it, and asks the maps to zoom to its
+   *  area. */
+  choose(index: number, at?: number): void;
 }
 
 const ReplayBattlesContext = createContext<ReplayBattles | null>(null);
@@ -52,10 +53,10 @@ export function ReplayBattlesProvider({
   const [chosen, setChosen] = useState<number | null>(null);
   const [focus, setFocus] = useState<BattleFocus | null>(null);
   const choose = useCallback(
-    (index: number) => {
+    (index: number, at?: number) => {
       const span = spans[index];
       if (!span) return;
-      playback.seek(span.start);
+      playback.seek(at ?? span.start);
       setChosen(index);
       setFocus((was) => ({ index, n: (was?.n ?? 0) + 1 }));
     },

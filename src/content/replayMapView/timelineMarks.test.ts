@@ -93,6 +93,20 @@ describe("grouping marks", () => {
     expect(mixed.kind).toBeUndefined();
   });
 
+  it("keeps every side's teams and the earliest event's battle", () => {
+    const [group] = groupMarks(
+      [
+        { lane: "moments", frame: 5, teams: [3, 1], battle: null },
+        { lane: "moments", frame: 2, teams: [0, 2], battle: 4 },
+      ],
+      RANGE,
+      100,
+    );
+    expect(group.teams).toEqual([0, 1, 2, 3]);
+    expect(group.battle).toBe(4);
+    expect(groupMarks([mark("kills", 1)], RANGE, 100)[0].battle).toBeNull();
+  });
+
   it("makes no marks when there are no events", () => {
     expect(groupMarks([], RANGE, 100)).toEqual([]);
   });

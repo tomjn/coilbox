@@ -4129,6 +4129,10 @@ msgstr "{n, plural, one {# galaxy} other {# galaxies}}"
 msgid "{n, plural, one {# game} other {# games}}"
 msgstr "{n, plural, one {# game} other {# games}}"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "{n, plural, one {# key moment from {when}} other {# key moments from {when}}}"
+msgstr "{n, plural, one {# key moment from {when}} other {# key moments from {when}}}"
+
 #: src/workshop/pages/components/LuaTableValue.tsx
 msgid "{n, plural, one {# key} other {# keys}}"
 msgstr "{n, plural, one {# key} other {# keys}}"
@@ -5404,6 +5408,10 @@ msgstr "{side} (won)"
 #: src/lego/pages/components/MovementSection.tsx
 msgid "{side} by {side}"
 msgstr "{side} by {side}"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "{side} gained {points} points of army value share"
+msgstr "{side} gained {points} points of army value share"
 
 #: src/blueprint/pages/components/ArrivingBlueprint.tsx
 msgid "{sideCount, plural, one {Every building of this blueprint is {from}'s, and this game has {firstSide}'s version of it. Coilbox does not know which side you play, so it is kept as {from} unless you say otherwise.} other {Every building of this blueprint is {from}'s, and this game has the other sides' version of it. Coilbox does not know which side you play, so it is kept as {from} unless you say otherwise.}}"
@@ -9241,6 +9249,11 @@ msgstr "Advanced options"
 msgid "Advanced options ({advancedCount})"
 msgstr "Advanced options ({advancedCount})"
 
+#: src/content/pages/components/AdvantageChart.tsx
+#: src/content/replayEntries.ts
+msgid "Advantage"
+msgstr "Advantage"
+
 #: src/direct/HostRoomForm.tsx
 msgid "Advertise on the local network"
 msgstr "Advertise on the local network"
@@ -10396,6 +10409,7 @@ msgstr "Arms a trigger so its conditions are checked again."
 msgid "Army"
 msgstr "Army"
 
+#: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 msgid "Army value"
 msgstr "Army value"
@@ -18101,6 +18115,10 @@ msgstr "Each set bit lets this weapon intercept a weapon whose targetable has th
 msgid "Each side takes between {min} and {max} players."
 msgstr "Each side takes between {min} and {max} players."
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "Each side's part of what all sides had, every {stepSec} seconds. Army value is the metal cost of finished, living fighting units, moving and fixed, and economy value the same for economy buildings. Income is each side's metal or energy income at the time. When no side has anything, the sides share equally."
+msgstr "Each side's part of what all sides had, every {stepSec} seconds. Army value is the metal cost of finished, living fighting units, moving and fixed, and economy value the same for economy buildings. Income is each side's metal or energy income at the time. When no side has anything, the sides share equally."
+
 #: src/content/pages/MatchupPage.tsx
 msgid "Each square is one game, oldest first. Filled is a win, red is a loss, an outline is no recorded result."
 msgstr "Each square is one game, oldest first. Filled is a win, red is a loss, an outline is no recorded result."
@@ -18156,6 +18174,10 @@ msgstr "Economy and durability"
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Economy destroyed counts the metal cost of enemy economy buildings. Fighting units destroyed counts the metal cost of enemy units and turrets with a weapon, apart from those that build. Efficiency is the metal cost of every enemy unit destroyed, divided by the metal spent. A unit still being built counts nothing."
 msgstr "Economy destroyed counts the metal cost of enemy economy buildings. Fighting units destroyed counts the metal cost of enemy units and turrets with a weapon, apart from those that build. Efficiency is the metal cost of every enemy unit destroyed, divided by the metal spent. A unit still being built counts nothing."
+
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "Economy value"
+msgstr "Economy value"
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
 msgid "Edge"
@@ -18464,6 +18486,10 @@ msgstr "Energy drained continuously by a repulsor while a projectile is nearby, 
 #: src/content/metricLabels.ts
 msgid "Energy excess"
 msgstr "Energy excess"
+
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "Energy income"
+msgstr "Energy income"
 
 #: src/content/unitFieldNotes.ts
 msgid "Energy made"
@@ -23883,6 +23909,10 @@ msgstr "key (optional)"
 msgid "Key {key}"
 msgstr "Key {key}"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Key moments"
+msgstr "Key moments"
+
 #: src/lego/pages/components/TimelineTab.tsx
 msgid "Key the pieces you changed on this frame"
 msgstr "Key the pieces you changed on this frame"
@@ -26118,6 +26148,10 @@ msgstr "Metal cost per shot"
 #: src/content/metricLabels.ts
 msgid "Metal excess"
 msgstr "Metal excess"
+
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "Metal income"
+msgstr "Metal income"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 msgid "Metal is the units ordered times the unit's metal cost, from the unit list of the build each game was played on. Other is builders, factories, sensors and transports. Unclassified is a unit whose definition does not say what it is for."
@@ -37806,6 +37840,10 @@ msgstr "Share a setup pack"
 msgid "Share challenge"
 msgstr "Share challenge"
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "Share of"
+msgstr "Share of"
+
 #: src/content/mapAggregate.ts
 msgid "Share of each match"
 msgstr "Share of each match"
@@ -38408,6 +38446,7 @@ msgstr "Side view, with no perspective"
 msgid "Sidebar as popover menu"
 msgstr "Sidebar as popover menu"
 
+#: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -44356,6 +44395,11 @@ msgstr "This match has no track to send."
 msgid "This match needs analysing again to find its battles."
 msgstr "This match needs analysing again to find its battles."
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "This match needs analysing again to find who was ahead."
+msgstr "This match needs analysing again to find who was ahead."
+
+#: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "This match needs analysing again."
 msgstr "This match needs analysing again."
@@ -44691,6 +44735,10 @@ msgstr "This replay is shorter than one {0} second period, so there is no rate t
 #: src/content/pages/components/LivingValueChart.tsx
 msgid "This replay is shorter than one {periodSec} second period, so there is nothing to draw."
 msgstr "This replay is shorter than one {periodSec} second period, so there is nothing to draw."
+
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "This replay is too short to show who was ahead."
+msgstr "This replay is too short to show who was ahead."
 
 #: src/content/pages/components/useWatchTarget.ts
 msgid "This replay needs engine {version}, which is not installed and cannot be downloaded here."
@@ -48744,6 +48792,7 @@ msgstr "Worked out again from the game's value whenever the game changes. Typing
 msgid "Worked out from what moved"
 msgstr "Worked out from what moved"
 
+#: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayAwards.tsx

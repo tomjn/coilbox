@@ -5051,6 +5051,10 @@ msgstr "{n, plural, one {# galaxie} other {# galaxies}}"
 msgid "{n, plural, one {# game} other {# games}}"
 msgstr "{n, plural, one {# partie} other {# parties}}"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "{n, plural, one {# key moment from {when}} other {# key moments from {when}}}"
+msgstr ""
+
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
 msgid "{n, plural, one {# key} other {# keys}}"
@@ -6629,6 +6633,10 @@ msgstr "{side} (gagnant)"
 #, fuzzy
 msgid "{side} by {side}"
 msgstr "{side} par {side}"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "{side} gained {points} points of army value share"
+msgstr ""
 
 #: src/blueprint/pages/components/ArrivingBlueprint.tsx
 #, fuzzy
@@ -11312,6 +11320,11 @@ msgstr "Options avancées"
 msgid "Advanced options ({advancedCount})"
 msgstr "Options avancées ({advancedCount})"
 
+#: src/content/pages/components/AdvantageChart.tsx
+#: src/content/replayEntries.ts
+msgid "Advantage"
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #, fuzzy
 msgid "Advertise on the local network"
@@ -12726,6 +12739,7 @@ msgstr "Arme un déclencheur pour que ses conditions soient vérifiées à nouve
 msgid "Army"
 msgstr ""
 
+#: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 msgid "Army value"
 msgstr ""
@@ -22107,6 +22121,10 @@ msgstr "Chaque bit actif permet à cette arme d’intercepter une arme dont targ
 msgid "Each side takes between {min} and {max} players."
 msgstr "Chaque camp accueille entre {min} et {max} joueurs."
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "Each side's part of what all sides had, every {stepSec} seconds. Army value is the metal cost of finished, living fighting units, moving and fixed, and economy value the same for economy buildings. Income is each side's metal or energy income at the time. When no side has anything, the sides share equally."
+msgstr ""
+
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
 msgid "Each square is one game, oldest first. Filled is a win, red is a loss, an outline is no recorded result."
@@ -22171,6 +22189,10 @@ msgstr "Économie et résistance"
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Economy destroyed counts the metal cost of enemy economy buildings. Fighting units destroyed counts the metal cost of enemy units and turrets with a weapon, apart from those that build. Efficiency is the metal cost of every enemy unit destroyed, divided by the metal spent. A unit still being built counts nothing."
+msgstr ""
+
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "Economy value"
 msgstr ""
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
@@ -22548,6 +22570,10 @@ msgstr "Énergie consommée en continu par un répulseur quand un projectile est
 #, fuzzy
 msgid "Energy excess"
 msgstr "Excédent d’énergie"
+
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "Energy income"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29189,6 +29215,10 @@ msgstr "clé (facultative)"
 msgid "Key {key}"
 msgstr "Clé {key}"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "Key moments"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Key the pieces you changed on this frame"
@@ -31904,6 +31934,10 @@ msgstr "Coût en métal par tir"
 #, fuzzy
 msgid "Metal excess"
 msgstr "Excédent de métal"
+
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "Metal income"
+msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -46213,6 +46247,10 @@ msgstr "Partager un pack de configuration"
 msgid "Share challenge"
 msgstr "Partager le défi"
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "Share of"
+msgstr ""
+
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "Share of each match"
@@ -46955,6 +46993,7 @@ msgstr "Vue de côté, sans perspective"
 msgid "Sidebar as popover menu"
 msgstr "Barre latérale en menu contextuel"
 
+#: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -54230,6 +54269,11 @@ msgstr ""
 msgid "This match needs analysing again to find its battles."
 msgstr ""
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "This match needs analysing again to find who was ahead."
+msgstr ""
+
+#: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "This match needs analysing again."
 msgstr ""
@@ -54646,6 +54690,10 @@ msgstr "Cette rediffusion est plus courte qu’une période de {0} secondes, il 
 #, fuzzy
 msgid "This replay is shorter than one {periodSec} second period, so there is nothing to draw."
 msgstr "Cette rediffusion est plus courte qu’une période de {periodSec} secondes, il n’y a donc rien à tracer."
+
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "This replay is too short to show who was ahead."
+msgstr ""
 
 #: src/content/pages/components/useWatchTarget.ts
 #, fuzzy
@@ -59600,6 +59648,7 @@ msgstr "Recalculé à partir de la valeur du jeu à chaque changement du jeu. Sa
 msgid "Worked out from what moved"
 msgstr "Déduit de ce qui a bougé"
 
+#: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayAwards.tsx
