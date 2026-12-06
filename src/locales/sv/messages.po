@@ -43469,6 +43469,10 @@ msgstr "Ändra storlek på sidofältet"
 msgid "Resize the details panel"
 msgstr "Ändra storlek på detaljpanelen"
 
+#: src/content/pages/components/ReplaySplitHandle.tsx
+msgid "Resize the map and the panels"
+msgstr ""
+
 #: src/multiplayer/chat/MemberListResizer.tsx
 #, fuzzy
 msgid "Resize the member list"

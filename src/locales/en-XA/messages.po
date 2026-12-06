@@ -35580,6 +35580,10 @@ msgstr ""
 msgid "Resize the details panel"
 msgstr ""
 
+#: src/content/pages/components/ReplaySplitHandle.tsx
+msgid "Resize the map and the panels"
+msgstr ""
+
 #: src/multiplayer/chat/MemberListResizer.tsx
 msgid "Resize the member list"
 msgstr ""
