@@ -295,6 +295,10 @@ export default defineConfig({
               text: "Replay track format",
               link: "/reference/replay-track-format",
             },
+            {
+              text: "Match stats format",
+              link: "/reference/match-stats-format",
+            },
           ],
         },
       ],
