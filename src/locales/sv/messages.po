@@ -13617,6 +13617,10 @@ msgstr "Eldrörets längd"
 msgid "Barrel lift"
 msgstr "Eldrörslyft"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Bars"
+msgstr ""
+
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "base"
@@ -59086,6 +59090,10 @@ msgstr ""
 
 #: src/downloads/pages/SettingsSection.tsx
 msgid "When you join a battle whose game or map you don't have, the download starts straight away instead of waiting for a click. The Download button stays available to pause or retry."
+msgstr ""
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Where a unit is large enough on screen, a bar under it shows its health while it is damaged, green falling to red, and a blue bar shows how far it is built. The Bars switch turns them off."
 msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx

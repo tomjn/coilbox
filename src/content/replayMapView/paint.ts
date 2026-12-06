@@ -1,10 +1,18 @@
 import type { ReplayTrackTeam } from "../bindings";
+import {
+  type BarCounts,
+  barsDepth,
+  LEAST_REACH_FOR_BARS,
+  noBars,
+  paintBars,
+} from "./bars";
 import type { UnitIcons } from "./icons";
 import type { MapScene } from "./scene";
 import {
   CLOAKED_ALPHA,
   isCarried,
   isCloaked,
+  type MarkPlace,
   noStates,
   paintStates,
   type StateCounts,
@@ -51,6 +59,8 @@ export interface PaintCounts {
   ring: { x: number; y: number; radius: number } | null;
   /** How many of each state mark were drawn, all 0 with the marks off. */
   states: StateCounts;
+  /** How many health and build bars were drawn, all 0 with the bars off. */
+  bars: BarCounts;
 }
 
 /** The part of a 2D context the painter uses, so a test can hand it a
@@ -229,7 +239,8 @@ export function buildAlpha(build: number): number {
  * `states` is the colour of each unit rules parameter, and turns on the state
  * marks of `states.ts` (#5650): a cloaked unit part see-through with a dashed
  * ring, and the rest beside units large enough to read them. Null leaves them
- * off. A carried unit is never drawn on its own.
+ * off. `bars` turns on the health and build bars of `bars.ts` (#5625), under
+ * units large enough to read them. A carried unit is never drawn on its own.
  */
 export function paintScene(
   ctx: PaintContext,
@@ -239,6 +250,7 @@ export function paintScene(
   highlight: number | null,
   icons: UnitIcons | null = null,
   states: readonly string[] | null = null,
+  bars = false,
 ): PaintCounts {
   const { scale, pixelRatio: u, originX, originZ } = view;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -255,18 +267,31 @@ export function paintScene(
     icons,
     states !== null,
   );
+  const place = (i: number, out: MarkPlace) => {
+    out.x = (scene.unitX[i] - originX) * scale;
+    out.y = (scene.unitZ[i] - originZ) * scale;
+    out.reach = markReach(scene, view, icons, i);
+    return true;
+  };
+  const least = LEAST_REACH_FOR_BARS * u;
+  const barCounts = bars
+    ? paintBars(
+        ctx,
+        scene,
+        (i, out) =>
+          Math.max(scene.unitAlong[i], scene.unitAcross[i]) * scale >= least &&
+          place(i, out),
+        u,
+      )
+    : noBars();
   const marks = states
     ? paintStates(
         ctx,
         scene,
-        (i, out) => {
-          out.x = (scene.unitX[i] - originX) * scale;
-          out.y = (scene.unitZ[i] - originZ) * scale;
-          out.reach = markReach(scene, view, icons, i);
-          return true;
-        },
+        place,
         u,
         states,
+        bars ? (i) => barsDepth(scene.unitBarRows[i]) : null,
       )
     : noStates();
   paintProjectiles(ctx, scene, view);
@@ -294,6 +319,7 @@ export function paintScene(
     highlighted: ringed >= 0,
     ring,
     states: marks,
+    bars: barCounts,
   };
 }
 

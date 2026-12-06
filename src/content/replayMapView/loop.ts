@@ -37,6 +37,8 @@ export interface MapViewOptions {
   /** The colour of each unit rules parameter, which turns on the state marks
    *  (#5650). Left out or null they are off. */
   states?: readonly string[] | null;
+  /** Draws health and build bars under units (#5625). Left out they are off. */
+  bars?: boolean;
   /** The canvas's context and its size now, or null when there is none. */
   surface(): { ctx: PaintContext; view: MapViewport } | null;
   env: MapViewEnv;
@@ -64,6 +66,8 @@ export interface MapView {
   /** Draw the state marks in these parameter colours from the next picture,
    *  or none for null. */
   setStates(states: readonly string[] | null): void;
+  /** Draw the health and build bars from the next picture, or not. */
+  setBars(on: boolean): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
   pick(
     x: number,
@@ -97,6 +101,7 @@ export function createMapView(options: MapViewOptions): MapView {
   let icons = options.icons ?? null;
   let explosions = options.explosions ?? false;
   let states = options.states ?? null;
+  let bars = options.bars ?? false;
   const scene = createMapScene();
   let shown = false;
   let dirty = true;
@@ -133,6 +138,7 @@ export function createMapView(options: MapViewOptions): MapView {
       highlight,
       icons,
       states,
+      bars,
     );
     painted = surface.view;
     say({ kind: "ready" });
@@ -198,6 +204,11 @@ export function createMapView(options: MapViewOptions): MapView {
     setStates(next) {
       if (next === states) return;
       states = next;
+      invalidate();
+    },
+    setBars(next) {
+      if (next === bars) return;
+      bars = next;
       invalidate();
     },
     pick(x, y) {
