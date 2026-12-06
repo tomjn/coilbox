@@ -4,7 +4,7 @@
 --
 -- It names two real Splinter Faction gadgets and a widget, a unit the fixture
 -- match builds, and two hooks that say they ran. The widget is
--- gui_build_eta.lua, which 0.1.93, 0.1.95 and 0.1.96 all load unchanged. The
+-- gui_build_eta.lua, which 0.1.93, 0.1.95, 0.1.96 and 0.2.08 all load. The
 -- game's GUI widgets are being renamed from one version to the next, so a
 -- widget named here is checked against the version in use. Both gadgets kill teams:
 -- game_end.lua when a team has no units, and game_team_com_ends.lua when it has
@@ -15,7 +15,7 @@ local placed, frames = 0, 0
 return {
 	name = "Headless fixture",
 	shortname = "SF",
-	versions = { min = "0.1.80", max = "0.1.99" },
+	versions = { min = "0.1.80", max = "0.2.99" },
 
 	gadgets = { "game_end.lua", "game_team_com_ends.lua" },
 	widgets = { "gui_build_eta.lua" },
