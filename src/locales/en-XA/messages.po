@@ -10368,6 +10368,10 @@ msgstr ""
 msgid "Arms a trigger so its conditions are checked again."
 msgstr ""
 
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Army"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 msgid "Around {x}, {z}"
 msgstr ""
@@ -16283,6 +16287,7 @@ msgstr ""
 #: src/content/mapAggregate.ts
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Damage dealt"
 msgstr ""
 
@@ -18099,6 +18104,7 @@ msgstr ""
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #: src/scenario/triggerTypes.ts
 msgid "Economy"
@@ -31299,6 +31305,7 @@ msgstr ""
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/storageLabels.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 msgid "Other"
@@ -40169,6 +40176,7 @@ msgid "team"
 msgstr ""
 
 #: src/content/libraryMaps.ts
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
@@ -40228,6 +40236,7 @@ msgstr ""
 
 #: src/content/matchStatsImage.ts
 #: src/content/pages/components/MatchStatsChart.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battles/zerokBattle.ts
 msgid "Teams"
@@ -40235,6 +40244,10 @@ msgstr ""
 
 #: src/play/presetParts.ts
 msgid "Teams and bots"
+msgstr ""
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Teams at {time}"
 msgstr ""
 
 #: src/content/pages/components/ReplayAwards.tsx
@@ -45883,6 +45896,7 @@ msgid "UI volume"
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Unassigned"
 msgstr ""
 
@@ -46253,6 +46267,7 @@ msgstr ""
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/scenario/triggerTypes.ts
@@ -46307,11 +46322,13 @@ msgid "Units in {activeName}"
 msgstr ""
 
 #: src/content/metricLabels.ts
+#: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Units killed"
 msgstr ""
 
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayEventLayers.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/replayAnalysis.ts
 msgid "Units lost"
 msgstr ""
@@ -46972,6 +46989,7 @@ msgstr ""
 msgid "valid JSON but does not match the scenario schema"
 msgstr ""
 
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "Value"
 msgstr ""
@@ -46982,6 +47000,14 @@ msgstr ""
 
 #: src/workshop/pages/UnitPage.tsx
 msgid "Value in the game"
+msgstr ""
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Value killed"
+msgstr ""
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Value lost"
 msgstr ""
 
 #: src/content/pages/components/LivingValueChart.tsx
@@ -48548,6 +48574,10 @@ msgstr ""
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 msgid "Worked out from what moved"
+msgstr ""
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Working out the figures…"
 msgstr ""
 
 #: src/i18n/frameStrings.ts

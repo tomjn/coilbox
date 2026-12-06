@@ -12701,6 +12701,10 @@ msgstr "Opancerzona awangarda"
 msgid "Arms a trigger so its conditions are checked again."
 msgstr "Uzbraja wyzwalacz, aby jego warunki były sprawdzane ponownie."
 
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Army"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "Around {x}, {z}"
@@ -19915,6 +19919,7 @@ msgstr "Obrażenia pochodzą z odtwarzania meczu, które uruchamia się ze stron
 #: src/content/mapAggregate.ts
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #, fuzzy
 msgid "Damage dealt"
 msgstr "Zadane obrażenia"
@@ -22117,6 +22122,7 @@ msgstr "Łatwy"
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -38291,6 +38297,7 @@ msgstr "inne"
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/storageLabels.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
@@ -49143,6 +49150,7 @@ msgid "team"
 msgstr "drużyna"
 
 #: src/content/libraryMaps.ts
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
@@ -49213,6 +49221,7 @@ msgstr "Maska koloru drużyny (skala szarości, opcjonalnie)"
 
 #: src/content/matchStatsImage.ts
 #: src/content/pages/components/MatchStatsChart.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battles/zerokBattle.ts
 #, fuzzy
@@ -49223,6 +49232,10 @@ msgstr "Drużyny"
 #, fuzzy
 msgid "Teams and bots"
 msgstr "Drużyny i boty"
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Teams at {time}"
+msgstr ""
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Teams with the same score share a place, and a score of nothing wins nothing. A team wins every award by being alone in first place in all of the others. Energy is not counted, because metal and energy are never added together."
@@ -56162,6 +56175,7 @@ msgid "UI volume"
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #, fuzzy
 msgid "Unassigned"
 msgstr "Bez przydziału"
@@ -56611,6 +56625,7 @@ msgstr "Bryła jednostki"
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayMapCard.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/scenario/triggerTypes.ts
@@ -56677,12 +56692,14 @@ msgid "Units in {activeName}"
 msgstr "Jednostki w {activeName}"
 
 #: src/content/metricLabels.ts
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #, fuzzy
 msgid "Units killed"
 msgstr "Zabite jednostki"
 
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayEventLayers.tsx
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/replayAnalysis.ts
 #, fuzzy
 msgid "Units lost"
@@ -57483,6 +57500,7 @@ msgstr "poprawny JSON, ale niezgodny ze schematem kampanii"
 msgid "valid JSON but does not match the scenario schema"
 msgstr "poprawny JSON, ale niezgodny ze schematem scenariusza"
 
+#: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "Value"
@@ -57497,6 +57515,14 @@ msgstr "Wartość {id}"
 #, fuzzy
 msgid "Value in the game"
 msgstr "Wartość w grze"
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Value killed"
+msgstr ""
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Value lost"
+msgstr ""
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -59413,6 +59439,10 @@ msgstr "Obliczane od nowa z wartości gry przy każdej zmianie gry. Wpisanie tu 
 #, fuzzy
 msgid "Worked out from what moved"
 msgstr "Ustalone na podstawie tego, co się poruszyło"
+
+#: src/content/pages/components/ReplayStatsGrid.tsx
+msgid "Working out the figures…"
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
