@@ -31719,6 +31719,10 @@ msgstr "particlelife, in frames."
 msgid "Particles"
 msgstr "Particles"
 
+#: src/content/pages/components/ReplayAnalysisSection.tsx
+msgid "Partly checked. This replay holds no team totals to compare."
+msgstr "Partly checked. This replay holds no team totals to compare."
+
 #: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/problems.ts

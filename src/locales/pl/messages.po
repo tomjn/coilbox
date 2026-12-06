@@ -38773,6 +38773,10 @@ msgstr "particlelife, w klatkach."
 msgid "Particles"
 msgstr "Cząsteczki"
 
+#: src/content/pages/components/ReplayAnalysisSection.tsx
+msgid "Partly checked. This replay holds no team totals to compare."
+msgstr ""
+
 #: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/problems.ts
