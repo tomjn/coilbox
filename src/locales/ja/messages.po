@@ -40984,6 +40984,10 @@ msgstr "終了ボタン"
 msgid "Quote"
 msgstr "引用"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Radar"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Radar cannot pick the unit up at all. A unit still being built is not stealthed."
@@ -41179,6 +41183,10 @@ msgstr "コストあたりの射程"
 #, fuzzy
 msgid "Range used for damage scaling"
 msgstr "ダメージ計算に使う射程"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Ranges as the match began."
+msgstr ""
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -43807,6 +43815,7 @@ msgstr "未準備の人に通知"
 msgid "ringed gas giant"
 msgstr "環のあるガス惑星"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Rings"
@@ -47206,6 +47215,7 @@ msgstr "射線を得るために横移動する"
 msgid "sidetexture and fronttexture: the same bitmap used for both faces of the flame."
 msgstr "sidetexture と fronttexture：炎の両面に同じビットマップを使います。"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/workshop/unitReference.ts
 #, fuzzy
 msgid "Sight"
@@ -58679,6 +58689,10 @@ msgstr "除外した武器：{line}"
 #, fuzzy
 msgid "Weapon name"
 msgstr "武器名"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Weapon range"
+msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy

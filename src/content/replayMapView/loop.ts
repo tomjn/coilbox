@@ -10,6 +10,7 @@ import {
   paintScene,
   type TeamStyle,
 } from "./paint";
+import type { RangeRings } from "./rings";
 import { collectScene, createMapScene, unitAt } from "./scene";
 import { NO_LINES, type TargetLines, wantsLines } from "./targets";
 
@@ -40,6 +41,8 @@ export interface MapViewOptions {
   states?: readonly string[] | null;
   /** Draws health and build bars under units (#5625). Left out they are off. */
   bars?: boolean;
+  /** The chosen unit's range rings (#5642). Left out or null there are none. */
+  rings?: RangeRings | null;
   /** Which lines to targets to draw (#5653). Left out there are none. */
   targets?: TargetLines;
   /** The canvas's context and its size now, or null when there is none. */
@@ -72,6 +75,8 @@ export interface MapView {
   setStates(states: readonly string[] | null): void;
   /** Draw the health and build bars from the next picture, or not. */
   setBars(on: boolean): void;
+  /** Draw these range rings from the next picture, or none for null. */
+  setRings(rings: RangeRings | null): void;
   /** Draw these lines to targets from the next picture. */
   setTargets(lines: TargetLines): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
@@ -108,6 +113,7 @@ export function createMapView(options: MapViewOptions): MapView {
   let explosions = options.explosions ?? false;
   let states = options.states ?? null;
   let bars = options.bars ?? false;
+  let rings = options.rings ?? null;
   let targets = options.targets ?? NO_LINES;
   const scene = createMapScene();
   let shown = false;
@@ -148,6 +154,7 @@ export function createMapView(options: MapViewOptions): MapView {
       icons,
       states,
       bars,
+      rings,
       targets,
     );
     painted = surface.view;
@@ -220,6 +227,11 @@ export function createMapView(options: MapViewOptions): MapView {
     setBars(next) {
       if (next === bars) return;
       bars = next;
+      invalidate();
+    },
+    setRings(next) {
+      if (next === rings) return;
+      rings = next;
       invalidate();
     },
     setTargets(next) {

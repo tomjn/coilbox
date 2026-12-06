@@ -19,8 +19,9 @@
  * `paintStates` on a flat canvas laid over the view, at each unit's place on
  * screen, again whenever the camera moves. The health and build bars (#5625)
  * are painted there too, by `paintBars`, under a unit whose footprint is large
- * enough on screen, so a far camera shows none. The lines to targets (#5653)
- * are painted there first, by `paintTargets`, from each unit's dot to its
+ * enough on screen, so a far camera shows none. The chosen unit's range rings
+ * (#5642) are painted there too, each point stood on the ground. The lines to
+ * targets (#5653) are painted there first, by `paintTargets`, from each unit's dot to its
  * target's dot or to the ground under a place, feature or projectile.
  *
  * The layer draws when the clock moves or a window of the track arrives, once
@@ -52,6 +53,11 @@ import { createShots, createWrecks } from "./effects3d";
 import type { UnitIcons } from "./icons";
 import type { MapViewEnv } from "./loop";
 import { buildAlpha, SHOT_FRAMES, type TeamStyle } from "./paint";
+import {
+  paintRingsOnGround,
+  type RangeRings,
+  type RingsContext,
+} from "./rings";
 import { collectScene, createMapScene, type MapScene } from "./scene";
 import {
   CLOAKED_ALPHA,
@@ -197,6 +203,8 @@ export interface UnitDotsDeps {
   /** Draws health and build bars, as the flat map's Bars switch says. Left
    *  out they are off. */
   bars?: boolean;
+  /** The chosen unit's range rings (#5642). Left out or null there are none. */
+  rings?: RangeRings | null;
   /** Which lines to targets to draw, as the flat map's Targets and Builder
    *  work switches say. Left out there are none. */
   targets?: TargetLines;
@@ -213,6 +221,10 @@ export interface UnitDotsLayer {
   setStates(states: readonly string[] | null): void;
   /** Draw the health and build bars from the next picture, or not. */
   setBars(on: boolean): void;
+  /** Draw these range rings from the next picture, or none for null. */
+  setRings(rings: RangeRings | null): void;
+  /** How many range rings the last picture drew on the overlay. */
+  lastRings(): number;
   /** Draw these lines to targets from the next picture. */
   setTargets(lines: TargetLines): void;
   /** How many lines the last picture drew on the overlay, or null when there
@@ -366,6 +378,9 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   let stateCounts: StateCounts | null = null;
   let bars = deps.bars ?? false;
   let barCounts: BarCounts | null = null;
+  let rings = deps.rings ?? null;
+  let ringCount = 0;
+  const ringPoint = new Float32Array(3);
   let targets = deps.targets ?? NO_LINES;
   let targetCounts: TargetCounts | null = null;
   /** A scene position for the far end of a line, reused. */
@@ -402,6 +417,7 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     overlayCtx.clearRect(0, 0, width, height);
     stateCounts = null;
     barCounts = null;
+    ringCount = 0;
     targetCounts = null;
     if (collected.frame < 0) return;
     const place = (i: number, out: MarkPlace) => {
@@ -479,6 +495,24 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
         ratio,
       );
     }
+    ringCount = paintRingsOnGround(
+      overlayCtx as RingsContext,
+      collected,
+      rings,
+      (x, z, out) => {
+        stand(x, z, ringPoint, 0);
+        return projectToCanvas(
+          view.camera,
+          ringPoint[0],
+          ringPoint[1],
+          ringPoint[2],
+          width,
+          height,
+          out,
+        );
+      },
+      ratio,
+    );
     if (!states) return;
     stateCounts = paintStates(
       overlayCtx as StatesContext,
@@ -709,6 +743,12 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       bars = next;
       invalidate();
     },
+    setRings(next) {
+      if (next === rings) return;
+      rings = next;
+      invalidate();
+    },
+    lastRings: () => ringCount,
     setTargets(next) {
       if (
         next.weapons === targets.weapons &&

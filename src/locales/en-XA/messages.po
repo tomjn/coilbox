@@ -33556,6 +33556,10 @@ msgstr ""
 msgid "Quote"
 msgstr ""
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Radar"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Radar cannot pick the unit up at all. A unit still being built is not stealthed."
 msgstr ""
@@ -33713,6 +33717,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Range used for damage scaling"
+msgstr ""
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Ranges as the match began."
 msgstr ""
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
@@ -35869,6 +35877,7 @@ msgstr ""
 msgid "ringed gas giant"
 msgstr ""
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 msgid "Rings"
 msgstr ""
@@ -38654,6 +38663,7 @@ msgstr ""
 msgid "sidetexture and fronttexture: the same bitmap used for both faces of the flame."
 msgstr ""
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/workshop/unitReference.ts
 msgid "Sight"
 msgstr ""
@@ -48048,6 +48058,10 @@ msgstr ""
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 msgid "Weapon name"
+msgstr ""
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Weapon range"
 msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx

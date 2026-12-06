@@ -41002,6 +41002,10 @@ msgstr "Afsluitknop"
 msgid "Quote"
 msgstr "Citeren"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Radar"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Radar cannot pick the unit up at all. A unit still being built is not stealthed."
@@ -41197,6 +41201,10 @@ msgstr "Bereik per kosten"
 #, fuzzy
 msgid "Range used for damage scaling"
 msgstr "Bereik gebruikt voor schadeschaling"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Ranges as the match began."
+msgstr ""
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -43827,6 +43835,7 @@ msgstr "Wie niet klaar is laten bellen"
 msgid "ringed gas giant"
 msgstr "gasreus met ringen"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Rings"
@@ -47229,6 +47238,7 @@ msgstr "Stapt opzij voor een schot"
 msgid "sidetexture and fronttexture: the same bitmap used for both faces of the flame."
 msgstr "sidetexture en fronttexture: dezelfde bitmap voor beide kanten van de vlam."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/workshop/unitReference.ts
 #, fuzzy
 msgid "Sight"
@@ -58710,6 +58720,10 @@ msgstr "Wapen weggelaten: {line}"
 #, fuzzy
 msgid "Weapon name"
 msgstr "Naam van het wapen"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Weapon range"
+msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
