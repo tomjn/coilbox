@@ -1,5 +1,9 @@
 import { t } from "@lingui/core/macro";
-import type { AnalysisAnswer, ArchiveUploadOutcome } from "../archiveUploads";
+import type {
+  AnalysisAnswer,
+  ArchiveUploadOutcome,
+  StatsAnswer,
+} from "../archiveUploads";
 import { describeUploadEnd, type UploadEnding } from "../upload/messages";
 
 /** The words for how sending a match's analysis or track went (issue #5495). */
@@ -44,6 +48,54 @@ export function analysisWorthAnotherTry(
   return ["not_listed", "unauthorised", "unreachable", "bad_answer"].includes(
     code,
   );
+}
+
+/** Why the hub's check refused a stats file (issue #5647), in words. */
+export function describeStatsRefusal(reason: string | null): string {
+  switch (reason) {
+    case "not_listed":
+    case "no_analysis":
+    case "no_track":
+      return t`The hub stopped listing the replay, its analysis or its track before it checked the match stats.`;
+    case "check_failed":
+      return t`The hub could not finish checking the match stats.`;
+    case "unreadable":
+      return t`The hub could not read the match stats.`;
+    default:
+      return t`The hub's check found the match stats do not match the analysis.`;
+  }
+}
+
+/** Why a stats file was not sent, in words. */
+export function describeStatsStop(
+  answer: Extract<StatsAnswer, { kind: "stopped" }>,
+): string {
+  switch (answer.code) {
+    // A bare 404 is a hub from before the stats route. The hub's own 404
+    // comes with `not_listed`.
+    case "not_found":
+      return t`This hub cannot take match stats yet.`;
+    case "not_listed":
+      return t`The hub does not list this replay.`;
+    case "no_analysis":
+      return t`The hub has not kept an analysis of this match yet. Try again once its check has finished.`;
+    case "no_track":
+      return t`The hub does not list a track of this match yet. Try again once the track is on the hub.`;
+    case "unauthorised":
+      return t`The hub did not accept your sign-in. Sign in again and try once more.`;
+    case "unreachable":
+      return t`Coilbox could not reach the hub. Try again later.`;
+    default:
+      return answer.said;
+  }
+}
+
+/** Whether a stats send that stopped this way could go through if sent
+ *  again. Not for a hub without the route, or a replay it does not list. */
+export function statsWorthAnotherTry(
+  answer: Extract<StatsAnswer, { kind: "stopped" }>,
+): boolean {
+  return answer.code !== "not_found" && answer.code !== "not_listed";
 }
 
 /** What to tell a player when a track upload ends. */

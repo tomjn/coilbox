@@ -47,10 +47,12 @@ vi.mock("@/hub/replayExtras/onHub", async (actual) => ({
 }));
 const analysisSent = vi.fn();
 const trackStarted = vi.fn();
+const statsSent = vi.fn();
 vi.mock("@/hub/replayExtras/send", async (actual) => ({
   ...(await actual<typeof import("@/hub/replayExtras/send")>()),
   sendStoredAnalysis: (...args: unknown[]) => analysisSent(...args),
   startStoredTrack: (...args: unknown[]) => trackStarted(...args),
+  sendStoredStats: (...args: unknown[]) => statsSent(...args),
 }));
 vi.mock("@/notify/notify", () => ({ notify: () => {} }));
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: async () => {} }));
@@ -155,6 +157,7 @@ beforeEach(() => {
   ended.mockClear();
   analysisSent.mockReset();
   trackStarted.mockReset();
+  statsSent.mockReset();
   seeding.mockReset();
   seeding.mockResolvedValue(false);
 });
@@ -288,7 +291,7 @@ describe("sending a replay's analysis and track from its page", () => {
 
   it.each([
     [4, /Send track/],
-    [5, /Track on the hub/],
+    [5, /Send match stats/],
   ])(
     "with a version %s track on the hub and a version 5 one recorded, shows %s (#5525)",
     (theirs, name) => {
@@ -346,7 +349,7 @@ describe("sending a replay's analysis and track from its page", () => {
         { kind: "track", label: "the match on Tabula", gameId: GAME_ID },
       ),
     );
-    await waitFor(() => expect(button(/Track on the hub/)).toBeTruthy());
+    await waitFor(() => expect(button(/Send match stats/)).toBeTruthy());
   });
 
   it("says when no analysis has passed yet, and lets the track go again", () => {
@@ -376,5 +379,115 @@ describe("sending a replay's analysis and track from its page", () => {
     ).toBeTruthy();
     fireEvent.click(button("Send again"));
     expect(button(/Send track/)).toBeTruthy();
+  });
+});
+
+describe("sending a replay's match stats file after its track (#5647)", () => {
+  const trackOnHub = (stats?: unknown) => {
+    analysisOnHub("kept");
+    const record = extras[GAME_ID];
+    if (record) {
+      record.trackRecorderVersion = 5;
+      if (stats) record.stats = stats as never;
+    }
+    tracks = new Map([
+      [GAME_ID, { gameId: GAME_ID, state: "current", recorderVersion: 5 }],
+    ]);
+  };
+  const stopped = (code: string, status: number) => ({
+    kind: "stopped",
+    source: "hub",
+    code,
+    status,
+    said: "said",
+  });
+
+  it("offers the stats file once the hub lists the track, and sends it under its own grant", async () => {
+    trackOnHub();
+    statsSent.mockResolvedValue({ kind: "sent", state: "checking" });
+    render(<SendReplayExtrasToHub info={INFO} />);
+    await act(async () => {
+      fireEvent.click(button(/Send match stats/));
+    });
+    expect(begun).toHaveBeenCalledWith("stats", GAME_ID);
+    expect(statsSent).toHaveBeenCalledWith(HUB, GAME_ID, "grant-1");
+    expect(ended).toHaveBeenCalledWith("grant-1");
+  });
+
+  it.each(["kept", "older"])("shows a %s stats file as on the hub", (state) => {
+    trackOnHub({ statsVersion: 6, state, reason: null });
+    render(<SendReplayExtrasToHub info={INFO} />);
+    expect(button(/Match stats on the hub/)).toHaveProperty("disabled", true);
+  });
+
+  it("asks the hub again while it checks the stats file", async () => {
+    vi.useFakeTimers();
+    trackOnHub({ statsVersion: 6, state: "checking", reason: null });
+    statsSent.mockResolvedValue({ kind: "sent", state: "kept" });
+    render(<SendReplayExtrasToHub info={INFO} />);
+    expect(button(/The hub is checking the match stats/)).toHaveProperty(
+      "disabled",
+      true,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(statsSent).toHaveBeenCalledWith(HUB, GAME_ID, "grant-1");
+  });
+
+  it("says why the hub refused the stats file", () => {
+    trackOnHub({ statsVersion: 6, state: "refused", reason: "count_mismatch" });
+    render(<SendReplayExtrasToHub info={INFO} />);
+    fireEvent.click(button(/Match stats refused/));
+    expect(
+      screen.getByText(
+        "The hub's check found the match stats do not match the analysis.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("says a hub without the stats route cannot take them, and keeps the track as sent", async () => {
+    trackOnHub();
+    statsSent.mockResolvedValue(stopped("not_found", 404));
+    render(<SendReplayExtrasToHub info={INFO} />);
+    await act(async () => {
+      fireEvent.click(button(/Send match stats/));
+    });
+    fireEvent.click(button(/Track on the hub/));
+    expect(
+      screen.getByText("This hub cannot take match stats yet."),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Send again" })).toBeNull();
+  });
+
+  it("says a match with no stats file has none to send", async () => {
+    trackOnHub();
+    statsSent.mockResolvedValue({ kind: "none" });
+    render(<SendReplayExtrasToHub info={INFO} />);
+    await act(async () => {
+      fireEvent.click(button(/Send match stats/));
+    });
+    fireEvent.click(button(/Track on the hub/));
+    expect(
+      screen.getByText("This match has no match stats to send."),
+    ).toBeTruthy();
+  });
+
+  it("lets a stats file the hub stopped for a missing track go again", async () => {
+    trackOnHub();
+    statsSent.mockResolvedValue(stopped("no_track", 409));
+    render(<SendReplayExtrasToHub info={INFO} />);
+    await act(async () => {
+      fireEvent.click(button(/Send match stats/));
+    });
+    fireEvent.click(button(/Match stats not sent/));
+    expect(
+      screen.getByText(/The hub does not list a track of this match yet/),
+    ).toBeTruthy();
+    statsSent.mockResolvedValue({ kind: "sent", state: "checking" });
+    await act(async () => {
+      fireEvent.click(button("Send again"));
+    });
+    expect(statsSent).toHaveBeenCalledTimes(2);
   });
 });

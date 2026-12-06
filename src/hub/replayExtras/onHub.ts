@@ -3,7 +3,7 @@ import {
   readStoredSettingIfInstalled,
   writeStoredSetting,
 } from "@/lib/storedSetting";
-import type { AnalysisCheck } from "../archiveUploads";
+import type { AnalysisCheck, StatsCheck } from "../archiveUploads";
 
 /**
  * What this machine has sent the hub about a match besides its replay, by game
@@ -21,10 +21,20 @@ export interface AnalysisOnHub {
   reason: string | null;
 }
 
+export interface StatsOnHub {
+  /** The version of the stats file that was sent. */
+  statsVersion: number;
+  state: StatsCheck;
+  /** Why the check refused it, when it did. */
+  reason: string | null;
+}
+
 export interface ReplayExtrasOnHub {
   /** The hub it was sent to, as the hub address setting had it. */
   hubUrl: string;
   analysis?: AnalysisOnHub;
+  /** The match stats file sent after the track (issue #5647). */
+  stats?: StatsOnHub;
   /** The hub has a track of this match, from this machine or another, made
    *  by this recorder version. */
   trackRecorderVersion?: number;
@@ -83,6 +93,15 @@ export function rememberAnalysisOnHub(
   analysis: AnalysisOnHub,
 ): void {
   change(gameId, hubUrl, { analysis });
+}
+
+/** Note what the hub last said about the stats file sent for this match. */
+export function rememberStatsOnHub(
+  gameId: string,
+  hubUrl: string,
+  stats: StatsOnHub,
+): void {
+  change(gameId, hubUrl, { stats });
 }
 
 /** Note that this hub has a track of this match from this recorder version. */

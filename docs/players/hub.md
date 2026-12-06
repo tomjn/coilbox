@@ -217,7 +217,12 @@ A Send analysis button appears beside On the hub when the replay has an analysis
 1. Select Send analysis.
 2. The button says The hub is checking the analysis… while the hub compares it with the replay. Coilbox asks the hub how it went every 10 seconds while the page is open.
 3. Once the hub has passed the analysis, the button says Send track if the replay has an up to date recording. Select it.
-4. The button says Sending track…, then The hub is checking the track…, then Track on the hub.
+4. The button says Sending track…, then The hub is checking the track…, then Send match stats. Select it.
+5. The button says Sending match stats…, then The hub is checking the match stats…, then Match stats on the hub.
+
+The match stats file holds what each team owned, killed and lost over the match, which the hub shows on the replay's page. A replay whose analysis and track you sent before coilbox could send match stats offers Send match stats too.
+
+If the hub refuses the match stats, the button says Match stats refused. Select it to see why. If they were not sent, the button says Match stats not sent, with the reason and a Send again button. If the match has no match stats, or the hub cannot take them yet, the button says Track on the hub. Select it to see which. The analysis and the track are on the hub either way.
 
 The button also offers Send track when the hub has a track from an older version of coilbox's recorder and you record the match again with a newer one. The hub puts the new track in the old one's place once it has checked it. If the hub cannot replace its track yet, the button says Track not sent, and you can try again later.
 
@@ -257,7 +262,7 @@ It sends nothing until you are signed in to the hub. A match that ended while yo
 
 If the hub or a mirror cannot take a replay, coilbox tries again later, waiting longer each time. It keeps trying for a week after the match. If the hub refuses the replay, or the week runs out, coilbox tells you the replay was not sent and why.
 
-With the setting on, coilbox also sends a match's analysis, then its track, when you analyse and record it. It waits until the hub has the replay. If the hub is still checking the analysis, coilbox asks again every minute, and sends the track once the analysis has passed. If the hub cannot replace an older track yet, coilbox says nothing and asks again when you next analyse and record that match. A match you analysed before turning the setting on is not sent by itself. Use the buttons on its page.
+With the setting on, coilbox also sends a match's analysis, then its track, when you analyse and record it. It waits until the hub has the replay. If the hub is still checking the analysis, coilbox asks again every minute, and sends the track once the analysis has passed. If the hub cannot replace an older track yet, coilbox says nothing and asks again when you next analyse and record that match. A match you analysed before turning the setting on is not sent by itself. Use the buttons on its page. The setting does not send match stats. Use the Send match stats button for those.
 
 Turning the setting off forgets every replay, analysis and track still waiting to be sent, and stops one that is being sent.
 
@@ -276,6 +281,8 @@ When you send a replay, coilbox sends the hub:
 When you send an analysis, coilbox sends the version of coilbox's analysis it came from and the list of events it recorded, such as each unit made, given and lost, and the final totals. It leaves out the list of unit types the game has, which coilbox keeps apart.
 
 When you send a track, coilbox sends the track file exactly as it was recorded, which holds where every unit was during the match, and your hub account.
+
+When you send match stats, coilbox sends the match stats file exactly as it keeps it, which holds the figures it worked out from the analysis and the track, and the version of the file.
 
 ## Settings
 
