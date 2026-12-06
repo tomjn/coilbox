@@ -12637,6 +12637,10 @@ msgstr "Archives et Rapid"
 msgid "Area"
 msgstr "Zone"
 
+#: src/content/pages/components/ReplayBattleArea.tsx
+msgid "Area of battle {number}"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "Areas"
@@ -13665,6 +13669,14 @@ msgstr "Partie {battleId}"
 msgid "Battle {linkBattle} is no longer open on {name}."
 msgstr "La partie {linkBattle} n’est plus ouverte sur {name}."
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Battle {number} at {at}"
+msgstr ""
+
+#: src/content/pages/components/ReplayBattlesLane.tsx
+msgid "Battle {number}, {from} to {to}"
+msgstr ""
+
 #: src/multiplayer/battles/SavedSearchSettings.tsx
 #, fuzzy
 msgid "Battle alerts"
@@ -13734,6 +13746,9 @@ msgstr ""
 msgid "Battlefield"
 msgstr "Champ de bataille"
 
+#: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayPanel.tsx
+#: src/content/pages/components/ReplayTimelineDock.tsx
 #: src/multiplayer/index.tsx
 #: src/multiplayer/pages/BattlesPage.tsx
 #, fuzzy
@@ -29535,6 +29550,10 @@ msgstr "Dernier tour"
 msgid "Last updated {updatedAt}"
 msgstr "Dernière mise à jour {updatedAt}"
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Lasted"
+msgstr ""
+
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgid "Latency (p50 / p95 / p99)"
@@ -30812,6 +30831,7 @@ msgid "Losses"
 msgstr "Défaites"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#: src/content/pages/components/ReplayBattles.tsx
 msgid "lost"
 msgstr ""
 
@@ -30824,6 +30844,10 @@ msgstr "Perdu"
 #, fuzzy
 msgid "lost at depth {depth}"
 msgstr "perdu à la profondeur {depth}"
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Lost less:"
+msgstr ""
 
 #: src/multiplayer/debriefing.ts
 #, fuzzy
@@ -31832,6 +31856,7 @@ msgid "Metadata"
 msgstr "Métadonnées"
 
 #: src/content/pages/components/LivingValueChart.tsx
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
 msgid "metal"
@@ -33783,6 +33808,10 @@ msgstr "Aucune partie livrée ici pour l’instant."
 msgid "No battles match your filters."
 msgstr "Aucune partie ne correspond à vos filtres."
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "No battles were found."
+msgstr ""
+
 #: src/content/pages/components/BindingList.tsx
 #, fuzzy
 msgid "No binding matches that."
@@ -35547,6 +35576,10 @@ msgstr "aucun type d’unité nommé « {def} » dans {game}"
 #, fuzzy
 msgid "No units found for this game."
 msgstr "Aucune unité trouvée pour ce jeu."
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "No units in the area."
+msgstr ""
 
 #: src/content/pages/GameUnitsPage.tsx
 #, fuzzy
@@ -39765,6 +39798,10 @@ msgstr "joueur {slot}"
 #, fuzzy
 msgid "Player {slot}"
 msgstr "Joueur {slot}"
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Player {team}"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -46859,6 +46896,7 @@ msgstr "Ferme les portes quand la construction s’arrête, et une action jouée
 
 #: src/conquest/pages/components/RunSetup.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
 msgid "Side"
@@ -53199,6 +53237,10 @@ msgstr "Remplacements du thème"
 msgid "Then"
 msgstr "Alors"
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "there"
+msgstr ""
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "There are no blueprints in this file coilbox can read."
@@ -54182,6 +54224,14 @@ msgstr ""
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "This match has no track to send."
+msgstr ""
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "This match needs analysing again to find its battles."
+msgstr ""
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "This match needs analysing again."
 msgstr ""
 
 #: src/content/replayAnalysis.ts
@@ -56262,6 +56312,7 @@ msgid "UI volume"
 msgstr ""
 
 #: src/content/pages/components/ReplayArmies.tsx
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -56744,6 +56795,10 @@ msgstr "Les unités transportées par ce transport continuent de tirer."
 msgid "Units built"
 msgstr "Unités construites"
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Units by type"
+msgstr ""
+
 #: src/content/metricLabels.ts
 #, fuzzy
 msgid "Units captured"
@@ -56787,6 +56842,7 @@ msgid "Units killed"
 msgstr "Unités tuées"
 
 #: src/content/metricLabels.ts
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/replayAnalysis.ts
@@ -56818,6 +56874,10 @@ msgstr "unités correspondant à « {query} »"
 msgid "Units of {name}"
 msgstr ""
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Units of {name} in battle {number}"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Units on {mapName} at the chosen time"
@@ -56842,6 +56902,10 @@ msgstr "Unités capturées par l’équipe, selon le décompte du journal"
 #, fuzzy
 msgid "Units the team gave away, as the log counted them"
 msgstr "Unités données par l’équipe, selon le décompte du journal"
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Units there"
+msgstr ""
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -57615,6 +57679,7 @@ msgstr "Valeur dans le jeu"
 msgid "Value killed"
 msgstr ""
 
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Value lost"
 msgstr ""
@@ -59538,6 +59603,7 @@ msgstr "Déduit de ce qui a bougé"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayAwards.tsx
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Working out the figures…"
 msgstr ""
@@ -59619,6 +59685,10 @@ msgstr "Épave"
 #, fuzzy
 msgid "Wreck pose"
 msgstr "Pose d’épave"
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Wrecks left in the area:"
+msgstr ""
 
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy

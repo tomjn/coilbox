@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import {
+  clampZoom,
   KEY_ZOOM_STEP,
   type MapZoom,
   panBy,
@@ -40,6 +41,8 @@ export interface MapZoomControls {
     metaKey: boolean;
     altKey: boolean;
   }): boolean;
+  /** Shows this view, held inside the map, as a panel choosing a place does. */
+  zoomTo(view: MapZoom): void;
 }
 
 const same = (a: MapZoom, b: MapZoom) =>
@@ -235,5 +238,9 @@ export function useMapZoom(
     view.zoom > 1
       ? "cursor-grab touch-none active:cursor-grabbing"
       : "touch-pan-x touch-pan-y";
-  return { view, groundClass, onKey };
+  const zoomTo = useCallback(
+    (next: MapZoom) => setView(clampZoom(next)),
+    [setView],
+  );
+  return { view, groundClass, onKey, zoomTo };
 }

@@ -33,7 +33,7 @@ describe("fittingLanes", () => {
     }
   });
 
-  it("gives up the Heat window first, then the metric, then Players, then Chat", () => {
+  it("gives up the Heat window first, then the metric, then Battles, then Players, then Chat", () => {
     const heights = [];
     for (let height = 1000; height >= 300; height -= 5) {
       heights.push(fittingLanes(height, ALL).length);
@@ -42,13 +42,20 @@ describe("fittingLanes", () => {
     for (let i = 1; i < heights.length; i++) {
       expect(heights[i]).toBeLessThanOrEqual(heights[i - 1]);
     }
-    expect(fittingLanes(700, ALL)).toEqual([
+    expect(fittingLanes(760, ALL)).toEqual([
       "kills",
       "chat",
       "players",
+      "battles",
       "metric",
     ]);
-    expect(fittingLanes(600, ALL)).toEqual(["kills", "chat", "players"]);
+    expect(fittingLanes(600, ALL)).toEqual([
+      "kills",
+      "chat",
+      "players",
+      "battles",
+    ]);
+    expect(fittingLanes(560, ALL)).toEqual(["kills", "chat", "players"]);
     expect(fittingLanes(450, ALL)).toEqual(["kills", "chat"]);
     expect(fittingLanes(400, ALL)).toEqual(["kills"]);
     expect(fittingLanes(300, ALL)).toEqual([]);
@@ -58,7 +65,8 @@ describe("fittingLanes", () => {
     const noMetric = ALL.filter((lane) => lane !== "metric");
     expect(fittingLanes(940, noMetric)).toEqual(noMetric);
     // Without the metric lane the Heat window fits where it would not after it.
-    expect(fittingLanes(620, noMetric)).toEqual(noMetric);
+    expect(fittingLanes(680, noMetric)).toEqual(noMetric);
+    expect(fittingLanes(680, ALL)).not.toContain("heat");
     expect(fittingLanes(550, noMetric)).toEqual(["kills", "chat", "players"]);
   });
 });

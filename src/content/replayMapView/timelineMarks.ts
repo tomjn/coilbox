@@ -103,7 +103,7 @@ export function groupMarks(
 /** The frame of the next mark after `from`, or the previous one before it, or
  *  null when there is none. */
 export function stepToMark(
-  groups: readonly MarkGroup[],
+  groups: readonly { frame: number }[],
   from: number,
   direction: 1 | -1,
 ): number | null {

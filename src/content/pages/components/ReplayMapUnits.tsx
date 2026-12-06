@@ -36,6 +36,7 @@ import { useSpawnedStarts } from "../../useSpawnedStarts";
 import { useUnitMapIcons } from "../../useUnitMapIcons";
 import { useUnitMapStyles } from "../../useUnitMapStyles";
 import { RailSwitch } from "./RailSwitch";
+import { BattleArea, useBattleZoom } from "./ReplayBattleArea";
 import {
   LayerSwitches,
   MapHelp,
@@ -430,6 +431,7 @@ function UnitsView({
   const nameRef = useRef<HTMLParagraphElement | null>(null);
   const viewRef = useRef<MapView | null>(null);
   const zoom = useMapZoom(groundRef);
+  useBattleZoom(zoom.zoomTo, mapX, mapZ);
   // Read by the loop at each picture, so a pan draws without a new loop.
   const zoomRef = useRef(zoom.view);
   zoomRef.current = zoom.view;
@@ -669,6 +671,7 @@ function UnitsView({
                   takes the pointer from it. */}
               {on.startBoxes && <StartAreas set={startAreas} named={false} />}
               <StartDotMarks dots={dots} />
+              <BattleArea worldWidth={mapX} worldHeight={mapZ} />
             </div>
             <canvas
               ref={canvasRef}

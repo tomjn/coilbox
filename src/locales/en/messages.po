@@ -10321,6 +10321,10 @@ msgstr "Archives and Rapid"
 msgid "Area"
 msgstr "Area"
 
+#: src/content/pages/components/ReplayBattleArea.tsx
+msgid "Area of battle {number}"
+msgstr "Area of battle {number}"
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "Areas"
 msgstr "Areas"
@@ -11165,6 +11169,14 @@ msgstr "Battle {battleId}"
 msgid "Battle {linkBattle} is no longer open on {name}."
 msgstr "Battle {linkBattle} is no longer open on {name}."
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Battle {number} at {at}"
+msgstr "Battle {number} at {at}"
+
+#: src/content/pages/components/ReplayBattlesLane.tsx
+msgid "Battle {number}, {from} to {to}"
+msgstr "Battle {number}, {from} to {to}"
+
 #: src/multiplayer/battles/SavedSearchSettings.tsx
 msgid "Battle alerts"
 msgstr "Battle alerts"
@@ -11222,6 +11234,9 @@ msgstr "Battle volume"
 msgid "Battlefield"
 msgstr "Battlefield"
 
+#: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayPanel.tsx
+#: src/content/pages/components/ReplayTimelineDock.tsx
 #: src/multiplayer/index.tsx
 #: src/multiplayer/pages/BattlesPage.tsx
 msgid "Battles"
@@ -24160,6 +24175,10 @@ msgstr "Last turn"
 msgid "Last updated {updatedAt}"
 msgstr "Last updated {updatedAt}"
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Lasted"
+msgstr "Lasted"
+
 #: src/uberstress/pages/HistoryPage.tsx
 msgid "Latency (p50 / p95 / p99)"
 msgstr "Latency (p50 / p95 / p99)"
@@ -25208,6 +25227,7 @@ msgid "Losses"
 msgstr "Losses"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#: src/content/pages/components/ReplayBattles.tsx
 msgid "lost"
 msgstr "lost"
 
@@ -25218,6 +25238,10 @@ msgstr "Lost"
 #: src/challenge/record.ts
 msgid "lost at depth {depth}"
 msgstr "lost at depth {depth}"
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Lost less:"
+msgstr "Lost less:"
 
 #: src/multiplayer/debriefing.ts
 msgid "Lost, {change} {category}"
@@ -26054,6 +26078,7 @@ msgid "Metadata"
 msgstr "Metadata"
 
 #: src/content/pages/components/LivingValueChart.tsx
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/lego/pages/components/WorthSection.tsx
 msgid "metal"
 msgstr "metal"
@@ -27649,6 +27674,10 @@ msgstr "No battles fought here yet."
 msgid "No battles match your filters."
 msgstr "No battles match your filters."
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "No battles were found."
+msgstr "No battles were found."
+
 #: src/content/pages/components/BindingList.tsx
 msgid "No binding matches that."
 msgstr "No binding matches that."
@@ -29075,6 +29104,10 @@ msgstr "no unit type called \"{def}\" in {game}"
 #: src/content/pages/GameUnitsPage.tsx
 msgid "No units found for this game."
 msgstr "No units found for this game."
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "No units in the area."
+msgstr "No units in the area."
 
 #: src/content/pages/GameUnitsPage.tsx
 msgid "No units match \"{trimmedQuery}\"."
@@ -32517,6 +32550,10 @@ msgstr "player {slot}"
 #: src/content/replayTimeline.ts
 msgid "Player {slot}"
 msgstr "Player {slot}"
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Player {team}"
+msgstr "Player {team}"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 msgid "Player lookup"
@@ -38323,6 +38360,7 @@ msgstr "Shuts the doors when the build stops, and an action that plays once neve
 
 #: src/conquest/pages/components/RunSetup.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "Side"
 msgstr "Side"
@@ -43512,6 +43550,10 @@ msgstr "Theme overrides"
 msgid "Then"
 msgstr "Then"
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "there"
+msgstr "there"
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "There are no blueprints in this file coilbox can read."
 msgstr "There are no blueprints in this file coilbox can read."
@@ -44309,6 +44351,14 @@ msgstr "This match has no match stats to send."
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "This match has no track to send."
 msgstr "This match has no track to send."
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "This match needs analysing again to find its battles."
+msgstr "This match needs analysing again to find its battles."
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "This match needs analysing again."
+msgstr "This match needs analysing again."
 
 #: src/content/replayAnalysis.ts
 msgid "This match never recorded a game over, usually because it was quit before it ended. There is nothing to check a playback against, so it cannot be analysed."
@@ -45991,6 +46041,7 @@ msgid "UI volume"
 msgstr "UI volume"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -46389,6 +46440,10 @@ msgstr "Units being carried by this transport keep firing."
 msgid "Units built"
 msgstr "Units built"
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Units by type"
+msgstr "Units by type"
+
 #: src/content/metricLabels.ts
 msgid "Units captured"
 msgstr "Units captured"
@@ -46424,6 +46479,7 @@ msgid "Units killed"
 msgstr "Units killed"
 
 #: src/content/metricLabels.ts
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/replayAnalysis.ts
@@ -46450,6 +46506,10 @@ msgstr "units matching \"{query}\""
 msgid "Units of {name}"
 msgstr "Units of {name}"
 
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Units of {name} in battle {number}"
+msgstr "Units of {name} in battle {number}"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "Units on {mapName} at the chosen time"
 msgstr "Units on {mapName} at the chosen time"
@@ -46469,6 +46529,10 @@ msgstr "Units the team captured, as the log counted them"
 #: src/content/replayAnalysis.ts
 msgid "Units the team gave away, as the log counted them"
 msgstr "Units the team gave away, as the log counted them"
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Units there"
+msgstr "Units there"
 
 #: src/scenario/pages/components/BaseControls.tsx
 msgid "Units this factory builds once the base is on the map, in order."
@@ -47109,6 +47173,7 @@ msgstr "Value in the game"
 msgid "Value killed"
 msgstr "Value killed"
 
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Value lost"
 msgstr "Value lost"
@@ -48682,6 +48747,7 @@ msgstr "Worked out from what moved"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayAwards.tsx
+#: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Working out the figures…"
 msgstr "Working out the figures…"
@@ -48748,6 +48814,10 @@ msgstr "Wreck"
 #: src/lego/animPresets.ts
 msgid "Wreck pose"
 msgstr "Wreck pose"
+
+#: src/content/pages/components/ReplayBattles.tsx
+msgid "Wrecks left in the area:"
+msgstr "Wrecks left in the area:"
 
 #: src/play/ChobbyPresetsView.tsx
 msgid "Write"
