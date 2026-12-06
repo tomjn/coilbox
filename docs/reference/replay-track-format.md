@@ -95,6 +95,7 @@ The recorder version is separate. It changes when the recorder would produce dif
 | 6 | The info chunk has a [unit type](#unit-types) for each unit definition, columns 187 to 218: its costs, health, icon type, ranges and what the unit classifier reads (issue #5634). The format version is still 1, because columns were added. A track from recorder version 5 cannot be drawn or have its match stats made without the game installed, so it is stale |
 | 7 | [Status keys](#status-keys) say whether a unit is cloaked, stunned or carried, in bits 1 to 3 of the flags, and hold its shield charge and stockpile, columns 36 and 37 (issue #5627). The format version is still 1, because columns and bits were added and bit 0 keeps its meaning. A track from recorder version 6 has none of them, so it is stale |
 | 8 | The [features chunk](#features-chunk) holds the metal each feature had when the recorder first saw it, column 141 (issue #5633). The format version is still 1, because a column was added. A track from recorder version 7 has no metal for any feature, so it is stale |
+| 9 | Bit 4 of a [unit type](#unit-types)'s flags, column 188, says it can fly (issue #5677). The format version is still 1, because a bit was added and the others keep their meaning. A track from recorder version 8 has the bit clear for every unit type, aircraft included, so it is stale |
 
 ## Window index
 
@@ -215,7 +216,7 @@ Every column has one value for each unit definition, in the order of the unit de
 | Id | Type | Unit | Column |
 | --- | --- | --- | --- |
 | 187 | `u16` | | the id the engine gave the definition in the recorded match. It is the `def` on the event log's lines from the same run. It is not the same in another build of the game |
-| 188 | `u8` | | flags. Bit 0: it moves, because its speed is above 0. Bit 1: the definition says it builds. Bit 2: it has a build menu. Bit 3: it has a weapon, a shield included |
+| 188 | `u8` | | flags. Bit 0: it moves, because its speed is above 0. Bit 1: the definition says it builds. Bit 2: it has a build menu. Bit 3: it has a weapon, a shield included. Bit 4: it can fly, the engine's `canFly`. A track written before recorder version 9 has bit 4 clear for every unit type |
 | 189, 190 | strings | | the name of the map icon the engine draws it with. The engine gives `default` to a definition that names none |
 | 191 | `f32` | metal | metal cost |
 | 192 | `f32` | energy | energy cost |

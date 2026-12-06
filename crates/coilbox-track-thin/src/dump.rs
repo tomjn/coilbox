@@ -74,6 +74,7 @@ pub struct DumpUnitType {
     pub builder: bool,
     pub builds: bool,
     pub armed: bool,
+    pub flies: bool,
     /// Every number, under the engine's names, which
     /// [`coilbox_track::UNIT_TYPE_NUMBERS`] lists.
     #[serde(flatten)]
