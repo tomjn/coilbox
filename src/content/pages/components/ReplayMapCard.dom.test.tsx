@@ -60,6 +60,7 @@ import {
 import type { EmphasisStore } from "../../seriesEmphasis";
 import { resetUnitDrawingForTests } from "../../unitMapDrawing";
 import { resetExplosionsForTests } from "../../unitMapExplosions";
+import { resetStatesForTests } from "../../unitMapStates";
 import { resetKeptUnitListsForTests } from "../../useReplayUnits";
 import { resetUnitMapIconsForTests } from "../../useUnitMapIcons";
 
@@ -2586,7 +2587,21 @@ describe("the Heat window lane (#5309)", () => {
 
 // ---- the players table and the chart's colours (#5311) -----------------------
 
+/** The fixture's unit is cloaked at the frames these tests draw. Its state
+ *  marks are tested in `states.test.ts`, so these tests turn them off. */
+function statesOff() {
+  beforeEach(() => {
+    localStorage.setItem("coilbox.replayMap.states", "off");
+    resetStatesForTests();
+  });
+  afterEach(() => {
+    localStorage.removeItem("coilbox.replayMap.states");
+    resetStatesForTests();
+  });
+}
+
 describe("the units follow the players table and the colour switch", () => {
+  statesOff();
   const TWO_SEATS = {
     players: [
       {
@@ -3227,6 +3242,7 @@ describe("units as their game icons (#5316)", () => {
 });
 
 describe("the explosions switch (#5317)", () => {
+  statesOff();
   const drawn = () =>
     ctx.calls.slice(ctx.calls.map((c) => c.op).lastIndexOf("clearRect"));
   const blastFills = () =>

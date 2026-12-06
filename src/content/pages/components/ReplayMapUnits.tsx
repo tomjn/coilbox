@@ -21,12 +21,14 @@ import {
   type MapViewStatus,
 } from "../../replayMapView/loop";
 import type { PaintCounts, TeamStyle } from "../../replayMapView/paint";
+import { paramColours } from "../../replayMapView/states";
 import { TIMELINE_KEYS } from "../../replayMapView/timelineKeys";
 import { layerStyle } from "../../replayMapView/zoom";
 import { teamLabel } from "../../replaySideLabel";
 import type { ReplayTrackError, ReplayTrackHandle } from "../../replayTrack";
 import { type UnitDrawing, useUnitDrawing } from "../../unitMapDrawing";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
+import { useUnitMapStates } from "../../unitMapStates";
 import { useMapZoom } from "../../useMapZoom";
 import { useMatchClock } from "../../useMatchClock";
 import { usePrimaryPlayer } from "../../usePrimaryPlayer";
@@ -185,6 +187,16 @@ function Legend({
           Explosions switch turns them off.
         </Trans>
       </p>
+      <p>
+        <Trans>
+          A cloaked unit is part see-through with a dashed ring. A unit inside a
+          transport is not drawn, and the transport has the number it carries
+          above its left side. Where a unit is large enough on screen, a violet
+          diamond beside it means it is stunned, a yellow number is a silo's
+          stockpile, and coloured dots under it are states the game records,
+          named in the key. The States switch turns these off.
+        </Trans>
+      </p>
       {boxes && (
         <p>
           <Trans>A start box is where a team was allowed to start.</Trans>
@@ -278,6 +290,31 @@ function TeamKey({
             }}
           />
           {ownerWords(header, team.id)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** What each parameter dot's colour means, by the parameter's own name. */
+export function StateKey({
+  names,
+  colours,
+}: {
+  names: readonly string[];
+  colours: readonly string[];
+}) {
+  if (names.length === 0) return null;
+  return (
+    <ul data-state-key className="flex flex-col gap-1 text-xs">
+      {names.map((name, i) => (
+        <li key={name} className="flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="size-2.5 shrink-0 rounded-full border border-foreground/40"
+            style={{ backgroundColor: colours[i] }}
+          />
+          {name}
         </li>
       ))}
     </ul>
@@ -461,6 +498,14 @@ function UnitsView({
   const [explosions, setExplosions] = useUnitMapExplosions();
   const explosionsRef = useRef(explosions);
   explosionsRef.current = explosions;
+  const [statesOn, setStatesOn] = useUnitMapStates();
+  const colours = useMemo(
+    () => paramColours(header.unitParams),
+    [header.unitParams],
+  );
+  const states = statesOn ? colours : null;
+  const statesRef = useRef(states);
+  statesRef.current = states;
   const layers = useMapLayerToggles(UNIT_MAP_LAYERS);
   const { on } = layers;
   // The map's size in world units, which a Zero-K file's areas are placed in.
@@ -501,6 +546,7 @@ function UnitsView({
       teams: stylesRef.current,
       icons: iconsRef.current,
       explosions: explosionsRef.current,
+      states: statesRef.current,
       surface: () => {
         if (!ctx || canvas.width === 0) return null;
         const { zoom: z, x, y } = zoomRef.current;
@@ -607,6 +653,10 @@ function UnitsView({
   useEffect(() => {
     viewRef.current?.setExplosions(explosions);
   }, [explosions]);
+
+  useEffect(() => {
+    viewRef.current?.setStates(states);
+  }, [states]);
 
   // The ring goes round the unit the pointer is on, or the chosen one.
   const named = pointed ?? chosen;
@@ -790,15 +840,23 @@ function UnitsView({
             spacing={1}
             aria-label={tr`Marks on the unit map`}
             className="w-full flex-wrap items-stretch @xl:flex-col @xl:flex-nowrap"
-            value={explosions ? ["explosions"] : []}
-            onValueChange={(picked) =>
-              setExplosions(picked.includes("explosions"))
-            }
+            value={[
+              ...(explosions ? ["explosions"] : []),
+              ...(statesOn ? ["states"] : []),
+            ]}
+            onValueChange={(picked) => {
+              setExplosions(picked.includes("explosions"));
+              setStatesOn(picked.includes("states"));
+            }}
           >
             <RailSwitch value="explosions">
               <Trans>Explosions</Trans>
             </RailSwitch>
+            <RailSwitch value="states">
+              <Trans>States</Trans>
+            </RailSwitch>
           </ToggleGroup>
+          {statesOn && <StateKey names={header.unitParams} colours={colours} />}
           {layers.layersShown ? (
             <div data-map-controls className="flex flex-col gap-3">
               <LayerSwitches layers={layers} only={UNIT_MAP_LAYERS} />

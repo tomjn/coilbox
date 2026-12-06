@@ -1,6 +1,14 @@
 import type { ReplayTrackTeam } from "../bindings";
 import type { UnitIcons } from "./icons";
 import type { MapScene } from "./scene";
+import {
+  CLOAKED_ALPHA,
+  isCarried,
+  isCloaked,
+  noStates,
+  paintStates,
+  type StateCounts,
+} from "./states";
 import { iconGrowth } from "./zoom";
 
 /** The canvas the scene is drawn on. `width` and `height` are its own pixels,
@@ -41,6 +49,8 @@ export interface PaintCounts {
   /** Where the ring was drawn, in canvas pixels: its centre and radius. Null
    *  when no unit is ringed. */
   ring: { x: number; y: number; radius: number } | null;
+  /** How many of each state mark were drawn, all 0 with the marks off. */
+  states: StateCounts;
 }
 
 /** The part of a 2D context the painter uses, so a test can hand it a
@@ -62,6 +72,12 @@ export type PaintContext = Pick<
   | "strokeStyle"
   | "globalAlpha"
   | "lineWidth"
+  | "fillText"
+  | "strokeText"
+  | "setLineDash"
+  | "font"
+  | "textAlign"
+  | "textBaseline"
 >;
 
 /** How a team's marks are coloured. */
@@ -209,6 +225,11 @@ export function buildAlpha(build: number): number {
  * World x runs along the canvas and world z runs down it, as on the minimap.
  * `icons` draws each unit that has one as its game icon and every other as its
  * footprint. With none, every unit is its footprint.
+ *
+ * `states` is the colour of each unit rules parameter, and turns on the state
+ * marks of `states.ts` (#5650): a cloaked unit part see-through with a dashed
+ * ring, and the rest beside units large enough to read them. Null leaves them
+ * off. A carried unit is never drawn on its own.
  */
 export function paintScene(
   ctx: PaintContext,
@@ -217,6 +238,7 @@ export function paintScene(
   teams: ReadonlyMap<number, TeamStyle>,
   highlight: number | null,
   icons: UnitIcons | null = null,
+  states: readonly string[] | null = null,
 ): PaintCounts {
   const { scale, pixelRatio: u, originX, originZ } = view;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -231,22 +253,28 @@ export function paintScene(
     teams,
     highlight,
     icons,
+    states !== null,
   );
+  const marks = states
+    ? paintStates(
+        ctx,
+        scene,
+        (i, out) => {
+          out.x = (scene.unitX[i] - originX) * scale;
+          out.y = (scene.unitZ[i] - originZ) * scale;
+          out.reach = markReach(scene, view, icons, i);
+          return true;
+        },
+        u,
+        states,
+      )
+    : noStates();
   paintProjectiles(ctx, scene, view);
   paintExplosions(ctx, scene, view);
 
   let ring: PaintCounts["ring"] = null;
   if (ringed >= 0) {
-    const iconEdge = icons?.edge(scene.unitDef[ringed], iconRatio(view)) ?? 0;
-    const reach =
-      (iconEdge > 0
-        ? (iconEdge / 2) * Math.SQRT2
-        : Math.max(
-            scene.unitAlong[ringed] * scale,
-            scene.unitAcross[ringed] * scale,
-            LEAST_HALF_MARK * u,
-          ) * Math.SQRT2) +
-      3 * u;
+    const reach = markReach(scene, view, icons, ringed) * Math.SQRT2 + 3 * u;
     const x = (scene.unitX[ringed] - originX) * scale;
     const y = (scene.unitZ[ringed] - originZ) * scale;
     ctx.beginPath();
@@ -265,7 +293,25 @@ export function paintScene(
     icons: iconed,
     highlighted: ringed >= 0,
     ring,
+    states: marks,
   };
+}
+
+/** How far unit `i`'s mark reaches from its middle along an axis, in canvas
+ *  pixels: half its icon, or half the longer side of its footprint. */
+function markReach(
+  scene: MapScene,
+  view: MapViewport,
+  icons: UnitIcons | null,
+  i: number,
+): number {
+  const iconEdge = icons?.edge(scene.unitDef[i], iconRatio(view)) ?? 0;
+  if (iconEdge > 0) return iconEdge / 2;
+  return Math.max(
+    scene.unitAlong[i] * view.scale,
+    scene.unitAcross[i] * view.scale,
+    LEAST_HALF_MARK * view.pixelRatio,
+  );
 }
 
 function paintWrecks(
@@ -303,12 +349,19 @@ function paintUnits(
   teams: ReadonlyMap<number, TeamStyle>,
   highlight: number | null,
   icons: UnitIcons | null,
+  states: boolean,
 ): { ringed: number; iconed: number } {
   const { scale, pixelRatio: u, originX, originZ } = view;
   const iconU = iconRatio(view);
   const least = LEAST_HALF_MARK * u;
   const hasIcon = (i: number) =>
     icons !== null && icons.edge(scene.unitDef[i], iconU) > 0;
+  // A cloaked unit is part see-through, so it has its own fill as a unit
+  // under construction does.
+  const veiled = (i: number) => states && isCloaked(scene, i);
+  const alone = (i: number) => scene.unitBuild[i] < 1 || veiled(i);
+  const shownOf = (i: number) =>
+    buildAlpha(scene.unitBuild[i]) * (veiled(i) ? CLOAKED_ALPHA : 1);
   let iconed = 0;
   const outline = (i: number) => {
     const cx = (scene.unitX[i] - originX) * scale;
@@ -353,6 +406,7 @@ function paintUnits(
   // change from one frame to the next.
   const present: number[] = [];
   for (let i = 0; i < scene.units; i++) {
+    if (isCarried(scene, i)) continue;
     if (!present.includes(scene.unitTeam[i])) present.push(scene.unitTeam[i]);
   }
   // The team pointed at goes last, so it is never under another's units.
@@ -369,9 +423,9 @@ function paintUnits(
     let built = 0;
     ctx.beginPath();
     for (let i = 0; i < scene.units; i++) {
-      if (scene.unitTeam[i] !== team) continue;
+      if (scene.unitTeam[i] !== team || isCarried(scene, i)) continue;
       if (highlight !== null && scene.unitSerial[i] === highlight) ringed = i;
-      if (scene.unitBuild[i] < 1 || hasIcon(i)) continue;
+      if (alone(i) || hasIcon(i)) continue;
       outline(i);
       built++;
     }
@@ -386,7 +440,8 @@ function paintUnits(
       for (let i = 0; i < scene.units; i++) {
         if (
           scene.unitTeam[i] === team &&
-          scene.unitBuild[i] >= 1 &&
+          !isCarried(scene, i) &&
+          !alone(i) &&
           !hasIcon(i)
         ) {
           facing(i);
@@ -397,10 +452,15 @@ function paintUnits(
       ctx.stroke();
     }
     for (let i = 0; i < scene.units; i++) {
-      if (scene.unitTeam[i] !== team || scene.unitBuild[i] >= 1 || hasIcon(i)) {
+      if (
+        scene.unitTeam[i] !== team ||
+        isCarried(scene, i) ||
+        !alone(i) ||
+        hasIcon(i)
+      ) {
         continue;
       }
-      const shown = buildAlpha(scene.unitBuild[i]) * teamAlpha;
+      const shown = shownOf(i) * teamAlpha;
       ctx.globalAlpha = teamAlpha < 1 ? Math.max(shown, FAINT_FLOOR) : shown;
       ctx.beginPath();
       outline(i);
@@ -417,7 +477,7 @@ function paintUnits(
     }
     if (icons) {
       for (let i = 0; i < scene.units; i++) {
-        if (scene.unitTeam[i] !== team) continue;
+        if (scene.unitTeam[i] !== team || isCarried(scene, i)) continue;
         const sprite = icons.sprite(
           scene.unitDef[i],
           style.fill,
@@ -425,13 +485,12 @@ function paintUnits(
           iconU,
         );
         if (!sprite) continue;
-        const shown = buildAlpha(scene.unitBuild[i]) * teamAlpha;
-        ctx.globalAlpha =
-          scene.unitBuild[i] >= 1
-            ? teamAlpha
-            : teamAlpha < 1
-              ? Math.max(shown, FAINT_FLOOR)
-              : shown;
+        const shown = shownOf(i) * teamAlpha;
+        ctx.globalAlpha = !alone(i)
+          ? teamAlpha
+          : teamAlpha < 1
+            ? Math.max(shown, FAINT_FLOOR)
+            : shown;
         const { width, height } = sprite as { width: number; height: number };
         ctx.drawImage(
           sprite,
