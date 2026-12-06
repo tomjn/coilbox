@@ -69,12 +69,39 @@ pub async fn send(
     events: &str,
 ) -> AnalysisAnswer {
     let path = format!("/api/v1/replays/{game_id}/analyses");
-    let url = match api_url(hub_url, &path, "Sending an analysis to the hub") {
+    let body =
+        serde_json::json!({ "logger_version": logger_version, "events": events }).to_string();
+    post_checked(
+        hub_url,
+        token,
+        backoff,
+        &path,
+        "Sending an analysis to the hub",
+        body,
+        "analysis",
+    )
+    .await
+}
+
+/// Post `body` to a hub route that answers with one record under `key` that
+/// the hub checks after it answers, as the analysis and stats routes do, and
+/// read the answer. Never errors.
+///
+/// A request that never arrives or comes back with a 5xx is sent again, as an
+/// upload's are.
+pub(super) async fn post_checked(
+    hub_url: &str,
+    token: &TokenSource,
+    backoff: Duration,
+    path: &str,
+    context: &str,
+    body: String,
+    key: &str,
+) -> AnalysisAnswer {
+    let url = match api_url(hub_url, path, context) {
         Ok(url) => url,
         Err(said) => return Stop::local("unreachable", said).into(),
     };
-    let body =
-        serde_json::json!({ "logger_version": logger_version, "events": events }).to_string();
     let client = match coilbox_http::builder()
         .connect_timeout(crate::HTTP_TIMEOUT)
         .build()
@@ -115,25 +142,23 @@ pub async fn send(
         Err(said) => return Stop::new(Source::Hub, "unreachable", said).into(),
     };
     if raw.status == 200 || raw.status == 202 {
-        let analysis = raw.body.get("analysis");
-        let state = analysis
-            .and_then(|a| a.get("state"))
-            .and_then(|s| s.as_str());
+        let record = raw.body.get(key);
+        let state = record.and_then(|a| a.get("state")).and_then(|s| s.as_str());
         let Some(state) = state else {
             return Stop::new(
                 Source::Hub,
                 "bad_answer",
                 format!(
-                    "The hub at {} did not answer with an analysis.",
+                    "The hub at {} did not answer with its {key}.",
                     host_of(&url)
                 ),
             )
             .into();
         };
         return AnalysisAnswer::Sent {
-            id: analysis.and_then(|a| a.get("id")).and_then(|i| i.as_u64()),
+            id: record.and_then(|a| a.get("id")).and_then(|i| i.as_u64()),
             state: state.to_owned(),
-            reason: analysis
+            reason: record
                 .and_then(|a| a.get("reason"))
                 .and_then(|r| r.as_str())
                 .map(str::to_owned),
