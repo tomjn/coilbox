@@ -1389,6 +1389,10 @@ msgstr "{aiShortName} isn't available in this game"
 msgid "{aiWins} won"
 msgstr "{aiWins} won"
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "{alive} alive, {building} being built, {lost} lost"
+msgstr "{alive} alive, {building} being built, {lost} lost"
+
 #: src/blueprint/pages/components/ArrivingPack.tsx
 msgid "{already, plural, one {# already was.} other {# already were.}}"
 msgstr "{already, plural, one {# already was.} other {# already were.}}"
@@ -3394,6 +3398,10 @@ msgstr "{lostCount, plural, one {This removes {lostNames}. What is hung on it st
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} light years ({count, plural, one {# system} other {# systems}})"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "{m} metal, {e} energy"
+msgstr "{m} metal, {e} energy"
 
 #: src/conquest/handmade/read.ts
 msgid "{MANIFEST_FILE} blocks the border between {first} and {second}, but they do not touch on the province image."
@@ -9363,6 +9371,10 @@ msgstr "Align {axisName} middle"
 msgid "Align {axisName} middle. A piece with no shape lines up by its origin."
 msgstr "Align {axisName} middle. A piece with no shape lines up by its origin."
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "alive"
+msgstr "alive"
+
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/components/BuildTreeExportButton.tsx
@@ -10341,6 +10353,15 @@ msgstr "Arm lift"
 msgid "Armed at the start"
 msgstr "Armed at the start"
 
+#: src/content/pages/components/ReplayArmies.tsx
+#: src/content/pages/components/ReplayPanel.tsx
+msgid "Armies"
+msgstr "Armies"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Armies at {time}"
+msgstr "Armies at {time}"
+
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 msgid "Armour class"
@@ -10374,6 +10395,7 @@ msgstr "Armoured vanguard"
 msgid "Arms a trigger so its conditions are checked again."
 msgstr "Arms a trigger so its conditions are checked again."
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Army"
 msgstr "Army"
@@ -11360,6 +11382,10 @@ msgstr "Behind the box on the Heat window lane, {activityLabel} across all teams
 #: src/lego/drive.ts
 msgid "Behind the unit"
 msgstr "Behind the unit"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "being built"
+msgstr "being built"
 
 #: src/play/PresetPartsView.tsx
 msgid "Belongs to {presetGame}, and this room is running {currentGameName}."
@@ -18112,6 +18138,7 @@ msgstr "Easy"
 #: src/content/matchStats.ts
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -21680,6 +21707,10 @@ msgstr "Hide this map"
 msgid "Hide unit details"
 msgstr "Hide unit details"
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Hide unit types no longer held"
+msgstr "Hide unit types no longer held"
+
 #: src/profile/health.ts
 msgid "hideSettings id ''{id}'' matches nothing"
 msgstr "hideSettings id ''{id}'' matches nothing"
@@ -22754,6 +22785,10 @@ msgstr "In milliseconds."
 #: src/lego/pages/BuilderPage.tsx
 msgid "In place"
 msgstr "In place"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "In production"
+msgstr "In production"
 
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
@@ -25184,6 +25219,10 @@ msgstr "Loss"
 #: src/content/pages/components/PlayerMatchFigures.tsx
 msgid "Losses"
 msgstr "Losses"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "lost"
+msgstr "lost"
 
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "Lost"
@@ -31322,6 +31361,7 @@ msgstr "other"
 #: src/content/mapAggregate.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/storageLabels.ts
@@ -45921,6 +45961,7 @@ msgstr "Uberstress"
 msgid "UI volume"
 msgstr "UI volume"
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -46375,6 +46416,10 @@ msgstr "Units made"
 #: src/workshop/randomMod.ts
 msgid "units matching \"{query}\""
 msgstr "units matching \"{query}\""
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Units of {name}"
+msgstr "Units of {name}"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "Units on {mapName} at the chosen time"
@@ -47016,6 +47061,7 @@ msgstr "valid JSON but does not match the campaign schema"
 msgid "valid JSON but does not match the scenario schema"
 msgstr "valid JSON but does not match the scenario schema"
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "Value"
@@ -48604,6 +48650,7 @@ msgstr "Worked out again from the game's value whenever the game changes. Typing
 msgid "Worked out from what moved"
 msgstr "Worked out from what moved"
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Working out the figures…"
 msgstr "Working out the figures…"

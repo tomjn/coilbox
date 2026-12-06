@@ -46,6 +46,7 @@ import { MissingContentNotice } from "./components/MissingContentNotice";
 import { RefightPanel } from "./components/RefightPanel";
 import { RemixPanel } from "./components/RemixPanel";
 import { ReplayAnalysisSection } from "./components/ReplayAnalysisSection";
+import { ReplayArmies } from "./components/ReplayArmies";
 import { ReplayAwards } from "./components/ReplayAwards";
 import { BasePicturesProvider } from "./components/ReplayBaseCrops";
 import { ReplayBuildOrders } from "./components/ReplayBuildOrders";
@@ -595,6 +596,10 @@ export default function ReplayDetailPage() {
                             info={info}
                             replayPath={replay.path}
                           />
+                        ) : undefined,
+                      armies:
+                        replay && showStats ? (
+                          <ReplayArmies info={info} />
                         ) : undefined,
                       builds:
                         replay && showStats ? (

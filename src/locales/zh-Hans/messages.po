@@ -1666,6 +1666,10 @@ msgstr "{aiShortName} 在此游戏中不可用"
 msgid "{aiWins} won"
 msgstr "{aiWins} 胜"
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "{alive} alive, {building} being built, {lost} lost"
+msgstr ""
+
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
 msgid "{already, plural, one {# already was.} other {# already were.}}"
@@ -4140,6 +4144,10 @@ msgstr "{lostCount, plural, other {这会移除 {lostNames}。挂在其上的内
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} 光年（{count, plural, other {# 个星系}}）"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "{m} metal, {e} energy"
+msgstr ""
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -11465,6 +11473,10 @@ msgstr "{axisName} 居中对齐"
 msgid "Align {axisName} middle. A piece with no shape lines up by its origin."
 msgstr "{axisName} 居中对齐。没有形状的部件按原点对齐。"
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "alive"
+msgstr ""
+
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/components/BuildTreeExportButton.tsx
@@ -12665,6 +12677,15 @@ msgstr "手臂抬起"
 msgid "Armed at the start"
 msgstr "开始时启用"
 
+#: src/content/pages/components/ReplayArmies.tsx
+#: src/content/pages/components/ReplayPanel.tsx
+msgid "Armies"
+msgstr ""
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Armies at {time}"
+msgstr ""
+
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -12706,6 +12727,7 @@ msgstr "装甲先锋"
 msgid "Arms a trigger so its conditions are checked again."
 msgstr "启用触发器，使其条件被重新检查。"
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Army"
 msgstr ""
@@ -13912,6 +13934,10 @@ msgstr "位于热力窗口通道的方框之后，{activityLabel}，涵盖所有
 #, fuzzy
 msgid "Behind the unit"
 msgstr "单位后方"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "being built"
+msgstr ""
 
 #: src/play/PresetPartsView.tsx
 #, fuzzy
@@ -22129,6 +22155,7 @@ msgstr "简单"
 #: src/content/matchStats.ts
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -26499,6 +26526,10 @@ msgstr "隐藏此地图"
 msgid "Hide unit details"
 msgstr "隐藏单位详情"
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Hide unit types no longer held"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "hideSettings id ''{id}'' matches nothing"
@@ -27815,6 +27846,10 @@ msgstr ""
 #, fuzzy
 msgid "In place"
 msgstr "直接写入"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "In production"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
@@ -30791,6 +30826,10 @@ msgstr "失败"
 #, fuzzy
 msgid "Losses"
 msgstr "损失"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "lost"
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -38313,6 +38352,7 @@ msgstr "其他"
 #: src/content/mapAggregate.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/storageLabels.ts
@@ -56199,6 +56239,7 @@ msgstr "Uberstress"
 msgid "UI volume"
 msgstr ""
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -56750,6 +56791,10 @@ msgstr "生产的单位"
 #, fuzzy
 msgid "units matching \"{query}\""
 msgstr "与“{query}”匹配的单位"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Units of {name}"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -57526,6 +57571,7 @@ msgstr "是有效的 JSON，但不符合战役架构"
 msgid "valid JSON but does not match the scenario schema"
 msgstr "是有效的 JSON，但不符合场景架构"
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -59467,6 +59513,7 @@ msgstr "游戏变化时会根据游戏的值重新计算。在这里输入数字
 msgid "Worked out from what moved"
 msgstr "根据移动的内容推算"
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Working out the figures…"
 msgstr ""

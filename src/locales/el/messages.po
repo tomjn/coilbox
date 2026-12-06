@@ -1666,6 +1666,10 @@ msgstr "Το {aiShortName} δεν είναι διαθέσιμο σε αυτό τ
 msgid "{aiWins} won"
 msgstr "Νίκες: {aiWins}"
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "{alive} alive, {building} being built, {lost} lost"
+msgstr ""
+
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
 msgid "{already, plural, one {# already was.} other {# already were.}}"
@@ -4141,6 +4145,10 @@ msgstr "{lostCount, plural, one {Αυτό αφαιρεί το {lostNames}. Ό,τ
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} έτη φωτός ({count, plural, one {# σύστημα} other {# συστήματα}})"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "{m} metal, {e} energy"
+msgstr ""
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -11466,6 +11474,10 @@ msgstr "Στοίχιση {axisName} στη μέση"
 msgid "Align {axisName} middle. A piece with no shape lines up by its origin."
 msgstr "Στοίχιση {axisName} στη μέση. Ένα τμήμα χωρίς σχήμα στοιχίζεται με βάση την αρχή αξόνων του."
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "alive"
+msgstr ""
+
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/components/BuildTreeExportButton.tsx
@@ -12666,6 +12678,15 @@ msgstr "Ανύψωση βραχίονα"
 msgid "Armed at the start"
 msgstr "Οπλισμένο από την αρχή"
 
+#: src/content/pages/components/ReplayArmies.tsx
+#: src/content/pages/components/ReplayPanel.tsx
+msgid "Armies"
+msgstr ""
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Armies at {time}"
+msgstr ""
+
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -12707,6 +12728,7 @@ msgstr "Θωρακισμένη εμπροσθοφυλακή"
 msgid "Arms a trigger so its conditions are checked again."
 msgstr "Οπλίζει ένα έναυσμα ώστε να ελέγχονται ξανά οι συνθήκες του."
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Army"
 msgstr ""
@@ -13913,6 +13935,10 @@ msgstr "Πίσω από το πλαίσιο στη λωρίδα Παράθυρο
 #, fuzzy
 msgid "Behind the unit"
 msgstr "Πίσω από τη μονάδα"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "being built"
+msgstr ""
 
 #: src/play/PresetPartsView.tsx
 #, fuzzy
@@ -22134,6 +22160,7 @@ msgstr "Εύκολο"
 #: src/content/matchStats.ts
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -26507,6 +26534,10 @@ msgstr "Απόκρυψη αυτού του χάρτη"
 msgid "Hide unit details"
 msgstr "Απόκρυψη λεπτομερειών μονάδας"
 
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Hide unit types no longer held"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "hideSettings id ''{id}'' matches nothing"
@@ -27824,6 +27855,10 @@ msgstr ""
 #, fuzzy
 msgid "In place"
 msgstr "Επιτόπου"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "In production"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
@@ -30802,6 +30837,10 @@ msgstr "Ήττα"
 #, fuzzy
 msgid "Losses"
 msgstr "Ήττες"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "lost"
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -38329,6 +38368,7 @@ msgstr "άλλο"
 #: src/content/mapAggregate.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/storageLabels.ts
@@ -56230,6 +56270,7 @@ msgstr "Uberstress"
 msgid "UI volume"
 msgstr ""
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -56781,6 +56822,10 @@ msgstr "Μονάδες που δημιουργήθηκαν"
 #, fuzzy
 msgid "units matching \"{query}\""
 msgstr "μονάδες που ταιριάζουν με «{query}»"
+
+#: src/content/pages/components/ReplayArmies.tsx
+msgid "Units of {name}"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -57557,6 +57602,7 @@ msgstr "έγκυρο JSON αλλά δεν ταιριάζει με το σχήμ�
 msgid "valid JSON but does not match the scenario schema"
 msgstr "έγκυρο JSON αλλά δεν ταιριάζει με το σχήμα σεναρίου"
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -59498,6 +59544,7 @@ msgstr "Υπολογίζεται ξανά από την τιμή του παιχ
 msgid "Worked out from what moved"
 msgstr "Υπολογίστηκε από ό,τι κινήθηκε"
 
+#: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 msgid "Working out the figures…"
 msgstr ""
