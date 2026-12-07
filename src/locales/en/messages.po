@@ -19441,19 +19441,19 @@ msgstr "F11 and the button in the top bar also switch it."
 msgid "Faces"
 msgstr "Faces"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 msgid "Faces east"
 msgstr "Faces east"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 msgid "Faces north"
 msgstr "Faces north"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 msgid "Faces south"
 msgstr "Faces south"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 msgid "Faces west"
 msgstr "Faces west"
 
@@ -19465,6 +19465,10 @@ msgstr "Facing"
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "Facing {way}."
 msgstr "Facing {way}."
+
+#: src/scenario/pages/components/ScenarioMapSceneBars.tsx
+msgid "Facing of the selected actors"
+msgstr "Facing of the selected actors"
 
 #: src/lego/pages/components/WeaponsSection.tsx
 msgid "Facing, degrees right"
@@ -26611,6 +26615,10 @@ msgstr "Missions"
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Missions ({missionCount})"
 msgstr "Missions ({missionCount})"
+
+#: src/scenario/pages/components/FacingSelect.tsx
+msgid "Mixed facings"
+msgstr "Mixed facings"
 
 #: src/lego/pages/components/BuilderReport.tsx
 msgid "Mobile builder, because {reason}."

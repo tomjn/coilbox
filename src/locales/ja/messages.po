@@ -23710,22 +23710,22 @@ msgstr ""
 msgid "Faces"
 msgstr "面"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces east"
 msgstr "東向き"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces north"
 msgstr "北向き"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces south"
 msgstr "南向き"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces west"
 msgstr "西向き"
@@ -23740,6 +23740,10 @@ msgstr "向き"
 #, fuzzy
 msgid "Facing {way}."
 msgstr "{way} 向き。"
+
+#: src/scenario/pages/components/ScenarioMapSceneBars.tsx
+msgid "Facing of the selected actors"
+msgstr ""
 
 #: src/lego/pages/components/WeaponsSection.tsx
 #, fuzzy
@@ -32462,6 +32466,10 @@ msgstr "ミッション"
 #, fuzzy
 msgid "Missions ({missionCount})"
 msgstr "ミッション（{missionCount}）"
+
+#: src/scenario/pages/components/FacingSelect.tsx
+msgid "Mixed facings"
+msgstr ""
 
 #: src/lego/pages/components/BuilderReport.tsx
 #, fuzzy

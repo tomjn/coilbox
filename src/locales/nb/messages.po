@@ -23716,22 +23716,22 @@ msgstr ""
 msgid "Faces"
 msgstr "Flater"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces east"
 msgstr "Vender mot øst"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces north"
 msgstr "Vender mot nord"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces south"
 msgstr "Vender mot sør"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces west"
 msgstr "Vender mot vest"
@@ -23746,6 +23746,10 @@ msgstr "Retning"
 #, fuzzy
 msgid "Facing {way}."
 msgstr "Vender mot {way}."
+
+#: src/scenario/pages/components/ScenarioMapSceneBars.tsx
+msgid "Facing of the selected actors"
+msgstr ""
 
 #: src/lego/pages/components/WeaponsSection.tsx
 #, fuzzy
@@ -32474,6 +32478,10 @@ msgstr "Oppdrag"
 #, fuzzy
 msgid "Missions ({missionCount})"
 msgstr "Oppdrag ({missionCount})"
+
+#: src/scenario/pages/components/FacingSelect.tsx
+msgid "Mixed facings"
+msgstr ""
 
 #: src/lego/pages/components/BuilderReport.tsx
 #, fuzzy

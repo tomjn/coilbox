@@ -40,13 +40,19 @@ import type { MissionIssue } from "../../validate";
 import { ActorControls } from "./ActorControls";
 import { BaseControls } from "./BaseControls";
 import type { ScenarioEdit } from "./edits";
+import { FacingSelect } from "./FacingSelect";
 import { groupLabel } from "./groups";
 import {
   ClickMapBar,
   ScenarioSelectionBar,
   SelectionCountBar,
 } from "./ScenarioMapBars";
-import { countWords } from "./selection";
+import {
+  countWords,
+  faceSelection,
+  selectedActorIds,
+  sharedActorFacing,
+} from "./selection";
 
 /**
  * The bars `ScenarioMapScene.tsx`'s `bars` JSX composes, one component per bar
@@ -439,13 +445,36 @@ export function ScenarioPlaybackBar({
   );
 }
 
-/** How much is in hand, and the way to put it all down (issue #2279). */
+/** How much is in hand, and the way to put it all down (issue #2279).
+ *
+ *  When the selection holds actors it also sets which way they all face, in
+ *  one step for undo (issue #5750). Only the actors: a base's buildings in the
+ *  same selection keep their own rules for turning. */
 export function TallyBar({
+  scenario,
   selection,
+  onChange,
   onClear,
 }: {
+  scenario: Scenario;
   selection: readonly string[];
+  onChange: (edit: ScenarioEdit) => void;
   onClear: () => void;
 }) {
-  return <SelectionCountBar what={countWords(selection)} onClear={onClear} />;
+  const { t } = useLingui();
+  const actors = selectedActorIds(selection).length > 0;
+  return (
+    <SelectionCountBar what={countWords(selection)} onClear={onClear}>
+      {actors && (
+        <FacingSelect
+          value={sharedActorFacing(scenario, selection)}
+          onChange={(facing) =>
+            onChange((doc) => faceSelection(doc, selection, facing))
+          }
+          className="h-7 w-36 text-xs"
+          ariaLabel={t`Facing of the selected actors`}
+        />
+      )}
+    </SelectionCountBar>
+  );
 }

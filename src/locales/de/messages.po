@@ -23710,22 +23710,22 @@ msgstr ""
 msgid "Faces"
 msgstr "Flächen"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces east"
 msgstr "Blickt nach Osten"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces north"
 msgstr "Blickt nach Norden"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces south"
 msgstr "Blickt nach Süden"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces west"
 msgstr "Blickt nach Westen"
@@ -23740,6 +23740,10 @@ msgstr "Ausrichtung"
 #, fuzzy
 msgid "Facing {way}."
 msgstr "Richtung {way}."
+
+#: src/scenario/pages/components/ScenarioMapSceneBars.tsx
+msgid "Facing of the selected actors"
+msgstr ""
 
 #: src/lego/pages/components/WeaponsSection.tsx
 #, fuzzy
@@ -32462,6 +32466,10 @@ msgstr "Missionen"
 #, fuzzy
 msgid "Missions ({missionCount})"
 msgstr "Missionen ({missionCount})"
+
+#: src/scenario/pages/components/FacingSelect.tsx
+msgid "Mixed facings"
+msgstr ""
 
 #: src/lego/pages/components/BuilderReport.tsx
 #, fuzzy
