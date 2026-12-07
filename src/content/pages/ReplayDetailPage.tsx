@@ -380,6 +380,8 @@ export default function ReplayDetailPage() {
                   info={decoded.info}
                   replayPath={replay.path}
                   lobbyServer={provenance?.lobbyServer}
+                  enginePath={selected?.enginePath}
+                  dataDir={selected?.rootPath}
                 />
               )}
               {decoded.info && <SendReplayExtrasToHub info={decoded.info} />}

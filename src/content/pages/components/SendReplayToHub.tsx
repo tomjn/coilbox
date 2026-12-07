@@ -19,6 +19,7 @@ import { useHubAccount } from "@/hub/account";
 import { startReplayUpload } from "@/hub/archiveUploads";
 import { useHubUrl } from "@/hub/config";
 import { beginReplaySend, endManualSend } from "@/hub/manualSend/grant";
+import { sendReplayMapFacts } from "@/hub/replaySend/mapFacts";
 import { describeSummaryProblem } from "@/hub/replaySend/messages";
 import {
   replayOnHub,
@@ -69,9 +70,14 @@ export function SendReplayToHub({
   info,
   replayPath,
   lobbyServer,
+  enginePath,
+  dataDir,
 }: {
   info: DemoInfo;
   replayPath: string;
+  /** The install the page is showing, which the map's facts are read from. */
+  enginePath?: string;
+  dataDir?: string;
   /** The lobby server the match was played on, known only for a match
    * Coilbox saw finish (issue #5576). */
   lobbyServer?: ReplayLobbyServer;
@@ -256,6 +262,10 @@ export function SendReplayToHub({
     setStarting(true);
     let grant: string | null = null;
     try {
+      // First, because the hub reads the map's size as it takes the replay.
+      if (enginePath && dataDir) {
+        await sendReplayMapFacts({ hubUrl, enginePath, dataDir }, info.mapName);
+      }
       // Pressing Send is the agreement, as it is for a map or game upload.
       grant = await beginReplaySend(gameId);
       const state = await startReplayUpload(

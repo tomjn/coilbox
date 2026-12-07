@@ -39,6 +39,9 @@ vi.mock("@/hub/manualSend/status", () => ({
   mapPageUrl: () => "",
 }));
 vi.mock("@/hub/maps/lookup", () => ({ fetchMapFacts: async () => ({}) }));
+vi.mock("@/hub/replaySend/mapFacts", () => ({
+  sendReplayMapFacts: async () => {},
+}));
 let held: ReplaysOnHub = {};
 let removed: ReplaysRemoved = {};
 vi.mock("@/hub/replaysOnHub", async (actual) => ({
