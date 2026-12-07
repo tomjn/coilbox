@@ -343,6 +343,19 @@ describe("ReplayDetailPage", () => {
       ]);
       expect(selected()).toEqual(["Summary"]);
     });
+
+    it("wraps the tab list onto more lines when the panels are too narrow for it (#5744)", () => {
+      FILE = "a.sdfz";
+      INFO = LOADED_INFO;
+      renderAt("a.sdfz");
+      // jsdom lays nothing out, so this reads the classes that let it wrap: a
+      // wrapping row, and a height that grows past the list's one line.
+      const list = screen.getByRole("tablist");
+      expect(list.classList).toContain("flex-wrap");
+      expect(list.classList).toContain(
+        "group-data-[orientation=horizontal]/tabs:h-auto",
+      );
+    });
   });
 
   it("says whether the replay's track is current or out of date (#3786, #3788)", () => {
