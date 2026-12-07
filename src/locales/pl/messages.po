@@ -13749,6 +13749,7 @@ msgid "Battle {linkBattle} is no longer open on {name}."
 msgstr "Mecz {linkBattle} nie jest już otwarty na {name}."
 
 #: src/content/pages/components/ReplayBattleArea.tsx
+#: src/content/pages/components/ReplayMap3D.tsx
 msgid "Battle {number}"
 msgstr ""
 
@@ -47034,6 +47035,7 @@ msgstr "Pokaż oś czasu"
 msgid "Show the top, front and side views beside the perspective view, or go back to one view"
 msgstr "Pokaż widoki z góry, z przodu i z boku obok widoku perspektywicznego albo wróć do jednego widoku"
 
+#: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
 msgid "Show the whole map"
 msgstr ""

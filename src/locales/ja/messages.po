@@ -13749,6 +13749,7 @@ msgid "Battle {linkBattle} is no longer open on {name}."
 msgstr "{name} の試合 {linkBattle} はもう開いていません。"
 
 #: src/content/pages/components/ReplayBattleArea.tsx
+#: src/content/pages/components/ReplayMap3D.tsx
 msgid "Battle {number}"
 msgstr ""
 
@@ -47034,6 +47035,7 @@ msgstr "タイムラインを表示"
 msgid "Show the top, front and side views beside the perspective view, or go back to one view"
 msgstr "上面・正面・側面のビューを透視ビューと並べて表示する、または1つのビューに戻す"
 
+#: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
 msgid "Show the whole map"
 msgstr ""

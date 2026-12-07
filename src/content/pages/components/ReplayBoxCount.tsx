@@ -6,7 +6,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
 } from "react";
 import { formatNumber } from "@/lib/format";
@@ -39,14 +38,20 @@ export interface BoxSelect {
  * are the zoom's, which leaves Shift alone. The box is kept in elmos, so it
  * stays on the same ground as the map zooms and pans. A Shift click that does
  * not move draws nothing and keeps the box there is.
+ *
+ * The box is the map card's, `box` and `onBox`, so the 3D view shows and
+ * counts the same one (#5741).
  */
 export function useBoxSelect(
   groundRef: RefObject<HTMLElement | null>,
   worldWidth: number,
   worldHeight: number,
   view: MapZoom,
+  box: WorldBox | null,
+  onBox: (box: WorldBox | null) => void,
 ): BoxSelect {
-  const [box, setBox] = useState<WorldBox | null>(null);
+  const setBox = useRef(onBox);
+  setBox.current = onBox;
   const viewRef = useRef(view);
   viewRef.current = view;
 
@@ -83,7 +88,7 @@ export function useBoxSelect(
       const next = boxFromCorners(start, toWorld(event));
       if (next.maxX === next.minX || next.maxZ === next.minZ) return;
       drew = true;
-      setBox(next);
+      setBox.current(next);
     };
     const onUp = (event: PointerEvent) => {
       if (event.pointerId !== pointer) return;
@@ -110,7 +115,7 @@ export function useBoxSelect(
     };
   }, [groundRef, worldWidth, worldHeight]);
 
-  return useMemo(() => ({ box, clear: () => setBox(null) }), [box]);
+  return useMemo(() => ({ box, clear: () => setBox.current(null) }), [box]);
 }
 
 /** The box's outline, for inside a map's `[data-map-layer]`. */
