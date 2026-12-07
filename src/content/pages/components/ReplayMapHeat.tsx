@@ -1,6 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "@picoframe/frame";
 import { useEffect, useMemo, useRef } from "react";
+import {
+  NOT_INSTALLED_PICTURE_CLASS,
+  NotInstalledStripes,
+} from "@/hub/assets/NotInstalledStripes";
 import { drawHeatField, HEAT_EDGE_CLASS } from "@/lib/heatCanvas";
 import { HEAT_KIND_OF_LAYER } from "@/lib/heatRamp";
 import type { DemoInfo } from "../../bindings";
@@ -190,11 +194,17 @@ export function ReplayMapHeat({
   mapName,
   minimapUrl,
   heightmap,
+  notInstalled,
+  onPictureError,
 }: {
   info: DemoInfo;
   replayPath: string | undefined;
   mapName: string;
   minimapUrl: string;
+  /** The picture is the hub's, for a map not installed here, so it is striped. */
+  notInstalled?: boolean;
+  /** For a hub picture that fails to load. */
+  onPictureError?: () => void;
   /** The heightmap's own size, which gives the map its shape and world size. */
   heightmap: { width?: number; height?: number } | null | undefined;
 }) {
@@ -307,8 +317,13 @@ export function ReplayMapHeat({
               src={minimapUrl}
               alt={t`Minimap of ${mapName}`}
               draggable={false}
-              className="absolute inset-0 size-full object-fill"
+              onError={onPictureError}
+              className={cn(
+                "absolute inset-0 size-full object-fill",
+                notInstalled && NOT_INSTALLED_PICTURE_CLASS,
+              )}
             />
+            {notInstalled && <NotInstalledStripes large />}
             {/* Orders cover most of a map and buildings a few patches of it,
                 so the sparser layer goes on top where it can still be seen. */}
             {orderField && orderField.peak > 0 && (

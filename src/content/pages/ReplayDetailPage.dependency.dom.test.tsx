@@ -74,6 +74,15 @@ vi.mock("../config", () => ({
   useUnitsyncMapSkybox: () => ({}),
   useUnitsyncMinimap: () => ({ startPositions: [] }),
 }));
+// The hub holds no picture or facts for these maps.
+vi.mock("@/hub/assets/useMapPicture", () => ({
+  useMapPictureLadder: () => [],
+  useMapPictureRung: () => ({
+    picture: { from: "placeholder", name: "", size: null },
+    onError: () => {},
+  }),
+}));
+vi.mock("@/hub/maps/useMapFacts", () => ({ useMapFacts: () => null }));
 vi.mock("../useReplaysRoot", () => ({ useReplaysRoot: () => "/replays" }));
 vi.mock("../../play/config", () => ({
   useReplayTarget: () => ({

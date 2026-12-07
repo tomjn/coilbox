@@ -90,6 +90,11 @@ vi.mock("../config", () => ({
   }),
   useUnitsyncThumbnails: () => ({ thumbs: new Map(), loading: false }),
 }));
+// The download button needs the app's download queue, which these tests do
+// not mount.
+vi.mock("./components/MapDownloadThumb", () => ({
+  MapDownloadThumb: () => null,
+}));
 vi.mock("../useReplaysRoot", () => ({ useReplaysRoot: () => "/replays" }));
 vi.mock("../useMetricRegistry", () => ({ useMetricRegistry: () => REGISTRY }));
 vi.mock("./components/BrowserToolbar", () => ({ BrowserToolbar: () => null }));

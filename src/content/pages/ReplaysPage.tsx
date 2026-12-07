@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button, useSetting } from "@picoframe/frame";
+import { Button, cn, useSetting } from "@picoframe/frame";
 import {
   Clock,
   Code2,
@@ -74,6 +74,7 @@ import { BrowserToolbar } from "./components/BrowserToolbar";
 import { ClearUnfinishedButton } from "./components/ClearUnfinishedButton";
 import { FilterBar } from "./components/FilterBar";
 import { GatherReplaysButton } from "./components/GatherReplaysButton";
+import { MapDownloadThumb } from "./components/MapDownloadThumb";
 import { MapThumb } from "./components/MapThumb";
 import { ReplaySetPicker } from "./components/ReplaySetPicker";
 import { ReplaySetsManager } from "./components/ReplaySetsManager";
@@ -655,23 +656,44 @@ export default function ReplaysPage() {
               const us = userState.get(r.filename);
               const hasSkill = r.skillAvg != null;
               const stat = statsByPath(r);
+              // A map that is not installed gets a download button, which
+              // cannot sit inside the row's link, so it goes beside it.
+              const missingMap =
+                r.mapName && !thumb && !thumbsLoading ? r.mapName : null;
               return (
                 <>
-                  <Link
-                    to={`/play/replays/${encodeURIComponent(r.filename)}`}
-                    className="flex min-w-0 flex-1 items-stretch gap-3 p-2"
-                  >
-                    <div className="size-16 shrink-0 overflow-hidden rounded-md">
-                      <MapThumb
-                        url={thumb?.url}
-                        width={thumb?.width}
-                        height={thumb?.height}
-                        alt={
-                          r.mapName ? t`Minimap of ${r.mapName}` : t`Replay map`
-                        }
-                        loading={!!r.mapName && thumbsLoading && !thumb}
+                  {missingMap && (
+                    <div className="shrink-0 py-2 pl-2">
+                      <MapDownloadThumb
+                        mapName={missingMap}
+                        enginePath={selected?.enginePath}
+                        dataDir={selected?.rootPath}
+                        className="size-16"
                       />
                     </div>
+                  )}
+                  <Link
+                    to={`/play/replays/${encodeURIComponent(r.filename)}`}
+                    className={cn(
+                      "flex min-w-0 flex-1 items-stretch gap-3 p-2",
+                      missingMap && "pl-3",
+                    )}
+                  >
+                    {!missingMap && (
+                      <div className="size-16 shrink-0 overflow-hidden rounded-md">
+                        <MapThumb
+                          url={thumb?.url}
+                          width={thumb?.width}
+                          height={thumb?.height}
+                          alt={
+                            r.mapName
+                              ? t`Minimap of ${r.mapName}`
+                              : t`Replay map`
+                          }
+                          loading={!!r.mapName && thumbsLoading && !thumb}
+                        />
+                      </div>
+                    )}
                     <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
                       <div className="flex items-center gap-1.5">
                         <span

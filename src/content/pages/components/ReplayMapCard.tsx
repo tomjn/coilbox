@@ -3,6 +3,11 @@ import { Button } from "@picoframe/frame";
 import { ImageOff, Loader2, ScanSearch } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  useMapPictureLadder,
+  useMapPictureRung,
+} from "@/hub/assets/useMapPicture";
+import { useMapFacts } from "@/hub/maps/useMapFacts";
 import type { DemoInfo } from "../../bindings";
 import { useUnitsyncHeightmap, useUnitsyncMinimap } from "../../config";
 import { analysisRunHidden, openAnalysisRun } from "../../replayAnalysis";
@@ -102,6 +107,27 @@ function MapCard({
         }
       : null;
 
+  // A map not installed here is drawn from the hub's picture, striped, and the
+  // flat views take its shape from the hub's record of the map's size. The hub
+  // is asked only once the local render has come back empty.
+  const hubAsk = !busy && !minimap.url ? info.mapName || undefined : undefined;
+  const { picture: hubRung, onError: onHubError } = useMapPictureRung(
+    useMapPictureLadder(hubAsk, null),
+  );
+  const hubFacts = useMapFacts(hubAsk);
+  const hubUrl = hubAsk && hubRung.from !== "placeholder" ? hubRung.url : null;
+  const mapUrl = minimap.url ?? hubUrl;
+  // The heightmap has one sample more than the map has squares, at 8 elmos a
+  // square, which is the shape `ReplayMapHeat` reads.
+  const ground =
+    heightmap.data ??
+    (hubFacts?.width_elmos && hubFacts.height_elmos
+      ? {
+          width: hubFacts.width_elmos / 8 + 1,
+          height: hubFacts.height_elmos / 8 + 1,
+        }
+      : null);
+
   // The unit clicked on the Units map or the 3D view, kept here so the other
   // mode rings it too.
   const [chosen, setChosen] = useState<ChosenUnit | null>(null);
@@ -194,7 +220,9 @@ function MapCard({
                   replayPath={replayPath}
                   adopted={adopted}
                   mapName={info.mapName}
-                  minimapUrl={minimap.url}
+                  minimapUrl={mapUrl}
+                  notInstalled={!minimap.url && !!hubUrl}
+                  onPictureError={onHubError}
                   chosen={chosen}
                   onChoose={setChosen}
                   box={box}
@@ -209,13 +237,15 @@ function MapCard({
               <Reading />
             )
           ) : mode === "heat" ? (
-            minimap.url ? (
+            mapUrl ? (
               <ReplayMapHeat
                 info={info}
                 replayPath={replayPath}
                 mapName={info.mapName}
-                minimapUrl={minimap.url}
-                heightmap={heightmap.data}
+                minimapUrl={mapUrl}
+                heightmap={ground}
+                notInstalled={!minimap.url}
+                onPictureError={onHubError}
               />
             ) : busy ? (
               <div className="flex h-48 items-center justify-center">

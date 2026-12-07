@@ -150,6 +150,19 @@ vi.mock("@picoframe/frame", async (orig) => ({
   useTheme: () => ({ resolved: "dark" }),
 }));
 vi.mock("../../usePrimaryPlayer", () => ({ usePrimaryPlayer: () => "" }));
+/** The hub's picture of the map, for a test that gives it one. None by
+ *  default, so a map with no local picture stays on plain ground. */
+let HUB_PICTURE: string | null = null;
+vi.mock("@/hub/assets/useMapPicture", () => ({
+  useMapPictureLadder: () => [],
+  useMapPictureRung: () => ({
+    picture: HUB_PICTURE
+      ? { from: "static", url: HUB_PICTURE, width: 1024, height: 1024 }
+      : { from: "placeholder", name: "", size: null },
+    onError: () => {},
+  }),
+}));
+vi.mock("@/hub/maps/useMapFacts", () => ({ useMapFacts: () => null }));
 /** The statistics the chart would draw from. None unless a test sets them. */
 let TRAILER: DemoTrailer | null = null;
 vi.mock("../../useMatchStats", () => ({
@@ -378,6 +391,7 @@ beforeEach(() => {
   HELD_HEADER = false;
   headerReleases.length = 0;
   MINIMAP = "asset://minimap.png";
+  HUB_PICTURE = null;
   HEIGHTMAP = { width: 513, height: 385 };
   VIEW_3D = { scene: new THREE.Scene(), scale: 0.01, render: () => {} };
   HIDE = [];
@@ -625,6 +639,18 @@ describe("when there is nothing to draw", () => {
     // The units are still drawn.
     expect(pictures()).toBe(1);
   });
+
+  it("draws a map that is not installed on the hub's picture, striped", async () => {
+    MINIMAP = null;
+    HUB_PICTURE = "https://cdn.example/test-map.webp";
+    await show();
+    const img = screen.getByAltText("Minimap of Test Map") as HTMLImageElement;
+    expect(img.getAttribute("src")).toBe(HUB_PICTURE);
+    expect(document.querySelector("[data-not-installed]")).not.toBeNull();
+    expect(
+      screen.queryByText(/picture of this map is not available/),
+    ).toBeNull();
+  });
 });
 
 describe("a current track", () => {
@@ -634,6 +660,7 @@ describe("a current track", () => {
     expect(img.getAttribute("src")).toBe("asset://minimap.png");
     // At full colour, not dimmed.
     expect(img.className).not.toMatch(/opacity|saturate/);
+    expect(document.querySelector("[data-not-installed]")).toBeNull();
     const ground = document.querySelector("[data-map-ground]") as HTMLElement;
     expect(ground.style.getPropertyValue("--map-fit")).toContain("6144 / 8192");
     expect(canvas()).not.toBeNull();

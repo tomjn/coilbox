@@ -1,6 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import { cn } from "@picoframe/frame";
 import { Loader2, Map as MapIcon } from "lucide-react";
+import {
+  NOT_INSTALLED_PICTURE_CLASS,
+  NotInstalledStripes,
+} from "@/hub/assets/NotInstalledStripes";
 
 /**
  * A minimap thumbnail. unitsync minimaps are always square (the map sampled into
@@ -14,12 +18,18 @@ export function MapThumb({
   height,
   alt,
   loading,
+  notInstalled,
+  onError,
 }: {
   url?: string;
   width?: number;
   height?: number;
   alt: string;
   loading?: boolean;
+  /** The picture came from the hub, not an installed archive, so it is
+   *  striped. See `HubMapThumb`. */
+  notInstalled?: boolean;
+  onError?: () => void;
 }) {
   const { t } = useLingui();
   // Fill the constraining dimension so the minimap is as large as it can be —
@@ -27,7 +37,7 @@ export function MapThumb({
   // letterboxes only when the map is non-square.
   const wide = (width ?? 1) >= (height ?? 1);
   return (
-    <div className="flex aspect-square items-center justify-center overflow-hidden bg-muted">
+    <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-muted">
       {loading ? (
         <div
           role="status"
@@ -44,6 +54,7 @@ export function MapThumb({
           src={url}
           alt={alt}
           loading="lazy"
+          onError={onError}
           style={
             width && height
               ? { aspectRatio: `${width} / ${height}` }
@@ -56,11 +67,13 @@ export function MapThumb({
                 ? "h-auto w-full"
                 : "h-full w-auto"
               : "size-full",
+            notInstalled && NOT_INSTALLED_PICTURE_CLASS,
           )}
         />
       ) : (
         <MapIcon className="size-7 text-muted-foreground/40" />
       )}
+      {notInstalled && url && !loading && <NotInstalledStripes />}
     </div>
   );
 }
