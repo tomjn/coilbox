@@ -80,6 +80,25 @@ describe("paintScene", () => {
     ).toBeGreaterThanOrEqual(3);
   });
 
+  it("draws a unit the chosen side had on radar as a round dot, not its mark (#5748)", async () => {
+    const track = testTrack();
+    await track.seek(45);
+    const scene = createMapScene();
+    collectScene(track.handle, 45, scene, false, false, 0);
+    const ctx = recordingContext();
+    const counts = paintScene(ctx, scene, view, styles, null);
+    expect(counts.units).toBe(2);
+    expect(counts.radar).toBe(1);
+    // Only unit 0 has a mark.
+    expect(ctx.count("closePath")).toBe(1);
+    expect(ctx.count("arc")).toBe(1);
+    const dot = ctx.calls.find((c) => c.op === "arc");
+    expect(dot?.args.slice(0, 2)).toEqual([
+      scene.unitX[1] * view.scale,
+      scene.unitZ[1] * view.scale,
+    ]);
+  });
+
   it("draws a unit under construction fainter than a built one", () => {
     const alphaOf = (build: number) => {
       const ctx = recordingContext();

@@ -276,7 +276,7 @@
     "windowLength": 60,
     "writer": "track_view tests"
   },
-  "layoutVersion": 3,
+  "layoutVersion": 4,
   "projectile": [
     {
       "frame": 30,
@@ -483,7 +483,7 @@
       "windowLength": 60,
       "writer": "track_view tests"
     },
-    "payload": "AwAAAAEAAAA8AAAAeAAAAAMAAAAJAAAABgAAAAIAAAAEAAAAAwAAAAcAAAAAAAAAAAAAAAEAAAACAAAAPAAAADwAAABkAAAAeAAAAFkAAAB4AAAAAAAAAAQAAAAHAAAACQAAAAAAAAADAAAABQAAAAYAAAAAAAAAAgAAAAIAAAADAAAAAAABAAAAAABYG1kbWhsAAAABAQA8AAAAPQAAAGQAAAB4AAAAPAAAAEYAAABZAAAAZAAAAHgAAAAAIC5DAAAvQwAAyEMAAMpDADBARQDAQUUAQE5FAABIQgCAWEIA8IJDAACDQwAAyEIAAMBCALD+RAAgAEUAgAlFAABIQgBmAUUAAAAAAAAAABABIwEjAQAAAAAAAHAFogXwB/AHAAAAAAAAAAB3AAAAAAAAAAAAAADy+2//b/8AAAAAAAADAwMDAQEBAwMAAAA8AAAASwAAAHgAAAA8AAAAWQAAAGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxdfMzJlZ6j4AAP//////////FcH/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAUAAAAHAAAAAQAAADwAAABaAAAAbgAAADwAAABkAAAAZAAAAGkAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAQPpDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAWRAAAAAAAAAAAAAAAAAAAAAABAIAAEAASAAAAAAD/AIgAAQAAAAIAAAA8AAAAWgAAAEsAAABkAAAAAAAAAAIAAAAEAAAAAAD//wH/AAA8AAAASwAAAFoAAABkAAAAAIBZRABATkQAACBBAACgQQAAYUQAAGFEAAAgQQAAoEEAAEDAAABAwAAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPw=="
+    "payload": "BAAAAAEAAAA8AAAAeAAAAAMAAAAJAAAABgAAAAIAAAAEAAAAAwAAAAcAAAAAAAAAAAAAAAAAAAABAAAAAgAAADwAAAA8AAAAZAAAAHgAAABZAAAAeAAAAAAAAAAEAAAABwAAAAkAAAAAAAAAAwAAAAUAAAAGAAAAAAAAAAIAAAACAAAAAwAAAAAAAQAAAAAAWBtZG1obAAAAAQEAPAAAAD0AAABkAAAAeAAAADwAAABGAAAAWQAAAGQAAAB4AAAAACAuQwAAL0MAAMhDAADKQwAwQEUAwEFFAEBORQAASEIAgFhCAPCCQwAAg0MAAMhCAADAQgCw/kQAIABFAIAJRQAASEIAZgFFAAAAAAAAAAAQASMBIwEAAAAAAABwBaIF8AfwBwAAAAAAAAAAdwAAAAAAAAAAAAAA8vtv/2//AAAAAAAAAwMDAwEBAQMDAAAAPAAAAEsAAAB4AAAAPAAAAFkAAABkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMXXzMyZWeo+AAD//////////xXB/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAABQAAAAcAAAABAAAAPAAAAFoAAABuAAAAPAAAAGQAAABkAAAAaQAAAAEAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAABA+kMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBZEAAAAAAAAAAAAAAAAAAAAAAEAgAAQABIAAAAAAP8AiAABAAAAAgAAADwAAABaAAAASwAAAGQAAAAAAAAAAgAAAAQAAAAAAP//Af8AADwAAABLAAAAWgAAAGQAAAAAgFlEAEBORAAAIEEAAKBBAABhRAAAYUQAACBBAACgQQAAQMAAAEDAAACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/"
   },
   "rotationBits": 12,
   "status": [
@@ -500,6 +500,12 @@
       ],
       "serial": 0,
       "shield": 1.0,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 0
     },
@@ -516,6 +522,12 @@
       ],
       "serial": 0,
       "shield": 0.9875001907377736,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 0
     },
@@ -532,6 +544,12 @@
       ],
       "serial": 0,
       "shield": 0.912501335164416,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 0
     },
@@ -548,6 +566,12 @@
       ],
       "serial": 0,
       "shield": 0.6250057221332113,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 0
     },
@@ -568,6 +592,12 @@
       ],
       "serial": 0,
       "shield": 0.5285786221103228,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 0
     },
@@ -588,6 +618,12 @@
       ],
       "serial": 0,
       "shield": 0.5357213702601663,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 0
     },
@@ -608,6 +644,12 @@
       ],
       "serial": 0,
       "shield": 0.5857206073090715,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 0
     },
@@ -628,6 +670,12 @@
       ],
       "serial": 0,
       "shield": 0.6357198443579767,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 0
     },
@@ -648,6 +696,12 @@
       ],
       "serial": 0,
       "shield": 0.6428625925078203,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 0
     },
@@ -659,6 +713,16 @@
       "params": [],
       "serial": 1,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 0
     },
@@ -670,6 +734,16 @@
       "params": [],
       "serial": 1,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 0
     },
@@ -681,6 +755,16 @@
       "params": [],
       "serial": 1,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 0
     },
@@ -692,6 +776,16 @@
       "params": [],
       "serial": 1,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 0
     },
@@ -703,6 +797,16 @@
       "params": [],
       "serial": 1,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 0
     },
@@ -714,6 +818,16 @@
       "params": [],
       "serial": 1,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 0
     },
@@ -734,6 +848,12 @@
       ],
       "serial": 0,
       "shield": 0.6428625925078203,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 1
     },
@@ -754,6 +874,12 @@
       ],
       "serial": 0,
       "shield": 0.6500048320236006,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 1
     },
@@ -774,6 +900,12 @@
       ],
       "serial": 0,
       "shield": 0.7499961852445258,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 1
     },
@@ -794,6 +926,12 @@
       ],
       "serial": 0,
       "shield": 0.5590902232055814,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 1
     },
@@ -814,6 +952,12 @@
       ],
       "serial": 0,
       "shield": 0.5454540830599426,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 1
     },
@@ -834,6 +978,12 @@
       ],
       "serial": 0,
       "shield": 0.4090926816035536,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 1
     },
@@ -854,6 +1004,12 @@
       ],
       "serial": 0,
       "shield": 0.1363698786907759,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 1
     },
@@ -865,6 +1021,16 @@
       "params": [],
       "serial": 1,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 1
     },
@@ -876,6 +1042,16 @@
       "params": [],
       "serial": 1,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 1
     },
@@ -887,6 +1063,16 @@
       "params": [],
       "serial": 1,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 1
     },
@@ -898,6 +1084,16 @@
       "params": [],
       "serial": 1,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 1
     },
@@ -909,6 +1105,12 @@
       "params": [],
       "serial": 2,
       "shield": 0.0,
+      "sight": [
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 1
     },
@@ -920,6 +1122,12 @@
       "params": [],
       "serial": 2,
       "shield": 0.0,
+      "sight": [
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 1
     },
@@ -940,6 +1148,12 @@
       ],
       "serial": 0,
       "shield": 0.1363698786907759,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 2
     },
@@ -960,6 +1174,12 @@
       ],
       "serial": 0,
       "shield": 0.12273289082169833,
+      "sight": [
+        [
+          0,
+          3
+        ]
+      ],
       "stockpile": 2,
       "window": 2
     },
@@ -980,6 +1200,16 @@
       ],
       "serial": 0,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 1,
       "window": 2
     },
@@ -1000,6 +1230,16 @@
       ],
       "serial": 0,
       "shield": 0.0,
+      "sight": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 1,
       "window": 2
     },
@@ -1011,6 +1251,12 @@
       "params": [],
       "serial": 2,
       "shield": 0.0,
+      "sight": [
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 2
     },
@@ -1022,6 +1268,12 @@
       "params": [],
       "serial": 2,
       "shield": 0.0,
+      "sight": [
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 2
     },
@@ -1033,6 +1285,12 @@
       "params": [],
       "serial": 2,
       "shield": 0.0,
+      "sight": [
+        [
+          1,
+          3
+        ]
+      ],
       "stockpile": 0,
       "window": 2
     }
@@ -1981,15 +2239,15 @@
   "windows": [
     {
       "index": 0,
-      "payload": "AwAAAAAAAAAAAAAAPAAAAAIAAAAFAAAABQAAAAIAAAAFAAAAAQAAAAIAAAAFAAAAAAAAAAEAAAAAAAAAHgAAADwAAAA8AAAAAAAAAAMAAAAFAAAAAAAAAAMAAAAFAAAAAAAAAAEAAAABAAAAAAABAFgbWRsAAQAAAAAAAC0AAAA8AAAAHgAAADwAAAAAAMhCAIAgQwAgLkMAgDtFADBARQAASEMAIIJDAPCCQwAA+kQAsP5EAAAAAAAAAAAQAQAAAABDAnAFAAAAAAAAAAAAAAAAAADy+wAAAwMDAwEAAAAAAAAAKAAAADwAAAAeAAAAPAAAAAAAAAABAAAAAwAAAAUAAAAFAAAABQAAAP//ZubF1wCA6j4AAAAA/////wCAFcEAAP//AICSpAAAAAAAAAAAAgACAAAAAAAAAAEBAQEBAAAAAABAQAAAQEAAAIA+AABAQAAAgD4AAAEAAQAAAAAAAAACAAAAAQAAAAAAAAAeAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAoAAAAyAAAAMgAAADwAAAAAAAAAAwAAAAUAAAAAAAAAAAEAAAoAAAAeAAAAMgAAADIAAAA8AAAAAADIQgAAlkMAAPpDAABhRACAWUQAAEhDAACWQwAAyEMAAGFEAABhRAAAIEEAACBBAAAgQQAAQMAAAEDAAACgQAAAoEAAAKBAAAAAAAAAAAA="
+      "payload": "BAAAAAAAAAAAAAAAPAAAAAIAAAAFAAAABQAAAAIAAAAFAAAAAQAAAAIAAAAFAAAABwAAAAAAAAABAAAAAAAAAB4AAAA8AAAAPAAAAAAAAAADAAAABQAAAAAAAAADAAAABQAAAAAAAAABAAAAAQAAAAAAAQBYG1kbAAEAAAAAAAAtAAAAPAAAAB4AAAA8AAAAAADIQgCAIEMAIC5DAIA7RQAwQEUAAEhDACCCQwDwgkMAAPpEALD+RAAAAAAAAAAAEAEAAAAAQwJwBQAAAAAAAAAAAAAAAAAA8vsAAAMDAwMBAAAAAAAAACgAAAA8AAAAHgAAADwAAAAAAAAAAQAAAAMAAAAFAAAABQAAAAUAAAD//2bmxdcAgOo+AAAAAP////8AgBXBAAD//wCAkqQAAAAAAAAAAAIAAgAAAAAAAAABAQEBAQAAAAAAQEAAAEBAAACAPgAAQEAAAIA+AAABAAEAAAAAAAAAAQAAAAIAAAADAAAABQAAAAcAAAAAAAAAAQABAAMDAwIDAgMAAAAAAAIAAAABAAAAAAAAAB4AAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAACgAAADIAAAAyAAAAPAAAAAAAAAADAAAABQAAAAAAAAAAAQAACgAAAB4AAAAyAAAAMgAAADwAAAAAAMhCAACWQwAA+kMAAGFEAIBZRAAASEMAAJZDAADIQwAAYUQAAGFEAAAgQQAAIEEAACBBAABAwAAAQMAAAKBAAACgQAAAoEAAAAAAAAAAAA=="
     },
     {
       "index": 1,
-      "payload": "AwAAAAEAAAA8AAAAeAAAAAMAAAAJAAAABgAAAAIAAAAEAAAAAwAAAAcAAAAGAAAAAAAAAAEAAAACAAAAPAAAADwAAABkAAAAeAAAAFkAAAB4AAAAAAAAAAQAAAAHAAAACQAAAAAAAAADAAAABQAAAAYAAAAAAAAAAgAAAAIAAAADAAAAAAABAAAAAABYG1kbWhsAAAABAQA8AAAAPQAAAGQAAAB4AAAAPAAAAEYAAABZAAAAZAAAAHgAAAAAIC5DAAAvQwAAyEMAAMpDADBARQDAQUUAQE5FAABIQgCAWEIA8IJDAACDQwAAyEIAAMBCALD+RAAgAEUAgAlFAABIQgBmAUUAAAAAAAAAABABIwEjAQAAAAAAAHAFogXwB/AHAAAAAAAAAAB3AAAAAAAAAAAAAADy+2//b/8AAAAAAAADAwMDAQEBAwMAAAA8AAAASwAAAHgAAAA8AAAAWQAAAGQAAAAAAAAAAgAAAAQAAAAGAAAABgAAAAYAAAAGAAAAxdfMzJlZ6j4AAP//////////FcH/////kqT/v+kiAAAAAAAAAgACAAIAAAAAAAAAAQMDAQEBAAAAAEBAAACAPgAAQEAAAIA+AABAQAAAgD4AAQABAAEAAAAAAAADAAAABQAAAAcAAAABAAAAPAAAAFoAAABuAAAAPAAAAGQAAABkAAAAaQAAAAEAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAABA+kMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBZEAAAAAAAAAAAAAAAAAAAAAAEAgAAQABIAAAAAAP8AiAABAAAAAgAAADwAAABaAAAASwAAAGQAAAAAAAAAAgAAAAQAAAAAAP//Af8AADwAAABLAAAAWgAAAGQAAAAAgFlEAEBORAAAIEEAAKBBAABhRAAAYUQAACBBAACgQQAAQMAAAEDAAACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/"
+      "payload": "BAAAAAEAAAA8AAAAeAAAAAMAAAAJAAAABgAAAAIAAAAEAAAAAwAAAAcAAAAGAAAACAAAAAAAAAABAAAAAgAAADwAAAA8AAAAZAAAAHgAAABZAAAAeAAAAAAAAAAEAAAABwAAAAkAAAAAAAAAAwAAAAUAAAAGAAAAAAAAAAIAAAACAAAAAwAAAAAAAQAAAAAAWBtZG1obAAAAAQEAPAAAAD0AAABkAAAAeAAAADwAAABGAAAAWQAAAGQAAAB4AAAAACAuQwAAL0MAAMhDAADKQwAwQEUAwEFFAEBORQAASEIAgFhCAPCCQwAAg0MAAMhCAADAQgCw/kQAIABFAIAJRQAASEIAZgFFAAAAAAAAAAAQASMBIwEAAAAAAABwBaIF8AfwBwAAAAAAAAAAdwAAAAAAAAAAAAAA8vtv/2//AAAAAAAAAwMDAwEBAQMDAAAAPAAAAEsAAAB4AAAAPAAAAFkAAABkAAAAAAAAAAIAAAAEAAAABgAAAAYAAAAGAAAABgAAAMXXzMyZWeo+AAD//////////xXB/////5Kk/7/pIgAAAAAAAAIAAgACAAAAAAAAAAEDAwEBAQAAAABAQAAAgD4AAEBAAACAPgAAQEAAAIA+AAEAAQABAAAAAAAAAQAAAAIAAAADAAAABQAAAAcAAAAIAAAAAAAAAAEAAQEDAwMCAwMDAwAAAAADAAAABQAAAAcAAAABAAAAPAAAAFoAAABuAAAAPAAAAGQAAABkAAAAaQAAAAEAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAABA+kMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBZEAAAAAAAAAAAAAAAAAAAAAAEAgAAQABIAAAAAAP8AiAABAAAAAgAAADwAAABaAAAASwAAAGQAAAAAAAAAAgAAAAQAAAAAAP//Af8AADwAAABLAAAAWgAAAGQAAAAAgFlEAEBORAAAIEEAAKBBAABhRAAAYUQAACBBAACgQQAAQMAAAEDAAACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/"
     },
     {
       "index": 2,
-      "payload": "AwAAAAIAAAB4AAAAlgAAAAIAAAAEAAAAAwAAAAAAAAAAAAAAAwAAAAQAAAAEAAAAAAAAAAIAAAB4AAAAeAAAAJYAAACVAAAAAAAAAAIAAAAEAAAAAAAAAAIAAAADAAAAAAAAAAIAAAADAAAAAAAAAFgbWhsAAQAAeAAAAJYAAAB4AAAAlQAAAAAAykMAAM1DAIBYQgAAcEIAAMBCAAC0QgBmAUUAQJxFAAAAAAAAAADwB/AHdwAjAQAAAAAAAAAAAwMDA3gAAACCAAAAeAAAAAAAAAACAAAABAAAAAQAAACZWQBA//8AAP///////wAA6SIAAAAAAAACAAEAAAAAAAMBAQAAAEBAAACAPgAAQEAAAAA/AAEAAQAAAAABAAAAAwAAAAQAAAABAAAAeAAAAHgAAACMAAAAeAAAAAAAAAABAAAAAAAAAAAAAAAAQPpDAAAAAAAAAAAAAAAAABAWRAAAAAAAAAAAAAAAAIAQABIA/wCIAAAAAA=="
+      "payload": "BAAAAAIAAAB4AAAAlgAAAAIAAAAEAAAAAwAAAAAAAAAAAAAAAwAAAAQAAAAEAAAABAAAAAAAAAACAAAAeAAAAHgAAACWAAAAlQAAAAAAAAACAAAABAAAAAAAAAACAAAAAwAAAAAAAAACAAAAAwAAAAAAAABYG1obAAEAAHgAAACWAAAAeAAAAJUAAAAAAMpDAADNQwCAWEIAAHBCAADAQgAAtEIAZgFFAECcRQAAAAAAAAAA8AfwB3cAIwEAAAAAAAAAAAMDAwN4AAAAggAAAHgAAAAAAAAAAgAAAAQAAAAEAAAAmVkAQP//AAD///////8AAOkiAAAAAAAAAgABAAAAAAADAQEAAABAQAAAgD4AAEBAAAAAPwABAAEAAAAAAQAAAAMAAAAEAAAAAAABAQMDAwMAAAAAAQAAAAMAAAAEAAAAAQAAAHgAAAB4AAAAjAAAAHgAAAAAAAAAAQAAAAAAAAAAAAAAAED6QwAAAAAAAAAAAAAAAAAQFkQAAAAAAAAAAAAAAACAEAASAP8AiAAAAAA="
     }
   ]
 }

@@ -70,6 +70,7 @@ const unit = (
   stockpile: 0,
   shield: 0,
   params: 0,
+  sight: 3,
 });
 
 function track(h: ReplayTrackHeader, units: UnitMark[], ready = true) {

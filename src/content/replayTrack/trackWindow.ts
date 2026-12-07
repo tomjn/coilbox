@@ -10,7 +10,8 @@ import { ReplayTrackError } from "./fault";
  * array from `unitTransformStart[i]` to `unitTransformStart[i + 1]`, and the
  * same for status keys, target tracks and a projectile's keys. A status key's
  * unit rules parameters are `paramStart[s]` to `paramStart[s + 1]`, and a
- * target track's keys `targetKeyStart[t]` to `targetKeyStart[t + 1]`.
+ * target track's keys `targetKeyStart[t]` to `targetKeyStart[t + 1]`, and its
+ * sight `sightStart[s]` to `sightStart[s + 1]`.
  *
  * Read a value at a frame with the functions in `curves.ts` (`statusFlagsAt`,
  * `shieldAt`, `stockpileAt`, `unitParamAt`, `targetKeyAt`) rather than
@@ -77,6 +78,17 @@ export interface TrackWindow {
   /** An index in the header's `unitParams`. */
   paramIndex: Uint8Array;
 
+  /** `statusCount + 1` entries, into the sight arrays. */
+  sightStart: Uint32Array;
+  /**
+   * Every ally team that had a status key's unit in line of sight or on radar,
+   * in rising order. One that is missing saw nothing of it. Empty in a track
+   * without the sight columns.
+   */
+  sightAlly: Uint8Array;
+  /** {@link SIGHT_FLAG} bits. */
+  sightFlags: Uint8Array;
+
   /** The weapon number from 1, or 0 for builder work. */
   targetWeapon: Uint8Array;
   /** `targetTracks + 1` entries, into the target key arrays. */
@@ -116,9 +128,9 @@ export interface TrackWindow {
 }
 
 /** Must match `LAYOUT_VERSION` in `track_view.rs`. */
-export const LAYOUT_VERSION = 3;
+export const LAYOUT_VERSION = 4;
 
-const HEADER_WORDS = 12;
+const HEADER_WORDS = 13;
 
 /** The bits of {@link TrackWindow.statusFlags}. */
 export const STATUS_FLAG = {
@@ -127,6 +139,13 @@ export const STATUS_FLAG = {
   stunned: 4,
   /** A transport is carrying it. */
   carried: 8,
+} as const;
+
+/** The bits of {@link TrackWindow.sightFlags}. The engine sets `radar`
+ *  whenever it sets `los`. */
+export const SIGHT_FLAG = {
+  los: 1,
+  radar: 2,
 } as const;
 
 /** The kinds of target, as `docs/reference/replay-track-format.md` lists them. */
@@ -176,6 +195,7 @@ export function decodeWindowPayload(
     targetTracks,
     targetKeys,
     params,
+    sights,
   ] = head;
 
   let at = HEADER_WORDS * 4;
@@ -232,6 +252,9 @@ export function decodeWindowPayload(
     statusFlags: u8(statuses),
     paramValue: f32(params),
     paramIndex: u8(params),
+    sightStart: u32(statuses + 1),
+    sightAlly: u8(sights),
+    sightFlags: u8(sights),
     targetKeyStart: u32(targetTracks + 1),
     targetWeapon: u8(targetTracks),
     targetFrame: u32(targetKeys),
@@ -262,6 +285,7 @@ export function decodeWindowPayload(
     window.unitStatusStart[units] !== statuses ||
     window.unitTargetStart[units] !== targetTracks ||
     window.paramStart[statuses] !== params ||
+    window.sightStart[statuses] !== sights ||
     window.targetKeyStart[targetTracks] !== targetKeys ||
     window.projectileKeyStart[projectiles] !== keys
   ) {

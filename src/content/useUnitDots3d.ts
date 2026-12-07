@@ -52,6 +52,7 @@ export function useUnitDots3d(
   circles: UnitCircles | null = null,
   targets: TargetLines = NO_LINES,
   named: NamedUnit3d = NO_NAMED,
+  viewAs: number | null = null,
 ): UnitPicker {
   const highlightRef = useRef(named.highlight);
   highlightRef.current = named.highlight;
@@ -67,6 +68,8 @@ export function useUnitDots3d(
   circlesRef.current = circles;
   const targetsRef = useRef(targets);
   targetsRef.current = targets;
+  const viewAsRef = useRef(viewAs);
+  viewAsRef.current = viewAs;
   const explosionsRef = useRef(explosions);
   explosionsRef.current = explosions;
   const statesRef = useRef(states);
@@ -94,6 +97,7 @@ export function useUnitDots3d(
       circles: circlesRef.current,
       targets: targetsRef.current,
       highlight: highlightRef.current,
+      viewAs: viewAsRef.current,
       onRing: (ring, overlay) => onRingRef.current?.(ring, overlay),
       onHighlightLost: () => onLostRef.current?.(),
       env: {
@@ -135,6 +139,10 @@ export function useUnitDots3d(
   useEffect(() => {
     layerRef.current?.setCircles(circles);
   }, [circles]);
+
+  useEffect(() => {
+    layerRef.current?.setViewAs(viewAs);
+  }, [viewAs]);
 
   useEffect(() => {
     layerRef.current?.setTargets(targets);

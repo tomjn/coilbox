@@ -15,7 +15,7 @@
  * apart from the short dashed ring the state marks put round a cloaked unit.
  */
 import type { ReplayTrackUnitType } from "../bindings";
-import type { MapScene } from "./scene";
+import { isRadarOnly, type MapScene } from "./scene";
 import {
   isCarried,
   isCloaked,
@@ -108,7 +108,10 @@ function paintAll(
   if (!circles || (!circles.shields && !circles.cloak)) return counts;
   const least = LEAST_REACH_FOR_MARKS * u;
   const seen = (i: number, elmos: number) =>
-    elmos > 0 && !isCarried(scene, i) && size(i, elmos) >= least;
+    elmos > 0 &&
+    !isCarried(scene, i) &&
+    !isRadarOnly(scene, i) &&
+    size(i, elmos) >= least;
   ctx.globalAlpha = 1;
   if (circles.shields) {
     ctx.lineWidth = SHIELD_LINE * u;

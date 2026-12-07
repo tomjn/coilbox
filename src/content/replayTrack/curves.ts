@@ -266,6 +266,24 @@ export function statusFlagsAt(
   return s < 0 ? 0 : w.statusFlags[s];
 }
 
+/**
+ * Ally team `allyTeam`'s `SIGHT_FLAG` bits for unit `unit` at `frame`. 0 when
+ * it saw nothing of the unit, or the unit has no status keys.
+ */
+export function sightAt(
+  w: TrackWindow,
+  unit: number,
+  allyTeam: number,
+  frame: number,
+): number {
+  const s = statusKeyAt(w, unit, frame);
+  if (s < 0) return 0;
+  for (let i = w.sightStart[s]; i < w.sightStart[s + 1]; i++) {
+    if (w.sightAlly[i] === allyTeam) return w.sightFlags[i];
+  }
+  return 0;
+}
+
 /** How many shots unit `unit`'s stockpile holds at `frame`. */
 export function stockpileAt(
   w: TrackWindow,

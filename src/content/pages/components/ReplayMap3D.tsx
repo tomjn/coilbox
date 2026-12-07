@@ -28,6 +28,7 @@ import {
 } from "../../unitMapCircles";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapRings } from "../../unitMapRings";
+import { useViewAs } from "../../unitMapViewAs";
 import { useUnitMapStates } from "../../unitMapStates";
 import {
   useUnitMapBuilderLines,
@@ -40,6 +41,7 @@ import { useUnitMapIcons } from "../../useUnitMapIcons";
 import { useUnitMapStyles } from "../../useUnitMapStyles";
 import { useUnitPicking3d } from "../../useUnitPicking3d";
 import { EventLayerNotes } from "./ReplayEventLayers";
+import { ViewAsChoice } from "./ReplayViewAs";
 import {
   HeatLegends,
   LayerSwitches,
@@ -237,6 +239,8 @@ export function ReplayMap3D({
     () => ({ highlight, onRing, onHighlightLost }),
     [highlight, onRing, onHighlightLost],
   );
+  // And its View as choice, which is in this rail too.
+  const viewAs = useViewAs(track);
   const picker = useUnitDots3d(
     handle,
     track,
@@ -250,6 +254,7 @@ export function ReplayMap3D({
     circles,
     targets,
     ringed,
+    viewAs,
   );
   useUnitPicking3d(
     handle,
@@ -323,6 +328,7 @@ export function ReplayMap3D({
           >
             <LayersHelp layers={layers} info={info} flat={false} />
           </MapHelp>
+          {track && <ViewAsChoice handle={track} />}
           <div data-map-controls className="flex flex-col gap-3">
             <LayerSwitches layers={layers} only={SCENE_LAYERS} />
             <div data-map-notes className="flex flex-col gap-2">
