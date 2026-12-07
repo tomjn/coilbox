@@ -23709,22 +23709,22 @@ msgstr ""
 msgid "Faces"
 msgstr "Грані"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces east"
 msgstr "Дивиться на схід"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces north"
 msgstr "Дивиться на північ"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces south"
 msgstr "Дивиться на південь"
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 #, fuzzy
 msgid "Faces west"
 msgstr "Дивиться на захід"
@@ -23739,6 +23739,10 @@ msgstr "Напрямок"
 #, fuzzy
 msgid "Facing {way}."
 msgstr "Напрямок: {way}."
+
+#: src/scenario/pages/components/ScenarioMapSceneBars.tsx
+msgid "Facing of the selected actors"
+msgstr ""
 
 #: src/lego/pages/components/WeaponsSection.tsx
 #, fuzzy
@@ -32461,6 +32465,10 @@ msgstr "Місії"
 #, fuzzy
 msgid "Missions ({missionCount})"
 msgstr "Місії ({missionCount})"
+
+#: src/scenario/pages/components/FacingSelect.tsx
+msgid "Mixed facings"
+msgstr ""
 
 #: src/lego/pages/components/BuilderReport.tsx
 #, fuzzy
