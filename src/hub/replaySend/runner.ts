@@ -57,6 +57,7 @@ import {
   subscribeArchiveUploads,
   uploadOf,
 } from "../upload/store";
+import { sendReplayMapFacts } from "./mapFacts";
 import { describeSummaryProblem } from "./messages";
 import {
   autoSendReplaysAllowed,
@@ -234,6 +235,15 @@ async function send(item: QueuedReplay, context: SendContext): Promise<Step> {
         // The plugin reads the switch off disk before it lets the replay go.
         await settingsWritten();
         // Turned off while the replay was being read.
+        if (!stillQueued(item)) return { kind: "done" };
+        await sendReplayMapFacts(
+          {
+            hubUrl: context.hubUrl,
+            enginePath: item.enginePath,
+            dataDir: item.dataDir,
+          },
+          mapName,
+        );
         if (!stillQueued(item)) return { kind: "done" };
         unmute = muteReplayUpload(filename);
         running = await startReplayUpload(

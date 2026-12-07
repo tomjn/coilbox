@@ -59,6 +59,9 @@ vi.mock("@/hub/manualSend/status", () => ({
   mapPageUrl: () => "",
 }));
 vi.mock("@/hub/maps/lookup", () => ({ fetchMapFacts: async () => ({}) }));
+vi.mock("@/hub/replaySend/mapFacts", () => ({
+  sendReplayMapFacts: async () => {},
+}));
 const notified = vi.fn();
 vi.mock("@/notify/notify", () => ({
   notify: (input: unknown) => notified(input),

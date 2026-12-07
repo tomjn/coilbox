@@ -53,6 +53,10 @@ vi.mock("@/hub/manualSend/status", () => ({
   mapPageUrl: () => "",
 }));
 vi.mock("@/hub/maps/lookup", () => ({ fetchMapFacts: async () => ({}) }));
+const mapFactsSent = vi.fn(async (..._args: unknown[]) => {});
+vi.mock("./mapFacts", () => ({
+  sendReplayMapFacts: (...args: unknown[]) => mapFactsSent(...args),
+}));
 const marked = vi.fn();
 vi.mock("@/hub/replaysOnHub", async (actual) => ({
   ...(await actual<typeof import("@/hub/replaysOnHub")>()),
@@ -199,6 +203,7 @@ beforeEach(() => {
     sides: [{ name: "Cortex", startUnit: "armsolar" }],
   });
   started.mockReset();
+  mapFactsSent.mockClear();
   cancelled.mockClear();
   marked.mockClear();
   notified.mockClear();
@@ -214,6 +219,19 @@ describe("sending finished matches", () => {
     finish();
     await runDueReplaySends(context());
     expect(started).toHaveBeenCalledTimes(1);
+    // The map's facts go first, because the hub reads them as it takes the
+    // replay.
+    expect(mapFactsSent).toHaveBeenCalledWith(
+      {
+        hubUrl: "https://hub.test",
+        enginePath: expect.any(String),
+        dataDir: expect.any(String),
+      },
+      expect.any(String),
+    );
+    expect(mapFactsSent.mock.invocationCallOrder[0]).toBeLessThan(
+      started.mock.invocationCallOrder[0],
+    );
     const [hub, path, gameId, name, summary, grant, lobby] =
       started.mock.calls[0];
     expect([hub, path, gameId, name, grant, lobby]).toEqual([
