@@ -160,6 +160,8 @@ vi.mock("../../useMatchStats", () => ({
 }));
 /** Where the 3D view was told to go when maximised. */
 let EXPAND_BOUNDS: ExpandBounds | undefined;
+/** Whether the 3D view was asked for the map tools' controls (#5739). */
+let MAP_TOOLS: boolean | undefined;
 /** The scene the 3D view hands over, which a test reads the dots from. */
 let VIEW_3D: {
   scene: THREE.Scene;
@@ -170,11 +172,14 @@ vi.mock("../../../mapconv/pages/components/MapPreview3D", () => ({
   MapPreview3D: ({
     onScene,
     expandBounds,
+    mapTools,
   }: {
     onScene?: (scene: unknown) => void;
     expandBounds?: ExpandBounds;
+    mapTools?: boolean;
   }) => {
     EXPAND_BOUNDS = expandBounds;
+    MAP_TOOLS = mapTools;
     useEffect(() => {
       onScene?.(VIEW_3D);
     }, [onScene]);
@@ -2398,6 +2403,14 @@ describe("the map card's modes", () => {
         .getAllByRole("button")
         .map((b) => b.textContent),
     ).toEqual(["Building density", "Order density", "Deaths", "Damage dealt"]);
+  });
+
+  it("asks the 3D view for no Water and Wireframe panel and no height note", async () => {
+    MAP_TOOLS = undefined;
+    await show();
+    await pick("3D");
+    // The preview's own test shows what false hides (#5739).
+    expect(MAP_TOOLS).toBe(false);
   });
 
   it("tells the 3D view to fill the page's content above the timeline dock when maximised", async () => {

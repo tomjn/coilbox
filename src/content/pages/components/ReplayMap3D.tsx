@@ -225,6 +225,7 @@ export function ReplayMap3D({
           <MapPreview3D
             {...preview}
             framed={false}
+            mapTools={false}
             skyboxSrc={skybox.dataUrl}
             worldWidth={world.worldWidth || 1}
             worldHeight={world.worldHeight || 1}
