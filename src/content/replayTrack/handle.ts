@@ -7,6 +7,7 @@ import {
   projectileAt,
   type StatusValue,
   shieldAt,
+  sightAt,
   statusAt,
   statusKeyAt,
   type TransformValue,
@@ -15,7 +16,7 @@ import {
 import { type ExplosionMark, forEachExplosion } from "./explosions";
 import type { ReplayTrackError } from "./fault";
 import { forEachTargetIn, type TargetMark } from "./targets";
-import type { TrackWindow } from "./trackWindow";
+import { SIGHT_FLAG, type TrackWindow } from "./trackWindow";
 import {
   findUnitLife,
   type UnitDetail,
@@ -62,6 +63,13 @@ export interface UnitMark {
   /** A bit for each of the header's first {@link PARAM_BITS} `unitParams`
    *  whose number is above 0, bit `k` for index `k`. */
   params: number;
+  /**
+   * The `SIGHT_FLAG` bits the ally team asked for in {@link
+   * ReplayTrackHandle.forEachUnit} had of the unit: 0 for none, `radar` for a
+   * dot on radar, and both when in sight. Both when no ally team was asked
+   * for.
+   */
+  sight: number;
 }
 
 /** How many unit rules parameters {@link UnitMark.params} has a bit for, the
@@ -109,8 +117,21 @@ export interface ReplayTrackHandle {
   isReady(frame: number): boolean;
   /** How many units are alive at `frame`, or 0 if its window is not held. */
   unitCountAt(frame: number): number;
-  /** Calls `visit` for every unit alive at `frame`. False if not ready. */
-  forEachUnit(frame: number, visit: (unit: UnitMark) => void): boolean;
+  /**
+   * Calls `visit` for every unit alive at `frame`. False if not ready. With
+   * `allyTeam`, each unit's `sight` is what that ally team had of it.
+   */
+  forEachUnit(
+    frame: number,
+    visit: (unit: UnitMark) => void,
+    allyTeam?: number,
+  ): boolean;
+  /**
+   * Whether the track says which ally teams saw each unit (#5748): true once a
+   * held window has carried sight. A track without the sight columns never
+   * does.
+   */
+  hasSight(): boolean;
   /** Calls `visit` for every projectile alive at `frame`. False if not ready. */
   forEachProjectile(
     frame: number,
@@ -194,7 +215,9 @@ export function createReplayTrackHandle(
     stockpile: 0,
     shield: 0,
     params: 0,
+    sight: SIGHT_FLAG.los | SIGHT_FLAG.radar,
   };
+  let sightSeen = false;
   const projectile: ProjectileMark = {
     serial: 0,
     weapon: 0,
@@ -213,7 +236,7 @@ export function createReplayTrackHandle(
       const w = store.windowFor(frame);
       return w ? aliveUnitCount(w, frame) : 0;
     },
-    forEachUnit(frame, visit) {
+    forEachUnit(frame, visit, allyTeam) {
       const w = store.windowFor(frame);
       if (!w) return false;
       forEachAliveUnit(w, frame, (i) => {
@@ -246,6 +269,10 @@ export function createReplayTrackHandle(
           }
         }
         unit.params = params >>> 0;
+        unit.sight =
+          allyTeam === undefined
+            ? SIGHT_FLAG.los | SIGHT_FLAG.radar
+            : sightAt(w, i, allyTeam, frame);
         visit(unit);
       });
       return true;
@@ -294,6 +321,13 @@ export function createReplayTrackHandle(
       ),
     windowFault: (frame) => store.failure(windowOfFrame(header, frame)),
     heldWindows: () => store.held(),
+    hasSight() {
+      if (sightSeen) return true;
+      for (const k of store.held()) {
+        if ((store.windowAt(k)?.sightAlly.length ?? 0) > 0) sightSeen = true;
+      }
+      return sightSeen;
+    },
     subscribe: (listener) => store.subscribe(listener),
   };
   return { handle, close: () => store.dispose() };

@@ -11396,6 +11396,7 @@ msgid "Against AI"
 msgstr "Contra la IA"
 
 #: src/content/commandRates.ts
+#: src/content/pages/components/ReplayViewAs.tsx
 #: src/play/participantLabel.ts
 #, fuzzy
 msgid "AI"
@@ -23297,6 +23298,7 @@ msgid "Everybody who joins has to have exactly this version."
 msgstr "Todos los que se unan tienen que tener exactamente esta versión."
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/pages/components/ReplayViewAs.tsx
 #, fuzzy
 msgid "Everyone"
 msgstr "Todos"
@@ -37523,6 +37525,10 @@ msgstr ""
 msgid "on or off"
 msgstr "activado o desactivado"
 
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "On radar, out of sight"
+msgstr ""
+
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -39994,6 +40000,10 @@ msgstr "Jugado hasta"
 #, fuzzy
 msgid "played until {playedUntil}"
 msgstr "jugado hasta {playedUntil}"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "player"
+msgstr ""
 
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
@@ -44966,6 +44976,10 @@ msgstr "Alcance: {scopeText}."
 #, fuzzy
 msgid "Scout"
 msgstr "Explorador"
+
+#: src/content/pages/components/ReplayScouting.tsx
+msgid "Scouting"
+msgstr ""
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -58225,6 +58239,10 @@ msgstr "Vídeo de los archivos del juego"
 #, fuzzy
 msgid "View"
 msgstr "Ver"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "View as"
+msgstr ""
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy

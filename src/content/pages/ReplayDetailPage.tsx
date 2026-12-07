@@ -65,6 +65,7 @@ import {
   useReplayTab,
 } from "./components/ReplayPanel";
 import { ReplayRoster } from "./components/ReplayRoster";
+import { ReplayScouting } from "./components/ReplayScouting";
 import { ReplaySideBars } from "./components/ReplaySideBars";
 import {
   ReplaySplitHandle,
@@ -586,6 +587,7 @@ export default function ReplayDetailPage() {
                               replayPath={replay?.path}
                             />
                           )}
+                          {showStats && <ReplayScouting info={info} />}
                           <section className="flex flex-col gap-2">
                             <h2 className="text-sm font-medium">{t`Details`}</h2>
                             <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-4 gap-y-1 rounded-lg border border-border/50 bg-card p-3 text-sm">

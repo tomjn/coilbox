@@ -78,7 +78,12 @@ import {
   type RangeRings,
   type RingsContext,
 } from "./rings";
-import { collectScene, createMapScene, type MapScene } from "./scene";
+import {
+  collectScene,
+  createMapScene,
+  isRadarOnly,
+  type MapScene,
+} from "./scene";
 import {
   CLOAKED_ALPHA,
   isCarried,
@@ -235,6 +240,9 @@ export interface UnitDotsDeps {
   marks?: GroundMarks;
   /** The serial of the unit to ring. Left out or null none is. */
   highlight?: number | null;
+  /** The ally team to draw the match as seen by (#5748). Left out or null
+   *  every unit is drawn. */
+  viewAs?: number | null;
   /** Told after each picture where the ringed unit's ring is, in the pixels
    *  of `overlay`, or null when no unit is ringed or it is not drawn. Not
    *  called without an overlay. */
@@ -280,6 +288,9 @@ export interface UnitDotsLayer {
   lastCircles(): CircleCounts | null;
   /** Draw these lines to targets from the next picture. */
   setTargets(lines: TargetLines): void;
+  /** Draw the match as this ally team saw it from the next picture, or all of
+   *  it for null. */
+  setViewAs(allyTeam: number | null): void;
   /** How many lines the last picture drew on the overlay, or null when there
    *  is no overlay. */
   lastTargets(): TargetCounts | null;
@@ -452,6 +463,7 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   let marks = deps.marks ?? NO_MARKS;
   let markCounts: MarkCounts | null = null;
   let highlight = deps.highlight ?? null;
+  let viewAs = deps.viewAs ?? null;
   /** Whether the last picture drew the ringed unit. */
   let ringed = false;
   /** A scene position for the far end of a line, reused. */
@@ -800,7 +812,14 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     const frame = clock.frame;
     track.follow(frame, clock.direction);
     if (
-      !collectScene(track, frame, collected, explosions, wantsLines(targets))
+      !collectScene(
+        track,
+        frame,
+        collected,
+        explosions,
+        wantsLines(targets),
+        viewAs,
+      )
     ) {
       return null;
     }
@@ -824,6 +843,14 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       if (isCarried(collected, i)) {
         of[i] = null;
         sizeOf[i] = 0;
+        continue;
+      }
+      // A radar dot is a plain dot that nothing is drawn beside and the
+      // pointer does not find.
+      if (isRadarOnly(collected, i)) {
+        of[i] = dots;
+        sizeOf[i] = 0;
+        dots.count++;
         continue;
       }
       const group = groupOf(collected.unitDef[i]);
@@ -936,6 +963,11 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       paintOverlay();
     },
     lastMarks: () => markCounts,
+    setViewAs(next) {
+      if (next === viewAs) return;
+      viewAs = next;
+      invalidate();
+    },
     lastStates: () => stateCounts,
     lastBars: () => barCounts,
     setHighlight(serial) {

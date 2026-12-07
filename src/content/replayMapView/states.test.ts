@@ -165,6 +165,7 @@ function fakeHandle(units: Partial<UnitMark>[]): ReplayTrackHandle {
           stockpile: 0,
           shield: 0,
           params: 0,
+          sight: 3,
           ...u,
         });
       }

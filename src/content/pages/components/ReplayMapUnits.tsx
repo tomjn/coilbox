@@ -49,6 +49,7 @@ import {
   useUnitMapBuilderLines,
   useUnitMapTargetLines,
 } from "../../unitMapTargets";
+import { useViewAs } from "../../unitMapViewAs";
 import { useMapZoom } from "../../useMapZoom";
 import { useMatchClock } from "../../useMatchClock";
 import { usePrimaryPlayer } from "../../usePrimaryPlayer";
@@ -77,6 +78,7 @@ import {
 } from "./ReplaySelectedUnit";
 import { StartAreas, StartDotMarks } from "./ReplayStartAreas";
 import { ownedByTarget, useTimelineKeys } from "./ReplayTimelineDock";
+import { ViewAsChoice } from "./ReplayViewAs";
 
 /** Said under the analysis and recording section, which has already said the
  *  track is out of date. This says what that means here. */
@@ -672,6 +674,9 @@ function UnitsView({
   );
   const targetsRef = useRef(targets);
   targetsRef.current = targets;
+  const viewAs = useViewAs(handle);
+  const viewAsRef = useRef(viewAs);
+  viewAsRef.current = viewAs;
   const layers = useMapLayerToggles(UNIT_MAP_LAYERS);
   const { on } = layers;
   // The map's size in world units, which a Zero-K file's areas are placed in.
@@ -718,6 +723,7 @@ function UnitsView({
       circles: circlesRef.current,
       drawings: drawingsRef.current,
       targets: targetsRef.current,
+      viewAs: viewAsRef.current,
       surface: () => {
         if (!ctx || canvas.width === 0) return null;
         const { zoom: z, x, y } = zoomRef.current;
@@ -852,6 +858,10 @@ function UnitsView({
   useEffect(() => {
     viewRef.current?.setTargets(targets);
   }, [targets]);
+
+  useEffect(() => {
+    viewRef.current?.setViewAs(viewAs);
+  }, [viewAs]);
 
   // The ring goes round the unit the pointer is on, or the chosen one.
   const named = pointed ?? chosen;
@@ -1047,6 +1057,7 @@ function UnitsView({
               <Trans>Footprints</Trans>
             </RailSwitch>
           </ToggleGroup>
+          <ViewAsChoice handle={handle} />
           <ToggleGroup
             type="multiple"
             variant="outline"

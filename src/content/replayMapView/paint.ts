@@ -10,7 +10,7 @@ import { type CircleCounts, paintCircles, type UnitCircles } from "./circles";
 import { paintDrawings } from "./drawings";
 import type { UnitIcons } from "./icons";
 import { paintRings, type RangeRings } from "./rings";
-import type { MapScene } from "./scene";
+import { isRadarOnly, type MapScene } from "./scene";
 import {
   CLOAKED_ALPHA,
   isCarried,
@@ -62,6 +62,8 @@ export interface PaintCounts {
   explosions: number;
   /** How many of the units were drawn as their game icon. */
   icons: number;
+  /** How many units were drawn as radar dots, with no type (#5748). */
+  radar: number;
   /** Whether the unit asked to be ringed is in the picture. */
   highlighted: boolean;
   /** Where the ring was drawn, in canvas pixels: its centre and radius. Null
@@ -122,6 +124,8 @@ export interface TeamStyle {
 export const LEAST_HALF_MARK = 1.5;
 /** How far a facing line runs past the front of its mark, at the least. */
 const FACING_REACH = 2.5;
+/** The radius of a radar dot, the same at any zoom. */
+export const RADAR_DOT = 2.5;
 /** A projectile's line, shortest and longest, and how many frames of its
  *  travel the line stands for between the two. */
 export const SHOT_SHORTEST = 2;
@@ -304,7 +308,9 @@ export function paintScene(
     icons,
     states !== null,
   );
+  const radar = paintRadar(ctx, scene, view, teams);
   const place = (i: number, out: MarkPlace) => {
+    if (isRadarOnly(scene, i)) return false;
     out.x = (scene.unitX[i] - originX) * scale;
     out.y = (scene.unitZ[i] - originZ) * scale;
     out.reach = markReach(scene, view, icons, i);
@@ -355,6 +361,7 @@ export function paintScene(
     wrecks: scene.wrecks,
     explosions: scene.blasts,
     icons: iconed,
+    radar,
     highlighted: ringed >= 0,
     ring,
     states: marks,
@@ -429,6 +436,8 @@ function paintUnits(
   const alone = (i: number) => scene.unitBuild[i] < 1 || veiled(i);
   const shownOf = (i: number) =>
     buildAlpha(scene.unitBuild[i]) * (veiled(i) ? CLOAKED_ALPHA : 1);
+  // A carried unit is drawn as its transport, and a radar dot on its own.
+  const hidden = (i: number) => isCarried(scene, i) || isRadarOnly(scene, i);
   let iconed = 0;
   const outline = (i: number) => {
     const cx = (scene.unitX[i] - originX) * scale;
@@ -473,7 +482,7 @@ function paintUnits(
   // change from one frame to the next.
   const present: number[] = [];
   for (let i = 0; i < scene.units; i++) {
-    if (isCarried(scene, i)) continue;
+    if (hidden(i)) continue;
     if (!present.includes(scene.unitTeam[i])) present.push(scene.unitTeam[i]);
   }
   // The team pointed at goes last, so it is never under another's units.
@@ -490,7 +499,7 @@ function paintUnits(
     let built = 0;
     ctx.beginPath();
     for (let i = 0; i < scene.units; i++) {
-      if (scene.unitTeam[i] !== team || isCarried(scene, i)) continue;
+      if (scene.unitTeam[i] !== team || hidden(i)) continue;
       if (highlight !== null && scene.unitSerial[i] === highlight) ringed = i;
       if (alone(i) || hasIcon(i)) continue;
       outline(i);
@@ -507,7 +516,7 @@ function paintUnits(
       for (let i = 0; i < scene.units; i++) {
         if (
           scene.unitTeam[i] === team &&
-          !isCarried(scene, i) &&
+          !hidden(i) &&
           !alone(i) &&
           !hasIcon(i)
         ) {
@@ -519,12 +528,7 @@ function paintUnits(
       ctx.stroke();
     }
     for (let i = 0; i < scene.units; i++) {
-      if (
-        scene.unitTeam[i] !== team ||
-        isCarried(scene, i) ||
-        !alone(i) ||
-        hasIcon(i)
-      ) {
+      if (scene.unitTeam[i] !== team || hidden(i) || !alone(i) || hasIcon(i)) {
         continue;
       }
       const shown = shownOf(i) * teamAlpha;
@@ -544,7 +548,7 @@ function paintUnits(
     }
     if (icons) {
       for (let i = 0; i < scene.units; i++) {
-        if (scene.unitTeam[i] !== team || isCarried(scene, i)) continue;
+        if (scene.unitTeam[i] !== team || hidden(i)) continue;
         const sprite = icons.sprite(
           scene.unitDef[i],
           style.fill,
@@ -571,6 +575,47 @@ function paintUnits(
   }
 
   return { ringed, iconed };
+}
+
+/**
+ * Each radar dot (#5748): a plain round dot in its team's colour, the same
+ * size whatever the unit is. Returns how many were drawn.
+ */
+function paintRadar(
+  ctx: PaintContext,
+  scene: MapScene,
+  { scale, pixelRatio: u, originX, originZ }: MapViewport,
+  teams: ReadonlyMap<number, TeamStyle>,
+): number {
+  const present: number[] = [];
+  for (let i = 0; i < scene.units; i++) {
+    if (isRadarOnly(scene, i) && !present.includes(scene.unitTeam[i])) {
+      present.push(scene.unitTeam[i]);
+    }
+  }
+  present.sort((a, b) => a - b);
+  const radius = RADAR_DOT * u;
+  let drawn = 0;
+  for (const team of present) {
+    const style = teams.get(team) ?? NO_TEAM;
+    ctx.beginPath();
+    for (let i = 0; i < scene.units; i++) {
+      if (!isRadarOnly(scene, i) || scene.unitTeam[i] !== team) continue;
+      const x = (scene.unitX[i] - originX) * scale;
+      const y = (scene.unitZ[i] - originZ) * scale;
+      ctx.moveTo(x + radius, y);
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      drawn++;
+    }
+    ctx.globalAlpha = style.alpha ?? 1;
+    ctx.lineWidth = u;
+    ctx.strokeStyle = style.edge;
+    ctx.stroke();
+    ctx.fillStyle = style.fill;
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  return drawn;
 }
 
 function paintProjectiles(

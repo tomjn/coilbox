@@ -51,6 +51,9 @@ export interface MapViewOptions {
   drawings?: readonly ReplayDrawing[] | null;
   /** Which lines to targets to draw (#5653). Left out there are none. */
   targets?: TargetLines;
+  /** The ally team to draw the match as seen by (#5748). Left out or null
+   *  every unit is drawn. */
+  viewAs?: number | null;
   /** The canvas's context and its size now, or null when there is none. */
   surface(): { ctx: PaintContext; view: MapViewport } | null;
   env: MapViewEnv;
@@ -91,6 +94,9 @@ export interface MapView {
   setDrawings(drawings: readonly ReplayDrawing[] | null): void;
   /** Draw these lines to targets from the next picture. */
   setTargets(lines: TargetLines): void;
+  /** Draw the match as this ally team saw it from the next picture, or all of
+   *  it for null. */
+  setViewAs(allyTeam: number | null): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
   pick(
     x: number,
@@ -129,6 +135,7 @@ export function createMapView(options: MapViewOptions): MapView {
   let circles = options.circles ?? null;
   let drawings = options.drawings ?? null;
   let targets = options.targets ?? NO_LINES;
+  let viewAs = options.viewAs ?? null;
   const scene = createMapScene();
   let shown = false;
   let dirty = true;
@@ -154,7 +161,16 @@ export function createMapView(options: MapViewOptions): MapView {
     handle.follow(frame, clock.direction);
     const surface = options.surface();
     if (!surface) return null;
-    if (!collectScene(handle, frame, scene, explosions, wantsLines(targets))) {
+    if (
+      !collectScene(
+        handle,
+        frame,
+        scene,
+        explosions,
+        wantsLines(targets),
+        viewAs,
+      )
+    ) {
       const error = handle.windowFault(frame);
       say(error ? { kind: "fault", error } : { kind: "loading" });
       return null;
@@ -269,6 +285,11 @@ export function createMapView(options: MapViewOptions): MapView {
         return;
       }
       targets = next;
+      invalidate();
+    },
+    setViewAs(next) {
+      if (next === viewAs) return;
+      viewAs = next;
       invalidate();
     },
     pick(x, y) {

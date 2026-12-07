@@ -396,6 +396,8 @@ Columns 53 and 54 are in the order of the status keys, and the ally teams of one
 
 To read who sees a unit at frame `f`, start with nobody at the unit's first status key in the window. At each key up to the last one at or before `f`, set each ally team the key carries to its bits, and take out one whose bits are 0. Sight holds until the next key, like the flags.
 
+The replay page's map view is sent each status key's whole sight, every ally team and its bits, rather than the changes the file stores (issue #5748). Its "View as" choice hides an enemy unit the chosen side could not see and draws one it had on radar alone as a plain dot.
+
 A writer leaves out all three columns from a window in which no unit is seen by anybody. Thinning keeps a status key wherever an ally team's bits change.
 
 ### Target tracks

@@ -39,6 +39,7 @@ import {
   useUnitMapBuilderLines,
   useUnitMapTargetLines,
 } from "../../unitMapTargets";
+import { useViewAs } from "../../unitMapViewAs";
 import { useGroundBox3d } from "../../useGroundBox3d";
 import { useMatchClock } from "../../useMatchClock";
 import { useReplayBattles } from "../../useReplayBattles";
@@ -72,6 +73,7 @@ import {
   SelectedUnitCard,
   useUnitLife,
 } from "./ReplaySelectedUnit";
+import { ViewAsChoice } from "./ReplayViewAs";
 
 /** What `MapPreview3D` needs besides the scene hook and the sky. */
 export type Preview3D = Omit<
@@ -274,6 +276,8 @@ export function ReplayMap3D({
     () => ({ highlight, onRing, onHighlightLost }),
     [highlight, onRing, onHighlightLost],
   );
+  // And its View as choice, which is in this rail too.
+  const viewAs = useViewAs(track);
   const picker = useUnitDots3d(
     handle,
     track,
@@ -288,6 +292,7 @@ export function ReplayMap3D({
     targets,
     ringed,
     marks,
+    viewAs,
   );
   useGroundBox3d(handle, ground, (next) => onBox?.(next));
   // Only a new request moves the camera, so a view that opens later keeps
@@ -404,6 +409,7 @@ export function ReplayMap3D({
           >
             <LayersHelp layers={layers} info={info} flat={false} />
           </MapHelp>
+          {track && <ViewAsChoice handle={track} />}
           <div data-map-controls className="flex flex-col gap-3">
             <LayerSwitches layers={layers} only={SCENE_LAYERS} />
             <div data-map-notes className="flex flex-col gap-2">

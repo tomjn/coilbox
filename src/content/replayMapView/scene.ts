@@ -1,5 +1,5 @@
-import type { ReplayTrackHandle } from "../replayTrack";
-import { STATUS_FLAG } from "../replayTrack/trackWindow";
+import type { ReplayTrackHandle, UnitMark } from "../replayTrack";
+import { SIGHT_FLAG, STATUS_FLAG } from "../replayTrack/trackWindow";
 
 /**
  * Everything the map view draws at one frame (#3807), as flat arrays the
@@ -42,6 +42,9 @@ export interface MapScene {
   unitParams: Uint32Array;
   /** How many carried units this one is carrying. */
   unitCarrying: Uint16Array;
+  /** 1 for a unit the side the map is viewed as had on radar and out of sight
+   *  (#5748). It is drawn as a plain dot, and its type and state are not. */
+  unitRadar: Uint8Array;
   projectiles: number;
   shotX: Float32Array;
   shotZ: Float32Array;
@@ -102,6 +105,7 @@ export function createMapScene(): MapScene {
     unitShield: new Float32Array(START),
     unitParams: new Uint32Array(START),
     unitCarrying: new Uint16Array(START),
+    unitRadar: new Uint8Array(START),
     projectiles: 0,
     shotX: new Float32Array(START),
     shotZ: new Float32Array(START),
@@ -157,6 +161,7 @@ function growUnits(s: MapScene): void {
   s.unitShield = grown(s.unitShield);
   s.unitParams = grown(s.unitParams);
   s.unitCarrying = grown(s.unitCarrying);
+  s.unitRadar = grown(s.unitRadar);
 }
 
 function growShots(s: MapScene): void {
@@ -179,6 +184,10 @@ function growShots(s: MapScene): void {
  * to the unit, place, feature or projectile it aims at or works on. Off, the
  * scene has none.
  *
+ * `viewAs` is an ally team, to draw the map as that side saw it (#5748), or
+ * null for everyone. An enemy unit the side could not see is left out, and one
+ * it had on radar only is marked in `unitRadar` with its state cleared.
+ *
  * A wreck is a feature that appeared after the track's first frame. A feature
  * that was there from the start is the map's own scenery, a tree or a rock,
  * and the map's picture already shows it.
@@ -189,13 +198,23 @@ export function collectScene(
   scene: MapScene,
   explosions = false,
   targets = false,
+  viewAs: number | null = null,
 ): boolean {
   if (!handle.isReady(frame)) return false;
-  const { unitFootprints, features, firstFrame, framesPerSecond } =
+  const { unitFootprints, features, firstFrame, framesPerSecond, teams } =
     handle.header;
+  const allyOf = (team: number) =>
+    teams.find((t) => t.id === team)?.allyTeam ?? -1;
 
   let units = 0;
-  handle.forEachUnit(frame, (u) => {
+  const visit = (u: UnitMark) => {
+    let radar = false;
+    if (viewAs !== null && allyOf(u.team) !== viewAs) {
+      if ((u.sight & SIGHT_FLAG.los) === 0) {
+        if ((u.sight & SIGHT_FLAG.radar) === 0) return;
+        radar = true;
+      }
+    }
     if (units === scene.unitX.length) growUnits(scene);
     const footprint = unitFootprints[u.def];
     scene.unitX[units] = u.x;
@@ -215,8 +234,20 @@ export function collectScene(
     scene.unitShield[units] = u.shield;
     scene.unitParams[units] = u.params;
     scene.unitCarrying[units] = 0;
+    scene.unitRadar[units] = radar ? 1 : 0;
+    if (radar) {
+      // A radar dot says nothing of what the unit is or how it is.
+      scene.unitBuild[units] = 1;
+      scene.unitHealth[units] = 1;
+      scene.unitFlags[units] = 0;
+      scene.unitStockpile[units] = 0;
+      scene.unitShield[units] = 0;
+      scene.unitParams[units] = 0;
+    }
     units++;
-  });
+  };
+  if (viewAs === null) handle.forEachUnit(frame, visit);
+  else handle.forEachUnit(frame, visit, viewAs);
   countCarried(scene, units, handle.header.unitTypes);
 
   let shots = 0;
@@ -262,7 +293,9 @@ export function collectScene(
     });
   }
 
-  scene.lines = targets ? collectLines(handle, frame, scene, units) : 0;
+  scene.lines = targets
+    ? collectLines(handle, frame, scene, units, viewAs !== null)
+    : 0;
   scene.frame = frame;
   scene.blasts = blasts;
   scene.units = units;
@@ -271,17 +304,24 @@ export function collectScene(
   return true;
 }
 
+/** Whether unit `i` is a radar dot, drawn with no type or state (#5748). */
+export function isRadarOnly(scene: MapScene, i: number): boolean {
+  return scene.unitRadar[i] === 1;
+}
+
 /** Each unit's index in the scene by its serial, filled again for each frame
  *  that collects lines. */
 const indexOf = new Map<number, number>();
 
 /** Fills the scene's lines, after its first `units` units. A line from or to a
- *  carried unit is left out, as the unit is not drawn. */
+ *  carried unit is left out, as the unit is not drawn. So is one from a radar
+ *  dot, and, when `viewed`, one to a unit the side could not see. */
 function collectLines(
   handle: ReplayTrackHandle,
   frame: number,
   scene: MapScene,
   units: number,
+  viewed: boolean,
 ): number {
   indexOf.clear();
   for (let i = 0; i < units; i++) indexOf.set(scene.unitSerial[i], i);
@@ -290,8 +330,13 @@ function collectLines(
   let lines = 0;
   handle.forEachTarget(frame, (t) => {
     const from = indexOf.get(t.from);
-    if (from === undefined || carried(from)) return;
+    // What a radar dot aims at is not known.
+    if (from === undefined || carried(from) || isRadarOnly(scene, from)) {
+      return;
+    }
     const to = t.to < 0 ? -1 : (indexOf.get(t.to) ?? -1);
+    // A unit the side could not see is not given away by a line to it.
+    if (viewed && t.to >= 0 && to < 0) return;
     if (to >= 0 && carried(to)) return;
     if (lines === scene.lineFrom.length) {
       scene.lineFrom = grown(scene.lineFrom);
@@ -368,8 +413,10 @@ export function unitAt(
   let found = -1;
   let nearest = Number.POSITIVE_INFINITY;
   for (let i = 0; i < scene.units; i++) {
-    // A carried unit is not drawn, so it cannot be pointed at.
+    // A carried unit is not drawn, so it cannot be pointed at, and a radar
+    // dot has nothing to show.
     if ((scene.unitFlags[i] & STATUS_FLAG.carried) !== 0) continue;
+    if (isRadarOnly(scene, i)) continue;
     const dx = x - scene.unitX[i];
     const dz = z - scene.unitZ[i];
     const half = iconHalf ? iconHalf(scene.unitDef[i]) : 0;

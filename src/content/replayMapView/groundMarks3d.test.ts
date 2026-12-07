@@ -245,6 +245,7 @@ const unit = (team: number, x: number, z: number): UnitMark => ({
   stockpile: 0,
   shield: 0,
   params: 0,
+  sight: 3,
 });
 
 describe("groundPoint", () => {

@@ -20,6 +20,7 @@ import {
   projectileAt,
   type StatusValue,
   shieldAt,
+  sightAt,
   statusAt,
   statusFlagsAt,
   stockpileAt,
@@ -30,6 +31,7 @@ import {
 } from "./curves";
 import {
   decodeWindowPayload,
+  SIGHT_FLAG,
   STATUS_FLAG,
   TARGET_KIND,
   type TrackWindow,
@@ -237,6 +239,25 @@ describe("a unit's state", () => {
       }
     }
   });
+
+  it("gives each ally team's sight as the Rust reader gives it", () => {
+    expect(
+      fixture.status.some((c) =>
+        c.sight.some(([, flags]) => flags === SIGHT_FLAG.radar),
+      ),
+    ).toBe(true);
+    for (const c of fixture.status) {
+      const w = windows[c.window];
+      const unit = unitIndex(w, c.serial);
+      const where = `unit ${c.serial} frame ${c.frame} window ${c.window}`;
+      for (const ally of [0, 1]) {
+        const held = c.sight.find(([a]) => a === ally);
+        expect(sightAt(w, unit, ally, c.frame), `${where} ally ${ally}`).toBe(
+          held?.[1] ?? 0,
+        );
+      }
+    }
+  });
 });
 
 describe("targetKeyAt", () => {
@@ -292,6 +313,7 @@ describe("a track from recorder version 5", () => {
         expect(shieldAt(w, unit, frame)).toBe(0);
         expect(stockpileAt(w, unit, frame)).toBe(0);
         expect(unitParamAt(w, unit, 0, frame)).toBeUndefined();
+        expect(sightAt(w, unit, 0, frame)).toBe(0);
       }
     }
   });

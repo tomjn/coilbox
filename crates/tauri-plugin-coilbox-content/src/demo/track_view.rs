@@ -39,14 +39,15 @@
 //!
 //! All numbers are little endian and every array starts on a multiple of 4
 //! bytes, so the frontend can view each one in place. The arrays follow a
-//! header of twelve `u32`, in the order below. `F` is a frame number, always
+//! header of thirteen `u32`, in the order below. `F` is a frame number, always
 //! absolute.
 //!
 //! ```text
-//! header   layout version (3), window index, start F, end F,
+//! header   layout version (4), window index, start F, end F,
 //!          units U, transform keys T, status keys S,
 //!          projectiles P, projectile keys K,
-//!          target tracks W, target keys G, unit parameter values R
+//!          target tracks W, target keys G, unit parameter values R,
+//!          sight entries V
 //! units    serial u32[U], first F u32[U], last F u32[U],
 //!          transform start u32[U+1], status start u32[U+1],
 //!          target track start u32[U+1], definition u16[U],
@@ -57,6 +58,7 @@
 //!                  build progress u16[S], shield u16[S], stockpile u16[S],
 //!                  flags u8[S]
 //! unit parameters  value f32[R], index u8[R]
+//! sight            start u32[S+1], ally team u8[V], flags u8[V]
 //! target tracks    key start u32[W+1], weapon u8[W]
 //! target keys      F u32[G], reference u32[G], x f32[G], z f32[G],
 //!                  kind u8[G], build power u8[G]
@@ -79,6 +81,14 @@
 //! set, which is not the same as 0. A track from before recorder version 7 has
 //! every flag, shield and stockpile 0, and one from before version 10 has no
 //! parameters.
+//!
+//! A status key's sight is `start[s]..start[s+1]` of the sight arrays: every
+//! ally team that had the unit in line of sight or on radar at that key, in
+//! rising order of ally team, with `coilbox_track::sight_flag` bits. It holds
+//! until the next key, like the flags. An ally team that is not there saw
+//! nothing of the unit. A status key always carries the unit's own ally team,
+//! so a window with units and no sight entries came from a track without the
+//! sight columns.
 //!
 //! A unit has one target track for each weapon that had a target in the window,
 //! with `weapon` counting from 1, and one with `weapon` 0 for builder work. A
@@ -113,7 +123,7 @@ use tauri::{AppHandle, Runtime};
 use super::track_store;
 
 /// The first word of a window payload. Changes with the layout above.
-pub const LAYOUT_VERSION: u32 = 3;
+pub const LAYOUT_VERSION: u32 = 4;
 
 /// Why a track or a window could not be read. Each kind is one the replay page
 /// shows differently.
@@ -492,6 +502,7 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
     let transforms = units.iter().flat_map(|u| u.transform.iter());
     let statuses = units.iter().flat_map(|u| u.status.iter());
     let params = statuses.clone().flat_map(|key| key.params.iter());
+    let sights = statuses.clone().flat_map(|key| key.sight.iter());
     let target_tracks = units.iter().flat_map(|u| u.targets.iter());
     let targets = target_tracks.clone().flat_map(|t| t.keys.iter());
     let shots = projectiles.iter().flat_map(|p| p.keys.iter());
@@ -500,10 +511,11 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
         statuses.clone().count(),
         shots.clone().count(),
     );
-    let (w, g, r) = (
+    let (w, g, r, v) = (
         target_tracks.clone().count(),
         targets.clone().count(),
         params.clone().count(),
+        sights.clone().count(),
     );
 
     let mut out = Out(Vec::new());
@@ -520,6 +532,7 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
         w as u32,
         g as u32,
         r as u32,
+        v as u32,
     ]);
 
     out.u32s(units.iter().map(|u| u.serial));
@@ -554,10 +567,14 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
     out.u16s(statuses.clone().map(|key| key.build_progress));
     out.u16s(statuses.clone().map(|key| key.shield));
     out.u16s(statuses.clone().map(|key| key.stockpile));
-    out.u8s(statuses.map(|key| key.flags));
+    out.u8s(statuses.clone().map(|key| key.flags));
 
     out.f32s(params.clone().map(|p| p.value()));
     out.u8s(params.map(|p| p.index));
+
+    out.u32s(starts(statuses.map(|key| key.sight.len())));
+    out.u8s(sights.clone().map(|s| s.ally_team));
+    out.u8s(sights.map(|s| s.flags));
 
     out.u32s(starts(target_tracks.clone().map(|t| t.keys.len())));
     out.u8s(target_tracks.map(|t| t.weapon));
@@ -747,9 +764,9 @@ pub(crate) async fn content_replay_track_window<R: Runtime>(
 mod tests {
     use super::*;
     use coilbox_track::{
-        held, projectile_at, status_at, status_flag, transform_at, Feature, Info, Projectile,
-        ProjectileKey, Settings, StatusKey, TargetKey, TargetTrack, Team, Track, TransformKey,
-        Unit, UnitParam,
+        held, projectile_at, sight_flag, status_at, status_flag, transform_at, Feature, Info,
+        Projectile, ProjectileKey, Settings, Sight, StatusKey, TargetKey, TargetTrack, Team, Track,
+        TransformKey, Unit, UnitParam,
     };
     use std::cell::RefCell;
     use std::io::{Cursor, SeekFrom};
@@ -881,6 +898,15 @@ mod tests {
             key.params = params.iter().map(|&(i, v)| UnitParam::new(i, v)).collect();
             key
         };
+        // Which ally teams see a unit, as ally team and flags.
+        let seen = |mut key: StatusKey, by: &[(u8, u8)]| {
+            key.sight = by
+                .iter()
+                .map(|&(ally_team, flags)| Sight { ally_team, flags })
+                .collect();
+            key
+        };
+        let both = sight_flag::LOS | sight_flag::RADAR;
         let cloaked = status_flag::ON | status_flag::CLOAKED;
         let target = |frame, kind, reference, build_power, at: [f64; 2]| TargetKey {
             frame,
@@ -922,27 +948,40 @@ mod tests {
                     transform(150, 410.0, 90.0, [0.0, 0.7, 0.0, 0.71]),
                 ],
                 vec![
-                    state(status(0, 1.0, 0.0), status_flag::ON, 1.0, 0, &[(0, 3.0)]),
-                    state(
-                        status(40, 0.9, 1.0),
-                        status_flag::ON,
-                        0.5,
-                        2,
-                        &[(0, 3.0), (1, 0.25)],
+                    seen(
+                        state(status(0, 1.0, 0.0), status_flag::ON, 1.0, 0, &[(0, 3.0)]),
+                        &[(0, both)],
                     ),
-                    state(
-                        status(75, 0.8, 1.0),
-                        cloaked,
-                        0.75,
-                        2,
-                        &[(0, 3.0), (1, 0.25)],
+                    seen(
+                        state(
+                            status(40, 0.9, 1.0),
+                            status_flag::ON,
+                            0.5,
+                            2,
+                            &[(0, 3.0), (1, 0.25)],
+                        ),
+                        &[(0, both)],
                     ),
-                    state(
-                        status(130, 0.25, 1.0),
-                        status_flag::ON,
-                        0.0,
-                        1,
-                        &[(0, 3.0), (1, 0.5)],
+                    seen(
+                        state(
+                            status(75, 0.8, 1.0),
+                            cloaked,
+                            0.75,
+                            2,
+                            &[(0, 3.0), (1, 0.25)],
+                        ),
+                        &[(0, both)],
+                    ),
+                    // Ally team 1 sees it from frame 130.
+                    seen(
+                        state(
+                            status(130, 0.25, 1.0),
+                            status_flag::ON,
+                            0.0,
+                            1,
+                            &[(0, 3.0), (1, 0.5)],
+                        ),
+                        &[(0, both), (1, both)],
                     ),
                 ],
             ),
@@ -959,7 +998,12 @@ mod tests {
                     transform(70, 3100.0, 2050.0, [0.1, 0.99, 0.0, -0.05]),
                     transform(89, 3300.0, 2200.0, [0.1, 0.99, 0.0, -0.05]),
                 ],
-                vec![status(30, 0.5, 0.5), status(89, 0.0, 1.0)],
+                // Ally team 0 has it on radar and out of sight, then in sight
+                // as it dies.
+                vec![
+                    seen(status(30, 0.5, 0.5), &[(0, sight_flag::RADAR), (1, both)]),
+                    seen(status(89, 0.0, 1.0), &[(0, both), (1, both)]),
+                ],
             ),
             // Appears in window 1 and carries on into window 2.
             unit(
@@ -972,7 +1016,8 @@ mod tests {
                     transform(100, 50.0, 50.0, [0.0, 0.0, 0.0, 1.0]),
                     transform(149, 60.0, 5000.0, [0.0, 0.1, 0.0, 0.99]),
                 ],
-                vec![status(100, 1.0, 1.0)],
+                // Ally team 0 never sees it.
+                vec![seen(status(100, 1.0, 1.0), &[(1, both)])],
             ),
         ];
         // Unit 0 shoots unit 1 until it dies, then the ground, and builds
@@ -1116,6 +1161,9 @@ mod tests {
         target_z: Vec<f32>,
         kind: Vec<u8>,
         build_power: Vec<u8>,
+        sight_start: Vec<u32>,
+        sight_ally: Vec<u8>,
+        sight_flags: Vec<u8>,
     }
 
     fn decode(payload: &[u8]) -> Decoded {
@@ -1141,9 +1189,9 @@ mod tests {
                 .collect()
         };
         let u8s = |v: Vec<Vec<u8>>| -> Vec<u8> { v.iter().map(|c| c[0]).collect() };
-        let head = u32s(take(12, 4));
+        let head = u32s(take(13, 4));
         assert_eq!(head[0], LAYOUT_VERSION);
-        let [u, t, s, p, k, w, g, r] = [4, 5, 6, 7, 8, 9, 10, 11].map(|i| head[i] as usize);
+        let [u, t, s, p, k, w, g, r, v] = [4, 5, 6, 7, 8, 9, 10, 11, 12].map(|i| head[i] as usize);
         let mut d = Decoded {
             serial: u32s(take(u, 4)),
             ..Decoded::default()
@@ -1168,6 +1216,9 @@ mod tests {
         d.flags = u8s(take(s, 1));
         d.param_value = f32s(take(r, 4));
         d.param_index = u8s(take(r, 1));
+        d.sight_start = u32s(take(s + 1, 4));
+        d.sight_ally = u8s(take(v, 1));
+        d.sight_flags = u8s(take(v, 1));
         d.key_start = u32s(take(w + 1, 4));
         d.weapon = u8s(take(w, 1));
         d.target_frame = u32s(take(g, 4));
@@ -1266,6 +1317,27 @@ mod tests {
         assert_eq!(*d.param_start.last().unwrap() as usize, d.param_value.len());
     }
 
+    /// Issue #5748: each status key carries every ally team that sees the unit,
+    /// so the map can hide what one side could not see.
+    #[test]
+    fn a_status_key_sends_the_ally_teams_that_see_its_unit() {
+        let (payload, ..) = read_window(Cursor::new(bytes()), ID, 0).unwrap();
+        let d = decode(&payload);
+        let sight = |serial: u32, frame: u32| {
+            let unit = d.serial.iter().position(|&s| s == serial).unwrap();
+            let key = (d.status_start[unit] as usize..d.status_start[unit + 1] as usize)
+                .find(|&k| d.status_frame[k] == frame)
+                .unwrap();
+            (d.sight_start[key] as usize..d.sight_start[key + 1] as usize)
+                .map(|i| (d.sight_ally[i], d.sight_flags[i]))
+                .collect::<Vec<_>>()
+        };
+        let both = sight_flag::LOS | sight_flag::RADAR;
+        assert_eq!(sight(0, 0), [(0, both)]);
+        assert_eq!(sight(1, 30), [(0, sight_flag::RADAR), (1, both)]);
+        assert_eq!(*d.sight_start.last().unwrap() as usize, d.sight_ally.len());
+    }
+
     #[test]
     fn a_target_names_a_unit_by_its_index_in_what_is_sent() {
         let (payload, ..) = read_window(Cursor::new(bytes()), ID, 1).unwrap();
@@ -1322,6 +1394,7 @@ mod tests {
                 key.shield = 0;
                 key.stockpile = 0;
                 key.params.clear();
+                key.sight.clear();
             }
         }
         old.to_bytes().unwrap()
@@ -1346,6 +1419,7 @@ mod tests {
             assert!(d.shield.iter().all(|&s| s == 0), "window {k}");
             assert!(d.stockpile.iter().all(|&s| s == 0), "window {k}");
             assert!(d.param_value.is_empty(), "window {k}");
+            assert!(d.sight_ally.is_empty(), "window {k}");
         }
         assert!(matches!(
             open_checked(Cursor::new(file), ID),
@@ -1419,16 +1493,16 @@ mod tests {
         let (units, transforms, statuses) = (p.word(4) as usize, p.word(5), p.word(6));
         // Units 0, 1 and 2 all exist somewhere in window 1.
         assert_eq!(units, 3);
-        let serial = p.u32s(12, units);
-        let first = p.u32s(12 + units, units);
-        let last = p.u32s(12 + 2 * units, units);
+        let serial = p.u32s(13, units);
+        let first = p.u32s(13 + units, units);
+        let last = p.u32s(13 + 2 * units, units);
         // Window 1 holds frames 60 to 120. The unit that existed before it
         // starts at its first frame, and one that appears later at its own.
         assert_eq!(serial, [0, 1, 2]);
         assert_eq!(first, [60, 60, 100]);
         assert_eq!(last, [120, 89, 120]);
-        let t_start = p.u32s(12 + 3 * units, units + 1);
-        let s_start = p.u32s(12 + 4 * units + 1, units + 1);
+        let t_start = p.u32s(13 + 3 * units, units + 1);
+        let s_start = p.u32s(13 + 4 * units + 1, units + 1);
         assert_eq!(t_start[0], 0);
         assert_eq!(*t_start.last().unwrap(), transforms);
         assert_eq!(s_start[0], 0);
@@ -1693,6 +1767,7 @@ mod tests {
                         "health": s.health, "build": s.build,
                         "shield": s.shield, "flags": s.flags,
                         "stockpile": s.stockpile, "params": params,
+                        "sight": s.sight.iter().map(|v| json!([v.ally_team, v.flags])).collect::<Vec<_>>(),
                     }));
                     // A target names a unit by its index in the window. The
                     // fixture names it by serial, which does not depend on

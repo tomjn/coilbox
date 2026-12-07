@@ -3,7 +3,7 @@
  * fixture the Rust reader wrote.
  */
 import { describe, expect, it } from "vitest";
-import { collectScene, createMapScene, unitAt } from "./scene";
+import { collectScene, createMapScene, isRadarOnly, unitAt } from "./scene";
 import { fixtureAlive, fixtureHeader, testTrack } from "./testTrack";
 
 async function sceneAt(frame: number) {
@@ -15,6 +15,55 @@ async function sceneAt(frame: number) {
 }
 
 describe("collectScene", () => {
+  describe("viewed as one side (#5748)", () => {
+    // Team 0 is ally team 0 and team 1 ally team 1. Ally team 0 never sees
+    // unit 2, and has unit 1 on radar only from frame 30 to 88.
+    async function seen(frame: number, viewAs: number | null) {
+      const track = testTrack();
+      await track.seek(frame);
+      const scene = createMapScene();
+      expect(
+        collectScene(track.handle, frame, scene, false, false, viewAs),
+      ).toBe(true);
+      return Array.from({ length: scene.units }, (_, i) => [
+        scene.unitSerial[i],
+        isRadarOnly(scene, i),
+      ]);
+    }
+
+    it("leaves out a unit the side could not see, and draws it for everyone", async () => {
+      expect(await seen(100, 0)).toEqual([[0, false]]);
+      expect(await seen(100, null)).toEqual([
+        [0, false],
+        [2, false],
+      ]);
+    });
+
+    it("keeps a unit the side had on radar as a radar dot, with its state cleared", async () => {
+      const track = testTrack();
+      await track.seek(45);
+      const scene = createMapScene();
+      collectScene(track.handle, 45, scene, false, false, 0);
+      expect(await seen(45, 0)).toEqual([
+        [0, false],
+        [1, true],
+      ]);
+      expect([scene.unitHealth[1], scene.unitBuild[1]]).toEqual([1, 1]);
+    });
+
+    it("always shows the side its own units", async () => {
+      expect(await seen(45, 1)).toEqual([[1, false]]);
+    });
+
+    it("does not find a radar dot under the pointer", async () => {
+      const track = testTrack();
+      await track.seek(45);
+      const scene = createMapScene();
+      collectScene(track.handle, 45, scene, false, false, 0);
+      expect(unitAt(scene, scene.unitX[1], scene.unitZ[1], 1, 0)).toBe(-1);
+    });
+  });
+
   it("has as many units as the track has alive, at every frame the Rust reader counted", async () => {
     expect(fixtureAlive.length).toBeGreaterThanOrEqual(3);
     for (const { frame, units, projectiles } of fixtureAlive) {
