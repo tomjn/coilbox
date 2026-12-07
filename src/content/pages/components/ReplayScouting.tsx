@@ -53,17 +53,32 @@ export function scoutedBySide(
  * file's scouting part.
  */
 export function ReplayScouting({ info }: { info: DemoInfo }) {
-  const { t } = useLingui();
   const statsOn = !isProfileHidden("analytics.matchStats");
   const file = useMatchStatsFile(statsOn ? (info.gameId ?? null) : null);
-  const { playback } = useMatchClock();
   const stats = file.stats;
   const sides = useMemo(() => (stats ? scoutedBySide(stats) : null), [stats]);
+  if (!statsOn || !stats || !sides || sides.length === 0) return null;
+  return <ScoutingCards info={info} stats={stats} sides={sides} />;
+}
+
+/** The block itself, which reads the unit list and pictures only when there is
+ *  something to show. */
+function ScoutingCards({
+  info,
+  stats,
+  sides,
+}: {
+  info: DemoInfo;
+  stats: MatchStats;
+  sides: NonNullable<ReturnType<typeof scoutedBySide>>;
+}) {
+  const { t } = useLingui();
+  const { playback } = useMatchClock();
   const roster = useMemo(() => buildRoster(info), [info]);
 
   // The file names each type by its definition key, the analysis game's, so
   // the full names and pictures come from that game's list.
-  const units = useReplayUnits(info, (sides?.length ?? 0) > 0, "events");
+  const units = useReplayUnits(info, true, "events");
   const byKey = useMemo(() => {
     const out = new Map<string, UnitDatasetEntry>();
     for (const u of units.units ?? []) out.set(u.name.toLowerCase(), u);
@@ -71,7 +86,7 @@ export function ReplayScouting({ info }: { info: DemoInfo }) {
   }, [units.units]);
   const keys = useMemo(
     () =>
-      (stats?.unitTypes?.name ?? []).map(
+      (stats.unitTypes?.name ?? []).map(
         (n) => byKey.get(n.toLowerCase())?.name ?? n,
       ),
     [stats, byKey],
@@ -85,7 +100,6 @@ export function ReplayScouting({ info }: { info: DemoInfo }) {
   const noPictures =
     units.source !== null && units.picturesArchive === undefined;
 
-  if (!statsOn || !stats || !sides || sides.length === 0) return null;
   const at = (frame: number) =>
     formatDuration(
       Math.max(0, frame - stats.firstFrame) / stats.framesPerSecond,
