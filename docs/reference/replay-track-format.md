@@ -97,6 +97,7 @@ The recorder version is separate. It changes when the recorder would produce dif
 | 8 | The [features chunk](#features-chunk) holds the metal each feature had when the recorder first saw it, column 141 (issue #5633). The format version is still 1, because a column was added. A track from recorder version 7 has no metal for any feature, so it is stale |
 | 9 | Bit 4 of a [unit type](#unit-types)'s flags, column 188, says it can fly (issue #5677). The format version is still 1, because a bit was added and the others keep their meaning. A track from recorder version 8 has the bit clear for every unit type, aircraft included, so it is stale |
 | 10 | [Status keys](#unit-rules-parameters) hold the unit rules parameters a game's adapter names, columns 49 to 51, and the info chunk names them, columns 219 and 220 (issue #5628). The format version is still 1, because columns were added. A track from recorder version 9 has no unit rules parameters, so it is stale |
+| 11 | Every analysis run records [sight](#sight), columns 52 to 54 (issue #5746). The format version is still 1, because the columns are the ones a track could already carry. A track from recorder version 10 was recorded without sight, so it is stale |
 
 ## Window index
 
@@ -372,7 +373,7 @@ A number is the engine's own 32 bit float, so the track has exactly what the gam
 
 #### Sight
 
-A track can hold which ally teams had each unit in line of sight and which had it on radar (issue #5631). It is present only when the analysis run asked the recorder for it, and no run in the app does yet. A track recorded without it has none of the three columns below, and is byte for byte what it was before the columns existed. The recorder version stays 10 either way.
+A track holds which ally teams had each unit in line of sight and which had it on radar (issue #5631). The sight columns are always present from recorder version 11, because every analysis run records sight from then on (issue #5746). A track from an earlier recorder version has none of the three columns, and a reader that needs them treats it as stale.
 
 A status key holds every ally team that had the unit in line of sight or on radar at its frame, with two bits for each:
 

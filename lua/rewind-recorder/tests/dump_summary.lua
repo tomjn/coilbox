@@ -168,7 +168,7 @@ end
 line("team parameters asked for", header and table.concat(header.teamParams or {}, " ") or "")
 line("game parameters asked for", header and table.concat(header.gameParams or {}, " ") or "")
 line("unit parameters asked for", header and table.concat(header.unitParams or {}, " ") or "")
-line("sight asked for", tostring(header and header.sight == true or false))
+line("sight recorded", tostring(header and header.sight == true or false))
 line("build queue items", queueItems)
 local teams = {}
 for team in pairs(createdByTeam) do

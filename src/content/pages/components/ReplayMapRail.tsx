@@ -102,6 +102,9 @@ export function ReplayMapLayout({
  * it is as tall as the map may be. Above the rail, where the page scrolls, it
  * is no taller than the map needs at the card's width, so no band of empty
  * ground pushes the rail down. The map is drawn whole and centred in it.
+ *
+ * The box isolates its own stacking, so the zoom buttons and the marks inside
+ * it go under the timeline dock with the rest of the map (#5743).
  */
 export function flatMapBox(shape: { width: number; height: number }): {
   style: CSSProperties;
@@ -112,7 +115,7 @@ export function flatMapBox(shape: { width: number; height: number }): {
       "--map-fill": MAP_VIEW_HEIGHT,
       "--map-fit": `min(var(--map-fill), 100cqw * ${shape.height} / ${shape.width})`,
     } as CSSProperties,
-    className: "h-(--map-fit) @xl:h-(--map-fill)",
+    className: "isolate h-(--map-fit) @xl:h-(--map-fill)",
   };
 }
 

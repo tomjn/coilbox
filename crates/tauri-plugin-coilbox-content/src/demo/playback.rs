@@ -1987,7 +1987,6 @@ end
                 scratch_root: dir.path().join("scratch"),
                 timeout: run_timeout(raw.game_time),
                 record: Some(dump.clone()),
-                record_sight: false,
             },
             &RunControl::default(),
             &|_| {},
