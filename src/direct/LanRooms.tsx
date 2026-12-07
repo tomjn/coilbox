@@ -4,7 +4,7 @@ import { ChevronRight, Lock, Users } from "lucide-react";
 import { useState } from "react";
 import { nextDrawerKey } from "@/general/drawerKey";
 import { THUMB_MINIMAP_MIP, useUnitsyncMinimap } from "../content/config";
-import { MapThumb } from "../content/pages/components/MapThumb";
+import { HubMapThumb } from "../content/pages/components/HubMapThumb";
 import type { DirectLanRoom } from "./bindings";
 import {
   type JoinRoomArgs,
@@ -175,7 +175,8 @@ function LanRoomRow({
   return (
     <li className="flex items-center gap-4 rounded-md border border-border p-3">
       <div className="w-14 shrink-0 overflow-hidden rounded-md border border-border">
-        <MapThumb
+        <HubMapThumb
+          mapName={room.map}
           url={url ?? undefined}
           loading={loading}
           alt={t`Minimap of ${mapName}`}

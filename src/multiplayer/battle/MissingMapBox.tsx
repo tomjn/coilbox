@@ -9,6 +9,10 @@ import {
   StartingBar,
 } from "@/downloads/pages/components/ProgressBar";
 import { useQueuedDownload } from "@/downloads/useQueuedDownload";
+import {
+  NOT_INSTALLED_PICTURE_CLASS,
+  NotInstalledStripes,
+} from "@/hub/assets/NotInstalledStripes";
 import type { MapPicture } from "@/hub/assets/picture";
 import { useMapPictureRung } from "@/hub/assets/useMapPicture";
 import { AUTO_DOWNLOAD_ON_JOIN_KEY, useAutoDownload } from "./autoDownload";
@@ -115,9 +119,10 @@ export function MissingMapBox({
           // leaving a broken image behind the controls. The last rung is the
           // drawing, which has no URL, so this terminates.
           onError={onError}
-          className="pointer-events-none absolute inset-0 size-full object-cover"
+          className={`pointer-events-none absolute inset-0 size-full object-cover ${NOT_INSTALLED_PICTURE_CLASS}`}
         />
       )}
+      {previewUrl && <NotInstalledStripes large />}
       <div
         className={
           previewUrl
