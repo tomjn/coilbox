@@ -9,7 +9,8 @@
 -- whose charge it lowers to half, and an air scout, whose stockpile it gives
 -- one shot (issue #5676). It sets a made-up unit rules parameter on the shield
 -- generator and changes it twice, which the fixture game's own adapter names
--- (issue #5628). Every
+-- (issue #5628). Team 0 has a radar post whose radar reaches the shield
+-- generator, which stands out of team 0's sight (issue #5753). Every
 -- number the script asserts about the first unit comes from the engine's own
 -- report in this file, and none from the track under test.
 --
@@ -35,12 +36,25 @@ local VICTIM_TEAM = 1
 local VICTIM_OFFSET = 160
 -- A unit with a shield and a unit whose weapon stockpiles. They are the other
 -- team's, because the check of the moving unit's position takes the first of
--- team 0's units in the track.
+-- team 0's units in the track. Team 0's radar post is made after the moving
+-- unit, so it is not the first.
 local SHIELD_UNIT = "smallshieldgenerator"
 local STOCKPILE_UNIT = "airscoutxl"
 -- How far west of the centre they stand, in elmos, clear of the moving unit's
--- path east and outside the shield's 250 elmo radius from it.
+-- path east and outside the shield's 250 elmo radius from it. The shield
+-- generator stands further west, beyond the moving unit's 800 elmo sight.
 local WEST = 320
+local SHIELD_WEST = 1000
+-- Team 0's radar post. No Splinter Faction unit has radar, so the fixture gives
+-- one to a unit of a type already in the match. A shield generator switches
+-- itself on when built, which the engine needs before a unit's radar works.
+-- It stands north of the other team's units and has no sight of its own.
+local RADAR_UNIT = "smallshieldgenerator"
+local RADAR_NORTH = 320
+local RADAR_RADIUS = 2000
+-- The frames at which the fixture reports team 0's sight of the shield
+-- generator. The recorder samples both.
+local RADAR_REPORT_FRAMES = { [90] = true, [330] = true }
 -- Frames. The order is given long after every start gadget has finished, and
 -- the unit has stopped moving well before the match ends.
 local CREATE_FRAME = 10
@@ -66,7 +80,7 @@ local REPORT_EVERY = 30
 local DISTANCE = 320
 
 if gadgetHandler:IsSyncedCode() then
-	local unitID, victimID, shieldID, stockpileID
+	local unitID, victimID, shieldID, stockpileID, radarID
 	local start = {}
 
 	function gadget:GameFrame(frame)
@@ -83,7 +97,12 @@ if gadgetHandler:IsSyncedCode() then
 			Spring.GiveOrderToUnit(unitID, CMD.FIRE_STATE, { 0 }, 0)
 			Spring.GiveOrderToUnit(victimID, CMD.FIRE_STATE, { 0 }, 0)
 			Spring.Echo(string.format("FIXTURE created %s as %s and %s", UNIT, tostring(unitID), tostring(victimID)))
-			shieldID = Spring.CreateUnit(SHIELD_UNIT, start.x - WEST, start.y, start.z, "east", VICTIM_TEAM)
+			shieldID = Spring.CreateUnit(SHIELD_UNIT, start.x - SHIELD_WEST, start.y, start.z, "east", VICTIM_TEAM)
+			radarID = Spring.CreateUnit(RADAR_UNIT, start.x - WEST, start.y, start.z - RADAR_NORTH, "east", TEAM)
+			if radarID then
+				local radius = Spring.SetUnitSensorRadius(radarID, "radar", RADAR_RADIUS)
+				Spring.Echo(string.format("FIXTURE radar post %s with radius %d", tostring(radarID), radius))
+			end
 			stockpileID = Spring.CreateUnit(STOCKPILE_UNIT, start.x - WEST, start.y, start.z + VICTIM_OFFSET, "east", VICTIM_TEAM)
 			Spring.GiveOrderToUnit(stockpileID, CMD.FIRE_STATE, { 0 }, 0)
 		elseif frame == ORDER_FRAME and unitID then
@@ -141,6 +160,16 @@ if gadgetHandler:IsSyncedCode() then
 			if shots then
 				Spring.Echo(string.format("FIXTURE stockpile %s holds %d at frame %d", tostring(stockpileID), shots, frame))
 			end
+		end
+
+		-- The engine's own report of whether team 0 has the shield generator in
+		-- line of sight and on radar.
+		if RADAR_REPORT_FRAMES[frame] and shieldID then
+			local state = Spring.GetUnitLosState(shieldID, Spring.GetUnitAllyTeam(radarID or unitID)) or {}
+			Spring.Echo(string.format(
+				"FIXTURE sight of %s at frame %d los %s radar %s",
+				tostring(shieldID), frame, tostring(state.los == true), tostring(state.radar == true)
+			))
 		end
 
 		if frame == DESTROY_FRAME and victimID then

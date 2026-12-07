@@ -72,7 +72,7 @@ const KNOWN_MAP_ARCHIVE: &str = "Tumult.sd7";
 const KNOWN_MAP_NAME: &str = "Tumult";
 /// The four units the fixture creates. Splinter Faction spawns no commander in
 /// the first 900 frames, while its players choose a faction.
-const KNOWN_UNITS: usize = 4;
+const KNOWN_UNITS: usize = 5;
 const KNOWN_UNITS_DESTROYED: usize = 1;
 const KNOWN_FEATURES: usize = 30;
 /// The fixture ends the match at frame 360, and the recorder's last frame is
@@ -83,7 +83,7 @@ const KNOWN_LAST_FRAME: u32 = 360;
 const KNOWN_TEAM_RESOURCE_ROWS: usize = 15;
 const KNOWN_TEAM_ECONOMY_ROWS: usize = 8;
 /// The samples of the dump that thinning measures against the track.
-const KNOWN_SAMPLES_CHECKED: u64 = 448;
+const KNOWN_SAMPLES_CHECKED: u64 = 565;
 /// The frames at which the track is compared with the engine's own report of
 /// where the fixture's moving unit was: at its start, on the move, nearly
 /// there and stopped.
@@ -121,6 +121,10 @@ const KNOWN_WRECKS_WITH_METAL: usize = 1;
 /// The made-up unit rules parameter the fixture game's own adapter names, and
 /// each value the fixture sets it to on the shield generator (issue #5628).
 /// The recorder writes one row each time it changes.
+/// The unit the fixture keeps on team 0's radar and out of its sight, and how
+/// many times it reports the engine's sight of it (issue #5753).
+const KNOWN_RADAR_TARGET: &str = "smallshieldgenerator";
+const KNOWN_RADAR_REPORTS: usize = 2;
 const KNOWN_UNIT_PARAM: &str = "coilboxFixtureHeat";
 const KNOWN_UNIT_PARAM_VALUES: [f32; 3] = [1.0, 2.5, 0.0];
 
@@ -219,6 +223,11 @@ fn the_rewind_recorder_records_its_fixture_match() {
             1,
         ),
         claim(
+            "the fixture gave a unit radar",
+            played.said("FIXTURE radar post "),
+            1,
+        ),
+        claim(
             "the fixture set its unit parameter",
             played.said("FIXTURE param "),
             KNOWN_UNIT_PARAM_VALUES.len(),
@@ -305,8 +314,8 @@ fn the_rewind_recorder_records_its_fixture_match() {
         (
             "the track is the one recorded with sight",
             Box::new(|| {
-                // Recorded with this test for issue #5746, when the recorder
-                // started recording sight on every run. A change that means to change the track records it again
+                // Recorded with this test for issue #5753, when the fixture
+                // gained a radar post. A change that means to change the track records it again
                 // with COILBOX_REWIND_KEEP_TRACK.
                 let before = std::fs::read(headless.join("fixture_match.cbtrack")).unwrap();
                 let now = std::fs::read(&track).unwrap();
@@ -319,6 +328,10 @@ fn the_rewind_recorder_records_its_fixture_match() {
         (
             "checking sight against the units' positions",
             Box::new(|| sight_is_recorded(&track)),
+        ),
+        (
+            "checking radar apart from line of sight",
+            Box::new(|| radar_is_recorded(&track, &played.log)),
         ),
         (
             "reading the track back",
@@ -606,6 +619,11 @@ fn the_rewind_recorder_records_its_fixture_match() {
                         true,
                     ),
                     claim(
+                        &format!("when side 0 first saw {KNOWN_RADAR_TARGET} and had it on radar"),
+                        scouted(&from_track),
+                        "seen None, radar Some".to_string(),
+                    ),
+                    claim(
                         "the whole stats file from the track is the log's",
                         from_track == from_log,
                         true,
@@ -644,9 +662,9 @@ const CLEARLY_OUT: f64 = 64.0;
 ///
 /// A unit is out of an enemy's sight when it is further than every enemy's
 /// sight radius, or when it is cloaked, which the engine checks before any
-/// radius (`CLosHandler::InLos` in `rts/Sim/Misc/LosHandler.cpp`). Every
-/// fixture unit is within the 800 elmo sight radius Splinter Faction gives
-/// `fedak`, so the second unit's cloak is what puts it out of sight. An
+/// radius (`CLosHandler::InLos` in `rts/Sim/Misc/LosHandler.cpp`). The
+/// shield generator stands beyond the 800 elmo sight radius Splinter Faction
+/// gives `fedak`, and the second unit's cloak puts it out of sight. An
 /// aircraft is seen by a sight radius of its own, and is not checked. Nor is
 /// a carried unit, which the engine said ally team 0 did not see at frame 285
 /// while its own carrier stood beside it. Why was not looked into.
@@ -745,6 +763,98 @@ fn sight_is_recorded(track: &Path) {
         ),
         claim("each time, the track has it unseen", unseen, clearly_out),
     ]);
+}
+
+/// Checks the radar the recorder wrote against the engine's own report
+/// (issue #5753). The fixture's shield generator stands beyond the sight of
+/// every team 0 unit and inside its radar post's radar, and the fixture says
+/// at two frames what `Spring.GetUnitLosState` gives for it. The track must
+/// have it on team 0's radar and out of its sight at both.
+fn radar_is_recorded(track: &Path, log: &str) {
+    let mut reader =
+        TrackReader::open(std::io::BufReader::new(std::fs::File::open(track).unwrap())).unwrap();
+    let info = reader.info().unwrap();
+    let ally = |team: u8| {
+        info.teams
+            .iter()
+            .find(|t| t.id == team)
+            .map(|t| t.ally_team)
+    };
+    let side = ally(0).expect("team 0 in the track");
+    let target = info
+        .unit_defs
+        .iter()
+        .position(|n| n == KNOWN_RADAR_TARGET)
+        .and_then(|i| u16::try_from(i).ok());
+    // `FIXTURE sight of <id> at frame <frame> los <bool> radar <bool>`
+    let reports: Vec<(u32, bool, bool)> = log
+        .lines()
+        .filter_map(|l| {
+            let words: Vec<&str> = l
+                .split_once("FIXTURE sight of ")?
+                .1
+                .split_whitespace()
+                .collect();
+            match words.as_slice() {
+                [_, "at", "frame", frame, "los", los, "radar", radar] => {
+                    Some((frame.parse().ok()?, *los == "true", *radar == "true"))
+                }
+                _ => None,
+            }
+        })
+        .collect();
+    let mut wrong = 0;
+    for &(frame, los, radar) in &reports {
+        let flags = reader
+            .sample(frame)
+            .unwrap()
+            .units
+            .iter()
+            .find(|u| Some(u.unit_def) == target && u.team == 1)
+            .map(|u| {
+                u.sight
+                    .iter()
+                    .find(|s| s.ally_team == side)
+                    .map_or(0, |s| s.flags)
+            });
+        eprintln!(
+            "  frame {frame}: the engine said los {los} radar {radar}, the track has bits {flags:?}"
+        );
+        wrong += usize::from(los || !radar || flags != Some(sight_flag::RADAR));
+    }
+    claims(&[
+        claim(
+            "the fixture's reports of its sight",
+            reports.len(),
+            KNOWN_RADAR_REPORTS,
+        ),
+        claim(
+            "reports where the engine and the track do not both have it on radar and out of sight",
+            wrong,
+            0,
+        ),
+    ]);
+}
+
+/// When side 0 first had the radar target in sight and on radar, from the
+/// scouting part of a stats file. Side 0 is the ally team of team 0.
+fn scouted(stats: &coilbox_match_stats::MatchStats) -> String {
+    let (Some(scouting), Some(names)) = (&stats.scouting, &stats.unit_types) else {
+        return "no scouting".into();
+    };
+    let types = &scouting.types;
+    (0..types.side.len())
+        .find(|&i| {
+            types.side[i] == 0 && names.name[types.unit_type[i] as usize] == KNOWN_RADAR_TARGET
+        })
+        .map_or("no row".into(), |i| {
+            let some = |f: Option<i32>| if f.is_some() { "Some" } else { "None" };
+            format!(
+                "seen {}, radar {}",
+                some(types.seen[i]),
+                some(types.radar[i])
+            )
+        })
 }
 
 /// The lines `dump_summary.lua` prints for a dump, by name.

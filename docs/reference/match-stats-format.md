@@ -217,7 +217,7 @@ When each side first saw what its enemies had (issue #5747). A side is an ally t
 | `side` | integer | The ally team that saw it |
 | `type` | integer | A row of [unit types](#unit-types) |
 | `seen` | integer or `null` | The first frame the side had a unit of the type in line of sight while a team of another side held it |
-| `radar` | integer or `null` | The first frame the side had one on radar |
+| `radar` | integer or `null` | The first frame the side had one on radar. The engine puts a unit on radar whenever it is in line of sight, so this is never later than `seen`. It is earlier only when a radar found the unit before anything saw it |
 
 `teams` has one row for each side and each team of another side, in order of side and then team.
 
