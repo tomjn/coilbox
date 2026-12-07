@@ -185,7 +185,10 @@ fn each_side_s_shares_add_up_to_a_whole_at_every_sample() {
         at(a.energy_income.as_ref().unwrap(), FIGHT),
         vec![5000, 5000]
     );
-    assert_eq!(stats.missing, vec!["battles.wreckMetal", "matchups.damage"]);
+    assert_eq!(
+        stats.missing,
+        vec!["battles.wreckMetal", "matchups.damage", "scouting"]
+    );
 }
 
 #[test]
@@ -205,7 +208,8 @@ fn a_track_with_no_team_numbers_names_the_income_missing() {
             "economy.stallFrames",
             "economy.excess",
             "economy.excessFrames",
-            "matchups.damage"
+            "matchups.damage",
+            "scouting"
         ]
     );
     assert_eq!(stats.key_moments.as_ref().unwrap().frame[0], FIGHT);

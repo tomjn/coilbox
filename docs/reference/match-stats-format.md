@@ -2,7 +2,7 @@
 
 A match stats file holds figures worked out once from an analysed replay, so a reader can draw them without the event log or the track. It says what each team owned at every moment of the match and what that was worth. Coilbox, the replay runner and the hub read the same file.
 
-This page is the contract with the hub. It describes version 8. The Rust crate `crates/coilbox-match-stats` (issue #5632) writes it, from the event log and the [track](replay-track-format.md) of one analysis. The design it follows is `docs/superpowers/specs/2026-12-05-replay-unit-state-and-match-stats-design.md`.
+This page is the contract with the hub. It describes version 9. The Rust crate `crates/coilbox-match-stats` (issue #5632) writes it, from the event log and the [track](replay-track-format.md) of one analysis. The design it follows is `docs/superpowers/specs/2026-12-05-replay-unit-state-and-match-stats-design.md`.
 
 ## The file
 
@@ -14,11 +14,11 @@ Frames are simulation frames, counted from the start of the match. `framesPerSec
 
 ## Versions
 
-`statsVersion` is 8 in this version. It goes up when a part is added to the file or a part changes what it means. A file with an older `statsVersion` than the reader's is out of date, and the app and the runner make it again from the same log and track with no engine run.
+`statsVersion` is 9 in this version. It goes up when a part is added to the file or a part changes what it means. A file with an older `statsVersion` than the reader's is out of date, and the app and the runner make it again from the same log and track with no engine run.
 
-Version 1 has [unit types](#unit-types), [composition](#composition) and [value](#value). Version 2 adds [kills](#kills) and [team unit types](#team-unit-types), and changes nothing in the version 1 parts. Version 3 adds the `mobile` column to [unit types](#unit-types), and changes no other column. Version 4 adds [battles](#battles) and the `battleRules` header key, and changes nothing in the earlier parts. Version 5 adds [advantage](#advantage), [key moments](#key-moments) and the `advantageRules` header key, and changes nothing in the earlier parts. Version 6 adds [economy](#economy) and the `economyRules` header key, and changes nothing in the earlier parts. Version 7 adds [matchups](#matchups). It also makes economy's `excess` the sum of its stretches' `amount`, which moves a team's total by at most 1 from a version 6 file of the same match, and changes nothing else in the earlier parts. Version 8 adds [awards](#awards), and changes nothing in the earlier parts.
+Version 1 has [unit types](#unit-types), [composition](#composition) and [value](#value). Version 2 adds [kills](#kills) and [team unit types](#team-unit-types), and changes nothing in the version 1 parts. Version 3 adds the `mobile` column to [unit types](#unit-types), and changes no other column. Version 4 adds [battles](#battles) and the `battleRules` header key, and changes nothing in the earlier parts. Version 5 adds [advantage](#advantage), [key moments](#key-moments) and the `advantageRules` header key, and changes nothing in the earlier parts. Version 6 adds [economy](#economy) and the `economyRules` header key, and changes nothing in the earlier parts. Version 7 adds [matchups](#matchups). It also makes economy's `excess` the sum of its stretches' `amount`, which moves a team's total by at most 1 from a version 6 file of the same match, and changes nothing else in the earlier parts. Version 8 adds [awards](#awards), and changes nothing in the earlier parts. Version 9 adds [scouting](#scouting), and changes nothing in the earlier parts.
 
-The file is made in parts. A later version adds first sight, raising `statsVersion`. A part the writer could not make is left out of the file and named in `missing`. A column the writer could not fill is named there as the part's key, a dot and the column's key, such as `battles.wreckMetal`, and the part is still in the file.
+The file is made in parts. A part the writer could not make is left out of the file and named in `missing`. A column the writer could not fill is named there as the part's key, a dot and the column's key, such as `battles.wreckMetal`, and the part is still in the file.
 
 ## In the app
 
@@ -32,7 +32,7 @@ The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings
 
 | Key | Type | What it is |
 |---|---|---|
-| `statsVersion` | integer | The format version, 8 |
+| `statsVersion` | integer | The format version, 9 |
 | `gameId` | string | The replay's game id, 32 lowercase hex digits, from the track's header |
 | `loggerVersion` | integer | The version of the logger that wrote the event log, as stamped on the stored analysis |
 | `recorderVersion` | integer | The version of the recorder that wrote the track, from the track's header |
@@ -54,6 +54,7 @@ The frontend asks for it with `contentReplayMatchStats` in `src/content/bindings
 | `economy` | object | [Economy](#economy). Absent in a file before version 6 |
 | `matchups` | object | [Matchups](#matchups). Absent in a file before version 7 |
 | `awards` | object | [Awards](#awards). Absent when named in `missing`, and in a file before version 8 |
+| `scouting` | object | [Scouting](#scouting). Absent when named in `missing`, and in a file before version 9 |
 
 ## Unit types
 
@@ -204,6 +205,36 @@ A score of 0 wins nothing. A unit counts as a kill for the team the log's `unit_
 The time without a kill runs from `firstFrame`, or from the team's last kill, to `lastFrame`. A team stops waiting on the frame it has no units left, so the first team knocked out of a match does not win it by sitting out the rest. A kill made after that, by a shot already in the air, ends no wait. A team that never had a unit has no score. Seconds are frames divided by `framesPerSecond`.
 
 The part needs the track's teams, which say which side each team is on, and the costs and classes of the unit definitions, which a file made from the track alone takes from the track's unit types. The engine's totals come from the log's `game_over` line. A track that lists no teams leaves the part out and names `awards` in `missing`.
+
+## Scouting
+
+When each side first saw what its enemies had (issue #5747). A side is an ally team, and Gaia is no side. The part has two tables, `types` and `teams`. A frame in either is `null` where the side never saw the thing.
+
+`types` has one row for each side and each unit type that a team of another side had a [composition](#composition) row for, in order of side and then type. A type no enemy unit of which was ever seen still has a row, with `null` in both frames.
+
+| Column | Type | What it is |
+|---|---|---|
+| `side` | integer | The ally team that saw it |
+| `type` | integer | A row of [unit types](#unit-types) |
+| `seen` | integer or `null` | The first frame the side had a unit of the type in line of sight while a team of another side held it |
+| `radar` | integer or `null` | The first frame the side had one on radar |
+
+`teams` has one row for each side and each team of another side, in order of side and then team.
+
+| Column | Type | What it is |
+|---|---|---|
+| `side` | integer | The ally team that saw it |
+| `team` | integer | The enemy team |
+| `startUnit` | integer or `null` | The first frame the side had the team's start unit in line of sight |
+| `building` | integer or `null` | The first frame the side had any of the team's buildings in line of sight. A unit still being built counts |
+
+The first frame a side saw any enemy building is the least `building` over its rows.
+
+Sight comes from the track's [sight](replay-track-format.md#sight) columns. The recorder samples sight on the frames it samples units, so a frame here can be a little after the engine's own first sight. A unit counts for the team that held it on the frame it was seen.
+
+A start unit is one the log's `unit_created` line marks `startUnit`, or one a `start_unit_replaced` line names as `by`. So a start unit a game upgrades by replacing it is still the start unit. A building is a unit whose type has `mobile` false in [unit types](#unit-types).
+
+A track from before recorder version 11 may hold no sight. The part is then left out and `missing` names `scouting`.
 
 ## Battles
 

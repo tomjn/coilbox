@@ -31,6 +31,7 @@ mod battles;
 mod composition;
 mod economy;
 mod kills;
+mod scouting;
 mod value;
 
 pub use advantage::{RULES as ADVANTAGE_RULES, WHOLE as WHOLE_SHARE};
@@ -41,7 +42,7 @@ pub use economy::{kind as economy_kind, RULES as ECONOMY_RULES};
 
 /// The version of the file's format. Raised whenever a part is added or a
 /// part's meaning changes, so a reader can tell a file made before the change.
-pub const STATS_VERSION: u32 = 8;
+pub const STATS_VERSION: u32 = 9;
 
 /// Frames between two samples of [`Value`].
 pub const VALUE_STEP: u32 = 30;
@@ -120,6 +121,49 @@ pub struct MatchStats {
     /// Added in version 8.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub awards: Option<Awards>,
+    /// Added in version 9.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scouting: Option<Scouting>,
+}
+
+/// When each side first saw what its enemies had, from the sight the track
+/// holds. Frames are `None` where the side never saw it.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Scouting {
+    pub types: ScoutingTypes,
+    pub teams: ScoutingTeams,
+}
+
+/// Each side and each unit type a team of another side had, ordered by side
+/// and then type, as columns.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ScoutingTypes {
+    /// The ally team that saw it.
+    pub side: Vec<i32>,
+    /// An index into [`UnitTypes`].
+    #[serde(rename = "type")]
+    pub unit_type: Vec<u32>,
+    /// The first frame the side had an enemy unit of the type in line of
+    /// sight, and the first it had one on radar.
+    pub seen: Vec<Option<i32>>,
+    pub radar: Vec<Option<i32>>,
+}
+
+/// Each side and each team of another side, ordered by side and then team, as
+/// columns.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ScoutingTeams {
+    /// The ally team that saw it.
+    pub side: Vec<i32>,
+    /// The enemy team.
+    pub team: Vec<i32>,
+    /// The first frame the side had the team's start unit in line of sight,
+    /// and the first it had any of the team's buildings there.
+    pub start_unit: Vec<Option<i32>>,
+    pub building: Vec<Option<i32>>,
 }
 
 /// Each place in each award, in the order of [`AWARD_IDS`] and then best
@@ -772,6 +816,10 @@ fn compute_with<R: Read + Seek>(
             f64::from(header.frames_per_second),
         ))
     };
+    let scouting = scouting::scouting(log, track, &sides, &composed.composition, &composed.types)?;
+    if scouting.is_none() {
+        missing.push("scouting".to_string());
+    }
 
     Ok(MatchStats {
         stats_version: STATS_VERSION,
@@ -796,6 +844,7 @@ fn compute_with<R: Read + Seek>(
         economy: Some(economy),
         matchups: Some(matchups),
         awards,
+        scouting,
     })
 }
 
