@@ -43,12 +43,12 @@ import { type UnitDrawing, useUnitDrawing } from "../../unitMapDrawing";
 import { useUnitMapDrawings } from "../../unitMapDrawings";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapRings } from "../../unitMapRings";
-import { useViewAs } from "../../unitMapViewAs";
 import { useUnitMapStates } from "../../unitMapStates";
 import {
   useUnitMapBuilderLines,
   useUnitMapTargetLines,
 } from "../../unitMapTargets";
+import { useViewAs } from "../../unitMapViewAs";
 import { useMapZoom } from "../../useMapZoom";
 import { useMatchClock } from "../../useMatchClock";
 import { usePrimaryPlayer } from "../../usePrimaryPlayer";
@@ -59,7 +59,6 @@ import { useSpawnedStarts } from "../../useSpawnedStarts";
 import { useUnitMapIcons } from "../../useUnitMapIcons";
 import { useUnitMapStyles } from "../../useUnitMapStyles";
 import { RailSwitch } from "./RailSwitch";
-import { ViewAsChoice } from "./ReplayViewAs";
 import { BattleArea, useBattleZoom } from "./ReplayBattleArea";
 import { BoxCountPanel, SelectedBox, useBoxSelect } from "./ReplayBoxCount";
 import {
@@ -78,6 +77,7 @@ import {
 } from "./ReplaySelectedUnit";
 import { StartAreas, StartDotMarks } from "./ReplayStartAreas";
 import { ownedByTarget, useTimelineKeys } from "./ReplayTimelineDock";
+import { ViewAsChoice } from "./ReplayViewAs";
 
 /** Said under the analysis and recording section, which has already said the
  *  track is out of date. This says what that means here. */

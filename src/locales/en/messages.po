@@ -9321,6 +9321,7 @@ msgid "Against AI"
 msgstr "Against AI"
 
 #: src/content/commandRates.ts
+#: src/content/pages/components/ReplayViewAs.tsx
 #: src/play/participantLabel.ts
 msgid "AI"
 msgstr "AI"
@@ -19103,6 +19104,7 @@ msgid "Everybody who joins has to have exactly this version."
 msgstr "Everybody who joins has to have exactly this version."
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/pages/components/ReplayViewAs.tsx
 msgid "Everyone"
 msgstr "Everyone"
 
@@ -30733,6 +30735,10 @@ msgstr "On hub"
 msgid "on or off"
 msgstr "on or off"
 
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "On radar, out of sight"
+msgstr "On radar, out of sight"
+
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "On the hub"
@@ -32751,6 +32757,10 @@ msgstr "Played until"
 #: src/content/mapImage.ts
 msgid "played until {playedUntil}"
 msgstr "played until {playedUntil}"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "player"
+msgstr "player"
 
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
@@ -36827,6 +36837,10 @@ msgstr "Scope: {scopeText}."
 #: src/lego/generatorJobs.ts
 msgid "Scout"
 msgstr "Scout"
+
+#: src/content/pages/components/ReplayScouting.tsx
+msgid "Scouting"
+msgstr "Scouting"
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 msgid "Screenshot"
@@ -47687,6 +47701,10 @@ msgstr "Video from game files"
 #: src/runlite/pages/RunListPage.tsx
 msgid "View"
 msgstr "View"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "View as"
+msgstr "View as"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 msgid "View available units"

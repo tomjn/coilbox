@@ -28,12 +28,12 @@ import {
 } from "../../unitMapCircles";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapRings } from "../../unitMapRings";
-import { useViewAs } from "../../unitMapViewAs";
 import { useUnitMapStates } from "../../unitMapStates";
 import {
   useUnitMapBuilderLines,
   useUnitMapTargetLines,
 } from "../../unitMapTargets";
+import { useViewAs } from "../../unitMapViewAs";
 import { useMatchClock } from "../../useMatchClock";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
 import { useUnitDots3d } from "../../useUnitDots3d";
@@ -41,7 +41,6 @@ import { useUnitMapIcons } from "../../useUnitMapIcons";
 import { useUnitMapStyles } from "../../useUnitMapStyles";
 import { useUnitPicking3d } from "../../useUnitPicking3d";
 import { EventLayerNotes } from "./ReplayEventLayers";
-import { ViewAsChoice } from "./ReplayViewAs";
 import {
   HeatLegends,
   LayerSwitches,
@@ -64,6 +63,7 @@ import {
   SelectedUnitCard,
   useUnitLife,
 } from "./ReplaySelectedUnit";
+import { ViewAsChoice } from "./ReplayViewAs";
 
 /** What `MapPreview3D` needs besides the scene hook and the sky. */
 export type Preview3D = Omit<

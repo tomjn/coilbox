@@ -11396,6 +11396,7 @@ msgid "Against AI"
 msgstr "对战 AI"
 
 #: src/content/commandRates.ts
+#: src/content/pages/components/ReplayViewAs.tsx
 #: src/play/participantLabel.ts
 #, fuzzy
 msgid "AI"
@@ -23296,6 +23297,7 @@ msgid "Everybody who joins has to have exactly this version."
 msgstr "所有加入的人都必须使用完全相同的版本。"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/pages/components/ReplayViewAs.tsx
 #, fuzzy
 msgid "Everyone"
 msgstr "所有人"
@@ -37522,6 +37524,10 @@ msgstr ""
 msgid "on or off"
 msgstr "开或关"
 
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "On radar, out of sight"
+msgstr ""
+
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -39993,6 +39999,10 @@ msgstr "游玩截止"
 #, fuzzy
 msgid "played until {playedUntil}"
 msgstr "游玩至 {playedUntil}"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "player"
+msgstr ""
 
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
@@ -44965,6 +44975,10 @@ msgstr "范围：{scopeText}。"
 #, fuzzy
 msgid "Scout"
 msgstr "侦察"
+
+#: src/content/pages/components/ReplayScouting.tsx
+msgid "Scouting"
+msgstr ""
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -58223,6 +58237,10 @@ msgstr "来自游戏文件的视频"
 #, fuzzy
 msgid "View"
 msgstr "查看"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "View as"
+msgstr ""
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy

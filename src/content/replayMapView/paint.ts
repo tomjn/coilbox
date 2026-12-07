@@ -528,12 +528,7 @@ function paintUnits(
       ctx.stroke();
     }
     for (let i = 0; i < scene.units; i++) {
-      if (
-        scene.unitTeam[i] !== team ||
-        hidden(i) ||
-        !alone(i) ||
-        hasIcon(i)
-      ) {
+      if (scene.unitTeam[i] !== team || hidden(i) || !alone(i) || hasIcon(i)) {
         continue;
       }
       const shown = shownOf(i) * teamAlpha;

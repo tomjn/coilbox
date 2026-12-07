@@ -6,9 +6,9 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import fixture from "../../fixtures/replay-track-window.json";
+import { fixtureHeader, testTrack } from "../../replayMapView/testTrack";
 import { createReplayTrackHandle } from "../../replayTrack/handle";
 import { decodeWindowPayload } from "../../replayTrack/trackWindow";
-import { fixtureHeader, testTrack } from "../../replayMapView/testTrack";
 import { resetViewAsForTests } from "../../unitMapViewAs";
 import { ViewAsChoice } from "./ReplayViewAs";
 

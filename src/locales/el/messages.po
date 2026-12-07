@@ -11397,6 +11397,7 @@ msgid "Against AI"
 msgstr "Εναντίον AI"
 
 #: src/content/commandRates.ts
+#: src/content/pages/components/ReplayViewAs.tsx
 #: src/play/participantLabel.ts
 #, fuzzy
 msgid "AI"
@@ -23302,6 +23303,7 @@ msgid "Everybody who joins has to have exactly this version."
 msgstr "Όποιος συνδέεται πρέπει να έχει ακριβώς αυτή την έκδοση."
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/pages/components/ReplayViewAs.tsx
 #, fuzzy
 msgid "Everyone"
 msgstr "Όλοι"
@@ -37536,6 +37538,10 @@ msgstr ""
 msgid "on or off"
 msgstr "ενεργό ή ανενεργό"
 
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "On radar, out of sight"
+msgstr ""
+
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -40009,6 +40015,10 @@ msgstr "Παίχτηκε μέχρι"
 #, fuzzy
 msgid "played until {playedUntil}"
 msgstr "παίχτηκε μέχρι {playedUntil}"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "player"
+msgstr ""
 
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
@@ -44987,6 +44997,10 @@ msgstr "Εύρος: {scopeText}."
 #, fuzzy
 msgid "Scout"
 msgstr "Ανιχνευτής"
+
+#: src/content/pages/components/ReplayScouting.tsx
+msgid "Scouting"
+msgstr ""
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -58254,6 +58268,10 @@ msgstr "Βίντεο από αρχεία του παιχνιδιού"
 #, fuzzy
 msgid "View"
 msgstr "Προβολή"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "View as"
+msgstr ""
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy

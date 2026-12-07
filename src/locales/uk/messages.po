@@ -11396,6 +11396,7 @@ msgid "Against AI"
 msgstr "Проти ШІ"
 
 #: src/content/commandRates.ts
+#: src/content/pages/components/ReplayViewAs.tsx
 #: src/play/participantLabel.ts
 #, fuzzy
 msgid "AI"
@@ -23296,6 +23297,7 @@ msgid "Everybody who joins has to have exactly this version."
 msgstr "Кожен, хто приєднується, мусить мати саме цю версію."
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/pages/components/ReplayViewAs.tsx
 #, fuzzy
 msgid "Everyone"
 msgstr "Усі"
@@ -37522,6 +37524,10 @@ msgstr ""
 msgid "on or off"
 msgstr "увімкнено чи вимкнено"
 
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "On radar, out of sight"
+msgstr ""
+
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -39993,6 +39999,10 @@ msgstr "Зіграно до"
 #, fuzzy
 msgid "played until {playedUntil}"
 msgstr "зіграно до {playedUntil}"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "player"
+msgstr ""
 
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
@@ -44965,6 +44975,10 @@ msgstr "Обсяг: {scopeText}."
 #, fuzzy
 msgid "Scout"
 msgstr "Розвідник"
+
+#: src/content/pages/components/ReplayScouting.tsx
+msgid "Scouting"
+msgstr ""
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -58223,6 +58237,10 @@ msgstr "Відео з файлів гри"
 #, fuzzy
 msgid "View"
 msgstr "Вигляд"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "View as"
+msgstr ""
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy

@@ -11397,6 +11397,7 @@ msgid "Against AI"
 msgstr "Mot AI"
 
 #: src/content/commandRates.ts
+#: src/content/pages/components/ReplayViewAs.tsx
 #: src/play/participantLabel.ts
 #, fuzzy
 msgid "AI"
@@ -23302,6 +23303,7 @@ msgid "Everybody who joins has to have exactly this version."
 msgstr "Alla som går med måste ha exakt den här versionen."
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/content/pages/components/ReplayViewAs.tsx
 #, fuzzy
 msgid "Everyone"
 msgstr "Alla"
@@ -37536,6 +37538,10 @@ msgstr ""
 msgid "on or off"
 msgstr "på eller av"
 
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "On radar, out of sight"
+msgstr ""
+
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -40009,6 +40015,10 @@ msgstr "Spelad till"
 #, fuzzy
 msgid "played until {playedUntil}"
 msgstr "spelad till {playedUntil}"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "player"
+msgstr ""
 
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
@@ -44987,6 +44997,10 @@ msgstr "Omfång: {scopeText}."
 #, fuzzy
 msgid "Scout"
 msgstr "Spanare"
+
+#: src/content/pages/components/ReplayScouting.tsx
+msgid "Scouting"
+msgstr ""
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -58254,6 +58268,10 @@ msgstr "Video från spelfiler"
 #, fuzzy
 msgid "View"
 msgstr "Vy"
+
+#: src/content/pages/components/ReplayViewAs.tsx
+msgid "View as"
+msgstr ""
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy

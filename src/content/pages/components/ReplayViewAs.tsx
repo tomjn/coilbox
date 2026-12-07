@@ -1,13 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
-import type { ReplayTrackHandle } from "../../replayTrack";
 import { teamLabel } from "../../replaySideLabel";
-import {
-  setViewAs,
-  useTrackHasSight,
-  useViewAs,
-} from "../../unitMapViewAs";
+import type { ReplayTrackHandle } from "../../replayTrack";
+import { setViewAs, useTrackHasSight, useViewAs } from "../../unitMapViewAs";
 
 const EVERYONE = "everyone";
 
