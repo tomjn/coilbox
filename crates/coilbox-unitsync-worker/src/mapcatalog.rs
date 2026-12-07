@@ -208,12 +208,14 @@ pub(crate) fn entry_in_session(
     let mut appearance = MapAppearance::default();
     let mut display_name = None;
     let mut map_version = None;
+    let mut layout_metal = None;
     if let Some(first_archive) = us.map_archives(map_name).into_iter().next() {
         us.add_all_archives(&first_archive);
         start_positions = us.start_positions();
         (wind, tidal) = us.map_env();
         appearance = us.map_appearance();
         (display_name, map_version) = us.map_identity();
+        layout_metal = layout_metal_spots(us, map_index);
         us.remove_all_archives();
     }
 
@@ -260,7 +262,9 @@ pub(crate) fn entry_in_session(
                 .into_iter()
                 .map(|(x, z)| MapPoint::at(x, z))
                 .collect(),
-            metal: metal_spots(us, map_index, map_name),
+            // The layout file wins over the grid, because it is what the game
+            // places its metal from.
+            metal: layout_metal.unwrap_or_else(|| metal_spots(us, map_index, map_name)),
             geo: geo_vents(us, &archive_file, map_index),
         },
     })
@@ -301,6 +305,52 @@ fn metal_spots(us: &Unitsync, map_index: i32, map_name: &str) -> Vec<MapPoint> {
         &coilbox_map_catalog::catalog().metal_clustering,
     );
     crate::metalspots::points(&spots)
+}
+
+/// Runs a map's `mapconfig/map_metal_layout.lua` the way Zero-K's
+/// `map_lua_metal_spots` gadget does, and writes each spot of its `spots` table
+/// as an `x z metal` line. The file is Lua to run rather than data to read,
+/// because maps write positions as sums such as `x = 11264-1610`.
+///
+/// A map without the file writes no lines. A file that fails to run sets
+/// `__error`.
+const METAL_LAYOUT_SCRIPT: &str = r#"
+local __cb_lines = {}
+local __cb_ok, __cb_err = pcall(function()
+  local path = 'mapconfig/map_metal_layout.lua'
+  if not VFS.FileExists(path) then return end
+  local layout = VFS.Include(path)
+  local spots = type(layout) == 'table' and layout.spots
+  if type(spots) ~= 'table' then return end
+  for i = 1, #spots do
+    local spot = spots[i]
+    if type(spot) == 'table' and type(spot.x) == 'number' and type(spot.z) == 'number'
+      and type(spot.metal) == 'number' then
+      __cb_lines[#__cb_lines + 1] = string.format('%.17g %.17g %.17g', spot.x, spot.z, spot.metal)
+    end
+  end
+end)
+return __cb_chunk(table.concat(__cb_lines, '\n'), { __error = (not __cb_ok) and tostring(__cb_err) or nil })
+"#;
+
+/// What the engine gives `extractorRadius` on a map that declares none, from
+/// `CMapInfo::ReadGlobal`. unitsync answers 0 for the same map.
+const ENGINE_DEFAULT_EXTRACTOR_RADIUS: f32 = 500.0;
+
+/// The metal spots a map places in `mapconfig/map_metal_layout.lua`, or `None`
+/// when it has no such file, the file fails to run, or it places no spots. The
+/// map's archives must be mounted.
+///
+/// Each spot's radius is the map's extractor radius, since the file gives none.
+fn layout_metal_spots(us: &Unitsync, map_index: i32) -> Option<Vec<MapPoint>> {
+    let script = format!("{}{METAL_LAYOUT_SCRIPT}", crate::lua::CHUNKED_RESULT);
+    let lines = us.run_lua_source(&script, "rmMbe").ok()?;
+    let radius = us
+        .map_number(map_index, "extractorRadius")
+        .filter(|declared| *declared > 0.0)
+        .unwrap_or(ENGINE_DEFAULT_EXTRACTOR_RADIUS);
+    let spots = crate::metalspots::from_layout(&lines, f64::from(radius));
+    (!spots.is_empty()).then(|| crate::metalspots::points(&spots))
 }
 
 /// The map's geothermal vents, as points the hub stores under `geo`.
@@ -694,6 +744,75 @@ mod tests {
     /// conversion, for building grids a test can reason about in elmos.
     fn word_at(height: f32, min: f32, max: f32) -> u16 {
         (((height - min) / (max - min)) * 65536.0).round() as u16
+    }
+
+    /// Run the layout script in stock Lua 5.1 against a stub `VFS` holding
+    /// `layout` as the file's source, or no file for `None`, and read back its
+    /// `(lines, __error)` the way the worker does.
+    fn run_layout(layout: Option<&str>) -> (String, Option<String>) {
+        let lua = mlua::Lua::new();
+        let vfs = lua.create_table().unwrap();
+        let source = layout.map(str::to_string);
+        let exists = source.is_some();
+        vfs.set(
+            "FileExists",
+            lua.create_function(move |_, _: String| Ok(exists)).unwrap(),
+        )
+        .unwrap();
+        vfs.set(
+            "Include",
+            lua.create_function(move |lua, _: String| {
+                lua.load(source.clone().unwrap_or_default())
+                    .eval::<mlua::Value>()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        lua.globals().set("VFS", vfs).unwrap();
+        let script = format!("{}{METAL_LAYOUT_SCRIPT}", crate::lua::CHUNKED_RESULT);
+        let t: mlua::Table = lua.load(script).eval().unwrap();
+        let n: usize = t.get::<String>("resultChunks").unwrap().parse().unwrap();
+        let lines = (1..=n)
+            .map(|i| t.get::<String>(format!("result{i}")).unwrap())
+            .collect();
+        (lines, t.get("__error").ok())
+    }
+
+    /// The shape of the issue's example map, including a position written as
+    /// a sum.
+    #[test]
+    fn the_layout_script_writes_each_spot_the_file_places() {
+        let (lines, error) = run_layout(Some(
+            "return { spots = { {x = 1610, z = 2456, metal = 2.5}, {x = 11264-1610, z = 5736, metal = 2.5} } }",
+        ));
+        assert_eq!(error, None);
+        assert_eq!(lines, "1610 2456 2.5\n9654 5736 2.5");
+    }
+
+    #[test]
+    fn the_layout_script_skips_a_spot_missing_a_number() {
+        let (lines, _) = run_layout(Some(
+            "return { spots = { {x = 1, z = 2}, {x = 'a', z = 2, metal = 1}, {x = 3, z = 4, metal = 1} } }",
+        ));
+        assert_eq!(lines, "3 4 1");
+    }
+
+    #[test]
+    fn a_map_without_a_layout_file_writes_no_spots() {
+        assert_eq!(run_layout(None), (String::new(), None));
+    }
+
+    #[test]
+    fn a_layout_file_without_spots_writes_none() {
+        assert_eq!(run_layout(Some("return {}")).0, "");
+        assert_eq!(run_layout(Some("return 5")).0, "");
+    }
+
+    #[test]
+    fn a_layout_file_that_fails_reports_its_error() {
+        let (lines, error) = run_layout(Some("error('broken layout')"));
+        assert_eq!(lines, "");
+        assert!(error.is_some_and(|e| e.contains("broken layout")));
     }
 
     #[test]

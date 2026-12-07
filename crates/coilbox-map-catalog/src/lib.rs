@@ -257,12 +257,13 @@ mod tests {
 
     /// Version 2 reads a map's geothermal vents out of its feature block
     /// (issue #1733) and version 3 finds its metal spots (issue #1734), neither
-    /// of which version 1 did. The bump is what makes the hub take a re-read of
-    /// an archive it already holds as an improvement rather than refusing it as
-    /// a conflict.
+    /// of which version 1 did. Version 4 takes the spots out of a map's
+    /// `mapconfig/map_metal_layout.lua` when it has one (issue #5761). The bump
+    /// is what makes the hub take a re-read of an archive it already holds as an
+    /// improvement rather than refusing it as a conflict.
     #[test]
     fn names_the_extraction_that_produced_an_entry() {
-        assert_eq!(catalog_version(), 3);
+        assert_eq!(catalog_version(), 4);
     }
 
     /// The expected value comes from `shasum -a 256 shared/map-catalog.json`, a
@@ -276,7 +277,7 @@ mod tests {
     fn digests_the_shared_document_as_an_outside_tool_does() {
         assert_eq!(
             catalog_digest(),
-            "sha256:f013ff255fef10683673599df2d513e53eab69dddc87c79622ae1d207f611b20"
+            "sha256:26fb4a5a0b1515652f0932b1620ce0ad59cb5d3f9319e41bfa99514bcff7845b"
         );
     }
 
@@ -307,7 +308,7 @@ mod tests {
     /// cannot agree by accident.
     #[test]
     fn a_changed_document_is_a_changed_digest() {
-        let edited = CATALOG_JSON.replace("\"catalogVersion\": 3", "\"catalogVersion\": 4");
+        let edited = CATALOG_JSON.replace("\"catalogVersion\": 4", "\"catalogVersion\": 5");
         assert_ne!(edited, CATALOG_JSON, "the replacement matched nothing");
         let edited_digest = format!("sha256:{}", hex(&Sha256::digest(edited.as_bytes())));
         assert_ne!(catalog_digest(), edited_digest);

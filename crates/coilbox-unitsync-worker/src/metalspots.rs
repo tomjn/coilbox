@@ -204,6 +204,42 @@ pub fn find(
     spots
 }
 
+/// The spots a map's `mapconfig/map_metal_layout.lua` places, read from the
+/// `x z metal` lines the map catalog's layout script writes, one line a spot
+/// (issue #5761).
+///
+/// Zero-K maps that place their metal this way leave the density grid empty
+/// and let a gadget write the spots into the game, so the grid says nothing
+/// about them. `metal` is the amount the game gives an extractor on the spot,
+/// and is kept as written. The file gives no size, so every spot takes
+/// `radius`, which is the map's extractor radius.
+///
+/// The spots stay in the file's order, which is the same on every machine.
+/// A line that is not three finite numbers, or a spot with no metal, is left
+/// out.
+pub fn from_layout(lines: &str, radius: f64) -> Vec<MetalSpot> {
+    lines
+        .lines()
+        .filter_map(|line| {
+            let numbers: Vec<f64> = line
+                .split_whitespace()
+                .map(str::parse)
+                .collect::<Result<_, _>>()
+                .ok()?;
+            let [x, z, amount] = numbers[..] else {
+                return None;
+            };
+            let finite = x.is_finite() && z.is_finite() && amount.is_finite();
+            (finite && amount > 0.0).then_some(MetalSpot {
+                x,
+                z,
+                amount,
+                radius,
+            })
+        })
+        .collect()
+}
+
 /// The spots as the points the hub stores under `metal`, carrying the amount and
 /// the radius its `meta` requires.
 pub fn points(spots: &[MetalSpot]) -> Vec<MapPoint> {
@@ -464,5 +500,42 @@ mod tests {
         assert_eq!(points[0].meta["amount"], json!(255.0));
         assert_eq!(points[0].meta["radius"], json!(8.0));
         assert_eq!(points[0].y, None);
+    }
+
+    /// Each layout line is one spot where the file put it, with the file's
+    /// metal as its amount and the map's extractor radius as its size.
+    #[test]
+    fn a_layout_line_is_a_spot_where_the_file_put_it() {
+        let spots = from_layout("1610 2456 2.5\n9654 5736 2.5", 100.0);
+        assert_eq!(
+            spots,
+            [
+                MetalSpot {
+                    x: 1610.0,
+                    z: 2456.0,
+                    amount: 2.5,
+                    radius: 100.0,
+                },
+                MetalSpot {
+                    x: 9654.0,
+                    z: 5736.0,
+                    amount: 2.5,
+                    radius: 100.0,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn a_layout_line_that_is_not_a_spot_is_left_out() {
+        let lines = "1 2\n1 2 3 4\n1 x 3\n1 2 nan\n1 2 inf\n1 2 0\n1 2 -1\n\n5 6 1.5";
+        let spots = from_layout(lines, 500.0);
+        assert_eq!(spots.len(), 1, "{spots:?}");
+        assert_eq!((spots[0].x, spots[0].z, spots[0].amount), (5.0, 6.0, 1.5));
+    }
+
+    #[test]
+    fn a_layout_with_no_lines_has_no_spots() {
+        assert!(from_layout("", 500.0).is_empty());
     }
 }
