@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import type { UnitCircles } from "./replayMapView/circles";
+import { type GroundMarks, NO_MARKS } from "./replayMapView/groundMarks3d";
 import type { UnitIcons } from "./replayMapView/icons";
 import type { TeamStyle } from "./replayMapView/paint";
 import type { RangeRings } from "./replayMapView/rings";
@@ -52,8 +53,11 @@ export function useUnitDots3d(
   circles: UnitCircles | null = null,
   targets: TargetLines = NO_LINES,
   named: NamedUnit3d = NO_NAMED,
+  marks: GroundMarks = NO_MARKS,
   viewAs: number | null = null,
 ): UnitPicker {
+  const marksRef = useRef(marks);
+  marksRef.current = marks;
   const highlightRef = useRef(named.highlight);
   highlightRef.current = named.highlight;
   const onRingRef = useRef(named.onRing);
@@ -96,6 +100,7 @@ export function useUnitDots3d(
       rings: ringsRef.current,
       circles: circlesRef.current,
       targets: targetsRef.current,
+      marks: marksRef.current,
       highlight: highlightRef.current,
       viewAs: viewAsRef.current,
       onRing: (ring, overlay) => onRingRef.current?.(ring, overlay),
@@ -147,6 +152,10 @@ export function useUnitDots3d(
   useEffect(() => {
     layerRef.current?.setTargets(targets);
   }, [targets]);
+
+  useEffect(() => {
+    layerRef.current?.setMarks(marks);
+  }, [marks]);
 
   useEffect(() => {
     layerRef.current?.setHighlight(named.highlight);

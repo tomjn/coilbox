@@ -6,6 +6,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { DemoInfo } from "../../bindings";
 import { useUnitsyncHeightmap, useUnitsyncMinimap } from "../../config";
 import { analysisRunHidden, openAnalysisRun } from "../../replayAnalysis";
+import type { WorldBox } from "../../replayBoxCount";
 import { useReplayTrack } from "../../replayTrack";
 import { useStoredTracks, useStoredTracksRead } from "../../replayTracks";
 import { EnsureMatchClock } from "../../useMatchClock";
@@ -104,6 +105,8 @@ function MapCard({
   // The unit clicked on the Units map or the 3D view, kept here so the other
   // mode rings it too.
   const [chosen, setChosen] = useState<ChosenUnit | null>(null);
+  // And the box drawn with Shift on either, which both outline and count.
+  const [box, setBox] = useState<WorldBox | null>(null);
 
   // Where the heading has room for the help entry of the mode that is open.
   const [helpHost, setHelpHost] = useState<HTMLElement | null>(null);
@@ -194,6 +197,8 @@ function MapCard({
                   minimapUrl={minimap.url}
                   chosen={chosen}
                   onChoose={setChosen}
+                  box={box}
+                  onBox={setBox}
                 />
               ) : (
                 <NotShown
@@ -235,6 +240,8 @@ function MapCard({
               track={adopted && track.status === "ready" ? track.handle : null}
               chosen={chosen}
               onChoose={setChosen}
+              box={box}
+              onBox={setBox}
             />
           ) : (
             <div className="flex h-48 items-center justify-center">

@@ -13751,6 +13751,7 @@ msgid "Battle {linkBattle} is no longer open on {name}."
 msgstr "Η μάχη {linkBattle} δεν είναι πια ανοιχτή στο {name}."
 
 #: src/content/pages/components/ReplayBattleArea.tsx
+#: src/content/pages/components/ReplayMap3D.tsx
 msgid "Battle {number}"
 msgstr ""
 
@@ -47079,6 +47080,7 @@ msgstr "Εμφάνιση της χρονογραμμής"
 msgid "Show the top, front and side views beside the perspective view, or go back to one view"
 msgstr "Εμφάνιση των προβολών από πάνω, μπροστά και πλάι δίπλα στην προοπτική προβολή, ή επιστροφή σε μία προβολή"
 
+#: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
 msgid "Show the whole map"
 msgstr ""

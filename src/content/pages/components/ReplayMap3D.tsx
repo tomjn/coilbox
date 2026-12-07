@@ -1,8 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
+import { Button } from "@picoframe/frame";
+import { Expand } from "lucide-react";
 import {
   type ComponentProps,
   type CSSProperties,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -17,6 +20,8 @@ import { MapPreview3D } from "../../../mapconv/pages/components/MapPreview3D";
 import type { ExpandBounds } from "../../../mapconv/pages/components/useExpandedFrame";
 import type { DemoInfo, ReplayTrackUnitType } from "../../bindings";
 import { useUnitsyncHeightField, useUnitsyncMapSkybox } from "../../config";
+import type { WorldBox } from "../../replayBoxCount";
+import { type GroundMarks, lookAtBox } from "../../replayMapView/groundMarks3d";
 import { paramColours } from "../../replayMapView/states";
 import type { PickedUnit } from "../../replayMapView/unitDots3d";
 import type { ReplayTrackHandle } from "../../replayTrack";
@@ -26,6 +31,7 @@ import {
   useUnitMapCloakRadius,
   useUnitMapShields,
 } from "../../unitMapCircles";
+import { useUnitMapDrawings } from "../../unitMapDrawings";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
 import { useUnitMapRings } from "../../unitMapRings";
 import { useUnitMapStates } from "../../unitMapStates";
@@ -34,12 +40,16 @@ import {
   useUnitMapTargetLines,
 } from "../../unitMapTargets";
 import { useViewAs } from "../../unitMapViewAs";
+import { useGroundBox3d } from "../../useGroundBox3d";
 import { useMatchClock } from "../../useMatchClock";
+import { useReplayBattles } from "../../useReplayBattles";
+import { useReplayChat } from "../../useReplayChat";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
 import { useUnitDots3d } from "../../useUnitDots3d";
 import { useUnitMapIcons } from "../../useUnitMapIcons";
 import { useUnitMapStyles } from "../../useUnitMapStyles";
 import { useUnitPicking3d } from "../../useUnitPicking3d";
+import { BoxCountPanel } from "./ReplayBoxCount";
 import { EventLayerNotes } from "./ReplayEventLayers";
 import {
   HeatLegends,
@@ -80,6 +90,7 @@ const NO_TEAMS: ReplayTrackHandle["header"]["teams"] = [];
 const NO_UNIT_DEFS: readonly string[] = [];
 const NO_PARAMS: readonly string[] = [];
 const NO_UNIT_TYPES: readonly ReplayTrackUnitType[] = [];
+const NO_BATTLES: GroundMarks["battles"] = [];
 
 /**
  * The 3D mode of the replay's map card: the map as terrain, with the 3D view's
@@ -94,6 +105,11 @@ const NO_UNIT_TYPES: readonly ReplayTrackUnitType[] = [];
  * Pointing at a unit names it and clicking one chooses it, as on the flat map
  * (#5740). The choice is the card's, so it holds in both modes, and its card
  * is in the rail here too. A drag orbits the camera and chooses nothing.
+ *
+ * The battle going on is outlined on the ground, and choosing a battle moves
+ * the camera to look at its area. What the players drew lies on the ground.
+ * Shift and a drag draws the card's box, which the rail counts as the flat
+ * map's does. A button takes the camera back to where it opened (#5741).
  */
 export function ReplayMap3D({
   info,
@@ -106,6 +122,8 @@ export function ReplayMap3D({
   track,
   chosen = null,
   onChoose,
+  box = null,
+  onBox,
 }: {
   info: DemoInfo;
   replayPath: string | undefined;
@@ -122,6 +140,10 @@ export function ReplayMap3D({
   chosen?: ChosenUnit | null;
   /** Chooses the unit clicked here, or none for a click on empty ground. */
   onChoose?: (chosen: ChosenUnit | null) => void;
+  /** The box drawn with Shift here or on the Units map. */
+  box?: WorldBox | null;
+  /** Holds the box drawn here, or none when it is cleared. */
+  onBox?: (box: WorldBox | null) => void;
 }) {
   const { t } = useLingui();
   const { clock } = useMatchClock();
@@ -234,6 +256,21 @@ export function ReplayMap3D({
     [],
   );
   const onHighlightLost = useCallback(() => setPointed(null), []);
+  // The flat map's Drawings switch, and the page's battles.
+  const [drawingsOn] = useUnitMapDrawings();
+  const chat = useReplayChat(replayPath ?? "");
+  const drawings = drawingsOn ? chat.drawings : null;
+  const battles = useReplayBattles();
+  const spans = battles?.spans ?? NO_BATTLES;
+  const marks = useMemo<GroundMarks>(
+    () => ({
+      drawings,
+      battles: spans,
+      battleLabel: (number) => t`Battle ${number}`,
+      box,
+    }),
+    [drawings, spans, box, t],
+  );
   const highlight = named?.serial ?? null;
   const ringed = useMemo(
     () => ({ highlight, onRing, onHighlightLost }),
@@ -254,8 +291,29 @@ export function ReplayMap3D({
     circles,
     targets,
     ringed,
+    marks,
     viewAs,
   );
+  useGroundBox3d(handle, ground, (next) => onBox?.(next));
+  // Only a new request moves the camera, so a view that opens later keeps
+  // its own.
+  const focus = battles?.focus ?? null;
+  const seen = useRef(focus?.n ?? 0);
+  useEffect(() => {
+    if (!focus || focus.n === seen.current) return;
+    if (!handle?.controls || !ground) return;
+    seen.current = focus.n;
+    const span = spans[focus.index];
+    if (span) {
+      lookAtBox(
+        handle.camera,
+        handle.controls,
+        span.area,
+        ground,
+        handle.scale,
+      );
+    }
+  }, [focus, spans, handle, ground]);
   useUnitPicking3d(
     handle,
     picker,
@@ -285,6 +343,13 @@ export function ReplayMap3D({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: where keyboard focus lands so Escape lets the chosen unit go.
           tabIndex={0}
           onKeyDown={(event) => {
+            // The box goes first, then the chosen unit.
+            if (event.key === "Escape" && box) {
+              event.preventDefault();
+              event.stopPropagation();
+              onBox?.(null);
+              return;
+            }
             if (event.key === "Escape" && chosen) {
               event.preventDefault();
               event.stopPropagation();
@@ -317,6 +382,22 @@ export function ReplayMap3D({
               </p>,
               nameHost,
             )}
+          {nameHost &&
+            handle?.controls &&
+            createPortal(
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={t`Show the whole map`}
+                title={t`Show the whole map`}
+                onClick={() => handle.controls.reset()}
+                className="absolute right-2 top-2 z-30 size-7 bg-background/80 shadow-sm"
+              >
+                <Expand className="size-4" />
+              </Button>,
+              nameHost,
+            )}
         </div>
       }
       rail={
@@ -346,6 +427,15 @@ export function ReplayMap3D({
               info={info}
               chosen={chosen}
               onClear={() => onChoose?.(null)}
+            />
+          )}
+          {track && (
+            <BoxCountPanel
+              handle={track}
+              info={info}
+              box={box}
+              styles={teams}
+              onClear={() => onBox?.(null)}
             />
           )}
         </>

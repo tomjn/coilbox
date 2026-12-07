@@ -25,6 +25,9 @@
  * target's dot or to the ground under a place, feature or projectile. The ring
  * round the unit pointed at or chosen (#5740) is painted there last, and
  * `pick` finds the unit under the pointer from the same places on screen.
+ * The battle going on and the box drawn with Shift are outlined there first,
+ * and what the players drew goes over the units' marks (#5741), from
+ * `groundMarks3d.ts`.
  *
  * The layer draws when the clock moves or a window of the track arrives, once
  * per animation frame however many of those came first, and asks for no frame
@@ -58,6 +61,15 @@ import {
 } from "./circles";
 import type { ReplayClock } from "./clock";
 import { createShots, createWrecks } from "./effects3d";
+import {
+  type GroundMarks,
+  type GroundMarksContext,
+  type MarkCounts,
+  NO_MARKS,
+  paintBattleOnGround,
+  paintBoxOnGround,
+  paintDrawingsOnGround,
+} from "./groundMarks3d";
 import type { UnitIcons } from "./icons";
 import { type MapViewEnv, PICK_SLOP } from "./loop";
 import { buildAlpha, RING, SHOT_FRAMES, type TeamStyle } from "./paint";
@@ -223,6 +235,9 @@ export interface UnitDotsDeps {
   /** Which lines to targets to draw, as the flat map's Targets and Builder
    *  work switches say. Left out there are none. */
   targets?: TargetLines;
+  /** The battle outlines, the drawn box and the players' drawings (#5741).
+   *  Left out there are none. */
+  marks?: GroundMarks;
   /** The serial of the unit to ring. Left out or null none is. */
   highlight?: number | null;
   /** The ally team to draw the match as seen by (#5748). Left out or null
@@ -279,6 +294,11 @@ export interface UnitDotsLayer {
   /** How many lines the last picture drew on the overlay, or null when there
    *  is no overlay. */
   lastTargets(): TargetCounts | null;
+  /** Draw these marks on the ground from the next picture. */
+  setMarks(marks: GroundMarks): void;
+  /** What the last picture drew on the ground, or null when there is no
+   *  overlay. */
+  lastMarks(): MarkCounts | null;
   /** How many of each state mark the last picture drew on the overlay, or
    *  null when there is no overlay. */
   lastStates(): StateCounts | null;
@@ -440,6 +460,8 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   const ringPoint = new Float32Array(3);
   let targets = deps.targets ?? NO_LINES;
   let targetCounts: TargetCounts | null = null;
+  let marks = deps.marks ?? NO_MARKS;
+  let markCounts: MarkCounts | null = null;
   let highlight = deps.highlight ?? null;
   let viewAs = deps.viewAs ?? null;
   /** Whether the last picture drew the ringed unit. */
@@ -482,6 +504,7 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     ringCount = 0;
     circleCounts = null;
     targetCounts = null;
+    markCounts = null;
     if (collected.frame < 0) {
       deps.onRing?.(null, overlay);
       return;
@@ -498,6 +521,32 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
         height,
         out,
       );
+    };
+    const onGround = (x: number, z: number, out: MarkPlace) => {
+      stand(x, z, ringPoint, 0);
+      return projectToCanvas(
+        view.camera,
+        ringPoint[0],
+        ringPoint[1],
+        ringPoint[2],
+        width,
+        height,
+        out,
+      );
+    };
+    const marksCtx = overlayCtx as GroundMarksContext;
+    // The battle and the box go under everything, as on the flat map.
+    markCounts = {
+      battle: paintBattleOnGround(
+        marksCtx,
+        marks.battles,
+        collected.frame,
+        onGround,
+        ratio,
+        marks.battleLabel,
+      ),
+      box: paintBoxOnGround(marksCtx, marks.box, onGround, ratio),
+      drawings: 0,
     };
     // The circles go under the rest, as on the flat map.
     circleCounts = paintCirclesOnGround(
@@ -617,6 +666,15 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
         bars ? (i) => barsDepth(collected.unitBarRows[i]) : null,
       );
     }
+    // The drawings go over the units' marks, as on the flat map.
+    markCounts.drawings = paintDrawingsOnGround(
+      marksCtx,
+      marks.drawings,
+      collected.frame,
+      onGround,
+      ratio,
+      teams,
+    );
     // The ring goes on top, the size of the flat map's round its mark.
     let ring: UnitRing | null = null;
     const at = highlight === null ? -1 : indexOf(highlight);
@@ -899,6 +957,12 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       invalidate();
     },
     lastTargets: () => targetCounts,
+    setMarks(next) {
+      if (next === marks) return;
+      marks = next;
+      paintOverlay();
+    },
+    lastMarks: () => markCounts,
     setViewAs(next) {
       if (next === viewAs) return;
       viewAs = next;
