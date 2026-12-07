@@ -50,7 +50,6 @@ fn analyse(
     played: &Played,
     setup: &Setup,
     record: Option<PathBuf>,
-    record_sight: bool,
     keep: Option<PathBuf>,
 ) -> AnalysisRun {
     reproduce(&Reproduce {
@@ -61,7 +60,6 @@ fn analyse(
         substitute: None,
         substitute_reads: false,
         record,
-        record_sight,
         keep,
     })
 }
@@ -230,19 +228,16 @@ fn the_rewind_recorder_records_its_fixture_match() {
     let work = played.dir.path();
     let dump = work.join("fixture.dump");
     let started = std::time::Instant::now();
-    let run = analyse(&played, &setup, Some(dump.clone()), false, None);
+    let run = analyse(&played, &setup, Some(dump.clone()), None);
     eprintln!(
-        "the analysis run without sight took {:.2} s, dump {} bytes",
+        "the analysis run took {:.2} s, dump {} bytes",
         started.elapsed().as_secs_f64(),
         std::fs::metadata(&dump).unwrap().len()
     );
     let track = work.join("fixture.track");
     let options = ThinOptions::default();
     let report = thin_dump(&dump, &track, &options).expect("the dump thins");
-    eprintln!(
-        "track without sight {} bytes",
-        std::fs::metadata(&track).unwrap().len()
-    );
+    eprintln!("track {} bytes", std::fs::metadata(&track).unwrap().len());
     if let Some(keep) = var("COILBOX_REWIND_KEEP_TRACK") {
         std::fs::copy(&track, &keep).expect("the track copies");
         eprintln!("track kept at {keep}");
@@ -298,16 +293,20 @@ fn the_rewind_recorder_records_its_fixture_match() {
                         line("unit parameter rows"),
                         KNOWN_UNIT_PARAM_VALUES.len(),
                     ),
-                    claim("sight asked for", line("sight asked for"), false),
-                    claim("unit sight rows", line("unit sight rows"), 0),
+                    claim("sight recorded", line("sight recorded"), true),
+                    claim(
+                        "the dump has unit sight rows",
+                        line("unit sight rows").parse::<usize>().unwrap_or(0) > 0,
+                        true,
+                    ),
                 ]);
             }),
         ),
         (
-            "the track is the one recorded before sight could be",
+            "the track is the one recorded with sight",
             Box::new(|| {
-                // Recorded with this test at 190d4c0bb, before issue #5631.
-                // A change that means to change the track records it again
+                // Recorded with this test for issue #5746, when the recorder
+                // started recording sight on every run. A change that means to change the track records it again
                 // with COILBOX_REWIND_KEEP_TRACK.
                 let before = std::fs::read(headless.join("fixture_match.cbtrack")).unwrap();
                 let now = std::fs::read(&track).unwrap();
@@ -318,8 +317,8 @@ fn the_rewind_recorder_records_its_fixture_match() {
             }),
         ),
         (
-            "recording it again with sight",
-            Box::new(|| sight_is_recorded(&played, &setup, work)),
+            "checking sight against the units' positions",
+            Box::new(|| sight_is_recorded(&track)),
         ),
         (
             "reading the track back",
@@ -639,8 +638,7 @@ const SIGHT_FRAMES: std::ops::RangeInclusive<u32> = 15..=KNOWN_LAST_FRAME;
 const CLEARLY_IN: f64 = 0.8;
 const CLEARLY_OUT: f64 = 64.0;
 
-/// Records the fixture's replay again with the recorder asked for sight
-/// (issue #5631), and checks the track against the units' positions and the
+/// Checks the sight the recorder wrote (issue #5631) against the units' positions and the
 /// sight radius of each unit type, which the track has from the engine's own
 /// definitions.
 ///
@@ -652,33 +650,9 @@ const CLEARLY_OUT: f64 = 64.0;
 /// aircraft is seen by a sight radius of its own, and is not checked. Nor is
 /// a carried unit, which the engine said ally team 0 did not see at frame 285
 /// while its own carrier stood beside it. Why was not looked into.
-fn sight_is_recorded(played: &Played, setup: &Setup, work: &Path) {
-    let dump = work.join("sight.dump");
-    let started = std::time::Instant::now();
-    analyse(played, setup, Some(dump.clone()), true, None);
-    eprintln!(
-        "the analysis run with sight took {:.2} s, dump {} bytes",
-        started.elapsed().as_secs_f64(),
-        std::fs::metadata(&dump).unwrap().len()
-    );
-    let track = work.join("sight.track");
-    thin_dump(&dump, &track, &ThinOptions::default()).expect("the dump thins");
-    eprintln!(
-        "track with sight {} bytes",
-        std::fs::metadata(&track).unwrap().len()
-    );
-    if let Some(keep) = var("COILBOX_REWIND_KEEP_SIGHT_TRACK") {
-        std::fs::copy(&track, &keep).expect("the track copies");
-        eprintln!("track with sight kept at {keep}");
-    }
-    let summary = dump_summary(&dump);
-    let line = |name: &str| summary.get(name).cloned().unwrap_or_default();
-    eprintln!("unit sight rows in the dump: {}", line("unit sight rows"));
-
-    let mut reader = TrackReader::open(std::io::BufReader::new(
-        std::fs::File::open(&track).unwrap(),
-    ))
-    .unwrap();
+fn sight_is_recorded(track: &Path) {
+    let mut reader =
+        TrackReader::open(std::io::BufReader::new(std::fs::File::open(track).unwrap())).unwrap();
     let info = reader.info().unwrap();
     let ally = |team: u8| {
         info.teams
@@ -758,7 +732,6 @@ fn sight_is_recorded(played: &Played, setup: &Setup, work: &Path) {
         "  {clearly_in} times a unit was clearly in an enemy's sight, {clearly_out} times clearly out of it, {radar} times on an enemy's radar"
     );
     claims(&[
-        claim("sight asked for", line("sight asked for"), true),
         claim(
             "a unit is clearly in an enemy's sight at some frame",
             clearly_in > 0,
@@ -938,7 +911,7 @@ fn the_replay_logger_follows_its_fixtures_in_the_engine() {
                     played.log
                 );
                 let keep = played.dir.path().join("keep");
-                analyse(&played, setup, None, false, Some(keep.clone()));
+                analyse(&played, setup, None, Some(keep.clone()));
                 let status = Command::new("luajit")
                     .arg(fixtures.join("check_fixture.lua"))
                     .arg(run.fixture)
@@ -1164,7 +1137,6 @@ fn the_zero_k_adapter_records_its_fixture_match_s_unit_states() {
                 scratch_root: scratch.path().to_path_buf(),
                 timeout: Duration::from_secs(600),
                 record: Some(dump.clone()),
-                record_sight: false,
             },
             &launch::RunControl::default(),
             &|_| {},

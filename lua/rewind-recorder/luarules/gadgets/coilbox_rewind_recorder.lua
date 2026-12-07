@@ -544,9 +544,8 @@ local function sampleParams(unitID, unit)
 	end
 end
 
--- Whether the request asked for which ally teams see each unit (issue #5631),
--- and the ally teams of the match.
-local sightOn = false
+-- The ally teams of the match, whose sight of each unit is recorded on every
+-- run (issues #5631 and #5746).
 local allyTeams = {}
 local sightRows, sightRowCount = {}, 0
 
@@ -795,9 +794,7 @@ local function sampleUnits(all)
 				if unitParamNames[1] then
 					sampleParams(unitID, unit)
 				end
-				if sightOn then
-					sampleSight(unitID, unit)
-				end
+				sampleSight(unitID, unit)
 				local team = GetUnitTeam(unitID)
 				if team and team ~= unit.team then
 					unit.team = team
@@ -1437,7 +1434,7 @@ local function header()
 		.. ',"teamParams":' .. quoted(teamParamNames)
 		.. ',"gameParams":' .. quoted(gameParamNames)
 		.. ',"unitParams":' .. quoted(unitParamNames)
-		.. (sightOn and ',"sight":true' or "")
+		.. ',"sight":true'
 		.. "}"
 end
 
@@ -1467,11 +1464,8 @@ function gadget:Initialize()
 	teamParamNames = paramNames(request.teamParams)
 	gameParamNames = paramNames(request.gameParams)
 	unitParamNames = paramNames(request.unitParams)
-	if request.sight == true then
-		sightOn = true
-		allyTeams = Spring.GetAllyTeamList() or {}
-		table.sort(allyTeams)
-	end
+	allyTeams = Spring.GetAllyTeamList() or {}
+	table.sort(allyTeams)
 
 	local opened, reason = io.open(DUMP_FILE, "wb")
 	if not opened then
