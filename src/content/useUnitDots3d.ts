@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import type { UnitCircles } from "./replayMapView/circles";
@@ -9,10 +9,24 @@ import { NO_LINES, type TargetLines } from "./replayMapView/targets";
 import {
   createUnitDotsLayer,
   type DotGround,
+  type PickedUnit,
   type UnitDotsLayer,
+  type UnitRing,
 } from "./replayMapView/unitDots3d";
 import type { ReplayTrackHandle } from "./replayTrack";
 import { useMatchClock } from "./useMatchClock";
+
+/** The unit ringed on the 3D view, and where its ring is told to. */
+export interface NamedUnit3d {
+  /** The serial of the unit to ring, or null for none. */
+  highlight: number | null;
+  /** Told after each picture where the ring is, in the pixels of `overlay`. */
+  onRing?: (ring: UnitRing | null, overlay: HTMLCanvasElement) => void;
+  /** Called when the ringed unit leaves the picture, as when it dies. */
+  onHighlightLost?: () => void;
+}
+
+const NO_NAMED: NamedUnit3d = { highlight: null };
 
 /**
  * Puts the recorded match's units on the 3D view as the game's icons, or dots
@@ -22,6 +36,8 @@ import { useMatchClock } from "./useMatchClock";
  *
  * `track` must be the handle the flat map reads too, and `null` until the
  * match clock has the track's range.
+ *
+ * Returns what finds the unit under the pointer, from the layer there is then.
  */
 export function useUnitDots3d(
   view: MapScene3D | null,
@@ -35,7 +51,14 @@ export function useUnitDots3d(
   rings: RangeRings | null = null,
   circles: UnitCircles | null = null,
   targets: TargetLines = NO_LINES,
-): void {
+  named: NamedUnit3d = NO_NAMED,
+): UnitPicker {
+  const highlightRef = useRef(named.highlight);
+  highlightRef.current = named.highlight;
+  const onRingRef = useRef(named.onRing);
+  onRingRef.current = named.onRing;
+  const onLostRef = useRef(named.onHighlightLost);
+  onLostRef.current = named.onHighlightLost;
   const barsRef = useRef(bars);
   barsRef.current = bars;
   const ringsRef = useRef(rings);
@@ -70,6 +93,9 @@ export function useUnitDots3d(
       rings: ringsRef.current,
       circles: circlesRef.current,
       targets: targetsRef.current,
+      highlight: highlightRef.current,
+      onRing: (ring, overlay) => onRingRef.current?.(ring, overlay),
+      onHighlightLost: () => onLostRef.current?.(),
       env: {
         requestFrame: (callback) => requestAnimationFrame(callback),
         cancelFrame: (id) => cancelAnimationFrame(id),
@@ -113,4 +139,19 @@ export function useUnitDots3d(
   useEffect(() => {
     layerRef.current?.setTargets(targets);
   }, [targets]);
+
+  useEffect(() => {
+    layerRef.current?.setHighlight(named.highlight);
+  }, [named.highlight]);
+
+  // The same object for the hook's life, so making a layer renders nothing.
+  return useMemo(
+    () => ({ pick: (x, y) => layerRef.current?.pick(x, y) ?? null }),
+    [],
+  );
+}
+
+/** Finds the unit under a point of the view's canvas, in CSS pixels. */
+export interface UnitPicker {
+  pick(x: number, y: number): PickedUnit | null;
 }
