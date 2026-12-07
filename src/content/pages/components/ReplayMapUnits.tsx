@@ -5,6 +5,10 @@ import { Button, cn } from "@picoframe/frame";
 import { Loader2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ToggleGroup } from "@/components/ui/toggle-group";
+import {
+  NOT_INSTALLED_PICTURE_CLASS,
+  NotInstalledStripes,
+} from "@/hub/assets/NotInstalledStripes";
 import type { DemoInfo, ReplayTrackHeader } from "../../bindings";
 import { playerTeam } from "../../matchStats";
 import {
@@ -537,6 +541,8 @@ export function ReplayMapUnits({
   adopted,
   mapName,
   minimapUrl,
+  notInstalled,
+  onPictureError,
   chosen,
   onChoose,
   box,
@@ -550,6 +556,10 @@ export function ReplayMapUnits({
   adopted: boolean;
   mapName: string;
   minimapUrl: string | null;
+  /** The picture is the hub's, for a map not installed here, so it is striped. */
+  notInstalled?: boolean;
+  /** For a hub picture that fails to load. */
+  onPictureError?: () => void;
   /** The clicked unit, held by the card so the 3D mode can ring it too. */
   chosen: ChosenUnit | null;
   onChoose: (chosen: ChosenUnit | null) => void;
@@ -567,6 +577,8 @@ export function ReplayMapUnits({
       clock={clock}
       mapName={mapName}
       minimapUrl={minimapUrl}
+      notInstalled={notInstalled}
+      onPictureError={onPictureError}
       chosen={chosen}
       setChosen={onChoose}
       box={box}
@@ -590,6 +602,8 @@ function UnitsView({
   clock,
   mapName,
   minimapUrl,
+  notInstalled,
+  onPictureError,
   chosen,
   setChosen,
   box,
@@ -601,6 +615,8 @@ function UnitsView({
   clock: ReplayClock;
   mapName: string;
   minimapUrl: string | null;
+  notInstalled?: boolean;
+  onPictureError?: () => void;
   chosen: ChosenUnit | null;
   setChosen: (chosen: ChosenUnit | null) => void;
   box: WorldBox | null;
@@ -945,9 +961,14 @@ function UnitsView({
                   src={minimapUrl}
                   alt={tr`Minimap of ${mapName}`}
                   draggable={false}
-                  className="absolute inset-0 size-full object-fill"
+                  onError={onPictureError}
+                  className={cn(
+                    "absolute inset-0 size-full object-fill",
+                    notInstalled && NOT_INSTALLED_PICTURE_CLASS,
+                  )}
                 />
               )}
+              {minimapUrl && notInstalled && <NotInstalledStripes large />}
               {/* Under the canvas, so a box or a dot never hides a unit or
                   takes the pointer from it. */}
               {on.startBoxes && <StartAreas set={startAreas} named={false} />}
