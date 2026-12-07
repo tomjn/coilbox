@@ -2,10 +2,12 @@ import { useLingui } from "@lingui/react/macro";
 import {
   type ComponentProps,
   type CSSProperties,
+  useCallback,
   useMemo,
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { HEAT_KIND_OF_LAYER } from "@/lib/heatRamp";
 import type { MapScene3D } from "@/lib/mapScene";
 import { useHeatmapLayer } from "@/lib/useHeatmapLayer";
@@ -16,6 +18,7 @@ import type { ExpandBounds } from "../../../mapconv/pages/components/useExpanded
 import type { DemoInfo, ReplayTrackUnitType } from "../../bindings";
 import { useUnitsyncHeightField, useUnitsyncMapSkybox } from "../../config";
 import { paramColours } from "../../replayMapView/states";
+import type { PickedUnit } from "../../replayMapView/unitDots3d";
 import type { ReplayTrackHandle } from "../../replayTrack";
 import { useUnitMapBars } from "../../unitMapBars";
 import {
@@ -30,10 +33,12 @@ import {
   useUnitMapBuilderLines,
   useUnitMapTargetLines,
 } from "../../unitMapTargets";
+import { useMatchClock } from "../../useMatchClock";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
 import { useUnitDots3d } from "../../useUnitDots3d";
 import { useUnitMapIcons } from "../../useUnitMapIcons";
 import { useUnitMapStyles } from "../../useUnitMapStyles";
+import { useUnitPicking3d } from "../../useUnitPicking3d";
 import { EventLayerNotes } from "./ReplayEventLayers";
 import {
   HeatLegends,
@@ -45,8 +50,18 @@ import {
   ReplayMapLayout,
   SCENE_LAYERS,
 } from "./ReplayMapRail";
-import { RingKey, StateKey, useChosenRings } from "./ReplayMapUnits";
-import type { ChosenUnit } from "./ReplaySelectedUnit";
+import {
+  ownerWords,
+  placeName,
+  RingKey,
+  StateKey,
+  useChosenRings,
+} from "./ReplayMapUnits";
+import {
+  type ChosenUnit,
+  SelectedUnitCard,
+  useUnitLife,
+} from "./ReplaySelectedUnit";
 
 /** What `MapPreview3D` needs besides the scene hook and the sky. */
 export type Preview3D = Omit<
@@ -73,6 +88,10 @@ const NO_UNIT_TYPES: readonly ReplayTrackUnitType[] = [];
  * The recorded units stand on the terrain as the game's map icons in their
  * team's colour, at the page's match clock, and as dots where there is none. They are drawn from `track`, the handle the card
  * holds open for the flat map too.
+ *
+ * Pointing at a unit names it and clicking one chooses it, as on the flat map
+ * (#5740). The choice is the card's, so it holds in both modes, and its card
+ * is in the rail here too. A drag orbits the camera and chooses nothing.
  */
 export function ReplayMap3D({
   info,
@@ -84,6 +103,7 @@ export function ReplayMap3D({
   preview,
   track,
   chosen = null,
+  onChoose,
 }: {
   info: DemoInfo;
   replayPath: string | undefined;
@@ -98,8 +118,11 @@ export function ReplayMap3D({
   /** The unit chosen on the Units map, whose range rings stand on the ground
    *  here. */
   chosen?: ChosenUnit | null;
+  /** Chooses the unit clicked here, or none for a click on empty ground. */
+  onChoose?: (chosen: ChosenUnit | null) => void;
 }) {
   const { t } = useLingui();
+  const { clock } = useMatchClock();
   const layers = useReplayMapLayers({
     info,
     replayPath,
@@ -199,7 +222,22 @@ export function ReplayMap3D({
     shieldsOn,
     cloakOn,
   );
-  useUnitDots3d(
+  // The ring goes round the unit the pointer is on, or the chosen one.
+  const [pointed, setPointed] = useState<PickedUnit | null>(null);
+  const named = pointed ?? chosen;
+  const nameRef = useRef<HTMLParagraphElement | null>(null);
+  const onRing = useCallback(
+    (ring: Parameters<typeof placeName>[2], overlay: HTMLCanvasElement) =>
+      placeName(nameRef.current, overlay, ring),
+    [],
+  );
+  const onHighlightLost = useCallback(() => setPointed(null), []);
+  const highlight = named?.serial ?? null;
+  const ringed = useMemo(
+    () => ({ highlight, onRing, onHighlightLost }),
+    [highlight, onRing, onHighlightLost],
+  );
+  const picker = useUnitDots3d(
     handle,
     track,
     teams,
@@ -211,16 +249,46 @@ export function ReplayMap3D({
     rings,
     circles,
     targets,
+    ringed,
   );
+  useUnitPicking3d(
+    handle,
+    picker,
+    (found) =>
+      setPointed((was) =>
+        was?.serial === found?.serial ? was : (found ?? null),
+      ),
+    (found) => onChoose?.(found ? { ...found, frame: clock.frame } : null),
+  );
+  const header = track?.header ?? null;
+  // Above the ringed unit, in the view's own box so it goes full screen with
+  // it, placed after each picture so it follows the unit.
+  const nameHost = handle?.renderer?.domElement?.parentElement ?? null;
+  const name =
+    named && header
+      ? `${header.unitDefs[named.def] ?? t`unknown unit`}, ${ownerWords(header, named.team)}`
+      : "";
 
   return (
     <ReplayMapLayout
       map={
+        // biome-ignore lint/a11y/useSemanticElements: a box that holds the map, which a fieldset would restyle.
         <div
           ref={frameRef}
+          role="group"
+          aria-label={t`Recorded match in 3D`}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: where keyboard focus lands so Escape lets the chosen unit go.
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && chosen) {
+              event.preventDefault();
+              event.stopPropagation();
+              onChoose?.(null);
+            }
+          }}
           data-map-3d
           style={{ "--map-view-height": MAP_VIEW_HEIGHT } as CSSProperties}
-          className="relative h-(--map-view-height) w-full overflow-hidden rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
+          className="relative h-(--map-view-height) w-full overflow-hidden rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <MapPreview3D
             {...preview}
@@ -232,6 +300,18 @@ export function ReplayMap3D({
             expandBounds={expandBounds}
             onScene={setHandle}
           />
+          {nameHost &&
+            createPortal(
+              <p
+                ref={nameRef}
+                data-testid="recorded-unit-name"
+                style={{ visibility: "hidden" }}
+                className="pointer-events-none absolute left-0 top-0 max-w-[80%] rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-md empty:hidden"
+              >
+                {name}
+              </p>,
+              nameHost,
+            )}
         </div>
       }
       rail={
@@ -253,8 +333,42 @@ export function ReplayMap3D({
               <RingKey rings={rings} />
             </div>
           </div>
+          {track && chosen && (
+            <ChosenCard
+              key={chosen.serial}
+              handle={track}
+              info={info}
+              chosen={chosen}
+              onClear={() => onChoose?.(null)}
+            />
+          )}
         </>
       }
+    />
+  );
+}
+
+/** The chosen unit's card, as the flat map's rail has it. */
+function ChosenCard({
+  handle,
+  info,
+  chosen,
+  onClear,
+}: {
+  handle: ReplayTrackHandle;
+  info: DemoInfo;
+  chosen: ChosenUnit;
+  onClear: () => void;
+}) {
+  const life = useUnitLife(handle, chosen);
+  return (
+    <SelectedUnitCard
+      handle={handle}
+      info={info}
+      chosen={chosen}
+      life={life}
+      owner={(team) => ownerWords(handle.header, team)}
+      onClear={onClear}
     />
   );
 }

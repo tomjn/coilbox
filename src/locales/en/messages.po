@@ -34397,6 +34397,10 @@ msgstr "Recorded for rewind. The track takes {size}."
 msgid "Recorded match"
 msgstr "Recorded match"
 
+#: src/content/pages/components/ReplayMap3D.tsx
+msgid "Recorded match in 3D"
+msgstr "Recorded match in 3D"
+
 #: src/content/pages/components/MissingContentNotice.tsx
 msgid "Recorded on {engineVersion}. A replay only plays on that version."
 msgstr "Recorded on {engineVersion}. A replay only plays on that version."
@@ -46956,6 +46960,7 @@ msgstr "Unknown size"
 msgid "unknown type"
 msgstr "unknown type"
 
+#: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/content/useUnitNames.ts
 msgid "unknown unit"

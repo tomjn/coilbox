@@ -22,7 +22,9 @@
  * enough on screen, so a far camera shows none. The chosen unit's range rings
  * (#5642) are painted there too, each point stood on the ground. The lines to
  * targets (#5653) are painted there first, by `paintTargets`, from each unit's dot to its
- * target's dot or to the ground under a place, feature or projectile.
+ * target's dot or to the ground under a place, feature or projectile. The ring
+ * round the unit pointed at or chosen (#5740) is painted there last, and
+ * `pick` finds the unit under the pointer from the same places on screen.
  *
  * The layer draws when the clock moves or a window of the track arrives, once
  * per animation frame however many of those came first, and asks for no frame
@@ -57,8 +59,8 @@ import {
 import type { ReplayClock } from "./clock";
 import { createShots, createWrecks } from "./effects3d";
 import type { UnitIcons } from "./icons";
-import type { MapViewEnv } from "./loop";
-import { buildAlpha, SHOT_FRAMES, type TeamStyle } from "./paint";
+import { type MapViewEnv, PICK_SLOP } from "./loop";
+import { buildAlpha, RING, SHOT_FRAMES, type TeamStyle } from "./paint";
 import {
   paintRingsOnGround,
   type RangeRings,
@@ -216,6 +218,28 @@ export interface UnitDotsDeps {
   /** Which lines to targets to draw, as the flat map's Targets and Builder
    *  work switches say. Left out there are none. */
   targets?: TargetLines;
+  /** The serial of the unit to ring. Left out or null none is. */
+  highlight?: number | null;
+  /** Told after each picture where the ringed unit's ring is, in the pixels
+   *  of `overlay`, or null when no unit is ringed or it is not drawn. Not
+   *  called without an overlay. */
+  onRing?: (ring: UnitRing | null, overlay: HTMLCanvasElement) => void;
+  /** Called when the ringed unit leaves the picture, as when it dies. */
+  onHighlightLost?: () => void;
+}
+
+/** Where the ringed unit's ring is drawn: its centre and radius. */
+export interface UnitRing {
+  x: number;
+  y: number;
+  radius: number;
+}
+
+/** A unit found under the pointer. */
+export interface PickedUnit {
+  serial: number;
+  def: number;
+  team: number;
 }
 
 export interface UnitDotsLayer {
@@ -250,6 +274,12 @@ export interface UnitDotsLayer {
   /** How many bars the last picture drew on the overlay, or null when there
    *  is no overlay or the bars are off. */
   lastBars(): BarCounts | null;
+  /** Ring this unit, by its serial, or none for null, as the flat map rings
+   *  the unit the pointer is on or the chosen one. */
+  setHighlight(serial: number | null): void;
+  /** The unit drawn under a point of the view's canvas, in CSS pixels from its
+   *  top left corner: the nearest one whose dot or icon reaches it. */
+  pick(x: number, y: number): PickedUnit | null;
   /** Draws the clock's frame now. How many units it drew, or null while the
    *  frame's window is still loading. */
   drawNow(): number | null;
@@ -399,9 +429,13 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   const ringPoint = new Float32Array(3);
   let targets = deps.targets ?? NO_LINES;
   let targetCounts: TargetCounts | null = null;
+  let highlight = deps.highlight ?? null;
+  /** Whether the last picture drew the ringed unit. */
+  let ringed = false;
   /** A scene position for the far end of a line, reused. */
   const lineEnd = new Float32Array(3);
   const lineAt: MarkPlace = { x: 0, y: 0, reach: 0 };
+  const pickAt: MarkPlace = { x: 0, y: 0, reach: 0 };
   /** The size on screen, in CSS pixels, of each unit drawn in the last
    *  picture, 0 for one not drawn. */
   let sizeOf = new Float32Array(0);
@@ -436,7 +470,10 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     ringCount = 0;
     circleCounts = null;
     targetCounts = null;
-    if (collected.frame < 0) return;
+    if (collected.frame < 0) {
+      deps.onRing?.(null, overlay);
+      return;
+    }
     const place = (i: number, out: MarkPlace) => {
       if (sizeOf[i] === 0) return false;
       out.reach = (sizeOf[i] / 2) * ratio;
@@ -558,15 +595,38 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       },
       ratio,
     );
-    if (!states) return;
-    stateCounts = paintStates(
-      overlayCtx as StatesContext,
-      collected,
-      place,
-      ratio,
-      states,
-      bars ? (i) => barsDepth(collected.unitBarRows[i]) : null,
-    );
+    if (states) {
+      stateCounts = paintStates(
+        overlayCtx as StatesContext,
+        collected,
+        place,
+        ratio,
+        states,
+        bars ? (i) => barsDepth(collected.unitBarRows[i]) : null,
+      );
+    }
+    // The ring goes on top, the size of the flat map's round its mark.
+    let ring: UnitRing | null = null;
+    const at = highlight === null ? -1 : indexOf(highlight);
+    if (at >= 0 && place(at, lineAt)) {
+      const radius = lineAt.reach * Math.SQRT2 + 3 * ratio;
+      overlayCtx.beginPath();
+      overlayCtx.arc(lineAt.x, lineAt.y, radius, 0, Math.PI * 2);
+      overlayCtx.lineWidth = 1.5 * ratio;
+      overlayCtx.strokeStyle = RING;
+      overlayCtx.stroke();
+      ring = { x: lineAt.x, y: lineAt.y, radius };
+    }
+    if (highlight !== null && ringed && !ring) deps.onHighlightLost?.();
+    ringed = ring !== null;
+    deps.onRing?.(ring, overlay);
+  };
+  /** The scene index of the unit with this serial that is drawn, or -1. */
+  const indexOf = (serial: number): number => {
+    for (let i = 0; i < collected.units; i++) {
+      if (collected.unitSerial[i] === serial && sizeOf[i] > 0) return i;
+    }
+    return -1;
   };
   view.controls?.addEventListener("change", paintOverlay);
   const deaths = createBlasts(DEATH_BLASTS, view.scale);
@@ -814,6 +874,46 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     lastTargets: () => targetCounts,
     lastStates: () => stateCounts,
     lastBars: () => barCounts,
+    setHighlight(serial) {
+      if (serial === highlight) return;
+      highlight = serial;
+      ringed = false;
+      paintOverlay();
+    },
+    pick(x, y) {
+      if (!canvas || collected.frame < 0) return null;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      let found = -1;
+      let best = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < collected.units; i++) {
+        if (sizeOf[i] === 0) continue;
+        if (
+          !projectToCanvas(
+            view.camera,
+            allPositions[i * 3],
+            allPositions[i * 3 + 1],
+            allPositions[i * 3 + 2],
+            width,
+            height,
+            pickAt,
+          )
+        ) {
+          continue;
+        }
+        const gap = Math.hypot(pickAt.x - x, pickAt.y - y);
+        if (gap <= sizeOf[i] / 2 + PICK_SLOP && gap < best) {
+          best = gap;
+          found = i;
+        }
+      }
+      if (found < 0) return null;
+      return {
+        serial: collected.unitSerial[found],
+        def: collected.unitDef[found],
+        team: collected.unitTeam[found],
+      };
+    },
     drawNow: draw,
     dispose() {
       view.controls?.removeEventListener("change", paintOverlay);

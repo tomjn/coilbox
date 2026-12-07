@@ -158,7 +158,7 @@ export const WRECK = "rgba(148, 156, 170, 0.85)";
 export const SHOT = "rgba(255, 236, 170, 0.95)";
 /** The colour of an explosion's circle. */
 export const BLAST_FILL = "rgb(255, 196, 0)";
-const RING = "rgba(255, 255, 255, 0.95)";
+export const RING = "rgba(255, 255, 255, 0.95)";
 const NO_TEAM: TeamStyle = { fill: "rgb(148, 156, 170)", edge: DARK_EDGE };
 
 /** The red, green and blue of a `#rrggbb` or `rgb(r, g, b)` colour, 0 to 255. */

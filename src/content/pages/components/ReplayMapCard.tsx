@@ -101,7 +101,8 @@ function MapCard({
         }
       : null;
 
-  // The unit clicked on the Units map, kept here so the 3D mode rings it too.
+  // The unit clicked on the Units map or the 3D view, kept here so the other
+  // mode rings it too.
   const [chosen, setChosen] = useState<ChosenUnit | null>(null);
 
   // Where the heading has room for the help entry of the mode that is open.
@@ -233,6 +234,7 @@ function MapCard({
               preview={preview}
               track={adopted && track.status === "ready" ? track.handle : null}
               chosen={chosen}
+              onChoose={setChosen}
             />
           ) : (
             <div className="flex h-48 items-center justify-center">

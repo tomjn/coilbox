@@ -478,7 +478,7 @@ export function placeName(
   label.style.visibility = "visible";
 }
 
-function ownerWords(header: ReplayTrackHeader, teamId: number): string {
+export function ownerWords(header: ReplayTrackHeader, teamId: number): string {
   const team = header.teams.find((candidate) => candidate.id === teamId);
   if (!team) return t`no team`;
   const slot = team.id + 1;

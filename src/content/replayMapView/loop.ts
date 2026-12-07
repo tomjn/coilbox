@@ -102,7 +102,7 @@ export interface MapView {
 }
 
 /** How far outside a mark the pointer still finds it, in CSS pixels. */
-const PICK_SLOP = 2;
+export const PICK_SLOP = 2;
 
 /**
  * Draws a track on a canvas as time moves (#3807).
