@@ -1034,11 +1034,12 @@ do
 	same("and none is written", #engine.rows(0, dump.TEAM_PARAMS) + #engine.rows(0, dump.GAME_PARAMS), 0)
 end
 
--- Sight (issue #5631): which ally teams have each unit in line of sight and on
--- radar, read on each sample when the request asks, and written when it changes.
+-- Sight (issues #5631 and #5746): which ally teams have each unit in line of
+-- sight and on radar, read on each sample of every run, and written when it
+-- changes. The request does not ask for it.
 do
-	local engine = newEngine(with({ request = { lastFrame = 1000, sight = true } }))
-	check("the header says sight was asked for", engine.read().blocks[1].json.sight == true)
+	local engine = newEngine(with())
+	check("the header says sight is recorded", engine.read().blocks[1].json.sight == true)
 
 	-- The engine's number also has bits for what was seen before, which the
 	-- recorder leaves out: 4 and 8, and the masks from 256 up.
@@ -1063,15 +1064,6 @@ do
 	check("radar alone is 2", rowIs(rows[2], { hidden, 0, 2 }), show(rows[2]))
 	engine.runTo(6)
 	same("and nothing that did not change", #engine.rows(6, dump.UNIT_SIGHT), 0)
-end
-
--- Sight not asked for: the header says nothing of it, and nothing is read.
-do
-	local engine = newEngine(with())
-	check("the header has no sight", engine.read().blocks[1].json.sight == nil)
-	engine.create(1, 0, 10, 0, 10, { sight = { [1] = 3 } })
-	engine.runTo(3)
-	same("and no sight is written", #engine.rows(0, dump.UNIT_SIGHT) + #engine.rows(3, dump.UNIT_SIGHT), 0)
 end
 
 --------------------------------------------------------------------------------
