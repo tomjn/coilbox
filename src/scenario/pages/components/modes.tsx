@@ -74,6 +74,7 @@ import {
   type ScenarioZone,
   teamOwners,
 } from "../../model";
+import { lastActorFacing } from "./actorFacing";
 import { takeBlueprint } from "./blueprintImport";
 import type { ScenarioEdit } from "./edits";
 import {
@@ -468,7 +469,12 @@ const actorsMode: EditorMode = {
         ? (pos: Point) => {
             const id = crypto.randomUUID();
             onChange((doc) =>
-              addActor(doc, id, { unitDef, team: owner, pos, facing: 0 }),
+              addActor(doc, id, {
+                unitDef,
+                team: owner,
+                pos,
+                facing: lastActorFacing(),
+              }),
             );
             onSelect(placementKey("actor", id));
           }

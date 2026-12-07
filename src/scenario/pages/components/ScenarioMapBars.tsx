@@ -75,11 +75,14 @@ export function ScenarioSelectionBar({
 export function SelectionCountBar({
   what,
   onClear,
+  children,
 }: {
   /** The tally, as `countWords` reads it: "4 actors, 1 group and 2 base
    *  buildings". */
   what: string;
   onClear: () => void;
+  /** Controls that act on the whole selection, such as the actors' facing. */
+  children?: ReactNode;
 }) {
   const { t } = useLingui();
   return (
@@ -87,6 +90,7 @@ export function SelectionCountBar({
       <span className="text-[11px]">
         <Trans>{what} selected</Trans>
       </span>
+      {children}
       <Button
         size="sm"
         variant="ghost"

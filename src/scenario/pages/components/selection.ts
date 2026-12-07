@@ -33,6 +33,7 @@
 
 import { plural, t } from "@lingui/core/macro";
 import type { FootprintMark, SnapBuilding } from "@/blueprint/footprint";
+import { editActor } from "@/lib/scenarioEditing/editing";
 import type { Heading } from "@/placement/mapKeys";
 import {
   type Placement,
@@ -41,6 +42,7 @@ import {
 } from "@/placement/placements";
 import {
   baseBuildings,
+  type Facing,
   type Point,
   type Scenario,
   type ScenarioZone,
@@ -396,6 +398,41 @@ export function turnSelection(
 ): Scenario {
   return selection.reduce(
     (doc, key) => turnOnMap(doc, key, steps, layoutEdit),
+    scenario,
+  );
+}
+
+/** The ids of the actors in the selection, in the order they were selected. */
+export function selectedActorIds(selection: MapSelection): string[] {
+  return selection.flatMap((key) => {
+    const ref = parsePlacementKey(key);
+    return ref?.kind === "actor" ? [ref.id] : [];
+  });
+}
+
+/** The facing every selected actor shares, or null when they face different
+ *  ways or none is selected (issue #5750). */
+export function sharedActorFacing(
+  scenario: Scenario,
+  selection: MapSelection,
+): Facing | null {
+  const ids = new Set(selectedActorIds(selection));
+  const facings = new Set(
+    scenario.actors.filter((a) => ids.has(a.id)).map((a) => a.facing),
+  );
+  return facings.size === 1 ? [...facings][0] : null;
+}
+
+/** The document with every selected actor facing one way, as one edit (issue
+ *  #5750). Everything else selected is left alone: a base's buildings keep
+ *  their own rules for turning, and a group's units have no facing. */
+export function faceSelection(
+  scenario: Scenario,
+  selection: MapSelection,
+  facing: Facing,
+): Scenario {
+  return selectedActorIds(selection).reduce(
+    (doc, id) => editActor(doc, id, { facing }),
     scenario,
   );
 }
