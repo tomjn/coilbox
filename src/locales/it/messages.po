@@ -42026,6 +42026,10 @@ msgstr "Registrato per il riavvolgimento. La traccia occupa {size}."
 msgid "Recorded match"
 msgstr "Partita registrata"
 
+#: src/content/pages/components/ReplayMap3D.tsx
+msgid "Recorded match in 3D"
+msgstr ""
+
 #: src/content/pages/components/MissingContentNotice.tsx
 #, fuzzy
 msgid "Recorded on {engineVersion}. A replay only plays on that version."
@@ -57376,6 +57380,7 @@ msgstr "Dimensione sconosciuta"
 msgid "unknown type"
 msgstr "tipo sconosciuto"
 
+#: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/content/useUnitNames.ts
 #, fuzzy

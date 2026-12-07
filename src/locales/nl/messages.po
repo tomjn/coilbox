@@ -42026,6 +42026,10 @@ msgstr "Opgenomen voor terugspoelen. De track neemt {size} in beslag."
 msgid "Recorded match"
 msgstr "Opgenomen wedstrijd"
 
+#: src/content/pages/components/ReplayMap3D.tsx
+msgid "Recorded match in 3D"
+msgstr ""
+
 #: src/content/pages/components/MissingContentNotice.tsx
 #, fuzzy
 msgid "Recorded on {engineVersion}. A replay only plays on that version."
@@ -57376,6 +57380,7 @@ msgstr "Onbekende grootte"
 msgid "unknown type"
 msgstr "onbekend type"
 
+#: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/content/useUnitNames.ts
 #, fuzzy
