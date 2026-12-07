@@ -11,6 +11,7 @@ import {
   ANALYSIS_ACTION_ATTRIBUTE,
   ANALYSIS_SECTION_ID,
 } from "../../replayAnalysis";
+import type { WorldBox } from "../../replayBoxCount";
 import { startDots } from "../../replayMapLayers";
 import type { MapLayer } from "../../replayMapLayerToggles";
 import type { ReplayClock } from "../../replayMapView/clock";
@@ -536,6 +537,8 @@ export function ReplayMapUnits({
   minimapUrl,
   chosen,
   onChoose,
+  box,
+  onBox,
 }: {
   handle: ReplayTrackHandle;
   /** Whose colours the teams wear: the chart's, from the replay's own match. */
@@ -548,6 +551,9 @@ export function ReplayMapUnits({
   /** The clicked unit, held by the card so the 3D mode can ring it too. */
   chosen: ChosenUnit | null;
   onChoose: (chosen: ChosenUnit | null) => void;
+  /** The box drawn with Shift, held by the card so the 3D mode has it too. */
+  box: WorldBox | null;
+  onBox: (box: WorldBox | null) => void;
 }) {
   const { clock } = useMatchClock();
   if (!adopted) return null;
@@ -561,6 +567,8 @@ export function ReplayMapUnits({
       minimapUrl={minimapUrl}
       chosen={chosen}
       setChosen={onChoose}
+      box={box}
+      onBox={onBox}
     />
   );
 }
@@ -582,6 +590,8 @@ function UnitsView({
   minimapUrl,
   chosen,
   setChosen,
+  box,
+  onBox,
 }: {
   handle: ReplayTrackHandle;
   info: DemoInfo;
@@ -591,6 +601,8 @@ function UnitsView({
   minimapUrl: string | null;
   chosen: ChosenUnit | null;
   setChosen: (chosen: ChosenUnit | null) => void;
+  box: WorldBox | null;
+  onBox: (box: WorldBox | null) => void;
 }) {
   const { t: tr } = useLingui();
   const keys = useTimelineKeys();
@@ -603,7 +615,7 @@ function UnitsView({
   const viewRef = useRef<MapView | null>(null);
   const zoom = useMapZoom(groundRef, mapX / mapZ);
   useBattleZoom(zoom.zoomTo, mapX, mapZ);
-  const boxSelect = useBoxSelect(groundRef, mapX, mapZ, zoom.view);
+  const boxSelect = useBoxSelect(groundRef, mapX, mapZ, zoom.view, box, onBox);
   // Read by the loop at each picture, so a pan draws without a new loop.
   const zoomRef = useRef(zoom.view);
   zoomRef.current = zoom.view;

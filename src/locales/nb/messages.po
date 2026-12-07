@@ -13750,6 +13750,7 @@ msgid "Battle {linkBattle} is no longer open on {name}."
 msgstr "Kamp {linkBattle} er ikke lenger åpen på {name}."
 
 #: src/content/pages/components/ReplayBattleArea.tsx
+#: src/content/pages/components/ReplayMap3D.tsx
 msgid "Battle {number}"
 msgstr ""
 
@@ -47065,6 +47066,7 @@ msgstr "Vis tidslinjen"
 msgid "Show the top, front and side views beside the perspective view, or go back to one view"
 msgstr "Vis visningene ovenfra, forfra og fra siden ved siden av perspektivvisningen, eller gå tilbake til én visning"
 
+#: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
 msgid "Show the whole map"
 msgstr ""

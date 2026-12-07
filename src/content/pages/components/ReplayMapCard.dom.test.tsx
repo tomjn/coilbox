@@ -21,6 +21,7 @@ import {
 import { useEffect } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ExpandBounds } from "../../../mapconv/pages/components/useExpandedFrame";
 import type {
@@ -3603,5 +3604,123 @@ describe("the Drawings switch (#5635)", () => {
     await settle();
     expect(drawings.getAttribute("aria-pressed")).toBe("false");
     expect(localStorage.getItem("coilbox.replayMap.drawings")).toBe("off");
+  });
+});
+
+describe("the 3D view does what the flat map does (#5741)", () => {
+  const open3d = async () => {
+    await act(async () => {
+      fireEvent.click(screen.getByRole("radio", { name: "3D" }));
+    });
+    await settle();
+  };
+  /** A view with a canvas in the page, a camera and the orbit controls. */
+  function realView() {
+    const host = document.createElement("div");
+    const domElement = document.createElement("canvas");
+    host.append(domElement);
+    document.body.append(host);
+    const camera = new THREE.PerspectiveCamera(45, 1.6, 0.1, 1000);
+    camera.position.set(0, 70, 100);
+    const controls = new OrbitControls(camera, domElement);
+    VIEW_3D = {
+      scene: new THREE.Scene(),
+      scale: 0.01,
+      render: () => {},
+      camera,
+      controls,
+      renderer: { domElement },
+    } as unknown as typeof VIEW_3D;
+    return { host, camera, controls };
+  }
+
+  it("outlines and counts a box drawn on the Units map, and Escape in 3D clears it", async () => {
+    await show();
+    await press("PageUp", 3);
+    const init = { pointerId: 7, button: 0, shiftKey: true };
+    fireEvent.pointerDown(canvas(), { ...init, clientX: 300, clientY: 200 });
+    fireEvent.pointerMove(canvas(), { ...init, clientX: 450, clientY: 300 });
+    fireEvent.pointerUp(canvas(), { ...init, clientX: 450, clientY: 300 });
+    await settle();
+    const flat = screen.getByRole("region", { name: "Units in the box" });
+    const counted = flat.textContent;
+    expect(counted).toMatch(/1 unit, 25 metal/);
+
+    await open3d();
+    const panel = screen.getByRole("region", { name: "Units in the box" });
+    expect(panel.textContent).toBe(counted);
+
+    fireEvent.keyDown(
+      screen.getByRole("group", { name: "Recorded match in 3D" }),
+      { key: "Escape" },
+    );
+    await settle();
+    expect(
+      screen.queryByRole("region", { name: "Units in the box" }),
+    ).toBeNull();
+  });
+
+  it("draws a box with Shift and a drag on the ground, which the rail counts and the camera does not follow", async () => {
+    const { host, camera } = realView();
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    const domElement = host.querySelector("canvas") as HTMLCanvasElement;
+    domElement.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 800, height: 500 }) as DOMRect;
+    try {
+      await show();
+      await press("PageUp", 3);
+      await open3d();
+      // From near one corner of the 4,096 by 3,072 elmo map to the other.
+      const toScreen = (x: number, z: number) => {
+        const v = new THREE.Vector3((x - 2048) * 0.01, 0, (z - 1536) * 0.01);
+        v.project(camera);
+        return {
+          clientX: ((v.x + 1) / 2) * 800,
+          clientY: ((1 - v.y) / 2) * 500,
+        };
+      };
+      const before = camera.position.clone();
+      const init = { pointerId: 9, button: 0, shiftKey: true };
+      fireEvent.pointerDown(domElement, { ...init, ...toScreen(10, 10) });
+      fireEvent.pointerMove(domElement, { ...init, ...toScreen(4086, 3062) });
+      fireEvent.pointerUp(domElement, { ...init, ...toScreen(4086, 3062) });
+      await settle();
+      const panel = screen.getByRole("region", { name: "Units in the box" });
+      expect(panel.textContent).toContain("Team 1");
+      expect(panel.textContent).toContain("Team 2");
+      expect(camera.position.distanceTo(before)).toBeCloseTo(0);
+      // Shown on the Units map too.
+      await act(async () => {
+        fireEvent.click(screen.getByRole("radio", { name: "Units" }));
+      });
+      await settle();
+      expect(document.querySelector("[data-box-select]")).not.toBeNull();
+    } finally {
+      (VIEW_3D as unknown as { controls: OrbitControls }).controls.dispose();
+      host.remove();
+    }
+  });
+
+  it("has a button that takes the camera back to where it opened", async () => {
+    const { host, camera, controls } = realView();
+    try {
+      await show();
+      await open3d();
+      const opened = camera.position.clone();
+      camera.position.set(30, 10, -20);
+      controls.target.set(5, 0, 5);
+      controls.update();
+      expect(camera.position.distanceTo(opened)).toBeGreaterThan(1);
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Show the whole map" }),
+      );
+      expect(camera.position.distanceTo(opened)).toBeCloseTo(0);
+      expect(controls.target.length()).toBeCloseTo(0);
+    } finally {
+      controls.dispose();
+      host.remove();
+    }
   });
 });
