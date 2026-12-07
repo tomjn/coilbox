@@ -351,7 +351,7 @@ fn a_battle_counts_the_units_each_team_had_there_and_the_wrecks_left() {
     assert_eq!(b.teams.present_metal, vec![200, 100]);
     assert_eq!(b.teams.present_energy, vec![2000, 1000]);
     assert_eq!(b.types.present, vec![2, 1]);
-    assert_eq!(stats.missing, vec!["matchups.damage", "awards"]);
+    assert_eq!(stats.missing, vec!["matchups.damage", "awards", "scouting"]);
 }
 
 #[test]
@@ -362,7 +362,12 @@ fn a_track_with_no_feature_metal_names_the_wreck_value_missing() {
     assert_eq!(b.wreck_metal, vec![None]);
     assert_eq!(
         stats.missing,
-        vec!["battles.wreckMetal", "matchups.damage", "awards"]
+        vec![
+            "battles.wreckMetal",
+            "matchups.damage",
+            "awards",
+            "scouting"
+        ]
     );
 }
 
@@ -372,5 +377,8 @@ fn a_log_with_no_damage_stretches_has_no_battles() {
     let stats = stats_of(&log, &mut track(8, &fight_units(), &[]));
 
     assert_eq!((stats.battles, stats.battle_rules), (None, None));
-    assert_eq!(stats.missing, vec!["battles", "matchups.damage", "awards"]);
+    assert_eq!(
+        stats.missing,
+        vec!["battles", "matchups.damage", "awards", "scouting"]
+    );
 }

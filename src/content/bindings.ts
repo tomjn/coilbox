@@ -2043,6 +2043,31 @@ export interface MatchStats {
     /** Finished enemy units destroyed that have no metal cost. */
     unpriced: number;
   };
+  /**
+   * When each side first saw what its enemies had. A frame is `null` where
+   * the side never saw it. Added in version 9, and named in `missing` for a
+   * track from before recorder version 11, which holds no sight.
+   */
+  scouting?: {
+    /** Each side and each unit type a team of another side had. */
+    types: {
+      side: number[];
+      type: number[];
+      /** The first frame the side had an enemy unit of the type in sight. */
+      seen: (number | null)[];
+      /** The first frame the side had one on radar. */
+      radar: (number | null)[];
+    };
+    /** Each side and each team of another side. */
+    teams: {
+      side: number[];
+      team: number[];
+      /** The first frame the side had the team's start unit in sight. */
+      startUnit: (number | null)[];
+      /** The first frame the side had any of the team's buildings in sight. */
+      building: (number | null)[];
+    };
+  };
 }
 
 /** Why a replay has no match stats file. */
