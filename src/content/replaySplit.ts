@@ -21,8 +21,8 @@ const KEY = "coilbox.replayPage.mapShare";
 export const MAP_MIN = 576;
 
 /**
- * The narrowest the panels column goes: 28rem. The tab list fits on one line,
- * and the unit table's name column (12rem) keeps room for a few numbers before
+ * The narrowest the panels column goes: 28rem. The tab list wraps onto a
+ * second line when it does not fit (#5744), and the unit table's name column (12rem) keeps room for a few numbers before
  * the table scrolls sideways, as it already does when it is wider than that.
  */
 export const PANEL_MIN = 448;

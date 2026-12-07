@@ -86,7 +86,7 @@ export function ReplayPanel({
       onValueChange={(next) => onTab(next as ReplayTab)}
       className="min-h-0 gap-3 xl:h-full"
     >
-      <TabsList className="max-w-full shrink-0 justify-start">
+      <TabsList className="max-w-full shrink-0 flex-wrap justify-start group-data-[orientation=horizontal]/tabs:h-auto">
         {listed.map((id) => (
           <TabsTrigger key={id} value={id}>
             {names[id]}
