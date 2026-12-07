@@ -21452,6 +21452,10 @@ msgstr "下载 {gameLabel}"
 msgid "Download {list} first"
 msgstr "请先下载 {list}"
 
+#: src/content/pages/components/MapDownloadThumb.tsx
+msgid "Download {mapName}"
+msgstr ""
+
 #: src/challenge/SubstitutedMapNote.tsx
 #, fuzzy
 msgid "Download {original}"
@@ -21563,7 +21567,7 @@ msgstr ""
 msgid "Download failed"
 msgstr "下载失败"
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 #, fuzzy
 msgid "Download failed: {downloadError}"
 msgstr "下载失败：{downloadError}"
@@ -21634,11 +21638,6 @@ msgstr "下载事件日志"
 msgid "Download the hub's track ({size})"
 msgstr ""
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-#, fuzzy
-msgid "Download the map for {battleTitle}"
-msgstr "下载 {battleTitle} 的地图"
-
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "Download what {name} needs"
@@ -21694,15 +21693,14 @@ msgstr "下载中"
 msgid "Downloading {fileName}"
 msgstr "正在下载 {fileName}"
 
+#: src/content/pages/components/MapDownloadThumb.tsx
+msgid "Downloading {mapName}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Downloading an import"
 msgstr "正在下载导入内容"
-
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-#, fuzzy
-msgid "Downloading map for {battleTitle}"
-msgstr "正在下载 {battleTitle} 的地图"
 
 #: src/content/pages/components/HubTrackOffer.tsx
 msgid "Downloading the track…"
@@ -21711,12 +21709,12 @@ msgstr ""
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/components/SuggestionsList.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/home/zones/SuggestedMap.tsx
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
 #, fuzzy
 msgid "Downloading…"
 msgstr "正在下载…"
@@ -31411,7 +31409,7 @@ msgstr "地图未安装"
 msgid "Map not installed: <0>{missingName}</0>"
 msgstr "地图未安装：<0>{missingName}</0>"
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 #, fuzzy
 msgid "Map not installed. Click to download."
 msgstr "地图未安装。点击下载。"
@@ -31508,17 +31506,13 @@ msgstr ""
 msgid "Map view"
 msgstr "地图视图"
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-#, fuzzy
-msgid "Map: {battleMap}"
-msgstr "地图：{battleMap}"
-
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Map: {mapFilter}"
 msgstr "地图：{mapFilter}"
 
 #: src/conquest/pages/components/BattleOverlayParts.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/multiplayer/battle/MissingMapBox.tsx
@@ -43691,10 +43685,9 @@ msgstr "重试"
 msgid "Retry {0}"
 msgstr "重试 {0}"
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-#, fuzzy
-msgid "Retry downloading the map for {battleTitle}"
-msgstr "重试下载 {battleTitle} 的地图"
+#: src/content/pages/components/MapDownloadThumb.tsx
+msgid "Retry downloading {mapName}"
+msgstr ""
 
 #: src/home/zones/SuggestedMap.tsx
 #, fuzzy

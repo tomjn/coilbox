@@ -21452,6 +21452,10 @@ msgstr "{gameLabel} herunterladen"
 msgid "Download {list} first"
 msgstr "Zuerst {list} herunterladen"
 
+#: src/content/pages/components/MapDownloadThumb.tsx
+msgid "Download {mapName}"
+msgstr ""
+
 #: src/challenge/SubstitutedMapNote.tsx
 #, fuzzy
 msgid "Download {original}"
@@ -21563,7 +21567,7 @@ msgstr ""
 msgid "Download failed"
 msgstr "Download fehlgeschlagen"
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 #, fuzzy
 msgid "Download failed: {downloadError}"
 msgstr "Download fehlgeschlagen: {downloadError}"
@@ -21634,11 +21638,6 @@ msgstr "Ereignisprotokoll herunterladen"
 msgid "Download the hub's track ({size})"
 msgstr ""
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-#, fuzzy
-msgid "Download the map for {battleTitle}"
-msgstr "Karte für {battleTitle} herunterladen"
-
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "Download what {name} needs"
@@ -21694,15 +21693,14 @@ msgstr "Wird heruntergeladen"
 msgid "Downloading {fileName}"
 msgstr "Lade {fileName} herunter"
 
+#: src/content/pages/components/MapDownloadThumb.tsx
+msgid "Downloading {mapName}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Downloading an import"
 msgstr "Lade einen Import herunter"
-
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-#, fuzzy
-msgid "Downloading map for {battleTitle}"
-msgstr "Lade Karte für {battleTitle} herunter"
 
 #: src/content/pages/components/HubTrackOffer.tsx
 msgid "Downloading the track…"
@@ -21711,12 +21709,12 @@ msgstr ""
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/components/SuggestionsList.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/home/zones/SuggestedMap.tsx
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
 #, fuzzy
 msgid "Downloading…"
 msgstr "Wird heruntergeladen…"
@@ -31411,7 +31409,7 @@ msgstr "Karte nicht installiert"
 msgid "Map not installed: <0>{missingName}</0>"
 msgstr "Karte nicht installiert: <0>{missingName}</0>"
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 #, fuzzy
 msgid "Map not installed. Click to download."
 msgstr "Karte nicht installiert. Klicken zum Herunterladen."
@@ -31508,17 +31506,13 @@ msgstr ""
 msgid "Map view"
 msgstr "Kartenansicht"
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-#, fuzzy
-msgid "Map: {battleMap}"
-msgstr "Karte: {battleMap}"
-
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Map: {mapFilter}"
 msgstr "Karte: {mapFilter}"
 
 #: src/conquest/pages/components/BattleOverlayParts.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/multiplayer/battle/MissingMapBox.tsx
@@ -43691,10 +43685,9 @@ msgstr "Erneut versuchen"
 msgid "Retry {0}"
 msgstr "{0} erneut versuchen"
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-#, fuzzy
-msgid "Retry downloading the map for {battleTitle}"
-msgstr "Download der Karte für {battleTitle} erneut versuchen"
+#: src/content/pages/components/MapDownloadThumb.tsx
+msgid "Retry downloading {mapName}"
+msgstr ""
 
 #: src/home/zones/SuggestedMap.tsx
 #, fuzzy

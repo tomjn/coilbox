@@ -17581,6 +17581,10 @@ msgstr ""
 msgid "Download {list} first"
 msgstr ""
 
+#: src/content/pages/components/MapDownloadThumb.tsx
+msgid "Download {mapName}"
+msgstr ""
+
 #: src/challenge/SubstitutedMapNote.tsx
 msgid "Download {original}"
 msgstr ""
@@ -17673,7 +17677,7 @@ msgstr ""
 msgid "Download failed"
 msgstr ""
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 msgid "Download failed: {downloadError}"
 msgstr ""
 
@@ -17733,10 +17737,6 @@ msgstr ""
 msgid "Download the hub's track ({size})"
 msgstr ""
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-msgid "Download the map for {battleTitle}"
-msgstr ""
-
 #: src/scenario/pages/ScenariosPage.tsx
 msgid "Download what {name} needs"
 msgstr ""
@@ -17782,12 +17782,12 @@ msgstr ""
 msgid "Downloading {fileName}"
 msgstr ""
 
-#: src/deeplink/DeepLinkHandler.tsx
-msgid "Downloading an import"
+#: src/content/pages/components/MapDownloadThumb.tsx
+msgid "Downloading {mapName}"
 msgstr ""
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-msgid "Downloading map for {battleTitle}"
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Downloading an import"
 msgstr ""
 
 #: src/content/pages/components/HubTrackOffer.tsx
@@ -17797,12 +17797,12 @@ msgstr ""
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/components/SuggestionsList.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/home/zones/SuggestedMap.tsx
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
 msgid "Downloading…"
 msgstr ""
 
@@ -25741,7 +25741,7 @@ msgstr ""
 msgid "Map not installed: <0>{missingName}</0>"
 msgstr ""
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 msgid "Map not installed. Click to download."
 msgstr ""
 
@@ -25823,15 +25823,12 @@ msgstr ""
 msgid "Map view"
 msgstr ""
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-msgid "Map: {battleMap}"
-msgstr ""
-
 #: src/content/pages/ReplaysPage.tsx
 msgid "Map: {mapFilter}"
 msgstr ""
 
 #: src/conquest/pages/components/BattleOverlayParts.tsx
+#: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/multiplayer/battle/MissingMapBox.tsx
@@ -35787,8 +35784,8 @@ msgstr ""
 msgid "Retry {0}"
 msgstr ""
 
-#: src/multiplayer/battles/BattleRowMapThumb.tsx
-msgid "Retry downloading the map for {battleTitle}"
+#: src/content/pages/components/MapDownloadThumb.tsx
+msgid "Retry downloading {mapName}"
 msgstr ""
 
 #: src/home/zones/SuggestedMap.tsx
