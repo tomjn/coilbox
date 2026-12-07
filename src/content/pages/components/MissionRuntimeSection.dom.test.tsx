@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 /**
- * The Mission runtime section starts collapsed on the game page (it can run to
- * a full install summary, capability breakdown and written-missions list), and
- * opens on a click of its own heading. Everything scenarioRuntimeStatus and
- * useScenarios would otherwise reach for is stubbed, since this is about the
- * collapse behaviour rather than any install flow.
+ * The Mission runtime section shows open on the game page, with no heading to
+ * expand (issue #5749), and a packaged game shows the install button disabled
+ * with the reason beside it. Everything scenarioRuntimeStatus and useScenarios
+ * would otherwise reach for is stubbed, since this is about what shows rather
+ * than any install flow.
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameItem } from "../../bindings";
 
@@ -46,17 +46,34 @@ const GAME: GameItem = {
 // install state.
 const BODY_TEXT = "This build of coilbox has no mission runtime to install.";
 
+const PACKAGED: GameItem = {
+  ...GAME,
+  primaryArchive: { name: "testgame.sd7", path: "/data/games/testgame.sd7" },
+};
+
 describe("MissionRuntimeSection", () => {
-  it("starts closed and opens the body on a click of its heading", async () => {
+  it("shows its body under a plain heading, with nothing to expand", async () => {
     render(<MissionRuntimeSection game={GAME} />);
 
-    const trigger = await screen.findByRole("button", {
-      name: /Mission runtime/,
-    });
-    expect(screen.queryByText(BODY_TEXT)).toBeNull();
-
-    fireEvent.click(trigger);
-
     expect(await screen.findByText(BODY_TEXT)).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Mission runtime" }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: /Mission runtime/ }),
+    ).toBeNull();
+  });
+
+  it("shows a packaged game the install button, disabled, with why beside it", async () => {
+    render(<MissionRuntimeSection game={PACKAGED} />);
+
+    const button = await screen.findByRole("button", {
+      name: "Install the mission runtime",
+    });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    const note = document.getElementById(
+      button.getAttribute("aria-describedby") ?? "",
+    );
+    expect(note?.textContent).toContain("is a packaged archive");
   });
 });

@@ -8,7 +8,7 @@ import {
   Loader2,
   Trash2,
 } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
   Collapsible,
@@ -577,31 +577,25 @@ function DuplicateFolders({
 }
 
 /**
- * The "Mission runtime" heading both branches below share, collapsed by
- * default. This section is the game page's longest, running to a full install
- * summary, a capability breakdown and a written-missions list, and this page
- * has only ever had one caller, so it can start closed without any other
- * screen noticing.
+ * The "Mission runtime" heading both branches below share. It stays open,
+ * because the game page has tabs now and this section is how a player finds
+ * the install button (issue #5749). The lists inside it still collapse.
  */
 function RuntimeSectionShell({ children }: { children: ReactNode }) {
   return (
-    <Collapsible className="flex flex-col gap-2">
-      <CollapsibleTrigger className="group flex w-fit cursor-pointer items-center gap-1 text-left">
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90" />
-        <h2 className="text-sm font-medium">
-          <Trans>Mission runtime</Trans>
-        </h2>
-      </CollapsibleTrigger>
-      <CollapsibleContent className="mt-2 flex flex-col gap-2">
-        {children}
-      </CollapsibleContent>
-    </Collapsible>
+    <section className="flex flex-col gap-2">
+      <h2 className="text-sm font-medium">
+        <Trans>Mission runtime</Trans>
+      </h2>
+      {children}
+    </section>
   );
 }
 
 /**
- * What a packaged `.sd7`/`.sdz` gets in place of the install action: why the
- * runtime cannot go into it, and the test mutator coilbox generates instead.
+ * What a packaged `.sd7`/`.sdz` gets: the install button, disabled, with why
+ * the runtime cannot go into it beside it, and the test mutator coilbox
+ * generates instead below.
  *
  * The capabilities are listed against the runtime coilbox ships, because that is
  * the one the mutator carries, so every type it declares is one a scenario
@@ -617,6 +611,7 @@ function PackagedOffer({
   available: RuntimeMarker | null;
 }) {
   const { t } = useLingui();
+  const reasonId = useId();
   const { reason, offer, limit } = mutatorOffer(gameName, available);
   const { conditions, actions } = runtimeCapabilities(available, available);
   const conditionCount = conditions.length;
@@ -624,8 +619,19 @@ function PackagedOffer({
   return (
     <RuntimeSectionShell>
       <div className="flex flex-col gap-3 rounded-lg border border-border/50 bg-card p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p
+            id={reasonId}
+            className="max-w-prose text-sm text-muted-foreground"
+          >
+            {reason}
+          </p>
+          <Button type="button" size="sm" disabled aria-describedby={reasonId}>
+            <Download className="size-4" />
+            {installLabel("missing")}
+          </Button>
+        </div>
         <div className="flex max-w-prose flex-col gap-2 text-sm text-muted-foreground">
-          <p>{reason}</p>
           <p>{offer}</p>
           {limit && <p>{limit}</p>}
         </div>
@@ -649,7 +655,8 @@ function PackagedOffer({
  *
  * Only a loose `.sdd` can be installed into. Adoption means the game bundles
  * `luarules/`, `luaui/` and `missions/`, which coilbox cannot write into a
- * packaged `.sd7`/`.sdz`. A packaged game gets {@link PackagedOffer} instead.
+ * packaged `.sd7`/`.sdz`. A packaged game gets {@link PackagedOffer}, which
+ * shows the button disabled and says why.
  *
  * Coilbox's own generated games get neither (issue #817). They are loose
  * `.sdd`s, so this used to offer to install a runtime into one, but coilbox
