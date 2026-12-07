@@ -2587,6 +2587,19 @@ describe("the map card's modes", () => {
     await pick("3D");
     expect(screen.queryByRole("button", { name: "Zoom in" })).toBeNull();
   });
+
+  it("keeps the zoom buttons and marks in the map's own stacking, under the timeline dock (#5743)", async () => {
+    await show();
+    // An isolated box keeps its children's z-index inside it, so the dock,
+    // which stacks above the map, covers the buttons too.
+    const isolated = () =>
+      document
+        .querySelector("[data-map-ground]")
+        ?.classList.contains("isolate");
+    expect(isolated()).toBe(true);
+    await pick("Heat");
+    expect(isolated()).toBe(true);
+  });
 });
 
 describe("the 3D view's viewport", () => {
