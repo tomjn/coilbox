@@ -21,6 +21,7 @@ import {
   boxFromDrag,
   countWords,
   entryKeys,
+  faceSelection,
   inBox,
   inSelection,
   keysInBox,
@@ -32,6 +33,7 @@ import {
   removeSelection,
   selectionCountWords,
   selectOne,
+  sharedActorFacing,
   stillThere,
   toggleKey,
   turnedManyWords,
@@ -668,6 +670,24 @@ describe("one undo for a whole multi-selection edit", () => {
     const back = undoEdit(history, next);
     expect(back?.document).toEqual(doc);
     expect(back?.history.past).toEqual([]);
+  });
+});
+
+describe("facing the selected actors one way (issue #5750)", () => {
+  it("sets every selected actor and leaves a building and a group alone", () => {
+    const doc = document();
+    const keys = ["actor:a1", "actor:a2", "base:b1#1", "group:g1#0"];
+    const next = faceSelection(doc, keys, 2);
+    expect(next.actors.map((a) => a.facing)).toEqual([2, 2]);
+    expect(next.blueprints).toBe(doc.blueprints);
+    expect(next.bases).toBe(doc.bases);
+    expect(next.groups).toBe(doc.groups);
+  });
+
+  it("calls actors facing different ways mixed, and names one they share", () => {
+    const doc = document();
+    expect(sharedActorFacing(doc, ["actor:a1", "actor:a2"])).toBeNull();
+    expect(sharedActorFacing(doc, ["actor:a2", "base:b1#0"])).toBe(1);
   });
 });
 

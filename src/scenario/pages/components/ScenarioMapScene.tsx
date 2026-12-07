@@ -988,7 +988,9 @@ export const ScenarioMapScene = forwardRef<
               for what is true of the whole scene (issue #2350). */}
           {selection.length > 1 && (
             <TallyBar
+              scenario={scenario}
               selection={selection}
+              onChange={onChange}
               onClear={() => setSelection(NO_SELECTION)}
             />
           )}

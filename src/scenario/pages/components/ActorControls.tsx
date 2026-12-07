@@ -42,7 +42,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { SlidersHorizontal } from "lucide-react";
 import { useId } from "react";
-import { OptionSelect } from "@/components/OptionSelect";
 import { Label } from "@/components/ui/label";
 import {
   Popover,
@@ -54,9 +53,10 @@ import { Switch } from "@/components/ui/switch";
 import { MIN_ACTOR_HP } from "@/lib/scenarioEditing/editing";
 import { useFieldText } from "@/lib/useFieldText";
 import type { Participant } from "@/play/config";
-import type { ActorState, Facing, ScenarioActor } from "../../model";
+import type { ActorState, ScenarioActor } from "../../model";
 import type { MissionIssue } from "../../validate";
 import { DifficultyRangeFields } from "./DifficultyRangeFields";
+import { FacingSelect } from "./FacingSelect";
 import { FieldProblem, RowProblem } from "./panels";
 import { TeamSelect } from "./TeamSelect";
 import { entryFieldProblem } from "./triggerProblems";
@@ -78,13 +78,6 @@ export function ActorControls({
   onState: (state: ActorState) => void;
 }) {
   const { t } = useLingui();
-  // The engine's four facings, in the order it numbers them.
-  const facings = [
-    { value: "0", label: t`Faces south` },
-    { value: "1", label: t`Faces east` },
-    { value: "2", label: t`Faces north` },
-    { value: "3", label: t`Faces west` },
-  ];
   const state = actor.state ?? {};
   const [shown, setShown] = useFieldText(
     String(Math.round((state.hp ?? 1) * 100)),
@@ -132,13 +125,10 @@ export function ActorControls({
           <RowProblem problem={posProblem} />
           <RowProblem problem={unitDefProblem} />
           <Field label={t`Facing`}>
-            <OptionSelect
-              size="sm"
-              value={String(actor.facing)}
-              onValueChange={(value) =>
-                onEdit({ facing: (Number(value) % 4) as Facing })
-              }
-              options={facings}
+            <FacingSelect
+              value={actor.facing}
+              onChange={(facing) => onEdit({ facing })}
+              ariaLabel={t`Facing`}
             />
           </Field>
 

@@ -19439,19 +19439,19 @@ msgstr ""
 msgid "Faces"
 msgstr ""
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 msgid "Faces east"
 msgstr ""
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 msgid "Faces north"
 msgstr ""
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 msgid "Faces south"
 msgstr ""
 
-#: src/scenario/pages/components/ActorControls.tsx
+#: src/scenario/pages/components/FacingSelect.tsx
 msgid "Faces west"
 msgstr ""
 
@@ -19462,6 +19462,10 @@ msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "Facing {way}."
+msgstr ""
+
+#: src/scenario/pages/components/ScenarioMapSceneBars.tsx
+msgid "Facing of the selected actors"
 msgstr ""
 
 #: src/lego/pages/components/WeaponsSection.tsx
@@ -26608,6 +26612,10 @@ msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Missions ({missionCount})"
+msgstr ""
+
+#: src/scenario/pages/components/FacingSelect.tsx
+msgid "Mixed facings"
 msgstr ""
 
 #: src/lego/pages/components/BuilderReport.tsx
