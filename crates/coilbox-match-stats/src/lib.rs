@@ -146,7 +146,8 @@ pub struct ScoutingTypes {
     #[serde(rename = "type")]
     pub unit_type: Vec<u32>,
     /// The first frame the side had an enemy unit of the type in line of
-    /// sight, and the first it had one on radar.
+    /// sight, and the first it had one on radar. The engine puts a unit in
+    /// line of sight on radar too, so `radar` is never later than `seen`.
     pub seen: Vec<Option<i32>>,
     pub radar: Vec<Option<i32>>,
 }

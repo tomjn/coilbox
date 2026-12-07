@@ -380,9 +380,9 @@ A status key holds every ally team that had the unit in line of sight or on rada
 | Bit | Value | Set when |
 | --- | --- | --- |
 | 0 | 1 | the ally team has the unit in line of sight |
-| 1 | 2 | the ally team has the unit on radar |
+| 1 | 2 | the ally team has the unit on radar or in line of sight |
 
-An ally team that has neither is not held. The unit's own ally team always has both. The bits are the engine's own, read with `Spring.GetUnitLosState` on the frames the recorder samples units. The engine's bits for what an ally team saw before are not kept.
+An ally team that has neither is not held. The unit's own ally team always has both. The engine sets the radar bit whenever it sets the line of sight bit (`CUnit::CalcLosStatus` in `rts/Sim/Units/Unit.cpp`), so a unit in line of sight is always on radar too. A unit is on radar and out of sight, 2 alone, when an enemy radar covers it and no enemy sees it. A unit with radar stealth is never on radar alone. The bits are the engine's own, read with `Spring.GetUnitLosState` on the frames the recorder samples units. The engine's bits for what an ally team saw before are not kept.
 
 The file stores only what changed, as for unit rules parameters. Each status key carries the ally teams whose bits are not what the unit's key before it in the window had. An ally team that stops seeing the unit is carried with 0. A unit's first status key in a window carries every ally team that sees it.
 
