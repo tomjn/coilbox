@@ -10,7 +10,6 @@
 //! [`track_store::store`] like a recorded one, so a file for another match is
 //! not kept either. Nothing here runs unless the player asks.
 
-use std::collections::HashSet;
 use std::path::Path;
 use std::time::Duration;
 
@@ -18,9 +17,10 @@ use coilbox_track_thin::RECORDER_VERSION;
 use coilbox_ui_error::UiError;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Manager, Runtime};
 
 use super::analysis::store::valid_game_id;
+use super::open_tracks::OpenTracks;
 use super::track_budget;
 use super::track_store::{self, TrackState};
 
@@ -179,6 +179,7 @@ pub async fn download(
     tracks: &Path,
     game_id: &str,
     budget: u64,
+    open: &OpenTracks,
 ) -> Result<Downloaded, String> {
     let game_id = valid_game_id(game_id)?;
     if track_store::state(tracks, &game_id)? == Some(TrackState::Current) {
@@ -189,6 +190,7 @@ pub async fn download(
     };
     let bytes = fetch(&offer).await?;
     let tracks = tracks.to_path_buf();
+    let open = open.clone();
     tauri::async_runtime::spawn_blocking(move || {
         track_store::store(&tracks, &game_id, |path| std::fs::write(path, &bytes)).map_err(
             |why| -> String {
@@ -199,7 +201,7 @@ pub async fn download(
                 .into()
             },
         )?;
-        track_budget::enforce(&tracks, Some(&game_id), budget, &HashSet::new());
+        track_budget::enforce(&tracks, Some(&game_id), budget, &open.ids());
         Ok(Downloaded::Stored)
     })
     .await
@@ -272,7 +274,8 @@ pub(crate) async fn content_replay_hub_track_download<R: Runtime>(
         Err(e) => return picoframe_core::CliResult::err(e),
     };
     let budget = track_budget::read_budget(&settings);
-    match download(&hub_url, &tracks, &game_id, budget).await {
+    let open = app.state::<OpenTracks>().inner().clone();
+    match download(&hub_url, &tracks, &game_id, budget, &open).await {
         Ok(outcome) => picoframe_core::CliResult::ok(serde_json::json!({ "outcome": outcome })),
         Err(e) => picoframe_core::CliResult::err(e),
     }

@@ -78,7 +78,9 @@ const loadWindow = vi.fn(
       loads.push({ index, resolve });
     }),
 );
+const closes = vi.fn<(gameId: string) => void>();
 vi.mock("./commands", () => ({
+  closeTrack: (gameId: string) => closes(gameId),
   readTrackHeader: (gameId: string) => reads(gameId),
   windowLoader: () => (index: number) => loadWindow(index),
 }));
@@ -132,6 +134,7 @@ function Consumer({ gameId }: { gameId: string | null }) {
 
 beforeEach(() => {
   reads.mockReset();
+  closes.mockClear();
   loadWindow.mockClear();
   loads.length = 0;
   props.length = 0;
@@ -306,6 +309,48 @@ describe("useReplayTrack", () => {
     await waitFor(() => expect(latest?.handle?.header.gameId).toBe(other));
     expect(latest?.handle).not.toBe(first);
     expect(first.heldWindows()).toEqual([]);
+  });
+
+  it("closes the track once when the component unmounts", async () => {
+    reads.mockResolvedValue(header);
+    const { unmount } = render(<Consumer gameId={ID} />);
+    await waitFor(() => expect(latest?.status).toBe("ready"));
+    expect(closes).not.toHaveBeenCalled();
+    await act(async () => unmount());
+    expect(closes.mock.calls).toEqual([[ID]]);
+  });
+
+  it("closes the old track when the game changes or goes away", async () => {
+    const other = "ffeeddccbbaa99887766554433221100";
+    reads.mockResolvedValue(header);
+    const { rerender } = render(<Consumer gameId={ID} />);
+    await waitFor(() => expect(latest?.status).toBe("ready"));
+    await act(async () => rerender(<Consumer gameId={other} />));
+    expect(closes.mock.calls).toEqual([[ID]]);
+    await act(async () => rerender(<Consumer gameId={null} />));
+    expect(closes.mock.calls).toEqual([[ID], [other]]);
+  });
+
+  it("closes nothing for a track that did not open", async () => {
+    reads.mockRejectedValue(new ReplayTrackError({ kind: "missing" }));
+    const { unmount } = render(<Consumer gameId={ID} />);
+    await waitFor(() => expect(latest?.status).toBe("error"));
+    await act(async () => unmount());
+    expect(closes).not.toHaveBeenCalled();
+  });
+
+  it("closes a track whose header arrives after the component has gone", async () => {
+    let finish: (h: ReplayTrackHeader) => void = () => {};
+    reads.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { unmount } = render(<Consumer gameId={ID} />);
+    unmount();
+    expect(closes).not.toHaveBeenCalled();
+    await act(async () => finish(header));
+    expect(closes.mock.calls).toEqual([[ID]]);
   });
 
   it("ignores a header that arrives after the component has gone", async () => {

@@ -51,6 +51,7 @@ const COMMANDS: &[&str] = &[
     "content_replay_tracks_clear",
     "content_replay_track_header",
     "content_replay_track_window",
+    "content_replay_track_close",
     "content_replay_hub_track",
     "content_replay_hub_track_download",
     "content_replay_playback_launch",
