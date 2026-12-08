@@ -43,6 +43,7 @@ import {
   applyActiveSkin,
   applySkinStylesheet,
 } from "./skins/activeSkin";
+import { SkinTrialBar } from "./skins/SkinTrialBar";
 import "./index.css";
 
 const root = document.getElementById("root");
@@ -271,6 +272,9 @@ createRoot(root).render(
           settingsStorage={settingsStorage}
         />
       </ErrorBoundary>
+      {/* Outside the boundary, so a page that crashes under a skin on trial
+          still leaves the way back. */}
+      <SkinTrialBar />
       {profile.splash && splashSrc && (
         <Splash config={profile.splash} src={splashSrc} />
       )}

@@ -10985,6 +10985,10 @@ msgstr "Private Notiz hinzufügen"
 msgid "Add a replay"
 msgstr ""
 
+#: src/skins/SkinsSettings.tsx
+msgid "Add a skin"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Add a start unit for {participantName}"
@@ -11104,6 +11108,10 @@ msgstr "Aus anderem Projekt hinzufügen"
 #, fuzzy
 msgid "Add it anyway"
 msgstr "Trotzdem hinzufügen"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Add its zip file again to get it back."
+msgstr ""
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -15192,6 +15200,7 @@ msgstr "Von"
 msgid "by {author}"
 msgstr "von {author}"
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/HubWidgetListing.tsx
 msgid "By {author}"
 msgstr ""
@@ -17667,6 +17676,7 @@ msgid "Coilbox Hub"
 msgstr "Coilbox-Hub"
 
 #: src/skins/SkinInstallDrawer.tsx
+#: src/skins/SkinsSettings.tsx
 msgid "Coilbox ignores these settings in skin.json:"
 msgstr ""
 
@@ -17828,6 +17838,10 @@ msgstr "Coilbox-Widgets"
 
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Coilbox will not install this skin"
+msgstr ""
+
+#: src/skins/SkinsSettings.tsx
+msgid "Coilbox will reload without it. Add its zip file again to get it back."
 msgstr ""
 
 #: src/multiplayer/battles/SaveSearchPopover.tsx
@@ -26087,6 +26101,10 @@ msgstr "Leuchten in den Rot-, Reflexion in den Grünkanal. Blau liest die Engine
 msgid "glTF Binary"
 msgstr "glTF Binary"
 
+#: src/skins/SkinTrialBar.tsx
+msgid "Go back"
+msgstr ""
+
 #: src/multiplayer/pages/ChatPage.tsx
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
@@ -28146,6 +28164,10 @@ msgstr "In diesem Projekt"
 msgid "In this scenario"
 msgstr "In diesem Szenario"
 
+#: src/skins/SkinsSettings.tsx
+msgid "In use"
+msgstr ""
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "in water too deep for it, in cyan"
@@ -29273,6 +29295,7 @@ msgid "kbot"
 msgstr "Kbot"
 
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/skins/SkinTrialBar.tsx
 #, fuzzy
 msgid "Keep"
 msgstr "Behalten"
@@ -37636,6 +37659,10 @@ msgstr "Am Modell"
 msgid "On this network"
 msgstr "In diesem Netzwerk"
 
+#: src/skins/SkinsSettings.tsx
+msgid "On trial"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "On, once one interceptor is chasing a projectile, no other interceptor may also target it."
@@ -42691,6 +42718,7 @@ msgstr "{mapTitle} entfernen?"
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
+#: src/skins/SkinsSettings.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Remove {name}"
@@ -42715,6 +42743,10 @@ msgstr "{name} aus Projekten entfernen"
 #, fuzzy
 msgid "Remove {name} from the comparison"
 msgstr "{name} aus dem Vergleich entfernen"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Remove {name}?"
+msgstr ""
 
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
@@ -42804,6 +42836,10 @@ msgstr "Server entfernen"
 #, fuzzy
 msgid "Remove skeleton"
 msgstr "Skelett entfernen"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Remove skin"
+msgstr ""
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -42952,6 +42988,7 @@ msgid "Removed, use weaponType Shield"
 msgstr "Entfernt, nutzen Sie weaponType Shield"
 
 #: src/lego/pages/components/ExportDrawer.tsx
+#: src/skins/SkinsSettings.tsx
 #, fuzzy
 msgid "Removing"
 msgstr "Wird entfernt"
@@ -47629,6 +47666,14 @@ msgstr "Skeletor S3O"
 msgid "Skill"
 msgstr "Können"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Skin"
+msgstr ""
+
+#: src/skins/SkinTrialBar.tsx
+msgid "Skin on trial"
+msgstr ""
+
 #: src/skins/readSkin.ts
 msgid "skin.json has no name."
 msgstr ""
@@ -47643,6 +47688,10 @@ msgstr ""
 
 #: src/skins/readSkin.ts
 msgid "skin.json must hold a JSON object."
+msgstr ""
+
+#: src/skins/index.ts
+msgid "Skins"
 msgstr ""
 
 #: src/onboarding/Wizard.tsx
@@ -48417,6 +48466,11 @@ msgstr "Standard"
 #, fuzzy
 msgid "Standard"
 msgstr "Standard"
+
+#: src/skins/SkinsSettings.tsx
+#: src/skins/SkinTrialBar.tsx
+msgid "Standard Coilbox"
+msgstr ""
 
 #: src/runlite/meta.ts
 #, fuzzy
@@ -50649,6 +50703,11 @@ msgstr "Die Richtung, von der aus der Bogen gemessen wird, in den eigenen Koordi
 #, fuzzy
 msgid "The direction the unit takes least damage from, which is what makes flanking it worthwhile."
 msgstr "Die Richtung, aus der die Einheit am wenigsten Schaden nimmt, was das Flankieren lohnend macht."
+
+#: src/skins/SkinsSettings.tsx
+#: src/skins/SkinTrialBar.tsx
+msgid "The distribution's own look"
+msgstr ""
 
 #: src/scenario/pages/components/MissionHomeActions.tsx
 #, fuzzy
@@ -53164,6 +53223,10 @@ msgstr "der Sinus des Rollwinkels, 0.8 sind also 53 Grad"
 msgid "The skeleton overlay could not be set up, so the match starts without it: {skeletonProblem}"
 msgstr "Das Skelett-Overlay konnte nicht eingerichtet werden, daher startet das Match ohne es: {skeletonProblem}"
 
+#: src/skins/SkinsSettings.tsx
+msgid "The skin you picked could not be used, so Coilbox started with its standard look."
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "The skirmish AIs for this game could not be listed."
@@ -55419,6 +55482,10 @@ msgstr "Die Adresse dieses Servers nennt eine Netzwerkkarte auf diesem Computer,
 msgid "This setup pack was made by a newer version of coilbox."
 msgstr "Dieses Setup-Paket wurde mit einer neueren coilbox-Version erstellt."
 
+#: src/skins/SkinTrialBar.tsx
+msgid "This skin could not be used"
+msgstr ""
+
 #: src/workshop/decodeTweakSet.ts
 #, fuzzy
 msgid "This slot did not decode to a shape coilbox could read into a project, and it did not parse as Lua either, so it is kept for reference and left out of the compiled output."
@@ -56340,10 +56407,18 @@ msgstr "Wahr, sobald ein Akteur den Besitzer wechselt, ob erobert oder verschenk
 msgid "true or false"
 msgstr "wahr oder falsch"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Try"
+msgstr ""
+
 #: src/downloads/activityRows.ts
 #, fuzzy
 msgid "Try {label}"
 msgstr "{label} versuchen"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Try {name}"
+msgstr ""
 
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/content/pages/components/ModelReadFailed.tsx
@@ -56384,6 +56459,10 @@ msgstr "Einheitendaten erneut lesen"
 #, fuzzy
 msgid "Try with {chosenLabel}"
 msgstr "Mit {chosenLabel} versuchen"
+
+#: src/skins/SkinTrialBar.tsx
+msgid "Trying {name}"
+msgstr ""
 
 #: src/multiplayer/store.tsx
 #, fuzzy

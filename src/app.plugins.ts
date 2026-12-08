@@ -21,6 +21,7 @@ import playPlugin from "./play";
 import profilePlugin from "./profile";
 import runlitePlugin from "./runlite";
 import scenarioPlugin from "./scenario";
+import skinsPlugin from "./skins";
 import soundPlugin from "./sound";
 import uberstressPlugin from "./uberstress";
 import updaterPlugin from "./updater";
@@ -52,6 +53,7 @@ export const plugins: FramePlugin[] = [
   deepLinkPlugin,
   generalPlugin,
   profilePlugin,
+  skinsPlugin,
   updaterPlugin,
   gameUpdatesPlugin,
   notifyPlugin,

@@ -60,6 +60,7 @@ describe("settings declarations", () => {
       .map((s) => s.id);
     expect(top).toEqual([
       "general",
+      "skins",
       "engines",
       "engine-settings",
       "notifications",

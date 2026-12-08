@@ -1,0 +1,331 @@
+// @vitest-environment happy-dom
+/**
+ * Settings > Skins and the trial bar (issue #5797). The plugin is faked with the
+ * same memory it has: installed skins, and a trial id that a page reload keeps
+ * and a restart loses. `boot` is what `main.tsx` does after either.
+ */
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  installSettingsStorage,
+  memorySettingsStorage,
+} from "../lib/storedSetting";
+import type { Profile } from "../profile/profile";
+
+const plugin = vi.hoisted(() => ({
+  trial: null as string | null,
+  skins: {} as Record<string, Record<string, unknown>>,
+  discard: vi.fn(),
+  commit: vi.fn(),
+}));
+const app = vi.hoisted(() => ({
+  source: "default" as "default" | "file",
+  distribution: {} as Record<string, unknown>,
+  reload: vi.fn(),
+  open: vi.fn(),
+  stage: vi.fn(),
+}));
+
+const files = (json: Record<string, unknown>) => ({
+  json: JSON.stringify(json),
+  files: ["skin.json"],
+  texts: {},
+});
+
+vi.mock("./bindings", () => ({
+  skinList: async () => ({
+    items: Object.entries(plugin.skins).map(([id, json]) => ({
+      id,
+      name: json.name,
+    })),
+  }),
+  skinRead: async ({ id }: { id: string }) => {
+    if (!plugin.skins[id]) throw new Error("no such skin");
+    return files(plugin.skins[id]);
+  },
+  skinRemove: async ({ id }: { id: string }) => {
+    delete plugin.skins[id];
+    return {};
+  },
+  skinStage: (args: unknown) => app.stage(args),
+  skinCommit: (args: unknown) => plugin.commit(args),
+  skinDiscard: (args: unknown) => plugin.discard(args),
+  skinTrialSet: async ({ id }: { id: string | null }) => {
+    plugin.trial = id;
+    return {};
+  },
+  skinTrialGet: async () => ({ id: plugin.trial }),
+}));
+vi.mock("../profile/profile", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../profile/profile")>()),
+  getDistributionProfile: () => app.distribution,
+  getProfileSource: () => app.source,
+}));
+vi.mock("../profile/authoring", () => ({ reloadProfile: app.reload }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: app.open }));
+
+const { applyActiveSkin, getActiveSkin, ACTIVE_SKIN_KEY } = await import(
+  "./activeSkin"
+);
+const { default: SkinsSettings } = await import("./SkinsSettings");
+const { SkinTrialBar } = await import("./SkinTrialBar");
+
+let storage = memorySettingsStorage();
+const kept = () => {
+  const raw = storage.get(ACTIVE_SKIN_KEY);
+  return raw === null ? null : JSON.parse(raw);
+};
+const keep = (id: string) => storage.set(ACTIVE_SKIN_KEY, JSON.stringify(id));
+
+/** Draw the page as it comes up after a start or a reload. */
+async function boot() {
+  cleanup();
+  await applyActiveSkin(
+    app.distribution as unknown as Profile,
+    storage.get(ACTIVE_SKIN_KEY),
+  );
+  render(
+    <>
+      <SkinsSettings />
+      <SkinTrialBar />
+    </>,
+  );
+  for (const skin of Object.values(plugin.skins))
+    await screen.findByText(skin.name as string);
+}
+
+/** Quit and start again: the trial id is only in the old process. */
+async function restart() {
+  plugin.trial = null;
+  await boot();
+}
+
+const click = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+const bar = () => screen.queryByRole("region", { name: "Skin on trial" });
+const row = (name: string) => screen.getByText(name).closest("li");
+
+beforeEach(() => {
+  storage = memorySettingsStorage();
+  installSettingsStorage(storage);
+  plugin.trial = null;
+  plugin.skins = {
+    "skin-a": {
+      version: 1,
+      name: "Core Prime",
+      author: "someone",
+      description: "A dark red console.",
+      lobby: {},
+    },
+  };
+  app.source = "default";
+  app.distribution = {};
+});
+
+afterEach(() => {
+  cleanup();
+  installSettingsStorage(null);
+  vi.clearAllMocks();
+});
+
+describe("the Skins section", () => {
+  it("lists standard Coilbox and each installed skin with its details", async () => {
+    await boot();
+    expect(row("Standard Coilbox")?.textContent).toContain("In use");
+    const text = row("Core Prime")?.textContent;
+    expect(text).toContain("By someone");
+    expect(text).toContain("A dark red console.");
+    expect(text).toContain("lobby");
+    expect(bar()).toBeNull();
+  });
+
+  it("names the distribution's own look by its title", async () => {
+    app.source = "file";
+    app.distribution = { title: "Ironhold" };
+    await boot();
+    expect(row("Ironhold")?.textContent).toContain("In use");
+    expect(
+      screen.getByRole("button", { name: "Try Standard Coilbox" }),
+    ).toBeTruthy();
+  });
+
+  it("says why the picked skin was not applied", async () => {
+    keep("gone");
+    await boot();
+    expect(screen.getByRole("alert").textContent).toContain(
+      "The skin gone is not installed",
+    );
+  });
+
+  it("gives a skin that fails the checks no Try button", async () => {
+    plugin.skins["skin-a"].background = "url(https://example.com/a.png)";
+    await boot();
+    expect(screen.queryByRole("button", { name: "Try Core Prime" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Remove Core Prime" }),
+    ).toBeTruthy();
+  });
+});
+
+describe("the trial", () => {
+  it("starts on picking, without saving the choice", async () => {
+    await boot();
+    click("Try Core Prime");
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    expect(plugin.trial).toBe("skin-a");
+    expect(kept()).toBeNull();
+
+    await boot();
+    expect(bar()?.textContent).toContain("Trying Core Prime");
+    expect(row("Core Prime")?.textContent).toContain("On trial");
+  });
+
+  it("saves the choice on Keep and clears the trial", async () => {
+    plugin.trial = "skin-a";
+    await boot();
+    click("Keep");
+    await waitFor(() => expect(bar()).toBeNull());
+    expect(kept()).toBe("skin-a");
+    expect(plugin.trial).toBeNull();
+    expect(row("Core Prime")?.textContent).toContain("In use");
+
+    await restart();
+    expect(getActiveSkin().id).toBe("skin-a");
+  });
+
+  it("returns to the kept choice on Go back", async () => {
+    keep("standard");
+    plugin.trial = "skin-a";
+    await boot();
+    click("Go back");
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    expect(plugin.trial).toBeNull();
+    expect(kept()).toBe("standard");
+  });
+
+  it("is gone after a restart", async () => {
+    await boot();
+    click("Try Core Prime");
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    await boot();
+    await restart();
+    expect(bar()).toBeNull();
+    expect(getActiveSkin().id).toBeNull();
+    expect(row("Standard Coilbox")?.textContent).toContain("In use");
+  });
+
+  it("can try the distribution's own look over a kept skin", async () => {
+    app.source = "file";
+    app.distribution = { title: "Ironhold" };
+    keep("skin-a");
+    await boot();
+    click("Try Ironhold");
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    await boot();
+    expect(bar()?.textContent).toContain("Trying Ironhold");
+    click("Keep");
+    await waitFor(() => expect(kept()).toBe("distribution"));
+  });
+
+  it("offers no Keep for a skin that could not be applied", async () => {
+    plugin.trial = "gone";
+    await boot();
+    expect(bar()?.textContent).toContain("This skin could not be used");
+    expect(screen.queryByRole("button", { name: "Keep" })).toBeNull();
+  });
+});
+
+describe("removing a skin", () => {
+  const remove = async () => {
+    click("Remove Core Prime");
+    click("Remove skin");
+    await waitFor(() => expect(plugin.skins["skin-a"]).toBeUndefined());
+  };
+
+  it("returns to standard Coilbox when it was the kept one", async () => {
+    keep("skin-a");
+    await boot();
+    await remove();
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    expect(kept()).toBe("standard");
+  });
+
+  it("returns to the distribution's own look on a distribution", async () => {
+    app.source = "file";
+    keep("skin-a");
+    await boot();
+    await remove();
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    expect(kept()).toBe("distribution");
+  });
+
+  it("ends the trial when it was only on trial", async () => {
+    plugin.trial = "skin-a";
+    await boot();
+    await remove();
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    expect(plugin.trial).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  it("does not reload for a skin that is not on screen", async () => {
+    await boot();
+    await remove();
+    await waitFor(() => expect(screen.queryByText("Core Prime")).toBeNull());
+    expect(app.reload).not.toHaveBeenCalled();
+  });
+});
+
+describe("adding a skin", () => {
+  const stage = (json: Record<string, unknown>) => {
+    app.open.mockResolvedValue("/downloads/skin.zip");
+    app.stage.mockResolvedValue({ token: "t1", skipped: 0, ...files(json) });
+  };
+
+  it("installs the zip the player picks", async () => {
+    stage({ version: 1, name: "Second" });
+    plugin.commit.mockImplementation(async () => {
+      plugin.skins["skin-b"] = { version: 1, name: "Second" };
+      return { id: "skin-b" };
+    });
+    await boot();
+    click("Add a skin");
+    fireEvent.click(await screen.findByRole("button", { name: "Install" }));
+    expect(app.stage).toHaveBeenCalledWith({ path: "/downloads/skin.zip" });
+    await screen.findByRole("button", { name: "Try Second" });
+  });
+
+  it("installs nothing when the skin is refused", async () => {
+    stage({
+      version: 1,
+      name: "Bad",
+      background: "url(https://example.com/a.png)",
+    });
+    plugin.discard.mockResolvedValue({});
+    await boot();
+    click("Add a skin");
+    await screen.findByText("Coilbox will not install this skin");
+    expect(screen.queryByRole("button", { name: "Install" })).toBeNull();
+    click("Cancel");
+    await waitFor(() =>
+      expect(plugin.discard).toHaveBeenCalledWith({ token: "t1" }),
+    );
+    expect(plugin.commit).not.toHaveBeenCalled();
+  });
+
+  it("says why a file could not be unpacked", async () => {
+    app.open.mockResolvedValue("/downloads/skin.zip");
+    app.stage.mockRejectedValue(new Error("no skin.json"));
+    await boot();
+    click("Add a skin");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "no skin.json",
+    );
+  });
+});

@@ -8991,6 +8991,10 @@ msgstr "Add a private note"
 msgid "Add a replay"
 msgstr "Add a replay"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Add a skin"
+msgstr "Add a skin"
+
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Add a start unit for {participantName}"
 msgstr "Add a start unit for {participantName}"
@@ -9088,6 +9092,10 @@ msgstr "Add from another project"
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "Add it anyway"
 msgstr "Add it anyway"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Add its zip file again to get it back."
+msgstr "Add its zip file again to get it back."
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -12438,6 +12446,7 @@ msgstr "By"
 msgid "by {author}"
 msgstr "by {author}"
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/HubWidgetListing.tsx
 msgid "By {author}"
 msgstr "By {author}"
@@ -14495,6 +14504,7 @@ msgid "Coilbox Hub"
 msgstr "Coilbox Hub"
 
 #: src/skins/SkinInstallDrawer.tsx
+#: src/skins/SkinsSettings.tsx
 msgid "Coilbox ignores these settings in skin.json:"
 msgstr "Coilbox ignores these settings in skin.json:"
 
@@ -14628,6 +14638,10 @@ msgstr "Coilbox widgets"
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Coilbox will not install this skin"
 msgstr "Coilbox will not install this skin"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Coilbox will reload without it. Add its zip file again to get it back."
+msgstr "Coilbox will reload without it. Add its zip file again to get it back."
 
 #: src/multiplayer/battles/SaveSearchPopover.tsx
 msgid "Coilbox will tell you when a battle matches {description}."
@@ -21398,6 +21412,10 @@ msgstr "Glow into red, reflectivity into green. Blue is not read by the engine. 
 msgid "glTF Binary"
 msgstr "glTF Binary"
 
+#: src/skins/SkinTrialBar.tsx
+msgid "Go back"
+msgstr "Go back"
+
 #: src/multiplayer/pages/ChatPage.tsx
 #: src/multiplayer/RelayIndicator.tsx
 msgid "Go to battle"
@@ -23084,6 +23102,10 @@ msgstr "In this project"
 msgid "In this scenario"
 msgstr "In this scenario"
 
+#: src/skins/SkinsSettings.tsx
+msgid "In use"
+msgstr "In use"
+
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "in water too deep for it, in cyan"
 msgstr "in water too deep for it, in cyan"
@@ -24004,6 +24026,7 @@ msgid "kbot"
 msgstr "kbot"
 
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/skins/SkinTrialBar.tsx
 msgid "Keep"
 msgstr "Keep"
 
@@ -30846,6 +30869,10 @@ msgstr "On the model"
 msgid "On this network"
 msgstr "On this network"
 
+#: src/skins/SkinsSettings.tsx
+msgid "On trial"
+msgstr "On trial"
+
 #: src/content/unitFieldNotes.ts
 msgid "On, once one interceptor is chasing a projectile, no other interceptor may also target it."
 msgstr "On, once one interceptor is chasing a projectile, no other interceptor may also target it."
@@ -34988,6 +35015,7 @@ msgstr "Remove {mapTitle}?"
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
+#: src/skins/SkinsSettings.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "Remove {name}"
 msgstr "Remove {name}"
@@ -35007,6 +35035,10 @@ msgstr "Remove {name} from projects"
 #: src/workshop/pages/components/UnitCompareDrawer.tsx
 msgid "Remove {name} from the comparison"
 msgstr "Remove {name} from the comparison"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Remove {name}?"
+msgstr "Remove {name}?"
 
 #: src/play/pages/components/ParticipantsTable.tsx
 msgid "Remove {playerName}"
@@ -35079,6 +35111,10 @@ msgstr "Remove server"
 #: src/lego/pages/components/ProportionsPanel.tsx
 msgid "Remove skeleton"
 msgstr "Remove skeleton"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Remove skin"
+msgstr "Remove skin"
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Remove spawn"
@@ -35198,6 +35234,7 @@ msgid "Removed, use weaponType Shield"
 msgstr "Removed, use weaponType Shield"
 
 #: src/lego/pages/components/ExportDrawer.tsx
+#: src/skins/SkinsSettings.tsx
 msgid "Removing"
 msgstr "Removing"
 
@@ -39042,6 +39079,14 @@ msgstr "Skeletor S3O"
 msgid "Skill"
 msgstr "Skill"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Skin"
+msgstr "Skin"
+
+#: src/skins/SkinTrialBar.tsx
+msgid "Skin on trial"
+msgstr "Skin on trial"
+
 #: src/skins/readSkin.ts
 msgid "skin.json has no name."
 msgstr "skin.json has no name."
@@ -39057,6 +39102,10 @@ msgstr "skin.json is not valid JSON. {detail}"
 #: src/skins/readSkin.ts
 msgid "skin.json must hold a JSON object."
 msgstr "skin.json must hold a JSON object."
+
+#: src/skins/index.ts
+msgid "Skins"
+msgstr "Skins"
 
 #: src/onboarding/Wizard.tsx
 msgid "Skip"
@@ -39692,6 +39741,11 @@ msgstr "standard"
 #: src/runlite/pages/components/RunHud.tsx
 msgid "Standard"
 msgstr "Standard"
+
+#: src/skins/SkinsSettings.tsx
+#: src/skins/SkinTrialBar.tsx
+msgid "Standard Coilbox"
+msgstr "Standard Coilbox"
 
 #: src/runlite/meta.ts
 msgid "Standard deployment"
@@ -41513,6 +41567,11 @@ msgstr "The direction the arc is measured from, in the unit's own coordinates. T
 #: src/content/unitFieldNotes.ts
 msgid "The direction the unit takes least damage from, which is what makes flanking it worthwhile."
 msgstr "The direction the unit takes least damage from, which is what makes flanking it worthwhile."
+
+#: src/skins/SkinsSettings.tsx
+#: src/skins/SkinTrialBar.tsx
+msgid "The distribution's own look"
+msgstr "The distribution's own look"
 
 #: src/scenario/pages/components/MissionHomeActions.tsx
 msgid "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
@@ -43584,6 +43643,10 @@ msgstr "the sine of the roll angle, so 0.8 is 53 degrees"
 msgid "The skeleton overlay could not be set up, so the match starts without it: {skeletonProblem}"
 msgstr "The skeleton overlay could not be set up, so the match starts without it: {skeletonProblem}"
 
+#: src/skins/SkinsSettings.tsx
+msgid "The skin you picked could not be used, so Coilbox started with its standard look."
+msgstr "The skin you picked could not be used, so Coilbox started with its standard look."
+
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "The skirmish AIs for this game could not be listed."
 msgstr "The skirmish AIs for this game could not be listed."
@@ -45416,6 +45479,10 @@ msgstr "This server's address names a network card on this computer, so it would
 msgid "This setup pack was made by a newer version of coilbox."
 msgstr "This setup pack was made by a newer version of coilbox."
 
+#: src/skins/SkinTrialBar.tsx
+msgid "This skin could not be used"
+msgstr "This skin could not be used"
+
 #: src/workshop/decodeTweakSet.ts
 msgid "This slot did not decode to a shape coilbox could read into a project, and it did not parse as Lua either, so it is kept for reference and left out of the compiled output."
 msgstr "This slot did not decode to a shape coilbox could read into a project, and it did not parse as Lua either, so it is kept for reference and left out of the compiled output."
@@ -46162,9 +46229,17 @@ msgstr "True once an actor changes hands, whether captured or gifted away."
 msgid "true or false"
 msgstr "true or false"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Try"
+msgstr "Try"
+
 #: src/downloads/activityRows.ts
 msgid "Try {label}"
 msgstr "Try {label}"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Try {name}"
+msgstr "Try {name}"
 
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/content/pages/components/ModelReadFailed.tsx
@@ -46199,6 +46274,10 @@ msgstr "Try reading the unit data again"
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "Try with {chosenLabel}"
 msgstr "Try with {chosenLabel}"
+
+#: src/skins/SkinTrialBar.tsx
+msgid "Trying {name}"
+msgstr "Trying {name}"
 
 #: src/multiplayer/store.tsx
 msgid "Trying to reopen it. Reason: {reason}"

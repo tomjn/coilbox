@@ -1,0 +1,34 @@
+import { msg } from "@lingui/core/macro";
+import type { FramePlugin } from "@picoframe/plugin-sdk";
+import { Brush } from "lucide-react";
+import { lazyText } from "../i18n/pluginText";
+import SkinsSettings from "./SkinsSettings";
+
+/**
+ * The skins plugin: the "Skins" settings section (`/settings/skins`). The trial
+ * bar is drawn by `main.tsx`, outside the frame. Pair it with the
+ * `tauri-plugin-coilbox-skins` crate (ACL id `coilbox-skins`).
+ *
+ * Top level, so hiding a group cannot take it along. A skin cannot hide it
+ * either: `readSkin` drops `skins` from a skin's `hideSettings`.
+ *
+ * The settings Component is imported eagerly (not lazy): the frame settings page
+ * renders it directly without a Suspense boundary, so React.lazy can't be used.
+ */
+const skinsPlugin: FramePlugin = {
+  id: "skins",
+  version: "0.0.0",
+  routes: [],
+  settings: [
+    {
+      id: "skins",
+      title: lazyText(msg`Skins`),
+      // After Appearance, which the frame places at 10.
+      order: 15,
+      icon: Brush,
+      Component: SkinsSettings,
+    },
+  ],
+};
+
+export default skinsPlugin;
