@@ -787,6 +787,7 @@ dependencies = [
  "tauri-plugin-coilbox-profile",
  "tauri-plugin-coilbox-runlite",
  "tauri-plugin-coilbox-scenario",
+ "tauri-plugin-coilbox-skins",
  "tauri-plugin-coilbox-uberstress",
  "tauri-plugin-coilbox-unitsync",
  "tauri-plugin-coilbox-workshop",
@@ -6720,6 +6721,24 @@ dependencies = [
  "serde",
  "serde_json",
  "sevenz-rust2",
+ "tauri",
+ "tauri-plugin",
+ "tempfile",
+ "uuid",
+ "zip",
+]
+
+[[package]]
+name = "tauri-plugin-coilbox-skins"
+version = "0.0.0"
+dependencies = [
+ "coilbox-gamebackup",
+ "coilbox-portable",
+ "coilbox-unzip",
+ "picoframe-core",
+ "serde",
+ "serde_json",
+ "sha2",
  "tauri",
  "tauri-plugin",
  "tempfile",

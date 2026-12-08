@@ -24,6 +24,11 @@
 //!   - `coilbox://localhost/conquestmapstaging/<token>/<file>` →
 //!     `<data_dir>/conquest/map-staging/<token>/<file>` (a zip being imported,
 //!     so the webview can read the map before it is installed)
+//!   - `coilbox://localhost/skin/<id>/<path>` → `<data_dir>/skins/<id>/<path>`
+//!     (an installed skin's files)
+//!   - `coilbox://localhost/skinstaging/<token>/<path>` →
+//!     `<data_dir>/skins/staging/<token>/<path>` (a skin the player has not yet
+//!     agreed to install)
 //!   - `coilbox://localhost/legopack/<file>`      → `.coilbox/legoparts/<file>` if
 //!     present, else `<resource_dir>/legoparts/<file>` (the unit builder's base
 //!     parts pack, portable-first so a distribution can ship its own)
@@ -214,6 +219,26 @@ fn resolve_path(
                 "map-staging"
             };
             let base = data_dir()?.join("conquest").join(folder).join(id);
+            Some(file.iter().fold(base, |p, s| p.join(s)))
+        }
+        // A skin's folder, installed or still being installed. A stranger wrote
+        // these files, so a request must stay inside the one folder it names.
+        "skin" | "skinstaging" => {
+            let (id, file) = rest.split_first()?;
+            // `skins/staging` is not an installed skin. Windows drops trailing
+            // dots and spaces from a name, which can turn `.. ` into `..`.
+            if !coilbox_portable::valid_id(id)
+                || (root == "skin" && id.eq_ignore_ascii_case("staging"))
+                || file.is_empty()
+                || file.iter().any(|s| s.ends_with(['.', ' ']))
+            {
+                return None;
+            }
+            let mut base = data_dir()?.join("skins");
+            if root == "skinstaging" {
+                base.push("staging");
+            }
+            base.push(id);
             Some(file.iter().fold(base, |p, s| p.join(s)))
         }
         "legopack" => {
@@ -693,6 +718,78 @@ mod tests {
         assert_eq!(under_data(&segs(&["conquestmap", "two-shores"])), None);
         // bad id
         assert_eq!(under_data(&segs(&["conquestmap", "../x", "a.png"])), None);
+    }
+
+    #[test]
+    fn resolve_skin_roots_serve_one_folder_per_skin() {
+        assert_eq!(
+            under_data(&segs(&["skin", "ab-1", "art", "my logo.png"])),
+            Some(PathBuf::from("/data/skins/ab-1/art/my logo.png"))
+        );
+        assert_eq!(
+            under_data(&segs(&["skinstaging", "ab-1", "skin.json"])),
+            Some(PathBuf::from("/data/skins/staging/ab-1/skin.json"))
+        );
+        // missing file segment
+        assert_eq!(under_data(&segs(&["skin", "ab-1"])), None);
+        // bad id
+        assert_eq!(under_data(&segs(&["skin", "../x", "a.png"])), None);
+    }
+
+    /// Crafted URLs go through the same functions the handler uses, against
+    /// real files, so a URL can only read inside the skin it names.
+    #[test]
+    fn crafted_skin_urls_stay_in_the_skin_folder() {
+        let tmp = std::env::temp_dir().join(format!("coilbox-skin-{}", std::process::id()));
+        let skins = tmp.join("skins");
+        std::fs::create_dir_all(skins.join("s1")).unwrap();
+        std::fs::create_dir_all(skins.join("s2")).unwrap();
+        std::fs::create_dir_all(skins.join("staging").join("t1")).unwrap();
+        std::fs::write(skins.join("s1").join("a.png"), b"art").unwrap();
+        std::fs::write(skins.join("s2").join("b.png"), b"other").unwrap();
+        std::fs::write(skins.join("staging").join("t1").join("c.png"), b"new").unwrap();
+        std::fs::write(skins.join("index.json"), b"no").unwrap();
+        std::fs::write(tmp.join("settings.json"), b"no").unwrap();
+
+        let fetch = |url: &str| {
+            let segments = safe_segments(url)?;
+            let path = resolve_path(
+                &segments,
+                None,
+                || Some(tmp.clone()),
+                || None,
+                || None,
+                |_| None,
+            )?;
+            let response = serve_file(&path, None, "no-cache");
+            (response.status() == StatusCode::OK).then(|| response.body().to_vec())
+        };
+
+        assert_eq!(fetch("/skin/s1/a.png"), Some(b"art".to_vec()));
+        assert_eq!(fetch("/skinstaging/t1/c.png"), Some(b"new".to_vec()));
+
+        for crafted in [
+            "/skin/s1/../index.json",
+            "/skin/s1/%2e%2e/index.json",
+            "/skin/s1/..%2f..%2fsettings.json",
+            "/skin/s1/..%5c..%5csettings.json",
+            "/skin/s1/../s2/b.png",
+            "/skin/%2e%2e/settings.json",
+            "/skin/index.json",
+            "/skin/s1/..%20/index.json",
+            "/skin/s1/a.png%20",
+            "/skin/s1/a.png.",
+            "/skin/s1/C%3A/x.png",
+            // Staged skins are served from their own root only.
+            "/skin/staging/t1/c.png",
+            "/skin/Staging/t1/c.png",
+            "/skinstaging/t1/../../s1/a.png",
+            "/skinstaging/%2e%2e/index.json",
+        ] {
+            assert_eq!(fetch(crafted), None, "{crafted} must not be served");
+        }
+
+        std::fs::remove_dir_all(&tmp).unwrap();
     }
 
     #[test]

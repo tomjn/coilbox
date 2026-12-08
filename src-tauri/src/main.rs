@@ -253,6 +253,7 @@ fn main() {
     builder = builder.plugin(tauri_plugin_coilbox_multiplayer::init());
     builder = builder.plugin(tauri_plugin_coilbox_hub::init());
     builder = builder.plugin(tauri_plugin_coilbox_direct::init());
+    builder = builder.plugin(tauri_plugin_coilbox_skins::init());
     // picoframe:plugins-end
 
     builder = builder.setup(|app| {

@@ -33,6 +33,7 @@ tauri-plugin-coilbox-lobby-servers = { path = "../crates/tauri-plugin-coilbox-lo
 tauri-plugin-coilbox-hub = { path = "../crates/tauri-plugin-coilbox-hub" }
 tauri-plugin-coilbox-multiplayer = { path = "../crates/tauri-plugin-coilbox-multiplayer" }
 tauri-plugin-coilbox-direct = { path = "../crates/tauri-plugin-coilbox-direct" }
+tauri-plugin-coilbox-skins = { path = "../crates/tauri-plugin-coilbox-skins" }
 tauri-plugin-deep-link = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"

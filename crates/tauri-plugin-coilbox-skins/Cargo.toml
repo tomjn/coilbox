@@ -1,0 +1,29 @@
+[package]
+name = "tauri-plugin-coilbox-skins"
+version = "0.0.0"
+description = "Skin storage plugin for Coilbox (Rust half): installs a skin from a zip file into the data folder. ACL identifier: coilbox-skins"
+edition = "2021"
+license = "MIT"
+# Tauri requires `links` to equal `package.name`. The ACL identifier is this
+# name with the `tauri-plugin-` prefix stripped -> `coilbox-skins`.
+links = "tauri-plugin-coilbox-skins"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[dependencies]
+tauri = { version = "2" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+picoframe-core = "0.6.0"
+sha2 = { workspace = true }
+uuid = { version = "1", features = ["v4"] }
+coilbox-portable = { path = "../coilbox-portable" }
+# `write_atomic`, so a crash cannot leave half an index.json.
+coilbox-gamebackup = { path = "../coilbox-gamebackup" }
+# A skin is installed from a zip file.
+coilbox-unzip = { path = "../coilbox-unzip" }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+zip = { workspace = true }
