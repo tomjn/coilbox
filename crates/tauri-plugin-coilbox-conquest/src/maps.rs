@@ -9,49 +9,23 @@
 //! refused or unreadable zip leaves nothing behind and never damages a map that
 //! is already installed.
 
-use coilbox_portable::{is_safe_rel, valid_id};
+use coilbox_portable::valid_id;
+use coilbox_unzip::{unpack, Limits, Package};
 use serde::Serialize;
-use std::fs::{File, OpenOptions};
-use std::io::{Read, Write};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 /// The manifest's file name. Mirrors `MANIFEST_FILE` in the frontend reader.
 pub const MANIFEST_FILE: &str = "map.json";
-
-/// The most a zip may unpack to. This is a reasoned ceiling, not a measurement:
-/// the only map that exists today is the sample, whose images are about a
-/// kilobyte each. A folder holds three images (picture, provinces, heightmap).
-/// A 4096 by 4096 image is 64 MiB as raw RGBA, and its PNG is smaller than
-/// that, so three images fit in 192 MiB. The rest is left for glTF models,
-/// which the manifest reserves a key for. Revisit once authors have made maps.
-/// `RAW_CAP` in the unitsync worker's `archive.rs` is the same number, for one
-/// file of a map a game carries. Change both together.
-pub const MAX_UNPACKED_BYTES: u64 = 256 * 1024 * 1024;
-
-/// The most entries a zip may hold, counting the ones that are skipped. A guess
-/// with no map to measure: a folder is a manifest, three images and some
-/// models, and macOS adds a hidden twin for each file. It bounds the work spent
-/// walking a hostile archive before any byte is written.
-pub const MAX_ENTRIES: usize = 1024;
 
 /// File types a map folder can use. Anything else in a zip is skipped, so a
 /// stranger's archive cannot put a script or a web page in the data folder.
 const ALLOWED_EXTENSIONS: &[&str] = &["json", "png", "jpg", "jpeg", "webp", "gltf", "glb", "bin"];
 
-/// The limits one unpack runs under. The commands use [`Limits::DEFAULT`], and
-/// the tests pass small ones.
-#[derive(Clone, Copy)]
-pub struct Limits {
-    pub max_bytes: u64,
-    pub max_entries: usize,
-}
-
-impl Limits {
-    pub const DEFAULT: Limits = Limits {
-        max_bytes: MAX_UNPACKED_BYTES,
-        max_entries: MAX_ENTRIES,
-    };
-}
+const PACKAGE: Package = Package {
+    noun: "map",
+    manifest: MANIFEST_FILE,
+    extensions: ALLOWED_EXTENSIONS,
+};
 
 /// One map folder: its manifest text and the files beside it. The frontend
 /// parses the manifest and builds the file URLs.
@@ -152,150 +126,6 @@ fn dir_has_id(dir: &Path, id: &str) -> bool {
         .any(|m| manifest_id(&m.manifest).as_deref() == Some(id))
 }
 
-/// The safe relative path of a zip entry, or an error naming why it is refused.
-/// `enclosed_name` already refuses a path that climbs out, but it accepts
-/// `a/../b`, so the raw name is checked as well.
-fn entry_path(raw: &str, enclosed: Option<PathBuf>) -> Result<PathBuf, String> {
-    let refuse = |why: &str| Err(format!("The zip holds \"{raw}\", which {why}."));
-    if raw.starts_with('/') || raw.starts_with('\\') {
-        return refuse("is an absolute path");
-    }
-    if raw.chars().any(|c| c == '\\' || c == ':' || c.is_control()) {
-        return refuse("has a character a file name cannot use");
-    }
-    if raw.split('/').any(|part| part == "..") {
-        return refuse("points outside the map folder");
-    }
-    match enclosed {
-        Some(path) if is_safe_rel(&path) => Ok(path),
-        _ => refuse("points outside the map folder"),
-    }
-}
-
-/// True for an entry that is left out without refusing the zip: anything under
-/// `__MACOSX`, any hidden file or folder, and any file type a map does not use.
-fn is_skipped(path: &Path) -> bool {
-    let hidden = path.components().any(|c| {
-        let name = c.as_os_str().to_string_lossy();
-        name.starts_with('.') || name == "__MACOSX"
-    });
-    let allowed = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_ascii_lowercase)
-        .is_some_and(|e| ALLOWED_EXTENSIONS.contains(&e.as_str()));
-    hidden || !allowed
-}
-
-/// Unpack the zip at `zip_path` into `dest`, which must exist and be empty.
-/// Returns how many entries were skipped. On an error `dest` may hold files,
-/// and the caller removes it.
-fn unpack(zip_path: &Path, dest: &Path, limits: Limits) -> Result<usize, String> {
-    let file = File::open(zip_path).map_err(|e| format!("Could not open the zip file: {e}"))?;
-    let mut archive =
-        zip::ZipArchive::new(file).map_err(|e| format!("This is not a zip file: {e}"))?;
-    if archive.len() > limits.max_entries {
-        return Err(format!(
-            "The zip holds {} entries, and a map may hold {} at most.",
-            archive.len(),
-            limits.max_entries
-        ));
-    }
-
-    // First pass, names only: refuse the whole zip before writing anything.
-    let mut kept: Vec<(usize, PathBuf)> = Vec::new();
-    let mut skipped = 0;
-    for index in 0..archive.len() {
-        let entry = archive
-            .by_index(index)
-            .map_err(|e| format!("Could not read the zip file: {e}"))?;
-        let raw = entry
-            .name()
-            .map_err(|e| format!("Could not read the zip file: {e}"))?
-            .into_owned();
-        if entry.is_symlink() {
-            return Err(format!(
-                "The zip holds \"{raw}\", which is a link to another file. A map may hold only files."
-            ));
-        }
-        let path = entry_path(&raw, entry.enclosed_name())?;
-        if entry.is_dir() {
-            continue;
-        }
-        if is_skipped(&path) {
-            skipped += 1;
-        } else {
-            kept.push((index, path));
-        }
-    }
-
-    // The manifest sits at the top level, or every file sits in one top folder.
-    let manifest = Path::new(MANIFEST_FILE);
-    let prefix: PathBuf = if kept.iter().any(|(_, p)| p == manifest) {
-        PathBuf::new()
-    } else {
-        let top = kept
-            .first()
-            .and_then(|(_, p)| p.components().next())
-            .map(|c| PathBuf::from(c.as_os_str()));
-        match top {
-            Some(top)
-                if kept.iter().all(|(_, p)| p.starts_with(&top))
-                    && kept.iter().any(|(_, p)| *p == top.join(manifest)) =>
-            {
-                top
-            }
-            _ => {
-                return Err(format!(
-                    "The zip has no {MANIFEST_FILE} at its top level or inside a single folder."
-                ))
-            }
-        }
-    };
-
-    // Second pass: write, counting real bytes. The size a zip declares for an
-    // entry is the archive's own claim, so it is never used.
-    let mut remaining = limits.max_bytes;
-    let mut buf = vec![0u8; 64 * 1024];
-    for (index, path) in kept {
-        let rel = path
-            .strip_prefix(&prefix)
-            .map_err(|_| "Could not read the zip file.".to_string())?;
-        let target = dest.join(rel);
-        if let Some(parent) = target.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|e| format!("Could not unpack the zip file: {e}"))?;
-        }
-        let mut entry = archive
-            .by_index(index)
-            .map_err(|e| format!("Could not read the zip file: {e}"))?;
-        // `create_new` refuses a second entry with the same name.
-        let mut out = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&target)
-            .map_err(|e| format!("Could not unpack \"{}\": {e}", rel.display()))?;
-        loop {
-            let n = entry
-                .read(&mut buf)
-                .map_err(|e| format!("Could not read \"{}\" from the zip: {e}", rel.display()))?;
-            if n == 0 {
-                break;
-            }
-            if n as u64 > remaining {
-                return Err(format!(
-                    "The zip unpacks to more than {} MB, which is larger than a map may be.",
-                    limits.max_bytes / (1024 * 1024)
-                ));
-            }
-            remaining -= n as u64;
-            out.write_all(&buf[..n])
-                .map_err(|e| format!("Could not unpack \"{}\": {e}", rel.display()))?;
-        }
-    }
-    Ok(skipped)
-}
-
 /// A folder name no other import has used: the clock and the process id. It
 /// passes `valid_id`, which the asset protocol requires of it.
 fn new_token() -> String {
@@ -319,7 +149,7 @@ pub fn stage(zip_path: &Path, staging_root: &Path, limits: Limits) -> Result<Sta
     std::fs::create_dir_all(&dest)
         .map_err(|e| format!("Could not create the import folder: {e}"))?;
 
-    let staged = unpack(zip_path, &dest, limits).and_then(|skipped| {
+    let staged = unpack(zip_path, &dest, &PACKAGE, limits).and_then(|skipped| {
         let manifest = std::fs::read_to_string(dest.join(MANIFEST_FILE))
             .map_err(|e| format!("Could not read {MANIFEST_FILE} from the zip: {e}"))?;
         // A manifest that is not JSON is the reader's to explain, so only a
@@ -426,7 +256,8 @@ pub fn remove(maps_dir: &Path, bundled_dir: Option<&Path>, id: &str) -> Result<(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::Cursor;
+    use std::io::{Cursor, Write};
+    use std::path::PathBuf;
     use zip::write::SimpleFileOptions;
 
     const MANIFEST: &str = r#"{"id":"two-shores","title":"Two Shores"}"#;
@@ -541,131 +372,6 @@ mod tests {
         assert!(err.contains("no map.json"), "{err}");
         assert!(leftovers(&d).is_empty());
         assert!(!d.staging.exists());
-    }
-
-    #[test]
-    fn refuses_a_path_that_climbs_out() {
-        let d = dirs();
-        for name in ["../escape.png", "maps/../../escape.png", "a/../b.png"] {
-            let zip = zip_of(
-                &d.zips,
-                &[("map.json", MANIFEST.as_bytes()), (name, b"png")],
-            );
-            let err = stage(&zip, &d.staging, SMALL).unwrap_err();
-            assert!(err.contains("outside the map folder"), "{name}: {err}");
-            assert!(leftovers(&d).is_empty(), "{name}");
-            assert!(!d.zips.join("escape.png").exists(), "{name}");
-        }
-    }
-
-    #[test]
-    fn refuses_an_absolute_path() {
-        let d = dirs();
-        let outside = d.zips.join("escape.png");
-        for name in [
-            outside.to_str().unwrap(),
-            "/escape.png",
-            "\\escape.png",
-            "C:\\escape.png",
-            "C:/escape.png",
-        ] {
-            let zip = zip_of(
-                &d.zips,
-                &[("map.json", MANIFEST.as_bytes()), (name, b"png")],
-            );
-            assert!(stage(&zip, &d.staging, SMALL).is_err(), "{name}");
-            assert!(leftovers(&d).is_empty(), "{name}");
-            assert!(!outside.exists(), "{name}");
-        }
-    }
-
-    #[test]
-    fn refuses_a_symlink_entry() {
-        let d = dirs();
-        let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
-        writer
-            .start_file("map.json", SimpleFileOptions::default())
-            .unwrap();
-        writer.write_all(MANIFEST.as_bytes()).unwrap();
-        writer
-            .add_symlink("picture.png", "/etc/passwd", SimpleFileOptions::default())
-            .unwrap();
-        let zip = d.zips.join("map.zip");
-        std::fs::write(&zip, writer.finish().unwrap().into_inner()).unwrap();
-
-        let err = stage(&zip, &d.staging, SMALL).unwrap_err();
-        assert!(err.contains("link to another file"), "{err}");
-        assert!(leftovers(&d).is_empty());
-    }
-
-    #[test]
-    fn refuses_a_zip_over_the_size_cap() {
-        let d = dirs();
-        let big = vec![0u8; SMALL.max_bytes as usize + 1];
-        let zip = zip_of(
-            &d.zips,
-            &[("map.json", MANIFEST.as_bytes()), ("p.png", &big)],
-        );
-        let err = stage(&zip, &d.staging, SMALL).unwrap_err();
-        assert!(err.contains("larger than a map may be"), "{err}");
-        assert!(leftovers(&d).is_empty());
-    }
-
-    /// Overwrite every copy of an entry's declared unpacked size. The size sits
-    /// 22 bytes into a local header and 24 bytes into a central one.
-    fn declare_size(zip: &mut [u8], real: u32, claimed: u32) -> usize {
-        let mut patched = 0;
-        for (signature, offset) in [(b"PK\x03\x04", 22), (b"PK\x01\x02", 24)] {
-            for at in 0..zip.len().saturating_sub(offset + 4) {
-                if &zip[at..at + 4] == signature
-                    && zip[at + offset..at + offset + 4] == real.to_le_bytes()
-                {
-                    zip[at + offset..at + offset + 4].copy_from_slice(&claimed.to_le_bytes());
-                    patched += 1;
-                }
-            }
-        }
-        patched
-    }
-
-    #[test]
-    fn enforces_the_size_cap_on_a_zip_that_lies_about_its_size() {
-        let d = dirs();
-        // Zeros deflate to almost nothing, so the zip is tiny and unpacks big.
-        let real = 4 * SMALL.max_bytes as u32;
-        let big = vec![0u8; real as usize];
-        let zip = zip_of(
-            &d.zips,
-            &[("map.json", MANIFEST.as_bytes()), ("p.png", &big)],
-        );
-        let mut bytes = std::fs::read(&zip).unwrap();
-        assert_eq!(declare_size(&mut bytes, real, 10), 2);
-        std::fs::write(&zip, bytes).unwrap();
-
-        // The zip now claims the picture is 10 bytes.
-        let mut archive = zip::ZipArchive::new(File::open(&zip).unwrap()).unwrap();
-        assert_eq!(archive.by_name("p.png").unwrap().size(), 10);
-
-        // zip 9 stops reading at the declared size, so the lie is caught
-        // before the cap counts the real bytes.
-        let err = stage(&zip, &d.staging, SMALL).unwrap_err();
-        assert!(
-            err.contains("larger than its declared uncompressed size"),
-            "{err}"
-        );
-        assert!(leftovers(&d).is_empty());
-    }
-
-    #[test]
-    fn refuses_a_zip_with_too_many_entries() {
-        let d = dirs();
-        let names: Vec<String> = (0..SMALL.max_entries).map(|i| format!("{i}.png")).collect();
-        let mut entries: Vec<(&str, &[u8])> = vec![("map.json", MANIFEST.as_bytes())];
-        entries.extend(names.iter().map(|n| (n.as_str(), b"x".as_slice())));
-        let zip = zip_of(&d.zips, &entries);
-        let err = stage(&zip, &d.staging, SMALL).unwrap_err();
-        assert!(err.contains("entries"), "{err}");
-        assert!(leftovers(&d).is_empty());
     }
 
     #[test]

@@ -1164,6 +1164,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-unzip"
+version = "0.0.0"
+dependencies = [
+ "tempfile",
+ "zip",
+]
+
+[[package]]
 name = "coilbox-webview2"
 version = "0.0.0"
 dependencies = [
@@ -6451,6 +6459,7 @@ name = "tauri-plugin-coilbox-conquest"
 version = "0.0.0"
 dependencies = [
  "coilbox-portable",
+ "coilbox-unzip",
  "picoframe-core",
  "serde",
  "serde_json",

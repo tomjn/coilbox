@@ -199,7 +199,7 @@ async fn conquest_map_stage<R: Runtime>(app: AppHandle<R>, path: String) -> CliR
         Ok(d) => d,
         Err(e) => return CliResult::err(e),
     };
-    match maps::stage(Path::new(&path), &staging, maps::Limits::DEFAULT) {
+    match maps::stage(Path::new(&path), &staging, coilbox_unzip::Limits::DEFAULT) {
         Ok(staged) => CliResult::ok(json!(staged)),
         Err(e) => CliResult::err(e),
     }
