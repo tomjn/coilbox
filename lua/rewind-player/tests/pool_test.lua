@@ -539,6 +539,52 @@ do
 	t.same("and one taken back is all three again", tostring(e.noDraw[7]) .. tostring(e.noSelect[7]) .. tostring(e.noMinimap[7]), "falsefalsefalse")
 end
 
+-- A unit that changes team part way through a window (issue #5037) is on the
+-- new team from that frame, and on the old one again after playing backward
+-- past it and after a seek to before it. With the pool off it is destroyed and
+-- created again, and with it on it moves between the two teams' pools.
+
+for _, off in ipairs({ true, false }) do
+	local how = off and " (pool off)" or " (pool on)"
+	local units = { { first = 100, last = 600, def = TANK, team = 0, teams = { { 300, 1 } }, at = { 10, 0, 0 } } }
+	local world, player = setup({ last = 600, units = units }, { off = off })
+	local function team()
+		local id = player.units.unitOf[0]
+		return id and world.units[id] and not world.units[id].dead and world.units[id].team
+	end
+	local function run(frames)
+		for _ = 1, frames do
+			player:frame()
+			player:framePost()
+		end
+	end
+	player:message("coilbox_rewind:pause")
+	seek(player, 290)
+	settle(player, world)
+	t.same("a unit is on its first team before its change" .. how, team(), 0)
+	player:message("coilbox_rewind:play 1")
+	run(15)
+	t.check("play passed the change" .. how, player.clock.frame > 300, player.clock.frame)
+	t.same("playing forward puts it on the new team from the change" .. how, team(), 1)
+	t.same("with one unit of the track shown" .. how, shown(world, player), 1)
+	player:message("coilbox_rewind:play -1")
+	run(15)
+	t.check("play went back past the change" .. how, player.clock.frame < 300, player.clock.frame)
+	t.same("playing backward past it puts it on its first team again" .. how, team(), 0)
+	t.same("still with one shown" .. how, shown(world, player), 1)
+	player:message("coilbox_rewind:pause")
+	seek(player, 400)
+	settle(player, world)
+	t.same("a seek after the change puts it on the new team" .. how, team(), 1)
+	seek(player, 200)
+	settle(player, world)
+	t.same("and a seek to before it on its first team" .. how, team(), 0)
+	t.same("and nothing creates a stranger" .. how, said(world, "unit stranger"), false)
+	if not off then
+		t.same("the unit it left is parked in team 1's pool", player.units.poolCount[1 * 4096 + world.globals.UnitDefNames.tank.id], 1)
+	end
+end
+
 -- Playing with the pool on and nothing to do allocates nothing.
 
 do

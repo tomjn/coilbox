@@ -154,7 +154,7 @@ local function compareFrame(trk, ef)
 				serial = w.unitSerial[i],
 				engineId = w.unitId[i],
 				def = w.unitDef[i],
-				team = w.unitTeam[i],
+				team = w:unitTeamAt(i, frame),
 			}
 			w:sampleTransform(i, frame, out)
 			got.position = { out[1], out[2], out[3] }
@@ -290,6 +290,32 @@ do
 		end
 	end
 	t.check("the first window's frames, one window loaded once", problem == nil and checked > 1, problem)
+end
+
+-- Team keys (issue #5037). The fixture's unit 0 goes to team 1 at 250 frames
+-- into the second window and back to team 0 at 400, and unit 1 goes to team 1
+-- at 550, so the third window starts with it there and no key.
+do
+	local trk = opened()
+	local start = h.firstFrame + h.windowLength
+	local w = assert(trk:loadWindow(1))
+	local function unitOf(window, serial)
+		for i = 1, window.unitCount do
+			if window.unitSerial[i] == serial then
+				return i
+			end
+		end
+	end
+	local a, b = unitOf(w, 0), unitOf(w, 1)
+	t.same("a unit is on its first team the frame before a change", w:unitTeamAt(a, start + 249), 0)
+	t.same("and on the new team from the change", w:unitTeamAt(a, start + 250), 1)
+	t.same("and on its first team again from the next change", w:unitTeamAt(a, start + 400), 0)
+	t.same("a unit with no key is on its first team", w:unitTeamAt(b, start + 549), 0)
+	t.same("until its key", w:unitTeamAt(b, start + 550), 1)
+	local third = assert(trk:loadWindow(2))
+	local c = unitOf(third, 1)
+	t.same("a window after a change starts on the new team", third.unitTeam[c], 1)
+	t.same("and has no key for it", third.unitTeamCount[c], 0)
 end
 
 -- The numbers of the teams and of the game (issue #3982).

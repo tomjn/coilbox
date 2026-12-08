@@ -3,7 +3,7 @@
 -- The recorder's own fixture (lua/rewind-recorder/tests/headless/) is 360 frames
 -- of one unit walking. Playback needs more to show: a building that is built
 -- over time, a unit that dies and leaves a wreck, a wreck that goes, ground that
--- changes, and more than one window of 900 frames. This plays on top of the
+-- changes, a unit that changes team, and more than one window of 900 frames. This plays on top of the
 -- base game's own start, as that fixture does, and adds those.
 --
 -- Nothing here is asserted about. The script compares the engine during
@@ -31,6 +31,7 @@ local ORDER_FRAME = 40
 local BUILD_START = 100
 local BUILD_END = 400
 local SECOND_FRAME = 300
+local GIVE_FRAME = 450
 local DEATH_FRAME = 500
 local GROUND_FRAME = 600
 local WRECK_FRAME = 700
@@ -74,6 +75,11 @@ if gadgetHandler:IsSyncedCode() then
 			Spring.Echo("PLAYBACK_FIXTURE building " .. tostring(building))
 		elseif frame == SECOND_FRAME then
 			second = create(MOBILE, SPACING, -SPACING, 0)
+		elseif frame == GIVE_FRAME and second then
+			-- Team 1 captures the second walker (issue #5037). A capture, because
+			-- Splinter Faction's game_noshare_units refuses a give of its units.
+			Spring.TransferUnit(second, 1, false)
+			Spring.Echo("PLAYBACK_FIXTURE given " .. tostring(second) .. " team=" .. tostring(Spring.GetUnitTeam(second)))
 		elseif frame == DEATH_FRAME and victim then
 			died.x, died.y, died.z = Spring.GetUnitPosition(victim)
 			Spring.DestroyUnit(victim, false, false)

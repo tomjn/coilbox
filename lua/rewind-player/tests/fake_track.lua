@@ -64,6 +64,23 @@ function Window:sampleStatus(i, frame, out)
 	return true
 end
 
+--- The team of a unit at `frame`: its `team`, or the last of its `teams` keys,
+-- each `{ frame, team }`, at or before `frame`.
+local function teamAt(unit, frame)
+	local team = unit.team
+	for _, key in ipairs(unit.teams) do
+		if key[1] > frame then
+			break
+		end
+		team = key[2]
+	end
+	return team
+end
+
+function Window:unitTeamAt(i, frame)
+	return teamAt(self.source[i], frame)
+end
+
 --- As the reader's: the track of one number of a team, or nil, and its value at
 -- a frame. A value's `at(frame)` gives nil for a rules parameter that is not
 -- set yet.
@@ -211,8 +228,8 @@ function Track:loadWindow(k)
 		if unit.first <= finish and unit.last >= start then
 			n = n + 1
 			w.source[n] = unit
-			w.unitSerial[n], w.unitDef[n], w.unitTeam[n] = unit.serial, unit.def, unit.team
 			local first, last = math.max(unit.first, start), math.min(unit.last, finish)
+			w.unitSerial[n], w.unitDef[n], w.unitTeam[n] = unit.serial, unit.def, teamAt(unit, first)
 			w.unitFirstFrame[n], w.unitLastFrame[n] = first, last
 			-- The pose tracks of the window. A piece that is at rest for the whole
 			-- of a window has none there, which a pose's own `first` and `last` say.
@@ -337,6 +354,8 @@ local function unit(spec, serial)
 		serial = spec.serial or serial,
 		def = spec.def or 0,
 		team = spec.team or 0,
+		-- Changes of team, each `{ frame, team }`, in order of frame.
+		teams = spec.teams or {},
 		first = spec.first,
 		last = spec.last,
 		rotation = spec.rotation or { 0, 0, 0, 1 },
