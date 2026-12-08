@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../fixtures/replay-track-window.json";
+import { teamChangeWindow } from "../replayMapView/testTrack";
 import { decodeWindowPayload, type TrackWindow } from "./trackWindow";
 import { findUnitLife, unitDetailIn } from "./unitLife";
 
@@ -58,5 +59,23 @@ describe("unitDetailIn", () => {
     expect(
       unitDetailIn(w, 1, w.unitLast[w.unitSerial.indexOf(1)] + 1),
     ).toBeNull();
+  });
+});
+
+describe("a unit that changed team in a window (#5038)", () => {
+  const changed = teamChangeWindow();
+
+  it("names a target's team at the frame read", () => {
+    // Unit 0 shoots unit 1, which goes from team 1 to team 0 at frame 75.
+    const teamAt = (frame: number) =>
+      unitDetailIn(changed, 0, frame)?.targets[0]?.unit?.team;
+    expect(teamAt(74)).toBe(1);
+    expect(teamAt(75)).toBe(0);
+  });
+
+  it("gives its whole life the team it ended on", async () => {
+    const load = (k: number) => Promise.resolve(k === 1 ? changed : windows[k]);
+    const life = await findUnitLife(fixture.geometry, load, 1, 70);
+    expect(life?.team).toBe(0);
   });
 });

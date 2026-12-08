@@ -39,19 +39,20 @@
 //!
 //! All numbers are little endian and every array starts on a multiple of 4
 //! bytes, so the frontend can view each one in place. The arrays follow a
-//! header of thirteen `u32`, in the order below. `F` is a frame number, always
+//! header of fourteen `u32`, in the order below. `F` is a frame number, always
 //! absolute.
 //!
 //! ```text
-//! header   layout version (4), window index, start F, end F,
+//! header   layout version (5), window index, start F, end F,
 //!          units U, transform keys T, status keys S,
 //!          projectiles P, projectile keys K,
 //!          target tracks W, target keys G, unit parameter values R,
-//!          sight entries V
+//!          sight entries V, team keys M
 //! units    serial u32[U], first F u32[U], last F u32[U],
 //!          transform start u32[U+1], status start u32[U+1],
-//!          target track start u32[U+1], definition u16[U],
-//!          engine id u16[U], team u8[U]
+//!          target track start u32[U+1], team key start u32[U+1],
+//!          definition u16[U], engine id u16[U], team u8[U]
+//! team keys        F u32[M], team u8[M]
 //! transform keys   F u32[T], x f32[T], z f32[T],
 //!                  kept components i16[T] three times, dropped component u8[T]
 //! status keys      F u32[S], parameter start u32[S+1], health u16[S],
@@ -70,7 +71,10 @@
 //! Units are in order of first frame, so "every unit alive at `f`" is the
 //! prefix with `first <= f`, kept to those with `last >= f`, and never reads a
 //! key. A unit's keys are `start[i]..start[i+1]` of each key array, in time
-//! order, and the same for its target tracks.
+//! order, and the same for its target tracks and team keys.
+//!
+//! A unit's `team` is the one it is on at its first frame in the window. Each
+//! of its team keys is a later change, which holds until the next.
 //!
 //! Health, build progress and shield charge are out of 65,535 and go in a
 //! straight line between keys. Flags (`coilbox_track::status_flag`), stockpile
@@ -123,7 +127,7 @@ use tauri::{AppHandle, Runtime};
 use super::track_store;
 
 /// The first word of a window payload. Changes with the layout above.
-pub const LAYOUT_VERSION: u32 = 4;
+pub const LAYOUT_VERSION: u32 = 5;
 
 /// Why a track or a window could not be read. Each kind is one the replay page
 /// shows differently.
@@ -503,6 +507,7 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
     let statuses = units.iter().flat_map(|u| u.status.iter());
     let params = statuses.clone().flat_map(|key| key.params.iter());
     let sights = statuses.clone().flat_map(|key| key.sight.iter());
+    let team_keys = units.iter().flat_map(|u| u.teams.iter());
     let target_tracks = units.iter().flat_map(|u| u.targets.iter());
     let targets = target_tracks.clone().flat_map(|t| t.keys.iter());
     let shots = projectiles.iter().flat_map(|p| p.keys.iter());
@@ -533,6 +538,7 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
         g as u32,
         r as u32,
         v as u32,
+        team_keys.clone().count() as u32,
     ]);
 
     out.u32s(units.iter().map(|u| u.serial));
@@ -541,9 +547,13 @@ pub fn encode_window(window: &Window, q: &Quantiser) -> Vec<u8> {
     out.u32s(starts(units.iter().map(|u| u.transform.len())));
     out.u32s(starts(units.iter().map(|u| u.status.len())));
     out.u32s(starts(units.iter().map(|u| u.targets.len())));
+    out.u32s(starts(units.iter().map(|u| u.teams.len())));
     out.u16s(units.iter().map(|u| u.unit_def));
     out.u16s(units.iter().map(|u| u.engine_id));
     out.u8s(units.iter().map(|u| u.team));
+
+    out.u32s(team_keys.clone().map(|key| key.frame));
+    out.u8s(team_keys.map(|key| key.team));
 
     out.u32s(transforms.clone().map(|key| key.frame));
     out.f32s(
@@ -1164,6 +1174,10 @@ mod tests {
         sight_start: Vec<u32>,
         sight_ally: Vec<u8>,
         sight_flags: Vec<u8>,
+        team: Vec<u8>,
+        team_start: Vec<u32>,
+        team_frame: Vec<u32>,
+        team_to: Vec<u8>,
     }
 
     fn decode(payload: &[u8]) -> Decoded {
@@ -1189,9 +1203,10 @@ mod tests {
                 .collect()
         };
         let u8s = |v: Vec<Vec<u8>>| -> Vec<u8> { v.iter().map(|c| c[0]).collect() };
-        let head = u32s(take(13, 4));
+        let head = u32s(take(14, 4));
         assert_eq!(head[0], LAYOUT_VERSION);
-        let [u, t, s, p, k, w, g, r, v] = [4, 5, 6, 7, 8, 9, 10, 11, 12].map(|i| head[i] as usize);
+        let [u, t, s, p, k, w, g, r, v, m] =
+            [4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(|i| head[i] as usize);
         let mut d = Decoded {
             serial: u32s(take(u, 4)),
             ..Decoded::default()
@@ -1201,9 +1216,12 @@ mod tests {
         take(u + 1, 4);
         d.status_start = u32s(take(u + 1, 4));
         d.target_start = u32s(take(u + 1, 4));
+        d.team_start = u32s(take(u + 1, 4));
         take(u, 2);
         take(u, 2);
-        take(u, 1);
+        d.team = u8s(take(u, 1));
+        d.team_frame = u32s(take(m, 4));
+        d.team_to = u8s(take(m, 1));
         for width in [4, 4, 4, 2, 2, 2, 1] {
             take(t, width);
         }
@@ -1379,6 +1397,33 @@ mod tests {
         assert_eq!(d.build_power[reclaim], 136);
     }
 
+    /// The test track with two units changing team in window 1: unit 0 goes to
+    /// team 1 at frame 93 and back at 97, and unit 1 goes to team 0 at 75.
+    fn team_change_bytes() -> Vec<u8> {
+        let mut changed = track(ID, RECORDER_VERSION);
+        let to = |frame, team| coilbox_track::TeamKey { frame, team };
+        changed.units[0].teams = vec![to(93, 1), to(97, 0)];
+        changed.units[1].teams = vec![to(75, 0)];
+        changed.to_bytes().unwrap()
+    }
+
+    /// Issue #5038: a window sends each unit's first team in it and every
+    /// change after that.
+    #[test]
+    fn a_unit_that_changes_team_part_way_through_a_window_sends_the_change() {
+        let (payload, ..) = read_window(Cursor::new(team_change_bytes()), ID, 1).unwrap();
+        let d = decode(&payload);
+        let team_of = |serial| {
+            let i = d.serial.iter().position(|&s| s == serial).unwrap();
+            let keys = d.team_start[i] as usize..d.team_start[i + 1] as usize;
+            let changes: Vec<(u32, u8)> = keys.map(|k| (d.team_frame[k], d.team_to[k])).collect();
+            (d.team[i], changes)
+        };
+        assert_eq!(team_of(0), (0, vec![(93, 1), (97, 0)]));
+        assert_eq!(team_of(1), (1, vec![(75, 0)]));
+        assert_eq!(team_of(2), (1, vec![]));
+    }
+
     /// The test track as recorder version 5 wrote it: no unit types, no
     /// flags, shields, stockpiles or unit rules parameters, and no wreck metal.
     fn recorder_5_bytes() -> Vec<u8> {
@@ -1493,16 +1538,16 @@ mod tests {
         let (units, transforms, statuses) = (p.word(4) as usize, p.word(5), p.word(6));
         // Units 0, 1 and 2 all exist somewhere in window 1.
         assert_eq!(units, 3);
-        let serial = p.u32s(13, units);
-        let first = p.u32s(13 + units, units);
-        let last = p.u32s(13 + 2 * units, units);
+        let serial = p.u32s(14, units);
+        let first = p.u32s(14 + units, units);
+        let last = p.u32s(14 + 2 * units, units);
         // Window 1 holds frames 60 to 120. The unit that existed before it
         // starts at its first frame, and one that appears later at its own.
         assert_eq!(serial, [0, 1, 2]);
         assert_eq!(first, [60, 60, 100]);
         assert_eq!(last, [120, 89, 120]);
-        let t_start = p.u32s(13 + 3 * units, units + 1);
-        let s_start = p.u32s(13 + 4 * units + 1, units + 1);
+        let t_start = p.u32s(14 + 3 * units, units + 1);
+        let s_start = p.u32s(14 + 4 * units + 1, units + 1);
         assert_eq!(t_start[0], 0);
         assert_eq!(*t_start.last().unwrap(), transforms);
         assert_eq!(s_start[0], 0);
@@ -1845,7 +1890,14 @@ mod tests {
             "payload": base64::engine::general_purpose::STANDARD
                 .encode(encode_window(&old.window(1).unwrap(), &old_q)),
         });
+        // Window 1 with units changing team, for the tests that draw each
+        // unit in the colour of the team it is on (issue #5038).
+        let mut changed = TrackReader::open(Cursor::new(team_change_bytes())).unwrap();
+        let changed_q = changed.quantiser().unwrap();
+        let team_change = base64::engine::general_purpose::STANDARD
+            .encode(encode_window(&changed.window(1).unwrap(), &changed_q));
         let fixture = json!({
+            "teamChange": team_change,
             "header": header,
             "recorder5": recorder_5,
             "alive": alive,

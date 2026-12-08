@@ -24,8 +24,11 @@ export const fixtureAlive: readonly {
   projectiles: number;
 }[] = fixture.alive;
 
-function fixtureWindow(k: number): TrackWindow {
-  const b = Buffer.from(fixture.windows[k].payload, "base64");
+function fixtureWindow(
+  k: number,
+  payload: string = fixture.windows[k].payload,
+): TrackWindow {
+  const b = Buffer.from(payload, "base64");
   return decodeWindowPayload(
     b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength),
     fixture.rotationBits,
@@ -46,6 +49,7 @@ export interface TestTrack {
 
 export function testTrack(
   header: ReplayTrackHeader = fixtureHeader,
+  window: (k: number) => TrackWindow = fixtureWindow,
 ): TestTrack {
   const loads: {
     k: number;
@@ -75,7 +79,7 @@ export function testTrack(
   const track: TestTrack = {
     handle,
     waiting: () => loads.map((l) => l.k),
-    arrive: (k) => settle(k, (l) => l.resolve(fixtureWindow(k))),
+    arrive: (k) => settle(k, (l) => l.resolve(window(k))),
     fail: (k) =>
       settle(k, (l) =>
         l.reject(
@@ -93,6 +97,11 @@ export function testTrack(
   };
   return track;
 }
+
+/** Window 1 of the fixture track with units changing team in it. The Rust
+ *  test `team_change_track` says who and when. */
+export const teamChangeWindow = (): TrackWindow =>
+  fixtureWindow(1, fixture.teamChange);
 
 /** One call a painter made, with the state it was made in. */
 export interface Call {

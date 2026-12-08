@@ -11,6 +11,7 @@ import {
   statusAt,
   statusKeyAt,
   type TransformValue,
+  teamAt,
   transformAt,
 } from "./curves";
 import { type ExplosionMark, forEachExplosion } from "./explosions";
@@ -247,7 +248,7 @@ export function createReplayTrackHandle(
         statusAt(w, i, frame, status);
         unit.serial = w.unitSerial[i];
         unit.def = w.unitDef[i];
-        unit.team = w.unitTeam[i];
+        unit.team = teamAt(w, i, frame);
         unit.x = transform.x;
         unit.z = transform.z;
         unit.fx = transform.fx;
