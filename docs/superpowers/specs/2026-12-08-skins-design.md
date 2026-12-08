@@ -4,7 +4,7 @@ A skin is a package a player picks in Settings to change how Coilbox looks and h
 
 A skin is not a distribution profile. A distribution profile is put on disk by whoever ships Coilbox with a game, and it also decides where data lives, which servers Coilbox talks to and who updates the app. A skin comes from a stranger, so it can change what the player sees and nothing else.
 
-Tickets: coilbox milestone "Skins" and coilbox-hub milestone "Skin listings".
+Tickets: coilbox milestone "Skins" (#5790 to #5806) and coilbox-hub milestone "Skin listings" (tomjn/coilbox-hub#974 to #978).
 
 ## Decisions
 
@@ -180,7 +180,7 @@ Before a skin is installed, a drawer shows its name, author, licence and where i
 
 - "Changes colours and layout", always.
 - "Restyles Coilbox with its own CSS", when it has a `css` file.
-- "Runs scripts in panels", when any panel has a script.
+- "Runs scripts in panels", when it has any panel.
 - "Plays sound", when it has tracks or a panel has audio or video files.
 
 It then says what a skin cannot do, in the words the spike supports for the platform. The list is built from the unpacked files, never from the `skin.json` in the release.
@@ -203,7 +203,7 @@ The `coilbox://` protocol gains a `skin` root: `coilbox://localhost/skin/<id>/<p
 
 ## Picking a skin
 
-Settings > Skins lists "Standard Coilbox", any bundled skins and the installed ones, with Add, Update and Remove.
+Settings > Skins lists the distribution's own look when there is a distribution profile, "Standard Coilbox", any bundled skins and the installed ones, with Add, Update and Remove.
 
 Picking one puts it on trial. Coilbox reloads its page, as "Reload profile" does, and shows a bar with Keep and Go back. Keep saves the choice as the `skins.active` setting. The trial id is held by the Rust side for the life of the process and is never written to disk, so quitting and starting Coilbox again without keeping returns to the kept skin. A skin that hides the bar or covers the app can therefore never be kept.
 
