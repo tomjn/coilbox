@@ -100,6 +100,8 @@ function M.new(engine, track)
 		builders = {},
 		builderCount = 0,
 		seenFirst = {},
+		-- Each builder's team at the frame shown, since a unit can change team.
+		seenTeam = {},
 		seenCount = {},
 		distinctOf = {},
 		stampOf = {},
@@ -170,6 +172,7 @@ function Ghosts:index(w)
 			count = count + 1
 			builders[count] = i
 			self.seenFirst[count], self.seenCount[count] = -1, -1
+			self.seenTeam[count] = -1
 		end
 	end
 	self.builderCount = count
@@ -258,7 +261,7 @@ local function rebuild(self, frame)
 		local n = self.seenCount[b]
 		if n > 0 then
 			local first = self.seenFirst[b]
-			local team = w.unitTeam[self.builders[b]]
+			local team = self.seenTeam[b]
 			for j = first, first + n - 1 do
 				local d = self.distinctOf[j]
 				if stampOf[d] ~= stamp then
@@ -321,7 +324,7 @@ function Ghosts:update()
 
 	local changed = self.dirty
 	self.dirty = false
-	local seenFirst, seenCount, builders = self.seenFirst, self.seenCount, self.builders
+	local seenFirst, seenCount, seenTeam, builders = self.seenFirst, self.seenCount, self.seenTeam, self.builders
 	for b = 1, self.builderCount do
 		local u = builders[b]
 		local first, n = 0, 0
@@ -330,6 +333,11 @@ function Ghosts:update()
 		end
 		if first ~= seenFirst[b] or n ~= seenCount[b] then
 			seenFirst[b], seenCount[b] = first, n
+			changed = true
+		end
+		local team = w:unitTeamAt(u, frame)
+		if team ~= seenTeam[b] then
+			seenTeam[b] = team
 			changed = true
 		end
 	end
