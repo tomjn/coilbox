@@ -1,0 +1,61 @@
+import { defineCommand } from "@picoframe/plugin-sdk";
+import type { SkinContents } from "./readSkin";
+
+/**
+ * Typed bindings to the `coilbox-skins` plugin, apart from `skin_pages`, which
+ * `src/profile/pages.ts` binds beside the profile's own pages.
+ */
+
+/** A zip unpacked into staging, waiting to be read and then committed. */
+export interface StagedSkin {
+  token: string;
+  /** The text of `skin.json`. */
+  json: string;
+  /** Paths relative to the folder holding `skin.json`, with `/` separators. */
+  files: string[];
+  /** The text of each `.css` and `.md` file, keyed by its path in `files`. */
+  texts: Record<string, string>;
+  /** How many entries were left out: hidden files and unknown file types. */
+  skipped: number;
+}
+
+/** One installed skin, as `index.json` records it. */
+export interface SkinEntry {
+  /** A UUID, and the name of the skin's folder. */
+  id: string;
+  name: string;
+  source: { type: "file" };
+  sha256: string;
+  agreed: SkinContents & { atMs: number };
+  autoUpdate: boolean;
+}
+
+/** The installed skins. */
+export const skinList = defineCommand<
+  Record<string, never>,
+  { items: SkinEntry[] }
+>("coilbox-skins", "skin_list");
+
+/** Unpack the zip at `path` into staging. Replaces anything already waiting. */
+export const skinStage = defineCommand<{ path: string }, StagedSkin>(
+  "coilbox-skins",
+  "skin_stage",
+);
+
+/** Install a staged skin, recording `agreed` as what the player agreed to. */
+export const skinCommit = defineCommand<
+  { token: string; agreed: SkinContents },
+  SkinEntry
+>("coilbox-skins", "skin_commit");
+
+/** Throw away a staged skin. */
+export const skinDiscard = defineCommand<
+  { token: string },
+  Record<string, never>
+>("coilbox-skins", "skin_discard");
+
+/** Remove an installed skin. */
+export const skinRemove = defineCommand<{ id: string }, Record<string, never>>(
+  "coilbox-skins",
+  "skin_remove",
+);

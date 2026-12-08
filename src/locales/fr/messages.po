@@ -9610,6 +9610,10 @@ msgstr "un nombre"
 msgid "A pale line is a projectile, drawn along the way it is moving. A grey square is a wreck, or anything else left on the map during the match."
 msgstr "Une ligne pâle est un projectile, dessiné dans le sens de son déplacement. Un carré gris est une épave, ou tout autre objet laissé sur la carte pendant la partie."
 
+#: src/skins/SkinInstallDrawer.tsx
+msgid "A panel can tell a server that Coilbox is open, and from which address."
+msgstr ""
+
 #: src/scenario/extensions.ts
 #, fuzzy
 msgid "a parameter that is not a table"
@@ -13177,6 +13181,7 @@ msgid "Audio"
 msgstr "Audio"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/skins/SkinInstallDrawer.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -15517,6 +15522,7 @@ msgstr "Ne peut pas endommager sa propre unité"
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ReclaimClipsForm.tsx
 #: src/scenario/pages/components/SetupPanel.tsx
+#: src/skins/SkinInstallDrawer.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #: src/widgets/pages/RemoveWidget.tsx
@@ -15917,6 +15923,10 @@ msgstr "Changer d’arme"
 msgid "Change what a game's units cost, carry and can do."
 msgstr "Modifiez ce que coûtent, transportent et savent faire les unités d’un jeu."
 
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Change which servers Coilbox uses"
+msgstr ""
+
 #: src/content/compatReport.ts
 #: src/play/pages/components/GameOptionsPanel.tsx
 #: src/workshop/pages/components/BuildMenuPanel.tsx
@@ -15974,6 +15984,10 @@ msgstr "ChangeHeading : jamais (par défaut)"
 #, fuzzy
 msgid "Changes"
 msgstr "Modifications"
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Changes colours and layout"
+msgstr ""
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -17652,6 +17666,10 @@ msgstr "Hub coilbox"
 msgid "Coilbox Hub"
 msgstr "Hub Coilbox"
 
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Coilbox ignores these settings in skin.json:"
+msgstr ""
+
 #: src/hub/upload/ArchiveUploadBadge.tsx
 #, fuzzy
 msgid "Coilbox is asking the hub where to send {name}."
@@ -17807,6 +17825,10 @@ msgstr "Mises à jour de Coilbox"
 #, fuzzy
 msgid "Coilbox widgets"
 msgstr "Widgets Coilbox"
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Coilbox will not install this skin"
+msgstr ""
 
 #: src/multiplayer/battles/SaveSearchPopover.tsx
 #, fuzzy
@@ -25144,6 +25166,10 @@ msgstr "Amis"
 msgid "from"
 msgstr "de"
 
+#: src/skins/SkinInstallDrawer.tsx
+msgid "From"
+msgstr ""
+
 #: src/blueprint/library.ts
 #, fuzzy
 msgid "From {author} on the hub"
@@ -26389,6 +26415,10 @@ msgstr "A une géométrie"
 
 #: src/scenario/pages/components/TriggerSteps.tsx
 msgid "has happened"
+msgstr ""
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Has panels, which will not show on Linux"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -28218,6 +28248,7 @@ msgstr "inséré en milieu de file"
 #: src/downloads/pages/components/HubEngineList.tsx
 #: src/home/zones/SuggestedMap.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/skins/SkinInstallDrawer.tsx
 #, fuzzy
 msgid "Install"
 msgstr "Installer"
@@ -28304,6 +28335,10 @@ msgstr "Installez-le d’abord depuis l’écran Rediffusions."
 #, fuzzy
 msgid "Install or bundle an engine — the game can't launch without one. {scanned}"
 msgstr "Installez ou intégrez un moteur : le jeu ne peut pas se lancer sans. {scanned}"
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Install skin"
+msgstr ""
 
 #: src/downloads/installArchive.ts
 #, fuzzy
@@ -30269,6 +30304,7 @@ msgstr "Arme de bibliothèque {weaponKey}"
 msgid "libwebp refused the picture."
 msgstr "libwebp a refusé l’image."
 
+#: src/skins/SkinInstallDrawer.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Licence"
 msgstr ""
@@ -33706,6 +33742,10 @@ msgstr "jamais dans la même équipe"
 #, fuzzy
 msgid "Never removed by exploding"
 msgstr "Jamais retiré par une explosion"
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "New"
+msgstr ""
 
 #: src/multiplayer/admin/StaffSection.tsx
 #, fuzzy
@@ -40234,6 +40274,10 @@ msgstr "Joue l’une des répliques de la mission, et peut la garder à l’écr
 msgid "Plays original game"
 msgstr "Lit le jeu d’origine"
 
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Plays sound"
+msgstr ""
+
 #: src/account/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Playtime"
@@ -41366,6 +41410,10 @@ msgstr "Réanalyser"
 msgid "Re-verify"
 msgstr "Revérifier"
 
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Reach the internet"
+msgstr ""
+
 #. placeholder {0}: progress.done
 #. placeholder {1}: progress.total
 #: src/hub/pages/components/MapArchivesControl.tsx
@@ -41493,6 +41541,14 @@ msgstr "Lire les correspondances propres à ce jeu"
 #, fuzzy
 msgid "Read with a capital M as an alternate spelling of heightmod. Its default depends on whether the weapon is ballistic (0.8) or guided (1.0)."
 msgstr "Lu avec un M majuscule comme orthographe alternative de heightmod. Sa valeur par défaut dépend de l’arme : balistique (0.8) ou guidée (1.0)."
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Read your files"
+msgstr ""
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Read your logins"
+msgstr ""
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -43662,6 +43718,10 @@ msgstr "Partie restreinte"
 msgid "Restricted battle — {summary}"
 msgstr "Partie restreinte : {summary}"
 
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Restyles Coilbox with its own CSS"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/components/MatchStatsSection.tsx
 #: src/content/pages/components/PlayerNamedStarts.tsx
@@ -44230,6 +44290,10 @@ msgstr "Exécutions"
 #, fuzzy
 msgid "Runs from before records were kept per game, or with no game recorded. What they unlocked is offered in every game."
 msgstr "Parties d’avant l’enregistrement par jeu, ou sans jeu enregistré. Ce qu’elles ont débloqué est proposé dans tous les jeux."
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Runs scripts in panels"
+msgstr ""
 
 #: src/lego/index.ts
 #, fuzzy
@@ -59028,10 +59092,18 @@ msgstr "Ce qu’elle construit"
 msgid "What it builds with"
 msgstr "Ce avec quoi elle construit"
 
+#: src/skins/SkinInstallDrawer.tsx
+msgid "What it cannot do"
+msgstr ""
+
 #: src/play/PresetChanges.tsx
 #, fuzzy
 msgid "What it changes"
 msgstr "Ce qu’il modifie"
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "What it contains"
+msgstr ""
 
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "What killed {name}"
