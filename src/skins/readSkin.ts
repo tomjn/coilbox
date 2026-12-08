@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import Markdown from "react-markdown";
 import type { HomeConfig, HomeZoneConfig } from "../home/config";
-import { AUDIO_EXTS, markdownFilePath, VIDEO_EXTS } from "../lib/assetUrl";
+import { AUDIO_EXTS, VIDEO_EXTS } from "../lib/assetUrl";
 import { GFM_PLUGINS } from "../lib/markdownGfm";
 import { describeJsonError } from "../profile/jsonError";
 import { parseFrontmatter } from "../profile/pages";
@@ -11,6 +11,13 @@ import {
   cssValueAddresses,
   stylesheetAddresses,
 } from "./cssUrls";
+import {
+  fileOfUrl,
+  folderOf,
+  normaliseSkinPath,
+  resolveSkinPath,
+  type SkinPathResult,
+} from "./skinPath";
 
 /**
  * Reads a skin's `skin.json` and decides whether Coilbox may install it.
@@ -199,8 +206,6 @@ const LOGO_SLOTS = ["left", "center", "right"] as const;
 /** Keys a home zone entry may not carry, because their value is HTML. */
 const ZONE_MARKUP = ["html", "before", "after"] as const;
 
-const SKIN_REF = "@skin/";
-
 type Json = Record<string, unknown>;
 
 function asObject(value: unknown): Json | null {
@@ -214,76 +219,18 @@ const extOf = (path: string) => {
   return dot === -1 ? "" : path.slice(dot + 1).toLowerCase();
 };
 
-/** A path in the package's own spelling: `/` between folders, no `./` segments. */
-function normalise(path: string): string {
-  return path
-    .replace(/\\/g, "/")
-    .split("/")
-    .filter((seg) => seg !== ".")
-    .join("/");
-}
-
 /** Where a path points, once checked against the package. */
-type PathCheck =
-  | { ok: true; path: string }
-  | {
-      ok: false;
-      rule: "path-absolute" | "path-outside" | "path-missing" | "path-remote";
-    };
+type PathCheck = SkinPathResult | { ok: false; rule: "path-missing" };
 
-/**
- * Resolve a reference against the package.
- *
- * `base` is the folder a relative reference starts from, "" for the skin's own
- * folder. A `@skin/` reference always starts from the skin's folder. A `#`
- * reference names a part of the same document and is passed by the callers that
- * allow it, not here.
- */
+/** Resolve a reference against the package. See {@link resolveSkinPath}. */
 function checkPath(
   raw: string,
   files: ReadonlySet<string>,
   base = "",
 ): PathCheck {
-  let value = raw.trim();
-  if (value.startsWith(SKIN_REF)) {
-    value = value.slice(SKIN_REF.length);
-    base = "";
-  } else if (value.startsWith("@")) {
-    // `@.coilbox/` and every other namespace name files outside the skin.
-    return { ok: false, rule: "path-outside" };
-  }
-  if (/^(data|https?):/i.test(value) || value.startsWith("//"))
-    return { ok: false, rule: "path-remote" };
-  if (
-    /^[a-z][a-z0-9+.-]*:/i.test(value) ||
-    value.startsWith("/") ||
-    value.startsWith("\\")
-  )
-    return { ok: false, rule: "path-absolute" };
-  const parts = base ? base.split("/") : [];
-  for (const seg of normalise(value).split("/")) {
-    if (seg === "..") {
-      if (parts.length === 0) return { ok: false, rule: "path-outside" };
-      parts.pop();
-    } else {
-      parts.push(seg);
-    }
-  }
-  const path = parts.join("/");
-  return files.has(path)
-    ? { ok: true, path }
-    : { ok: false, rule: "path-missing" };
-}
-
-/** `a/b/c.css` gives `a/b`, `c.css` gives "". */
-function folderOf(path: string): string {
-  const slash = path.lastIndexOf("/");
-  return slash === -1 ? "" : path.slice(0, slash);
-}
-
-/** A reference with its query and fragment removed and its escapes decoded. */
-function fileOfUrl(url: string): string {
-  return markdownFilePath(url.split(/[?#]/)[0]);
+  const result = resolveSkinPath(raw, base);
+  if (!result.ok || files.has(result.path)) return result;
+  return { ok: false, rule: "path-missing" };
 }
 
 function pathMessage(
@@ -532,7 +479,7 @@ function checkPage(reader: Reader, file: string, text: string): boolean {
  * them.
  */
 export function readSkin(input: SkinReadInput): SkinReadResult {
-  const files = new Set(input.files.map(normalise));
+  const files = new Set(input.files.map(normaliseSkinPath));
   const reader = new Reader(files);
   const sound = input.files.some((f) => {
     const ext = extOf(f);
@@ -619,7 +566,10 @@ export function readSkin(input: SkinReadInput): SkinReadResult {
 
   let pagePanel = false;
   for (const [file, text] of Object.entries(input.texts))
-    if (extOf(file) === "md" && checkPage(reader, normalise(file), text))
+    if (
+      extOf(file) === "md" &&
+      checkPage(reader, normaliseSkinPath(file), text)
+    )
       pagePanel = true;
 
   contents.css = skin.css !== undefined;

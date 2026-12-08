@@ -58,8 +58,49 @@ function preprocess(text: string): string {
  * The webview's parse is added by {@link stylesheetAddresses}.
  */
 export function scanCss(source: string): CssAddresses {
+  return scan(source).found;
+}
+
+/** Where one address was written, as offsets into the preprocessed text. */
+interface Span {
+  start: number;
+  end: number;
+  value: string;
+}
+
+/**
+ * Replace each address in some CSS with what `rewrite` returns for it, written as
+ * a quoted string. An address it returns `null` for stays as written.
+ */
+export function rewriteCssAddresses(
+  source: string,
+  rewrite: (address: string) => string | null,
+): string {
+  const { text, spans } = scan(source);
+  let out = "";
+  let from = 0;
+  for (const span of spans) {
+    const next = rewrite(span.value);
+    if (next === null) continue;
+    const quoted = next.replace(/["\\\n]/g, (c) => encodeURIComponent(c));
+    out += `${text.slice(from, span.start)}"${quoted}"`;
+    from = span.end;
+  }
+  return out + text.slice(from);
+}
+
+function scan(source: string): {
+  found: CssAddresses;
+  spans: Span[];
+  text: string;
+} {
   const s = preprocess(source);
   const out: CssAddresses = { urls: [], imports: 0, hidden: 0 };
+  const spans: Span[] = [];
+  const found = (value: string, start: number, end: number) => {
+    out.urls.push(value);
+    spans.push({ start, end, value });
+  };
   // One frame per open function or bracket: the function's name, lowercased,
   // or "" for a plain `(`.
   const stack: string[] = [];
@@ -123,13 +164,14 @@ export function scanCss(source: string): CssAddresses {
   };
   /** The rest of an unquoted `url(`, whose `(` has been consumed. */
   const urlToken = (): void => {
+    const start = i;
     while (isSpace(at(i))) i++;
     let value = "";
     while (i < s.length) {
       const c = s[i];
       if (c === ")") {
+        found(value, start, i);
         i++;
-        out.urls.push(value);
         return;
       }
       if (isSpace(c)) {
@@ -148,7 +190,7 @@ export function scanCss(source: string): CssAddresses {
     }
     if (i >= s.length) {
       // An unclosed `url(` at the end of the text still loads.
-      out.urls.push(value);
+      found(value, start, s.length);
       return;
     }
     // A bad url, which loads nothing. Skip to its end as the tokenizer does.
@@ -167,9 +209,11 @@ export function scanCss(source: string): CssAddresses {
       continue;
     }
     if (c === '"' || c === "'") {
+      const start = i;
       const value = string(c);
       const top = stack[stack.length - 1];
-      if (top !== undefined && LOADING_FUNCTIONS.has(top)) out.urls.push(value);
+      if (top !== undefined && LOADING_FUNCTIONS.has(top))
+        found(value, start, i);
       continue;
     }
     if (c === "@" && startsIdent(i + 1)) {
@@ -202,7 +246,7 @@ export function scanCss(source: string): CssAddresses {
     else if (c === "\\" && !validEscape(i)) i++;
     i++;
   }
-  return out;
+  return { found: out, spans, text: s };
 }
 
 function merge(a: CssAddresses, b: CssAddresses): CssAddresses {
