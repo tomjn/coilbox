@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "skins",
+  "description": "Grants the skins plugin's list, install and remove commands to the main window.",
+  "windows": ["main"],
+  "permissions": ["coilbox-skins:default"]
+}

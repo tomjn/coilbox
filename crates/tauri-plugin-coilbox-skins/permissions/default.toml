@@ -1,0 +1,11 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Allows the skins plugin to list, install and remove skins."
+permissions = [
+  "allow-skin-list",
+  "allow-skin-stage",
+  "allow-skin-commit",
+  "allow-skin-discard",
+  "allow-skin-remove",
+]
