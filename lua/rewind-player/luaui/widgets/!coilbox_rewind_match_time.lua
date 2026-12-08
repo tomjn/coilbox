@@ -12,6 +12,10 @@
 -- alone. The adapter names those in `playerWidgets`, and this file makes them
 -- be told their viewer is a player (issue #5027).
 --
+-- A spectator's orders go nowhere, and a game can show a selected unit's order
+-- buttons all the same. The adapter names those panels in `noSelectionWidgets`,
+-- and this file makes them be told nothing is selected (issue #3983).
+--
 -- The work is done as this file runs, because a widget keeps the engine's call
 -- in a local as its own file runs, and the handler runs every file before it
 -- starts any widget. The name starts with `!` so that it comes before the
@@ -86,7 +90,8 @@ local function start()
 	local adapter = readAdapter(say)
 	local names = adapter and type(adapter.matchTimeWidgets) == "table" and adapter.matchTimeWidgets or {}
 	local players = adapter and type(adapter.playerWidgets) == "table" and adapter.playerWidgets or {}
-	if #names == 0 and next(players) == nil then
+	local unselected = adapter and type(adapter.noSelectionWidgets) == "table" and adapter.noSelectionWidgets or {}
+	if #names == 0 and next(players) == nil and #unselected == 0 then
 		return
 	end
 	local loaded, MatchTime = pcall(VFS.Include, "luaui/rewind_match_time/coilbox_match_time.lua", nil, VFS.ZIP)
@@ -115,6 +120,9 @@ local function start()
 		end
 		table.sort(listed)
 		say(PREFIX .. "a viewer is a player to: " .. table.concat(listed, ", "))
+	end
+	if engine.on.noSelection and MatchTime.wrapSelection({ Spring = Spring, names = unselected }) then
+		say(PREFIX .. "nothing is selected to: " .. table.concat(unselected, ", "))
 	end
 end
 

@@ -133,6 +133,9 @@ pub struct Adapter {
     /// is a player when the track holds the team rules parameter each is given
     /// with.
     pub player_widgets: BTreeMap<String, String>,
+    /// Widget files, relative to `luaui/widgets/`, that are told nothing is
+    /// selected.
+    pub no_selection_widgets: Vec<String>,
     /// Widget files, relative to `luaui/widgets/`, that work something out
     /// from what they have seen, each with how many frames back they look.
     /// They are shown the match's frames, and loaded again after a seek and
@@ -218,6 +221,8 @@ struct Raw {
     match_time_widgets: List,
     #[serde(rename = "playerWidgets")]
     player_widgets: Pairs,
+    #[serde(rename = "noSelectionWidgets")]
+    no_selection_widgets: List,
     #[serde(rename = "historyWidgets")]
     history_widgets: Spans,
     #[serde(rename = "sampledWidgets")]
@@ -434,6 +439,11 @@ impl Adapter {
         files("playerWidgets", "luaui/widgets/", &player_files)?;
         let player_params: Vec<String> = raw.player_widgets.0.values().cloned().collect();
         names("playerWidgets", &player_params)?;
+        files(
+            "noSelectionWidgets",
+            "luaui/widgets/",
+            &raw.no_selection_widgets.0,
+        )?;
         let history_files: Vec<String> = raw.history_widgets.0.keys().cloned().collect();
         files("historyWidgets", "luaui/widgets/", &history_files)?;
         let sampled_files: Vec<String> = raw.sampled_widgets.0.keys().cloned().collect();
@@ -463,6 +473,7 @@ impl Adapter {
             unit_params: raw.unit_params.0,
             match_time_widgets: raw.match_time_widgets.0,
             player_widgets: raw.player_widgets.0,
+            no_selection_widgets: raw.no_selection_widgets.0,
             history_widgets: raw.history_widgets.0,
             sampled_widgets: raw.sampled_widgets.0,
             unit_pool: raw.unit_pool.unwrap_or(false),
@@ -768,6 +779,22 @@ mod tests {
             assert!(
                 err.contains("playerWidgets") || err.contains("name"),
                 "{bad}: {err}"
+            );
+        }
+    }
+
+    /// Widgets that offer orders for what is selected (issue #3983).
+    #[test]
+    fn an_adapter_names_the_widgets_told_nothing_is_selected() {
+        let adapter =
+            Adapter::parse("return { noSelectionWidgets = { 'gui_orders.lua' } }").unwrap();
+
+        assert_eq!(adapter.no_selection_widgets, ["gui_orders.lua"]);
+        assert!(adapter.shadows().is_empty());
+        for bad in ["{ '../x.lua' }", "{ 'x.txt' }", "{ 4 }", "'x.lua'"] {
+            assert!(
+                Adapter::parse(&format!("return {{ noSelectionWidgets = {bad} }}")).is_err(),
+                "{bad}"
             );
         }
     }
@@ -1319,6 +1346,16 @@ mod tests {
                     &"rank_combat_level".to_string()
                 )]
             );
+            // The build and order menu, which stays loaded and shows nothing
+            // (issue #3983).
+            assert_eq!(
+                adapter.no_selection_widgets,
+                [
+                    "gui_static_buildordermenu.lua",
+                    "gui_rml_buildorder.lua",
+                    "gui_bastion_buildorder.lua"
+                ]
+            );
             // The players list prints the match's time, and the weather widget
             // works its sky out from it (issue #4013).
             assert_eq!(
@@ -1435,6 +1472,10 @@ mod tests {
                 ),
                 (history.as_slice(), &["resourcebar"]),
                 (sampled.as_slice(), &["econgraph"]),
+                (
+                    adapter.no_selection_widgets.as_slice(),
+                    &["buildordermenu", "buildorder"],
+                ),
             ];
             jobs.extend(
                 widget_jobs
