@@ -8,9 +8,9 @@
 -- hides its Resign button from a spectator, and its Sharing button once the
 -- share menu is gone.
 --
--- The build menu stays too, though it shows a spectator the build and order
--- buttons of a selected unit. It is what hides the engine's own command menu,
--- which takes its place when it is gone.
+-- The build menu stays loaded too, since it is what hides the engine's own
+-- command menu, which takes its place when it is gone. `noSelectionWidgets`
+-- below empties it.
 --
 -- The game rebuilds its interface under new file names, and moves a widget it
 -- has stopped using to LuaUI/Widgets/disabled/, where its handler does not look.
@@ -126,6 +126,16 @@ return {
 	-- "Unranked". So it is told its viewer is a player of the team being watched,
 	-- when the track has ranks, and that it is in a replay when it has none.
 	playerWidgets = { ["gui_bastion_ranks.lua"] = "rank_combat_level" },
+
+	-- The build and order buttons of a selected unit (issue #3983). A spectator's
+	-- orders go nowhere. The widget shows its two panels for the selected units,
+	-- so it is told there are none. The tooltip and the rest of the game still
+	-- know what is selected.
+	noSelectionWidgets = {
+		"gui_static_buildordermenu.lua",
+		"gui_rml_buildorder.lua",
+		"gui_bastion_buildorder.lua",
+	},
 
 	-- Widgets that are told the match's time when they ask the engine for the
 	-- game's frame (issue #4013). The players list prints it as the time of the

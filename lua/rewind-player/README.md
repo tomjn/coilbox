@@ -70,7 +70,7 @@ How it works, read in the engine and the handlers of Splinter Faction (`cont/Lua
 - A call is told the match's frame when its caller's environment is a named widget's. A widget's functions run in its own table, and the handler gives that table a `whInfo` with the file it was loaded from. The caller is found with `getfenv(3)` inside `pcall`, which allocates nothing. A widget asking as its own file runs has no `whInfo` yet, and a call made as a tail call (`return Spring.GetGameFrame()`) leaves no frame to find the widget by. Both are told the engine's count. Neither of Splinter Faction's named widgets does either.
 - The frame is the second number too: the engine gives the frame as what is left of a day of frames and the days, and so does the wrap. A frame that is a fraction, at 0.5x, is the whole frame it is in.
 
-The file logs one line, `COILBOX_REWIND_MATCH_TIME the match's time is given to: ...`, and nothing when the adapter names no widget. Its table of engine calls has two required rows: `matchTime` (`Spring.GetGameFrame`, `GetGameSeconds`, `GetGameRulesParam`, `Game.gameSpeed`) and `adapter` (`VFS.FileExists`, `VFS.ZIP`). Without one nothing is wrapped and the line says which call is missing. All were read at `105.0`, `105.1.1`, `2025.01.6`, `2025.04.11` and `2026.07.04`. A third row, `playerView`, is for [widgets for players](#widgets-for-players), was read at `105.0` and is not required.
+The file logs one line, `COILBOX_REWIND_MATCH_TIME the match's time is given to: ...`, and nothing when the adapter names no widget. Its table of engine calls has two required rows: `matchTime` (`Spring.GetGameFrame`, `GetGameSeconds`, `GetGameRulesParam`, `Game.gameSpeed`) and `adapter` (`VFS.FileExists`, `VFS.ZIP`). Without one nothing is wrapped and the line says which call is missing. All were read at `105.0`, `105.1.1`, `2025.01.6`, `2025.04.11` and `2026.07.04`. Two more rows, `playerView` for [widgets for players](#widgets-for-players) and `noSelection` for [widgets that offer orders](#widgets-that-offer-orders), were read at `105.0` and are not required.
 
 Splinter Faction's weather also needs its seed. `weather_seed.lua` makes it from the engine's id for the match, as the game rules parameter `weather_seed`, unless it is set already, and the weather widget reads it once. The engine hands a gadget the id after every gadget and widget has loaded (`NETMSG_GAMEID` in `CGame::ClientReadNet`), and a playback's id is its own. So the adapter names `weather_seed` in `gameParams`, the recorder keeps it, and the player sets the parameters an adapter names as it is made, before the first frame ([Rules parameters](#rules-parameters)). The playback's seed is then the match's, and the game's gadget makes none.
 
@@ -95,6 +95,12 @@ A playback's viewer is a spectator, and a game can keep a panel for players alon
 - While no team has it, which is a track recorded without it, `Spring.IsReplay` tells the widget it is in a replay, so a widget that leaves a replay leaves.
 
 Every other widget is answered by the engine. The caller is found as for [the match's time](#the-matchs-time), by the same file, and a call made as a widget's file runs or as a tail call gets the engine's answer.
+
+### Widgets that offer orders
+
+A playback's viewer is a spectator, whose orders go nowhere, and a game's own build and order menu can show a selected unit's buttons all the same (issue #3983). Switching such a menu off can bring the engine's command menu back in its place, so an adapter names it in `noSelectionWidgets` instead. When a named widget asks `Spring.GetSelectedUnits`, it is told nothing is selected. Every other widget, the tooltip included, is told what is. The caller is found as for [the match's time](#the-matchs-time), by the same file, and a call made as a widget's file runs or as a tail call gets the engine's answer. The file logs `COILBOX_REWIND_MATCH_TIME nothing is selected to: ...`.
+
+This empties a menu that decides what to show from the selection. One that only reads the commands the engine hands the layout handler would need something else.
 
 ### Widgets that keep a history
 
@@ -1511,6 +1517,7 @@ Every key is optional except `shortname` in an adapter that coilbox ships. A key
 | `unitParams` | list of names | unit rules parameters for the recorder to keep (issue #5628). The player checks the list and sets none of them |
 | `matchTimeWidgets` | list of file names | widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`. See [The match's time](#the-matchs-time) |
 | `playerWidgets` | table of file name to team rules parameter name | widgets a game keeps for players, told their viewer is one while the track holds the parameter. See [Widgets for players](#widgets-for-players) |
+| `noSelectionWidgets` | list of file names | widgets that offer orders for the selected units, told nothing is selected, as paths inside `luaui/widgets/`. See [Widgets that offer orders](#widgets-that-offer-orders) |
 | `historyWidgets` | table of file name to a number of frames | widgets that work something out from what they have seen, loaded again after a seek and shown that many frames, as paths inside `luaui/widgets/`. See [Widgets that keep a history](#widgets-that-keep-a-history) |
 | `sampledWidgets` | table of file name to `every`, `sample` and `count` | widgets that keep every sample they take, shown the match's samples, as paths inside `luaui/widgets/`. See [Widgets that keep every sample](#widgets-that-keep-every-sample) |
 | `unitPool` | true or false | whether a seek parks the units it removes and uses them again, off without it. See [The unit pool](#the-unit-pool) |
@@ -1632,6 +1639,7 @@ The team guard and the player's removal of units and features that the track doe
 | Picks a start position | `gui_static_placement.lua` | `gui_rml_placement.lua` | `gui_bastion_placement.lua` |
 | Shares units and resources | `gui_static_sharemenu.lua` | `gui_rml_share.lua` | `gui_bastion_share.lua` |
 | Shows the selection at the bottom centre | `gui_static_selected_units_buttons.lua` | `gui_rml_selection.lua` | `gui_bastion_selection.lua` |
+| Shows a selected unit's build and order buttons | `gui_static_buildordermenu.lua` | `gui_rml_buildorder.lua` | `gui_bastion_buildorder.lua` |
 | Lists the players, with the match's time | `gui_static_playerslist.lua` | `gui_rml_playerslist.lua` | `gui_bastion_playerslist.lua` |
 
 A list of names costs nothing on a release without one of them. Its shadow is one more file that returns `false`, and a name in `matchTimeWidgets` matches no widget. A version range for each set would need a new field, and would leave a game folder under development, which declares `$VERSION`, with no names at all. 0.1.94 was not installed to read.
@@ -1654,7 +1662,7 @@ What a whole match did with no adapter, on engine `2026.07.01-102-g6e5c5a0`, and
 | A commander the track does not have was created for each team at frame 181 and removed a frame later | `game_spawn.lua`, which runs the start of a match: it waits for a faction and a start position, picks both when nobody answers and spawns | the gadget is switched off |
 | The faction picker and the start position picker of a match's first seconds | the faction picker and the placement widget in the table above | both widgets are switched off |
 | A container was left where a unit died, picked at random, and also where a seek removed a unit | `unit_deathContainerSpawn.lua`. The track has the containers the match left | the gadget is switched off |
-| A menu that gives units and resources to another team | the share widget in the table above | the widget is switched off, and the menu hides its Sharing button |
+| A menu that gives units and resources to another team | the share widget in the table above | the widget is switched off |
 | A strip of buttons for the selection drew under the timeline | the selection widget in the table above, which sits at the bottom centre of the view | the widget is switched off |
 | The time left over a building under construction was not the match's, and read `???` while paused | `gui_build_eta.lua`, which works the time out from how fast build progress moved between the frames it watched. A playback's build progress moves as the track has it, at the speed of play, backward too, and not at all while paused | the widget is switched off (issue #4029). Build progress still shows |
 | A wounded unit healed while the time stood still | `unit_auto_health_regeneration.lua`, which sets a commander's health once a second. The game turns the engine's own healing off in `alldefs_post.lua` | the gadget is switched off. The player stops the engine's healing for every game ([Nothing heals](#nothing-heals)) |
@@ -1677,10 +1685,16 @@ Seen in a window on engine `2026.09.01` and 0.2.08, on 8 December 2026, with a s
 
 The research income (issue #5781). The resource bar works it out from how `researchPoints` moved over its last 150 frames, so a seek read as points earned or spent. The adapter names both resource bar widgets in `historyWidgets` ([Widgets that keep a history](#widgets-that-keep-a-history)). Seen in a window on engine `2026.09.01` and 0.2.08, on 8 December 2026, with a scripted match on Tumult earning 5 points a second: at 1:38 the bar read +5.0/s both played there and three seconds after seeking from 1:02 to 1:35, and a seek back flashed no spend.
 
-What stays, because it tells a viewer about the match: the resource bars, the tooltip with a unit's description, the minimap, the players list, health bars, build progress, the metal and geothermal spot markers, and the game's own effects, lights and weather. Two things stay for want of a way to take them out (issue #3983):
+What stays, because it tells a viewer about the match: the resource bars, the tooltip with a unit's description, the minimap, the players list, health bars, build progress, the metal and geothermal spot markers, and the game's own effects, lights and weather.
 
-- The game's menu is one widget, `gui_bastion_menu.lua` in 0.1.96, with Settings, Keybinds, Economy, Graph, Log and Quit in it, so it stays whole. It hides its Resign button from a spectator and its Sharing button when the share widget is gone.
-- The build menu and order buttons of a selected unit, `gui_bastion_buildorder.lua` in 0.1.96. A spectator's orders go nowhere. It is what hides the engine's own command menu, through `widgetHandler:ConfigLayoutHandler`. On 0.1.89, with the widget switched off, the engine's menu took its place and `game_buildHotkeys.lua` raised, both seen in a window.
+Nothing offers a spectator of a playback to resign, share or give an order (issue #3983):
+
+- The game's menu is one widget with Settings, Quit and the rest in it, so it stays whole. `gui_bastion_menu.lua` hides its Resign button from a spectator, and its Sharing button while the share widget is not running, which the adapter sees to. The adapter does nothing more for it.
+- The build and order menu stays loaded, because it is what hides the engine's own command menu, through `widgetHandler:ConfigLayoutHandler`. On 0.1.89, with the widget switched off, the engine's menu took its place and `game_buildHotkeys.lua` raised, both seen in a window. The adapter names it in `noSelectionWidgets` ([Widgets that offer orders](#widgets-that-offer-orders)), so both its panels stay hidden whatever is selected. The build hotkeys still take their keys, and the orders go nowhere.
+
+One part is left. Up to 0.1.89 the menu is `gui_static_menu.lua`, which draws Resign and Sharing as two of a fixed list of buttons with no check for either. The list is a local of the widget that no call reaches, so taking the two out would mean rewriting the widget's own locals from outside, for releases the game has since replaced. Resign and Sharing there do nothing for a spectator of a playback, since the share widget is off. The older names of the build menu are in the adapter from the game's files and have not been seen in a window.
+
+Seen in a window on engine `2026.09.01` and 0.2.08, on 8 December 2026, with a scripted match on Tumult: with a commander, a factory and a raider selected in turn, the playback showed the tooltip and neither panel, where the same playback without `noSelectionWidgets` showed both. The open menu had no Resign and no Sharing.
 
 What the kept panels show was not all the recording's until issue #3982. A track held no team resources, so everything on the resource bars was the playback game's own economy, run by the engine on the units the player had placed. The track now has them and the resources stage sets them ([Team resources](#team-resources)). Measured in the same match for team 0: in the real replay, in the playback before the stage, and in the playback now. The first two columns are from the look of issue #3800 and the third from the look of 14 October 2026, paused at the frame, on engine `2026.07.01-102-g6e5c5a0` and Splinter Faction 0.1.89.
 

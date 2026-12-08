@@ -18,7 +18,8 @@
 --
 -- `Spring.IsReplay` and `Spring.GetSpectatingState` (LuaUnsyncedRead.cpp) and
 -- `Spring.GetTeamList` and `Spring.GetTeamRulesParam` (LuaSyncedRead.cpp) were
--- read at 105.0 (issue #5027).
+-- read at 105.0 (issue #5027). So was `Spring.GetSelectedUnits`
+-- (LuaUnsyncedRead.cpp, issue #3983).
 
 local M = {}
 
@@ -48,6 +49,17 @@ M.ROWS = {
 		required = false,
 		since = "105.0",
 		without = "A named widget is told its viewer is a spectator, as any widget is",
+		visible = true,
+	},
+	{
+		id = "noSelection",
+		feature = "emptying the widgets that offer orders for what is selected, such as a build menu",
+		calls = { "Spring.GetSelectedUnits" },
+		how = "presence",
+		used = "coilbox_match_time.lua, M.wrapSelection",
+		required = false,
+		since = "105.0",
+		without = "A named widget is told what is selected, as any widget is",
 		visible = true,
 	},
 	{

@@ -29,6 +29,9 @@
 -- `Spring.GetSpectatingState` for the widgets an adapter's `playerWidgets`
 -- names (issue #5027).
 --
+-- M.wrapSelection does it with `Spring.GetSelectedUnits` for the widgets an
+-- adapter's `noSelectionWidgets` names (issue #3983).
+--
 -- Change this in the coilbox repository under lua/rewind-player/.
 
 local M = {}
@@ -185,6 +188,35 @@ function M.wrapPlayer(options)
 			return false, false, false
 		end
 		return engineSpectating(...)
+	end
+	return true
+end
+
+--- Wraps `Spring.GetSelectedUnits` in `options.Spring` for the widget files in
+-- `options.names`, which are told nothing is selected. A game's panel of build
+-- and order buttons for the selected units then shows none.
+-- Gives true when it wrapped it and false when no widget is named.
+function M.wrapSelection(options)
+	local named, count = {}, 0
+	for _, name in ipairs(options.names or {}) do
+		named[name:lower()] = true
+		count = count + 1
+	end
+	if count == 0 then
+		return false
+	end
+
+	local Spring = options.Spring
+	local engineSelected = Spring.GetSelectedUnits
+	local getfenv, pcall = getfenv, pcall
+	local isNamed = lookupByCaller(named)
+
+	Spring.GetSelectedUnits = function(...)
+		local ok, env = pcall(getfenv, 3)
+		if ok and isNamed(env) then
+			return {}
+		end
+		return engineSelected(...)
 	end
 	return true
 end

@@ -246,13 +246,49 @@ do
 	t.same("and its call is the engine's own", e.Spring.IsReplay, before)
 end
 
+-- A panel of order buttons for the selected units, such as Splinter Faction's
+-- build menu, is told nothing is selected (issue #3983).
+
+local PANELS = { "gui_bastion_buildorder.lua" }
+
+local function selectionEngine()
+	local e = playerEngine()
+	e.Spring.GetSelectedUnits = function()
+		return { 7, 8 }
+	end
+	return e
+end
+
+local function selecting(e, file)
+	local widget = widgetEnv(e.Spring, file)
+	-- Kept in a local as the file loads, as the game's menu keeps it.
+	widgetFile(widget, "local get = Spring.GetSelectedUnits function selected() local units = get() return #units end")
+	widget.finish()
+	return widget
+end
+
+do
+	local e = selectionEngine()
+	t.same("the wrap is made for a game whose adapter names order panels", MatchTime.wrapSelection({ Spring = e.Spring, names = PANELS }), true)
+	t.same("a named widget is told nothing is selected", selecting(e, "LuaUI/Widgets/gui_bastion_buildorder.lua").selected(), 0)
+	t.same("another widget is told what is selected", selecting(e, "LuaUI/Widgets/gui_bastion_tooltip.lua").selected(), 2)
+	t.same("and so is a call from outside any widget", #e.Spring.GetSelectedUnits(), 2)
+end
+
+do
+	local e = selectionEngine()
+	local before = e.Spring.GetSelectedUnits
+	t.same("a game whose adapter names no order panel is left alone", MatchTime.wrapSelection({ Spring = e.Spring, names = {} }), false)
+	t.same("and its call is the engine's own", e.Spring.GetSelectedUnits, before)
+end
+
 -- The widget file, run the way a handler runs one.
 
 --- A handler's world for the widget file. `adapter` is what the playback game's
 -- adapter file gives, or nil for none.
 local function widgetScene(options)
 	options = options or {}
-	local e = playerEngine()
+	local e = selectionEngine()
 	local lines = {}
 	local env = t.unsyncedEnv()
 	env.widget = {}
@@ -366,6 +402,12 @@ do
 	t.check("and the file logs their names", #lines == 1 and lines[1]:find("gui_bastion_ranks.lua", 1, true), lines[1])
 end
 
+do
+	local _, e, lines = widgetScene({ adapter = { noSelectionWidgets = PANELS } })
+	t.same("an adapter with order panels alone has them wrapped", selecting(e, "LuaUI/Widgets/gui_bastion_buildorder.lua").selected(), 0)
+	t.check("and the file logs their names", #lines == 1 and lines[1]:find("gui_bastion_buildorder.lua", 1, true), lines[1])
+end
+
 -- The file's name comes before every widget Splinter Faction's adapter names,
 -- and before any name that starts with a letter, a digit or an underscore,
 -- since a handler lists the folder in the order of the names.
@@ -379,6 +421,9 @@ do
 		t.check("this file comes before " .. widget, name < widget:lower())
 	end
 	for widget in pairs(adapter.playerWidgets or {}) do
+		t.check("this file comes before " .. widget, name < widget:lower())
+	end
+	for _, widget in ipairs(adapter.noSelectionWidgets or {}) do
 		t.check("this file comes before " .. widget, name < widget:lower())
 	end
 	t.check("and before any widget whose name starts with a letter, a digit or an underscore", name < "0" and name < "_" and name < "a")
@@ -424,7 +469,7 @@ do
 	for _, row in ipairs(Table.ROWS) do
 		for _, call in ipairs(row.calls) do
 			local label = "match time without " .. call
-			local ok, returned, e, lines = pcall(widgetScene, { adapter = { matchTimeWidgets = NAMES, playerWidgets = PLAYERS }, remove = call })
+			local ok, returned, e, lines = pcall(widgetScene, { adapter = { matchTimeWidgets = NAMES, playerWidgets = PLAYERS, noSelectionWidgets = PANELS }, remove = call })
 			t.check(label .. " raises nothing", ok, returned)
 			if ok then
 				local line = lines[1]
