@@ -331,13 +331,10 @@ impl Window {
                 &format!("the build queue of {what}"),
             )?;
             for k in &u.queue {
-                queue_len.push(u8::try_from(k.items.len()).map_err(|_| {
-                    TrackError::OutOfRange {
-                        what: format!("the items in a build queue of {what}"),
-                        value: k.items.len() as i64,
-                        limit: u8::MAX as i64,
-                    }
-                })?);
+                queue_len.push(count16(
+                    k.items.len(),
+                    &format!("the items in a build queue of {what}"),
+                )?);
                 for i in &k.items {
                     item_def.push(i.unit_def);
                     item_x.push(i.x);
@@ -439,7 +436,7 @@ impl Window {
             c.set_s32(68 + i as u16, e.wide);
         }
         c.set_u16(72, queue_time);
-        c.set_u8(73, queue_len);
+        c.set_u16(78, queue_len);
         c.set_u16(74, item_def);
         c.set_s32(75, item_x);
         c.set_s32(76, item_z);
@@ -1015,7 +1012,15 @@ fn decode_poses(c: &Chunk, units: &mut [WindowUnit], counts: &[usize], start: u3
 fn decode_queue(c: &Chunk, units: &mut [WindowUnit], counts: &[usize], start: u32) -> Result<()> {
     let total: usize = counts.iter().sum();
     let times = exactly(c.u16s(72)?, total, 72)?;
-    let lens = exactly(c.u8s(73)?, total, 73)?;
+    // Recorder version 11 and earlier counted the items in column 73, as a u8.
+    let lens: Vec<u16> = if c.column(73).is_some() {
+        exactly(c.u8s(73)?, total, 73)?
+            .iter()
+            .map(|n| u16::from(*n))
+            .collect()
+    } else {
+        exactly(c.u16s(78)?, total, 78)?.to_vec()
+    };
     let items: usize = lens.iter().map(|n| *n as usize).sum();
     let defs = exactly(c.u16s(74)?, items, 74)?;
     let xs = exactly(c.s32s(75)?, items, 75)?;

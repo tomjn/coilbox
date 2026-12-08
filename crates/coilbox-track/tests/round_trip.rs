@@ -649,3 +649,66 @@ fn sight_out_of_order_or_with_no_flags_is_refused() {
         assert!(track.to_bytes().is_err());
     }
 }
+
+/// A track whose one unit has a build queue of `items` buildings.
+fn with_queue(items: usize) -> Track {
+    let mut track = Track::new(settings(0, 300, 300));
+    let q = track.quantiser().unwrap();
+    track.units.push(Unit {
+        engine_id: 1,
+        serial: 0,
+        unit_def: 0,
+        team: 0,
+        first_frame: 0,
+        last_frame: 300,
+        transform: vec![TransformKey {
+            frame: 0,
+            position: [0, 0, 0],
+            rotation: q.rotation([0.0, 0.0, 0.0, 1.0]),
+        }],
+        status: vec![StatusKey {
+            frame: 0,
+            health: 65535,
+            build_progress: 65535,
+            flags: 0,
+            shield: 0,
+            stockpile: 0,
+            params: Vec::new(),
+            sight: Vec::new(),
+        }],
+        targets: vec![],
+        poses: vec![],
+        queue: vec![QueueKey {
+            frame: 0,
+            items: (0..items)
+                .map(|i| QueueItem {
+                    unit_def: 0,
+                    x: i as i32,
+                    z: 2 * i as i32,
+                    facing: (i % 4) as u8,
+                })
+                .collect(),
+        }],
+        teams: vec![],
+    });
+    track
+}
+
+#[test]
+fn a_build_queue_longer_than_a_byte_can_count_round_trips() {
+    let track = with_queue(264);
+    let read = open(&track).window(0).unwrap();
+    assert_eq!(read.units[0].unit.queue, track.units[0].queue);
+}
+
+#[test]
+fn a_window_with_byte_queue_counts_still_reads() {
+    // Recorder version 11 and earlier counted a queue's items in column 73.
+    let track = with_queue(3);
+    let window = open(&track).window(0).unwrap();
+    let mut chunk = window.to_chunk().unwrap();
+    chunk.set_u16(78, vec![]);
+    chunk.set_u8(73, vec![3]);
+    let read = Window::from_chunk(&chunk, 0, window.start_frame, window.end_frame).unwrap();
+    assert_eq!(read, window);
+}

@@ -467,7 +467,13 @@ local function decodeWindow(chunk, index, header)
 	w.unitQueueFirst, w.unitQueueCount = queueFirst, queueCount
 	times = exactly(column(chunk, 72, 2), total, 72)
 	toFrames(times, queueFirst, queueCount, n, start, "the build queue of a unit")
-	local lengths = exactly(column(chunk, 73, 1), total, 73)
+	-- Recorder version 11 and earlier counted the items in column 73, as a u8.
+	local lengths
+	if chunk.type[73] then
+		lengths = exactly(column(chunk, 73, 1), total, 73)
+	else
+		lengths = exactly(column(chunk, 78, 2), total, 78)
+	end
 	local itemFirst, items = layout(lengths, total)
 	local itemX = exactly(column(chunk, 75, 5), items, 75)
 	local itemZ = exactly(column(chunk, 76, 5), items, 76)
