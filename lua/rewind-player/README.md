@@ -100,9 +100,13 @@ Every other widget is answered by the engine. The caller is found as for [the ma
 
 A widget can work something out from how a value moved over the last few seconds, as Splinter Faction's resource bar does for the research income. A seek moves the value from one time to another between two frames, so such a widget reads 81 points gained by a jump as 81 points earned, and a seek back as points spent. No call tells a widget to forget what it saw.
 
-An adapter names such a widget in `historyWidgets` (issue #5781). `luaui/widgets/coilbox_rewind_history.lua` has the game's widget handler remove it and load its file again after every seek and step, once the frame's values are written. The widget keeps its settings, since the handler holds those, and loses what it had worked out, so an income reads nothing until it has seen the match play. Dragging the timeline's knob loads it again for each place the knob is shown at. A widget the viewer has switched off stays off.
+An adapter names such a widget in `historyWidgets`, with how many frames back it looks (issue #5781). After every seek and step, and as a playback opens, `luaui/widgets/coilbox_rewind_history.lua` has the game's widget handler remove the widget and load its file again, once the frame's values are written. It then calls the widget's `Update` once for each of those frames, oldest first. For the length of those calls `Spring.GetGameFrame` counts up to the engine's frame, and `Spring.GetTeamRulesParam` gives the track's value that many frames before the time showing, for the parameters the adapter names in `teamParams`. So the widget reads as it would had the match played to that time at normal speed.
 
-It does not help while a playback runs backward or at another speed, when the values themselves move that way.
+- Only those two calls answer from the past. A widget that looks back at anything else, such as `Spring.GetTeamResources`, sees the present value throughout.
+- The widget keeps its settings, since the handler holds those. A widget the viewer has switched off stays off.
+- Dragging the timeline's knob does this for each place the knob is shown at.
+- A widget cannot be in both `historyWidgets` and `matchTimeWidgets`.
+- It does not help while a playback runs backward or at another speed, when the values themselves move that way.
 
 ### Published state
 
@@ -1476,7 +1480,7 @@ Every key is optional except `shortname` in an adapter that coilbox ships. A key
 | `unitParams` | list of names | unit rules parameters for the recorder to keep (issue #5628). The player checks the list and sets none of them |
 | `matchTimeWidgets` | list of file names | widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`. See [The match's time](#the-matchs-time) |
 | `playerWidgets` | table of file name to team rules parameter name | widgets a game keeps for players, told their viewer is one while the track holds the parameter. See [Widgets for players](#widgets-for-players) |
-| `historyWidgets` | list of file names | widgets that work something out from what they have seen, loaded again after a seek, as paths inside `luaui/widgets/`. See [Widgets that keep a history](#widgets-that-keep-a-history) |
+| `historyWidgets` | table of file name to a number of frames | widgets that work something out from what they have seen, loaded again after a seek and shown that many frames, as paths inside `luaui/widgets/`. See [Widgets that keep a history](#widgets-that-keep-a-history) |
 | `unitPool` | true or false | whether a seek parks the units it removes and uses them again, off without it. See [The unit pool](#the-unit-pool) |
 | `hooks` | table of functions | see [Hooks](#hooks) |
 
@@ -1638,6 +1642,8 @@ Rank tracks, from 0.1.96 (issue #5027). `game_rank_tracks.lua` counts four thing
 A track recorded before this holds no ranks, so the widget removes itself and no strip shows. The rank up banner does not show in a playback, since the gadget that sends it is off.
 
 Seen in a window on engine `2026.09.01` and 0.2.08, on 8 December 2026, with a scripted match on Tumult played by one player, then its playback. The playback's strip read what the match's had at 1:02, 1:15 and 1:35, including after seeking back from 1:35 to 1:02, and followed the spectator to the other team.
+
+The research income (issue #5781). The resource bar works it out from how `researchPoints` moved over its last 150 frames, so a seek read as points earned or spent. The adapter names both resource bar widgets in `historyWidgets` ([Widgets that keep a history](#widgets-that-keep-a-history)). Seen in a window on engine `2026.09.01` and 0.2.08, on 8 December 2026, with a scripted match on Tumult earning 5 points a second: at 1:38 the bar read +5.0/s both played there and three seconds after seeking from 1:02 to 1:35, and a seek back flashed no spend.
 
 What stays, because it tells a viewer about the match: the resource bars, the tooltip with a unit's description, the minimap, the players list, health bars, build progress, the metal and geothermal spot markers, and the game's own effects, lights and weather. Two things stay for want of a way to take them out (issue #3983):
 
