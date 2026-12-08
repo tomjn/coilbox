@@ -138,9 +138,62 @@ pub struct Adapter {
     /// They are shown the match's frames, and loaded again after a seek and
     /// while playing backward.
     pub history_widgets: BTreeMap<String, u32>,
+    /// Widget files, relative to `luaui/widgets/`, that keep every sample they
+    /// take, each with how it takes one. They are shown the match's samples
+    /// without being loaded again.
+    pub sampled_widgets: BTreeMap<String, Sampling>,
     /// Whether the player keeps the units a seek removes hidden and uses them
     /// again (issue #5029). The player reads it, and coilbox only checks it.
     pub unit_pool: bool,
+}
+
+/// How a widget in `sampledWidgets` takes a sample.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sampling {
+    /// The frames from one sample to the next. A Lua number can arrive as a
+    /// float.
+    pub every: serde_json::Number,
+    /// The widget's local function that takes one sample.
+    pub sample: String,
+    /// The widget's local count of its samples.
+    pub count: String,
+}
+
+/// Sampled widgets by name. An empty Lua table can arrive as an array.
+#[derive(Default)]
+struct Sampled(BTreeMap<String, Sampling>);
+
+impl<'de> Deserialize<'de> for Sampled {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use serde::de::Error;
+        match serde_json::Value::deserialize(deserializer)? {
+            serde_json::Value::Object(map) => map
+                .into_iter()
+                .map(|(key, value)| {
+                    let sampling: Sampling = serde_json::from_value(value)
+                        .map_err(|e| D::Error::custom(format!("sampledWidgets: {key:?}: {e}")))?;
+                    let every = sampling.every.as_f64().unwrap_or(0.0);
+                    if every.fract() != 0.0 || every < 1.0 {
+                        return Err(D::Error::custom(format!(
+                            "sampledWidgets: {key:?}: every is not a number of frames"
+                        )));
+                    }
+                    if sampling.sample.is_empty() || sampling.count.is_empty() {
+                        return Err(D::Error::custom(format!(
+                            "sampledWidgets: {key:?} has a name that is empty"
+                        )));
+                    }
+                    Ok((key, sampling))
+                })
+                .collect::<Result<_, _>>()
+                .map(Sampled),
+            serde_json::Value::Array(items) if items.is_empty() => Ok(Sampled::default()),
+            _ => Err(D::Error::custom(
+                "sampledWidgets is not a table of tables by name",
+            )),
+        }
+    }
 }
 
 /// The keys of an adapter. `hooks` is the player's and is dropped before this
@@ -167,6 +220,8 @@ struct Raw {
     player_widgets: Pairs,
     #[serde(rename = "historyWidgets")]
     history_widgets: Spans,
+    #[serde(rename = "sampledWidgets")]
+    sampled_widgets: Sampled,
     #[serde(rename = "unitPool")]
     unit_pool: Option<bool>,
 }
@@ -381,6 +436,8 @@ impl Adapter {
         names("playerWidgets", &player_params)?;
         let history_files: Vec<String> = raw.history_widgets.0.keys().cloned().collect();
         files("historyWidgets", "luaui/widgets/", &history_files)?;
+        let sampled_files: Vec<String> = raw.sampled_widgets.0.keys().cloned().collect();
+        files("sampledWidgets", "luaui/widgets/", &sampled_files)?;
         let versions = raw.versions.unwrap_or_default();
         let (min, max) = (bound("min", &versions.min)?, bound("max", &versions.max)?);
         if let (Some(min), Some(max)) = (&min, &max) {
@@ -407,6 +464,7 @@ impl Adapter {
             match_time_widgets: raw.match_time_widgets.0,
             player_widgets: raw.player_widgets.0,
             history_widgets: raw.history_widgets.0,
+            sampled_widgets: raw.sampled_widgets.0,
             unit_pool: raw.unit_pool.unwrap_or(false),
         })
     }
@@ -735,6 +793,40 @@ mod tests {
         ] {
             let err = Adapter::parse(&format!("return {{ historyWidgets = {bad} }}")).unwrap_err();
             assert!(err.contains("historyWidgets"), "{bad}: {err}");
+        }
+    }
+
+    /// Widgets that keep every sample they take (issue #5784).
+    #[test]
+    fn an_adapter_names_the_widgets_that_keep_samples() {
+        let adapter = Adapter::parse(
+            "return { sampledWidgets = { ['gui_graph.lua'] = \
+             { every = 30, sample = 'Take', count = 'n' } } }",
+        )
+        .unwrap();
+
+        let sampling = &adapter.sampled_widgets["gui_graph.lua"];
+        assert_eq!(sampling.every.as_f64(), Some(30.0));
+        assert_eq!(
+            (sampling.sample.as_str(), sampling.count.as_str()),
+            ("Take", "n")
+        );
+        assert!(adapter.shadows().is_empty());
+        assert!(Adapter::parse("return { sampledWidgets = {} }")
+            .unwrap()
+            .sampled_widgets
+            .is_empty());
+        for bad in [
+            "{ ['../x.lua'] = { every = 30, sample = 'a', count = 'b' } }",
+            "{ ['x.lua'] = { every = 0, sample = 'a', count = 'b' } }",
+            "{ ['x.lua'] = { every = 1.5, sample = 'a', count = 'b' } }",
+            "{ ['x.lua'] = { every = 30, sample = '', count = 'b' } }",
+            "{ ['x.lua'] = { every = 30, sample = 'a' } }",
+            "{ ['x.lua'] = 30 }",
+            "{ 'x.lua' }",
+        ] {
+            let err = Adapter::parse(&format!("return {{ sampledWidgets = {bad} }}")).unwrap_err();
+            assert!(err.contains("sampledWidgets"), "{bad}: {err}");
         }
     }
 
@@ -1248,6 +1340,20 @@ mod tests {
                     .collect::<Vec<_>>(),
                 ["gui_bastion_resourcebar.lua", "gui_static_resourcebar.lua"]
             );
+            // The economy graph, which keeps every sample it takes (issue
+            // #5784).
+            assert_eq!(
+                adapter
+                    .sampled_widgets
+                    .keys()
+                    .map(String::as_str)
+                    .collect::<Vec<_>>(),
+                [
+                    "gui_bastion_econgraph.lua",
+                    "gui_rml_econgraph.lua",
+                    "gui_static_econgraph.lua"
+                ]
+            );
         }
         for other in ["MF", "BA"] {
             assert_eq!(choose(Ok(None), shipped, other, Some("1")), Chosen::none());
@@ -1320,6 +1426,7 @@ mod tests {
             assert!(adapter.widgets.iter().any(|n| n == "gui_build_eta.lua"));
             assert!(loaded(&widgets, "gui_build_eta.lua"), "{name}");
             let history: Vec<String> = adapter.history_widgets.keys().cloned().collect();
+            let sampled: Vec<String> = adapter.sampled_widgets.keys().cloned().collect();
             let mut jobs: Vec<(&[String], &[&str])> = vec![
                 (adapter.match_time_widgets.as_slice(), &["playerslist"]),
                 (
@@ -1327,6 +1434,7 @@ mod tests {
                     &["timecyclesweathereffects_weather"],
                 ),
                 (history.as_slice(), &["resourcebar"]),
+                (sampled.as_slice(), &["econgraph"]),
             ];
             jobs.extend(
                 widget_jobs

@@ -72,6 +72,9 @@ local function scene(options)
 		GetGameFrame = function()
 			return state.engine, 0
 		end,
+		GetMyTeamID = function()
+			return 0
+		end,
 		-- No time passes for a widget's redraw unless a test says one has.
 		DiffTimers = function()
 			return state.due or 0
@@ -334,6 +337,219 @@ do
 	t.check("and the widget says why it has no history", s.echoed and s.echoed:find("the game holds no file", 1, true), s.echoed)
 end
 
+-- A widget that keeps every sample it takes, as Splinter Faction's economy
+-- graph does (issue #5784).
+local GRAPH = "LuaUI/Widgets/gui_bastion_econgraph.lua"
+local EVERY = 30
+
+--- The team's metal income at a frame of the match.
+local function incomeAt(frame, team)
+	return math.floor(frame / 300) + (team or 0) * 1000
+end
+
+--- The graph's way of sampling: its locals, its GameFrame, wrapped as the
+-- game's handler wraps a call-in, and a limit after which it drops its oldest.
+local function economyGraph(env, limit)
+	local secondsOf, resourcesOf = env.Spring.GetGameSeconds, env.Spring.GetTeamResources
+	local unitsOf, teamOf = env.Spring.GetTeamUnits, env.Spring.GetMyTeamID
+	local samples, sampleN = {}, 0
+	local function TakeSample()
+		local team = teamOf()
+		local _, _, _, income = resourcesOf(team, "metal")
+		sampleN = sampleN + 1
+		samples[sampleN] = { t = secondsOf(), income = income, units = #unitsOf(team) }
+		if sampleN > limit then
+			local keep = {}
+			for i = 3, sampleN do
+				keep[#keep + 1] = samples[i]
+			end
+			samples, sampleN = keep, #keep
+		end
+	end
+	local graph = { refreshes = 0 }
+	local function gameFrame(_, n)
+		if n % EVERY ~= 0 then
+			return
+		end
+		TakeSample()
+		graph.refreshes = graph.refreshes + 1
+		graph.drawn = {}
+		for i = 1, sampleN do
+			graph.drawn[i] = samples[i]
+		end
+	end
+	function graph:GameFrame(n)
+		return gameFrame(self, n)
+	end
+	--- What it draws, if its samples are not the match's every second up to
+	-- `last`.
+	function graph:wrong(last, team)
+		local drawn = self.drawn or {}
+		if #drawn == 0 or drawn[#drawn].t ~= last / 30 then
+			return "ends at " .. tostring(drawn[#drawn] and drawn[#drawn].t)
+		end
+		for i, sample in ipairs(drawn) do
+			local frame = last - (#drawn - i) * EVERY
+			if sample.t ~= frame / 30 or sample.income ~= incomeAt(frame, team) or sample.units ~= 0 then
+				return "sample " .. i .. " reads " .. sample.t .. " " .. sample.income
+			end
+		end
+	end
+	return graph
+end
+
+local function graphScene(limit)
+	local s = scene({ adapter = { sampledWidgets = { ["gui_bastion_econgraph.lua"] = { every = EVERY, sample = "TakeSample", count = "sampleN" } } } })
+	local env, handler = s.env, s.handler
+	s.team = 0
+	env.debug = debug
+	env.Spring.GetMyTeamID = function()
+		return s.team
+	end
+	env.Spring.GetGameSeconds = function()
+		return s.engine / 30
+	end
+	env.Spring.GetTeamUnits = function()
+		return { 1, 2 }
+	end
+	env.Spring.GetTeamResources = function()
+		return 0, 0, 0, -1, 0, 0, 0, 0, 0
+	end
+	local load = handler.LoadWidget
+	function handler:LoadWidget(filename, fromZip)
+		if filename ~= GRAPH then
+			return load(self, filename, fromZip)
+		end
+		local graph = economyGraph(env, limit or 100000)
+		graph.whInfo = { name = "Economy Graph", filename = GRAPH, basename = "gui_bastion_econgraph.lua" }
+		self.loads = self.loads + 1
+		return graph
+	end
+	handler.knownWidgets["Economy Graph"] = { filename = GRAPH, fromZip = true }
+	handler:InsertWidget(handler:LoadWidget(GRAPH, true))
+	handler.loads = 0
+	-- The track: each team's metal income, and windows of 600 frames.
+	local include = env.VFS.Include
+	env.VFS.Include = function(path, ...)
+		local given = include(path, ...)
+		if path:find("coilbox_track.lua", 1, true) then
+			given.VALUE = { HELD = 0, STORAGE = 1, PULL = 2, INCOME = 3, EXPENSE = 4, SHARE = 5, SENT = 6, RECEIVED = 7, EXCESS = 8, ENERGY = 16, PARAMETER = 256 }
+			local track = given.open()
+			track.windowOf = function(_, frame)
+				return math.floor(frame / 600)
+			end
+			track.seek = function(_, frame)
+				s.decoded = (s.decoded or 0) + 1
+				return {
+					index = math.floor(frame / 600),
+					valueOf = function(_, team, code)
+						return code == 3 and { team = team } or nil
+					end,
+					sampleValue = function(_, v, at)
+						return incomeAt(at, v.team)
+					end,
+				}
+			end
+		end
+		return given
+	end
+	function s.graph()
+		for _, widget in ipairs(handler.widgets) do
+			if widget.whInfo.filename == GRAPH then
+				return widget
+			end
+		end
+	end
+	--- A draw frame, with the engine's own call to the graph's GameFrame.
+	local draw = s.draw
+	function s.draw()
+		draw()
+		s.graph():GameFrame(s.engine)
+	end
+	function s.wait(frames)
+		for _ = 1, frames do
+			s.engine = s.engine + 1
+			s.draw()
+		end
+	end
+	return s
+end
+
+do
+	local s = graphScene()
+	local calls = { s.env.Spring.GetGameSeconds, s.env.Spring.GetTeamResources, s.env.Spring.GetTeamUnits }
+	s.draw()
+	s.wait(10)
+	local graph = s.graph()
+	t.same("the graph's calls are put back", table.concat({
+		tostring(s.env.Spring.GetGameSeconds == calls[1]),
+		tostring(s.env.Spring.GetTeamResources == calls[2]),
+		tostring(s.env.Spring.GetTeamUnits == calls[3]),
+	}, " "), "true true true")
+	t.same("as it opens, the graph has the match up to the time", graph:wrong(1860), nil)
+	t.same("from the match's start", #graph.drawn, 1860 / EVERY + 1)
+
+	s.seek(2760)
+	s.wait(10)
+	t.same("after a seek it ends at the time showing", graph:wrong(2760), nil)
+	t.check("without being loaded again", s.graph() == graph and s.handler.loads == 1)
+	t.same("with every second of the match", #graph.drawn, 2760 / EVERY + 1)
+
+	local wrong = {}
+	for _ = 1, 600 do
+		s.play(1, -4)
+		s.graph():GameFrame(s.engine)
+		local why = graph:wrong(math.floor(s.frame / EVERY) * EVERY)
+		if why then
+			wrong[#wrong + 1] = s.frame .. " " .. why
+		end
+	end
+	t.same("played backward it ends at the time showing", table.concat(wrong, ", "), "")
+	t.same("and is never loaded again", s.handler.loads, 1)
+
+	local refreshes = graph.refreshes
+	s.wait(30)
+	t.same("paused, the engine's frames add nothing", graph.refreshes, refreshes)
+
+	s.play(300, 4)
+	s.wait(10)
+	t.same("forward again at 4x", graph:wrong(math.floor(s.frame / EVERY) * EVERY), nil)
+
+	s.team = 1
+	s.wait(10)
+	t.same("watching another team, the graph is that team's", graph:wrong(math.floor(s.frame / EVERY) * EVERY, 1), nil)
+
+	s.env.widget:Shutdown()
+	s.graph():GameFrame(9000)
+	t.same("switched off, the graph samples the engine again", graph.drawn[#graph.drawn].t, s.engine / 30)
+end
+
+do
+	local s = graphScene()
+	s.draw()
+	s.wait(5)
+	s.decoded = 0
+	s.seek(18000)
+	t.check("a long seek is not all taken at once", s.graph():wrong(18000) ~= nil)
+	s.wait(40)
+	t.same("but is within a draw frame for each window", s.graph():wrong(18000), nil)
+end
+
+do
+	local s = graphScene(50)
+	s.draw()
+	s.wait(5)
+	s.seek(3000)
+	s.wait(10)
+	t.same("a graph that drops its oldest samples still ends at the time", s.graph():wrong(3000), nil)
+	s.seek(2700)
+	s.wait(10)
+	t.same("and after a seek back", s.graph():wrong(2700), nil)
+	s.seek(300)
+	s.wait(10)
+	t.same("and after one to before the oldest it kept", s.graph():wrong(300), nil)
+end
+
 t.same("no adapter: the file asks not to be loaded", scene({ adapter = false }).returned, false)
 t.same("an adapter naming none: the same", scene({ adapter = { name = "BA" } }).returned, false)
 
@@ -341,6 +557,8 @@ do
 	local chunk = assert(loadfile(t.root() .. "/adapters/splinter_faction.lua"))
 	local named = chunk().historyWidgets or {}
 	t.same("Splinter Faction's resource bar looks 150 frames back", named["gui_bastion_resourcebar.lua"], 150)
+	local sampled = chunk().sampledWidgets or {}
+	t.same("and its economy graph is sampled every second", (sampled["gui_bastion_econgraph.lua"] or {}).every, 30)
 end
 
 t.report()

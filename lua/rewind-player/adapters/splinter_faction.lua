@@ -150,6 +150,16 @@ return {
 		["gui_bastion_resourcebar.lua"] = 150,
 	},
 
+	-- The economy graph takes a sample every 30 engine frames and keeps all of
+	-- them, so in a playback it charted how long the viewer had watched (issue
+	-- #5784). It is shown the match's samples and its count of them is moved to the
+	-- time showing. The names are the widget's own, and so is the 30.
+	sampledWidgets = {
+		["gui_static_econgraph.lua"] = { every = 30, sample = "TakeSample", count = "sampleN" },
+		["gui_rml_econgraph.lua"] = { every = 30, sample = "TakeSample", count = "sampleN" },
+		["gui_bastion_econgraph.lua"] = { every = 30, sample = "TakeSample", count = "sampleN" },
+	},
+
 	-- A seek parks the units it removes and uses them again (issue #5029). The
 	-- gadgets and widgets of 0.1.96 were read for the four things the pool needs
 	-- of a game, and lua/rewind-player/README.md has what was found: four small
