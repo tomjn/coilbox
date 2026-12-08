@@ -627,7 +627,11 @@ fn wav_tone() -> Vec<u8> {
 
 /// Serves the files a skin, a second skin and the portable folder would hold, with the headers
 /// Coilbox's protocol sends, and records every request.
-fn protocol_response(sh: &Shared, uri: &tauri::http::Uri) -> tauri::http::Response<Vec<u8>> {
+fn protocol_response(
+    sh: &Shared,
+    request: &tauri::http::Request<Vec<u8>>,
+) -> tauri::http::Response<Vec<u8>> {
+    let uri = request.uri();
     let path = uri.path().to_string();
     let case_id = query_param(uri.query(), "case");
     let method = query_param(uri.query(), "m");
@@ -691,8 +695,32 @@ fn protocol_response(sh: &Shared, uri: &tauri::http::Uri) -> tauri::http::Respon
                 .expect("404");
         }
     };
+    // Range support and lengths as Coilbox's protocol sends them. WebKitGTK's media player will
+    // not play from a custom scheme without them.
+    let len = body.len();
+    let range = request
+        .headers()
+        .get("Range")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("bytes="))
+        .and_then(|v| v.split_once('-'))
+        .and_then(|(a, b)| {
+            let start: usize = a.parse().ok()?;
+            let end: usize = if b.is_empty() {
+                len.checked_sub(1)?
+            } else {
+                b.parse::<usize>().ok()?.min(len.checked_sub(1)?)
+            };
+            (start <= end).then_some((start, end))
+        });
+    let (status, body) = match range {
+        Some((start, end)) => (206, body[start..=end].to_vec()),
+        None => (200, body),
+    };
     let mut b = tauri::http::Response::builder()
-        .status(200)
+        .status(status)
+        .header("Accept-Ranges", "bytes")
+        .header("Content-Length", body.len().to_string())
         .header("Content-Type", mime)
         .header("Access-Control-Allow-Origin", "*")
         .header("Cache-Control", "no-store");
@@ -700,6 +728,9 @@ fn protocol_response(sh: &Shared, uri: &tauri::http::Uri) -> tauri::http::Respon
         if let Some(csp) = panel_csp("plan") {
             b = b.header("Content-Security-Policy", csp);
         }
+    }
+    if let Some((start, end)) = range {
+        b = b.header("Content-Range", format!("bytes {start}-{end}/{len}"));
     }
     b.body(body).expect("response")
 }
@@ -792,7 +823,7 @@ fn run_app() {
             host_done
         ])
         .register_asynchronous_uri_scheme_protocol("coilbox", move |_ctx, request, responder| {
-            responder.respond(protocol_response(&sh_scheme, request.uri()));
+            responder.respond(protocol_response(&sh_scheme, &request));
         })
         .setup(move |app| {
             #[cfg(target_os = "macos")]
