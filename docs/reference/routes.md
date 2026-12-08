@@ -127,6 +127,7 @@ Each settings section lives at `#/settings/<id>`. **Any** of these ids can be hi
 | ------------------------ | ------------------ | ------------------------------- |
 | General                  | `general`          | `#/settings/general`           |
 | Appearance                | `frame.appearance` | `#/settings/frame.appearance`  |
+| Skins                     | `skins`            | `#/settings/skins`             |
 | Engine settings           | `engine-settings`  | `#/settings/engine-settings`   |
 | → Display                | `engine-display`   | `#/settings/engine-display`    |
 | → Graphics                | `engine-graphics`  | `#/settings/engine-graphics`   |

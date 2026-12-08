@@ -10985,6 +10985,10 @@ msgstr "添加私人备注"
 msgid "Add a replay"
 msgstr ""
 
+#: src/skins/SkinsSettings.tsx
+msgid "Add a skin"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Add a start unit for {participantName}"
@@ -11104,6 +11108,10 @@ msgstr "从其他项目添加"
 #, fuzzy
 msgid "Add it anyway"
 msgstr "仍然添加"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Add its zip file again to get it back."
+msgstr ""
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -15192,6 +15200,7 @@ msgstr "作者"
 msgid "by {author}"
 msgstr "作者：{author}"
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/HubWidgetListing.tsx
 msgid "By {author}"
 msgstr ""
@@ -17667,6 +17676,7 @@ msgid "Coilbox Hub"
 msgstr "Coilbox 中心"
 
 #: src/skins/SkinInstallDrawer.tsx
+#: src/skins/SkinsSettings.tsx
 msgid "Coilbox ignores these settings in skin.json:"
 msgstr ""
 
@@ -17828,6 +17838,10 @@ msgstr "Coilbox 小部件"
 
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Coilbox will not install this skin"
+msgstr ""
+
+#: src/skins/SkinsSettings.tsx
+msgid "Coilbox will reload without it. Add its zip file again to get it back."
 msgstr ""
 
 #: src/multiplayer/battles/SaveSearchPopover.tsx
@@ -26087,6 +26101,10 @@ msgstr "发光写入红色通道，反射写入绿色通道。引擎不读取蓝
 msgid "glTF Binary"
 msgstr "glTF 二进制"
 
+#: src/skins/SkinTrialBar.tsx
+msgid "Go back"
+msgstr ""
+
 #: src/multiplayer/pages/ChatPage.tsx
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
@@ -28146,6 +28164,10 @@ msgstr "在此项目中"
 msgid "In this scenario"
 msgstr "在此场景中"
 
+#: src/skins/SkinsSettings.tsx
+msgid "In use"
+msgstr ""
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "in water too deep for it, in cyan"
@@ -29273,6 +29295,7 @@ msgid "kbot"
 msgstr "kbot"
 
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/skins/SkinTrialBar.tsx
 #, fuzzy
 msgid "Keep"
 msgstr "保留"
@@ -37636,6 +37659,10 @@ msgstr "在模型上"
 msgid "On this network"
 msgstr "在此网络上"
 
+#: src/skins/SkinsSettings.tsx
+msgid "On trial"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "On, once one interceptor is chasing a projectile, no other interceptor may also target it."
@@ -42691,6 +42718,7 @@ msgstr "移除 {mapTitle}？"
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
+#: src/skins/SkinsSettings.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Remove {name}"
@@ -42715,6 +42743,10 @@ msgstr "从项目中移除 {name}"
 #, fuzzy
 msgid "Remove {name} from the comparison"
 msgstr "从比较中移除 {name}"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Remove {name}?"
+msgstr ""
 
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
@@ -42804,6 +42836,10 @@ msgstr "移除服务器"
 #, fuzzy
 msgid "Remove skeleton"
 msgstr "移除骨架"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Remove skin"
+msgstr ""
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -42952,6 +42988,7 @@ msgid "Removed, use weaponType Shield"
 msgstr "已移除，请使用 weaponType Shield"
 
 #: src/lego/pages/components/ExportDrawer.tsx
+#: src/skins/SkinsSettings.tsx
 #, fuzzy
 msgid "Removing"
 msgstr "移除中"
@@ -47629,6 +47666,14 @@ msgstr "Skeletor S3O"
 msgid "Skill"
 msgstr "技能"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Skin"
+msgstr ""
+
+#: src/skins/SkinTrialBar.tsx
+msgid "Skin on trial"
+msgstr ""
+
 #: src/skins/readSkin.ts
 msgid "skin.json has no name."
 msgstr ""
@@ -47643,6 +47688,10 @@ msgstr ""
 
 #: src/skins/readSkin.ts
 msgid "skin.json must hold a JSON object."
+msgstr ""
+
+#: src/skins/index.ts
+msgid "Skins"
 msgstr ""
 
 #: src/onboarding/Wizard.tsx
@@ -48417,6 +48466,11 @@ msgstr "标准"
 #, fuzzy
 msgid "Standard"
 msgstr "标准"
+
+#: src/skins/SkinsSettings.tsx
+#: src/skins/SkinTrialBar.tsx
+msgid "Standard Coilbox"
+msgstr ""
 
 #: src/runlite/meta.ts
 #, fuzzy
@@ -50649,6 +50703,11 @@ msgstr "测量射击弧度的基准方向，使用单位自身的坐标。默认
 #, fuzzy
 msgid "The direction the unit takes least damage from, which is what makes flanking it worthwhile."
 msgstr "单位受到伤害最少的方向，这让包抄它变得有价值。"
+
+#: src/skins/SkinsSettings.tsx
+#: src/skins/SkinTrialBar.tsx
+msgid "The distribution's own look"
+msgstr ""
 
 #: src/scenario/pages/components/MissionHomeActions.tsx
 #, fuzzy
@@ -53164,6 +53223,10 @@ msgstr "横滚角的正弦，所以 0.8 为 53 度"
 msgid "The skeleton overlay could not be set up, so the match starts without it: {skeletonProblem}"
 msgstr "无法设置骨架叠加层，因此对局将在没有它的情况下开始：{skeletonProblem}"
 
+#: src/skins/SkinsSettings.tsx
+msgid "The skin you picked could not be used, so Coilbox started with its standard look."
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "The skirmish AIs for this game could not be listed."
@@ -55419,6 +55482,10 @@ msgstr "此服务器的地址指向这台电脑上的网卡，所以对朋友来
 msgid "This setup pack was made by a newer version of coilbox."
 msgstr "此设置包由更新版本的 coilbox 创建。"
 
+#: src/skins/SkinTrialBar.tsx
+msgid "This skin could not be used"
+msgstr ""
+
 #: src/workshop/decodeTweakSet.ts
 #, fuzzy
 msgid "This slot did not decode to a shape coilbox could read into a project, and it did not parse as Lua either, so it is kept for reference and left out of the compiled output."
@@ -56340,10 +56407,18 @@ msgstr "参与者易手后成立，无论是被占领还是被赠送。"
 msgid "true or false"
 msgstr "true 或 false"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Try"
+msgstr ""
+
 #: src/downloads/activityRows.ts
 #, fuzzy
 msgid "Try {label}"
 msgstr "尝试 {label}"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Try {name}"
+msgstr ""
 
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/content/pages/components/ModelReadFailed.tsx
@@ -56384,6 +56459,10 @@ msgstr "重新尝试读取单位数据"
 #, fuzzy
 msgid "Try with {chosenLabel}"
 msgstr "使用 {chosenLabel} 尝试"
+
+#: src/skins/SkinTrialBar.tsx
+msgid "Trying {name}"
+msgstr ""
 
 #: src/multiplayer/store.tsx
 #, fuzzy

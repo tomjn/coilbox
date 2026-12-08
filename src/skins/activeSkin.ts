@@ -15,11 +15,20 @@ import { loadSkinStylesheet, rewriteSkinCss } from "./skinStylesheet";
  * a trial applies after the page reloads and is gone after Coilbox restarts.
  */
 
-/** The setting holding the kept skin: an installed skin's id or {@link STANDARD}. */
+/**
+ * The setting holding the kept choice: an installed skin's id, {@link STANDARD}
+ * or {@link DISTRIBUTION}.
+ */
 export const ACTIVE_SKIN_KEY = "skins.active";
 
 /** The id that picks Coilbox's own look, with none of the distribution's. */
 export const STANDARD = "standard";
+
+/**
+ * The id that picks the distribution's own look. It reads the same as nothing
+ * picked, but a trial needs an id to hold.
+ */
+export const DISTRIBUTION = "distribution";
 
 /** The skin Coilbox started with. */
 export interface ActiveSkin {
@@ -49,6 +58,20 @@ let active: ActiveSkin = NOTHING;
 /** The skin Coilbox started with (nothing picked until boot works it out). */
 export function getActiveSkin(): ActiveSkin {
   return active;
+}
+
+const listeners = new Set<() => void>();
+
+/** Hear when {@link getActiveSkin} changes, for `useSyncExternalStore`. */
+export function subscribeActiveSkin(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** The player kept the skin on trial, so it is the setting's pick from now. */
+export function markActiveSkinKept(): void {
+  active = { ...active, from: "setting" };
+  for (const listener of listeners) listener();
 }
 
 /** The id the setting holds, from its raw JSON in the settings cache. */
@@ -98,6 +121,7 @@ export async function resolveActiveSkin(
   const id = trial ?? setting;
   if (id === null) return NOTHING;
   const from = trial !== null ? "trial" : "setting";
+  if (id === DISTRIBUTION) return { id, from, picked: null, problem: null };
   if (id === STANDARD) return { id, from, picked: STANDARD, problem: null };
   const standard = (problem: string): ActiveSkin => ({
     id,
