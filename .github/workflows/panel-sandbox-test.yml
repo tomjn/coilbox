@@ -8,6 +8,10 @@ name: panel sandbox test
 
 on:
   workflow_dispatch:
+  # TEMPORARY for #5798, removed before the PR is ready.
+  push:
+    branches: [feat/5798-skin-panels]
+    paths: [tools/panel-sandbox-test/**, .github/workflows/panel-sandbox-test.yml]
 
 jobs:
   run:
