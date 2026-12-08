@@ -98,6 +98,7 @@ The recorder version is separate. It changes when the recorder would produce dif
 | 9 | Bit 4 of a [unit type](#unit-types)'s flags, column 188, says it can fly (issue #5677). The format version is still 1, because a bit was added and the others keep their meaning. A track from recorder version 8 has the bit clear for every unit type, aircraft included, so it is stale |
 | 10 | [Status keys](#unit-rules-parameters) hold the unit rules parameters a game's adapter names, columns 49 to 51, and the info chunk names them, columns 219 and 220 (issue #5628). The format version is still 1, because columns were added. A track from recorder version 9 has no unit rules parameters, so it is stale |
 | 11 | Every analysis run records [sight](#sight), columns 52 to 54 (issue #5746). The format version is still 1, because the columns are the ones a track could already carry. A track from recorder version 10 was recorded without sight, so it is stale |
+| 12 | The number of items in each [build queue key](#build-queue-keys) is a `u16` in column 78, in place of the `u8` in column 73, so a queue of more than 255 items can be recorded (issue #5774). The format version is still 1, because a column was added and none changed its meaning. A track from recorder version 11 is stale |
 
 ## Window index
 
@@ -481,12 +482,14 @@ Column 12 says how many keys each unit has. A unit with none has an empty queue 
 | Id | Type | Column |
 | --- | --- | --- |
 | 72 | `u16` | time |
-| 73 | `u8` | for each key, the number of items in the queue |
 | 74 | `u16` | for each item, the unit definition |
 | 75, 76 | `s32` | for each item, position x and z in position steps, plain |
 | 77 | `u8` | for each item, the facing, 0 to 3 |
+| 78 | `u16` | for each key, the number of items in the queue |
 
 A queue holds until the next key.
+
+The engine sets no limit on how long a queue is. A track written before recorder version 12 has the number of items in column 73, a `u8`, in place of column 78. A reader that finds column 73 reads the numbers from it.
 
 ### Team keys
 

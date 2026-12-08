@@ -61,10 +61,12 @@ use std::path::Path;
 /// types say whether each can fly (issue #5677). 10 is the first whose status
 /// keys hold the unit rules parameters a game's adapter names (issue #5628).
 /// 11 is the first recorded with sight on every run, so its status keys say
-/// which ally teams see each unit (issue #5746).
+/// which ally teams see each unit (issue #5746). 12 is the first that counts a
+/// build queue's items in column 78, so a queue of more than 255 items can be
+/// recorded (issue #5774).
 ///
 /// The writer's default and the app's stale check both read this constant.
-pub const RECORDER_VERSION: u16 = 11;
+pub const RECORDER_VERSION: u16 = 12;
 
 /// The resource tolerance a track made today has: the furthest a recorded
 /// sample of what a team holds, pulls, makes, spends, sends, receives or
