@@ -1,0 +1,66 @@
+name: panel sandbox test
+
+# Runs tools/panel-sandbox-test on each desktop platform and uploads its results.json (issue
+# #5790). It checks that a skin panel in a sandboxed frame cannot call commands, read files
+# outside its skin or reach the network. A claim that fails is a result written to the JSON, not
+# a failed job. The job fails only when a control did not fire, because then the run could not
+# have seen a failure either.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: tools/panel-sandbox-test
+        shell: bash
+    env:
+      PANEL_TEST_OUT: ${{ github.workspace }}/tools/panel-sandbox-test
+      # Every case window is shown, since an unseen window may be throttled.
+      PANEL_TEST_SHOW: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xvfb \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav \
+            gstreamer1.0-pulseaudio gstreamer1.0-tools pulseaudio
+      # A player's desktop has GStreamer's codecs and a sound server. The runner has neither, so
+      # the sound cases would fail on the runner rather than on anything a panel does.
+      - name: Linux sound server
+        if: runner.os == 'Linux'
+        run: |
+          pulseaudio --start --exit-idle-time=-1
+          pactl info || true
+          for e in wavparse pulsesink autoaudiosink; do gst-inspect-1.0 "$e" > /dev/null && echo "GStreamer has $e"; done
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/panel-sandbox-test
+      - name: Build
+        run: cargo build --locked
+      # Linux has no display on the runner, so the app runs under a virtual X server.
+      - name: Run
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a ./target/debug/panel-sandbox-test
+          else
+            ./target/debug/panel-sandbox-test
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: panel-sandbox-results-${{ runner.os }}
+          path: |
+            tools/panel-sandbox-test/results.json
+            tools/panel-sandbox-test/stderr.log
+          if-no-files-found: warn

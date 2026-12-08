@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Mirrors Coilbox: core:default for the app's windows, no remote origins.",
+  "windows": ["*"],
+  "permissions": ["core:default"]
+}

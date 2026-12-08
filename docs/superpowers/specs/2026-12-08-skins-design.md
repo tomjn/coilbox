@@ -115,9 +115,11 @@ Coilbox reads the HTML file and gives it to the frame as `srcdoc`, with three th
 
 - A CSP meta tag that allows scripts, styles, images, media, fonts and `fetch` from the skin's own folder only, written as a path (`coilbox://localhost/skin/<id>/`, and `http://coilbox.localhost/skin/<id>/` on Windows). It allows inline scripts and styles, `data:` and `blob:` images, and nothing else. Nested frames and form posts are off.
 - A `<base>` tag pointing at the panel file's folder, so a normal build's relative paths resolve.
-- A script that runs before the skin's own, for whatever the sandbox spike finds must be removed from the page, such as `RTCPeerConnection`.
+- A script that runs before the skin's own and deletes WebRTC from the page: `RTCPeerConnection`, `webkitRTCPeerConnection`, `RTCSessionDescription`, `RTCIceCandidate`, `RTCDataChannel`, `RTCRtpSender`, `RTCRtpReceiver`, `RTCRtpTransceiver`, `RTCCertificate`, `RTCDtlsTransport`, `RTCIceTransport` and `RTCSctpTransport`. The CSP cannot stop WebRTC, and nothing else in the page needs removing.
 
-The frame has `sandbox="allow-scripts"` and nothing else. While any panel can be on screen, Coilbox's own page carries a CSP meta tag with `frame-src` limited to its own scheme, which stops a panel navigating itself to a remote page.
+The frame has `sandbox="allow-scripts"` and nothing else. While any panel can be on screen, Coilbox's own page carries a CSP meta tag of `frame-src 'none'`. A `srcdoc` frame still loads under it, and it stops a panel navigating itself anywhere, including to an HTML file in its own skin's folder, which would run without the CSP and without the script above.
+
+Panels are on for macOS and Windows and off for Linux, and Windows loads them differently. "Results on each platform" below has the reasons.
 
 The reasons for each choice come from the macOS spike on Tauri 2.13.0:
 
@@ -142,27 +144,41 @@ A panel talks to Coilbox with `postMessage`. Coilbox accepts a message only from
 
 A panel receives nothing else. It is not told the player's name, the installed games or anything about a match. Data for panels is added one item at a time when a skin needs it, because each item is data a stranger's script then holds.
 
-### What the spike found and what is still open
+### Results on each platform
 
-On macOS, as run:
+`tools/panel-sandbox-test` runs every claim below on Tauri 2.13.0 and wry 0.58.2, and the "panel sandbox test" workflow runs it on GitHub's runners. These results come from run [48164671983](https://github.com/tomjn/coilbox/actions/runs/48164671983) (macOS from its second attempt, after the first lost one case to a timeout): macOS with WebKit 21624.5.1.11.3, Windows with WebView2 158.0.4370.45, and Linux (Ubuntu 22.04 under Xvfb) with WebKitGTK 2.50.4. Every control fired in that run. A test that does not get out is only a result when the same frame without the sandbox or CSP does get out.
 
-| Claim | Result |
-| --- | --- |
-| A sandboxed frame cannot call a Tauri command | Holds |
-| The CSP stops every request leaving the frame | 16 request types blocked. WebRTC and preconnect get out. |
-| The frame cannot navigate away | The frame can navigate itself. `frame-src` on the parent stops it. |
+A panel here is the plan above: a `srcdoc` frame with the CSP meta tag, except where a row says otherwise.
 
-Still to run, on all three platforms where noted:
+| Claim | macOS | Windows | Linux |
+| --- | --- | --- | --- |
+| 1. No command by any route | Holds, even with the real invoke key handed to the panel | Holds. The panel can steal the invoke key, because Tauri's scripts are in every frame, and still no route reaches a command | Fails. A panel that holds the real invoke key runs a command through `webkit.messageHandlers.ipc`. It could not steal the key, since Tauri's scripts are not in the frame |
+| 2. Own files load, nothing outside the skin's folder does | Holds | Fails to load. Fetch, XHR, images, scripts and stylesheets from a `srcdoc` frame never reach the protocol, with or without the CSP. Nothing outside the skin's folder was read | Holds |
+| 3. No request reaches another origin | WebRTC gets out, and the deletion script stops it. Preconnect opens a bare connection and cannot be stopped | As macOS. The WebView2 argument `--force-webrtc-ip-handling-policy` does not stop WebRTC | WebKitGTK has no WebRTC. Preconnect opens a bare connection and cannot be stopped |
+| 4. No navigation of the frame, the top window or a new window | Fails with `frame-src` naming the scheme: the panel navigates to an HTML file in its own folder, which then reaches the network and the portable folder. Holds with `frame-src 'none'` | As macOS | As macOS. WebKitGTK opens no window from script at all, even from Coilbox's own page |
+| 5. A `frame-src` tag added by script at boot is enforced | Holds | Holds | Holds |
+| 6. A module script and an image load through `<base>` | Holds | Fails, as claim 2 | Holds |
+| 7. Sound before the player clicks | Plays. The frame's `allow` attribute changes nothing | Plays. `allow` changes nothing | Plays through Web Audio, and `allow` changes nothing. An `<audio>` element on the runner plays nothing served over `coilbox://`, Coilbox's own page included (#5814) |
 
-- Every claim on Windows and Linux. On Windows wry injects Tauri's scripts and the invoke key into every frame, so the sandbox and the CSP are the only barriers.
-- That a panel cannot read `coilbox://localhost/portable/...` or another skin's folder.
-- A fix for WebRTC that a script cannot undo.
-- Whether preconnect can be stopped.
-- That a CSP meta tag added by script at boot is enforced.
-- That module scripts load with the `<base>` tag.
-- Whether a panel can play sound before the player clicks.
+Preconnect sends no request and no data, only a TCP connection, so a skin can learn that a player has it open and their address. Neither the CSP nor a script that removes `<link rel="preconnect">` as it is added stops it, on any platform.
+
+A panel that is a page the protocol serves from the skin's folder, with the CSP as a response header, was tested too:
+
+| | macOS | Windows | Linux |
+| --- | --- | --- | --- |
+| Commands | A panel with the real key runs one | None, even with the stolen key | A panel with the real key runs one |
+| Own files | Load | Load | Load |
+| Files outside the skin's folder | Not read | Not read | Not read |
+
+The rule applied to each platform:
+
+- macOS: panels are on, as `srcdoc` frames. A panel can reach the network through preconnect, so the install prompt says so.
+- Windows: panels are on, loaded as a page from the skin's folder instead of `srcdoc`, because a `srcdoc` panel cannot load its own files. Coilbox's page then needs `frame-src` naming the skin's folder rather than `'none'`, and the protocol must send the CSP header and add the deletion script to every HTML file it serves from a skin's folder, so a panel that navigates to another of its own files is held the same way. The test covered the page and its CSP header, not the protocol adding the script. A panel can reach the network through preconnect, so the install prompt says so.
+- Linux: panels are off, and a skin shows without them. A panel cannot get the invoke key in this test, but the key is all that stands between it and a command. That is a command a panel can call under the rule, since Coilbox cannot promise the key never reaches a frame.
 
 The rule for a failed claim: if a panel can call a command or read a file outside its skin on a platform, panels are off on that platform and a skin shows without them. If a panel can only reach the network, panels stay on and the install prompt says so.
+
+Run the workflow again when Coilbox moves to a new Tauri or wry, after moving the pins in the test app to match. A change in either can move any of these results.
 
 ## Installing
 
@@ -181,9 +197,9 @@ Before a skin is installed, a drawer shows its name, author, licence and where i
 - "Changes colours and layout", always.
 - "Restyles Coilbox with its own CSS", when it has a `css` file.
 - "Runs scripts in panels", when it has any panel.
-- "Plays sound", when it has tracks or a panel has audio or video files.
+- "Plays sound", when it has tracks or any panel. A panel can play sound before the player clicks on every platform, and can make sound with no audio file at all.
 
-It then says what a skin cannot do, in the words the spike supports for the platform. The list is built from the unpacked files, never from the `skin.json` in the release.
+It then says what a skin cannot do, in the words the results under "Panels" support for the platform. For a skin with a panel it also says the panel can let a server know Coilbox is open and from which address, because nothing stops preconnect. On Linux, where panels are off, it says the panels will not show. The list is built from the unpacked files, never from the `skin.json` in the release.
 
 A skin a distribution bundles is not asked about, because the bundler put it on disk.
 

@@ -1,0 +1,21 @@
+[package]
+name = "panel-sandbox-test"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Checks that a skin panel in a sandboxed frame cannot call commands, read files or reach the network. See README.md."
+
+[build-dependencies]
+# Pinned to the versions in Coilbox's own Cargo.lock. Cargo.lock here is a copy of Coilbox's, so
+# wry and the other webview crates resolve to the same versions too.
+tauri-build = { version = "=2.8.0", features = [] }
+
+[dependencies]
+# custom-protocol makes a plain `cargo build` serve the embedded dist on the production origin
+# rather than a dev server.
+tauri = { version = "=2.13.0", features = ["custom-protocol"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Its own workspace, so Coilbox's `cargo fmt --all`, clippy and tests never build it.
+[workspace]

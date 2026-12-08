@@ -1,0 +1,6 @@
+target/
+results.json
+stderr.log
+gen/
+*.log
+!dist/
