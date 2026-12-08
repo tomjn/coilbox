@@ -14,7 +14,11 @@
 -- which LuaUI is given too, `Game.gameSpeed` in LuaConstGame.cpp, and
 -- `VFS.FileExists` and `VFS.ZIP` in LuaVFS.cpp. All are at every one of those
 -- tags. No older engine was read. It has run on engine 2026.07.01-102-g6e5c5a0
--- and on no other.
+-- and 2026.09.01 and on no other.
+--
+-- `Spring.IsReplay` and `Spring.GetSpectatingState` (LuaUnsyncedRead.cpp) and
+-- `Spring.GetTeamList` and `Spring.GetTeamRulesParam` (LuaSyncedRead.cpp) were
+-- read at 105.0 (issue #5027).
 
 local M = {}
 
@@ -33,6 +37,17 @@ M.ROWS = {
 		required = true,
 		since = "105.0",
 		without = "Every widget is told the engine's own frame",
+		visible = true,
+	},
+	{
+		id = "playerView",
+		feature = "the widgets a game keeps for players, such as a rank strip",
+		calls = { "Spring.IsReplay", "Spring.GetSpectatingState", "Spring.GetTeamList", "Spring.GetTeamRulesParam" },
+		how = "presence",
+		used = "coilbox_match_time.lua, M.wrapPlayer",
+		required = false,
+		since = "105.0",
+		without = "A named widget is told its viewer is a spectator, as any widget is",
 		visible = true,
 	},
 	{

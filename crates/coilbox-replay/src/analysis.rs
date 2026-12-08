@@ -1159,12 +1159,14 @@ mod tests {
 
         let splinter_faction = request_for("SF");
         assert!(
-            splinter_faction
-                .contains("teamParams = {\"supplyUsed\", \"supplyMax\", \"researchPoints\"},"),
+            splinter_faction.contains(
+                "teamParams = {\"supplyUsed\", \"supplyMax\", \"researchPoints\", \
+                 \"rank_combat_level\", "
+            ),
             "{splinter_faction}"
         );
         assert!(
-            splinter_faction.contains("gameParams = {\"weather_seed\"},"),
+            splinter_faction.contains("gameParams = {\"weather_seed\", \"rank_territory_t1\", "),
             "{splinter_faction}"
         );
         let beyond_all_reason = request_for("BYAR");

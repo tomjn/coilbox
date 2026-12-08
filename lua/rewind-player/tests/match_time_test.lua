@@ -190,13 +190,69 @@ do
 	t.check("600 asks, half of them by a named widget, allocate nothing", grew == 0, grew)
 end
 
+-- A widget a game keeps for players, such as Splinter Faction's rank strip, is
+-- told its viewer is one when the recording holds what it shows (issue #5027),
+-- and that it is in a replay when the recording does not.
+
+local PLAYERS = { ["gui_bastion_ranks.lua"] = "rank_combat_level" }
+
+--- The slice of the engine that wrap uses: a spectator of two teams.
+local function playerEngine()
+	local e = engine()
+	e.teamParams = { [0] = {}, [1] = {} }
+	e.Spring.IsReplay = function()
+		return false
+	end
+	e.Spring.GetSpectatingState = function()
+		return true, true, true
+	end
+	e.Spring.GetTeamList = function()
+		return { 0, 1 }
+	end
+	e.Spring.GetTeamRulesParam = function(team, name)
+		return e.teamParams[team][name]
+	end
+	return e
+end
+
+local function asking(e, file)
+	local widget = widgetEnv(e.Spring, file)
+	widget.tostring = tostring
+	widgetFile(widget, "function replay() local r = Spring.IsReplay() return r end function spec() local s, full = Spring.GetSpectatingState() return tostring(s) .. ' ' .. tostring(full) end")
+	widget.finish()
+	return widget
+end
+
+do
+	local e = playerEngine()
+	t.same("the wrap is made for a game whose adapter names player widgets", MatchTime.wrapPlayer({ Spring = e.Spring, widgets = PLAYERS }), true)
+	local ranks = asking(e, "LuaUI/Widgets/gui_bastion_ranks.lua")
+	local other = asking(e, "LuaUI/Widgets/gui_bastion_menu.lua")
+
+	t.same("with nothing recorded the widget is told it is in a replay", ranks.replay(), true)
+	t.same("and still a spectator", ranks.spec(), "true true")
+	e.teamParams[1].rank_combat_level = 0
+	t.same("with the parameter recorded for a team it is not in a replay", ranks.replay(), false)
+	t.same("and its viewer is a player", ranks.spec(), "false false")
+	t.same("another widget is told it is not in a replay", other.replay(), false)
+	t.same("and that its viewer is a spectator", other.spec(), "true true")
+	t.same("a call from outside any widget gets the engine's", e.Spring.GetSpectatingState(), true)
+end
+
+do
+	local e = playerEngine()
+	local before = e.Spring.IsReplay
+	t.same("a game whose adapter names no player widget is left alone", MatchTime.wrapPlayer({ Spring = e.Spring, widgets = {} }), false)
+	t.same("and its call is the engine's own", e.Spring.IsReplay, before)
+end
+
 -- The widget file, run the way a handler runs one.
 
 --- A handler's world for the widget file. `adapter` is what the playback game's
 -- adapter file gives, or nil for none.
 local function widgetScene(options)
 	options = options or {}
-	local e = engine()
+	local e = playerEngine()
 	local lines = {}
 	local env = t.unsyncedEnv()
 	env.widget = {}
@@ -302,6 +358,14 @@ do
 	t.check("a named widget whose file comes before this one in the folder is said to keep the engine's count", lines[2] and lines[2]:find("!aaa.lua", 1, true) and not lines[2]:find("gui_x", 1, true), lines[2])
 end
 
+do
+	local _, e, lines = widgetScene({ adapter = { playerWidgets = PLAYERS } })
+	e.teamParams[0].rank_combat_level = 1
+	local ranks = asking(e, "LuaUI/Widgets/gui_bastion_ranks.lua")
+	t.same("an adapter with player widgets alone has them wrapped", ranks.spec(), "false false")
+	t.check("and the file logs their names", #lines == 1 and lines[1]:find("gui_bastion_ranks.lua", 1, true), lines[1])
+end
+
 -- The file's name comes before every widget Splinter Faction's adapter names,
 -- and before any name that starts with a letter, a digit or an underscore,
 -- since a handler lists the folder in the order of the names.
@@ -312,6 +376,9 @@ do
 	local adapter = chunk()
 	t.check("Splinter Faction's adapter names widgets", #(adapter.matchTimeWidgets or {}) > 0)
 	for _, widget in ipairs(adapter.matchTimeWidgets or {}) do
+		t.check("this file comes before " .. widget, name < widget:lower())
+	end
+	for widget in pairs(adapter.playerWidgets or {}) do
 		t.check("this file comes before " .. widget, name < widget:lower())
 	end
 	t.check("and before any widget whose name starts with a letter, a digit or an underscore", name < "0" and name < "_" and name < "a")
@@ -357,7 +424,7 @@ do
 	for _, row in ipairs(Table.ROWS) do
 		for _, call in ipairs(row.calls) do
 			local label = "match time without " .. call
-			local ok, returned, e, lines = pcall(widgetScene, { adapter = { matchTimeWidgets = NAMES }, remove = call })
+			local ok, returned, e, lines = pcall(widgetScene, { adapter = { matchTimeWidgets = NAMES, playerWidgets = PLAYERS }, remove = call })
 			t.check(label .. " raises nothing", ok, returned)
 			if ok then
 				local line = lines[1]
