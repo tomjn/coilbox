@@ -74,6 +74,9 @@ M.PARAMS = {
 	-- How many bursts of shots the player held the engine has had and the player
 	-- hid, since the player was made (issue #4026).
 	hidden = "coilbox_rewind_hidden",
+	-- How many frames have been reached by a jump, the first one included. It
+	-- goes up once that frame's values are written (issue #5781).
+	seeks = "coilbox_rewind_seeks",
 }
 
 --- The Lua message that sets the most units made in a frame and the most
@@ -146,6 +149,7 @@ end
 local function publishClock(self)
 	local clock, P = self.clock, M.PARAMS
 	publish(self, P.settled, self:settled() and 1 or 0)
+	publish(self, P.seeks, self.seeks)
 	publish(self, P.frame, clock.frame)
 	publish(self, P.playing, clock.playing and 1 or 0)
 	publish(self, P.direction, clock.direction)
@@ -330,6 +334,7 @@ function M.new(track, options)
 		misses = 0,
 		installed = false,
 		hiddenBursts = 0,
+		seeks = 0,
 	}, Player)
 
 	-- Every ally team sees the whole map, so nothing the track shows is hidden
@@ -433,6 +438,9 @@ function Player:frame()
 	end
 	if self.afterFrame then
 		self.afterFrame(t, clock)
+	end
+	if clock.jumped then
+		self.seeks = self.seeks + 1
 	end
 	publishClock(self)
 end

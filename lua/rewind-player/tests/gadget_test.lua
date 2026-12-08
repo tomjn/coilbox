@@ -145,8 +145,13 @@ do
 	t.same("a few frames later it makes the track's first frame", w.unitCount(), 3)
 	t.same("and is settled", w.params.coilbox_rewind_settled, 1)
 	t.same("the last of them made one", w.sentMade, 1)
+	t.same("opening the track is the one jump so far", w.params.coilbox_rewind_seeks, 1)
 
 	t.same("a message for the player is taken", gadget:RecvLuaMsg("coilbox_rewind:seek 800", 0), true)
+	t.same("a seek is counted by the frame that shows it, not by its message", w.params.coilbox_rewind_seeks, 1)
+	gadget:GameFrame(frame + 1)
+	frame = frame + 1
+	t.same("and then counted", w.params.coilbox_rewind_seeks, 2)
 	t.same("a message for something else is not", gadget:RecvLuaMsg("somebody:else", 0), false)
 	t.same("the budget message is the player's", gadget:RecvLuaMsg("coilbox_rewind_budget:50 50 100000", 0), true)
 	frame = settle(gadget, w, frame + 1)

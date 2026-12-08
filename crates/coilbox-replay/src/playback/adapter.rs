@@ -133,6 +133,10 @@ pub struct Adapter {
     /// is a player when the track holds the team rules parameter each is given
     /// with.
     pub player_widgets: BTreeMap<String, String>,
+    /// Widget files, relative to `luaui/widgets/`, that work something out
+    /// from what they have seen, each with how many frames back they look.
+    /// After a seek each is loaded again and shown those frames.
+    pub history_widgets: BTreeMap<String, u32>,
     /// Whether the player keeps the units a seek removes hidden and uses them
     /// again (issue #5029). The player reads it, and coilbox only checks it.
     pub unit_pool: bool,
@@ -160,6 +164,8 @@ struct Raw {
     match_time_widgets: List,
     #[serde(rename = "playerWidgets")]
     player_widgets: Pairs,
+    #[serde(rename = "historyWidgets")]
+    history_widgets: Spans,
     #[serde(rename = "unitPool")]
     unit_pool: Option<bool>,
 }
@@ -212,6 +218,39 @@ impl<'de> Deserialize<'de> for Pairs {
                 .map(Pairs),
             serde_json::Value::Array(items) if items.is_empty() => Ok(Pairs::default()),
             _ => Err(D::Error::custom("it is not a table of names by name")),
+        }
+    }
+}
+
+/// A table of whole numbers of 1 or more by name. An empty one can arrive as
+/// either an array or an object.
+#[derive(Default)]
+struct Spans(BTreeMap<String, u32>);
+
+impl<'de> Deserialize<'de> for Spans {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use serde::de::Error;
+        match serde_json::Value::deserialize(deserializer)? {
+            serde_json::Value::Object(map) => map
+                .into_iter()
+                .map(|(key, value)| {
+                    // A Lua number can arrive as a float.
+                    value
+                        .as_f64()
+                        .filter(|n| n.fract() == 0.0 && *n >= 1.0 && *n <= f64::from(u32::MAX))
+                        .map(|n| (key, n as u32))
+                        .ok_or_else(|| {
+                            D::Error::custom(format!(
+                                "historyWidgets: {value} is not a number of frames"
+                            ))
+                        })
+                })
+                .collect::<Result<_, _>>()
+                .map(Spans),
+            serde_json::Value::Array(items) if items.is_empty() => Ok(Spans::default()),
+            _ => Err(D::Error::custom(
+                "historyWidgets is not a table of frames by name",
+            )),
         }
     }
 }
@@ -339,6 +378,8 @@ impl Adapter {
         files("playerWidgets", "luaui/widgets/", &player_files)?;
         let player_params: Vec<String> = raw.player_widgets.0.values().cloned().collect();
         names("playerWidgets", &player_params)?;
+        let history_files: Vec<String> = raw.history_widgets.0.keys().cloned().collect();
+        files("historyWidgets", "luaui/widgets/", &history_files)?;
         let versions = raw.versions.unwrap_or_default();
         let (min, max) = (bound("min", &versions.min)?, bound("max", &versions.max)?);
         if let (Some(min), Some(max)) = (&min, &max) {
@@ -364,6 +405,7 @@ impl Adapter {
             unit_params: raw.unit_params.0,
             match_time_widgets: raw.match_time_widgets.0,
             player_widgets: raw.player_widgets.0,
+            history_widgets: raw.history_widgets.0,
             unit_pool: raw.unit_pool.unwrap_or(false),
         })
     }
@@ -668,6 +710,30 @@ mod tests {
                 err.contains("playerWidgets") || err.contains("name"),
                 "{bad}: {err}"
             );
+        }
+    }
+
+    /// Widgets that are loaded again after a seek (issue #5781).
+    #[test]
+    fn an_adapter_names_the_widgets_that_keep_a_history() {
+        let adapter =
+            Adapter::parse("return { historyWidgets = { ['gui_bar.lua'] = 150 } }").unwrap();
+
+        assert_eq!(adapter.history_widgets["gui_bar.lua"], 150);
+        assert!(adapter.shadows().is_empty());
+        assert!(Adapter::parse("return { historyWidgets = {} }")
+            .unwrap()
+            .history_widgets
+            .is_empty());
+        for bad in [
+            "{ ['../x.lua'] = 150 }",
+            "{ ['x.lua'] = 0 }",
+            "{ ['x.lua'] = 1.5 }",
+            "{ ['x.lua'] = 'p' }",
+            "{ 'x.lua' }",
+        ] {
+            let err = Adapter::parse(&format!("return {{ historyWidgets = {bad} }}")).unwrap_err();
+            assert!(err.contains("historyWidgets"), "{bad}: {err}");
         }
     }
 
@@ -1171,6 +1237,16 @@ mod tests {
                     "gfx_timecyclesweathereffects_weather.lua"
                 ]
             );
+            // The resource bar, which works the research income out from what
+            // it has seen (issue #5781).
+            assert_eq!(
+                adapter
+                    .history_widgets
+                    .keys()
+                    .map(String::as_str)
+                    .collect::<Vec<_>>(),
+                ["gui_bastion_resourcebar.lua", "gui_static_resourcebar.lua"]
+            );
         }
         for other in ["MF", "BA"] {
             assert_eq!(choose(Ok(None), shipped, other, Some("1")), Chosen::none());
@@ -1242,12 +1318,14 @@ mod tests {
             }
             assert!(adapter.widgets.iter().any(|n| n == "gui_build_eta.lua"));
             assert!(loaded(&widgets, "gui_build_eta.lua"), "{name}");
+            let history: Vec<String> = adapter.history_widgets.keys().cloned().collect();
             let mut jobs: Vec<(&[String], &[&str])> = vec![
                 (adapter.match_time_widgets.as_slice(), &["playerslist"]),
                 (
                     adapter.match_time_widgets.as_slice(),
                     &["timecyclesweathereffects_weather"],
                 ),
+                (history.as_slice(), &["resourcebar"]),
             ];
             jobs.extend(
                 widget_jobs

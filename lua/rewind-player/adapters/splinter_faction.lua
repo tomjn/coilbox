@@ -139,6 +139,16 @@ return {
 		"gfx_timecyclesweathereffects_weather.lua",
 	},
 
+	-- The resource bar works the research income out from how researchPoints
+	-- moved over its last 150 frames, and flashes a fall as a spend. A seek moves
+	-- the points from one time to another, so after one the bar is started afresh
+	-- and shown those frames of the match (issue #5781). The number is the
+	-- widget's RP_RATE_WINDOW.
+	historyWidgets = {
+		["gui_static_resourcebar.lua"] = 150,
+		["gui_bastion_resourcebar.lua"] = 150,
+	},
+
 	-- A seek parks the units it removes and uses them again (issue #5029). The
 	-- gadgets and widgets of 0.1.96 were read for the four things the pool needs
 	-- of a game, and lua/rewind-player/README.md has what was found: four small
