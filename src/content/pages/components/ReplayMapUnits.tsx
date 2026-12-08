@@ -24,6 +24,7 @@ import {
   createMapView,
   type MapView,
   type MapViewStatus,
+  type PickedUnit,
 } from "../../replayMapView/loop";
 import type { PaintCounts, TeamStyle } from "../../replayMapView/paint";
 import {
@@ -33,9 +34,10 @@ import {
   type RingKind,
   rangeRings,
 } from "../../replayMapView/rings";
+import type { Direction } from "../../replayMapView/scene";
 import { paramColours } from "../../replayMapView/states";
 import { TIMELINE_KEYS } from "../../replayMapView/timelineKeys";
-import { layerStyle, scales } from "../../replayMapView/zoom";
+import { layerStyle, scales, toBox, toMap } from "../../replayMapView/zoom";
 import { teamLabel } from "../../replaySideLabel";
 import type { ReplayTrackError, ReplayTrackHandle } from "../../replayTrack";
 import { useUnitMapBars } from "../../unitMapBars";
@@ -91,12 +93,13 @@ export const staleWords = () =>
 
 const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 
-/** A unit the pointer is on, or that a click chose. */
-interface Named {
-  serial: number;
-  def: number;
-  team: number;
-}
+/** The keys that move between units from the picture's Tab stop (#3966). */
+const ARROWS: Record<string, Direction | undefined> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowUp: "up",
+  ArrowDown: "down",
+};
 
 export function faultWords(error: ReplayTrackError): string {
   const { fault } = error;
@@ -277,6 +280,15 @@ function Legend({
           kills and the metal they cost. After the unit dies the card says when
           and what killed it, and a cross marks where. Click the ground or press
           Escape to let it go. With a box drawn, Escape clears the box first.
+        </Trans>
+      </p>
+      <p>
+        <Trans>
+          From the keyboard, press Tab until the picture has a ring round it. An
+          arrow key then names the nearest unit that way, starting from the
+          middle of what is showing. Enter keeps it, as a click does, and Escape
+          lets it go. Here Left and Right move between units, and with Shift
+          they still move the time.
         </Trans>
       </p>
       <p>
@@ -638,7 +650,9 @@ function UnitsView({
   const zoomRef = useRef(zoom.view);
   zoomRef.current = zoom.view;
   const [status, setStatus] = useState<MapViewStatus>({ kind: "ready" });
-  const [pointed, setPointed] = useState<Named | null>(null);
+  const [pointed, setPointed] = useState<PickedUnit | null>(null);
+  // The unit the arrow keys are on, while the picture's Tab stop has focus.
+  const [keyed, setKeyed] = useState<PickedUnit | null>(null);
   const life = useUnitLife(handle, chosen);
   // Read by the loop when it is made, and handed to it again as they change.
   const styles = useUnitMapStyles(info, replayPath, header.teams);
@@ -776,7 +790,10 @@ function UnitsView({
       },
       // A unit that dies under the pointer lets go of the ring, and a chosen
       // one stays chosen so its card can say how it died.
-      onHighlightLost: () => setPointed(null),
+      onHighlightLost: () => {
+        setPointed(null);
+        setKeyed(null);
+      },
     });
     viewRef.current = view;
     if (import.meta.env.DEV) {
@@ -879,11 +896,11 @@ function UnitsView({
     viewRef.current?.setViewAs(viewAs);
   }, [viewAs]);
 
-  // The ring goes round the unit the pointer is on, or the chosen one.
-  const named = pointed ?? chosen;
-  const unitName = named
-    ? (header.unitDefs[named.def] ?? tr`unknown unit`)
-    : "";
+  // The ring goes round the unit the pointer or the arrow keys are on, or the
+  // chosen one.
+  const named = pointed ?? keyed ?? chosen;
+  const wordsFor = (unit: PickedUnit) =>
+    `${header.unitDefs[unit.def] ?? tr`unknown unit`}, ${ownerWords(header, unit.team)}`;
   useEffect(() => {
     viewRef.current?.setHighlight(named?.serial ?? null);
   }, [named?.serial]);
@@ -902,6 +919,27 @@ function UnitsView({
     );
   };
 
+  const moveTo = (direction: Direction) => {
+    const view = zoom.view;
+    const middle = toMap(view, 0.5, 0.5);
+    const found = viewRef.current?.toward(named?.serial ?? null, direction, {
+      x: middle.x * mapX,
+      z: middle.y * mapZ,
+    });
+    if (!found) return;
+    setPointed(null);
+    setKeyed(found);
+    // A unit outside the zoomed view is brought to its middle.
+    const at = toBox(view, found.x / mapX, found.z / mapZ);
+    if (at.x >= 0 && at.x <= 1 && at.y >= 0 && at.y <= 1) return;
+    const { across, down } = scales(view);
+    zoom.zoomTo(() => ({
+      ...view,
+      x: found.x / mapX - 0.5 / across,
+      y: found.z / mapZ - 0.5 / down,
+    }));
+  };
+
   return (
     <ReplayMapLayout
       map={
@@ -918,11 +956,13 @@ function UnitsView({
               boxSelect.clear();
               return;
             }
-            // The box goes first, then the chosen unit.
-            if (event.key === "Escape" && chosen) {
+            // The box goes first, then a unit the arrow keys moved on to, then
+            // the chosen unit.
+            if (event.key === "Escape" && (keyed || chosen)) {
               event.preventDefault();
               event.stopPropagation();
-              setChosen(null);
+              setKeyed(null);
+              if (!keyed || keyed.serial === chosen?.serial) setChosen(null);
               return;
             }
             // The map's own zoom keys come first while focus is in it, and
@@ -993,6 +1033,7 @@ function UnitsView({
               aria-label={tr`Units on ${mapName} at the chosen time`}
               className="absolute inset-0 size-full"
               onPointerMove={(event) => {
+                setKeyed(null);
                 const found = unitAt(event);
                 setPointed((was) =>
                   was?.serial === found?.serial ? was : (found ?? null),
@@ -1000,9 +1041,45 @@ function UnitsView({
               }}
               onPointerLeave={() => setPointed(null)}
               onClick={(event) => {
+                setKeyed(null);
                 const found = unitAt(event);
                 setChosen(found ? { ...found, frame: clock.frame } : null);
               }}
+            />
+            {/* The picture's Tab stop (#3966). The pointer goes through it, so
+                a click still focuses the whole map, where Left and Right step
+                the time. An application, so a screen reader hands it the arrow
+                keys. */}
+            <div
+              role="application"
+              aria-label={tr`Pick a unit with the arrow keys`}
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: where keyboard focus lands to move between units.
+              tabIndex={0}
+              className="pointer-events-none absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              onKeyDown={(event) => {
+                // With a modifier held the key belongs to the timeline or the
+                // browser.
+                if (
+                  event.shiftKey ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.altKey
+                ) {
+                  return;
+                }
+                const direction = ARROWS[event.key];
+                if (direction) {
+                  event.preventDefault();
+                  moveTo(direction);
+                  return;
+                }
+                const unit = pointed ?? keyed;
+                if (event.key === "Enter" && unit) {
+                  event.preventDefault();
+                  setChosen({ ...unit, frame: clock.frame });
+                }
+              }}
+              onBlur={() => setKeyed(null)}
             />
             {/* Above the ringed unit, placed after each picture so it follows
                 the unit as it moves. Hidden until it has been placed. */}
@@ -1012,7 +1089,12 @@ function UnitsView({
               style={{ visibility: "hidden" }}
               className="pointer-events-none absolute left-0 top-0 max-w-[80%] rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-md empty:hidden"
             >
-              {named ? `${unitName}, ${ownerWords(header, named.team)}` : ""}
+              {named ? wordsFor(named) : ""}
+            </p>
+            {/* The name above is hidden until it is placed, which a screen
+                reader does not hear, so the keys' unit is said here. */}
+            <p aria-live="polite" className="sr-only">
+              {keyed ? wordsFor(keyed) : ""}
             </p>
             {status.kind === "loading" && (
               <span

@@ -25270,6 +25270,10 @@ msgstr "З гри"
 msgid "From the hub"
 msgstr "З хаба"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "From the keyboard, press Tab until the picture has a ring round it. An arrow key then names the nearest unit that way, starting from the middle of what is showing. Enter keeps it, as a click does, and Escape lets it go. Here Left and Right move between units, and with Shift they still move the time."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "From the model's centre."
@@ -39457,6 +39461,10 @@ msgstr "Виберіть юніт гри {game}, щоб поставити по�
 #, fuzzy
 msgid "Pick a unit to see its fields."
 msgstr "Виберіть юніт, щоб побачити його поля."
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Pick a unit with the arrow keys"
+msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy

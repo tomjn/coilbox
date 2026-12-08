@@ -764,6 +764,115 @@ describe("a current track", () => {
     expect(document.querySelector("[data-death-mark]")).toBeNull();
   });
 
+  describe("from the keyboard (#3966)", () => {
+    const picture = () =>
+      screen.getByRole("application", {
+        name: "Pick a unit with the arrow keys",
+      });
+    const named = () => screen.getByTestId("recorded-unit-name").textContent;
+    const card = () => screen.queryByRole("region", { name: "Selected unit" });
+    async function key(name: string, init?: object) {
+      fireEvent.keyDown(picture(), { key: name, ...init });
+      await settle();
+    }
+    // Unit 0, an armcom, is at 140, 240 elmos and unit 1, an armpw, at 3000,
+    // 2000. The map is 8192 by 6144, so both are left of its middle.
+    const ARMPW = "armpw, Bot (AI), Team 2";
+
+    it("can be reached with Tab", async () => {
+      await show();
+      expect(picture().tabIndex).toBe(0);
+    });
+
+    it("moves between units with the arrows, naming and ringing each", async () => {
+      await show();
+      await press("PageUp", 3);
+      await key("ArrowLeft");
+      expect(named()).toBe(ARMPW);
+      expect(ctx.count("arc")).toBe(1);
+      await key("ArrowLeft");
+      expect(named()).toContain("armcom");
+      await key("ArrowRight");
+      expect(named()).toBe(ARMPW);
+      // Nothing is below, so the name stays.
+      await key("ArrowDown");
+      expect(named()).toBe(ARMPW);
+      expect(card()).toBeNull();
+    });
+
+    it("does not step the time with an arrow, and does with Shift held", async () => {
+      await show();
+      await press("PageUp", 3);
+      await key("ArrowRight");
+      screen.getByText("2 units, 1 projectile, 0 wrecks");
+      await key("ArrowRight", { shiftKey: true });
+      screen.getByText("1 unit, 0 projectiles, 1 wreck");
+    });
+
+    it("keeps the unit with Enter, and Escape lets it go", async () => {
+      await show();
+      await press("PageUp", 3);
+      await key("ArrowLeft");
+      await key("Enter");
+      fireEvent.blur(picture());
+      await settle();
+      expect(named()).toBe(ARMPW);
+      expect(card()?.textContent).toContain("armpw");
+      await key("Escape");
+      expect(named()).toBe("");
+      expect(card()).toBeNull();
+    });
+
+    it("lets the unit it moved to go first, then the chosen one, with Escape", async () => {
+      await show();
+      await press("PageUp", 3);
+      await key("ArrowLeft");
+      await key("Enter");
+      await key("ArrowLeft");
+      await key("Escape");
+      expect(named()).toBe(ARMPW);
+      expect(card()).not.toBeNull();
+      await key("Escape");
+      expect(named()).toBe("");
+      expect(card()).toBeNull();
+    });
+
+    it("lets a unit that was only moved to go with Escape or when focus leaves", async () => {
+      await show();
+      await press("PageUp", 3);
+      await key("ArrowLeft");
+      await key("Escape");
+      expect(named()).toBe("");
+      await key("ArrowLeft");
+      fireEvent.blur(picture());
+      await settle();
+      expect(named()).toBe("");
+    });
+
+    it("brings a unit that is out of the zoomed view into it", async () => {
+      await show();
+      await press("PageUp", 3);
+      const layer = () =>
+        document.querySelector("[data-map-layer]") as HTMLElement;
+      for (let i = 0; i < 4; i++) await key("+");
+      const before = layer().style.left;
+      await key("ArrowLeft");
+      expect(named()).toBe(ARMPW);
+      expect(layer().style.left).not.toBe(before);
+      // The unit is at 3000 of 8192 elmos, now in the middle of the view.
+      const across = Number.parseFloat(layer().style.width) / 100;
+      const left = Number.parseFloat(layer().style.left) / 100;
+      expect(left + (3000 / 8192) * across).toBeCloseTo(0.5);
+    });
+
+    it("is not what a click lands on, so a click focuses the whole map as before", async () => {
+      await show();
+      expect(picture().className).toContain("pointer-events-none");
+      expect(picture().contains(canvas())).toBe(false);
+      expect(canvas().hasAttribute("tabindex")).toBe(false);
+    });
+  });
+
   it("stops asking for frames while the document is hidden, and draws when it is seen again", async () => {
     await show();
     const [drawn, asked] = [pictures(), raf.asked];

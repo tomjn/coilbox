@@ -13,7 +13,13 @@ import {
   type TeamStyle,
 } from "./paint";
 import type { RangeRings } from "./rings";
-import { collectScene, createMapScene, unitAt } from "./scene";
+import {
+  collectScene,
+  createMapScene,
+  type Direction,
+  unitAt,
+  unitToward,
+} from "./scene";
 import { NO_LINES, type TargetLines, wantsLines } from "./targets";
 
 /** What the view can say about the frame it was last asked to draw. */
@@ -23,6 +29,13 @@ export type MapViewStatus =
   | { kind: "loading" }
   /** The frame's window cannot be read. Other times still draw. */
   | { kind: "fault"; error: ReplayTrackError };
+
+/** A unit of the last picture. */
+export interface PickedUnit {
+  serial: number;
+  def: number;
+  team: number;
+}
 
 /** The browser's animation frames, so a test can run them by hand. */
 export interface MapViewEnv {
@@ -98,10 +111,14 @@ export interface MapView {
    *  it for null. */
   setViewAs(allyTeam: number | null): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
-  pick(
-    x: number,
-    y: number,
-  ): { serial: number; def: number; team: number } | null;
+  pick(x: number, y: number): PickedUnit | null;
+  /** The unit next to `from` in a direction, and where it is in elmos. It
+   *  starts at `middle` when `from` is null or is not in the picture. */
+  toward(
+    from: number | null,
+    direction: Direction,
+    middle: { x: number; z: number },
+  ): (PickedUnit & { x: number; z: number }) | null;
   /** Draws the clock's frame now, whether shown or not. For measuring. */
   drawNow(): PaintCounts | null;
   dispose(): void;
@@ -216,6 +233,12 @@ export function createMapView(options: MapViewOptions): MapView {
     schedule();
   };
 
+  const unit = (i: number): PickedUnit => ({
+    serial: scene.unitSerial[i],
+    def: scene.unitDef[i],
+    team: scene.unitTeam[i],
+  });
+
   const stops = [clock.subscribe(invalidate), handle.subscribe(invalidate)];
 
   return {
@@ -305,12 +328,23 @@ export function createMapView(options: MapViewOptions): MapView {
         (PICK_SLOP * pixelRatio) / scale,
         drawn ? (def) => drawn.edge(def, iconU) / 2 / scale : undefined,
       );
+      return found < 0 ? null : unit(found);
+    },
+    toward(from, direction, middle) {
+      if (scene.frame < 0) return null;
+      let at = -1;
+      for (let i = 0; from !== null && i < scene.units; i++) {
+        if (scene.unitSerial[i] === from) at = i;
+      }
+      const found = unitToward(
+        scene,
+        at < 0 ? middle.x : scene.unitX[at],
+        at < 0 ? middle.z : scene.unitZ[at],
+        at < 0 ? null : from,
+        direction,
+      );
       if (found < 0) return null;
-      return {
-        serial: scene.unitSerial[found],
-        def: scene.unitDef[found],
-        team: scene.unitTeam[found],
-      };
+      return { ...unit(found), x: scene.unitX[found], z: scene.unitZ[found] };
     },
     drawNow: draw,
     dispose() {

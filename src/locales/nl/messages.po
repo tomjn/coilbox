@@ -25277,6 +25277,10 @@ msgstr "Uit het spel"
 msgid "From the hub"
 msgstr "Van de hub"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "From the keyboard, press Tab until the picture has a ring round it. An arrow key then names the nearest unit that way, starting from the middle of what is showing. Enter keeps it, as a click does, and Escape lets it go. Here Left and Right move between units, and with Shift they still move the time."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "From the model's centre."
@@ -39473,6 +39477,10 @@ msgstr "Kies een eenheid van {game} om naast de jouwe te staan."
 #, fuzzy
 msgid "Pick a unit to see its fields."
 msgstr "Kies een eenheid om de velden te zien."
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Pick a unit with the arrow keys"
+msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy

@@ -20711,6 +20711,10 @@ msgstr "From the game"
 msgid "From the hub"
 msgstr "From the hub"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "From the keyboard, press Tab until the picture has a ring round it. An arrow key then names the nearest unit that way, starting from the middle of what is showing. Enter keeps it, as a click does, and Escape lets it go. Here Left and Right move between units, and with Shift they still move the time."
+msgstr "From the keyboard, press Tab until the picture has a ring round it. An arrow key then names the nearest unit that way, starting from the middle of what is showing. Enter keeps it, as a click does, and Escape lets it go. Here Left and Right move between units, and with Shift they still move the time."
+
 #: src/content/unitFieldNotes.ts
 msgid "From the model's centre."
 msgstr "From the model's centre."
@@ -32318,6 +32322,10 @@ msgstr "Pick a unit of {game} to stand beside yours."
 #: src/workshop/pages/UnitPage.tsx
 msgid "Pick a unit to see its fields."
 msgstr "Pick a unit to see its fields."
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Pick a unit with the arrow keys"
+msgstr "Pick a unit with the arrow keys"
 
 #: src/scenario/pages/components/modes.tsx
 msgid "Pick a unit, then click the map to place one."
