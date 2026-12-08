@@ -145,15 +145,21 @@ do
 	t.same(
 		"and logs what it has",
 		Adapter.describe(adapter),
-		"adapter loaded: Splinter Faction. 6 gadgets and 13 widgets are switched off by the playback game, 0 unit definitions are hidden, 0 feature definitions are skipped, hooks: timelineClearance"
+		"adapter loaded: Splinter Faction. 7 gadgets and 13 widgets are switched off by the playback game, 0 unit definitions are hidden, 0 feature definitions are skipped, hooks: timelineClearance"
 	)
 	t.same("it has no hook the player does not call", #adapter.unknownHooks, 0)
 	t.same(
-		"it names the game's own numbers on the resource bar, in the game's own spelling",
+		"it names the game's own numbers on the resource bar and the rank strip, in the game's own spelling",
 		table.concat(adapter.teamParams, ","),
-		"supplyUsed,supplyMax,researchPoints"
+		"supplyUsed,supplyMax,researchPoints,"
+			.. "rank_combat_level,rank_combat_value,rank_economy_level,rank_economy_value,"
+			.. "rank_industry_level,rank_industry_value,rank_territory_level,rank_territory_value"
 	)
-	t.same("and the seed of the game's weather as a game parameter (issue #4013)", table.concat(adapter.gameParams, ","), "weather_seed")
+	t.same(
+		"and as game parameters the seed of the game's weather (issue #4013) and the map's territory ranks (issue #5027)",
+		table.concat(adapter.gameParams, ","),
+		"weather_seed,rank_territory_t1,rank_territory_t2,rank_territory_t3,rank_territory_t4,rank_territory_t5"
+	)
 end
 
 -- Splinter Faction's timeline clearance (issue #5026) asks the game's layout

@@ -25,6 +25,10 @@
 -- any widget's whose name starts with a letter, a digit or an underscore, and a
 -- handler lists the folder in the order of the names.
 --
+-- M.wrapPlayer does the same with `Spring.IsReplay` and
+-- `Spring.GetSpectatingState` for the widgets an adapter's `playerWidgets`
+-- names (issue #5027).
+--
 -- Change this in the coilbox repository under lua/rewind-player/.
 
 local M = {}
@@ -51,6 +55,31 @@ local function fileOf(info)
 	return type(base) == "string" and base:lower() or nil
 end
 
+--- What `named`, a table by widget file, holds for the widget whose
+-- environment a call came from, or nil for any other caller.
+local function lookupByCaller(named)
+	local pcall, rawget, type = pcall, rawget, type
+	-- A widget that is loaded again has a new environment, and the old one goes.
+	local known = setmetatable({}, { __mode = "k" })
+	return function(env)
+		if type(env) ~= "table" then
+			return nil
+		end
+		local found = known[env]
+		if found == nil then
+			local info = rawget(env, "whInfo")
+			if type(info) ~= "table" then
+				-- Not a widget, or one whose file is still running. Not kept, so a
+				-- widget is known once its handler has finished it.
+				return nil
+			end
+			found = named[fileOf(info) or ""] or false
+			known[env] = found
+		end
+		return found or nil
+	end
+end
+
 --- Wraps the two calls in `options.Spring` for the widget files in
 -- `options.names`, which are paths inside luaui/widgets/ compared without
 -- regard to case. `options.gameSpeed` is the engine's frames in a second.
@@ -71,31 +100,14 @@ function M.wrap(options)
 	local day = speed * 24 * 60 * 60
 	local engineFrame, engineSeconds = Spring.GetGameFrame, Spring.GetGameSeconds
 	local getParam = Spring.GetGameRulesParam
-	local getfenv, pcall, rawget, type, floor = getfenv, pcall, rawget, type, math.floor
+	local getfenv, pcall, type, floor = getfenv, pcall, type, math.floor
 	local FRAME = M.FRAME_PARAM
-
-	-- Whether a widget's environment is one of the named widgets. A widget that
-	-- is loaded again has a new one, and the old one goes.
-	local known = setmetatable({}, { __mode = "k" })
+	local isNamed = lookupByCaller(named)
 
 	--- The match's frame for a caller whose environment is `env`, or nil when
 	-- the caller is not a named widget or the player has not said its time.
 	local function frameFor(env)
-		if type(env) ~= "table" then
-			return nil
-		end
-		local yes = known[env]
-		if yes == nil then
-			local info = rawget(env, "whInfo")
-			if type(info) ~= "table" then
-				-- Not a widget, or one whose file is still running. Not kept, so a
-				-- widget is known once its handler has finished it.
-				return nil
-			end
-			yes = named[fileOf(info) or ""] == true
-			known[env] = yes
-		end
-		if not yes then
+		if not isNamed(env) then
 			return nil
 		end
 		local t = getParam(FRAME)
@@ -122,6 +134,57 @@ function M.wrap(options)
 			return frame / speed
 		end
 		return engineSeconds(...)
+	end
+	return true
+end
+
+--- Wraps `Spring.IsReplay` and `Spring.GetSpectatingState` in `options.Spring`
+-- for the widget files in `options.widgets`, each with the team rules parameter
+-- it shows. While a team has that parameter, which is when the track holds it,
+-- the widget is told its viewer is a player. While none has, it is told it is
+-- in a replay, which is how a game's widget for players knows to leave.
+-- Gives true when it wrapped them and false when no widget is named.
+function M.wrapPlayer(options)
+	local named, count = {}, 0
+	for name, param in pairs(options.widgets or {}) do
+		named[name:lower()] = param
+		count = count + 1
+	end
+	if count == 0 then
+		return false
+	end
+
+	local Spring = options.Spring
+	local engineReplay, engineSpectating = Spring.IsReplay, Spring.GetSpectatingState
+	local teamList, teamParam = Spring.GetTeamList, Spring.GetTeamRulesParam
+	local getfenv, pcall, ipairs = getfenv, pcall, ipairs
+	local paramOf = lookupByCaller(named)
+
+	local function recorded(param)
+		for _, team in ipairs(teamList()) do
+			if teamParam(team, param) ~= nil then
+				return true
+			end
+		end
+		return false
+	end
+
+	Spring.IsReplay = function(...)
+		local ok, env = pcall(getfenv, 3)
+		local param = ok and paramOf(env)
+		if param then
+			return not recorded(param)
+		end
+		return engineReplay(...)
+	end
+	Spring.GetSpectatingState = function(...)
+		local ok, env = pcall(getfenv, 3)
+		local param = ok and paramOf(env)
+		if param and recorded(param) then
+			-- Not a spectator, with no full view and no full selection.
+			return false, false, false
+		end
+		return engineSpectating(...)
 	end
 	return true
 end

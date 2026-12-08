@@ -8,6 +8,10 @@
 -- such widgets in `matchTimeWidgets`, and this file makes them be told the
 -- match's frame (luaui/rewind_match_time/coilbox_match_time.lua has how).
 --
+-- A playback's viewer is a spectator, and a game can keep a panel for players
+-- alone. The adapter names those in `playerWidgets`, and this file makes them
+-- be told their viewer is a player (issue #5027).
+--
 -- The work is done as this file runs, because a widget keeps the engine's call
 -- in a local as its own file runs, and the handler runs every file before it
 -- starts any widget. The name starts with `!` so that it comes before the
@@ -80,8 +84,9 @@ local function start()
 		return
 	end
 	local adapter = readAdapter(say)
-	local names = adapter and adapter.matchTimeWidgets
-	if type(names) ~= "table" or #names == 0 then
+	local names = adapter and type(adapter.matchTimeWidgets) == "table" and adapter.matchTimeWidgets or {}
+	local players = adapter and type(adapter.playerWidgets) == "table" and adapter.playerWidgets or {}
+	if #names == 0 and next(players) == nil then
 		return
 	end
 	local loaded, MatchTime = pcall(VFS.Include, "luaui/rewind_match_time/coilbox_match_time.lua", nil, VFS.ZIP)
@@ -89,18 +94,27 @@ local function start()
 		say(PREFIX .. "failed: " .. tostring(MatchTime))
 		return
 	end
-	MatchTime.wrap({ Spring = Spring, names = names, gameSpeed = Game.gameSpeed })
-	say(PREFIX .. "the match's time is given to: " .. table.concat(names, ", "))
-	-- A named widget whose file comes before this one has run already and kept
-	-- the engine's call.
-	local early = {}
-	for _, name in ipairs(names) do
-		if name:lower() < OWN_NAME then
-			early[#early + 1] = name
+	if MatchTime.wrap({ Spring = Spring, names = names, gameSpeed = Game.gameSpeed }) then
+		say(PREFIX .. "the match's time is given to: " .. table.concat(names, ", "))
+		-- A named widget whose file comes before this one has run already and
+		-- kept the engine's call.
+		local early = {}
+		for _, name in ipairs(names) do
+			if name:lower() < OWN_NAME then
+				early[#early + 1] = name
+			end
+		end
+		if #early > 0 then
+			say(PREFIX .. "these come before this file in luaui/widgets/, so they keep the engine's own frame: " .. table.concat(early, ", "))
 		end
 	end
-	if #early > 0 then
-		say(PREFIX .. "these come before this file in luaui/widgets/, so they keep the engine's own frame: " .. table.concat(early, ", "))
+	if engine.on.playerView and MatchTime.wrapPlayer({ Spring = Spring, widgets = players }) then
+		local listed = {}
+		for name in pairs(players) do
+			listed[#listed + 1] = name
+		end
+		table.sort(listed)
+		say(PREFIX .. "a viewer is a player to: " .. table.concat(listed, ", "))
 	end
 end
 

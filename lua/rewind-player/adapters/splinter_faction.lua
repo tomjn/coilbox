@@ -52,6 +52,11 @@ return {
 		-- alldefs_post.lua, so these are all there is.
 		"unit_auto_health_regeneration.lua",
 		"unit_area_heal_radius.lua",
+		-- Counts the units the player places towards ranks, and announces them.
+		-- The track has the match's, and with this off a track without them leaves
+		-- the parameters unset, which is how the rank strip is told apart below.
+		-- The game has had it since 0.1.96.
+		"game_rank_tracks.lua",
 	},
 
 	widgets = {
@@ -91,14 +96,36 @@ return {
 	--
 	-- Metal and energy need nothing here. The track has each team's own, storage
 	-- included, and the player sets them whatever the game.
-	teamParams = { "supplyUsed", "supplyMax", "researchPoints" },
+	--
+	-- The other eight are each team's rank and count on the rank strip's four
+	-- rows (issue #5027), which game_rank_tracks.lua writes in a match.
+	teamParams = {
+		"supplyUsed", "supplyMax", "researchPoints",
+		"rank_combat_level", "rank_combat_value",
+		"rank_economy_level", "rank_economy_value",
+		"rank_industry_level", "rank_industry_value",
+		"rank_territory_level", "rank_territory_value",
+	},
 
 	-- The seed of the game's day, night, rain and fog (issue #4013).
 	-- weather_seed.lua makes it from the engine's id for the match, which a
 	-- playback does not have, unless the parameter is set already. The player
 	-- sets it as it is made, before the gadget asks and before the weather widget
 	-- reads it once as it loads.
-	gameParams = { "weather_seed" },
+	--
+	-- The rest are the extractors each territory rank takes on the map, which
+	-- game_rank_tracks.lua works out as a match starts.
+	gameParams = {
+		"weather_seed",
+		"rank_territory_t1", "rank_territory_t2", "rank_territory_t3", "rank_territory_t4", "rank_territory_t5",
+	},
+
+	-- The rank strip is for players (issue #5027). gui_bastion_ranks.lua removes
+	-- itself in a replay and stops reading ranks for a spectator, which a
+	-- playback's viewer is, and its strip then stays on screen reading
+	-- "Unranked". So it is told its viewer is a player of the team being watched,
+	-- when the track has ranks, and that it is in a replay when it has none.
+	playerWidgets = { ["gui_bastion_ranks.lua"] = "rank_combat_level" },
 
 	-- Widgets that are told the match's time when they ask the engine for the
 	-- game's frame (issue #4013). The players list prints it as the time of the

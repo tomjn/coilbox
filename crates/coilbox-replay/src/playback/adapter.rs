@@ -129,6 +129,10 @@ pub struct Adapter {
     /// Widget files, relative to `luaui/widgets/`, that are told the match's
     /// time when they ask the engine for the game's frame or seconds.
     pub match_time_widgets: Vec<String>,
+    /// Widget files, relative to `luaui/widgets/`, that are told their viewer
+    /// is a player when the track holds the team rules parameter each is given
+    /// with.
+    pub player_widgets: BTreeMap<String, String>,
     /// Whether the player keeps the units a seek removes hidden and uses them
     /// again (issue #5029). The player reads it, and coilbox only checks it.
     pub unit_pool: bool,
@@ -154,6 +158,8 @@ struct Raw {
     unit_params: List,
     #[serde(rename = "matchTimeWidgets")]
     match_time_widgets: List,
+    #[serde(rename = "playerWidgets")]
+    player_widgets: Pairs,
     #[serde(rename = "unitPool")]
     unit_pool: Option<bool>,
 }
@@ -184,6 +190,28 @@ impl<'de> Deserialize<'de> for List {
                 .map(List),
             serde_json::Value::Object(map) if map.is_empty() => Ok(List(Vec::new())),
             _ => Err(D::Error::custom("it is not a list of names")),
+        }
+    }
+}
+
+/// Names, each with another. An empty Lua table can arrive as an array.
+#[derive(Default)]
+struct Pairs(BTreeMap<String, String>);
+
+impl<'de> Deserialize<'de> for Pairs {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use serde::de::Error;
+        match serde_json::Value::deserialize(deserializer)? {
+            serde_json::Value::Object(map) => map
+                .into_iter()
+                .map(|(key, value)| match value {
+                    serde_json::Value::String(text) => Ok((key, text)),
+                    other => Err(D::Error::custom(format!("{other} is not a name"))),
+                })
+                .collect::<Result<_, _>>()
+                .map(Pairs),
+            serde_json::Value::Array(items) if items.is_empty() => Ok(Pairs::default()),
+            _ => Err(D::Error::custom("it is not a table of names by name")),
         }
     }
 }
@@ -307,6 +335,10 @@ impl Adapter {
             "luaui/widgets/",
             &raw.match_time_widgets.0,
         )?;
+        let player_files: Vec<String> = raw.player_widgets.0.keys().cloned().collect();
+        files("playerWidgets", "luaui/widgets/", &player_files)?;
+        let player_params: Vec<String> = raw.player_widgets.0.values().cloned().collect();
+        names("playerWidgets", &player_params)?;
         let versions = raw.versions.unwrap_or_default();
         let (min, max) = (bound("min", &versions.min)?, bound("max", &versions.max)?);
         if let (Some(min), Some(max)) = (&min, &max) {
@@ -331,6 +363,7 @@ impl Adapter {
             game_params: raw.game_params.0,
             unit_params: raw.unit_params.0,
             match_time_widgets: raw.match_time_widgets.0,
+            player_widgets: raw.player_widgets.0,
             unit_pool: raw.unit_pool.unwrap_or(false),
         })
     }
@@ -607,6 +640,35 @@ mod tests {
             assert!(err.contains("matchTimeWidgets"), "{bad}: {err}");
         }
         assert!(Adapter::parse("return { matchTimeWidgets = 'x.lua' }").is_err());
+    }
+
+    /// Widgets a game keeps for players, each with what it shows (issue #5027).
+    #[test]
+    fn an_adapter_names_the_widgets_a_game_keeps_for_players() {
+        let adapter =
+            Adapter::parse("return { playerWidgets = { ['gui_ranks.lua'] = 'rank_level' } }")
+                .unwrap();
+
+        assert_eq!(adapter.player_widgets["gui_ranks.lua"], "rank_level");
+        assert!(adapter.shadows().is_empty());
+        assert!(Adapter::parse("return { playerWidgets = {} }")
+            .unwrap()
+            .player_widgets
+            .is_empty());
+        for bad in [
+            "{ ['../x.lua'] = 'p' }",
+            "{ ['x.txt'] = 'p' }",
+            "{ ['coilbox_rewind_timeline.lua'] = 'p' }",
+            "{ ['x.lua'] = '' }",
+            "{ ['x.lua'] = 4 }",
+            "{ 'x.lua' }",
+        ] {
+            let err = Adapter::parse(&format!("return {{ playerWidgets = {bad} }}")).unwrap_err();
+            assert!(
+                err.contains("playerWidgets") || err.contains("name"),
+                "{bad}: {err}"
+            );
+        }
     }
 
     #[test]
@@ -1040,6 +1102,7 @@ mod tests {
                     "luarules/gadgets/unit_deathContainerSpawn.lua",
                     "luarules/gadgets/unit_auto_health_regeneration.lua",
                     "luarules/gadgets/unit_area_heal_radius.lua",
+                    "luarules/gadgets/game_rank_tracks.lua",
                     "luaui/widgets/gui_static_factionchooser.lua",
                     "luaui/widgets/gui_rml_factionchooser.lua",
                     "luaui/widgets/gui_bastion_factionchooser.lua",
@@ -1058,13 +1121,45 @@ mod tests {
             assert!(adapter.units.is_empty() && adapter.features.is_empty());
             // The numbers on the game's resource bar that are not the
             // engine's: its supply and its research points (issue #3982).
+            // And each team's four ranks and counts (issue #5027).
             assert_eq!(
                 adapter.team_params,
-                ["supplyUsed", "supplyMax", "researchPoints"]
+                [
+                    "supplyUsed",
+                    "supplyMax",
+                    "researchPoints",
+                    "rank_combat_level",
+                    "rank_combat_value",
+                    "rank_economy_level",
+                    "rank_economy_value",
+                    "rank_industry_level",
+                    "rank_industry_value",
+                    "rank_territory_level",
+                    "rank_territory_value"
+                ]
             );
             // The seed of the game's day, night and weather, which its gadget
-            // makes from the engine's id for the match (issue #4013).
-            assert_eq!(adapter.game_params, ["weather_seed"]);
+            // makes from the engine's id for the match (issue #4013), and the
+            // extractors each territory rank takes on the map.
+            assert_eq!(
+                adapter.game_params,
+                [
+                    "weather_seed",
+                    "rank_territory_t1",
+                    "rank_territory_t2",
+                    "rank_territory_t3",
+                    "rank_territory_t4",
+                    "rank_territory_t5"
+                ]
+            );
+            // The rank strip, which the game keeps for players.
+            assert_eq!(
+                adapter.player_widgets.iter().collect::<Vec<_>>(),
+                [(
+                    &"gui_bastion_ranks.lua".to_string(),
+                    &"rank_combat_level".to_string()
+                )]
+            );
             // The players list prints the match's time, and the weather widget
             // works its sky out from it (issue #4013).
             assert_eq!(
@@ -1129,8 +1224,21 @@ mod tests {
             let gadgets = in_folder("luarules/gadgets/");
             let loaded = |folder: &[String], file: &str| folder.contains(&file.to_lowercase());
 
+            // Releases before 0.1.96 have no ranks.
+            let ranked = zip
+                .file_names()
+                .any(|n| n.expect("a name") == "LuaRules/Configs/rank_tracks.lua");
             for gadget in &adapter.gadgets {
+                if gadget == "game_rank_tracks.lua" && !ranked {
+                    continue;
+                }
                 assert!(loaded(&gadgets, gadget), "{name} has no gadget {gadget}");
+            }
+            for widget in adapter.player_widgets.keys() {
+                assert!(
+                    !ranked || loaded(&widgets, widget),
+                    "{name} has no widget {widget}"
+                );
             }
             assert!(adapter.widgets.iter().any(|n| n == "gui_build_eta.lua"));
             assert!(loaded(&widgets, "gui_build_eta.lua"), "{name}");

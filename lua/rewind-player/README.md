@@ -70,7 +70,7 @@ How it works, read in the engine and the handlers of Splinter Faction (`cont/Lua
 - A call is told the match's frame when its caller's environment is a named widget's. A widget's functions run in its own table, and the handler gives that table a `whInfo` with the file it was loaded from. The caller is found with `getfenv(3)` inside `pcall`, which allocates nothing. A widget asking as its own file runs has no `whInfo` yet, and a call made as a tail call (`return Spring.GetGameFrame()`) leaves no frame to find the widget by. Both are told the engine's count. Neither of Splinter Faction's named widgets does either.
 - The frame is the second number too: the engine gives the frame as what is left of a day of frames and the days, and so does the wrap. A frame that is a fraction, at 0.5x, is the whole frame it is in.
 
-The file logs one line, `COILBOX_REWIND_MATCH_TIME the match's time is given to: ...`, and nothing when the adapter names no widget. Its table of engine calls has two rows, both required: `matchTime` (`Spring.GetGameFrame`, `GetGameSeconds`, `GetGameRulesParam`, `Game.gameSpeed`) and `adapter` (`VFS.FileExists`, `VFS.ZIP`). Without one nothing is wrapped and the line says which call is missing. All were read at `105.0`, `105.1.1`, `2025.01.6`, `2025.04.11` and `2026.07.04`.
+The file logs one line, `COILBOX_REWIND_MATCH_TIME the match's time is given to: ...`, and nothing when the adapter names no widget. Its table of engine calls has two required rows: `matchTime` (`Spring.GetGameFrame`, `GetGameSeconds`, `GetGameRulesParam`, `Game.gameSpeed`) and `adapter` (`VFS.FileExists`, `VFS.ZIP`). Without one nothing is wrapped and the line says which call is missing. All were read at `105.0`, `105.1.1`, `2025.01.6`, `2025.04.11` and `2026.07.04`. A third row, `playerView`, is for [widgets for players](#widgets-for-players), was read at `105.0` and is not required.
 
 Splinter Faction's weather also needs its seed. `weather_seed.lua` makes it from the engine's id for the match, as the game rules parameter `weather_seed`, unless it is set already, and the weather widget reads it once. The engine hands a gadget the id after every gadget and widget has loaded (`NETMSG_GAMEID` in `CGame::ClientReadNet`), and a playback's id is its own. So the adapter names `weather_seed` in `gameParams`, the recorder keeps it, and the player sets the parameters an adapter names as it is made, before the first frame ([Rules parameters](#rules-parameters)). The playback's seed is then the match's, and the game's gadget makes none.
 
@@ -86,6 +86,15 @@ What has run, on engine `2026.07.01-102-g6e5c5a0` and the Splinter Faction commi
 The players list is at the bottom right of each, and reads 6:40 above and 11:40 below in both. The playback's timeline reads the same.
 
 The war tint of the weather widget is the one part that is not the match's. It comes from damage the widget saw, which in a match is each player's own and in a playback is none, since nothing is damaged.
+
+### Widgets for players
+
+A playback's viewer is a spectator, and a game can keep a panel for players alone. An adapter names such a widget in `playerWidgets`, with a team rules parameter the widget shows (issue #5027). The parameter has to be one the adapter also names in `teamParams`, and one that only the recording sets in a playback, so its writer goes in `gadgets`.
+
+- While any team has the parameter, the widget is told by `Spring.GetSpectatingState` that its viewer is a player. It reads the team the spectator is watching, as `Spring.GetMyTeamID` gives it.
+- While no team has it, which is a track recorded without it, `Spring.IsReplay` tells the widget it is in a replay, so a widget that leaves a replay leaves.
+
+Every other widget is answered by the engine. The caller is found as for [the match's time](#the-matchs-time), by the same file, and a call made as a widget's file runs or as a tail call gets the engine's answer.
 
 ### Published state
 
@@ -1432,6 +1441,7 @@ return {
 	teamParams = { "supplyUsed", "supplyMax" },
 	gameParams = { "wave" },
 	matchTimeWidgets = { "gui_static_playerslist.lua" },
+	playerWidgets = { ["gui_bastion_ranks.lua"] = "rank_combat_level" },
 
 	hooks = {
 		started = function() end,
@@ -1456,6 +1466,7 @@ Every key is optional except `shortname` in an adapter that coilbox ships. A key
 | `gameParams` | list of names | the same for game rules parameters |
 | `unitParams` | list of names | unit rules parameters for the recorder to keep (issue #5628). The player checks the list and sets none of them |
 | `matchTimeWidgets` | list of file names | widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`. See [The match's time](#the-matchs-time) |
+| `playerWidgets` | table of file name to team rules parameter name | widgets a game keeps for players, told their viewer is one while the track holds the parameter. See [Widgets for players](#widgets-for-players) |
 | `unitPool` | true or false | whether a seek parks the units it removes and uses them again, off without it. See [The unit pool](#the-unit-pool) |
 | `hooks` | table of functions | see [Hooks](#hooks) |
 
@@ -1607,6 +1618,16 @@ What a whole match did with no adapter, on engine `2026.07.01-102-g6e5c5a0`, and
 With `game_spawn.lua` off, a team would keep the engine's own storage of 1,000,000 and the resource bars would read 0/1000000. The adapter had a `started` hook that gave each team what that gadget gave it. The track now has each team's storage and the resources stage sets it on every frame, so the hook is gone. The adapter's one hook now is the timeline's, which keeps the timeline clear of the game's tooltip panel ([Keeping clear of the game's panels](#keeping-clear-of-the-games-panels)).
 
 The adapter names three team rules parameters, `supplyUsed`, `supplyMax` and `researchPoints`. The game's resource bar reads all three for its supply and research panels. It is `gui_static_resourcebar.lua` up to 0.1.89 and `gui_bastion_resourcebar.lua` in 0.1.95 and 0.1.96. `unit_supply_requirement.lua` writes the first two on every unit event and `game_researchpoints_ledger.lua` the third in `GameFrame`. Both gadgets stay, because the game's build menu asks them what a team may build, and in a playback they count the units the player has placed. The recording has the last word: the stage sets the three after every unit is in place and again in `GameFramePost`.
+
+Rank tracks, from 0.1.96 (issue #5027). `game_rank_tracks.lua` counts four things for each team and `gui_bastion_ranks.lua` shows them in a strip at the top right. The widget removes itself in a replay and reads nothing for a spectator, but its strip stays on screen, because `#ranks` sets `display: flex`, which beats the theme's `.hidden`. So a playback showed "Unranked" on all four rows at every point. The adapter now:
+
+- names `rank_<track>_level` and `rank_<track>_value` for `combat`, `economy`, `industry` and `territory` in `teamParams`, and `rank_territory_t1` to `rank_territory_t5`, the extractors each territory rank takes on the map, in `gameParams`
+- switches `game_rank_tracks.lua` off, which counted the units the player placed and announced ranks from them
+- names the widget in `playerWidgets`
+
+A track recorded before this holds no ranks, so the widget removes itself and no strip shows. The rank up banner does not show in a playback, since the gadget that sends it is off.
+
+Seen in a window on engine `2026.09.01` and 0.2.08, on 8 December 2026, with a scripted match on Tumult played by one player, then its playback. The playback's strip read what the match's had at 1:02, 1:15 and 1:35, including after seeking back from 1:35 to 1:02, and followed the spectator to the other team.
 
 What stays, because it tells a viewer about the match: the resource bars, the tooltip with a unit's description, the minimap, the players list, health bars, build progress, the metal and geothermal spot markers, and the game's own effects, lights and weather. Two things stay for want of a way to take them out (issue #3983):
 
