@@ -371,7 +371,8 @@ pub struct TerrainRow {
 pub struct Team {
     pub id: u8,
     pub ally_team: u8,
-    /// Bit 0 is set for an AI team.
+    /// Bit 0 is set for an AI team. Bit 1 is set for the Gaia team, which
+    /// a track thinned before #3967 never sets.
     pub flags: u8,
     pub colour: [u8; 3],
     pub side: String,

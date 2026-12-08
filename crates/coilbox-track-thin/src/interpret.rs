@@ -1189,8 +1189,8 @@ impl Interpreter {
                 .map(|t| Team {
                     id: t.team,
                     ally_team: team(t.ally_team),
-                    // Bit 0 is set for an AI team.
-                    flags: t.ai.is_some() as u8,
+                    // Bit 0 is set for an AI team, and bit 1 for Gaia.
+                    flags: t.ai.is_some() as u8 | (t.gaia as u8) << 1,
                     colour: t.color,
                     side: t.side.clone(),
                     leader: t.leader.clone(),

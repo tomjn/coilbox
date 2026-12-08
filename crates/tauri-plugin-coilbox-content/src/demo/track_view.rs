@@ -225,6 +225,11 @@ pub struct FeatureColumns {
     pub last: Vec<u32>,
     /// Whole metal, from recorder version 8. `None` in an older track.
     pub metal: Vec<Option<u32>>,
+    /// Whether it is a wreck (#3967): it was not there before the first frame,
+    /// and it belongs to a player's team rather than Gaia or none. A corpse
+    /// takes its unit's team, and the engine puts a feature with no team on
+    /// Gaia, so a tree that grows back or scenery a game adds is not a wreck.
+    pub wreck: Vec<bool>,
 }
 
 /// What the engine said about one unit definition (#5634). `numbers` holds
@@ -362,6 +367,13 @@ pub fn header_view<R: Read + Seek>(
         });
     }
     let h = reader.header();
+    // Bit 1 of a team's flags marks Gaia.
+    let players: Vec<u8> = info
+        .teams
+        .iter()
+        .filter(|t| t.flags & 2 == 0)
+        .map(|t| t.id)
+        .collect();
     let mut columns = FeatureColumns::default();
     for f in &features {
         columns.def.push(f.feature_def);
@@ -371,6 +383,10 @@ pub fn header_view<R: Read + Seek>(
         columns.first.push(f.first_frame);
         columns.last.push(f.last_frame);
         columns.metal.push(f.metal);
+        // Bit 0 of a feature's flags: it was there before the first frame.
+        columns
+            .wreck
+            .push(f.flags & 1 == 0 && players.contains(&f.team));
     }
     Ok(HeaderView {
         game_id: game_id.to_string(),
@@ -1320,6 +1336,7 @@ mod tests {
         assert_eq!(h.features.first, [40, 0]);
         assert_eq!(h.features.last, [150, 150]);
         assert_eq!(h.features.metal, [Some(325), Some(0)]);
+        assert_eq!(h.features.wreck, [true, false]);
         assert_eq!(h.unit_params, ["morphing", "captureProgress"]);
         let types = serde_json::to_value(&h.unit_types).unwrap();
         assert_eq!(types[0]["iconType"], "commander");
@@ -1443,6 +1460,42 @@ mod tests {
         assert_eq!(team_of(0), (0, vec![(93, 1), (97, 0)]));
         assert_eq!(team_of(1), (1, vec![(75, 0)]));
         assert_eq!(team_of(2), (1, vec![]));
+    }
+
+    /// Issue #3967: only a feature made during the match on a player's team is
+    /// a wreck. A tree that grows back on Gaia, or one with no team, is not,
+    /// and nor is a player's feature that was there from the start.
+    #[test]
+    fn only_a_player_s_feature_made_during_the_match_is_a_wreck() {
+        let mut t = track(ID, RECORDER_VERSION);
+        t.info.teams.push(Team {
+            id: 2,
+            ally_team: 2,
+            flags: 2,
+            colour: [0, 0, 0],
+            side: String::new(),
+            leader: String::new(),
+        });
+        let wreck = t.features[0].clone();
+        t.features = vec![
+            wreck.clone(),
+            Feature {
+                team: 2,
+                ..wreck.clone()
+            },
+            Feature {
+                team: 255,
+                ..wreck.clone()
+            },
+            Feature {
+                flags: 1,
+                first_frame: 0,
+                ..wreck
+            },
+        ];
+        let mut reader = open_checked(Cursor::new(t.to_bytes().unwrap()), ID).unwrap();
+        let h = header_view(&mut reader, ID).unwrap();
+        assert_eq!(h.features.wreck, [true, false, false, false]);
     }
 
     /// The test track as recorder version 5 wrote it: no unit types, no
