@@ -98,15 +98,23 @@ Every other widget is answered by the engine. The caller is found as for [the ma
 
 ### Widgets that keep a history
 
-A widget can work something out from how a value moved over the last few seconds, as Splinter Faction's resource bar does for the research income. A seek moves the value from one time to another between two frames, so such a widget reads 81 points gained by a jump as 81 points earned, and a seek back as points spent. No call tells a widget to forget what it saw.
+A widget can work something out from how a value moved over the last few seconds, as Splinter Faction's resource bar does for the research income. It times that by `Spring.GetGameFrame`. In a playback those frames count up at one speed while the values move faster, slower or backward, and a seek moves them from one time to another. So at 4x the bar read 4 times the income, and a seek or play backward read as points spent. No call tells a widget to forget what it saw.
 
-An adapter names such a widget in `historyWidgets`, with how many frames back it looks (issue #5781). After every seek and step, and as a playback opens, `luaui/widgets/coilbox_rewind_history.lua` has the game's widget handler remove the widget and load its file again, once the frame's values are written. It then calls the widget's `Update` once for each of those frames, oldest first. For the length of those calls `Spring.GetGameFrame` counts up to the engine's frame, and `Spring.GetTeamRulesParam` gives the track's value that many frames before the time showing, for the parameters the adapter names in `teamParams`. So the widget reads as it would had the match played to that time at normal speed.
+An adapter names such a widget in `historyWidgets`, with how many frames back it looks (issues #5781 and #5782). `luaui/widgets/coilbox_rewind_history.lua` has the game's widget handler remove the widget and load its file again, and calls its `Update` once for each of those frames, oldest first. The widget's `Spring.GetGameFrame` then gives the match's frame, and its `Spring.GetTeamRulesParam` the track's value of that frame, for the parameters the adapter names in `teamParams`. So the widget reads as it would had the match played to that time. From then on:
 
-- Only those two calls answer from the past. A widget that looks back at anything else, such as `Spring.GetTeamResources`, sees the present value throughout.
+| The playback | What the widget gets |
+| --- | --- |
+| plays forward, at any speed | an `Update` for each frame of the match as the time passes it |
+| plays backward | loaded again as above, when a value it reads has changed, either at the time showing or at the far end of its look back |
+| seeks or steps, and as it opens | loaded again as above, once the frame's values are written |
+| pauses | nothing new |
+
+- Only those two calls answer from the track. A widget that reads anything else over time, such as `Spring.GetTeamResources`, gets the present value.
+- A widget has to keep the two calls in locals as its file runs, as Splinter Faction's bar does. One that reads them through `Spring` each time gets the engine's answers after it has loaded.
 - The widget keeps its settings, since the handler holds those. A widget the viewer has switched off stays off.
-- Dragging the timeline's knob does this for each place the knob is shown at.
+- Playing backward and dragging the timeline's knob can load the widget many times a second.
+- Playing backward, a spend the match made flashes when the widget is loaded within the 1.5 seconds after it.
 - A widget cannot be in both `historyWidgets` and `matchTimeWidgets`.
-- It does not help while a playback runs backward or at another speed, when the values themselves move that way.
 
 ### Published state
 

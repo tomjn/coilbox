@@ -140,9 +140,10 @@ return {
 	},
 
 	-- The resource bar works the research income out from how researchPoints
-	-- moved over its last 150 frames, and flashes a fall as a spend. A seek moves
-	-- the points from one time to another, so after one the bar is started afresh
-	-- and shown those frames of the match (issue #5781). The number is the
+	-- moved over its last 150 frames, and flashes a fall as a spend. A playback
+	-- moves the points at other speeds than the engine's frames, backward and by
+	-- seeks, so the bar is given the match's frames and started afresh after a
+	-- seek and while playing backward (issues #5781 and #5782). The number is the
 	-- widget's RP_RATE_WINDOW.
 	historyWidgets = {
 		["gui_static_resourcebar.lua"] = 150,

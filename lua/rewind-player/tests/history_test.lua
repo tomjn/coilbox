@@ -20,12 +20,13 @@ end
 --- The resource bar's way of working an income out, over 150 frames.
 local function resourceBar(env)
 	local frameOf, paramOf = env.Spring.GetGameFrame, env.Spring.GetTeamRulesParam
-	local bar = { samples = {}, last = -1, rate = 0, spends = 0 }
+	local bar = { samples = {}, last = -1, rate = 0, spends = 0, flash = 0 }
 	local previous
 	local function sample()
 		local value = paramOf(0, "researchPoints") or 0
 		if previous and value < previous then
 			bar.spends = bar.spends + 1
+			bar.flash = 1.5
 			bar.samples = {}
 		end
 		previous = value
@@ -46,8 +47,9 @@ local function resourceBar(env)
 	function bar:Initialize()
 		self.shown = sample()
 	end
-	function bar:Update()
+	function bar:Update(dt)
 		local value = sample()
+		self.flash = math.max(0, self.flash - (dt or 0))
 		-- It redraws only so often.
 		if env.Spring.DiffTimers(0, 0) >= 0.1 then
 			self.shown = value
@@ -70,8 +72,9 @@ local function scene(options)
 		GetGameFrame = function()
 			return state.engine, 0
 		end,
+		-- No time passes for a widget's redraw unless a test says one has.
 		DiffTimers = function()
-			return 0
+			return state.due or 0
 		end,
 		GetTeamRulesParam = function(_, name)
 			if name == "researchPoints" then
@@ -124,6 +127,9 @@ local function scene(options)
 	local track = {
 		info = function()
 			return { teamParams = { "supplyUsed", "researchPoints" } }
+		end,
+		windowOf = function()
+			return 0
 		end,
 		seek = function()
 			return {
@@ -182,10 +188,11 @@ local function scene(options)
 			bar:Update()
 		end
 	end
-	--- Frames of play.
-	function state.play(frames)
+	--- Frames of play, at a speed of the track's frames each, backward when it is
+	--- below 0.
+	function state.play(frames, speed)
 		for _ = 1, frames do
-			state.engine, state.frame = state.engine + 1, state.frame + 1
+			state.engine, state.frame = state.engine + 1, state.frame + (speed or 1)
 			state.draw()
 		end
 	end
@@ -229,6 +236,86 @@ do
 	t.same("play loads nothing", seeked.handler.loads, loads)
 	seeked.seek(60)
 	t.same("a seek to near the start shows no frame before it", #seeked.bar().samples, 61)
+end
+
+-- Play at other speeds and backward (issue #5782).
+do
+	local fast = scene()
+	fast.due = 1
+	fast.draw()
+	fast.play(60, 4)
+	local loads = fast.handler.loads
+	fast.play(120, 4)
+	t.same("at 4x the income is the match's", fast.bar().rate, 5)
+	t.same("and the points shown are those of the time", fast.bar().shown, pointsAt(fast.frame))
+	t.same("with the bar kept", fast.handler.loads, loads)
+
+	for _, speed in ipairs({ 0.5, 32 }) do
+		local s = scene()
+		s.draw()
+		s.seek(2400)
+		s.play(120, speed)
+		t.same("the income is the match's at " .. speed .. "x", s.bar().rate, 5)
+	end
+
+	for _, speed in ipairs({ 1, 4 }) do
+		local back = scene()
+		back.due = 1
+		back.draw()
+		back.seek(3000)
+		back.play(30, speed)
+		local wrong = {}
+		for _ = 1, 200 / speed do
+			back.play(1, -speed)
+			local bar = back.bar()
+			if bar.rate ~= 5 or bar.shown ~= pointsAt(back.frame) or bar.flash > 0 then
+				wrong[#wrong + 1] = back.frame .. " " .. bar.rate .. " " .. tostring(bar.shown)
+			end
+		end
+		t.same("played backward at " .. speed .. "x it reads the match, with no spend", table.concat(wrong, ", "), "")
+	end
+
+	local back = scene()
+	back.due = 1
+	back.draw()
+	back.seek(2400)
+	loads = back.handler.loads
+	back.play(60, -1)
+	t.same("backward, the bar is only loaded again when what it reads changes", back.handler.loads - loads, 2)
+	back.play(600, -1)
+	t.same("back before the income began, it reads none", back.bar().rate, 0)
+	back.play(120, 1)
+	t.same("and playing forward again reads the match", back.bar().shown, pointsAt(back.frame))
+
+	local off = scene()
+	local engineFrame = off.env.Spring.GetGameFrame
+	off.draw()
+	off.seek(2400)
+	off.env.widget:Shutdown()
+	off.bar():Update()
+	t.same("switched off, the bar reads the engine again", off.bar().last, engineFrame())
+
+	local toggled = scene()
+	toggled.draw()
+	toggled.seek(2400)
+	toggled.handler:RemoveWidget(toggled.bar())
+	toggled.handler:InsertWidget(toggled.handler:LoadWidget(BAR, true))
+	toggled.play(30, 4)
+	t.same("a bar the viewer switched off and on reads the match", toggled.bar().rate, 5)
+end
+
+do
+	local s = scene()
+	local timer = s.env.Spring.DiffTimers
+	s.draw()
+	s.seek(2400)
+	s.bar().Update = function()
+		error("broken")
+	end
+	s.frame, s.engine = s.frame + 4, s.engine + 1
+	s.env.widget:Update()
+	t.same("a widget whose Update fails leaves the timer call as it was", s.env.Spring.DiffTimers, timer)
+	t.check("and is named in the log", s.echoed and s.echoed:find("broken", 1, true), s.echoed)
 end
 
 do
