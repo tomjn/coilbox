@@ -133,6 +133,9 @@ pub struct Adapter {
     /// is a player when the track holds the team rules parameter each is given
     /// with.
     pub player_widgets: BTreeMap<String, String>,
+    /// Widget files, relative to `luaui/widgets/`, that are loaded again
+    /// after a seek, since they work something out from what they have seen.
+    pub history_widgets: Vec<String>,
     /// Whether the player keeps the units a seek removes hidden and uses them
     /// again (issue #5029). The player reads it, and coilbox only checks it.
     pub unit_pool: bool,
@@ -160,6 +163,8 @@ struct Raw {
     match_time_widgets: List,
     #[serde(rename = "playerWidgets")]
     player_widgets: Pairs,
+    #[serde(rename = "historyWidgets")]
+    history_widgets: List,
     #[serde(rename = "unitPool")]
     unit_pool: Option<bool>,
 }
@@ -339,6 +344,7 @@ impl Adapter {
         files("playerWidgets", "luaui/widgets/", &player_files)?;
         let player_params: Vec<String> = raw.player_widgets.0.values().cloned().collect();
         names("playerWidgets", &player_params)?;
+        files("historyWidgets", "luaui/widgets/", &raw.history_widgets.0)?;
         let versions = raw.versions.unwrap_or_default();
         let (min, max) = (bound("min", &versions.min)?, bound("max", &versions.max)?);
         if let (Some(min), Some(max)) = (&min, &max) {
@@ -364,6 +370,7 @@ impl Adapter {
             unit_params: raw.unit_params.0,
             match_time_widgets: raw.match_time_widgets.0,
             player_widgets: raw.player_widgets.0,
+            history_widgets: raw.history_widgets.0,
             unit_pool: raw.unit_pool.unwrap_or(false),
         })
     }
@@ -669,6 +676,17 @@ mod tests {
                 "{bad}: {err}"
             );
         }
+    }
+
+    /// Widgets that are loaded again after a seek (issue #5781).
+    #[test]
+    fn an_adapter_names_the_widgets_that_keep_a_history() {
+        let adapter = Adapter::parse("return { historyWidgets = { 'gui_bar.lua' } }").unwrap();
+
+        assert_eq!(adapter.history_widgets, ["gui_bar.lua"]);
+        assert!(adapter.shadows().is_empty());
+        let err = Adapter::parse("return { historyWidgets = { '../x.lua' } }").unwrap_err();
+        assert!(err.contains("historyWidgets"), "{err}");
     }
 
     #[test]
@@ -1171,6 +1189,12 @@ mod tests {
                     "gfx_timecyclesweathereffects_weather.lua"
                 ]
             );
+            // The resource bar, which works the research income out from what
+            // it has seen (issue #5781).
+            assert_eq!(
+                adapter.history_widgets,
+                ["gui_static_resourcebar.lua", "gui_bastion_resourcebar.lua"]
+            );
         }
         for other in ["MF", "BA"] {
             assert_eq!(choose(Ok(None), shipped, other, Some("1")), Chosen::none());
@@ -1248,6 +1272,7 @@ mod tests {
                     adapter.match_time_widgets.as_slice(),
                     &["timecyclesweathereffects_weather"],
                 ),
+                (adapter.history_widgets.as_slice(), &["resourcebar"]),
             ];
             jobs.extend(
                 widget_jobs

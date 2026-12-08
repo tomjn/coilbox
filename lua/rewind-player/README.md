@@ -96,6 +96,14 @@ A playback's viewer is a spectator, and a game can keep a panel for players alon
 
 Every other widget is answered by the engine. The caller is found as for [the match's time](#the-matchs-time), by the same file, and a call made as a widget's file runs or as a tail call gets the engine's answer.
 
+### Widgets that keep a history
+
+A widget can work something out from how a value moved over the last few seconds, as Splinter Faction's resource bar does for the research income. A seek moves the value from one time to another between two frames, so such a widget reads 81 points gained by a jump as 81 points earned, and a seek back as points spent. No call tells a widget to forget what it saw.
+
+An adapter names such a widget in `historyWidgets` (issue #5781). `luaui/widgets/coilbox_rewind_history.lua` has the game's widget handler remove it and load its file again after every seek and step, once the frame's values are written. The widget keeps its settings, since the handler holds those, and loses what it had worked out, so an income reads nothing until it has seen the match play. Dragging the timeline's knob loads it again for each place the knob is shown at. A widget the viewer has switched off stays off.
+
+It does not help while a playback runs backward or at another speed, when the values themselves move that way.
+
 ### Published state
 
 Game rules parameters, which any widget reads with `Spring.GetGameRulesParam(name)`. All are numbers. The names are also `Player.PARAMS` in `coilbox_player.lua`.
@@ -111,6 +119,7 @@ Game rules parameters, which any widget reads with `Spring.GetGameRulesParam(nam
 | `coilbox_rewind_frames_per_second` | simulation frames in a second of the match, 30 |
 | `coilbox_rewind_settled` | 1 when the world is the track at `coilbox_rewind_frame`, 0 from a seek until it is. See [A seek over frames](#a-seek-over-frames) |
 | `coilbox_rewind_hidden` | how many bursts of held shots the player has hidden since it started. See [Hidden bursts](#hidden-bursts) |
+| `coilbox_rewind_seeks` | how many frames have been reached by a seek or a step, the first frame included. It goes up once that frame's values are written. See [Widgets that keep a history](#widgets-that-keep-a-history) |
 
 A parameter is set when the player is made, before the first frame, and again whenever its value changes. A message changes them as it arrives, so a widget sees a seek's frame before the world has moved to it. The world moves on the next simulation frame, and for a seek that needs a lot made or removed, on several. `coilbox_rewind_settled` is 0 from the seek's message until the last of them.
 
@@ -1467,6 +1476,7 @@ Every key is optional except `shortname` in an adapter that coilbox ships. A key
 | `unitParams` | list of names | unit rules parameters for the recorder to keep (issue #5628). The player checks the list and sets none of them |
 | `matchTimeWidgets` | list of file names | widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`. See [The match's time](#the-matchs-time) |
 | `playerWidgets` | table of file name to team rules parameter name | widgets a game keeps for players, told their viewer is one while the track holds the parameter. See [Widgets for players](#widgets-for-players) |
+| `historyWidgets` | list of file names | widgets that work something out from what they have seen, loaded again after a seek, as paths inside `luaui/widgets/`. See [Widgets that keep a history](#widgets-that-keep-a-history) |
 | `unitPool` | true or false | whether a seek parks the units it removes and uses them again, off without it. See [The unit pool](#the-unit-pool) |
 | `hooks` | table of functions | see [Hooks](#hooks) |
 

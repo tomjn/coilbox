@@ -57,6 +57,7 @@ M.HOOKS = {
 -- checks the list as it does the others.
 local LISTS = {
 	"gadgets", "widgets", "units", "features", "teamParams", "gameParams", "unitParams", "matchTimeWidgets",
+	"historyWidgets",
 }
 
 --- A copy of a list of names, which are case sensitive and kept as they are.
