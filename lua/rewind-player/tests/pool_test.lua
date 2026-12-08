@@ -406,6 +406,55 @@ do
 	t.same("the animation stage knows the walker by its new serial", player.animation.unitID[1], unit.id)
 end
 
+-- A seek that parks more walkers than a frame's budget holds the rest for a
+-- frame or more after the track has done with them. Each is still told that it
+-- stopped and has its velocity taken away as it is parked, so the unit the pool
+-- gives out next is not still walking (issue #5032).
+
+do
+	local units = {}
+	for i = 1, 3 do
+		units[i] = {
+			first = 0,
+			last = 300,
+			def = WALKER,
+			at = function(frame)
+				return 50 * i, 0, 2 * (math.min(math.max(frame, 100), 400) - 100)
+			end,
+		}
+	end
+	units[4] = { first = 500, last = 600, def = TANK, at = { 0, 0, 0 } }
+	local world, player = setup({ last = 600, units = units }, { budget = 1 })
+	for _ = 1, 150 do
+		player:frame()
+		player:framePost()
+	end
+	local walkers = {}
+	for id, unit in pairs(world.units) do
+		if unit.def.name == "walker" then
+			walkers[#walkers + 1] = unit
+		end
+		t.same("unit " .. id .. " walks", unit.def.name ~= "walker" or unit.vz == 2, true)
+	end
+	t.same("three walkers walk", #walkers, 3)
+	seek(player, 550)
+	for _ = 1, 10 do
+		player:frame()
+		player:framePost()
+	end
+	t.same("the three are parked", player.units.parkedCount, 3)
+	for _, unit in ipairs(walkers) do
+		local stops = 0
+		for _, one in ipairs(world.callsTo(unit)) do
+			if one.name == "StopMoving" then
+				stops = stops + 1
+			end
+		end
+		t.same("walker " .. unit.id .. " was told once that it stopped", stops, 1)
+		t.same("and has no velocity", unit.vz, 0)
+	end
+end
+
 -- With the adapter's flag off, or an engine without the calls, a seek destroys
 -- and creates as before.
 

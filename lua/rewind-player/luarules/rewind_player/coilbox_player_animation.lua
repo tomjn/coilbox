@@ -698,6 +698,10 @@ function Animation:place(t, clock)
 	local rate = clock.playing and clock.direction * clock.speed or 0
 	local flipped = clock.direction ~= self.direction
 	self.direction = clock.direction
+	-- A unit the track no longer has at `t` stays known while the units stage
+	-- still holds it, which it can for a frame after a seek. When it is then
+	-- parked, its script hears that it stopped and its velocity goes to none,
+	-- rather than its next unit of the track getting both (issue #5032).
 	local unitOf, known = units.unitOf, self.unitID
 	local serials, defs, mobile = w.unitSerial, w.unitDef, self.mobile
 	for i = 1, w.unitCount do
@@ -710,7 +714,7 @@ function Animation:place(t, clock)
 					learn(self, serial, unitID)
 				end
 				move(self, w, i, t, serial, unitID, def, rate, flipped)
-			elseif known[serial] then
+			elseif known[serial] and known[serial] ~= unitID then
 				known[serial] = nil
 			end
 		end
@@ -725,7 +729,7 @@ function Animation:place(t, clock)
 				learn(self, serial, unitID)
 			end
 			build(self, w, i, t, serial, unitID, defs[i] + 1, tracks[n], clock.jumped)
-		elseif known[serial] then
+		elseif known[serial] and known[serial] ~= unitID then
 			known[serial] = nil
 		end
 	end

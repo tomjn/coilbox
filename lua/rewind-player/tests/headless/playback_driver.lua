@@ -2003,9 +2003,15 @@ if animationAsked then
 		end
 		return create(unitID, callIns, ...)
 	end
-	-- A COB function is run through this call, by number.
+	-- A COB function is run through this call, by number. The player also asks
+	-- a builder's QueryNanoPiece through it, the engine's way (issue #4029),
+	-- which is not one of the four and is not heard (issue #5032).
 	local call = Spring.CallCOBScript
 	local numbers = {}
+	local isWatched = {}
+	for _, name in ipairs(WATCHED) do
+		isWatched[name] = true
+	end
 	Spring.CallCOBScript = function(unitID, func, ...)
 		local name = func
 		if type(func) == "number" then
@@ -2023,8 +2029,10 @@ if animationAsked then
 			end
 			name = known[func] or ("function " .. func)
 		end
-		local _, a, b = ...
-		hear(unitID, name, "cob", a, b)
+		if isWatched[name] then
+			local _, a, b = ...
+			hear(unitID, name, "cob", a, b)
+		end
 		return call(unitID, func, ...)
 	end
 end
@@ -2183,17 +2191,36 @@ local function animationLook(sum)
 	sum.looks = sum.looks + 1
 	sum.fastest = math.max(sum.fastest, math.abs(rate))
 
+	-- Every unit at each place. A seek can leave a unit the track no longer has
+	-- for a frame on the spot where the track makes another of its kind, such as
+	-- a nanoframe that was started again, so of two the one whose build progress
+	-- is the track's is taken (issue #5032).
 	local byPlace = {}
 	for _, unitID in ipairs(liveUnits()) do
 		local x, y, z = Spring.GetUnitPosition(unitID)
-		byPlace[string.format("%d %.3f %.3f %.3f", Spring.GetUnitDefID(unitID), x, y, z)] = unitID
+		local key = string.format("%d %.3f %.3f %.3f", Spring.GetUnitDefID(unitID), x, y, z)
+		local here = byPlace[key] or {}
+		byPlace[key] = here
+		here[#here + 1] = unitID
 	end
 	local unitAt = {}
 	for i = 1, w.unitCount do
 		local def = UnitDefNames[info.unitDefs[w.unitDef[i] + 1]]
 		if def and w:unitExistsAt(i, frame) then
 			w:sampleTransform(i, frame, transform)
-			local unitID = byPlace[string.format("%d %.3f %.3f %.3f", def.id, transform[1], transform[2], transform[3])]
+			local here = byPlace[string.format("%d %.3f %.3f %.3f", def.id, transform[1], transform[2], transform[3])]
+			local unitID = here and here[1]
+			if here and #here > 1 then
+				w:sampleStatus(i, frame, status)
+				local nearest = math.huge
+				for _, candidate in ipairs(here) do
+					local _, _, _, _, build = Spring.GetUnitHealth(candidate)
+					local off = math.abs((build or 0) - status[2])
+					if off < nearest then
+						unitID, nearest = candidate, off
+					end
+				end
+			end
 			unitAt[i] = unitID
 			if unitID then
 				local serial = w.unitSerial[i]
@@ -2220,6 +2247,29 @@ local function animationLook(sum)
 		local key = serial .. " " .. name
 		want[key] = (want[key] or 0) + 1
 		sum.want[key] = (sum.want[key] or 0) + 1
+	end
+	-- A unit the player parks, or has used again for another of the track's
+	-- units, is told first that it stopped and does no work (issue #5029). It
+	-- is heard as the unit it is now, if it is one. A unit destroyed is told
+	-- nothing.
+	local parked = GG.coilboxRewindParked or {}
+	for serial, unitID in pairs(seenAs) do
+		if not Spring.ValidUnitID(unitID) or Spring.GetUnitIsDead(unitID) then
+			seenAs[serial] = nil
+			toldMoving[serial], toldJob[serial] = 0, nil
+		elseif parked[unitID] or serialOfUnit[unitID] ~= serial then
+			local now = serialOfUnit[unitID]
+			if (toldMoving[serial] or 0) ~= 0 then
+				expect(now, "StopMoving", unitID)
+			end
+			if toldJob[serial] then
+				expect(now, "StopBuilding", unitID)
+			end
+			toldMoving[serial], toldJob[serial] = 0, nil
+			if serialOfUnit[unitID] ~= serial then
+				seenAs[serial] = nil
+			end
+		end
 	end
 	local movingNow = 0
 	local startArg, headingOf = {}, {}
@@ -2334,8 +2384,7 @@ local function animationLook(sum)
 				local gotPower = Spring.GetUnitRulesParam(unitID, "coilbox_rewind_work_power")
 				if (gotCommand or 0) ~= command or (wantedTarget and (gotTarget or -1) ~= wantedTarget) or math.abs((gotPower or 0) - power) > 0.000001 then
 					sum.paramsBad = sum.paramsBad + 1
-					note(sum, string.format("params %s at %s: engine %s %s %s track %s %s %s", def.name, tostring(frame), tostring(gotCommand), tostring(gotTarget), tostring(gotPower), tostring(command), tostring(wantedTarget), tostring(power)))
-				end
+					note(sum, string.format("params %s at %s: engine %s %s %s track %s %s %s", def.name, tostring(frame), tostring(gotCommand), tostring(gotTarget), tostring(gotPower), tostring(command), tostring(wantedTarget), tostring(power)))				end
 			end
 			if quiet then
 				-- Told on the way here, before the counting began.
