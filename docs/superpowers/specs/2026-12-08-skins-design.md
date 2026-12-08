@@ -103,7 +103,7 @@ CSS without a remote address has no way to send anything out. It can still cover
 
 ### Files and limits
 
-The zip is unpacked by the unpacker the conquest map import uses today, moved to a shared crate, with the same limits: 256 MiB unpacked and 1024 entries (`MAX_UNPACKED_BYTES` and `MAX_ENTRIES` in `crates/tauri-plugin-coilbox-conquest/src/maps.rs`). It refuses symlinks and paths that leave the folder, and counts the bytes it reads and not the size the zip declares.
+The zip is unpacked by the unpacker the conquest map import uses, `crates/coilbox-unzip`, with the same limits: 256 MiB unpacked and 1024 entries (`MAX_UNPACKED_BYTES` and `MAX_ENTRIES`). It refuses symlinks and paths that leave the folder, and counts the bytes it reads and not the size the zip declares.
 
 Allowed file types are `json`, `css`, `html`, `js`, `mjs`, `md` and the media types `coilbox_portable::mime_for` already knows. Other files are skipped.
 

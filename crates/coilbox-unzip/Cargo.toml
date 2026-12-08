@@ -1,0 +1,12 @@
+[package]
+name = "coilbox-unzip"
+version = "0.0.0"
+description = "Unpacks a zip from a stranger into a folder, with caps on its unpacked size and entry count. Shared by the Coilbox plugins that import downloadable packages."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+zip = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

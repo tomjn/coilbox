@@ -21,7 +21,7 @@ const TEXT_CAP: usize = 512 * 1024;
 const IMAGE_CAP: usize = 8 * 1024 * 1024;
 /// The most a raw read returns: one file of a hand-made map folder that a game
 /// carries (issue #3603). It is the same number as `MAX_UNPACKED_BYTES` in
-/// `crates/tauri-plugin-coilbox-conquest/src/maps.rs`, the most a map zip may
+/// `crates/coilbox-unzip/src/lib.rs`, the most a map zip may
 /// unpack to, because a map folder holds the same files whichever way it ships.
 /// The reasoning for the number is written beside that constant. One file can
 /// never be more than the whole folder, so a member past this is refused.
