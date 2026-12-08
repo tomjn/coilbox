@@ -99,6 +99,16 @@
 -- most alive at once stay under `Game.maxUnits` together. A unit the engine
 -- refuses at its team's limit makes room by destroying a parked unit.
 --
+-- A unit can change team during a match (issue #5037). The stage keeps the
+-- track's team each unit was made on, and when the track gives another at
+-- `t`, playing either way or after a seek, the unit is parked or destroyed
+-- quietly and made again on the new team, from the new team's pool when it
+-- has one. It is not given with Spring.TransferUnit: a game's
+-- AllowUnitTransfer can refuse that, as Splinter Faction refused 69% of the
+-- transfers #4010 asked for, and its UnitGiven and UnitTaken gadgets would hear
+-- of it. A change of team counts as a removal and a making against the budgets,
+-- and one the frame has no room for waits on the old team for the next.
+--
 -- The base game is not told: a reused unit fires no UnitCreated and a parked
 -- one no UnitDestroyed. `parkedKey` is the set of parked units, and the gadget
 -- puts it in GG for the base game's gadgets to read. lua/rewind-player/README.md
@@ -208,6 +218,8 @@ function M.new(context, rotation)
 		post = context.post,
 		on = {},
 		nanoframe = {},
+		-- The track's team each unit was made on, by serial number.
+		teamIs = {},
 		-- Serial numbers that could not be created, so they are not tried on every
 		-- frame. A seek clears it.
 		failed = {},
@@ -370,6 +382,7 @@ function Units:forget(serial, unitID)
 	self.holdAt[serial] = nil
 	self.on[serial] = nil
 	self.nanoframe[serial] = nil
+	self.teamIs[serial] = nil
 end
 
 --- Destroys a unit of the track. `loud` is with the game's death effect, and
@@ -467,7 +480,7 @@ end
 -- definition and team, for a unit that is finished at `t`.
 function Units:reusable(w, i, t)
 	local id = self.defID[w.unitDef[i] + 1]
-	if not id or (self.poolCount[id * KEY + self.context.teamOf(w.unitTeam[i])] or 0) == 0 then
+	if not id or (self.poolCount[id * KEY + self.context.teamOf(w:unitTeamAt(i, t))] or 0) == 0 then
 		return false
 	end
 	local status = self.status
@@ -807,7 +820,8 @@ function Units:create(w, i, serial, nanoframe, t)
 		self.failed[serial] = true
 		return nil
 	end
-	local team = self.context.teamOf(w.unitTeam[i])
+	local trackTeam = w:unitTeamAt(i, t)
+	local team = self.context.teamOf(trackTeam)
 	local key = id * KEY + team
 	if self.pooled and not nanoframe then
 		local reused = self:unpark(key)
@@ -817,6 +831,7 @@ function Units:create(w, i, serial, nanoframe, t)
 			self.serialOf[reused] = serial
 			self.maxHealth[serial] = maxHealth
 			self.nanoframe[serial] = false
+			self.teamIs[serial] = trackTeam
 			self:counted(serial, key, def)
 			return reused
 		end
@@ -857,6 +872,7 @@ function Units:create(w, i, serial, nanoframe, t)
 	self.serialOf[unitID] = serial
 	self.maxHealth[serial] = maxHealth
 	self.nanoframe[serial] = nanoframe
+	self.teamIs[serial] = trackTeam
 	if self.pooled then
 		self:counted(serial, key, def)
 	end
@@ -976,12 +992,24 @@ function Units:put(w, i, serial, unitID, t, clock)
 		if made then
 			local context = self.context
 			local placed, arrive = context.hooks.unitPlaced, context.arrive
-			local effect = self.late and self.arriving and not clock.dragging and arrive ~= nil and self:inView(transform[1], transform[3])
+			local effect = not self.changingTeam and self.late and self.arriving and not clock.dragging and arrive ~= nil and self:inView(transform[1], transform[3])
 			local handled = placed and placed(unitID, self.defID[w.unitDef[i] + 1], t, clock, effect)
 			if effect and not handled then
-				arrive(unitID, transform[1], transform[2], transform[3], context.teamOf(w.unitTeam[i]))
+				arrive(unitID, transform[1], transform[2], transform[3], context.teamOf(w:unitTeamAt(i, t)))
 			end
 		end
+	end
+end
+
+--- Takes away a unit of the track whose team the track changed, so that it is
+-- made again on the new team. It is parked when it can be, and destroyed
+-- quietly when it cannot.
+function Units:leaveTeam(serial, unitID, t)
+	if self.pooled and self:keeps(serial) then
+		self:park(serial, unitID, t)
+	else
+		self.removed = self.removed + 1
+		self:destroy(serial, unitID, false)
 	end
 end
 
@@ -1067,6 +1095,18 @@ function Units:place(t, clock)
 				-- costs nothing, so it is not held back.
 				self.unsettled = true
 				waiting = waiting + 1
+			elseif unitID and self.teamIs[serial] ~= w:unitTeamAt(i, t) then
+				-- The unit changed team. With no room left in the frame it stays on
+				-- the old one until a later frame.
+				if self.removing or self:spent(ground) >= 1 then
+					self.unsettled = true
+					self:put(w, i, serial, unitID, t, clock)
+				else
+					self:leaveTeam(serial, unitID, t)
+					self.changingTeam = true
+					self:put(w, i, serial, nil, t, clock)
+					self.changingTeam = false
+				end
 			elseif unitID or not failed[serial] then
 				self:put(w, i, serial, unitID, t, clock)
 			end
