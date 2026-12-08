@@ -6,6 +6,14 @@ import type { MapExclusion, SuggestedMapList } from "../content/branding";
 import type { Feature } from "../general/features";
 import type { HomeConfig } from "../home/config";
 import type { GameAiConfig } from "../play/gameAi";
+import {
+  type FileSource,
+  filePath,
+  fileUrl,
+  hasSourceFile,
+  PROFILE_FILES,
+  presentationFiles,
+} from "./fileSource";
 import { describeJsonError } from "./jsonError";
 import { type OnboardingPlacement, onboardingPlacement } from "./onboarding";
 import { readProfileFile, resolveFileRef } from "./refs";
@@ -472,35 +480,35 @@ const profileAssetCmd = defineCommand<{ path: string }, { dataUri: string }>(
 );
 
 /**
- * Resolve a {@link SplashConfig}'s `image` to a value usable as an `<img src>`.
- * A `data:`/`http(s):` string is used verbatim; anything else is treated as a
- * `.coilbox/`-relative path and read by the Rust plugin into a data URI. Returns
- * `null` when there's no splash or the file couldn't be read, so callers skip it.
- * Awaited during startup (before first paint) so the image is ready immediately.
+ * Resolve the splash `image` to a value usable as an `<img src>`, from the folder
+ * of whoever supplied it (see {@link resolveProfileImage}). `null` when there's no
+ * splash or the file couldn't be read, so callers skip it. Awaited during startup
+ * (before first paint) so the image is ready immediately.
  */
-export async function resolveSplashSrc(): Promise<string | null> {
-  const splash = loaded.splash;
-  if (!splash?.image) return null;
-  if (/^(data:|https?:)/i.test(splash.image)) return splash.image;
-  try {
-    const { dataUri } = await profileAssetCmd({ path: splash.image });
-    return dataUri || null;
-  } catch (e) {
-    console.warn("profile: splash asset load failed", e);
-    return null;
-  }
+export function resolveSplashSrc(): Promise<string | null> {
+  return resolveProfileImage(loaded.splash?.image, presentationFiles());
 }
 
 /**
- * Resolve a profile image reference to an `<img src>` value. A `data:`/`http(s):`
- * string is used verbatim; anything else is treated as a `.coilbox`-relative path
- * and read by the Rust plugin into a data URI (same transport as {@link resolveSplashSrc}).
- * Returns `null` for an absent path or a failed read, so callers omit the image.
+ * Resolve an image reference to an `<img src>` value.
+ *
+ * In a profile, a `data:`/`http(s):` string is used verbatim, and anything else is
+ * a `.coilbox`-relative path the Rust plugin reads into a data URI. In a skin it
+ * is a file in the skin's folder, served by the `coilbox://` protocol, and
+ * nothing else is accepted. Returns `null` for an absent path or a failed read,
+ * so callers omit the image.
  */
 export async function resolveProfileImage(
   path: string | undefined,
+  source: FileSource = PROFILE_FILES,
 ): Promise<string | null> {
   if (!path) return null;
+  if (source.kind === "skin") {
+    const file = filePath(source, path);
+    return file !== null && (await hasSourceFile(source, file))
+      ? fileUrl(source, file)
+      : null;
+  }
   if (/^(data:|https?:)/i.test(path)) return path;
   try {
     const { dataUri } = await profileAssetCmd({ path });

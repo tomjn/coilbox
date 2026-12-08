@@ -42,8 +42,12 @@
  */
 
 import { t } from "@lingui/core/macro";
-import { assetUrl } from "../lib/assetUrl";
-import { parseRef } from "../profile/refs";
+import {
+  type FileSource,
+  fileUrl,
+  presentationFiles,
+  referencedPath,
+} from "../profile/fileSource";
 import { canonicalProfileId } from "../profile/renamedIds";
 import type { ArtOverrides } from "./artOverride";
 import { type HomeEntry, noteHomeIssue, showHomeValue } from "./config";
@@ -64,9 +68,10 @@ const NONE: ArtOverrides = new Map();
 export function resolveCardArtOverrides(
   entries: readonly HomeEntry[],
   issues?: string[],
+  source = presentationFiles(),
 ): ArtOverrides {
   const cards = entries.find((e) => e.kind === "zone" && e.zone === "cards");
-  return cards ? readArtMap(cards.entry.art, issues) : NONE;
+  return cards ? readArtMap(cards.entry.art, issues, source) : NONE;
 }
 
 /**
@@ -76,7 +81,11 @@ export function resolveCardArtOverrides(
  * `__proto__` is a key like any other rather than a lookup that resolves an
  * inherited Object property.
  */
-export function readArtMap(value: unknown, issues?: string[]): ArtOverrides {
+export function readArtMap(
+  value: unknown,
+  issues?: string[],
+  source = presentationFiles(),
+): ArtOverrides {
   if (value === undefined || value === null) return NONE;
   if (typeof value !== "object" || Array.isArray(value)) {
     const got = showHomeValue(value);
@@ -88,7 +97,7 @@ export function readArtMap(value: unknown, issues?: string[]): ArtOverrides {
   }
   const overrides = new Map<string, string | false>();
   for (const [toolId, entry] of Object.entries(value)) {
-    const art = toolArt(toolId, entry, issues);
+    const art = toolArt(toolId, entry, source, issues);
     // Keyed by nav item id, so an id renamed since the profile was written
     // would drop the author's picture and put a stock one back with no warning.
     // Same map the `hide` list is read through.
@@ -104,21 +113,21 @@ export function readArtMap(value: unknown, issues?: string[]): ArtOverrides {
 function toolArt(
   toolId: string,
   value: unknown,
+  source: FileSource,
   issues?: string[],
 ): string | false | undefined {
   if (value === false) return false;
   if (typeof value === "string") {
-    // The same `@.coilbox/` scheme and `coilbox://` rewriting the backdrop and
-    // the branded welcome's markup use, so a distribution references its art the
-    // one way it already knows.
-    const ref = parseRef(value);
-    if (ref?.kind === "file") return assetUrl(ref.path);
+    const path = referencedPath(source, value);
+    if (path !== null) return fileUrl(source, path);
   }
   const tool = showHomeValue(toolId);
   const got = showHomeValue(value);
   noteHomeIssue(
     issues,
-    t`home: ignoring art for ${tool}, expected an @.coilbox file reference or false, got ${got}`,
+    source.kind === "skin"
+      ? t`home: ignoring art for ${tool}, expected a file in the skin or false, got ${got}`
+      : t`home: ignoring art for ${tool}, expected an @.coilbox file reference or false, got ${got}`,
   );
   return undefined;
 }

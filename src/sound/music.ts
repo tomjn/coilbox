@@ -1,9 +1,10 @@
-import { assetUrl } from "@/lib/assetUrl";
+import { assetUrl, skinAssetUrl } from "@/lib/assetUrl";
 import {
   readStoredSettingIfInstalled,
   settingsWritten,
   writeStoredSetting,
 } from "@/lib/storedSetting";
+import { filePath, presentationFiles } from "@/profile/fileSource";
 import { getProfileSound } from "@/profile/profile";
 
 /**
@@ -27,6 +28,8 @@ import { getProfileSound } from "@/profile/profile";
  */
 export type Track =
   | { kind: "portable"; path: string }
+  // In an installed skin's folder, which the asset protocol also streams.
+  | { kind: "skin"; id: string; path: string }
   | { kind: "archive"; path: string; label: string }
   // Bundled into the app by the build, so it already has a URL the element can
   // stream and needs neither the asset protocol nor unitsync.
@@ -120,6 +123,7 @@ let loadToken = 0;
 async function urlFor(track: Track, token: number): Promise<string | null> {
   if (track.kind === "bundled") return track.url;
   if (track.kind === "portable") return assetUrl(track.path);
+  if (track.kind === "skin") return skinAssetUrl(track.id, track.path);
   if (!archiveResolver) return null;
   const url = await archiveResolver(track.path);
   if (!url) return null;
@@ -237,14 +241,21 @@ async function playCurrent(): Promise<void> {
   if (token !== loadToken || !shouldPlay()) el.pause();
 }
 
-/** Load the profile's tracks. Safe to call when it ships none. */
+/** Load the tracks the profile or skin ships. Safe to call when there are none. */
 export function initMusic(): void {
   const config = getProfileSound();
   if (!config?.tracks?.length) return;
-  setTracks(
-    config.tracks.map((path) => ({ kind: "portable", path }) as const),
-    config.shuffle === true,
-  );
+  const source = presentationFiles();
+  const tracks = config.tracks.flatMap((value): Track[] => {
+    const path = filePath(source, value);
+    if (path === null) return [];
+    return [
+      source.kind === "skin"
+        ? { kind: "skin", id: source.id, path }
+        : { kind: "portable", path },
+    ];
+  });
+  setTracks(tracks, config.shuffle === true);
   if (config.enabled) setMusicWanted(true);
 }
 

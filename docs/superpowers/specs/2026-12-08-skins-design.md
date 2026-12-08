@@ -95,7 +95,7 @@ Coilbox refuses to install a skin when any of these names an address outside the
 - an `@import` in `skin.css`
 - an image in a Markdown page
 
-Markdown links to `http` and `https` addresses in a skin's pages are shown as text and are not followed.
+Markdown links to `http` and `https` addresses in a skin's pages are shown as text and are not followed. So are mail and phone links, and links to a file, which the system would open in another program. A skin's page links only to places inside Coilbox.
 
 The CSS check reads the parsed stylesheet, not the raw text, so an escaped `url(` is still seen. A refusal names the file and the rule.
 

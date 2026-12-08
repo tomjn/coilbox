@@ -22147,6 +22147,10 @@ msgid "home: ignoring `art`, expected an object, got {got}"
 msgstr "home: ignoring `art`, expected an object, got {got}"
 
 #: src/home/background.ts
+msgid "home: ignoring `background`, expected a file in the skin or false, got {got}"
+msgstr "home: ignoring `background`, expected a file in the skin or false, got {got}"
+
+#: src/home/background.ts
 msgid "home: ignoring `background`, expected an @.coilbox file reference or false, got {got}"
 msgstr "home: ignoring `background`, expected an @.coilbox file reference or false, got {got}"
 
@@ -22173,6 +22177,10 @@ msgstr "home: ignoring a zone entry that is not an object: {got}"
 #: src/home/config.ts
 msgid "home: ignoring a zone entry with no `zone` name or `html`: {got}"
 msgstr "home: ignoring a zone entry with no `zone` name or `html`: {got}"
+
+#: src/home/profileArt.ts
+msgid "home: ignoring art for {tool}, expected a file in the skin or false, got {got}"
+msgstr "home: ignoring art for {tool}, expected a file in the skin or false, got {got}"
 
 #: src/home/profileArt.ts
 msgid "home: ignoring art for {tool}, expected an @.coilbox file reference or false, got {got}"

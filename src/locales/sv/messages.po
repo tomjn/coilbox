@@ -27020,6 +27020,10 @@ msgid "home: ignoring `art`, expected an object, got {got}"
 msgstr "home: ignorerar `art`, förväntade ett objekt, fick {got}"
 
 #: src/home/background.ts
+msgid "home: ignoring `background`, expected a file in the skin or false, got {got}"
+msgstr ""
+
+#: src/home/background.ts
 #, fuzzy
 msgid "home: ignoring `background`, expected an @.coilbox file reference or false, got {got}"
 msgstr "home: ignorerar `background`, förväntade en @.coilbox-filreferens eller false, fick {got}"
@@ -27053,6 +27057,10 @@ msgstr "home: ignorerar en zonpost som inte är ett objekt: {got}"
 #, fuzzy
 msgid "home: ignoring a zone entry with no `zone` name or `html`: {got}"
 msgstr "home: ignorerar en zonpost utan `zone`-namn eller `html`: {got}"
+
+#: src/home/profileArt.ts
+msgid "home: ignoring art for {tool}, expected a file in the skin or false, got {got}"
+msgstr ""
 
 #: src/home/profileArt.ts
 #, fuzzy

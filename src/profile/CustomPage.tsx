@@ -1,7 +1,7 @@
 import { cn } from "@picoframe/frame";
 import type { FramePlugin, FrameRoute } from "@picoframe/plugin-sdk";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import type { ReactNode } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import Markdown, { type Components } from "react-markdown";
 import { useNavigate } from "react-router";
 import {
@@ -12,6 +12,13 @@ import {
 } from "../lib/assetUrl";
 import { createHeadingScope, scrollToAnchor } from "../lib/markdownAnchors";
 import { GFM_PLUGINS, GFM_PROSE_CLASSES, gfmPlugins } from "../lib/markdownGfm";
+import { fileOfUrl } from "../skins/skinPath";
+import {
+  type FileSource,
+  filePath,
+  fileUrl,
+  PROFILE_FILES,
+} from "./fileSource";
 import { openBundledFile } from "./openBundledFile";
 import { classifyMarkdownLink } from "./pageLinks";
 import { buildPageNav, getProfilePages, type ProfilePage } from "./pages";
@@ -25,11 +32,22 @@ import { PageWidget } from "./widgets";
  * pull in `rehype-raw`. Relative media/background refs are `.coilbox`-relative (the
  * same convention as the splash/logo/welcome assets) and load through the `coilbox://`
  * protocol; `data:`/`http(s):` refs are used verbatim.
+ *
+ * A skin's pages come from a stranger. Their media load from the skin's folder and
+ * nowhere else, and their links stay inside Coilbox (see `./pageLinks`).
  */
 
+/** Whose folder the page being drawn takes its files from. */
+const PageFiles = createContext<FileSource>(PROFILE_FILES);
+
 /** Resolve a page asset ref to a URL, mapping `.coilbox`-relative refs to the protocol. */
-function resolveSrc(src: unknown): string | undefined {
+function resolveSrc(src: unknown, source: FileSource): string | undefined {
   if (typeof src !== "string" || !src) return undefined;
+  if (source.kind === "skin") {
+    // Decoded as the install check decodes it, so this names the file it saw.
+    const path = filePath(source, fileOfUrl(src.trim()));
+    return path === null ? undefined : fileUrl(source, path);
+  }
   return isLocalRef(src) ? assetUrl(src) : src;
 }
 
@@ -57,7 +75,8 @@ function MarkdownLink({
   children?: ReactNode;
 }) {
   const navigate = useNavigate();
-  const target = classifyMarkdownLink(href, markdownFilePath);
+  const source = useContext(PageFiles);
+  const target = classifyMarkdownLink(href, markdownFilePath, source);
   if (target.kind === "inert") {
     return <span title={href}>{children}</span>;
   }
@@ -119,40 +138,56 @@ function MarkdownLink({
   );
 }
 
-const MEDIA_COMPONENTS: Components = {
-  a: MarkdownLink,
-  img({ src, alt, title }) {
-    // Decoded here rather than in `resolveSrc`, which also takes the background
-    // name from front matter, and nothing has encoded that one.
-    const url = resolveSrc(
-      typeof src === "string" && isLocalRef(src) ? markdownFilePath(src) : src,
-    );
-    if (!url) return null;
-    const kind = mediaKind(url);
-    if (kind === "audio") {
-      // biome-ignore lint/a11y/useMediaCaption: bundler-supplied page audio has no caption track
-      return <audio controls src={url} className="my-3 w-full" />;
-    }
-    if (kind === "video") {
-      return (
-        // biome-ignore lint/a11y/useMediaCaption: bundler-supplied page video has no caption track
-        <video
-          controls
-          src={url}
-          className="my-3 w-full rounded-md"
-          title={title}
-        />
-      );
-    }
+/** One picture, clip or sound on a page. */
+function MarkdownMedia({
+  src,
+  alt,
+  title,
+}: {
+  src?: unknown;
+  alt?: string;
+  title?: string;
+}) {
+  const source = useContext(PageFiles);
+  // Decoded here rather than in `resolveSrc`, which also takes the background
+  // name from front matter, and nothing has encoded that one. A skin's name is
+  // decoded there either way.
+  const url = resolveSrc(
+    source.kind === "profile" && typeof src === "string" && isLocalRef(src)
+      ? markdownFilePath(src)
+      : src,
+    source,
+  );
+  if (!url) return null;
+  const kind = mediaKind(url);
+  if (kind === "audio") {
+    // biome-ignore lint/a11y/useMediaCaption: bundler-supplied page audio has no caption track
+    return <audio controls src={url} className="my-3 w-full" />;
+  }
+  if (kind === "video") {
     return (
-      <img
+      // biome-ignore lint/a11y/useMediaCaption: bundler-supplied page video has no caption track
+      <video
+        controls
         src={url}
-        alt={alt ?? ""}
+        className="my-3 w-full rounded-md"
         title={title}
-        className="my-3 max-w-full rounded-md"
       />
     );
-  },
+  }
+  return (
+    <img
+      src={url}
+      alt={alt ?? ""}
+      title={title}
+      className="my-3 max-w-full rounded-md"
+    />
+  );
+}
+
+const MEDIA_COMPONENTS: Components = {
+  a: MarkdownLink,
+  img: MarkdownMedia,
 };
 
 /** Themed typography for a run of markdown prose. */
@@ -215,7 +250,8 @@ function PageProse({ children }: { children: string }) {
 
 /** One custom page: an optional full-bleed background behind a centered prose column. */
 export function MarkdownPage({ page }: { page: ProfilePage }) {
-  const bg = resolveSrc(page.background);
+  const source = page.source ?? PROFILE_FILES;
+  const bg = resolveSrc(page.background, source);
   return (
     <div className="relative min-h-full">
       {bg && (
@@ -232,7 +268,9 @@ export function MarkdownPage({ page }: { page: ProfilePage }) {
           bg && "bg-background/80 shadow-sm backdrop-blur-sm",
         )}
       >
-        <PageProse>{page.body}</PageProse>
+        <PageFiles value={source}>
+          <PageProse>{page.body}</PageProse>
+        </PageFiles>
       </article>
     </div>
   );
