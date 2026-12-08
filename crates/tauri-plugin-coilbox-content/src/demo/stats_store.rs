@@ -376,7 +376,7 @@ pub(crate) mod tests {
         lines_with(1)
     }
 
-    fn provenance(game_id: &str, outcome: &str) -> store::Provenance {
+    pub(crate) fn provenance(game_id: &str, outcome: &str) -> store::Provenance {
         serde_json::from_value(json!({
             "kind": "analysis",
             "storeFormat": store::STORE_FORMAT,

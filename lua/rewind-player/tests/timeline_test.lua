@@ -722,7 +722,23 @@ do
 	e.params.coilbox_rewind_frame = 3000
 	local sent = #e.sent
 	t.same("] at the last mark is taken", tl:keyPress(CODES["]"], NONE, false), true)
-	t.same("and goes nowhere, since a mark past the track is not one", #e.sent, sent)
+	t.same("and goes to the track's end, where a mark past it is held", e.sent[#e.sent], "coilbox_rewind:seek 3600")
+	e.params.coilbox_rewind_frame = 3600
+	sent = #e.sent
+	tl:keyPress(CODES["]"], NONE, false)
+	t.same("past which there is none", #e.sent, sent)
+end
+
+do
+	local e = engine(params(), {
+		["coilbox_rewind/marks.lua"] = function()
+			return { { frame = -1, lane = "chat", text = "gl hf" } }
+		end,
+	})
+	local tl = timeline(e)
+	e.params.coilbox_rewind_frame = 900
+	tl:keyPress(CODES["["], NONE, false)
+	t.same("chat from before the match is a mark at the first frame", e.sent[#e.sent], "coilbox_rewind:seek 600")
 end
 
 do

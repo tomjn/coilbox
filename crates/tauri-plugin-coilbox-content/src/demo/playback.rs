@@ -32,6 +32,8 @@
 //! switched off by a file at the same path in this game, which a depending
 //! game's files take precedence over.
 
+mod marks;
+
 use std::path::{Path, PathBuf};
 
 use picoframe_core::CliResult;
@@ -456,6 +458,9 @@ pub struct Prepare<'a> {
     pub replay: &'a Path,
     /// The track store's folder. See [`track_store`].
     pub tracks: &'a Path,
+    /// The analysis store's folder, which the timeline's kill marks are read
+    /// from. See [`store`].
+    pub analyses: &'a Path,
     /// The content root the game is written under.
     pub content_root: &'a Path,
     /// Another installed version of the replay's game to depend on, when the
@@ -513,13 +518,18 @@ pub fn prepare(
         &installed.short_name,
         installed.version.as_deref(),
     );
-    write_game(
+    let (dir, _) = write_game(
         request.content_root,
         &base_game,
         &installed.short_name,
         &track_store::track_path(request.tracks, &game_id)?,
         &chosen,
     )?;
+    if let Some(text) = marks::file(request.replay, request.analyses, &game_id) {
+        let target = dir.join(marks::PATH);
+        std::fs::write(&target, text)
+            .map_err(|e| format!("could not write {}: {e}", target.display()))?;
+    }
     std::fs::create_dir_all(request.script_dir)
         .map_err(|e| format!("could not create {}: {e}", request.script_dir.display()))?;
     let path = request.script_dir.join(SCRIPT_FILE);
@@ -589,6 +599,10 @@ pub(crate) async fn content_replay_playback_launch<R: Runtime>(
         Ok(dir) => dir,
         Err(e) => return CliResult::err(e),
     };
+    let analyses = match store::app_store_dir(&app) {
+        Ok(dir) => dir,
+        Err(e) => return CliResult::err(e),
+    };
     let script_dir = match coilbox_portable::data_dir(&app) {
         Ok(dir) => dir.join("play"),
         Err(e) => return CliResult::err(e),
@@ -610,6 +624,7 @@ pub(crate) async fn content_replay_playback_launch<R: Runtime>(
                 &Prepare {
                     replay: Path::new(&replay_path),
                     tracks: &tracks,
+                    analyses: &analyses,
                     content_root: &content_root,
                     game: game.as_deref(),
                     opening,
@@ -1385,6 +1400,7 @@ mod tests {
         _dir: tempfile::TempDir,
         replay: PathBuf,
         tracks: PathBuf,
+        analyses: PathBuf,
         root: PathBuf,
         scripts: PathBuf,
     }
@@ -1403,6 +1419,7 @@ mod tests {
             std::fs::create_dir_all(&root).unwrap();
             World {
                 tracks: dir.path().join("tracks"),
+                analyses: dir.path().join("no-analyses"),
                 scripts: dir.path().join("play"),
                 replay,
                 root,
@@ -1433,6 +1450,7 @@ mod tests {
                 &Prepare {
                     replay: &self.replay,
                     tracks: &self.tracks,
+                    analyses: &self.analyses,
                     content_root: &self.root,
                     game,
                     opening: Opening::default(),
@@ -1476,6 +1494,7 @@ mod tests {
             &Prepare {
                 replay: &world.replay,
                 tracks: &world.tracks,
+                analyses: Path::new("no-analyses"),
                 content_root: &world.root,
                 game: None,
                 script_dir: &world.scripts,
@@ -1506,6 +1525,7 @@ mod tests {
             &Prepare {
                 replay: &world.replay,
                 tracks: &world.tracks,
+                analyses: Path::new("no-analyses"),
                 content_root: &world.root,
                 game: Some(" SplinterFaction 0.1.89 "),
                 opening: Opening::default(),
@@ -1559,6 +1579,7 @@ mod tests {
             &Prepare {
                 replay: &world.replay,
                 tracks: &world.tracks,
+                analyses: Path::new("no-analyses"),
                 content_root: &world.root,
                 game: None,
                 opening: Opening::default(),
@@ -1597,6 +1618,41 @@ mod tests {
 
         let modified = std::fs::metadata(&stored).unwrap().modified().unwrap();
         assert!(modified > std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000));
+    }
+
+    /// Issue #3978: the timeline's marks are written for a replay that has
+    /// something to mark, and no file for one that has nothing.
+    #[test]
+    fn a_launch_writes_marks_only_for_a_replay_that_has_events() {
+        let mut world = World::new(REPLAY_SCRIPT);
+        world.record(RECORDER_VERSION);
+        let path = world.root.join("games").join(FOLDER).join(marks::PATH);
+        world.prepare(None).unwrap();
+        assert!(!path.exists());
+
+        let analysed = world.replay.with_file_name("analyses");
+        let log = [r#"{"kind":"unit_destroyed","frame":30}"#.to_string()];
+        let provenance = crate::demo::stats_store::tests::provenance(ID, "reproduced");
+        store::write(&analysed, &provenance, Some(&log)).unwrap();
+        world.analyses = analysed;
+        world.prepare(None).unwrap();
+
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            "return {\n  { frame = 30, lane = \"kills\" },\n}\n"
+        );
+    }
+
+    /// The widget asks for the marks at a path of its own.
+    #[test]
+    fn the_marks_sit_where_the_timeline_looks() {
+        let timeline = REWIND_PLAYER_FILES
+            .iter()
+            .find(|(rel, _)| *rel == "luaui/rewind_timeline/coilbox_timeline.lua")
+            .expect("the timeline is shipped")
+            .1;
+
+        assert!(timeline.contains(&format!("M.MARKS_PATH = \"{}\"", marks::PATH)));
     }
 
     #[test]
@@ -1710,6 +1766,7 @@ mod tests {
             &Prepare {
                 replay: &world.replay,
                 tracks: &world.tracks,
+                analyses: Path::new("no-analyses"),
                 content_root: &world.root,
                 game: None,
                 opening: Opening::default(),
@@ -1887,6 +1944,7 @@ end
                 &Prepare {
                     replay: &self.replay,
                     tracks: &self.tracks,
+                    analyses: Path::new("no-analyses"),
                     content_root: &self.content,
                     game: self.stand_in.as_deref(),
                     opening: Opening::default(),
@@ -2050,6 +2108,7 @@ end
             &Prepare {
                 replay: &replay,
                 tracks: &tracks,
+                analyses: Path::new("no-analyses"),
                 content_root: &content,
                 game: stand_in.as_deref(),
                 opening,

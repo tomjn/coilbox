@@ -404,7 +404,9 @@ function Timeline:refreshTime()
 end
 
 --- Puts the marks into the columns of the bar. Each column that has any keeps
--- its first, which is where the bar draws a mark and where a mark key goes.
+-- its first, which is where the bar draws a mark and where a mark key goes. A
+-- mark outside the track is held to its nearer end, as the replay page holds it:
+-- chat from before the match is a mark at the first frame.
 function Timeline:group()
 	local bar, marks, groups = self.rects.bar, self.marks, self.groups
 	local count = 0
@@ -412,8 +414,8 @@ function Timeline:group()
 	local columns = floor((bar.x2 - bar.x1) / self.column)
 	local held
 	for i = 1, #marks do
-		local frame = marks[i]
-		if frame >= self.first and frame <= self.last and columns > 0 then
+		local frame = min(self.last, max(self.first, marks[i]))
+		if columns > 0 then
 			local column = span <= 0 and 0 or min(columns - 1, floor((frame - self.first) / span * columns))
 			if column ~= held then
 				held = column

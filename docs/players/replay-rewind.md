@@ -98,10 +98,11 @@ The timeline sits at the bottom centre of the view. Drag any part of the panel t
 
 From the left, the controls are play the other way, play or pause, slower, the speed, faster, the time and the length of the match, and a `?` button that opens the key list. The bar above them has a knob that seeks while you drag it, and a press anywhere on the bar seeks there. Times count from the start of the match, as they do on the replay page.
 
+Marks above the bar show the same moments as the replay page's: chat, points drawn on the map, things that happened to players and, for a replay that has been analysed, kills. They come from the replay file and its analysis. In the engine they are one row of ticks, and `[` and `]` go between them. Coilbox writes them when it opens the playback, so a replay you analyse during one shows its kills the next time.
+
 The keys are the same as in the table above, with these differences.
 
 - Left and Right step the time, so they no longer move the camera during a playback. Up and Down still move the camera, and so do the arrows with Ctrl or Alt held.
-- `[` and `]` do nothing yet. Marks are not on the timeline in the engine, so there is no mark to go to.
 - A held key repeats a step and a change of speed. It does not repeat play, pause or reverse.
 
 To change a key, press `?` to open the key list, click the action's row and press the key you want. Escape leaves the key as it was. A key that another action had moves to the action you chose, and the other action loses it. "Reset keys" puts the table back. The timeline remembers its place and any keys you changed.
@@ -170,7 +171,6 @@ Not true to the recording:
 
 ## Current limits
 
-- `[` and `]` do nothing in the engine, as above. This is issue #3978.
 - Splinter Faction and Beyond All Reason are the games with a tailored setup. In another game nothing is switched off or hidden, and the match still plays.
 - Beyond All Reason's setup was checked on a match between two of its own AIs. A match against raptors or scavengers, a territory match and a match on a lava map have not been played back, and the panels that belong to those modes do not show.
 - Recording needs the replay's engine, game and map installed. Coilbox can offer another installed engine or game version, and keeps the result only when it matches the match exactly.

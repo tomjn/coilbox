@@ -262,13 +262,19 @@ The widget handler keeps what `widget:GetConfigData` gives, in the file it keeps
 
 #### Marks
 
-The replay page's marks are chat lines, players leaving and kills (`src/content/useReplayTimelineMarks.ts`). The chat and the leavers come out of the replay file and the kills out of the stored analysis, and neither is in a track. So the timeline reads marks from a file of the playback game, `coilbox_rewind/marks.lua`, when there is one:
+The replay page's marks are chat lines, points drawn on the map, what happened to players (resigning, leaving, pausing and so on) and kills (`src/content/useReplayTimelineMarks.ts`). None of that is in a track. So when coilbox writes the playback game for a replay, it also writes those events to `coilbox_rewind/marks.lua` (`crates/tauri-plugin-coilbox-content/src/demo/playback/marks.rs`), and the timeline reads the file when there is one:
 
 ```lua
-return { { frame = 1200 }, { frame = 4530 } }
+return {
+  { frame = 1200, lane = "chat", text = "Ann: hello" },
+  { frame = 4530, lane = "players" },
+  { frame = 5100, lane = "kills" },
+}
 ```
 
-A mark draws as a tick above the bar. Marks that fall in one column of the bar, which is 8 pixels wide in a view 1,080 high, are one mark, at the first of them, as on the replay page. Nothing writes that file yet (issue #3978), so `[` and `]` do nothing today.
+The chat and the players' events come out of the replay file. The kills come out of the stored analysis, one mark for each frame a unit was destroyed in, so a replay with no analysis has none. A replay with nothing to mark gets no file. The timeline reads `frame` alone. `lane` and `text` are there for a later change.
+
+A mark draws as a tick above the bar. A mark outside the track, such as chat from before the match, is held to its nearer end. Marks that fall in one column of the bar, which is 8 pixels wide in a view 1,080 high, are one mark, at the first of them, as on the replay page.
 
 #### The note
 
@@ -2174,7 +2180,7 @@ A scripted screenshot can hang this engine for good. `CBitmap::Save` logs while 
 
 The order a seek makes its units in and the arrival effect were looked at on 14 October 2026, in six runs with a window: one of the player as it was, four on Splinter Faction and one on Balanced Annihilation V15.9.8, each with a scratch gadget that pointed the camera, seeked, read the engine once a frame and took the engine's own screenshots part way through a seek. [Which units first](#which-units-first) and [The arrival effect](#the-arrival-effect) have the pictures and the figures. In the first two of those runs the camera moved by itself, because the pointer was at the edge of the window. A run that needs the camera to stay sets `WindowedEdgeMove = 0` in its settings file.
 
-The timeline has been looked at, once, by hand, on 13 October 2026: the same playback game opened in the engine with a window, in Splinter Faction 0.1.89 and in Metal Factions v2.58, with a scratch widget pressing the timeline's keys and taking the engine's own screenshots. The two pictures on this page are from those runs. The marks on the bar were not in them, since nothing writes a marks file yet. To do it again, set `COILBOX_PLAYBACK_KEEP_GAME` to a folder when running the timeline's test, which copies the playback game and its script there, and launch `spring` on the script.
+The timeline has been looked at, once, by hand, on 13 October 2026: the same playback game opened in the engine with a window, in Splinter Faction 0.1.89 and in Metal Factions v2.58, with a scratch widget pressing the timeline's keys and taking the engine's own screenshots. The two pictures on this page are from those runs. The marks on the bar were not in them, since nothing wrote a marks file then. To do it again, set `COILBOX_PLAYBACK_KEEP_GAME` to a folder when running the timeline's test, which copies the playback game and its script there, and launch `spring` on the script.
 
 ### The fixture
 
