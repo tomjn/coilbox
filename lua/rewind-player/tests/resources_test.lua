@@ -599,6 +599,47 @@ do
 	t.same("nothing more is said", said(world, "secret") + said(world, "supplyMax"), 2)
 end
 
+-- A seek back before the match first set a parameter takes it away again, so a
+-- panel reads the same however the viewer got there (issue #5778). Splinter
+-- Faction's supply is first set when a team gets a unit.
+
+do
+	local spec = rising()
+	spec.teamParams = { "supplyUsed" }
+	spec.gameParams = { "wave" }
+	local function from300(frame)
+		if frame >= 300 then
+			return frame
+		end
+	end
+	spec.values[#spec.values + 1] = { team = 0, code = PARAMETER, at = from300 }
+	spec.values[#spec.values + 1] = { team = NO_TEAM, code = PARAMETER, at = from300 }
+	local world, player, run = setup(spec, {
+		adapter = { name = "Test game", teamParams = { "supplyUsed" }, gameParams = { "wave" } },
+	})
+	local Spring = world.Spring
+	local function seek(frame)
+		player:message("coilbox_rewind:seek " .. frame)
+		run(1)
+	end
+	player:message("coilbox_rewind:pause")
+	seek(250)
+	t.same("before its first key a parameter is not set on a first visit", Spring.GetTeamRulesParam(0, "supplyUsed"), nil)
+	seek(700)
+	t.same("it is the track's later on", Spring.GetTeamRulesParam(0, "supplyUsed"), 700)
+	-- The game's own gadget still counts the playback's units.
+	world.economy = function()
+		Spring.SetTeamRulesParam(0, "supplyUsed", 999)
+		Spring.SetGameRulesParam("wave", 999)
+	end
+	seek(250)
+	t.same("and not set again after a seek back", Spring.GetTeamRulesParam(0, "supplyUsed"), nil)
+	t.same("as is a rules parameter of the game", Spring.GetGameRulesParam("wave"), nil)
+	seek(310)
+	t.same("a seek forward sets it once more", Spring.GetTeamRulesParam(0, "supplyUsed"), 310)
+	t.same("and the game's", Spring.GetGameRulesParam("wave"), 310)
+end
+
 -- A game reads some rules parameters once, as it loads, before the first frame.
 -- Splinter Faction's weather widget takes its seed that way (issue #4013), so
 -- the parameters the adapter names are the track's as soon as the player is

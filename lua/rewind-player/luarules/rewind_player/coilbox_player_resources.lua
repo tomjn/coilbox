@@ -43,7 +43,8 @@
 --
 -- A game's own numbers are rules parameters. The track has the ones the game's
 -- adapter named when the match was recorded, and the stage sets those the
--- adapter still names.
+-- adapter still names. Before the frame the match first set one, the stage takes
+-- away what it set later (issue #5778).
 
 local M = {}
 
@@ -164,6 +165,10 @@ function M.new(context, reader)
 		post = context.post,
 		gameValue = {},
 		teamValue = {},
+		-- Which of those the stage has set, and so takes away again at a time
+		-- before the match first set it.
+		teamWasSet = {},
+		gameWasSet = {},
 	}, Resources)
 
 	-- For each team and each of its two resources, in one list: the tracks of
@@ -297,30 +302,39 @@ local function feed(self, w, t)
 end
 
 --- Sets the rules parameters the adapter names to the track's at `t`. A rules
--- parameter with no value at `t` had not been set yet, and the game keeps its
--- own.
+-- parameter with no value at `t` had not been set yet in the match. One the
+-- stage has set at some other time is taken away, along with anything the
+-- game's own gadgets made of the playback since. One it never set is the
+-- game's own.
 local function setParams(self, w, t)
 	local Spring, teams = self.Spring, self.teams
 	local teamNames = self.teamNames
 	local count = #teamNames
 	if count > 0 then
-		local setTeamRulesParam, teamValue = Spring.SetTeamRulesParam, self.teamValue
+		local setTeamRulesParam, teamValue, wasSet = Spring.SetTeamRulesParam, self.teamValue, self.teamWasSet
 		for i = 1, #teams do
 			for j = 1, count do
-				local v = teamValue[(i - 1) * count + j]
+				local k = (i - 1) * count + j
+				local v = teamValue[k]
 				local now = v and w:sampleValue(v, t)
 				if now then
+					wasSet[k] = true
 					setTeamRulesParam(teams[i], teamNames[j], now)
+				elseif wasSet[k] then
+					setTeamRulesParam(teams[i], teamNames[j], nil)
 				end
 			end
 		end
 	end
-	local gameNames = self.gameNames
+	local gameNames, wasSet = self.gameNames, self.gameWasSet
 	for j = 1, #gameNames do
 		local v = self.gameValue[j]
 		local now = v and w:sampleValue(v, t)
 		if now then
+			wasSet[j] = true
 			Spring.SetGameRulesParam(gameNames[j], now)
+		elseif wasSet[j] then
+			Spring.SetGameRulesParam(gameNames[j], nil)
 		end
 	end
 end

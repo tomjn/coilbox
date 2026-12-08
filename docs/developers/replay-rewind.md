@@ -206,7 +206,7 @@ The two lists are read twice.
 1. When a replay is recorded, coilbox passes the names to the recorder, which writes each parameter whenever its value changes. Only a number is recorded. A parameter that holds text or a boolean is left out.
 2. When the recording is played, the player sets each named parameter to the match's value once as it starts, before the first frame and before your widgets load, and then on every frame, and again when the frame is over, which is after your gadgets have run. An engine with no `GameFramePost` call-in has no second moment, and there a gadget of yours that writes the parameter later in the frame wins.
 
-A parameter the match had not set yet at the frame showing is left alone. The player does not change who can read a parameter, so one your gadget made public stays public.
+A parameter the match had not set yet at the frame showing is not set. If the viewer seeks back to such a frame, the player takes the parameter away again, so your widgets read `nil` there as they did in the match. A parameter the player has never set is left alone. The player does not change who can read a parameter, so one your gadget made public stays public, unless it was taken away and set again, which makes it private. A spectator with the full view still reads it.
 
 Name a parameter when a gadget that stays loaded would otherwise write the playback's own figure into it. Splinter Faction's supply gadget counts the units in the world, and in a playback those are the units the player has placed. Its adapter names `supplyUsed`, `supplyMax` and `researchPoints`, and keeps both gadgets, because the game's build menu asks them what a team may build.
 
