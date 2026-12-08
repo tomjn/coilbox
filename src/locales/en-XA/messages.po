@@ -32322,6 +32322,10 @@ msgstr ""
 msgid "Pick a unit to see its fields."
 msgstr ""
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Pick a unit with the arrow keys"
+msgstr ""
+
 #: src/scenario/pages/components/modes.tsx
 msgid "Pick a unit, then click the map to place one."
 msgstr ""

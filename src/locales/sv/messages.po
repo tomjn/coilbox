@@ -39478,6 +39478,10 @@ msgstr "Välj en enhet från {game} att ställa bredvid din."
 msgid "Pick a unit to see its fields."
 msgstr "Välj en enhet för att se dess fält."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Pick a unit with the arrow keys"
+msgstr ""
+
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Pick a unit, then click the map to place one."

@@ -39478,6 +39478,10 @@ msgstr "Επιλέξτε μια μονάδα του {game} για να σταθ�
 msgid "Pick a unit to see its fields."
 msgstr "Επιλέξτε μια μονάδα για να δείτε τα πεδία της."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Pick a unit with the arrow keys"
+msgstr ""
+
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Pick a unit, then click the map to place one."

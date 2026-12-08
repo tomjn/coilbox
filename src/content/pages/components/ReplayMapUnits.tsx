@@ -93,7 +93,7 @@ export const staleWords = () =>
 
 const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 
-/** The keys that move between units while the picture has focus (#3966). */
+/** The keys that move between units from the picture's Tab stop (#3966). */
 const ARROWS: Record<string, Direction | undefined> = {
   ArrowLeft: "left",
   ArrowRight: "right",
@@ -651,9 +651,8 @@ function UnitsView({
   zoomRef.current = zoom.view;
   const [status, setStatus] = useState<MapViewStatus>({ kind: "ready" });
   const [pointed, setPointed] = useState<PickedUnit | null>(null);
-  // The unit the arrow keys are on, while the picture has focus.
+  // The unit the arrow keys are on, while the picture's Tab stop has focus.
   const [keyed, setKeyed] = useState<PickedUnit | null>(null);
-  const mapRef = useRef<HTMLDivElement | null>(null);
   const life = useUnitLife(handle, chosen);
   // Read by the loop when it is made, and handed to it again as they change.
   const styles = useUnitMapStyles(info, replayPath, header.teams);
@@ -946,7 +945,6 @@ function UnitsView({
       map={
         // biome-ignore lint/a11y/useSemanticElements: a box that holds the map, which a fieldset would restyle.
         <div
-          ref={mapRef}
           role="group"
           aria-label={tr`Recorded match`}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: where keyboard focus lands to use the timeline's keys on the map.
@@ -1028,20 +1026,36 @@ function UnitsView({
                 worldHeight={mapZ}
               />
             </div>
-            {/* biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an application, so a screen reader hands the canvas its arrow keys. */}
             <canvas
               ref={canvasRef}
               data-layer="recorded-units"
-              role="application"
+              role="img"
               aria-label={tr`Units on ${mapName} at the chosen time`}
-              tabIndex={0}
-              className="absolute inset-0 size-full rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-              // A press leaves focus on the whole map, where Left and Right
-              // step the time.
-              onMouseDown={(event) => {
-                event.preventDefault();
-                mapRef.current?.focus({ preventScroll: true });
+              className="absolute inset-0 size-full"
+              onPointerMove={(event) => {
+                setKeyed(null);
+                const found = unitAt(event);
+                setPointed((was) =>
+                  was?.serial === found?.serial ? was : (found ?? null),
+                );
               }}
+              onPointerLeave={() => setPointed(null)}
+              onClick={(event) => {
+                setKeyed(null);
+                const found = unitAt(event);
+                setChosen(found ? { ...found, frame: clock.frame } : null);
+              }}
+            />
+            {/* The picture's Tab stop (#3966). The pointer goes through it, so
+                a click still focuses the whole map, where Left and Right step
+                the time. An application, so a screen reader hands it the arrow
+                keys. */}
+            <div
+              role="application"
+              aria-label={tr`Pick a unit with the arrow keys`}
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: where keyboard focus lands to move between units.
+              tabIndex={0}
+              className="pointer-events-none absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               onKeyDown={(event) => {
                 // With a modifier held the key belongs to the timeline or the
                 // browser.
@@ -1066,19 +1080,6 @@ function UnitsView({
                 }
               }}
               onBlur={() => setKeyed(null)}
-              onPointerMove={(event) => {
-                setKeyed(null);
-                const found = unitAt(event);
-                setPointed((was) =>
-                  was?.serial === found?.serial ? was : (found ?? null),
-                );
-              }}
-              onPointerLeave={() => setPointed(null)}
-              onClick={(event) => {
-                setKeyed(null);
-                const found = unitAt(event);
-                setChosen(found ? { ...found, frame: clock.frame } : null);
-              }}
             />
             {/* Above the ringed unit, placed after each picture so it follows
                 the unit as it moves. Hidden until it has been placed. */}

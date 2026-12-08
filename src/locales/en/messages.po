@@ -32323,6 +32323,10 @@ msgstr "Pick a unit of {game} to stand beside yours."
 msgid "Pick a unit to see its fields."
 msgstr "Pick a unit to see its fields."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Pick a unit with the arrow keys"
+msgstr "Pick a unit with the arrow keys"
+
 #: src/scenario/pages/components/modes.tsx
 msgid "Pick a unit, then click the map to place one."
 msgstr "Pick a unit, then click the map to place one."

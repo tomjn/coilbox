@@ -39462,6 +39462,10 @@ msgstr "Виберіть юніт гри {game}, щоб поставити по�
 msgid "Pick a unit to see its fields."
 msgstr "Виберіть юніт, щоб побачити його поля."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Pick a unit with the arrow keys"
+msgstr ""
+
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Pick a unit, then click the map to place one."

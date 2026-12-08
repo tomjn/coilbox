@@ -767,7 +767,7 @@ describe("a current track", () => {
   describe("from the keyboard (#3966)", () => {
     const picture = () =>
       screen.getByRole("application", {
-        name: "Units on Test Map at the chosen time",
+        name: "Pick a unit with the arrow keys",
       });
     const named = () => screen.getByTestId("recorded-unit-name").textContent;
     const card = () => screen.queryByRole("region", { name: "Selected unit" });
@@ -865,12 +865,11 @@ describe("a current track", () => {
       expect(left + (3000 / 8192) * across).toBeCloseTo(0.5);
     });
 
-    it("leaves focus on the whole map after a click, where the arrows step the time", async () => {
+    it("is not what a click lands on, so a click focuses the whole map as before", async () => {
       await show();
-      fireEvent.mouseDown(canvas());
-      expect(document.activeElement).toBe(
-        screen.getByRole("group", { name: "Recorded match" }),
-      );
+      expect(picture().className).toContain("pointer-events-none");
+      expect(picture().contains(canvas())).toBe(false);
+      expect(canvas().hasAttribute("tabindex")).toBe(false);
     });
   });
 
