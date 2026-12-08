@@ -22,6 +22,17 @@
 --   * After a seek it loads the widget again. The player counts the frames
 --     reached by a seek or a step in `coilbox_rewind_seeks`.
 --
+-- A widget that only ever adds to what it has seen, such as a graph over the
+-- whole match, is named in `sampledWidgets` instead (issue #5784). Loading it
+-- again would close its window and lose the viewer's choices, so it is loaded
+-- once and kept. The adapter gives the name of its function that takes one
+-- sample, the name of its count of samples and the frames from one sample to
+-- the next. This file calls that function for the frames of the match, with
+-- `Spring.GetGameSeconds` and `Spring.GetTeamResources` giving the match's, and
+-- moves the count to the sample of the time showing. The widget's GameFrame is
+-- called for that last one, so it draws it. The track has no unit's own make
+-- and use, so its `Spring.GetTeamUnits` gives no units.
+--
 -- With no widget named the file asks not to be loaded.
 --
 -- Change this in the coilbox repository under lua/rewind-player/.
@@ -47,8 +58,9 @@ local FRAME = "coilbox_rewind_frame"
 local FIRST_FRAME = "coilbox_rewind_first_frame"
 local WIDGETS = "luaui/widgets/"
 
---- The adapter's `historyWidgets`, frames by lowercase path inside
--- luaui/widgets/, or nil when there are none.
+--- The adapter's `historyWidgets` and `sampledWidgets`, by lowercase path
+-- inside luaui/widgets/: a number of frames for the first and a table for the
+-- second. Nil when there are none.
 local function readNames()
 	if not VFS.FileExists(ADAPTER_PATH, VFS.ZIP) then
 		return nil
@@ -62,12 +74,16 @@ local function readNames()
 		Spring.Echo(PREFIX .. "the game's adapter could not be read, so no widget is shown the frames before a seek: " .. tostring(adapter))
 		return nil
 	end
-	if type(adapter) ~= "table" or type(adapter.historyWidgets) ~= "table" then
+	if type(adapter) ~= "table" then
 		return nil
 	end
 	local named = {}
-	for name, frames in pairs(adapter.historyWidgets) do
-		named[name:lower()] = frames
+	for _, key in ipairs({ "historyWidgets", "sampledWidgets" }) do
+		if type(adapter[key]) == "table" then
+			for name, entry in pairs(adapter[key]) do
+				named[name:lower()] = entry
+			end
+		end
 	end
 	return next(named) and named
 end
@@ -78,8 +94,9 @@ if not named then
 end
 
 --- The track's team rules parameters at a frame, as a function of a team, a
--- name and a frame, and the set of names it has. Nil when the track cannot be
--- read, which is said once.
+-- name and a frame, the set of names it has, a function giving what
+-- `Spring.GetTeamResources` gave at a frame, and one giving the number of the
+-- window a frame is in. Nil when the track cannot be read, which is said once.
 local function openTrack()
 	local readers, Track = pcall(VFS.Include, "luarules/rewind_player/coilbox_track.lua", nil, VFS.ZIP)
 	local fetchers, Fetch = pcall(VFS.Include, "luarules/rewind_player/coilbox_track_fetch.lua", nil, VFS.ZIP)
@@ -124,10 +141,26 @@ local function openTrack()
 			return window:sampleValue(v, frame)
 		end
 	end
-	return valueAt, codes
+	local CODE = Track.VALUE
+	local order = { CODE.HELD, CODE.STORAGE, CODE.PULL, CODE.INCOME, CODE.EXPENSE, CODE.SHARE, CODE.SENT, CODE.RECEIVED, CODE.EXCESS }
+	local function resourcesAt(team, resource, frame)
+		local window = windowAt(frame)
+		-- The engine reads the first letter of a resource's name.
+		local base = tostring(resource):sub(1, 1) == "e" and CODE.ENERGY or 0
+		local out = {}
+		for i = 1, #order do
+			local v = window and window:valueOf(team, base + order[i])
+			out[i] = v and window:sampleValue(v, frame) or 0
+		end
+		return unpack(out, 1, #order)
+	end
+	local function windowOf(frame)
+		return track:windowOf(frame)
+	end
+	return valueAt, codes, resourcesAt, windowOf
 end
 
-local valueAt, codes, opened
+local valueAt, codes, resourcesAt, windowOf, opened
 
 --- The file a widget was loaded from, inside luaui/widgets/ and in lowercase.
 local function fileOf(info)
@@ -213,6 +246,156 @@ local function restart(old, known, frames)
 	Spring.GetGameFrame, Spring.GetTeamRulesParam = engineFrame, teamParam
 end
 
+--- The function `name` that `from` calls, directly or through the functions it
+-- holds: a handler may have wrapped a widget's call-in.
+local function heldFunction(from, name, seen)
+	seen[from] = true
+	local i = 1
+	while true do
+		local held, value = debug.getupvalue(from, i)
+		if not held then
+			return nil
+		end
+		if type(value) == "function" then
+			if held == name then
+				return value
+			end
+			local found = not seen[value] and heldFunction(value, name, seen)
+			if found then
+				return found
+			end
+		end
+		i = i + 1
+	end
+end
+
+--- Where `fn` keeps its local `name`, as two functions that read and write it.
+local function heldNumber(fn, name)
+	local i = 1
+	while true do
+		local held = debug.getupvalue(fn, i)
+		if not held then
+			return nil
+		end
+		if held == name then
+			return function()
+				local _, value = debug.getupvalue(fn, i)
+				return value
+			end, function(value)
+				debug.setupvalue(fn, i, value)
+			end
+		end
+		i = i + 1
+	end
+end
+
+--- Loads a sampled widget's file again, so that it keeps this file's calls, and
+-- takes its GameFrame so the engine's frames sample nothing.
+local function adopt(old, known, entry)
+	local engineSeconds, teamResources, teamUnits = Spring.GetGameSeconds, Spring.GetTeamResources, Spring.GetTeamUnits
+	-- `base` is past every frame, so the first call starts the samples.
+	local state = { every = entry.every, at = 0, base = math.huge }
+	Spring.GetGameSeconds = function(...)
+		if not off then
+			return state.at / Game.gameSpeed
+		end
+		return engineSeconds(...)
+	end
+	Spring.GetTeamResources = function(team, resource, ...)
+		if not off then
+			return resourcesAt(team, resource, state.at)
+		end
+		return teamResources(team, resource, ...)
+	end
+	Spring.GetTeamUnits = function(...)
+		if not off then
+			return {}
+		end
+		return teamUnits(...)
+	end
+	widgetHandler:RemoveWidget(old)
+	local widget = widgetHandler:LoadWidget(known.filename, known.fromZip)
+	widgetHandler:InsertWidget(widget)
+	Spring.GetGameSeconds, Spring.GetTeamResources, Spring.GetTeamUnits = engineSeconds, teamResources, teamUnits
+	if not widget then
+		return
+	end
+	followed[widget] = state
+	local gameFrame = widget.GameFrame
+	local sample = gameFrame and heldFunction(gameFrame, entry.sample, {})
+	if sample then
+		state.count, state.setCount = heldNumber(sample, entry.count)
+	end
+	if not state.count then
+		Spring.Echo(PREFIX .. "a widget has no " .. entry.sample .. " with a " .. entry.count .. ", so it charts the engine's frames: " .. known.filename)
+		return
+	end
+	state.sample, state.gameFrame = sample, gameFrame
+	widget.GameFrame = function() end
+end
+
+--- Brings a sampled widget's samples to the time showing. Its samples are of
+-- the frames that divide by `every`, from `base` on, and `have` of them are
+-- taken. Going back only lowers the count. Going on takes the missing ones, one
+-- window of the track a call so that a long seek does not stop the game. Gives
+-- true when there are more to take.
+local function catchUp(widget, state, now)
+	if not state.sample then
+		return false
+	end
+	local every = state.every
+	local origin = math.ceil(math.ceil(Spring.GetGameRulesParam(FIRST_FRAME)) / every) * every
+	local last = math.floor(now / every) * every
+	local team = Spring.GetMyTeamID()
+	-- Another team's economy, or a time before the oldest sample the widget kept.
+	if team ~= state.team or last < state.base then
+		state.team, state.base, state.have, state.shown = team, origin, 0, nil
+		state.setCount(0)
+	end
+	if last < state.base then
+		return false
+	end
+	local function wanted()
+		return (last - state.base) / every + 1
+	end
+	if wanted() == state.shown then
+		return false
+	end
+	--- Takes the sample after the `n` before it, and follows the widget when it
+	-- drops its oldest ones, which takes the samples past the count with them.
+	local function take(n, call, ...)
+		state.setCount(n)
+		state.at = state.base + n * every
+		local ok, why = pcall(call, ...)
+		if not ok then
+			Spring.Echo(PREFIX .. "a widget's sample failed on a frame of the match: " .. tostring(why))
+			state.sample = nil
+			return false
+		end
+		local count = state.count()
+		if count == n + 1 then
+			state.have = math.max(state.have, count)
+		else
+			state.base = state.base + (n + 1 - count) * every
+			state.have = count
+		end
+		return true
+	end
+	local window = windowOf(state.base + state.have * every)
+	while state.have < wanted() - 1 do
+		if windowOf(state.base + state.have * every) ~= window then
+			return true
+		end
+		if not take(state.have, state.sample) then
+			return false
+		end
+	end
+	if take(wanted() - 1, state.gameFrame, widget, last) then
+		state.shown = wanted()
+	end
+	return false
+end
+
 --- Whether a value the widget reads differs at `now` from at the frame it is
 -- shown, at that time or at the far end of its look back.
 local function changed(state, now)
@@ -228,13 +411,13 @@ local function changed(state, now)
 	return false
 end
 
---- Brings each named widget that is running to the time showing, loading it
--- again after a jump. One the viewer has switched off is not running, so it
--- stays off.
+--- Brings each named widget that is running to the time showing, loading one
+-- with a history again after a jump. One the viewer has switched off is not
+-- running, so it stays off. Gives true when a sampled one has more to take.
 local function follow(jumped)
 	if not opened then
 		opened = true
-		valueAt, codes = openTrack()
+		valueAt, codes, resourcesAt, windowOf = openTrack()
 	end
 	local running = {}
 	for _, other in ipairs(widgetHandler.widgets) do
@@ -243,24 +426,38 @@ local function follow(jumped)
 		end
 	end
 	local now = math.floor(Spring.GetGameRulesParam(FRAME))
+	local behind = false
 	for _, other in ipairs(running) do
 		local state = followed[other]
-		local again = jumped or not state
-		if not again and valueAt and now ~= state.at then
-			if now > state.at and now - state.at <= state.frames then
-				show(other, state, now, 0)
-			else
-				again = now > state.at or changed(state, now)
+		local entry = named[fileOf(other.whInfo)]
+		if type(entry) == "table" then
+			local known = not state and valueAt and widgetHandler.knownWidgets[other.whInfo.name]
+			if known then
+				adopt(other, known, entry)
+			elseif state then
+				behind = catchUp(other, state, now) or behind
+			end
+			-- The one just loaded is caught up on the next call.
+			behind = behind or known and true or false
+		else
+			local again = jumped or not state
+			if not again and valueAt and now ~= state.at then
+				if now > state.at and now - state.at <= state.frames then
+					show(other, state, now, 0)
+				else
+					again = now > state.at or changed(state, now)
+				end
+			end
+			local known = again and widgetHandler.knownWidgets[other.whInfo.name]
+			if known then
+				restart(other, known, entry)
 			end
 		end
-		local known = again and widgetHandler.knownWidgets[other.whInfo.name]
-		if known then
-			restart(other, known, named[fileOf(other.whInfo)])
-		end
 	end
+	return behind
 end
 
-local seen, shown
+local seen, shown, viewed, behind
 
 function widget:Update()
 	local seeks = Spring.GetGameRulesParam(SEEKS)
@@ -271,13 +468,19 @@ function widget:Update()
 	end
 	local frame = math.floor(Spring.GetGameRulesParam(FRAME))
 	local jumped = seeks ~= seen
-	if jumped or frame ~= shown then
-		seen, shown = seeks, frame
-		follow(jumped)
+	local team = Spring.GetMyTeamID()
+	if jumped or frame ~= shown or team ~= viewed or behind then
+		seen, shown, viewed = seeks, frame, team
+		behind = follow(jumped)
 	end
 end
 
 --- The widgets loaded here read the engine again.
 function widget:Shutdown()
 	off = true
+	for other, state in pairs(followed) do
+		if state.gameFrame then
+			other.GameFrame = state.gameFrame
+		end
+	end
 end

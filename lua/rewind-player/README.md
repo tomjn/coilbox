@@ -109,12 +109,35 @@ An adapter names such a widget in `historyWidgets`, with how many frames back it
 | seeks or steps, and as it opens | loaded again as above, once the frame's values are written |
 | pauses | nothing new |
 
-- Only those two calls answer from the track. A widget that reads anything else over time, such as `Spring.GetTeamResources`, gets the present value.
+- Only those two calls answer from the track for a widget in `historyWidgets`. A widget that reads anything else over time, such as `Spring.GetTeamResources`, gets the present value.
 - A widget has to keep the two calls in locals as its file runs, as Splinter Faction's bar does. One that reads them through `Spring` each time gets the engine's answers after it has loaded.
 - The widget keeps its settings, since the handler holds those. A widget the viewer has switched off stays off.
 - Playing backward and dragging the timeline's knob can load the widget many times a second.
 - Playing backward, a spend the match made flashes when the widget is loaded within the 1.5 seconds after it.
 - A widget cannot be in both `historyWidgets` and `matchTimeWidgets`.
+
+### Widgets that keep every sample
+
+Splinter Faction's economy graph takes a sample every 30 frames from `GameFrame`, stamps it with `Spring.GetGameSeconds` and keeps all of them, so in a playback it charted how long the viewer had watched (issue #5784). Loading it again after a seek would close its window and put its selectors back, so the same history widget handles it another way. An adapter names it in `sampledWidgets`:
+
+```lua
+sampledWidgets = {
+	["gui_bastion_econgraph.lua"] = { every = 30, sample = "TakeSample", count = "sampleN" },
+},
+```
+
+`sample` is the widget's local function that takes one sample, `count` its local count of them, and `every` the frames from one to the next. The history widget loads the file again once, takes its `GameFrame` from the engine, and reaches both locals with `debug.getupvalue`. It calls the function for each `every`th frame of the match up to the time showing, with:
+
+| Call | Gives |
+| --- | --- |
+| `Spring.GetGameSeconds` | the match's time of the sample |
+| `Spring.GetTeamResources` | the track's nine numbers for the team at that frame |
+| `Spring.GetTeamUnits` | no units |
+
+- Going back lowers the count. Going on takes only the samples it does not have yet, one window of the track a draw frame, so after a long seek the graph fills in over several draw frames.
+- Watching another team starts the samples again for that team.
+- The track has no unit's own make and use, so the graph has each team's totals and not which units they came from. Splinter Faction's graph draws all of it as "Unattributed".
+- A widget without those two locals charts as it did, and the log says so.
 
 ### Published state
 
@@ -1489,6 +1512,7 @@ Every key is optional except `shortname` in an adapter that coilbox ships. A key
 | `matchTimeWidgets` | list of file names | widgets told the match's time when they ask the engine for the game's frame or seconds, as paths inside `luaui/widgets/`. See [The match's time](#the-matchs-time) |
 | `playerWidgets` | table of file name to team rules parameter name | widgets a game keeps for players, told their viewer is one while the track holds the parameter. See [Widgets for players](#widgets-for-players) |
 | `historyWidgets` | table of file name to a number of frames | widgets that work something out from what they have seen, loaded again after a seek and shown that many frames, as paths inside `luaui/widgets/`. See [Widgets that keep a history](#widgets-that-keep-a-history) |
+| `sampledWidgets` | table of file name to `every`, `sample` and `count` | widgets that keep every sample they take, shown the match's samples, as paths inside `luaui/widgets/`. See [Widgets that keep every sample](#widgets-that-keep-every-sample) |
 | `unitPool` | true or false | whether a seek parks the units it removes and uses them again, off without it. See [The unit pool](#the-unit-pool) |
 | `hooks` | table of functions | see [Hooks](#hooks) |
 
