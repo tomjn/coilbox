@@ -19945,6 +19945,10 @@ msgstr "Altitude de croisière, en elmos"
 msgid "Crush resistance"
 msgstr "Résistance à l’écrasement"
 
+#: src/skins/readSkin.ts
+msgid "css is {shown}, which is not a .css file."
+msgstr ""
+
 #: src/content/pages/components/CommandRateExportButton.tsx
 #: src/content/pages/components/MatchStatsExportButton.tsx
 #, fuzzy

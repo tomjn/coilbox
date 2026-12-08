@@ -19949,6 +19949,10 @@ msgstr "Kruishoogte, elmo"
 msgid "Crush resistance"
 msgstr "Weerstand tegen pletten"
 
+#: src/skins/readSkin.ts
+msgid "css is {shown}, which is not a .css file."
+msgstr ""
+
 #: src/content/pages/components/CommandRateExportButton.tsx
 #: src/content/pages/components/MatchStatsExportButton.tsx
 #, fuzzy

@@ -16344,6 +16344,10 @@ msgstr ""
 msgid "Crush resistance"
 msgstr ""
 
+#: src/skins/readSkin.ts
+msgid "css is {shown}, which is not a .css file."
+msgstr ""
+
 #: src/content/pages/components/CommandRateExportButton.tsx
 #: src/content/pages/components/MatchStatsExportButton.tsx
 msgid "CSV"
