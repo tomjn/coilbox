@@ -25270,6 +25270,10 @@ msgstr "Del juego"
 msgid "From the hub"
 msgstr "Del hub"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "From the keyboard, press Tab until the picture has a ring round it. An arrow key then names the nearest unit that way, starting from the middle of what is showing. Enter keeps it, as a click does, and Escape lets it go. Here Left and Right move between units, and with Shift they still move the time."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "From the model's centre."

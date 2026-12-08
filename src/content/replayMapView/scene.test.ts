@@ -3,7 +3,15 @@
  * fixture the Rust reader wrote.
  */
 import { describe, expect, it } from "vitest";
-import { collectScene, createMapScene, isRadarOnly, unitAt } from "./scene";
+import { STATUS_FLAG } from "../replayTrack/trackWindow";
+import {
+  collectScene,
+  createMapScene,
+  isRadarOnly,
+  type MapScene,
+  unitAt,
+  unitToward,
+} from "./scene";
 import { fixtureAlive, fixtureHeader, testTrack } from "./testTrack";
 
 async function sceneAt(frame: number) {
@@ -299,5 +307,59 @@ describe("the explosions in a scene", () => {
         `backwards to ${frame}`,
       ).toEqual(seeked);
     }
+  });
+});
+
+describe("unitToward (#3966)", () => {
+  /** A scene of units at these places, each with its index as its serial. */
+  function sceneOf(...places: [number, number][]): MapScene {
+    const scene = createMapScene();
+    scene.frame = 0;
+    scene.units = places.length;
+    places.forEach(([x, z], i) => {
+      scene.unitX[i] = x;
+      scene.unitZ[i] = z;
+      scene.unitSerial[i] = i;
+    });
+    return scene;
+  }
+
+  it("takes the nearest unit that way, and up is towards smaller z", () => {
+    const scene = sceneOf([300, 0], [100, 0], [-50, 0], [0, -80], [0, 90]);
+    expect(unitToward(scene, 0, 0, null, "right")).toBe(1);
+    expect(unitToward(scene, 0, 0, null, "left")).toBe(2);
+    expect(unitToward(scene, 0, 0, null, "up")).toBe(3);
+    expect(unitToward(scene, 0, 0, null, "down")).toBe(4);
+  });
+
+  it("leaves a nearer unit more than 45 degrees off to another arrow", () => {
+    const scene = sceneOf([10, 40], [200, 30]);
+    expect(unitToward(scene, 0, 0, null, "right")).toBe(1);
+    expect(unitToward(scene, 0, 0, null, "down")).toBe(0);
+  });
+
+  it("answers -1 with nothing that way", () => {
+    expect(unitToward(sceneOf([100, 0]), 0, 0, null, "left")).toBe(-1);
+  });
+
+  it("does not stay on the unit it starts from", () => {
+    const scene = sceneOf([0, 0], [100, 0]);
+    expect(unitToward(scene, 0, 0, 0, "right")).toBe(1);
+    expect(unitToward(scene, 0, 0, 0, "left")).toBe(-1);
+  });
+
+  it("steps through units standing on one spot, then moves on", () => {
+    const scene = sceneOf([0, 0], [0, 0], [0, 0], [100, 0]);
+    expect(unitToward(scene, 0, 0, 0, "right")).toBe(1);
+    expect(unitToward(scene, 0, 0, 1, "right")).toBe(2);
+    expect(unitToward(scene, 0, 0, 2, "right")).toBe(3);
+    expect(unitToward(scene, 0, 0, 2, "left")).toBe(1);
+  });
+
+  it("skips a carried unit and a radar dot, as the pointer does", () => {
+    const scene = sceneOf([50, 0], [60, 0], [100, 0]);
+    scene.unitFlags[0] = STATUS_FLAG.carried;
+    scene.unitRadar[1] = 1;
+    expect(unitToward(scene, 0, 0, null, "right")).toBe(2);
   });
 });

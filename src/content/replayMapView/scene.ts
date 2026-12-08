@@ -456,3 +456,61 @@ export function unitAt(
   }
   return found;
 }
+
+export type Direction = "left" | "right" | "up" | "down";
+
+/** Each direction as a step along x and z. */
+const WAYS: Record<Direction, readonly [number, number]> = {
+  left: [-1, 0],
+  right: [1, 0],
+  up: [0, -1],
+  down: [0, 1],
+};
+
+/**
+ * The unit an arrow key moves to from the elmo point `x`, `z`, as an index into
+ * the scene, or -1 (#3966). `from` is the serial of the unit standing there, or
+ * null for a bare point.
+ *
+ * It is the nearest unit within 45 degrees of the direction. The four arrows'
+ * quarters cover the whole map between them. Units on the very point the move
+ * starts from are taken in serial order, right and down going up the serials,
+ * so a stack of them can be stepped through.
+ */
+export function unitToward(
+  scene: MapScene,
+  x: number,
+  z: number,
+  from: number | null,
+  direction: Direction,
+): number {
+  const [wayX, wayZ] = WAYS[direction];
+  const sense = wayX + wayZ;
+  let found = -1;
+  let nearest = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < scene.units; i++) {
+    // What the pointer cannot find, the keys do not either.
+    if ((scene.unitFlags[i] & STATUS_FLAG.carried) !== 0) continue;
+    if (isRadarOnly(scene, i)) continue;
+    const serial = scene.unitSerial[i];
+    if (serial === from) continue;
+    const dx = scene.unitX[i] - x;
+    const dz = scene.unitZ[i] - z;
+    const ahead = dx * wayX + dz * wayZ;
+    const aside = Math.abs(dz * wayX - dx * wayZ);
+    if (ahead === 0 && aside === 0) {
+      if (from === null || (serial - from) * sense < 0) continue;
+    } else if (ahead <= 0 || aside > ahead) {
+      continue;
+    }
+    const distance = dx * dx + dz * dz;
+    if (
+      distance < nearest ||
+      (distance === nearest && (serial - scene.unitSerial[found]) * sense < 0)
+    ) {
+      nearest = distance;
+      found = i;
+    }
+  }
+  return found;
+}
