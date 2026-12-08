@@ -6,9 +6,9 @@
  * the range over.
  */
 
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, render, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { MemoryRouter } from "react-router";
+import { createMemoryRouter, MemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   durationRange,
@@ -119,6 +119,101 @@ describe("a recording that loads after the page opens", () => {
     act(() => stop());
     expect(result.current.range.source).toBe("duration");
     expect(result.current.clock.frame).toBe(500);
+  });
+});
+
+type Held = { current: ReturnType<typeof useMatchClock> | null };
+
+/** Hands the clock inside a routed page back to the test. */
+function Probe({ held }: { held: Held }) {
+  held.current = useMatchClock();
+  return null;
+}
+
+describe("an address whose time changes while the page is open", () => {
+  function openRouted(url = "/replay") {
+    const held: Held = { current: null };
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/replay",
+          element: (
+            <MatchClockProvider durationSec={125}>
+              <Probe held={held} />
+            </MatchClockProvider>
+          ),
+        },
+      ],
+      { initialEntries: [url] },
+    );
+    render(<RouterProvider router={router} />);
+    const match = () => {
+      if (!held.current) throw new Error("no match clock");
+      return held.current;
+    };
+    const go = (to: string | number) =>
+      act(async () => {
+        // The two forms are separate overloads.
+        if (typeof to === "number") await router.navigate(to);
+        else await router.navigate(to);
+      });
+    return { router, match, go };
+  }
+
+  it("moves the match to it, and settles there", async () => {
+    const { router, match, go } = openRouted("/replay?frame=60");
+    await go("/replay?frame=600");
+    expect(match().clock.frame).toBe(600);
+    expect(match().settled.get()).toBe(600);
+    expect(router.state.location.search).toBe("?frame=600");
+  });
+
+  it("holds it inside the match, without adding a history entry", async () => {
+    const { router, match, go } = openRouted("/replay?frame=60");
+    await go("/replay?frame=99999");
+    expect(match().clock.frame).toBe(3750);
+    expect(router.state.location.search).toBe("?frame=3750");
+    expect(router.state.historyAction).toBe("REPLACE");
+    await go(-1);
+    expect(match().clock.frame).toBe(60);
+  });
+
+  it("stops a match that is playing", async () => {
+    const { match, go } = openRouted();
+    act(() => match().playback.play());
+    await go("/replay?frame=600");
+    expect(match().playback.getSnapshot().playing).toBe(false);
+    expect(match().clock.frame).toBe(600);
+  });
+
+  it("leaves the match where it is for a time that is not a number", async () => {
+    const { match, go } = openRouted("/replay?frame=60");
+    await go("/replay?frame=soon");
+    expect(match().clock.frame).toBe(60);
+    await go("/replay");
+    expect(match().clock.frame).toBe(60);
+  });
+
+  it("goes back to a time it left, after the address lost it", async () => {
+    const { match, go } = openRouted("/replay?frame=60");
+    await go("/replay");
+    act(() => match().playback.seek(900, { settle: false }));
+    await go("/replay?frame=60");
+    expect(match().clock.frame).toBe(60);
+  });
+
+  it("does not seek again to a time the clock wrote there itself", async () => {
+    const { router, match } = openRouted("/replay?frame=60");
+    // The address holds a whole frame, so a second seek would round the clock.
+    await act(async () => match().playback.seek(450.4));
+    expect(router.state.location.search).toBe("?frame=450");
+    expect(match().clock.frame).toBe(450.4);
+    // Nor when a later drag has moved on before the address is read.
+    await act(async () => {
+      match().playback.seek(500);
+      match().playback.seek(700, { settle: false });
+    });
+    expect(match().clock.frame).toBe(700);
   });
 });
 

@@ -102,10 +102,12 @@ const sameRange = (a: MatchRange, b: MatchRange) =>
  * replay's duration until a recorded track is opened, then from the track's
  * header.
  *
- * The address's `?frame=` is read once, when the page opens, and written each
- * time the clock settles. When a track takes over the range, a clock that has
- * not been moved goes to that `?frame=` again, held inside the track, and one
- * that has been moved is held inside the track where it is.
+ * The address's `?frame=` is read when the page opens, and written each time
+ * the clock settles. A `?frame=` the clock did not write, from a link or from
+ * going back in history, stops the match and moves it there. When a track takes
+ * over the range, a clock that has not been moved goes to the opening `?frame=`
+ * again, held inside the track, and one that has been moved is held inside the
+ * track where it is.
  */
 export function MatchClockProvider({
   durationSec,
@@ -115,8 +117,11 @@ export function MatchClockProvider({
   children: ReactNode;
 }) {
   const [params, setParams] = useSearchParams();
-  // Read once, when the page opens. The address follows the clock after.
-  const [openedParam] = useState(() => params.get(TIME_PARAM));
+  const param = params.get(TIME_PARAM);
+  // The time the page opened at, for a track that takes over the range.
+  const [openedParam] = useState(() => param);
+  // The `?frame=` last read from the address or written to it.
+  const seenParam = useRef(param);
   const fallback = useMemo(() => durationRange(durationSec), [durationSec]);
   const [track, setTrack] = useState<MatchRange | null>(null);
   const range = track ?? fallback;
@@ -178,10 +183,12 @@ export function MatchClockProvider({
       },
       onSettled: (frame) => {
         settled.set(frame);
+        const written = toFrameParam(frame);
+        seenParam.current = written;
         setParamsRef.current(
           (was) => {
             const next = new URLSearchParams(was);
-            next.set(TIME_PARAM, toFrameParam(frame));
+            next.set(TIME_PARAM, written);
             return next;
           },
           { replace: true },
@@ -199,6 +206,17 @@ export function MatchClockProvider({
       made.dispose();
     };
   }, [clock, range, settled]);
+
+  // A layout effect, so no seek can write a newer time between the address
+  // changing and this reading it.
+  useLayoutEffect(() => {
+    if (!playback || param === seenParam.current) return;
+    seenParam.current = param;
+    const bounds = { first: range.firstFrame, last: range.lastFrame };
+    const frame = urlFrame(param, bounds);
+    // Seeking settles, which replaces the entry with the frame held in range.
+    if (frame !== null) playback.seek(frame, { pause: true });
+  }, [param, playback, range]);
 
   const value = useMemo<MatchClock | null>(
     () =>
