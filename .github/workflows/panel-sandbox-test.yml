@@ -8,11 +8,6 @@ name: panel sandbox test
 
 on:
   workflow_dispatch:
-  # Temporary, so the pull request that adds this file can run it. Removed before merge.
-  pull_request:
-    paths:
-      - tools/panel-sandbox-test/**
-      - .github/workflows/panel-sandbox-test.yml
 
 jobs:
   run:
