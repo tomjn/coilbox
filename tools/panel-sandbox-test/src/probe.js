@@ -337,9 +337,10 @@
           note(key, 'resolved')
           a.pause()
         },
-        (e) => note(key, 'rejected ' + e.name)
+        (e) => note(key, 'rejected ' + e.name + (a.error ? ' media error ' + a.error.code + ' ' + a.error.message : ''))
       )
     }
+    note('canPlayType audio/wav', new Audio().canPlayType('audio/wav'))
     try {
       const ctx = new AudioContext()
       note('audiocontext-initial-state', ctx.state)

@@ -72,10 +72,29 @@ function playSounds(url) {
         a.pause()
       },
       (e) => {
-        results[key] = 'rejected ' + e.name
+        results[key] = 'rejected ' + e.name + (a.error ? ' media error ' + a.error.code + ' ' + a.error.message : '')
       }
     )
   }
+  results['canPlayType audio/wav'] = new Audio().canPlayType('audio/wav')
+  // The same sound from a blob, which tells a codec problem from a protocol problem.
+  const blobPlay = fetch(url)
+    .then((r) => r.blob())
+    .then((b) => {
+      const a = new Audio(URL.createObjectURL(b))
+      a.muted = true
+      return a.play().then(
+        () => {
+          results['blob-muted-play'] = 'resolved'
+        },
+        (e) => {
+          results['blob-muted-play'] = 'rejected ' + e.name + (a.error ? ' media error ' + a.error.message : '')
+        }
+      )
+    })
+    .catch((e) => {
+      results['blob-muted-play'] = 'fetch failed ' + e
+    })
   let ctx = null
   try {
     ctx = new AudioContext()
@@ -94,7 +113,12 @@ function playSounds(url) {
       )
     : Promise.resolve()
   const timeout = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 2000))])
-  return Promise.all([timeout(play('unmuted-play', false)), timeout(play('muted-play', true)), resume]).then(
+  return Promise.all([
+    timeout(play('unmuted-play', false)),
+    timeout(play('muted-play', true)),
+    timeout(blobPlay),
+    resume
+  ]).then(
     () => results
   )
 }
