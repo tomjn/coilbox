@@ -602,14 +602,12 @@ fn query_param(query: Option<&str>, name: &str) -> String {
         .to_string()
 }
 
+/// Half a second of silence. Autoplay rules look at whether an unmuted element has an audio
+/// track, not at what it plays, so silence tests the same thing without making a noise on the
+/// machine running it.
 fn wav_tone() -> Vec<u8> {
     let rate: u32 = 8000;
-    let samples: Vec<u8> = (0..rate / 2)
-        .map(|i| {
-            let t = i as f32 / rate as f32;
-            (128.0 + 60.0 * (t * 440.0 * std::f32::consts::TAU).sin()) as u8
-        })
-        .collect();
+    let samples: Vec<u8> = vec![128; (rate / 2) as usize];
     let mut w = Vec::new();
     w.extend_from_slice(b"RIFF");
     w.extend_from_slice(&(36 + samples.len() as u32).to_le_bytes());
