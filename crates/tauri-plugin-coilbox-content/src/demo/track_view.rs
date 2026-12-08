@@ -1,6 +1,6 @@
 //! A recorded track, read for the replay page (issue #3806).
 //!
-//! Two commands. [`content_replay_track_header`] answers what the whole track
+//! Three commands. [`content_replay_track_header`] answers what the whole track
 //! says about itself, as JSON. [`content_replay_track_window`] sends one time
 //! window of keys as raw bytes, which the frontend views as typed arrays.
 //!
@@ -30,10 +30,10 @@
 //! 96 bytes and 16 bytes a window, and the real BAR track measures it in the
 //! ignored test below.
 //!
-//! The budget's `in_use` set is not fed from here. It would need a command to
-//! say a view has closed, and a track that is watched is the last the budget
-//! removes. A track removed under a view answers [`Fault::Missing`] on the next
-//! window.
+//! A header that was read also records the track in [`OpenTracks`], which the
+//! disk budget never removes from. [`content_replay_track_close`] takes it out
+//! again, because no file handle says when a view has ended. A track removed by
+//! other means under a view answers [`Fault::Missing`] on the next window.
 //!
 //! # The window payload
 //!
@@ -122,8 +122,9 @@ use coilbox_track_thin::RECORDER_VERSION;
 use serde::Serialize;
 use serde_json::{json, Value};
 use tauri::ipc::{Channel, InvokeResponseBody};
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Manager, Runtime, State};
 
+use super::open_tracks::OpenTracks;
 use super::track_store;
 
 /// The first word of a window payload. Changes with the layout above.
@@ -689,8 +690,9 @@ fn answer(result: Result<Value, Result<Fault, String>>) -> picoframe_core::CliRe
     }
 }
 
-/// The header answer for a replay's track, and mark the track watched.
-pub fn view_header(dir: &Path, game_id: &str) -> picoframe_core::CliResult {
+/// The header answer for a replay's track. A header that reads also marks the
+/// track watched and records it as open.
+pub fn view_header(dir: &Path, game_id: &str, open: &OpenTracks) -> picoframe_core::CliResult {
     answer((|| {
         let file = open_file(dir, game_id)?;
         let mut reader = open_checked(file, game_id).map_err(Ok)?;
@@ -698,6 +700,7 @@ pub fn view_header(dir: &Path, game_id: &str) -> picoframe_core::CliResult {
         // A track that was read is a track that was watched. Failing to say so
         // costs only its place in the budget's order.
         let _ = track_store::mark_watched(dir, game_id);
+        open.open(game_id);
         Ok(json!({ "header": header }))
     })())
 }
@@ -728,7 +731,8 @@ pub fn view_window(
 
 /// `content_replay_track_header`: what the whole track says about itself, as
 /// `{ ok: true, header }`, or `{ ok: false, fault }` for a [`Fault`]. Reading it
-/// marks the track watched.
+/// marks the track watched. A header that is answered holds the track open until
+/// [`content_replay_track_close`].
 #[tauri::command]
 pub(crate) async fn content_replay_track_header<R: Runtime>(
     app: AppHandle<R>,
@@ -738,7 +742,8 @@ pub(crate) async fn content_replay_track_header<R: Runtime>(
         Ok(dir) => dir,
         Err(e) => return picoframe_core::CliResult::err(e),
     };
-    match tauri::async_runtime::spawn_blocking(move || view_header(&dir, &game_id)).await {
+    let open = app.state::<OpenTracks>().inner().clone();
+    match tauri::async_runtime::spawn_blocking(move || view_header(&dir, &game_id, &open)).await {
         Ok(result) => result,
         Err(e) => picoframe_core::CliResult::err(format!("reading the track failed: {e}")),
     }
@@ -768,6 +773,22 @@ pub(crate) async fn content_replay_track_window<R: Runtime>(
         Ok(result) => result,
         Err(e) => picoframe_core::CliResult::err(format!("reading the window failed: {e}")),
     }
+}
+
+/// A view of a track has ended.
+fn close_track(open: &OpenTracks, game_id: &str) -> picoframe_core::CliResult {
+    open.close(game_id);
+    picoframe_core::CliResult::ok(json!({}))
+}
+
+/// `content_replay_track_close`: undo one `content_replay_track_header` that
+/// answered with a header. Call it once for each.
+#[tauri::command]
+pub(crate) fn content_replay_track_close(
+    open: State<'_, OpenTracks>,
+    game_id: String,
+) -> picoframe_core::CliResult {
+    close_track(&open, &game_id)
 }
 
 #[cfg(test)]
@@ -1597,7 +1618,7 @@ mod tests {
     #[test]
     fn a_missing_track_is_missing() {
         let dir = tempfile::tempdir().unwrap();
-        let result = view_header(dir.path(), ID);
+        let result = view_header(dir.path(), ID, &OpenTracks::default());
         assert_eq!(
             json_of(&result),
             json!({ "ok": false, "fault": { "kind": "missing" } })
@@ -1613,7 +1634,7 @@ mod tests {
             &track(ID, RECORDER_VERSION + 1).to_bytes().unwrap(),
         );
         assert_eq!(
-            json_of(&view_header(dir.path(), ID)),
+            json_of(&view_header(dir.path(), ID, &OpenTracks::default())),
             json!({ "ok": false, "fault": {
                 "kind": "stale",
                 "recorderVersion": RECORDER_VERSION + 1,
@@ -1631,7 +1652,10 @@ mod tests {
             &track(OTHER, RECORDER_VERSION).to_bytes().unwrap(),
         );
         let other = json!({ "ok": false, "fault": { "kind": "otherGame" } });
-        assert_eq!(json_of(&view_header(dir.path(), ID)), other);
+        assert_eq!(
+            json_of(&view_header(dir.path(), ID, &OpenTracks::default())),
+            other
+        );
         let channel = Channel::new(|_| Ok(()));
         assert_eq!(json_of(&view_window(dir.path(), ID, 0, &channel)), other);
     }
@@ -1643,7 +1667,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         put(dir.path(), ID, &file);
         assert_eq!(
-            json_of(&view_header(dir.path(), ID)),
+            json_of(&view_header(dir.path(), ID, &OpenTracks::default())),
             json!({ "ok": false, "fault": {
                 "kind": "unknownFormat", "field": "version", "found": "2", "expected": "1"
             } })
@@ -1654,7 +1678,7 @@ mod tests {
     fn a_file_cut_short_is_unreadable() {
         let dir = tempfile::tempdir().unwrap();
         put(dir.path(), ID, &bytes()[..40]);
-        let answer = json_of(&view_header(dir.path(), ID));
+        let answer = json_of(&view_header(dir.path(), ID, &OpenTracks::default()));
         assert_eq!(answer["ok"], false);
         assert_eq!(answer["fault"]["kind"], "unreadable");
     }
@@ -1707,7 +1731,10 @@ mod tests {
             );
         }
         assert_eq!(sent.lock().unwrap().len(), 2);
-        assert_eq!(json_of(&view_header(dir.path(), ID))["ok"], true);
+        assert_eq!(
+            json_of(&view_header(dir.path(), ID, &OpenTracks::default()))["ok"],
+            true
+        );
     }
 
     #[test]
@@ -1748,7 +1775,7 @@ mod tests {
 
         view_window(dir.path(), ID, 0, &Channel::new(|_| Ok(())));
         assert_eq!(mtime(), old);
-        view_header(dir.path(), ID);
+        view_header(dir.path(), ID, &OpenTracks::default());
         assert!(mtime() > old);
     }
 
@@ -1756,7 +1783,7 @@ mod tests {
     fn a_track_is_not_held_open_between_calls() {
         let dir = tempfile::tempdir().unwrap();
         put(dir.path(), ID, &bytes());
-        view_header(dir.path(), ID);
+        view_header(dir.path(), ID, &OpenTracks::default());
         view_window(dir.path(), ID, 0, &Channel::new(|_| Ok(())));
         // The track can be replaced and removed straight after, which an open
         // handle would stop on Windows.
@@ -1976,16 +2003,17 @@ mod tests {
         );
 
         let mut header = || {
-            let r = view_header(dir.path(), &game_id);
+            let r = view_header(dir.path(), &game_id, &OpenTracks::default());
             assert!(r.success && r.data.as_ref().unwrap()["ok"] == true, "{r:?}");
         };
         println!(
             "header command, min/median/max of 20: {:?}",
             times(&mut header)
         );
-        let json_len = serde_json::to_string(&view_header(dir.path(), &game_id).data)
-            .unwrap()
-            .len();
+        let json_len =
+            serde_json::to_string(&view_header(dir.path(), &game_id, &OpenTracks::default()).data)
+                .unwrap()
+                .len();
         println!("header JSON: {json_len} bytes");
 
         // The window with the most decompressed bytes.
@@ -2033,5 +2061,33 @@ mod tests {
             "window command up to the channel send, min/median/max of 20: {:?}",
             times(&mut through_command)
         );
+    }
+
+    #[test]
+    fn the_budget_keeps_an_open_track_until_it_is_closed() {
+        use super::super::track_budget;
+        let dir = tempfile::tempdir().unwrap();
+        let path = track_store::track_path(dir.path(), ID).unwrap();
+        put(dir.path(), ID, &bytes());
+        let open = OpenTracks::default();
+        assert_eq!(json_of(&view_header(dir.path(), ID, &open))["ok"], true);
+
+        assert!(track_budget::enforce(dir.path(), None, 0, &open.ids()).is_empty());
+        assert_eq!(track_budget::clear(dir.path(), &open.ids()).kept, 1);
+        assert!(path.exists());
+
+        assert!(close_track(&open, ID).success);
+        assert_eq!(
+            track_budget::enforce(dir.path(), None, 0, &open.ids()),
+            vec![ID.to_string()]
+        );
+    }
+
+    #[test]
+    fn a_header_that_cannot_be_read_leaves_nothing_open() {
+        let dir = tempfile::tempdir().unwrap();
+        let open = OpenTracks::default();
+        assert_eq!(json_of(&view_header(dir.path(), ID, &open))["ok"], false);
+        assert!(open.ids().is_empty());
     }
 }

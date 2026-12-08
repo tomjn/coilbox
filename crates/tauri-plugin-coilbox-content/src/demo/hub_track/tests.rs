@@ -6,6 +6,7 @@ use coilbox_track::{Settings, Track, FORMAT_VERSION};
 use serde_json::{json, Value};
 
 use super::*;
+use crate::demo::open_tracks::OpenTracks;
 
 const ID: &str = "00112233445566778899aabbccddeeff";
 const OTHER: &str = "ffeeddccbbaa99887766554433221100";
@@ -113,7 +114,7 @@ fn run<T>(work: impl std::future::Future<Output = T>) -> T {
 }
 
 fn get(hub: &Hub, dir: &Path) -> Result<Downloaded, String> {
-    run(download(&hub.base, dir, ID, BUDGET))
+    run(download(&hub.base, dir, ID, BUDGET, &OpenTracks::default()))
 }
 
 fn code(said: &str) -> String {
@@ -285,8 +286,26 @@ fn a_downloaded_track_counts_against_the_disk_budget() {
     let other = track_store::track_path(dir.path(), OTHER).unwrap();
     std::fs::write(&other, track_bytes(OTHER, RECORDER_VERSION)).unwrap();
 
-    run(download(&hub.base, dir.path(), ID, file.len() as u64)).unwrap();
+    let budget = file.len() as u64;
+    let open = OpenTracks::default();
+    run(download(&hub.base, dir.path(), ID, budget, &open)).unwrap();
 
     assert!(!other.exists(), "the older track made room");
     assert_eq!(stored(dir.path()), Some(file));
+}
+
+#[test]
+fn a_download_keeps_a_track_the_replay_page_has_open() {
+    let file = track_bytes(ID, RECORDER_VERSION);
+    let hub = serve_file(file.clone());
+    let dir = tempfile::tempdir().unwrap();
+    let other = track_store::track_path(dir.path(), OTHER).unwrap();
+    std::fs::write(&other, track_bytes(OTHER, RECORDER_VERSION)).unwrap();
+    let open = OpenTracks::default();
+    open.open(OTHER);
+
+    let budget = file.len() as u64;
+    run(download(&hub.base, dir.path(), ID, budget, &open)).unwrap();
+
+    assert!(other.exists());
 }

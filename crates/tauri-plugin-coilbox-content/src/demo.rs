@@ -55,6 +55,7 @@ pub(crate) mod def_sets;
 mod fixture_match;
 pub mod hub_track;
 pub mod map_grids;
+pub mod open_tracks;
 mod orders;
 pub(crate) mod playback;
 pub mod recording_costs;

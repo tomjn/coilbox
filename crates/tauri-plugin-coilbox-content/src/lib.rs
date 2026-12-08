@@ -1312,6 +1312,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             demo::track_budget::content_replay_tracks_clear,
             demo::track_view::content_replay_track_header,
             demo::track_view::content_replay_track_window,
+            demo::track_view::content_replay_track_close,
             demo::hub_track::content_replay_hub_track,
             demo::hub_track::content_replay_hub_track_download,
             demo::def_sets::content_unit_def_set,
@@ -1376,10 +1377,19 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             if let Ok(sp) = store_path(app) {
                 std::thread::spawn(move || verify_unverified_engines(&sp));
             }
+            app.manage(demo::open_tracks::OpenTracks::default());
             // Without its folders there is no queue, and the commands say so.
             let _ = demo::analysis::queue::manage(app.app_handle());
             let _ = unit_check::manage(app.app_handle());
             Ok(())
+        })
+        // A page that was reloaded sends no close for the tracks it had open.
+        .on_page_load(|webview, payload| {
+            if payload.event() == tauri::webview::PageLoadEvent::Started {
+                if let Some(open) = webview.try_state::<demo::open_tracks::OpenTracks>() {
+                    open.forget_all();
+                }
+            }
         })
         // Stop the replay watcher (#462) cleanly when the app is shutting
         // down, rather than leaving its background thread to be torn down by

@@ -2408,6 +2408,15 @@ export const contentReplayTrackWindow = defineCommand<
   ReplayTrackWindowAnswer
 >("coilbox-content", "content_replay_track_window");
 
+/**
+ * Close a track (#3964), once for each header that arrived. The disk budget
+ * removes no track that is open. Call it through `src/content/replayTrack/`.
+ */
+export const contentReplayTrackClose = defineCommand<
+  { gameId: string },
+  Record<string, never>
+>("coilbox-content", "content_replay_track_close");
+
 /** Delete what is stored for one match, leaving the replay alone. */
 export const contentReplayAnalysisDelete = defineCommand<
   { gameId: string },

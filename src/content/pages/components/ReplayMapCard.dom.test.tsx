@@ -97,6 +97,7 @@ function fixtureWindow(k: number): TrackWindow {
 }
 
 vi.mock("../../replayTrack/commands", () => ({
+  closeTrack: () => {},
   readTrackHeader: async (gameId: string) => {
     headerReads.push(gameId);
     if (HELD_HEADER) {

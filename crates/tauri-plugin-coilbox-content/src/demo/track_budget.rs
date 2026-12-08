@@ -10,7 +10,7 @@
 //! - Stale tracks go first, since a stale track cannot be played. Then the
 //!   track watched longest ago. Ties go in game id order.
 //! - The track just stored is never removed to make room for itself, and nor is
-//!   one the caller says is in use. If that leaves the total over the limit, the
+//!   one the caller says is in use, which is every track in [`OpenTracks`]. If that leaves the total over the limit, the
 //!   total stays over until the next recording or until the user clears.
 //! - A new track larger than the whole limit is kept, and everything else that
 //!   may go is removed. The player asked for that recording, and losing it
@@ -22,8 +22,9 @@ use std::path::Path;
 
 use serde::Serialize;
 use serde_json::Value;
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Manager, Runtime};
 
+use super::open_tracks::OpenTracks;
 use super::track_store::{self, StoredTrack, TrackState};
 
 /// The settings key the limit is stored under, in bytes. Mirrored in
@@ -159,8 +160,8 @@ pub fn clear(dir: &Path, in_use: &HashSet<String>) -> Cleared {
     cleared
 }
 
-/// `content_replay_tracks_clear`: remove every track. Answers how many were
-/// removed and how much space that freed. The replays are left alone, and any
+/// `content_replay_tracks_clear`: remove every track that is not open. Answers
+/// how many were removed, how much space that freed and how many were kept. The replays are left alone, and any
 /// of them can be recorded again.
 #[tauri::command]
 pub(crate) async fn content_replay_tracks_clear<R: Runtime>(
@@ -170,8 +171,8 @@ pub(crate) async fn content_replay_tracks_clear<R: Runtime>(
         Ok(dir) => dir,
         Err(e) => return picoframe_core::CliResult::err(e),
     };
-    // Nothing plays a track yet, so none is in use.
-    match tauri::async_runtime::spawn_blocking(move || clear(&dir, &HashSet::new())).await {
+    let open = app.state::<OpenTracks>().inner().clone();
+    match tauri::async_runtime::spawn_blocking(move || clear(&dir, &open.ids())).await {
         Ok(cleared) => picoframe_core::CliResult::ok(serde_json::json!({ "cleared": cleared })),
         Err(e) => picoframe_core::CliResult::err(format!("clearing the tracks failed: {e}")),
     }

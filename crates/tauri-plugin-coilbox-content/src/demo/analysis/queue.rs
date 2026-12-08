@@ -36,7 +36,7 @@
 //! This is separate from the play launch's `RunRegistry` on purpose. That one
 //! refuses a second game. This one queues.
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -49,6 +49,7 @@ use tauri::{AppHandle, Emitter, Manager, Runtime, State};
 use coilbox_track_thin::{thin_dump_cancellable, ThinError, ThinOptions, ThinReport};
 
 use super::super::def_sets;
+use super::super::open_tracks::OpenTracks;
 use super::super::recording_costs;
 use super::super::stats_store;
 use super::super::track_budget;
@@ -398,6 +399,8 @@ struct Shared {
     /// How many bytes tracks may use, asked for each time a track is stored so
     /// a change in settings takes effect on the next recording.
     track_budget: Box<dyn Fn() -> u64 + Send + Sync>,
+    /// The tracks the replay page has open, which the budget never removes.
+    open_tracks: OpenTracks,
     /// Told about every change, outside the state's lock.
     listener: Listener,
     /// Held from taking a snapshot to the listener having it, so two changes
@@ -469,6 +472,7 @@ impl AnalysisQueue {
         tracks: PathBuf,
         recordings: PathBuf,
         track_budget: impl Fn() -> u64 + Send + Sync + 'static,
+        open_tracks: OpenTracks,
         listener: impl Fn(&QueueSnapshot) + Send + Sync + 'static,
     ) -> Self {
         AnalysisQueue(Arc::new(Shared {
@@ -478,6 +482,7 @@ impl AnalysisQueue {
             tracks,
             recordings,
             track_budget: Box::new(track_budget),
+            open_tracks,
             listener: Box::new(listener),
             announcing: Mutex::new(()),
             state: Mutex::new(QueueState::default()),
@@ -914,12 +919,11 @@ fn record_track(
         Ok(_) => {
             // Only now that the track is whole and in place, so a recording
             // that fails never costs the only copy of an earlier track.
-            // Nothing plays a track yet, so none is in use.
             track_budget::enforce(
                 &shared.tracks,
                 Some(&spec.game_id),
                 (shared.track_budget)(),
-                &HashSet::new(),
+                &shared.open_tracks.ids(),
             );
             Recorded::Stored
         }
@@ -1244,6 +1248,7 @@ pub(crate) fn manage<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
         tracks,
         recordings,
         move || track_budget::read_budget(&settings),
+        app.state::<OpenTracks>().inner().clone(),
         move |snapshot| {
             let _ = handle.emit(QUEUE_EVENT, snapshot);
         },
@@ -1882,6 +1887,7 @@ pub(super) mod tests {
         heard: Arc<Mutex<Vec<QueueSnapshot>>>,
         /// The disk budget for tracks, in bytes. No limit until a test sets one.
         budget: Arc<AtomicU64>,
+        open_tracks: OpenTracks,
     }
 
     impl World {
@@ -1892,12 +1898,14 @@ pub(super) mod tests {
             let listener = heard.clone();
             let budget = Arc::new(AtomicU64::new(u64::MAX));
             let limit = budget.clone();
+            let open_tracks = OpenTracks::default();
             let queue = AnalysisQueue::new(
                 engine.clone(),
                 dir.path().join("analyses"),
                 dir.path().join("tracks"),
                 dir.path().join("recordings"),
                 move || limit.load(Ordering::SeqCst),
+                open_tracks.clone(),
                 move |snapshot: &QueueSnapshot| listener.lock().unwrap().push(snapshot.clone()),
             );
             World {
@@ -1906,6 +1914,7 @@ pub(super) mod tests {
                 queue,
                 heard,
                 budget,
+                open_tracks,
             }
         }
 
@@ -3144,6 +3153,20 @@ pub(super) mod tests {
         assert!(idle.failures.is_empty(), "{:?}", idle.failures);
     }
 
+    #[test]
+    fn a_new_recording_keeps_a_track_the_replay_page_has_open() {
+        let world = World::new(Script::Finish(AnalysisStatus::Reproduced));
+        store_earlier_track(&world, ID);
+        store_earlier_track(&world, OTHER);
+        world.open_tracks.open(ID);
+        world.budget.store(0, Ordering::SeqCst);
+
+        world.ask(THIRD);
+        world.until_idle();
+
+        assert_eq!(files_in(&world.tracks()), track_files(&[ID, THIRD]));
+    }
+
     /// An earlier track may be the only copy. Nothing is removed for a
     /// recording that does not end in a stored track.
     #[test]
@@ -3510,6 +3533,7 @@ pub(super) mod tests {
             dir.path().join("tracks"),
             dir.path().join("recordings"),
             || u64::MAX,
+            OpenTracks::default(),
             move |snapshot: &QueueSnapshot| listener.lock().unwrap().push(snapshot.clone()),
         );
         let spec = job_for(
@@ -3726,6 +3750,7 @@ pub(super) mod tests {
             tracks.clone(),
             recordings.clone(),
             || u64::MAX,
+            OpenTracks::default(),
             move |snapshot: &QueueSnapshot| listener.lock().unwrap().push(snapshot.clone()),
         );
         let spec = job_for(replay, engine_dir, data_dirs, None, false)

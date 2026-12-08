@@ -1,5 +1,6 @@
 import { Channel } from "@tauri-apps/api/core";
 import {
+  contentReplayTrackClose,
   contentReplayTrackHeader,
   contentReplayTrackWindow,
   type ReplayTrackHeader,
@@ -8,7 +9,8 @@ import { ReplayTrackError } from "./fault";
 import { decodeWindowPayload, type TrackWindow } from "./trackWindow";
 
 /**
- * A replay's track header (#3806). Reading it marks the track watched. Throws a
+ * A replay's track header (#3806). Reading it marks the track watched and holds
+ * it open, so call {@link closeTrack} once for each header that arrives. Throws a
  * {@link ReplayTrackError} when the track is missing, stale, for another game,
  * in a layout this build does not read, or unreadable.
  */
@@ -18,6 +20,16 @@ export async function readTrackHeader(
   const answer = await contentReplayTrackHeader({ gameId });
   if (!answer.ok) throw new ReplayTrackError(answer.fault);
   return answer.header;
+}
+
+/**
+ * Lets the disk budget remove a track again (#3964). A close that fails only
+ * leaves the track kept until coilbox closes, so nobody is told.
+ */
+export function closeTrack(gameId: string): void {
+  contentReplayTrackClose({ gameId }).catch((e: unknown) => {
+    console.warn(`could not close the track of ${gameId}`, e);
+  });
 }
 
 /**
