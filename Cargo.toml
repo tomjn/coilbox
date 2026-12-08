@@ -77,6 +77,18 @@ debug = "line-tables-only"
 [profile.test]
 debug = "line-tables-only"
 
+# Turning a rewind recording into a track reads hundreds of MB and is minutes
+# slower unoptimised, so `tauri dev` and tests build these three optimised
+# (issue #3958). miniz_oxide is the zlib that coilbox-track compresses with.
+[profile.dev.package.coilbox-track]
+opt-level = 3
+
+[profile.dev.package.coilbox-track-thin]
+opt-level = 3
+
+[profile.dev.package.miniz_oxide]
+opt-level = 3
+
 [workspace.dependencies]
 # SHA-256 is where a render key spends its time, and every `source_hash` coilbox
 # uploads goes through it too, so the five members that hash share one
