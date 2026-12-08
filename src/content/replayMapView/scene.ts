@@ -54,6 +54,8 @@ export interface MapScene {
   wrecks: number;
   wreckX: Float32Array;
   wreckZ: Float32Array;
+  /** Each wreck's index in the header's features, which names it. */
+  wreckFeature: Uint32Array;
   /** Where a shot landed or a unit died in the last few frames (#5317). */
   blasts: number;
   blastX: Float32Array;
@@ -114,6 +116,7 @@ export function createMapScene(): MapScene {
     wrecks: 0,
     wreckX: new Float32Array(START),
     wreckZ: new Float32Array(START),
+    wreckFeature: new Uint32Array(START),
     blasts: 0,
     blastX: new Float32Array(START),
     blastZ: new Float32Array(START),
@@ -188,9 +191,8 @@ function growShots(s: MapScene): void {
  * null for everyone. An enemy unit the side could not see is left out, and one
  * it had on radar only is marked in `unitRadar` with its state cleared.
  *
- * A wreck is a feature that appeared after the track's first frame. A feature
- * that was there from the start is the map's own scenery, a tree or a rock,
- * and the map's picture already shows it.
+ * Only a wreck of the header's features is drawn (#3967). The rest are the
+ * map's scenery, trees and rocks, and the map's picture already shows them.
  */
 export function collectScene(
   handle: ReplayTrackHandle,
@@ -201,8 +203,7 @@ export function collectScene(
   viewAs: number | null = null,
 ): boolean {
   if (!handle.isReady(frame)) return false;
-  const { unitFootprints, features, firstFrame, framesPerSecond, teams } =
-    handle.header;
+  const { unitFootprints, features, framesPerSecond, teams } = handle.header;
   const allyOf = (team: number) =>
     teams.find((t) => t.id === team)?.allyTeam ?? -1;
 
@@ -262,16 +263,21 @@ export function collectScene(
 
   let wrecks = 0;
   for (let i = 0; i < features.first.length; i++) {
-    const first = features.first[i];
-    if (first <= firstFrame || first > frame || features.last[i] < frame) {
+    if (
+      !features.wreck[i] ||
+      features.first[i] > frame ||
+      features.last[i] < frame
+    ) {
       continue;
     }
     if (wrecks === scene.wreckX.length) {
       scene.wreckX = grown(scene.wreckX);
       scene.wreckZ = grown(scene.wreckZ);
+      scene.wreckFeature = grown(scene.wreckFeature);
     }
     scene.wreckX[wrecks] = features.x[i];
     scene.wreckZ[wrecks] = features.z[i];
+    scene.wreckFeature[wrecks] = i;
     wrecks++;
   }
 
@@ -448,6 +454,34 @@ export function unitAt(
     ) {
       continue;
     }
+    const distance = dx * dx + dz * dz;
+    if (distance < nearest) {
+      nearest = distance;
+      found = i;
+    }
+  }
+  return found;
+}
+
+/**
+ * The wreck under a point on the map, as an index into the scene's wrecks, or
+ * -1 (#3967). All four numbers are elmos: `half` is half the drawn square's
+ * edge and `slop` widens it, as for a unit. Where squares overlap it takes the
+ * one whose middle is nearest.
+ */
+export function wreckAt(
+  scene: MapScene,
+  x: number,
+  z: number,
+  half: number,
+  slop: number,
+): number {
+  let found = -1;
+  let nearest = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < scene.wrecks; i++) {
+    const dx = x - scene.wreckX[i];
+    const dz = z - scene.wreckZ[i];
+    if (Math.abs(dx) > half + slop || Math.abs(dz) > half + slop) continue;
     const distance = dx * dx + dz * dz;
     if (distance < nearest) {
       nearest = distance;

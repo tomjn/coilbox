@@ -66,6 +66,7 @@ const header: ReplayTrackHeader = {
     first: [0],
     last: [150],
     metal: [0],
+    wreck: [true],
   },
 };
 

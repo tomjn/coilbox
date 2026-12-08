@@ -4,6 +4,7 @@ import type { UnitCircles } from "./circles";
 import type { ReplayClock } from "./clock";
 import type { UnitIcons } from "./icons";
 import {
+  HALF_WRECK,
   iconRatio,
   LEAST_HALF_MARK,
   type MapViewport,
@@ -19,6 +20,7 @@ import {
   type Direction,
   unitAt,
   unitToward,
+  wreckAt,
 } from "./scene";
 import { NO_LINES, type TargetLines, wantsLines } from "./targets";
 
@@ -33,6 +35,14 @@ export type MapViewStatus =
 /** A unit of the last picture. */
 export interface PickedUnit {
   serial: number;
+  def: number;
+  team: number;
+}
+
+/** A wreck of the last picture (#3967). */
+export interface PickedWreck {
+  /** Its index in the header's features. */
+  feature: number;
   def: number;
   team: number;
 }
@@ -112,6 +122,11 @@ export interface MapView {
   setViewAs(allyTeam: number | null): void;
   /** The unit under a point of the canvas, in the canvas's own pixels. */
   pick(x: number, y: number): PickedUnit | null;
+  /** The wreck under a point of the canvas, in the canvas's own pixels. */
+  pickWreck(x: number, y: number): PickedWreck | null;
+  /** Where a wreck was drawn in the last picture, in canvas pixels, or null
+   *  when it was not. The same shape as a unit's ring, for its name. */
+  wreckSpot(feature: number): PaintCounts["ring"];
   /** The unit next to `from` in a direction, and where it is in elmos. It
    *  starts at `middle` when `from` is null or is not in the picture. */
   toward(
@@ -329,6 +344,38 @@ export function createMapView(options: MapViewOptions): MapView {
         drawn ? (def) => drawn.edge(def, iconU) / 2 / scale : undefined,
       );
       return found < 0 ? null : unit(found);
+    },
+    pickWreck(x, y) {
+      if (!painted || scene.frame < 0) return null;
+      const { scale, pixelRatio, originX, originZ } = painted;
+      const found = wreckAt(
+        scene,
+        originX + x / scale,
+        originZ + y / scale,
+        (HALF_WRECK * pixelRatio) / scale,
+        (PICK_SLOP * pixelRatio) / scale,
+      );
+      if (found < 0) return null;
+      const feature = scene.wreckFeature[found];
+      const { features } = handle.header;
+      return {
+        feature,
+        def: features.def[feature],
+        team: features.team[feature],
+      };
+    },
+    wreckSpot(feature) {
+      if (!painted) return null;
+      const { scale, pixelRatio, originX, originZ } = painted;
+      for (let i = 0; i < scene.wrecks; i++) {
+        if (scene.wreckFeature[i] !== feature) continue;
+        return {
+          x: (scene.wreckX[i] - originX) * scale,
+          y: (scene.wreckZ[i] - originZ) * scale,
+          radius: HALF_WRECK * pixelRatio,
+        };
+      }
+      return null;
     },
     toward(from, direction, middle) {
       if (scene.frame < 0) return null;

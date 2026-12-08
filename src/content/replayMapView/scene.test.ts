@@ -11,6 +11,7 @@ import {
   type MapScene,
   unitAt,
   unitToward,
+  wreckAt,
 } from "./scene";
 import { fixtureAlive, fixtureHeader, testTrack } from "./testTrack";
 
@@ -150,6 +151,33 @@ describe("collectScene", () => {
     // which the map's picture already shows.
     expect(fixtureHeader.features.first).toEqual([40, 0]);
     expect((await sceneAt(0)).scene.wrecks).toBe(0);
+  });
+
+  it("leaves out a feature made during the match that is not a wreck", async () => {
+    // Issue #3967: a tree that grows back on Gaia at frame 40 is scenery.
+    const tree = testTrack({
+      ...fixtureHeader,
+      features: { ...fixtureHeader.features, wreck: [false, false] },
+    });
+    await tree.seek(45);
+    const scene = createMapScene();
+    collectScene(tree.handle, 45, scene);
+    expect(scene.wrecks).toBe(0);
+  });
+});
+
+describe("wreckAt", () => {
+  it("finds the wreck a point is on, with its feature for its name", async () => {
+    const { scene } = await sceneAt(40);
+    // The wreck is at 1200.5, 300.25.
+    const hit = wreckAt(scene, 1201, 300, 1, 0);
+    expect(hit).toBe(0);
+    expect(scene.wreckFeature[hit]).toBe(0);
+    expect(fixtureHeader.featureDefs[fixtureHeader.features.def[0]]).toBe(
+      "armmex_dead",
+    );
+    expect(wreckAt(scene, 1203, 300, 1, 0)).toBe(-1);
+    expect(wreckAt(scene, 1203, 300, 1, 2)).toBe(0);
   });
 });
 

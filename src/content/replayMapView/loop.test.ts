@@ -272,6 +272,25 @@ describe("createMapView", () => {
     expect(s.view.pick(600, 600)).toBeNull();
   });
 
+  it("finds the wreck under a point of the canvas and where it was drawn (#3967)", async () => {
+    const s = setup(45);
+    s.view.setShown(true);
+    s.raf.run();
+    await s.load();
+    s.raf.run();
+    // The wreck is at 1200.5, 300.25 elmos, an eighth of that on the canvas.
+    expect(s.view.pickWreck(150, 37.5)).toEqual({
+      feature: 0,
+      def: 0,
+      team: 1,
+    });
+    expect(s.view.pickWreck(160, 37.5)).toBeNull();
+    const spot = s.view.wreckSpot(0);
+    expect(spot?.x).toBeCloseTo(150.0625);
+    expect(spot?.y).toBeCloseTo(37.53125);
+    expect(s.view.wreckSpot(1)).toBeNull();
+  });
+
   it("finds the same unit when zoomed in (#5624)", async () => {
     const s = setup(30);
     s.view.setShown(true);

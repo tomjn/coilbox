@@ -82,9 +82,8 @@ export interface BoxCount {
  * loaded. A carried unit is where the track puts it, which is its transport's
  * place, so it counts with its transport.
  *
- * A wreck is a feature that appeared after the track's first frame, as the map
- * draws them. Features that were on the map from the start, such as trees and
- * rocks, are not counted.
+ * A wreck is a feature the header marks as one, as the map draws them (#3967).
+ * Scenery, such as trees and rocks, is not counted.
  */
 export function countInBox(
   track: Pick<ReplayTrackHandle, "header" | "forEachUnit">,
@@ -119,12 +118,15 @@ export function countInBox(
   });
   if (!ready) return null;
 
-  const { features, firstFrame } = header;
+  const { features } = header;
   let wrecks = 0;
   let wreckMetal: number | null = 0;
   for (let i = 0; i < features.first.length; i++) {
-    const first = features.first[i];
-    if (first <= firstFrame || first > frame || features.last[i] < frame) {
+    if (
+      !features.wreck[i] ||
+      features.first[i] > frame ||
+      features.last[i] < frame
+    ) {
       continue;
     }
     if (!inside(box, features.x[i], features.z[i])) continue;

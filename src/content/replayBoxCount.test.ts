@@ -45,6 +45,7 @@ function header(over: Partial<ReplayTrackHeader> = {}): ReplayTrackHeader {
       first: [],
       last: [],
       metal: [],
+      wreck: [],
     },
     ...over,
   } as ReplayTrackHeader;
@@ -146,6 +147,7 @@ describe("countInBox", () => {
         first: [5, 8, 9, 8],
         last: [99, 99, 99, 99],
         metal: [0, 40, 60, 70],
+        wreck: [false, true, true, true],
       },
     });
     const got = countInBox(track(h, []), 10, box, unitCosts(h));
@@ -162,6 +164,7 @@ describe("countInBox", () => {
         first: [3],
         last: [99],
         metal: [null],
+        wreck: [true],
       },
     });
     const got = countInBox(track(h, []), 10, box, unitCosts(h));

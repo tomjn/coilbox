@@ -57343,6 +57343,10 @@ msgstr "Невідомо"
 msgid "Unknown action \"{shownAction}\"."
 msgstr "Невідома дія \"{shownAction}\"."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "unknown feature"
+msgstr ""
+
 #: src/workshop/searchQuery.ts
 #, fuzzy
 msgid "Unknown field \"{identifier}\". Try hp, speed, cost, metal, energy, buildtime, los, or a unit field's own name."
@@ -60086,6 +60090,11 @@ msgstr "Обгортка"
 #, fuzzy
 msgid "Wreck"
 msgstr "Уламки"
+
+#. placeholder {0}: ownerWords(header, wreck.team)
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Wreck {name}, {0}"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
