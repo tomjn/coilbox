@@ -39,7 +39,8 @@
   if (cfg.allow) frame.setAttribute('allow', cfg.allow)
   frame.width = '200'
   frame.height = '120'
-  frame.srcdoc = cfg.frame_html
+  if (cfg.frame_url) frame.src = cfg.frame_url
+  else frame.srcdoc = cfg.frame_html
   document.body.appendChild(frame)
   invoke('host_loaded').catch(() => {})
 })().catch((e) => {

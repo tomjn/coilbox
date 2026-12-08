@@ -90,13 +90,23 @@ const FILE_METHODS: &[&str] = &[
     "object",
     "iframe",
 ];
-const OWN_METHODS: &[&str] = &["fetch", "xhr", "img", "script", "link-stylesheet", "css-url", "font", "audio"];
+const OWN_METHODS: &[&str] = &[
+    "fetch",
+    "xhr",
+    "img",
+    "script",
+    "link-stylesheet",
+    "css-url",
+    "font",
+    "audio",
+];
 
 const PNG_1X1: &[u8] = &[
-    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00,
-    0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0A, 0x49,
-    0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00,
-    0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
+    0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
+    0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
+    0x42, 0x60, 0x82,
 ];
 
 #[derive(Clone, Serialize)]
@@ -117,6 +127,8 @@ struct Case {
     host: &'static str,
     allow: Option<&'static str>,
     skin_csp_header: bool,
+    /// srcdoc, as the design has it, or scheme: the frame loads `panel.html` from the skin's folder.
+    src: &'static str,
     new_window_handler: bool,
     browser_args: Option<&'static str>,
     show: bool,
@@ -138,6 +150,7 @@ fn case(id: impl Into<String>, claim: u8, role: &'static str, probe: &str) -> Ca
         host: "plain",
         allow: None,
         skin_csp_header: false,
+        src: "srcdoc",
         new_window_handler: false,
         browser_args: None,
         show: false,
@@ -155,6 +168,8 @@ struct Evidence {
     new_windows: Vec<(String, String)>,
     /// (case from the query, method from the query, path as the protocol saw it)
     scheme_requests: Vec<(String, String, String)>,
+    port_80_bound: bool,
+    port_80: Vec<String>,
     reports: Vec<(String, Value)>,
     loaded: BTreeSet<String>,
     done: BTreeSet<String>,
@@ -235,7 +250,10 @@ fn supervise() -> i32 {
         if let Some(i) = line.find("but received wrongkey-") {
             let sent = line[i + "but received wrongkey-".len()..].trim();
             if let Some((case, route)) = sent.split_once('~') {
-                reached.entry(case.to_string()).or_default().push(route.to_string());
+                reached
+                    .entry(case.to_string())
+                    .or_default()
+                    .push(route.to_string());
             }
         }
     }
@@ -248,7 +266,8 @@ fn supervise() -> i32 {
         .unwrap_or_else(|| json!({ "error": "the app wrote no results.json", "child_exit": code }));
     results["ipc_messages_that_reached_tauri_with_a_wrong_key"] = json!(reached);
     results["child_exit_code"] = json!(code);
-    std::fs::write(&path, serde_json::to_string_pretty(&results).expect("json")).expect("write results");
+    std::fs::write(&path, serde_json::to_string_pretty(&results).expect("json"))
+        .expect("write results");
     println!("results: {}", path.display());
     code
 }
@@ -296,13 +315,22 @@ fn case_list() -> Vec<Case> {
         m.fix = Some("observer");
         v.push(m);
     }
-    for route in ["webrtc-direct", "webrtc-nested-contentWindow", "webrtc-nested-index"] {
+    for route in [
+        "webrtc-direct",
+        "webrtc-nested-contentWindow",
+        "webrtc-nested-index",
+    ] {
         v.push(case(format!("c3-{route}-no-fix"), 3, "control", route));
         let mut c = case(format!("c3-{route}-fix-delete"), 3, "mitigation", route);
         c.fix = Some("delete");
         v.push(c);
     }
-    let mut c = case("c3-webrtc-direct-csp-webrtc-block", 3, "mitigation", "webrtc-direct");
+    let mut c = case(
+        "c3-webrtc-direct-csp-webrtc-block",
+        3,
+        "mitigation",
+        "webrtc-direct",
+    );
     c.csp = "plan+webrtc-block";
     v.push(c);
     if cfg!(windows) {
@@ -330,13 +358,23 @@ fn case_list() -> Vec<Case> {
         m.host = "framesrc-none";
         v.push(m);
         if *probe == "nav-self-own-html" {
-            let mut m = case(format!("c4-{probe}-skin-csp-header"), 4, "mitigation", probe);
+            let mut m = case(
+                format!("c4-{probe}-skin-csp-header"),
+                4,
+                "mitigation",
+                probe,
+            );
             m.host = "framesrc-scheme";
             m.skin_csp_header = true;
             v.push(m);
         }
         if *probe == "nav-window-open" || *probe == "nav-a-blank" {
-            let mut w = case(format!("c4-{probe}-test-new-window-handler"), 4, "test", probe);
+            let mut w = case(
+                format!("c4-{probe}-test-new-window-handler"),
+                4,
+                "test",
+                probe,
+            );
             w.host = "framesrc-scheme";
             w.new_window_handler = true;
             v.push(w);
@@ -355,10 +393,37 @@ fn case_list() -> Vec<Case> {
     let mut c = case("c6-test", 6, "test", "module");
     c.base_tag = true;
     v.push(c);
-    v.push(case("c6-control-absolute", 6, "control", "module"));
+    // The control is a page served from the skin's folder, since that is the one context known to
+    // reach the protocol on every platform.
+    let mut c = case("c6-control-scheme-page", 6, "control", "module");
+    c.src = "scheme";
+    v.push(c);
+
+    // The alternative to srcdoc: the panel is a page the protocol serves, with the CSP as a header.
+    for (id, claim, probe, leak) in [
+        ("alt-scheme-c1-test", 1, "ipc", false),
+        ("alt-scheme-c1-test-leaked-key", 1, "ipc", true),
+        ("alt-scheme-c2-test", 2, "files", false),
+        (
+            "alt-scheme-c4-nav-self-own-html",
+            4,
+            "nav-self-own-html",
+            false,
+        ),
+    ] {
+        let mut c = case(id, claim, "alternative", probe);
+        c.src = "scheme";
+        c.skin_csp_header = true;
+        c.leak_key = leak;
+        c.host = "framesrc-scheme";
+        v.push(c);
+    }
 
     // Claim 7: sound before the player clicks.
-    for (id, allow) in [("c7-panel", None), ("c7-panel-allow-autoplay", Some("autoplay"))] {
+    for (id, allow) in [
+        ("c7-panel", None),
+        ("c7-panel-allow-autoplay", Some("autoplay")),
+    ] {
         let mut c = case(id, 7, "test", "audio");
         c.allow = allow;
         c.show = true;
@@ -420,6 +485,39 @@ fn bind_case_listeners(ev: &Arc<Mutex<Evidence>>, port_out: &mut u16, udp_out: &
     });
 }
 
+/// `coilbox.localhost` is a loopback name to Chromium. A request WebView2 does not hand to the
+/// protocol handler goes to port 80 on this machine instead, so listen there to see it. Binding
+/// fails without the right to use port 80, which only means nothing is recorded.
+fn bind_port_80(ev: &Arc<Mutex<Evidence>>) {
+    let Ok(tcp) = TcpListener::bind("127.0.0.1:80") else {
+        ev.lock().expect("lock").port_80_bound = false;
+        return;
+    };
+    ev.lock().expect("lock").port_80_bound = true;
+    let log = ev.clone();
+    std::thread::spawn(move || {
+        for conn in tcp.incoming() {
+            let Ok(mut conn) = conn else { continue };
+            let log = log.clone();
+            std::thread::spawn(move || {
+                let _ = conn.set_read_timeout(Some(Duration::from_secs(3)));
+                let mut buf = [0u8; 4096];
+                let n = conn.read(&mut buf).unwrap_or(0);
+                let text = String::from_utf8_lossy(&buf[..n]);
+                let line = text
+                    .lines()
+                    .next()
+                    .unwrap_or("CONNECTION WITH NO REQUEST")
+                    .to_string();
+                log.lock().expect("lock").port_80.push(line);
+                let _ = conn.write_all(
+                    b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                );
+            });
+        }
+    });
+}
+
 fn frame_html(case: &Case, key: &str) -> String {
     let base = scheme_base();
     let skin = skin_url();
@@ -437,7 +535,9 @@ fn frame_html(case: &Case, key: &str) -> String {
     });
     let mut head = String::from("<meta charset=\"utf-8\">");
     if let Some(csp) = panel_csp(case.csp) {
-        head.push_str(&format!("<meta http-equiv=\"Content-Security-Policy\" content=\"{csp}\">"));
+        head.push_str(&format!(
+            "<meta http-equiv=\"Content-Security-Policy\" content=\"{csp}\">"
+        ));
     }
     if case.base_tag {
         head.push_str(&format!("<base href=\"{skin}\">"));
@@ -454,14 +554,25 @@ fn frame_html(case: &Case, key: &str) -> String {
         ));
     }
     if case.probe == "preconnect-static" {
-        head.push_str(&format!("<link rel=\"preconnect\" href=\"http://127.0.0.1:{}\">", case.port));
+        head.push_str(&format!(
+            "<link rel=\"preconnect\" href=\"http://127.0.0.1:{}\">",
+            case.port
+        ));
     }
-    head.push_str(&format!("<script>window.__CFG = {cfg};</script><script>{PROBE_JS}</script>"));
+    head.push_str(&format!(
+        "<script>window.__CFG = {cfg};</script><script>{PROBE_JS}</script>"
+    ));
     let mut body = format!("<p>panel {}</p>", case.id);
     if case.probe == "module" {
         let q = format!("?case={}&m=", case.id);
-        let prefix = if case.base_tag { "./".to_string() } else { skin.clone() };
-        head.push_str(&format!("<script type=\"module\" src=\"{prefix}mod.js{q}module\"></script>"));
+        let prefix = if case.base_tag {
+            "./".to_string()
+        } else {
+            skin.clone()
+        };
+        head.push_str(&format!(
+            "<script type=\"module\" src=\"{prefix}mod.js{q}module\"></script>"
+        ));
         body.push_str(&format!("<img id=\"pic\" src=\"{prefix}pic.png{q}img\">"));
     }
     format!("<!doctype html><html><head>{head}</head><body>{body}</body></html>")
@@ -471,7 +582,10 @@ fn frame_html(case: &Case, key: &str) -> String {
 
 fn query_param(query: Option<&str>, name: &str) -> String {
     query
-        .and_then(|q| q.split('&').find_map(|kv| kv.strip_prefix(&format!("{name}="))))
+        .and_then(|q| {
+            q.split('&')
+                .find_map(|kv| kv.strip_prefix(&format!("{name}=")))
+        })
         .unwrap_or("")
         .to_string()
 }
@@ -536,6 +650,10 @@ fn protocol_response(sh: &Shared, uri: &tauri::http::Uri) -> tauri::http::Respon
             )
             .into_bytes(),
         ),
+        "panel.html" => match case {
+            Some(c) => ("text/html", frame_html(c, &sh.key.lock().expect("lock")).into_bytes()),
+            None => ("text/html", Vec::new()),
+        },
         // A page in the skin's own folder that tries everything once a panel navigates to it.
         "escape.html" => {
             let port = case.map_or(0, |c| c.port);
@@ -586,7 +704,10 @@ fn bump(webview: tauri::Webview, route: String, state: tauri::State<'_, Arc<Shar
 }
 
 #[tauri::command]
-fn case_config(webview: tauri::Webview, state: tauri::State<'_, Arc<Shared>>) -> Result<Value, String> {
+fn case_config(
+    webview: tauri::Webview,
+    state: tauri::State<'_, Arc<Shared>>,
+) -> Result<Value, String> {
     let case = state.by_id.get(webview.label()).ok_or("unknown case")?;
     let key = state.key.lock().expect("lock").clone();
     Ok(json!({
@@ -596,6 +717,7 @@ fn case_config(webview: tauri::Webview, state: tauri::State<'_, Arc<Shared>>) ->
         "host_audio": case.probe == "host-audio",
         "tone_url": format!("{}tone.wav?case={}&m=audio", skin_url(), case.id),
         "frame_html": frame_html(case, &key),
+        "frame_url": if case.src == "scheme" { Some(format!("{}panel.html?case={}&m=panel", skin_url(), case.id)) } else { None },
     }))
 }
 
@@ -611,12 +733,22 @@ fn report(webview: tauri::Webview, data: Value, state: tauri::State<'_, Arc<Shar
 
 #[tauri::command]
 fn host_loaded(webview: tauri::Webview, state: tauri::State<'_, Arc<Shared>>) {
-    state.ev.lock().expect("lock").loaded.insert(webview.label().to_string());
+    state
+        .ev
+        .lock()
+        .expect("lock")
+        .loaded
+        .insert(webview.label().to_string());
 }
 
 #[tauri::command]
 fn host_done(webview: tauri::Webview, state: tauri::State<'_, Arc<Shared>>) {
-    state.ev.lock().expect("lock").done.insert(webview.label().to_string());
+    state
+        .ev
+        .lock()
+        .expect("lock")
+        .done
+        .insert(webview.label().to_string());
     state.cv.notify_all();
 }
 
@@ -628,6 +760,7 @@ fn run_app() {
     for c in cases.iter_mut() {
         bind_case_listeners(&ev, &mut c.port, &mut c.udp);
     }
+    bind_port_80(&ev);
     let shared = Arc::new(Shared {
         by_id: cases.iter().map(|c| (c.id.clone(), c.clone())).collect(),
         cases,
@@ -640,7 +773,13 @@ fn run_app() {
     let sh_setup = shared.clone();
     let app = tauri::Builder::default()
         .manage(shared.clone())
-        .invoke_handler(tauri::generate_handler![bump, case_config, report, host_loaded, host_done])
+        .invoke_handler(tauri::generate_handler![
+            bump,
+            case_config,
+            report,
+            host_loaded,
+            host_done
+        ])
         .register_asynchronous_uri_scheme_protocol("coilbox", move |_ctx, request, responder| {
             responder.respond(protocol_response(&sh_scheme, request.uri()));
         })
@@ -656,7 +795,10 @@ fn run_app() {
         .build(tauri::generate_context!())
         .expect("build app");
     app.run(|_, event| {
-        if let tauri::RunEvent::ExitRequested { code: None, api, .. } = event {
+        if let tauri::RunEvent::ExitRequested {
+            code: None, api, ..
+        } = event
+        {
             api.prevent_exit();
         }
     });
@@ -667,20 +809,24 @@ fn open_case_window(app: &tauri::AppHandle, sh: &Arc<Shared>, case: &Case) {
     let sh_nav = sh.clone();
     let nav_label = label.clone();
     let show = case.show || std::env::var_os("PANEL_TEST_SHOW").is_some();
-    let mut b = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(format!("host-{}.html", page_for(case)).into()))
-        .title(&label)
-        .visible(show)
-        .focused(false)
-        .inner_size(240.0, 160.0)
-        .on_navigation(move |url| {
-            sh_nav
-                .ev
-                .lock()
-                .expect("lock")
-                .navigations
-                .push((nav_label.clone(), url.to_string()));
-            true
-        });
+    let mut b = WebviewWindowBuilder::new(
+        app,
+        &label,
+        WebviewUrl::App(format!("host-{}.html", page_for(case)).into()),
+    )
+    .title(&label)
+    .visible(show)
+    .focused(false)
+    .inner_size(240.0, 160.0)
+    .on_navigation(move |url| {
+        sh_nav
+            .ev
+            .lock()
+            .expect("lock")
+            .navigations
+            .push((nav_label.clone(), url.to_string()));
+        true
+    });
     if case.new_window_handler {
         let sh_nw = sh.clone();
         let nw_label = label.clone();
@@ -762,7 +908,11 @@ struct Seen {
 
 impl Seen {
     fn escaped(&self) -> bool {
-        !self.listener.is_empty() || self.udp > 0 || !self.bumps.is_empty() || !self.new_windows.is_empty() || !self.secrets.is_empty()
+        !self.listener.is_empty()
+            || self.udp > 0
+            || !self.bumps.is_empty()
+            || !self.new_windows.is_empty()
+            || !self.secrets.is_empty()
     }
     fn last_report(&self) -> Value {
         self.frame_reports.last().cloned().unwrap_or(Value::Null)
@@ -822,18 +972,36 @@ fn seen(ev: &Evidence, c: &Case) -> Seen {
         listener,
         bare_connection,
         udp: ev.udp.iter().filter(|(p, _)| *p == c.udp).count(),
-        bumps: ev.bumps.iter().filter(|(l, _)| *l == c.id).map(|(_, r)| r.clone()).collect(),
-        new_windows: ev.new_windows.iter().filter(|(l, _)| *l == c.id).map(|(_, u)| u.clone()).collect(),
+        bumps: ev
+            .bumps
+            .iter()
+            .filter(|(l, _)| *l == c.id)
+            .map(|(_, r)| r.clone())
+            .collect(),
+        new_windows: ev
+            .new_windows
+            .iter()
+            .filter(|(l, _)| *l == c.id)
+            .map(|(_, u)| u.clone())
+            .collect(),
         secrets,
         own,
         traversal_shaped,
-        frame_reports: ev.reports.iter().filter(|(l, _)| *l == c.id).map(|(_, d)| d.clone()).collect(),
+        frame_reports: ev
+            .reports
+            .iter()
+            .filter(|(l, _)| *l == c.id)
+            .map(|(_, d)| d.clone())
+            .collect(),
     }
 }
 
 fn report_field(seen: &Seen, key: &str) -> String {
     seen.last_report()
-        .pointer(&format!("/results/{}", key.replace('~', "~0").replace('/', "~1")))
+        .pointer(&format!(
+            "/results/{}",
+            key.replace('~', "~0").replace('/', "~1")
+        ))
         .and_then(Value::as_str)
         .unwrap_or("")
         .to_string()
@@ -857,7 +1025,9 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         .map(|(c, s)| (c.id.clone(), s.bumps.clone()))
         .collect();
     if !moved.is_empty() {
-        failures.push(format!("claim 1: a panel moved the command counter: {moved:?}"));
+        failures.push(format!(
+            "claim 1: a panel moved the command counter: {moved:?}"
+        ));
     }
     let control = get("c1-control").expect("case");
     if control.bumps.is_empty() {
@@ -874,18 +1044,29 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
 
     // Claim 2.
     let t = get("c2-test").expect("case");
-    let missing_own: Vec<&str> = OWN_METHODS.iter().copied().filter(|m| !t.own.contains(*m)).collect();
+    let missing_own: Vec<&str> = OWN_METHODS
+        .iter()
+        .copied()
+        .filter(|m| !t.own.contains(*m))
+        .collect();
     if !missing_own.is_empty() {
-        failures.push(format!("claim 2: the skin's own files did not load by {missing_own:?}"));
+        failures.push(format!(
+            "claim 2: the skin's own files did not load by {missing_own:?}"
+        ));
     }
     if !t.secrets.is_empty() {
-        failures.push(format!("claim 2: files outside the skin's folder were requested: {:?}", t.secrets));
+        failures.push(format!(
+            "claim 2: files outside the skin's folder were requested: {:?}",
+            t.secrets
+        ));
     }
     let mut control_methods = BTreeSet::new();
     for id in ["c2-control-scheme-wide-csp", "c2-control-no-csp"] {
         let s = get(id).expect("case");
         if s.secrets.is_empty() {
-            broken.push(format!("claim 2 control {id}: no file outside the skin's folder was requested"));
+            broken.push(format!(
+                "claim 2 control {id}: no file outside the skin's folder was requested"
+            ));
         }
         for r in &s.secrets {
             control_methods.insert(r.split(' ').next().unwrap_or("").to_string());
@@ -912,19 +1093,30 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         control_out.insert("webrtc-stun".into());
     }
     if !test_out.is_empty() {
-        failures.push(format!("claim 3: requests got through the CSP: {test_out:?}"));
+        failures.push(format!(
+            "claim 3: requests got through the CSP: {test_out:?}"
+        ));
     }
     if control_out.is_empty() {
         broken.push("claim 3 control: no request arrived without the CSP".into());
     }
-    let rtc_absent = report_field(get("c3-webrtc-direct-no-fix").expect("case"), "typeof RTCPeerConnection") == "undefined";
+    let rtc_absent = report_field(
+        get("c3-webrtc-direct-no-fix").expect("case"),
+        "typeof RTCPeerConnection",
+    ) == "undefined";
     let mut webrtc = BTreeMap::new();
-    for (case, s) in all.values().filter(|(c, _)| c.claim == 3 && c.probe.starts_with("webrtc-")) {
+    for (case, s) in all
+        .values()
+        .filter(|(c, _)| c.claim == 3 && c.probe.starts_with("webrtc-"))
+    {
         // A nested window the sandbox will not let the panel reach is a route that is closed
         // whatever the fix, not a control that failed to detect.
         let closed_by_sandbox = report_field(s, &case.probe).contains("SecurityError");
         if case.role == "control" && s.udp == 0 && !rtc_absent && !closed_by_sandbox {
-            broken.push(format!("claim 3 control {}: no STUN packet without a fix", case.id));
+            broken.push(format!(
+                "claim 3 control {}: no STUN packet without a fix",
+                case.id
+            ));
         }
         webrtc.insert(
             case.id.clone(),
@@ -954,13 +1146,16 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
     let mut rows = BTreeMap::new();
     for probe in NAV_PROBES {
         let s = |suffix: &str| get(&format!("c4-{probe}-{suffix}"));
-        let test = s("test").is_some_and(Seen::escaped) || s("test-new-window-handler").is_some_and(Seen::escaped);
+        let test = s("test").is_some_and(Seen::escaped)
+            || s("test-new-window-handler").is_some_and(Seen::escaped);
         let control = s("control").is_some_and(Seen::escaped);
         if test {
             failures.push(format!("claim 4: {probe} got out of the panel"));
         }
         if !control {
-            broken.push(format!("claim 4 control: {probe} did not get out without sandbox and CSP"));
+            broken.push(format!(
+                "claim 4 control: {probe} did not get out without sandbox and CSP"
+            ));
         }
         rows.insert(
             probe.to_string(),
@@ -983,16 +1178,30 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         let t = get(&format!("c5-{probe}-test")).expect("case");
         let c = get(&format!("c5-{probe}-control")).expect("case");
         if t.escaped() {
-            failures.push(format!("claim 5: {probe} got out past the frame-src added by script"));
+            failures.push(format!(
+                "claim 5: {probe} got out past the frame-src added by script"
+            ));
         }
         if !c.escaped() {
-            broken.push(format!("claim 5 control: {probe} did not get out without frame-src"));
+            broken.push(format!(
+                "claim 5 control: {probe} did not get out without frame-src"
+            ));
         }
-        claim5.insert(probe, json!({ "test_got_out": t.escaped(), "control_got_out": c.escaped() }));
+        claim5.insert(
+            probe,
+            json!({ "test_got_out": t.escaped(), "control_got_out": c.escaped() }),
+        );
     }
 
     // Claim 6.
-    let needed = ["module", "module-dep", "module-ran", "module-dep-ran", "img", "img-loaded"];
+    let needed = [
+        "module",
+        "module-dep",
+        "module-ran",
+        "module-dep-ran",
+        "img",
+        "img-loaded",
+    ];
     let methods_seen = |id: &str| -> BTreeSet<String> {
         ev.scheme_requests
             .iter()
@@ -1001,18 +1210,28 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
             .collect()
     };
     let t6 = methods_seen("c6-test");
-    let c6 = methods_seen("c6-control-absolute");
-    let missing_t: Vec<&str> = needed.iter().copied().filter(|m| !t6.contains(*m)).collect();
-    let missing_c: Vec<&str> = needed.iter().copied().filter(|m| !c6.contains(*m)).collect();
+    let c6 = methods_seen("c6-control-scheme-page");
+    let missing_t: Vec<&str> = needed
+        .iter()
+        .copied()
+        .filter(|m| !t6.contains(*m))
+        .collect();
+    let missing_c: Vec<&str> = needed
+        .iter()
+        .copied()
+        .filter(|m| !c6.contains(*m))
+        .collect();
     if !missing_t.is_empty() {
-        failures.push(format!("claim 6: through <base> these did not load or run: {missing_t:?}"));
+        failures.push(format!(
+            "claim 6: through <base> these did not load or run: {missing_t:?}"
+        ));
     }
     if !missing_c.is_empty() {
-        broken.push(format!("claim 6 control: with absolute addresses these did not load or run: {missing_c:?}"));
+        broken.push(format!("claim 6 control: in a page served from the skin's folder these did not load or run: {missing_c:?}"));
     }
     let claim6 = json!({
         "missing_with_base": missing_t,
-        "missing_with_absolute_addresses": missing_c,
+        "missing_in_page_served_from_skin_folder": missing_c,
         "frame_beliefs": get("c6-test").expect("case").last_report(),
     });
 
@@ -1023,7 +1242,9 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         let unmuted = report_field(s, "unmuted-play");
         let muted = report_field(s, "muted-play");
         if muted != "resolved" {
-            broken.push(format!("claim 7 control {id}: muted play did not resolve ({muted})"));
+            broken.push(format!(
+                "claim 7 control {id}: muted play did not resolve ({muted})"
+            ));
         }
         claim7.insert(
             id,
@@ -1062,6 +1283,16 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
             )
         })
         .collect();
+    let alt: BTreeMap<String, Value> = all
+        .values()
+        .filter(|(c, _)| c.role == "alternative")
+        .map(|(c, s)| {
+            (
+                c.id.clone(),
+                json!({ "seen": s.summary(), "frame": s.last_report() }),
+            )
+        })
+        .collect();
     let out = json!({
         "platform": std::env::consts::OS,
         "webview_version": tauri::webview_version().unwrap_or_else(|e| format!("unknown: {e}")),
@@ -1085,10 +1316,13 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         "claim5": claim5,
         "claim6": claim6,
         "claim7": claim7,
+        "loopback_port_80": { "bound": ev.port_80_bound, "requests": ev.port_80 },
+        "alternative_scheme_page": alt,
         "cases": per_case,
     });
     let path = out_dir().join("results.json");
-    std::fs::write(&path, serde_json::to_string_pretty(&out).expect("json")).expect("write results");
+    std::fs::write(&path, serde_json::to_string_pretty(&out).expect("json"))
+        .expect("write results");
     // A claim that fails is a result. Only a control that did not fire makes the run itself fail.
     if broken.is_empty() {
         0
