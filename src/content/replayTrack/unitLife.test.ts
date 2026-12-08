@@ -73,6 +73,11 @@ describe("a unit that changed team in a window (#5038)", () => {
     expect(teamAt(75)).toBe(0);
   });
 
+  it("names the unit's own team at the frame read, either way", () => {
+    const teamAt = (frame: number) => unitDetailIn(changed, 1, frame)?.team;
+    expect([74, 75, 74].map(teamAt)).toEqual([1, 0, 1]);
+  });
+
   it("gives its whole life the team it ended on", async () => {
     const load = (k: number) => Promise.resolve(k === 1 ? changed : windows[k]);
     const life = await findUnitLife(fixture.geometry, load, 1, 70);
