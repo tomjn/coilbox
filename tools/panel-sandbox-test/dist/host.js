@@ -34,6 +34,20 @@
     return
   }
 
+  if (cfg.host_window_open) {
+    // Claim 4 reference: whether the app's own page can open a window from script at all.
+    const w = window.open(cfg.host_window_open + 'window-open')
+    const a = document.createElement('a')
+    a.href = cfg.host_window_open + 'a-blank'
+    a.target = '_blank'
+    document.body.appendChild(a)
+    a.click()
+    await invoke('report', { data: { origin: location.origin, final: true, results: { 'window.open': String(w) } } })
+    invoke('host_loaded').catch(() => {})
+    setTimeout(finish, 1500)
+    return
+  }
+
   const frame = document.createElement('iframe')
   if (cfg.sandbox !== null) frame.setAttribute('sandbox', cfg.sandbox)
   if (cfg.allow) frame.setAttribute('allow', cfg.allow)

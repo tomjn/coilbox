@@ -381,6 +381,10 @@ fn case_list() -> Vec<Case> {
         }
     }
 
+    let mut c = case("c4-host-page-opens-windows", 4, "info", "host-window-open");
+    c.new_window_handler = true;
+    v.push(c);
+
     // Claim 5: a frame-src policy the page adds by script at boot is enforced.
     for probe in ["nav-self-href", "nav-meta-refresh"] {
         let mut t = case(format!("c5-{probe}-test"), 5, "test", probe);
@@ -715,6 +719,7 @@ fn case_config(
         "allow": case.allow,
         "add_meta": if case.host == "framesrc-by-script" { Some(HOST_FRAME_SRC_SCHEME) } else { None },
         "host_audio": case.probe == "host-audio",
+        "host_window_open": if case.probe == "host-window-open" { Some(format!("http://127.0.0.1:{}/{}/", case.port, case.id)) } else { None },
         "tone_url": format!("{}tone.wav?case={}&m=audio", skin_url(), case.id),
         "frame_html": frame_html(case, &key),
         "frame_url": if case.src == "scheme" { Some(format!("{}panel.html?case={}&m=panel", skin_url(), case.id)) } else { None },
@@ -1143,6 +1148,8 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
     });
 
     // Claim 4.
+    let host_opener = get("c4-host-page-opens-windows").expect("case");
+    let host_opens_windows = host_opener.escaped();
     let mut rows = BTreeMap::new();
     for probe in NAV_PROBES {
         let s = |suffix: &str| get(&format!("c4-{probe}-{suffix}"));
@@ -1152,7 +1159,11 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         if test {
             failures.push(format!("claim 4: {probe} got out of the panel"));
         }
-        if !control {
+        // Where even the app's own page cannot open a window from script, there is no route for
+        // a panel to use, so a control that opens windows cannot fire.
+        let opens_windows =
+            !matches!(*probe, "nav-window-open" | "nav-a-blank") || host_opens_windows;
+        if !control && opens_windows {
             broken.push(format!(
                 "claim 4 control: {probe} did not get out without sandbox and CSP"
             ));
@@ -1170,6 +1181,10 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
             }),
         );
     }
+    rows.insert(
+        "host-page-opens-windows".to_string(),
+        json!({ "opened": host_opens_windows, "seen": host_opener.summary(), "frame": host_opener.last_report() }),
+    );
     let claim4 = json!(rows);
 
     // Claim 5.

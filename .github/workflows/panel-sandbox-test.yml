@@ -37,7 +37,13 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xvfb
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xvfb \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good pulseaudio
+      # A player's desktop has GStreamer's codecs and a sound server. The runner has neither, so
+      # the sound cases would fail on the runner rather than on anything a panel does.
+      - name: Linux sound server
+        if: runner.os == 'Linux'
+        run: pulseaudio --start --exit-idle-time=-1
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: tools/panel-sandbox-test
