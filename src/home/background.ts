@@ -1,7 +1,12 @@
 import { t } from "@lingui/core/macro";
 import type { CSSProperties } from "react";
-import { assetUrl } from "../lib/assetUrl";
-import { parseRef } from "../profile/refs";
+import {
+  type FileSource,
+  fileUrl,
+  hasSourceFile,
+  presentationFiles,
+  referencedPath,
+} from "../profile/fileSource";
 import { type CardScheme, readColorScheme, readThemeColor } from "./art";
 import { homeBackdropSvg } from "./bundledArt";
 import { noteHomeIssue, showHomeValue } from "./config";
@@ -118,13 +123,13 @@ export const BACKDROP_MASK = "linear-gradient(to top, black 60%, transparent)";
  * probe and the resolver go through it, so the file that gets checked is the file
  * that gets painted.
  */
-function backgroundRef(value: unknown): { token: string; path: string } | null {
+function backgroundRef(
+  value: unknown,
+  source: FileSource,
+): { token: string; path: string } | null {
   if (typeof value !== "string") return null;
-  // The same `@.coilbox/` scheme and `coilbox://` rewriting the branded welcome's
-  // markup uses (see `profile/welcomeAssets`), so a distribution references its
-  // art the one way it already knows.
-  const ref = parseRef(value);
-  return ref?.kind === "file" ? { token: value.trim(), path: ref.path } : null;
+  const path = referencedPath(source, value);
+  return path === null ? null : { token: value.trim(), path };
 }
 
 // The references loadHomeBackground() probed and could not read, by the token as
@@ -132,23 +137,6 @@ function backgroundRef(value: unknown): { token: string; path: string } | null {
 // the same reason `markup.ts` replaces its map: a profile reload re-runs the boot
 // pipeline and must not leave a stale verdict behind.
 let unreadable = new Set<string>();
-
-/**
- * Ask the asset protocol whether a `.coilbox`-relative file is there, without
- * reading it. A one byte range, so a large backdrop is not pulled into memory to
- * answer a yes or no question, and any failure at all reads as "not there".
- */
-async function probeAsset(path: string): Promise<boolean> {
-  try {
-    const res = await fetch(assetUrl(path), {
-      headers: { Range: "bytes=0-0" },
-    });
-    await res.body?.cancel();
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Check that a profile's `home.background` file is actually there, before the page
@@ -174,13 +162,15 @@ async function probeAsset(path: string): Promise<boolean> {
  */
 export async function loadHomeBackground(
   home: unknown,
-  probe = probeAsset,
+  probe?: (path: string) => Promise<boolean>,
+  source = presentationFiles(),
 ): Promise<void> {
+  const check = probe ?? ((path: string) => hasSourceFile(source, path));
   const next = new Set<string>();
   const value = (home as { background?: unknown } | null | undefined)
     ?.background;
-  const ref = backgroundRef(value);
-  if (ref && !(await probe(ref.path))) next.add(ref.token);
+  const ref = backgroundRef(value, source);
+  if (ref && !(await check(ref.path))) next.add(ref.token);
   unreadable = next;
 }
 
@@ -205,13 +195,14 @@ export async function loadHomeBackground(
 export function resolveHomeBackground(
   value: unknown,
   issues?: string[],
+  source = presentationFiles(),
 ): HomeBackdrop {
   if (value === undefined || value === null) return { kind: "default" };
   if (value === false) return { kind: "none" };
-  const ref = backgroundRef(value);
+  const ref = backgroundRef(value, source);
   if (ref) {
     if (!unreadable.has(ref.token))
-      return { kind: "image", url: assetUrl(ref.path) };
+      return { kind: "image", url: fileUrl(source, ref.path) };
     const token = ref.token;
     noteHomeIssue(
       issues,
@@ -222,7 +213,9 @@ export function resolveHomeBackground(
   const got = showHomeValue(value);
   noteHomeIssue(
     issues,
-    t`home: ignoring \`background\`, expected an @.coilbox file reference or false, got ${got}`,
+    source.kind === "skin"
+      ? t`home: ignoring \`background\`, expected a file in the skin or false, got ${got}`
+      : t`home: ignoring \`background\`, expected an @.coilbox file reference or false, got ${got}`,
   );
   return { kind: "default" };
 }

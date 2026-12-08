@@ -18,6 +18,7 @@ import { loadLocalePacks } from "./i18n/packs";
 import { applyUiZoom, DEFAULT_UI_ZOOM, UI_ZOOM_KEY } from "./lib/uiZoom";
 import { seedExistingInstall } from "./onboarding/settle";
 import { applyProfilePages } from "./profile/CustomPage";
+import { presentationFiles } from "./profile/fileSource";
 import { applyProfileSettingsHiding } from "./profile/hidden";
 import { applyProfileSlots, buildLayoutConfig } from "./profile/layout";
 import { applyProfileLinks } from "./profile/links";
@@ -98,14 +99,26 @@ applyProfileSidebarSeed();
 loadContentArt(getProfileRoot());
 
 // Resolve the profile's layout images (popover menu logo + the three top-bar slot
-// logos) before first render, like the splash — a `.coilbox`-relative path round-
-// trips to a data URI, so it must be awaited before building the layout config /
+// logos) before first render, like the splash: each is read from the folder of
+// whoever supplied it, so it must be awaited before building the layout config and
 // slot contributions. All null without a profile (or when the paths don't resolve).
-const menuImageSrc = await resolveProfileImage(profile.layout?.menu?.image);
+const menuImageSrc = await resolveProfileImage(
+  profile.layout?.menu?.image,
+  presentationFiles(),
+);
 const logoImages = {
-  left: await resolveProfileImage(profile.layout?.left?.image),
-  center: await resolveProfileImage(profile.layout?.center?.image),
-  right: await resolveProfileImage(profile.layout?.right?.image),
+  left: await resolveProfileImage(
+    profile.layout?.left?.image,
+    presentationFiles(),
+  ),
+  center: await resolveProfileImage(
+    profile.layout?.center?.image,
+    presentationFiles(),
+  ),
+  right: await resolveProfileImage(
+    profile.layout?.right?.image,
+    presentationFiles(),
+  ),
 };
 if (import.meta.env.DEV) performance.mark("coilbox:boot:layout-images");
 

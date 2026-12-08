@@ -1,8 +1,15 @@
 import { t } from "@lingui/core/macro";
 import type { NavGroup, NavItem } from "@picoframe/plugin-sdk";
 import { defineCommand } from "@picoframe/plugin-sdk";
+import {
+  type FileSource,
+  filePath,
+  PROFILE_FILES,
+  presentationFiles,
+  readSourceFile,
+} from "./fileSource";
 import { resolveLinkIcon } from "./links";
-import { parseRef, readProfileFile } from "./refs";
+import { parseRef } from "./refs";
 
 /**
  * Custom distribution pages (issue #255): a bundler drops Markdown files into the
@@ -42,12 +49,37 @@ export interface ProfilePage {
   order: number;
   /** Markdown body (frontmatter stripped). */
   body: string;
+  /** Whose folder the page's files are in. Absent for the distribution's own. */
+  source?: FileSource;
 }
 
 const pagesLoadCmd = defineCommand<
   Record<string, never>,
   { pages: PageFile[] }
 >("coilbox-profile", "profile_pages");
+
+const skinPagesCmd = defineCommand<{ id: string }, { pages: PageFile[] }>(
+  "coilbox-skins",
+  "skin_pages",
+);
+
+/**
+ * The file a line includes: `undefined` when the line is not an include, `null`
+ * when it is one a skin may not follow.
+ */
+function includePath(
+  line: string,
+  source: FileSource,
+): string | null | undefined {
+  if (source.kind === "profile") {
+    const ref = parseRef(line);
+    return ref?.kind === "file" && /\.md$/i.test(ref.path)
+      ? ref.path
+      : undefined;
+  }
+  if (!/^@(skin|\.coilbox)\/.*\.md$/i.test(line)) return undefined;
+  return filePath(source, line);
+}
 
 /**
  * Parse a leading `---`-delimited YAML-ish frontmatter block into flat scalars and
@@ -107,16 +139,17 @@ export async function expandIncludes(
   read: (path: string) => Promise<{ text: string; ok: boolean }>,
   seen: Set<string> = new Set(),
   depth = 0,
+  source: FileSource = PROFILE_FILES,
 ): Promise<string> {
   const out: string[] = [];
   for (const line of body.split(/\r?\n/)) {
-    const ref = parseRef(line.trim());
-    if (ref?.kind !== "file" || !/\.md$/i.test(ref.path)) {
+    const include = line.trim();
+    const path = includePath(include, source);
+    if (path === undefined) {
       out.push(line);
       continue;
     }
-    const include = line.trim();
-    if (seen.has(ref.path)) {
+    if (path !== null && seen.has(path)) {
       out.push(t`> **Include error:** cycle detected at \`${include}\``);
       continue;
     }
@@ -126,19 +159,25 @@ export async function expandIncludes(
       );
       continue;
     }
-    const { text, ok } = await read(ref.path);
-    if (!ok) {
+    const { text, ok } =
+      path === null ? { text: "", ok: false } : await read(path);
+    if (path === null || !ok) {
       out.push(t`> **Include error:** could not read \`${include}\``);
       continue;
     }
-    const nextSeen = new Set(seen).add(ref.path);
-    out.push(await expandIncludes(text, read, nextSeen, depth + 1));
+    const nextSeen = new Set(seen).add(path);
+    out.push(await expandIncludes(text, read, nextSeen, depth + 1, source));
   }
   return out.join("\n");
 }
 
 /** A route slug: lowercase segments of `[a-z0-9]`, joined by `-` or `/` (for nesting). */
 const SLUG = /^[a-z0-9]+(?:[/-][a-z0-9]+)*$/;
+
+/** The route a source's pages sit under. */
+export function pageRoot(source: FileSource): string {
+  return source.kind === "skin" ? "pages/skin" : "pages";
+}
 
 /** Derive a slug from a file path: `pages/About Us.md` → `about-us`. */
 export function slugFromPath(path: string): string {
@@ -153,13 +192,17 @@ export function slugFromPath(path: string): string {
 
 /**
  * Turn the raw markdown files into resolved pages. Each page's route lives under
- * `pages/<slug>` — namespaced so an author-chosen path can never collide with a
- * built-in route and break the app. The slug is the frontmatter `path` (sans any
- * leading slash / `.md`) or, failing that, the filename. Invalid or duplicate slugs
- * are dropped with a warning (fails soft, like the rest of the profile). Sorted by
- * `order` so nav + route order is stable and author-controllable.
+ * `pages/<slug>`, or `pages/skin/<slug>` for a skin's, namespaced so an
+ * author-chosen path can never collide with a built-in route and break the app.
+ * The slug is the frontmatter `path` (sans any leading slash / `.md`) or, failing
+ * that, the filename. Invalid or duplicate slugs are dropped with a warning (fails
+ * soft, like the rest of the profile). Sorted by `order` so nav + route order is
+ * stable and author-controllable.
  */
-export function buildProfilePages(files: PageFile[]): ProfilePage[] {
+export function buildProfilePages(
+  files: PageFile[],
+  source: FileSource = PROFILE_FILES,
+): ProfilePage[] {
   const pages: ProfilePage[] = [];
   const seen = new Set<string>();
   files.forEach((file, i) => {
@@ -175,7 +218,7 @@ export function buildProfilePages(files: PageFile[]): ProfilePage[] {
       );
       return;
     }
-    const route = `pages/${slug}`;
+    const route = `${pageRoot(source)}/${slug}`;
     if (seen.has(route)) {
       console.warn(
         `profile: skipping page with duplicate path "${slug}" (${file.path})`,
@@ -201,6 +244,7 @@ export function buildProfilePages(files: PageFile[]): ProfilePage[] {
           : undefined,
       order: typeof data.order === "number" ? data.order : 100 + i,
       body,
+      ...(source.kind === "skin" && { source }),
     });
   });
   return pages.sort((a, b) => a.order - b.order);
@@ -254,32 +298,51 @@ export function buildPageNav(pages: ProfilePage[]): NavGroup[] {
 // pattern as the profile itself).
 let loadedPages: ProfilePage[] = [];
 
-/**
- * Load and resolve the distribution's custom pages once at startup. Fails soft: any
- * transport error leaves the page list empty, so vanilla Coilbox (and any non-portable
- * install) is untouched.
- */
-export async function loadProfilePages(): Promise<ProfilePage[]> {
+/** Read one source's page files and build its pages, with includes expanded. */
+async function loadPagesFrom(source: FileSource): Promise<ProfilePage[]> {
   try {
-    const { pages } = await pagesLoadCmd({});
-    // Expand `@.coilbox/*.md` includes before building pages, so each page's body is
-    // fully resolved and rendering stays synchronous. The cycle guard is seeded with the
-    // page's own file path so a page that includes itself is caught immediately.
+    const { pages } =
+      source.kind === "skin"
+        ? await skinPagesCmd({ id: source.id })
+        : await pagesLoadCmd({});
+    // Expand includes before building pages, so each page's body is fully resolved
+    // and rendering stays synchronous. The cycle guard is seeded with the page's
+    // own file path so a page that includes itself is caught immediately.
     const expanded = await Promise.all(
       (pages ?? []).map(async (f) => ({
         path: f.path,
         content: await expandIncludes(
           f.content,
-          readProfileFile,
+          (path) => readSourceFile(source, path),
           new Set([f.path]),
+          0,
+          source,
         ),
       })),
     );
-    loadedPages = buildProfilePages(expanded);
+    return buildProfilePages(expanded, source);
   } catch (e) {
-    console.warn("profile: failed to load custom pages", e);
-    loadedPages = [];
+    console.warn(`${source.kind}: failed to load custom pages`, e);
+    return [];
   }
+}
+
+/**
+ * Load and resolve the custom pages once at startup: the distribution's, and the
+ * skin's when one supplies the presentation. Where a distribution page took a
+ * `skin/` path, it keeps it. Fails soft: any transport error leaves that source's
+ * pages out, so vanilla Coilbox (and any non-portable install) is untouched.
+ */
+export async function loadProfilePages(): Promise<ProfilePage[]> {
+  const own = await loadPagesFrom(PROFILE_FILES);
+  const skin = presentationFiles();
+  if (skin.kind !== "skin") {
+    loadedPages = own;
+    return loadedPages;
+  }
+  const taken = new Set(own.map((p) => p.route));
+  const theirs = (await loadPagesFrom(skin)).filter((p) => !taken.has(p.route));
+  loadedPages = [...own, ...theirs].sort((a, b) => a.order - b.order);
   return loadedPages;
 }
 

@@ -1,5 +1,6 @@
 import { assetUrl, isLocalRef } from "../lib/assetUrl";
-import { slugFromPath } from "./pages";
+import { type FileSource, filePath, PROFILE_FILES } from "./fileSource";
+import { pageRoot, slugFromPath } from "./pages";
 import { parseRef } from "./refs";
 
 /**
@@ -33,13 +34,19 @@ export type LinkTarget =
  * `fileName` turns a target that names a file into that file's name. A link that came
  * through Markdown needs `markdownFilePath`. One read straight from HTML is already
  * spelled as written. Routes and URLs never go through it.
+ *
+ * A link on a skin's page goes only to places inside Coilbox. A skin comes from a
+ * stranger, so a web, mail or phone address is shown as text, and so is a link to
+ * a file, which the system would open in another program.
  */
 export function classifyMarkdownLink(
   href: string | undefined,
   fileName: (written: string) => string = (written) => written,
+  source: FileSource = PROFILE_FILES,
 ): LinkTarget {
   const h = href?.trim();
   if (!h) return { kind: "inert" };
+  if (source.kind === "skin") return classifySkinLink(h, fileName, source);
   if (/^(https?:|mailto:|tel:)/i.test(h)) return { kind: "external", url: h };
   if (h.startsWith("#")) return { kind: "anchor", href: h };
 
@@ -67,4 +74,29 @@ export function classifyMarkdownLink(
   if (isLocalRef(name))
     return { kind: "asset", url: assetUrl(name), path: name };
   return { kind: "inert" };
+}
+
+/** {@link classifyMarkdownLink} for a link on a skin's page. */
+function classifySkinLink(
+  h: string,
+  fileName: (written: string) => string,
+  source: FileSource,
+): LinkTarget {
+  if (h.startsWith("#")) return { kind: "anchor", href: h };
+  if (h.startsWith("@route/")) {
+    const route = parseRef(h);
+    return route?.kind === "route"
+      ? { kind: "route", to: route.to }
+      : { kind: "inert" };
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(h) || h.startsWith("//"))
+    return { kind: "inert" };
+  const name = fileName(h);
+  if (/\.md$/i.test(name)) {
+    const path = filePath(source, name);
+    return path === null
+      ? { kind: "inert" }
+      : { kind: "route", to: `/${pageRoot(source)}/${slugFromPath(path)}` };
+  }
+  return h.startsWith("/") ? { kind: "route", to: h } : { kind: "inert" };
 }

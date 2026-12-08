@@ -8,6 +8,7 @@ const COMMANDS: &[&str] = &[
     "skin_commit",
     "skin_discard",
     "skin_remove",
+    "skin_pages",
 ];
 
 fn main() {

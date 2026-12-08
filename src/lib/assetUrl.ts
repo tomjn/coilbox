@@ -39,6 +39,18 @@ export function assetUrl(rel: string): string {
   return schemeUrl("portable", rel);
 }
 
+/**
+ * URL for a file in an installed skin's folder, under `skin/<id>/<path>`.
+ * Brackets and quotes are encoded too, so the URL can go in a bare CSS `url()`
+ * whatever the skin's author named the file.
+ */
+export function skinAssetUrl(id: string, path: string): string {
+  return schemeUrl("skin", `${id}/${path}`).replace(
+    /['()]/g,
+    (c) => `%${c.charCodeAt(0).toString(16)}`,
+  );
+}
+
 /** Both spellings of an {@link assetUrl} under the portable root, with the path after. */
 const PORTABLE_URL =
   /^(?:coilbox:\/\/localhost|https?:\/\/coilbox\.localhost)\/portable\/(.+)$/i;
