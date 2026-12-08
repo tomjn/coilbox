@@ -432,7 +432,7 @@ local function measure(label, frame)
 	local w = assert(track:seek(frame))
 	local live = liveUnits()
 	local taken = {}
-	local wanted, worstPlace, worstTurn, worstHealth, worstBuild, wrongState = 0, 0, 0, 0, 0, 0
+	local wanted, worstPlace, worstTurn, worstHealth, worstBuild, wrongState, wrongTeam = 0, 0, 0, 0, 0, 0, 0
 	-- The same two, less what the player is known to add: a unit under
 	-- construction is held one step of the engine's decay above nothing, and the
 	-- engine takes a step off again before this looks.
@@ -466,6 +466,10 @@ local function measure(label, frame)
 				if (status[2] < 1) ~= (beingBuilt == true) then
 					wrongState = wrongState + 1
 				end
+				-- A team of the track is the same number in the engine.
+				if Spring.GetUnitTeam(best) ~= w:unitTeamAt(i, frame) then
+					wrongTeam = wrongTeam + 1
+				end
 				local offBuild, offHealth = math.abs(build - status[2]), math.abs(health / maxHealth - status[1])
 				worstBuild = math.max(worstBuild, offBuild)
 				worstHealth = math.max(worstHealth, offHealth)
@@ -488,7 +492,7 @@ local function measure(label, frame)
 	end
 	say(
 		string.format(
-			"%s frame=%s shown=%s track_units=%d engine_units=%d track_features=%d engine_features=%d place=%.4f turn=%.5f health=%.5f build=%.5f health_over=%.8f build_over=%.8f wrong_build_state=%d parked=%d parked_away=%d",
+			"%s frame=%s shown=%s track_units=%d engine_units=%d track_features=%d engine_features=%d place=%.4f turn=%.5f health=%.5f build=%.5f health_over=%.8f build_over=%.8f wrong_build_state=%d wrong_team=%d parked=%d parked_away=%d",
 			label,
 			tostring(frame),
 			tostring(param("frame")),
@@ -503,9 +507,50 @@ local function measure(label, frame)
 			overHealth,
 			overBuild,
 			wrongState,
+			wrongTeam,
 			parkedUnits()
 		)
 	)
+end
+
+--- The first unit of the track that changes team, of a definition the game
+-- has: its serial number, the frame of the change, and the teams before and
+-- after it.
+local function teamChange()
+	local h = track.header
+	for k = 0, h.windowCount - 1 do
+		local w = assert(track:loadWindow(k))
+		for i = 1, w.unitCount do
+			if w.unitTeamCount[i] > 0 and UnitDefNames[info.unitDefs[w.unitDef[i] + 1]] then
+				local j = w.unitTeamFirst[i]
+				return w.unitSerial[i], w.teamTime[j], w.unitTeam[i], w.teamValue[j]
+			end
+		end
+	end
+end
+
+--- The team of the engine's unit that stands where the track has unit `serial`
+-- at `frame`, of its definition, and the team the track gives it there.
+local function teamAt(serial, frame)
+	local w = assert(track:seek(frame))
+	for i = 1, w.unitCount do
+		if w.unitSerial[i] == serial and w:unitExistsAt(i, frame) then
+			w:sampleTransform(i, frame, transform)
+			local def = UnitDefNames[info.unitDefs[w.unitDef[i] + 1]]
+			local best, bestDistance
+			for _, unitID in ipairs(liveUnits()) do
+				if Spring.GetUnitDefID(unitID) == def.id then
+					local x, y, z = Spring.GetUnitPosition(unitID)
+					local d = math.sqrt((x - transform[1]) ^ 2 + (y - transform[2]) ^ 2 + (z - transform[3]) ^ 2)
+					if not bestDistance or d < bestDistance then
+						best, bestDistance = unitID, d
+					end
+				end
+			end
+			return best and Spring.GetUnitTeam(best) or -1, w:unitTeamAt(i, frame)
+		end
+	end
+	return -1, -1
 end
 
 --- A unit the track has built during the match: where its entry is, when it
@@ -2633,6 +2678,47 @@ local function plan()
 		end)
 	else
 		say("death none")
+	end
+
+	-- A unit given to another team is on it in the playback from the frame of
+	-- the change, after a seek either side of it and playing either way past it
+	-- (issue #5037).
+	local serial, changed, from, to = teamChange()
+	if serial then
+		say(string.format("team_change serial=%d frame=%d from=%d to=%d", serial, changed, from, to))
+		local function report(label)
+			local frame = param("frame")
+			local engine, wanted = teamAt(serial, frame)
+			say(string.format("team %s frame=%s engine=%d wanted=%d", label, tostring(frame), engine, wanted))
+			measure("team_" .. label, frame)
+		end
+		for _, case in ipairs({ { "after", changed + 15 }, { "before", changed - 15 }, { "after_again", changed + 15 } }) do
+			seekTo(case[2])
+			push("run", function()
+				report(case[1])
+			end)
+		end
+		seekTo(changed - 20)
+		send("play 1")
+		push("wait", 40)
+		send("pause")
+		push("wait", SETTLE)
+		push("settled")
+		push("run", function()
+			report("played_forward")
+		end)
+		send("play -1")
+		push("wait", 40)
+		send("pause")
+		push("wait", SETTLE)
+		push("settled")
+		push("run", function()
+			report("played_backward")
+		end)
+		-- The plays below start without a direction, so it is forward again.
+		send("direction 1")
+	else
+		say("team_change none")
 	end
 
 	local x, z, before, after = corner()

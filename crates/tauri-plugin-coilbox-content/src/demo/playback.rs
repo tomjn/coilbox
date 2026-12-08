@@ -2412,6 +2412,7 @@ end
             "PLAYBACK_FIXTURE created ",
             "PLAYBACK_FIXTURE building ",
             "PLAYBACK_FIXTURE wrecks removed ",
+            "PLAYBACK_FIXTURE given ",
             "PLAYBACK_FIXTURE done ",
         ] {
             assert_eq!(
@@ -2441,13 +2442,20 @@ end
         fixture_match::steps(vec![
             (
                 "playing the track back and seeking about",
-                Box::new(|| played_at_any_time(&source, None)),
+                Box::new(|| {
+                    assert!(
+                        played_at_any_time(&source, None),
+                        "the track of the fixture match has no change of team"
+                    )
+                }),
             ),
             (
                 "the same with the track moved past 16,777,216 bytes",
                 // 300,000 blocks are 19,200,000 bytes, so every chunk is past
                 // 16,777,216.
-                Box::new(|| played_at_any_time(&source, Some(300_000))),
+                Box::new(|| {
+                    played_at_any_time(&source, Some(300_000));
+                }),
             ),
             (
                 "the playback game and its start script",
@@ -2491,8 +2499,9 @@ end
     }
 
     /// The body of [`a_real_track_is_played_at_any_time`], with every chunk
-    /// of the track moved `pad_blocks` blocks further into the file.
-    fn played_at_any_time(source: &Source, pad_blocks: Option<u32>) {
+    /// of the track moved `pad_blocks` blocks further into the file. True when
+    /// the track has a unit that changes team, whose team was then checked.
+    fn played_at_any_time(source: &Source, pad_blocks: Option<u32>) -> bool {
         let prepared = prepared_from(source, true);
         std::fs::write(
             prepared
@@ -2574,6 +2583,7 @@ end
             assert!(number(l, "health") <= fraction, "{l}");
             assert!(number(l, "build") <= fraction, "{l}");
             assert_eq!(field(l, "wrong_build_state"), "0", "{l}");
+            assert_eq!(field(l, "wrong_team"), "0", "{l}");
         };
         let seeks: Vec<&str> = driver
             .iter()
@@ -2622,6 +2632,30 @@ end
         assert_eq!(explosions("explosions before_death", "before_death"), 0.0);
         assert!(explosions("explosions after_death", "after_death") >= 1.0);
 
+        // A unit that changed team is on the track's team at each frame, after
+        // a seek either side of the change and playing either way past it
+        // (issue #5037).
+        let changed = !driver.iter().any(|l| l.starts_with("team_change none"));
+        if changed {
+            let change = line("team_change ");
+            assert_ne!(field(change, "from"), field(change, "to"), "{change}");
+            let at = number(change, "frame");
+            for (label, after) in [
+                ("after", true),
+                ("before", false),
+                ("after_again", true),
+                ("played_forward", true),
+                ("played_backward", false),
+            ] {
+                let l = line(&format!("team {label} "));
+                assert_eq!(field(l, "engine"), field(l, "wanted"), "{l}");
+                let wanted = if after { "to" } else { "from" };
+                assert_eq!(field(l, "wanted"), field(change, wanted), "{l}");
+                assert_eq!(number(l, "frame") >= at, after, "{l}");
+                agrees(line(&format!("team_{label} ")));
+            }
+        }
+
         // The ground goes forward and comes back.
         let ground: Vec<&str> = driver
             .iter()
@@ -2666,6 +2700,7 @@ end
             .collect();
         assert!(errors.is_empty(), "{errors:#?}");
         assert_eq!(written, 0, "the playback wrote a replay");
+        changed
     }
 
     /// The adapter the headless run uses, shipped to the launch the way
