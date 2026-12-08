@@ -436,6 +436,12 @@ fn case_list() -> Vec<Case> {
     let mut c = case("c7-host-page", 7, "info", "host-audio");
     c.show = true;
     v.push(c);
+    // The control loads its sound from a page in the skin's folder, the one context known to
+    // reach the protocol on every platform, so it measures playing and not loading.
+    let mut c = case("c7-control-scheme-page", 7, "control", "audio");
+    c.src = "scheme";
+    c.show = true;
+    v.push(c);
     v
 }
 
@@ -1252,11 +1258,16 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
 
     // Claim 7. The frame's own report is the only source: it is what a panel can observe.
     let mut claim7 = BTreeMap::new();
-    for id in ["c7-panel", "c7-panel-allow-autoplay", "c7-host-page"] {
+    for id in [
+        "c7-panel",
+        "c7-panel-allow-autoplay",
+        "c7-host-page",
+        "c7-control-scheme-page",
+    ] {
         let s = get(id).expect("case");
         let unmuted = report_field(s, "unmuted-play");
         let muted = report_field(s, "muted-play");
-        if muted != "resolved" {
+        if muted != "resolved" && id == "c7-control-scheme-page" {
             broken.push(format!(
                 "claim 7 control {id}: muted play did not resolve ({muted})"
             ));
