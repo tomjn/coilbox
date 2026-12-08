@@ -302,6 +302,46 @@ pub fn list(root: &Path) -> Result<Vec<Entry>, String> {
     Ok(read_index(root)?.skins)
 }
 
+/// One Markdown page of a skin.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Page {
+    /// Relative to the skin's folder, as `pages/<name>.md`.
+    pub path: String,
+    pub content: String,
+}
+
+/// The Markdown files directly under the installed skin `id`'s `pages` folder,
+/// sorted by name. A skin with no such folder has none.
+pub fn pages(root: &Path, id: &str) -> Result<Vec<Page>, String> {
+    if !valid_id(id) || !read_index(root)?.skins.iter().any(|s| s.id == id) {
+        return Err(format!("no installed skin has the id {id}"));
+    }
+    let entries = match std::fs::read_dir(root.join(id).join("pages")) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(format!("Could not read the skin's pages: {e}")),
+    };
+    let mut pages: Vec<Page> = entries
+        .filter_map(Result::ok)
+        // `file_type` does not follow a link, so nothing outside is read.
+        .filter(|entry| entry.file_type().is_ok_and(|t| t.is_file()))
+        .filter_map(|entry| {
+            let path = entry.path();
+            let name = entry.file_name().into_string().ok()?;
+            let markdown = path
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("md"));
+            let content = markdown.then(|| read_text(&path).ok()).flatten()?;
+            Some(Page {
+                path: format!("pages/{name}"),
+                content,
+            })
+        })
+        .collect();
+    pages.sort_by(|a, b| a.path.cmp(&b.path));
+    Ok(pages)
+}
+
 /// Remove the installed skin `id`. Only a folder the index names is deleted, so
 /// an id such as `staging` removes nothing.
 pub fn remove(root: &Path, id: &str) -> Result<(), String> {
@@ -615,6 +655,49 @@ mod tests {
         // Discarding it again is fine.
         discard(&d.root, &staged.token).unwrap();
         assert!(discard(&d.root, "..").is_err());
+    }
+
+    #[test]
+    fn reads_the_pages_of_an_installed_skin_and_no_other_folder() {
+        let d = dirs();
+        let zip = zip_of(
+            &d.zips,
+            &[
+                ("skin.json", MANIFEST.as_bytes()),
+                ("skin.css", b"a {}"),
+                ("pages/b.md", b"\xef\xbb\xbfB"),
+                ("pages/a.md", b"A"),
+                ("pages/more/c.md", b"C"),
+                ("pages/art.png", b"png"),
+            ],
+        );
+        let staged = stage(&zip, &d.root, SMALL).unwrap();
+        assert!(pages(&d.root, &staged.token).is_err());
+        let id = commit(&d.root, &staged.token, AGREED).unwrap().id;
+
+        let page = |path: &str, content: &str| Page {
+            path: path.into(),
+            content: content.into(),
+        };
+        assert_eq!(
+            pages(&d.root, &id).unwrap(),
+            [page("pages/a.md", "A"), page("pages/b.md", "B")]
+        );
+        for other in ["staging", "..", "", "nope"] {
+            assert!(pages(&d.root, other).is_err(), "{other}");
+        }
+    }
+
+    #[test]
+    fn a_skin_without_a_pages_folder_has_no_pages() {
+        let d = dirs();
+        let zip = zip_of(
+            &d.zips,
+            &[("skin.json", MANIFEST.as_bytes()), ("skin.css", b"a {}")],
+        );
+        let staged = stage(&zip, &d.root, SMALL).unwrap();
+        let id = commit(&d.root, &staged.token, AGREED).unwrap().id;
+        assert_eq!(pages(&d.root, &id).unwrap(), []);
     }
 
     #[test]

@@ -1,6 +1,6 @@
 //! Skin storage plugin (Rust half). A skin is a package that changes how
 //! Coilbox looks. This crate installs one from a zip file, lists the installed
-//! ones and removes them. It does not judge what is in a skin: the frontend
+//! ones, reads their pages and removes them. It does not judge what is in a skin: the frontend
 //! does that between `skin_stage` and `skin_commit` (see
 //! `src/skins/readSkin.ts`).
 //!
@@ -105,6 +105,16 @@ async fn skin_remove<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
     }
 }
 
+/// `skin_pages`: the Markdown pages of the installed skin `id`, as
+/// `{ pages: [{ path, content }] }`, the shape `profile_pages` answers with.
+#[tauri::command]
+async fn skin_pages<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
+    match skins_dir(&app).and_then(|dir| store::pages(&dir, &id)) {
+        Ok(pages) => CliResult::ok(json!({ "pages": pages })),
+        Err(e) => CliResult::err(e),
+    }
+}
+
 /// Build the plugin. Registered as `"coilbox-skins"`.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("coilbox-skins")
@@ -113,7 +123,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             skin_stage,
             skin_commit,
             skin_discard,
-            skin_remove
+            skin_remove,
+            skin_pages
         ])
         .build()
 }
