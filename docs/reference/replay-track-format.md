@@ -501,7 +501,7 @@ A team holds until the next key. A key is a change, so it is later than the unit
 
 The recorder finds a change on a sample frame, so a key can be up to 2 frames after the engine made the change. The track has the frame the recorder wrote.
 
-A reader that does not know these columns gives the team in column 4 for the whole window, which is the team a track from before recorder version 5 gives for the whole match. The Lua reader in `lua/rewind-player` is one of those for now, so playback keeps a unit on one team (issue #5037). The replay page's map view is sent column 4 only (issue #5038).
+A reader that does not know these columns gives the team in column 4 for the whole window, which is the team a track from before recorder version 5 gives for the whole match. The Lua reader in `lua/rewind-player` reads them as `Window:unitTeamAt`, and playback puts a unit on its new team from the frame of the change (issue #5037).
 
 ### Projectiles
 

@@ -34,10 +34,25 @@ fn dir() -> PathBuf {
 }
 
 /// The unit rules parameters are in the fixture so that the Lua reader is
-/// checked against a track that has their columns (issue #5628).
+/// checked against a track that has their columns (issue #5628). Two units
+/// change team, so that it is checked against team keys too (issue #5037).
+/// Unit 0 goes to team 1 and back within the second window. Unit 1 goes to
+/// team 1 near the end of the second window, so the third starts with it on
+/// team 1 and no key. `with_unit_params` adds team 1.
 fn built() -> Track {
     let mut track = common::random_track(SEED, WINDOWS, WINDOW_LENGTH, UNITS);
     common::with_unit_params(&mut track);
+    let second = track.settings.first_frame + WINDOW_LENGTH;
+    for (serial, keys) in [
+        (0, vec![(second + 250, 1), (second + 400, 0)]),
+        (1, vec![(second + 550, 1)]),
+    ] {
+        let unit = track.units.iter_mut().find(|u| u.serial == serial).unwrap();
+        for (frame, team) in keys {
+            assert!(frame > unit.first_frame && frame <= unit.last_frame);
+            unit.teams.push(TeamKey { frame, team });
+        }
+    }
     track
 }
 
@@ -83,6 +98,10 @@ fn frames_to_sample(reader: &mut TrackReader<Cursor<Vec<u8>>>) -> BTreeSet<u32> 
         for u in &w.units {
             edges.push(u.unit.first_frame);
             edges.push(u.unit.last_frame + 1);
+            for k in &u.unit.teams {
+                edges.push(k.frame - 1);
+                edges.push(k.frame);
+            }
         }
         for p in w.projectiles.iter().take(2) {
             edges.push(p.projectile.first_frame);

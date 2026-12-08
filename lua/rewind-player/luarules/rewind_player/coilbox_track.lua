@@ -361,6 +361,7 @@ local function decodeWindow(chunk, index, header)
 	local targetCount = countsOf(chunk, 10, 1, n)
 	local poseCount = countsOf(chunk, 11, 2, n)
 	local queueCount = countsOf(chunk, 12, 2, n)
+	local teamCount = countsOf(chunk, 13, 2, n)
 
 	-- Transform keys.
 	local transformFirst, total = layout(transformCount, n)
@@ -477,6 +478,15 @@ local function decodeWindow(chunk, index, header)
 	w.queueItemDef = exactly(column(chunk, 74, 2), items, 74)
 	w.queueItemX, w.queueItemZ = itemX, itemZ
 	w.queueItemFacing = exactly(column(chunk, 77, 1), items, 77)
+
+	-- Team keys. Each is a change of team, held until the next. A unit with none
+	-- is on the team in column 4 for the whole window.
+	local teamFirst
+	teamFirst, total = layout(teamCount, n)
+	times = exactly(column(chunk, 14, 2), total, 14)
+	toFrames(times, teamFirst, teamCount, n, start, "the team of a unit")
+	w.unitTeamFirst, w.unitTeamCount, w.teamTime = teamFirst, teamCount, times
+	w.teamValue = exactly(column(chunk, 15, 1), total, 15)
 
 	-- Projectiles.
 	local serials = column(chunk, 80, 4)
@@ -610,6 +620,22 @@ end
 --- Whether unit `i` exists at `frame`.
 function Window:unitExistsAt(i, frame)
 	return frame >= self.unitFirstFrame[i] and frame <= self.unitLastFrame[i]
+end
+
+--- Unit `i`'s team at `frame`: the team in column 4, or the last team key at
+-- or before `frame`. A unit changes team a handful of times at most, so the
+-- keys are walked.
+function Window:unitTeamAt(i, frame)
+	local team = self.unitTeam[i]
+	local first = self.unitTeamFirst[i]
+	local times, values = self.teamTime, self.teamValue
+	for j = first, first + self.unitTeamCount[i] - 1 do
+		if times[j] > frame then
+			break
+		end
+		team = values[j]
+	end
+	return team
 end
 
 --- Whether projectile `p` exists at `frame`.
