@@ -59,17 +59,23 @@ const PACKAGE: Package = Package {
     extensions: ALLOWED_EXTENSIONS,
 };
 
-/// A zip unpacked into staging, waiting for the frontend to read it. `json`,
-/// `files` and `texts` are the input of the frontend's `readSkin`.
+/// What the frontend's `readSkin` takes from a skin's folder.
 #[derive(Serialize, Debug)]
-pub struct Staged {
-    pub token: String,
+pub struct SkinFiles {
     /// The text of `skin.json`.
     pub json: String,
     /// Paths relative to the folder holding `skin.json`, with `/` separators.
     pub files: Vec<String>,
     /// The text of each `.css` and `.md` file, keyed by its path in `files`.
     pub texts: BTreeMap<String, String>,
+}
+
+/// A zip unpacked into staging, waiting for the frontend to read it.
+#[derive(Serialize, Debug)]
+pub struct Staged {
+    pub token: String,
+    #[serde(flatten)]
+    pub skin: SkinFiles,
     /// How many entries were left out: hidden files and unknown file types.
     pub skipped: usize,
 }
@@ -186,11 +192,11 @@ fn sha256_of(path: &Path) -> std::io::Result<String> {
         .collect())
 }
 
-/// What the frontend needs from an unpacked skin.
-fn read_staged(dir: &Path, token: String, skipped: usize) -> Result<Staged, String> {
+/// What the frontend needs from a skin's folder.
+fn read_files(dir: &Path) -> Result<SkinFiles, String> {
     let unreadable = |file: &str, e: std::io::Error| format!("Could not read {file}: {e}");
     let mut files = Vec::new();
-    list_files(dir, "", &mut files).map_err(|e| unreadable("the unpacked skin", e))?;
+    list_files(dir, "", &mut files).map_err(|e| unreadable("the skin's folder", e))?;
     files.sort();
 
     let json = read_text(&dir.join(MANIFEST_FILE)).map_err(|e| unreadable(MANIFEST_FILE, e))?;
@@ -204,13 +210,7 @@ fn read_staged(dir: &Path, token: String, skipped: usize) -> Result<Staged, Stri
             texts.insert(file.clone(), text);
         }
     }
-    Ok(Staged {
-        token,
-        json,
-        files,
-        texts,
-        skipped,
-    })
+    Ok(SkinFiles { json, files, texts })
 }
 
 /// Unpack a zip into a fresh folder under `root/staging`. Anything an earlier
@@ -232,7 +232,11 @@ pub fn stage(zip_path: &Path, root: &Path, limits: Limits) -> Result<Staged, Str
             sha256_of(zip_path).map_err(|e| format!("Could not read the zip file: {e}"))?;
         std::fs::write(staging.join(format!("{token}.sha256")), sha256)
             .map_err(|e| format!("Could not write to the install folder: {e}"))?;
-        read_staged(&dest, token.clone(), skipped)
+        Ok(Staged {
+            token: token.clone(),
+            skin: read_files(&dest)?,
+            skipped,
+        })
     });
     if staged.is_err() {
         let _ = std::fs::remove_dir_all(&staging);
@@ -300,6 +304,14 @@ pub fn commit(root: &Path, token: &str, agreed: Contents) -> Result<Entry, Strin
 /// The installed skins, in the order they were installed.
 pub fn list(root: &Path) -> Result<Vec<Entry>, String> {
     Ok(read_index(root)?.skins)
+}
+
+/// The files of the installed skin `id`, for `readSkin` to check again at boot.
+pub fn read(root: &Path, id: &str) -> Result<SkinFiles, String> {
+    if !valid_id(id) || !read_index(root)?.skins.iter().any(|s| s.id == id) {
+        return Err(format!("no installed skin has the id {id}"));
+    }
+    read_files(&root.join(id))
 }
 
 /// One Markdown page of a skin.
@@ -447,9 +459,9 @@ mod tests {
     fn stages_a_good_zip() {
         let d = dirs();
         let staged = stage(&good_zip(&d), &d.root, SMALL).unwrap();
-        assert_eq!(staged.json, MANIFEST);
+        assert_eq!(staged.skin.json, MANIFEST);
         assert_eq!(
-            staged.files,
+            staged.skin.files,
             [
                 "art/logo.png",
                 "pages/about.md",
@@ -459,7 +471,7 @@ mod tests {
             ]
         );
         assert_eq!(
-            staged.texts,
+            staged.skin.texts,
             BTreeMap::from([
                 ("pages/about.md".to_string(), "# About".to_string()),
                 ("skin.css".to_string(), "body{}".to_string()),
@@ -488,8 +500,8 @@ mod tests {
             ],
         );
         let staged = stage(&zip, &d.root, SMALL).unwrap();
-        assert_eq!(staged.files, ["skin.css", "skin.json"]);
-        assert!(staged.texts.contains_key("skin.css"));
+        assert_eq!(staged.skin.files, ["skin.css", "skin.json"]);
+        assert!(staged.skin.texts.contains_key("skin.css"));
     }
 
     #[test]
@@ -505,7 +517,7 @@ mod tests {
             ],
         );
         let staged = stage(&zip, &d.root, SMALL).unwrap();
-        assert_eq!(staged.files, ["skin.json"]);
+        assert_eq!(staged.skin.files, ["skin.json"]);
         assert_eq!(staged.skipped, 3);
     }
 
@@ -513,7 +525,7 @@ mod tests {
     fn strips_a_byte_order_mark_from_the_texts() {
         let d = dirs();
         let zip = zip_of(&d.zips, &[("skin.json", "\u{feff}{}".as_bytes())]);
-        assert_eq!(stage(&zip, &d.root, SMALL).unwrap().json, "{}");
+        assert_eq!(stage(&zip, &d.root, SMALL).unwrap().skin.json, "{}");
     }
 
     /// A refused zip leaves nothing behind.
@@ -685,6 +697,22 @@ mod tests {
         );
         for other in ["staging", "..", "", "nope"] {
             assert!(pages(&d.root, other).is_err(), "{other}");
+        }
+    }
+
+    #[test]
+    fn reads_the_files_of_an_installed_skin_and_no_other_folder() {
+        let d = dirs();
+        let staged = stage(&good_zip(&d), &d.root, SMALL).unwrap();
+        assert!(read(&d.root, &staged.token).is_err());
+        let id = commit(&d.root, &staged.token, AGREED).unwrap().id;
+
+        let skin = read(&d.root, &id).unwrap();
+        assert_eq!(skin.json, MANIFEST);
+        assert_eq!(skin.files, staged.skin.files);
+        assert_eq!(skin.texts, staged.skin.texts);
+        for other in ["staging", "..", "", "nope"] {
+            assert!(read(&d.root, other).is_err(), "{other}");
         }
     }
 
