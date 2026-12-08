@@ -16345,6 +16345,10 @@ msgstr "Cruise altitude, elmos"
 msgid "Crush resistance"
 msgstr "Crush resistance"
 
+#: src/skins/readSkin.ts
+msgid "css is {shown}, which is not a .css file."
+msgstr "css is {shown}, which is not a .css file."
+
 #: src/content/pages/components/CommandRateExportButton.tsx
 #: src/content/pages/components/MatchStatsExportButton.tsx
 msgid "CSV"

@@ -230,6 +230,17 @@ describe("readSkin refusals in skin.json", () => {
     expect(r.refusals[0].message).toContain(JSON.stringify(path));
   });
 
+  it.each(["skin.json", "art/logo.png"])(
+    "refuses css %s, which is not a .css file",
+    (path) => {
+      const r = read({ css: path });
+      expect(rules(r)).toEqual(["css-type"]);
+      expect(r.refusals[0].file).toBe("skin.json");
+      expect(r.refusals[0].message).toContain(`css is ${JSON.stringify(path)}`);
+      expect(r.contains.css).toBe(false);
+    },
+  );
+
   it("accepts ./, @skin/ and .. inside the folder", () => {
     const r = read(
       {

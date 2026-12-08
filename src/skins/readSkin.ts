@@ -91,6 +91,8 @@ export type SkinRule =
   | "path-missing"
   /** A path is a `data:`, `http:` or `https:` address. */
   | "path-remote"
+  /** `css` names a file that is not a `.css` file. */
+  | "css-type"
   /** A stylesheet has an `@import`. */
   | "css-import"
   /** A `url()` in CSS names something that is not a file in the package. */
@@ -597,7 +599,14 @@ export function readSkin(input: SkinReadInput): SkinReadResult {
       reader.dropped.push("css");
     } else {
       const path = reader.path("css", raw.css);
-      if (path !== undefined) {
+      if (path !== undefined && extOf(path) !== "css") {
+        const shown = JSON.stringify(raw.css);
+        reader.refuse(
+          SKIN_JSON,
+          "css-type",
+          t`css is ${shown}, which is not a .css file.`,
+        );
+      } else if (path !== undefined) {
         skin.css = raw.css;
         const text = input.texts[path];
         // The caller's mistake, not the skin's, so it is not a refusal.
