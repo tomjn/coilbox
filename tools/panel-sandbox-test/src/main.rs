@@ -440,6 +440,8 @@ fn case_list() -> Vec<Case> {
     // reach the protocol on every platform, so it measures playing and not loading.
     let mut c = case("c7-control-scheme-page", 7, "control", "audio");
     c.src = "scheme";
+    // No CSP, so the blob route is open too.
+    c.csp = "none";
     c.show = true;
     v.push(c);
     v
@@ -1298,17 +1300,21 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         let s = get(id).expect("case");
         let unmuted = report_field(s, "unmuted-play");
         let muted = report_field(s, "muted-play");
-        if muted != "resolved" && id == "c7-control-scheme-page" {
+        let blob_unmuted = report_field(s, "blob-unmuted-play");
+        let blob_muted = report_field(s, "blob-muted-play");
+        if muted != "resolved" && blob_muted != "resolved" && id == "c7-control-scheme-page" {
             broken.push(format!(
-                "claim 7 control {id}: muted play did not resolve ({muted})"
+                "claim 7 control {id}: muted play did not resolve ({muted}, from a blob {blob_muted})"
             ));
         }
         claim7.insert(
             id,
             json!({
-                "plays_before_click": unmuted == "resolved" || report_field(s, "audiocontext-state-after-resume") == "running",
+                "plays_before_click": unmuted == "resolved" || blob_unmuted == "resolved" || report_field(s, "audiocontext-state-after-resume") == "running",
                 "unmuted_play": unmuted,
                 "muted_play": muted,
+                "blob_unmuted_play": blob_unmuted,
+                "blob_muted_play": blob_muted,
                 "audiocontext_initial": report_field(s, "audiocontext-initial-state"),
                 "audiocontext_after_resume": report_field(s, "audiocontext-state-after-resume"),
             }),

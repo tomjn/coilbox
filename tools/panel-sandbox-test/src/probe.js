@@ -353,6 +353,24 @@
     }
     play('unmuted-play', false)
     play('muted-play', true)
+    // The same sound from a blob, for webviews that will not play media from a custom scheme.
+    fetch(url)
+      .then((r) => r.blob())
+      .then((b) => {
+        const blobUrl = URL.createObjectURL(b)
+        for (const [key, muted] of [
+          ['blob-unmuted-play', false],
+          ['blob-muted-play', true]
+        ]) {
+          const a = new Audio(blobUrl)
+          a.muted = muted
+          a.play().then(
+            () => note(key, 'resolved'),
+            (e) => note(key, 'rejected ' + e.name)
+          )
+        }
+      })
+      .catch((e) => note('blob-muted-play', 'fetch failed ' + e))
   }
 
   function start() {
