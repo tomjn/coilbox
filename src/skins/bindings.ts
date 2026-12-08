@@ -59,3 +59,24 @@ export const skinRemove = defineCommand<{ id: string }, Record<string, never>>(
   "coilbox-skins",
   "skin_remove",
 );
+
+/** The files of an installed skin, as `readSkin` takes them. */
+export const skinRead = defineCommand<
+  { id: string },
+  { json: string; files: string[]; texts: Record<string, string> }
+>("coilbox-skins", "skin_read");
+
+/**
+ * Put a skin on trial, or end the trial with `null`. The id is held until
+ * Coilbox quits and never saved. Reload the page to apply it.
+ */
+export const skinTrialSet = defineCommand<
+  { id: string | null },
+  Record<string, never>
+>("coilbox-skins", "skin_trial_set");
+
+/** The skin on trial, or `null` when none is. */
+export const skinTrialGet = defineCommand<
+  Record<string, never>,
+  { id: string | null }
+>("coilbox-skins", "skin_trial_get");

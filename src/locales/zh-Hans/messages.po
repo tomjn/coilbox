@@ -25356,6 +25356,10 @@ msgstr "来自回放"
 msgid "From the setup pack {title}"
 msgstr "来自设置包 {title}"
 
+#: src/sound/MusicSource.tsx
+msgid "From the skin"
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "front"

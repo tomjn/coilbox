@@ -25363,6 +25363,10 @@ msgstr "Dal replay"
 msgid "From the setup pack {title}"
 msgstr "Dal pacchetto di configurazione {title}"
 
+#: src/sound/MusicSource.tsx
+msgid "From the skin"
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "front"

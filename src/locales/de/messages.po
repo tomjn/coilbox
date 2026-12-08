@@ -25356,6 +25356,10 @@ msgstr "Aus der Wiederholung"
 msgid "From the setup pack {title}"
 msgstr "Aus dem Setup-Paket {title}"
 
+#: src/sound/MusicSource.tsx
+msgid "From the skin"
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "front"

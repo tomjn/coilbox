@@ -49,6 +49,11 @@ export interface WelcomeConfig {
    * file reference (resolved like {@link WelcomeConfig.html}).
    */
   css?: string;
+  /**
+   * A skin's welcome, the path of a panel in its folder. Only a skin sets it,
+   * and a skin sets nothing else here.
+   */
+  panel?: string;
 }
 
 /** An external link a profile adds to the sidebar (and home launcher). */
@@ -331,6 +336,13 @@ export interface Profile {
   /** Force the colour scheme each launch: "light" | "dark" | "system". */
   mode?: ThemeMode;
   /**
+   * A stylesheet for Coilbox's own page, by its path in the skin's folder. Only
+   * an active skin's is applied (see `../skins/activeSkin`).
+   */
+  css?: string;
+  /** A panel drawn behind the whole app. Only a skin sets it. */
+  backdrop?: { panel: string };
+  /**
    * Seed the initial fullscreen state. A default, not a force: it applies only
    * until the user toggles fullscreen (F11 / top-bar button / setting), after
    * which their persisted choice wins on every subsequent launch.
@@ -567,6 +579,8 @@ const EMPTY_PROFILE: Profile = { version: 1 };
 // awaits it), so getProfile()/getProfileSource() can be read synchronously
 // anywhere afterwards — the same pattern the settings cache uses.
 let loaded: Profile = EMPTY_PROFILE;
+/** The distribution's own profile, before any skin is combined with it. */
+let distribution: Profile = EMPTY_PROFILE;
 let loadedSource: ProfileSource = "default";
 let loadedRoot = "";
 let loadedIconError = "";
@@ -589,11 +603,13 @@ export function loadProfile(): Promise<{
       .then((res) => {
         try {
           loaded = JSON.parse(res.json) as Profile;
+          distribution = loaded;
           loadedError = null;
           loadedErrorSnippet = null;
         } catch (e) {
           console.warn("profile: failed to parse profile.json", e);
           loaded = EMPTY_PROFILE;
+          distribution = EMPTY_PROFILE;
           const detail = describeJsonError(res.json, e);
           loadedError = detail.message;
           loadedErrorSnippet = detail.snippet ?? null;
@@ -825,9 +841,27 @@ export function applyProfileSidebarSeed(): void {
   }
 }
 
-/** The profile loaded at startup (empty until `loadProfile()` resolves). */
+/**
+ * The profile the app runs on: the distribution's, combined with the active
+ * skin at startup (see `../skins/combineProfile`). Empty until `loadProfile()`
+ * resolves.
+ */
 export function getProfile(): Profile {
   return loaded;
+}
+
+/** The distribution's own `profile.json`, without the active skin. */
+export function getDistributionProfile(): Profile {
+  return distribution;
+}
+
+/**
+ * Replace the profile {@link getProfile} answers with the distribution's
+ * combined with the active skin. Called once at startup, before anything reads
+ * the profile.
+ */
+export function setCombinedProfile(profile: Profile): void {
+  loaded = profile;
 }
 
 /** Where the loaded profile came from. */

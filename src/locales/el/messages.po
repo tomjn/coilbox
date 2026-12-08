@@ -25363,6 +25363,10 @@ msgstr "Από την επανάληψη"
 msgid "From the setup pack {title}"
 msgstr "Από το πακέτο ρύθμισης {title}"
 
+#: src/sound/MusicSource.tsx
+msgid "From the skin"
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "front"

@@ -1,0 +1,180 @@
+import { setPresentationFiles, skinFiles } from "../profile/fileSource";
+import {
+  type Profile,
+  type SplashConfig,
+  setCombinedProfile,
+} from "../profile/profile";
+import { skinRead, skinTrialGet } from "./bindings";
+import { combineProfile, type PickedLook } from "./combineProfile";
+import { readSkin, type Skin, type SkinReadInput } from "./readSkin";
+import { loadSkinStylesheet, rewriteSkinCss } from "./skinStylesheet";
+
+/**
+ * Which skin Coilbox starts with, worked out once at boot. The trial id the
+ * skins plugin holds wins over the `skins.active` setting, so a skin picked for
+ * a trial applies after the page reloads and is gone after Coilbox restarts.
+ */
+
+/** The setting holding the kept skin: an installed skin's id or {@link STANDARD}. */
+export const ACTIVE_SKIN_KEY = "skins.active";
+
+/** The id that picks Coilbox's own look, with none of the distribution's. */
+export const STANDARD = "standard";
+
+/** The skin Coilbox started with. */
+export interface ActiveSkin {
+  /** The id that was picked, or null when nothing was. */
+  id: string | null;
+  /** Whether the id came from a trial or from the setting. */
+  from: "trial" | "setting" | null;
+  /** What the profile was combined with. */
+  picked: PickedLook;
+  /**
+   * Why the picked skin was not applied, when it was not: it is no longer
+   * installed, or it fails the install checks. Coilbox then starts as if
+   * {@link STANDARD} were picked.
+   */
+  problem: string | null;
+}
+
+const NOTHING: ActiveSkin = {
+  id: null,
+  from: null,
+  picked: null,
+  problem: null,
+};
+
+let active: ActiveSkin = NOTHING;
+
+/** The skin Coilbox started with (nothing picked until boot works it out). */
+export function getActiveSkin(): ActiveSkin {
+  return active;
+}
+
+/** The id the setting holds, from its raw JSON in the settings cache. */
+function storedId(raw: string | null): string | null {
+  if (raw === null) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    return typeof value === "string" && value !== "" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Point the `url()` addresses in the skin's CSS values at its folder, since
+ * Coilbox's page is not in that folder.
+ */
+function withSkinAddresses(id: string, skin: Skin): Skin {
+  const out: Skin = { ...skin };
+  const css = (value: unknown) =>
+    typeof value === "string" ? rewriteSkinCss(id, value, "") : value;
+  if (skin.theme && typeof skin.theme === "object")
+    out.theme = Object.fromEntries(
+      Object.entries(skin.theme).map(([name, value]) => [name, css(value)]),
+    ) as Record<string, string>;
+  if (skin.background !== undefined)
+    out.background = css(skin.background) as string;
+  if (skin.splash && typeof skin.splash === "object")
+    out.splash = {
+      ...skin.splash,
+      background: css(skin.splash.background) as SplashConfig["background"],
+    };
+  return out;
+}
+
+/**
+ * Work out the active skin from the trial id and the raw `skins.active` value.
+ * `read` fetches an installed skin's files and throws when there is no such
+ * skin.
+ */
+export async function resolveActiveSkin(
+  trial: string | null,
+  stored: string | null,
+  read: (id: string) => Promise<SkinReadInput>,
+): Promise<ActiveSkin> {
+  const setting = storedId(stored);
+  const id = trial ?? setting;
+  if (id === null) return NOTHING;
+  const from = trial !== null ? "trial" : "setting";
+  if (id === STANDARD) return { id, from, picked: STANDARD, problem: null };
+  const standard = (problem: string): ActiveSkin => ({
+    id,
+    from,
+    picked: STANDARD,
+    problem,
+  });
+
+  let input: SkinReadInput;
+  try {
+    input = await read(id);
+  } catch (e) {
+    return standard(`The skin ${id} is not installed: ${String(e)}`);
+  }
+  let result: ReturnType<typeof readSkin>;
+  try {
+    result = readSkin(input);
+  } catch (e) {
+    return standard(`The skin ${id} could not be read: ${String(e)}`);
+  }
+  if (!result.skin || result.refusals.length > 0)
+    return standard(
+      `The skin ${id} fails the install checks: ${result.refusals
+        .map((r) => `${r.file}: ${r.message}`)
+        .join(" ")}`,
+    );
+  return {
+    id,
+    from,
+    picked: withSkinAddresses(id, result.skin),
+    problem: null,
+  };
+}
+
+/**
+ * Combine the distribution's profile with the active skin and make the result
+ * what `getProfile()` answers. Call before any other boot read of the profile.
+ * Returns the combined profile.
+ */
+export async function applyActiveSkin(
+  distribution: Profile,
+  stored: string | null,
+): Promise<Profile> {
+  let trial: string | null = null;
+  try {
+    trial = (await skinTrialGet({})).id;
+  } catch (e) {
+    console.warn("skins: could not read the skin on trial", e);
+  }
+  active = await resolveActiveSkin(trial, stored, (id) => skinRead({ id }));
+  if (active.problem)
+    console.warn(`skins: starting as standard Coilbox. ${active.problem}`);
+  // "Show all of Coilbox" has no switch yet (issue #5804).
+  const profile = combineProfile(distribution, active.picked, false);
+  setCombinedProfile(profile);
+  if (active.id !== null && typeof active.picked === "object")
+    setPresentationFiles(skinFiles(active.id));
+  return profile;
+}
+
+/** The `<style>` element holding the active skin's stylesheet. */
+const STYLE_ID = "coilbox-skin-css";
+
+/**
+ * Add the active skin's stylesheet to the page, after Coilbox's own CSS so it
+ * wins a tie. Does nothing without a skin or when the file cannot be used.
+ */
+export async function applySkinStylesheet(): Promise<void> {
+  const { id, picked } = active;
+  if (id === null || typeof picked !== "object" || !picked?.css) return;
+  const css = await loadSkinStylesheet(id, picked.css);
+  if (css === null) {
+    console.warn(`skins: the stylesheet of skin ${id} could not be applied`);
+    return;
+  }
+  const style = document.createElement("style");
+  style.id = STYLE_ID;
+  style.textContent = css;
+  document.head.append(style);
+}
