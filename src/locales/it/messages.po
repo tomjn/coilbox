@@ -8060,6 +8060,38 @@ msgstr "{what} selezionato"
 msgid "{when} · {doing}"
 msgstr "{when} · {doing}"
 
+#: src/skins/readSkin.ts
+msgid "{where} {shown} is not a file in the skin."
+msgstr ""
+
+#: src/skins/readSkin.ts
+msgid "{where} builds an address from var(), env() or attr(), so Coilbox cannot check it."
+msgstr ""
+
+#: src/skins/readSkin.ts
+msgid "{where} has an @import. A skin's stylesheet must be one file."
+msgstr ""
+
+#: src/skins/readSkin.ts
+msgid "{where} has url({shown}), which is not a file in the skin."
+msgstr ""
+
+#: src/skins/readSkin.ts
+msgid "{where} is {shown}, an absolute path. A skin's paths are relative to its folder."
+msgstr ""
+
+#: src/skins/readSkin.ts
+msgid "{where} is {shown}, an address on the internet. A skin may only use its own files."
+msgstr ""
+
+#: src/skins/readSkin.ts
+msgid "{where} is {shown}, which is not a file in the skin."
+msgstr ""
+
+#: src/skins/readSkin.ts
+msgid "{where} is {shown}, which is outside the skin's folder."
+msgstr ""
+
 #: src/conquest/handmade/archive.ts
 #, fuzzy
 msgid "{where} is not valid JSON, so its settings are not used."
@@ -47543,6 +47575,22 @@ msgstr "Skeletor S3O"
 msgid "Skill"
 msgstr "Abilità"
 
+#: src/skins/readSkin.ts
+msgid "skin.json has no name."
+msgstr ""
+
+#: src/skins/readSkin.ts
+msgid "skin.json has version {shown}. This Coilbox reads version 1."
+msgstr ""
+
+#: src/skins/readSkin.ts
+msgid "skin.json is not valid JSON. {detail}"
+msgstr ""
+
+#: src/skins/readSkin.ts
+msgid "skin.json must hold a JSON object."
+msgstr ""
+
 #: src/onboarding/Wizard.tsx
 #, fuzzy
 msgid "Skip"
@@ -51846,6 +51894,10 @@ msgstr ""
 msgid "The hub's track is not a playable track of this match, so it was not kept."
 msgstr ""
 
+#: src/skins/readSkin.ts
+msgid "The image"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "The in-world height (in map units) that pure black in the heightmap maps to — the map's lowest point. Below 0 is underwater."
@@ -52418,6 +52470,10 @@ msgstr "Le altre mappe sono contate con gli stessi filtri. Niente qui verifica s
 #, fuzzy
 msgid "The outcome could not be read from the replay. How did the battle end?"
 msgstr "Impossibile leggere l’esito dal replay. Come è finita la battaglia?"
+
+#: src/skins/readSkin.ts
+msgid "The page background"
+msgstr ""
 
 #: src/content/mapImage.ts
 #: src/lego/projects.ts
