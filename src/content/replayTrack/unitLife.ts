@@ -38,6 +38,8 @@ export interface UnitTarget {
 
 /** A unit at one frame, for the selected unit's card (#5652). */
 export interface UnitDetail {
+  /** The team that has it at this frame. */
+  team: number;
   /** 0 to 1. */
   health: number;
   /** 0 to 1, with 1 for complete. */
@@ -124,6 +126,7 @@ export function unitDetailIn(
   }
   targets.sort((a, b) => a.weapon - b.weapon);
   return {
+    team: teamAt(w, i, frame),
     health: status.health,
     build: status.build,
     shield: shieldAt(w, i, frame),

@@ -215,7 +215,8 @@ export function SelectedUnitCard({
   const aimed = [...new Set(targets.map(targetWords))];
 
   const name = nameOf(defName);
-  const whose = owner(chosen.team);
+  // A dead unit has no reading, so it is named by the team it ended on.
+  const whose = owner(gone && life ? life.team : (detail?.team ?? chosen.team));
   const killCount = tally
     ? plural(tally.count, { one: "# kill", other: "# kills" })
     : "";
