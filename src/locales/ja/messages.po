@@ -25356,6 +25356,10 @@ msgstr "リプレイから"
 msgid "From the setup pack {title}"
 msgstr "セットアップパック {title} から"
 
+#: src/sound/MusicSource.tsx
+msgid "From the skin"
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "front"

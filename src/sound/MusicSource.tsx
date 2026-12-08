@@ -6,6 +6,7 @@ import { SettingRow } from "@/components/SettingRow";
 import { useUnitsyncGameHeaders } from "@/content/config";
 import { useHostContent } from "@/multiplayer/battles/useHostContent";
 import { GamePickerField } from "@/play/pages/components/GamePickerButton";
+import { presentationFiles } from "@/profile/fileSource";
 import { getProfileSound } from "@/profile/profile";
 import {
   defaultMusicSource,
@@ -64,7 +65,10 @@ export function MusicSource() {
               // so it is clear the option exists and why it is unavailable.
               {
                 value: "profile",
-                label: t`Bundled`,
+                label:
+                  presentationFiles().kind === "skin"
+                    ? t`From the skin`
+                    : t`Bundled`,
                 description: hasProfileTracks
                   ? undefined
                   : t`This build ships no music.`,

@@ -115,6 +115,48 @@ async fn skin_pages<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
     }
 }
 
+/// `skin_read`: the files of the installed skin `id`, as `{ json, files, texts }`,
+/// so the frontend's `readSkin` can check it again before applying it.
+#[tauri::command]
+async fn skin_read<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
+    match skins_dir(&app).and_then(|dir| store::read(&dir, &id)) {
+        Ok(skin) => CliResult::ok(json!(skin)),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// The skin on trial: an installed skin's id or `standard`. Held for the life of
+/// the process and never written to disk, so restarting Coilbox ends the trial.
+static TRIAL: Mutex<Option<String>> = Mutex::new(None);
+
+/// Put `id` on trial, or end the trial when it is `None`.
+fn set_trial(slot: &Mutex<Option<String>>, id: Option<String>) -> Result<(), String> {
+    if let Some(id) = &id {
+        if !coilbox_portable::valid_id(id) {
+            return Err(format!("invalid skin id: {id}"));
+        }
+    }
+    *slot.lock().expect("trial lock poisoned") = id;
+    Ok(())
+}
+
+/// `skin_trial_set`: put the skin `id` on trial, or end the trial when `id` is
+/// null. The page reloads afterwards to apply it.
+#[tauri::command]
+async fn skin_trial_set(id: Option<String>) -> CliResult {
+    match set_trial(&TRIAL, id) {
+        Ok(()) => CliResult::ok(json!({})),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `skin_trial_get`: the skin on trial, as `{ id }`, with `id` null when none is.
+#[tauri::command]
+async fn skin_trial_get() -> CliResult {
+    let id = TRIAL.lock().expect("trial lock poisoned").clone();
+    CliResult::ok(json!({ "id": id }))
+}
+
 /// Build the plugin. Registered as `"coilbox-skins"`.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("coilbox-skins")
@@ -124,7 +166,26 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             skin_commit,
             skin_discard,
             skin_remove,
-            skin_pages
+            skin_pages,
+            skin_read,
+            skin_trial_set,
+            skin_trial_get
         ])
         .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_trial_holds_one_valid_id_until_it_ends() {
+        let slot = Mutex::new(None);
+        set_trial(&slot, Some("standard".into())).unwrap();
+        assert_eq!(slot.lock().unwrap().as_deref(), Some("standard"));
+        assert!(set_trial(&slot, Some("../x".into())).is_err());
+        assert_eq!(slot.lock().unwrap().as_deref(), Some("standard"));
+        set_trial(&slot, None).unwrap();
+        assert_eq!(*slot.lock().unwrap(), None);
+    }
 }

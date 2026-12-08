@@ -9,6 +9,9 @@ const COMMANDS: &[&str] = &[
     "skin_discard",
     "skin_remove",
     "skin_pages",
+    "skin_read",
+    "skin_trial_set",
+    "skin_trial_get",
 ];
 
 fn main() {

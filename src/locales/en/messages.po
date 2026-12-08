@@ -20793,6 +20793,10 @@ msgstr "From the replay"
 msgid "From the setup pack {title}"
 msgstr "From the setup pack {title}"
 
+#: src/sound/MusicSource.tsx
+msgid "From the skin"
+msgstr "From the skin"
+
 #: src/lego/connectors.ts
 msgid "front"
 msgstr "front"

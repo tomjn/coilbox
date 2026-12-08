@@ -38,6 +38,11 @@ import {
   announceSettingsLoadProblem,
   createTauriSettingsStorage,
 } from "./settings-storage";
+import {
+  ACTIVE_SKIN_KEY,
+  applyActiveSkin,
+  applySkinStylesheet,
+} from "./skins/activeSkin";
 import "./index.css";
 
 const root = document.getElementById("root");
@@ -61,7 +66,7 @@ if (import.meta.env.DEV) performance.mark("coilbox:boot:settings");
 // Load the distribution profile (a bundler-supplied .coilbox/profile.json) before
 // first render so the title, theme, and welcome are applied without a flash of the
 // default. Absent profile => empty, so vanilla Coilbox is untouched.
-const { profile } = await loadProfile();
+const { profile: distribution } = await loadProfile();
 if (import.meta.env.DEV) performance.mark("coilbox:boot:profile");
 
 // Read the profile's language packs (.coilbox/locales/<code>/), so the catalog
@@ -74,6 +79,16 @@ if (import.meta.env.DEV) performance.mark("coilbox:boot:locale-packs");
 // the system's when it is unset.
 await loadLocale(bootLocale(settingsStorage.get(LANGUAGE_KEY)));
 if (import.meta.env.DEV) performance.mark("coilbox:boot:locale");
+
+// Combine the distribution profile with the active skin: the one on trial, else the `skins.active`
+// setting (issue #5796). Every step below runs on the combined profile, and the
+// skin's files are read from its own folder.
+const profile = await applyActiveSkin(
+  distribution,
+  settingsStorage.get(ACTIVE_SKIN_KEY),
+);
+if (import.meta.env.DEV) performance.mark("coilbox:boot:skin");
+
 if (settingsStorage.loadProblem) {
   announceSettingsLoadProblem(settingsStorage.loadProblem);
 }
@@ -199,6 +214,11 @@ if (profile.theme) {
     document.documentElement.style.setProperty(name, value);
   }
 }
+
+// The skin's stylesheet goes in after the theme, already checked by readSkin at
+// boot. A no-op without a skin or when it names no stylesheet.
+await applySkinStylesheet();
+if (import.meta.env.DEV) performance.mark("coilbox:boot:skin-css");
 
 // Coilbox owns `/` for everyone, branded or not (issue #985). CoilboxHome picks
 // the arm: a profile with a `welcome` gets that welcome as the whole page, and

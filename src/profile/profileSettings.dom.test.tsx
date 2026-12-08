@@ -27,7 +27,7 @@ const scaffoldProfile = vi.hoisted(() =>
 const reloadProfile = vi.hoisted(() => vi.fn());
 
 vi.mock("./profile", () => ({
-  getProfile: () => state.profile,
+  getDistributionProfile: () => state.profile,
   getProfileSource: () => state.source,
   isProfileAuthoringEnabled: () => state.authoring,
 }));

@@ -27,7 +27,7 @@ import {
 } from "./authoring";
 import HealthChecklist from "./HealthChecklist";
 import {
-  getProfile,
+  getDistributionProfile,
   getProfileSource,
   isProfileAuthoringEnabled,
 } from "./profile";
@@ -40,7 +40,7 @@ import {
  */
 export default function ProfileSettings() {
   const { t } = useLingui();
-  const profile = getProfile();
+  const profile = getDistributionProfile();
   const loaded = getProfileSource() !== "default";
 
   const hidden = profile.hide ?? [];
@@ -276,7 +276,7 @@ function CreateRow() {
       }
       const installedGames = installedGameNames(scan.data?.games ?? []);
       const profile = buildScaffoldProfile({
-        title: getProfile().title ?? "Coilbox",
+        title: getDistributionProfile().title ?? "Coilbox",
         mode,
         accent,
         features,

@@ -38,7 +38,7 @@ import { describeJsonError } from "./jsonError";
 import { linkIconNames } from "./links";
 import { resolveOnlyOwnMaps } from "./onlyOwnMaps";
 import {
-  getProfile,
+  getDistributionProfile,
   getProfileError,
   getProfileErrorSnippet,
   getProfileIconError,
@@ -242,7 +242,7 @@ export function useHealthChecks(): { checks: HealthCheck[]; loading: boolean } {
 
       if (cancelled) return;
 
-      const profile = getProfile();
+      const profile = getDistributionProfile();
       // Every settings-section id in the app — the set `hideSettings` can affect
       // (applyProfileSettingsHiding wraps them all). The authoritative source of truth.
       const settingsIds = plugins.flatMap(
