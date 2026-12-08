@@ -135,7 +135,8 @@ pub struct Adapter {
     pub player_widgets: BTreeMap<String, String>,
     /// Widget files, relative to `luaui/widgets/`, that work something out
     /// from what they have seen, each with how many frames back they look.
-    /// After a seek each is loaded again and shown those frames.
+    /// They are shown the match's frames, and loaded again after a seek and
+    /// while playing backward.
     pub history_widgets: BTreeMap<String, u32>,
     /// Whether the player keeps the units a seek removes hidden and uses them
     /// again (issue #5029). The player reads it, and coilbox only checks it.
