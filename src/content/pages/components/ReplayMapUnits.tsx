@@ -25,6 +25,7 @@ import {
   type MapView,
   type MapViewStatus,
   type PickedUnit,
+  type PickedWreck,
 } from "../../replayMapView/loop";
 import type { PaintCounts, TeamStyle } from "../../replayMapView/paint";
 import {
@@ -506,6 +507,16 @@ export function ownerWords(header: ReplayTrackHeader, teamId: number): string {
   return team.isAi ? t`${owner} (AI), ${side}` : t`${owner}, ${side}`;
 }
 
+/** What a wreck's name on the map says (#3967): its feature definition and
+ *  whose it is. */
+export function wreckWords(
+  header: ReplayTrackHeader,
+  wreck: Pick<PickedWreck, "def" | "team">,
+): string {
+  const name = header.featureDefs[wreck.def] ?? t`unknown feature`;
+  return t`Wreck ${name}, ${ownerWords(header, wreck.team)}`;
+}
+
 /**
  * Whether the page's match clock has the track's range, which is when the map
  * can draw from it. The card adopts the range in every mode, so the dock has the
@@ -653,6 +664,11 @@ function UnitsView({
   const [pointed, setPointed] = useState<PickedUnit | null>(null);
   // The unit the arrow keys are on, while the picture's Tab stop has focus.
   const [keyed, setKeyed] = useState<PickedUnit | null>(null);
+  // The wreck under the pointer, named when no unit is (#3967).
+  const [wreck, setWreck] = useState<PickedWreck | null>(null);
+  // Read by the loop after each picture, to place the wreck's name.
+  const wreckRef = useRef(wreck);
+  wreckRef.current = wreck;
   const life = useUnitLife(handle, chosen);
   // Read by the loop when it is made, and handed to it again as they change.
   const styles = useUnitMapStyles(info, replayPath, header.teams);
@@ -777,7 +793,15 @@ function UnitsView({
       },
       onStatus: setStatus,
       onPainted: (_frame, counts) => {
-        placeName(nameRef.current, canvasRef.current, counts.ring);
+        const pointedWreck = wreckRef.current;
+        if (pointedWreck) {
+          const spot = view.wreckSpot(pointedWreck.feature);
+          // A wreck reclaimed or not yet made at this time is not named.
+          if (!spot) setWreck(null);
+          placeName(nameRef.current, canvasRef.current, spot);
+        } else {
+          placeName(nameRef.current, canvasRef.current, counts.ring);
+        }
         if (!countsRef.current) return;
         countsRef.current.textContent = [
           plural(counts.units, { one: "# unit", other: "# units" }),
@@ -904,6 +928,11 @@ function UnitsView({
   useEffect(() => {
     viewRef.current?.setHighlight(named?.serial ?? null);
   }, [named?.serial]);
+  // A picture places the wreck's name, so pointing at one asks for a picture.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the loop reads the wreck from its ref, and this says it has changed
+  useEffect(() => {
+    viewRef.current?.invalidate();
+  }, [wreck?.feature]);
 
   const groundBox = flatMapBox({ width: mapX, height: mapZ });
 
@@ -914,6 +943,18 @@ function UnitsView({
     if (box.width === 0) return null;
     const toCanvas = canvas.width / box.width;
     return viewRef.current.pick(
+      (event.clientX - box.left) * toCanvas,
+      (event.clientY - box.top) * toCanvas,
+    );
+  };
+
+  const wreckAt = (event: { clientX: number; clientY: number }) => {
+    const canvas = canvasRef.current;
+    if (!canvas || !viewRef.current) return null;
+    const box = canvas.getBoundingClientRect();
+    if (box.width === 0) return null;
+    const toCanvas = canvas.width / box.width;
+    return viewRef.current.pickWreck(
       (event.clientX - box.left) * toCanvas,
       (event.clientY - box.top) * toCanvas,
     );
@@ -1038,8 +1079,16 @@ function UnitsView({
                 setPointed((was) =>
                   was?.serial === found?.serial ? was : (found ?? null),
                 );
+                // A unit on top of a wreck is the one named.
+                const under = found ? null : wreckAt(event);
+                setWreck((was) =>
+                  was?.feature === under?.feature ? was : under,
+                );
               }}
-              onPointerLeave={() => setPointed(null)}
+              onPointerLeave={() => {
+                setPointed(null);
+                setWreck(null);
+              }}
               onClick={(event) => {
                 setKeyed(null);
                 const found = unitAt(event);
@@ -1089,7 +1138,13 @@ function UnitsView({
               style={{ visibility: "hidden" }}
               className="pointer-events-none absolute left-0 top-0 max-w-[80%] rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-md empty:hidden"
             >
-              {named ? wordsFor(named) : ""}
+              {pointed
+                ? wordsFor(pointed)
+                : wreck
+                  ? wreckWords(header, wreck)
+                  : named
+                    ? wordsFor(named)
+                    : ""}
             </p>
             {/* The name above is hidden until it is placed, which a screen
                 reader does not hear, so the keys' unit is said here. */}

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { placeName } from "./ReplayMapUnits";
+import type { ReplayTrackHeader } from "../../bindings";
+import { placeName, wreckWords } from "./ReplayMapUnits";
 
 /** A canvas of 800 by 800 pixels shown 400 CSS pixels across, so a canvas
  *  pixel is half a CSS pixel, and a label 100 by 20 CSS pixels. */
@@ -40,5 +41,26 @@ describe("the unit's name on the map", () => {
     placeName(label, canvas, { x: 400, y: 400, radius: 20 });
     placeName(label, canvas, null);
     expect(label.style.visibility).toBe("hidden");
+  });
+});
+
+describe("a wreck's name on the map (#3967)", () => {
+  it("says the wreck's feature definition and whose it is", () => {
+    const header = {
+      featureDefs: ["armpw_dead"],
+      teams: [
+        {
+          id: 0,
+          allyTeam: 0,
+          isAi: false,
+          colour: [0, 0, 0],
+          side: "",
+          leader: "Ann",
+        },
+      ],
+    } as unknown as ReplayTrackHeader;
+    expect(wreckWords(header, { def: 0, team: 0 })).toMatch(
+      /^Wreck armpw_dead, Ann, /,
+    );
   });
 });

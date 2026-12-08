@@ -46964,6 +46964,10 @@ msgstr "Unknown"
 msgid "Unknown action \"{shownAction}\"."
 msgstr "Unknown action \"{shownAction}\"."
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "unknown feature"
+msgstr "unknown feature"
+
 #: src/workshop/searchQuery.ts
 msgid "Unknown field \"{identifier}\". Try hp, speed, cost, metal, energy, buildtime, los, or a unit field's own name."
 msgstr "Unknown field \"{identifier}\". Try hp, speed, cost, metal, energy, buildtime, los, or a unit field's own name."
@@ -49221,6 +49225,11 @@ msgstr "Wrapper"
 #: src/content/unitFieldNotes.ts
 msgid "Wreck"
 msgstr "Wreck"
+
+#. placeholder {0}: ownerWords(header, wreck.team)
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "Wreck {name}, {0}"
+msgstr "Wreck {name}, {0}"
 
 #: src/lego/animPresets.ts
 msgid "Wreck pose"

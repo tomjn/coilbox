@@ -971,6 +971,8 @@ fn the_track_carries_what_the_dump_says_about_the_match() {
     assert_eq!(read.info.map_size, [4096, 4096]);
     assert_eq!(read.info.teams.len(), 3);
     assert_eq!(read.info.teams[1].flags, 1);
+    // Bit 1 marks Gaia (#3967).
+    assert_eq!(read.info.teams[2].flags, 2);
     assert_eq!(read.info.teams[0].leader, "Ada");
     assert_eq!(read.header.sample_interval, 3);
     assert_eq!(read.header.frames_per_second, 30);

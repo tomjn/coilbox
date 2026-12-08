@@ -2260,6 +2260,11 @@ export interface ReplayTrackHeader {
     last: number[];
     /** Whole metal (#5633). Null for a track from before recorder version 8. */
     metal: (number | null)[];
+    /**
+     * Whether it is a wreck (#3967): made during the match, on a player's
+     * team. Scenery, a tree that grows back included, is on Gaia or no team.
+     */
+    wreck: boolean[];
   };
 }
 
