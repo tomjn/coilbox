@@ -15,6 +15,7 @@ import {
   fixtureAlive,
   fixtureHeader,
   recordingContext,
+  teamChangeWindow,
   testTrack,
 } from "./testTrack";
 
@@ -561,5 +562,29 @@ describe("the explosions in a picture", () => {
     const { ctx, counts } = await painted(56);
     expect(counts.explosions).toBe(0);
     expect(ctx.count("arc")).toBe(0);
+  });
+});
+
+describe("a unit that changes team part way through a window (#5038)", () => {
+  /** The team colours filled at `frame`, when unit 0 is the only unit. */
+  async function coloursAt(frame: number) {
+    const track = testTrack(fixtureHeader, () => teamChangeWindow());
+    await track.seek(frame);
+    const scene = createMapScene();
+    collectScene(track.handle, frame, scene);
+    expect(scene.units).toBe(1);
+    const ctx = recordingContext();
+    paintScene(ctx, scene, view, styles, null);
+    const filled = new Set(
+      ctx.calls.filter((c) => c.op === "fill").map((c) => c.fillStyle),
+    );
+    return [0, 1].filter((t) => filled.has(styles.get(t)?.fill ?? ""));
+  }
+
+  it("is drawn in the colour of the team it is on at the frame shown", async () => {
+    expect(await coloursAt(92)).toEqual([0]);
+    expect(await coloursAt(93)).toEqual([1]);
+    expect(await coloursAt(96)).toEqual([1]);
+    expect(await coloursAt(97)).toEqual([0]);
   });
 });

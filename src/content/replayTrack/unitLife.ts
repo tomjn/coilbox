@@ -4,6 +4,7 @@ import {
   statusAt,
   statusKeyAt,
   type TransformValue,
+  teamAt,
   transformAt,
 } from "./curves";
 import { TARGET_KIND, type TrackWindow } from "./trackWindow";
@@ -116,7 +117,7 @@ export function unitDetailIn(
           ? {
               serial: w.unitSerial[ref],
               def: w.unitDef[ref],
-              team: w.unitTeam[ref],
+              team: teamAt(w, ref, frame),
             }
           : null,
     });
@@ -182,7 +183,7 @@ export async function findUnitLife(
     serial,
     engineId: firstWindow.unitEngineId[a],
     def: firstWindow.unitDef[a],
-    team: lastWindow.unitTeam[b],
+    team: teamAt(lastWindow, b, last),
     first: firstWindow.unitFirst[a],
     last,
     lastX: at ? place.x : Number.NaN,

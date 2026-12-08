@@ -8,7 +8,7 @@ import { ReplayTrackError } from "./fault";
  * Every array is a view of one `ArrayBuffer`, so reading a window copies
  * nothing. A frame `F` is absolute. A unit's keys are the slice of each key
  * array from `unitTransformStart[i]` to `unitTransformStart[i + 1]`, and the
- * same for status keys, target tracks and a projectile's keys. A status key's
+ * same for status keys, target tracks, team keys and a projectile's keys. A status key's
  * unit rules parameters are `paramStart[s]` to `paramStart[s + 1]`, and a
  * target track's keys `targetKeyStart[t]` to `targetKeyStart[t + 1]`, and its
  * sight `sightStart[s]` to `sightStart[s + 1]`.
@@ -44,7 +44,15 @@ export interface TrackWindow {
   /** The engine's unit id. The engine reuses these after a unit dies, so the
    *  serial tells two units apart and the id matches the match stats file. */
   unitEngineId: Uint16Array;
+  /** The team at the unit's first frame in the window. Read the team at a
+   *  frame with `teamAt` in `curves.ts`. */
   unitTeam: Uint8Array;
+  /** `unitCount + 1` entries, into the team key arrays. */
+  unitTeamStart: Uint32Array;
+
+  /** The frame of each change of team, and the team from it on. */
+  teamFrame: Uint32Array;
+  teamTo: Uint8Array;
 
   transformFrame: Uint32Array;
   /** Elmos. */
@@ -128,9 +136,9 @@ export interface TrackWindow {
 }
 
 /** Must match `LAYOUT_VERSION` in `track_view.rs`. */
-export const LAYOUT_VERSION = 4;
+export const LAYOUT_VERSION = 5;
 
-const HEADER_WORDS = 13;
+const HEADER_WORDS = 14;
 
 /** The bits of {@link TrackWindow.statusFlags}. */
 export const STATUS_FLAG = {
@@ -196,6 +204,7 @@ export function decodeWindowPayload(
     targetKeys,
     params,
     sights,
+    teamKeys,
   ] = head;
 
   let at = HEADER_WORDS * 4;
@@ -233,9 +242,12 @@ export function decodeWindowPayload(
     unitTransformStart: u32(units + 1),
     unitStatusStart: u32(units + 1),
     unitTargetStart: u32(units + 1),
+    unitTeamStart: u32(units + 1),
     unitDef: u16(units),
     unitEngineId: u16(units),
     unitTeam: u8(units),
+    teamFrame: u32(teamKeys),
+    teamTo: u8(teamKeys),
     transformFrame: u32(transforms),
     transformX: f32(transforms),
     transformZ: f32(transforms),
@@ -284,6 +296,7 @@ export function decodeWindowPayload(
     window.unitTransformStart[units] !== transforms ||
     window.unitStatusStart[units] !== statuses ||
     window.unitTargetStart[units] !== targetTracks ||
+    window.unitTeamStart[units] !== teamKeys ||
     window.paramStart[statuses] !== params ||
     window.sightStart[statuses] !== sights ||
     window.targetKeyStart[targetTracks] !== targetKeys ||

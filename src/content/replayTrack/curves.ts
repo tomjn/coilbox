@@ -266,6 +266,18 @@ export function statusFlagsAt(
   return s < 0 ? 0 : w.statusFlags[s];
 }
 
+/** The team unit `unit` is on at `frame`. */
+export function teamAt(w: TrackWindow, unit: number, frame: number): number {
+  const from = w.unitTeamStart[unit];
+  const changes = countAtOrBefore(
+    w.teamFrame,
+    from,
+    w.unitTeamStart[unit + 1],
+    frame,
+  );
+  return changes === 0 ? w.unitTeam[unit] : w.teamTo[from + changes - 1];
+}
+
 /**
  * Ally team `allyTeam`'s `SIGHT_FLAG` bits for unit `unit` at `frame`. 0 when
  * it saw nothing of the unit, or the unit has no status keys.
