@@ -6559,6 +6559,38 @@ msgstr "{what} selected"
 msgid "{when} · {doing}"
 msgstr "{when} · {doing}"
 
+#: src/skins/readSkin.ts
+msgid "{where} {shown} is not a file in the skin."
+msgstr "{where} {shown} is not a file in the skin."
+
+#: src/skins/readSkin.ts
+msgid "{where} builds an address from var(), env() or attr(), so Coilbox cannot check it."
+msgstr "{where} builds an address from var(), env() or attr(), so Coilbox cannot check it."
+
+#: src/skins/readSkin.ts
+msgid "{where} has an @import. A skin's stylesheet must be one file."
+msgstr "{where} has an @import. A skin's stylesheet must be one file."
+
+#: src/skins/readSkin.ts
+msgid "{where} has url({shown}), which is not a file in the skin."
+msgstr "{where} has url({shown}), which is not a file in the skin."
+
+#: src/skins/readSkin.ts
+msgid "{where} is {shown}, an absolute path. A skin's paths are relative to its folder."
+msgstr "{where} is {shown}, an absolute path. A skin's paths are relative to its folder."
+
+#: src/skins/readSkin.ts
+msgid "{where} is {shown}, an address on the internet. A skin may only use its own files."
+msgstr "{where} is {shown}, an address on the internet. A skin may only use its own files."
+
+#: src/skins/readSkin.ts
+msgid "{where} is {shown}, which is not a file in the skin."
+msgstr "{where} is {shown}, which is not a file in the skin."
+
+#: src/skins/readSkin.ts
+msgid "{where} is {shown}, which is outside the skin's folder."
+msgstr "{where} is {shown}, which is outside the skin's folder."
+
 #: src/conquest/handmade/archive.ts
 msgid "{where} is not valid JSON, so its settings are not used."
 msgstr "{where} is not valid JSON, so its settings are not used."
@@ -38930,6 +38962,22 @@ msgstr "Skeletor S3O"
 msgid "Skill"
 msgstr "Skill"
 
+#: src/skins/readSkin.ts
+msgid "skin.json has no name."
+msgstr "skin.json has no name."
+
+#: src/skins/readSkin.ts
+msgid "skin.json has version {shown}. This Coilbox reads version 1."
+msgstr "skin.json has version {shown}. This Coilbox reads version 1."
+
+#: src/skins/readSkin.ts
+msgid "skin.json is not valid JSON. {detail}"
+msgstr "skin.json is not valid JSON. {detail}"
+
+#: src/skins/readSkin.ts
+msgid "skin.json must hold a JSON object."
+msgstr "skin.json must hold a JSON object."
+
 #: src/onboarding/Wizard.tsx
 msgid "Skip"
 msgstr "Skip"
@@ -42463,6 +42511,10 @@ msgstr "The hub's check found the match stats do not match the analysis."
 msgid "The hub's track is not a playable track of this match, so it was not kept."
 msgstr "The hub's track is not a playable track of this match, so it was not kept."
 
+#: src/skins/readSkin.ts
+msgid "The image"
+msgstr "The image"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "The in-world height (in map units) that pure black in the heightmap maps to — the map's lowest point. Below 0 is underwater."
 msgstr "The in-world height (in map units) that pure black in the heightmap maps to — the map's lowest point. Below 0 is underwater."
@@ -42927,6 +42979,10 @@ msgstr "The other maps are counted under the same filters. Nothing here tests wh
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 msgid "The outcome could not be read from the replay. How did the battle end?"
 msgstr "The outcome could not be read from the replay. How did the battle end?"
+
+#: src/skins/readSkin.ts
+msgid "The page background"
+msgstr "The page background"
 
 #: src/content/mapImage.ts
 #: src/lego/projects.ts
