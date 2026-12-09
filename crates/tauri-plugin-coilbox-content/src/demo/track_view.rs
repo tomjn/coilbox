@@ -391,7 +391,9 @@ pub fn header_view<R: Read + Seek>(
         columns.team.push(f.team);
         columns.x.push(q.position_value(f.position[0]));
         columns.z.push(q.position_value(f.position[2]));
-        columns.rotation.push(heading(q.rotation_value(&f.rotation)));
+        columns
+            .rotation
+            .push(heading(q.rotation_value(&f.rotation)));
         columns.first.push(f.first_frame);
         columns.last.push(f.last_frame);
         columns.metal.push(f.metal);
