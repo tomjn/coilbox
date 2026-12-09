@@ -25916,6 +25916,10 @@ msgstr ""
 msgid "Map compiler"
 msgstr ""
 
+#: src/content/pages/components/ReplayMap3D.tsx
+msgid "Map features"
+msgstr ""
+
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Map files"
 msgstr ""
@@ -26178,6 +26182,10 @@ msgstr ""
 
 #: src/scenario/triggerTypes.ts
 msgid "Marks an objective as failed."
+msgstr ""
+
+#: src/content/pages/components/ReplayMap3D.tsx
+msgid "Marks on the 3D map"
 msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx

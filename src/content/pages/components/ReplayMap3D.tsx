@@ -1,4 +1,4 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { Expand } from "lucide-react";
 import {
@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import { HEAT_KIND_OF_LAYER } from "@/lib/heatRamp";
 import type { MapScene3D } from "@/lib/mapScene";
 import { useHeatmapLayer } from "@/lib/useHeatmapLayer";
@@ -33,6 +34,7 @@ import {
 } from "../../unitMapCircles";
 import { useUnitMapDrawings } from "../../unitMapDrawings";
 import { useUnitMapExplosions } from "../../unitMapExplosions";
+import { useUnitMapFeatures } from "../../unitMapFeatures";
 import { useUnitMapRings } from "../../unitMapRings";
 import { useUnitMapStates } from "../../unitMapStates";
 import {
@@ -44,11 +46,13 @@ import { useGroundBox3d } from "../../useGroundBox3d";
 import { useMatchClock } from "../../useMatchClock";
 import { useReplayBattles } from "../../useReplayBattles";
 import { useReplayChat } from "../../useReplayChat";
+import { useReplayFeatures3d } from "../../useReplayFeatures3d";
 import { useReplayMapLayers } from "../../useReplayMapLayers";
 import { useUnitDots3d } from "../../useUnitDots3d";
 import { useUnitMapIcons } from "../../useUnitMapIcons";
 import { useUnitMapStyles } from "../../useUnitMapStyles";
 import { useUnitPicking3d } from "../../useUnitPicking3d";
+import { RailSwitch } from "./RailSwitch";
 import { BoxCountPanel } from "./ReplayBoxCount";
 import { EventLayerNotes } from "./ReplayEventLayers";
 import {
@@ -110,6 +114,10 @@ const NO_BATTLES: GroundMarks["battles"] = [];
  * the camera to look at its area. What the players drew lies on the ground.
  * Shift and a drag draws the card's box, which the rail counts as the flat
  * map's does. A button takes the camera back to where it opened (#5741).
+ *
+ * The map's trees and rocks stand on the ground as their models, and a wreck
+ * as the dead unit's, each there for as long as the match had it (#5840). A
+ * switch in the rail hides the trees and rocks and keeps the wrecks.
  */
 export function ReplayMap3D({
   info,
@@ -278,6 +286,17 @@ export function ReplayMap3D({
   );
   // And its View as choice, which is in this rail too.
   const viewAs = useViewAs(track);
+  const [sceneryOn, setSceneryOn] = useUnitMapFeatures();
+  const features = useReplayFeatures3d(
+    handle,
+    track,
+    ground,
+    info,
+    enginePath,
+    dataDir,
+    mapName,
+    sceneryOn,
+  );
   const picker = useUnitDots3d(
     handle,
     track,
@@ -293,6 +312,7 @@ export function ReplayMap3D({
     ringed,
     marks,
     viewAs,
+    features,
   );
   useGroundBox3d(handle, ground, (next) => onBox?.(next));
   // Only a new request moves the camera, so a view that opens later keeps
@@ -410,6 +430,22 @@ export function ReplayMap3D({
             <LayersHelp layers={layers} info={info} flat={false} />
           </MapHelp>
           {track && <ViewAsChoice handle={track} />}
+          <ToggleGroup
+            type="multiple"
+            variant="outline"
+            size="sm"
+            spacing={1}
+            aria-label={t`Marks on the 3D map`}
+            className="w-full flex-wrap items-stretch @xl:flex-col @xl:flex-nowrap"
+            value={sceneryOn ? ["mapFeatures"] : []}
+            onValueChange={(picked) =>
+              setSceneryOn(picked.includes("mapFeatures"))
+            }
+          >
+            <RailSwitch value="mapFeatures">
+              <Trans>Map features</Trans>
+            </RailSwitch>
+          </ToggleGroup>
           <div data-map-controls className="flex flex-col gap-3">
             <LayerSwitches layers={layers} only={SCENE_LAYERS} />
             <div data-map-notes className="flex flex-col gap-2">

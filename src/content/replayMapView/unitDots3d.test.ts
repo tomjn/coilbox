@@ -264,6 +264,30 @@ describe("the unit dots layer", () => {
     expect(wreck[2]).toBeCloseTo((300.25 - 500) * 0.01);
   });
 
+  it("shows the features for each picture's frame, and draws no marker for a wreck drawn as its model", async () => {
+    const { track, clock, view, frames, layer } = await setup();
+    const count = () =>
+      (view.scene.getObjectByName(WRECKS_NAME) as THREE.Points).geometry
+        .drawRange.count;
+    const shown: number[] = [];
+    let modelled = true;
+    layer.setFeatures({
+      showAt: (frame) => shown.push(frame),
+      drawn: (feature) => modelled && feature === 0,
+    });
+    clock.set(50);
+    await track.seek(50);
+    frames.run();
+    expect(shown.at(-1)).toBe(50);
+    expect(count()).toBe(0);
+
+    // A wreck whose model is not drawn keeps its marker.
+    modelled = false;
+    layer.setFeatures({ showAt: () => {}, drawn: () => modelled });
+    frames.run();
+    expect(count()).toBe(1);
+  });
+
   it("gives each unit an opacity, solid once built", async () => {
     const { view, frames } = await setup();
     frames.run();

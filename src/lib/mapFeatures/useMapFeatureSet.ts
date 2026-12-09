@@ -31,7 +31,7 @@ import {
 } from "@/content/config";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
 import { withinGameFilter } from "@/profile/gameScope";
-import type { MapFeatureSet } from "./featuresLayer";
+import type { FeatureSpot, MapFeatureSet } from "./featuresLayer";
 
 /** Reads already asked for this session, so a page opened twice reads once. */
 const featureDefsAsked = new Map<string, Promise<FeatureDefsResult>>();
@@ -98,6 +98,10 @@ export interface MapFeatureSetState {
  * reports, or undefined to fall back to the player's last skirmish game. A
  * game that is not installed falls back to the first one that is.
  * `enabled` false reads nothing.
+ *
+ * `placed` is the features to draw when the caller already has them, as a
+ * replay's track does (issue #5840), and the map's own list is then not read.
+ * Their types and models are read as for the map's own.
  */
 export function useMapFeatureSet(
   enginePath: string | undefined,
@@ -105,6 +109,7 @@ export function useMapFeatureSet(
   mapName: string | undefined,
   gameName?: string,
   enabled = true,
+  placed?: readonly FeatureSpot[],
 ): MapFeatureSetState {
   const scan = useUnitsyncScan(
     enabled ? enginePath : undefined,
@@ -137,6 +142,7 @@ export function useMapFeatureSet(
 
   const [state, setState] = useState<{
     key: string;
+    placed: readonly FeatureSpot[] | undefined;
     set: MapFeatureSet | null;
     error: string | null;
   } | null>(null);
@@ -155,12 +161,13 @@ export function useMapFeatureSet(
     if (!ready || !enginePath || !dataDir || !mapName || !gameArchive) return;
     let cancelled = false;
     (async () => {
-      const [placed, defs] = await Promise.all([
-        once(
-          mapFeaturesAsked,
-          `${dataDir}\u0000${enginePath}\u0000${mapName}`,
-          () => unitsyncMapFeatures({ enginePath, dataDir, map: mapName }),
-        ),
+      const [spots, defs] = await Promise.all([
+        placed ??
+          once(
+            mapFeaturesAsked,
+            `${dataDir}\u0000${enginePath}\u0000${mapName}`,
+            () => unitsyncMapFeatures({ enginePath, dataDir, map: mapName }),
+          ).then((read) => read.features),
         once(
           featureDefsAsked,
           `${dataDir}\u0000${enginePath}\u0000${gameArchive}\u0000${mapName}`,
@@ -173,10 +180,10 @@ export function useMapFeatureSet(
             }),
         ),
       ]);
-      if (placed.features.length === 0) return null;
+      if (spots.length === 0) return null;
       const types = new Map(defs.features.map((t) => [t.name, t]));
       const objects = new Set<string>();
-      for (const feature of placed.features) {
+      for (const feature of spots) {
         const object = types.get(feature.type)?.object;
         if (object) objects.add(object);
       }
@@ -187,20 +194,31 @@ export function useMapFeatureSet(
         mapArchive,
         [...objects],
       );
-      return { placed: placed.features, types, models };
+      return { placed: spots, types, models };
     })()
       .then((set) => {
-        if (!cancelled) setState({ key, set, error: null });
+        if (!cancelled) setState({ key, placed, set, error: null });
       })
       .catch((e: unknown) => {
-        if (!cancelled) setState({ key, set: null, error: String(e) });
+        if (!cancelled) {
+          setState({ key, placed, set: null, error: String(e) });
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, [ready, key, enginePath, dataDir, mapName, gameArchive, mapArchive]);
+  }, [
+    ready,
+    key,
+    enginePath,
+    dataDir,
+    mapName,
+    gameArchive,
+    mapArchive,
+    placed,
+  ]);
 
-  const current = state?.key === key ? state : null;
+  const current = state?.key === key && state.placed === placed ? state : null;
   return {
     set: ready ? (current?.set ?? null) : null,
     gameName: game?.name ?? null,
