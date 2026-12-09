@@ -1,11 +1,14 @@
 import { msg } from "@lingui/core/macro";
 import type { FramePlugin } from "@picoframe/plugin-sdk";
 import { Brush } from "lucide-react";
+import { createElement, Fragment, type ReactNode } from "react";
 import { lazyText } from "../i18n/pluginText";
+import SkinBackdrop from "./SkinBackdrop";
 import SkinsSettings from "./SkinsSettings";
 
 /**
- * The skins plugin: the "Skins" settings section (`/settings/skins`). The trial
+ * The skins plugin: the "Skins" settings section (`/settings/skins`), and the
+ * skin's backdrop, drawn from the Provider so it stays loaded across screens. The trial
  * bar is drawn by `main.tsx`, outside the frame. Pair it with the
  * `tauri-plugin-coilbox-skins` crate (ACL id `coilbox-skins`).
  *
@@ -19,6 +22,8 @@ const skinsPlugin: FramePlugin = {
   id: "skins",
   version: "0.0.0",
   routes: [],
+  Provider: ({ children }: { children: ReactNode }) =>
+    createElement(Fragment, null, createElement(SkinBackdrop), children),
   settings: [
     {
       id: "skins",

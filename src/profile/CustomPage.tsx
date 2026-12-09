@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { cn } from "@picoframe/frame";
 import type { FramePlugin, FrameRoute } from "@picoframe/plugin-sdk";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -12,6 +13,8 @@ import {
 } from "../lib/assetUrl";
 import { createHeadingScope, scrollToAnchor } from "../lib/markdownAnchors";
 import { GFM_PLUGINS, GFM_PROSE_CLASSES, gfmPlugins } from "../lib/markdownGfm";
+import { panelsRun } from "../skins/panelPlatform";
+import SkinPanel from "../skins/SkinPanel";
 import { fileOfUrl } from "../skins/skinPath";
 import {
   type FileSource,
@@ -22,7 +25,7 @@ import {
 import { openBundledFile } from "./openBundledFile";
 import { classifyMarkdownLink } from "./pageLinks";
 import { buildPageNav, getProfilePages, type ProfilePage } from "./pages";
-import { splitWidgets } from "./pageWidgets";
+import { type PageSegment, splitWidgets } from "./pageWidgets";
 import { PageWidget } from "./widgets";
 
 /**
@@ -210,8 +213,7 @@ const PROSE_CLASSES = cn(
  * own components own their styling) between the prose. The no-widget case renders exactly
  * as before — a single prose block.
  */
-function PageProse({ children }: { children: string }) {
-  const segments = splitWidgets(children);
+function PageProse({ segments }: { segments: PageSegment[] }) {
   if (segments.length === 1 && segments[0].kind === "text") {
     return (
       <div className={PROSE_CLASSES}>
@@ -229,7 +231,10 @@ function PageProse({ children }: { children: string }) {
   return (
     <div className="space-y-4">
       {segments.map((seg, i) =>
-        seg.kind === "text" ? (
+        seg.kind === "panel" ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: segments derive from a static body and never reorder
+          <PagePanel key={i} path={seg.path} height={seg.height} />
+        ) : seg.kind === "text" ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: segments derive from a static body and never reorder
           <div key={i} className={PROSE_CLASSES}>
             <Markdown
@@ -248,10 +253,62 @@ function PageProse({ children }: { children: string }) {
   );
 }
 
-/** One custom page: an optional full-bleed background behind a centered prose column. */
+/**
+ * One `@panel/` line of a skin's page (issue #5799). A line with no `height` is
+ * only drawn when it is the whole page, as `whole` says.
+ */
+function PagePanel({
+  path,
+  height,
+  whole,
+}: {
+  path: string;
+  height?: number;
+  whole?: boolean;
+}) {
+  if (!whole && height === undefined) {
+    const line = `@panel/${path}`;
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        <Trans>
+          The panel line <code>{line}</code> needs a height, such as{" "}
+          <code>{line} 320</code>, because this page has other content.
+        </Trans>
+      </p>
+    );
+  }
+  if (!panelsRun())
+    return (
+      <p className="p-4 text-sm text-muted-foreground">
+        <Trans>This skin's panel does not run on Linux.</Trans>
+      </p>
+    );
+  return (
+    <SkinPanel
+      path={path}
+      className={whole ? "h-full w-full" : "w-full"}
+      style={whole ? undefined : { height }}
+    />
+  );
+}
+
+/**
+ * One custom page: an optional full-bleed background behind a centered prose
+ * column, or a skin's panel across the whole page when that is all it holds.
+ */
 export function MarkdownPage({ page }: { page: ProfilePage }) {
   const source = page.source ?? PROFILE_FILES;
   const bg = resolveSrc(page.background, source);
+  const segments = splitWidgets(page.body, source.kind === "skin");
+  const content = segments.filter(
+    (s) => s.kind !== "text" || s.text.trim() !== "",
+  );
+  if (content.length === 1 && content[0].kind === "panel")
+    return (
+      <div className="h-full min-h-0">
+        <PagePanel path={content[0].path} whole />
+      </div>
+    );
   return (
     <div className="relative min-h-full">
       {bg && (
@@ -269,7 +326,7 @@ export function MarkdownPage({ page }: { page: ProfilePage }) {
         )}
       >
         <PageFiles value={source}>
-          <PageProse>{page.body}</PageProse>
+          <PageProse segments={segments} />
         </PageFiles>
       </article>
     </div>
