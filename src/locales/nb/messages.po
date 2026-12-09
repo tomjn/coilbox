@@ -24106,6 +24106,10 @@ msgstr "Utvalgte først"
 msgid "Featured games"
 msgstr "Utvalgte spill"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+msgid "Features"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Features file (-features)"

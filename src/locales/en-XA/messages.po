@@ -19791,6 +19791,10 @@ msgstr ""
 msgid "Featured games"
 msgstr ""
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+msgid "Features"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Features file (-features)"
 msgstr ""

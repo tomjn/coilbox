@@ -145,6 +145,7 @@ function MissionStage({
           <div className="h-full w-full" aria-hidden>
             <MissionMapBackground
               mapName={mission.snapshot.mapName}
+              gameName={mission.snapshot.gameName}
               config={mission.panoramaMap}
             />
           </div>
@@ -346,6 +347,7 @@ function Briefing({
         <div className="hidden flex-1 items-stretch self-stretch lg:flex">
           <MissionMapSideGraphic
             mapName={mission.snapshot.mapName}
+            gameName={mission.snapshot.gameName}
             config={mission.sideGraphicMap}
           />
         </div>

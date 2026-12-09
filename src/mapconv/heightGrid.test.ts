@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { decimateHeights, type HeightWords } from "./heightGrid";
+import {
+  decimateHeights,
+  type HeightWords,
+  northUpSamples,
+  samplesFromPixels,
+} from "./heightGrid";
 
 /** A grid from a row-major list of words, row 0 at the map's north. */
 function grid(width: number, height: number, words: number[]): HeightWords {
@@ -47,5 +52,26 @@ describe("decimateHeights", () => {
   it("never divides by a block that fell off the edge", () => {
     const out = decimateHeights(grid(3, 3, Array(9).fill(65535)), 2);
     expect(Array.from(out.data).every((v) => v > 0.9)).toBe(true);
+  });
+});
+
+describe("northUpSamples", () => {
+  it("puts the map's north back in the first row", () => {
+    const out = decimateHeights(grid(2, 2, [0, 0, 65536 / 2, 65536 / 2]), 512);
+    expect(Array.from(northUpSamples(out))).toEqual([0, 0, 0.5, 0.5]);
+  });
+});
+
+describe("samplesFromPixels", () => {
+  it("reads the red channel as the height, top row first", () => {
+    const rgba = [
+      0, 0, 0, 255, 255, 255, 255, 255, 51, 51, 51, 255, 0, 9, 9, 255,
+    ];
+    expect(Array.from(samplesFromPixels(rgba, 2, 2))).toEqual([
+      0,
+      1,
+      Math.fround(0.2),
+      0,
+    ]);
   });
 });

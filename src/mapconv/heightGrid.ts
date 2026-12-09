@@ -79,3 +79,34 @@ export function decimateHeights(
   }
   return { data, width, height };
 }
+
+/**
+ * Decimated heights with row 0 at the map's north again, for reading on the CPU
+ * what the preview displaces by (issue #5838). {@link decimateHeights} reverses
+ * the rows for the texture, and a reader standing things on the ground wants
+ * them the way the map stores them.
+ */
+export function northUpSamples(heights: DecimatedHeights): Float32Array {
+  const { data, width, height } = heights;
+  const out = new Float32Array(data.length);
+  for (let row = 0; row < height; row++) {
+    const from = (height - 1 - row) * width;
+    out.set(data.subarray(from, from + width), row * width);
+  }
+  return out;
+}
+
+/**
+ * A height picture's pixels as 0..1 samples, row 0 at the map's north, which is
+ * the picture's top row (issue #5838). The picture is grey, so the red channel
+ * is the height, read the way the texture the preview displaces by reads it.
+ */
+export function samplesFromPixels(
+  rgba: ArrayLike<number>,
+  width: number,
+  height: number,
+): Float32Array {
+  const out = new Float32Array(width * height);
+  for (let i = 0; i < out.length; i++) out[i] = rgba[i * 4] / 255;
+  return out;
+}

@@ -24106,6 +24106,10 @@ msgstr "Uitgelicht eerst"
 msgid "Featured games"
 msgstr "Uitgelichte spellen"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+msgid "Features"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Features file (-features)"
