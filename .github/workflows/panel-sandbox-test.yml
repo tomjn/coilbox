@@ -8,9 +8,6 @@ name: panel sandbox test
 
 on:
   workflow_dispatch:
-  # TEMPORARY for issue #5814, removed before the PR is ready.
-  push:
-    branches: [fix/5814-linux-media-loopback]
 
 jobs:
   run:
