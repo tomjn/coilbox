@@ -22053,6 +22053,10 @@ msgstr "Hide the {unplaceable} this game cannot place at all"
 msgid "Hide the ground grid"
 msgstr "Hide the ground grid"
 
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Hide the map's trees and rocks"
+msgstr "Hide the map's trees and rocks"
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Hide the parts"
 msgstr "Hide the parts"
@@ -38816,6 +38820,10 @@ msgstr "Show the file this would write"
 #: src/lego/pages/components/PieceCollisionFields.tsx
 msgid "Show the file this writes"
 msgstr "Show the file this writes"
+
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Show the map's trees and rocks"
+msgstr "Show the map's trees and rocks"
 
 #: src/content/unitFieldNotes.ts
 msgid "Show the nanoframe"

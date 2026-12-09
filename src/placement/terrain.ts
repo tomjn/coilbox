@@ -103,10 +103,18 @@ export async function readHeightGrid(
  * the alternative was a second, shallower reading of the same ground.
  */
 export function fieldFromGrid(grid: HeightGrid): HeightField {
+  const known = fields.get(grid);
+  if (known) return known;
   const samples = new Float32Array(grid.words.length);
   for (let i = 0; i < samples.length; i++) samples[i] = grid.words[i] / 65536;
-  return { width: grid.width, height: grid.height, samples };
+  const field = { width: grid.width, height: grid.height, samples };
+  fields.set(grid, field);
+  return field;
 }
+
+/** The field of each grid already read, so the units and the map's features
+ *  standing on the same map share one array rather than holding two. */
+const fields = new WeakMap<HeightGrid, HeightField>();
 
 /**
  * The map's ground on the engine's own grid, or `null` when this grid cannot

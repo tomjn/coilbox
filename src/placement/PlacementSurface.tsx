@@ -147,6 +147,7 @@ export function PlacementSurface({
   bars,
   chrome,
   note,
+  viewControls,
   footer,
   keyboard,
   fill = false,
@@ -181,6 +182,9 @@ export function PlacementSurface({
   chrome?: ReactNode;
   /** Said above the view controls, for what was drawn and what could not be. */
   note?: ReactNode;
+  /** Buttons that show or hide something in the view, placed in the bar of view
+   *  controls beside the frame button (issue #5839). */
+  viewControls?: ReactNode;
   /** The strip under the view, for what the mouse does here. */
   footer?: ReactNode;
   /** What the keys do here, for a surface that answers them (issue #2269). */
@@ -316,6 +320,7 @@ export function PlacementSurface({
                   showTitle={t`Show the build grid the blueprint stands on`}
                 />
               )}
+              {viewControls}
               <ResetViewButton
                 title={frameLabel ?? t`Frame`}
                 onClick={() => {

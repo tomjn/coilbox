@@ -26860,6 +26860,10 @@ msgstr "Сховати те, що ця гра взагалі не може ро�
 msgid "Hide the ground grid"
 msgstr "Сховати сітку на землі"
 
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Hide the map's trees and rocks"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Hide the parts"
@@ -47316,6 +47320,10 @@ msgstr "Показати файл, який це запише"
 #, fuzzy
 msgid "Show the file this writes"
 msgstr "Показати файл, який це записує"
+
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Show the map's trees and rocks"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

@@ -22052,6 +22052,10 @@ msgstr ""
 msgid "Hide the ground grid"
 msgstr ""
 
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Hide the map's trees and rocks"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Hide the parts"
 msgstr ""
@@ -38814,6 +38818,10 @@ msgstr ""
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 msgid "Show the file this writes"
+msgstr ""
+
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Show the map's trees and rocks"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts

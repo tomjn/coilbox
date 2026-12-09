@@ -26860,6 +26860,10 @@ msgstr "{unplaceable} ausblenden, die dieses Spiel gar nicht platzieren kann"
 msgid "Hide the ground grid"
 msgstr "Bodenraster ausblenden"
 
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Hide the map's trees and rocks"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Hide the parts"
@@ -47316,6 +47320,10 @@ msgstr "Datei zeigen, die dies schreiben würde"
 #, fuzzy
 msgid "Show the file this writes"
 msgstr "Datei zeigen, die dies schreibt"
+
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Show the map's trees and rocks"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

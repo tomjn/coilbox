@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Layers, Loader2, MountainSnow, Unplug } from "lucide-react";
+import { useSetting } from "@picoframe/frame";
+import { Layers, Loader2, MountainSnow, Trees, Unplug } from "lucide-react";
 import {
   forwardRef,
   type ReactNode,
@@ -14,8 +15,11 @@ import { Link } from "react-router";
 import { buildGridSnap } from "@/blueprint/footprint";
 import { useGameSides } from "@/blueprint/useGameSides";
 import { useMissionMapAssets } from "@/campaign/pages/components/useMissionMapAssets";
+import { ViewToggle } from "@/components/ViewControls";
 import { useGameUnits } from "@/content/useGameUnits";
 import { useReduceMotion } from "@/general/display";
+import { useFeaturesLayer } from "@/lib/mapFeatures/useFeaturesLayer";
+import { useMapFeatureSet } from "@/lib/mapFeatures/useMapFeatureSet";
 import { type LayoutEdit, setOrigin } from "@/lib/scenarioEditing/bases";
 import {
   canTurn,
@@ -36,6 +40,7 @@ import {
 } from "@/placement/preview";
 import { turnNoteText } from "@/placement/SurfaceBars";
 import { mapSceneStatus } from "@/placement/scene";
+import { fieldFromGrid } from "@/placement/terrain";
 import { gridSource } from "@/placement/terrainRelief";
 import { baseLayouts, useBasesRelief } from "@/placement/useBasesRelief";
 import { useLayoutPreview } from "@/placement/useLayoutPreview";
@@ -138,6 +143,11 @@ export interface ScenarioMapSceneHandle {
   duplicateSelected: () => boolean;
 }
 
+/** Settings-store key for whether the map's own features are drawn on the
+ *  editor map. One answer for every scenario: how much clutter somebody wants
+ *  to work through is a preference about the person. */
+export const SHOW_FEATURES_KEY = "scenario.showMapFeatures";
+
 export const ScenarioMapScene = forwardRef<
   ScenarioMapSceneHandle,
   {
@@ -236,6 +246,43 @@ export const ScenarioMapScene = forwardRef<
     [assets, relief.relief, relief.version],
   );
   const units = useScenarioUnits(handle, scenario, ground, undrawn);
+
+  // The map's own trees and rocks, drawn for reference and nothing else (issue
+  // #5839): they are not in `units.layer`, which is all a click or a marquee
+  // reads, so every pointer gesture goes through them to what is under them.
+  // A view preference, so it lives in the settings store and not the document.
+  // The reads wait until the author has had them shown, because a map's
+  // features can take several seconds to read cold.
+  const [showFeatures, setShowFeatures] = useSetting<boolean>(
+    SHOW_FEATURES_KEY,
+    true,
+  );
+  const featuresWanted = useRef(showFeatures);
+  if (showFeatures) featuresWanted.current = true;
+  const mapFeatures = useMapFeatureSet(
+    assets.enginePath,
+    assets.dataDir,
+    mapName,
+    scenario.setup.gameName,
+    featuresWanted.current && assets.ready,
+  );
+  const { worldWidth, worldHeight } = assets;
+  // The map's own ground rather than the units' `standing` one, which a base's
+  // terrain steps replace: the features stay where the map put them.
+  const featureGround = useMemo(
+    () =>
+      heightWords
+        ? {
+            field: fieldFromGrid(heightWords),
+            minHeight,
+            maxHeight,
+            worldWidth,
+            worldHeight,
+          }
+        : null,
+    [heightWords, minHeight, maxHeight, worldWidth, worldHeight],
+  );
+  useFeaturesLayer(handle, mapFeatures.set, featureGround, showFeatures);
 
   // An author who has asked for less motion gets the steps and not the film.
   const reduceMotion = useReduceMotion();
@@ -1010,6 +1057,17 @@ export const ScenarioMapScene = forwardRef<
           setLayoutChoice={setLayoutChoice}
           setModeId={setModeId}
         />
+      }
+      viewControls={
+        assets.ready && (
+          <ViewToggle
+            icon={Trees}
+            on={showFeatures}
+            onChange={setShowFeatures}
+            hideTitle={t`Hide the map's trees and rocks`}
+            showTitle={t`Show the map's trees and rocks`}
+          />
+        )
       }
       note={
         <>

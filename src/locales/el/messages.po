@@ -26868,6 +26868,10 @@ msgstr "Απόκρυψη των {unplaceable} που αυτό το παιχνί�
 msgid "Hide the ground grid"
 msgstr "Απόκρυψη του πλέγματος εδάφους"
 
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Hide the map's trees and rocks"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Hide the parts"
@@ -47339,6 +47343,10 @@ msgstr "Εμφάνιση του αρχείου που θα γραφόταν"
 #, fuzzy
 msgid "Show the file this writes"
 msgstr "Εμφάνιση του αρχείου που γράφει"
+
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Show the map's trees and rocks"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

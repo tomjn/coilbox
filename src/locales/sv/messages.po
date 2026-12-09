@@ -26868,6 +26868,10 @@ msgstr "Dölj {unplaceable} som det här spelet inte alls kan placera"
 msgid "Hide the ground grid"
 msgstr "Dölj markrutnätet"
 
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Hide the map's trees and rocks"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Hide the parts"
@@ -47339,6 +47343,10 @@ msgstr "Visa filen som det här skulle skriva"
 #, fuzzy
 msgid "Show the file this writes"
 msgstr "Visa filen som det här skriver"
+
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Show the map's trees and rocks"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

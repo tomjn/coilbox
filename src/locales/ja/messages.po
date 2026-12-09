@@ -26860,6 +26860,10 @@ msgstr "このゲームでは配置できない {unplaceable} を非表示"
 msgid "Hide the ground grid"
 msgstr "地面のグリッドを非表示"
 
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Hide the map's trees and rocks"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Hide the parts"
@@ -47316,6 +47320,10 @@ msgstr "これが書き出すファイルを表示"
 #, fuzzy
 msgid "Show the file this writes"
 msgstr "これが書き出すファイルを表示"
+
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Show the map's trees and rocks"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
