@@ -11,6 +11,10 @@ Most of the tools here are hidden until you turn them on under Tools in Settings
 - [Branding catalog](branding-catalog.md). Give your game its art, links and names for every coilbox user, including those who did not get a copy you packaged.
 - [Map packs](map-packs.md). Offer a named list of maps as one download.
 
+## Skins
+
+- [Make a skin](skins.md). Change how Coilbox looks with colours, CSS, a title screen and scripted panels, then publish it on GitHub and list it on the hub.
+
 ## Campaigns and missions
 
 - [Campaigns](campaigns.md). Put skirmish missions in order, with briefings, media and unit restrictions, then export or bundle them.
