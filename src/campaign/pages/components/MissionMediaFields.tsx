@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { describeError } from "@/i18n/uiError";
 import { AUDIO_EXTS, VIDEO_EXTS } from "../../../lib/assetUrl";
+import { playableMediaUrl } from "../../../lib/mediaStream";
 import { campaignMediaImport } from "../../bindings";
 import type { MediaPlayback, MediaRef } from "../../model";
 import { useCampaignImage } from "../../panorama";
@@ -133,12 +134,12 @@ export function MissionAvField({
       {src &&
         (kind === "audio" ? (
           // biome-ignore lint/a11y/useMediaCaption: author-supplied audio has no caption track
-          <audio controls src={src} className="w-full" />
+          <audio controls src={playableMediaUrl(src)} className="w-full" />
         ) : (
           // biome-ignore lint/a11y/useMediaCaption: author-supplied video has no caption track
           <video
             controls
-            src={src}
+            src={playableMediaUrl(src)}
             className="max-h-40 w-full rounded-md bg-black"
           />
         ))}

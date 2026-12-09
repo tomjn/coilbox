@@ -1,4 +1,5 @@
 import { assetUrl, skinAssetUrl } from "@/lib/assetUrl";
+import { playableMediaUrl } from "@/lib/mediaStream";
 import {
   readStoredSettingIfInstalled,
   settingsWritten,
@@ -227,7 +228,7 @@ async function playCurrent(): Promise<void> {
     if (marked) markAttemptOver(false);
     return;
   }
-  el.src = url;
+  el.src = playableMediaUrl(url);
   el.volume = level;
   let played = false;
   try {

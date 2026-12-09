@@ -16,6 +16,8 @@ tauri-build = { version = "=2.8.0", features = [] }
 tauri = { version = "=2.13.0", features = ["custom-protocol"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Coilbox's Linux route for media (issue #5814), tried here on the runner.
+coilbox-media-loopback = { path = "../../crates/coilbox-media-loopback" }
 
 # Its own workspace, so Coilbox's `cargo fmt --all`, clippy and tests never build it.
 [workspace]

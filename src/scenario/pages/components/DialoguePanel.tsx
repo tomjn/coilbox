@@ -40,6 +40,7 @@ import {
 import { useEffect, useId, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { describeError } from "@/i18n/uiError";
+import { playableMediaUrl } from "@/lib/mediaStream";
 import { useFieldText } from "@/lib/useFieldText";
 import { loadedCampaigns } from "../../../campaign/campaigns";
 import { clipIsAttached } from "../../../campaign/scenarioMedia";
@@ -531,7 +532,7 @@ function MediaField({
           ) : (
             // biome-ignore lint/a11y/useMediaCaption: the caption of a voice clip is the line's own text, which is in the box above it
             <audio
-              src={src}
+              src={playableMediaUrl(src)}
               controls
               className="w-full"
               onError={() => setUndrawable(true)}

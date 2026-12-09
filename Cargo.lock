@@ -760,6 +760,7 @@ version = "0.0.0"
 dependencies = [
  "base64 0.23.1",
  "coilbox-http",
+ "coilbox-media-loopback",
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-webview2",
@@ -926,6 +927,13 @@ dependencies = [
  "flate2",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "coilbox-media-loopback"
+version = "0.0.0"
+dependencies = [
+ "getrandom 0.4.3",
 ]
 
 [[package]]

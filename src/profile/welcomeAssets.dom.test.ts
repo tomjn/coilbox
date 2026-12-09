@@ -8,6 +8,7 @@ vi.mock("@picoframe/plugin-sdk", () => ({
   defineCommand: () => async () => ({}),
 }));
 
+import { setMediaStreamBase } from "../lib/mediaStream";
 import { rewriteBrandedHtml } from "./welcomeAssets";
 
 /**
@@ -68,5 +69,34 @@ describe("the head elements a zone may carry", () => {
     );
     expect(body.querySelector("base")).toBeNull();
     expect(body.querySelector("p")?.textContent).toBe("hi");
+  });
+});
+
+/**
+ * On Linux, WebKitGTK cannot play media from `coilbox://`, so a welcome page's
+ * audio and video load from the loopback media server instead (issue #5814).
+ */
+describe("welcome media on Linux", () => {
+  it("moves audio, video and source addresses onto the loopback server, and nothing else", () => {
+    setMediaStreamBase("http://127.0.0.1:4000/abc");
+    try {
+      const body = bodyOf(
+        '<audio src="a.ogg"></audio><video poster="p.png"><source src="v.webm"></video><img src="i.png">',
+      );
+      expect(body.querySelector("audio")?.getAttribute("src")).toBe(
+        "http://127.0.0.1:4000/abc/portable/a.ogg",
+      );
+      expect(body.querySelector("source")?.getAttribute("src")).toBe(
+        "http://127.0.0.1:4000/abc/portable/v.webm",
+      );
+      expect(body.querySelector("video")?.getAttribute("poster")).toBe(
+        "coilbox://localhost/portable/p.png",
+      );
+      expect(body.querySelector("img")?.getAttribute("src")).toBe(
+        "coilbox://localhost/portable/i.png",
+      );
+    } finally {
+      setMediaStreamBase(null);
+    }
   });
 });

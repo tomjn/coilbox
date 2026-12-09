@@ -13,6 +13,7 @@ import {
 } from "../lib/assetUrl";
 import { createHeadingScope, scrollToAnchor } from "../lib/markdownAnchors";
 import { GFM_PLUGINS, GFM_PROSE_CLASSES, gfmPlugins } from "../lib/markdownGfm";
+import { playableMediaUrl } from "../lib/mediaStream";
 import SkinPanel from "../skins/SkinPanel";
 import { fileOfUrl } from "../skins/skinPath";
 import {
@@ -163,15 +164,17 @@ function MarkdownMedia({
   if (!url) return null;
   const kind = mediaKind(url);
   if (kind === "audio") {
-    // biome-ignore lint/a11y/useMediaCaption: bundler-supplied page audio has no caption track
-    return <audio controls src={url} className="my-3 w-full" />;
+    return (
+      // biome-ignore lint/a11y/useMediaCaption: bundler-supplied page audio has no caption track
+      <audio controls src={playableMediaUrl(url)} className="my-3 w-full" />
+    );
   }
   if (kind === "video") {
     return (
       // biome-ignore lint/a11y/useMediaCaption: bundler-supplied page video has no caption track
       <video
         controls
-        src={url}
+        src={playableMediaUrl(url)}
         className="my-3 w-full rounded-md"
         title={title}
       />

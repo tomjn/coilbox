@@ -58,6 +58,7 @@ members = [
   "crates/coilbox-match-stats",
   "crates/coilbox-unzip",
   "crates/tauri-plugin-coilbox-skins",
+  "crates/coilbox-media-loopback",
 ]
 
 # Line tables rather than full debug info. A backtrace or a panic still names

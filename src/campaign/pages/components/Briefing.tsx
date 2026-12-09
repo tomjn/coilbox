@@ -12,6 +12,7 @@ import {
 } from "../../../lib/assetUrl";
 import { externalOnlyLink } from "../../../lib/MarkdownLink";
 import { GFM_PLUGINS, GFM_PROSE_CLASSES } from "../../../lib/markdownGfm";
+import { playableMediaUrl } from "../../../lib/mediaStream";
 import { briefingFileName } from "../../briefingFiles";
 import {
   type CampaignGameOrigin,
@@ -80,15 +81,17 @@ function InlineMedia({
   title?: string;
 }) {
   if (kind === "audio") {
-    // biome-ignore lint/a11y/useMediaCaption: author-supplied briefing audio has no caption track
-    return <audio controls src={url} className="my-2 w-full" />;
+    return (
+      // biome-ignore lint/a11y/useMediaCaption: author-supplied briefing audio has no caption track
+      <audio controls src={playableMediaUrl(url)} className="my-2 w-full" />
+    );
   }
   if (kind === "video") {
     return (
       // biome-ignore lint/a11y/useMediaCaption: author-supplied briefing video has no caption track
       <video
         controls
-        src={url}
+        src={playableMediaUrl(url)}
         className="my-2 max-h-80 w-full rounded-md"
         title={title}
       />
