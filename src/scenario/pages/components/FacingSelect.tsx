@@ -1,15 +1,16 @@
 import { useLingui } from "@lingui/react/macro";
 import { OptionSelect } from "@/components/OptionSelect";
+import { QUARTER_TURN } from "@/lib/scenarioEditing/heading";
 import type { Facing } from "../../model";
-import { rememberActorFacing } from "./actorFacing";
+import { rememberActorHeading } from "./actorFacing";
 
 /**
- * The picker for which way actors face, for one actor or several (issue
- * #5750).
+ * The picker for which way several selected actors face (issue #5750). One
+ * actor has the heading field instead, which takes any angle (issue #5845).
  *
- * `null` is several actors facing different ways, which shows as mixed until
- * one facing is picked for all of them. A facing picked here is also the one the
- * next actor placed gets.
+ * `null` is actors facing different ways, or one turned to an angle that is not
+ * a facing, which shows as mixed until one facing is picked for all of them. A
+ * facing picked here is also the one the next actor placed gets.
  */
 export function FacingSelect({
   value,
@@ -37,7 +38,7 @@ export function FacingSelect({
       placeholder={t`Mixed facings`}
       onValueChange={(next) => {
         const facing = (Number(next) % 4) as Facing;
-        rememberActorFacing(facing);
+        rememberActorHeading(facing * QUARTER_TURN);
         onChange(facing);
       }}
       options={facings}

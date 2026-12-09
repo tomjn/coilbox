@@ -411,6 +411,9 @@ function mission(scenario: Scenario): LuaTable {
           ["team", a.team],
           ["pos", point(a.pos)],
           ["facing", a.facing],
+          // Only when it is not one of the four facings (issue #5845), so an
+          // older runtime still creates the unit at the facing nearest it.
+          ["heading", a.heading],
           [
             "state",
             a.state

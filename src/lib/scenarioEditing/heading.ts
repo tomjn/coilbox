@@ -13,7 +13,7 @@
  * Arithmetic on plain values, so all of it is tested without a GPU.
  */
 
-import type { Point } from "@/scenario/model";
+import type { Facing, Point, ScenarioActor } from "@/scenario/model";
 
 /** A whole turn, in radians. */
 const TURN = Math.PI * 2;
@@ -26,6 +26,9 @@ export const HEADING_SNAP_DEGREES = 15;
 
 /** A heading put inside one turn, from 0 up to but not including a whole one. */
 export function normaliseHeading(heading: number): number {
+  // Left exactly as it is when it is already inside, because the sum below adds
+  // a rounding error to every heading it touches.
+  if (heading >= 0 && heading < TURN) return heading;
   return ((heading % TURN) + TURN) % TURN;
 }
 
@@ -72,6 +75,57 @@ export function turnedBy(pos: Point, pivot: Point, angle: number): Point {
  *  thing with only four facings turns when it is turned by that angle. */
 export function quarterSteps(angle: number): number {
   return Math.round(angle / QUARTER_TURN);
+}
+
+/** The facing nearest a heading, which is the one the engine creates a unit
+ *  with and lays a building's footprint on (issue #5845). */
+export function facingOfHeading(heading: number): Facing {
+  return (((quarterSteps(heading) % 4) + 4) % 4) as Facing;
+}
+
+/**
+ * How close to a quarter turn a heading must be to count as that facing.
+ *
+ * Arithmetic on radians can leave a quarter turn reached by adding two headings
+ * a rounding error away from the facing. The heading field shows a tenth of a
+ * degree, which is about 0.0017 radians, so nothing an author can type falls
+ * inside this.
+ */
+const QUARTER_TOLERANCE = 1e-9;
+
+/** Whether a heading is one of the engine's four facings. */
+export function isQuarterTurn(heading: number): boolean {
+  return (
+    Math.abs(heading - quarterSteps(heading) * QUARTER_TURN) < QUARTER_TOLERANCE
+  );
+}
+
+/** Which way an actor faces, in radians: its own heading when it has one, and
+ *  its facing as a heading when it does not (issue #5845). */
+export function actorHeading(
+  actor: Pick<ScenarioActor, "facing" | "heading">,
+): number {
+  return actor.heading ?? actor.facing * QUARTER_TURN;
+}
+
+/**
+ * An actor turned to a heading in radians (issue #5845).
+ *
+ * The facing is always the quarter nearest the heading, so the footprint, an
+ * older runtime and anything that knows only four facings still have one. The
+ * heading is kept only when it is not one of those four, so a scenario that
+ * only ever used them is the document it was before headings existed and asks
+ * for no newer runtime.
+ */
+export function withActorHeading<
+  T extends Pick<ScenarioActor, "facing" | "heading">,
+>(actor: T, heading: number): T {
+  const to = normaliseHeading(heading);
+  const { heading: _was, ...rest } = actor;
+  const facing = facingOfHeading(to);
+  return (
+    isQuarterTurn(to) ? { ...rest, facing } : { ...rest, facing, heading: to }
+  ) as T;
 }
 
 /**

@@ -110,6 +110,7 @@ export function scenarioPlacements(
       team: actor.team,
       pos: actor.pos,
       facing: actor.facing,
+      ...(actor.heading === undefined ? {} : { heading: actor.heading }),
     });
   }
 

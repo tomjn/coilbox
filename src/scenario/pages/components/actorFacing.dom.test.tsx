@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * Setting which way actors face, several at once, and placing new ones facing
- * the way last chosen (issue #5750).
+ * the way last chosen (issue #5750), to any angle (issue #5845).
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -15,7 +15,7 @@ import {
 import { newScenario } from "../../create";
 import type { Facing, Scenario, ScenarioActor } from "../../model";
 import { ActorControls } from "./ActorControls";
-import { rememberActorFacing } from "./actorFacing";
+import { rememberActorHeading } from "./actorFacing";
 import { applyEdit, editedScenario, type ScenarioEdit } from "./edits";
 import { EDITOR_MODES } from "./modes";
 import { TallyBar } from "./ScenarioMapSceneBars";
@@ -38,7 +38,7 @@ vi.mock("@/content/pages/components/UnitPicker", () => ({
 
 afterEach(() => {
   cleanup();
-  rememberActorFacing(0);
+  rememberActorHeading(0);
 });
 
 function actor(id: string, facing: Facing): ScenarioActor {
@@ -189,7 +189,8 @@ describe("placing an actor", () => {
     expect(placeOne()?.facing).toBe(0);
   });
 
-  it("faces north after an actor is set to face north", () => {
+  /** Type a heading into one actor's details, the way an author does. */
+  function setHeading(degrees: string) {
     const doc = scenarioWith([actor("a1", 0)]);
     render(
       <ActorControls
@@ -197,13 +198,37 @@ describe("placing an actor", () => {
         participants={doc.setup.participants}
         issues={[]}
         onEdit={() => {}}
+        onHeading={() => {}}
         onState={() => {}}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Details" }));
-    pickFacing("Facing", "Faces north");
+    const field = screen.getByRole("spinbutton", {
+      name: "Heading in degrees",
+    });
+    fireEvent.change(field, { target: { value: degrees } });
+    fireEvent.blur(field);
     cleanup();
+  }
 
-    expect(placeOne()?.facing).toBe(2);
+  it("faces north after an actor is set to face north", () => {
+    setHeading("180");
+    const placed = placeOne();
+    expect(placed?.facing).toBe(2);
+    expect(placed?.heading).toBeUndefined();
+  });
+
+  it("faces the same angle after an actor is turned to one", () => {
+    setHeading("37.5");
+    const placed = placeOne();
+    expect(placed?.facing).toBe(0);
+    expect(placed?.heading).toBeCloseTo((37.5 * Math.PI) / 180, 12);
+  });
+
+  it("faces the way the several were last set", () => {
+    render(<TallyHarness initial={scenarioWith([actor("a1", 0)])} />);
+    pickFacing("Facing of the selected actors", "Faces west");
+    cleanup();
+    expect(placeOne()?.facing).toBe(3);
   });
 });

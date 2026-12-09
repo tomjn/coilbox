@@ -207,10 +207,17 @@ export function facingIn(things: MapThings, key: string): Facing | null {
   return baseBuildings(scenario.blueprints, base)[ref.index]?.facing ?? null;
 }
 
-/** Which way a placed feature faces, in the degrees its heading field shows,
- *  or null for anything that is not a feature (issue #5844). */
+/** Which way a placed feature faces, or an actor turned to an angle that is not
+ *  one of the four facings, in the degrees its heading field shows. Null for
+ *  anything else, which says its facing in words (issues #5844, #5845). */
 export function degreesIn(things: MapThings, key: string): number | null {
   const ref = parsePlacementKey(key);
+  if (ref?.kind === "actor") {
+    const heading = things.scenario.actors.find(
+      (one) => one.id === ref.id,
+    )?.heading;
+    return heading === undefined ? null : headingDegrees(heading);
+  }
   if (ref?.kind !== "feature") return null;
   const feature = things.scenario.features?.find((one) => one.id === ref.id);
   return feature ? headingDegrees(feature.heading) : null;

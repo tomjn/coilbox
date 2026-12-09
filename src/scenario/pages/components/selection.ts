@@ -33,7 +33,8 @@
 
 import { plural, t } from "@lingui/core/macro";
 import type { FootprintMark, SnapBuilding } from "@/blueprint/footprint";
-import { editActor } from "@/lib/scenarioEditing/editing";
+import { setActorHeading } from "@/lib/scenarioEditing/editing";
+import { QUARTER_TURN } from "@/lib/scenarioEditing/heading";
 import type { Heading } from "@/placement/mapKeys";
 import {
   type Placement,
@@ -411,14 +412,18 @@ export function selectedActorIds(selection: MapSelection): string[] {
 }
 
 /** The facing every selected actor shares, or null when they face different
- *  ways or none is selected (issue #5750). */
+ *  ways or none is selected (issue #5750). An actor turned to an angle that is
+ *  not one of the four facings shares none, because no facing says which way
+ *  it faces (issue #5845). */
 export function sharedActorFacing(
   scenario: Scenario,
   selection: MapSelection,
 ): Facing | null {
   const ids = new Set(selectedActorIds(selection));
   const facings = new Set(
-    scenario.actors.filter((a) => ids.has(a.id)).map((a) => a.facing),
+    scenario.actors
+      .filter((a) => ids.has(a.id))
+      .map((a) => (a.heading === undefined ? a.facing : null)),
   );
   return facings.size === 1 ? [...facings][0] : null;
 }
@@ -432,7 +437,7 @@ export function faceSelection(
   facing: Facing,
 ): Scenario {
   return selectedActorIds(selection).reduce(
-    (doc, id) => editActor(doc, id, { facing }),
+    (doc, id) => setActorHeading(doc, id, facing * QUARTER_TURN),
     scenario,
   );
 }

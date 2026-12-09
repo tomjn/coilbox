@@ -20,6 +20,7 @@ import {
 import {
   editActor,
   renameFeature,
+  setActorHeading,
   setActorState,
   setFeatureHeading,
 } from "@/lib/scenarioEditing/editing";
@@ -199,6 +200,9 @@ export function PlacementSelectionBar({
           issues={issues}
           onEdit={(patch) =>
             onChange((doc) => editActor(doc, pickedActor.id, patch))
+          }
+          onHeading={(heading) =>
+            onChange((doc) => setActorHeading(doc, pickedActor.id, heading))
           }
           onState={(state) =>
             onChange((doc) => setActorState(doc, pickedActor.id, state))

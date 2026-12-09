@@ -23,7 +23,12 @@ import {
   type LayoutEdit,
   removeBuilding,
 } from "@/lib/scenarioEditing/bases";
-import { normaliseHeading, QUARTER_TURN } from "@/lib/scenarioEditing/heading";
+import {
+  actorHeading,
+  normaliseHeading,
+  QUARTER_TURN,
+  withActorHeading,
+} from "@/lib/scenarioEditing/heading";
 import {
   type PlacementRef,
   parsePlacementKey,
@@ -251,11 +256,7 @@ export function turnPlacement(
   if (!ref) return scenario;
 
   if (ref.kind === "actor") {
-    const actors = edit<ScenarioActor>(scenario.actors, ref.id, (actor) => ({
-      ...actor,
-      facing: turnFacing(actor.facing, steps),
-    }));
-    return actors === scenario.actors ? scenario : { ...scenario, actors };
+    return turnActor(scenario, ref.id, steps * QUARTER_TURN);
   }
 
   if (ref.kind === "base") {
@@ -490,6 +491,34 @@ export function turnFeature(
   const feature = scenario.features?.find((one) => one.id === id);
   if (!feature) return scenario;
   return setFeatureHeading(scenario, id, feature.heading + angle);
+}
+
+/** The document with an actor turned to a heading in radians, and its facing
+ *  to the quarter nearest it (issue #5845). */
+export function setActorHeading(
+  scenario: Scenario,
+  id: string,
+  heading: number,
+): Scenario {
+  const actors = edit<ScenarioActor>(scenario.actors, id, (actor) => {
+    const turned = withActorHeading(actor, heading);
+    return turned.facing === actor.facing && turned.heading === actor.heading
+      ? actor
+      : turned;
+  });
+  return actors === scenario.actors ? scenario : { ...scenario, actors };
+}
+
+/** The document with an actor turned `angle` radians from where it faces, so a
+ *  quarter turn of a unit at 37.5 degrees leaves it at 127.5. */
+export function turnActor(
+  scenario: Scenario,
+  id: string,
+  angle: number,
+): Scenario {
+  const actor = scenario.actors.find((one) => one.id === id);
+  if (!actor) return scenario;
+  return setActorHeading(scenario, id, actorHeading(actor) + angle);
 }
 
 /** The document with a feature's name set, or taken off when it is blank. */

@@ -51,12 +51,14 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { MIN_ACTOR_HP } from "@/lib/scenarioEditing/editing";
+import { actorHeading } from "@/lib/scenarioEditing/heading";
 import { useFieldText } from "@/lib/useFieldText";
 import type { Participant } from "@/play/config";
 import type { ActorState, ScenarioActor } from "../../model";
 import type { MissionIssue } from "../../validate";
+import { rememberActorHeading } from "./actorFacing";
 import { DifficultyRangeFields } from "./DifficultyRangeFields";
-import { FacingSelect } from "./FacingSelect";
+import { HeadingField } from "./HeadingField";
 import { FieldProblem, RowProblem } from "./panels";
 import { TeamSelect } from "./TeamSelect";
 import { entryFieldProblem } from "./triggerProblems";
@@ -66,6 +68,7 @@ export function ActorControls({
   participants,
   issues,
   onEdit,
+  onHeading,
   onState,
 }: {
   actor: ScenarioActor;
@@ -74,6 +77,8 @@ export function ActorControls({
   issues: MissionIssue[];
   /** Change the actor's own fields, as {@link editActor} takes them. */
   onEdit: (patch: Partial<Omit<ScenarioActor, "id">>) => void;
+  /** Turn the actor to a heading in radians, as {@link setActorHeading} does. */
+  onHeading: (heading: number) => void;
   /** Replace the actor's overrides, which are normalised on the way in. */
   onState: (state: ActorState) => void;
 }) {
@@ -124,11 +129,13 @@ export function ActorControls({
         <PopoverContent align="start" className="w-72 space-y-3">
           <RowProblem problem={posProblem} />
           <RowProblem problem={unitDefProblem} />
-          <Field label={t`Facing`}>
-            <FacingSelect
-              value={actor.facing}
-              onChange={(facing) => onEdit({ facing })}
-              ariaLabel={t`Facing`}
+          <Field label={t`Heading in degrees`}>
+            <HeadingField
+              heading={actorHeading(actor)}
+              onChange={(heading) => {
+                rememberActorHeading(heading);
+                onHeading(heading);
+              }}
             />
           </Field>
 

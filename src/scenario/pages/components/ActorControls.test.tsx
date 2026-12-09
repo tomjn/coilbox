@@ -84,6 +84,7 @@ function ValidatedActorHarness({
           actors: [{ ...doc.actors[0], ...patch }],
         }));
       }}
+      onHeading={() => {}}
       onState={() => {}}
     />
   );
@@ -108,6 +109,7 @@ function ActorHarness({ initial }: { initial?: ActorState }) {
         participants={[]}
         issues={[]}
         onEdit={(patch) => edit({ ...document, ...patch })}
+        onHeading={() => {}}
         // What `setActorState` does with what the bar hands it.
         onState={(state) =>
           edit({ ...document, state: normaliseActorState(state) })
