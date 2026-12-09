@@ -25,7 +25,8 @@
 //!     `<data_dir>/conquest/map-staging/<token>/<file>` (a zip being imported,
 //!     so the webview can read the map before it is installed)
 //!   - `coilbox://localhost/skin/<id>/<path>` → `<data_dir>/skins/<id>/<path>`
-//!     (an installed skin's files)
+//!     (an installed skin's files, or for a skin added from a folder, that
+//!     folder's files of the types a skin may use, with no link leading out)
 //!   - `coilbox://localhost/skinstaging/<token>/<path>` →
 //!     `<data_dir>/skins/staging/<token>/<path>` (a skin the player has not yet
 //!     agreed to install)
@@ -77,6 +78,7 @@ use std::path::{Path, PathBuf};
 
 use tauri::http::{header, Request, Response, StatusCode};
 use tauri::{AppHandle, Runtime};
+use tauri_plugin_coilbox_skins::FolderFile;
 
 /// Percent-decode a single path segment (`%20` → space, etc.). Returns `None` on a
 /// malformed escape or non-UTF-8 result. Deliberately does NOT treat `+` as space —
@@ -499,9 +501,20 @@ pub fn handle<R: Runtime>(
             _ => tauri_plugin_coilbox_unitsync::model_texture_dir(app),
         },
     );
-    let Some(full) = full else {
+    let Some(mut full) = full else {
         return not_found();
     };
+    if segments[0] == "skin" {
+        // A skin added from a folder is served from that folder.
+        let skins = coilbox_portable::data_dir(app).map(|d| d.join("skins"));
+        if let Ok(skins) = skins {
+            match tauri_plugin_coilbox_skins::folder_file(&skins, &segments[1], &segments[2..]) {
+                FolderFile::NotAFolderSkin => {}
+                FolderFile::Refused => return not_found(),
+                FolderFile::Found(path) => full = path,
+            }
+        }
+    }
     if segments[0] == "skin" && coilbox_portable::mime_for(&full).starts_with("text/html") {
         // The id as the request spelled it, so the policy names the folder the
         // way the webview compares it.

@@ -7,12 +7,16 @@
 //!
 //! The layout under `<data_dir>/skins/` and the shape of `index.json` are in
 //! `store.rs`. The `coilbox://` asset protocol serves an installed skin's files
-//! from `skin/<id>/` and a staged one's from `skinstaging/<token>/`.
+//! from `skin/<id>/` and a staged one's from `skinstaging/<token>/`. A skin
+//! added from a folder is read where it is, and [`folder_file`] tells the
+//! protocol where.
 //!
 //! Registered as `"coilbox-skins"`. The frontend invokes
 //! `plugin:coilbox-skins|<cmd>`.
 
 mod store;
+
+pub use store::{folder_file, FolderFile};
 
 use picoframe_core::CliResult;
 use serde_json::json;
@@ -81,6 +85,21 @@ async fn skin_stage<R: Runtime>(app: AppHandle<R>, path: String) -> CliResult {
     if let Ok(cache) = cache_dir(&app) {
         store::delete_download(&cache, Path::new(&path));
     }
+    match staged {
+        Ok(staged) => CliResult::ok(json!(staged)),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `skin_stage_folder`: read the skin folder at `path` in place, for a person
+/// writing a skin. The answer has `skin_stage`'s shape, and nothing is copied.
+/// `skin_commit` with its token records the folder as the skin's source.
+#[tauri::command]
+async fn skin_stage_folder<R: Runtime>(app: AppHandle<R>, path: String) -> CliResult {
+    let staged = skins_dir(&app).and_then(|dir| {
+        let _lock = lock();
+        store::stage_folder(Path::new(&path), &dir)
+    });
     match staged {
         Ok(staged) => CliResult::ok(json!(staged)),
         Err(e) => CliResult::err(e),
@@ -192,6 +211,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             skin_download_prepare,
             skin_list,
             skin_stage,
+            skin_stage_folder,
             skin_commit,
             skin_discard,
             skin_remove,

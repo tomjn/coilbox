@@ -11107,6 +11107,10 @@ msgstr "フォルダーを追加"
 msgid "Add friend"
 msgstr "フレンドに追加"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Add from a folder"
+msgstr ""
+
 #: src/widgets/pages/AddWidgetDrawer.tsx
 msgid "Add from address"
 msgstr ""
@@ -17827,6 +17831,10 @@ msgstr "Coilbox がエラーを報告します。"
 #, fuzzy
 msgid "Coilbox scenario"
 msgstr "Coilbox シナリオ"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Coilbox stops reading its folder and leaves the files there. Add the folder again to get it back."
+msgstr ""
 
 #: src/lego/generatorStyles.ts
 #, fuzzy
@@ -42563,9 +42571,14 @@ msgstr "起伏"
 #: src/lego/pages/components/TexturePicker.tsx
 #: src/multiplayer/admin/MaintenanceSection.tsx
 #: src/profile/SettingsSection.tsx
+#: src/skins/SkinsSettings.tsx
 #, fuzzy
 msgid "Reload"
 msgstr "リロード"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Reload {name}"
+msgstr ""
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy

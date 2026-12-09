@@ -22,7 +22,9 @@ export interface StagedSkin {
 /** Where an installed skin came from. */
 export type SkinSource =
   | { type: "file" }
-  | { type: "github"; repo: string; tag: string };
+  | { type: "github"; repo: string; tag: string }
+  /** A folder a person writing a skin picked, read where it is. */
+  | { type: "folder"; path: string };
 
 /** One installed skin, as `index.json` records it. */
 export interface SkinEntry {
@@ -45,6 +47,15 @@ export const skinList = defineCommand<
 export const skinStage = defineCommand<{ path: string }, StagedSkin>(
   "coilbox-skins",
   "skin_stage",
+);
+
+/**
+ * Read the skin folder at `path` where it is, for the install drawer. Committing
+ * its token records the folder as the skin's source and copies nothing.
+ */
+export const skinStageFolder = defineCommand<{ path: string }, StagedSkin>(
+  "coilbox-skins",
+  "skin_stage_folder",
 );
 
 /**

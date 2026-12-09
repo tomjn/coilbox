@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
-import { Plus, Trash2 } from "lucide-react";
+import { FolderOpen, Plus, RotateCw, Trash2 } from "lucide-react";
 import {
   type ComponentProps,
   type FormEvent,
@@ -15,6 +15,7 @@ import { ConfirmPopover } from "@/components/ConfirmPopover";
 import { SettingList } from "@/components/SettingRow";
 import { Badge } from "@/components/ui/badge";
 import { errorText } from "@/lib/helpers";
+import { reloadProfile } from "../profile/authoring";
 import { getDistributionProfile } from "../profile/profile";
 import {
   DISTRIBUTION,
@@ -22,7 +23,14 @@ import {
   STANDARD,
   subscribeActiveSkin,
 } from "./activeSkin";
-import { type SkinEntry, skinList, skinRead, skinStage } from "./bindings";
+import {
+  type SkinEntry,
+  type SkinSource,
+  skinList,
+  skinRead,
+  skinStage,
+  skinStageFolder,
+} from "./bindings";
 import {
   choiceInUse,
   hasDistributionLook,
@@ -43,7 +51,7 @@ interface Installed {
   dropped: string[];
   /** Why it cannot be used, when it cannot. */
   refusals: string[];
-  fromGithub: boolean;
+  source: SkinSource;
 }
 
 /** A staged skin, as the install drawer takes it. */
@@ -54,28 +62,28 @@ type Pending = Pick<
 
 /** Read an installed skin's files for what its row says. */
 async function describe(entry: SkinEntry): Promise<Installed> {
-  const { id, name } = entry;
-  const fromGithub = entry.source.type === "github";
+  const { id, name, source } = entry;
   try {
     const { skin, dropped, refusals } = readSkin(await skinRead({ id }));
     return {
       id,
       name,
-      fromGithub,
+      source,
       author: skin?.author,
       description: skin?.description,
       dropped,
       refusals: refusals.map((r) => `${r.file}: ${r.message}`),
     };
   } catch (e) {
-    return { id, name, fromGithub, dropped: [], refusals: [errorText(e)] };
+    return { id, name, source, dropped: [], refusals: [errorText(e)] };
   }
 }
 
 /**
  * Settings > Skins: the looks Coilbox can wear. Picking one puts it on trial
- * (see `SkinTrialBar`). A skin is added from a zip file or a GitHub repo,
- * through the install drawer.
+ * (see `SkinTrialBar`). A skin is added from a zip file, a GitHub repo or a
+ * folder, through the install drawer. A folder skin is read where it is, so its
+ * row has a Reload button for a person editing it.
  */
 export default function SkinsSettings() {
   const { t } = useLingui();
@@ -123,6 +131,16 @@ export default function SkinsSettings() {
       });
       if (typeof picked !== "string") return;
       setPending({ staged: await skinStage({ path: picked }), from: picked });
+    });
+
+  const addFolder = () =>
+    run(async () => {
+      const picked = await open({ directory: true, multiple: false });
+      if (typeof picked !== "string") return;
+      setPending({
+        staged: await skinStageFolder({ path: picked }),
+        from: picked,
+      });
     });
 
   const addFromGithub = (event: FormEvent) => {
@@ -190,12 +208,15 @@ export default function SkinsSettings() {
           const { id, name, author } = skin;
           const ignored = skin.dropped.join(", ");
           const active = id === activeId;
+          const { source } = skin;
+          const folder = source.type === "folder" ? source.path : null;
           return (
             <Row
               key={id}
               name={name}
               details={
                 <>
+                  {folder && <p className="break-all font-mono">{folder}</p>}
                   {author && (
                     <p>
                       <Trans>By {author}</Trans>
@@ -219,6 +240,19 @@ export default function SkinsSettings() {
               }
             >
               {skin.refusals.length === 0 && control(id, name)}
+              {folder && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy}
+                  aria-label={t`Reload ${name}`}
+                  onClick={reloadProfile}
+                >
+                  <RotateCw aria-hidden />
+                  <Trans>Reload</Trans>
+                </Button>
+              )}
               <ConfirmPopover
                 triggerProps={{
                   variant: "ghost",
@@ -234,7 +268,12 @@ export default function SkinsSettings() {
                         <Trans>Coilbox will reload without it.</Trans>{" "}
                       </>
                     )}
-                    {skin.fromGithub ? (
+                    {folder ? (
+                      <Trans>
+                        Coilbox stops reading its folder and leaves the files
+                        there. Add the folder again to get it back.
+                      </Trans>
+                    ) : source.type === "github" ? (
                       <Trans>
                         Add it from its GitHub repo again to get it back.
                       </Trans>
@@ -276,6 +315,16 @@ export default function SkinsSettings() {
         >
           <Plus aria-hidden />
           <Trans>Add a skin</Trans>
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={busy}
+          onClick={() => void addFolder()}
+        >
+          <FolderOpen aria-hidden />
+          <Trans>Add from a folder</Trans>
         </Button>
         <form className="flex items-center gap-2" onSubmit={addFromGithub}>
           <Input

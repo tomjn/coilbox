@@ -29,6 +29,11 @@
 //! A skin from GitHub has `"source": { "type": "github", "repo":
 //! "owner/name", "tag": "v1" }`.
 //!
+//! A skin read from a folder, for people writing one, has `"source": { "type":
+//! "folder", "path": "/abs/path" }` and an empty `sha256`. Its files stay in
+//! that folder: nothing is copied, and nothing writes to it. Staging one writes
+//! only `staging/<token>.folder`, holding the path.
+//!
 //! A zip comes from a stranger. It is unpacked into staging and only renamed
 //! into place once the frontend has read it, so a refused skin leaves nothing
 //! installed.
@@ -111,6 +116,8 @@ pub enum Source {
     File,
     /// The `skin.zip` of the release `tag` of the repo `owner/name`.
     Github { repo: String, tag: String },
+    /// A folder on the player's disk, read in place.
+    Folder { path: String },
 }
 
 /// One installed skin.
@@ -200,12 +207,69 @@ fn sha256_of(path: &Path) -> std::io::Result<String> {
         .collect())
 }
 
+/// Whether a skin can use a file of this name: not hidden, and of a type on the
+/// list the unpacker keeps.
+fn usable_name(name: &str) -> bool {
+    !name.starts_with('.')
+        && Path::new(name)
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| {
+                ALLOWED_EXTENSIONS
+                    .iter()
+                    .any(|allowed| e.eq_ignore_ascii_case(allowed))
+            })
+}
+
+/// The files of a skin folder the player picked, as [`list_files`] gives them,
+/// leaving out what an unpacked zip would not hold: hidden files and folders,
+/// file types a skin cannot use, and links, which could point anywhere. Returns
+/// how many were left out.
+fn list_usable_files(dir: &Path, prefix: &str, out: &mut Vec<String>) -> std::io::Result<usize> {
+    let mut skipped = 0;
+    for entry in std::fs::read_dir(dir)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        // `file_type` does not follow a link.
+        let kind = entry.file_type()?;
+        if kind.is_dir() && !name.starts_with('.') {
+            skipped += list_usable_files(&entry.path(), &format!("{prefix}{name}/"), out)?;
+        } else if kind.is_file() && usable_name(&name) {
+            out.push(format!("{prefix}{name}"));
+        } else {
+            skipped += 1;
+        }
+    }
+    Ok(skipped)
+}
+
 /// What the frontend needs from a skin's folder.
 fn read_files(dir: &Path) -> Result<SkinFiles, String> {
     let unreadable = |file: &str, e: std::io::Error| format!("Could not read {file}: {e}");
     let mut files = Vec::new();
     list_files(dir, "", &mut files).map_err(|e| unreadable("the skin's folder", e))?;
     files.sort();
+    read_listed(dir, files)
+}
+
+/// [`read_files`] for a folder the player picked, and how many files it left
+/// out.
+fn read_folder(dir: &Path) -> Result<(SkinFiles, usize), String> {
+    let mut files = Vec::new();
+    let skipped = list_usable_files(dir, "", &mut files)
+        .map_err(|e| format!("Could not read the folder {}: {e}", dir.display()))?;
+    files.sort();
+    if !files.iter().any(|f| f == MANIFEST_FILE) {
+        return Err(format!(
+            "The folder {} has no {MANIFEST_FILE}.",
+            dir.display()
+        ));
+    }
+    Ok((read_listed(dir, files)?, skipped))
+}
+
+fn read_listed(dir: &Path, files: Vec<String>) -> Result<SkinFiles, String> {
+    let unreadable = |file: &str, e: std::io::Error| format!("Could not read {file}: {e}");
 
     let json = read_text(&dir.join(MANIFEST_FILE)).map_err(|e| unreadable(MANIFEST_FILE, e))?;
     let mut texts = BTreeMap::new();
@@ -252,6 +316,117 @@ pub fn stage(zip_path: &Path, root: &Path, limits: Limits) -> Result<Staged, Str
     staged
 }
 
+/// Read a skin folder in place for the install drawer. Like [`stage`], anything
+/// waiting in staging is cleared, but the only thing written is
+/// `staging/<token>.folder`, holding the folder's path for [`commit`].
+pub fn stage_folder(folder: &Path, root: &Path) -> Result<Staged, String> {
+    if !folder.is_absolute() || !folder.is_dir() {
+        return Err(format!("{} is not a folder.", folder.display()));
+    }
+    let (skin, skipped) = read_folder(folder)?;
+    let staging = root.join(STAGING_DIR);
+    if staging.exists() {
+        std::fs::remove_dir_all(&staging)
+            .map_err(|e| format!("Could not clear the install folder: {e}"))?;
+    }
+    let token = uuid::Uuid::new_v4().to_string();
+    let written = std::fs::create_dir_all(&staging).and_then(|()| {
+        std::fs::write(
+            staging.join(format!("{token}.folder")),
+            folder.to_string_lossy().as_bytes(),
+        )
+    });
+    if let Err(e) = written {
+        let _ = std::fs::remove_dir_all(&staging);
+        return Err(format!("Could not write to the install folder: {e}"));
+    }
+    Ok(Staged {
+        token,
+        skin,
+        skipped,
+    })
+}
+
+/// The folder of the skin `entry`: its own under `root`, or the one the player
+/// picked.
+fn folder_of(root: &Path, entry: &Entry) -> PathBuf {
+    match &entry.source {
+        Source::Folder { path } => PathBuf::from(path),
+        _ => root.join(&entry.id),
+    }
+}
+
+/// The index entry for `id`, when `id` names an installed skin.
+fn entry_for(root: &Path, id: &str) -> Result<Entry, String> {
+    let missing = || format!("no installed skin has the id {id}");
+    if !valid_id(id) {
+        return Err(missing());
+    }
+    read_index(root)?
+        .skins
+        .into_iter()
+        .find(|s| s.id == id)
+        .ok_or_else(missing)
+}
+
+/// The folder of the installed skin `id`, or an error saying why it cannot be
+/// read. A folder skin whose folder has gone says so.
+fn readable_folder(root: &Path, id: &str) -> Result<(Entry, PathBuf), String> {
+    let entry = entry_for(root, id)?;
+    let folder = folder_of(root, &entry);
+    if matches!(entry.source, Source::Folder { .. }) && !folder.is_dir() {
+        return Err(format!("The folder {} is gone.", folder.display()));
+    }
+    Ok((entry, folder))
+}
+
+/// Where a request for `file` in the skin `id` is served from, for the
+/// `coilbox://` protocol.
+#[derive(Debug, PartialEq, Eq)]
+pub enum FolderFile {
+    /// `id` is not a folder skin, so its file is under the skins folder.
+    NotAFolderSkin,
+    /// A folder skin's file that a skin cannot use, or that is not there.
+    Refused,
+    /// A folder skin's file, with links resolved.
+    Found(PathBuf),
+}
+
+/// Find `file`, as `/` separated segments already checked by the protocol, in
+/// the folder skin `id`. The same file types an unpacked zip may hold are
+/// served, nothing hidden, and nothing a link inside the folder points to
+/// outside it.
+pub fn folder_file(root: &Path, id: &str, file: &[String]) -> FolderFile {
+    let Ok(entry) = entry_for(root, id) else {
+        return FolderFile::NotAFolderSkin;
+    };
+    let Source::Folder { path } = &entry.source else {
+        return FolderFile::NotAFolderSkin;
+    };
+    let Some(name) = file.last() else {
+        return FolderFile::Refused;
+    };
+    if !usable_name(name) || file.iter().any(|s| s.starts_with('.')) {
+        return FolderFile::Refused;
+    }
+    let Ok(folder) = Path::new(path).canonicalize() else {
+        return FolderFile::Refused;
+    };
+    let wanted = file.iter().fold(folder.clone(), |p, s| p.join(s));
+    match wanted.canonicalize() {
+        Ok(real)
+            if real.starts_with(&folder)
+                && real.is_file()
+                && real
+                    .file_name()
+                    .is_some_and(|n| usable_name(&n.to_string_lossy())) =>
+        {
+            FolderFile::Found(real)
+        }
+        _ => FolderFile::Refused,
+    }
+}
+
 /// An empty folder for a zip about to be downloaded, under `cache`. Anything an
 /// earlier download left there is cleared.
 pub fn empty_downloads(cache: &Path) -> Result<PathBuf, String> {
@@ -280,6 +455,7 @@ pub fn discard(root: &Path, token: &str) -> Result<(), String> {
     }
     let staging = root.join(STAGING_DIR);
     let _ = std::fs::remove_file(staging.join(format!("{token}.sha256")));
+    let _ = std::fs::remove_file(staging.join(format!("{token}.folder")));
     match std::fs::remove_dir_all(staging.join(token)) {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
@@ -287,28 +463,20 @@ pub fn discard(root: &Path, token: &str) -> Result<(), String> {
     }
 }
 
-/// Move a staged skin to `root/<uuid>` and add it to the index. On an error the
-/// staged copy stays where it was, so the commit can be tried again.
-pub fn commit(root: &Path, token: &str, agreed: Contents, source: Source) -> Result<Entry, String> {
-    if !valid_id(token) {
-        return Err(format!("invalid install token: {token}"));
-    }
-    let staging = root.join(STAGING_DIR);
-    let staged = staging.join(token);
-    let gone = |_| "This skin is no longer waiting. Add the zip again.".to_string();
-    let json = read_text(&staged.join(MANIFEST_FILE)).map_err(gone)?;
-    let sha256 = std::fs::read_to_string(staging.join(format!("{token}.sha256"))).map_err(gone)?;
-    let name = serde_json::from_str::<serde_json::Value>(&json)
+/// The `name` in the text of a `skin.json`.
+fn name_in(json: &str) -> Result<String, String> {
+    serde_json::from_str::<serde_json::Value>(json)
         .ok()
         .and_then(|v| Some(v.get("name")?.as_str()?.to_string()))
         .filter(|name| !name.trim().is_empty())
-        .ok_or_else(|| format!("{MANIFEST_FILE} has no name."))?;
+        .ok_or_else(|| format!("{MANIFEST_FILE} has no name."))
+}
 
-    let mut index = read_index(root)?;
+fn new_entry(name: String, source: Source, sha256: String, agreed: Contents) -> Entry {
     let at_ms = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_millis() as u64);
-    let entry = Entry {
+    Entry {
         id: uuid::Uuid::new_v4().to_string(),
         name,
         source,
@@ -318,7 +486,29 @@ pub fn commit(root: &Path, token: &str, agreed: Contents, source: Source) -> Res
             at_ms,
         },
         auto_update: false,
-    };
+    }
+}
+
+/// Move a staged skin to `root/<uuid>` and add it to the index. On an error the
+/// staged copy stays where it was, so the commit can be tried again. A folder
+/// [`stage_folder`] read is recorded as a [`Source::Folder`] whatever `source`
+/// says, and stays where it is.
+pub fn commit(root: &Path, token: &str, agreed: Contents, source: Source) -> Result<Entry, String> {
+    if !valid_id(token) {
+        return Err(format!("invalid install token: {token}"));
+    }
+    let staging = root.join(STAGING_DIR);
+    if let Ok(path) = std::fs::read_to_string(staging.join(format!("{token}.folder"))) {
+        return commit_folder(root, &staging, path, agreed);
+    }
+    let staged = staging.join(token);
+    let gone = |_| "This skin is no longer waiting. Add the zip again.".to_string();
+    let json = read_text(&staged.join(MANIFEST_FILE)).map_err(gone)?;
+    let sha256 = std::fs::read_to_string(staging.join(format!("{token}.sha256"))).map_err(gone)?;
+    let name = name_in(&json)?;
+
+    let mut index = read_index(root)?;
+    let entry = new_entry(name, source, sha256, agreed);
     let target = root.join(&entry.id);
     std::fs::rename(&staged, &target).map_err(|e| format!("Could not install the skin: {e}"))?;
     index.skins.push(entry.clone());
@@ -330,17 +520,36 @@ pub fn commit(root: &Path, token: &str, agreed: Contents, source: Source) -> Res
     Ok(entry)
 }
 
+/// Record the folder `path` as a skin, reading its name from the folder now.
+fn commit_folder(
+    root: &Path,
+    staging: &Path,
+    path: String,
+    agreed: Contents,
+) -> Result<Entry, String> {
+    let (skin, _) = read_folder(Path::new(&path))?;
+    let name = name_in(&skin.json)?;
+    let mut index = read_index(root)?;
+    let entry = new_entry(name, Source::Folder { path }, String::new(), agreed);
+    index.skins.push(entry.clone());
+    write_index(root, &index)?;
+    let _ = std::fs::remove_dir_all(staging);
+    Ok(entry)
+}
+
 /// The installed skins, in the order they were installed.
 pub fn list(root: &Path) -> Result<Vec<Entry>, String> {
     Ok(read_index(root)?.skins)
 }
 
 /// The files of the installed skin `id`, for `readSkin` to check again at boot.
+/// A folder skin is read as it is now, so an edit since it was added is checked.
 pub fn read(root: &Path, id: &str) -> Result<SkinFiles, String> {
-    if !valid_id(id) || !read_index(root)?.skins.iter().any(|s| s.id == id) {
-        return Err(format!("no installed skin has the id {id}"));
+    let (entry, folder) = readable_folder(root, id)?;
+    match entry.source {
+        Source::Folder { .. } => Ok(read_folder(&folder)?.0),
+        _ => read_files(&folder),
     }
-    read_files(&root.join(id))
 }
 
 /// One Markdown page of a skin.
@@ -354,10 +563,8 @@ pub struct Page {
 /// The Markdown files directly under the installed skin `id`'s `pages` folder,
 /// sorted by name. A skin with no such folder has none.
 pub fn pages(root: &Path, id: &str) -> Result<Vec<Page>, String> {
-    if !valid_id(id) || !read_index(root)?.skins.iter().any(|s| s.id == id) {
-        return Err(format!("no installed skin has the id {id}"));
-    }
-    let entries = match std::fs::read_dir(root.join(id).join("pages")) {
+    let (_, folder) = readable_folder(root, id)?;
+    let entries = match std::fs::read_dir(folder.join("pages")) {
         Ok(entries) => entries,
         Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
         Err(e) => return Err(format!("Could not read the skin's pages: {e}")),
@@ -384,14 +591,19 @@ pub fn pages(root: &Path, id: &str) -> Result<Vec<Page>, String> {
 }
 
 /// Remove the installed skin `id`. Only a folder the index names is deleted, so
-/// an id such as `staging` removes nothing.
+/// an id such as `staging` removes nothing. A folder skin's folder is the
+/// player's own and is left alone.
 pub fn remove(root: &Path, id: &str) -> Result<(), String> {
     if !valid_id(id) {
         return Err(format!("invalid skin id: {id}"));
     }
     let mut index = read_index(root)?;
-    if !index.skins.iter().any(|s| s.id == id) {
+    let Some(entry) = index.skins.iter().find(|s| s.id == id) else {
         return Ok(());
+    };
+    if matches!(entry.source, Source::Folder { .. }) {
+        index.skins.retain(|s| s.id != id);
+        return write_index(root, &index);
     }
     // The folder goes first: if it cannot be deleted the skin stays listed and
     // can be removed again.
@@ -816,6 +1028,212 @@ mod tests {
         assert!(!d.root.join(&first.id).exists());
         assert!(d.root.join(&second.id).join("skin.json").is_file());
         assert_eq!(list(&d.root).unwrap(), [second]);
+    }
+
+    /// A skin folder an author is writing, at `d.zips/author`, with files a skin
+    /// cannot use beside the ones it can.
+    fn author_folder(d: &Dirs) -> PathBuf {
+        let folder = d.zips.join("author");
+        std::fs::create_dir_all(folder.join("art")).unwrap();
+        std::fs::create_dir_all(folder.join(".git")).unwrap();
+        std::fs::write(folder.join("skin.json"), MANIFEST).unwrap();
+        std::fs::write(folder.join("skin.css"), "body{}").unwrap();
+        std::fs::write(folder.join("art/logo.png"), "png").unwrap();
+        std::fs::write(folder.join("build.sh"), "x").unwrap();
+        std::fs::write(folder.join(".DS_Store"), "x").unwrap();
+        std::fs::write(folder.join(".git/config"), "x").unwrap();
+        folder
+    }
+
+    fn add_folder(d: &Dirs, folder: &Path) -> Entry {
+        let staged = stage_folder(folder, &d.root).unwrap();
+        commit(&d.root, &staged.token, AGREED, Source::File).unwrap()
+    }
+
+    #[test]
+    fn stages_a_folder_in_place_and_records_its_path() {
+        let d = dirs();
+        let folder = author_folder(&d);
+        let before = files_under(&folder);
+
+        let staged = stage_folder(&folder, &d.root).unwrap();
+        assert_eq!(staged.skin.json, MANIFEST);
+        assert_eq!(staged.skin.files, ["art/logo.png", "skin.css", "skin.json"]);
+        assert_eq!(staged.skin.texts["skin.css"], "body{}");
+        // build.sh, .DS_Store and the .git folder's one file.
+        assert_eq!(staged.skipped, 3);
+        // Only the note of where the folder is was written.
+        assert_eq!(
+            files_under(&d.root),
+            [format!("staging/{}.folder", staged.token)]
+        );
+
+        let entry = commit(&d.root, &staged.token, AGREED, Source::File).unwrap();
+        let path = folder.to_string_lossy().into_owned();
+        assert_eq!(entry.source, Source::Folder { path: path.clone() });
+        assert_eq!(entry.sha256, "");
+        assert_eq!(entry.name, "Core Prime: red / black");
+        assert_eq!(files_under(&d.root), ["index.json"]);
+        assert_eq!(files_under(&folder), before);
+        let written: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(d.root.join("index.json")).unwrap())
+                .unwrap();
+        assert_eq!(
+            written["skins"][0]["source"],
+            serde_json::json!({ "type": "folder", "path": path })
+        );
+    }
+
+    #[test]
+    fn refuses_a_folder_with_no_skin_json() {
+        let d = dirs();
+        let folder = author_folder(&d);
+        std::fs::remove_file(folder.join("skin.json")).unwrap();
+        let err = stage_folder(&folder, &d.root).unwrap_err();
+        assert!(err.contains("has no skin.json"), "{err}");
+        assert!(files_under(&d.root).is_empty());
+        assert!(stage_folder(Path::new("relative"), &d.root).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_skin_json_does_not_count() {
+        let d = dirs();
+        let folder = author_folder(&d);
+        std::fs::rename(folder.join("skin.json"), d.zips.join("elsewhere.json")).unwrap();
+        std::os::unix::fs::symlink(d.zips.join("elsewhere.json"), folder.join("skin.json"))
+            .unwrap();
+        assert!(stage_folder(&folder, &d.root).is_err());
+    }
+
+    #[test]
+    fn a_folder_skin_is_read_as_it_is_now() {
+        let d = dirs();
+        let folder = author_folder(&d);
+        let id = add_folder(&d, &folder).id;
+        std::fs::write(
+            folder.join("skin.css"),
+            "body{background:url(https://x.test/a.png)}",
+        )
+        .unwrap();
+        std::fs::create_dir_all(folder.join("pages")).unwrap();
+        std::fs::write(folder.join("pages/new.md"), "New").unwrap();
+
+        let skin = read(&d.root, &id).unwrap();
+        assert_eq!(
+            skin.texts["skin.css"],
+            "body{background:url(https://x.test/a.png)}"
+        );
+        assert_eq!(
+            pages(&d.root, &id).unwrap(),
+            [Page {
+                path: "pages/new.md".into(),
+                content: "New".into()
+            }]
+        );
+    }
+
+    #[test]
+    fn a_folder_skin_whose_folder_is_gone_says_so_and_can_be_removed() {
+        let d = dirs();
+        let folder = author_folder(&d);
+        let id = add_folder(&d, &folder).id;
+        std::fs::remove_dir_all(&folder).unwrap();
+
+        let err = read(&d.root, &id).unwrap_err();
+        assert!(err.contains("is gone"), "{err}");
+        assert!(pages(&d.root, &id).unwrap_err().contains("is gone"));
+        remove(&d.root, &id).unwrap();
+        assert!(list(&d.root).unwrap().is_empty());
+    }
+
+    #[test]
+    fn removing_a_folder_skin_leaves_its_folder() {
+        let d = dirs();
+        let folder = author_folder(&d);
+        let before = files_under(&folder);
+        let kept = install(&d);
+        let id = add_folder(&d, &folder).id;
+        remove(&d.root, &id).unwrap();
+        assert_eq!(files_under(&folder), before);
+        assert_eq!(list(&d.root).unwrap(), [kept]);
+    }
+
+    #[test]
+    fn discarding_a_staged_folder_leaves_the_folder() {
+        let d = dirs();
+        let folder = author_folder(&d);
+        let before = files_under(&folder);
+        let staged = stage_folder(&folder, &d.root).unwrap();
+        discard(&d.root, &staged.token).unwrap();
+        assert!(files_under(&d.root).is_empty());
+        assert_eq!(files_under(&folder), before);
+    }
+
+    fn segs(path: &str) -> Vec<String> {
+        path.split('/').map(String::from).collect()
+    }
+
+    #[test]
+    fn serves_only_the_files_a_skin_can_use_from_a_folder_skin() {
+        let d = dirs();
+        let folder = author_folder(&d);
+        let id = add_folder(&d, &folder).id;
+        let installed = install(&d).id;
+        let real = folder.canonicalize().unwrap();
+
+        assert_eq!(
+            folder_file(&d.root, &id, &segs("art/logo.png")),
+            FolderFile::Found(real.join("art/logo.png"))
+        );
+        for refused in ["build.sh", ".DS_Store", ".git/config", "nope.png", "art"] {
+            assert_eq!(
+                folder_file(&d.root, &id, &segs(refused)),
+                FolderFile::Refused,
+                "{refused}"
+            );
+        }
+        for other in [installed.as_str(), "staging", "nope"] {
+            assert_eq!(
+                folder_file(&d.root, other, &segs("skin.css")),
+                FolderFile::NotAFolderSkin,
+                "{other}"
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_in_a_folder_skin_cannot_reach_outside_it() {
+        use std::os::unix::fs::symlink;
+        let d = dirs();
+        let folder = author_folder(&d);
+        std::fs::write(d.zips.join("secret.png"), "secret").unwrap();
+        symlink(d.zips.join("secret.png"), folder.join("out.png")).unwrap();
+        symlink(&d.zips, folder.join("up")).unwrap();
+        symlink(folder.join("build.sh"), folder.join("script.png")).unwrap();
+        symlink(folder.join("art/logo.png"), folder.join("same.png")).unwrap();
+
+        let staged = stage_folder(&folder, &d.root).unwrap();
+        assert!(!staged
+            .skin
+            .files
+            .iter()
+            .any(|f| f.contains("out") || f.starts_with("up/") || f.contains("script")));
+        let id = commit(&d.root, &staged.token, AGREED, Source::File)
+            .unwrap()
+            .id;
+        for refused in ["out.png", "up/secret.png", "script.png"] {
+            assert_eq!(
+                folder_file(&d.root, &id, &segs(refused)),
+                FolderFile::Refused,
+                "{refused}"
+            );
+        }
+        assert_eq!(
+            folder_file(&d.root, &id, &segs("same.png")),
+            FolderFile::Found(folder.canonicalize().unwrap().join("art/logo.png"))
+        );
     }
 
     #[test]
