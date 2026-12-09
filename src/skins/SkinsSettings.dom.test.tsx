@@ -98,9 +98,8 @@ vi.mock("../game-updates/bindings", () => ({
   dlGithubLatestRelease: app.release,
 }));
 
-const { applyActiveSkin, getActiveSkin, ACTIVE_SKIN_KEY } = await import(
-  "./activeSkin"
-);
+const { applyActiveSkin, getActiveSkin, ACTIVE_SKIN_KEY, SHOW_ALL_KEY } =
+  await import("./activeSkin");
 const { default: SkinsSettings } = await import("./SkinsSettings");
 const { SkinTrialBar } = await import("./SkinTrialBar");
 const { default: skinsPlugin } = await import("./index");
@@ -113,12 +112,16 @@ const kept = () => {
 };
 const keep = (id: string) => storage.set(ACTIVE_SKIN_KEY, JSON.stringify(id));
 
+/** The profile the last boot came up with. */
+let booted: Profile;
+
 /** Draw the page as it comes up after a start or a reload. */
 async function boot() {
   cleanup();
-  await applyActiveSkin(
+  booted = await applyActiveSkin(
     app.distribution as unknown as Profile,
     storage.get(ACTIVE_SKIN_KEY),
+    storage.get(SHOW_ALL_KEY),
   );
   render(
     <>
@@ -728,5 +731,108 @@ describe("whether a distribution shows the section", () => {
     plugin.skins = {};
     await boot();
     expect(sectionShown()).toBe(true);
+  });
+});
+
+describe("Show all of Coilbox", () => {
+  const NARROWING = {
+    hide: ["library.games"],
+    hideSettings: ["uberstress"],
+    gameFilter: { names: ["Splinter Faction"] },
+    lobby: { presets: ["official"], channels: ["main"] },
+  };
+  const FIELDS: [string, (profile: Profile) => unknown][] = [
+    ["hide", (p) => p.hide],
+    ["hideSettings", (p) => p.hideSettings],
+    ["gameFilter", (p) => p.gameFilter],
+    ["lobby.presets", (p) => p.lobby?.presets],
+  ];
+  const toggle = () =>
+    screen.queryByRole("switch", { name: "Show all of Coilbox" });
+  const flip = async () => {
+    const control = toggle();
+    if (!control) throw new Error("no switch");
+    app.reload.mockClear();
+    fireEvent.click(control);
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    await boot();
+  };
+
+  it("is off until the player turns it on", async () => {
+    distribution(["ember", "frost"], NARROWING);
+    await boot();
+    expect(toggle()?.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it.each(FIELDS)("lifts %s on and puts it back off", async (_, field) => {
+    distribution(["ember", "frost"], NARROWING);
+    await boot();
+    const narrowed = field(booted);
+    expect(narrowed).toBeDefined();
+
+    await flip();
+    expect(field(booted)).toBeUndefined();
+    expect(toggle()?.getAttribute("aria-checked")).toBe("true");
+    expect(booted.lobby?.channels).toEqual(["main"]);
+
+    await flip();
+    expect(field(booted)).toEqual(narrowed);
+  });
+
+  it("is offered for a profile that sets only one of the four", async () => {
+    distribution(["ember", "frost"], { gameFilter: NARROWING.gameFilter });
+    await boot();
+    expect(toggle()).toBeTruthy();
+  });
+
+  it("keeps the active skin's own hide and hideSettings", async () => {
+    distribution(["ember", "frost"], { ...NARROWING, skin: "ember" });
+    plugin.bundled.ember.hide = ["conquest.list"];
+    plugin.bundled.ember.hideSettings = ["sound"];
+    await boot();
+    await flip();
+    expect(booted.hide).toEqual(["conquest.list"]);
+    expect(booted.hideSettings).toEqual(["sound"]);
+  });
+
+  it("is not offered by a profile that sets none of the four", async () => {
+    distribution(["ember", "frost"]);
+    await boot();
+    expect(toggle()).toBeNull();
+  });
+
+  it("is not offered on an ordinary install", async () => {
+    await boot();
+    expect(toggle()).toBeNull();
+  });
+
+  it("is not offered or applied when the profile locks the picker", async () => {
+    distribution(["ember", "frost"], { ...NARROWING, skinPicker: false });
+    storage.set(SHOW_ALL_KEY, "true");
+    await boot();
+    expect(toggle()).toBeNull();
+    expect(booted.gameFilter).toEqual(NARROWING.gameFilter);
+    expect(booted.hide).toEqual(NARROWING.hide);
+  });
+
+  it("is not applied once the distribution has nothing to choose", async () => {
+    distribution(["ember"], NARROWING);
+    storage.set(SHOW_ALL_KEY, "true");
+    await boot();
+    expect(sectionShown()).toBe(false);
+    expect(booted.gameFilter).toEqual(NARROWING.gameFilter);
+  });
+
+  it("goes off when removing the last skin takes the section away", async () => {
+    distribution([], NARROWING);
+    plugin.skins = { "skin-a": { version: 1, name: "Core Prime" } };
+    storage.set(SHOW_ALL_KEY, "true");
+    await boot();
+    expect(booted.gameFilter).toBeUndefined();
+
+    click("Remove Core Prime");
+    click("Remove skin");
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    expect(storage.get(SHOW_ALL_KEY)).toBe("false");
   });
 });

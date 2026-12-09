@@ -47068,6 +47068,10 @@ msgstr "全部显示"
 msgid "Show all of {sideName} on the chart"
 msgstr "在图表上显示 {sideName} 的全部"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Show all of Coilbox"
+msgstr ""
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Show all scenarios"

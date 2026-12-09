@@ -47068,6 +47068,10 @@ msgstr "Mostrar todo"
 msgid "Show all of {sideName} on the chart"
 msgstr "Mostrar todo {sideName} en el gráfico"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Show all of Coilbox"
+msgstr ""
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Show all scenarios"

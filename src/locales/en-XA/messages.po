@@ -38599,6 +38599,10 @@ msgstr ""
 msgid "Show all of {sideName} on the chart"
 msgstr ""
 
+#: src/skins/SkinsSettings.tsx
+msgid "Show all of Coilbox"
+msgstr ""
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Show all scenarios"
 msgstr ""

@@ -36,6 +36,22 @@ export type PickedLook = Skin | "standard" | null;
 const list = (value: unknown): string[] => (Array.isArray(value) ? value : []);
 
 /**
+ * Whether the distribution narrows Coilbox at all, so that "Show all of Coilbox"
+ * would change something. An empty `hide` or `hideSettings` list narrows nothing,
+ * while an empty `lobby.presets` takes every built in server away.
+ */
+export function isNarrowed(distribution: Profile): boolean {
+  const { hide, hideSettings, gameFilter, lobby } = distribution;
+  return Boolean(
+    list(hide).length ||
+      list(hideSettings).length ||
+      gameFilter?.regex ||
+      gameFilter?.names?.length ||
+      lobby?.presets,
+  );
+}
+
+/**
  * Combine the distribution's profile with the picked look. `showAll` is the
  * "Show all of Coilbox" switch, which drops the distribution's narrowing. Has no
  * side effects.

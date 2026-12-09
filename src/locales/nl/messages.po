@@ -47091,6 +47091,10 @@ msgstr "Alles tonen"
 msgid "Show all of {sideName} on the chart"
 msgstr "Alles van {sideName} tonen in de grafiek"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Show all of Coilbox"
+msgstr ""
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Show all scenarios"

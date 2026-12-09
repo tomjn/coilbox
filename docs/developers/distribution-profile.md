@@ -57,6 +57,8 @@ A skin is also how a distribution runs JavaScript, such as an animated title scr
 
 The Skins section in Settings shows on a distribution only once there is something to choose. That is when you bundle more than one skin, or the player has installed one of their own. Until then your build has no skin picker. [`skinPicker`](#skinpicker-boolean) removes it for good.
 
+When your profile sets [`hide`](#hide-string), [`hideSettings`](#hidesettings-string), [`gameFilter`](#gamefilter-object) or [`lobby.presets`](#lobby-object), the Skins section also has a "Show all of Coilbox" switch, off until the player turns it on. With it on, Coilbox reloads without those four. What the active skin hides stays hidden, and so does everything else your profile sets, such as your bundled content, data folder, official lobby server, hub settings and updater. [`skinPicker`](#skinpicker-boolean) removes the switch along with the section.
+
 Settings > Distribution profile says why a bundled skin fails its checks.
 
 ## Minimal example
@@ -1036,7 +1038,7 @@ Whether the player may choose a skin. Defaults to `true`.
 { "version": 1, "skin": "ironhold", "skinPicker": false }
 ```
 
-`false` is a lock. The Skins section leaves Settings, no skin can be added, and an earlier choice is ignored, so [`skin`](#skin-string) applies to everyone. Without `skin`, everyone sees your profile's own look.
+`false` is a lock. The Skins section leaves Settings, no skin can be added, and an earlier choice or "Show all of Coilbox" switch is ignored, so [`skin`](#skin-string) applies to everyone. Without `skin`, everyone sees your profile's own look.
 
 ### `release` (object)
 

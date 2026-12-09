@@ -6,7 +6,7 @@ import {
 } from "../profile/profile";
 import { skinList, skinRead, skinSettle, skinTrialGet } from "./bindings";
 import { combineProfile, type PickedLook } from "./combineProfile";
-import { installsAllowed, noteSkins } from "./offer";
+import { installsAllowed, noteSkins, skinsOffered } from "./offer";
 import { pageFrameSrc, panelLoading } from "./panelDocument";
 import { readSkin, type Skin, type SkinReadInput } from "./readSkin";
 import { loadSkinStylesheet, rewriteSkinCss } from "./skinStylesheet";
@@ -24,6 +24,9 @@ import { loadSkinStylesheet, rewriteSkinCss } from "./skinStylesheet";
  * or {@link DISTRIBUTION}.
  */
 export const ACTIVE_SKIN_KEY = "skins.active";
+
+/** The setting holding the "Show all of Coilbox" switch. */
+export const SHOW_ALL_KEY = "skins.showAll";
 
 /** The id that picks Coilbox's own look, with none of the distribution's. */
 export const STANDARD = "standard";
@@ -219,11 +222,12 @@ export async function resolveActiveSkin(
 /**
  * Combine the distribution's profile with the active skin and make the result
  * what `getProfile()` answers. Call before any other boot read of the profile.
- * Returns the combined profile.
+ * `storedShowAll` is the raw `skins.showAll` value. Returns the combined profile.
  */
 export async function applyActiveSkin(
   distribution: Profile,
   stored: string | null,
+  storedShowAll: string | null = null,
 ): Promise<Profile> {
   const choosing = installsAllowed(distribution);
   let trial: string | null = null;
@@ -257,8 +261,11 @@ export async function applyActiveSkin(
   );
   if (active.problem)
     console.warn(`skins: starting as standard Coilbox. ${active.problem}`);
-  // "Show all of Coilbox" has no switch yet (issue #5804).
-  const profile = combineProfile(distribution, active.picked, false);
+  // Only while the section holding the switch is offered, so that a player can
+  // always turn it off again.
+  const showAll =
+    storedShowAll === "true" && skinsOffered(active.problem !== null);
+  const profile = combineProfile(distribution, active.picked, showAll);
   setCombinedProfile(profile);
   if (active.id !== null && typeof active.picked === "object")
     setPresentationFiles(skinFiles(active.id));

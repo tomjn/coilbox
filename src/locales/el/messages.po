@@ -47091,6 +47091,10 @@ msgstr "Εμφάνιση όλων"
 msgid "Show all of {sideName} on the chart"
 msgstr "Εμφάνιση όλης της φατρίας {sideName} στο γράφημα"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Show all of Coilbox"
+msgstr ""
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Show all scenarios"

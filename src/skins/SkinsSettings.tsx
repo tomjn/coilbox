@@ -13,7 +13,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
-import { SettingList } from "@/components/SettingRow";
+import { SettingList, SettingRow } from "@/components/SettingRow";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -37,8 +37,11 @@ import {
   choiceInUse,
   hasDistributionLook,
   removeSkin,
+  setShowAll,
+  showAllOn,
   tryChoice,
 } from "./choice";
+import { isNarrowed } from "./combineProfile";
 import { type DescribedSkin, describeBundled, describeSkin } from "./describe";
 import { stageGithubSkin } from "./github";
 import { installsAllowed, noteSkins } from "./offer";
@@ -64,6 +67,8 @@ type Pending = Pick<
  * row has a Reload button for a person editing it. A distribution's bundled
  * skins are listed too, with no Remove. A skin from GitHub has an Update button
  * when its repo has a newer release, and an auto-update switch (see `update.ts`).
+ * A distribution that hides some of Coilbox also gets the "Show all of Coilbox"
+ * switch.
  *
  * Draws nothing when the profile locks the picker, since a direct link to the
  * section still reaches it.
@@ -233,6 +238,14 @@ function SkinList() {
           </p>
           <p className="select-text break-words font-mono text-xs">{problem}</p>
         </div>
+      )}
+      {isNarrowed(getDistributionProfile()) && (
+        <SettingList>
+          <ShowAll
+            disabled={busy}
+            onChange={(on) => void run(() => setShowAll(on))}
+          />
+        </SettingList>
       )}
       <SettingList>
         {hasDistributionLook() && (
@@ -420,6 +433,32 @@ function SkinList() {
         onInstalled={() => void refresh()}
       />
     </div>
+  );
+}
+
+/** The switch that lifts what the distribution hides. */
+function ShowAll({
+  disabled,
+  onChange,
+}: {
+  disabled: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const { t } = useLingui();
+  const id = useId();
+  const [on, setOn] = useState(showAllOn);
+  return (
+    <SettingRow id={id} label={t`Show all of Coilbox`}>
+      <Switch
+        id={id}
+        checked={on}
+        disabled={disabled}
+        onCheckedChange={(next) => {
+          setOn(next);
+          onChange(next);
+        }}
+      />
+    </SettingRow>
   );
 }
 
