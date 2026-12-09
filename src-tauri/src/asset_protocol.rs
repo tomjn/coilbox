@@ -73,7 +73,7 @@
 use std::borrow::Cow;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use tauri::http::{header, Request, Response, StatusCode};
 use tauri::{AppHandle, Runtime};
@@ -336,6 +336,79 @@ fn not_found() -> Response<Cow<'static, [u8]>> {
         .expect("static 404 response is valid")
 }
 
+/// The script that runs first in every skin HTML file and deletes WebRTC, which
+/// a CSP cannot stop. The same list as `RTC_DELETE_SCRIPT` in
+/// `src/skins/panelDocument.ts`, which adds it to a `srcdoc` panel.
+const RTC_DELETE_SCRIPT: &str = "for (const k of ['RTCPeerConnection','webkitRTCPeerConnection',\
+'RTCSessionDescription','RTCIceCandidate','RTCDataChannel','RTCRtpSender','RTCRtpReceiver',\
+'RTCRtpTransceiver','RTCCertificate','RTCDtlsTransport','RTCIceTransport','RTCSctpTransport']) \
+{ try { delete window[k] } catch (_) {} }";
+
+/// The policy a skin's panel runs under, letting it load only from `folder`, its
+/// skin's own folder. The same policy as `panelCsp` in `src/skins/panelDocument.ts`.
+fn skin_panel_csp(folder: &str) -> String {
+    format!(
+        "default-src 'none'; script-src 'unsafe-inline' {folder}; style-src 'unsafe-inline' {folder}; \
+         img-src data: blob: {folder}; font-src {folder}; media-src {folder}; connect-src {folder}; \
+         frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri {folder}"
+    )
+}
+
+/// `html` with `<script>{script}</script>` as the first thing in its head, so it
+/// runs before any of the file's own scripts. Without a `<head>` tag it goes
+/// after the doctype, and without that at the very start.
+fn with_first_script(html: &str, script: &str) -> String {
+    let lower = html.to_ascii_lowercase();
+    let after_tag = |start: usize| lower[start..].find('>').map(|end| start + end + 1);
+    let head = lower.match_indices("<head").find(|(i, _)| {
+        matches!(
+            lower.as_bytes().get(i + 5),
+            Some(b'>' | b' ' | b'\t' | b'\n' | b'\r' | b'/')
+        )
+    });
+    let at = match head {
+        Some((i, _)) => after_tag(i),
+        None if lower.trim_start().starts_with("<!doctype") => {
+            after_tag(lower.find('<').unwrap_or(0))
+        }
+        None => None,
+    }
+    .unwrap_or(0);
+    format!("{}<script>{script}</script>{}", &html[..at], &html[at..])
+}
+
+/// A skin's HTML file, served so that it runs as a panel however it is reached:
+/// the panel policy as a header and the WebRTC deletion first in its head. Windows
+/// loads a panel this way, and on every platform a panel that navigates to another
+/// HTML file in its folder lands on a page held the same way (issue #5798). Always
+/// the whole file, since a range of a rewritten page means nothing.
+fn serve_skin_html(full: &Path, folder: &str) -> Response<Cow<'static, [u8]>> {
+    let Ok(bytes) = std::fs::read(full) else {
+        return not_found();
+    };
+    let body = with_first_script(&String::from_utf8_lossy(&bytes), RTC_DELETE_SCRIPT).into_bytes();
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, coilbox_portable::mime_for(full))
+        .header(header::CONTENT_LENGTH, body.len().to_string())
+        .header(header::CACHE_CONTROL, "no-cache")
+        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+        .header("Content-Security-Policy", skin_panel_csp(folder))
+        .body(Cow::Owned(body))
+        .expect("skin html response builder inputs are valid")
+}
+
+/// The address of a skin's folder as the webview spells it, from the raw id
+/// segment of the request. wry serves custom schemes over http on Windows.
+fn skin_folder_url(raw_id: &str) -> String {
+    let base = if cfg!(windows) {
+        "http://coilbox.localhost"
+    } else {
+        "coilbox://localhost"
+    };
+    format!("{base}/skin/{raw_id}/")
+}
+
 /// Build the file response for `full`, honouring a `Range` request with a 206 that
 /// reads only the requested window (so large video never loads fully into memory).
 ///
@@ -429,6 +502,12 @@ pub fn handle<R: Runtime>(
     let Some(full) = full else {
         return not_found();
     };
+    if segments[0] == "skin" && coilbox_portable::mime_for(&full).starts_with("text/html") {
+        // The id as the request spelled it, so the policy names the folder the
+        // way the webview compares it.
+        let raw_id = request.uri().path().split('/').nth(2).unwrap_or_default();
+        return serve_skin_html(&full, &skin_folder_url(raw_id));
+    }
     let range = request
         .headers()
         .get(header::RANGE)
@@ -789,6 +868,63 @@ mod tests {
             assert_eq!(fetch(crafted), None, "{crafted} must not be served");
         }
 
+        std::fs::remove_dir_all(&tmp).unwrap();
+    }
+
+    #[test]
+    fn the_deletion_script_goes_first_in_the_head() {
+        let s = |html: &str| with_first_script(html, "X");
+        assert_eq!(
+            s("<!doctype html><html><head><title>t</title><script>own()</script></head></html>"),
+            "<!doctype html><html><head><script>X</script><title>t</title><script>own()</script></head></html>"
+        );
+        assert_eq!(
+            s("<HEAD lang=\"en\"><script>own()</script>"),
+            "<HEAD lang=\"en\"><script>X</script><script>own()</script>"
+        );
+        // A `<header>` is not the head.
+        assert_eq!(
+            s("<!DOCTYPE html><header>h</header><script>own()</script>"),
+            "<!DOCTYPE html><script>X</script><header>h</header><script>own()</script>"
+        );
+        assert_eq!(
+            s("<script>own()</script>"),
+            "<script>X</script><script>own()</script>"
+        );
+    }
+
+    #[test]
+    fn a_skin_html_file_is_served_as_a_held_panel() {
+        let tmp = std::env::temp_dir().join(format!("coilbox-skin-html-{}", std::process::id()));
+        std::fs::create_dir_all(&tmp).unwrap();
+        let file = tmp.join("index.html");
+        std::fs::write(&file, "<!doctype html><head></head><body>hi</body>").unwrap();
+
+        let folder = skin_folder_url("s1");
+        let response = serve_skin_html(&file, &folder);
+        assert_eq!(response.status(), StatusCode::OK);
+        let csp = response.headers()["Content-Security-Policy"]
+            .to_str()
+            .unwrap();
+        assert!(csp.starts_with("default-src 'none'; "), "{csp}");
+        assert!(csp.contains(&format!("connect-src {folder};")), "{csp}");
+        assert!(csp.contains("frame-src 'none'"), "{csp}");
+        assert!(csp.contains("form-action 'none'"), "{csp}");
+        assert_eq!(
+            response.headers()[header::CONTENT_TYPE],
+            "text/html;charset=utf-8"
+        );
+        let body = String::from_utf8(response.body().to_vec()).unwrap();
+        assert!(
+            body.starts_with(&format!(
+                "<!doctype html><head><script>{RTC_DELETE_SCRIPT}</script>"
+            )),
+            "{body}"
+        );
+        assert_eq!(
+            response.headers()[header::CONTENT_LENGTH],
+            body.len().to_string()
+        );
         std::fs::remove_dir_all(&tmp).unwrap();
     }
 

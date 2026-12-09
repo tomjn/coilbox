@@ -748,14 +748,11 @@ mod tests {
     }
 
     #[test]
-    fn every_media_type_allowed_has_a_mime_type() {
-        // The types a skin may use that `mime_for` serves as plain bytes.
-        let plain = ["css", "html", "js", "mjs", "md"];
+    fn every_type_allowed_has_a_mime_type() {
         for ext in ALLOWED_EXTENSIONS {
             let mime = coilbox_portable::mime_for(Path::new(&format!("a.{ext}")));
-            assert_eq!(
-                mime == "application/octet-stream",
-                plain.contains(ext),
+            assert_ne!(
+                mime, "application/octet-stream",
                 "{ext} is served as {mime}"
             );
         }

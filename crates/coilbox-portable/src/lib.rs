@@ -278,6 +278,12 @@ pub fn mime_for(path: &Path) -> &'static str {
         // A model the unitsync worker flattened into the texture cache, which
         // the webview fetches rather than taking over the IPC bridge (#1684).
         Some("json") => "application/json",
+        // A skin's panels and pages (issue #5798). A module script is refused
+        // unless it is served with a JavaScript type.
+        Some("html") => "text/html;charset=utf-8",
+        Some("js" | "mjs") => "text/javascript;charset=utf-8",
+        Some("css") => "text/css;charset=utf-8",
+        Some("md") => "text/markdown;charset=utf-8",
         _ => "application/octet-stream",
     }
 }
@@ -386,6 +392,11 @@ mod tests {
         assert_eq!(mime_for(Path::new("a.woff2")), "font/woff2");
         assert_eq!(mime_for(Path::new("a.png")), "image/png");
         assert_eq!(mime_for(Path::new("a.bmp")), "image/bmp");
+        assert_eq!(
+            mime_for(Path::new("a.mjs")),
+            "text/javascript;charset=utf-8"
+        );
+        assert_eq!(mime_for(Path::new("a.html")), "text/html;charset=utf-8");
         assert_eq!(mime_for(Path::new("a.xyz")), "application/octet-stream");
     }
 
