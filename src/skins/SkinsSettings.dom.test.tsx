@@ -30,6 +30,7 @@ const app = vi.hoisted(() => ({
   reload: vi.fn(),
   open: vi.fn(),
   stage: vi.fn(),
+  stageFolder: vi.fn(),
   github: vi.fn(),
 }));
 
@@ -44,13 +45,17 @@ vi.mock("./bindings", () => ({
     items: Object.entries(plugin.skins).map(([id, json]) => ({
       id,
       name: json.name,
-      source: json.fromGithub
-        ? { type: "github", repo: "a/b", tag: "v1" }
-        : { type: "file" },
+      source: json.folder
+        ? { type: "folder", path: json.folder }
+        : json.fromGithub
+          ? { type: "github", repo: "a/b", tag: "v1" }
+          : { type: "file" },
     })),
   }),
   skinRead: async ({ id }: { id: string }) => {
     if (!plugin.skins[id]) throw new Error("no such skin");
+    if (plugin.skins[id].gone)
+      throw new Error(`The folder ${plugin.skins[id].folder} is gone.`);
     return files(plugin.skins[id]);
   },
   skinRemove: async ({ id }: { id: string }) => {
@@ -58,6 +63,7 @@ vi.mock("./bindings", () => ({
     return {};
   },
   skinStage: (args: unknown) => app.stage(args),
+  skinStageFolder: (args: unknown) => app.stageFolder(args),
   skinCommit: (args: unknown) => plugin.commit(args),
   skinDiscard: (args: unknown) => plugin.discard(args),
   skinTrialSet: async ({ id }: { id: string | null }) => {
@@ -399,5 +405,90 @@ describe("adding a skin from GitHub", () => {
     await boot();
     click("Remove Core Prime");
     expect(screen.getByText(/from its GitHub repo again/)).toBeTruthy();
+  });
+});
+
+describe("a skin from a folder", () => {
+  const FOLDER = "/home/author/my-skin";
+  const addFolder = () => {
+    plugin.skins["skin-f"] = { version: 1, name: "Draft", folder: FOLDER };
+  };
+
+  it("is read from the folder the player picks, with no copy", async () => {
+    app.open.mockResolvedValue(FOLDER);
+    app.stageFolder.mockResolvedValue({
+      token: "t3",
+      skipped: 0,
+      ...files({ version: 1, name: "Draft" }),
+    });
+    plugin.commit.mockImplementation(async () => {
+      addFolder();
+      return { id: "skin-f" };
+    });
+    await boot();
+    click("Add from a folder");
+    await screen.findByText(FOLDER);
+    expect(app.open).toHaveBeenCalledWith(
+      expect.objectContaining({ directory: true }),
+    );
+    expect(app.stageFolder).toHaveBeenCalledWith({ path: FOLDER });
+    click("Install");
+    await screen.findByRole("button", { name: "Try Draft" });
+    expect(plugin.commit).toHaveBeenCalledWith(
+      expect.objectContaining({ token: "t3", source: undefined }),
+    );
+    expect(app.stage).not.toHaveBeenCalled();
+  });
+
+  it("says why a folder without skin.json was refused", async () => {
+    app.open.mockResolvedValue(FOLDER);
+    app.stageFolder.mockRejectedValue(
+      new Error(`The folder ${FOLDER} has no skin.json.`),
+    );
+    await boot();
+    click("Add from a folder");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "has no skin.json",
+    );
+  });
+
+  it("has a Reload button that reloads the page", async () => {
+    addFolder();
+    await boot();
+    expect(row("Draft")?.textContent).toContain(FOLDER);
+    expect(
+      screen.queryByRole("button", { name: "Reload Core Prime" }),
+    ).toBeNull();
+    click("Reload Draft");
+    expect(app.reload).toHaveBeenCalled();
+  });
+
+  it("is refused on the next load after an edit adds a remote address", async () => {
+    addFolder();
+    keep("skin-f");
+    await boot();
+    expect(getActiveSkin().problem).toBeNull();
+
+    plugin.skins["skin-f"].background = "url(https://example.com/a.png)";
+    await boot();
+    expect(getActiveSkin().problem).toContain("skin.json");
+    const text = row("Draft")?.textContent;
+    expect(text).toContain("skin.json:");
+    expect(text).toContain("https://example.com/a.png");
+    expect(screen.queryByRole("button", { name: "Try Draft" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Reload Draft" })).toBeTruthy();
+  });
+
+  it("says when its folder is gone and offers Remove", async () => {
+    addFolder();
+    plugin.skins["skin-f"].gone = true;
+    await boot();
+    expect(row("Draft")?.textContent).toContain(
+      `The folder ${FOLDER} is gone.`,
+    );
+    click("Remove Draft");
+    expect(screen.getByText(/leaves the files there/)).toBeTruthy();
+    click("Remove skin");
+    await waitFor(() => expect(plugin.skins["skin-f"]).toBeUndefined());
   });
 });

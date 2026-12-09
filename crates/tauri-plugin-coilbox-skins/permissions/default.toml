@@ -1,11 +1,12 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Allows the skins plugin to download, list, install and remove skins, read them and their pages, and hold the skin on trial."
+description = "Allows the skins plugin to download, list, install and remove skins, add a skin folder, read them and their pages, and hold the skin on trial."
 permissions = [
   "allow-skin-download-prepare",
   "allow-skin-list",
   "allow-skin-stage",
+  "allow-skin-stage-folder",
   "allow-skin-commit",
   "allow-skin-discard",
   "allow-skin-remove",

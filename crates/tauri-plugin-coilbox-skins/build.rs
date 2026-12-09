@@ -6,6 +6,7 @@ const COMMANDS: &[&str] = &[
     "skin_download_prepare",
     "skin_list",
     "skin_stage",
+    "skin_stage_folder",
     "skin_commit",
     "skin_discard",
     "skin_remove",

@@ -9093,6 +9093,10 @@ msgstr "Add folder"
 msgid "Add friend"
 msgstr "Add friend"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Add from a folder"
+msgstr "Add from a folder"
+
 #: src/widgets/pages/AddWidgetDrawer.tsx
 msgid "Add from address"
 msgstr "Add from address"
@@ -14632,6 +14636,10 @@ msgstr "Coilbox reports an error."
 #: src/scenario/pages/components/ShareScenarioForm.tsx
 msgid "Coilbox scenario"
 msgstr "Coilbox scenario"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Coilbox stops reading its folder and leaves the files there. Add the folder again to get it back."
+msgstr "Coilbox stops reading its folder and leaves the files there. Add the folder again to get it back."
 
 #: src/lego/generatorStyles.ts
 msgid "Coilbox style"
@@ -34892,8 +34900,13 @@ msgstr "Relief"
 #: src/lego/pages/components/TexturePicker.tsx
 #: src/multiplayer/admin/MaintenanceSection.tsx
 #: src/profile/SettingsSection.tsx
+#: src/skins/SkinsSettings.tsx
 msgid "Reload"
 msgstr "Reload"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Reload {name}"
+msgstr "Reload {name}"
 
 #: src/lego/pages/components/TestDrawer.tsx
 msgid "Reload into the sandbox"
