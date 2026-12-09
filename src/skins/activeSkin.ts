@@ -7,7 +7,6 @@ import {
 import { skinRead, skinTrialGet } from "./bindings";
 import { combineProfile, type PickedLook } from "./combineProfile";
 import { pageFrameSrc, panelLoading } from "./panelDocument";
-import { panelsRun } from "./panelPlatform";
 import { readSkin, type Skin, type SkinReadInput } from "./readSkin";
 import { loadSkinStylesheet, rewriteSkinCss } from "./skinStylesheet";
 
@@ -200,14 +199,14 @@ export async function applyActiveSkin(
 }
 
 /**
- * Add the frame policy to Coilbox's page when the active skin has a panel and
- * panels run here. Call at boot, before anything is drawn: a policy added later
+ * Add the frame policy to Coilbox's page when the active skin has a panel. Call
+ * at boot, before anything is drawn: a policy added later
  * would not hold a frame already on the page. Without a panel the page carries
  * no frame policy at all.
  */
 export function applyPanelFramePolicy(): void {
   const id = activeSkinId();
-  if (id === null || !active.panels || !panelsRun()) return;
+  if (id === null || !active.panels) return;
   const meta = document.createElement("meta");
   meta.httpEquiv = "Content-Security-Policy";
   meta.content = pageFrameSrc(id, panelLoading());

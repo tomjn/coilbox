@@ -26479,10 +26479,6 @@ msgstr "有几何体"
 msgid "has happened"
 msgstr ""
 
-#: src/skins/SkinInstallDrawer.tsx
-msgid "Has panels, which will not show on Linux"
-msgstr ""
-
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Has the attack order"
@@ -55548,10 +55544,6 @@ msgstr "此设置包由更新版本的 coilbox 创建。"
 
 #: src/skins/SkinTrialBar.tsx
 msgid "This skin could not be used"
-msgstr ""
-
-#: src/profile/CustomPage.tsx
-msgid "This skin's panel does not run on Linux."
 msgstr ""
 
 #: src/workshop/decodeTweakSet.ts

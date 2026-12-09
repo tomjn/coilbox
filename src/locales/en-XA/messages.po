@@ -21729,10 +21729,6 @@ msgstr ""
 msgid "has happened"
 msgstr ""
 
-#: src/skins/SkinInstallDrawer.tsx
-msgid "Has panels, which will not show on Linux"
-msgstr ""
-
 #: src/content/unitFieldNotes.ts
 msgid "Has the attack order"
 msgstr ""
@@ -45544,10 +45540,6 @@ msgstr ""
 
 #: src/skins/SkinTrialBar.tsx
 msgid "This skin could not be used"
-msgstr ""
-
-#: src/profile/CustomPage.tsx
-msgid "This skin's panel does not run on Linux."
 msgstr ""
 
 #: src/workshop/decodeTweakSet.ts

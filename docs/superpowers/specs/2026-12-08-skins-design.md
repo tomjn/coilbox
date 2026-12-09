@@ -119,7 +119,7 @@ Coilbox reads the HTML file and gives it to the frame as `srcdoc`, with three th
 
 The frame has `sandbox="allow-scripts"` and nothing else. While any panel can be on screen, Coilbox's own page carries a CSP meta tag of `frame-src 'none'`. A `srcdoc` frame still loads under it, and it stops a panel navigating itself anywhere, including to an HTML file in its own skin's folder, which would run without the CSP and without the script above.
 
-Panels are on for macOS and Windows and off for Linux, and Windows loads them differently. "Results on each platform" below has the reasons.
+Panels are on for macOS, Windows and Linux. macOS and Linux load them this way, and Windows loads them differently. "Results on each platform" below has the reasons.
 
 The reasons for each choice come from the macOS spike on Tauri 2.13.0:
 
@@ -181,15 +181,15 @@ The Windows plan in full was then tested in run [48191152571](https://github.com
 
 The three routes that navigate the top window (`target="_top"` on a link and a form, and `top.location`) had no control that fired. WebView2 refuses top navigation from a frame on another origin with a `SecurityError`, sandboxed or not, and the sandbox leaves out `allow-top-navigation` anyway. The `srcdoc` run's controls for those routes did fire.
 
-So panels are on for Windows, loaded this way. macOS and Linux ran the same cases. On both a served page with the real key runs a command, as the table above already shows, so macOS keeps `srcdoc` and Linux keeps panels off.
+So panels are on for Windows, loaded this way. macOS and Linux ran the same cases. On both a served page with the real key runs a command, so neither gains from it and both load panels as `srcdoc`.
 
 The rule applied to each platform:
 
 - macOS: panels are on, as `srcdoc` frames. A panel can reach the network through preconnect, so the install prompt says so.
 - Windows: panels are on, loaded as a page from the skin's folder instead of `srcdoc`, because a `srcdoc` panel cannot load its own files. Coilbox's page then needs `frame-src` naming the skin's folder rather than `'none'`, and the protocol must send the CSP header and add the deletion script to every HTML file it serves from a skin's folder, so a panel that navigates to another of its own files is held the same way. Run 48191152571 tested the whole of this, as the Windows table above shows. A panel can reach the network through preconnect, so the install prompt says so.
-- Linux: panels are off, and a skin shows without them. A panel cannot get the invoke key in this test, but the key is all that stands between it and a command. That is a command a panel can call under the rule, since Coilbox cannot promise the key never reaches a frame.
+- Linux: panels are on, as `srcdoc` frames, by the owner's decision of 9 December 2026 (#5821). A panel could not get the invoke key in this test, and it runs a command only if it holds the key. The owner decided that a risk which needs Coilbox to give a panel the key is not a reason to keep panels from Linux players. The key is the only barrier on Linux, so Coilbox must never pass it to a panel. A panel can reach the network through preconnect, so the install prompt says so.
 
-The rule for a failed claim: if a panel can call a command or read a file outside its skin on a platform, panels are off on that platform and a skin shows without them. If a panel can only reach the network, panels stay on and the install prompt says so.
+The rule for a failed claim: if a panel can call a command or read a file outside its skin on a platform, panels are off on that platform and a skin shows without them. If a panel can only reach the network, panels stay on and the install prompt says so. Linux is the one exception, as above.
 
 Run the workflow again when Coilbox moves to a new Tauri or wry, after moving the pins in the test app to match. A change in either can move any of these results.
 
@@ -212,7 +212,7 @@ Before a skin is installed, a drawer shows its name, author, licence and where i
 - "Runs scripts in panels", when it has any panel.
 - "Plays sound", when it has tracks or any panel. A panel can play sound before the player clicks on every platform, and can make sound with no audio file at all.
 
-It then says what a skin cannot do, in the words the results under "Panels" support for the platform. For a skin with a panel it also says the panel can let a server know Coilbox is open and from which address, because nothing stops preconnect. On Linux, where panels are off, it says the panels will not show. The list is built from the unpacked files, never from the `skin.json` in the release.
+It then says what a skin cannot do, in the words the results under "Panels" support for the platform. For a skin with a panel it also says the panel can let a server know Coilbox is open and from which address, because nothing stops preconnect. The list is built from the unpacked files, never from the `skin.json` in the release.
 
 A skin a distribution bundles is not asked about, because the bundler put it on disk.
 

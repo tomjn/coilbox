@@ -84,7 +84,6 @@ const show = (skin: StagedSkin, agreed?: SkinContents) =>
 const COLOURS = "Changes colours and layout";
 const CSS = "Restyles Coilbox with its own CSS";
 const PANELS = "Runs scripts in panels";
-const LINUX_PANELS = "Has panels, which will not show on Linux";
 const SOUND = "Plays sound";
 const NO_INTERNET = "Reach the internet";
 const PRECONNECT =
@@ -147,28 +146,29 @@ describe("SkinInstallDrawer", () => {
     },
   );
 
-  it("says the same on Windows as on macOS", () => {
-    onPlatform(WINDOWS);
+  it.each([
+    ["Windows", WINDOWS],
+    ["Linux", LINUX],
+  ])("says the same on %s as on macOS", async (_name, ua) => {
+    onPlatform(ua);
     show(staged({ panel: true }));
     expect(has(PANELS)).toBe(true);
+    expect(has(SOUND)).toBe(true);
     expect(has(PRECONNECT)).toBe(true);
     expect(has(NO_INTERNET)).toBe(false);
-  });
-
-  it("says panels will not show on Linux, and claims no sound from them", async () => {
-    onPlatform(LINUX);
-    show(staged({ panel: true }));
-    expect(has(LINUX_PANELS)).toBe(true);
-    expect(has(PANELS)).toBe(false);
-    expect(has(SOUND)).toBe(false);
-    expect(has(PRECONNECT)).toBe(false);
-    expect(has(NO_INTERNET)).toBe(true);
+    for (const text of [
+      "Read your files",
+      "Read your logins",
+      "Change which servers Coilbox uses",
+    ])
+      expect(has(text)).toBe(true);
+    expect(screen.queryByText(/Linux/)).toBeNull();
 
     fireEvent.click(install() as HTMLElement);
     await waitFor(() => expect(onInstalled).toHaveBeenCalled());
     expect(commit).toHaveBeenCalledWith({
       token: "t1",
-      agreed: { css: false, panel: true, sound: false },
+      agreed: { css: false, panel: true, sound: true },
     });
   });
 

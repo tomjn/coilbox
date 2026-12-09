@@ -16,7 +16,6 @@ vi.mock("@picoframe/frame", () => ({
   useTheme: () => ({ resolved: "dark", accent: "default", base: "zinc" }),
 }));
 vi.mock("./activeSkin", () => ({ activeSkinId: () => "s1" }));
-vi.mock("./panelPlatform", () => ({ panelsRun: () => true }));
 const read = vi.fn(async () => ({
   text: "<!doctype html><head></head><body><canvas></canvas></body>",
   ok: true,

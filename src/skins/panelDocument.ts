@@ -3,8 +3,8 @@
  * rules are "Panels" in `docs/superpowers/specs/2026-12-08-skins-design.md`.
  *
  * A panel is one HTML file from the skin in an `<iframe sandbox="allow-scripts">`.
- * On macOS Coilbox reads the file and gives it to the frame as `srcdoc`, with a
- * policy, a `<base>` and a script added at the top ({@link buildPanelDocument}).
+ * On macOS and Linux Coilbox reads the file and gives it to the frame as
+ * `srcdoc`, with a policy, a `<base>` and a script added at the top ({@link buildPanelDocument}).
  * On Windows a `srcdoc` frame cannot load its own files, so the frame loads the
  * file from the skin's folder and the `coilbox://` protocol adds the same policy
  * and script (`src-tauri/src/asset_protocol.rs`).

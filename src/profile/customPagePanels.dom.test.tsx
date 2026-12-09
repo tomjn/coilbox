@@ -6,13 +6,11 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { run } = vi.hoisted(() => ({ run: vi.fn(() => true) }));
 vi.mock("@picoframe/plugin-sdk", () => ({
   defineCommand: () => async () => ({}),
 }));
 vi.mock("./widgets", () => ({ PageWidget: () => null }));
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));
-vi.mock("../skins/panelPlatform", () => ({ panelsRun: run }));
 // The panel itself is covered by `../skins/SkinPanel.dom.test.tsx`.
 vi.mock("../skins/SkinPanel", () => ({
   default: (props: {
@@ -51,7 +49,7 @@ function renderPage(body: string, source = skinFiles("s1")) {
 
 afterEach(() => {
   cleanup();
-  run.mockReturnValue(true);
+  vi.restoreAllMocks();
 });
 
 describe("a panel line on a skin's page", () => {
@@ -80,11 +78,13 @@ describe("a panel line on a skin's page", () => {
     );
   });
 
-  it("says so where panels do not run", () => {
-    run.mockReturnValue(false);
+  it("draws the panel on Linux", () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit",
+    );
     renderPage("@panel/panels/app.html");
-    expect(screen.queryByTestId("panel")).toBeNull();
-    expect(screen.getByText(/does not run on Linux/)).toBeTruthy();
+    expect(screen.getByTestId("panel").dataset.path).toBe("panels/app.html");
+    expect(screen.queryByText(/Linux/)).toBeNull();
   });
 
   it("leaves the line as text on a distribution's page", () => {

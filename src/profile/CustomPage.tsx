@@ -13,7 +13,6 @@ import {
 } from "../lib/assetUrl";
 import { createHeadingScope, scrollToAnchor } from "../lib/markdownAnchors";
 import { GFM_PLUGINS, GFM_PROSE_CLASSES, gfmPlugins } from "../lib/markdownGfm";
-import { panelsRun } from "../skins/panelPlatform";
 import SkinPanel from "../skins/SkinPanel";
 import { fileOfUrl } from "../skins/skinPath";
 import {
@@ -277,12 +276,6 @@ function PagePanel({
       </p>
     );
   }
-  if (!panelsRun())
-    return (
-      <p className="p-4 text-sm text-muted-foreground">
-        <Trans>This skin's panel does not run on Linux.</Trans>
-      </p>
-    );
   return (
     <SkinPanel
       path={path}

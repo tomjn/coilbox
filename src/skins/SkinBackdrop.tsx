@@ -1,6 +1,5 @@
 import { getProfile } from "../profile/profile";
 import { activeSkinId } from "./activeSkin";
-import { panelsRun } from "./panelPlatform";
 import SkinPanel from "./SkinPanel";
 
 /**
@@ -10,8 +9,7 @@ import SkinPanel from "./SkinPanel";
  */
 export default function SkinBackdrop() {
   const path = getProfile().backdrop?.panel;
-  if (typeof path !== "string" || activeSkinId() === null || !panelsRun())
-    return null;
+  if (typeof path !== "string" || activeSkinId() === null) return null;
   return (
     <div
       data-skin-backdrop

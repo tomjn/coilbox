@@ -18,12 +18,10 @@ import {
   readPanelMessage,
   themeMessage,
 } from "./panelDocument";
-import { panelsRun } from "./panelPlatform";
 
 /**
  * One of the active skin's HTML files in a sandboxed frame (issue #5798). Draws
- * nothing without an installed skin, on a platform where panels are off, or for
- * a path outside the skin's folder.
+ * nothing without an installed skin, or for a path outside the skin's folder.
  *
  * The frame is removed with the screen it is on, so a title screen stops
  * animating once the player has moved on.
@@ -41,7 +39,7 @@ export default function SkinPanel({
   const { t } = useLingui();
   const id = activeSkinId();
   const file = id === null ? null : filePath(skinFiles(id), path);
-  const run = id !== null && file !== null && panelsRun();
+  const run = id !== null && file !== null;
   const loading = panelLoading();
   const [doc, setDoc] = useState<string | null>(null);
   const ref = useRef<HTMLIFrameElement>(null);
