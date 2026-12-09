@@ -170,10 +170,23 @@ A panel that is a page the protocol serves from the skin's folder, with the CSP 
 | Own files | Load | Load | Load |
 | Files outside the skin's folder | Not read | Not read | Not read |
 
+The Windows plan in full was then tested in run [48191152571](https://github.com/tomjn/coilbox/actions/runs/48191152571) (#5798), with WebView2 158.0.4370.45: a page served from the skin's folder in `<iframe sandbox="allow-scripts">`, the CSP as a response header, the WebRTC deletion script added by the protocol to every HTML file in the skin's folder, and the parent's `frame-src` naming that folder. Each control is the same page with the part under test taken away.
+
+| Claim | Windows | Control |
+| --- | --- | --- |
+| 1. No command | Holds, with and without the stolen key | Without the sandbox, the page runs commands |
+| 2. Own files load, nothing outside the skin's folder does | Holds for every method | Without the header, every method reads the portable folder, the staging folder and another skin |
+| 3. No request reaches another origin | Holds, WebRTC included | Without the header, 17 kinds of request arrive. Without the script, WebRTC sends STUN |
+| 4. No navigation out | Holds for every route, including an HTML file outside the skin's folder | Navigating to another HTML file in the skin's folder gets out when that file is served without the header and script, so the protocol must hold every HTML file there |
+
+The three routes that navigate the top window (`target="_top"` on a link and a form, and `top.location`) had no control that fired. WebView2 refuses top navigation from a frame on another origin with a `SecurityError`, sandboxed or not, and the sandbox leaves out `allow-top-navigation` anyway. The `srcdoc` run's controls for those routes did fire.
+
+So panels are on for Windows, loaded this way. macOS ran the same cases: there a served page with the real key runs a command, as the table above already shows, which is why macOS keeps `srcdoc`.
+
 The rule applied to each platform:
 
 - macOS: panels are on, as `srcdoc` frames. A panel can reach the network through preconnect, so the install prompt says so.
-- Windows: panels are on, loaded as a page from the skin's folder instead of `srcdoc`, because a `srcdoc` panel cannot load its own files. Coilbox's page then needs `frame-src` naming the skin's folder rather than `'none'`, and the protocol must send the CSP header and add the deletion script to every HTML file it serves from a skin's folder, so a panel that navigates to another of its own files is held the same way. The test covered the page and its CSP header, not the protocol adding the script. A panel can reach the network through preconnect, so the install prompt says so.
+- Windows: panels are on, loaded as a page from the skin's folder instead of `srcdoc`, because a `srcdoc` panel cannot load its own files. Coilbox's page then needs `frame-src` naming the skin's folder rather than `'none'`, and the protocol must send the CSP header and add the deletion script to every HTML file it serves from a skin's folder, so a panel that navigates to another of its own files is held the same way. Run 48191152571 tested the whole of this, as the Windows table above shows. A panel can reach the network through preconnect, so the install prompt says so.
 - Linux: panels are off, and a skin shows without them. A panel cannot get the invoke key in this test, but the key is all that stands between it and a command. That is a command a panel can call under the rule, since Coilbox cannot promise the key never reaches a frame.
 
 The rule for a failed claim: if a panel can call a command or read a file outside its skin on a platform, panels are off on that platform and a skin shows without them. If a panel can only reach the network, panels stay on and the install prompt says so.
