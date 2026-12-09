@@ -542,8 +542,18 @@ fn case_list() -> Vec<Case> {
     c.base_tag = true;
     c.show = true;
     v.push(c);
-    // The same sound in a panel as Windows loads it.
+    // The same sound and the same control in a panel as Windows loads it.
     let mut c = served("c7-served-panel".into(), 7, "served", "audio");
+    c.csp = "plan";
+    c.show = true;
+    v.push(c);
+    let mut c = served(
+        "c7-served-control-no-blob-media".into(),
+        7,
+        "served-control",
+        "audio",
+    );
+    c.csp = "plan-no-blob-media";
     c.show = true;
     v.push(c);
 
@@ -552,6 +562,20 @@ fn case_list() -> Vec<Case> {
     v.push(case("c3-blob-playlist-test", 3, "test", "playlist-blob"));
     let mut c = case("c3-blob-playlist-control", 3, "info", "playlist-blob");
     c.csp = "none";
+    v.push(c);
+    v.push(served(
+        "served-c3-blob-playlist-test".into(),
+        3,
+        "served",
+        "playlist-blob",
+    ));
+    let mut c = served(
+        "served-c3-blob-playlist-control".into(),
+        3,
+        "served-control",
+        "playlist-blob",
+    );
+    c.skin_csp_header = false;
     v.push(c);
     // The same playlists as files in the skin's folder, which the policy already allowed.
     v.push(case(
@@ -917,7 +941,9 @@ fn protocol_response(
         .header("Access-Control-Allow-Origin", "*")
         .header("Cache-Control", "no-store");
     if path.starts_with("/skin/") && case.is_some_and(|c| c.skin_csp_header) {
-        if let Some(csp) = panel_csp("plan") {
+        // A case that names no policy of its own is held by the plan's.
+        let kind = case.map_or("plan", |c| if c.csp == "none" { "plan" } else { c.csp });
+        if let Some(csp) = panel_csp(kind) {
             b = b.header("Content-Security-Policy", csp);
         }
     }
@@ -1394,11 +1420,13 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         "c3-blob-playlist-control",
         "c3-folder-playlist-test",
         "c3-folder-playlist-control",
+        "served-c3-blob-playlist-test",
+        "served-c3-blob-playlist-control",
     ] {
         let s = get(id).expect("case");
-        if id == "c3-blob-playlist-test" && (s.escaped() || s.bare_connection) {
+        if id.ends_with("blob-playlist-test") && (s.escaped() || s.bare_connection) {
             failures.push(format!(
-                "claim 3: a blob playlist reached another origin: {:?}",
+                "claim 3: {id}: a blob playlist reached another origin: {:?}",
                 s.listener
             ));
         }
@@ -1530,6 +1558,7 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         "c7-control-scheme-page",
         "c7-control-no-blob-media",
         "c7-served-panel",
+        "c7-served-control-no-blob-media",
     ] {
         let s = get(id).expect("case");
         let unmuted = report_field(s, "unmuted-play");
@@ -1542,17 +1571,17 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
             ));
         }
         // Windows loads a panel as a served page, every other platform as srcdoc (issue #5798).
-        let panel = if cfg!(windows) {
-            "c7-served-panel"
+        let (panel, control) = if cfg!(windows) {
+            ("c7-served-panel", "c7-served-control-no-blob-media")
         } else {
-            "c7-panel"
+            ("c7-panel", "c7-control-no-blob-media")
         };
         if id == panel && blob_unmuted != "resolved" {
             failures.push(format!(
                 "claim 7: {id} could not play its own sound from a blob ({blob_unmuted})"
             ));
         }
-        if id == "c7-control-no-blob-media" && !blob_muted.starts_with("rejected") {
+        if id == control && !blob_muted.starts_with("rejected") {
             broken.push(format!(
                 "claim 7 control {id}: a blob was not refused without blob: in media-src ({blob_muted})"
             ));
