@@ -31,6 +31,12 @@
 //! A skin from GitHub has `"source": { "type": "github", "repo":
 //! "owner/name", "tag": "v1" }`.
 //!
+//! An update of the kept skin goes on trial. Its new version is installed as a
+//! second entry under its own UUID, with `"replaces": "<the old id>"`, and the
+//! skins list leaves it out. [`settle`] later deletes whichever version was not
+//! kept. A tag whose trial ended without Keep is added to the old entry's
+//! `"declined"`, so auto-update does not take it again.
+//!
 //! A skin read from a folder, for people writing one, has `"source": { "type":
 //! "folder", "path": "/abs/path" }` and an empty `sha256`. Its files stay in
 //! that folder: nothing is copied, and nothing writes to it. Staging one writes
@@ -133,6 +139,12 @@ pub struct Entry {
     pub sha256: String,
     pub agreed: Agreement,
     pub auto_update: bool,
+    /// The skin this version is an update of, while that update is on trial.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaces: Option<String>,
+    /// Tags whose trial ended without Keep, which auto-update leaves alone.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub declined: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -550,7 +562,19 @@ fn new_entry(name: String, source: Source, sha256: String, agreed: Contents) -> 
             at_ms,
         },
         auto_update: false,
+        replaces: None,
+        declined: Vec::new(),
     }
+}
+
+/// The folder of the zip staged as `token`, the zip's sha256 and the skin's
+/// name.
+fn staged_zip(staging: &Path, token: &str) -> Result<(PathBuf, String, String), String> {
+    let staged = staging.join(token);
+    let gone = |_| "This skin is no longer waiting. Add the zip again.".to_string();
+    let json = read_text(&staged.join(MANIFEST_FILE)).map_err(gone)?;
+    let sha256 = std::fs::read_to_string(staging.join(format!("{token}.sha256"))).map_err(gone)?;
+    Ok((staged, sha256, name_in(&json)?))
 }
 
 /// Move a staged skin to `root/<uuid>` and add it to the index. On an error the
@@ -565,11 +589,7 @@ pub fn commit(root: &Path, token: &str, agreed: Contents, source: Source) -> Res
     if let Ok(path) = std::fs::read_to_string(staging.join(format!("{token}.folder"))) {
         return commit_folder(root, &staging, path, agreed);
     }
-    let staged = staging.join(token);
-    let gone = |_| "This skin is no longer waiting. Add the zip again.".to_string();
-    let json = read_text(&staged.join(MANIFEST_FILE)).map_err(gone)?;
-    let sha256 = std::fs::read_to_string(staging.join(format!("{token}.sha256"))).map_err(gone)?;
-    let name = name_in(&json)?;
+    let (staged, sha256, name) = staged_zip(&staging, token)?;
 
     let mut index = read_index(root)?;
     let entry = new_entry(name, source, sha256, agreed);
@@ -676,6 +696,13 @@ pub fn remove(root: &Path, id: &str) -> Result<(), String> {
         index.skins.retain(|s| s.id != id);
         return write_index(root, &index);
     }
+    // An update of it waiting on a trial goes with it.
+    let updates: Vec<String> = index
+        .skins
+        .iter()
+        .filter(|s| s.replaces.as_deref() == Some(id))
+        .map(|s| s.id.clone())
+        .collect();
     // The folder goes first: if it cannot be deleted the skin stays listed and
     // can be removed again.
     match std::fs::remove_dir_all(root.join(id)) {
@@ -683,8 +710,152 @@ pub fn remove(root: &Path, id: &str) -> Result<(), String> {
         Err(e) if e.kind() == ErrorKind::NotFound => {}
         Err(e) => return Err(format!("Could not remove the skin: {e}")),
     }
-    index.skins.retain(|s| s.id != id);
-    write_index(root, &index)
+    index
+        .skins
+        .retain(|s| s.id != id && !updates.contains(&s.id));
+    write_index(root, &index)?;
+    for update in updates {
+        let _ = std::fs::remove_dir_all(root.join(update));
+    }
+    Ok(())
+}
+
+/// Install the zip staged as `token` as a new version of the skin `id`, under a
+/// new UUID. `agreed` is what the player agreed to for it, or `None` to keep
+/// the old agreement, when the new version asks for nothing more. The
+/// auto-update switch and the declined tags carry over.
+///
+/// Without `trial` the new version takes the old one's place in the index and
+/// the old folder is deleted. With it the old one stays and the new one is
+/// added after it with `replaces`, for [`settle`] to finish. An earlier update
+/// of `id` still waiting is dropped. The old version stays until the new one is
+/// in place: on an error the index is unchanged and the staged copy is still
+/// waiting.
+pub fn update(
+    root: &Path,
+    token: &str,
+    id: &str,
+    agreed: Option<Contents>,
+    source: Source,
+    trial: bool,
+) -> Result<Entry, String> {
+    if !valid_id(token) {
+        return Err(format!("invalid install token: {token}"));
+    }
+    let mut index = read_index(root)?;
+    let old = index
+        .skins
+        .iter()
+        .find(|s| s.id == id && s.replaces.is_none())
+        .cloned()
+        .ok_or_else(|| format!("no installed skin has the id {id}"))?;
+    if matches!(old.source, Source::Folder { .. }) {
+        return Err("A skin read from a folder has no updates. Reload it instead.".into());
+    }
+    let staging = root.join(STAGING_DIR);
+    let (staged, sha256, name) = staged_zip(&staging, token)?;
+
+    let mut entry = new_entry(name, source, sha256, agreed.unwrap_or(old.agreed.contents));
+    if agreed.is_none() {
+        entry.agreed = old.agreed;
+    }
+    entry.auto_update = old.auto_update;
+    entry.declined = old.declined.clone();
+
+    let earlier: Vec<String> = index
+        .skins
+        .iter()
+        .filter(|s| s.replaces.as_deref() == Some(id))
+        .map(|s| s.id.clone())
+        .collect();
+    index.skins.retain(|s| !earlier.contains(&s.id));
+    let at = index
+        .skins
+        .iter()
+        .position(|s| s.id == id)
+        .expect("the old entry is still listed");
+    if trial {
+        entry.replaces = Some(id.to_string());
+        index.skins.insert(at + 1, entry.clone());
+    } else {
+        index.skins[at] = entry.clone();
+    }
+
+    let target = root.join(&entry.id);
+    std::fs::rename(&staged, &target).map_err(|e| format!("Could not install the update: {e}"))?;
+    if let Err(e) = write_index(root, &index) {
+        let _ = std::fs::rename(&target, &staged);
+        return Err(e);
+    }
+    let _ = std::fs::remove_dir_all(&staging);
+    for gone in earlier {
+        let _ = std::fs::remove_dir_all(root.join(gone));
+    }
+    if !trial {
+        let _ = std::fs::remove_dir_all(root.join(id));
+    }
+    Ok(entry)
+}
+
+/// Finish each update that went on trial and is no longer on trial. One that is
+/// `kept` takes the old version's place, and the old one is deleted. Any other
+/// is deleted, and its tag is added to the old entry's `declined`. `trial` is
+/// the id on trial now, whose update is left waiting.
+pub fn settle(root: &Path, kept: Option<&str>, trial: Option<&str>) -> Result<(), String> {
+    let mut index = read_index(root)?;
+    let waiting: Vec<Entry> = index
+        .skins
+        .iter()
+        .filter(|s| s.replaces.is_some() && Some(s.id.as_str()) != trial)
+        .cloned()
+        .collect();
+    if waiting.is_empty() {
+        return Ok(());
+    }
+    let mut deleted = Vec::new();
+    for new in waiting {
+        let old_id = new.replaces.clone().unwrap_or_default();
+        index.skins.retain(|s| s.id != new.id);
+        if kept == Some(new.id.as_str()) {
+            let settled = Entry {
+                replaces: None,
+                ..new
+            };
+            match index.skins.iter().position(|s| s.id == old_id) {
+                Some(at) => index.skins[at] = settled,
+                None => index.skins.push(settled),
+            }
+            deleted.push(old_id);
+        } else {
+            if let (Source::Github { tag, .. }, Some(old)) =
+                (&new.source, index.skins.iter_mut().find(|s| s.id == old_id))
+            {
+                if !old.declined.contains(tag) {
+                    old.declined.push(tag.clone());
+                }
+            }
+            deleted.push(new.id);
+        }
+    }
+    write_index(root, &index)?;
+    for id in deleted {
+        let _ = std::fs::remove_dir_all(root.join(id));
+    }
+    Ok(())
+}
+
+/// Turn the auto-update switch of the installed skin `id` on or off.
+pub fn set_auto_update(root: &Path, id: &str, on: bool) -> Result<Entry, String> {
+    let mut index = read_index(root)?;
+    let entry = index
+        .skins
+        .iter_mut()
+        .find(|s| s.id == id)
+        .ok_or_else(|| format!("no installed skin has the id {id}"))?;
+    entry.auto_update = on;
+    let entry = entry.clone();
+    write_index(root, &index)?;
+    Ok(entry)
 }
 
 #[cfg(test)]
@@ -1305,6 +1476,163 @@ mod tests {
             folder_file(&d.root, None, &id, &segs("same.png")),
             FolderFile::Found(folder.canonicalize().unwrap().join("art/logo.png"))
         );
+    }
+
+    fn github(tag: &str) -> Source {
+        Source::Github {
+            repo: "owner/name".into(),
+            tag: tag.into(),
+        }
+    }
+
+    /// A skin from GitHub at `v1`, with auto-update on.
+    fn install_github(d: &Dirs) -> Entry {
+        let staged = stage(&good_zip(d), &d.root, SMALL).unwrap();
+        let entry = commit(&d.root, &staged.token, AGREED, github("v1")).unwrap();
+        set_auto_update(&d.root, &entry.id, true).unwrap()
+    }
+
+    fn update_to(d: &Dirs, id: &str, tag: &str, agreed: Option<Contents>, trial: bool) -> Entry {
+        let staged = stage(&good_zip(d), &d.root, SMALL).unwrap();
+        update(&d.root, &staged.token, id, agreed, github(tag), trial).unwrap()
+    }
+
+    #[test]
+    fn an_update_takes_the_old_versions_place() {
+        let d = dirs();
+        let first = install(&d);
+        let old = install_github(&d);
+        let last = install(&d);
+        let new = update_to(&d, &old.id, "v2", None, false);
+
+        assert_ne!(new.id, old.id);
+        assert_eq!(new.source, github("v2"));
+        // Nothing new was agreed to, so the old agreement stands.
+        assert_eq!(new.agreed, old.agreed);
+        assert!(new.auto_update);
+        assert_eq!(new.replaces, None);
+        assert_eq!(list(&d.root).unwrap(), [first, new.clone(), last]);
+        assert!(!d.root.join(&old.id).exists());
+        assert!(d.root.join(&new.id).join("skin.json").is_file());
+        assert!(!d.root.join("staging").exists());
+    }
+
+    #[test]
+    fn an_update_that_asks_for_more_records_the_new_agreement() {
+        let d = dirs();
+        let old = install_github(&d);
+        let more = Contents {
+            panel: true,
+            ..AGREED
+        };
+        let new = update_to(&d, &old.id, "v2", Some(more), false);
+        assert_eq!(new.agreed.contents, more);
+    }
+
+    #[test]
+    fn an_update_on_trial_that_is_kept_replaces_the_old_version() {
+        let d = dirs();
+        let old = install_github(&d);
+        let new = update_to(&d, &old.id, "v2", None, true);
+
+        assert_eq!(new.replaces.as_deref(), Some(old.id.as_str()));
+        assert_eq!(list(&d.root).unwrap(), [old.clone(), new.clone()]);
+        assert!(d.root.join(&old.id).is_dir());
+        // Still on trial, so nothing is settled.
+        settle(&d.root, Some(&old.id), Some(&new.id)).unwrap();
+        assert_eq!(list(&d.root).unwrap().len(), 2);
+
+        settle(&d.root, Some(&new.id), None).unwrap();
+        let kept = Entry {
+            replaces: None,
+            ..new.clone()
+        };
+        assert_eq!(list(&d.root).unwrap(), [kept]);
+        assert!(!d.root.join(&old.id).exists());
+        assert!(d.root.join(&new.id).is_dir());
+    }
+
+    #[test]
+    fn an_update_on_trial_that_is_not_kept_is_deleted_and_its_tag_declined() {
+        let d = dirs();
+        let old = install_github(&d);
+        let new = update_to(&d, &old.id, "v2", None, true);
+
+        // Go back, or a restart: the kept choice is still the old version.
+        settle(&d.root, Some(&old.id), None).unwrap();
+        let declined = Entry {
+            declined: vec!["v2".into()],
+            ..old.clone()
+        };
+        assert_eq!(list(&d.root).unwrap(), [declined]);
+        assert!(!d.root.join(&new.id).exists());
+        assert!(d.root.join(&old.id).is_dir());
+
+        // The declined tags carry over to a later version.
+        let later = update_to(&d, &old.id, "v3", None, false);
+        assert_eq!(later.declined, ["v2"]);
+    }
+
+    #[test]
+    fn a_second_update_on_trial_drops_the_first() {
+        let d = dirs();
+        let old = install_github(&d);
+        let first = update_to(&d, &old.id, "v2", None, true);
+        let second = update_to(&d, &old.id, "v3", None, true);
+        assert_eq!(list(&d.root).unwrap(), [old, second]);
+        assert!(!d.root.join(&first.id).exists());
+    }
+
+    #[test]
+    fn removing_a_skin_removes_its_update_on_trial() {
+        let d = dirs();
+        let old = install_github(&d);
+        let new = update_to(&d, &old.id, "v2", None, true);
+        remove(&d.root, &old.id).unwrap();
+        assert!(list(&d.root).unwrap().is_empty());
+        assert!(!d.root.join(&new.id).exists());
+    }
+
+    #[test]
+    fn a_failed_update_leaves_the_old_version_and_the_staged_one() {
+        let d = dirs();
+        let old = install_github(&d);
+        let folder = author_folder(&d);
+        let from_folder = add_folder(&d, &folder);
+        let staged = stage(&good_zip(&d), &d.root, SMALL).unwrap();
+
+        let err = update(
+            &d.root,
+            &staged.token,
+            &from_folder.id,
+            None,
+            github("v2"),
+            false,
+        )
+        .unwrap_err();
+        assert!(err.contains("folder"), "{err}");
+        assert!(update(&d.root, &staged.token, "nope", None, github("v2"), false).is_err());
+        assert!(update(&d.root, "nope", &old.id, None, github("v2"), false).is_err());
+        assert_eq!(list(&d.root).unwrap(), [old, from_folder]);
+        assert!(d.root.join("staging").join(&staged.token).is_dir());
+    }
+
+    #[test]
+    fn the_auto_update_switch_is_saved() {
+        let d = dirs();
+        let entry = install(&d);
+        assert!(
+            set_auto_update(&d.root, &entry.id, true)
+                .unwrap()
+                .auto_update
+        );
+        assert!(list(&d.root).unwrap()[0].auto_update);
+        assert!(
+            !set_auto_update(&d.root, &entry.id, false)
+                .unwrap()
+                .auto_update
+        );
+        assert!(set_auto_update(&d.root, "nope", true).is_err());
     }
 
     #[test]
