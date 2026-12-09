@@ -83,7 +83,8 @@ export interface MapExtent {
 /** What the editor's surface can say about what it just drew, and what editing
  *  it needs to reach. */
 export interface ScenarioUnitsState {
-  /** Units placed by the document, whether or not each one could be drawn. */
+  /** Units placed by the document, whether or not each one could be drawn.
+   *  A placed feature is not a unit, so it is not counted. */
   placed: number;
   /** Unit def names the game has no model for, drawn as marker boxes. */
   missing: string[];
@@ -439,7 +440,7 @@ export function useScenarioUnits(
           : { state: "done", ...progress };
 
   return {
-    placed: placements.length,
+    placed: placements.filter((p) => p.kind !== "feature").length,
     missing,
     drawing,
     gameMissing,
