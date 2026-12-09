@@ -30,6 +30,7 @@ const app = vi.hoisted(() => ({
   reload: vi.fn(),
   open: vi.fn(),
   stage: vi.fn(),
+  github: vi.fn(),
 }));
 
 const files = (json: Record<string, unknown>) => ({
@@ -43,6 +44,9 @@ vi.mock("./bindings", () => ({
     items: Object.entries(plugin.skins).map(([id, json]) => ({
       id,
       name: json.name,
+      source: json.fromGithub
+        ? { type: "github", repo: "a/b", tag: "v1" }
+        : { type: "file" },
     })),
   }),
   skinRead: async ({ id }: { id: string }) => {
@@ -69,6 +73,7 @@ vi.mock("../profile/profile", async (importOriginal) => ({
 }));
 vi.mock("../profile/authoring", () => ({ reloadProfile: app.reload }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: app.open }));
+vi.mock("./github", () => ({ stageGithubSkin: app.github }));
 
 const { applyActiveSkin, getActiveSkin, ACTIVE_SKIN_KEY } = await import(
   "./activeSkin"
@@ -327,5 +332,72 @@ describe("adding a skin", () => {
     expect((await screen.findByRole("alert")).textContent).toContain(
       "no skin.json",
     );
+  });
+});
+
+describe("adding a skin from GitHub", () => {
+  const fromGithub = (checked: boolean) =>
+    app.github.mockResolvedValue({
+      staged: {
+        token: "t2",
+        skipped: 0,
+        ...files({ version: 1, name: "Third" }),
+      },
+      source: { type: "github", repo: "a/b", tag: "v1" },
+      checked,
+    });
+  const add = async () => {
+    await boot();
+    fireEvent.change(screen.getByRole("textbox", { name: "GitHub repo" }), {
+      target: { value: "a/b" },
+    });
+    click("Add from GitHub");
+  };
+
+  it("fetches nothing until the button is pressed", async () => {
+    await boot();
+    fireEvent.change(screen.getByRole("textbox", { name: "GitHub repo" }), {
+      target: { value: "a/b" },
+    });
+    expect(app.github).not.toHaveBeenCalled();
+  });
+
+  it("records the repo and tag it installed from", async () => {
+    fromGithub(true);
+    plugin.commit.mockResolvedValue({ id: "skin-c" });
+    await add();
+    await screen.findByText("github.com/a/b, release v1");
+    expect(screen.queryByText(/was not checked/)).toBeNull();
+    click("Install");
+    await waitFor(() =>
+      expect(plugin.commit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          token: "t2",
+          source: { type: "github", repo: "a/b", tag: "v1" },
+        }),
+      ),
+    );
+    expect(app.github).toHaveBeenCalledWith("a/b");
+  });
+
+  it("says when the download was not checked", async () => {
+    fromGithub(false);
+    await add();
+    expect(await screen.findByText(/was not checked/)).toBeTruthy();
+  });
+
+  it("says why the repo was refused", async () => {
+    app.github.mockRejectedValue(new Error("no file named skin.zip"));
+    await add();
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "no file named skin.zip",
+    );
+  });
+
+  it("says to get a removed one from its repo again", async () => {
+    plugin.skins["skin-a"].fromGithub = true;
+    await boot();
+    click("Remove Core Prime");
+    expect(screen.getByText(/from its GitHub repo again/)).toBeTruthy();
   });
 });

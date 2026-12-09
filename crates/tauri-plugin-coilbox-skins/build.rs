@@ -3,6 +3,7 @@
 // kebab-case), which `permissions/default.toml` aggregates into
 // `coilbox-skins:default`.
 const COMMANDS: &[&str] = &[
+    "skin_download_prepare",
     "skin_list",
     "skin_stage",
     "skin_commit",

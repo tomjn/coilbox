@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { errorText } from "@/lib/helpers";
 import {
   type SkinEntry,
+  type SkinSource,
   type StagedSkin,
   skinCommit,
   skinDiscard,
@@ -27,8 +28,12 @@ export function skinAsks(contains: SkinContents): SkinContents {
 interface Props {
   /** The skin waiting in staging, or null while the drawer is closed. */
   staged: StagedSkin | null;
-  /** Where it came from, as the player knows it: a file's path. */
+  /** Where it came from, as the player knows it: a file's path or a release. */
   from: string;
+  /** What to record as where it came from. None means a zip file. */
+  source?: SkinSource;
+  /** The download could not be checked, because GitHub gave no checksum. */
+  unchecked?: boolean;
   /** For an update, what the player agreed to before. New parts are marked. */
   agreed?: SkinContents;
   /** The drawer is done with: the player cancelled, or the skin is installed. */
@@ -81,6 +86,8 @@ export function SkinInstallDrawer(props: Props) {
 function Question({
   staged,
   from,
+  source,
+  unchecked,
   agreed,
   onClose,
   onInstalled,
@@ -110,7 +117,11 @@ function Question({
     setBusy(true);
     setError(null);
     try {
-      const entry = await skinCommit({ token: staged.token, agreed: asks });
+      const entry = await skinCommit({
+        token: staged.token,
+        agreed: asks,
+        source,
+      });
       onInstalled(entry);
       onClose();
     } catch (e) {
@@ -146,6 +157,14 @@ function Question({
           </dt>
           <dd className="min-w-0 break-all">{from}</dd>
         </dl>
+        {unchecked && (
+          <p>
+            <Trans>
+              GitHub gave no checksum for this file, so the download was not
+              checked.
+            </Trans>
+          </p>
+        )}
 
         {refused ? (
           <section className="space-y-2">

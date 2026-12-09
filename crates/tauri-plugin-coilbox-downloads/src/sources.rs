@@ -285,6 +285,8 @@ pub struct GithubAsset {
     pub name: String,
     pub browser_download_url: String,
     pub size: u64,
+    /// `sha256:<hex>`. `null` on an asset uploaded before GitHub recorded one.
+    pub digest: Option<String>,
 }
 
 /// A platform-matched Recoil engine release, surfaced to the frontend.
@@ -320,6 +322,8 @@ pub struct ReleaseAsset {
     pub name: String,
     pub url: String,
     pub size: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub digest: Option<String>,
 }
 
 impl From<GithubRelease> for ReleaseInfo {
@@ -335,6 +339,7 @@ impl From<GithubRelease> for ReleaseInfo {
                     name: a.name,
                     url: a.browser_download_url,
                     size: a.size,
+                    digest: a.digest,
                 })
                 .collect(),
         }
@@ -694,6 +699,19 @@ mod tests {
         // camelCase for the frontend (`browserDownloadUrl` -> `url`).
         let out = serde_json::to_string(&info).unwrap();
         assert!(out.contains("\"url\":\"http://x/g\""));
+        assert!(!out.contains("digest"));
+    }
+
+    #[test]
+    fn release_info_keeps_an_assets_digest() {
+        let json = r#"{"tag_name":"v1","assets":[
+            {"name":"skin.zip","digest":"sha256:ab"},
+            {"name":"old.zip","digest":null}
+        ]}"#;
+        let rel: GithubRelease = serde_json::from_str(json).unwrap();
+        let assets = ReleaseInfo::from(rel).assets;
+        assert_eq!(assets[0].digest.as_deref(), Some("sha256:ab"));
+        assert_eq!(assets[1].digest, None);
     }
 
     #[test]

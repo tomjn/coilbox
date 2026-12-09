@@ -1,8 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@picoframe/frame";
+import { Button, Input } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Plus, Trash2 } from "lucide-react";
 import {
+  type ComponentProps,
+  type FormEvent,
   type ReactNode,
   useCallback,
   useEffect,
@@ -20,19 +22,14 @@ import {
   STANDARD,
   subscribeActiveSkin,
 } from "./activeSkin";
-import {
-  type SkinEntry,
-  type StagedSkin,
-  skinList,
-  skinRead,
-  skinStage,
-} from "./bindings";
+import { type SkinEntry, skinList, skinRead, skinStage } from "./bindings";
 import {
   choiceInUse,
   hasDistributionLook,
   removeSkin,
   tryChoice,
 } from "./choice";
+import { stageGithubSkin } from "./github";
 import { readSkin } from "./readSkin";
 import { SkinInstallDrawer } from "./SkinInstallDrawer";
 
@@ -46,29 +43,39 @@ interface Installed {
   dropped: string[];
   /** Why it cannot be used, when it cannot. */
   refusals: string[];
+  fromGithub: boolean;
 }
+
+/** A staged skin, as the install drawer takes it. */
+type Pending = Pick<
+  ComponentProps<typeof SkinInstallDrawer>,
+  "staged" | "from" | "source" | "unchecked"
+>;
 
 /** Read an installed skin's files for what its row says. */
 async function describe(entry: SkinEntry): Promise<Installed> {
   const { id, name } = entry;
+  const fromGithub = entry.source.type === "github";
   try {
     const { skin, dropped, refusals } = readSkin(await skinRead({ id }));
     return {
       id,
       name,
+      fromGithub,
       author: skin?.author,
       description: skin?.description,
       dropped,
       refusals: refusals.map((r) => `${r.file}: ${r.message}`),
     };
   } catch (e) {
-    return { id, name, dropped: [], refusals: [errorText(e)] };
+    return { id, name, fromGithub, dropped: [], refusals: [errorText(e)] };
   }
 }
 
 /**
  * Settings > Skins: the looks Coilbox can wear. Picking one puts it on trial
- * (see `SkinTrialBar`), and a zip file is added through the install drawer.
+ * (see `SkinTrialBar`). A skin is added from a zip file or a GitHub repo,
+ * through the install drawer.
  */
 export default function SkinsSettings() {
   const { t } = useLingui();
@@ -78,8 +85,9 @@ export default function SkinsSettings() {
     problem,
   } = useSyncExternalStore(subscribeActiveSkin, getActiveSkin);
   const [skins, setSkins] = useState<Installed[]>([]);
-  const [staged, setStaged] = useState<StagedSkin | null>(null);
-  const [path, setPath] = useState("");
+  const [pending, setPending] = useState<Pending>({ staged: null, from: "" });
+  const [repo, setRepo] = useState("");
+  const [fetching, setFetching] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -114,9 +122,29 @@ export default function SkinsSettings() {
         filters: [{ name: t`Skin`, extensions: ["zip"] }],
       });
       if (typeof picked !== "string") return;
-      setPath(picked);
-      setStaged(await skinStage({ path: picked }));
+      setPending({ staged: await skinStage({ path: picked }), from: picked });
     });
+
+  const addFromGithub = (event: FormEvent) => {
+    event.preventDefault();
+    void run(async () => {
+      setFetching(true);
+      try {
+        const { staged, source, checked } = await stageGithubSkin(repo);
+        const { tag } = source;
+        const address = `github.com/${source.repo}`;
+        setPending({
+          staged,
+          from: t`${address}, release ${tag}`,
+          source,
+          unchecked: !checked,
+        });
+        setRepo("");
+      } finally {
+        setFetching(false);
+      }
+    });
+  };
 
   const inUse = choiceInUse();
   const control = (id: string, name: string) =>
@@ -200,14 +228,20 @@ export default function SkinsSettings() {
                 }}
                 heading={t`Remove ${name}?`}
                 description={
-                  active ? (
-                    <Trans>
-                      Coilbox will reload without it. Add its zip file again to
-                      get it back.
-                    </Trans>
-                  ) : (
-                    <Trans>Add its zip file again to get it back.</Trans>
-                  )
+                  <>
+                    {active && (
+                      <>
+                        <Trans>Coilbox will reload without it.</Trans>{" "}
+                      </>
+                    )}
+                    {skin.fromGithub ? (
+                      <Trans>
+                        Add it from its GitHub repo again to get it back.
+                      </Trans>
+                    ) : (
+                      <Trans>Add its zip file again to get it back.</Trans>
+                    )}
+                  </>
                 }
                 confirmLabel={t`Remove skin`}
                 busyLabel={t`Removing`}
@@ -232,20 +266,41 @@ export default function SkinsSettings() {
           {error}
         </p>
       )}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={busy}
-        onClick={() => void add()}
-      >
-        <Plus aria-hidden />
-        <Trans>Add a skin</Trans>
-      </Button>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={busy}
+          onClick={() => void add()}
+        >
+          <Plus aria-hidden />
+          <Trans>Add a skin</Trans>
+        </Button>
+        <form className="flex items-center gap-2" onSubmit={addFromGithub}>
+          <Input
+            className="h-8 w-64"
+            aria-label={t`GitHub repo`}
+            placeholder={t`GitHub repo, as owner/name`}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            value={repo}
+            onChange={(e) => setRepo(e.target.value)}
+          />
+          <Button
+            type="submit"
+            variant="outline"
+            size="sm"
+            disabled={busy || !repo.trim()}
+          >
+            {fetching ? <Trans>Adding</Trans> : <Trans>Add from GitHub</Trans>}
+          </Button>
+        </form>
+      </div>
       <SkinInstallDrawer
-        staged={staged}
-        from={path}
-        onClose={() => setStaged(null)}
+        {...pending}
+        onClose={() => setPending((p) => ({ ...p, staged: null }))}
         onInstalled={() => void refresh()}
       />
     </div>

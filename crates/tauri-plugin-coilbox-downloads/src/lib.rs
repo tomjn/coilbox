@@ -102,6 +102,8 @@ const CANCELLED_MSG: &str = "Download cancelled.";
 /// Codes for the `dl_fetch_text` failures a player reads (issue #4596). The
 /// frontend's message table in `src/i18n/uiError.ts` has an entry for each.
 pub mod codes {
+    /// `dl_github_latest_release` got a 404.
+    pub const GITHUB_NO_RELEASE: &str = "downloads.github.no_release";
     pub const FETCH_HTTPS_ONLY: &str = "downloads.fetch.https_only";
     pub const FETCH_TIMEOUT: &str = "downloads.fetch.timeout";
     pub const FETCH_UNREACHABLE: &str = "downloads.fetch.unreachable";
@@ -1128,6 +1130,23 @@ async fn dl_fetch_text(url: String) -> CliResult {
     }
 }
 
+/// What [`fetch_github`] reports for a 404.
+const GITHUB_NOT_FOUND: &str = "GitHub found nothing at that address.";
+
+/// GitHub answers 404 both for a repo with no release and for one it will not
+/// show, so the message covers both.
+fn latest_release_error(repo: &str, e: String) -> String {
+    if e != GITHUB_NOT_FOUND {
+        return format!("failed to fetch latest release: {e}");
+    }
+    UiError::new(
+        codes::GITHUB_NO_RELEASE,
+        format!("{repo} has no release on GitHub, or there is no public repo of that name."),
+    )
+    .param("repo", repo)
+    .into()
+}
+
 /// GitHub's API rejects requests without a `User-Agent`; set one explicitly.
 /// A stored copy of the last answer is revalidated with its ETag, and a 304 uses
 /// that copy. A rate limit refusal comes back as an error that says so.
@@ -1154,6 +1173,9 @@ async fn fetch_github(url: &str) -> Result<String, String> {
         }
         github_cache::Verdict::Refused(msg) => return Err(msg),
         github_cache::Verdict::Read => {}
+    }
+    if resp.status() == reqwest::StatusCode::NOT_FOUND {
+        return Err(GITHUB_NOT_FOUND.into());
     }
     let resp = resp.error_for_status().map_err(|e| e.to_string())?;
     let etag = resp
@@ -1236,7 +1258,7 @@ async fn dl_github_latest_release(repo: String) -> CliResult {
             },
             Err(e) => CliResult::err(format!("could not parse GitHub release: {e}")),
         },
-        Err(e) => CliResult::err(format!("failed to fetch latest release: {e}")),
+        Err(e) => CliResult::err(latest_release_error(&repo, e)),
     }
 }
 
