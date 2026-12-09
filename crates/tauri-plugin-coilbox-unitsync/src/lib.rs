@@ -955,13 +955,17 @@ async fn unitsync_height_field<R: Runtime>(
     run_worker(bin, args, envs, MINIMAP_TIMEOUT, "height-field", None).await
 }
 
-/// `unitsync_map_features`: every feature a map's `.smf` places, with its
-/// rotation (issue #5837).
+/// `unitsync_map_features`: every feature a map places, with its rotation
+/// (issues #5837 and #5849).
 ///
-/// Answers `{ features: PlacedFeature[], errors }` in the order the file lists
-/// them. `map` is the name unitsync lists the map under, such as "Tumult 1.2".
-/// Disk-cached on the map's identity, because reading it means decoding the
-/// map's archive and a map can place thousands of trees.
+/// Answers `{ features: PlacedFeature[], errors }`: the `.smf` file's features
+/// in the order it lists them, then the feature placer's `objectlist`, each
+/// feature saying which in `source`. A feature the placer lists has `y` 0, and
+/// the viewer stands it on the ground as it does the `.smf`'s. A placer list that
+/// cannot be read is an entry in `errors` beside the `.smf` features. `map` is
+/// the name unitsync lists the map under, such as "Tumult 1.2". Disk-cached on
+/// the map's identity, because reading it means decoding the map's archive and a
+/// map can place thousands of trees.
 #[tauri::command]
 async fn unitsync_map_features<R: Runtime>(
     app: AppHandle<R>,

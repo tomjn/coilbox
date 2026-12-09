@@ -80,7 +80,7 @@ pub struct MapFeature {
 /// value outside the 16 bit range. Wrapping is what the platforms coilbox ships
 /// on do, and a stored value that far out is a map mistake the engine does not
 /// diagnose either.
-fn heading_to_radians(stored: f32) -> f32 {
+pub(crate) fn heading_to_radians(stored: f32) -> f32 {
     f32::from(stored as i32 as i16) * (std::f32::consts::PI / 32768.0)
 }
 
