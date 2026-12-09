@@ -1,5 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Channel } from "@tauri-apps/api/core";
+import { describeError, parseUiError, UI_ERROR_CODES } from "@/i18n/uiError";
 import { formatBytes } from "@/lib/format";
 import {
   type DownloadProgress,
@@ -33,6 +34,26 @@ export function parseRepo(input: string): string | null {
   return /^[\w-]+\/(?!\.\.?$)[\w.-]+$/.test(slug) ? slug : null;
 }
 
+/**
+ * The repo of a GitHub repo's own address, `https://github.com/owner/name`.
+ * Anything deeper, such as a release's file, is `null`.
+ */
+export function githubRepoFromUrl(url: string): string | null {
+  let target: URL;
+  try {
+    target = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = target.hostname.replace(/^www\./, "");
+  if (target.protocol !== "https:" || host !== "github.com") return null;
+  const path = target.pathname.replace(/^\/|\/$/g, "");
+  return path.split("/").length === 2 ? parseRepo(path) : null;
+}
+
+/** The repo was read, and its latest release holds no skin. */
+export class NotASkinError extends Error {}
+
 /** A skin from GitHub, waiting in staging for the install drawer. */
 export interface GithubSkin {
   staged: StagedSkin;
@@ -50,10 +71,18 @@ export async function stageGithubSkin(input: string): Promise<GithubSkin> {
       t`Give a GitHub repo as owner/name, or as its address on github.com.`,
     );
   }
-  const { tag, assets } = await dlGithubLatestRelease({ repo });
+  let release: Awaited<ReturnType<typeof dlGithubLatestRelease>>;
+  try {
+    release = await dlGithubLatestRelease({ repo });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    if (parseUiError(message).code !== UI_ERROR_CODES.githubNoRelease) throw e;
+    throw new NotASkinError(describeError(e));
+  }
+  const { tag, assets } = release;
   const asset = assets.find((a) => a.name === ASSET);
   if (!asset) {
-    throw new Error(
+    throw new NotASkinError(
       t`The latest release of ${repo} has no file named skin.zip, so there is no skin to add.`,
     );
   }

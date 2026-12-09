@@ -1653,7 +1653,7 @@ msgstr "{added, plural, one {# Einheit hinzugefügt} other {# Einheiten hinzugef
 msgid "{addedCount, plural, one {added # blueprint} other {added # blueprints}}"
 msgstr "{addedCount, plural, one {# Bauplan hinzugefügt} other {# Baupläne hinzugefügt}}"
 
-#: src/skins/SkinsSettings.tsx
+#: src/skins/linked.ts
 msgid "{address}, release {tag}"
 msgstr ""
 
@@ -3664,6 +3664,10 @@ msgstr "{infoCount, plural, one {# Hinweis} other {# Hinweise}}"
 msgid "{inProgress} in progress"
 msgstr "{inProgress} laufend"
 
+#: src/skins/HubSkinDrawer.tsx
+msgid "{installed} is already installed."
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "{installedCount, plural, one {Filter ({filterDesc}) matched none of the # installed game: {sample}{more}. Adjust it to match one of these.} other {Filter ({filterDesc}) matched none of the # installed games: {sample}{more}. Adjust it to match one of these.}}"
@@ -5279,6 +5283,10 @@ msgstr "{name} hat Teile von {ownName}, daher kann es nicht in {gameName} spiele
 msgid "{name} is a ship class, which has no maxSlope."
 msgstr "{name} ist eine Schiffsklasse und hat kein maxSlope."
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "{name} is already installed"
+msgstr ""
+
 #: src/content/pages/components/DeleteArchiveButton.tsx
 #, fuzzy
 msgid "{name} is deleted from disk and you would have to download it again. Replays and saves that need it stop working."
@@ -6342,6 +6350,10 @@ msgstr "{repo} hat in den letzten {releaseCount} Release(s) kein Release, das zu
 
 #: src/i18n/uiError.ts
 msgid "{repo} has no release on GitHub, or there is no public repo of that name."
+msgstr ""
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "{repo} is not a skin"
 msgstr ""
 
 #: src/multiplayer/battle/startBlockers.ts
@@ -11356,6 +11368,7 @@ msgstr "Zu {folderList} hinzugefügt."
 msgid "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 msgstr "Wird zu leadLimit addiert, multipliziert mit der Roh-Erfahrung der feuernden Einheit, wenn leadLimit nicht unbegrenzt ist."
 
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Added to the Coilbox hub."
 msgstr ""
@@ -11365,6 +11378,7 @@ msgstr ""
 msgid "Added to the team's storage cap while the unit is alive."
 msgstr "Wird zur Lagerkapazität des Teams addiert, solange die Einheit lebt."
 
+#: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Adding"
 msgstr ""
@@ -15246,6 +15260,7 @@ msgstr "Von"
 msgid "by {author}"
 msgstr "von {author}"
 
+#: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/HubWidgetListing.tsx
 msgid "By {author}"
@@ -16318,9 +16333,9 @@ msgstr "Prüfe, was gelöscht werden kann…"
 msgid "Checking whether you are signed in"
 msgstr ""
 
+#: src/hub/pages/components/SignedInOnly.tsx
 #: src/hub/PublishSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
-#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Checking whether you are signed in."
 msgstr "Prüfe, ob Sie angemeldet sind."
@@ -17119,6 +17134,10 @@ msgstr ""
 #, fuzzy
 msgid "Close the match result"
 msgstr "Partieergebnis schließen"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Close the open panel, then open this link again."
+msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/RelayIndicator.tsx
@@ -19269,6 +19288,10 @@ msgstr "Das Aufgebot konnte nicht generiert werden: {reason}"
 #, fuzzy
 msgid "Could not generate units: {reason}"
 msgstr "Einheiten konnten nicht generiert werden: {reason}"
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Could not get the skin"
+msgstr ""
 
 #: src/multiplayer/battles/hostBattle.ts
 #, fuzzy
@@ -26011,6 +26034,14 @@ msgstr "Geometrie"
 msgid "Geometry piece"
 msgstr "Geometrieteil"
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Get a skin from GitHub"
+msgstr ""
+
+#: src/skins/HubSkinDrawer.tsx
+msgid "Get from GitHub"
+msgstr ""
+
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
 msgid "Get IP"
@@ -27799,6 +27830,7 @@ msgid "Ignore list"
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Ignored a coilbox link"
@@ -35735,6 +35767,10 @@ msgstr "Kein kürzeres Bauteil im Paket. Das kürzeste hat {elmos} Elmos, {units
 msgid "No skeleton has changed since the last write."
 msgstr "Seit dem letzten Schreiben hat sich kein Skelett geändert."
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "No skin was added"
+msgstr ""
+
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #, fuzzy
 msgid "No skirmish AI available"
@@ -36693,7 +36729,7 @@ msgid "Not set, the unit never backs up"
 msgstr "Nicht gesetzt, die Einheit fährt nie rückwärts"
 
 #: src/hub/pages/components/AccountControl.tsx
-#: src/widgets/pages/ShowWidgetOnHub.tsx
+#: src/hub/pages/components/SignedInOnly.tsx
 msgid "Not signed in"
 msgstr ""
 
@@ -41886,6 +41922,10 @@ msgstr "Dateien des Spiels werden gelesen…"
 msgid "Reading the game's units…"
 msgstr "Die Einheiten des Spiels werden gelesen …"
 
+#: src/skins/HubSkinDrawer.tsx
+msgid "Reading the hub's listing."
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "Reading the map."
@@ -46020,6 +46060,7 @@ msgstr "An alle Spieler senden?"
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Send to hub"
@@ -46122,6 +46163,7 @@ msgstr "Sende: {game}"
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/ConsoleDrawer.tsx
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Sending…"
@@ -47200,6 +47242,14 @@ msgstr ""
 msgid "Show on the chart"
 msgstr "Im Diagramm zeigen"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Show on the hub"
+msgstr ""
+
+#: src/skins/SkinsSettings.tsx
+msgid "Show on the hub: {name}"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Show only {filterValue}"
@@ -47751,6 +47801,10 @@ msgstr "Können"
 
 #: src/skins/SkinsSettings.tsx
 msgid "Skin"
+msgstr ""
+
+#: src/skins/HubSkinDrawer.tsx
+msgid "Skin on the hub"
 msgstr ""
 
 #: src/skins/SkinTrialBar.tsx
@@ -55212,6 +55266,10 @@ msgstr "Der Mutator dieses Projekts schreibt {POST_FILE}, und {gameName} hat dor
 msgid "This puts the mission back the way it was when you opened it, and saves that. Anything imported since goes off disk with it."
 msgstr "Dies setzt die Mission auf den Stand beim Öffnen zurück und speichert das. Alles seitdem Importierte wird mit von der Festplatte entfernt."
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "This reads the latest release of {skinRepo} on github.com and downloads its skin."
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "This replay already has the engine's unit list."
@@ -55597,6 +55655,10 @@ msgstr "Dieses Setup-Paket wurde mit einer neueren coilbox-Version erstellt."
 msgid "This skin could not be used"
 msgstr ""
 
+#: src/hub/api.ts
+msgid "This skin is no longer on the hub."
+msgstr ""
+
 #: src/workshop/decodeTweakSet.ts
 #, fuzzy
 msgid "This slot did not decode to a shape coilbox could read into a project, and it did not parse as Lua either, so it is kept for reference and left out of the compiled output."
@@ -55848,6 +55910,10 @@ msgstr "Diese Version kann den Job {job} in Größe {size} nicht generieren, dah
 #, fuzzy
 msgid "This version cannot generate the job {name} at size {sized}, so a variant cannot be made."
 msgstr "Diese Version kann den Job {name} in Größe {sized} nicht generieren, daher lässt sich keine Variante erstellen."
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "This version of Coilbox is set up not to let you add skins."
+msgstr ""
 
 #: src/runlite/pages/components/RunContentNotice.tsx
 #, fuzzy
@@ -58614,6 +58680,7 @@ msgstr ""
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "View on the hub"

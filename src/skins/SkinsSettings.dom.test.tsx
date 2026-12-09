@@ -12,6 +12,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   installSettingsStorage,
@@ -124,10 +125,10 @@ async function boot() {
     storage.get(SHOW_ALL_KEY),
   );
   render(
-    <>
+    <MemoryRouter>
       <SkinsSettings />
       <SkinTrialBar />
-    </>,
+    </MemoryRouter>,
   );
   if (installsAllowed())
     for (const skin of [

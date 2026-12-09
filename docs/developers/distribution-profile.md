@@ -1038,7 +1038,7 @@ Whether the player may choose a skin. Defaults to `true`.
 { "version": 1, "skin": "ironhold", "skinPicker": false }
 ```
 
-`false` is a lock. The Skins section leaves Settings, no skin can be added, and an earlier choice or "Show all of Coilbox" switch is ignored, so [`skin`](#skin-string) applies to everyone. Without `skin`, everyone sees your profile's own look.
+`false` is a lock. The Skins section leaves Settings, no skin can be added (a link to one says so), and an earlier choice or "Show all of Coilbox" switch is ignored, so [`skin`](#skin-string) applies to everyone. Without `skin`, everyone sees your profile's own look.
 
 ### `release` (object)
 
@@ -1071,6 +1071,8 @@ Turns off the Coilbox hub. On by default. Set it to `false` if you're shipping a
 ```json
 { "version": 1, "hub": false }
 ```
+
+It also takes away what [skins](#bundled-skins) do with the hub: a skin listing's link, treating a pasted GitHub repo address as a skin, and the "Show on the hub" button. A player can still add a skin from GitHub in the Skins section.
 
 Between off and everything there's [`gameFilter`](#gamefilter-object). A profile that sets one pins the hub to that game: the browse screen lists only items for it, plus items not tied to any game at all (some kinds carry no game name, and one that works anywhere works here too). The screen says which game it's pinned to, so a short list doesn't read as an empty hub, and it drops its own game filter box rather than offering a choice that's already been made.
 

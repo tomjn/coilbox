@@ -18,6 +18,8 @@ export const UI_ERROR_CODES = {
   packageTargetExists: "workshop.package.target_exists",
   /** `wait_until_ready` in `conn.rs`: the server answered the login with DENIED. */
   loginRefused: "multiplayer.login.refused",
+  /** `dl_github_latest_release`: the repo has no release, or is not there. */
+  githubNoRelease: "downloads.github.no_release",
 } as const;
 
 function isStringRecord(value: unknown): value is Record<string, string> {

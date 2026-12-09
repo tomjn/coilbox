@@ -901,3 +901,49 @@ export function describeItem(kind: HubListKind, mode: string | null): string {
   const name: MessageDescriptor | undefined = KIND_LABELS[kind];
   return name ? i18n._(name) : opened(kind);
 }
+
+/** A skin listing, as the drawer for it shows it. */
+export interface HubSkin {
+  /** `owner/name` on GitHub. The hub keeps none of the skin's files. */
+  repo: string;
+  title: string;
+  description: string;
+  author: string;
+  /** The listing's picture, or null. */
+  imageUrl: string | null;
+}
+
+function readSkinBody(body: unknown): HubResult<HubSkin> {
+  const { repo, title, description, author, image_url } = (body ??
+    {}) as Record<string, unknown>;
+  if (typeof repo !== "string" || !repo.trim() || typeof title !== "string") {
+    return {
+      ok: false,
+      reason: t`The hub sent something coilbox could not read.`,
+    };
+  }
+  return {
+    ok: true,
+    value: {
+      repo: repo.trim(),
+      title,
+      description: typeof description === "string" ? description : "",
+      author: typeof author === "string" ? author : "",
+      imageUrl: typeof image_url === "string" ? image_url : null,
+    },
+  };
+}
+
+/** Fetch one skin listing. Never throws. */
+export function fetchHubSkin(
+  base: string,
+  id: string,
+  signal?: AbortSignal,
+): Promise<HubResult<HubSkin>> {
+  return getJson(
+    hubUrl(base, `/api/v1/skins/${encodeURIComponent(id)}`).toString(),
+    readSkinBody,
+    signal,
+    t`This skin is no longer on the hub.`,
+  );
+}
