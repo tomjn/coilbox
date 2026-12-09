@@ -13266,10 +13266,12 @@ msgstr "自動"
 msgid "Auto-join channels"
 msgstr "自動参加するチャンネル"
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Auto-update"
 msgstr ""
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Auto-update {name}"
 msgstr ""
@@ -57888,6 +57890,8 @@ msgstr ""
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
+#: src/skins/SkinInstallDrawer.tsx
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 #, fuzzy
 msgid "Update"
@@ -57903,6 +57907,7 @@ msgstr "{first} をアップデート"
 msgid "Update {first} +{others}"
 msgstr "{first} +{others} をアップデート"
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Update {name}"
 msgstr ""
@@ -57966,6 +57971,10 @@ msgstr "画像を更新"
 #, fuzzy
 msgid "Update repo"
 msgstr "リポジトリを更新"
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Update skin"
+msgstr ""
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #, fuzzy
@@ -58479,6 +58488,10 @@ msgstr ""
 #, fuzzy
 msgid "Version {nextVersion}"
 msgstr "バージョン {nextVersion}"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Version {tag} is out."
+msgstr ""
 
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy

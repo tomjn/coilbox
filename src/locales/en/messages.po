@@ -10866,10 +10866,12 @@ msgstr "Auto"
 msgid "Auto-join channels"
 msgstr "Auto-join channels"
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Auto-update"
 msgstr "Auto-update"
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Auto-update {name}"
 msgstr "Auto-update {name}"
@@ -47467,6 +47469,8 @@ msgstr "Up to date. Last checked {lastCheckedText}"
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
+#: src/skins/SkinInstallDrawer.tsx
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Update"
 msgstr "Update"
@@ -47479,6 +47483,7 @@ msgstr "Update {first}"
 msgid "Update {first} +{others}"
 msgstr "Update {first} +{others}"
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Update {name}"
 msgstr "Update {name}"
@@ -47533,6 +47538,10 @@ msgstr "Update picture"
 #: src/profile/SettingsSection.tsx
 msgid "Update repo"
 msgstr "Update repo"
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Update skin"
+msgstr "Update skin"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 msgid "Update source"
@@ -47960,6 +47969,10 @@ msgstr "Version {newVersion} available. Last checked {lastCheckedText}"
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Version {nextVersion}"
 msgstr "Version {nextVersion}"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Version {tag} is out."
+msgstr "Version {tag} is out."
 
 #: src/content/pages/GameDetailPage.tsx
 msgid "Versions"

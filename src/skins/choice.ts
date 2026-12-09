@@ -13,7 +13,7 @@ import {
   markActiveSkinKept,
   STANDARD,
 } from "./activeSkin";
-import { skinList, skinRemove, skinTrialSet } from "./bindings";
+import { skinList, skinRemove, skinSettle, skinTrialSet } from "./bindings";
 import { noteSkins, skinsOffered } from "./offer";
 
 /**
@@ -39,7 +39,7 @@ function listed(id: string | null): string {
 }
 
 /** The kept choice, as the setting holds it now. */
-function keptChoice(): string {
+export function keptChoice(): string {
   return listed(
     readStoredSettingIfInstalled<string | null>(ACTIVE_SKIN_KEY, null),
   );
@@ -65,9 +65,18 @@ export async function keepTrial(): Promise<void> {
   await settingsWritten();
   await skinTrialSet({ id: null });
   markActiveSkinKept();
+  try {
+    // A kept update replaces the version it updates. The next start tries again.
+    await skinSettle({ kept: id });
+  } catch (e) {
+    console.warn("skins: could not delete the version that was not kept", e);
+  }
 }
 
-/** End the trial and return to the kept choice. */
+/**
+ * End the trial and return to the kept choice. An update on trial is deleted
+ * when the page comes back up.
+ */
 export async function endTrial(): Promise<void> {
   await skinTrialSet({ id: null });
   reloadProfile();

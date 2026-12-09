@@ -35,6 +35,10 @@ export interface SkinEntry {
   sha256: string;
   agreed: SkinContents & { atMs: number };
   autoUpdate: boolean;
+  /** The skin this version is an update of, while that update is on trial. */
+  replaces?: string;
+  /** Tags whose trial ended without Keep, which auto-update leaves alone. */
+  declined?: string[];
 }
 
 /** A folder a distribution put under `.coilbox/skins/`. */
@@ -95,6 +99,37 @@ export const skinRemove = defineCommand<{ id: string }, Record<string, never>>(
   "coilbox-skins",
   "skin_remove",
 );
+
+/**
+ * Install a staged skin as a new version of the skin `id`, under a new id.
+ * `agreed` is null when it asks for nothing the player has not agreed to. With
+ * `trial` the old version stays until {@link skinSettle}.
+ */
+export const skinUpdate = defineCommand<
+  {
+    token: string;
+    id: string;
+    agreed: SkinContents | null;
+    source: SkinSource;
+    trial: boolean;
+  },
+  SkinEntry
+>("coilbox-skins", "skin_update");
+
+/**
+ * Finish each update that went on trial and is no longer on trial: the version
+ * `kept` names stays and the other is deleted.
+ */
+export const skinSettle = defineCommand<
+  { kept: string | null },
+  Record<string, never>
+>("coilbox-skins", "skin_settle");
+
+/** Turn a skin's auto-update switch on or off. */
+export const skinAutoUpdate = defineCommand<
+  { id: string; on: boolean },
+  SkinEntry
+>("coilbox-skins", "skin_auto_update");
 
 /** The files of an installed or bundled skin, as `readSkin` takes them. */
 export const skinRead = defineCommand<

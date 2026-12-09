@@ -25,6 +25,7 @@ const plugin = vi.hoisted(() => ({
   bundled: {} as Record<string, Record<string, unknown>>,
   discard: vi.fn(),
   commit: vi.fn(),
+  update: vi.fn(),
 }));
 const app = vi.hoisted(() => ({
   source: "default" as "default" | "file",
@@ -34,6 +35,7 @@ const app = vi.hoisted(() => ({
   stage: vi.fn(),
   stageFolder: vi.fn(),
   github: vi.fn(),
+  release: vi.fn(),
 }));
 
 const files = (json: Record<string, unknown>) => ({
@@ -52,6 +54,8 @@ vi.mock("./bindings", () => ({
         : json.fromGithub
           ? { type: "github", repo: "a/b", tag: "v1" }
           : { type: "file" },
+      agreed: { css: false, panel: false, sound: false, atMs: 1 },
+      autoUpdate: json.autoUpdate === true,
     })),
     bundled: Object.keys(plugin.bundled).map((id) => ({ id, problem: null })),
   }),
@@ -69,6 +73,12 @@ vi.mock("./bindings", () => ({
   skinStage: (args: unknown) => app.stage(args),
   skinStageFolder: (args: unknown) => app.stageFolder(args),
   skinCommit: (args: unknown) => plugin.commit(args),
+  skinUpdate: (args: unknown) => plugin.update(args),
+  skinSettle: async () => ({}),
+  skinAutoUpdate: async ({ id, on }: { id: string; on: boolean }) => {
+    plugin.skins[id].autoUpdate = on;
+    return { id, name: plugin.skins[id].name, autoUpdate: on };
+  },
   skinDiscard: (args: unknown) => plugin.discard(args),
   skinTrialSet: async ({ id }: { id: string | null }) => {
     plugin.trial = id;
@@ -84,6 +94,9 @@ vi.mock("../profile/profile", async (importOriginal) => ({
 vi.mock("../profile/authoring", () => ({ reloadProfile: app.reload }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: app.open }));
 vi.mock("./github", () => ({ stageGithubSkin: app.github }));
+vi.mock("../game-updates/bindings", () => ({
+  dlGithubLatestRelease: app.release,
+}));
 
 const { applyActiveSkin, getActiveSkin, ACTIVE_SKIN_KEY } = await import(
   "./activeSkin"
@@ -148,6 +161,7 @@ beforeEach(() => {
   plugin.bundled = {};
   app.source = "default";
   app.distribution = {};
+  app.release.mockResolvedValue({ tag: "v1", name: "", body: "", assets: [] });
 });
 
 afterEach(() => {
@@ -418,6 +432,75 @@ describe("adding a skin from GitHub", () => {
     await boot();
     click("Remove Core Prime");
     expect(screen.getByText(/from its GitHub repo again/)).toBeTruthy();
+  });
+});
+
+describe("updating a skin from GitHub", () => {
+  beforeEach(() => {
+    plugin.skins["skin-a"].fromGithub = true;
+    app.release.mockResolvedValue({
+      tag: "v2",
+      name: "",
+      body: "",
+      assets: [],
+    });
+  });
+
+  it("offers a newer release, marking a panel the player has not agreed to", async () => {
+    app.github.mockResolvedValue({
+      staged: {
+        token: "t2",
+        json: JSON.stringify({
+          version: 1,
+          name: "Core Prime",
+          welcome: { panel: "panels/title.html" },
+        }),
+        files: ["skin.json", "panels/title.html"],
+        texts: {},
+        skipped: 0,
+      },
+      source: { type: "github", repo: "a/b", tag: "v2" },
+      checked: true,
+    });
+    plugin.update.mockResolvedValue({ id: "skin-b", name: "Core Prime" });
+    await boot();
+    await waitFor(() =>
+      expect(row("Core Prime")?.textContent).toContain("Version v2 is out."),
+    );
+
+    click("Update Core Prime");
+    await screen.findByText("Update skin");
+    expect(screen.getByText("Runs scripts in panels").textContent).toContain(
+      "New",
+    );
+    click("Update");
+    await waitFor(() =>
+      expect(plugin.update).toHaveBeenCalledWith({
+        token: "t2",
+        id: "skin-a",
+        agreed: { css: false, panel: true, sound: true },
+        source: { type: "github", repo: "a/b", tag: "v2" },
+        trial: false,
+      }),
+    );
+    expect(plugin.commit).not.toHaveBeenCalled();
+  });
+
+  it("has an auto-update switch, off until turned on", async () => {
+    await boot();
+    const autoUpdate = screen.getByRole("switch", {
+      name: "Auto-update Core Prime",
+    });
+    expect(autoUpdate.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(autoUpdate);
+    await waitFor(() => expect(plugin.skins["skin-a"].autoUpdate).toBe(true));
+  });
+
+  it("offers nothing for a skin from a zip", async () => {
+    plugin.skins["skin-a"].fromGithub = false;
+    await boot();
+    expect(app.release).not.toHaveBeenCalled();
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 });
 

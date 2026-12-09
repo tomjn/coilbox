@@ -45,6 +45,7 @@ import {
   applySkinStylesheet,
 } from "./skins/activeSkin";
 import { SkinTrialBar } from "./skins/SkinTrialBar";
+import { checkSkinsAtStart } from "./skins/update";
 import "./index.css";
 
 const root = document.getElementById("root");
@@ -90,6 +91,9 @@ const profile = await applyActiveSkin(
   settingsStorage.get(ACTIVE_SKIN_KEY),
 );
 if (import.meta.env.DEV) performance.mark("coilbox:boot:skin");
+// Look for newer releases of skins from GitHub, and apply those set to
+// auto-update (issue #5803). Nothing waits for it.
+void checkSkinsAtStart();
 // A skin with panels gets the page's frame policy now, before anything is drawn
 // (issue #5798).
 applyPanelFramePolicy();
