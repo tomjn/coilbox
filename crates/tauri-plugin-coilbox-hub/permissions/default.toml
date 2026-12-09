@@ -11,6 +11,7 @@ permissions = [
   "allow-hub-can-seed-replays",
   "allow-hub-publish",
   "allow-hub-publish-widget",
+  "allow-hub-publish-skin",
   "allow-hub-claim-player-page",
   "allow-hub-assets-have",
   "allow-hub-upload-assets",

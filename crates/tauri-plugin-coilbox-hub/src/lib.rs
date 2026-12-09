@@ -34,6 +34,7 @@ pub mod games;
 pub mod have;
 pub mod maps;
 pub mod publish;
+pub mod skins;
 #[cfg(test)]
 mod testing;
 pub mod upload;
@@ -238,6 +239,20 @@ async fn hub_publish(
 #[tauri::command]
 async fn hub_publish_widget(hub_url: String, listing: widgets::Listing) -> CliResult {
     match widgets::add(&hub_url, &listing).await {
+        Ok(answer) => CliResult::ok(json!({
+            "status": answer.status,
+            "body": answer.body.unwrap_or(Value::Null),
+        })),
+        Err(said) => CliResult::err(said),
+    }
+}
+
+/// `hub_publish_skin`: add a listing for the skin in a GitHub repo, as whoever
+/// is signed in (issue #5805). Answers the hub's `status` and `body`, as
+/// `hub_publish` does.
+#[tauri::command]
+async fn hub_publish_skin(hub_url: String, repo: String) -> CliResult {
+    match skins::add(&hub_url, &skins::Listing { repo }).await {
         Ok(answer) => CliResult::ok(json!({
             "status": answer.status,
             "body": answer.body.unwrap_or(Value::Null),
@@ -739,6 +754,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             hub_can_seed_replays,
             hub_publish,
             hub_publish_widget,
+            hub_publish_skin,
             hub_claim_player_page,
             hub_assets_have,
             hub_upload_assets,

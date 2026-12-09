@@ -11,6 +11,7 @@ const COMMANDS: &[&str] = &[
     "hub_can_seed_replays",
     "hub_publish",
     "hub_publish_widget",
+    "hub_publish_skin",
     "hub_claim_player_page",
     "hub_assets_have",
     "hub_upload_assets",
