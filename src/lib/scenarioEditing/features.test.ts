@@ -16,6 +16,7 @@ import {
   movePlacement,
   removePlacement,
   renameFeature,
+  setFeatureHeading,
   turnPlacement,
 } from "./editing";
 
@@ -64,10 +65,21 @@ describe("a placed feature", () => {
     expect(moved.features?.[0].pos).toEqual({ x: 103, z: 196 });
   });
 
-  it("takes no quarter turn", () => {
-    const doc = withRock();
-    expect(canTurn(key)).toBe(false);
-    expect(turnPlacement(doc, key, 1)).toBe(doc);
+  // Issue #5844: a feature turns to any angle, and a quarter turn is one.
+  it("takes a quarter turn as a heading", () => {
+    expect(canTurn(key)).toBe(true);
+    const once = turnPlacement(withRock(), key, 1);
+    expect(once.features?.[0].heading).toBeCloseTo(Math.PI / 2);
+    const back = turnPlacement(once, key, -2);
+    expect(back.features?.[0].heading).toBeCloseTo((3 * Math.PI) / 2);
+    expect(back.features?.[0].pos).toEqual({ x: 100, z: 201 });
+  });
+
+  it("is turned to a heading inside one turn", () => {
+    const doc = setFeatureHeading(withRock(), "rock", -Math.PI / 4);
+    expect(doc.features?.[0].heading).toBeCloseTo((7 * Math.PI) / 4);
+    expect(setFeatureHeading(doc, "rock", -Math.PI / 4)).toBe(doc);
+    expect(setFeatureHeading(doc, "nobody", 1)).toBe(doc);
   });
 
   it("is taken off the document with its last feature", () => {

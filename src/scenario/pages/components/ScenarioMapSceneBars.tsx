@@ -21,6 +21,7 @@ import {
   editActor,
   renameFeature,
   setActorState,
+  setFeatureHeading,
 } from "@/lib/scenarioEditing/editing";
 import {
   absentIn,
@@ -46,6 +47,7 @@ import { BaseControls } from "./BaseControls";
 import type { ScenarioEdit } from "./edits";
 import { FacingSelect } from "./FacingSelect";
 import { groupLabel } from "./groups";
+import { HeadingField } from "./HeadingField";
 import {
   ClickMapBar,
   FeatureNameField,
@@ -210,6 +212,15 @@ export function PlacementSelectionBar({
           type={pickedFeature.featureDef}
           onRename={(name) =>
             onChange((doc) => renameFeature(doc, pickedFeature.id, name))
+          }
+        />
+      )}
+      {pickedFeature && (
+        <HeadingField
+          key={`heading:${pickedFeature.id}`}
+          heading={pickedFeature.heading}
+          onChange={(heading) =>
+            onChange((doc) => setFeatureHeading(doc, pickedFeature.id, heading))
           }
         />
       )}

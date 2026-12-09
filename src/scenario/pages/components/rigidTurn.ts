@@ -66,7 +66,14 @@
 
 import { plural, t } from "@lingui/core/macro";
 import type { FootprintMark } from "@/blueprint/footprint";
-import { turnedAbout } from "@/lib/scenarioEditing/editing";
+import { turnedAbout, turnFeature } from "@/lib/scenarioEditing/editing";
+import { quarterSteps, turnedBy } from "@/lib/scenarioEditing/heading";
+import {
+  dragKeys,
+  type Placement,
+  parsePlacementKey,
+} from "@/placement/placements";
+import type { TurnTarget, TurnWay } from "@/placement/turnHandle";
 import type { Point, Scenario } from "../../model";
 import {
   type LayoutEditFor,
@@ -79,8 +86,9 @@ import {
   type MapSelection,
   manyBuildTrouble,
   movedKeys,
+  primaryKey,
 } from "./selection";
-import { parseZoneKey, turnZone } from "./zones";
+import { moveZone, parseZoneKey, turnZone, zoneCenter, zoneKey } from "./zones";
 
 /** How far apart two points are, squared, which is all a comparison needs and
  *  keeps the sums exact on the whole elmos a document stores. */
@@ -160,6 +168,109 @@ export function turnSelectionAround(
 }
 
 /**
+ * The document with everything selected swung `angle` radians about the
+ * selection's own pivot, as one edit (issue #5844). What the turn handle on the
+ * map does.
+ *
+ * A placed feature turns to any angle, so it swings round and turns by exactly
+ * `angle`. Everything else that has a facing has only four, so it swings round
+ * by `angle` and turns to the quarter nearest it. A zone's box swaps its sides
+ * on the same nearest quarter and its middle swings round. A group and a point
+ * on a path are carried round without turning, as {@link turnSelectionAround}
+ * carries them.
+ *
+ * Positions land on whole elmos, which is all a document stores. Turning by an
+ * angle that is not a quarter turn is not exact, so unlike the quarter turn this
+ * is measured from the document as it was when the drag began, once.
+ */
+export function turnSelectionBy(
+  scenario: Scenario,
+  selection: MapSelection,
+  angle: number,
+  layoutEdit: LayoutEditFor,
+): Scenario {
+  const pivot = turnPivot(scenario, selection);
+  if (!pivot || angle === 0) return scenario;
+  const steps = quarterSteps(angle);
+  const landing = (from: Point): Point => {
+    const to = turnedBy(from, pivot, angle);
+    return { x: Math.round(to.x), z: Math.round(to.z) };
+  };
+  return movedKeys(selection).reduce((doc, key) => {
+    const zone = parseZoneKey(key);
+    if (zone) {
+      const found = doc.zones.find((one) => one.id === zone.id);
+      if (!found) return doc;
+      // About its own middle put on a whole elmo, so the corners a quarter
+      // turn swaps stay on whole elmos too.
+      const centre = zoneCenter(found);
+      const middle = { x: Math.round(centre.x), z: Math.round(centre.z) };
+      const turned = turnZone(doc, key, middle, steps);
+      const to = landing(middle);
+      return moveZone(turned, zoneKey(zone.id), {
+        x: to.x - middle.x,
+        z: to.z - middle.z,
+      });
+    }
+    const was = positionOn(doc, key);
+    if (!was) return doc;
+    const to = landing(was);
+    const moved = moveOnMap(
+      doc,
+      key,
+      { x: to.x - was.x, z: to.z - was.z },
+      undefined,
+      layoutEdit,
+    );
+    const ref = parsePlacementKey(key);
+    if (ref?.kind === "feature") return turnFeature(moved, ref.id, angle);
+    return turnOnMap(moved, key, steps, layoutEdit);
+  }, scenario);
+}
+
+/**
+ * What the turn handle goes round, or null when it is not shown (issue #5844).
+ *
+ * Shown while a placed feature is selected, alone or with other things, because
+ * a feature is what turns to any angle. The knob points the way the selected
+ * feature faces, the newest one selected when there are several. Every drawn
+ * object the selection carries turns as {@link turnSelectionBy} will turn it,
+ * so what the drag shows is what it writes.
+ */
+export function turnHandleTarget(
+  scenario: Scenario,
+  selection: MapSelection,
+  placements: readonly Placement[],
+): TurnTarget | null {
+  const features = selection.filter(
+    (key) => parsePlacementKey(key)?.kind === "feature",
+  );
+  if (features.length === 0) return null;
+  const pivot = turnPivot(scenario, selection);
+  if (!pivot) return null;
+  const primary = primaryKey(selection);
+  const lead = features.includes(primary ?? "")
+    ? primary
+    : features[features.length - 1];
+  const leadId = lead ? parsePlacementKey(lead)?.id : undefined;
+  const feature = scenario.features?.find((one) => one.id === leadId);
+  if (!feature) return null;
+  const drawn = [...placements];
+  const members = movedKeys(selection).flatMap((key) =>
+    dragKeys(drawn, key).map((member) => ({ key: member, way: wayOf(member) })),
+  );
+  return { pivot, heading: feature.heading, members };
+}
+
+/** How a drawn object turns with the selection: a feature to any angle, a
+ *  unit or a building to the nearest quarter, a group's unit not at all. */
+function wayOf(key: string): TurnWay {
+  const kind = parsePlacementKey(key)?.kind;
+  if (kind === "feature") return "free";
+  return kind === "group" ? "none" : "quarter";
+}
+
+/**
  * What a turn of the whole selection did.
  *
  * It says what turned and what only moved, because a rigid turn moves things
@@ -177,7 +288,7 @@ export function turnedAroundWords(
 ): string {
   const count = countSelection(selection);
   if (count.total === 0) return t`Nothing selected.`;
-  const turns = count.actors + count.buildings + count.zones;
+  const turns = count.actors + count.buildings + count.features + count.zones;
   const rest = count.groups + count.points;
   const trouble = manyBuildTrouble(selection, marks);
   const total = count.total;

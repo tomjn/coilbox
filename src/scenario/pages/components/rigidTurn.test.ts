@@ -4,11 +4,22 @@ import {
   type Footprint,
   snapToBuildGrid,
 } from "@/blueprint/footprint";
-import { turnedAbout } from "@/lib/scenarioEditing/editing";
+import { addFeature, turnedAbout } from "@/lib/scenarioEditing/editing";
+import {
+  headingDegrees,
+  headingFromDegrees,
+} from "@/lib/scenarioEditing/heading";
+import { scenarioPlacements } from "@/lib/scenarioEditing/placements";
 import { newScenario } from "../../create";
 import type { Point, Scenario, ScenarioOrder } from "../../model";
 import { positionOn } from "./mapKeyboard";
-import { turnedAroundWords, turnPivot, turnSelectionAround } from "./rigidTurn";
+import {
+  turnedAroundWords,
+  turnHandleTarget,
+  turnPivot,
+  turnSelectionAround,
+  turnSelectionBy,
+} from "./rigidTurn";
 import { turnSelection } from "./selection";
 
 /** How an edit to a base is written in these tests: this base's own layout. */
@@ -456,5 +467,128 @@ describe("what a rigid turn says", () => {
 
   it("says nothing is selected when nothing is", () => {
     expect(turnedAroundWords([], [])).toBe("Nothing selected.");
+  });
+});
+
+// Issue #5844: a placed feature turns to any angle, alone or with the rest of a
+// selection.
+describe("turning a selection with a feature in it", () => {
+  /** The mixed document with a rock east of the actor, facing south. */
+  function withRock(): Scenario {
+    return addFeature(document(), "r1", {
+      featureDef: "rock1",
+      pos: { x: 1100, z: 1200 },
+      heading: 0,
+    });
+  }
+  const degrees = (doc: Scenario) =>
+    headingDegrees(doc.features?.[0].heading ?? 0);
+
+  it("turns the feature with a rigid quarter turn and counts it as turned", () => {
+    const after = turnSelectionAround(
+      withRock(),
+      ["actor:a1", "feature:r1"],
+      1,
+      own,
+    );
+    expect(degrees(after)).toBe(90);
+    expect(turnedAroundWords(["actor:a1", "feature:r1"], [])).toBe(
+      "Turned 2 round together.",
+    );
+  });
+
+  it("turns a feature alone in place to any angle", () => {
+    const after = turnSelectionBy(
+      withRock(),
+      ["feature:r1"],
+      headingFromDegrees(30),
+      own,
+    );
+    expect(degrees(after)).toBe(30);
+    expect(after.features?.[0].pos).toEqual({ x: 1100, z: 1200 });
+  });
+
+  it("swings the rest round the pivot and rounds a unit's facing to a quarter", () => {
+    const doc = withRock();
+    // The pivot is the actor, nearest the middle of the two.
+    expect(turnPivot(doc, ["actor:a1", "feature:r1"])).toEqual({
+      x: 1000,
+      z: 1200,
+    });
+    const after = turnSelectionBy(
+      doc,
+      ["actor:a1", "feature:r1"],
+      headingFromDegrees(60),
+      own,
+    );
+    expect(degrees(after)).toBe(60);
+    expect(after.actors[0].facing).toBe(1);
+    expect(after.actors[0].pos).toEqual({ x: 1000, z: 1200 });
+    // 100 elmos east of the pivot, turned 60 degrees: east goes north.
+    expect(after.features?.[0].pos).toEqual({ x: 1050, z: 1113 });
+  });
+
+  it("carries a group round without turning it", () => {
+    const after = turnSelectionBy(
+      withRock(),
+      ["feature:r1", "group:g1#0"],
+      headingFromDegrees(90),
+      own,
+    );
+    expect(after.groups[0].pos).not.toEqual(document().groups[0].pos);
+    expect(degrees(after)).toBe(90);
+  });
+
+  it("keeps a turned zone's corners on whole elmos", () => {
+    const after = turnSelectionBy(
+      withRock(),
+      ["feature:r1", "zone:z1"],
+      headingFromDegrees(45),
+      own,
+    );
+    const zone = after.zones[0];
+    if (zone.shape !== "box") throw new Error("not a box");
+    for (const n of [zone.min.x, zone.min.z, zone.max.x, zone.max.z])
+      expect(Number.isInteger(n)).toBe(true);
+  });
+
+  it("hands the document back for no turn at all", () => {
+    const doc = withRock();
+    expect(turnSelectionBy(doc, ["feature:r1"], 0, own)).toBe(doc);
+  });
+});
+
+describe("the turn handle", () => {
+  const doc = () =>
+    addFeature(document(), "r1", {
+      featureDef: "rock1",
+      pos: { x: 1100, z: 1200 },
+      heading: headingFromDegrees(30),
+    });
+  const placements = (scenario: Scenario) => scenarioPlacements(scenario);
+
+  it("is not shown without a feature selected", () => {
+    const scenario = doc();
+    expect(
+      turnHandleTarget(scenario, ["actor:a1"], placements(scenario)),
+    ).toBeNull();
+  });
+
+  it("points the way the feature faces, and turns each thing the way the document will", () => {
+    const scenario = doc();
+    const target = turnHandleTarget(
+      scenario,
+      ["feature:r1", "actor:a1", "group:g1#0"],
+      placements(scenario),
+    );
+    expect(target?.heading).toBeCloseTo(headingFromDegrees(30));
+    // The feature is nearest the middle of the three.
+    expect(target?.pivot).toEqual({ x: 1100, z: 1200 });
+    expect(target?.members).toEqual([
+      { key: "feature:r1", way: "free" },
+      { key: "actor:a1", way: "quarter" },
+      { key: "group:g1#0", way: "none" },
+      { key: "group:g1#1", way: "none" },
+    ]);
   });
 });

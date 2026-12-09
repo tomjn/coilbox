@@ -23,6 +23,7 @@ import {
   type LayoutEdit,
   removeBuilding,
 } from "@/lib/scenarioEditing/bases";
+import { normaliseHeading, QUARTER_TURN } from "@/lib/scenarioEditing/heading";
 import {
   type PlacementRef,
   parsePlacementKey,
@@ -174,11 +175,12 @@ export function movePlacement(
 
 /** Whether the thing a key names has a facing to turn. A group's units are
  *  spawned facing south together, so a group has none. A feature turns to any
- *  angle rather than a quarter at a time, which is its own control (issue
- *  #5844), so the quarter turn leaves it alone. */
+ *  angle, and a quarter turn is one of those (issue #5844). */
 export function canTurn(key: string): boolean {
   const ref = parsePlacementKey(key);
-  return ref?.kind === "actor" || ref?.kind === "base";
+  return (
+    ref?.kind === "actor" || ref?.kind === "base" || ref?.kind === "feature"
+  );
 }
 
 /** A facing turned `steps` quarter turns clockwise, staying in the engine's
@@ -261,6 +263,10 @@ export function turnPlacement(
       ...building,
       facing: turnFacing(building.facing, steps),
     }));
+  }
+
+  if (ref.kind === "feature") {
+    return turnFeature(scenario, ref.id, steps * QUARTER_TURN);
   }
 
   return scenario;
@@ -461,6 +467,29 @@ export function editFeature(
   if (features.length > 0) return { ...scenario, features };
   const { features: _gone, ...rest } = scenario;
   return rest;
+}
+
+/** The document with a feature turned to a heading in radians (issue #5844). */
+export function setFeatureHeading(
+  scenario: Scenario,
+  id: string,
+  heading: number,
+): Scenario {
+  const to = normaliseHeading(heading);
+  return editFeature(scenario, id, (feature) =>
+    feature.heading === to ? feature : { ...feature, heading: to },
+  );
+}
+
+/** The document with a feature turned `angle` radians from where it faces. */
+export function turnFeature(
+  scenario: Scenario,
+  id: string,
+  angle: number,
+): Scenario {
+  const feature = scenario.features?.find((one) => one.id === id);
+  if (!feature) return scenario;
+  return setFeatureHeading(scenario, id, feature.heading + angle);
 }
 
 /** The document with a feature's name set, or taken off when it is blank. */
