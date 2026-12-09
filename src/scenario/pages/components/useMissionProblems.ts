@@ -55,8 +55,14 @@ export function missionProblemsIn(
   scenario: Scenario,
   map?: MapExtent,
   units?: { name: string }[],
+  features?: { name: string }[],
 ): MissionProblems {
-  const issues = validateMission(scenarioMissionValue(scenario), map, units);
+  const issues = validateMission(
+    scenarioMissionValue(scenario),
+    map,
+    units,
+    features,
+  );
   return {
     blocking: issues.filter(isBlocking),
     warnings: issues.filter((issue) => !isBlocking(issue)),
@@ -89,6 +95,8 @@ export function useMissionProblems(
   map?: MapExtent,
   units?: { name: string }[],
   delay: number = PROBLEM_DEBOUNCE_MS,
+  /** The feature types placed features are checked against (issue #5843). */
+  features?: { name: string }[],
 ): MissionProblems {
   const [problems, setProblems] = useState<MissionProblems>(NONE);
 
@@ -98,7 +106,7 @@ export function useMissionProblems(
       return;
     }
     const id = setTimeout(() => {
-      const found = missionProblemsIn(scenario, map, units);
+      const found = missionProblemsIn(scenario, map, units, features);
       setProblems((prev) =>
         same(prev.blocking, found.blocking) &&
         same(prev.warnings, found.warnings)
@@ -107,7 +115,7 @@ export function useMissionProblems(
       );
     }, delay);
     return () => clearTimeout(id);
-  }, [scenario, map, units, delay]);
+  }, [scenario, map, units, delay, features]);
 
   return problems;
 }

@@ -25,6 +25,7 @@ import {
   MapPin,
   Square,
   Trash2,
+  TreePine,
   User,
   Users,
 } from "lucide-react";
@@ -38,6 +39,7 @@ const ICONS: Record<ContentKind, LucideIcon> = {
   actor: User,
   group: Users,
   base: Factory,
+  feature: TreePine,
   zone: Square,
 };
 

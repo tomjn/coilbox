@@ -2413,6 +2413,10 @@ msgstr "{failureCount, plural, one {# language pack was not used} other {# langu
 msgid "{far, plural, one {# square {way}} other {# squares {way}}}"
 msgstr "{far, plural, one {# square {way}} other {# squares {way}}}"
 
+#: src/scenario/pages/components/selection.ts
+msgid "{featureCount, plural, one {# feature} other {# features}}"
+msgstr "{featureCount, plural, one {# feature} other {# features}}"
+
 #: src/workshop/compatibility.ts
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
 msgstr "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -5965,6 +5969,10 @@ msgstr "{total, plural, one {{failed} of # bot couldn't be added. {names}} other
 msgid "{total, plural, one {# building, and it has room here.} other {# buildings, and they all have room here.}}"
 msgstr "{total, plural, one {# building, and it has room here.} other {# buildings, and they all have room here.}}"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "{total, plural, one {# feature} other {# features}}"
+msgstr "{total, plural, one {# feature} other {# features}}"
+
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "{total, plural, one {# file.} other {# files.}}"
 msgstr "{total, plural, one {# file.} other {# files.}}"
@@ -5997,6 +6005,11 @@ msgstr "{total, plural, one {Moved # thing {step} {way}.} other {Moved # things 
 #: src/hub/assets/blueprintBackfill.ts
 msgid "{total, plural, one {Only {affordableUnits} of this layout's # unit fits in this hour's allowance for {game}.} other {Only {affordableUnits} of this layout's # units fit in this hour's allowance for {game}.}}"
 msgstr "{total, plural, one {Only {affordableUnits} of this layout's # unit fits in this hour's allowance for {game}.} other {Only {affordableUnits} of this layout's # units fit in this hour's allowance for {game}.}}"
+
+#. placeholder {0}: features.length
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "{total} of {0} features"
+msgstr "{total} of {0} features"
 
 #: src/content/pages/GameUnitsPage.tsx
 msgid "{total} of {cellCount} units"
@@ -19776,9 +19789,18 @@ msgstr "Favourite the {name} shape"
 msgid "Favourites"
 msgstr "Favourites"
 
+#: src/scenario/pages/components/mapKeyboard.ts
+#: src/scenario/pages/components/ScenarioMapBars.tsx
+msgid "feature"
+msgstr "feature"
+
 #: src/scenario/validate.ts
 msgid "Feature"
 msgstr "Feature"
+
+#: src/scenario/pages/components/ScenarioMapBars.tsx
+msgid "Feature name"
+msgstr "Feature name"
 
 #: src/content/libraryGames.ts
 msgid "Featured"
@@ -19793,6 +19815,8 @@ msgid "Featured games"
 msgstr "Featured games"
 
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#: src/scenario/pages/components/FeaturePicker.tsx
+#: src/scenario/pages/components/modes.tsx
 msgid "Features"
 msgstr "Features"
 
@@ -28476,6 +28500,14 @@ msgstr "No failed downloads."
 msgid "No favourites yet."
 msgstr "No favourites yet."
 
+#: src/scenario/validate.ts
+msgid "no feature type called \"{def}\" in {game} or on its map"
+msgstr "no feature type called \"{def}\" in {game} or on its map"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "No features match."
+msgstr "No features match."
+
 #: src/workshop/weaponSlots.ts
 msgid "No field coilbox knows names it, so the game's own Lua may use it by name, or nothing does."
 msgstr "No field coilbox knows names it, so the game's own Lua may use it by name, or nothing does."
@@ -28863,6 +28895,10 @@ msgstr "No missions yet"
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "No missions yet. Add one from a saved skirmish preset, or from a scenario."
 msgstr "No missions yet. Add one from a saved skirmish preset, or from a scenario."
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "no model"
+msgstr "no model"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "No model has a second texture. A <0>.3do</0> carries no glow, no shine and no cut-out mask, so there is nothing to put there and coilbox leaves it empty rather than writing a stand-in that would fix all three at one value for every unit."
@@ -32510,6 +32546,14 @@ msgstr "Pick a building and click the map. Clicks add to the base you have selec
 msgid "Pick a collection"
 msgstr "Pick a collection"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Pick a feature"
+msgstr "Pick a feature"
+
+#: src/scenario/pages/components/modes.tsx
+msgid "Pick a feature, then click the map to place one. Escape stops placing."
+msgstr "Pick a feature, then click the map to place one. Escape stops placing."
+
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #: src/sound/MusicSource.tsx
@@ -34311,6 +34355,10 @@ msgstr "Reading events…"
 #: src/workshop/pages/UnitPage.tsx
 msgid "Reading every unit definition in {gameLabel}. This mounts the game's archives and can take a while the first time."
 msgstr "Reading every unit definition in {gameLabel}. This mounts the game's archives and can take a while the first time."
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Reading features"
+msgstr "Reading features"
 
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lego/pages/components/TestDrawer.tsx
@@ -36244,6 +36292,10 @@ msgstr "Roam"
 msgid "Rock"
 msgstr "Rock"
 
+#: src/scenario/pages/components/modes.tsx
+msgid "Rocks, trees and wrecks standing on the map from the start."
+msgstr "Rocks, trees and wrecks standing on the map from the start."
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Role"
 msgstr "Role"
@@ -37230,6 +37282,14 @@ msgstr "Search downloads…"
 #: src/multiplayer/chat/EmojiPicker.tsx
 msgid "Search emoji"
 msgstr "Search emoji"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Search features"
+msgstr "Search features"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Search features…"
+msgstr "Search features…"
 
 #: src/components/ui/command.tsx
 msgid "Search for a command to run..."
@@ -40422,6 +40482,10 @@ msgstr "Stop ignoring"
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring {name}"
 msgstr "Stop ignoring {name}"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Stop placing {value}"
+msgstr "Stop placing {value}"
 
 #: src/content/pages/components/UnitPicker.tsx
 msgid "Stop placing {what}"
@@ -47059,6 +47123,10 @@ msgstr "unit builder modules"
 #: src/hub/api.ts
 msgid "Unit builder modules"
 msgstr "Unit builder modules"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Unit corpses and heaps"
+msgstr "Unit corpses and heaps"
 
 #: src/lego/pages/components/UnitCounts.tsx
 msgid "Unit counts"

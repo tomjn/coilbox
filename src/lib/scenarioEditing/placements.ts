@@ -77,7 +77,7 @@ export function anchorPlacements(
 
 /**
  * Every unit the document places, in document order: actors, then groups, then
- * bases.
+ * bases, then features.
  *
  * A group's `units` counts are expanded one unit per model, because the whole
  * point of drawing a scenario is seeing how much is on the map. Groups have no
@@ -94,7 +94,8 @@ export function anchorPlacements(
  * the game's units are still being read.
  */
 export function scenarioPlacements(
-  scenario: Pick<Scenario, "actors" | "groups" | "bases" | "blueprints">,
+  scenario: Pick<Scenario, "actors" | "groups" | "bases" | "blueprints"> &
+    Partial<Pick<Scenario, "features">>,
   snap?: SnapBuilding,
 ): Placement[] {
   const out: Placement[] = [];
@@ -149,6 +150,22 @@ export function scenarioPlacements(
         pos: snap ? snap(at, building.def, building.facing) : at,
         facing: building.facing,
       });
+    });
+  }
+
+  // Features last (issue #5843). Nobody owns one, and it stands where it was
+  // put: the engine does not put a feature through the build grid.
+  for (const feature of scenario.features ?? []) {
+    out.push({
+      key: placementKey("feature", feature.id),
+      kind: "feature",
+      id: feature.id,
+      index: 0,
+      def: feature.featureDef,
+      team: "",
+      pos: feature.pos,
+      facing: 0,
+      heading: feature.heading,
     });
   }
 

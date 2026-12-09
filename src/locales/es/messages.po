@@ -2922,6 +2922,10 @@ msgstr ""
 msgid "{far, plural, one {# square {way}} other {# squares {way}}}"
 msgstr "{far, plural, one {# casilla {way}} other {# casillas {way}}}"
 
+#: src/scenario/pages/components/selection.ts
+msgid "{featureCount, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -7311,6 +7315,10 @@ msgstr "{total, plural, one {No se pudo añadir {failed} de # bot. {names}} othe
 msgid "{total, plural, one {# building, and it has room here.} other {# buildings, and they all have room here.}}"
 msgstr "{total, plural, one {# edificio, y tiene sitio aquí.} other {# edificios, y todos tienen sitio aquí.}}"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "{total, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{total, plural, one {# file.} other {# files.}}"
@@ -7351,6 +7359,11 @@ msgstr "{total, plural, one {Se movió # elemento {step} {way}.} other {Se movie
 #, fuzzy
 msgid "{total, plural, one {Only {affordableUnits} of this layout's # unit fits in this hour's allowance for {game}.} other {Only {affordableUnits} of this layout's # units fit in this hour's allowance for {game}.}}"
 msgstr "{total, plural, one {Solo {affordableUnits} de la # unidad de esta distribución cabe en el cupo de esta hora para {game}.} other {Solo {affordableUnits} de las # unidades de esta distribución caben en el cupo de esta hora para {game}.}}"
+
+#. placeholder {0}: features.length
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "{total} of {0} features"
+msgstr ""
 
 #: src/content/pages/GameUnitsPage.tsx
 #, fuzzy
@@ -24081,8 +24094,17 @@ msgstr "Marcar la forma {name} como favorita"
 msgid "Favourites"
 msgstr "Favoritos"
 
+#: src/scenario/pages/components/mapKeyboard.ts
+#: src/scenario/pages/components/ScenarioMapBars.tsx
+msgid "feature"
+msgstr ""
+
 #: src/scenario/validate.ts
 msgid "Feature"
+msgstr ""
+
+#: src/scenario/pages/components/ScenarioMapBars.tsx
+msgid "Feature name"
 msgstr ""
 
 #: src/content/libraryGames.ts
@@ -24100,6 +24122,8 @@ msgid "Featured games"
 msgstr "Juegos destacados"
 
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#: src/scenario/pages/components/FeaturePicker.tsx
+#: src/scenario/pages/components/modes.tsx
 msgid "Features"
 msgstr ""
 
@@ -34688,6 +34712,14 @@ msgstr "No hay descargas fallidas."
 msgid "No favourites yet."
 msgstr "Todavía no hay favoritos."
 
+#: src/scenario/validate.ts
+msgid "no feature type called \"{def}\" in {game} or on its map"
+msgstr ""
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "No features match."
+msgstr ""
+
 #: src/workshop/weaponSlots.ts
 #, fuzzy
 msgid "No field coilbox knows names it, so the game's own Lua may use it by name, or nothing does."
@@ -35163,6 +35195,10 @@ msgstr "Todavía no hay misiones"
 #, fuzzy
 msgid "No missions yet. Add one from a saved skirmish preset, or from a scenario."
 msgstr "Todavía no hay misiones. Añade una desde una plantilla de escaramuza guardada o desde un escenario."
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "no model"
+msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -39636,6 +39672,14 @@ msgstr "Elige un edificio y haz clic en el mapa. Los clics se añaden a la base 
 msgid "Pick a collection"
 msgstr "Elige una colección"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Pick a feature"
+msgstr ""
+
+#: src/scenario/pages/components/modes.tsx
+msgid "Pick a feature, then click the map to place one. Escape stops placing."
+msgstr ""
+
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #: src/sound/MusicSource.tsx
@@ -41834,6 +41878,10 @@ msgstr "Leyendo eventos…"
 #, fuzzy
 msgid "Reading every unit definition in {gameLabel}. This mounts the game's archives and can take a while the first time."
 msgstr "Leyendo todas las definiciones de unidades de {gameLabel}. Esto monta los archivos comprimidos del juego y la primera vez puede tardar un poco."
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Reading features"
+msgstr ""
 
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lego/pages/components/TestDrawer.tsx
@@ -44182,6 +44230,10 @@ msgstr "Deambular"
 msgid "Rock"
 msgstr "Balanceo"
 
+#: src/scenario/pages/components/modes.tsx
+msgid "Rocks, trees and wrecks standing on the map from the start."
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Role"
@@ -45384,6 +45436,14 @@ msgstr "Buscar descargas…"
 #, fuzzy
 msgid "Search emoji"
 msgstr "Buscar emoji"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Search features"
+msgstr ""
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Search features…"
+msgstr ""
 
 #: src/components/ui/command.tsx
 #, fuzzy
@@ -49261,6 +49321,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop ignoring {name}"
 msgstr "Dejar de ignorar a {name}"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Stop placing {value}"
+msgstr ""
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -57374,6 +57438,10 @@ msgstr "módulos del constructor de unidades"
 #, fuzzy
 msgid "Unit builder modules"
 msgstr "Módulos del constructor de unidades"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Unit corpses and heaps"
+msgstr ""
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy

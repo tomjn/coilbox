@@ -61,6 +61,9 @@ export interface PlacementUserData {
 interface Standing {
   object: THREE.Object3D;
   def: string;
+  /** A feature with no model is not a unit the game lacks, so it is left out
+   *  of what a pass reports missing (issue #5843). */
+  kind: Placement["kind"];
   /**
    * The colour it is painted in, rather than the team it belongs to.
    *
@@ -88,8 +91,10 @@ export interface UnitsLayerDeps {
   field: HeightField;
   minHeight: number;
   maxHeight: number;
-  /** The unitdef's `objectname`, or undefined when the game has no such unit. */
-  objectName: (def: string) => string | undefined;
+  /** The unitdef's `objectname`, or undefined when the game has no such unit.
+   *  For a placed feature, `def` is its feature type and the answer is that
+   *  type's `object` (issue #5843). */
+  objectName: (def: string, kind: Placement["kind"]) => string | undefined;
   /** Read models by `objectname`, in one ask for the lot, because each ask
    *  mounts the game's archive. A name the game has no model for maps to
    *  null. Rejects when unitsync cannot be reached. */
@@ -138,6 +143,13 @@ export interface UnitsLayer {
   onDrawn: (listener: () => void) => () => void;
   dispose: () => void;
 }
+
+/** The colour of the ring a placed feature stands in, which is what tells an
+ *  author's own features from the map's (issue #5843). */
+const FEATURE_RING = 0xf5b041;
+
+/** How far the ring reaches past a feature's model, in elmos. */
+const FEATURE_RING_MARGIN = 6;
 
 /** A team colour as three sees it. The launcher's floats are sRGB values, the
  *  same ones it writes into the start script, so they are read as such. */
@@ -287,7 +299,7 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
   /** Where a unit stands and which way it points, for recognising one that has
    *  not moved. */
   const standingAt = (placement: Placement) =>
-    `${placement.pos.x},${placement.pos.z}|${placement.facing}`;
+    `${placement.pos.x},${placement.pos.z}|${placement.facing}|${placement.heading ?? ""}`;
 
   /** What colour a placement's team paints its units, which is what decides
    *  whether two of them can share a model. */
@@ -310,7 +322,8 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
   const drawnMissing = (): string[] => {
     const out = new Set<string>();
     for (const standing of shown.values()) {
-      if (!standing.drawable) out.add(standing.def);
+      if (!standing.drawable && standing.kind !== "feature")
+        out.add(standing.def);
     }
     return [...out];
   };
@@ -324,12 +337,43 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
     return marker;
   };
 
+  /** The flat ring every placed feature stands in, made on first use and
+   *  shared by all of them. */
+  let ring: { geometry: THREE.RingGeometry; material: THREE.Material } | null =
+    null;
+  const ringFor = (built: BuiltModel): THREE.Mesh => {
+    if (!ring) {
+      const geometry = new THREE.RingGeometry(0.82, 1, 48);
+      geometry.rotateX(-Math.PI / 2);
+      ring = {
+        geometry,
+        // Through the ground, as the marker box is, so a ring on a slope is
+        // still a whole ring.
+        material: new THREE.MeshBasicMaterial({
+          color: FEATURE_RING,
+          transparent: true,
+          opacity: 0.85,
+          depthTest: false,
+          side: THREE.DoubleSide,
+        }),
+      };
+    }
+    const size = built.box.getSize(new THREE.Vector3());
+    const radius = Math.max(size.x, size.z) / 2 + FEATURE_RING_MARGIN;
+    const mesh = new THREE.Mesh(ring.geometry, ring.material);
+    mesh.scale.setScalar(radius);
+    mesh.position.y = 1;
+    mesh.renderOrder = 1;
+    return mesh;
+  };
+
   const prototypeFor = async (
     def: string,
+    kind: Placement["kind"],
     colour: THREE.Color,
     models: ReadonlyMap<string, UnitModelResult | null>,
   ): Promise<{ built: BuiltModel; drawable: boolean }> => {
-    const object = deps.objectName(def);
+    const object = deps.objectName(def, kind);
     if (!object) return { built: markerFor(colour), drawable: false };
     const key = `${object}|${colour.getHexString()}`;
     const cached = prototypes.get(key);
@@ -371,7 +415,7 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
       deps.maxHeight,
     );
     object.position.set(scene.x, height * handle.scale, scene.z);
-    object.rotation.y = facingToYaw(placement.facing);
+    object.rotation.y = placement.heading ?? facingToYaw(placement.facing);
     // Models are in elmos, one unit each, so the whole instance takes the
     // scene's elmo scale.
     object.scale.setScalar(handle.scale);
@@ -465,7 +509,7 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
     // fills in whole formations at a time rather than one unit per frame.
     const batches = new Map<string, Placement[]>();
     for (const placement of fresh) {
-      const key = `${placement.def}|${placement.team}`;
+      const key = `${placement.kind}|${placement.def}|${placement.team}`;
       const batch = batches.get(key);
       if (batch) batch.push(placement);
       else batches.set(key, [placement]);
@@ -476,7 +520,7 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
     // more, so eleven unit types were eleven mounts one after another.
     const wanted = new Set<string>();
     for (const batch of batches.values()) {
-      const object = deps.objectName(batch[0].def);
+      const object = deps.objectName(batch[0].def, batch[0].kind);
       if (!object || modelless.has(object)) continue;
       const colour = colorOf(deps.teamColor(batch[0].team));
       if (prototypes.has(`${object}|${colour.getHexString()}`)) continue;
@@ -501,12 +545,14 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
         const colour = colorOf(deps.teamColor(batch[0].team));
         const { built, drawable } = await prototypeFor(
           batch[0].def,
+          batch[0].kind,
           colour,
           models,
         );
         if (disposed || mine !== generation) return;
         for (const placement of batch) {
           const instance = built.object.clone();
+          if (placement.kind === "feature") instance.add(ringFor(built));
           place(instance, placement);
           arriving.push({ object: instance, born: performance.now() });
           sizeAt(instance, ARRIVE_FROM);
@@ -514,6 +560,7 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
           shown.set(placement.key, {
             object: instance,
             def: placement.def,
+            kind: placement.kind,
             colour: colours.get(placement.key) ?? "",
             at: standingAt(placement),
             drawable,
@@ -576,6 +623,11 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
       root.removeFromParent();
       for (const built of prototypes.values()) built.dispose();
       prototypes.clear();
+      if (ring) {
+        ring.geometry.dispose();
+        ring.material.dispose();
+        ring = null;
+      }
     },
   };
 }
