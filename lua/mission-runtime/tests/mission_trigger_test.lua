@@ -320,6 +320,34 @@ check("the deadline fails the objective and hands the win to everyone else",
 	outcome() == "failed/1", outcome())
 
 --------------------------------------------------------------------------------
+-- Salvage: a placed feature reclaimed completes the objective, and destroyed
+-- fails it (issue #5846).
+--------------------------------------------------------------------------------
+
+local function salvage(how)
+	local game = load({ coilbox_mission = "demo" }, missionFiles(fixture("salvage")), {
+		startPositions = { [0] = { x = 500, z = 500 }, [1] = { x = 100, z = 100 } },
+		featureDefs = { armcom_dead = true },
+	})
+	game.env:Initialize()
+	game.env:GameStart()
+	local mission = game.GG.CoilboxMission
+	for frame = 1, 30 do
+		game.env:GameFrame(frame)
+	end
+	local standing = tostring(mission.objectives.get("salvage")) .. "/" .. tostring(mission.vars.get("wreck_gone"))
+	game.removeFeature(mission.features.shipwreck, how)
+	game.env:GameFrame(31)
+	return standing, tostring(mission.objectives.get("salvage")) .. "/" .. tostring(mission.vars.get("wreck_gone"))
+end
+
+local standing, reclaimed = salvage("reclaimed")
+check("the crashed ship standing leaves the objective open", standing == "active/0", standing)
+check("reclaiming it completes the objective and marks it gone", reclaimed == "complete/1", reclaimed)
+local _, destroyed = salvage("destroyed")
+check("destroying it fails the objective and marks it gone", destroyed == "failed/1", destroyed)
+
+--------------------------------------------------------------------------------
 -- Triggers are synced only.
 --------------------------------------------------------------------------------
 

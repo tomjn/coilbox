@@ -2,7 +2,9 @@
 --
 -- These are the conditions the engine can answer without zones or vars: an
 -- actor's death and its health, who has hit an actor or a group, what a team has
--- built, what it owns, and who took an actor off it. They are registered onto
+-- built, what it owns, and who took an actor off it. And the placed features,
+-- which are the same question asked of a rock or a wreck: has it gone, and was
+-- it reclaimed or destroyed (issue #5846). They are registered onto
 -- the trigger engine the same way every other module registers its own, and the
 -- gadget feeds the hooks this returns from its unit callins.
 --
@@ -41,6 +43,9 @@ function M.register(engine, state)
 	local built = {}
 	-- Actor id -> the engine team that last took it.
 	local captured = {}
+	-- Placed feature id -> how it went: "reclaimed", "destroyed" or
+	-- "resurrected".
+	local featureGone = {}
 
 	-- Who has hit each actor and each group a unit_attacked condition names, as
 	-- id -> attacking engine team -> attacking def name -> the stamp of the last
@@ -69,6 +74,32 @@ function M.register(engine, state)
 		events = { "unit_destroyed" },
 		test = function(params)
 			return unitOf(params) == nil
+		end,
+	})
+
+	-- A placed feature is gone once it is not on the map, as an actor is dead,
+	-- so one the difficulty left out or the game had no type for is gone from the
+	-- start. A resurrected wreck is gone, and neither reclaimed nor destroyed.
+	engine:addCondition("feature_gone", {
+		events = { "feature_gone" },
+		test = function(params)
+			return (state.features or {})[params.feature] == nil
+		end,
+	})
+
+	engine:addCondition("feature_reclaimed", {
+		events = { "feature_gone" },
+		test = function(params)
+			return featureGone[params.feature] == "reclaimed"
+		end,
+	})
+
+	-- Destroyed by anything but a reclaim: a weapon, a crush, or a gadget's
+	-- Spring.DestroyFeature.
+	engine:addCondition("feature_destroyed", {
+		events = { "feature_gone" },
+		test = function(params)
+			return featureGone[params.feature] == "destroyed"
 		end,
 	})
 
@@ -306,6 +337,12 @@ function M.register(engine, state)
 	-- capture. Missions that do both to the same actor are the price.
 	function hooks.captured(actorId, newTeam)
 		captured[actorId] = newTeam
+	end
+
+	--- A placed feature went, and how: "reclaimed", "destroyed" or
+	-- "resurrected".
+	function hooks.featureGone(featureId, how)
+		featureGone[featureId] = how
 	end
 
 	return hooks

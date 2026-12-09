@@ -27128,6 +27128,18 @@ msgid "Holds for the rest of the mission once it has held. Press to ask about no
 msgstr ""
 
 #: src/scenario/triggerTypes.ts
+msgid "Holds once a placed feature has been destroyed by anything other than a reclaim."
+msgstr ""
+
+#: src/scenario/triggerTypes.ts
+msgid "Holds once a placed feature has been reclaimed."
+msgstr ""
+
+#: src/scenario/triggerTypes.ts
+msgid "Holds once a placed feature has gone from the map, whether reclaimed, destroyed or raised as a unit."
+msgstr ""
+
+#: src/scenario/triggerTypes.ts
 #, fuzzy
 msgid "Holds once a player has clicked away a dialogue line that was set to wait for them."
 msgstr "Se cumple cuando un jugador ha cerrado una línea de diálogo configurada para esperarle."
@@ -33762,6 +33774,10 @@ msgstr "Necesita un nombre"
 msgid "Needs a piece set as {missingRoles}."
 msgstr "Necesita una parte asignada como {missingRoles}."
 
+#: src/scenario/pages/components/triggers.ts
+msgid "Needs a placed feature"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
 msgid "Needs a recording of the match."
@@ -40012,6 +40028,11 @@ msgstr "Coloca {name} en un conector. Alt lo añade a la parte seleccionada"
 #, fuzzy
 msgid "Placed at {spot}."
 msgstr "Colocado en {spot}."
+
+#: src/scenario/triggerTypes.ts
+#: src/scenario/validate.ts
+msgid "placed feature"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy

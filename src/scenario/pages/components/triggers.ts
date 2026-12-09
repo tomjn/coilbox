@@ -535,6 +535,7 @@ const NEEDS: Record<string, MessageDescriptor> = {
   actorId: msg`Needs an actor or a base`,
   groupId: msg`Needs a group`,
   baseId: msg`Needs a base that appears from a trigger`,
+  featureId: msg`Needs a placed feature`,
   triggerId: msg`Needs a trigger`,
   objectiveId: msg`Needs an objective`,
   dialogueId: msg`Needs a dialogue line`,
@@ -621,6 +622,18 @@ export function registryOptions(
             ]
           : [],
       );
+    }
+    // By the name the contents list gives it, its type until it has one.
+    case "featureId": {
+      const features = scenario.features ?? [];
+      const labels = uniqueLabels(
+        features.map((f) => f.name?.trim() || f.featureDef),
+      );
+      return features.map((feature, i) => ({
+        value: feature.id,
+        label: labels[i],
+        description: feature.featureDef,
+      }));
     }
     // By name, with the id underneath as the value, the way a zone is picked.
     // Two triggers may share a name, so the labels are made to differ first,

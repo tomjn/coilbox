@@ -23,7 +23,7 @@ import { msg, t } from "@lingui/core/macro";
 /**
  * What a trigger parameter holds. The id kinds are string cross-references:
  * `zoneId` → `Scenario.zones`, `actorId` → `actors`, `groupId` → `groups`,
- * `baseId` → `bases`,
+ * `baseId` → `bases`, `featureId` → `features`,
  * `triggerId` → `triggers`, `objectiveId` → `objectives`, `dialogueId` →
  * `dialogue`, `teamId` → a `setup.participants` id (and `Scenario.teams` key),
  * `varName` → a `Scenario.vars` key.
@@ -48,6 +48,7 @@ export const PARAM_KINDS = [
   "actorId",
   "groupId",
   "baseId",
+  "featureId",
   "triggerId",
   "objectiveId",
   "dialogueId",
@@ -221,6 +222,34 @@ export const CONDITION_TYPES: Record<string, TypeSpec> = {
   },
   unit_dead: {
     actor: { kind: "actorId" },
+  },
+  /**
+   * A placed feature reclaimed, destroyed any other way, or gone for any
+   * reason, a resurrection and a feature never placed included (issue #5846).
+   */
+  feature_reclaimed: {
+    feature: {
+      kind: "featureId",
+      get label() {
+        return t`placed feature`;
+      },
+    },
+  },
+  feature_destroyed: {
+    feature: {
+      kind: "featureId",
+      get label() {
+        return t`placed feature`;
+      },
+    },
+  },
+  feature_gone: {
+    feature: {
+      kind: "featureId",
+      get label() {
+        return t`placed feature`;
+      },
+    },
   },
   /**
    * Holds once every unit in a group has died. False until the group has been on
@@ -635,6 +664,9 @@ const TYPE_DESCRIPTION_MESSAGES: Record<string, MessageDescriptor> = {
   unit_health_below: msg`Trips once an actor's health drops below the fraction you set.`,
   unit_attacked: msg`Holds once an actor, or a unit of a group, has taken damage from another unit since this trigger was armed.`,
   unit_built: msg`Holds once a team has finished building enough of a unit type.`,
+  feature_reclaimed: msg`Holds once a placed feature has been reclaimed.`,
+  feature_destroyed: msg`Holds once a placed feature has been destroyed by anything other than a reclaim.`,
+  feature_gone: msg`Holds once a placed feature has gone from the map, whether reclaimed, destroyed or raised as a unit.`,
   unit_captured: msg`True once an actor changes hands, whether captured or gifted away.`,
   unit_selected: msg`Holds while a player has a unit selected: any unit, one of a type, or one you placed.`,
   command_given: msg`Holds once a player has given an order after this trigger was armed: any order, one command, or building a unit type.`,
@@ -725,6 +757,9 @@ export const TYPE_GROUPS: Record<string, string> = {
   unit_attacked: "Units",
   unit_built: "Units",
   unit_captured: "Units",
+  feature_reclaimed: "Units",
+  feature_destroyed: "Units",
+  feature_gone: "Units",
   unit_selected: "Player",
   command_given: "Player",
   dialogue_dismissed: "Player",
@@ -826,6 +861,11 @@ export const TYPE_RUNTIME_VERSION: Record<string, number> = {
   /** Issue #5298. A runtime behind 17 has no implementation, so the condition
    *  reports itself once and never holds. */
   unit_attacked: 17,
+  /** Issue #5846. A runtime behind 24 has no implementation for any of them,
+   *  so each reports itself once and never holds. */
+  feature_reclaimed: 24,
+  feature_destroyed: 24,
+  feature_gone: 24,
 };
 
 /**
