@@ -69,6 +69,7 @@ pub enum Mode {
     MapMinimaps(MapMinimapsArgs),
     Heightmap(HeightmapArgs),
     HeightField(HeightFieldArgs),
+    MapFeatures(MapFeaturesArgs),
     MetalField(MetalFieldArgs),
     Metalmap(MetalmapArgs),
     UnitBuildpics(UnitBuildpicsArgs),
@@ -116,6 +117,7 @@ impl Mode {
             Mode::MapMinimaps(args) => args.to_args(),
             Mode::Heightmap(args) => args.to_args(),
             Mode::HeightField(args) => args.to_args(),
+            Mode::MapFeatures(args) => args.to_args(),
             Mode::MetalField(args) => args.to_args(),
             Mode::Metalmap(args) => args.to_args(),
             Mode::UnitBuildpics(args) => args.to_args(),
@@ -1190,6 +1192,54 @@ impl HeightFieldArgs {
             return Err("--height-field needs --map <name>".into());
         };
         Ok(HeightFieldArgs { map, cache_dir })
+    }
+}
+
+/// `--map-features`: every feature one map's `.smf` places, with its rotation,
+/// disk-cached under `cache_dir` on the map's identity (issue #5837). `map` is
+/// the name unitsync lists the map under and is required: there is nothing to
+/// read without one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MapFeaturesArgs {
+    pub map: String,
+    pub cache_dir: Option<String>,
+}
+
+impl MapFeaturesArgs {
+    /// Build the flags for `--map-features` mode: the flag itself, the map to
+    /// read, and the optional on-disk cache directory.
+    pub fn to_args(&self) -> Vec<String> {
+        let mut args = vec![
+            "--map-features".to_string(),
+            "--map".to_string(),
+            self.map.clone(),
+        ];
+        if let Some(dir) = &self.cache_dir {
+            args.push("--cache-dir".to_string());
+            args.push(dir.clone());
+        }
+        args
+    }
+
+    /// Recover a `--map-features` invocation from a worker argv. As with the
+    /// other modes' `from_args` functions, `args` may be exactly what
+    /// [`MapFeaturesArgs::to_args`] returns or a full process argv carrying
+    /// unrelated flags, which are skipped rather than rejected.
+    pub fn from_args(args: &[String]) -> Result<Self, String> {
+        let mut map = None;
+        let mut cache_dir = None;
+        let mut it = args.iter();
+        while let Some(a) = it.next() {
+            match a.as_str() {
+                "--map" => map = it.next().cloned(),
+                "--cache-dir" => cache_dir = it.next().cloned(),
+                _ => {}
+            }
+        }
+        let Some(map) = map else {
+            return Err("--map-features needs --map <name>".into());
+        };
+        Ok(MapFeaturesArgs { map, cache_dir })
     }
 }
 
@@ -2925,6 +2975,29 @@ mod tests {
         a.remove(at + 1);
         a.remove(at);
         assert!(HeightFieldArgs::from_args(&a).is_err());
+    }
+
+    #[test]
+    fn map_features_round_trips_through_to_args_and_from_args() {
+        let original = MapFeaturesArgs {
+            map: "Tumult 1.2".into(),
+            cache_dir: Some("/cache/info".into()),
+        };
+        let recovered = MapFeaturesArgs::from_args(&original.to_args()).expect("valid argv");
+        assert_eq!(recovered, original);
+
+        let bare = MapFeaturesArgs {
+            cache_dir: None,
+            ..original
+        };
+        let args = bare.to_args();
+        assert!(!args.contains(&"--cache-dir".to_string()));
+        assert_eq!(MapFeaturesArgs::from_args(&args).expect("valid argv"), bare);
+    }
+
+    #[test]
+    fn map_features_needs_a_map() {
+        assert!(MapFeaturesArgs::from_args(&["--map-features".to_string()]).is_err());
     }
 
     fn metal_field_args() -> MetalFieldArgs {

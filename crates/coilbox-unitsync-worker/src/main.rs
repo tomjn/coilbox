@@ -48,6 +48,7 @@ mod initlock;
 mod lua;
 mod luacompat;
 mod mapcatalog;
+mod mapfeatures;
 mod mapfile;
 mod mapmeta;
 mod metalfield;
@@ -114,6 +115,11 @@ struct Args {
     /// field lives once in `coilbox_unitsync_worker::HeightFieldArgs`, shared
     /// with the sidecar plugin that builds this flag's argv (issue #2448).
     height_field: Option<Mode>,
+    /// `--map-features`: every feature one map's `.smf` places, with its
+    /// rotation (issue #5837). Its fields live once in
+    /// `coilbox_unitsync_worker::MapFeaturesArgs`, shared with the sidecar
+    /// plugin that builds this flag's argv.
+    map_features: Option<Mode>,
     /// `--metal-field`: write one map's raw 8 bit metal density to the cache,
     /// with the extractor radius the map declares. Its field lives once in
     /// `coilbox_unitsync_worker::MetalFieldArgs`, shared with the sidecar
@@ -933,6 +939,16 @@ fn dispatch(args: &Args) -> i32 {
         );
     }
 
+    // Map features: every feature the map's `.smf` places, with its rotation.
+    if let Some(Mode::MapFeatures(mode)) = &args.map_features {
+        let cache_dir = mode.cache_dir.as_deref().map(Path::new);
+        return run_mode(
+            || mapfeatures::render(&args.lib, &mode.map, cache_dir),
+            print_ok,
+            || mapfeatures::emit_error("worker panicked while reading map features".into()),
+        );
+    }
+
     // Metal field: write one map's raw metal density out, with its extractor radius.
     if let Some(Mode::MetalField(mode)) = &args.metal_field {
         let cache_dir = mode.cache_dir.as_deref().map(Path::new);
@@ -1101,6 +1117,9 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
     // `Mode::HeightField`'s `from_args` below re-scans `raw` for those
     // (issue #2448).
     let mut height_field_flag = false;
+    // `--map-features`' own fields (map, cache directory) are read by
+    // `Mode::MapFeatures`'s `from_args` below.
+    let mut map_features_flag = false;
     // `--metal-field`'s own fields (map, cache directory) are collected the
     // same way: `Mode::MetalField`'s `from_args` below re-scans `raw`.
     let mut metal_field_flag = false;
@@ -1250,6 +1269,7 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             "--thumbnails" => thumbnails_flag = true,
             "--heightmap" => heightmap_flag = true,
             "--height-field" => height_field_flag = true,
+            "--map-features" => map_features_flag = true,
             "--metal-field" => metal_field_flag = true,
             "--metalmap" => metalmap_flag = true,
             "--typemap" => typemap = true,
@@ -1405,6 +1425,13 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
         height_field: if height_field_flag {
             Some(Mode::HeightField(
                 coilbox_unitsync_worker::HeightFieldArgs::from_args(raw)?,
+            ))
+        } else {
+            None
+        },
+        map_features: if map_features_flag {
+            Some(Mode::MapFeatures(
+                coilbox_unitsync_worker::MapFeaturesArgs::from_args(raw)?,
             ))
         } else {
             None
@@ -1782,6 +1809,16 @@ fn absolutize(args: &mut Args) {
     // treatment. `--map` is a unitsync name, not a path, so it is left
     // alone.
     if let Some(Mode::HeightField(mode)) = args.height_field.as_mut() {
+        if let Some(dir) = &mut mode.cache_dir {
+            if let Some(abs) = absolute_path(dir) {
+                *dir = abs;
+            }
+        }
+    }
+    // `Mode::MapFeatures` holds its own copy of `--cache-dir`, read separately
+    // from `raw` in `parse_args`, so it needs the same treatment. `--map` is a
+    // unitsync name, not a path.
+    if let Some(Mode::MapFeatures(mode)) = args.map_features.as_mut() {
         if let Some(dir) = &mut mode.cache_dir {
             if let Some(abs) = absolute_path(dir) {
                 *dir = abs;
@@ -2556,6 +2593,7 @@ mod tests {
             thumbnails: None,
             heightmap: None,
             height_field: None,
+            map_features: None,
             metal_field: None,
             metalmap: None,
             typemap: false,
