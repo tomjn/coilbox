@@ -161,6 +161,58 @@ async fn skin_remove<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
     }
 }
 
+/// `skin_update`: install the staged skin `token` as a new version of the skin
+/// `id`. `agreed` is null when the new version asks for nothing the player has
+/// not agreed to. With `trial` the old version stays until `skin_settle`. The
+/// answer is the new version's `index.json` entry.
+#[tauri::command]
+async fn skin_update<R: Runtime>(
+    app: AppHandle<R>,
+    token: String,
+    id: String,
+    agreed: Option<store::Contents>,
+    source: store::Source,
+    trial: bool,
+) -> CliResult {
+    let entry = skins_dir(&app).and_then(|dir| {
+        let _lock = lock();
+        store::update(&dir, &token, &id, agreed, source, trial)
+    });
+    match entry {
+        Ok(entry) => CliResult::ok(json!(entry)),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `skin_settle`: finish each update that went on trial and is no longer on
+/// trial, keeping the version `kept` names and deleting the other.
+#[tauri::command]
+async fn skin_settle<R: Runtime>(app: AppHandle<R>, kept: Option<String>) -> CliResult {
+    let trial = TRIAL.lock().expect("trial lock poisoned").clone();
+    let done = skins_dir(&app).and_then(|dir| {
+        let _lock = lock();
+        store::settle(&dir, kept.as_deref(), trial.as_deref())
+    });
+    match done {
+        Ok(()) => CliResult::ok(json!({})),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `skin_auto_update`: turn the auto-update switch of the skin `id` on or off.
+/// The answer is its `index.json` entry.
+#[tauri::command]
+async fn skin_auto_update<R: Runtime>(app: AppHandle<R>, id: String, on: bool) -> CliResult {
+    let entry = skins_dir(&app).and_then(|dir| {
+        let _lock = lock();
+        store::set_auto_update(&dir, &id, on)
+    });
+    match entry {
+        Ok(entry) => CliResult::ok(json!(entry)),
+        Err(e) => CliResult::err(e),
+    }
+}
+
 /// `skin_pages`: the Markdown pages of the installed or bundled skin `id`, as
 /// `{ pages: [{ path, content }] }`, the shape `profile_pages` answers with.
 #[tauri::command]
@@ -224,6 +276,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             skin_commit,
             skin_discard,
             skin_remove,
+            skin_update,
+            skin_settle,
+            skin_auto_update,
             skin_pages,
             skin_read,
             skin_trial_set,

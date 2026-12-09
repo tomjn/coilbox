@@ -12,14 +12,7 @@ import {
   skinDiscard,
 } from "./bindings";
 import { readSkin, type SkinContents } from "./readSkin";
-
-/**
- * What the player is asked to agree to. A panel can make sound with no audio
- * file at all, so a panel counts as sound.
- */
-export function skinAsks(contains: SkinContents): SkinContents {
-  return { ...contains, sound: contains.sound || contains.panel };
-}
+import { applySkinUpdate, skinAsks } from "./update";
 
 interface Props {
   /** The skin waiting in staging, or null while the drawer is closed. */
@@ -32,6 +25,8 @@ interface Props {
   unchecked?: boolean;
   /** For an update, what the player agreed to before. New parts are marked. */
   agreed?: SkinContents;
+  /** The installed skin this is an update of. Install then replaces it. */
+  update?: SkinEntry;
   /** The drawer is done with: the player cancelled, or the skin is installed. */
   onClose: () => void;
   onInstalled: (entry: SkinEntry) => void;
@@ -62,7 +57,7 @@ export function SkinInstallDrawer(props: Props) {
   return (
     <SlideDrawer
       open={staged !== null}
-      title={t`Install skin`}
+      title={props.update ? t`Update skin` : t`Install skin`}
       onClose={cancel}
     >
       {staged && (
@@ -85,6 +80,7 @@ function Question({
   source,
   unchecked,
   agreed,
+  update,
   onClose,
   onInstalled,
   busy,
@@ -112,11 +108,10 @@ function Question({
     setBusy(true);
     setError(null);
     try {
-      const entry = await skinCommit({
-        token: staged.token,
-        agreed: asks,
-        source,
-      });
+      const entry =
+        update && source?.type === "github"
+          ? await applySkinUpdate(update, staged.token, asks, source)
+          : await skinCommit({ token: staged.token, agreed: asks, source });
       onInstalled(entry);
       onClose();
     } catch (e) {
@@ -248,7 +243,7 @@ function Question({
       <div className="flex gap-2 border-t border-border p-4">
         {!refused && (
           <Button size="sm" onClick={install} disabled={busy}>
-            <Trans>Install</Trans>
+            {update ? <Trans>Update</Trans> : <Trans>Install</Trans>}
           </Button>
         )}
         <Button variant="outline" size="sm" onClick={onCancel} disabled={busy}>

@@ -4,7 +4,7 @@ import {
   type SplashConfig,
   setCombinedProfile,
 } from "../profile/profile";
-import { skinList, skinRead, skinTrialGet } from "./bindings";
+import { skinList, skinRead, skinSettle, skinTrialGet } from "./bindings";
 import { combineProfile, type PickedLook } from "./combineProfile";
 import { installsAllowed, noteSkins } from "./offer";
 import { pageFrameSrc, panelLoading } from "./panelDocument";
@@ -232,6 +232,13 @@ export async function applyActiveSkin(
       trial = (await skinTrialGet({})).id;
     } catch (e) {
       console.warn("skins: could not read the skin on trial", e);
+    }
+    try {
+      // An update whose trial ended without Keep, by Go back or a restart, is
+      // deleted, and one that was kept replaces the old version.
+      await skinSettle({ kept: storedId(stored) });
+    } catch (e) {
+      console.warn("skins: could not finish an update's trial", e);
     }
     try {
       noteSkins(await skinList({}));

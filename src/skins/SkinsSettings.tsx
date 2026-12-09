@@ -1,19 +1,22 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
-import { FolderOpen, Plus, RotateCw, Trash2 } from "lucide-react";
+import { Download, FolderOpen, Plus, RotateCw, Trash2 } from "lucide-react";
 import {
   type ComponentProps,
   type FormEvent,
   type ReactNode,
   useCallback,
   useEffect,
+  useId,
   useState,
   useSyncExternalStore,
 } from "react";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
 import { SettingList } from "@/components/SettingRow";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { errorText } from "@/lib/helpers";
 import { reloadProfile } from "../profile/authoring";
 import { getDistributionProfile } from "../profile/profile";
@@ -23,7 +26,13 @@ import {
   STANDARD,
   subscribeActiveSkin,
 } from "./activeSkin";
-import { skinList, skinStage, skinStageFolder } from "./bindings";
+import {
+  type SkinEntry,
+  skinAutoUpdate,
+  skinList,
+  skinStage,
+  skinStageFolder,
+} from "./bindings";
 import {
   choiceInUse,
   hasDistributionLook,
@@ -34,11 +43,18 @@ import { type DescribedSkin, describeBundled, describeSkin } from "./describe";
 import { stageGithubSkin } from "./github";
 import { installsAllowed, noteSkins } from "./offer";
 import { SkinInstallDrawer } from "./SkinInstallDrawer";
+import {
+  applySkinUpdate,
+  autoUpdateSkins,
+  checkSkinUpdates,
+  stageSkinUpdate,
+  useSkinUpdates,
+} from "./update";
 
 /** A staged skin, as the install drawer takes it. */
 type Pending = Pick<
   ComponentProps<typeof SkinInstallDrawer>,
-  "staged" | "from" | "source" | "unchecked"
+  "staged" | "from" | "source" | "unchecked" | "agreed" | "update"
 >;
 
 /**
@@ -46,7 +62,8 @@ type Pending = Pick<
  * (see `SkinTrialBar`). A skin is added from a zip file, a GitHub repo or a
  * folder, through the install drawer. A folder skin is read where it is, so its
  * row has a Reload button for a person editing it. A distribution's bundled
- * skins are listed too, with no Remove.
+ * skins are listed too, with no Remove. A skin from GitHub has an Update button
+ * when its repo has a newer release, and an auto-update switch (see `update.ts`).
  *
  * Draws nothing when the profile locks the picker, since a direct link to the
  * section still reaches it.
@@ -63,29 +80,39 @@ function SkinList() {
     problem,
   } = useSyncExternalStore(subscribeActiveSkin, getActiveSkin);
   const [skins, setSkins] = useState<DescribedSkin[]>([]);
+  const [entries, setEntries] = useState<SkinEntry[]>([]);
+  const updates = useSkinUpdates();
   const [pending, setPending] = useState<Pending>({ staged: null, from: "" });
   const [repo, setRepo] = useState("");
   const [fetching, setFetching] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<SkinEntry[]> => {
     try {
       const list = await skinList({});
       noteSkins(list);
+      setEntries(list.items);
       setSkins(
         await Promise.all([
           ...list.bundled.map(describeBundled),
-          ...list.items.map(describeSkin),
+          // A new version on trial is shown as the skin it updates.
+          ...list.items.filter((item) => !item.replaces).map(describeSkin),
         ]),
       );
+      return list.items;
     } catch (e) {
       setError(errorText(e));
+      return [];
     }
   }, []);
   useEffect(() => {
-    void refresh();
+    void refresh().then(checkSkinUpdates);
   }, [refresh]);
+  // Keeping an update deletes the old version, so the list changes.
+  useEffect(() => {
+    if (from === "setting") void refresh();
+  }, [refresh, from]);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -140,9 +167,41 @@ function SkinList() {
     });
   };
 
+  const updateSkin = (entry: SkinEntry) =>
+    run(async () => {
+      const update = await stageSkinUpdate(entry);
+      const { staged, source } = update;
+      if (update.ask) {
+        const { tag } = source;
+        const address = `github.com/${source.repo}`;
+        setPending({
+          staged,
+          from: t`${address}, release ${tag}`,
+          source,
+          unchecked: !update.checked,
+          agreed: entry.agreed,
+          update: entry,
+        });
+        return;
+      }
+      await applySkinUpdate(entry, staged.token, null, source);
+      await refresh();
+    });
+
+  const switchAutoUpdate = (entry: SkinEntry, on: boolean) =>
+    run(async () => {
+      const changed = await skinAutoUpdate({ id: entry.id, on });
+      // Turned on, an update already found is applied now.
+      if (on) await autoUpdateSkins([changed]);
+      await refresh();
+    });
+
   const inUse = choiceInUse();
+  /** The id of the new version of `id` that is on trial, if one is. */
+  const updateOf = (id: string) =>
+    entries.find((entry) => entry.replaces === id)?.id;
   const control = (id: string, name: string) =>
-    id === inUse ? (
+    id === inUse || (inUse !== null && updateOf(id) === inUse) ? (
       <Badge variant="secondary">
         {from === "trial" ? <Trans>On trial</Trans> : <Trans>In use</Trans>}
       </Badge>
@@ -187,6 +246,9 @@ function SkinList() {
           const bundled = skin.source.type === "bundled";
           const { source } = skin;
           const folder = source.type === "folder" ? source.path : null;
+          const entry = entries.find((e) => e.id === id && !bundled);
+          const github = entry?.source.type === "github" ? entry : null;
+          const tag = github ? updates.get(id) : undefined;
           return (
             <Row
               key={`${source.type}:${id}`}
@@ -200,6 +262,11 @@ function SkinList() {
                     </p>
                   )}
                   {skin.description && <p>{skin.description}</p>}
+                  {tag && (
+                    <p>
+                      <Trans>Version {tag} is out.</Trans>
+                    </p>
+                  )}
                   {ignored && (
                     <p>
                       <Trans>
@@ -217,6 +284,27 @@ function SkinList() {
               }
             >
               {skin.refusals.length === 0 && control(id, name)}
+              {github && tag && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy}
+                  aria-label={t`Update ${name}`}
+                  onClick={() => void updateSkin(github)}
+                >
+                  <Download aria-hidden />
+                  <Trans>Update</Trans>
+                </Button>
+              )}
+              {github && (
+                <AutoUpdate
+                  name={name}
+                  on={github.autoUpdate}
+                  disabled={busy}
+                  onChange={(on) => void switchAutoUpdate(github, on)}
+                />
+              )}
               {folder && (
                 <Button
                   type="button"
@@ -331,6 +419,36 @@ function SkinList() {
         onClose={() => setPending((p) => ({ ...p, staged: null }))}
         onInstalled={() => void refresh()}
       />
+    </div>
+  );
+}
+
+/** A skin's auto-update switch, off unless the player turns it on. */
+function AutoUpdate({
+  name,
+  on,
+  disabled,
+  onChange,
+}: {
+  name: string;
+  on: boolean;
+  disabled: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const { t } = useLingui();
+  const id = useId();
+  return (
+    <div className="flex items-center gap-1.5">
+      <Switch
+        id={id}
+        checked={on}
+        disabled={disabled}
+        onCheckedChange={onChange}
+        aria-label={t`Auto-update ${name}`}
+      />
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        <Trans>Auto-update</Trans>
+      </Label>
     </div>
   );
 }

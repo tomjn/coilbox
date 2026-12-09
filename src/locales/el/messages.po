@@ -13267,10 +13267,12 @@ msgstr "Αυτόματο"
 msgid "Auto-join channels"
 msgstr "Αυτόματη σύνδεση σε κανάλια"
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Auto-update"
 msgstr ""
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Auto-update {name}"
 msgstr ""
@@ -57919,6 +57921,8 @@ msgstr ""
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
+#: src/skins/SkinInstallDrawer.tsx
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 #, fuzzy
 msgid "Update"
@@ -57934,6 +57938,7 @@ msgstr "Ενημέρωση: {first}"
 msgid "Update {first} +{others}"
 msgstr "Ενημέρωση: {first} +{others}"
 
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Update {name}"
 msgstr ""
@@ -57997,6 +58002,10 @@ msgstr "Ενημέρωση εικόνας"
 #, fuzzy
 msgid "Update repo"
 msgstr "Ενημέρωση αποθετηρίου"
+
+#: src/skins/SkinInstallDrawer.tsx
+msgid "Update skin"
+msgstr ""
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #, fuzzy
@@ -58510,6 +58519,10 @@ msgstr ""
 #, fuzzy
 msgid "Version {nextVersion}"
 msgstr "Έκδοση {nextVersion}"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Version {tag} is out."
+msgstr ""
 
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
