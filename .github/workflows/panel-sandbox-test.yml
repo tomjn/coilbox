@@ -8,13 +8,16 @@ name: panel sandbox test
 
 on:
   workflow_dispatch:
+  # Temporary, removed before merge (#5833).
+  push:
+    branches: [fix/5833-panel-blob-media]
 
 jobs:
   run:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-22.04]
+        os: [macos-latest, windows-latest, ubuntu-22.04, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -42,7 +45,9 @@ jobs:
         run: |
           pulseaudio --start --exit-idle-time=-1
           pactl info || true
-          for e in wavparse pulsesink autoaudiosink; do gst-inspect-1.0 "$e" > /dev/null && echo "GStreamer has $e"; done
+          for e in hlsdemux hlsdemux2 dashdemux dashdemux2 wavparse pulsesink autoaudiosink; do
+            if gst-inspect-1.0 "$e" > /dev/null; then echo "GStreamer has $e"; else echo "GStreamer lacks $e"; fi
+          done
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: tools/panel-sandbox-test
@@ -59,7 +64,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: panel-sandbox-results-${{ runner.os }}
+          name: panel-sandbox-results-${{ matrix.os }}
           path: |
             tools/panel-sandbox-test/results.json
             tools/panel-sandbox-test/stderr.log
