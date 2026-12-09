@@ -117,6 +117,74 @@ if type(ad) ~= 'table' then ad = {} end
 local md = (type(defs) == 'table') and defs.movedefs or nil
 if type(md) ~= 'table' then md = {} end
 
+-- Encode one table under its own pcall, so a def that cannot be written costs
+-- that def and not the scan. `what` names it in the note the failure leaves.
+local function encode_all(source, what, into, notes)
+  local keys = {}
+  for k in pairs(source) do
+    if type(k) == 'string' then keys[#keys + 1] = k end
+  end
+  table.sort(keys)
+  for _, k in ipairs(keys) do
+    local encoded_ok, encoded = pcall(json_value, source[k], {}, 0)
+    if encoded_ok and type(encoded) == 'string' then
+      into[#into + 1] = json_string(string.lower(k)) .. ':' .. encoded
+    else
+      notes[#notes + 1] = json_string(what .. ' ' .. k .. ': ' .. tostring(encoded))
+    end
+  end
+end
+
+local notes = {}
+for _, line in ipairs(__cb_notes) do notes[#notes + 1] = json_string(line) end
+
+local units = {}
+encode_all(ud, 'unit', units, notes)
+local weapons = {}
+encode_all(wd, 'weapondef', weapons, notes)
+local armor = {}
+encode_all(ad, 'armor class', armor, notes)
+local moves = {}
+local move_index = 1
+while type(md[move_index]) == 'table' do
+  local encoded_ok, encoded = pcall(json_value, md[move_index], {}, 0)
+  if encoded_ok and type(encoded) == 'string' then
+    moves[#moves + 1] = encoded
+  else
+    notes[#notes + 1] = json_string('movedef ' .. move_index .. ': ' .. tostring(encoded))
+  end
+  move_index = move_index + 1
+end
+
+-- The tables from before the post files ran, when the loader handed them over.
+-- Rust compares them with the two above and keeps only the difference.
+local raw = ''
+if __cb_raw_units ~= nil then
+  local raw_units = {}
+  encode_all(__cb_raw_units, 'unit before post-processing', raw_units, notes)
+  local raw_weapons = {}
+  if __cb_raw_weapons ~= nil then
+    encode_all(__cb_raw_weapons, 'weapondef before post-processing', raw_weapons, notes)
+  end
+  raw = ',"rawUnits":{' .. table.concat(raw_units, ',')
+    .. '},"rawWeaponDefs":{' .. table.concat(raw_weapons, ',') .. '}'
+end
+
+local doc = '{"units":{' .. table.concat(units, ',')
+  .. '},"weaponDefs":{' .. table.concat(weapons, ',')
+  .. '},"armorDefs":{' .. table.concat(armor, ',')
+  .. '},"moveDefs":[' .. table.concat(moves, ',')
+  .. '],"unitErrors":[' .. table.concat(notes, ',') .. ']' .. raw .. '}'
+-- The document is megabytes on a full game, so it goes back in pieces.
+return __cb_chunk(doc)
+"#;
+
+/// The Lua that writes a value as JSON, for the shims that hand a def table back
+/// to Rust ([`UNIT_DEFS_SHIM_SCRIPT`] and `featuredefs`'s). It defines
+/// `json_string`, `json_number` and `json_value`, and the notes on
+/// [`UNIT_DEFS_SHIM_SCRIPT`] about ASCII only strings and numbers going through
+/// `tostring` are about this code.
+pub(crate) const JSON_ENCODER: &str = r#"
 -- A JSON string, in ASCII only. The fast path is every string a def actually
 -- holds: no quote, no backslash, no control character and no high byte.
 local function json_string(s)
@@ -226,67 +294,6 @@ local function json_value(v, open, depth)
   open[v] = nil
   return '{' .. table.concat(parts, ',') .. '}'
 end
-
--- Encode one table under its own pcall, so a def that cannot be written costs
--- that def and not the scan. `what` names it in the note the failure leaves.
-local function encode_all(source, what, into, notes)
-  local keys = {}
-  for k in pairs(source) do
-    if type(k) == 'string' then keys[#keys + 1] = k end
-  end
-  table.sort(keys)
-  for _, k in ipairs(keys) do
-    local encoded_ok, encoded = pcall(json_value, source[k], {}, 0)
-    if encoded_ok and type(encoded) == 'string' then
-      into[#into + 1] = json_string(string.lower(k)) .. ':' .. encoded
-    else
-      notes[#notes + 1] = json_string(what .. ' ' .. k .. ': ' .. tostring(encoded))
-    end
-  end
-end
-
-local notes = {}
-for _, line in ipairs(__cb_notes) do notes[#notes + 1] = json_string(line) end
-
-local units = {}
-encode_all(ud, 'unit', units, notes)
-local weapons = {}
-encode_all(wd, 'weapondef', weapons, notes)
-local armor = {}
-encode_all(ad, 'armor class', armor, notes)
-local moves = {}
-local move_index = 1
-while type(md[move_index]) == 'table' do
-  local encoded_ok, encoded = pcall(json_value, md[move_index], {}, 0)
-  if encoded_ok and type(encoded) == 'string' then
-    moves[#moves + 1] = encoded
-  else
-    notes[#notes + 1] = json_string('movedef ' .. move_index .. ': ' .. tostring(encoded))
-  end
-  move_index = move_index + 1
-end
-
--- The tables from before the post files ran, when the loader handed them over.
--- Rust compares them with the two above and keeps only the difference.
-local raw = ''
-if __cb_raw_units ~= nil then
-  local raw_units = {}
-  encode_all(__cb_raw_units, 'unit before post-processing', raw_units, notes)
-  local raw_weapons = {}
-  if __cb_raw_weapons ~= nil then
-    encode_all(__cb_raw_weapons, 'weapondef before post-processing', raw_weapons, notes)
-  end
-  raw = ',"rawUnits":{' .. table.concat(raw_units, ',')
-    .. '},"rawWeaponDefs":{' .. table.concat(raw_weapons, ',') .. '}'
-end
-
-local doc = '{"units":{' .. table.concat(units, ',')
-  .. '},"weaponDefs":{' .. table.concat(weapons, ',')
-  .. '},"armorDefs":{' .. table.concat(armor, ',')
-  .. '},"moveDefs":[' .. table.concat(moves, ',')
-  .. '],"unitErrors":[' .. table.concat(notes, ',') .. ']' .. raw .. '}'
--- The document is megabytes on a full game, so it goes back in pieces.
-return __cb_chunk(doc)
 "#;
 
 /// What [`UNIT_DEFS_SHIM_SCRIPT`] writes. Deserialized straight into the fields
@@ -485,7 +492,7 @@ pub fn emit_error(msg: String) {
 /// ships nothing.
 fn defs_via_shim(us: &Unitsync) -> Result<ShimDoc, String> {
     let script = format!(
-        "{}{}{UNIT_DEFS_SHIM_SCRIPT}",
+        "{}{}{JSON_ENCODER}{UNIT_DEFS_SHIM_SCRIPT}",
         crate::lua::CHUNKED_RESULT,
         crate::lua::DEFS_ENV_SHIM
     );
@@ -562,7 +569,7 @@ mod tests {
         .exec()
         .unwrap();
         let script = format!(
-            "{}{}{UNIT_DEFS_SHIM_SCRIPT}",
+            "{}{}{JSON_ENCODER}{UNIT_DEFS_SHIM_SCRIPT}",
             crate::lua::CHUNKED_RESULT,
             crate::lua::DEFS_ENV_SHIM
         );
