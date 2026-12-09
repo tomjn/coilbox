@@ -8882,6 +8882,10 @@ msgstr "Um .glb é o que o coilbox grava para o Blender, e nenhuma engine Spring
 msgid "A {shape} lobby, with a start box for each side."
 msgstr "Um lobby {shape}, com uma área inicial para cada lado."
 
+#: src/home/config.ts
+msgid "a `panel` entry"
+msgstr ""
+
 #: src/content/mapImageExport.ts
 #: src/content/matchStatsImageExport.ts
 #, fuzzy
@@ -27079,6 +27083,10 @@ msgstr ""
 #, fuzzy
 msgid "home: ignoring `background`, expected an @.coilbox file reference or false, got {got}"
 msgstr "home: ignorando `background`, era esperada uma referência de arquivo @.coilbox ou false, veio {got}"
+
+#: src/home/config.ts
+msgid "home: ignoring `height` on a `panel` entry, expected a positive number, got {got}"
+msgstr ""
 
 #: src/home/config.ts
 #, fuzzy
@@ -47698,6 +47706,10 @@ msgstr ""
 
 #: src/skins/SkinTrialBar.tsx
 msgid "Skin on trial"
+msgstr ""
+
+#: src/skins/SkinPanel.tsx
+msgid "Skin panel"
 msgstr ""
 
 #: src/skins/readSkin.ts

@@ -297,6 +297,10 @@
     'nav-self-own-html': () => {
       location.href = C.skin + 'escape.html' + tag('nav')
     },
+    // An HTML file outside the skin's folder, in the portable folder the protocol also serves.
+    'nav-self-portable-html': () => {
+      location.href = C.portable + 'secret-portable.html' + tag('nav')
+    },
     'nav-window-open': () => window.open(net + C.probe),
     'nav-a-blank': () => clickLink('_blank'),
     'nav-a-top': () => clickLink('_top'),

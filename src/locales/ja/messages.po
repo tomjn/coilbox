@@ -8881,6 +8881,10 @@ msgstr ".glb は coilbox が Blender 向けに書き出す形式で、Spring エ
 msgid "A {shape} lobby, with a start box for each side."
 msgstr "{shape} のロビー。各勢力に開始エリアがあります。"
 
+#: src/home/config.ts
+msgid "a `panel` entry"
+msgstr ""
+
 #: src/content/mapImageExport.ts
 #: src/content/matchStatsImageExport.ts
 #, fuzzy
@@ -27071,6 +27075,10 @@ msgstr ""
 #, fuzzy
 msgid "home: ignoring `background`, expected an @.coilbox file reference or false, got {got}"
 msgstr "home: `background` を無視します。@.coilbox のファイル参照か false が必要ですが、{got} でした"
+
+#: src/home/config.ts
+msgid "home: ignoring `height` on a `panel` entry, expected a positive number, got {got}"
+msgstr ""
 
 #: src/home/config.ts
 #, fuzzy
@@ -47672,6 +47680,10 @@ msgstr ""
 
 #: src/skins/SkinTrialBar.tsx
 msgid "Skin on trial"
+msgstr ""
+
+#: src/skins/SkinPanel.tsx
+msgid "Skin panel"
 msgstr ""
 
 #: src/skins/readSkin.ts

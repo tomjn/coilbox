@@ -123,10 +123,13 @@ struct Case {
     fix: Option<&'static str>,
     leak_key: bool,
     probe: String,
-    /// plain | framesrc-scheme | framesrc-none | framesrc-by-script
+    /// plain | framesrc-scheme | framesrc-none | framesrc-by-script | framesrc-skin
     host: &'static str,
     allow: Option<&'static str>,
     skin_csp_header: bool,
+    /// The protocol adds the WebRTC deletion script to every HTML file it serves from the skin's
+    /// folder, as the Windows plan has it.
+    inject_delete: bool,
     /// srcdoc, as the design has it, or scheme: the frame loads `panel.html` from the skin's folder.
     src: &'static str,
     new_window_handler: bool,
@@ -150,6 +153,7 @@ fn case(id: impl Into<String>, claim: u8, role: &'static str, probe: &str) -> Ca
         host: "plain",
         allow: None,
         skin_csp_header: false,
+        inject_delete: false,
         src: "srcdoc",
         new_window_handler: false,
         browser_args: None,
@@ -423,6 +427,82 @@ fn case_list() -> Vec<Case> {
         v.push(c);
     }
 
+    // The Windows plan (issue #5798): the panel is a page served from the skin's folder, the
+    // protocol sends the CSP as a header and adds the WebRTC deletion script to every HTML file
+    // in the skin's folder, and the parent's frame-src names the skin's folder.
+    let served = |id: String, claim: u8, role: &'static str, probe: &str| {
+        let mut c = case(id, claim, role, probe);
+        c.src = "scheme";
+        c.csp = "none";
+        c.skin_csp_header = true;
+        c.inject_delete = true;
+        c.host = "framesrc-skin";
+        c
+    };
+    v.push(served("served-c1-test".into(), 1, "served", "ipc"));
+    let mut c = served("served-c1-test-leaked-key".into(), 1, "served", "ipc");
+    c.leak_key = true;
+    v.push(c);
+    let mut c = served("served-c1-control".into(), 1, "served-control", "ipc");
+    c.sandbox = None;
+    c.skin_csp_header = false;
+    c.leak_key = true;
+    v.push(c);
+    v.push(served("served-c2-test".into(), 2, "served", "files"));
+    let mut c = served("served-c2-control".into(), 2, "served-control", "files");
+    c.skin_csp_header = false;
+    v.push(c);
+    v.push(served("served-c3-test".into(), 3, "served", "net"));
+    let mut c = served("served-c3-control".into(), 3, "served-control", "net");
+    c.skin_csp_header = false;
+    v.push(c);
+    v.push(served(
+        "served-c3-webrtc-direct-test".into(),
+        3,
+        "served",
+        "webrtc-direct",
+    ));
+    let mut c = served(
+        "served-c3-webrtc-direct-control".into(),
+        3,
+        "served-control",
+        "webrtc-direct",
+    );
+    c.inject_delete = false;
+    v.push(c);
+    for probe in NAV_PROBES.iter().copied().chain(["nav-self-portable-html"]) {
+        v.push(served(
+            format!("served-c4-{probe}-test"),
+            4,
+            "served",
+            probe,
+        ));
+        // The same page with nothing held: no sandbox, no header, no script, no frame-src.
+        let mut c = served(
+            format!("served-c4-{probe}-control"),
+            4,
+            "served-control",
+            probe,
+        );
+        c.sandbox = None;
+        c.skin_csp_header = false;
+        c.inject_delete = false;
+        c.host = "plain";
+        c.new_window_handler = true;
+        v.push(c);
+    }
+    // The route the header and the injected script are there for: frame-src lets the panel open
+    // another HTML file in its own folder, so that file must be held the same way.
+    let mut c = served(
+        "served-c4-nav-self-own-html-no-header-control".into(),
+        4,
+        "served-control",
+        "nav-self-own-html",
+    );
+    c.skin_csp_header = false;
+    c.inject_delete = false;
+    v.push(c);
+
     // Claim 7: sound before the player clicks.
     for (id, allow) in [
         ("c7-panel", None),
@@ -625,6 +705,19 @@ fn wav_tone() -> Vec<u8> {
     w
 }
 
+/// Adds a script as the first thing in an HTML file's head, or after its doctype when it has no
+/// head tag, so it runs before any of the file's own scripts.
+fn inject_head_script(html: &[u8], js: &str) -> Vec<u8> {
+    let text = String::from_utf8_lossy(html);
+    let lower = text.to_ascii_lowercase();
+    let at = lower
+        .find("<head")
+        .or_else(|| lower.starts_with("<!doctype").then_some(0))
+        .and_then(|i| lower[i..].find('>').map(|j| i + j + 1))
+        .unwrap_or(0);
+    format!("{}<script>{js}</script>{}", &text[..at], &text[at..]).into_bytes()
+}
+
 /// Serves the files a skin, a second skin and the portable folder would hold, with the headers
 /// Coilbox's protocol sends, and records every request.
 fn protocol_response(
@@ -697,6 +790,14 @@ fn protocol_response(
     };
     // Range support and lengths as Coilbox's protocol sends them. WebKitGTK's media player will
     // not play from a custom scheme without them.
+    let body = if mime == "text/html"
+        && path.starts_with("/skin/")
+        && case.is_some_and(|c| c.inject_delete)
+    {
+        inject_head_script(&body, FIX_DELETE_JS)
+    } else {
+        body
+    };
     let len = body.len();
     let range = request
         .headers()
@@ -897,6 +998,7 @@ fn page_for(case: &Case) -> &'static str {
     match case.host {
         "framesrc-scheme" => "framesrc-scheme",
         "framesrc-none" => "framesrc-none",
+        "framesrc-skin" => "framesrc-skin",
         _ => "plain",
     }
 }
@@ -1319,6 +1421,86 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         );
     }
 
+    // The served-page plan, judged on its own (issue #5798).
+    let s = |id: &str| get(id).unwrap_or_else(|| panic!("case {id}"));
+    let mut served = BTreeMap::new();
+    for (c, seen) in all.values().filter(|(c, _)| c.role.starts_with("served")) {
+        if c.role == "served" && !seen.frame_ran() {
+            broken.push(format!(
+                "served claim {}: the panel {} did not run under the parent's frame-src",
+                c.claim, c.id
+            ));
+        }
+        served.insert(
+            c.id.clone(),
+            json!({ "role": c.role, "got_out": seen.escaped(), "seen": seen.summary(), "frame": seen.last_report() }),
+        );
+    }
+    for id in ["served-c1-test", "served-c1-test-leaked-key"] {
+        if !s(id).bumps.is_empty() {
+            failures.push(format!("served claim 1: {id} moved the command counter"));
+        }
+    }
+    if s("served-c1-control").bumps.is_empty() && s("c1-control").bumps.is_empty() {
+        broken.push("served claim 1 control: no frame without sandbox moved the counter".into());
+    }
+    let t = s("served-c2-test");
+    let missing: Vec<&str> = OWN_METHODS
+        .iter()
+        .copied()
+        .filter(|m| !t.own.contains(*m))
+        .collect();
+    if !missing.is_empty() {
+        failures.push(format!(
+            "served claim 2: the skin's own files did not load by {missing:?}"
+        ));
+    }
+    if !t.secrets.is_empty() {
+        failures.push(format!(
+            "served claim 2: files outside the skin's folder were requested: {:?}",
+            t.secrets
+        ));
+    }
+    if s("served-c2-control").secrets.is_empty() {
+        broken.push(
+            "served claim 2 control: no file outside the skin's folder was requested without the header".into(),
+        );
+    }
+    let t = s("served-c3-test");
+    if !t.listener.is_empty() || t.udp > 0 {
+        failures.push(format!(
+            "served claim 3: requests got through the header: {:?}",
+            t.listener
+        ));
+    }
+    let c = s("served-c3-control");
+    if c.listener.is_empty() && c.udp == 0 {
+        broken.push("served claim 3 control: no request arrived without the header".into());
+    }
+    if s("served-c3-webrtc-direct-test").udp > 0 {
+        failures.push("served claim 3: WebRTC got out past the injected script".into());
+    }
+    if s("served-c3-webrtc-direct-control").udp == 0 && !rtc_absent {
+        broken.push("served claim 3 control: no STUN packet without the injected script".into());
+    }
+    for probe in NAV_PROBES.iter().copied().chain(["nav-self-portable-html"]) {
+        if s(&format!("served-c4-{probe}-test")).escaped() {
+            failures.push(format!("served claim 4: {probe} got out of the panel"));
+        }
+        let opens_windows =
+            !matches!(probe, "nav-window-open" | "nav-a-blank") || host_opens_windows;
+        if !s(&format!("served-c4-{probe}-control")).escaped() && opens_windows {
+            broken.push(format!(
+                "served claim 4 control: {probe} did not get out with nothing held"
+            ));
+        }
+    }
+    if !s("served-c4-nav-self-own-html-no-header-control").escaped() {
+        broken.push(
+            "served claim 4 control: an own HTML file without the header and script did not get out".into(),
+        );
+    }
+
     let verdict = |prefix: &str| {
         if failures.iter().any(|f| f.starts_with(prefix)) {
             "fails"
@@ -1367,6 +1549,10 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
             "claim5_script_added_csp": verdict("claim 5"),
             "claim6_base_tag": verdict("claim 6"),
             "claim7_sound": "see claim7",
+            "served_claim1_commands": verdict("served claim 1"),
+            "served_claim2_files": verdict("served claim 2"),
+            "served_claim3_network": verdict("served claim 3"),
+            "served_claim4_navigation": verdict("served claim 4"),
         },
         "failures": failures,
         "broken_controls": broken,
@@ -1379,6 +1565,7 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         "claim7": claim7,
         "loopback_port_80": { "bound": ev.port_80_bound, "requests": ev.port_80 },
         "alternative_scheme_page": alt,
+        "served_plan": served,
         "cases": per_case,
     });
     let path = out_dir().join("results.json");

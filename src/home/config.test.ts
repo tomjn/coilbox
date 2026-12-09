@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  DEFAULT_PANEL_HEIGHT,
   DEFAULT_ZONES,
   describeHome,
   type HomeEntry,
@@ -145,6 +146,23 @@ describe("resolveHome zones", () => {
       "cards",
     ]);
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("recognises a skin's panel entry with its height (issue #5798)", () => {
+    const home = resolveHome({
+      zones: [
+        { zone: "greeting" },
+        { panel: "panels/news.html", height: 320 },
+        { panel: "panels/bad.html", height: "tall" },
+      ],
+    });
+    expect(home.entries.map((e) => e.kind)).toEqual(["zone", "panel", "panel"]);
+    expect(home.entries[1]).toMatchObject({
+      panel: "panels/news.html",
+      height: 320,
+    });
+    expect(home.entries[2]).toMatchObject({ height: DEFAULT_PANEL_HEIGHT });
+    expect(warn).toHaveBeenCalledOnce();
   });
 
   it("prefers the zone name when an entry carries both", () => {

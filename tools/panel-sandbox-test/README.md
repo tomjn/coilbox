@@ -20,6 +20,8 @@ cargo build
 
 Set `PANEL_TEST_SHOW=1` to show every case window. Without it only the sound cases show, since a hidden window may not play sound. `PANEL_TEST_OUT` changes where the results go.
 
+The `served-` cases test the Windows plan (#5798): the panel is a page served from the skin's folder, with the CSP as a header, the WebRTC deletion script added by the protocol and the parent's `frame-src` naming the skin's folder. Their verdicts are the `served_claim` keys, and `served_plan` has each case.
+
 ## Reading the results
 
 `verdict` says for each claim whether it holds or fails, and `failures` says why. A claim that fails is a result, and the app still exits 0.
