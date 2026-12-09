@@ -32,6 +32,8 @@ Every test has a control, a weaker frame that must show the thing the test looks
 
 Some claims fail on some platforms by design, and some controls cannot fire there. `expected/<os>.json` holds the verdicts each platform gave when the plan was last checked. The app exits 0 when every verdict matches that file and 1 when any differs, and `differences_from_expected` lists the claims that changed. When a verdict changes, read why in `failures` and `broken_controls`, decide whether the plan still holds, then update the file to match.
 
+A claim may list more than one verdict when the platform gives either from run to run. On Windows, `claim2_files` holds in some runs and fails in others with the same WebView2, because the sandboxed `srcdoc` frame sometimes cannot load the skin's own files. Nothing outside the skin's folder loads in either case, and Windows panels are served pages, which `served_claim2_files` covers.
+
 Results come from the trusted side only:
 
 - a command that counts calls, for commands

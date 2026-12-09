@@ -1,6 +1,9 @@
 {
   "claim1_commands": "holds",
-  "claim2_files": "holds",
+  "claim2_files": [
+    "holds",
+    "fails"
+  ],
   "claim3_network": "fails",
   "claim4_navigation": "fails",
   "claim5_script_added_csp": "holds",

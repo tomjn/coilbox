@@ -316,7 +316,11 @@ fn differences_from_expected(got: &Value) -> Vec<String> {
         .chain(got.keys())
         .collect::<std::collections::BTreeSet<_>>()
         .into_iter()
-        .filter(|k| expected.get(*k) != got.get(*k))
+        // A list names every verdict a claim is known to give on this platform.
+        .filter(|k| match (expected.get(*k), got.get(*k)) {
+            (Some(Value::Array(allowed)), Some(g)) => !allowed.contains(g),
+            (e, g) => e != g,
+        })
         .map(|k| {
             format!(
                 "{k}: expected {}, got {}",
