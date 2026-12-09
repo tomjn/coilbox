@@ -1,5 +1,8 @@
 import { useGetStartedOffer } from "../content/getStartedOffer";
 import { getOnboardingPlacement, getProfile } from "../profile/profile";
+import { activeSkinId } from "../skins/activeSkin";
+import { panelsRun } from "../skins/panelPlatform";
+import SkinPanel from "../skins/SkinPanel";
 import { publishArtOverrides } from "./artOverride";
 import BrandedHome from "./BrandedHome";
 import { resolveHome, zonesOnPage } from "./config";
@@ -34,6 +37,17 @@ import { useContentCardArt } from "./useContentCardArt";
  * second, weaker way to do something the arm can already do.
  */
 export default function CoilboxHome() {
+  const welcome = getProfile().welcome;
+  // A skin's welcome panel fills the page in place of the home (issue #5798).
+  // Where panels do not run, the skin shows without it, on Coilbox's own home.
+  if (typeof welcome?.panel === "string") {
+    if (!panelsRun() || activeSkinId() === null) return <LayoutHome />;
+    return (
+      <div className="h-full min-h-0">
+        <SkinPanel path={welcome.panel} className="h-full w-full" />
+      </div>
+    );
+  }
   if (homeMode(getProfile()) === "welcome") return <BrandedHome />;
   return <LayoutHome />;
 }

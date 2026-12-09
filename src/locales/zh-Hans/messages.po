@@ -8881,6 +8881,10 @@ msgstr ".glb 是 coilbox 为 Blender 写入的格式，Spring 引擎都不读取
 msgid "A {shape} lobby, with a start box for each side."
 msgstr "一个 {shape} 大厅，每方各有一个出生区域。"
 
+#: src/home/config.ts
+msgid "a `panel` entry"
+msgstr ""
+
 #: src/content/mapImageExport.ts
 #: src/content/matchStatsImageExport.ts
 #, fuzzy
@@ -27071,6 +27075,10 @@ msgstr ""
 #, fuzzy
 msgid "home: ignoring `background`, expected an @.coilbox file reference or false, got {got}"
 msgstr "home: 忽略 `background`，应为 @.coilbox 文件引用或 false，实际为 {got}"
+
+#: src/home/config.ts
+msgid "home: ignoring `height` on a `panel` entry, expected a positive number, got {got}"
+msgstr ""
 
 #: src/home/config.ts
 #, fuzzy
@@ -47672,6 +47680,10 @@ msgstr ""
 
 #: src/skins/SkinTrialBar.tsx
 msgid "Skin on trial"
+msgstr ""
+
+#: src/skins/SkinPanel.tsx
+msgid "Skin panel"
 msgstr ""
 
 #: src/skins/readSkin.ts

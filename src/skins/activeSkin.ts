@@ -6,6 +6,8 @@ import {
 } from "../profile/profile";
 import { skinRead, skinTrialGet } from "./bindings";
 import { combineProfile, type PickedLook } from "./combineProfile";
+import { pageFrameSrc, panelLoading } from "./panelDocument";
+import { panelsRun } from "./panelPlatform";
 import { readSkin, type Skin, type SkinReadInput } from "./readSkin";
 import { loadSkinStylesheet, rewriteSkinCss } from "./skinStylesheet";
 
@@ -44,6 +46,20 @@ export interface ActiveSkin {
    * {@link STANDARD} were picked.
    */
   problem: string | null;
+  /** The applied skin has a panel anywhere: welcome, backdrop, home or a page. */
+  panels?: boolean;
+}
+
+/**
+ * The id of the installed skin whose files the page shows, or null when the
+ * look is Coilbox's own or the distribution's. A panel draws only from this skin.
+ */
+export function activeSkinId(): string | null {
+  return active.id !== null &&
+    typeof active.picked === "object" &&
+    active.picked !== null
+    ? active.id
+    : null;
 }
 
 const NOTHING: ActiveSkin = {
@@ -153,6 +169,7 @@ export async function resolveActiveSkin(
     from,
     picked: withSkinAddresses(id, result.skin),
     problem: null,
+    panels: result.contains.panel,
   };
 }
 
@@ -180,6 +197,21 @@ export async function applyActiveSkin(
   if (active.id !== null && typeof active.picked === "object")
     setPresentationFiles(skinFiles(active.id));
   return profile;
+}
+
+/**
+ * Add the frame policy to Coilbox's page when the active skin has a panel and
+ * panels run here. Call at boot, before anything is drawn: a policy added later
+ * would not hold a frame already on the page. Without a panel the page carries
+ * no frame policy at all.
+ */
+export function applyPanelFramePolicy(): void {
+  const id = activeSkinId();
+  if (id === null || !active.panels || !panelsRun()) return;
+  const meta = document.createElement("meta");
+  meta.httpEquiv = "Content-Security-Policy";
+  meta.content = pageFrameSrc(id, panelLoading());
+  document.head.prepend(meta);
 }
 
 /** The `<style>` element holding the active skin's stylesheet. */

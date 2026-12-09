@@ -7229,6 +7229,10 @@ msgstr ""
 msgid "A {shape} lobby, with a start box for each side."
 msgstr ""
 
+#: src/home/config.ts
+msgid "a `panel` entry"
+msgstr ""
+
 #: src/content/mapImageExport.ts
 #: src/content/matchStatsImageExport.ts
 msgid "A 2D canvas is not available."
@@ -22203,6 +22207,10 @@ msgstr ""
 
 #: src/home/background.ts
 msgid "home: ignoring `background`, expected an @.coilbox file reference or false, got {got}"
+msgstr ""
+
+#: src/home/config.ts
+msgid "home: ignoring `height` on a `panel` entry, expected a positive number, got {got}"
 msgstr ""
 
 #: src/home/config.ts
@@ -39084,6 +39092,10 @@ msgstr ""
 
 #: src/skins/SkinTrialBar.tsx
 msgid "Skin on trial"
+msgstr ""
+
+#: src/skins/SkinPanel.tsx
+msgid "Skin panel"
 msgstr ""
 
 #: src/skins/readSkin.ts

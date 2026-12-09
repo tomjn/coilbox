@@ -1,5 +1,6 @@
 import { Slot } from "@picoframe/frame";
 import { Fragment, type ReactNode } from "react";
+import SkinPanel from "../skins/SkinPanel";
 import { type HomeEntry, type ZoneId, zonesOnPage } from "./config";
 import HomeMarkup from "./HomeMarkup";
 import type { HomeLayoutProps } from "./layout";
@@ -341,6 +342,12 @@ function renderEntry(
       {before !== undefined && <HomeMarkup markup={before} />}
       {entry.kind === "html" ? (
         <HomeMarkup markup={entry.html} />
+      ) : entry.kind === "panel" ? (
+        <SkinPanel
+          path={entry.panel}
+          className="w-full"
+          style={{ height: entry.height }}
+        />
       ) : (
         zoneNode(entry, zones, promoted)
       )}

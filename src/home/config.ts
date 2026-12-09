@@ -122,7 +122,7 @@ const ENTRY_KEYS = ["html", "before", "after", "title", "tagline"] as const;
 const MARKUP_KEYS = ["before", "after"] as const;
 
 /** How an entry as written renders: which built-in zone, or markup of its own. */
-type EntryKind = ZoneId | "html";
+type EntryKind = ZoneId | "html" | "panel";
 
 /**
  * Which string options each kind of entry reads, which is {@link
@@ -149,6 +149,8 @@ const ENTRY_STRING_KEYS: Readonly<
 > = {
   // A custom entry is markup, and takes markup around it like any other entry.
   html: ["html", ...MARKUP_KEYS],
+  // A skin's panel. A skin cannot write markup, so it takes none around it.
+  panel: [],
   onboarding: MARKUP_KEYS,
   // The only zone with options of its own: the heading and the line under it.
   greeting: [...MARKUP_KEYS, "title", "tagline"],
@@ -191,6 +193,17 @@ export type HomeEntry =
       readonly html: string;
       readonly entry: RawEntry;
       /** As above. A custom entry takes `before` and `after` like any other. */
+      readonly strings: EntryStrings;
+    }
+  /**
+   * A skin's panel between zones (issue #5798): the path of an HTML file in the
+   * skin's folder, drawn as a block `height` CSS pixels tall.
+   */
+  | {
+      readonly kind: "panel";
+      readonly panel: string;
+      readonly height: number;
+      readonly entry: RawEntry;
       readonly strings: EntryStrings;
     };
 
@@ -271,7 +284,8 @@ function asObject(value: unknown): RawEntry | null {
 function entryKind(entry: RawEntry): EntryKind | null {
   if (typeof entry.zone === "string")
     return KNOWN_ZONES.has(entry.zone) ? (entry.zone as ZoneId) : null;
-  return typeof entry.html === "string" ? "html" : null;
+  if (typeof entry.html === "string") return "html";
+  return typeof entry.panel === "string" ? "panel" : null;
 }
 
 /**
@@ -470,6 +484,16 @@ function resolveEntries(
       );
       continue;
     }
+    if (kind === "panel") {
+      entries.push({
+        kind,
+        panel: entry.panel as string,
+        height: panelHeight(entry.height, issues),
+        entry,
+        strings: entryStrings(kind, entry, issues),
+      });
+      continue;
+    }
     if (kind === "html") {
       entries.push({
         kind,
@@ -506,6 +530,26 @@ function resolveEntries(
 }
 
 /**
+ * The height of a panel block when its entry gives none, the height the skins
+ * design uses in its example.
+ */
+export const DEFAULT_PANEL_HEIGHT = 320;
+
+/** A panel entry's `height` in CSS pixels, or the default with a note when it is not a positive number. */
+function panelHeight(value: unknown, issues: string[]): number {
+  if (typeof value === "number" && Number.isFinite(value) && value > 0)
+    return value;
+  if (value !== undefined) {
+    const got = showHomeValue(value);
+    noteHomeIssue(
+      issues,
+      t`home: ignoring \`height\` on a \`panel\` entry, expected a positive number, got ${got}`,
+    );
+  }
+  return DEFAULT_PANEL_HEIGHT;
+}
+
+/**
  * The string options an entry reads, checked once, here.
  *
  * Two different mistakes, told apart because the author's next move differs:
@@ -528,7 +572,11 @@ function entryStrings(
 ): EntryStrings {
   const reads = ENTRY_STRING_KEYS[kind];
   const where =
-    kind === "html" ? t`a custom \`html\` entry` : t`the "${kind}" zone`;
+    kind === "html"
+      ? t`a custom \`html\` entry`
+      : kind === "panel"
+        ? t`a \`panel\` entry`
+        : t`the "${kind}" zone`;
   let strings: Partial<Record<EntryStringKey, string>> | undefined;
   for (const key of ENTRY_KEYS) {
     const value = entry[key];

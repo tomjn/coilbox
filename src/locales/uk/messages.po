@@ -8881,6 +8881,10 @@ msgstr ".glb – це те, що coilbox записує для Blender, і жо�
 msgid "A {shape} lobby, with a start box for each side."
 msgstr "Лобі {shape} зі стартовою зоною для кожної сторони."
 
+#: src/home/config.ts
+msgid "a `panel` entry"
+msgstr ""
+
 #: src/content/mapImageExport.ts
 #: src/content/matchStatsImageExport.ts
 #, fuzzy
@@ -27071,6 +27075,10 @@ msgstr ""
 #, fuzzy
 msgid "home: ignoring `background`, expected an @.coilbox file reference or false, got {got}"
 msgstr "home: `background` ігнорується, очікувалося посилання на файл @.coilbox або false, отримано {got}"
+
+#: src/home/config.ts
+msgid "home: ignoring `height` on a `panel` entry, expected a positive number, got {got}"
+msgstr ""
 
 #: src/home/config.ts
 #, fuzzy
@@ -47672,6 +47680,10 @@ msgstr ""
 
 #: src/skins/SkinTrialBar.tsx
 msgid "Skin on trial"
+msgstr ""
+
+#: src/skins/SkinPanel.tsx
+msgid "Skin panel"
 msgstr ""
 
 #: src/skins/readSkin.ts

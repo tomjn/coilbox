@@ -7230,6 +7230,10 @@ msgstr "A .glb is what coilbox writes for Blender, and no Spring engine reads on
 msgid "A {shape} lobby, with a start box for each side."
 msgstr "A {shape} lobby, with a start box for each side."
 
+#: src/home/config.ts
+msgid "a `panel` entry"
+msgstr "a `panel` entry"
+
 #: src/content/mapImageExport.ts
 #: src/content/matchStatsImageExport.ts
 msgid "A 2D canvas is not available."
@@ -22205,6 +22209,10 @@ msgstr "home: ignoring `background`, expected a file in the skin or false, got {
 #: src/home/background.ts
 msgid "home: ignoring `background`, expected an @.coilbox file reference or false, got {got}"
 msgstr "home: ignoring `background`, expected an @.coilbox file reference or false, got {got}"
+
+#: src/home/config.ts
+msgid "home: ignoring `height` on a `panel` entry, expected a positive number, got {got}"
+msgstr "home: ignoring `height` on a `panel` entry, expected a positive number, got {got}"
 
 #: src/home/config.ts
 msgid "home: ignoring `home`, expected an object, got {got}"
@@ -39086,6 +39094,10 @@ msgstr "Skin"
 #: src/skins/SkinTrialBar.tsx
 msgid "Skin on trial"
 msgstr "Skin on trial"
+
+#: src/skins/SkinPanel.tsx
+msgid "Skin panel"
+msgstr "Skin panel"
 
 #: src/skins/readSkin.ts
 msgid "skin.json has no name."

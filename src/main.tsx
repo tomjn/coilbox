@@ -41,6 +41,7 @@ import {
 import {
   ACTIVE_SKIN_KEY,
   applyActiveSkin,
+  applyPanelFramePolicy,
   applySkinStylesheet,
 } from "./skins/activeSkin";
 import { SkinTrialBar } from "./skins/SkinTrialBar";
@@ -89,6 +90,9 @@ const profile = await applyActiveSkin(
   settingsStorage.get(ACTIVE_SKIN_KEY),
 );
 if (import.meta.env.DEV) performance.mark("coilbox:boot:skin");
+// A skin with panels gets the page's frame policy now, before anything is drawn
+// (issue #5798).
+applyPanelFramePolicy();
 
 if (settingsStorage.loadProblem) {
   announceSettingsLoadProblem(settingsStorage.loadProblem);
