@@ -26,6 +26,7 @@ import {
   MousePointer2,
   Plus,
   Square,
+  TreePine,
   User,
   Users,
 } from "lucide-react";
@@ -45,6 +46,7 @@ import { OptionSelect } from "@/components/OptionSelect";
 import { useUnitsyncScan } from "@/content/config";
 import { UnitPickerButton } from "@/content/pages/components/UnitPicker";
 import { useGameUnits } from "@/content/useGameUnits";
+import { useGameFeatures } from "@/lib/mapFeatures/useGameFeatures";
 import {
   addBase,
   addBuilding,
@@ -52,7 +54,7 @@ import {
   type LayoutEdit,
   placeBlueprint,
 } from "@/lib/scenarioEditing/bases";
-import { addActor } from "@/lib/scenarioEditing/editing";
+import { addActor, addFeature } from "@/lib/scenarioEditing/editing";
 import { isTypingTarget } from "@/lib/scenarioEditing/history";
 import {
   type LayoutChoice,
@@ -77,6 +79,7 @@ import {
 import { lastActorFacing } from "./actorFacing";
 import { takeBlueprint } from "./blueprintImport";
 import type { ScenarioEdit } from "./edits";
+import { FeaturePickerButton } from "./FeaturePicker";
 import {
   addGroup,
   clampCount,
@@ -578,6 +581,85 @@ const groupsMode: EditorMode = {
   },
 };
 
+/**
+ * A feature: a rock, a tree or a wreck, standing on the map from the start
+ * (issues #5842, #5843).
+ *
+ * The type is picked from every feature the game and the map define, then each
+ * click puts one down where it lands, facing the way the map's own features
+ * face by default. A feature is not put through the build grid, because the
+ * engine stands one at any point. Escape stops placing, as it does for a
+ * building.
+ */
+const featuresMode: EditorMode = {
+  id: "features",
+  get label() {
+    return t`Features`;
+  },
+  icon: TreePine,
+  get what() {
+    return t`Rocks, trees and wrecks standing on the map from the start.`;
+  },
+  get hint() {
+    return t`Pick a feature, then click the map to place one. Escape stops placing.`;
+  },
+  use: ({ scenario, onChange, onSelect }) => {
+    const [featureDef, setFeatureDef] = useState("");
+    const types = useGameFeatures(
+      scenario.setup.gameName,
+      scenario.setup.mapName,
+    );
+    const { units } = useGameUnits(scenario.setup.gameName);
+    const unitNames = useMemo(
+      () => new Set(units.map((u) => u.name.toLowerCase())),
+      [units],
+    );
+    const { enginePath, dataDir, gameArchive, mapArchive } = types;
+    const source = useMemo(
+      () =>
+        enginePath && dataDir && gameArchive
+          ? { enginePath, dataDir, gameArchive, mapArchive }
+          : null,
+      [enginePath, dataDir, gameArchive, mapArchive],
+    );
+
+    useEffect(() => {
+      if (!featureDef) return;
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== "Escape") return;
+        if (isTypingTarget(event.target as HTMLElement | null)) return;
+        setFeatureDef("");
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    }, [featureDef]);
+
+    return {
+      place: featureDef
+        ? (pos: Point) => {
+            const id = crypto.randomUUID();
+            onChange((doc) =>
+              addFeature(doc, id, { featureDef, pos, heading: 0 }),
+            );
+            onSelect(placementKey("feature", id));
+          }
+        : null,
+      controls: (
+        <FeaturePickerButton
+          features={types.features}
+          units={unitNames}
+          value={featureDef}
+          onValueChange={setFeatureDef}
+          onClear={() => setFeatureDef("")}
+          loading={types.loading}
+          source={source}
+          className="w-48"
+        />
+      ),
+    };
+  },
+};
+
 /** The base a placement key belongs to, which is the base a click in Bases mode
  *  adds to. Null for a key that names anything else, and for no key at all. */
 function selectedBase(scenario: Scenario, key: string | null) {
@@ -914,6 +996,7 @@ export const EDITOR_MODES: EditorMode[] = [
   groupsMode,
   basesMode,
   layoutsMode,
+  featuresMode,
 ];
 
 /** The mode that places a whole layout, which the contents list switches to

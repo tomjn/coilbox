@@ -456,6 +456,7 @@ export interface SelectionCount {
   actors: number;
   groups: number;
   buildings: number;
+  features: number;
   zones: number;
   points: number;
   /** All of the above added up, which is the number an announcement leads
@@ -467,6 +468,7 @@ export function countSelection(selection: MapSelection): SelectionCount {
   const actors = new Set<string>();
   const groups = new Set<string>();
   const buildings = new Set<string>();
+  const features = new Set<string>();
   const zones = new Set<string>();
   const points = new Set<string>();
   for (const key of selection) {
@@ -483,16 +485,23 @@ export function countSelection(selection: MapSelection): SelectionCount {
     if (!ref) continue;
     if (ref.kind === "actor") actors.add(ref.id);
     else if (ref.kind === "group") groups.add(ref.id);
+    else if (ref.kind === "feature") features.add(ref.id);
     else buildings.add(key);
   }
   return {
     actors: actors.size,
     groups: groups.size,
     buildings: buildings.size,
+    features: features.size,
     zones: zones.size,
     points: points.size,
     total:
-      actors.size + groups.size + buildings.size + zones.size + points.size,
+      actors.size +
+      groups.size +
+      buildings.size +
+      features.size +
+      zones.size +
+      points.size,
   };
 }
 
@@ -512,6 +521,7 @@ export function countWords(selection: MapSelection): string {
   const actorCount = count.actors;
   const groupCount = count.groups;
   const buildingCount = count.buildings;
+  const featureCount = count.features;
   const zoneCount = count.zones;
   const pointCount = count.points;
   if (count.actors > 0)
@@ -525,6 +535,8 @@ export function countWords(selection: MapSelection): string {
         other: "# base buildings",
       }),
     );
+  if (count.features > 0)
+    parts.push(plural(featureCount, { one: "# feature", other: "# features" }));
   if (count.zones > 0)
     parts.push(plural(zoneCount, { one: "# zone", other: "# zones" }));
   if (count.points > 0)

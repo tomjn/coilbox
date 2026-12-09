@@ -456,6 +456,33 @@ function checkFeatureIds(
   });
 }
 
+/**
+ * A placed feature naming a type the game and the map do not define (issue
+ * #5843). The engine creates nothing for one, so the rock an author placed is
+ * not in the game. Skipped when the types have not been read, and when the read
+ * came back empty, since nothing could be checked against an empty list.
+ */
+function checkFeatureDefs(
+  mission: Record<string, unknown>,
+  features: { name: string }[] | undefined,
+  issues: MissionIssue[],
+): void {
+  if (!features || features.length === 0) return;
+  const have = new Set(features.map((f) => f.name.toLowerCase()));
+  const named = typeof mission.game === "string" ? mission.game : "";
+  const game = named === "" ? t`the game` : named;
+  asArray(mission.features).forEach((raw, index) => {
+    const feature = asRecord(raw);
+    const def = feature.featureDef;
+    if (typeof def !== "string" || def === "") return;
+    if (have.has(def.toLowerCase())) return;
+    issues.push({
+      path: `${at("features", feature, index)}.featureDef`,
+      message: t`no feature type called "${def}" in ${game} or on its map`,
+    });
+  });
+}
+
 /* -------------------------------------------------------------------------- *
  * Unit types the game does not have.
  *
@@ -752,6 +779,9 @@ export function validateMission(
   mission: unknown,
   map?: MapExtent,
   units?: { name: string }[],
+  /** The feature types the game and the map define, by name. Left out when
+   *  they have not been read, and then placed features are not checked. */
+  features?: { name: string }[],
 ): MissionIssue[] {
   if (!isRecord(mission)) {
     return [
@@ -825,6 +855,7 @@ export function validateMission(
   checkFeatureIds(mission, issues);
   checkPositions(mission, map, issues);
   checkUnitDefs(mission, units, issues);
+  checkFeatureDefs(mission, features, issues);
   checkText(mission, issues);
 
   return issues;

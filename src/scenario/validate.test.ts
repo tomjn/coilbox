@@ -300,6 +300,30 @@ describe("validateMission", () => {
       );
       expect(issues.map((i) => i.path)).toEqual(['features["rock"].pos']);
     });
+
+    // Issue #5843: a type the game and the map do not define places nothing.
+    it("reports a type the game and the map do not define", () => {
+      const issues = validateMission(
+        mission({
+          features: [feature("rock"), { ...feature("gone"), featureDef: "x" }],
+        }),
+        undefined,
+        undefined,
+        [{ name: "rock1" }],
+      );
+      expect(issues.map((i) => i.path)).toEqual([
+        'features["gone"].featureDef',
+      ]);
+      expect(issues[0].message).toContain('"x"');
+    });
+
+    it("checks no type while the types are unread or none were read", () => {
+      const placed = mission({
+        features: [{ ...feature("gone"), featureDef: "x" }],
+      });
+      expect(validateMission(placed)).toEqual([]);
+      expect(validateMission(placed, undefined, undefined, [])).toEqual([]);
+    });
   });
 
   /**

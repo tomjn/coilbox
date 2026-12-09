@@ -31,20 +31,25 @@ export interface Placement {
    * pick can be turned straight back into the thing that was clicked.
    */
   key: string;
-  kind: "actor" | "group" | "base";
-  /** The id of the actor, group or base this unit belongs to. */
+  kind: "actor" | "group" | "base" | "feature";
+  /** The id of the actor, group, base or feature this unit belongs to. */
   id: string;
-  /** Which unit within a group or base. Always 0 for an actor. */
+  /** Which unit within a group or base. Always 0 for an actor or a feature. */
   index: number;
-  /** Unit def name, as the document holds it. */
+  /** Unit def name, as the document holds it. For a feature, its feature
+   *  type, which is not a unit def. */
   def: string;
-  /** A `setup.participants` id. */
+  /** A `setup.participants` id. Empty for a feature, which belongs to nobody
+   *  and is drawn in {@link UNOWNED_COLOR}. */
   team: string;
   /** Where it stands, in elmos from the map's north-west corner. For a base's
    *  building that is where the engine will stand it, which is not always the
    *  point its layout names. */
   pos: Point;
   facing: Facing;
+  /** A feature's own turn in radians, 0 facing +z and positive toward +x,
+   *  which a feature has in place of a facing (issue #5843). */
+  heading?: number;
 }
 
 /** The key format, in one place, so a picker can build a key to look up by. */
@@ -53,7 +58,9 @@ export function placementKey(
   id: string,
   index = 0,
 ): string {
-  return kind === "actor" ? `actor:${id}` : `${kind}:${id}#${index}`;
+  return kind === "actor" || kind === "feature"
+    ? `${kind}:${id}`
+    : `${kind}:${id}#${index}`;
 }
 
 /** Which document entry a drawn object belongs to. */
@@ -75,7 +82,8 @@ export function parsePlacementKey(key: string): PlacementRef | null {
   if (colon < 0) return null;
   const kind = key.slice(0, colon);
   const rest = key.slice(colon + 1);
-  if (kind === "actor") return rest ? { kind, id: rest, index: 0 } : null;
+  if (kind === "actor" || kind === "feature")
+    return rest ? { kind, id: rest, index: 0 } : null;
   if (kind !== "group" && kind !== "base") return null;
   const hash = rest.lastIndexOf("#");
   if (hash <= 0) return null;

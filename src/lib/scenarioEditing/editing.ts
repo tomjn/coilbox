@@ -34,6 +34,7 @@ import type {
   Point,
   Scenario,
   ScenarioActor,
+  ScenarioFeature,
   ScenarioGroup,
 } from "@/scenario/model";
 import { baseBuildings } from "@/scenario/model";
@@ -145,6 +146,15 @@ export function movePlacement(
     return groups === scenario.groups ? scenario : { ...scenario, groups };
   }
 
+  // A feature lands where it was dropped: the engine stands one at any point,
+  // not on the build grid (issue #5843).
+  if (ref.kind === "feature") {
+    return editFeature(scenario, ref.id, (feature) => ({
+      ...feature,
+      pos: shift(feature.pos),
+    }));
+  }
+
   const origin = scenario.bases.find((entry) => entry.id === ref.id)?.origin;
   if (!origin) return scenario;
   return editBaseBuilding(scenario, ref, how, (building) => {
@@ -163,7 +173,9 @@ export function movePlacement(
 }
 
 /** Whether the thing a key names has a facing to turn. A group's units are
- *  spawned facing south together, so a group has none. */
+ *  spawned facing south together, so a group has none. A feature turns to any
+ *  angle rather than a quarter at a time, which is its own control (issue
+ *  #5844), so the quarter turn leaves it alone. */
 export function canTurn(key: string): boolean {
   const ref = parsePlacementKey(key);
   return ref?.kind === "actor" || ref?.kind === "base";
@@ -290,6 +302,10 @@ export function removePlacement(
     return groups === scenario.groups ? scenario : { ...scenario, groups };
   }
 
+  if (ref.kind === "feature") {
+    return editFeature(scenario, ref.id, () => null);
+  }
+
   return removeBuilding(scenario, ref.id, ref.index, how);
 }
 
@@ -352,6 +368,19 @@ export function duplicatePlacement(
     };
   }
 
+  if (ref.kind === "feature") {
+    const feature = scenario.features?.find((one) => one.id === ref.id);
+    if (!feature) return null;
+    const id = crypto.randomUUID();
+    return {
+      scenario: addFeature(scenario, id, {
+        ...feature,
+        pos: shift(feature.pos),
+      }),
+      key: placementKey("feature", id),
+    };
+  }
+
   const base = scenario.bases.find((one) => one.id === ref.id);
   if (!base) return null;
   const buildings = baseBuildings(scenario.blueprints, base);
@@ -395,6 +424,57 @@ export function addActor(
     ...scenario,
     actors: [...scenario.actors, { ...actor, id, pos: round(actor.pos) }],
   };
+}
+
+/**
+ * The document with one more feature on it (issue #5843), the id passed in for
+ * the reason {@link addActor} takes one.
+ */
+export function addFeature(
+  scenario: Scenario,
+  id: string,
+  feature: Omit<ScenarioFeature, "id">,
+): Scenario {
+  return {
+    ...scenario,
+    features: [
+      ...(scenario.features ?? []),
+      { ...feature, id, pos: round(feature.pos) },
+    ],
+  };
+}
+
+/**
+ * The document with one feature changed by `update`, or dropped when it
+ * returns null. The same document when no feature has that id. A list left
+ * empty is taken off the document, which is how one that never placed a
+ * feature is written.
+ */
+export function editFeature(
+  scenario: Scenario,
+  id: string,
+  update: (feature: ScenarioFeature) => ScenarioFeature | null,
+): Scenario {
+  const before = scenario.features ?? [];
+  const features = edit<ScenarioFeature>(before, id, update);
+  if (features === before) return scenario;
+  if (features.length > 0) return { ...scenario, features };
+  const { features: _gone, ...rest } = scenario;
+  return rest;
+}
+
+/** The document with a feature's name set, or taken off when it is blank. */
+export function renameFeature(
+  scenario: Scenario,
+  id: string,
+  name: string,
+): Scenario {
+  const trimmed = name.trim();
+  return editFeature(scenario, id, (feature) => {
+    if ((feature.name ?? "") === trimmed) return feature;
+    const { name: _old, ...rest } = feature;
+    return trimmed ? { ...rest, name: trimmed } : rest;
+  });
 }
 
 /**

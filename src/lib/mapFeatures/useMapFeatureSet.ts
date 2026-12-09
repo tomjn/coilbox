@@ -51,8 +51,55 @@ function once<T>(
   return pending;
 }
 
+/**
+ * Every feature type the engine would load for a game, on a map when one is
+ * named, read once a session for each.
+ */
+export function readFeatureDefs(
+  enginePath: string,
+  dataDir: string,
+  gameArchive: string,
+  map: string | undefined,
+): Promise<FeatureDefsResult> {
+  return once(
+    featureDefsAsked,
+    `${dataDir}\u0000${enginePath}\u0000${gameArchive}\u0000${map ?? ""}`,
+    () => unitsyncFeatureDefs({ enginePath, dataDir, gameArchive, map }),
+  );
+}
+
+/**
+ * The file name of the archive a map is in, which the model reader opens as a
+ * game archive to read the models the map ships. The scan names a map's
+ * archive by a display name, which the model reader cannot open, so the file
+ * comes from the archive tree, as the map detail page's own delete and
+ * decompile buttons get it. `loading` is true while that read is in flight.
+ */
+export function useMapArchiveFile(
+  enginePath: string | undefined,
+  dataDir: string | undefined,
+  mapName: string | undefined,
+  enabled = true,
+): { file: string | undefined; loading: boolean } {
+  const scan = useUnitsyncScan(
+    enabled ? enginePath : undefined,
+    enabled ? dataDir : undefined,
+  );
+  const listed = scan.data?.maps.find((m) => m.name === mapName)?.archives[0]
+    ?.name;
+  const archiveTree = useUnitsyncArchiveTree(
+    enabled ? enginePath : undefined,
+    enabled ? dataDir : undefined,
+    listed,
+  );
+  return {
+    file: archiveTree.tree?.archivePath?.split(/[\\/]/).pop(),
+    loading: archiveTree.loading,
+  };
+}
+
 /** Read the models `objects` name, from the game and then from the map. */
-async function readModels(
+export async function readModels(
   enginePath: string,
   dataDir: string,
   gameArchive: string,
@@ -123,17 +170,8 @@ export function useMapFeatureSet(
     return (games ?? []).find((g) => g.name === wanted) ?? offered[0];
   }, [games, gameName, draft?.gameName]);
   const gameArchive = game?.primaryArchive.name;
-  // The scan names a map's archive by a display name, which the model reader
-  // cannot open, so the file comes from the archive tree, as the map detail
-  // page's own delete and decompile buttons get it.
-  const listed = scan.data?.maps.find((m) => m.name === mapName)?.archives[0]
-    ?.name;
-  const archiveTree = useUnitsyncArchiveTree(
-    enabled ? enginePath : undefined,
-    enabled ? dataDir : undefined,
-    listed,
-  );
-  const mapArchive = archiveTree.tree?.archivePath?.split(/[\\/]/).pop();
+  const archiveTree = useMapArchiveFile(enginePath, dataDir, mapName, enabled);
+  const mapArchive = archiveTree.file;
 
   const [state, setState] = useState<{
     key: string;
@@ -161,17 +199,7 @@ export function useMapFeatureSet(
           `${dataDir}\u0000${enginePath}\u0000${mapName}`,
           () => unitsyncMapFeatures({ enginePath, dataDir, map: mapName }),
         ),
-        once(
-          featureDefsAsked,
-          `${dataDir}\u0000${enginePath}\u0000${gameArchive}\u0000${mapName}`,
-          () =>
-            unitsyncFeatureDefs({
-              enginePath,
-              dataDir,
-              gameArchive,
-              map: mapName,
-            }),
-        ),
+        readFeatureDefs(enginePath, dataDir, gameArchive, mapName),
       ]);
       if (placed.features.length === 0) return null;
       const types = new Map(defs.features.map((t) => [t.name, t]));

@@ -180,6 +180,8 @@ export function positionOn(scenario: Scenario, key: string): Point | null {
   // moved is the group's.
   if (ref.kind === "group")
     return scenario.groups.find((one) => one.id === ref.id)?.pos ?? null;
+  if (ref.kind === "feature")
+    return scenario.features?.find((one) => one.id === ref.id)?.pos ?? null;
   const base = scenario.bases.find((one) => one.id === ref.id);
   if (!base) return null;
   const building = baseBuildings(scenario.blueprints, base)[ref.index];
@@ -279,9 +281,11 @@ export function thingWords(things: MapThings, key: string): string {
   const where =
     placement.kind === "actor"
       ? t`actor`
-      : placement.kind === "group"
-        ? t`unit ${place}`
-        : t`building ${place}`;
+      : placement.kind === "feature"
+        ? t`feature`
+        : placement.kind === "group"
+          ? t`unit ${place}`
+          : t`building ${place}`;
   // An actor nobody has named is listed under its own unit type, so saying the
   // entry's name as well would be saying "armcom, actor, armcom".
   const def = placement.def;
