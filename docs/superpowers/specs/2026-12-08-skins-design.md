@@ -113,7 +113,7 @@ A panel is one HTML file from the skin, drawn in a frame. It is how a skin runs 
 
 Coilbox reads the HTML file and gives it to the frame as `srcdoc`, with three things added at the top:
 
-- A CSP meta tag that allows scripts, styles, images, media, fonts and `fetch` from the skin's own folder only, written as a path (`coilbox://localhost/skin/<id>/`, and `http://coilbox.localhost/skin/<id>/` on Windows). It allows inline scripts and styles, `data:` and `blob:` images, and nothing else. Nested frames and form posts are off.
+- A CSP meta tag that allows scripts, styles, images, media, fonts and `fetch` from the skin's own folder only, written as a path (`coilbox://localhost/skin/<id>/`, and `http://coilbox.localhost/skin/<id>/` on Windows). It allows inline scripts and styles, `data:` and `blob:` images, `blob:` media (Linux cannot play media from the skin's folder, so a panel there plays its own sound from a `blob:`, #5833), and nothing else. Nested frames and form posts are off.
 - A `<base>` tag pointing at the panel file's folder, so a normal build's relative paths resolve.
 - A script that runs before the skin's own and deletes WebRTC from the page: `RTCPeerConnection`, `webkitRTCPeerConnection`, `RTCSessionDescription`, `RTCIceCandidate`, `RTCDataChannel`, `RTCRtpSender`, `RTCRtpReceiver`, `RTCRtpTransceiver`, `RTCCertificate`, `RTCDtlsTransport`, `RTCIceTransport` and `RTCSctpTransport`. The CSP cannot stop WebRTC, and nothing else in the page needs removing.
 

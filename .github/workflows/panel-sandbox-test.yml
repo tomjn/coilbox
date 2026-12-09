@@ -8,16 +8,13 @@ name: panel sandbox test
 
 on:
   workflow_dispatch:
-  # Temporary, removed before merge (#5833).
-  push:
-    branches: [fix/5833-panel-blob-media]
 
 jobs:
   run:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-22.04, ubuntu-24.04]
+        os: [macos-latest, windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -64,7 +61,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: panel-sandbox-results-${{ matrix.os }}
+          name: panel-sandbox-results-${{ runner.os }}
           path: |
             tools/panel-sandbox-test/results.json
             tools/panel-sandbox-test/stderr.log

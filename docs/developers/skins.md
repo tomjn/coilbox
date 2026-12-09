@@ -181,7 +181,7 @@ A panel runs in an `<iframe sandbox="allow-scripts">` under a content security p
 
 - run inline scripts and scripts from the skin's folder
 - use inline styles and stylesheets from the skin's folder
-- load pictures, sound, video and fonts from the skin's folder, `data:` and `blob:` pictures, and `blob:` sound and video
+- load pictures, sound, video and fonts from the skin's folder, `data:` and `blob:` pictures, and `blob:` media
 - `fetch` files from the skin's folder
 
 Everything else is turned off. A panel cannot:
