@@ -44,9 +44,11 @@ export function ScenarioSelectionBar({
       what={
         placement.kind === "actor"
           ? t`actor`
-          : placement.kind === "group"
-            ? t`group unit ${number}`
-            : t`base building ${number}`
+          : placement.kind === "feature"
+            ? t`feature`
+            : placement.kind === "group"
+              ? t`group unit ${number}`
+              : t`base building ${number}`
       }
     >
       {children}
@@ -163,6 +165,39 @@ export function ZoneBar({
         {size}
       </span>
     </div>
+  );
+}
+
+/**
+ * A placed feature's name (issue #5843), which is what the contents list calls
+ * it. Blank takes the name off, and it is listed under its type again.
+ */
+export function FeatureNameField({
+  name,
+  type,
+  onRename,
+}: {
+  name: string;
+  /** The feature type, shown in the empty field as what it is called now. */
+  type: string;
+  onRename: (name: string) => void;
+}) {
+  const { t } = useLingui();
+  const [text, setText] = useFieldText(name);
+  return (
+    <Input
+      aria-label={t`Feature name`}
+      placeholder={type}
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => {
+        if (text.trim() !== name) onRename(text);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+      className="h-7 w-40 text-xs"
+    />
   );
 }
 

@@ -33,7 +33,7 @@ import {
 import { parseZoneKey, zoneCenter, zoneExtent, zoneKey } from "./zones";
 
 /** The kinds of thing the list holds, in the order it lists them. */
-export type ContentKind = "actor" | "group" | "base" | "zone";
+export type ContentKind = "actor" | "group" | "base" | "feature" | "zone";
 
 /** One thing the document put on the map. */
 export interface ContentEntry {
@@ -43,8 +43,8 @@ export interface ContentEntry {
    */
   key: string;
   kind: ContentKind;
-  /** The id of the actor, group or base, for matching a selection back to
-   *  the entry it belongs to. */
+  /** The id of the actor, group, base or feature, for matching a selection
+   *  back to the entry it belongs to. */
   id: string;
   label: string;
   /** What it is made of, in a few words. */
@@ -54,8 +54,8 @@ export interface ContentEntry {
   /** How far it reaches from `pos`, in elmos, so the camera can stand back far
    *  enough to show all of it. A zone is kilometres across. */
   span: number;
-  /** The participant it belongs to, or null for a zone, which is a piece of
-   *  ground and belongs to nobody. */
+  /** The participant it belongs to, or null for a zone or a feature, which
+   *  belong to nobody. */
   team: string | null;
 }
 
@@ -97,7 +97,7 @@ function baseSpan(
 
 /**
  * Everything the document puts on the map, in the order the map draws it:
- * actors, then groups, then bases, then zones.
+ * actors, then groups, then bases, then features, then zones.
  *
  * An actor goes by its display name when it has one, the way every other picker
  * in the editor offers one, and a group by its name as `groupLabels` reads it,
@@ -109,12 +109,16 @@ function baseSpan(
  * the ray reaches first, which is decided by how the sheets drape, so a zone
  * drawn inside another can be impossible to select by clicking at all (#911).
  * Picking it out of a list does not depend on hitting the right pixel.
+ *
+ * A feature goes by the name an author gave it, and by its type until then
+ * (issue #5843), the same way an unnamed actor goes by its unit type.
  */
 export function sceneContents(
   scenario: Pick<
     Scenario,
     "actors" | "groups" | "bases" | "blueprints" | "zones"
-  >,
+  > &
+    Partial<Pick<Scenario, "features">>,
 ): ContentEntry[] {
   const actorLabels = uniqueLabels(
     scenario.actors.map((actor) => actor.state?.name?.trim() || actor.unitDef),
@@ -159,6 +163,20 @@ export function sceneContents(
       team: base.team,
     };
   });
+  const placedFeatures = scenario.features ?? [];
+  const featureLabels = uniqueLabels(
+    placedFeatures.map((feature) => feature.name || feature.featureDef),
+  );
+  const features = placedFeatures.map<ContentEntry>((feature, i) => ({
+    key: placementKey("feature", feature.id),
+    kind: "feature",
+    id: feature.id,
+    label: featureLabels[i],
+    detail: feature.featureDef,
+    pos: feature.pos,
+    span: 0,
+    team: null,
+  }));
   const zoneLabels = uniqueLabels(scenario.zones.map((zone) => zone.name));
   const zones = scenario.zones.map<ContentEntry>((zone, i) => ({
     key: zoneKey(zone.id),
@@ -170,7 +188,7 @@ export function sceneContents(
     span: Math.max(...Object.values(zoneExtent(zone))),
     team: null,
   }));
-  return [...actors, ...groups, ...bases, ...zones];
+  return [...actors, ...groups, ...bases, ...features, ...zones];
 }
 
 /** A layout the scenario holds that no base is placed from. */

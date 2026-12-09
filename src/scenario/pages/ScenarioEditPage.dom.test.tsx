@@ -70,6 +70,9 @@ const { useGameUnits } = vi.hoisted(() => ({
   useGameUnits: vi.fn(() => ({ units: [], loading: false })),
 }));
 vi.mock("@/content/useGameUnits", () => ({ useGameUnits }));
+vi.mock("@/lib/mapFeatures/useGameFeatures", () => ({
+  useGameFeatures: () => ({ features: [], loading: false }),
+}));
 vi.mock("@/content/pages/components/UnitPicker", () => ({
   UnitGameProvider: ({ children }: { children: React.ReactNode }) => children,
 }));

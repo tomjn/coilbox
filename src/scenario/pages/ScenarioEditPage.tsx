@@ -36,6 +36,7 @@ import { ErrorBoundary } from "@/general/ErrorBoundary";
 import { describeError } from "@/i18n/uiError";
 import { lockedExportedUnits } from "@/lego/locks";
 import { useLegoProjects } from "@/lego/projects";
+import { useGameFeatures } from "@/lib/mapFeatures/useGameFeatures";
 import {
   type EditHistory,
   emptyHistory,
@@ -184,10 +185,19 @@ export default function ScenarioEditPage() {
   // an answer to the validator ("coilbox could not read this game's units"), and
   // a read still in flight is not that answer.
   const mapExtent = useScenarioMapExtent(scenario?.setup.mapName ?? "");
+  // The feature types a placed feature is checked against, read only once the
+  // scenario places one (issue #5843).
+  const featureTypes = useGameFeatures(
+    scenario?.setup.gameName ?? "",
+    scenario?.setup.mapName,
+    (scenario?.features?.length ?? 0) > 0,
+  );
   const problems = useMissionProblems(
     scenario,
     mapExtent,
     gameUnits.loading ? undefined : gameUnits.units,
+    undefined,
+    featureTypes.loading ? undefined : featureTypes.features,
   );
   // The same problems, flattened for the panels that put one next to the
   // field it is about (issue #2287). The drawer keeps the split between what

@@ -18,6 +18,8 @@ import {
   useUnitsyncUnitDataset,
 } from "@/content/config";
 import { useReduceMotion } from "@/general/display";
+import { useGameFeatures } from "@/lib/mapFeatures/useGameFeatures";
+import { readModels } from "@/lib/mapFeatures/useMapFeatureSet";
 import type { MapScene3D } from "@/lib/mapScene";
 import { scenarioPlacements } from "@/lib/scenarioEditing/placements";
 import { usePreferredTarget } from "@/play/config";
@@ -179,18 +181,37 @@ export function useScenarioUnits(
     return out;
   }, [dataset]);
 
+  // The feature types the document's placed features name (issue #5843), read
+  // only once it places one. A feature's model is in the game, or failing that
+  // in the map's own archive, which is where a map ships its trees and rocks.
+  const placesFeatures = (scenario.features?.length ?? 0) > 0;
+  const featureTypes = useGameFeatures(
+    gameName,
+    scenario.setup.mapName,
+    placesFeatures,
+  );
+  const featureObjects = useMemo(() => {
+    const out = new Map<string, string>();
+    for (const type of featureTypes.features) {
+      if (type.object) out.set(type.name, type.object);
+    }
+    return out;
+  }, [featureTypes.features]);
+  const mapArchive = featureTypes.mapArchive;
+
   // Where the engine will stand each of a base's buildings, so a model is drawn
   // on the same point as its own footprint square (#1421). Built from the same
   // dataset the footprints are, so the two agree even before it has been read,
   // when every unit is taken to stand on one square.
   const snap = useMemo(() => buildGridSnap(dataset?.units ?? []), [dataset]);
 
-  const { actors, groups, bases, blueprints } = scenario;
+  const { actors, groups, bases, blueprints, features } = scenario;
   const placements = useMemo(
     // These registries are the whole input, so a change to anything else in the
     // document leaves the drawn scene alone.
-    () => scenarioPlacements({ actors, groups, bases, blueprints }, snap),
-    [actors, groups, bases, blueprints, snap],
+    () =>
+      scenarioPlacements({ actors, groups, bases, blueprints, features }, snap),
+    [actors, groups, bases, blueprints, features, snap],
   );
 
   const drawn = useMemo(
@@ -210,8 +231,20 @@ export function useScenarioUnits(
   // Everything the layer calls back into, behind a ref: the layer outlives a
   // render, and rebuilding it whenever a closure changed identity would throw
   // away every model it has read.
-  const lookups = useRef({ objectNames, participants, resolve: archive });
-  lookups.current = { objectNames, participants, resolve: archive };
+  const lookups = useRef({
+    objectNames,
+    featureObjects,
+    participants,
+    resolve: archive,
+    mapArchive,
+  });
+  lookups.current = {
+    objectNames,
+    featureObjects,
+    participants,
+    resolve: archive,
+    mapArchive,
+  };
 
   // The engine's own heights, fetched upstream so one read serves both the
   // terrain the preview displaces and the ground a verdict is worked out on.
@@ -259,18 +292,24 @@ export function useScenarioUnits(
       worldHeight,
       minHeight,
       maxHeight,
-      objectName: (def) => lookups.current.objectNames.get(def.toLowerCase()),
+      objectName: (def, kind) =>
+        (kind === "feature"
+          ? lookups.current.featureObjects
+          : lookups.current.objectNames
+        ).get(def.toLowerCase()),
       loadModels: (objects) => {
         const gameArchive = lookups.current.resolve;
         if (!enginePath || !dataDir || !gameArchive) {
           return Promise.reject(new Error("no game to read models from"));
         }
-        return loadUnitsyncUnitModels(
-          enginePath,
-          dataDir,
-          gameArchive,
-          objects,
-        );
+        // Only a document placing features looks in the map for a model the
+        // game has not got, so a unit's missing model costs what it always did.
+        const fromMap = lookups.current.featureObjects.size
+          ? lookups.current.mapArchive
+          : undefined;
+        return fromMap
+          ? readModels(enginePath, dataDir, gameArchive, fromMap, objects)
+          : loadUnitsyncUnitModels(enginePath, dataDir, gameArchive, objects);
       },
       teamColor: (team) => teamColor(lookups.current.participants, team),
       motion: () => !still.current,
@@ -308,9 +347,10 @@ export function useScenarioUnits(
   // Nothing is drawn until the game's unit defs have settled one way or the
   // other. Drawing before that fills the map with marker boxes for units the
   // game does have, and says so in the caption.
-  const defsReady = archive
-    ? status === "ready" || status === "error" || status === "unsyncable"
-    : !scan.loading;
+  const defsReady =
+    (archive
+      ? status === "ready" || status === "error" || status === "unsyncable"
+      : !scan.loading) && !(placesFeatures && featureTypes.loading);
   // biome-ignore lint/correctness/useExhaustiveDependencies: colorKey is what changed when a team's colour did, which the layer reads through its ref rather than its arguments
   useEffect(() => {
     if (!layer || !defsReady) return;
@@ -333,7 +373,7 @@ export function useScenarioUnits(
     // `objectNames` rather than the archive name: a dataset already in the
     // session cache resolves in the same render the archive does, so keying on
     // the archive alone would leave the first draw's markers on the map.
-  }, [layer, drawn, colorKey, defsReady, objectNames]);
+  }, [layer, drawn, colorKey, defsReady, objectNames, featureObjects]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new version is a new reader, which is what redraws what lies on the ground
   const groundAt = useCallback(

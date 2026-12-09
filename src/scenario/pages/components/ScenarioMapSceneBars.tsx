@@ -17,7 +17,11 @@ import {
   sharingLayout,
   substituteQueues,
 } from "@/lib/scenarioEditing/bases";
-import { editActor, setActorState } from "@/lib/scenarioEditing/editing";
+import {
+  editActor,
+  renameFeature,
+  setActorState,
+} from "@/lib/scenarioEditing/editing";
 import {
   absentIn,
   noSlopeIn,
@@ -44,6 +48,7 @@ import { FacingSelect } from "./FacingSelect";
 import { groupLabel } from "./groups";
 import {
   ClickMapBar,
+  FeatureNameField,
   ScenarioSelectionBar,
   SelectionCountBar,
 } from "./ScenarioMapBars";
@@ -171,6 +176,10 @@ export function PlacementSelectionBar({
     (picked.kind === "base" &&
       scenario.bases.find((b) => b.id === picked.id)) ||
     null;
+  const pickedFeature =
+    (picked.kind === "feature" &&
+      scenario.features?.find((f) => f.id === picked.id)) ||
+    null;
   const pickedLayout = pickedBase
     ? scenario.blueprints.find((b) => b.id === pickedBase.blueprint)
     : undefined;
@@ -191,6 +200,16 @@ export function PlacementSelectionBar({
           }
           onState={(state) =>
             onChange((doc) => setActorState(doc, pickedActor.id, state))
+          }
+        />
+      )}
+      {pickedFeature && (
+        <FeatureNameField
+          key={pickedFeature.id}
+          name={pickedFeature.name ?? ""}
+          type={pickedFeature.featureDef}
+          onRename={(name) =>
+            onChange((doc) => renameFeature(doc, pickedFeature.id, name))
           }
         />
       )}

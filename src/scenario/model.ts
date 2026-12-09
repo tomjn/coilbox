@@ -161,6 +161,10 @@ export type ScenarioFeature = {
    * it creates the feature, so the document never holds that number.
    */
   heading: number;
+  /** What the editor's contents list calls it (issue #5843). Absent until an
+   *  author names it, and then it is listed under its type. Never compiled:
+   *  the game has nowhere to show a feature's name. */
+  name?: string;
   /** The difficulties this feature is placed at. Absent is every one. */
   difficulty?: DifficultyRange;
 };
@@ -758,11 +762,13 @@ function parseFeature(f: Record<string, unknown>): ScenarioFeature | null {
   const featureDef = id(f.featureDef);
   const pos = parsePoint(f.pos);
   if (fid === undefined || featureDef === undefined || !pos) return null;
+  const name = str(f.name)?.trim();
   return {
     id: fid,
     featureDef: featureDef.toLowerCase(),
     pos,
     heading: num(f.heading) ?? 0,
+    ...(name ? { name } : {}),
     ...difficultyOf(f.difficulty),
   };
 }
