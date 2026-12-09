@@ -2923,6 +2923,10 @@ msgstr ""
 msgid "{far, plural, one {# square {way}} other {# squares {way}}}"
 msgstr "{far, plural, one {# τετράγωνο {way}} other {# τετράγωνα {way}}}"
 
+#: src/scenario/pages/components/selection.ts
+msgid "{featureCount, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -7312,6 +7316,10 @@ msgstr "{total, plural, one {{failed} από # bot δεν ήταν δυνατό 
 msgid "{total, plural, one {# building, and it has room here.} other {# buildings, and they all have room here.}}"
 msgstr "{total, plural, one {# κτίριο, και έχει χώρο εδώ.} other {# κτίρια, και όλα έχουν χώρο εδώ.}}"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "{total, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{total, plural, one {# file.} other {# files.}}"
@@ -7352,6 +7360,11 @@ msgstr "{total, plural, one {Μετακινήθηκε # στοιχείο {step} 
 #, fuzzy
 msgid "{total, plural, one {Only {affordableUnits} of this layout's # unit fits in this hour's allowance for {game}.} other {Only {affordableUnits} of this layout's # units fit in this hour's allowance for {game}.}}"
 msgstr "{total, plural, one {Μόνο {affordableUnits} από τη # μονάδα αυτής της διάταξης χωράει στο όριο αυτής της ώρας για το {game}.} other {Μόνο {affordableUnits} από τις # μονάδες αυτής της διάταξης χωρούν στο όριο αυτής της ώρας για το {game}.}}"
+
+#. placeholder {0}: features.length
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "{total} of {0} features"
+msgstr ""
 
 #: src/content/pages/GameUnitsPage.tsx
 #, fuzzy
@@ -24087,8 +24100,17 @@ msgstr "Προσθήκη του σχήματος {name} στα αγαπημέν�
 msgid "Favourites"
 msgstr "Αγαπημένα"
 
+#: src/scenario/pages/components/mapKeyboard.ts
+#: src/scenario/pages/components/ScenarioMapBars.tsx
+msgid "feature"
+msgstr ""
+
 #: src/scenario/validate.ts
 msgid "Feature"
+msgstr ""
+
+#: src/scenario/pages/components/ScenarioMapBars.tsx
+msgid "Feature name"
 msgstr ""
 
 #: src/content/libraryGames.ts
@@ -24107,6 +24129,8 @@ msgid "Featured games"
 msgstr "Προτεινόμενα παιχνίδια"
 
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#: src/scenario/pages/components/FeaturePicker.tsx
+#: src/scenario/pages/components/modes.tsx
 msgid "Features"
 msgstr ""
 
@@ -34692,6 +34716,14 @@ msgstr "Καμία αποτυχημένη λήψη."
 msgid "No favourites yet."
 msgstr "Κανένα αγαπημένο ακόμη."
 
+#: src/scenario/validate.ts
+msgid "no feature type called \"{def}\" in {game} or on its map"
+msgstr ""
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "No features match."
+msgstr ""
+
 #: src/workshop/weaponSlots.ts
 #, fuzzy
 msgid "No field coilbox knows names it, so the game's own Lua may use it by name, or nothing does."
@@ -35167,6 +35199,10 @@ msgstr "Καμία αποστολή ακόμη"
 #, fuzzy
 msgid "No missions yet. Add one from a saved skirmish preset, or from a scenario."
 msgstr "Καμία αποστολή ακόμη. Προσθέστε μία από μια αποθηκευμένη προρρύθμιση αψιμαχίας ή από ένα σενάριο."
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "no model"
+msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -39644,6 +39680,14 @@ msgstr "Επιλέξτε ένα κτίριο και κάντε κλικ στον
 msgid "Pick a collection"
 msgstr "Επιλέξτε συλλογή"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Pick a feature"
+msgstr ""
+
+#: src/scenario/pages/components/modes.tsx
+msgid "Pick a feature, then click the map to place one. Escape stops placing."
+msgstr ""
+
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #: src/sound/MusicSource.tsx
@@ -41844,6 +41888,10 @@ msgstr "Ανάγνωση συμβάντων…"
 #, fuzzy
 msgid "Reading every unit definition in {gameLabel}. This mounts the game's archives and can take a while the first time."
 msgstr "Ανάγνωση κάθε ορισμού μονάδας στο {gameLabel}. Αυτό φορτώνει τις αρχειοθήκες του παιχνιδιού και μπορεί να διαρκέσει λίγο την πρώτη φορά."
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Reading features"
+msgstr ""
 
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lego/pages/components/TestDrawer.tsx
@@ -44194,6 +44242,10 @@ msgstr "Περιπλάνηση"
 msgid "Rock"
 msgstr "Λίκνισμα"
 
+#: src/scenario/pages/components/modes.tsx
+msgid "Rocks, trees and wrecks standing on the map from the start."
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Role"
@@ -45398,6 +45450,14 @@ msgstr "Αναζήτηση λήψεων…"
 #, fuzzy
 msgid "Search emoji"
 msgstr "Αναζήτηση emoji"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Search features"
+msgstr ""
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Search features…"
+msgstr ""
 
 #: src/components/ui/command.tsx
 #, fuzzy
@@ -49283,6 +49343,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop ignoring {name}"
 msgstr "Τέλος αγνόησης του {name}"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Stop placing {value}"
+msgstr ""
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -57397,6 +57461,10 @@ msgstr "λειτουργικές μονάδες συναρμολογητή"
 #, fuzzy
 msgid "Unit builder modules"
 msgstr "Λειτουργικές μονάδες συναρμολογητή"
+
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Unit corpses and heaps"
+msgstr ""
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
