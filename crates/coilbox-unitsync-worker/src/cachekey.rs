@@ -147,6 +147,7 @@ pub const KIND_MAP: &str = "map";
 pub const KIND_MAP_META: &str = "mapmeta";
 const KIND_ARCHIVE_HASH: &str = "maphash";
 const KIND_MAP_SKYBOX: &str = "mapskybox";
+const KIND_MAP_FEATURES: &str = "mapfeatures";
 const KIND_ARCHIVE_TREE: &str = "archivetree";
 const KIND_SKIRMISH_ENGINE: &str = "skirmishai-engine";
 const KIND_SKIRMISH_GAME: &str = "skirmishai-game";
@@ -328,6 +329,16 @@ pub fn map_skybox_key(
     map_identity(KIND_MAP_SKYBOX, archive, map_name, file_name)
 }
 
+/// The features a map's `.smf` places (issue #5837), apart from the other map
+/// blobs and with the same identity as they have.
+pub fn map_features_key(
+    archive: Option<&ArchiveStamp>,
+    map_name: &str,
+    file_name: Option<&str>,
+) -> Option<String> {
+    map_identity(KIND_MAP_FEATURES, archive, map_name, file_name)
+}
+
 /// An archive's member tree (issue #3736). A game's archive resolves, so it is
 /// keyed on its stamp. A map is listed by its versioned name, which usually does
 /// not resolve, so it is keyed on that name and its map file name instead.
@@ -507,6 +518,7 @@ mod tests {
         let map = map();
         let skybox = map_skybox_key(Some(&map), MAP_NAME, Some(MAP_FILE)).unwrap();
         let tree = archive_tree_key(Some(&map), MAP_NAME, Some(MAP_FILE)).unwrap();
+        let features = map_features_key(Some(&map), MAP_NAME, Some(MAP_FILE)).unwrap();
         for other in [
             map_info_key(Some(&map), MAP_NAME, Some(MAP_FILE)).unwrap(),
             map_meta_key(Some(&map), MAP_NAME, Some(MAP_FILE)).unwrap(),
@@ -514,8 +526,12 @@ mod tests {
         ] {
             assert_ne!(skybox, other);
             assert_ne!(tree, other);
+            assert_ne!(features, other);
         }
         assert_ne!(skybox, tree);
+        assert_ne!(features, skybox);
+        assert_ne!(features, tree);
+        assert_eq!(map_features_key(None, MAP_NAME, None), None);
 
         let by_name = map_skybox_key(None, MAP_NAME, Some(MAP_FILE)).unwrap();
         assert!(

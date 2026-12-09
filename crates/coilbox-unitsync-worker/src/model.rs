@@ -513,6 +513,37 @@ pub struct HeightFieldOutput {
     pub errors: Vec<String>,
 }
 
+/// One feature a map's `.smf` places: a tree, a rock, a geothermal vent
+/// (issue #5837).
+#[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
+pub struct PlacedFeature {
+    /// The feature type's name, lowercased as the engine lowercases it before it
+    /// looks the def up, so it is the `name` of the matching `FeatureTypeDef`
+    /// from the feature defs read.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// World position in elmos. `y` is the height the file stores, which the
+    /// engine does not use: it stands the feature on the ground at `x` and `z`.
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
+    /// Which way it faces, in radians about the up axis. 0 faces +z, which is
+    /// south, and a positive angle turns it toward +x, which is east.
+    pub rotation: f32,
+}
+
+/// Output of the `--map-features` mode: every feature a map's `.smf` places, in
+/// the order the file lists them (issue #5837).
+///
+/// Only the file's own feature block. A map can also place features from Lua in
+/// its archive, and those are not in this list.
+#[derive(Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct MapFeaturesOutput {
+    pub features: Vec<PlacedFeature>,
+    pub errors: Vec<String>,
+}
+
 /// The map's raw metal density grid, returned by the lazy `metal-field` mode: the
 /// file the grid was written to plus the extractor radius the map declares.
 ///

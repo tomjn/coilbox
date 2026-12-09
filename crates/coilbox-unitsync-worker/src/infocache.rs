@@ -114,6 +114,12 @@ pub fn map_skybox_key(us: &Unitsync, map_name: &str) -> Option<String> {
     map_identity(us, map_name, cachekey::map_skybox_key)
 }
 
+/// Cache identity for the features a map's `.smf` places (issue #5837), the map
+/// identity in the `mapfeatures` namespace.
+pub fn map_features_key(us: &Unitsync, map_name: &str) -> Option<String> {
+    map_identity(us, map_name, cachekey::map_features_key)
+}
+
 /// Cache identity for an archive's member tree (issue #3736). A game's archive
 /// resolves and is keyed on its stamp. A map listed by its versioned name does
 /// not, and is keyed on that name and its map file's name, as every other map

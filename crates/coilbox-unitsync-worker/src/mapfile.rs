@@ -68,6 +68,11 @@ impl MapFile {
         })
     }
 
+    /// The features the `.smf` places.
+    pub(crate) fn features(&self) -> Result<Vec<smf::MapFeature>, smf::SmfError> {
+        smf::features(&self.smf)
+    }
+
     /// The height grid's size.
     pub(crate) fn height_size(&self) -> (u32, u32) {
         self.header.height_size()

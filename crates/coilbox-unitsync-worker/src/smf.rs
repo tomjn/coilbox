@@ -1,5 +1,5 @@
-//! The `.smf` feature block: every feature a map places, by type name and world
-//! position (issue #1733).
+//! The `.smf` feature block: every feature a map places, by type name, world
+//! position and rotation (issues #1733 and #5837).
 //!
 //! unitsync exposes a map's infomaps, its options and its `mapinfo.lua`, and
 //! nothing at all about the things standing on the ground. Those are in the map
@@ -60,6 +60,28 @@ pub struct MapFeature {
     pub x: f32,
     pub y: f32,
     pub z: f32,
+    /// Which way the feature faces, in radians. 0 faces +z, which is south on
+    /// the map, and a positive angle turns it toward +x, which is east. That is
+    /// the engine's heading, so a viewer rotates the model about its up axis by
+    /// this angle, and `(sin, cos)` of it is the direction its front points in
+    /// the ground plane.
+    ///
+    /// The file stores the engine's own 16 bit heading unit, where 32768 is a
+    /// half turn, in a float. See [`heading_to_radians`].
+    pub rotation: f32,
+}
+
+/// A feature's stored rotation as radians, the way the engine takes it.
+///
+/// `CFeatureHandler::LoadFeaturesFromMap` casts the stored float straight to a
+/// `short int` and uses that as the feature's heading, and a heading counts
+/// 32768 to a half turn (`SPRING_MAX_HEADING`). So the float is truncated and
+/// wrapped to 16 bits before it is scaled. That cast is undefined in C++ for a
+/// value outside the 16 bit range. Wrapping is what the platforms coilbox ships
+/// on do, and a stored value that far out is a map mistake the engine does not
+/// diagnose either.
+fn heading_to_radians(stored: f32) -> f32 {
+    f32::from(stored as i32 as i16) * (std::f32::consts::PI / 32768.0)
 }
 
 /// Why a map's features could not be read. A map with none is not one of these:
@@ -97,6 +119,11 @@ pub fn features(smf: &[u8]) -> Result<Vec<MapFeature>, SmfError> {
     if type_count < 0 || feature_count < 0 {
         return Err(SmfError::Truncated);
     }
+    // With no features the names have nothing to name. Some maps declare a name
+    // count their file cannot hold and the engine loads them anyway.
+    if feature_count == 0 {
+        return Ok(Vec::new());
+    }
 
     // The names, each ending at its own NUL. A name that never ends is a
     // truncated file rather than a name that runs to the end of the map.
@@ -127,6 +154,7 @@ pub fn features(smf: &[u8]) -> Result<Vec<MapFeature>, SmfError> {
         let x = read_f32(smf, record + 4).ok_or(SmfError::Truncated)?;
         let y = read_f32(smf, record + 8).ok_or(SmfError::Truncated)?;
         let z = read_f32(smf, record + 12).ok_or(SmfError::Truncated)?;
+        let rotation = heading_to_radians(read_f32(smf, record + 16).ok_or(SmfError::Truncated)?);
         // A type index outside the names is a map that disagrees with itself.
         // The feature is still somewhere, so it is kept under a name that says
         // what happened rather than dropped silently.
@@ -134,13 +162,19 @@ pub fn features(smf: &[u8]) -> Result<Vec<MapFeature>, SmfError> {
             .ok()
             .and_then(|index| names.get(index).cloned())
             .unwrap_or_else(|| format!("unknown-feature-type-{kind}"));
-        placed.push(MapFeature { kind, x, y, z });
+        placed.push(MapFeature {
+            kind,
+            x,
+            y,
+            z,
+            rotation,
+        });
     }
     Ok(placed)
 }
 
 /// One `MapFeatureStruct`: an `int` type index and five `float`s, of which the
-/// rotation and the relative size are not read.
+/// relative size is not read. The engine does not read it either.
 const FEATURE_RECORD: usize = 4 + 5 * 4;
 
 /// Where the fields the infomap reads need sit in `SMFHeader`.
@@ -248,6 +282,15 @@ mod tests {
 
     /// An `.smf` with only the header this reads and a feature block after it.
     fn smf_with(types: &[&str], placed: &[(i32, f32, f32, f32)]) -> Vec<u8> {
+        let turned: Vec<_> = placed
+            .iter()
+            .map(|&(k, x, y, z)| (k, x, y, z, 0.0))
+            .collect();
+        smf_turned(types, &turned)
+    }
+
+    /// As [`smf_with`], with each feature's stored rotation too.
+    fn smf_turned(types: &[&str], placed: &[(i32, f32, f32, f32, f32)]) -> Vec<u8> {
         let mut bytes = vec![0u8; OFF_FEATURE_PTR + 8];
         bytes[..MAGIC.len()].copy_from_slice(MAGIC);
         let feature_ptr = bytes.len() as i32;
@@ -259,12 +302,12 @@ mod tests {
             bytes.extend_from_slice(name.as_bytes());
             bytes.push(0);
         }
-        for (kind, x, y, z) in placed {
+        for (kind, x, y, z, rotation) in placed {
             bytes.extend_from_slice(&kind.to_le_bytes());
             bytes.extend_from_slice(&x.to_le_bytes());
             bytes.extend_from_slice(&y.to_le_bytes());
             bytes.extend_from_slice(&z.to_le_bytes());
-            bytes.extend_from_slice(&0f32.to_le_bytes()); // rotation
+            bytes.extend_from_slice(&rotation.to_le_bytes());
             bytes.extend_from_slice(&1f32.to_le_bytes()); // relativeSize
         }
         bytes
@@ -339,10 +382,41 @@ mod tests {
                 x: 1068.0,
                 y: 45.5,
                 z: 5026.0,
+                rotation: 0.0,
             }
         );
         let vents: Vec<&MapFeature> = found.iter().filter(|f| is_geovent(&f.kind)).collect();
         assert_eq!(vents.len(), 2);
+    }
+
+    /// The file stores the engine's own heading unit, 32768 to a half turn, and
+    /// the engine casts the float to a `short int` before it uses it
+    /// (`CFeatureHandler::LoadFeaturesFromMap`). The read gives radians, so a
+    /// reader needs no engine constants: a quarter turn is the stored 16384.
+    #[test]
+    fn a_features_rotation_is_read_as_radians_the_way_the_engine_takes_it() {
+        use std::f32::consts::{FRAC_PI_2, PI};
+        let smf = smf_turned(
+            &["TreeType0"],
+            &[
+                (0, 0.0, 0.0, 0.0, 0.0),
+                (0, 0.0, 0.0, 0.0, 16384.0),
+                (0, 0.0, 0.0, 0.0, -16384.0),
+                (0, 0.0, 0.0, 0.0, 32767.0),
+                // The engine truncates the float to a 16 bit integer.
+                (0, 0.0, 0.0, 0.0, 16384.9),
+                // One turn past a quarter turn wraps in 16 bits.
+                (0, 0.0, 0.0, 0.0, 16384.0 + 65536.0),
+            ],
+        );
+        let turns: Vec<f32> = features(&smf).unwrap().iter().map(|f| f.rotation).collect();
+        let near = |a: f32, b: f32| (a - b).abs() < 1e-5;
+        assert!(near(turns[0], 0.0), "{turns:?}");
+        assert!(near(turns[1], FRAC_PI_2), "{turns:?}");
+        assert!(near(turns[2], -FRAC_PI_2), "{turns:?}");
+        assert!(near(turns[3], PI * 32767.0 / 32768.0), "{turns:?}");
+        assert!(near(turns[4], FRAC_PI_2), "{turns:?}");
+        assert!(near(turns[5], FRAC_PI_2), "{turns:?}");
     }
 
     /// Half of this machine's maps place nothing, and the block still declares
@@ -350,6 +424,18 @@ mod tests {
     #[test]
     fn a_map_that_places_nothing_reads_as_no_features() {
         let smf = smf_with(&["TreeType0", "GeoVent"], &[]);
+        assert_eq!(features(&smf).unwrap(), Vec::new());
+    }
+
+    /// Green River Confluence v10 declares 4352 type names and places no
+    /// features, and its file ends 183 bytes after the block starts, so the names
+    /// are not there. Nothing is lost, and the engine loads the map, so it is
+    /// an empty answer and not a corrupt file.
+    #[test]
+    fn a_block_that_declares_names_it_does_not_hold_but_places_nothing_is_empty() {
+        let mut smf = smf_with(&[], &[]);
+        let start = smf.len() - 8;
+        smf[start..start + 4].copy_from_slice(&4352i32.to_le_bytes());
         assert_eq!(features(&smf).unwrap(), Vec::new());
     }
 

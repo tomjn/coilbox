@@ -587,6 +587,28 @@ pub fn build_height_field_args(
     args
 }
 
+/// Build args for `--map-features` mode: the map whose placed features to read
+/// and the optional on-disk info-blob cache dir (issue #5837).
+///
+/// The mode's fields live once in `coilbox_unitsync_worker::MapFeaturesArgs`, so
+/// this function only has to add `--lib`/`--datadir`.
+pub fn build_map_features_args(
+    lib: &str,
+    datadir: &str,
+    map: &str,
+    cache_dir: Option<&str>,
+) -> Vec<String> {
+    let mut args = build_args(lib, datadir);
+    args.extend(
+        coilbox_unitsync_worker::Mode::MapFeatures(coilbox_unitsync_worker::MapFeaturesArgs {
+            map: map.into(),
+            cache_dir: cache_dir.map(String::from),
+        })
+        .to_args(),
+    );
+    args
+}
+
 /// Build args for metal-field mode: the map name and the cache directory the
 /// raw metal density grid is written to.
 ///
@@ -1201,6 +1223,33 @@ mod tests {
                 cache_dir: Some("/cache/thumbs".into()),
             }
         );
+    }
+
+    /// What `build_map_features_args` writes, the worker's own `from_args` reads
+    /// back whole, and the flag tells it from the other map reads (issue #5837).
+    #[test]
+    fn build_map_features_args_round_trips_through_the_worker_s_own_parser() {
+        use coilbox_unitsync_worker::MapFeaturesArgs;
+
+        let a = build_map_features_args(
+            "/eng/libunitsync.dylib",
+            "/data",
+            "Tumult 1.2",
+            Some("/cache/info"),
+        );
+        assert!(a.contains(&"--map-features".to_string()));
+        assert!(!a.contains(&"--height-field".to_string()));
+        assert_eq!(
+            MapFeaturesArgs::from_args(&a).expect("valid argv"),
+            MapFeaturesArgs {
+                map: "Tumult 1.2".into(),
+                cache_dir: Some("/cache/info".into()),
+            }
+        );
+
+        let without =
+            build_map_features_args("/eng/libunitsync.dylib", "/data", "Tumult 1.2", None);
+        assert!(!without.iter().any(|x| x == "--cache-dir"));
     }
 
     /// What `build_metal_field_args` writes, the worker's own `from_args`
