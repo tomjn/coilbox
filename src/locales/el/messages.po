@@ -224,6 +224,10 @@ msgid "\"{id}\" already names an actor or another building, and a trigger naming
 msgstr "Το «{id}» ονομάζει ήδη έναν δρώντα ή άλλο κτίριο, και ένα έναυσμα που το ονομάζει θα έφτανε μόνο σε ένα από αυτά."
 
 #: src/scenario/validate.ts
+msgid "\"{id}\" already names an actor, a group or a building, and a trigger naming it would reach only one of them."
+msgstr ""
+
+#: src/scenario/validate.ts
 #, fuzzy
 msgid "\"{id}\" has no engine team, so nothing can spawn for it. It names a spectator, or a participant the setup does not have."
 msgstr "Το «{id}» δεν έχει ομάδα μηχανής, οπότε δεν μπορεί να εμφανιστεί τίποτα για αυτό. Αντιστοιχεί σε θεατή ή σε συμμετέχοντα που δεν υπάρχει στη διάταξη."
@@ -24082,6 +24086,10 @@ msgstr "Προσθήκη του σχήματος {name} στα αγαπημέν�
 #, fuzzy
 msgid "Favourites"
 msgstr "Αγαπημένα"
+
+#: src/scenario/validate.ts
+msgid "Feature"
+msgstr ""
 
 #: src/content/libraryGames.ts
 #, fuzzy

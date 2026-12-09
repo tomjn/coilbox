@@ -188,6 +188,55 @@ function M.placements(mission, plan, startPositions, gate)
 	return placements, problems
 end
 
+--- The engine's heading for an angle in radians.
+--
+-- A scenario holds a feature's heading as an angle, 0 facing +z and a positive
+-- angle turning toward +x, which is the way the engine's own headings turn. The
+-- engine holds one as 16 bits, 65536 to a full turn, and reads what
+-- Spring.CreateFeature is given as a signed short, so the answer is in -32768 to
+-- 32767 and any angle, a negative one or one past a full turn, lands in it.
+--
+-- Arithmetic only, with no sine or cosine, so every machine gets the same number.
+--
+-- @param radians any finite angle
+-- @return an integer in -32768 to 32767
+function M.engineHeading(radians)
+	local heading = math.floor(radians / (2 * math.pi) * 65536 + 0.5) % 65536
+	if heading >= 32768 then
+		heading = heading - 65536
+	end
+	return heading
+end
+
+--- Every feature the mission places at game start, in the order it lists them.
+--
+-- A feature belongs to no team, so there is no team to resolve and nothing here
+-- can fail the way an actor's team can. One outside the difficulty being played
+-- is left out without a word, for the reason an actor is.
+--
+-- @param mission the compiled mission table
+-- @param gate `gate(range)` says whether a difficulty range applies to the
+--   mission being played. Absent places everything.
+-- @return array of `{ feature = id, featureDef = name, x = , z = , heading = }`,
+--   with the heading already the engine's
+function M.featurePlacements(mission, gate)
+	gate = gate or always
+
+	local placements = {}
+	for _, feature in ipairs(mission.features or {}) do
+		if gate(feature.difficulty) then
+			placements[#placements + 1] = {
+				feature = feature.id,
+				featureDef = string.lower(feature.featureDef),
+				x = feature.pos.x,
+				z = feature.pos.z,
+				heading = M.engineHeading(feature.heading or 0),
+			}
+		end
+	end
+	return placements
+end
+
 --- The units one group puts on the map, in a grid on the group's own position.
 --
 -- A group's `units` are counts by def, because that is what the editor draws.

@@ -224,6 +224,13 @@ const LATCHED_CONDITION_VERSION = 20;
  */
 const PERSISTENT_VAR_VERSION = 21;
 
+/**
+ * The runtime that first placed features (issue #5841). A runtime behind this
+ * reads past the `features` list, so the rocks and wrecks a mission was built
+ * around are missing from the map and nothing says so.
+ */
+const FEATURE_VERSION = 22;
+
 /** Whether any condition counts as holding once it has held. */
 function latchesACondition(scenario: Scenario): boolean {
   return scenario.triggers.some((trigger) =>
@@ -366,6 +373,9 @@ export function requiredRuntimeVersion(
   }
   if ((scenario.persistentVars?.length ?? 0) > 0) {
     version = Math.max(version, PERSISTENT_VAR_VERSION);
+  }
+  if ((scenario.features?.length ?? 0) > 0) {
+    version = Math.max(version, FEATURE_VERSION);
   }
   return version;
 }

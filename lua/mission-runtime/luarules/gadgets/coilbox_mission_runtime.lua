@@ -632,6 +632,40 @@ if gadgetHandler:IsSyncedCode() then
 		return unitID
 	end
 
+	--- Put one planned feature on the map. Answers whether it is there.
+	--
+	-- A feature type the game does not have is a problem in the mission and is
+	-- logged at Error, as a unit the engine would not make is (issue #2165), and
+	-- the rest of the mission carries on. Spring.CreateFeature answers nothing for
+	-- an unknown def rather than raising, so the def is looked up first to be able
+	-- to say which one was missing.
+	local function placeFeature(placement)
+		local def = FeatureDefNames[placement.featureDef]
+		if not def then
+			log("error", string.format(
+				"feature %s is a %s, which this game has no feature type for, so it is not on the map",
+				tostring(placement.feature), tostring(placement.featureDef)))
+			return false
+		end
+		-- No team: -1 is a feature nobody owns.
+		local ok, featureID = pcall(Spring.CreateFeature,
+			def.id, placement.x, Spring.GetGroundHeight(placement.x, placement.z), placement.z,
+			placement.heading, -1)
+		if not ok then
+			log("error", string.format(
+				"could not place feature %s (%s): %s",
+				tostring(placement.feature), tostring(placement.featureDef), tostring(featureID)))
+			return false
+		end
+		if not featureID then
+			log("error", string.format(
+				"the engine refused to place feature %s (%s) at %g,%g, so it is not on the map",
+				tostring(placement.feature), tostring(placement.featureDef), placement.x, placement.z))
+			return false
+		end
+		return true
+	end
+
 	--- Set a base's ground from its terrain steps (issue #4799). Before its
 	-- buildings, so they stand on the ground the steps leave. An engine with no
 	-- SetHeightMapFunc leaves the ground as it is, and says so once.
@@ -690,6 +724,20 @@ if gadgetHandler:IsSyncedCode() then
 			if place(placement) then
 				spawned = spawned + 1
 			end
+		end
+
+		-- Inside the start window like the units, so the mission's own features
+		-- are down before the first frame runs.
+		local features = START.featurePlacements(MISSION, DIFFICULTY_GATE)
+		local featured = 0
+		for _, placement in ipairs(features) do
+			if placeFeature(placement) then
+				featured = featured + 1
+			end
+		end
+		if #features > 0 then
+			log("notice", string.format(
+				"mission %s placed %d of %d features", MISSION_ID, featured, #features))
 		end
 
 		-- After the actors, so a standing group ordered to guard one of them has

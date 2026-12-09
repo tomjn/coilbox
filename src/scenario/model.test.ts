@@ -1473,3 +1473,71 @@ describe("the neutral team", () => {
     expect(teamOwners(scenario)).toBe(scenario.setup.participants);
   });
 });
+
+describe("placed features (issue #5841)", () => {
+  const rock = {
+    id: "rock",
+    featureDef: "ROCK1",
+    pos: { x: 100, z: 200 },
+    heading: 4.5,
+    difficulty: { atLeast: "hard" },
+  };
+
+  it("loads with none on a document written before features existed", () => {
+    const s = parseScenario(doc());
+    expect(s?.features).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(s))).not.toHaveProperty("features");
+  });
+
+  it("keeps a feature's heading as any angle, and lowercases its type", () => {
+    const s = parseScenario(doc({ features: [rock] }));
+    expect(s?.features).toEqual([
+      {
+        id: "rock",
+        featureDef: "rock1",
+        pos: { x: 100, z: 200 },
+        heading: 4.5,
+        difficulty: { atLeast: "hard" },
+      },
+    ]);
+  });
+
+  it("reads a missing or non-numeric heading as 0", () => {
+    const { heading: _heading, ...bare } = rock;
+    const s = parseScenario(
+      doc({
+        features: [bare, { ...rock, id: "b", heading: "north" }],
+      }),
+    );
+    expect(s?.features?.map((f) => f.heading)).toEqual([0, 0]);
+  });
+
+  it("round trips through its own JSON", () => {
+    const s = parseScenario(doc({ features: [rock] }));
+    expect(parseScenario(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+
+  it("rejects a feature with no id, type or position", () => {
+    expect(parseScenario(doc({ features: [{ ...rock, id: "" }] }))).toBeNull();
+    expect(
+      parseScenario(doc({ features: [{ ...rock, featureDef: undefined }] })),
+    ).toBeNull();
+    expect(
+      parseScenario(doc({ features: [{ ...rock, pos: undefined }] })),
+    ).toBeNull();
+  });
+
+  it("rejects two features sharing an id", () => {
+    expect(parseScenario(doc({ features: [rock, rock] }))).toBeNull();
+  });
+
+  it("counts a feature's difficulty range as the document using difficulty", () => {
+    const ranged = parseScenario(doc({ features: [rock] }));
+    const plain = parseScenario(
+      doc({ features: [{ ...rock, difficulty: undefined }] }),
+    );
+    if (!ranged || !plain) throw new Error("fixture is not a valid scenario");
+    expect(usesDifficulty(ranged)).toBe(true);
+    expect(usesDifficulty(plain)).toBe(false);
+  });
+});

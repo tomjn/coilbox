@@ -224,6 +224,10 @@ msgid "\"{id}\" already names an actor or another building, and a trigger naming
 msgstr "\"{id}\" 已用于命名一个参与者或另一个建筑，指向它的触发器只会作用于其中一个。"
 
 #: src/scenario/validate.ts
+msgid "\"{id}\" already names an actor, a group or a building, and a trigger naming it would reach only one of them."
+msgstr ""
+
+#: src/scenario/validate.ts
 #, fuzzy
 msgid "\"{id}\" has no engine team, so nothing can spawn for it. It names a spectator, or a participant the setup does not have."
 msgstr "\"{id}\" 没有引擎队伍，因此无法为其生成任何东西。它指向的是观战者，或设置中不存在的参与者。"
@@ -24076,6 +24080,10 @@ msgstr "收藏 {name} 形状"
 #, fuzzy
 msgid "Favourites"
 msgstr "收藏"
+
+#: src/scenario/validate.ts
+msgid "Feature"
+msgstr ""
 
 #: src/content/libraryGames.ts
 #, fuzzy

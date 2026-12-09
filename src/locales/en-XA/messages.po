@@ -182,6 +182,10 @@ msgid "\"{id}\" already names an actor or another building, and a trigger naming
 msgstr ""
 
 #: src/scenario/validate.ts
+msgid "\"{id}\" already names an actor, a group or a building, and a trigger naming it would reach only one of them."
+msgstr ""
+
+#: src/scenario/validate.ts
 msgid "\"{id}\" has no engine team, so nothing can spawn for it. It names a spectator, or a participant the setup does not have."
 msgstr ""
 
@@ -19769,6 +19773,10 @@ msgstr ""
 
 #: src/lego/pages/components/Inventory.tsx
 msgid "Favourites"
+msgstr ""
+
+#: src/scenario/validate.ts
+msgid "Feature"
 msgstr ""
 
 #: src/content/libraryGames.ts

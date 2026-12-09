@@ -591,6 +591,28 @@ describe("requiredRuntimeVersion", () => {
   });
 
   /**
+   * Issue #5841. A runtime behind 22 reads past the features list, so only a
+   * scenario that places one asks for it.
+   */
+  it("asks for 22 for a placed feature, and only then", () => {
+    const scenario = withTrigger(["unit_dead"], []);
+    expect(requiredRuntimeVersion({ ...scenario, features: [] })).toBe(1);
+    expect(
+      requiredRuntimeVersion({
+        ...scenario,
+        features: [
+          {
+            id: "rock",
+            featureDef: "rock1",
+            pos: { x: 10, z: 20 },
+            heading: 0,
+          },
+        ],
+      }),
+    ).toBe(22);
+  });
+
+  /**
    * Issue #5298. A runtime behind 17 has no `unit_attacked`, so it reports it
    * once and the condition never holds.
    */

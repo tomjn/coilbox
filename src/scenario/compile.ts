@@ -426,6 +426,22 @@ function mission(scenario: Scenario): LuaTable {
         ]),
       ),
     ],
+    // Left out when nothing is placed, so a mission with no features compiles to
+    // the bytes it always did (issue #5841).
+    [
+      "features",
+      scenario.features?.length
+        ? scenario.features.map((f) =>
+            tbl([
+              ["id", f.id],
+              ["featureDef", f.featureDef],
+              ["pos", point(f.pos)],
+              ["heading", f.heading],
+              ["difficulty", difficulty(f.difficulty)],
+            ]),
+          )
+        : undefined,
+    ],
     ["groups", scenario.groups.map(group)],
     [
       "prefabs",

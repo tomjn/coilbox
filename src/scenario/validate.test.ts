@@ -257,6 +257,52 @@ describe("validateMission", () => {
   });
 
   /**
+   * Issue #5841. A placed feature is named by triggers, so its id is not one an
+   * actor, a group or a named building already answers to.
+   */
+  describe("a placed feature", () => {
+    const feature = (id: string) => ({
+      id,
+      featureDef: "rock1",
+      pos: { x: 10, z: 10 },
+      heading: 0,
+    });
+
+    it("is accepted under an id nothing else has", () => {
+      expect(validateMission(mission({ features: [feature("rock")] }))).toEqual(
+        [],
+      );
+    });
+
+    it("reports an id an actor, a group or another feature has", () => {
+      const issues = validateMission(
+        mission({
+          features: [
+            feature("boss"),
+            feature("wave1"),
+            feature("rock"),
+            feature("rock"),
+          ],
+        }),
+      );
+
+      expect(issues.map((i) => i.path)).toEqual([
+        'features["boss"].id',
+        'features["wave1"].id',
+        'features["rock"].id',
+      ]);
+      expect(issues[0].message).toContain("already names an actor");
+    });
+
+    it("is checked against the map like an actor is", () => {
+      const issues = validateMission(
+        mission({ features: [{ ...feature("rock"), pos: { x: -5, z: 10 } }] }),
+      );
+      expect(issues.map((i) => i.path)).toEqual(['features["rock"].pos']);
+    });
+  });
+
+  /**
    * Issue #808. An amount is a number or the var to read one out of, and a var
    * it names resolves against the same registry a `varName` parameter does.
    */
