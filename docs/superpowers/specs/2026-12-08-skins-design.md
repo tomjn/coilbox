@@ -181,7 +181,7 @@ The Windows plan in full was then tested in run [48191152571](https://github.com
 
 The three routes that navigate the top window (`target="_top"` on a link and a form, and `top.location`) had no control that fired. WebView2 refuses top navigation from a frame on another origin with a `SecurityError`, sandboxed or not, and the sandbox leaves out `allow-top-navigation` anyway. The `srcdoc` run's controls for those routes did fire.
 
-So panels are on for Windows, loaded this way. macOS ran the same cases: there a served page with the real key runs a command, as the table above already shows, which is why macOS keeps `srcdoc`.
+So panels are on for Windows, loaded this way. macOS and Linux ran the same cases. On both a served page with the real key runs a command, as the table above already shows, so macOS keeps `srcdoc` and Linux keeps panels off.
 
 The rule applied to each platform:
 
