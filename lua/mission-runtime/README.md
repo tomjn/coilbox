@@ -87,6 +87,23 @@ Removing rather than preventing is forced, because the engine offers no veto: `A
 
 The gadget sits at `layer = 1000`, behind a game's own gadgets. `gadgetHandler` runs low layers first, and the runtime is overriding the game rather than pre-empting it, so it wants the last word on starting resources and on damage modifiers.
 
+## Features
+
+A mission may list `features`, and each one is created at `GameStart` with `Spring.CreateFeature` ([issue #5841](https://github.com/tomjn/coilbox/issues/5841)). It needs runtime 22.
+
+```lua
+features = {
+	{ id = "wreck", featureDef = "armcom_dead", pos = { x = 640, z = 320 }, heading = 1.5708 },
+},
+```
+
+- `featureDef` is the feature type's lowercased name, as `FeatureDefNames` keys it. A type the game does not have is logged at Error and not placed, and the rest of the mission carries on.
+- `heading` is an angle in radians, any angle and not one of four facings. 0 faces +z and a positive angle turns toward +x. The runtime converts it with `START.engineHeading` to the engine's 16 bit heading, 65536 to a full turn, passed as a signed short in -32768 to 32767, which is what the engine reads the argument as. The conversion is arithmetic with no sine or cosine, so every machine gets the same number.
+- A feature belongs to no team. It is created with team `-1`.
+- `difficulty` works as it does on an actor. A feature outside the level being played is left out without a log line.
+- The `id` is not shared with an actor's or a group's: `validateMission` refuses a mission where two of the three have the same one, because triggers will name features by id.
+- Features are created at game start only. The engine keeps them across `/luarules reload`, so a reloaded runtime does not place them again.
+
 ## Triggers
 
 A scenario's triggers are a flat list of "when these conditions hold, run these actions". Triggers that enable and disable other triggers are what turn the list into a state machine, so `coilbox_triggers.lua` owns the arming and nothing else. What a condition or action *means* is registered onto it:

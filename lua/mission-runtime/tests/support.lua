@@ -142,6 +142,9 @@ end
 -- def in a game does. An entry's `builds` names the defs it can build, which is
 -- what gives a unit of it a build menu.
 --
+-- `options.featureDefs` is the set of feature def names the game has, and
+-- `options.featureRefuses` the set the engine places nothing for.
+--
 -- `options.players` is keyed by player id and says which team each one is on,
 -- `options.allyTeams` is keyed by engine team number, and `options.allyTeamList`
 -- is every ally team the game has. `options.aiTeams` is the set of engine teams
@@ -245,6 +248,9 @@ function M.newEngine(modOptions, files, options)
 		-- What the unsynced half wrote through io.open, by path, as the whole of
 		-- what the file last held. Nothing reaches the real disk.
 		written = {},
+		-- Every feature Spring.CreateFeature made, by id, as
+		-- { def, defID, x, y, z, heading, team }.
+		features = {},
 	}
 
 	local previous = options.survivors
@@ -549,6 +555,25 @@ function M.newEngine(modOptions, files, options)
 				end
 				table.insert(engine.events, { "unit", def, engine.env.Spring.GetGroundHeight(x, z) })
 				return engine.spawn(def, team, nil, { x, y, z, facing })
+			end,
+			-- `options.featureRefuses` is the set of feature def names the engine
+			-- answers nil for without raising. Like the engine, this answers nothing
+			-- for a def it does not have.
+			CreateFeature = function(def, x, y, z, heading, team)
+				local name
+				for candidate, entry in pairs(engine.env.FeatureDefNames) do
+					if entry.id == def then
+						name = candidate
+					end
+				end
+				if not name or (options.featureRefuses or {})[name] then
+					return nil
+				end
+				local featureID = #engine.features + 1
+				engine.features[featureID] = {
+					def = name, defID = def, x = x, y = y, z = z, heading = heading, team = team,
+				}
+				return featureID
 			end,
 			DestroyUnit = function(unitID)
 				local unit = engine.units[unitID]
@@ -902,6 +927,9 @@ function M.newEngine(modOptions, files, options)
 		-- Filled in as defs are used, so a test names units and never ids.
 		UnitDefs = previous and previous.env.UnitDefs or {},
 		UnitDefNames = previous and previous.env.UnitDefNames or {},
+		-- The feature defs the game has, keyed by lowercased name, from
+		-- `options.featureDefs`, a set of names.
+		FeatureDefNames = {},
 		VFS = {
 			ZIP = 1,
 			FileExists = function(path)
@@ -979,6 +1007,11 @@ function M.newEngine(modOptions, files, options)
 		for name in pairs(set) do
 			unitDef(name)
 		end
+	end
+	local nextFeatureDefID = 1
+	for name in pairs(options.featureDefs or {}) do
+		env.FeatureDefNames[name] = { id = nextFeatureDefID, name = name }
+		nextFeatureDefID = nextFeatureDefID + 1
 	end
 	-- What each def builds, once every def has an id. A second pass, because a
 	-- def's build options are other defs and one may build something declared

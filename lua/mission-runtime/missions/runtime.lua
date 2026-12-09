@@ -218,8 +218,21 @@
 -- nothing back, so a choice made in one mission is forgotten by the next. So a
 -- scenario using it asks for 21.
 
+-- 22 places features on the map (issue #5841). One format feature:
+--
+--   * a mission may carry `features`, a list of `{ id, featureDef, pos, heading,
+--     difficulty }`. Each is created at game start with Spring.CreateFeature on
+--     no team. `featureDef` is a feature type's lowercased name and `heading` an
+--     angle in radians, 0 facing +z and a positive angle turning toward +x,
+--     which the runtime turns into the engine's 16 bit heading. A type the game
+--     does not have is logged at Error and the mission goes on
+--
+-- A runtime behind 22 reads past the list, so the rocks and wrecks the mission
+-- was built around are missing and nothing says so. So a scenario using it asks
+-- for 22.
+
 return {
-	version = 21,
+	version = 22,
 
 	-- The compiled mission format this runtime reads.
 	schemaVersion = 1,
