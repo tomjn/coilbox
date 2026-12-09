@@ -42,6 +42,7 @@ import {
 } from "../../general/display";
 import type { LegoProject } from "../../lego/model";
 import { assetUrl } from "../../lib/assetUrl";
+import { playableMediaUrl } from "../../lib/mediaStream";
 import { usePreferredTarget } from "../../play/config";
 import { resolveGameByShortname } from "../../play/installedGames";
 import { useYieldToGame } from "../../play/useYieldToGame";
@@ -1604,7 +1605,7 @@ function AmbienceAudio({ galaxy }: { galaxy: GalaxyDoc }) {
     // biome-ignore lint/a11y/useMediaCaption: decorative looping ambience, no speech to caption
     <audio
       aria-hidden
-      src={src}
+      src={playableMediaUrl(src)}
       autoPlay
       loop
       ref={(el) => {

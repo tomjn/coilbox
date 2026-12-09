@@ -12,6 +12,7 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 picoframe-core = "0.6.0"
 coilbox-portable = { path = "../crates/coilbox-portable" }
+coilbox-media-loopback = { path = "../crates/coilbox-media-loopback" }
 coilbox-proc = { path = "../crates/coilbox-proc" }
 coilbox-webview2 = { path = "../crates/coilbox-webview2" }
 tauri-plugin-coilbox-downloads = { path = "../crates/tauri-plugin-coilbox-downloads" }

@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { Switch } from "@/components/ui/switch";
+import { playableMediaUrl } from "../../../lib/mediaStream";
 import type { MediaPlayback } from "../../model";
 
 /**
@@ -219,7 +220,7 @@ export function CampaignVideo({
         {/* biome-ignore lint/a11y/useMediaCaption: author-supplied backdrop video has no caption track */}
         <video
           ref={ref}
-          src={src}
+          src={playableMediaUrl(src)}
           autoPlay={resolved.autoplay && !reduce}
           loop={resolved.loop}
           playsInline
@@ -235,7 +236,7 @@ export function CampaignVideo({
       {/* biome-ignore lint/a11y/useMediaCaption: author-supplied campaign video has no caption track */}
       <video
         ref={ref}
-        src={src}
+        src={playableMediaUrl(src)}
         autoPlay={resolved.autoplay && !reduce}
         loop={resolved.loop}
         playsInline
@@ -274,7 +275,7 @@ export function CampaignAudio({
       {/* biome-ignore lint/a11y/useMediaCaption: author-supplied voiceover has no caption track */}
       <audio
         ref={ref}
-        src={src}
+        src={playableMediaUrl(src)}
         autoPlay={resolved.autoplay}
         loop={resolved.loop}
         aria-label={label}

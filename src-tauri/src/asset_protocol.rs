@@ -483,9 +483,39 @@ pub fn handle<R: Runtime>(
     app: &AppHandle<R>,
     request: &Request<Vec<u8>>,
 ) -> Response<Cow<'static, [u8]>> {
-    let Some(segments) = safe_segments(request.uri().path()) else {
+    let Some((segments, full)) = resolve_request(app, request.uri().path()) else {
         return not_found();
     };
+    if segments[0] == "skin" && coilbox_portable::mime_for(&full).starts_with("text/html") {
+        // The id as the request spelled it, so the policy names the folder the
+        // way the webview compares it.
+        let raw_id = request.uri().path().split('/').nth(2).unwrap_or_default();
+        return serve_skin_html(&full, &skin_folder_url(raw_id));
+    }
+    let range = request
+        .headers()
+        .get(header::RANGE)
+        .and_then(|v| v.to_str().ok());
+    serve_file(&full, range, cache_control(&segments[0]))
+}
+
+/// The file a `coilbox://` path names, which the loopback media server streams
+/// on Linux (issue #5814). That server refuses anything but audio and video.
+pub fn media_file<R: Runtime>(
+    app: &AppHandle<R>,
+    path: &str,
+) -> Option<coilbox_media_loopback::MediaFile> {
+    let (_, path) = resolve_request(app, path)?;
+    Some(coilbox_media_loopback::MediaFile {
+        mime: coilbox_portable::mime_for(&path),
+        path,
+    })
+}
+
+/// The root's segments and the file a `coilbox://` path names, after a skin
+/// added from a folder is looked up in that folder.
+fn resolve_request<R: Runtime>(app: &AppHandle<R>, path: &str) -> Option<(Vec<String>, PathBuf)> {
+    let segments = safe_segments(path)?;
     let full = resolve_path(
         &segments,
         coilbox_portable::portable_root(),
@@ -503,9 +533,7 @@ pub fn handle<R: Runtime>(
             _ => tauri_plugin_coilbox_unitsync::model_texture_dir(app),
         },
     );
-    let Some(mut full) = full else {
-        return not_found();
-    };
+    let mut full = full?;
     if segments[0] == "skin" {
         // A skin added from a folder, or bundled by a distribution, is served
         // from its own folder.
@@ -519,22 +547,12 @@ pub fn handle<R: Runtime>(
                 &segments[2..],
             ) {
                 FolderFile::NotAFolderSkin => {}
-                FolderFile::Refused => return not_found(),
+                FolderFile::Refused => return None,
                 FolderFile::Found(path) => full = path,
             }
         }
     }
-    if segments[0] == "skin" && coilbox_portable::mime_for(&full).starts_with("text/html") {
-        // The id as the request spelled it, so the policy names the folder the
-        // way the webview compares it.
-        let raw_id = request.uri().path().split('/').nth(2).unwrap_or_default();
-        return serve_skin_html(&full, &skin_folder_url(raw_id));
-    }
-    let range = request
-        .headers()
-        .get(header::RANGE)
-        .and_then(|v| v.to_str().ok());
-    serve_file(&full, range, cache_control(&segments[0]))
+    Some((segments, full))
 }
 
 /// The `Cache-Control` for a root. The unitsync and mapconv caches name their

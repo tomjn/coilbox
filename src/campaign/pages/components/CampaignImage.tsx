@@ -6,6 +6,7 @@ import { type ReactNode, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { describeError } from "@/i18n/uiError";
 import { IMAGE_EXTS, mediaKind, VIDEO_EXTS } from "../../../lib/assetUrl";
+import { playableMediaUrl } from "../../../lib/mediaStream";
 import {
   type CampaignImageKind,
   campaignImageImport,
@@ -74,7 +75,7 @@ export function CampaignImage({
     }
     return (
       <video
-        src={src}
+        src={playableMediaUrl(src)}
         aria-label={alt || undefined}
         className={className}
         autoPlay

@@ -48,6 +48,7 @@ import {
 import { SkinTrialBar } from "./skins/SkinTrialBar";
 import { checkSkinsAtStart } from "./skins/update";
 import "./index.css";
+import { loadMediaStreamBase } from "./lib/mediaStream";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root element");
@@ -61,6 +62,8 @@ if (import.meta.env.DEV) performance.mark("coilbox:boot:start");
 // Hydrate the settings cache from app-data before first render, so useSetting
 // reads return persisted values synchronously on mount.
 const settingsStorage = await createTauriSettingsStorage();
+// On Linux, where audio and video load from before any player renders.
+await loadMediaStreamBase();
 // An install that already had settings when onboarding shipped skips it, and so
 // does one whose settings file failed to load, which is no new install. This runs
 // before anything else writes a setting, so the answer is exact.

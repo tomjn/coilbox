@@ -760,6 +760,7 @@ version = "0.0.0"
 dependencies = [
  "base64 0.23.1",
  "coilbox-http",
+ "coilbox-media-loopback",
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-webview2",

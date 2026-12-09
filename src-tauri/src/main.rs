@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod asset_protocol;
+mod media_stream;
 mod open_file;
 mod portable_update;
 mod settings;
@@ -261,6 +262,7 @@ fn main() {
         // matches picoframe's dark background. `Builder::setup` keeps only the last
         // hook it is given, so everything that needs one goes here.
         use tauri::Manager;
+        app.manage(media_stream::start(app.handle()));
         if let Some(window) = app.get_webview_window("main") {
             if matches!(window.theme(), Ok(tauri::Theme::Dark)) {
                 let dark = tauri::window::Color(17, 17, 19, 255);
@@ -303,6 +305,7 @@ fn main() {
     builder
         .invoke_handler(tauri::generate_handler![
             prepare_for_update,
+            media_stream::media_stream_base,
             open_file::launch_archives,
             portable_update::portable_update_supported,
             portable_update::portable_update_stage,

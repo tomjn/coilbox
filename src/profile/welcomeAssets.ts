@@ -1,4 +1,5 @@
 import { assetUrl, isLocalRef } from "../lib/assetUrl";
+import { playableMediaUrl } from "../lib/mediaStream";
 import { parseRef } from "./refs";
 
 /**
@@ -95,7 +96,14 @@ export function rewriteBrandedHtml(html: string): string {
     for (const attr of URL_ATTRS) {
       const value = el.getAttribute(attr);
       const rewritten = value ? rewrittenUrl(value) : undefined;
-      if (rewritten) el.setAttribute(attr, rewritten);
+      if (rewritten) {
+        el.setAttribute(
+          attr,
+          attr === "src" && el.closest("audio, video")
+            ? playableMediaUrl(rewritten)
+            : rewritten,
+        );
+      }
     }
     const style = el.getAttribute("style");
     if (style?.toLowerCase().includes("url(")) {
