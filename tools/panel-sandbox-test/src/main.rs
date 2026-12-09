@@ -242,6 +242,8 @@ fn main() {
 
 fn supervise() -> i32 {
     let dir = out_dir();
+    // So a run that dies before writing its results cannot be judged on an older run's.
+    let _ = std::fs::remove_file(dir.join("results.json"));
     let exe = std::env::current_exe().expect("current exe");
     let mut child = std::process::Command::new(exe)
         .env("PANEL_TEST_CHILD", "1")
@@ -276,10 +278,61 @@ fn supervise() -> i32 {
         .unwrap_or_else(|| json!({ "error": "the app wrote no results.json", "child_exit": code }));
     results["ipc_messages_that_reached_tauri_with_a_wrong_key"] = json!(reached);
     results["child_exit_code"] = json!(code);
+    let differences = differences_from_expected(&results["verdict"]);
+    results["differences_from_expected"] = json!(differences);
     std::fs::write(&path, serde_json::to_string_pretty(&results).expect("json"))
         .expect("write results");
     println!("results: {}", path.display());
-    code
+    if differences.is_empty() {
+        println!(
+            "every verdict matches expected/{}.json",
+            std::env::consts::OS
+        );
+        0
+    } else {
+        for d in &differences {
+            println!("differs from expected: {d}");
+        }
+        1
+    }
+}
+
+/// How this run's verdicts differ from `expected/<os>.json`, the verdicts the platform gave when
+/// the plan was last checked. A claim that starts or stops failing, or a control that starts or
+/// stops firing, changes a verdict, so the run fails until someone reads it and updates the file.
+fn differences_from_expected(got: &Value) -> Vec<String> {
+    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("expected")
+        .join(format!("{}.json", std::env::consts::OS));
+    let expected: Value = match std::fs::read_to_string(&file) {
+        Ok(s) => serde_json::from_str(&s).unwrap_or(Value::Null),
+        Err(e) => return vec![format!("could not read {}: {e}", file.display())],
+    };
+    let (Some(expected), Some(got)) = (expected.as_object(), got.as_object()) else {
+        return vec!["the run wrote no verdicts, or the expected file has none".into()];
+    };
+    expected
+        .keys()
+        .chain(got.keys())
+        .collect::<std::collections::BTreeSet<_>>()
+        .into_iter()
+        // A list names every verdict a claim is known to give on this platform.
+        .filter(|k| match (expected.get(*k), got.get(*k)) {
+            (Some(Value::Array(allowed)), Some(g)) => !allowed.contains(g),
+            (e, g) => e != g,
+        })
+        .map(|k| {
+            format!(
+                "{k}: expected {}, got {}",
+                show(expected.get(k)),
+                show(got.get(k))
+            )
+        })
+        .collect()
+}
+
+fn show(v: Option<&Value>) -> String {
+    v.map_or_else(|| "nothing".into(), Value::to_string)
 }
 
 // ---------------------------------------------------------------- cases
