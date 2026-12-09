@@ -2,7 +2,8 @@
   "claim1_commands": "holds",
   "claim2_files": [
     "holds",
-    "fails"
+    "fails",
+    "holds where controls fired, see broken_controls"
   ],
   "claim3_network": "fails",
   "claim4_navigation": "fails",
