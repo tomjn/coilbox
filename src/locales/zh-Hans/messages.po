@@ -26860,6 +26860,10 @@ msgstr "隐藏此游戏完全无法放置的 {unplaceable}"
 msgid "Hide the ground grid"
 msgstr "隐藏地面网格"
 
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Hide the map's trees and rocks"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Hide the parts"
@@ -47316,6 +47320,10 @@ msgstr "显示此操作将写入的文件"
 #, fuzzy
 msgid "Show the file this writes"
 msgstr "显示此操作写入的文件"
+
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Show the map's trees and rocks"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

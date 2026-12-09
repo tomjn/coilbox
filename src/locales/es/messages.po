@@ -26860,6 +26860,10 @@ msgstr "Ocultar lo que este juego no puede colocar en absoluto: {unplaceable}"
 msgid "Hide the ground grid"
 msgstr "Ocultar la rejilla del suelo"
 
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Hide the map's trees and rocks"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Hide the parts"
@@ -47316,6 +47320,10 @@ msgstr "Mostrar el archivo que se escribiría"
 #, fuzzy
 msgid "Show the file this writes"
 msgstr "Mostrar el archivo que se escribe"
+
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Show the map's trees and rocks"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

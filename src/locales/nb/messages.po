@@ -26868,6 +26868,10 @@ msgstr "Skjul {unplaceable} dette spillet ikke kan plassere i det hele tatt"
 msgid "Hide the ground grid"
 msgstr "Skjul bakkerutenettet"
 
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Hide the map's trees and rocks"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Hide the parts"
@@ -47339,6 +47343,10 @@ msgstr "Vis filen dette ville skrive"
 #, fuzzy
 msgid "Show the file this writes"
 msgstr "Vis filen dette skriver"
+
+#: src/scenario/pages/components/ScenarioMapScene.tsx
+msgid "Show the map's trees and rocks"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
