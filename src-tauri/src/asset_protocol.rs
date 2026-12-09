@@ -948,10 +948,7 @@ mod tests {
             .unwrap();
         assert!(csp.starts_with("default-src 'none'; "), "{csp}");
         assert!(csp.contains(&format!("connect-src {folder};")), "{csp}");
-        assert!(
-            csp.contains(&format!("media-src blob: {folder};")),
-            "{csp}"
-        );
+        assert!(csp.contains(&format!("media-src blob: {folder};")), "{csp}");
         assert!(csp.contains("frame-src 'none'"), "{csp}");
         assert!(csp.contains("form-action 'none'"), "{csp}");
         assert_eq!(
