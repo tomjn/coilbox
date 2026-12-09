@@ -24,6 +24,8 @@ import { usePreferredTarget } from "../play/config";
 import { missingLaunchContent } from "../play/launchContent";
 import { scenarioList } from "../scenario/bindings";
 import { parseStoredScenario } from "../scenario/storage";
+import { skinList } from "../skins/bindings";
+import { describeBundled } from "../skins/describe";
 import { installedGameNames } from "./authoring";
 import {
   type CampaignFailure,
@@ -217,6 +219,13 @@ export function useHealthChecks(): { checks: HealthCheck[]; loading: boolean } {
         })
         .catch(() => [] as ScenarioFailure[]);
 
+      // Each bundled skin goes through the checks it gets when it is applied.
+      const bundledSkins = portableRoot
+        ? await skinList({})
+            .then((r) => Promise.all(r.bundled.map(describeBundled)))
+            .catch(() => [])
+        : [];
+
       const probe = (path: string | undefined) =>
         path
           ? dlPathWritable({ path })
@@ -286,6 +295,14 @@ export function useHealthChecks(): { checks: HealthCheck[]; loading: boolean } {
         start,
         onlyOwnMaps: resolveOnlyOwnMaps(profile.onlyOwnMaps),
         bundle,
+        bundledSkins: {
+          count: bundledSkins.length,
+          failures: bundledSkins
+            .filter((s) => s.refusals.length > 0)
+            .map((s) => ({ id: s.id, error: s.refusals.join(" ") })),
+          named: profile.skin,
+          ids: bundledSkins.map((s) => s.id),
+        },
         startMissing: startMissing(start, scannedGames, scannedMaps),
         languagePacks: {
           loaded: getLocalePackCodes(),

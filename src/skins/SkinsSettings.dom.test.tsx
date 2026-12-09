@@ -8,6 +8,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -21,6 +22,7 @@ import type { Profile } from "../profile/profile";
 const plugin = vi.hoisted(() => ({
   trial: null as string | null,
   skins: {} as Record<string, Record<string, unknown>>,
+  bundled: {} as Record<string, Record<string, unknown>>,
   discard: vi.fn(),
   commit: vi.fn(),
 }));
@@ -51,8 +53,10 @@ vi.mock("./bindings", () => ({
           ? { type: "github", repo: "a/b", tag: "v1" }
           : { type: "file" },
     })),
+    bundled: Object.keys(plugin.bundled).map((id) => ({ id, problem: null })),
   }),
   skinRead: async ({ id }: { id: string }) => {
+    if (plugin.bundled[id]) return files(plugin.bundled[id]);
     if (!plugin.skins[id]) throw new Error("no such skin");
     if (plugin.skins[id].gone)
       throw new Error(`The folder ${plugin.skins[id].folder} is gone.`);
@@ -86,6 +90,8 @@ const { applyActiveSkin, getActiveSkin, ACTIVE_SKIN_KEY } = await import(
 );
 const { default: SkinsSettings } = await import("./SkinsSettings");
 const { SkinTrialBar } = await import("./SkinTrialBar");
+const { default: skinsPlugin } = await import("./index");
+const { installsAllowed } = await import("./offer");
 
 let storage = memorySettingsStorage();
 const kept = () => {
@@ -107,8 +113,12 @@ async function boot() {
       <SkinTrialBar />
     </>,
   );
-  for (const skin of Object.values(plugin.skins))
-    await screen.findByText(skin.name as string);
+  if (installsAllowed())
+    for (const skin of [
+      ...Object.values(plugin.skins),
+      ...Object.values(plugin.bundled),
+    ])
+      await screen.findByText(skin.name as string);
 }
 
 /** Quit and start again: the trial id is only in the old process. */
@@ -135,6 +145,7 @@ beforeEach(() => {
       lobby: {},
     },
   };
+  plugin.bundled = {};
   app.source = "default";
   app.distribution = {};
 });
@@ -273,7 +284,9 @@ describe("removing a skin", () => {
     await boot();
     await remove();
     await waitFor(() => expect(app.reload).toHaveBeenCalled());
-    expect(kept()).toBe("distribution");
+    // The last skin on a distribution takes the section with it, so nothing is
+    // left picked.
+    expect(kept()).toBeNull();
   });
 
   it("ends the trial when it was only on trial", async () => {
@@ -490,5 +503,147 @@ describe("a skin from a folder", () => {
     expect(screen.getByText(/leaves the files there/)).toBeTruthy();
     click("Remove skin");
     await waitFor(() => expect(plugin.skins["skin-f"]).toBeUndefined());
+  });
+});
+
+/** A distribution bundling `ids`, each skin named after its folder. */
+function distribution(ids: string[], profile: Record<string, unknown> = {}) {
+  app.source = "file";
+  app.distribution = { title: "Ironhold", ...profile };
+  plugin.skins = {};
+  plugin.bundled = Object.fromEntries(
+    ids.map((id) => [id, { version: 1, name: `The ${id} look` }]),
+  );
+}
+
+describe("bundled skins", () => {
+  it("applies the profile's default to a player who has picked nothing", async () => {
+    distribution(["ember", "frost"], { skin: "ember" });
+    await boot();
+    expect(getActiveSkin()).toMatchObject({ id: "ember", from: "default" });
+    expect(row("The ember look")?.textContent).toContain("In use");
+    expect(bar()).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  it("has no Remove", async () => {
+    distribution(["ember", "frost"]);
+    await boot();
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  });
+
+  it("leaves a player's own choice alone", async () => {
+    distribution(["ember", "frost"], { skin: "ember" });
+    keep("frost");
+    await boot();
+    expect(getActiveSkin().id).toBe("frost");
+    click("Try The ember look");
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    // The default is what nothing picked means, but a kept choice stands over it.
+    expect(plugin.trial).toBe("ember");
+  });
+
+  it("can try the distribution's own look over the default", async () => {
+    distribution(["ember", "frost"], { skin: "ember" });
+    await boot();
+    click("Try Ironhold");
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    await boot();
+    click("Keep");
+    await waitFor(() => expect(kept()).toBe("distribution"));
+    await restart();
+    expect(getActiveSkin().picked).toBeNull();
+  });
+
+  it("goes back to the default when the kept skin is removed", async () => {
+    distribution(["ember", "frost"], { skin: "ember" });
+    plugin.skins = { "skin-a": { version: 1, name: "Core Prime" } };
+    keep("skin-a");
+    await boot();
+    click("Remove Core Prime");
+    click("Remove skin");
+    await waitFor(() => expect(app.reload).toHaveBeenCalled());
+    expect(kept()).toBeNull();
+  });
+
+  it("keeps the distribution's own look when the default is missing", async () => {
+    distribution(["ember", "frost"], { skin: "embr" });
+    await boot();
+    expect(getActiveSkin()).toMatchObject({
+      id: null,
+      picked: null,
+      problem: null,
+    });
+    expect(row("Ironhold")?.textContent).toContain("In use");
+  });
+
+  it("keeps the distribution's own look when the default fails its checks", async () => {
+    distribution(["ember", "frost"], { skin: "ember" });
+    plugin.bundled.ember.background = "url(https://example.com/a.png)";
+    await boot();
+    expect(getActiveSkin().picked).toBeNull();
+    expect(row("The ember look")?.textContent).toContain("skin.json:");
+    expect(
+      screen.queryByRole("button", { name: "Try The ember look" }),
+    ).toBeNull();
+  });
+});
+
+describe("a locked picker", () => {
+  it("applies the default over a kept choice and a trial", async () => {
+    distribution(["ember", "frost"], { skin: "ember", skinPicker: false });
+    keep("frost");
+    plugin.trial = "frost";
+    await boot();
+    expect(getActiveSkin()).toMatchObject({ id: "ember", from: "default" });
+    expect(bar()).toBeNull();
+  });
+
+  it("allows no installs and draws no section", async () => {
+    distribution(["ember", "frost"], { skinPicker: false });
+    await boot();
+    expect(installsAllowed()).toBe(false);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(sectionShown()).toBe(false);
+  });
+});
+
+function sectionShown() {
+  const useVisible = skinsPlugin.settings?.[0].useVisible;
+  if (!useVisible) throw new Error("the section has no gate");
+  return renderHook(useVisible).result.current;
+}
+
+describe("whether a distribution shows the section", () => {
+  it("does not with nothing to choose", async () => {
+    distribution(["ember"], { skin: "ember" });
+    await boot();
+    expect(sectionShown()).toBe(false);
+  });
+
+  it("does once the player has a skin of their own", async () => {
+    distribution([]);
+    plugin.skins = { "skin-a": { version: 1, name: "Core Prime" } };
+    await boot();
+    expect(sectionShown()).toBe(true);
+  });
+
+  it("does with two bundled skins", async () => {
+    distribution(["ember", "frost"]);
+    await boot();
+    expect(sectionShown()).toBe(true);
+  });
+
+  it("does when the picked skin could not be used", async () => {
+    distribution([]);
+    keep("gone");
+    await boot();
+    expect(sectionShown()).toBe(true);
+  });
+
+  it("always does on an ordinary install", async () => {
+    plugin.skins = {};
+    await boot();
+    expect(sectionShown()).toBe(true);
   });
 });

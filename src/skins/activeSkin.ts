@@ -4,8 +4,9 @@ import {
   type SplashConfig,
   setCombinedProfile,
 } from "../profile/profile";
-import { skinRead, skinTrialGet } from "./bindings";
+import { skinList, skinRead, skinTrialGet } from "./bindings";
 import { combineProfile, type PickedLook } from "./combineProfile";
+import { installsAllowed, noteSkins } from "./offer";
 import { pageFrameSrc, panelLoading } from "./panelDocument";
 import { readSkin, type Skin, type SkinReadInput } from "./readSkin";
 import { loadSkinStylesheet, rewriteSkinCss } from "./skinStylesheet";
@@ -14,6 +15,8 @@ import { loadSkinStylesheet, rewriteSkinCss } from "./skinStylesheet";
  * Which skin Coilbox starts with, worked out once at boot. The trial id the
  * skins plugin holds wins over the `skins.active` setting, so a skin picked for
  * a trial applies after the page reloads and is gone after Coilbox restarts.
+ * With neither, a distribution's `skin` field names a bundled skin to start on.
+ * Its `skinPicker: false` ignores both, so that skin always applies.
  */
 
 /**
@@ -33,10 +36,10 @@ export const DISTRIBUTION = "distribution";
 
 /** The skin Coilbox started with. */
 export interface ActiveSkin {
-  /** The id that was picked, or null when nothing was. */
+  /** The id in use, or null when nothing was picked and there is no default. */
   id: string | null;
-  /** Whether the id came from a trial or from the setting. */
-  from: "trial" | "setting" | null;
+  /** Whether the id came from a trial, the setting or the profile's `skin`. */
+  from: "trial" | "setting" | "default" | null;
   /** What the profile was combined with. */
   picked: PickedLook;
   /**
@@ -49,8 +52,18 @@ export interface ActiveSkin {
   panels?: boolean;
 }
 
+let startsOn: string | null = null;
+
 /**
- * The id of the installed skin whose files the page shows, or null when the
+ * The bundled skin a player who has picked nothing gets: the profile's `skin`,
+ * when it names one that can be used.
+ */
+export function defaultSkinId(): string | null {
+  return startsOn;
+}
+
+/**
+ * The id of the skin whose files the page shows, or null when the
  * look is Coilbox's own or the distribution's. A panel draws only from this skin.
  */
 export function activeSkinId(): string | null {
@@ -122,22 +135,17 @@ function withSkinAddresses(id: string, skin: Skin): Skin {
   return out;
 }
 
+type Read = (id: string) => Promise<SkinReadInput>;
+
 /**
- * Work out the active skin from the trial id and the raw `skins.active` value.
- * `read` fetches an installed skin's files and throws when there is no such
- * skin.
+ * Read and check the skin `id`. One that cannot be used answers with standard
+ * Coilbox and says why.
  */
-export async function resolveActiveSkin(
-  trial: string | null,
-  stored: string | null,
-  read: (id: string) => Promise<SkinReadInput>,
+async function loadSkin(
+  id: string,
+  from: ActiveSkin["from"],
+  read: Read,
 ): Promise<ActiveSkin> {
-  const setting = storedId(stored);
-  const id = trial ?? setting;
-  if (id === null) return NOTHING;
-  const from = trial !== null ? "trial" : "setting";
-  if (id === DISTRIBUTION) return { id, from, picked: null, problem: null };
-  if (id === STANDARD) return { id, from, picked: STANDARD, problem: null };
   const standard = (problem: string): ActiveSkin => ({
     id,
     from,
@@ -173,6 +181,42 @@ export async function resolveActiveSkin(
 }
 
 /**
+ * The profile's `skin` as it applies to a player who has picked nothing, or null
+ * when the profile names none or it cannot be used. The distribution's own look
+ * then stays, and Settings > Distribution profile says what is wrong.
+ */
+export async function resolveDefaultSkin(
+  named: unknown,
+  read: Read,
+): Promise<ActiveSkin | null> {
+  if (typeof named !== "string" || !named) return null;
+  if (named === STANDARD || named === DISTRIBUTION) return null;
+  const skin = await loadSkin(named, "default", read);
+  if (!skin.problem) return skin;
+  console.warn(`skins: the profile's skin was not applied. ${skin.problem}`);
+  return null;
+}
+
+/**
+ * Work out the active skin from the trial id and the raw `skins.active` value.
+ * `read` fetches a skin's files and throws when there is no such skin.
+ * `fallback` is what {@link resolveDefaultSkin} answered.
+ */
+export async function resolveActiveSkin(
+  trial: string | null,
+  stored: string | null,
+  read: Read,
+  fallback: ActiveSkin | null = null,
+): Promise<ActiveSkin> {
+  const id = trial ?? storedId(stored);
+  if (id === null) return fallback ?? NOTHING;
+  const from = trial !== null ? "trial" : "setting";
+  if (id === DISTRIBUTION) return { id, from, picked: null, problem: null };
+  if (id === STANDARD) return { id, from, picked: STANDARD, problem: null };
+  return loadSkin(id, from, read);
+}
+
+/**
  * Combine the distribution's profile with the active skin and make the result
  * what `getProfile()` answers. Call before any other boot read of the profile.
  * Returns the combined profile.
@@ -181,13 +225,29 @@ export async function applyActiveSkin(
   distribution: Profile,
   stored: string | null,
 ): Promise<Profile> {
+  const choosing = installsAllowed(distribution);
   let trial: string | null = null;
-  try {
-    trial = (await skinTrialGet({})).id;
-  } catch (e) {
-    console.warn("skins: could not read the skin on trial", e);
+  if (choosing) {
+    try {
+      trial = (await skinTrialGet({})).id;
+    } catch (e) {
+      console.warn("skins: could not read the skin on trial", e);
+    }
+    try {
+      noteSkins(await skinList({}));
+    } catch (e) {
+      console.warn("skins: could not list the skins", e);
+    }
   }
-  active = await resolveActiveSkin(trial, stored, (id) => skinRead({ id }));
+  const read = (id: string) => skinRead({ id });
+  const fallback = await resolveDefaultSkin(distribution.skin, read);
+  startsOn = fallback?.id ?? null;
+  active = await resolveActiveSkin(
+    trial,
+    choosing ? stored : null,
+    read,
+    fallback,
+  );
   if (active.problem)
     console.warn(`skins: starting as standard Coilbox. ${active.problem}`);
   // "Show all of Coilbox" has no switch yet (issue #5804).

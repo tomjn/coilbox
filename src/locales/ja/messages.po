@@ -2304,6 +2304,10 @@ msgstr "{count, plural, other {プレイする人の環境で壊れた状態に�
 msgid "{count, plural, one {# building} other {# buildings}}"
 msgstr "{count, plural, other {# 個の建物}}"
 
+#: src/profile/health.ts
+msgid "{count, plural, one {# bundled skin passes its checks} other {# bundled skins pass their checks}}"
+msgstr ""
+
 #: src/content/pages/components/states.tsx
 #, fuzzy
 msgid "{count, plural, one {# diagnostic} other {# diagnostics}}"
@@ -2900,6 +2904,10 @@ msgstr "{failedGames} を除外：リプレイを読み込めませんでした�
 #, fuzzy
 msgid "{failureCount, plural, one {# analysis failed} other {# analyses failed}}"
 msgstr "{failureCount, plural, other {# 件の分析に失敗}}"
+
+#: src/profile/health.ts
+msgid "{failureCount, plural, one {# bundled skin fails its checks} other {# bundled skins fail their checks}}"
+msgstr ""
 
 #: src/profile/health.ts
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
@@ -8419,6 +8427,10 @@ msgstr "`onlyOwnMaps` はオブジェクトですが、true または false で�
 #, fuzzy
 msgid "`onlyOwnMaps` is not true or false"
 msgstr "`onlyOwnMaps` が true でも false でもありません"
+
+#: src/profile/health.ts
+msgid "`skin` names no bundled skin"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -17868,6 +17880,10 @@ msgstr "Coilbox のアップデート"
 msgid "Coilbox widgets"
 msgstr "Coilbox ウィジェット"
 
+#: src/profile/health.ts
+msgid "Coilbox will not apply it. Fix the folder under .coilbox/skins/."
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Coilbox will not install this skin"
 msgstr ""
@@ -20464,6 +20480,10 @@ msgstr "デフォルトのレイアウト"
 #, fuzzy
 msgid "default options"
 msgstr "デフォルトのオプション"
+
+#: src/profile/health.ts
+msgid "Default skin: {name}"
+msgstr ""
 
 #: src/play/pages/components/GameOptionsPanel.tsx
 #, fuzzy
@@ -53892,6 +53912,10 @@ msgstr "パックされたアーカイブには戻すパスがないため、再
 #, fuzzy
 msgid "There is no file there."
 msgstr "そこにファイルがありません。"
+
+#: src/profile/health.ts
+msgid "There is no folder called {name} under .coilbox/skins/, so players start with the profile's own look."
+msgstr ""
 
 #: src/downloads/downloadGame.ts
 msgid "There is no game name to download."

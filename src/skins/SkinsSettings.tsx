@@ -23,36 +23,17 @@ import {
   STANDARD,
   subscribeActiveSkin,
 } from "./activeSkin";
-import {
-  type SkinEntry,
-  type SkinSource,
-  skinList,
-  skinRead,
-  skinStage,
-  skinStageFolder,
-} from "./bindings";
+import { skinList, skinStage, skinStageFolder } from "./bindings";
 import {
   choiceInUse,
   hasDistributionLook,
   removeSkin,
   tryChoice,
 } from "./choice";
+import { type DescribedSkin, describeBundled, describeSkin } from "./describe";
 import { stageGithubSkin } from "./github";
-import { readSkin } from "./readSkin";
+import { installsAllowed, noteSkins } from "./offer";
 import { SkinInstallDrawer } from "./SkinInstallDrawer";
-
-/** One installed skin, as its files read now. */
-interface Installed {
-  id: string;
-  name: string;
-  author?: string;
-  description?: string;
-  /** The keys of `skin.json` that were ignored. */
-  dropped: string[];
-  /** Why it cannot be used, when it cannot. */
-  refusals: string[];
-  source: SkinSource;
-}
 
 /** A staged skin, as the install drawer takes it. */
 type Pending = Pick<
@@ -60,39 +41,28 @@ type Pending = Pick<
   "staged" | "from" | "source" | "unchecked"
 >;
 
-/** Read an installed skin's files for what its row says. */
-async function describe(entry: SkinEntry): Promise<Installed> {
-  const { id, name, source } = entry;
-  try {
-    const { skin, dropped, refusals } = readSkin(await skinRead({ id }));
-    return {
-      id,
-      name,
-      source,
-      author: skin?.author,
-      description: skin?.description,
-      dropped,
-      refusals: refusals.map((r) => `${r.file}: ${r.message}`),
-    };
-  } catch (e) {
-    return { id, name, source, dropped: [], refusals: [errorText(e)] };
-  }
-}
-
 /**
  * Settings > Skins: the looks Coilbox can wear. Picking one puts it on trial
  * (see `SkinTrialBar`). A skin is added from a zip file, a GitHub repo or a
  * folder, through the install drawer. A folder skin is read where it is, so its
- * row has a Reload button for a person editing it.
+ * row has a Reload button for a person editing it. A distribution's bundled
+ * skins are listed too, with no Remove.
+ *
+ * Draws nothing when the profile locks the picker, since a direct link to the
+ * section still reaches it.
  */
 export default function SkinsSettings() {
+  return installsAllowed() ? <SkinList /> : null;
+}
+
+function SkinList() {
   const { t } = useLingui();
   const {
     id: activeId,
     from,
     problem,
   } = useSyncExternalStore(subscribeActiveSkin, getActiveSkin);
-  const [skins, setSkins] = useState<Installed[]>([]);
+  const [skins, setSkins] = useState<DescribedSkin[]>([]);
   const [pending, setPending] = useState<Pending>({ staged: null, from: "" });
   const [repo, setRepo] = useState("");
   const [fetching, setFetching] = useState(false);
@@ -101,8 +71,14 @@ export default function SkinsSettings() {
 
   const refresh = useCallback(async () => {
     try {
-      const { items } = await skinList({});
-      setSkins(await Promise.all(items.map(describe)));
+      const list = await skinList({});
+      noteSkins(list);
+      setSkins(
+        await Promise.all([
+          ...list.bundled.map(describeBundled),
+          ...list.items.map(describeSkin),
+        ]),
+      );
     } catch (e) {
       setError(errorText(e));
     }
@@ -208,11 +184,12 @@ export default function SkinsSettings() {
           const { id, name, author } = skin;
           const ignored = skin.dropped.join(", ");
           const active = id === activeId;
+          const bundled = skin.source.type === "bundled";
           const { source } = skin;
           const folder = source.type === "folder" ? source.path : null;
           return (
             <Row
-              key={id}
+              key={`${source.type}:${id}`}
               name={name}
               details={
                 <>
@@ -253,46 +230,48 @@ export default function SkinsSettings() {
                   <Trans>Reload</Trans>
                 </Button>
               )}
-              <ConfirmPopover
-                triggerProps={{
-                  variant: "ghost",
-                  size: "sm",
-                  disabled: busy,
-                  "aria-label": t`Remove ${name}`,
-                }}
-                heading={t`Remove ${name}?`}
-                description={
-                  <>
-                    {active && (
-                      <>
-                        <Trans>Coilbox will reload without it.</Trans>{" "}
-                      </>
-                    )}
-                    {folder ? (
-                      <Trans>
-                        Coilbox stops reading its folder and leaves the files
-                        there. Add the folder again to get it back.
-                      </Trans>
-                    ) : source.type === "github" ? (
-                      <Trans>
-                        Add it from its GitHub repo again to get it back.
-                      </Trans>
-                    ) : (
-                      <Trans>Add its zip file again to get it back.</Trans>
-                    )}
-                  </>
-                }
-                confirmLabel={t`Remove skin`}
-                busyLabel={t`Removing`}
-                onConfirm={() =>
-                  run(async () => {
-                    await removeSkin(id);
-                    await refresh();
-                  })
-                }
-              >
-                <Trash2 aria-hidden />
-              </ConfirmPopover>
+              {!bundled && (
+                <ConfirmPopover
+                  triggerProps={{
+                    variant: "ghost",
+                    size: "sm",
+                    disabled: busy,
+                    "aria-label": t`Remove ${name}`,
+                  }}
+                  heading={t`Remove ${name}?`}
+                  description={
+                    <>
+                      {active && (
+                        <>
+                          <Trans>Coilbox will reload without it.</Trans>{" "}
+                        </>
+                      )}
+                      {folder ? (
+                        <Trans>
+                          Coilbox stops reading its folder and leaves the files
+                          there. Add the folder again to get it back.
+                        </Trans>
+                      ) : source.type === "github" ? (
+                        <Trans>
+                          Add it from its GitHub repo again to get it back.
+                        </Trans>
+                      ) : (
+                        <Trans>Add its zip file again to get it back.</Trans>
+                      )}
+                    </>
+                  }
+                  confirmLabel={t`Remove skin`}
+                  busyLabel={t`Removing`}
+                  onConfirm={() =>
+                    run(async () => {
+                      await removeSkin(id);
+                      await refresh();
+                    })
+                  }
+                >
+                  <Trash2 aria-hidden />
+                </ConfirmPopover>
+              )}
             </Row>
           );
         })}

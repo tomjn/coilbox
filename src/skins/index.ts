@@ -1,10 +1,23 @@
 import { msg } from "@lingui/core/macro";
 import type { FramePlugin } from "@picoframe/plugin-sdk";
 import { Brush } from "lucide-react";
-import { createElement, Fragment, type ReactNode } from "react";
+import {
+  createElement,
+  Fragment,
+  type ReactNode,
+  useSyncExternalStore,
+} from "react";
 import { lazyText } from "../i18n/pluginText";
+import { getActiveSkin, subscribeActiveSkin } from "./activeSkin";
+import { useSkinsOffered } from "./offer";
 import SkinBackdrop from "./SkinBackdrop";
 import SkinsSettings from "./SkinsSettings";
+
+/** On a distribution the section shows only once there is something to choose. */
+function useSkinsSectionVisible(): boolean {
+  const { problem } = useSyncExternalStore(subscribeActiveSkin, getActiveSkin);
+  return useSkinsOffered(problem !== null);
+}
 
 /**
  * The skins plugin: the "Skins" settings section (`/settings/skins`), and the
@@ -32,6 +45,7 @@ const skinsPlugin: FramePlugin = {
       order: 15,
       icon: Brush,
       Component: SkinsSettings,
+      useVisible: useSkinsSectionVisible,
     },
   ],
 };

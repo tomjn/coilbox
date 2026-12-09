@@ -8,11 +8,13 @@ import { getProfileSource } from "../profile/profile";
 import {
   ACTIVE_SKIN_KEY,
   DISTRIBUTION,
+  defaultSkinId,
   getActiveSkin,
   markActiveSkinKept,
   STANDARD,
 } from "./activeSkin";
-import { skinRemove, skinTrialSet } from "./bindings";
+import { skinList, skinRemove, skinTrialSet } from "./bindings";
+import { noteSkins, skinsOffered } from "./offer";
 
 /**
  * What the player can do with the skins: try one, keep it, go back and remove
@@ -25,15 +27,15 @@ export function hasDistributionLook(): boolean {
   return getProfileSource() !== "default";
 }
 
-/** The choice that applies when nothing else does. */
+/** The distribution's own look when there is one, else Coilbox's. */
 function fallbackChoice(): string {
   return hasDistributionLook() ? DISTRIBUTION : STANDARD;
 }
 
-/** `id` as the picker lists it: nothing picked is the fallback. */
+/** `id` as the picker lists it. */
 function listed(id: string | null): string {
-  if (id === null || id === DISTRIBUTION) return fallbackChoice();
-  return id;
+  if (id === null) return defaultSkinId() ?? fallbackChoice();
+  return id === DISTRIBUTION ? fallbackChoice() : id;
 }
 
 /** The kept choice, as the setting holds it now. */
@@ -72,17 +74,24 @@ export async function endTrial(): Promise<void> {
 }
 
 /**
- * Remove an installed skin. Removing the kept one keeps the fallback instead,
- * and removing the one on screen reloads without it.
+ * Remove an installed skin. Removing the kept one goes back to what a player who
+ * has picked nothing gets, and removing the one on screen reloads without it.
+ *
+ * Removing the last one on a distribution can take the Skins section with it, so
+ * any other choice is dropped too, or the player could not leave it.
  */
 export async function removeSkin(id: string): Promise<void> {
   await skinRemove({ id });
-  if (keptChoice() === id) {
-    writeStoredSetting(ACTIVE_SKIN_KEY, fallbackChoice());
+  noteSkins(await skinList({}));
+  const stranded = !skinsOffered();
+  if (stranded || keptChoice() === id) {
+    // Nothing picked follows the profile, so a later default reaches the player.
+    const unset = stranded || defaultSkinId() !== null;
+    writeStoredSetting(ACTIVE_SKIN_KEY, unset ? null : fallbackChoice());
     await settingsWritten();
   }
   const active = getActiveSkin();
-  if (active.id !== id) return;
+  if (active.id !== id && !(stranded && choiceInUse() !== listed(null))) return;
   if (active.from === "trial") await skinTrialSet({ id: null });
   reloadProfile();
 }

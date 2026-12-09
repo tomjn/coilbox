@@ -327,6 +327,17 @@ export interface Profile {
    * default backdrop, so one colour covers boot + splash.
    */
   background?: string;
+  /**
+   * The bundled skin, by its folder name under `.coilbox/skins/`, that a player
+   * who has picked nothing starts with (see `../skins/activeSkin`).
+   */
+  skin?: string;
+  /**
+   * Whether the player may choose a skin. Defaults to true. A lock: false removes
+   * the Skins settings section and refuses every way of adding a skin, and
+   * {@link Profile.skin} still applies (see `../skins/offer`).
+   */
+  skinPicker?: boolean;
   /** picoframe CSS variable overrides, e.g. { "--primary": "24 90% 50%" }. */
   theme?: Record<string, string>;
   /** Force an accent (blue, green, rose, ... or Coilbox's own phosphor) each launch. */
