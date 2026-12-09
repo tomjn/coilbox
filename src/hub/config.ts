@@ -181,6 +181,18 @@ export function hubWidgetIdFromUrl(
   return idOnHub(url, hubUrl, ["/api/v1/widgets/", "/widget/"]);
 }
 
+/**
+ * Which hub skin listing `url` is the address of, or null when it is not one
+ * (issue #5805). Read the way {@link hubWidgetIdFromUrl} reads a widget's.
+ */
+export function hubSkinIdFromUrl(
+  url: string,
+  hubUrl: string | null | undefined,
+): string | null {
+  if (!hubUrl) return null;
+  return idOnHub(url, hubUrl, ["/api/v1/skins/", "/skin/"]);
+}
+
 /** The one segment after any of `routes` under the configured hub, or null. */
 function idOnHub(
   url: string,
@@ -210,6 +222,14 @@ export const HUB_WIDGET_PARAM = "hubWidget";
 /** The Widgets page, opening its Add a widget drawer on a hub listing. */
 export function hubWidgetRoute(id: string): string {
   return `/library/widgets?${HUB_WIDGET_PARAM}=${encodeURIComponent(id)}`;
+}
+
+/** The query parameter that sends the Skins page a hub listing to show. */
+export const HUB_SKIN_PARAM = "hubSkin";
+
+/** The Skins page, opening its drawer on a hub listing. */
+export function hubSkinRoute(id: string): string {
+  return `/settings/skins?${HUB_SKIN_PARAM}=${encodeURIComponent(id)}`;
 }
 
 /**

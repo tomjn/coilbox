@@ -1653,7 +1653,7 @@ msgstr "{added, plural, one {# enhet tillagd} other {# enheter tillagda}}"
 msgid "{addedCount, plural, one {added # blueprint} other {added # blueprints}}"
 msgstr "{addedCount, plural, one {lade till # ritning} other {lade till # ritningar}}"
 
-#: src/skins/SkinsSettings.tsx
+#: src/skins/linked.ts
 msgid "{address}, release {tag}"
 msgstr ""
 
@@ -3665,6 +3665,10 @@ msgstr "{infoCount, plural, one {# anteckning} other {# anteckningar}}"
 msgid "{inProgress} in progress"
 msgstr "{inProgress} pågår"
 
+#: src/skins/HubSkinDrawer.tsx
+msgid "{installed} is already installed."
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "{installedCount, plural, one {Filter ({filterDesc}) matched none of the # installed game: {sample}{more}. Adjust it to match one of these.} other {Filter ({filterDesc}) matched none of the # installed games: {sample}{more}. Adjust it to match one of these.}}"
@@ -5280,6 +5284,10 @@ msgstr "{name} har delar från {ownName}, så den kan inte spelas i {gameName}."
 msgid "{name} is a ship class, which has no maxSlope."
 msgstr "{name} är en fartygsklass, som inte har någon maxSlope."
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "{name} is already installed"
+msgstr ""
+
 #: src/content/pages/components/DeleteArchiveButton.tsx
 #, fuzzy
 msgid "{name} is deleted from disk and you would have to download it again. Replays and saves that need it stop working."
@@ -6343,6 +6351,10 @@ msgstr "{repo} har ingen utgåva som matchar ”{gameName}” bland sina senaste
 
 #: src/i18n/uiError.ts
 msgid "{repo} has no release on GitHub, or there is no public repo of that name."
+msgstr ""
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "{repo} is not a skin"
 msgstr ""
 
 #: src/multiplayer/battle/startBlockers.ts
@@ -11357,6 +11369,7 @@ msgstr "Tillagd i {folderList}."
 msgid "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 msgstr "Läggs till leadLimit, multiplicerat med den skjutande enhetens råa erfarenhet, när leadLimit inte är obegränsad."
 
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Added to the Coilbox hub."
 msgstr ""
@@ -11366,6 +11379,7 @@ msgstr ""
 msgid "Added to the team's storage cap while the unit is alive."
 msgstr "Läggs till lagets lagringstak medan enheten lever."
 
+#: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Adding"
 msgstr ""
@@ -15247,6 +15261,7 @@ msgstr "Av"
 msgid "by {author}"
 msgstr "av {author}"
 
+#: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/HubWidgetListing.tsx
 msgid "By {author}"
@@ -16320,9 +16335,9 @@ msgstr "Kontrollerar vad som kan tas bort..."
 msgid "Checking whether you are signed in"
 msgstr ""
 
+#: src/hub/pages/components/SignedInOnly.tsx
 #: src/hub/PublishSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
-#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Checking whether you are signed in."
 msgstr "Kontrollerar om du är inloggad."
@@ -17122,6 +17137,10 @@ msgstr ""
 #, fuzzy
 msgid "Close the match result"
 msgstr "Stäng matchresultatet"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Close the open panel, then open this link again."
+msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/RelayIndicator.tsx
@@ -19273,6 +19292,10 @@ msgstr "Kunde inte generera truppen: {reason}"
 #, fuzzy
 msgid "Could not generate units: {reason}"
 msgstr "Kunde inte generera enheter: {reason}"
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Could not get the skin"
+msgstr ""
 
 #: src/multiplayer/battles/hostBattle.ts
 #, fuzzy
@@ -26019,6 +26042,14 @@ msgstr "Geometri"
 msgid "Geometry piece"
 msgstr "Geometridel"
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Get a skin from GitHub"
+msgstr ""
+
+#: src/skins/HubSkinDrawer.tsx
+msgid "Get from GitHub"
+msgstr ""
+
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
 msgid "Get IP"
@@ -27807,6 +27838,7 @@ msgid "Ignore list"
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Ignored a coilbox link"
@@ -35747,6 +35779,10 @@ msgstr "Ingen kortare komponent i paketet. Kortast är {elmos} elmo, {units} må
 msgid "No skeleton has changed since the last write."
 msgstr "Inget skelett har ändrats sedan senaste skrivningen."
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "No skin was added"
+msgstr ""
+
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #, fuzzy
 msgid "No skirmish AI available"
@@ -36705,7 +36741,7 @@ msgid "Not set, the unit never backs up"
 msgstr "Inte angivet, enheten backar aldrig"
 
 #: src/hub/pages/components/AccountControl.tsx
-#: src/widgets/pages/ShowWidgetOnHub.tsx
+#: src/hub/pages/components/SignedInOnly.tsx
 msgid "Not signed in"
 msgstr ""
 
@@ -41904,6 +41940,10 @@ msgstr "Läser spelets filer…"
 msgid "Reading the game's units…"
 msgstr "Läser spelets enheter…"
 
+#: src/skins/HubSkinDrawer.tsx
+msgid "Reading the hub's listing."
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "Reading the map."
@@ -46042,6 +46082,7 @@ msgstr "Skicka till alla spelare?"
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Send to hub"
@@ -46144,6 +46185,7 @@ msgstr "Skickar: {game}"
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/ConsoleDrawer.tsx
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Sending…"
@@ -47223,6 +47265,14 @@ msgstr ""
 msgid "Show on the chart"
 msgstr "Visa i diagrammet"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Show on the hub"
+msgstr ""
+
+#: src/skins/SkinsSettings.tsx
+msgid "Show on the hub: {name}"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Show only {filterValue}"
@@ -47777,6 +47827,10 @@ msgstr "Skicklighet"
 
 #: src/skins/SkinsSettings.tsx
 msgid "Skin"
+msgstr ""
+
+#: src/skins/HubSkinDrawer.tsx
+msgid "Skin on the hub"
 msgstr ""
 
 #: src/skins/SkinTrialBar.tsx
@@ -55242,6 +55296,10 @@ msgstr "Det här projektets mutator skriver {POST_FILE}, och {gameName} har inge
 msgid "This puts the mission back the way it was when you opened it, and saves that. Anything imported since goes off disk with it."
 msgstr "Det här återställer uppdraget till hur det var när du öppnade det, och sparar det. Allt som importerats sedan dess tas bort från disken samtidigt."
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "This reads the latest release of {skinRepo} on github.com and downloads its skin."
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "This replay already has the engine's unit list."
@@ -55628,6 +55686,10 @@ msgstr "Det här installationspaketet skapades av en nyare version av coilbox."
 msgid "This skin could not be used"
 msgstr ""
 
+#: src/hub/api.ts
+msgid "This skin is no longer on the hub."
+msgstr ""
+
 #: src/workshop/decodeTweakSet.ts
 #, fuzzy
 msgid "This slot did not decode to a shape coilbox could read into a project, and it did not parse as Lua either, so it is kept for reference and left out of the compiled output."
@@ -55879,6 +55941,10 @@ msgstr "Den här versionen kan inte generera uppgiften {job} i storlek {size}, s
 #, fuzzy
 msgid "This version cannot generate the job {name} at size {sized}, so a variant cannot be made."
 msgstr "Den här versionen kan inte generera uppgiften {name} i storlek {sized}, så en variant kan inte skapas."
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "This version of Coilbox is set up not to let you add skins."
+msgstr ""
 
 #: src/runlite/pages/components/RunContentNotice.tsx
 #, fuzzy
@@ -58645,6 +58711,7 @@ msgstr ""
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "View on the hub"

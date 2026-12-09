@@ -32,6 +32,12 @@ interface Props {
   onInstalled: (entry: SkinEntry) => void;
 }
 
+/** A staged skin, as the drawer takes it. */
+export type PendingSkin = Pick<
+  Props,
+  "staged" | "from" | "source" | "unchecked" | "agreed" | "update"
+>;
+
 /**
  * Says what a staged skin contains and asks before installing it. Closing it any
  * way but Install discards the staged skin. A skin a distribution bundles is

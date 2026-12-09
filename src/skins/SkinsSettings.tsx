@@ -1,9 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
-import { Download, FolderOpen, Plus, RotateCw, Trash2 } from "lucide-react";
 import {
-  type ComponentProps,
+  ArrowUp,
+  Download,
+  FolderOpen,
+  Plus,
+  RotateCw,
+  Trash2,
+} from "lucide-react";
+import {
   type FormEvent,
   type ReactNode,
   useCallback,
@@ -12,14 +18,18 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useLocation, useSearchParams } from "react-router";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
 import { SettingList, SettingRow } from "@/components/SettingRow";
+import { SlideDrawer } from "@/components/SlideDrawer";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { HUB_SKIN_PARAM } from "@/hub/config";
 import { errorText } from "@/lib/helpers";
+import { notify } from "../notify/notify";
 import { reloadProfile } from "../profile/authoring";
-import { getDistributionProfile } from "../profile/profile";
+import { getDistributionProfile, isHubEnabled } from "../profile/profile";
 import {
   DISTRIBUTION,
   getActiveSkin,
@@ -44,8 +54,11 @@ import {
 import { isNarrowed } from "./combineProfile";
 import { type DescribedSkin, describeBundled, describeSkin } from "./describe";
 import { stageGithubSkin } from "./github";
+import { HubSkinDrawer } from "./HubSkinDrawer";
+import { githubPending } from "./linked";
 import { installsAllowed, noteSkins } from "./offer";
-import { SkinInstallDrawer } from "./SkinInstallDrawer";
+import { ShowSkinOnHub } from "./ShowSkinOnHub";
+import { type PendingSkin, SkinInstallDrawer } from "./SkinInstallDrawer";
 import {
   applySkinUpdate,
   autoUpdateSkins,
@@ -53,12 +66,6 @@ import {
   stageSkinUpdate,
   useSkinUpdates,
 } from "./update";
-
-/** A staged skin, as the install drawer takes it. */
-type Pending = Pick<
-  ComponentProps<typeof SkinInstallDrawer>,
-  "staged" | "from" | "source" | "unchecked" | "agreed" | "update"
->;
 
 /**
  * Settings > Skins: the looks Coilbox can wear. Picking one puts it on trial
@@ -68,7 +75,8 @@ type Pending = Pick<
  * skins are listed too, with no Remove. A skin from GitHub has an Update button
  * when its repo has a newer release, and an auto-update switch (see `update.ts`).
  * A distribution that hides some of Coilbox also gets the "Show all of Coilbox"
- * switch.
+ * switch. A skin from GitHub can be put on the hub, and a hub link opens that
+ * listing here (issue #5805).
  *
  * Draws nothing when the profile locks the picker, since a direct link to the
  * section still reaches it.
@@ -87,11 +95,48 @@ function SkinList() {
   const [skins, setSkins] = useState<DescribedSkin[]>([]);
   const [entries, setEntries] = useState<SkinEntry[]>([]);
   const updates = useSkinUpdates();
-  const [pending, setPending] = useState<Pending>({ staged: null, from: "" });
+  const [pending, setPending] = useState<PendingSkin>({
+    staged: null,
+    from: "",
+  });
   const [repo, setRepo] = useState("");
   const [fetching, setFetching] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The repo being put on the hub, and the hub listing a link asked for.
+  const [sharing, setSharing] = useState<string | null>(null);
+  const [hubSkin, setHubSkin] = useState<string | null>(null);
+
+  const [params, setParams] = useSearchParams();
+  const linked = params.get(HUB_SKIN_PARAM);
+  // A skin the deep-link handler downloaded, to ask about here.
+  const arrived = (useLocation().state as { linkedSkin?: PendingSkin } | null)
+    ?.linkedSkin;
+  useEffect(() => {
+    if (!linked && !arrived) return;
+    // Instructions, so they leave the address and the history at once.
+    const next = new URLSearchParams(params);
+    next.delete(HUB_SKIN_PARAM);
+    setParams(next, { replace: true, state: null });
+    if (arrived) {
+      // Staging it replaced whatever the drawer was asking about.
+      setHubSkin(null);
+      setSharing(null);
+      setPending(arrived);
+      return;
+    }
+    if (!linked || !isHubEnabled()) return;
+    // A link does not replace what the player is looking at.
+    if (!pending.staged && sharing === null && hubSkin === null) {
+      setHubSkin(linked);
+    } else if (hubSkin !== linked) {
+      notify({
+        title: t`Ignored a coilbox link`,
+        body: t`Close the open panel, then open this link again.`,
+        level: "error",
+      });
+    }
+  }, [linked, arrived, params, setParams, pending, sharing, hubSkin, t]);
 
   const refresh = useCallback(async (): Promise<SkinEntry[]> => {
     try {
@@ -156,15 +201,7 @@ function SkinList() {
     void run(async () => {
       setFetching(true);
       try {
-        const { staged, source, checked } = await stageGithubSkin(repo);
-        const { tag } = source;
-        const address = `github.com/${source.repo}`;
-        setPending({
-          staged,
-          from: t`${address}, release ${tag}`,
-          source,
-          unchecked: !checked,
-        });
+        setPending(githubPending(await stageGithubSkin(repo)));
         setRepo("");
       } finally {
         setFetching(false);
@@ -177,16 +214,7 @@ function SkinList() {
       const update = await stageSkinUpdate(entry);
       const { staged, source } = update;
       if (update.ask) {
-        const { tag } = source;
-        const address = `github.com/${source.repo}`;
-        setPending({
-          staged,
-          from: t`${address}, release ${tag}`,
-          source,
-          unchecked: !update.checked,
-          agreed: entry.agreed,
-          update: entry,
-        });
+        setPending(githubPending(update, entry));
         return;
       }
       await applySkinUpdate(entry, staged.token, null, source);
@@ -318,6 +346,14 @@ function SkinList() {
                   onChange={(on) => void switchAutoUpdate(github, on)}
                 />
               )}
+              {github?.source.type === "github" && isHubEnabled() && (
+                <ShareButton
+                  name={name}
+                  repo={github.source.repo}
+                  disabled={busy}
+                  onShare={setSharing}
+                />
+              )}
               {folder && (
                 <Button
                   type="button"
@@ -432,6 +468,21 @@ function SkinList() {
         onClose={() => setPending((p) => ({ ...p, staged: null }))}
         onInstalled={() => void refresh()}
       />
+      <HubSkinDrawer
+        id={hubSkin}
+        onClose={() => setHubSkin(null)}
+        onPending={(next) => {
+          setHubSkin(null);
+          setPending(next);
+        }}
+      />
+      <SlideDrawer
+        open={sharing !== null}
+        title={t`Show on the hub`}
+        onClose={() => setSharing(null)}
+      >
+        {sharing !== null && <ShowSkinOnHub key={sharing} repo={sharing} />}
+      </SlideDrawer>
     </div>
   );
 }
@@ -459,6 +510,33 @@ function ShowAll({
         }}
       />
     </SettingRow>
+  );
+}
+
+function ShareButton({
+  name,
+  repo,
+  disabled,
+  onShare,
+}: {
+  name: string;
+  repo: string;
+  disabled: boolean;
+  onShare: (repo: string) => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      disabled={disabled}
+      aria-label={t`Show on the hub: ${name}`}
+      onClick={() => onShare(repo)}
+    >
+      <ArrowUp aria-hidden />
+      <Trans>Show on the hub</Trans>
+    </Button>
   );
 }
 

@@ -11,15 +11,11 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorBanner } from "@/content/pages/components/states";
 import { openExternal } from "@/home/navItem";
-import { useHubAccount } from "@/hub/account";
 import { fetchHubGames, type HubGame, type HubResult } from "@/hub/api";
 import { useHubUrl } from "@/hub/config";
-import {
-  COULD_NOT_CHECK,
-  SignInButton,
-  TryAgainButton,
-} from "@/hub/pages/components/AccountControl";
-import { addWidgetToHub, type WidgetListingResult } from "@/hub/widgetListing";
+import { TryAgainButton } from "@/hub/pages/components/AccountControl";
+import { SignedInOnly } from "@/hub/pages/components/SignedInOnly";
+import { addWidgetToHub, type ListingResult } from "@/hub/widgetListing";
 import type { WidgetRow } from "../widgetList";
 
 /**
@@ -37,51 +33,18 @@ export function ShowWidgetOnHub({
   /** The address in the file's `@updateURL` header. */
   sourceUrl: string;
 }) {
-  const { i18n } = useLingui();
   const hubUrl = useHubUrl();
-  const account = useHubAccount(hubUrl);
-
-  if (account.loading) {
-    return (
-      <div role="status" className="flex justify-center p-4">
-        <Loader2 className="size-5 motion-safe:animate-spin" aria-hidden />
-        <span className="sr-only">
-          <Trans>Checking whether you are signed in.</Trans>
-        </span>
-      </div>
-    );
-  }
-  if (!account.signedIn) {
-    return (
-      <div className="flex flex-col items-start gap-2 p-4">
-        <p className="text-sm">
-          {account.unknown ? (
-            i18n._(COULD_NOT_CHECK)
-          ) : (
-            <Trans>Not signed in</Trans>
-          )}
-        </p>
-        {account.problem && (
-          <p className="text-xs text-destructive">{account.problem}</p>
-        )}
-        <div className="flex gap-2">
-          {account.unknown && <TryAgainButton onRecheck={account.recheck} />}
-          <SignInButton
-            hubUrl={hubUrl}
-            busy={account.busy}
-            onSignIn={account.signIn}
-          />
-        </div>
-      </div>
-    );
-  }
   return (
-    <ListingForm
-      row={row}
-      sourceUrl={sourceUrl}
-      hubUrl={hubUrl}
-      problem={account.problem}
-    />
+    <SignedInOnly hubUrl={hubUrl}>
+      {(problem) => (
+        <ListingForm
+          row={row}
+          sourceUrl={sourceUrl}
+          hubUrl={hubUrl}
+          problem={problem}
+        />
+      )}
+    </SignedInOnly>
   );
 }
 
@@ -108,7 +71,7 @@ function ListingForm({
   const [reads, setReads] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<WidgetListingResult | null>(null);
+  const [result, setResult] = useState<ListingResult | null>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `reads` is the signal to read again
   useEffect(() => {

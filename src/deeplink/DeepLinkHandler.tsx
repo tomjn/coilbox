@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { fileDropClaimed } from "@/lib/fileDropClaim";
+import { errorText } from "@/lib/helpers";
 import { containerKindPhrase } from "../container/names";
 import {
   contentAddReplayFile,
@@ -36,6 +37,8 @@ import {
 import {
   hubItemIdFromUrl,
   hubItemRoute,
+  hubSkinIdFromUrl,
+  hubSkinRoute,
   hubWidgetIdFromUrl,
   hubWidgetRoute,
   isHubItemPageReachable,
@@ -49,6 +52,10 @@ import {
   offerInvite,
 } from "../multiplayer/invite/inviteStore";
 import { notify } from "../notify/notify";
+import { isHubEnabled } from "../profile/profile";
+import { githubRepoFromUrl, NotASkinError } from "../skins/github";
+import { stageLinkedSkin } from "../skins/linked";
+import { installsAllowed } from "../skins/offer";
 import { type ArchiveChoice, ArchiveChoices } from "./ArchiveChoices";
 import { describeOpen, type ImportPlan, prepareImport } from "./actions";
 import { setDeepLinkHandler } from "./bus";
@@ -111,6 +118,12 @@ import {
  * It opens the Widgets page's Add a widget drawer, which shows the listing and
  * the address the widget comes from, and contacts that address only when the
  * player asks it to.
+ *
+ * A skin's listing address on that hub works the same way, on the Skins page
+ * (issue #5805). A GitHub repo's own address is a skin too: the handler asks
+ * before contacting GitHub, reads the latest release, and takes the downloaded
+ * skin to the Skins page's install drawer. A profile with `hub` off has neither,
+ * and one with `skinPicker` off says why it adds nothing.
  *
  * A game or map archive the player has as a file comes through here too. It
  * arrives three ways: dropped on the window, opened with coilbox on macOS, which
@@ -479,6 +492,38 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
     [buildImportPending, setFetching, setPending],
   );
 
+  // Read a repo's latest release and take its skin to the install drawer. Only
+  // ever called after the player agreed to the fetch. Installs nothing here.
+  const runSkinFetch = useCallback(
+    async (repo: string) => {
+      setFetching("github.com");
+      try {
+        const linked = await stageLinkedSkin(repo);
+        if ("installed" in linked) {
+          const { name } = linked.installed;
+          notify({ title: t`${name} is already installed`, level: "info" });
+          navigate("/settings/skins");
+        } else {
+          navigate("/settings/skins", {
+            state: { linkedSkin: linked.pending },
+          });
+        }
+      } catch (e) {
+        notify({
+          title:
+            e instanceof NotASkinError
+              ? t`${repo} is not a skin`
+              : t`Could not get the skin`,
+          body: errorText(e),
+          level: "error",
+        });
+      } finally {
+        setFetching(null);
+      }
+    },
+    [navigate, setFetching],
+  );
+
   // Build a pending confirmation from a raw link, or surface a rejection as a
   // toast. Never acts directly: the dialog's Confirm button does.
   const handleUrl = useCallback(
@@ -585,6 +630,32 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
       // and confirm again. No request is made before the user agrees.
       if (result.source.type === "url") {
         const { url } = result.source;
+        // A skin: its listing on the configured hub, or its GitHub repo.
+        const hubSkinId = hubSkinIdFromUrl(url, trustedHubUrl);
+        const skinRepo = isHubEnabled() ? githubRepoFromUrl(url) : null;
+        if (hubSkinId || skinRepo) {
+          if (!installsAllowed()) {
+            notify({
+              title: t`No skin was added`,
+              body: t`This version of Coilbox is set up not to let you add skins.`,
+              level: "error",
+            });
+          } else if (hubSkinId) {
+            navigate(hubSkinRoute(hubSkinId));
+          } else if (skinRepo) {
+            setPending({
+              title: t`Get a skin from GitHub`,
+              lines: [
+                t`This reads the latest release of ${skinRepo} on github.com and downloads its skin.`,
+                t`Coilbox has not contacted it yet. Only continue if you trust this link.`,
+              ],
+              warnings: [],
+              confirmLabel: t`Fetch and check`,
+              run: () => void runSkinFetch(skinRepo),
+            });
+          }
+          return;
+        }
         // A widget listing is not a container. The Widgets page reads it.
         const hubWidgetId = hubWidgetIdFromUrl(url, trustedHubUrl);
         if (hubWidgetId) {
@@ -650,6 +721,7 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
     [
       navigate,
       runFetch,
+      runSkinFetch,
       buildImportPending,
       setPending,
       trustedHubUrl,

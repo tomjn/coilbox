@@ -25,7 +25,7 @@ export interface WidgetListing {
 
 /** How an attempt ended. `page` is the listing's page on the hub: the new one,
  *  or the one that already has the address. */
-export type WidgetListingResult =
+export type ListingResult =
   | { ok: true; page: string | null }
   | { ok: false; reason: string; page: string | null };
 
@@ -52,23 +52,38 @@ function refusalMessage(status: number, body: unknown): string {
   return said ?? t`The hub refused that request (HTTP ${status}).`;
 }
 
-/** Add a listing as whoever is signed in. Never throws. */
-export async function addWidgetToHub(
+/**
+ * Read the hub's answer to a new listing. `taken` names the field in which a
+ * refusal carries the listing that already has the address. Never throws.
+ */
+export async function readListingAnswer(
   hubUrl: string,
-  listing: WidgetListing,
-): Promise<WidgetListingResult> {
+  send: () => Promise<{ status: number; body: unknown }>,
+  taken: "widget" | "skin",
+): Promise<ListingResult> {
   let answer: { status: number; body: unknown };
   try {
-    answer = await hubPublishWidget({ hubUrl, listing });
+    answer = await send();
   } catch (e) {
     return { ok: false, reason: describeError(e), page: null };
   }
   const { status, body } = answer;
   if (status === 201) return { ok: true, page: pageOf(body, hubUrl) };
-  const taken = (body as { widget?: unknown } | null)?.widget;
   return {
     ok: false,
     reason: refusalMessage(status, body),
-    page: pageOf(taken, hubUrl),
+    page: pageOf((body as Record<string, unknown> | null)?.[taken], hubUrl),
   };
+}
+
+/** Add a listing as whoever is signed in. Never throws. */
+export function addWidgetToHub(
+  hubUrl: string,
+  listing: WidgetListing,
+): Promise<ListingResult> {
+  return readListingAnswer(
+    hubUrl,
+    () => hubPublishWidget({ hubUrl, listing }),
+    "widget",
+  );
 }

@@ -1653,7 +1653,7 @@ msgstr "{added, plural, other {# 体のユニットを追加}}"
 msgid "{addedCount, plural, one {added # blueprint} other {added # blueprints}}"
 msgstr "{addedCount, plural, other {# 個の設計図を追加}}"
 
-#: src/skins/SkinsSettings.tsx
+#: src/skins/linked.ts
 msgid "{address}, release {tag}"
 msgstr ""
 
@@ -3664,6 +3664,10 @@ msgstr "{infoCount, plural, other {# 件の注記}}"
 msgid "{inProgress} in progress"
 msgstr "{inProgress} 件が進行中"
 
+#: src/skins/HubSkinDrawer.tsx
+msgid "{installed} is already installed."
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "{installedCount, plural, one {Filter ({filterDesc}) matched none of the # installed game: {sample}{more}. Adjust it to match one of these.} other {Filter ({filterDesc}) matched none of the # installed games: {sample}{more}. Adjust it to match one of these.}}"
@@ -5279,6 +5283,10 @@ msgstr "{name} には {ownName} のピースがあるため、{gameName} では�
 msgid "{name} is a ship class, which has no maxSlope."
 msgstr "{name} は艦船クラスなので、maxSlope はありません。"
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "{name} is already installed"
+msgstr ""
+
 #: src/content/pages/components/DeleteArchiveButton.tsx
 #, fuzzy
 msgid "{name} is deleted from disk and you would have to download it again. Replays and saves that need it stop working."
@@ -6342,6 +6350,10 @@ msgstr "{repo} の最新 {releaseCount} 件のリリースに「{gameName}」に
 
 #: src/i18n/uiError.ts
 msgid "{repo} has no release on GitHub, or there is no public repo of that name."
+msgstr ""
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "{repo} is not a skin"
 msgstr ""
 
 #: src/multiplayer/battle/startBlockers.ts
@@ -11356,6 +11368,7 @@ msgstr "{folderList} に追加しました。"
 msgid "Added to leadLimit, multiplied by the firing unit's raw experience, when leadLimit isn't unlimited."
 msgstr "leadLimit が無制限でない場合、発射ユニットの経験値の生の値を掛けて leadLimit に加算します。"
 
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 msgid "Added to the Coilbox hub."
 msgstr ""
@@ -11365,6 +11378,7 @@ msgstr ""
 msgid "Added to the team's storage cap while the unit is alive."
 msgstr "ユニットが生存している間、チームの貯蔵上限に加算されます。"
 
+#: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Adding"
 msgstr ""
@@ -15246,6 +15260,7 @@ msgstr "作成者"
 msgid "by {author}"
 msgstr "作成者：{author}"
 
+#: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/HubWidgetListing.tsx
 msgid "By {author}"
@@ -16318,9 +16333,9 @@ msgstr "削除できるものを確認しています…"
 msgid "Checking whether you are signed in"
 msgstr ""
 
+#: src/hub/pages/components/SignedInOnly.tsx
 #: src/hub/PublishSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
-#: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Checking whether you are signed in."
 msgstr "ログインしているか確認しています。"
@@ -17119,6 +17134,10 @@ msgstr ""
 #, fuzzy
 msgid "Close the match result"
 msgstr "試合結果を閉じる"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Close the open panel, then open this link again."
+msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/RelayIndicator.tsx
@@ -19269,6 +19288,10 @@ msgstr "ロスターを生成できませんでした：{reason}"
 #, fuzzy
 msgid "Could not generate units: {reason}"
 msgstr "ユニットを生成できませんでした：{reason}"
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Could not get the skin"
+msgstr ""
 
 #: src/multiplayer/battles/hostBattle.ts
 #, fuzzy
@@ -26011,6 +26034,14 @@ msgstr "形状"
 msgid "Geometry piece"
 msgstr "形状のピース"
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Get a skin from GitHub"
+msgstr ""
+
+#: src/skins/HubSkinDrawer.tsx
+msgid "Get from GitHub"
+msgstr ""
+
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
 msgid "Get IP"
@@ -27799,6 +27830,7 @@ msgid "Ignore list"
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
+#: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Ignored a coilbox link"
@@ -35735,6 +35767,10 @@ msgstr "パック内でこれより短いパーツはありません。最短は
 msgid "No skeleton has changed since the last write."
 msgstr "前回の書き込み以降、変更されたスケルトンはありません。"
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "No skin was added"
+msgstr ""
+
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #, fuzzy
 msgid "No skirmish AI available"
@@ -36693,7 +36729,7 @@ msgid "Not set, the unit never backs up"
 msgstr "未設定。ユニットは後退しません"
 
 #: src/hub/pages/components/AccountControl.tsx
-#: src/widgets/pages/ShowWidgetOnHub.tsx
+#: src/hub/pages/components/SignedInOnly.tsx
 msgid "Not signed in"
 msgstr ""
 
@@ -41886,6 +41922,10 @@ msgstr "ゲームのファイルを読み込み中…"
 msgid "Reading the game's units…"
 msgstr "ゲームのユニットを読み取り中…"
 
+#: src/skins/HubSkinDrawer.tsx
+msgid "Reading the hub's listing."
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "Reading the map."
@@ -46020,6 +46060,7 @@ msgstr "すべてのプレイヤーに送信しますか？"
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Send to hub"
@@ -46122,6 +46163,7 @@ msgstr "送信中：{game}"
 #: src/hub/manualSend/HubSendControl.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/ConsoleDrawer.tsx
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Sending…"
@@ -47200,6 +47242,14 @@ msgstr ""
 msgid "Show on the chart"
 msgstr "グラフに表示"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Show on the hub"
+msgstr ""
+
+#: src/skins/SkinsSettings.tsx
+msgid "Show on the hub: {name}"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Show only {filterValue}"
@@ -47751,6 +47801,10 @@ msgstr "スキル"
 
 #: src/skins/SkinsSettings.tsx
 msgid "Skin"
+msgstr ""
+
+#: src/skins/HubSkinDrawer.tsx
+msgid "Skin on the hub"
 msgstr ""
 
 #: src/skins/SkinTrialBar.tsx
@@ -55212,6 +55266,10 @@ msgstr "このプロジェクトのミューテーターは {POST_FILE} を書�
 msgid "This puts the mission back the way it was when you opened it, and saves that. Anything imported since goes off disk with it."
 msgstr "ミッションを開いたときの状態に戻して保存します。その後にインポートしたものはディスクからも削除されます。"
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "This reads the latest release of {skinRepo} on github.com and downloads its skin."
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "This replay already has the engine's unit list."
@@ -55597,6 +55655,10 @@ msgstr "このセットアップパックは新しいバージョンの coilbox 
 msgid "This skin could not be used"
 msgstr ""
 
+#: src/hub/api.ts
+msgid "This skin is no longer on the hub."
+msgstr ""
+
 #: src/workshop/decodeTweakSet.ts
 #, fuzzy
 msgid "This slot did not decode to a shape coilbox could read into a project, and it did not parse as Lua either, so it is kept for reference and left out of the compiled output."
@@ -55848,6 +55910,10 @@ msgstr "このバージョンではサイズ {size} のジョブ {job} を生成
 #, fuzzy
 msgid "This version cannot generate the job {name} at size {sized}, so a variant cannot be made."
 msgstr "このバージョンではサイズ {sized} のジョブ {name} を生成できないため、バリアントを作成できません。"
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "This version of Coilbox is set up not to let you add skins."
+msgstr ""
 
 #: src/runlite/pages/components/RunContentNotice.tsx
 #, fuzzy
@@ -58614,6 +58680,7 @@ msgstr ""
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "View on the hub"
