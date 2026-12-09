@@ -399,12 +399,25 @@ describe("readSkin contents", () => {
     expect(read(json).contains.panel).toBe(true);
   });
 
+  it.each([
+    ["nope.html", "path-missing"],
+    ["../out.html", "path-outside"],
+    ["https://x.test/p.html", "path-remote"],
+    ["/p.html", "path-absolute"],
+  ])("refuses a page's panel line naming %s", (path, rule) => {
+    const r = read({}, { texts: { "pages/about.md": `@panel/${path} 320\n` } });
+    expect(r.contains.panel).toBe(true);
+    expect(r.refusals).toEqual([
+      expect.objectContaining({ file: "pages/about.md", rule }),
+    ]);
+  });
+
   it("reports a panel embedded in a page", () => {
     const r = read(
       {},
       {
         texts: {
-          "pages/about.md": "# About\n\n@panel/panels/stars/index.html\n",
+          "pages/about.md": "# About\n\n@panel/panels/stars/index.html 320\n",
         },
       },
     );

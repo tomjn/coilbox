@@ -52596,6 +52596,14 @@ msgstr "Nie udało się odczytać wyniku z powtórki. Jak zakończyła się bitw
 msgid "The page background"
 msgstr ""
 
+#: src/skins/readSkin.ts
+msgid "The panel line"
+msgstr ""
+
+#: src/profile/CustomPage.tsx
+msgid "The panel line <0>{line}</0> needs a height, such as <1>{line} 320</1>, because this page has other content."
+msgstr ""
+
 #: src/content/mapImage.ts
 #: src/lego/projects.ts
 #, fuzzy
@@ -55496,6 +55504,10 @@ msgstr "Tę paczkę konfiguracyjną utworzyła nowsza wersja coilbox."
 
 #: src/skins/SkinTrialBar.tsx
 msgid "This skin could not be used"
+msgstr ""
+
+#: src/profile/CustomPage.tsx
+msgid "This skin's panel does not run on Linux."
 msgstr ""
 
 #: src/workshop/decodeTweakSet.ts

@@ -203,6 +203,13 @@ body,
   margin: 0;
 }
 
+/* A skin's backdrop sits under the page (#5799). `<body>` would paint over it
+   with the same colour the app's own root already paints, so it stops while
+   there is one, and a skin only has to make the app's surfaces see-through. */
+html:has([data-skin-backdrop]) body {
+  background-color: transparent;
+}
+
 /* Themed scrollbars (#2376). picoframe's `color-scheme` (theme.css) only picks
    between the browser's two built-in scrollbar palettes, so a themed scrollbar
    still needs `scrollbar-color` set explicitly. `--border` already tracks

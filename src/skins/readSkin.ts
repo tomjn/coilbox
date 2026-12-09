@@ -11,6 +11,7 @@ import {
   cssValueAddresses,
   stylesheetAddresses,
 } from "./cssUrls";
+import { parsePanelLine } from "./panelLine";
 import {
   fileOfUrl,
   folderOf,
@@ -431,12 +432,9 @@ function checkCssValues(reader: Reader, skin: Json): void {
       value(`theme.${name}`, name, v);
 }
 
-/** A page line that embeds a panel, as `@panel/<path>` with nothing else. */
-const PANEL_LINE = /^[ \t]*@panel\/\S+[ \t]*$/m;
-
 /**
- * Refuse each image in a Markdown page that is not a file in the package, and
- * say whether the page embeds a panel.
+ * Refuse each image and `@panel/` line in a Markdown page that does not name a
+ * file in the package, and say whether the page embeds a panel.
  *
  * The page is parsed by react-markdown with the plugins a page is drawn with,
  * and every `src` it would put on an `<img>` is checked. That catches the
@@ -468,7 +466,20 @@ function checkPage(reader: Reader, file: string, text: string): boolean {
       return url;
     },
   });
-  return PANEL_LINE.test(body);
+  let panel = false;
+  for (const line of body.split(/\r?\n/)) {
+    const found = parsePanelLine(line);
+    if (!found) continue;
+    panel = true;
+    const result = checkPath(found.path, reader.files);
+    if (!result.ok)
+      reader.refuse(
+        file,
+        result.rule,
+        pathMessage(result, t`The panel line`, found.path),
+      );
+  }
+  return panel;
 }
 
 /**
