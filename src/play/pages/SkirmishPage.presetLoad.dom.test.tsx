@@ -24,6 +24,10 @@ const world = vi.hoisted(() => ({
   scan: null as unknown,
   gameOptions: [] as { key: string; name: string }[],
   notices: [] as { title: string; body?: string; level: string }[],
+  /** Stored settings by key, for a test that starts from a saved setup. */
+  stored: {} as Record<string, unknown>,
+  /** The names the distribution's `gameFilter` allows, or null for none. */
+  allowed: null as string[] | null,
 }));
 
 const scanOf = (games: string[], maps: string[]) => ({
@@ -54,9 +58,18 @@ vi.mock("@picoframe/frame", async (importOriginal) => {
     ...(await importOriginal<object>()),
     usePersistentValue: <T,>(_key: string, initial: T) =>
       react.useState<T>(initial),
-    useSetting: <T,>(_key: string, initial: T) => react.useState<T>(initial),
+    useSetting: <T,>(key: string, initial: T) =>
+      react.useState<T>((world.stored[key] as T) ?? initial),
   };
 });
+
+vi.mock("@/profile/profile", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getGameMatcher: () => {
+    const allowed = world.allowed;
+    return allowed ? (name: string) => allowed.includes(name) : null;
+  },
+}));
 
 vi.mock("@/content/config", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -208,6 +221,8 @@ beforeEach(() => {
   world.scan = scanOf(["Game 1.0", "Game 2.0"], ["Map A"]);
   world.gameOptions = [{ key: "maxunits", name: "Max units" }];
   world.notices = [];
+  world.stored = {};
+  world.allowed = null;
 });
 afterEach(cleanup);
 
@@ -360,6 +375,63 @@ describe("loading a saved preset", () => {
     expect(shown("options")).toBe("{}");
     expect(world.notices.map((n) => n.title)).toEqual([
       "You do not have Game 3.0",
+    ]);
+  });
+});
+
+describe("under a distribution's game filter", () => {
+  const savedOn = (gameName: string) => ({
+    "play.skirmish": {
+      participants: [],
+      gameName,
+      mapName: "Map A",
+      startPosType: 0,
+      modOptionValues: { maxunits: "8000" },
+    },
+  });
+
+  it("moves a saved setup off a game the filter excludes, without that game's options", () => {
+    world.allowed = ["Game 2.0"];
+    world.stored = savedOn("Game 1.0");
+    render(tree());
+
+    expect(shown("game")).toBe("Game 2.0");
+    expect(shown("options")).toBe("{}");
+  });
+
+  it("keeps a saved setup on a game the filter allows", () => {
+    world.allowed = ["Game 2.0"];
+    world.stored = savedOn("Game 2.0");
+    render(tree());
+
+    expect(shown("game")).toBe("Game 2.0");
+    expect(shown("options")).toBe(JSON.stringify({ maxunits: "8000" }));
+  });
+
+  it("shows no game when the filter allows nothing installed", () => {
+    world.allowed = ["Game 9.0"];
+    world.stored = savedOn("Game 1.0");
+    render(tree());
+
+    expect(shown("game")).toBe("none");
+  });
+
+  it("loads a preset for an excluded game without its game, and says so", () => {
+    world.scan = scanOf(["Game 2.0", "Game 3.0"], ["Map A", "Far Map"]);
+    world.allowed = ["Game 2.0"];
+    render(tree());
+
+    load();
+
+    expect(shown("game")).toBe("Game 2.0");
+    expect(shown("map")).toBe("Far Map");
+    expect(shown("options")).toBe("{}");
+    expect(world.notices).toEqual([
+      {
+        title: "Game 3.0 is not offered here",
+        body: 'The rest of "Ruleset" was loaded onto Game 2.0.',
+        level: "warning",
+      },
     ]);
   });
 });

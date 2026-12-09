@@ -33,7 +33,7 @@ import type { StoredSkirmishDraft } from "../play/drafts";
 import { useSkirmishDraft } from "../play/drafts";
 import type { SkirmishPreset } from "../play/presets";
 import { useSkirmishPresets } from "../play/presets";
-import { getProfile } from "../profile/profile";
+import { getGameMatcher, getProfile } from "../profile/profile";
 import {
   resolveStart,
   type StartResolution,
@@ -411,7 +411,12 @@ export function skirmishCandidate(
   presets: readonly SkirmishPreset[],
 ): ResumeCandidate | undefined {
   const { touchedAt, gameName, mapName } = draft;
+  // Singleplayer does not open on a game the filter excludes, so the card does
+  // not name one.
+  const match = getGameMatcher();
+  const offered = (name: string) => !match || match(name);
   if (
+    offered(gameName) &&
     touchedAt !== undefined &&
     Number.isFinite(touchedAt) &&
     gameName &&
@@ -428,7 +433,7 @@ export function skirmishCandidate(
     };
   const best = mostRecentOpen(
     presets,
-    (p) => Number.isFinite(Date.parse(p.lastUsedAt)),
+    (p) => offered(p.gameName) && Number.isFinite(Date.parse(p.lastUsedAt)),
     (p) => Date.parse(p.lastUsedAt),
   );
   if (!best) return undefined;
