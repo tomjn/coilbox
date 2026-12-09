@@ -43,17 +43,19 @@ export function pageFrameSrc(id: string, loading: PanelLoading): string {
 
 /**
  * The policy a panel runs under. It loads scripts, styles, images, media, fonts
- * and `fetch` from its skin's folder only, and inline scripts and styles and
- * `data:` and `blob:` images. Nested frames, workers and form posts are off. The
- * folder and not the scheme, because the same protocol serves the player's data
- * folder in portable mode. The same policy as `skin_panel_csp` in
+ * and `fetch` from its skin's folder only, and inline scripts and styles,
+ * `data:` and `blob:` images and `blob:` media. Linux cannot play media from the
+ * folder's address, so a panel there plays its own sound from a `blob:` (issue
+ * #5833). Nested frames, workers and form posts are off. The folder and not the
+ * scheme, because the same protocol serves the player's data folder in portable
+ * mode. The same policy as `skin_panel_csp` in
  * `src-tauri/src/asset_protocol.rs`.
  */
 export function panelCsp(folder: string): string {
   return (
     `default-src 'none'; script-src 'unsafe-inline' ${folder}; ` +
     `style-src 'unsafe-inline' ${folder}; img-src data: blob: ${folder}; ` +
-    `font-src ${folder}; media-src ${folder}; connect-src ${folder}; ` +
+    `font-src ${folder}; media-src blob: ${folder}; connect-src ${folder}; ` +
     "frame-src 'none'; worker-src 'none'; form-action 'none'; " +
     `base-uri ${folder}`
   );

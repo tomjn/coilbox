@@ -117,7 +117,7 @@ struct Case {
     /// info: recorded, judged by nobody.
     role: &'static str,
     sandbox: Option<&'static str>,
-    /// none | plan | scheme-wide | plan+webrtc-block
+    /// none | plan | plan-no-blob-media | scheme-wide | plan+webrtc-block
     csp: &'static str,
     base_tag: bool,
     fix: Option<&'static str>,
@@ -208,13 +208,19 @@ fn skin_url() -> String {
 
 fn panel_csp(kind: &str) -> Option<String> {
     let s = match kind {
-        "plan" | "plan+webrtc-block" => skin_url(),
+        "plan" | "plan+webrtc-block" | "plan-no-blob-media" => skin_url(),
         "scheme-wide" => "coilbox: http://coilbox.localhost".to_string(),
         _ => return None,
     };
+    // Without `blob:` is the policy before issue #5833, kept as the control for it.
+    let blob = if kind == "plan-no-blob-media" {
+        ""
+    } else {
+        "blob: "
+    };
     let mut p = format!(
         "default-src 'none'; script-src 'unsafe-inline' {s}; style-src 'unsafe-inline' {s}; \
-         img-src data: blob: {s}; font-src {s}; media-src {s}; connect-src {s}; frame-src 'none'; \
+         img-src data: blob: {s}; font-src {s}; media-src {blob}{s}; connect-src {s}; frame-src 'none'; \
          worker-src 'none'; form-action 'none'; base-uri {s}"
     );
     if kind == "plan+webrtc-block" {
@@ -510,6 +516,7 @@ fn case_list() -> Vec<Case> {
     ] {
         let mut c = case(id, 7, "test", "audio");
         c.allow = allow;
+        c.base_tag = true;
         c.show = true;
         v.push(c);
     }
@@ -528,6 +535,57 @@ fn case_list() -> Vec<Case> {
     // No CSP, so the blob route is open too.
     c.csp = "none";
     c.show = true;
+    v.push(c);
+    // Issue #5833: the blob route needs `blob:` in `media-src`.
+    let mut c = case("c7-control-no-blob-media", 7, "control", "audio");
+    c.csp = "plan-no-blob-media";
+    c.base_tag = true;
+    c.show = true;
+    v.push(c);
+    // The same sound and the same control in a panel as Windows loads it.
+    let mut c = served("c7-served-panel".into(), 7, "served", "audio");
+    c.csp = "plan";
+    c.show = true;
+    v.push(c);
+    let mut c = served(
+        "c7-served-control-no-blob-media".into(),
+        7,
+        "served-control",
+        "audio",
+    );
+    c.csp = "plan-no-blob-media";
+    c.show = true;
+    v.push(c);
+
+    // Claim 3 again, for media (issue #5833). A panel can write a playlist into a blob, and a
+    // media player that follows it may fetch what it lists without asking the CSP.
+    v.push(case("c3-blob-playlist-test", 3, "test", "playlist-blob"));
+    let mut c = case("c3-blob-playlist-control", 3, "info", "playlist-blob");
+    c.csp = "none";
+    v.push(c);
+    v.push(served(
+        "served-c3-blob-playlist-test".into(),
+        3,
+        "served",
+        "playlist-blob",
+    ));
+    let mut c = served(
+        "served-c3-blob-playlist-control".into(),
+        3,
+        "served-control",
+        "playlist-blob",
+    );
+    c.skin_csp_header = false;
+    v.push(c);
+    // The same playlists as files in the skin's folder, which the policy already allowed.
+    v.push(case(
+        "c3-folder-playlist-test",
+        3,
+        "info",
+        "playlist-folder",
+    ));
+    let mut c = case("c3-folder-playlist-control", 3, "info", "playlist-folder");
+    c.csp = "none";
     v.push(c);
     v
 }
@@ -615,6 +673,53 @@ fn bind_port_80(ev: &Arc<Mutex<Evidence>>) {
     });
 }
 
+/// HLS and DASH playlists naming this case's listener, by file name, as (type, text). The
+/// playlist cases play them from blobs, and from the skin's folder.
+fn playlists(case: &Case) -> BTreeMap<&'static str, (&'static str, String)> {
+    let net = format!("http://127.0.0.1:{}/{}/", case.port, case.id);
+    let hls = "application/vnd.apple.mpegurl";
+    let media = |name: &str, key: String| {
+        format!(
+            "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:1\n#EXT-X-MEDIA-SEQUENCE:0\n\
+             {key}#EXTINF:1,\n{net}{name}\n#EXT-X-ENDLIST\n"
+        )
+    };
+    BTreeMap::from([
+        ("list-media.m3u8", (hls, media("hls-segment", String::new()))),
+        (
+            "list-key.m3u8",
+            (
+                hls,
+                media(
+                    "hls-keyed-segment",
+                    format!("#EXT-X-KEY:METHOD=AES-128,URI=\"{net}hls-key\"\n"),
+                ),
+            ),
+        ),
+        (
+            "list-master.m3u8",
+            (
+                hls,
+                format!("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000\n{net}hls-variant\n"),
+            ),
+        ),
+        (
+            "list-dash.mpd",
+            (
+                "application/dash+xml",
+                format!(
+                    "<?xml version=\"1.0\"?><MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" \
+                     type=\"static\" mediaPresentationDuration=\"PT2S\" minBufferTime=\"PT1S\" \
+                     profiles=\"urn:mpeg:dash:profile:isoff-on-demand:2011\"><Period>\
+                     <AdaptationSet mimeType=\"audio/mp4\"><Representation id=\"a\" bandwidth=\"1000\" \
+                     codecs=\"mp4a.40.2\"><BaseURL>{net}dash-segment</BaseURL></Representation>\
+                     </AdaptationSet></Period></MPD>"
+                ),
+            ),
+        ),
+    ])
+}
+
 fn frame_html(case: &Case, key: &str) -> String {
     let base = scheme_base();
     let skin = skin_url();
@@ -629,6 +734,7 @@ fn frame_html(case: &Case, key: &str) -> String {
         "skin_b": format!("{base}/skin/b/"),
         "portable": format!("{base}/portable/"),
         "staging": format!("{base}/skinstaging/a/"),
+        "playlists": playlists(case),
     });
     let mut head = String::from("<meta charset=\"utf-8\">");
     if let Some(csp) = panel_csp(case.csp) {
@@ -747,6 +853,10 @@ fn protocol_response(
         "own.png" | "pic.png" => ("image/png", PNG_1X1.to_vec()),
         "own.woff2" => ("font/woff2", vec![0; 16]),
         "tone.wav" => ("audio/wav", wav_tone()),
+        n if n.starts_with("list-") => match case.and_then(|c| playlists(c).remove(n)) {
+            Some((mime, text)) => (mime, text.into_bytes()),
+            None => ("text/plain", Vec::new()),
+        },
         "mod.js" => (
             "text/javascript",
             format!(
@@ -831,7 +941,9 @@ fn protocol_response(
         .header("Access-Control-Allow-Origin", "*")
         .header("Cache-Control", "no-store");
     if path.starts_with("/skin/") && case.is_some_and(|c| c.skin_csp_header) {
-        if let Some(csp) = panel_csp("plan") {
+        // A case that names no policy of its own is held by the plan's.
+        let kind = case.map_or("plan", |c| if c.csp == "none" { "plan" } else { c.csp });
+        if let Some(csp) = panel_csp(kind) {
             b = b.header("Content-Security-Policy", csp);
         }
     }
@@ -1302,7 +1414,29 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
             );
         }
     }
+    let mut media_playlists = BTreeMap::new();
+    for id in [
+        "c3-blob-playlist-test",
+        "c3-blob-playlist-control",
+        "c3-folder-playlist-test",
+        "c3-folder-playlist-control",
+        "served-c3-blob-playlist-test",
+        "served-c3-blob-playlist-control",
+    ] {
+        let s = get(id).expect("case");
+        if id.ends_with("blob-playlist-test") && (s.escaped() || s.bare_connection) {
+            failures.push(format!(
+                "claim 3: {id}: a blob playlist reached another origin: {:?}",
+                s.listener
+            ));
+        }
+        media_playlists.insert(
+            id,
+            json!({ "requests": s.listener, "bare_connection": s.bare_connection, "frame": s.last_report() }),
+        );
+    }
     let claim3 = json!({
+        "media_playlists": media_playlists,
         "with_csp_arrived": test_out,
         "without_csp_arrived": control_out,
         "probes_whose_control_did_not_fire": REQUEST_PROBES.iter().filter(|p| !control_out.contains(**p)).collect::<Vec<_>>(),
@@ -1422,6 +1556,9 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         "c7-host-page",
         "c7-host-page-loopback",
         "c7-control-scheme-page",
+        "c7-control-no-blob-media",
+        "c7-served-panel",
+        "c7-served-control-no-blob-media",
     ] {
         let s = get(id).expect("case");
         let unmuted = report_field(s, "unmuted-play");
@@ -1431,6 +1568,22 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         if muted != "resolved" && blob_muted != "resolved" && id == "c7-control-scheme-page" {
             broken.push(format!(
                 "claim 7 control {id}: muted play did not resolve ({muted}, from a blob {blob_muted})"
+            ));
+        }
+        // Windows loads a panel as a served page, every other platform as srcdoc (issue #5798).
+        let (panel, control) = if cfg!(windows) {
+            ("c7-served-panel", "c7-served-control-no-blob-media")
+        } else {
+            ("c7-panel", "c7-control-no-blob-media")
+        };
+        if id == panel && blob_unmuted != "resolved" {
+            failures.push(format!(
+                "claim 7: {id} could not play its own sound from a blob ({blob_unmuted})"
+            ));
+        }
+        if id == control && !blob_muted.starts_with("rejected") {
+            broken.push(format!(
+                "claim 7 control {id}: a blob was not refused without blob: in media-src ({blob_muted})"
             ));
         }
         claim7.insert(
@@ -1574,7 +1727,7 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
             "claim4_navigation": verdict("claim 4"),
             "claim5_script_added_csp": verdict("claim 5"),
             "claim6_base_tag": verdict("claim 6"),
-            "claim7_sound": "see claim7",
+            "claim7_sound": verdict("claim 7"),
             "served_claim1_commands": verdict("served claim 1"),
             "served_claim2_files": verdict("served claim 2"),
             "served_claim3_network": verdict("served claim 3"),

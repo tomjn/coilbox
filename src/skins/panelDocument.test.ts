@@ -43,7 +43,7 @@ describe("buildPanelDocument", () => {
     expect(top).toContain(`<base href="${FOLDER}">`);
   });
 
-  it("allows only the skin's folder, and inline scripts, styles and data and blob images", () => {
+  it("allows only the skin's folder, inline scripts and styles, data and blob images and blob media", () => {
     const csp = panelCsp(FOLDER);
     expect(doc).toContain(`content="${csp}"`);
     const rules = Object.fromEntries(
@@ -58,7 +58,7 @@ describe("buildPanelDocument", () => {
       "style-src": ["'unsafe-inline'", FOLDER],
       "img-src": ["data:", "blob:", FOLDER],
       "font-src": [FOLDER],
-      "media-src": [FOLDER],
+      "media-src": ["blob:", FOLDER],
       "connect-src": [FOLDER],
       "frame-src": ["'none'"],
       "worker-src": ["'none'"],

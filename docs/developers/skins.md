@@ -181,7 +181,7 @@ A panel runs in an `<iframe sandbox="allow-scripts">` under a content security p
 
 - run inline scripts and scripts from the skin's folder
 - use inline styles and stylesheets from the skin's folder
-- load pictures, sound, video and fonts from the skin's folder, and `data:` and `blob:` pictures
+- load pictures, sound, video and fonts from the skin's folder, `data:` and `blob:` pictures, and `blob:` media
 - `fetch` files from the skin's folder
 
 Everything else is turned off. A panel cannot:
@@ -194,7 +194,13 @@ Everything else is turned off. A panel cannot:
 
 A panel can still open a bare connection to a server with `<link rel="preconnect">`. It sends no data, but it tells the server that Coilbox is open, and from which address. Nothing stops it on any platform, so the install drawer tells the player.
 
-A panel can play sound before the player clicks, on every platform.
+A panel can play sound before the player clicks, on every platform. Linux cannot play a file straight from the skin's folder, so `<audio src="click.wav">` and `new Audio("click.wav")` stay silent there. Fetch the file and play it from a `blob:` URL, which works on Linux, macOS and Windows:
+
+```js
+const response = await fetch("click.wav");
+const sound = new Audio(URL.createObjectURL(await response.blob()));
+sound.play();
+```
 
 A title screen, a home block or a page's panel is removed when the player leaves that screen, and starts again from the beginning on their next visit. The backdrop stays for as long as the skin is in use.
 

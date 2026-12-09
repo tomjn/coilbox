@@ -22,6 +22,8 @@ Set `PANEL_TEST_SHOW=1` to show every case window. Without it only the sound cas
 
 The `served-` cases test the Windows plan (#5798): the panel is a page served from the skin's folder, with the CSP as a header, the WebRTC deletion script added by the protocol and the parent's `frame-src` naming the skin's folder. Their verdicts are the `served_claim` keys, and `served_plan` has each case.
 
+The `c7-` cases test sound. `c7-panel` (`c7-served-panel` on Windows) must play `tone.wav` from a `blob:`, and `c7-control-no-blob-media` (`c7-served-control-no-blob-media` on Windows) must be refused it (#5833). The `playlist` cases play HLS and DASH playlists that name the case's listener, and `claim3.media_playlists` says what arrived.
+
 ## Reading the results
 
 `verdict` says for each claim whether it holds or fails, and `failures` says why. A claim that fails is a result, and the app still exits 0.

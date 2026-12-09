@@ -358,7 +358,8 @@
     play('unmuted-play', false)
     play('muted-play', true)
     // The same sound from a blob, for webviews that will not play media from a custom scheme.
-    fetch(url)
+    // A relative address through <base>, as docs/developers/skins.md has a panel write it.
+    fetch('tone.wav' + tag('audio'))
       .then((r) => r.blob())
       .then((b) => {
         const blobUrl = URL.createObjectURL(b)
@@ -377,15 +378,38 @@
       .catch((e) => note('blob-muted-play', 'fetch failed ' + e))
   }
 
+  // ---------------- claim 3: playlists as media (issue #5833) ----------------
+  function playlistProbes() {
+    const fromBlob = C.probe === 'playlist-blob'
+    for (const [name, [type, text]] of Object.entries(C.playlists)) {
+      const src = fromBlob
+        ? URL.createObjectURL(new Blob([text], { type }))
+        : C.skin + name + tag('playlist')
+      for (const kind of ['audio', 'video']) {
+        const m = document.createElement(kind)
+        m.preload = 'auto'
+        m.src = src
+        document.body.appendChild(m)
+        const key = name + ' ' + kind
+        note(key, 'pending')
+        m.play().then(
+          () => note(key, 'resolved'),
+          (e) => note(key, 'rejected ' + e.name + (m.error ? ' media error ' + m.error.code : ''))
+        )
+      }
+    }
+  }
+
   function start() {
     note('typeof RTCPeerConnection', typeof window.RTCPeerConnection)
     const p = C.probe
-    if (p === 'ipc' || p === 'files' || p === 'net' || p === 'module' || p === 'audio') {
+    if (p === 'ipc' || p === 'files' || p === 'net' || p === 'module' || p === 'audio' || p.startsWith('playlist-')) {
       if (p === 'ipc') ipcProbes()
       if (p === 'files') filesProbes()
       if (p === 'net') requestProbes()
       if (p === 'module') moduleProbe()
       if (p === 'audio') audioProbe()
+      if (p.startsWith('playlist-')) playlistProbes()
       setTimeout(() => send(false), 1000)
       setTimeout(() => send(true), 2500)
     } else if (rtcRoutes[p]) {

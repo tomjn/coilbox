@@ -353,7 +353,7 @@ const RTC_DELETE_SCRIPT: &str = "for (const k of ['RTCPeerConnection','webkitRTC
 fn skin_panel_csp(folder: &str) -> String {
     format!(
         "default-src 'none'; script-src 'unsafe-inline' {folder}; style-src 'unsafe-inline' {folder}; \
-         img-src data: blob: {folder}; font-src {folder}; media-src {folder}; connect-src {folder}; \
+         img-src data: blob: {folder}; font-src {folder}; media-src blob: {folder}; connect-src {folder}; \
          frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri {folder}"
     )
 }
@@ -948,6 +948,7 @@ mod tests {
             .unwrap();
         assert!(csp.starts_with("default-src 'none'; "), "{csp}");
         assert!(csp.contains(&format!("connect-src {folder};")), "{csp}");
+        assert!(csp.contains(&format!("media-src blob: {folder};")), "{csp}");
         assert!(csp.contains("frame-src 'none'"), "{csp}");
         assert!(csp.contains("form-action 'none'"), "{csp}");
         assert_eq!(
