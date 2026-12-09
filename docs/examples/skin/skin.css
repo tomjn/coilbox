@@ -1,0 +1,11 @@
+/* Applied to Coilbox's own page. Paths in url() start from this file's folder. */
+
+h1,
+h2,
+h3 {
+  letter-spacing: 0.04em;
+}
+
+h1 {
+  color: hsl(var(--primary));
+}

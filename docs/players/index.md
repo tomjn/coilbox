@@ -24,6 +24,7 @@ Guides for people who play games through coilbox. To install it, see [Install](.
 ## Set up
 
 - [Settings and keybinds](settings.md). Change the game's graphics, sound and controls, edit keybinds, keep copies of your settings, find the engine log after a crash, and set up notifications and updates.
+- [Skins](skins.md). Change how Coilbox looks with a skin from the hub, a GitHub repo or a zip, try it before you keep it, and keep it up to date.
 - [Portable mode](portable-mode.md). Run coilbox from one folder, next to skylobby or another lobby, without touching your other settings.
 - [Compatibility mode](compatibility-mode.md). Play an old Spring game on a current engine, read what its report found, and what the fixes cannot do.
 

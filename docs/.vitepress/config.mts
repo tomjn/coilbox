@@ -133,6 +133,7 @@ export default defineConfig({
           text: "Set up",
           items: [
             { text: "Settings and keybinds", link: "/players/settings" },
+            { text: "Skins", link: "/players/skins" },
             { text: "Portable mode", link: "/players/portable-mode" },
             {
               text: "Compatibility mode",
@@ -167,6 +168,10 @@ export default defineConfig({
             { text: "Branding catalog", link: "/developers/branding-catalog" },
             { text: "Map packs", link: "/developers/map-packs" },
           ],
+        },
+        {
+          text: "Skins",
+          items: [{ text: "Make a skin", link: "/developers/skins" }],
         },
         {
           text: "Campaigns and missions",

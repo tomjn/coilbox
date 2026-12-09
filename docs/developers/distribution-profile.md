@@ -39,7 +39,7 @@ Coilbox reads the folder in place and never writes into it. It searches it after
 
 ### Bundled skins
 
-A skin changes how Coilbox looks: its colours, title, welcome, CSS, sounds and sandboxed panels. Bundle one as a folder under `skins/`, holding a `skin.json`:
+A skin changes how Coilbox looks: its colours, title, welcome, CSS, sounds and sandboxed panels. [Make a skin](skins.md) covers writing one. Bundle one as a folder under `skins/`, holding a `skin.json`:
 
 ```
 .coilbox/
