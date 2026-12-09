@@ -31607,6 +31607,10 @@ msgstr "Mapa e jogo ausentes"
 msgid "Map compiler"
 msgstr ""
 
+#: src/content/pages/components/ReplayMap3D.tsx
+msgid "Map features"
+msgstr ""
+
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Map files"
 msgstr ""
@@ -31923,6 +31927,10 @@ msgstr "Marca um objetivo como concluído."
 #, fuzzy
 msgid "Marks an objective as failed."
 msgstr "Marca um objetivo como fracassado."
+
+#: src/content/pages/components/ReplayMap3D.tsx
+msgid "Marks on the 3D map"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy

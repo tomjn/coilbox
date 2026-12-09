@@ -2256,6 +2256,11 @@ export interface ReplayTrackHeader {
     team: number[];
     x: number[];
     z: number[];
+    /**
+     * Which way each faces, in radians about the up axis, as `PlacedFeature`'s
+     * `rotation`: 0 faces +z and a positive angle turns it toward +x.
+     */
+    rotation: number[];
     first: number[];
     last: number[];
     /** Whole metal (#5633). Null for a track from before recorder version 8. */

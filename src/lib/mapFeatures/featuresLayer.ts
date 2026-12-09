@@ -41,10 +41,14 @@ import { groundHeight, type HeightField } from "@/placement/terrain";
  *  something rather than as units. */
 export const FEATURE_MARKER_ELMOS = 16;
 
+/** What drawing a feature needs of it: its type, where it stands and which way
+ *  it faces. A map's placed features have these, and so do a replay track's. */
+export type FeatureSpot = Pick<PlacedFeature, "type" | "x" | "z" | "rotation">;
+
 /** What a map's features are drawn from: where each stands, and what each
  *  kind looks like. */
 export interface MapFeatureSet {
-  placed: PlacedFeature[];
+  placed: readonly FeatureSpot[];
   /** The game's feature types, by their lowercased `name`. */
   types: ReadonlyMap<string, FeatureType>;
   /** Models by the `object` a type names. Null for one that did not read. */
@@ -64,9 +68,9 @@ export interface FeatureGround {
 /** How a map's features divide up for drawing. */
 export interface FeatureGroups {
   /** Features whose model read, by the model's `object`. */
-  modelled: Map<string, PlacedFeature[]>;
+  modelled: Map<string, FeatureSpot[]>;
   /** Features whose type names a model that did not read. */
-  markers: PlacedFeature[];
+  markers: FeatureSpot[];
   /** Features drawn as nothing: a type the game does not define, or one with
    *  no model. */
   skipped: number;
@@ -75,8 +79,8 @@ export interface FeatureGroups {
 /** Sort a map's features into what draws as a model, what draws as a marker
  *  and what the engine would not draw at all. */
 export function groupFeatures(set: MapFeatureSet): FeatureGroups {
-  const modelled = new Map<string, PlacedFeature[]>();
-  const markers: PlacedFeature[] = [];
+  const modelled = new Map<string, FeatureSpot[]>();
+  const markers: FeatureSpot[] = [];
   let skipped = 0;
   for (const feature of set.placed) {
     const object = set.types.get(feature.type)?.object;
@@ -103,7 +107,7 @@ export function groupFeatures(set: MapFeatureSet): FeatureGroups {
  * That is the way three.js turns +z about +y, so it is the yaw as it is.
  */
 export function featureMatrix(
-  feature: PlacedFeature,
+  feature: FeatureSpot,
   ground: FeatureGround,
   scale: number,
   out: THREE.Matrix4 = new THREE.Matrix4(),
@@ -150,6 +154,13 @@ export interface FeaturesLayer {
   draw: (set: MapFeatureSet) => Promise<FeatureDrawResult>;
   /** Show or hide every feature without building anything again. */
   setVisible: (visible: boolean) => void;
+  /**
+   * Hide each feature `hidden` is true for, by its index in the set's
+   * `placed`, and show the rest. It holds for the set being drawn too, so it
+   * can be called before that set has built. It does not render, so a caller
+   * that changes the features with the time renders once for both.
+   */
+  setHidden: (hidden: (index: number) => boolean) => void;
   dispose: () => void;
 }
 
@@ -170,12 +181,45 @@ export function createFeaturesLayer(
   } | null = null;
   let generation = 0;
   let disposed = false;
+  /** 1 for each feature of the set being drawn that is hidden. */
+  let hiddenNow = new Uint8Array(0);
+  /** Which features the last `setHidden` changed, kept between calls. */
+  let changed = new Uint8Array(0);
+  /** Each mesh's copies: whose each is, and where each stands when shown. */
+  let copies: {
+    mesh: THREE.InstancedMesh;
+    owner: Uint32Array;
+    shown: Float32Array;
+  }[] = [];
+
+  /** Put each copy where it stands, or shrink it to nothing when its feature
+   *  is hidden. Only features `only` marks are touched, or all for null. */
+  const place = (only: Uint8Array | null) => {
+    for (const { mesh, owner, shown } of copies) {
+      const out = mesh.instanceMatrix.array as Float32Array;
+      let touched = false;
+      for (let k = 0; k < owner.length; k++) {
+        const feature = owner[k];
+        if (only && !only[feature]) continue;
+        touched = true;
+        const at = k * 16;
+        if (hiddenNow[feature]) {
+          out.fill(0, at, at + 15);
+          out[at + 15] = 1;
+        } else {
+          out.set(shown.subarray(at, at + 16), at);
+        }
+      }
+      if (touched) mesh.instanceMatrix.needsUpdate = true;
+    }
+  };
 
   const clear = () => {
     for (const child of [...root.children]) {
       if (child instanceof THREE.InstancedMesh) child.dispose();
     }
     root.clear();
+    copies = [];
     for (const one of built) one.dispose();
     built = [];
     if (ownMarker) {
@@ -187,11 +231,16 @@ export function createFeaturesLayer(
 
   /** The matrices of a list of features, worked out once per list and shared
    *  by every mesh of their model. */
-  const matricesOf = (features: PlacedFeature[]): THREE.Matrix4[] =>
+  const matricesOf = (features: readonly FeatureSpot[]): THREE.Matrix4[] =>
     features.map((f) => featureMatrix(f, ground, handle.scale));
 
-  /** One `InstancedMesh` per mesh in `object`, each copy placed by `at`. */
-  const instance = (object: THREE.Object3D, at: THREE.Matrix4[]) => {
+  /** One `InstancedMesh` per mesh in `object`, each copy placed by `at` and
+   *  belonging to the feature `owner` gives by its index. */
+  const instance = (
+    object: THREE.Object3D,
+    at: THREE.Matrix4[],
+    owner: Uint32Array,
+  ) => {
     object.updateMatrixWorld(true);
     const each = new THREE.Matrix4();
     object.traverse((node) => {
@@ -206,6 +255,11 @@ export function createFeaturesLayer(
       }
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
+      copies.push({
+        mesh,
+        owner,
+        shown: (mesh.instanceMatrix.array as Float32Array).slice(),
+      });
       root.add(mesh);
     });
   };
@@ -213,6 +267,10 @@ export function createFeaturesLayer(
   const draw = async (set: MapFeatureSet): Promise<FeatureDrawResult> => {
     generation++;
     const mine = generation;
+    hiddenNow = new Uint8Array(set.placed.length);
+    const indexOf = new Map(set.placed.map((f, i) => [f, i]));
+    const ownersOf = (features: readonly FeatureSpot[]) =>
+      Uint32Array.from(features, (f) => indexOf.get(f) ?? 0);
     const groups = groupFeatures(set);
     const colour = new THREE.Color().setRGB(
       UNOWNED_COLOR[0],
@@ -223,7 +281,7 @@ export function createFeaturesLayer(
 
     // Built before anything is cleared, so a redraw swaps one complete set
     // for another rather than emptying the map while models build.
-    const models: { model: BuiltModel; features: PlacedFeature[] }[] = [];
+    const models: { model: BuiltModel; features: FeatureSpot[] }[] = [];
     await Promise.all(
       [...groups.modelled].map(async ([object, features]) => {
         const model = set.models.get(object);
@@ -244,7 +302,7 @@ export function createFeaturesLayer(
     let modelled = 0;
     for (const { model, features } of models) {
       built.push(model);
-      instance(model.object, matricesOf(features));
+      instance(model.object, matricesOf(features), ownersOf(features));
       modelled += features.length;
     }
     if (groups.markers.length > 0) {
@@ -258,8 +316,13 @@ export function createFeaturesLayer(
         metalness: 0,
       });
       ownMarker = { geometry, material };
-      instance(new THREE.Mesh(geometry, material), matricesOf(groups.markers));
+      instance(
+        new THREE.Mesh(geometry, material),
+        matricesOf(groups.markers),
+        ownersOf(groups.markers),
+      );
     }
+    place(null);
     handle.render();
     return {
       modelled,
@@ -275,6 +338,22 @@ export function createFeaturesLayer(
       if (root.visible === visible) return;
       root.visible = visible;
       handle.render();
+    },
+    setHidden: (hidden) => {
+      if (changed.length !== hiddenNow.length) {
+        changed = new Uint8Array(hiddenNow.length);
+      } else {
+        changed.fill(0);
+      }
+      let any = false;
+      for (let i = 0; i < hiddenNow.length; i++) {
+        const now = hidden(i) ? 1 : 0;
+        if (now === hiddenNow[i]) continue;
+        hiddenNow[i] = now;
+        changed[i] = 1;
+        any = true;
+      }
+      if (any) place(changed);
     },
     dispose: () => {
       disposed = true;

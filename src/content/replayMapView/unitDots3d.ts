@@ -12,7 +12,9 @@
  * construction is faint, as on the flat map.
  *
  * The flat map's wrecks, projectiles and explosion circles are drawn too, from
- * the same scene (`effects3d.ts` and `blasts3d.ts`).
+ * the same scene (`effects3d.ts` and `blasts3d.ts`). A wreck drawn as its model
+ * by `features` (#5840) has no marker, and `features` is shown for the frame
+ * before each picture, so trees and wrecks come and go with the units.
  *
  * The state marks (#5650) are the flat map's too. A cloaked unit is part
  * see-through and a carried one is not drawn. The rest are painted by
@@ -249,6 +251,18 @@ export interface UnitDotsDeps {
   onRing?: (ring: UnitRing | null, overlay: HTMLCanvasElement) => void;
   /** Called when the ringed unit leaves the picture, as when it dies. */
   onHighlightLost?: () => void;
+  /** The track's features drawn as models (#5840). Left out or null every
+   *  wreck is a marker. */
+  features?: ModelFeatures | null;
+}
+
+/** The header's features drawn as their models, by their index in it. */
+export interface ModelFeatures {
+  /** Show the features there at `frame` and hide the rest. It does not render,
+   *  as the picture it is for renders once for everything. */
+  showAt(frame: number): void;
+  /** Whether this feature is drawn as a model, so a wreck needs no marker. */
+  drawn(feature: number): boolean;
 }
 
 /** Where the ringed unit's ring is drawn: its centre and radius. */
@@ -270,6 +284,9 @@ export interface UnitDotsLayer {
   setTeams(teams: ReadonlyMap<number, TeamStyle>): void;
   /** Draw units as these icons from the next picture, or all as dots. */
   setIcons(icons: UnitIcons | null): void;
+  /** Draw the track's features as these models from the next picture, or
+   *  every wreck as a marker for null. */
+  setFeatures(features: ModelFeatures | null): void;
   /** Mark where shots landed and units died from the next picture, or not. */
   setExplosions(on: boolean): void;
   /** Draw the state marks in these parameter colours, or none for null. */
@@ -464,6 +481,7 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
   let markCounts: MarkCounts | null = null;
   let highlight = deps.highlight ?? null;
   let viewAs = deps.viewAs ?? null;
+  let features = deps.features ?? null;
   /** Whether the last picture drew the ringed unit. */
   let ringed = false;
   /** A scene position for the far end of a line, reused. */
@@ -774,10 +792,13 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
 
   const writeWrecks = () => {
     const out = wrecks.reserve(collected.wrecks);
+    let n = 0;
     for (let i = 0; i < collected.wrecks; i++) {
-      stand(collected.wreckX[i], collected.wreckZ[i], out, i * 3);
+      if (features?.drawn(collected.wreckFeature[i])) continue;
+      stand(collected.wreckX[i], collected.wreckZ[i], out, n * 3);
+      n++;
     }
-    wrecks.show(collected.wrecks);
+    wrecks.show(n);
   };
 
   const writeShots = () => {
@@ -825,6 +846,7 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
     }
     writeBlasts(deaths, 1);
     writeBlasts(landings, 0);
+    features?.showAt(frame);
     writeWrecks();
     writeShots();
     const units = collected.units;
@@ -916,6 +938,11 @@ export function createUnitDotsLayer(deps: UnitDotsDeps): UnitDotsLayer {
       if (next === icons) return;
       icons = next;
       dropIcons();
+      invalidate();
+    },
+    setFeatures(next) {
+      if (next === features) return;
+      features = next;
       invalidate();
     },
     setExplosions(next) {

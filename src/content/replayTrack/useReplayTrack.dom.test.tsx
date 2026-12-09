@@ -63,6 +63,7 @@ const header: ReplayTrackHeader = {
     team: [1],
     x: [10],
     z: [20],
+    rotation: [0],
     first: [0],
     last: [150],
     metal: [0],

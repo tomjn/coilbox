@@ -10,6 +10,7 @@ import { NO_LINES, type TargetLines } from "./replayMapView/targets";
 import {
   createUnitDotsLayer,
   type DotGround,
+  type ModelFeatures,
   type PickedUnit,
   type UnitDotsLayer,
   type UnitRing,
@@ -55,7 +56,10 @@ export function useUnitDots3d(
   named: NamedUnit3d = NO_NAMED,
   marks: GroundMarks = NO_MARKS,
   viewAs: number | null = null,
+  features: ModelFeatures | null = null,
 ): UnitPicker {
+  const featuresRef = useRef(features);
+  featuresRef.current = features;
   const marksRef = useRef(marks);
   marksRef.current = marks;
   const highlightRef = useRef(named.highlight);
@@ -103,6 +107,7 @@ export function useUnitDots3d(
       marks: marksRef.current,
       highlight: highlightRef.current,
       viewAs: viewAsRef.current,
+      features: featuresRef.current,
       onRing: (ring, overlay) => onRingRef.current?.(ring, overlay),
       onHighlightLost: () => onLostRef.current?.(),
       env: {
@@ -148,6 +153,10 @@ export function useUnitDots3d(
   useEffect(() => {
     layerRef.current?.setViewAs(viewAs);
   }, [viewAs]);
+
+  useEffect(() => {
+    layerRef.current?.setFeatures(features);
+  }, [features]);
 
   useEffect(() => {
     layerRef.current?.setTargets(targets);

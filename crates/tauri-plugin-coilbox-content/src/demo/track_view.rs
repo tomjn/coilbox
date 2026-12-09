@@ -221,6 +221,9 @@ pub struct FeatureColumns {
     pub team: Vec<u8>,
     pub x: Vec<f64>,
     pub z: Vec<f64>,
+    /// Which way it faces, in radians about the up axis, as a map's placed
+    /// features give it: 0 faces +z and a positive angle turns it toward +x.
+    pub rotation: Vec<f64>,
     pub first: Vec<u32>,
     pub last: Vec<u32>,
     /// Whole metal, from recorder version 8. `None` in an older track.
@@ -346,6 +349,14 @@ pub fn open_checked<R: Read + Seek>(source: R, game_id: &str) -> Result<TrackRea
     Ok(reader)
 }
 
+/// The angle about the up axis of where the quaternion `(x, y, z, w)` turns the
+/// resting front `(0, 0, 1)`: 0 along +z, and positive toward +x.
+fn heading([x, y, z, w]: [f64; 4]) -> f64 {
+    let front_x = 2.0 * (x * z + w * y);
+    let front_z = 1.0 - 2.0 * (x * x + y * y);
+    front_x.atan2(front_z)
+}
+
 /// The header answer, from a track opened with [`open_checked`].
 pub fn header_view<R: Read + Seek>(
     reader: &mut TrackReader<R>,
@@ -380,6 +391,9 @@ pub fn header_view<R: Read + Seek>(
         columns.team.push(f.team);
         columns.x.push(q.position_value(f.position[0]));
         columns.z.push(q.position_value(f.position[2]));
+        columns
+            .rotation
+            .push(heading(q.rotation_value(&f.rotation)));
         columns.first.push(f.first_frame);
         columns.last.push(f.last_frame);
         columns.metal.push(f.metal);
@@ -905,7 +919,13 @@ mod tests {
                 first_frame: 40,
                 last_frame: 150,
                 position: [q.position(1200.5).unwrap(), 30, q.position(300.25).unwrap()],
-                rotation: q.rotation([0.0, 0.0, 0.0, 1.0]),
+                // A quarter turn about the up axis, so its front points along +x.
+                rotation: q.rotation([
+                    0.0,
+                    std::f64::consts::FRAC_1_SQRT_2,
+                    0.0,
+                    std::f64::consts::FRAC_1_SQRT_2,
+                ]),
                 metal: Some(325),
             },
             Feature {
@@ -1333,6 +1353,9 @@ mod tests {
         assert_eq!(h.features.team, [1, 255]);
         assert_eq!(h.features.x, [1200.5, 0.0]);
         assert_eq!(h.features.z, [300.25, 0.0]);
+        let quarter = std::f64::consts::FRAC_PI_2;
+        assert!((h.features.rotation[0] - quarter).abs() < 1e-3);
+        assert_eq!(h.features.rotation[1], 0.0);
         assert_eq!(h.features.first, [40, 0]);
         assert_eq!(h.features.last, [150, 150]);
         assert_eq!(h.features.metal, [Some(325), Some(0)]);
