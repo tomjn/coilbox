@@ -1,21 +1,97 @@
-//! Lazy `--map-features` mode: every feature a map's `.smf` places, with its
-//! rotation (issue #5837).
+//! Lazy `--map-features` mode: every feature a map places, with its rotation
+//! (issues #5837 and #5849).
 //!
-//! The same block [`crate::smf::features`] reads for the catalog's geothermal
-//! vents, in full. A map can place thousands of trees, and reading them means
-//! decoding the map's archive, which for a solid `.sd7` is the slow part (see
-//! [`crate::mapfile`]). So the answer is disk-cached under the map's identity and
-//! a second ask never opens the archive.
+//! The `.smf` file's block comes first, the same one [`crate::smf::features`]
+//! reads for the catalog's geothermal vents, in full. The feature placer's
+//! `objectlist` follows it. That is the Lua list the FeaturePlacer gadget reads
+//! from `mapconfig/featureplacer/config.lua` when the match starts, and on a map
+//! that uses it the list is most of what the map shows. It is read by running
+//! `config.lua` with the map mounted, as [`crate::featuredefs`] reads the feature
+//! defs, because a `set.lua` can be generated and `config.lua` can name another
+//! file.
 //!
-//! Only the file's own block. A map can also place features from Lua in its
-//! archive, which this does not run.
+//! A map can place thousands of trees, and reading them means decoding the map's
+//! archive, which for a solid `.sd7` is the slow part (see [`crate::mapfile`]).
+//! So the answer is disk-cached under the map's identity and a second ask never
+//! opens the archive.
+//!
+//! Other Lua conventions a map can place features by, and the feature placer's
+//! `unitlist` and `buildinglist`, are not read.
 
 use crate::ffi::Unitsync;
 use crate::infocache;
 use crate::mapfile::MapFile;
-use crate::model::{MapFeaturesOutput, PlacedFeature};
+use crate::model::{FeatureSource, MapFeaturesOutput, PlacedFeature};
 use crate::smf::{self, MapFeature};
+use serde::Deserialize;
 use std::path::Path;
+
+/// The same VFS modes [`crate::featuredefs`] uses, so the map's own files are
+/// reachable whichever way it was mounted.
+const VFS_ALL_MODES: &str = "rmMbe";
+
+/// The Lua that [`placer_via_shim`] runs, with [`crate::lua::CHUNKED_RESULT`],
+/// [`crate::lua::DEFS_ENV_SHIM`] and [`crate::unitdefs::JSON_ENCODER`]
+/// prepended.
+///
+/// It runs `mapconfig/featureplacer/config.lua` and writes down the `objectlist`
+/// the file returns as `[name, x, z, rot]` rows. A map without the file places
+/// nothing this way, which is an empty list and not an error. A file that raises,
+/// or returns something that is not a table, is an error, as is an `objectlist`
+/// that is not one.
+const FEATURE_PLACER_SCRIPT: &str = r#"
+local CONFIG = 'mapconfig/featureplacer/config.lua'
+if not VFS.FileExists(CONFIG) then
+  return __cb_with_logged(__cb_chunk('{"features":[],"notes":[]}'))
+end
+local ok, config = pcall(VFS.Include, CONFIG)
+if not ok then return __cb_with_logged({ __error = tostring(config) }) end
+if type(config) ~= 'table' then
+  return __cb_with_logged({ __error = CONFIG .. ' returned ' .. type(config) .. ', not a table' })
+end
+local list = config.objectlist
+if list ~= nil and type(list) ~= 'table' then
+  return __cb_with_logged({ __error = 'objectlist is a ' .. type(list) .. ', not a table' })
+end
+
+-- A number JSON can hold. Lua prints inf and nan as words JSON has none for.
+local function finite(n)
+  n = tonumber(n)
+  if n == nil or n ~= n or n == math.huge or n == -math.huge then return nil end
+  return n
+end
+
+local rows = {}
+local skipped = 0
+for _, entry in ipairs(list or {}) do
+  local name = type(entry) == 'table' and entry.name or nil
+  local x = type(entry) == 'table' and finite(entry.x) or nil
+  local z = type(entry) == 'table' and finite(entry.z) or nil
+  if type(name) == 'string' and name ~= '' and x and z then
+    local rot = finite(entry.rot) or 0
+    rows[#rows + 1] = '[' .. json_string(name) .. ',' .. string.format('%.9g,%.9g,%.9g', x, z, rot) .. ']'
+  else
+    skipped = skipped + 1
+  end
+end
+
+local notes = {}
+if skipped > 0 then
+  notes[1] = json_string('featureplacer: ' .. skipped .. ' objectlist entries have no name or no position and were left out')
+end
+local doc = '{"features":[' .. table.concat(rows, ',') .. '],"notes":[' .. table.concat(notes, ',') .. ']}'
+return __cb_with_logged(__cb_chunk(doc))
+"#;
+
+/// What [`FEATURE_PLACER_SCRIPT`] writes.
+#[derive(Debug, Deserialize, Default)]
+#[serde(default)]
+struct PlacerDoc {
+    /// `[name, x, z, rot]`, with `rot` still in the heading unit the list uses.
+    features: Vec<(String, f32, f32, f32)>,
+    /// What the script left out and why.
+    notes: Vec<String>,
+}
 
 /// Read the features `map_name` places, in a standalone unitsync session.
 pub fn render(lib: &str, map_name: &str, cache_dir: Option<&Path>) -> MapFeaturesOutput {
@@ -51,10 +127,13 @@ pub(crate) fn resolve(
     }
 
     let out = match read(us, map_name) {
-        Ok(found) => MapFeaturesOutput {
-            features: placed(found),
-            errors: us.drain_errors(),
-        },
+        Ok(found) => {
+            let mut features = placed(found, FeatureSource::Smf);
+            let (listed, mut errors) = placer_features(us, map_name);
+            features.extend(placed(listed, FeatureSource::FeaturePlacer));
+            errors.extend(us.drain_errors());
+            MapFeaturesOutput { features, errors }
+        }
         Err(e) => MapFeaturesOutput {
             errors: std::iter::once(e).chain(us.drain_errors()).collect(),
             ..Default::default()
@@ -100,10 +179,85 @@ fn read(us: &Unitsync, map_name: &str) -> Result<Vec<MapFeature>, String> {
     })
 }
 
+/// The features the map's feature placer lists, and what went wrong reading
+/// them. A failure leaves the list empty and is reported beside the `.smf`
+/// features rather than in place of them. The map's archive is mounted for the
+/// run and unmounted before this returns.
+fn placer_features(us: &Unitsync, map_name: &str) -> (Vec<MapFeature>, Vec<String>) {
+    let Some(archive) = us.map_archives(map_name).into_iter().next() else {
+        return (Vec::new(), vec![format!("\"{map_name}\" has no archive")]);
+    };
+    if !us.add_all_archives(&archive) {
+        return (
+            Vec::new(),
+            vec!["this engine's libunitsync can't load map archives".into()],
+        );
+    }
+    let mut errors = us.drain_errors();
+    let run = placer_via_shim(us);
+    errors.extend(us.drain_errors());
+    us.remove_all_archives();
+    errors.extend(run.1);
+
+    match run.0 {
+        Ok(doc) => {
+            errors.extend(doc.notes);
+            let found = doc
+                .features
+                .into_iter()
+                .map(|(kind, x, z, rot)| MapFeature {
+                    kind,
+                    x,
+                    // The gadget stands the feature on the ground plus 5. The
+                    // viewer stands it on the ground as it does the `.smf`'s.
+                    y: 0.0,
+                    z,
+                    rotation: smf::heading_to_radians(rot),
+                })
+                .collect();
+            (found, errors)
+        }
+        Err(e) => {
+            errors.push(format!(
+                "could not read this map's feature placer list: {}",
+                e.trim()
+            ));
+            (Vec::new(), errors)
+        }
+    }
+}
+
+/// Run the map's `mapconfig/featureplacer/config.lua` through the parser, the
+/// archive already mounted by the caller. The lines the script logged at error
+/// level come back beside the result.
+fn placer_via_shim(us: &Unitsync) -> (Result<PlacerDoc, String>, Vec<String>) {
+    let script = format!(
+        "{}{}{}{}",
+        crate::lua::CHUNKED_RESULT,
+        crate::lua::DEFS_ENV_SHIM,
+        crate::unitdefs::JSON_ENCODER,
+        FEATURE_PLACER_SCRIPT
+    );
+    let run = us.run_lua_source_logged(&script, VFS_ALL_MODES);
+    (
+        run.result.and_then(|raw| parse_placer_doc(&raw)),
+        run.logged,
+    )
+}
+
+fn parse_placer_doc(raw: &str) -> Result<PlacerDoc, String> {
+    serde_json::from_str(raw).map_err(|e| {
+        format!(
+            "the list came back as {} bytes this could not read: {e}",
+            raw.len()
+        )
+    })
+}
+
 /// The read features as the frontend gets them. The type name is lowercased
 /// because the engine lowercases it before it looks the feature def up, which
 /// makes it the name the feature defs read answers under.
-fn placed(found: Vec<MapFeature>) -> Vec<PlacedFeature> {
+fn placed(found: Vec<MapFeature>, source: FeatureSource) -> Vec<PlacedFeature> {
     found
         .into_iter()
         .map(|feature| PlacedFeature {
@@ -112,6 +266,7 @@ fn placed(found: Vec<MapFeature>) -> Vec<PlacedFeature> {
             y: feature.y,
             z: feature.z,
             rotation: feature.rotation,
+            source,
         })
         .collect()
 }
@@ -139,31 +294,33 @@ mod tests {
             rotation: 0.5,
         }];
         assert_eq!(
-            placed(found),
+            placed(found, FeatureSource::Smf),
             vec![PlacedFeature {
                 kind: "treetype0".into(),
                 x: 1.0,
                 y: 2.0,
                 z: 3.0,
                 rotation: 0.5,
+                source: FeatureSource::Smf,
             }]
         );
+    }
+
+    fn fixture_dir() -> std::path::PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/map_features")
     }
 
     /// The fixture map's `.smf`: three types, one of them in mixed case, and
     /// four features with rotations from a quarter turn each way to the edge of
     /// the 16 bit range.
-    fn fixture_dir() -> std::path::PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/map_features")
-    }
-
-    fn expected_fixture_features() -> Vec<PlacedFeature> {
+    fn expected_smf_features() -> Vec<PlacedFeature> {
         let at = |kind: &str, x, y, z, rotation| PlacedFeature {
             kind: kind.into(),
             x,
             y,
             z,
             rotation,
+            source: FeatureSource::Smf,
         };
         vec![
             at("treetype0", 1024.0, 30.0, 2048.0, 0.0),
@@ -185,14 +342,42 @@ mod tests {
         ]
     }
 
+    /// The fixture map's `mapconfig/featureplacer/set.lua`: three objects, one
+    /// named in mixed case and one with no `rot`, and a `unitlist` that is not
+    /// read. The height is 0 because the list has none.
+    fn expected_placer_features() -> Vec<PlacedFeature> {
+        let at = |kind: &str, x, z, rotation| PlacedFeature {
+            kind: kind.into(),
+            x,
+            y: 0.0,
+            z,
+            rotation,
+            source: FeatureSource::FeaturePlacer,
+        };
+        vec![
+            at("fixture_rock", 600.0, 700.0, std::f32::consts::FRAC_PI_2),
+            at("treetype0", 800.0, 900.0, -std::f32::consts::FRAC_PI_2),
+            at("fixture_rock", 1000.0, 1100.0, 0.0),
+        ]
+    }
+
+    fn expected_fixture_features() -> Vec<PlacedFeature> {
+        let mut all = expected_smf_features();
+        all.extend(expected_placer_features());
+        all
+    }
+
     #[test]
     fn the_fixture_map_s_smf_gives_type_position_and_rotation_for_each_feature() {
         let bytes = std::fs::read(
             fixture_dir().join("maps/map-features-fixture.sdd/maps/placedfixture.smf"),
         )
         .expect("the fixture map file");
-        let found = placed(smf::features(&bytes).expect("a readable feature block"));
-        let expected = expected_fixture_features();
+        let found = placed(
+            smf::features(&bytes).expect("a readable feature block"),
+            FeatureSource::Smf,
+        );
+        let expected = expected_smf_features();
         assert_eq!(found.len(), expected.len());
         for (got, want) in found.iter().zip(&expected) {
             assert_eq!(got.kind, want.kind);
@@ -260,6 +445,7 @@ mod tests {
             assert_eq!(got.kind, want.kind);
             assert_eq!((got.x, got.y, got.z), (want.x, want.y, want.z));
             assert!((got.rotation - want.rotation).abs() < 1e-5);
+            assert_eq!(got.source, want.source, "{} came from", got.kind);
         }
         assert_eq!(
             std::fs::read_dir(&cache).expect("the cache folder").count(),
@@ -267,7 +453,9 @@ mod tests {
             "the read left one entry"
         );
 
-        // Take the map file away: only the cache can answer now.
+        // Take the map away: only the cache can answer now.
+        std::fs::remove_dir_all(scratch.join("maps/map-features-fixture.sdd/mapconfig"))
+            .expect("remove the feature placer files");
         std::fs::remove_file(scratch.join("maps/map-features-fixture.sdd/maps/placedfixture.smf"))
             .expect("remove the map file");
         let again = resolve(&us, "Map Features Fixture 1", Some(&cache));
@@ -293,9 +481,146 @@ mod tests {
             y: 0.0,
             z: 16.0,
             rotation: 0.0,
+            source: FeatureSource::FeaturePlacer,
         };
         let json = serde_json::to_value(&one).unwrap();
         assert_eq!(json["type"], "geovent");
         assert!(json.get("kind").is_none());
+        assert_eq!(json["source"], "featurePlacer");
+        let smf = PlacedFeature::default();
+        assert_eq!(serde_json::to_value(&smf).unwrap()["source"], "smf");
+    }
+
+    /// [`FEATURE_PLACER_SCRIPT`] run in a plain Lua 5.1 with `VFS` stubbed, so
+    /// what reaches Rust is what the Lua wrote. `files` maps a path to the Lua
+    /// value `VFS.Include` hands back for it, as Lua source.
+    fn run_script(files: &[(&str, &str)]) -> ScriptOut {
+        let lua = mlua::Lua::new();
+        let entries: String = files
+            .iter()
+            .map(|(path, value)| format!("['{path}'] = function() {value} end,"))
+            .collect();
+        lua.load(format!(
+            r#"
+            Spring = {{ Echo = function() end, Log = function() end }}
+            Engine = {{ gameSpeed = 30 }}
+            local files = {{ {entries} }}
+            VFS = {{
+              FileExists = function(name) return files[name] ~= nil end,
+              Include = function(name)
+                if not files[name] then error(name .. ' is not in the archive') end
+                return files[name]()
+              end,
+            }}
+            "#
+        ))
+        .exec()
+        .unwrap();
+        let script = format!(
+            "{}{}{}{}",
+            crate::lua::CHUNKED_RESULT,
+            crate::lua::DEFS_ENV_SHIM,
+            crate::unitdefs::JSON_ENCODER,
+            FEATURE_PLACER_SCRIPT
+        );
+        let out: mlua::Table = lua.load(script).eval().unwrap();
+        ScriptOut {
+            result: out.get::<String>("result1").ok(),
+            error: out.get::<String>("__error").ok(),
+        }
+    }
+
+    /// What the script's result table held.
+    struct ScriptOut {
+        result: Option<String>,
+        error: Option<String>,
+    }
+
+    fn placer_doc(out: &ScriptOut) -> PlacerDoc {
+        parse_placer_doc(out.result.as_deref().expect("a result")).unwrap()
+    }
+
+    #[test]
+    fn the_script_follows_config_lua_to_the_file_it_names() {
+        let out = run_script(&[
+            (
+                "mapconfig/featureplacer/config.lua",
+                "return VFS.Include('mapconfig/featureplacer/set.lua')",
+            ),
+            (
+                "mapconfig/featureplacer/set.lua",
+                r#"return { unitlist = { { name = 'u', x = 1, z = 1 } },
+                   objectlist = { { name = 'Rock', x = 103, z = 7850.5, rot = -11866 },
+                                  { name = 'tree', x = 5, z = 6 } } }"#,
+            ),
+        ]);
+        let doc = placer_doc(&out);
+        assert_eq!(
+            doc.features,
+            vec![
+                ("Rock".to_string(), 103.0, 7850.5, -11866.0),
+                ("tree".to_string(), 5.0, 6.0, 0.0),
+            ]
+        );
+        assert!(doc.notes.is_empty());
+    }
+
+    #[test]
+    fn a_map_with_no_feature_placer_places_nothing_and_says_nothing() {
+        let out = run_script(&[]);
+        let doc = placer_doc(&out);
+        assert!(doc.features.is_empty());
+        assert!(doc.notes.is_empty());
+        assert!(out.error.is_none());
+    }
+
+    #[test]
+    fn a_config_with_no_objectlist_places_nothing() {
+        let out = run_script(&[(
+            "mapconfig/featureplacer/config.lua",
+            "return { unitlist = {} }",
+        )]);
+        assert!(placer_doc(&out).features.is_empty());
+    }
+
+    #[test]
+    fn entries_with_no_name_or_position_are_left_out_and_counted() {
+        let out = run_script(&[(
+            "mapconfig/featureplacer/config.lua",
+            r#"return { objectlist = {
+                 { name = 'ok', x = 1, z = 2, rot = 3 },
+                 { x = 1, z = 2 },
+                 { name = 'no_z', x = 1 },
+                 { name = '', x = 1, z = 2 },
+                 { name = 'far', x = 1 / 0, z = 2 },
+                 'not a table',
+               } }"#,
+        )]);
+        let doc = placer_doc(&out);
+        assert_eq!(doc.features, vec![("ok".to_string(), 1.0, 2.0, 3.0)]);
+        assert_eq!(doc.notes.len(), 1);
+        assert!(
+            doc.notes[0].contains("5 objectlist entries"),
+            "{:?}",
+            doc.notes
+        );
+    }
+
+    #[test]
+    fn a_config_that_raises_is_an_error_not_an_empty_list() {
+        let out = run_script(&[("mapconfig/featureplacer/config.lua", "error('boom')")]);
+        let error = out.error.expect("an error");
+        assert!(error.contains("boom"), "got: {error}");
+    }
+
+    #[test]
+    fn a_config_that_returns_no_table_or_a_bad_objectlist_is_an_error() {
+        let out = run_script(&[("mapconfig/featureplacer/config.lua", "return 5")]);
+        assert!(out.error.expect("an error").contains("not a table"));
+        let out = run_script(&[(
+            "mapconfig/featureplacer/config.lua",
+            "return { objectlist = 'rocks' }",
+        )]);
+        assert!(out.error.expect("an error").contains("objectlist"));
     }
 }

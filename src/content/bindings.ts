@@ -4020,7 +4020,7 @@ export const unitsyncFeatureDefs = defineCommand<
   FeatureDefsResult
 >("coilbox-unitsync", "unitsync_feature_defs");
 
-/** One feature a map's `.smf` places: a tree, a rock, a geothermal vent. */
+/** One feature a map places: a tree, a rock, a geothermal vent. */
 export interface PlacedFeature {
   /**
    * The feature type's name, lowercased as the engine lowercases it before it
@@ -4031,8 +4031,10 @@ export interface PlacedFeature {
   /** World position in elmos, the space start positions are in. */
   x: number;
   /**
-   * The height the file stores. The engine does not use it: it stands the
-   * feature on the ground at `x` and `z`, so a viewer should do the same.
+   * The height the `.smf` file stores, or 0 for a feature the feature placer
+   * lists, which has none. The engine does not use the file's height either: it
+   * stands the feature on the ground at `x` and `z`, so a viewer should do the
+   * same for both.
    */
   y: number;
   z: number;
@@ -4045,20 +4047,34 @@ export interface PlacedFeature {
    * converted.
    */
   rotation: number;
+  /**
+   * Where the map lists it: `smf` for the feature block in its `.smf` file, and
+   * `featurePlacer` for the `objectlist` of its
+   * `mapconfig/featureplacer/config.lua`.
+   */
+  source: "smf" | "featurePlacer";
 }
 
-/** Every feature a map's `.smf` places, in the order the file lists them. */
+/**
+ * Every feature a map places: the `.smf` file's in the order it lists them,
+ * then the feature placer's in the order its `objectlist` does. A feature
+ * placer list that could not be read is an entry in `errors`, and the `.smf`
+ * features are still here.
+ */
 export interface MapFeaturesResult {
   features: PlacedFeature[];
   errors: string[];
 }
 
 /**
- * Read every feature a map's `.smf` places, with its rotation. Only the file's
- * own feature block: a map can also place features from Lua in its archive, and
- * those are not here. Lazy and disk-cached on the map's identity, since reading
- * it decodes the map's archive and a map can place thousands of trees. `map` is
- * the name unitsync lists the map under, such as "Tumult 1.2".
+ * Read every feature a map places, with its rotation: the `.smf` file's feature
+ * block and the feature placer's list, which the FeaturePlacer gadget reads from
+ * the map's `mapconfig/featureplacer/config.lua`. The Lua is run with the map
+ * mounted, not parsed as text. The placer's `unitlist` and `buildinglist` and
+ * other Lua ways a map can place features are not read. Lazy and disk-cached on
+ * the map's identity, since reading it decodes the map's archive and a map can
+ * place thousands of trees. `map` is the name unitsync lists the map under, such
+ * as "Tumult 1.2".
  */
 export const unitsyncMapFeatures = defineCommand<
   { enginePath: string; dataDir: string; map: string },

@@ -513,8 +513,20 @@ pub struct HeightFieldOutput {
     pub errors: Vec<String>,
 }
 
-/// One feature a map's `.smf` places: a tree, a rock, a geothermal vent
-/// (issue #5837).
+/// Where a placed feature was read from (issue #5849).
+#[derive(Serialize, Deserialize, Default, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum FeatureSource {
+    /// The feature block in the map's `.smf` file.
+    #[default]
+    Smf,
+    /// The `objectlist` of the map's `mapconfig/featureplacer/config.lua`, which
+    /// the FeaturePlacer gadget turns into features when the match starts.
+    FeaturePlacer,
+}
+
+/// One feature a map places: a tree, a rock, a geothermal vent (issues #5837 and
+/// #5849).
 #[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
 pub struct PlacedFeature {
     /// The feature type's name, lowercased as the engine lowercases it before it
@@ -522,21 +534,26 @@ pub struct PlacedFeature {
     /// from the feature defs read.
     #[serde(rename = "type")]
     pub kind: String,
-    /// World position in elmos. `y` is the height the file stores, which the
-    /// engine does not use: it stands the feature on the ground at `x` and `z`.
+    /// World position in elmos. `y` is the height the `.smf` file stores, which
+    /// the engine does not use: it stands the feature on the ground at `x` and
+    /// `z`. A feature the feature placer lists has no height, so its `y` is 0
+    /// and the viewer stands it on the ground.
     pub x: f32,
     pub y: f32,
     pub z: f32,
     /// Which way it faces, in radians about the up axis. 0 faces +z, which is
     /// south, and a positive angle turns it toward +x, which is east.
     pub rotation: f32,
+    /// Which of the map's two sources listed it.
+    #[serde(default)]
+    pub source: FeatureSource,
 }
 
-/// Output of the `--map-features` mode: every feature a map's `.smf` places, in
-/// the order the file lists them (issue #5837).
+/// Output of the `--map-features` mode: every feature a map places, the `.smf`
+/// file's in the order it lists them, then the feature placer's in the order its
+/// `objectlist` does (issues #5837 and #5849).
 ///
-/// Only the file's own feature block. A map can also place features from Lua in
-/// its archive, and those are not in this list.
+/// Other Lua conventions a map can place features by are not read.
 #[derive(Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase", default)]
 pub struct MapFeaturesOutput {

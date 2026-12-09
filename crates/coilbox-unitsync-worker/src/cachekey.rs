@@ -147,7 +147,11 @@ pub const KIND_MAP: &str = "map";
 pub const KIND_MAP_META: &str = "mapmeta";
 const KIND_ARCHIVE_HASH: &str = "maphash";
 const KIND_MAP_SKYBOX: &str = "mapskybox";
-const KIND_MAP_FEATURES: &str = "mapfeatures";
+/// `mapfeatures-2`: the read now adds the feature placer's list from the map's
+/// Lua (#5849), so an entry cached under `mapfeatures` holds the `.smf` features
+/// alone. Naming the blob afresh drops only these entries, where bumping
+/// [`INFO_CACHE_VERSION`] would drop every cached map and game.
+const KIND_MAP_FEATURES: &str = "mapfeatures-2";
 const KIND_ARCHIVE_TREE: &str = "archivetree";
 const KIND_SKIRMISH_ENGINE: &str = "skirmishai-engine";
 const KIND_SKIRMISH_GAME: &str = "skirmishai-game";
@@ -329,8 +333,9 @@ pub fn map_skybox_key(
     map_identity(KIND_MAP_SKYBOX, archive, map_name, file_name)
 }
 
-/// The features a map's `.smf` places (issue #5837), apart from the other map
-/// blobs and with the same identity as they have.
+/// The features a map places, from its `.smf` and from the feature placer's Lua
+/// (issues #5837 and #5849), apart from the other map blobs and with the same
+/// identity as they have.
 pub fn map_features_key(
     archive: Option<&ArchiveStamp>,
     map_name: &str,
@@ -532,6 +537,11 @@ mod tests {
         assert_ne!(features, skybox);
         assert_ne!(features, tree);
         assert_eq!(map_features_key(None, MAP_NAME, None), None);
+        assert_ne!(
+            features,
+            map_identity("mapfeatures", Some(&map), MAP_NAME, Some(MAP_FILE)).unwrap(),
+            "an entry from before the feature placer's list was read is not this one"
+        );
 
         let by_name = map_skybox_key(None, MAP_NAME, Some(MAP_FILE)).unwrap();
         assert!(

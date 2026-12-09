@@ -1,7 +1,7 @@
 return {
   name = "Map Features Fixture",
   shortname = "MFF",
-  description = "A map that places four features in its .smf (issue #5837).",
+  description = "A map that places four features in its .smf (issue #5837) and three from its feature placer (issue #5849).",
   author = "coilbox",
   version = "1",
   mapfile = "maps/placedfixture.smf",
