@@ -249,7 +249,9 @@ function M.newEngine(modOptions, files, options)
 		-- what the file last held. Nothing reaches the real disk.
 		written = {},
 		-- Every feature Spring.CreateFeature made, by id, as
-		-- { def, defID, x, y, z, heading, team }.
+		-- { def, defID, x, y, z, heading, team, reclaimLeft, resurrectProgress,
+		-- gone }. One that has gone stays in the list with `gone` set, so ids
+		-- are never reused.
 		features = {},
 	}
 
@@ -258,7 +260,7 @@ function M.newEngine(modOptions, files, options)
 		-- Copied, so what one reload does to the world is not there for the next
 		-- test's reload to find. A unit's table is one level deep and a bank's is
 		-- two numbers.
-		for _, key in ipairs({ "units", "resources", "income", "rulesParams", "noSelect" }) do
+		for _, key in ipairs({ "units", "resources", "income", "rulesParams", "noSelect", "features" }) do
 			engine[key] = {}
 			for name, value in pairs(previous[key]) do
 				if type(value) == "table" then
@@ -360,6 +362,24 @@ function M.newEngine(modOptions, files, options)
 		if handler then
 			handler(engine.env, ...)
 		end
+	end
+
+	--- Take a feature off the map the way the engine does: what is left of it is
+	-- set first, then FeatureDestroyed runs while it can still be read, then it
+	-- is freed. `how` is "reclaimed", "resurrected" or "destroyed".
+	function engine.removeFeature(featureID, how)
+		local feature = engine.features[featureID]
+		if how == "reclaimed" then
+			feature.reclaimLeft = 0
+		elseif how == "resurrected" then
+			feature.reclaimLeft, feature.resurrectProgress = 1, 1
+		else
+			-- Shot to pieces after being half reclaimed, which still is not a
+			-- reclaim.
+			feature.reclaimLeft = 0.5
+		end
+		fire("FeatureDestroyed", featureID, -1)
+		feature.gone = true
 	end
 
 	--- Tell the runtime a unit has finished building.
@@ -579,8 +599,29 @@ function M.newEngine(modOptions, files, options)
 				local featureID = #engine.features + 1
 				engine.features[featureID] = {
 					def = name, defID = def, x = x, y = y, z = z, heading = heading, team = team,
+					reclaimLeft = 1, resurrectProgress = 0,
 				}
 				return featureID
+			end,
+			ValidFeatureID = function(featureID)
+				local feature = engine.features[featureID]
+				return feature ~= nil and not feature.gone
+			end,
+			-- Metal, its most, energy, its most, then what is left to reclaim
+			-- and how long a reclaim takes. Only the fifth is read.
+			GetFeatureResources = function(featureID)
+				local feature = engine.features[featureID]
+				if not feature or feature.gone then
+					return nil
+				end
+				return 0, 0, 0, 0, feature.reclaimLeft, 1
+			end,
+			GetFeatureHealth = function(featureID)
+				local feature = engine.features[featureID]
+				if not feature or feature.gone then
+					return nil
+				end
+				return 1, 1, feature.resurrectProgress
 			end,
 			DestroyUnit = function(unitID)
 				local unit = engine.units[unitID]

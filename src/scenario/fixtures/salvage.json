@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 2,
+  "id": "salvage",
+  "name": "Salvage",
+  "description": "A crashed ship the player is sent to salvage. Proves reclaiming a placed feature completes the objective, destroying it fails the objective instead, and either way a var records that it has gone.",
+  "runtimeVersion": 24,
+  "setup": {
+    "gameName": "Test Game",
+    "mapName": "Comet Catcher Redux",
+    "participants": [
+      {
+        "id": "player",
+        "kind": "you",
+        "name": "Commander",
+        "side": "arm",
+        "color": [0, 0.6, 1],
+        "allyTeam": 0,
+        "spectator": false
+      },
+      {
+        "id": "raiders",
+        "kind": "ai",
+        "name": "Raiders",
+        "side": "core",
+        "color": [1, 0, 0],
+        "allyTeam": 1,
+        "spectator": false
+      }
+    ],
+    "startPosType": 0,
+    "modOptionValues": {}
+  },
+  "teams": {
+    "player": {
+      "noCommander": true
+    },
+    "raiders": {
+      "noCommander": true
+    }
+  },
+  "zones": [],
+  "actors": [
+    {
+      "id": "salvager",
+      "unitDef": "armck",
+      "team": "player",
+      "pos": {
+        "x": 1000,
+        "z": 1000
+      },
+      "facing": 0
+    }
+  ],
+  "groups": [],
+  "blueprints": [],
+  "bases": [],
+  "restrictions": {},
+  "vars": {
+    "wreck_gone": 0
+  },
+  "triggers": [
+    {
+      "id": "salvaged",
+      "enabled": true,
+      "repeat": false,
+      "conditions": {
+        "op": "all",
+        "conditions": [
+          {
+            "type": "feature_reclaimed",
+            "params": {
+              "feature": "shipwreck"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "complete_objective",
+          "params": {
+            "objective": "salvage"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost",
+      "enabled": true,
+      "repeat": false,
+      "conditions": {
+        "op": "all",
+        "conditions": [
+          {
+            "type": "feature_destroyed",
+            "params": {
+              "feature": "shipwreck"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "fail_objective",
+          "params": {
+            "objective": "salvage"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gone",
+      "enabled": true,
+      "repeat": false,
+      "conditions": {
+        "op": "all",
+        "conditions": [
+          {
+            "type": "feature_gone",
+            "params": {
+              "feature": "shipwreck"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "set_var",
+          "params": {
+            "name": "wreck_gone",
+            "value": 1
+          }
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "salvage",
+      "kind": "primary",
+      "text": "Reclaim the crashed ship before anything destroys it.",
+      "hidden": false
+    }
+  ],
+  "dialogue": [],
+  "createdAt": "2026-12-09T00:00:00.000Z",
+  "updatedAt": "2026-12-09T00:00:00.000Z",
+  "features": [
+    {
+      "id": "shipwreck",
+      "featureDef": "armcom_dead",
+      "pos": {
+        "x": 1200,
+        "z": 1100
+      },
+      "heading": 0.6544984694978736,
+      "name": "Crashed ship"
+    }
+  ]
+}

@@ -104,6 +104,16 @@ features = {
 - The `id` is not shared with an actor's or a group's: `validateMission` refuses a mission where two of the three have the same one, because triggers will name features by id.
 - Features are created at game start only. The engine keeps them across `/luarules reload`, so a reloaded runtime does not place them again.
 
+Three conditions name a placed feature by its id ([issue #5846](https://github.com/tomjn/coilbox/issues/5846)). They need runtime 24.
+
+- `feature_reclaimed` holds once the feature was reclaimed.
+- `feature_destroyed` holds once it went any other way than a reclaim or a resurrection: a weapon, a crush, or a gadget's `Spring.DestroyFeature`.
+- `feature_gone` holds once it is not on the map, for any reason. That includes a feature the difficulty left out and one the game has no type for, as `unit_dead` holds for an actor that never spawned.
+
+`FeatureDestroyed` does not say why a feature went, but the engine calls it before it frees the feature, so the runtime reads the feature then. A reclaim that finishes leaves `reclaimLeft` at 0, from `Spring.GetFeatureResources`. A resurrection first restores the feature to a `reclaimLeft` of 1 and then finishes with a resurrect progress of 1, from `Spring.GetFeatureHealth`. A feature with neither was destroyed. A resurrected wreck is gone and is neither of the other two, because it is back on the map as a unit.
+
+The game rules param `coilbox_mission_feature_<id>` holds the feature's id while it is on the map and `"reclaimed"`, `"destroyed"` or `"resurrected"` once it has gone, so a reload keeps both.
+
 ## Triggers
 
 A scenario's triggers are a flat list of "when these conditions hold, run these actions". Triggers that enable and disable other triggers are what turn the list into a state machine, so `coilbox_triggers.lua` owns the arming and nothing else. What a condition or action *means* is registered onto it:
@@ -131,7 +141,7 @@ Samplers run at the top of every polled tick, before the pass, and never on an e
 
 Evaluation splits two ways:
 
-- Events. The runtime raises `unit_created`, `unit_finished`, `unit_destroyed`, `unit_captured`, `command_given`, `selection_changed` and `unit_attacked`, and anything may raise its own name with `engine:event(name, payload)`. A trigger is woken by an event only when *every* one of its conditions watches events, because a trigger that fired on a unit's death without rechecking its zone condition would be firing on a half-truth.
+- Events. The runtime raises `unit_created`, `unit_finished`, `unit_destroyed`, `unit_captured`, `command_given`, `selection_changed`, `unit_attacked` and `feature_gone`, and anything may raise its own name with `engine:event(name, payload)`. A trigger is woken by an event only when *every* one of its conditions watches events, because a trigger that fired on a unit's death without rechecking its zone condition would be firing on a half-truth.
 - The polled tick, every 15 frames. Aggregates land here: unit counts, zone occupancy, elapsed time. A trigger with one polled condition is polled.
 
 A trigger fires when its condition group holds. The group is flat, one `op` over one list, with no nesting. An empty list holds under `all` and does not under `any`. Firing settles the trigger's own state first and runs its actions second, so an action has the last word: a fire-once trigger that re-enables itself stays armed.

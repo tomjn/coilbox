@@ -27128,6 +27128,18 @@ msgid "Holds for the rest of the mission once it has held. Press to ask about no
 msgstr ""
 
 #: src/scenario/triggerTypes.ts
+msgid "Holds once a placed feature has been destroyed by anything other than a reclaim."
+msgstr ""
+
+#: src/scenario/triggerTypes.ts
+msgid "Holds once a placed feature has been reclaimed."
+msgstr ""
+
+#: src/scenario/triggerTypes.ts
+msgid "Holds once a placed feature has gone from the map, whether reclaimed, destroyed or raised as a unit."
+msgstr ""
+
+#: src/scenario/triggerTypes.ts
 #, fuzzy
 msgid "Holds once a player has clicked away a dialogue line that was set to wait for them."
 msgstr "当玩家点掉一条设为等待玩家的台词后成立。"
@@ -33762,6 +33774,10 @@ msgstr "需要名称"
 msgid "Needs a piece set as {missingRoles}."
 msgstr "需要一个设为 {missingRoles} 的部件。"
 
+#: src/scenario/pages/components/triggers.ts
+msgid "Needs a placed feature"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
 msgid "Needs a recording of the match."
@@ -40012,6 +40028,11 @@ msgstr "将 {name} 放置到连接器上。按 Alt 可将其添加到所选部�
 #, fuzzy
 msgid "Placed at {spot}."
 msgstr "已放置在 {spot}。"
+
+#: src/scenario/triggerTypes.ts
+#: src/scenario/validate.ts
+msgid "placed feature"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy

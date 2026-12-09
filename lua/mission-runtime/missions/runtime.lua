@@ -241,8 +241,22 @@
 -- A runtime behind 23 reads past the heading and leaves the unit at its facing,
 -- so a unit set to 37.5 degrees faces south. So a scenario using it asks for 23.
 
+-- 24 adds three conditions on a placed feature (issue #5846):
+--
+--   * feature_reclaimed holds once the feature was reclaimed
+--   * feature_destroyed holds once it went any other way than a reclaim or a
+--     resurrection, such as a weapon or Spring.DestroyFeature
+--   * feature_gone holds once it is not on the map, for any reason, including a
+--     feature the difficulty left out or the game has no type for
+--
+-- The engine's FeatureDestroyed does not say why a feature went. It runs before
+-- the feature is freed, so the runtime reads it then: a finished reclaim leaves
+-- it nothing left to reclaim, and a finished resurrection leaves it fully
+-- raised. A runtime behind 24 has no implementation for any of them, so each
+-- reports itself once and never holds. So a scenario using one asks for 24.
+
 return {
-	version = 23,
+	version = 24,
 
 	-- The compiled mission format this runtime reads.
 	schemaVersion = 1,
@@ -262,6 +276,9 @@ return {
 		"time_elapsed",
 		"var",
 		"zone_held_for",
+		"feature_gone",
+		"feature_reclaimed",
+		"feature_destroyed",
 	},
 
 	actions = {

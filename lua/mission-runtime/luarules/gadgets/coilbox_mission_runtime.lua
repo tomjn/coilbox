@@ -311,6 +311,12 @@ local ACTOR_RULES_PREFIX = "coilbox_mission_actor_"
 -- placed (issue #5297).
 local UPGRADED_RULES_PREFIX = "coilbox_mission_upgraded_"
 
+-- Which feature a placed feature became, so a runtime loaded again by
+-- `/luarules reload` still knows it (issue #5846). The feature id while it is on
+-- the map, and once it has gone, how it went: "reclaimed", "destroyed" or
+-- "resurrected". Absent for a feature that was never placed.
+local FEATURE_RULES_PREFIX = "coilbox_mission_feature_"
+
 -- Where a trigger's state is kept, so a runtime loaded again by `/luarules reload`
 -- knows which ones had fired. Game rules params, because the engine holds them
 -- across the reload and every other part of the runtime's state that a panel or
@@ -424,6 +430,9 @@ local function publish()
 		actors = actors,
 		buildings = buildings,
 		units = {},
+		-- The feature each placed feature is, by its id in the scenario. A name
+		-- with no entry has gone from the map or was never placed (issue #5846).
+		features = {},
 		-- The synced half adds `triggers`, the trigger engine, `vars`, the
 		-- mission's variables, `groups`, the scenario's groups, `objectives`,
 		-- its objectives, and `gameOver`, which ends it. Registering a condition
@@ -444,6 +453,9 @@ if gadgetHandler:IsSyncedCode() then
 
 	local teams = {}
 	local units = {}
+	-- The feature each placed feature is, and the other way round.
+	local features = {}
+	local placedOfFeature = {}
 	-- Actors a reload found still on the map. The unsynced half starts again with
 	-- the gadget but loads after this half does, so it is told on the first frame.
 	local tell
@@ -672,6 +684,9 @@ if gadgetHandler:IsSyncedCode() then
 				tostring(placement.feature), tostring(placement.featureDef), placement.x, placement.z))
 			return false
 		end
+		features[placement.feature] = featureID
+		placedOfFeature[featureID] = placement.feature
+		Spring.SetGameRulesParam(FEATURE_RULES_PREFIX .. placement.feature, featureID)
 		return true
 	end
 
@@ -807,6 +822,27 @@ if gadgetHandler:IsSyncedCode() then
 		return true
 	end
 
+	--- Register the unit and feature conditions, and share the placed features
+	-- table with GG. On a reload, take back which feature each placed one is,
+	-- and how the ones that have gone went, from the params placing them wrote.
+	-- Its own function because Initialize is at LuaJIT's limit of 60 upvalues.
+	local function registerUnitConditions(published)
+		unitHooks = UNIT_CONDITIONS.register(triggers, published)
+		features = published.features
+		if not published.resumed then
+			return
+		end
+		for _, placement in ipairs(MISSION.features or {}) do
+			local kept = Spring.GetGameRulesParam(FEATURE_RULES_PREFIX .. tostring(placement.id))
+			if type(kept) == "number" and Spring.ValidFeatureID(kept) then
+				features[placement.id] = kept
+				placedOfFeature[kept] = placement.id
+			elseif type(kept) == "string" then
+				unitHooks.featureGone(placement.id, kept)
+			end
+		end
+	end
+
 	function gadget:Initialize()
 		local published, problems = publish()
 		teams = published.teams
@@ -867,7 +903,7 @@ if gadgetHandler:IsSyncedCode() then
 			difficultyGate = DIFFICULTY_GATE,
 			log = log,
 		})
-		unitHooks = UNIT_CONDITIONS.register(triggers, published)
+		registerUnitConditions(published)
 		playerHooks = PLAYER_ACTIONS.register(triggers, published)
 		-- The zone geometry is published as well as read, so anything else that has
 		-- to work out where a zone is reads the same corners the conditions do.
@@ -1455,6 +1491,37 @@ if gadgetHandler:IsSyncedCode() then
 	-- the game over is told and says whether the anchor was there when it happened.
 	function gadget:TeamDied(teamID)
 		gameOver.teamDied(teamID)
+	end
+
+	--- How a feature that is going went. The engine's callin does not say, but it
+	-- runs before the feature is freed, so the feature can still be read. A
+	-- reclaim that finishes leaves nothing left to reclaim, and a resurrection
+	-- that finishes has the feature fully restored and raised. Anything else,
+	-- such as a weapon or a gadget's Spring.DestroyFeature, has neither.
+	local function goneHow(featureID)
+		local _, _, _, _, reclaimLeft = Spring.GetFeatureResources(featureID)
+		if reclaimLeft and reclaimLeft <= 0 then
+			return "reclaimed"
+		end
+		local _, _, resurrectProgress = Spring.GetFeatureHealth(featureID)
+		if resurrectProgress and resurrectProgress >= 1 then
+			return "resurrected"
+		end
+		return "destroyed"
+	end
+
+	function gadget:FeatureDestroyed(featureID)
+		local id = placedOfFeature[featureID]
+		if not id then
+			return
+		end
+		local how = goneHow(featureID)
+		placedOfFeature[featureID] = nil
+		features[id] = nil
+		Spring.SetGameRulesParam(FEATURE_RULES_PREFIX .. id, how)
+		unitHooks.featureGone(id, how)
+		log("info", string.format("feature %s was %s", id, how))
+		raise("feature_gone", { feature = id, how = how })
 	end
 
 	function gadget:UnitDestroyed(unitID, unitDefID, unitTeam, attackerID, _, _, weaponDefID)
