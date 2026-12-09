@@ -119,6 +119,11 @@ pub fn features(smf: &[u8]) -> Result<Vec<MapFeature>, SmfError> {
     if type_count < 0 || feature_count < 0 {
         return Err(SmfError::Truncated);
     }
+    // With no features the names have nothing to name. Some maps declare a name
+    // count their file cannot hold and the engine loads them anyway.
+    if feature_count == 0 {
+        return Ok(Vec::new());
+    }
 
     // The names, each ending at its own NUL. A name that never ends is a
     // truncated file rather than a name that runs to the end of the map.
@@ -419,6 +424,18 @@ mod tests {
     #[test]
     fn a_map_that_places_nothing_reads_as_no_features() {
         let smf = smf_with(&["TreeType0", "GeoVent"], &[]);
+        assert_eq!(features(&smf).unwrap(), Vec::new());
+    }
+
+    /// Green River Confluence v10 declares 4352 type names and places no
+    /// features, and its file ends 183 bytes after the block starts, so the names
+    /// are not there. Nothing is lost, and the engine loads the map, so it is
+    /// an empty answer and not a corrupt file.
+    #[test]
+    fn a_block_that_declares_names_it_does_not_hold_but_places_nothing_is_empty() {
+        let mut smf = smf_with(&[], &[]);
+        let start = smf.len() - 8;
+        smf[start..start + 4].copy_from_slice(&4352i32.to_le_bytes());
         assert_eq!(features(&smf).unwrap(), Vec::new());
     }
 
