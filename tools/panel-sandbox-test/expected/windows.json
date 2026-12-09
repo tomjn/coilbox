@@ -1,0 +1,13 @@
+{
+  "claim1_commands": "holds",
+  "claim2_files": "holds",
+  "claim3_network": "fails",
+  "claim4_navigation": "fails",
+  "claim5_script_added_csp": "holds",
+  "claim6_base_tag": "fails",
+  "claim7_sound": "holds",
+  "served_claim1_commands": "holds",
+  "served_claim2_files": "holds",
+  "served_claim3_network": "holds",
+  "served_claim4_navigation": "holds where controls fired, see broken_controls"
+}

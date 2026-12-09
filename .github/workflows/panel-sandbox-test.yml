@@ -2,15 +2,64 @@ name: panel sandbox test
 
 # Runs tools/panel-sandbox-test on each desktop platform and uploads its results.json (issue
 # #5790). It checks that a skin panel in a sandboxed frame cannot call commands, read files
-# outside its skin or reach the network. A claim that fails is a result written to the JSON, not
-# a failed job. The job fails only when a control did not fire, because then the run could not
-# have seen a failure either.
+# outside its skin or reach the network. Some claims fail on some platforms by design, so a job
+# fails only when a verdict differs from tools/panel-sandbox-test/expected/<os>.json.
+#
+# It runs weekly because the runners' WebKit, WebView2 and WebKitGTK update without any change in
+# this repo, and on pull requests that change the test. A pull request that moves Coilbox to a
+# new tauri or wry fails the versions job until the test's own lock moves too, which then runs it.
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+  pull_request:
+    paths:
+      - Cargo.lock
+      - tools/panel-sandbox-test/**
+      - .github/workflows/panel-sandbox-test.yml
+
+concurrency:
+  group: panel-sandbox-test-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      test: ${{ steps.changed.outputs.test }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: The test uses Coilbox's tauri and wry
+        run: |
+          versions() {
+            for crate in tauri tauri-runtime-wry wry webkit2gtk webview2-com; do
+              awk -v n="$crate" '$0 == "name = \"" n "\"" { getline; gsub(/version = |"/, ""); print n, $0 }' "$1"
+            done | sort
+          }
+          versions Cargo.lock > app.txt
+          versions tools/panel-sandbox-test/Cargo.lock > test.txt
+          if ! diff app.txt test.txt; then
+            echo "::error::tools/panel-sandbox-test pins different webview crates from Coilbox (left is Coilbox). Move its tauri pins and Cargo.lock to match, see its README."
+            exit 1
+          fi
+      - name: Whether the test needs to run
+        id: changed
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" != pull_request ] || git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(tools/panel-sandbox-test/|\.github/workflows/panel-sandbox-test\.yml$)'; then
+            echo "test=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "test=false" >> "$GITHUB_OUTPUT"
+          fi
+
   run:
+    needs: versions
+    if: needs.versions.outputs.test == 'true'
     strategy:
       fail-fast: false
       matrix:

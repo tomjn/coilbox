@@ -2,13 +2,13 @@
 
 A small Tauri app that checks the skins design's plan for panels on the platform it runs on. The plan is in `docs/superpowers/specs/2026-12-08-skins-design.md`, section "Panels". Issue #5790 asked for it.
 
-It opens one small window per case, runs every case, writes `results.json` beside this file and exits. It pins `tauri` and `tauri-build` to the versions in Coilbox's `Cargo.lock`, and its own `Cargo.lock` started as a copy of Coilbox's, so `wry` and the webview crates match too. When Coilbox moves to a new Tauri or wry, move these pins with it and run the workflow again.
+It opens one small window per case, runs every case, writes `results.json` beside this file and exits. It pins `tauri` and `tauri-build` to the versions in Coilbox's `Cargo.lock`, and its own `Cargo.lock` started as a copy of Coilbox's, so `wry` and the webview crates match too. When Coilbox moves to a new Tauri or wry, move these pins with it. The workflow fails a pull request whose `Cargo.lock` has different `tauri` or `wry` versions from this folder's, and runs the test on any pull request that changes this folder.
 
 It is its own cargo workspace and biome ignores the folder, so Coilbox's checks never build or lint it.
 
 ## Running it
 
-On GitHub, run the "panel sandbox test" workflow from the Actions tab. It runs on macOS, Windows and Linux and uploads each platform's `results.json` and `stderr.log`.
+The "panel sandbox test" workflow runs it on macOS, Windows and Linux and uploads each platform's `results.json` and `stderr.log`. It runs every Monday, because the runners' webviews update without any change here, on pull requests that change this folder, and from the Actions tab.
 
 Locally:
 
@@ -26,9 +26,11 @@ The `c7-` cases test sound. `c7-panel` (`c7-served-panel` on Windows) must play 
 
 ## Reading the results
 
-`verdict` says for each claim whether it holds or fails, and `failures` says why. A claim that fails is a result, and the app still exits 0.
+`verdict` says for each claim whether it holds or fails, and `failures` says why.
 
-Every test has a control, a weaker frame that must show the thing the test looks for, such as the same frame without the CSP. A control that does not fire goes in `broken_controls` and the app exits 2, because then the run could not have seen a failure either.
+Every test has a control, a weaker frame that must show the thing the test looks for, such as the same frame without the CSP. A control that does not fire goes in `broken_controls`, and that claim's verdict says it holds only where its controls fired, because elsewhere the run could not have seen a failure either.
+
+Some claims fail on some platforms by design, and some controls cannot fire there. `expected/<os>.json` holds the verdicts each platform gave when the plan was last checked. The app exits 0 when every verdict matches that file and 1 when any differs, and `differences_from_expected` lists the claims that changed. When a verdict changes, read why in `failures` and `broken_controls`, decide whether the plan still holds, then update the file to match.
 
 Results come from the trusted side only:
 
