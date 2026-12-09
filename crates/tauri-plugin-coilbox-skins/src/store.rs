@@ -26,6 +26,9 @@
 //! }
 //! ```
 //!
+//! A skin from GitHub has `"source": { "type": "github", "repo":
+//! "owner/name", "tag": "v1" }`.
+//!
 //! A zip comes from a stranger. It is unpacked into staging and only renamed
 //! into place once the frontend has read it, so a refused skin leaves nothing
 //! installed.
@@ -36,11 +39,13 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::io::{ErrorKind, Read};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const MANIFEST_FILE: &str = "skin.json";
 const INDEX_FILE: &str = "index.json";
 const STAGING_DIR: &str = "staging";
+/// Under the cache folder.
+const DOWNLOAD_DIR: &str = "skin-download";
 const INDEX_VERSION: u32 = 1;
 
 /// File types a skin can use. Anything else in a zip is skipped. The media types
@@ -99,10 +104,13 @@ pub struct Agreement {
 }
 
 /// Where an installed skin came from.
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum Source {
+    #[default]
     File,
+    /// The `skin.zip` of the release `tag` of the repo `owner/name`.
+    Github { repo: String, tag: String },
 }
 
 /// One installed skin.
@@ -244,6 +252,27 @@ pub fn stage(zip_path: &Path, root: &Path, limits: Limits) -> Result<Staged, Str
     staged
 }
 
+/// An empty folder for a zip about to be downloaded, under `cache`. Anything an
+/// earlier download left there is cleared.
+pub fn empty_downloads(cache: &Path) -> Result<PathBuf, String> {
+    let dir = cache.join(DOWNLOAD_DIR);
+    let failed = |e| format!("Could not prepare the download folder: {e}");
+    match std::fs::remove_dir_all(&dir) {
+        Err(e) if e.kind() != ErrorKind::NotFound => return Err(failed(e)),
+        _ => {}
+    }
+    std::fs::create_dir_all(&dir).map_err(failed)?;
+    Ok(dir)
+}
+
+/// Delete `zip` if it was downloaded into the folder [`empty_downloads`] made. A
+/// zip the player picked is theirs and stays.
+pub fn delete_download(cache: &Path, zip: &Path) {
+    if zip.parent() == Some(&cache.join(DOWNLOAD_DIR)) {
+        let _ = std::fs::remove_file(zip);
+    }
+}
+
 /// Remove a staged skin. A token that is not staged is fine.
 pub fn discard(root: &Path, token: &str) -> Result<(), String> {
     if !valid_id(token) {
@@ -260,7 +289,7 @@ pub fn discard(root: &Path, token: &str) -> Result<(), String> {
 
 /// Move a staged skin to `root/<uuid>` and add it to the index. On an error the
 /// staged copy stays where it was, so the commit can be tried again.
-pub fn commit(root: &Path, token: &str, agreed: Contents) -> Result<Entry, String> {
+pub fn commit(root: &Path, token: &str, agreed: Contents, source: Source) -> Result<Entry, String> {
     if !valid_id(token) {
         return Err(format!("invalid install token: {token}"));
     }
@@ -282,7 +311,7 @@ pub fn commit(root: &Path, token: &str, agreed: Contents) -> Result<Entry, Strin
     let entry = Entry {
         id: uuid::Uuid::new_v4().to_string(),
         name,
-        source: Source::File,
+        source,
         sha256,
         agreed: Agreement {
             contents: agreed,
@@ -379,7 +408,6 @@ pub fn remove(root: &Path, id: &str) -> Result<(), String> {
 mod tests {
     use super::*;
     use std::io::{Cursor, Write};
-    use std::path::PathBuf;
     use zip::write::SimpleFileOptions;
 
     const MANIFEST: &str = r#"{"version":1,"name":"Core Prime: red / black","css":"skin.css"}"#;
@@ -452,7 +480,7 @@ mod tests {
 
     fn install(d: &Dirs) -> Entry {
         let staged = stage(&good_zip(d), &d.root, SMALL).unwrap();
-        commit(&d.root, &staged.token, AGREED).unwrap()
+        commit(&d.root, &staged.token, AGREED, Source::File).unwrap()
     }
 
     #[test]
@@ -620,6 +648,43 @@ mod tests {
     }
 
     #[test]
+    fn commit_records_the_repo_and_tag_of_a_github_skin() {
+        let d = dirs();
+        let staged = stage(&good_zip(&d), &d.root, SMALL).unwrap();
+        let source = Source::Github {
+            repo: "owner/name".into(),
+            tag: "v1.2".into(),
+        };
+        let entry = commit(&d.root, &staged.token, AGREED, source.clone()).unwrap();
+        assert_eq!(entry.source, source);
+        assert_eq!(list(&d.root).unwrap(), [entry]);
+        let written: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(d.root.join("index.json")).unwrap())
+                .unwrap();
+        assert_eq!(
+            written["skins"][0]["source"],
+            serde_json::json!({ "type": "github", "repo": "owner/name", "tag": "v1.2" })
+        );
+    }
+
+    #[test]
+    fn only_a_downloaded_zip_is_deleted() {
+        let d = dirs();
+        let cache = d.zips.join("cache");
+        let downloads = empty_downloads(&cache).unwrap();
+        std::fs::write(downloads.join("left.zip"), b"x").unwrap();
+        let downloads = empty_downloads(&cache).unwrap();
+        assert!(files_under(&downloads).is_empty());
+
+        let picked = good_zip(&d);
+        delete_download(&cache, &picked);
+        assert!(picked.is_file());
+        let downloaded = zip_of(&downloads, &[("skin.json", MANIFEST.as_bytes())]);
+        delete_download(&cache, &downloaded);
+        assert!(!downloaded.exists());
+    }
+
+    #[test]
     fn hashes_the_zip_with_sha256() {
         let d = dirs();
         let file = d.zips.join("abc");
@@ -635,10 +700,10 @@ mod tests {
         let d = dirs();
         let zip = zip_of(&d.zips, &[("skin.json", br#"{"version":1,"name":" "}"#)]);
         let staged = stage(&zip, &d.root, SMALL).unwrap();
-        let err = commit(&d.root, &staged.token, AGREED).unwrap_err();
+        let err = commit(&d.root, &staged.token, AGREED, Source::File).unwrap_err();
         assert!(err.contains("no name"), "{err}");
-        assert!(commit(&d.root, "abc", AGREED).is_err());
-        assert!(commit(&d.root, "../..", AGREED).is_err());
+        assert!(commit(&d.root, "abc", AGREED, Source::File).is_err());
+        assert!(commit(&d.root, "../..", AGREED, Source::File).is_err());
         assert!(list(&d.root).unwrap().is_empty());
     }
 
@@ -649,7 +714,7 @@ mod tests {
         std::fs::write(d.root.join("index.json"), "not json").unwrap();
 
         assert!(list(&d.root).is_err());
-        assert!(commit(&d.root, &staged.token, AGREED).is_err());
+        assert!(commit(&d.root, &staged.token, AGREED, Source::File).is_err());
         assert_eq!(
             std::fs::read_to_string(d.root.join("index.json")).unwrap(),
             "not json"
@@ -685,7 +750,9 @@ mod tests {
         );
         let staged = stage(&zip, &d.root, SMALL).unwrap();
         assert!(pages(&d.root, &staged.token).is_err());
-        let id = commit(&d.root, &staged.token, AGREED).unwrap().id;
+        let id = commit(&d.root, &staged.token, AGREED, Source::File)
+            .unwrap()
+            .id;
 
         let page = |path: &str, content: &str| Page {
             path: path.into(),
@@ -705,7 +772,9 @@ mod tests {
         let d = dirs();
         let staged = stage(&good_zip(&d), &d.root, SMALL).unwrap();
         assert!(read(&d.root, &staged.token).is_err());
-        let id = commit(&d.root, &staged.token, AGREED).unwrap().id;
+        let id = commit(&d.root, &staged.token, AGREED, Source::File)
+            .unwrap()
+            .id;
 
         let skin = read(&d.root, &id).unwrap();
         assert_eq!(skin.json, MANIFEST);
@@ -724,7 +793,9 @@ mod tests {
             &[("skin.json", MANIFEST.as_bytes()), ("skin.css", b"a {}")],
         );
         let staged = stage(&zip, &d.root, SMALL).unwrap();
-        let id = commit(&d.root, &staged.token, AGREED).unwrap().id;
+        let id = commit(&d.root, &staged.token, AGREED, Source::File)
+            .unwrap()
+            .id;
         assert_eq!(pages(&d.root, &id).unwrap(), []);
     }
 

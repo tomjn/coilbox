@@ -1653,6 +1653,10 @@ msgstr "{added, plural, other {已添加 # 个单位}}"
 msgid "{addedCount, plural, one {added # blueprint} other {added # blueprints}}"
 msgstr "{addedCount, plural, other {添加了 # 个蓝图}}"
 
+#: src/skins/SkinsSettings.tsx
+msgid "{address}, release {tag}"
+msgstr ""
+
 #: src/play/presetParts.ts
 #, fuzzy
 msgid "{advantagePercent}% advantage"
@@ -6323,6 +6327,10 @@ msgstr ""
 #, fuzzy
 msgid "{repo} has no release matching \"{gameName}\" in its latest {releaseCount} release(s) (newest: {newest})"
 msgstr "{repo} 最新的 {releaseCount} 个发行版中没有与 \"{gameName}\" 匹配的发行版（最新：{newest}）"
+
+#: src/i18n/uiError.ts
+msgid "{repo} has no release on GitHub, or there is no public repo of that name."
+msgstr ""
 
 #: src/multiplayer/battle/startBlockers.ts
 #, fuzzy
@@ -11108,10 +11116,18 @@ msgstr ""
 msgid "Add from another project"
 msgstr "从其他项目添加"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Add from GitHub"
+msgstr ""
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Add it anyway"
 msgstr "仍然添加"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Add it from its GitHub repo again to get it back."
+msgstr ""
 
 #: src/skins/SkinsSettings.tsx
 msgid "Add its zip file again to get it back."
@@ -11328,6 +11344,10 @@ msgstr ""
 #, fuzzy
 msgid "Added to the team's storage cap while the unit is alive."
 msgstr "单位存活期间加到队伍的存储上限上。"
+
+#: src/skins/SkinsSettings.tsx
+msgid "Adding"
+msgstr ""
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -17845,7 +17865,7 @@ msgid "Coilbox will not install this skin"
 msgstr ""
 
 #: src/skins/SkinsSettings.tsx
-msgid "Coilbox will reload without it. Add its zip file again to get it back."
+msgid "Coilbox will reload without it."
 msgstr ""
 
 #: src/multiplayer/battles/SaveSearchPopover.tsx
@@ -26003,6 +26023,18 @@ msgstr "获取用户 ID"
 msgid "Getting started"
 msgstr "初来乍到"
 
+#: src/skins/SkinInstallDrawer.tsx
+msgid "GitHub gave no checksum for this file, so the download was not checked."
+msgstr ""
+
+#: src/skins/SkinsSettings.tsx
+msgid "GitHub repo"
+msgstr ""
+
+#: src/skins/SkinsSettings.tsx
+msgid "GitHub repo, as owner/name"
+msgstr ""
+
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
 msgid "Give {title} a position between 1 and {count}."
@@ -26013,6 +26045,10 @@ msgstr "请为 {title} 指定 1 到 {count} 之间的位置。"
 #, fuzzy
 msgid "Give {unitName} its own copy"
 msgstr "为 {unitName} 创建专属副本"
+
+#: src/skins/github.ts
+msgid "Give a GitHub repo as owner/name, or as its address on github.com."
+msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
@@ -47702,6 +47738,10 @@ msgstr ""
 msgid "skin.json must hold a JSON object."
 msgstr ""
 
+#: src/skins/github.ts
+msgid "skin.zip is {size}, which is larger than a skin may be ({limit})."
+msgstr ""
+
 #: src/skins/index.ts
 msgid "Skins"
 msgstr ""
@@ -52095,6 +52135,10 @@ msgstr ""
 
 #: src/content/replayAnalysis.ts
 msgid "The last was unit {id}, at {time}."
+msgstr ""
+
+#: src/skins/github.ts
+msgid "The latest release of {repo} has no file named skin.zip, so there is no skin to add."
 msgstr ""
 
 #: src/workshop/pages/components/PlayLocallyButton.tsx

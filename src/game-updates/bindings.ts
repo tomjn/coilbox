@@ -5,6 +5,8 @@ export interface ReleaseAsset {
   name: string;
   url: string;
   size: number;
+  /** The checksum GitHub gives, as `sha256:<hex>`. Absent on older assets. */
+  digest?: string;
 }
 
 /** The latest GitHub release for a game's distribution repo. */

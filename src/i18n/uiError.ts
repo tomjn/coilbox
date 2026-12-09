@@ -128,6 +128,11 @@ const MESSAGES: Record<string, (params: Params) => MessageDescriptor> = {
     return msg`the login did not finish within ${seconds}s`;
   },
 
+  "downloads.github.no_release": (params) => {
+    const repo = params.repo ?? "";
+    return msg`${repo} has no release on GitHub, or there is no public repo of that name.`;
+  },
+
   "downloads.fetch.https_only": () => msg`Import URLs must be https.`,
   "downloads.fetch.timeout": () => msg`The host took too long to respond.`,
   "downloads.fetch.unreachable": () => msg`Could not reach the host.`,

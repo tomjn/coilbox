@@ -19,12 +19,17 @@ export interface StagedSkin {
   skipped: number;
 }
 
+/** Where an installed skin came from. */
+export type SkinSource =
+  | { type: "file" }
+  | { type: "github"; repo: string; tag: string };
+
 /** One installed skin, as `index.json` records it. */
 export interface SkinEntry {
   /** A UUID, and the name of the skin's folder. */
   id: string;
   name: string;
-  source: { type: "file" };
+  source: SkinSource;
   sha256: string;
   agreed: SkinContents & { atMs: number };
   autoUpdate: boolean;
@@ -42,9 +47,21 @@ export const skinStage = defineCommand<{ path: string }, StagedSkin>(
   "skin_stage",
 );
 
-/** Install a staged skin, recording `agreed` as what the player agreed to. */
+/**
+ * An empty folder to download a zip into, and the largest size a skin may be.
+ * `skinStage` deletes a zip it reads from there.
+ */
+export const skinDownloadPrepare = defineCommand<
+  Record<string, never>,
+  { dir: string; maxBytes: number }
+>("coilbox-skins", "skin_download_prepare");
+
+/**
+ * Install a staged skin, recording `agreed` as what the player agreed to and
+ * `source` as where it came from. No `source` means a zip file.
+ */
 export const skinCommit = defineCommand<
-  { token: string; agreed: SkinContents },
+  { token: string; agreed: SkinContents; source?: SkinSource },
   SkinEntry
 >("coilbox-skins", "skin_commit");
 

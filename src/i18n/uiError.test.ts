@@ -197,6 +197,13 @@ const CASES: {
     translated: ["erreur (fixture) ", ["status"]],
   },
   {
+    code: "downloads.github.no_release",
+    params: { repo: "a/b" },
+    english:
+      "a/b has no release on GitHub, or there is no public repo of that name.",
+    translated: [["repo"], " sans version (fixture)"],
+  },
+  {
     code: "downloads.fetch.too_large",
     params: {},
     english: "That import is too large to be a coilbox import.",

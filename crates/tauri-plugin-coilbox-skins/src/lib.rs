@@ -1,8 +1,9 @@
 //! Skin storage plugin (Rust half). A skin is a package that changes how
 //! Coilbox looks. This crate installs one from a zip file, lists the installed
-//! ones, reads their pages and removes them. It does not judge what is in a skin: the frontend
-//! does that between `skin_stage` and `skin_commit` (see
-//! `src/skins/readSkin.ts`).
+//! ones, reads their pages and removes them. It fetches nothing: the frontend
+//! downloads a zip from GitHub into `<cache_dir>/skin-download/` and hands it
+//! over. It does not judge what is in a skin: the frontend does that between
+//! `skin_stage` and `skin_commit` (see `src/skins/readSkin.ts`).
 //!
 //! The layout under `<data_dir>/skins/` and the shape of `index.json` are in
 //! `store.rs`. The `coilbox://` asset protocol serves an installed skin's files
@@ -36,6 +37,27 @@ fn skins_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
     Ok(coilbox_portable::data_dir(app)?.join("skins"))
 }
 
+fn cache_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
+    coilbox_portable::cache_dir(app)
+}
+
+/// `skin_download_prepare`: an empty folder to download a zip into, and the
+/// largest size a skin may be, as `{ dir, maxBytes }`.
+#[tauri::command]
+async fn skin_download_prepare<R: Runtime>(app: AppHandle<R>) -> CliResult {
+    let dir = cache_dir(&app).and_then(|cache| {
+        let _lock = lock();
+        store::empty_downloads(&cache)
+    });
+    match dir {
+        Ok(dir) => CliResult::ok(json!({
+            "dir": dir,
+            "maxBytes": coilbox_unzip::MAX_UNPACKED_BYTES,
+        })),
+        Err(e) => CliResult::err(e),
+    }
+}
+
 /// `skin_list`: the installed skins, as `{ items }`.
 #[tauri::command]
 async fn skin_list<R: Runtime>(app: AppHandle<R>) -> CliResult {
@@ -48,13 +70,17 @@ async fn skin_list<R: Runtime>(app: AppHandle<R>) -> CliResult {
 /// `skin_stage`: unpack the zip at `path` into staging. The answer is
 /// `{ token, json, files, texts, skipped }`, and `json`, `files` and `texts`
 /// are what the frontend's `readSkin` takes. Nothing is installed until
-/// `skin_commit`.
+/// `skin_commit`. A zip downloaded into `skin_download_prepare`'s folder is
+/// deleted afterwards.
 #[tauri::command]
 async fn skin_stage<R: Runtime>(app: AppHandle<R>, path: String) -> CliResult {
     let staged = skins_dir(&app).and_then(|dir| {
         let _lock = lock();
         store::stage(Path::new(&path), &dir, coilbox_unzip::Limits::DEFAULT)
     });
+    if let Ok(cache) = cache_dir(&app) {
+        store::delete_download(&cache, Path::new(&path));
+    }
     match staged {
         Ok(staged) => CliResult::ok(json!(staged)),
         Err(e) => CliResult::err(e),
@@ -62,16 +88,18 @@ async fn skin_stage<R: Runtime>(app: AppHandle<R>, path: String) -> CliResult {
 }
 
 /// `skin_commit`: install a staged skin, recording `agreed` as what the player
-/// agreed to. The answer is the new `index.json` entry.
+/// agreed to and `source` as where it came from, a zip file when absent. The
+/// answer is the new `index.json` entry.
 #[tauri::command]
 async fn skin_commit<R: Runtime>(
     app: AppHandle<R>,
     token: String,
     agreed: store::Contents,
+    source: Option<store::Source>,
 ) -> CliResult {
     let entry = skins_dir(&app).and_then(|dir| {
         let _lock = lock();
-        store::commit(&dir, &token, agreed)
+        store::commit(&dir, &token, agreed, source.unwrap_or_default())
     });
     match entry {
         Ok(entry) => CliResult::ok(json!(entry)),
@@ -161,6 +189,7 @@ async fn skin_trial_get() -> CliResult {
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("coilbox-skins")
         .invoke_handler(tauri::generate_handler![
+            skin_download_prepare,
             skin_list,
             skin_stage,
             skin_commit,
