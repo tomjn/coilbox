@@ -929,6 +929,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-media-loopback"
+version = "0.0.0"
+dependencies = [
+ "getrandom 0.4.3",
+]
+
+[[package]]
 name = "coilbox-oauth"
 version = "0.0.0"
 dependencies = [

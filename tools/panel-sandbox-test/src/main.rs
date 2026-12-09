@@ -15,7 +15,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, UdpSocket};
 use std::path::PathBuf;
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
@@ -516,6 +516,11 @@ fn case_list() -> Vec<Case> {
     let mut c = case("c7-host-page", 7, "info", "host-audio");
     c.show = true;
     v.push(c);
+    // Coilbox's fix for Linux (issue #5814): the same sound from the app's own page, through
+    // coilbox-media-loopback's http://127.0.0.1 address rather than the custom scheme.
+    let mut c = case("c7-host-page-loopback", 7, "mitigation", "host-audio");
+    c.show = true;
+    v.push(c);
     // The control loads its sound from a page in the skin's folder, the one context known to
     // reach the protocol on every platform, so it measures playing and not loading.
     let mut c = case("c7-control-scheme-page", 7, "control", "audio");
@@ -858,7 +863,10 @@ fn case_config(
         "add_meta": if case.host == "framesrc-by-script" { Some(HOST_FRAME_SRC_SCHEME) } else { None },
         "host_audio": case.probe == "host-audio",
         "host_window_open": if case.probe == "host-window-open" { Some(format!("http://127.0.0.1:{}/{}/", case.port, case.id)) } else { None },
-        "tone_url": format!("{}tone.wav?case={}&m=audio", skin_url(), case.id),
+        "tone_url": match (case.id.as_str(), MEDIA_BASE.get()) {
+            ("c7-host-page-loopback", Some(base)) => format!("{base}/skin/a/tone.wav"),
+            _ => format!("{}tone.wav?case={}&m=audio", skin_url(), case.id),
+        },
         "frame_html": frame_html(case, &key),
         "frame_url": if case.src == "scheme" { Some(format!("{}panel.html?case={}&m=panel", skin_url(), case.id)) } else { None },
     }))
@@ -897,7 +905,24 @@ fn host_done(webview: tauri::Webview, state: tauri::State<'_, Arc<Shared>>) {
 
 // ---------------------------------------------------------------- app
 
+/// The loopback media server's base address, as Coilbox starts it on Linux.
+static MEDIA_BASE: OnceLock<String> = OnceLock::new();
+
+fn start_media_server() {
+    let tone = std::env::temp_dir().join(format!("panel-sandbox-tone-{}.wav", std::process::id()));
+    std::fs::write(&tone, wav_tone()).expect("write tone");
+    let server = coilbox_media_loopback::start(move |path| {
+        (path == "/skin/a/tone.wav").then(|| coilbox_media_loopback::MediaFile {
+            path: tone.clone(),
+            mime: "audio/wav",
+        })
+    })
+    .expect("start media server");
+    MEDIA_BASE.set(server.base().to_string()).expect("set once");
+}
+
 fn run_app() {
+    start_media_server();
     let ev = Arc::new(Mutex::new(Evidence::default()));
     let mut cases = case_list();
     for c in cases.iter_mut() {
@@ -1395,6 +1420,7 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         "c7-panel",
         "c7-panel-allow-autoplay",
         "c7-host-page",
+        "c7-host-page-loopback",
         "c7-control-scheme-page",
     ] {
         let s = get(id).expect("case");

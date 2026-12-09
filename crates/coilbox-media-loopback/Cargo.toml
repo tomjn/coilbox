@@ -1,0 +1,10 @@
+[package]
+name = "coilbox-media-loopback"
+version = "0.0.0"
+description = "Streams local audio and video to the webview over a loopback HTTP address, for Linux, where WebKitGTK cannot play media from a custom URI scheme (issue #5814)."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+# The address carries a secret so no other program on the machine can read files through it.
+getrandom = "0.4"
