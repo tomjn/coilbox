@@ -52,6 +52,18 @@ export interface HomeHealth {
   issues: string[];
 }
 
+/** The skins a distribution bundles, and what its `skin` field names. */
+export interface BundledSkinsHealth {
+  /** How many folders are under `.coilbox/skins/`. */
+  count: number;
+  /** Each one that fails its checks, and why. */
+  failures: { id: string; error: string }[];
+  /** The profile's `skin` as written, which is `undefined` for most. */
+  named: unknown;
+  /** The ids of the folders, usable or not. */
+  ids: string[];
+}
+
 /** A writability probe result for one folder (from `dlPathWritable`). */
 export interface WritableResult {
   writable: boolean;
@@ -130,6 +142,8 @@ export interface HealthInputs {
    * #3668), or null when there is none or it could not be read.
    */
   bundle: BundleReport | null;
+  /** The skins under `.coilbox/skins/` and the `skin` field. */
+  bundledSkins: BundledSkinsHealth;
   /**
    * The game and map the `start` key leads to that a unitsync scan did not
    * find, by name. Empty when both are there. Null when nothing has been
@@ -579,6 +593,55 @@ export function checkBundleStart(
 }
 
 /**
+ * The rows for the skins under `.coilbox/skins/`: one for the folders, saying
+ * why any of them fails its checks, and one for a `skin` field that names none of
+ * them. No rows for a profile with neither.
+ */
+export function checkBundledSkins(skins: BundledSkinsHealth): HealthCheck[] {
+  const { count, failures, named, ids } = skins;
+  const checks: HealthCheck[] = [];
+  const failureCount = failures.length;
+  if (failureCount > 0) {
+    checks.push({
+      id: "bundledSkins",
+      status: "warn",
+      label: plural(failureCount, {
+        one: "# bundled skin fails its checks",
+        other: "# bundled skins fail their checks",
+      }),
+      hint: t`Coilbox will not apply it. Fix the folder under .coilbox/skins/.`,
+      detail: failures.map((f) => `${f.id}: ${f.error}`).join("\n"),
+    });
+  } else if (count > 0) {
+    checks.push({
+      id: "bundledSkins",
+      status: "ok",
+      label: plural(count, {
+        one: "# bundled skin passes its checks",
+        other: "# bundled skins pass their checks",
+      }),
+    });
+  }
+  if (named === undefined) return checks;
+  const name = typeof named === "string" ? named : JSON.stringify(named);
+  if (typeof named !== "string" || !ids.includes(named)) {
+    checks.push({
+      id: "skin",
+      status: "warn",
+      label: t`\`skin\` names no bundled skin`,
+      hint: t`There is no folder called ${name} under .coilbox/skins/, so players start with the profile's own look.`,
+    });
+  } else if (!failures.some((f) => f.id === named)) {
+    checks.push({
+      id: "skin",
+      status: "ok",
+      label: t`Default skin: ${name}`,
+    });
+  }
+  return checks;
+}
+
+/**
  * The row for one kind of bundled content that can fail to load. Campaigns and
  * scenarios read the same way and fail the same way, so they say the same thing
  * about it: what did not load, where the file is, and the reader's own reason.
@@ -915,6 +978,7 @@ export function deriveHealthChecks(i: HealthInputs): HealthCheck[] {
   ]) {
     if (c) checks.push(c);
   }
+  checks.push(...checkBundledSkins(i.bundledSkins));
 
   return checks;
 }

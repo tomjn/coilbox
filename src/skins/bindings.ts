@@ -37,10 +37,18 @@ export interface SkinEntry {
   autoUpdate: boolean;
 }
 
-/** The installed skins. */
+/** A folder a distribution put under `.coilbox/skins/`. */
+export interface BundledFolder {
+  /** The folder's name, which is the skin's id. */
+  id: string;
+  /** Why the folder cannot be a skin, when its name rules it out. */
+  problem: string | null;
+}
+
+/** The installed skins, and the folders a distribution bundles. */
 export const skinList = defineCommand<
   Record<string, never>,
-  { items: SkinEntry[] }
+  { items: SkinEntry[]; bundled: BundledFolder[] }
 >("coilbox-skins", "skin_list");
 
 /** Unpack the zip at `path` into staging. Replaces anything already waiting. */
@@ -88,7 +96,7 @@ export const skinRemove = defineCommand<{ id: string }, Record<string, never>>(
   "skin_remove",
 );
 
-/** The files of an installed skin, as `readSkin` takes them. */
+/** The files of an installed or bundled skin, as `readSkin` takes them. */
 export const skinRead = defineCommand<
   { id: string },
   { json: string; files: string[]; texts: Record<string, string> }

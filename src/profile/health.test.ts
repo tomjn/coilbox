@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { Campaign } from "../campaign/model";
 import type { BundleReport } from "../content/bindings";
 import type { Scenario } from "../scenario/model";
-import { deriveHealthChecks, type HealthInputs } from "./health";
+import {
+  type BundledSkinsHealth,
+  checkBundledSkins,
+  deriveHealthChecks,
+  type HealthInputs,
+} from "./health";
 
 function base(): HealthInputs {
   return {
@@ -30,6 +35,7 @@ function base(): HealthInputs {
     start: { status: "none" },
     onlyOwnMaps: { status: "none" },
     bundle: null,
+    bundledSkins: { count: 0, failures: [], named: undefined, ids: [] },
     startMissing: null,
     languagePacks: { loaded: [], failures: [], defaultKnown: false },
   };
@@ -703,5 +709,46 @@ describe("checkLanguagePacks", () => {
       "languagePacks",
     );
     expect(known.status).toBe("ok");
+  });
+});
+
+describe("bundled skins", () => {
+  const rows = (over: Partial<BundledSkinsHealth>) =>
+    checkBundledSkins({
+      count: 0,
+      failures: [],
+      named: undefined,
+      ids: [],
+      ...over,
+    });
+
+  it("has no rows for a profile with no skins and no default", () => {
+    expect(rows({})).toEqual([]);
+  });
+
+  it("says why a bundled skin fails its checks", () => {
+    const [row] = rows({
+      count: 1,
+      ids: ["broken"],
+      named: "broken",
+      failures: [{ id: "broken", error: "skin.json: skin.json has no name." }],
+    });
+    expect(row).toMatchObject({ id: "bundledSkins", status: "warn" });
+    expect(row.detail).toBe("broken: skin.json: skin.json has no name.");
+  });
+
+  it("warns about a default that names no bundled skin", () => {
+    const checks = rows({ count: 1, ids: ["ironhold"], named: "irnhold" });
+    expect(checks.map((c) => [c.id, c.status])).toEqual([
+      ["bundledSkins", "ok"],
+      ["skin", "warn"],
+    ]);
+    expect(checks[1].hint).toContain("irnhold");
+    expect(rows({ named: 5 })[0]).toMatchObject({ status: "warn" });
+  });
+
+  it("names a default that is there", () => {
+    const checks = rows({ count: 1, ids: ["ironhold"], named: "ironhold" });
+    expect(checks[1]).toMatchObject({ id: "skin", status: "ok" });
   });
 });

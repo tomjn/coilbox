@@ -26,7 +26,9 @@
 //!     so the webview can read the map before it is installed)
 //!   - `coilbox://localhost/skin/<id>/<path>` → `<data_dir>/skins/<id>/<path>`
 //!     (an installed skin's files, or for a skin added from a folder, that
-//!     folder's files of the types a skin may use, with no link leading out)
+//!     folder's files of the types a skin may use, with no link leading out. A
+//!     skin a distribution bundles is served the same way from
+//!     `.coilbox/skins/<id>/`)
 //!   - `coilbox://localhost/skinstaging/<token>/<path>` →
 //!     `<data_dir>/skins/staging/<token>/<path>` (a skin the player has not yet
 //!     agreed to install)
@@ -505,10 +507,17 @@ pub fn handle<R: Runtime>(
         return not_found();
     };
     if segments[0] == "skin" {
-        // A skin added from a folder is served from that folder.
+        // A skin added from a folder, or bundled by a distribution, is served
+        // from its own folder.
         let skins = coilbox_portable::data_dir(app).map(|d| d.join("skins"));
         if let Ok(skins) = skins {
-            match tauri_plugin_coilbox_skins::folder_file(&skins, &segments[1], &segments[2..]) {
+            let bundled = tauri_plugin_coilbox_skins::bundled_dir();
+            match tauri_plugin_coilbox_skins::folder_file(
+                &skins,
+                bundled.as_deref(),
+                &segments[1],
+                &segments[2..],
+            ) {
                 FolderFile::NotAFolderSkin => {}
                 FolderFile::Refused => return not_found(),
                 FolderFile::Found(path) => full = path,

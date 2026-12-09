@@ -2305,6 +2305,10 @@ msgstr "{count, plural, one {# blokkering ville nådd den som spiller dette, ød
 msgid "{count, plural, one {# building} other {# buildings}}"
 msgstr "{count, plural, one {# bygning} other {# bygninger}}"
 
+#: src/profile/health.ts
+msgid "{count, plural, one {# bundled skin passes its checks} other {# bundled skins pass their checks}}"
+msgstr ""
+
 #: src/content/pages/components/states.tsx
 #, fuzzy
 msgid "{count, plural, one {# diagnostic} other {# diagnostics}}"
@@ -2901,6 +2905,10 @@ msgstr "{failedGames} utelatt: reprisen kunne ikke leses."
 #, fuzzy
 msgid "{failureCount, plural, one {# analysis failed} other {# analyses failed}}"
 msgstr "{failureCount, plural, one {# analyse mislyktes} other {# analyser mislyktes}}"
+
+#: src/profile/health.ts
+msgid "{failureCount, plural, one {# bundled skin fails its checks} other {# bundled skins fail their checks}}"
+msgstr ""
 
 #: src/profile/health.ts
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
@@ -8420,6 +8428,10 @@ msgstr "`onlyOwnMaps` er et objekt, og den må være true eller false"
 #, fuzzy
 msgid "`onlyOwnMaps` is not true or false"
 msgstr "`onlyOwnMaps` er verken true eller false"
+
+#: src/profile/health.ts
+msgid "`skin` names no bundled skin"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -17872,6 +17884,10 @@ msgstr "Coilbox-oppdateringer"
 msgid "Coilbox widgets"
 msgstr "Coilbox-widgeter"
 
+#: src/profile/health.ts
+msgid "Coilbox will not apply it. Fix the folder under .coilbox/skins/."
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Coilbox will not install this skin"
 msgstr ""
@@ -20468,6 +20484,10 @@ msgstr "Standardoppsett"
 #, fuzzy
 msgid "default options"
 msgstr "standardvalg"
+
+#: src/profile/health.ts
+msgid "Default skin: {name}"
+msgstr ""
 
 #: src/play/pages/components/GameOptionsPanel.tsx
 #, fuzzy
@@ -53922,6 +53942,10 @@ msgstr "Det finnes ingen fil bak den å oppdatere fra, fordi et pakket arkiv ikk
 #, fuzzy
 msgid "There is no file there."
 msgstr "Det finnes ingen fil der."
+
+#: src/profile/health.ts
+msgid "There is no folder called {name} under .coilbox/skins/, so players start with the profile's own look."
+msgstr ""
 
 #: src/downloads/downloadGame.ts
 msgid "There is no game name to download."

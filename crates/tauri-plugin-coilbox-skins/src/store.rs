@@ -1,4 +1,6 @@
-//! The skins folder: staging a zip, installing it and removing it.
+//! The skins folder: staging a zip, installing it and removing it. Also the
+//! skins a distribution bundles, as `<bundled>/<id>/skin.json` under its
+//! `.coilbox/skins/`. Those are read in place and nothing writes to them.
 //!
 //! ```text
 //! <data_dir>/skins/
@@ -380,11 +382,72 @@ fn readable_folder(root: &Path, id: &str) -> Result<(Entry, PathBuf), String> {
     Ok((entry, folder))
 }
 
+/// A folder a distribution put under `.coilbox/skins/`.
+#[derive(Serialize, Debug, PartialEq, Eq)]
+pub struct Bundled {
+    /// The folder's name, which is the skin's id.
+    pub id: String,
+    /// Why the folder cannot be a skin, when its name rules it out.
+    pub problem: Option<String>,
+}
+
+/// Why a bundled folder cannot be named `id`. Bundled and installed ids share
+/// one space, so a bundled one can be neither a UUID, which is what an installed
+/// skin gets, nor a word Coilbox uses for something else.
+fn name_problem(id: &str) -> Option<String> {
+    if !valid_id(id) {
+        return Some("The folder name may only hold letters, numbers and hyphens.".into());
+    }
+    if ["standard", "distribution", STAGING_DIR]
+        .iter()
+        .any(|taken| id.eq_ignore_ascii_case(taken))
+    {
+        return Some(format!(
+            "Coilbox uses the name {id} itself. Rename the folder."
+        ));
+    }
+    if uuid::Uuid::parse_str(id).is_ok() {
+        return Some("The folder is named like an installed skin. Give it a name.".into());
+    }
+    None
+}
+
+/// The folders under `bundled`, sorted by name, leaving out hidden ones. None
+/// when there is no such folder.
+pub fn list_bundled(bundled: Option<&Path>) -> Vec<Bundled> {
+    let Some(Ok(entries)) = bundled.map(std::fs::read_dir) else {
+        return Vec::new();
+    };
+    let mut skins: Vec<Bundled> = entries
+        .filter_map(Result::ok)
+        .filter(|entry| entry.path().is_dir())
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| !name.starts_with('.'))
+        .map(|id| Bundled {
+            problem: name_problem(&id),
+            id,
+        })
+        .collect();
+    skins.sort_by(|a, b| a.id.cmp(&b.id));
+    skins
+}
+
+/// The folder of the bundled skin `id`. The name must match as written, so a
+/// distribution that works on macOS or Windows also works on Linux.
+fn bundled_folder(bundled: Option<&Path>, id: &str) -> Option<PathBuf> {
+    list_bundled(bundled)
+        .iter()
+        .any(|skin| skin.id == id && skin.problem.is_none())
+        .then(|| bundled.map(|dir| dir.join(id)))
+        .flatten()
+}
+
 /// Where a request for `file` in the skin `id` is served from, for the
 /// `coilbox://` protocol.
 #[derive(Debug, PartialEq, Eq)]
 pub enum FolderFile {
-    /// `id` is not a folder skin, so its file is under the skins folder.
+    /// `id` is not a folder or bundled skin, so its file is under the skins
+    /// folder.
     NotAFolderSkin,
     /// A folder skin's file that a skin cannot use, or that is not there.
     Refused,
@@ -393,15 +456,16 @@ pub enum FolderFile {
 }
 
 /// Find `file`, as `/` separated segments already checked by the protocol, in
-/// the folder skin `id`. The same file types an unpacked zip may hold are
+/// the folder or bundled skin `id`. The same file types an unpacked zip may hold are
 /// served, nothing hidden, and nothing a link inside the folder points to
 /// outside it.
-pub fn folder_file(root: &Path, id: &str, file: &[String]) -> FolderFile {
-    let Ok(entry) = entry_for(root, id) else {
-        return FolderFile::NotAFolderSkin;
-    };
-    let Source::Folder { path } = &entry.source else {
-        return FolderFile::NotAFolderSkin;
+pub fn folder_file(root: &Path, bundled: Option<&Path>, id: &str, file: &[String]) -> FolderFile {
+    let path = match bundled_folder(bundled, id) {
+        Some(folder) => folder,
+        None => match entry_for(root, id).map(|entry| entry.source) {
+            Ok(Source::Folder { path }) => PathBuf::from(path),
+            _ => return FolderFile::NotAFolderSkin,
+        },
     };
     let Some(name) = file.last() else {
         return FolderFile::Refused;
@@ -409,7 +473,7 @@ pub fn folder_file(root: &Path, id: &str, file: &[String]) -> FolderFile {
     if !usable_name(name) || file.iter().any(|s| s.starts_with('.')) {
         return FolderFile::Refused;
     }
-    let Ok(folder) = Path::new(path).canonicalize() else {
+    let Ok(folder) = path.canonicalize() else {
         return FolderFile::Refused;
     };
     let wanted = file.iter().fold(folder.clone(), |p, s| p.join(s));
@@ -542,9 +606,13 @@ pub fn list(root: &Path) -> Result<Vec<Entry>, String> {
     Ok(read_index(root)?.skins)
 }
 
-/// The files of the installed skin `id`, for `readSkin` to check again at boot.
-/// A folder skin is read as it is now, so an edit since it was added is checked.
-pub fn read(root: &Path, id: &str) -> Result<SkinFiles, String> {
+/// The files of the installed or bundled skin `id`, for `readSkin` to check
+/// again at boot. A folder or bundled skin is read as it is now, so an edit
+/// since it was added is checked.
+pub fn read(root: &Path, bundled: Option<&Path>, id: &str) -> Result<SkinFiles, String> {
+    if let Some(folder) = bundled_folder(bundled, id) {
+        return Ok(read_folder(&folder)?.0);
+    }
     let (entry, folder) = readable_folder(root, id)?;
     match entry.source {
         Source::Folder { .. } => Ok(read_folder(&folder)?.0),
@@ -560,10 +628,13 @@ pub struct Page {
     pub content: String,
 }
 
-/// The Markdown files directly under the installed skin `id`'s `pages` folder,
-/// sorted by name. A skin with no such folder has none.
-pub fn pages(root: &Path, id: &str) -> Result<Vec<Page>, String> {
-    let (_, folder) = readable_folder(root, id)?;
+/// The Markdown files directly under the skin `id`'s `pages` folder, sorted by
+/// name. A skin with no such folder has none.
+pub fn pages(root: &Path, bundled: Option<&Path>, id: &str) -> Result<Vec<Page>, String> {
+    let folder = match bundled_folder(bundled, id) {
+        Some(folder) => folder,
+        None => readable_folder(root, id)?.1,
+    };
     let entries = match std::fs::read_dir(folder.join("pages")) {
         Ok(entries) => entries,
         Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
@@ -961,7 +1032,7 @@ mod tests {
             ],
         );
         let staged = stage(&zip, &d.root, SMALL).unwrap();
-        assert!(pages(&d.root, &staged.token).is_err());
+        assert!(pages(&d.root, None, &staged.token).is_err());
         let id = commit(&d.root, &staged.token, AGREED, Source::File)
             .unwrap()
             .id;
@@ -971,11 +1042,11 @@ mod tests {
             content: content.into(),
         };
         assert_eq!(
-            pages(&d.root, &id).unwrap(),
+            pages(&d.root, None, &id).unwrap(),
             [page("pages/a.md", "A"), page("pages/b.md", "B")]
         );
         for other in ["staging", "..", "", "nope"] {
-            assert!(pages(&d.root, other).is_err(), "{other}");
+            assert!(pages(&d.root, None, other).is_err(), "{other}");
         }
     }
 
@@ -983,17 +1054,17 @@ mod tests {
     fn reads_the_files_of_an_installed_skin_and_no_other_folder() {
         let d = dirs();
         let staged = stage(&good_zip(&d), &d.root, SMALL).unwrap();
-        assert!(read(&d.root, &staged.token).is_err());
+        assert!(read(&d.root, None, &staged.token).is_err());
         let id = commit(&d.root, &staged.token, AGREED, Source::File)
             .unwrap()
             .id;
 
-        let skin = read(&d.root, &id).unwrap();
+        let skin = read(&d.root, None, &id).unwrap();
         assert_eq!(skin.json, MANIFEST);
         assert_eq!(skin.files, staged.skin.files);
         assert_eq!(skin.texts, staged.skin.texts);
         for other in ["staging", "..", "", "nope"] {
-            assert!(read(&d.root, other).is_err(), "{other}");
+            assert!(read(&d.root, None, other).is_err(), "{other}");
         }
     }
 
@@ -1008,7 +1079,7 @@ mod tests {
         let id = commit(&d.root, &staged.token, AGREED, Source::File)
             .unwrap()
             .id;
-        assert_eq!(pages(&d.root, &id).unwrap(), []);
+        assert_eq!(pages(&d.root, None, &id).unwrap(), []);
     }
 
     #[test]
@@ -1119,13 +1190,13 @@ mod tests {
         std::fs::create_dir_all(folder.join("pages")).unwrap();
         std::fs::write(folder.join("pages/new.md"), "New").unwrap();
 
-        let skin = read(&d.root, &id).unwrap();
+        let skin = read(&d.root, None, &id).unwrap();
         assert_eq!(
             skin.texts["skin.css"],
             "body{background:url(https://x.test/a.png)}"
         );
         assert_eq!(
-            pages(&d.root, &id).unwrap(),
+            pages(&d.root, None, &id).unwrap(),
             [Page {
                 path: "pages/new.md".into(),
                 content: "New".into()
@@ -1140,9 +1211,9 @@ mod tests {
         let id = add_folder(&d, &folder).id;
         std::fs::remove_dir_all(&folder).unwrap();
 
-        let err = read(&d.root, &id).unwrap_err();
+        let err = read(&d.root, None, &id).unwrap_err();
         assert!(err.contains("is gone"), "{err}");
-        assert!(pages(&d.root, &id).unwrap_err().contains("is gone"));
+        assert!(pages(&d.root, None, &id).unwrap_err().contains("is gone"));
         remove(&d.root, &id).unwrap();
         assert!(list(&d.root).unwrap().is_empty());
     }
@@ -1183,19 +1254,19 @@ mod tests {
         let real = folder.canonicalize().unwrap();
 
         assert_eq!(
-            folder_file(&d.root, &id, &segs("art/logo.png")),
+            folder_file(&d.root, None, &id, &segs("art/logo.png")),
             FolderFile::Found(real.join("art/logo.png"))
         );
         for refused in ["build.sh", ".DS_Store", ".git/config", "nope.png", "art"] {
             assert_eq!(
-                folder_file(&d.root, &id, &segs(refused)),
+                folder_file(&d.root, None, &id, &segs(refused)),
                 FolderFile::Refused,
                 "{refused}"
             );
         }
         for other in [installed.as_str(), "staging", "nope"] {
             assert_eq!(
-                folder_file(&d.root, other, &segs("skin.css")),
+                folder_file(&d.root, None, other, &segs("skin.css")),
                 FolderFile::NotAFolderSkin,
                 "{other}"
             );
@@ -1225,13 +1296,13 @@ mod tests {
             .id;
         for refused in ["out.png", "up/secret.png", "script.png"] {
             assert_eq!(
-                folder_file(&d.root, &id, &segs(refused)),
+                folder_file(&d.root, None, &id, &segs(refused)),
                 FolderFile::Refused,
                 "{refused}"
             );
         }
         assert_eq!(
-            folder_file(&d.root, &id, &segs("same.png")),
+            folder_file(&d.root, None, &id, &segs("same.png")),
             FolderFile::Found(folder.canonicalize().unwrap().join("art/logo.png"))
         );
     }
@@ -1243,6 +1314,89 @@ mod tests {
             assert_ne!(
                 mime, "application/octet-stream",
                 "{ext} is served as {mime}"
+            );
+        }
+    }
+
+    /// A distribution's `.coilbox/skins`, with one good skin and the folders
+    /// whose names rule them out.
+    fn bundle(d: &Dirs) -> PathBuf {
+        let dir = d.root.with_file_name("bundled");
+        for name in [
+            "ironhold",
+            "Standard",
+            "has space",
+            "11111111-2222-3333-4444-555555555555",
+            ".hidden",
+        ] {
+            std::fs::create_dir_all(dir.join(name).join("pages")).unwrap();
+            std::fs::write(dir.join(name).join("skin.json"), MANIFEST).unwrap();
+        }
+        std::fs::write(dir.join("ironhold").join("skin.css"), "body{}").unwrap();
+        std::fs::write(dir.join("ironhold").join("pages").join("lore.md"), "# Lore").unwrap();
+        std::fs::write(dir.join("readme.md"), "not a skin").unwrap();
+        dir
+    }
+
+    #[test]
+    fn lists_bundled_folders_and_says_why_a_name_cannot_be_used() {
+        let d = dirs();
+        let skins = list_bundled(Some(&bundle(&d)));
+        let named: Vec<_> = skins
+            .iter()
+            .map(|s| (s.id.as_str(), s.problem.is_some()))
+            .collect();
+        assert_eq!(
+            named,
+            [
+                ("11111111-2222-3333-4444-555555555555", true),
+                ("Standard", true),
+                ("has space", true),
+                ("ironhold", false),
+            ]
+        );
+        assert!(list_bundled(None).is_empty());
+        assert!(list_bundled(Some(&d.root.join("nowhere"))).is_empty());
+    }
+
+    #[test]
+    fn a_bundled_skin_is_read_and_served_where_it_is() {
+        let d = dirs();
+        let bundled = bundle(&d);
+        let before = files_under(&bundled);
+
+        let skin = read(&d.root, Some(&bundled), "ironhold").unwrap();
+        assert!(skin.files.contains(&"skin.css".to_string()));
+        let pages = pages(&d.root, Some(&bundled), "ironhold").unwrap();
+        assert_eq!(pages[0].path, "pages/lore.md");
+        assert!(matches!(
+            folder_file(&d.root, Some(&bundled), "ironhold", &segs("skin.css")),
+            FolderFile::Found(_)
+        ));
+        assert_eq!(
+            folder_file(&d.root, Some(&bundled), "ironhold", &segs(".secret.css")),
+            FolderFile::Refused
+        );
+        // Removing is for installed skins only.
+        remove(&d.root, "ironhold").unwrap();
+        assert_eq!(files_under(&bundled), before);
+    }
+
+    #[test]
+    fn a_refused_or_miscased_bundled_name_reads_nothing() {
+        let d = dirs();
+        let bundled = bundle(&d);
+        for id in [
+            "Standard",
+            "Ironhold",
+            "11111111-2222-3333-4444-555555555555",
+            "..",
+        ] {
+            assert!(read(&d.root, Some(&bundled), id).is_err(), "{id}");
+            assert_eq!(
+                folder_file(&d.root, Some(&bundled), id, &segs("skin.json")),
+                FolderFile::NotAFolderSkin,
+                "{id}"
             );
         }
     }

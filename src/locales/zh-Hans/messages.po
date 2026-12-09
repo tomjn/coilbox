@@ -2304,6 +2304,10 @@ msgstr "{count, plural, other {# 个阻碍项会导致玩家拿到损坏的内�
 msgid "{count, plural, one {# building} other {# buildings}}"
 msgstr "{count, plural, other {# 个建筑}}"
 
+#: src/profile/health.ts
+msgid "{count, plural, one {# bundled skin passes its checks} other {# bundled skins pass their checks}}"
+msgstr ""
+
 #: src/content/pages/components/states.tsx
 #, fuzzy
 msgid "{count, plural, one {# diagnostic} other {# diagnostics}}"
@@ -2900,6 +2904,10 @@ msgstr "已排除 {failedGames}：无法读取回放。"
 #, fuzzy
 msgid "{failureCount, plural, one {# analysis failed} other {# analyses failed}}"
 msgstr "{failureCount, plural, other {# 次分析失败}}"
+
+#: src/profile/health.ts
+msgid "{failureCount, plural, one {# bundled skin fails its checks} other {# bundled skins fail their checks}}"
+msgstr ""
 
 #: src/profile/health.ts
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
@@ -8419,6 +8427,10 @@ msgstr "`onlyOwnMaps` 是对象，它必须为 true 或 false"
 #, fuzzy
 msgid "`onlyOwnMaps` is not true or false"
 msgstr "`onlyOwnMaps` 不是 true 或 false"
+
+#: src/profile/health.ts
+msgid "`skin` names no bundled skin"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -17868,6 +17880,10 @@ msgstr "Coilbox 更新"
 msgid "Coilbox widgets"
 msgstr "Coilbox 小部件"
 
+#: src/profile/health.ts
+msgid "Coilbox will not apply it. Fix the folder under .coilbox/skins/."
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Coilbox will not install this skin"
 msgstr ""
@@ -20464,6 +20480,10 @@ msgstr "默认布局"
 #, fuzzy
 msgid "default options"
 msgstr "默认选项"
+
+#: src/profile/health.ts
+msgid "Default skin: {name}"
+msgstr ""
 
 #: src/play/pages/components/GameOptionsPanel.tsx
 #, fuzzy
@@ -53892,6 +53912,10 @@ msgstr "没有可用于刷新的源文件，因为打包的归档不包含可返
 #, fuzzy
 msgid "There is no file there."
 msgstr "那里没有文件。"
+
+#: src/profile/health.ts
+msgid "There is no folder called {name} under .coilbox/skins/, so players start with the profile's own look."
+msgstr ""
 
 #: src/downloads/downloadGame.ts
 msgid "There is no game name to download."

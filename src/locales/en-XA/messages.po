@@ -1908,6 +1908,10 @@ msgstr ""
 msgid "{count, plural, one {# building} other {# buildings}}"
 msgstr ""
 
+#: src/profile/health.ts
+msgid "{count, plural, one {# bundled skin passes its checks} other {# bundled skins pass their checks}}"
+msgstr ""
+
 #: src/content/pages/components/states.tsx
 msgid "{count, plural, one {# diagnostic} other {# diagnostics}}"
 msgstr ""
@@ -2390,6 +2394,10 @@ msgstr ""
 
 #: src/content/AnalysisQueueBadge.tsx
 msgid "{failureCount, plural, one {# analysis failed} other {# analyses failed}}"
+msgstr ""
+
+#: src/profile/health.ts
+msgid "{failureCount, plural, one {# bundled skin fails its checks} other {# bundled skins fail their checks}}"
 msgstr ""
 
 #: src/profile/health.ts
@@ -6855,6 +6863,10 @@ msgstr ""
 
 #: src/profile/health.ts
 msgid "`onlyOwnMaps` is not true or false"
+msgstr ""
+
+#: src/profile/health.ts
+msgid "`skin` names no bundled skin"
 msgstr ""
 
 #: src/profile/start.ts
@@ -14666,6 +14678,10 @@ msgstr ""
 msgid "Coilbox widgets"
 msgstr ""
 
+#: src/profile/health.ts
+msgid "Coilbox will not apply it. Fix the folder under .coilbox/skins/."
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Coilbox will not install this skin"
 msgstr ""
@@ -16780,6 +16796,10 @@ msgstr ""
 
 #: src/play/pages/components/GameOptionsPanel.tsx
 msgid "default options"
+msgstr ""
+
+#: src/profile/health.ts
+msgid "Default skin: {name}"
 msgstr ""
 
 #: src/play/pages/components/GameOptionsPanel.tsx
@@ -44201,6 +44221,10 @@ msgstr ""
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "There is no file there."
+msgstr ""
+
+#: src/profile/health.ts
+msgid "There is no folder called {name} under .coilbox/skins/, so players start with the profile's own look."
 msgstr ""
 
 #: src/downloads/downloadGame.ts

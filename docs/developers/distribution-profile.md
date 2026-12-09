@@ -19,6 +19,7 @@ Profiles ride on **[portable mode](../players/portable-mode.md)**. Put a `.coilb
   .coilbox/
     profile.json          # <- the distribution profile
     content/              # optional: a bundled engine, game and maps
+    skins/                # optional: bundled skins, one folder each
     data/                 # (portable app data, created on first run)
     cache/
 ```
@@ -35,6 +36,28 @@ A `content/` folder beside `profile.json` bundles the engine, the game and maps,
 Coilbox reads the folder in place and never writes into it. It searches it after the player's own content folder, so the player's copy of an archive wins. It copies only the engine, once, into the player's download folder on first run, and the home page's setup card says "Setting up engine" while it does. Mistakes in the folder show in the health checklist in Settings > Distribution profile.
 
 [Bundle the engine, the game and maps](distributing.md#bundle-the-engine-the-game-and-maps) has the layout, the measured sizes and the reasons.
+
+### Bundled skins
+
+A skin changes how Coilbox looks: its colours, title, welcome, CSS, sounds and sandboxed panels. Bundle one as a folder under `skins/`, holding a `skin.json`:
+
+```
+.coilbox/
+  profile.json
+  skins/
+    ironhold/
+      skin.json
+```
+
+The folder name is the skin's id, and [`skin`](#skin-string) names it. It may hold letters, numbers and hyphens, and it cannot be `standard`, `distribution`, `staging` or a UUID, because Coilbox uses those itself.
+
+A bundled skin passes the same checks as a skin a player installs, and may set the same fields. Coilbox reads the folder in place and never writes to it. The player is not asked to approve it and cannot remove it.
+
+A skin is also how a distribution runs JavaScript, such as an animated title screen, since a profile's own markup runs no scripts.
+
+The Skins section in Settings shows on a distribution only once there is something to choose. That is when you bundle more than one skin, or the player has installed one of their own. Until then your build has no skin picker. [`skinPicker`](#skinpicker-boolean) removes it for good.
+
+Settings > Distribution profile says why a bundled skin fails its checks.
 
 ## Minimal example
 
@@ -992,6 +1015,28 @@ Common tokens: `--primary`, `--primary-foreground`, `--ring`, `--accent`, `--sid
 > Coilbox also ships built-in named [`accent`](#accent-string)s (neutral, blue,
 > green, rose, orange, … — the full axis) selectable under Settings > Appearance.
 > A `theme` override takes precedence over the user's accent choice.
+
+### `skin` (string)
+
+The [bundled skin](#bundled-skins) a player starts with when they have picked nothing, by its folder name.
+
+```json
+{ "version": 1, "skin": "ironhold" }
+```
+
+The skin supplies the whole look: the title, layout, welcome, home page, theme, colours, splash, sound and the rest of what a skin can set. Your profile's own values for those no longer show, even where the skin sets nothing. Everything else in the profile still applies.
+
+A player who picks another look keeps it. If the name matches no folder, or the skin fails its checks, players see your profile's own look and Settings > Distribution profile says why.
+
+### `skinPicker` (boolean)
+
+Whether the player may choose a skin. Defaults to `true`.
+
+```json
+{ "version": 1, "skin": "ironhold", "skinPicker": false }
+```
+
+`false` is a lock. The Skins section leaves Settings, no skin can be added, and an earlier choice is ignored, so [`skin`](#skin-string) applies to everyone. Without `skin`, everyone sees your profile's own look.
 
 ### `release` (object)
 

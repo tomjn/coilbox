@@ -2305,6 +2305,10 @@ msgstr "{count, plural, one {# problema bloccante arriverebbe guasto a chi gioca
 msgid "{count, plural, one {# building} other {# buildings}}"
 msgstr "{count, plural, one {# edificio} other {# edifici}}"
 
+#: src/profile/health.ts
+msgid "{count, plural, one {# bundled skin passes its checks} other {# bundled skins pass their checks}}"
+msgstr ""
+
 #: src/content/pages/components/states.tsx
 #, fuzzy
 msgid "{count, plural, one {# diagnostic} other {# diagnostics}}"
@@ -2901,6 +2905,10 @@ msgstr "{failedGames} escluse: impossibile leggere il replay."
 #, fuzzy
 msgid "{failureCount, plural, one {# analysis failed} other {# analyses failed}}"
 msgstr "{failureCount, plural, one {# analisi non riuscita} other {# analisi non riuscite}}"
+
+#: src/profile/health.ts
+msgid "{failureCount, plural, one {# bundled skin fails its checks} other {# bundled skins fail their checks}}"
+msgstr ""
 
 #: src/profile/health.ts
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
@@ -8420,6 +8428,10 @@ msgstr "`onlyOwnMaps` è un oggetto, e deve essere true o false"
 #, fuzzy
 msgid "`onlyOwnMaps` is not true or false"
 msgstr "`onlyOwnMaps` non è né true né false"
+
+#: src/profile/health.ts
+msgid "`skin` names no bundled skin"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -17872,6 +17884,10 @@ msgstr "Aggiornamenti di Coilbox"
 msgid "Coilbox widgets"
 msgstr "Widget di Coilbox"
 
+#: src/profile/health.ts
+msgid "Coilbox will not apply it. Fix the folder under .coilbox/skins/."
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Coilbox will not install this skin"
 msgstr ""
@@ -20468,6 +20484,10 @@ msgstr "Disposizione predefinita"
 #, fuzzy
 msgid "default options"
 msgstr "opzioni predefinite"
+
+#: src/profile/health.ts
+msgid "Default skin: {name}"
+msgstr ""
 
 #: src/play/pages/components/GameOptionsPanel.tsx
 #, fuzzy
@@ -53922,6 +53942,10 @@ msgstr "Non c’è un file dietro da cui aggiornare, perché un archivio compres
 #, fuzzy
 msgid "There is no file there."
 msgstr "Lì non c’è nessun file."
+
+#: src/profile/health.ts
+msgid "There is no folder called {name} under .coilbox/skins/, so players start with the profile's own look."
+msgstr ""
 
 #: src/downloads/downloadGame.ts
 msgid "There is no game name to download."

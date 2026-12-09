@@ -8,8 +8,8 @@
 //! The layout under `<data_dir>/skins/` and the shape of `index.json` are in
 //! `store.rs`. The `coilbox://` asset protocol serves an installed skin's files
 //! from `skin/<id>/` and a staged one's from `skinstaging/<token>/`. A skin
-//! added from a folder is read where it is, and [`folder_file`] tells the
-//! protocol where.
+//! added from a folder, or bundled by a distribution under `.coilbox/skins/`, is
+//! read where it is, and [`folder_file`] tells the protocol where.
 //!
 //! Registered as `"coilbox-skins"`. The frontend invokes
 //! `plugin:coilbox-skins|<cmd>`.
@@ -33,6 +33,11 @@ static CHANGES: Mutex<()> = Mutex::new(());
 
 fn lock() -> MutexGuard<'static, ()> {
     CHANGES.lock().expect("skins lock poisoned")
+}
+
+/// `.coilbox/skins`, where a distribution bundles skins. None unless portable.
+pub fn bundled_dir() -> Option<PathBuf> {
+    coilbox_portable::portable_root().map(|root| root.join("skins"))
 }
 
 /// `<data_dir>/skins`. It is in the data folder, not in a distribution's
@@ -62,11 +67,15 @@ async fn skin_download_prepare<R: Runtime>(app: AppHandle<R>) -> CliResult {
     }
 }
 
-/// `skin_list`: the installed skins, as `{ items }`.
+/// `skin_list`: the installed skins and the folders a distribution bundles, as
+/// `{ items, bundled }`.
 #[tauri::command]
 async fn skin_list<R: Runtime>(app: AppHandle<R>) -> CliResult {
     match skins_dir(&app).and_then(|dir| store::list(&dir)) {
-        Ok(items) => CliResult::ok(json!({ "items": items })),
+        Ok(items) => CliResult::ok(json!({
+            "items": items,
+            "bundled": store::list_bundled(bundled_dir().as_deref()),
+        })),
         Err(e) => CliResult::err(e),
     }
 }
@@ -152,21 +161,21 @@ async fn skin_remove<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
     }
 }
 
-/// `skin_pages`: the Markdown pages of the installed skin `id`, as
+/// `skin_pages`: the Markdown pages of the installed or bundled skin `id`, as
 /// `{ pages: [{ path, content }] }`, the shape `profile_pages` answers with.
 #[tauri::command]
 async fn skin_pages<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
-    match skins_dir(&app).and_then(|dir| store::pages(&dir, &id)) {
+    match skins_dir(&app).and_then(|dir| store::pages(&dir, bundled_dir().as_deref(), &id)) {
         Ok(pages) => CliResult::ok(json!({ "pages": pages })),
         Err(e) => CliResult::err(e),
     }
 }
 
-/// `skin_read`: the files of the installed skin `id`, as `{ json, files, texts }`,
+/// `skin_read`: the files of the installed or bundled skin `id`, as `{ json, files, texts }`,
 /// so the frontend's `readSkin` can check it again before applying it.
 #[tauri::command]
 async fn skin_read<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
-    match skins_dir(&app).and_then(|dir| store::read(&dir, &id)) {
+    match skins_dir(&app).and_then(|dir| store::read(&dir, bundled_dir().as_deref(), &id)) {
         Ok(skin) => CliResult::ok(json!(skin)),
         Err(e) => CliResult::err(e),
     }
