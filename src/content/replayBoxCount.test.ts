@@ -42,6 +42,7 @@ function header(over: Partial<ReplayTrackHeader> = {}): ReplayTrackHeader {
       team: [],
       x: [],
       z: [],
+      rotation: [],
       first: [],
       last: [],
       metal: [],
@@ -143,6 +144,7 @@ describe("countInBox", () => {
         team: [255, 255, 255, 255],
         x: [200, 300, 200, 900],
         z: [200, 300, 200, 900],
+        rotation: [0, 0, 0, 0],
         // A tree from the start, two wrecks, one outside.
         first: [5, 8, 9, 8],
         last: [99, 99, 99, 99],
@@ -161,6 +163,7 @@ describe("countInBox", () => {
         team: [255],
         x: [200],
         z: [200],
+        rotation: [0],
         first: [3],
         last: [99],
         metal: [null],
