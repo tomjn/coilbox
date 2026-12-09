@@ -231,8 +231,18 @@
 -- was built around are missing and nothing says so. So a scenario using it asks
 -- for 22.
 
+-- 23 turns an actor to any angle (issue #5845). One format feature:
+--
+--   * an actor may carry `heading`, an angle in radians, 0 facing +z and a
+--     positive angle turning toward +x. The unit is created at its `facing`,
+--     which is the facing nearest the heading, and then turned to the heading
+--     with Spring.SetUnitDirection. An actor with no heading faces its facing
+--
+-- A runtime behind 23 reads past the heading and leaves the unit at its facing,
+-- so a unit set to 37.5 degrees faces south. So a scenario using it asks for 23.
+
 return {
-	version = 22,
+	version = 23,
 
 	-- The compiled mission format this runtime reads.
 	schemaVersion = 1,

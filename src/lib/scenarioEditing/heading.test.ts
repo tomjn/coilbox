@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { turnedAbout } from "./editing";
+import { newScenario } from "@/scenario/create";
+import type { Scenario, ScenarioActor } from "@/scenario/model";
+import { setActorHeading, turnedAbout, turnPlacement } from "./editing";
 import {
+  actorHeading,
   dragAngle,
+  facingOfHeading,
   headingDegrees,
   headingFromDegrees,
   headingOf,
+  isQuarterTurn,
   normaliseHeading,
   quarterSteps,
   snapHeading,
   turnedBy,
+  withActorHeading,
 } from "./heading";
 
 // Issue #5844: a placed feature turns to any angle.
@@ -88,5 +94,63 @@ describe("the angle a drag round a pivot makes", () => {
     const to = turnedBy({ x: 0, z: 10 }, pivot, headingFromDegrees(40));
     const angle = dragAngle(pivot, { x: 0, z: 10 }, to, start, true);
     expect(headingDegrees(start + angle)).toBe(45);
+  });
+});
+
+// Issue #5845: a placed unit turns to any angle too.
+describe("an actor's heading", () => {
+  const unit: ScenarioActor = {
+    id: "u1",
+    unitDef: "armpw",
+    team: "p1",
+    pos: { x: 10, z: 20 },
+    facing: 0,
+  };
+  const doc = (): Scenario => ({ ...newScenario("Heading"), actors: [unit] });
+
+  it("rounds to the nearest of the engine's four facings", () => {
+    expect(facingOfHeading(headingFromDegrees(37.5))).toBe(0);
+    expect(facingOfHeading(headingFromDegrees(46))).toBe(1);
+    expect(facingOfHeading(headingFromDegrees(180))).toBe(2);
+    expect(facingOfHeading(headingFromDegrees(300))).toBe(3);
+    expect(facingOfHeading(headingFromDegrees(350))).toBe(0);
+  });
+
+  it("knows a quarter turn reached by adding two angles", () => {
+    const sum = headingFromDegrees(37.5) + headingFromDegrees(52.5);
+    expect(isQuarterTurn(sum)).toBe(true);
+    expect(isQuarterTurn(headingFromDegrees(89.9))).toBe(false);
+  });
+
+  it("is its facing when it has no heading of its own", () => {
+    expect(actorHeading({ facing: 3 })).toBeCloseTo((3 * Math.PI) / 2);
+  });
+
+  it("keeps a heading only when it is not one of the four facings", () => {
+    const turned = withActorHeading(unit, headingFromDegrees(37.5));
+    expect(turned.facing).toBe(0);
+    expect(turned.heading).toBeCloseTo(headingFromDegrees(37.5), 12);
+    const square = withActorHeading(turned, headingFromDegrees(270));
+    expect(square.facing).toBe(3);
+    expect(square).not.toHaveProperty("heading");
+  });
+
+  it("turns a quarter from any angle, and four quarters come home", () => {
+    let scenario = setActorHeading(doc(), "u1", headingFromDegrees(37.5));
+    scenario = turnPlacement(scenario, "actor:u1");
+    expect(headingDegrees(actorHeading(scenario.actors[0]))).toBe(127.5);
+    expect(scenario.actors[0].facing).toBe(1);
+    for (let n = 0; n < 3; n++) scenario = turnPlacement(scenario, "actor:u1");
+    expect(headingDegrees(actorHeading(scenario.actors[0]))).toBe(37.5);
+  });
+
+  it("turns a unit at a facing by a quarter, as it always did", () => {
+    const scenario = turnPlacement(doc(), "actor:u1");
+    expect(scenario.actors[0]).toEqual({ ...unit, facing: 1 });
+  });
+
+  it("hands the document back when the heading does not change", () => {
+    const scenario = doc();
+    expect(setActorHeading(scenario, "u1", 0)).toBe(scenario);
   });
 });

@@ -680,6 +680,31 @@ describe("a hunt order", () => {
   });
 });
 
+describe("an actor's heading (issue #5845)", () => {
+  const actor = {
+    id: "hero",
+    unitDef: "armcom",
+    team: "p1",
+    pos: { x: 100, z: 200 },
+  };
+
+  it("emits the heading beside the facing nearest it", () => {
+    const emitted = compileScenario(
+      build({ actors: [{ ...actor, facing: 0, heading: 0.6545 }] }),
+    );
+    expect(emitted).toContain("facing = 0");
+    expect(emitted).toContain("heading = 0.6545");
+  });
+
+  it("emits no heading for a unit at one of the four facings", () => {
+    const emitted = compileScenario(
+      build({ actors: [{ ...actor, facing: 1 }] }),
+    );
+    expect(emitted).toContain("facing = 1");
+    expect(emitted).not.toContain("heading");
+  });
+});
+
 describe("placed features (issue #5841)", () => {
   const feature = {
     id: "wreck",

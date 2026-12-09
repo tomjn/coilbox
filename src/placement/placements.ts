@@ -47,8 +47,9 @@ export interface Placement {
    *  point its layout names. */
   pos: Point;
   facing: Facing;
-  /** A feature's own turn in radians, 0 facing +z and positive toward +x,
-   *  which a feature has in place of a facing (issue #5843). */
+  /** A turn in radians that overrides {@link facing}, 0 facing +z and
+   *  positive toward +x: a feature's own turn (issue #5843), or an actor's when
+   *  it is not one of the four facings (issue #5845). */
   heading?: number;
 }
 

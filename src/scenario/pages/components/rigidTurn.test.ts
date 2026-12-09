@@ -4,7 +4,11 @@ import {
   type Footprint,
   snapToBuildGrid,
 } from "@/blueprint/footprint";
-import { addFeature, turnedAbout } from "@/lib/scenarioEditing/editing";
+import {
+  addFeature,
+  setActorHeading,
+  turnedAbout,
+} from "@/lib/scenarioEditing/editing";
 import {
   headingDegrees,
   headingFromDegrees,
@@ -508,7 +512,7 @@ describe("turning a selection with a feature in it", () => {
     expect(after.features?.[0].pos).toEqual({ x: 1100, z: 1200 });
   });
 
-  it("swings the rest round the pivot and rounds a unit's facing to a quarter", () => {
+  it("swings the rest round the pivot and turns a unit to the same angle", () => {
     const doc = withRock();
     // The pivot is the actor, nearest the middle of the two.
     expect(turnPivot(doc, ["actor:a1", "feature:r1"])).toEqual({
@@ -522,6 +526,9 @@ describe("turning a selection with a feature in it", () => {
       own,
     );
     expect(degrees(after)).toBe(60);
+    // Issue #5845: the unit turns to any angle, and its facing is the quarter
+    // nearest it.
+    expect(after.actors[0].heading).toBeCloseTo(headingFromDegrees(60), 12);
     expect(after.actors[0].facing).toBe(1);
     expect(after.actors[0].pos).toEqual({ x: 1000, z: 1200 });
     // 100 elmos east of the pivot, turned 60 degrees: east goes north.
@@ -567,26 +574,39 @@ describe("the turn handle", () => {
     });
   const placements = (scenario: Scenario) => scenarioPlacements(scenario);
 
-  it("is not shown without a feature selected", () => {
+  it("is not shown without a feature or an actor selected", () => {
     const scenario = doc();
     expect(
-      turnHandleTarget(scenario, ["actor:a1"], placements(scenario)),
+      turnHandleTarget(scenario, ["group:g1#0"], placements(scenario)),
     ).toBeNull();
+  });
+
+  it("is shown for an actor alone, pointing the way it faces (issue #5845)", () => {
+    const scenario = setActorHeading(doc(), "a1", headingFromDegrees(37.5));
+    const target = turnHandleTarget(
+      scenario,
+      ["actor:a1"],
+      placements(scenario),
+    );
+    expect(target?.heading).toBeCloseTo(headingFromDegrees(37.5), 12);
+    expect(target?.members).toEqual([{ key: "actor:a1", way: "free" }]);
   });
 
   it("points the way the feature faces, and turns each thing the way the document will", () => {
     const scenario = doc();
     const target = turnHandleTarget(
       scenario,
-      ["feature:r1", "actor:a1", "group:g1#0"],
+      // The feature is the newest one selected that turns to any angle, so
+      // the knob points its way rather than the actor's.
+      ["actor:a1", "feature:r1", "group:g1#0"],
       placements(scenario),
     );
     expect(target?.heading).toBeCloseTo(headingFromDegrees(30));
     // The feature is nearest the middle of the three.
     expect(target?.pivot).toEqual({ x: 1100, z: 1200 });
     expect(target?.members).toEqual([
+      { key: "actor:a1", way: "free" },
       { key: "feature:r1", way: "free" },
-      { key: "actor:a1", way: "quarter" },
       { key: "group:g1#0", way: "none" },
       { key: "group:g1#1", way: "none" },
     ]);

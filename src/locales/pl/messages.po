@@ -23905,7 +23905,6 @@ msgid "Faces west"
 msgstr "Zwrócony na zachód"
 
 #: src/lego/pages/components/AnchorList.tsx
-#: src/scenario/pages/components/ActorControls.tsx
 #, fuzzy
 msgid "Facing"
 msgstr "Kierunek"
@@ -26644,6 +26643,7 @@ msgstr "Pojedynki z tobą ({me})"
 msgid "Heading"
 msgstr "Kierunek"
 
+#: src/scenario/pages/components/ActorControls.tsx
 #: src/scenario/pages/components/HeadingField.tsx
 msgid "Heading in degrees"
 msgstr ""

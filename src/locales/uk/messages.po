@@ -23905,7 +23905,6 @@ msgid "Faces west"
 msgstr "Дивиться на захід"
 
 #: src/lego/pages/components/AnchorList.tsx
-#: src/scenario/pages/components/ActorControls.tsx
 #, fuzzy
 msgid "Facing"
 msgstr "Напрямок"
@@ -26644,6 +26643,7 @@ msgstr "Віч-на-віч із вами ({me})"
 msgid "Heading"
 msgstr "Напрямок"
 
+#: src/scenario/pages/components/ActorControls.tsx
 #: src/scenario/pages/components/HeadingField.tsx
 msgid "Heading in degrees"
 msgstr ""

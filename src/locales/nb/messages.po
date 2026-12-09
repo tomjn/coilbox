@@ -23911,7 +23911,6 @@ msgid "Faces west"
 msgstr "Vender mot vest"
 
 #: src/lego/pages/components/AnchorList.tsx
-#: src/scenario/pages/components/ActorControls.tsx
 #, fuzzy
 msgid "Facing"
 msgstr "Retning"
@@ -26652,6 +26651,7 @@ msgstr "Mot deg ({me})"
 msgid "Heading"
 msgstr "Retning"
 
+#: src/scenario/pages/components/ActorControls.tsx
 #: src/scenario/pages/components/HeadingField.tsx
 msgid "Heading in degrees"
 msgstr ""

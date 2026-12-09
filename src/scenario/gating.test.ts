@@ -591,6 +591,28 @@ describe("requiredRuntimeVersion", () => {
   });
 
   /**
+   * Issue #5845. A runtime behind 23 leaves a unit at its facing, so only a
+   * scenario with a unit turned to an angle that is not a quarter asks for it.
+   */
+  it("asks for 23 for a unit turned to any angle, and only then", () => {
+    const scenario = withTrigger(["unit_dead"], []);
+    const unit = {
+      id: "u1",
+      unitDef: "armpw",
+      team: "p1",
+      pos: { x: 10, z: 20 },
+      facing: 1 as const,
+    };
+    expect(requiredRuntimeVersion({ ...scenario, actors: [unit] })).toBe(1);
+    expect(
+      requiredRuntimeVersion({
+        ...scenario,
+        actors: [{ ...unit, facing: 0, heading: 0.6545 }],
+      }),
+    ).toBe(23);
+  });
+
+  /**
    * Issue #5841. A runtime behind 22 reads past the features list, so only a
    * scenario that places one asks for it.
    */

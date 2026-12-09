@@ -55,6 +55,7 @@ import {
   placeBlueprint,
 } from "@/lib/scenarioEditing/bases";
 import { addActor, addFeature } from "@/lib/scenarioEditing/editing";
+import { withActorHeading } from "@/lib/scenarioEditing/heading";
 import { isTypingTarget } from "@/lib/scenarioEditing/history";
 import {
   type LayoutChoice,
@@ -76,7 +77,7 @@ import {
   type ScenarioZone,
   teamOwners,
 } from "../../model";
-import { lastActorFacing } from "./actorFacing";
+import { lastActorHeading } from "./actorFacing";
 import { takeBlueprint } from "./blueprintImport";
 import type { ScenarioEdit } from "./edits";
 import { FeaturePickerButton } from "./FeaturePicker";
@@ -472,12 +473,14 @@ const actorsMode: EditorMode = {
         ? (pos: Point) => {
             const id = crypto.randomUUID();
             onChange((doc) =>
-              addActor(doc, id, {
-                unitDef,
-                team: owner,
-                pos,
-                facing: lastActorFacing(),
-              }),
+              addActor(
+                doc,
+                id,
+                withActorHeading(
+                  { unitDef, team: owner, pos, facing: 0 },
+                  lastActorHeading(),
+                ),
+              ),
             );
             onSelect(placementKey("actor", id));
           }

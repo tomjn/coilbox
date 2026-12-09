@@ -23905,7 +23905,6 @@ msgid "Faces west"
 msgstr "西向き"
 
 #: src/lego/pages/components/AnchorList.tsx
-#: src/scenario/pages/components/ActorControls.tsx
 #, fuzzy
 msgid "Facing"
 msgstr "向き"
@@ -26644,6 +26643,7 @@ msgstr "自分（{me}）との対戦成績"
 msgid "Heading"
 msgstr "向き"
 
+#: src/scenario/pages/components/ActorControls.tsx
 #: src/scenario/pages/components/HeadingField.tsx
 msgid "Heading in degrees"
 msgstr ""

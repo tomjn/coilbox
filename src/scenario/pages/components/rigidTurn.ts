@@ -66,8 +66,16 @@
 
 import { plural, t } from "@lingui/core/macro";
 import type { FootprintMark } from "@/blueprint/footprint";
-import { turnedAbout, turnFeature } from "@/lib/scenarioEditing/editing";
-import { quarterSteps, turnedBy } from "@/lib/scenarioEditing/heading";
+import {
+  turnActor,
+  turnedAbout,
+  turnFeature,
+} from "@/lib/scenarioEditing/editing";
+import {
+  actorHeading,
+  quarterSteps,
+  turnedBy,
+} from "@/lib/scenarioEditing/heading";
 import {
   dragKeys,
   type Placement,
@@ -172,9 +180,10 @@ export function turnSelectionAround(
  * selection's own pivot, as one edit (issue #5844). What the turn handle on the
  * map does.
  *
- * A placed feature turns to any angle, so it swings round and turns by exactly
- * `angle`. Everything else that has a facing has only four, so it swings round
- * by `angle` and turns to the quarter nearest it. A zone's box swaps its sides
+ * A placed feature and an actor turn to any angle (issue #5845), so they swing
+ * round and turn by exactly `angle`. A base's building has only four facings,
+ * because its footprint does, so it swings round by `angle` and turns to the
+ * quarter nearest it. A zone's box swaps its sides
  * on the same nearest quarter and its middle swings round. A group and a point
  * on a path are carried round without turning, as {@link turnSelectionAround}
  * carries them.
@@ -224,6 +233,7 @@ export function turnSelectionBy(
     );
     const ref = parsePlacementKey(key);
     if (ref?.kind === "feature") return turnFeature(moved, ref.id, angle);
+    if (ref?.kind === "actor") return turnActor(moved, ref.id, angle);
     return turnOnMap(moved, key, steps, layoutEdit);
   }, scenario);
 }
@@ -231,42 +241,49 @@ export function turnSelectionBy(
 /**
  * What the turn handle goes round, or null when it is not shown (issue #5844).
  *
- * Shown while a placed feature is selected, alone or with other things, because
- * a feature is what turns to any angle. The knob points the way the selected
- * feature faces, the newest one selected when there are several. Every drawn
- * object the selection carries turns as {@link turnSelectionBy} will turn it,
- * so what the drag shows is what it writes.
+ * Shown while a placed feature or an actor is selected, alone or with other
+ * things, because those are what turn to any angle (issue #5845). The knob
+ * points the way the selected one faces, the newest one selected when there are
+ * several. Every drawn object the selection carries turns as
+ * {@link turnSelectionBy} will turn it, so what the drag shows is what it
+ * writes.
  */
 export function turnHandleTarget(
   scenario: Scenario,
   selection: MapSelection,
   placements: readonly Placement[],
 ): TurnTarget | null {
-  const features = selection.filter(
-    (key) => parsePlacementKey(key)?.kind === "feature",
-  );
-  if (features.length === 0) return null;
+  const free = selection.filter((key) => wayOf(key) === "free");
+  if (free.length === 0) return null;
   const pivot = turnPivot(scenario, selection);
   if (!pivot) return null;
   const primary = primaryKey(selection);
-  const lead = features.includes(primary ?? "")
-    ? primary
-    : features[features.length - 1];
-  const leadId = lead ? parsePlacementKey(lead)?.id : undefined;
-  const feature = scenario.features?.find((one) => one.id === leadId);
-  if (!feature) return null;
+  const lead = free.includes(primary ?? "") ? primary : free[free.length - 1];
+  const heading = lead ? headingOf(scenario, lead) : null;
+  if (heading === null) return null;
   const drawn = [...placements];
   const members = movedKeys(selection).flatMap((key) =>
     dragKeys(drawn, key).map((member) => ({ key: member, way: wayOf(member) })),
   );
-  return { pivot, heading: feature.heading, members };
+  return { pivot, heading, members };
 }
 
-/** How a drawn object turns with the selection: a feature to any angle, a
- *  unit or a building to the nearest quarter, a group's unit not at all. */
+/** Which way the feature or actor a key names faces, in radians, or null when
+ *  it names neither or one that is gone. */
+function headingOf(scenario: Scenario, key: string): number | null {
+  const ref = parsePlacementKey(key);
+  if (ref?.kind === "feature")
+    return scenario.features?.find((one) => one.id === ref.id)?.heading ?? null;
+  if (ref?.kind !== "actor") return null;
+  const actor = scenario.actors.find((one) => one.id === ref.id);
+  return actor ? actorHeading(actor) : null;
+}
+
+/** How a drawn object turns with the selection: a feature or a unit to any
+ *  angle, a building to the nearest quarter, a group's unit not at all. */
 function wayOf(key: string): TurnWay {
   const kind = parsePlacementKey(key)?.kind;
-  if (kind === "feature") return "free";
+  if (kind === "feature" || kind === "actor") return "free";
   return kind === "group" ? "none" : "quarter";
 }
 

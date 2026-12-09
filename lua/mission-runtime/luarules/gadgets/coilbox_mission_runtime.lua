@@ -552,6 +552,15 @@ if gadgetHandler:IsSyncedCode() then
 				tostring(placement.unitDef), tostring(placement.team), x, z))
 			return nil
 		end
+		if placement.heading then
+			-- The engine creates a unit at one of four facings only, so one the
+			-- scenario turned to any angle is created at the facing nearest it
+			-- and then turned (issue #5845). A front with no right is the one form
+			-- every engine's Spring.SetUnitDirection takes. 0 faces +z and a
+			-- positive heading turns toward +x, which is the front below.
+			Spring.SetUnitDirection(unitID,
+				math.sin(placement.heading), 0, math.cos(placement.heading))
+		end
 		if neutralTeam(placement.team) then
 			-- Neutral means nobody fires at it unprompted, and it holds its own fire
 			-- too, or a neutral turret would shoot at a player who ignores it.

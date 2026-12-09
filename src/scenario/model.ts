@@ -1,5 +1,6 @@
 import type { BaseBlueprint, BlueprintBuilding } from "../blueprint/model";
 import { parseTerrainSteps } from "../blueprint/payload";
+import { withActorHeading } from "../lib/scenarioEditing/heading";
 import type { Facing, Point } from "../placement/geometry";
 import type { BattleRestrictions, SkirmishDraft } from "../play/drafts";
 import {
@@ -132,7 +133,17 @@ export type ScenarioActor = {
   /** A `setup.participants` id. */
   team: string;
   pos: Point;
+  /** The facing nearest {@link heading}, which the engine creates the unit
+   *  with and lays a building's footprint on. */
   facing: Facing;
+  /**
+   * Which way the unit faces, in radians, when it is not one of the four
+   * facings (issue #5845). 0 faces +z and a positive angle turns toward +x, as a
+   * feature's heading does. Absent is exactly {@link facing}, which is how every
+   * scenario saved before this field existed reads. `withActorHeading` writes
+   * the two together, so they never disagree.
+   */
+  heading?: number;
   state?: ActorState;
   /** The difficulties this actor is placed at. Absent is every one. */
   difficulty?: DifficultyRange;
@@ -746,7 +757,7 @@ function parseActor(a: Record<string, unknown>): ScenarioActor | null {
     return null;
   }
   if (!pos) return null;
-  return {
+  const actor: ScenarioActor = {
     id: aid,
     unitDef,
     team,
@@ -755,6 +766,10 @@ function parseActor(a: Record<string, unknown>): ScenarioActor | null {
     state: parseActorState(a.state),
     ...difficultyOf(a.difficulty),
   };
+  // The heading wins over the facing when both are there, because the facing
+  // is only ever the heading rounded.
+  const heading = num(a.heading);
+  return heading === undefined ? actor : withActorHeading(actor, heading);
 }
 
 function parseFeature(f: Record<string, unknown>): ScenarioFeature | null {

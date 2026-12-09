@@ -159,6 +159,7 @@ function M.placements(mission, plan, startPositions, gate)
 					x = actor.pos.x,
 					z = actor.pos.z,
 					facing = actor.facing or DEFAULT_FACING,
+					heading = tonumber(actor.heading),
 					state = actor.state,
 				}
 			end

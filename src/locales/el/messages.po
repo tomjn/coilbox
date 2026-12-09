@@ -23911,7 +23911,6 @@ msgid "Faces west"
 msgstr "Κοιτάζει δυτικά"
 
 #: src/lego/pages/components/AnchorList.tsx
-#: src/scenario/pages/components/ActorControls.tsx
 #, fuzzy
 msgid "Facing"
 msgstr "Κατεύθυνση"
@@ -26652,6 +26651,7 @@ msgstr "Αναμέτρηση με εσάς ({me})"
 msgid "Heading"
 msgstr "Κατεύθυνση"
 
+#: src/scenario/pages/components/ActorControls.tsx
 #: src/scenario/pages/components/HeadingField.tsx
 msgid "Heading in degrees"
 msgstr ""

@@ -231,6 +231,13 @@ const PERSISTENT_VAR_VERSION = 21;
  */
 const FEATURE_VERSION = 22;
 
+/**
+ * The runtime that first turned a unit to a heading that is not one of the four
+ * facings (issue #5845). A runtime behind this reads past the heading and leaves
+ * the unit at the facing nearest it, so a unit set to 37.5 degrees faces south.
+ */
+const ACTOR_HEADING_VERSION = 23;
+
 /** Whether any condition counts as holding once it has held. */
 function latchesACondition(scenario: Scenario): boolean {
   return scenario.triggers.some((trigger) =>
@@ -376,6 +383,9 @@ export function requiredRuntimeVersion(
   }
   if ((scenario.features?.length ?? 0) > 0) {
     version = Math.max(version, FEATURE_VERSION);
+  }
+  if (scenario.actors.some((actor) => actor.heading !== undefined)) {
+    version = Math.max(version, ACTOR_HEADING_VERSION);
   }
   return version;
 }

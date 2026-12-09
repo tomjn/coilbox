@@ -539,6 +539,13 @@ function M.newEngine(modOptions, files, options)
 			GetUnitBuildFacing = function(unitID)
 				return engine.units[unitID].facing or 0
 			end,
+			-- The front only, which is the form every engine takes. Kept on the
+			-- unit as `direction`, and as an event so a test can see it came after
+			-- the unit was created.
+			SetUnitDirection = function(unitID, x, y, z)
+				engine.units[unitID].direction = { x, y, z }
+				table.insert(engine.events, { "direction", unitID })
+			end,
 			GetTeamStartPosition = function(team)
 				local pos = (options.startPositions or {})[team]
 				if not pos then

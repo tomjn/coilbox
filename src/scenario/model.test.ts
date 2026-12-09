@@ -1474,6 +1474,47 @@ describe("the neutral team", () => {
   });
 });
 
+describe("an actor's heading (issue #5845)", () => {
+  const unit = {
+    id: "u1",
+    unitDef: "armpw",
+    team: "p0",
+    pos: { x: 100, z: 200 },
+    facing: 3,
+  };
+
+  it("loads a document written before headings with its units facing as they did", () => {
+    const s = parseScenario(doc({ actors: [unit] }));
+    expect(s?.actors[0].facing).toBe(3);
+    expect(s?.actors[0]).not.toHaveProperty("heading");
+    expect(JSON.parse(JSON.stringify(s)).actors[0]).not.toHaveProperty(
+      "heading",
+    );
+  });
+
+  it("keeps a heading that is not a quarter turn, with the facing nearest it", () => {
+    const heading = (37.5 * Math.PI) / 180;
+    const s = parseScenario(doc({ actors: [{ ...unit, facing: 2, heading }] }));
+    expect(s?.actors[0].heading).toBeCloseTo(heading, 12);
+    expect(s?.actors[0].facing).toBe(0);
+    expect(parseScenario(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+
+  it("drops a heading that is a quarter turn, keeping it as the facing", () => {
+    const s = parseScenario(
+      doc({ actors: [{ ...unit, facing: 0, heading: Math.PI / 2 }] }),
+    );
+    expect(s?.actors[0].facing).toBe(1);
+    expect(s?.actors[0]).not.toHaveProperty("heading");
+  });
+
+  it("ignores a heading that is not a number", () => {
+    const s = parseScenario(doc({ actors: [{ ...unit, heading: "east" }] }));
+    expect(s?.actors[0].facing).toBe(3);
+    expect(s?.actors[0]).not.toHaveProperty("heading");
+  });
+});
+
 describe("placed features (issue #5841)", () => {
   const rock = {
     id: "rock",
