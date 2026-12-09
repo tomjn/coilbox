@@ -5857,6 +5857,10 @@ msgid "{thing}, at {spot}."
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
+msgid "{thing}, facing {degrees} degrees, at {spot}."
+msgstr ""
+
+#: src/scenario/pages/components/mapKeyboard.ts
 msgid "{thing}, facing {way}, at {spot}."
 msgstr ""
 
@@ -19634,6 +19638,10 @@ msgid "Facing"
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
+msgid "Facing {degrees} degrees."
+msgstr ""
+
+#: src/scenario/pages/components/mapKeyboard.ts
 msgid "Facing {way}."
 msgstr ""
 
@@ -21873,6 +21881,10 @@ msgstr ""
 
 #: src/lego/unitValueControls.ts
 msgid "Heading"
+msgstr ""
+
+#: src/scenario/pages/components/HeadingField.tsx
+msgid "Heading in degrees"
 msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx

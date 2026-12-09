@@ -28,6 +28,7 @@ import {
   removePlacement,
   turnPlacement,
 } from "@/lib/scenarioEditing/editing";
+import { headingDegrees } from "@/lib/scenarioEditing/heading";
 import type { Heading } from "@/placement/mapKeys";
 import { type Placement, parsePlacementKey } from "@/placement/placements";
 import { previewCount, unjudgedSentence } from "@/placement/preview";
@@ -197,13 +198,22 @@ export function positionOn(scenario: Scenario, key: string): Point | null {
 export function facingIn(things: MapThings, key: string): Facing | null {
   if (!canTurn(key)) return null;
   const ref = parsePlacementKey(key);
-  if (!ref) return null;
+  if (!ref || ref.kind === "feature") return null;
   const { scenario } = things;
   if (ref.kind === "actor")
     return scenario.actors.find((one) => one.id === ref.id)?.facing ?? null;
   const base = scenario.bases.find((one) => one.id === ref.id);
   if (!base) return null;
   return baseBuildings(scenario.blueprints, base)[ref.index]?.facing ?? null;
+}
+
+/** Which way a placed feature faces, in the degrees its heading field shows,
+ *  or null for anything that is not a feature (issue #5844). */
+export function degreesIn(things: MapThings, key: string): number | null {
+  const ref = parsePlacementKey(key);
+  if (ref?.kind !== "feature") return null;
+  const feature = things.scenario.features?.find((one) => one.id === ref.id);
+  return feature ? headingDegrees(feature.heading) : null;
 }
 
 /** The engine's facings as words: 0 south, 1 east, 2 north, 3 west. */
@@ -305,6 +315,9 @@ export function selectionWords(things: MapThings, key: string | null): string {
   const facing = facingIn(things, key);
   const thing = thingWords(things, key);
   const spot = spotWords(pos);
+  const degrees = degreesIn(things, key);
+  if (degrees !== null)
+    return t`${thing}, facing ${degrees} degrees, at ${spot}.`;
   if (facing === null) return t`${thing}, at ${spot}.`;
   const way = facingWords(facing);
   return t`${thing}, facing ${way}, at ${spot}.`;
@@ -417,6 +430,8 @@ export function turnedWords(
   key: string,
   marks: readonly FootprintMark[],
 ): string {
+  const degrees = degreesIn(things, key);
+  if (degrees !== null) return t`Facing ${degrees} degrees.`;
   const facing = facingIn(things, key);
   if (facing === null) return t`This does not turn.`;
   const way = facingWords(facing);

@@ -79,9 +79,25 @@ export interface OverlayLayer {
    * an object is still selected by a click, and moved by a handle of its own.
    */
   grabbable?: (key: string) => boolean;
+  /**
+   * Whether a press on one of its keys leaves the selection as it is. Left out
+   * by a layer whose objects are things to select. The turn handle says yes
+   * (issue #5844): it works on what is selected rather than being a thing of
+   * its own.
+   */
+  keepsSelection?: (key: string) => boolean;
   /** Show a drag in progress, without touching the document. The layer redraws
    *  and renders the scene itself. Undone by the layer's next draw. */
-  drag: (key: string, delta: Point) => void;
+  drag: (key: string, delta: Point, gesture?: OverlayGesture) => void;
+}
+
+/** Where a drag began and what was held as it moved, for a handle that turns
+ *  rather than moves (issue #5844). */
+export interface OverlayGesture {
+  /** Where on the map the drag began, in elmos. */
+  from: Point;
+  /** Whether Shift is held, which snaps a turn to whole steps. */
+  shift: boolean;
 }
 
 /** How far a drag across bare ground has got: still moving, finished, or taken
@@ -212,8 +228,9 @@ export interface MapEditingDeps {
    * ground hands the ground back by dropping the zones.
    */
   overlays?: (OverlayLayer | null)[];
-  /** A drag that finished, in elmos moved. */
-  onMove: (key: string, delta: Point) => void;
+  /** A drag that finished, in elmos moved, with where it began and what was
+   *  held as it ended. */
+  onMove: (key: string, delta: Point, gesture: OverlayGesture) => void;
   /**
    * Something that can be picked up, pressed and let go without moving (issue
    * #4793). The press already selected it, so most surfaces leave this out. A
@@ -421,6 +438,11 @@ export function useMapEditing(deps: MapEditingDeps): void {
       });
     };
 
+    /** Whether the pointer is over a handle that works on the selection, such
+     *  as the turn handle, which takes hold the way the selection does. */
+    const overHandle = (event: PointerEvent): boolean =>
+      overlays().some((one) => !!one.keepsSelection && hits(event, one.root));
+
     /** Move the objects a drag is carrying, without touching the document. */
     const carry = (delta: Point) => {
       const { worldWidth, worldHeight, groundAt } = latest.current;
@@ -575,6 +597,7 @@ export function useMapEditing(deps: MapEditingDeps): void {
      * the way it always did.
      */
     const takeHold = (key: string) => {
+      if (overlayFor(key)?.keepsSelection?.(key)) return;
       if (pressedKeys.add) {
         latest.current.onSelect(key, true);
         return;
@@ -600,7 +623,7 @@ export function useMapEditing(deps: MapEditingDeps): void {
       if (!band && !drag) {
         dom.style.cursor = holdCursor({
           dragging: false,
-          holding: overSelection(event),
+          holding: overSelection(event) || overHandle(event),
           ground: drawingCursor(latest.current),
         });
       }
@@ -623,7 +646,10 @@ export function useMapEditing(deps: MapEditingDeps): void {
       if (!at) return;
       drag.delta = { x: at.x - drag.origin.x, z: at.z - drag.origin.z };
       if (drag.overlay) {
-        drag.overlay.drag(drag.key, drag.delta);
+        drag.overlay.drag(drag.key, drag.delta, {
+          from: drag.origin,
+          shift: event.shiftKey,
+        });
         return;
       }
       // Asked before the objects are moved, because the answer decides whether
@@ -654,7 +680,10 @@ export function useMapEditing(deps: MapEditingDeps): void {
           // drawn from here is the document's own, and the building's own square
           // is what says it is the selected one.
           if (gesture.held) latest.current.onDragUnit?.(null);
-          latest.current.onMove(gesture.key, gesture.delta);
+          latest.current.onMove(gesture.key, gesture.delta, {
+            from: gesture.origin,
+            shift: event.shiftKey,
+          });
         } else {
           latest.current.onTap?.(gesture.key);
         }
@@ -693,7 +722,12 @@ export function useMapEditing(deps: MapEditingDeps): void {
         latest.current.onDragUnit?.(null);
       }
       if (drag && !drag.overlay) carry({ x: 0, z: 0 });
-      if (drag?.overlay) drag.overlay.drag(drag.key, { x: 0, z: 0 });
+      if (drag?.overlay)
+        drag.overlay.drag(
+          drag.key,
+          { x: 0, z: 0 },
+          { from: drag.origin, shift: false },
+        );
       if (band?.moved)
         latest.current.onDragGround?.(
           band.origin,

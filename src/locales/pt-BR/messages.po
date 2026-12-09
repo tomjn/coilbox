@@ -7177,6 +7177,10 @@ msgid "{thing}, at {spot}."
 msgstr "{thing}, em {spot}."
 
 #: src/scenario/pages/components/mapKeyboard.ts
+msgid "{thing}, facing {degrees} degrees, at {spot}."
+msgstr ""
+
+#: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "{thing}, facing {way}, at {spot}."
 msgstr "{thing}, virado para {way}, em {spot}."
@@ -23913,6 +23917,10 @@ msgid "Facing"
 msgstr "Direção"
 
 #: src/scenario/pages/components/mapKeyboard.ts
+msgid "Facing {degrees} degrees."
+msgstr ""
+
+#: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "Facing {way}."
 msgstr "Virada para {way}."
@@ -26643,6 +26651,10 @@ msgstr "Confronto direto com você ({me})"
 #, fuzzy
 msgid "Heading"
 msgstr "Direção"
+
+#: src/scenario/pages/components/HeadingField.tsx
+msgid "Heading in degrees"
+msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy

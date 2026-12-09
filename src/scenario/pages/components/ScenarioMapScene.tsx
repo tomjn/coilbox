@@ -27,6 +27,7 @@ import {
   removePlacement,
   turnPlacement,
 } from "@/lib/scenarioEditing/editing";
+import { dragAngle } from "@/lib/scenarioEditing/heading";
 import { isTypingTarget } from "@/lib/scenarioEditing/history";
 import type { LayoutChoice } from "@/lib/scenarioEditing/layoutPlacing";
 import { anchorPlacements } from "@/lib/scenarioEditing/placements";
@@ -42,11 +43,13 @@ import { turnNoteText } from "@/placement/SurfaceBars";
 import { mapSceneStatus } from "@/placement/scene";
 import { fieldFromGrid } from "@/placement/terrain";
 import { gridSource } from "@/placement/terrainRelief";
+import { TURN_HANDLE_KEY } from "@/placement/turnHandle";
 import { baseLayouts, useBasesRelief } from "@/placement/useBasesRelief";
 import { useLayoutPreview } from "@/placement/useLayoutPreview";
 import { useMapEditing } from "@/placement/useMapEditing";
 import { useScenarioFootprints } from "@/placement/useScenarioFootprints";
 import { useScenarioUnits } from "@/placement/useScenarioUnits";
+import { useTurnHandle } from "@/placement/useTurnHandle";
 import { usePreferredTarget } from "@/play/config";
 import type { ExtensionTypes } from "../../extensions";
 import { type Point, type Scenario, teamOwners } from "../../model";
@@ -71,7 +74,11 @@ import { type MapStep, type MapThings, moveOnMap } from "./mapKeyboard";
 import { EDITOR_MODES, ZONES_MODE_ID } from "./modes";
 import { pathLabel, removePathWaypoint, scenarioPaths } from "./orderPaths";
 import type { RowFocus } from "./problemTargets";
-import { turnSelectionAround } from "./rigidTurn";
+import {
+  turnHandleTarget,
+  turnSelectionAround,
+  turnSelectionBy,
+} from "./rigidTurn";
 import { PathBar, ZoneBar } from "./ScenarioMapBars";
 import {
   ClickAnswerBars,
@@ -553,6 +560,20 @@ export const ScenarioMapScene = forwardRef<
   // from `useMapPlacementPreview` above.
   useScenarioFootprints(handle, turned, assets, units.groundAt, "offered");
 
+  // The ring that turns a selected feature, and whatever is selected with it,
+  // to any angle (issue #5844).
+  const turnTarget = useMemo(
+    () => turnHandleTarget(scenario, selection, units.placements),
+    [scenario, selection, units.placements],
+  );
+  const turnHandle = useTurnHandle(
+    handle,
+    units.layer,
+    assets,
+    units.groundAt,
+    turnTarget,
+  );
+
   useMapEditing({
     handle,
     layer: units.layer,
@@ -572,6 +593,7 @@ export const ScenarioMapScene = forwardRef<
     // dropped on top of it. A waypoint is a knob rather than a sheet, so it
     // covers nothing and stays pickable regardless.
     overlays: [
+      turnHandle,
       mode.id === ZONES_MODE_ID || !onPlace ? zonesLayer : null,
       pathsLayer,
     ],
@@ -592,8 +614,20 @@ export const ScenarioMapScene = forwardRef<
     // The same edit the arrow keys make, through the same function, so a drag
     // and a nudge cannot drift apart (issue #2269). One `onChange` for the whole
     // selection, because one call is one step of the history (`history.ts`).
-    onMove: (key, delta) => {
+    onMove: (key, delta, gesture) => {
       const held = selectionRef.current;
+      if (key === TURN_HANDLE_KEY) {
+        if (!turnTarget) return;
+        const angle = dragAngle(
+          turnTarget.pivot,
+          gesture.from,
+          { x: gesture.from.x + delta.x, z: gesture.from.z + delta.z },
+          turnTarget.heading,
+          gesture.shift,
+        );
+        onChange((doc) => turnSelectionBy(doc, held, angle, layoutEdit));
+        return;
+      }
       if (!inSelection(held, key)) {
         onChange((doc) => moveOnMap(doc, key, delta, snap, layoutEdit));
         return;

@@ -16,7 +16,7 @@ import {
   type Standing,
 } from "@/blueprint/footprint";
 import { addBase, setOrigin } from "@/lib/scenarioEditing/bases";
-import { addActor } from "@/lib/scenarioEditing/editing";
+import { addActor, addFeature } from "@/lib/scenarioEditing/editing";
 import { newScenario } from "../../create";
 import type { Scenario } from "../../model";
 import { sceneContents } from "./contents";
@@ -24,6 +24,7 @@ import { addGroup, addWaypoint, pathKey } from "./groups";
 import {
   addedPointWords,
   buildTrouble,
+  degreesIn,
   facingWords,
   MAP_KEY_HELP,
   type MapThings,
@@ -515,6 +516,20 @@ describe("what is said", () => {
 
   it("says nothing is selected when nothing is", () => {
     expect(selectionWords(things(laidOut()), null)).toBe("Nothing selected.");
+  });
+
+  // Issue #5844: a feature faces any angle, so it is said in degrees.
+  it("says which way a feature faces in degrees", () => {
+    const doc = addFeature(laidOut(), "r1", {
+      featureDef: "rock1",
+      pos: { x: 300, z: 400 },
+      heading: Math.PI / 4,
+    });
+
+    expect(turnedWords(things(doc), "feature:r1", [])).toBe(
+      "Facing 45 degrees.",
+    );
+    expect(degreesIn(things(doc), "actor:a1")).toBeNull();
   });
 
   it("reports the position the document ended up with rather than the one asked for", () => {
