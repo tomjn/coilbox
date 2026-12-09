@@ -1,3 +1,4 @@
+import { useMapFeatureSet } from "@/lib/mapFeatures/useMapFeatureSet";
 import { MapPreview3D } from "../../../mapconv/pages/components/MapPreview3D";
 import type { MapPreviewConfig } from "../../model";
 import { clampSpin } from "../../slots";
@@ -11,13 +12,23 @@ import { useMissionMapAssets } from "./useMissionMapAssets";
  */
 export function MissionMapBackground({
   mapName,
+  gameName,
   config,
 }: {
   mapName: string;
+  /** The mission's game, which says what the map's features look like. */
+  gameName?: string;
   config: MapPreviewConfig;
 }) {
   const assets = useMissionMapAssets(mapName);
   const wireframe = config.style === "heightmap";
+  const features = useMapFeatureSet(
+    assets.enginePath,
+    assets.dataDir,
+    mapName,
+    gameName,
+    !wireframe,
+  );
   const ready = wireframe ? assets.heightReady : assets.ready;
 
   // A dark backing so a transparent render (a skyless wireframe, or a textured map
@@ -44,6 +55,7 @@ export function MissionMapBackground({
           maxHeight={assets.maxHeight}
           worldWidth={assets.worldWidth}
           worldHeight={assets.worldHeight}
+          features={features.set}
         />
       )}
     </div>
@@ -58,13 +70,23 @@ export function MissionMapBackground({
  */
 export function MissionMapSideGraphic({
   mapName,
+  gameName,
   config,
 }: {
   mapName: string;
+  /** The mission's game, which says what the map's features look like. */
+  gameName?: string;
   config: MapPreviewConfig;
 }) {
   const assets = useMissionMapAssets(mapName);
   const wireframe = config.style === "heightmap";
+  const features = useMapFeatureSet(
+    assets.enginePath,
+    assets.dataDir,
+    mapName,
+    gameName,
+    !wireframe,
+  );
   const ready = wireframe ? assets.heightReady : assets.ready;
 
   if (assets.error) return null;
@@ -95,6 +117,7 @@ export function MissionMapSideGraphic({
       maxHeight={assets.maxHeight}
       worldWidth={assets.worldWidth}
       worldHeight={assets.worldHeight}
+      features={features.set}
     />
   );
 }

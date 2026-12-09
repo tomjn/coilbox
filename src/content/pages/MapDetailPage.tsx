@@ -22,6 +22,7 @@ import { HubPageButton, HubSendControl } from "@/hub/manualSend/HubSendControl";
 import { useMapHubState } from "@/hub/manualSend/status";
 import { UploadToHubButton } from "@/hub/upload/UploadToHubButton";
 import { formatDate } from "@/lib/format";
+import { useMapFeatureSet } from "@/lib/mapFeatures/useMapFeatureSet";
 import type { MapScene3D } from "@/lib/mapScene";
 import { notify } from "@/notify/notify";
 import { isProfileHidden } from "@/profile/hidden";
@@ -118,6 +119,14 @@ export default function MapDetailPage() {
     decoded,
   );
   const skybox = useUnitsyncMapSkybox(
+    selected?.enginePath,
+    selected?.rootPath,
+    decoded,
+  );
+  // The map's trees and rocks on the 3D preview (issue #5838), with the
+  // feature types of the player's last skirmish game, since a map shown on its
+  // own has none.
+  const features = useMapFeatureSet(
     selected?.enginePath,
     selected?.rootPath,
     decoded,
@@ -281,6 +290,7 @@ export default function MapDetailPage() {
         worldWidth={world.worldWidth || 16}
         worldHeight={world.worldHeight || 16}
         onScene={onScene}
+        features={features.set}
       />
     );
 

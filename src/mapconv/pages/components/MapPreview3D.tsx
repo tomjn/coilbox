@@ -13,11 +13,22 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DDSLoader } from "three/addons/loaders/DDSLoader.js";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  createFeaturesLayer,
+  type MapFeatureSet,
+} from "@/lib/mapFeatures/featuresLayer";
 import type { MapScene3D } from "@/lib/mapScene";
 import { useCanvas3D } from "@/lib/useCanvas3D";
+import type { HeightField } from "@/placement/terrain";
 import { useReduceMotion } from "../../../general/display";
 import type { MapAppearance } from "../../bindings";
-import { decimateHeights, type HeightWords } from "../../heightGrid";
+import {
+  type DecimatedHeights,
+  decimateHeights,
+  type HeightWords,
+  northUpSamples,
+  samplesFromPixels,
+} from "../../heightGrid";
 import { getHeightWords, getImageInfo } from "../../imageCache";
 import {
   type SkyboxProblem,
@@ -276,10 +287,9 @@ type Stage = {
  * without it samples nearest rather than silently drawing nothing.
  */
 function heightWordsTexture(
-  grid: HeightWords,
+  { data, width, height }: DecimatedHeights,
   renderer: THREE.WebGLRenderer,
 ): THREE.DataTexture {
-  const { data, width, height } = decimateHeights(grid, GRID_MAX);
   const tex = new THREE.DataTexture(
     data,
     width,
@@ -296,6 +306,27 @@ function heightWordsTexture(
   tex.colorSpace = THREE.NoColorSpace;
   tex.needsUpdate = true;
   return tex;
+}
+
+/**
+ * A height picture's samples, read back through a canvas, or null when the
+ * picture cannot be drawn into one. Eight bits deep, which is what the texture
+ * made from the same picture displaces by.
+ */
+function pictureField(image: unknown): HeightField | null {
+  if (!(image instanceof HTMLImageElement || image instanceof ImageBitmap)) {
+    return null;
+  }
+  const { width, height } = image;
+  if (!width || !height) return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) return null;
+  context.drawImage(image, 0, 0);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  return { width, height, samples: samplesFromPixels(pixels, width, height) };
 }
 
 /**
@@ -338,6 +369,7 @@ export function MapPreview3D({
   clearAir = false,
   expandBounds,
   onScene,
+  features,
 }: {
   /** File path to the heightmap image (mapconv flow); resolved via `mc_image_info`. */
   heightmapPath?: string;
@@ -451,6 +483,12 @@ export function MapPreview3D({
    * callback does not rebuild the scene. The latest one is always the one
    * called. */
   onScene?: (handle: MapScene3D | null) => void;
+  /**
+   * The map's features, such as its trees and rocks, to stand on the ground as
+   * their models (issue #5838). Not drawn on a wireframe render, which shows
+   * the shape of the ground alone.
+   */
+  features?: MapFeatureSet | null;
 }) {
   // Setting-aware reduce-motion (General settings -> Motion & effects), which
   // itself follows the OS preference in its default "system" mode.
@@ -480,6 +518,15 @@ export function MapPreview3D({
   const [skyProblem, setSkyProblem] = useState<SkyboxProblem | null>(null);
   const [water, setWater] = useState(true);
   const [wireframe, setWireframe] = useState(false);
+  const [showFeatures, setShowFeatures] = useState(true);
+  // The heights the stage is displacing by, read on the CPU so the features
+  // stand on the ground that is drawn rather than on a second reading of it.
+  const [ground, setGround] = useState<{
+    stage: Stage;
+    field: HeightField;
+    min: number;
+    max: number;
+  } | null>(null);
   const [expanded, setExpanded] = useState(false);
   const expandedStyle = useExpandedFrame(expandBounds, expanded);
 
@@ -1270,24 +1317,34 @@ uniform vec2 wPlane;`,
     if (!stage || (!grid && !heightPicture)) return;
     let cancelled = false;
     let tex: THREE.Texture | undefined;
-    const lay = (loaded: THREE.Texture) => {
+    const lay = (loaded: THREE.Texture, field: HeightField | null) => {
       tex = loaded;
       if (cancelled) return loaded.dispose();
       loaded.colorSpace = THREE.NoColorSpace;
       stage.setRelief({ tex: loaded, min: reliefMin, max: reliefMax });
       setReliefOnStage(stage);
+      setGround(
+        field ? { stage, field, min: reliefMin, max: reliefMax } : null,
+      );
     };
-    if (grid) lay(heightWordsTexture(grid, stage.renderer));
-    else if (heightPicture)
+    if (grid) {
+      const decimated = decimateHeights(grid, GRID_MAX);
+      lay(heightWordsTexture(decimated, stage.renderer), {
+        width: decimated.width,
+        height: decimated.height,
+        samples: northUpSamples(decimated),
+      });
+    } else if (heightPicture)
       new THREE.TextureLoader()
         .loadAsync(heightPicture)
-        .then(lay)
+        .then((loaded) => lay(loaded, pictureField(loaded.image)))
         .catch(() => {
           if (!cancelled) setFailed(true);
         });
     return () => {
       cancelled = true;
       setReliefOnStage((on) => (on === stage ? null : on));
+      setGround((on) => (on?.stage === stage ? null : on));
       stage.setRelief(null);
       tex?.dispose();
     };
@@ -1373,6 +1430,36 @@ uniform vec2 wPlane;`,
       onSceneRef.current?.(null);
     };
   }, [stage, reliefOn]);
+  // The map's features, standing on the ground that is drawn. Built again
+  // when the ground or the features change, and not for a wireframe render.
+  const groundOn = ground && ground.stage === stage ? ground : null;
+  const showFeaturesRef = useRef(showFeatures);
+  showFeaturesRef.current = showFeatures;
+  const [featuresLayer, setFeaturesLayer] = useState<ReturnType<
+    typeof createFeaturesLayer
+  > | null>(null);
+  useEffect(() => {
+    if (!stage || !groundOn || !features || forceWireframe) return;
+    const layer = createFeaturesLayer(stage.handle, {
+      field: groundOn.field,
+      minHeight: groundOn.min,
+      maxHeight: groundOn.max,
+      worldWidth,
+      worldHeight,
+    });
+    layer.root.visible = showFeaturesRef.current;
+    void layer.draw(features);
+    setFeaturesLayer(layer);
+    return () => {
+      layer.dispose();
+      setFeaturesLayer(null);
+      stage.handle.render();
+    };
+  }, [stage, groundOn, features, forceWireframe, worldWidth, worldHeight]);
+  useEffect(() => {
+    featuresLayer?.setVisible(showFeatures);
+  }, [featuresLayer, showFeatures]);
+
   // What is on its way to the ground and not there yet. A wireframe render
   // has no colour to wait for.
   const reliefPending = !reliefOn && !!(grid || heightPicture || heightmapPath);
@@ -1505,6 +1592,16 @@ uniform vec2 wPlane;`,
                 />
                 <Trans>Wireframe</Trans>
               </label>
+              {features && features.placed.length > 0 && !forceWireframe && (
+                // biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association)
+                <label className="flex items-center gap-2">
+                  <Checkbox
+                    checked={showFeatures}
+                    onCheckedChange={(v) => setShowFeatures(v === true)}
+                  />
+                  <Trans>Features</Trans>
+                </label>
+              )}
             </div>
           )}
           {mapTools && reliefOn && (

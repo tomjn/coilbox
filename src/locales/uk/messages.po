@@ -24099,6 +24099,10 @@ msgstr "Рекомендовані"
 msgid "Featured games"
 msgstr "Рекомендовані ігри"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+msgid "Features"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Features file (-features)"

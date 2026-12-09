@@ -862,6 +862,7 @@ export function MissionEditorDrawer({
               <PreviewBox>
                 <MissionMapBackground
                   mapName={mission.snapshot.mapName}
+                  gameName={mission.snapshot.gameName}
                   config={mission.panoramaMap}
                 />
               </PreviewBox>
@@ -958,6 +959,7 @@ export function MissionEditorDrawer({
               <PreviewBox>
                 <MissionMapSideGraphic
                   mapName={mission.snapshot.mapName}
+                  gameName={mission.snapshot.gameName}
                   config={mission.sideGraphicMap}
                 />
               </PreviewBox>

@@ -24099,6 +24099,10 @@ msgstr "Destacados"
 msgid "Featured games"
 msgstr "Juegos destacados"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+msgid "Features"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Features file (-features)"
