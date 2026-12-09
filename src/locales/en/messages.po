@@ -4023,6 +4023,10 @@ msgstr "{missingCount, plural, one {# unit type this scenario names is not in {g
 msgid "{missingCount} of this model's textures are not in {archive}, so those faces are drawn plain: <0>{missingNames}</0>."
 msgstr "{missingCount} of this model's textures are not in {archive}, so those faces are drawn plain: <0>{missingNames}</0>."
 
+#: src/play/pages/SkirmishPage.tsx
+msgid "{missingGame} is not offered here"
+msgstr "{missingGame} is not offered here"
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "{missingTextureFaces} faces are flat because their tile is missing."
 msgstr "{missingTextureFaces} faces are flat because their tile is missing."
@@ -43444,6 +43448,10 @@ msgstr "The rescan could not read what is installed ({error})."
 #: src/multiplayer/battle/useBattleRoom.ts
 msgid "The rescan could not read what is installed."
 msgstr "The rescan could not read what is installed."
+
+#: src/play/pages/SkirmishPage.tsx
+msgid "The rest of \"{presetName}\" was loaded onto {gameName}."
+msgstr "The rest of \"{presetName}\" was loaded onto {gameName}."
 
 #: src/play/pages/SkirmishPage.tsx
 msgid "The rest of \"{presetName}\" was loaded onto {gameName}. Install the game to load it whole."

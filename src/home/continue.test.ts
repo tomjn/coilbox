@@ -20,6 +20,15 @@ vi.mock("../multiplayer/chat/mentionCue", () => ({
   triggerMentionCue: () => {},
 }));
 
+const filter = vi.hoisted(() => ({ allowed: null as string[] | null }));
+vi.mock("../profile/profile", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getGameMatcher: () => {
+    const allowed = filter.allowed;
+    return allowed ? (name: string) => allowed.includes(name) : null;
+  },
+}));
+
 import type { Campaign, ProgressFile } from "../campaign/model";
 import { listedHandmadeMaps } from "../conquest/handmade/conquest";
 import type { ConquestStateFile } from "../conquest/model";
@@ -943,5 +952,21 @@ describe("collectCandidates", () => {
     const ranked = rankCandidates(collectCandidates(sources, NOW), NOW);
     expect(ranked.map((c) => c.kind)).toEqual(["skirmish", "warpath"]);
     expect(ranked[0].title).toBe("Supreme Isthmus");
+  });
+});
+
+describe("skirmishCandidate under a game filter", () => {
+  const draft = {
+    ...defaultSkirmishDraft,
+    gameName: "Other 1.0",
+    mapName: "Map A",
+    touchedAt: 1,
+  };
+
+  it("does not name a game the filter excludes", () => {
+    filter.allowed = ["Allowed 1.0"];
+    expect(skirmishCandidate(draft, [])).toBeUndefined();
+    filter.allowed = null;
+    expect(skirmishCandidate(draft, [])?.detail).toBe("Other");
   });
 });

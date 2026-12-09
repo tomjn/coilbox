@@ -7,7 +7,7 @@ import { useUnitsyncGameHeaders } from "@/content/config";
 import { useHostContent } from "@/multiplayer/battles/useHostContent";
 import { GamePickerField } from "@/play/pages/components/GamePickerButton";
 import { presentationFiles } from "@/profile/fileSource";
-import { getProfileSound } from "@/profile/profile";
+import { getGameMatcher, getProfileSound } from "@/profile/profile";
 import {
   defaultMusicSource,
   MUSIC_GAME_KEY,
@@ -36,6 +36,10 @@ export function MusicSource() {
     content.target?.dataDir,
   );
   const { tracks, loading } = useGameMusic();
+  // A game the distribution's filter excludes reads as none picked. The saved
+  // value stays, so it comes back when the filter is lifted.
+  const match = getGameMatcher();
+  const picked = !match || match(game) ? game : "";
 
   return (
     <>
@@ -83,11 +87,11 @@ export function MusicSource() {
       {source === "game" && (
         <SettingRow
           label={t`Game`}
-          description={trackCount(game, loading, tracks.length)}
+          description={trackCount(picked, loading, tracks.length)}
         >
           <div className="w-64">
             <GamePickerField
-              value={game}
+              value={picked}
               onValueChange={setGame}
               games={content.games}
               headers={gameHeaders}

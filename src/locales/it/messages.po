@@ -4912,6 +4912,10 @@ msgstr "{missingCount, plural, one {# tipo di unità indicato da questo scenario
 msgid "{missingCount} of this model's textures are not in {archive}, so those faces are drawn plain: <0>{missingNames}</0>."
 msgstr "{missingCount} texture di questo modello non sono in {archive}, quindi quelle facce sono disegnate semplici: <0>{missingNames}</0>."
 
+#: src/play/pages/SkirmishPage.tsx
+msgid "{missingGame} is not offered here"
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "{missingTextureFaces} faces are flat because their tile is missing."
@@ -52983,6 +52987,10 @@ msgstr "La nuova scansione non ha potuto leggere cosa è installato ({error})."
 #, fuzzy
 msgid "The rescan could not read what is installed."
 msgstr "La nuova scansione non ha potuto leggere cosa è installato."
+
+#: src/play/pages/SkirmishPage.tsx
+msgid "The rest of \"{presetName}\" was loaded onto {gameName}."
+msgstr ""
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy

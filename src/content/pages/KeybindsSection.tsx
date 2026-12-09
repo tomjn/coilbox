@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { SettingList, SettingRow } from "@/components/SettingRow";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
+import { withinGameFilter } from "@/profile/gameScope";
 import { useImportParam } from "../../deeplink/useImportParam";
 import { useSkirmishDraft } from "../../play/drafts";
 import { GamePickerField } from "../../play/pages/components/GamePickerButton";
@@ -61,7 +62,7 @@ export default function KeybindsSection() {
 
   const scan = useUnitsyncScan(enginePath, rootPath);
   const games = useMemo(
-    () => withoutGeneratedGames(scan.data?.games ?? []),
+    () => withinGameFilter(withoutGeneratedGames(scan.data?.games ?? [])),
     [scan.data],
   );
   const { headers: gameHeaders } = useUnitsyncGameHeaders(enginePath, rootPath);

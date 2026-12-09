@@ -4912,6 +4912,10 @@ msgstr "{missingCount, plural, one {# τύπος μονάδας που αναφ�
 msgid "{missingCount} of this model's textures are not in {archive}, so those faces are drawn plain: <0>{missingNames}</0>."
 msgstr "{missingCount} από τις υφές αυτού του μοντέλου δεν υπάρχουν στο {archive}, οπότε εκείνες οι όψεις σχεδιάζονται απλές: <0>{missingNames}</0>."
 
+#: src/play/pages/SkirmishPage.tsx
+msgid "{missingGame} is not offered here"
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "{missingTextureFaces} faces are flat because their tile is missing."
@@ -52983,6 +52987,10 @@ msgstr "Η νέα σάρωση δεν μπόρεσε να διαβάσει τι 
 #, fuzzy
 msgid "The rescan could not read what is installed."
 msgstr "Η νέα σάρωση δεν μπόρεσε να διαβάσει τι είναι εγκατεστημένο."
+
+#: src/play/pages/SkirmishPage.tsx
+msgid "The rest of \"{presetName}\" was loaded onto {gameName}."
+msgstr ""
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy

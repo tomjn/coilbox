@@ -4911,6 +4911,10 @@ msgstr "{missingCount, plural, other {此场景引用的 # 种单位不在 {game
 msgid "{missingCount} of this model's textures are not in {archive}, so those faces are drawn plain: <0>{missingNames}</0>."
 msgstr "此模型有 {missingCount} 张纹理不在 {archive} 中，因此这些面以纯色绘制：<0>{missingNames}</0>。"
 
+#: src/play/pages/SkirmishPage.tsx
+msgid "{missingGame} is not offered here"
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "{missingTextureFaces} faces are flat because their tile is missing."
@@ -52953,6 +52957,10 @@ msgstr "重新扫描无法读取已安装的内容（{error}）。"
 #, fuzzy
 msgid "The rescan could not read what is installed."
 msgstr "重新扫描无法读取已安装的内容。"
+
+#: src/play/pages/SkirmishPage.tsx
+msgid "The rest of \"{presetName}\" was loaded onto {gameName}."
+msgstr ""
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy

@@ -21,6 +21,7 @@ import { errorText } from "@/lib/helpers";
 import { readHeightGrid } from "@/placement/terrain";
 import { useSkirmishDraft } from "@/play/drafts";
 import { GamePickerField } from "@/play/pages/components/GamePickerButton";
+import { withinGameFilter } from "@/profile/gameScope";
 import { useUnitDefs } from "@/workshop/config";
 import { mcReadMapinfo, mcSmfHeights } from "../../bindings";
 import { readMetalGrid } from "../../metalGrid";
@@ -82,7 +83,7 @@ export function PlayabilityPanel({
   const { selected } = useScanTargetSelection();
   const scan = useUnitsyncScan(selected?.enginePath, selected?.rootPath);
   const games = useMemo(
-    () => withoutGeneratedGames(scan.data?.games ?? []),
+    () => withinGameFilter(withoutGeneratedGames(scan.data?.games ?? [])),
     [scan.data],
   );
   const { headers } = useUnitsyncGameHeaders(

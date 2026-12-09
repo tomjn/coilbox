@@ -5,6 +5,7 @@
  */
 
 import { useSetting } from "@picoframe/frame";
+import { withinGameFilter } from "@/profile/gameScope";
 import { useUnitsyncScan } from "../../../content/config";
 import { withoutGeneratedGames } from "../../../lib/generatedGames";
 import { usePreferredTarget } from "../../../play/config";
@@ -32,7 +33,9 @@ export function useTestGame() {
   // The scratch game is itself a game, so it comes back in every scan. Offering
   // it as a base would nest it inside itself, and the scenario editor's test
   // mutator is no better a base than this one is.
-  const games = uniqueByName(withoutGeneratedGames(scan.data?.games ?? []));
+  const games = uniqueByName(
+    withinGameFilter(withoutGeneratedGames(scan.data?.games ?? [])),
+  );
   const game = games.find((g) => g.name === gameName) ?? games[0];
 
   return { target, targetLoading, scan, games, game, setGameName };

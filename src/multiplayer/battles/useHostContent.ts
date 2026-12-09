@@ -7,6 +7,7 @@ import {
 } from "@/content/config";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
 import { usePreferredTarget } from "@/play/config";
+import { withinGameFilter } from "@/profile/gameScope";
 import { hexToI32 } from "../battle/config";
 
 /**
@@ -46,9 +47,9 @@ export function useHostContent(
     () =>
       Array.from(
         new Map(
-          withoutGeneratedGames(scan.data?.games ?? [], initialGame).map(
-            (g) => [g.name, g],
-          ),
+          withinGameFilter(
+            withoutGeneratedGames(scan.data?.games ?? [], initialGame),
+          ).map((g) => [g.name, g]),
         ).values(),
       ),
     [scan.data, initialGame],
@@ -66,9 +67,11 @@ export function useHostContent(
 
   // Default the game/map to the first scanned entry once a scan lands.
   useEffect(() => {
-    if (games.length > 0)
-      setGameName((c) => (games.some((g) => g.name === c) ? c : games[0].name));
-  }, [games]);
+    if (!scan.data) return;
+    setGameName((c) =>
+      games.some((g) => g.name === c) ? c : (games[0]?.name ?? ""),
+    );
+  }, [scan.data, games]);
   useEffect(() => {
     if (maps.length > 0)
       setMapName((c) => (maps.some((m) => m.name === c) ? c : maps[0].name));

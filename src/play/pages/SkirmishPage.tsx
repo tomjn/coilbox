@@ -66,6 +66,7 @@ import {
   launchRequirements,
   missingLaunchDependency,
 } from "@/play/launchContent";
+import { withinGameFilter } from "@/profile/gameScope";
 import type { StartRect } from "@/startbox/geometry";
 import { isBoxMode, startPosNote } from "@/startbox/mode";
 import {
@@ -326,8 +327,11 @@ export default function SkirmishPage() {
     () => withoutGeneratedGames(scan.data?.games ?? [], gameName),
     [scan.data, gameName],
   );
+  // What the setup may be on. `games` is everything installed, which the
+  // dependency check and preset export still need.
+  const offered = useMemo(() => withinGameFilter(games), [games]);
   const maps = mergeMapTiers(scan.data?.maps ?? [], thumbs, meta);
-  const selectedGame = games.find((g) => g.name === gameName) ?? null;
+  const selectedGame = offered.find((g) => g.name === gameName) ?? null;
   // Fall back to the first map so a map is shown the instant maps load, without
   // waiting for the auto-pick effect below to commit `mapName`.
   const selectedMap = maps.find((m) => m.name === mapName) ?? maps[0] ?? null;
@@ -375,11 +379,16 @@ export default function SkirmishPage() {
 
   // Default the game/map selections to the first available once a scan lands.
   useEffect(() => {
-    if (games.length > 0)
-      setGameName((cur) =>
-        games.some((g) => g.name === cur) ? cur : games[0].name,
-      );
-  }, [games]);
+    if (offered.length === 0 || offered.some((g) => g.name === gameName))
+      return;
+    // An installed game the filter excludes leaves behind options and unit
+    // restrictions that mean nothing to the game the setup moves to.
+    if (games.some((g) => g.name === gameName)) {
+      setModOptionValues({});
+      setRestrictions(undefined);
+    }
+    setGameName(offered[0].name);
+  }, [offered, games, gameName]);
   useEffect(() => {
     if (maps.length > 0)
       setMapName((cur) =>
@@ -817,12 +826,21 @@ export default function SkirmishPage() {
   // the picker, but a preset saved on one still has its game here.
   const scannedGameNames = (scan.data?.games ?? []).map((g) => g.name);
 
+  // Installed, but the distribution's game filter leaves it out.
+  const isExcludedGame = (name: string) =>
+    scannedGameNames.includes(name) &&
+    !withinGameFilter(scan.data?.games ?? []).some((g) => g.name === name);
+
   const notifyGameMissing = (p: SkirmishPreset) => {
     const missingGame = p.gameName;
     const presetName = p.name;
     void notify({
-      title: t`You do not have ${missingGame}`,
-      body: t`The rest of "${presetName}" was loaded onto ${gameName}. Install the game to load it whole.`,
+      title: isExcludedGame(missingGame)
+        ? t`${missingGame} is not offered here`
+        : t`You do not have ${missingGame}`,
+      body: isExcludedGame(missingGame)
+        ? t`The rest of "${presetName}" was loaded onto ${gameName}.`
+        : t`The rest of "${presetName}" was loaded onto ${gameName}. Install the game to load it whole.`,
       level: "warning",
     });
   };
@@ -842,7 +860,7 @@ export default function SkirmishPage() {
     if (
       selection.parts.includes("game") &&
       p.gameName !== gameName &&
-      !scannedGameNames.includes(p.gameName)
+      (!scannedGameNames.includes(p.gameName) || isExcludedGame(p.gameName))
     ) {
       taken = withoutGame(selection);
       notifyGameMissing(p);
@@ -1543,7 +1561,7 @@ export default function SkirmishPage() {
           </StartPosCard>
           <GameSelectCard
             game={selectedGame}
-            games={games}
+            games={offered}
             headers={gameHeaders}
             gamesLoading={gamesLoading}
             scanError={scan.error}
