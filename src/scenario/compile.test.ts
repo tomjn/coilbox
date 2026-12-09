@@ -679,3 +679,35 @@ describe("a hunt order", () => {
     expect(emitted).not.toContain('kind = "hunt"');
   });
 });
+
+describe("placed features (issue #5841)", () => {
+  const feature = {
+    id: "wreck",
+    featureDef: "armcom_dead",
+    pos: { x: 640, z: 320 },
+    heading: -1.5,
+  };
+
+  it("emits each one with its type, position and heading", () => {
+    const emitted = compileScenario(build({ features: [feature] }));
+    expect(emitted).toContain("features = {");
+    expect(emitted).toContain('id = "wreck"');
+    expect(emitted).toContain('featureDef = "armcom_dead"');
+    expect(emitted).toContain("pos = { x = 640, z = 320 }");
+    expect(emitted).toContain("heading = -1.5");
+  });
+
+  it("emits the difficulty range, like an actor's", () => {
+    const emitted = compileScenario(
+      build({ features: [{ ...feature, difficulty: { atLeast: "hard" } }] }),
+    );
+    expect(emitted).toContain('atLeast = "hard"');
+  });
+
+  it("emits nothing for a scenario that places none", () => {
+    expect(compileScenario(build())).not.toContain("features");
+    expect(compileScenario(build({ features: [] }))).toBe(
+      compileScenario(build()),
+    );
+  });
+});

@@ -427,6 +427,35 @@ function checkUnitNames(
   });
 }
 
+/**
+ * A feature taking the id of an actor, a group or a named prefab building.
+ * Triggers will name a placed feature by its id (issue #5846), so the three
+ * registries share one name space and the second to claim a name is the one
+ * reported (issue #5841).
+ */
+function checkFeatureIds(
+  mission: Record<string, unknown>,
+  issues: MissionIssue[],
+): void {
+  const taken = new Set([
+    ...declared(mission.actors),
+    ...declared(mission.groups),
+    ...declaredBuildings(mission.prefabs),
+  ]);
+  asArray(mission.features).forEach((raw, index) => {
+    const feature = asRecord(raw);
+    const id = feature.id;
+    if (typeof id !== "string" || id === "") return;
+    if (taken.has(id)) {
+      issues.push({
+        path: `${at("features", feature, index)}.id`,
+        message: t`"${id}" already names an actor, a group or a building, and a trigger naming it would reach only one of them.`,
+      });
+    }
+    taken.add(id);
+  });
+}
+
 /* -------------------------------------------------------------------------- *
  * Unit types the game does not have.
  *
@@ -694,7 +723,13 @@ function checkDifficulty(
     return at === -1 ? null : at;
   };
 
-  for (const list of ["actors", "groups", "prefabs", "triggers"] as const) {
+  for (const list of [
+    "actors",
+    "features",
+    "groups",
+    "prefabs",
+    "triggers",
+  ] as const) {
     asArray(mission[list]).forEach((raw, index) => {
       const entry = asRecord(raw);
       const range = entry.difficulty;
@@ -787,6 +822,7 @@ export function validateMission(
 
   checkDifficulty(mission, issues);
   checkUnitNames(mission, issues);
+  checkFeatureIds(mission, issues);
   checkPositions(mission, map, issues);
   checkUnitDefs(mission, units, issues);
   checkText(mission, issues);
@@ -814,6 +850,7 @@ export function validateMission(
 const PART: Record<string, MessageDescriptor> = {
   mission: msg`Mission`,
   actors: msg`Actor`,
+  features: msg`Feature`,
   groups: msg`Group`,
   // The compiled mission still spells a base "prefabs", because the runtime a
   // game vendored reads that key. The editor calls it a base.

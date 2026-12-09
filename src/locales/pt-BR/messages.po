@@ -224,6 +224,10 @@ msgid "\"{id}\" already names an actor or another building, and a trigger naming
 msgstr "“{id}” já nomeia um ator ou outra construção, e um gatilho que o nomeie alcançaria só um deles."
 
 #: src/scenario/validate.ts
+msgid "\"{id}\" already names an actor, a group or a building, and a trigger naming it would reach only one of them."
+msgstr ""
+
+#: src/scenario/validate.ts
 #, fuzzy
 msgid "\"{id}\" has no engine team, so nothing can spawn for it. It names a spectator, or a participant the setup does not have."
 msgstr "“{id}” não tem equipe na engine, então nada pode surgir para ele. Ele nomeia um espectador ou um participante que a configuração não tem."
@@ -24082,6 +24086,10 @@ msgstr "Favoritar a forma {name}"
 #, fuzzy
 msgid "Favourites"
 msgstr "Favoritos"
+
+#: src/scenario/validate.ts
+msgid "Feature"
+msgstr ""
 
 #: src/content/libraryGames.ts
 #, fuzzy

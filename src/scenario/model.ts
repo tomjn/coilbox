@@ -139,6 +139,33 @@ export type ScenarioActor = {
 };
 
 /**
+ * One feature, a rock or a wreck or a tree, put on the map at the start.
+ *
+ * A feature belongs to no team, so it carries none. Triggers name one by `id`,
+ * and that id is not shared with an actor or a group's, so `validateMission`
+ * refuses a document where two of the three have the same one.
+ */
+export type ScenarioFeature = {
+  id: string;
+  /**
+   * The feature type, in the lowercased form `unitsyncFeatureDefs` lists it and
+   * the engine's `FeatureDefNames` keys it by.
+   */
+  featureDef: string;
+  pos: Point;
+  /**
+   * Which way the feature faces, in radians, as any angle and not one of four
+   * facings. 0 faces +z and a positive angle turns toward +x, the same
+   * convention `unitsyncMapFeatures` reports a map's own features in. The runtime
+   * converts it to the engine's 16 bit heading (0 to 65535 for a full turn) when
+   * it creates the feature, so the document never holds that number.
+   */
+  heading: number;
+  /** The difficulties this feature is placed at. Absent is every one. */
+  difficulty?: DifficultyRange;
+};
+
+/**
  * An order for a group, used both as a group's opening orders and as the
  * payload of a `give_orders` action. `target` on a guard or attack order is an
  * actor id or a group id. `team` on a hunt order is a participant id, and the
@@ -484,6 +511,12 @@ export interface Scenario {
   neutral?: ScenarioNeutral;
   zones: ScenarioZone[];
   actors: ScenarioActor[];
+  /**
+   * Features placed on the map at the start (issue #5841). Absent when there are
+   * none, so a document that places nothing is written as it always was, and one
+   * written before features existed loads with none.
+   */
+  features?: ScenarioFeature[];
   groups: ScenarioGroup[];
   /** The layouts this document's bases are placed from. */
   blueprints: BaseBlueprint[];
@@ -717,6 +750,20 @@ function parseActor(a: Record<string, unknown>): ScenarioActor | null {
     facing: parseFacing(a.facing),
     state: parseActorState(a.state),
     ...difficultyOf(a.difficulty),
+  };
+}
+
+function parseFeature(f: Record<string, unknown>): ScenarioFeature | null {
+  const fid = id(f.id);
+  const featureDef = id(f.featureDef);
+  const pos = parsePoint(f.pos);
+  if (fid === undefined || featureDef === undefined || !pos) return null;
+  return {
+    id: fid,
+    featureDef: featureDef.toLowerCase(),
+    pos,
+    heading: num(f.heading) ?? 0,
+    ...difficultyOf(f.difficulty),
   };
 }
 
@@ -1344,6 +1391,7 @@ export function parseScenario(value: unknown): Scenario | null {
   const teams = parseTeams(value.teams);
   const zones = parseRegistry(value.zones, parseZone);
   const actors = parseRegistry(value.actors, parseActor);
+  const features = parseRegistry(value.features, parseFeature);
   const groups = parseRegistry(value.groups, parseGroup);
   const split = parseBases(value);
   const triggers = parseRegistry(value.triggers, parseTrigger);
@@ -1354,6 +1402,7 @@ export function parseScenario(value: unknown): Scenario | null {
     !teams ||
     !zones ||
     !actors ||
+    !features ||
     !groups ||
     !split ||
     !triggers ||
@@ -1375,6 +1424,7 @@ export function parseScenario(value: unknown): Scenario | null {
     neutral: parseNeutral(value.neutral),
     zones,
     actors,
+    ...(features.length > 0 ? { features } : {}),
     groups,
     blueprints: split.blueprints,
     bases: split.bases,
@@ -1405,6 +1455,7 @@ export function usesDifficulty(scenario: Scenario): boolean {
     item.difficulty !== undefined;
   return (
     scenario.actors.some(ranged) ||
+    (scenario.features ?? []).some(ranged) ||
     scenario.groups.some(ranged) ||
     scenario.bases.some(ranged) ||
     scenario.triggers.some(ranged)
