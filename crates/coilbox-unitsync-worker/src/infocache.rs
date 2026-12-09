@@ -67,6 +67,18 @@ pub fn custom_params_key(game_archive: &str, checksum: &str) -> String {
     checksum_key(game_archive, checksum, "customparams", 'c')
 }
 
+/// Cache identity for the feature types a game defines, with the map's when the
+/// read names one: the game's sync checksum and the map's own identity (from
+/// [`map_key`]), in the `featuredefs` namespace (issue #5836).
+///
+/// Keyed like the unit defs and for the same reason, since a unit's corpse comes
+/// out of the unit defs and a changed dependency changes it. The map is part of
+/// the key because its `features/` folder adds to the answer.
+pub fn feature_defs_key(game_archive: &str, checksum: &str, map_identity: Option<&str>) -> String {
+    let identity = format!("{checksum}|{}", map_identity.unwrap_or(""));
+    checksum_key(game_archive, &identity, "featuredefs", 'f')
+}
+
 /// The shared body of the checksum-keyed identities above: the cache version,
 /// the namespace, the archive and the checksum, behind a one-letter prefix that
 /// keeps them apart from the file-identity keys.
@@ -243,6 +255,22 @@ mod tests {
             unitdefs_key("BAR.sdd", "deadbeef"),
             "the defs and the consumer index must not share an entry"
         );
+    }
+
+    #[test]
+    fn a_feature_defs_key_moves_with_the_game_and_the_map() {
+        let game = feature_defs_key("BAR.sdd", "deadbeef", None);
+        assert_ne!(game, feature_defs_key("BAR.sdd", "cafef00d", None));
+        assert_ne!(
+            game,
+            feature_defs_key("BAR.sdd", "deadbeef", Some("mTumult")),
+            "the game alone and the game on a map are different answers"
+        );
+        assert_ne!(
+            feature_defs_key("BAR.sdd", "deadbeef", Some("mTumult")),
+            feature_defs_key("BAR.sdd", "deadbeef", Some("mPersepolis"))
+        );
+        assert_ne!(game, unitdefs_key("BAR.sdd", "deadbeef"));
     }
 
     fn temp_dir(tag: &str) -> std::path::PathBuf {

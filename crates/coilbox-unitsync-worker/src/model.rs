@@ -1017,6 +1017,56 @@ pub struct CustomParamsOutput {
     pub errors: Vec<String>,
 }
 
+/// One kind of feature (a tree, a rock, a wreck, a heap) the engine would load,
+/// read the way the engine's `CFeatureDefHandler::CreateFeatureDef` reads it
+/// (issue #5836).
+#[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct FeatureTypeDef {
+    /// The def's name, lowercased, which is how the engine names it and how a
+    /// unit's `corpse`, a feature's `featureDead` and a map's feature list refer
+    /// to it. A feature a unit carries is `<unit>_<name>`.
+    pub name: String,
+    /// The def's `object`: the model file, in the form a unitdef's `objectname`
+    /// takes, so the model reader that takes an `objectname` takes this. Absent
+    /// for a feature that has no model, such as a geothermal vent a game draws
+    /// another way.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub object: Option<String>,
+    /// Footprint in build squares, as `footprintX` states it. At least 1, which
+    /// is what the engine makes of an absent or smaller value.
+    pub footprint_x: u32,
+    /// Footprint in build squares, as `footprintZ` states it.
+    pub footprint_z: u32,
+    pub metal: f64,
+    pub energy: f64,
+    /// Whether a builder can reclaim it. Without a `reclaimable` key the engine
+    /// answers `true` unless the def says `indestructible`.
+    pub reclaimable: bool,
+    /// Whether it blocks units and building. `true` unless the def says not.
+    pub blocking: bool,
+}
+
+/// Output of the `--feature-defs` mode: every feature type the engine would load
+/// for a game, and for that game on a given map (issue #5836).
+///
+/// One list rather than one per source. The engine builds it from the game's
+/// `features/` folder, the map archive's `features/` folder and each unit's
+/// `featuredefs` table (its corpse and heap, named `<unit>_<name>`), and a
+/// feature a later source overrides is one entry, so a reader gets the answer
+/// the engine would act on.
+#[derive(Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct FeatureDefsOutput {
+    /// Every feature type, in name order.
+    pub features: Vec<FeatureTypeDef>,
+    /// Sync checksum (from GetPrimaryModChecksum), over the archive plus every
+    /// dependency. Part of this read's cache key.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub checksum: Option<String>,
+    pub errors: Vec<String>,
+}
+
 /// One drawable batch inside a piece: an indexed triangle list whose corners all
 /// sample the same texture. An `.s3o` piece is always one batch, because the
 /// format binds one texture per model. A `.3do` piece is one batch per distinct
