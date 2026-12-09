@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Night Watch",
+  "description": "A dark amber look with a drawn title screen and stars behind the app.",
+  "author": "Coilbox",
+  "licence": "MIT",
+  "mode": "dark",
+  "accent": "amber",
+  "base": "navy",
+  "background": "hsl(230 35% 6%)",
+  "theme": {
+    "--color-background": "hsl(var(--background) / 0.6)",
+    "--color-sidebar": "hsl(var(--sidebar) / 0.7)"
+  },
+  "css": "skin.css",
+  "welcome": { "panel": "panels/title/index.html" },
+  "backdrop": { "panel": "panels/stars/index.html" }
+}
