@@ -75,6 +75,7 @@ pub enum Mode {
     FactionLogos(FactionLogosArgs),
     UnitDataset(UnitDatasetArgs),
     UnitDefs(UnitDefsArgs),
+    FeatureDefs(FeatureDefsArgs),
     UnitIcons(UnitIconsArgs),
     DefsProbe(DefsProbeArgs),
     CustomParams(CustomParamsArgs),
@@ -121,6 +122,7 @@ impl Mode {
             Mode::FactionLogos(args) => args.to_args(),
             Mode::UnitDataset(args) => args.to_args(),
             Mode::UnitDefs(args) => args.to_args(),
+            Mode::FeatureDefs(args) => args.to_args(),
             Mode::UnitIcons(args) => args.to_args(),
             Mode::DefsProbe(args) => args.to_args(),
             Mode::CustomParams(args) => args.to_args(),
@@ -1585,6 +1587,67 @@ impl UnitDefsArgs {
     }
 }
 
+/// `--feature-defs`: read every feature type the engine would load for `game`,
+/// and for `game` on `map` when one is named, disk-cached under `cache_dir` on the
+/// game's sync checksum and the map's identity (issue #5836).
+///
+/// A mode of its own rather than part of `--unit-defs`: it answers a short list
+/// where that one answers every key of every unit, and it is the only read that
+/// also mounts a map.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct FeatureDefsArgs {
+    pub game: String,
+    /// The map's name as unitsync lists it, such as "Tumult 1.2". Absent for the
+    /// game's own features alone.
+    pub map: Option<String>,
+    pub cache_dir: Option<String>,
+}
+
+impl FeatureDefsArgs {
+    /// Build the flags for `--feature-defs` mode: the flag itself, the game, the
+    /// optional map and the optional on-disk cache directory.
+    pub fn to_args(&self) -> Vec<String> {
+        let mut args = vec![
+            "--feature-defs".to_string(),
+            "--game".to_string(),
+            self.game.clone(),
+        ];
+        if let Some(map) = &self.map {
+            args.push("--map".to_string());
+            args.push(map.clone());
+        }
+        if let Some(dir) = &self.cache_dir {
+            args.push("--cache-dir".to_string());
+            args.push(dir.clone());
+        }
+        args
+    }
+
+    /// Recover a `--feature-defs` invocation from a worker argv. As with the
+    /// other modes' `from_args` functions, `args` may be exactly what
+    /// [`FeatureDefsArgs::to_args`] returns or a full process argv carrying
+    /// unrelated flags, which are skipped rather than rejected.
+    pub fn from_args(args: &[String]) -> Result<Self, String> {
+        let mut game = None;
+        let mut map = None;
+        let mut cache_dir = None;
+        let mut it = args.iter();
+        while let Some(a) = it.next() {
+            match a.as_str() {
+                "--game" => game = it.next().cloned(),
+                "--map" => map = it.next().cloned(),
+                "--cache-dir" => cache_dir = it.next().cloned(),
+                _ => {}
+            }
+        }
+        Ok(FeatureDefsArgs {
+            game: game.ok_or("--feature-defs needs --game")?,
+            map: map.filter(|map| !map.is_empty()),
+            cache_dir,
+        })
+    }
+}
+
 /// `--unit-icons`: the icon type each of `game`'s units draws on the map, and
 /// each icon type's picture and size, with the pictures written as PNG files
 /// under `cache_dir`.
@@ -3030,6 +3093,33 @@ mod tests {
         let original = unit_defs_args();
         let recovered = UnitDefsArgs::from_args(&original.to_args()).expect("valid argv");
         assert_eq!(recovered, original);
+    }
+
+    #[test]
+    fn feature_defs_round_trips_through_to_args_and_from_args() {
+        let with_map = FeatureDefsArgs {
+            game: "BAR.sdd".into(),
+            map: Some("Tumult 1.2".into()),
+            cache_dir: Some("/cache/info".into()),
+        };
+        let recovered = FeatureDefsArgs::from_args(&with_map.to_args()).expect("valid argv");
+        assert_eq!(recovered, with_map);
+
+        let game_only = FeatureDefsArgs {
+            game: "BAR.sdd".into(),
+            ..Default::default()
+        };
+        let args = game_only.to_args();
+        assert!(!args.contains(&"--map".to_string()));
+        assert_eq!(
+            FeatureDefsArgs::from_args(&args).expect("valid argv"),
+            game_only
+        );
+    }
+
+    #[test]
+    fn feature_defs_needs_a_game() {
+        assert!(FeatureDefsArgs::from_args(&["--feature-defs".to_string()]).is_err());
     }
 
     #[test]

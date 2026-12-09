@@ -29,13 +29,14 @@ use sidecar::{
     build_archive_extract_args, build_archive_file_args, build_archive_members_args,
     build_archive_tree_args, build_args, build_compat_palette_args, build_config_args,
     build_config_set_args, build_convert_3do_args, build_custom_params_args, build_defs_probe_args,
-    build_faction_logos_args, build_game_args, build_game_headers_args, build_height_field_args,
-    build_heightmap_args, build_lua_args, build_lua_compat_args, build_lua_repl_args,
-    build_map_info_args, build_map_meta_args, build_map_skybox_args, build_metal_field_args,
-    build_metalmap_args, build_minimap_args, build_skirmish_ai_args, build_thumbnails_args,
-    build_unit_buildpics_args, build_unit_dataset_args, build_unit_defs_args,
-    build_unit_icons_args, build_unit_model_args, build_unit_models_args, build_unit_render_args,
-    build_unit_render_keys_args, build_unit_script_args, find_unitsync, resolve_sidecar,
+    build_faction_logos_args, build_feature_defs_args, build_game_args, build_game_headers_args,
+    build_height_field_args, build_heightmap_args, build_lua_args, build_lua_compat_args,
+    build_lua_repl_args, build_map_info_args, build_map_meta_args, build_map_skybox_args,
+    build_metal_field_args, build_metalmap_args, build_minimap_args, build_skirmish_ai_args,
+    build_thumbnails_args, build_unit_buildpics_args, build_unit_dataset_args,
+    build_unit_defs_args, build_unit_icons_args, build_unit_model_args, build_unit_models_args,
+    build_unit_render_args, build_unit_render_keys_args, build_unit_script_args, find_unitsync,
+    resolve_sidecar,
 };
 use std::collections::HashMap;
 use std::io::{BufRead, Read};
@@ -1340,6 +1341,38 @@ async fn unitsync_unit_defs<R: Runtime>(
     );
     let envs = loader_envs(&engine_dir, &data_dir);
     run_worker(bin, args, envs, SCAN_TIMEOUT, "unit defs", None).await
+}
+
+/// `unitsync_feature_defs`: every feature type the engine would load for a game,
+/// and for the game on a map when `map` is given (issue #5836).
+///
+/// Answers `{ features: FeatureType[], errors, checksum? }`, in name order, as the
+/// engine builds the list: the game's `features/` folder, the map archive's
+/// `features/` folder and each unit's corpse and heap. `map` is the name unitsync
+/// lists the map under, such as "Tumult 1.2". Disk-cached on the game's sync
+/// checksum and the map's identity, so a game update invalidates it.
+#[tauri::command]
+async fn unitsync_feature_defs<R: Runtime>(
+    app: AppHandle<R>,
+    engine_path: String,
+    data_dir: String,
+    game_archive: String,
+    map: Option<String>,
+) -> CliResult {
+    let (bin, libpath, engine_dir) = match prepare(&engine_path) {
+        Ok(v) => v,
+        Err(e) => return CliResult::err(e),
+    };
+    let cache_dir = info_cache_dir(&app).map(|p| p.to_string_lossy().into_owned());
+    let args = build_feature_defs_args(
+        &libpath.to_string_lossy(),
+        &data_dir,
+        &game_archive,
+        map.as_deref(),
+        cache_dir.as_deref(),
+    );
+    let envs = loader_envs(&engine_dir, &data_dir);
+    run_worker(bin, args, envs, SCAN_TIMEOUT, "feature defs", None).await
 }
 
 /// `unitsync_unit_icons`: the icon type each of a game's units draws on the map,
@@ -3087,6 +3120,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             unitsync_faction_logos,
             unitsync_unit_dataset,
             unitsync_unit_defs,
+            unitsync_feature_defs,
             unitsync_unit_icons,
             unitsync_custom_params,
             unitsync_unit_model,

@@ -230,6 +230,31 @@ pub fn build_unit_defs_args(
     args
 }
 
+/// Build args for `--feature-defs` mode: the game whose feature types to read,
+/// the map to read them on when there is one, plus the optional on-disk info-blob
+/// cache dir (issue #5836).
+///
+/// The mode's fields live once in `coilbox_unitsync_worker::FeatureDefsArgs`, so
+/// this function only has to add `--lib`/`--datadir`.
+pub fn build_feature_defs_args(
+    lib: &str,
+    datadir: &str,
+    game: &str,
+    map: Option<&str>,
+    cache_dir: Option<&str>,
+) -> Vec<String> {
+    let mut args = build_args(lib, datadir);
+    args.extend(
+        coilbox_unitsync_worker::Mode::FeatureDefs(coilbox_unitsync_worker::FeatureDefsArgs {
+            game: game.into(),
+            map: map.map(String::from),
+            cache_dir: cache_dir.map(String::from),
+        })
+        .to_args(),
+    );
+    args
+}
+
 /// Build args for `--unit-icons` mode: the game whose units' map icon types to
 /// read, and the cache directory the pictures and the record are written to.
 /// `asset_dir` additionally encodes each picture as the hub's `icon` asset
@@ -1923,6 +1948,37 @@ mod tests {
         assert!(!without.iter().any(|x| x == "--cache-dir"));
         let recovered = UnitDefsArgs::from_args(&without).expect("valid argv");
         assert_eq!(recovered.cache_dir, None);
+    }
+
+    /// What `build_feature_defs_args` writes, the worker's own `from_args` reads
+    /// back whole, and the flag tells it from the unit defs read (issue #5836).
+    #[test]
+    fn build_feature_defs_args_round_trips_through_the_worker_s_own_parser() {
+        use coilbox_unitsync_worker::FeatureDefsArgs;
+
+        let a = build_feature_defs_args(
+            "/eng/libunitsync.so",
+            "/data",
+            "BAR.sdd",
+            Some("Tumult 1.2"),
+            Some("/cache/info"),
+        );
+        assert!(a.contains(&"--feature-defs".to_string()));
+        assert!(!a.contains(&"--unit-defs".to_string()));
+        assert_eq!(
+            FeatureDefsArgs::from_args(&a).expect("valid argv"),
+            FeatureDefsArgs {
+                game: "BAR.sdd".into(),
+                map: Some("Tumult 1.2".into()),
+                cache_dir: Some("/cache/info".into()),
+            }
+        );
+
+        let without =
+            build_feature_defs_args("/eng/libunitsync.so", "/data", "BAR.sdd", None, None);
+        assert!(!without.iter().any(|x| x == "--map" || x == "--cache-dir"));
+        let recovered = FeatureDefsArgs::from_args(&without).expect("valid argv");
+        assert_eq!((recovered.map, recovered.cache_dir), (None, None));
     }
 
     #[test]

@@ -3966,6 +3966,60 @@ export const unitsyncUnitDefs = defineCommand<
   UnitDefsResult
 >("coilbox-unitsync", "unitsync_unit_defs");
 
+/**
+ * One kind of feature (a tree, a rock, a wreck, a heap) the engine would load,
+ * read the way the engine reads a featuredef (issue #5836).
+ */
+export interface FeatureType {
+  /**
+   * The def's name, lowercased, which is how the engine names it and how a
+   * unit's `corpse`, a feature's `featureDead` and a map's feature list refer to
+   * it. A feature a unit carries is `<unit>_<name>`.
+   */
+  name: string;
+  /**
+   * The def's `object`, in the form a unitdef's `objectname` takes, so the model
+   * reader that takes an `objectname` (`unitsyncUnitModel`) takes this. Absent
+   * for a feature with no model. A model that only the map ships is not in the
+   * game's archive, which is the only one that reader mounts.
+   */
+  object?: string;
+  /** Footprint in build squares. At least 1. */
+  footprintX: number;
+  footprintZ: number;
+  metal: number;
+  energy: number;
+  /** Whether a builder can reclaim it. */
+  reclaimable: boolean;
+  /** Whether it blocks units and building. */
+  blocking: boolean;
+}
+
+/**
+ * Every feature type the engine would load for a game, and for the game on a map
+ * when one is named (issue #5836).
+ */
+export interface FeatureDefsResult {
+  /** In name order. One entry per name, so a feature a later source overrides
+   *  is the version the engine would act on. */
+  features: FeatureType[];
+  checksum?: string;
+  errors: string[];
+}
+
+/**
+ * Load every feature type the engine would load: the game's `features/` folder,
+ * the map archive's `features/` folder when `map` is given, and each unit's
+ * corpse and heap. Lazy, since it runs the game's def pipeline, and disk-cached
+ * on the game's sync checksum and the map's identity. `gameArchive` is the
+ * primary archive name and `map` the name unitsync lists the map under, such as
+ * "Tumult 1.2".
+ */
+export const unitsyncFeatureDefs = defineCommand<
+  { enginePath: string; dataDir: string; gameArchive: string; map?: string },
+  FeatureDefsResult
+>("coilbox-unitsync", "unitsync_feature_defs");
+
 /** One Lua file in a game's archives that names a custom parameter. */
 export interface CustomParamSite {
   /** Path inside the game's archives, e.g.
