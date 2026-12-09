@@ -6,8 +6,7 @@ import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { MemoryRouter, useNavigate } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { run, profile } = vi.hoisted(() => ({
-  run: vi.fn(() => true),
+const { profile } = vi.hoisted(() => ({
   profile: vi.fn((): { backdrop?: { panel: string } } => ({
     backdrop: { panel: "panels/stars.html" },
   })),
@@ -17,7 +16,6 @@ vi.mock("@picoframe/frame", () => ({
 }));
 vi.mock("../general/quit", () => ({ quitApp: vi.fn() }));
 vi.mock("./activeSkin", () => ({ activeSkinId: () => "s1" }));
-vi.mock("./panelPlatform", () => ({ panelsRun: run }));
 vi.mock("../profile/profile", () => ({ getProfile: profile }));
 vi.mock("../profile/fileSource", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../profile/fileSource")>()),
@@ -28,7 +26,7 @@ import SkinBackdrop from "./SkinBackdrop";
 
 afterEach(() => {
   cleanup();
-  run.mockReturnValue(true);
+  vi.restoreAllMocks();
 });
 
 let go: (to: string) => void = () => {};
@@ -69,11 +67,15 @@ describe("SkinBackdrop", () => {
     expect(document.querySelector("iframe")).toBe(first);
   });
 
-  it("draws nothing where panels do not run, or with no backdrop", () => {
-    run.mockReturnValue(false);
-    expect(renderBackdrop().container.innerHTML).toBe("");
-    cleanup();
-    run.mockReturnValue(true);
+  it("draws on Linux, as srcdoc", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit",
+    );
+    renderBackdrop();
+    expect((await frame()).getAttribute("srcdoc")).toContain("<canvas>");
+  });
+
+  it("draws nothing with no backdrop", () => {
     profile.mockReturnValueOnce({});
     expect(renderBackdrop().container.innerHTML).toBe("");
   });

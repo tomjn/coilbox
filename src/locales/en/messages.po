@@ -21730,10 +21730,6 @@ msgstr "Has geometry"
 msgid "has happened"
 msgstr "has happened"
 
-#: src/skins/SkinInstallDrawer.tsx
-msgid "Has panels, which will not show on Linux"
-msgstr "Has panels, which will not show on Linux"
-
 #: src/content/unitFieldNotes.ts
 msgid "Has the attack order"
 msgstr "Has the attack order"
@@ -45546,10 +45542,6 @@ msgstr "This setup pack was made by a newer version of coilbox."
 #: src/skins/SkinTrialBar.tsx
 msgid "This skin could not be used"
 msgstr "This skin could not be used"
-
-#: src/profile/CustomPage.tsx
-msgid "This skin's panel does not run on Linux."
-msgstr "This skin's panel does not run on Linux."
 
 #: src/workshop/decodeTweakSet.ts
 msgid "This slot did not decode to a shape coilbox could read into a project, and it did not parse as Lua either, so it is kept for reference and left out of the compiled output."

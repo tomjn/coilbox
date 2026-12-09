@@ -11,18 +11,14 @@ import {
   skinCommit,
   skinDiscard,
 } from "./bindings";
-import { panelsRun } from "./panelPlatform";
 import { readSkin, type SkinContents } from "./readSkin";
 
 /**
  * What the player is asked to agree to. A panel can make sound with no audio
- * file at all, so where panels run, a panel counts as sound.
+ * file at all, so a panel counts as sound.
  */
 export function skinAsks(contains: SkinContents): SkinContents {
-  return {
-    ...contains,
-    sound: contains.sound || (contains.panel && panelsRun()),
-  };
+  return { ...contains, sound: contains.sound || contains.panel };
 }
 
 interface Props {
@@ -107,7 +103,6 @@ function Question({
   );
   const refused = refusals.length > 0;
   const asks = skinAsks(contains);
-  const panels = panelsRun();
   const isNew = (part: keyof SkinContents) =>
     agreed !== undefined && asks[part] && !agreed[part];
   // Skin-wide keys such as `lobby`, as `skin.json` spells them.
@@ -196,11 +191,7 @@ function Question({
                 )}
                 {asks.panel && (
                   <Part isNew={isNew("panel")}>
-                    {panels ? (
-                      <Trans>Runs scripts in panels</Trans>
-                    ) : (
-                      <Trans>Has panels, which will not show on Linux</Trans>
-                    )}
+                    <Trans>Runs scripts in panels</Trans>
                   </Part>
                 )}
                 {asks.sound && (
@@ -224,13 +215,13 @@ function Question({
                 <li>
                   <Trans>Change which servers Coilbox uses</Trans>
                 </li>
-                {!(asks.panel && panels) && (
+                {!asks.panel && (
                   <li>
                     <Trans>Reach the internet</Trans>
                   </li>
                 )}
               </ul>
-              {asks.panel && panels && (
+              {asks.panel && (
                 <p>
                   <Trans>
                     A panel can tell a server that Coilbox is open, and from
