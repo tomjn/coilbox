@@ -8,6 +8,8 @@ name: panel sandbox test
 
 on:
   workflow_dispatch:
+  push:
+    branches: [feat/5821-linux-panels]
 
 jobs:
   run:
