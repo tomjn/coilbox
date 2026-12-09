@@ -9,6 +9,7 @@ const COMMANDS: &[&str] = &[
     "unitsync_minimap",
     "unitsync_heightmap",
     "unitsync_height_field",
+    "unitsync_map_features",
     "unitsync_metal_field",
     "unitsync_metalmap",
     "unitsync_thumbnails",

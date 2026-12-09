@@ -4020,6 +4020,51 @@ export const unitsyncFeatureDefs = defineCommand<
   FeatureDefsResult
 >("coilbox-unitsync", "unitsync_feature_defs");
 
+/** One feature a map's `.smf` places: a tree, a rock, a geothermal vent. */
+export interface PlacedFeature {
+  /**
+   * The feature type's name, lowercased as the engine lowercases it before it
+   * looks the def up, so it is the `name` of the matching `FeatureType` from
+   * `unitsyncFeatureDefs`. A type no def matches is a feature the engine skips.
+   */
+  type: string;
+  /** World position in elmos, the space start positions are in. */
+  x: number;
+  /**
+   * The height the file stores. The engine does not use it: it stands the
+   * feature on the ground at `x` and `z`, so a viewer should do the same.
+   */
+  y: number;
+  z: number;
+  /**
+   * Which way it faces, in radians about the up axis. 0 faces +z, which is south
+   * on the map, and a positive angle turns it toward +x, which is east. The
+   * direction its front points in the ground plane is `(sin, cos)` of it as
+   * `(x, z)`, and a model that faces +z at rest takes it as its rotation about
+   * y. The file stores the engine's 16 bit heading unit, and this is already
+   * converted.
+   */
+  rotation: number;
+}
+
+/** Every feature a map's `.smf` places, in the order the file lists them. */
+export interface MapFeaturesResult {
+  features: PlacedFeature[];
+  errors: string[];
+}
+
+/**
+ * Read every feature a map's `.smf` places, with its rotation. Only the file's
+ * own feature block: a map can also place features from Lua in its archive, and
+ * those are not here. Lazy and disk-cached on the map's identity, since reading
+ * it decodes the map's archive and a map can place thousands of trees. `map` is
+ * the name unitsync lists the map under, such as "Tumult 1.2".
+ */
+export const unitsyncMapFeatures = defineCommand<
+  { enginePath: string; dataDir: string; map: string },
+  MapFeaturesResult
+>("coilbox-unitsync", "unitsync_map_features");
+
 /** One Lua file in a game's archives that names a custom parameter. */
 export interface CustomParamSite {
   /** Path inside the game's archives, e.g.
