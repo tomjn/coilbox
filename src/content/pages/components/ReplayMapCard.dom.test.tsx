@@ -164,6 +164,16 @@ vi.mock("@/hub/assets/useMapPicture", () => ({
   }),
 }));
 vi.mock("@/hub/maps/useMapFacts", () => ({ useMapFacts: () => null }));
+// The map's features in 3D (#5840) read from unitsync, which these tests have
+// none of. Drawing them is tested in `features3d.test.ts`.
+vi.mock("@/lib/mapFeatures/useMapFeatureSet", () => ({
+  useMapFeatureSet: () => ({
+    set: null,
+    gameName: null,
+    loading: false,
+    error: null,
+  }),
+}));
 /** The statistics the chart would draw from. None unless a test sets them. */
 let TRAILER: DemoTrailer | null = null;
 vi.mock("../../useMatchStats", () => ({
