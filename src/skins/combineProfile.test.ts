@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "../profile/profile";
-import { combineProfile, SKIN_FIELDS } from "./combineProfile";
+import { combineProfile, isNarrowed, SKIN_FIELDS } from "./combineProfile";
 import type { Skin } from "./readSkin";
 
 const EMPTY: Profile = { version: 1 };
@@ -140,5 +140,32 @@ describe("combineProfile", () => {
   it("ignores a hide list that is not a list", () => {
     const skin = { ...SKIN, hide: "conquest.list" } as unknown as Skin;
     expect(combineProfile(EMPTY, skin, false).hide).toBeUndefined();
+  });
+});
+
+describe("isNarrowed", () => {
+  it.each<[string, Partial<Profile>]>([
+    ["hide", { hide: ["library.games"] }],
+    ["hideSettings", { hideSettings: ["uberstress"] }],
+    ["gameFilter.names", { gameFilter: { names: ["Splinter Faction"] } }],
+    ["gameFilter.regex", { gameFilter: { regex: "^Splinter" } }],
+    ["lobby.presets", { lobby: { presets: [] } }],
+  ])("is true for a profile that sets %s", (_, fields) => {
+    expect(isNarrowed({ ...EMPTY, ...fields })).toBe(true);
+  });
+
+  it("is false for a profile that narrows nothing", () => {
+    expect(isNarrowed(EMPTY)).toBe(false);
+    // What "Create profile.json" writes as a prompt to fill in.
+    expect(
+      isNarrowed({
+        ...EMPTY,
+        title: "Ironhold",
+        hide: [],
+        hideSettings: [],
+        gameFilter: { names: [] },
+        lobby: { channels: ["main"] },
+      }),
+    ).toBe(false);
   });
 });

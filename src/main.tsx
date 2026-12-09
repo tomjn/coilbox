@@ -43,6 +43,7 @@ import {
   applyActiveSkin,
   applyPanelFramePolicy,
   applySkinStylesheet,
+  SHOW_ALL_KEY,
 } from "./skins/activeSkin";
 import { SkinTrialBar } from "./skins/SkinTrialBar";
 import { checkSkinsAtStart } from "./skins/update";
@@ -89,6 +90,7 @@ if (import.meta.env.DEV) performance.mark("coilbox:boot:locale");
 const profile = await applyActiveSkin(
   distribution,
   settingsStorage.get(ACTIVE_SKIN_KEY),
+  settingsStorage.get(SHOW_ALL_KEY),
 );
 if (import.meta.env.DEV) performance.mark("coilbox:boot:skin");
 // Look for newer releases of skins from GitHub, and apply those set to

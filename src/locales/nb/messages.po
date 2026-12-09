@@ -47091,6 +47091,10 @@ msgstr "Vis alle"
 msgid "Show all of {sideName} on the chart"
 msgstr "Vis hele {sideName} i diagrammet"
 
+#: src/skins/SkinsSettings.tsx
+msgid "Show all of Coilbox"
+msgstr ""
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Show all scenarios"
