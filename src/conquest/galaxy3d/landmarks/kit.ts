@@ -10,6 +10,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { faceCoords } from "./faces";
 
 /** sRGB, 0 to 255. */
 export type Rgb = [number, number, number];
@@ -348,6 +349,12 @@ export class Builder {
     flat.setAttribute("color", new THREE.BufferAttribute(col, size));
     flat.setAttribute("kind", new THREE.BufferAttribute(kind, 1));
     flat.setAttribute("openings", new THREE.BufferAttribute(openings, 1));
+    // Windows are laid out across each wall, so a part with them measures its faces.
+    const faces = paint.openings
+      ? faceCoords(flat)
+      : { u: new Float32Array(count), w: new Float32Array(count) };
+    flat.setAttribute("faceU", new THREE.BufferAttribute(faces.u, 1));
+    flat.setAttribute("faceW", new THREE.BufferAttribute(faces.w, 1));
     flat.setAttribute("part", new THREE.BufferAttribute(part, 1));
     (paint.fade ? this.soft : this.solid).push(flat);
   }

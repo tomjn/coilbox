@@ -28,6 +28,26 @@ describe("landmark kit", () => {
       expect(openings.getX(i)).toBe(pos.getX(i) < 1.5 ? 2 : 0);
   });
 
+  it("measures the walls of a part with windows across their faces", () => {
+    const b = new Builder();
+    b.add(box(0.4, 1, 0.2), [100, 100, 100], at(0, 0, 0), { openings: 1 });
+    b.add(box(0.4, 1, 0.2), [100, 100, 100], at(3, 0, 0));
+    const { solid } = b.build();
+    const pos = solid.getAttribute("position");
+    const nor = solid.getAttribute("normal");
+    const w = solid.getAttribute("faceW");
+    const u = solid.getAttribute("faceU");
+    for (let i = 0; i < pos.count; i++) {
+      const plain = pos.getX(i) > 1.5 || Math.abs(nor.getY(i)) > 0.5;
+      if (plain) expect(w.getX(i)).toBe(0);
+      else if (Math.abs(nor.getZ(i)) > 0.5) {
+        expect(w.getX(i)).toBeCloseTo(0.4, 6);
+        expect(u.getX(i)).toBeGreaterThanOrEqual(-1e-6);
+        expect(u.getX(i)).toBeLessThanOrEqual(0.4 + 1e-6);
+      } else expect(w.getX(i)).toBeCloseTo(0.2, 6);
+    }
+  });
+
   it("pulls a vertex to the blend colour by its weight", () => {
     const b = new Builder();
     b.add(box(1, 1, 1), [0, 0, 0], at(0, 0, 0), {

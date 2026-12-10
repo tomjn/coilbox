@@ -3,11 +3,24 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { describe, expect, test } from "vitest";
 import { ELMO, STOREY } from "../../src/conquest/galaxy3d/landmarks/facade";
-import { facadeAt, pattern, relief, windowLit } from "./townkit";
+import {
+  facadeAt,
+  NO_WALL,
+  pattern,
+  relief,
+  type Wall,
+  windowLit,
+} from "./townkit";
 
 const FINE = 1 / 4096;
 const SOUTH = new THREE.Vector3(0, 0, 1);
-const DIAGONAL = new THREE.Vector3(1, 0, 1).normalize();
+
+/** A wall `width` elmos wide with `openings`, at `along` elmos across it. */
+const wall = (openings: number, along: number, width: number): Wall => ({
+  openings,
+  u: along * ELMO,
+  w: width * ELMO,
+});
 
 /** A point `along` elmos across a face looking `n`, `up` elmos above the ground. */
 const onFace = (n: THREE.Vector3, along: number, up: number) =>
@@ -30,7 +43,7 @@ describe("storey-scale walls", () => {
         for (let y = 48.5; y < 144; y += 1) {
           sum += pattern(
             kind,
-            openings,
+            wall(openings, a, 96),
             onFace(SOUTH, a, y),
             SOUTH,
             FINE,
@@ -42,31 +55,65 @@ describe("storey-scale walls", () => {
     },
   );
 
-  test("a window on a 45 degree face is as wide as on a square one", () => {
-    const across = (n: THREE.Vector3) => {
-      let lit = 0;
-      for (let a = 0.125; a < 64; a += 0.25)
-        if ((facadeAt(8, 1, onFace(n, a, 74), n, FINE)?.window ?? 0) > 0.5)
-          lit++;
-      return lit;
-    };
-    expect(across(SOUTH)).toBeGreaterThan(0);
-    expect(Math.abs(across(DIAGONAL) - across(SOUTH))).toBeLessThanOrEqual(1);
+  /** The window bays across a face `width` wide, as runs of elmos with glass at a window's mid height. */
+  const windowsAcross = (width: number) => {
+    const runs: [number, number][] = [];
+    for (let a = 0.125; a < width; a += 0.25) {
+      const lit =
+        (facadeAt(8, wall(1, a, width), onFace(SOUTH, a, 74), SOUTH, FINE)
+          ?.window ?? 0) > 0.5;
+      const last = runs[runs.length - 1];
+      if (lit && last && a - last[1] < 0.3) last[1] = a;
+      else if (lit) runs.push([a, a]);
+    }
+    return runs;
+  };
+
+  test("a face too narrow for a window has none", () => {
+    expect(windowsAcross(27)).toEqual([]);
+  });
+
+  test("windows come in whole bays centred on their face", () => {
+    for (const width of [28, 70, 107]) {
+      const runs = windowsAcross(width);
+      expect(runs.length).toBe(Math.max(1, Math.floor(width / 32)));
+      const first = runs[0][0];
+      const last = runs[runs.length - 1][1];
+      expect(Math.abs(first - (width - last))).toBeLessThan(0.5);
+      for (const [a0, a1] of runs) expect(a1 - a0).toBeCloseTo(20, 0);
+    }
+  });
+
+  test("a storefront keeps a solid pier at each corner", () => {
+    const at = (a: number) =>
+      facadeAt(8, wall(1, a, 100), onFace(SOUTH, a, 20), SOUTH, FINE)?.window ??
+      0;
+    expect(at(4)).toBe(0);
+    expect(at(96)).toBe(0);
+    expect(at(18)).toBeGreaterThan(0.5);
   });
 
   test("the ground storey is a storefront and the next is not", () => {
-    expect(facadeAt(8, 1, onFace(SOUTH, 10, 20), SOUTH, FINE)?.storefront).toBe(
-      true,
-    );
-    expect(facadeAt(8, 1, onFace(SOUTH, 10, 68), SOUTH, FINE)?.storefront).toBe(
-      false,
-    );
+    expect(
+      facadeAt(8, wall(1, 10, 96), onFace(SOUTH, 10, 20), SOUTH, FINE)
+        ?.storefront,
+    ).toBe(true);
+    expect(
+      facadeAt(8, wall(1, 10, 96), onFace(SOUTH, 10, 68), SOUTH, FINE)
+        ?.storefront,
+    ).toBe(false);
   });
 
   test("glass shows four pane rows to a storey", () => {
     for (let k = 0; k < 12; k++)
       expect(
-        facadeAt(3, 1, onFace(SOUTH, 3, 48 + k * 12 + 6), SOUTH, FINE)?.row,
+        facadeAt(
+          3,
+          wall(1, 3, 96),
+          onFace(SOUTH, 3, 48 + k * 12 + 6),
+          SOUTH,
+          FINE,
+        )?.row,
       ).toBe(k % 4);
   });
 
@@ -75,11 +122,18 @@ describe("storey-scale walls", () => {
     for (let s = 1; s < 30; s++)
       for (let a = 0.5; a < 400; a += 4) {
         expect(
-          windowLit(3, 1, onFace(SOUTH, a, s * 48 + 6), SOUTH, FINE, false),
+          windowLit(
+            3,
+            wall(1, a, 400),
+            onFace(SOUTH, a, s * 48 + 6),
+            SOUTH,
+            FINE,
+            false,
+          ),
         ).toBe(0);
         litElsewhere += windowLit(
           3,
-          1,
+          wall(1, a, 400),
           onFace(SOUTH, a, s * 48 + 30),
           SOUTH,
           FINE,
@@ -95,7 +149,7 @@ describe("storey-scale walls", () => {
       for (let a = 16; a < 400; a += 32)
         lit += windowLit(
           8,
-          1,
+          wall(1, a, 400),
           onFace(SOUTH, a, s * 48 + 26),
           SOUTH,
           FINE,
@@ -121,9 +175,9 @@ describe("walls without windows", () => {
     for (const [kind, outpost, x, y, z, nx, ny, nz, step, s, r, w] of rows) {
       const p = new THREE.Vector3(x, y, z);
       const n = new THREE.Vector3(nx, ny, nz);
-      expect(pattern(kind, 0, p, n, step, outpost === 1) + 0).toBe(s);
-      expect(relief(kind, 0, p, n, step, outpost === 1) + 0).toBe(r);
-      expect(windowLit(kind, 0, p, n, step, outpost === 1) + 0).toBe(w);
+      expect(pattern(kind, NO_WALL, p, n, step, outpost === 1) + 0).toBe(s);
+      expect(relief(kind, NO_WALL, p, n, step, outpost === 1) + 0).toBe(r);
+      expect(windowLit(kind, NO_WALL, p, n, step, outpost === 1) + 0).toBe(w);
     }
   });
 });

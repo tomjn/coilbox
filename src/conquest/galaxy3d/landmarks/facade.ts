@@ -40,8 +40,12 @@ export const FACADE = {
 export const WINDOWS = {
   /** A joint between panels, a mullion or a frame. */
   joint: 2,
-  /** Cast panels a storey tall, each with a window, its sill this far up. */
-  punched: { panel: [32, 48], w: 20, h: 24, sill: 14 },
+  /**
+   * Cast panels a storey tall, each with a window, its sill this far up. A
+   * face too narrow for a panel takes one window if it has `margin` of wall
+   * either side of it.
+   */
+  punched: { panel: [32, 48], w: 20, h: 24, sill: 14, margin: 4 },
   /** A spandrel this tall, then glass to the next storey, a mullion every so far. */
   ribbon: { spandrel: 28, mullion: 16 },
   /** Ribs: the spandrel fluted, a groove this wide every period. */
@@ -59,8 +63,8 @@ export const WINDOWS = {
   },
   /** Glass: panes this big, this many rows to a storey, the lowest a spandrel. */
   glass: { pane: [8, 12], rows: 4 },
-  /** The ground storey: a plinth, then glass to a head, a mullion every so far. */
-  storefront: { plinth: 4, head: 8, mullion: 16 },
+  /** The ground storey: a plinth, then glass to a head, a mullion every so far, a solid pier at each corner. */
+  storefront: { plinth: 4, head: 8, mullion: 16, pier: 8 },
 } as const;
 
 /** A storey in elmos. */
@@ -97,3 +101,21 @@ const frameShare = 1 - (1 - 1 / paneW) * (1 - 1 / paneH);
 export const GLASS_LIFT =
   (WINDOWS.glass.rows - SPANDREL_SHADE) /
   ((WINDOWS.glass.rows - 1) * (1 - 0.4 * frameShare));
+
+/**
+ * How many whole bays of `module` fit across a face `width` wide, inside a
+ * `margin` at each end, and where the first starts, so they are centred. A
+ * face too narrow for one bay still takes one if it is at least `least` wide
+ * inside its margins.
+ */
+export function bays(
+  width: number,
+  module: number,
+  margin = 0,
+  least = module,
+): { count: number; start: number } {
+  const room = width - 2 * margin;
+  let count = Math.max(0, Math.floor(room / module));
+  if (count === 0 && room >= least) count = 1;
+  return { count, start: (width - count * module) / 2 };
+}

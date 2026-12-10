@@ -2,6 +2,7 @@ import { crc32, deflateSync } from "node:zlib";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
+  bays,
   COVER,
   ELMO,
   elmos,
@@ -36,7 +37,7 @@ export const OPEN_PLANETS = ["temperate", "desert", "ice"] as const;
 
 // --- geometry ------------------------------------------------------------
 
-/** Every part of a model in one geometry: position, normal, colour (rgb, linear), kind and openings, glow as kind -1. */
+/** Every part of a model in one geometry: position, normal, colour (rgb, linear), kind, openings and where each point lies across its face, glow as kind -1. */
 export function built(fill: (b: Builder) => void): THREE.BufferGeometry {
   const b = new Builder();
   fill(b);
@@ -60,11 +61,12 @@ export function built(fill: (b: Builder) => void): THREE.BufferGeometry {
       g.getAttribute("kind") ??
         new THREE.BufferAttribute(new Float32Array(pos.count).fill(-1), 1),
     );
-    p.setAttribute(
-      "openings",
-      g.getAttribute("openings") ??
-        new THREE.BufferAttribute(new Float32Array(pos.count), 1),
-    );
+    for (const name of ["openings", "faceU", "faceW"])
+      p.setAttribute(
+        name,
+        g.getAttribute(name) ??
+          new THREE.BufferAttribute(new Float32Array(pos.count), 1),
+      );
     parts.push(p);
   }
   return mergeGeometries(parts);
@@ -450,24 +452,56 @@ const band = (x: number, lo: number, hi: number, px: number) =>
   smoothstep(lo - px / 2, lo + px / 2, x) *
   (1 - smoothstep(hi - px / 2, hi + px / 2, x));
 
+/** A point's wall: the windows it has, how far along its face it is and the face's width, in world units. */
+export interface Wall {
+  openings: number;
+  u: number;
+  w: number;
+}
+/** A surface with no windows. */
+export const NO_WALL: Wall = { openings: 0, u: 0, w: 0 };
+
 /**
- * A town wall with windows at a point, measured in elmos along the face and
+ * A reader for the wall at a point of a triangle `i0`, the first of its
+ * three vertices: its windows, how far along its face the point is and the
+ * face's width. The distance along runs straight across the face, so it is
+ * read at any point from the triangle's first vertex.
+ */
+export function walls(g: THREE.BufferGeometry) {
+  const pos = g.getAttribute("position");
+  const openings = g.getAttribute("openings");
+  const faceU = g.getAttribute("faceU");
+  const faceW = g.getAttribute("faceW");
+  return (i0: number, p: THREE.Vector3, n: THREE.Vector3): Wall => {
+    const o = openings ? openings.getX(i0) : 0;
+    if (o < 0.5 || !faceU || !faceW) return NO_WALL;
+    const len = Math.hypot(n.x, n.z) || 1;
+    const along =
+      ((p.x - pos.getX(i0)) * -n.z + (p.z - pos.getZ(i0)) * n.x) / len;
+    return { openings: o, u: faceU.getX(i0) + along, w: faceW.getX(i0) };
+  };
+}
+
+/**
+ * A town wall with windows at a point, measured in elmos along its face and
  * up from the ground, or undefined where a wall has none or is not upright.
- * Every shade averages to 1 over a storey, so a wall reads its own colour
- * from far off, and fades to 1 where a texel is too coarse to draw it.
+ * Windows come in whole bays centred on the face, so none is cut at a
+ * corner, and a face too narrow for a window has none. Every shade averages
+ * to about 1 over a storey, so a wall reads its own colour from far off, and
+ * fades to 1 where a texel is too coarse to draw it.
  */
 export function facadeAt(
   kind: number,
-  openings: number,
+  wall: Wall,
   p: THREE.Vector3,
   n: THREE.Vector3,
   step: number,
 ): FacadeHit | undefined {
   const k = Math.round(kind);
-  if (openings < 0.5 || Math.abs(n.y) >= 0.2 || !WINDOW_KINDS.has(k))
+  if (wall.openings < 0.5 || Math.abs(n.y) >= 0.2 || !WINDOW_KINDS.has(k))
     return undefined;
-  const len = Math.hypot(n.x, n.z);
-  const a = (p.x * -n.z + p.z * n.x) / len / ELMO;
+  const a = wall.u / ELMO;
+  const W = wall.w / ELMO;
   const e = p.y / ELMO;
   const px = step / ELMO;
   const storey = Math.floor(e / STOREY_ELMOS);
@@ -477,37 +511,50 @@ export function facadeAt(
   /** 1 on a line `width` wide at each multiple of `period`. */
   const line = (x: number, period: number, width = J) =>
     1 - smoothstep(width / 2 - px / 2, width / 2 + px / 2, near(x, period));
+  /** 1 where `x` is within a run of `count` bays from 0. */
+  const within = (x: number, count: number, module: number) =>
+    band(x, 0, count * module, px);
   const fadeOver = (cell: number) => clamp01(1 - (1.6 * px) / cell);
+  // A storey's floor line, drawn on any wall.
+  const floor = line(e, STOREY_ELMOS);
   let shade: number;
   let proud: number;
-  let win: number;
+  let win = 0;
   let row = 0;
-  let col: number;
+  let col = 0;
   let fade: number;
   if (storey === 0) {
+    // Glazing between a solid pier at each corner, mullions on a grid.
     const S = WINDOWS.storefront;
+    const bay = bays(W, S.mullion, S.pier);
+    const x = a - bay.start;
+    col = Math.floor(x / S.mullion);
     win =
-      band(y, S.plinth, STOREY_ELMOS - S.head, px) * (1 - line(a, S.mullion));
+      within(x, bay.count, S.mullion) *
+      band(y, S.plinth, STOREY_ELMOS - S.head, px) *
+      (1 - line(x, S.mullion));
     const plinth = 1 - smoothstep(S.plinth - px / 2, S.plinth + px / 2, y);
-    col = Math.floor(a / S.mullion);
     shade = mix(1 - 0.2 * plinth, WINDOW_SHADE, win);
     proud = -RECESS_DEPTH * win;
     fade = fadeOver(S.mullion);
   } else if (k === 3) {
     const [pw, ph] = WINDOWS.glass.pane;
+    const bay = bays(W, pw);
+    const x = a - bay.start;
     row = Math.floor(y / ph);
-    col = Math.floor(a / pw);
-    const frame =
+    col = Math.floor(x / pw);
+    // The panes' frames, and the strip beyond the last whole pane at each end.
+    const frame = Math.max(
       1 -
-      smoothstep(
-        0.5 - px / 2,
-        0.5 + px / 2,
-        Math.min(near(a, pw), near(y, ph)),
-      );
-    if (row === 0) {
-      win = 0;
-      shade = SPANDREL_SHADE;
-    } else {
+        smoothstep(
+          0.5 - px / 2,
+          0.5 + px / 2,
+          Math.min(near(x, pw), near(y, ph)),
+        ),
+      1 - within(x, bay.count, pw),
+    );
+    if (row === 0) shade = SPANDREL_SHADE;
+    else {
       win = 1 - frame;
       shade =
         GLASS_LIFT *
@@ -518,15 +565,21 @@ export function facadeAt(
     fade = fadeOver(pw);
   } else if (k === 1) {
     const B = WINDOWS.brick;
-    col = Math.floor(a / B.bay);
-    const x = a - col * B.bay;
+    const bay = bays(W, B.bay);
+    const x = a - bay.start;
+    col = Math.floor(x / B.bay);
+    const at = x - col * B.bay;
     const x0 = (B.bay - B.w) / 2;
     const top = B.sill + B.h;
-    win = band(x, x0, x0 + B.w, px) * band(y, B.sill, top, px);
+    const open = within(x, bay.count, B.bay);
+    win = open * band(at, x0, x0 + B.w, px) * band(y, B.sill, top, px);
     const lintel =
-      band(x, x0 - 2, x0 + B.w + 2, px) * band(y, top, top + B.lintel, px);
+      open *
+      band(at, x0 - 2, x0 + B.w + 2, px) *
+      band(y, top, top + B.lintel, px);
     const sill =
-      band(x, x0 - 1, x0 + B.w + 1, px) *
+      open *
+      band(at, x0 - 1, x0 + B.w + 1, px) *
       band(y, B.sill - B.sillBand, B.sill, px);
     const course =
       1 - smoothstep(B.floorCourse - px / 2, B.floorCourse + px / 2, y);
@@ -539,20 +592,29 @@ export function facadeAt(
       fadeOver(bh),
     );
     const wall = brick * (1 + 0.18 * lintel + 0.12 * sill - 0.15 * course);
-    shade = mix(lift(COVER.brick) * wall, WINDOW_SHADE, win);
+    shade = mix(
+      (bay.count > 0 ? lift(COVER.brick) : 1) * wall,
+      WINDOW_SHADE,
+      win,
+    );
     proud = -RECESS_DEPTH * win + 0.5 * SEAM_DEPTH * Math.max(lintel, sill);
     fade = fadeOver(B.w);
-  } else if (k === 6 || openings > 1.5) {
-    // A ribbon of glass over each spandrel, the spandrel fluted on ribs.
+  } else if (k === 6 || wall.openings > 1.5) {
+    // A ribbon of glass over each spandrel, corner to corner, the spandrel fluted on ribs.
     const R = WINDOWS.ribbon;
     const F = WINDOWS.flute;
-    col = Math.floor(a / R.mullion);
+    const bay = bays(W, R.mullion);
+    const x = a - bay.start;
+    col = Math.floor(x / R.mullion);
     const glass = smoothstep(R.spandrel - px / 2, R.spandrel + px / 2, y);
-    win = glass * (1 - line(a, R.mullion));
+    // A frame at each end of the face too.
+    const ends =
+      1 - smoothstep(J / 2 - px / 2, J / 2 + px / 2, Math.min(a, W - a));
+    win = glass * (1 - Math.max(line(x, R.mullion), ends));
     let spandrel = 1;
     let groove = 0;
     if (k === 6) {
-      groove = line(a, F.period, F.groove) * fadeOver(F.period);
+      groove = line(x, F.period, F.groove) * fadeOver(F.period);
       spandrel = (1 - 0.25 * groove) / (1 - (0.25 * F.groove) / F.period);
     }
     shade = mix(lift(COVER.ribbon) * spandrel, WINDOW_SHADE, win);
@@ -561,15 +623,18 @@ export function facadeAt(
   } else {
     const P = WINDOWS.punched;
     const [panelW] = P.panel;
-    col = Math.floor(a / panelW);
-    const x = a - col * panelW;
+    const bay = bays(W, panelW, 0, P.w + 2 * P.margin);
+    const x = a - bay.start;
+    col = Math.floor(x / panelW);
+    const at = x - col * panelW;
     const x0 = (panelW - P.w) / 2;
-    win = band(x, x0, x0 + P.w, px) * band(y, P.sill, P.sill + P.h, px);
+    const open = within(x, bay.count, panelW);
+    win = open * band(at, x0, x0 + P.w, px) * band(y, P.sill, P.sill + P.h, px);
     // The head's shadow along the top of the window.
     const head = band(y, P.sill + P.h - J, P.sill + P.h, px);
-    const joint = Math.max(line(a, panelW), line(e, STOREY_ELMOS));
+    const joint = Math.max(open * line(x, panelW), floor);
     shade = mix(
-      lift(COVER.punched) * (1 - 0.16 * joint),
+      (bay.count > 0 ? lift(COVER.punched) : 1) * (1 - 0.16 * joint),
       WINDOW_SHADE * (1 - 0.35 * head),
       win,
     );
@@ -595,13 +660,13 @@ export function facadeAt(
  */
 export function pattern(
   kind: number,
-  openings: number,
+  wall: Wall,
   p: THREE.Vector3,
   n: THREE.Vector3,
   step: number,
   outpost: boolean,
 ): number {
-  const hit = outpost ? undefined : facadeAt(kind, openings, p, n, step);
+  const hit = outpost ? undefined : facadeAt(kind, wall, p, n, step);
   if (hit) return hit.shade;
   const side = Math.abs(n.y) < 0.75;
   const u = Math.abs(n.x) > Math.abs(n.z) ? p.z : p.x;
@@ -682,13 +747,13 @@ export function pattern(
  */
 export function relief(
   kind: number,
-  openings: number,
+  wall: Wall,
   p: THREE.Vector3,
   n: THREE.Vector3,
   step: number,
   outpost = false,
 ): number {
-  const hit = outpost ? undefined : facadeAt(kind, openings, p, n, step);
+  const hit = outpost ? undefined : facadeAt(kind, wall, p, n, step);
   if (hit) return hit.relief;
   const side = Math.abs(n.y) < 0.75;
   const u = Math.abs(n.x) > Math.abs(n.z) ? p.z : p.x;
@@ -766,13 +831,13 @@ export function relief(
  */
 export function windowLit(
   kind: number,
-  openings: number,
+  wall: Wall,
   p: THREE.Vector3,
   n: THREE.Vector3,
   step: number,
   outpost: boolean,
 ): number {
-  const hit = outpost ? undefined : facadeAt(kind, openings, p, n, step);
+  const hit = outpost ? undefined : facadeAt(kind, wall, p, n, step);
   if (hit) {
     if (hit.window <= 0) return 0;
     if (hit.storefront)
@@ -1147,7 +1212,7 @@ export function bakeShape(
 ): ShapeBake {
   const nor = g.getAttribute("normal");
   const kinds = g.getAttribute("kind");
-  const openingsOf = g.getAttribute("openings");
+  const wallAt = walls(g);
   const texels = u.w * u.h;
   const shape: ShapeBake = {
     u,
@@ -1198,23 +1263,22 @@ export function bakeShape(
     const t = o / 4;
     n.fromBufferAttribute(nor, i0).normalize();
     const kind = kinds.getX(i0);
-    const openings = openingsOf ? openingsOf.getX(i0) : 0;
+    const wall = wallAt(i0, p, n);
     let s = 0;
-    if (samples === 1) s = pattern(kind, openings, p, n, step, outpost);
+    if (samples === 1) s = pattern(kind, wall, p, n, step, outpost);
     else {
       // Average the pattern over a grid in the texel, each sample reading it at its own finer step.
       const x = t % u.w,
         y = Math.floor(t / u.w);
       for (let j = 0; j < samples; j++)
-        for (let i = 0; i < samples; i++)
-          s += pattern(
-            kind,
-            openings,
-            pointAt(i0, x + (i + 0.5) / samples, y + (j + 0.5) / samples),
-            n,
-            step / samples,
-            outpost,
+        for (let i = 0; i < samples; i++) {
+          const at = pointAt(
+            i0,
+            x + (i + 0.5) / samples,
+            y + (j + 0.5) / samples,
           );
+          s += pattern(kind, wallAt(i0, at, n), at, n, step / samples, outpost);
+        }
       s /= samples * samples;
     }
     const shaded =
@@ -1269,14 +1333,12 @@ export function bakeShape(
     shape.edge[t] = edges * edge;
     shape.inside[t] = inside ? 1 : 0;
     shape.plain[t] = shaded ? 0 : 1;
-    const lit = more.windows
-      ? windowLit(kind, openings, p, n, step, outpost)
-      : 0;
+    const lit = more.windows ? windowLit(kind, wall, p, n, step, outpost) : 0;
     shape.window[t] = lit;
     if (shape.pbr) {
       // Occluded corners are rougher and less metallic, so they do not catch reflections the AO has darkened.
       const glazed =
-        !outpost && (facadeAt(kind, openings, p, n, step)?.window ?? 0) > 0.5;
+        !outpost && (facadeAt(kind, wall, p, n, step)?.window ?? 0) > 0.5;
       const m = material(
         kind,
         worn,
@@ -1396,7 +1458,7 @@ export function bakeNormals(
   const pos = g.getAttribute("position");
   const nor = g.getAttribute("normal");
   const kinds = g.getAttribute("kind");
-  const openingsOf = g.getAttribute("openings");
+  const wallAt = walls(g);
   const img = new Uint8Array(u.w * u.h * 4);
   // A flat face everywhere no chart reaches, the floors' patch among them.
   for (let o = 0; o < img.length; o += 4) img.set([128, 128, 255, 0], o);
@@ -1433,17 +1495,11 @@ export function bakeNormals(
       b.crossVectors(n, t);
     }
     const kind = kinds.getX(i0);
-    const openings = openingsOf ? openingsOf.getX(i0) : 0;
     // The slope of the relief along the tangent and the bitangent.
-    const h = (dt: number, db: number) =>
-      relief(
-        kind,
-        openings,
-        q.copy(p).addScaledVector(t, dt).addScaledVector(b, db),
-        n,
-        step,
-        outpost,
-      );
+    const h = (dt: number, db: number) => {
+      const at = q.copy(p).addScaledVector(t, dt).addScaledVector(b, db);
+      return relief(kind, wallAt(i0, at, n), at, n, step, outpost);
+    };
     const st = (h(step / 2, 0) - h(-step / 2, 0)) / step;
     const sb = (h(0, step / 2) - h(0, -step / 2)) / step;
     let x = -st,
