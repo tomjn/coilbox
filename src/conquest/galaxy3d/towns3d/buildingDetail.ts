@@ -7,6 +7,7 @@
  * Sizes are in elmos, as the Persepolis map draws them, 512 to a world unit.
  */
 import * as THREE from "three";
+import { ELMO, STOREY } from "../landmarks/facade";
 import { seeded } from "../landmarks/kit";
 import type { Tools } from "./openTown";
 import { column, type Pt, rect, round } from "./parts";
@@ -24,9 +25,8 @@ export interface Placed {
   finish: keyof Tools;
 }
 
-const ELMO = 1 / 512;
-/** A storey: the Persepolis map lays a floor inside each building this far apart. */
-export const STOREY = 48 * ELMO;
+export { STOREY };
+
 const PARAPET_HEIGHT = 12 * ELMO;
 const PARAPET_THICK = 4 * ELMO;
 const BAND_PROUD = 2 * ELMO;

@@ -10,6 +10,7 @@
  */
 import * as THREE from "three";
 import { TERRAIN_SUN } from "../terrain";
+import { elmos, FACADE } from "./facade";
 
 /** The light a surface facing the sun takes, as three.js lights a rough one. */
 const SUN_LIGHT = new THREE.Color(0xfff4e2).multiplyScalar(2.7 / Math.PI);
@@ -48,14 +49,19 @@ void main() {
 }
 `;
 
-/** A ribbed wall's courses: their height, the share of each a groove takes, and how dark it is. */
-const RIB_PERIOD = 0.11;
-const RIB_GROOVE = 0.34;
+/** A size from `facade.ts` as GLSL: one length, or a vec2 of two. */
+const len = (n: number) => elmos(n).toFixed(5);
+const size2 = (s: readonly [number, number]) =>
+  `vec2(${len(s[0])}, ${len(s[1])})`;
+const RIB_PERIOD = len(FACADE.ribPeriod);
+const RIB_GROOVE = FACADE.ribGroove.toFixed(3);
 const RIB_DARK = 0.42;
-
-/** A glass wall's panes and a brick wall's bricks: width and height. */
-const PANE = [0.035, 0.05];
-const BRICK = [0.018, 0.007];
+const PANE = size2(FACADE.pane);
+const BRICK = size2(FACADE.brick);
+const MASONRY = size2(FACADE.masonry);
+const PANEL = size2(FACADE.panel);
+const ROOF_PANEL = size2(FACADE.roofPanel);
+const PLATE = size2(FACADE.plate);
 
 /**
  * How deep a town building's seams and mortar joints are cut, its ribs'
@@ -66,7 +72,7 @@ export const GROOVE_DEPTH = 0.008;
 export const RECESS_DEPTH = 0.006;
 
 /** A hazard stripe's period along the surface, and how dark its dark band is. */
-const STRIPE = 0.06;
+const STRIPE = len(FACADE.stripe);
 const STRIPE_DARK = 0.12;
 
 const FRAGMENT = /* glsl */ `
@@ -144,40 +150,40 @@ float relief(float kind, vec3 p, vec3 n, float foot) {
   vec2 wall = vec2(abs(n.x) > abs(n.z) ? p.z : p.x, p.y);
   if (kind < 0.5) {
     if (abs(n.y) >= 0.6) return 0.0;
-    vec3 c = reliefCell(wall, vec2(0.13, 0.065), true, foot);
-    return -SEAM_DEPTH * joint(c.x, 0.008, foot) * clamp(1.0 - foot / 0.065 * 0.9, 0.0, 1.0);
+    vec3 c = reliefCell(wall, ${MASONRY}, true, foot);
+    return -SEAM_DEPTH * joint(c.x, 0.008, foot) * clamp(1.0 - foot / ${len(FACADE.masonry[1])} * 0.9, 0.0, 1.0);
   }
   if (kind < 1.5) {
     if (!side) return 0.0;
-    vec3 c = reliefCell(wall, vec2(${BRICK[0].toFixed(3)}, ${BRICK[1].toFixed(3)}), true, foot);
+    vec3 c = reliefCell(wall, ${BRICK}, true, foot);
     return -SEAM_DEPTH * 0.5 * joint(c.x, 0.001, foot) * c.z;
   }
   if (kind > 2.5 && kind < 3.5) {
     // A pane sits back from the frame round it.
     if (!side) return 0.0;
-    vec3 c = reliefCell(wall, vec2(${PANE[0].toFixed(3)}, ${PANE[1].toFixed(3)}), false, foot);
+    vec3 c = reliefCell(wall, ${PANE}, false, foot);
     return SEAM_DEPTH * joint(c.x, 0.003, foot) * c.z;
   }
   if ((kind > 7.5 && kind < 8.5) || (kind > 4.5 && kind < 5.5)) {
     vec3 c = side
-      ? reliefCell(wall, vec2(0.17, 0.36), false, foot)
-      : reliefCell(p.xz, vec2(0.31, 0.31), false, foot);
+      ? reliefCell(wall, ${PANEL}, false, foot)
+      : reliefCell(p.xz, ${ROOF_PANEL}, false, foot);
     // The panels drawn darker are the recessed ones.
     float recess = c.y > 0.9 ? -RECESS_DEPTH * smoothstep(0.0, 0.012, c.x) : 0.0;
     return (recess - SEAM_DEPTH * joint(c.x, 0.004, foot)) * c.z;
   }
   if (kind > 5.5 && kind < 6.5) {
     if (!side) return 0.0;
-    float duty = ${RIB_GROOVE.toFixed(3)};
-    float w = max(foot, 0.006) / ${RIB_PERIOD.toFixed(3)};
-    float f = fract(p.y / ${RIB_PERIOD.toFixed(3)});
+    float duty = ${RIB_GROOVE};
+    float w = max(foot, 0.006) / ${RIB_PERIOD};
+    float f = fract(p.y / ${RIB_PERIOD});
     float groove = smoothstep(0.0, w, f) * (1.0 - smoothstep(duty, duty + w, f));
-    return -GROOVE_DEPTH * groove * clamp(1.6 - foot / ${RIB_PERIOD.toFixed(3)} * 2.2, 0.0, 1.0);
+    return -GROOVE_DEPTH * groove * clamp(1.6 - foot / ${RIB_PERIOD} * 2.2, 0.0, 1.0);
   }
   if (kind > 10.5 && kind < 11.5) {
     vec3 c = side
-      ? reliefCell(wall, vec2(0.09, 0.075), false, foot)
-      : reliefCell(p.xz, vec2(0.09, 0.075), false, foot);
+      ? reliefCell(wall, ${PLATE}, false, foot)
+      : reliefCell(p.xz, ${PLATE}, false, foot);
     return -SEAM_DEPTH * 0.6 * joint(c.x, 0.003, foot) * c.z;
   }
   return 0.0;
@@ -228,7 +234,7 @@ void main() {
   if (vKind < 0.5 && abs(n.y) < 0.6) {
     // Courses of stone on a wall.
     float u = abs(n.x) > abs(n.z) ? vLocal.z : vLocal.x;
-    vec2 size = vec2(0.13, 0.065);
+    vec2 size = ${MASONRY};
     vec2 b = vec2(u, vLocal.y) / size;
     b.x += 0.5 * mod(floor(b.y), 2.0);
     vec2 f = fract(b);
@@ -241,7 +247,7 @@ void main() {
     // Brick: small courses, each brick its own shade.
     if (abs(n.y) < 0.75) {
       float u = abs(n.x) > abs(n.z) ? vLocal.z : vLocal.x;
-      vec2 size = vec2(${BRICK[0].toFixed(3)}, ${BRICK[1].toFixed(3)});
+      vec2 size = ${BRICK};
       vec2 b = vec2(u, vLocal.y) / size;
       b.x += 0.5 * mod(floor(b.y), 2.0);
       float fade = clamp(1.0 - max(fwidth(b.x), fwidth(b.y)) * 1.6, 0.0, 1.0);
@@ -251,7 +257,7 @@ void main() {
     // Glass: panes in a dark frame, no two reflecting quite alike.
     if (abs(n.y) < 0.75) {
       float u = abs(n.x) > abs(n.z) ? vLocal.z : vLocal.x;
-      vec2 size = vec2(${PANE[0].toFixed(3)}, ${PANE[1].toFixed(3)});
+      vec2 size = ${PANE};
       vec2 b = vec2(u, vLocal.y) / size;
       vec2 f = fract(b);
       float edge = min(min(f.x, 1.0 - f.x) * size.x, min(f.y, 1.0 - f.y) * size.y);
@@ -265,10 +271,10 @@ void main() {
     vec2 b;
     if (abs(n.y) < 0.75) {
       float u = abs(n.x) > abs(n.z) ? vLocal.z : vLocal.x;
-      size = vec2(0.17, 0.36);
+      size = ${PANEL};
       b = vec2(u, vLocal.y) / size;
     } else {
-      size = vec2(0.31, 0.31);
+      size = ${ROOF_PANEL};
       b = vLocal.xz / size;
     }
     vec2 f = fract(b);
@@ -282,10 +288,10 @@ void main() {
     // Ribs round a wall: broad courses with a dark groove under each. They are
     // wide enough to show from as far off as a town is seen, and far apart
     // enough not to read as storeys.
-    float duty = ${RIB_GROOVE.toFixed(3)};
+    float duty = ${RIB_GROOVE};
     float dark = ${RIB_DARK.toFixed(3)};
     if (abs(n.y) < 0.75) {
-      float b = vLocal.y / ${RIB_PERIOD.toFixed(3)};
+      float b = vLocal.y / ${RIB_PERIOD};
       float w = fwidth(b);
       float f = fract(b);
       float groove = smoothstep(0.0, w, f) * (1.0 - smoothstep(duty, duty + w, f));
@@ -295,7 +301,7 @@ void main() {
     }
   } else if (vKind > 10.5 && vKind < 11.5) {
     // Painted plate: small sheets with a dark joint between them.
-    vec2 size = vec2(0.09, 0.075);
+    vec2 size = ${PLATE};
     vec2 b = abs(n.y) < 0.75
       ? vec2(abs(n.x) > abs(n.z) ? vLocal.z : vLocal.x, vLocal.y) / size
       : vLocal.xz / size;
@@ -310,7 +316,7 @@ void main() {
     float u = abs(n.y) < 0.75
       ? (abs(n.x) > abs(n.z) ? vLocal.z : vLocal.x) + vLocal.y
       : vLocal.x + vLocal.z;
-    float b = u / ${STRIPE.toFixed(3)};
+    float b = u / ${STRIPE};
     float w = fwidth(b);
     float f = fract(b);
     float band = smoothstep(0.5 - w, 0.5 + w, f) * (1.0 - smoothstep(1.0 - w, 1.0, f));

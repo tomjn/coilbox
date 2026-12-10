@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
+import { elmos, FACADE } from "./facade";
 import { glowMaterial, landmarkMaterial, setLandmarkState } from "./material";
 
 describe("landmarkMaterial", () => {
+  it("takes every pattern size from facade.ts", () => {
+    const src = landmarkMaterial({ relief: true }).fragmentShader;
+    const sizes = [
+      ...FACADE.pane,
+      ...FACADE.panel,
+      ...FACADE.roofPanel,
+      ...FACADE.brick,
+      ...FACADE.masonry,
+      ...FACADE.plate,
+      FACADE.ribPeriod,
+      FACADE.stripe,
+    ];
+    for (const n of sizes) expect(src).toContain(elmos(n).toFixed(5));
+  });
+
   it("carries the sun, the shadow and the fog state", () => {
     const m = landmarkMaterial();
     for (const name of [

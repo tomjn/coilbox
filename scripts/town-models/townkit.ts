@@ -1,13 +1,17 @@
 import { crc32, deflateSync } from "node:zlib";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import {
+  elmos,
+  FACADE,
+  STOREY,
+} from "../../src/conquest/galaxy3d/landmarks/facade";
 import { Builder } from "../../src/conquest/galaxy3d/landmarks/kit";
 import {
   GROOVE_DEPTH,
   RECESS_DEPTH,
   SEAM_DEPTH,
 } from "../../src/conquest/galaxy3d/landmarks/material";
-import { STOREY } from "../../src/conquest/galaxy3d/towns3d/buildingDetail";
 
 export const OUT = new URL(
   "../../docs/reports/town-models/out/",
@@ -282,8 +286,14 @@ export function obj(
 
 // --- bake ----------------------------------------------------------------
 
-/** An open town's glass pane, wide then tall: 8 by 12 elmos at 512 elmos per world unit. */
-const TOWN_PANE: [number, number] = [8 / 512, 12 / 512];
+/** A size from `facade.ts` in world units, wide then tall. */
+const size2 = (s: readonly [number, number]): [number, number] => [
+  elmos(s[0]),
+  elmos(s[1]),
+];
+
+/** An open town's glass pane, wide then tall. */
+const TOWN_PANE = size2(FACADE.pane);
 /** An outpost's glass pane, three across and two up a storey. */
 const OUTPOST_PANE: [number, number] = [STOREY / 3, STOREY / 2];
 /** Pane rows to a lit floor in an open town: the lower row stays dark, so floors read as bands. */
@@ -358,8 +368,8 @@ function paneAt(
   };
 }
 
-/** Standing seams on clad glass, apart along the face: 6 elmos at 512 elmos per world unit. */
-const SEAM_STEP = 6 / 512;
+/** Standing seams on clad glass, apart along the face. */
+const SEAM_STEP = elmos(FACADE.seamStep);
 
 /**
  * Whether a point on an open town's glass is on a slope, such as a tower's
@@ -379,6 +389,15 @@ function seamDistance(p: THREE.Vector3, n: THREE.Vector3): number {
   const f = fract((p.x * -n.z + p.z * n.x) / len / SEAM_STEP);
   return Math.min(f, 1 - f) * SEAM_STEP;
 }
+
+const MASONRY = size2(FACADE.masonry);
+const BRICK = size2(FACADE.brick);
+const PANEL = size2(FACADE.panel);
+const ROOF_PANEL = size2(FACADE.roofPanel);
+const PLATE = size2(FACADE.plate);
+const RIB_PERIOD = elmos(FACADE.ribPeriod);
+const RIB_GROOVE = FACADE.ribGroove;
+const STRIPE = elmos(FACADE.stripe);
 
 /**
  * The shade the landmark material multiplies a surface's colour by at a
@@ -411,14 +430,14 @@ function pattern(
   if (kind < 0) return 1;
   if (kind < 0.5) {
     if (Math.abs(n.y) < 0.6) {
-      const c = cell([0.13, 0.065], true);
+      const c = cell(MASONRY, true);
       const mortar = 1 - smoothstep(0.004, 0.012, c.edge);
-      const fade = clamp01(1 - (step / 0.065) * 0.9);
+      const fade = clamp01(1 - (step / MASONRY[1]) * 0.9);
       s = mix(1, (0.76 + 0.48 * c.h) * (1 - 0.4 * mortar), fade);
     }
   } else if (kind < 1.5) {
     if (side) {
-      const c = cell([0.018, 0.007], true);
+      const c = cell(BRICK, true);
       s = mix(1, 0.86 + 0.28 * c.h, c.fade);
     }
   } else if (clad(kind, n, outpost)) {
@@ -433,32 +452,28 @@ function pattern(
       s = mix(1, (0.78 + 0.44 * c.h) * (1 - 0.4 * seam), c.fade);
     }
   } else if ((kind > 7.5 && kind < 8.5) || (kind > 4.5 && kind < 5.5)) {
-    const c = side
-      ? cell([0.17, 0.36], false)
-      : cell([0.31, 0.31], false, true);
+    const c = side ? cell(PANEL, false) : cell(ROOF_PANEL, false, true);
     const seam = 1 - smoothstep(0.0015, 0.006, c.edge);
     const shade = c.h > 0.9 ? 0.85 : 0.95 + 0.09 * c.h;
     s = mix(1, shade * (1 - 0.16 * seam), c.fade);
   } else if (kind > 5.5 && kind < 6.5) {
     if (side) {
-      const duty = 0.34;
-      const b = p.y / 0.11;
-      const w = step / 0.11;
+      const duty = RIB_GROOVE;
+      const b = p.y / RIB_PERIOD;
+      const w = step / RIB_PERIOD;
       const f = fract(b);
       const groove = smoothstep(0, w, f) * (1 - smoothstep(duty, duty + w, f));
       const fade = clamp01(1.6 - w * 2.2);
       s = 1 - 0.42 * mix(duty, groove, fade);
     }
   } else if (kind > 10.5 && kind < 11.5) {
-    const c = side
-      ? cell([0.09, 0.075], false)
-      : cell([0.09, 0.075], false, true);
+    const c = side ? cell(PLATE, false) : cell(PLATE, false, true);
     const seam = 1 - smoothstep(0.001, 0.004, c.edge);
     s = mix(1, (0.96 + 0.07 * c.h) * (1 - 0.3 * seam), c.fade);
   } else if (kind > 13.5) {
     const uu = side ? u + p.y : p.x + p.z;
-    const b = uu / 0.06;
-    const w = step / 0.06;
+    const b = uu / STRIPE;
+    const w = step / STRIPE;
     const f = fract(b);
     const band =
       smoothstep(0.5 - w, 0.5 + w, f) * (1 - smoothstep(1 - w, 1, f));
@@ -501,14 +516,16 @@ function relief(
   if (kind < 0) return 0;
   if (kind < 0.5) {
     if (Math.abs(n.y) >= 0.6) return 0;
-    const c = cell([0.13, 0.065], true);
+    const c = cell(MASONRY, true);
     return (
-      -SEAM_DEPTH * joint(c.edge, 0.008) * clamp01(1 - (step / 0.065) * 0.9)
+      -SEAM_DEPTH *
+      joint(c.edge, 0.008) *
+      clamp01(1 - (step / MASONRY[1]) * 0.9)
     );
   }
   if (kind < 1.5) {
     if (!side) return 0;
-    const c = cell([0.018, 0.007], true);
+    const c = cell(BRICK, true);
     return -SEAM_DEPTH * 0.5 * joint(c.edge, 0.001) * c.fade;
   }
   if (kind > 2.5 && kind < 3.5) {
@@ -525,25 +542,21 @@ function relief(
     return SEAM_DEPTH * joint(c.edge, 0.003) * c.fade;
   }
   if ((kind > 7.5 && kind < 8.5) || (kind > 4.5 && kind < 5.5)) {
-    const c = side
-      ? cell([0.17, 0.36], false)
-      : cell([0.31, 0.31], false, true);
+    const c = side ? cell(PANEL, false) : cell(ROOF_PANEL, false, true);
     // The panels `pattern` shades darker are the recessed ones.
     const recess = c.h > 0.9 ? -RECESS_DEPTH * smoothstep(0, 0.012, c.edge) : 0;
     return (recess - SEAM_DEPTH * joint(c.edge, 0.004)) * c.fade;
   }
   if (kind > 5.5 && kind < 6.5) {
     if (!side) return 0;
-    const duty = 0.34;
-    const w = Math.max(step, 0.006) / 0.11;
-    const f = fract(p.y / 0.11);
+    const duty = RIB_GROOVE;
+    const w = Math.max(step, 0.006) / RIB_PERIOD;
+    const f = fract(p.y / RIB_PERIOD);
     const groove = smoothstep(0, w, f) * (1 - smoothstep(duty, duty + w, f));
-    return -GROOVE_DEPTH * groove * clamp01(1.6 - (step / 0.11) * 2.2);
+    return -GROOVE_DEPTH * groove * clamp01(1.6 - (step / RIB_PERIOD) * 2.2);
   }
   if (kind > 10.5 && kind < 11.5) {
-    const c = side
-      ? cell([0.09, 0.075], false)
-      : cell([0.09, 0.075], false, true);
+    const c = side ? cell(PLATE, false) : cell(PLATE, false, true);
     return -SEAM_DEPTH * 0.6 * joint(c.edge, 0.003) * c.fade;
   }
   return 0;
