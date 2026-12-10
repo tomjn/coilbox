@@ -117,7 +117,10 @@ const FLOOR_COURSE = gl(W.brick.floorCourse);
 const COURSE_W = gl(W.brick.course[0]);
 const COURSE_H = gl(W.brick.course[1]);
 const LIFT_BRICK = gl(lift(COVER.brick));
-const SPANDREL_H = gl(W.ribbon.spandrel);
+const RIBBON_SILL = gl(W.ribbon.sill);
+const RIBBON_H = gl(W.ribbon.h);
+const GLASS_PHASE = gl(W.glass.phase);
+const GLASS_SPANDREL = gl(W.glass.spandrel - 0.5);
 const MULLION = gl(W.ribbon.mullion);
 const FLUTE = gl(W.flute.period);
 const GROOVE_W = gl(W.flute.groove);
@@ -238,15 +241,16 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
   } else if (k == 3.0) {
     vec2 bay = fBays(W, ${PANE_W}, 0.0, ${PANE_W});
     float x = a - bay.y;
-    float row = floor(y / ${PANE_H});
+    float yr = mod(y + ${GLASS_PHASE}, ${STOREY_GL});
+    float row = floor(yr / ${PANE_H});
     float frame = max(
-      1.0 - smoothstep(0.5 - 0.5 * px, 0.5 + 0.5 * px, min(fNear(x, ${PANE_W}), fNear(y, ${PANE_H}))),
+      1.0 - smoothstep(0.5 - 0.5 * px, 0.5 + 0.5 * px, min(fNear(x, ${PANE_W}), fNear(yr, ${PANE_H}))),
       1.0 - fBand(x, 0.0, bay.x * ${PANE_W}, px));
-    if (row < 0.5) {
-      shade = ${SPANDREL};
+    if (row < ${GLASS_SPANDREL}) {
+      shade = ${SPANDREL} * (1.0 - 0.4 * frame);
     } else {
       win = 1.0 - frame;
-      shade = ${GLASS_LIFT_GL} * (0.78 + 0.44 * lmHash(vec2(floor(x / ${PANE_W}), floor(e / ${PANE_H})))) * (1.0 - 0.4 * frame);
+      shade = ${GLASS_LIFT_GL} * (0.78 + 0.44 * lmHash(vec2(floor(x / ${PANE_W}), floor((e + ${GLASS_PHASE}) / ${PANE_H})))) * (1.0 - 0.4 * frame);
     }
     proud = ${SEAM} * frame;
     fade = ${PANE_W};
@@ -271,9 +275,10 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
   } else if (ribbon || k == 6.0) {
     vec2 bay = fBays(W, ${MULLION}, 0.0, ${MULLION});
     float x = a - bay.y;
-    float glass = plain ? 0.0 : smoothstep(${SPANDREL_H} - 0.5 * px, ${SPANDREL_H} + 0.5 * px, y);
+    float glass = plain ? 0.0 : fBand(y, ${RIBBON_SILL}, ${RIBBON_SILL} + ${RIBBON_H}, px);
     float ends = 1.0 - smoothstep(0.5 * ${JOINT} - 0.5 * px, 0.5 * ${JOINT} + 0.5 * px, min(a, W - a));
-    win = glass * (1.0 - max(fLine(x, ${MULLION}, ${JOINT}, px), ends));
+    win = glass * fBand(x, 0.0, bay.x * ${MULLION}, px)
+      * (1.0 - max(fLine(x, ${MULLION}, ${JOINT}, px), ends));
     float spandrel = 1.0;
     float groove = 0.0;
     if (k == 6.0) {
@@ -282,7 +287,7 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
     }
     shade = mix((plain ? 1.0 : ${LIFT_RIBBON}) * spandrel, ${WIN_SHADE}, win);
     proud = -${RECESS} * win - ${GROOVE} * groove * (1.0 - glass);
-    fade = ${STOREY_GL} - ${SPANDREL_H};
+    fade = ${RIBBON_H};
   } else {
     // A plain wall keeps the panels and loses their windows.
     vec2 bay = plain ? fBays(W, ${PANEL_W}, 0.0, ${PANEL_W}) : punched;

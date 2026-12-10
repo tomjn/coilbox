@@ -73,8 +73,8 @@ describe("storey-scale walls", () => {
     const at = (y: number) =>
       facadeAt(8, wall(1, 11.5, 23), onFace(SOUTH, 11.5, y), SOUTH, FINE)
         ?.window ?? 0;
-    expect(at(48 + 38)).toBeGreaterThan(0.5);
-    expect(at(48 + 10)).toBe(0);
+    expect(at(48 + 26)).toBeGreaterThan(0.5);
+    expect(at(48 + 42)).toBe(0);
   });
 
   test("a wall without windows still shows storey-scale panels", () => {
@@ -118,6 +118,34 @@ describe("storey-scale walls", () => {
     ).toBe(false);
   });
 
+  test("every kind of window sits between 14 and 38 elmos up its storey, so a band from 38 to 62 covers none", () => {
+    const glassAt = (kind: number, openings: number, a: number, y: number) =>
+      facadeAt(kind, wall(openings, a, 96), onFace(SOUTH, a, y), SOUTH, FINE)
+        ?.window ?? 0;
+    for (const [kind, openings, a] of [
+      [8, 1, 16],
+      [8, 2, 8],
+      [6, 2, 8],
+      [1, 1, 12],
+      [3, 1, 4],
+    ]) {
+      // Mid height of a pane row, clear of glass's frames.
+      expect(glassAt(kind, openings, a, 48 + 20)).toBeGreaterThan(0.5);
+      for (const y of [48 + 40, 48 + 46, 96 + 2, 96 + 10])
+        expect(glassAt(kind, openings, a, y)).toBe(0);
+    }
+  });
+
+  test("ribbon glass stops at the last whole bay, short of the face's ends", () => {
+    const at = (a: number) =>
+      facadeAt(8, wall(2, a, 100), onFace(SOUTH, a, 74), SOUTH, FINE)?.window ??
+      0;
+    // Six bays of 16 fit 100, from 2 in.
+    expect(at(1)).toBe(0);
+    expect(at(99)).toBe(0);
+    expect(at(10)).toBeGreaterThan(0.5);
+  });
+
   test("glass shows four pane rows to a storey", () => {
     for (let k = 0; k < 12; k++)
       expect(
@@ -128,7 +156,7 @@ describe("storey-scale walls", () => {
           SOUTH,
           FINE,
         )?.row,
-      ).toBe(k % 4);
+      ).toBe((k + 1) % 4);
   });
 
   test("the lowest pane row of each glass storey never lights", () => {
@@ -139,7 +167,7 @@ describe("storey-scale walls", () => {
           windowLit(
             3,
             wall(1, a, 400),
-            onFace(SOUTH, a, s * 48 + 6),
+            onFace(SOUTH, a, s * 48 + 42),
             SOUTH,
             FINE,
             false,

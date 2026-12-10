@@ -20,9 +20,9 @@ test("a wall's pattern lines land on texel edges", () => {
     if (nor.getZ(i) < 0.99) continue;
     // A +z face is projected to (x, -y).
     expect(offWhole(u.uv[i * 2] - pos.getX(i) * u.density)).toBeLessThan(1e-3);
-    expect(
-      offWhole(u.uv[i * 2 + 1] + pos.getY(i) * u.density),
-    ).toBeLessThan(1e-3);
+    expect(offWhole(u.uv[i * 2 + 1] + pos.getY(i) * u.density)).toBeLessThan(
+      1e-3,
+    );
     checked++;
   }
   expect(checked).toBeGreaterThan(0);

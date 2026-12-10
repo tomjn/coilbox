@@ -46,8 +46,12 @@ export const WINDOWS = {
    * either side of it.
    */
   punched: { panel: [32, 48], w: 20, h: 24, sill: 14, margin: 4 },
-  /** A spandrel this tall, then glass to the next storey, a mullion every so far. */
-  ribbon: { spandrel: 28, mullion: 16 },
+  /**
+   * A ribbon of glass from its sill to its head, a mullion every so far. It
+   * sits as a punched window does, so every kind of window leaves the same
+   * band of wall round each floor line for a band or a ring to cover.
+   */
+  ribbon: { sill: 14, h: 24, mullion: 16 },
   /** Ribs: the spandrel fluted, a groove this wide every period. */
   flute: { period: 8, groove: 3 },
   /** Brick: a bay a window wide, a stone lintel and sill, a course at each floor. */
@@ -61,8 +65,12 @@ export const WINDOWS = {
     floorCourse: 4,
     course: [10, 4],
   },
-  /** Glass: panes this big, this many rows to a storey, the lowest a spandrel. */
-  glass: { pane: [8, 12], rows: 4 },
+  /**
+   * Glass: panes this big, this many rows to a storey. The `spandrel` rows
+   * from `phase` under each floor line are darker spandrel glass, the same
+   * band other walls leave solid.
+   */
+  glass: { pane: [8, 12], rows: 4, spandrel: 2, phase: 10 },
   /** The ground storey: a plinth, then glass to a head, a mullion every so far, a solid pier at each corner. */
   storefront: { plinth: 4, head: 8, mullion: 16, pier: 8 },
 } as const;
@@ -72,7 +80,7 @@ export const STOREY_ELMOS = 48;
 
 /** What a window does to its wall's colour, and the dark glass of a spandrel. */
 export const WINDOW_SHADE = 0.3;
-export const SPANDREL_SHADE = 0.6;
+export const SPANDREL_SHADE = 0.8;
 
 /** How much of each kind of wall is window, by area. */
 const mullioned = 1 - WINDOWS.joint / WINDOWS.ribbon.mullion;
@@ -80,7 +88,7 @@ export const COVER = {
   punched:
     (WINDOWS.punched.w * WINDOWS.punched.h) /
     (WINDOWS.punched.panel[0] * WINDOWS.punched.panel[1]),
-  ribbon: (1 - WINDOWS.ribbon.spandrel / STOREY_ELMOS) * mullioned,
+  ribbon: (WINDOWS.ribbon.h / STOREY_ELMOS) * mullioned,
   brick:
     (WINDOWS.brick.w * WINDOWS.brick.h) / (WINDOWS.brick.bay * STOREY_ELMOS),
 } as const;
@@ -93,14 +101,15 @@ export const lift = (cover: number): number =>
   (1 - cover * WINDOW_SHADE) / (1 - cover);
 
 /**
- * How much brighter glass's vision panes are drawn, so its dark spandrel row
- * and its one-elmo frames leave glass on average its own colour.
+ * How much brighter glass's vision panes are drawn, so its darker spandrel
+ * rows and its one-elmo frames leave glass on average its own colour.
  */
 const [paneW, paneH] = WINDOWS.glass.pane;
 const frameShare = 1 - (1 - 1 / paneW) * (1 - 1 / paneH);
+const { rows: glassRows, spandrel: spandrelRows } = WINDOWS.glass;
 export const GLASS_LIFT =
-  (WINDOWS.glass.rows - SPANDREL_SHADE) /
-  ((WINDOWS.glass.rows - 1) * (1 - 0.4 * frameShare));
+  (glassRows / (1 - 0.4 * frameShare) - spandrelRows * SPANDREL_SHADE) /
+  (glassRows - spandrelRows);
 
 /**
  * How many whole bays of `module` fit across a face `width` wide, inside a

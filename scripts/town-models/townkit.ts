@@ -524,7 +524,9 @@ export function facadeAt(
   // Concrete too narrow for a punched window takes a ribbon instead.
   const ribbon =
     !plain &&
-    (k === 6 || wall.openings > 1.5 || ((k === 5 || k === 8) && punched.count === 0));
+    (k === 6 ||
+      wall.openings > 1.5 ||
+      ((k === 5 || k === 8) && punched.count === 0));
   let shade: number;
   let proud: number;
   let win = 0;
@@ -549,7 +551,10 @@ export function facadeAt(
     const [pw, ph] = WINDOWS.glass.pane;
     const bay = bays(W, pw);
     const x = a - bay.start;
-    row = Math.floor(y / ph);
+    // Rows counted from the spandrel's foot, `phase` under the floor line.
+    const phase = WINDOWS.glass.phase;
+    const yr = (y + phase) % STOREY_ELMOS;
+    row = Math.floor(yr / ph);
     col = Math.floor(x / pw);
     // The panes' frames, and the strip beyond the last whole pane at each end.
     const frame = Math.max(
@@ -557,16 +562,17 @@ export function facadeAt(
         smoothstep(
           0.5 - px / 2,
           0.5 + px / 2,
-          Math.min(near(x, pw), near(y, ph)),
+          Math.min(near(x, pw), near(yr, ph)),
         ),
       1 - within(x, bay.count, pw),
     );
-    if (row === 0) shade = SPANDREL_SHADE;
+    if (row < WINDOWS.glass.spandrel)
+      shade = SPANDREL_SHADE * (1 - 0.4 * frame);
     else {
       win = 1 - frame;
       shade =
         GLASS_LIFT *
-        (0.78 + 0.44 * hash2(col, Math.floor(e / ph))) *
+        (0.78 + 0.44 * hash2(col, Math.floor((e + phase) / ph))) *
         (1 - 0.4 * frame);
     }
     proud = SEAM_DEPTH * frame;
@@ -614,13 +620,15 @@ export function facadeAt(
     const bay = bays(W, R.mullion);
     const x = a - bay.start;
     col = Math.floor(x / R.mullion);
-    const glass = plain
-      ? 0
-      : smoothstep(R.spandrel - px / 2, R.spandrel + px / 2, y);
+    const glass = plain ? 0 : band(y, R.sill, R.sill + R.h, px);
     // A frame at each end of the face too.
     const ends =
       1 - smoothstep(J / 2 - px / 2, J / 2 + px / 2, Math.min(a, W - a));
-    win = glass * (1 - Math.max(line(x, R.mullion), ends));
+    // Glass only across whole bays, so none is cut short at a face's end.
+    win =
+      glass *
+      within(x, bay.count, R.mullion) *
+      (1 - Math.max(line(x, R.mullion), ends));
     let spandrel = 1;
     let groove = 0;
     if (k === 6) {
@@ -629,7 +637,7 @@ export function facadeAt(
     }
     shade = mix((plain ? 1 : lift(COVER.ribbon)) * spandrel, WINDOW_SHADE, win);
     proud = -RECESS_DEPTH * win - GROOVE_DEPTH * groove * (1 - glass);
-    fade = fadeOver(STOREY_ELMOS - R.spandrel);
+    fade = fadeOver(R.h);
   } else {
     const [panelW] = P.panel;
     // A plain wall keeps the panels and loses their windows.
