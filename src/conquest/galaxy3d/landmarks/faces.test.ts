@@ -38,6 +38,14 @@ describe("face coordinates", () => {
     expect(w[0]).toBeCloseTo(0.1, 6);
   });
 
+  it("says how far each point of a face is below its top", () => {
+    const g = tris(...quad([0, 0.2, 1], [1, 0.2, 1], [1, 0.7, 1], [0, 0.7, 1]));
+    const { rise } = faceCoords(g);
+    const pos = g.getAttribute("position");
+    for (let i = 0; i < pos.count; i++)
+      expect(rise[i]).toBeCloseTo(0.7 - pos.getY(i), 6);
+  });
+
   it("measures a tapering face at each height, so its windows narrow with it", () => {
     // Leaning back a little, 1 wide at its foot and 0.6 at its head, centred.
     const g = tris(

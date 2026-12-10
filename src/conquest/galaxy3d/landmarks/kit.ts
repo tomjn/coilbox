@@ -355,9 +355,14 @@ export class Builder {
     // Windows are laid out across each wall, so a part with them measures its faces.
     const faces = paint.openings
       ? faceCoords(flat)
-      : { u: new Float32Array(count), w: new Float32Array(count) };
+      : {
+          u: new Float32Array(count),
+          w: new Float32Array(count),
+          rise: new Float32Array(count),
+        };
     flat.setAttribute("faceU", new THREE.BufferAttribute(faces.u, 1));
     flat.setAttribute("faceW", new THREE.BufferAttribute(faces.w, 1));
+    flat.setAttribute("faceRise", new THREE.BufferAttribute(faces.rise, 1));
     flat.setAttribute("part", new THREE.BufferAttribute(part, 1));
     (paint.fade ? this.soft : this.solid).push(flat);
   }

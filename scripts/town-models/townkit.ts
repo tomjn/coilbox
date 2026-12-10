@@ -62,7 +62,7 @@ export function built(fill: (b: Builder) => void): THREE.BufferGeometry {
       g.getAttribute("kind") ??
         new THREE.BufferAttribute(new Float32Array(pos.count).fill(-1), 1),
     );
-    for (const name of ["openings", "faceU", "faceW"])
+    for (const name of ["openings", "faceU", "faceW", "faceRise"])
       p.setAttribute(
         name,
         g.getAttribute(name) ??
@@ -460,9 +460,16 @@ export interface Wall {
   openings: number;
   u: number;
   w: number;
+  /** How high its face's top is. */
+  top: number;
 }
 /** A surface with no windows. */
-export const NO_WALL: Wall = { openings: 0, u: 0, w: 0 };
+export const NO_WALL: Wall = {
+  openings: 0,
+  u: 0,
+  w: 0,
+  top: Number.POSITIVE_INFINITY,
+};
 
 /**
  * A reader for the wall at a point of a triangle `i0`, the first of its
@@ -475,6 +482,7 @@ export function walls(g: THREE.BufferGeometry) {
   const openings = g.getAttribute("openings");
   const faceU = g.getAttribute("faceU");
   const faceW = g.getAttribute("faceW");
+  const faceRise = g.getAttribute("faceRise");
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
@@ -495,7 +503,12 @@ export function walls(g: THREE.BufferGeometry) {
       attr.getX(i0) * weights.x +
       attr.getX(i0 + 1) * weights.y +
       attr.getX(i0 + 2) * weights.z;
-    return { openings: o, u: at(faceU), w: at(faceW) };
+    return {
+      openings: o,
+      u: at(faceU),
+      w: at(faceW),
+      top: faceRise ? p.y + at(faceRise) : Number.POSITIVE_INFINITY,
+    };
   };
 }
 
@@ -543,8 +556,13 @@ export function facadeAt(
   const fadeOver = (cell: number) => clamp01(1 - (1.6 * px) / cell);
   // A storey's floor line, drawn on any wall.
   const floor = line(e, STOREY_ELMOS);
-  // A wall with no windows, as on a fin or a bridge, still shows its storeys.
-  const plain = wall.openings > 2.5;
+  // A storey whose window heads its face's top would cut takes none.
+  const capped =
+    storey * STOREY_ELMOS + STOREY_ELMOS - WINDOWS.storefront.head >
+    wall.top / ELMO + 0.01;
+  // A wall with no windows, as on a fin or a bridge, still shows its
+  // storeys, as does a face no window fits.
+  const plain = wall.openings > 2.5 || capped || W <= 0;
   const P = WINDOWS.punched;
   const punched = bays(W, P.panel[0], 0, P.w + 2 * P.margin);
   // Concrete too narrow for a punched window takes a ribbon instead.
@@ -597,7 +615,7 @@ export function facadeAt(
         ),
       1 - within(x, bay.count, pw),
     );
-    if (row < WINDOWS.glass.spandrel)
+    if (row < WINDOWS.glass.spandrel || capped)
       shade = SPANDREL_SHADE * (1 - 0.4 * frame);
     else {
       win = 1 - frame;

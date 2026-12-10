@@ -18,10 +18,16 @@ const FINE = 1 / 4096;
 const SOUTH = new THREE.Vector3(0, 0, 1);
 
 /** A wall `width` elmos wide with `openings`, at `along` elmos across it. */
-const wall = (openings: number, along: number, width: number): Wall => ({
+const wall = (
+  openings: number,
+  along: number,
+  width: number,
+  top = Number.POSITIVE_INFINITY,
+): Wall => ({
   openings,
   u: along * ELMO,
   w: width * ELMO,
+  top: top * ELMO,
 });
 
 /** A point `along` elmos across a face looking `n`, `up` elmos above the ground. */
@@ -99,6 +105,20 @@ describe("storey-scale walls", () => {
       expect(Math.abs(first - (width - last))).toBeLessThan(0.5);
       for (const [a0, a1] of runs) expect(a1 - a0).toBeCloseTo(20, 0);
     }
+  });
+
+  test("a storey whose windows the face's top would cut has none", () => {
+    // A face topping out 30 elmos up its fourth storey.
+    const at = (y: number) =>
+      facadeAt(
+        8,
+        wall(1, 11, 96, 3 * 48 + 30),
+        onFace(SOUTH, 11, y),
+        SOUTH,
+        FINE,
+      )?.window ?? 0;
+    expect(at(2 * 48 + 20)).toBeGreaterThan(0.5);
+    expect(at(3 * 48 + 20)).toBe(0);
   });
 
   test("a punched window is split by a mullion and a transom", () => {

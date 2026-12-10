@@ -25,12 +25,15 @@ const SAME = 1 / 512;
 export function faceCoords(g: THREE.BufferGeometry): {
   u: Float32Array;
   w: Float32Array;
+  /** How far the face rises above each point, so a storey its top cuts takes no windows. */
+  rise: Float32Array;
 } {
   const pos = g.getAttribute("position");
   const nor = g.getAttribute("normal");
   const count = pos.count;
   const u = new Float32Array(count);
   const w = new Float32Array(count);
+  const rise = new Float32Array(count);
   // The triangles of each upright face, by the way it looks and its plane.
   const faces = new Map<string, number[]>();
   for (let t = 0; t < count; t += 3) {
@@ -80,12 +83,12 @@ export function faceCoords(g: THREE.BufferGeometry): {
     const [f0, f1] = span(foot);
     const [h0, h1] = span(head);
     // Its edges at a height, straight from its foot to its head.
-    const rise = head - foot;
+    const tall = head - foot;
     const edge = (a: number, b: number, y: number) =>
-      rise > 0 ? a + ((b - a) * (y - foot)) / rise : a;
+      tall > 0 ? a + ((b - a) * (y - foot)) / tall : a;
     // Every point lies between them, or the face is not a straight-sided
     // quadrilateral with a level top and foot, as under a raking edge.
-    let fits = rise > 0;
+    let fits = tall > 0;
     for (const t of list)
       for (let k = 0; k < 3; k++) {
         const y = pos.getY(t + k);
@@ -99,7 +102,8 @@ export function faceCoords(g: THREE.BufferGeometry): {
         const left = edge(f0, h0, y);
         u[t + k] = along(t + k) - left;
         w[t + k] = fits ? edge(f1, h1, y) - left : 0;
+        rise[t + k] = fits ? head - y : 0;
       }
   }
-  return { u, w };
+  return { u, w, rise };
 }

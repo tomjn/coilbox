@@ -35,9 +35,11 @@ attribute float kind;
 attribute float openings;
 attribute float faceU;
 attribute float faceW;
+attribute float faceRise;
 varying float vOpenings;
 varying float vFaceU;
 varying float vFaceW;
+varying float vFaceRise;
 varying vec3 vLocal;
 varying vec3 vNormal;
 varying vec3 vWorldNormal;
@@ -62,6 +64,7 @@ void main() {
   vOpenings = openings;
   vFaceU = faceU;
   vFaceW = faceW;
+  vFaceRise = faceRise;
   vColor = color;
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
@@ -163,6 +166,7 @@ varying float vKind;
 varying float vOpenings;
 varying float vFaceU;
 varying float vFaceW;
+varying float vFaceRise;
 varying vec3 vSunLocal;
 #if defined(USE_COLOR_ALPHA)
 varying vec4 vColor;
@@ -221,7 +225,7 @@ vec2 fBays(float width, float module, float margin, float least) {
   return vec2(count, 0.5 * (width - count * module));
 }
 // \`a\` is how far along its face the point is and \`W\` the face's width, in elmos.
-bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float px,
+bool facade(float kind, float openings, float a, float W, float top, vec3 p, vec3 n, float px,
     out float shade, out float proud, out float win) {
   float k = floor(kind + 0.5);
   if (openings < 0.5 || abs(n.y) >= 0.2
@@ -231,8 +235,11 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
   float storey = floor(e / ${STOREY_GL});
   float y = e - storey * ${STOREY_GL};
   float floorLine = fLine(e, ${STOREY_GL}, ${JOINT}, px);
-  // A wall with no windows, as on a fin or a bridge, still shows its storeys.
-  bool plain = openings > 2.5;
+  // A storey whose window heads its face's top would cut takes none.
+  bool capped = storey * ${STOREY_GL} + ${STOREY_GL} - ${SF_HEAD} > top + 0.01;
+  // A wall with no windows, as on a fin or a bridge, still shows its
+  // storeys, as does a face no window fits.
+  bool plain = openings > 2.5 || capped || W <= 0.0;
   vec2 punched = fBays(W, ${PANEL_W}, 0.0, ${PUNCH_LEAST});
   // Concrete too narrow for a punched window takes a ribbon instead.
   bool ribbon = !plain && (k == 6.0 || openings > 1.5
@@ -264,7 +271,7 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
     float frame = max(
       1.0 - smoothstep(0.5 - 0.5 * px, 0.5 + 0.5 * px, min(fNear(x, ${PANE_W}), fNear(yr, ${PANE_H}))),
       1.0 - fBand(x, 0.0, bay.x * ${PANE_W}, px));
-    if (row < ${GLASS_SPANDREL}) {
+    if (row < ${GLASS_SPANDREL} || capped) {
       shade = ${SPANDREL} * (1.0 - 0.4 * frame);
     } else {
       win = 1.0 - frame;
@@ -383,7 +390,7 @@ float relief(float kind, vec3 p, vec3 n, float foot) {
   // How far along its face \`p\` is: the point's own, moved straight across the face.
   vec2 across = normalize(vec2(-n.z, n.x));
   float a = (vFaceU + dot(across, p.xz - vLocal.xz)) * ${ELMO_GL};
-  if (facade(kind, vOpenings, a, vFaceW * ${ELMO_GL}, p, n, foot * ${ELMO_GL}, fs, fp, fw)) return fp;
+  if (facade(kind, vOpenings, a, vFaceW * ${ELMO_GL}, (vLocal.y + vFaceRise) * ${ELMO_GL}, p, n, foot * ${ELMO_GL}, fs, fp, fw)) return fp;
 #endif
   bool side = abs(n.y) < 0.75;
   vec2 wall = vec2(abs(n.x) > abs(n.z) ? p.z : p.x, p.y);
@@ -477,7 +484,7 @@ void main() {
 #ifndef OUTPOST
   {
     float foot = max(fwidth(vLocal.x), max(fwidth(vLocal.y), fwidth(vLocal.z)));
-    walled = facade(vKind, vOpenings, vFaceU * ${ELMO_GL}, vFaceW * ${ELMO_GL}, vLocal, n, foot * ${ELMO_GL}, fShade, fProud, fWin);
+    walled = facade(vKind, vOpenings, vFaceU * ${ELMO_GL}, vFaceW * ${ELMO_GL}, (vLocal.y + vFaceRise) * ${ELMO_GL}, vLocal, n, foot * ${ELMO_GL}, fShade, fProud, fWin);
   }
 #endif
   if (walled) {
