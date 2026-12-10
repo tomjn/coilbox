@@ -31,3 +31,69 @@ export const FACADE = {
   /** A hazard stripe's period along the surface. */
   stripe: 30.72,
 } as const;
+
+/**
+ * A town building's walls with windows in them, in elmos, a storey at a
+ * time. Windows are measured along the face, so an angled face has them the
+ * same size. The patterns above are for everything without windows.
+ */
+export const WINDOWS = {
+  /** A joint between panels, a mullion or a frame. */
+  joint: 2,
+  /** Cast panels a storey tall, each with a window, its sill this far up. */
+  punched: { panel: [32, 48], w: 20, h: 24, sill: 14 },
+  /** A spandrel this tall, then glass to the next storey, a mullion every so far. */
+  ribbon: { spandrel: 28, mullion: 16 },
+  /** Ribs: the spandrel fluted, a groove this wide every period. */
+  flute: { period: 8, groove: 3 },
+  /** Brick: a bay a window wide, a stone lintel and sill, a course at each floor. */
+  brick: {
+    bay: 24,
+    w: 12,
+    h: 22,
+    sill: 14,
+    lintel: 4,
+    sillBand: 2,
+    floorCourse: 4,
+    course: [10, 4],
+  },
+  /** Glass: panes this big, this many rows to a storey, the lowest a spandrel. */
+  glass: { pane: [8, 12], rows: 4 },
+  /** The ground storey: a plinth, then glass to a head, a mullion every so far. */
+  storefront: { plinth: 4, head: 8, mullion: 16 },
+} as const;
+
+/** A storey in elmos. */
+export const STOREY_ELMOS = 48;
+
+/** What a window does to its wall's colour, and the dark glass of a spandrel. */
+export const WINDOW_SHADE = 0.45;
+export const SPANDREL_SHADE = 0.6;
+
+/** How much of each kind of wall is window, by area. */
+const mullioned = 1 - WINDOWS.joint / WINDOWS.ribbon.mullion;
+export const COVER = {
+  punched:
+    (WINDOWS.punched.w * WINDOWS.punched.h) /
+    (WINDOWS.punched.panel[0] * WINDOWS.punched.panel[1]),
+  ribbon: (1 - WINDOWS.ribbon.spandrel / STOREY_ELMOS) * mullioned,
+  brick:
+    (WINDOWS.brick.w * WINDOWS.brick.h) / (WINDOWS.brick.bay * STOREY_ELMOS),
+} as const;
+
+/**
+ * How much brighter a wall is drawn between its windows, so a wall with
+ * windows is on average the colour it would be without them.
+ */
+export const lift = (cover: number): number =>
+  (1 - cover * WINDOW_SHADE) / (1 - cover);
+
+/**
+ * How much brighter glass's vision panes are drawn, so its dark spandrel row
+ * and its one-elmo frames leave glass on average its own colour.
+ */
+const [paneW, paneH] = WINDOWS.glass.pane;
+const frameShare = 1 - (1 - 1 / paneW) * (1 - 1 / paneH);
+export const GLASS_LIFT =
+  (WINDOWS.glass.rows - SPANDREL_SHADE) /
+  ((WINDOWS.glass.rows - 1) * (1 - 0.4 * frameShare));

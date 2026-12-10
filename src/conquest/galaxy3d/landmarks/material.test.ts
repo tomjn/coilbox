@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { elmos, FACADE } from "./facade";
+import { COVER, elmos, FACADE, lift, WINDOW_SHADE, WINDOWS } from "./facade";
 import { glowMaterial, landmarkMaterial, setLandmarkState } from "./material";
 
 describe("landmarkMaterial", () => {
@@ -16,6 +16,27 @@ describe("landmarkMaterial", () => {
       FACADE.stripe,
     ];
     for (const n of sizes) expect(src).toContain(elmos(n).toFixed(5));
+  });
+
+  it("draws a town's windows to the sizes in facade.ts", () => {
+    const src = landmarkMaterial({ relief: true }).fragmentShader;
+    for (const n of [
+      WINDOWS.punched.panel[0],
+      WINDOWS.punched.w,
+      WINDOWS.punched.h,
+      WINDOWS.ribbon.spandrel,
+      WINDOWS.brick.bay,
+      WINDOWS.glass.pane[1],
+      WINDOW_SHADE,
+      lift(COVER.punched),
+      lift(COVER.ribbon),
+      lift(COVER.brick),
+    ])
+      expect(src).toContain(n.toFixed(5));
+    // An outpost keeps its own walls.
+    expect(landmarkMaterial({ outpost: true }).fragmentShader).toMatch(
+      /#ifndef OUTPOST[\s\S]*bool facade/,
+    );
   });
 
   it("carries the sun, the shadow and the fog state", () => {

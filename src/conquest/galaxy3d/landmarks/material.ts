@@ -10,7 +10,18 @@
  */
 import * as THREE from "three";
 import { TERRAIN_SUN } from "../terrain";
-import { elmos, FACADE } from "./facade";
+import {
+  COVER,
+  ELMO,
+  elmos,
+  FACADE,
+  GLASS_LIFT,
+  lift,
+  SPANDREL_SHADE,
+  STOREY_ELMOS,
+  WINDOW_SHADE,
+  WINDOWS,
+} from "./facade";
 
 /** The light a surface facing the sun takes, as three.js lights a rough one. */
 const SUN_LIGHT = new THREE.Color(0xfff4e2).multiplyScalar(2.7 / Math.PI);
@@ -74,6 +85,46 @@ export const SEAM_DEPTH = 0.004;
 export const GROOVE_DEPTH = 0.008;
 export const RECESS_DEPTH = 0.006;
 
+/** A number from facade.ts as a GLSL float. */
+const gl = (n: number) => n.toFixed(5);
+const W = WINDOWS;
+/** Elmos to a world unit, which is exact where an elmo as a decimal is not. */
+const ELMO_GL = gl(1 / ELMO);
+const STOREY_GL = gl(STOREY_ELMOS);
+const JOINT = gl(W.joint);
+const SF_PLINTH = gl(W.storefront.plinth);
+const SF_HEAD = gl(W.storefront.head);
+const SF_MULLION = gl(W.storefront.mullion);
+const WIN_SHADE = gl(WINDOW_SHADE);
+const SPANDREL = gl(SPANDREL_SHADE);
+const PANE_W = gl(W.glass.pane[0]);
+const PANE_H = gl(W.glass.pane[1]);
+const GLASS_LIFT_GL = gl(GLASS_LIFT);
+const BAY = gl(W.brick.bay);
+const BRICK_W = gl(W.brick.w);
+const BRICK_H = gl(W.brick.h);
+const BRICK_SILL = gl(W.brick.sill);
+const LINTEL = gl(W.brick.lintel);
+const SILL_BAND = gl(W.brick.sillBand);
+const FLOOR_COURSE = gl(W.brick.floorCourse);
+const COURSE_W = gl(W.brick.course[0]);
+const COURSE_H = gl(W.brick.course[1]);
+const LIFT_BRICK = gl(lift(COVER.brick));
+const SPANDREL_H = gl(W.ribbon.spandrel);
+const MULLION = gl(W.ribbon.mullion);
+const FLUTE = gl(W.flute.period);
+const GROOVE_W = gl(W.flute.groove);
+const FLUTE_MEAN = gl(1 - (0.25 * W.flute.groove) / W.flute.period);
+const LIFT_RIBBON = gl(lift(COVER.ribbon));
+const PANEL_W = gl(W.punched.panel[0]);
+const PUNCH_W = gl(W.punched.w);
+const PUNCH_H = gl(W.punched.h);
+const PUNCH_SILL = gl(W.punched.sill);
+const LIFT_PUNCHED = gl(lift(COVER.punched));
+const RECESS = RECESS_DEPTH.toFixed(4);
+const SEAM = SEAM_DEPTH.toFixed(4);
+const GROOVE = GROOVE_DEPTH.toFixed(4);
+
 /** A hazard stripe's period along the surface, and how dark its dark band is. */
 const STRIPE = len(FACADE.stripe);
 const STRIPE_DARK = 0.12;
@@ -92,6 +143,7 @@ varying vec3 vWorldNormal;
 varying vec3 vWorld;
 varying vec4 vShadow;
 varying float vKind;
+varying float vOpenings;
 varying vec3 vSunLocal;
 #if defined(USE_COLOR_ALPHA)
 varying vec4 vColor;
@@ -126,6 +178,92 @@ float lmNoise3(vec3 p) {
     f.z);
 }
 
+#ifndef OUTPOST
+// A town wall with windows, a storey at a time, measured in elmos along the
+// face and up from the ground. The Persepolis bake (facadeAt in
+// scripts/town-models/townkit.ts) draws the same. Every shade averages to 1
+// over a storey, and fades to 1 where a pixel is too coarse to draw it.
+float fNear(float x, float period) { float f = x - period * floor(x / period); return min(f, period - f); }
+float fBand(float x, float lo, float hi, float px) {
+  return smoothstep(lo - 0.5 * px, lo + 0.5 * px, x) * (1.0 - smoothstep(hi - 0.5 * px, hi + 0.5 * px, x));
+}
+float fLine(float x, float period, float width, float px) {
+  return 1.0 - smoothstep(0.5 * width - 0.5 * px, 0.5 * width + 0.5 * px, fNear(x, period));
+}
+bool facade(float kind, float openings, vec3 p, vec3 n, float px,
+    out float shade, out float proud, out float win) {
+  float k = floor(kind + 0.5);
+  if (openings < 0.5 || abs(n.y) >= 0.2
+      || !(k == 1.0 || k == 3.0 || k == 5.0 || k == 6.0 || k == 8.0)) return false;
+  px = max(px, 0.001);
+  float a = (p.x * -n.z + p.z * n.x) / length(n.xz) * ${ELMO_GL};
+  float e = p.y * ${ELMO_GL};
+  float storey = floor(e / ${STOREY_GL});
+  float y = e - storey * ${STOREY_GL};
+  float fade;
+  if (storey < 0.5) {
+    win = fBand(y, ${SF_PLINTH}, ${STOREY_GL} - ${SF_HEAD}, px) * (1.0 - fLine(a, ${SF_MULLION}, ${JOINT}, px));
+    float plinth = 1.0 - smoothstep(${SF_PLINTH} - 0.5 * px, ${SF_PLINTH} + 0.5 * px, y);
+    shade = mix(1.0 - 0.2 * plinth, ${WIN_SHADE}, win);
+    proud = -${RECESS} * win;
+    fade = ${SF_MULLION};
+  } else if (k == 3.0) {
+    float row = floor(y / ${PANE_H});
+    float frame = 1.0 - smoothstep(0.5 - 0.5 * px, 0.5 + 0.5 * px, min(fNear(a, ${PANE_W}), fNear(y, ${PANE_H})));
+    if (row < 0.5) {
+      win = 0.0;
+      shade = ${SPANDREL};
+    } else {
+      win = 1.0 - frame;
+      shade = ${GLASS_LIFT_GL} * (0.78 + 0.44 * lmHash(vec2(floor(a / ${PANE_W}), floor(e / ${PANE_H})))) * (1.0 - 0.4 * frame);
+    }
+    proud = ${SEAM} * frame;
+    fade = ${PANE_W};
+  } else if (k == 1.0) {
+    float x = a - ${BAY} * floor(a / ${BAY});
+    float x0 = 0.5 * (${BAY} - ${BRICK_W});
+    float top = ${BRICK_SILL} + ${BRICK_H};
+    win = fBand(x, x0, x0 + ${BRICK_W}, px) * fBand(y, ${BRICK_SILL}, top, px);
+    float lintel = fBand(x, x0 - 2.0, x0 + ${BRICK_W} + 2.0, px) * fBand(y, top, top + ${LINTEL}, px);
+    float sill = fBand(x, x0 - 1.0, x0 + ${BRICK_W} + 1.0, px) * fBand(y, ${BRICK_SILL} - ${SILL_BAND}, ${BRICK_SILL}, px);
+    float course = 1.0 - smoothstep(${FLOOR_COURSE} - 0.5 * px, ${FLOOR_COURSE} + 0.5 * px, y);
+    vec2 b = vec2(a / ${COURSE_W}, e / ${COURSE_H});
+    b.x += 0.5 * mod(floor(b.y), 2.0);
+    float brick = mix(1.0, 0.86 + 0.28 * lmHash(floor(b)), clamp(1.0 - 1.6 * px / ${COURSE_H}, 0.0, 1.0));
+    float wall = brick * (1.0 + 0.18 * lintel + 0.12 * sill - 0.15 * course);
+    shade = mix(${LIFT_BRICK} * wall, ${WIN_SHADE}, win);
+    proud = -${RECESS} * win + 0.5 * ${SEAM} * max(lintel, sill);
+    fade = ${BRICK_W};
+  } else if (k == 6.0 || openings > 1.5) {
+    float glass = smoothstep(${SPANDREL_H} - 0.5 * px, ${SPANDREL_H} + 0.5 * px, y);
+    win = glass * (1.0 - fLine(a, ${MULLION}, ${JOINT}, px));
+    float spandrel = 1.0;
+    float groove = 0.0;
+    if (k == 6.0) {
+      groove = fLine(a, ${FLUTE}, ${GROOVE_W}, px) * clamp(1.0 - 1.6 * px / ${FLUTE}, 0.0, 1.0);
+      spandrel = (1.0 - 0.25 * groove) / ${FLUTE_MEAN};
+    }
+    shade = mix(${LIFT_RIBBON} * spandrel, ${WIN_SHADE}, win);
+    proud = -${RECESS} * win - ${GROOVE} * groove * (1.0 - glass);
+    fade = ${STOREY_GL} - ${SPANDREL_H};
+  } else {
+    float x = a - ${PANEL_W} * floor(a / ${PANEL_W});
+    float x0 = 0.5 * (${PANEL_W} - ${PUNCH_W});
+    win = fBand(x, x0, x0 + ${PUNCH_W}, px) * fBand(y, ${PUNCH_SILL}, ${PUNCH_SILL} + ${PUNCH_H}, px);
+    float head = fBand(y, ${PUNCH_SILL} + ${PUNCH_H} - ${JOINT}, ${PUNCH_SILL} + ${PUNCH_H}, px);
+    float joint = max(fLine(a, ${PANEL_W}, ${JOINT}, px), fLine(e, ${STOREY_GL}, ${JOINT}, px));
+    shade = mix(${LIFT_PUNCHED} * (1.0 - 0.16 * joint), ${WIN_SHADE} * (1.0 - 0.35 * head), win);
+    proud = -${RECESS} * win - ${SEAM} * joint * (1.0 - win);
+    fade = ${PUNCH_W};
+  }
+  fade = clamp(1.0 - 1.6 * px / fade, 0.0, 1.0);
+  shade = mix(1.0, shade, fade);
+  proud *= fade;
+  win *= fade;
+  return true;
+}
+#endif
+
 #ifdef RELIEF
 // How deep a seam or a mortar joint is cut, a rib's groove and a recessed
 // panel. The Persepolis bake (scripts/town-models/townkit.ts) cuts the
@@ -149,6 +287,10 @@ float joint(float edge, float width, float foot) { return 1.0 - smoothstep(0.0, 
 // How far a surface stands proud at a point: the joints, grooves and frames
 // the patterns below draw, as relief the light can catch.
 float relief(float kind, vec3 p, vec3 n, float foot) {
+#ifndef OUTPOST
+  float fs, fp, fw;
+  if (facade(kind, vOpenings, p, n, foot * ${ELMO_GL}, fs, fp, fw)) return fp;
+#endif
   bool side = abs(n.y) < 0.75;
   vec2 wall = vec2(abs(n.x) > abs(n.z) ? p.z : p.x, p.y);
   if (kind < 0.5) {
@@ -234,7 +376,19 @@ void main() {
   float alpha = 1.0;
 #endif
   vec3 n = normalize(vNormal);
-  if (vKind < 0.5 && abs(n.y) < 0.6) {
+  float fShade = 1.0;
+  float fProud = 0.0;
+  float fWin = 0.0;
+  bool walled = false;
+#ifndef OUTPOST
+  {
+    float foot = max(fwidth(vLocal.x), max(fwidth(vLocal.y), fwidth(vLocal.z)));
+    walled = facade(vKind, vOpenings, vLocal, n, foot * ${ELMO_GL}, fShade, fProud, fWin);
+  }
+#endif
+  if (walled) {
+    base *= fShade;
+  } else if (vKind < 0.5 && abs(n.y) < 0.6) {
     // Courses of stone on a wall.
     float u = abs(n.x) > abs(n.z) ? vLocal.z : vLocal.x;
     vec2 size = ${MASONRY};
@@ -392,6 +546,13 @@ void main() {
     colour = colour * 0.75
       + uSky * mix(base, vec3(1.0), GLASS_WHITE) * (GLASS_SKY + 1.0 * glance)
       + uSunLight * glint * lit * 0.7;
+  }
+  if (walled && fWin > 0.0 && !(vKind > 2.5 && vKind < 3.5)) {
+    // A window in a wall that is not glass shows a little of the sky, most
+    // at a glancing angle, as glass does.
+    vec3 view = normalize(cameraPosition - vWorld);
+    float glance = pow(1.0 - max(dot(w, view), 0.0), 3.0);
+    colour += uSky * base * fWin * (0.15 + 0.5 * glance);
   }
   if (vKind > 10.5) {
     // Metal: the sun glints off it and the sky shows at a glancing angle.
