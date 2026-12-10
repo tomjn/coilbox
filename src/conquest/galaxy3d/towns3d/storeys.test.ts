@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { STOREY } from "../landmarks/facade";
+import { ELMO, STOREY } from "../landmarks/facade";
 import { townPalette } from "../landmarks/palettes";
 import type { Placed } from "./buildingDetail";
 import { buildModel } from "./buildings";
@@ -59,6 +59,24 @@ describe("storey snap", () => {
     );
     // Positions are float32, so the level is read to 6 places.
     expect(map(0.4 * STOREY)).toBeCloseTo(STOREY, 6);
+  });
+
+  it("lets a dark band round a mass cover a whole storey, not part of a window row", () => {
+    const ring = part("dark", 6.5 * STOREY, 6.5 * STOREY + 31 * ELMO);
+    const map = storeyLevels([part("wall", 0, 10 * STOREY), ring], 12 * STOREY);
+    const lo = map(6.5 * STOREY) / STOREY;
+    const hi = map(6.5 * STOREY + 31 * ELMO) / STOREY;
+    expect(lo).toBeCloseTo(Math.round(lo), 6);
+    expect(hi - lo).toBeCloseTo(1, 6);
+  });
+
+  it("sets a thin dark band in the spandrel under a floor line", () => {
+    const y = 9.2 * STOREY;
+    const ring = part("dark", y, y + 20 * ELMO);
+    const map = storeyLevels([part("wall", 0, 12 * STOREY), ring], 14 * STOREY);
+    const floor = Math.round(map(y) / STOREY + 10 / 48) * STOREY;
+    expect(map(y)).toBeCloseTo(floor - 10 * ELMO, 6);
+    expect(map(y + 20 * ELMO) - map(y)).toBeCloseTo(20 * ELMO, 6);
   });
 
   it("keeps levels in order when two of them round to one storey", () => {

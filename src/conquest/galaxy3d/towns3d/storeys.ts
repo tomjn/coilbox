@@ -7,7 +7,7 @@
  * round it, so what stood on something still stands on it.
  */
 import type * as THREE from "three";
-import { STOREY } from "../landmarks/facade";
+import { ELMO, STOREY } from "../landmarks/facade";
 import type { Placed } from "./buildingDetail";
 
 /** The finishes of a building's masses, which carry its storeys. */
@@ -20,6 +20,38 @@ const levelsOf = (g: THREE.BufferGeometry): [number, number] => {
   return [b.min.y, b.max.y];
 };
 
+/** Below this, a dark band round a mass sits in a spandrel rather than filling a storey. */
+const THIN_BAND = 24 * ELMO;
+/** How far under a floor line a thin band starts, so it covers the spandrel and not the windows. */
+const UNDER_FLOOR = 10 * ELMO;
+
+/**
+ * Where a dark band round a mass, or a dark core, goes: over whole storeys,
+ * or if it is thin, into the spandrel just under a floor line, so it never
+ * covers part of a row of windows.
+ */
+function band(
+  [lo, hi]: [number, number],
+  top: number,
+  wanted: [number, number][],
+): void {
+  const push = (from: number, to: number) => {
+    if (from > EPS && from < top - EPS) wanted.push([from, to]);
+  };
+  if (hi - lo < THIN_BAND) {
+    const floor = Math.max(
+      STOREY,
+      Math.round((lo + UNDER_FLOOR) / STOREY) * STOREY,
+    );
+    push(lo, floor - UNDER_FLOOR);
+    push(hi, floor - UNDER_FLOOR + (hi - lo));
+    return;
+  }
+  const foot = Math.max(STOREY, Math.round(lo / STOREY) * STOREY);
+  push(lo, lo > EPS ? foot : 0);
+  push(hi, Math.max(foot + STOREY, Math.round(hi / STOREY) * STOREY));
+}
+
 /**
  * The height each level of a model moves to. 0 and `top`, the model's own
  * height, stay where they are.
@@ -30,6 +62,10 @@ export function storeyLevels(
 ): (y: number) => number {
   const wanted: [number, number][] = [];
   for (const p of placed) {
+    if (p.finish === "dark") {
+      band(levelsOf(p.g), top, wanted);
+      continue;
+    }
     if (!MASSES.has(p.finish)) continue;
     const [lo, hi] = levelsOf(p.g);
     if (hi - lo < STOREY - EPS) continue;
