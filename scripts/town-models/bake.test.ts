@@ -7,6 +7,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -36,6 +37,13 @@ import {
   treeModel,
 } from "./furniture";
 import { GPU_SOURCES, GpuBake } from "./gpu";
+import {
+  type Listed,
+  modelReadme,
+  type Size,
+  TOP,
+  writeIndexes,
+} from "./package-readme";
 import {
   AO_RAYS,
   AO_REACH,
@@ -177,141 +185,6 @@ function jobs(): Job[] {
 /** A street furniture row's length in elmos, and a kiosk's, as Persepolis has them. */
 const FURNITURE_ROW = 256;
 const KIOSK = 48;
-
-/** Each folder's line in its README. */
-const FOLDERS: Record<string, string> = {
-  "open-town":
-    "Buildings from the open towns on temperate, desert and ice planets.",
-  "open-town-fillers":
-    "Lot fillers from the open towns: parks, courts, car parks and squares.",
-  outpost:
-    "Structures from the sealed outposts on red, moon, volcanic and acid planets.",
-  "street-furniture":
-    "Street furniture from the Persepolis map: rows of bollards and railings, a utility cabinet, a mailbox and a bus shelter in a bollard row, a kiosk, a street lamp, a traffic signal and a tree.",
-};
-/** How wide a README shows preview pictures in its grid. */
-const PREVIEW_SHOWN = 200;
-const COLUMNS = 4;
-/** A markdown table of `cells`, COLUMNS to a row, under an empty header row. */
-function grid(cells: string[]): string {
-  const rows = [`|${" |".repeat(COLUMNS)}`, `|${"---|".repeat(COLUMNS)}`];
-  for (let i = 0; i < cells.length; i += COLUMNS) {
-    const row = cells.slice(i, i + COLUMNS);
-    while (row.length < COLUMNS) row.push(" ");
-    rows.push(`| ${row.join(" | ")} |`);
-  }
-  return `${rows.join("\n")}\n`;
-}
-
-/** A model as its folder's README and the catalogue list it. */
-interface Listed {
-  name: string;
-  first: string;
-  count: number;
-}
-const colourways = (n: number) =>
-  `${n} ${n === 1 ? "colourway" : "colourways"}`;
-/** A model's cell in a grid of models, linking to its page under `path`. */
-function modelCell(m: Listed, path: string): string {
-  const picture = BAKE
-    ? `[<img src="${path}previews/${m.first}.png" width="${PREVIEW_SHOWN}" alt="${m.name}">](${path})<br>`
-    : "";
-  return `${picture}[\`${m.name}\`](${path}), ${colourways(m.count)}`;
-}
-/** The line at the top of a page that links back up to the pages above it. */
-function breadcrumbs(...links: [string, string][]): string {
-  return links
-    .map(([text, to]) => (to ? `[${text}](${to})` : text))
-    .join(" / ");
-}
-/** The package README's title, which every page links back to. */
-const TOP = "Coilbox conquest town models";
-
-/** A model's page: every colourway, with links to its files here and in recoil/. */
-function modelReadme(job: Job, size: THREE.Vector3): string {
-  const at = (scale: number, unit: string) =>
-    `${Math.round(size.x * scale)} by ${Math.round(size.z * scale)} ${unit}, ${Math.round(size.y * scale)} ${unit} tall`;
-  const ids = job.variants.map((v) => v.id);
-  const files = [
-    `[STL](${job.name}.stl)`,
-    ...(BAKE ? [`[ambient occlusion map](${job.name}_ao.png)`] : []),
-  ];
-  const cell = (id: string) => {
-    const s3o = `../../recoil/objects3d/${job.folder}-${job.name}-${id}.s3o`;
-    const links = [
-      `[OBJ](colourways/${job.name}-${id}.obj)`,
-      `[texture](textures/${id}.png)`,
-      ...(BAKE ? [`[normals](textures/${id}_normals.png)`] : []),
-      `[s3o](${s3o})`,
-    ];
-    const picture = BAKE
-      ? `<img src="previews/${id}.png" width="${PREVIEW_SHOWN}" alt="${job.name} in ${id}"><br>`
-      : "";
-    return `${picture}\`${id}\`<br>${links.join(", ")}`;
-  };
-  return [
-    breadcrumbs(
-      [TOP, "../../README.md"],
-      [job.folder, "../README.md"],
-      [job.name, ""],
-    ),
-    "",
-    `# ${job.name}`,
-    "",
-    `${colourways(ids.length)}. ${at(MM, "mm")} in the STL and OBJ files, and ${at(S3O_SCALE, "elmos")} as a Recoil model. The [package README](../../README.md) says what each file is.`,
-    "",
-    `Shared by every colourway: ${files.join(", ")}.`,
-    "",
-    grid(ids.map(cell)),
-  ].join("\n");
-}
-
-/** The line in package-README.md that the catalogue replaces. */
-const CATALOGUE = "<!-- catalogue -->";
-/** Every model in the package, by folder, for the package README. */
-function catalogue(shown: Map<string, Listed[]>): string {
-  const sections = [...shown].map(([folder, models]) =>
-    [
-      `### [${folder}](${folder}/)`,
-      "",
-      FOLDERS[folder],
-      "",
-      grid(models.map((m) => modelCell(m, `${folder}/${m.name}/`))),
-    ].join("\n"),
-  );
-  return [
-    ...sections,
-    "### [recoil](recoil/)",
-    "",
-    "Every model and colourway above as a Recoil `.s3o` model with its textures, ready to copy into a game or map archive.",
-    "",
-  ].join("\n");
-}
-
-/**
- * recoil/'s README. GitHub cannot list a folder with as many files as
- * objects3d/ and unittextures/ hold, so this links to each model's page,
- * whose colourways link to their .s3o files.
- */
-function recoilReadme(shown: Map<string, Listed[]>): string {
-  return [
-    breadcrumbs([TOP, "../README.md"], ["recoil", ""]),
-    "",
-    "# recoil",
-    "",
-    "Every model and colourway as a Recoil `.s3o` model in `objects3d/`, with its textures in `unittextures/`. These folders are too large for GitHub to list, so find a model below. Its page links to the `.s3o` of each colourway. The [package README](../README.md) says what each file is.",
-    "",
-    ...[...shown].flatMap(([folder, models]) => [
-      `## [${folder}](../${folder}/)`,
-      "",
-      ...models.map(
-        (m) =>
-          `- [\`${m.name}\`](../${folder}/${m.name}/), ${colourways(m.count)}`,
-      ),
-      "",
-    ]),
-  ].join("\n");
-}
 
 /** Elmos per world unit in the .s3o files: Persepolis's scale, where an open-town lot is 128 elmos. */
 const S3O_SCALE = 512;
@@ -671,6 +544,42 @@ function place(job: Job, entry: string) {
   }
 }
 
+/** A model's cache key: everything its bake reads, so any change to it rebakes the model. */
+function key(job: Job, geometries: THREE.BufferGeometry[]): string {
+  return createHash("sha256")
+    .update(SETTINGS)
+    .update(job.folder)
+    .update(job.name)
+    .update(job.outpost ? "outpost" : "open")
+    .update(JSON.stringify(job.variants.map((v) => v.id)))
+    .update(JSON.stringify(geometries.map((g) => attributesHash(g))))
+    .digest("hex")
+    .slice(0, 16);
+}
+
+/**
+ * PLACE_ONLY=1 builds the package from the bakes already in the cache,
+ * whatever code baked them, and bakes nothing. It is for a change that cannot
+ * alter a bake's output but does alter the cache key, such as a fix to the
+ * bake tool's error handling, or for rewriting the READMEs.
+ */
+const PLACE_ONLY = process.env.PLACE_ONLY === "1";
+/** A model's most recent cache entry. */
+function newestEntry(job: Job): string {
+  const prefix = `${job.folder}__${job.name}__`;
+  const found = readdirSync(CACHE)
+    .filter((n) => n.startsWith(prefix) && !n.endsWith(".partial"))
+    .sort(
+      (a, b) =>
+        statSync(`${CACHE}${b}`).mtimeMs - statSync(`${CACHE}${a}`).mtimeMs,
+    );
+  if (!found.length)
+    throw new Error(
+      `${job.folder}/${job.name} has no bake in the cache, so run without PLACE_ONLY`,
+    );
+  return `${CACHE}${found[0]}/`;
+}
+
 test("export town models", async () => {
   const all = jobs().filter(
     (j) => !process.env.ONLY || j.name === process.env.ONLY,
@@ -691,38 +600,23 @@ test("export town models", async () => {
     );
     return tool;
   };
-  /** Each folder's models, with the colourway its README shows. */
-  const shown = new Map<string, Listed[]>();
+  const folders = new Map<string, Listed[]>();
   try {
     for (const job of all) {
-      const folder = shown.get(job.folder) ?? [];
-      shown.set(job.folder, folder);
-      folder.push({
+      const listed: Listed = {
+        folder: job.folder,
         name: job.name,
-        first: job.variants[0].id,
-        count: job.variants.length,
-      });
+        ids: job.variants.map((v) => v.id),
+      };
+      folders.set(job.folder, [...(folders.get(job.folder) ?? []), listed]);
       if (!mine.has(job)) continue;
       const t = new Phases();
       const geometries = t.time("geometry", () =>
         job.variants.map((v) => v.geometry()),
       );
-      const key = t.time("hash", () =>
-        createHash("sha256")
-          .update(SETTINGS)
-          .update(job.folder)
-          .update(job.name)
-          .update(job.outpost ? "outpost" : "open")
-          .update(JSON.stringify(job.variants.map((v) => v.id)))
-          .update(JSON.stringify(geometries.map((g) => attributesHash(g))))
-          .digest("hex")
-          .slice(0, 16),
-      );
-      geometries[0].computeBoundingBox();
-      const size = (geometries[0].boundingBox as THREE.Box3).getSize(
-        new THREE.Vector3(),
-      );
-      const entry = `${CACHE}${job.folder}__${job.name}__${key}/`;
+      const entry = PLACE_ONLY
+        ? newestEntry(job)
+        : `${CACHE}${job.folder}__${job.name}__${t.time("hash", () => key(job, geometries))}/`;
       const cached = existsSync(entry);
       if (!cached) await bakeModel(job, geometries, entry, t, gpu);
       timing.push(
@@ -732,9 +626,17 @@ test("export town models", async () => {
       t.time("place", () => place(job, entry));
       // Written here rather than cached, so a change to the pages needs no
       // rebake. The bounding box is taken before the bake unwraps the shape.
+      geometries[0].computeBoundingBox();
+      const box = geometries[0].boundingBox as THREE.Box3;
+      const s = box.getSize(new THREE.Vector3());
+      const size: Size = (scale, unit) =>
+        `${Math.round(s.x * scale)} by ${Math.round(s.z * scale)} ${unit}, ${Math.round(s.y * scale)} ${unit} tall`;
       const readme = `${PACKAGE}${job.folder}/${job.name}/README.md`;
       if (existsSync(readme)) unlinkSync(readme);
-      writeFileSync(readme, modelReadme(job, size));
+      writeFileSync(
+        readme,
+        modelReadme(listed, size, { mm: MM, elmos: S3O_SCALE }, BAKE),
+      );
       const meta: Meta = JSON.parse(readFileSync(`${entry}meta.json`, "utf8"));
       lines.push(meta.plan);
       texels += meta.texels;
@@ -750,32 +652,7 @@ test("export town models", async () => {
     `${timing.join("\n")}\n`,
   );
   if (SHARD) return;
-  if (!process.env.ONLY) {
-    const template = readFileSync(
-      new URL("./package-README.md", import.meta.url).pathname,
-      "utf8",
-    );
-    if (!template.includes(CATALOGUE))
-      throw new Error(`package-README.md has no ${CATALOGUE} line`);
-    writeFileSync(
-      `${PACKAGE}README.md`,
-      template.replace(CATALOGUE, catalogue(shown)),
-    );
-    writeFileSync(`${PACKAGE}recoil/README.md`, recoilReadme(shown));
-    for (const [folder, models] of shown)
-      writeFileSync(
-        `${PACKAGE}${folder}/README.md`,
-        [
-          breadcrumbs([TOP, "../README.md"], [folder, ""]),
-          "",
-          `# ${folder}`,
-          "",
-          FOLDERS[folder],
-          "",
-          grid(models.map((m) => modelCell(m, `${m.name}/`))),
-        ].join("\n"),
-      );
-  }
+  if (!process.env.ONLY) writeIndexes(PACKAGE, folders, BAKE);
   lines.push(
     `total colourways=${files} texels=${texels} lowestDensity=${lowest.toFixed(0)}`,
   );
