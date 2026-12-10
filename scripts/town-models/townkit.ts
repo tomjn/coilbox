@@ -783,7 +783,7 @@ export function windowLit(
     const whole = hash3(hit.storey, hit.face, 17.3);
     if (whole < 0.15) return 0;
     if (whole < 0.25) return hit.window;
-    const run = Math.floor(hit.col / (kind > 2.5 && kind < 3.5 ? 6 : 3));
+    const run = Math.floor(hit.col / 3);
     return hash3(hit.storey, run, hit.face + 5.1) < 0.3 ? hit.window : 0;
   }
   if (!(kind > 2.5 && kind < 3.5)) return 0;

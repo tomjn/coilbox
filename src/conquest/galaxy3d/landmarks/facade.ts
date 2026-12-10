@@ -67,7 +67,7 @@ export const WINDOWS = {
 export const STOREY_ELMOS = 48;
 
 /** What a window does to its wall's colour, and the dark glass of a spandrel. */
-export const WINDOW_SHADE = 0.45;
+export const WINDOW_SHADE = 0.3;
 export const SPANDREL_SHADE = 0.6;
 
 /** How much of each kind of wall is window, by area. */
