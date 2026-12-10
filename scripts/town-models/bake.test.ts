@@ -84,7 +84,10 @@ function jobs(): Job[] {
     const [w, d] = footprint(m, OPEN_GRID);
     const variants: Job["variants"] = [];
     for (const planet of OPEN_PLANETS) {
-      const make = () => built((b) => m.build(b, w, d, townPalette(planet)));
+      // Close detail, as Persepolis builds them: the package is for models
+      // seen up close, so it takes the parapets, canopies and bevels.
+      const make = () =>
+        built((b) => m.build(b, w, d, townPalette(planet), "close"));
       if (m.filler) {
         variants.push({ id: planet, geometry: make });
         continue;
