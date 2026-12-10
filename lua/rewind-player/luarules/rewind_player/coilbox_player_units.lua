@@ -267,6 +267,12 @@ function M.new(context, rotation)
 		nearer = nil,
 		creating = false,
 		destroying = false,
+		-- Units killed with their death effect whose death script still runs, by
+		-- id, and those of them a shot let go on this frame may hit (issue #4041).
+		-- That needs the calls of three rows of coilbox_player_engine.lua.
+		dyingShots = context.on.dyingShots and context.on.unitPool and context.on.unitScripts,
+		dying = {},
+		woken = {},
 		lostReported = false,
 		transform = { 0, 0, 0, 0, 0, 0, 0 },
 		status = { 0, 0, 0 },
@@ -388,10 +394,51 @@ end
 --- Destroys a unit of the track. `loud` is with the game's death effect, and
 -- quiet leaves nothing and shows nothing.
 function Units:destroy(serial, unitID, loud)
+	local Spring = self.Spring
 	self.destroying = true
-	self.Spring.DestroyUnit(unitID, false, not loud)
+	Spring.DestroyUnit(unitID, false, not loud)
 	self.destroying = false
+	-- The engine keeps a unit killed with its death effect in the world until its
+	-- death script ends, which takes as many frames of the engine at any speed of
+	-- play, and a shot can hit it all that time. A shot that hit a dying unit in
+	-- the match ends on it in the track, so the unit is hit only by a shot let go
+	-- there (`wake`).
+	if loud and self.dyingShots and Spring.ValidUnitID(unitID) then
+		Spring.SetUnitBlocking(unitID, nil, nil, false)
+		self.dying[unitID] = true
+	end
 	self:forget(serial, unitID)
+end
+
+--- Lets the dying units a shot let go at `x`, `y`, `z`, at a velocity of `vx`,
+-- `vy`, `vz`, can reach be hit on this frame.
+function Units:wake(x, y, z, vx, vy, vz)
+	local Spring, woken = self.Spring, self.woken
+	local flight = math.sqrt(vx * vx + vy * vy + vz * vz)
+	for unitID in next, self.dying do
+		if not woken[unitID] then
+			local _, _, _, mx, my, mz = Spring.GetUnitPosition(unitID, true)
+			local reach = Spring.GetUnitRadius(unitID) + flight
+			if (mx - x) ^ 2 + (my - y) ^ 2 + (mz - z) ^ 2 <= reach * reach then
+				Spring.SetUnitBlocking(unitID, nil, nil, true)
+				woken[unitID] = true
+			end
+		end
+	end
+end
+
+--- Takes back what `wake` let be hit on the frame before, and forgets the dying
+-- units the engine has removed.
+function Units:calm()
+	local Spring, dying, woken = self.Spring, self.dying, self.woken
+	for unitID in next, dying do
+		if not Spring.ValidUnitID(unitID) or not Spring.GetUnitIsDead(unitID) then
+			dying[unitID], woken[unitID] = nil, nil
+		elseif woken[unitID] then
+			Spring.SetUnitBlocking(unitID, nil, nil, false)
+			woken[unitID] = nil
+		end
+	end
 end
 
 --- Notes that a unit of the track, of the track's definition `def`, is in the
@@ -735,6 +782,7 @@ end
 -- stage before anything is created, because after a seek a building may stand
 -- where another stood earlier.
 function Units:remove(t, clock)
+	self:calm()
 	self.made, self.removed, self.firsts = 0, 0, 0
 	self.parks, self.unparks = 0, 0
 	self.removing = false
