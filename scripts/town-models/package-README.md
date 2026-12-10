@@ -2,13 +2,18 @@
 
 Every building in the conquest campaign map's towns, exported from the game's own generator, in every colourway the game uses.
 
-- `open-town/` has 46 buildings from the open towns on temperate, desert and ice planets.
-- `open-town-fillers/` has 8 lot fillers from the same towns: parks, courts, car parks.
-- `outpost/` has 39 structures from the sealed outposts on red, moon, volcanic and acid planets.
-- `street-furniture/` has the Persepolis map's street furniture: rows of bollards and railings, a cabinet, a mailbox and a bus shelter, a kiosk, a street lamp, a traffic signal and a tree.
-- `recoil/` has every model and colourway as a Recoil `.s3o` model with its two textures, ready to copy into a game or map archive.
+- [`open-town/`](open-town/) has 46 buildings from the open towns on temperate, desert and ice planets.
+- [`open-town-fillers/`](open-town-fillers/) has 8 lot fillers from the same towns: parks, courts, car parks.
+- [`outpost/`](outpost/) has 39 structures from the sealed outposts on red, moon, volcanic and acid planets.
+- [`street-furniture/`](street-furniture/) has the Persepolis map's street furniture: rows of bollards and railings, a cabinet, a mailbox and a bus shelter, a kiosk, a street lamp, a traffic signal and a tree.
+- [`recoil/`](recoil/) has every model and colourway as a Recoil `.s3o` model with its two textures, ready to copy into a game or map archive.
 
-Each folder's README shows a picture of every model in it, and each model's README shows every colourway.
+The catalogue below shows every model. Click one to see all its colourways, each with links to its OBJ, texture, normal map and Recoil model.
+
+## Catalogue
+
+<!-- catalogue -->
+
 
 ## In each model's folder
 

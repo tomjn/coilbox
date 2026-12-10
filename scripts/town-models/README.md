@@ -22,7 +22,11 @@ The bake traces its light on the GPU with `crates/coilbox-town-bake`, a command-
 
 `bake-package.sh` bakes in 4 shards side by side, then a last run that writes the package. Baked models are kept in `docs/reports/town-models/package-bake-cache/` and hard-linked into the package, so a model is baked again only when its geometry, the bake code or a bake setting changes, and a run that stops part way carries on where it left off. Each run writes the seconds each model took, by phase, to `out/timing.txt`, or `out/timing-<shard>.txt` for a shard.
 
+Shards share the GPU. Under that load the GPU once returned parts of 22 models' passes unwritten without an error, which baked black AO and half-drawn previews. The bake tool now fails a model when that happens. A run that fails this way keeps every model it finished, so run it again with `SHARDS=2` or `SHARDS=1`.
+
 `BAKE=1 bunx vitest run bake.test.ts --testTimeout=0` is the same bake in one process. Without `BAKE=1` it writes the geometry and the plan but no textures or previews. `ONLY=tower` bakes one model and keeps the rest of the package.
+
+`PLACE_ONLY=1` with `BAKE=1` builds the package from the bakes already in the cache and bakes nothing, in under a minute. Use it after a change that alters the cache key without altering what a bake makes. The READMEs are written by `package-readme.ts`, which is not part of the cache key, so changing a page never needs a rebake.
 
 `compare.test.ts` checks a bake against an earlier one, such as a clone of the repo, PNGs by their pixels and other files byte for byte. Run it after changing the bake code where the output should not change:
 

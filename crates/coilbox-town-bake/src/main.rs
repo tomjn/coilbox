@@ -80,7 +80,7 @@ fn run(g: &gpu::Gpu, loaded: &mut Option<gpu::Loaded>, line: &str) -> Result<(),
                     sky_reach: num(&f, 5)?,
                     over_reach: num(&f, 6)?,
                 },
-            );
+            )?;
             write_maps(f[1], &maps)
         }
         "light" => {
