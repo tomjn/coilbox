@@ -1,0 +1,95 @@
+import type * as THREE from "three";
+import { describe, expect, it } from "vitest";
+import { ELMO, STOREY } from "../landmarks/facade";
+import { townPalette } from "../landmarks/palettes";
+import type { Detail } from "./buildingDetail";
+import { buildModel } from "./buildings";
+import { model, OPEN_TOWN } from "./openTown";
+import { OPEN_TOWN_DETAIL } from "./openTownDetail";
+import { OPEN_TOWN_TALL } from "./openTownTall";
+import { column, rect } from "./parts";
+
+const W = 0.21;
+const EPS = 1e-5;
+
+/** A model of one mass, `finish`, from the ground to four storeys, in a lot `W` square. */
+const block = (finish: "wall" | "ribs", detail: Detail) =>
+  buildModel(
+    model(`test-${finish}`, [1, 1], 6 * STOREY, (t, w, d) =>
+      t[finish](column(rect(w, d), 0, 4 * STOREY)),
+    ),
+    W,
+    W,
+    townPalette(),
+    detail,
+  );
+
+/** The vertices standing out from the mass's walls by more than `by`. */
+const proud = (g: THREE.BufferGeometry, by: number) => {
+  const pos = g.getAttribute("position");
+  const out: [number, number, number, number][] = [];
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const past = Math.max(Math.abs(x), Math.abs(z)) - W / 2;
+    if (past > by - EPS) out.push([x, pos.getY(i), z, past]);
+  }
+  return out;
+};
+
+describe("close detail", () => {
+  it("hangs a canopy over the ground storey of a close building and not a town one", () => {
+    const close = proud(block("wall", "close"), 5 * ELMO);
+    expect(
+      close.some(
+        ([, y, , past]) =>
+          Math.abs(y - (STOREY + 4 * ELMO)) < EPS &&
+          Math.abs(past - 6 * ELMO) < EPS,
+      ),
+    ).toBe(true);
+    expect(proud(block("wall", "town"), EPS)).toEqual([]);
+  });
+
+  it("gives a building one entrance, a door under a deeper canopy", () => {
+    const g = block("wall", "close");
+    const kind = g.getAttribute("kind");
+    const pos = g.getAttribute("position");
+    const door: number[] = [];
+    for (let i = 0; i < pos.count; i++)
+      if (kind.getX(i) === 13 && pos.getY(i) < STOREY) door.push(i);
+    expect(door.length).toBeGreaterThan(0);
+    const xs = door.map((i) => pos.getX(i));
+    const zs = door.map((i) => pos.getZ(i));
+    const wide = Math.max(
+      Math.max(...xs) - Math.min(...xs),
+      Math.max(...zs) - Math.min(...zs),
+    );
+    expect(wide).toBeCloseTo(16 * ELMO, 6);
+    // Its canopy stands out further than the canopy along the rest of the wall.
+    expect(proud(g, 11 * ELMO).length).toBeGreaterThan(0);
+  });
+
+  it("stands piers up a ribbed mass, a little apart", () => {
+    const tops = proud(block("ribs", "close"), 3 * ELMO - EPS).filter(
+      ([, y, , past]) =>
+        Math.abs(y - 4 * STOREY) < EPS && Math.abs(past - 3 * ELMO) < EPS,
+    );
+    // Four faces 0.21 wide, which is 107 elmos, take three piers each, and
+    // each pier's outer face has two corners.
+    const along = new Set(
+      tops.map(([x, , z]) => `${Math.round(x / ELMO)},${Math.round(z / ELMO)}`),
+    );
+    expect(along.size).toBe(4 * 3 * 2);
+  });
+
+  it("adds nothing at town detail", () => {
+    const counts = Object.fromEntries(
+      [...OPEN_TOWN, ...OPEN_TOWN_TALL, ...OPEN_TOWN_DETAIL].map((m) => [
+        m.id,
+        buildModel(m, W, W, townPalette(), "town").getAttribute("position")
+          .count / 3,
+      ]),
+    );
+    expect(counts).toMatchSnapshot();
+  });
+});
