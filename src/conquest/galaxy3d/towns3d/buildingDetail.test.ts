@@ -43,8 +43,7 @@ describe("close detail", () => {
     expect(
       close.some(
         ([, y, , past]) =>
-          Math.abs(y - (STOREY + 4 * ELMO)) < EPS &&
-          Math.abs(past - 6 * ELMO) < EPS,
+          Math.abs(y - 44 * ELMO) < EPS && Math.abs(past - 6 * ELMO) < EPS,
       ),
     ).toBe(true);
     expect(proud(block("wall", "town"), EPS)).toEqual([]);
@@ -56,7 +55,7 @@ describe("close detail", () => {
     const pos = g.getAttribute("position");
     const door: number[] = [];
     for (let i = 0; i < pos.count; i++)
-      if (kind.getX(i) === 13 && pos.getY(i) < STOREY) door.push(i);
+      if (kind.getX(i) === 13 && pos.getY(i) < 33 * ELMO) door.push(i);
     expect(door.length).toBeGreaterThan(0);
     const xs = door.map((i) => pos.getX(i));
     const zs = door.map((i) => pos.getZ(i));
@@ -66,7 +65,7 @@ describe("close detail", () => {
     );
     expect(wide).toBeCloseTo(16 * ELMO, 6);
     // Its canopy stands out further than the canopy along the rest of the wall.
-    expect(proud(g, 11 * ELMO).length).toBeGreaterThan(0);
+    expect(proud(g, 7 * ELMO).length).toBeGreaterThan(0);
   });
 
   it("stands piers up a ribbed mass, a little apart", () => {
@@ -74,12 +73,38 @@ describe("close detail", () => {
       ([, y, , past]) =>
         Math.abs(y - 4 * STOREY) < EPS && Math.abs(past - 3 * ELMO) < EPS,
     );
-    // Four faces 0.21 wide, which is 107 elmos, take three piers each, and
-    // each pier's outer face has two corners.
+    // Four faces 0.21 wide, which is 107 elmos, have mullions every 16 from
+    // 5.5 in. Piers stand on every other one short of the corners, two to a
+    // face, and each pier's outer face has two corners.
     const along = new Set(
       tops.map(([x, , z]) => `${Math.round(x / ELMO)},${Math.round(z / ELMO)}`),
     );
-    expect(along.size).toBe(4 * 3 * 2);
+    expect(along.size).toBe(4 * 2 * 2);
+  });
+
+  it("puts no canopy on a one-storey podium, and no piers on a ribbed mass without windows", () => {
+    const podium = buildModel(
+      model("test-podium", [1, 1], 4 * STOREY, (t, w, d) =>
+        t.wall(column(rect(w, d), 0, STOREY)),
+      ),
+      W,
+      W,
+      townPalette(),
+      "close",
+    );
+    expect(proud(podium, 5 * ELMO)).toEqual([]);
+    const fin = buildModel(
+      model("test-fin", [1, 1], 6 * STOREY, (t, w) =>
+        t.ribs(column(rect(0.5 * STOREY, w), 0, 4 * STOREY)),
+      ),
+      W,
+      W,
+      townPalette(),
+      "close",
+    );
+    const pos = fin.getAttribute("position");
+    for (let i = 0; i < pos.count; i++)
+      expect(Math.abs(pos.getX(i))).toBeLessThanOrEqual(0.25 * STOREY + EPS);
   });
 
   it("adds nothing at town detail", () => {

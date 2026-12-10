@@ -7,7 +7,7 @@
  * Sizes are in elmos, as the Persepolis map draws them, 512 to a world unit.
  */
 import * as THREE from "three";
-import { ELMO, STOREY } from "../landmarks/facade";
+import { bays, ELMO, STOREY, WINDOWS } from "../landmarks/facade";
 import { seeded } from "../landmarks/kit";
 import type { Tools } from "./openTown";
 import { column, loft, type Pt, rect, round, type Xyz } from "./parts";
@@ -23,6 +23,8 @@ export type Detail = "town" | "close";
 export interface Placed {
   g: THREE.BufferGeometry;
   finish: keyof Tools;
+  /** Whether it has windows: a mass that can hold rooms. */
+  windows?: boolean;
 }
 
 export { STOREY };
@@ -31,22 +33,26 @@ const PARAPET_HEIGHT = 12 * ELMO;
 const PARAPET_THICK = 4 * ELMO;
 const BAND_PROUD = 3 * ELMO;
 const BAND_HEIGHT = 6 * ELMO;
-/** The canopy over a ground storey: how far it stands out, how thick it is, and the shortest face it runs along. */
+/**
+ * The canopy over a storefront, at the head of its glass: how far it stands
+ * out, how thick it is, and the shortest face it runs along.
+ */
 const CANOPY_PROUD = 6 * ELMO;
 const CANOPY_THICK = 4 * ELMO;
-const CANOPY_FACE = STOREY;
+const CANOPY_AT = STOREY - WINDOWS.storefront.head * ELMO;
+const CANOPY_FACE = 2 * STOREY;
 /** A door: its width and height, and its own canopy's width, reach, thickness and height. */
 const DOOR_WIDE = 16 * ELMO;
 const DOOR_TALL = 32 * ELMO;
 const DOOR_PROUD = 1 * ELMO;
 const PORCH_WIDE = 24 * ELMO;
-const PORCH_PROUD = 12 * ELMO;
+const PORCH_PROUD = 8 * ELMO;
 const PORCH_THICK = 3 * ELMO;
 const PORCH_AT = 36 * ELMO;
-/** A pier up a ribbed mass: its width, how far it stands out and how far apart. */
+/** A pier up a ribbed mass, on every other mullion: its width, how far it stands out, and the shortest face it stands on. */
 const PIER_WIDE = 4 * ELMO;
 const PIER_PROUD = 3 * ELMO;
-const PIER_STEP = 32 * ELMO;
+const PIER_FACE = 64 * ELMO;
 /** A roof narrower than this takes no plant. */
 const PLANT_ROOF = 40 * ELMO;
 /** A roof narrower than this takes no parapet: on a housing or a cap it reads as an open box. */
@@ -303,6 +309,7 @@ type Taken = [number, number, number, number, number, number];
 interface Part {
   g: THREE.BufferGeometry;
   finish: keyof Tools;
+  windows: boolean;
   min: number;
   max: number;
 }
@@ -324,10 +331,16 @@ export function addDetail(
   height: number,
   detail: Detail,
 ): void {
-  const parts: Part[] = placed.map(({ g, finish }) => {
+  const parts: Part[] = placed.map(({ g, finish, windows }) => {
     g.computeBoundingBox();
     const box = g.boundingBox as THREE.Box3;
-    return { g, finish, min: box.min.y, max: box.max.y };
+    return {
+      g,
+      finish,
+      windows: windows ?? false,
+      min: box.min.y,
+      max: box.max.y,
+    };
   });
   const rand = seeded(seedOf(id));
   /** Whether any part but `self` covers the point at level `y`. */
@@ -360,7 +373,7 @@ export function addDetail(
   entrance(t, parts);
   for (const part of parts) {
     if (part.finish === "wall" || part.finish === "alt") bands(t, part, parts);
-    if (part.finish === "ribs") piers(t, part, parts);
+    if (part.finish === "ribs" && part.windows) piers(t, part, parts);
   }
 }
 
@@ -581,9 +594,9 @@ function ledge(
   );
 }
 
-/** Whether a part stands on the ground with a storey of wall above it. */
+/** Whether a part has a storefront: it stands on the ground, has windows and rises past its first storey. */
 const grounded = (p: Part) =>
-  MASONRY.has(p.finish) && p.min < EPS && p.max > STOREY + CANOPY_THICK + EPS;
+  MASONRY.has(p.finish) && p.windows && p.min < EPS && p.max > STOREY + EPS;
 
 /** A slab edge standing proud of a wall at each storey, where the wall is plain. */
 function bands(t: Tools, part: Part, parts: Part[]): void {
@@ -602,19 +615,22 @@ function bands(t: Tools, part: Part, parts: Part[]): void {
   }
 }
 
-/** A canopy over the ground storey of each part that stands on the ground. */
+/**
+ * A canopy over the storefronts of each part on the ground at least two
+ * storeys tall. On a one-storey podium it would be an eave under its roof.
+ */
 function canopies(t: Tools, parts: Part[]): void {
   for (const part of parts) {
-    if (!grounded(part)) continue;
+    if (!grounded(part) || part.max < 2 * STOREY - EPS) continue;
     const g = ledge(
       part,
       parts,
-      STOREY,
-      STOREY + CANOPY_THICK,
+      CANOPY_AT,
+      CANOPY_AT + CANOPY_THICK,
       CANOPY_PROUD,
       CANOPY_FACE,
     );
-    if (g) t.alt(g);
+    if (g) t.dark(g);
   }
 }
 
@@ -658,30 +674,43 @@ const proudBox = (
 };
 
 /**
- * One door, on the longest clear face of the largest part on the ground: a
- * dark door under a canopy deeper than the one along the rest of the wall.
+ * One door, on the longest clear face of the largest part with a
+ * storefront: a dark door filling one storefront bay, under a canopy deeper
+ * than the one along the rest of the wall, with clear air over it.
  */
 function entrance(t: Tools, parts: Part[]): void {
+  const SF = WINDOWS.storefront;
   const y = STOREY / 2;
   const ground = parts
     .filter(grounded)
     .map((part) => ({ part, plan: slice(part.g, y) }))
     .filter((g): g is { part: Part; plan: Pt[] } => g.plan !== null)
     .sort((a, b) => Math.abs(area(b.plan)) - Math.abs(area(a.plan)));
+  const levels = [y, PORCH_AT + PORCH_THICK + 2 * ELMO];
   for (const { part, plan } of ground) {
-    const others = parts
-      .filter((p) => p !== part && y > p.min - EPS && y < p.max + EPS)
-      .map((p) => slice(p.g, y))
-      .filter((s): s is Pt[] => s !== null);
+    const others = levels.flatMap((at) =>
+      parts
+        .filter((p) => p !== part && at > p.min - EPS && at < p.max + EPS)
+        .map((p) => slice(p.g, at))
+        .filter((s): s is Pt[] => s !== null),
+    );
     for (const e of edges(plan)) {
-      if (e.len < PORCH_WIDE + 2 * ELMO) break;
-      const porch = proudBox(e, e.mid, PORCH_WIDE, 0, PORCH_PROUD);
+      const bay = bays(e.len / ELMO, SF.mullion, SF.pier);
+      if (bay.count === 0) break;
+      // The middle bay. The bays are centred, so it is the same bay whichever end they are counted from.
+      const along =
+        (bay.start + SF.mullion * (Math.floor(bay.count / 2) + 0.5)) * ELMO;
+      const centre: Pt = [
+        e.a[0] + e.along[0] * along,
+        e.a[1] + e.along[1] * along,
+      ];
+      const porch = proudBox(e, centre, PORCH_WIDE, 0, PORCH_PROUD);
       if (porch.some((q) => others.some((s) => inside(s, q) > -EPS))) continue;
       t.dark(
-        column(proudBox(e, e.mid, DOOR_WIDE, 0, DOOR_PROUD), 0, DOOR_TALL),
+        column(proudBox(e, centre, DOOR_WIDE, 0, DOOR_PROUD), 0, DOOR_TALL),
       );
       // It hangs in the air, so its underside is closed.
-      t.alt(
+      t.dark(
         loft(
           porch.map(([x, z]): Xyz => [x, PORCH_AT, z]),
           porch.map(([x, z]): Xyz => [x, PORCH_AT + PORCH_THICK, z]),
@@ -712,17 +741,20 @@ function piers(t: Tools, part: Part, parts: Part[]): void {
     .filter((p) => p !== part && p.max > part.min && p.min < part.max)
     .map((p) => slice(p.g, Math.max(p.min, part.min) + EPS * 4))
     .filter((s): s is Pt[] => s !== null);
+  const R = WINDOWS.ribbon;
   for (const e of edges(plan)) {
-    const count = Math.floor(e.len / PIER_STEP);
-    for (let k = 0; k < count; k++) {
-      const f = (k + 0.5) / count;
+    if (e.len < PIER_FACE) continue;
+    // On every other mullion of the ribbon windows, short of the corners.
+    const bay = bays(e.len / ELMO, R.mullion);
+    for (let j = 2; j <= bay.count - 2; j += 2) {
+      const along = (bay.start + j * R.mullion) * ELMO;
       const centre: Pt = [
-        e.a[0] + (e.b[0] - e.a[0]) * f,
-        e.a[1] + (e.b[1] - e.a[1]) * f,
+        e.a[0] + e.along[0] * along,
+        e.a[1] + e.along[1] * along,
       ];
       const foot = proudBox(e, centre, PIER_WIDE, 0, PIER_PROUD);
       if (foot.some((q) => others.some((s) => inside(s, q) > -EPS))) continue;
-      t.alt(column(foot, part.min, part.max));
+      t.dark(column(foot, part.min, part.max));
     }
   }
 }

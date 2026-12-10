@@ -139,7 +139,10 @@ export const model = (
       parts(kept, w, d, storeys);
       snapToStoreys(placed, storeys);
       const plain = tools(b, palette, false);
-      for (const p of placed) (roomy(p) ? t : plain)[p.finish](p.g);
+      for (const p of placed) {
+        p.windows = roomy(p);
+        (p.windows ? t : plain)[p.finish](p.g);
+      }
       addDetail(plain, placed, id, storeys, detail);
     },
   };
