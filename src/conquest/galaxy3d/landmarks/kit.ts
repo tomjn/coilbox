@@ -23,12 +23,17 @@ export type Rgb = [number, number, number];
  */
 export type Kind = 0 | 1 | 2 | 3 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
 
+/** The windows in a wall: 0 none, 1 punched, 2 a ribbon. */
+export type Openings = 0 | 1 | 2;
+
 /** What a part is, so a test can find it. */
 export type PartTag = "body" | "tower" | "mast" | "crag";
 const TAGS: PartTag[] = ["body", "tower", "mast", "crag"];
 
 export interface Paint {
   kind?: Kind;
+  /** The windows drawn in its walls. None when left out. */
+  openings?: Openings;
   /** What settles on upward faces: moss, snow, ash. */
   top?: Rgb;
   /**
@@ -271,6 +276,7 @@ export class Builder {
     const size = paint.fade ? 4 : 3;
     const col = new Float32Array(count * size);
     const kind = new Float32Array(count).fill(paint.kind ?? 8);
+    const openings = new Float32Array(count).fill(paint.openings ?? 0);
     const part = new Float32Array(count).fill(TAGS.indexOf(tag));
     const base = linear(color);
     const top = paint.top ? linear(paint.top) : null;
@@ -341,6 +347,7 @@ export class Builder {
     }
     flat.setAttribute("color", new THREE.BufferAttribute(col, size));
     flat.setAttribute("kind", new THREE.BufferAttribute(kind, 1));
+    flat.setAttribute("openings", new THREE.BufferAttribute(openings, 1));
     flat.setAttribute("part", new THREE.BufferAttribute(part, 1));
     (paint.fade ? this.soft : this.solid).push(flat);
   }

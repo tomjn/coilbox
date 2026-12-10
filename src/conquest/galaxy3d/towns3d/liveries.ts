@@ -7,7 +7,7 @@
  * desert is still a different red from one on ice.
  */
 import type * as THREE from "three";
-import type { Kind } from "../landmarks/kit";
+import type { Kind, Openings } from "../landmarks/kit";
 
 type Tint = readonly [number, number, number];
 
@@ -16,6 +16,8 @@ interface Finish {
   /** Left out to keep the surface the model was built with. */
   kind?: Kind;
   tint: Tint;
+  /** Left out to keep the windows the model was built with. */
+  openings?: Openings;
 }
 
 export interface Livery {
@@ -339,6 +341,7 @@ export function dress(
   const colour = copy.getAttribute("color");
   const kind = copy.getAttribute("kind");
   const normal = copy.getAttribute("normal");
+  const openings = copy.getAttribute("openings");
   const size = colour.itemSize;
   for (let i = 0; i < colour.count; i++) {
     const built = kind.getX(i);
@@ -359,6 +362,9 @@ export function dress(
     const roof =
       built !== TRIM && built !== ACCENT && normal.getY(i) > ROOF_TILT;
     if (finish?.kind !== undefined && !roof) kind.setX(i, finish.kind);
+    // Only a wall built with windows takes the livery's: plant keeps none.
+    if (finish?.openings !== undefined && !roof && openings.getX(i) > 0)
+      openings.setX(i, finish.openings);
     const tint = !finish ? PLAIN : roof && livery ? livery.roof : finish.tint;
     for (let c = 0; c < 3; c++) colour.array[i * size + c] *= shade * tint[c];
   }

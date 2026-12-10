@@ -16,6 +16,18 @@ describe("landmark kit", () => {
     expect(built.triangles).toBeGreaterThan(0);
   });
 
+  it("carries each part's openings, 0 when its paint gives none", () => {
+    const b = new Builder();
+    b.add(box(1, 1, 1), [100, 100, 100], at(0, 0, 0), { openings: 2 });
+    b.add(box(1, 1, 1), [100, 100, 100], at(3, 0, 0));
+    const { solid } = b.build();
+    const pos = solid.getAttribute("position");
+    const openings = solid.getAttribute("openings");
+    expect(openings.count).toBe(pos.count);
+    for (let i = 0; i < pos.count; i++)
+      expect(openings.getX(i)).toBe(pos.getX(i) < 1.5 ? 2 : 0);
+  });
+
   it("pulls a vertex to the blend colour by its weight", () => {
     const b = new Builder();
     b.add(box(1, 1, 1), [0, 0, 0], at(0, 0, 0), {

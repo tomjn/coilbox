@@ -20,6 +20,8 @@ const GROUND_BOUNCE = new THREE.Color(0x6a5a48).multiplyScalar(1.5 / Math.PI);
 
 const VERTEX = /* glsl */ `
 attribute float kind;
+attribute float openings;
+varying float vOpenings;
 varying vec3 vLocal;
 varying vec3 vNormal;
 varying vec3 vWorldNormal;
@@ -41,6 +43,7 @@ void main() {
   vNormal = normal;
   vWorldNormal = normalize(mat3(modelMatrix) * normal);
   vKind = kind;
+  vOpenings = openings;
   vColor = color;
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;

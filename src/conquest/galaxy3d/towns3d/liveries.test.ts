@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { STOREY } from "../landmarks/facade";
 import { townPalette } from "../landmarks/palettes";
 import { BUILDINGS, buildModel } from "./buildings";
 import { dress, LIVERIES, liveryFor } from "./liveries";
+import { model } from "./openTown";
+import { column, rect } from "./parts";
 
 const livery = (id: string) => {
   const found = LIVERIES.find((l) => l.id === id);
@@ -59,6 +62,57 @@ describe("liveries", () => {
     const normal = glass.getAttribute("normal");
     for (let i = 0; i < kind.count; i++)
       if (kind.getX(i) === 3) expect(normal.getY(i)).toBeLessThanOrEqual(0.7);
+  });
+
+  it("gives a wall the livery's openings and never puts windows on plant", () => {
+    const g = tower();
+    const openings = g.getAttribute("openings");
+    const before = Array.from({ length: openings.count }, (_, i) =>
+      openings.getX(i),
+    );
+    const ribbon = livery("pale");
+    dress(g, 1, { ...ribbon, wall: { ...ribbon.wall, openings: 2 } });
+    const kind = g.getAttribute("kind");
+    const normal = g.getAttribute("normal");
+    let changed = 0;
+    for (let i = 0; i < openings.count; i++) {
+      if (before[i] === 0) expect(openings.getX(i)).toBe(0);
+      else if (kind.getX(i) === 8 && normal.getY(i) <= 0.7) {
+        expect(openings.getX(i)).toBe(2);
+        changed++;
+      }
+    }
+    expect(changed).toBeGreaterThan(0);
+  });
+
+  it("puts windows on a model's walls and none on the plant added to its roof", () => {
+    // A wall two storeys tall in a model of four, so its roof has room for plant.
+    const h = 2 * STOREY;
+    const block = model("test-block", [1, 1], 4 * STOREY, (t, w, d) =>
+      t.wall(column(rect(w, d), 0, h)),
+    );
+    const w = 0.21;
+    const g = buildModel(block, w, w, townPalette(), "close");
+    const pos = g.getAttribute("position");
+    const openings = g.getAttribute("openings");
+    let plant = 0;
+    for (let i = 0; i < pos.count; i++) {
+      const onWall =
+        Math.abs(Math.abs(pos.getX(i)) - w / 2) < 1e-6 ||
+        Math.abs(Math.abs(pos.getZ(i)) - w / 2) < 1e-6 ||
+        Math.abs(pos.getY(i) - h) < 1e-6 ||
+        pos.getY(i) < 1e-6;
+      if (openings.getX(i) > 0) expect(onWall).toBe(true);
+      if (pos.getY(i) > h + 1e-6) {
+        expect(openings.getX(i)).toBe(0);
+        plant++;
+      }
+    }
+    expect(plant).toBeGreaterThan(0);
+    const walls = Array.from({ length: pos.count }, (_, i) =>
+      openings.getX(i),
+    ).filter((o) => o === 1);
+    expect(walls.length).toBeGreaterThan(0);
   });
 
   it("only shades a copy that has no livery", () => {

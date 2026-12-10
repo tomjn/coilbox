@@ -28,7 +28,7 @@ export const OPEN_PLANETS = ["temperate", "desert", "ice"] as const;
 
 // --- geometry ------------------------------------------------------------
 
-/** Every part of a model in one geometry: position, normal, colour (rgb, linear) and kind, glow as kind -1. */
+/** Every part of a model in one geometry: position, normal, colour (rgb, linear), kind and openings, glow as kind -1. */
 export function built(fill: (b: Builder) => void): THREE.BufferGeometry {
   const b = new Builder();
   fill(b);
@@ -51,6 +51,11 @@ export function built(fill: (b: Builder) => void): THREE.BufferGeometry {
       "kind",
       g.getAttribute("kind") ??
         new THREE.BufferAttribute(new Float32Array(pos.count).fill(-1), 1),
+    );
+    p.setAttribute(
+      "openings",
+      g.getAttribute("openings") ??
+        new THREE.BufferAttribute(new Float32Array(pos.count), 1),
     );
     parts.push(p);
   }

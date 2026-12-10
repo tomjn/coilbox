@@ -43,7 +43,12 @@ export interface Tools {
   green: Add;
 }
 
-const tools = (b: Builder, palette: TownPalette): Tools => {
+/**
+ * The finishes, with punched windows in the walls and the darker cast and a
+ * ribbon in the ribs. Without `windows` none has any, for what stands on a
+ * roof.
+ */
+const tools = (b: Builder, palette: TownPalette, windows = true): Tools => {
   const origin = at(0, 0, 0);
   // No grime at the foot: a building's foot is in its neighbours' shadow.
   const settled = { top: palette.top, topCover: palette.topCover, clean: true };
@@ -51,10 +56,17 @@ const tools = (b: Builder, palette: TownPalette): Tools => {
     (color: TownPalette["building"], paint: Paint): Add =>
     (g) =>
       b.add(g, color, origin, paint);
+  const punched = windows ? 1 : 0;
+  const ribbon = windows ? 2 : 0;
   return {
-    wall: add(palette.building, settled),
-    ribs: add(palette.building, { ...settled, kind: 6 }),
-    alt: add(palette.building, { ...settled, kind: 5, tint: () => PLATE_TONE }),
+    wall: add(palette.building, { ...settled, openings: punched }),
+    ribs: add(palette.building, { ...settled, kind: 6, openings: ribbon }),
+    alt: add(palette.building, {
+      ...settled,
+      kind: 5,
+      tint: () => PLATE_TONE,
+      openings: punched,
+    }),
     // Bare metal takes the sun's glint and none of painted metal's scuffs,
     // which are drawn for a model many times a building's size.
     dark: add(palette.dark, { kind: 13, clean: true }),
@@ -94,7 +106,7 @@ export const model = (
       parts(kept, w, d, storeys);
       snapToStoreys(placed, storeys);
       for (const p of placed) t[p.finish](p.g);
-      addDetail(t, placed, id, storeys, detail);
+      addDetail(tools(b, palette, false), placed, id, storeys, detail);
     },
   };
 };
