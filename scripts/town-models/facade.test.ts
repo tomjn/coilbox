@@ -231,6 +231,22 @@ describe("storey-scale walls", () => {
     expect(lit.size).toBeGreaterThan(5);
   });
 
+  test("glass keeps its panes on a slope, as an atrium's roof light is", () => {
+    const slope = new THREE.Vector3(0, 0.28, 1).normalize();
+    const pane = facadeAt(
+      3,
+      wall(1, 4, 96),
+      onFace(SOUTH, 4, 48 + 20),
+      slope,
+      FINE,
+    );
+    expect(pane?.window ?? 0).toBeGreaterThan(0.5);
+    // Concrete on the same slope is a roof's, and takes none.
+    expect(
+      facadeAt(8, wall(1, 11, 96), onFace(SOUTH, 11, 48 + 20), slope, FINE),
+    ).toBeUndefined();
+  });
+
   test("glass shows four pane rows to a storey", () => {
     for (let k = 0; k < 12; k++)
       expect(

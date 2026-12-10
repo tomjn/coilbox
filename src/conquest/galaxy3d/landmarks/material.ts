@@ -16,10 +16,12 @@ import {
   ELMO,
   elmos,
   FACADE,
+  GLASS_LEAN,
   GLASS_LIFT,
   lift,
   SPANDREL_SHADE,
   STOREY_ELMOS,
+  WINDOW_LEAN,
   WINDOW_SHADE,
   WINDOWS,
 } from "./facade";
@@ -228,7 +230,7 @@ vec2 fBays(float width, float module, float margin, float least) {
 bool facade(float kind, float openings, float a, float W, float top, vec3 p, vec3 n, float px,
     out float shade, out float proud, out float win) {
   float k = floor(kind + 0.5);
-  if (openings < 0.5 || abs(n.y) >= 0.2
+  if (openings < 0.5 || abs(n.y) >= (k == 3.0 ? ${gl(GLASS_LEAN)} : ${gl(WINDOW_LEAN)})
       || !(k == 1.0 || k == 3.0 || k == 5.0 || k == 6.0 || k == 8.0)) return false;
   px = max(px, 0.001);
   float e = p.y * ${ELMO_GL};

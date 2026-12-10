@@ -72,7 +72,8 @@ export const OPEN_TOWN_DETAIL: readonly BuildingModel[] = [
     t.alt(plate(w, d, 0, 0.1 * h));
     t.ribs(column(rect(0.8 * w, 0.66 * d), 0.1 * h, 0.92 * h));
     for (let i = -2; i <= 2; i++)
-      t.wall(plate(0.07 * w, 0.9 * d, 0.1 * h, 0.96 * h, i * 0.2 * w, 0));
+      // Close enough together that the slab's ends show past the last fin.
+      t.wall(plate(0.07 * w, 0.9 * d, 0.1 * h, 0.96 * h, i * 0.17 * w, 0));
     t.alt(plate(0.5 * w, 0.4 * d, 0.92 * h, h));
   }),
 

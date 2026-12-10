@@ -4,12 +4,15 @@
  * none cut at a corner.
  */
 import type * as THREE from "three";
+import { GLASS_LEAN } from "./facade";
 
 /**
- * A face leaning back more than this is a roof or a slope, not a wall to put
- * windows in. A face leaning out at all is an overhang, and takes none either.
+ * A face leaning back more than this is a roof, not a wall to put windows
+ * in. Glass keeps its panes this far over, as an atrium's slope does, and
+ * other walls stop sooner (WINDOW_LEAN in facade.ts). A face leaning out at
+ * all is an overhang, and takes none either.
  */
-const LEAN_BACK = 0.2;
+const LEAN_BACK = GLASS_LEAN;
 const LEAN_OUT = 0.02;
 /** How far apart two points may be and still count as the same, in world units. */
 const SAME = 1 / 512;

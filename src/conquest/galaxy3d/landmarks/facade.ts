@@ -80,6 +80,13 @@ export const WINDOWS = {
   storefront: { plinth: 4, head: 8, mullion: 16, pier: 8 },
 } as const;
 
+/**
+ * How far a wall may lean back, as the upward part of its normal, and still
+ * take windows, and how far glass may.
+ */
+export const WINDOW_LEAN = 0.2;
+export const GLASS_LEAN = 0.5;
+
 /** A storey in elmos. */
 export const STOREY_ELMOS = 48;
 

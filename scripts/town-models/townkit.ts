@@ -8,11 +8,13 @@ import {
   ELMO,
   elmos,
   FACADE,
+  GLASS_LEAN,
   GLASS_LIFT,
   lift,
   SPANDREL_SHADE,
   STOREY,
   STOREY_ELMOS,
+  WINDOW_LEAN,
   WINDOW_SHADE,
   WINDOWS,
 } from "../../src/conquest/galaxy3d/landmarks/facade";
@@ -549,7 +551,8 @@ export function facadeAt(
   step: number,
 ): FacadeHit | undefined {
   const k = Math.round(kind);
-  if (wall.openings < 0.5 || Math.abs(n.y) >= 0.2 || !WINDOW_KINDS.has(k))
+  const lean = k === 3 ? GLASS_LEAN : WINDOW_LEAN;
+  if (wall.openings < 0.5 || Math.abs(n.y) >= lean || !WINDOW_KINDS.has(k))
     return undefined;
   const a = wall.u / ELMO;
   const W = wall.w / ELMO;
@@ -1407,8 +1410,11 @@ export function bakeShape(
         }
       s /= samples * samples;
     }
-    const shaded =
-      kind >= 0 && (Math.round(kind) !== 3 || clad(kind, n, outpost));
+    // Sloped town glass is clad in metal, unless it keeps its panes as an
+    // atrium's slope does.
+    const facade = outpost ? undefined : facadeAt(kind, wall, p, n, step);
+    const cladding = clad(kind, n, outpost) && !facade;
+    const shaded = kind >= 0 && (Math.round(kind) !== 3 || cladding);
     const open = ao && shaded ? ao[t] : 1;
     let exposure = 0;
     if (weather && shaded) {
@@ -1463,15 +1469,8 @@ export function bakeShape(
     shape.window[t] = lit;
     if (shape.pbr) {
       // Occluded corners are rougher and less metallic, so they do not catch reflections the AO has darkened.
-      const glazed =
-        !outpost && (facadeAt(kind, wall, p, n, step)?.window ?? 0) > 0.5;
-      const m = material(
-        kind,
-        worn,
-        shape.window[t],
-        clad(kind, n, outpost),
-        glazed,
-      );
+      const glazed = (facade?.window ?? 0) > 0.5;
+      const m = material(kind, worn, shape.window[t], cladding, glazed);
       if (shaded && ao) {
         const hidden = (1 - open) * AO_STRENGTH;
         m[1] = Math.round(m[1] * (1 - hidden));

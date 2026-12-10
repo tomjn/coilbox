@@ -64,6 +64,12 @@ describe("face coordinates", () => {
     }
   });
 
+  it("measures a face leaning back as far as a glass slope does", () => {
+    // Leaning back 0.28, as an atrium's glass does.
+    const g = tris(...quad([0, 0, 1], [1, 0, 1], [1, 1, 0.71], [0, 1, 0.71]));
+    expect(faceCoords(g).w[0]).toBeCloseTo(1, 6);
+  });
+
   it("gives no width to a face leaning out, a roof or a wall under a raking edge", () => {
     // Wider at its head than its foot: an overhang, no windows.
     const leaning = tris(
