@@ -242,19 +242,30 @@ impl Gpu {
         out_binding: u32,
         out_bytes: u64,
         groups: (u32, u32),
-    ) -> Vec<u8> {
-        let out = self.device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("out"),
-            size: out_bytes,
-            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
-            mapped_at_creation: false,
-        });
-        let read = self.device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("read"),
-            size: out_bytes,
-            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
+    ) -> Result<Vec<u8>, String> {
+        // Both start full of UNWRITTEN, so a dispatch or copy the GPU drops
+        // without an error shows in what comes back.
+        let unwritten = |label, usage| {
+            let b = self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some(label),
+                size: out_bytes,
+                usage,
+                mapped_at_creation: true,
+            });
+            b.get_mapped_range_mut(..)
+                .expect("a new buffer is mapped")
+                .copy_from_slice(&UNWRITTEN.to_le_bytes().repeat(out_bytes as usize / 4));
+            b.unmap();
+            b
+        };
+        let out = unwritten(
+            "out",
+            wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        );
+        let read = unwritten(
+            "read",
+            wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        );
         let mut entries = vec![
             wgpu::BindGroupEntry {
                 binding: 0,
@@ -304,7 +315,10 @@ impl Gpu {
             .expect("the readback buffer is mapped")
             .to_vec();
         read.unmap();
-        bytes
+        if unfinished(&bytes) {
+            return Err("the GPU returned part of a pass unwritten, which happens when other work holds it, so bake with fewer shards".into());
+        }
+        Ok(bytes)
     }
 
     fn uniform<T: Pod>(&self, value: &T) -> wgpu::Buffer {
@@ -326,7 +340,7 @@ impl Gpu {
     }
 
     /// The AO, sky above and overhang maps, each a float per texel, padded.
-    pub fn shape(&self, l: &mut Loaded, s: &ShapeSettings) -> [Vec<f32>; 3] {
+    pub fn shape(&self, l: &mut Loaded, s: &ShapeSettings) -> Result<[Vec<f32>; 3], String> {
         let texels = l.mesh.w * l.mesh.h;
         let mut ao = vec![1.0f32; texels];
         let mut sky = vec![1.0f32; texels];
@@ -350,7 +364,7 @@ impl Gpu {
                 4,
                 chunk.len() as u64 * 16,
                 ((chunk.len() as u32).div_ceil(64), 1),
-            );
+            )?;
             let got: &[[f32; 4]] = bytemuck::cast_slice(&bytes);
             for (s, v) in chunk.iter().zip(got) {
                 let t = s.texel as usize;
@@ -364,7 +378,7 @@ impl Gpu {
             mesh::pad(w, h, &l.cover, m, 1);
         }
         l.ao = Some(ao.clone());
-        [ao, sky, over]
+        Ok([ao, sky, over])
     }
 
     /// One colourway's light, from per vertex linear colours: the sky light
@@ -440,7 +454,7 @@ impl Gpu {
                 8,
                 chunk.len() as u64 * 32,
                 ((chunk.len() as u32).div_ceil(64), 1),
-            );
+            )?;
             let got: &[[f32; 4]] = bytemuck::cast_slice(&bytes);
             for (k, s) in chunk.iter().enumerate() {
                 let t = s.texel as usize;
@@ -505,15 +519,14 @@ impl Gpu {
         });
         let tex = storage(&self.device, "texture", texture);
         let groups = size.div_ceil(8);
-        let bytes = self.run(
+        self.run(
             &self.preview,
             l,
             &[(2, &l.tri_info), (3, &l.uvs), (4, &tex), (6, &params)],
             5,
             size as u64 * size as u64 * 4,
             (groups, groups),
-        );
-        Ok(bytes)
+        )
     }
 }
 
@@ -521,6 +534,18 @@ impl Gpu {
 /// long. On an M1 Pro, the shape pass at 256 AO rays took 0.64 to 1.40 s per
 /// dispatch of this many over capsule-great-stack's 4096 by 4096 atlas.
 const CHUNK: usize = 1 << 18;
+/// What an output word holds until a shader writes it. As a float it is a NaN
+/// whose payload no arithmetic makes. As a preview pixel it is one exact
+/// half-transparent colour, which would fail a bake loudly, never silently.
+const UNWRITTEN: u32 = 0x7fba_dbad;
+/// Whether any word of a pass's output is still UNWRITTEN.
+fn unfinished(bytes: &[u8]) -> bool {
+    bytes
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .any(|w| u32::from_le_bytes(*w) == UNWRITTEN)
+}
 /// The traversal stack's length in `trace.wgsl`.
 const TRACE_STACK: usize = 64;
 
@@ -661,5 +686,14 @@ mod tests {
                 over_reach: 1.0,
             },
         )
+        .unwrap()
+    }
+
+    #[test]
+    fn an_unwritten_word_marks_a_pass_unfinished() {
+        let mut bytes = 1.0f32.to_le_bytes().repeat(8);
+        assert!(!unfinished(&bytes));
+        bytes[12..16].copy_from_slice(&UNWRITTEN.to_le_bytes());
+        assert!(unfinished(&bytes));
     }
 }
