@@ -4,6 +4,7 @@
  * chamfered column is 22 triangles where the kit's rounded box is hundreds.
  */
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { faceOut } from "../landmarks/kit";
 
 /** A point on a plan or a profile. */
@@ -97,6 +98,9 @@ export const plate = (
   cz = 0,
 ): THREE.BufferGeometry => column(rect(w, d, cx, cz), y0, y1);
 
+/** How far a shouldered slab's shoulders stand back from its ends, in world units: 2 elmos. */
+const CAP_BACK = 2 / 512;
+
 /**
  * A slab from `y0` to `y1`, `w` wide, whose top corners are cut back by `c` in
  * two steps, so its shoulders read as round. It runs from `from` to `to` along
@@ -113,21 +117,53 @@ export function shouldered(
   alongX = false,
 ): THREE.BufferGeometry {
   const a = w / 2;
-  const profile: Pt[] = [
+  // A box under the shoulders, so its broad faces are plain rectangles that
+  // windows fit, and the shoulders on it as a cap.
+  const box: Pt[] = [
     [-a, y0],
     [a, y0],
+    [a, y1 - c],
+    [-a, y1 - c],
+  ];
+  const cap: Pt[] = [
+    [-a, y1 - c],
     [a, y1 - c],
     [a - 0.3 * c, y1 - 0.3 * c],
     [a - c, y1],
     [-a + c, y1],
     [-a + 0.3 * c, y1 - 0.3 * c],
-    [-a, y1 - c],
   ];
-  const ring = (along: number) =>
+  const ring = (profile: Pt[], along: number) =>
     profile.map(
       ([u, y]): Xyz => (alongX ? [along, y, at + u] : [at + u, y, along]),
     );
-  return loft(ring(from), ring(to), true);
+  // The cap's ends stand back a little from the box's, so each end of the
+  // slab is two faces: the box's, a rectangle, and the shoulders' above it.
+  const back = Math.sign(to - from) * CAP_BACK;
+  const body = loft(ring(box, from), ring(box, to), true).toNonIndexed();
+  const shoulders = loft(
+    ring(cap, from + back),
+    ring(cap, to - back),
+    true,
+  ).toNonIndexed();
+  // The cap's underside lies on the box's top, out of sight.
+  const pos = shoulders.getAttribute("position");
+  const kept: number[] = [];
+  const [p0, p1, p2] = [0, 1, 2].map(() => new THREE.Vector3());
+  const n = new THREE.Vector3();
+  for (let t = 0; t < pos.count; t += 3) {
+    p0.fromBufferAttribute(pos, t);
+    p1.fromBufferAttribute(pos, t + 1);
+    p2.fromBufferAttribute(pos, t + 2);
+    n.subVectors(p1, p0).cross(p2.clone().sub(p0)).normalize();
+    // Positions are float32, so the level is matched to 6 places.
+    if (n.y < -0.99 && Math.abs(p0.y - (y1 - c)) < 1e-6) continue;
+    for (let k = 0; k < 3; k++)
+      kept.push(pos.getX(t + k), pos.getY(t + k), pos.getZ(t + k));
+  }
+  const top = new THREE.BufferGeometry();
+  top.setAttribute("position", new THREE.Float32BufferAttribute(kept, 3));
+  return mergeGeometries([body, top]) as THREE.BufferGeometry;
 }
 
 /** A round plan of `n` sides, `w` by `d` across, round `cx, cz`. */

@@ -70,6 +70,13 @@ describe("storey snap", () => {
     expect(hi - lo).toBeCloseTo(1, 6);
   });
 
+  it("counts a dark band exactly the spandrel's height as thin", () => {
+    const y = 9.2 * STOREY;
+    const ring = part("dark", y, y + 24 * ELMO);
+    const map = storeyLevels([part("wall", 0, 12 * STOREY), ring], 14 * STOREY);
+    expect(map(y + 24 * ELMO) - map(y)).toBeCloseTo(24 * ELMO, 6);
+  });
+
   it("sets a thin dark band in the spandrel under a floor line", () => {
     const y = 9.2 * STOREY;
     const ring = part("dark", y, y + 20 * ELMO);

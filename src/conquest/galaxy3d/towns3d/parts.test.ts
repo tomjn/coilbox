@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
+import { faceCoords } from "../landmarks/faces";
 import { chamfered, column, rect, shouldered } from "./parts";
 
 /** How many of a part's faces look away from `centre`, and how many it has. */
@@ -43,12 +44,24 @@ describe("town building parts", () => {
     for (const alongX of [false, true]) {
       const g = shouldered(1, 0, 2, 0.2, -0.3, 0.3, 0, alongX);
       const { out, faces } = facing(g, new THREE.Vector3(0, 1, 0));
-      expect(faces).toBe(28);
+      // A box of 12 and its shoulders of 18, less the underside on the box.
+      expect(faces).toBe(30);
       expect(out).toBe(faces);
       g.computeBoundingBox();
       const size = g.boundingBox?.getSize(new THREE.Vector3());
       expect(size?.x).toBeCloseTo(alongX ? 0.6 : 1, 6);
       expect(size?.z).toBeCloseTo(alongX ? 1 : 0.6, 6);
     }
+  });
+
+  it("builds a shouldered slab's broad faces as plain rectangles, so windows fit them", () => {
+    const g = shouldered(0.3, 0, 1, 0.1, -0.2, 0.2).toNonIndexed();
+    g.computeVertexNormals();
+    const nor = g.getAttribute("normal");
+    const { w } = faceCoords(g);
+    let fitted = 0;
+    for (let i = 0; i < w.length; i++)
+      if (Math.abs(nor.getZ(i)) > 0.99 && w[i] > 0.29) fitted++;
+    expect(fitted).toBeGreaterThan(0);
   });
 });

@@ -38,7 +38,7 @@ function band(
   const push = (from: number, to: number) => {
     if (from > EPS && from < top - EPS) wanted.push([from, to]);
   };
-  if (hi - lo < THIN_BAND) {
+  if (hi - lo <= THIN_BAND + EPS) {
     const floor = Math.max(
       STOREY,
       Math.round((lo + UNDER_FLOOR) / STOREY) * STOREY,
