@@ -7,6 +7,7 @@
  * Sizes are in elmos, as the Persepolis map draws them, 512 to a world unit.
  */
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { bays, ELMO, STOREY, WINDOWS } from "../landmarks/facade";
 import { seeded } from "../landmarks/kit";
 import type { Tools } from "./openTown";
@@ -299,6 +300,55 @@ function rim(
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   return g;
+}
+
+// --- bevels --------------------------------------------------------------------
+
+/** How far a bevelled edge cuts in from a wall, and how far down it. */
+const BEVEL_IN = 3 * ELMO;
+const BEVEL_DOWN = 2 * ELMO;
+
+/**
+ * Close up, bevel the edges of each mass with windows where they meet the
+ * air: its top always, its foot where it stands clear of the ground. A mass
+ * cut square reads as a tower sliced up. The bevel slopes enough to take
+ * the finish of the roof above it or the underside below it. Only an upright
+ * mass is bevelled, one whose plan is the same all the way up.
+ */
+export function bevel(placed: Placed[], detail: Detail): void {
+  if (detail !== "close") return;
+  for (const p of placed) {
+    if (!p.windows) continue;
+    p.g.computeBoundingBox();
+    const box = p.g.boundingBox as THREE.Box3;
+    const [y0, y1] = [box.min.y, box.max.y];
+    if (y1 - y0 < 4 * BEVEL_DOWN) continue;
+    const foot = slice(p.g, y0 + EPS);
+    const head = slice(p.g, y1 - EPS);
+    if (
+      !foot ||
+      !head ||
+      Math.abs(Math.abs(area(foot)) - Math.abs(area(head))) >
+        Math.abs(area(foot)) * 0.01
+    )
+      continue;
+    const inset = offset(foot, -BEVEL_IN);
+    // A plan too small to cut into turns inside out.
+    if (area(inset) * area(foot) <= 0) continue;
+    const ring = (plan: Pt[], y: number): Xyz[] =>
+      plan.map(([x, z]) => [x, y, z]);
+    const clear = y0 > EPS;
+    const lo = clear ? y0 + BEVEL_DOWN : y0;
+    const pieces = [
+      loft(ring(foot, lo), ring(foot, y1 - BEVEL_DOWN), !clear),
+      loft(ring(foot, y1 - BEVEL_DOWN), ring(inset, y1)),
+    ];
+    if (clear) pieces.push(loft(ring(inset, y0), ring(foot, lo), true));
+    const g = mergeGeometries(pieces.map((q) => q.toNonIndexed()));
+    if (!g) continue;
+    p.g.dispose();
+    p.g = g;
+  }
 }
 
 // --- the pass ----------------------------------------------------------------
@@ -726,8 +776,9 @@ function entrance(t: Tools, parts: Part[]): void {
 function piers(t: Tools, part: Part, parts: Part[]): void {
   const mid = (part.min + part.max) / 2;
   const plan = slice(part.g, mid);
-  const lower = slice(part.g, part.min + EPS * 4);
-  const upper = slice(part.g, part.max - EPS * 4);
+  // Read clear of any bevel at its foot or head.
+  const lower = slice(part.g, part.min + (part.max - part.min) / 4);
+  const upper = slice(part.g, part.max - (part.max - part.min) / 4);
   // A mass that leans would leave its piers standing off it.
   if (
     !plan ||
@@ -754,7 +805,7 @@ function piers(t: Tools, part: Part, parts: Part[]): void {
       ];
       const foot = proudBox(e, centre, PIER_WIDE, 0, PIER_PROUD);
       if (foot.some((q) => others.some((s) => inside(s, q) > -EPS))) continue;
-      t.dark(column(foot, part.min, part.max));
+      t.dark(column(foot, part.min, part.max - BEVEL_DOWN));
     }
   }
 }

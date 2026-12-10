@@ -15,7 +15,7 @@ import type * as THREE from "three";
 import { STOREY } from "../landmarks/facade";
 import { at, type Builder, type Paint } from "../landmarks/kit";
 import type { TownPalette } from "../landmarks/palettes";
-import { addDetail, type Placed } from "./buildingDetail";
+import { addDetail, bevel, type Placed } from "./buildingDetail";
 import type { BuildingModel } from "./buildings";
 import { chamfered, column, plate, rect, shouldered } from "./parts";
 import { snapToStoreys } from "./storeys";
@@ -139,10 +139,9 @@ export const model = (
       parts(kept, w, d, storeys);
       snapToStoreys(placed, storeys);
       const plain = tools(b, palette, false);
-      for (const p of placed) {
-        p.windows = roomy(p);
-        (p.windows ? t : plain)[p.finish](p.g);
-      }
+      for (const p of placed) p.windows = roomy(p);
+      bevel(placed, detail);
+      for (const p of placed) (p.windows ? t : plain)[p.finish](p.g);
       addDetail(plain, placed, id, storeys, detail);
     },
   };
