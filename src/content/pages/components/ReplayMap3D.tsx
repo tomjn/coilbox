@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { Expand } from "lucide-react";
+import { Focus } from "lucide-react";
 import {
   type ComponentProps,
   type CSSProperties,
@@ -414,7 +414,7 @@ export function ReplayMap3D({
                 onClick={() => handle.controls.reset()}
                 className="absolute right-2 top-2 z-30 size-7 bg-background/80 shadow-sm"
               >
-                <Expand className="size-4" />
+                <Focus className="size-4" />
               </Button>,
               nameHost,
             )}
