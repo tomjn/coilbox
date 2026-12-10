@@ -182,13 +182,19 @@ export function unwrap(
       }
   }
   const list = [...charts.values()];
+  // A chart starts on a whole texel of the world's grid, so a pattern line a
+  // whole number of texels from the origin falls on a texel edge.
+  const first = (c: (typeof list)[number], d: number, density: number) =>
+    Math.floor(c.min[d] * density);
+  const span = (c: (typeof list)[number], d: number, density: number) =>
+    Math.ceil(c.max[d] * density) - first(c, d, density);
   // Shelf-pack at a density, or null if it will not fit in maxSide.
   const pack = (density: number) => {
     const rects = list
       .map((c, i) => ({
         i,
-        w: Math.ceil((c.max[0] - c.min[0]) * density) + 2 * PAD + 1,
-        h: Math.ceil((c.max[1] - c.min[1]) * density) + 2 * PAD + 1,
+        w: span(c, 0, density) + 2 * PAD + 1,
+        h: span(c, 1, density) + 2 * PAD + 1,
       }))
       .sort((a, b) => b.h - a.h);
     const area = rects.reduce((s, r) => s + r.w * r.h, 0);
@@ -238,11 +244,13 @@ export function unwrap(
   const uv = new Float32Array(pos.count * 2);
   list.forEach((c, i) => {
     const [ox, oy] = packed.at.get(i) as [number, number];
+    const x0 = ox + PAD - first(c, 0, density);
+    const y0 = oy + PAD - first(c, 1, density);
     for (const t of c.tris)
       for (let k = 0; k < 3; k++) {
         const j = t * 3 + k;
-        uv[j * 2] = ox + PAD + (proj[j * 2] - c.min[0]) * density;
-        uv[j * 2 + 1] = oy + PAD + (proj[j * 2 + 1] - c.min[1]) * density;
+        uv[j * 2] = x0 + proj[j * 2] * density;
+        uv[j * 2 + 1] = y0 + proj[j * 2 + 1] * density;
       }
   });
   return { w: packed.w, h: packed.h, uv, density };
