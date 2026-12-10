@@ -467,21 +467,35 @@ export const NO_WALL: Wall = { openings: 0, u: 0, w: 0 };
 /**
  * A reader for the wall at a point of a triangle `i0`, the first of its
  * three vertices: its windows, how far along its face the point is and the
- * face's width. The distance along runs straight across the face, so it is
- * read at any point from the triangle's first vertex.
+ * face's width there. Both change in a straight line across the face, a
+ * taper's width too, so they are read off the triangle's corners.
  */
 export function walls(g: THREE.BufferGeometry) {
   const pos = g.getAttribute("position");
   const openings = g.getAttribute("openings");
   const faceU = g.getAttribute("faceU");
   const faceW = g.getAttribute("faceW");
-  return (i0: number, p: THREE.Vector3, n: THREE.Vector3): Wall => {
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const tri = new THREE.Triangle();
+  const weights = new THREE.Vector3();
+  return (i0: number, p: THREE.Vector3, _n: THREE.Vector3): Wall => {
     const o = openings ? openings.getX(i0) : 0;
     if (o < 0.5 || !faceU || !faceW) return NO_WALL;
-    const len = Math.hypot(n.x, n.z) || 1;
-    const along =
-      ((p.x - pos.getX(i0)) * -n.z + (p.z - pos.getZ(i0)) * n.x) / len;
-    return { openings: o, u: faceU.getX(i0) + along, w: faceW.getX(i0) };
+    a.fromBufferAttribute(pos, i0);
+    b.fromBufferAttribute(pos, i0 + 1);
+    c.fromBufferAttribute(pos, i0 + 2);
+    // A point a little off the triangle, as a sample for a normal is, reads
+    // the same straight-line values carried on past its edge.
+    tri.set(a, b, c).getBarycoord(p, weights);
+    const at = (
+      attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
+    ) =>
+      attr.getX(i0) * weights.x +
+      attr.getX(i0 + 1) * weights.y +
+      attr.getX(i0 + 2) * weights.z;
+    return { openings: o, u: at(faceU), w: at(faceW) };
   };
 }
 

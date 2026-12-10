@@ -3,12 +3,14 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { describe, expect, test } from "vitest";
 import { ELMO, STOREY } from "../../src/conquest/galaxy3d/landmarks/facade";
+import { Builder } from "../../src/conquest/galaxy3d/landmarks/kit";
 import {
   facadeAt,
   NO_WALL,
   pattern,
   relief,
   type Wall,
+  walls,
   windowLit,
 } from "./townkit";
 
@@ -265,6 +267,34 @@ describe("storey-scale walls", () => {
 
   test("a storey is 48 elmos", () => {
     expect(STOREY / ELMO).toBe(48);
+  });
+});
+
+describe("reading a wall off a model", () => {
+  test("reads a taper's width where the point is, not at a corner", () => {
+    // A face 1 wide at its foot and 0.6 at its head, leaning back a little.
+    const g = new THREE.BufferGeometry();
+    const quad = [
+      [0, 0, 1],
+      [1, 0, 1],
+      [0.8, 1, 0.95],
+      [0, 0, 1],
+      [0.8, 1, 0.95],
+      [0.2, 1, 0.95],
+    ];
+    g.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(quad.flat(), 3),
+    );
+    const b = new Builder();
+    b.add(g, [128, 128, 128], new THREE.Matrix4(), { openings: 1 });
+    const solid = b.build().solid;
+    const n = new THREE.Vector3().fromBufferAttribute(
+      solid.getAttribute("normal"),
+      0,
+    );
+    const mid = new THREE.Vector3(0.5, 0.5, 0.975);
+    expect(walls(solid)(0, mid, n).w).toBeCloseTo(0.8, 4);
   });
 });
 

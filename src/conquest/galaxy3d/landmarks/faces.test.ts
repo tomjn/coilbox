@@ -38,9 +38,28 @@ describe("face coordinates", () => {
     expect(w[0]).toBeCloseTo(0.1, 6);
   });
 
-  it("gives no width to a leaning face, a roof or a wall under a raking edge", () => {
+  it("measures a tapering face at each height, so its windows narrow with it", () => {
+    // Leaning back a little, 1 wide at its foot and 0.6 at its head, centred.
+    const g = tris(
+      ...quad([0, 0, 1], [1, 0, 1], [0.8, 1, 0.95], [0.2, 1, 0.95]),
+    );
+    const { u, w } = faceCoords(g);
+    const pos = g.getAttribute("position");
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      expect(w[i]).toBeCloseTo(1 - 0.4 * y, 5);
+      // Measured from one of the face's edges at that height.
+      const fromLeft = pos.getX(i) - 0.2 * y;
+      expect(
+        Math.min(Math.abs(u[i] - fromLeft), Math.abs(u[i] - (w[i] - fromLeft))),
+      ).toBeLessThan(1e-5);
+    }
+  });
+
+  it("gives no width to a face leaning out, a roof or a wall under a raking edge", () => {
+    // Wider at its head than its foot: an overhang, no windows.
     const leaning = tris(
-      ...quad([0, 0, 1], [1, 0, 1], [1, 1, 0.8], [0, 1, 0.8]),
+      ...quad([0, 0, 0.8], [1, 0, 0.8], [1, 1, 1], [0, 1, 1]),
     );
     expect(faceCoords(leaning).w[0]).toBe(0);
     const roof = tris(...quad([0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]));
