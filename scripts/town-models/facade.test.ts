@@ -291,7 +291,7 @@ describe("storey-scale walls", () => {
 });
 
 describe("reading a wall off a model", () => {
-  test("reads a taper's width where the point is, not at a corner", () => {
+  test("reads a taper's width at the head of the point's storey, so a storey's bays line up", () => {
     // A face 1 wide at its foot and 0.6 at its head, leaning back a little.
     const g = new THREE.BufferGeometry();
     const quad = [
@@ -314,7 +314,9 @@ describe("reading a wall off a model", () => {
       0,
     );
     const mid = new THREE.Vector3(0.5, 0.5, 0.975);
-    expect(walls(solid)(0, mid, n).w).toBeCloseTo(0.8, 4);
+    // 0.5 up is in the sixth storey, whose head is 6 * 48 elmos up.
+    const head = (6 * 48) / 512;
+    expect(walls(solid)(0, mid, n).w).toBeCloseTo(1 - 0.4 * head, 4);
   });
 });
 

@@ -488,26 +488,38 @@ export function walls(g: THREE.BufferGeometry) {
   const c = new THREE.Vector3();
   const tri = new THREE.Triangle();
   const weights = new THREE.Vector3();
-  return (i0: number, p: THREE.Vector3, _n: THREE.Vector3): Wall => {
+  const head = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  return (i0: number, p: THREE.Vector3, n: THREE.Vector3): Wall => {
     const o = openings ? openings.getX(i0) : 0;
     if (o < 0.5 || !faceU || !faceW) return NO_WALL;
     a.fromBufferAttribute(pos, i0);
     b.fromBufferAttribute(pos, i0 + 1);
     c.fromBufferAttribute(pos, i0 + 2);
+    tri.set(a, b, c);
     // A point a little off the triangle, as a sample for a normal is, reads
     // the same straight-line values carried on past its edge.
-    tri.set(a, b, c).getBarycoord(p, weights);
     const at = (
+      q: THREE.Vector3,
       attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
-    ) =>
-      attr.getX(i0) * weights.x +
-      attr.getX(i0 + 1) * weights.y +
-      attr.getX(i0 + 2) * weights.z;
+    ) => {
+      tri.getBarycoord(q, weights);
+      return (
+        attr.getX(i0) * weights.x +
+        attr.getX(i0 + 1) * weights.y +
+        attr.getX(i0 + 2) * weights.z
+      );
+    };
+    // A taper's width is read once a storey, at its head, straight up the
+    // face from the point, so every window in a storey shares one layout.
+    up.set(-n.x * n.y, 1 - n.y * n.y, -n.z * n.y);
+    const storeyHead = (Math.floor(p.y / STOREY) + 1) * STOREY;
+    head.copy(p).addScaledVector(up, up.y > 0 ? (storeyHead - p.y) / up.y : 0);
     return {
       openings: o,
-      u: at(faceU),
-      w: at(faceW),
-      top: faceRise ? p.y + at(faceRise) : Number.POSITIVE_INFINITY,
+      u: at(head, faceU),
+      w: at(head, faceW),
+      top: faceRise ? p.y + at(p, faceRise) : Number.POSITIVE_INFINITY,
     };
   };
 }
