@@ -96,7 +96,8 @@ export const OPEN_TOWN_TALL: readonly BuildingModel[] = [
   model("blade", [1, 1], 2.8, (t, w, d, h) => {
     const body = rect(0.84 * w, 0.4 * d);
     t.alt(column(chamfered(w, d, 0.1 * w), 0, 0.04 * h));
-    t.wall(column(body, 0.04 * h, 0.68 * h));
+    // Thin, but a blade of rooms all the same.
+    t.wall(column(body, 0.04 * h, 0.68 * h), { rooms: true });
     t.ribs(
       column(body, 0.68 * h, 0.94 * h, rect(0.08 * w, 0.4 * d, 0.3 * w, 0)),
     );

@@ -25,7 +25,12 @@ const OPEN = ["organic"] as const;
 /** How dark the second finish is beside the walls. */
 const PLATE_TONE = 0.72;
 
-export type Add = (g: THREE.BufferGeometry) => void;
+/**
+ * Add a part. A mass has windows if it is at least a storey tall and a
+ * storey deep each way on plan. `rooms` says so for a thinner one that
+ * still holds rooms, such as a narrow wing.
+ */
+export type Add = (g: THREE.BufferGeometry, opts?: { rooms?: boolean }) => void;
 
 /** The finishes a model's parts are added in. */
 export interface Tools {
@@ -76,14 +81,23 @@ const tools = (b: Builder, palette: TownPalette, windows = true): Tools => {
 };
 
 /**
- * Whether a mass is deep enough to hold a room, a storey across each way on
- * plan. A thinner one, such as a fin, has no windows.
+ * Whether a mass can hold rooms: a storey tall, and a storey across each way
+ * on plan unless its model says it holds rooms. A fin, a roof plate or a
+ * bridge has no windows.
  */
-const roomy = (g: THREE.BufferGeometry): boolean => {
-  g.computeBoundingBox();
-  const b = g.boundingBox as THREE.Box3;
-  return Math.min(b.max.x - b.min.x, b.max.z - b.min.z) >= STOREY;
+const roomy = (p: Kept): boolean => {
+  p.g.computeBoundingBox();
+  const b = p.g.boundingBox as THREE.Box3;
+  const tall = Math.min(p.tall, b.max.y - b.min.y) >= STOREY - 1e-9;
+  const deep = Math.min(b.max.x - b.min.x, b.max.z - b.min.z) >= STOREY;
+  return tall && (p.rooms || deep);
 };
+
+/** A part as its model added it, and how tall it was before the snap. */
+interface Kept extends Placed {
+  rooms: boolean;
+  tall: number;
+}
 
 export const model = (
   id: string,
@@ -106,17 +120,26 @@ export const model = (
       const t = tools(b, palette);
       // Each part is kept, moved onto the storeys, then added, and the
       // detail added after them works from the parts as moved.
-      const placed: Placed[] = [];
+      const placed: Kept[] = [];
       const kept = Object.fromEntries(
         (Object.keys(t) as (keyof Tools)[]).map((finish) => [
           finish,
-          (g: THREE.BufferGeometry) => placed.push({ g, finish }),
+          (g: THREE.BufferGeometry, opts?: { rooms?: boolean }) => {
+            g.computeBoundingBox();
+            const box = g.boundingBox as THREE.Box3;
+            placed.push({
+              g,
+              finish,
+              rooms: opts?.rooms ?? false,
+              tall: box.max.y - box.min.y,
+            });
+          },
         ]),
       ) as unknown as Tools;
       parts(kept, w, d, storeys);
       snapToStoreys(placed, storeys);
       const plain = tools(b, palette, false);
-      for (const p of placed) (roomy(p.g) ? t : plain)[p.finish](p.g);
+      for (const p of placed) (roomy(p) ? t : plain)[p.finish](p.g);
       addDetail(plain, placed, id, storeys, detail);
     },
   };
@@ -169,7 +192,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   // A slim core carrying three blocks, one above the other.
   model("stack", [1, 1], 0.9, (t, w, d, h) => {
     const block = chamfered(0.96 * w, 0.96 * d, 0.14 * w);
-    t.alt(column(chamfered(0.62 * w, 0.62 * d, 0.1 * w), 0, 0.94 * h));
+    t.dark(column(chamfered(0.62 * w, 0.62 * d, 0.1 * w), 0, 0.94 * h));
     t.ribs(column(block, 0.04 * h, 0.3 * h));
     t.ribs(column(block, 0.38 * h, 0.6 * h));
     t.wall(column(block, 0.68 * h, 0.86 * h));
@@ -210,6 +233,8 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
     t.alt(column(chamfered(w, d, 0.1 * w), 0, 0.07 * h));
     t.wall(
       shouldered(0.9 * d, 0.07 * h, h, 0.3 * d, -0.47 * w, -0.12 * w, 0, true),
+      // Each slab is thin, but holds a row of rooms.
+      { rooms: true },
     );
     t.wall(
       shouldered(
@@ -222,6 +247,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
         0,
         true,
       ),
+      { rooms: true },
     );
     t.dark(plate(0.26 * w, 0.6 * d, 0.07 * h, 0.76 * h));
     t.alt(plate(0.94 * w, 0.44 * d, 0.56 * h, 0.59 * h));

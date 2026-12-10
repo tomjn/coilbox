@@ -34,8 +34,11 @@ export function storeyLevels(
     const [lo, hi] = levelsOf(p.g);
     if (hi - lo < STOREY - EPS) continue;
     for (const y of [lo, hi])
-      if (y > EPS && y < top - EPS)
-        wanted.push([y, Math.round(y / STOREY) * STOREY]);
+      if (y > EPS && y < top - EPS) {
+        // A mass that starts off the ground stays off it, at the first floor.
+        const to = Math.max(STOREY, Math.round(y / STOREY) * STOREY);
+        wanted.push([y, to]);
+      }
   }
   wanted.sort((a, b) => a[0] - b[0]);
   // An anchor that would not land above the last one, or would reach the

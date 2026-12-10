@@ -130,6 +130,28 @@ describe("liveries", () => {
     expect(windows(1.1 * STOREY)).toBeGreaterThan(0);
   });
 
+  /** How many vertices of a one-mass model have windows. */
+  const windowed = (foot: [number, number], tall: number, rooms?: boolean) => {
+    const one = model("test-one", [1, 1], 4 * STOREY, (t) =>
+      t.wall(column(rect(foot[0], foot[1]), 0, tall), { rooms }),
+    );
+    const g = buildModel(one, 0.21, 0.21, townPalette(), "town");
+    const openings = g.getAttribute("openings");
+    let n = 0;
+    for (let i = 0; i < openings.count; i++) if (openings.getX(i) > 0) n++;
+    return n;
+  };
+
+  it("puts no windows in a mass under a storey tall", () => {
+    expect(windowed([0.2, 0.2], 0.8 * STOREY)).toBe(0);
+    expect(windowed([0.2, 0.2], 2 * STOREY)).toBeGreaterThan(0);
+  });
+
+  it("keeps windows in a thin mass its model says holds rooms", () => {
+    expect(windowed([0.7 * STOREY, 0.2], 3 * STOREY)).toBe(0);
+    expect(windowed([0.7 * STOREY, 0.2], 3 * STOREY, true)).toBeGreaterThan(0);
+  });
+
   it("only shades a copy that has no livery", () => {
     const plain = tower();
     const shaded = tower();

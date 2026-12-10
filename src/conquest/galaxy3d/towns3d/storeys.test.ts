@@ -52,6 +52,15 @@ describe("storey snap", () => {
     for (const y of [0, 0.1, 0.3 * STOREY, h]) expect(map(y)).toBeCloseTo(y, 9);
   });
 
+  it("lifts a mass that starts just off the ground to the first floor", () => {
+    const map = storeyLevels(
+      [part("ribs", 0.4 * STOREY, 3 * STOREY)],
+      4 * STOREY,
+    );
+    // Positions are float32, so the level is read to 6 places.
+    expect(map(0.4 * STOREY)).toBeCloseTo(STOREY, 6);
+  });
+
   it("keeps levels in order when two of them round to one storey", () => {
     // Two storey-tall parts whose tops are a fifth of a storey apart.
     const placed = [
