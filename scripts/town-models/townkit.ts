@@ -517,13 +517,21 @@ export function facadeAt(
   const fadeOver = (cell: number) => clamp01(1 - (1.6 * px) / cell);
   // A storey's floor line, drawn on any wall.
   const floor = line(e, STOREY_ELMOS);
+  // A wall with no windows, as on a fin or a bridge, still shows its storeys.
+  const plain = wall.openings > 2.5;
+  const P = WINDOWS.punched;
+  const punched = bays(W, P.panel[0], 0, P.w + 2 * P.margin);
+  // Concrete too narrow for a punched window takes a ribbon instead.
+  const ribbon =
+    !plain &&
+    (k === 6 || wall.openings > 1.5 || ((k === 5 || k === 8) && punched.count === 0));
   let shade: number;
   let proud: number;
   let win = 0;
   let row = 0;
   let col = 0;
   let fade: number;
-  if (storey === 0) {
+  if (storey === 0 && !plain) {
     // Glazing between a solid pier at each corner, mullions on a grid.
     const S = WINDOWS.storefront;
     const bay = bays(W, S.mullion, S.pier);
@@ -565,7 +573,7 @@ export function facadeAt(
     fade = fadeOver(pw);
   } else if (k === 1) {
     const B = WINDOWS.brick;
-    const bay = bays(W, B.bay);
+    const bay = plain ? { count: 0, start: 0 } : bays(W, B.bay);
     const x = a - bay.start;
     col = Math.floor(x / B.bay);
     const at = x - col * B.bay;
@@ -599,14 +607,16 @@ export function facadeAt(
     );
     proud = -RECESS_DEPTH * win + 0.5 * SEAM_DEPTH * Math.max(lintel, sill);
     fade = fadeOver(B.w);
-  } else if (k === 6 || wall.openings > 1.5) {
+  } else if (ribbon || k === 6) {
     // A ribbon of glass over each spandrel, corner to corner, the spandrel fluted on ribs.
     const R = WINDOWS.ribbon;
     const F = WINDOWS.flute;
     const bay = bays(W, R.mullion);
     const x = a - bay.start;
     col = Math.floor(x / R.mullion);
-    const glass = smoothstep(R.spandrel - px / 2, R.spandrel + px / 2, y);
+    const glass = plain
+      ? 0
+      : smoothstep(R.spandrel - px / 2, R.spandrel + px / 2, y);
     // A frame at each end of the face too.
     const ends =
       1 - smoothstep(J / 2 - px / 2, J / 2 + px / 2, Math.min(a, W - a));
@@ -617,24 +627,26 @@ export function facadeAt(
       groove = line(x, F.period, F.groove) * fadeOver(F.period);
       spandrel = (1 - 0.25 * groove) / (1 - (0.25 * F.groove) / F.period);
     }
-    shade = mix(lift(COVER.ribbon) * spandrel, WINDOW_SHADE, win);
+    shade = mix((plain ? 1 : lift(COVER.ribbon)) * spandrel, WINDOW_SHADE, win);
     proud = -RECESS_DEPTH * win - GROOVE_DEPTH * groove * (1 - glass);
     fade = fadeOver(STOREY_ELMOS - R.spandrel);
   } else {
-    const P = WINDOWS.punched;
     const [panelW] = P.panel;
-    const bay = bays(W, panelW, 0, P.w + 2 * P.margin);
+    // A plain wall keeps the panels and loses their windows.
+    const bay = plain ? bays(W, panelW) : punched;
     const x = a - bay.start;
     col = Math.floor(x / panelW);
     const at = x - col * panelW;
     const x0 = (panelW - P.w) / 2;
     const open = within(x, bay.count, panelW);
-    win = open * band(at, x0, x0 + P.w, px) * band(y, P.sill, P.sill + P.h, px);
+    win = plain
+      ? 0
+      : open * band(at, x0, x0 + P.w, px) * band(y, P.sill, P.sill + P.h, px);
     // The head's shadow along the top of the window.
     const head = band(y, P.sill + P.h - J, P.sill + P.h, px);
     const joint = Math.max(open * line(x, panelW), floor);
     shade = mix(
-      (bay.count > 0 ? lift(COVER.punched) : 1) * (1 - 0.16 * joint),
+      (bay.count > 0 && !plain ? lift(COVER.punched) : 1) * (1 - 0.16 * joint),
       WINDOW_SHADE * (1 - 0.35 * head),
       win,
     );
@@ -645,7 +657,7 @@ export function facadeAt(
     shade: mix(1, shade, fade),
     relief: proud * fade,
     window: win * fade,
-    storefront: storey === 0,
+    storefront: storey === 0 && !plain,
     storey,
     row,
     col,

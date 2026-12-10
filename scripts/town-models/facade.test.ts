@@ -69,8 +69,22 @@ describe("storey-scale walls", () => {
     return runs;
   };
 
-  test("a face too narrow for a window has none", () => {
-    expect(windowsAcross(27)).toEqual([]);
+  test("a concrete face too narrow for a punched window takes a ribbon", () => {
+    const at = (y: number) =>
+      facadeAt(8, wall(1, 11.5, 23), onFace(SOUTH, 11.5, y), SOUTH, FINE)
+        ?.window ?? 0;
+    expect(at(48 + 38)).toBeGreaterThan(0.5);
+    expect(at(48 + 10)).toBe(0);
+  });
+
+  test("a wall without windows still shows storey-scale panels", () => {
+    // Panel joints 32 apart and on each floor line, and no glass.
+    const shade = (a: number, y: number) =>
+      facadeAt(8, wall(3, a, 96), onFace(SOUTH, a, y), SOUTH, FINE);
+    expect(shade(16, 72)?.window).toBe(0);
+    expect(shade(32, 72)?.shade ?? 1).toBeLessThan(shade(16, 72)?.shade ?? 0);
+    expect(shade(16, 96)?.shade ?? 1).toBeLessThan(shade(16, 72)?.shade ?? 0);
+    expect(shade(16, 20)?.storefront).toBe(false);
   });
 
   test("windows come in whole bays centred on their face", () => {

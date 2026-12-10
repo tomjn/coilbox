@@ -363,11 +363,12 @@ export function dress(
       built !== TRIM && built !== ACCENT && normal.getY(i) > ROOF_TILT;
     // Glass is a wall of windows, so a part with none, such as a fin, keeps
     // the finish it was built in.
-    const glazed = finish?.kind === GLASS && openings.getX(i) === 0;
+    const windowed = openings.getX(i) > 0.5 && openings.getX(i) < 2.5;
+    const glazed = finish?.kind === GLASS && !windowed;
     if (finish?.kind !== undefined && !roof && !glazed)
       kind.setX(i, finish.kind);
     // Only a wall built with windows takes the livery's: plant keeps none.
-    if (finish?.openings !== undefined && !roof && openings.getX(i) > 0)
+    if (finish?.openings !== undefined && !roof && windowed)
       openings.setX(i, finish.openings);
     const tint = !finish ? PLAIN : roof && livery ? livery.roof : finish.tint;
     for (let c = 0; c < 3; c++) colour.array[i * size + c] *= shade * tint[c];

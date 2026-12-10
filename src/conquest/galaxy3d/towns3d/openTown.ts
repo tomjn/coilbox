@@ -51,7 +51,7 @@ export interface Tools {
 /**
  * The finishes, with punched windows in the walls and the darker cast and a
  * ribbon in the ribs. Without `windows` none has any, for what stands on a
- * roof.
+ * roof or cannot hold rooms, but each is still drawn a storey at a time.
  */
 const tools = (b: Builder, palette: TownPalette, windows = true): Tools => {
   const origin = at(0, 0, 0);
@@ -61,8 +61,8 @@ const tools = (b: Builder, palette: TownPalette, windows = true): Tools => {
     (color: TownPalette["building"], paint: Paint): Add =>
     (g) =>
       b.add(g, color, origin, paint);
-  const punched = windows ? 1 : 0;
-  const ribbon = windows ? 2 : 0;
+  const punched = windows ? 1 : 3;
+  const ribbon = windows ? 2 : 3;
   return {
     wall: add(palette.building, { ...settled, openings: punched }),
     ribs: add(palette.building, { ...settled, kind: 6, openings: ribbon }),

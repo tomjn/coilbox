@@ -32,7 +32,11 @@ const GROUND_BOUNCE = new THREE.Color(0x6a5a48).multiplyScalar(1.5 / Math.PI);
 const VERTEX = /* glsl */ `
 attribute float kind;
 attribute float openings;
+attribute float faceU;
+attribute float faceW;
 varying float vOpenings;
+varying float vFaceU;
+varying float vFaceW;
 varying vec3 vLocal;
 varying vec3 vNormal;
 varying vec3 vWorldNormal;
@@ -55,6 +59,8 @@ void main() {
   vWorldNormal = normalize(mat3(modelMatrix) * normal);
   vKind = kind;
   vOpenings = openings;
+  vFaceU = faceU;
+  vFaceW = faceW;
   vColor = color;
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
@@ -95,6 +101,7 @@ const JOINT = gl(W.joint);
 const SF_PLINTH = gl(W.storefront.plinth);
 const SF_HEAD = gl(W.storefront.head);
 const SF_MULLION = gl(W.storefront.mullion);
+const SF_PIER = gl(W.storefront.pier);
 const WIN_SHADE = gl(WINDOW_SHADE);
 const SPANDREL = gl(SPANDREL_SHADE);
 const PANE_W = gl(W.glass.pane[0]);
@@ -120,6 +127,7 @@ const PANEL_W = gl(W.punched.panel[0]);
 const PUNCH_W = gl(W.punched.w);
 const PUNCH_H = gl(W.punched.h);
 const PUNCH_SILL = gl(W.punched.sill);
+const PUNCH_LEAST = gl(W.punched.w + 2 * W.punched.margin);
 const LIFT_PUNCHED = gl(lift(COVER.punched));
 const RECESS = RECESS_DEPTH.toFixed(4);
 const SEAM = SEAM_DEPTH.toFixed(4);
@@ -144,6 +152,8 @@ varying vec3 vWorld;
 varying vec4 vShadow;
 varying float vKind;
 varying float vOpenings;
+varying float vFaceU;
+varying float vFaceW;
 varying vec3 vSunLocal;
 #if defined(USE_COLOR_ALPHA)
 varying vec4 vColor;
@@ -190,69 +200,100 @@ float fBand(float x, float lo, float hi, float px) {
 float fLine(float x, float period, float width, float px) {
   return 1.0 - smoothstep(0.5 * width - 0.5 * px, 0.5 * width + 0.5 * px, fNear(x, period));
 }
-bool facade(float kind, float openings, vec3 p, vec3 n, float px,
+vec2 fBays(float width, float module, float margin, float least) {
+  float room = width - 2.0 * margin;
+  float count = max(0.0, floor(room / module));
+  if (count < 0.5 && room >= least) count = 1.0;
+  return vec2(count, 0.5 * (width - count * module));
+}
+// \`a\` is how far along its face the point is and \`W\` the face's width, in elmos.
+bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float px,
     out float shade, out float proud, out float win) {
   float k = floor(kind + 0.5);
   if (openings < 0.5 || abs(n.y) >= 0.2
       || !(k == 1.0 || k == 3.0 || k == 5.0 || k == 6.0 || k == 8.0)) return false;
   px = max(px, 0.001);
-  float a = (p.x * -n.z + p.z * n.x) / length(n.xz) * ${ELMO_GL};
   float e = p.y * ${ELMO_GL};
   float storey = floor(e / ${STOREY_GL});
   float y = e - storey * ${STOREY_GL};
+  float floorLine = fLine(e, ${STOREY_GL}, ${JOINT}, px);
+  // A wall with no windows, as on a fin or a bridge, still shows its storeys.
+  bool plain = openings > 2.5;
+  vec2 punched = fBays(W, ${PANEL_W}, 0.0, ${PUNCH_LEAST});
+  // Concrete too narrow for a punched window takes a ribbon instead.
+  bool ribbon = !plain && (k == 6.0 || openings > 1.5
+    || ((k == 5.0 || k == 8.0) && punched.x < 0.5));
   float fade;
-  if (storey < 0.5) {
-    win = fBand(y, ${SF_PLINTH}, ${STOREY_GL} - ${SF_HEAD}, px) * (1.0 - fLine(a, ${SF_MULLION}, ${JOINT}, px));
+  win = 0.0;
+  if (storey < 0.5 && !plain) {
+    vec2 bay = fBays(W, ${SF_MULLION}, ${SF_PIER}, ${SF_MULLION});
+    float x = a - bay.y;
+    win = fBand(x, 0.0, bay.x * ${SF_MULLION}, px)
+      * fBand(y, ${SF_PLINTH}, ${STOREY_GL} - ${SF_HEAD}, px)
+      * (1.0 - fLine(x, ${SF_MULLION}, ${JOINT}, px));
     float plinth = 1.0 - smoothstep(${SF_PLINTH} - 0.5 * px, ${SF_PLINTH} + 0.5 * px, y);
     shade = mix(1.0 - 0.2 * plinth, ${WIN_SHADE}, win);
     proud = -${RECESS} * win;
     fade = ${SF_MULLION};
   } else if (k == 3.0) {
+    vec2 bay = fBays(W, ${PANE_W}, 0.0, ${PANE_W});
+    float x = a - bay.y;
     float row = floor(y / ${PANE_H});
-    float frame = 1.0 - smoothstep(0.5 - 0.5 * px, 0.5 + 0.5 * px, min(fNear(a, ${PANE_W}), fNear(y, ${PANE_H})));
+    float frame = max(
+      1.0 - smoothstep(0.5 - 0.5 * px, 0.5 + 0.5 * px, min(fNear(x, ${PANE_W}), fNear(y, ${PANE_H}))),
+      1.0 - fBand(x, 0.0, bay.x * ${PANE_W}, px));
     if (row < 0.5) {
-      win = 0.0;
       shade = ${SPANDREL};
     } else {
       win = 1.0 - frame;
-      shade = ${GLASS_LIFT_GL} * (0.78 + 0.44 * lmHash(vec2(floor(a / ${PANE_W}), floor(e / ${PANE_H})))) * (1.0 - 0.4 * frame);
+      shade = ${GLASS_LIFT_GL} * (0.78 + 0.44 * lmHash(vec2(floor(x / ${PANE_W}), floor(e / ${PANE_H})))) * (1.0 - 0.4 * frame);
     }
     proud = ${SEAM} * frame;
     fade = ${PANE_W};
   } else if (k == 1.0) {
-    float x = a - ${BAY} * floor(a / ${BAY});
+    vec2 bay = plain ? vec2(0.0) : fBays(W, ${BAY}, 0.0, ${BAY});
+    float x = a - bay.y;
+    float at = x - ${BAY} * floor(x / ${BAY});
     float x0 = 0.5 * (${BAY} - ${BRICK_W});
     float top = ${BRICK_SILL} + ${BRICK_H};
-    win = fBand(x, x0, x0 + ${BRICK_W}, px) * fBand(y, ${BRICK_SILL}, top, px);
-    float lintel = fBand(x, x0 - 2.0, x0 + ${BRICK_W} + 2.0, px) * fBand(y, top, top + ${LINTEL}, px);
-    float sill = fBand(x, x0 - 1.0, x0 + ${BRICK_W} + 1.0, px) * fBand(y, ${BRICK_SILL} - ${SILL_BAND}, ${BRICK_SILL}, px);
+    float open = fBand(x, 0.0, bay.x * ${BAY}, px);
+    win = open * fBand(at, x0, x0 + ${BRICK_W}, px) * fBand(y, ${BRICK_SILL}, top, px);
+    float lintel = open * fBand(at, x0 - 2.0, x0 + ${BRICK_W} + 2.0, px) * fBand(y, top, top + ${LINTEL}, px);
+    float sill = open * fBand(at, x0 - 1.0, x0 + ${BRICK_W} + 1.0, px) * fBand(y, ${BRICK_SILL} - ${SILL_BAND}, ${BRICK_SILL}, px);
     float course = 1.0 - smoothstep(${FLOOR_COURSE} - 0.5 * px, ${FLOOR_COURSE} + 0.5 * px, y);
     vec2 b = vec2(a / ${COURSE_W}, e / ${COURSE_H});
     b.x += 0.5 * mod(floor(b.y), 2.0);
     float brick = mix(1.0, 0.86 + 0.28 * lmHash(floor(b)), clamp(1.0 - 1.6 * px / ${COURSE_H}, 0.0, 1.0));
     float wall = brick * (1.0 + 0.18 * lintel + 0.12 * sill - 0.15 * course);
-    shade = mix(${LIFT_BRICK} * wall, ${WIN_SHADE}, win);
+    shade = mix((bay.x > 0.5 ? ${LIFT_BRICK} : 1.0) * wall, ${WIN_SHADE}, win);
     proud = -${RECESS} * win + 0.5 * ${SEAM} * max(lintel, sill);
     fade = ${BRICK_W};
-  } else if (k == 6.0 || openings > 1.5) {
-    float glass = smoothstep(${SPANDREL_H} - 0.5 * px, ${SPANDREL_H} + 0.5 * px, y);
-    win = glass * (1.0 - fLine(a, ${MULLION}, ${JOINT}, px));
+  } else if (ribbon || k == 6.0) {
+    vec2 bay = fBays(W, ${MULLION}, 0.0, ${MULLION});
+    float x = a - bay.y;
+    float glass = plain ? 0.0 : smoothstep(${SPANDREL_H} - 0.5 * px, ${SPANDREL_H} + 0.5 * px, y);
+    float ends = 1.0 - smoothstep(0.5 * ${JOINT} - 0.5 * px, 0.5 * ${JOINT} + 0.5 * px, min(a, W - a));
+    win = glass * (1.0 - max(fLine(x, ${MULLION}, ${JOINT}, px), ends));
     float spandrel = 1.0;
     float groove = 0.0;
     if (k == 6.0) {
-      groove = fLine(a, ${FLUTE}, ${GROOVE_W}, px) * clamp(1.0 - 1.6 * px / ${FLUTE}, 0.0, 1.0);
+      groove = fLine(x, ${FLUTE}, ${GROOVE_W}, px) * clamp(1.0 - 1.6 * px / ${FLUTE}, 0.0, 1.0);
       spandrel = (1.0 - 0.25 * groove) / ${FLUTE_MEAN};
     }
-    shade = mix(${LIFT_RIBBON} * spandrel, ${WIN_SHADE}, win);
+    shade = mix((plain ? 1.0 : ${LIFT_RIBBON}) * spandrel, ${WIN_SHADE}, win);
     proud = -${RECESS} * win - ${GROOVE} * groove * (1.0 - glass);
     fade = ${STOREY_GL} - ${SPANDREL_H};
   } else {
-    float x = a - ${PANEL_W} * floor(a / ${PANEL_W});
+    // A plain wall keeps the panels and loses their windows.
+    vec2 bay = plain ? fBays(W, ${PANEL_W}, 0.0, ${PANEL_W}) : punched;
+    float x = a - bay.y;
+    float at = x - ${PANEL_W} * floor(x / ${PANEL_W});
     float x0 = 0.5 * (${PANEL_W} - ${PUNCH_W});
-    win = fBand(x, x0, x0 + ${PUNCH_W}, px) * fBand(y, ${PUNCH_SILL}, ${PUNCH_SILL} + ${PUNCH_H}, px);
+    float open = fBand(x, 0.0, bay.x * ${PANEL_W}, px);
+    win = plain ? 0.0 : open * fBand(at, x0, x0 + ${PUNCH_W}, px) * fBand(y, ${PUNCH_SILL}, ${PUNCH_SILL} + ${PUNCH_H}, px);
     float head = fBand(y, ${PUNCH_SILL} + ${PUNCH_H} - ${JOINT}, ${PUNCH_SILL} + ${PUNCH_H}, px);
-    float joint = max(fLine(a, ${PANEL_W}, ${JOINT}, px), fLine(e, ${STOREY_GL}, ${JOINT}, px));
-    shade = mix(${LIFT_PUNCHED} * (1.0 - 0.16 * joint), ${WIN_SHADE} * (1.0 - 0.35 * head), win);
+    float joint = max(open * fLine(x, ${PANEL_W}, ${JOINT}, px), floorLine);
+    shade = mix((bay.x > 0.5 && !plain ? ${LIFT_PUNCHED} : 1.0) * (1.0 - 0.16 * joint), ${WIN_SHADE} * (1.0 - 0.35 * head), win);
     proud = -${RECESS} * win - ${SEAM} * joint * (1.0 - win);
     fade = ${PUNCH_W};
   }
@@ -289,7 +330,10 @@ float joint(float edge, float width, float foot) { return 1.0 - smoothstep(0.0, 
 float relief(float kind, vec3 p, vec3 n, float foot) {
 #ifndef OUTPOST
   float fs, fp, fw;
-  if (facade(kind, vOpenings, p, n, foot * ${ELMO_GL}, fs, fp, fw)) return fp;
+  // How far along its face \`p\` is: the point's own, moved straight across the face.
+  vec2 across = normalize(vec2(-n.z, n.x));
+  float a = (vFaceU + dot(across, p.xz - vLocal.xz)) * ${ELMO_GL};
+  if (facade(kind, vOpenings, a, vFaceW * ${ELMO_GL}, p, n, foot * ${ELMO_GL}, fs, fp, fw)) return fp;
 #endif
   bool side = abs(n.y) < 0.75;
   vec2 wall = vec2(abs(n.x) > abs(n.z) ? p.z : p.x, p.y);
@@ -383,7 +427,7 @@ void main() {
 #ifndef OUTPOST
   {
     float foot = max(fwidth(vLocal.x), max(fwidth(vLocal.y), fwidth(vLocal.z)));
-    walled = facade(vKind, vOpenings, vLocal, n, foot * ${ELMO_GL}, fShade, fProud, fWin);
+    walled = facade(vKind, vOpenings, vFaceU * ${ELMO_GL}, vFaceW * ${ELMO_GL}, vLocal, n, foot * ${ELMO_GL}, fShade, fProud, fWin);
   }
 #endif
   if (walled) {

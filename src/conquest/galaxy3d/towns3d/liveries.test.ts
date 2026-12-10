@@ -6,6 +6,9 @@ import { dress, LIVERIES, liveryFor } from "./liveries";
 import { model } from "./openTown";
 import { column, rect } from "./parts";
 
+/** Whether a vertex's openings value has windows: 1 punched or 2 ribbon. */
+const glazing = (o: number) => o > 0.5 && o < 2.5;
+
 const livery = (id: string) => {
   const found = LIVERIES.find((l) => l.id === id);
   if (!found) throw new Error(`no livery ${id}`);
@@ -76,7 +79,7 @@ describe("liveries", () => {
     const normal = g.getAttribute("normal");
     let changed = 0;
     for (let i = 0; i < openings.count; i++) {
-      if (before[i] === 0) expect(openings.getX(i)).toBe(0);
+      if (!glazing(before[i])) expect(openings.getX(i)).toBe(before[i]);
       else if (kind.getX(i) === 8 && normal.getY(i) <= 0.7) {
         expect(openings.getX(i)).toBe(2);
         changed++;
@@ -96,19 +99,23 @@ describe("liveries", () => {
     const pos = g.getAttribute("position");
     const openings = g.getAttribute("openings");
     let plant = 0;
+    let plainPlant = 0;
     for (let i = 0; i < pos.count; i++) {
       const onWall =
         Math.abs(Math.abs(pos.getX(i)) - w / 2) < 1e-6 ||
         Math.abs(Math.abs(pos.getZ(i)) - w / 2) < 1e-6 ||
         Math.abs(pos.getY(i) - h) < 1e-6 ||
         pos.getY(i) < 1e-6;
-      if (openings.getX(i) > 0) expect(onWall).toBe(true);
+      if (glazing(openings.getX(i))) expect(onWall).toBe(true);
       if (pos.getY(i) > h + 1e-6) {
-        expect(openings.getX(i)).toBe(0);
+        expect(glazing(openings.getX(i))).toBe(false);
+        if (openings.getX(i) === 3) plainPlant++;
         plant++;
       }
     }
     expect(plant).toBeGreaterThan(0);
+    // The plant room's walls are drawn a storey at a time, without windows.
+    expect(plainPlant).toBeGreaterThan(0);
     const walls = Array.from({ length: pos.count }, (_, i) =>
       openings.getX(i),
     ).filter((o) => o === 1);
@@ -123,7 +130,8 @@ describe("liveries", () => {
       const g = buildModel(fin, 0.21, 0.21, townPalette(), "town");
       const openings = g.getAttribute("openings");
       let n = 0;
-      for (let i = 0; i < openings.count; i++) if (openings.getX(i) > 0) n++;
+      for (let i = 0; i < openings.count; i++)
+        if (glazing(openings.getX(i))) n++;
       return n;
     };
     expect(windows(0.9 * STOREY)).toBe(0);
@@ -138,7 +146,7 @@ describe("liveries", () => {
     const g = buildModel(one, 0.21, 0.21, townPalette(), "town");
     const openings = g.getAttribute("openings");
     let n = 0;
-    for (let i = 0; i < openings.count; i++) if (openings.getX(i) > 0) n++;
+    for (let i = 0; i < openings.count; i++) if (glazing(openings.getX(i))) n++;
     return n;
   };
 

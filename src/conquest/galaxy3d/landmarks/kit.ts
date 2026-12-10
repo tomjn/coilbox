@@ -24,8 +24,11 @@ export type Rgb = [number, number, number];
  */
 export type Kind = 0 | 1 | 2 | 3 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
 
-/** The windows in a wall: 0 none, 1 punched, 2 a ribbon. */
-export type Openings = 0 | 1 | 2;
+/**
+ * The windows in a wall: 0 none, 1 punched, 2 a ribbon, 3 none but still
+ * drawn a storey at a time, as a town building's fin or bridge is.
+ */
+export type Openings = 0 | 1 | 2 | 3;
 
 /** What a part is, so a test can find it. */
 export type PartTag = "body" | "tower" | "mast" | "crag";
