@@ -121,6 +121,8 @@ const LIFT_BRICK = gl(lift(COVER.brick));
 const RIBBON_SILL = gl(W.ribbon.sill);
 const RIBBON_H = gl(W.ribbon.h);
 const GLASS_PHASE = gl(W.glass.phase);
+const BAR_W = gl(W.bars.width);
+const TRANSOM = gl(W.bars.transom);
 const GLASS_SPANDREL = gl(W.glass.spandrel - 0.5);
 const GLASS_LO = gl(W.glass.spandrel * W.glass.pane[1] - W.glass.phase);
 const GLASS_HI = gl(W.glass.rows * W.glass.pane[1] - W.glass.phase);
@@ -207,6 +209,11 @@ float fBand(float x, float lo, float hi, float px) {
 float fLine(float x, float period, float width, float px) {
   return 1.0 - smoothstep(0.5 * width - 0.5 * px, 0.5 * width + 0.5 * px, fNear(x, period));
 }
+// 1 on a window's mullion or transom, from how far across from the one and up from the other.
+float fBars(float across, float up, float px) {
+  float w = 0.5 * ${BAR_W};
+  return 1.0 - smoothstep(w - 0.5 * px, w + 0.5 * px, min(abs(across), abs(up)));
+}
 vec2 fBays(float width, float module, float margin, float least) {
   float room = width - 2.0 * margin;
   float count = max(0.0, floor(room / module));
@@ -275,7 +282,8 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
     float x0 = 0.5 * (${BAY} - ${BRICK_W});
     float top = ${BRICK_SILL} + ${BRICK_H};
     float open = fBand(x, 0.0, bay.x * ${BAY}, px);
-    win = open * fBand(at, x0, x0 + ${BRICK_W}, px) * fBand(y, ${BRICK_SILL}, top, px);
+    win = open * fBand(at, x0, x0 + ${BRICK_W}, px) * fBand(y, ${BRICK_SILL}, top, px)
+      * (1.0 - fBars(at - x0 - 0.5 * ${BRICK_W}, y - ${BRICK_SILL} - ${BRICK_H} * ${TRANSOM}, px));
     float lintel = open * fBand(at, x0 - 2.0, x0 + ${BRICK_W} + 2.0, px) * fBand(y, top, top + ${LINTEL}, px);
     float sill = open * fBand(at, x0 - 1.0, x0 + ${BRICK_W} + 1.0, px) * fBand(y, ${BRICK_SILL} - ${SILL_BAND}, ${BRICK_SILL}, px);
     float course = 1.0 - smoothstep(${FLOOR_COURSE} - 0.5 * px, ${FLOOR_COURSE} + 0.5 * px, y);
@@ -315,7 +323,8 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
     float at = x - ${PANEL_W} * floor(x / ${PANEL_W});
     float x0 = 0.5 * (${PANEL_W} - ${PUNCH_W});
     float open = fBand(x, 0.0, bay.x * ${PANEL_W}, px);
-    win = plain ? 0.0 : open * fBand(at, x0, x0 + ${PUNCH_W}, px) * fBand(y, ${PUNCH_SILL}, ${PUNCH_SILL} + ${PUNCH_H}, px);
+    win = plain ? 0.0 : open * fBand(at, x0, x0 + ${PUNCH_W}, px) * fBand(y, ${PUNCH_SILL}, ${PUNCH_SILL} + ${PUNCH_H}, px)
+      * (1.0 - fBars(at - x0 - 0.5 * ${PUNCH_W}, y - ${PUNCH_SILL} - ${PUNCH_H} * ${TRANSOM}, px));
     float head = fBand(y, ${PUNCH_SILL} + ${PUNCH_H} - ${JOINT}, ${PUNCH_SILL} + ${PUNCH_H}, px);
     float joint = max(open * fLine(x, ${PANEL_W}, ${JOINT}, px), floorLine);
     shade = mix((bay.x > 0.5 && !plain ? ${LIFT_PUNCHED} : 1.0) * (1.0 - 0.16 * joint), ${WIN_SHADE} * (1.0 - 0.35 * head), win);

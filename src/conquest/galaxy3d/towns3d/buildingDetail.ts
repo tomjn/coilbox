@@ -50,10 +50,14 @@ const PORCH_WIDE = 24 * ELMO;
 const PORCH_PROUD = 8 * ELMO;
 const PORCH_THICK = 3 * ELMO;
 const PORCH_AT = 36 * ELMO;
-/** A pier up a ribbed mass, on every other mullion: its width, how far it stands out, and the shortest face it stands on. */
+/**
+ * A pier up a ribbed mass, on every other mullion: its width, how far it
+ * stands out, and the shortest face it stands on, which takes two. A lone
+ * pier reads as a drainpipe.
+ */
 const PIER_WIDE = 4 * ELMO;
 const PIER_PROUD = 3 * ELMO;
-const PIER_FACE = 64 * ELMO;
+const PIER_FACE = 96 * ELMO;
 /** A roof narrower than this takes no plant. */
 const PLANT_ROOF = 40 * ELMO;
 /** A roof narrower than this takes no parapet: on a housing or a cap it reads as an open box. */

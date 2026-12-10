@@ -63,7 +63,8 @@ describe("storey-scale walls", () => {
         (facadeAt(8, wall(1, a, width), onFace(SOUTH, a, 74), SOUTH, FINE)
           ?.window ?? 0) > 0.5;
       const last = runs[runs.length - 1];
-      if (lit && last && a - last[1] < 0.3) last[1] = a;
+      // A window's glazing bars split it; a gap under 2 elmos is the same window.
+      if (lit && last && a - last[1] < 2) last[1] = a;
       else if (lit) runs.push([a, a]);
     }
     return runs;
@@ -98,6 +99,17 @@ describe("storey-scale walls", () => {
     }
   });
 
+  test("a punched window is split by a mullion and a transom", () => {
+    const at = (a: number, y: number) =>
+      facadeAt(8, wall(1, a, 32), onFace(SOUTH, a, 48 + y), SOUTH, FINE)
+        ?.window ?? 0;
+    // The window runs from 6 to 26 across and 14 to 38 up.
+    expect(at(16, 20)).toBe(0);
+    expect(at(11, 14 + 0.7 * 24)).toBe(0);
+    expect(at(11, 20)).toBeGreaterThan(0.5);
+    expect(at(21, 34)).toBeGreaterThan(0.5);
+  });
+
   test("a storefront keeps a solid pier at each corner", () => {
     const at = (a: number) =>
       facadeAt(8, wall(1, a, 100), onFace(SOUTH, a, 20), SOUTH, FINE)?.window ??
@@ -123,10 +135,11 @@ describe("storey-scale walls", () => {
       facadeAt(kind, wall(openings, a, 96), onFace(SOUTH, a, y), SOUTH, FINE)
         ?.window ?? 0;
     for (const [kind, openings, a] of [
-      [8, 1, 16],
+      // Off the middle of each window, which is its mullion.
+      [8, 1, 11],
       [8, 2, 8],
       [6, 2, 8],
-      [1, 1, 12],
+      [1, 1, 9],
       [3, 1, 4],
     ]) {
       // Mid height of a pane row, clear of glass's frames.
@@ -153,7 +166,8 @@ describe("storey-scale walls", () => {
     let windows = 0;
     for (let s = 1; s < 11; s++)
       for (let k = 0; k < 10; k++) {
-        const a = 16 + 32 * k;
+        // Off the window's middle, which is its mullion.
+        const a = 11 + 32 * k;
         const at = (y: number) =>
           pattern(
             8,
@@ -180,7 +194,8 @@ describe("storey-scale walls", () => {
     const lit = new Set<number>();
     for (let s = 1; s < 40; s++)
       for (let k = 0; k < 10; k++) {
-        const a = 16 + 32 * k;
+        // Off the window's middle, which is its mullion.
+        const a = 11 + 32 * k;
         const v = windowLit(
           8,
           wall(1, a, 320),

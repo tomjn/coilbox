@@ -485,6 +485,15 @@ export function walls(g: THREE.BufferGeometry) {
   };
 }
 
+/** 1 on a window's mullion or transom, from how far a point is across from the one and up from the other, in elmos. */
+const glazingBars = (across: number, up: number, px: number) => {
+  const w = WINDOWS.bars.width / 2;
+  return (
+    1 -
+    smoothstep(w - px / 2, w + px / 2, Math.min(Math.abs(across), Math.abs(up)))
+  );
+};
+
 /**
  * A town wall with windows at a point, measured in elmos along its face and
  * up from the ground, or undefined where a wall has none or is not upright.
@@ -596,7 +605,16 @@ export function facadeAt(
     const x0 = (B.bay - B.w) / 2;
     const top = B.sill + B.h;
     const open = within(x, bay.count, B.bay);
-    win = open * band(at, x0, x0 + B.w, px) * band(y, B.sill, top, px);
+    win =
+      open *
+      band(at, x0, x0 + B.w, px) *
+      band(y, B.sill, top, px) *
+      (1 -
+        glazingBars(
+          at - x0 - B.w / 2,
+          y - B.sill - B.h * WINDOWS.bars.transom,
+          px,
+        ));
     const lintel =
       open *
       band(at, x0 - 2, x0 + B.w + 2, px) *
@@ -663,7 +681,15 @@ export function facadeAt(
     const open = within(x, bay.count, panelW);
     win = plain
       ? 0
-      : open * band(at, x0, x0 + P.w, px) * band(y, P.sill, P.sill + P.h, px);
+      : open *
+        band(at, x0, x0 + P.w, px) *
+        band(y, P.sill, P.sill + P.h, px) *
+        (1 -
+          glazingBars(
+            at - x0 - P.w / 2,
+            y - P.sill - P.h * WINDOWS.bars.transom,
+            px,
+          ));
     // The head's shadow along the top of the window.
     const head = band(y, P.sill + P.h - J, P.sill + P.h, px);
     const joint = Math.max(open * line(x, panelW), floor);

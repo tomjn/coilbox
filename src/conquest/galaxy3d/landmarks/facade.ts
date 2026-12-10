@@ -41,6 +41,11 @@ export const WINDOWS = {
   /** A joint between panels, a mullion or a frame. */
   joint: 2,
   /**
+   * The glazing bars in a punched or brick window: a mullion up its middle
+   * and a transom this far up it, each this wide.
+   */
+  bars: { width: 1, transom: 0.7 },
+  /**
    * Cast panels a storey tall, each with a window, its sill this far up. A
    * face too narrow for a panel takes one window if it has `margin` of wall
    * either side of it.

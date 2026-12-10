@@ -84,6 +84,26 @@ describe("close detail", () => {
     expect(along.size).toBe(4 * 2 * 2);
   });
 
+  it("stands no lone pier on a face too short for two", () => {
+    // A ribbed mass 75 elmos across, as a court's wing is.
+    const g = buildModel(
+      model("test-wing", [1, 1], 6 * STOREY, (t) =>
+        t.ribs(column(rect(75 * ELMO, 75 * ELMO), 0, 4 * STOREY)),
+      ),
+      W,
+      W,
+      townPalette(),
+      "close",
+    );
+    const kind = g.getAttribute("kind");
+    const pos = g.getAttribute("position");
+    for (let i = 0; i < pos.count; i++)
+      if (kind.getX(i) === 13 && pos.getY(i) > STOREY)
+        expect(
+          Math.max(Math.abs(pos.getX(i)), Math.abs(pos.getZ(i))),
+        ).toBeLessThanOrEqual((75 * ELMO) / 2 + EPS);
+  });
+
   it("puts no canopy on a one-storey podium, and no piers on a ribbed mass without windows", () => {
     const podium = buildModel(
       model("test-podium", [1, 1], 4 * STOREY, (t, w, d) =>
