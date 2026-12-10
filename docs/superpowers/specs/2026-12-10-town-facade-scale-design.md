@@ -80,12 +80,12 @@ No balconies, because one geometry serves every livery, glass included. No model
 
 - Unit tests for the `openings` attribute, the `dress()` override and its rule against plant, the storey snap, and the shared sizes.
 - `ONLY=` bakes of `tower`, `fins` and `plaza` during tuning, with their previews looked at against today's.
-- One full package bake and a Persepolis bake once tuned. Any change to `townkit.ts` or `material.ts` rebakes every model anyway.
+- One full package bake once tuned. Any change to `townkit.ts` or `material.ts` rebakes every model anyway.
 - The conquest map in the app, screenshotted at its usual zoom and its closest, to check the average colour holds and the windows do not shimmer.
 - `tris.txt` and `dims.txt` before and after.
 - The full check suite before the PR.
 
-Persepolis gets a new version for the change. Putting the map in the engine is a windowed run, so it waits for the owner.
+Persepolis is not rebuilt here. The owner will regenerate it with the new assets later, so its 256-texel density still sets the smallest sizes above.
 
 ## Order
 
@@ -94,4 +94,4 @@ Persepolis gets a new version for the change. Putting the map in the engine is a
 3. `openings` attribute and livery override.
 4. Finishes rescaled, windows, fade to average, lit windows. Tune on three models.
 5. Close geometry.
-6. Full rebake, new Persepolis version, PR.
+6. Full package rebake, PR.
