@@ -152,6 +152,15 @@ describe("liveries", () => {
     expect(windowed([0.7 * STOREY, 0.2], 3 * STOREY, true)).toBeGreaterThan(0);
   });
 
+  it("leaves a part without windows in its own finish under a glass livery", () => {
+    const fin = model("test-fin", [1, 1], 4 * STOREY, (t, w) =>
+      t.wall(column(rect(0.5 * STOREY, w), 0, 3 * STOREY)),
+    );
+    const g = buildModel(fin, 0.21, 0.21, townPalette(), "town");
+    dress(g, 1, livery("blue-glass"));
+    expect(kinds(g).get(3)).toBeUndefined();
+  });
+
   it("only shades a copy that has no livery", () => {
     const plain = tower();
     const shaded = tower();
