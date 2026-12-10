@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import { TERRAIN_SUN } from "../terrain";
 import {
+  BLIND_SHADE,
   COVER,
   ELMO,
   elmos,
@@ -121,6 +122,9 @@ const RIBBON_SILL = gl(W.ribbon.sill);
 const RIBBON_H = gl(W.ribbon.h);
 const GLASS_PHASE = gl(W.glass.phase);
 const GLASS_SPANDREL = gl(W.glass.spandrel - 0.5);
+const GLASS_LO = gl(W.glass.spandrel * W.glass.pane[1] - W.glass.phase);
+const GLASS_HI = gl(W.glass.rows * W.glass.pane[1] - W.glass.phase);
+const BLIND = gl(BLIND_SHADE);
 const MULLION = gl(W.ribbon.mullion);
 const FLUTE = gl(W.flute.period);
 const GROOVE_W = gl(W.flute.groove);
@@ -228,6 +232,10 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
     || ((k == 5.0 || k == 8.0) && punched.x < 0.5));
   float fade;
   win = 0.0;
+  // The window's column along the face, and its foot and head up its storey.
+  float col = 0.0;
+  float lo = 0.0;
+  float hi = 1.0;
   if (storey < 0.5 && !plain) {
     vec2 bay = fBays(W, ${SF_MULLION}, ${SF_PIER}, ${SF_MULLION});
     float x = a - bay.y;
@@ -238,6 +246,9 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
     shade = mix(1.0 - 0.2 * plinth, ${WIN_SHADE}, win);
     proud = -${RECESS} * win;
     fade = ${SF_MULLION};
+    col = floor(x / ${SF_MULLION});
+    lo = ${SF_PLINTH};
+    hi = ${STOREY_GL} - ${SF_HEAD};
   } else if (k == 3.0) {
     vec2 bay = fBays(W, ${PANE_W}, 0.0, ${PANE_W});
     float x = a - bay.y;
@@ -254,6 +265,9 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
     }
     proud = ${SEAM} * frame;
     fade = ${PANE_W};
+    col = floor(x / ${PANE_W});
+    lo = ${GLASS_LO};
+    hi = ${GLASS_HI};
   } else if (k == 1.0) {
     vec2 bay = plain ? vec2(0.0) : fBays(W, ${BAY}, 0.0, ${BAY});
     float x = a - bay.y;
@@ -272,6 +286,9 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
     shade = mix((bay.x > 0.5 ? ${LIFT_BRICK} : 1.0) * wall, ${WIN_SHADE}, win);
     proud = -${RECESS} * win + 0.5 * ${SEAM} * max(lintel, sill);
     fade = ${BRICK_W};
+    col = floor(x / ${BAY});
+    lo = ${BRICK_SILL};
+    hi = top;
   } else if (ribbon || k == 6.0) {
     vec2 bay = fBays(W, ${MULLION}, 0.0, ${MULLION});
     float x = a - bay.y;
@@ -288,6 +305,9 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
     shade = mix((plain ? 1.0 : ${LIFT_RIBBON}) * spandrel, ${WIN_SHADE}, win);
     proud = -${RECESS} * win - ${GROOVE} * groove * (1.0 - glass);
     fade = ${RIBBON_H};
+    col = floor(x / ${MULLION});
+    lo = ${RIBBON_SILL};
+    hi = ${RIBBON_SILL} + ${RIBBON_H};
   } else {
     // A plain wall keeps the panels and loses their windows.
     vec2 bay = plain ? fBays(W, ${PANEL_W}, 0.0, ${PANEL_W}) : punched;
@@ -301,6 +321,22 @@ bool facade(float kind, float openings, float a, float W, vec3 p, vec3 n, float 
     shade = mix((bay.x > 0.5 && !plain ? ${LIFT_PUNCHED} : 1.0) * (1.0 - 0.16 * joint), ${WIN_SHADE} * (1.0 - 0.35 * head), win);
     proud = -${RECESS} * win - ${SEAM} * joint * (1.0 - win);
     fade = ${PUNCH_W};
+    col = floor(x / ${PANEL_W});
+    lo = ${PUNCH_SILL};
+    hi = ${PUNCH_SILL} + ${PUNCH_H};
+  }
+  if (win > 0.0) {
+    // No two windows quite alike: each its own shade, lighter towards its
+    // head, and a quarter with a blind part drawn.
+    float face = floor(atan(n.z, n.x) / 0.78539816 + 0.5);
+    float t = clamp((y - lo) / (hi - lo), 0.0, 1.0);
+    float own = lmHash3(vec3(col, storey, face + 2.3));
+    shade *= mix(1.0, (0.8 + 0.4 * own) * (0.85 + 0.3 * t), win);
+    float drawn = lmHash3(vec3(col, storey, face + 7.1));
+    float reach = 0.25 + 2.0 * drawn;
+    float d = 0.5 * px / (hi - lo);
+    float blind = drawn < 0.25 ? smoothstep(1.0 - reach - d, 1.0 - reach + d, t) : 0.0;
+    shade = mix(shade, ${BLIND}, win * blind);
   }
   fade = clamp(1.0 - 1.6 * px / fade, 0.0, 1.0);
   shade = mix(1.0, shade, fade);

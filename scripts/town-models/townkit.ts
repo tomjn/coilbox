@@ -2,6 +2,7 @@ import { crc32, deflateSync } from "node:zlib";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
+  BLIND_SHADE,
   bays,
   COVER,
   ELMO,
@@ -439,6 +440,8 @@ export interface FacadeHit {
   col: number;
   /** Which of eight ways the face looks. */
   face: number;
+  /** How bright the window glows when lit, 0 to 1. */
+  glow: number;
 }
 
 /** How far `x` is from the nearest multiple of `period`. */
@@ -533,6 +536,9 @@ export function facadeAt(
   let row = 0;
   let col = 0;
   let fade: number;
+  // The foot and head of a window, in elmos up its storey.
+  let lo = 0;
+  let hi = 1;
   if (storey === 0 && !plain) {
     // Glazing between a solid pier at each corner, mullions on a grid.
     const S = WINDOWS.storefront;
@@ -547,6 +553,8 @@ export function facadeAt(
     shade = mix(1 - 0.2 * plinth, WINDOW_SHADE, win);
     proud = -RECESS_DEPTH * win;
     fade = fadeOver(S.mullion);
+    lo = S.plinth;
+    hi = STOREY_ELMOS - S.head;
   } else if (k === 3) {
     const [pw, ph] = WINDOWS.glass.pane;
     const bay = bays(W, pw);
@@ -577,6 +585,8 @@ export function facadeAt(
     }
     proud = SEAM_DEPTH * frame;
     fade = fadeOver(pw);
+    lo = WINDOWS.glass.spandrel * ph - phase;
+    hi = WINDOWS.glass.rows * ph - phase;
   } else if (k === 1) {
     const B = WINDOWS.brick;
     const bay = plain ? { count: 0, start: 0 } : bays(W, B.bay);
@@ -613,6 +623,8 @@ export function facadeAt(
     );
     proud = -RECESS_DEPTH * win + 0.5 * SEAM_DEPTH * Math.max(lintel, sill);
     fade = fadeOver(B.w);
+    lo = B.sill;
+    hi = top;
   } else if (ribbon || k === 6) {
     // A ribbon of glass over each spandrel, corner to corner, the spandrel fluted on ribs.
     const R = WINDOWS.ribbon;
@@ -638,6 +650,8 @@ export function facadeAt(
     shade = mix((plain ? 1 : lift(COVER.ribbon)) * spandrel, WINDOW_SHADE, win);
     proud = -RECESS_DEPTH * win - GROOVE_DEPTH * groove * (1 - glass);
     fade = fadeOver(R.h);
+    lo = R.sill;
+    hi = R.sill + R.h;
   } else {
     const [panelW] = P.panel;
     // A plain wall keeps the panels and loses their windows.
@@ -660,8 +674,29 @@ export function facadeAt(
     );
     proud = -RECESS_DEPTH * win - SEAM_DEPTH * joint * (1 - win);
     fade = fadeOver(P.w);
+    lo = P.sill;
+    hi = P.sill + P.h;
+  }
+  // No two windows quite alike: each its own shade, lighter towards its
+  // head where it shows more sky, and a quarter with a blind part drawn.
+  let glow = 1;
+  if (win > 0) {
+    const t = clamp01((y - lo) / (hi - lo));
+    const own = hash3(col, storey, face + 2.3);
+    shade *= mix(1, (0.8 + 0.4 * own) * (0.85 + 0.3 * t), win);
+    const drawn = hash3(col, storey, face + 7.1);
+    const reach = 0.25 + 2 * drawn;
+    const d = px / (hi - lo) / 2;
+    const blind =
+      drawn < 0.25 ? smoothstep(1 - reach - d, 1 - reach + d, t) : 0;
+    shade = mix(shade, BLIND_SHADE, win * blind);
+    glow =
+      (0.65 + 0.35 * hash3(col, storey, face + 4.4)) *
+      (0.8 + 0.2 * t) *
+      (1 - 0.5 * blind);
   }
   return {
+    glow,
     shade: mix(1, shade, fade),
     relief: proud * fade,
     window: win * fade,
@@ -860,6 +895,7 @@ export function windowLit(
   const hit = outpost ? undefined : facadeAt(kind, wall, p, n, step);
   if (hit) {
     if (hit.window <= 0) return 0;
+    const lit = hit.window * hit.glow;
     if (hit.storefront)
       return hash3(Math.floor(hit.col / 2), hit.face, 9.7) < 0.5
         ? hit.window
@@ -867,9 +903,9 @@ export function windowLit(
     // Some floors all lit and some all dark, the rest in runs of three windows.
     const whole = hash3(hit.storey, hit.face, 17.3);
     if (whole < 0.15) return 0;
-    if (whole < 0.25) return hit.window;
+    if (whole < 0.25) return lit;
     const run = Math.floor(hit.col / 3);
-    return hash3(hit.storey, run, hit.face + 5.1) < 0.3 ? hit.window : 0;
+    return hash3(hit.storey, run, hit.face + 5.1) < 0.3 ? lit : 0;
   }
   if (!(kind > 2.5 && kind < 3.5)) return 0;
   const c = paneAt(p, n, step, outpost);

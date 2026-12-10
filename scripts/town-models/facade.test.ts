@@ -146,6 +146,54 @@ describe("storey-scale walls", () => {
     expect(at(10)).toBeGreaterThan(0.5);
   });
 
+  test("no two windows quite alike, each lighter towards its head", () => {
+    // Mid-window shade on the panels of a long wall, storey after storey.
+    const shades: number[] = [];
+    let rising = 0;
+    let windows = 0;
+    for (let s = 1; s < 11; s++)
+      for (let k = 0; k < 10; k++) {
+        const a = 16 + 32 * k;
+        const at = (y: number) =>
+          pattern(
+            8,
+            wall(1, a, 320),
+            onFace(SOUTH, a, s * 48 + y),
+            SOUTH,
+            FINE,
+            false,
+          );
+        shades.push(at(26));
+        windows++;
+        if (at(35) > at(17)) rising++;
+      }
+    const mean = shades.reduce((x, y) => x + y, 0) / shades.length;
+    const spread = Math.sqrt(
+      shades.reduce((x, y) => x + (y - mean) ** 2, 0) / shades.length,
+    );
+    expect(spread).toBeGreaterThan(0.02);
+    // Most rise towards the head. A blind drawn over the head can break it.
+    expect(rising / windows).toBeGreaterThan(0.6);
+  });
+
+  test("lit windows are not all one brightness", () => {
+    const lit = new Set<number>();
+    for (let s = 1; s < 40; s++)
+      for (let k = 0; k < 10; k++) {
+        const a = 16 + 32 * k;
+        const v = windowLit(
+          8,
+          wall(1, a, 320),
+          onFace(SOUTH, a, s * 48 + 26),
+          SOUTH,
+          FINE,
+          false,
+        );
+        if (v > 0) lit.add(Math.round(v * 100));
+      }
+    expect(lit.size).toBeGreaterThan(5);
+  });
+
   test("glass shows four pane rows to a storey", () => {
     for (let k = 0; k < 12; k++)
       expect(

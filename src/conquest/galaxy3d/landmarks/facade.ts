@@ -81,6 +81,8 @@ export const STOREY_ELMOS = 48;
 /** What a window does to its wall's colour, and the dark glass of a spandrel. */
 export const WINDOW_SHADE = 0.3;
 export const SPANDREL_SHADE = 0.8;
+/** A blind drawn down inside a window, pale against the glass. */
+export const BLIND_SHADE = 0.7;
 
 /** How much of each kind of wall is window, by area. */
 const mullioned = 1 - WINDOWS.joint / WINDOWS.ribbon.mullion;
