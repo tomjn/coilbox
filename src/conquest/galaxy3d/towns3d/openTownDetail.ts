@@ -4,6 +4,8 @@
  * part too small to show at the closest the camera comes still breaks up an
  * outline or a roof, which is what it is for.
  */
+
+import { ELMO } from "../landmarks/facade";
 import type { BuildingModel } from "./buildings";
 import { model, type Tools } from "./openTown";
 import { beam, chamfered, column, mast, plate, rect, round } from "./parts";
@@ -28,7 +30,24 @@ export const OPEN_TOWN_DETAIL: readonly BuildingModel[] = [
       rooms: true,
     });
     t.ribs(plate(0.3 * w, 0.7 * d, 0, h, 0.35 * w, 0.15 * d), { rooms: true });
-    t.green(plate(0.4 * w, 0.7 * d, 0, 0.14 * h, 0, 0.15 * d));
+    // A lawn laid low in the court, inside a stone kerb.
+    const [lw, ld, kerb] = [0.4 * w, 0.7 * d, 3 * ELMO];
+    t.green(plate(lw - 2 * kerb, ld - 2 * kerb, 0, 4 * ELMO, 0, 0.15 * d));
+    for (const side of [-1, 1]) {
+      t.alt(
+        plate(lw, kerb, 0, 6 * ELMO, 0, 0.15 * d + (side * (ld - kerb)) / 2),
+      );
+      t.alt(
+        plate(
+          kerb,
+          ld - 2 * kerb,
+          0,
+          6 * ELMO,
+          (side * (lw - kerb)) / 2,
+          0.15 * d,
+        ),
+      );
+    }
     t.alt(plate(0.5 * w, 0.16 * d, 0.8 * h, 0.92 * h, -0.1 * w, -0.35 * d));
     t.dark(plate(0.12 * w, 0.12 * d, 0.7 * h, 0.86 * h, -0.35 * w, 0.3 * d));
   }),

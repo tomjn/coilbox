@@ -11,7 +11,7 @@ exports[`close detail > adds nothing at town detail 1`] = `
   "braced": 266,
   "citadel": 142,
   "cluster": 142,
-  "court": 60,
+  "court": 100,
   "crown-tower": 172,
   "drum": 66,
   "fins": 80,

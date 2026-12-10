@@ -20,6 +20,23 @@ describe("building inventory", () => {
     expect(b.max.z).toBeLessThanOrEqual(0.15 + 1e-6);
   });
 
+  it("lays the court's lawn low, inside a stone kerb", () => {
+    const court = BUILDINGS.find((m) => m.id === "court");
+    if (!court) throw new Error("no court");
+    const g = buildModel(court, 0.21, 0.21, townPalette(), "close");
+    const pos = g.getAttribute("position");
+    const kind = g.getAttribute("kind");
+    let lawn = 0;
+    let top = 0;
+    for (let i = 0; i < pos.count; i++)
+      if (kind.getX(i) === 2) {
+        lawn++;
+        top = Math.max(top, pos.getY(i));
+      }
+    expect(lawn).toBeGreaterThan(0);
+    expect(top).toBeLessThanOrEqual(4 / 512 + 1e-6);
+  });
+
   it("has a single-lot model for an open town", () => {
     expect(
       modelsFor("organic").some((m) => m.lots[0] === 1 && m.lots[1] === 1),
