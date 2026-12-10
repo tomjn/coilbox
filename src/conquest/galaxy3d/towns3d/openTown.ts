@@ -75,6 +75,16 @@ const tools = (b: Builder, palette: TownPalette, windows = true): Tools => {
   };
 };
 
+/**
+ * Whether a mass is deep enough to hold a room, a storey across each way on
+ * plan. A thinner one, such as a fin, has no windows.
+ */
+const roomy = (g: THREE.BufferGeometry): boolean => {
+  g.computeBoundingBox();
+  const b = g.boundingBox as THREE.Box3;
+  return Math.min(b.max.x - b.min.x, b.max.z - b.min.z) >= STOREY;
+};
+
 export const model = (
   id: string,
   lots: [number, number],
@@ -105,8 +115,9 @@ export const model = (
       ) as unknown as Tools;
       parts(kept, w, d, storeys);
       snapToStoreys(placed, storeys);
-      for (const p of placed) t[p.finish](p.g);
-      addDetail(tools(b, palette, false), placed, id, storeys, detail);
+      const plain = tools(b, palette, false);
+      for (const p of placed) (roomy(p.g) ? t : plain)[p.finish](p.g);
+      addDetail(plain, placed, id, storeys, detail);
     },
   };
 };

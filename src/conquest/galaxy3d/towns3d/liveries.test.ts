@@ -115,6 +115,21 @@ describe("liveries", () => {
     expect(walls.length).toBeGreaterThan(0);
   });
 
+  it("puts no windows in a mass too thin to hold a room", () => {
+    const windows = (thick: number) => {
+      const fin = model("test-fin", [1, 1], 4 * STOREY, (t, w) =>
+        t.wall(column(rect(thick, w), 0, 4 * STOREY)),
+      );
+      const g = buildModel(fin, 0.21, 0.21, townPalette(), "town");
+      const openings = g.getAttribute("openings");
+      let n = 0;
+      for (let i = 0; i < openings.count; i++) if (openings.getX(i) > 0) n++;
+      return n;
+    };
+    expect(windows(0.9 * STOREY)).toBe(0);
+    expect(windows(1.1 * STOREY)).toBeGreaterThan(0);
+  });
+
   it("only shades a copy that has no livery", () => {
     const plain = tower();
     const shaded = tower();
