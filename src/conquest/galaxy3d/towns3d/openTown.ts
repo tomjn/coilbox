@@ -12,11 +12,13 @@
  * a panel of the planet's rust.
  */
 import type * as THREE from "three";
+import { STOREY } from "../landmarks/facade";
 import { at, type Builder, type Paint } from "../landmarks/kit";
 import type { TownPalette } from "../landmarks/palettes";
 import { addDetail, type Placed } from "./buildingDetail";
 import type { BuildingModel } from "./buildings";
 import { chamfered, column, plate, rect, shouldered } from "./parts";
+import { snapToStoreys } from "./storeys";
 
 const OPEN = ["organic"] as const;
 
@@ -69,29 +71,33 @@ export const model = (
   parts: (t: Tools, w: number, d: number, h: number) => void,
   /** Set for one of a town's one or two tallest towers. */
   landmark?: boolean,
-): BuildingModel => ({
-  id,
-  lots,
-  height,
-  landmark,
-  settlements: OPEN,
-  build(b, w, d, palette, detail = "town") {
-    const t = tools(b, palette);
-    // Each part is kept as it is added, for the detail added after them.
-    const placed: Placed[] = [];
-    const kept = Object.fromEntries(
-      (Object.keys(t) as (keyof Tools)[]).map((finish) => [
-        finish,
-        (g: THREE.BufferGeometry) => {
-          placed.push({ g, finish });
-          t[finish](g);
-        },
-      ]),
-    ) as unknown as Tools;
-    parts(kept, w, d, height);
-    addDetail(t, placed, id, height, detail);
-  },
-});
+): BuildingModel => {
+  // A whole number of storeys, so the roof is where a floor would be.
+  const storeys = Math.max(1, Math.round(height / STOREY)) * STOREY;
+  return {
+    id,
+    lots,
+    height: storeys,
+    landmark,
+    settlements: OPEN,
+    build(b, w, d, palette, detail = "town") {
+      const t = tools(b, palette);
+      // Each part is kept, moved onto the storeys, then added, and the
+      // detail added after them works from the parts as moved.
+      const placed: Placed[] = [];
+      const kept = Object.fromEntries(
+        (Object.keys(t) as (keyof Tools)[]).map((finish) => [
+          finish,
+          (g: THREE.BufferGeometry) => placed.push({ g, finish }),
+        ]),
+      ) as unknown as Tools;
+      parts(kept, w, d, storeys);
+      snapToStoreys(placed, storeys);
+      for (const p of placed) t[p.finish](p.g);
+      addDetail(t, placed, id, storeys, detail);
+    },
+  };
+};
 
 export const OPEN_TOWN: readonly BuildingModel[] = [
   /* ------------------------------ one lot ------------------------------ */
