@@ -20,3 +20,12 @@ bytemuck = { version = "1", features = ["derive"] }
 # wgpu's device and readback calls are futures. This blocks on them without
 # adding an executor crate, as futures-lite is already in the lock file.
 futures-lite = "2"
+# The CPU half of the bake runs on every core. The PNGs are written here too.
+rayon = "1.12"
+png = "0.18"
+# The job file's settings. A number read back must be the double the script
+# wrote, which serde_json only promises with float_roundtrip.
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+# scalbn, which V8's sine and cosine call on a large argument.
+libm = "0.2"
