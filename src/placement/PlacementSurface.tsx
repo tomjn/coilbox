@@ -45,6 +45,7 @@ import {
   type HeightWords,
   MapPreview3D,
 } from "@/mapconv/pages/components/MapPreview3D";
+import type { MapSplats } from "@/mapconv/pages/components/mapDetailTexture";
 import { GridScene } from "./GridScene";
 import { authoringCamera, clampToPlane } from "./scene";
 import {
@@ -69,6 +70,8 @@ export type SurfaceGround =
       skyboxSrc?: string | null;
       /** The map's detail texture, as `MapPreview3D` takes it. */
       detailSrc?: string | null;
+      /** The map's colour splats, as `MapPreview3D` takes them. */
+      splats?: MapSplats | null;
       appearance?: MapAppearance | null;
       minHeight: number;
       maxHeight: number;
@@ -641,6 +644,7 @@ function GroundView({
       textureSrc={ground.textureSrc}
       skyboxSrc={ground.skyboxSrc}
       detailSrc={ground.detailSrc}
+      splats={ground.splats}
       appearance={ground.appearance}
       minHeight={ground.minHeight}
       maxHeight={ground.maxHeight}

@@ -64,6 +64,7 @@ vi.mock("@/downloads/config", () => ({
 vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
 vi.mock("./components/mapDetailTexture", () => ({
   useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
 }));
 vi.mock("./components/MapinfoOptions", () => ({ default: () => null }));
 vi.mock("./components/PlayabilityPanel", () => ({

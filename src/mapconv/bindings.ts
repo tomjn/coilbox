@@ -1,5 +1,6 @@
 import { defineCommand } from "@picoframe/plugin-sdk";
 import type { Channel } from "@tauri-apps/api/core";
+import type { SplatChannels } from "@/content/bindings";
 
 /**
  * Typed bindings to `plugin:coilbox-mapconv|*`. The first `defineCommand`
@@ -157,11 +158,12 @@ export const mcReadSkybox = defineCommand<
  * One of a map folder's own `resources` textures, such as `detailTex`, decoded
  * to a PNG `data:` URL for the 3D preview. Looked for the engine's way, as
  * written and then under `maps/`. `dataUrl` is null when the map names none or
- * the file will not read.
+ * the file will not read. For `splatDistrTex` it also carries the map's
+ * `splats` table.
  */
 export const mcReadMapTexture = defineCommand<
   { path: string; resource: string },
-  { dataUrl?: string | null }
+  { dataUrl?: string | null; splats?: SplatChannels }
 >("coilbox-mapconv", "mc_read_map_texture");
 
 /**

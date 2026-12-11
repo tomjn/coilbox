@@ -28,7 +28,10 @@ import { notify } from "@/notify/notify";
 import { isProfileHidden } from "@/profile/hidden";
 import { useMetalGrid } from "../../mapconv/metalGrid";
 import { MapPreview3D } from "../../mapconv/pages/components/MapPreview3D";
-import { useMapDetailTexture } from "../../mapconv/pages/components/mapDetailTexture";
+import {
+  useMapDetailTexture,
+  useMapSplats,
+} from "../../mapconv/pages/components/mapDetailTexture";
 import { PlayabilityPanel } from "../../mapconv/pages/components/PlayabilityPanel";
 import { heightsOf } from "../../mapconv/playability";
 import { useHeightGrid } from "../../placement/useHeightGrid";
@@ -125,6 +128,11 @@ export default function MapDetailPage() {
     decoded,
   );
   const detailSrc = useMapDetailTexture({
+    enginePath: selected?.enginePath,
+    dataDir: selected?.rootPath,
+    mapName: decoded,
+  });
+  const splats = useMapSplats({
     enginePath: selected?.enginePath,
     dataDir: selected?.rootPath,
     mapName: decoded,
@@ -292,6 +300,7 @@ export default function MapDetailPage() {
         appearance={minimap.appearance}
         skyboxSrc={skybox.dataUrl}
         detailSrc={detailSrc}
+        splats={splats}
         minHeight={heightmap.data?.minHeight ?? 0}
         maxHeight={heightmap.data?.maxHeight ?? 0}
         worldWidth={world.worldWidth || 16}
