@@ -72,6 +72,10 @@ const build = (
     planet,
     seed: 3,
     towns: towns ?? [],
+    // A town's street, turned a quarter, out where the forest grows.
+    townGround: opts.towns
+      ? [{ x: -6, z: -6, w: 3, d: 0.4, turn: Math.PI / 2 }]
+      : [],
     cleared: opts.towns ? [{ x: 6, z: 6, radius: 2 }] : [],
     roads: opts.towns
       ? [
@@ -155,7 +159,7 @@ describe("buildForestLayer", () => {
     expect(rock).toBe(0);
   });
 
-  it("stands back from a town, a landmark's site and a road", () => {
+  it("stands back from a town, its streets, a landmark's site and a road", () => {
     const { meshes, towns, surface } = build({ towns: true });
     const town = towns?.[0];
     if (!town) throw new Error("no town");
@@ -167,6 +171,8 @@ describe("buildForestLayer", () => {
         town.radius * 0.7,
       );
       expect(Math.hypot(x - 6, z - 6)).toBeGreaterThanOrEqual(2);
+      // The street, turned, runs 3 along z and 0.4 along x.
+      expect(Math.abs(x + 6) < 0.2 && Math.abs(z + 6) < 1.5).toBe(false);
       // The road ends at the map's edge, and trees grow on past it.
       if (Math.abs(x) < 10) expect(Math.abs(z - roadZ)).toBeGreaterThan(0.08);
     }

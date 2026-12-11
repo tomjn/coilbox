@@ -40,14 +40,14 @@ const ENTRY_REACH = 1;
 /**
  * A town at every node, sized by its roads and shaped by where they go, and
  * the roads cut where they reach a town, so its state is never drawn over
- * the houses. With a `grid`, a road into a town laid out on it runs on into
- * one of its streets, and stops at the edge of a town in `walled`, which
- * draws no streets. Give the result's roads to the ground layer in place of
- * `roads`.
+ * the houses. With a `grid`, a road into a town laid out on it is cut short
+ * of anywhere its streets could reach, for `joinTownRoads` to join to them,
+ * but stops at the edge of a town in `walled`, which draws no streets. Give
+ * the result's roads to the ground layer in place of `roads`.
  */
 export function townsOnRoads(
   galaxy: GalaxyDoc,
-  surface: Pick<TerrainSurface, "mapToWorldXZ" | "worldToMap">,
+  surface: Pick<TerrainSurface, "mapToWorldXZ">,
   roads: RoadLine[],
   grid?: TownGrid,
   walled: ReadonlySet<number> = new Set(),
@@ -71,12 +71,11 @@ export function townsOnRoads(
     roads.map((r) => r.line),
     planned,
     toWorld,
-    grid && {
-      approaches: planned.map((t) =>
-        walled.has(t.node) ? undefined : gridApproach(t, grid),
-      ),
-      toMap: (x, z) => surface.worldToMap(x, z),
-    },
+    grid
+      ? planned.map((t) =>
+          walled.has(t.node) ? undefined : gridApproach(t, grid),
+        )
+      : [],
   );
   return {
     towns: planned,

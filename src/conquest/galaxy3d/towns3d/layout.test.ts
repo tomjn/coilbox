@@ -12,7 +12,6 @@ import {
   type Placement,
   RIVER_BANK,
   riverEdgeReader,
-  streetGap,
   type TownGrid,
 } from "./layout";
 
@@ -110,32 +109,15 @@ describe("layoutTown", () => {
     }
   });
 
-  it("paves the blocks something stands on and no others", () => {
-    const { placements, blocks } = layoutTown(town(3), OPEN_GRID, models, flat);
-    const [nu, nv] = OPEN_GRID.blockLots;
-    const { count } = blocks;
-    /** The block a point lies in along one axis, as `TownBlocks` counts them. */
-    const block = (t: number, n: number) => {
-      const len = n * OPEN_GRID.lot;
-      for (let i = 0; i < count[n === nu ? 0 : 1]; i++) {
-        const s = blockStart(i, len, OPEN_GRID);
-        if (t >= s && t < s + len) return i;
-        if (t <= -s && t > -s - len) return -1 - i;
-      }
-      throw new Error(`${t} is in no block`);
-    };
-    const stood = new Set(
-      placements.map(
-        (p) =>
-          (block(p.z, nv) + count[1]) * 2 * count[0] +
-          block(p.x, nu) +
-          count[0],
-      ),
+  it("marks every lot something stands on, and no other", () => {
+    const { placements, lots } = layoutTown(town(3), OPEN_GRID, models, flat);
+    const covered = placements.reduce(
+      (sum, p) => sum + models[p.model].lots[0] * models[p.model].lots[1],
+      0,
     );
-    blocks.paved.forEach((paved, k) => {
-      expect(paved).toBe(stood.has(k) ? 1 : 0);
-    });
-    expect(stood.size).toBeGreaterThan(4);
+    const taken = lots.taken.reduce((sum, t) => sum + t, 0);
+    expect(taken).toBe(covered);
+    expect(taken).toBeGreaterThan(20);
   });
 
   it("puts fillers past the town's edge in a block that reaches into it", () => {
@@ -319,34 +301,6 @@ describe("riverEdgeReader", () => {
         Math.min(...buildings.map((b) => Math.hypot(b.x - f.x, b.z - f.z))),
       ).toBeLessThan(4 * OPEN_GRID.lot);
   });
-});
-
-describe("streetGap", () => {
-  for (const [name, grid] of [
-    ["open", OPEN_GRID],
-    ["wide", WIDE_GRID],
-  ] as const)
-    it(`finds the blocks of an ${name} grid where blockStart puts them`, () => {
-      const block = grid.blockLots[0] * grid.lot;
-      // The middle of the grid is an avenue.
-      expect(streetGap(0, block, grid)).toEqual({ width: grid.avenue, off: 0 });
-      for (let i = 0; i < 9; i++) {
-        const start = blockStart(i, block, grid);
-        for (const t of [start + 1e-6, start + block / 2, start + block - 1e-6])
-          for (const side of [1, -1])
-            expect(streetGap(side * t, block, grid).width, `block ${i}`).toBe(
-              0,
-            );
-        // What follows a block is a street, or an avenue after every few.
-        const width = blockStart(i + 1, block, grid) - start - block;
-        const gap = streetGap(start + block + width / 2, block, grid);
-        expect(gap.width).toBeCloseTo(width, 9);
-        expect(gap.off).toBeCloseTo(0, 9);
-        expect(
-          streetGap(start + block + width - 1e-6, block, grid).off,
-        ).toBeCloseTo(width / 2, 5);
-      }
-    });
 });
 
 describe("layoutOutpost", () => {

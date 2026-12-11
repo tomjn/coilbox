@@ -1,20 +1,29 @@
 /**
- * How a road meets an open town's street grid. The road is cut short of the
- * town's paving, bends onto the grid street nearest where it arrived and runs
- * on along it to the town's middle, under the paving. Pure, so it is tested
- * without a scene. The roads are planned before the ground is known, so the
- * paving is judged from the town's shape alone: every block with a lot
- * inside the town. `layoutTown` paves only the blocks something stands on,
- * which is never more, so a road runs on over the grass along its street
- * until the paving takes it over.
+ * How a road meets an open town's street grid. The roads are routed before
+ * the ground is levelled, so each is first cut short of anywhere the town
+ * could reach, judged from its shape alone: every block with a lot inside
+ * the town and the streets round it. Once the town is laid out, the road
+ * bends onto the street nearest it and runs on to where that street ends.
+ * Pure, so it is tested without a scene.
  */
 import { type Town, type TownApproach, townEdge } from "../towns";
 import { blockStart, type TownGrid } from "./layout";
+import {
+  ACROSS_U,
+  ACROSS_V,
+  MODE_U,
+  MODE_V,
+  slotSpan,
+  stripMiddle,
+  type TownStreets,
+} from "./streets";
 
 /** How far a road runs straight along its street before the paving. */
 const STUB = 0.15;
 /** How far along the street the road takes to bend onto it. */
 const BEND = 0.6;
+/** How far onto its street's last cell a road runs, so no gap shows. */
+const ONTO = 0.05;
 /** The step a line is walked in when looking for paving. */
 const STEP = 0.05;
 /** Directions the paving's reach is judged in, round the town. */
@@ -23,9 +32,9 @@ const BEARINGS = 180;
 const WINDOW = 0.5;
 
 /**
- * Where `t` lies along one axis of the grid, as `TownBlocks` counts them: the
- * block on its inner side and on its outer side, the same block twice inside
- * one. The street shader's `townCell` does the same sum.
+ * Where `t` lies along one axis of the grid, counting blocks out from 0 one
+ * way and from -1 the other: the block on its inner side and on its outer
+ * side, the same block twice inside one.
  */
 export function gridCell(
   t: number,
@@ -45,7 +54,7 @@ export function gridCell(
   return { inner: -1 - i, outer: inBlock ? -1 - i : -2 - i };
 }
 
-/** The approach of an open town laid out on `grid`. */
+/** Where a road into an open town laid out on `grid` is cut. */
 export function gridApproach(town: Town, grid: TownGrid): TownApproach {
   const cos = Math.cos(town.axis);
   const sin = Math.sin(town.axis);
@@ -118,68 +127,83 @@ export function gridApproach(town: Town, grid: TownGrid): TownApproach {
     return most + STUB + BEND;
   });
 
-  /** The middle of every street across `axis`, out to the paving's reach. */
-  const streetLines = (axis: number): number[] => {
-    const b = blockLen[axis];
-    const out = [0];
-    for (let i = 0; blockStart(i, b, grid) < far; i++) {
-      const width =
-        i % grid.avenueEvery === grid.avenueEvery - 1
-          ? grid.avenue
-          : grid.street;
-      const c = blockStart(i, b, grid) + b + width / 2;
-      out.push(c, -c);
-    }
-    return out;
-  };
-  const lines = [streetLines(1), streetLines(0)];
-
   return {
     reach: Math.max(...stops),
     stop(angle) {
       const k = Math.round((angle / (2 * Math.PI)) * BEARINGS);
       return stops[((k % BEARINGS) + BEARINGS) % BEARINGS];
     },
-    entry([x, z]) {
-      const dx = x - town.x;
-      const dz = z - town.z;
-      const u = dx * cos + dz * sin;
-      const v = -dx * sin + dz * cos;
-      // The road runs on along the axis it arrives closest to: `s` along
-      // the street, `w` across it.
-      const alongU = Math.abs(u) >= Math.abs(v);
-      const [s, w] = alongU ? [u, v] : [v, u];
-      const side = s < 0 ? -1 : 1;
-      const frame = (ss: number, ww: number): [number, number] => {
-        const [pu, pv] = alongU ? [ss, ww] : [ww, ss];
-        return [town.x + pu * cos - pv * sin, town.z + pu * sin + pv * cos];
-      };
-      // The street nearest the road, and how far out its paving goes.
-      let best: { at: number; end: number } | null = null;
-      for (const at of lines[alongU ? 0 : 1]) {
-        if (best && Math.abs(at - w) >= Math.abs(best.at - w)) continue;
-        let end = -1;
-        for (let r = 0; r < far; r += STEP) {
-          const [pu, pv] = alongU ? [side * r, at] : [at, side * r];
-          if (pavedAt(pu, pv)) end = r;
-        }
-        if (end >= 0) best = { at, end };
-      }
-      if (!best) return [];
-      const join = best.end + STUB;
-      const out: [number, number][] = [];
-      // A smooth sideways shift onto the street, over the stretch before it.
-      const from = Math.abs(s);
-      const steps = Math.max(1, Math.ceil((from - join) / (BEND / 6)));
-      for (let k = 1; k < steps && from > join; k++) {
-        const f = k / steps;
-        const ease = f * f * (3 - 2 * f);
-        out.push(
-          frame(side * (from + (join - from) * f), w + (best.at - w) * ease),
-        );
-      }
-      out.push(frame(side * join, best.at), frame(0, best.at));
-      return out;
-    },
   };
+}
+
+/**
+ * The way on from `at`, where a road into `town` was cut, onto the street of
+ * `streets` nearest it that reaches out towards it, in world x and z. It
+ * bends onto the street's line and ends a little way onto the street's last
+ * cell. Leaves `at` out, and is empty for a town with no streets.
+ */
+export function joinStreets(
+  town: Town,
+  grid: TownGrid,
+  streets: TownStreets,
+  at: [number, number],
+): [number, number][] {
+  const cos = Math.cos(town.axis);
+  const sin = Math.sin(town.axis);
+  const dx = at[0] - town.x;
+  const dz = at[1] - town.z;
+  const u = dx * cos + dz * sin;
+  const v = -dx * sin + dz * cos;
+  const { count, slots, cells } = streets;
+  const per = [grid.blockLots[0] + 1, grid.blockLots[1] + 1];
+  /** The best street running along `along`, the axis the road arrives on. */
+  const best = (along: 0 | 1) => {
+    const across: 0 | 1 = along === 0 ? 1 : 0;
+    const [s, w] = along === 0 ? [u, v] : [v, u];
+    const side = s < 0 ? -1 : 1;
+    // A street along `along` sits in a gap slot across it.
+    const bit = along === 0 ? ACROSS_V : ACROSS_U;
+    const shift = along === 0 ? MODE_V : MODE_U;
+    let pick: { middle: number; end: number; off: number } | null = null;
+    for (let g = 0; g < slots[across]; g += per[across]) {
+      let end = Number.NEGATIVE_INFINITY;
+      let mode = 0;
+      for (let k = 0; k < slots[along]; k++) {
+        const cell =
+          along === 0 ? cells[g * slots[0] + k] : cells[k * slots[0] + g];
+        if (!(cell & bit)) continue;
+        const span = slotSpan(k, along, grid, count);
+        const out = side > 0 ? span.low + span.width : -span.low;
+        if (out > end) {
+          end = out;
+          mode = (cell >> shift) & 3;
+        }
+      }
+      if (end <= 0) continue;
+      const middle = stripMiddle(g, across, mode, grid, count);
+      const off = Math.abs(middle - w);
+      if (!pick || off < pick.off) pick = { middle, end, off };
+    }
+    return pick && { ...pick, s, w, side, along };
+  };
+  const nearU = Math.abs(u) >= Math.abs(v);
+  const pick = best(nearU ? 0 : 1) ?? best(nearU ? 1 : 0);
+  if (!pick) return [];
+  const { middle, end, s, w, side, along } = pick;
+  const frame = (ss: number, ww: number): [number, number] => {
+    const [pu, pv] = along === 0 ? [ss, ww] : [ww, ss];
+    return [town.x + pu * cos - pv * sin, town.z + pu * sin + pv * cos];
+  };
+  const join = end + STUB;
+  const from = Math.max(Math.abs(s), join);
+  const out: [number, number][] = [];
+  // A smooth sideways shift onto the street, over the stretch before it.
+  const steps = Math.max(1, Math.ceil((from - join) / (BEND / 6)));
+  for (let k = 1; k < steps; k++) {
+    const f = k / steps;
+    const ease = f * f * (3 - 2 * f);
+    out.push(frame(side * (from + (join - from) * f), w + (middle - w) * ease));
+  }
+  out.push(frame(side * join, middle), frame(side * (end - ONTO), middle));
+  return out;
 }

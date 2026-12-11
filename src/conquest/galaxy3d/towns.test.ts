@@ -200,38 +200,17 @@ describe("clipRoads", () => {
     expect(pieces[1]).toHaveLength(2);
   });
 
-  it("runs a road on along a town's approach, out of town and back", () => {
-    const into: [number, number][] = [
-      [-1, 0],
-      [-2, 0],
-    ];
+  it("cuts a road where a town's approach says", () => {
     const approaches = clipTowns.map((_, k) =>
-      k === 2
-        ? {
-            reach: 20,
-            stop: () => 5,
-            entry: (): [number, number][] =>
-              into.map(([x, z]) => [15 + x, 20 + z]),
-          }
-        : undefined,
+      k === 2 ? { reach: 20, stop: () => 5 } : undefined,
     );
-    const joined = clipRoads(lines, clipTowns, same, {
-      approaches,
-      toMap: same,
-    });
-    const [a, b] = joined[1];
-    // Into the town, then out of it the same way round.
-    expect(a.slice(-2)).toEqual([
-      [14, 20],
-      [13, 20],
-    ]);
-    expect(b.slice(0, 2)).toEqual([
-      [13, 20],
-      [14, 20],
-    ]);
-    expect(Math.hypot(b[2][0] - 15, b[2][1] - 20)).toBeCloseTo(5, 3);
+    const cut = clipRoads(lines, clipTowns, same, approaches);
+    const [a, b] = cut[1];
+    const [ax, az] = a[a.length - 1];
+    expect(Math.hypot(ax - 15, az - 20)).toBeCloseTo(5, 3);
+    expect(Math.hypot(b[0][0] - 15, b[0][1] - 20)).toBeCloseTo(5, 3);
     // A town with no approach is cut as before.
-    expect(joined[0]).toEqual(pieces[0]);
+    expect(cut[0]).toEqual(pieces[0]);
   });
 
   it("keeps a town's edge within a quarter of its ellipse either way", () => {

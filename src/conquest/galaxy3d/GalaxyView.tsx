@@ -77,12 +77,12 @@ import {
 import { buildTerrainMesh, type TerrainSheet } from "./terrainMesh";
 import { paintsTowns } from "./townGate";
 import { CAPITAL_RADIUS } from "./towns";
-import { riverEdgeReader } from "./towns3d/layout";
+import { OPEN_GRID, riverEdgeReader } from "./towns3d/layout";
 import {
   buildTownModelLayer,
-  openTownGrid,
   type TownModelLayer,
 } from "./towns3d/townModelLayer";
+import { openTownGrid, townClearings } from "./towns3d/townPlan";
 import { createVisibility } from "./visibility";
 
 /**
@@ -724,7 +724,7 @@ export function GalaxyView({
       // out, so there no road goes round them and none is bridged.
       routeRivers: !performanceMode,
       skip: landmarkNodes(galaxy.nodes, dressing, terrainBiomes?.planet),
-      grid: openTownGrid(terrainBiomes?.planet),
+      planet: terrainBiomes?.planet,
     });
     const surface = map.layout.surface;
     const landmarkSites =
@@ -771,6 +771,11 @@ export function GalaxyView({
       planet: terrainBiomes.planet,
       seed: hashString(galaxy.id),
       towns: map.towns ?? [],
+      townGround: townClearings(
+        map.towns ?? [],
+        map.plans,
+        openTownGrid(terrainBiomes.planet) ?? OPEN_GRID,
+      ),
       // A landmark stands in place of a town, on a site as wide as one.
       cleared: [...(landmarkSites?.keys() ?? [])].map((i) => {
         const [px, py] = galaxy.nodes[i].pos;
@@ -967,6 +972,7 @@ export function GalaxyView({
           disposables,
           surface,
           map.towns,
+          map.plans,
           landmarks.nodes,
           terrainBiomes?.planet,
           riverEdge,

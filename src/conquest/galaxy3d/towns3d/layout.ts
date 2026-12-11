@@ -66,16 +66,17 @@ export interface Placement {
 }
 
 /**
- * Which blocks of an open town are paved, with the streets round them. Block
- * `k` along an axis is counted from 0 out from the centre one way and from -1
- * the other. `paved` holds 1 for a paved block and 0 for any other, row by
- * row, one row for each block across the axis, block `ku, kv` at
- * `(kv + count[1]) * 2 * count[0] + ku + count[0]`.
+ * Which lots of an open town something stands on. Block `k` along an axis is
+ * counted from 0 out from the centre one way and from -1 the other, and its
+ * lots run from its low end, so lot `a` of block `k` is column
+ * `(k + count[0]) * lots + a`, with `lots` the lots in a block that way.
+ * `taken` holds 1 for a lot something stands on, row by row, one row for
+ * each lot across the axis.
  */
-export interface TownBlocks {
+export interface TownLots {
   /** Blocks each side of the centre, along the town's axis and across it. */
   count: [number, number];
-  paved: Uint8Array;
+  taken: Uint8Array;
 }
 
 export interface TownGround {
@@ -178,29 +179,6 @@ export function blockStart(i: number, block: number, grid: TownGrid): number {
   );
 }
 
-/**
- * What lies at `t` along one axis of the grid, for blocks `block` long: the
- * width of the street there and how far `t` is from its middle, or a width
- * of 0 inside a block. The street ground's shader works the same sum out for
- * every pixel, so the two must agree.
- */
-export function streetGap(
-  t: number,
-  block: number,
-  grid: TownGrid,
-): { width: number; off: number } {
-  const a = Math.abs(t) - grid.avenue / 2;
-  if (a < 0) return { width: grid.avenue, off: Math.abs(t) };
-  const pitch = block + grid.street;
-  const period = grid.avenueEvery * pitch + grid.avenue - grid.street;
-  const r = a % period;
-  const j = Math.min(Math.floor(r / pitch), grid.avenueEvery - 1);
-  const q = r - j * pitch;
-  if (q < block) return { width: 0, off: 0 };
-  const width = j === grid.avenueEvery - 1 ? grid.avenue : grid.street;
-  return { width, off: Math.abs(q - block - width / 2) };
-}
-
 /** Every block's start along one axis, both sides of the centre, out to `reach`. */
 function blockStarts(block: number, reach: number, grid: TownGrid): number[] {
   const out: number[] = [];
@@ -228,9 +206,9 @@ function buildableAt(ground: TownGround, x: number, z: number): boolean {
  * build on gets its lowest single lot model at its centre, if the ground
  * there allows it.
  *
- * Every block something stands on is paved, so the town ends at a street.
- * A lot of such a block past the town's edge may take a filler, as a spare
- * lot does, so the edge blocks are not left half empty.
+ * A lot of a block that reaches into the town but lies past its edge may
+ * take a filler, as a spare lot does, so the edge blocks are not left half
+ * empty.
  */
 export function layoutTown(
   town: Town,
@@ -240,7 +218,7 @@ export function layoutTown(
     "lots" | "height" | "filler" | "landmark"
   >[],
   ground: TownGround,
-): { placements: Placement[]; blocks: TownBlocks } {
+): { placements: Placement[]; lots: TownLots } {
   const out: Placement[] = [];
   const rand = seeded(Math.floor(town.seed * 1e9));
   const spareRand = seeded(Math.floor(town.seed * 1e9) + 7);
@@ -314,9 +292,10 @@ export function layoutTown(
   const us = blockStarts(nu * grid.lot, reach, grid);
   const vs = blockStarts(nv * grid.lot, reach, grid);
   const count: [number, number] = [us.length / 2, vs.length / 2];
-  const blocks: TownBlocks = {
+  const row = 2 * count[0] * nu;
+  const lots: TownLots = {
     count,
-    paved: new Uint8Array(4 * count[0] * count[1]),
+    taken: new Uint8Array(row * 2 * count[1] * nv),
   };
   /** Block `i` of `blockStarts`, counted out from 0 one way and from -1 the other. */
   const signed = (i: number) => (i % 2 === 0 ? i / 2 : -(i + 1) / 2);
@@ -471,10 +450,11 @@ export function layoutTown(
             for (let j = 0; j < fb; j++) taken[(a + i) * nv + b + j] = 1;
           place(fit, bu, bv, a, b, fit === k && turned, 1);
         }
-      if (taken.some((t) => t === 1))
-        blocks.paved[
-          (signed(iv) + count[1]) * 2 * count[0] + signed(iu) + count[0]
-        ] = 1;
+      const col = (signed(iu) + count[0]) * nu;
+      const line = (signed(iv) + count[1]) * nv;
+      for (let a = 0; a < nu; a++)
+        for (let b = 0; b < nv; b++)
+          lots.taken[(line + b) * row + col + a] = taken[a * nv + b];
     }
 
   if (out.length === 0 && buildableAt(ground, town.x, town.z)) {
@@ -492,7 +472,7 @@ export function layoutTown(
         stretch: 1,
       });
   }
-  return { placements: out, blocks };
+  return { placements: out, lots };
 }
 
 /** How far past its radius a town.s lots are judged, as `layoutTown` reaches. */

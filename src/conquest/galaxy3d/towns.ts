@@ -51,18 +51,14 @@ export function townEdge(town: Town, angle: number): number {
 export const ROAD_CLIP = 0.92;
 
 /**
- * How roads reach a town whose streets they run on into, in world x and z.
+ * Where roads are cut short of a town whose streets they are later joined
+ * to, in world units.
  */
 export interface TownApproach {
-  /** The furthest {@link stop} reaches, in world units from the anchor. */
+  /** The furthest {@link stop} reaches, from the anchor. */
   reach: number;
   /** How far from the anchor a road arriving from world direction `angle` is cut. */
   stop(angle: number): number;
-  /**
-   * The road's way on from `at`, where it was cut, into the town's streets.
-   * Leaves `at` out.
-   */
-  entry(at: [number, number]): [number, number][];
 }
 
 /** The longest step along a road the clip checks, in world units. */
@@ -72,22 +68,18 @@ const CLIP_STEP = 0.25;
 type MapPoint = [number, number];
 
 /**
- * Cut every line where it enters a town. A town with an approach in
- * `streets` has the road run on into its streets, and any other has it stop
- * at its edge. `lines` are in map units, `toWorld` turns a map point into
- * world x and z, which is where the towns are, and `streets.toMap` turns one
- * back. Returns each line's pieces outside every town, which may be none.
+ * Cut every line where it enters a town: where its approach in `approaches`
+ * says, or else at its edge. `lines` are in map units and `toWorld` turns a
+ * map point into world x and z, which is where the towns are. Returns each
+ * line's pieces outside every town, which may be none.
  */
 export function clipRoads(
   lines: MapPoint[][],
   towns: Town[],
   toWorld: (x: number, y: number) => [number, number],
-  streets?: {
-    approaches: readonly (TownApproach | undefined)[];
-    toMap: (x: number, z: number) => [number, number];
-  },
+  approaches: readonly (TownApproach | undefined)[] = [],
 ): MapPoint[][][] {
-  const approach = (k: number) => streets?.approaches[k];
+  const approach = (k: number) => approaches[k];
   const reach = towns.map((t, k) => approach(k)?.reach ?? t.radius * 1.3);
   /** The town a map point lies inside, or -1. */
   const inside = (p: MapPoint): number => {
@@ -119,12 +111,6 @@ export function clipRoads(
     }
     return lerp(out, inn, lo);
   };
-  /** The road's way on into town `k` from `p`, where it was cut, in map units. */
-  const entry = (k: number, p: MapPoint): MapPoint[] => {
-    const a = approach(k);
-    if (!a || !streets) return [];
-    return a.entry(toWorld(p[0], p[1])).map(([x, z]) => streets.toMap(x, z));
-  };
   return lines.map((sparse) => {
     // A long straight stretch could step over a town, so it is cut into
     // steps no longer than CLIP_STEP first.
@@ -151,12 +137,12 @@ export function clipRoads(
         run.push(b);
       } else if (was < 0) {
         const c = edge(a, b);
-        run.push(c, ...entry(now, c));
+        run.push(c);
         if (run.length > 1) out.push(run);
         run = [];
       } else if (now < 0) {
         const c = edge(b, a);
-        run = [...entry(was, c).reverse(), c, b];
+        run = [c, b];
       }
       was = now;
     }

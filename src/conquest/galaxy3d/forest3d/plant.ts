@@ -17,6 +17,7 @@ import {
 import type { BiomePixels } from "../terrainMesh";
 import { type Town, townEdge } from "../towns";
 import { riverEdgeReader } from "../towns3d/layout";
+import type { GroundRect } from "../towns3d/townPlan";
 import {
   type Forest,
   type ForestGround,
@@ -46,6 +47,8 @@ export interface ForestPlantInput {
   /** The same seed plants the same forest. */
   seed: number;
   towns: Town[];
+  /** Each town's streets and built lots, which nothing grows on. */
+  townGround: GroundRect[];
   /** Circles nothing grows in, such as a landmark's site. */
   cleared: { x: number; z: number; radius: number }[];
   roads: RoadLine[];
@@ -69,6 +72,8 @@ const COVER_MAX = 4096;
 const TOWN_CLEAR = 1.1;
 /** How far each side of a road's line nothing grows, in world units. */
 const ROAD_CLEAR = 0.12;
+/** How far past a town's streets and built lots nothing grows, in world units. */
+const TOWN_GROUND_CLEAR = 0.04;
 const ROAD_CELL = 0.08;
 /** How much of the haze past the map's edge is planted. Further out a tree is lost in it. */
 const HAZE_PLANTED = 0.75;
@@ -152,6 +157,24 @@ export function plantMapForest(
           }
       }
     }
+  }
+
+  // A town's streets and built lots, as the same cells.
+  for (const r of input.townGround) {
+    const cos = Math.cos(r.turn);
+    const sin = Math.sin(r.turn);
+    const hw = r.w / 2 + TOWN_GROUND_CLEAR;
+    const hd = r.d / 2 + TOWN_GROUND_CLEAR;
+    const step = ROAD_CELL / 2;
+    for (let a = -hw; a <= hw + 1e-9; a += step)
+      for (let b = -hd; b <= hd + 1e-9; b += step) {
+        const x = r.x + Math.min(a, hw) * cos - Math.min(b, hd) * sin;
+        const z = r.z + Math.min(a, hw) * sin + Math.min(b, hd) * cos;
+        const i = Math.floor((x - picture.minX) / ROAD_CELL);
+        const j = Math.floor((z - picture.minZ) / ROAD_CELL);
+        if (i >= 0 && i < roadCols && j >= 0 && j < roadRows)
+          onRoad[j * roadCols + i] = 1;
+      }
   }
 
   const { towns, cleared } = input;

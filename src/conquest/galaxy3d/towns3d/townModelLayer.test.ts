@@ -6,6 +6,7 @@ import { OPEN_GRID, RIVER_BANK } from "./layout";
 import { buildOutpost } from "./outposts";
 import { PAVING_BANK } from "./streetGround";
 import { buildTownModelLayer, groundUnder, shadowSide } from "./townModelLayer";
+import { planOpenTowns, townGround } from "./townPlan";
 
 // Counted, to show each structure is built once in each colourway.
 vi.mock("./outposts", async (original) => {
@@ -31,7 +32,7 @@ const build = (
   opts: {
     level?: number;
     omit?: ReadonlySet<number>;
-    planet?: Parameters<typeof buildTownModelLayer>[5];
+    planet?: Parameters<typeof buildTownModelLayer>[6];
     riverEdge?: (x: number, z: number) => number;
   } = {},
 ) => {
@@ -45,6 +46,13 @@ const build = (
     return { x, z, capital: k === 0, roads: [0, Math.PI] };
   });
   const towns = planTowns(sites, 7);
+  const omit = opts.omit ?? new Set<number>();
+  const plans = planOpenTowns(
+    towns,
+    omit,
+    opts.planet,
+    townGround(surface, opts.riverEdge),
+  );
   const scene = new THREE.Scene();
   const disposables: { dispose(): void }[] = [];
   const layer = buildTownModelLayer(
@@ -52,7 +60,8 @@ const build = (
     disposables,
     surface,
     towns,
-    opts.omit ?? new Set(),
+    plans,
+    omit,
     opts.planet,
     opts.riverEdge,
   );
@@ -133,7 +142,7 @@ describe("buildTownModelLayer", () => {
     }
   });
 
-  it("ends a town's street sheet where its paved blocks end", () => {
+  it("draws only the streets a town keeps", () => {
     const { scene } = build();
     for (const sheet of sheets(scene)) {
       const m = sheet.material as THREE.MeshBasicMaterial;
@@ -144,10 +153,10 @@ describe("buildTownModelLayer", () => {
       };
       m.onBeforeCompile(shader as never, null as never);
       expect(shader.fragmentShader).toContain("discard");
-      const paved = (shader.uniforms.uTownPaved.value as THREE.DataTexture)
+      const cells = (shader.uniforms.uTownStreets.value as THREE.DataTexture)
         .image.data as Uint8Array;
-      expect(paved.some((p) => p === 1)).toBe(true);
-      expect(paved.some((p) => p === 0)).toBe(true);
+      expect(cells.some((c) => c !== 0)).toBe(true);
+      expect(cells.some((c) => c === 0)).toBe(true);
     }
   });
 
