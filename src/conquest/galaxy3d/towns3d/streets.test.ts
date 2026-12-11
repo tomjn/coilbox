@@ -96,6 +96,27 @@ describe("planStreets", () => {
     expect((at(far, avenue, lotV) >> MODE_U) & 3).toBe(HIGH_SIDE);
   });
 
+  it("decides an avenue's side block by block along it", () => {
+    // Built on the near side beside block 0 across, on the far side beside
+    // block 2, and on neither beside block 1 between them.
+    const s = planStreets(
+      lotsWith([
+        [2, nu - 1, 0, 0],
+        [3, 0, 2, 0],
+      ]),
+      OPEN_GRID,
+    );
+    const avenue = (3 + count[0]) * (nu + 1);
+    const lot = (kv: number) => (kv + count[1]) * (nv + 1) + 1;
+    expect((at(s, avenue, lot(0)) >> MODE_U) & 3).toBe(LOW_SIDE);
+    expect((at(s, avenue, lot(2)) >> MODE_U) & 3).toBe(HIGH_SIDE);
+    // The empty stretch follows the nearer built one, and the crossings
+    // between stretches that differ are drawn whole.
+    expect(at(s, avenue, lot(1)) & ACROSS_U).not.toBe(0);
+    expect((at(s, avenue, lot(1) - 1) >> MODE_U) & 3).toBe(LOW_SIDE);
+    expect((at(s, avenue, lot(2) - 1) >> MODE_U) & 3).toBe(FULL);
+  });
+
   it("marks both streets at a crossing they both reach", () => {
     const s = planStreets(lotsWith([[0, 0, 0, 0]]), OPEN_GRID);
     const middle = [count[0] * (nu + 1), count[1] * (nv + 1)];

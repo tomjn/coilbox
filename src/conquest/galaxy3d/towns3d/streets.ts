@@ -196,15 +196,51 @@ export function planStreets(lots: TownLots, grid: TownGrid): TownStreets {
     const middle = count[along] * per[along];
     if (first > middle) first = Math.floor(first / per[along]) * per[along];
     if (last < middle) last = Math.ceil(last / per[along]) * per[along];
-    let low = false;
-    let high = false;
-    for (let s = first; s <= last; s++) {
-      low ||= beside(s, -1);
-      high ||= beside(s, 1);
-    }
+    // An avenue is kept to one side along each block it passes that has
+    // buildings on that side only, and is drawn whole where it has them on
+    // both, or none.
     const wide = slotSpan(g, axis, grid, count).width > grid.street;
-    const mode = wide && low !== high ? (low ? LOW_SIDE : HIGH_SIDE) : FULL;
-    for (let s = first; s <= last; s++) mark(s, mode);
+    const p = per[along];
+    // How the stretch beside each block, counted in slots from 0, is drawn,
+    // or null beside a block with nothing either side.
+    const modes: (number | null)[] = [];
+    for (let b = 0; b * p < slots[along] - 1; b++) {
+      let low = false;
+      let high = false;
+      for (let s = b * p + 1; s < (b + 1) * p; s++) {
+        low ||= beside(s, -1);
+        high ||= beside(s, 1);
+      }
+      modes.push(
+        !low && !high
+          ? null
+          : wide && low !== high
+            ? low
+              ? LOW_SIDE
+              : HIGH_SIDE
+            : FULL,
+      );
+    }
+    /** A stretch with nothing beside it is drawn as the nearest one that has. */
+    const stretch = (b: number): number => {
+      for (let d = 0; d < modes.length; d++) {
+        const near = modes[b - d] ?? modes[b + d];
+        if (near !== undefined && near !== null) return near;
+      }
+      return FULL;
+    };
+    for (let s = first; s <= last; s++) {
+      if (!isGap(s, along)) {
+        mark(s, stretch(Math.floor(s / p)));
+        continue;
+      }
+      // A crossing follows the stretches either side of it that are drawn,
+      // and is whole where they differ.
+      const sides = [s - 1, s + 1]
+        .filter((n) => n >= first && n <= last)
+        .map((n) => stretch(Math.floor(n / p)));
+      mark(s, sides.every((m) => m === sides[0]) ? (sides[0] ?? FULL) : FULL);
+    }
   };
 
   for (let i = 0; i < slots[0]; i += per[0])
