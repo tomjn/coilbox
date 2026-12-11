@@ -778,7 +778,7 @@ export interface TerrainCameraLimits {
 export const GALAXY_MIN_DISTANCE = 25;
 export const GALAXY_MAX_DISTANCE = 220;
 /** The closest a terrain map's camera comes, nearer than the galaxy view's so a town's streets show. */
-export const TERRAIN_MIN_DISTANCE = 18;
+export const TERRAIN_MIN_DISTANCE = 12;
 /** The galaxy view's lowest tilt, in radians from straight down. */
 const GALAXY_MAX_POLAR = 1.25;
 /** Room left around the sheet at the furthest zoom. */

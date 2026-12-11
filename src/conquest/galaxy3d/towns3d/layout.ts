@@ -102,6 +102,10 @@ const TOWER_FROM = 0.45;
 const GAP_HEIGHT = 0.2;
 /** How much lower than its stretch a building may be drawn, so no two stand level. */
 const STRETCH_DRIFT = 0.12;
+/** The share of the lots facing the town across its edge streets that take something. */
+const FRINGE = 0.6;
+/** How many of the lowest single lot buildings the fringe picks from, as well as the parks. */
+const FRINGE_KINDS = 4;
 /** A lot inside the town that nothing is built on. */
 const SPARE = -1;
 
@@ -208,7 +212,8 @@ function buildableAt(ground: TownGround, x: number, z: number): boolean {
  *
  * A lot of a block that reaches into the town but lies past its edge may
  * take a filler, as a spare lot does, so the edge blocks are not left half
- * empty.
+ * empty. Across the street from the town's edge, some of an empty block's
+ * lots facing it take a small building or a park.
  */
 export function layoutTown(
   town: Town,
@@ -455,6 +460,84 @@ export function layoutTown(
       for (let a = 0; a < nu; a++)
         for (let b = 0; b < nv; b++)
           lots.taken[(line + b) * row + col + a] = taken[a * nv + b];
+    }
+
+  // The fringe: across the street from the town's edge, an empty block's
+  // lots facing it take some small buildings and parks, so the town thins
+  // out into the country rather than ending at a road.
+  const fringeRand = seeded(Math.floor(town.seed * 1e9) + 43);
+  const fringeKinds = [
+    ...models
+      .flatMap((m, k) =>
+        !m.filler && !m.landmark && m.lots[0] === 1 && m.lots[1] === 1
+          ? [k]
+          : [],
+      )
+      .sort((p, q) => models[p].height - models[q].height)
+      .slice(0, FRINGE_KINDS),
+    ...fillers.filter(
+      (k) => models[k].lots[0] === 1 && models[k].lots[1] === 1,
+    ),
+  ];
+  const rows = 2 * count[1] * nv;
+  const before = lots.taken.slice();
+  const builtAt = (c: number, r: number) =>
+    c >= 0 && r >= 0 && c < row && r < rows && before[r * row + c] === 1;
+  const emptyBlocks = new Map<string, boolean>();
+  /** Whether nothing stands in the block lot `c, r` lies in. */
+  const emptyBlock = (c: number, r: number) => {
+    const [bc, br] = [Math.floor(c / nu), Math.floor(r / nv)];
+    const key = `${bc},${br}`;
+    let empty = emptyBlocks.get(key);
+    if (empty === undefined) {
+      empty = true;
+      for (let a = 0; a < nu && empty; a++)
+        for (let b = 0; b < nv && empty; b++)
+          if (builtAt(bc * nu + a, br * nv + b)) empty = false;
+      emptyBlocks.set(key, empty);
+    }
+    return empty;
+  };
+  /** Where block `k`, counted out from 0 one way and from -1 the other, starts. */
+  const lowOf = (k: number, block: number) =>
+    k >= 0
+      ? blockStart(k, block, grid)
+      : -blockStart(-1 - k, block, grid) - block;
+  for (let r = 0; r < rows && fringeKinds.length > 0; r++)
+    for (let c = 0; c < row; c++) {
+      if (builtAt(c, r) || !emptyBlock(c, r)) continue;
+      const faces =
+        builtAt(c - 1, r) ||
+        builtAt(c + 1, r) ||
+        builtAt(c, r - 1) ||
+        builtAt(c, r + 1);
+      if (!faces || fringeRand() > FRINGE) continue;
+      const bu = lowOf(Math.floor(c / nu) - count[0], nu * grid.lot);
+      const bv = lowOf(Math.floor(r / nv) - count[1], nv * grid.lot);
+      const [a, b] = [c % nu, r % nv];
+      const u = bu + (a + 0.5) * grid.lot;
+      const v = bv + (b + 0.5) * grid.lot;
+      if (
+        !buildableAt(
+          ground,
+          town.x + u * cos - v * sin,
+          town.z + u * sin + v * cos,
+        )
+      )
+        continue;
+      const k = fringeKinds[Math.floor(fringeRand() * fringeKinds.length)];
+      place(
+        k,
+        bu,
+        bv,
+        a,
+        b,
+        false,
+        models[k].filler || grid.stretch === 0
+          ? 1
+          : 1 - STRETCH_DRIFT * fringeRand(),
+      );
+      lots.taken[r * row + c] = 1;
     }
 
   if (out.length === 0 && buildableAt(ground, town.x, town.z)) {

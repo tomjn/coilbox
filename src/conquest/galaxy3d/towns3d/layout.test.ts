@@ -88,13 +88,17 @@ const meanHeight = (placed: Placement[]) =>
   placed.reduce((sum, p) => sum + models[p.model].height, 0) / placed.length;
 
 describe("layoutTown", () => {
-  it("keeps every building but a park or court inside the town's edge", () => {
+  it("keeps every building but a park or a small one inside the town's edge", () => {
     const placed = layoutTown(town(3), OPEN_GRID, models, flat).placements;
     expect(placed.length).toBeGreaterThan(0);
+    // The fringe's buildings are the four lowest of one lot.
+    const small = models
+      .filter((m) => !m.filler && !m.landmark && m.lots[0] * m.lots[1] === 1)
+      .map((m) => m.height)
+      .sort((a, b) => a - b)[3];
     for (const p of placed.filter((p) => !models[p.model].filler))
-      expect(Math.hypot(p.x, p.z)).toBeLessThanOrEqual(
-        townEdge(town(3), Math.atan2(p.z, p.x)),
-      );
+      if (Math.hypot(p.x, p.z) > townEdge(town(3), Math.atan2(p.z, p.x)))
+        expect(models[p.model].height).toBeLessThanOrEqual(small);
   });
 
   it("stands no two buildings on the same ground", () => {
@@ -120,14 +124,14 @@ describe("layoutTown", () => {
     expect(taken).toBeGreaterThan(20);
   });
 
-  it("puts fillers past the town's edge in a block that reaches into it", () => {
+  it("puts parks and small buildings past the town's edge", () => {
     const open = models.filter((m) => m.settlements.includes("organic"));
     const placed = layoutTown(town(3), OPEN_GRID, open, flat).placements;
     const past = placed.filter(
       (p) => Math.hypot(p.x, p.z) > townEdge(town(3), Math.atan2(p.z, p.x)),
     );
-    expect(past.length).toBeGreaterThan(0);
-    for (const p of past) expect(open[p.model].filler).toBe(true);
+    expect(past.some((p) => open[p.model].filler)).toBe(true);
+    expect(past.some((p) => !open[p.model].filler)).toBe(true);
   });
 
   it("lays the same town out the same way twice", () => {

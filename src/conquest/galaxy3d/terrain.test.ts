@@ -547,7 +547,7 @@ describe("terrain camera limits", () => {
     const wide = createTerrainSurface({ width: 10, height: 10 }, 400);
     const fit = 400 / (2 * Math.tan((25 * Math.PI) / 180));
     expect(terrainCameraLimits(wide, 50).maxDistance).toBeCloseTo(fit * 1.25);
-    expect(terrainCameraLimits(wide, 50).minDistance).toBe(18);
+    expect(terrainCameraLimits(wide, 50).minDistance).toBe(12);
   });
 
   it("clamps a pan to the sheet", () => {
