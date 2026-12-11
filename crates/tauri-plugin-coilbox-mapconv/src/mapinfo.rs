@@ -332,9 +332,98 @@ pub fn resource_name(root: &Path, src: &str, key: &str) -> Option<String> {
         .filter(|n| !n.is_empty())
 }
 
+/// A map's `splats.texScales` and `splats.texMults`: per channel of the splat
+/// distribution, how many times a world unit its layer repeats and how strongly
+/// it counts. The same shape the unitsync worker reads for an installed map.
+#[derive(Serialize, Debug, Clone, Copy, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SplatChannels {
+    pub tex_scales: [f32; 4],
+    pub tex_mults: [f32; 4],
+}
+
+impl Default for SplatChannels {
+    /// The engine's defaults, `SMF_DETAILTEX_RES` and 1 (`CMapInfo::ReadSplats`).
+    fn default() -> Self {
+        Self {
+            tex_scales: [0.02; 4],
+            tex_mults: [1.0; 4],
+        }
+    }
+}
+
+/// Four numbers the way `LuaTable::GetFloat4` reads them: a table of four or a
+/// string of four. Anything less is `None`, and the engine then takes its
+/// default for the whole field.
+fn float4(value: &serde_json::Value) -> Option<[f32; 4]> {
+    let mut out = [0.0; 4];
+    match value {
+        serde_json::Value::Array(list) => {
+            for (slot, v) in out.iter_mut().zip(list.get(..4)?) {
+                *slot = v.as_f64()? as f32;
+            }
+        }
+        serde_json::Value::String(s) => {
+            let mut words = s.split_whitespace().map(|w| w.parse::<f32>().ok());
+            for slot in &mut out {
+                *slot = words.next()??;
+            }
+        }
+        _ => return None,
+    }
+    Some(out)
+}
+
+/// The `splats` table of `mapinfo.lua` (`src`), with the engine's default for
+/// each field the map leaves out or gives fewer than four numbers for. All
+/// defaults when the file will not evaluate.
+pub fn splat_channels(root: &Path, src: &str) -> SplatChannels {
+    let defaults = SplatChannels::default();
+    let Ok(value) = SpringLua::new(root).and_then(|lua| lua.eval_value(src, "mapinfo.lua")) else {
+        return defaults;
+    };
+    let field = |name: &str| value.get("splats")?.get(name).and_then(float4);
+    SplatChannels {
+        tex_scales: field("texscales").unwrap_or(defaults.tex_scales),
+        tex_mults: field("texmults").unwrap_or(defaults.tex_mults),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_the_splats_table_whatever_its_case() {
+        let src = r#"return { splats = {
+            TexScales = { 0.004, 0.007, 0.003, 0.0018 },
+            texMults = "0.4 0.4 0.65 0.9",
+        } }"#;
+        assert_eq!(
+            splat_channels(&std::env::temp_dir(), src),
+            SplatChannels {
+                tex_scales: [0.004, 0.007, 0.003, 0.0018],
+                tex_mults: [0.4, 0.4, 0.65, 0.9],
+            }
+        );
+    }
+
+    #[test]
+    fn a_missing_or_short_splats_field_takes_the_engine_default_for_all_four() {
+        let root = std::env::temp_dir();
+        let defaults = SplatChannels::default();
+        assert_eq!(splat_channels(&root, "return {}"), defaults);
+        let short =
+            r#"return { splats = { texScales = { 0.01, 0.01 }, texMults = { 2, 2, 2, 2 } } }"#;
+        assert_eq!(
+            splat_channels(&root, short),
+            SplatChannels {
+                tex_scales: defaults.tex_scales,
+                tex_mults: [2.0; 4],
+            }
+        );
+        assert_eq!(splat_channels(&root, "this is not lua {"), defaults);
+    }
 
     #[test]
     fn reads_a_resource_name_whatever_its_case() {

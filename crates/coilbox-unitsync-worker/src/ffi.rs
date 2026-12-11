@@ -71,6 +71,7 @@ type FindFilesVfsFn = unsafe extern "C" fn(c_int, *mut c_char, c_int) -> c_int; 
 type ReadVfsFileFn = unsafe extern "C" fn(c_int, *mut u8, c_int) -> c_int; // ReadFileVFS(file, buf, numBytes)
 
 pub use coilbox_unitsync_worker::model::MapAppearance;
+use coilbox_unitsync_worker::model::{parse_float4, SplatChannels};
 
 /// The raw four-field read-back from a REPL wrapper script (see
 /// [`Unitsync::run_lua_repl`] and [`crate::lua::wrap_chunks`]). Each field is
@@ -1888,6 +1889,83 @@ impl Unitsync {
                     }
                 }
                 pop(); // resources
+            }
+            close();
+        }
+        out
+    }
+
+    /// Parse `mapinfo.lua` (the map's archives must be added) for its `splats`
+    /// table, the tiling and strength of each splat distribution channel.
+    /// Engine defaults for whatever the map leaves out or the build cannot
+    /// read. Keys are queried as written and lowercased, as in
+    /// [`Self::map_resource_name`].
+    pub fn map_splat_channels(&self) -> SplatChannels {
+        let (
+            Some(open),
+            Some(execute),
+            Some(close),
+            Some(root),
+            Some(sub_str),
+            Some(pop),
+            Some(int_fval),
+            Some(str_sval),
+        ) = (
+            self.lp_open_file_fn,
+            self.lp_execute_fn,
+            self.lp_close_fn,
+            self.lp_root_table_fn,
+            self.lp_sub_table_str_fn,
+            self.lp_pop_table_fn,
+            self.lp_int_key_float_val_fn,
+            self.lp_str_key_str_val_fn,
+        )
+        else {
+            return SplatChannels::default();
+        };
+        let (Ok(file), Ok(modes)) = (CString::new("mapinfo.lua"), CString::new("rmMbe")) else {
+            return SplatChannels::default();
+        };
+        let splats = CString::new("splats").unwrap_or_default();
+        let empty = CString::new("").unwrap_or_default();
+
+        const SENT: f32 = f32::MIN;
+        // Four numbers under `name` in the open table, as a table or a string.
+        let read = |name: &str| -> Option<[f32; 4]> {
+            for k in [name.to_string(), name.to_lowercase()] {
+                let Ok(k) = CString::new(k) else {
+                    continue;
+                };
+                unsafe {
+                    if sub_str(k.as_ptr()) != 0 {
+                        let v = [
+                            int_fval(1, SENT),
+                            int_fval(2, SENT),
+                            int_fval(3, SENT),
+                            int_fval(4, SENT),
+                        ];
+                        pop();
+                        return v.iter().all(|&c| c > SENT).then_some(v);
+                    }
+                    if let Some(v) =
+                        cstr(str_sval(k.as_ptr(), empty.as_ptr())).and_then(|s| parse_float4(&s))
+                    {
+                        return Some(v);
+                    }
+                }
+            }
+            None
+        };
+
+        let mut out = SplatChannels::default();
+        unsafe {
+            if open(file.as_ptr(), modes.as_ptr(), modes.as_ptr()) == 0 {
+                return out;
+            }
+            execute();
+            if root() != 0 && sub_str(splats.as_ptr()) != 0 {
+                out = SplatChannels::from_read(read("texScales"), read("texMults"));
+                pop(); // splats
             }
             close();
         }

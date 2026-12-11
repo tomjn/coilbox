@@ -344,18 +344,8 @@ const MAP_TEXTURE_MAX_BYTES: u64 = SKYBOX_MAX_BYTES;
 /// name as written and then under `maps/`, and so does this. `None` when the
 /// map names no such texture or the file is missing or will not decode.
 fn read_map_texture(path: &Path, resource: &str) -> Option<String> {
-    let base = if path.is_dir() {
-        path.to_path_buf()
-    } else {
-        path.parent().map(Path::to_path_buf)?
-    };
-    let dirs = nearby_dirs(&base);
-    let (dir, src) = dirs.iter().find_map(|d| {
-        std::fs::read_to_string(d.join("mapinfo.lua"))
-            .ok()
-            .map(|src| (d, src))
-    })?;
-    let rel = sanitize_rel(&mapinfo::resource_name(dir, &src, resource)?)?;
+    let (dir, src) = find_mapinfo(path)?;
+    let rel = sanitize_rel(&mapinfo::resource_name(&dir, &src, resource)?)?;
     let ext = rel.extension()?.to_str()?.to_string();
     [dir.join(&rel), dir.join("maps").join(&rel)]
         .into_iter()
@@ -364,21 +354,49 @@ fn read_map_texture(path: &Path, resource: &str) -> Option<String> {
         })
         .find_map(|c| {
             let picture = coilbox_texture::decode(&ext, &std::fs::read(c).ok()?)?;
+            let picture = coilbox_texture::as_the_engine_holds_it(&ext, picture);
             coilbox_texture::encode_png(&picture).map(|png| coilbox_texture::png_data_url(&png))
         })
 }
+
+/// The folder holding the `mapinfo.lua` for `path`, a map folder or a file in
+/// one, and the file's source.
+fn find_mapinfo(path: &Path) -> Option<(PathBuf, String)> {
+    let base = if path.is_dir() {
+        path.to_path_buf()
+    } else {
+        path.parent().map(Path::to_path_buf)?
+    };
+    nearby_dirs(&base).into_iter().find_map(|d| {
+        let src = std::fs::read_to_string(d.join("mapinfo.lua")).ok()?;
+        Some((d, src))
+    })
+}
+
+/// The resource whose read also carries the map's `splats` table.
+const SPLAT_DISTRIBUTION: &str = "splatDistrTex";
 
 /// `mc_read_map_texture`: one of a map's own `resources` textures, such as
 /// `detailTex`, from a map folder, decoded to a PNG `data:` URL for the 3D
 /// preview (issue #5862). Returns `{ dataUrl }`, null when the map names none
 /// or it will not read, and the caller then asks for the engine's default.
+/// For `splatDistrTex` it also carries `splats`, the map's `splats` table.
 #[tauri::command]
 async fn mc_read_map_texture(path: String, resource: String) -> CliResult {
-    let result =
-        tauri::async_runtime::spawn_blocking(move || read_map_texture(Path::new(&path), &resource))
-            .await;
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let path = Path::new(&path);
+        let url = read_map_texture(path, &resource);
+        let splats = resource.eq_ignore_ascii_case(SPLAT_DISTRIBUTION).then(|| {
+            find_mapinfo(path)
+                .map(|(dir, src)| mapinfo::splat_channels(&dir, &src))
+                .unwrap_or_default()
+        });
+        (url, splats)
+    })
+    .await;
     match result {
-        Ok(url) => CliResult::ok(json!({ "dataUrl": url })),
+        Ok((url, None)) => CliResult::ok(json!({ "dataUrl": url })),
+        Ok((url, Some(splats))) => CliResult::ok(json!({ "dataUrl": url, "splats": splats })),
         Err(e) => CliResult::err(format!("map texture task failed: {e}")),
     }
 }

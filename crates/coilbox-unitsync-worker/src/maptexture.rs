@@ -25,6 +25,9 @@ pub const BASE_DETAIL_TEX: &str = "bitmaps/detailtex2.bmp";
 /// archive set does not always reach it, though the engine always mounts it.
 const BASE_BITMAPS_ARCHIVE: &str = "bitmaps.sdz";
 
+/// The resource whose read also carries the map's `splats` table.
+const SPLAT_DISTRIBUTION: &str = "splatDistrTex";
+
 /// The picture the engine draws for `key` when the map names none, if it has
 /// one. Matched case-insensitively, as the engine's Lua tables are.
 pub fn engine_default(key: &str) -> Option<&'static str> {
@@ -65,9 +68,13 @@ fn map_texture_in(us: &Unitsync, map: Option<&str>, key: &str) -> MapTextureOutp
 
     // The Lua parser reads mapinfo.lua from the VFS, so mount the map first.
     let mut named = None;
+    let mut splats = None;
     if let Some(first) = map.and_then(|m| us.map_archives(m).into_iter().next()) {
         us.add_all_archives(&first);
         named = us.map_resource_name(key);
+        if key.eq_ignore_ascii_case(SPLAT_DISTRIBUTION) {
+            splats = Some(us.map_splat_channels());
+        }
     }
     // Mount and parse diagnostics are per-map noise, not a failure here.
     let _ = us.drain_errors();
@@ -76,6 +83,10 @@ fn map_texture_in(us: &Unitsync, map: Option<&str>, key: &str) -> MapTextureOutp
         errors,
         ..Default::default()
     };
+    // A map named but not mounted still has the engine's splat defaults.
+    if key.eq_ignore_ascii_case(SPLAT_DISTRIBUTION) {
+        out.splats = Some(splats.unwrap_or_default());
+    }
     for path in candidates(key, named.as_deref()) {
         let mut bytes = us
             .read_vfs_file(&path, TEXTURE_CAP)
@@ -85,7 +96,8 @@ fn map_texture_in(us: &Unitsync, map: Option<&str>, key: &str) -> MapTextureOutp
         }
         let png = bytes.and_then(|b| {
             let ext = path.rsplit('.').next().unwrap_or_default();
-            coilbox_texture::encode_png(&decode_texture(ext, &b)?)
+            let picture = decode_texture(ext, &b)?;
+            coilbox_texture::encode_png(&coilbox_texture::as_the_engine_holds_it(ext, picture))
         });
         if let Some(png) = png {
             out.data_url = Some(png_data_url(&png));
