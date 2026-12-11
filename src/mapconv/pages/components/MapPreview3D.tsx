@@ -42,6 +42,7 @@ import {
   detailTiling,
   type MapSplats,
 } from "./mapDetailTexture";
+import { GROUND_NORMAL_CHUNK } from "./reliefNormalShader";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
 import { WheelCoalescer } from "./wheelCoalescer";
 import { groundHit, releaseWheel } from "./wheelGate";
@@ -782,9 +783,9 @@ export function MapPreview3D({
         // the bumps catch the sun. With alpha on, the weighed alpha is the
         // detail colour, else there is none. The map's detail normal texture,
         // stretched over the whole map, is mixed in first by its own alpha.
-        // While either is on, the ground's normal comes from the relief, as
-        // the engine's does from its normals texture, since the frame turns
-        // with it. Other maps keep the flat normal they have always had.
+        // Every map's ground is lit by a normal from the relief, as the
+        // engine's is from its normals texture, and the detail normals' frame
+        // turns with it.
         const dntsOn = { value: 0 };
         const dntsAlpha = { value: 0 };
         const dntsSlots = { value: new THREE.Vector4() };
@@ -903,32 +904,7 @@ float dntsMix = 0.0;
             )
             .replace(
               "#include <normal_fragment_maps>",
-              `#include <normal_fragment_maps>
-if ( dntsOn > 0.5 || blendOn > 0.5 ) {
-  // World axes here are the engine's: +x east, +y up, +z south.
-  vec3 ground = vec3( 0.0, 1.0, 0.0 );
-  if ( reliefOn > 0.5 ) {
-    vec2 du = vec2( reliefTexel.x, 0.0 );
-    vec2 dv = vec2( 0.0, reliefTexel.y );
-    float dx = ( texture2D( reliefMap, vMapUv + du ).x - texture2D( reliefMap, vMapUv - du ).x )
-      * reliefScale / ( 2.0 * reliefTexel.x * planeSize.x );
-    // The map's v runs north, against +z.
-    float dz = -( texture2D( reliefMap, vMapUv + dv ).x - texture2D( reliefMap, vMapUv - dv ).x )
-      * reliefScale / ( 2.0 * reliefTexel.y * planeSize.y );
-    ground = normalize( vec3( -dx, 1.0, -dz ) );
-  }
-  vec3 tTangent = normalize( cross( ground, vec3( -1.0, 0.0, 0.0 ) ) );
-  vec3 sTangent = cross( ground, tTangent );
-  mat3 stn = mat3( sTangent, tTangent, ground );
-  if ( blendOn > 0.5 ) {
-    vec4 dt = texture2D( blendNormal, vMapUv );
-    ground = normalize( mix( ground, stn * ( dt.xyz * 2.0 - 1.0 ), dt.a ) );
-  }
-  if ( dntsOn > 0.5 ) {
-    ground = normalize( mix( ground, normalize( stn * dntsSum.xyz ), dntsMix ) );
-  }
-  normal = normalize( ( viewMatrix * vec4( ground, 0.0 ) ).xyz );
-}`,
+              `#include <normal_fragment_maps>${GROUND_NORMAL_CHUNK}`,
             );
         };
         disposables.push(material);
