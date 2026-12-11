@@ -1,13 +1,29 @@
 import { crc32, deflateSync } from "node:zlib";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import {
+  BLIND_SHADE,
+  bays,
+  COVER,
+  ELMO,
+  elmos,
+  FACADE,
+  GLASS_LEAN,
+  GLASS_LIFT,
+  lift,
+  SPANDREL_SHADE,
+  STOREY,
+  STOREY_ELMOS,
+  WINDOW_LEAN,
+  WINDOW_SHADE,
+  WINDOWS,
+} from "../../src/conquest/galaxy3d/landmarks/facade";
 import { Builder } from "../../src/conquest/galaxy3d/landmarks/kit";
 import {
   GROOVE_DEPTH,
   RECESS_DEPTH,
   SEAM_DEPTH,
 } from "../../src/conquest/galaxy3d/landmarks/material";
-import { STOREY } from "../../src/conquest/galaxy3d/towns3d/buildingDetail";
 
 export const OUT = new URL(
   "../../docs/reports/town-models/out/",
@@ -24,7 +40,7 @@ export const OPEN_PLANETS = ["temperate", "desert", "ice"] as const;
 
 // --- geometry ------------------------------------------------------------
 
-/** Every part of a model in one geometry: position, normal, colour (rgb, linear) and kind, glow as kind -1. */
+/** Every part of a model in one geometry: position, normal, colour (rgb, linear), kind, openings and where each point lies across its face, glow as kind -1. */
 export function built(fill: (b: Builder) => void): THREE.BufferGeometry {
   const b = new Builder();
   fill(b);
@@ -48,6 +64,12 @@ export function built(fill: (b: Builder) => void): THREE.BufferGeometry {
       g.getAttribute("kind") ??
         new THREE.BufferAttribute(new Float32Array(pos.count).fill(-1), 1),
     );
+    for (const name of ["openings", "faceU", "faceW", "faceRise"])
+      p.setAttribute(
+        name,
+        g.getAttribute(name) ??
+          new THREE.BufferAttribute(new Float32Array(pos.count), 1),
+      );
     parts.push(p);
   }
   return mergeGeometries(parts);
@@ -178,13 +200,19 @@ export function unwrap(
       }
   }
   const list = [...charts.values()];
+  // A chart starts on a whole texel of the world's grid, so a pattern line a
+  // whole number of texels from the origin falls on a texel edge.
+  const first = (c: (typeof list)[number], d: number, density: number) =>
+    Math.floor(c.min[d] * density);
+  const span = (c: (typeof list)[number], d: number, density: number) =>
+    Math.ceil(c.max[d] * density) - first(c, d, density);
   // Shelf-pack at a density, or null if it will not fit in maxSide.
   const pack = (density: number) => {
     const rects = list
       .map((c, i) => ({
         i,
-        w: Math.ceil((c.max[0] - c.min[0]) * density) + 2 * PAD + 1,
-        h: Math.ceil((c.max[1] - c.min[1]) * density) + 2 * PAD + 1,
+        w: span(c, 0, density) + 2 * PAD + 1,
+        h: span(c, 1, density) + 2 * PAD + 1,
       }))
       .sort((a, b) => b.h - a.h);
     const area = rects.reduce((s, r) => s + r.w * r.h, 0);
@@ -234,11 +262,13 @@ export function unwrap(
   const uv = new Float32Array(pos.count * 2);
   list.forEach((c, i) => {
     const [ox, oy] = packed.at.get(i) as [number, number];
+    const x0 = ox + PAD - first(c, 0, density);
+    const y0 = oy + PAD - first(c, 1, density);
     for (const t of c.tris)
       for (let k = 0; k < 3; k++) {
         const j = t * 3 + k;
-        uv[j * 2] = ox + PAD + (proj[j * 2] - c.min[0]) * density;
-        uv[j * 2 + 1] = oy + PAD + (proj[j * 2 + 1] - c.min[1]) * density;
+        uv[j * 2] = x0 + proj[j * 2] * density;
+        uv[j * 2 + 1] = y0 + proj[j * 2 + 1] * density;
       }
   });
   return { w: packed.w, h: packed.h, uv, density };
@@ -282,8 +312,14 @@ export function obj(
 
 // --- bake ----------------------------------------------------------------
 
-/** An open town's glass pane, wide then tall: 8 by 12 elmos at 512 elmos per world unit. */
-const TOWN_PANE: [number, number] = [8 / 512, 12 / 512];
+/** A size from `facade.ts` in world units, wide then tall. */
+const size2 = (s: readonly [number, number]): [number, number] => [
+  elmos(s[0]),
+  elmos(s[1]),
+];
+
+/** An open town's glass pane, wide then tall. */
+const TOWN_PANE = size2(FACADE.pane);
 /** An outpost's glass pane, three across and two up a storey. */
 const OUTPOST_PANE: [number, number] = [STOREY / 3, STOREY / 2];
 /** Pane rows to a lit floor in an open town: the lower row stays dark, so floors read as bands. */
@@ -358,8 +394,8 @@ function paneAt(
   };
 }
 
-/** Standing seams on clad glass, apart along the face: 6 elmos at 512 elmos per world unit. */
-const SEAM_STEP = 6 / 512;
+/** Standing seams on clad glass, apart along the face. */
+const SEAM_STEP = elmos(FACADE.seamStep);
 
 /**
  * Whether a point on an open town's glass is on a slope, such as a tower's
@@ -380,18 +416,386 @@ function seamDistance(p: THREE.Vector3, n: THREE.Vector3): number {
   return Math.min(f, 1 - f) * SEAM_STEP;
 }
 
+const MASONRY = size2(FACADE.masonry);
+const BRICK = size2(FACADE.brick);
+const PANEL = size2(FACADE.panel);
+const ROOF_PANEL = size2(FACADE.roofPanel);
+const PLATE = size2(FACADE.plate);
+const RIB_PERIOD = elmos(FACADE.ribPeriod);
+const RIB_GROOVE = FACADE.ribGroove;
+const STRIPE = elmos(FACADE.stripe);
+
+const WINDOW_KINDS = new Set([1, 3, 5, 6, 8]);
+
+/** What a town wall with windows shows at a point. */
+export interface FacadeHit {
+  /** The shade it multiplies the wall's colour by. */
+  shade: number;
+  /** How far it stands proud, in world units. */
+  relief: number;
+  /** 0 to 1: how much of the point is window glass. */
+  window: number;
+  storefront: boolean;
+  /** The storey, the glass pane row in it, and the window's column along the face. */
+  storey: number;
+  row: number;
+  col: number;
+  /** Which of eight ways the face looks. */
+  face: number;
+  /** How bright the window glows when lit, 0 to 1. */
+  glow: number;
+}
+
+/** How far `x` is from the nearest multiple of `period`. */
+const near = (x: number, period: number) => {
+  const f = x - period * Math.floor(x / period);
+  return Math.min(f, period - f);
+};
+
+/** 1 between `lo` and `hi`, blended over a texel `px` wide at each edge. */
+const band = (x: number, lo: number, hi: number, px: number) =>
+  smoothstep(lo - px / 2, lo + px / 2, x) *
+  (1 - smoothstep(hi - px / 2, hi + px / 2, x));
+
+/** A point's wall: the windows it has, how far along its face it is and the face's width, in world units. */
+export interface Wall {
+  openings: number;
+  u: number;
+  w: number;
+  /** How high its face's top is. */
+  top: number;
+}
+/** A surface with no windows. */
+export const NO_WALL: Wall = {
+  openings: 0,
+  u: 0,
+  w: 0,
+  top: Number.POSITIVE_INFINITY,
+};
+
+/**
+ * A reader for the wall at a point of a triangle `i0`, the first of its
+ * three vertices: its windows, how far along its face the point is and the
+ * face's width there. Both change in a straight line across the face, a
+ * taper's width too, so they are read off the triangle's corners.
+ */
+export function walls(g: THREE.BufferGeometry) {
+  const pos = g.getAttribute("position");
+  const openings = g.getAttribute("openings");
+  const faceU = g.getAttribute("faceU");
+  const faceW = g.getAttribute("faceW");
+  const faceRise = g.getAttribute("faceRise");
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const tri = new THREE.Triangle();
+  const weights = new THREE.Vector3();
+  const head = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  return (i0: number, p: THREE.Vector3, n: THREE.Vector3): Wall => {
+    const o = openings ? openings.getX(i0) : 0;
+    if (o < 0.5 || !faceU || !faceW) return NO_WALL;
+    a.fromBufferAttribute(pos, i0);
+    b.fromBufferAttribute(pos, i0 + 1);
+    c.fromBufferAttribute(pos, i0 + 2);
+    tri.set(a, b, c);
+    // A point a little off the triangle, as a sample for a normal is, reads
+    // the same straight-line values carried on past its edge.
+    const at = (
+      q: THREE.Vector3,
+      attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
+    ) => {
+      tri.getBarycoord(q, weights);
+      return (
+        attr.getX(i0) * weights.x +
+        attr.getX(i0 + 1) * weights.y +
+        attr.getX(i0 + 2) * weights.z
+      );
+    };
+    // A taper's width is read once a storey, at its head, straight up the
+    // face from the point, so every window in a storey shares one layout.
+    up.set(-n.x * n.y, 1 - n.y * n.y, -n.z * n.y);
+    const storeyHead = (Math.floor(p.y / STOREY) + 1) * STOREY;
+    head.copy(p).addScaledVector(up, up.y > 0 ? (storeyHead - p.y) / up.y : 0);
+    return {
+      openings: o,
+      u: at(head, faceU),
+      w: at(head, faceW),
+      top: faceRise ? p.y + at(p, faceRise) : Number.POSITIVE_INFINITY,
+    };
+  };
+}
+
+/** 1 on a window's mullion or transom, from how far a point is across from the one and up from the other, in elmos. */
+const glazingBars = (across: number, up: number, px: number) => {
+  const w = WINDOWS.bars.width / 2;
+  return (
+    1 -
+    smoothstep(w - px / 2, w + px / 2, Math.min(Math.abs(across), Math.abs(up)))
+  );
+};
+
+/**
+ * A town wall with windows at a point, measured in elmos along its face and
+ * up from the ground, or undefined where a wall has none or is not upright.
+ * Windows come in whole bays centred on the face, so none is cut at a
+ * corner, and a face too narrow for a window has none. Every shade averages
+ * to about 1 over a storey, so a wall reads its own colour from far off, and
+ * fades to 1 where a texel is too coarse to draw it.
+ */
+export function facadeAt(
+  kind: number,
+  wall: Wall,
+  p: THREE.Vector3,
+  n: THREE.Vector3,
+  step: number,
+): FacadeHit | undefined {
+  const k = Math.round(kind);
+  const lean = k === 3 ? GLASS_LEAN : WINDOW_LEAN;
+  if (wall.openings < 0.5 || Math.abs(n.y) >= lean || !WINDOW_KINDS.has(k))
+    return undefined;
+  const a = wall.u / ELMO;
+  const W = wall.w / ELMO;
+  const e = p.y / ELMO;
+  const px = step / ELMO;
+  const storey = Math.floor(e / STOREY_ELMOS);
+  const y = e - storey * STOREY_ELMOS;
+  const face = Math.round(Math.atan2(n.z, n.x) / (Math.PI / 4));
+  const J = WINDOWS.joint;
+  /** 1 on a line `width` wide at each multiple of `period`. */
+  const line = (x: number, period: number, width = J) =>
+    1 - smoothstep(width / 2 - px / 2, width / 2 + px / 2, near(x, period));
+  /** 1 where `x` is within a run of `count` bays from 0. */
+  const within = (x: number, count: number, module: number) =>
+    band(x, 0, count * module, px);
+  const fadeOver = (cell: number) => clamp01(1 - (1.6 * px) / cell);
+  // A storey's floor line, drawn on any wall.
+  const floor = line(e, STOREY_ELMOS);
+  // A storey whose window heads its face's top would cut takes none.
+  const capped =
+    storey * STOREY_ELMOS + STOREY_ELMOS - WINDOWS.storefront.head >
+    wall.top / ELMO + 0.01;
+  // A wall with no windows, as on a fin or a bridge, still shows its
+  // storeys, as does a face no window fits.
+  const plain = wall.openings > 2.5 || capped || W <= 0;
+  const P = WINDOWS.punched;
+  const punched = bays(W, P.panel[0], 0, P.w + 2 * P.margin);
+  // Concrete too narrow for a punched window takes a ribbon instead.
+  const ribbon =
+    !plain &&
+    (k === 6 ||
+      wall.openings > 1.5 ||
+      ((k === 5 || k === 8) && punched.count === 0));
+  let shade: number;
+  let proud: number;
+  let win = 0;
+  let row = 0;
+  let col = 0;
+  let fade: number;
+  // The foot and head of a window, in elmos up its storey.
+  let lo = 0;
+  let hi = 1;
+  if (storey === 0 && !plain) {
+    // Glazing between a solid pier at each corner, mullions on a grid.
+    const S = WINDOWS.storefront;
+    const bay = bays(W, S.mullion, S.pier);
+    const x = a - bay.start;
+    col = Math.floor(x / S.mullion);
+    win =
+      within(x, bay.count, S.mullion) *
+      band(y, S.plinth, STOREY_ELMOS - S.head, px) *
+      (1 - line(x, S.mullion));
+    const plinth = 1 - smoothstep(S.plinth - px / 2, S.plinth + px / 2, y);
+    shade = mix(1 - 0.2 * plinth, WINDOW_SHADE, win);
+    proud = -RECESS_DEPTH * win;
+    fade = fadeOver(S.mullion);
+    lo = S.plinth;
+    hi = STOREY_ELMOS - S.head;
+  } else if (k === 3) {
+    const [pw, ph] = WINDOWS.glass.pane;
+    const bay = bays(W, pw);
+    const x = a - bay.start;
+    // Rows counted from the spandrel's foot, `phase` under the floor line.
+    const phase = WINDOWS.glass.phase;
+    const yr = (y + phase) % STOREY_ELMOS;
+    row = Math.floor(yr / ph);
+    col = Math.floor(x / pw);
+    // The panes' frames, and the strip beyond the last whole pane at each end.
+    const frame = Math.max(
+      1 -
+        smoothstep(
+          0.5 - px / 2,
+          0.5 + px / 2,
+          Math.min(near(x, pw), near(yr, ph)),
+        ),
+      1 - within(x, bay.count, pw),
+    );
+    if (row < WINDOWS.glass.spandrel || capped)
+      shade = SPANDREL_SHADE * (1 - 0.4 * frame);
+    else {
+      win = 1 - frame;
+      shade =
+        GLASS_LIFT *
+        (0.78 + 0.44 * hash2(col, Math.floor((e + phase) / ph))) *
+        (1 - 0.4 * frame);
+    }
+    proud = SEAM_DEPTH * frame;
+    fade = fadeOver(pw);
+    lo = WINDOWS.glass.spandrel * ph - phase;
+    hi = WINDOWS.glass.rows * ph - phase;
+  } else if (k === 1) {
+    const B = WINDOWS.brick;
+    const bay = plain ? { count: 0, start: 0 } : bays(W, B.bay);
+    const x = a - bay.start;
+    col = Math.floor(x / B.bay);
+    const at = x - col * B.bay;
+    const x0 = (B.bay - B.w) / 2;
+    const top = B.sill + B.h;
+    const open = within(x, bay.count, B.bay);
+    win =
+      open *
+      band(at, x0, x0 + B.w, px) *
+      band(y, B.sill, top, px) *
+      (1 -
+        glazingBars(
+          at - x0 - B.w / 2,
+          y - B.sill - B.h * WINDOWS.bars.transom,
+          px,
+        ));
+    const lintel =
+      open *
+      band(at, x0 - 2, x0 + B.w + 2, px) *
+      band(y, top, top + B.lintel, px);
+    const sill =
+      open *
+      band(at, x0 - 1, x0 + B.w + 1, px) *
+      band(y, B.sill - B.sillBand, B.sill, px);
+    const course =
+      1 - smoothstep(B.floorCourse - px / 2, B.floorCourse + px / 2, y);
+    const [bw, bh] = B.course;
+    const by = e / bh;
+    const bx = a / bw + 0.5 * (((Math.floor(by) % 2) + 2) % 2);
+    const brick = mix(
+      1,
+      0.86 + 0.28 * hash2(Math.floor(bx), Math.floor(by)),
+      fadeOver(bh),
+    );
+    const wall = brick * (1 + 0.18 * lintel + 0.12 * sill - 0.15 * course);
+    shade = mix(
+      (bay.count > 0 ? lift(COVER.brick) : 1) * wall,
+      WINDOW_SHADE,
+      win,
+    );
+    proud = -RECESS_DEPTH * win + 0.5 * SEAM_DEPTH * Math.max(lintel, sill);
+    fade = fadeOver(B.w);
+    lo = B.sill;
+    hi = top;
+  } else if (ribbon || k === 6) {
+    // A ribbon of glass over each spandrel, corner to corner, the spandrel fluted on ribs.
+    const R = WINDOWS.ribbon;
+    const F = WINDOWS.flute;
+    const bay = bays(W, R.mullion);
+    const x = a - bay.start;
+    col = Math.floor(x / R.mullion);
+    const glass = plain ? 0 : band(y, R.sill, R.sill + R.h, px);
+    // A frame at each end of the face too.
+    const ends =
+      1 - smoothstep(J / 2 - px / 2, J / 2 + px / 2, Math.min(a, W - a));
+    // Glass only across whole bays, so none is cut short at a face's end.
+    win =
+      glass *
+      within(x, bay.count, R.mullion) *
+      (1 - Math.max(line(x, R.mullion), ends));
+    let spandrel = 1;
+    let groove = 0;
+    if (k === 6) {
+      groove = line(x, F.period, F.groove) * fadeOver(F.period);
+      spandrel = (1 - 0.25 * groove) / (1 - (0.25 * F.groove) / F.period);
+    }
+    shade = mix((plain ? 1 : lift(COVER.ribbon)) * spandrel, WINDOW_SHADE, win);
+    proud = -RECESS_DEPTH * win - GROOVE_DEPTH * groove * (1 - glass);
+    fade = fadeOver(R.h);
+    lo = R.sill;
+    hi = R.sill + R.h;
+  } else {
+    const [panelW] = P.panel;
+    // A plain wall keeps the panels and loses their windows.
+    const bay = plain ? bays(W, panelW) : punched;
+    const x = a - bay.start;
+    col = Math.floor(x / panelW);
+    const at = x - col * panelW;
+    const x0 = (panelW - P.w) / 2;
+    const open = within(x, bay.count, panelW);
+    win = plain
+      ? 0
+      : open *
+        band(at, x0, x0 + P.w, px) *
+        band(y, P.sill, P.sill + P.h, px) *
+        (1 -
+          glazingBars(
+            at - x0 - P.w / 2,
+            y - P.sill - P.h * WINDOWS.bars.transom,
+            px,
+          ));
+    // The head's shadow along the top of the window.
+    const head = band(y, P.sill + P.h - J, P.sill + P.h, px);
+    const joint = Math.max(open * line(x, panelW), floor);
+    shade = mix(
+      (bay.count > 0 && !plain ? lift(COVER.punched) : 1) * (1 - 0.16 * joint),
+      WINDOW_SHADE * (1 - 0.35 * head),
+      win,
+    );
+    proud = -RECESS_DEPTH * win - SEAM_DEPTH * joint * (1 - win);
+    fade = fadeOver(P.w);
+    lo = P.sill;
+    hi = P.sill + P.h;
+  }
+  // No two windows quite alike: each its own shade, lighter towards its
+  // head where it shows more sky, and a quarter with a blind part drawn.
+  let glow = 1;
+  if (win > 0) {
+    const t = clamp01((y - lo) / (hi - lo));
+    const own = hash3(col, storey, face + 2.3);
+    shade *= mix(1, (0.8 + 0.4 * own) * (0.85 + 0.3 * t), win);
+    const drawn = hash3(col, storey, face + 7.1);
+    const reach = 0.25 + 2 * drawn;
+    const d = px / (hi - lo) / 2;
+    const blind =
+      drawn < 0.25 ? smoothstep(1 - reach - d, 1 - reach + d, t) : 0;
+    shade = mix(shade, BLIND_SHADE, win * blind);
+    glow =
+      (0.65 + 0.35 * hash3(col, storey, face + 4.4)) *
+      (0.8 + 0.2 * t) *
+      (1 - 0.5 * blind);
+  }
+  return {
+    glow,
+    shade: mix(1, shade, fade),
+    relief: proud * fade,
+    window: win * fade,
+    storefront: storey === 0 && !plain,
+    storey,
+    row,
+    col,
+    face,
+  };
+}
+
 /**
  * The shade the landmark material multiplies a surface's colour by at a
  * point, before any lighting: a port of the pattern half of its fragment
  * shader. `step` is one texel in world units, standing in for fwidth.
  */
-function pattern(
+export function pattern(
   kind: number,
+  wall: Wall,
   p: THREE.Vector3,
   n: THREE.Vector3,
   step: number,
   outpost: boolean,
 ): number {
+  const hit = outpost ? undefined : facadeAt(kind, wall, p, n, step);
+  if (hit) return hit.shade;
   const side = Math.abs(n.y) < 0.75;
   const u = Math.abs(n.x) > Math.abs(n.z) ? p.z : p.x;
   const cell = (size: [number, number], offsetRows: boolean, flat = false) => {
@@ -411,14 +815,14 @@ function pattern(
   if (kind < 0) return 1;
   if (kind < 0.5) {
     if (Math.abs(n.y) < 0.6) {
-      const c = cell([0.13, 0.065], true);
+      const c = cell(MASONRY, true);
       const mortar = 1 - smoothstep(0.004, 0.012, c.edge);
-      const fade = clamp01(1 - (step / 0.065) * 0.9);
+      const fade = clamp01(1 - (step / MASONRY[1]) * 0.9);
       s = mix(1, (0.76 + 0.48 * c.h) * (1 - 0.4 * mortar), fade);
     }
   } else if (kind < 1.5) {
     if (side) {
-      const c = cell([0.018, 0.007], true);
+      const c = cell(BRICK, true);
       s = mix(1, 0.86 + 0.28 * c.h, c.fade);
     }
   } else if (clad(kind, n, outpost)) {
@@ -433,32 +837,28 @@ function pattern(
       s = mix(1, (0.78 + 0.44 * c.h) * (1 - 0.4 * seam), c.fade);
     }
   } else if ((kind > 7.5 && kind < 8.5) || (kind > 4.5 && kind < 5.5)) {
-    const c = side
-      ? cell([0.17, 0.36], false)
-      : cell([0.31, 0.31], false, true);
+    const c = side ? cell(PANEL, false) : cell(ROOF_PANEL, false, true);
     const seam = 1 - smoothstep(0.0015, 0.006, c.edge);
     const shade = c.h > 0.9 ? 0.85 : 0.95 + 0.09 * c.h;
     s = mix(1, shade * (1 - 0.16 * seam), c.fade);
   } else if (kind > 5.5 && kind < 6.5) {
     if (side) {
-      const duty = 0.34;
-      const b = p.y / 0.11;
-      const w = step / 0.11;
+      const duty = RIB_GROOVE;
+      const b = p.y / RIB_PERIOD;
+      const w = step / RIB_PERIOD;
       const f = fract(b);
       const groove = smoothstep(0, w, f) * (1 - smoothstep(duty, duty + w, f));
       const fade = clamp01(1.6 - w * 2.2);
       s = 1 - 0.42 * mix(duty, groove, fade);
     }
   } else if (kind > 10.5 && kind < 11.5) {
-    const c = side
-      ? cell([0.09, 0.075], false)
-      : cell([0.09, 0.075], false, true);
+    const c = side ? cell(PLATE, false) : cell(PLATE, false, true);
     const seam = 1 - smoothstep(0.001, 0.004, c.edge);
     s = mix(1, (0.96 + 0.07 * c.h) * (1 - 0.3 * seam), c.fade);
   } else if (kind > 13.5) {
     const uu = side ? u + p.y : p.x + p.z;
-    const b = uu / 0.06;
-    const w = step / 0.06;
+    const b = uu / STRIPE;
+    const w = step / STRIPE;
     const f = fract(b);
     const band =
       smoothstep(0.5 - w, 0.5 + w, f) * (1 - smoothstep(1 - w, 1, f));
@@ -473,13 +873,16 @@ function pattern(
  * the joints, grooves and frames `pattern` draws, as relief a normal map can
  * light. It reads the same cells as `pattern`, so the two always line up.
  */
-function relief(
+export function relief(
   kind: number,
+  wall: Wall,
   p: THREE.Vector3,
   n: THREE.Vector3,
   step: number,
   outpost = false,
 ): number {
+  const hit = outpost ? undefined : facadeAt(kind, wall, p, n, step);
+  if (hit) return hit.relief;
   const side = Math.abs(n.y) < 0.75;
   const u = Math.abs(n.x) > Math.abs(n.z) ? p.z : p.x;
   const cell = (size: [number, number], offsetRows: boolean, flat = false) => {
@@ -501,14 +904,16 @@ function relief(
   if (kind < 0) return 0;
   if (kind < 0.5) {
     if (Math.abs(n.y) >= 0.6) return 0;
-    const c = cell([0.13, 0.065], true);
+    const c = cell(MASONRY, true);
     return (
-      -SEAM_DEPTH * joint(c.edge, 0.008) * clamp01(1 - (step / 0.065) * 0.9)
+      -SEAM_DEPTH *
+      joint(c.edge, 0.008) *
+      clamp01(1 - (step / MASONRY[1]) * 0.9)
     );
   }
   if (kind < 1.5) {
     if (!side) return 0;
-    const c = cell([0.018, 0.007], true);
+    const c = cell(BRICK, true);
     return -SEAM_DEPTH * 0.5 * joint(c.edge, 0.001) * c.fade;
   }
   if (kind > 2.5 && kind < 3.5) {
@@ -525,25 +930,21 @@ function relief(
     return SEAM_DEPTH * joint(c.edge, 0.003) * c.fade;
   }
   if ((kind > 7.5 && kind < 8.5) || (kind > 4.5 && kind < 5.5)) {
-    const c = side
-      ? cell([0.17, 0.36], false)
-      : cell([0.31, 0.31], false, true);
+    const c = side ? cell(PANEL, false) : cell(ROOF_PANEL, false, true);
     // The panels `pattern` shades darker are the recessed ones.
     const recess = c.h > 0.9 ? -RECESS_DEPTH * smoothstep(0, 0.012, c.edge) : 0;
     return (recess - SEAM_DEPTH * joint(c.edge, 0.004)) * c.fade;
   }
   if (kind > 5.5 && kind < 6.5) {
     if (!side) return 0;
-    const duty = 0.34;
-    const w = Math.max(step, 0.006) / 0.11;
-    const f = fract(p.y / 0.11);
+    const duty = RIB_GROOVE;
+    const w = Math.max(step, 0.006) / RIB_PERIOD;
+    const f = fract(p.y / RIB_PERIOD);
     const groove = smoothstep(0, w, f) * (1 - smoothstep(duty, duty + w, f));
-    return -GROOVE_DEPTH * groove * clamp01(1.6 - (step / 0.11) * 2.2);
+    return -GROOVE_DEPTH * groove * clamp01(1.6 - (step / RIB_PERIOD) * 2.2);
   }
   if (kind > 10.5 && kind < 11.5) {
-    const c = side
-      ? cell([0.09, 0.075], false)
-      : cell([0.09, 0.075], false, true);
+    const c = side ? cell(PLATE, false) : cell(PLATE, false, true);
     return -SEAM_DEPTH * 0.6 * joint(c.edge, 0.003) * c.fade;
   }
   return 0;
@@ -556,13 +957,29 @@ function relief(
  * glass is already window sized, so most of it lights. A lit pane keeps two
  * dark texels of frame round it, so runs never merge into bars.
  */
-function windowLit(
+export function windowLit(
   kind: number,
+  wall: Wall,
   p: THREE.Vector3,
   n: THREE.Vector3,
   step: number,
   outpost: boolean,
 ): number {
+  const hit = outpost ? undefined : facadeAt(kind, wall, p, n, step);
+  if (hit) {
+    if (hit.window <= 0) return 0;
+    const lit = hit.window * hit.glow;
+    if (hit.storefront)
+      return hash3(Math.floor(hit.col / 2), hit.face, 9.7) < 0.5
+        ? hit.window
+        : 0;
+    // Some floors all lit and some all dark, the rest in runs of three windows.
+    const whole = hash3(hit.storey, hit.face, 17.3);
+    if (whole < 0.15) return 0;
+    if (whole < 0.25) return lit;
+    const run = Math.floor(hit.col / 3);
+    return hash3(hit.storey, run, hit.face + 5.1) < 0.3 ? lit : 0;
+  }
   if (!(kind > 2.5 && kind < 3.5)) return 0;
   const c = paneAt(p, n, step, outpost);
   if (!c) return 0;
@@ -669,8 +1086,10 @@ function material(
   worn: number,
   lit = 0,
   cladding = false,
+  /** A window in a wall that is not glass, which shines as glass does. */
+  glazed = false,
 ): [number, number, number, number] {
-  const k = cladding ? 13 : Math.round(kind);
+  const k = cladding ? 13 : glazed ? 3 : Math.round(kind);
   const [glow, metal, rough] =
     k < 0
       ? [1, 0, 0.5] // a lamp
@@ -922,6 +1341,7 @@ export function bakeShape(
 ): ShapeBake {
   const nor = g.getAttribute("normal");
   const kinds = g.getAttribute("kind");
+  const wallAt = walls(g);
   const texels = u.w * u.h;
   const shape: ShapeBake = {
     u,
@@ -972,25 +1392,29 @@ export function bakeShape(
     const t = o / 4;
     n.fromBufferAttribute(nor, i0).normalize();
     const kind = kinds.getX(i0);
+    const wall = wallAt(i0, p, n);
     let s = 0;
-    if (samples === 1) s = pattern(kind, p, n, step, outpost);
+    if (samples === 1) s = pattern(kind, wall, p, n, step, outpost);
     else {
       // Average the pattern over a grid in the texel, each sample reading it at its own finer step.
       const x = t % u.w,
         y = Math.floor(t / u.w);
       for (let j = 0; j < samples; j++)
-        for (let i = 0; i < samples; i++)
-          s += pattern(
-            kind,
-            pointAt(i0, x + (i + 0.5) / samples, y + (j + 0.5) / samples),
-            n,
-            step / samples,
-            outpost,
+        for (let i = 0; i < samples; i++) {
+          const at = pointAt(
+            i0,
+            x + (i + 0.5) / samples,
+            y + (j + 0.5) / samples,
           );
+          s += pattern(kind, wallAt(i0, at, n), at, n, step / samples, outpost);
+        }
       s /= samples * samples;
     }
-    const shaded =
-      kind >= 0 && (Math.round(kind) !== 3 || clad(kind, n, outpost));
+    // Sloped town glass is clad in metal, unless it keeps its panes as an
+    // atrium's slope does.
+    const facade = outpost ? undefined : facadeAt(kind, wall, p, n, step);
+    const cladding = clad(kind, n, outpost) && !facade;
+    const shaded = kind >= 0 && (Math.round(kind) !== 3 || cladding);
     const open = ao && shaded ? ao[t] : 1;
     let exposure = 0;
     if (weather && shaded) {
@@ -1041,11 +1465,12 @@ export function bakeShape(
     shape.edge[t] = edges * edge;
     shape.inside[t] = inside ? 1 : 0;
     shape.plain[t] = shaded ? 0 : 1;
-    const lit = more.windows ? windowLit(kind, p, n, step, outpost) : 0;
+    const lit = more.windows ? windowLit(kind, wall, p, n, step, outpost) : 0;
     shape.window[t] = lit;
     if (shape.pbr) {
       // Occluded corners are rougher and less metallic, so they do not catch reflections the AO has darkened.
-      const m = material(kind, worn, shape.window[t], clad(kind, n, outpost));
+      const glazed = (facade?.window ?? 0) > 0.5;
+      const m = material(kind, worn, shape.window[t], cladding, glazed);
       if (shaded && ao) {
         const hidden = (1 - open) * AO_STRENGTH;
         m[1] = Math.round(m[1] * (1 - hidden));
@@ -1158,6 +1583,7 @@ export function bakeNormals(
   const pos = g.getAttribute("position");
   const nor = g.getAttribute("normal");
   const kinds = g.getAttribute("kind");
+  const wallAt = walls(g);
   const img = new Uint8Array(u.w * u.h * 4);
   // A flat face everywhere no chart reaches, the floors' patch among them.
   for (let o = 0; o < img.length; o += 4) img.set([128, 128, 255, 0], o);
@@ -1195,14 +1621,10 @@ export function bakeNormals(
     }
     const kind = kinds.getX(i0);
     // The slope of the relief along the tangent and the bitangent.
-    const h = (dt: number, db: number) =>
-      relief(
-        kind,
-        q.copy(p).addScaledVector(t, dt).addScaledVector(b, db),
-        n,
-        step,
-        outpost,
-      );
+    const h = (dt: number, db: number) => {
+      const at = q.copy(p).addScaledVector(t, dt).addScaledVector(b, db);
+      return relief(kind, wallAt(i0, at, n), at, n, step, outpost);
+    };
     const st = (h(step / 2, 0) - h(-step / 2, 0)) / step;
     const sb = (h(0, step / 2) - h(0, -step / 2)) / step;
     let x = -st,

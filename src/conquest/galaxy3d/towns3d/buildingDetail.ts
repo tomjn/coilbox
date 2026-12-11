@@ -7,9 +7,11 @@
  * Sizes are in elmos, as the Persepolis map draws them, 512 to a world unit.
  */
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { bays, ELMO, STOREY, WINDOWS } from "../landmarks/facade";
 import { seeded } from "../landmarks/kit";
 import type { Tools } from "./openTown";
-import { column, type Pt, rect, round } from "./parts";
+import { column, loft, type Pt, rect, round, type Xyz } from "./parts";
 
 /**
  * How much is added. A town on the conquest map is seen from far off, a lot
@@ -22,15 +24,40 @@ export type Detail = "town" | "close";
 export interface Placed {
   g: THREE.BufferGeometry;
   finish: keyof Tools;
+  /** Whether it has windows: a mass that can hold rooms. */
+  windows?: boolean;
 }
 
-const ELMO = 1 / 512;
-/** A storey: the Persepolis map lays a floor inside each building this far apart. */
-export const STOREY = 48 * ELMO;
+export { STOREY };
+
 const PARAPET_HEIGHT = 12 * ELMO;
 const PARAPET_THICK = 4 * ELMO;
-const BAND_PROUD = 2 * ELMO;
-const BAND_HEIGHT = 4 * ELMO;
+const BAND_PROUD = 3 * ELMO;
+const BAND_HEIGHT = 6 * ELMO;
+/**
+ * The canopy over a storefront, at the head of its glass: how far it stands
+ * out, how thick it is, and the shortest face it runs along.
+ */
+const CANOPY_PROUD = 6 * ELMO;
+const CANOPY_THICK = 4 * ELMO;
+const CANOPY_AT = STOREY - WINDOWS.storefront.head * ELMO;
+const CANOPY_FACE = 2 * STOREY;
+/** A door: its width and height, and its own canopy's width, reach, thickness and height. */
+const DOOR_WIDE = 16 * ELMO;
+const DOOR_TALL = 32 * ELMO;
+const DOOR_PROUD = 1 * ELMO;
+const PORCH_WIDE = 24 * ELMO;
+const PORCH_PROUD = 8 * ELMO;
+const PORCH_THICK = 3 * ELMO;
+const PORCH_AT = 36 * ELMO;
+/**
+ * A pier up a ribbed mass, on every other mullion: its width, how far it
+ * stands out, and the shortest face it stands on, which takes two. A lone
+ * pier reads as a drainpipe.
+ */
+const PIER_WIDE = 4 * ELMO;
+const PIER_PROUD = 3 * ELMO;
+const PIER_FACE = 96 * ELMO;
 /** A roof narrower than this takes no plant. */
 const PLANT_ROOF = 40 * ELMO;
 /** A roof narrower than this takes no parapet: on a housing or a cap it reads as an open box. */
@@ -279,6 +306,55 @@ function rim(
   return g;
 }
 
+// --- bevels --------------------------------------------------------------------
+
+/** How far a bevelled edge cuts in from a wall, and how far down it. */
+const BEVEL_IN = 3 * ELMO;
+const BEVEL_DOWN = 2 * ELMO;
+
+/**
+ * Close up, bevel the edges of each mass with windows where they meet the
+ * air: its top always, its foot where it stands clear of the ground. A mass
+ * cut square reads as a tower sliced up. The bevel slopes enough to take
+ * the finish of the roof above it or the underside below it. Only an upright
+ * mass is bevelled, one whose plan is the same all the way up.
+ */
+export function bevel(placed: Placed[], detail: Detail): void {
+  if (detail !== "close") return;
+  for (const p of placed) {
+    if (!p.windows) continue;
+    p.g.computeBoundingBox();
+    const box = p.g.boundingBox as THREE.Box3;
+    const [y0, y1] = [box.min.y, box.max.y];
+    if (y1 - y0 < 4 * BEVEL_DOWN) continue;
+    const foot = slice(p.g, y0 + EPS);
+    const head = slice(p.g, y1 - EPS);
+    if (
+      !foot ||
+      !head ||
+      Math.abs(Math.abs(area(foot)) - Math.abs(area(head))) >
+        Math.abs(area(foot)) * 0.01
+    )
+      continue;
+    const inset = offset(foot, -BEVEL_IN);
+    // A plan too small to cut into turns inside out.
+    if (area(inset) * area(foot) <= 0) continue;
+    const ring = (plan: Pt[], y: number): Xyz[] =>
+      plan.map(([x, z]) => [x, y, z]);
+    const clear = y0 > EPS;
+    const lo = clear ? y0 + BEVEL_DOWN : y0;
+    const pieces = [
+      loft(ring(foot, lo), ring(foot, y1 - BEVEL_DOWN), !clear),
+      loft(ring(foot, y1 - BEVEL_DOWN), ring(inset, y1)),
+    ];
+    if (clear) pieces.push(loft(ring(inset, y0), ring(foot, lo), true));
+    const g = mergeGeometries(pieces.map((q) => q.toNonIndexed()));
+    if (!g) continue;
+    p.g.dispose();
+    p.g = g;
+  }
+}
+
 // --- the pass ----------------------------------------------------------------
 
 /** A piece of plant: its centre, width and depth on plan, and its foot and top. */
@@ -287,6 +363,7 @@ type Taken = [number, number, number, number, number, number];
 interface Part {
   g: THREE.BufferGeometry;
   finish: keyof Tools;
+  windows: boolean;
   min: number;
   max: number;
 }
@@ -308,10 +385,16 @@ export function addDetail(
   height: number,
   detail: Detail,
 ): void {
-  const parts: Part[] = placed.map(({ g, finish }) => {
+  const parts: Part[] = placed.map(({ g, finish, windows }) => {
     g.computeBoundingBox();
     const box = g.boundingBox as THREE.Box3;
-    return { g, finish, min: box.min.y, max: box.max.y };
+    return {
+      g,
+      finish,
+      windows: windows ?? false,
+      min: box.min.y,
+      max: box.max.y,
+    };
   });
   const rand = seeded(seedOf(id));
   /** Whether any part but `self` covers the point at level `y`. */
@@ -339,10 +422,13 @@ export function addDetail(
       parapet(t, part, top, covered);
     plant(t, part, top, detail, headroom, rand, covered, taken);
   }
-  if (detail === "close")
-    for (const part of parts)
-      if (part.finish === "wall" || part.finish === "alt")
-        bands(t, part, parts);
+  if (detail !== "close") return;
+  canopies(t, parts);
+  entrance(t, parts);
+  for (const part of parts) {
+    if (part.finish === "wall" || part.finish === "alt") bands(t, part, parts);
+    if (part.finish === "ribs" && part.windows) piers(t, part, parts);
+  }
 }
 
 /** A coping round a roof's edges, where the wall under them is straight. */
@@ -504,53 +590,226 @@ function plant(
   }
 }
 
+/**
+ * A ledge standing `by` proud of a part's wall from `y0` to `y1`: a storey's
+ * band or a canopy. It stops short of any other part standing against the
+ * wall, runs only along faces at least `face` long, and is left off where
+ * the wall leans, as on a taper, since it would float off it.
+ */
+function ledge(
+  part: Part,
+  parts: Part[],
+  y0: number,
+  y1: number,
+  by: number,
+  face = 0,
+): THREE.BufferGeometry | null {
+  const tall = y1 - y0;
+  const at = slice(part.g, y0);
+  const lower = slice(part.g, y0 - tall);
+  const upper = slice(part.g, y1 + tall);
+  if (
+    !at ||
+    !lower ||
+    !upper ||
+    Math.abs(Math.abs(area(lower)) - Math.abs(area(upper))) >
+      Math.abs(area(at)) * 0.02
+  )
+    return null;
+  const ring = offset(at, by);
+  const others = parts
+    .filter((p) => p !== part && y1 > p.min - tall && y0 < p.max + tall)
+    .map((p) => slice(p.g, (y0 + y1) / 2))
+    .filter((s): s is Pt[] => s !== null);
+  const n = at.length;
+  return rim(
+    at,
+    ring,
+    (i, f0, f1) => {
+      const j = (i + 1) % n;
+      if (Math.hypot(at[j][0] - at[i][0], at[j][1] - at[i][1]) < face)
+        return false;
+      // Where another part stands against the wall, or covers it, the ledge
+      // stops for that length. Both its ends and its middle must be clear,
+      // so it stops short of what it meets rather than touching it.
+      return [f0, (f0 + f1) / 2, f1].every((f) => {
+        const q: Pt = [
+          ring[i][0] + (ring[j][0] - ring[i][0]) * f,
+          ring[i][1] + (ring[j][1] - ring[i][1]) * f,
+        ];
+        return !others.some((s) => inside(s, q) > -by);
+      });
+    },
+    2 * ELMO,
+    y0,
+    y1,
+    false,
+    true,
+  );
+}
+
+/** Whether a part has a storefront: it stands on the ground, has windows and rises past its first storey. */
+const grounded = (p: Part) =>
+  MASONRY.has(p.finish) && p.windows && p.min < EPS && p.max > STOREY + EPS;
+
 /** A slab edge standing proud of a wall at each storey, where the wall is plain. */
 function bands(t: Tools, part: Part, parts: Part[]): void {
   const first = Math.ceil((part.min + STOREY / 2) / STOREY) * STOREY;
   for (let y = first; y < part.max - STOREY / 2; y += STOREY) {
-    const at = slice(part.g, y);
-    if (!at) continue;
-    // Where the wall leans, as on a taper, the band would float off it.
-    const lower = slice(part.g, y - BAND_HEIGHT);
-    const upper = slice(part.g, y + BAND_HEIGHT);
-    if (
-      !lower ||
-      !upper ||
-      Math.abs(Math.abs(area(lower)) - Math.abs(area(upper))) >
-        Math.abs(area(at)) * 0.02
-    )
-      continue;
-    const ring = offset(at, BAND_PROUD);
-    const others = parts
-      .filter(
-        (p) => p !== part && y > p.min - BAND_HEIGHT && y < p.max + BAND_HEIGHT,
-      )
-      .map((p) => slice(p.g, y))
-      .filter((s): s is Pt[] => s !== null);
-    const n = at.length;
-    const g = rim(
-      at,
-      ring,
-      (i, f0, f1) => {
-        const j = (i + 1) % n;
-        // Where another part stands against the wall, or covers it, the band
-        // stops for that length. A length is shorter than any part is narrow,
-        // a fin included, and both its ends and its middle must be clear, so
-        // the band stops short of what it meets rather than touching it.
-        return [f0, (f0 + f1) / 2, f1].every((f) => {
-          const q: Pt = [
-            ring[i][0] + (ring[j][0] - ring[i][0]) * f,
-            ring[i][1] + (ring[j][1] - ring[i][1]) * f,
-          ];
-          return !others.some((s) => inside(s, q) > -BAND_PROUD);
-        });
-      },
-      2 * ELMO,
+    // The first floor of a part on the ground has its canopy there instead.
+    if (grounded(part) && Math.abs(y - STOREY) < EPS) continue;
+    const g = ledge(
+      part,
+      parts,
       y - BAND_HEIGHT / 2,
       y + BAND_HEIGHT / 2,
-      false,
-      true,
+      BAND_PROUD,
     );
     if (g) t.alt(g);
+  }
+}
+
+/**
+ * A canopy over the storefronts of each part on the ground at least two
+ * storeys tall. On a one-storey podium it would be an eave under its roof.
+ */
+function canopies(t: Tools, parts: Part[]): void {
+  for (const part of parts) {
+    if (!grounded(part) || part.max < 2 * STOREY - EPS) continue;
+    const g = ledge(
+      part,
+      parts,
+      CANOPY_AT,
+      CANOPY_AT + CANOPY_THICK,
+      CANOPY_PROUD,
+      CANOPY_FACE,
+    );
+    if (g) t.dark(g);
+  }
+}
+
+/** Each edge of a plan, longest first, with its middle, its way along and its way out. */
+function edges(plan: Pt[]) {
+  const s = Math.sign(area(plan)) || 1;
+  return plan
+    .map((a, i) => {
+      const b = plan[(i + 1) % plan.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return {
+        len,
+        mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as Pt,
+        along: [(b[0] - a[0]) / len, (b[1] - a[1]) / len] as Pt,
+        out: [(s * (b[1] - a[1])) / len, (-s * (b[0] - a[0])) / len] as Pt,
+        a,
+        b,
+      };
+    })
+    .filter((e) => e.len > 0)
+    .sort((x, y) => y.len - x.len);
+}
+
+/** A box on plan standing out from a wall: `wide` along it, from `from` to `to` out from it. */
+const proudBox = (
+  e: ReturnType<typeof edges>[number],
+  centre: Pt,
+  wide: number,
+  from: number,
+  to: number,
+): Pt[] => {
+  const [ax, az] = e.along;
+  const [ox, oz] = e.out;
+  const h = wide / 2;
+  return [
+    [centre[0] - ax * h + ox * from, centre[1] - az * h + oz * from],
+    [centre[0] + ax * h + ox * from, centre[1] + az * h + oz * from],
+    [centre[0] + ax * h + ox * to, centre[1] + az * h + oz * to],
+    [centre[0] - ax * h + ox * to, centre[1] - az * h + oz * to],
+  ];
+};
+
+/**
+ * One door, on the longest clear face of the largest part with a
+ * storefront: a dark door filling one storefront bay, under a canopy deeper
+ * than the one along the rest of the wall, with clear air over it.
+ */
+function entrance(t: Tools, parts: Part[]): void {
+  const SF = WINDOWS.storefront;
+  const y = STOREY / 2;
+  const ground = parts
+    .filter(grounded)
+    .map((part) => ({ part, plan: slice(part.g, y) }))
+    .filter((g): g is { part: Part; plan: Pt[] } => g.plan !== null)
+    .sort((a, b) => Math.abs(area(b.plan)) - Math.abs(area(a.plan)));
+  const levels = [y, PORCH_AT + PORCH_THICK + 2 * ELMO];
+  for (const { part, plan } of ground) {
+    const others = levels.flatMap((at) =>
+      parts
+        .filter((p) => p !== part && at > p.min - EPS && at < p.max + EPS)
+        .map((p) => slice(p.g, at))
+        .filter((s): s is Pt[] => s !== null),
+    );
+    for (const e of edges(plan)) {
+      const bay = bays(e.len / ELMO, SF.mullion, SF.pier);
+      if (bay.count === 0) break;
+      // The middle bay. The bays are centred, so it is the same bay whichever end they are counted from.
+      const along =
+        (bay.start + SF.mullion * (Math.floor(bay.count / 2) + 0.5)) * ELMO;
+      const centre: Pt = [
+        e.a[0] + e.along[0] * along,
+        e.a[1] + e.along[1] * along,
+      ];
+      const porch = proudBox(e, centre, PORCH_WIDE, 0, PORCH_PROUD);
+      if (porch.some((q) => others.some((s) => inside(s, q) > -EPS))) continue;
+      t.dark(
+        column(proudBox(e, centre, DOOR_WIDE, 0, DOOR_PROUD), 0, DOOR_TALL),
+      );
+      // It hangs in the air, so its underside is closed.
+      t.dark(
+        loft(
+          porch.map(([x, z]): Xyz => [x, PORCH_AT, z]),
+          porch.map(([x, z]): Xyz => [x, PORCH_AT + PORCH_THICK, z]),
+          true,
+        ),
+      );
+      return;
+    }
+  }
+}
+
+/** Piers up each straight face of a ribbed mass, a little apart. */
+function piers(t: Tools, part: Part, parts: Part[]): void {
+  const mid = (part.min + part.max) / 2;
+  const plan = slice(part.g, mid);
+  // Read clear of any bevel at its foot or head.
+  const lower = slice(part.g, part.min + (part.max - part.min) / 4);
+  const upper = slice(part.g, part.max - (part.max - part.min) / 4);
+  // A mass that leans would leave its piers standing off it.
+  if (
+    !plan ||
+    !lower ||
+    !upper ||
+    Math.abs(Math.abs(area(lower)) - Math.abs(area(upper))) >
+      Math.abs(area(plan)) * 0.02
+  )
+    return;
+  const others = parts
+    .filter((p) => p !== part && p.max > part.min && p.min < part.max)
+    .map((p) => slice(p.g, Math.max(p.min, part.min) + EPS * 4))
+    .filter((s): s is Pt[] => s !== null);
+  const R = WINDOWS.ribbon;
+  for (const e of edges(plan)) {
+    if (e.len < PIER_FACE) continue;
+    // On every other mullion of the ribbon windows, short of the corners.
+    const bay = bays(e.len / ELMO, R.mullion);
+    for (let j = 2; j <= bay.count - 2; j += 2) {
+      const along = (bay.start + j * R.mullion) * ELMO;
+      const centre: Pt = [
+        e.a[0] + e.along[0] * along,
+        e.a[1] + e.along[1] * along,
+      ];
+      const foot = proudBox(e, centre, PIER_WIDE, 0, PIER_PROUD);
+      if (foot.some((q) => others.some((s) => inside(s, q) > -EPS))) continue;
+      t.dark(column(foot, part.min, part.max - BEVEL_DOWN));
+    }
   }
 }

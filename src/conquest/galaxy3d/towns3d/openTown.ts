@@ -12,18 +12,25 @@
  * a panel of the planet's rust.
  */
 import type * as THREE from "three";
+import { STOREY } from "../landmarks/facade";
 import { at, type Builder, type Paint } from "../landmarks/kit";
 import type { TownPalette } from "../landmarks/palettes";
-import { addDetail, type Placed } from "./buildingDetail";
+import { addDetail, bevel, type Placed } from "./buildingDetail";
 import type { BuildingModel } from "./buildings";
-import { chamfered, column, plate, rect, shouldered } from "./parts";
+import { chamfered, column, plate, rect, shoulderedSlab } from "./parts";
+import { snapToStoreys } from "./storeys";
 
 const OPEN = ["organic"] as const;
 
 /** How dark the second finish is beside the walls. */
 const PLATE_TONE = 0.72;
 
-export type Add = (g: THREE.BufferGeometry) => void;
+/**
+ * Add a part. A mass has windows if it is at least a storey tall and a
+ * storey deep each way on plan. `rooms` says so for a thinner one that
+ * still holds rooms, such as a narrow wing.
+ */
+export type Add = (g: THREE.BufferGeometry, opts?: { rooms?: boolean }) => void;
 
 /** The finishes a model's parts are added in. */
 export interface Tools {
@@ -41,7 +48,12 @@ export interface Tools {
   green: Add;
 }
 
-const tools = (b: Builder, palette: TownPalette): Tools => {
+/**
+ * The finishes, with punched windows in the walls and the darker cast and a
+ * ribbon in the ribs. Without `windows` none has any, for what stands on a
+ * roof or cannot hold rooms, but each is still drawn a storey at a time.
+ */
+const tools = (b: Builder, palette: TownPalette, windows = true): Tools => {
   const origin = at(0, 0, 0);
   // No grime at the foot: a building's foot is in its neighbours' shadow.
   const settled = { top: palette.top, topCover: palette.topCover, clean: true };
@@ -49,10 +61,17 @@ const tools = (b: Builder, palette: TownPalette): Tools => {
     (color: TownPalette["building"], paint: Paint): Add =>
     (g) =>
       b.add(g, color, origin, paint);
+  const punched = windows ? 1 : 3;
+  const ribbon = windows ? 2 : 3;
   return {
-    wall: add(palette.building, settled),
-    ribs: add(palette.building, { ...settled, kind: 6 }),
-    alt: add(palette.building, { ...settled, kind: 5, tint: () => PLATE_TONE }),
+    wall: add(palette.building, { ...settled, openings: punched }),
+    ribs: add(palette.building, { ...settled, kind: 6, openings: ribbon }),
+    alt: add(palette.building, {
+      ...settled,
+      kind: 5,
+      tint: () => PLATE_TONE,
+      openings: punched,
+    }),
     // Bare metal takes the sun's glint and none of painted metal's scuffs,
     // which are drawn for a model many times a building's size.
     dark: add(palette.dark, { kind: 13, clean: true }),
@@ -60,6 +79,25 @@ const tools = (b: Builder, palette: TownPalette): Tools => {
     green: add(palette.grass, { kind: 2, clean: true }),
   };
 };
+
+/**
+ * Whether a mass can hold rooms: a storey tall, and a storey across each way
+ * on plan unless its model says it holds rooms. A fin, a roof plate or a
+ * bridge has no windows.
+ */
+const roomy = (p: Kept): boolean => {
+  p.g.computeBoundingBox();
+  const b = p.g.boundingBox as THREE.Box3;
+  const tall = Math.min(p.tall, b.max.y - b.min.y) >= STOREY - 1e-9;
+  const deep = Math.min(b.max.x - b.min.x, b.max.z - b.min.z) >= STOREY;
+  return tall && (p.rooms || deep);
+};
+
+/** A part as its model added it, and how tall it was before the snap. */
+interface Kept extends Placed {
+  rooms: boolean;
+  tall: number;
+}
 
 export const model = (
   id: string,
@@ -69,29 +107,46 @@ export const model = (
   parts: (t: Tools, w: number, d: number, h: number) => void,
   /** Set for one of a town's one or two tallest towers. */
   landmark?: boolean,
-): BuildingModel => ({
-  id,
-  lots,
-  height,
-  landmark,
-  settlements: OPEN,
-  build(b, w, d, palette, detail = "town") {
-    const t = tools(b, palette);
-    // Each part is kept as it is added, for the detail added after them.
-    const placed: Placed[] = [];
-    const kept = Object.fromEntries(
-      (Object.keys(t) as (keyof Tools)[]).map((finish) => [
-        finish,
-        (g: THREE.BufferGeometry) => {
-          placed.push({ g, finish });
-          t[finish](g);
-        },
-      ]),
-    ) as unknown as Tools;
-    parts(kept, w, d, height);
-    addDetail(t, placed, id, height, detail);
-  },
-});
+): BuildingModel => {
+  // A whole number of storeys, so the roof is where a floor would be.
+  const storeys = Math.max(1, Math.round(height / STOREY)) * STOREY;
+  return {
+    id,
+    lots,
+    height: storeys,
+    liveryHeight: height,
+    landmark,
+    settlements: OPEN,
+    build(b, w, d, palette, detail = "town") {
+      const t = tools(b, palette);
+      // Each part is kept, moved onto the storeys, then added, and the
+      // detail added after them works from the parts as moved.
+      const placed: Kept[] = [];
+      const kept = Object.fromEntries(
+        (Object.keys(t) as (keyof Tools)[]).map((finish) => [
+          finish,
+          (g: THREE.BufferGeometry, opts?: { rooms?: boolean }) => {
+            g.computeBoundingBox();
+            const box = g.boundingBox as THREE.Box3;
+            placed.push({
+              g,
+              finish,
+              rooms: opts?.rooms ?? false,
+              tall: box.max.y - box.min.y,
+            });
+          },
+        ]),
+      ) as unknown as Tools;
+      parts(kept, w, d, storeys);
+      snapToStoreys(placed, storeys);
+      const plain = tools(b, palette, false);
+      for (const p of placed) p.windows = roomy(p);
+      bevel(placed, detail);
+      for (const p of placed) (p.windows ? t : plain)[p.finish](p.g);
+      addDetail(plain, placed, id, storeys, detail);
+    },
+  };
+};
 
 export const OPEN_TOWN: readonly BuildingModel[] = [
   /* ------------------------------ one lot ------------------------------ */
@@ -132,7 +187,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   // A slab with round shoulders on a podium, a recess down one broad face.
   model("mid-tall", [1, 1], 0.675, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.1 * w), 0, 0.16 * h));
-    t.wall(shouldered(0.9 * w, 0.16 * h, h, 0.22 * w, -0.3 * d, 0.3 * d));
+    t.wall(shoulderedSlab(0.9 * w, 0.16 * h, h, 0.22 * w, -0.3 * d, 0.3 * d));
     t.alt(plate(0.6 * w, 0.2 * d, 0.16 * h, 0.6 * h, 0, -0.39 * d));
     t.dark(plate(0.22 * w, 0.03 * d, 0.22 * h, 0.82 * h, 0, 0.31 * d));
   }),
@@ -140,7 +195,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   // A slim core carrying three blocks, one above the other.
   model("stack", [1, 1], 0.9, (t, w, d, h) => {
     const block = chamfered(0.96 * w, 0.96 * d, 0.14 * w);
-    t.alt(column(chamfered(0.62 * w, 0.62 * d, 0.1 * w), 0, 0.94 * h));
+    t.dark(column(chamfered(0.62 * w, 0.62 * d, 0.1 * w), 0, 0.94 * h));
     t.ribs(column(block, 0.04 * h, 0.3 * h));
     t.ribs(column(block, 0.38 * h, 0.6 * h));
     t.wall(column(block, 0.68 * h, 0.86 * h));
@@ -180,10 +235,21 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   model("tall-tower", [1, 1], 1.8, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.1 * w), 0, 0.07 * h));
     t.wall(
-      shouldered(0.9 * d, 0.07 * h, h, 0.3 * d, -0.47 * w, -0.12 * w, 0, true),
+      shoulderedSlab(
+        0.9 * d,
+        0.07 * h,
+        h,
+        0.3 * d,
+        -0.47 * w,
+        -0.12 * w,
+        0,
+        true,
+      ),
+      // Each slab is thin, but holds a row of rooms.
+      { rooms: true },
     );
     t.wall(
-      shouldered(
+      shoulderedSlab(
         0.9 * d,
         0.07 * h,
         0.84 * h,
@@ -193,6 +259,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
         0,
         true,
       ),
+      { rooms: true },
     );
     t.dark(plate(0.26 * w, 0.6 * d, 0.07 * h, 0.76 * h));
     t.alt(plate(0.94 * w, 0.44 * d, 0.56 * h, 0.59 * h));
@@ -208,7 +275,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
     t.wall(column(shaft, 0.74 * h, 0.9 * h, neck));
     t.wall(column(neck, 0.9 * h, h));
     t.alt(
-      shouldered(
+      shoulderedSlab(
         0.7 * d,
         0.06 * h,
         0.46 * h,
@@ -235,7 +302,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   model("hall", [2, 1], 0.55, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.1 * d), 0, 0.12 * h));
     t.ribs(
-      shouldered(
+      shoulderedSlab(
         0.8 * d,
         0.12 * h,
         0.8 * h,
@@ -263,7 +330,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   model("slab", [2, 1], 0.9, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.1 * d), 0, 0.1 * h));
     t.wall(
-      shouldered(
+      shoulderedSlab(
         0.84 * d,
         0.1 * h,
         0.88 * h,
@@ -385,9 +452,11 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
     t.wall(column(body, 0.08 * h, 0.8 * h));
     t.wall(column(body, 0.8 * h, 0.9 * h, head));
     t.ribs(column(head, 0.9 * h, h));
-    t.alt(shouldered(0.5 * w, 0.08 * h, 0.52 * h, 0.1 * w, 0.24 * d, 0.47 * d));
     t.alt(
-      shouldered(
+      shoulderedSlab(0.5 * w, 0.08 * h, 0.52 * h, 0.1 * w, 0.24 * d, 0.47 * d),
+    );
+    t.alt(
+      shoulderedSlab(
         0.36 * w,
         0.08 * h,
         0.66 * h,
@@ -406,7 +475,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   model("twin", [2, 2], 3.0, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.12 * w), 0, 0.05 * h));
     t.wall(
-      shouldered(
+      shoulderedSlab(
         0.7 * d,
         0.05 * h,
         h,
@@ -418,7 +487,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
       ),
     );
     t.wall(
-      shouldered(
+      shoulderedSlab(
         0.7 * d,
         0.05 * h,
         0.82 * h,
@@ -452,7 +521,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
         plate(0.14 * w, 0.03 * d, 0.24 * h, 0.76 * h, 0, side * 0.285 * d),
       );
       t.alt(
-        shouldered(
+        shoulderedSlab(
           0.4 * d,
           0.04 * h,
           (side < 0 ? 0.62 : 0.48) * h,

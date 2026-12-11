@@ -5,6 +5,7 @@
  * page never rebakes a model.
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import type { Shared } from "./package-layout";
 
 /** The package README's title, which every page links back to. */
 export const TOP = "Coilbox conquest town models";
@@ -61,23 +62,34 @@ function modelCell(m: Listed, path: string, baked: boolean): string {
 /** A model's size, as "x by z unit, y unit tall" at one scale. */
 export type Size = (scale: number, unit: string) => string;
 
-/** A model's page: every colourway, with links to its files here and in recoil/. */
+/**
+ * A model's page: every colourway, with links to its files here and in
+ * recoil/. `shared` names each baked colourway's shared textures, and a bake
+ * without textures has none.
+ */
 export function modelReadme(
   m: Listed,
   size: Size,
   scales: { mm: number; elmos: number },
-  baked: boolean,
+  shared: Record<string, Shared>,
 ): string {
+  const baked = m.ids.some((id) => shared[id]);
   const files = [
     `[STL](${m.name}.stl)`,
     ...(baked ? [`[ambient occlusion map](${m.name}_ao.png)`] : []),
   ];
+  const units = "../../recoil/unittextures/";
   const cell = (id: string) => {
+    const name = `${m.folder}-${m.name}-${id}`;
     const links = [
       `[OBJ](colourways/${m.name}-${id}.obj)`,
-      `[texture](textures/${id}.png)`,
-      ...(baked ? [`[normals](textures/${id}_normals.png)`] : []),
-      `[s3o](../../recoil/objects3d/${m.folder}-${m.name}-${id}.s3o)`,
+      ...(shared[id]
+        ? [
+            `[texture](${units}${name}.png)`,
+            `[normals](${units}${shared[id].normals})`,
+            `[s3o](../../recoil/objects3d/${name}.s3o)`,
+          ]
+        : []),
     ];
     const picture = baked
       ? `<img src="previews/${id}.png" width="${PREVIEW_SHOWN}" alt="${m.name} in ${id}"><br>`

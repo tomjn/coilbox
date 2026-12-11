@@ -4,6 +4,8 @@
  * part too small to show at the closest the camera comes still breaks up an
  * outline or a roof, which is what it is for.
  */
+
+import { ELMO } from "../landmarks/facade";
 import type { BuildingModel } from "./buildings";
 import { model, type Tools } from "./openTown";
 import { beam, chamfered, column, mast, plate, rect, round } from "./parts";
@@ -22,10 +24,30 @@ export const OPEN_TOWN_DETAIL: readonly BuildingModel[] = [
 
   // Three wings round a garden court, open to the street.
   model("court", [1, 1], 0.24, (t, w, d, h) => {
-    t.wall(plate(w, 0.3 * d, 0, 0.8 * h, 0, -0.35 * d));
-    t.wall(plate(0.3 * w, 0.7 * d, 0, 0.7 * h, -0.35 * w, 0.15 * d));
-    t.ribs(plate(0.3 * w, 0.7 * d, 0, h, 0.35 * w, 0.15 * d));
-    t.green(plate(0.4 * w, 0.7 * d, 0, 0.14 * h, 0, 0.15 * d));
+    // Each wing is narrower than a storey, but holds a row of rooms.
+    t.wall(plate(w, 0.3 * d, 0, 0.8 * h, 0, -0.35 * d), { rooms: true });
+    t.wall(plate(0.3 * w, 0.7 * d, 0, 0.7 * h, -0.35 * w, 0.15 * d), {
+      rooms: true,
+    });
+    t.ribs(plate(0.3 * w, 0.7 * d, 0, h, 0.35 * w, 0.15 * d), { rooms: true });
+    // A lawn laid low in the court, inside a stone kerb.
+    const [lw, ld, kerb] = [0.4 * w, 0.7 * d, 3 * ELMO];
+    t.green(plate(lw - 2 * kerb, ld - 2 * kerb, 0, 4 * ELMO, 0, 0.15 * d));
+    for (const side of [-1, 1]) {
+      t.alt(
+        plate(lw, kerb, 0, 6 * ELMO, 0, 0.15 * d + (side * (ld - kerb)) / 2),
+      );
+      t.alt(
+        plate(
+          kerb,
+          ld - 2 * kerb,
+          0,
+          6 * ELMO,
+          (side * (lw - kerb)) / 2,
+          0.15 * d,
+        ),
+      );
+    }
     t.alt(plate(0.5 * w, 0.16 * d, 0.8 * h, 0.92 * h, -0.1 * w, -0.35 * d));
     t.dark(plate(0.12 * w, 0.12 * d, 0.7 * h, 0.86 * h, -0.35 * w, 0.3 * d));
   }),
@@ -33,6 +55,7 @@ export const OPEN_TOWN_DETAIL: readonly BuildingModel[] = [
   // A block with a glazed slope down one side.
   model("atrium", [1, 1], 0.42, (t, w, d, h) => {
     t.wall(column(chamfered(0.6 * w, d, 0.08 * w, -0.2 * w, 0), 0, 0.8 * h));
+    // The atrium: a hall under a glazed slope, narrow but no fin.
     t.ribs(
       column(
         rect(0.42 * w, 0.9 * d, 0.29 * w, 0),
@@ -40,6 +63,7 @@ export const OPEN_TOWN_DETAIL: readonly BuildingModel[] = [
         0.72 * h,
         rect(0.04 * w, 0.9 * d, 0.1 * w, 0),
       ),
+      { rooms: true },
     );
     t.alt(plate(0.4 * w, 0.5 * d, 0.8 * h, h, -0.24 * w, -0.1 * d));
     t.dark(plate(0.14 * w, 0.2 * d, 0.8 * h, 0.9 * h, -0.24 * w, 0.32 * d));
@@ -50,7 +74,8 @@ export const OPEN_TOWN_DETAIL: readonly BuildingModel[] = [
     t.alt(plate(w, d, 0, 0.1 * h));
     t.ribs(column(rect(0.8 * w, 0.66 * d), 0.1 * h, 0.92 * h));
     for (let i = -2; i <= 2; i++)
-      t.wall(plate(0.07 * w, 0.9 * d, 0.1 * h, 0.96 * h, i * 0.2 * w, 0));
+      // Close enough together that the slab's ends show past the last fin.
+      t.wall(plate(0.07 * w, 0.9 * d, 0.1 * h, 0.96 * h, i * 0.17 * w, 0));
     t.alt(plate(0.5 * w, 0.4 * d, 0.92 * h, h));
   }),
 
@@ -104,8 +129,9 @@ export const OPEN_TOWN_DETAIL: readonly BuildingModel[] = [
   model("pier-tower", [1, 1], 1.65, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.1 * w), 0, 0.06 * h));
     t.wall(column(rect(0.76 * w, 0.76 * d), 0.06 * h, 0.9 * h));
-    t.ribs(plate(0.3 * w, 0.82 * d, 0.1 * h, 0.86 * h));
-    t.ribs(plate(0.82 * w, 0.3 * d, 0.1 * h, 0.86 * h));
+    // The glazed strips are narrow, but run into the shaft's floors.
+    t.ribs(plate(0.3 * w, 0.82 * d, 0.1 * h, 0.86 * h), { rooms: true });
+    t.ribs(plate(0.82 * w, 0.3 * d, 0.1 * h, 0.86 * h), { rooms: true });
     corners(0.36 * w, 0.36 * d, (x, z) =>
       t.alt(plate(0.16 * w, 0.16 * d, 0.06 * h, 0.95 * h, x, z)),
     );
