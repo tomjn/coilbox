@@ -32,6 +32,18 @@ pub fn decode(ext: &str, bytes: &[u8]) -> Option<image::RgbaImage> {
     }
 }
 
+/// `picture`, decoded from a map file with extension `ext`, turned the way the
+/// engine holds it. `CBitmap::Load` flips every `.dds` outside `unitpics`
+/// upside down, so a texture stretched over a whole map, such as a splat
+/// distribution, is drawn the other way up from how the file looks, and maps
+/// are made for that. Everything else the engine loads as it looks.
+pub fn as_the_engine_holds_it(ext: &str, mut picture: image::RgbaImage) -> image::RgbaImage {
+    if ext.eq_ignore_ascii_case("dds") {
+        image::imageops::flip_vertical_in_place(&mut picture);
+    }
+    picture
+}
+
 /// Whether a webview can be relied on to decode this format, given that [`decode`]
 /// can. A caller writing a file for the webview to fetch re-encodes these as PNG
 /// and passes everything else through.
@@ -436,6 +448,18 @@ fn bc_format(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_engine_holds_a_dds_upside_down_and_anything_else_as_it_looks() {
+        let mut picture = image::RgbaImage::new(1, 2);
+        picture.put_pixel(0, 0, image::Rgba([255, 0, 0, 255]));
+        let top = |p: &image::RgbaImage| p.get_pixel(0, 0).0;
+        assert_eq!(top(&as_the_engine_holds_it("DDS", picture.clone())), [0; 4]);
+        assert_eq!(
+            top(&as_the_engine_holds_it("png", picture)),
+            [255, 0, 0, 255]
+        );
+    }
 
     /// One 2 by 1 uncompressed 8-bit colour-mapped TGA with a 24-bit colour
     /// map: red then green. `attribute_bits` goes in the image descriptor's low

@@ -5112,7 +5112,18 @@ export interface MapTextureResult {
   /** Where in the map's file system it came from, such as `maps/grain.bmp`
    *  or the engine's own `bitmaps/detailtex2.bmp`. */
   path?: string;
+  /** For `splatDistrTex` only: the map's `splats` table, with the engine's
+   *  defaults filled in. */
+  splats?: SplatChannels;
   errors: string[];
+}
+
+/** A map's `splats.texScales` and `splats.texMults`: per channel of its splat
+ *  distribution, how many times a world unit the layer repeats and how
+ *  strongly it counts. */
+export interface SplatChannels {
+  texScales: [number, number, number, number];
+  texMults: [number, number, number, number];
 }
 
 /**

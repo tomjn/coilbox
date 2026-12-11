@@ -5,9 +5,11 @@ vi.mock("../../bindings", () => ({ mcReadMapTexture: vi.fn() }));
 vi.mock("@/play/config", () => ({ usePreferredTarget: () => ({}) }));
 
 import {
+  DEFAULT_SPLAT_CHANNELS,
   DETAIL_TEX_RES,
   detailTiling,
   type MapTextureReads,
+  resolveMapSplats,
   resolveMapTexture,
 } from "./mapDetailTexture";
 
@@ -104,5 +106,83 @@ describe("resolveMapTexture", () => {
         reads(null, ENGINE),
       ),
     ).resolves.toBeNull();
+  });
+});
+
+/** Unitsync reads answering per resource, as the worker does for an
+ *  installed map. A resource left out reads as nothing. */
+function unitsyncReads(
+  answers: Record<string, Record<string, unknown>>,
+): MapTextureReads {
+  return {
+    folder: vi.fn(() => Promise.resolve({})),
+    unitsync: vi.fn(({ resource }: { resource: string }) =>
+      Promise.resolve({ errors: [], ...answers[resource] }),
+    ),
+  } as never;
+}
+
+const PATTERNS = "data:image/png;base64,patterns";
+const DISTRIBUTION = "data:image/png;base64,distribution";
+const CHANNELS = {
+  texScales: [0.004, 0.007, 0.003, 0.0018],
+  texMults: [0.4, 0.4, 0.65, 0.9],
+};
+const map = { ...engine, mapName: "Green River Confluence v10" };
+
+describe("resolveMapSplats", () => {
+  it("pairs the map's patterns with its distribution and splats table", async () => {
+    const r = unitsyncReads({
+      splatDetailTex: { dataUrl: PATTERNS },
+      splatDistrTex: { dataUrl: DISTRIBUTION, splats: CHANNELS },
+    });
+    await expect(resolveMapSplats(map, r)).resolves.toEqual({
+      detailSrc: PATTERNS,
+      distribution: { src: DISTRIBUTION, ...CHANNELS },
+    });
+  });
+
+  it("is null with only the patterns, so the plain detail texture stays", async () => {
+    const r = unitsyncReads({ splatDetailTex: { dataUrl: PATTERNS } });
+    await expect(resolveMapSplats(map, r)).resolves.toBeNull();
+  });
+
+  it("is null with only the distribution", async () => {
+    const r = unitsyncReads({
+      splatDistrTex: { dataUrl: DISTRIBUTION, splats: CHANNELS },
+    });
+    await expect(resolveMapSplats(map, r)).resolves.toBeNull();
+  });
+
+  it("takes the engine's defaults when the read carries no splats table", async () => {
+    expect(DEFAULT_SPLAT_CHANNELS).toEqual({
+      texScales: [0.02, 0.02, 0.02, 0.02],
+      texMults: [1, 1, 1, 1],
+    });
+    const r = unitsyncReads({
+      splatDetailTex: { dataUrl: PATTERNS },
+      splatDistrTex: { dataUrl: DISTRIBUTION },
+    });
+    await expect(resolveMapSplats(map, r)).resolves.toEqual({
+      detailSrc: PATTERNS,
+      distribution: { src: DISTRIBUTION, ...DEFAULT_SPLAT_CHANNELS },
+    });
+  });
+
+  it("reads a map folder's own splats table", async () => {
+    const r = {
+      folder: vi.fn(({ resource }: { resource: string }) =>
+        Promise.resolve(
+          resource === "splatDistrTex"
+            ? { dataUrl: DISTRIBUTION, splats: CHANNELS }
+            : { dataUrl: PATTERNS },
+        ),
+      ),
+      unitsync: vi.fn(),
+    } as never as MapTextureReads;
+    await expect(resolveMapSplats({ folder: "/maps/x" }, r)).resolves.toEqual({
+      detailSrc: PATTERNS,
+      distribution: { src: DISTRIBUTION, ...CHANNELS },
+    });
   });
 });

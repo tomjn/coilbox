@@ -37,7 +37,7 @@ import {
 } from "../../skyboxNote";
 import { generatedSkyCanvas } from "../../skyCanvas";
 import { skyboxImageKind } from "../../skyPanorama";
-import { detailTiling } from "./mapDetailTexture";
+import { detailTiling, type MapSplats } from "./mapDetailTexture";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
 import { WheelCoalescer } from "./wheelCoalescer";
 import { groundHit, releaseWheel } from "./wheelGate";
@@ -269,8 +269,20 @@ type Stage = {
   setColour: (colour: THREE.Texture | null) => void;
   /** Lay the detail texture over the colour, or take it off with null. */
   setDetail: (detail: THREE.Texture | null) => void;
+  /** Lay colour splats over the colour in place of the detail texture, or
+   *  go back to the detail texture with null. */
+  setSplats: (splats: SplatTextures | null) => void;
   /** The map's own sky, or null for the one built from its mapinfo. */
   setSky: (sky: THREE.Texture | null) => void;
+};
+
+/** A map's colour splats as the shader takes them: the four patterns, the
+ *  distribution weighing them, and each channel's tiling and strength. */
+type SplatTextures = {
+  detail: THREE.Texture;
+  distribution: THREE.Texture;
+  texScales: MapSplats["distribution"]["texScales"];
+  texMults: MapSplats["distribution"]["texMults"];
 };
 
 /**
@@ -342,6 +354,7 @@ export function MapPreview3D({
   heightRange,
   textureSrc,
   detailSrc,
+  splats,
   minHeight,
   maxHeight,
   worldWidth,
@@ -382,6 +395,13 @@ export function MapPreview3D({
    * drawn until it lands.
    */
   detailSrc?: string | null;
+  /**
+   * The map's colour splats, drawn in place of the detail texture as the
+   * engine does when the map has both its patterns and its distribution
+   * (issue #5863). Null when it has not, which leaves the detail texture.
+   * Undefined while still being read, and no grain is drawn until it lands.
+   */
+  splats?: MapSplats | null;
   /**
    * The map's own 16 bit heights, displaced from directly (issue #1730).
    *
@@ -719,8 +739,19 @@ export function MapPreview3D({
         // sum is made on the colour turned back. Only on while there is a
         // colour to add to, so never on the wireframe, and `detailOn` holds it
         // off until a detail texture lands.
+        //
+        // Colour splats replace it when the map has them, as in the engine's
+        // GetDetailTextureColor: each channel of the pattern texture tiles at
+        // its own scale of world units and goes to -1..+1 on its own, then the
+        // distribution, stretched over the whole map and scaled by each
+        // channel's strength, weighs the four into one grey to add.
         const detailMap: { value: THREE.Texture | null } = { value: null };
         const detailOn = { value: 0 };
+        const splatOn = { value: 0 };
+        const splatDetail: { value: THREE.Texture | null } = { value: null };
+        const splatDistr: { value: THREE.Texture | null } = { value: null };
+        const splatScales = { value: new THREE.Vector4() };
+        const splatMults = { value: new THREE.Vector4() };
         const detailCompile = (
           shader: THREE.WebGLProgramParametersWithUniforms,
         ) => {
@@ -729,19 +760,45 @@ export function MapPreview3D({
           shader.uniforms.detailRepeat = {
             value: new THREE.Vector2(...detailTiling(worldWidth, worldHeight)),
           };
+          shader.uniforms.splatOn = splatOn;
+          shader.uniforms.splatDetail = splatDetail;
+          shader.uniforms.splatDistr = splatDistr;
+          shader.uniforms.splatScales = splatScales;
+          shader.uniforms.splatMults = splatMults;
+          shader.uniforms.mapWorld = {
+            value: new THREE.Vector2(worldWidth, worldHeight),
+          };
           shader.fragmentShader = shader.fragmentShader
             .replace(
               "#include <common>",
               `#include <common>
 uniform sampler2D detailMap;
 uniform vec2 detailRepeat;
-uniform float detailOn;`,
+uniform float detailOn;
+uniform float splatOn;
+uniform sampler2D splatDetail;
+uniform sampler2D splatDistr;
+uniform vec4 splatScales;
+uniform vec4 splatMults;
+uniform vec2 mapWorld;`,
             )
             .replace(
               "#include <map_fragment>",
               `#include <map_fragment>
 {
-  vec3 detail = texture2D( detailMap, vMapUv * detailRepeat ).rgb * 2.0 - 1.0;
+  vec3 detail;
+  if ( splatOn > 0.5 ) {
+    vec2 world = vMapUv * mapWorld;
+    vec4 patterns = vec4(
+      texture2D( splatDetail, world * splatScales.r ).r,
+      texture2D( splatDetail, world * splatScales.g ).g,
+      texture2D( splatDetail, world * splatScales.b ).b,
+      texture2D( splatDetail, world * splatScales.a ).a
+    ) * 2.0 - 1.0;
+    detail = vec3( dot( patterns, texture2D( splatDistr, vMapUv ) * splatMults ) );
+  } else {
+    detail = texture2D( detailMap, vMapUv * detailRepeat ).rgb * 2.0 - 1.0;
+  }
   vec3 raw = sRGBTransferOETF( diffuseColor ).rgb + detail * detailOn;
   diffuseColor.rgb = sRGBTransferEOTF( vec4( max( raw, 0.0 ), 1.0 ) ).rgb;
 }`,
@@ -1232,10 +1289,25 @@ uniform vec2 wPlane;`,
           captureReflection();
           render();
         };
+        // The grain is on while whichever one the map draws has landed.
+        const grainOn = () => (splatOn.value || detailMap.value ? 1 : 0);
         const setDetail: Stage["setDetail"] = (detail) => {
           if (cancelled) return;
           detailMap.value = detail;
-          detailOn.value = detail ? 1 : 0;
+          detailOn.value = grainOn();
+          captureReflection();
+          render();
+        };
+        const setSplats: Stage["setSplats"] = (splats) => {
+          if (cancelled) return;
+          splatOn.value = splats ? 1 : 0;
+          splatDetail.value = splats?.detail ?? null;
+          splatDistr.value = splats?.distribution ?? null;
+          if (splats) {
+            splatScales.value.set(...splats.texScales);
+            splatMults.value.set(...splats.texMults);
+          }
+          detailOn.value = grainOn();
           captureReflection();
           render();
         };
@@ -1263,6 +1335,7 @@ uniform vec2 wPlane;`,
           setRelief,
           setColour,
           setDetail,
+          setSplats,
           setSky,
         });
       }
@@ -1386,10 +1459,12 @@ uniform vec2 wPlane;`,
 
   // The detail texture over the colour, tiled to break up its blur up close:
   // the one the engine would draw, else a grain of the preview's own when
-  // neither the map's nor the engine's would read. Nothing while it is still
-  // being read, so the grain does not change under the viewer.
+  // neither the map's nor the engine's would read. Nothing while it or the
+  // map's splats are still being read, so the grain does not change under the
+  // viewer.
+  const splatsKnown = splats !== undefined;
   useEffect(() => {
-    if (!stage || detailSrc === undefined) return;
+    if (!stage || detailSrc === undefined || !splatsKnown) return;
     let cancelled = false;
     let tex: THREE.Texture | undefined;
     const lay = (loaded: THREE.Texture) => {
@@ -1413,7 +1488,44 @@ uniform vec2 wPlane;`,
       stage.setDetail(null);
       tex?.dispose();
     };
-  }, [stage, detailSrc]);
+  }, [stage, detailSrc, splatsKnown]);
+
+  // The map's colour splats in place of the detail texture, once both their
+  // textures have loaded. Either failing leaves the detail texture.
+  useEffect(() => {
+    if (!stage || !splats) return;
+    let cancelled = false;
+    const loaded: THREE.Texture[] = [];
+    const load = (src: string, wrap: THREE.Wrapping) =>
+      new THREE.TextureLoader().loadAsync(src).then((tex) => {
+        if (cancelled) tex.dispose();
+        else loaded.push(tex);
+        // Weights and patterns are data, which the engine adds as stored.
+        tex.colorSpace = THREE.NoColorSpace;
+        tex.wrapS = wrap;
+        tex.wrapT = wrap;
+        return tex;
+      });
+    Promise.all([
+      load(splats.detailSrc, THREE.RepeatWrapping),
+      load(splats.distribution.src, THREE.ClampToEdgeWrapping),
+    ])
+      .then(([detail, distribution]) => {
+        if (cancelled) return;
+        stage.setSplats({
+          detail,
+          distribution,
+          texScales: splats.distribution.texScales,
+          texMults: splats.distribution.texMults,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      stage.setSplats(null);
+      for (const tex of loaded) tex.dispose();
+    };
+  }, [stage, splats]);
 
   // The map's own skybox when it ships one that reads. A skybox that will not
   // read says so on the preview rather than looking the same as a map that

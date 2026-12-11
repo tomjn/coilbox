@@ -79,7 +79,10 @@ import AdvancedOptions, {
 import { HelpTip, LearnMore, WIKI } from "./components/Help";
 import MapinfoOptions from "./components/MapinfoOptions";
 import { MapPreview3D } from "./components/MapPreview3D";
-import { useFolderDetailTexture } from "./components/mapDetailTexture";
+import {
+  useFolderDetailTexture,
+  useFolderSplats,
+} from "./components/mapDetailTexture";
 import { PathField } from "./components/PathField";
 import { CompiledPlayability } from "./components/PlayabilityPanel";
 
@@ -154,6 +157,7 @@ export default function CompilePage() {
   const [appearance, setAppearance] = useState<MapAppearance | null>(null);
   const [skyboxSrc, setSkyboxSrc] = useState<string | null>(null);
   const detailSrc = useFolderDetailTexture(maintexture || undefined);
+  const splats = useFolderSplats(maintexture || undefined);
 
   // mapcompile requires the texture's dimensions to be a multiple of 1024.
   const textureSizeBad =
@@ -855,6 +859,7 @@ export default function CompilePage() {
                 appearance={withFormSky(appearance, toMapinfoForm(mapinfo))}
                 skyboxSrc={skyboxSrc}
                 detailSrc={detailSrc}
+                splats={splats}
               />
             </div>
           )}

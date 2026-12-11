@@ -423,7 +423,57 @@ pub struct MapTextureOutput {
     /// the engine's own `bitmaps/detailtex2.bmp`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub path: Option<String>,
+    /// For `splatDistrTex` only: how each of the distribution's four channels
+    /// tiles and weighs its layer, from the map's `splats` table.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub splats: Option<SplatChannels>,
     pub errors: Vec<String>,
+}
+
+/// A map's `splats.texScales` and `splats.texMults`: per channel of the splat
+/// distribution, how many times a world unit its layer repeats and how strongly
+/// it counts. The engine reads each as four numbers, a table or a string of
+/// four, and takes its default for the whole of either when it cannot read all
+/// four (`CMapInfo::ReadSplats`, `LuaTable::GetFloat4`).
+#[derive(Serialize, Debug, Clone, Copy, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SplatChannels {
+    pub tex_scales: [f32; 4],
+    pub tex_mults: [f32; 4],
+}
+
+impl SplatChannels {
+    /// The engine's `texScales` when a map gives none: `SMF_DETAILTEX_RES`,
+    /// the plain detail texture's tiling.
+    pub const DEFAULT_SCALES: [f32; 4] = [0.02; 4];
+    pub const DEFAULT_MULTS: [f32; 4] = [1.0; 4];
+
+    /// The channels from whatever the map gave for each, in the engine's way:
+    /// all four numbers, or the default for that whole field.
+    pub fn from_read(scales: Option<[f32; 4]>, mults: Option<[f32; 4]>) -> Self {
+        Self {
+            tex_scales: scales.unwrap_or(Self::DEFAULT_SCALES),
+            tex_mults: mults.unwrap_or(Self::DEFAULT_MULTS),
+        }
+    }
+}
+
+impl Default for SplatChannels {
+    fn default() -> Self {
+        Self::from_read(None, None)
+    }
+}
+
+/// Four numbers from a string such as `"0.01 0.02 0.02 0.01"`, the other form
+/// `LuaTable::GetFloat4` accepts. `None` unless the first four words are all
+/// numbers.
+pub fn parse_float4(s: &str) -> Option<[f32; 4]> {
+    let mut words = s.split_whitespace().map(|w| w.parse::<f32>().ok());
+    let mut out = [0.0; 4];
+    for slot in &mut out {
+        *slot = words.next()??;
+    }
+    Some(out)
 }
 
 /// One game's resolved header art in the batch `game-headers` output. `data_url`
@@ -1908,4 +1958,46 @@ pub struct ScanOutput {
     pub init_failure: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sync_version: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn four_numbers_read_from_a_string_as_the_engine_reads_them() {
+        assert_eq!(
+            parse_float4(" 0.01 0.02  0.03 0.04 extra"),
+            Some([0.01, 0.02, 0.03, 0.04])
+        );
+        assert_eq!(parse_float4("0.01 0.02 0.03"), None);
+        assert_eq!(parse_float4("0.01 x 0.03 0.04"), None);
+    }
+
+    #[test]
+    fn a_splats_field_the_map_leaves_out_takes_the_engine_default() {
+        let read = SplatChannels::from_read(None, Some([0.5; 4]));
+        assert_eq!(read.tex_scales, [0.02; 4]);
+        assert_eq!(read.tex_mults, [0.5; 4]);
+        assert_eq!(
+            SplatChannels::default(),
+            SplatChannels::from_read(Some([0.02; 4]), Some([1.0; 4]))
+        );
+    }
+
+    #[test]
+    fn a_distribution_read_carries_its_splats_under_camel_case_names() {
+        let out = MapTextureOutput {
+            splats: Some(SplatChannels::default()),
+            ..Default::default()
+        };
+        let json = serde_json::to_value(&out).unwrap();
+        assert_eq!(json["splats"]["texScales"][0], 0.02f32 as f64);
+        assert_eq!(
+            json["splats"]["texMults"],
+            serde_json::json!([1.0, 1.0, 1.0, 1.0])
+        );
+        let plain = serde_json::to_value(MapTextureOutput::default()).unwrap();
+        assert!(plain.get("splats").is_none());
+    }
 }

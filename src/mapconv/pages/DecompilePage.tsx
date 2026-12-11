@@ -34,7 +34,10 @@ import { useMapconvConfig } from "../config";
 import { type DecompileResult, useDecompileDraft } from "../drafts";
 import { useMapProjects } from "../projects";
 import { MapPreview3D } from "./components/MapPreview3D";
-import { useFolderDetailTexture } from "./components/mapDetailTexture";
+import {
+  useFolderDetailTexture,
+  useFolderSplats,
+} from "./components/mapDetailTexture";
 import { PathField } from "./components/PathField";
 
 // A `.sdd` is a directory archive — it can't be picked via the file dialog's
@@ -80,6 +83,7 @@ export default function DecompilePage() {
   const [logLines, setLogLines] = useState<LogLine[]>([]);
   const [result, setResult] = useState<Result | null>(() => draft.result);
   const detailSrc = useFolderDetailTexture(result?.directory);
+  const splats = useFolderSplats(result?.directory);
   const [runError, setRunError] = useState<string | null>(null);
   const [probe, setProbe] = useState<{
     available: boolean;
@@ -371,6 +375,7 @@ export default function DecompilePage() {
                   appearance={result.appearance}
                   skyboxSrc={result.skyboxSrc}
                   detailSrc={detailSrc}
+                  splats={splats}
                 />
               )}
               <div className="mt-3 flex flex-wrap gap-2">
