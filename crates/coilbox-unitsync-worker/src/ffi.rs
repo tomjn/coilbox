@@ -113,6 +113,25 @@ pub(crate) unsafe fn cstr(p: *const c_char) -> Option<String> {
     }
 }
 
+/// Enter the table `sub` finds under `key` (`lpSubTableStr` or `lpSubTableInt`),
+/// run `read` inside it, and leave it. `None` when the key holds no table.
+///
+/// unitsync pushes a table even when it finds none (`LuaParserAPI.cpp` does
+/// `luaTables.push_back` before it looks), so the `lpPopTable` here runs on a
+/// miss as well. Every table read in this crate goes through it, which keeps a
+/// missing table from leaving the next read inside the wrong one.
+unsafe fn in_table<K, R>(
+    sub: unsafe extern "C" fn(K) -> c_int,
+    pop: VoidFn,
+    key: K,
+    read: impl FnOnce() -> R,
+) -> Option<R> {
+    let found = sub(key) != 0;
+    let out = found.then(read);
+    pop();
+    out
+}
+
 /// What unitsync writes into its string buffer instead of a value that does not
 /// fit in it (`GetStr` in `unitsync.cpp`, buffer size 100,000 bytes). It reads
 /// back like any other string, so anything that sees it must treat it as a lost
@@ -1405,23 +1424,20 @@ impl Unitsync {
                 return Vec::new();
             }
             execute();
-            if root() != 0 && sub_str(teams_key.as_ptr()) != 0 {
-                let count = int_count();
-                for i in 0..count {
-                    let key = int_entry(i);
-                    if sub_int(key) != 0 {
-                        if sub_str(startpos_key.as_ptr()) != 0 {
-                            let x = float_val(x_key.as_ptr(), f32::MIN);
-                            let z = float_val(z_key.as_ptr(), f32::MIN);
-                            if x > f32::MIN && z > f32::MIN {
-                                positions.push((x, z));
-                            }
-                            pop(); // startPos
-                        }
-                        pop(); // teams[i]
+            if root() != 0 {
+                in_table(sub_str, pop, teams_key.as_ptr(), || {
+                    for i in 0..int_count() {
+                        in_table(sub_int, pop, int_entry(i), || {
+                            in_table(sub_str, pop, startpos_key.as_ptr(), || {
+                                let x = float_val(x_key.as_ptr(), f32::MIN);
+                                let z = float_val(z_key.as_ptr(), f32::MIN);
+                                if x > f32::MIN && z > f32::MIN {
+                                    positions.push((x, z));
+                                }
+                            });
+                        });
                     }
-                }
-                pop(); // teams
+                });
             }
             close();
         }
@@ -1489,13 +1505,10 @@ impl Unitsync {
             }
             // `GetInt` truncates, as `lua_tointeger` does.
             let extractor_radius = read(&radius_key).map(f32::trunc);
-            let (min_height, max_height) = if sub_str(smf_key.as_ptr()) != 0 {
-                let found = (read(&min_key), read(&max_key));
-                pop();
-                found
-            } else {
-                (None, None)
-            };
+            let (min_height, max_height) = in_table(sub_str, pop, smf_key.as_ptr(), || {
+                (read(&min_key), read(&max_key))
+            })
+            .unwrap_or((None, None));
             close();
             Some(MapinfoValues {
                 min_height,
@@ -1554,14 +1567,13 @@ impl Unitsync {
             }
             execute();
             if root() != 0 {
-                if sub_str(atmosphere.as_ptr()) != 0 {
+                in_table(sub_str, pop, atmosphere.as_ptr(), || {
                     let mn = fval(min_w.as_ptr(), f32::MIN);
                     let mx = fval(max_w.as_ptr(), f32::MIN);
                     if mn > f32::MIN && mx > f32::MIN {
                         wind = Some((mn, mx));
                     }
-                    pop(); // atmosphere
-                }
+                });
                 let t = fval(tidal_k.as_ptr(), f32::MIN);
                 if t > f32::MIN {
                     tidal = Some(t);
@@ -1618,14 +1630,13 @@ impl Unitsync {
                 let Ok(key) = CString::new(*name) else {
                     continue;
                 };
-                unsafe {
-                    if sub_str(key.as_ptr()) != 0 {
-                        let v = [int_fval(1, SENT), int_fval(2, SENT), int_fval(3, SENT)];
-                        pop();
-                        if v.iter().all(|&c| c > SENT) {
-                            return Some(v);
-                        }
-                    }
+                let colour = unsafe {
+                    in_table(sub_str, pop, key.as_ptr(), || {
+                        [int_fval(1, SENT), int_fval(2, SENT), int_fval(3, SENT)]
+                    })
+                };
+                if let Some(v) = colour.filter(|v| v.iter().all(|&c| c > SENT)) {
+                    return Some(v);
                 }
             }
             None
@@ -1682,7 +1693,7 @@ impl Unitsync {
                 app.void_water = read_bool(&["voidWater", "voidwater"]);
                 app.void_ground = read_bool(&["voidGround", "voidground"]);
                 app.void_alpha_min = read_f32(&["voidAlphaMin", "voidalphamin"]);
-                if sub_str(water.as_ptr()) != 0 {
+                in_table(sub_str, pop, water.as_ptr(), || {
                     // surfaceColor wins over planeColor, matching the mapconv reader.
                     app.water_color =
                         read_vec3(&["surfaceColor", "surfacecolor", "planeColor", "planecolor"]);
@@ -1692,18 +1703,16 @@ impl Unitsync {
                     app.water_base_color = read_vec3(&["baseColor", "basecolor"]);
                     app.water_min_color = read_vec3(&["minColor", "mincolor"]);
                     app.force_rendering = read_bool(&["forceRendering", "forcerendering"]);
-                    pop(); // water
-                }
-                if sub_str(atmosphere.as_ptr()) != 0 {
+                });
+                in_table(sub_str, pop, atmosphere.as_ptr(), || {
                     app.sky_color = read_vec3(&["skyColor", "skycolor"]);
                     app.fog_color = read_vec3(&["fogColor", "fogcolor"]);
                     app.cloud_color = read_vec3(&["cloudColor", "cloudcolor"]);
                     app.cloud_density = read_f32(&["cloudDensity", "clouddensity"]);
                     app.sun_color = read_vec3(&["sunColor", "suncolor"]);
                     app.sky_sun_color = app.sun_color;
-                    pop(); // atmosphere
-                }
-                if sub_str(lighting.as_ptr()) != 0 {
+                });
+                in_table(sub_str, pop, lighting.as_ptr(), || {
                     app.sun_dir = read_vec3(&["sunDir", "sundir"]);
                     // Spring's canonical sun colour lives under `lighting`; prefer it
                     // over any `atmosphere.sunColor` read above.
@@ -1718,8 +1727,7 @@ impl Unitsync {
                         read_vec3(&["groundSpecularColor", "groundspecularcolor"]);
                     app.ground_shadow_density =
                         read_f32(&["groundShadowDensity", "groundshadowdensity"]);
-                    pop(); // lighting
-                }
+                });
             }
             close();
         }
@@ -1821,19 +1829,20 @@ impl Unitsync {
                 return None;
             }
             execute();
-            if root() != 0 && sub_str(atmosphere.as_ptr()) != 0 {
-                for key in ["skyBox", "skybox"] {
-                    let Ok(k) = CString::new(key) else {
-                        continue;
-                    };
-                    if let Some(s) = cstr(str_sval(k.as_ptr(), empty.as_ptr())) {
-                        if !s.is_empty() {
-                            out = Some(s);
-                            break;
+            if root() != 0 {
+                in_table(sub_str, pop, atmosphere.as_ptr(), || {
+                    for key in ["skyBox", "skybox"] {
+                        let Ok(k) = CString::new(key) else {
+                            continue;
+                        };
+                        if let Some(s) = cstr(str_sval(k.as_ptr(), empty.as_ptr())) {
+                            if !s.is_empty() {
+                                out = Some(s);
+                                break;
+                            }
                         }
                     }
-                }
-                pop(); // atmosphere
+                });
             }
             close();
         }
@@ -1885,20 +1894,21 @@ impl Unitsync {
                 return None;
             }
             execute();
-            if root() != 0 && sub_str(resources.as_ptr()) != 0 {
-                for k in [key.to_string(), key.to_lowercase()] {
-                    let Ok(k) = CString::new(k) else {
-                        continue;
-                    };
-                    if let Some(s) = cstr(str_sval(k.as_ptr(), empty.as_ptr())) {
-                        let s = s.trim().to_string();
-                        if !s.is_empty() {
-                            out = Some(s);
-                            break;
+            if root() != 0 {
+                in_table(sub_str, pop, resources.as_ptr(), || {
+                    for k in [key.to_string(), key.to_lowercase()] {
+                        let Ok(k) = CString::new(k) else {
+                            continue;
+                        };
+                        if let Some(s) = cstr(str_sval(k.as_ptr(), empty.as_ptr())) {
+                            let s = s.trim().to_string();
+                            if !s.is_empty() {
+                                out = Some(s);
+                                break;
+                            }
                         }
                     }
-                }
-                pop(); // resources
+                });
             }
             close();
         }
@@ -1959,43 +1969,38 @@ impl Unitsync {
                 return None;
             }
             execute();
-            if root() != 0 && sub_str(resources.as_ptr()) != 0 {
-                let mut names = Vec::new();
-                // `lpSubTableStr` pushes a table whether or not the key holds
-                // one, so a miss is popped too.
-                let table = keys("splatDetailNormalTex").iter().any(|k| {
-                    let found = sub_str(k.as_ptr()) != 0;
-                    if !found {
-                        pop();
-                    }
-                    found
-                });
-                let alpha = if table {
-                    for n in 1.. {
-                        match present(cstr(int_sval(n, absent.as_ptr()))) {
-                            Some(name) => names.push(name),
-                            None => break,
+            if root() != 0 {
+                in_table(sub_str, pop, resources.as_ptr(), || {
+                    let listed = keys("splatDetailNormalTex").iter().find_map(|table| {
+                        in_table(sub_str, pop, table.as_ptr(), || {
+                            let mut names = Vec::new();
+                            for n in 1.. {
+                                match present(cstr(int_sval(n, absent.as_ptr()))) {
+                                    Some(name) => names.push(name),
+                                    None => break,
+                                }
+                            }
+                            let alpha = keys("alpha").iter().any(|k| str_bval(k.as_ptr(), 0) != 0);
+                            (names, alpha)
+                        })
+                    });
+                    out = Some(listed.unwrap_or_else(|| {
+                        let mut names = Vec::new();
+                        for n in 1.. {
+                            let name = keys(&format!("splatDetailNormalTex{n}"))
+                                .iter()
+                                .find_map(|k| present(cstr(str_sval(k.as_ptr(), absent.as_ptr()))));
+                            match name {
+                                Some(name) => names.push(name),
+                                None => break,
+                            }
                         }
-                    }
-                    let alpha = keys("alpha").iter().any(|k| str_bval(k.as_ptr(), 0) != 0);
-                    pop(); // splatDetailNormalTex
-                    alpha
-                } else {
-                    for n in 1.. {
-                        let name = keys(&format!("splatDetailNormalTex{n}"))
+                        let alpha = keys("splatDetailNormalDiffuseAlpha")
                             .iter()
-                            .find_map(|k| present(cstr(str_sval(k.as_ptr(), absent.as_ptr()))));
-                        match name {
-                            Some(name) => names.push(name),
-                            None => break,
-                        }
-                    }
-                    keys("splatDetailNormalDiffuseAlpha")
-                        .iter()
-                        .any(|k| str_bval(k.as_ptr(), 0) != 0)
-                };
-                out = Some((names, alpha));
-                pop(); // resources
+                            .any(|k| str_bval(k.as_ptr(), 0) != 0);
+                        (names, alpha)
+                    }));
+                });
             }
             close();
         }
@@ -2044,14 +2049,15 @@ impl Unitsync {
                     continue;
                 };
                 unsafe {
-                    if sub_str(k.as_ptr()) != 0 {
-                        let v = [
+                    let table = in_table(sub_str, pop, k.as_ptr(), || {
+                        [
                             int_fval(1, SENT),
                             int_fval(2, SENT),
                             int_fval(3, SENT),
                             int_fval(4, SENT),
-                        ];
-                        pop();
+                        ]
+                    });
+                    if let Some(v) = table {
                         return v.iter().all(|&c| c > SENT).then_some(v);
                     }
                     if let Some(v) =
@@ -2070,9 +2076,10 @@ impl Unitsync {
                 return out;
             }
             execute();
-            if root() != 0 && sub_str(splats.as_ptr()) != 0 {
-                out = SplatChannels::from_read(read("texScales"), read("texMults"));
-                pop(); // splats
+            if root() != 0 {
+                in_table(sub_str, pop, splats.as_ptr(), || {
+                    out = SplatChannels::from_read(read("texScales"), read("texMults"));
+                });
             }
             close();
         }
@@ -2142,14 +2149,13 @@ impl Unitsync {
             let count = int_count();
             for i in 0..count {
                 let key = int_entry(i);
-                if sub_int(key) != 0 {
+                in_table(sub_int, pop, key, || {
                     if let Some(name) =
                         cstr(str_val(name_key.as_ptr(), empty.as_ptr())).filter(|s| !s.is_empty())
                     {
                         patterns.push(name);
                     }
-                    pop(); // entry table
-                }
+                });
             }
             close();
         }
@@ -2212,7 +2218,7 @@ impl Unitsync {
             let count = int_count();
             for i in 0..count {
                 let key = int_entry(i);
-                if sub_int(key) != 0 {
+                in_table(sub_int, pop, key, || {
                     if let Some(name) =
                         cstr(str_val(name_key.as_ptr(), empty.as_ptr())).filter(|s| !s.is_empty())
                     {
@@ -2220,8 +2226,7 @@ impl Unitsync {
                             cstr(str_val(desc_key.as_ptr(), empty.as_ptr())).unwrap_or_default();
                         ais.push((name, desc));
                     }
-                    pop(); // entry table
-                }
+                });
             }
             close();
         }
@@ -2563,5 +2568,124 @@ mod tests {
     #[test]
     fn an_ordinary_result_passes_the_buffer_check() {
         assert!(check_strbuf("armcom\tArmada Commander", "result").is_ok());
+    }
+
+    // ---- a table the map leaves out must not hide the ones after it.
+    //
+    // `lpSubTableStr` and `lpSubTableInt` push a table whether or not they find
+    // one, so each call needs its `lpPopTable`, found or not.
+
+    use crate::ffi::stub::{install, lua_depth, World};
+
+    /// A library whose `mapinfo.lua` holds only these numbers, keyed by path.
+    fn mapinfo(numbers: &[(&str, f32)]) -> Unitsync {
+        install(World {
+            lua_numbers: numbers.iter().map(|(k, v)| (k.to_string(), *v)).collect(),
+            ..World::default()
+        });
+        Unitsync::stub()
+    }
+
+    #[test]
+    fn appearance_reads_lighting_when_water_and_atmosphere_are_missing() {
+        let us = mapinfo(&[
+            ("lighting/sunDir/1", 0.0),
+            ("lighting/sunDir/2", 1.0),
+            ("lighting/sunDir/3", 0.25),
+        ]);
+        assert_eq!(us.map_appearance().sun_dir, Some([0.0, 1.0, 0.25]));
+        assert_eq!(lua_depth(), 0);
+    }
+
+    #[test]
+    fn appearance_reads_atmosphere_and_lighting_when_water_is_missing() {
+        let us = mapinfo(&[
+            ("atmosphere/skyColor/1", 0.5),
+            ("atmosphere/skyColor/2", 0.6),
+            ("atmosphere/skyColor/3", 0.7),
+            ("lighting/groundShadowDensity", 0.8),
+        ]);
+        let app = us.map_appearance();
+        assert_eq!(app.sky_color, Some([0.5, 0.6, 0.7]));
+        assert_eq!(app.ground_shadow_density, Some(0.8));
+        assert_eq!(lua_depth(), 0);
+    }
+
+    #[test]
+    fn appearance_reads_lighting_when_water_is_there_and_atmosphere_is_not() {
+        let us = mapinfo(&[
+            ("water/surfaceAlpha", 0.75),
+            ("lighting/groundShadowDensity", 0.8),
+        ]);
+        let app = us.map_appearance();
+        assert_eq!(app.water_alpha, Some(0.75));
+        assert_eq!(app.ground_shadow_density, Some(0.8));
+        assert_eq!(lua_depth(), 0);
+    }
+
+    #[test]
+    fn tidal_strength_is_read_when_the_map_has_no_atmosphere() {
+        let us = mapinfo(&[("tidalStrength", 13.0)]);
+        assert_eq!(us.map_env(), (None, Some(13.0)));
+        assert_eq!(lua_depth(), 0);
+    }
+
+    #[test]
+    fn a_team_without_a_start_position_does_not_hide_the_next_team() {
+        let us = mapinfo(&[
+            ("teams/0/allyTeam", 0.0),
+            ("teams/1/startPos/x", 512.0),
+            ("teams/1/startPos/z", 1024.0),
+        ]);
+        assert_eq!(us.start_positions(), vec![(512.0, 1024.0)]);
+        assert_eq!(lua_depth(), 0);
+    }
+
+    #[test]
+    fn tex_mults_are_read_when_the_map_gives_no_tex_scales() {
+        let us = mapinfo(&[
+            ("splats/texMults/1", 0.5),
+            ("splats/texMults/2", 0.6),
+            ("splats/texMults/3", 0.7),
+            ("splats/texMults/4", 0.8),
+        ]);
+        let channels = us.map_splat_channels();
+        assert_eq!(channels.tex_mults, [0.5, 0.6, 0.7, 0.8]);
+        assert_eq!(channels.tex_scales, SplatChannels::DEFAULT_SCALES);
+        assert_eq!(lua_depth(), 0);
+    }
+
+    #[test]
+    fn smf_heights_are_read_when_the_map_has_no_smf_table() {
+        let us = mapinfo(&[("extractorradius", 100.0)]);
+        let values = us.mapinfo_values("return {}").expect("the source runs");
+        assert_eq!(values.extractor_radius, Some(100.0));
+        assert_eq!((values.min_height, values.max_height), (None, None));
+        assert_eq!(lua_depth(), 0);
+    }
+
+    #[test]
+    fn every_read_pops_the_tables_it_pushed_on_a_map_with_none_of_them() {
+        let us = mapinfo(&[("name", 1.0)]);
+        us.start_positions();
+        assert_eq!(lua_depth(), 0, "start_positions");
+        us.mapinfo_values("return {}");
+        assert_eq!(lua_depth(), 0, "mapinfo_values");
+        us.map_env();
+        assert_eq!(lua_depth(), 0, "map_env");
+        us.map_appearance();
+        assert_eq!(lua_depth(), 0, "map_appearance");
+        us.map_skybox_name();
+        assert_eq!(lua_depth(), 0, "map_skybox_name");
+        us.map_resource_name("detailTex");
+        assert_eq!(lua_depth(), 0, "map_resource_name");
+        us.map_detail_normal_names();
+        assert_eq!(lua_depth(), 0, "map_detail_normal_names");
+        us.map_splat_channels();
+        assert_eq!(lua_depth(), 0, "map_splat_channels");
+        us.valid_ais();
+        assert_eq!(lua_depth(), 0, "valid_ais");
+        us.lua_ais();
+        assert_eq!(lua_depth(), 0, "lua_ais");
     }
 }

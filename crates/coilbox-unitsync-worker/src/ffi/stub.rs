@@ -193,6 +193,13 @@ pub(crate) fn mounted() -> Vec<String> {
     STATE.with(|s| s.borrow().mounted.clone())
 }
 
+/// How many tables the Lua parser is inside: every `lpSubTable*` call adds one,
+/// found or not, and every `lpPopTable` takes one away. A read that leaves this
+/// above 0 has left the parser in a table nobody popped.
+pub(crate) fn lua_depth() -> usize {
+    STATE.with(|s| s.borrow().lua_path.len())
+}
+
 fn with<R>(symbol: &'static str, f: impl FnOnce(&mut State) -> R) -> R {
     STATE.with(|s| {
         let mut s = s.borrow_mut();
@@ -475,6 +482,9 @@ fn lua_int_keys(s: &State) -> Vec<c_int> {
 unsafe extern "C" fn lp_open_file(_: *const c_char, _: *const c_char, _: *const c_char) -> c_int {
     with("lpOpenFile", |_| 1)
 }
+unsafe extern "C" fn lp_open_source(_: *const c_char, _: *const c_char) -> c_int {
+    with("lpOpenSource", |_| 1)
+}
 unsafe extern "C" fn lp_execute() -> c_int {
     1
 }
@@ -691,6 +701,7 @@ impl Unitsync {
         us.add_all_archives_fn = Some(add_all_archives);
         us.remove_all_archives_fn = Some(remove_all_archives);
         us.lp_open_file_fn = Some(lp_open_file);
+        us.lp_open_source_fn = Some(lp_open_source);
         us.lp_execute_fn = Some(lp_execute);
         us.lp_close_fn = Some(lp_close);
         us.lp_root_table_fn = Some(lp_root_table);
