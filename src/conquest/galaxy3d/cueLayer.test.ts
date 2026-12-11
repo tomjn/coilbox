@@ -6,16 +6,11 @@ import { buildCityLayer, type MapItemState } from "./cityLayer";
 import { CROSSING_PATTERN } from "./crossingLine";
 import { planCrossings } from "./crossingPlan";
 import { buildCueLayer, type CueLine, type CueSource } from "./cueLayer";
-import { PIER_REACH } from "./ferries";
 import type { RoadStyle } from "./groundLayer";
 import { ROAD_MODE } from "./groundShader";
 import { buildProvinceLayer } from "./provinceLayer";
 import type { Ring } from "./provinces";
-import {
-  createTerrainSurface,
-  type HeightGrid,
-  type TerrainSurface,
-} from "./terrain";
+import { createTerrainSurface, type HeightGrid } from "./terrain";
 
 const rect = (x: number, y: number, w: number, h: number): Ring => [
   [x, y],
@@ -261,10 +256,6 @@ const FIRST_TRACK = 100;
 const FIRST_PROVINCE_ROAD = 50;
 const GREEN = 0x46e08a;
 
-/** How far a ferry pier reaches, in the map units of `surface`. */
-const pierInMapUnits = (surface: TerrainSurface) =>
-  PIER_REACH / (surface.mapToWorldXZ(1, 0)[0] - surface.mapToWorldXZ(0, 0)[0]);
-
 describe("buildCueLayer lines", () => {
   it("draws crossings solid when asked", () => {
     const solid = build(galaxy, undefined, false, true);
@@ -287,15 +278,13 @@ describe("buildCueLayer lines", () => {
   });
 
   it("puts a crossing to sea on one province's coast and lands on the other's", () => {
-    const { line, seaPointsOf, surface } = build();
+    const { line, seaPointsOf } = build();
     const sea = seaPointsOf(line("crossing", "west", "isle"));
     const ys = sea.map(([, y]) => y);
     // West ends at y = 30 and isle starts at y = 70. On a map that is not
-    // generated the provinces are the land. The line starts and ends where
-    // the piers on each coast end.
-    const pier = pierInMapUnits(surface);
-    expect(Math.min(...ys)).toBeCloseTo(30 + pier, 0);
-    expect(Math.max(...ys)).toBeCloseTo(70 - pier, 0);
+    // generated the provinces are the land.
+    expect(Math.min(...ys)).toBeCloseTo(30, 0);
+    expect(Math.max(...ys)).toBeCloseTo(70, 0);
     // A gentle curve, not a straight line, and off the land.
     const xs = sea.map(([x]) => x);
     expect(Math.max(...xs.map((x) => Math.abs(x - 15)))).toBeGreaterThan(1);
@@ -338,11 +327,9 @@ describe("buildCueLayer lines", () => {
     const sea = seaPointsOf(line("crossing", "north", "south"));
     const ys = sea.map(([, y]) => y);
     // The heights fall from land at y = 0 to sea at y = 25, and rise from
-    // sea at y = 75 to land at y = 100, so each coast is at the sea's edge,
-    // and the line starts and ends where the piers there end.
-    const pier = pierInMapUnits(surface);
-    expect(Math.min(...ys)).toBeCloseTo(25 + pier, 0);
-    expect(Math.max(...ys)).toBeCloseTo(75 - pier, 0);
+    // sea at y = 75 to land at y = 100, so each coast is at the sea's edge.
+    expect(Math.min(...ys)).toBeCloseTo(25, 0);
+    expect(Math.max(...ys)).toBeCloseTo(75, 0);
     const level = (10 * surface.scale) / 255;
     for (const [x, y] of sea) {
       expect(surface.groundHeightAt(x, y)).toBeLessThan(level);

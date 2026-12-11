@@ -7,7 +7,8 @@ import {
   ferryPiers,
   onApron,
   PIER_REACH,
-  seaPastPiers,
+  pierEnd,
+  seaFromPiers,
 } from "./ferries";
 import { buildFerryLayer, FERRY_NAME } from "./ferryLayer";
 import type { TerrainSurface } from "./terrain";
@@ -35,15 +36,33 @@ const crossing = (span: number): PlannedCrossing => {
   };
 };
 
+/** How far a terminal stands out from its landing: half its apron. */
+const OUT = APRON[0] / 2;
+
 describe("ferryPiers", () => {
   it("puts a pier at both landings of a long crossing, facing out to sea", () => {
     const piers = ferryPiers([crossing(FERRY_MIN_SEA + 1)], same);
     expect(piers).toHaveLength(2);
     const [a, b] = piers;
-    expect([a.x, a.z]).toEqual([2, 0]);
+    expect(a.landing).toEqual([2, 0]);
+    expect(a.x).toBeCloseTo(2 + OUT, 9);
     expect(Math.cos(a.facing)).toBeCloseTo(1, 6);
-    expect([b.x, b.z]).toEqual([FERRY_MIN_SEA + 3, 0]);
+    expect(b.landing).toEqual([FERRY_MIN_SEA + 3, 0]);
+    expect(b.x).toBeCloseTo(FERRY_MIN_SEA + 3 - OUT, 9);
     expect(Math.cos(b.facing)).toBeCloseTo(-1, 6);
+  });
+
+  it("runs a pier down the shore's slope rather than along the route", () => {
+    // Ground falling towards +z, while the route runs along +x.
+    const piers = ferryPiers(
+      [crossing(FERRY_MIN_SEA + 1)],
+      same,
+      (_x, z) => -z,
+    );
+    for (const p of piers) {
+      expect(Math.sin(p.facing)).toBeCloseTo(1, 6);
+      expect(p.z).toBeCloseTo(OUT, 9);
+    }
   });
 
   it("puts none on a short crossing", () => {
@@ -62,14 +81,18 @@ describe("ferryPiers", () => {
       same,
     );
     expect(piers).toHaveLength(1);
-    expect(piers[0].x).toBe(FERRY_MIN_SEA + 3);
+    expect(piers[0].landing[0]).toBe(FERRY_MIN_SEA + 3);
   });
 });
 
 describe("buildFerryLayer", () => {
-  const surface = { groundHeightAtWorld: () => 0 } as unknown as TerrainSurface;
+  const surface = {
+    groundHeightAtWorld: () => 0,
+    heightScale: 1,
+    scale: 1,
+  } as unknown as TerrainSurface;
 
-  it("draws the piers as one mesh, out along their facing", () => {
+  it("draws the terminals as one mesh, out along their facing", () => {
     const scene = new THREE.Scene();
     const disposables: { dispose(): void }[] = [];
     const piers = ferryPiers([crossing(FERRY_MIN_SEA + 1)], same);
@@ -85,13 +108,13 @@ describe("buildFerryLayer", () => {
     const box = new THREE.Box3().setFromBufferAttribute(
       mesh?.geometry.getAttribute("position") as THREE.BufferAttribute,
     );
-    // The first pier reaches out to sea past its landing, the second back.
+    // Each pier reaches out past its landing towards the other.
     expect(box.min.x).toBeLessThan(2);
     expect(box.max.x).toBeGreaterThan(FERRY_MIN_SEA + 3);
-    // It stands on the shore and the water, reaching out as far as the line's cut, and no
-    // higher than its beacon.
-    expect(box.min.y).toBeGreaterThan(-1e-6);
     expect(box.max.x - box.min.x).toBeGreaterThan(FERRY_MIN_SEA + 1);
+    // All of it is over the sea here, so its quay walls go a little below
+    // the sea's level, and nothing stands higher than the beacon.
+    expect(box.min.y).toBeGreaterThan(-0.011);
     expect(box.max.y).toBeLessThan(0.5);
   });
 
@@ -102,48 +125,41 @@ describe("buildFerryLayer", () => {
   });
 });
 
-describe("seaPastPiers", () => {
-  it("starts and ends a long crossing's line where its piers end", () => {
+describe("seaFromPiers", () => {
+  it("starts and ends a crossing's line at its piers' ends", () => {
     const { route } = crossing(FERRY_MIN_SEA + 1);
     if (!route) throw new Error("no route");
-    const sea = seaPastPiers(route.sea, route.jettyA, route.jettyB, same);
-    expect(sea[0][0]).toBeCloseTo(2 + PIER_REACH, 9);
-    expect(sea[sea.length - 1][0]).toBeCloseTo(
-      FERRY_MIN_SEA + 3 - PIER_REACH,
-      9,
-    );
+    const [a, b] = ferryPiers([crossing(FERRY_MIN_SEA + 1)], same);
+    const sea = seaFromPiers(route.sea, a, b, same, same);
+    expect(sea[0]).toEqual(pierEnd(a));
+    expect(sea[sea.length - 1]).toEqual(pierEnd(b));
+    expect(pierEnd(a)[0]).toBeCloseTo(2 + OUT + PIER_REACH, 9);
+    // Nothing of the curve is left under either pier.
+    for (const [x] of sea.slice(1, -1)) {
+      expect(x).toBeGreaterThan(pierEnd(a)[0]);
+      expect(x).toBeLessThan(pierEnd(b)[0]);
+    }
   });
 
-  it("leaves a short crossing's line and a landing-less end as they were", () => {
-    const short = crossing(FERRY_MIN_SEA - 1).route;
-    if (!short) throw new Error("no route");
-    expect(seaPastPiers(short.sea, short.jettyA, short.jettyB, same)).toEqual(
-      short.sea,
-    );
+  it("leaves an end with no pier as it was", () => {
     const { route } = crossing(FERRY_MIN_SEA + 1);
     if (!route) throw new Error("no route");
-    const sea = seaPastPiers(
+    expect(seaFromPiers(route.sea, undefined, undefined, same, same)).toEqual(
       route.sea,
-      [
-        [2, 0],
-        [2, 0],
-      ],
-      route.jettyB,
-      same,
     );
-    expect(sea[0]).toEqual([2, 0]);
   });
 });
 
 describe("onApron", () => {
-  it("covers the shore behind each pier and none of the water", () => {
-    const piers = ferryPiers([crossing(FERRY_MIN_SEA + 1)], same);
-    const on = onApron(piers);
-    // The first pier faces +x from (2, 0), so its apron lies back towards 0.
-    expect(on(2 - APRON[0] / 2, 0)).toBe(true);
-    expect(on(2 - APRON[0] / 2, APRON[1] / 2 - 0.01)).toBe(true);
-    expect(on(2 - APRON[0] / 2, APRON[1] / 2 + 0.01)).toBe(false);
-    expect(on(2.1, 0)).toBe(false);
-    expect(on(2 - APRON[0] - 0.01, 0)).toBe(false);
+  it("covers the apron across the coast behind each pier", () => {
+    const [a] = ferryPiers([crossing(FERRY_MIN_SEA + 1)], same);
+    const on = onApron([a]);
+    // The pier faces +x from its root, so its apron lies back towards 0.
+    const middle = a.x - APRON[0] / 2;
+    expect(on(middle, 0)).toBe(true);
+    expect(on(middle, APRON[1] / 2 - 0.01)).toBe(true);
+    expect(on(middle, APRON[1] / 2 + 0.01)).toBe(false);
+    expect(on(a.x + 0.01, 0)).toBe(false);
+    expect(on(a.x - APRON[0] - 0.01, 0)).toBe(false);
   });
 });

@@ -1260,7 +1260,9 @@ export function GalaxyView({
                   }
                 : undefined,
             }),
-            crossingPlan && ground ? { plan: crossingPlan, ground } : undefined,
+            crossingPlan && ground
+              ? { plan: crossingPlan, ground, piers: map.piers }
+              : undefined,
             terrainBiomes?.planet !== undefined &&
               planetOf(terrainBiomes.planet).sea.crossing === "solid",
             // A run's open choices get travelling chevrons along their road

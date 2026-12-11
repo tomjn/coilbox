@@ -1,6 +1,7 @@
 /**
  * A ferry terminal at each end of a long sea crossing, as `ferries.ts` places
- * them, built on a town's scale. On the shore is a paved apron, with lanes
+ * them, built on a town's scale. Across the coast is a paved apron, a
+ * concrete platform with a quay wall where it stands over the sea, with lanes
  * marked for the vehicles waiting to board, and a terminal hall that is one
  * of the towns' own low buildings, dressed as the towns dress them. From the
  * apron a broad pier on piles runs out along the route to a berth across its
@@ -58,6 +59,9 @@ const GANTRY = 0.09;
 const APRON_STEP = 0.05;
 /** A dash of a lane's marking, and the gap after it. */
 const DASH = 0.03;
+/** The quay wall round the apron where it stands over the sea: its thickness, and how far below the sea's level it goes. */
+const QUAY_WALL = 0.02;
+const QUAY_DEPTH = 0.01;
 /** The frame under the pier deck's edges: its side. */
 const FRAME = 0.012;
 /** The cap on each pile's head. */
@@ -107,6 +111,9 @@ export function buildFerryLayer(
   const plate: Paint = { kind: 11, clean: true };
   const curved: Paint = { kind: 12, clean: true };
   const bare: Paint = { kind: 13, clean: true };
+  const cast: Paint = { kind: 8, clean: true };
+  // A heightmap pixel of 1 in 255 is the lowest land, so half that is sea.
+  const seaLevel = (0.5 / 255) * surface.heightScale * surface.scale;
   const hallModel = BUILDINGS.find((m) => m.id === HALL_MODEL);
   if (!hallModel) throw new Error(`No town model called ${HALL_MODEL}.`);
   const [hallW, hallD] = footprint(hallModel, OPEN_GRID);
@@ -192,6 +199,34 @@ export function buildFerryLayer(
       z += APRON_STEP
     )
       kerb(-APRON[0] + KERB[0] / 2, z, false);
+    // Where the apron stands over the sea it is a concrete platform, with a
+    // quay wall down to the sea floor round it.
+    const wall = (x: number, z: number, alongX: boolean, out: number) => {
+      const [wx, wz] = world(x, z);
+      if (surface.groundHeightAtWorld(wx, wz) > seaLevel) return;
+      const h = groundAt(x, z) + QUAY_DEPTH;
+      add(
+        alongX ? box(APRON_STEP, h, QUAY_WALL) : box(QUAY_WALL, h, APRON_STEP),
+        lp.pad,
+        local(
+          alongX ? x : x + out * (QUAY_WALL / 2),
+          -QUAY_DEPTH,
+          alongX ? z + out * (QUAY_WALL / 2) : z,
+        ),
+        cast,
+      );
+    };
+    for (let x = -APRON[0] + APRON_STEP / 2; x < 0; x += APRON_STEP)
+      for (const side of [-1, 1]) wall(x, (side * APRON[1]) / 2, true, side);
+    for (
+      let z = -APRON[1] / 2 + APRON_STEP / 2;
+      z < APRON[1] / 2;
+      z += APRON_STEP
+    ) {
+      wall(-APRON[0], z, false, -1);
+      // The seaward side, but for where the pier leaves it.
+      if (Math.abs(z) > PIER_WIDTH / 2) wall(0, z, false, 1);
+    }
     // The lanes the vehicles wait in, marked in dashes, under a canopy on
     // posts, and a booth where they come in.
     const laneEnd = -0.06;

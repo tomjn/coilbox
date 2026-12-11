@@ -1,8 +1,10 @@
 /**
- * Where a ferry terminal stands at each end of a long sea crossing: on the
- * landing point where the crossing's track meets the shore, its apron back
- * on the land and its pier out along the route over the water. A short hop
- * over a strait has none. Pure, so it is tested without a scene.
+ * Where a ferry terminal stands at each end of a long sea crossing: at the
+ * landing point where the crossing's track meets the shore. Its apron sits
+ * across the coastline, half on the land and half a platform over the water,
+ * and its pier runs out from it straight down the shore's slope, which need
+ * not be the route's way. A short hop over a strait has none. Pure, so it is
+ * tested without a scene.
  */
 import type { PlannedCrossing } from "./crossingPlan";
 import type { MapPoint } from "./provinces";
@@ -23,13 +25,19 @@ export const PIER_REACH = 1.25;
  * and how wide it is, in world units. About a town block.
  */
 export const APRON: [number, number] = [0.7, 1.0];
+/** How far the terminal stands out from its landing: half its apron, so the apron sits across the coast. */
+const OUT = APRON[0] / 2;
+/** How far either side of a landing the shore's slope is read, in world units. */
+const SLOPE_REACH = 0.3;
 
 export interface FerryPier {
-  /** The landing point, in world x and z. */
+  /** Where the apron meets the pier, in world x and z. */
   x: number;
   z: number;
   /** The direction out to sea, in radians from world +x to +z. */
   facing: number;
+  /** The landing point the crossing's track ends at, in world x and z. */
+  landing: [number, number];
   /** The crossing it serves, as `PlannedCrossing` names its ends. */
   a: string;
   b: string;
@@ -38,11 +46,15 @@ export interface FerryPier {
 /**
  * A pier at both landings of every crossing in `crossings` whose curve over
  * the water is at least `minSea` long. `toWorld` turns a map point into world
- * x and z. A crossing from a location at sea has no landing at that end.
+ * x and z, and `height` gives the ground's height at a world point, whose
+ * slope the pier runs down. Without it, or on flat ground, the pier runs out
+ * along the route. A crossing from a location at sea has no landing at that
+ * end.
  */
 export function ferryPiers(
   crossings: Iterable<PlannedCrossing>,
   toWorld: (x: number, y: number) => [number, number],
+  height?: (x: number, z: number) => number,
   minSea = FERRY_MIN_SEA,
 ): FerryPier[] {
   const out: FerryPier[] = [];
@@ -64,10 +76,18 @@ export function ferryPiers(
           toward = p;
           break;
         }
+      let facing = Math.atan2(toward[1] - z, toward[0] - x);
+      if (height) {
+        // Straight down the shore's slope, where it has one.
+        const gx = height(x + SLOPE_REACH, z) - height(x - SLOPE_REACH, z);
+        const gz = height(x, z + SLOPE_REACH) - height(x, z - SLOPE_REACH);
+        if (Math.hypot(gx, gz) > 0) facing = Math.atan2(-gz, -gx);
+      }
       out.push({
-        x,
-        z,
-        facing: Math.atan2(toward[1] - z, toward[0] - x),
+        x: x + Math.cos(facing) * OUT,
+        z: z + Math.sin(facing) * OUT,
+        facing,
+        landing: [x, z],
         a,
         b,
       });
@@ -87,48 +107,41 @@ function worldLength(line: [number, number][]): number {
   return length;
 }
 
+/** Where the pier at `pier` ends, out over the water, in world x and z. */
+export function pierEnd(pier: FerryPier): [number, number] {
+  return [
+    pier.x + Math.cos(pier.facing) * PIER_REACH,
+    pier.z + Math.sin(pier.facing) * PIER_REACH,
+  ];
+}
+
 /**
- * A crossing's curve over the water, in map units, with the stretch under a
- * pier cut off each end that has one, so its line starts where the pier
- * ends. `jettyA` and `jettyB` are the route's, which say whether an end has
- * a landing. A crossing too short for piers comes back as it was.
+ * A crossing's curve over the water, in map units, starting at the end of
+ * `first`'s pier and ending at the end of `last`'s, where each has one. The
+ * points of the curve nearer its end than the pier's end reaches are left
+ * out. `toWorld` and `toMap` turn map points into world x and z and back.
  */
-export function seaPastPiers(
+export function seaFromPiers(
   sea: MapPoint[],
-  jettyA: [MapPoint, MapPoint],
-  jettyB: [MapPoint, MapPoint],
+  first: FerryPier | undefined,
+  last: FerryPier | undefined,
   toWorld: (x: number, y: number) => [number, number],
-  minSea = FERRY_MIN_SEA,
+  toMap: (x: number, z: number) => [number, number],
 ): MapPoint[] {
-  if (sea.length < 2) return sea;
-  const world = (line: MapPoint[]) => line.map(([x, y]) => toWorld(x, y));
-  if (worldLength(world(sea)) < minSea) return sea;
-  const landed = ([p, q]: [MapPoint, MapPoint]) =>
-    p[0] !== q[0] || p[1] !== q[1];
-  /** `line` with its first {@link PIER_REACH} world units cut off. */
-  const cut = (line: MapPoint[]): MapPoint[] => {
-    const points = world(line);
-    let left = PIER_REACH;
-    for (let k = 1; k < points.length; k++) {
-      const step = Math.hypot(
-        points[k][0] - points[k - 1][0],
-        points[k][1] - points[k - 1][1],
-      );
-      if (step > left) {
-        const t = left / step;
-        const [p, q] = [line[k - 1], line[k]];
-        return [
-          [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t],
-          ...line.slice(k),
-        ];
-      }
-      left -= step;
-    }
-    return line.slice(-1);
+  /** `line` from the end of `pier`'s pier on. */
+  const from = (line: MapPoint[], pier: FerryPier): MapPoint[] => {
+    const end = pierEnd(pier);
+    const [sx, sz] = toWorld(...line[0]);
+    const reach = Math.hypot(end[0] - sx, end[1] - sz);
+    const rest = line.filter((p) => {
+      const [x, z] = toWorld(...p);
+      return Math.hypot(x - sx, z - sz) > reach;
+    });
+    return [toMap(...end), ...rest];
   };
   let out = sea;
-  if (landed(jettyA)) out = cut(out);
-  if (landed(jettyB)) out = cut([...out].reverse()).reverse();
+  if (first && out.length > 0) out = from(out, first);
+  if (last && out.length > 0) out = from([...out].reverse(), last).reverse();
   return out;
 }
 
@@ -141,7 +154,7 @@ export interface TerminalRect {
   turn: number;
 }
 
-/** The apron of the terminal at `pier`, on the land behind its landing. */
+/** The apron of the terminal at `pier`, behind its pier, across the coast. */
 export function terminalApron(pier: FerryPier): TerminalRect {
   return {
     x: pier.x - (Math.cos(pier.facing) * APRON[0]) / 2,
@@ -173,7 +186,8 @@ const LEVEL_RADIUS = 0.65;
 /**
  * The patch of ground levelled under the terminal at `pier`, as a town the
  * levelling takes: a circle over its apron. It is levelled to
- * {@link TERMINAL_LEVEL}, so the apron is cut flat into a rising shore.
+ * {@link TERMINAL_LEVEL}, so the apron is cut flat into a rising shore. The
+ * levelling leaves the sea alone, so its half over the water stays water.
  */
 export function terminalSite(pier: FerryPier): Town {
   const { x, z } = terminalApron(pier);

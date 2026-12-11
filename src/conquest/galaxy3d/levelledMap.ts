@@ -85,8 +85,10 @@ export function layoutLevelledMap(
   const crossingPlan = planCrossings(galaxy, surface);
   // Levelling leaves the sea where it was, so the terminals stand where the
   // first layout puts them.
-  const piers = ferryPiers(crossingPlan.crossings.values(), (x, y) =>
-    surface.mapToWorldXZ(x, y),
+  const piers = ferryPiers(
+    crossingPlan.crossings.values(),
+    (x, y) => surface.mapToWorldXZ(x, y),
+    (x, z) => surface.groundHeightAtWorld(x, z),
   );
   const planned: { towns?: Town[] } = {};
   const plan = planGround(

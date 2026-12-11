@@ -12,7 +12,7 @@ import {
 } from "./crossingLine";
 import { type CrossingPlan, coastOf, planCrossings } from "./crossingPlan";
 import { dashPolyline, sharedBorderLines } from "./cueLines";
-import { seaPastPiers } from "./ferries";
+import { type FerryPier, seaFromPiers } from "./ferries";
 import type { GroundLayer } from "./groundLayer";
 import type { WorldPos } from "./layout";
 import {
@@ -158,6 +158,8 @@ export function buildCueLayer(
    */
   painted?: {
     plan: CrossingPlan;
+    /** The ferry terminals at the ends of the long crossings. See ferries.ts. */
+    piers?: readonly FerryPier[];
     ground: Pick<
       GroundLayer,
       | "setRoadStyle"
@@ -268,6 +270,15 @@ export function buildCueLayer(
    * Add one crossing: the track to the shore, the sea, the far track. The
    * tracks are left to the ground layer where it paints them as roads.
    */
+  /** The terminal of crossing `a`, `b` at its landing `at`, in map units, or none. */
+  const pierAt = (a: string, b: string, at: MapPoint) => {
+    const [x, z] = surface.mapToWorldXZ(at[0], at[1]);
+    return painted?.piers?.find(
+      (p) =>
+        pairKey(p.a, p.b) === pairKey(a, b) &&
+        Math.hypot(p.landing[0] - x, p.landing[1] - z) < 1e-6,
+    );
+  };
   const addCrossing = (a: string, b: string) => {
     const from = anchorOf(a);
     const to = anchorOf(b);
@@ -283,11 +294,13 @@ export function buildCueLayer(
           [tracksPainted ? [] : route.jettyA, false],
           // A long crossing's line starts where its piers end. See ferries.ts.
           [
-            planned
-              ? seaPastPiers(route.sea, route.jettyA, route.jettyB, (x, y) =>
-                  surface.mapToWorldXZ(x, y),
-                )
-              : route.sea,
+            seaFromPiers(
+              route.sea,
+              pierAt(a, b, route.jettyA[1]),
+              pierAt(a, b, route.jettyB[0]),
+              (x, y) => surface.mapToWorldXZ(x, y),
+              (x, z) => surface.worldToMap(x, z),
+            ),
             true,
           ],
           [tracksPainted ? [] : route.jettyB, false],
