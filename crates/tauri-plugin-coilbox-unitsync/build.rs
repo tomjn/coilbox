@@ -34,6 +34,7 @@ const COMMANDS: &[&str] = &[
     "unitsync_map_minimaps",
     "unitsync_map_info",
     "unitsync_map_skybox",
+    "unitsync_map_texture",
     "unitsync_skirmish_ais",
     "unitsync_engine_config",
     "unitsync_engine_config_set",

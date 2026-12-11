@@ -62,6 +62,9 @@ vi.mock("@/downloads/config", () => ({
   useWriteRoot: () => ({ path: "" }),
 }));
 vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+}));
 vi.mock("./components/MapinfoOptions", () => ({ default: () => null }));
 vi.mock("./components/PlayabilityPanel", () => ({
   CompiledPlayability: () => null,

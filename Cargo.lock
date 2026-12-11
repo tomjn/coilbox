@@ -6623,6 +6623,7 @@ dependencies = [
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-springlua",
+ "coilbox-texture",
  "coilbox-thumb-cache",
  "image 0.25.10",
  "picoframe-core",

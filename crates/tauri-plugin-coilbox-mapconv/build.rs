@@ -7,6 +7,7 @@ const COMMANDS: &[&str] = &[
     "mc_suggest_sources",
     "mc_read_mapinfo",
     "mc_read_skybox",
+    "mc_read_map_texture",
     "mc_image_info",
     "mc_height_field",
     "mc_smf_heights",

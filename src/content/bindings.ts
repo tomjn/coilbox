@@ -5106,6 +5106,25 @@ const mapSkyboxCommand = defineCommand<MapReadArgs, MapSkyboxResult>(
   "unitsync_map_skybox",
 );
 
+export interface MapTextureResult {
+  /** PNG `data:` URL of the texture, when one was found and decoded. */
+  dataUrl?: string;
+  /** Where in the map's file system it came from, such as `maps/grain.bmp`
+   *  or the engine's own `bitmaps/detailtex2.bmp`. */
+  path?: string;
+  errors: string[];
+}
+
+/**
+ * One of a map's `resources` textures, such as `detailTex`, found the way the
+ * engine finds it and decoded to a PNG. Without `mapName`, the engine's own
+ * default for that key.
+ */
+export const unitsyncMapTexture = defineCommand<
+  { enginePath: string; dataDir: string; mapName?: string; resource: string },
+  MapTextureResult
+>("coilbox-unitsync", "unitsync_map_texture");
+
 export interface ThumbnailsResult {
   thumbnails: {
     name: string;

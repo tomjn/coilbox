@@ -49,6 +49,7 @@ export function MissionMapBackground({
           heightSrc={assets.heightSrc}
           heightRange={assets.heightRange}
           textureSrc={assets.textureSrc}
+          detailSrc={assets.detailSrc}
           skyboxSrc={assets.skyboxSrc}
           appearance={assets.appearance}
           minHeight={assets.minHeight}
@@ -112,6 +113,7 @@ export function MissionMapSideGraphic({
       heightSrc={assets.heightSrc}
       heightRange={assets.heightRange}
       textureSrc={assets.textureSrc}
+      detailSrc={assets.detailSrc}
       appearance={assets.appearance}
       minHeight={assets.minHeight}
       maxHeight={assets.maxHeight}

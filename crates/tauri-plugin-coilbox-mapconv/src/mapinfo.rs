@@ -310,9 +310,56 @@ pub fn eval_appearance(root: &Path, src: &str) -> Option<MapAppearance> {
     Some(raw.into())
 }
 
+/// One string from `mapinfo.lua`'s `resources` table, such as `detailTex`, as
+/// the map wrote it. Evaluated first, the way [`eval_appearance`] is, and
+/// scanned for only when the file will not evaluate. `None` when the map names
+/// nothing for `key`.
+pub fn resource_name(root: &Path, src: &str, key: &str) -> Option<String> {
+    let key = key.to_lowercase();
+    let named = match SpringLua::new(root).and_then(|lua| lua.eval_value(src, "mapinfo.lua")) {
+        Ok(value) => value
+            .get("resources")?
+            .get(&key)?
+            .as_str()
+            .map(String::from),
+        Err(_) => {
+            let stripped = strip_comments(src);
+            scan_str(&stripped, &stripped.to_lowercase(), &key)
+        }
+    };
+    named
+        .map(|n| n.trim().to_string())
+        .filter(|n| !n.is_empty())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_a_resource_name_whatever_its_case() {
+        let src = r#"return { resources = { detailTex = "grain.bmp" } }"#;
+        let root = std::env::temp_dir();
+        assert_eq!(
+            resource_name(&root, src, "detailTex").as_deref(),
+            Some("grain.bmp")
+        );
+        assert_eq!(
+            resource_name(&root, src, "DETAILTEX").as_deref(),
+            Some("grain.bmp")
+        );
+        assert_eq!(resource_name(&root, src, "splatDetailTex"), None);
+        assert_eq!(resource_name(&root, "return {}", "detailTex"), None);
+    }
+
+    #[test]
+    fn scans_for_a_resource_name_when_the_file_will_not_evaluate() {
+        let src = "resources = { detailTex = \"grain.bmp\", -- no closing brace";
+        assert_eq!(
+            resource_name(&std::env::temp_dir(), src, "detailTex").as_deref(),
+            Some("grain.bmp")
+        );
+    }
 
     // Inline-array, mixed-case, void-water map (mirrors tma20xr). planeColor is
     // commented out, so water_color must come from surfaceColor.

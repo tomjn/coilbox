@@ -32,8 +32,8 @@ use sidecar::{
     build_faction_logos_args, build_feature_defs_args, build_game_args, build_game_headers_args,
     build_height_field_args, build_heightmap_args, build_lua_args, build_lua_compat_args,
     build_lua_repl_args, build_map_features_args, build_map_info_args, build_map_meta_args,
-    build_map_skybox_args, build_metal_field_args, build_metalmap_args, build_minimap_args,
-    build_skirmish_ai_args, build_thumbnails_args, build_unit_buildpics_args,
+    build_map_skybox_args, build_map_texture_args, build_metal_field_args, build_metalmap_args,
+    build_minimap_args, build_skirmish_ai_args, build_thumbnails_args, build_unit_buildpics_args,
     build_unit_dataset_args, build_unit_defs_args, build_unit_icons_args, build_unit_model_args,
     build_unit_models_args, build_unit_render_args, build_unit_render_keys_args,
     build_unit_script_args, find_unitsync, resolve_sidecar,
@@ -2130,6 +2130,32 @@ async fn unitsync_map_info<R: Runtime>(
     run_worker(bin, args, envs, MINIMAP_TIMEOUT, "map info", None).await
 }
 
+/// `unitsync_map_texture`: one of a map's `resources` textures, such as
+/// `detailTex`, found the way the engine finds it and decoded to a PNG `data:`
+/// URL for the 3D preview (issue #5862). With no map, the engine's own default
+/// for that key. Returns `{ dataUrl?, path?, errors }`; `dataUrl` is absent when
+/// nothing was found or the file would not decode.
+#[tauri::command]
+async fn unitsync_map_texture(
+    engine_path: String,
+    data_dir: String,
+    map_name: Option<String>,
+    resource: String,
+) -> CliResult {
+    let (bin, libpath, engine_dir) = match prepare(&engine_path) {
+        Ok(v) => v,
+        Err(e) => return CliResult::err(e),
+    };
+    let args = build_map_texture_args(
+        &libpath.to_string_lossy(),
+        &data_dir,
+        map_name.as_deref(),
+        &resource,
+    );
+    let envs = loader_envs(&engine_dir, &data_dir);
+    run_worker(bin, args, envs, MINIMAP_TIMEOUT, "map texture", None).await
+}
+
 /// `unitsync_map_skybox` — read one map's `atmosphere.skyBox` DDS cube map as raw
 /// bytes (a `data:` URL the frontend's `DDSLoader` parses), for the 3D preview's
 /// sky. Returns `{ dataUrl?, errors }`; `dataUrl` is absent for the common case of
@@ -3169,6 +3195,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             unitsync_map_minimaps,
             unitsync_map_info,
             unitsync_map_skybox,
+            unitsync_map_texture,
             unitsync_skirmish_ais,
             unitsync_engine_config,
             unitsync_engine_config_set,

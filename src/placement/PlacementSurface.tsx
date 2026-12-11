@@ -67,6 +67,8 @@ export type SurfaceGround =
       heightWords?: HeightWords | null;
       textureSrc?: string;
       skyboxSrc?: string | null;
+      /** The map's detail texture, as `MapPreview3D` takes it. */
+      detailSrc?: string | null;
       appearance?: MapAppearance | null;
       minHeight: number;
       maxHeight: number;
@@ -638,6 +640,7 @@ function GroundView({
       heightWords={ground.heightWords}
       textureSrc={ground.textureSrc}
       skyboxSrc={ground.skyboxSrc}
+      detailSrc={ground.detailSrc}
       appearance={ground.appearance}
       minHeight={ground.minHeight}
       maxHeight={ground.maxHeight}

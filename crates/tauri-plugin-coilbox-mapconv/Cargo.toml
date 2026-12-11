@@ -18,6 +18,8 @@ serde_json = { workspace = true }
 picoframe-core = "0.6.0"
 coilbox-portable = { path = "../coilbox-portable" }
 coilbox-proc = { path = "../coilbox-proc" }
+# Decodes a map's detail texture, `.dds` included, to a PNG the webview draws.
+coilbox-texture = { path = "../coilbox-texture" }
 # Sandboxed Spring Lua evaluator: reads mapinfo.lua by evaluating it (following
 # VFS.Include etc.), with the literal scanner kept as a fallback.
 coilbox-springlua = { path = "../coilbox-springlua" }
