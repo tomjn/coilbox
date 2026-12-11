@@ -55,6 +55,7 @@ type IntByStrStrFn = unsafe extern "C" fn(*const c_char, *const c_char) -> c_int
 type FloatByStrFloatFn = unsafe extern "C" fn(*const c_char, c_float) -> c_float; // lpGetStrKeyFloatVal, GetSpringConfigFloat
 type FloatByIntFloatFn = unsafe extern "C" fn(c_int, c_float) -> c_float; // lpGetIntKeyFloatVal(index, def)
 type StrByStrStrFn = unsafe extern "C" fn(*const c_char, *const c_char) -> *const c_char; // GetSpringConfigString
+type StrByIntStrFn = unsafe extern "C" fn(c_int, *const c_char) -> *const c_char; // lpGetIntKeyStrVal(index, def)
 type IntByStrIntFn = unsafe extern "C" fn(*const c_char, c_int) -> c_int; // GetSpringConfigInt
 type VoidByStrStrFn = unsafe extern "C" fn(*const c_char, *const c_char); // SetSpringConfigString(name, value)
 type VoidByStrIntFn = unsafe extern "C" fn(*const c_char, c_int); // SetSpringConfigInt(name, value)
@@ -71,7 +72,7 @@ type FindFilesVfsFn = unsafe extern "C" fn(c_int, *mut c_char, c_int) -> c_int; 
 type ReadVfsFileFn = unsafe extern "C" fn(c_int, *mut u8, c_int) -> c_int; // ReadFileVFS(file, buf, numBytes)
 
 pub use coilbox_unitsync_worker::model::MapAppearance;
-use coilbox_unitsync_worker::model::{parse_float4, SplatChannels};
+use coilbox_unitsync_worker::model::{parse_float4, DetailNormals, SplatChannels};
 
 /// The raw four-field read-back from a REPL wrapper script (see
 /// [`Unitsync::run_lua_repl`] and [`crate::lua::wrap_chunks`]). Each field is
@@ -310,6 +311,7 @@ pub struct Unitsync {
     lp_open_source_fn: Option<IntByStrStrFn>,
     lp_error_log_fn: Option<StrFn>,
     lp_str_key_str_val_fn: Option<StrByStrStrFn>,
+    lp_int_key_str_val_fn: Option<StrByIntStrFn>,
     // engine configuration (springsettings.cfg, read by key)
     set_spring_config_file_fn: Option<StrArgVoidFn>,
     spring_config_string_fn: Option<StrByStrStrFn>,
@@ -439,6 +441,7 @@ impl Unitsync {
             lp_open_source_fn: opt(&lib, b"lpOpenSource\0"),
             lp_error_log_fn: opt(&lib, b"lpErrorLog\0"),
             lp_str_key_str_val_fn: opt(&lib, b"lpGetStrKeyStrVal\0"),
+            lp_int_key_str_val_fn: opt(&lib, b"lpGetIntKeyStrVal\0"),
             set_spring_config_file_fn: opt(&lib, b"SetSpringConfigFile\0"),
             spring_config_string_fn: opt(&lib, b"GetSpringConfigString\0"),
             spring_config_int_fn: opt(&lib, b"GetSpringConfigInt\0"),
@@ -1843,6 +1846,13 @@ impl Unitsync {
     /// accessor. Queried as written and lowercased, for the same reason as
     /// [`Unitsync::map_skybox_name`].
     pub fn map_resource_name(&self, key: &str) -> Option<String> {
+        if let Some(slot) = DetailNormals::slot(key) {
+            let (names, _) = self.map_detail_normal_names()?;
+            return names
+                .get(slot)
+                .map(|n| n.trim().to_string())
+                .filter(|n| !n.is_empty());
+        }
         let (
             Some(open),
             Some(execute),
@@ -1888,6 +1898,103 @@ impl Unitsync {
                         }
                     }
                 }
+                pop(); // resources
+            }
+            close();
+        }
+        out
+    }
+
+    /// Parse `mapinfo.lua` (the map's archives must be added) for the names
+    /// it lists for detail normal splats, in order, and its alpha flag, as
+    /// `CMapInfo::ReadSMF` reads them: the table form
+    /// `resources.splatDetailNormalTex = { "a.dds", alpha = true }` when there
+    /// is one, else `splatDetailNormalTex1`, `2` and on with
+    /// `splatDetailNormalDiffuseAlpha`, from 1 up to the first number that is
+    /// missing. `None` when the build cannot read it.
+    pub fn map_detail_normal_names(&self) -> Option<(Vec<String>, bool)> {
+        let (
+            Some(open),
+            Some(execute),
+            Some(close),
+            Some(root),
+            Some(sub_str),
+            Some(pop),
+            Some(str_sval),
+            Some(int_sval),
+            Some(str_bval),
+        ) = (
+            self.lp_open_file_fn,
+            self.lp_execute_fn,
+            self.lp_close_fn,
+            self.lp_root_table_fn,
+            self.lp_sub_table_str_fn,
+            self.lp_pop_table_fn,
+            self.lp_str_key_str_val_fn,
+            self.lp_int_key_str_val_fn,
+            self.lp_str_key_bool_val_fn,
+        )
+        else {
+            return None;
+        };
+        let (Ok(file), Ok(modes)) = (CString::new("mapinfo.lua"), CString::new("rmMbe")) else {
+            return None;
+        };
+        let resources = CString::new("resources").unwrap_or_default();
+        // Returned for a key that is not there, which no texture name can be.
+        const ABSENT: &str = "\u{1}";
+        let absent = CString::new(ABSENT).unwrap_or_default();
+        // A key as written, else lowercased, in the open table.
+        let keys = |key: &str| {
+            [key.to_string(), key.to_lowercase()]
+                .into_iter()
+                .filter_map(|k| CString::new(k).ok())
+                .collect::<Vec<_>>()
+        };
+        let present = |v: Option<String>| v.filter(|s| s != ABSENT);
+
+        let mut out = None;
+        unsafe {
+            if open(file.as_ptr(), modes.as_ptr(), modes.as_ptr()) == 0 {
+                return None;
+            }
+            execute();
+            if root() != 0 && sub_str(resources.as_ptr()) != 0 {
+                let mut names = Vec::new();
+                // `lpSubTableStr` pushes a table whether or not the key holds
+                // one, so a miss is popped too.
+                let table = keys("splatDetailNormalTex").iter().any(|k| {
+                    let found = sub_str(k.as_ptr()) != 0;
+                    if !found {
+                        pop();
+                    }
+                    found
+                });
+                let alpha = if table {
+                    for n in 1.. {
+                        match present(cstr(int_sval(n, absent.as_ptr()))) {
+                            Some(name) => names.push(name),
+                            None => break,
+                        }
+                    }
+                    let alpha = keys("alpha").iter().any(|k| str_bval(k.as_ptr(), 0) != 0);
+                    pop(); // splatDetailNormalTex
+                    alpha
+                } else {
+                    for n in 1.. {
+                        let name = keys(&format!("splatDetailNormalTex{n}"))
+                            .iter()
+                            .find_map(|k| present(cstr(str_sval(k.as_ptr(), absent.as_ptr()))));
+                        match name {
+                            Some(name) => names.push(name),
+                            None => break,
+                        }
+                    }
+                    keys("splatDetailNormalDiffuseAlpha")
+                        .iter()
+                        .any(|k| str_bval(k.as_ptr(), 0) != 0)
+                };
+                out = Some((names, alpha));
                 pop(); // resources
             }
             close();

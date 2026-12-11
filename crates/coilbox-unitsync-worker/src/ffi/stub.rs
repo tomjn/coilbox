@@ -35,6 +35,7 @@ pub(crate) struct World {
     /// `mapinfo.lua`, flattened: `teams/1/startPos/x` is a number.
     pub lua_numbers: BTreeMap<String, f32>,
     pub lua_bools: BTreeMap<String, bool>,
+    pub lua_strings: BTreeMap<String, String>,
     /// `GetDataDirectory`: where the library says its archive scanner looked.
     pub data_dirs: Vec<PathBuf>,
     /// The games the scanner found. Each is its archive's file name, which is
@@ -433,16 +434,24 @@ fn lua_join(path: &[String], key: &str) -> String {
 
 fn lua_has_table(s: &State, key: &str) -> bool {
     let prefix = format!("{}/", lua_join(&s.lua_path, key));
-    s.world.lua_numbers.keys().any(|k| k.starts_with(&prefix))
+    let w = &s.world;
+    w.lua_numbers
+        .keys()
+        .chain(w.lua_bools.keys())
+        .chain(w.lua_strings.keys())
+        .any(|k| k.starts_with(&prefix))
 }
 
+/// Enter `key`'s table. Like `lpSubTableStr`, a key that holds no table is
+/// entered too, as a table with nothing in it, and must be popped all the same.
 fn lua_enter(s: &mut State, key: &str) -> c_int {
-    if lua_has_table(s, key) {
-        s.lua_path.push(key.to_string());
-        1
+    let found = lua_has_table(s, key);
+    s.lua_path.push(if found {
+        key.to_string()
     } else {
-        0
-    }
+        "\u{0}missing".to_string()
+    });
+    c_int::from(found)
 }
 
 fn lua_int_keys(s: &State) -> Vec<c_int> {
@@ -520,6 +529,36 @@ unsafe extern "C" fn lp_str_key_bool_val(key: *const c_char, default: c_int) -> 
             .lua_bools
             .get(&lua_join(&s.lua_path, &key))
             .map_or(default, |&b| c_int::from(b))
+    })
+}
+unsafe extern "C" fn lp_str_key_str_val(
+    key: *const c_char,
+    default: *const c_char,
+) -> *const c_char {
+    let key = arg(key);
+    with("lpGetStrKeyStrVal", |s| {
+        match s
+            .world
+            .lua_strings
+            .get(&lua_join(&s.lua_path, &key))
+            .cloned()
+        {
+            Some(v) => text(s, &v),
+            None => default,
+        }
+    })
+}
+unsafe extern "C" fn lp_int_key_str_val(key: c_int, default: *const c_char) -> *const c_char {
+    with("lpGetIntKeyStrVal", |s| {
+        match s
+            .world
+            .lua_strings
+            .get(&lua_join(&s.lua_path, &key.to_string()))
+            .cloned()
+        {
+            Some(v) => text(s, &v),
+            None => default,
+        }
     })
 }
 
@@ -623,6 +662,7 @@ impl Unitsync {
             lp_open_source_fn: None,
             lp_error_log_fn: None,
             lp_str_key_str_val_fn: None,
+            lp_int_key_str_val_fn: None,
             set_spring_config_file_fn: None,
             spring_config_string_fn: None,
             spring_config_int_fn: None,
@@ -662,6 +702,8 @@ impl Unitsync {
         us.lp_str_key_float_val_fn = Some(lp_str_key_float_val);
         us.lp_int_key_float_val_fn = Some(lp_int_key_float_val);
         us.lp_str_key_bool_val_fn = Some(lp_str_key_bool_val);
+        us.lp_str_key_str_val_fn = Some(lp_str_key_str_val);
+        us.lp_int_key_str_val_fn = Some(lp_int_key_str_val);
         us
     }
 
