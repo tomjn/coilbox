@@ -11,7 +11,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, isAbsolute } from "node:path";
+import { isAbsolute } from "node:path";
 import * as THREE from "three";
 import { test } from "vitest";
 import { townPalette } from "../../src/conquest/galaxy3d/landmarks/palettes";
@@ -37,6 +37,7 @@ import {
   treeModel,
 } from "./furniture";
 import { GPU_SOURCES, GpuBake } from "./gpu";
+import { placeEntry } from "./package-layout";
 import {
   type Listed,
   modelReadme,
@@ -316,12 +317,6 @@ function attributesHash(g: THREE.BufferGeometry, skip?: string): string {
   return h.digest("hex");
 }
 
-/** Every file under `dir`, as paths relative to it. */
-const filesUnder = (dir: string): string[] =>
-  readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((d) => d.isFile())
-    .map((d) => `${d.parentPath}/${d.name}`.slice(dir.length));
-
 /**
  * Which models shard `i` of `n` bakes. Models are dealt largest first to the
  * shard with the least so far, by atlas texels times triangles, as one model's
@@ -529,25 +524,6 @@ async function bakeModel(
   renameSync(work, entry);
 }
 
-/** Hard-link a cache entry's files into the package. */
-function place(job: Job, entry: string) {
-  const links: [string, string][] = [
-    ...filesUnder(`${entry}model/`).map((f): [string, string] => [
-      `${entry}model/${f}`,
-      `${PACKAGE}${job.folder}/${job.name}/${f}`,
-    ]),
-    ...filesUnder(`${entry}recoil/`).map((f): [string, string] => [
-      `${entry}recoil/${f}`,
-      `${PACKAGE}recoil/${f}`,
-    ]),
-  ];
-  for (const [from, to] of links) {
-    mkdirSync(dirname(to), { recursive: true });
-    if (existsSync(to)) unlinkSync(to);
-    linkSync(from, to);
-  }
-}
-
 /** A model's cache key: everything its bake reads, so any change to it rebakes the model. */
 function key(job: Job, geometries: THREE.BufferGeometry[]): string {
   return createHash("sha256")
@@ -627,7 +603,9 @@ test("export town models", async () => {
         `${job.folder}/${job.name} ${cached ? "cached" : "baked"} ${t.line()}`,
       );
       if (SHARD) continue;
-      t.time("place", () => place(job, entry));
+      const shared = t.time("place", () =>
+        placeEntry(entry, PACKAGE, job.folder, job.name, listed.ids),
+      );
       // Written here rather than cached, so a change to the pages needs no
       // rebake. The bounding box is taken before the bake unwraps the shape.
       geometries[0].computeBoundingBox();
@@ -639,7 +617,7 @@ test("export town models", async () => {
       if (existsSync(readme)) unlinkSync(readme);
       writeFileSync(
         readme,
-        modelReadme(listed, size, { mm: MM, elmos: S3O_SCALE }, BAKE),
+        modelReadme(listed, size, { mm: MM, elmos: S3O_SCALE }, shared),
       );
       const meta: Meta = JSON.parse(readFileSync(`${entry}meta.json`, "utf8"));
       lines.push(meta.plan);

@@ -10,6 +10,16 @@ Every building in the conquest campaign map's towns, exported from the game's ow
 
 The catalogue below shows every model. Click one to see all its colourways, each with links to its OBJ, texture, normal map and Recoil model.
 
+## Downloading
+
+Each release of the models replaces most of the textures, so the history of this repository is several times the size of the models themselves. Clone only the latest version:
+
+```sh
+git clone --depth 1 https://github.com/tomjn/coilbox-town-assets.git
+```
+
+To update a shallow clone later, run `git pull --depth 1`.
+
 ## Catalogue
 
 <!-- catalogue -->
@@ -19,10 +29,10 @@ The catalogue below shows every model. Click one to see all its colourways, each
 
 - `previews/<colourway>.png` is a picture of the model in that colourway, from the south-east at the isometric angle. It is path traced under a low sun and a soft sky, with shadows, and keeps the shadow the model casts on the ground.
 - `<model>.stl` is the plain geometry, with no colour.
-- `colourways/<model>-<colourway>.obj` is the same geometry with UVs. Each has its own `.mtl` pointing at its texture. Select one in Finder and press space to preview it, then use the arrow keys to step through the colourways.
-- `textures/<colourway>.png` is the baked texture for that colourway.
-- `textures/<colourway>_normals.png` is the colourway's normal map: the relief of its joints, grooves and panels, and rounded outside corners. Each `.mtl` names it as a bump map. Colourways with the same wall finishes have identical copies.
+- `colourways/<model>-<colourway>.obj` is the same geometry with UVs. Each has its own `.mtl` pointing at its texture and normal map in `recoil/unittextures/`, so keep the `recoil/` folder beside the model folders. Select one in Finder and press space to preview it, then use the arrow keys to step through the colourways.
 - `<model>_ao.png` is the model's ambient occlusion on its own, white where a surface sees open sky and dark where it is enclosed. The light baked into every texture already includes it. Use it if you light the model yourself and want the occlusion as a separate map.
+
+Each image is stored once, in `recoil/unittextures/`, and the OBJ and Recoil models both use it. The textures are described under [The Recoil models](#the-recoil-models). A colour texture's alpha is 0 everywhere, as Recoil needs. The `.mtl` files set no transparency, and Finder's preview shows the OBJs opaque. If another tool shows them see-through, turn off the texture's alpha in its material.
 
 Every colourway of a model shares one geometry and one UV layout, so any texture fits any of that model's OBJs, and the AO map fits them all.
 
@@ -49,11 +59,12 @@ Every colourway of a model shares one geometry and one UV layout, so any texture
 
 ## The Recoil models
 
-- `recoil/objects3d/<folder>-<model>-<colourway>.s3o` is one model, with `recoil/unittextures/<folder>-<model>-<colourway>.png` and `..._2.png` as its two textures.
+- `recoil/objects3d/<folder>-<model>-<colourway>.s3o` is one model. Its first texture is `recoil/unittextures/<folder>-<model>-<colourway>.png`, the colourway's baked colour.
+- Colourways with the same wall finishes share their second texture and normal map. Each shared file is named after the first colourway that uses it, `<folder>-<model>-<colourway>_2.png` and `..._normals.png`. The `.s3o` names its second texture, and each model's page links the normal map for every colourway.
 - The models are at 512 elmos per world unit, so an open-town lot is 128 elmos across, or 8 footprint squares. This is the scale the Persepolis map uses.
 - The first texture's alpha is 0 everywhere, so no part takes team colour.
 - The second texture holds glow in red, metalness in green and roughness in blue, as Recoil's model shaders read it. Lamps glow, glass is smooth, and occluded corners are rougher so they do not catch reflections.
-- `recoil/unittextures/<folder>-<model>-<colourway>_normals.png` is the normal map, in the tangent space BAR's and Splinter Faction's model shaders read. A model only uses it when its feature or unit def sets `customparams = { normaltex = "unittextures/<name>_normals.png" }`.
+- The normal map is in the tangent space BAR's and Splinter Faction's model shaders read, and holds the relief of joints, grooves and panels, and rounded outside corners. A model only uses it when its feature or unit def sets `customparams = { normaltex = "unittextures/<normal map>" }`, with the file its model page links.
 - To use one as a map feature, add a feature def with `object = "<name>.s3o"`, a footprint to match its lot and the `normaltex` above.
 
 ## Printing
