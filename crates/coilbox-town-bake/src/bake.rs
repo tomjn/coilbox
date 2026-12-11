@@ -245,6 +245,10 @@ fn timed<T>(slot: &mut f64, f: impl FnOnce() -> T) -> T {
     out
 }
 
+/// The bytes of light results to hold at once, which sets how many colourways
+/// are lit together. Four of the biggest atlas's, which is 4096 by 4096, fit.
+const LIGHT_MEMORY: usize = 3 << 29;
+
 type Done = Sender<Result<(), String>>;
 
 /// Encode a picture and write it to each of `paths` on the thread pool, so
@@ -387,10 +391,11 @@ pub fn run(g: &Gpu, path: &str) -> Result<String, String> {
         for px in &mut pbr {
             px[3] = 255;
         }
-        let members: Vec<&ColourwayJob> = job.colourways.iter().filter(|c| c.group == gi).collect();
+        let in_group: Vec<&ColourwayJob> =
+            job.colourways.iter().filter(|c| c.group == gi).collect();
         write_png(
             &done,
-            members.iter().map(|c| c.recoil2.clone()).collect(),
+            in_group.iter().map(|c| c.recoil2.clone()).collect(),
             w,
             h,
             pbr,
@@ -420,59 +425,70 @@ pub fn run(g: &Gpu, path: &str) -> Result<String, String> {
         );
         spawned += 1;
 
-        for (ci, c) in job.colourways.iter().enumerate() {
-            if c.group != gi {
-                continue;
+        // The colourways of a group share their rays, so the GPU lights several
+        // at once. Each one's light is two floats of three per texel, so how
+        // many go together is limited by the memory they take until painted.
+        let together = (LIGHT_MEMORY / (w * h * 24)).clamp(1, g.max_batch());
+        let members: Vec<usize> = (0..job.colourways.len())
+            .filter(|&ci| job.colourways[ci].group == gi)
+            .collect();
+        for batch in members.chunks(together) {
+            let sets: Vec<&[f32]> = batch
+                .iter()
+                .map(|&ci| model.colourways[ci].colours.as_slice())
+                .collect();
+            let lit = timed(&mut t.light, || {
+                g.light(&loaded, &sets, emission.as_deref(), &light)
+            })?;
+            for (&ci, [sky_light, lamp]) in batch.iter().zip(lit) {
+                let c = &job.colourways[ci];
+                let colours = &model.colourways[ci].colours;
+                let colour = timed(&mut t.paint, || {
+                    texels::paint(
+                        w,
+                        h,
+                        &shape,
+                        colours,
+                        &Light {
+                            sky: &sky_light,
+                            lamp: &lamp,
+                        },
+                        job.ao_strength,
+                    )
+                });
+                let image = timed(&mut t.preview, || {
+                    g.preview(&loaded, bytemuck::cast_slice(&colour), &picture)
+                })?;
+                let colour = std::sync::Arc::new(colour);
+                let preview: Vec<[u8; 4]> = image.as_chunks::<4>().0.to_vec();
+                timed(&mut t.png, || {
+                    write_png(
+                        &done,
+                        vec![c.texture.clone()],
+                        w,
+                        h,
+                        ArcPixels(colour.clone()),
+                        Mode::Rgb,
+                    );
+                    write_png(
+                        &done,
+                        vec![c.recoil.clone()],
+                        w,
+                        h,
+                        ArcPixels(colour),
+                        Mode::RgbaClear,
+                    );
+                    write_png(
+                        &done,
+                        vec![c.preview.clone()],
+                        size,
+                        size,
+                        preview,
+                        Mode::Rgba,
+                    );
+                });
+                spawned += 3;
             }
-            let colours = &model.colourways[ci].colours;
-            let [sky_light, lamp] = timed(&mut t.light, || {
-                g.light(&loaded, colours, emission.as_deref(), &light)
-            })?;
-            let colour = timed(&mut t.paint, || {
-                texels::paint(
-                    w,
-                    h,
-                    &shape,
-                    colours,
-                    &Light {
-                        sky: &sky_light,
-                        lamp: &lamp,
-                    },
-                    job.ao_strength,
-                )
-            });
-            let image = timed(&mut t.preview, || {
-                g.preview(&loaded, bytemuck::cast_slice(&colour), &picture)
-            })?;
-            let colour = std::sync::Arc::new(colour);
-            let preview: Vec<[u8; 4]> = image.as_chunks::<4>().0.to_vec();
-            timed(&mut t.png, || {
-                write_png(
-                    &done,
-                    vec![c.texture.clone()],
-                    w,
-                    h,
-                    ArcPixels(colour.clone()),
-                    Mode::Rgb,
-                );
-                write_png(
-                    &done,
-                    vec![c.recoil.clone()],
-                    w,
-                    h,
-                    ArcPixels(colour),
-                    Mode::RgbaClear,
-                );
-                write_png(
-                    &done,
-                    vec![c.preview.clone()],
-                    size,
-                    size,
-                    preview,
-                    Mode::Rgba,
-                );
-            });
-            spawned += 3;
         }
     }
 

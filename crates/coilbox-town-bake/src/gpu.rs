@@ -15,6 +15,8 @@ pub struct Gpu {
     preview: wgpu::ComputePipeline,
     /// The most samples one dispatch takes, from the device's limits.
     chunk: usize,
+    /// The most colourways one `light` call takes, from the device's limits.
+    max_batch: usize,
 }
 
 /// A model on the GPU, with its covered texels.
@@ -63,7 +65,8 @@ struct LightParams {
     lamp_area: f32,
     seed: u32,
     has_emission: u32,
-    pad: [u32; 2],
+    batch: u32,
+    verts: u32,
 }
 
 #[repr(C)]
@@ -170,7 +173,12 @@ impl Gpu {
         let chunk = (limits.max_storage_buffer_binding_size as u64 / per_sample)
             .min(limits.max_compute_workgroups_per_dimension as u64 * 64)
             .min(CHUNK as u64) as usize;
+        // One dispatch of `chunk` samples answers every colourway of a batch in one binding.
+        let max_batch = (limits.max_storage_buffer_binding_size as u64 / (chunk as u64 * 32))
+            .min(limits.max_buffer_size / (chunk as u64 * 32))
+            .clamp(1, LIGHT_BATCH as u64) as usize;
         Ok(Gpu {
+            max_batch,
             shape: pipeline(&device, "shape", include_str!("shape.wgsl")),
             light: pipeline(&device, "light", include_str!("light.wgsl")),
             preview: pipeline(&device, "preview", include_str!("preview.wgsl")),
@@ -381,17 +389,32 @@ impl Gpu {
         Ok([ao, sky, over])
     }
 
-    /// One colourway's light, from per vertex linear colours: the sky light
-    /// with one bounce, then the lamp light, each RGB per texel, padded.
+    /// The most colourways `light` takes in one call.
+    pub fn max_batch(&self) -> usize {
+        self.max_batch
+    }
+
+    /// The light on each of `colours`, which are colourways of one shape group,
+    /// each from per vertex linear colours: the sky light with one bounce,
+    /// then the lamp light, each RGB per texel, padded. Each ray is traced once
+    /// for all of them, and each colourway sums what the rays hit in the order
+    /// it would alone, so it gets the light it gets alone.
     /// `emission`, RGB per texel, is light surfaces give off, such as lit
     /// windows, which the bounce carries to what is near them.
     pub fn light(
         &self,
         l: &Loaded,
-        colours: &[f32],
+        colours: &[&[f32]],
         emission: Option<&[f32]>,
         s: &LightSettings,
-    ) -> Result<[Vec<f32>; 2], String> {
+    ) -> Result<Vec<[Vec<f32>; 2]>, String> {
+        if colours.is_empty() || colours.len() > self.max_batch {
+            return Err(format!(
+                "light takes 1 to {} colourways at once, not {}",
+                self.max_batch,
+                colours.len()
+            ));
+        }
         if emission.is_some_and(|e| e.len() != l.mesh.w * l.mesh.h * 3) {
             return Err("the emission map does not match the atlas".into());
         }
@@ -403,20 +426,21 @@ impl Gpu {
         let Some(ao) = &l.ao else {
             return Err("light needs the shape pass first".into());
         };
-        if colours.len() != l.mesh.kind.len() * 3 {
+        let verts = l.mesh.kind.len();
+        if colours.iter().any(|c| c.len() != verts * 3) {
             return Err("the colour file does not match the model".into());
         }
-        let colours: Vec<[f32; 4]> = colours
-            .as_chunks::<3>()
-            .0
+        let padded: Vec<[f32; 4]> = colours
             .iter()
-            .map(|c| [c[0], c[1], c[2], 0.0])
+            .flat_map(|c| c.as_chunks::<3>().0.iter().map(|c| [c[0], c[1], c[2], 0.0]))
             .collect();
-        let colour_buf = storage(&self.device, "colours", bytemuck::cast_slice(&colours));
+        let colour_buf = storage(&self.device, "colours", bytemuck::cast_slice(&padded));
+        drop(padded);
         let ao_buf = storage(&self.device, "ao", bytemuck::cast_slice(ao));
         let texels = l.mesh.w * l.mesh.h;
-        let mut sky = vec![1.0f32; texels * 3];
-        let mut lamp = vec![0.0f32; texels * 3];
+        let batch = colours.len();
+        let mut sky = vec![vec![1.0f32; texels * 3]; batch];
+        let mut lamp = vec![vec![0.0f32; texels * 3]; batch];
         let texel = 1.0 / l.mesh.density;
         for (c, chunk) in l.samples.chunks(self.chunk).enumerate() {
             let params = self.uniform(&LightParams {
@@ -433,9 +457,11 @@ impl Gpu {
                 // A lamp sample closer than two texels lights as if two texels away, so it cannot flare.
                 min_d2: 4.0 * texel * texel,
                 lamp_area: l.lamp_area,
+                // The chunk's number, whatever the batch, so a colourway gets the same rays alone.
                 seed: c as u32,
                 has_emission: emission.is_some() as u32,
-                pad: [0; 2],
+                batch: batch as u32,
+                verts: verts as u32,
             });
             let samples = self.sample_buffer(chunk);
             let bytes = self.run(
@@ -452,27 +478,36 @@ impl Gpu {
                     (10, &emission_buf),
                 ],
                 8,
-                chunk.len() as u64 * 32,
+                (batch * chunk.len()) as u64 * 32,
                 ((chunk.len() as u32).div_ceil(64), 1),
             )?;
             let got: &[[f32; 4]] = bytemuck::cast_slice(&bytes);
-            for (k, s) in chunk.iter().enumerate() {
-                let t = s.texel as usize;
-                let open = ao[t];
-                let mean = got[k * 2];
-                let blocked = mean[3] > 0.0;
-                for ch in 0..3 {
-                    // The open share sees the sky, the rest sees what blocks it.
-                    let seen = if blocked { mean[ch] } else { 0.0 };
-                    sky[t * 3 + ch] = open + (1.0 - open) * seen;
-                    lamp[t * 3 + ch] = got[k * 2 + 1][ch];
+            for b in 0..batch {
+                let at = b * chunk.len() * 2;
+                for (k, s) in chunk.iter().enumerate() {
+                    let t = s.texel as usize;
+                    let open = ao[t];
+                    let mean = got[at + k * 2];
+                    let blocked = mean[3] > 0.0;
+                    for ch in 0..3 {
+                        // The open share sees the sky, the rest sees what blocks it.
+                        let seen = if blocked { mean[ch] } else { 0.0 };
+                        sky[b][t * 3 + ch] = open + (1.0 - open) * seen;
+                        lamp[b][t * 3 + ch] = got[at + k * 2 + 1][ch];
+                    }
                 }
             }
         }
         let (w, h) = (l.mesh.w, l.mesh.h);
-        mesh::pad(w, h, &l.cover, &mut sky, 3);
-        mesh::pad(w, h, &l.cover, &mut lamp, 3);
-        Ok([sky, lamp])
+        Ok(sky
+            .into_iter()
+            .zip(lamp)
+            .map(|(mut sky, mut lamp)| {
+                mesh::pad(w, h, &l.cover, &mut sky, 3);
+                mesh::pad(w, h, &l.cover, &mut lamp, 3);
+                [sky, lamp]
+            })
+            .collect())
     }
 
     /// A preview picture, RGBA8 straight alpha, `size` square, of the model
@@ -534,6 +569,8 @@ impl Gpu {
 /// long. On an M1 Pro, the shape pass at 256 AO rays took 0.64 to 1.40 s per
 /// dispatch of this many over capsule-great-stack's 4096 by 4096 atlas.
 const CHUNK: usize = 1 << 18;
+/// The most colourways one light dispatch takes. `light.wgsl`'s MAXB is the same.
+const LIGHT_BATCH: usize = 8;
 /// What an output word holds until a shader writes it. As a float it is a NaN
 /// whose payload no arithmetic makes. As a preview pixel it is one exact
 /// half-transparent colour, which would fail a bake loudly, never silently.
@@ -599,20 +636,19 @@ mod tests {
         // A red roof tints the floor under it red.
         let mut colours = [0.9f32, 0.1, 0.1].repeat(12);
         colours[..18].copy_from_slice(&[0.5f32; 18]);
-        let [light, lamp] = g
-            .light(
-                &l,
-                &colours,
-                None,
-                &LightSettings {
-                    bounce_rays: 64,
-                    reach: 0.3,
-                    ground_albedo: 0.25,
-                    lamp_samples: 8,
-                    lamp_power: 1.0,
-                },
-            )
-            .unwrap();
+        let [light, lamp] = light_alone(
+            &g,
+            &l,
+            &colours,
+            None,
+            &LightSettings {
+                bounce_rays: 64,
+                reach: 0.3,
+                ground_albedo: 0.25,
+                lamp_samples: 8,
+                lamp_power: 1.0,
+            },
+        );
         assert!(light[under * 3] > light[under * 3 + 1] * 1.5);
         assert!(lamp.iter().all(|&x| x == 0.0));
         // The roof as a lamp lights the floor under it, and nothing in the open.
@@ -622,20 +658,19 @@ mod tests {
         }
         let mut lit = g.load(glowing).unwrap();
         l_shape(&g, &mut lit);
-        let [_, lamp] = g
-            .light(
-                &lit,
-                &colours,
-                None,
-                &LightSettings {
-                    bounce_rays: 16,
-                    reach: 0.3,
-                    ground_albedo: 0.25,
-                    lamp_samples: 64,
-                    lamp_power: 1.0,
-                },
-            )
-            .unwrap();
+        let [_, lamp] = light_alone(
+            &g,
+            &lit,
+            &colours,
+            None,
+            &LightSettings {
+                bounce_rays: 16,
+                reach: 0.3,
+                ground_albedo: 0.25,
+                lamp_samples: 64,
+                lamp_power: 1.0,
+            },
+        );
         assert!(
             lamp[under * 3] > 0.1,
             "lamp light under the roof {}",
@@ -651,11 +686,13 @@ mod tests {
             lamp_samples: 8,
             lamp_power: 1.0,
         };
-        let [dark, _] = g.light(&l, &colours, None, &settings).unwrap();
+        let [dark, _] = light_alone(&g, &l, &colours, None, &settings);
         let glow = vec![2.0f32; 128 * 64 * 3];
-        let [bright, _] = g.light(&l, &colours, Some(&glow), &settings).unwrap();
+        let [bright, _] = light_alone(&g, &l, &colours, Some(&glow), &settings);
         assert!(bright[under * 3] > dark[under * 3] + 0.2);
-        assert!(g.light(&l, &colours, Some(&glow[3..]), &settings).is_err());
+        assert!(g
+            .light(&l, &[&colours], Some(&glow[3..]), &settings)
+            .is_err());
         let img = g
             .preview(
                 &l,
@@ -673,6 +710,67 @@ mod tests {
         assert_eq!(img.len(), 32 * 32 * 4);
         assert!(img.chunks(4).any(|p| p[3] == 255));
         assert!(img.chunks(4).any(|p| p[3] == 0));
+    }
+
+    fn light_alone(
+        g: &Gpu,
+        l: &Loaded,
+        colours: &[f32],
+        emission: Option<&[f32]>,
+        s: &LightSettings,
+    ) -> [Vec<f32>; 2] {
+        g.light(l, &[colours], emission, s).unwrap().remove(0)
+    }
+
+    /// Colourways lit together get the bits each gets lit alone, with lamps and
+    /// emission in play and a chunk size that splits the samples in several.
+    #[test]
+    #[ignore = "needs a GPU"]
+    fn colourways_lit_together_match_each_lit_alone() {
+        let mut g = Gpu::new().unwrap();
+        let mut glowing = floor_and_roof();
+        for k in &mut glowing.kind[6..] {
+            *k = -1.0;
+        }
+        let mut l = g.load(glowing).unwrap();
+        l_shape(&g, &mut l);
+        // Three chunks, whose seeds differ.
+        g.chunk = l.samples.len().div_ceil(3);
+        let sets: Vec<Vec<f32>> = (0..g.max_batch().min(5))
+            .map(|n| {
+                (0..12)
+                    .flat_map(|v| {
+                        let x = (n * 12 + v) as f32;
+                        [(x * 0.37).fract(), (x * 0.61).fract(), (x * 0.83).fract()]
+                    })
+                    .collect()
+            })
+            .collect();
+        assert!(sets.len() >= 2, "the GPU takes {} at once", g.max_batch());
+        let emission: Vec<f32> = (0..128 * 64 * 3).map(|i| (i % 7) as f32 * 0.3).collect();
+        let settings = LightSettings {
+            bounce_rays: 16,
+            reach: 0.3,
+            ground_albedo: 0.25,
+            lamp_samples: 16,
+            lamp_power: 1.0,
+        };
+        for emission in [None, Some(emission.as_slice())] {
+            let refs: Vec<&[f32]> = sets.iter().map(|s| s.as_slice()).collect();
+            let together = g.light(&l, &refs, emission, &settings).unwrap();
+            assert_eq!(together.len(), sets.len());
+            for (set, got) in sets.iter().zip(&together) {
+                let alone = light_alone(&g, &l, set, emission, &settings);
+                for (a, b) in alone.iter().zip(got) {
+                    let same = a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits());
+                    assert!(same, "a colourway lit together differs from lit alone");
+                }
+            }
+            // The sets differ, or the test proves nothing.
+            assert_ne!(together[0][0], together[1][0]);
+            assert_ne!(together[0][1], together[1][1]);
+        }
+        assert!(g.light(&l, &[], None, &settings).is_err());
     }
 
     fn l_shape(g: &Gpu, l: &mut Loaded) -> [Vec<f32>; 3] {
