@@ -57,8 +57,10 @@ struct GroupJob {
 #[derive(Deserialize)]
 struct ColourwayJob {
     group: usize,
-    texture: String,
-    preview: String,
+    /// The plain colour texture, left out when nothing reads it.
+    texture: Option<String>,
+    /// The preview picture, left out with the job's `picture`.
+    preview: Option<String>,
     recoil: String,
     recoil2: String,
 }
@@ -81,11 +83,17 @@ struct Job {
     levels: WeatherLevels,
     trace: TraceJob,
     light: LightJob,
-    picture: PictureJob,
+    /// The preview pictures. With none, no preview is drawn.
+    picture: Option<PictureJob>,
     /// `facade.ts` and `material.ts`'s numbers.
     facade: serde_json::Value,
-    /// The AO picture's path.
-    ao: String,
+    /// The AO picture's path, left out when nothing reads it.
+    ao: Option<String>,
+    /// Write each colourway's `recoil` file as raw RGBA bytes, `w * h * 4` of
+    /// them, not as a PNG, for a caller that changes the texture before it
+    /// encodes it.
+    #[serde(default)]
+    raw_colour: bool,
     groups: Vec<GroupJob>,
     colourways: Vec<ColourwayJob>,
 }
@@ -273,6 +281,18 @@ fn write_png(
     });
 }
 
+/// Write the pixels as raw RGBA bytes to each of `paths` on the thread pool.
+fn write_raw(done: &Done, paths: Vec<String>, px: impl AsRef<[[u8; 4]]> + Send + 'static) {
+    let done = done.clone();
+    rayon::spawn(move || {
+        let bytes: &[u8] = bytemuck::cast_slice(px.as_ref());
+        let out = paths
+            .iter()
+            .try_for_each(|p| fs::write(p, bytes).map_err(|e| format!("{p}: {e}")));
+        let _ = done.send(out);
+    });
+}
+
 /// Bake the model that the job at `path` describes, and write its PNG files.
 /// Answers the seconds each phase took.
 pub fn run(g: &Gpu, path: &str) -> Result<String, String> {
@@ -316,9 +336,11 @@ pub fn run(g: &Gpu, path: &str) -> Result<String, String> {
         )?;
         Ok((loaded, maps))
     })?;
-    let ao_png: Vec<[u8; 4]> = timed(&mut t.png, || texels::ao_image(&ao));
-    write_png(&done, vec![job.ao.clone()], w, h, ao_png, Mode::Rgb);
-    spawned += 1;
+    if let Some(path) = &job.ao {
+        let ao_png: Vec<[u8; 4]> = timed(&mut t.png, || texels::ao_image(&ao));
+        write_png(&done, vec![path.clone()], w, h, ao_png, Mode::Rgb);
+        spawned += 1;
+    }
 
     let atlas = Atlas {
         w,
@@ -333,15 +355,14 @@ pub fn run(g: &Gpu, path: &str) -> Result<String, String> {
         lamp_samples: job.light.lamp_samples,
         lamp_power: job.light.lamp_power,
     };
-    let picture = PreviewSettings {
-        size: job.picture.size,
-        samples: job.picture.samples,
-        sun: job.picture.sun,
-        sun_radius: job.picture.sun_radius,
-        contact_rays: job.picture.contact_rays,
-        contact_reach: job.picture.contact_reach,
-    };
-    let size = job.picture.size as usize;
+    let picture = job.picture.as_ref().map(|p| PreviewSettings {
+        size: p.size,
+        samples: p.samples,
+        sun: p.sun,
+        sun_radius: p.sun_radius,
+        contact_rays: p.contact_rays,
+        contact_reach: p.contact_reach,
+    });
 
     for (gi, group) in model.groups.iter().enumerate() {
         let geometry = Geometry {
@@ -456,38 +477,44 @@ pub fn run(g: &Gpu, path: &str) -> Result<String, String> {
                         job.ao_strength,
                     )
                 });
-                let image = timed(&mut t.preview, || {
-                    g.preview(&loaded, bytemuck::cast_slice(&colour), &picture)
-                })?;
                 let colour = std::sync::Arc::new(colour);
-                let preview: Vec<[u8; 4]> = image.as_chunks::<4>().0.to_vec();
+                if let (Some(settings), Some(path)) = (&picture, &c.preview) {
+                    let image = timed(&mut t.preview, || {
+                        g.preview(&loaded, bytemuck::cast_slice(&colour), settings)
+                    })?;
+                    let preview: Vec<[u8; 4]> = image.as_chunks::<4>().0.to_vec();
+                    let size = settings.size as usize;
+                    timed(&mut t.png, || {
+                        write_png(&done, vec![path.clone()], size, size, preview, Mode::Rgba)
+                    });
+                    spawned += 1;
+                }
                 timed(&mut t.png, || {
-                    write_png(
-                        &done,
-                        vec![c.texture.clone()],
-                        w,
-                        h,
-                        ArcPixels(colour.clone()),
-                        Mode::Rgb,
-                    );
-                    write_png(
-                        &done,
-                        vec![c.recoil.clone()],
-                        w,
-                        h,
-                        ArcPixels(colour),
-                        Mode::RgbaClear,
-                    );
-                    write_png(
-                        &done,
-                        vec![c.preview.clone()],
-                        size,
-                        size,
-                        preview,
-                        Mode::Rgba,
-                    );
+                    if let Some(path) = &c.texture {
+                        write_png(
+                            &done,
+                            vec![path.clone()],
+                            w,
+                            h,
+                            ArcPixels(colour.clone()),
+                            Mode::Rgb,
+                        );
+                        spawned += 1;
+                    }
+                    if job.raw_colour {
+                        write_raw(&done, vec![c.recoil.clone()], ArcPixels(colour));
+                    } else {
+                        write_png(
+                            &done,
+                            vec![c.recoil.clone()],
+                            w,
+                            h,
+                            ArcPixels(colour),
+                            Mode::RgbaClear,
+                        );
+                    }
+                    spawned += 1;
                 });
-                spawned += 3;
             }
         }
     }
@@ -566,6 +593,23 @@ mod tests {
         assert_eq!(m.groups[0].face_u, Some(vec![7.0; 3]));
         assert!(m.groups[0].face_w.is_none());
         assert_eq!(m.colourways[0].colours, vec![0.5; 9]);
+    }
+
+    #[test]
+    fn a_job_may_leave_out_the_picture_ao_and_plain_texture() {
+        let job: Job = serde_json::from_str(
+            r#"{"mesh":"m","outpost":false,"density":4,"ground":0,"samples":2,
+            "edgeStrength":1,"edgeWidth":1,"aoStrength":1,
+            "levels":{"grime":0,"streak":0,"bleach":0,"scuff":0},
+            "trace":{"aoRays":1,"aoReach":1,"skyRays":1,"skyReach":1,"overReach":1},
+            "light":{"bounceRays":1,"reach":1,"groundAlbedo":1,"lampSamples":1,"lampPower":1},
+            "facade":{},"groups":[{"normals":["n"]}],
+            "colourways":[{"group":0,"recoil":"a","recoil2":"b"}],
+            "rawColour":true}"#,
+        )
+        .unwrap();
+        assert!(job.picture.is_none() && job.ao.is_none() && job.raw_colour);
+        assert!(job.colourways[0].texture.is_none() && job.colourways[0].preview.is_none());
     }
 
     #[test]
