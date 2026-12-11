@@ -117,6 +117,41 @@ export function shouldered(
   alongX = false,
 ): THREE.BufferGeometry {
   const a = w / 2;
+  const profile: Pt[] = [
+    [-a, y0],
+    [a, y0],
+    [a, y1 - c],
+    [a - 0.3 * c, y1 - 0.3 * c],
+    [a - c, y1],
+    [-a + c, y1],
+    [-a + 0.3 * c, y1 - 0.3 * c],
+    [-a, y1 - c],
+  ];
+  const ring = (along: number) =>
+    profile.map(
+      ([u, y]): Xyz => (alongX ? [along, y, at + u] : [at + u, y, along]),
+    );
+  return loft(ring(from), ring(to), true);
+}
+
+/**
+ * A town building's slab, as {@link shouldered}, built as a box under its
+ * shoulders and the shoulders as a cap set back from its ends, so the
+ * box's broad faces are plain rectangles that windows fit. A slab from `y0` to `y1`, `w` wide, whose top corners are cut back by `c` in
+ * two steps, so its shoulders read as round. It runs from `from` to `to` along
+ * z, or along x when `alongX` is set, with `at` its centre on the other axis.
+ */
+export function shoulderedSlab(
+  w: number,
+  y0: number,
+  y1: number,
+  c: number,
+  from: number,
+  to: number,
+  at = 0,
+  alongX = false,
+): THREE.BufferGeometry {
+  const a = w / 2;
   // A box under the shoulders, so its broad faces are plain rectangles that
   // windows fit, and the shoulders on it as a cap.
   const box: Pt[] = [

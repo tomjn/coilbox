@@ -17,7 +17,7 @@ import { at, type Builder, type Paint } from "../landmarks/kit";
 import type { TownPalette } from "../landmarks/palettes";
 import { addDetail, bevel, type Placed } from "./buildingDetail";
 import type { BuildingModel } from "./buildings";
-import { chamfered, column, plate, rect, shouldered } from "./parts";
+import { chamfered, column, plate, rect, shoulderedSlab } from "./parts";
 import { snapToStoreys } from "./storeys";
 
 const OPEN = ["organic"] as const;
@@ -186,7 +186,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   // A slab with round shoulders on a podium, a recess down one broad face.
   model("mid-tall", [1, 1], 0.675, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.1 * w), 0, 0.16 * h));
-    t.wall(shouldered(0.9 * w, 0.16 * h, h, 0.22 * w, -0.3 * d, 0.3 * d));
+    t.wall(shoulderedSlab(0.9 * w, 0.16 * h, h, 0.22 * w, -0.3 * d, 0.3 * d));
     t.alt(plate(0.6 * w, 0.2 * d, 0.16 * h, 0.6 * h, 0, -0.39 * d));
     t.dark(plate(0.22 * w, 0.03 * d, 0.22 * h, 0.82 * h, 0, 0.31 * d));
   }),
@@ -234,12 +234,21 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   model("tall-tower", [1, 1], 1.8, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.1 * w), 0, 0.07 * h));
     t.wall(
-      shouldered(0.9 * d, 0.07 * h, h, 0.3 * d, -0.47 * w, -0.12 * w, 0, true),
+      shoulderedSlab(
+        0.9 * d,
+        0.07 * h,
+        h,
+        0.3 * d,
+        -0.47 * w,
+        -0.12 * w,
+        0,
+        true,
+      ),
       // Each slab is thin, but holds a row of rooms.
       { rooms: true },
     );
     t.wall(
-      shouldered(
+      shoulderedSlab(
         0.9 * d,
         0.07 * h,
         0.84 * h,
@@ -265,7 +274,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
     t.wall(column(shaft, 0.74 * h, 0.9 * h, neck));
     t.wall(column(neck, 0.9 * h, h));
     t.alt(
-      shouldered(
+      shoulderedSlab(
         0.7 * d,
         0.06 * h,
         0.46 * h,
@@ -292,7 +301,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   model("hall", [2, 1], 0.55, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.1 * d), 0, 0.12 * h));
     t.ribs(
-      shouldered(
+      shoulderedSlab(
         0.8 * d,
         0.12 * h,
         0.8 * h,
@@ -320,7 +329,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   model("slab", [2, 1], 0.9, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.1 * d), 0, 0.1 * h));
     t.wall(
-      shouldered(
+      shoulderedSlab(
         0.84 * d,
         0.1 * h,
         0.88 * h,
@@ -442,9 +451,11 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
     t.wall(column(body, 0.08 * h, 0.8 * h));
     t.wall(column(body, 0.8 * h, 0.9 * h, head));
     t.ribs(column(head, 0.9 * h, h));
-    t.alt(shouldered(0.5 * w, 0.08 * h, 0.52 * h, 0.1 * w, 0.24 * d, 0.47 * d));
     t.alt(
-      shouldered(
+      shoulderedSlab(0.5 * w, 0.08 * h, 0.52 * h, 0.1 * w, 0.24 * d, 0.47 * d),
+    );
+    t.alt(
+      shoulderedSlab(
         0.36 * w,
         0.08 * h,
         0.66 * h,
@@ -463,7 +474,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
   model("twin", [2, 2], 3.0, (t, w, d, h) => {
     t.alt(column(chamfered(w, d, 0.12 * w), 0, 0.05 * h));
     t.wall(
-      shouldered(
+      shoulderedSlab(
         0.7 * d,
         0.05 * h,
         h,
@@ -475,7 +486,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
       ),
     );
     t.wall(
-      shouldered(
+      shoulderedSlab(
         0.7 * d,
         0.05 * h,
         0.82 * h,
@@ -509,7 +520,7 @@ export const OPEN_TOWN: readonly BuildingModel[] = [
         plate(0.14 * w, 0.03 * d, 0.24 * h, 0.76 * h, 0, side * 0.285 * d),
       );
       t.alt(
-        shouldered(
+        shoulderedSlab(
           0.4 * d,
           0.04 * h,
           (side < 0 ? 0.62 : 0.48) * h,

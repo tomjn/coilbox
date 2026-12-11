@@ -13,7 +13,7 @@ import {
   plate,
   rect,
   round,
-  shouldered,
+  shoulderedSlab,
 } from "./parts";
 
 export const OPEN_TOWN_TALL: readonly BuildingModel[] = [
@@ -140,7 +140,7 @@ export const OPEN_TOWN_TALL: readonly BuildingModel[] = [
       ),
     );
     t.alt(
-      shouldered(
+      shoulderedSlab(
         0.3 * w,
         0.04 * h,
         0.3 * h,
@@ -208,7 +208,7 @@ export const OPEN_TOWN_TALL: readonly BuildingModel[] = [
       t.dark(column(plan(0.34), 0.655 * h, 0.665 * h));
       for (const side of [-1, 1])
         t.alt(
-          shouldered(
+          shoulderedSlab(
             0.4 * d,
             0.03 * h,
             (side < 0 ? 0.16 : 0.12) * h,
