@@ -11,7 +11,8 @@ pub struct Gpu {
     device: wgpu::Device,
     queue: wgpu::Queue,
     shape: wgpu::ComputePipeline,
-    light: wgpu::ComputePipeline,
+    /// `light`'s shader for 1 colourway, for 2 and so on, made when first needed.
+    light: [std::sync::OnceLock<wgpu::ComputePipeline>; LIGHT_BATCH],
     preview: wgpu::ComputePipeline,
     /// The most samples one dispatch takes, from the device's limits.
     chunk: usize,
@@ -65,8 +66,7 @@ struct LightParams {
     lamp_area: f32,
     seed: u32,
     has_emission: u32,
-    batch: u32,
-    verts: u32,
+    pad: [u32; 2],
 }
 
 #[repr(C)]
@@ -180,7 +180,7 @@ impl Gpu {
         Ok(Gpu {
             max_batch,
             shape: pipeline(&device, "shape", include_str!("shape.wgsl")),
-            light: pipeline(&device, "light", include_str!("light.wgsl")),
+            light: Default::default(),
             preview: pipeline(&device, "preview", include_str!("preview.wgsl")),
             device,
             queue,
@@ -430,15 +430,26 @@ impl Gpu {
         if colours.iter().any(|c| c.len() != verts * 3) {
             return Err("the colour file does not match the model".into());
         }
-        let padded: Vec<[f32; 4]> = colours
-            .iter()
-            .flat_map(|c| c.as_chunks::<3>().0.iter().map(|c| [c[0], c[1], c[2], 0.0]))
+        // A vertex's colours in every colourway together.
+        let padded: Vec<[f32; 4]> = (0..verts)
+            .flat_map(|v| {
+                colours
+                    .iter()
+                    .map(move |c| [c[v * 3], c[v * 3 + 1], c[v * 3 + 2], 0.0])
+            })
             .collect();
         let colour_buf = storage(&self.device, "colours", bytemuck::cast_slice(&padded));
         drop(padded);
         let ao_buf = storage(&self.device, "ao", bytemuck::cast_slice(ao));
         let texels = l.mesh.w * l.mesh.h;
         let batch = colours.len();
+        let light = self.light[batch - 1].get_or_init(|| {
+            pipeline(
+                &self.device,
+                "light",
+                &format!("const NB: u32 = {batch}u;\n{}", include_str!("light.wgsl")),
+            )
+        });
         let mut sky = vec![vec![1.0f32; texels * 3]; batch];
         let mut lamp = vec![vec![0.0f32; texels * 3]; batch];
         let texel = 1.0 / l.mesh.density;
@@ -460,12 +471,11 @@ impl Gpu {
                 // The chunk's number, whatever the batch, so a colourway gets the same rays alone.
                 seed: c as u32,
                 has_emission: emission.is_some() as u32,
-                batch: batch as u32,
-                verts: verts as u32,
+                pad: [0; 2],
             });
             let samples = self.sample_buffer(chunk);
             let bytes = self.run(
-                &self.light,
+                light,
                 l,
                 &[
                     (2, &samples),
@@ -569,7 +579,7 @@ impl Gpu {
 /// long. On an M1 Pro, the shape pass at 256 AO rays took 0.64 to 1.40 s per
 /// dispatch of this many over capsule-great-stack's 4096 by 4096 atlas.
 const CHUNK: usize = 1 << 18;
-/// The most colourways one light dispatch takes. `light.wgsl`'s MAXB is the same.
+/// The most colourways one light dispatch takes.
 const LIGHT_BATCH: usize = 8;
 /// What an output word holds until a shader writes it. As a float it is a NaN
 /// whose payload no arithmetic makes. As a preview pixel it is one exact

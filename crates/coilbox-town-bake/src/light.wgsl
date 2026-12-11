@@ -1,10 +1,11 @@
-// The light on each texel in up to MAXB colourways of one shape group: an even
+// The light on each texel in NB colourways of one shape group: an even
 // sky with one bounce off the model, and the light the model's own lamps throw.
 // The rays, what they hit and the random numbers do not depend on the colours,
 // so each texel is traced once and every colourway sums the same hits in the
 // same order it would alone.
 
-const MAXB: u32 = 8u;
+// NB, how many colourways one dispatch lights, is a constant put in front of
+// this file, so each loop over them unrolls and the sums stay in registers.
 
 struct Params {
     count: u32,
@@ -22,16 +23,16 @@ struct Params {
     seed: u32,
     // 1 when `emission` holds lit windows' light.
     has_emission: u32,
-    // How many colourways `colours` holds, and the vertices of each.
-    batch: u32,
-    verts: u32,
+    pad1: u32,
+    pad2: u32,
 }
 
 @group(0) @binding(2) var<storage, read> samples: array<vec4<u32>>;
 @group(0) @binding(3) var<storage, read> tri_info: array<vec4<f32>>;
 // Per vertex: texel coordinates.
 @group(0) @binding(4) var<storage, read> uvs: array<vec2<f32>>;
-// Per vertex: each colourway's linear colour, one colourway after another.
+// Per vertex: each colourway's linear colour, so the colourways of one vertex
+// are next to each other.
 @group(0) @binding(5) var<storage, read> colours: array<vec4<f32>>;
 // Per texel: the AO the shape pass baked.
 @group(0) @binding(6) var<storage, read> ao_map: array<f32>;
@@ -65,8 +66,8 @@ fn emission_at(tri: u32, u: f32, v: f32) -> vec3<f32> {
 }
 
 fn colour_at(c: u32, tri: u32, u: f32, v: f32) -> vec3<f32> {
-    let b = c * P.verts + tri * 3u;
-    return (colours[b] * (1.0 - u - v) + colours[b + 1u] * u + colours[b + 2u] * v).xyz;
+    let b = tri * 3u * NB + c;
+    return (colours[b] * (1.0 - u - v) + colours[b + NB] * u + colours[b + 2u * NB] * v).xyz;
 }
 
 // The first lamp whose running area passes `x`, as an index into `lamps`.
@@ -98,8 +99,8 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     let f = frame(n);
     // What the blocked rays see, averaged. How many are blocked comes from the
     // AO map's many more rays, so few are needed here for the colour.
-    var seen: array<vec3<f32>, MAXB>;
-    for (var c = 0u; c < P.batch; c++) {
+    var seen: array<vec3<f32>, NB>;
+    for (var c = 0u; c < NB; c++) {
         seen[c] = vec3<f32>(0.0);
     }
     var blocked = 0u;
@@ -120,21 +121,21 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         let h = trace(o, d, reach, false);
         if h.tri != NONE {
             // The surface met, lit by the open sky it sees, plus any light it gives off.
-            let open = ao_at(h.tri, h.u, h.v);
-            let glow = emission_at(h.tri, h.u, h.v);
-            for (var c = 0u; c < P.batch; c++) {
-                seen[c] += colour_at(c, h.tri, h.u, h.v) * open + glow;
+            // Written as one expression, as the compiler rounds a sum with the
+            // AO and emission hoisted out of this loop differently.
+            for (var c = 0u; c < NB; c++) {
+                seen[c] += colour_at(c, h.tri, h.u, h.v) * ao_at(h.tri, h.u, h.v) + emission_at(h.tri, h.u, h.v);
             }
             blocked++;
         } else if ground {
-            for (var c = 0u; c < P.batch; c++) {
+            for (var c = 0u; c < NB; c++) {
                 seen[c] += vec3<f32>(P.ground_albedo);
             }
             blocked++;
         }
     }
-    var lamp: array<vec3<f32>, MAXB>;
-    for (var c = 0u; c < P.batch; c++) {
+    var lamp: array<vec3<f32>, NB>;
+    for (var c = 0u; c < NB; c++) {
         lamp[c] = vec3<f32>(0.0);
     }
     if P.lamps > 0u && tri_info[own].w >= -0.5 {
@@ -163,17 +164,17 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
             if trace(o, w, dist * 0.999 - 1e-4, true).tri != NONE {
                 continue;
             }
-            for (var c = 0u; c < P.batch; c++) {
-                let b = c * P.verts + base;
-                let glow = (colours[b].xyz + colours[b + 1u].xyz + colours[b + 2u].xyz) / 3.0;
+            for (var c = 0u; c < NB; c++) {
+                let b = base * NB + c;
+                let glow = (colours[b].xyz + colours[b + NB].xyz + colours[b + 2u * NB].xyz) / 3.0;
                 lamp[c] += glow * cs * cl / d2;
             }
         }
-        for (var c = 0u; c < P.batch; c++) {
+        for (var c = 0u; c < NB; c++) {
             lamp[c] *= P.lamp_power * P.lamp_area / (f32(P.lamp_samples) * PI);
         }
     }
-    for (var c = 0u; c < P.batch; c++) {
+    for (var c = 0u; c < NB; c++) {
         var mean = vec3<f32>(0.0);
         if blocked > 0u {
             mean = seen[c] / f32(blocked);
