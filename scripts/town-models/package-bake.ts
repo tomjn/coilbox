@@ -14,23 +14,38 @@ import {
   writeFileSync,
 } from "node:fs";
 import type * as THREE from "three";
-import type { GpuBake } from "./gpu";
+import {
+  BLIND_SHADE,
+  COVER,
+  ELMO,
+  FACADE,
+  GLASS_LEAN,
+  GLASS_LIFT,
+  SPANDREL_SHADE,
+  STOREY,
+  STOREY_ELMOS,
+  WINDOW_LEAN,
+  WINDOW_SHADE,
+  WINDOWS,
+} from "../../src/conquest/galaxy3d/landmarks/facade";
+import {
+  GROOVE_DEPTH,
+  RECESS_DEPTH,
+  SEAM_DEPTH,
+} from "../../src/conquest/galaxy3d/landmarks/material";
+import { type BakeJob, type GpuBake, modelFile } from "./gpu";
 import {
   AO_RAYS,
   AO_REACH,
-  aoImage,
-  bakeNormals,
-  bakeShape,
+  AO_STRENGTH,
   EDGE_STRENGTH,
+  EDGE_WIDTH,
   obj,
-  paint,
-  png,
   s3o,
   stl,
   unwrap,
   WEATHER_OPEN,
   WEATHER_OUTPOST,
-  windowEmission,
 } from "./townkit";
 
 export const BAKE = process.env.BAKE === "1";
@@ -84,6 +99,27 @@ const PICTURE = {
   contactRays: 8,
   contactReach: AO_REACH,
 };
+/**
+ * The numbers the bake tool's patterns read from facade.ts and material.ts,
+ * so those files stay the one place they are set.
+ */
+const FACADE_JOB = {
+  elmo: ELMO,
+  storey: STOREY,
+  storeyElmos: STOREY_ELMOS,
+  facade: FACADE,
+  windows: WINDOWS,
+  cover: COVER,
+  windowLean: WINDOW_LEAN,
+  glassLean: GLASS_LEAN,
+  windowShade: WINDOW_SHADE,
+  spandrelShade: SPANDREL_SHADE,
+  blindShade: BLIND_SHADE,
+  glassLift: GLASS_LIFT,
+  seamDepth: SEAM_DEPTH,
+  grooveDepth: GROOVE_DEPTH,
+  recessDepth: RECESS_DEPTH,
+};
 /** A hash of a geometry's attributes, all of them or all but `skip`. */
 export function attributesHash(g: THREE.BufferGeometry, skip?: string): string {
   const h = createHash("sha256");
@@ -113,10 +149,11 @@ export class Phases {
     return out;
   }
   private add(phase: string, start: number) {
-    this.spent.set(
-      phase,
-      (this.spent.get(phase) ?? 0) + (performance.now() - start) / 1000,
-    );
+    this.record(phase, (performance.now() - start) / 1000);
+  }
+  /** Add seconds spent elsewhere, such as the bake tool's own count. */
+  record(phase: string, seconds: number) {
+    this.spent.set(phase, (this.spent.get(phase) ?? 0) + seconds);
   }
   line(): string {
     let total = 0;
@@ -165,20 +202,8 @@ export async function bakeModel(
   const [first] = geometries;
   const u = t.time("unwrap", () => unwrap(first, MAX_SIDE, MIN_SIDE));
   t.time("stl", () => writeFileSync(`${dir}${job.name}.stl`, stl(first)));
-  // Colourways share the shape, so one AO map serves them all.
   first.computeBoundingBox();
   const box = first.boundingBox as THREE.Box3;
-  const traced = BAKE
-    ? await t.wait("ao", async () => {
-        await gpu().load(first, u, box.min.y);
-        return gpu().shape(SHAPE);
-      })
-    : undefined;
-  const ao = traced?.ao;
-  if (ao)
-    t.time("png", () =>
-      writeFileSync(`${dir}${job.name}_ao.png`, png(aoImage(ao), u.w, u.h)),
-    );
   // Colourways that differ only in colour share a shape: its bake, its
   // second texture and its normal map, which is written once and linked.
   const groups = new Map<string, number[]>();
@@ -188,8 +213,10 @@ export async function bakeModel(
       : "";
     groups.set(key, [...(groups.get(key) ?? []), k]);
   });
-  for (const members of groups.values()) {
-    const lead = job.variants[members[0]].id;
+  const shapes = [...groups.values()];
+  const named = (k: number) =>
+    `${job.folder}-${job.name}-${job.variants[k].id}`;
+  for (const members of shapes)
     for (const k of members) {
       const v = job.variants[k];
       t.time("obj", () => {
@@ -202,73 +229,77 @@ export async function bakeModel(
         );
       });
     }
-    if (!BAKE || !ao || !traced) continue;
-    const g0 = geometries[members[0]];
-    const shape = t.time("shape", () =>
-      bakeShape(g0, u, job.outpost, true, ao, EDGE_STRENGTH, {
-        samples: SAMPLES,
-        windows: true,
-        weather: {
-          sky: traced.sky,
-          over: traced.over,
-          ground: box.min.y,
-          levels: job.outpost ? WEATHER_OUTPOST : WEATHER_OPEN,
-        },
-      }),
+  if (BAKE) {
+    // The tool traces the light and bakes every texture of the model, and
+    // writes its PNG files.
+    const colourways = shapes.flatMap((members, group) =>
+      members.map((k) => ({
+        group,
+        geometry: geometries[k],
+        texture: `${dir}textures/${job.variants[k].id}.png`,
+        preview: `${dir}previews/${job.variants[k].id}.png`,
+        recoil: `${recoil}unittextures/${named(k)}.png`,
+        recoil2: `${recoil}unittextures/${named(k)}_2.png`,
+      })),
     );
-    const pbr = shape.pbr as Uint8Array;
-    for (let i = 3; i < pbr.length; i += 4) pbr[i] = 255;
-    const pbrPng = t.time("png", () => png(pbr, u.w, u.h, true));
-    gpu().setEmission(windowEmission(shape));
-    const normals = t.time("normals", () =>
-      bakeNormals(g0, u, ao, job.outpost),
+    const bake: BakeJob = {
+      outpost: job.outpost,
+      density: u.density,
+      ground: box.min.y,
+      samples: SAMPLES,
+      edgeStrength: EDGE_STRENGTH,
+      edgeWidth: EDGE_WIDTH,
+      aoStrength: AO_STRENGTH,
+      levels: job.outpost ? WEATHER_OUTPOST : WEATHER_OPEN,
+      trace: SHAPE,
+      light: LIGHT,
+      picture: PICTURE,
+      facade: FACADE_JOB,
+      ao: `${dir}${job.name}_ao.png`,
+      groups: shapes.map((members) => ({
+        normals: [
+          `${dir}textures/${job.variants[members[0]].id}_normals.png`,
+          `${recoil}unittextures/${named(members[0])}_normals.png`,
+        ],
+      })),
+      colourways: colourways.map(({ geometry, ...files }) => files),
+    };
+    const model = t.time("model", () =>
+      modelFile(
+        first,
+        u,
+        box.min.y,
+        shapes.map((members) => geometries[members[0]]),
+        colourways,
+      ),
     );
-    const normalsPng = t.time("png", () => png(normals, u.w, u.h));
-    const leadName = `${job.folder}-${job.name}-${lead}`;
-    writeFileSync(`${dir}textures/${lead}_normals.png`, normalsPng);
-    writeFileSync(`${recoil}unittextures/${leadName}_normals.png`, normalsPng);
-    for (const k of members) {
-      const v = job.variants[k];
-      const g = geometries[k];
-      const light = await t.wait("light", () => gpu().light(g, LIGHT));
-      const colour = t.time("paint", () => paint(shape, g, light));
-      const picture = await t.wait("preview", () =>
-        gpu().preview(colour, PICTURE),
-      );
-      t.time("png", () => {
-        writeFileSync(`${dir}textures/${v.id}.png`, png(colour, u.w, u.h));
-        writeFileSync(
-          `${dir}previews/${v.id}.png`,
-          png(picture, PICTURE.size, PICTURE.size, true),
-        );
-      });
-      // Recoil reads tex1's alpha as the team colour mask, 0 keeping the building's own colour,
-      // and cuts out any texel whose tex2 alpha is 0.
-      const name = `${job.folder}-${job.name}-${v.id}`;
-      if (v.id !== lead) {
-        linkSync(
-          `${dir}textures/${lead}_normals.png`,
-          `${dir}textures/${v.id}_normals.png`,
-        );
-        linkSync(
-          `${recoil}unittextures/${leadName}_normals.png`,
-          `${recoil}unittextures/${name}_normals.png`,
+    const spent = await gpu().bake(bake, model);
+    for (const [phase, seconds] of Object.entries(spent))
+      t.record(phase, seconds);
+    for (const members of shapes) {
+      const lead = job.variants[members[0]].id;
+      for (const k of members) {
+        const v = job.variants[k];
+        if (v.id !== lead) {
+          linkSync(
+            `${dir}textures/${lead}_normals.png`,
+            `${dir}textures/${v.id}_normals.png`,
+          );
+          linkSync(
+            `${recoil}unittextures/${named(members[0])}_normals.png`,
+            `${recoil}unittextures/${named(k)}_normals.png`,
+          );
+        }
+        // Recoil reads tex1's alpha as the team colour mask, 0 keeping the building's own colour,
+        // and cuts out any texel whose tex2 alpha is 0.
+        t.time("s3o", () =>
+          writeFileSync(
+            `${recoil}objects3d/${named(k)}.s3o`,
+            s3o(first, u, `${named(k)}.png`, `${named(k)}_2.png`, S3O_SCALE)
+              .bytes,
+          ),
         );
       }
-      for (let i = 3; i < colour.length; i += 4) colour[i] = 0;
-      t.time("png", () =>
-        writeFileSync(
-          `${recoil}unittextures/${name}.png`,
-          png(colour, u.w, u.h, true),
-        ),
-      );
-      writeFileSync(`${recoil}unittextures/${name}_2.png`, pbrPng);
-      t.time("s3o", () =>
-        writeFileSync(
-          `${recoil}objects3d/${name}.s3o`,
-          s3o(first, u, `${name}.png`, `${name}_2.png`, S3O_SCALE).bytes,
-        ),
-      );
     }
   }
   const meta: Meta = {

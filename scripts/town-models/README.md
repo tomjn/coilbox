@@ -18,7 +18,9 @@ PACKAGE_DIR=<absolute path to the clone> ./bake-package.sh
 
 The package's files are hard links to the bake cache, so the clone takes no disk beyond its own `.git`. A full run empties the folder first but keeps its dotfiles, and refuses a folder that holds anything other than the package. Without `PACKAGE_DIR` the package goes to `docs/reports/town-models/out/coilbox-town-models/`.
 
-The bake traces its light on the GPU with `crates/coilbox-town-bake`, a command-line tool the bake builds with cargo and starts once per process. Nothing in the app uses it. It needs a GPU wgpu can use, which on a Mac is Metal.
+The bake runs in `crates/coilbox-town-bake`, a command-line tool the bake builds with cargo and starts once per process. Nothing in the app uses it. It traces the light on the GPU, which needs a GPU wgpu can use (Metal on a Mac). It then bakes every texture of a model on all cores and writes the PNG files, while the GPU works on the next colourway. `package-bake.ts` unwraps the model, sends the tool the geometry and the numbers from `facade.ts` and `material.ts`, and writes the other files. The patterns are ports of `townkit.ts` and `bake-math.ts`, written to give the same pixels, and the open town window code is `window.rs`, a port of `window-facade.ts`. Persepolis still bakes in TypeScript.
+
+A model's cache key hashes the tool's source, except `window.rs`, which only the models with windows hash.
 
 `bake-package.sh` bakes in 4 shards side by side, then a last run that writes the package. Baked models are kept in `docs/reports/town-models/package-bake-cache/` and hard-linked into the package, so a model is baked again only when its geometry, the bake code or a bake setting changes, and a run that stops part way carries on where it left off. Each run writes the seconds each model took, by phase, to `out/timing.txt`, or `out/timing-<shard>.txt` for a shard.
 

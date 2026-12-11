@@ -26,7 +26,7 @@ import {
   type SealedPlanetId,
 } from "../../src/conquest/galaxy3d/towns3d/outpostColourways";
 import { OUTPOSTS } from "../../src/conquest/galaxy3d/towns3d/outposts";
-import { fileHashes, SHARED_VALUES, windowsKey } from "./bake-keys";
+import { fileHashes, packageWindowsKey, SHARED_VALUES } from "./bake-keys";
 import {
   lampModel,
   postsAlong,
@@ -234,7 +234,7 @@ const SHARD = process.env.SHARD
 
 /**
  * The bake code every model runs and every setting that changes its output.
- * The window code is added per model, by `windowsKey`, and only for models
+ * The window code is added per model, by `packageWindowsKey`, and only for models
  * with windows.
  */
 const SETTINGS = JSON.stringify([
@@ -283,7 +283,7 @@ function key(job: Job, geometries: THREE.BufferGeometry[]): string {
     .update(job.folder)
     .update(job.name)
     .update(job.outpost ? "outpost" : "open")
-    .update(windowsKey(geometries, job.outpost))
+    .update(packageWindowsKey(geometries, job.outpost))
     .update(JSON.stringify(job.variants.map((v) => v.id)))
     .update(JSON.stringify(geometries.map((g) => attributesHash(g))))
     .digest("hex")

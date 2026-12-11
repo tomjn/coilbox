@@ -1,20 +1,30 @@
 /**
- * The GPU bake in crates/coilbox-town-bake: built with cargo, started once,
- * and sent one command at a time. Its README in main.rs lists the commands.
+ * The bake tool in crates/coilbox-town-bake: built with cargo, started once,
+ * and sent one model at a time. It traces the light on the GPU and bakes the
+ * textures on every core. Its README in main.rs lists the command.
  */
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createInterface, type Interface } from "node:readline";
 import type * as THREE from "three";
 import type { Unwrap } from "./townkit";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
-/** The tool's source, which the bake cache keys on. */
+/**
+ * The tool's source, which every model's cache key hashes. Not `window.rs`,
+ * which only models with windows run: `windowsKey` in bake-keys.ts adds it.
+ */
 export const GPU_SOURCES = [
   "crates/coilbox-town-bake/Cargo.toml",
   "crates/coilbox-town-bake/src/main.rs",
+  "crates/coilbox-town-bake/src/bake.rs",
+  "crates/coilbox-town-bake/src/bakemath.rs",
   "crates/coilbox-town-bake/src/mesh.rs",
+  "crates/coilbox-town-bake/src/pattern.rs",
+  "crates/coilbox-town-bake/src/pngout.rs",
+  "crates/coilbox-town-bake/src/texels.rs",
+  "crates/coilbox-town-bake/src/v8math.rs",
   "crates/coilbox-town-bake/src/gpu.rs",
   "crates/coilbox-town-bake/src/trace.wgsl",
   "crates/coilbox-town-bake/src/shape.wgsl",
@@ -64,12 +74,13 @@ export class GpuBake {
     this.child.stdin?.on("error", (e) => stop(`GPU bake input: ${e.message}`));
   }
 
-  private send(fields: (string | number)[]): Promise<void> {
+  /** Send a command and answer what follows the tool's `ok`. */
+  private send(fields: (string | number)[]): Promise<string> {
     if (this.dead) return Promise.reject(new Error(this.dead));
     return new Promise((done, reject) => {
       this.waiting.push((line) =>
-        line === "ok"
-          ? done()
+        line === "ok" || line.startsWith("ok ")
+          ? done(line.slice(3))
           : reject(new Error(`GPU bake: ${line.replace(/^error /, "")}`)),
       );
       this.child.stdin?.write(`${fields.join("\t")}\n`);
@@ -81,149 +92,139 @@ export class GpuBake {
     rmSync(this.dir, { recursive: true, force: true });
   }
 
-  /** Put a model on the GPU: its triangles, normals, kinds and unwrap. */
-  async load(g: THREE.BufferGeometry, u: Unwrap, ground: number) {
-    const pos = g.getAttribute("position");
-    const nor = g.getAttribute("normal");
-    const kind = g.getAttribute("kind");
-    const n = pos.count;
-    const head = new DataView(new ArrayBuffer(24));
-    head.setUint8(0, 0x43);
-    head.setUint8(1, 0x54);
-    head.setUint8(2, 0x42);
-    head.setUint8(3, 0x31);
-    head.setUint32(4, n, true);
-    head.setUint32(8, u.w, true);
-    head.setUint32(12, u.h, true);
-    head.setFloat32(16, u.density, true);
-    head.setFloat32(20, ground, true);
-    const body = new Float32Array(n * 9);
-    for (let i = 0; i < n; i++) {
-      body[i * 3] = pos.getX(i);
-      body[i * 3 + 1] = pos.getY(i);
-      body[i * 3 + 2] = pos.getZ(i);
-      body[n * 3 + i * 3] = nor.getX(i);
-      body[n * 3 + i * 3 + 1] = nor.getY(i);
-      body[n * 3 + i * 3 + 2] = nor.getZ(i);
-      body[n * 8 + i] = kind.getX(i);
-    }
-    body.set(u.uv, n * 6);
-    const file = `${this.dir}model.bin`;
-    writeFileSync(
-      file,
-      Buffer.concat([Buffer.from(head.buffer), Buffer.from(body.buffer)]),
+  /**
+   * Bake a whole model and write its PNG files. Answers the seconds each
+   * phase took, by name.
+   */
+  async bake(job: BakeJob, model: Buffer): Promise<Record<string, number>> {
+    const meshFile = `${this.dir}model.bin`;
+    const jobFile = `${this.dir}job.json`;
+    writeFileSync(meshFile, model);
+    writeFileSync(jobFile, JSON.stringify({ ...job, mesh: meshFile }));
+    const reply = await this.send(["bake", jobFile]);
+    return Object.fromEntries(
+      reply
+        .trim()
+        .split(" ")
+        .map((kv) => {
+          const [k, v] = kv.split("=");
+          return [k, Number(v)];
+        }),
     );
-    await this.send(["load", file]);
   }
+}
 
-  /** The loaded model's AO, open sky above and overhang distance, a float per texel each. */
-  async shape(s: {
+/** The names of what a model's bake writes, as the tool is told them. */
+export interface BakeJob {
+  outpost: boolean;
+  /** Texels per world unit as the unwrap computed it. */
+  density: number;
+  ground: number;
+  samples: number;
+  edgeStrength: number;
+  edgeWidth: number;
+  aoStrength: number;
+  levels: { grime: number; streak: number; bleach: number; scuff: number };
+  trace: {
     aoRays: number;
     aoReach: number;
     skyRays: number;
     skyReach: number;
     overReach: number;
-  }): Promise<{ ao: Float32Array; sky: Float32Array; over: Float32Array }> {
-    const out = `${this.dir}shape.bin`;
-    await this.send([
-      "shape",
-      out,
-      s.aoRays,
-      s.aoReach,
-      s.skyRays,
-      s.skyReach,
-      s.overReach,
-    ]);
-    const all = floats(out);
-    const k = all.length / 3;
-    return {
-      ao: all.subarray(0, k),
-      sky: all.subarray(k, 2 * k),
-      over: all.subarray(2 * k),
-    };
-  }
-
-  /** The emission map `light` uses, written once per shape. */
-  private emission = "-";
-
-  /** Set the light surfaces give off, RGB per texel, for every `light` until the next call. */
-  setEmission(map: Float32Array | undefined) {
-    this.emission = "-";
-    if (!map) return;
-    this.emission = `${this.dir}emission.bin`;
-    writeFileSync(
-      this.emission,
-      Buffer.from(map.buffer, map.byteOffset, map.byteLength),
-    );
-  }
-
-  /** One colourway's sky light with one bounce and its lamp light, RGB per texel each. */
-  async light(
-    g: THREE.BufferGeometry,
-    s: {
-      bounceRays: number;
-      reach: number;
-      groundAlbedo: number;
-      lampSamples: number;
-      lampPower: number;
-    },
-  ): Promise<{ sky: Float32Array; lamp: Float32Array }> {
-    const col = g.getAttribute("color");
-    const colours = new Float32Array(col.count * 3);
-    for (let i = 0; i < col.count; i++)
-      for (let c = 0; c < 3; c++) colours[i * 3 + c] = col.getComponent(i, c);
-    const file = `${this.dir}colours.bin`;
-    const out = `${this.dir}light.bin`;
-    writeFileSync(file, Buffer.from(colours.buffer));
-    await this.send([
-      "light",
-      file,
-      out,
-      s.bounceRays,
-      s.reach,
-      s.groundAlbedo,
-      s.lampSamples,
-      s.lampPower,
-      this.emission,
-    ]);
-    const all = floats(out);
-    const k = all.length / 2;
-    return { sky: all.subarray(0, k), lamp: all.subarray(k) };
-  }
-
-  /** A preview picture of the loaded model wearing `texture`, RGBA. */
-  async preview(
-    texture: Uint8Array,
-    s: {
-      size: number;
-      samples: number;
-      sun: [number, number, number];
-      sunRadius: number;
-      contactRays: number;
-      contactReach: number;
-    },
-  ): Promise<Uint8Array> {
-    const file = `${this.dir}texture.bin`;
-    const out = `${this.dir}preview.bin`;
-    writeFileSync(file, texture);
-    await this.send([
-      "preview",
-      file,
-      out,
-      s.size,
-      s.samples,
-      ...s.sun,
-      s.sunRadius,
-      s.contactRays,
-      s.contactReach,
-    ]);
-    return new Uint8Array(readFileSync(out));
-  }
+  };
+  light: {
+    bounceRays: number;
+    reach: number;
+    groundAlbedo: number;
+    lampSamples: number;
+    lampPower: number;
+  };
+  picture: {
+    size: number;
+    samples: number;
+    sun: [number, number, number];
+    sunRadius: number;
+    contactRays: number;
+    contactReach: number;
+  };
+  /** The numbers the patterns read from facade.ts and material.ts. */
+  facade: object;
+  /** Where the AO picture goes. */
+  ao: string;
+  /** Per shape group, where its normal map goes: the same file in each place. */
+  groups: { normals: string[] }[];
+  /** Per colourway, its group and where its files go. */
+  colourways: {
+    group: number;
+    texture: string;
+    preview: string;
+    recoil: string;
+    recoil2: string;
+  }[];
 }
 
-function floats(path: string): Float32Array {
-  const b = readFileSync(path);
-  const out = new Float32Array(b.length / 4);
-  new Uint8Array(out.buffer).set(b);
-  return out;
+/**
+ * The model file the tool reads: "CTB2", the vertex count, atlas size,
+ * density and ground height, the number of groups and colourways, the first
+ * colourway's positions, normals, texel coordinates and kinds, each shape
+ * group's attributes and each colourway's colours. See `Model::read` in
+ * crates/coilbox-town-bake/src/bake.rs.
+ */
+export function modelFile(
+  first: THREE.BufferGeometry,
+  u: Unwrap,
+  ground: number,
+  groups: THREE.BufferGeometry[],
+  colourways: { group: number; geometry: THREE.BufferGeometry }[],
+): Buffer {
+  const n = first.getAttribute("position").count;
+  const head = new DataView(new ArrayBuffer(32));
+  "CTB2".split("").forEach((c, i) => {
+    head.setUint8(i, c.charCodeAt(0));
+  });
+  head.setUint32(4, n, true);
+  head.setUint32(8, u.w, true);
+  head.setUint32(12, u.h, true);
+  head.setFloat32(16, u.density, true);
+  head.setFloat32(20, ground, true);
+  head.setUint32(24, groups.length, true);
+  head.setUint32(28, colourways.length, true);
+  const parts: Buffer[] = [Buffer.from(head.buffer)];
+  const floats = (a: ArrayLike<number>) => {
+    const f = new Float32Array(a);
+    parts.push(Buffer.from(f.buffer, f.byteOffset, f.byteLength));
+  };
+  const word = (v: number) => {
+    const b = Buffer.alloc(4);
+    b.writeUInt32LE(v);
+    parts.push(b);
+  };
+  /** An attribute's values, a flat list of its components. */
+  const values = (g: THREE.BufferGeometry, name: string, size: number) => {
+    const a = g.getAttribute(name);
+    const out = new Float32Array(a.count * size);
+    for (let i = 0; i < a.count; i++)
+      for (let c = 0; c < size; c++) out[i * size + c] = a.getComponent(i, c);
+    return out;
+  };
+  floats(values(first, "position", 3));
+  floats(values(first, "normal", 3));
+  floats(u.uv);
+  floats(values(first, "kind", 1));
+  const extras = ["openings", "faceU", "faceW", "faceRise"];
+  for (const g of groups) {
+    word(
+      extras.reduce((f, name, i) => f | (g.hasAttribute(name) ? 1 << i : 0), 0),
+    );
+    floats(values(g, "position", 3));
+    floats(values(g, "normal", 3));
+    floats(values(g, "kind", 1));
+    for (const name of extras)
+      if (g.hasAttribute(name)) floats(values(g, name, 1));
+  }
+  for (const c of colourways) {
+    word(c.group);
+    floats(values(c.geometry, "color", 3));
+  }
+  return Buffer.concat(parts);
 }
