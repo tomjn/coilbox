@@ -567,6 +567,7 @@ test("export town models", async () => {
   const mine = SHARD ? deal(all, SHARD) : new Set(all);
   if (!process.env.ONLY && !SHARD) clearPackage();
   mkdirSync(CACHE, { recursive: true });
+  mkdirSync(OUT, { recursive: true });
   const lines: string[] = [];
   const timing: string[] = [];
   let texels = 0;
