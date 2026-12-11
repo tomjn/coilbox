@@ -2,21 +2,9 @@ import { crc32, deflateSync } from "node:zlib";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
-  BLIND_SHADE,
-  bays,
-  COVER,
-  ELMO,
   elmos,
   FACADE,
-  GLASS_LEAN,
-  GLASS_LIFT,
-  lift,
-  SPANDREL_SHADE,
   STOREY,
-  STOREY_ELMOS,
-  WINDOW_LEAN,
-  WINDOW_SHADE,
-  WINDOWS,
 } from "../../src/conquest/galaxy3d/landmarks/facade";
 import { Builder } from "../../src/conquest/galaxy3d/landmarks/kit";
 import {
@@ -24,6 +12,22 @@ import {
   RECESS_DEPTH,
   SEAM_DEPTH,
 } from "../../src/conquest/galaxy3d/landmarks/material";
+import {
+  clamp01,
+  fract,
+  hash2,
+  hash3,
+  mix,
+  noise3,
+  smoothstep,
+} from "./bake-math";
+import {
+  type FacadeHit,
+  facadeAt,
+  NO_WALL,
+  type Wall,
+  walls,
+} from "./window-facade";
 
 export const OUT = new URL(
   "../../docs/reports/town-models/out/",
@@ -35,7 +39,7 @@ export const MM = 100;
 export const DENSITY = Number(process.env.DENSITY ?? 512);
 export const MAX_SIDE = 2048;
 /** Empty texels round each chart, so filtering never reaches the next one. */
-const PAD = 2;
+export const PAD = 2;
 export const OPEN_PLANETS = ["temperate", "desert", "ice"] as const;
 
 // --- geometry ------------------------------------------------------------
@@ -329,33 +333,6 @@ const WINDOW_GLOW = [1, 0.78, 0.5];
 /** How bright a lit window's light is on what it falls on, where the open sky is 1. */
 const WINDOW_POWER = 2;
 
-const fract = (x: number) => x - Math.floor(x);
-const hash2 = (x: number, y: number) =>
-  fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
-const hash3 = (x: number, y: number, z: number) =>
-  fract(Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453);
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = clamp01((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-function noise3(x: number, y: number, z: number): number {
-  const ix = Math.floor(x),
-    iy = Math.floor(y),
-    iz = Math.floor(z);
-  const s = (f: number) => f * f * (3 - 2 * f);
-  const fx = s(x - ix),
-    fy = s(y - iy),
-    fz = s(z - iz);
-  const h = (a: number, b: number, c: number) => hash3(ix + a, iy + b, iz + c);
-  return mix(
-    mix(mix(h(0, 0, 0), h(1, 0, 0), fx), mix(h(0, 1, 0), h(1, 1, 0), fx), fy),
-    mix(mix(h(0, 0, 1), h(1, 0, 1), fx), mix(h(0, 1, 1), h(1, 1, 1), fx), fy),
-    fz,
-  );
-}
-
 /**
  * The glass pane a point on glass is in. Panes are measured along the face,
  * so an octagon's angled faces get panes as wide as its square ones. An open
@@ -394,6 +371,29 @@ function paneAt(
   };
 }
 
+/**
+ * Whether a model has open town walls with windows, the only models that run
+ * `window-facade.ts`. The bake cache keys on that file for these models alone.
+ */
+export function hasWindows(g: THREE.BufferGeometry, outpost: boolean): boolean {
+  const openings = g.getAttribute("openings");
+  if (outpost || !openings) return false;
+  for (let i = 0; i < openings.count; i++)
+    if (openings.getX(i) >= 0.5) return true;
+  return false;
+}
+
+/** The window at a point of an open town's wall that has windows. */
+const windowAt = (
+  kind: number,
+  wall: Wall,
+  p: THREE.Vector3,
+  n: THREE.Vector3,
+  step: number,
+  outpost: boolean,
+): FacadeHit | undefined =>
+  outpost || wall.openings < 0.5 ? undefined : facadeAt(kind, wall, p, n, step);
+
 /** Standing seams on clad glass, apart along the face. */
 const SEAM_STEP = elmos(FACADE.seamStep);
 
@@ -425,362 +425,6 @@ const RIB_PERIOD = elmos(FACADE.ribPeriod);
 const RIB_GROOVE = FACADE.ribGroove;
 const STRIPE = elmos(FACADE.stripe);
 
-const WINDOW_KINDS = new Set([1, 3, 5, 6, 8]);
-
-/** What a town wall with windows shows at a point. */
-export interface FacadeHit {
-  /** The shade it multiplies the wall's colour by. */
-  shade: number;
-  /** How far it stands proud, in world units. */
-  relief: number;
-  /** 0 to 1: how much of the point is window glass. */
-  window: number;
-  storefront: boolean;
-  /** The storey, the glass pane row in it, and the window's column along the face. */
-  storey: number;
-  row: number;
-  col: number;
-  /** Which of eight ways the face looks. */
-  face: number;
-  /** How bright the window glows when lit, 0 to 1. */
-  glow: number;
-}
-
-/** How far `x` is from the nearest multiple of `period`. */
-const near = (x: number, period: number) => {
-  const f = x - period * Math.floor(x / period);
-  return Math.min(f, period - f);
-};
-
-/** 1 between `lo` and `hi`, blended over a texel `px` wide at each edge. */
-const band = (x: number, lo: number, hi: number, px: number) =>
-  smoothstep(lo - px / 2, lo + px / 2, x) *
-  (1 - smoothstep(hi - px / 2, hi + px / 2, x));
-
-/** A point's wall: the windows it has, how far along its face it is and the face's width, in world units. */
-export interface Wall {
-  openings: number;
-  u: number;
-  w: number;
-  /** How high its face's top is. */
-  top: number;
-}
-/** A surface with no windows. */
-export const NO_WALL: Wall = {
-  openings: 0,
-  u: 0,
-  w: 0,
-  top: Number.POSITIVE_INFINITY,
-};
-
-/**
- * A reader for the wall at a point of a triangle `i0`, the first of its
- * three vertices: its windows, how far along its face the point is and the
- * face's width there. Both change in a straight line across the face, a
- * taper's width too, so they are read off the triangle's corners.
- */
-export function walls(g: THREE.BufferGeometry) {
-  const pos = g.getAttribute("position");
-  const openings = g.getAttribute("openings");
-  const faceU = g.getAttribute("faceU");
-  const faceW = g.getAttribute("faceW");
-  const faceRise = g.getAttribute("faceRise");
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const tri = new THREE.Triangle();
-  const weights = new THREE.Vector3();
-  const head = new THREE.Vector3();
-  const up = new THREE.Vector3();
-  return (i0: number, p: THREE.Vector3, n: THREE.Vector3): Wall => {
-    const o = openings ? openings.getX(i0) : 0;
-    if (o < 0.5 || !faceU || !faceW) return NO_WALL;
-    a.fromBufferAttribute(pos, i0);
-    b.fromBufferAttribute(pos, i0 + 1);
-    c.fromBufferAttribute(pos, i0 + 2);
-    tri.set(a, b, c);
-    // A point a little off the triangle, as a sample for a normal is, reads
-    // the same straight-line values carried on past its edge.
-    const at = (
-      q: THREE.Vector3,
-      attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
-    ) => {
-      tri.getBarycoord(q, weights);
-      return (
-        attr.getX(i0) * weights.x +
-        attr.getX(i0 + 1) * weights.y +
-        attr.getX(i0 + 2) * weights.z
-      );
-    };
-    // A taper's width is read once a storey, at its head, straight up the
-    // face from the point, so every window in a storey shares one layout.
-    up.set(-n.x * n.y, 1 - n.y * n.y, -n.z * n.y);
-    const storeyHead = (Math.floor(p.y / STOREY) + 1) * STOREY;
-    head.copy(p).addScaledVector(up, up.y > 0 ? (storeyHead - p.y) / up.y : 0);
-    return {
-      openings: o,
-      u: at(head, faceU),
-      w: at(head, faceW),
-      top: faceRise ? p.y + at(p, faceRise) : Number.POSITIVE_INFINITY,
-    };
-  };
-}
-
-/** 1 on a window's mullion or transom, from how far a point is across from the one and up from the other, in elmos. */
-const glazingBars = (across: number, up: number, px: number) => {
-  const w = WINDOWS.bars.width / 2;
-  return (
-    1 -
-    smoothstep(w - px / 2, w + px / 2, Math.min(Math.abs(across), Math.abs(up)))
-  );
-};
-
-/**
- * A town wall with windows at a point, measured in elmos along its face and
- * up from the ground, or undefined where a wall has none or is not upright.
- * Windows come in whole bays centred on the face, so none is cut at a
- * corner, and a face too narrow for a window has none. Every shade averages
- * to about 1 over a storey, so a wall reads its own colour from far off, and
- * fades to 1 where a texel is too coarse to draw it.
- */
-export function facadeAt(
-  kind: number,
-  wall: Wall,
-  p: THREE.Vector3,
-  n: THREE.Vector3,
-  step: number,
-): FacadeHit | undefined {
-  const k = Math.round(kind);
-  const lean = k === 3 ? GLASS_LEAN : WINDOW_LEAN;
-  if (wall.openings < 0.5 || Math.abs(n.y) >= lean || !WINDOW_KINDS.has(k))
-    return undefined;
-  const a = wall.u / ELMO;
-  const W = wall.w / ELMO;
-  const e = p.y / ELMO;
-  const px = step / ELMO;
-  const storey = Math.floor(e / STOREY_ELMOS);
-  const y = e - storey * STOREY_ELMOS;
-  const face = Math.round(Math.atan2(n.z, n.x) / (Math.PI / 4));
-  const J = WINDOWS.joint;
-  /** 1 on a line `width` wide at each multiple of `period`. */
-  const line = (x: number, period: number, width = J) =>
-    1 - smoothstep(width / 2 - px / 2, width / 2 + px / 2, near(x, period));
-  /** 1 where `x` is within a run of `count` bays from 0. */
-  const within = (x: number, count: number, module: number) =>
-    band(x, 0, count * module, px);
-  const fadeOver = (cell: number) => clamp01(1 - (1.6 * px) / cell);
-  // A storey's floor line, drawn on any wall.
-  const floor = line(e, STOREY_ELMOS);
-  // A storey whose window heads its face's top would cut takes none.
-  const capped =
-    storey * STOREY_ELMOS + STOREY_ELMOS - WINDOWS.storefront.head >
-    wall.top / ELMO + 0.01;
-  // A wall with no windows, as on a fin or a bridge, still shows its
-  // storeys, as does a face no window fits.
-  const plain = wall.openings > 2.5 || capped || W <= 0;
-  const P = WINDOWS.punched;
-  const punched = bays(W, P.panel[0], 0, P.w + 2 * P.margin);
-  // Concrete too narrow for a punched window takes a ribbon instead.
-  const ribbon =
-    !plain &&
-    (k === 6 ||
-      wall.openings > 1.5 ||
-      ((k === 5 || k === 8) && punched.count === 0));
-  let shade: number;
-  let proud: number;
-  let win = 0;
-  let row = 0;
-  let col = 0;
-  let fade: number;
-  // The foot and head of a window, in elmos up its storey.
-  let lo = 0;
-  let hi = 1;
-  if (storey === 0 && !plain) {
-    // Glazing between a solid pier at each corner, mullions on a grid.
-    const S = WINDOWS.storefront;
-    const bay = bays(W, S.mullion, S.pier);
-    const x = a - bay.start;
-    col = Math.floor(x / S.mullion);
-    win =
-      within(x, bay.count, S.mullion) *
-      band(y, S.plinth, STOREY_ELMOS - S.head, px) *
-      (1 - line(x, S.mullion));
-    const plinth = 1 - smoothstep(S.plinth - px / 2, S.plinth + px / 2, y);
-    shade = mix(1 - 0.2 * plinth, WINDOW_SHADE, win);
-    proud = -RECESS_DEPTH * win;
-    fade = fadeOver(S.mullion);
-    lo = S.plinth;
-    hi = STOREY_ELMOS - S.head;
-  } else if (k === 3) {
-    const [pw, ph] = WINDOWS.glass.pane;
-    const bay = bays(W, pw);
-    const x = a - bay.start;
-    // Rows counted from the spandrel's foot, `phase` under the floor line.
-    const phase = WINDOWS.glass.phase;
-    const yr = (y + phase) % STOREY_ELMOS;
-    row = Math.floor(yr / ph);
-    col = Math.floor(x / pw);
-    // The panes' frames, and the strip beyond the last whole pane at each end.
-    const frame = Math.max(
-      1 -
-        smoothstep(
-          0.5 - px / 2,
-          0.5 + px / 2,
-          Math.min(near(x, pw), near(yr, ph)),
-        ),
-      1 - within(x, bay.count, pw),
-    );
-    if (row < WINDOWS.glass.spandrel || capped)
-      shade = SPANDREL_SHADE * (1 - 0.4 * frame);
-    else {
-      win = 1 - frame;
-      shade =
-        GLASS_LIFT *
-        (0.78 + 0.44 * hash2(col, Math.floor((e + phase) / ph))) *
-        (1 - 0.4 * frame);
-    }
-    proud = SEAM_DEPTH * frame;
-    fade = fadeOver(pw);
-    lo = WINDOWS.glass.spandrel * ph - phase;
-    hi = WINDOWS.glass.rows * ph - phase;
-  } else if (k === 1) {
-    const B = WINDOWS.brick;
-    const bay = plain ? { count: 0, start: 0 } : bays(W, B.bay);
-    const x = a - bay.start;
-    col = Math.floor(x / B.bay);
-    const at = x - col * B.bay;
-    const x0 = (B.bay - B.w) / 2;
-    const top = B.sill + B.h;
-    const open = within(x, bay.count, B.bay);
-    win =
-      open *
-      band(at, x0, x0 + B.w, px) *
-      band(y, B.sill, top, px) *
-      (1 -
-        glazingBars(
-          at - x0 - B.w / 2,
-          y - B.sill - B.h * WINDOWS.bars.transom,
-          px,
-        ));
-    const lintel =
-      open *
-      band(at, x0 - 2, x0 + B.w + 2, px) *
-      band(y, top, top + B.lintel, px);
-    const sill =
-      open *
-      band(at, x0 - 1, x0 + B.w + 1, px) *
-      band(y, B.sill - B.sillBand, B.sill, px);
-    const course =
-      1 - smoothstep(B.floorCourse - px / 2, B.floorCourse + px / 2, y);
-    const [bw, bh] = B.course;
-    const by = e / bh;
-    const bx = a / bw + 0.5 * (((Math.floor(by) % 2) + 2) % 2);
-    const brick = mix(
-      1,
-      0.86 + 0.28 * hash2(Math.floor(bx), Math.floor(by)),
-      fadeOver(bh),
-    );
-    const wall = brick * (1 + 0.18 * lintel + 0.12 * sill - 0.15 * course);
-    shade = mix(
-      (bay.count > 0 ? lift(COVER.brick) : 1) * wall,
-      WINDOW_SHADE,
-      win,
-    );
-    proud = -RECESS_DEPTH * win + 0.5 * SEAM_DEPTH * Math.max(lintel, sill);
-    fade = fadeOver(B.w);
-    lo = B.sill;
-    hi = top;
-  } else if (ribbon || k === 6) {
-    // A ribbon of glass over each spandrel, corner to corner, the spandrel fluted on ribs.
-    const R = WINDOWS.ribbon;
-    const F = WINDOWS.flute;
-    const bay = bays(W, R.mullion);
-    const x = a - bay.start;
-    col = Math.floor(x / R.mullion);
-    const glass = plain ? 0 : band(y, R.sill, R.sill + R.h, px);
-    // A frame at each end of the face too.
-    const ends =
-      1 - smoothstep(J / 2 - px / 2, J / 2 + px / 2, Math.min(a, W - a));
-    // Glass only across whole bays, so none is cut short at a face's end.
-    win =
-      glass *
-      within(x, bay.count, R.mullion) *
-      (1 - Math.max(line(x, R.mullion), ends));
-    let spandrel = 1;
-    let groove = 0;
-    if (k === 6) {
-      groove = line(x, F.period, F.groove) * fadeOver(F.period);
-      spandrel = (1 - 0.25 * groove) / (1 - (0.25 * F.groove) / F.period);
-    }
-    shade = mix((plain ? 1 : lift(COVER.ribbon)) * spandrel, WINDOW_SHADE, win);
-    proud = -RECESS_DEPTH * win - GROOVE_DEPTH * groove * (1 - glass);
-    fade = fadeOver(R.h);
-    lo = R.sill;
-    hi = R.sill + R.h;
-  } else {
-    const [panelW] = P.panel;
-    // A plain wall keeps the panels and loses their windows.
-    const bay = plain ? bays(W, panelW) : punched;
-    const x = a - bay.start;
-    col = Math.floor(x / panelW);
-    const at = x - col * panelW;
-    const x0 = (panelW - P.w) / 2;
-    const open = within(x, bay.count, panelW);
-    win = plain
-      ? 0
-      : open *
-        band(at, x0, x0 + P.w, px) *
-        band(y, P.sill, P.sill + P.h, px) *
-        (1 -
-          glazingBars(
-            at - x0 - P.w / 2,
-            y - P.sill - P.h * WINDOWS.bars.transom,
-            px,
-          ));
-    // The head's shadow along the top of the window.
-    const head = band(y, P.sill + P.h - J, P.sill + P.h, px);
-    const joint = Math.max(open * line(x, panelW), floor);
-    shade = mix(
-      (bay.count > 0 && !plain ? lift(COVER.punched) : 1) * (1 - 0.16 * joint),
-      WINDOW_SHADE * (1 - 0.35 * head),
-      win,
-    );
-    proud = -RECESS_DEPTH * win - SEAM_DEPTH * joint * (1 - win);
-    fade = fadeOver(P.w);
-    lo = P.sill;
-    hi = P.sill + P.h;
-  }
-  // No two windows quite alike: each its own shade, lighter towards its
-  // head where it shows more sky, and a quarter with a blind part drawn.
-  let glow = 1;
-  if (win > 0) {
-    const t = clamp01((y - lo) / (hi - lo));
-    const own = hash3(col, storey, face + 2.3);
-    shade *= mix(1, (0.8 + 0.4 * own) * (0.85 + 0.3 * t), win);
-    const drawn = hash3(col, storey, face + 7.1);
-    const reach = 0.25 + 2 * drawn;
-    const d = px / (hi - lo) / 2;
-    const blind =
-      drawn < 0.25 ? smoothstep(1 - reach - d, 1 - reach + d, t) : 0;
-    shade = mix(shade, BLIND_SHADE, win * blind);
-    glow =
-      (0.65 + 0.35 * hash3(col, storey, face + 4.4)) *
-      (0.8 + 0.2 * t) *
-      (1 - 0.5 * blind);
-  }
-  return {
-    glow,
-    shade: mix(1, shade, fade),
-    relief: proud * fade,
-    window: win * fade,
-    storefront: storey === 0 && !plain,
-    storey,
-    row,
-    col,
-    face,
-  };
-}
-
 /**
  * The shade the landmark material multiplies a surface's colour by at a
  * point, before any lighting: a port of the pattern half of its fragment
@@ -794,7 +438,7 @@ export function pattern(
   step: number,
   outpost: boolean,
 ): number {
-  const hit = outpost ? undefined : facadeAt(kind, wall, p, n, step);
+  const hit = windowAt(kind, wall, p, n, step, outpost);
   if (hit) return hit.shade;
   const side = Math.abs(n.y) < 0.75;
   const u = Math.abs(n.x) > Math.abs(n.z) ? p.z : p.x;
@@ -881,7 +525,7 @@ export function relief(
   step: number,
   outpost = false,
 ): number {
-  const hit = outpost ? undefined : facadeAt(kind, wall, p, n, step);
+  const hit = windowAt(kind, wall, p, n, step, outpost);
   if (hit) return hit.relief;
   const side = Math.abs(n.y) < 0.75;
   const u = Math.abs(n.x) > Math.abs(n.z) ? p.z : p.x;
@@ -965,7 +609,7 @@ export function windowLit(
   step: number,
   outpost: boolean,
 ): number {
-  const hit = outpost ? undefined : facadeAt(kind, wall, p, n, step);
+  const hit = windowAt(kind, wall, p, n, step, outpost);
   if (hit) {
     if (hit.window <= 0) return 0;
     const lit = hit.window * hit.glow;
@@ -1116,7 +760,7 @@ function material(
  * within half a texel of its edge. `visit` gets the triangle's first vertex
  * index, the texel's offset in an RGBA image, and its point on the surface.
  */
-function rasterise(
+export function rasterise(
   g: THREE.BufferGeometry,
   u: Unwrap,
   visit: (
@@ -1341,7 +985,7 @@ export function bakeShape(
 ): ShapeBake {
   const nor = g.getAttribute("normal");
   const kinds = g.getAttribute("kind");
-  const wallAt = walls(g);
+  const wallAt = hasWindows(g, outpost) ? walls(g) : () => NO_WALL;
   const texels = u.w * u.h;
   const shape: ShapeBake = {
     u,
@@ -1412,7 +1056,7 @@ export function bakeShape(
     }
     // Sloped town glass is clad in metal, unless it keeps its panes as an
     // atrium's slope does.
-    const facade = outpost ? undefined : facadeAt(kind, wall, p, n, step);
+    const facade = windowAt(kind, wall, p, n, step, outpost);
     const cladding = clad(kind, n, outpost) && !facade;
     const shaded = kind >= 0 && (Math.round(kind) !== 3 || cladding);
     const open = ao && shaded ? ao[t] : 1;
@@ -1583,7 +1227,7 @@ export function bakeNormals(
   const pos = g.getAttribute("position");
   const nor = g.getAttribute("normal");
   const kinds = g.getAttribute("kind");
-  const wallAt = walls(g);
+  const wallAt = hasWindows(g, outpost) ? walls(g) : () => NO_WALL;
   const img = new Uint8Array(u.w * u.h * 4);
   // A flat face everywhere no chart reaches, the floors' patch among them.
   for (let o = 0; o < img.length; o += 4) img.set([128, 128, 255, 0], o);
@@ -1700,238 +1344,6 @@ export const AO_STRENGTH = Number(process.env.AO_STRENGTH ?? 0.8);
 export const AO_RAYS = Number(process.env.AO_RAYS ?? 256);
 /** How far a ray looks for something in the way, in world units. */
 export const AO_REACH = Number(process.env.AO_REACH ?? 0.3);
-
-/** A bounding volume hierarchy over a model's triangles, for shadow rays. */
-interface Bvh {
-  /** Triangle corners, nine floats each, in leaf order. */
-  tri: Float32Array;
-  /** Per node: min xyz, max xyz. */
-  box: Float32Array;
-  /** Per node: first child, or for a leaf the first triangle. */
-  start: Uint32Array;
-  /** Per node: 0 for an inner node with children start and start + 1, else the leaf's triangle count. */
-  count: Uint32Array;
-}
-
-function buildBvh(g: THREE.BufferGeometry): Bvh {
-  const pos = g.getAttribute("position");
-  const n = pos.count / 3;
-  const src = new Float32Array(n * 9);
-  const centre = new Float32Array(n * 3);
-  for (let t = 0; t < n; t++)
-    for (let k = 0; k < 3; k++) {
-      src[t * 9 + k * 3] = pos.getX(t * 3 + k);
-      src[t * 9 + k * 3 + 1] = pos.getY(t * 3 + k);
-      src[t * 9 + k * 3 + 2] = pos.getZ(t * 3 + k);
-      for (let a = 0; a < 3; a++)
-        centre[t * 3 + a] += src[t * 9 + k * 3 + a] / 3;
-    }
-  const order = Uint32Array.from({ length: n }, (_, i) => i);
-  const nodes = Math.max(1, 2 * n);
-  const box = new Float32Array(nodes * 6);
-  const start = new Uint32Array(nodes);
-  const count = new Uint32Array(nodes);
-  let used = 1;
-  // Split each node at the median along its longest side until four or fewer triangles are left.
-  const stack: [number, number, number][] = [[0, 0, n]];
-  while (stack.length > 0) {
-    const [node, lo, hi] = stack.pop() as [number, number, number];
-    const b = node * 6;
-    box.fill(Infinity, b, b + 3);
-    box.fill(-Infinity, b + 3, b + 6);
-    for (let i = lo; i < hi; i++)
-      for (let v = 0; v < 9; v++) {
-        const x = src[order[i] * 9 + v];
-        const a = v % 3;
-        if (x < box[b + a]) box[b + a] = x;
-        if (x > box[b + 3 + a]) box[b + 3 + a] = x;
-      }
-    if (hi - lo <= 4) {
-      start[node] = lo;
-      count[node] = hi - lo;
-      continue;
-    }
-    const ext = [0, 1, 2].map((a) => box[b + 3 + a] - box[b + a]);
-    const axis =
-      ext[0] >= ext[1] && ext[0] >= ext[2] ? 0 : ext[1] >= ext[2] ? 1 : 2;
-    const part = Array.from(order.subarray(lo, hi)).sort(
-      (p, q) => centre[p * 3 + axis] - centre[q * 3 + axis],
-    );
-    order.set(part, lo);
-    const mid = (lo + hi) >> 1;
-    start[node] = used;
-    count[node] = 0;
-    stack.push([used, lo, mid], [used + 1, mid, hi]);
-    used += 2;
-  }
-  const tri = new Float32Array(n * 9);
-  for (let i = 0; i < n; i++)
-    tri.set(src.subarray(order[i] * 9, order[i] * 9 + 9), i * 9);
-  return { tri, box, start, count };
-}
-
-/** Whether a ray from o along unit d meets a triangle before `reach`. */
-function blocked(
-  bvh: Bvh,
-  ox: number,
-  oy: number,
-  oz: number,
-  dx: number,
-  dy: number,
-  dz: number,
-  reach: number,
-  stack: Uint32Array,
-): boolean {
-  const ix = 1 / dx,
-    iy = 1 / dy,
-    iz = 1 / dz;
-  const { tri, box, start, count } = bvh;
-  let top = 0;
-  stack[top++] = 0;
-  while (top > 0) {
-    const node = stack[--top];
-    const b = node * 6;
-    let t0 = (box[b] - ox) * ix,
-      t1 = (box[b + 3] - ox) * ix;
-    let near = Math.min(t0, t1),
-      far = Math.max(t0, t1);
-    t0 = (box[b + 1] - oy) * iy;
-    t1 = (box[b + 4] - oy) * iy;
-    near = Math.max(near, Math.min(t0, t1));
-    far = Math.min(far, Math.max(t0, t1));
-    t0 = (box[b + 2] - oz) * iz;
-    t1 = (box[b + 5] - oz) * iz;
-    near = Math.max(near, Math.min(t0, t1));
-    far = Math.min(far, Math.max(t0, t1));
-    if (far < Math.max(near, 0) || near > reach) continue;
-    if (count[node] === 0) {
-      stack[top++] = start[node];
-      stack[top++] = start[node] + 1;
-      continue;
-    }
-    for (let i = start[node], end = i + count[node]; i < end; i++) {
-      // Möller-Trumbore, from either side.
-      const q = i * 9;
-      const ax = tri[q],
-        ay = tri[q + 1],
-        az = tri[q + 2];
-      const e1x = tri[q + 3] - ax,
-        e1y = tri[q + 4] - ay,
-        e1z = tri[q + 5] - az;
-      const e2x = tri[q + 6] - ax,
-        e2y = tri[q + 7] - ay,
-        e2z = tri[q + 8] - az;
-      const px = dy * e2z - dz * e2y,
-        py = dz * e2x - dx * e2z,
-        pz = dx * e2y - dy * e2x;
-      const det = e1x * px + e1y * py + e1z * pz;
-      if (Math.abs(det) < 1e-12) continue;
-      const inv = 1 / det;
-      const sx = ox - ax,
-        sy = oy - ay,
-        sz = oz - az;
-      const bu = (sx * px + sy * py + sz * pz) * inv;
-      if (bu < 0 || bu > 1) continue;
-      const qx = sy * e1z - sz * e1y,
-        qy = sz * e1x - sx * e1z,
-        qz = sx * e1y - sy * e1x;
-      const bv = (dx * qx + dy * qy + dz * qz) * inv;
-      if (bv < 0 || bu + bv > 1) continue;
-      const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
-      if (t > 0 && t < reach) return true;
-    }
-  }
-  return false;
-}
-
-/**
- * How much open sky each texel sees, 1 open to 0 enclosed: the share of
- * cosine-weighted rays that travel `AO_REACH` without meeting the model or
- * the ground at height `ground`. It depends only on the shape, so one map
- * serves every colourway of a model on the same unwrap.
- */
-export function bakeAo(
-  g: THREE.BufferGeometry,
-  u: Unwrap,
-  ground: number,
-): Float32Array {
-  const bvh = buildBvh(g);
-  const nor = g.getAttribute("normal");
-  const ao = new Float32Array(u.w * u.h).fill(1);
-  const stack = new Uint32Array(256);
-  const n = new THREE.Vector3();
-  const t1 = new THREE.Vector3();
-  const t2 = new THREE.Vector3();
-  const lift = 0.5 / u.density;
-  // A square grid of strata, turned and shifted per texel so neighbours do not share a pattern.
-  const side = Math.ceil(Math.sqrt(AO_RAYS));
-  const pos = g.getAttribute("position");
-  const centre = new THREE.Vector3();
-  const corner = new THREE.Vector3();
-  const cover = rasterise(g, u, (i0, o, p) => {
-    // Sample half a texel in from the triangle's edges: a point on an edge
-    // where a wall meets a ledge can round into the ledge and see no sky.
-    centre.set(0, 0, 0);
-    for (let k = 0; k < 3; k++)
-      centre.add(corner.fromBufferAttribute(pos, i0 + k));
-    centre.divideScalar(3).sub(p);
-    const gap = centre.length();
-    if (gap > 0) p.addScaledVector(centre, Math.min(lift, gap / 2) / gap);
-    n.fromBufferAttribute(nor, i0).normalize();
-    t1.set(Math.abs(n.x) > 0.9 ? 0 : 1, Math.abs(n.x) > 0.9 ? 1 : 0, 0)
-      .cross(n)
-      .normalize();
-    t2.crossVectors(n, t1);
-    const ox = p.x + n.x * lift,
-      oy = p.y + n.y * lift,
-      oz = p.z + n.z * lift;
-    const jx = hash3(p.x * 913.1, p.y * 571.7, p.z * 337.3);
-    const jy = hash3(p.z * 419.9, p.x * 283.3, p.y * 761.1);
-    let open = 0;
-    for (let s = 0; s < side * side; s++) {
-      const r = Math.sqrt(fract(((s % side) + jx) / side));
-      const phi = 2 * Math.PI * fract((Math.floor(s / side) + jy) / side);
-      const a = r * Math.cos(phi),
-        b = r * Math.sin(phi),
-        c = Math.sqrt(Math.max(0, 1 - r * r));
-      const dx = t1.x * a + t2.x * b + n.x * c;
-      const dy = t1.y * a + t2.y * b + n.y * c;
-      const dz = t1.z * a + t2.z * b + n.z * c;
-      if (dy < 0 && (ground - oy) / dy < AO_REACH) continue;
-      if (!blocked(bvh, ox, oy, oz, dx, dy, dz, AO_REACH, stack)) open++;
-    }
-    ao[o / 4] = open / (side * side);
-  });
-  // Grow each chart into its padding, as bake does.
-  for (let pass = 0; pass < PAD; pass++) {
-    const prev = cover.slice();
-    for (let y = 0; y < u.h; y++)
-      for (let x = 0; x < u.w; x++) {
-        if (prev[y * u.w + x] > 0) continue;
-        for (const [dx, dy] of [
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ]) {
-          const nx = x + dx,
-            ny = y + dy;
-          if (
-            nx < 0 ||
-            ny < 0 ||
-            nx >= u.w ||
-            ny >= u.h ||
-            prev[ny * u.w + nx] === 0
-          )
-            continue;
-          ao[y * u.w + x] = ao[ny * u.w + nx];
-          cover[y * u.w + x] = 253;
-          break;
-        }
-      }
-  }
-  return ao;
-}
 
 /** An AO map as an opaque grey RGBA image, for `png`. */
 export function aoImage(ao: Float32Array): Uint8Array {

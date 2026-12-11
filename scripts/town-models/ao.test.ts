@@ -8,12 +8,12 @@ import {
   OPEN_GRID,
 } from "../../src/conquest/galaxy3d/towns3d/layout";
 import { dress, LIVERIES } from "../../src/conquest/galaxy3d/towns3d/liveries";
+import { bakeAo } from "./cpu-ao";
 import {
   AO_RAYS,
   AO_REACH,
   aoImage,
   bake,
-  bakeAo,
   built,
   OUT,
   obj,

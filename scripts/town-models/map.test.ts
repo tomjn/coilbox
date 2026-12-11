@@ -43,6 +43,8 @@ import {
   type Livery,
   liveryFor,
 } from "../../src/conquest/galaxy3d/towns3d/liveries";
+import { fileHashes, SHARED_VALUES, windowsKey } from "./bake-keys";
+import { bakeAo } from "./cpu-ao";
 import {
   BOLLARD_STEP,
   lampModel,
@@ -54,7 +56,6 @@ import {
 } from "./furniture";
 import {
   bake,
-  bakeAo,
   bakeNormals,
   built,
   DENSITY,
@@ -163,18 +164,18 @@ const SHARD = process.env.SHARD
   : undefined;
 let bakeCalls = 0;
 let bakeSourceHash: string | undefined;
+/**
+ * The bake code every building runs, and the app's values it reads. The
+ * window code is added per building, by `windowsKey`, and only for buildings
+ * with windows.
+ */
 function sourceHash(): string {
-  if (bakeSourceHash) return bakeSourceHash;
-  bakeSourceHash = createHash("sha256")
-    .update(readFileSync(new URL("./townkit.ts", import.meta.url).pathname))
-    // The relief depths the normal bake shares with the app.
+  bakeSourceHash ??= createHash("sha256")
     .update(
-      readFileSync(
-        new URL(
-          "../../src/conquest/galaxy3d/landmarks/material.ts",
-          import.meta.url,
-        ).pathname,
-      ),
+      JSON.stringify([
+        ...fileHashes(["./townkit.ts", "./bake-math.ts", "./cpu-ao.ts"]),
+        SHARED_VALUES,
+      ]),
     )
     .digest("hex");
   return bakeSourceHash;
@@ -1898,7 +1899,8 @@ test("city map", () => {
       ),
     );
     const g = mergeGeometries([building, slab]);
-    const art = bakedOnce(name, [geometryHash(g), FLOORS_VERSION], () => {
+    const inputs = [geometryHash(g), FLOORS_VERSION, windowsKey([g], false)];
+    const art = bakedOnce(name, inputs, () => {
       const u = unwrap(g);
       const pbr = new Uint8Array(u.w * u.h * 4);
       // The terrain round the slab is at the model's origin.
@@ -2007,7 +2009,8 @@ test("city map", () => {
     description: string,
   ) => {
     checkFeatureName(name);
-    const art = bakedOnce(name, [geometryHash(g)], () => {
+    const inputs = [geometryHash(g), windowsKey([g], false)];
+    const art = bakedOnce(name, inputs, () => {
       const u = unwrap(g);
       const pbr = new Uint8Array(u.w * u.h * 4);
       const ao = bakeAo(g, u, 0);
