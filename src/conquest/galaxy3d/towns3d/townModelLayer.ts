@@ -75,7 +75,8 @@ const SLOPE_STEP = 0.25;
 /** The street sheet's grid step, and how far above the ground it lies. */
 const SHEET_STEP = 0.08;
 const SHEET_LIFT = 0.008;
-const SHEET_OPACITY = 0.9;
+/** Opaque, so a road run on under a town's streets does not show through. */
+const SHEET_OPACITY = 1;
 /** The river distance a sheet with no rivers is given, far from any bank. */
 const RIVER_FAR = 1;
 /** Between the province fills (-2.5) and the decal (-2.4). */

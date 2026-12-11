@@ -1,12 +1,12 @@
 /**
  * How a road meets an open town's street grid. The road is cut short of the
  * town's paving, bends onto the grid street nearest where it arrived and runs
- * on along it, ending under the paving. Pure, so it is tested without a
- * scene. The roads are planned before the ground is known, so the paving is
- * judged from the town's shape alone: every block with a lot inside the
- * town. `layoutTown` paves only the blocks something stands on, which is
- * never more, so a road may run on along its street a little way before the
- * paving starts.
+ * on along it to the town's middle, under the paving. Pure, so it is tested
+ * without a scene. The roads are planned before the ground is known, so the
+ * paving is judged from the town's shape alone: every block with a lot
+ * inside the town. `layoutTown` paves only the blocks something stands on,
+ * which is never more, so a road runs on over the grass along its street
+ * until the paving takes it over.
  */
 import { type Town, type TownApproach, townEdge } from "../towns";
 import { blockStart, type TownGrid } from "./layout";
@@ -15,8 +15,6 @@ import { blockStart, type TownGrid } from "./layout";
 const STUB = 0.15;
 /** How far along the street the road takes to bend onto it. */
 const BEND = 0.6;
-/** How far the road runs on under the paving, so no gap shows at its end. */
-const INSET = 0.15;
 /** The step a line is walked in when looking for paving. */
 const STEP = 0.05;
 /** Directions the paving's reach is judged in, round the town. */
@@ -180,10 +178,7 @@ export function gridApproach(town: Town, grid: TownGrid): TownApproach {
           frame(side * (from + (join - from) * f), w + (best.at - w) * ease),
         );
       }
-      out.push(
-        frame(side * join, best.at),
-        frame(side * Math.max(0, best.end - INSET), best.at),
-      );
+      out.push(frame(side * join, best.at), frame(0, best.at));
       return out;
     },
   };

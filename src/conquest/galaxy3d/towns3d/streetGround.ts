@@ -86,7 +86,8 @@ bool townPaved(float ku, float kv) {
   ivec2 at = ivec2(int(ku + uTownCount.x + 0.5), int(kv + uTownCount.y + 0.5));
   ivec2 size = textureSize(uTownPaved, 0);
   if (at.x < 0 || at.y < 0 || at.x >= size.x || at.y >= size.y) return false;
-  return texelFetch(uTownPaved, at, 0).r > 0.5;
+  // A byte of 1 reads back as 1 / 255.
+  return texelFetch(uTownPaved, at, 0).r > 0.0;
 }
 
 // A road w wide, off from its middle and along it, px world units a pixel.
@@ -168,6 +169,8 @@ export function applyStreetGround(
   );
   texture.magFilter = THREE.NearestFilter;
   texture.minFilter = THREE.NearestFilter;
+  // A row is one byte a block, which need not be a multiple of four.
+  texture.unpackAlignment = 1;
   texture.needsUpdate = true;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
