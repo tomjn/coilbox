@@ -15,6 +15,7 @@ import {
 import type { TerrainExtension } from "./terrainMesh";
 import { townsOnRoads } from "./townLayer";
 import type { Town } from "./towns";
+import type { TownGrid } from "./towns3d/layout";
 import { levelGround } from "./towns3d/level";
 
 export interface LevelledMap {
@@ -41,6 +42,8 @@ export function layoutLevelledMap(
     routeRivers: boolean;
     /** Locations not to level, by node index. */
     skip: ReadonlySet<number>;
+    /** The grid open towns are laid out on, for their roads to join. Left out where towns are sealed. */
+    grid?: TownGrid;
   },
 ): LevelledMap {
   const first = layoutStrategicMap(galaxy, heights, opts.maxSegments);
@@ -65,7 +68,13 @@ export function layoutLevelledMap(
     crossingPlan.tracks,
     opts.drawTowns
       ? (roads) => {
-          const shaped = townsOnRoads(galaxy, surface, roads);
+          const shaped = townsOnRoads(
+            galaxy,
+            surface,
+            roads,
+            opts.grid,
+            opts.skip,
+          );
           planned.towns = shaped.towns;
           return shaped.roads;
         }

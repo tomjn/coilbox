@@ -28,7 +28,6 @@ function town(x: number, z: number, radius: number): Town {
     axis: 0,
     aspect: 1,
     waves: [0, 0, 0],
-    streets: [],
   };
 }
 

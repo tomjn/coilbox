@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { planTowns, withStreets } from "../towns";
+import { planTowns } from "../towns";
 import { OPEN_GRID, streetGap } from "./layout";
 import { streetTrees, TREE_GAP } from "./streetTrees";
 
-const town = withStreets(
-  planTowns([{ x: 3, z: -2, capital: true, roads: [0.4, 2.9] }], 7),
-  [[0.4, 2.9]],
+const town = planTowns(
+  [{ x: 3, z: -2, capital: true, roads: [0.4, 2.9] }],
+  7,
 )[0];
 const everywhere = () => true;
 
@@ -16,32 +16,20 @@ describe("streetTrees", () => {
     expect(streetTrees(town, OPEN_GRID, everywhere)).toEqual(a);
   });
 
-  it("keeps every tree inside the town and off a main street's carriageway", () => {
-    for (const t of streetTrees(town, OPEN_GRID, everywhere)) {
-      const dx = t.x - town.x;
-      const dz = t.z - town.z;
-      expect(Math.hypot(dx, dz)).toBeLessThan(town.radius * 1.27);
-      for (const a of town.streets) {
-        const along = dx * Math.cos(a) + dz * Math.sin(a);
-        const across = Math.abs(dx * Math.sin(a) - dz * Math.cos(a));
-        // Less the jitter each tree is moved by.
-        if (along > 0.03)
-          expect(across).toBeGreaterThan(OPEN_GRID.boulevard / 2);
-      }
-    }
+  it("keeps every tree inside the town", () => {
+    for (const t of streetTrees(town, OPEN_GRID, everywhere))
+      expect(Math.hypot(t.x - town.x, t.z - town.z)).toBeLessThan(
+        town.radius * 1.27,
+      );
   });
 
-  it("stands every tree beside a main street or down the middle of an avenue", () => {
+  it("stands every tree down the middle of an avenue", () => {
     const cos = Math.cos(town.axis);
     const sin = Math.sin(town.axis);
     const [bu, bv] = OPEN_GRID.blockLots.map((n) => n * OPEN_GRID.lot);
     for (const t of streetTrees(town, OPEN_GRID, everywhere)) {
       const dx = t.x - town.x;
       const dz = t.z - town.z;
-      const beside = town.streets.some((a) => {
-        const across = Math.abs(dx * Math.sin(a) - dz * Math.cos(a));
-        return across < OPEN_GRID.boulevard / 2 + 0.1;
-      });
       const u = dx * cos + dz * sin;
       const v = -dx * sin + dz * cos;
       const gu = streetGap(u, bu, OPEN_GRID);
@@ -49,7 +37,7 @@ describe("streetTrees", () => {
       const median = [gu, gv].some(
         (g) => g.width === OPEN_GRID.avenue && g.off < 0.03,
       );
-      expect(beside || median).toBe(true);
+      expect(median).toBe(true);
     }
   });
 
@@ -71,7 +59,6 @@ describe("streetTrees", () => {
           TREE_GAP / 3
         )
           close++;
-    // Two rows cross now and then, where an avenue meets a main street's side.
-    expect(close).toBeLessThan(trees.length / 10);
+    expect(close).toBe(0);
   });
 });

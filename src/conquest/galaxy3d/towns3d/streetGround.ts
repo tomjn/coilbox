@@ -1,9 +1,9 @@
 /**
  * The ground of a town, drawn on its street sheet: asphalt where the grid's
- * streets run, a planted strip down the middle of an avenue and of each main
- * street, and paving with a joint at every lot's edge everywhere else. An
- * unbuilt lot is then a paved square beside a road, not a hole in one grey
- * sheet.
+ * streets run, a planted strip down the middle of an avenue, and paving with
+ * a joint at every lot's edge. An unbuilt lot is then a paved square beside a
+ * road, not a hole in one grey sheet. The sheet stops where the paved blocks
+ * and their streets stop, with no fade.
  *
  * The pattern is worked out for each pixel from where it lies in the town's
  * grid, the same sum `streetGap` in `layout.ts` does, so the roads drawn are
@@ -12,11 +12,11 @@
 import * as THREE from "three";
 import type { Rgb } from "../landmarks/kit";
 import type { TownPalette } from "../landmarks/palettes";
-import { MAX_STREETS, type Town } from "../towns";
-import type { TownGrid } from "./layout";
+import type { Town } from "../towns";
+import type { TownBlocks, TownGrid } from "./layout";
 
-/** Half the width of the planted strip down an avenue or a main street. */
-export const MEDIAN_HALF = 0.024;
+/** Half the width of the planted strip down an avenue. */
+const MEDIAN_HALF = 0.024;
 /** Half the width of the line down the middle of a street: a twentieth of an open town's street across. */
 const LINE_HALF = 0.0025;
 /** The paint down the middle of a street, in sRGB. */
@@ -25,12 +25,14 @@ const PAINT: Rgb = [206, 200, 176];
 const HEAD = /* glsl */ `
 uniform vec2 uTownAt;
 uniform vec2 uTownAxis;
-// A lot's side, a street's width, an avenue's and a main street's.
-uniform vec4 uTownGrid;
+// A lot's side, a street's width and an avenue's.
+uniform vec3 uTownGrid;
 // A block's length each way, then how many blocks lie between avenues.
 uniform vec3 uTownBlocks;
-uniform float uTownStreets[${MAX_STREETS}];
-uniform int uTownStreetCount;
+// Which blocks are paved, as TownBlocks holds them, and the blocks each side
+// of the centre each way.
+uniform sampler2D uTownPaved;
+uniform vec2 uTownCount;
 uniform vec3 uTownAsphalt;
 uniform vec3 uTownPaving;
 uniform vec3 uTownMedian;
@@ -50,6 +52,32 @@ vec3 townGap(float t, float block) {
   if (q < block) return vec3(0.0, 0.0, q);
   float w = j > uTownBlocks.z - 1.5 ? uTownGrid.z : uTownGrid.y;
   return vec3(w, abs(q - block - w * 0.5), 0.0);
+}
+
+// Where t lies along one axis of the grid, as TownBlocks counts them: the
+// block on its inner side and the block on its outer side, the same block
+// twice inside one.
+vec2 townCell(float t, float block) {
+  float a = abs(t) - uTownGrid.z * 0.5;
+  if (a < 0.0) return vec2(-1.0, 0.0);
+  float pitch = block + uTownGrid.y;
+  float period = uTownBlocks.z * pitch + uTownGrid.z - uTownGrid.y;
+  float n = floor(a / period);
+  float r = a - n * period;
+  float j = min(floor(r / pitch), uTownBlocks.z - 1.0);
+  float q = r - j * pitch;
+  // The block's count out from the centre on t's own side.
+  float i = n * uTownBlocks.z + j;
+  if (q < block) return t >= 0.0 ? vec2(i, i) : vec2(-1.0 - i, -1.0 - i);
+  return t >= 0.0 ? vec2(i, i + 1.0) : vec2(-2.0 - i, -1.0 - i);
+}
+
+// Whether block (ku, kv) is paved, false off the town's edge.
+bool townPaved(float ku, float kv) {
+  ivec2 at = ivec2(int(ku + uTownCount.x + 0.5), int(kv + uTownCount.y + 0.5));
+  ivec2 size = textureSize(uTownPaved, 0);
+  if (at.x < 0 || at.y < 0 || at.x >= size.x || at.y >= size.y) return false;
+  return texelFetch(uTownPaved, at, 0).r > 0.5;
 }
 
 // A road w wide, off from its middle and along it, px world units a pixel.
@@ -72,6 +100,11 @@ vec3 townGround() {
   vec2 d = vTownWorld.xz - uTownAt;
   vec2 uv = vec2(d.x * uTownAxis.x + d.y * uTownAxis.y, -d.x * uTownAxis.y + d.y * uTownAxis.x);
   float px = max(length(dFdx(d)), length(dFdy(d)));
+  // A block is paved as TownBlocks says, and a street if a block beside it is.
+  vec2 cu = townCell(uv.x, uTownBlocks.x);
+  vec2 cv = townCell(uv.y, uTownBlocks.y);
+  if (!(townPaved(cu.x, cv.x) || townPaved(cu.y, cv.x) ||
+      townPaved(cu.x, cv.y) || townPaved(cu.y, cv.y))) discard;
   vec3 gu = townGap(uv.x, uTownBlocks.x);
   vec3 gv = townGap(uv.y, uTownBlocks.y);
   // Paving, with a joint where one lot meets the next.
@@ -81,15 +114,6 @@ vec3 townGround() {
   if (gu.x > 0.0 && gv.x > 0.0) col = uTownAsphalt;
   else if (gu.x > 0.0) col = townRoad(gu.x, gu.y, uv.y, px);
   else if (gv.x > 0.0) col = townRoad(gv.x, gv.y, uv.x, px);
-  // The main streets run from the centre to the edge, over the grid.
-  for (int k = 0; k < ${MAX_STREETS}; k++) {
-    if (k >= uTownStreetCount) break;
-    vec2 dir = vec2(cos(uTownStreets[k]), sin(uTownStreets[k]));
-    float along = dot(d, dir);
-    float across = abs(d.x * dir.y - d.y * dir.x);
-    float core = (1.0 - smoothstep(uTownGrid.w * 0.5 - px, uTownGrid.w * 0.5, across)) * step(0.0, along);
-    col = mix(col, townRoad(uTownGrid.w, across, along, px), core);
-  }
   return col;
 }
 `;
@@ -103,22 +127,31 @@ const linear = (c: Rgb) =>
   );
 
 /**
- * Draw `town`'s ground on `material`, the unlit material of its street sheet.
- * The sheet's vertex colours still give its fade at the town's edge, and the
- * material's own colour still dims it. `planted` puts grass down the middle
- * of the wide streets. Without it they are paved there.
+ * Draw `town`'s ground on `material`, the unlit material of its street sheet,
+ * on the blocks `blocks` paves. The sheet's vertex colours still give its
+ * opacity and its gaps at rivers and the sea, and the material's own colour
+ * still dims it. `planted` puts grass down the middle of the avenues. Without
+ * it they are paved there. Returns the texture `blocks` is held in, for the
+ * caller to dispose of.
  */
 export function applyStreetGround(
   material: THREE.MeshBasicMaterial,
   town: Town,
   grid: TownGrid,
+  blocks: TownBlocks,
   palette: TownPalette,
   planted: boolean,
-): void {
-  const streets = Array.from(
-    { length: MAX_STREETS },
-    (_, k) => town.streets[k] ?? 0,
+): THREE.DataTexture {
+  const texture = new THREE.DataTexture(
+    blocks.paved,
+    2 * blocks.count[0],
+    2 * blocks.count[1],
+    THREE.RedFormat,
+    THREE.UnsignedByteType,
   );
+  texture.magFilter = THREE.NearestFilter;
+  texture.minFilter = THREE.NearestFilter;
+  texture.needsUpdate = true;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       uTownAt: { value: new THREE.Vector2(town.x, town.z) },
@@ -126,12 +159,7 @@ export function applyStreetGround(
         value: new THREE.Vector2(Math.cos(town.axis), Math.sin(town.axis)),
       },
       uTownGrid: {
-        value: new THREE.Vector4(
-          grid.lot,
-          grid.street,
-          grid.avenue,
-          grid.boulevard,
-        ),
+        value: new THREE.Vector3(grid.lot, grid.street, grid.avenue),
       },
       uTownBlocks: {
         value: new THREE.Vector3(
@@ -140,9 +168,9 @@ export function applyStreetGround(
           grid.avenueEvery,
         ),
       },
-      uTownStreets: { value: streets },
-      uTownStreetCount: {
-        value: Math.min(MAX_STREETS, town.streets.length),
+      uTownPaved: { value: texture },
+      uTownCount: {
+        value: new THREE.Vector2(blocks.count[0], blocks.count[1]),
       },
       uTownAsphalt: { value: linear(palette.street) },
       uTownPaving: { value: linear(palette.pavement) },
@@ -163,4 +191,5 @@ export function applyStreetGround(
   };
   // One program for every town.
   material.customProgramCacheKey = () => "town-street-ground";
+  return texture;
 }

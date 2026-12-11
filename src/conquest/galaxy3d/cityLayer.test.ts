@@ -127,7 +127,6 @@ function build(labels = true, landmarkRise?: number, townRise?: number) {
       axis: 0,
       aspect: 1,
       waves: [0, 0, 0] as [number, number, number],
-      streets: [],
     })),
     commit: () => {
       commits++;

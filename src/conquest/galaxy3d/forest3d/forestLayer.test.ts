@@ -7,7 +7,7 @@ import {
   TERRAIN_MAX_SEGMENTS,
 } from "../terrain";
 import type { TerrainExtension } from "../terrainMesh";
-import { planTowns, withStreets } from "../towns";
+import { planTowns } from "../towns";
 import { buildForestLayer, FOREST_NAME } from "./forestLayer";
 import { plantMapForest } from "./plant";
 
@@ -54,9 +54,7 @@ const build = (
         : { a, b, width: WIDE, height: WIDE, planet },
   };
   const towns = opts.towns
-    ? withStreets(planTowns([{ x: 0, z: 0, capital: true, roads: [0] }], 7), [
-        [0],
-      ])
+    ? planTowns([{ x: 0, z: 0, capital: true, roads: [0] }], 7)
     : undefined;
   const scene = new THREE.Scene();
   const disposables: { dispose(): void }[] = [];

@@ -25,16 +25,19 @@ import { createLandmarkShadow, groundDecal } from "../landmarks/shadow";
 import type { LandmarkSite } from "../landmarks/site";
 import { TERRAIN_SUN, type TerrainSurface } from "../terrain";
 import type { TownStyle } from "../townLayer";
-import { buildableAt, CAPITAL_RADIUS, type Town, townEdge } from "../towns";
+import { buildableAt, CAPITAL_RADIUS, type Town } from "../towns";
 import { buildModel, modelsFor } from "./buildings";
 import {
   BUILD_FIT,
+  blockStart,
   footprint,
   layoutOutpost,
   layoutTown,
   OPEN_GRID,
   OUTPOST_GRID,
   RIVER_BANK,
+  type TownBlocks,
+  type TownGrid,
   type TownGround,
 } from "./layout";
 import { dress, liveryFor } from "./liveries";
@@ -69,15 +72,10 @@ export interface TownModelLayer {
 const TOWN_NAME = "town-models";
 /** The steps the ground's slope is judged over, in world units. */
 const SLOPE_STEP = 0.25;
-/** The most a town's edge reaches past its radius, as `townEdge` in `towns.ts` has it. */
-const EDGE_MAX = 1.27;
 /** The street sheet's grid step, and how far above the ground it lies. */
 const SHEET_STEP = 0.08;
 const SHEET_LIFT = 0.008;
 const SHEET_OPACITY = 0.9;
-/** Where the sheet starts to fade and where it is gone, as shares of the town's edge. */
-const SHEET_FADE_FROM = 0.9;
-const SHEET_FADE_TO = 1.08;
 /** Distance from a river's edge where the painted towns began to fade in. */
 const RIVER_FADE_FROM = 0.015;
 /** Between the province fills (-2.5) and the decal (-2.4). */
@@ -152,6 +150,14 @@ interface Placed {
   decal: ReturnType<typeof groundDecal>;
 }
 
+/** The grid an open town on `planet` is laid out on, or undefined where towns are sealed outposts. */
+export function openTownGrid(
+  planet: PlanetId | undefined,
+): TownGrid | undefined {
+  const style = planetOf(planet ?? "temperate").settlement.style;
+  return style === "sealed" && isSealedPlanet(planet) ? undefined : OPEN_GRID;
+}
+
 /** Build every town of a terrain map that no landmark stands on into `scene`. */
 export function buildTownModelLayer(
   scene: THREE.Scene,
@@ -213,6 +219,8 @@ export function buildTownModelLayer(
     built: number;
     /** Each building's footprint, for keeping the street trees off the walls. */
     walls: { x: number; z: number; w: number; d: number; turn: number }[];
+    /** An open town's paved blocks, which a sealed outpost has none of. */
+    blocks: TownBlocks | null;
   }
 
   /** An open town's buildings, each on a slab of pavement, or null for none. */
@@ -221,7 +229,7 @@ export function buildTownModelLayer(
     y0: number,
     rand: () => number,
   ): Body | null => {
-    const placements = layoutTown(town, grid, models, ground);
+    const { placements, blocks } = layoutTown(town, grid, models, ground);
     if (placements.length === 0) return null;
     const foundations = new Builder();
     let built = 0;
@@ -273,7 +281,7 @@ export function buildTownModelLayer(
       );
     }
     parts.push(foundations.build().solid);
-    return { parts, built, walls };
+    return { parts, built, walls, blocks };
   };
 
   /** Each structure in each colourway, built once for the map. */
@@ -357,7 +365,7 @@ export function buildTownModelLayer(
       parts.push(copy);
     });
     parts.push(foundations.build().solid);
-    return { parts, built, walls: [] };
+    return { parts, built, walls: [], blocks: null };
   };
 
   const placed = new Map<number, Placed>();
@@ -375,7 +383,7 @@ export function buildTownModelLayer(
       ? buildOutpostBody(town, sealed, y0, rand)
       : buildOpenBody(town, y0, rand);
     if (!body) continue;
-    const { parts, built, walls } = body;
+    const { parts, built, walls, blocks } = body;
     const merged = mergeGeometries(parts);
     if (!merged)
       throw new Error(
@@ -444,10 +452,10 @@ export function buildTownModelLayer(
         treeMaterials.push(m);
       });
     }
-    // An open town's street surface: a sheet draped on the ground, fading at
-    // its edge. A sealed outpost stands on bare ground.
+    // An open town's street surface: a sheet draped on the ground, ending
+    // where its paved blocks end. A sealed outpost stands on bare ground.
     let sheetMaterial: THREE.MeshBasicMaterial | null = null;
-    if (!sealed) {
+    if (blocks) {
       sheetMaterial = new THREE.MeshBasicMaterial({
         vertexColors: true,
         transparent: true,
@@ -456,15 +464,18 @@ export function buildTownModelLayer(
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -2,
       });
-      applyStreetGround(
+      const lotTexture = applyStreetGround(
         sheetMaterial,
         town,
         grid,
+        blocks,
         palette,
         treeShapes.length > 0,
       );
+      disposables.push(lotTexture);
       const sheetGeometry = streetSheet(
         town,
+        sheetReach(grid, blocks),
         palette.street,
         height,
         buildable,
@@ -554,19 +565,34 @@ export function buildTownModelLayer(
 }
 
 /**
- * A grid over the town's bounding square, draped on the ground. Its colour
- * fades to nothing at the town's edge, and it is absent over sea.
+ * How far from a town's centre its paved ground can reach: the corner of its
+ * outermost blocks and the streets round them.
+ */
+function sheetReach(grid: TownGrid, blocks: TownBlocks): number {
+  const edge = (blocks: number, lotsIn: number) => {
+    const block = lotsIn * grid.lot;
+    return blockStart(blocks - 1, block, grid) + block + grid.avenue;
+  };
+  return Math.hypot(
+    edge(blocks.count[0], grid.blockLots[0]),
+    edge(blocks.count[1], grid.blockLots[1]),
+  );
+}
+
+/**
+ * A grid over the square `reach` either side of the town's centre, draped on
+ * the ground. Its shader leaves out what the town does not pave, and it is
+ * absent over sea.
  */
 function streetSheet(
   town: Town,
+  reach: number,
   street: [number, number, number],
   height: (x: number, z: number) => number,
   buildable: (x: number, z: number) => number,
   riverEdge?: TownGround["riverEdge"],
 ): THREE.BufferGeometry {
-  const n = Math.ceil(
-    (town.radius * EDGE_MAX * SHEET_FADE_TO * 2) / SHEET_STEP,
-  );
+  const n = Math.ceil((reach * 2) / SHEET_STEP);
   const colour = new THREE.Color().setRGB(
     street[0] / 255,
     street[1] / 255,
@@ -582,16 +608,6 @@ function streetSheet(
       const dz = (j / n - 0.5) * n * SHEET_STEP;
       const x = town.x + dx;
       const z = town.z + dz;
-      const t = Math.hypot(dx, dz) / townEdge(town, Math.atan2(dz, dx));
-      const fade =
-        1 -
-        Math.min(
-          1,
-          Math.max(
-            0,
-            (t - SHEET_FADE_FROM) / (SHEET_FADE_TO - SHEET_FADE_FROM),
-          ),
-        );
       // Absent in the water and on the first of the bank, so a river shows.
       const bank = riverEdge
         ? smoothstep(RIVER_FADE_FROM, RIVER_BANK, riverEdge(x, z))
@@ -601,7 +617,7 @@ function streetSheet(
         colour.r,
         colour.g,
         colour.b,
-        SHEET_OPACITY * fade * bank * (buildable(x, z) > 0 ? 1 : 0),
+        SHEET_OPACITY * bank * (buildable(x, z) > 0 ? 1 : 0),
       );
     }
   for (let j = 0; j < n; j++)

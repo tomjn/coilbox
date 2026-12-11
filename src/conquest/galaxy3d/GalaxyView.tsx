@@ -80,6 +80,7 @@ import { CAPITAL_RADIUS } from "./towns";
 import { riverEdgeReader } from "./towns3d/layout";
 import {
   buildTownModelLayer,
+  openTownGrid,
   type TownModelLayer,
 } from "./towns3d/townModelLayer";
 import { createVisibility } from "./visibility";
@@ -723,6 +724,7 @@ export function GalaxyView({
       // out, so there no road goes round them and none is bridged.
       routeRivers: !performanceMode,
       skip: landmarkNodes(galaxy.nodes, dressing, terrainBiomes?.planet),
+      grid: openTownGrid(terrainBiomes?.planet),
     });
     const surface = map.layout.surface;
     const landmarkSites =

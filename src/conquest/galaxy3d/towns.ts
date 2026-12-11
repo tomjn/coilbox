@@ -22,16 +22,7 @@ export interface Town {
   aspect: number;
   /** The phases of the three waves that shape the town's edge. */
   waves: [number, number, number];
-  /**
-   * The town's main streets, as directions from its anchor in radians from
-   * world +x to +z: where each road arrives, or a few of its own for a town
-   * with none. At most {@link MAX_STREETS}. Set by {@link withStreets}.
-   */
-  streets: number[];
 }
-
-/** The most main streets a town has. */
-export const MAX_STREETS = 8;
 
 /**
  * How far the built-up area reaches in the world direction `angle`, in world
@@ -54,11 +45,25 @@ export function townEdge(town: Town, angle: number): number {
 }
 
 /**
- * Where a road stops as it reaches a town, as a share of the town's edge:
- * just inside it, among the first houses, where the town's own main street
- * takes over.
+ * Where a road stops as it reaches a town with no {@link TownApproach}, as a
+ * share of the town's edge: just inside it, among the first houses.
  */
 export const ROAD_CLIP = 0.92;
+
+/**
+ * How roads reach a town whose streets they run on into, in world x and z.
+ */
+export interface TownApproach {
+  /** The furthest {@link stop} reaches, in world units from the anchor. */
+  reach: number;
+  /** How far from the anchor a road arriving from world direction `angle` is cut. */
+  stop(angle: number): number;
+  /**
+   * The road's way on from `at`, where it was cut, into the town's streets.
+   * Leaves `at` out.
+   */
+  entry(at: [number, number]): [number, number][];
+}
 
 /** The longest step along a road the clip checks, in world units. */
 const CLIP_STEP = 0.25;
@@ -67,20 +72,23 @@ const CLIP_STEP = 0.25;
 type MapPoint = [number, number];
 
 /**
- * Cut every line where it enters a town, so a road stops at the town's edge
- * and runs on only as the town's own street. `lines` are in map units and
- * `toWorld` turns a map point into world x and z, which is where the towns
- * are. Returns each line's pieces outside every town, which may be none, and
- * for each town the directions roads arrive from, as world angles from its
- * anchor to where each road was cut.
+ * Cut every line where it enters a town. A town with an approach in
+ * `streets` has the road run on into its streets, and any other has it stop
+ * at its edge. `lines` are in map units, `toWorld` turns a map point into
+ * world x and z, which is where the towns are, and `streets.toMap` turns one
+ * back. Returns each line's pieces outside every town, which may be none.
  */
 export function clipRoads(
   lines: MapPoint[][],
   towns: Town[],
   toWorld: (x: number, y: number) => [number, number],
-): { pieces: MapPoint[][][]; arrivals: number[][] } {
-  const arrivals: number[][] = towns.map(() => []);
-  const reach = towns.map((t) => t.radius * 1.3);
+  streets?: {
+    approaches: readonly (TownApproach | undefined)[];
+    toMap: (x: number, z: number) => [number, number];
+  },
+): MapPoint[][][] {
+  const approach = (k: number) => streets?.approaches[k];
+  const reach = towns.map((t, k) => approach(k)?.reach ?? t.radius * 1.3);
   /** The town a map point lies inside, or -1. */
   const inside = (p: MapPoint): number => {
     const [x, z] = toWorld(p[0], p[1]);
@@ -90,7 +98,9 @@ export function clipRoads(
       const dz = z - t.z;
       if (Math.abs(dx) > reach[k] || Math.abs(dz) > reach[k]) continue;
       const d = Math.hypot(dx, dz);
-      if (d < townEdge(t, Math.atan2(dz, dx)) * ROAD_CLIP) return k;
+      const angle = Math.atan2(dz, dx);
+      const stop = approach(k)?.stop(angle) ?? townEdge(t, angle) * ROAD_CLIP;
+      if (d < stop) return k;
     }
     return -1;
   };
@@ -109,11 +119,13 @@ export function clipRoads(
     }
     return lerp(out, inn, lo);
   };
-  const arrive = (k: number, p: MapPoint) => {
-    const [x, z] = toWorld(p[0], p[1]);
-    arrivals[k].push(Math.atan2(z - towns[k].z, x - towns[k].x));
+  /** The road's way on into town `k` from `p`, where it was cut, in map units. */
+  const entry = (k: number, p: MapPoint): MapPoint[] => {
+    const a = approach(k);
+    if (!a || !streets) return [];
+    return a.entry(toWorld(p[0], p[1])).map(([x, z]) => streets.toMap(x, z));
   };
-  const pieces = lines.map((sparse) => {
+  return lines.map((sparse) => {
     // A long straight stretch could step over a town, so it is cut into
     // steps no longer than CLIP_STEP first.
     const line: MapPoint[] = [];
@@ -139,42 +151,17 @@ export function clipRoads(
         run.push(b);
       } else if (was < 0) {
         const c = edge(a, b);
-        run.push(c);
-        arrive(now, c);
+        run.push(c, ...entry(now, c));
         if (run.length > 1) out.push(run);
         run = [];
       } else if (now < 0) {
         const c = edge(b, a);
-        arrive(was, c);
-        run = [c, b];
+        run = [...entry(was, c).reverse(), c, b];
       }
       was = now;
     }
     if (run.length > 1) out.push(run);
     return out;
-  });
-  return { pieces, arrivals };
-}
-
-/**
- * Give each town its main streets: one towards each direction a road
- * arrives from, leaving out any within a few degrees of one already kept,
- * and for a town no road reaches, two or three of its own along its axis.
- */
-export function withStreets(towns: Town[], arrivals: number[][]): Town[] {
-  return towns.map((t, k) => {
-    const kept: number[] = [];
-    for (const a of arrivals[k] ?? []) {
-      const close = kept.some(
-        (b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.25,
-      );
-      if (!close && kept.length < MAX_STREETS) kept.push(a);
-    }
-    if (kept.length === 0) {
-      kept.push(t.axis, t.axis + Math.PI);
-      if (t.seed > 0.4) kept.push(t.axis + Math.PI / 2 + (t.seed - 0.7));
-    }
-    return { ...t, streets: kept };
   });
 }
 
@@ -328,7 +315,6 @@ export function planTowns(sites: TownSite[], seed: number): Town[] {
       axis,
       aspect: 1 + MAX_STRETCH * strength,
       waves: [own * 61.7, own * 23.3, own * 47.9] as [number, number, number],
-      streets: [],
     };
   });
 }

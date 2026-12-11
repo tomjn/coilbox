@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import { createTerrainSurface, type HeightGrid } from "../terrain";
-import { CAPITAL_RADIUS, planTowns, withStreets } from "../towns";
+import { CAPITAL_RADIUS, planTowns } from "../towns";
 import { OPEN_GRID, RIVER_BANK } from "./layout";
 import { buildOutpost } from "./outposts";
 import { buildTownModelLayer, groundUnder, shadowSide } from "./townModelLayer";
@@ -43,11 +43,7 @@ const build = (
     const [x, z] = surface.mapToWorldXZ(mx, mz);
     return { x, z, capital: k === 0, roads: [0, Math.PI] };
   });
-  const towns = withStreets(planTowns(sites, 7), [
-    [0, Math.PI],
-    [0, Math.PI],
-    [0, Math.PI],
-  ]);
+  const towns = planTowns(sites, 7);
   const scene = new THREE.Scene();
   const disposables: { dispose(): void }[] = [];
   const layer = buildTownModelLayer(
@@ -136,20 +132,21 @@ describe("buildTownModelLayer", () => {
     }
   });
 
-  it("fades a town's street sheet to nothing on its outer boundary", () => {
+  it("ends a town's street sheet where its paved blocks end", () => {
     const { scene } = build();
     for (const sheet of sheets(scene)) {
-      const colour = sheet.geometry.getAttribute("color");
-      const n = Math.sqrt(colour.count) - 1;
-      expect(Number.isInteger(n)).toBe(true);
-      for (let k = 0; k <= n; k++)
-        for (const [i, j] of [
-          [k, 0],
-          [k, n],
-          [0, k],
-          [n, k],
-        ])
-          expect(colour.getW(j * (n + 1) + i)).toBe(0);
+      const m = sheet.material as THREE.MeshBasicMaterial;
+      const shader = {
+        uniforms: {} as Record<string, { value: unknown }>,
+        vertexShader: "#include <project_vertex>",
+        fragmentShader: "#include <color_fragment>",
+      };
+      m.onBeforeCompile(shader as never, null as never);
+      expect(shader.fragmentShader).toContain("discard");
+      const paved = (shader.uniforms.uTownPaved.value as THREE.DataTexture)
+        .image.data as Uint8Array;
+      expect(paved.some((p) => p === 1)).toBe(true);
+      expect(paved.some((p) => p === 0)).toBe(true);
     }
   });
 
@@ -254,12 +251,7 @@ describe("buildTownModelLayer", () => {
       expect(shader.fragmentShader).toContain("townGround()");
       expect(shader.vertexShader).toContain("vTownWorld =");
       expect(shader.uniforms.uTownGrid.value).toEqual(
-        new THREE.Vector4(
-          OPEN_GRID.lot,
-          OPEN_GRID.street,
-          OPEN_GRID.avenue,
-          OPEN_GRID.boulevard,
-        ),
+        new THREE.Vector3(OPEN_GRID.lot, OPEN_GRID.street, OPEN_GRID.avenue),
       );
     }
   });

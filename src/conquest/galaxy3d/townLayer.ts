@@ -3,13 +3,9 @@ import type { GalaxyDoc } from "../model";
 import type { RoadLine } from "./roadMask";
 import { sceneSeed } from "./roadNetwork";
 import type { TerrainSurface } from "./terrain";
-import {
-  clipRoads,
-  planTowns,
-  roadEntries,
-  type Town,
-  withStreets,
-} from "./towns";
+import { clipRoads, planTowns, roadEntries, type Town } from "./towns";
+import { gridApproach } from "./towns3d/approach";
+import type { TownGrid } from "./towns3d/layout";
 
 /**
  * The towns of a generated terrain map, planned from its roads, and the state
@@ -43,15 +39,18 @@ const ENTRY_REACH = 1;
 
 /**
  * A town at every node, sized by its roads and shaped by where they go, and
- * the roads cut where they reach a town, so a road stops at the town's edge
- * and its state is never drawn over the houses. Each town's main streets run
- * on from where its roads stop. Give the result's roads to the ground layer
- * in place of `roads`.
+ * the roads cut where they reach a town, so its state is never drawn over
+ * the houses. With a `grid`, a road into a town laid out on it runs on into
+ * one of its streets, and stops at the edge of a town in `walled`, which
+ * draws no streets. Give the result's roads to the ground layer in place of
+ * `roads`.
  */
 export function townsOnRoads(
   galaxy: GalaxyDoc,
-  surface: Pick<TerrainSurface, "mapToWorldXZ">,
+  surface: Pick<TerrainSurface, "mapToWorldXZ" | "worldToMap">,
   roads: RoadLine[],
+  grid?: TownGrid,
+  walled: ReadonlySet<number> = new Set(),
 ): { towns: Town[]; roads: RoadLine[] } {
   const toWorld = (x: number, y: number) => surface.mapToWorldXZ(x, y);
   // Every road and every crossing's track to its landing ends on an anchor.
@@ -68,13 +67,19 @@ export function townsOnRoads(
     }),
     sceneSeed(galaxy),
   );
-  const { pieces, arrivals } = clipRoads(
+  const pieces = clipRoads(
     roads.map((r) => r.line),
     planned,
     toWorld,
+    grid && {
+      approaches: planned.map((t) =>
+        walled.has(t.node) ? undefined : gridApproach(t, grid),
+      ),
+      toMap: (x, z) => surface.worldToMap(x, z),
+    },
   );
   return {
-    towns: withStreets(planned, arrivals),
+    towns: planned,
     roads: roads.flatMap((road, k) =>
       pieces[k].map((line) => ({ ...road, line })),
     ),

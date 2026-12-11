@@ -1,8 +1,8 @@
 /**
  * Where each building stands in a town. A town is laid out as lots on a street
  * grid, like an American city: blocks along the town's axis with an avenue
- * through the centre each way, the town's main streets kept clear as
- * boulevards, tall in the middle and low at the edge. Pure, so it is tested
+ * through the centre each way, tall in the middle and low at the edge. Pure,
+ * so it is tested
  * without a scene. Which model goes on which lot is decided here, how a model
  * is drawn is not.
  */
@@ -25,8 +25,6 @@ export interface TownGrid {
   /** The wider gap every `avenueEvery` blocks. */
   avenue: number;
   avenueEvery: number;
-  /** The width kept clear along each of the town's main streets. */
-  boulevard: number;
   /** How far a building stands back from its lot's edge. */
   setback: number;
   /** 0 to 1: how many lots are built on at the town's edge. The centre is full. */
@@ -48,7 +46,6 @@ export const OPEN_GRID: TownGrid = {
   street: 0.1,
   avenue: 0.2,
   avenueEvery: 3,
-  boulevard: 0.25,
   setback: 0.02,
   edgeDensity: 0.45,
   choice: 0.2,
@@ -66,6 +63,19 @@ export interface Placement {
   turn: number;
   /** What its height is multiplied by, so two copies of a model differ. */
   stretch: number;
+}
+
+/**
+ * Which blocks of an open town are paved, with the streets round them. Block
+ * `k` along an axis is counted from 0 out from the centre one way and from -1
+ * the other. `paved` holds 1 for a paved block and 0 for any other, row by
+ * row, one row for each block across the axis, block `ku, kv` at
+ * `(kv + count[1]) * 2 * count[0] + ku + count[0]`.
+ */
+export interface TownBlocks {
+  /** Blocks each side of the centre, along the town's axis and across it. */
+  count: [number, number];
+  paved: Uint8Array;
 }
 
 export interface TownGround {
@@ -217,6 +227,10 @@ function buildableAt(ground: TownGround, x: number, z: number): boolean {
  * buildings stand where they would with no fillers. A town with no lot to
  * build on gets its lowest single lot model at its centre, if the ground
  * there allows it.
+ *
+ * Every block something stands on is paved, so the town ends at a street.
+ * A lot of such a block past the town's edge may take a filler, as a spare
+ * lot does, so the edge blocks are not left half empty.
  */
 export function layoutTown(
   town: Town,
@@ -226,7 +240,7 @@ export function layoutTown(
     "lots" | "height" | "filler" | "landmark"
   >[],
   ground: TownGround,
-): Placement[] {
+): { placements: Placement[]; blocks: TownBlocks } {
   const out: Placement[] = [];
   const rand = seeded(Math.floor(town.seed * 1e9));
   const spareRand = seeded(Math.floor(town.seed * 1e9) + 7);
@@ -246,23 +260,23 @@ export function layoutTown(
     ...models.filter((m) => !m.filler && !m.landmark).map((m) => m.height),
   );
 
-  /**
-   * The height wanted on the lot at `u, v` in the town's frame, `SPARE` for a
-   * lot the town leaves unbuilt, or null for one outside it or on a street,
-   * a slope or water.
-   */
-  const wantAt = (u: number, v: number): number | null => {
+  /** How far out the point `u, v` in the town's frame lies, 1 at the town's edge. */
+  const outAt = (u: number, v: number): number => {
     const dx = u * cos - v * sin;
     const dz = u * sin + v * cos;
-    const dist = Math.hypot(dx, dz);
-    const angle = Math.atan2(dz, dx);
-    const t = dist / townEdge(town, angle);
+    return Math.hypot(dx, dz) / townEdge(town, Math.atan2(dz, dx));
+  };
+
+  /**
+   * The height wanted on the lot at `u, v` in the town's frame, `SPARE` for a
+   * lot the town leaves unbuilt, or null for one outside it or on a slope or
+   * water.
+   */
+  const wantAt = (u: number, v: number): number | null => {
+    const t = outAt(u, v);
     if (t > 1) return null;
-    for (const street of town.streets) {
-      const along = dist * Math.cos(angle - street);
-      const across = Math.abs(dist * Math.sin(angle - street));
-      if (along > 0 && across < (grid.boulevard + grid.lot) / 2) return null;
-    }
+    const dx = u * cos - v * sin;
+    const dz = u * sin + v * cos;
     if (!buildableAt(ground, town.x + dx, town.z + dz)) return null;
     if (rand() > 1 - (1 - grid.edgeDensity) * t * t) return SPARE;
     const profile = heightProfile(t);
@@ -299,22 +313,49 @@ export function layoutTown(
   // the next two the blocks behind them.
   const us = blockStarts(nu * grid.lot, reach, grid);
   const vs = blockStarts(nv * grid.lot, reach, grid);
+  const count: [number, number] = [us.length / 2, vs.length / 2];
+  const blocks: TownBlocks = {
+    count,
+    paved: new Uint8Array(4 * count[0] * count[1]),
+  };
+  /** Block `i` of `blockStarts`, counted out from 0 one way and from -1 the other. */
+  const signed = (i: number) => (i % 2 === 0 ? i / 2 : -(i + 1) / 2);
   for (const [iu, bu] of us.entries())
     for (const [iv, bv] of vs.entries()) {
       const taken = new Uint8Array(nu * nv);
       // Each lot is judged once, so a wide model sees the same answer.
       const wants: (number | null)[] = [];
+      const inside: boolean[] = [];
       for (let a = 0; a < nu; a++)
-        for (let b = 0; b < nv; b++)
-          wants.push(
-            wantAt(bu + (a + 0.5) * grid.lot, bv + (b + 0.5) * grid.lot),
-          );
+        for (let b = 0; b < nv; b++) {
+          const u = bu + (a + 0.5) * grid.lot;
+          const v = bv + (b + 0.5) * grid.lot;
+          inside.push(outAt(u, v) <= 1);
+          wants.push(wantAt(u, v));
+        }
+      // A block that reaches into the town offers its lots past the edge to
+      // the fillers, where the ground allows.
+      if (inside.some(Boolean))
+        for (let a = 0; a < nu; a++)
+          for (let b = 0; b < nv; b++) {
+            const u = bu + (a + 0.5) * grid.lot;
+            const v = bv + (b + 0.5) * grid.lot;
+            if (
+              !inside[a * nv + b] &&
+              buildableAt(
+                ground,
+                town.x + u * cos - v * sin,
+                town.z + u * sin + v * cos,
+              )
+            )
+              wants[a * nv + b] = SPARE;
+          }
       const open = (i: number, j: number) =>
         !taken[i * nv + j] &&
         wants[i * nv + j] !== null &&
         wants[i * nv + j] !== SPARE;
-      // A landmark in one of the blocks nearest the centre, where a boulevard
-      // leaves it room. The second stands across the centre from the first.
+      // A landmark in one of the blocks nearest the centre. The second stands
+      // across the centre from the first.
       if (
         landmarksLeft > 0 &&
         iu < 2 &&
@@ -430,6 +471,10 @@ export function layoutTown(
             for (let j = 0; j < fb; j++) taken[(a + i) * nv + b + j] = 1;
           place(fit, bu, bv, a, b, fit === k && turned, 1);
         }
+      if (taken.some((t) => t === 1))
+        blocks.paved[
+          (signed(iv) + count[1]) * 2 * count[0] + signed(iu) + count[0]
+        ] = 1;
     }
 
   if (out.length === 0 && buildableAt(ground, town.x, town.z)) {
@@ -447,7 +492,7 @@ export function layoutTown(
         stretch: 1,
       });
   }
-  return out;
+  return { placements: out, blocks };
 }
 
 /** How far past its radius a town.s lots are judged, as `layoutTown` reaches. */
