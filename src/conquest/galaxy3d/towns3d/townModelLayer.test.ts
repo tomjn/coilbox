@@ -1,10 +1,12 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import { createTerrainSurface, type HeightGrid } from "../terrain";
-import { CAPITAL_RADIUS, planTowns, withStreets } from "../towns";
+import { CAPITAL_RADIUS, planTowns } from "../towns";
 import { OPEN_GRID, RIVER_BANK } from "./layout";
 import { buildOutpost } from "./outposts";
+import { PAVING_BANK } from "./streetGround";
 import { buildTownModelLayer, groundUnder, shadowSide } from "./townModelLayer";
+import { planOpenTowns, townGround } from "./townPlan";
 
 // Counted, to show each structure is built once in each colourway.
 vi.mock("./outposts", async (original) => {
@@ -30,7 +32,7 @@ const build = (
   opts: {
     level?: number;
     omit?: ReadonlySet<number>;
-    planet?: Parameters<typeof buildTownModelLayer>[5];
+    planet?: Parameters<typeof buildTownModelLayer>[6];
     riverEdge?: (x: number, z: number) => number;
   } = {},
 ) => {
@@ -43,11 +45,14 @@ const build = (
     const [x, z] = surface.mapToWorldXZ(mx, mz);
     return { x, z, capital: k === 0, roads: [0, Math.PI] };
   });
-  const towns = withStreets(planTowns(sites, 7), [
-    [0, Math.PI],
-    [0, Math.PI],
-    [0, Math.PI],
-  ]);
+  const towns = planTowns(sites, 7);
+  const omit = opts.omit ?? new Set<number>();
+  const plans = planOpenTowns(
+    towns,
+    omit,
+    opts.planet,
+    townGround(surface, opts.riverEdge),
+  );
   const scene = new THREE.Scene();
   const disposables: { dispose(): void }[] = [];
   const layer = buildTownModelLayer(
@@ -55,7 +60,8 @@ const build = (
     disposables,
     surface,
     towns,
-    opts.omit ?? new Set(),
+    plans,
+    omit,
     opts.planet,
     opts.riverEdge,
   );
@@ -136,52 +142,45 @@ describe("buildTownModelLayer", () => {
     }
   });
 
-  it("fades a town's street sheet to nothing on its outer boundary", () => {
+  it("draws only the streets a town keeps", () => {
     const { scene } = build();
     for (const sheet of sheets(scene)) {
-      const colour = sheet.geometry.getAttribute("color");
-      const n = Math.sqrt(colour.count) - 1;
-      expect(Number.isInteger(n)).toBe(true);
-      for (let k = 0; k <= n; k++)
-        for (const [i, j] of [
-          [k, 0],
-          [k, n],
-          [0, k],
-          [n, k],
-        ])
-          expect(colour.getW(j * (n + 1) + i)).toBe(0);
+      const m = sheet.material as THREE.MeshBasicMaterial;
+      const shader = {
+        uniforms: {} as Record<string, { value: unknown }>,
+        vertexShader: "#include <project_vertex>",
+        fragmentShader: "#include <color_fragment>",
+      };
+      m.onBeforeCompile(shader as never, null as never);
+      expect(shader.fragmentShader).toContain("discard");
+      const cells = (shader.uniforms.uTownStreets.value as THREE.DataTexture)
+        .image.data as Uint8Array;
+      expect(cells.some((c) => c !== 0)).toBe(true);
+      expect(cells.some((c) => c === 0)).toBe(true);
     }
   });
 
-  it("lets a river show through the street sheet", () => {
+  it("gives the street sheet each vertex's distance to a river", () => {
     const dry = build();
     const z0 = dry.towns[0].z;
-    const wet = build({ riverEdge: (_x, z) => Math.abs(z - z0) - 0.1 });
-    // The vertices of the first sheet, near the town's heart, as [alpha, dz].
-    const near = (b: ReturnType<typeof build>) => {
-      const town = b.towns[0];
-      const sheet = sheets(b.scene)[0].geometry;
-      const pos = sheet.getAttribute("position");
-      const col = sheet.getAttribute("color");
-      const out: [number, number][] = [];
-      for (let k = 0; k < pos.count; k++) {
-        const dx = pos.getX(k) - town.x;
-        const dz = pos.getZ(k) - town.z;
-        if (Math.hypot(dx, dz) < town.radius * 0.5)
-          out.push([col.getW(k), Math.abs(dz)]);
-      }
-      return out;
+    const edge = (_x: number, z: number) => Math.abs(z - z0) - 0.1;
+    const wet = build({ riverEdge: edge });
+    const sheet = sheets(wet.scene)[0].geometry;
+    const pos = sheet.getAttribute("position");
+    const river = sheet.getAttribute("townRiver");
+    expect(river.count).toBe(pos.count);
+    for (let k = 0; k < pos.count; k += 97)
+      expect(river.getX(k)).toBeCloseTo(edge(pos.getX(k), pos.getZ(k)), 5);
+    // The water is drawn through the paving, but not the streets.
+    const m = sheets(wet.scene)[0].material as THREE.MeshBasicMaterial;
+    const shader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: "#include <project_vertex>",
+      fragmentShader: "#include <color_fragment>",
     };
-    const inWater = near(wet).filter(([, dz]) => dz < 0.1);
-    expect(inWater.length).toBeGreaterThan(0);
-    for (const [alpha] of inWater) expect(alpha).toBe(0);
-    const clear = near(wet).filter(([, dz]) => dz > 0.1 + RIVER_BANK);
-    expect(clear.length).toBeGreaterThan(0);
-    for (const [alpha] of clear) expect(alpha).toBeGreaterThan(0);
-    // With no river the same vertices are drawn.
-    const same = near(dry).filter(([, dz]) => dz < 0.1);
-    expect(same.length).toBe(inWater.length);
-    for (const [alpha] of same) expect(alpha).toBeGreaterThan(0);
+    m.onBeforeCompile(shader as never, null as never);
+    expect(shader.vertexShader).toContain("vTownRiver = townRiver;");
+    expect(shader.fragmentShader).toContain(`vTownRiver < ${PAVING_BANK}`);
   });
 
   it("leaves out a town a landmark stands in place of", () => {
@@ -254,12 +253,7 @@ describe("buildTownModelLayer", () => {
       expect(shader.fragmentShader).toContain("townGround()");
       expect(shader.vertexShader).toContain("vTownWorld =");
       expect(shader.uniforms.uTownGrid.value).toEqual(
-        new THREE.Vector4(
-          OPEN_GRID.lot,
-          OPEN_GRID.street,
-          OPEN_GRID.avenue,
-          OPEN_GRID.boulevard,
-        ),
+        new THREE.Vector3(OPEN_GRID.lot, OPEN_GRID.street, OPEN_GRID.avenue),
       );
     }
   });

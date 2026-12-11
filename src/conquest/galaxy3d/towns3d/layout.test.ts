@@ -12,7 +12,6 @@ import {
   type Placement,
   RIVER_BANK,
   riverEdgeReader,
-  streetGap,
   type TownGrid,
 } from "./layout";
 
@@ -26,7 +25,6 @@ const WIDE_GRID: TownGrid = {
   street: 0.2,
   avenue: 0.3,
   avenueEvery: 2,
-  boulevard: 0.35,
   setback: 0.05,
   edgeDensity: 0.7,
   choice: 0,
@@ -34,7 +32,7 @@ const WIDE_GRID: TownGrid = {
   gaps: 0,
 };
 
-function town(radius: number, streets: number[] = [0, Math.PI]): Town {
+function town(radius: number): Town {
   return {
     node: 0,
     x: 0,
@@ -45,7 +43,6 @@ function town(radius: number, streets: number[] = [0, Math.PI]): Town {
     axis: 0,
     aspect: 1,
     waves: [0, 0, 0],
-    streets,
   };
 }
 
@@ -91,19 +88,23 @@ const meanHeight = (placed: Placement[]) =>
   placed.reduce((sum, p) => sum + models[p.model].height, 0) / placed.length;
 
 describe("layoutTown", () => {
-  it("keeps every building inside the town's edge", () => {
-    const placed = layoutTown(town(3), OPEN_GRID, models, flat);
+  it("keeps every building but a park or a small one inside the town's edge", () => {
+    const placed = layoutTown(town(3), OPEN_GRID, models, flat).placements;
     expect(placed.length).toBeGreaterThan(0);
-    for (const p of placed)
-      expect(Math.hypot(p.x, p.z)).toBeLessThanOrEqual(
-        townEdge(town(3), Math.atan2(p.z, p.x)),
-      );
+    // The fringe's buildings are the four lowest of one lot.
+    const small = models
+      .filter((m) => !m.filler && !m.landmark && m.lots[0] * m.lots[1] === 1)
+      .map((m) => m.height)
+      .sort((a, b) => a - b)[3];
+    for (const p of placed.filter((p) => !models[p.model].filler))
+      if (Math.hypot(p.x, p.z) > townEdge(town(3), Math.atan2(p.z, p.x)))
+        expect(models[p.model].height).toBeLessThanOrEqual(small);
   });
 
   it("stands no two buildings on the same ground", () => {
     for (const grid of [OPEN_GRID, WIDE_GRID]) {
-      const rects = layoutTown(town(3), grid, models, flat).map((p) =>
-        corners(p, grid),
+      const rects = layoutTown(town(3), grid, models, flat).placements.map(
+        (p) => corners(p, grid),
       );
       expect(rects.length).toBeGreaterThan(1);
       for (let i = 0; i < rects.length; i++)
@@ -112,19 +113,35 @@ describe("layoutTown", () => {
     }
   });
 
-  it("keeps the boulevards clear", () => {
-    for (const p of layoutTown(town(3), OPEN_GRID, models, flat))
-      expect(Math.abs(p.z)).toBeGreaterThanOrEqual(0.25);
+  it("marks every lot something stands on, and no other", () => {
+    const { placements, lots } = layoutTown(town(3), OPEN_GRID, models, flat);
+    const covered = placements.reduce(
+      (sum, p) => sum + models[p.model].lots[0] * models[p.model].lots[1],
+      0,
+    );
+    const taken = lots.taken.reduce((sum, t) => sum + t, 0);
+    expect(taken).toBe(covered);
+    expect(taken).toBeGreaterThan(20);
+  });
+
+  it("puts parks and small buildings past the town's edge", () => {
+    const open = models.filter((m) => m.settlements.includes("organic"));
+    const placed = layoutTown(town(3), OPEN_GRID, open, flat).placements;
+    const past = placed.filter(
+      (p) => Math.hypot(p.x, p.z) > townEdge(town(3), Math.atan2(p.z, p.x)),
+    );
+    expect(past.some((p) => open[p.model].filler)).toBe(true);
+    expect(past.some((p) => !open[p.model].filler)).toBe(true);
   });
 
   it("lays the same town out the same way twice", () => {
-    expect(layoutTown(town(3), OPEN_GRID, models, flat)).toEqual(
-      layoutTown(town(3), OPEN_GRID, models, flat),
+    expect(layoutTown(town(3), OPEN_GRID, models, flat).placements).toEqual(
+      layoutTown(town(3), OPEN_GRID, models, flat).placements,
     );
   });
 
   it("is tall in the middle and low at the edge", () => {
-    const placed = layoutTown(town(3), OPEN_GRID, models, flat);
+    const placed = layoutTown(town(3), OPEN_GRID, models, flat).placements;
     const near = placed.filter((p) => Math.hypot(p.x, p.z) < 0.3 * 3);
     const far = placed.filter((p) => Math.hypot(p.x, p.z) > 0.7 * 3);
     expect(near.length).toBeGreaterThan(0);
@@ -137,7 +154,7 @@ describe("layoutTown", () => {
       buildable: (x: number) => (x > 0 ? 0 : 1),
       riverEdge: (_x: number, z: number) => Math.abs(z - 1) - 0.1,
     };
-    const placed = layoutTown(town(3, []), OPEN_GRID, models, ground);
+    const placed = layoutTown(town(3), OPEN_GRID, models, ground).placements;
     expect(placed.length).toBeGreaterThan(0);
     for (const p of placed) {
       expect(p.x).toBeLessThanOrEqual(0);
@@ -146,26 +163,29 @@ describe("layoutTown", () => {
   });
 
   it("gives a town too small for a block one building at its centre", () => {
-    const placed = layoutTown(town(0.3, []), WIDE_GRID, models, flat);
+    const placed = layoutTown(town(0.3), WIDE_GRID, models, flat).placements;
     expect(placed).toHaveLength(1);
     expect([placed[0].x, placed[0].z]).toEqual([0, 0]);
   });
 
   it("builds nothing where the centre itself cannot be built on", () => {
     expect(
-      layoutTown(town(0.3, []), WIDE_GRID, models, { buildable: () => 0 }),
+      layoutTown(town(0.3), WIDE_GRID, models, { buildable: () => 0 })
+        .placements,
     ).toEqual([]);
   });
 
   it("builds fewer buildings on a grid of larger lots", () => {
-    expect(layoutTown(town(3), WIDE_GRID, models, flat).length).toBeLessThan(
-      layoutTown(town(3), OPEN_GRID, models, flat).length,
+    expect(
+      layoutTown(town(3), WIDE_GRID, models, flat).placements.length,
+    ).toBeLessThan(
+      layoutTown(town(3), OPEN_GRID, models, flat).placements.length,
     );
   });
 
   it("turns a building with the town, and a long one across the block", () => {
     const along = { ...town(3), axis: 0.4 };
-    const placed = layoutTown(along, OPEN_GRID, models, flat);
+    const placed = layoutTown(along, OPEN_GRID, models, flat).placements;
     const turns = new Set(placed.map((p) => p.turn));
     for (const turn of turns)
       expect([-0.4, -0.4 + Math.PI / 2]).toContainEqual(turn);
@@ -179,14 +199,18 @@ describe("layoutTown", () => {
     expect(BUILD_FIT).toBe(0.85);
     const fit = { buildable: () => BUILD_FIT };
     const unfit = { buildable: () => BUILD_FIT - 0.01 };
-    expect(layoutTown(town(0.3, []), WIDE_GRID, models, fit)).toHaveLength(1);
-    expect(layoutTown(town(0.3, []), WIDE_GRID, models, unfit)).toEqual([]);
+    expect(
+      layoutTown(town(0.3), WIDE_GRID, models, fit).placements,
+    ).toHaveLength(1);
+    expect(layoutTown(town(0.3), WIDE_GRID, models, unfit).placements).toEqual(
+      [],
+    );
   });
 
   it("gives a capital a landmark, a city at most one and a town none", () => {
     const open = models.filter((m) => m.settlements.includes("organic"));
     const landmarks = (radius: number) =>
-      layoutTown(town(radius), OPEN_GRID, open, flat).filter(
+      layoutTown(town(radius), OPEN_GRID, open, flat).placements.filter(
         (p) => open[p.model].landmark,
       ).length;
     expect(landmarks(3.8)).toBeGreaterThanOrEqual(1);
@@ -197,7 +221,7 @@ describe("layoutTown", () => {
 
   it("draws an open town's buildings taller or lower than their models", () => {
     const open = models.filter((m) => m.settlements.includes("organic"));
-    const placed = layoutTown(town(3.8), OPEN_GRID, open, flat);
+    const placed = layoutTown(town(3.8), OPEN_GRID, open, flat).placements;
     const stretches = placed
       .filter((p) => !open[p.model].filler)
       .map((p) => p.stretch);
@@ -214,13 +238,13 @@ describe("layoutTown", () => {
   it("leaves buildings as they were modelled on a grid with no stretch", () => {
     // A landmark is drawn a little lower than it was modelled on any grid.
     const plain = models.filter((m) => !m.landmark);
-    for (const p of layoutTown(town(3.8), WIDE_GRID, plain, flat))
+    for (const p of layoutTown(town(3.8), WIDE_GRID, plain, flat).placements)
       expect(p.stretch).toBe(1);
   });
 
   it("does not build a capital's middle from one model", () => {
     const open = models.filter((m) => m.settlements.includes("organic"));
-    const placed = layoutTown(town(3.8), OPEN_GRID, open, flat);
+    const placed = layoutTown(town(3.8), OPEN_GRID, open, flat).placements;
     const tall = placed.filter((p) => open[p.model].height >= 2.3);
     const counts = new Map<number, number>();
     for (const p of tall) counts.set(p.model, (counts.get(p.model) ?? 0) + 1);
@@ -269,7 +293,7 @@ describe("riverEdgeReader", () => {
 
   it("puts parks and courts on lots an open town leaves unbuilt", () => {
     const open = models.filter((m) => m.settlements.includes("organic"));
-    const placed = layoutTown(town(3), OPEN_GRID, open, flat);
+    const placed = layoutTown(town(3), OPEN_GRID, open, flat).placements;
     const fillers = placed.filter((p) => open[p.model].filler);
     const buildings = placed.filter((p) => !open[p.model].filler);
     expect(fillers.length).toBeGreaterThan(0);
@@ -281,34 +305,6 @@ describe("riverEdgeReader", () => {
         Math.min(...buildings.map((b) => Math.hypot(b.x - f.x, b.z - f.z))),
       ).toBeLessThan(4 * OPEN_GRID.lot);
   });
-});
-
-describe("streetGap", () => {
-  for (const [name, grid] of [
-    ["open", OPEN_GRID],
-    ["wide", WIDE_GRID],
-  ] as const)
-    it(`finds the blocks of an ${name} grid where blockStart puts them`, () => {
-      const block = grid.blockLots[0] * grid.lot;
-      // The middle of the grid is an avenue.
-      expect(streetGap(0, block, grid)).toEqual({ width: grid.avenue, off: 0 });
-      for (let i = 0; i < 9; i++) {
-        const start = blockStart(i, block, grid);
-        for (const t of [start + 1e-6, start + block / 2, start + block - 1e-6])
-          for (const side of [1, -1])
-            expect(streetGap(side * t, block, grid).width, `block ${i}`).toBe(
-              0,
-            );
-        // What follows a block is a street, or an avenue after every few.
-        const width = blockStart(i + 1, block, grid) - start - block;
-        const gap = streetGap(start + block + width / 2, block, grid);
-        expect(gap.width).toBeCloseTo(width, 9);
-        expect(gap.off).toBeCloseTo(0, 9);
-        expect(
-          streetGap(start + block + width - 1e-6, block, grid).off,
-        ).toBeCloseTo(width / 2, 5);
-      }
-    });
 });
 
 describe("layoutOutpost", () => {
@@ -362,7 +358,7 @@ describe("layoutOutpost", () => {
 
   it("gives an outpost too small for a lot one structure at its centre", () => {
     const { placements, plates } = layoutOutpost(
-      town(0.3, []),
+      town(0.3),
       OUTPOST_GRID,
       outposts,
       flat,
@@ -463,14 +459,9 @@ describe("layoutOutpost", () => {
     }
   });
 
-  it("builds across the lines a road arrives on", () => {
+  it("builds along the town's axis, where it has no street", () => {
     const { placements } = layoutOutpost(town(3), OUTPOST_GRID, outposts, flat);
-    // An open town keeps a boulevard clear along the street at bearing 0.
-    expect(
-      placements.some(
-        (p) => p.x > 0 && Math.abs(p.z) < (OPEN_GRID.boulevard + lot) / 2,
-      ),
-    ).toBe(true);
+    expect(placements.some((p) => p.x > 0 && Math.abs(p.z) < lot)).toBe(true);
   });
 
   it("gives a capital two centrepieces, a city one and a town none", () => {

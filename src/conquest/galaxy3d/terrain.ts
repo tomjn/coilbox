@@ -774,9 +774,11 @@ export interface TerrainCameraLimits {
   maxDistance: number;
 }
 
-/** The zoom range the galaxy view uses, kept as the floor for a terrain map. */
+/** The zoom range the galaxy view uses. */
 export const GALAXY_MIN_DISTANCE = 25;
 export const GALAXY_MAX_DISTANCE = 220;
+/** The closest a terrain map's camera comes, nearer than the galaxy view's so a town's streets show. */
+export const TERRAIN_MIN_DISTANCE = 12;
 /** The galaxy view's lowest tilt, in radians from straight down. */
 const GALAXY_MAX_POLAR = 1.25;
 /** Room left around the sheet at the furthest zoom. */
@@ -796,7 +798,7 @@ export function terrainCameraLimits(
   return {
     minPolarAngle: 0,
     maxPolarAngle: GALAXY_MAX_POLAR,
-    minDistance: GALAXY_MIN_DISTANCE,
+    minDistance: TERRAIN_MIN_DISTANCE,
     maxDistance: Math.max(GALAXY_MAX_DISTANCE, fit * FIT_MARGIN),
   };
 }

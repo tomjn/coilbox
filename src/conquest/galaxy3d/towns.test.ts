@@ -6,7 +6,6 @@ import {
   clipRoads,
   FLAT_SLOPE,
   leavingAngle,
-  MAX_STREETS,
   OUTPOST_RADIUS,
   planTowns,
   ROAD_CLIP,
@@ -16,7 +15,6 @@ import {
   STEEP_SLOPE,
   type TownSite,
   townEdge,
-  withStreets,
 } from "./towns";
 
 const sites: TownSite[] = [
@@ -169,7 +167,7 @@ describe("clipRoads", () => {
     ],
   ];
   const same = (x: number, y: number): [number, number] => [x, y];
-  const { pieces, arrivals } = clipRoads(lines, clipTowns, same);
+  const pieces = clipRoads(lines, clipTowns, same);
 
   it("leaves no point of any road inside a town's edge", () => {
     let points = 0;
@@ -198,23 +196,21 @@ describe("clipRoads", () => {
     expect(at(clipTowns[1], ex, ez)).toBeCloseTo(ROAD_CLIP, 3);
   });
 
-  it("splits a road that passes through a town, and records where roads arrive", () => {
+  it("splits a road that passes through a town", () => {
     expect(pieces[1]).toHaveLength(2);
-    // The capital takes both of its roads, the one-road town its road and
-    // its crossing's track, and the town passed through two arrivals.
-    expect(arrivals[0]).toHaveLength(2);
-    expect(arrivals[1]).toHaveLength(2);
-    expect(arrivals[2]).toHaveLength(2);
-    expect(arrivals[3]).toHaveLength(0);
-    // The road to the east arrives at the capital from the east.
-    expect(Math.cos(arrivals[0][0])).toBeCloseTo(1, 3);
   });
 
-  it("gives every town main streets, its own where no road arrives", () => {
-    const streets = withStreets(clipTowns, arrivals);
-    expect(streets[0].streets).toHaveLength(2);
-    expect(streets[3].streets.length).toBeGreaterThanOrEqual(2);
-    expect(streets.every((t) => t.streets.length <= MAX_STREETS)).toBe(true);
+  it("cuts a road where a town's approach says", () => {
+    const approaches = clipTowns.map((_, k) =>
+      k === 2 ? { reach: 20, stop: () => 5 } : undefined,
+    );
+    const cut = clipRoads(lines, clipTowns, same, approaches);
+    const [a, b] = cut[1];
+    const [ax, az] = a[a.length - 1];
+    expect(Math.hypot(ax - 15, az - 20)).toBeCloseTo(5, 3);
+    expect(Math.hypot(b[0][0] - 15, b[0][1] - 20)).toBeCloseTo(5, 3);
+    // A town with no approach is cut as before.
+    expect(cut[0]).toEqual(pieces[0]);
   });
 
   it("keeps a town's edge within a quarter of its ellipse either way", () => {

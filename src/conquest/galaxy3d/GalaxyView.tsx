@@ -24,6 +24,8 @@ import { bodyLabel, type VoidBody } from "./bodies";
 import { buildCityLayer } from "./cityLayer";
 import { buildCueLayer } from "./cueLayer";
 import { buildEndMarkerLayer } from "./endMarkerLayer";
+import { terminalApron } from "./ferries";
+import { buildFerryLayer } from "./ferryLayer";
 import { createFocus } from "./focus";
 import { buildForestLayer, type ForestLayer } from "./forest3d/forestLayer";
 import type { ForestPlantInput } from "./forest3d/plant";
@@ -77,11 +79,12 @@ import {
 import { buildTerrainMesh, type TerrainSheet } from "./terrainMesh";
 import { paintsTowns } from "./townGate";
 import { CAPITAL_RADIUS } from "./towns";
-import { riverEdgeReader } from "./towns3d/layout";
+import { OPEN_GRID, riverEdgeReader } from "./towns3d/layout";
 import {
   buildTownModelLayer,
   type TownModelLayer,
 } from "./towns3d/townModelLayer";
+import { openTownGrid, townClearings } from "./towns3d/townPlan";
 import { createVisibility } from "./visibility";
 
 /**
@@ -723,6 +726,7 @@ export function GalaxyView({
       // out, so there no road goes round them and none is bridged.
       routeRivers: !performanceMode,
       skip: landmarkNodes(galaxy.nodes, dressing, terrainBiomes?.planet),
+      planet: terrainBiomes?.planet,
     });
     const surface = map.layout.surface;
     const landmarkSites =
@@ -769,6 +773,15 @@ export function GalaxyView({
       planet: terrainBiomes.planet,
       seed: hashString(galaxy.id),
       towns: map.towns ?? [],
+      townGround: [
+        ...townClearings(
+          map.towns ?? [],
+          map.plans,
+          openTownGrid(terrainBiomes.planet) ?? OPEN_GRID,
+        ),
+        // A ferry terminal's apron, which stands on the shore.
+        ...map.piers.map(terminalApron),
+      ],
       // A landmark stands in place of a town, on a site as wide as one.
       cleared: [...(landmarkSites?.keys() ?? [])].map((i) => {
         const [px, py] = galaxy.nodes[i].pos;
@@ -965,11 +978,20 @@ export function GalaxyView({
           disposables,
           surface,
           map.towns,
+          map.plans,
           landmarks.nodes,
           terrainBiomes?.planet,
           riverEdge,
         );
       }
+      // A pier at each end of a long sea crossing. See ferries.ts.
+      buildFerryLayer(
+        scene,
+        disposables,
+        surface,
+        map.piers,
+        terrainBiomes?.planet,
+      );
       if (plantedForest && map.extension && terrainBiomes) {
         forest = buildForestLayer(
           scene,
@@ -1238,7 +1260,9 @@ export function GalaxyView({
                   }
                 : undefined,
             }),
-            crossingPlan && ground ? { plan: crossingPlan, ground } : undefined,
+            crossingPlan && ground
+              ? { plan: crossingPlan, ground, piers: map.piers }
+              : undefined,
             terrainBiomes?.planet !== undefined &&
               planetOf(terrainBiomes.planet).sea.crossing === "solid",
             // A run's open choices get travelling chevrons along their road
