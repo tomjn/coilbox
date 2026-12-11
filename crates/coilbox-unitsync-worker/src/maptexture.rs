@@ -1,0 +1,162 @@
+//! `--map-texture`: one of a map's `resources` textures, found the way the
+//! engine finds it and decoded to a PNG the webview can draw (issue #5862).
+//!
+//! The engine reads each name from `resources` in `mapinfo.lua` and looks for
+//! it as written, then under `maps/` (`FIND_MAP_TEXTURE` in
+//! `rts/Map/MapInfo.cpp`). Only `detailTex` has a picture of its own when the
+//! map names none: `bitmaps/detailtex2.bmp` from the engine's base content.
+
+use std::path::Path;
+
+use crate::archive::{resolve_open_path, SKYBOX_CAP};
+use crate::ffi::Unitsync;
+use crate::model::MapTextureOutput;
+use crate::texture::{decode_texture, png_data_url};
+
+/// A texture file is read up to the size a skybox is, since both are whole
+/// pictures read out of a map archive.
+const TEXTURE_CAP: usize = SKYBOX_CAP;
+
+/// The engine's own detail texture, used when a map names none
+/// (`CMapInfo::ReadSMF`, with `detailtex2.bmp` looked for under `bitmaps/`).
+pub const BASE_DETAIL_TEX: &str = "bitmaps/detailtex2.bmp";
+
+/// The base content archive that holds [`BASE_DETAIL_TEX`]. A map's own
+/// archive set does not always reach it, though the engine always mounts it.
+const BASE_BITMAPS_ARCHIVE: &str = "bitmaps.sdz";
+
+/// The picture the engine draws for `key` when the map names none, if it has
+/// one. Matched case-insensitively, as the engine's Lua tables are.
+pub fn engine_default(key: &str) -> Option<&'static str> {
+    key.eq_ignore_ascii_case("detailTex")
+        .then_some(BASE_DETAIL_TEX)
+}
+
+/// The VFS paths to try for a map's `resources.<key>`, in order: the name as
+/// the map wrote it, the same under `maps/`, and the engine's default.
+pub fn candidates(key: &str, named: Option<&str>) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Some(name) = named.map(|n| n.trim().replace('\\', "/")) {
+        let name = name.trim_start_matches('/');
+        if !name.is_empty() {
+            out.push(name.to_string());
+            out.push(format!("maps/{name}"));
+        }
+    }
+    out.extend(engine_default(key).map(String::from));
+    out
+}
+
+/// Read `resources.<key>` for `map`, or the engine's default for `key` when
+/// there is no map or the map names none.
+pub fn map_texture(lib: &str, map: Option<&str>, key: &str) -> MapTextureOutput {
+    match unsafe { Unitsync::load(Path::new(lib)) } {
+        Ok(us) => map_texture_in(&us, map, key),
+        Err(e) => MapTextureOutput {
+            errors: vec![e],
+            ..Default::default()
+        },
+    }
+}
+
+fn map_texture_in(us: &Unitsync, map: Option<&str>, key: &str) -> MapTextureOutput {
+    us.init(false, 0);
+    let errors = us.drain_errors();
+
+    // The Lua parser reads mapinfo.lua from the VFS, so mount the map first.
+    let mut named = None;
+    if let Some(first) = map.and_then(|m| us.map_archives(m).into_iter().next()) {
+        us.add_all_archives(&first);
+        named = us.map_resource_name(key);
+    }
+    // Mount and parse diagnostics are per-map noise, not a failure here.
+    let _ = us.drain_errors();
+
+    let mut out = MapTextureOutput {
+        errors,
+        ..Default::default()
+    };
+    for path in candidates(key, named.as_deref()) {
+        let mut bytes = us
+            .read_vfs_file(&path, TEXTURE_CAP)
+            .filter(|b| !b.is_empty());
+        if bytes.is_none() && Some(path.as_str()) == engine_default(key) {
+            bytes = base_file(us, &path);
+        }
+        let png = bytes.and_then(|b| {
+            let ext = path.rsplit('.').next().unwrap_or_default();
+            coilbox_texture::encode_png(&decode_texture(ext, &b)?)
+        });
+        if let Some(png) = png {
+            out.data_url = Some(png_data_url(&png));
+            out.path = Some(path);
+            break;
+        }
+    }
+    let _ = us.drain_errors();
+    us.uninit();
+    out
+}
+
+/// Read `path` straight out of the engine's base bitmaps archive, for a map
+/// whose own archive set leaves it out of the VFS.
+fn base_file(us: &Unitsync, path: &str) -> Option<Vec<u8>> {
+    let open = resolve_open_path(us, BASE_BITMAPS_ARCHIVE)?;
+    let handle = us.open_archive(&open)?;
+    let member = us
+        .list_archive_files(handle)
+        .into_iter()
+        .map(|(p, _)| p)
+        .find(|p| p.eq_ignore_ascii_case(path));
+    let bytes = member
+        .and_then(|m| us.read_archive_member(handle, &m, TEXTURE_CAP))
+        .filter(|(size, _)| *size as usize <= TEXTURE_CAP)
+        .map(|(_, bytes)| bytes);
+    us.close_archive(handle);
+    bytes
+}
+
+/// Print a map texture error envelope to stdout (used on panic).
+pub fn emit_map_texture_error(msg: String) {
+    let out = MapTextureOutput {
+        errors: vec![msg],
+        ..Default::default()
+    };
+    println!("{}", serde_json::to_string(&out).unwrap_or_default());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_named_detail_texture_is_tried_as_written_then_under_maps_then_the_engine_s() {
+        assert_eq!(
+            candidates("detailTex", Some("detail.bmp")),
+            ["detail.bmp", "maps/detail.bmp", BASE_DETAIL_TEX]
+        );
+    }
+
+    #[test]
+    fn a_map_that_names_no_detail_texture_gets_the_engine_s() {
+        assert_eq!(candidates("detailTex", None), [BASE_DETAIL_TEX]);
+        assert_eq!(candidates("detailtex", Some("  ")), [BASE_DETAIL_TEX]);
+    }
+
+    #[test]
+    fn backslashes_in_a_name_become_vfs_slashes() {
+        assert_eq!(
+            candidates("detailTex", Some("maps\\Grain.dds"))[0],
+            "maps/Grain.dds"
+        );
+    }
+
+    #[test]
+    fn only_the_detail_texture_has_an_engine_default() {
+        assert_eq!(
+            candidates("splatDetailTex", Some("splat.dds")),
+            ["splat.dds", "maps/splat.dds"]
+        );
+        assert!(candidates("splatDistrTex", None).is_empty());
+    }
+}

@@ -335,6 +335,54 @@ async fn mc_read_skybox(path: String) -> CliResult {
     }
 }
 
+/// A map texture is read up to the size a skybox is, since both are whole
+/// pictures from the map's folder.
+const MAP_TEXTURE_MAX_BYTES: u64 = SKYBOX_MAX_BYTES;
+
+/// One of a map's own `resources` textures, such as `detailTex`, from the
+/// folder `path` is in or names, as a PNG `data:` URL. The engine tries the
+/// name as written and then under `maps/`, and so does this. `None` when the
+/// map names no such texture or the file is missing or will not decode.
+fn read_map_texture(path: &Path, resource: &str) -> Option<String> {
+    let base = if path.is_dir() {
+        path.to_path_buf()
+    } else {
+        path.parent().map(Path::to_path_buf)?
+    };
+    let dirs = nearby_dirs(&base);
+    let (dir, src) = dirs.iter().find_map(|d| {
+        std::fs::read_to_string(d.join("mapinfo.lua"))
+            .ok()
+            .map(|src| (d, src))
+    })?;
+    let rel = sanitize_rel(&mapinfo::resource_name(dir, &src, resource)?)?;
+    let ext = rel.extension()?.to_str()?.to_string();
+    [dir.join(&rel), dir.join("maps").join(&rel)]
+        .into_iter()
+        .filter(|c| {
+            std::fs::metadata(c).is_ok_and(|m| m.is_file() && m.len() <= MAP_TEXTURE_MAX_BYTES)
+        })
+        .find_map(|c| {
+            let picture = coilbox_texture::decode(&ext, &std::fs::read(c).ok()?)?;
+            coilbox_texture::encode_png(&picture).map(|png| coilbox_texture::png_data_url(&png))
+        })
+}
+
+/// `mc_read_map_texture`: one of a map's own `resources` textures, such as
+/// `detailTex`, from a map folder, decoded to a PNG `data:` URL for the 3D
+/// preview (issue #5862). Returns `{ dataUrl }`, null when the map names none
+/// or it will not read, and the caller then asks for the engine's default.
+#[tauri::command]
+async fn mc_read_map_texture(path: String, resource: String) -> CliResult {
+    let result =
+        tauri::async_runtime::spawn_blocking(move || read_map_texture(Path::new(&path), &resource))
+            .await;
+    match result {
+        Ok(url) => CliResult::ok(json!({ "dataUrl": url })),
+        Err(e) => CliResult::err(format!("map texture task failed: {e}")),
+    }
+}
+
 /// Subdirectory of the app cache dir holding source-image thumbnails: the PNG
 /// itself, and a JSON record of the source's true pixel size beside it.
 const THUMB_CACHE_SUBDIR: &str = "mapconv-thumbs";
@@ -1093,6 +1141,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_suggest_sources,
             mc_read_mapinfo,
             mc_read_skybox,
+            mc_read_map_texture,
             mc_image_info,
             mc_height_field,
             mc_smf_heights,
@@ -1123,6 +1172,48 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    /// A map folder whose mapinfo.lua is `mapinfo`, with a 2 by 2 BMP at
+    /// `maps/grain.bmp`.
+    fn map_with_grain(tag: &str, mapinfo: &str) -> PathBuf {
+        let dir = temp_dir(tag);
+        std::fs::write(dir.join("mapinfo.lua"), mapinfo).unwrap();
+        std::fs::create_dir_all(dir.join("maps")).unwrap();
+        image::RgbImage::from_pixel(2, 2, image::Rgb([100, 128, 160]))
+            .save(dir.join("maps").join("grain.bmp"))
+            .unwrap();
+        dir
+    }
+
+    #[test]
+    fn reads_the_detail_texture_a_map_names_from_under_maps() {
+        let dir = map_with_grain(
+            "detail-own",
+            r#"return { resources = { detailTex = "grain.bmp" } }"#,
+        );
+        let url = read_map_texture(&dir, "detailTex").expect("the map's own grain");
+        assert!(url.starts_with("data:image/png;base64,"));
+        // A file inside the folder finds the same one.
+        assert_eq!(
+            read_map_texture(&dir.join("mapinfo.lua"), "detailTex").as_deref(),
+            Some(url.as_str())
+        );
+    }
+
+    #[test]
+    fn a_map_that_names_no_detail_texture_has_none_of_its_own() {
+        let dir = map_with_grain("detail-none", "return { resources = {} }");
+        assert_eq!(read_map_texture(&dir, "detailTex"), None);
+    }
+
+    #[test]
+    fn a_named_detail_texture_that_is_not_there_reads_as_none() {
+        let dir = map_with_grain(
+            "detail-missing",
+            r#"return { resources = { detailTex = "other.bmp" } }"#,
+        );
+        assert_eq!(read_map_texture(&dir, "detailTex"), None);
     }
 
     /// A 4 by 2 square map with a 2 by 1 metal map, as a compiled `.smf`.

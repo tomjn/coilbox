@@ -7,6 +7,7 @@ permissions = [
   "allow-mc-suggest-sources",
   "allow-mc-read-mapinfo",
   "allow-mc-read-skybox",
+  "allow-mc-read-map-texture",
   "allow-mc-image-info",
   "allow-mc-height-field",
   "allow-mc-smf-heights",

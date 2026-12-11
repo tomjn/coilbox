@@ -1245,7 +1245,7 @@ fn write_header_negative(dir: &Path, checksum: &str) {
 
 /// A skybox DDS cube map is read up to this size (a 1024² DXT5 cube map with
 /// mips is ~8 MiB; leave generous headroom for uncompressed or larger faces).
-const SKYBOX_CAP: usize = 32 * 1024 * 1024;
+pub(crate) const SKYBOX_CAP: usize = 32 * 1024 * 1024;
 
 /// Read a map's `atmosphere.skyBox` DDS cube map and return its raw bytes as a
 /// `data:` URL (the frontend's `DDSLoader` parses it). Mounts the map's archives

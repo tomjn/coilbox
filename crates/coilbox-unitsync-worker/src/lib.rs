@@ -64,6 +64,7 @@ pub enum Mode {
     MapMeta(MapMetaArgs),
     MapInfo(MapInfoArgs),
     MapSkybox(MapSkyboxArgs),
+    MapTexture(MapTextureArgs),
     MapCatalog(MapCatalogArgs),
     UploadFacts(UploadFactsArgs),
     MapMinimaps(MapMinimapsArgs),
@@ -112,6 +113,7 @@ impl Mode {
             Mode::MapMeta(args) => args.to_args(),
             Mode::MapInfo(args) => args.to_args(),
             Mode::MapSkybox(args) => args.to_args(),
+            Mode::MapTexture(args) => args.to_args(),
             Mode::MapCatalog(args) => args.to_args(),
             Mode::UploadFacts(args) => args.to_args(),
             Mode::MapMinimaps(args) => args.to_args(),
@@ -868,6 +870,52 @@ impl MapSkyboxArgs {
             return Err("--map-skybox needs --map <name>".into());
         };
         Ok(MapSkyboxArgs { map, cache_dir })
+    }
+}
+
+/// `--map-texture`: one of a map's `resources` textures as a PNG, found the
+/// way the engine finds it (issue #5862). `resource` is the key, such as
+/// `detailTex`. Without a map it reads the engine's default for that key,
+/// which is how a map being built outside the library gets the base
+/// content's detail texture.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MapTextureArgs {
+    pub map: Option<String>,
+    pub resource: String,
+}
+
+impl MapTextureArgs {
+    /// Build the flags for `--map-texture` mode.
+    pub fn to_args(&self) -> Vec<String> {
+        let mut args = vec![
+            "--map-texture".to_string(),
+            "--resource".to_string(),
+            self.resource.clone(),
+        ];
+        if let Some(map) = &self.map {
+            args.push("--map".to_string());
+            args.push(map.clone());
+        }
+        args
+    }
+
+    /// Recover a `--map-texture` invocation from a worker argv, skipping
+    /// unrelated flags as the other modes do. `--resource` is required.
+    pub fn from_args(args: &[String]) -> Result<Self, String> {
+        let mut map = None;
+        let mut resource = None;
+        let mut it = args.iter();
+        while let Some(a) = it.next() {
+            match a.as_str() {
+                "--map" => map = it.next().cloned(),
+                "--resource" => resource = it.next().cloned(),
+                _ => {}
+            }
+        }
+        let Some(resource) = resource.filter(|r| !r.is_empty()) else {
+            return Err("--map-texture needs --resource <key>".into());
+        };
+        Ok(MapTextureArgs { map, resource })
     }
 }
 
@@ -2765,6 +2813,24 @@ mod tests {
         a.remove(at + 1);
         a.remove(at);
         assert!(MapSkyboxArgs::from_args(&a).is_err());
+    }
+
+    #[test]
+    fn map_texture_round_trips_with_and_without_a_map() {
+        for map in [Some("Map v1".to_string()), None] {
+            let original = MapTextureArgs {
+                map,
+                resource: "detailTex".into(),
+            };
+            let recovered = MapTextureArgs::from_args(&original.to_args()).expect("valid argv");
+            assert_eq!(recovered, original);
+        }
+    }
+
+    #[test]
+    fn map_texture_without_a_resource_is_refused() {
+        let a = vec!["--map-texture".to_string(), "--map".into(), "Map v1".into()];
+        assert!(MapTextureArgs::from_args(&a).is_err());
     }
 
     fn map_catalog_walk_args() -> MapCatalogArgs {

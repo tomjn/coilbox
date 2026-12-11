@@ -34,6 +34,7 @@ permissions = [
   "allow-unitsync-map-minimaps",
   "allow-unitsync-map-info",
   "allow-unitsync-map-skybox",
+  "allow-unitsync-map-texture",
   "allow-unitsync-skirmish-ais",
   "allow-unitsync-engine-config",
   "allow-unitsync-engine-config-set",

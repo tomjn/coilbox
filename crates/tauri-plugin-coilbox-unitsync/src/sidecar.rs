@@ -880,6 +880,26 @@ pub fn build_map_skybox_args(
     args
 }
 
+/// Build args for map-texture mode: one of a map's `resources` textures, or
+/// the engine's default for it when `map_name` is `None`. The mode's fields
+/// live once in `coilbox_unitsync_worker::MapTextureArgs`.
+pub fn build_map_texture_args(
+    lib: &str,
+    datadir: &str,
+    map_name: Option<&str>,
+    resource: &str,
+) -> Vec<String> {
+    let mut args = build_args(lib, datadir);
+    args.extend(
+        coilbox_unitsync_worker::Mode::MapTexture(coilbox_unitsync_worker::MapTextureArgs {
+            map: map_name.map(String::from),
+            resource: resource.into(),
+        })
+        .to_args(),
+    );
+    args
+}
+
 /// Build args for skirmish-AI mode: scan args plus the `--skirmish-ais` flag and,
 /// when a game is given, `--game <archive>` so its Lua AIs are enumerated too.
 ///
@@ -1336,6 +1356,25 @@ mod tests {
                 cache_dir: Some("/cache/info".into()),
             }
         );
+    }
+
+    /// What `build_map_texture_args` writes, the worker's own `from_args`
+    /// reads back whole.
+    #[test]
+    fn build_map_texture_args_round_trips_through_the_worker_s_own_parser() {
+        use coilbox_unitsync_worker::MapTextureArgs;
+
+        for map in [Some("Map v1"), None] {
+            let a = build_map_texture_args("/eng/libunitsync.so", "/data", map, "detailTex");
+            assert!(a.contains(&"--lib".to_string()) && a.contains(&"--datadir".to_string()));
+            assert_eq!(
+                MapTextureArgs::from_args(&a).expect("valid argv"),
+                MapTextureArgs {
+                    map: map.map(String::from),
+                    resource: "detailTex".into(),
+                }
+            );
+        }
     }
 
     #[test]

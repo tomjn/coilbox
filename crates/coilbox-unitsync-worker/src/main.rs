@@ -51,6 +51,7 @@ mod mapcatalog;
 mod mapfeatures;
 mod mapfile;
 mod mapmeta;
+mod maptexture;
 mod metalfield;
 mod metalmap;
 mod metalspots;
@@ -167,6 +168,10 @@ struct Args {
     /// once in `coilbox_unitsync_worker::MapSkyboxArgs`, shared with the
     /// sidecar plugin that builds this flag's argv (issue #2448).
     map_skybox: Option<Mode>,
+    /// `--map-texture`: one of a map's `resources` textures as a PNG, or the
+    /// engine's default for it. Its fields live in
+    /// `coilbox_unitsync_worker::MapTextureArgs`, shared with the sidecar.
+    map_texture: Option<Mode>,
     /// `--config`: read the curated set of engine settings. Carries no
     /// fields of its own, so `Some` is always `Mode::Config`, shared with the
     /// sidecar plugin only in that the flag itself now comes from
@@ -918,6 +923,19 @@ fn dispatch(args: &Args) -> i32 {
         );
     }
 
+    // Map texture: one of a map's `resources` textures, decoded to a PNG.
+    if let Some(Mode::MapTexture(mode)) = &args.map_texture {
+        return run_mode(
+            || maptexture::map_texture(&args.lib, mode.map.as_deref(), &mode.resource),
+            print_ok,
+            || {
+                maptexture::emit_map_texture_error(
+                    "worker panicked while reading a map texture".into(),
+                )
+            },
+        );
+    }
+
     // Heightmap: render one map's height infomap to a grayscale PNG data URL.
     if let Some(Mode::Heightmap(mode)) = &args.heightmap {
         let cache_dir = mode.cache_dir.as_deref().map(Path::new);
@@ -1157,6 +1175,8 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
     // for its own use: `Mode::MapSkybox`'s `from_args` below re-scans `raw`
     // for it (issue #2448).
     let mut map_skybox_flag = false;
+    // `--map-texture`'s fields are read by `MapTextureArgs::from_args` below.
+    let mut map_texture_flag = false;
     // `--config` has no fields of its own beyond the flag, so there is no
     // local to collect: the match arm below sets this straight to `true`.
     let mut config_flag = false;
@@ -1292,6 +1312,11 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             "--map-info" => map_info_flag = true,
             "--map-meta" => map_meta_flag = true,
             "--map-skybox" => map_skybox_flag = true,
+            "--map-texture" => map_texture_flag = true,
+            // Consumed by `Mode::MapTexture`'s `from_args` below.
+            "--resource" => {
+                it.next();
+            }
             // Consumed by `Mode::Metalmap`'s `from_args` below, not stored
             // here.
             "--max-side" => {
@@ -1489,6 +1514,13 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
         map_skybox: if map_skybox_flag {
             Some(Mode::MapSkybox(
                 coilbox_unitsync_worker::MapSkyboxArgs::from_args(raw)?,
+            ))
+        } else {
+            None
+        },
+        map_texture: if map_texture_flag {
+            Some(Mode::MapTexture(
+                coilbox_unitsync_worker::MapTextureArgs::from_args(raw)?,
             ))
         } else {
             None
@@ -2603,6 +2635,7 @@ mod tests {
             map_info: None,
             map_meta: None,
             map_skybox: None,
+            map_texture: None,
             config: None,
             config_set: None,
             skirmish_ais: None,

@@ -410,6 +410,22 @@ pub struct MapSkyboxOutput {
     pub errors: Vec<String>,
 }
 
+/// Output of the lazy `--map-texture` mode: one of a map's `resources`
+/// textures, decoded and re-encoded as a PNG `data:` URL the webview can draw
+/// whatever format the map shipped it in.
+#[derive(Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct MapTextureOutput {
+    /// The PNG, when a file was found and decoded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data_url: Option<String>,
+    /// The VFS path the picture was read from, such as `maps/detail.bmp` or
+    /// the engine's own `bitmaps/detailtex2.bmp`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    pub errors: Vec<String>,
+}
+
 /// One game's resolved header art in the batch `game-headers` output. `data_url`
 /// is absent when the game has no usable loadpicture/folder art.
 #[derive(Serialize)]
