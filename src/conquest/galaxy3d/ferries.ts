@@ -18,8 +18,8 @@ export const FERRY_MIN_SEA = 2 * CITY_RADIUS;
 
 /** How far out along the route a pier's direction is read, in world units. */
 const FACING_REACH = 0.5;
-/** How far a pier reaches out from its landing, in world units. */
-export const PIER_REACH = 1.25;
+/** The shortest and longest a pier reaches out from its apron, in world units. */
+export const PIER_REACH: [number, number] = [1.0, 1.6];
 /**
  * The apron on the shore behind a pier: how far back onto the land it runs
  * and how wide it is, in world units. About a town block.
@@ -38,6 +38,10 @@ export interface FerryPier {
   facing: number;
   /** The landing point the crossing's track ends at, in world x and z. */
   landing: [number, number];
+  /** How far its pier reaches out, within {@link PIER_REACH}. */
+  reach: number;
+  /** 0 to 1, different for every terminal, so no two are built alike. */
+  seed: number;
   /** The crossing it serves, as `PlannedCrossing` names its ends. */
   a: string;
   b: string;
@@ -83,17 +87,26 @@ export function ferryPiers(
         const gz = height(x, z + SLOPE_REACH) - height(x, z - SLOPE_REACH);
         if (Math.hypot(gx, gz) > 0) facing = Math.atan2(-gz, -gx);
       }
+      const seed = unit(x, z);
       out.push({
         x: x + Math.cos(facing) * OUT,
         z: z + Math.sin(facing) * OUT,
         facing,
         landing: [x, z],
+        reach: PIER_REACH[0] + (PIER_REACH[1] - PIER_REACH[0]) * unit(z, x),
+        seed,
         a,
         b,
       });
     }
   }
   return out;
+}
+
+/** A 0 to 1 value from a world point, the same every time for the same point. */
+function unit(a: number, b: number): number {
+  const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return h - Math.floor(h);
 }
 
 /** The length of a line of world x and z points. */
@@ -110,16 +123,22 @@ function worldLength(line: [number, number][]): number {
 /** Where the pier at `pier` ends, out over the water, in world x and z. */
 export function pierEnd(pier: FerryPier): [number, number] {
   return [
-    pier.x + Math.cos(pier.facing) * PIER_REACH,
-    pier.z + Math.sin(pier.facing) * PIER_REACH,
+    pier.x + Math.cos(pier.facing) * pier.reach,
+    pier.z + Math.sin(pier.facing) * pier.reach,
   ];
 }
 
+/** How far from a pier's end the route bends back onto its curve, in world units. */
+const BLEND = 1.5;
+/** Points on the bend from a pier's end back onto the route. */
+const BLEND_POINTS = 12;
+
 /**
  * A crossing's curve over the water, in map units, starting at the end of
- * `first`'s pier and ending at the end of `last`'s, where each has one. The
- * points of the curve nearer its end than the pier's end reaches are left
- * out. `toWorld` and `toMap` turn map points into world x and z and back.
+ * `first`'s pier and ending at the end of `last`'s, where each has one. From
+ * a pier's end it leaves along the pier's line and bends smoothly back onto
+ * the curve {@link BLEND} on. `toWorld` and `toMap` turn map points into
+ * world x and z and back.
  */
 export function seaFromPiers(
   sea: MapPoint[],
@@ -133,11 +152,34 @@ export function seaFromPiers(
     const end = pierEnd(pier);
     const [sx, sz] = toWorld(...line[0]);
     const reach = Math.hypot(end[0] - sx, end[1] - sz);
+    // The curve past the pier's end, and past the bend back onto it.
     const rest = line.filter((p) => {
       const [x, z] = toWorld(...p);
-      return Math.hypot(x - sx, z - sz) > reach;
+      return (
+        Math.hypot(x - sx, z - sz) > reach &&
+        Math.hypot(x - end[0], z - end[1]) > BLEND
+      );
     });
-    return [toMap(...end), ...rest];
+    if (rest.length === 0) return [toMap(...end)];
+    // A quadratic bend, leaving the pier's end along the pier.
+    const join = toWorld(...rest[0]);
+    const pull = Math.hypot(join[0] - end[0], join[1] - end[1]) / 2;
+    const control = [
+      end[0] + Math.cos(pier.facing) * pull,
+      end[1] + Math.sin(pier.facing) * pull,
+    ];
+    const bend: MapPoint[] = [];
+    for (let k = 0; k < BLEND_POINTS; k++) {
+      const t = k / BLEND_POINTS;
+      const u = 1 - t;
+      bend.push(
+        toMap(
+          u * u * end[0] + 2 * u * t * control[0] + t * t * join[0],
+          u * u * end[1] + 2 * u * t * control[1] + t * t * join[1],
+        ),
+      );
+    }
+    return [...bend, ...rest];
   };
   let out = sea;
   if (first && out.length > 0) out = from(out, first);

@@ -133,12 +133,37 @@ describe("seaFromPiers", () => {
     const sea = seaFromPiers(route.sea, a, b, same, same);
     expect(sea[0]).toEqual(pierEnd(a));
     expect(sea[sea.length - 1]).toEqual(pierEnd(b));
-    expect(pierEnd(a)[0]).toBeCloseTo(2 + OUT + PIER_REACH, 9);
+    expect(pierEnd(a)[0]).toBeCloseTo(2 + OUT + a.reach, 9);
+    expect(a.reach).toBeGreaterThanOrEqual(PIER_REACH[0]);
+    expect(a.reach).toBeLessThanOrEqual(PIER_REACH[1]);
     // Nothing of the curve is left under either pier.
     for (const [x] of sea.slice(1, -1)) {
       expect(x).toBeGreaterThan(pierEnd(a)[0]);
       expect(x).toBeLessThan(pierEnd(b)[0]);
     }
+  });
+
+  it("leaves a pier's end along the pier, then bends onto the route", () => {
+    const { route } = crossing(FERRY_MIN_SEA + 1);
+    if (!route) throw new Error("no route");
+    // Piers facing +z, across a route that runs along +x.
+    const [a, b] = ferryPiers(
+      [crossing(FERRY_MIN_SEA + 1)],
+      same,
+      (_x, z) => -z,
+    );
+    const sea = seaFromPiers(route.sea, a, b, same, same);
+    const [x0, z0] = sea[0];
+    const [x1, z1] = sea[1];
+    // Its first step is already turning a little towards the route.
+    expect(Math.abs(Math.atan2(z1 - z0, x1 - x0) - a.facing)).toBeLessThan(
+      0.15,
+    );
+    // No step anywhere along it longer than the curve's own.
+    for (let k = 1; k < sea.length; k++)
+      expect(
+        Math.hypot(sea[k][0] - sea[k - 1][0], sea[k][1] - sea[k - 1][1]),
+      ).toBeLessThan(1);
   });
 
   it("leaves an end with no pier as it was", () => {

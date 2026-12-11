@@ -11,7 +11,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { PlanetId } from "../planets";
-import { APRON, type FerryPier, PIER_REACH } from "./ferries";
+import { APRON, type FerryPier } from "./ferries";
 import {
   at,
   Builder,
@@ -31,8 +31,8 @@ import { dress, liveryFor } from "./towns3d/liveries";
 /** The name of the terminals' mesh, so a probe can find it. */
 export const FERRY_NAME = "ferry-piers";
 
-/** The town model the terminal hall is. */
-const HALL_MODEL = "low-slab";
+/** The town models a terminal's hall may be: low ones, of one lot or two. */
+const HALL_MODELS = ["low-slab", "hall", "terraces", "low", "mid"];
 /** Where the hall's middle stands on the apron, in the terminal's frame. */
 const HALL_AT: [number, number] = [-0.47, 0.22];
 /** How far the paving stands above the highest ground under it, as a town's lot slabs do. */
@@ -82,7 +82,9 @@ const POST_UP = 0.02;
 const MAST = 0.12;
 const LAMP = 0.014;
 /** The lanes marked on the apron: how many, their length, the first one's place across and the gap. */
-const LANES = 5;
+const LANES: [number, number] = [3, 6];
+/** The share of terminals whose lanes have a canopy over them. */
+const CANOPIED = 0.7;
 const LANE_LENGTH = 0.36;
 const LANE_FROM = -0.44;
 const LANE_GAP = 0.08;
@@ -114,14 +116,26 @@ export function buildFerryLayer(
   const cast: Paint = { kind: 8, clean: true };
   // A heightmap pixel of 1 in 255 is the lowest land, so half that is sea.
   const seaLevel = (0.5 / 255) * surface.heightScale * surface.scale;
-  const hallModel = BUILDINGS.find((m) => m.id === HALL_MODEL);
-  if (!hallModel) throw new Error(`No town model called ${HALL_MODEL}.`);
-  const [hallW, hallD] = footprint(hallModel, OPEN_GRID);
-  const hall = buildModel(hallModel, hallW, hallD, palette);
+  // Each hall model built once for the map, as a town's are.
+  const hallKinds = HALL_MODELS.map((id) => {
+    const model = BUILDINGS.find((m) => m.id === id);
+    if (!model) throw new Error(`No town model called ${id}.`);
+    const [w, d] = footprint(model, OPEN_GRID);
+    return { model, w, d, geometry: buildModel(model, w, d, palette) };
+  });
   const parts = new Builder();
   const halls: THREE.BufferGeometry[] = [];
   for (const pier of piers) {
-    const rand = seeded(Math.floor((pier.x * 7919 + pier.z * 104729) * 1e3));
+    const rand = seeded(Math.floor(pier.seed * 1e9));
+    const { reach } = pier;
+    // Which way round it is built, and what it has.
+    const hallSide = rand() < 0.5 ? 1 : -1;
+    const hallKind = hallKinds[Math.floor(rand() * hallKinds.length)];
+    const lanes = LANES[0] + Math.floor(rand() * (LANES[1] - LANES[0] + 1));
+    const canopied = rand() < CANOPIED;
+    // A berth square across the pier's end, or reaching to one side of it.
+    const berthShift =
+      Math.floor(rand() * 3 - 1) * (BERTH[1] / 2 - PIER_WIDTH / 2);
     const cos = Math.cos(pier.facing);
     const sin = Math.sin(pier.facing);
     /** World x and z of a point in the terminal's frame, +x out to sea. */
@@ -230,8 +244,8 @@ export function buildFerryLayer(
     // The lanes the vehicles wait in, marked in dashes, under a canopy on
     // posts, and a booth where they come in.
     const laneEnd = -0.06;
-    for (let k = 0; k < LANES; k++) {
-      const z = LANE_FROM + k * LANE_GAP;
+    for (let k = 0; k < lanes; k++) {
+      const z = -hallSide * (LANE_FROM + k * LANE_GAP);
       for (let x = laneEnd - LANE_LENGTH + DASH / 2; x < laneEnd; x += 2 * DASH)
         add(
           box(DASH, 0.002, 0.008),
@@ -240,47 +254,52 @@ export function buildFerryLayer(
           curved,
         );
     }
-    const canopyWidth = (LANES - 1) * LANE_GAP;
-    const canopyMiddle = LANE_FROM + canopyWidth / 2;
+    const canopyWidth = (lanes - 1) * LANE_GAP;
+    const canopyMiddle = -hallSide * (LANE_FROM + canopyWidth / 2);
+    const rows = [LANE_FROM, LANE_FROM + canopyWidth].map((z) => -hallSide * z);
     const canopyX = laneEnd - LANE_LENGTH / 2;
     const canopyTop =
       highest(canopyX, canopyMiddle, LANE_LENGTH, canopyWidth) + CANOPY_HEIGHT;
-    for (
-      let x = laneEnd - LANE_LENGTH + 0.03;
-      x <= laneEnd - 0.03;
-      x += CANOPY_POST_GAP
-    )
-      for (const z of [LANE_FROM, LANE_FROM + canopyWidth]) {
-        const foot = groundAt(x, z);
+    if (canopied) {
+      for (
+        let x = laneEnd - LANE_LENGTH + 0.03;
+        x <= laneEnd - 0.03;
+        x += CANOPY_POST_GAP
+      )
+        for (const z of rows) {
+          const foot = groundAt(x, z);
+          add(
+            shaft(0.005, 0.005, canopyTop - foot, 6),
+            lp.metal,
+            local(x, foot, z),
+            bare,
+          );
+        }
+      // A beam down each row of posts, and slats across them.
+      for (const z of rows)
         add(
-          shaft(0.005, 0.005, canopyTop - foot, 6),
+          box(LANE_LENGTH, 0.008, 0.01),
           lp.metal,
-          local(x, foot, z),
+          local(canopyX, canopyTop - 0.008, z),
           bare,
         );
-      }
-    // A beam down each row of posts, and slats across them.
-    for (const z of [LANE_FROM, LANE_FROM + canopyWidth])
-      add(
-        box(LANE_LENGTH, 0.008, 0.01),
-        lp.metal,
-        local(canopyX, canopyTop - 0.008, z),
-        bare,
-      );
-    for (let k = 0; k < CANOPY_SLATS; k++)
-      add(
-        box(LANE_LENGTH / CANOPY_SLATS - 0.008, 0.005, canopyWidth + 0.04),
-        lp.shell,
-        local(
-          canopyX - LANE_LENGTH / 2 + ((k + 0.5) * LANE_LENGTH) / CANOPY_SLATS,
-          canopyTop,
-          canopyMiddle,
-        ),
-        curved,
-      );
+      for (let k = 0; k < CANOPY_SLATS; k++)
+        add(
+          box(LANE_LENGTH / CANOPY_SLATS - 0.008, 0.005, canopyWidth + 0.04),
+          lp.shell,
+          local(
+            canopyX -
+              LANE_LENGTH / 2 +
+              ((k + 0.5) * LANE_LENGTH) / CANOPY_SLATS,
+            canopyTop,
+            canopyMiddle,
+          ),
+          curved,
+        );
+    }
     const booth: [number, number] = [
       laneEnd - LANE_LENGTH - 0.06,
-      LANE_FROM - 0.02,
+      -hallSide * (LANE_FROM - 0.02),
     ];
     const boothFoot = highest(booth[0], booth[1], 0.05, 0.04);
     post(
@@ -300,10 +319,7 @@ export function buildFerryLayer(
     const top = Math.max(groundAt(0, 0), deck);
     const drop = top - deck;
     // Long enough to keep to its gradient, up to half the pier.
-    const ramp = Math.min(
-      PIER_REACH / 2,
-      Math.max(RAMP_MIN, drop / RAMP_GRADIENT),
-    );
+    const ramp = Math.min(reach / 2, Math.max(RAMP_MIN, drop / RAMP_GRADIENT));
     const tilt = Math.atan2(drop, ramp);
     add(
       box(Math.hypot(ramp, drop), DECK, PIER_WIDTH, 0, 0.4),
@@ -313,18 +329,18 @@ export function buildFerryLayer(
       ),
       plate,
     );
-    const span = PIER_REACH - ramp;
+    const span = reach - ramp;
     add(
       box(span, DECK, PIER_WIDTH, 0, 0.4),
       lp.deck,
-      local((PIER_REACH + ramp) / 2, deck - DECK, 0),
+      local((reach + ramp) / 2, deck - DECK, 0),
       plate,
     );
-    const berth = PIER_REACH - BERTH[0] / 2;
+    const berth = reach - BERTH[0] / 2;
     add(
       box(BERTH[0], DECK, BERTH[1], 0, 0.4),
       lp.deck,
-      local(berth, deck - DECK, 0),
+      local(berth, deck - DECK, berthShift),
       plate,
     );
     // A dark frame under the deck's edges, a dashed line down its middle,
@@ -334,15 +350,15 @@ export function buildFerryLayer(
         box(span, FRAME, FRAME),
         lp.metal,
         local(
-          (PIER_REACH + ramp) / 2,
+          (reach + ramp) / 2,
           deck - DECK - FRAME,
           side * (PIER_WIDTH / 2 - FRAME / 2),
         ),
         bare,
       );
-    for (let x = ramp + DASH; x < PIER_REACH - BERTH[0]; x += DASH * 2)
+    for (let x = ramp + DASH; x < reach - BERTH[0]; x += DASH * 2)
       add(box(DASH, 0.002, 0.008), lp.mark, local(x, deck, 0), curved);
-    for (let x = ramp + PILE_GAP / 2; x < PIER_REACH; x += PILE_GAP)
+    for (let x = ramp + PILE_GAP / 2; x < reach; x += PILE_GAP)
       for (const side of [-1, 1]) {
         const z = (side * PIER_WIDTH) / 2;
         add(
@@ -367,19 +383,15 @@ export function buildFerryLayer(
     // A rail down each side and a lamp every few piles.
     for (const side of [-1, 1]) {
       post(
-        box(PIER_REACH - ramp - BERTH[0], RAIL, 0.004),
+        box(reach - ramp - BERTH[0], RAIL, 0.004),
         palette.dark,
         local(
-          (PIER_REACH - BERTH[0] + ramp) / 2,
+          (reach - BERTH[0] + ramp) / 2,
           deck,
           side * (PIER_WIDTH / 2 - 0.004),
         ),
       );
-      for (
-        let x = ramp + LAMP_GAP / 2;
-        x < PIER_REACH - BERTH[0];
-        x += LAMP_GAP
-      ) {
+      for (let x = ramp + LAMP_GAP / 2; x < reach - BERTH[0]; x += LAMP_GAP) {
         const z = side * (PIER_WIDTH / 2 - 0.01);
         post(
           shaft(0.003, 0.003, PIER_LAMP, 5),
@@ -399,21 +411,22 @@ export function buildFerryLayer(
       post(
         shaft(POST_R, POST_R, deck + POST_UP, 10),
         palette.dark,
-        local(berth, 0, (side * BERTH[1]) / 2),
+        local(berth, 0, berthShift + (side * BERTH[1]) / 2),
       );
       post(
         box(0.03, GANTRY, 0.03),
         palette.dark,
-        local(PIER_REACH - 0.02, deck, side * (PIER_WIDTH / 2 + 0.02)),
+        local(reach - 0.02, deck, side * (PIER_WIDTH / 2 + 0.02)),
       );
     }
     post(
       box(0.03, 0.02, PIER_WIDTH + 0.07),
       palette.accent,
-      local(PIER_REACH - 0.02, deck + GANTRY, 0),
+      local(reach - 0.02, deck + GANTRY, 0),
     );
     // A beacon at the berth's corner.
-    const beacon = (BERTH[1] / 2) * 0.8;
+    const beacon =
+      berthShift + (berthShift < 0 ? -1 : 1) * (BERTH[1] / 2) * 0.8;
     post(
       shaft(0.006, 0.005, MAST, 6),
       palette.dark,
@@ -425,20 +438,28 @@ export function buildFerryLayer(
       local(berth, deck + MAST, beacon),
     );
     // The hall, its long side across the apron, dressed as a town's is.
-    const copy = hall.clone();
+    const copy = hallKind.geometry.clone();
     // Turned, its length runs across the apron.
-    const hallTop = highest(HALL_AT[0], HALL_AT[1], hallD, hallW);
-    copy.applyMatrix4(local(HALL_AT[0], hallTop, HALL_AT[1], Math.PI / 2));
+    const hallZ = hallSide * HALL_AT[1];
+    const hallTop = highest(HALL_AT[0], hallZ, hallKind.d, hallKind.w);
+    copy.applyMatrix4(
+      local(
+        HALL_AT[0],
+        hallTop,
+        hallZ,
+        Math.PI / 2 + (hallSide < 0 ? Math.PI : 0),
+      ),
+    );
     dress(
       copy,
       1 + (rand() - 0.5) * SHADE_DRIFT,
-      liveryFor(rand(), hallModel.liveryHeight ?? hallModel.height),
+      liveryFor(rand(), hallKind.model.liveryHeight ?? hallKind.model.height),
     );
     halls.push(copy);
   }
   const paving = parts.build().solid;
   const merged = mergeGeometries([paving, ...halls]);
-  hall.dispose();
+  for (const kind of hallKinds) kind.geometry.dispose();
   for (const g of [paving, ...halls]) g.dispose();
   if (!merged)
     throw new Error(
