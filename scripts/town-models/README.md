@@ -22,9 +22,11 @@ The bake runs in `crates/coilbox-town-bake`, a command-line tool the bake builds
 
 A model's cache key hashes the tool's source, except `window.rs`, which only the models with windows hash.
 
-`bake-package.sh` bakes in 4 shards side by side, then a last run that writes the package. Baked models are kept in `docs/reports/town-models/package-bake-cache/` and hard-linked into the package, so a model is baked again only when its geometry, the bake code or a bake setting changes, and a run that stops part way carries on where it left off. Each run writes the seconds each model took, by phase, to `out/timing.txt`, or `out/timing-<shard>.txt` for a shard.
+`bake-package.sh` bakes in 2 shards side by side, then a last run that writes the package. `SHARDS=1` bakes in the one run that writes the package. Baked models are kept in `docs/reports/town-models/package-bake-cache/` and hard-linked into the package, so a model is baked again only when its geometry, the bake code or a bake setting changes, and a run that stops part way carries on where it left off. Each run writes the seconds each model took, by phase, to `out/timing.txt`, or `out/timing-<shard>.txt` for a shard.
 
-Shards share the GPU. Under that load the GPU once returned parts of 22 models' passes unwritten without an error, which baked black AO and half-drawn previews. The bake tool now fails a model when that happens. A run that fails this way keeps every model it finished, so run it again with `SHARDS=2` or `SHARDS=1`.
+On a full bake of every model on the 8 core M1 Pro, 2 shards took 803 s (746 and 768 s for the shards, then 35 s to write the package) and one process took 1067 s with one model already cached. That model took 30 s alone, so 1097 s for all of them. Each tool runs slower beside the other, but the two together finish sooner.
+
+Shards share the GPU. With 4 of them the GPU once returned parts of 22 models' passes unwritten without an error, which baked black AO and half-drawn previews. The bake tool now fails a model when that happens. A run that fails this way keeps every model it finished, so run it again with fewer shards.
 
 `BAKE=1 bunx vitest run bake.test.ts --testTimeout=0` is the same bake in one process. Without `BAKE=1` it writes the geometry and the plan but no textures or previews. `ONLY=tower` bakes one model and keeps the rest of the package.
 
