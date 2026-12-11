@@ -316,6 +316,15 @@ pub fn eval_appearance(root: &Path, src: &str) -> Option<MapAppearance> {
 /// nothing for `key`.
 pub fn resource_name(root: &Path, src: &str, key: &str) -> Option<String> {
     let key = key.to_lowercase();
+    if let Some(slot) = detail_normal_slot(&key) {
+        if let Some(listed) = listed_detail_normals(root, src) {
+            return listed
+                .names
+                .get(slot)
+                .map(|n| n.trim().to_string())
+                .filter(|n| !n.is_empty());
+        }
+    }
     let named = match SpringLua::new(root).and_then(|lua| lua.eval_value(src, "mapinfo.lua")) {
         Ok(value) => value
             .get("resources")?
@@ -330,6 +339,121 @@ pub fn resource_name(root: &Path, src: &str, key: &str) -> Option<String> {
     named
         .map(|n| n.trim().to_string())
         .filter(|n| !n.is_empty())
+}
+
+/// The most detail normal splat textures the engine loads
+/// (`CSMFReadMap::NUM_SPLAT_DETAIL_NORMALS`).
+pub const DETAIL_NORMAL_SLOTS: usize = 4;
+
+/// A map's detail normal splats, the textures `splatDetailNormalTex1` to `4`
+/// that the engine blends into the ground's normal with the splat
+/// distribution. The same shape the unitsync worker reads for an installed map.
+#[derive(Serialize, Debug, Clone, Copy, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct DetailNormals {
+    /// How many textures the engine gives the shader, numbered from 1. A slot
+    /// whose file will not load still counts: the engine draws a flat one.
+    pub count: u8,
+    /// Whether each texture's alpha is also a grey detail colour
+    /// (`splatDetailNormalDiffuseAlpha`, or `alpha` in the table form).
+    pub alpha: bool,
+}
+
+/// The names a map lists for its detail normal splats, in order, and its
+/// alpha flag, as `CMapInfo::ReadSMF` reads them.
+#[derive(Debug, PartialEq)]
+struct ListedDetailNormals {
+    names: Vec<String>,
+    alpha: bool,
+}
+
+/// The slot, from 0, that a `splatDetailNormalTex<N>` key names, for N from 1
+/// to 4. `key` is lowercase.
+fn detail_normal_slot(key: &str) -> Option<usize> {
+    let n: usize = key.strip_prefix("splatdetailnormaltex")?.parse().ok()?;
+    (1..=DETAIL_NORMAL_SLOTS).contains(&n).then(|| n - 1)
+}
+
+/// A Lua value as `LuaTable::GetString` reads it: a string, or a number as
+/// text, and empty for anything else.
+fn lua_string(value: &serde_json::Value) -> String {
+    match value {
+        serde_json::Value::String(s) => s.clone(),
+        serde_json::Value::Number(n) => n.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// A Lua value as `LuaTable::GetBool` reads it (`ParseBoolean`), or `def`.
+fn lua_bool(value: Option<&serde_json::Value>, def: bool) -> bool {
+    match value {
+        Some(serde_json::Value::Bool(b)) => *b,
+        Some(serde_json::Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0),
+        Some(serde_json::Value::String(s)) => match s.to_lowercase().as_str() {
+            "1" | "true" => true,
+            "0" | "false" => false,
+            _ => def,
+        },
+        _ => def,
+    }
+}
+
+/// The detail normal names in a lowercased `resources` table. The engine
+/// takes the table form `splatDetailNormalTex = { "a.dds", alpha = true }`
+/// when there is one, else the numbered keys, and in both reads from 1 up to
+/// the first number that is missing.
+fn detail_normal_names(resources: &serde_json::Value) -> ListedDetailNormals {
+    let consecutive = |get: &dyn Fn(usize) -> Option<serde_json::Value>| {
+        (1..)
+            .map_while(|n| get(n).map(|v| lua_string(&v)))
+            .collect()
+    };
+    match resources.get("splatdetailnormaltex") {
+        Some(serde_json::Value::Array(list)) => ListedDetailNormals {
+            names: consecutive(&|n| list.get(n - 1).cloned()),
+            alpha: false,
+        },
+        Some(table @ serde_json::Value::Object(map)) => ListedDetailNormals {
+            names: consecutive(&|n| map.get(&n.to_string()).cloned()),
+            alpha: lua_bool(table.get("alpha"), false),
+        },
+        _ => ListedDetailNormals {
+            names: consecutive(&|n| resources.get(format!("splatdetailnormaltex{n}")).cloned()),
+            alpha: lua_bool(resources.get("splatdetailnormaldiffusealpha"), false),
+        },
+    }
+}
+
+/// [`detail_normal_names`] for `mapinfo.lua` (`src`), or `None` when it will
+/// not evaluate. Read as an expression so a table mixing a list with `alpha`
+/// keeps both.
+fn listed_detail_normals(root: &Path, src: &str) -> Option<ListedDetailNormals> {
+    let value = SpringLua::new(root)
+        .and_then(|lua| {
+            lua.eval_expr_value(
+                &format!("__lowerkeys((function()\n{src}\nend)())"),
+                "mapinfo.lua",
+            )
+        })
+        .ok()?;
+    let none = serde_json::Value::Null;
+    Some(detail_normal_names(value.get("resources").unwrap_or(&none)))
+}
+
+/// The map's detail normal splats, or `None` when the engine draws none. The
+/// engine turns them on when any listed name is not empty
+/// (`CSMFReadMap::Initialize`), whether or not `splatDistrTex` is set, and
+/// loads the first [`DETAIL_NORMAL_SLOTS`].
+pub fn detail_normals(root: &Path, src: &str) -> Option<DetailNormals> {
+    let listed = listed_detail_normals(root, src)?;
+    listed
+        .names
+        .iter()
+        .any(|n| !n.is_empty())
+        .then(|| DetailNormals {
+            count: listed.names.len().min(DETAIL_NORMAL_SLOTS) as u8,
+            alpha: listed.alpha,
+        })
 }
 
 /// A map's `splats.texScales` and `splats.texMults`: per channel of the splat
@@ -423,6 +547,77 @@ mod tests {
             }
         );
         assert_eq!(splat_channels(&root, "this is not lua {"), defaults);
+    }
+
+    #[test]
+    fn reads_one_to_four_numbered_detail_normals_and_the_alpha_flag() {
+        let root = std::env::temp_dir();
+        let one = r#"return { resources = { splatDistrTex = "d.png", splatDetailNormalTex1 = "a.png" } }"#;
+        assert_eq!(
+            detail_normals(&root, one),
+            Some(DetailNormals {
+                count: 1,
+                alpha: false
+            })
+        );
+        let four = r#"return { resources = {
+            SplatDetailNormalTex1 = "a.png", splatDetailNormalTex2 = "b.png",
+            splatDetailNormalTex3 = "c.png", splatDetailNormalTex4 = "d.png",
+            splatDetailNormalTex5 = "e.png", splatDetailNormalDiffuseAlpha = true,
+        } }"#;
+        assert_eq!(
+            detail_normals(&root, four),
+            Some(DetailNormals {
+                count: 4,
+                alpha: true
+            })
+        );
+        assert_eq!(
+            resource_name(&root, four, "splatDetailNormalTex3").as_deref(),
+            Some("c.png")
+        );
+    }
+
+    #[test]
+    fn reads_the_table_form_of_detail_normals_with_its_alpha() {
+        let root = std::env::temp_dir();
+        let src = r#"return { resources = {
+            splatDetailNormalTex = { "a.dds", "b.dds", alpha = true },
+            splatDetailNormalTex1 = "ignored.png",
+            splatDetailNormalDiffuseAlpha = false,
+        } }"#;
+        assert_eq!(
+            detail_normals(&root, src),
+            Some(DetailNormals {
+                count: 2,
+                alpha: true
+            })
+        );
+        assert_eq!(
+            resource_name(&root, src, "splatDetailNormalTex1").as_deref(),
+            Some("a.dds")
+        );
+        assert_eq!(resource_name(&root, src, "splatDetailNormalTex3"), None);
+        let list = r#"return { resources = { splatDetailNormalTex = { "a.dds" } } }"#;
+        assert_eq!(
+            detail_normals(&root, list),
+            Some(DetailNormals {
+                count: 1,
+                alpha: false
+            })
+        );
+    }
+
+    #[test]
+    fn detail_normals_are_off_without_a_name_and_stop_at_a_missing_number() {
+        let root = std::env::temp_dir();
+        assert_eq!(detail_normals(&root, "return { resources = {} }"), None);
+        let empty = r#"return { resources = { splatDetailNormalTex1 = "" } }"#;
+        assert_eq!(detail_normals(&root, empty), None);
+        let gap = r#"return { resources = { splatDetailNormalTex2 = "b.png" } }"#;
+        assert_eq!(detail_normals(&root, gap), None);
+        let flag = r#"return { resources = { splatDetailNormalTex1 = "a.png", splatDetailNormalDiffuseAlpha = "0" } }"#;
+        assert_eq!(detail_normals(&root, flag).map(|d| d.alpha), Some(false));
     }
 
     #[test]

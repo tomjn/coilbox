@@ -1,6 +1,6 @@
 import { defineCommand } from "@picoframe/plugin-sdk";
 import type { Channel } from "@tauri-apps/api/core";
-import type { SplatChannels } from "@/content/bindings";
+import type { DetailNormals, SplatChannels } from "@/content/bindings";
 
 /**
  * Typed bindings to `plugin:coilbox-mapconv|*`. The first `defineCommand`
@@ -163,7 +163,11 @@ export const mcReadSkybox = defineCommand<
  */
 export const mcReadMapTexture = defineCommand<
   { path: string; resource: string },
-  { dataUrl?: string | null; splats?: SplatChannels }
+  {
+    dataUrl?: string | null;
+    splats?: SplatChannels;
+    detailNormals?: DetailNormals;
+  }
 >("coilbox-mapconv", "mc_read_map_texture");
 
 /**

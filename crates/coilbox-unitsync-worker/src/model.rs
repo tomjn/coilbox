@@ -427,7 +427,52 @@ pub struct MapTextureOutput {
     /// tiles and weighs its layer, from the map's `splats` table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub splats: Option<SplatChannels>,
+    /// For `splatDistrTex` only, and only when the map has them: its detail
+    /// normal splats.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail_normals: Option<DetailNormals>,
     pub errors: Vec<String>,
+}
+
+/// A map's detail normal splats, the textures `splatDetailNormalTex1` to `4`
+/// that the engine blends into the ground's normal with the splat
+/// distribution.
+#[derive(Serialize, Debug, Clone, Copy, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct DetailNormals {
+    /// How many textures the engine gives the shader, numbered from 1. A slot
+    /// whose file will not load still counts: the engine draws a flat one.
+    pub count: u8,
+    /// Whether each texture's alpha is also a grey detail colour
+    /// (`splatDetailNormalDiffuseAlpha`, or `alpha` in the table form).
+    pub alpha: bool,
+}
+
+impl DetailNormals {
+    /// The most textures the engine loads (`NUM_SPLAT_DETAIL_NORMALS`).
+    pub const SLOTS: usize = 4;
+
+    /// The detail normals for the names a map lists, in order from 1, or
+    /// `None` when the engine draws none. The engine turns them on when any
+    /// listed name is not empty (`CSMFReadMap::Initialize`), whether or not
+    /// `splatDistrTex` is set, and loads the first [`Self::SLOTS`].
+    pub fn from_listed(names: &[String], alpha: bool) -> Option<Self> {
+        names.iter().any(|n| !n.is_empty()).then(|| Self {
+            count: names.len().min(Self::SLOTS) as u8,
+            alpha,
+        })
+    }
+
+    /// The slot, from 0, that a `splatDetailNormalTex<N>` key names, for N
+    /// from 1 to 4, matched case-insensitively.
+    pub fn slot(key: &str) -> Option<usize> {
+        let n: usize = key
+            .to_lowercase()
+            .strip_prefix("splatdetailnormaltex")?
+            .parse()
+            .ok()?;
+        (1..=Self::SLOTS).contains(&n).then(|| n - 1)
+    }
 }
 
 /// A map's `splats.texScales` and `splats.texMults`: per channel of the splat
@@ -1972,6 +2017,59 @@ mod tests {
         );
         assert_eq!(parse_float4("0.01 0.02 0.03"), None);
         assert_eq!(parse_float4("0.01 x 0.03 0.04"), None);
+    }
+
+    #[test]
+    fn detail_normals_count_one_to_four_listed_names() {
+        let names = |n: &[&str]| n.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            DetailNormals::from_listed(&names(&["a.png"]), false),
+            Some(DetailNormals {
+                count: 1,
+                alpha: false
+            })
+        );
+        assert_eq!(
+            DetailNormals::from_listed(&names(&["a", "b", "c", "d", "e"]), true),
+            Some(DetailNormals {
+                count: 4,
+                alpha: true
+            })
+        );
+        // An empty name still takes a slot, and the engine draws it flat.
+        assert_eq!(
+            DetailNormals::from_listed(&names(&["", "b.png"]), false).map(|d| d.count),
+            Some(2)
+        );
+        assert_eq!(DetailNormals::from_listed(&names(&[""]), true), None);
+        assert_eq!(DetailNormals::from_listed(&[], true), None);
+    }
+
+    #[test]
+    fn a_detail_normal_key_names_its_slot_whatever_its_case() {
+        assert_eq!(DetailNormals::slot("splatDetailNormalTex1"), Some(0));
+        assert_eq!(DetailNormals::slot("SPLATDETAILNORMALTEX4"), Some(3));
+        assert_eq!(DetailNormals::slot("splatDetailNormalTex5"), None);
+        assert_eq!(DetailNormals::slot("splatDetailNormalTex"), None);
+        assert_eq!(DetailNormals::slot("splatDetailTex"), None);
+    }
+
+    #[test]
+    fn a_distribution_read_carries_its_detail_normals_only_when_on() {
+        let on = MapTextureOutput {
+            detail_normals: Some(DetailNormals {
+                count: 2,
+                alpha: true,
+            }),
+            ..Default::default()
+        };
+        let json = serde_json::to_value(&on).unwrap();
+        assert_eq!(
+            json["detailNormals"],
+            serde_json::json!({ "count": 2, "alpha": true })
+        );
+        let off = serde_json::to_value(MapTextureOutput::default()).unwrap();
+        assert!(off.get("detailNormals").is_none());
     }
 
     #[test]

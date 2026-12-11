@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { type SplatChannels, unitsyncMapTexture } from "@/content/bindings";
+import {
+  type DetailNormals,
+  type SplatChannels,
+  unitsyncMapTexture,
+} from "@/content/bindings";
 import { shareInFlight } from "@/content/inFlight";
 import { usePreferredTarget } from "@/play/config";
 import { mcReadMapTexture } from "../../bindings";
@@ -43,28 +47,43 @@ const appReads: MapTextureReads = {
   unitsync: (args) => unitsyncMapTexture(args),
 };
 
-/** One texture read: the picture and, for `splatDistrTex`, the map's
- *  `splats` table. */
-type TextureRead = { dataUrl: string; splats?: SplatChannels };
+/** One texture read: the picture, null when none would read, and for
+ *  `splatDistrTex` the map's `splats` table and its detail normal splats. */
+type TextureRead = {
+  dataUrl: string | null;
+  splats?: SplatChannels;
+  detailNormals?: DetailNormals;
+};
 
 /**
- * One of a map's `resources` textures, or null when none will read.
+ * One of a map's `resources` textures, or null when no read answered.
  *
  * A map folder's own texture comes first. Then unitsync, which reads an
  * installed map's own texture, or with no map name the engine's default, such
  * as the base content's `bitmaps/detailtex2.bmp` for `detailTex`. A read that
- * fails counts as nothing found, so the next one is tried.
+ * fails counts as nothing found, so the next one is tried. When no picture
+ * reads, the first read that answered still gives what it read of the map's
+ * `mapinfo.lua`, with a null `dataUrl`.
  */
 async function readMapTexture(
   resource: string,
   { enginePath, dataDir, mapName, folder }: MapTextureSource,
   reads: MapTextureReads,
 ): Promise<TextureRead | null> {
+  const asRead = (
+    read: Omit<TextureRead, "dataUrl"> & { dataUrl?: string | null },
+  ) => ({
+    dataUrl: read.dataUrl ?? null,
+    splats: read.splats,
+    detailNormals: read.detailNormals,
+  });
+  let answered: TextureRead | null = null;
   if (folder) {
     const own = await Promise.resolve()
       .then(() => reads.folder({ path: folder, resource }))
       .catch(() => null);
-    if (own?.dataUrl) return { dataUrl: own.dataUrl, splats: own.splats };
+    if (own) answered = asRead(own);
+    if (answered?.dataUrl) return answered;
   }
   if (enginePath && dataDir) {
     const read = await Promise.resolve()
@@ -77,9 +96,10 @@ async function readMapTexture(
         }),
       )
       .catch(() => null);
-    if (read?.dataUrl) return { dataUrl: read.dataUrl, splats: read.splats };
+    if (read?.dataUrl) return asRead(read);
+    if (read && !answered) answered = asRead(read);
   }
-  return null;
+  return answered;
 }
 
 /** One of a map's `resources` textures as a PNG `data:` URL, or null when
@@ -112,7 +132,37 @@ export type SplatDistribution = SplatChannels & { src: string };
  * texture: four greyscale patterns, one per channel of `detailSrc`
  * (`resources.splatDetailTex`), mixed by the distribution.
  */
-export type MapSplats = { detailSrc: string; distribution: SplatDistribution };
+export type ColourSplats = {
+  detailSrc: string;
+  distribution: SplatDistribution;
+};
+
+/**
+ * A map's detail normal splats (`resources.splatDetailNormalTex1` to `4`):
+ * tangent space normal maps that the distribution blends into the ground's
+ * normal, each tiling with its channel's scale. The engine draws neither the
+ * plain detail texture nor colour splats with them, and with `alpha` each
+ * texture's alpha is the detail colour instead.
+ */
+export type NormalSplats = {
+  /** One per texture the engine loads, null where the file will not read. */
+  normalSrcs: (string | null)[];
+  alpha: boolean;
+  /** The distribution, with a null `src` when the map's will not read. */
+  distribution: SplatChannels & { src: string | null };
+};
+
+/**
+ * What the engine draws on a map's ground past the plain detail texture:
+ * colour splats, or detail normal splats in their place, and the detail
+ * normal texture (`resources.detailNormalTex`), a normal map stretched over
+ * the whole map whose alpha says how much of it to blend in.
+ */
+export type MapSplats = {
+  colour: ColourSplats | null;
+  normals: NormalSplats | null;
+  detailNormalSrc: string | null;
+};
 
 /** The map's splat distribution, or null when it has none that reads. */
 export async function resolveSplatDistribution(
@@ -120,7 +170,7 @@ export async function resolveSplatDistribution(
   reads: MapTextureReads = appReads,
 ): Promise<SplatDistribution | null> {
   const read = await readMapTexture("splatDistrTex", source, reads);
-  if (!read) return null;
+  if (!read?.dataUrl) return null;
   return { ...(read.splats ?? DEFAULT_SPLAT_CHANNELS), src: read.dataUrl };
 }
 
@@ -128,15 +178,61 @@ export async function resolveSplatDistribution(
  * The map's colour splats, or null unless both its pattern texture and its
  * distribution read. The engine draws the plain detail texture then.
  */
-export async function resolveMapSplats(
+export async function resolveColourSplats(
   source: MapTextureSource,
   reads: MapTextureReads = appReads,
-): Promise<MapSplats | null> {
+): Promise<ColourSplats | null> {
   const [detailSrc, distribution] = await Promise.all([
     resolveMapTexture("splatDetailTex", source, reads),
     resolveSplatDistribution(source, reads),
   ]);
   return detailSrc && distribution ? { detailSrc, distribution } : null;
+}
+
+/**
+ * The map's detail normal splats, or null when the engine draws none. A
+ * texture that will not read is null, and the engine draws a flat one there.
+ */
+export async function resolveNormalSplats(
+  source: MapTextureSource,
+  reads: MapTextureReads = appReads,
+): Promise<NormalSplats | null> {
+  const read = await readMapTexture("splatDistrTex", source, reads);
+  const on = read?.detailNormals;
+  if (!read || !on) return null;
+  const normalSrcs = await Promise.all(
+    Array.from({ length: on.count }, (_, i) =>
+      resolveMapTexture(`splatDetailNormalTex${i + 1}`, source, reads),
+    ),
+  );
+  return {
+    normalSrcs,
+    alpha: on.alpha,
+    distribution: {
+      ...(read.splats ?? DEFAULT_SPLAT_CHANNELS),
+      src: read.dataUrl,
+    },
+  };
+}
+
+/**
+ * Everything the engine draws on the ground past its plain detail texture:
+ * splats and the detail normal texture, or null when the map has none of
+ * them. Detail normal splats replace colour splats when the map has both,
+ * so colour splats are only read when it has none.
+ */
+export async function resolveMapSplats(
+  source: MapTextureSource,
+  reads: MapTextureReads = appReads,
+): Promise<MapSplats | null> {
+  const [normals, detailNormalSrc] = await Promise.all([
+    resolveNormalSplats(source, reads),
+    resolveMapTexture("detailNormalTex", source, reads),
+  ]);
+  const colour = normals ? null : await resolveColourSplats(source, reads);
+  return colour || normals || detailNormalSrc
+    ? { colour, normals, detailNormalSrc }
+    : null;
 }
 
 /** Session cache of unitsync reads, keyed by what was read, then engine, data
@@ -194,9 +290,9 @@ const readDetail = (source: MapTextureSource) =>
   resolveMapTexture("detailTex", source);
 
 /**
- * The map's colour splats for the 3D preview's `splats`: null when it has
- * none, which leaves the plain detail texture, and undefined while still
- * reading.
+ * The map's splats and detail normal texture for the 3D preview's `splats`:
+ * null when it has none, which leaves the plain detail texture, and
+ * undefined while still reading.
  */
 export function useMapSplats(source: MapTextureSource) {
   return useMapRead("splats", source, readSplats);
@@ -219,8 +315,9 @@ export function useFolderDetailTexture(folder: string | undefined) {
   return folder ? src : undefined;
 }
 
-/** A map folder's own colour splats. The engine has none of its own to fall
- *  back to, so only the folder is read. Undefined while there is no folder. */
+/** A map folder's own splats and detail normal texture. The engine has none
+ *  of its own to fall back to, so only the folder is read. Undefined while
+ *  there is no folder. */
 export function useFolderSplats(folder: string | undefined) {
   const splats = useMapSplats({ folder });
   return folder ? splats : undefined;

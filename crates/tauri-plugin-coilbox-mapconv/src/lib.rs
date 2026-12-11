@@ -354,7 +354,9 @@ fn read_map_texture(path: &Path, resource: &str) -> Option<String> {
         })
         .find_map(|c| {
             let picture = coilbox_texture::decode(&ext, &std::fs::read(c).ok()?)?;
-            let picture = coilbox_texture::as_the_engine_holds_it(&ext, picture);
+            let picture = coilbox_texture::fit_for_preview(
+                coilbox_texture::as_the_engine_holds_it(&ext, picture),
+            );
             coilbox_texture::encode_png(&picture).map(|png| coilbox_texture::png_data_url(&png))
         })
 }
@@ -380,23 +382,33 @@ const SPLAT_DISTRIBUTION: &str = "splatDistrTex";
 /// `detailTex`, from a map folder, decoded to a PNG `data:` URL for the 3D
 /// preview (issue #5862). Returns `{ dataUrl }`, null when the map names none
 /// or it will not read, and the caller then asks for the engine's default.
-/// For `splatDistrTex` it also carries `splats`, the map's `splats` table.
+/// For `splatDistrTex` it also carries `splats`, the map's `splats` table, and
+/// `detailNormals` when the map has detail normal splats.
 #[tauri::command]
 async fn mc_read_map_texture(path: String, resource: String) -> CliResult {
     let result = tauri::async_runtime::spawn_blocking(move || {
         let path = Path::new(&path);
         let url = read_map_texture(path, &resource);
         let splats = resource.eq_ignore_ascii_case(SPLAT_DISTRIBUTION).then(|| {
-            find_mapinfo(path)
-                .map(|(dir, src)| mapinfo::splat_channels(&dir, &src))
-                .unwrap_or_default()
+            let mapinfo = find_mapinfo(path);
+            let splats = mapinfo
+                .as_ref()
+                .map(|(dir, src)| mapinfo::splat_channels(dir, src))
+                .unwrap_or_default();
+            let normals = mapinfo.and_then(|(dir, src)| mapinfo::detail_normals(&dir, &src));
+            (splats, normals)
         });
         (url, splats)
     })
     .await;
     match result {
         Ok((url, None)) => CliResult::ok(json!({ "dataUrl": url })),
-        Ok((url, Some(splats))) => CliResult::ok(json!({ "dataUrl": url, "splats": splats })),
+        Ok((url, Some((splats, None)))) => {
+            CliResult::ok(json!({ "dataUrl": url, "splats": splats }))
+        }
+        Ok((url, Some((splats, Some(normals))))) => {
+            CliResult::ok(json!({ "dataUrl": url, "splats": splats, "detailNormals": normals }))
+        }
         Err(e) => CliResult::err(format!("map texture task failed: {e}")),
     }
 }

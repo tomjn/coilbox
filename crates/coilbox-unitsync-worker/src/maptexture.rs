@@ -10,7 +10,7 @@ use std::path::Path;
 
 use crate::archive::{resolve_open_path, SKYBOX_CAP};
 use crate::ffi::Unitsync;
-use crate::model::MapTextureOutput;
+use crate::model::{DetailNormals, MapTextureOutput};
 use crate::texture::{decode_texture, png_data_url};
 
 /// A texture file is read up to the size a skybox is, since both are whole
@@ -69,11 +69,15 @@ fn map_texture_in(us: &Unitsync, map: Option<&str>, key: &str) -> MapTextureOutp
     // The Lua parser reads mapinfo.lua from the VFS, so mount the map first.
     let mut named = None;
     let mut splats = None;
+    let mut detail_normals = None;
     if let Some(first) = map.and_then(|m| us.map_archives(m).into_iter().next()) {
         us.add_all_archives(&first);
         named = us.map_resource_name(key);
         if key.eq_ignore_ascii_case(SPLAT_DISTRIBUTION) {
             splats = Some(us.map_splat_channels());
+            detail_normals = us
+                .map_detail_normal_names()
+                .and_then(|(names, alpha)| DetailNormals::from_listed(&names, alpha));
         }
     }
     // Mount and parse diagnostics are per-map noise, not a failure here.
@@ -86,6 +90,7 @@ fn map_texture_in(us: &Unitsync, map: Option<&str>, key: &str) -> MapTextureOutp
     // A map named but not mounted still has the engine's splat defaults.
     if key.eq_ignore_ascii_case(SPLAT_DISTRIBUTION) {
         out.splats = Some(splats.unwrap_or_default());
+        out.detail_normals = detail_normals;
     }
     for path in candidates(key, named.as_deref()) {
         let mut bytes = us
@@ -97,7 +102,9 @@ fn map_texture_in(us: &Unitsync, map: Option<&str>, key: &str) -> MapTextureOutp
         let png = bytes.and_then(|b| {
             let ext = path.rsplit('.').next().unwrap_or_default();
             let picture = decode_texture(ext, &b)?;
-            coilbox_texture::encode_png(&coilbox_texture::as_the_engine_holds_it(ext, picture))
+            coilbox_texture::encode_png(&coilbox_texture::fit_for_preview(
+                coilbox_texture::as_the_engine_holds_it(ext, picture),
+            ))
         });
         if let Some(png) = png {
             out.data_url = Some(png_data_url(&png));
@@ -161,6 +168,89 @@ mod tests {
             candidates("detailTex", Some("maps\\Grain.dds"))[0],
             "maps/Grain.dds"
         );
+    }
+
+    use crate::ffi::stub::{install, World};
+
+    /// A library whose `mapinfo.lua` holds only these `resources` strings and
+    /// booleans.
+    fn resources(strings: &[(&str, &str)], bools: &[(&str, bool)]) -> Unitsync {
+        let key = |k: &str| format!("resources/{k}");
+        install(World {
+            lua_strings: strings
+                .iter()
+                .map(|(k, v)| (key(k), v.to_string()))
+                .collect(),
+            lua_bools: bools.iter().map(|(k, v)| (key(k), *v)).collect(),
+            ..World::default()
+        });
+        Unitsync::stub()
+    }
+
+    fn listed(us: &Unitsync) -> Option<DetailNormals> {
+        let (names, alpha) = us.map_detail_normal_names()?;
+        DetailNormals::from_listed(&names, alpha)
+    }
+
+    #[test]
+    fn reads_numbered_detail_normals_and_their_alpha_flag() {
+        let us = resources(
+            &[
+                ("splatDetailNormalTex1", "rock.png"),
+                ("splatDetailNormalTex2", "grass.dds"),
+            ],
+            &[("splatDetailNormalDiffuseAlpha", true)],
+        );
+        assert_eq!(
+            listed(&us),
+            Some(DetailNormals {
+                count: 2,
+                alpha: true
+            })
+        );
+        assert_eq!(
+            us.map_resource_name("splatDetailNormalTex2").as_deref(),
+            Some("grass.dds")
+        );
+        assert_eq!(us.map_resource_name("splatDetailNormalTex3"), None);
+
+        let us = resources(&[("splatDetailNormalTex1", "rock.png")], &[]);
+        assert_eq!(listed(&us).map(|d| d.alpha), Some(false));
+    }
+
+    #[test]
+    fn the_table_form_of_detail_normals_wins_over_numbered_keys() {
+        let us = resources(
+            &[
+                ("splatDetailNormalTex/1", "a.dds"),
+                ("splatDetailNormalTex/2", "b.dds"),
+                ("splatDetailNormalTex/3", "c.dds"),
+                ("splatDetailNormalTex/4", "d.dds"),
+                ("splatDetailNormalTex/5", "e.dds"),
+                ("splatDetailNormalTex1", "ignored.png"),
+            ],
+            &[("splatDetailNormalTex/alpha", true)],
+        );
+        assert_eq!(
+            listed(&us),
+            Some(DetailNormals {
+                count: 4,
+                alpha: true
+            })
+        );
+        assert_eq!(
+            us.map_resource_name("splatDetailNormalTex1").as_deref(),
+            Some("a.dds")
+        );
+    }
+
+    #[test]
+    fn a_map_without_detail_normal_names_has_none() {
+        let us = resources(&[("splatDistrTex", "distr.png")], &[]);
+        assert_eq!(listed(&us), None);
+        // The engine reads from 1 and stops at the first number missing.
+        let us = resources(&[("splatDetailNormalTex2", "b.png")], &[]);
+        assert_eq!(listed(&us), None);
     }
 
     #[test]

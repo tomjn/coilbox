@@ -44,6 +44,33 @@ pub fn as_the_engine_holds_it(ext: &str, mut picture: image::RgbaImage) -> image
     picture
 }
 
+/// The longest side a map texture is handed to the 3D map preview at: the
+/// `TEXTURE_MAX` the preview already drapes the map's colour at, in
+/// `MapPreview3D.tsx`. A map's `detailNormalTex` can be 6144 pixels square,
+/// which as a PNG `data:` URL is over 130 MB, and Acidic Quarry 5.17's took the
+/// webview down at full size.
+pub const PREVIEW_TEXTURE_MAX: u32 = 2048;
+
+/// `picture` shrunk to fit [`PREVIEW_TEXTURE_MAX`] on its longest side, keeping
+/// its shape, or as it is when it already fits. Each pixel averages the ones it
+/// covers, so a normal map keeps its mean direction.
+pub fn fit_for_preview(picture: image::RgbaImage) -> image::RgbaImage {
+    let (w, h) = picture.dimensions();
+    let longest = w.max(h);
+    if longest <= PREVIEW_TEXTURE_MAX {
+        return picture;
+    }
+    let scale = |side: u32| {
+        ((u64::from(side) * u64::from(PREVIEW_TEXTURE_MAX)) / u64::from(longest)).max(1) as u32
+    };
+    image::imageops::resize(
+        &picture,
+        scale(w),
+        scale(h),
+        image::imageops::FilterType::Triangle,
+    )
+}
+
 /// Whether a webview can be relied on to decode this format, given that [`decode`]
 /// can. A caller writing a file for the webview to fetch re-encodes these as PNG
 /// and passes everything else through.
@@ -448,6 +475,19 @@ fn bc_format(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_large_map_texture_is_shrunk_to_the_preview_s_size_keeping_its_shape() {
+        let wide = image::RgbaImage::from_pixel(6144, 3072, image::Rgba([127, 127, 255, 200]));
+        let fitted = fit_for_preview(wide);
+        assert_eq!(fitted.dimensions(), (2048, 1024));
+        assert_eq!(
+            fitted.get_pixel(700, 300),
+            &image::Rgba([127, 127, 255, 200])
+        );
+        let small = image::RgbaImage::new(1024, 2048);
+        assert_eq!(fit_for_preview(small).dimensions(), (1024, 2048));
+    }
 
     #[test]
     fn the_engine_holds_a_dds_upside_down_and_anything_else_as_it_looks() {
