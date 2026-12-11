@@ -55,6 +55,7 @@ export const OPEN_TOWN_DETAIL: readonly BuildingModel[] = [
   // A block with a glazed slope down one side.
   model("atrium", [1, 1], 0.42, (t, w, d, h) => {
     t.wall(column(chamfered(0.6 * w, d, 0.08 * w, -0.2 * w, 0), 0, 0.8 * h));
+    // The atrium: a hall under a glazed slope, narrow but no fin.
     t.ribs(
       column(
         rect(0.42 * w, 0.9 * d, 0.29 * w, 0),
@@ -62,6 +63,7 @@ export const OPEN_TOWN_DETAIL: readonly BuildingModel[] = [
         0.72 * h,
         rect(0.04 * w, 0.9 * d, 0.1 * w, 0),
       ),
+      { rooms: true },
     );
     t.alt(plate(0.4 * w, 0.5 * d, 0.8 * h, h, -0.24 * w, -0.1 * d));
     t.dark(plate(0.14 * w, 0.2 * d, 0.8 * h, 0.9 * h, -0.24 * w, 0.32 * d));
