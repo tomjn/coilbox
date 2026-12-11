@@ -3,7 +3,8 @@
  * streets run, a planted strip down the middle of an avenue, and paving with
  * a joint at every lot's edge. An unbuilt lot is then a paved square beside a
  * road, not a hole in one grey sheet. The sheet stops where the paved blocks
- * and their streets stop, with no fade.
+ * and their streets stop, with no fade. Near a river the paving stops at the
+ * bank and the streets cross it as bridges.
  *
  * The pattern is worked out for each pixel from where it lies in the town's
  * grid, the same sum `streetGap` in `layout.ts` does, so the roads drawn are
@@ -21,6 +22,12 @@ const MEDIAN_HALF = 0.024;
 const LINE_HALF = 0.0025;
 /** The paint down the middle of a street, in sRGB. */
 const PAINT: Rgb = [206, 200, 176];
+/** How far from a river's edge the paving stops, in world units. */
+export const PAVING_BANK = 0.015;
+/** The width of a bridge's parapet, each side. */
+const PARAPET = 0.012;
+/** How much paler than the paving a bridge's parapet is. */
+const PARAPET_LIFT = 1.25;
 
 const HEAD = /* glsl */ `
 uniform vec2 uTownAt;
@@ -38,6 +45,8 @@ uniform vec3 uTownPaving;
 uniform vec3 uTownMedian;
 uniform vec3 uTownPaint;
 varying vec3 vTownWorld;
+// The distance to the nearest river's edge, negative in the water.
+varying float vTownRiver;
 
 // The street at t along one axis: its width, or 0 in a block, then how far
 // t is from its middle, then how far t is into the block.
@@ -114,6 +123,14 @@ vec3 townGround() {
   if (gu.x > 0.0 && gv.x > 0.0) col = uTownAsphalt;
   else if (gu.x > 0.0) col = townRoad(gu.x, gu.y, uv.y, px);
   else if (gv.x > 0.0) col = townRoad(gv.x, gv.y, uv.x, px);
+  if (vTownRiver < ${PAVING_BANK}) {
+    // By the river only the streets go on, as bridges with a parapet each side.
+    if (gu.x > 0.0 && gv.x > 0.0) discard;
+    vec2 g = gu.x > 0.0 ? gu.xy : gv.xy;
+    if (g.x == 0.0) discard;
+    float side = smoothstep(g.x * 0.5 - ${PARAPET} - px, g.x * 0.5 - ${PARAPET}, g.y);
+    col = mix(col, min(uTownPaving * ${PARAPET_LIFT}, vec3(1.0)), side);
+  }
   return col;
 }
 `;
@@ -179,9 +196,9 @@ export function applyStreetGround(
       },
       uTownPaint: { value: linear(PAINT) },
     });
-    shader.vertexShader = `varying vec3 vTownWorld;\n${shader.vertexShader.replace(
+    shader.vertexShader = `attribute float townRiver;\nvarying vec3 vTownWorld;\nvarying float vTownRiver;\n${shader.vertexShader.replace(
       "#include <project_vertex>",
-      "#include <project_vertex>\nvTownWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;",
+      "#include <project_vertex>\nvTownWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvTownRiver = townRiver;",
     )}`;
     // The vertex colour keeps its alpha, the fade, and gives up its colour.
     shader.fragmentShader = `${HEAD}${shader.fragmentShader.replace(

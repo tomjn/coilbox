@@ -76,8 +76,8 @@ const SLOPE_STEP = 0.25;
 const SHEET_STEP = 0.08;
 const SHEET_LIFT = 0.008;
 const SHEET_OPACITY = 0.9;
-/** Distance from a river's edge where the painted towns began to fade in. */
-const RIVER_FADE_FROM = 0.015;
+/** The river distance a sheet with no rivers is given, far from any bank. */
+const RIVER_FAR = 1;
 /** Between the province fills (-2.5) and the decal (-2.4). */
 const SHEET_ORDER = -2.45;
 /** Where the decal draws its ring, as a share of its reach. Must match `RING_AT` in `landmarks/shadow.ts`. */
@@ -601,6 +601,7 @@ function streetSheet(
   );
   const pos: number[] = [];
   const col: number[] = [];
+  const river: number[] = [];
   const idx: number[] = [];
   for (let j = 0; j <= n; j++)
     for (let i = 0; i <= n; i++) {
@@ -608,17 +609,15 @@ function streetSheet(
       const dz = (j / n - 0.5) * n * SHEET_STEP;
       const x = town.x + dx;
       const z = town.z + dz;
-      // Absent in the water and on the first of the bank, so a river shows.
-      const bank = riverEdge
-        ? smoothstep(RIVER_FADE_FROM, RIVER_BANK, riverEdge(x, z))
-        : 1;
       pos.push(x, height(x, z) + SHEET_LIFT, z);
       col.push(
         colour.r,
         colour.g,
         colour.b,
-        SHEET_OPACITY * bank * (buildable(x, z) > 0 ? 1 : 0),
+        SHEET_OPACITY * (buildable(x, z) > 0 ? 1 : 0),
       );
+      // The shader stops the paving at a river and bridges its streets.
+      river.push(riverEdge ? riverEdge(x, z) : RIVER_FAR);
     }
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
@@ -628,12 +627,10 @@ function streetSheet(
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(col, 4));
+  geometry.setAttribute(
+    "townRiver",
+    new THREE.Float32BufferAttribute(river, 1),
+  );
   geometry.setIndex(idx);
   return geometry;
-}
-
-/** 0 below `a`, 1 above `b`, and smooth between. */
-function smoothstep(a: number, b: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
 }
