@@ -40,6 +40,12 @@ describe("liveries", () => {
     expect([...seen].sort()).toEqual(allowed.map((l) => l.id).sort());
   });
 
+  it("matches liveries to a model's height before the snap to storeys", () => {
+    const block = BUILDINGS.find((m) => m.id === "block");
+    expect(block?.height).toBeLessThan(0.5);
+    expect(block?.liveryHeight).toBe(0.5);
+  });
+
   it("keeps glass off low buildings and red brick off towers", () => {
     for (let i = 0; i < 1000; i++) {
       expect(liveryFor(i / 1000, 0.18).wall.kind).not.toBe(3);

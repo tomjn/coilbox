@@ -258,7 +258,9 @@ export function buildTownModelLayer(
       dress(
         copy,
         shade,
-        model.filler ? undefined : liveryFor(pick, model.height),
+        model.filler
+          ? undefined
+          : liveryFor(pick, model.liveryHeight ?? model.height),
       );
       parts.push(copy);
       // An open town's lot is a slab of pavement, so the streets between

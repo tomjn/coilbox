@@ -92,10 +92,11 @@ function jobs(): Job[] {
         variants.push({ id: planet, geometry: make });
         continue;
       }
+      const tall = m.liveryHeight ?? m.height;
       for (const l of LIVERIES) {
         if (
-          (l.from !== undefined && m.height < l.from) ||
-          (l.to !== undefined && m.height > l.to)
+          (l.from !== undefined && tall < l.from) ||
+          (l.to !== undefined && tall > l.to)
         )
           continue;
         variants.push({

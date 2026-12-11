@@ -20,6 +20,11 @@ export interface BuildingModel {
   lots: [number, number];
   /** Height in world units. */
   height: number;
+  /**
+   * The height its liveries are chosen by, from before the snap to whole
+   * storeys, so a model keeps the liveries it had. Left out when it is `height`.
+   */
+  liveryHeight?: number;
   settlements: readonly SettlementStyle[];
   /** Set on what fills a lot nothing is built on: a park, a court, a car park. */
   filler?: boolean;

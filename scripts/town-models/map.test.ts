@@ -364,7 +364,7 @@ function layout() {
   for (const m of BUILDINGS) {
     const set = new Map<string, Livery>();
     for (let i = 0; i < 12 && set.size < LIVERIES_PER_MODEL; i++) {
-      const l = liveryFor(rand(), m.height);
+      const l = liveryFor(rand(), m.liveryHeight ?? m.height);
       set.set(l.id, l);
     }
     liveries.set(m.id, [...set.values()]);

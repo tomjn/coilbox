@@ -34,8 +34,8 @@ test("ao probe", () => {
       1,
       LIVERIES.find(
         (l) =>
-          (l.from === undefined || m.height >= l.from) &&
-          (l.to === undefined || m.height <= l.to),
+          (l.from === undefined || (m.liveryHeight ?? m.height) >= l.from) &&
+          (l.to === undefined || (m.liveryHeight ?? m.height) <= l.to),
       ),
     );
     g.computeBoundingBox();

@@ -114,6 +114,7 @@ export const model = (
     id,
     lots,
     height: storeys,
+    liveryHeight: height,
     landmark,
     settlements: OPEN,
     build(b, w, d, palette, detail = "town") {
