@@ -5115,7 +5115,19 @@ export interface MapTextureResult {
   /** For `splatDistrTex` only: the map's `splats` table, with the engine's
    *  defaults filled in. */
   splats?: SplatChannels;
+  /** For `splatDistrTex` only, and only when the map has them: its detail
+   *  normal splats. */
+  detailNormals?: DetailNormals;
   errors: string[];
+}
+
+/** A map's detail normal splats, `splatDetailNormalTex1` to `4`, which the
+ *  engine blends into the ground's normal with the splat distribution. */
+export interface DetailNormals {
+  /** How many textures the engine gives the shader, numbered from 1. */
+  count: number;
+  /** Whether each texture's alpha is also a grey detail colour. */
+  alpha: boolean;
 }
 
 /** A map's `splats.texScales` and `splats.texMults`: per channel of its splat

@@ -130,16 +130,24 @@ const CHANNELS = {
 };
 const map = { ...engine, mapName: "Green River Confluence v10" };
 
+const colourOnly = (
+  detailSrc: string,
+  distribution: { src: string } & typeof CHANNELS,
+) => ({
+  colour: { detailSrc, distribution },
+  normals: null,
+  detailNormalSrc: null,
+});
+
 describe("resolveMapSplats", () => {
   it("pairs the map's patterns with its distribution and splats table", async () => {
     const r = unitsyncReads({
       splatDetailTex: { dataUrl: PATTERNS },
       splatDistrTex: { dataUrl: DISTRIBUTION, splats: CHANNELS },
     });
-    await expect(resolveMapSplats(map, r)).resolves.toEqual({
-      detailSrc: PATTERNS,
-      distribution: { src: DISTRIBUTION, ...CHANNELS },
-    });
+    await expect(resolveMapSplats(map, r)).resolves.toEqual(
+      colourOnly(PATTERNS, { src: DISTRIBUTION, ...CHANNELS }),
+    );
   });
 
   it("is null with only the patterns, so the plain detail texture stays", async () => {
@@ -163,10 +171,9 @@ describe("resolveMapSplats", () => {
       splatDetailTex: { dataUrl: PATTERNS },
       splatDistrTex: { dataUrl: DISTRIBUTION },
     });
-    await expect(resolveMapSplats(map, r)).resolves.toEqual({
-      detailSrc: PATTERNS,
-      distribution: { src: DISTRIBUTION, ...DEFAULT_SPLAT_CHANNELS },
-    });
+    await expect(resolveMapSplats(map, r)).resolves.toEqual(
+      colourOnly(PATTERNS, { src: DISTRIBUTION, ...DEFAULT_SPLAT_CHANNELS }),
+    );
   });
 
   it("reads a map folder's own splats table", async () => {
@@ -175,14 +182,105 @@ describe("resolveMapSplats", () => {
         Promise.resolve(
           resource === "splatDistrTex"
             ? { dataUrl: DISTRIBUTION, splats: CHANNELS }
-            : { dataUrl: PATTERNS },
+            : resource === "splatDetailTex"
+              ? { dataUrl: PATTERNS }
+              : {},
         ),
       ),
       unitsync: vi.fn(),
     } as never as MapTextureReads;
-    await expect(resolveMapSplats({ folder: "/maps/x" }, r)).resolves.toEqual({
-      detailSrc: PATTERNS,
-      distribution: { src: DISTRIBUTION, ...CHANNELS },
+    await expect(resolveMapSplats({ folder: "/maps/x" }, r)).resolves.toEqual(
+      colourOnly(PATTERNS, { src: DISTRIBUTION, ...CHANNELS }),
+    );
+  });
+});
+
+const normal = (n: number) => `data:image/png;base64,normal${n}`;
+const NORMAL_MAP = "data:image/png;base64,detailNormalTex";
+
+describe("resolveMapSplats with detail normals", () => {
+  it("reads one texture per slot the map lists, up to four", async () => {
+    for (const count of [1, 2, 3, 4]) {
+      const answers: Record<string, Record<string, unknown>> = {
+        splatDistrTex: {
+          dataUrl: DISTRIBUTION,
+          splats: CHANNELS,
+          detailNormals: { count, alpha: false },
+        },
+      };
+      for (let i = 1; i <= count; i++)
+        answers[`splatDetailNormalTex${i}`] = { dataUrl: normal(i) };
+      const r = unitsyncReads(answers);
+      await expect(resolveMapSplats(map, r)).resolves.toEqual({
+        colour: null,
+        normals: {
+          normalSrcs: Array.from({ length: count }, (_, i) => normal(i + 1)),
+          alpha: false,
+          distribution: { src: DISTRIBUTION, ...CHANNELS },
+        },
+        detailNormalSrc: null,
+      });
+      expect(r.unitsync).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          resource: `splatDetailNormalTex${count + 1}`,
+        }),
+      );
+    }
+  });
+
+  it("carries the alpha flag on and off", async () => {
+    for (const alpha of [true, false]) {
+      const r = unitsyncReads({
+        splatDistrTex: {
+          dataUrl: DISTRIBUTION,
+          detailNormals: { count: 1, alpha },
+        },
+        splatDetailNormalTex1: { dataUrl: normal(1) },
+      });
+      const splats = await resolveMapSplats(map, r);
+      expect(splats?.normals?.alpha).toBe(alpha);
+    }
+  });
+
+  it("wins over colour splats, which are then not read", async () => {
+    const r = unitsyncReads({
+      splatDetailTex: { dataUrl: PATTERNS },
+      splatDistrTex: {
+        dataUrl: DISTRIBUTION,
+        detailNormals: { count: 1, alpha: true },
+      },
+      splatDetailNormalTex1: { dataUrl: normal(1) },
+    });
+    const splats = await resolveMapSplats(map, r);
+    expect(splats?.colour).toBeNull();
+    expect(splats?.normals?.normalSrcs).toEqual([normal(1)]);
+    expect(r.unitsync).not.toHaveBeenCalledWith(
+      expect.objectContaining({ resource: "splatDetailTex" }),
+    );
+  });
+
+  it("keeps a slot whose file will not read, and a distribution that will not", async () => {
+    const r = unitsyncReads({
+      splatDistrTex: { detailNormals: { count: 2, alpha: false } },
+      splatDetailNormalTex2: { dataUrl: normal(2) },
+    });
+    await expect(resolveMapSplats(map, r)).resolves.toEqual({
+      colour: null,
+      normals: {
+        normalSrcs: [null, normal(2)],
+        alpha: false,
+        distribution: { src: null, ...DEFAULT_SPLAT_CHANNELS },
+      },
+      detailNormalSrc: null,
+    });
+  });
+
+  it("reads the detail normal texture with or without splats", async () => {
+    const r = unitsyncReads({ detailNormalTex: { dataUrl: NORMAL_MAP } });
+    await expect(resolveMapSplats(map, r)).resolves.toEqual({
+      colour: null,
+      normals: null,
+      detailNormalSrc: NORMAL_MAP,
     });
   });
 });

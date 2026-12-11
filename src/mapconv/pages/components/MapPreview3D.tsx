@@ -37,7 +37,11 @@ import {
 } from "../../skyboxNote";
 import { generatedSkyCanvas } from "../../skyCanvas";
 import { skyboxImageKind } from "../../skyPanorama";
-import { detailTiling, type MapSplats } from "./mapDetailTexture";
+import {
+  type ColourSplats,
+  detailTiling,
+  type MapSplats,
+} from "./mapDetailTexture";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
 import { WheelCoalescer } from "./wheelCoalescer";
 import { groundHit, releaseWheel } from "./wheelGate";
@@ -272,6 +276,12 @@ type Stage = {
   /** Lay colour splats over the colour in place of the detail texture, or
    *  go back to the detail texture with null. */
   setSplats: (splats: SplatTextures | null) => void;
+  /** Light the ground with detail normal splats in place of the detail
+   *  texture and colour splats, or take them off with null. */
+  setNormalSplats: (splats: NormalSplatTextures | null) => void;
+  /** Light the ground with the map's detail normal texture, or take it off
+   *  with null. */
+  setDetailNormal: (normal: THREE.Texture | null) => void;
   /** The map's own sky, or null for the one built from its mapinfo. */
   setSky: (sky: THREE.Texture | null) => void;
 };
@@ -281,9 +291,26 @@ type Stage = {
 type SplatTextures = {
   detail: THREE.Texture;
   distribution: THREE.Texture;
-  texScales: MapSplats["distribution"]["texScales"];
-  texMults: MapSplats["distribution"]["texMults"];
+  texScales: ColourSplats["distribution"]["texScales"];
+  texMults: ColourSplats["distribution"]["texMults"];
 };
+
+/** A map's detail normal splats as the shader takes them: one normal map
+ *  per texture the engine loads, the distribution weighing them, each
+ *  channel's tiling and strength, and whether alpha is detail colour. */
+type NormalSplatTextures = Omit<SplatTextures, "detail"> & {
+  normals: THREE.Texture[];
+  alpha: boolean;
+};
+
+/** The texture the engine makes when one will not load (`CBitmap::AllocDummy`
+ *  and `CreateSplatDetailTextures`): one pixel of `rgba`, read as data. */
+function onePixel(rgba: [number, number, number, number]): THREE.DataTexture {
+  const tex = new THREE.DataTexture(new Uint8Array(rgba), 1, 1);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 /**
  * The map's own heights as a displacement texture.
@@ -398,8 +425,10 @@ export function MapPreview3D({
   /**
    * The map's colour splats, drawn in place of the detail texture as the
    * engine does when the map has both its patterns and its distribution
-   * (issue #5863). Null when it has not, which leaves the detail texture.
-   * Undefined while still being read, and no grain is drawn until it lands.
+   * (issue #5863), or its detail normal splats in their place, and its
+   * detail normal texture (issue #5864). Null when it has none of them,
+   * which leaves the detail texture. Undefined while still being read, and
+   * no grain is drawn until it lands.
    */
   splats?: MapSplats | null;
   /**
@@ -745,6 +774,30 @@ export function MapPreview3D({
         // its own scale of world units and goes to -1..+1 on its own, then the
         // distribution, stretched over the whole map and scaled by each
         // channel's strength, weighs the four into one grey to add.
+        //
+        // Detail normal splats replace both, as in the engine's
+        // GetSplatDetailTextureNormal and main(): the same distribution weighs
+        // four tangent space normal maps, and their sum is turned into the
+        // world by a frame built on the ground's normal and mixed into it, so
+        // the bumps catch the sun. With alpha on, the weighed alpha is the
+        // detail colour, else there is none. The map's detail normal texture,
+        // stretched over the whole map, is mixed in first by its own alpha.
+        // While either is on, the ground's normal comes from the relief, as
+        // the engine's does from its normals texture, since the frame turns
+        // with it. Other maps keep the flat normal they have always had.
+        const dntsOn = { value: 0 };
+        const dntsAlpha = { value: 0 };
+        const dntsSlots = { value: new THREE.Vector4() };
+        const dntsNormals = [0, 1, 2, 3].map(() => ({
+          value: null as THREE.Texture | null,
+        }));
+        const dntsDistr: { value: THREE.Texture | null } = { value: null };
+        const blendOn = { value: 0 };
+        const blendNormal: { value: THREE.Texture | null } = { value: null };
+        const reliefMap: { value: THREE.Texture | null } = { value: null };
+        const reliefOn = { value: 0 };
+        const reliefTexel = { value: new THREE.Vector2(1, 1) };
+        const reliefScale = { value: 0 };
         const detailMap: { value: THREE.Texture | null } = { value: null };
         const detailOn = { value: 0 };
         const splatOn = { value: 0 };
@@ -768,10 +821,41 @@ export function MapPreview3D({
           shader.uniforms.mapWorld = {
             value: new THREE.Vector2(worldWidth, worldHeight),
           };
+          shader.uniforms.dntsOn = dntsOn;
+          shader.uniforms.dntsAlpha = dntsAlpha;
+          shader.uniforms.dntsSlots = dntsSlots;
+          dntsNormals.forEach((u, i) => {
+            shader.uniforms[`dntsNormal${i + 1}`] = u;
+          });
+          shader.uniforms.dntsDistr = dntsDistr;
+          shader.uniforms.blendOn = blendOn;
+          shader.uniforms.blendNormal = blendNormal;
+          shader.uniforms.reliefMap = reliefMap;
+          shader.uniforms.reliefOn = reliefOn;
+          shader.uniforms.reliefTexel = reliefTexel;
+          shader.uniforms.reliefScale = reliefScale;
+          shader.uniforms.planeSize = {
+            value: new THREE.Vector2(planeW, planeH),
+          };
           shader.fragmentShader = shader.fragmentShader
             .replace(
               "#include <common>",
               `#include <common>
+uniform float dntsOn;
+uniform float dntsAlpha;
+uniform vec4 dntsSlots;
+uniform sampler2D dntsNormal1;
+uniform sampler2D dntsNormal2;
+uniform sampler2D dntsNormal3;
+uniform sampler2D dntsNormal4;
+uniform sampler2D dntsDistr;
+uniform float blendOn;
+uniform sampler2D blendNormal;
+uniform sampler2D reliefMap;
+uniform float reliefOn;
+uniform vec2 reliefTexel;
+uniform float reliefScale;
+uniform vec2 planeSize;
 uniform sampler2D detailMap;
 uniform vec2 detailRepeat;
 uniform float detailOn;
@@ -785,9 +869,23 @@ uniform vec2 mapWorld;`,
             .replace(
               "#include <map_fragment>",
               `#include <map_fragment>
+vec4 dntsSum = vec4( 0.0 );
+float dntsMix = 0.0;
 {
   vec3 detail;
-  if ( splatOn > 0.5 ) {
+  if ( dntsOn > 0.5 ) {
+    vec2 world = vMapUv * mapWorld;
+    vec4 cofac = texture2D( dntsDistr, vMapUv ) * splatMults;
+    dntsMix = min( 1.0, dot( cofac, vec4( 1.0 ) ) );
+    // A slot the map does not fill adds nothing.
+    cofac *= dntsSlots;
+    dntsSum  = ( texture2D( dntsNormal1, world * splatScales.r ) * 2.0 - 1.0 ) * cofac.r;
+    dntsSum += ( texture2D( dntsNormal2, world * splatScales.g ) * 2.0 - 1.0 ) * cofac.g;
+    dntsSum += ( texture2D( dntsNormal3, world * splatScales.b ) * 2.0 - 1.0 ) * cofac.b;
+    dntsSum += ( texture2D( dntsNormal4, world * splatScales.a ) * 2.0 - 1.0 ) * cofac.a;
+    dntsSum.y = max( dntsSum.y, 0.01 );
+    detail = vec3( dntsAlpha * clamp( dntsSum.a, -1.0, 1.0 ) );
+  } else if ( splatOn > 0.5 ) {
     vec2 world = vMapUv * mapWorld;
     vec4 patterns = vec4(
       texture2D( splatDetail, world * splatScales.r ).r,
@@ -801,6 +899,35 @@ uniform vec2 mapWorld;`,
   }
   vec3 raw = sRGBTransferOETF( diffuseColor ).rgb + detail * detailOn;
   diffuseColor.rgb = sRGBTransferEOTF( vec4( max( raw, 0.0 ), 1.0 ) ).rgb;
+}`,
+            )
+            .replace(
+              "#include <normal_fragment_maps>",
+              `#include <normal_fragment_maps>
+if ( dntsOn > 0.5 || blendOn > 0.5 ) {
+  // World axes here are the engine's: +x east, +y up, +z south.
+  vec3 ground = vec3( 0.0, 1.0, 0.0 );
+  if ( reliefOn > 0.5 ) {
+    vec2 du = vec2( reliefTexel.x, 0.0 );
+    vec2 dv = vec2( 0.0, reliefTexel.y );
+    float dx = ( texture2D( reliefMap, vMapUv + du ).x - texture2D( reliefMap, vMapUv - du ).x )
+      * reliefScale / ( 2.0 * reliefTexel.x * planeSize.x );
+    // The map's v runs north, against +z.
+    float dz = -( texture2D( reliefMap, vMapUv + dv ).x - texture2D( reliefMap, vMapUv - dv ).x )
+      * reliefScale / ( 2.0 * reliefTexel.y * planeSize.y );
+    ground = normalize( vec3( -dx, 1.0, -dz ) );
+  }
+  vec3 tTangent = normalize( cross( ground, vec3( -1.0, 0.0, 0.0 ) ) );
+  vec3 sTangent = cross( ground, tTangent );
+  mat3 stn = mat3( sTangent, tTangent, ground );
+  if ( blendOn > 0.5 ) {
+    vec4 dt = texture2D( blendNormal, vMapUv );
+    ground = normalize( mix( ground, stn * ( dt.xyz * 2.0 - 1.0 ), dt.a ) );
+  }
+  if ( dntsOn > 0.5 ) {
+    ground = normalize( mix( ground, normalize( stn * dntsSum.xyz ), dntsMix ) );
+  }
+  normal = normalize( ( viewMatrix * vec4( ground, 0.0 ) ).xyz );
 }`,
             );
         };
@@ -1267,6 +1394,16 @@ uniform vec2 wPlane;`,
           material.displacementMap = relief?.tex ?? null;
           material.displacementScale = (reliefHigh - reliefLow) * s;
           material.displacementBias = reliefLow * s;
+          reliefMap.value = relief?.tex ?? null;
+          reliefOn.value = relief ? 1 : 0;
+          reliefScale.value = material.displacementScale;
+          const size = relief?.tex.image as
+            | { width?: number; height?: number }
+            | undefined;
+          reliefTexel.value.set(
+            1 / (size?.width || 1),
+            1 / (size?.height || 1),
+          );
           material.needsUpdate = true;
           wHeightTex.value = relief?.tex ?? null;
           wHeightScale.value = reliefHigh - reliefLow;
@@ -1290,7 +1427,8 @@ uniform vec2 wPlane;`,
           render();
         };
         // The grain is on while whichever one the map draws has landed.
-        const grainOn = () => (splatOn.value || detailMap.value ? 1 : 0);
+        const grainOn = () =>
+          dntsOn.value || splatOn.value || detailMap.value ? 1 : 0;
         const setDetail: Stage["setDetail"] = (detail) => {
           if (cancelled) return;
           detailMap.value = detail;
@@ -1308,6 +1446,37 @@ uniform vec2 wPlane;`,
             splatMults.value.set(...splats.texMults);
           }
           detailOn.value = grainOn();
+          captureReflection();
+          render();
+        };
+        const setNormalSplats: Stage["setNormalSplats"] = (splats) => {
+          if (cancelled) return;
+          dntsOn.value = splats ? 1 : 0;
+          dntsAlpha.value = splats?.alpha ? 1 : 0;
+          dntsDistr.value = splats?.distribution ?? null;
+          dntsNormals.forEach((u, i) => {
+            u.value = splats?.normals[i] ?? null;
+          });
+          dntsSlots.value.set(
+            ...([0, 1, 2, 3].map((i) => (splats?.normals[i] ? 1 : 0)) as [
+              number,
+              number,
+              number,
+              number,
+            ]),
+          );
+          if (splats) {
+            splatScales.value.set(...splats.texScales);
+            splatMults.value.set(...splats.texMults);
+          }
+          detailOn.value = grainOn();
+          captureReflection();
+          render();
+        };
+        const setDetailNormal: Stage["setDetailNormal"] = (normal) => {
+          if (cancelled) return;
+          blendNormal.value = normal;
+          blendOn.value = normal ? 1 : 0;
           captureReflection();
           render();
         };
@@ -1336,6 +1505,8 @@ uniform vec2 wPlane;`,
           setColour,
           setDetail,
           setSplats,
+          setNormalSplats,
+          setDetailNormal,
           setSky,
         });
       }
@@ -1490,39 +1661,83 @@ uniform vec2 wPlane;`,
     };
   }, [stage, detailSrc, splatsKnown]);
 
-  // The map's colour splats in place of the detail texture, once both their
-  // textures have loaded. Either failing leaves the detail texture.
+  // The map's splats in place of the detail texture, and its detail normal
+  // texture, once their textures have loaded. Colour splats need both of
+  // theirs, and either failing leaves the detail texture. Detail normal
+  // splats take the engine's stand-ins for any that fail: a flat normal for a
+  // texture, and the first channel alone for the distribution.
   useEffect(() => {
     if (!stage || !splats) return;
     let cancelled = false;
     const loaded: THREE.Texture[] = [];
+    const keep = (tex: THREE.Texture) => {
+      if (cancelled) tex.dispose();
+      else loaded.push(tex);
+      return tex;
+    };
     const load = (src: string, wrap: THREE.Wrapping) =>
       new THREE.TextureLoader().loadAsync(src).then((tex) => {
-        if (cancelled) tex.dispose();
-        else loaded.push(tex);
-        // Weights and patterns are data, which the engine adds as stored.
+        keep(tex);
+        // Weights, patterns and normals are data, which the engine uses as
+        // stored.
         tex.colorSpace = THREE.NoColorSpace;
         tex.wrapS = wrap;
         tex.wrapT = wrap;
         return tex;
       });
-    Promise.all([
-      load(splats.detailSrc, THREE.RepeatWrapping),
-      load(splats.distribution.src, THREE.ClampToEdgeWrapping),
-    ])
-      .then(([detail, distribution]) => {
+    const { colour, normals, detailNormalSrc } = splats;
+    if (colour)
+      Promise.all([
+        load(colour.detailSrc, THREE.RepeatWrapping),
+        load(colour.distribution.src, THREE.ClampToEdgeWrapping),
+      ])
+        .then(([detail, distribution]) => {
+          if (cancelled) return;
+          stage.setSplats({
+            detail,
+            distribution,
+            texScales: colour.distribution.texScales,
+            texMults: colour.distribution.texMults,
+          });
+        })
+        .catch(() => {});
+    if (normals) {
+      const standIn = (rgba: [number, number, number, number]) => () =>
+        keep(onePixel(rgba));
+      const flat = standIn([127, 127, 255, 127]);
+      const firstChannel = standIn([255, 0, 0, 0]);
+      const { src } = normals.distribution;
+      Promise.all([
+        src
+          ? load(src, THREE.ClampToEdgeWrapping).catch(firstChannel)
+          : firstChannel(),
+        Promise.all(
+          normals.normalSrcs.map((n) =>
+            n ? load(n, THREE.RepeatWrapping).catch(flat) : flat(),
+          ),
+        ),
+      ]).then(([distribution, textures]) => {
         if (cancelled) return;
-        stage.setSplats({
-          detail,
+        stage.setNormalSplats({
+          normals: textures,
           distribution,
-          texScales: splats.distribution.texScales,
-          texMults: splats.distribution.texMults,
+          alpha: normals.alpha,
+          texScales: normals.distribution.texScales,
+          texMults: normals.distribution.texMults,
         });
-      })
-      .catch(() => {});
+      });
+    }
+    if (detailNormalSrc)
+      load(detailNormalSrc, THREE.ClampToEdgeWrapping)
+        .then((tex) => {
+          if (!cancelled) stage.setDetailNormal(tex);
+        })
+        .catch(() => {});
     return () => {
       cancelled = true;
       stage.setSplats(null);
+      stage.setNormalSplats(null);
+      stage.setDetailNormal(null);
       for (const tex of loaded) tex.dispose();
     };
   }, [stage, splats]);
