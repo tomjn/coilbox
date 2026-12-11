@@ -49,6 +49,19 @@ describe("levelGround", () => {
     }
   });
 
+  it("flattens the core at a level it is given, where one is", () => {
+    const out = levelGround(
+      { heights: ramp(101, 0) },
+      [town(0, 0, 5), town(30, 0, 5)],
+      frame,
+      [0.25],
+    );
+    for (const x of [-3, -1, 2, 3])
+      expect(at(out.heights, 0, x, 1)).toBeCloseTo(0.25, 6);
+    // The second town has no level given, so it takes its own land's mean.
+    expect(at(out.heights, 0, 30, 0)).toBeCloseTo(0.68, 2);
+  });
+
   it("leaves the land past the skirt alone", () => {
     const before = ramp(101, 0);
     const out = levelGround({ heights: before }, [town(0, 0, 5)], frame);

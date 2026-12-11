@@ -8,7 +8,13 @@
 import type { GalaxyDoc } from "../model";
 import type { PlanetId } from "../planets";
 import { type CrossingPlan, planCrossings } from "./crossingPlan";
-import { type FerryPier, ferryPiers, onApron } from "./ferries";
+import {
+  type FerryPier,
+  ferryPiers,
+  onApron,
+  TERMINAL_LEVEL,
+  terminalSite,
+} from "./ferries";
 import { type GroundPlan, planGround } from "./groundLayer";
 import {
   type HeightGrid,
@@ -113,10 +119,13 @@ export function layoutLevelledMap(
       piers,
     };
   }
+  const levelledTowns = towns.filter((town) => !opts.skip.has(town.node));
   const levelled = levelGround(
     { heights, extension },
-    towns.filter((town) => !opts.skip.has(town.node)),
+    // And under each ferry terminal's apron, cut flat near the sea's level.
+    [...levelledTowns, ...piers.map(terminalSite)],
     { worldWidth: surface.worldWidth, worldDepth: surface.worldDepth },
+    [...levelledTowns.map(() => undefined), ...piers.map(() => TERMINAL_LEVEL)],
   );
   const layout = layoutStrategicMap(galaxy, levelled.heights, opts.maxSegments);
   // Each open town laid out on the levelled ground, as it is drawn, and the

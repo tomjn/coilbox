@@ -153,16 +153,20 @@ function levelGrid(
 /**
  * The grids with the ground under every town levelled, so buildings can stand
  * on it. The levels come from the map's own heights and are used for the wider
- * grids too, so all three agree. Returns new grids and never writes to the
+ * grids too, so all three agree. A level given in `fixed`, as a grid value,
+ * is used for its town instead. Returns new grids and never writes to the
  * ones it is given, and returns `grids` itself when there are no towns.
  */
 export function levelGround<G extends GroundGrids>(
   grids: G,
   towns: Town[],
   frame: LevelFrame,
+  fixed: readonly (number | undefined)[] = [],
 ): G {
   if (towns.length === 0) return grids;
-  const levels = townLevels(grids.heights, towns, frame);
+  const levels = townLevels(grids.heights, towns, frame).map(
+    (level, k) => fixed[k] ?? level,
+  );
   const out: G = {
     ...grids,
     heights: levelGrid(grids.heights, 0, towns, levels, frame),

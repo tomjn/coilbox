@@ -6,7 +6,7 @@
  */
 import type { PlannedCrossing } from "./crossingPlan";
 import type { MapPoint } from "./provinces";
-import { CITY_RADIUS } from "./towns";
+import { CITY_RADIUS, type Town } from "./towns";
 
 /**
  * The shortest stretch of open water, in world units, that has a pier at
@@ -166,3 +166,29 @@ export function onApron(
       return Math.abs(along) <= r.w / 2 && Math.abs(across) <= r.d / 2;
     });
 }
+
+/** The radius of ground levelled under a terminal's apron: its half diagonal, a little over. */
+const LEVEL_RADIUS = 0.65;
+
+/**
+ * The patch of ground levelled under the terminal at `pier`, as a town the
+ * levelling takes: a circle over its apron. It is levelled to
+ * {@link TERMINAL_LEVEL}, so the apron is cut flat into a rising shore.
+ */
+export function terminalSite(pier: FerryPier): Town {
+  const { x, z } = terminalApron(pier);
+  return {
+    node: -1,
+    x,
+    z,
+    radius: LEVEL_RADIUS,
+    capital: false,
+    seed: 0,
+    axis: 0,
+    aspect: 1,
+    waves: [0, 0, 0],
+  };
+}
+
+/** The level a terminal's ground is cut to, as a heightmap value: the lowest land. */
+export const TERMINAL_LEVEL = 1 / 255;
