@@ -18,6 +18,7 @@ import { useHeatmapLayer } from "@/lib/useHeatmapLayer";
 import { fieldFromGrid } from "@/placement/terrain";
 import { useHeightGrid } from "@/placement/useHeightGrid";
 import { MapPreview3D } from "../../../mapconv/pages/components/MapPreview3D";
+import { useMapDetailTexture } from "../../../mapconv/pages/components/mapDetailTexture";
 import type { ExpandBounds } from "../../../mapconv/pages/components/useExpandedFrame";
 import type { DemoInfo, ReplayTrackUnitType } from "../../bindings";
 import { useUnitsyncHeightField, useUnitsyncMapSkybox } from "../../config";
@@ -82,7 +83,12 @@ import { ViewAsChoice } from "./ReplayViewAs";
 /** What `MapPreview3D` needs besides the scene hook and the sky. */
 export type Preview3D = Omit<
   ComponentProps<typeof MapPreview3D>,
-  "onScene" | "worldWidth" | "worldHeight" | "className" | "skyboxSrc"
+  | "onScene"
+  | "worldWidth"
+  | "worldHeight"
+  | "className"
+  | "skyboxSrc"
+  | "detailSrc"
 >;
 
 /** Set by `ReplayDetailPage` on its content area and by `ReplayTimelineDock`
@@ -163,6 +169,7 @@ export function ReplayMap3D({
   });
   const { ev, field, orderField, world } = layers;
   const skybox = useUnitsyncMapSkybox(enginePath, dataDir, mapName);
+  const detailSrc = useMapDetailTexture({ enginePath, dataDir, mapName });
 
   const [handle, setHandle] = useState<MapScene3D | null>(null);
 
@@ -385,6 +392,7 @@ export function ReplayMap3D({
             framed={false}
             mapTools={false}
             skyboxSrc={skybox.dataUrl}
+            detailSrc={detailSrc}
             worldWidth={world.worldWidth || 1}
             worldHeight={world.worldHeight || 1}
             expandBounds={expandBounds}

@@ -6,6 +6,7 @@ import {
   useUnitsyncMapSkybox,
   useUnitsyncMinimap,
 } from "../../../content/config";
+import { useMapDetailTexture } from "../../../mapconv/pages/components/mapDetailTexture";
 import { usePreferredTarget } from "../../../play/config";
 
 /**
@@ -37,6 +38,7 @@ export function useMissionMapAssets(
     exactHeights ? mapName : undefined,
   );
   const skybox = useUnitsyncMapSkybox(enginePath, dataDir, mapName);
+  const detailSrc = useMapDetailTexture({ enginePath, dataDir, mapName });
   const heights = useHeightGrid(
     heightField.url ?? undefined,
     heightField.data?.width,
@@ -111,6 +113,8 @@ export function useMissionMapAssets(
      *  which is the space the scenario's own positions are in. */
     startPositions: minimap.startPositions,
     skyboxSrc: skybox.dataUrl,
+    /** The detail texture the engine draws over the map, for `MapPreview3D`. */
+    detailSrc,
     minHeight: heightmap.data?.minHeight ?? 0,
     maxHeight: heightmap.data?.maxHeight ?? 0,
     // World extent = (samples − 1) × 8 elmos, matching MapDetailPage.

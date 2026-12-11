@@ -28,6 +28,7 @@ import { notify } from "@/notify/notify";
 import { isProfileHidden } from "@/profile/hidden";
 import { useMetalGrid } from "../../mapconv/metalGrid";
 import { MapPreview3D } from "../../mapconv/pages/components/MapPreview3D";
+import { useMapDetailTexture } from "../../mapconv/pages/components/mapDetailTexture";
 import { PlayabilityPanel } from "../../mapconv/pages/components/PlayabilityPanel";
 import { heightsOf } from "../../mapconv/playability";
 import { useHeightGrid } from "../../placement/useHeightGrid";
@@ -123,6 +124,11 @@ export default function MapDetailPage() {
     selected?.rootPath,
     decoded,
   );
+  const detailSrc = useMapDetailTexture({
+    enginePath: selected?.enginePath,
+    dataDir: selected?.rootPath,
+    mapName: decoded,
+  });
   // The map's trees and rocks on the 3D preview (issue #5838), with the
   // feature types of the player's last skirmish game, since a map shown on its
   // own has none.
@@ -285,6 +291,7 @@ export default function MapDetailPage() {
         textureSrc={minimap.url ?? undefined}
         appearance={minimap.appearance}
         skyboxSrc={skybox.dataUrl}
+        detailSrc={detailSrc}
         minHeight={heightmap.data?.minHeight ?? 0}
         maxHeight={heightmap.data?.maxHeight ?? 0}
         worldWidth={world.worldWidth || 16}

@@ -949,6 +949,7 @@ export const ScenarioMapScene = forwardRef<
         heightWords: assets.heightWords,
         textureSrc: assets.textureSrc,
         skyboxSrc: assets.skyboxSrc,
+        detailSrc: assets.detailSrc,
         appearance: assets.appearance,
         minHeight: assets.minHeight,
         maxHeight: assets.maxHeight,

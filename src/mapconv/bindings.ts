@@ -154,6 +154,17 @@ export const mcReadSkybox = defineCommand<
 >("coilbox-mapconv", "mc_read_skybox");
 
 /**
+ * One of a map folder's own `resources` textures, such as `detailTex`, decoded
+ * to a PNG `data:` URL for the 3D preview. Looked for the engine's way, as
+ * written and then under `maps/`. `dataUrl` is null when the map names none or
+ * the file will not read.
+ */
+export const mcReadMapTexture = defineCommand<
+  { path: string; resource: string },
+  { dataUrl?: string | null }
+>("coilbox-mapconv", "mc_read_map_texture");
+
+/**
  * Decode an image to its true pixel size plus a small preview thumbnail. `max`
  * sets the thumbnail's longest side, 320 by default, and the 3D preview asks for
  * a larger heightmap so displacement has enough detail.

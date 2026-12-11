@@ -37,6 +37,7 @@ import {
 } from "../../skyboxNote";
 import { generatedSkyCanvas } from "../../skyCanvas";
 import { skyboxImageKind } from "../../skyPanorama";
+import { detailTiling } from "./mapDetailTexture";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
 import { WheelCoalescer } from "./wheelCoalescer";
 import { groundHit, releaseWheel } from "./wheelGate";
@@ -52,11 +53,11 @@ function colorFrom(rgb: Rgb | null | undefined, fallback: number): THREE.Color {
     : new THREE.Color(fallback);
 }
 
-/** A small tiling grey-centred noise texture, used as the generic detail overlay
- * when a map ships no `detailtex` of its own. Grey (~0.5) is neutral under the
- * shader's `detail * 2` multiply; the noise breaks up base-texture blur when
- * zoomed in and mip-averages back to neutral from a distance. Mirrored wrapping
- * tiles it seamlessly (no visible seam grid). */
+/** A small tiling grey-centred noise texture, the detail texture when neither
+ * the map's own nor the engine's will read. Grey (~0.5) adds nothing under the
+ * shader's `detail * 2 - 1`; the noise breaks up base-texture blur when zoomed
+ * in and mip-averages back to neutral from a distance. Mirrored wrapping tiles
+ * it seamlessly (no visible seam grid). */
 function makeProceduralDetail(): THREE.Texture {
   const size = 256;
   const canvas = document.createElement("canvas");
@@ -237,12 +238,6 @@ const WIRE_SEGMENTS = 70;
  * coordinates friendly regardless of true map size. Height is scaled by the
  * same factor, so vertical proportions stay physically correct. */
 const BASE = 100;
-/** How many times the detail texture repeats across the map's longest side, and
- * how strongly it modulates the base colour (0 = off, 1 = full engine-style
- * `detail * 2` multiply). Emulates the engine's tiled detail texture that hides
- * base-texture blur on close zoom. */
-const DETAIL_TILES = 40;
-const DETAIL_STRENGTH = 0.7;
 /** Water plane subdivisions — dense enough to resolve fine animated ripple
  * normals without aliasing (the preview is viewed from a height, so ripples read
  * as many small crests, not a few large waves). */
@@ -270,10 +265,10 @@ type Stage = {
   setRelief: (
     relief: { tex: THREE.Texture; min: number; max: number } | null,
   ) => void;
-  /** Drape the colour, with its detail texture, or take it off with null. */
-  setColour: (
-    colour: { tex: THREE.Texture; detail: THREE.Texture } | null,
-  ) => void;
+  /** Drape the colour, or take it off with null. */
+  setColour: (colour: THREE.Texture | null) => void;
+  /** Lay the detail texture over the colour, or take it off with null. */
+  setDetail: (detail: THREE.Texture | null) => void;
   /** The map's own sky, or null for the one built from its mapinfo. */
   setSky: (sky: THREE.Texture | null) => void;
 };
@@ -379,9 +374,14 @@ export function MapPreview3D({
   heightSrc?: string;
   /** Pre-resolved colour source (data URL); used instead of `texturePath`. */
   textureSrc?: string;
-  /** Optional detail-texture source (data URL) — the map's own `detailtex` when
-   * it ships one; otherwise a generic procedural detail texture is used. */
-  detailSrc?: string;
+  /**
+   * The detail texture the engine would draw over this map, as a `data:` URL:
+   * the map's own `resources.detailTex`, else the engine's default (issue
+   * #5862). Null when neither will read, and a grain of the preview's own is
+   * drawn instead. Undefined while it is still being read, and no grain is
+   * drawn until it lands.
+   */
+  detailSrc?: string | null;
   /**
    * The map's own 16 bit heights, displaced from directly (issue #1730).
    *
@@ -711,37 +711,39 @@ export function MapPreview3D({
           ...(voidClip ? { clippingPlanes: voidClip } : {}),
         });
         const plainCompile = material.onBeforeCompile;
-        // Tiled detail-texture multiply, patched into the standard material: after
-        // the base colour is sampled, modulate it by the detail texture sampled at a
-        // higher tiling frequency. `detail * 2` centres neutral at mid-grey, the
-        // engine's convention, and `detailStrength` fades the whole effect. Only
-        // on while there is a colour to modulate, so never on the wireframe.
+        // The detail texture, patched into the standard material the way the
+        // engine's SMFFragProg.glsl draws it: tiled once every 50 elmos, each
+        // texel taken from 0..1 to -1..+1 and added to the colour before
+        // lighting, so mid grey changes nothing. The engine adds to the
+        // texture's own values, which three has already turned linear, so the
+        // sum is made on the colour turned back. Only on while there is a
+        // colour to add to, so never on the wireframe, and `detailOn` holds it
+        // off until a detail texture lands.
         const detailMap: { value: THREE.Texture | null } = { value: null };
+        const detailOn = { value: 0 };
         const detailCompile = (
           shader: THREE.WebGLProgramParametersWithUniforms,
         ) => {
           shader.uniforms.detailMap = detailMap;
+          shader.uniforms.detailOn = detailOn;
           shader.uniforms.detailRepeat = {
-            value: new THREE.Vector2(
-              (DETAIL_TILES * planeW) / BASE,
-              (DETAIL_TILES * planeH) / BASE,
-            ),
+            value: new THREE.Vector2(...detailTiling(worldWidth, worldHeight)),
           };
-          shader.uniforms.detailStrength = { value: DETAIL_STRENGTH };
           shader.fragmentShader = shader.fragmentShader
             .replace(
               "#include <common>",
               `#include <common>
 uniform sampler2D detailMap;
 uniform vec2 detailRepeat;
-uniform float detailStrength;`,
+uniform float detailOn;`,
             )
             .replace(
               "#include <map_fragment>",
               `#include <map_fragment>
 {
-  vec3 detail = texture2D( detailMap, vMapUv * detailRepeat ).rgb;
-  diffuseColor.rgb *= mix( vec3( 1.0 ), detail * 2.0, detailStrength );
+  vec3 detail = texture2D( detailMap, vMapUv * detailRepeat ).rgb * 2.0 - 1.0;
+  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb + detail * detailOn;
+  diffuseColor.rgb = sRGBTransferEOTF( vec4( max( raw, 0.0 ), 1.0 ) ).rgb;
 }`,
             );
         };
@@ -1223,11 +1225,17 @@ uniform vec2 wPlane;`,
         const setColour: Stage["setColour"] = (colour) => {
           if (cancelled) return;
           const on = !!colour && !forceWireframe;
-          material.map = on ? colour.tex : null;
+          material.map = on ? colour : null;
           material.color.set(on ? 0xffffff : bareGround);
-          detailMap.value = on ? colour.detail : null;
           material.onBeforeCompile = on ? detailCompile : plainCompile;
           material.needsUpdate = true;
+          captureReflection();
+          render();
+        };
+        const setDetail: Stage["setDetail"] = (detail) => {
+          if (cancelled) return;
+          detailMap.value = detail;
+          detailOn.value = detail ? 1 : 0;
           captureReflection();
           render();
         };
@@ -1254,6 +1262,7 @@ uniform vec2 wPlane;`,
           renderer,
           setRelief,
           setColour,
+          setDetail,
           setSky,
         });
       }
@@ -1350,49 +1359,61 @@ uniform vec2 wPlane;`,
     };
   }, [stage, grid, heightPicture, reliefMin, reliefMax]);
 
-  // The colour, with its detail texture: the map's own `detailtex` when it has
-  // one, else a generic procedural one, tiled over the colour to break up its
-  // blur when zoomed in.
+  // The colour, onto the stage as soon as it is here.
   useEffect(() => {
     if (!stage || !colourSrc) return;
     let cancelled = false;
-    const owned: THREE.Texture[] = [];
-    const loader = new THREE.TextureLoader();
-    (async () => {
-      let tex: THREE.Texture;
-      try {
-        tex = await loader.loadAsync(colourSrc);
-      } catch {
+    let tex: THREE.Texture | undefined;
+    new THREE.TextureLoader()
+      .loadAsync(colourSrc)
+      .then((loaded) => {
+        tex = loaded;
+        if (cancelled) return loaded.dispose();
+        loaded.colorSpace = THREE.SRGBColorSpace;
+        stage.setColour(loaded);
+        setColourOnStage(stage);
+      })
+      .catch(() => {
         if (!cancelled) setFailed(true);
-        return;
-      }
-      owned.push(tex);
-      let detail: THREE.Texture;
-      try {
-        if (!detailSrc) throw new Error("no detail texture of its own");
-        detail = await loader.loadAsync(detailSrc);
-        detail.wrapS = THREE.RepeatWrapping;
-        detail.wrapT = THREE.RepeatWrapping;
-      } catch {
-        detail = makeProceduralDetail();
-      }
-      owned.push(detail);
-      if (cancelled) {
-        for (const t of owned) t.dispose();
-        return;
-      }
-      tex.colorSpace = THREE.SRGBColorSpace;
-      detail.colorSpace = THREE.NoColorSpace;
-      stage.setColour({ tex, detail });
-      setColourOnStage(stage);
-    })();
+      });
     return () => {
       cancelled = true;
       setColourOnStage((on) => (on === stage ? null : on));
       stage.setColour(null);
-      for (const t of owned) t.dispose();
+      tex?.dispose();
     };
-  }, [stage, colourSrc, detailSrc]);
+  }, [stage, colourSrc]);
+
+  // The detail texture over the colour, tiled to break up its blur up close:
+  // the one the engine would draw, else a grain of the preview's own when
+  // neither the map's nor the engine's would read. Nothing while it is still
+  // being read, so the grain does not change under the viewer.
+  useEffect(() => {
+    if (!stage || detailSrc === undefined) return;
+    let cancelled = false;
+    let tex: THREE.Texture | undefined;
+    const lay = (loaded: THREE.Texture) => {
+      tex = loaded;
+      if (cancelled) return loaded.dispose();
+      loaded.colorSpace = THREE.NoColorSpace;
+      stage.setDetail(loaded);
+    };
+    if (detailSrc === null) lay(makeProceduralDetail());
+    else
+      new THREE.TextureLoader()
+        .loadAsync(detailSrc)
+        .then((loaded) => {
+          loaded.wrapS = THREE.RepeatWrapping;
+          loaded.wrapT = THREE.RepeatWrapping;
+          lay(loaded);
+        })
+        .catch(() => lay(makeProceduralDetail()));
+    return () => {
+      cancelled = true;
+      stage.setDetail(null);
+      tex?.dispose();
+    };
+  }, [stage, detailSrc]);
 
   // The map's own skybox when it ships one that reads. A skybox that will not
   // read says so on the preview rather than looking the same as a map that
