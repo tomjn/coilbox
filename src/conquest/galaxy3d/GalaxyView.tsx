@@ -24,6 +24,8 @@ import { bodyLabel, type VoidBody } from "./bodies";
 import { buildCityLayer } from "./cityLayer";
 import { buildCueLayer } from "./cueLayer";
 import { buildEndMarkerLayer } from "./endMarkerLayer";
+import { terminalApron } from "./ferries";
+import { buildFerryLayer } from "./ferryLayer";
 import { createFocus } from "./focus";
 import { buildForestLayer, type ForestLayer } from "./forest3d/forestLayer";
 import type { ForestPlantInput } from "./forest3d/plant";
@@ -771,11 +773,15 @@ export function GalaxyView({
       planet: terrainBiomes.planet,
       seed: hashString(galaxy.id),
       towns: map.towns ?? [],
-      townGround: townClearings(
-        map.towns ?? [],
-        map.plans,
-        openTownGrid(terrainBiomes.planet) ?? OPEN_GRID,
-      ),
+      townGround: [
+        ...townClearings(
+          map.towns ?? [],
+          map.plans,
+          openTownGrid(terrainBiomes.planet) ?? OPEN_GRID,
+        ),
+        // A ferry terminal's apron, which stands on the shore.
+        ...map.piers.map(terminalApron),
+      ],
       // A landmark stands in place of a town, on a site as wide as one.
       cleared: [...(landmarkSites?.keys() ?? [])].map((i) => {
         const [px, py] = galaxy.nodes[i].pos;
@@ -978,6 +984,14 @@ export function GalaxyView({
           riverEdge,
         );
       }
+      // A pier at each end of a long sea crossing. See ferries.ts.
+      buildFerryLayer(
+        scene,
+        disposables,
+        surface,
+        map.piers,
+        terrainBiomes?.planet,
+      );
       if (plantedForest && map.extension && terrainBiomes) {
         forest = buildForestLayer(
           scene,

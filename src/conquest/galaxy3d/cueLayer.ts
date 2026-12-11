@@ -12,6 +12,7 @@ import {
 } from "./crossingLine";
 import { type CrossingPlan, coastOf, planCrossings } from "./crossingPlan";
 import { dashPolyline, sharedBorderLines } from "./cueLines";
+import { seaPastPiers } from "./ferries";
 import type { GroundLayer } from "./groundLayer";
 import type { WorldPos } from "./layout";
 import {
@@ -280,7 +281,15 @@ export function buildCueLayer(
     const stretches: [MapPoint[], boolean][] = route
       ? [
           [tracksPainted ? [] : route.jettyA, false],
-          [route.sea, true],
+          // A long crossing's line starts where its piers end. See ferries.ts.
+          [
+            planned
+              ? seaPastPiers(route.sea, route.jettyA, route.jettyB, (x, y) =>
+                  surface.mapToWorldXZ(x, y),
+                )
+              : route.sea,
+            true,
+          ],
           [tracksPainted ? [] : route.jettyB, false],
         ]
       : // No coast to find, so the whole line between the two is the crossing.

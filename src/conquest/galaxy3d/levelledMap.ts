@@ -8,6 +8,7 @@
 import type { GalaxyDoc } from "../model";
 import type { PlanetId } from "../planets";
 import { type CrossingPlan, planCrossings } from "./crossingPlan";
+import { type FerryPier, ferryPiers, onApron } from "./ferries";
 import { type GroundPlan, planGround } from "./groundLayer";
 import {
   type HeightGrid,
@@ -40,6 +41,8 @@ export interface LevelledMap {
   towns: Town[] | undefined;
   /** Each open town's layout, by node index. Empty where none is drawn. */
   plans: ReadonlyMap<number, OpenTownPlan>;
+  /** A ferry terminal at each end of every long sea crossing. See ferries.ts. */
+  piers: FerryPier[];
 }
 
 export function layoutLevelledMap(
@@ -68,11 +71,17 @@ export function layoutLevelledMap(
       plan: undefined,
       towns: undefined,
       plans: new Map(),
+      piers: [],
     };
   }
   const grid = openTownGrid(opts.planet);
 
   const crossingPlan = planCrossings(galaxy, surface);
+  // Levelling leaves the sea where it was, so the terminals stand where the
+  // first layout puts them.
+  const piers = ferryPiers(crossingPlan.crossings.values(), (x, y) =>
+    surface.mapToWorldXZ(x, y),
+  );
   const planned: { towns?: Town[] } = {};
   const plan = planGround(
     galaxy,
@@ -101,6 +110,7 @@ export function layoutLevelledMap(
       plan,
       towns,
       plans: new Map(),
+      piers,
     };
   }
   const levelled = levelGround(
@@ -129,6 +139,7 @@ export function layoutLevelledMap(
                   level,
                 )
               : undefined,
+            onApron(piers),
           ),
         )
       : new Map<number, OpenTownPlan>();
@@ -146,5 +157,6 @@ export function layoutLevelledMap(
         : plan,
     towns,
     plans,
+    piers,
   };
 }

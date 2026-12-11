@@ -41,18 +41,26 @@ export function openTownGrid(
   return style === "sealed" && isSealedPlanet(planet) ? undefined : OPEN_GRID;
 }
 
-/** The ground towns are built on: fit where it is flat and dry. */
+/**
+ * The ground towns are built on: fit where it is flat and dry, and not
+ * `taken` by something else, such as a ferry terminal's apron.
+ */
 export function townGround(
   surface: Pick<
     TerrainSurface,
     "groundHeightAtWorld" | "heightScale" | "scale"
   >,
   riverEdge?: TownGround["riverEdge"],
+  taken: (x: number, z: number) => boolean = () => false,
 ): TownGround {
   // A heightmap pixel of 1 in 255 is the lowest land, so half that is sea.
   const sea = (0.5 / 255) * surface.heightScale * surface.scale;
   const height = (x: number, z: number) => surface.groundHeightAtWorld(x, z);
-  return { buildable: buildableAt(height, sea, SLOPE_STEP), riverEdge };
+  const fit = buildableAt(height, sea, SLOPE_STEP);
+  return {
+    buildable: (x, z) => (taken(x, z) ? 0 : fit(x, z)),
+    riverEdge,
+  };
 }
 
 /**
