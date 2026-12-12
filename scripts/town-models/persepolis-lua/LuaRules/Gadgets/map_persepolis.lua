@@ -30,7 +30,7 @@ end
 -- How far the mesh falls per elmo outward from a roof.
 local FALL = 1.0
 -- The highest a roof lifts the mesh, in elmos above the building's base.
-local CAP = 600
+local CAP = 300
 -- The cell this works in, in elmos. The engine's mesh is 16 by default.
 local CELL = 16
 -- The edge of a roof is taken this far out past the building's footprint.
