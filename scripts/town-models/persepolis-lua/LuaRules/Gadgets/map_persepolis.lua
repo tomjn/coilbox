@@ -1,7 +1,7 @@
 function gadget:GetInfo()
   return {
     name = "Persepolis buildings",
-    desc = "Lifts aircraft over Persepolis's buildings and makes its bollards block movement but not shots",
+    desc = "Lifts aircraft over Persepolis's buildings and makes its bollards and tower tops block movement but not shots",
     author = "AF",
     license = "GNU GPL, v2 or later",
     layer = 10,
@@ -192,6 +192,11 @@ local function settleBollards()
       -- under any ground unit's crush strength, so units would walk through.
       Spring.SetFeatureBlocking(id, true, true, false, false, false)
       n = n + 1
+    elseif fd and fd.name:sub(1, #TOP) == TOP then
+      -- A tower's part above its plinth stays solid to units but lets shots
+      -- and the weapons' line of fire checks through, so units fight over
+      -- the plinths. It is not crushable, for the same reason as the bollards.
+      Spring.SetFeatureBlocking(id, true, true, false, false, false)
     elseif fd and fd.name:sub(1, #STREET) == STREET then
       -- Lamps, signals and trees block nothing: not units, shots or rays.
       Spring.SetFeatureBlocking(id, false, false, false, false)

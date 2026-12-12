@@ -22,7 +22,8 @@ end
 -- cannon's path is its shell's arc, low or high as the engine aims it, and
 -- other weapons' is a straight line. A target the player ordered stays: that
 -- is the player's call. Starburst and other climbing missiles, bombs and
--- torpedoes are left alone.
+-- torpedoes are left alone. The parts of the towers above their plinths let
+-- shots through, so only the plinths count.
 
 -- Cells of the grid the buildings are kept in, in elmos.
 local CELL = 128
@@ -37,7 +38,6 @@ local MAX_PIECES = 64
 local GAME_SPEED = Game.gameSpeed or 30
 
 local PREFIX = "psp_"
-local TOP = "pst_"
 local BOLLARDS = "psp_bollards"
 local STREET = "psp_street"
 
@@ -74,8 +74,8 @@ local watched = {}
 local armed = {}
 local armedList = {}
 
+-- Only the plinths: shots pass through the parts above them.
 local function isBuilding(name)
-  if name:sub(1, #TOP) == TOP then return true end
   return name:sub(1, #PREFIX) == PREFIX and name:sub(1, #BOLLARDS) ~= BOLLARDS and name:sub(1, #STREET) ~= STREET
 end
 
