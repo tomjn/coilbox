@@ -23,7 +23,9 @@ end
 -- One cut off only by the top edge is far off and hides nothing, so it stays.
 -- The towers beside one that fades for the screen's edge fade with it, so a
 -- block does not leave a single tower standing in front of the street. So
--- does any tower between the camera and a unit the player can see.
+-- does any tower between the camera and a unit the player can see, or a unit
+-- within NEAR of being behind it. A part that has gone stays gone for LINGER
+-- after nothing wants it gone.
 --
 -- This is a gadget because Lua may only hide a feature its team controls, and
 -- map features belong to Gaia: a widget's Spring.SetFeatureNoDraw on one does
@@ -43,6 +45,13 @@ end
 local FADE = 0.2 -- seconds
 local fadeSeconds = FADE
 local HOLD = 0.1 -- seconds
+-- A part that has gone waits this long after it is no longer wanted gone
+-- before it comes back, so aircraft and fast units crossing the view do not
+-- flick the towers in and out.
+local LINGER = 3 -- seconds
+-- A unit this near a part, in elmos, counts as behind it, so the part goes
+-- before the unit reaches it rather than as it clips it.
+local NEAR = 64
 -- Less than this share of a part's box on screen, and the rest off the bottom
 -- or a side, and it fades.
 local ONSCREEN = 0.3
@@ -170,6 +179,8 @@ local function topOf(id, defID)
     id = id,
     def = defID,
     box = { x - half, y + plinth, z - half, x + half, y + def.height, z + half },
+    -- The box grown by NEAR, except at its foot, which the plinth hides.
+    near = { x - half - NEAR, y + plinth, z - half - NEAR, x + half + NEAR, y + def.height + NEAR, z + half + NEAR },
     fades = high <= y + plinth,
     base = y,
     foot = { x - hx, z - hz, x + hx, z + hz },
@@ -366,13 +377,15 @@ local function gatherUnits()
   return n
 end
 
--- Whether a part's box, on screen from x0, y0 to x1, y1, stands between the
--- camera and any of the first n units gathered.
-local function hidesUnit(t, n, x0, y0, x1, y1, cx, cy, cz)
+-- Whether a part's box grown by NEAR stands between the camera and any of the
+-- first n units gathered.
+local function hidesUnit(t, n, cx, cy, cz)
+  if n == 0 then return false end
+  local x0, y0, x1, y1 = onScreen(t.near)
   for i = 1, n do
     local sx, sy = unitSX[i], unitSY[i]
     if not x0 or (sx >= x0 and sx <= x1 and sy >= y0 and sy <= y1) then
-      if crosses(t.box, cx, cy, cz, unitX[i], unitY[i], unitZ[i]) then return true end
+      if crosses(t.near, cx, cy, cz, unitX[i], unitY[i], unitZ[i]) then return true end
     end
   end
   return false
@@ -402,7 +415,7 @@ function gadget:Update()
       t.edge = nearEdge(x0, y0, x1, y1, vsx, vsy)
       t.want = t.edge
         or (ax ~= nil and crosses(b, ax, ay, az, bx, by, bz))
-        or hidesUnit(t, units, x0, y0, x1, y1, cx, cy, cz)
+        or hidesUnit(t, units, cx, cy, cz)
     end
   end
   -- Only the towers beside one at the edge, not theirs in turn, or a whole
@@ -429,11 +442,12 @@ function gadget:Update()
     end
     local wanted = t.want
     -- A change of direction waits HOLD before it starts, so a cursor crossing
-    -- the edge of a tower does not flicker it.
+    -- the edge of a tower does not flicker it, and LINGER before a part that
+    -- has gone comes back.
     local out = t.state == FADING_OUT or t.state == HIDDEN
     if wanted ~= out then
       t.since = t.since or now
-      if now - t.since >= HOLD then
+      if now - t.since >= (out and LINGER or HOLD) then
         t.since = nil
         t.state = wanted and FADING_OUT or FADING_IN
         t.pending, t.nextSnap = true, nil
