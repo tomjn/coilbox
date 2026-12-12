@@ -94,6 +94,8 @@ local VIEW = { w = 1920, h = 1080 }
 
 state.open = true
 state.tab = "now"
+-- units selected, so the footer saves them; Capture is checked further down
+state.hasSelection = true
 local L = MODEL.layout(state, measure, VIEW, TEXT)
 
 check("layout has a background rect first", L.rects[1].kind == "panel", show(L.rects[1]))
@@ -176,7 +178,7 @@ check("Save selection has a floppy disk before its label", (function()
 		end
 	end
 	for _, t in ipairs(L.texts) do
-		if t.text == "Save selection" then
+		if t.text == "Save as blueprint" then
 			return icons == 3 and t.x > save.x + MODEL.PAD + MODEL.SMALL
 		end
 	end
@@ -222,16 +224,55 @@ end)())
 check("labels sit on the middle of their buttons", (function()
 	local saveHit = hitsOf(L, "save")[1]
 	for _, t in ipairs(L.texts) do
-		if t.text == "Save selection" then
+		if t.text == "Save as blueprint" then
 			return t.y == saveHit.y + saveHit.h / 2
 		end
 	end
 	return false
 end)())
-check("Save ground sits right of Save selection on the same line (issue #4798)", (function()
-	local save, ground = hitsOf(L, "save")[1], hitsOf(L, "saveGround")[1]
-	return #hitsOf(L, "saveGround") == 1 and ground.x > save.x + save.w and ground.y == save.y and #textsWith(L, "Save ground") == 1
-end)(), show(hitsOf(L, "saveGround")))
+check("with units selected the footer saves them and offers no Capture", #hitsOf(L, "save") == 1 and #hitsOf(L, "capture") == 0 and #textsWith(L, "Save as blueprint") == 1)
+check("with no terraform in the match there is no terrain switch", #hitsOf(L, "captureTerrain") == 0 and #rectsOf(L, "track") == 0)
+
+-- nothing selected: Capture, and the terrain switch where the match has terraform
+local capturing = MODEL.new()
+MODEL.refresh(capturing, ENTRIES, PLACE, game, CAN)
+capturing.open = true
+local LCap = MODEL.layout(capturing, measure, VIEW, TEXT)
+local captureHit = hitsOf(LCap, "capture")[1]
+check("with nothing selected the footer offers Capture instead of a save", captureHit ~= nil and #hitsOf(LCap, "save") == 0 and #textsWith(LCap, "Capture") == 1)
+check("Capture has a box's corners before its label", (function()
+	local icons = 0
+	for _, r in ipairs(rectsOf(LCap, "icon")) do
+		if r.x >= captureHit.x and r.x + r.w <= captureHit.x + captureHit.w then
+			icons = icons + 1
+		end
+	end
+	return icons == 8
+end)())
+local function captureColor(layout)
+	for _, r in ipairs(layout.rects) do
+		if r.kind == "button" and r.x == captureHit.x and r.y == captureHit.y then
+			return r.color
+		end
+	end
+end
+capturing.accent = { 0.5, 0.1, 0.1, 1 }
+check("Capture is plain until it waits for a drag", not same(captureColor(MODEL.layout(capturing, measure, VIEW, TEXT)), capturing.accent))
+capturing.capturing = true
+check("Capture shows pressed in the accent while it waits for a drag", same(captureColor(MODEL.layout(capturing, measure, VIEW, TEXT)), capturing.accent))
+capturing.capturing = false
+capturing.canTerraform = true
+local LTer = MODEL.layout(capturing, measure, VIEW, TEXT)
+local switchHit = hitsOf(LTer, "captureTerrain")[1]
+check("with terraform in the match a terrain switch sits right of Capture on the same line", switchHit ~= nil and switchHit.x > captureHit.x + captureHit.w and switchHit.y == captureHit.y and #textsWith(LTer, "Terrain") == 1, show(switchHit))
+local function knobX(layout)
+	return rectsOf(layout, "knob")[1].x
+end
+check("the terrain switch starts on", capturing.captureTerrain == true and same(rectsOf(LTer, "track")[1].color, capturing.accent))
+capturing.captureTerrain = false
+check("turned off, its knob moves left and its track loses the accent", knobX(MODEL.layout(capturing, measure, VIEW, TEXT)) < knobX(LTer) and not same(rectsOf(MODEL.layout(capturing, measure, VIEW, TEXT), "track")[1].color, capturing.accent))
+capturing.hasSelection = true
+check("the terrain switch stays beside Save as blueprint, since a save takes the ground too", #hitsOf(MODEL.layout(capturing, measure, VIEW, TEXT), "captureTerrain") == 1)
 check("the footer switches between the list and the grid", #hitsOf(L, "view") == 2 and hitsOf(L, "view")[1].action.view == "grid" and hitsOf(L, "view")[2].action.view == "list")
 check("docked, the side tab is the toggle", #hitsOf(L, "toggle") == 1 and hitsOf(L, "toggle")[1].x == dockTab.x, show(hitsOf(L, "toggle")))
 check("tabs and buttons are rectangles with rounded corners, not pills", (function()
@@ -608,17 +649,10 @@ check("the pager says which page of how many", #textsWith(LT, "1 / " .. math.cei
 MODEL.turnPage(tall, 1)
 local page2 = MODEL.layout(tall, measure, VIEW, TEXT)
 check("the next page starts after the last row of the first", hitsOf(page2, "place")[1].action.key == "library:" .. (shown + 1))
-check("the pager sits right of Save selection", (function()
-	for _, h in ipairs(page2.hits) do
-		if h.action.kind == "save" then
-			return pagerOf(page2)[-1].x > h.x + h.w
-		end
-	end
-end)())
-check("the pager sits right of Save ground", pagerOf(page2)[-1].x > hitsOf(page2, "saveGround")[1].x + hitsOf(page2, "saveGround")[1].w)
+check("the pager sits right of Capture", pagerOf(page2)[-1].x > hitsOf(page2, "capture")[1].x + hitsOf(page2, "capture")[1].w)
 check("every page is as tall as a full one", page2.box.h == LT.box.h, page2.box.h .. " vs " .. LT.box.h)
 do
-	-- so many pages that "10 / 400" would run into Save ground
+	-- so many pages that "10 / 400" would run into the terrain switch
 	local lots = {}
 	for i = 1, 400 * shown do
 		lots[i] = { key = "library:" .. i, name = "Entry " .. i, source = "library", ordered = false, buildings = { b("armsolar") } }
@@ -626,11 +660,14 @@ do
 	local long = MODEL.new()
 	MODEL.refresh(long, lots, PLACE, game, CAN)
 	long.open = true
+	long.canTerraform = true
+	-- the wider Save as blueprint leaves the label no room
+	long.hasSelection = true
 	MODEL.layout(long, measure, VIEW, TEXT)
 	MODEL.turnPage(long, 9)
 	local LL = MODEL.layout(long, measure, VIEW, TEXT)
-	local ground = hitsOf(LL, "saveGround")[1]
-	check("a pager label too long for the footer is left out rather than drawn over Save ground", pagerOf(LL)[-1].x > ground.x + ground.w and #textsWith(LL, "10 / 400") == 0, show(pagerOf(LL)[-1]))
+	local ground = hitsOf(LL, "captureTerrain")[1]
+	check("a pager label too long for the footer is left out rather than drawn over the terrain switch", pagerOf(LL)[-1].x > ground.x + ground.w and #textsWith(LL, "10 / 400") == 0, show({ pagerOf(LL)[-1], ground }))
 end
 MODEL.turnPage(tall, -100)
 check("turning back stops at the first page", tall.page == 0)

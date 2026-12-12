@@ -95,6 +95,24 @@ local SAVE_ICON = {
 	marks = { { 0, 0, 1, 1 } },
 	holes = { { 0.3, 0.62, 0.4, 0.24 }, { 0.2, 0.14, 0.6, 0.3 } },
 }
+-- The corners of a box being dragged out, for Capture.
+local CAPTURE_ICON = {
+	marks = {
+		{ 0, 0.86, 0.36, 0.14 },
+		{ 0, 0.64, 0.14, 0.36 },
+		{ 0.64, 0.86, 0.36, 0.14 },
+		{ 0.86, 0.64, 0.14, 0.36 },
+		{ 0, 0, 0.36, 0.14 },
+		{ 0, 0, 0.14, 0.36 },
+		{ 0.64, 0, 0.36, 0.14 },
+		{ 0.86, 0, 0.14, 0.36 },
+	},
+	holes = {},
+}
+-- A switch's track and the knob inside it, as the skeleton widget's
+M.TRACK_W = 26
+M.TRACK_H = 14
+M.KNOB = 10
 
 --- A fresh, closed panel. scale nil follows the view's height, and pos nil
 -- puts it at the right edge, vertically centred.
@@ -118,6 +136,15 @@ function M.new()
 		-- whether a blueprint's terrain changes are placed with its buildings.
 		-- Only matters in a match that has terraform.
 		terrain = true,
+		-- whether a save takes the ground changed under what it saves. Only
+		-- shown, and only used, in a match that has terraform.
+		captureTerrain = true,
+		-- whether units are selected, which makes the save button Save as
+		-- blueprint rather than Capture
+		hasSelection = false,
+		-- whether Capture is waiting for a drag on the map
+		capturing = false,
+		canTerraform = false,
 		placing = nil,
 		remainder = nil,
 		message = nil,
@@ -946,14 +973,15 @@ function M.layout(state, measure, view, words)
 	-- a button no wider than maxW, its label cut to fit when it has to be. An
 	-- icon is drawn before the label: marks in a unit square, in the label's
 	-- colour, and holes in the button's colour on top of them.
-	local function button(x, y, label, action, maxW, icon)
+	local function button(x, y, label, action, maxW, icon, pressed)
 		local w = buttonW(label, icon)
 		local before = icon and ICON or 0
 		if maxW and w > maxW then
 			w = maxW
 			label = M.truncate(label, maxW - 2 * PAD - before, measure, SMALL)
 		end
-		local fill = hovered(action) and lift(C.button) or C.button
+		local base = pressed and ACCENT or C.button
+		local fill = hovered(action) and lift(base) or base
 		rect(x, y, w, PILL, fill, "button", { radius = BR })
 		if icon then
 			-- the bottom on a whole pixel, rounded down as the label's baseline is
@@ -966,6 +994,30 @@ function M.layout(state, measure, view, words)
 			end
 		end
 		text(x + PAD + before, y + PILL / 2, SMALL, label)
+		hit(x, y, w, PILL, action)
+	end
+	-- A switch: its label, then a track with a knob, right and in the accent
+	-- when on, as the skeleton widget draws its switches. The whole of it
+	-- clicks.
+	local TRACK_W, TRACK_H, KNOB = M.TRACK_W * S, M.TRACK_H * S, M.KNOB * S
+	local function switchW(label)
+		return measure(label, SMALL) + 2 * GAP + TRACK_W
+	end
+	local function switch(x, y, label, action, on, maxW)
+		local w = math.min(maxW or math.huge, switchW(label))
+		local labelW = w - 2 * GAP - TRACK_W
+		if measure(label, SMALL) > labelW then
+			label = M.truncate(label, labelW, measure, SMALL)
+		end
+		local hot = hovered(action)
+		local mid = y + PILL / 2
+		text(x, mid, SMALL, label, (on or hot) and C.text or C.dim)
+		local trackX = x + w - TRACK_W
+		local base = on and ACCENT or C.button
+		rect(trackX, mid - TRACK_H / 2, TRACK_W, TRACK_H, hot and lift(base) or base, "track", { radius = TRACK_H / 2 })
+		local inset = (TRACK_H - KNOB) / 2
+		local knobX = on and trackX + TRACK_W - inset - KNOB or trackX + inset
+		rect(knobX, mid - KNOB / 2, KNOB, KNOB, on and C.text or C.dim, "knob", { radius = KNOB / 2 })
 		hit(x, y, w, PILL, action)
 	end
 	-- a square button holding a small drawing, given as rects inside a unit
@@ -1342,17 +1394,30 @@ function M.layout(state, measure, view, words)
 		text(px + PAD, y + LINE / 2, SMALL, M.truncate(state.message, inner, measure, SMALL), C.warn)
 	end
 
-	-- footer: the two saves on the left, the list and grid switch on the right
+	-- footer: on the left, Save as blueprint while units are selected and
+	-- Capture otherwise, pressed while it waits for a drag, with the terrain
+	-- switch beside it in a match that can change the ground. On the right,
+	-- the list and grid switch.
 	local by = py + (FOOTER - PILL) / 2
 	local gx = px + W - PAD - PILL
-	-- the saves have the room left of the two view buttons, and share it when
-	-- their labels are too long for it
+	-- they have the room left of the two view buttons, and share it when their
+	-- labels are too long for it
 	local saveRoom = (gx - GAP - PILL) - GAP - (px + PAD) - GAP
-	local saves = fitWidths({ buttonW(words.saveSelection, SAVE_ICON), buttonW(words.saveGround) }, saveRoom)
-	button(px + PAD, by, words.saveSelection, { kind = "save" }, saves[1], SAVE_ICON)
-	local groundX = px + PAD + saves[1] + GAP
-	button(groundX, by, words.saveGround, { kind = "saveGround" }, saves[2])
-	local savesEnd = groundX + saves[2]
+	local saveLabel, saveAction, saveIcon = words.capture, { kind = "capture" }, CAPTURE_ICON
+	if state.hasSelection then
+		saveLabel, saveAction, saveIcon = words.saveSelection, { kind = "save" }, SAVE_ICON
+	end
+	local widths = { buttonW(saveLabel, saveIcon) }
+	if state.canTerraform then
+		widths[2] = switchW(words.trayTerrain)
+	end
+	local saves = fitWidths(widths, saveRoom)
+	button(px + PAD, by, saveLabel, saveAction, saves[1], saveIcon, state.capturing and not state.hasSelection)
+	local savesEnd = px + PAD + saves[1]
+	if state.canTerraform then
+		switch(savesEnd + GAP, by, words.trayTerrain, { kind = "captureTerrain" }, state.captureTerrain ~= false, saves[2])
+		savesEnd = savesEnd + GAP + saves[2]
+	end
 	iconButton(gx, by, {
 		{ 0.25, 0.25, 0.22, 0.22 },
 		{ 0.53, 0.25, 0.22, 0.22 },

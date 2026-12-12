@@ -506,6 +506,7 @@ local function readSelection()
 	end
 	selectionKey = key
 	readCan(selected)
+	panel.hasSelection = #selected > 0
 	return true
 end
 
@@ -558,6 +559,7 @@ local function refreshPanel()
 	MODEL.refresh(panel, store:entries(), PLACE, Game, can, side)
 	readCost()
 	syncTerrain()
+	panel.canTerraform = can.terraformAvailable == true
 	MODEL.touch(panel)
 end
 
@@ -1079,8 +1081,15 @@ local function keep(entry, key)
 	return true
 end
 
+--- Whether a save takes the ground changed under what it saves: only in a
+-- match that has terraform, and while the terrain switch is on. A game with
+-- no terraform has nothing but craters to take.
+local function withTerrain()
+	return can.terraformAvailable == true and panel.captureTerrain ~= false
+end
+
 local function saveSelection()
-	return keep(RECORD.selection({ nameFor = MODEL.contentName, now = os.time() }))
+	return keep(RECORD.selection({ nameFor = MODEL.contentName, now = os.time(), terrain = withTerrain() }))
 end
 
 --- Save the ground changed between two corners of a rectangle, in elmos.
@@ -1088,10 +1097,30 @@ local function saveGround(x0, z0, x1, z1)
 	return keep(RECORD.ground(x0, z0, x1, z1, { now = os.time() }))
 end
 
---- Wait for a drag on the map, and save the ground in it.
-local function pickGround()
-	picking = {}
-	say(TEXT.dragToSave)
+--- Save what is in a rectangle between two corners, in elmos: the team's
+-- buildings, and the ground changed under them, or in the rectangle when
+-- there are none, while terrain is on.
+local function capture(x0, z0, x1, z1)
+	return keep(RECORD.area(x0, z0, x1, z1, { nameFor = MODEL.contentName, now = os.time(), terrain = withTerrain(), team = Spring.GetMyTeamID() }))
+end
+
+--- Start or stop waiting for a drag on the map to capture. The Capture
+-- button shows pressed while it waits.
+local function setCapturing(on)
+	picking = on and {} or nil
+	panel.capturing = on
+	MODEL.touch(panel)
+end
+
+--- Capture's button and key: wait for a drag, or stop waiting.
+local function pickArea()
+	if picking then
+		setCapturing(false)
+		say(TEXT.captureCancelled)
+	else
+		setCapturing(true)
+		say(TEXT.dragToSave)
+	end
 end
 
 local function groundUnder(mx, my)
@@ -1224,8 +1253,11 @@ local function act(action)
 		plansChanged()
 	elseif kind == "save" then
 		saveSelection()
-	elseif kind == "saveGround" then
-		pickGround()
+	elseif kind == "capture" then
+		pickArea()
+	elseif kind == "captureTerrain" then
+		panel.captureTerrain = panel.captureTerrain == false
+		MODEL.touch(panel)
 	end
 end
 
@@ -1258,7 +1290,14 @@ function widget:GetConfigData()
 	if panel then
 		terrain[gameKey()] = panel.terrain
 	end
-	return { seen = true, pos = panel and panel.pos, view = panel and panel.view, assist = assist, terrain = terrain }
+	local captureTerrain = {}
+	for k, v in pairs(type(saved and saved.captureTerrain) == "table" and saved.captureTerrain or {}) do
+		captureTerrain[k] = v
+	end
+	if panel then
+		captureTerrain[gameKey()] = panel.captureTerrain ~= false
+	end
+	return { seen = true, pos = panel and panel.pos, view = panel and panel.view, assist = assist, terrain = terrain, captureTerrain = captureTerrain }
 end
 
 function widget:Initialize()
@@ -1332,6 +1371,9 @@ function widget:Initialize()
 		if type(saved.terrain) == "table" then
 			MODEL.setTerrain(panel, saved.terrain[gameKey()])
 		end
+		if type(saved.captureTerrain) == "table" and saved.captureTerrain[gameKey()] == false then
+			panel.captureTerrain = false
+		end
 	end
 	readCan({})
 
@@ -1366,7 +1408,7 @@ function widget:Initialize()
 			return true
 		end,
 		[ACTION_SAVE_GROUND] = function()
-			pickGround()
+			pickArea()
 			return true
 		end,
 		[ACTION_LEFT] = function()
@@ -1408,6 +1450,9 @@ function widget:Initialize()
 		end,
 		save = saveSelection,
 		saveGround = saveGround,
+		-- the team's buildings in a rectangle, with the ground changed under
+		-- them while the terrain switch is on, as Capture saves them
+		capture = capture,
 		rotate = rotate,
 		flip = flip,
 		step = step,
@@ -1621,11 +1666,12 @@ function widget:MousePress(x, y, button)
 	end
 	if picking then
 		if button == 1 then
+			picking.pressed = true
 			picking.from = groundUnder(x, y)
 			picking.to = picking.from
 		else
-			picking = nil
-			say(TEXT.saveGroundCancelled)
+			setCapturing(false)
+			say(TEXT.captureCancelled)
 		end
 		return true
 	end
@@ -1674,13 +1720,17 @@ function widget:MouseMove(x, y)
 end
 
 function widget:MouseRelease()
+	-- the release of the click that pressed Capture leaves it waiting
+	if picking and not picking.pressed then
+		return true
+	end
 	if picking then
 		local from, to = picking.from, picking.to
-		picking = nil
+		setCapturing(false)
 		if from and to then
-			saveGround(from.x, from.z, to.x, to.z)
+			capture(from.x, from.z, to.x, to.z)
 		else
-			say(TEXT.saveGroundNeedsDrag)
+			say(TEXT.captureNeedsDrag)
 		end
 		return true
 	end
@@ -1737,8 +1787,8 @@ end
 
 function widget:KeyPress(key, mods, isRepeat)
 	if picking and key == KEY_ESCAPE then
-		picking = nil
-		say(TEXT.saveGroundCancelled)
+		setCapturing(false)
+		say(TEXT.captureCancelled)
 		return true
 	end
 	if placing and key == KEY_ESCAPE then
@@ -1777,6 +1827,15 @@ function relayout()
 end
 
 function widget:DrawScreen()
+	-- While Capture waits for a drag, the cursor over the map is the engine's
+	-- capture cursor. The engine takes a cursor for one frame, so it is asked
+	-- for each frame.
+	if picking then
+		local mx, my = Spring.GetMouseState()
+		if not (layout and MODEL.hit(layout, mx, my)) then
+			Spring.SetMouseCursor("Capture")
+		end
+	end
 	relayout()
 	if not layout or #layout.rects == 0 then
 		return
@@ -1833,7 +1892,7 @@ end
 local markColors = {}
 local function markStyle(p)
 	if p.color then
-		return p.color, 0
+		return p.color, p.flags or 0
 	end
 	local c = markColors[p.defID]
 	if not c then
@@ -1965,7 +2024,9 @@ local function previewWork(job, foot, showSteps, pick)
 	for _, p in ipairs(marks) do
 		job.drawY[p] = p.y + session.heightAt(p.x, p.z) - Spring.GetGroundHeight(p.x, p.z)
 	end
-	marks[#marks + 1] = pick
+	for _, p in ipairs(pick or {}) do
+		marks[#marks + 1] = p
+	end
 	job.groundVerts, job.groundIdx = MODEL.packGround(marks, markStyle, function(x, z)
 		previewPause()
 		return session.heightAt(x, z)
@@ -2016,18 +2077,43 @@ local function finishPreview(job)
 	end
 end
 
--- The colour of the rectangle Save ground is dragging.
+-- The colour of the rectangle Capture is dragging: white, or the blue of
+-- raised ground when it takes the terrain too.
 local PICK_COLOR = { 1, 1, 1, 0.15 }
+local PICK_TERRAIN_ALPHA = 0.2
+
+--- The marks for a rectangle being dragged: one spanning it, and one over
+-- each of the team's buildings Capture would take, outlined, in the colour
+-- of what it does.
+-- @return table[]? marks, nil when nothing is dragged
+-- @return string what they show, to tell when they change
+local function pickMarks()
+	if not (picking and picking.from and picking.to) then
+		return nil, ""
+	end
+	local a, b = picking.from, picking.to
+	local w, h = math.max(8, math.abs(b.x - a.x)), math.max(8, math.abs(b.z - a.z))
+	local terrain = withTerrain()
+	local marks = { { x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, facing = 0, def = { xsize = w / 4, zsize = h / 4 }, color = terrain and { MODEL.COLORS.raised[1], MODEL.COLORS.raised[2], MODEL.COLORS.raised[3], PICK_TERRAIN_ALPHA } or PICK_COLOR } }
+	local ids = {}
+	local units = Spring.GetUnitsInRectangle(math.min(a.x, b.x), math.min(a.z, b.z), math.max(a.x, b.x), math.max(a.z, b.z), Spring.GetMyTeamID()) or {}
+	for _, unitID in ipairs(units) do
+		local defID = Spring.GetUnitDefID(unitID)
+		local def = defID and UnitDefs[defID]
+		local x, _, z = Spring.GetUnitPosition(unitID)
+		if def and def.isBuilding and x then
+			local base = MODEL.categoryColor(def)
+			marks[#marks + 1] = { x = x, z = z, facing = Spring.GetUnitBuildFacing(unitID) or 0, def = def, color = { base[1], base[2], base[3], 0.35 }, flags = MODEL.MARK_HOVERED }
+			ids[#ids + 1] = unitID
+		end
+	end
+	local m = marks[1]
+	return marks, ":pick:" .. m.x .. ":" .. m.z .. ":" .. m.def.xsize .. ":" .. m.def.zsize .. ":" .. (terrain and "t" or "") .. ":" .. table.concat(ids, ",")
+end
 
 function widget:DrawWorld()
 	local foot = placing and placing.foot
-	-- the rectangle being dragged, as one mark spanning it
-	local pick
-	if picking and picking.from and picking.to then
-		local a, b = picking.from, picking.to
-		local w, h = math.max(8, math.abs(b.x - a.x)), math.max(8, math.abs(b.z - a.z))
-		pick = { x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, facing = 0, def = { xsize = w / 4, zsize = h / 4 }, color = PICK_COLOR }
-	end
+	local pick, pickKey = pickMarks()
 	if not foot and #plans == 0 and not pick then
 		stepLabels, terrainMesh, rebuild = {}, nil, nil
 		return
@@ -2040,7 +2126,7 @@ function widget:DrawWorld()
 	-- the cursor's terrain steps are outlined only when they would be ordered
 	local showSteps = foot and can.terraformAvailable == true and panel.terrain
 	local key = "plans:" .. plansSerial .. ":hover:" .. hover.key .. (foot and (":cursor:" .. placing.serial .. (showSteps and ":steps" or "")) or "")
-		.. (pick and (":pick:" .. pick.x .. ":" .. pick.z .. ":" .. pick.def.xsize .. ":" .. pick.def.zsize) or "")
+		.. pickKey
 	if groundKey ~= key then
 		-- A job already running finishes first, so a preview dragged across the
 		-- map keeps catching up with the cursor. The next starts from the newest

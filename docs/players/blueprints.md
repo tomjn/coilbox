@@ -205,25 +205,25 @@ You can bind other keys. Type /bind followed by a key and an action in the game'
 - coilbox_blueprints_flip_x and coilbox_blueprints_flip_z flip it side to side and top to bottom
 - coilbox_blueprints_prev and coilbox_blueprints_next switch blueprint
 - coilbox_blueprints_save saves the selection
-- coilbox_blueprints_save_ground starts Save ground
+- coilbox_blueprints_save_ground starts Capture
 
 The widget only takes these keys while you place a blueprint, so the rest of the time F still means fight and G still means guard. Some games use [ and ] for their own keys, so those keys may not reach the widget. Bind other keys to the actions in that case.
 
 ### Save a base from a game
 
 1. Select the buildings you want to keep.
-2. Select Save selection at the bottom of the panel.
+2. Select Save as blueprint at the bottom of the panel.
+
+Or capture an area without selecting anything:
+
+1. With nothing selected, select Capture at the bottom of the panel. It stays lit and the cursor changes while it waits.
+2. Drag a box over the buildings on the map. Your buildings inside the box are outlined while you drag.
+
+Right click, press Esc or select Capture again to stop without saving.
 
 The blueprint is named after what is in it, for example "2 Solar Collector, Light Laser Tower". It shows up on the Blueprints page the next time you open it with no game running. It is marked Saved in game.
 
-In a game with terraform, such as Zero-K, Save selection also saves the ground you changed under and round the buildings. A wall you raised with turrets on it is saved as the wall and the turrets. Ground changes that touch the buildings are followed to their end, and ground changes with untouched ground between them and the buildings are left out. The blueprint is then marked Saved from the ground.
-
-### Save ground changes on their own
-
-1. Select Save ground at the bottom of the panel.
-2. Drag a rectangle over the ground on the map.
-
-Only the ground changes inside the rectangle are saved, with no buildings. Right click or press Esc to stop without saving. The blueprint is named for what it holds, for example "Raised ground, dug ground", and is marked Saved from the ground.
+In a game with terraform, such as Zero-K, a Terrain switch sits next to the button. While it is on, the save also takes the ground you changed under and round the buildings, so a wall you raised with turrets on it is saved as the wall and the turrets. Ground changes that touch the buildings are followed to their end, and ground changes with untouched ground between them and the buildings are left out. A box with ground changes and no buildings saves the ground inside it, named for what it holds, for example "Raised ground, dug ground". Either way the blueprint is marked Saved from the ground. Turn the switch off to save the buildings alone. Games with no terraform, such as Beyond All Reason, have no switch and never save the ground.
 
 The game keeps no record of the shapes you drew, only the ground they left. So the widget works the shapes out from the ground: each area raised or dug by about the same height becomes one raise step, and the slopes round it are left out because the game makes them again when the step is placed. Detail is lost on the way. Ground levelled flat across a slope comes back as steps of different heights, for example. Open the blueprint in the editor and check it before you use it.
 

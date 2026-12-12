@@ -136,6 +136,34 @@ check("the solar beside the wall comes first and the Lotus on it after", walled.
 check("the step comes between them", walled.terrain and walled.terrain[1].before == 1)
 check("an entry read from the ground says so", walled.fromGround == true)
 
+local bare = RECORD.selection({ nameFor = tostring, now = 1, terrain = false })
+check("with terrain left out, a selection on a wall saves its buildings and no steps", bare and #bare.buildings == 2 and bare.terrain == nil and bare.fromGround == nil, show(bare and bare.terrain))
+
+--------------------------------------------------------------------------------
+-- Capture: what is inside a dragged rectangle
+--------------------------------------------------------------------------------
+
+local askedTeam
+local inRect = G.Spring.GetUnitsInRectangle
+G.Spring.GetUnitsInRectangle = function(x0, z0, x1, z1, team)
+	askedTeam = team or askedTeam
+	return inRect(x0, z0, x1, z1)
+end
+local captured, caperr = RECORD.area(500, 500, 200, 200, { nameFor = function()
+	return "Lotus, Solar"
+end, now = 4, team = 7 })
+check("Capture takes the team's buildings in the rectangle, drawn either way round", captured and #captured.buildings == 2 and askedTeam == 7, caperr or show(captured and captured.buildings))
+check("Capture keeps the ground under them, as a selection does", captured and captured.terrain and #captured.terrain == 2 and captured.fromGround == true, show(captured and captured.terrain))
+local capturedBare = RECORD.area(200, 200, 500, 500, { nameFor = tostring, now = 4, terrain = false })
+check("Capture with terrain left out keeps the buildings alone", capturedBare and #capturedBare.buildings == 2 and capturedBare.terrain == nil)
+local groundOnly, gerr = RECORD.area(320, 200, 480, 300, { nameFor = tostring, now = 4 })
+check("Capture over changed ground with no buildings keeps the ground in the rectangle", groundOnly and #groundOnly.buildings == 0 and #groundOnly.terrain == 1 and groundOnly.name == "Raised ground", gerr)
+local emptyBare, ebErr = RECORD.area(320, 200, 480, 300, { nameFor = tostring, now = 4, terrain = false })
+check("Capture with terrain left out and no buildings is refused with a key", emptyBare == nil and ebErr == "captureNoBuildings", ebErr)
+local nothing, noErr = RECORD.area(600, 600, 700, 700, { nameFor = tostring, now = 4 })
+check("Capture over unchanged ground with no buildings is refused with a key", nothing == nil and noErr == "captureNothing", noErr)
+G.Spring.GetUnitsInRectangle = inRect
+
 G.selected = { 301 }
 local plain = RECORD.selection({ nameFor = tostring, now = 1 })
 check("a building on ground changed only under itself saves no step", plain and plain.terrain == nil and plain.fromGround == nil, show(plain and plain.terrain))

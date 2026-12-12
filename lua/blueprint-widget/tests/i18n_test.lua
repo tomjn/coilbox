@@ -45,6 +45,8 @@ local STEP = { kind = "raise", shape = "area", points = { { x = 0, z = 0 }, { x 
 local function fullPanel()
 	local state = MODEL.new()
 	state.open = true
+	-- units selected, so the footer saves them rather than offering Capture
+	state.hasSelection = true
 	state.items = {
 		{
 			entry = { key = "spool:1", name = "Eco", source = "spool", ordered = true, buildings = { {}, {} } },
@@ -96,7 +98,7 @@ check("a button is in French", hasText(L, "Enregistrer la sélection"))
 check("the count of what is left is a French format string", hasText(L, "3 restants à construire"))
 check("the placing panel is in French", hasText(L, "Annuler") and hasText(L, "Tourner"))
 check("the cost line is in French", hasText(L, "100 métal, 50 énergie, 1:15"))
-check("a key the French table lacks is drawn in English", hasText(L, "Partial 0") and hasText(L, "Dismiss") and hasText(L, "Save ground"))
+check("a key the French table lacks is drawn in English", hasText(L, "Partial 0") and hasText(L, "Dismiss"))
 local ROW = MODEL.rowDetail(fullPanel().items[1], FRENCH)
 check("a count with its own French form uses it", ROW:find("2 bâtiments", 1, true) ~= nil, ROW)
 check("a row fact French lacks reads English's", ROW:find("2 from another side", 1, true) ~= nil and ROW:find("1 to upgrade", 1, true) ~= nil, ROW)
@@ -136,12 +138,13 @@ local PSEUDO = I18N.pick(TABLES, { coilbox_lang = "en-XA" })
 local WIDGET_ONLY = {
 	help = true, onlyGround = true, foreignBuildings = true, nothingExists = true, placeResult = true,
 	planned = true, cannotBuild = true, planRemoved = true, savedEntry = true, dragToSave = true,
-	saveGroundCancelled = true, saveGroundNeedsDrag = true, sentTo_one = true, sentTo_other = true,
+	captureCancelled = true, captureNeedsDrag = true, captureNoBuildings = true, captureNothing = true, sentTo_one = true, sentTo_other = true,
 	blocked = true, skipped_one = true, skipped_other = true, offMap_one = true, offMap_other = true,
 	leftForAnother = true, leftPlanned = true, nothingPlaced = true, whyNoTerraform = true, whyNoTerraformer = true,
 	saveNothingSelected = true, saveNoBuildings = true, saveAreaOffMap = true, saveNoGroundChanged = true,
 	saveCannotWriteFiles = true, saveSpoolUnreadable = true, saveSpoolVersion = true, saveCannotWrite = true,
 	-- the panel draws one of each pair or the other
+	capture = true,
 	buildings_one = true, buildings_other = true, terrainChanges_one = true, terrainChanges_other = true,
 	stopNoTerraform = true, emptyNoBuilder = true, keyLeft = true, keyRight = true, keyAcross = true, keyDown = true,
 	-- put into other strings
@@ -346,6 +349,15 @@ local function savePanel()
 	return state
 end
 
+--- A panel with nothing selected in a match with terraform, so the footer
+-- draws Capture and the terrain switch.
+local function capturePanel()
+	local state = savePanel()
+	state.hasSelection = false
+	state.canTerraform = true
+	return state
+end
+
 check("the widest English labels are whole", #cutLabels(MODEL.layout(fullPanel(), measureWide, VIEW, ENGLISH)) == 0, show(cutLabels(MODEL.layout(fullPanel(), measureWide, VIEW, ENGLISH))))
 check("the label check can see a cut label", #cutLabels({
 	texts = { { x = 1, y = 5, size = 10, text = "Sav..." } },
@@ -372,7 +384,7 @@ for _, code in ipairs(LOCALES) do
 
 	local words, picked = I18N.pick(TABLES, { coilbox_lang = code })
 	check(code .. " is picked by its code", picked == code, tostring(picked))
-	for _, panel in ipairs({ fullPanel, savePanel }) do
+	for _, panel in ipairs({ fullPanel, savePanel, capturePanel }) do
 		local layout = MODEL.layout(panel(), measureWide, VIEW, words)
 		check(code .. " puts no text past its button or box", #overruns(layout, measureWide) == 0, show(overruns(layout, measureWide)))
 		check(code .. " cuts no button or tab label", #cutLabels(layout) == 0, show(cutLabels(layout)))

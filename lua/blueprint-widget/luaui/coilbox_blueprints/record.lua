@@ -1,6 +1,7 @@
--- Recording: the buildings the player has selected, and the ground changed
--- under and round them, as a spool entry. Or the ground changed in a
--- rectangle on its own.
+-- Recording: the buildings the player has selected, or the team's buildings
+-- in a rectangle the player dragged, and the ground changed under and round
+-- them unless the player left terrain out, as a spool entry. Or the ground
+-- changed in a rectangle on its own.
 --
 -- The mirror of placing. Each building keeps its def name, its offset from an
 -- anchor on the build grid and its facing. Footprints come from UnitDefs so
@@ -165,20 +166,16 @@ local function gameOf()
 	return { name = Game.modName, shortname = Game.gameShortName }
 end
 
---- The selected buildings as a spool entry.
--- @param opts table nameFor (function(defs) -> a name saying what they are),
---   now (seconds, for recordedAt). designedFor is the map, the same field the
---   library uses for the map a layout was drawn on.
--- @return table? entry, or nil and a key of strings.lua when there is nothing to record
-function M.selection(opts)
-	local selected = Spring.GetSelectedUnits()
-	if #selected == 0 then
-		return nil, "saveNothingSelected"
-	end
+--- The buildings among some units, as an entry, with the ground changed
+-- under them when asked for.
+-- @param units number[] unit ids
+-- @param opts table nameFor, now and terrain, as for M.selection
+-- @return table? entry, or nil when none of the units is a building
+local function buildingsEntry(units, opts)
 	local found = {}
 	local minX, minZ
 	local box
-	for _, unitID in ipairs(selected) do
+	for _, unitID in ipairs(units) do
 		local defID = Spring.GetUnitDefID(unitID)
 		local def = defID and UnitDefs[defID]
 		if def and def.isBuilding then
@@ -196,13 +193,13 @@ function M.selection(opts)
 		end
 	end
 	if #found == 0 then
-		return nil, "saveNoBuildings"
+		return nil
 	end
 
 	-- The ground under the buildings, and any change that reaches into it
-	-- followed to its end.
+	-- followed to its end, unless the player left terrain out.
 	local regions, standing = {}, {}
-	if GROUND then
+	if GROUND and opts.terrain ~= false then
 		local deltaAt = deltaReader()
 		local x0, z0, x1, z1 = grow(box.x0, box.z0, box.x1, box.z1, deltaAt)
 		local grid, footprints, units = readGrid(x0, z0, x1, z1, deltaAt)
@@ -252,6 +249,48 @@ function M.selection(opts)
 		entry.fromGround = true
 	end
 	return entry
+end
+
+--- The selected buildings as a spool entry.
+-- @param opts table nameFor (function(defs) -> a name saying what they are),
+--   now (seconds, for recordedAt), and terrain, false to leave out the ground
+--   changed under them. designedFor is the map, the same field the library
+--   uses for the map a layout was drawn on.
+-- @return table? entry, or nil and a key of strings.lua when there is nothing to record
+function M.selection(opts)
+	local selected = Spring.GetSelectedUnits()
+	if #selected == 0 then
+		return nil, "saveNothingSelected"
+	end
+	local entry = buildingsEntry(selected, opts)
+	if not entry then
+		return nil, "saveNoBuildings"
+	end
+	return entry
+end
+
+--- The team's buildings in a rectangle as a spool entry, with the ground
+-- changed under them, or with no buildings the ground changed in the
+-- rectangle, when terrain is asked for.
+-- @param x0 number, z0, x1, z1 the rectangle's corners, in elmos, either way round
+-- @param opts table nameFor, now and terrain as for M.selection, and team,
+--   whose buildings are taken
+-- @return table? entry, or nil and a key of strings.lua when there is nothing to record
+function M.area(x0, z0, x1, z1, opts)
+	x0, x1 = math.min(x0, x1), math.max(x0, x1)
+	z0, z1 = math.min(z0, z1), math.max(z0, z1)
+	local entry = buildingsEntry(Spring.GetUnitsInRectangle(x0, z0, x1, z1, opts.team) or {}, opts)
+	if entry then
+		return entry
+	end
+	if opts.terrain == false or not GROUND then
+		return nil, "captureNoBuildings"
+	end
+	local ground, err = M.ground(x0, z0, x1, z1, opts)
+	if not ground and err == "saveNoGroundChanged" then
+		return nil, "captureNothing"
+	end
+	return ground, err
 end
 
 --- The ground changed in a rectangle, on its own, as a spool entry. Only
