@@ -180,7 +180,7 @@ The widget works out in each match whether terraform is available, from the comm
 
 You can place a blueprint with no builders selected. It stays on the map as a plan, drawn the way it looked while you placed it, and only you can see it. Place as many as you like. When you have the builders, select them and point at a plan. The building under the cursor gets a white outline, and the cursor shows whether they can build it. A building they cannot build is crossed out. Right click to build that building. Hold Shift to outline the whole plan, and right click to build all of it after whatever the builders are already doing. Right click a plan with nothing selected to remove it.
 
-If the panel is in the way, drag the Blueprints button, or the panel's title, somewhere else. Close to the edge of the screen, it snaps to the edge. If another panel of the game is in the way, it slides up or down the edge to a clear spot. The button at the top right of the panel, or selecting the title, closes it. The game remembers where you put it.
+If the panel is in the way, drag the BLUEPRINTS tab somewhere else. Close to the edge of the screen, it snaps to the edge. Against an edge, the tab stays on the panel's other side, and selecting it closes the panel. Away from the edges, drag the panel by its title, and close it with the button at its top right or by selecting the title. If another panel of the game is in the way, it slides up or down the edge to a clear spot. The game remembers where you put it.
 
 Each blueprint shows a small drawing of its layout. Buildings that make energy are yellow, buildings that build are green, and buildings with weapons are red. The marks on the ground use the same colours while you place it.
 
@@ -191,7 +191,7 @@ When a tab holds more blueprints than fit, the arrows next to those buttons turn
 The panel only lists blueprints for the game you are playing. It has three tabs:
 
 - Now shows blueprints your selected builders can build all of.
-- Partly shows blueprints they can build some of.
+- Partial shows blueprints they can build some of.
 - All shows every blueprint for this game.
 
 Under each name is where it came from, how many buildings it has and any buildings this game does not have.
@@ -205,25 +205,25 @@ You can bind other keys. Type /bind followed by a key and an action in the game'
 - coilbox_blueprints_flip_x and coilbox_blueprints_flip_z flip it side to side and top to bottom
 - coilbox_blueprints_prev and coilbox_blueprints_next switch blueprint
 - coilbox_blueprints_save saves the selection
-- coilbox_blueprints_save_ground starts Save ground
+- coilbox_blueprints_save_ground starts Capture
 
 The widget only takes these keys while you place a blueprint, so the rest of the time F still means fight and G still means guard. Some games use [ and ] for their own keys, so those keys may not reach the widget. Bind other keys to the actions in that case.
 
 ### Save a base from a game
 
 1. Select the buildings you want to keep.
-2. Select Save selection at the bottom of the panel.
+2. Select Save as blueprint at the bottom of the panel.
+
+Or capture an area without selecting anything:
+
+1. With nothing selected, select Capture at the bottom of the panel. It stays lit and the cursor changes while it waits.
+2. Drag a box over the buildings on the map. Your buildings inside the box are outlined while you drag.
+
+Right click, press Esc or select Capture again to stop without saving.
 
 The blueprint is named after what is in it, for example "2 Solar Collector, Light Laser Tower". It shows up on the Blueprints page the next time you open it with no game running. It is marked Saved in game.
 
-In a game with terraform, such as Zero-K, Save selection also saves the ground you changed under and round the buildings. A wall you raised with turrets on it is saved as the wall and the turrets. Ground changes that touch the buildings are followed to their end, and ground changes with untouched ground between them and the buildings are left out. The blueprint is then marked Saved from the ground.
-
-### Save ground changes on their own
-
-1. Select Save ground at the bottom of the panel.
-2. Drag a rectangle over the ground on the map.
-
-Only the ground changes inside the rectangle are saved, with no buildings. Right click or press Esc to stop without saving. The blueprint is named for what it holds, for example "Raised ground, dug ground", and is marked Saved from the ground.
+In a game with terraform, such as Zero-K, a Terrain switch sits next to the button. While it is on, the save also takes the ground you changed under and round the buildings, so a wall you raised with turrets on it is saved as the wall and the turrets. Ground changes that touch the buildings are followed to their end, and ground changes with untouched ground between them and the buildings are left out. A box with ground changes and no buildings saves the ground inside it, named for what it holds, for example "Raised ground, dug ground". Either way the blueprint is marked Saved from the ground. Turn the switch off to save the buildings alone. Games with no terraform, such as Beyond All Reason, have no switch and never save the ground.
 
 The game keeps no record of the shapes you drew, only the ground they left. So the widget works the shapes out from the ground: each area raised or dug by about the same height becomes one raise step, and the slopes round it are left out because the game makes them again when the step is placed. Detail is lost on the way. Ground levelled flat across a slope comes back as steps of different heights, for example. Open the blueprint in the editor and check it before you use it.
 

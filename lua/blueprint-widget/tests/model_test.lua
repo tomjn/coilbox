@@ -94,12 +94,37 @@ local VIEW = { w = 1920, h = 1080 }
 
 state.open = true
 state.tab = "now"
+-- units selected, so the footer saves them; Capture is checked further down
+state.hasSelection = true
 local L = MODEL.layout(state, measure, VIEW, TEXT)
 
 check("layout has a background rect first", L.rects[1].kind == "panel", show(L.rects[1]))
 check("the panel sits a margin in from the right edge, inside the view", L.rects[1].x + L.rects[1].w == VIEW.w - MODEL.PAD and L.rects[1].y >= 0 and L.rects[1].y + L.rects[1].h <= VIEW.h, show(L.rects[1]))
 check("the panel has rounded corners", L.rects[1].radius == MODEL.RADIUS, show(L.rects[1]))
-check("the layout reports the panel as the box to drag", same(L.box, { x = L.rects[1].x, y = L.rects[1].y, w = L.rects[1].w, h = L.rects[1].h }), show(L.box))
+local function rectsOf(layout, kind)
+	local found = {}
+	for _, r in ipairs(layout.rects) do
+		if r.kind == kind then
+			found[#found + 1] = r
+		end
+	end
+	return found
+end
+local dockTab = rectsOf(L, "opener")[1]
+check("docked right, the open panel keeps its tab, on its left", dockTab ~= nil and dockTab.x + dockTab.w == L.rects[1].x and dockTab.h > dockTab.w, show(dockTab))
+check("the tab hangs from the panel's top", dockTab.y + dockTab.h == L.rects[1].y + L.rects[1].h, show({ dockTab, L.rects[1] }))
+check("where the tab joins the panel their corners are square", dockTab.square == 6 and L.rects[1].square == 8, show({ dockTab.square, L.rects[1].square }))
+check("the tab stays where it was while the panel was closed", (function()
+	state.open = false
+	local closedTab = MODEL.layout(state, measure, VIEW, TEXT).rects[1]
+	state.open = true
+	return closedTab.y == dockTab.y
+end)())
+check("the layout reports the panel and its tab as the box to drag", same(L.box, { x = dockTab.x, y = L.rects[1].y, w = L.rects[1].w + dockTab.w, h = L.rects[1].h }), show(L.box))
+check("square corners are packed as a negative border", (function()
+	local verts = MODEL.pack({ { x = 0, y = 0, w = 10, h = 10, color = { 1, 1, 1, 1 }, radius = 4, square = 6 } })
+	return verts[13] == -6
+end)())
 
 local function textsWith(layout, needle)
 	local found = {}
@@ -111,7 +136,7 @@ local function textsWith(layout, needle)
 	return found
 end
 check("the title is drawn once, in capitals", #textsWith(L, "BLUEPRINTS") == 1, show(L.texts))
-check("tabs show their counts", #textsWith(L, "Now 3") == 1 and #textsWith(L, "Partly 2") == 1 and #textsWith(L, "All 6") == 1, show(L.texts))
+check("tabs show their counts", #textsWith(L, "Now 3") == 1 and #textsWith(L, "Partial 2") == 1 and #textsWith(L, "All 6") == 1, show(L.texts))
 check("every visible row has its name", #textsWith(L, "Eco") == 1 and #textsWith(L, "BAR one") == 1)
 check("a row says where it came from", #textsWith(L, "BAR") >= 1 and #textsWith(L, "saved") == 1, show(L.texts))
 check("an ordered entry says so", #textsWith(L, "ordered") >= 1, show(textsWith(L, "ordered")))
@@ -142,31 +167,114 @@ local function hitsOf(layout, kind)
 end
 check("each row is clickable to place", #hitsOf(L, "place") == 3 and hitsOf(L, "place")[1].action.key == "library:eco", show(hitsOf(L, "place")))
 check("tabs are clickable", #hitsOf(L, "tab") == 3 and hitsOf(L, "tab")[2].action.tab == "partly")
-check("there is a save button and a collapse button", #hitsOf(L, "save") == 1 and #hitsOf(L, "close") == 1)
-check("the collapse button is the last thing in the header, right of the tabs", (function()
-	local c, tabs, p = hitsOf(L, "close")[1], hitsOf(L, "tab"), L.rects[1]
-	return c.x > tabs[3].x + tabs[3].w and c.x + c.w == p.x + p.w - MODEL.PAD and c.y == tabs[3].y
-end)(), show(hitsOf(L, "close")))
+check("docked, there is a save button and no collapse button", #hitsOf(L, "save") == 1 and #hitsOf(L, "close") == 0)
+check("docked, the tabs start at the header's left", hitsOf(L, "tab")[1].x == L.rects[1].x + MODEL.PAD, show(hitsOf(L, "tab")[1]))
+check("Save selection has a floppy disk before its label", (function()
+	local save = hitsOf(L, "save")[1]
+	local icons = 0
+	for _, r in ipairs(rectsOf(L, "icon")) do
+		if r.x >= save.x and r.x + r.w <= save.x + save.w and r.y >= save.y and r.y + r.h <= save.y + save.h then
+			icons = icons + 1
+		end
+	end
+	for _, t in ipairs(L.texts) do
+		if t.text == "Save as blueprint" then
+			return icons == 3 and t.x > save.x + MODEL.PAD + MODEL.SMALL
+		end
+	end
+	return false
+end)())
+
+-- floating: dragged away from the edges, the panel has its own header
+local floating = MODEL.new()
+MODEL.refresh(floating, ENTRIES, PLACE, game, CAN)
+floating.open = true
+floating.pos = { x = 0.6, y = 0.7, right = true }
+local LF = MODEL.layout(floating, measure, VIEW, TEXT)
+check("floating, the panel has no side tab", MODEL.dock(floating, VIEW) == nil and #rectsOf(LF, "opener") == 0 and LF.rects[1].square == nil)
+check("floating, the layout reports the panel as the box to drag", same(LF.box, { x = LF.rects[1].x, y = LF.rects[1].y, w = LF.rects[1].w, h = LF.rects[1].h }), show(LF.box))
+check("floating, the collapse button is the last thing in the header, right of the tabs", (function()
+	local c, tabs, p = hitsOf(LF, "close")[1], hitsOf(LF, "tab"), LF.rects[1]
+	return c ~= nil and c.x > tabs[3].x + tabs[3].w and c.x + c.w == p.x + p.w - MODEL.PAD and c.y == tabs[3].y
+end)(), show(hitsOf(LF, "close")))
+check("floating, the title is the toggle, across the header left of the tabs", (function()
+	local t = hitsOf(LF, "toggle")[1]
+	local firstTab = hitsOf(LF, "tab")[1]
+	local p = LF.rects[1]
+	return #hitsOf(LF, "toggle") == 1 and t.x == p.x and t.y + t.h == p.y + p.h and t.x + t.w < firstTab.x and #textsWith(LF, "BLUEPRINTS") == 1
+end)(), show(hitsOf(LF, "toggle")))
+
+-- docked to the left edge, the tab is on the panel's right
+local leftDock = MODEL.new()
+MODEL.refresh(leftDock, ENTRIES, PLACE, game, CAN)
+leftDock.open = true
+leftDock.pos = { x = 0, y = 0.7, right = false }
+local LD = MODEL.layout(leftDock, measure, VIEW, TEXT)
+local leftTab = rectsOf(LD, "opener")[1]
+check("docked left, the tab is on the panel's right with its left corners square", leftTab ~= nil and leftTab.x == LD.rects[1].x + LD.rects[1].w and leftTab.square == 9 and LD.rects[1].square == 4, show(leftTab))
+check("the accent colours the active tab", (function()
+	leftDock.accent = { 0.5, 0.1, 0.1, 1 }
+	for _, r in ipairs(MODEL.layout(leftDock, measure, VIEW, TEXT).rects) do
+		if r.kind == "tab" and r.active then
+			return same(r.color, leftDock.accent)
+		end
+	end
+	return false
+end)())
 check("labels sit on the middle of their buttons", (function()
 	local saveHit = hitsOf(L, "save")[1]
 	for _, t in ipairs(L.texts) do
-		if t.text == "Save selection" then
+		if t.text == "Save as blueprint" then
 			return t.y == saveHit.y + saveHit.h / 2
 		end
 	end
 	return false
 end)())
-check("Save ground sits right of Save selection on the same line (issue #4798)", (function()
-	local save, ground = hitsOf(L, "save")[1], hitsOf(L, "saveGround")[1]
-	return #hitsOf(L, "saveGround") == 1 and ground.x > save.x + save.w and ground.y == save.y and #textsWith(L, "Save ground") == 1
-end)(), show(hitsOf(L, "saveGround")))
+check("with units selected the footer saves them and offers no Capture", #hitsOf(L, "save") == 1 and #hitsOf(L, "capture") == 0 and #textsWith(L, "Save as blueprint") == 1)
+check("with no terraform in the match there is no terrain switch", #hitsOf(L, "captureTerrain") == 0 and #rectsOf(L, "track") == 0)
+
+-- nothing selected: Capture, and the terrain switch where the match has terraform
+local capturing = MODEL.new()
+MODEL.refresh(capturing, ENTRIES, PLACE, game, CAN)
+capturing.open = true
+local LCap = MODEL.layout(capturing, measure, VIEW, TEXT)
+local captureHit = hitsOf(LCap, "capture")[1]
+check("with nothing selected the footer offers Capture instead of a save", captureHit ~= nil and #hitsOf(LCap, "save") == 0 and #textsWith(LCap, "Capture") == 1)
+check("Capture has a box's corners before its label", (function()
+	local icons = 0
+	for _, r in ipairs(rectsOf(LCap, "icon")) do
+		if r.x >= captureHit.x and r.x + r.w <= captureHit.x + captureHit.w then
+			icons = icons + 1
+		end
+	end
+	return icons == 8
+end)())
+local function captureColor(layout)
+	for _, r in ipairs(layout.rects) do
+		if r.kind == "button" and r.x == captureHit.x and r.y == captureHit.y then
+			return r.color
+		end
+	end
+end
+capturing.accent = { 0.5, 0.1, 0.1, 1 }
+check("Capture is plain until it waits for a drag", not same(captureColor(MODEL.layout(capturing, measure, VIEW, TEXT)), capturing.accent))
+capturing.capturing = true
+check("Capture shows pressed in the accent while it waits for a drag", same(captureColor(MODEL.layout(capturing, measure, VIEW, TEXT)), capturing.accent))
+capturing.capturing = false
+capturing.canTerraform = true
+local LTer = MODEL.layout(capturing, measure, VIEW, TEXT)
+local switchHit = hitsOf(LTer, "captureTerrain")[1]
+check("with terraform in the match a terrain switch sits right of Capture on the same line", switchHit ~= nil and switchHit.x > captureHit.x + captureHit.w and switchHit.y == captureHit.y and #textsWith(LTer, "Terrain") == 1, show(switchHit))
+local function knobX(layout)
+	return rectsOf(layout, "knob")[1].x
+end
+check("the terrain switch starts on", capturing.captureTerrain == true and same(rectsOf(LTer, "track")[1].color, capturing.accent))
+capturing.captureTerrain = false
+check("turned off, its knob moves left and its track loses the accent", knobX(MODEL.layout(capturing, measure, VIEW, TEXT)) < knobX(LTer) and not same(rectsOf(MODEL.layout(capturing, measure, VIEW, TEXT), "track")[1].color, capturing.accent))
+capturing.hasSelection = true
+check("the terrain switch stays beside Save as blueprint, since a save takes the ground too", #hitsOf(MODEL.layout(capturing, measure, VIEW, TEXT), "captureTerrain") == 1)
 check("the footer switches between the list and the grid", #hitsOf(L, "view") == 2 and hitsOf(L, "view")[1].action.view == "grid" and hitsOf(L, "view")[2].action.view == "list")
-check("the title is the toggle, across the header left of the tabs", (function()
-	local t = hitsOf(L, "toggle")[1]
-	local firstTab = hitsOf(L, "tab")[1]
-	local p = L.rects[1]
-	return #hitsOf(L, "toggle") == 1 and t.x == p.x and t.y + t.h == p.y + p.h and t.x + t.w < firstTab.x
-end)(), show(hitsOf(L, "toggle")))
+check("docked, the side tab is the toggle", #hitsOf(L, "toggle") == 1 and hitsOf(L, "toggle")[1].x == dockTab.x, show(hitsOf(L, "toggle")))
 check("tabs and buttons are rectangles with rounded corners, not pills", (function()
 	for _, r in ipairs(L.rects) do
 		if (r.kind == "tab" or r.kind == "button") and r.radius ~= MODEL.BUTTON_RADIUS then
@@ -193,8 +301,8 @@ check("hit outside the panel is nil", MODEL.hit(L, 1, 1) == nil)
 check("a point inside the panel but on nothing is the panel itself", MODEL.hit(L, L.rects[1].x + 2, L.rects[1].y + 2) ~= nil and MODEL.hit(L, L.rects[1].x + 2, L.rects[1].y + 2).kind == "panel")
 
 check("rows stack downward from the top", hitsOf(L, "place")[1].y > hitsOf(L, "place")[2].y)
-check("every text lands inside the panel", (function()
-	local p = L.rects[1]
+check("every text lands inside the panel and its tab", (function()
+	local p = L.box
 	for _, t in ipairs(L.texts) do
 		if t.x < p.x or t.x > p.x + p.w or t.y < p.y or t.y > p.y + p.h then
 			return false
@@ -444,10 +552,10 @@ state.open = true
 
 -- scale and placement
 check("the default scale follows the view's height", state.scale == nil and MODEL.scaleFor(state, VIEW) == 1 and MODEL.scaleFor(state, { w = 3840, h = 2160 }) == 2)
-check("the panel is vertically centred", (function()
-	local p = L.rects[1]
-	return math.abs(p.y - (VIEW.h - p.y - p.h)) <= 2
-end)(), show(L.rects[1]))
+check("docked, the tab is vertically centred and the panel hangs from it", (function()
+	local t, p = dockTab, L.rects[1]
+	return math.abs(t.y - (VIEW.h - t.y - t.h)) <= 1 and p.y + p.h == t.y + t.h
+end)(), show(dockTab))
 local big = MODEL.new()
 MODEL.refresh(big, ENTRIES, PLACE, game, CAN)
 big.open = true
@@ -500,8 +608,10 @@ local snapping = MODEL.new()
 local start = MODEL.layout(snapping, measure, VIEW, TEXT).box
 MODEL.drag(snapping, start, true, -(start.x - 20), 0, VIEW)
 check("dropped near the left edge, the box snaps flush to it", MODEL.layout(snapping, measure, VIEW, TEXT).box.x == 0, show(MODEL.layout(snapping, measure, VIEW, TEXT).box))
+check("snapped to the left edge, it hangs from that edge and docks there", snapping.pos.right == false and MODEL.dock(snapping, VIEW) == "left", show(snapping.pos))
 MODEL.drag(snapping, start, true, -(start.x - 20 - MODEL.SNAP), 0, VIEW)
 check("further out than the snap distance, it stays where it was dropped", MODEL.layout(snapping, measure, VIEW, TEXT).box.x == 20 + MODEL.SNAP, show(MODEL.layout(snapping, measure, VIEW, TEXT).box))
+check("away from the edges it floats", MODEL.dock(snapping, VIEW) == nil, show(snapping.pos))
 MODEL.drag(snapping, start, true, 0, VIEW.h - start.y - start.h - 10, VIEW)
 local nearTop = MODEL.layout(snapping, measure, VIEW, TEXT).box
 check("dropped near the top, the box snaps flush to it", nearTop.y + nearTop.h == VIEW.h, show(nearTop))
@@ -539,29 +649,25 @@ check("the pager says which page of how many", #textsWith(LT, "1 / " .. math.cei
 MODEL.turnPage(tall, 1)
 local page2 = MODEL.layout(tall, measure, VIEW, TEXT)
 check("the next page starts after the last row of the first", hitsOf(page2, "place")[1].action.key == "library:" .. (shown + 1))
-check("the pager sits right of Save selection", (function()
-	for _, h in ipairs(page2.hits) do
-		if h.action.kind == "save" then
-			return pagerOf(page2)[-1].x > h.x + h.w
-		end
-	end
-end)())
-check("the pager sits right of Save ground", pagerOf(page2)[-1].x > hitsOf(page2, "saveGround")[1].x + hitsOf(page2, "saveGround")[1].w)
+check("the pager sits right of Capture", pagerOf(page2)[-1].x > hitsOf(page2, "capture")[1].x + hitsOf(page2, "capture")[1].w)
 check("every page is as tall as a full one", page2.box.h == LT.box.h, page2.box.h .. " vs " .. LT.box.h)
 do
-	-- so many pages that "10 / 40" would run into Save ground
+	-- so many pages that "10 / 400" would run into the terrain switch
 	local lots = {}
-	for i = 1, 40 * shown do
+	for i = 1, 400 * shown do
 		lots[i] = { key = "library:" .. i, name = "Entry " .. i, source = "library", ordered = false, buildings = { b("armsolar") } }
 	end
 	local long = MODEL.new()
 	MODEL.refresh(long, lots, PLACE, game, CAN)
 	long.open = true
+	long.canTerraform = true
+	-- the wider Save as blueprint leaves the label no room
+	long.hasSelection = true
 	MODEL.layout(long, measure, VIEW, TEXT)
 	MODEL.turnPage(long, 9)
 	local LL = MODEL.layout(long, measure, VIEW, TEXT)
-	local ground = hitsOf(LL, "saveGround")[1]
-	check("a pager label too long for the footer is left out rather than drawn over Save ground", pagerOf(LL)[-1].x > ground.x + ground.w and #textsWith(LL, "10 / 40") == 0, show(pagerOf(LL)[-1]))
+	local ground = hitsOf(LL, "captureTerrain")[1]
+	check("a pager label too long for the footer is left out rather than drawn over the terrain switch", pagerOf(LL)[-1].x > ground.x + ground.w and #textsWith(LL, "10 / 400") == 0, show({ pagerOf(LL)[-1], ground }))
 end
 MODEL.turnPage(tall, -100)
 check("turning back stops at the first page", tall.page == 0)
