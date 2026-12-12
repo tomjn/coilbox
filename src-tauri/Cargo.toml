@@ -54,22 +54,19 @@ coilbox-http = { path = "../crates/coilbox-http" }
 minisign-verify = "0.3"
 base64 = { workspace = true }
 zip = { workspace = true }
-# Dev-only AI-agent bridge: runs an MCP socket server so agents can screenshot/
-# drive the app. tomjn fork carries a macOS window-finding fix not yet upstream.
-# Optional, behind the `mcp` feature, and only initialised under
-# `#[cfg(debug_assertions)]` in main.rs, so a release build compiles neither the
-# plugin nor its dependencies. `bun tauri dev` turns the feature on via
-# scripts/tauri.mjs.
-# Pinned to the branch carrying the macOS capture-by-window-id fix, which is not
-# yet merged to the fork's default branch. Capture targets Coilbox's own window
-# (by PID/window id) rather than whatever is frontmost.
-tauri-plugin-mcp = { git = "https://github.com/tomjn/tauri-plugin-mcp", branch = "fix/screenshot-by-window-id", optional = true }
+# Dev-only AI-agent bridge: runs a WebSocket server so agents can screenshot and
+# drive the app through @hypothesi/tauri-mcp-server (.mcp.json). Optional, behind
+# the `mcp` feature, and only initialised under `#[cfg(debug_assertions)]` in
+# main.rs, so a release build compiles neither the plugin nor its dependencies.
+# `bun tauri dev` turns the feature on via scripts/tauri.mjs. Keep the version in
+# step with the server version pinned in .mcp.json.
+tauri-plugin-mcp-bridge = { version = "=0.13.3", optional = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
 
 [features]
-mcp = ["dep:tauri-plugin-mcp"]
+mcp = ["dep:tauri-plugin-mcp-bridge"]
 
 # Job Object API: confine spawned sidecars so they die with us and can't hold
 # their .exe locked during a Windows NSIS update (see src/win_job.rs).
