@@ -180,7 +180,7 @@ The widget works out in each match whether terraform is available, from the comm
 
 You can place a blueprint with no builders selected. It stays on the map as a plan, drawn the way it looked while you placed it, and only you can see it. Place as many as you like. When you have the builders, select them and point at a plan. The building under the cursor gets a white outline, and the cursor shows whether they can build it. A building they cannot build is crossed out. Right click to build that building. Hold Shift to outline the whole plan, and right click to build all of it after whatever the builders are already doing. Right click a plan with nothing selected to remove it.
 
-If the panel is in the way, drag the Blueprints button, or the panel's title, somewhere else. Close to the edge of the screen, it snaps to the edge. If another panel of the game is in the way, it slides up or down the edge to a clear spot. The button at the top right of the panel, or selecting the title, closes it. The game remembers where you put it.
+If the panel is in the way, drag the BLUEPRINTS tab somewhere else. Close to the edge of the screen, it snaps to the edge. Against an edge, the tab stays on the panel's other side, and selecting it closes the panel. Away from the edges, drag the panel by its title, and close it with the button at its top right or by selecting the title. If another panel of the game is in the way, it slides up or down the edge to a clear spot. The game remembers where you put it.
 
 Each blueprint shows a small drawing of its layout. Buildings that make energy are yellow, buildings that build are green, and buildings with weapons are red. The marks on the ground use the same colours while you place it.
 
@@ -191,7 +191,7 @@ When a tab holds more blueprints than fit, the arrows next to those buttons turn
 The panel only lists blueprints for the game you are playing. It has three tabs:
 
 - Now shows blueprints your selected builders can build all of.
-- Partly shows blueprints they can build some of.
+- Partial shows blueprints they can build some of.
 - All shows every blueprint for this game.
 
 Under each name is where it came from, how many buildings it has and any buildings this game does not have.

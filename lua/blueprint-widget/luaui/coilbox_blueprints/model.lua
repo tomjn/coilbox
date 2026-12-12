@@ -9,7 +9,7 @@
 
 local M = {}
 
-M.WIDTH = 300
+M.WIDTH = 320
 M.PAD = 8
 M.GAP = 4
 M.ROW = 50
@@ -85,6 +85,12 @@ local SOURCE_TAGS = { library = "coilbox", bar = "BAR" }
 -- left.
 local ARROW_NEXT = { { 0.36, 0.28, 0.1, 0.44 }, { 0.46, 0.36, 0.1, 0.28 }, { 0.56, 0.44, 0.1, 0.12 } }
 local ARROW_PREV = { { 0.54, 0.28, 0.1, 0.44 }, { 0.44, 0.36, 0.1, 0.28 }, { 0.34, 0.44, 0.1, 0.12 } }
+-- A floppy disk for Save selection, in a unit square measured up from its
+-- bottom: the body, and the shutter and the label cut out of it.
+local SAVE_ICON = {
+	marks = { { 0.05, 0.05, 0.9, 0.9 } },
+	holes = { { 0.3, 0.62, 0.4, 0.24 }, { 0.2, 0.14, 0.6, 0.3 } },
+}
 
 --- A fresh, closed panel. scale nil follows the view's height, and pos nil
 -- puts it at the right edge, vertically centred.
@@ -815,9 +821,32 @@ function M.drag(state, box, right, dx, dy, view)
 	end
 	local x = snapped(box.x + dx, box.w, view.w)
 	local y = snapped(box.y + dy, box.h, view.h)
+	-- snapped to an edge it hangs from that edge, so it docks there
+	if x == 0 then
+		right = false
+	elseif x == view.w - box.w then
+		right = true
+	end
 	local cx = right and x + box.w or x
 	state.pos = { x = cx / view.w, y = (y + box.h) / view.h, right = right }
 	M.touch(state)
+end
+
+--- The edge the panel is docked to, "right" or "left", or nil while it floats.
+-- A panel nobody has moved sits at the right edge, and a dragged one is docked
+-- when it hangs flush from an edge.
+function M.dock(state, view)
+	local pos = state.pos
+	if not pos then
+		return "right"
+	end
+	if pos.right and pos.x * view.w >= view.w - 1 then
+		return "right"
+	end
+	if not pos.right and pos.x * view.w <= 1 then
+		return "left"
+	end
+	return nil
 end
 
 --- After a drag, hang the box from the top corner on its side of the screen,
@@ -902,24 +931,40 @@ function M.layout(state, measure, view, words)
 	local function hit(x, y, w, h, action)
 		hits[#hits + 1] = { x = x, y = y, w = w, h = h, action = action }
 	end
-	local function buttonW(label)
-		return measure(label, SMALL) + 2 * PAD
+	local ACCENT = state.accent or C.pillActive
+	-- room for a drawing before a button's label
+	local ICON = SMALL + GAP
+	local function buttonW(label, icon)
+		return measure(label, SMALL) + 2 * PAD + (icon and ICON or 0)
 	end
-	-- a button no wider than maxW, its label cut to fit when it has to be
-	local function button(x, y, label, action, maxW)
-		local w = buttonW(label)
+	-- a button no wider than maxW, its label cut to fit when it has to be. An
+	-- icon is drawn before the label: marks in a unit square, in the label's
+	-- colour, and holes in the button's colour on top of them.
+	local function button(x, y, label, action, maxW, icon)
+		local w = buttonW(label, icon)
+		local before = icon and ICON or 0
 		if maxW and w > maxW then
 			w = maxW
-			label = M.truncate(label, maxW - 2 * PAD, measure, SMALL)
+			label = M.truncate(label, maxW - 2 * PAD - before, measure, SMALL)
 		end
-		rect(x, y, w, PILL, hovered(action) and lift(C.button) or C.button, "button", { radius = BR })
-		text(x + PAD, y + PILL / 2, SMALL, label)
+		local fill = hovered(action) and lift(C.button) or C.button
+		rect(x, y, w, PILL, fill, "button", { radius = BR })
+		if icon then
+			local ix, iy = x + PAD, y + (PILL - SMALL) / 2
+			for _, m in ipairs(icon.marks) do
+				rect(ix + m[1] * SMALL, iy + m[2] * SMALL, m[3] * SMALL, m[4] * SMALL, C.text, "icon", { radius = S })
+			end
+			for _, m in ipairs(icon.holes) do
+				rect(ix + m[1] * SMALL, iy + m[2] * SMALL, m[3] * SMALL, m[4] * SMALL, fill, "icon", { radius = S / 2 })
+			end
+		end
+		text(x + PAD + before, y + PILL / 2, SMALL, label)
 		hit(x, y, w, PILL, action)
 	end
 	-- a square button holding a small drawing, given as rects inside a unit
 	-- square. With no action it is drawn faint and cannot be clicked.
 	local function iconButton(x, y, marks, action, active)
-		local base = active and C.pillActive or C.button
+		local base = active and ACCENT or C.button
 		rect(x, y, PILL, PILL, action and hovered(action) and lift(base) or base, "button", { radius = BR })
 		local ink = active and C.text or action and C.dim or C.faint
 		for _, m in ipairs(marks) do
@@ -933,25 +978,33 @@ function M.layout(state, measure, view, words)
 	local toggle = { kind = "toggle" }
 
 	-- Closed, the panel is a vertical tab that opens it and can be dragged.
-	-- The widget turns a text with a rotate field, so the label reads downward.
-	if not state.open then
-		local w = LINE
-		local h = measure(words.title, SMALL) + 2 * PAD
-		local x, y = placeBox(state, view, w, h, PAD)
-		rect(x, y, w, h, hovered(toggle) and lift(C.panel) or C.panel, "opener", { radius = BR })
+	-- Open against an edge, the tab stays, on the panel's side away from the
+	-- edge and joined to it, so the panel reads as a sheet with a tab. The
+	-- widget turns a text with a rotate field, so the label reads downward.
+	local tabW = LINE
+	local tabH = measure(words.title, SMALL) + 2 * PAD
+	local function sideTab(x, y, square)
+		-- a joined tab keeps the panel's colour, so only its label lifts
+		local fill = (hovered(toggle) and not square) and lift(C.panel) or C.panel
+		rect(x, y, tabW, tabH, fill, "opener", { radius = BR, square = square })
 		texts[#texts + 1] = {
-			x = x + w / 2,
-			y = y + h - PAD,
+			x = x + tabW / 2,
+			y = y + tabH - PAD,
 			size = SMALL,
 			text = words.title,
 			color = hovered(toggle) and C.text or C.title,
 			rotate = -90,
 		}
-		hit(x, y, w, h, toggle)
-		L.box = { x = x, y = y, w = w, h = h }
+		hit(x, y, tabW, tabH, toggle)
+	end
+	if not state.open then
+		local x, y = placeBox(state, view, tabW, tabH, PAD)
+		sideTab(x, y)
+		L.box = { x = x, y = y, w = tabW, h = tabH }
 		M.layoutTray(state, L, measure, view, words)
 		return L
 	end
+	local dock = M.dock(state, view)
 
 	local visible = M.visible(state)
 	local grid = state.view == "grid"
@@ -993,46 +1046,78 @@ function M.layout(state, measure, view, words)
 	local height = chrome + bodyLines * lineH
 
 	local px, py = placeBox(state, view, W, height, PAD)
+	local tabX, tabY
+	if dock then
+		-- the tab stays where it was while closed, and the panel hangs from the
+		-- tab's top, unless the view is too short for that
+		local _, cy = placeBox(state, view, tabW, tabH, PAD)
+		py = math.floor(math.max(0, math.min(view.h - height, cy + tabH - height)))
+		tabY = math.max(py, math.min(cy, py + height - tabH))
+		tabX = dock == "right" and px - tabW or px + W
+	end
 	local top = py + height
-	local panel = rect(px, py, W, height, C.panel, "panel", { radius = M.RADIUS * S })
+	-- Corners joined to the tab are square: 1 bottom left, 2 bottom right, 4
+	-- top right and 8 top left, as the shader reads them.
+	local square = nil
+	if dock and tabY + tabH == top then
+		square = dock == "right" and 8 or 4
+	end
+	local panel = rect(px, py, W, height, C.panel, "panel", { radius = M.RADIUS * S, square = square })
 	L.box = { x = px, y = py, w = W, h = height }
+	if dock then
+		sideTab(tabX, tabY, dock == "right" and 6 or 9)
+		L.box = { x = math.min(px, tabX), y = py, w = W + tabW, h = height }
+	end
 	local cardX, cardW = px + PAD, inner
 
-	-- header: the collapse button at the right, the tabs left of it, and left
-	-- of them the title, which closes the panel on a click and moves it on a
-	-- drag
+	-- header: docked, the tabs from the left, since the side tab names the
+	-- panel and closes it. Floating, the collapse button at the right, the tabs
+	-- left of it, and left of them the title, which closes the panel on a click
+	-- and moves it on a drag
 	local y = top - HEADER
 	local ty = y + (HEADER - PILL) / 2
-	local tx = px + W - PAD - PILL
-	iconButton(tx, ty, { { 0.28, 0.44, 0.44, 0.12 } }, { kind = "close" })
-	tx = tx - GAP
-	-- the tabs take at most four fifths of what the close button leaves, so the
-	-- title keeps a handle, and share it when their labels are too long for it
 	local labels, labelWidths = {}, {}
 	for i, tab in ipairs(TABS_LIST) do
 		labels[i] = string.format(words.tabLabel, words[TAB_KEYS[tab]], state.counts[tab])
 		labelWidths[i] = measure(labels[i], SMALL) + 2 * 6 * S
 	end
-	local tabWidths = fitWidths(labelWidths, (inner - PILL - GAP) * 0.8 - GAP * #TABS_LIST)
-	for i = #TABS_LIST, 1, -1 do
+	local function tabPill(i, tx, tw)
 		local tab = TABS_LIST[i]
 		local active = tab == state.tab
-		local base = active and C.pillActive or C.pill
+		local base = active and ACCENT or C.pill
 		local tabAction = { kind = "tab", tab = tab }
 		local label = labels[i]
-		local tw = tabWidths[i]
 		if labelWidths[i] > tw then
 			label = M.truncate(label, tw - 2 * 6 * S, measure, SMALL)
 		end
-		tx = tx - tw
 		rect(tx, ty, tw, PILL, hovered(tabAction) and lift(base) or base, "tab", { tab = tab, active = active, radius = BR })
 		text(tx + 6 * S, ty + PILL / 2, SMALL, label, active and C.text or C.dim)
 		hit(tx, ty, tw, PILL, tabAction)
-		tx = tx - GAP
 	end
-	local handleW = tx - px
-	text(px + PAD, y + HEADER / 2, FONT, M.truncate(words.title, handleW - 2 * PAD, measure, FONT), hovered(toggle) and C.text or C.title)
-	hit(px, y, handleW, HEADER, toggle)
+	if dock then
+		local tabWidths = fitWidths(labelWidths, inner - GAP * (#TABS_LIST - 1))
+		local tx = px + PAD
+		for i = 1, #TABS_LIST do
+			tabPill(i, tx, tabWidths[i])
+			tx = tx + tabWidths[i] + GAP
+		end
+	else
+		local tx = px + W - PAD - PILL
+		iconButton(tx, ty, { { 0.28, 0.44, 0.44, 0.12 } }, { kind = "close" })
+		tx = tx - GAP
+		-- the tabs take at most four fifths of what the close button leaves, so
+		-- the title keeps a handle, and share it when their labels are too long
+		-- for it
+		local tabWidths = fitWidths(labelWidths, (inner - PILL - GAP) * 0.8 - GAP * #TABS_LIST)
+		for i = #TABS_LIST, 1, -1 do
+			tx = tx - tabWidths[i]
+			tabPill(i, tx, tabWidths[i])
+			tx = tx - GAP
+		end
+		local handleW = tx - px
+		text(px + PAD, y + HEADER / 2, FONT, M.truncate(words.title, handleW - 2 * PAD, measure, FONT), hovered(toggle) and C.text or C.title)
+		hit(px, y, handleW, HEADER, toggle)
+	end
 
 	-- remainder
 	if state.remainder then
@@ -1255,8 +1340,8 @@ function M.layout(state, measure, view, words)
 	-- the saves have the room left of the two view buttons, and share it when
 	-- their labels are too long for it
 	local saveRoom = (gx - GAP - PILL) - GAP - (px + PAD) - GAP
-	local saves = fitWidths({ buttonW(words.saveSelection), buttonW(words.saveGround) }, saveRoom)
-	button(px + PAD, by, words.saveSelection, { kind = "save" }, saves[1])
+	local saves = fitWidths({ buttonW(words.saveSelection, SAVE_ICON), buttonW(words.saveGround) }, saveRoom)
+	button(px + PAD, by, words.saveSelection, { kind = "save" }, saves[1], SAVE_ICON)
 	local groundX = px + PAD + saves[1] + GAP
 	button(groundX, by, words.saveGround, { kind = "saveGround" }, saves[2])
 	local savesEnd = groundX + saves[2]
@@ -1332,7 +1417,7 @@ function M.layoutTray(state, L, measure, view, words)
 			w = maxW
 			label = M.truncate(label, maxW - 2 * 6 * S, measure, SMALL)
 		end
-		local base = active and C.pillActive or C.button
+		local base = active and (state.accent or C.pillActive) or C.button
 		rects[#rects + 1] = { x = x, y = y, w = w, h = PILL, color = hovered(action) and lift(base) or base, kind = "button", radius = BR }
 		text(x + 6 * S, y + PILL / 2, SMALL, label, active and C.text or nil)
 		hits[#hits + 1] = { x = x, y = y, w = w, h = PILL, action = action }
@@ -1479,7 +1564,10 @@ function M.pack(rects)
 				{ r.x + r.w, r.y + r.h, 0, 1, 1 },
 				{ r.x, r.y + r.h, 0, 0, 1 },
 			}
-			shape = { r.w, r.h, r.radius or 0, r.border or 0 }
+			-- a rect with square corners has no border, and carries the corners
+			-- as a negative border: 1 bottom left, 2 bottom right, 4 top right,
+			-- 8 top left
+			shape = { r.w, r.h, r.radius or 0, r.square and -r.square or r.border or 0 }
 		end
 		v, n = quad(verts, idx, v, n, corners, r.color, shape, i)
 	end

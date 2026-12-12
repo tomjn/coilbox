@@ -102,6 +102,7 @@ function widget:GetInfo()
 	return {
 		name = WIDGET_NAME,
 		desc = "Place a base blueprint from your coilbox library, or save one",
+		version = "1.1",
 		author = "coilbox",
 		date = "2026",
 		license = "MIT or GNU GPL, v2 or later",
@@ -125,7 +126,7 @@ end
 -- Modules
 --------------------------------------------------------------------------------
 
-local JSON, STORE, MODEL, PLACE, GROUND, RECORD, TERRAIN, TERRAFORM, LATER, CLEAR, I18N, STRINGS
+local JSON, STORE, MODEL, PLACE, GROUND, RECORD, TERRAIN, TERRAFORM, LATER, CLEAR, I18N, STRINGS, ACCENT
 
 -- What the widget says, in the player's language (issue #5045). Picked in
 -- Initialize from strings.lua, and the model draws from it too.
@@ -271,6 +272,16 @@ void main() {
 	// unit either side of the edge fades out, and a border keeps only a ring.
 	vec2 halfSize = vShape.xy * 0.5;
 	float r = min(vShape.z, min(halfSize.x, halfSize.y));
+	// A negative border on the panel's boxes lists corners that stay square,
+	// where a tab joins the panel: 1 bottom left, 2 bottom right, 4 top right,
+	// 8 top left.
+	if (ground == 0 && vShape.w < 0.0) {
+		int square = int(-vShape.w + 0.5);
+		int corner = vUv.x < 0.5 ? (vUv.y < 0.5 ? 1 : 8) : (vUv.y < 0.5 ? 2 : 4);
+		if ((square & corner) != 0) {
+			r = 0.0;
+		}
+	}
 	vec2 q = abs((vUv - 0.5) * vShape.xy) - halfSize + r;
 	float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 	float a = clamp(0.5 - d, 0.0, 1.0);
@@ -1286,7 +1297,10 @@ function widget:Initialize()
 	if I18N then
 		STRINGS, err = include("strings.lua")
 	end
-	if not STRINGS then
+	if STRINGS then
+		ACCENT, err = include("accent.lua")
+	end
+	if not ACCENT then
 		log(LOG.ERROR, err)
 		widgetHandler:RemoveWidget(self)
 		return
@@ -1408,6 +1422,11 @@ function widget:Initialize()
 		terrain = function(on)
 			setTerrain(on == true or on == "on")
 		end,
+		-- where the panel and the placing panel are drawn, as { x, y, w, h }
+		-- in screen pixels, so the skeleton widget can keep out of their way
+		boxes = function()
+			return layout and { layout.box, layout.tray } or {}
+		end,
 	}
 
 	-- A widget that loads and then draws nothing looks like one that did not
@@ -1487,6 +1506,13 @@ end
 -- panels: RmlUi documents, and widgets that answer IsAbove at points over
 -- the panel. Panels the engine draws itself answer to neither and are not
 -- avoided.
+-- The skeleton widget moves out of this panel's way, so the panel does not
+-- move for it as well.
+local function yields(w)
+	local ok, info = pcall(w.GetInfo, w)
+	return ok and type(info) == "table" and info.name == "Coilbox skeleton"
+end
+
 local function avoidOthers()
 	local list = type(widgetHandler.IsAboveList) == "table" and widgetHandler.IsAboveList or {}
 	if drag or not layout then
@@ -1501,7 +1527,7 @@ local function avoidOthers()
 				if seen[k] then
 					break
 				end
-				if w ~= me and w.IsAbove then
+				if w ~= me and w.IsAbove and not yields(w) then
 					local ok, above = pcall(w.IsAbove, w, x, y)
 					seen[k] = ok and above == true
 				end
@@ -1532,6 +1558,12 @@ function widget:Update(dt)
 			avoided = true
 			avoidOthers()
 		end
+	end
+	-- the team colour can change in a match, and a spectator can switch teams
+	local accent = ACCENT.fromTeam(Spring.GetTeamColor(Spring.GetMyTeamID()))
+	if not (panel.accent and ACCENT.same(panel.accent, accent)) then
+		panel.accent = accent
+		MODEL.touch(panel)
 	end
 	if panel.message and clock > messageUntil then
 		panel.message = nil

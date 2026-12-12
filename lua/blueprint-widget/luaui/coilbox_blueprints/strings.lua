@@ -14,7 +14,7 @@ return {
 		-- A count that changes the wording has a `_one` and an `_other` form.
 		title = "BLUEPRINTS",
 		tabNow = "Now",
-		tabPartly = "Partly",
+		tabPartly = "Partial",
 		tabAll = "All",
 		-- A tab: its name, then how many blueprints are under it.
 		tabLabel = "%s %d",
