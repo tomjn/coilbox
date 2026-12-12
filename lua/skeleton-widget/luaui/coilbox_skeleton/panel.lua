@@ -68,10 +68,12 @@ function M.layout(state, measure, view, words)
 		L.hits[#L.hits + 1] = { x = x, y = y, w = w, h = h, action = action }
 	end
 
-	local tabW = LINE
-	local tabH = measure(words.title, SMALL) + 2 * PAD
+	-- Edges on whole pixels, so the tab and the panel share an edge with no
+	-- seam where each would half cover the pixel between them.
+	local tabW = math.floor(LINE + 0.5)
+	local tabH = math.floor(measure(words.title, SMALL) + 2 * PAD + 0.5)
 	-- moved left, when no move up or down clears another panel
-	local right = view.w - PAD + (state.shift or 0)
+	local right = math.floor(view.w - PAD + (state.shift or 0))
 	local tabX = right - tabW
 	local tabY = math.floor(math.max(0, math.min(view.h - tabH, view.h * M.TAB_BOTTOM + nudge)))
 
@@ -83,7 +85,7 @@ function M.layout(state, measure, view, words)
 		end
 		panelW = math.floor(PAD + labelW + 3 * GAP + TRACK_W + PAD)
 		-- at least as tall as the tab, so the tab joins it along its whole side
-		panelH = math.max(tabH, 2 * PAD + #state.switches * LINE)
+		panelH = math.max(tabH, math.floor(2 * PAD + #state.switches * LINE + 0.5))
 		px = right - panelW
 		py = tabY + tabH - panelH
 		if py < 0 then

@@ -618,9 +618,9 @@ end)())
 check("the pager sits right of Save ground", pagerOf(page2)[-1].x > hitsOf(page2, "saveGround")[1].x + hitsOf(page2, "saveGround")[1].w)
 check("every page is as tall as a full one", page2.box.h == LT.box.h, page2.box.h .. " vs " .. LT.box.h)
 do
-	-- so many pages that "10 / 40" would run into Save ground
+	-- so many pages that "10 / 400" would run into Save ground
 	local lots = {}
-	for i = 1, 40 * shown do
+	for i = 1, 400 * shown do
 		lots[i] = { key = "library:" .. i, name = "Entry " .. i, source = "library", ordered = false, buildings = { b("armsolar") } }
 	end
 	local long = MODEL.new()
@@ -630,7 +630,7 @@ do
 	MODEL.turnPage(long, 9)
 	local LL = MODEL.layout(long, measure, VIEW, TEXT)
 	local ground = hitsOf(LL, "saveGround")[1]
-	check("a pager label too long for the footer is left out rather than drawn over Save ground", pagerOf(LL)[-1].x > ground.x + ground.w and #textsWith(LL, "10 / 40") == 0, show(pagerOf(LL)[-1]))
+	check("a pager label too long for the footer is left out rather than drawn over Save ground", pagerOf(LL)[-1].x > ground.x + ground.w and #textsWith(LL, "10 / 400") == 0, show(pagerOf(LL)[-1]))
 end
 MODEL.turnPage(tall, -100)
 check("turning back stops at the first page", tall.page == 0)

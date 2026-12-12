@@ -39,6 +39,10 @@ M.SNAP = 24
 M.BASE_HEIGHT = 1080
 --- One heightmap square in elmos, SQUARE_SIZE in the engine.
 M.HEIGHT_SQUARE = 8
+--- The height of a capital as a share of the font size, for layouts made
+-- without the engine. The widget sets state.cap from gl.GetTextHeight("H"),
+-- which gave 0.7451 for BAR's font on engine 2026.09.03.
+M.CAP = 0.7451
 --- Floats per vertex in pack(): position 3, uv 2, colour 4, shape 4.
 M.STRIDE = 13
 
@@ -88,7 +92,7 @@ local ARROW_PREV = { { 0.54, 0.28, 0.1, 0.44 }, { 0.44, 0.36, 0.1, 0.28 }, { 0.3
 -- A floppy disk for Save selection, in a unit square measured up from its
 -- bottom: the body, and the shutter and the label cut out of it.
 local SAVE_ICON = {
-	marks = { { 0.05, 0.05, 0.9, 0.9 } },
+	marks = { { 0, 0, 1, 1 } },
 	holes = { { 0.3, 0.62, 0.4, 0.24 }, { 0.2, 0.14, 0.6, 0.3 } },
 }
 
@@ -932,8 +936,10 @@ function M.layout(state, measure, view, words)
 		hits[#hits + 1] = { x = x, y = y, w = w, h = h, action = action }
 	end
 	local ACCENT = state.accent or C.pillActive
-	-- room for a drawing before a button's label
-	local ICON = SMALL + GAP
+	-- A drawing before a button's label is as tall as the label's capitals and
+	-- shares their middle, so the two line up.
+	local CAP = (state.cap or M.CAP) * SMALL
+	local ICON = CAP + GAP
 	local function buttonW(label, icon)
 		return measure(label, SMALL) + 2 * PAD + (icon and ICON or 0)
 	end
@@ -950,12 +956,13 @@ function M.layout(state, measure, view, words)
 		local fill = hovered(action) and lift(C.button) or C.button
 		rect(x, y, w, PILL, fill, "button", { radius = BR })
 		if icon then
-			local ix, iy = x + PAD, y + (PILL - SMALL) / 2
+			-- the bottom on a whole pixel, rounded down as the label's baseline is
+			local ix, iy = x + PAD, math.floor(y + (PILL - CAP) / 2)
 			for _, m in ipairs(icon.marks) do
-				rect(ix + m[1] * SMALL, iy + m[2] * SMALL, m[3] * SMALL, m[4] * SMALL, C.text, "icon", { radius = S })
+				rect(ix + m[1] * CAP, iy + m[2] * CAP, m[3] * CAP, m[4] * CAP, C.text, "icon", { radius = S })
 			end
 			for _, m in ipairs(icon.holes) do
-				rect(ix + m[1] * SMALL, iy + m[2] * SMALL, m[3] * SMALL, m[4] * SMALL, fill, "icon", { radius = S / 2 })
+				rect(ix + m[1] * CAP, iy + m[2] * CAP, m[3] * CAP, m[4] * CAP, fill, "icon", { radius = S / 2 })
 			end
 		end
 		text(x + PAD + before, y + PILL / 2, SMALL, label)
@@ -981,8 +988,9 @@ function M.layout(state, measure, view, words)
 	-- Open against an edge, the tab stays, on the panel's side away from the
 	-- edge and joined to it, so the panel reads as a sheet with a tab. The
 	-- widget turns a text with a rotate field, so the label reads downward.
-	local tabW = LINE
-	local tabH = measure(words.title, SMALL) + 2 * PAD
+	-- whole pixels, so the tab and the panel share an edge with no seam
+	local tabW = math.floor(LINE + 0.5)
+	local tabH = math.floor(measure(words.title, SMALL) + 2 * PAD + 0.5)
 	local function sideTab(x, y, square)
 		-- a joined tab keeps the panel's colour, so only its label lifts
 		local fill = (hovered(toggle) and not square) and lift(C.panel) or C.panel

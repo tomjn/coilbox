@@ -1342,6 +1342,8 @@ function widget:Initialize()
 
 	vsx, vsy = Spring.GetViewGeometry()
 	capHeight = gl.GetTextHeight("H")
+	-- so a drawing beside a label is as tall as the label's capitals
+	panel.cap = capHeight
 
 	-- start finding metal spots now if anything in the game is an extractor
 	for _, def in pairs(UnitDefs) do
