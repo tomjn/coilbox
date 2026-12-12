@@ -253,15 +253,6 @@ const splashOn =
 const splashSrc = splashOn ? await resolveSplashSrc() : null;
 if (import.meta.env.DEV) performance.mark("coilbox:boot:splash");
 
-// Dev-only: install the tauri-plugin-mcp webview bridge so the Tauri MCP server's
-// execute_js / query_page / type_text / wait_for / manage_storage tools work.
-// Statically dropped from release builds (import.meta.env.DEV === false).
-if (import.meta.env.DEV) {
-  const { setupTauriMcpBridge } = await import("./dev/setup-tauri-mcp");
-  await setupTauriMcpBridge();
-  performance.mark("coilbox:boot:mcp-bridge");
-}
-
 // A single logged choke-point for otherwise-silent failures: an un-`.catch`ed
 // command rejection or a stray runtime error would otherwise be console-only (or
 // nothing). We don't auto-surface these as UI — many rejections are best-effort
