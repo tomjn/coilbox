@@ -16,24 +16,32 @@ end
 -- Some games let weapons fire through features, as Beyond All Reason does by
 -- giving most weapons avoidFeature = false, so that wrecks and trees do not
 -- block shots. Here a building would take the shot, and units on either side
--- of a corner fire into it rather than moving round. So a weapon that fires
--- in a straight line does not choose a target with a building between them,
--- and drops one it chose before a building came between. A target the player
--- ordered stays: that is the player's call. Arcing weapons, such as artillery
--- and starburst missiles, go over the buildings and are left alone.
+-- of a corner fire into it rather than moving round, and artillery drops its
+-- shells on the towers. So a weapon does not choose a target with a building
+-- on its path, and drops one it chose before a building came onto it. A
+-- cannon's path is its shell's arc, low or high as the engine aims it, and
+-- other weapons' is a straight line. A target the player ordered stays: that
+-- is the player's call. Starburst and other climbing missiles, bombs and
+-- torpedoes are left alone.
 
 -- Cells of the grid the buildings are kept in, in elmos.
 local CELL = 128
 -- The engine's slow update, in frames: each unit's targets are checked once
 -- in this many frames, a share of the units on each.
 local SWEEP = 15
+-- A shell's arc is tested as straight pieces, each at most half a lot long
+-- and short enough that the arc bows at most SAG elmos away from it.
+local PIECE = 64
+local SAG = 8
+local MAX_PIECES = 64
+local GAME_SPEED = Game.gameSpeed or 30
 
 local PREFIX = "psp_"
 local TOP = "pst_"
 local BOLLARDS = "psp_bollards"
 local STREET = "psp_street"
 
-local STRAIGHT = {
+local WATCHED_TYPES = {
   Cannon = true,
   BeamLaser = true,
   LaserCannon = true,
@@ -59,8 +67,8 @@ local cells = {}
 local cellsX, cellsZ = 0, 0
 local stamp, seen = 0, {}
 
--- For each weapon def this gadget watches: 0 straight, 1 always arcs, 2 arcs
--- when the unit is set to high trajectory.
+-- For each weapon def this gadget watches, a table: a cannon has its shell's
+-- speed and gravity, per frame, and high: 0 low, 1 high, 2 as the unit is set.
 local watched = {}
 -- Units with a watched weapon: their weapon numbers and defs.
 local armed = {}
@@ -176,24 +184,57 @@ local function blocked(ax, ay, az, bx, by, bz)
   return false
 end
 
-local function arcs(unitID, weaponDefID)
-  local kind = watched[weaponDefID]
-  if kind == 1 then return true end
-  if kind == 2 then
-    local _, _, _, _, _, _, high = spGetUnitStates(unitID, false, true)
-    return high == true
+-- Whether a building stands on a shell's arc from a to b, aimed as the
+-- engine's CCannon::CalcWantedDir aims it, with speed v and gravity g (below
+-- 0) per frame. A target out of reach is never covered: the cannon cannot
+-- fire at it anyway.
+local function arcBlocked(ax, ay, az, bx, by, bz, v, g, high)
+  local dx, dy, dz = bx - ax, by - ay, bz - az
+  local dxzSq = dx * dx + dz * dz
+  if dxzSq < 1 then return blocked(ax, ay, az, bx, by, bz) end
+  local dSq = dxzSq + dy * dy
+  local vSq = v * v
+  local root1 = vSq * vSq + 2 * vSq * g * dy - g * g * dxzSq
+  if root1 < 0 then return false end
+  local root2 = 2 * dxzSq * dSq * (vSq + g * dy + (high and -1 or 1) * math.sqrt(root1))
+  if root2 < 0 then return false end
+  local dxz = math.sqrt(dxzSq)
+  local vxz = math.sqrt(root2) / (2 * dSq)
+  if vxz <= 0 then return false end
+  local vy = vxz * dy / dxz - dxz * g / (2 * vxz)
+  -- The engine's own path for the shell, with its step for gravity applied
+  -- once a frame: height ay + lin * x + qdr * x^2 at x elmos along.
+  local lin = (vy + g * 0.5) / vxz
+  local qdr = (g * 0.5) / (vxz * vxz)
+  local piece = PIECE
+  if qdr ~= 0 then piece = min(piece, math.sqrt(4 * SAG / abs(qdr))) end
+  local n = min(MAX_PIECES, math.ceil(dxz / piece))
+  local ux, uz = dx / dxz, dz / dxz
+  local px, py, pz = ax, ay, az
+  for i = 1, n do
+    local x = dxz * i / n
+    local qx, qy, qz = ax + ux * x, ay + lin * x + qdr * x * x, az + uz * x
+    if i == n then qx, qy, qz = bx, by, bz end
+    if blocked(px, py, pz, qx, qy, qz) then return true end
+    px, py, pz = qx, qy, qz
   end
   return false
 end
 
--- Whether a building stands between a unit's weapon and a target unit.
+-- Whether a building stands on the path from a unit's weapon to a target unit.
 local function covered(unitID, weaponNum, weaponDefID, targetID)
-  if arcs(unitID, weaponDefID) then return false end
+  local w = watched[weaponDefID]
   local ax, ay, az = spGetUnitWeaponVectors(unitID, weaponNum)
   if not ax then return false end
   local _, _, _, bx, by, bz = spGetUnitPosition(targetID, false, true)
   if not bx then return false end
-  return blocked(ax, ay, az, bx, by, bz)
+  if not w.speed then return blocked(ax, ay, az, bx, by, bz) end
+  local high = w.high == 1
+  if w.high == 2 then
+    local _, _, _, _, _, _, trajectory = spGetUnitStates(unitID, false, true)
+    high = trajectory == true
+  end
+  return arcBlocked(ax, ay, az, bx, by, bz, w.speed, w.gravity, high)
 end
 
 local function watch(weaponDefID)
@@ -233,18 +274,19 @@ function gadget:Initialize()
   local count = 0
   for id = 0, #WeaponDefs do
     local wd = WeaponDefs[id]
-    if wd and STRAIGHT[wd.type] and not wd.waterWeapon then
-      local kind = 0
-      if wd.type == "Cannon" and wd.highTrajectory ~= 0 then
-        kind = wd.highTrajectory == 1 and 1 or 2
-      elseif wd.type == "MissileLauncher" and (wd.trajectoryHeight or 0) > 0 then
-        kind = 1
+    -- A missile that climbs first does not fly at its target in a line.
+    local climbs = wd and wd.type == "MissileLauncher" and (wd.trajectoryHeight or 0) > 0
+    if wd and WATCHED_TYPES[wd.type] and not wd.waterWeapon and not climbs then
+      local w = {}
+      if wd.type == "Cannon" and (wd.projectilespeed or 0) > 0 then
+        w.speed = wd.projectilespeed
+        -- Game.gravity is in elmos per second squared and upward.
+        w.gravity = (wd.myGravity or 0) ~= 0 and -wd.myGravity or -Game.gravity / (GAME_SPEED * GAME_SPEED)
+        w.high = wd.highTrajectory
       end
-      if kind ~= 1 then
-        watched[id] = kind
-        watch(id)
-        count = count + 1
-      end
+      watched[id] = w
+      watch(id)
+      count = count + 1
     end
   end
   for _, unitID in ipairs(Spring.GetAllUnits()) do
