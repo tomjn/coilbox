@@ -122,13 +122,56 @@ export function offeredHubEngines(
   );
 }
 
+interface InstalledCopy {
+  version: string;
+  syncVersion?: string;
+}
+
+/** Whether an installed engine is this version, by its folder name or the
+ *  version the engine reported once checked. */
+function isVersion(e: InstalledCopy, version: string): boolean {
+  return e.version === version || e.syncVersion?.split(" ")[0] === version;
+}
+
 /** Whether an engine of this version is already installed, by its folder
  *  name or the version the engine reported once checked. */
 export function isEngineInstalled(
-  installed: readonly { version: string; syncVersion?: string }[],
+  installed: readonly InstalledCopy[],
   version: string,
 ): boolean {
-  return installed.some(
-    (e) => e.version === version || e.syncVersion?.split(" ")[0] === version,
-  );
+  return installed.some((e) => isVersion(e, version));
+}
+
+/** Which hub build an engine folder holds, as its install recorded it. */
+export interface HubBuildRecord {
+  sha256: string;
+  listedAt: string;
+}
+
+export type HubEngineState = "installed" | "update" | "missing";
+
+/**
+ * Whether a hub build is installed, missing, or installed as an older build
+ * of the same version. The hub can replace a build without changing its
+ * version, so a copy counts as this build only when its record has the same
+ * SHA-256. A copy with no record was installed before records began, so it is
+ * offered the update once.
+ *
+ * `records` maps an engine folder to its record, or null when it has none. A
+ * copy whose folder is not in it yet counts as installed, so the button does
+ * not flash to Update while the records are read.
+ */
+export function hubEngineState(
+  installed: readonly (InstalledCopy & { path: string })[],
+  records: ReadonlyMap<string, HubBuildRecord | null>,
+  engine: Pick<HubEngine, "version" | "sha256">,
+): HubEngineState {
+  const copies = installed.filter((e) => isVersion(e, engine.version));
+  if (copies.length === 0) return "missing";
+  const sha = engine.sha256.toLowerCase();
+  const current = copies.some((e) => {
+    if (!records.has(e.path)) return true;
+    return records.get(e.path)?.sha256.toLowerCase() === sha;
+  });
+  return current ? "installed" : "update";
 }

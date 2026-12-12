@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fetchHubEngines,
   hasOfficialBuild,
+  hubEngineState,
   isEngineInstalled,
   offeredHubEngines,
   parseHubEngines,
@@ -122,5 +123,55 @@ describe("isEngineInstalled", () => {
     expect(isEngineInstalled([{ version: "2026.09.02" }], "2026.09.03")).toBe(
       false,
     );
+  });
+});
+
+describe("hubEngineState", () => {
+  const hub = { version: "2026.09.03", sha256: "a".repeat(64) };
+  const copy = { path: "/data/engine/2026.09.03", version: "2026.09.03" };
+  const record = (sha256: string) => ({
+    sha256,
+    listedAt: "2026-11-25T10:00:00Z",
+  });
+
+  it("shows an engine whose record matches the hub's build as installed", () => {
+    const records = new Map([[copy.path, record("a".repeat(64))]]);
+    expect(hubEngineState([copy], records, hub)).toBe("installed");
+  });
+
+  it("matches the hash whatever its case", () => {
+    const records = new Map([[copy.path, record("A".repeat(64))]]);
+    expect(hubEngineState([copy], records, hub)).toBe("installed");
+  });
+
+  it("offers the update when the hub's build has changed", () => {
+    const records = new Map([[copy.path, record("b".repeat(64))]]);
+    expect(hubEngineState([copy], records, hub)).toBe("update");
+  });
+
+  it("offers the update to an engine installed before records began", () => {
+    const records = new Map([[copy.path, null]]);
+    expect(hubEngineState([copy], records, hub)).toBe("update");
+  });
+
+  it("is installed when any copy of the version holds the hub's build", () => {
+    const other = { path: "/other/engine/2026.09.03", version: "2026.09.03" };
+    const records = new Map([
+      [copy.path, null],
+      [other.path, record("a".repeat(64))],
+    ]);
+    expect(hubEngineState([copy, other], records, hub)).toBe("installed");
+  });
+
+  it("shows installed until the records have been read", () => {
+    expect(hubEngineState([copy], new Map(), hub)).toBe("installed");
+  });
+
+  it("is missing when no engine of the version is installed", () => {
+    const elsewhere = {
+      path: "/data/engine/2026.09.02",
+      version: "2026.09.02",
+    };
+    expect(hubEngineState([elsewhere], new Map(), hub)).toBe("missing");
   });
 });

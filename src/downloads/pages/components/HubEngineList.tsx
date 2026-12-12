@@ -8,6 +8,7 @@ import {
   Download,
   ExternalLink,
   Loader2,
+  RefreshCw,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -17,7 +18,7 @@ import { useInstalledEngines } from "../../../content/replayAnalysisOffer";
 import { useHubAccount } from "../../../hub/account";
 import { canUploadEngines } from "../../../hub/archiveUploads";
 import { useHubUrl, useTrustedHubUrl } from "../../../hub/config";
-import { dlHubEnginePlatform } from "../../bindings";
+import { dlHubEnginePlatform, dlHubEngineRecords } from "../../bindings";
 import { useWriteRoot } from "../../config";
 import {
   type EnqueueInput,
@@ -28,8 +29,9 @@ import { loadOfficialBuilds } from "../../engineLists";
 import {
   fetchHubEngines,
   HUB_ENGINE_WARNING,
+  type HubBuildRecord,
   type HubEngine,
-  isEngineInstalled,
+  hubEngineState,
   offeredHubEngines,
 } from "../../hubEngines";
 import { EngineUpload } from "./EngineUpload";
@@ -47,13 +49,17 @@ export function HubEngineList() {
   const hubOn = useTrustedHubUrl() !== null;
   const account = useHubAccount(hubUrl);
   const { path: writePath } = useWriteRoot();
-  const { enqueue, itemFor, active } = useDownloadQueue();
+  const { enqueue, itemFor, active, onComplete } = useDownloadQueue();
   const installed = useInstalledEngines();
   const [platform, setPlatform] = useState<string | null>(null);
   const [engines, setEngines] = useState<HubEngine[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [canUpload, setCanUpload] = useState(false);
+  const [records, setRecords] = useState<
+    ReadonlyMap<string, HubBuildRecord | null>
+  >(new Map());
+  const [recordsAsked, setRecordsAsked] = useState(0);
 
   const load = useCallback(async () => {
     if (!hubOn) return;
@@ -87,6 +93,43 @@ export function HubEngineList() {
     void load();
   }, [load]);
 
+  // Read again after a hub engine installs, since the rescan that follows may
+  // leave the list of engine folders as it was.
+  useEffect(
+    () =>
+      onComplete((item) => {
+        if (item.kind === "engineHub") setRecordsAsked((n) => n + 1);
+      }),
+    [onComplete],
+  );
+
+  // Which build each installed copy of a listed version holds, so a build the
+  // hub has replaced shows as an update rather than as installed.
+  useEffect(() => {
+    void recordsAsked;
+    const versions = new Set((engines ?? []).map((e) => e.version));
+    const paths = installed
+      .filter(
+        (e) =>
+          versions.has(e.version) ||
+          versions.has(e.syncVersion?.split(" ")[0] ?? ""),
+      )
+      .map((e) => e.path);
+    if (paths.length === 0) return;
+    let live = true;
+    dlHubEngineRecords({ paths })
+      .then(({ records }) => {
+        if (!live) return;
+        setRecords(new Map(paths.map((p, i) => [p, records[i] ?? null])));
+      })
+      // Unread records leave each copy showing as installed, as before
+      // records began.
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [engines, installed, recordsAsked]);
+
   // Asked again when the sign in changes, so signing in shows the button.
   useEffect(() => {
     if (!hubOn || !account.signedIn) {
@@ -118,6 +161,7 @@ export function HubEngineList() {
         version: engine.version,
         sources: engine.sources,
         sha256: engine.sha256,
+        listedAt: engine.listedAt,
         writePath,
       },
     };
@@ -160,10 +204,12 @@ export function HubEngineList() {
             const input = engineInput(engine);
             const queueItem = input ? itemFor(identityOf(input)) : null;
             const version = engine.version;
-            // An engine already on disk shows as installed, however it got there.
+            // An engine already on disk shows as installed, however it got
+            // there, unless it is an older build of this version.
+            const state = hubEngineState(installed, records, engine);
             const status =
-              queueItem?.status ??
-              (isEngineInstalled(installed, version) ? "done" : null);
+              queueItem?.status ?? (state === "installed" ? "done" : null);
+            const update = state === "update";
             const listed = engine.listedAt
               ? i18n.date(new Date(engine.listedAt), { dateStyle: "medium" })
               : "";
@@ -203,12 +249,18 @@ export function HubEngineList() {
                         status === "active" ||
                         status === "done"
                       }
-                      aria-label={t`Download engine ${version}`}
+                      aria-label={
+                        update
+                          ? t`Update engine ${version}`
+                          : t`Download engine ${version}`
+                      }
                     >
                       {status === "active" ? (
                         <Loader2 className="animate-spin" />
                       ) : status === "done" ? (
                         <CheckCircle2 className="text-emerald-500" />
+                      ) : update ? (
+                        <RefreshCw />
                       ) : (
                         <Download />
                       )}
@@ -218,9 +270,11 @@ export function HubEngineList() {
                           ? t`Queued`
                           : status === "done"
                             ? t`Installed`
-                            : active
-                              ? t`Add to queue`
-                              : t`Install`}
+                            : update
+                              ? t`Update`
+                              : active
+                                ? t`Add to queue`
+                                : t`Install`}
                     </Button>
                   </div>
                 </div>

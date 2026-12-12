@@ -47675,6 +47675,7 @@ msgstr "Up to date. Last checked {lastCheckedText}"
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
+#: src/downloads/pages/components/HubEngineList.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
 #: src/skins/SkinInstallDrawer.tsx
 #: src/skins/SkinsSettings.tsx
@@ -47725,6 +47726,10 @@ msgstr "Update coilbox"
 #: src/home/continue.ts
 msgid "Update Coilbox"
 msgstr "Update Coilbox"
+
+#: src/downloads/pages/components/HubEngineList.tsx
+msgid "Update engine {version}"
+msgstr "Update engine {version}"
 
 #: src/campaign/pages/components/CampaignUnits.tsx
 msgid "Update from library"

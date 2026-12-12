@@ -121,6 +121,7 @@ export type EnqueueInput = (
         version: string;
         sources: string[];
         sha256: string;
+        listedAt?: string;
         writePath: string;
       };
     }

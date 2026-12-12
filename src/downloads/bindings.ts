@@ -377,14 +377,24 @@ export const dlRecoilOfficialBuilds = defineCommand<
   { builds: OfficialEngineBuild[] }
 >("coilbox-downloads", "dl_recoil_official_builds");
 
+/** Which hub build each engine folder in `paths` holds, in the same order,
+ *  with null for a folder whose install recorded none. */
+export const dlHubEngineRecords = defineCommand<
+  { paths: string[] },
+  { records: ({ sha256: string; listedAt: string } | null)[] }
+>("coilbox-downloads", "dl_hub_engine_records");
+
 /** Install a hub engine build into `<writePath>/engine/<version>/`, from the
- *  first of `sources` whose copy has the hub's `sha256`. */
+ *  first of `sources` whose copy has the hub's `sha256`. Over a build already
+ *  there it replaces the engine's files and keeps the player's, and records
+ *  `sha256` and `listedAt` so a later replacement on the hub can be noticed. */
 export const dlDownloadEngineHub = withDownloadNotify(
   defineCommand<
     {
       version: string;
       sources: string[];
       sha256: string;
+      listedAt?: string;
       writePath: string;
       /** Pass a stable id to make the download phase cancellable via `dlCancel`. */
       opId?: string;
