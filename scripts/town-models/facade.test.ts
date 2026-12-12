@@ -4,15 +4,8 @@ import * as THREE from "three";
 import { describe, expect, test } from "vitest";
 import { ELMO, STOREY } from "../../src/conquest/galaxy3d/landmarks/facade";
 import { Builder } from "../../src/conquest/galaxy3d/landmarks/kit";
-import {
-  facadeAt,
-  NO_WALL,
-  pattern,
-  relief,
-  type Wall,
-  walls,
-  windowLit,
-} from "./townkit";
+import { pattern, relief, windowLit } from "./townkit";
+import { facadeAt, NO_WALL, type Wall, walls } from "./window-facade";
 
 const FINE = 1 / 4096;
 const SOUTH = new THREE.Vector3(0, 0, 1);

@@ -5,11 +5,13 @@
 #
 #   DENSITY=256 ./bake-parallel.sh
 #
-# SHARDS defaults to 4, the most parallel lanes this 8 core, 16 GB Mac has
-# been run with comfortably. Each shard's output is in docs/reports/town-models/shard-logs/.
+# Each shard starts its own bake tool, and the tools share the GPU. SHARDS
+# defaults to 2, which the model package bake found faster than 1 shard, and
+# 4 once made the tools return passes they had not written. Each shard's
+# output is in docs/reports/town-models/shard-logs/.
 set -euo pipefail
 cd "$(dirname "$0")"
-SHARDS=${SHARDS:-4}
+SHARDS=${SHARDS:-2}
 export DENSITY=${DENSITY:-256}
 LOGS=../../docs/reports/town-models/shard-logs
 mkdir -p "$LOGS"

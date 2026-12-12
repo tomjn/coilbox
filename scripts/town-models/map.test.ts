@@ -43,6 +43,7 @@ import {
   type Livery,
   liveryFor,
 } from "../../src/conquest/galaxy3d/towns3d/liveries";
+import { fileHashes, packageWindowsKey, SHARED_VALUES } from "./bake-keys";
 import {
   BOLLARD_STEP,
   lampModel,
@@ -52,17 +53,19 @@ import {
   signalModel,
   treeModel,
 } from "./furniture";
+import { GPU_SOURCES, GpuBake, modelFile } from "./gpu";
+import { FACADE_JOB, LIGHT, Phases, SAMPLES, SHAPE } from "./package-bake";
 import {
-  bake,
-  bakeAo,
-  bakeNormals,
+  AO_STRENGTH,
   built,
   DENSITY,
   EDGE_STRENGTH,
+  EDGE_WIDTH,
   png,
   png16,
   s3o,
   unwrap,
+  WEATHER_OPEN,
 } from "./townkit";
 
 const ROOT = new URL(
@@ -138,7 +141,7 @@ const KIOSK = 48;
  * sharing one file name are told apart only by their mapinfo, and tools that
  * key on the file confuse them. mapconv must be run with `-o ${MAPFILE}`.
  */
-const VERSION = "v1.7";
+const VERSION = "v1.8";
 const MAPFILE = `persepolis_${VERSION.replace(/\./g, "_")}`;
 /** The map's Lua, copied into the archive. */
 const LUA = new URL("./persepolis-lua/", import.meta.url).pathname;
@@ -163,18 +166,19 @@ const SHARD = process.env.SHARD
   : undefined;
 let bakeCalls = 0;
 let bakeSourceHash: string | undefined;
+/**
+ * The bake code every building runs, the app's values it reads and the
+ * settings it sends the bake tool. The window code is added per building, by
+ * `packageWindowsKey`, and only for buildings with windows.
+ */
 function sourceHash(): string {
-  if (bakeSourceHash) return bakeSourceHash;
-  bakeSourceHash = createHash("sha256")
-    .update(readFileSync(new URL("./townkit.ts", import.meta.url).pathname))
-    // The relief depths the normal bake shares with the app.
+  bakeSourceHash ??= createHash("sha256")
     .update(
-      readFileSync(
-        new URL(
-          "../../src/conquest/galaxy3d/landmarks/material.ts",
-          import.meta.url,
-        ).pathname,
-      ),
+      JSON.stringify([
+        ...fileHashes(["./townkit.ts", "./gpu.ts", ...GPU_SOURCES]),
+        SHARED_VALUES,
+        BAKE_SETTINGS,
+      ]),
     )
     .digest("hex");
   return bakeSourceHash;
@@ -212,6 +216,72 @@ function toneDown(rgba: Uint8Array): Uint8Array {
   }
   return rgba;
 }
+/** What a building's bake sends the bake tool, besides the geometry. The terrain round a building's slab is at its origin. */
+const BAKE_JOB = {
+  outpost: false,
+  ground: 0,
+  samples: SAMPLES,
+  edgeStrength: EDGE_STRENGTH,
+  edgeWidth: EDGE_WIDTH,
+  aoStrength: AO_STRENGTH,
+  levels: WEATHER_OPEN,
+  trace: SHAPE,
+  light: LIGHT,
+  facade: FACADE_JOB,
+};
+const BAKE_SETTINGS = JSON.stringify(BAKE_JOB);
+/** Seconds spent per phase of the baking, summed over every feature type this run bakes. */
+const phases = new Phases();
+/** This process's scratch folders, beside the bake cache. */
+const WORK = `${BAKE_CACHE}../persepolis-gpu-work-${SHARD ? SHARD[0] : "main"}-${process.pid}`;
+let tool: GpuBake | undefined;
+/** The bake tool, started on the first feature type this run bakes. */
+const gpu = () => {
+  tool ??= new GpuBake(`${WORK}/`);
+  return tool;
+};
+/**
+ * Bake a model's textures in the bake tool. The colour comes back as raw RGBA
+ * with the tool's alpha, toned down, for the caller to finish. The second
+ * texture and the normal map are the tool's own PNG files: its alpha is 255 in
+ * both, and a normal map has no use for one.
+ */
+async function bakeTextures(
+  g: THREE.BufferGeometry,
+  u: ReturnType<typeof unwrap>,
+  name: string,
+) {
+  const out = `${WORK}-out/`;
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  const files = {
+    colour: `${out}${name}.rgba`,
+    pbr: `${out}${name}_2.png`,
+    normals: `${out}${name}_normals.png`,
+  };
+  const spent = await gpu().bake(
+    {
+      ...BAKE_JOB,
+      density: u.density,
+      groups: [{ normals: [files.normals] }],
+      rawColour: true,
+      colourways: [{ group: 0, recoil: files.colour, recoil2: files.pbr }],
+    },
+    modelFile(g, u, BAKE_JOB.ground, [g], [{ group: 0, geometry: g }]),
+  );
+  for (const [phase, seconds] of Object.entries(spent))
+    phases.record(phase, seconds);
+  const colour = phases.time("tsTone", () =>
+    toneDown(new Uint8Array(readFileSync(files.colour))),
+  );
+  const art = {
+    colour,
+    pbr: readFileSync(files.pbr),
+    normals: readFileSync(files.normals),
+  };
+  rmSync(out, { recursive: true, force: true });
+  return art;
+}
 interface BakedArt {
   colour: Uint8Array;
   pbr: Uint8Array;
@@ -228,11 +298,11 @@ interface BakedArt {
   };
 }
 /** Write a feature's textures and model into the archive, from the cache if its inputs are unchanged. */
-function bakedOnce(
+async function bakedOnce(
   name: string,
   inputs: unknown[],
-  make: () => BakedArt,
-): { hit: boolean; meta: BakedArt["meta"] } {
+  make: () => Promise<BakedArt>,
+): Promise<{ hit: boolean; meta: BakedArt["meta"] }> {
   const key = createHash("sha256")
     .update(
       JSON.stringify([
@@ -273,7 +343,7 @@ function bakedOnce(
   // Another shard bakes it. Nothing reads this meta, as a shard stops before it writes the map.
   if (!mine)
     return { hit: false, meta: { texels: 0, maxY: 0, size: [0, 0, 0] } };
-  const art = make();
+  const art = await make();
   // Stale entries for this name go, so the cache holds one per feature type.
   if (existsSync(BAKE_CACHE))
     for (const old of readdirSync(BAKE_CACHE))
@@ -1815,7 +1885,7 @@ function ground(lay: ReturnType<typeof layout>): Uint8Array {
 
 // --- run ---------------------------------------------------------------------
 
-test("city map", () => {
+test("city map", async () => {
   // A shard writes only the bake cache, so the shards can run side by side.
   if (!SHARD) {
     rmSync(ROOT, { recursive: true, force: true });
@@ -1898,19 +1968,20 @@ test("city map", () => {
       ),
     );
     const g = mergeGeometries([building, slab]);
-    const art = bakedOnce(name, [geometryHash(g), FLOORS_VERSION], () => {
+    const inputs = [
+      geometryHash(g),
+      FLOORS_VERSION,
+      packageWindowsKey([g], false),
+    ];
+    const art = await bakedOnce(name, inputs, async () => {
       const u = unwrap(g);
-      const pbr = new Uint8Array(u.w * u.h * 4);
-      // The terrain round the slab is at the model's origin.
-      const ao = bakeAo(g, u, 0);
-      const colour = toneDown(bake(g, u, false, pbr, ao, EDGE_STRENGTH, true));
-      const normals = bakeNormals(g, u, ao);
+      const { colour, pbr, normals } = await bakeTextures(g, u, name);
       const floors = floorTriangles(model);
-      const full = withFloors(g, u, colour, floors);
+      const full = phases.time("tsFloors", () =>
+        withFloors(g, u, colour, floors),
+      );
       // The first texture's alpha is the team colour mask: 0 keeps the building's own colour.
       for (let i = 3; i < colour.length; i += 4) colour[i] = 0;
-      // Texels outside every chart still need an opaque alpha, or the shader cuts them out.
-      for (let i = 3; i < pbr.length; i += 4) pbr[i] = 255;
       const roof =
         new THREE.Box3().setFromBufferAttribute(
           full.g.getAttribute("position") as THREE.BufferAttribute,
@@ -1937,9 +2008,9 @@ test("city map", () => {
       const size = base.box.getSize(new THREE.Vector3());
       const topSize = top?.box.getSize(new THREE.Vector3());
       return {
-        colour: png(colour, u.w, u.h, true),
-        pbr: png(pbr, u.w, u.h, true),
-        normals: png(normals, u.w, u.h, true),
+        colour: phases.time("tsPng", () => png(colour, u.w, u.h, true)),
+        pbr,
+        normals,
         s3o: base.bytes,
         s3oTop: top?.bytes,
         meta: {
@@ -1998,7 +2069,7 @@ test("city map", () => {
   // and each way a prop faces, so none depends on how the engine turns a
   // feature. Its bake is cached on its geometry as the buildings' are.
   let furnitureHits = 0;
-  const furniture = (
+  const furniture = async (
     name: string,
     g: THREE.BufferGeometry,
     fx: number,
@@ -2007,14 +2078,11 @@ test("city map", () => {
     description: string,
   ) => {
     checkFeatureName(name);
-    const art = bakedOnce(name, [geometryHash(g)], () => {
+    const inputs = [geometryHash(g), packageWindowsKey([g], false)];
+    const art = await bakedOnce(name, inputs, async () => {
       const u = unwrap(g);
-      const pbr = new Uint8Array(u.w * u.h * 4);
-      const ao = bakeAo(g, u, 0);
-      const colour = toneDown(bake(g, u, false, pbr, ao, EDGE_STRENGTH, true));
-      const normals = bakeNormals(g, u, ao);
+      const { colour, pbr, normals } = await bakeTextures(g, u, name);
       for (let i = 3; i < colour.length; i += 4) colour[i] = 0;
-      for (let i = 3; i < pbr.length; i += 4) pbr[i] = 255;
       const { bytes, box: bounds } = s3o(
         g,
         u,
@@ -2024,9 +2092,9 @@ test("city map", () => {
       );
       const size = bounds.getSize(new THREE.Vector3());
       return {
-        colour: png(colour, u.w, u.h, true),
-        pbr: png(pbr, u.w, u.h, true),
-        normals: png(normals, u.w, u.h, true),
+        colour: phases.time("tsPng", () => png(colour, u.w, u.h, true)),
+        pbr,
+        normals,
         s3o: bytes,
         meta: {
           texels: u.w * u.h,
@@ -2069,7 +2137,7 @@ test("city map", () => {
     const [fx, fz] = row.alongX
       ? [row.len, BOLLARD_STEP]
       : [BOLLARD_STEP, row.len];
-    furniture(
+    await furniture(
       name,
       rowModel(row, posts),
       fx,
@@ -2088,9 +2156,16 @@ test("city map", () => {
     ];
   for (const name of new Set(lay.props.map((p) => p.name))) {
     if (name.startsWith("psp_street_lamp_"))
-      furniture(name, lampModel(...dirOf(name)), 16, 16, false, "Street lamp");
+      await furniture(
+        name,
+        lampModel(...dirOf(name)),
+        16,
+        16,
+        false,
+        "Street lamp",
+      );
     else if (name.startsWith("psp_street_signal_"))
-      furniture(
+      await furniture(
         name,
         signalModel(dirOf(name)[0]),
         16,
@@ -2099,7 +2174,7 @@ test("city map", () => {
         "Traffic signal",
       );
     else if (name === "psp_street_tree")
-      furniture(
+      await furniture(
         name,
         treeModel(TOWN_PALETTES[PLANET].tree),
         16,
@@ -2109,6 +2184,11 @@ test("city map", () => {
       );
     else throw new Error(`no model for prop ${name}`);
   }
+  tool?.close();
+  writeFileSync(
+    `${BAKE_CACHE}../shard-logs/phases-${SHARD ? SHARD[0] : "main"}.txt`,
+    `${phases.line()}\n`,
+  );
   if (SHARD) return;
   writeFileSync(
     `${ARCHIVE}features/persepolis.lua`,

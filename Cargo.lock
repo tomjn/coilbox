@@ -1089,6 +1089,11 @@ version = "0.0.0"
 dependencies = [
  "bytemuck",
  "futures-lite",
+ "libm",
+ "png 0.18.1",
+ "rayon",
+ "serde",
+ "serde_json",
  "wgpu",
 ]
 

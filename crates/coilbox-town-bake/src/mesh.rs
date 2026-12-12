@@ -1,9 +1,7 @@
-//! The CPU half of a bake: a model as `bake.test.ts` writes it, the texels its
+//! The GPU's view of a model: the texels its
 //! triangles cover, the point each texel traces from, the BVH the shaders walk
 //! and the padding grown round each chart. Ports of `rasterise`, `bakeAo`'s
 //! sample points, `buildBvh` and the chart padding in `townkit.ts`.
-
-use std::io::{self, Read};
 
 /// Empty texels grown into round each chart, as `PAD` in `townkit.ts`.
 pub const PAD: usize = 2;
@@ -25,69 +23,7 @@ pub struct Mesh {
     pub ground: f32,
 }
 
-fn u32_at(b: &[u8], o: usize) -> u32 {
-    u32::from_le_bytes([b[o], b[o + 1], b[o + 2], b[o + 3]])
-}
-
-fn f32s(b: &[u8], at: &mut usize, n: usize) -> io::Result<Vec<f32>> {
-    let end = *at + n * 4;
-    if end > b.len() {
-        return Err(io::Error::new(
-            io::ErrorKind::UnexpectedEof,
-            "model file is shorter than its header says",
-        ));
-    }
-    let out = b[*at..end]
-        .as_chunks::<4>()
-        .0
-        .iter()
-        .map(|&c| f32::from_le_bytes(c))
-        .collect();
-    *at = end;
-    Ok(out)
-}
-
 impl Mesh {
-    /// Read the file `bake.test.ts` writes: "CTB1", the vertex count, atlas
-    /// width and height, density and ground height, then positions, normals,
-    /// texel coordinates and kinds, all little-endian.
-    pub fn read(mut r: impl Read) -> io::Result<Mesh> {
-        let mut b = Vec::new();
-        r.read_to_end(&mut b)?;
-        if b.len() < 24 || &b[0..4] != b"CTB1" {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "not a town bake model file",
-            ));
-        }
-        let n = u32_at(&b, 4) as usize;
-        let w = u32_at(&b, 8) as usize;
-        let h = u32_at(&b, 12) as usize;
-        let density = f32::from_le_bytes([b[16], b[17], b[18], b[19]]);
-        let ground = f32::from_le_bytes([b[20], b[21], b[22], b[23]]);
-        if !n.is_multiple_of(3) {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "vertex count is not a whole number of triangles",
-            ));
-        }
-        let mut at = 24;
-        let pos = f32s(&b, &mut at, n * 3)?;
-        let nor = f32s(&b, &mut at, n * 3)?;
-        let uv = f32s(&b, &mut at, n * 2)?;
-        let kind = f32s(&b, &mut at, n)?;
-        Ok(Mesh {
-            pos,
-            nor,
-            uv,
-            kind,
-            w,
-            h,
-            density,
-            ground,
-        })
-    }
-
     pub fn tris(&self) -> usize {
         self.pos.len() / 9
     }
@@ -347,37 +283,6 @@ mod tests {
             density: 4.0,
             ground: 0.0,
         }
-    }
-
-    fn file(m: &Mesh) -> Vec<u8> {
-        let mut b = b"CTB1".to_vec();
-        b.extend((m.pos.len() as u32 / 3).to_le_bytes());
-        b.extend((m.w as u32).to_le_bytes());
-        b.extend((m.h as u32).to_le_bytes());
-        b.extend(m.density.to_le_bytes());
-        b.extend(m.ground.to_le_bytes());
-        for v in [&m.pos, &m.nor, &m.uv, &m.kind] {
-            for x in v.iter() {
-                b.extend(x.to_le_bytes());
-            }
-        }
-        b
-    }
-
-    #[test]
-    fn reads_what_the_bake_script_writes() {
-        let m = square();
-        let r = Mesh::read(&file(&m)[..]).unwrap();
-        assert_eq!(r.pos, m.pos);
-        assert_eq!(r.uv, m.uv);
-        assert_eq!((r.w, r.h, r.density), (4, 4, 4.0));
-    }
-
-    #[test]
-    fn refuses_a_short_file() {
-        let m = square();
-        let b = file(&m);
-        assert!(Mesh::read(&b[..b.len() - 4]).is_err());
     }
 
     #[test]

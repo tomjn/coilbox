@@ -14,7 +14,8 @@ import {
   OPEN_GRID,
 } from "../../src/conquest/galaxy3d/towns3d/layout";
 import { dress, LIVERIES } from "../../src/conquest/galaxy3d/towns3d/liveries";
-import { bake, bakeAo, bakeNormals, built, OUT, png, unwrap } from "./townkit";
+import { bakeAo } from "./cpu-ao";
+import { bake, bakeNormals, built, OUT, png, unwrap } from "./townkit";
 
 const DIR = `${OUT}normals/`;
 const CASES: [string, string][] = [
