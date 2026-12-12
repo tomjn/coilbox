@@ -18,7 +18,7 @@ PACKAGE_DIR=<absolute path to the clone> ./bake-package.sh
 
 The package's files are hard links to the bake cache, so the clone takes no disk beyond its own `.git`. A full run empties the folder first but keeps its dotfiles, and refuses a folder that holds anything other than the package. Without `PACKAGE_DIR` the package goes to `docs/reports/town-models/out/coilbox-town-models/`.
 
-The bake runs in `crates/coilbox-town-bake`, a command-line tool the bake builds with cargo and starts once per process. Nothing in the app uses it. It traces the light on the GPU, which needs a GPU wgpu can use (Metal on a Mac). It then bakes every texture of a model on all cores and writes the PNG files, while the GPU works on the next colourway. `package-bake.ts` unwraps the model, sends the tool the geometry and the numbers from `facade.ts` and `material.ts`, and writes the other files. The patterns are ports of `townkit.ts` and `bake-math.ts`, written to give the same pixels, and the open town window code is `window.rs`, a port of `window-facade.ts`. Persepolis still bakes in TypeScript.
+The bake runs in `crates/coilbox-town-bake`, a command-line tool the bake builds with cargo and starts once per process. Nothing in the app uses it. It traces the light on the GPU, which needs a GPU wgpu can use (Metal on a Mac). It then bakes every texture of a model on all cores and writes the PNG files, while the GPU works on the next colourway. `package-bake.ts` unwraps the model, sends the tool the geometry and the numbers from `facade.ts` and `material.ts`, and writes the other files. The patterns are ports of `townkit.ts` and `bake-math.ts`, written to give the same pixels, and the open town window code is `window.rs`, a port of `window-facade.ts`. Persepolis's buildings and street furniture bake in the same tool, so the map has the package's lighting. `map.test.ts` asks it for the colour as raw pixels, which it tones down and adds the floors' patch to before it writes the PNG, and takes the normal map and second texture as the tool's own PNG files.
 
 A model's cache key hashes the tool's source, except `window.rs`, which only the models with windows hash.
 
@@ -48,13 +48,13 @@ Building a release takes four steps. Set `VERSION` in `map.test.ts` first, becau
    DENSITY=256 bunx vitest run sky.test.ts
    ```
 
-2. Bake the buildings and write the map's archive folder and source images. `bake-parallel.sh` runs 4 shards side by side, then a last run that writes `docs/reports/town-models/persepolis/`.
+2. Bake the buildings and write the map's archive folder and source images. `bake-parallel.sh` runs 2 shards side by side, each with its own bake tool, then a last run that writes `docs/reports/town-models/persepolis/`.
 
    ```sh
    DENSITY=256 ./bake-parallel.sh
    ```
 
-   Bakes are kept in `docs/reports/town-models/persepolis-bake-cache/`. A building is baked again only when its geometry, `townkit.ts` or `src/conquest/galaxy3d/landmarks/material.ts` changes.
+   Bakes are kept in `docs/reports/town-models/persepolis-bake-cache/`. A building is baked again only when its geometry, `townkit.ts`, the bake tool's source, the window code (for buildings with windows) or the numbers it reads from `facade.ts` and `material.ts` change.
 
 3. Compile the map with mapconv. `mapcompile` is in `src-tauri/mapconv/`, which `bun tauri dev` fills. Call it by name on `PATH`, because the git-safe hook rejects the command when it has the absolute path. `height-range.txt` holds the `-minh` and `-maxh` the heightmap was written with. The `-o` name is `persepolis_` plus `VERSION` with underscores.
 
