@@ -10,6 +10,7 @@
 #
 # rust: false when every file is in src/ outside src/data, in docs/, or a
 #       Markdown file at the root. Anything else may reach a crate.
+#       The installable widgets under lua/ are the exception, see below.
 # lua:  true when a file is in lua/ or is the script that runs its suites.
 # compat: true when a file is under a path scripts/ci-compat-paths.sh prints,
 #       which can change the mutator compat-identical-builds compares.
@@ -29,6 +30,17 @@ compat=false
 golden=false
 while IFS= read -r file; do
   [ -n "$file" ] || continue
+  # The widgets coilbox installs into a game. No crate embeds or compiles
+  # them: the app bundles the folders as resources and finds them at run
+  # time, and the compat mutator is built from lua/compat. Their Lua suites
+  # are the lua job's, and vitest, which reads two of their files, always
+  # runs.
+  case "$file" in
+    lua/blueprint-widget/* | lua/skeleton-widget/* | lua/xray-widget/*)
+      lua=true
+      continue
+      ;;
+  esac
   while IFS= read -r path; do
     case "$path" in
       */) [[ "$file" == "$path"* ]] && compat=true ;;
