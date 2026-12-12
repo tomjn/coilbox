@@ -287,19 +287,20 @@ fn main() {
         Ok(())
     });
 
-    // Dev-only: expose an MCP socket server so AI agents can drive the app
-    // (screenshots, DOM, input). The `tauri-mcp` server in .mcp.json connects
-    // over this socket. Never registered in release builds. Also gated on the
-    // `mcp` feature, which is off by default so the plugin and its dependencies
-    // are absent from a release build entirely. `bun tauri dev` enables it via
-    // scripts/tauri.mjs.
+    // Dev-only: expose a WebSocket server so AI agents can drive the app
+    // (screenshots, DOM, input). The `tauri-mcp` server in .mcp.json connects to it.
+    // It takes the first free port from 9223, so several instances can run at
+    // once. Bound to localhost so nothing else on the network can drive the app.
+    // Never registered in release builds. Also gated on the `mcp` feature, which
+    // is off by default so the plugin and its dependencies are absent from a
+    // release build entirely. `bun tauri dev` enables it via scripts/tauri.mjs.
     #[cfg(all(debug_assertions, feature = "mcp"))]
     {
-        builder = builder.plugin(tauri_plugin_mcp::init_with_config(
-            tauri_plugin_mcp::PluginConfig::new("Coilbox".to_string())
-                .start_socket_server(true)
-                .socket_path("/tmp/tauri-mcp.sock".into()),
-        ));
+        builder = builder.plugin(
+            tauri_plugin_mcp_bridge::Builder::new()
+                .bind_address("127.0.0.1")
+                .build(),
+        );
     }
 
     builder
