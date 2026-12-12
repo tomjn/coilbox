@@ -13,7 +13,7 @@ import type { Unwrap } from "./townkit";
 const ROOT = new URL("../../", import.meta.url).pathname;
 /**
  * The tool's source, which every model's cache key hashes. Not `window.rs`,
- * which only models with windows run: `windowsKey` in bake-keys.ts adds it.
+ * which only models with windows run: `packageWindowsKey` in bake-keys.ts adds it.
  */
 export const GPU_SOURCES = [
   "crates/coilbox-town-bake/Cargo.toml",
@@ -139,7 +139,8 @@ export interface BakeJob {
     lampSamples: number;
     lampPower: number;
   };
-  picture: {
+  /** The preview pictures. Left out, none is drawn. */
+  picture?: {
     size: number;
     samples: number;
     sun: [number, number, number];
@@ -149,15 +150,17 @@ export interface BakeJob {
   };
   /** The numbers the patterns read from facade.ts and material.ts. */
   facade: object;
-  /** Where the AO picture goes. */
-  ao: string;
+  /** Where the AO picture goes, if anything reads it. */
+  ao?: string;
+  /** Write each colourway's `recoil` file as raw RGBA bytes, not a PNG. */
+  rawColour?: boolean;
   /** Per shape group, where its normal map goes: the same file in each place. */
   groups: { normals: string[] }[];
   /** Per colourway, its group and where its files go. */
   colourways: {
     group: number;
-    texture: string;
-    preview: string;
+    texture?: string;
+    preview?: string;
     recoil: string;
     recoil2: string;
   }[];

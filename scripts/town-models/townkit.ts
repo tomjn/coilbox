@@ -373,7 +373,7 @@ function paneAt(
 
 /**
  * Whether a model has open town walls with windows, the only models that run
- * `window-facade.ts`. The bake cache keys on that file for these models alone.
+ * the window code. The bake caches key on that code for these models alone.
  */
 export function hasWindows(g: THREE.BufferGeometry, outpost: boolean): boolean {
   const openings = g.getAttribute("openings");

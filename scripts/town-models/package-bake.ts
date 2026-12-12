@@ -70,16 +70,16 @@ export const MAX_SIDE = 4096;
  */
 export const MIN_SIDE = 1024;
 /** Pattern samples per texel along each side, averaged so fine patterns do not alias. */
-const SAMPLES = 2;
+export const SAMPLES = 2;
 /** What the GPU traces. Reaches are in world units, where an open-town lot is 0.25. */
-const SHAPE = {
+export const SHAPE = {
   aoRays: AO_RAYS,
   aoReach: AO_REACH,
   skyRays: 64,
   skyReach: 2,
   overReach: 0.5,
 };
-const LIGHT = {
+export const LIGHT = {
   /** Rays per texel for the colour the bounce brings. How much is blocked comes from the AO's rays. */
   bounceRays: 16,
   reach: AO_REACH,
@@ -103,7 +103,7 @@ const PICTURE = {
  * The numbers the bake tool's patterns read from facade.ts and material.ts,
  * so those files stay the one place they are set.
  */
-const FACADE_JOB = {
+export const FACADE_JOB = {
   elmo: ELMO,
   storey: STOREY,
   storeyElmos: STOREY_ELMOS,

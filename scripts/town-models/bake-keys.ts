@@ -42,13 +42,7 @@ export const SHARED_VALUES = JSON.stringify({
   RECESS_DEPTH,
 });
 
-/** The code that draws open town windows in Persepolis's bake, which only buildings with windows run. */
-const WINDOWS = fileHashes([
-  "./window-facade.ts",
-  "../../src/conquest/galaxy3d/landmarks/facade.ts",
-]).join();
-
-/** The same code in the model package's bake tool, which is in Rust. */
+/** The code that draws open town windows in the bake tool, which is in Rust. */
 const PACKAGE_WINDOWS = fileHashes([
   "../../crates/coilbox-town-bake/src/window.rs",
   "../../src/conquest/galaxy3d/landmarks/facade.ts",
@@ -60,8 +54,5 @@ const keyed =
   (geometries: THREE.BufferGeometry[], outpost: boolean): string =>
     geometries.some((g) => hasWindows(g, outpost)) ? code : "";
 
-/** Persepolis's key, which hashes `window-facade.ts`. */
-export const windowsKey = keyed(WINDOWS);
-
-/** The model package's key, which hashes the bake tool's `window.rs`. */
+/** The key of a model's bake, which hashes the bake tool's `window.rs`. */
 export const packageWindowsKey = keyed(PACKAGE_WINDOWS);
