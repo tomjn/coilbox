@@ -17,6 +17,7 @@ permissions = [
   "allow-dl-recoil-engines",
   "allow-dl-download-engine-hub",
   "allow-dl-hub-engine-platform",
+  "allow-dl-hub-engine-records",
   "allow-dl-recoil-official-builds",
   "allow-dl-engine-upload-facts",
   "allow-dl-github-latest-release",

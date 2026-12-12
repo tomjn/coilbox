@@ -10,7 +10,7 @@
 use std::io::Read as _;
 use std::path::Path;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::sources::GithubRelease;
@@ -177,10 +177,52 @@ fn hash_file(path: &Path) -> Result<(String, u64), String> {
     Ok((sha256, size))
 }
 
+/// The file an install from the hub leaves in the engine folder, naming the
+/// build it put there. The hub can replace a build without changing its
+/// version, so the folder name alone cannot say which build is installed.
+pub const BUILD_RECORD: &str = "coilbox-hub-build.json";
+
+/// Which hub build an engine folder holds.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BuildRecord {
+    pub sha256: String,
+    pub listed_at: String,
+}
+
+/// The build recorded in `dir`, or None when it has no record or one that
+/// cannot be read, which is how an engine installed before records began
+/// looks.
+pub fn read_build_record(dir: &Path) -> Option<BuildRecord> {
+    let text = std::fs::read_to_string(dir.join(BUILD_RECORD)).ok()?;
+    serde_json::from_str(&text).ok()
+}
+
+/// Record which build `dir` now holds.
+pub fn write_build_record(dir: &Path, record: &BuildRecord) -> std::io::Result<()> {
+    let text = serde_json::to_string_pretty(record).map_err(std::io::Error::other)?;
+    std::fs::write(dir.join(BUILD_RECORD), text)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::sources::GithubAsset;
+
+    #[test]
+    fn a_build_record_reads_back_and_a_missing_or_broken_one_is_none() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        assert_eq!(read_build_record(dir.path()), None);
+
+        let record = BuildRecord {
+            sha256: "ab".repeat(32),
+            listed_at: "2026-12-01T10:00:00Z".into(),
+        };
+        write_build_record(dir.path(), &record).unwrap();
+        assert_eq!(read_build_record(dir.path()), Some(record));
+
+        std::fs::write(dir.path().join(BUILD_RECORD), "not json").unwrap();
+        assert_eq!(read_build_record(dir.path()), None);
+    }
 
     #[test]
     fn a_hub_name_gives_its_version_and_platform() {

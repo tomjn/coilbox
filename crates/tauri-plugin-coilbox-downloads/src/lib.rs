@@ -1573,24 +1573,142 @@ async fn unpack_engine(
     Ok(())
 }
 
+/// Whether the player's copy of `rel`, already at `existing`, stays when a new
+/// build of the same engine arrives. Their settings and keybinds stay when they
+/// hold anything, since a release ships the settings file empty, and their
+/// widget configs always stay.
+fn players_copy_wins(rel: &std::path::Path, existing: &std::path::Path) -> bool {
+    if rel.starts_with(ENGINE_WIDGET_CONFIG) {
+        return true;
+    }
+    (rel == std::path::Path::new(ENGINE_SETTINGS) || rel == std::path::Path::new(ENGINE_KEYBINDS))
+        && std::fs::metadata(existing).is_ok_and(|m| m.is_file() && m.len() > 0)
+}
+
+/// One move made while putting a new build in place, so it can be undone.
+enum EngineSwapStep {
+    /// The old build's file at `from` was moved aside to `to`.
+    MovedAside {
+        from: std::path::PathBuf,
+        to: std::path::PathBuf,
+    },
+    /// The new build's file or folder now sits at this path.
+    Placed(std::path::PathBuf),
+}
+
+/// Move each file of the extracted build under `staged/rel` into `dest/rel`,
+/// moving the file it replaces into `aside/rel` first. Folders both builds
+/// have are merged, so whatever the player keeps in them stays.
+fn move_build_in(
+    staged: &std::path::Path,
+    dest: &std::path::Path,
+    aside: &std::path::Path,
+    rel: &std::path::Path,
+    steps: &mut Vec<EngineSwapStep>,
+) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(staged.join(rel))? {
+        let entry = entry?;
+        let rel = rel.join(entry.file_name());
+        let from = staged.join(&rel);
+        let into = dest.join(&rel);
+        let is_dir = entry.file_type()?.is_dir();
+        let existing = std::fs::symlink_metadata(&into).ok();
+        if is_dir && existing.as_ref().is_some_and(|m| m.is_dir()) {
+            move_build_in(staged, dest, aside, &rel, steps)?;
+            continue;
+        }
+        if existing.is_some() {
+            if !is_dir && players_copy_wins(&rel, &into) {
+                continue;
+            }
+            let to = aside.join(&rel);
+            if let Some(parent) = to.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            std::fs::rename(&into, &to)?;
+            steps.push(EngineSwapStep::MovedAside {
+                from: into.clone(),
+                to,
+            });
+        }
+        std::fs::rename(&from, &into)?;
+        steps.push(EngineSwapStep::Placed(into));
+    }
+    Ok(())
+}
+
+/// Undo `steps`, newest first, putting the old build back as it was.
+fn undo_engine_swap(steps: Vec<EngineSwapStep>) {
+    for step in steps.into_iter().rev() {
+        let undone = match &step {
+            EngineSwapStep::Placed(path) if path.is_dir() => std::fs::remove_dir_all(path),
+            EngineSwapStep::Placed(path) => std::fs::remove_file(path),
+            EngineSwapStep::MovedAside { from, to } => std::fs::rename(to, from),
+        };
+        if let Err(e) = undone {
+            let path = match &step {
+                EngineSwapStep::Placed(path) => path,
+                EngineSwapStep::MovedAside { from, .. } => from,
+            };
+            eprintln!(
+                "coilbox-downloads: could not restore {}: {e}",
+                path.display()
+            );
+        }
+    }
+}
+
+/// Put the build extracted at `staged` into `dest`. With nothing at `dest` the
+/// folder is simply moved there.
+///
+/// Otherwise the engine's files are replaced one by one and everything else is
+/// left alone, because in Portable Mode `dest` is also the engine's write
+/// folder and holds the player's settings, replays and downloads. A file the
+/// old build had and the new one does not is left too, since nothing can tell
+/// it apart from one of the player's. If any move fails, the ones made so far
+/// are undone and the old build stays.
+fn replace_engine(
+    staged: &std::path::Path,
+    dest: &std::path::Path,
+    aside: &std::path::Path,
+) -> std::io::Result<()> {
+    if !dest.exists() {
+        return std::fs::rename(staged, dest);
+    }
+    let mut steps = Vec::new();
+    let moved = move_build_in(staged, dest, aside, std::path::Path::new(""), &mut steps);
+    if moved.is_err() {
+        undo_engine_swap(steps);
+    }
+    let _ = std::fs::remove_dir_all(aside);
+    let _ = std::fs::remove_dir_all(staged);
+    moved
+}
+
 /// Download a hub engine build from each of its mirrors in turn and install it
-/// into `<write_path>/engine/<version>/`.
+/// into `<write_path>/engine/<version>/`, recording which build it is.
 ///
 /// A mirror whose copy fails to arrive, or arrives with a different SHA-256,
 /// is passed over for the next one. The error names every mirror and what went
 /// wrong with it when none delivers. A cancel stops at once.
+///
+/// Installing over a build already there is how a replaced build is updated.
+/// The new archive is downloaded, checked and extracted beside the old build
+/// before any of the old build's files are touched, so a failure up to then
+/// leaves it as it was. See `replace_engine` for what is kept.
 async fn install_hub_engine(
     version: &str,
     sources: &[String],
     sha256: &str,
+    listed_at: &str,
     write_path: &str,
     on_progress: &Channel<DownloadProgress>,
     cancel: &Arc<AtomicBool>,
 ) -> Result<String, String> {
     let engine_root = std::path::Path::new(write_path).join("engine");
     let dest = engine_root.join(version);
-    std::fs::create_dir_all(&dest)
-        .map_err(|e| format!("could not create {}: {e}", dest.display()))?;
+    std::fs::create_dir_all(&engine_root)
+        .map_err(|e| format!("could not create {}: {e}", engine_root.display()))?;
     let tmp_name = format!(".{version}.hub.7z");
     let engine_root_text = engine_root.display().to_string();
 
@@ -1624,7 +1742,46 @@ async fn install_hub_engine(
     };
 
     let size = std::fs::metadata(&tmp).map_or(0, |m| m.len());
-    unpack_engine(&tmp, &engine_root, &dest, on_progress).await?;
+    let _ = on_progress.send(DownloadProgress::extracting());
+    let fresh = !dest.exists();
+    let staged = engine_root.join(format!(".{version}.hub-new"));
+    let aside = engine_root.join(format!(".{version}.hub-old"));
+    let dest_for_swap = dest.clone();
+    let placed = tauri::async_runtime::spawn_blocking(move || {
+        // Left by an install the app was closed during.
+        let _ = std::fs::remove_dir_all(&staged);
+        let _ = std::fs::remove_dir_all(&aside);
+        let extracted = sevenz_rust2::decompress_file(&tmp, &staged)
+            .map_err(|e| format!("failed to extract engine archive: {e}"));
+        if extracted.is_ok() {
+            restore_exec_bits(&tmp, &staged);
+        }
+        let _ = std::fs::remove_file(&tmp);
+        if let Err(e) = extracted {
+            let _ = std::fs::remove_dir_all(&staged);
+            return Err(e);
+        }
+        // Windows will not replace a library a unitsync worker has loaded
+        // (issue #3722).
+        coilbox_proc::release_engine(&dest_for_swap);
+        replace_engine(&staged, &dest_for_swap, &aside)
+            .map_err(|e| format!("could not put the new engine in place: {e}"))
+    })
+    .await
+    .map_err(|e| format!("extract task failed: {e}"))?;
+    placed?;
+
+    let record = hub_engines::BuildRecord {
+        sha256: sha256.to_ascii_lowercase(),
+        listed_at: listed_at.to_owned(),
+    };
+    hub_engines::write_build_record(&dest, &record)
+        .map_err(|e| format!("could not record which build is installed: {e}"))?;
+    // An update already holds the player's config, so only a first install
+    // borrows it from another version.
+    if fresh {
+        carry_engine_config(&engine_root, &dest);
+    }
     let _ = on_progress.send(DownloadProgress::done(size, Some(size)));
     Ok(dest.display().to_string())
 }
@@ -1645,6 +1802,7 @@ async fn dl_download_engine_hub(
     version: String,
     sources: Vec<String>,
     sha256: String,
+    listed_at: Option<String>,
     write_path: String,
     op_id: Option<String>,
     on_progress: Channel<DownloadProgress>,
@@ -1665,6 +1823,7 @@ async fn dl_download_engine_hub(
         &version,
         &sources,
         &sha256,
+        listed_at.as_deref().unwrap_or_default(),
         &write_path,
         &on_progress,
         &cancel,
@@ -1679,6 +1838,20 @@ async fn dl_download_engine_hub(
         }
         Err(e) => CliResult::err(e),
     }
+}
+
+/// `dl_hub_engine_records` — which hub build each engine folder in `paths`
+/// holds, in the same order, with null for a folder that has no record.
+#[tauri::command]
+async fn dl_hub_engine_records(paths: Vec<String>) -> CliResult {
+    let records: Vec<_> = paths
+        .iter()
+        .map(|p| {
+            hub_engines::read_build_record(std::path::Path::new(p))
+                .map(|r| json!({ "sha256": r.sha256, "listedAt": r.listed_at }))
+        })
+        .collect();
+    CliResult::ok(json!({ "records": records }))
 }
 
 /// `dl_engine_upload_facts` — what the hub needs to hear about an engine
@@ -2069,6 +2242,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             dl_recoil_engines,
             dl_download_engine_hub,
             dl_hub_engine_platform,
+            dl_hub_engine_records,
             dl_recoil_official_builds,
             dl_engine_upload_facts,
             dl_github_latest_release,
@@ -3167,30 +3341,205 @@ mod hub_engine_install_tests {
     }
 
     fn engine_archive() -> Vec<u8> {
+        archive_of(&[("spring", b"engine")])
+    }
+
+    /// A 7z holding each `(name, bytes)` as a file.
+    fn archive_of(files: &[(&str, &[u8])]) -> Vec<u8> {
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join("engine.7z");
         let mut writer = sevenz_rust2::ArchiveWriter::create(&path).unwrap();
-        writer
-            .push_archive_entry(
-                sevenz_rust2::ArchiveEntry::new_file("spring"),
-                Some(&b"engine"[..]),
-            )
-            .unwrap();
+        for (name, bytes) in files {
+            writer
+                .push_archive_entry(sevenz_rust2::ArchiveEntry::new_file(name), Some(*bytes))
+                .unwrap();
+        }
         writer.finish().unwrap();
         std::fs::read(path).unwrap()
     }
 
     fn install(sources: &[String], sha256: &str, root: &std::path::Path) -> Result<String, String> {
+        install_with(sources, sha256, root, false)
+    }
+
+    fn install_with(
+        sources: &[String],
+        sha256: &str,
+        root: &std::path::Path,
+        cancelled: bool,
+    ) -> Result<String, String> {
         let on_progress: Channel<DownloadProgress> = Channel::new(|_| Ok(()));
-        let cancel = Arc::new(AtomicBool::new(false));
+        let cancel = Arc::new(AtomicBool::new(cancelled));
         tauri::async_runtime::block_on(install_hub_engine(
             "2026.09.03",
             sources,
             sha256,
+            "2026-12-01T10:00:00Z",
             root.to_str().expect("utf8 path"),
             &on_progress,
             &cancel,
         ))
+    }
+
+    /// Install the first build, as a player who has run it a while would have
+    /// it: settings, keybinds, a widget config and a replay of their own.
+    fn installed_old_build(root: &std::path::Path) -> std::path::PathBuf {
+        let old = archive_of(&[
+            ("spring", b"old engine"),
+            ("springsettings.cfg", b""),
+            ("LuaUI/Config/README.txt", b"old readme"),
+        ]);
+        let sha = hex_lower(&Sha256::digest(&old));
+        let dir = install(&[serving(old)], &sha, root).expect("old build installed");
+        let dest = std::path::PathBuf::from(dir);
+        std::fs::write(dest.join("springsettings.cfg"), "XResolution = 1920\n").unwrap();
+        std::fs::write(dest.join("uikeys.txt"), "bind f1 help\n").unwrap();
+        std::fs::write(dest.join("LuaUI/Config/BAR.lua"), "return {}").unwrap();
+        std::fs::create_dir_all(dest.join("demos")).unwrap();
+        std::fs::write(dest.join("demos/match.sdfz"), "replay").unwrap();
+        dest
+    }
+
+    #[test]
+    fn an_install_records_which_build_it_is() {
+        let archive = engine_archive();
+        let sha256 = hex_lower(&Sha256::digest(&archive));
+        let root = tempfile::tempdir().expect("tempdir");
+
+        let dir = install(&[serving(archive)], &sha256, root.path()).expect("installed");
+
+        let record = hub_engines::read_build_record(std::path::Path::new(&dir)).expect("record");
+        assert_eq!(record.sha256, sha256);
+        assert_eq!(record.listed_at, "2026-12-01T10:00:00Z");
+    }
+
+    #[test]
+    fn an_update_replaces_the_engine_and_keeps_the_player_s_files() {
+        let root = tempfile::tempdir().expect("tempdir");
+        let dest = installed_old_build(root.path());
+        let new = archive_of(&[
+            ("spring", b"new engine"),
+            ("springsettings.cfg", b""),
+            ("LuaUI/Config/README.txt", b"new readme"),
+        ]);
+        let sha = hex_lower(&Sha256::digest(&new));
+
+        install(&[serving(new)], &sha, root.path()).expect("updated");
+
+        assert_eq!(std::fs::read(dest.join("spring")).unwrap(), b"new engine");
+        assert_eq!(
+            std::fs::read_to_string(dest.join("springsettings.cfg")).unwrap(),
+            "XResolution = 1920\n"
+        );
+        assert_eq!(
+            std::fs::read_to_string(dest.join("uikeys.txt")).unwrap(),
+            "bind f1 help\n"
+        );
+        assert_eq!(
+            std::fs::read_to_string(dest.join("LuaUI/Config/BAR.lua")).unwrap(),
+            "return {}"
+        );
+        assert_eq!(
+            std::fs::read_to_string(dest.join("demos/match.sdfz")).unwrap(),
+            "replay"
+        );
+        assert_eq!(hub_engines::read_build_record(&dest).unwrap().sha256, sha);
+        let engine_root = root.path().join("engine");
+        let leftovers: Vec<_> = std::fs::read_dir(&engine_root)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name())
+            .filter(|n| n != "2026.09.03")
+            .collect();
+        assert!(leftovers.is_empty(), "{leftovers:?}");
+    }
+
+    /// A move that fails partway undoes the ones made before it. A folder the
+    /// old build's file cannot be moved out of stands in for a disk error.
+    #[cfg(unix)]
+    #[test]
+    fn a_swap_that_fails_partway_puts_the_old_build_back() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = tempfile::tempdir().expect("tempdir");
+        let staged = root.path().join("new");
+        let dest = root.path().join("old");
+        for (dir, text) in [(&staged, "new"), (&dest, "old")] {
+            std::fs::create_dir_all(dir.join("lib")).unwrap();
+            for name in ["a", "b", "spring", "z"] {
+                std::fs::write(dir.join(name), text).unwrap();
+            }
+            std::fs::write(dir.join("lib/engine.so"), text).unwrap();
+        }
+        let lib = dest.join("lib");
+        std::fs::set_permissions(&lib, std::fs::Permissions::from_mode(0o555)).unwrap();
+
+        let swapped = replace_engine(&staged, &dest, &root.path().join("aside"));
+        std::fs::set_permissions(&lib, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+        swapped.unwrap_err();
+        for name in ["a", "b", "spring", "z", "lib/engine.so"] {
+            assert_eq!(
+                std::fs::read_to_string(dest.join(name)).unwrap(),
+                "old",
+                "{name}"
+            );
+        }
+        assert!(!root.path().join("aside").exists());
+    }
+
+    /// The old build, byte for byte, with its record.
+    fn snapshot(dest: &std::path::Path) -> (Vec<u8>, String) {
+        (
+            std::fs::read(dest.join("spring")).unwrap(),
+            hub_engines::read_build_record(dest).unwrap().sha256,
+        )
+    }
+
+    #[test]
+    fn a_failed_download_leaves_the_old_build_as_it_was() {
+        let root = tempfile::tempdir().expect("tempdir");
+        let dest = installed_old_build(root.path());
+        let before = snapshot(&dest);
+        let sha = hex_lower(&Sha256::digest(b"the new engine"));
+
+        install(&[serving(b"something else".to_vec())], &sha, root.path()).unwrap_err();
+
+        assert_eq!(snapshot(&dest), before);
+    }
+
+    #[test]
+    fn a_cancelled_update_leaves_the_old_build_as_it_was() {
+        let root = tempfile::tempdir().expect("tempdir");
+        let dest = installed_old_build(root.path());
+        let before = snapshot(&dest);
+        let new = archive_of(&[("spring", b"new engine")]);
+        let sha = hex_lower(&Sha256::digest(&new));
+
+        let said = install_with(&[serving(new)], &sha, root.path(), true).unwrap_err();
+
+        assert_eq!(said, CANCELLED_MSG);
+        assert_eq!(snapshot(&dest), before);
+    }
+
+    #[test]
+    fn an_archive_that_will_not_extract_leaves_the_old_build_as_it_was() {
+        let root = tempfile::tempdir().expect("tempdir");
+        let dest = installed_old_build(root.path());
+        let before = snapshot(&dest);
+        let broken = b"7z but not really".to_vec();
+        let sha = hex_lower(&Sha256::digest(&broken));
+
+        install(&[serving(broken)], &sha, root.path()).unwrap_err();
+
+        assert_eq!(snapshot(&dest), before);
+        let engine_root = root.path().join("engine");
+        let leftovers: Vec<_> = std::fs::read_dir(&engine_root)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name())
+            .filter(|n| n != "2026.09.03")
+            .collect();
+        assert!(leftovers.is_empty(), "{leftovers:?}");
     }
 
     #[test]
