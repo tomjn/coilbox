@@ -1,7 +1,7 @@
 function gadget:GetInfo()
   return {
     name = "Persepolis tower fade",
-    desc = "Fades the upper part of any Persepolis tower between the camera and the street under the cursor, or mostly off the near edges of the screen",
+    desc = "Fades the upper part of any Persepolis tower between the camera and the street under the cursor or a unit, or mostly off the near edges of the screen, and the towers beside it",
     author = "AF",
     license = "GNU GPL, v2 or later",
     layer = 1000,
@@ -21,6 +21,9 @@ end
 -- that is mostly off the bottom or a side of the screen: a tower that near
 -- the camera hides the street in front of it while showing little of itself.
 -- One cut off only by the top edge is far off and hides nothing, so it stays.
+-- The towers beside one that fades for the screen's edge fade with it, so a
+-- block does not leave a single tower standing in front of the street. So
+-- does any tower between the camera and a unit the player can see.
 --
 -- This is a gadget because Lua may only hide a feature its team controls, and
 -- map features belong to Gaia: a widget's Spring.SetFeatureNoDraw on one does
@@ -43,6 +46,9 @@ local HOLD = 0.1 -- seconds
 -- Less than this share of a part's box on screen, and the rest off the bottom
 -- or a side, and it fades.
 local ONSCREEN = 0.3
+-- Towers whose footprints are at most this far apart, in elmos, stand side by
+-- side. The lots of a block touch, and the narrowest street is 192 elmos.
+local BESIDE = 16
 
 local spGetCameraPosition = Spring.GetCameraPosition
 local spIsAABBInView = Spring.IsAABBInView
@@ -54,6 +60,11 @@ local spIsAboveMiniMap = Spring.IsAboveMiniMap
 local spSetFeatureNoDraw = Spring.SetFeatureNoDraw
 local spSetFeatureFade = Spring.SetFeatureFade
 local spValidFeatureID = Spring.ValidFeatureID
+local spGetVisibleUnits = Spring.GetVisibleUnits
+local spGetUnitPosition = Spring.GetUnitPosition
+local spGetUnitLosState = Spring.GetUnitLosState
+local spGetMyAllyTeamID = Spring.GetMyAllyTeamID
+local spGetSpectatingState = Spring.GetSpectatingState
 local spGetTimer = Spring.GetTimer
 local spDiffTimers = Spring.DiffTimers
 
@@ -144,6 +155,11 @@ local function topOf(id, defID)
   local half = math.max(def.xsize, def.zsize) * 4
   local plinth = tonumber(def.customParams and def.customParams.plinth)
   if not plinth then return nil end
+  -- The footprint, turned with the building, for finding its neighbours.
+  local hx, hz = def.xsize * 4, def.zsize * 4
+  if math.abs(math.abs(Spring.GetFeatureHeading(id)) - 16384) < 4096 then
+    hx, hz = hz, hx
+  end
   local high = -math.huge
   for gz = math.floor((z - half - 8) / 8) * 8, z + half + 8, 8 do
     for gx = math.floor((x - half - 8) / 8) * 8, x + half + 8, 8 do
@@ -156,6 +172,9 @@ local function topOf(id, defID)
     box = { x - half, y + plinth, z - half, x + half, y + def.height, z + half },
     fades = high <= y + plinth,
     base = y,
+    foot = { x - hx, z - hz, x + hx, z + hz },
+    beside = {},
+    want = false,
     state = SHOWN,
     -- How much of the part shows, 0 to 1, and whether the engine draws it.
     shown = 1,
@@ -209,6 +228,18 @@ function gadget:Initialize()
   end
   if #tops == 0 then
     return goodbye("no building parts above a plinth")
+  end
+  for i = 1, #tops do
+    local a = tops[i].foot
+    for j = i + 1, #tops do
+      local b = tops[j].foot
+      local gapX = math.max(a[1] - b[3], b[1] - a[3])
+      local gapZ = math.max(a[2] - b[4], b[2] - a[4])
+      if gapX <= BESIDE and gapZ <= BESIDE then
+        tops[i].beside[#tops[i].beside + 1] = tops[j]
+        tops[j].beside[#tops[j].beside + 1] = tops[i]
+      end
+    end
   end
   if not (gl.GetVBO and gl.GetVAO and gl.GetEngineUniformBufferDef and Engine.FeatureSupport and Engine.FeatureSupport.transformsInGL4) then
     return goodbye("this engine has no GL4 model drawing with quaternion transforms")
@@ -283,9 +314,9 @@ local function crosses(b, ax, ay, az, bx, by, bz)
   return true
 end
 
--- Whether a part's box is mostly off the bottom or a side of the screen.
-local function nearEdge(b, vsx, vsy)
-  if not spIsAABBInView(b[1], b[2], b[3], b[4], b[5], b[6]) then return false end
+-- A part's box on screen as x0, y0, x1, y1, or nil when a corner of it is
+-- behind the camera.
+local function onScreen(b)
   local x0, y0, x1, y1 = math.huge, math.huge, -math.huge, -math.huge
   for i = 0, 7 do
     local sx, sy, sz = spWorldToScreenCoords(
@@ -293,15 +324,58 @@ local function nearEdge(b, vsx, vsy)
       math.floor(i / 2) % 2 == 0 and b[2] or b[5],
       i < 4 and b[3] or b[6]
     )
-    -- A corner behind the camera: the part is right over it.
-    if sz > 1 then return true end
+    if sz > 1 then return nil end
     x0, y0, x1, y1 = math.min(x0, sx), math.min(y0, sy), math.max(x1, sx), math.max(y1, sy)
   end
+  return x0, y0, x1, y1
+end
+
+-- Whether a part's box, on screen from x0, y0 to x1, y1, is mostly off the
+-- bottom or a side of the screen.
+local function nearEdge(x0, y0, x1, y1, vsx, vsy)
+  -- A corner behind the camera: the part is right over it.
+  if not x0 then return true end
   if not (y0 < 0 or x0 < 0 or x1 > vsx) then return false end
   local area = (x1 - x0) * (y1 - y0)
   if area <= 0 then return false end
   local seen = math.max(0, math.min(x1, vsx) - math.max(x0, 0)) * math.max(0, math.min(y1, vsy) - math.max(y0, 0))
   return seen / area < ONSCREEN
+end
+
+-- The middles of the units on screen that the player may see, in the world
+-- and on screen: all of them when spectating with full view, otherwise allied
+-- units and those in line of sight, never radar contacts. A gadget reads every
+-- unit, so it must leave out the ones the player cannot see itself, or a
+-- tower fading would show where they are.
+local unitX, unitY, unitZ, unitSX, unitSY = {}, {}, {}, {}, {}
+local function gatherUnits()
+  local n = 0
+  local _, fullView = spGetSpectatingState()
+  local myAlly = spGetMyAllyTeamID()
+  for _, id in ipairs(spGetVisibleUnits(-1, nil, false) or {}) do
+    local los = fullView or (spGetUnitLosState(id, myAlly, true) or 0) % 2 == 1
+    if los then
+      local _, _, _, x, y, z = spGetUnitPosition(id, true)
+      if x then
+        local sx, sy = spWorldToScreenCoords(x, y, z)
+        n = n + 1
+        unitX[n], unitY[n], unitZ[n], unitSX[n], unitSY[n] = x, y, z, sx, sy
+      end
+    end
+  end
+  return n
+end
+
+-- Whether a part's box, on screen from x0, y0 to x1, y1, stands between the
+-- camera and any of the first n units gathered.
+local function hidesUnit(t, n, x0, y0, x1, y1, cx, cy, cz)
+  for i = 1, n do
+    local sx, sy = unitSX[i], unitSY[i]
+    if not x0 or (sx >= x0 and sx <= x1 and sy >= y0 and sy <= y1) then
+      if crosses(t.box, cx, cy, cz, unitX[i], unitY[i], unitZ[i]) then return true end
+    end
+  end
+  return false
 end
 
 function gadget:Update()
@@ -317,6 +391,29 @@ function gadget:Update()
 
   local ax, ay, az, bx, by, bz = cursorLine()
   local vsx, vsy = spGetViewGeometry()
+  local cx, cy, cz = spGetCameraPosition()
+  local units = gatherUnits()
+  for _, t in ipairs(tops) do
+    t.want, t.edge, t.inView = false, false, false
+    local b = t.box
+    if t.fades and spIsAABBInView(b[1], b[2], b[3], b[4], b[5], b[6]) then
+      t.inView = true
+      local x0, y0, x1, y1 = onScreen(b)
+      t.edge = nearEdge(x0, y0, x1, y1, vsx, vsy)
+      t.want = t.edge
+        or (ax ~= nil and crosses(b, ax, ay, az, bx, by, bz))
+        or hidesUnit(t, units, x0, y0, x1, y1, cx, cy, cz)
+    end
+  end
+  -- Only the towers beside one at the edge, not theirs in turn, or a whole
+  -- block would go.
+  for _, t in ipairs(tops) do
+    if t.edge then
+      for _, o in ipairs(t.beside) do
+        if o.inView then o.want = true end
+      end
+    end
+  end
   local changed = false
   for _, t in ipairs(tops) do
     if not t.drawn then spSetFeatureNoDraw(t.id, true) end
@@ -330,8 +427,7 @@ function gadget:Update()
         changed = true
       end
     end
-    local wanted = t.fades
-      and ((ax ~= nil and crosses(t.box, ax, ay, az, bx, by, bz)) or nearEdge(t.box, vsx, vsy))
+    local wanted = t.want
     -- A change of direction waits HOLD before it starts, so a cursor crossing
     -- the edge of a tower does not flicker it.
     local out = t.state == FADING_OUT or t.state == HIDDEN
