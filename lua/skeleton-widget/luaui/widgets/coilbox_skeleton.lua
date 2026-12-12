@@ -23,11 +23,14 @@
 -- done.
 --
 -- LuaUI/coilbox_skeleton/skeleton.lua holds the rules and is tested there,
--- as is plan.lua, which reads the file. This file reads the engine, uploads
--- and draws.
+-- as are plan.lua, which reads the file, and panel.lua, which lays out the
+-- tab and its switches. This file reads the engine, uploads and draws.
 --
 -- No immediate mode: one vertex buffer, refilled each frame, drawn as lines
--- and as dots through one shader. Text is gl.Text, which the engine batches.
+-- and as dots through one shader, and another for the panel's rounded boxes.
+-- Text is gl.Text, which the engine batches. The tab's label is turned on
+-- its side with the matrix calls the blueprint widget's tab uses, since the
+-- engine's text has no other way to turn.
 
 local WIDGET_NAME = "Coilbox skeleton"
 local LOG_SECTION = "coilbox-skeleton"
@@ -62,6 +65,7 @@ function widget:GetInfo()
 	return {
 		name = WIDGET_NAME,
 		desc = "Draw the bones of the selected units from the engine's piece data",
+		version = "1.1",
 		author = "coilbox",
 		date = "2026",
 		license = "MIT or GNU GPL, v2 or later",
@@ -90,7 +94,7 @@ local function include(name)
 	return value
 end
 
-local SKELETON, PLAN, JSON, I18N, STRINGS, TESTUNIT
+local SKELETON, PLAN, JSON, I18N, STRINGS, TESTUNIT, PANEL, ACCENT
 local TEXT = nil
 
 --------------------------------------------------------------------------------
@@ -122,8 +126,11 @@ local skeletons = {}
 
 local vsx, vsy = 0, 0
 local capHeight = 1
--- The buttons as last laid out: { x, y, w, h, label, run, on }
-local buttons = {}
+-- The tab and its panel as last laid out by PANEL.layout, the action under
+-- the cursor, and the colour of a switch that is on
+local panelLayout = nil
+local hover = nil
+local accent = nil
 
 --------------------------------------------------------------------------------
 -- GL objects
@@ -230,40 +237,94 @@ void main() {
 }
 ]]
 
+-- The panel's boxes: each a rect in screen pixels with its corners rounded
+-- in the fragment shader, as the blueprint widget draws its panel
+local UI_LAYOUT = {
+	{ id = 0, name = "pos", size = 2 },
+	{ id = 1, name = "uv", size = 2 },
+	{ id = 2, name = "color", size = 4 },
+	{ id = 3, name = "shape", size = 4 },
+}
+
+local UI_VERTEX_SHADER = [[
+#version 130
+#extension GL_ARB_explicit_attrib_location : require
+layout(location = 0) in vec2 pos;
+layout(location = 1) in vec2 uv;
+layout(location = 2) in vec4 color;
+layout(location = 3) in vec4 shape;
+uniform vec2 viewport;
+out vec2 vUv;
+out vec4 vColor;
+out vec4 vShape;
+void main() {
+	gl_Position = vec4(pos / viewport * 2.0 - 1.0, 0.0, 1.0);
+	vUv = uv;
+	vColor = color;
+	vShape = shape;
+}
+]]
+
+local UI_FRAGMENT_SHADER = [[
+#version 130
+in vec2 vUv;
+in vec4 vColor;
+in vec4 vShape;
+out vec4 fragColor;
+void main() {
+	// shape: width, height, corner radius, and the corners left square where
+	// the tab joins the panel: 1 bottom left, 2 bottom right, 4 top right,
+	// 8 top left
+	vec2 halfSize = vShape.xy * 0.5;
+	float r = min(vShape.z, min(halfSize.x, halfSize.y));
+	int square = int(vShape.w + 0.5);
+	int corner = vUv.x < 0.5 ? (vUv.y < 0.5 ? 1 : 8) : (vUv.y < 0.5 ? 2 : 4);
+	if ((square & corner) != 0) {
+		r = 0.0;
+	}
+	vec2 q = abs((vUv - 0.5) * vShape.xy) - halfSize + r;
+	float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+	fragColor = vec4(vColor.rgb, vColor.a * clamp(0.5 - d, 0.0, 1.0));
+}
+]]
+
 local shader, locProj, locView, locViewport, locDotRadius, locPxScale
-local set = { capacity = 0 }
+local uiShader, locUiViewport
+local set = { capacity = 0, layout = VERTEX_LAYOUT }
+local uiSet = { capacity = 0, layout = UI_LAYOUT }
 local glReady = false
 
-local function dropSet()
-	if set.vao then
-		set.vao:Delete()
+local function dropSet(s)
+	if s.vao then
+		s.vao:Delete()
 	end
-	if set.vbo then
-		set.vbo:Delete()
+	if s.vbo then
+		s.vbo:Delete()
 	end
-	set.vao, set.vbo, set.capacity = nil, nil, 0
+	s.vao, s.vbo, s.capacity = nil, nil, 0
 end
 
---- Grow the buffer to hold `count` vertices. False when the engine gives
+--- Grow a buffer to hold `count` vertices. False when the engine gives
 -- no buffer, as spring-headless does.
-local function reserve(count)
-	if set.capacity >= count then
+local function reserve(count, s)
+	s = s or set
+	if s.capacity >= count then
 		return true
 	end
-	dropSet()
+	dropSet(s)
 	local capacity = math.max(count, 256)
 	local vbo = gl.GetVBO(GL.ARRAY_BUFFER, true)
 	if not vbo then
 		return false
 	end
-	vbo:Define(capacity, VERTEX_LAYOUT)
+	vbo:Define(capacity, s.layout)
 	local vao = gl.GetVAO()
 	if not vao then
 		vbo:Delete()
 		return false
 	end
 	vao:AttachVertexBuffer(vbo)
-	set.vbo, set.vao, set.capacity = vbo, vao, capacity
+	s.vbo, s.vao, s.capacity = vbo, vao, capacity
 	return true
 end
 
@@ -281,14 +342,25 @@ local function makeGL()
 	locViewport = gl.GetUniformLocation(shader, "viewport")
 	locDotRadius = gl.GetUniformLocation(shader, "dotRadius")
 	locPxScale = gl.GetUniformLocation(shader, "pxScale")
-	return reserve(256)
+	uiShader = gl.CreateShader({ vertex = UI_VERTEX_SHADER, fragment = UI_FRAGMENT_SHADER })
+	if not uiShader then
+		log(LOG.WARNING, "panel shader failed: " .. tostring(gl.GetShaderLog()))
+		return false
+	end
+	locUiViewport = gl.GetUniformLocation(uiShader, "viewport")
+	return reserve(256) and reserve(64, uiSet)
 end
 
 local function dropGL()
-	dropSet()
+	dropSet(set)
+	dropSet(uiSet)
 	if shader then
 		gl.DeleteShader(shader)
 		shader = nil
+	end
+	if uiShader then
+		gl.DeleteShader(uiShader)
+		uiShader = nil
 	end
 end
 
@@ -350,54 +422,47 @@ end
 
 -- Sizes for a view 1080 pixels tall, scaled with its height, as the
 -- blueprint widget's panel is.
-local BUTTON_H = 26
-local BUTTON_PAD = 10
-local BUTTON_GAP = 6
-local BUTTON_FONT = 14
 local NAME_FONT = 13
 local DOT_RADIUS = 4
-local MARGIN = 8
-
--- Off, and on in a darker shade of the skeleton's colour.
-local BUTTON_OFF = { 0.16, 0.18, 0.22, 0.92 }
-local BUTTON_ON = { 0.52, 0.27, 0.56, 0.96 }
 
 local function scale()
 	return vsy / 1080
 end
 
---- The Bones button against the right edge of the view, a little above the
--- middle, and the Names and Others buttons to its left while the skeleton shows.
-local function layoutButtons()
-	local s = scale()
-	local h = BUTTON_H * s
-	local font = BUTTON_FONT * s
-	local y = vsy * 0.68
-	local x = vsx - MARGIN * s
-	local list = {
-		{ label = TEXT.bones, run = toggle, on = showing },
-	}
-	if showing then
-		list[2] = { label = TEXT.names, run = toggleNames, on = naming }
-		list[3] = { label = TEXT.others, run = toggleOthers, on = others }
-	end
-	buttons = {}
-	for _, b in ipairs(list) do
-		local w = gl.GetTextWidth(b.label) * font + 2 * BUTTON_PAD * s
-		x = x - w
-		b.x, b.y, b.w, b.h, b.font = x, y, w, h, font
-		buttons[#buttons + 1] = b
-		x = x - BUTTON_GAP * s
-	end
+-- What each of the panel's actions runs
+local panelActions = {
+	toggle = toggle,
+	names = toggleNames,
+	others = toggleOthers,
+}
+
+local function measure(text, size)
+	return gl.GetTextWidth(text) * size
 end
 
-local function buttonAt(x, y)
-	for _, b in ipairs(buttons) do
-		if x >= b.x and x <= b.x + b.w and y >= b.y and y <= b.y + b.h then
-			return b
-		end
+--- Lay the tab and its panel out, moved out of the blueprint widget's way.
+-- The blueprint panel can be dragged anywhere, so this one is the one that
+-- moves, up or down the edge, or left when neither is clear.
+local function layoutPanel()
+	local view = { w = vsx, h = vsy }
+	local state = {
+		showing = showing,
+		switches = {
+			{ label = TEXT.names, on = naming, action = "names" },
+			{ label = TEXT.others, on = others, action = "others" },
+		},
+		hover = hover,
+		accent = accent,
+	}
+	local L = PANEL.layout(state, measure, view, { title = TEXT.bones })
+	local blueprints = WG.CoilboxBlueprints
+	local boxes = blueprints and blueprints.boxes and blueprints.boxes() or {}
+	local dy, dx = PANEL.avoid(L.box, boxes, vsy, PANEL.GAP * scale())
+	if dy ~= 0 then
+		state.nudge, state.shift = dy or 0, dy and 0 or dx
+		L = PANEL.layout(state, measure, view, { title = TEXT.bones })
 	end
-	return nil
+	return L
 end
 
 --------------------------------------------------------------------------------
@@ -430,7 +495,13 @@ function widget:Initialize()
 	if STRINGS then
 		TESTUNIT, err = include("testunit.lua")
 	end
-	if not TESTUNIT then
+	if TESTUNIT then
+		PANEL, err = include("panel.lua")
+	end
+	if PANEL then
+		ACCENT, err = include("accent.lua")
+	end
+	if not ACCENT then
 		log(LOG.ERROR, err)
 		widgetHandler:RemoveWidget(self)
 		return
@@ -555,17 +626,30 @@ function widget:ViewResize(x, y)
 	vsx, vsy = x, y
 end
 
+function widget:Update()
+	if not glReady then
+		return
+	end
+	-- the team colour can change in a match, and a spectator can switch teams
+	accent = ACCENT.fromTeam(Spring.GetTeamColor(Spring.GetMyTeamID()))
+	panelLayout = layoutPanel()
+	local mx, my = Spring.GetMouseState()
+	local over = PANEL.hit(panelLayout, mx, my)
+	hover = over ~= "panel" and over or nil
+end
+
 function widget:IsAbove(x, y)
-	return glReady and buttonAt(x, y) ~= nil
+	return glReady and panelLayout ~= nil and PANEL.hit(panelLayout, x, y) ~= nil
 end
 
 function widget:MousePress(x, y, button)
-	local b = glReady and buttonAt(x, y)
-	if not b then
+	local over = glReady and panelLayout and PANEL.hit(panelLayout, x, y)
+	if not over then
 		return false
 	end
-	if button == 1 then
-		b.run()
+	if button == 1 and panelActions[over] then
+		panelActions[over]()
+		panelLayout = layoutPanel()
 	end
 	return true
 end
@@ -604,12 +688,6 @@ end
 --------------------------------------------------------------------------------
 -- Drawing
 --------------------------------------------------------------------------------
-
-local IDENTITY = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 }
-
-local function ortho(w, h)
-	return { 2 / w, 0, 0, 0, 0, 2 / h, 0, 0, 0, 0, -1, 0, -1, -1, 0, 1 }
-end
 
 --- Where each piece of the drawn poses is on screen.
 local function placeMarks()
@@ -678,45 +756,31 @@ local function names()
 	return SKELETON.names(marks, naming, mx, my, 3 * DOT_RADIUS * scale())
 end
 
-local function quad(out, x, y, w, h, c)
-	local corners = { { x, y }, { x + w, y }, { x + w, y + h }, { x, y }, { x + w, y + h }, { x, y + h } }
-	for _, p in ipairs(corners) do
-		local n = #out
-		out[n + 1], out[n + 2], out[n + 3] = p[1], p[2], 0
-		out[n + 4], out[n + 5], out[n + 6], out[n + 7] = c[1], c[2], c[3], c[4]
-		out[n + 8], out[n + 9] = 0, 0
-		out[n + 10], out[n + 11], out[n + 12], out[n + 13] = 0, 0, 0, 0
-		out[n + 14], out[n + 15] = 0, 0
-	end
-end
-
 function widget:DrawScreen()
-	if not glReady then
+	if not (glReady and panelLayout) then
 		return
 	end
-	layoutButtons()
-	local verts = {}
-	for _, b in ipairs(buttons) do
-		quad(verts, b.x, b.y, b.w, b.h, b.on and BUTTON_ON or BUTTON_OFF)
-	end
-	local count = #verts / SKELETON.STRIDE
-	-- DrawWorld has drawn from the buffer already this frame, so it can be
-	-- refilled with the buttons
-	if count > 0 and reserve(count) then
-		set.vbo:Upload(verts)
+	local verts = PANEL.pack(panelLayout.rects)
+	local count = #verts / PANEL.STRIDE
+	if count > 0 and reserve(count, uiSet) then
+		uiSet.vbo:Upload(verts)
 		gl.Blending(GL.SRC_ALPHA, GL.ONE_MINUS_SRC_ALPHA)
-		gl.UseShader(shader)
-		gl.UniformMatrix(locProj, unpack(ortho(vsx, vsy)))
-		gl.UniformMatrix(locView, unpack(IDENTITY))
-		gl.Uniform(locViewport, vsx, vsy)
-		gl.Uniform(locDotRadius, 0)
-		gl.Uniform(locPxScale, 0)
-		set.vao:DrawArrays(GL.TRIANGLES, count, 0)
+		gl.UseShader(uiShader)
+		gl.Uniform(locUiViewport, vsx, vsy)
+		uiSet.vao:DrawArrays(GL.TRIANGLES, count, 0)
 		gl.UseShader(0)
 	end
-	local white = colourCode({ 1, 1, 1 })
-	for _, b in ipairs(buttons) do
-		gl.Text(white .. b.label, b.x + b.w / 2, b.y + b.h / 2 - capHeight * b.font / 2, b.font, "cx")
+	for _, t in ipairs(panelLayout.texts) do
+		local drop = capHeight * t.size / 2
+		if t.rotate then
+			gl.PushMatrix()
+			gl.Translate(t.x, t.y, 0)
+			gl.Rotate(t.rotate, 0, 0, 1)
+			gl.Text(colourCode(t.color) .. t.text, 0, -drop, t.size, "x")
+			gl.PopMatrix()
+		else
+			gl.Text(colourCode(t.color) .. t.text, t.x, t.y - drop, t.size, "x")
+		end
 	end
 	if showing then
 		local size = NAME_FONT * scale()

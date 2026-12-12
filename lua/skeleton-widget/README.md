@@ -6,7 +6,7 @@ A Recoil engine widget that draws the skeleton of the selected units, from engin
 
 ## What the player gets
 
-- a small Bones button at the right edge of the view, and the `coilbox_skeleton` action (bind a key, or type `/coilbox_skeleton`), to show or hide the skeleton
+- a BONES tab at the right edge of the view, styled as the blueprint widget's, and the `coilbox_skeleton` action (bind a key, or type `/coilbox_skeleton`), to show or hide the skeleton
 - for every selected unit, drawn through the model in the builder's fuchsia (`0xe879f9`): a dot at each piece's origin, a dim line from it to its parent's origin, and a brighter, wider bone from the origin to the far end of the piece's geometry. An empty piece has no geometry, so it gets a dot and its parent line and no bone
 - a piece whose geometry reaches both ways from its origin, such as a radar dish on a central pivot, gets one straight bone from face to face. Where the geometry sits to one side of the origin, a thin line joins the dot to the bone
 - hints for telling bones apart. A bone is wide and bright at its origin, and narrow and darker at its tip. Bones turn from fuchsia towards blue as pieces get deeper in the tree. Every line has a dark edge, so it shows against any background
@@ -14,9 +14,11 @@ A Recoil engine widget that draws the skeleton of the selected units, from engin
 - with the cursor on a piece's dot, that piece and the pieces between it and the root stay in full and the rest are dimmed
 - thinner lines on a unit that is small on screen, so a small or distant unit is not buried under its skeleton
 - the skeleton follows the pose every frame
-- the name of the piece under the cursor, or every piece's name with the Names button or the `coilbox_skeleton_names` action
-- for a unit coilbox knows the body plan of, the plan's bones in full with their role label beside each, and the other pieces dimmed. The Others button, or the `coilbox_skeleton_others` action, hides the dimmed pieces
+- the name of the piece under the cursor, or every piece's name with the Names switch or the `coilbox_skeleton_names` action
+- for a unit coilbox knows the body plan of, the plan's bones in full with their role label beside each, and the other pieces dimmed. The Others switch, or the `coilbox_skeleton_others` action, hides the dimmed pieces
 - a plan read off a model instead of made by coilbox (evidence `observed`) is drawn dashed
+- while the skeleton shows, a panel joined to the tab holds the Names and Others switches, one under the other. On switches take the player's team colour, darkened, as the blueprint widget's pressed buttons do
+- the tab and panel move up or down the edge out of the blueprint panel's way, or left of it when neither is clear, so the two never overlap
 - all three choices are kept in the widget's config
 
 `WG.CoilboxSkeleton` offers `toggle`, `toggleNames`, `toggleOthers`, `showing()` and `others()` to a game's own interface.
@@ -51,7 +53,7 @@ Test in game (`src/lego/testSkeleton.ts`) installs or updates this widget in the
 
 `luaui/coilbox_skeleton/testunit.lua` does the rest. Every 15 sim frames until it succeeds, the widget asks for the player's own units of that definition (`Spring.GetTeamUnitsByDefs`). The first time one exists it selects it with `Spring.SelectUnitArray`, turns the skeleton on and logs one line. It does this once per widget load, so a later deselect or Bones press is not undone. A name the game has no definition for logs one warning. A file with no key, which is every file but a Test in game launch's, gets no picker and the widget does nothing extra.
 
-The skeleton showing because of the test is not written to the widget's config. Only a press of the Bones button, or `coilbox_skeleton`, changes what is kept.
+The skeleton showing because of the test is not written to the widget's config. Only a click on the BONES tab, or `coilbox_skeleton`, changes what is kept.
 
 ## The bone end rule
 
