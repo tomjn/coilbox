@@ -84,7 +84,10 @@ describe("bentCameraPose", () => {
     );
     const { bend } = createBend(RADIUS);
     expectClose(pose.target, bend(target));
-    const outward = pose.target.clone().add(v(0, RADIUS, 0)).normalize();
+    const outward = pose.target
+      .clone()
+      .add(v(0, RADIUS, 0))
+      .normalize();
     const offset = pose.position.clone().sub(pose.target);
     const flatOffset = position.clone().sub(target);
     expect(offset.length()).toBeCloseTo(flatOffset.length(), 6);
