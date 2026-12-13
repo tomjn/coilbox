@@ -54,7 +54,7 @@ const WIDTH = 320;
 const HEIGHT = 200;
 
 /** Tints derived from the theme colour, shared by every drawing. */
-interface Palette {
+export interface Palette {
   /** Top of the field gradient. */
   fieldTop: string;
   /** Foot of the field gradient. */
@@ -70,10 +70,10 @@ interface Palette {
 }
 
 /** A soft radial pool over the field: centre x, centre y, radius, peak opacity. */
-type Pool = readonly [number, number, number, number];
+export type Pool = readonly [number, number, number, number];
 
 /** One tool's illustration. */
-interface Drawing {
+export interface Drawing {
   /**
    * Light pools, painted between the field and the subject. Declared rather than
    * drawn so a drawing never has to emit its own `<defs>`, and so the lighting
@@ -1981,9 +1981,22 @@ export function bundledCardArtSvg(
   // `hasOwn` rather than a truthiness check: a tool id of "constructor" would
   // otherwise find a function on Object's prototype and be drawn.
   if (!Object.hasOwn(DRAWINGS, toolId)) return undefined;
-  const drawing = DRAWINGS[toolId];
+  return drawingCardSvg(DRAWINGS[toolId], idFor(toolId), themeColor, scheme);
+}
+
+/**
+ * A drawing on a card's field, in a card's palette. Exported so art drawn from
+ * the player's own data (`galaxyArt.ts`) sits on the same field and in the same
+ * tints as the illustration it replaces. `ns` keeps its gradient ids apart from
+ * every other card's.
+ */
+export function drawingCardSvg(
+  drawing: Drawing,
+  ns: string,
+  themeColor: string,
+  scheme: CardScheme,
+): string {
   const p = paletteFor(themeColor, scheme);
-  const ns = idFor(toolId);
   const pools = poolLayer(drawing, p, `p${ns}`);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}">` +
@@ -2259,12 +2272,12 @@ function curve(
   });
 }
 
-function diamond(x: number, y: number, r: number): string {
+export function diamond(x: number, y: number, r: number): string {
   return `<polygon points="${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y}"/>`;
 }
 
 /** Two decimal places, so the markup stays short. */
-function round(n: number): number {
+export function round(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
