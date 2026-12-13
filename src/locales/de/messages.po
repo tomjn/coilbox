@@ -15116,6 +15116,7 @@ msgstr "Baumaske"
 msgid "Building sound"
 msgstr "Bauton"
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/RunMapView.tsx
@@ -52495,6 +52496,7 @@ msgstr "Das Beitrittsformular öffnet sich ausgefüllt. Nichts verbindet sich, b
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "Die Tasten wirken, solange der Fokus auf Karte oder Zeitleiste liegt."
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 #, fuzzy
 msgid "The land of this map could not be built. {landError}"

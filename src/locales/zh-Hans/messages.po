@@ -15116,6 +15116,7 @@ msgstr "建造掩码"
 msgid "Building sound"
 msgstr "建造音效"
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/RunMapView.tsx
@@ -52495,6 +52496,7 @@ msgstr "加入表单会自动填好并打开。在你按下其中的“加入”
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "焦点在地图或时间轴上时可以使用这些按键。"
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 #, fuzzy
 msgid "The land of this map could not be built. {landError}"

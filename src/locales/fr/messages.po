@@ -15116,6 +15116,7 @@ msgstr "Masque de construction"
 msgid "Building sound"
 msgstr "Son de construction"
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/RunMapView.tsx
@@ -52495,6 +52496,7 @@ msgstr "Le formulaire pour rejoindre s’ouvre prérempli. Rien ne se connecte a
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "Les touches fonctionnent quand la carte ou la chronologie a le focus."
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 #, fuzzy
 msgid "The land of this map could not be built. {landError}"

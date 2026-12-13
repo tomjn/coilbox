@@ -15117,6 +15117,7 @@ msgstr "Byggmask"
 msgid "Building sound"
 msgstr "Byggljud"
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/RunMapView.tsx
@@ -52525,6 +52526,7 @@ msgstr "Formuläret för att gå med öppnas ifyllt. Inget ansluter förrän du 
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "Tangenterna fungerar när fokus är i kartan eller tidslinjen."
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 #, fuzzy
 msgid "The land of this map could not be built. {landError}"
