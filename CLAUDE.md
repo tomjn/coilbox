@@ -54,6 +54,8 @@ Copy rather than point at the real directory, so you get the games and settings 
 
 **Anchor any `pkill` to your own path.** `pkill -f "tauri dev"` matches every checkout on the machine, not yours. Use the absolute path of your own binary and your own vite.
 
+**Stop every instance you start before you report.** That covers each relaunch after a fix, your vite and any engine. An agent's thread ending does not stop them. In the milestone 117 and 118 run, workers left over 30 coilbox windows in the user's dock. Check with `pgrep -fl <your checkout path>` and stop yours by PID.
+
 **A `tauri dev` app runs the release sidecar, not a `cargo build` one.** A dev app resolves `target/debug/coilbox-unitsync-worker`, but that file is a copy of `src-tauri/binaries/coilbox-unitsync-worker-<triple>`, the release build `bun run sidecar:unitsync` writes. tauri-build copies it across whenever the app's build script reruns, which a changed sidecar triggers. After changing the worker, run `bun run sidecar:unitsync` and let the app rebuild. Restarting `bun tauri dev` does both, because it runs `sidecar:all` first. A bare `cargo build -p coilbox-unitsync-worker` writes a debug worker to the same path, which lasts only until that build script next reruns. Check the flag directly rather than trusting the build's success message.
 
 ## Worktrees and branches
@@ -61,6 +63,14 @@ Copy rather than point at the real directory, so you get the games and settings 
 **Give every worktree its own `CARGO_TARGET_DIR`.** Sharing one between checkouts has produced a stale sidecar binary that answered "unknown argument" for a mode that had just merged, and crates whose build scripts pointed into a worktree that no longer existed. The disk saving is not worth the hour.
 
 **Do not `git rebase`.** The `git-safe` hook blocks it and offers `allow: rebase` in `.git-safe` as the escape. Do not take it: editing the guard configuration is the user's call. Update a conflicting branch by merging `origin/main` into it, which needs no force push either.
+
+**The `git-safe` hook also refuses git commands that contain a shell variable or `HEAD`, and shell scripts that use variables.** Write the branch name or full SHA out in the command. Delete a merged local branch with `git branch -d`, because `-D` is refused too.
+
+## Engine launches and translations
+
+**Name the settings file on every engine or unitsync launch.** Pass the path from `coilbox_proc::exclusive_config`. Without it the engine rewrites `springsettings.cfg` in every data folder it reads, including read only BAR folders (#5896).
+
+**`bun run i18n:extract` drops the translations of any English string you reword.** Every catalog loses that string. Copy each translation across to the new key by hand before you commit.
 
 **Never run `git checkout` or `git pull` in a checkout somebody else is working in.** It switches the shared working tree out from under them, and a commit made in that window lands on the wrong branch. `gh pr merge` and `git fetch` do the job without touching the tree. If you must make changes, ask the user, ask the other agent, or use a worktree. Do not assume another agent is present but actually check.
 
