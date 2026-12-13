@@ -433,7 +433,10 @@ describe("GalaxyView opening on a node", () => {
     focusNodeId?: string;
     startFocused?: boolean;
     focusBiasX?: number;
+    easeOutFrom?: string;
+    reduceMotion?: boolean;
   }) {
+    const { reduceMotion = false, ...rest } = props;
     const queued: (() => void)[] = [];
     vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
       queued.push(cb);
@@ -446,8 +449,8 @@ describe("GalaxyView opening on a node", () => {
         galaxy={bare}
         playerFactionId="a"
         owners={{}}
-        display={{ reduceMotion: false, effects: true }}
-        {...props}
+        display={{ reduceMotion, effects: true }}
+        {...rest}
       />,
     );
     await act(async () => {});
@@ -490,5 +493,76 @@ describe("GalaxyView opening on a node", () => {
   it("does not stay on a node given at mount without being asked to", async () => {
     const shots = await draw({ focusNodeId: "n1" });
     expect(shots[0]).not.toEqual(shots.at(-1));
+  });
+
+  it("starts on the node it came from and eases out to the overview", async () => {
+    const overview = (await draw({})).at(-1) as number[];
+    cleanup();
+    h.cameras.length = 0;
+    const node = (await draw({ focusNodeId: "n1", startFocused: true }))[0];
+    cleanup();
+    h.cameras.length = 0;
+    const shots = await draw({ easeOutFrom: "n1" });
+    shots[0].forEach((v, i) => {
+      expect(v).toBeCloseTo(node[i]);
+    });
+    expect(shots.length).toBeGreaterThan(2);
+    shots.at(-1)?.forEach((v, i) => {
+      expect(v).toBeCloseTo(overview[i]);
+    });
+    // Straight out: never further from the node than the overview is, as the
+    // intro would be.
+    const away = (s: number[]) => Math.hypot(...s.map((v, i) => v - node[i]));
+    for (const shot of shots)
+      expect(away(shot)).toBeLessThanOrEqual(away(overview) + 1e-6);
+  });
+
+  it("goes straight to the overview under reduce motion", async () => {
+    const overview = (await draw({ reduceMotion: true }))[0];
+    cleanup();
+    h.cameras.length = 0;
+    const shots = await draw({ easeOutFrom: "n1", reduceMotion: true });
+    expect(shots.length).toBeGreaterThan(0);
+    for (const shot of shots) expect(shot).toEqual(overview);
+  });
+
+  it("stays on the node until the loading screen has gone", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    h.terrainBuilds.mockReturnValue({
+      prepare: () => false,
+      bake: { progress: () => ({ done: 1, total: 1 }) },
+    });
+    const queued: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+      queued.push(cb);
+      return queued.length;
+    });
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => (clock += 100));
+    render(
+      <GalaxyView
+        galaxy={{ ...galaxy, models: undefined }}
+        playerFactionId="a"
+        owners={{}}
+        terrainPixels={terrainPixels}
+        easeOutFrom="n1"
+        display={{ reduceMotion: false, effects: false }}
+      />,
+    );
+    await act(async () => {});
+    const frames = () =>
+      act(() => {
+        for (let i = 0; i < 20 && queued.length > 0; i++) queued.shift()?.();
+      });
+    frames();
+    expect(screen.getByRole("status")).toBeTruthy();
+    const held = h.cameras[0];
+    for (const shot of h.cameras) expect(shot).toEqual(held);
+    act(() => vi.runAllTimers());
+    frames();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(h.cameras.at(-1)).not.toEqual(held);
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 });

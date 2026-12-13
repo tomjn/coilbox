@@ -36,6 +36,7 @@ export function CampaignMapView({
   onSelect,
   focusId,
   startFocused,
+  easeOutFrom,
   focusBiasX,
   inert = false,
   className,
@@ -53,6 +54,8 @@ export function CampaignMapView({
   focusId: string | null;
   /** Open on `focusId` rather than flying in to it. */
   startFocused?: boolean;
+  /** A location to open on and ease out from. */
+  easeOutFrom?: string;
   focusBiasX?: number;
   /**
    * A backdrop the pointer passes through, and that screen readers and the
@@ -132,6 +135,7 @@ export function CampaignMapView({
       onSelect={onSelect}
       focusNodeId={focusId}
       startFocused={startFocused}
+      easeOutFrom={easeOutFrom}
       focusBiasX={focusBiasX}
       paused={yieldToGame}
       terrainPixels={terrain.pixels}
