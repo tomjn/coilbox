@@ -4,9 +4,9 @@
  * unit, the panorama, the campaign's map on the mission's location, then the
  * gradient, in that order. The campaign's map is not drawn behind a gate.
  */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CampaignMapView } from "../map/CampaignMapView";
 import type { CampaignMapState } from "../map/useCampaignMap";
@@ -79,6 +79,7 @@ vi.mock("./components/MissionUnfinishedGate", () => ({
 vi.mock("./components/MissionNeedsPanel", () => ({
   MissionNeedsPanel: stub("needs-gate"),
 }));
+vi.mock("./components/PhaseCard", () => ({ PhaseCard: stub("phase") }));
 vi.mock("./components/Briefing", () => ({ BriefingProse: stub("prose") }));
 vi.mock("./components/CampaignImage", () => ({ CampaignImage: stub("img") }));
 vi.mock("./components/MissionMediaFields", () => ({
@@ -93,6 +94,7 @@ vi.mock("../../play/config", () => ({
 vi.mock("../../content/config", () => ({ invalidateMapPreview: () => {} }));
 
 const { default: MissionBriefingPage } = await import("./MissionBriefingPage");
+const { cameFromMission } = await import("../returnState");
 
 const ready: CampaignMapState = {
   state: "ready",
@@ -102,6 +104,10 @@ const ready: CampaignMapState = {
 };
 
 const BACKDROPS = ["battle-map", "unit", "panorama", "campaign-map"];
+
+function CampaignProbe() {
+  return <p data-testid="state">{JSON.stringify(useLocation().state)}</p>;
+}
 
 /** The backdrop drawn, or "gradient" when none of the others is. */
 function open(mission: Record<string, unknown>, map: CampaignMapState) {
@@ -120,6 +126,7 @@ function open(mission: Record<string, unknown>, map: CampaignMapState) {
           path="/campaign/:id/:missionId"
           element={<MissionBriefingPage />}
         />
+        <Route path="/campaign/:id" element={<CampaignProbe />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -194,5 +201,20 @@ describe("the briefing's backdrop", () => {
     h.run = { ...h.run, unfinished: "no game" };
     expect(open({ location: "a" }, ready)).toBe("gradient");
     expect(screen.getByTestId("unfinished-gate")).toBeTruthy();
+  });
+});
+
+describe("leaving the briefing for its campaign", () => {
+  it.each([
+    ["Back", "briefing"],
+    ["Back to campaign", "victory"],
+    ["Back to campaign", "defeat"],
+  ])("by %s after %s says which mission", (link, phase) => {
+    h.run = { ...h.run, phase };
+    open({}, { state: "none" });
+    fireEvent.click(screen.getByRole("link", { name: link }));
+    expect(screen.getByTestId("state").textContent).toBe(
+      JSON.stringify(cameFromMission("m1")),
+    );
   });
 });
