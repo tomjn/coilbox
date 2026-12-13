@@ -1,7 +1,7 @@
 import type { ReplayMode, ReplayUserState } from "./replayUserState";
 
 /**
- * Which of the replay library's watched/remixed toggle filters could match
+ * Which of the replay library's watched/favourite/remixed toggle filters could match
  * at least one row. A filter that can never match anything is noise, so
  * `ReplaysPage` hides its control when this says false. (The tag filter's
  * own visibility is already handled by its options list being empty — see
@@ -14,6 +14,7 @@ import type { ReplayMode, ReplayUserState } from "./replayUserState";
  */
 export interface ReplayFilterVisibility {
   watched: boolean;
+  favourite: boolean;
   remixed: boolean;
   short: boolean;
 }
@@ -50,13 +51,16 @@ export function computeReplayFilterVisibility(
   userStateOf: (filename: string) => ReplayUserState,
 ): ReplayFilterVisibility {
   let watched = false;
+  let favourite = false;
   let remixed = false;
   let short = false;
   for (const r of replays) {
     if (r.remixed) remixed = true;
-    if (userStateOf(r.filename).watched) watched = true;
+    const us = userStateOf(r.filename);
+    if (us.watched) watched = true;
+    if (us.favourite) favourite = true;
     if (isShortReplay(r.durationSec)) short = true;
-    if (watched && remixed && short) break;
+    if (watched && favourite && remixed && short) break;
   }
-  return { watched, remixed, short };
+  return { watched, favourite, remixed, short };
 }

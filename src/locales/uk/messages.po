@@ -11051,6 +11051,10 @@ msgstr "Додайте папку в розділі <0>Папки вмісту</
 msgid "Add a login"
 msgstr "Додати дані входу"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
+msgid "Add a note…"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Add a participant under Setup and its start conditions appear here."
@@ -11272,7 +11276,7 @@ msgstr "Додати точку появи"
 msgid "Add start position"
 msgstr "Додати стартову позицію"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Add tag…"
 msgstr "Додати тег…"
@@ -11291,6 +11295,11 @@ msgstr ""
 #, fuzzy
 msgid "Add this server"
 msgstr "Додати цей сервер"
+
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
+msgid "Add to favourites"
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -24208,6 +24217,7 @@ msgstr "Додати деталь {name} до обраного"
 msgid "Favourite the {name} shape"
 msgstr "Додати форму {name} до обраного"
 
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Favourites"
@@ -26683,6 +26693,10 @@ msgstr "Місткість для зібраного металу (стара н
 #, fuzzy
 msgid "Has a free slot"
 msgstr "Є вільний слот"
+
+#: src/content/pages/ReplaysPage.tsx
+msgid "Has a note"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -32048,7 +32062,7 @@ msgstr "Позначити як поточний"
 msgid "Mark unwatched"
 msgstr "Позначити як непереглянутий"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Mark watched"
@@ -36983,6 +36997,7 @@ msgstr "Не записано: {error}"
 msgid "Not yet earned"
 msgstr "Ще не отримано"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/downloads/pages/components/EngineUpload.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #, fuzzy
@@ -43131,6 +43146,8 @@ msgstr "Прибрати {w}"
 msgid "Remove friend"
 msgstr "Прибрати з друзів"
 
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/TileGrid.tsx
 #, fuzzy
 msgid "Remove from favourites"
@@ -43184,7 +43201,7 @@ msgstr ""
 msgid "Remove spawn"
 msgstr "Прибрати точку появи"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Remove tag {tag}"
 msgstr "Прибрати тег {tag}"
@@ -46771,9 +46788,9 @@ msgstr "Набір: {activeSetName} (немає в бібліотеці: {missin
 msgid "Set: {setName}"
 msgstr "Набір: {setName}"
 
-#: src/content/pages/components/ReplayNotes.tsx
 #: src/content/pages/components/ReplaySetPicker.tsx
 #: src/content/pages/components/ReplaySetsManager.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Sets"
 msgstr "Набори"
@@ -59355,7 +59372,7 @@ msgstr "Дивитися найкращий повтор для {presetName}"
 msgid "Watch with rewind"
 msgstr "Дивитися з перемотуванням назад"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Watched"
@@ -61606,7 +61623,7 @@ msgstr "Ваше ім’я"
 msgid "Your network gave no answer over the relay's usual route, so coilbox reaches the relay over TLS instead. This can add delay to the game."
 msgstr "Ваша мережа не відповіла звичайним маршрутом ретранслятора, тож coilbox підключається до ретранслятора через TLS. Це може додати затримку в грі."
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Your notes"
 msgstr "Ваші примітки"

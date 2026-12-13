@@ -11,6 +11,8 @@ import {
   Orbit,
   Repeat,
   Rocket,
+  Star,
+  StickyNote,
   Swords,
   Tag,
   User,
@@ -19,6 +21,7 @@ import {
 import { useCallback, useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ContinueBadge } from "@/components/ContinueBadge";
+import { FavStar } from "@/components/FavStar";
 import { MeasuredRowList } from "@/components/MeasuredRowList";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Badge } from "@/components/ui/badge";
@@ -220,6 +223,10 @@ export default function ReplaysPage() {
     "content.replayFilters.watchedOnly",
     false,
   );
+  const [favouritesOnly, setFavouritesOnly] = useSetting(
+    "content.replayFilters.favouritesOnly",
+    false,
+  );
   const [remixedOnly, setRemixedOnly] = useSetting(
     "content.replayFilters.remixedOnly",
     false,
@@ -384,6 +391,7 @@ export default function ReplaysPage() {
       if (mapFilter && r.mapName !== mapFilter) return false;
       const us = userState.get(r.filename);
       if (watchedOnly && !us.watched) return false;
+      if (favouritesOnly && !us.favourite) return false;
       if (remixedOnly && !r.remixed) return false;
       if (!showShort && isShortReplay(r.durationSec)) return false;
       if (!isOverMinimum(r.durationSec, Number(minLength))) return false;
@@ -398,6 +406,7 @@ export default function ReplaysPage() {
     filter,
     mapFilter,
     watchedOnly,
+    favouritesOnly,
     remixedOnly,
     showShort,
     minLength,
@@ -546,6 +555,19 @@ export default function ReplaysPage() {
                     <Eye className="size-4" /> {t`Watched`}
                   </Button>
                 )}
+                {/* Shown while on even with nothing starred, or removing the
+                  last star would leave an empty list and no way back. */}
+                {(filterVisibility.favourite || favouritesOnly) && (
+                  <Button
+                    variant={favouritesOnly ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setFavouritesOnly(!favouritesOnly)}
+                    aria-pressed={favouritesOnly}
+                    className="gap-1.5"
+                  >
+                    <Star className="size-4" /> {t`Favourites`}
+                  </Button>
+                )}
                 {filterVisibility.remixed && (
                   <Button
                     variant={remixedOnly ? "default" : "outline"}
@@ -639,7 +661,7 @@ export default function ReplaysPage() {
             estimatedRowHeight={ROW_HEIGHT_ESTIMATE}
             gap={ROW_GAP}
             className="flex flex-col gap-2"
-            rowClassName="flex items-stretch overflow-hidden rounded-lg border border-border/50 bg-card transition-colors hover:border-border hover:bg-accent/40"
+            rowClassName="group flex items-stretch overflow-hidden rounded-lg border border-border/50 bg-card transition-colors hover:border-border hover:bg-accent/40"
             renderRow={(r) => {
               const thumb = r.mapName ? thumbs.get(r.mapName) : undefined;
               const meta = [
@@ -702,6 +724,15 @@ export default function ReplaysPage() {
                         >
                           {r.mapName ?? r.filename}
                         </span>
+                        {us.note && (
+                          <span
+                            className="shrink-0 text-muted-foreground"
+                            title={t`Has a note`}
+                          >
+                            <StickyNote className="size-3.5" aria-hidden />
+                            <span className="sr-only">{t`Has a note`}</span>
+                          </span>
+                        )}
                         {r.remixed && (
                           <Badge
                             variant="ghost"
@@ -820,6 +851,18 @@ export default function ReplaysPage() {
                         </TooltipContent>
                       </Tooltip>
                     )}
+                    <FavStar
+                      label={
+                        us.favourite
+                          ? t`Remove from favourites`
+                          : t`Add to favourites`
+                      }
+                      active={!!us.favourite}
+                      onToggle={() =>
+                        userState.setFavourite(r.filename, !us.favourite)
+                      }
+                      revealOnHover
+                    />
                     <ReplaySetPicker
                       api={replaySets}
                       label=""
