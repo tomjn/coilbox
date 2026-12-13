@@ -53,7 +53,7 @@ export default function FoldersSection() {
   } | null>(null);
   // Store the next added folder as a path relative to the app dir (portable).
   const [addPortable, setAddPortable] = useState(false);
-  const { standardPath } = useSetupStatus();
+  const { needsFolder, standardPath } = useSetupStatus();
   const ensureWriteRoot = useDefaultWriteRoot();
   const [downloads, setDownloads] = useDownloadsConfig();
 
@@ -205,6 +205,13 @@ export default function FoldersSection() {
     ...(path === mapsPath && path !== defaultPath ? [t`new maps go here`] : []),
   ];
 
+  const createStandardButton = standardPath && (
+    <Button type="button" size="sm" onClick={createStandard}>
+      <FolderPlus className="size-4" />
+      <Trans>Create folder at {standardPath}</Trans>
+    </Button>
+  );
+
   return (
     <div className="flex flex-col gap-10">
       <DownloadFolders roots={roots} />
@@ -312,12 +319,7 @@ export default function FoldersSection() {
               </Trans>
             </p>
             <div className="flex items-center gap-2">
-              {standardPath && (
-                <Button type="button" size="sm" onClick={createStandard}>
-                  <FolderPlus className="size-4" />
-                  <Trans>Create folder at {standardPath}</Trans>
-                </Button>
-              )}
+              {createStandardButton}
               <Button
                 type="button"
                 variant="outline"
@@ -330,20 +332,23 @@ export default function FoldersSection() {
             </div>
           </div>
         ) : (
-          <ul className="divide-y divide-border rounded-md border border-border">
-            {roots.map((root) => (
-              <FolderRow
-                key={root.id}
-                root={root}
-                receives={receives(root.path)}
-                busy={busyRoot === root.path}
-                onRescan={rescanRoot}
-                onRemove={removeRoot}
-                onSetReadOnly={setReadOnly}
-                onOpen={openRoot}
-              />
-            ))}
-          </ul>
+          <>
+            <ul className="divide-y divide-border rounded-md border border-border">
+              {roots.map((root) => (
+                <FolderRow
+                  key={root.id}
+                  root={root}
+                  receives={receives(root.path)}
+                  busy={busyRoot === root.path}
+                  onRescan={rescanRoot}
+                  onRemove={removeRoot}
+                  onSetReadOnly={setReadOnly}
+                  onOpen={openRoot}
+                />
+              ))}
+            </ul>
+            {needsFolder && <div>{createStandardButton}</div>}
+          </>
         )}
       </section>
 
