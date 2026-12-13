@@ -14,7 +14,11 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { dlRecoilEngines } from "../downloads/bindings";
+import {
+  dlDownloadEngineHub,
+  dlDownloadEngineRecoil,
+  dlRecoilEngines,
+} from "../downloads/bindings";
 import {
   DownloadQueueProvider,
   useDownloadQueue,
@@ -24,6 +28,7 @@ import {
   loadRecoilEngines,
   loadSpringfilesEngines,
 } from "../downloads/engineLists";
+import { fetchHubEngines } from "../downloads/hubEngines";
 import {
   engineVersionRequirement,
   exactGameRequirement,
@@ -43,12 +48,23 @@ const { installEngine } = vi.hoisted(() => ({
 vi.mock("../downloads/bindings", () => ({
   dlCancel: vi.fn(async () => ({})),
   dlDownload: vi.fn(),
+  dlDownloadEngineHub: vi.fn(),
   dlDownloadEngineRecoil: vi.fn(),
   dlDownloadEngineSpring: vi.fn(),
+  dlHubEnginePlatform: vi.fn(async () => ({ platform: "arm64-macos" })),
   dlDownloadFile: vi.fn(),
   dlDownloadMap: vi.fn(),
   dlRecoilEngines: vi.fn(async () => ({ releases: [] })),
   dlSpringfilesEngines: vi.fn(async () => ({ engines: [] })),
+}));
+vi.mock("../downloads/hubEngines", async (original) => ({
+  ...(await original<typeof import("../downloads/hubEngines")>()),
+  fetchHubEngines: vi.fn(async () => []),
+}));
+const hub = vi.hoisted(() => ({ on: true }));
+vi.mock("../hub/config", () => ({
+  useHubUrl: () => "https://hub.example",
+  useTrustedHubUrl: () => (hub.on ? "https://hub.example" : null),
 }));
 vi.mock("../downloads/downloadGame", () => ({ downloadGameAnySource }));
 vi.mock("../downloads/downloadMap", () => ({ downloadMapAnySource }));
@@ -228,5 +244,101 @@ describe("useResolveContent's engine lookup", () => {
     rerender();
     await act(async () => {});
     expect(dlRecoilEngines).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useResolveContent's hub engine fallback", () => {
+  const engine = engineVersionRequirement("2026.07.04");
+  const hubBuild = {
+    version: "2026.07.04",
+    platform: "arm64-macos",
+    filename: "recoil_2026.07.04_arm64-macos.7z",
+    size: 1234,
+    sha256: "a".repeat(64),
+    note: "",
+    listedAt: "2026-12-01T10:00:00Z",
+    pageUrl: "",
+    sources: ["https://m1.example/engines/recoil_2026.07.04_arm64-macos.7z"],
+  };
+
+  beforeEach(() => {
+    invalidateEngineLists();
+    hub.on = true;
+    vi.mocked(dlRecoilEngines).mockResolvedValue({
+      releases: [],
+      platform: "arm64-macos",
+    } as never);
+    vi.mocked(fetchHubEngines).mockResolvedValue([
+      hubBuild,
+      { ...hubBuild, version: "2026.07.05", sources: [] },
+    ]);
+  });
+
+  it("installs the hub's build when neither list has the version", async () => {
+    const { result } = renderHook(
+      () => useResolveContent([engine], undefined, false),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.canDownload(engine)).toBe(true));
+
+    act(() => {
+      result.current.download(engine);
+    });
+
+    await waitFor(() =>
+      expect(dlDownloadEngineHub).toHaveBeenCalledWith(
+        expect.objectContaining({
+          version: "2026.07.04",
+          sources: hubBuild.sources,
+          sha256: hubBuild.sha256,
+          listedAt: hubBuild.listedAt,
+          writePath: "/content",
+        }),
+      ),
+    );
+  });
+
+  it("prefers an official release and does not ask the hub", async () => {
+    vi.mocked(dlRecoilEngines).mockResolvedValue({
+      releases: [
+        { version: "2026.07.04", assetUrl: "https://gh.example/e.7z" },
+      ],
+      platform: "arm64-macos",
+    } as never);
+    const { result } = renderHook(
+      () => useResolveContent([engine], undefined, false),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.canDownload(engine)).toBe(true));
+
+    act(() => {
+      result.current.download(engine);
+    });
+
+    await waitFor(() => expect(dlDownloadEngineRecoil).toHaveBeenCalled());
+    expect(dlDownloadEngineHub).not.toHaveBeenCalled();
+    expect(fetchHubEngines).not.toHaveBeenCalled();
+  });
+
+  it("offers nothing for a build no mirror holds", async () => {
+    const other = engineVersionRequirement("2026.07.05");
+    const { result } = renderHook(
+      () => useResolveContent([other], undefined, false),
+      { wrapper },
+    );
+    await waitFor(() => expect(fetchHubEngines).toHaveBeenCalled());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.canDownload(other)).toBe(false);
+  });
+
+  it("does not ask the hub when the distribution turned it off", async () => {
+    hub.on = false;
+    const { result } = renderHook(
+      () => useResolveContent([engine], undefined, false),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.canDownload(engine)).toBe(false);
+    expect(fetchHubEngines).not.toHaveBeenCalled();
   });
 });

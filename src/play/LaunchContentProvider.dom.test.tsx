@@ -97,6 +97,9 @@ function folderOnly(folder: string): PlayTarget {
   };
 }
 
+vi.mock("@/hub/config", () => ({
+  useTrustedHubUrl: () => "https://hub.test",
+}));
 vi.mock("@/downloads/bindings", () => ({
   dlCancel: vi.fn(async () => ({})),
   dlDownload: vi.fn(),

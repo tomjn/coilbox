@@ -14,7 +14,10 @@ import {
   heldRecoilEngines,
   heldSpringfilesEngines,
   loadEngineCatalog,
+  loadHubEngines,
 } from "../downloads/engineLists";
+import type { HubEngine } from "../downloads/hubEngines";
+import { useTrustedHubUrl } from "../hub/config";
 import { rescanMounted, useContentTargets, useUnitsyncScan } from "./config";
 import {
   type ContentRequirement,
@@ -139,6 +142,44 @@ export function useResolveContent(
     };
   }, [hasEngineReq, engineKeys]);
 
+  // The hub is the last place an engine is looked for, so it is only asked
+  // once both lists are in and one of the versions is in neither.
+  const hubUrl = useTrustedHubUrl();
+  const hubNeeded =
+    hasEngineReq &&
+    hubUrl !== null &&
+    engineCatalog !== null &&
+    engineKeys
+      .split("\n")
+      .some(
+        (v) =>
+          !engineCatalog.recoil.some((r) => r.version === v) &&
+          !engineCatalog.springfiles.some((e) => e.version === v),
+      );
+  const [hubEngines, setHubEngines] = useState<{
+    url: string;
+    engines: HubEngine[];
+  } | null>(null);
+  useEffect(() => {
+    if (!hubNeeded || hubUrl === null) return;
+    let cancelled = false;
+    // A hub that cannot be reached offers nothing, the same as one that has
+    // no build of the version.
+    loadHubEngines(hubUrl)
+      .then(
+        (r) => r.engines,
+        () => [],
+      )
+      .then((engines) => {
+        if (!cancelled) setHubEngines({ url: hubUrl, engines });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hubNeeded, hubUrl]);
+  const hubList = hubEngines?.url === hubUrl ? hubEngines.engines : null;
+  const hubPending = hubNeeded && hubList === null;
+
   // The queue forgot the scans when the download finished. Every mounted
   // consumer asks here, and they share the one rescan a target gets. The scan
   // hook takes its answer without being asked to run.
@@ -171,7 +212,7 @@ export function useResolveContent(
       hasTarget: !!target?.enginePath && !!target?.dataDir,
       scan,
       enginesLoading: contentTargets.loading,
-      engineCatalogPending: hasEngineReq && !engineCatalog,
+      engineCatalogPending: hasEngineReq && (!engineCatalog || hubPending),
       engineUnconfirmed: engineReading?.unconfirmed,
     });
 
@@ -221,9 +262,24 @@ export function useResolveContent(
           args: { version: spring.version, writePath },
         };
       }
+      const hubBuild = hubList?.find((e) => e.version === key);
+      if (hubBuild) {
+        return {
+          kind: "engineHub" as const,
+          label: t`Engine ${reqLabel} (hub test build)`,
+          sizeBytes: hubBuild.size,
+          args: {
+            version: hubBuild.version,
+            sources: hubBuild.sources,
+            sha256: hubBuild.sha256,
+            listedAt: hubBuild.listedAt,
+            writePath,
+          },
+        };
+      }
       return null;
     },
-    [writePath, gamesPath, mapsPath, engineCatalog],
+    [writePath, gamesPath, mapsPath, engineCatalog, hubList],
   );
 
   const download = useCallback(

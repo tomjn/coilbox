@@ -54,7 +54,11 @@ function MissingEngine({
   // The room holds its own read of the installed engines, so it has to be told
   // to look again before it can resolve the one that just arrived.
   useDownloadComplete((done) => {
-    if (done.kind === "engineRecoil" || done.kind === "engineSpring") {
+    if (
+      done.kind === "engineRecoil" ||
+      done.kind === "engineSpring" ||
+      done.kind === "engineHub"
+    ) {
       onInstalled();
     }
   });

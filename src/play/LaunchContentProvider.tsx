@@ -111,7 +111,11 @@ function LaunchContentGate({
   const staleRef = useRef(false);
 
   useDownloadComplete((done) => {
-    if (done.kind === "engineRecoil" || done.kind === "engineSpring") {
+    if (
+      done.kind === "engineRecoil" ||
+      done.kind === "engineSpring" ||
+      done.kind === "engineHub"
+    ) {
       staleRef.current = true;
       void refresh();
     }

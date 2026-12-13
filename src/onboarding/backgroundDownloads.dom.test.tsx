@@ -58,6 +58,9 @@ vi.mock("@/content/BundledEngineSetup", () => ({
 
 let writePath: string | undefined = "/data";
 const ensureWriteRoot = vi.fn();
+vi.mock("@/hub/config", () => ({
+  useTrustedHubUrl: () => "https://hub.test",
+}));
 vi.mock("@/downloads/config", () => ({
   useWriteRootPath: () => writePath,
   useDefaultWriteRoot: () => ensureWriteRoot,
@@ -160,6 +163,16 @@ it("queues the engine once when it is missing, even under StrictMode", async () 
   rerender({ settled: ["game"], games: NONE });
   await flush();
   expect(enqueue).toHaveBeenCalledTimes(1);
+});
+
+it("lets the engine request fall back to the hub", async () => {
+  mount({ settled: ["game"], games: NONE });
+  await flush();
+  expect(engineDownloadRequest).toHaveBeenCalledWith(
+    expect.any(String),
+    expect.any(Function),
+    "https://hub.test",
+  );
 });
 
 it("does not queue the engine while the bundled engine is copying", async () => {

@@ -4,6 +4,7 @@ import { Download, FolderPlus, Loader2, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Card } from "@/components/ui/card";
+import { useTrustedHubUrl } from "@/hub/config";
 import { errorText } from "@/lib/helpers";
 import {
   useDefaultWriteRoot,
@@ -11,6 +12,7 @@ import {
 } from "../../../downloads/config";
 import { useDownloadQueue } from "../../../downloads/DownloadQueueProvider";
 import { fetchNewestRecoil } from "../../../downloads/engineInstall";
+import { loadHubEngines } from "../../../downloads/engineLists";
 import { QueueProgress } from "../../../downloads/pages/components/ProgressBar";
 import { useQueuedDownload } from "../../../downloads/useQueuedDownload";
 import { useBundledEngine } from "../../BundledEngineSetup";
@@ -34,6 +36,7 @@ export function SetupCard({ dismissible = false }: { dismissible?: boolean }) {
     refresh,
   } = useSetupStatus();
   const writePath = useWriteRootPath();
+  const hubUrl = useTrustedHubUrl();
   const ensureWriteRoot = useDefaultWriteRoot();
   const [dismissed, setDismissed] = useSetting<boolean>(
     "setup.dismissed",
@@ -61,15 +64,25 @@ export function SetupCard({ dismissible = false }: { dismissible?: boolean }) {
   useEffect(() => {
     if (!needsEngine || bundleCovers) return;
     fetchNewestRecoil()
-      .then(({ release, platform }) =>
-        setNewest({
-          version: release?.version ?? "",
-          available: !!release,
+      .then(async ({ release, platform }) => {
+        if (release) {
+          return { version: release.version, available: true, platform };
+        }
+        // No official release, as on macOS, so the hub's newest build for this
+        // computer is offered instead, the same one the download picks.
+        const hubBuild = hubUrl
+          ? (await loadHubEngines(hubUrl).catch(() => ({ engines: [] })))
+              .engines[0]
+          : undefined;
+        return {
+          version: hubBuild?.version ?? "",
+          available: !!hubBuild,
           platform,
-        }),
-      )
+        };
+      })
+      .then(setNewest)
       .catch(() => setNewest({ version: "", available: false, platform: "" }));
-  }, [needsEngine, bundleCovers]);
+  }, [needsEngine, bundleCovers, hubUrl]);
 
   if (complete) return null;
   if (dismissible && dismissed) return null;
@@ -119,6 +132,7 @@ export function SetupCard({ dismissible = false }: { dismissible?: boolean }) {
       const request = await engineDownloadRequest(
         writePath,
         (version) => t`Engine ${version}`,
+        hubUrl,
       );
       if (!request) {
         setError(t`No engine is available to download for this platform.`);

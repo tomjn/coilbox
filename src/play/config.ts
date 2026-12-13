@@ -222,7 +222,11 @@ export function useReplayTarget(demoVersion: string): {
   // This hook holds its own read of the installed engines, so an engine that
   // finishes downloading is invisible to it until it looks again (issue #3370).
   useDownloadComplete((done) => {
-    if (done.kind === "engineRecoil" || done.kind === "engineSpring") {
+    if (
+      done.kind === "engineRecoil" ||
+      done.kind === "engineSpring" ||
+      done.kind === "engineHub"
+    ) {
       void refresh();
     }
   });

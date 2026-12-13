@@ -4263,6 +4263,10 @@ msgstr ""
 msgid "{name} (from {fromName}) (locked)"
 msgstr ""
 
+#: src/content/engineDownloadRequest.ts
+msgid "{name} (hub test build)"
+msgstr ""
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 msgid "{name} (locked)"
 msgstr ""
@@ -18898,6 +18902,10 @@ msgstr ""
 
 #: src/content/useResolveContent.ts
 msgid "Engine {reqLabel}"
+msgstr ""
+
+#: src/content/useResolveContent.ts
+msgid "Engine {reqLabel} (hub test build)"
 msgstr ""
 
 #: src/content/pages/components/SetupCard.tsx
