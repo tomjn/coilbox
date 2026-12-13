@@ -318,6 +318,18 @@ fn launch_blocking_with(
     // Every content folder, so the engine finds a game the scan found in a
     // folder other than its own.
     let mut datadir = coilbox_proc::spring_datadir(&data_dir);
+    // A read only folder is left as it is. A test launch names its own file.
+    let mut args = args;
+    if let Some(save_dir) = coilbox_proc::save_dir(Path::new(&data_dir)) {
+        if !args.iter().any(|a| a == "--config") {
+            let config = launch_settings::write_redirected_config(
+                &save_dir,
+                Path::new(&data_dir),
+                extra_datadir.as_deref(),
+            )?;
+            args.splice(0..0, ["--config".into(), config.display().to_string()]);
+        }
+    }
     if let Some(extra) = &extra_datadir {
         datadir = launch_settings::with_extra_datadir(&datadir, extra)?;
     }
@@ -777,6 +789,8 @@ async fn play_infolog<R: Runtime>(
     let documents = app.path().document_dir().ok();
     let base = infolog::LogBaseDirs::from_env(documents);
     let mut dirs = infolog::candidate_dirs(infolog::current_os(), &base, &data_dir);
+    // Where the engine was told to write when `data_dir` is read only.
+    dirs.extend(coilbox_proc::save_dir(Path::new(&data_dir)));
     // The other content folders the engine was launched with. It writes to the
     // first folder it can, which is one of these when `data_dir` is read-only.
     let mut roots = vec![std::path::PathBuf::from(&data_dir)];
