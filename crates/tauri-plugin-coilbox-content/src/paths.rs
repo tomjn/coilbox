@@ -44,6 +44,8 @@ pub struct BaseDirs {
     pub config: Option<PathBuf>,
     /// `%ProgramData%` (windows "All Users").
     pub program_data: Option<PathBuf>,
+    /// `%ProgramFiles%` (windows, for an "all users" BAR install).
+    pub program_files: Option<PathBuf>,
     /// `%ProgramFiles(x86)%` (windows, for Steam/Zero-K).
     pub program_files_x86: Option<PathBuf>,
     /// `$SPRING_WRITEDIR` if set.
@@ -60,6 +62,9 @@ pub struct BaseDirs {
     pub xdg_state_home: Option<PathBuf>,
     /// `$XDG_DATA_HOME` if set. Read it through [`BaseDirs::data_home`].
     pub xdg_data_home: Option<PathBuf>,
+    /// Folders BAR's Windows installer recorded, filled by the command layer
+    /// (see [`crate::bar_install`]).
+    pub bar_install_dirs: Vec<PathBuf>,
 }
 
 impl BaseDirs {
@@ -162,13 +167,23 @@ pub fn candidate_roots(os: Os, b: &BaseDirs) -> Vec<Candidate> {
 
     // Beyond All Reason installer locations.
     match os {
-        Os::Windows => push(
-            &mut out,
-            b.local_data
+        Os::Windows => {
+            push(
+                &mut out,
+                b.local_data
+                    .as_ref()
+                    .map(|l| l.join("Programs").join("Beyond-All-Reason").join("data")),
+                "bar",
+            );
+            // Installed for all users, or into a folder the player chose.
+            let all_users = b
+                .program_files
                 .as_ref()
-                .map(|l| l.join("Programs").join("Beyond-All-Reason").join("data")),
-            "bar",
-        ),
+                .map(|p| p.join("Beyond-All-Reason"));
+            for dir in all_users.iter().chain(&b.bar_install_dirs) {
+                push(&mut out, Some(dir.join("data")), "bar");
+            }
+        }
         Os::Linux => {
             // The launcher keeps using this folder if an older install made it.
             push(
@@ -265,6 +280,7 @@ mod tests {
             local_data: Some(PathBuf::from("C:\\Users\\u\\AppData\\Local")),
             config: Some(PathBuf::from("/home/u/.config")),
             program_data: Some(PathBuf::from("C:\\ProgramData")),
+            program_files: Some(PathBuf::from("C:\\Program Files")),
             program_files_x86: Some(PathBuf::from("C:\\Program Files (x86)")),
             spring_writedir: None,
             spring_datadir: vec![],
@@ -272,6 +288,7 @@ mod tests {
             steam_libraries: vec![],
             xdg_state_home: None,
             xdg_data_home: None,
+            bar_install_dirs: vec![],
         }
     }
 
@@ -352,6 +369,30 @@ mod tests {
             .join("Beyond-All-Reason")
             .join("data");
         assert!(cands.iter().any(|c| c.path == bar));
+    }
+
+    fn bar_paths(os: Os, b: &BaseDirs) -> Vec<PathBuf> {
+        candidate_roots(os, b)
+            .into_iter()
+            .filter(|c| c.origin == "bar")
+            .map(|c| c.path)
+            .collect()
+    }
+
+    #[test]
+    fn windows_probes_an_all_users_bar_install() {
+        let all_users = PathBuf::from("C:\\Program Files")
+            .join("Beyond-All-Reason")
+            .join("data");
+        assert!(bar_paths(Os::Windows, &base()).contains(&all_users));
+    }
+
+    #[test]
+    fn a_recorded_bar_install_location_is_probed() {
+        let mut b = base();
+        b.bar_install_dirs = vec![PathBuf::from("D:\\Games\\BAR")];
+        let data = PathBuf::from("D:\\Games\\BAR").join("data");
+        assert!(bar_paths(Os::Windows, &b).contains(&data));
     }
 
     #[test]
