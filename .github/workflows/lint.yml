@@ -300,10 +300,6 @@ jobs:
         run: cargo clippy -p coilbox-webview2 --all-targets -- -D warnings
       - name: Test
         run: cargo test -p coilbox-webview2
-      # Temporary, for issue #5902. Removed before merge.
-      - name: Temporary registry read check
-        continue-on-error: true
-        run: cargo test -p tauri-plugin-coilbox-content --lib registry_value -- --nocapture
 
   # Multiplayer on a compat mutator rests on every player writing the same
   # files (issue #4563). This builds the checked-in fixture game into a mutator
