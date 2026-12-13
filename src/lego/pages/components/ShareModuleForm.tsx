@@ -101,7 +101,7 @@ export function ShareModuleForm({ module }: { module: LegoProject }) {
     return (
       <p className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        <Trans>Reading the module's meshes.</Trans>
+        <Trans>Reading the compound part's meshes.</Trans>
       </p>
     );
   }
@@ -119,14 +119,14 @@ export function ShareModuleForm({ module }: { module: LegoProject }) {
         <p className="px-4 pt-4 text-sm text-muted-foreground">
           <Trans>
             These textures are too large for a code or are not in coilbox's
-            texture store, so the module arrives without them: {leftOut}
+            texture store, so the compound part arrives without them: {leftOut}
           </Trans>
         </p>
       ) : null}
       <ChallengeCodeView
         code={made.code}
         title={module.name}
-        helpText={t`Anyone who opens this gets the module in their unit builder.`}
+        helpText={t`Anyone who opens this gets the compound part in their unit builder.`}
       />
     </>
   );

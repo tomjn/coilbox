@@ -1029,7 +1029,7 @@ function Builder({ id }: { id: string | undefined }) {
     // a ghost to draw, like any module.
     if (holdsMeshes(module)) {
       setPlacingPart(null);
-      void takeInLifted(module, t`Add module`).then((placed) => {
+      void takeInLifted(module, t`Add compound part`).then((placed) => {
         if (placed) beginPlacingModule(placed, now);
       });
       return;
@@ -1232,7 +1232,7 @@ function Builder({ id }: { id: string | undefined }) {
         setPlacingPart(session.subject);
       } else if (holdsMeshes(item.module)) {
         setPlacingPart(null);
-        session.lifting = takeInLifted(item.module, t`Add module`).then(
+        session.lifting = takeInLifted(item.module, t`Add compound part`).then(
           (placed) => {
             if (placed && !session.over) {
               session.subject = { module: placed, cycle: 0, twist: 0 };
@@ -1506,7 +1506,7 @@ function Builder({ id }: { id: string | undefined }) {
         await saveModuleMeshes(unitId, module);
       } catch (error) {
         void notify({
-          title: t`Save as module`,
+          title: t`Save as compound part`,
           body: describeError(error),
           level: "error",
         });
@@ -1524,7 +1524,10 @@ function Builder({ id }: { id: string | undefined }) {
    * Whether a module holding pieces lifted from a game has to stay out of this
    * unit, saying why when it does. See `liftedModuleRefusal`.
    */
-  function refuseLifted(module: LegoProject, title = t`Add module`): boolean {
+  function refuseLifted(
+    module: LegoProject,
+    title = t`Add compound part`,
+  ): boolean {
     const refused = draft ? liftedModuleRefusal(draft, module) : null;
     if (refused) void notify({ title, body: refused, level: "warning" });
     return refused !== null;
@@ -1826,7 +1829,7 @@ function Builder({ id }: { id: string | undefined }) {
   function changeModule(
     pieceId: string,
     module: LegoProject,
-    title = t`Swap module`,
+    title = t`Swap compound part`,
   ) {
     setSwappingModule(false);
     if (!draft || !pack || refuseLifted(module, title)) return;
@@ -1898,7 +1901,8 @@ function Builder({ id }: { id: string | undefined }) {
   /** Update one out of date instance to the module as it is now. */
   function updateInstance(update: ModuleUpdate | UntrackedModule) {
     const module = compounds.find((c) => c.id === update.moduleId);
-    if (module) changeModule(update.rootPieceId, module, t`Update module`);
+    if (module)
+      changeModule(update.rootPieceId, module, t`Update compound part`);
   }
 
   /** Record the module's stamp on an untracked instance. One edit, one undo. */
@@ -4206,13 +4210,13 @@ function Builder({ id }: { id: string | undefined }) {
                                   onClick={rerollSelected}
                                   title={
                                     selected.module
-                                      ? t`Put in another module of the same category`
+                                      ? t`Put in another compound part of the same category`
                                       : t`Put in another part of the same shape, colour and size`
                                   }
                                 >
                                   <Dices size={14} />
                                   {selected.module ? (
-                                    <Trans>Reroll module</Trans>
+                                    <Trans>Reroll compound part</Trans>
                                   ) : (
                                     <Trans>Reroll part</Trans>
                                   )}
@@ -4244,7 +4248,7 @@ function Builder({ id }: { id: string | undefined }) {
                               <div className="mt-2">
                                 {missingModuleIds.has(selected.module.id) ? (
                                   <p className="mb-1 text-xs text-muted-foreground">
-                                    <Trans>Module missing</Trans>
+                                    <Trans>Compound part missing</Trans>
                                   </p>
                                 ) : null}
                                 <Button
@@ -4253,7 +4257,7 @@ function Builder({ id }: { id: string | undefined }) {
                                   className="w-full"
                                   onClick={() => setSwappingModule(true)}
                                 >
-                                  <Trans>Swap module</Trans>
+                                  <Trans>Swap compound part</Trans>
                                 </Button>
                               </div>
                             ) : null}

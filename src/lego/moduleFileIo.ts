@@ -20,7 +20,9 @@ import {
 } from "./moduleFile";
 import { saveCompound } from "./projects";
 
-const filters = () => [{ name: t`Coilbox module`, extensions: ["json"] }];
+const filters = () => [
+  { name: t`Coilbox compound part`, extensions: ["json"] },
+];
 
 function message(error: unknown): string {
   return describeError(error);
@@ -31,7 +33,7 @@ export async function saveModuleToFile(
   module: LegoProject,
 ): Promise<NotifyInput | null> {
   const target = await save({
-    title: t`Save the module`,
+    title: t`Save the compound part`,
     defaultPath: `${module.name}.coilbox-module.json`,
     filters: filters(),
   });
@@ -43,7 +45,7 @@ export async function saveModuleToFile(
     });
   } catch (error) {
     return {
-      title: t`Could not save the module`,
+      title: t`Could not save the compound part`,
       body: message(error),
       level: "error",
     };
@@ -61,7 +63,7 @@ export async function loadModuleFromFile(
   knownPartIds: ReadonlySet<string>,
 ): Promise<NotifyInput | null> {
   const picked = await open({
-    title: t`Load a module`,
+    title: t`Load a compound part`,
     multiple: false,
     directory: false,
     filters: filters(),
@@ -69,7 +71,7 @@ export async function loadModuleFromFile(
   if (typeof picked !== "string") return null;
 
   const failed = (body: string): NotifyInput => ({
-    title: t`Could not load the module`,
+    title: t`Could not load the compound part`,
     body,
     level: "error",
   });
@@ -87,9 +89,9 @@ export async function loadModuleFromFile(
   const installedName = project.name;
   const replace = needsChoice(project, existing)
     ? await ask(
-        t`A module with this id is already installed: ${installedName}.`,
+        t`A compound part with this id is already installed: ${installedName}.`,
         {
-          title: t`Load a module`,
+          title: t`Load a compound part`,
           okLabel: t`Replace`,
           cancelLabel: t`Keep both`,
         },

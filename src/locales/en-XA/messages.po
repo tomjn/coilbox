@@ -1958,7 +1958,7 @@ msgid "{count, plural, one {# other error in the log is not about this unit.} ot
 msgstr ""
 
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
-msgid "{count, plural, one {# part of this unit uses an older module.} other {# parts of this unit use an older module.}}"
+msgid "{count, plural, one {# part of this unit uses an older compound part.} other {# parts of this unit use an older compound part.}}"
 msgstr ""
 
 #: src/lego/model.ts
@@ -3143,11 +3143,11 @@ msgid "{killCount}, {killedMetal} metal destroyed"
 msgstr ""
 
 #: src/container/names.ts
-msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
+msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder compound part for {game}} other {an import for {game}}}"
 msgstr ""
 
 #: src/container/names.ts
-msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
+msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder compound part} other {an import}}"
 msgstr ""
 
 #: src/hub/publish.ts
@@ -4095,7 +4095,7 @@ msgid "{mountName} takes {accepted} only."
 msgstr ""
 
 #: src/lego/mountPoints.ts
-msgid "{mountName} takes modules only."
+msgid "{mountName} takes compound parts only."
 msgstr ""
 
 #: src/lego/mountPoints.ts
@@ -7392,7 +7392,7 @@ msgid "A build picture was already there that coilbox did not write, and has bee
 msgstr ""
 
 #: src/lego/projects.ts
-msgid "A built in module cannot be deleted."
+msgid "A built in compound part cannot be deleted."
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
@@ -7404,7 +7404,7 @@ msgid "A campaign mission plays this scenario. The mission keeps playing, becaus
 msgstr ""
 
 #: src/container/names.ts
-msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
+msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder compound part"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -7441,6 +7441,10 @@ msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "A collision volume has no rotation"
+msgstr ""
+
+#: src/lego/moduleFileIo.ts
+msgid "A compound part with this id is already installed: {installedName}."
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
@@ -7837,10 +7841,6 @@ msgstr ""
 
 #: src/hub/upload/messages.ts
 msgid "A moderator took this match down from the hub, so it cannot be sent again."
-msgstr ""
-
-#: src/lego/moduleFileIo.ts
-msgid "A module with this id is already installed: {installedName}."
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -9129,6 +9129,10 @@ msgstr ""
 msgid "Add collection"
 msgstr ""
 
+#: src/lego/pages/BuilderPage.tsx
+msgid "Add compound part"
+msgstr ""
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "Add custom server"
 msgstr ""
@@ -9188,10 +9192,6 @@ msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Add mission from scenario"
-msgstr ""
-
-#: src/lego/pages/BuilderPage.tsx
-msgid "Add module"
 msgstr ""
 
 #: src/multiplayer/NoteButton.tsx
@@ -10220,16 +10220,16 @@ msgstr ""
 msgid "Another action is in progress"
 msgstr ""
 
+#: src/lego/compounds.ts
+msgid "Another compound part already has this name"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Another invite is still open. Answer or close it, then open this link again."
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Another link is still open. Answer or close it, then open this link again."
-msgstr ""
-
-#: src/lego/compounds.ts
-msgid "Another module already has this name"
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
@@ -10334,7 +10334,7 @@ msgid "Anyone browsing the hub will be able to find and import this."
 msgstr ""
 
 #: src/lego/pages/components/ShareModuleForm.tsx
-msgid "Anyone who opens this gets the module in their unit builder."
+msgid "Anyone who opens this gets the compound part in their unit builder."
 msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
@@ -12450,7 +12450,7 @@ msgid "Built from the replays in your content folders. Fully offline — no serv
 msgstr ""
 
 #: src/lego/pages/components/Inventory.tsx
-msgid "Built in modules"
+msgid "Built in compound parts"
 msgstr ""
 
 #: src/workshop/pages/UnitPage.tsx
@@ -13871,11 +13871,11 @@ msgid "Clears out inconsistent server state left over from a crash or a bug. Ann
 msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
-msgid "Click a face to place the module, which has no mount so joins by its first piece. {faceKey} next face, {twistKey} twist, Escape to stop"
+msgid "Click a face to place the compound part, which has no mount so joins by its first piece. {faceKey} next face, {twistKey} twist, Escape to stop"
 msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
-msgid "Click a face to place the module. {faceKey} next face, {twistKey} twist, Escape to stop"
+msgid "Click a face to place the compound part. {faceKey} next face, {twistKey} twist, Escape to stop"
 msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
@@ -14242,6 +14242,10 @@ msgstr ""
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Coilbox comes with the SpringMapConvNG tools. Compile needs mapcompile and Decompile needs mapdecompile."
+msgstr ""
+
+#: src/lego/moduleFileIo.ts
+msgid "Coilbox compound part"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -14647,10 +14651,6 @@ msgstr ""
 
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 msgid "Coilbox looks for Open Annihilation where its installer puts it. If yours is somewhere else, choose the open-annihilation file."
-msgstr ""
-
-#: src/lego/moduleFileIo.ts
-msgid "Coilbox module"
 msgstr ""
 
 #: src/hub/pages/components/GamePicturesControl.tsx
@@ -15147,6 +15147,38 @@ msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 msgid "Compose this unit's two textures from separate layers, in the channel layout the engine reads rather than the layout an image editor works in. Building replaces the texture below, the same as choosing one by hand."
+msgstr ""
+
+#: src/lego/useLegoDocument.ts
+msgid "Compound part animations"
+msgstr ""
+
+#: src/lego/inventoryCategory.ts
+msgid "Compound part categories"
+msgstr ""
+
+#: src/lego/pages/components/ModuleLabelsFields.tsx
+msgid "Compound part category"
+msgstr ""
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Compound part missing"
+msgstr ""
+
+#: src/lego/pages/components/DetailPanel.tsx
+msgid "Compound part name"
+msgstr ""
+
+#: src/lego/pages/components/ModuleLabelsFields.tsx
+msgid "Compound part tags"
+msgstr ""
+
+#: src/lego/pages/components/Inventory.tsx
+msgid "Compound parts"
+msgstr ""
+
+#: src/lego/pages/components/LoadoutPicker.tsx
+msgid "Compound parts locked until a campaign grants them"
 msgstr ""
 
 #: src/mapconv/pages/SettingsSection.tsx
@@ -15788,7 +15820,7 @@ msgid "Could not add a weapon"
 msgstr ""
 
 #: src/lego/useModuleShare.ts
-msgid "Could not add the module"
+msgid "Could not add the compound part"
 msgstr ""
 
 #: src/multiplayer/battles/WindowsFirewall.tsx
@@ -15894,7 +15926,7 @@ msgid "Could not load {file} from the game"
 msgstr ""
 
 #: src/lego/moduleFileIo.ts
-msgid "Could not load the module"
+msgid "Could not load the compound part"
 msgstr ""
 
 #: src/lego/pages/components/GenerateDrawer.tsx
@@ -16138,16 +16170,16 @@ msgstr ""
 msgid "Could not remove its entries: {line}"
 msgstr ""
 
+#: src/lego/moduleFileIo.ts
+msgid "Could not save the compound part"
+msgstr ""
+
 #: src/lego/pages/components/SaveModelPopover.tsx
 msgid "Could not save the model"
 msgstr ""
 
 #: src/lego/pages/ProjectsPage.tsx
 msgid "Could not save the model: {reason}"
-msgstr ""
-
-#: src/lego/moduleFileIo.ts
-msgid "Could not save the module"
 msgstr ""
 
 #: src/lego/pages/ProjectsPage.tsx
@@ -19788,7 +19820,7 @@ msgid "Favourite maps"
 msgstr ""
 
 #: src/lego/pages/components/TileGrid.tsx
-msgid "Favourite the {name} module"
+msgid "Favourite the {name} compound part"
 msgstr ""
 
 #: src/lego/pages/components/TileGrid.tsx
@@ -23781,7 +23813,7 @@ msgid "It is a test route and never a distribution one. For {gameName} to play s
 msgstr ""
 
 #: src/deeplink/actions.ts
-msgid "It is added to your modules, which needs Unit tools turned on in Settings."
+msgid "It is added to your compound parts, which needs Unit tools turned on in Settings."
 msgstr ""
 
 #: src/multiplayer/battles/LeftoverRelayAgent.tsx
@@ -25209,7 +25241,7 @@ msgid "Load .bos…"
 msgstr ""
 
 #: src/lego/moduleFileIo.ts
-msgid "Load a module"
+msgid "Load a compound part"
 msgstr ""
 
 #: src/downloads/pages/components/RapidBrowser.tsx
@@ -25461,7 +25493,7 @@ msgid "Lock {pieceName}"
 msgstr ""
 
 #: src/lego/pages/components/LoadoutPicker.tsx
-msgid "Lock module {name}"
+msgid "Lock compound part {name}"
 msgstr ""
 
 #: src/multiplayer/battle/hostSuggestion.ts
@@ -26987,38 +27019,6 @@ msgstr ""
 msgid "Mods"
 msgstr ""
 
-#: src/lego/useLegoDocument.ts
-msgid "Module animations"
-msgstr ""
-
-#: src/lego/inventoryCategory.ts
-msgid "Module categories"
-msgstr ""
-
-#: src/lego/pages/components/ModuleLabelsFields.tsx
-msgid "Module category"
-msgstr ""
-
-#: src/lego/pages/BuilderPage.tsx
-msgid "Module missing"
-msgstr ""
-
-#: src/lego/pages/components/DetailPanel.tsx
-msgid "Module name"
-msgstr ""
-
-#: src/lego/pages/components/ModuleLabelsFields.tsx
-msgid "Module tags"
-msgstr ""
-
-#: src/lego/pages/components/Inventory.tsx
-msgid "Modules"
-msgstr ""
-
-#: src/lego/pages/components/LoadoutPicker.tsx
-msgid "Modules locked until a campaign grants them"
-msgstr ""
-
 #: src/conquest/planets.ts
 msgid "Moon"
 msgstr ""
@@ -28301,6 +28301,14 @@ msgstr ""
 msgid "no command id"
 msgstr ""
 
+#: src/lego/pages/components/SwapModuleDrawer.tsx
+msgid "No compound part matches"
+msgstr ""
+
+#: src/lego/pages/components/ModuleFilters.tsx
+msgid "No compound part matches. Clear the search or pick another category."
+msgstr ""
+
 #: src/content/pages/KeybindsSection.tsx
 msgid "No config file yet"
 msgstr ""
@@ -28951,14 +28959,6 @@ msgstr ""
 msgid "No models yet"
 msgstr ""
 
-#: src/lego/pages/components/SwapModuleDrawer.tsx
-msgid "No module matches"
-msgstr ""
-
-#: src/lego/pages/components/ModuleFilters.tsx
-msgid "No module matches. Clear the search or pick another category."
-msgstr ""
-
 #: src/lego/pages/components/SaveCompoundPopover.tsx
 msgid "No mount"
 msgstr ""
@@ -29016,11 +29016,11 @@ msgid "No orders were given."
 msgstr ""
 
 #: src/lego/rerollPart.ts
-msgid "No other module is in the {category} category."
+msgid "No other compound part is in the {category} category."
 msgstr ""
 
 #: src/lego/pages/components/SwapModuleDrawer.tsx
-msgid "No other modules in this category"
+msgid "No other compound parts in this category"
 msgstr ""
 
 #: src/lego/rerollPart.ts
@@ -29390,7 +29390,7 @@ msgid "No scripts here."
 msgstr ""
 
 #: src/lego/rerollPart.ts
-msgid "No seed from {first} to {last} found another module that fits. Try again or change it by hand."
+msgid "No seed from {first} to {last} found another compound part that fits. Try again or change it by hand."
 msgstr ""
 
 #: src/lego/rerollPart.ts
@@ -33470,7 +33470,7 @@ msgid "Presets do not cover this. Take the script over and write {callinNames}."
 msgstr ""
 
 #: src/hub/api.ts
-msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
+msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder compound parts and widgets"
 msgstr ""
 
 #: src/content/pages/components/KeyBindingEditor.tsx
@@ -33807,7 +33807,7 @@ msgid "Put back the game's weapon"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
-msgid "Put in another module of the same category"
+msgid "Put in another compound part of the same category"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -34470,6 +34470,10 @@ msgstr ""
 msgid "Reading the build…"
 msgstr ""
 
+#: src/lego/pages/components/ShareModuleForm.tsx
+msgid "Reading the compound part's meshes."
+msgstr ""
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "Reading the file…"
 msgstr ""
@@ -34509,10 +34513,6 @@ msgstr ""
 
 #: src/lego/pages/components/ImportResult.tsx
 msgid "Reading the model."
-msgstr ""
-
-#: src/lego/pages/components/ShareModuleForm.tsx
-msgid "Reading the module's meshes."
 msgstr ""
 
 #: src/content/pages/components/GameVersionsTab.tsx
@@ -35816,7 +35816,7 @@ msgid "Reroll"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
-msgid "Reroll module"
+msgid "Reroll compound part"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -36685,11 +36685,11 @@ msgid "Save as .sdz…"
 msgstr ""
 
 #: src/lego/pages/components/SaveCompoundPopover.tsx
-msgid "Save as a module"
+msgid "Save as a compound part"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
-msgid "Save as module"
+msgid "Save as compound part"
 msgstr ""
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
@@ -36757,6 +36757,10 @@ msgstr ""
 msgid "Save the .glb"
 msgstr ""
 
+#: src/lego/moduleFileIo.ts
+msgid "Save the compound part"
+msgstr ""
+
 #: src/blueprint/OffGridNote.tsx
 msgid "Save the drawn positions"
 msgstr ""
@@ -36769,16 +36773,12 @@ msgstr ""
 msgid "Save the model file on its own"
 msgstr ""
 
-#: src/lego/moduleFileIo.ts
-msgid "Save the module"
-msgstr ""
-
 #: src/animation/pages/CobPage.tsx
 msgid "Save the rebuilt .bos"
 msgstr ""
 
 #: src/lego/pages/components/SaveCompoundPopover.tsx
-msgid "Save the selection as a module"
+msgid "Save the selection as a compound part"
 msgstr ""
 
 #: src/lego/generatorStyles.ts
@@ -36856,6 +36856,10 @@ msgstr ""
 msgid "Saved as preset"
 msgstr ""
 
+#: src/lego/pages/components/Inventory.tsx
+msgid "Saved compound parts"
+msgstr ""
+
 #: src/content/index.ts
 msgid "Saved configs"
 msgstr ""
@@ -36902,10 +36906,6 @@ msgstr ""
 
 #: src/content/pages/components/KeymapsPanel.tsx
 msgid "Saved keymaps"
-msgstr ""
-
-#: src/lego/pages/components/Inventory.tsx
-msgid "Saved modules"
 msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
@@ -37311,6 +37311,10 @@ msgstr ""
 msgid "Search changed units, or \"hp > 3000\""
 msgstr ""
 
+#: src/lego/pages/components/SwapModuleDrawer.tsx
+msgid "Search compound parts"
+msgstr ""
+
 #: src/downloads/pages/ActivityPage.tsx
 msgid "Search downloads"
 msgstr ""
@@ -37364,10 +37368,6 @@ msgstr ""
 
 #: src/lego/pages/ProjectsPage.tsx
 msgid "Search models and games"
-msgstr ""
-
-#: src/lego/pages/components/SwapModuleDrawer.tsx
-msgid "Search modules"
 msgstr ""
 
 #: src/multiplayer/chat/UserPicker.tsx
@@ -40532,7 +40532,7 @@ msgid "Stop placing {what}"
 msgstr ""
 
 #: src/lego/shortcuts.ts
-msgid "Stop placing a part, a module or a connector"
+msgid "Stop placing a part, a compound part or a connector"
 msgstr ""
 
 #: src/content/pages/components/FolderRow.tsx
@@ -40756,7 +40756,7 @@ msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SwapModuleDrawer.tsx
-msgid "Swap module"
+msgid "Swap compound part"
 msgstr ""
 
 #: src/startbox/StartBoxControls.tsx
@@ -41403,16 +41403,16 @@ msgstr ""
 msgid "That is a single coilbox blueprint rather than a file of them. Import it with the Import button instead."
 msgstr ""
 
+#: src/lego/moduleShare.ts
+msgid "That is not a coilbox compound part."
+msgstr ""
+
 #: src/content/pages/components/KeymapsPanel.tsx
 msgid "That is not a coilbox keymap."
 msgstr ""
 
 #: src/deeplink/parse.ts
 msgid "That is not a coilbox link."
-msgstr ""
-
-#: src/lego/moduleShare.ts
-msgid "That is not a coilbox module."
 msgstr ""
 
 #: src/workshop/pages/ProjectsPage.tsx
@@ -41740,6 +41740,10 @@ msgstr ""
 
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 msgid "The compiler could not run: {error}"
+msgstr ""
+
+#: src/lego/moduleFile.ts
+msgid "The compound part in the file could not be read."
 msgstr ""
 
 #: src/i18n/uiError.ts
@@ -42113,7 +42117,7 @@ msgid "The file differs from what the last export wrote, so the builder will not
 msgstr ""
 
 #: src/lego/moduleFile.ts
-msgid "The file does not hold a module."
+msgid "The file does not hold a compound part."
 msgstr ""
 
 #: src/lego/moduleFile.ts
@@ -43195,7 +43199,7 @@ msgid "The maximum charge the shield can hold, reduced by incoming weapon damage
 msgstr ""
 
 #: src/lego/moduleShare.ts
-msgid "The meshes in this module could not be read."
+msgid "The meshes in this compound part could not be read."
 msgstr ""
 
 #: src/lego/liftIntoUnit.ts
@@ -43280,10 +43284,6 @@ msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 msgid "The model's second texture, which the engine reads as glow in red and shine in green rather than as a picture. Kept with the unit and written back out by the export, but nothing here draws it."
-msgstr ""
-
-#: src/lego/moduleFile.ts
-msgid "The module in the file could not be read."
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -44522,7 +44522,7 @@ msgid "These sums differ from the damage figures in the match chart. The engine'
 msgstr ""
 
 #: src/lego/pages/components/ShareModuleForm.tsx
-msgid "These textures are too large for a code or are not in coilbox's texture store, so the module arrives without them: {leftOut}"
+msgid "These textures are too large for a code or are not in coilbox's texture store, so the compound part arrives without them: {leftOut}"
 msgstr ""
 
 #: src/multiplayer/follow/FollowIndicator.tsx
@@ -44781,6 +44781,26 @@ msgstr ""
 
 #: src/workshop/pages/components/UnitList.tsx
 msgid "This collection has no units in it yet."
+msgstr ""
+
+#: src/lego/rerollPart.ts
+msgid "This compound part has no category, so there is no other of its kind."
+msgstr ""
+
+#: src/lego/moduleShare.ts
+msgid "This compound part holds geometry from a game, or meshes with no record that they are the maker's own, which a shared compound part cannot carry."
+msgstr ""
+
+#: src/lego/moduleShare.ts
+msgid "This compound part is {size} KB, over the {limit} KB a code can carry."
+msgstr ""
+
+#: src/lego/rerollPart.ts
+msgid "This compound part is not in the compound part library."
+msgstr ""
+
+#: src/lego/moduleShare.ts
+msgid "This compound part was made by a newer version of coilbox."
 msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
@@ -45295,26 +45315,6 @@ msgstr ""
 msgid "This model was opened from inside a packed archive, which holds no path to write back to. Save it to a chosen path instead."
 msgstr ""
 
-#: src/lego/rerollPart.ts
-msgid "This module has no category, so there is no other of its kind."
-msgstr ""
-
-#: src/lego/moduleShare.ts
-msgid "This module holds geometry from a game, or meshes with no record that they are the maker's own, which a shared module cannot carry."
-msgstr ""
-
-#: src/lego/moduleShare.ts
-msgid "This module is {size} KB, over the {limit} KB a code can carry."
-msgstr ""
-
-#: src/lego/rerollPart.ts
-msgid "This module is not in the module library."
-msgstr ""
-
-#: src/lego/moduleShare.ts
-msgid "This module was made by a newer version of coilbox."
-msgstr ""
-
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "This mutator would overwrite {gameName}'s own post-processing, listed under Needs attention above."
 msgstr ""
@@ -45384,7 +45384,7 @@ msgid "This piece is from {pieceGame}. This unit is for {unitGameName}."
 msgstr ""
 
 #: src/lego/rerollPart.ts
-msgid "This piece is not a part or module, so it cannot be rerolled."
+msgid "This piece is not a part or compound part, so it cannot be rerolled."
 msgstr ""
 
 #: src/lego/rerollPart.ts
@@ -45875,7 +45875,7 @@ msgid "This unit has no root piece."
 msgstr ""
 
 #: src/lego/variant.ts
-msgid "This unit has no weapon module to change."
+msgid "This unit has no weapon compound part to change."
 msgstr ""
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -45958,7 +45958,7 @@ msgid "this unit's geometry file is missing (404). It was written when the model
 msgstr ""
 
 #: src/lego/variant.ts
-msgid "This unit's job fixes its weapon's size and shape, and the module library has no other weapon of its kind, so there is nothing to change."
+msgid "This unit's job fixes its weapon's size and shape, and the compound part library has no other weapon of its kind, so there is nothing to change."
 msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -47144,24 +47144,24 @@ msgstr ""
 msgid "unit builder"
 msgstr ""
 
+#: src/container/names.ts
+msgid "unit builder compound part"
+msgstr ""
+
+#: src/hub/api.ts
+msgid "Unit builder compound part"
+msgstr ""
+
+#: src/container/names.ts
+msgid "unit builder compound parts"
+msgstr ""
+
+#: src/hub/api.ts
+msgid "Unit builder compound parts"
+msgstr ""
+
 #: src/lego/index.ts
 msgid "Unit builder guide"
-msgstr ""
-
-#: src/container/names.ts
-msgid "unit builder module"
-msgstr ""
-
-#: src/hub/api.ts
-msgid "Unit builder module"
-msgstr ""
-
-#: src/container/names.ts
-msgid "unit builder modules"
-msgstr ""
-
-#: src/hub/api.ts
-msgid "Unit builder modules"
 msgstr ""
 
 #: src/scenario/pages/components/FeaturePicker.tsx
@@ -47734,16 +47734,16 @@ msgstr ""
 msgid "Update Coilbox"
 msgstr ""
 
+#: src/lego/pages/BuilderPage.tsx
+msgid "Update compound part"
+msgstr ""
+
 #: src/downloads/pages/components/HubEngineList.tsx
 msgid "Update engine {version}"
 msgstr ""
 
 #: src/campaign/pages/components/CampaignUnits.tsx
 msgid "Update from library"
-msgstr ""
-
-#: src/lego/pages/BuilderPage.tsx
-msgid "Update module"
 msgstr ""
 
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
@@ -49263,7 +49263,7 @@ msgid "Which part of the unit to edit"
 msgstr ""
 
 #: src/lego/importS3o.ts
-msgid "Which pieces were dropped in as a module. A module is copied into the unit when it is used, so the copy is all there ever was in the model."
+msgid "Which pieces were dropped in as a compound part. A compound part is copied into the unit when it is used, so the copy is all there ever was in the model."
 msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
@@ -49295,11 +49295,11 @@ msgid "While focus is in the map, + and - zoom rather than change the speed."
 msgstr ""
 
 #: src/lego/shortcuts.ts
-msgid "While placing a part or module, join by its next face"
+msgid "While placing a part or compound part, join by its next face"
 msgstr ""
 
 #: src/lego/shortcuts.ts
-msgid "While placing a part or module, turn it a quarter about the face"
+msgid "While placing a part or compound part, turn it a quarter about the face"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts

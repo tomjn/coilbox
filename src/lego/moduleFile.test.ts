@@ -72,7 +72,7 @@ describe("the module file", () => {
     });
     expect(parseModuleFile('{"a":1}', new Set())).toMatchObject({
       ok: false,
-      reason: "The file does not hold a module.",
+      reason: "The file does not hold a compound part.",
     });
   });
 

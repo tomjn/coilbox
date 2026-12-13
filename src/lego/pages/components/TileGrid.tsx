@@ -616,7 +616,7 @@ export function TileGrid({
                   ? t`Favourite the ${name} shape`
                   : item.kind === "part"
                     ? t`Favourite the ${name} part`
-                    : t`Favourite the ${name} module`
+                    : t`Favourite the ${name} compound part`
               }
               title={starred ? t`Remove from favourites` : t`Favourite`}
             >

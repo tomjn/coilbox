@@ -99,8 +99,8 @@ export function SaveCompoundPopover({ disabled, options, onSave }: Props) {
           size="icon"
           variant="outline"
           disabled={disabled}
-          aria-label={t`Save the selection as a module`}
-          title={t`Save as a module`}
+          aria-label={t`Save the selection as a compound part`}
+          title={t`Save as a compound part`}
         >
           <PackagePlus className="size-4" />
         </TipButton>

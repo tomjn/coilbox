@@ -105,7 +105,7 @@ describe("LoadoutPicker", () => {
     ).toContain("(locked)");
     expect(
       screen
-        .getByRole("button", { name: "Lock module Rocket pod" })
+        .getByRole("button", { name: "Lock compound part Rocket pod" })
         .getAttribute("aria-pressed"),
     ).toBe("true");
   });
@@ -118,7 +118,9 @@ describe("LoadoutPicker", () => {
       ),
     };
     const { applied } = open(held);
-    fireEvent.click(screen.getByRole("button", { name: "Lock module m1" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Lock compound part m1" }),
+    );
     expect(applied().lockedModules).toEqual(["m1"]);
   });
 });

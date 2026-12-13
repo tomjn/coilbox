@@ -2140,8 +2140,8 @@ export function ModelViewport({
         return t`Click a face to place the part. ${faceKey} next face, ${twistKey} twist, Escape to stop`;
       }
       return placingPart.module.mount
-        ? t`Click a face to place the module. ${faceKey} next face, ${twistKey} twist, Escape to stop`
-        : t`Click a face to place the module, which has no mount so joins by its first piece. ${faceKey} next face, ${twistKey} twist, Escape to stop`;
+        ? t`Click a face to place the compound part. ${faceKey} next face, ${twistKey} twist, Escape to stop`
+        : t`Click a face to place the compound part, which has no mount so joins by its first piece. ${faceKey} next face, ${twistKey} twist, Escape to stop`;
     }
     if (resizeNote !== null) return resizeNote;
     if (snapped) {

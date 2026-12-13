@@ -347,7 +347,7 @@ export function validateCompoundName(
       compound.id !== id &&
       compound.name.trim().toLowerCase() === trimmed.toLowerCase(),
   );
-  if (clash) return t`Another module already has this name`;
+  if (clash) return t`Another compound part already has this name`;
   return null;
 }
 

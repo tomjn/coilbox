@@ -60,7 +60,7 @@ import {
 const KINDS: { value: InventoryKind; label: MessageDescriptor }[] = [
   { value: "all", label: msg`All` },
   { value: "parts", label: msg`Parts` },
-  { value: "modules", label: msg`Modules` },
+  { value: "modules", label: msg`Compound parts` },
 ];
 
 /** Only a unit has a game to take from, so the Lego parts page leaves it out. */
@@ -451,13 +451,13 @@ export function inventorySections(
     },
     {
       id: "built-in",
-      label: coreT`Built in modules`,
+      label: coreT`Built in compound parts`,
       total: builtInTotal,
       items: builtIn.map((module) => ({ kind: "module", module })),
     },
     {
       id: "saved",
-      label: coreT`Saved modules`,
+      label: coreT`Saved compound parts`,
       total: compounds.length - builtInTotal,
       items: saved.map((module) => ({ kind: "module", module })),
     },

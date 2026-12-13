@@ -151,7 +151,7 @@ export function variantRefusal(
   if (kind !== "weapon") return null;
   const entries = weaponEntries(project, modules);
   if (entries.length === 0) {
-    return t`This unit has no weapon module to change.`;
+    return t`This unit has no weapon compound part to change.`;
   }
   // The generator rolls a weapon slot's module, its size and its gun roles'
   // lengths. A slot with one module and none of the other two rules has
@@ -167,7 +167,7 @@ export function variantRefusal(
   });
   return varies
     ? null
-    : t`This unit's job fixes its weapon's size and shape, and the module library has no other weapon of its kind, so there is nothing to change.`;
+    : t`This unit's job fixes its weapon's size and shape, and the compound part library has no other weapon of its kind, so there is nothing to change.`;
 }
 
 /** The look of a unit's weapons: each weapon module's id and its pieces'

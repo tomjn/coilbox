@@ -156,7 +156,7 @@ export function moduleShareCode(
   const limit = Math.round(made.limit / 1024);
   return {
     ok: false,
-    reason: t`This module is ${size} KB, over the ${limit} KB a code can carry.`,
+    reason: t`This compound part is ${size} KB, over the ${limit} KB a code can carry.`,
   };
 }
 
@@ -277,14 +277,14 @@ export function readSharedModule(
   if (held) {
     return {
       ok: false,
-      reason: t`This module holds geometry from a game, or meshes with no record that they are the maker's own, which a shared module cannot carry.`,
+      reason: t`This compound part holds geometry from a game, or meshes with no record that they are the maker's own, which a shared compound part cannot carry.`,
     };
   }
   const { geometry } = found;
   if (geometry === false) {
     return {
       ok: false,
-      reason: t`The meshes in this module could not be read.`,
+      reason: t`The meshes in this compound part could not be read.`,
     };
   }
   if (!read.ok) {
@@ -292,8 +292,8 @@ export function readSharedModule(
       ok: false,
       reason:
         read.error === "unsupported-version"
-          ? t`This module was made by a newer version of coilbox.`
-          : t`That is not a coilbox module.`,
+          ? t`This compound part was made by a newer version of coilbox.`
+          : t`That is not a coilbox compound part.`,
     };
   }
   const project = read.payload;

@@ -28,7 +28,7 @@ const KIND_NAMES: Record<ContainerKind, MessageDescriptor> = {
   keymap: msg`keymap`,
   blueprint: msg`blueprint`,
   "mod-project": msg`unit tweak project`,
-  module: msg`unit builder module`,
+  module: msg`unit builder compound part`,
 };
 
 /** Plurals are their own messages, because not every language adds an "s". */
@@ -41,7 +41,7 @@ const KIND_PLURALS: Record<ContainerKind, MessageDescriptor> = {
   keymap: msg`keymaps`,
   blueprint: msg`blueprints`,
   "mod-project": msg`unit tweak projects`,
-  module: msg`unit builder modules`,
+  module: msg`unit builder compound parts`,
 };
 
 /** What to call one kind, for a sentence a person reads. */
@@ -68,7 +68,7 @@ export function containerKindPlural(kind: ContainerKind): string {
  * is one of them rather than all of them.
  */
 export function containerKindsSentence(): string {
-  return t`a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module`;
+  return t`a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder compound part`;
 }
 
 /**
@@ -110,7 +110,7 @@ export function containerKindPhrase(
       keymap: `a keymap for ${game}`,
       blueprint: `a blueprint for ${game}`,
       mod_project: `a unit tweak project for ${game}`,
-      module: `a unit builder module for ${game}`,
+      module: `a unit builder compound part for ${game}`,
       other: `an import for ${game}`,
     })}`;
   }
@@ -126,7 +126,7 @@ export function containerKindPhrase(
     keymap: "a keymap",
     blueprint: "a blueprint",
     mod_project: "a unit tweak project",
-    module: "a unit builder module",
+    module: "a unit builder compound part",
     other: "an import",
   })}`;
 }

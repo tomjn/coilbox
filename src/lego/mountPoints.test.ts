@@ -402,7 +402,7 @@ describe("dragging onto a mount point", () => {
     const out = dragPiece(project, pack(), "gun", drop, seat, null, []);
     expect(out.pieces.find((p) => p.id === "gun")?.connection).toBeUndefined();
     expect(seatRefusal(project, "gun", seat, [])).toBe(
-      "Turret takes modules only.",
+      "Turret takes compound parts only.",
     );
   });
 

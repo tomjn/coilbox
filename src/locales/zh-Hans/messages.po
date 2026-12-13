@@ -2363,8 +2363,8 @@ msgstr "{count, plural, other {日志中另有 # 个错误与此单位无关。}
 
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
 #, fuzzy
-msgid "{count, plural, one {# part of this unit uses an older module.} other {# parts of this unit use an older module.}}"
-msgstr "{count, plural, other {此单位有 # 个零件使用旧版模块。}}"
+msgid "{count, plural, one {# part of this unit uses an older compound part.} other {# parts of this unit use an older compound part.}}"
+msgstr "{count, plural, other {此单位有 # 个零件使用旧版组合零件。}}"
 
 #: src/lego/model.ts
 #, fuzzy
@@ -3822,13 +3822,13 @@ msgstr ""
 
 #: src/container/names.ts
 #, fuzzy
-msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
-msgstr "{kind, select, campaign {{game} 的战役} coilbox_campaign {{game} 的 coilbox 战役} preset {{game} 的预设} challenge {{game} 的挑战} conquest_challenge {{game} 的征服挑战} warpath_challenge {{game} 的征途挑战} setup_pack {{game} 的设置包} scenario {{game} 的场景} keymap {{game} 的键位方案} blueprint {{game} 的蓝图} mod_project {{game} 的单位调整项目} module {{game} 的单位构建器模块} other {{game} 的导入内容}}"
+msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder compound part for {game}} other {an import for {game}}}"
+msgstr "{kind, select, campaign {{game} 的战役} coilbox_campaign {{game} 的 coilbox 战役} preset {{game} 的预设} challenge {{game} 的挑战} conquest_challenge {{game} 的征服挑战} warpath_challenge {{game} 的征途挑战} setup_pack {{game} 的设置包} scenario {{game} 的场景} keymap {{game} 的键位方案} blueprint {{game} 的蓝图} mod_project {{game} 的单位调整项目} module {{game} 的单位构建器组合零件} other {{game} 的导入内容}}"
 
 #: src/container/names.ts
 #, fuzzy
-msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
-msgstr "{kind, select, campaign {战役} coilbox_campaign {coilbox 战役} preset {预设} challenge {挑战} conquest_challenge {征服挑战} warpath_challenge {征途挑战} setup_pack {设置包} scenario {场景} keymap {键位方案} blueprint {蓝图} mod_project {单位调整项目} module {单位构建器模块} other {导入内容}}"
+msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder compound part} other {an import}}"
+msgstr "{kind, select, campaign {战役} coilbox_campaign {coilbox 战役} preset {预设} challenge {挑战} conquest_challenge {征服挑战} warpath_challenge {征途挑战} setup_pack {设置包} scenario {场景} keymap {键位方案} blueprint {蓝图} mod_project {单位调整项目} module {单位构建器组合零件} other {导入内容}}"
 
 #: src/hub/publish.ts
 #, fuzzy
@@ -4999,8 +4999,8 @@ msgstr "{mountName} 只能装 {accepted}。"
 
 #: src/lego/mountPoints.ts
 #, fuzzy
-msgid "{mountName} takes modules only."
-msgstr "{mountName} 只能装模块。"
+msgid "{mountName} takes compound parts only."
+msgstr "{mountName} 只能装组合零件。"
 
 #: src/lego/mountPoints.ts
 #, fuzzy
@@ -9068,8 +9068,8 @@ msgstr "已有一张不是 coilbox 写入的建造图片，已保持不变。"
 
 #: src/lego/projects.ts
 #, fuzzy
-msgid "A built in module cannot be deleted."
-msgstr "内置模块无法删除。"
+msgid "A built in compound part cannot be deleted."
+msgstr "内置组合零件无法删除。"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -9083,8 +9083,8 @@ msgstr "一个战役任务会运行此场景。该任务会继续运行，因为
 
 #: src/container/names.ts
 #, fuzzy
-msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
-msgstr "战役、预设、挑战、设置包、场景、键位方案、蓝图、单位调整项目或单位构建器模块"
+msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder compound part"
+msgstr "战役、预设、挑战、设置包、场景、键位方案、蓝图、单位调整项目或单位构建器组合零件"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -9129,6 +9129,11 @@ msgstr "一个合集"
 #, fuzzy
 msgid "A collision volume has no rotation"
 msgstr "碰撞体积没有旋转"
+
+#: src/lego/moduleFileIo.ts
+#, fuzzy
+msgid "A compound part with this id is already installed: {installedName}."
+msgstr "已安装此 id 的组合零件：{installedName}。"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -9614,11 +9619,6 @@ msgstr "模型保存部件名称、部件的层级树以及每个部件的位置
 #: src/hub/upload/messages.ts
 msgid "A moderator took this match down from the hub, so it cannot be sent again."
 msgstr ""
-
-#: src/lego/moduleFileIo.ts
-#, fuzzy
-msgid "A module with this id is already installed: {installedName}."
-msgstr "已安装此 id 的模块：{installedName}。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -11140,6 +11140,11 @@ msgstr "添加频道"
 msgid "Add collection"
 msgstr "添加合集"
 
+#: src/lego/pages/BuilderPage.tsx
+#, fuzzy
+msgid "Add compound part"
+msgstr "添加组合零件"
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Add custom server"
@@ -11210,11 +11215,6 @@ msgstr "从预设添加任务"
 #, fuzzy
 msgid "Add mission from scenario"
 msgstr "从场景添加任务"
-
-#: src/lego/pages/BuilderPage.tsx
-#, fuzzy
-msgid "Add module"
-msgstr "添加模块"
 
 #: src/multiplayer/NoteButton.tsx
 #, fuzzy
@@ -12468,6 +12468,11 @@ msgstr "此按键的另一个动作，例如 areaattack"
 msgid "Another action is in progress"
 msgstr "另一个操作正在进行中"
 
+#: src/lego/compounds.ts
+#, fuzzy
+msgid "Another compound part already has this name"
+msgstr "另一个组合零件已使用此名称"
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Another invite is still open. Answer or close it, then open this link again."
@@ -12477,11 +12482,6 @@ msgstr "另一个邀请仍未处理。请答复或关闭它，然后重新打开
 #, fuzzy
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "另一个链接仍未处理。请答复或关闭它，然后重新打开此链接。"
-
-#: src/lego/compounds.ts
-#, fuzzy
-msgid "Another module already has this name"
-msgstr "另一个模块已使用此名称"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -12609,8 +12609,8 @@ msgstr "浏览中心的任何人都可以找到并导入此内容。"
 
 #: src/lego/pages/components/ShareModuleForm.tsx
 #, fuzzy
-msgid "Anyone who opens this gets the module in their unit builder."
-msgstr "打开此内容的任何人都会在其单位构建器中获得此模块。"
+msgid "Anyone who opens this gets the compound part in their unit builder."
+msgstr "打开此内容的任何人都会在其单位构建器中获得此组合零件。"
 
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -15188,8 +15188,8 @@ msgstr "根据你内容文件夹中的回放生成。完全离线——无需服
 
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
-msgid "Built in modules"
-msgstr "内置模块"
+msgid "Built in compound parts"
+msgstr "内置组合零件"
 
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -16901,13 +16901,13 @@ msgstr "清除崩溃或 bug 遗留的不一致服务器状态。会先在 #moder
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
-msgid "Click a face to place the module, which has no mount so joins by its first piece. {faceKey} next face, {twistKey} twist, Escape to stop"
-msgstr "点击一个面放置模块，此模块没有挂载点，因此通过其第一个部件连接。{faceKey} 下一个面，{twistKey} 扭转，Escape 停止"
+msgid "Click a face to place the compound part, which has no mount so joins by its first piece. {faceKey} next face, {twistKey} twist, Escape to stop"
+msgstr "点击一个面放置组合零件，此组合零件没有挂载点，因此通过其第一个部件连接。{faceKey} 下一个面，{twistKey} 扭转，Escape 停止"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
-msgid "Click a face to place the module. {faceKey} next face, {twistKey} twist, Escape to stop"
-msgstr "点击一个面放置模块。{faceKey} 下一个面，{twistKey} 扭转，Escape 停止"
+msgid "Click a face to place the compound part. {faceKey} next face, {twistKey} twist, Escape to stop"
+msgstr "点击一个面放置组合零件。{faceKey} 下一个面，{twistKey} 扭转，Escape 停止"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -17342,6 +17342,11 @@ msgstr "Coilbox 挑战"
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Coilbox comes with the SpringMapConvNG tools. Compile needs mapcompile and Decompile needs mapdecompile."
 msgstr ""
+
+#: src/lego/moduleFileIo.ts
+#, fuzzy
+msgid "Coilbox compound part"
+msgstr "Coilbox 组合零件"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "Coilbox connects to any TASServer-compatible lobby, including one you run yourself. lobby.recoilengine.org runs uberserver, which has a full deployment guide using Docker and MariaDB. Add yours as a custom server once it is running."
@@ -17833,11 +17838,6 @@ msgstr "Coilbox 键位方案"
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 msgid "Coilbox looks for Open Annihilation where its installer puts it. If yours is somewhere else, choose the open-annihilation file."
 msgstr ""
-
-#: src/lego/moduleFileIo.ts
-#, fuzzy
-msgid "Coilbox module"
-msgstr "Coilbox 模块"
 
 #: src/hub/pages/components/GamePicturesControl.tsx
 #, fuzzy
@@ -18448,6 +18448,46 @@ msgstr "已完成"
 #, fuzzy
 msgid "Compose this unit's two textures from separate layers, in the channel layout the engine reads rather than the layout an image editor works in. Building replaces the texture below, the same as choosing one by hand."
 msgstr "用独立的图层合成此单位的两张纹理，采用引擎读取的通道布局，而不是图像编辑器使用的布局。生成后会替换下方的纹理，与手动选择一张相同。"
+
+#: src/lego/useLegoDocument.ts
+#, fuzzy
+msgid "Compound part animations"
+msgstr "组合零件动画"
+
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Compound part categories"
+msgstr "组合零件类别"
+
+#: src/lego/pages/components/ModuleLabelsFields.tsx
+#, fuzzy
+msgid "Compound part category"
+msgstr "组合零件类别"
+
+#: src/lego/pages/BuilderPage.tsx
+#, fuzzy
+msgid "Compound part missing"
+msgstr "缺少组合零件"
+
+#: src/lego/pages/components/DetailPanel.tsx
+#, fuzzy
+msgid "Compound part name"
+msgstr "组合零件名称"
+
+#: src/lego/pages/components/ModuleLabelsFields.tsx
+#, fuzzy
+msgid "Compound part tags"
+msgstr "组合零件标签"
+
+#: src/lego/pages/components/Inventory.tsx
+#, fuzzy
+msgid "Compound parts"
+msgstr "组合零件"
+
+#: src/lego/pages/components/LoadoutPicker.tsx
+#, fuzzy
+msgid "Compound parts locked until a campaign grants them"
+msgstr "在战役授予之前锁定的组合零件"
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Compression"
@@ -19231,8 +19271,8 @@ msgstr "无法添加武器"
 
 #: src/lego/useModuleShare.ts
 #, fuzzy
-msgid "Could not add the module"
-msgstr "无法添加模块"
+msgid "Could not add the compound part"
+msgstr "无法添加组合零件"
 
 #: src/multiplayer/battles/WindowsFirewall.tsx
 #, fuzzy
@@ -19360,8 +19400,8 @@ msgstr ""
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
-msgid "Could not load the module"
-msgstr "无法加载模块"
+msgid "Could not load the compound part"
+msgstr "无法加载组合零件"
 
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
@@ -19658,6 +19698,11 @@ msgstr "无法读取：{0}"
 msgid "Could not remove its entries: {line}"
 msgstr "无法移除其条目：{line}"
 
+#: src/lego/moduleFileIo.ts
+#, fuzzy
+msgid "Could not save the compound part"
+msgstr "无法保存组合零件"
+
 #: src/lego/pages/components/SaveModelPopover.tsx
 #, fuzzy
 msgid "Could not save the model"
@@ -19667,11 +19712,6 @@ msgstr "无法保存模型"
 #, fuzzy
 msgid "Could not save the model: {reason}"
 msgstr "无法保存模型：{reason}"
-
-#: src/lego/moduleFileIo.ts
-#, fuzzy
-msgid "Could not save the module"
-msgstr "无法保存模块"
 
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
@@ -24091,8 +24131,8 @@ msgstr "常玩地图"
 
 #: src/lego/pages/components/TileGrid.tsx
 #, fuzzy
-msgid "Favourite the {name} module"
-msgstr "收藏 {name} 模块"
+msgid "Favourite the {name} compound part"
+msgstr "收藏 {name} 组合零件"
 
 #: src/lego/pages/components/TileGrid.tsx
 #, fuzzy
@@ -28953,8 +28993,8 @@ msgstr "这是测试路径，而不是分发路径。要让 {gameName} 自己游
 
 #: src/deeplink/actions.ts
 #, fuzzy
-msgid "It is added to your modules, which needs Unit tools turned on in Settings."
-msgstr "它会被添加到你的模块中，这需要在设置中开启单位工具。"
+msgid "It is added to your compound parts, which needs Unit tools turned on in Settings."
+msgstr "它会被添加到你的组合零件中，这需要在设置中开启单位工具。"
 
 #: src/multiplayer/battles/LeftoverRelayAgent.tsx
 #, fuzzy
@@ -30710,8 +30750,8 @@ msgstr "加载 .bos…"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
-msgid "Load a module"
-msgstr "加载模块"
+msgid "Load a compound part"
+msgstr "加载组合零件"
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 #, fuzzy
@@ -31015,8 +31055,8 @@ msgstr "锁定 {pieceName}"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
-msgid "Lock module {name}"
-msgstr "锁定模块 {name}"
+msgid "Lock compound part {name}"
+msgstr "锁定组合零件 {name}"
 
 #: src/multiplayer/battle/hostSuggestion.ts
 #, fuzzy
@@ -32851,46 +32891,6 @@ msgstr "使用 modinfo.tdf 而不是 modinfo.lua"
 msgid "Mods"
 msgstr "协管员"
 
-#: src/lego/useLegoDocument.ts
-#, fuzzy
-msgid "Module animations"
-msgstr "模块动画"
-
-#: src/lego/inventoryCategory.ts
-#, fuzzy
-msgid "Module categories"
-msgstr "模块类别"
-
-#: src/lego/pages/components/ModuleLabelsFields.tsx
-#, fuzzy
-msgid "Module category"
-msgstr "模块类别"
-
-#: src/lego/pages/BuilderPage.tsx
-#, fuzzy
-msgid "Module missing"
-msgstr "缺少模块"
-
-#: src/lego/pages/components/DetailPanel.tsx
-#, fuzzy
-msgid "Module name"
-msgstr "模块名称"
-
-#: src/lego/pages/components/ModuleLabelsFields.tsx
-#, fuzzy
-msgid "Module tags"
-msgstr "模块标签"
-
-#: src/lego/pages/components/Inventory.tsx
-#, fuzzy
-msgid "Modules"
-msgstr "模块"
-
-#: src/lego/pages/components/LoadoutPicker.tsx
-#, fuzzy
-msgid "Modules locked until a campaign grants them"
-msgstr "在战役授予之前锁定的模块"
-
 #: src/conquest/planets.ts
 #, fuzzy
 msgid "Moon"
@@ -34460,6 +34460,16 @@ msgstr "还没有针对此游戏定义的合集。"
 msgid "no command id"
 msgstr "无命令 ID"
 
+#: src/lego/pages/components/SwapModuleDrawer.tsx
+#, fuzzy
+msgid "No compound part matches"
+msgstr "没有匹配的组合零件"
+
+#: src/lego/pages/components/ModuleFilters.tsx
+#, fuzzy
+msgid "No compound part matches. Clear the search or pick another category."
+msgstr "没有匹配的组合零件。请清除搜索或选择其他类别。"
+
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
 msgid "No config file yet"
@@ -35256,16 +35266,6 @@ msgstr "没有与“{searchTerm}”匹配的模型。"
 msgid "No models yet"
 msgstr "还没有模型"
 
-#: src/lego/pages/components/SwapModuleDrawer.tsx
-#, fuzzy
-msgid "No module matches"
-msgstr "没有匹配的模块"
-
-#: src/lego/pages/components/ModuleFilters.tsx
-#, fuzzy
-msgid "No module matches. Clear the search or pick another category."
-msgstr "没有匹配的模块。请清除搜索或选择其他类别。"
-
 #: src/lego/pages/components/SaveCompoundPopover.tsx
 #, fuzzy
 msgid "No mount"
@@ -35338,13 +35338,13 @@ msgstr "没有下达任何指令。"
 
 #: src/lego/rerollPart.ts
 #, fuzzy
-msgid "No other module is in the {category} category."
-msgstr "{category} 类别中没有其他模块。"
+msgid "No other compound part is in the {category} category."
+msgstr "{category} 类别中没有其他组合零件。"
 
 #: src/lego/pages/components/SwapModuleDrawer.tsx
 #, fuzzy
-msgid "No other modules in this category"
-msgstr "此类别中没有其他模块"
+msgid "No other compound parts in this category"
+msgstr "此类别中没有其他组合零件"
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -35801,8 +35801,8 @@ msgstr "这里没有脚本。"
 
 #: src/lego/rerollPart.ts
 #, fuzzy
-msgid "No seed from {first} to {last} found another module that fits. Try again or change it by hand."
-msgstr "从 {first} 到 {last} 的种子都没有找到另一个适合的模块。请重试或手动更改。"
+msgid "No seed from {first} to {last} found another compound part that fits. Try again or change it by hand."
+msgstr "从 {first} 到 {last} 的种子都没有找到另一个适合的组合零件。请重试或手动更改。"
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -40789,8 +40789,8 @@ msgstr "预设不涵盖此情况。请接管脚本并编写 {callinNames}。"
 
 #: src/hub/api.ts
 #, fuzzy
-msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr "预设、挑战、设置包、场景、蓝图、单位调整项目、单位构建器模块和小部件"
+msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder compound parts and widgets"
+msgstr "预设、挑战、设置包、场景、蓝图、单位调整项目、单位构建器组合零件和小部件"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
@@ -41203,8 +41203,8 @@ msgstr "恢复游戏的武器"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
-msgid "Put in another module of the same category"
-msgstr "换成同类别的另一个模块"
+msgid "Put in another compound part of the same category"
+msgstr "换成同类别的另一个组合零件"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -42009,6 +42009,11 @@ msgstr "正在读取战斗报告…"
 msgid "Reading the build…"
 msgstr ""
 
+#: src/lego/pages/components/ShareModuleForm.tsx
+#, fuzzy
+msgid "Reading the compound part's meshes."
+msgstr "正在读取组合零件的网格。"
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Reading the file…"
@@ -42058,11 +42063,6 @@ msgstr "正在读取镜像站索引…"
 #, fuzzy
 msgid "Reading the model."
 msgstr "正在读取模型。"
-
-#: src/lego/pages/components/ShareModuleForm.tsx
-#, fuzzy
-msgid "Reading the module's meshes."
-msgstr "正在读取模块的网格。"
 
 #: src/content/pages/components/GameVersionsTab.tsx
 #, fuzzy
@@ -43649,8 +43649,8 @@ msgstr "重新随机"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
-msgid "Reroll module"
-msgstr "重新随机模块"
+msgid "Reroll compound part"
+msgstr "重新随机组合零件"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -44703,13 +44703,13 @@ msgstr "另存为 .sdz…"
 
 #: src/lego/pages/components/SaveCompoundPopover.tsx
 #, fuzzy
-msgid "Save as a module"
-msgstr "另存为模块"
+msgid "Save as a compound part"
+msgstr "另存为组合零件"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
-msgid "Save as module"
-msgstr "另存为模块"
+msgid "Save as compound part"
+msgstr "另存为组合零件"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
@@ -44792,6 +44792,11 @@ msgstr "保存表"
 msgid "Save the .glb"
 msgstr "保存 .glb"
 
+#: src/lego/moduleFileIo.ts
+#, fuzzy
+msgid "Save the compound part"
+msgstr "保存组合零件"
+
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
 msgid "Save the drawn positions"
@@ -44807,11 +44812,6 @@ msgstr "保存模型"
 msgid "Save the model file on its own"
 msgstr "仅保存模型文件"
 
-#: src/lego/moduleFileIo.ts
-#, fuzzy
-msgid "Save the module"
-msgstr "保存模块"
-
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
 msgid "Save the rebuilt .bos"
@@ -44819,8 +44819,8 @@ msgstr "保存重建的 .bos"
 
 #: src/lego/pages/components/SaveCompoundPopover.tsx
 #, fuzzy
-msgid "Save the selection as a module"
-msgstr "将所选内容保存为模块"
+msgid "Save the selection as a compound part"
+msgstr "将所选内容保存为组合零件"
 
 #: src/lego/generatorStyles.ts
 #, fuzzy
@@ -44914,6 +44914,11 @@ msgstr "保存于 {savedAt}"
 msgid "Saved as preset"
 msgstr "已保存为预设"
 
+#: src/lego/pages/components/Inventory.tsx
+#, fuzzy
+msgid "Saved compound parts"
+msgstr "已保存的组合零件"
+
 #: src/content/index.ts
 #, fuzzy
 msgid "Saved configs"
@@ -44970,11 +44975,6 @@ msgstr "添加登录信息时保存到你的钥匙串。"
 #, fuzzy
 msgid "Saved keymaps"
 msgstr "已保存的键位方案"
-
-#: src/lego/pages/components/Inventory.tsx
-#, fuzzy
-msgid "Saved modules"
-msgstr "已保存的模块"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -45463,6 +45463,11 @@ msgstr "搜索已更改的单位"
 msgid "Search changed units, or \"hp > 3000\""
 msgstr "搜索已更改的单位，或输入 \"hp > 3000\""
 
+#: src/lego/pages/components/SwapModuleDrawer.tsx
+#, fuzzy
+msgid "Search compound parts"
+msgstr "搜索组合零件"
+
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
 msgid "Search downloads"
@@ -45528,11 +45533,6 @@ msgstr "搜索模型"
 #, fuzzy
 msgid "Search models and games"
 msgstr "搜索模型和游戏"
-
-#: src/lego/pages/components/SwapModuleDrawer.tsx
-#, fuzzy
-msgid "Search modules"
-msgstr "搜索模块"
 
 #: src/multiplayer/chat/UserPicker.tsx
 #, fuzzy
@@ -49374,8 +49374,8 @@ msgstr "停止放置 {what}"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
-msgid "Stop placing a part, a module or a connector"
-msgstr "停止放置零件、模块或连接器"
+msgid "Stop placing a part, a compound part or a connector"
+msgstr "停止放置零件、组合零件或连接器"
 
 #: src/content/pages/components/FolderRow.tsx
 msgid "Stop reading this folder. Nothing in it is deleted."
@@ -49651,8 +49651,8 @@ msgstr "交换"
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SwapModuleDrawer.tsx
 #, fuzzy
-msgid "Swap module"
-msgstr "交换模块"
+msgid "Swap compound part"
+msgstr "交换组合零件"
 
 #: src/startbox/StartBoxControls.tsx
 #, fuzzy
@@ -50439,6 +50439,11 @@ msgstr "这是一个 JSON 文件，但不是 coilbox 生成的。coilbox 导出�
 msgid "That is a single coilbox blueprint rather than a file of them. Import it with the Import button instead."
 msgstr "这是单个 coilbox 蓝图，而不是蓝图文件。请改用“导入”按钮导入。"
 
+#: src/lego/moduleShare.ts
+#, fuzzy
+msgid "That is not a coilbox compound part."
+msgstr "这不是 coilbox 组合零件。"
+
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
 msgid "That is not a coilbox keymap."
@@ -50448,11 +50453,6 @@ msgstr "这不是 coilbox 键位方案。"
 #, fuzzy
 msgid "That is not a coilbox link."
 msgstr "这不是 coilbox 链接。"
-
-#: src/lego/moduleShare.ts
-#, fuzzy
-msgid "That is not a coilbox module."
-msgstr "这不是 coilbox 模块。"
 
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -50855,6 +50855,11 @@ msgstr "无法将编译后的脚本读回为 BOS：{bosError}"
 #, fuzzy
 msgid "The compiler could not run: {error}"
 msgstr "编译器无法运行：{error}"
+
+#: src/lego/moduleFile.ts
+#, fuzzy
+msgid "The compound part in the file could not be read."
+msgstr "无法读取文件中的组合零件。"
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -51312,8 +51317,8 @@ msgstr "该文件与上次导出写入的内容不同，所以构建器不会再
 
 #: src/lego/moduleFile.ts
 #, fuzzy
-msgid "The file does not hold a module."
-msgstr "该文件不包含模块。"
+msgid "The file does not hold a compound part."
+msgstr "该文件不包含组合零件。"
 
 #: src/lego/moduleFile.ts
 #, fuzzy
@@ -52609,8 +52614,8 @@ msgstr "护盾能储存的最大电量，会因来袭武器的伤害而减少。
 
 #: src/lego/moduleShare.ts
 #, fuzzy
-msgid "The meshes in this module could not be read."
-msgstr "无法读取此模块中的网格。"
+msgid "The meshes in this compound part could not be read."
+msgstr "无法读取此组合零件中的网格。"
 
 #: src/lego/liftIntoUnit.ts
 #, fuzzy
@@ -52716,11 +52721,6 @@ msgstr "模型没有指定任何纹理。"
 #, fuzzy
 msgid "The model's second texture, which the engine reads as glow in red and shine in green rather than as a picture. Kept with the unit and written back out by the export, but nothing here draws it."
 msgstr "模型的第二张纹理，引擎将其红色通道读作发光、绿色通道读作高光，而不是当作图片。它随单位保存并由导出写回，但这里不会绘制它。"
-
-#: src/lego/moduleFile.ts
-#, fuzzy
-msgid "The module in the file could not be read."
-msgstr "无法读取文件中的模块。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -54233,8 +54233,8 @@ msgstr "这些总和与对局图表中的伤害数据不同。引擎自身的总
 
 #: src/lego/pages/components/ShareModuleForm.tsx
 #, fuzzy
-msgid "These textures are too large for a code or are not in coilbox's texture store, so the module arrives without them: {leftOut}"
-msgstr "这些纹理太大，无法放入代码，或不在 coilbox 的纹理库中，因此模块送达时不带它们：{leftOut}"
+msgid "These textures are too large for a code or are not in coilbox's texture store, so the compound part arrives without them: {leftOut}"
+msgstr "这些纹理太大，无法放入代码，或不在 coilbox 的纹理库中，因此组合零件送达时不带它们：{leftOut}"
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -54554,6 +54554,31 @@ msgstr "此片段太大，无法从归档中导入。请改用文件选择器。
 #, fuzzy
 msgid "This collection has no units in it yet."
 msgstr "此合集中还没有单位。"
+
+#: src/lego/rerollPart.ts
+#, fuzzy
+msgid "This compound part has no category, so there is no other of its kind."
+msgstr "此组合零件没有类别，因此没有同类的其他组合零件。"
+
+#: src/lego/moduleShare.ts
+#, fuzzy
+msgid "This compound part holds geometry from a game, or meshes with no record that they are the maker's own, which a shared compound part cannot carry."
+msgstr "此组合零件包含来自游戏的几何体，或没有记录表明属于创作者本人的网格，共享组合零件无法携带它们。"
+
+#: src/lego/moduleShare.ts
+#, fuzzy
+msgid "This compound part is {size} KB, over the {limit} KB a code can carry."
+msgstr "此组合零件大小为 {size} KB，超过了代码能承载的 {limit} KB。"
+
+#: src/lego/rerollPart.ts
+#, fuzzy
+msgid "This compound part is not in the compound part library."
+msgstr "此组合零件不在组合零件库中。"
+
+#: src/lego/moduleShare.ts
+#, fuzzy
+msgid "This compound part was made by a newer version of coilbox."
+msgstr "此组合零件由更新版本的 coilbox 创建。"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -55184,31 +55209,6 @@ msgstr "此模型大小为 {modelSize}，超过了预览可读取的 {previewCap
 msgid "This model was opened from inside a packed archive, which holds no path to write back to. Save it to a chosen path instead."
 msgstr "此模型是从打包的归档中打开的，没有可写回的路径。请改为保存到所选路径。"
 
-#: src/lego/rerollPart.ts
-#, fuzzy
-msgid "This module has no category, so there is no other of its kind."
-msgstr "此模块没有类别，因此没有同类的其他模块。"
-
-#: src/lego/moduleShare.ts
-#, fuzzy
-msgid "This module holds geometry from a game, or meshes with no record that they are the maker's own, which a shared module cannot carry."
-msgstr "此模块包含来自游戏的几何体，或没有记录表明属于创作者本人的网格，共享模块无法携带它们。"
-
-#: src/lego/moduleShare.ts
-#, fuzzy
-msgid "This module is {size} KB, over the {limit} KB a code can carry."
-msgstr "此模块大小为 {size} KB，超过了代码能承载的 {limit} KB。"
-
-#: src/lego/rerollPart.ts
-#, fuzzy
-msgid "This module is not in the module library."
-msgstr "此模块不在模块库中。"
-
-#: src/lego/moduleShare.ts
-#, fuzzy
-msgid "This module was made by a newer version of coilbox."
-msgstr "此模块由更新版本的 coilbox 创建。"
-
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
 msgid "This mutator would overwrite {gameName}'s own post-processing, listed under Needs attention above."
@@ -55296,8 +55296,8 @@ msgstr "此部件来自 {pieceGame}。此单位适用于 {unitGameName}。"
 
 #: src/lego/rerollPart.ts
 #, fuzzy
-msgid "This piece is not a part or module, so it cannot be rerolled."
-msgstr "此部件不是零件或模块，因此无法重新随机。"
+msgid "This piece is not a part or compound part, so it cannot be rerolled."
+msgstr "此部件不是零件或组合零件，因此无法重新随机。"
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -55901,8 +55901,8 @@ msgstr "此单位没有根部件。"
 
 #: src/lego/variant.ts
 #, fuzzy
-msgid "This unit has no weapon module to change."
-msgstr "此单位没有可更改的武器模块。"
+msgid "This unit has no weapon compound part to change."
+msgstr "此单位没有可更改的武器组合零件。"
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -56004,8 +56004,8 @@ msgstr "此单位的几何文件缺失（404）。它是在导入模型时写入
 
 #: src/lego/variant.ts
 #, fuzzy
-msgid "This unit's job fixes its weapon's size and shape, and the module library has no other weapon of its kind, so there is nothing to change."
-msgstr "此单位的任务固定了其武器的大小和形状，而模块库中没有同类的其他武器，因此没有可更改的内容。"
+msgid "This unit's job fixes its weapon's size and shape, and the compound part library has no other weapon of its kind, so there is nothing to change."
+msgstr "此单位的任务固定了其武器的大小和形状，而组合零件库中没有同类的其他武器，因此没有可更改的内容。"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -57455,30 +57455,30 @@ msgstr ""
 msgid "unit builder"
 msgstr "单位构建器"
 
+#: src/container/names.ts
+#, fuzzy
+msgid "unit builder compound part"
+msgstr "单位构建器组合零件"
+
+#: src/hub/api.ts
+#, fuzzy
+msgid "Unit builder compound part"
+msgstr "单位构建器组合零件"
+
+#: src/container/names.ts
+#, fuzzy
+msgid "unit builder compound parts"
+msgstr "单位构建器组合零件"
+
+#: src/hub/api.ts
+#, fuzzy
+msgid "Unit builder compound parts"
+msgstr "单位构建器组合零件"
+
 #: src/lego/index.ts
 #, fuzzy
 msgid "Unit builder guide"
 msgstr "单位构建器指南"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "unit builder module"
-msgstr "单位构建器模块"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Unit builder module"
-msgstr "单位构建器模块"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "unit builder modules"
-msgstr "单位构建器模块"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Unit builder modules"
-msgstr "单位构建器模块"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 msgid "Unit corpses and heaps"
@@ -58163,6 +58163,11 @@ msgstr "更新 coilbox"
 msgid "Update Coilbox"
 msgstr "更新 Coilbox"
 
+#: src/lego/pages/BuilderPage.tsx
+#, fuzzy
+msgid "Update compound part"
+msgstr "更新组合零件"
+
 #: src/downloads/pages/components/HubEngineList.tsx
 msgid "Update engine {version}"
 msgstr ""
@@ -58171,11 +58176,6 @@ msgstr ""
 #, fuzzy
 msgid "Update from library"
 msgstr "从库中更新"
-
-#: src/lego/pages/BuilderPage.tsx
-#, fuzzy
-msgid "Update module"
-msgstr "更新模块"
 
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
 #, fuzzy
@@ -60014,8 +60014,8 @@ msgstr "要编辑单位的哪个部分"
 
 #: src/lego/importS3o.ts
 #, fuzzy
-msgid "Which pieces were dropped in as a module. A module is copied into the unit when it is used, so the copy is all there ever was in the model."
-msgstr "哪些部件是作为模块放入的。模块在使用时会复制到单位中，所以模型中始终只有该副本。"
+msgid "Which pieces were dropped in as a compound part. A compound part is copied into the unit when it is used, so the copy is all there ever was in the model."
+msgstr "哪些部件是作为组合零件放入的。组合零件在使用时会复制到单位中，所以模型中始终只有该副本。"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -60053,13 +60053,13 @@ msgstr ""
 
 #: src/lego/shortcuts.ts
 #, fuzzy
-msgid "While placing a part or module, join by its next face"
-msgstr "放置零件或模块时，通过下一个面连接"
+msgid "While placing a part or compound part, join by its next face"
+msgstr "放置零件或组合零件时，通过下一个面连接"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
-msgid "While placing a part or module, turn it a quarter about the face"
-msgstr "放置零件或模块时，绕该面旋转 90 度"
+msgid "While placing a part or compound part, turn it a quarter about the face"
+msgstr "放置零件或组合零件时，绕该面旋转 90 度"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

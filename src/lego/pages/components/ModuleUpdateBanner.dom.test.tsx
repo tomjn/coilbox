@@ -46,7 +46,7 @@ describe("the module update banner", () => {
       />,
     );
     expect(
-      screen.getByText(/2 parts of this unit use an older module/),
+      screen.getByText(/2 parts of this unit use an older compound part/),
     ).toBeTruthy();
     expect(
       screen.getByText(

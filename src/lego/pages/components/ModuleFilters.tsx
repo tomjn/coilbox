@@ -12,7 +12,7 @@ export function NoModuleMatches() {
   return (
     <p className="flex-1 px-6 py-10 text-center text-sm text-muted-foreground">
       <Trans>
-        No module matches. Clear the search or pick another category.
+        No compound part matches. Clear the search or pick another category.
       </Trans>
     </p>
   );

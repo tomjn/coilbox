@@ -54,7 +54,7 @@ export function ModuleLabelsFields({
             onChange({ ...draft, category: event.target.value })
           }
           placeholder={t`Uncategorised`}
-          aria-label={t`Module category`}
+          aria-label={t`Compound part category`}
           {...commitProps}
         />
       </Field>
@@ -83,7 +83,7 @@ export function ModuleLabelsFields({
           value={draft.tags}
           onChange={(event) => onChange({ ...draft, tags: event.target.value })}
           placeholder={t`gun, heavy`}
-          aria-label={t`Module tags`}
+          aria-label={t`Compound part tags`}
           {...commitProps}
         />
       </Field>

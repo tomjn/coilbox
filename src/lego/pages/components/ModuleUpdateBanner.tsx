@@ -41,8 +41,8 @@ export function ModuleUpdateBanner({
           ) : (
             <Plural
               value={count}
-              one="# part of this unit uses an older module."
-              other="# parts of this unit use an older module."
+              one="# part of this unit uses an older compound part."
+              other="# parts of this unit use an older compound part."
             />
           )}
         </span>

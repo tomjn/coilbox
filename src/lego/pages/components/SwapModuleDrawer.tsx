@@ -52,7 +52,7 @@ export function SwapModuleDrawer({
         >
           <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
             <DialogPrimitive.Title className="text-base font-semibold">
-              <Trans>Swap module</Trans>
+              <Trans>Swap compound part</Trans>
             </DialogPrimitive.Title>
             <DialogPrimitive.Close asChild>
               <Button variant="ghost" size="icon" aria-label={t`Close`}>
@@ -64,19 +64,19 @@ export function SwapModuleDrawer({
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={t`Search modules`}
-              aria-label={t`Search modules`}
+              placeholder={t`Search compound parts`}
+              aria-label={t`Search compound parts`}
             />
             {category && !hasSame ? (
               <p className="mt-2 text-xs text-muted-foreground">
-                <Trans>No other modules in this category</Trans>
+                <Trans>No other compound parts in this category</Trans>
               </p>
             ) : null}
           </div>
           <ul className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
             {shown.length === 0 ? (
               <li className="px-2 py-6 text-center text-sm text-muted-foreground">
-                <Trans>No module matches</Trans>
+                <Trans>No compound part matches</Trans>
               </li>
             ) : (
               shown.map((module) => (

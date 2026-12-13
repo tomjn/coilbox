@@ -408,7 +408,7 @@ describe("module containers (#3272)", () => {
   it("names the lifted piece and its game", () => {
     const one = module([piece("root"), piece("barrel", lifted())]);
     expect(moduleGeometryRefusal(one)).toBe(
-      "This module holds a piece from Beyond All Reason: barrel. Geometry lifted from a game cannot be uploaded to the hub.",
+      "This compound part holds a piece from Beyond All Reason: barrel. Geometry lifted from a game cannot be uploaded to the hub.",
     );
   });
 
@@ -420,7 +420,7 @@ describe("module containers (#3272)", () => {
       piece("sleeve", lifted()),
     ]);
     expect(moduleGeometryRefusal(two)).toBe(
-      "This module holds pieces from Beyond All Reason and XTA: root, barrel, sleeve. Geometry lifted from a game cannot be uploaded to the hub.",
+      "This compound part holds pieces from Beyond All Reason and XTA: root, barrel, sleeve. Geometry lifted from a game cannot be uploaded to the hub.",
     );
   });
 
@@ -434,7 +434,7 @@ describe("module containers (#3272)", () => {
   it("refuses a mesh with no record of where it came from", () => {
     const mesh = module([piece("root"), piece("hull", { meshId: "m0" })]);
     expect(moduleGeometryRefusal({ ...mesh, geometry: "AAAA" })).toBe(
-      "This module holds meshes with no record of where they came from: hull. Only meshes imported from your own model file can be shared.",
+      "This compound part holds meshes with no record of where they came from: hull. Only meshes imported from your own model file can be shared.",
     );
   });
 
@@ -449,7 +449,7 @@ describe("module containers (#3272)", () => {
   it("refuses the maker's own mesh when the payload does not carry it", () => {
     const mesh = module([piece("root"), piece("hull", own)]);
     expect(moduleGeometryRefusal(mesh)).toBe(
-      "This module names meshes it does not carry: hull.",
+      "This compound part names meshes it does not carry: hull.",
     );
   });
 
@@ -475,7 +475,7 @@ describe("module containers (#3272)", () => {
 
   it("refuses a payload that is not a module at all", () => {
     expect(moduleGeometryRefusal({ name: "x" })).toBe(
-      "That module could not be read.",
+      "That compound part could not be read.",
     );
   });
 });
