@@ -302,6 +302,25 @@ mod tests {
         assert_eq!(parse_reg_sz(""), None);
     }
 
+    /// The folder names are in no single console code page, so a read that goes
+    /// through one cannot return them all (issue #5902).
+    #[cfg(windows)]
+    #[test]
+    fn a_non_ascii_registry_value_survives_a_read() {
+        let key = format!(r"HKCU\Software\coilbox-test-{}", std::process::id());
+        let value = r"C:\Jeux été\Игры\游戏\Beyond All Reason";
+        let reg = |args: &[&str]| {
+            let status = coilbox_proc::command("reg").args(args).status().unwrap();
+            assert!(status.success(), "reg {args:?}");
+        };
+        reg(&["add", &key, "/v", "InstallLocation", "/d", value, "/f"]);
+        let read = registry_string(&key, "InstallLocation");
+        let absent = registry_string(&key, "NoSuchValue");
+        reg(&["delete", &key, "/f"]);
+        assert_eq!(read, Some(PathBuf::from(value)));
+        assert_eq!(absent, None);
+    }
+
     #[test]
     fn libraries_come_from_the_install_folder_and_its_vdf() {
         let tmp = std::env::temp_dir().join("content_steam_test_libraries");
