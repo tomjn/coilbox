@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { NodeEmphasis } from "../../conquest/galaxy3d/GalaxyView";
 import { type GalaxyDoc, NEUTRAL } from "../../conquest/model";
-import { TYPE_COLOR } from "../../runlite/galaxyAdapter";
+import { RUN_DIM, TYPE_COLOR } from "../../runlite/galaxyAdapter";
 import type { Campaign } from "../model";
 import { missionStates } from "../progress";
 import {
@@ -29,6 +30,7 @@ function overlay(
   locations: (string | undefined)[],
   done = 0,
   mode: CampaignMapMode = "play",
+  map: GalaxyDoc = doc,
 ) {
   const campaign = {
     missions: locations.map((location, i) => ({ id: `m${i}`, location })),
@@ -38,7 +40,7 @@ function overlay(
     completedMissionIds,
     updatedAt: "",
   });
-  return campaignOverlay(doc, campaign, states, mode);
+  return campaignOverlay(map, campaign, states, mode);
 }
 
 describe("campaignOverlay", () => {
@@ -102,6 +104,43 @@ describe("campaignOverlay", () => {
     expect(view.pathLinks).toEqual(new Set(["a b", "b c"]));
     expect(view.choiceIds).toEqual(new Set());
     expect(view.inertIds).toEqual(new Set());
+    expect(view.emphasis).toEqual(new Map());
+  });
+
+  describe("marks a location with an available mission whatever its links (#5985)", () => {
+    const locked: NodeEmphasis = { opacity: RUN_DIM.future };
+    const scenery: NodeEmphasis = { opacity: RUN_DIM.unreachable };
+
+    it("before the campaign is started", () => {
+      expect(overlay(["b", "c"], 0).emphasis).toEqual(
+        new Map([
+          ["a", scenery],
+          ["c", locked],
+          ["d", scenery],
+        ]),
+      );
+    });
+
+    it("several links from the last finished location", () => {
+      expect(overlay(["a", "d", "b"], 1).emphasis).toEqual(
+        new Map([
+          ["b", locked],
+          ["c", scenery],
+        ]),
+      );
+    });
+
+    it("on a map that writes the link from it to the finished location", () => {
+      const reversed = { ...doc, links: [["b", "a"]] } as GalaxyDoc;
+      const view = overlay(["a", "b", "c"], 1, "play", reversed);
+      expect(view.closedLinks).toEqual(new Set(["b a"]));
+      expect(view.emphasis).toEqual(
+        new Map([
+          ["c", locked],
+          ["d", scenery],
+        ]),
+      );
+    });
   });
 });
 

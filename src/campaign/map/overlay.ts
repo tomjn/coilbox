@@ -1,7 +1,8 @@
 import { t } from "@lingui/core/macro";
+import type { NodeEmphasis } from "../../conquest/galaxy3d/GalaxyView";
 import { type GalaxyDoc, NEUTRAL } from "../../conquest/model";
 import { hslToHex } from "../../lib/teamColor";
-import { TYPE_COLOR } from "../../runlite/galaxyAdapter";
+import { RUN_DIM, TYPE_COLOR } from "../../runlite/galaxyAdapter";
 import type { Campaign } from "../model";
 import type { MissionState } from "../progress";
 import { campaignRoute } from "./route";
@@ -21,6 +22,12 @@ export interface CampaignOverlay {
   inertIds: Set<string>;
   /** Links the view must not light as a way forward, keyed as `pathLinks` is. */
   closedLinks: Set<string>;
+  /**
+   * In play mode, every location with nothing to play is faded, as Warpath
+   * fades all but its next steps. A location with an available mission then
+   * stands out on any map, with or without a lit link leading to it.
+   */
+  emphasis: Map<string, NodeEmphasis>;
 }
 
 /** A campaign's `accent` is an `H S% L%` triple, which the map view cannot read. */
@@ -69,20 +76,28 @@ export function campaignOverlay(
   const owners: Record<string, string> = {};
   const choiceIds = new Set<string>();
   const inertIds = new Set<string>();
+  const emphasis = new Map<string, NodeEmphasis>();
   for (const { id } of doc.nodes) {
     const here = route
       .filter((s) => s.location === id)
       .map((s) => states.get(s.mission.id));
     if (here.length === 0) {
       owners[id] = NEUTRAL;
-      if (mode === "play") inertIds.add(id);
+      if (mode === "play") {
+        inertIds.add(id);
+        emphasis.set(id, { opacity: RUN_DIM.unreachable });
+      }
     } else if (mode === "edit" || here.every((state) => state === "complete")) {
       owners[id] = CAMPAIGN_PLAYER;
     } else {
       owners[id] = CAMPAIGN_ENEMY;
       // Complete and locked with nothing available stays closed, as the
       // mission the location would open is the locked one.
-      (here.includes("available") ? choiceIds : inertIds).add(id);
+      if (here.includes("available")) choiceIds.add(id);
+      else {
+        inertIds.add(id);
+        emphasis.set(id, { opacity: RUN_DIM.future });
+      }
     }
   }
 
@@ -99,5 +114,6 @@ export function campaignOverlay(
         .filter(([a, b]) => owners[a] !== CAMPAIGN_PLAYER || !choiceIds.has(b))
         .map(([a, b]) => `${a} ${b}`),
     ),
+    emphasis,
   };
 }

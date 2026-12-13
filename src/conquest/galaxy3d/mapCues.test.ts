@@ -320,6 +320,33 @@ describe("mapCues on a Warpath run", () => {
     expect(where(cues, "attackable")).toEqual(["isle", "port"]);
   });
 
+  it("marks a choice before the player holds anything (#5985)", () => {
+    // Nothing is the player's yet, as on a campaign not yet started.
+    const unstarted = mapCues({
+      galaxy,
+      owners: { ...owners, home: "blue", north: "blue", port: "blue" },
+      playerFactionId: "red",
+      run: { choices: new Set(["east"]) },
+    });
+    expect(where(unstarted, "attackable")).toEqual(["east"]);
+    expect(unstarted.links.map((l) => l.tone)).not.toContain("choice");
+  });
+
+  it("marks a choice several links from the player's locations (#5985)", () => {
+    // Far is two links from the player's home, past east.
+    const distant = run({ run: { choices: new Set(["far"]) } });
+    expect(where(distant, "attackable")).toEqual(["far"]);
+    expect(link(distant, "east", "far").tone).toBe("plain");
+  });
+
+  it("does not mark a hidden choice", () => {
+    const cues = run({
+      run: { choices: new Set(["far"]) },
+      visible: new Set(["home", "north", "east"]),
+    });
+    expect(where(cues, "attackable")).toEqual([]);
+  });
+
   it("has no contested or owned links, and ignores the conquest set", () => {
     const cues = run({ attackable: new Set(["far"]) });
     expect(cues.links.map((l) => l.tone)).not.toContain("contested");
