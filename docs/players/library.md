@@ -393,6 +393,8 @@ Rescan at the top looks for folders again and reads every one.
 
 Turn on Read only for a folder you do not want coilbox to change. It is on already for a Beyond All Reason or Zero-K folder that coilbox finds, and you can turn it off. Coilbox tells you when it first adds one of those folders.
 
+If every folder is read only, coilbox has nowhere to download to. On the first launch it makes the usual game folder for you, and after that the home page offers to make it. Your read only folders stay in the list, and you can still play what is in them.
+
 Under Detection:
 
 - Scan on startup looks for the usual folders the first time you open this page.

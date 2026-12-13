@@ -450,6 +450,17 @@ fn compute_state<R: Runtime>(
     }
 }
 
+/// Whether the saved state lists a Zero-K folder. Adding, removing or
+/// recreating a folder rebuilds the state, which has to look for Zero-K again
+/// or that folder drops out of it.
+fn has_zerok_root(store: &StoreFile) -> bool {
+    store.snapshot.as_ref().is_some_and(|s| {
+        s.roots
+            .iter()
+            .any(|r| r.origins.iter().any(|o| o == "zerok"))
+    })
+}
+
 /// The player's override for the folder at `canon`, matched by canonical path
 /// the way user roots are.
 fn override_for(overrides: &[ReadOnlyOverride], canon: &Path) -> Option<bool> {
@@ -918,7 +929,7 @@ fn add_root_inner<R: Runtime>(
             forced: force && !valid,
         });
     }
-    let mut state = compute_state(app, &store, true, false);
+    let mut state = compute_state(app, &store, true, has_zerok_root(&store));
     persist(&sp, store, &mut state)?;
     Ok(state)
 }
@@ -980,7 +991,7 @@ async fn content_remove_root<R: Runtime>(app: AppHandle<R>, path: String) -> Cli
     store
         .user_roots
         .retain(|u| canonical(&resolve_stored(&u.path)) != canon);
-    let mut state = compute_state(&app, &store, true, false);
+    let mut state = compute_state(&app, &store, true, has_zerok_root(&store));
     if let Err(e) = persist(&sp, store, &mut state) {
         return CliResult::err(e);
     }
@@ -1079,7 +1090,7 @@ async fn content_recreate_root<R: Runtime>(app: AppHandle<R>, path: String) -> C
             });
         }
     }
-    let mut state = compute_state(&app, &store, true, false);
+    let mut state = compute_state(&app, &store, true, has_zerok_root(&store));
     if let Err(e) = persist(&sp, store, &mut state) {
         return CliResult::err(e);
     }
@@ -2123,5 +2134,23 @@ mod tests {
         v.as_object_mut().unwrap().remove("readOnly");
         let root: ContentRoot = serde_json::from_value(v).unwrap();
         assert!(!root.read_only);
+    }
+
+    #[test]
+    fn a_saved_zerok_folder_keeps_zerok_probing_on() {
+        let mut root = stale_root("/x", RootSource::Auto, false);
+        root.origins = origins(&["zerok"]);
+        let mut store = StoreFile {
+            snapshot: Some(ContentState {
+                roots: vec![root],
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert!(has_zerok_root(&store));
+
+        store.snapshot.as_mut().unwrap().roots[0].origins = origins(&["standard"]);
+        assert!(!has_zerok_root(&store));
+        assert!(!has_zerok_root(&StoreFile::default()));
     }
 }
