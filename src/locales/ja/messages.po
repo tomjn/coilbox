@@ -13688,6 +13688,10 @@ msgstr "バランス"
 msgid "Balance check"
 msgstr "バランスチェック"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Balance method"
+msgstr ""
+
 #: src/lego/balance.ts
 #, fuzzy
 msgid "Balance not checked."
@@ -16792,6 +16796,10 @@ msgstr ""
 
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
 msgid "Claimed. This is your hub page."
+msgstr ""
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Clans, then skill"
 msgstr ""
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -23328,6 +23336,10 @@ msgstr "エラー"
 msgid "Estimated from ramp + duration; live metrics appear once the run is under way."
 msgstr "段階的増加と時間からの推定値です。実行が始まるとリアルタイムの指標が表示されます。"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Evens out skill between teams."
+msgstr ""
+
 #: src/hub/pages/components/ItemPreview.tsx
 #, fuzzy
 msgid "Event"
@@ -29687,6 +29699,10 @@ msgstr "アップロードを一つの名前にまとめる"
 msgid "Keeps cannon stages touching"
 msgstr "キャノンの段を接したままにする"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Keeps clan members together where it can, and evens out skill."
+msgstr ""
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Keeps every piece."
@@ -31410,6 +31426,10 @@ msgstr "単体のマップと rapid パッケージ"
 #, fuzzy
 msgid "Lose this defence and the system falls — it is your homeworld."
 msgstr "この防衛に負けると星系が陥落します。ここは母星です。"
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Loser picks"
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -41332,6 +41352,10 @@ msgstr "このユニットに適用したアニメーションから生成した
 msgid "Puts <0>{unitName}.lua</0> in <1>scripts</1>, the script this unit owns, exactly as it stands. A script you have changed is never overwritten."
 msgstr "このユニットが持つスクリプトである <0>{unitName}.lua</0> を、そのままの状態で <1>scripts</1> に置きます。変更したスクリプトが上書きされることはありません。"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Puts players on teams at random."
+msgstr ""
+
 #: src/blueprint/pages/components/SubstitutionPanel.tsx
 #, fuzzy
 msgid "Putting the buildings back leaves the queues as they are. A building remembers what it was drawn as and a queue does not, so convert to the side they came from to put those back."
@@ -41594,6 +41618,7 @@ msgstr "段階的に増加中"
 #: src/hub/preview.ts
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
+#: src/multiplayer/battle/AutohostControls.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #: src/startbox/mode.ts
 #, fuzzy
@@ -44003,6 +44028,10 @@ msgstr "{name} の資源ボーナス"
 #, fuzzy
 msgid "Resource bonus: {name}"
 msgstr "資源ボーナス：{name}"
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Respect avoids"
+msgstr ""
 
 #: src/runlite/pages/components/NodeOverlays.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -46501,6 +46530,10 @@ msgstr "登録時にサーバーが確認を求めました。ログインして
 msgid "Server battles are listed here once you log in. This list is empty because coilbox has no lobby connection, not because nobody is playing."
 msgstr "ログインすると、サーバーの試合がここに表示されます。この一覧が空なのは、coilbox がロビーに接続していないためで、誰もプレイしていないわけではありません。"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Server default"
+msgstr ""
+
 #: src/multiplayer/chat/FriendRow.tsx
 #, fuzzy
 msgid "Server friend"
@@ -48023,6 +48056,7 @@ msgid "Skeletor S3O"
 msgstr "Skeletor S3O"
 
 #: src/content/pages/ReplaysPage.tsx
+#: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
 msgid "Skill"
 msgstr "スキル"
@@ -48685,6 +48719,10 @@ msgstr "範囲ダメージの直径"
 msgid "Splash falloff shape"
 msgstr "範囲ダメージの減衰形状"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Split new players"
+msgstr ""
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "Spot with the largest gap"
@@ -48699,6 +48737,10 @@ msgstr "スポット、最大の間隔"
 #, fuzzy
 msgid "Spread of individual projectiles within one burst, using the same angle transform as accuracy."
 msgstr "1 回のバースト内での各弾のばらつき。accuracy と同じ角度変換を使います。"
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Spreads new players evenly and balances the rest by skill."
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "Spring"
@@ -54112,6 +54154,10 @@ msgstr "ウォーパスは放棄されませんでした。{reason}"
 msgid "The warpath was not started. {reason}"
 msgstr "ウォーパスは開始されませんでした。{reason}"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "The weaker team picks the strongest party or player left."
+msgstr ""
+
 #: src/lego/proposePlan.ts
 #, fuzzy
 msgid "The wheels do not all hang from one piece, so the body is left for you to pick."
@@ -56798,6 +56844,10 @@ msgstr "{at} に {game} とエンジン {engine} で試行しました。所要�
 msgid "Tried so far, and none reproduced the match: {triedList}."
 msgstr "これまで試したもの（どれも試合を再現しませんでした）：{triedList}。"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Tries to put players who avoid each other on separate teams."
+msgstr ""
+
 #: src/scenario/listing.ts
 #: src/scenario/validate.ts
 #, fuzzy
@@ -58706,6 +58756,10 @@ msgstr "BAN を解除するユーザー名、IP、メールアドレス"
 
 #: src/uberstress/pages/RunPage.tsx
 msgid "Uses the Bench and Database settings for uberstress. Uncheck to benchmark an external address."
+msgstr ""
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Uses whichever method the server is set to use."
 msgstr ""
 
 #: src/profile/useHealthChecks.ts

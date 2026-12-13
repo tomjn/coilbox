@@ -11230,6 +11230,10 @@ msgstr "Balance"
 msgid "Balance check"
 msgstr "Balance check"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Balance method"
+msgstr "Balance method"
+
 #: src/lego/balance.ts
 msgid "Balance not checked."
 msgstr "Balance not checked."
@@ -13789,6 +13793,10 @@ msgstr "Claim my hub player page"
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
 msgid "Claimed. This is your hub page."
 msgstr "Claimed. This is your hub page."
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Clans, then skill"
+msgstr "Clans, then skill"
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Class"
@@ -19178,6 +19186,10 @@ msgstr "Errors"
 msgid "Estimated from ramp + duration; live metrics appear once the run is under way."
 msgstr "Estimated from ramp + duration; live metrics appear once the run is under way."
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Evens out skill between teams."
+msgstr "Evens out skill between teams."
+
 #: src/hub/pages/components/ItemPreview.tsx
 msgid "Event"
 msgstr "Event"
@@ -24392,6 +24404,10 @@ msgstr "Keep your uploads under one name"
 msgid "Keeps cannon stages touching"
 msgstr "Keeps cannon stages touching"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Keeps clan members together where it can, and evens out skill."
+msgstr "Keeps clan members together where it can, and evens out skill."
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 msgid "Keeps every piece."
 msgstr "Keeps every piece."
@@ -25803,6 +25819,10 @@ msgstr "Loose map and rapid package"
 #: src/conquest/pages/components/BattleOverlay.tsx
 msgid "Lose this defence and the system falls — it is your homeworld."
 msgstr "Lose this defence and the system falls — it is your homeworld."
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Loser picks"
+msgstr "Loser picks"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "Loses {cost}"
@@ -33931,6 +33951,10 @@ msgstr "Puts <0>{unitName}.lua</0> in <1>scripts</1>, generated from the animati
 msgid "Puts <0>{unitName}.lua</0> in <1>scripts</1>, the script this unit owns, exactly as it stands. A script you have changed is never overwritten."
 msgstr "Puts <0>{unitName}.lua</0> in <1>scripts</1>, the script this unit owns, exactly as it stands. A script you have changed is never overwritten."
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Puts players on teams at random."
+msgstr "Puts players on teams at random."
+
 #: src/blueprint/pages/components/SubstitutionPanel.tsx
 msgid "Putting the buildings back leaves the queues as they are. A building remembers what it was drawn as and a queue does not, so convert to the side they came from to put those back."
 msgstr "Putting the buildings back leaves the queues as they are. A building remembers what it was drawn as and a queue does not, so convert to the side they came from to put those back."
@@ -34146,6 +34170,7 @@ msgstr "ramping up"
 #: src/hub/preview.ts
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
+#: src/multiplayer/battle/AutohostControls.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #: src/startbox/mode.ts
 msgid "Random"
@@ -36128,6 +36153,10 @@ msgstr "Resource bonus for {name}"
 #: src/multiplayer/battle/BonusButton.tsx
 msgid "Resource bonus: {name}"
 msgstr "Resource bonus: {name}"
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Respect avoids"
+msgstr "Respect avoids"
 
 #: src/runlite/pages/components/NodeOverlays.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -38186,6 +38215,10 @@ msgstr "Server asked for verification during registration. Try logging in to ent
 msgid "Server battles are listed here once you log in. This list is empty because coilbox has no lobby connection, not because nobody is playing."
 msgstr "Server battles are listed here once you log in. This list is empty because coilbox has no lobby connection, not because nobody is playing."
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Server default"
+msgstr "Server default"
+
 #: src/multiplayer/chat/FriendRow.tsx
 msgid "Server friend"
 msgstr "Server friend"
@@ -39437,6 +39470,7 @@ msgid "Skeletor S3O"
 msgstr "Skeletor S3O"
 
 #: src/content/pages/ReplaysPage.tsx
+#: src/multiplayer/battle/AutohostControls.tsx
 msgid "Skill"
 msgstr "Skill"
 
@@ -39985,6 +40019,10 @@ msgstr "Splash diameter"
 msgid "Splash falloff shape"
 msgstr "Splash falloff shape"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Split new players"
+msgstr "Split new players"
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "Spot with the largest gap"
 msgstr "Spot with the largest gap"
@@ -39996,6 +40034,10 @@ msgstr "Spots, largest gap"
 #: src/content/unitFieldNotes.ts
 msgid "Spread of individual projectiles within one burst, using the same angle transform as accuracy."
 msgstr "Spread of individual projectiles within one burst, using the same angle transform as accuracy."
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Spreads new players evenly and balances the rest by skill."
+msgstr "Spreads new players evenly and balances the rest by skill."
 
 #: src/content/engineSettingText.ts
 msgid "Spring"
@@ -44449,6 +44491,10 @@ msgstr "The warpath was not abandoned. {reason}"
 msgid "The warpath was not started. {reason}"
 msgstr "The warpath was not started. {reason}"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "The weaker team picks the strongest party or player left."
+msgstr "The weaker team picks the strongest party or player left."
+
 #: src/lego/proposePlan.ts
 msgid "The wheels do not all hang from one piece, so the body is left for you to pick."
 msgstr "The wheels do not all hang from one piece, so the body is left for you to pick."
@@ -46633,6 +46679,10 @@ msgstr "Tried {at} with {game} on engine {engine}, in {took}."
 msgid "Tried so far, and none reproduced the match: {triedList}."
 msgstr "Tried so far, and none reproduced the match: {triedList}."
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Tries to put players who avoid each other on separate teams."
+msgstr "Tries to put players who avoid each other on separate teams."
+
 #: src/scenario/listing.ts
 #: src/scenario/validate.ts
 msgid "trigger"
@@ -48212,6 +48262,10 @@ msgstr "Username, IP or email to unban"
 #: src/uberstress/pages/RunPage.tsx
 msgid "Uses the Bench and Database settings for uberstress. Uncheck to benchmark an external address."
 msgstr "Uses the Bench and Database settings for uberstress. Uncheck to benchmark an external address."
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Uses whichever method the server is set to use."
+msgstr "Uses whichever method the server is set to use."
 
 #: src/profile/useHealthChecks.ts
 msgid "valid JSON but does not match the campaign schema"
