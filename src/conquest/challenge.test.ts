@@ -602,6 +602,37 @@ describe("conquest challenge codec", () => {
     expect("planet" in (parsed ?? {})).toBe(false);
   });
 
+  it("carries a globe through a code", () => {
+    const galaxy = generateMap(
+      { ...base, skin: "territories", projection: "globe" },
+      "t0",
+    );
+    const decoded = decodeConquestChallenge(
+      encodeConquestChallenge(galaxy) as string,
+    );
+    if (!decoded.ok) throw new Error("expected a successful decode");
+    expect(decoded.settings.projection).toBe("globe");
+    const rebuilt = galaxyFromChallenge(
+      decoded.settings,
+      { maps, names: undefined },
+      galaxy.id,
+      "t0",
+    );
+    expect(rebuilt.terrain?.projection).toBe("globe");
+    expect(rebuilt.generated?.projection).toBe("globe");
+  });
+
+  it("leaves a flat map's code without a projection", () => {
+    const galaxy = generateMap({ ...base, skin: "territories" }, "t0");
+    const settings = challengeSettingsFromGalaxy(galaxy);
+    expect(settings).not.toHaveProperty("projection");
+    for (const projection of ["flat", "cube"]) {
+      expect(
+        parseConquestChallengeSettings({ ...settings, projection }),
+      ).not.toHaveProperty("projection");
+    }
+  });
+
   it("rejects a code for a different challenge kind", async () => {
     const { encodeChallenge } = await import("../challenge/code");
     const code = encodeChallenge("warpath", {

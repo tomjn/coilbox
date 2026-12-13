@@ -249,6 +249,7 @@ export function generateCities(
       ...doc.generated,
       skin: "cities",
       ...(opts.planet ? { planet: opts.planet } : {}),
+      ...(opts.projection === "globe" ? { projection: opts.projection } : {}),
     },
     terrain: {
       image: GENERATED_CITIES_IMAGE,
@@ -256,7 +257,7 @@ export function generateCities(
       width: terrain.mapWidth,
       height: terrain.mapHeight,
       heightScale: terrain.heightScale,
-      projection: "flat",
+      projection: opts.projection ?? "flat",
     },
     linkKinds: roads.map(([a, b], i): [string, string, LinkKind] => [
       doc.nodes[a].id,

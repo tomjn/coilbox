@@ -90,6 +90,8 @@ export interface GenerateRunOpts {
   /** Cities and Territories only: the planet the generated land is built as,
    * or `random` to pick one from the seed. Absent builds the Temperate map. */
   planet?: PlanetId | "random";
+  /** Cities and Territories only: draw the generated map on a planet. */
+  projection?: "globe";
   maps: GenRunMap[];
   /** Absent -> perk-only rewards and no unit gating (full arsenal). */
   build?: GenBuildGraph;

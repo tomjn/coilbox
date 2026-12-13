@@ -151,6 +151,15 @@ describe("regenerateGalaxy and the map style", () => {
     });
   }
 
+  it("keeps a globe on a reroll", () => {
+    for (const skin of LAND) {
+      const doc = generateMap({ ...base, skin, projection: "globe" }, NOW);
+      const re = regenerateGalaxy(doc, { maps, names: undefined }, 5, NOW);
+      expect(re?.terrain?.projection, skin).toBe("globe");
+      expect(re?.generated?.projection, skin).toBe("globe");
+    }
+  });
+
   it("keeps the planet on a reroll", () => {
     const doc = generateMap(
       { ...base, skin: "territories", planet: "ice" },
