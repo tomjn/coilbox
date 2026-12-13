@@ -22904,6 +22904,7 @@ msgstr "结束任务，某支队伍所在一方失败，其他所有人获胜。
 msgid "Ends the mission with a team's side winning."
 msgstr "结束任务，某支队伍所在一方获胜。"
 
+#: src/campaign/map/overlay.ts
 #: src/hub/preview.ts
 #, fuzzy
 msgid "Enemies"
@@ -61162,6 +61163,7 @@ msgstr "昨天"
 msgid "you"
 msgstr "你"
 
+#: src/campaign/map/overlay.ts
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx

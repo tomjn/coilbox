@@ -22909,6 +22909,7 @@ msgstr "Beëindigt de missie met een verlies voor de kant van een team, en een o
 msgid "Ends the mission with a team's side winning."
 msgstr "Beëindigt de missie met een overwinning voor de kant van een team."
 
+#: src/campaign/map/overlay.ts
 #: src/hub/preview.ts
 #, fuzzy
 msgid "Enemies"
@@ -61193,6 +61194,7 @@ msgstr "Gisteren"
 msgid "you"
 msgstr "jij"
 
+#: src/campaign/map/overlay.ts
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx

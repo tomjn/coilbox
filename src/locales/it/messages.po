@@ -22909,6 +22909,7 @@ msgstr "Termina la missione con la sconfitta della fazione di una squadra e la v
 msgid "Ends the mission with a team's side winning."
 msgstr "Termina la missione con la vittoria della fazione di una squadra."
 
+#: src/campaign/map/overlay.ts
 #: src/hub/preview.ts
 #, fuzzy
 msgid "Enemies"
@@ -61193,6 +61194,7 @@ msgstr "Ieri"
 msgid "you"
 msgstr "tu"
 
+#: src/campaign/map/overlay.ts
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx

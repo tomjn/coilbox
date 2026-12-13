@@ -22909,6 +22909,7 @@ msgstr "Avslutter oppdraget med at siden til et lag taper, og alle andre vinner.
 msgid "Ends the mission with a team's side winning."
 msgstr "Avslutter oppdraget med at siden til et lag vinner."
 
+#: src/campaign/map/overlay.ts
 #: src/hub/preview.ts
 #, fuzzy
 msgid "Enemies"
@@ -61193,6 +61194,7 @@ msgstr "I går"
 msgid "you"
 msgstr "deg"
 
+#: src/campaign/map/overlay.ts
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx

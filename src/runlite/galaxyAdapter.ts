@@ -34,7 +34,7 @@ import { hasSideTrips, openFrom, successors } from "./progress";
  * Edges become undirected links (GalaxyView draws them the same either way).
  */
 
-const TYPE_COLOR: Record<RunNodeType, string> = {
+export const TYPE_COLOR: Record<RunNodeType, string> = {
   start: "#4fe6d6",
   // Battles read as danger — a clear red, distinct from the boss's pink and
   // elite's orange.

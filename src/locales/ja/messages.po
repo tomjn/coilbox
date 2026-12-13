@@ -22904,6 +22904,7 @@ msgstr "チームの陣営の敗北、それ以外の全員の勝利でミッシ
 msgid "Ends the mission with a team's side winning."
 msgstr "チームの陣営の勝利でミッションを終了します。"
 
+#: src/campaign/map/overlay.ts
 #: src/hub/preview.ts
 #, fuzzy
 msgid "Enemies"
@@ -61162,6 +61163,7 @@ msgstr "昨日"
 msgid "you"
 msgstr "自分"
 
+#: src/campaign/map/overlay.ts
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx
