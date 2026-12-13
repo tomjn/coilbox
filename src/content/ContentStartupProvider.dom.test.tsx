@@ -53,6 +53,9 @@ vi.mock("./contentState", () => ({
   setContentState: vi.fn(),
 }));
 vi.mock("./rapidPoolWarm", () => ({ warmAllRoots: step("rapid") }));
+vi.mock("./useFoundFolderNotices", () => ({
+  useFoundFolderNotices: () => {},
+}));
 vi.mock("./config", () => ({
   useContentPrefs: () => [{ autoScanOnStartup: h.autoScan, probeZeroK: false }],
   preferredTarget: (targets: unknown[]) => targets[0] ?? null,

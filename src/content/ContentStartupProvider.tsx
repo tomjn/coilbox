@@ -22,6 +22,7 @@ import {
 } from "./config";
 import { loadContentState, setContentState } from "./contentState";
 import { warmAllRoots } from "./rapidPoolWarm";
+import { useFoundFolderNotices } from "./useFoundFolderNotices";
 
 /**
  * App-launch warm-up for the Content plugin. Mounted as the plugin's `Provider`,
@@ -49,6 +50,7 @@ export default function ContentStartupProvider({
   useTimedHubLobbyServersRefresh(prefs.fetchListsInBackground !== false);
   // The game the skirmish setup last held, which is the game the player last used.
   const [skirmish] = useSkirmishDraft();
+  useFoundFolderNotices();
   const ran = useRef(false);
   // The job starts after the first render, so it reads the settings as they are
   // then and not as they were when the effect was set up.

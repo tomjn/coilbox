@@ -18,6 +18,7 @@ let held: ContentState | null = null;
 let generation = 0;
 const pending = new Map<string, Promise<ContentState>>();
 const subscribers = new Set<() => void>();
+const watchers = new Set<(state: ContentState) => void>();
 
 function publish(next: ContentState | null): void {
   // An unchanged answer keeps the old object, so a focus check that finds
@@ -25,6 +26,22 @@ function publish(next: ContentState | null): void {
   if (JSON.stringify(next) === JSON.stringify(held)) return;
   held = next;
   for (const fn of subscribers) fn();
+  if (held) for (const fn of watchers) fn(held);
+}
+
+/**
+ * Call `fn` with the held state now, if there is one, and on every change.
+ * Unlike {@link useContentState} this never asks the backend, and does not add
+ * the focus check.
+ */
+export function watchContentState(
+  fn: (state: ContentState) => void,
+): () => void {
+  watchers.add(fn);
+  if (held) fn(held);
+  return () => {
+    watchers.delete(fn);
+  };
 }
 
 /** Replace the held state, as the commands that change it do with their result. */

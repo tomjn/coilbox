@@ -69,9 +69,9 @@ export interface ContentRoot {
   bundled?: boolean;
   /**
    * Coilbox reads this folder as usual but never writes into it. On by default
-   * for a Zero-K Steam install, always on for the bundled folder, and the
-   * player can change it on any other. Absent from a snapshot written before
-   * the field existed.
+   * for a Zero-K Steam install and a Beyond All Reason folder, always on for the
+   * bundled folder, and the player can change it on any other. Absent from a
+   * snapshot written before the field existed.
    */
   readOnly?: boolean;
   /** Present when a manual root was added despite failing validation. */
