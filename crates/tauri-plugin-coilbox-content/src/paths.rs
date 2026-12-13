@@ -60,6 +60,12 @@ pub struct BaseDirs {
     pub xdg_state_home: Option<PathBuf>,
     /// `$XDG_DATA_HOME` if set. Read it through [`BaseDirs::data_home`].
     pub xdg_data_home: Option<PathBuf>,
+    /// `%APPDATA%` (windows), the roaming folder, if set.
+    pub app_data: Option<PathBuf>,
+    /// `$BAR_ASSETS_PATH` if set: the new BAR client's content folder.
+    pub bar_assets_path: Option<PathBuf>,
+    /// `$BAR_STATE_PATH` if set: the new BAR client's state folder.
+    pub bar_state_path: Option<PathBuf>,
 }
 
 impl BaseDirs {
@@ -203,7 +209,7 @@ pub fn candidate_roots(os: Os, b: &BaseDirs) -> Vec<Candidate> {
     // Layout: engine/<version>/, packages/, pool/, maps/, games/, rapid/ — already
     // recognised by `classify`/`discover_engines`. BAR ships no macOS build, but
     // the client falls back to its Linux folders there.
-    let bar_assets = match os {
+    let bar_assets = b.bar_assets_path.clone().or_else(|| match os {
         Os::Windows => b
             .local_data
             .as_ref()
@@ -211,17 +217,22 @@ pub fn candidate_roots(os: Os, b: &BaseDirs) -> Vec<Candidate> {
         Os::Linux | Os::Mac => b
             .data_home()
             .map(|d| d.join("BeyondAllReason").join("assets")),
-    };
+    });
     push(&mut out, bar_assets, "bar-assets");
 
-    // The client's write folder. Only macOS probes it so far.
-    let bar_state = match os {
-        Os::Mac => b
-            .state_home()
-            .map(|s| s.join("BeyondAllReason").join("data")),
-        Os::Windows | Os::Linux => None,
-    };
-    push(&mut out, bar_state, "bar-assets");
+    // The client's write folder, `data` under its state folder: replays, and the
+    // maps and games it keeps apart from the assets.
+    let bar_state = b.bar_state_path.clone().or_else(|| {
+        let parent = match os {
+            Os::Windows => b
+                .app_data
+                .clone()
+                .or_else(|| b.home.as_ref().map(|h| h.join("AppData").join("Roaming"))),
+            Os::Linux | Os::Mac => b.state_home(),
+        };
+        parent.map(|p| p.join("BeyondAllReason"))
+    });
+    push(&mut out, bar_state.map(|s| s.join("data")), "bar-assets");
 
     // Zero-K via Steam (opt-in). Steam installs it at
     // `<library>/steamapps/common/Zero-K` and runs it in isolation mode, so that
@@ -272,6 +283,9 @@ mod tests {
             steam_libraries: vec![],
             xdg_state_home: None,
             xdg_data_home: None,
+            app_data: Some(PathBuf::from("C:\\Users\\u\\AppData\\Roaming")),
+            bar_assets_path: None,
+            bar_state_path: None,
         }
     }
 
@@ -315,11 +329,68 @@ mod tests {
         let assets = PathBuf::from("/mnt/data")
             .join("BeyondAllReason")
             .join("assets");
-        assert_eq!(paths_for(Os::Linux, &b, "bar-assets"), vec![assets.clone()]);
         let state = PathBuf::from("/mnt/state")
             .join("BeyondAllReason")
             .join("data");
-        assert_eq!(paths_for(Os::Mac, &b, "bar-assets"), vec![assets, state]);
+        let folders = vec![assets, state];
+        assert_eq!(paths_for(Os::Linux, &b, "bar-assets"), folders);
+        assert_eq!(paths_for(Os::Mac, &b, "bar-assets"), folders);
+    }
+
+    #[test]
+    fn linux_probes_the_new_bar_clients_default_folders() {
+        let local = PathBuf::from("/home/u").join(".local");
+        assert_eq!(
+            paths_for(Os::Linux, &base(), "bar-assets"),
+            vec![
+                local.join("share").join("BeyondAllReason").join("assets"),
+                local.join("state").join("BeyondAllReason").join("data"),
+            ]
+        );
+    }
+
+    #[test]
+    fn windows_probes_the_new_bar_clients_write_folder_in_roaming_app_data() {
+        let assets = PathBuf::from("C:\\Users\\u\\AppData\\Local")
+            .join("Programs")
+            .join("BeyondAllReason")
+            .join("assets");
+        let mut b = base();
+        let state = b
+            .app_data
+            .clone()
+            .unwrap()
+            .join("BeyondAllReason")
+            .join("data");
+        assert_eq!(
+            paths_for(Os::Windows, &b, "bar-assets"),
+            vec![assets.clone(), state]
+        );
+        // Without `%APPDATA%` the client builds the folder from the home folder.
+        b.app_data = None;
+        let fallback = PathBuf::from("/home/u")
+            .join("AppData")
+            .join("Roaming")
+            .join("BeyondAllReason")
+            .join("data");
+        assert_eq!(
+            paths_for(Os::Windows, &b, "bar-assets"),
+            vec![assets, fallback]
+        );
+    }
+
+    #[test]
+    fn bar_variables_replace_the_new_clients_default_folders() {
+        let mut b = base();
+        b.bar_assets_path = Some(PathBuf::from("/games/assets"));
+        b.bar_state_path = Some(PathBuf::from("/games/state"));
+        let folders = vec![
+            PathBuf::from("/games/assets"),
+            PathBuf::from("/games/state").join("data"),
+        ];
+        for os in [Os::Windows, Os::Linux, Os::Mac] {
+            assert_eq!(paths_for(os, &b, "bar-assets"), folders, "{os:?}");
+        }
     }
 
     fn origins_for(os: Os, b: &BaseDirs, path: &str) -> Vec<String> {
