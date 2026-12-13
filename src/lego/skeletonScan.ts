@@ -50,6 +50,9 @@ export interface UnitRead {
 export interface ScanDeps {
   read(unit: ScanUnit): Promise<UnitRead>;
   infer(project: LegoProject, script: string): Promise<RoleFindings>;
+  /** The game's move definitions, which say whether a unit's movement class
+   *  is a ship. Without them the class's name decides. */
+  moveDefs?: readonly unknown[];
 }
 
 /**
@@ -84,8 +87,9 @@ export function judgeUnit(
   unit: ScanUnit,
   project: LegoProject,
   findings: RoleFindings,
+  game: { moveDefs?: readonly unknown[] } = {},
 ): UnitScan {
-  const proposal = proposePlan(project, findings);
+  const proposal = proposePlan(project, findings, game);
   const note = proposal.notes.at(-1) ?? null;
   const none: UnitScan = {
     ...unit,
@@ -137,10 +141,12 @@ export async function scanUnit(
       return nothing(read.notes[0] ?? "");
     }
     const findings = await deps.infer(read.project, read.script);
-    return judgeUnit(unit, read.project, {
-      ...findings,
-      notes: [...read.notes, ...findings.notes],
-    });
+    return judgeUnit(
+      unit,
+      read.project,
+      { ...findings, notes: [...read.notes, ...findings.notes] },
+      deps.moveDefs ? { moveDefs: deps.moveDefs } : {},
+    );
   } catch (error) {
     return nothing(error instanceof Error ? error.message : String(error));
   }

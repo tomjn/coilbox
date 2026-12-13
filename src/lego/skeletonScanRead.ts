@@ -49,10 +49,13 @@ export function skeletonScanDeps(input: {
   game: { name: string; archive: string };
   files: ArchiveFileEntry[];
   archivePath?: string;
+  /** The game's move definitions, from its unit defs read. */
+  moveDefs?: readonly unknown[];
 }): ScanDeps {
-  const { target, game, files, archivePath } = input;
+  const { target, game, files, archivePath, moveDefs } = input;
   return {
     infer: inferRoles,
+    ...(moveDefs ? { moveDefs } : {}),
     async read(unit: ScanUnit): Promise<UnitRead> {
       if (!unit.member) {
         const name = unit.unit;

@@ -146,6 +146,25 @@ describe("scanUnit", () => {
     expect(asked).toBe(false);
     expect(scan.note).toBe("armllt has no animation script in Game.");
   });
+
+  it("judges a ship by the game's move definitions", async () => {
+    const boat = unit([piece("gun", "root", [0, 9, 0])], {
+      canmove: true,
+      speed: 40,
+      movementclass: "SEA3",
+    });
+    const scan = await scanUnit(
+      scanned,
+      deps({
+        read: async () => ({ project: boat, script: "", notes: [] }),
+        infer: async () => findings([turret("gun")]),
+        moveDefs: [{ name: "SEA3", speedModClass: 3 }],
+      }),
+    );
+    expect(scan.plan).toBe("Ship");
+    expect(scan.outcome).toBe("partial");
+    expect(scan.entry?.pieces.gun?.bone).toBe("turret");
+  });
 });
 
 describe("runSkeletonScan", () => {

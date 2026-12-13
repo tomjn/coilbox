@@ -217,7 +217,14 @@ export async function inferRoles(
       }
     }
 
-    for (const { pieceName, axis } of turnedPieces(timeline)) {
+    // In the order the driver lists its roles, so a piece that turned on both
+    // of them is proposed for the first, as `OBSERVED` says.
+    const rank = (axis: number) =>
+      driver.roles.findIndex((entry) => entry.axis === axis);
+    const turned = turnedPieces(timeline).sort(
+      (a, b) => rank(a.axis) - rank(b.axis),
+    );
+    for (const { pieceName, axis } of turned) {
       const match = driver.roles.find((entry) => entry.axis === axis);
       if (!match) continue;
       if (stride && (stride.legs.length > 0 || stride.chained.has(pieceName))) {
