@@ -629,7 +629,7 @@ function ModuleBody({
                   setNameError(null);
                 }
               }}
-              aria-label={t`Module name`}
+              aria-label={t`Compound part name`}
               aria-invalid={nameError ? true : undefined}
               aria-describedby={nameError ? "module-name-error" : undefined}
             />

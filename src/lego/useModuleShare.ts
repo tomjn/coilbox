@@ -65,7 +65,7 @@ export function useSharedModuleImport(
     });
     if (!read.ok) {
       notify({
-        title: t`Could not add the module`,
+        title: t`Could not add the compound part`,
         body: read.reason,
         level: "error",
       });
@@ -104,7 +104,7 @@ export function useSharedModuleImport(
         },
         (error: unknown) =>
           notify({
-            title: t`Could not add the module`,
+            title: t`Could not add the compound part`,
             body: describeError(error),
             level: "error",
           }),

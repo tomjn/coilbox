@@ -390,7 +390,7 @@ describe("the kind filter", () => {
     expect(screen.queryByLabelText("module grid")).toBeNull();
     expect(screen.getByLabelText("part grid")).toBeTruthy();
 
-    pickTab("Modules");
+    pickTab("Compound parts");
     expect(screen.queryByLabelText("part grid")).toBeNull();
     expect(names("module grid")).toEqual(["leg", "turret"]);
   });
@@ -415,7 +415,7 @@ describe("the count", () => {
   it("is not in the filter row", () => {
     const { container } = render(<Harness />);
     const row = container.firstElementChild as HTMLElement;
-    expect(row.textContent).not.toMatch(/\d+ (parts?|modules?)/);
+    expect(row.textContent).not.toMatch(/\d+ (parts?|compound parts?)/);
   });
 });
 
@@ -429,8 +429,8 @@ describe("the section headings", () => {
     expect(headings()).toEqual([
       `Shapes ${SHAPE_KINDS.length}`,
       "Parts 3",
-      "Built in modules 1",
-      "Saved modules 2",
+      "Built in compound parts 1",
+      "Saved compound parts 2",
     ]);
   });
 
@@ -440,7 +440,7 @@ describe("the section headings", () => {
       target: { value: "e" },
     });
     expect(headings()).toContain("Parts 2 of 3");
-    expect(headings()).toContain("Saved modules 2");
+    expect(headings()).toContain("Saved compound parts 2");
   });
 
   it("leave out a section a filter empties", () => {
@@ -448,7 +448,7 @@ describe("the section headings", () => {
     fireEvent.change(screen.getByLabelText("Search the inventory"), {
       target: { value: "tur" },
     });
-    expect(headings()).toEqual(["Saved modules 1 of 2"]);
+    expect(headings()).toEqual(["Saved compound parts 1 of 2"]);
   });
 
   it("count a list as a narrowing too", () => {
@@ -516,7 +516,7 @@ describe("shapes", () => {
 
   it("are left out of the modules kind", () => {
     render(<Harness />);
-    pickTab("Modules");
+    pickTab("Compound parts");
     expect(screen.queryByLabelText("shape grid")).toBeNull();
   });
 
@@ -669,7 +669,7 @@ describe("the filter row", () => {
       "Load from file",
     ];
     expect(controls(container)).toEqual(expected);
-    for (const tab of ["Parts", "Modules"]) {
+    for (const tab of ["Parts", "Compound parts"]) {
       pickTab(tab);
       expect(controls(container)).toEqual(expected);
     }
@@ -695,10 +695,10 @@ describe("the filter row", () => {
 
   it("marks the tab in force", () => {
     render(<Filters />);
-    pickTab("Modules");
+    pickTab("Compound parts");
     expect(
       screen
-        .getByRole("tab", { name: "Modules" })
+        .getByRole("tab", { name: "Compound parts" })
         .getAttribute("aria-selected"),
     ).toBe("true");
     expect(
@@ -710,7 +710,7 @@ describe("the filter row", () => {
    *  which flooded the console with ResizeObserver errors. */
   it("has no container query on any tab", () => {
     const { container } = render(<Filters />);
-    for (const tab of ["All", "Parts", "Modules"]) {
+    for (const tab of ["All", "Parts", "Compound parts"]) {
       pickTab(tab);
       expect(container.innerHTML).not.toContain("@container");
     }
@@ -730,7 +730,7 @@ describe("the category menu", () => {
       "All categories",
       "Colourways",
       "Grey",
-      "Module categories",
+      "Compound part categories",
       "Leg",
       "Turret",
     ]);
@@ -744,7 +744,7 @@ describe("the category menu", () => {
 
   it("lists the module categories and Uncategorised on Modules", () => {
     render(<Harness known={known} />);
-    pickTab("Modules");
+    pickTab("Compound parts");
     expect(menuEntries()).toEqual([
       "All categories",
       "Leg",
@@ -755,7 +755,7 @@ describe("the category menu", () => {
 
   it("leaves Uncategorised out while every module has a category", () => {
     render(<Harness known={known.slice(0, 2)} />);
-    pickTab("Modules");
+    pickTab("Compound parts");
     expect(menuEntries()).not.toContain("Uncategorised");
   });
 
@@ -786,7 +786,7 @@ describe("the category menu", () => {
 
   it("lists only the uncategorised modules under Uncategorised", () => {
     render(<Harness known={known} />);
-    pickTab("Modules");
+    pickTab("Compound parts");
     pickCategory("Uncategorised");
     expect(names("module grid")).toEqual(["plain"]);
   });

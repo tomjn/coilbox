@@ -117,7 +117,7 @@ export async function saveCompound(
 
 export async function deleteCompound(id: string): Promise<void> {
   if (isBuiltInModule({ id })) {
-    throw new Error(t`A built in module cannot be deleted.`);
+    throw new Error(t`A built in compound part cannot be deleted.`);
   }
   await legoDelete({ kind: "compound", id });
   await refreshProjects();

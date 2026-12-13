@@ -22,7 +22,9 @@ function open(initial: { piece: string; connector: string } | null) {
     />,
   );
   fireEvent.click(
-    screen.getByRole("button", { name: "Save the selection as a module" }),
+    screen.getByRole("button", {
+      name: "Save the selection as a compound part",
+    }),
   );
   return onSave;
 }
@@ -40,7 +42,7 @@ describe("SaveCompoundPopover", () => {
   it("saves the category and tags typed beside the mount", () => {
     const onSave = open({ piece: "leg", connector: "-y" });
     fireEvent.click(screen.getByRole("button", { name: "Leg" }));
-    fireEvent.change(screen.getByLabelText("Module tags"), {
+    fireEvent.change(screen.getByLabelText("Compound part tags"), {
       target: { value: "walker, big" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -64,7 +66,9 @@ describe("SaveCompoundPopover", () => {
       <SaveCompoundPopover disabled options={() => null} onSave={vi.fn()} />,
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Save the selection as a module" }),
+      screen.getByRole("button", {
+        name: "Save the selection as a compound part",
+      }),
     );
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   });

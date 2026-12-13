@@ -16,6 +16,6 @@ afterEach(cleanup);
 describe("the empty module list", () => {
   it("says so when a filter hides everything", () => {
     render(<NoModuleMatches />);
-    expect(screen.getByText(/No module matches/)).toBeTruthy();
+    expect(screen.getByText(/No compound part matches/)).toBeTruthy();
   });
 });

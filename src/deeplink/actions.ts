@@ -214,7 +214,7 @@ export function prepareImport(code: string): PrepareImportResult {
           route: importRoute("/lego/parts", code),
           label: containerKindName("module"),
           phrase: "module",
-          detail: t`It is added to your modules, which needs Unit tools turned on in Settings.`,
+          detail: t`It is added to your compound parts, which needs Unit tools turned on in Settings.`,
         },
       };
   }

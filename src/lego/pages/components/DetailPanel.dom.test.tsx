@@ -427,8 +427,8 @@ describe("a built in module", () => {
     expect(container.textContent).toContain("Built in · 1 piece");
     expect(container.textContent).toContain("Chassis");
     expect(container.textContent).toContain("hull, plate");
-    expect(screen.queryByLabelText("Module name")).toBeNull();
-    expect(screen.queryByLabelText("Module category")).toBeNull();
+    expect(screen.queryByLabelText("Compound part name")).toBeNull();
+    expect(screen.queryByLabelText("Compound part category")).toBeNull();
   });
 
   it("offers a copy and no Share or Delete", () => {
@@ -461,7 +461,8 @@ describe("a built in module", () => {
 });
 
 describe("a saved module", () => {
-  const name = () => screen.getByLabelText("Module name") as HTMLInputElement;
+  const name = () =>
+    screen.getByLabelText("Compound part name") as HTMLInputElement;
 
   it("says it is saved, and offers Save to file, Share and Delete", () => {
     const { container } = show({ kind: "module", id: saved.id });
@@ -513,7 +514,7 @@ describe("a saved module", () => {
     fireEvent.change(name(), { target: { value: "twin turret" } });
     fireEvent.blur(name());
     expect(
-      screen.getByText("Another module already has this name"),
+      screen.getByText("Another compound part already has this name"),
     ).toBeTruthy();
     expect(name().getAttribute("aria-invalid")).toBe("true");
     expect(moduleActions.onRename).not.toHaveBeenCalled();
@@ -546,20 +547,23 @@ describe("a saved module", () => {
   it("starts from the module's own category and tags", () => {
     show({ kind: "module", id: "twin" });
     expect(
-      (screen.getByLabelText("Module category") as HTMLInputElement).value,
+      (screen.getByLabelText("Compound part category") as HTMLInputElement)
+        .value,
     ).toBe("Turret");
   });
 
   it("saves a typed category using the spelling already in use", () => {
     const { moduleActions } = show({ kind: "module", id: saved.id });
-    fireEvent.change(screen.getByLabelText("Module category"), {
+    fireEvent.change(screen.getByLabelText("Compound part category"), {
       target: { value: "turret" },
     });
-    fireEvent.blur(screen.getByLabelText("Module category"));
-    fireEvent.change(screen.getByLabelText("Module tags"), {
+    fireEvent.blur(screen.getByLabelText("Compound part category"));
+    fireEvent.change(screen.getByLabelText("Compound part tags"), {
       target: { value: "gun, gun, big" },
     });
-    fireEvent.keyDown(screen.getByLabelText("Module tags"), { key: "Enter" });
+    fireEvent.keyDown(screen.getByLabelText("Compound part tags"), {
+      key: "Enter",
+    });
     expect(moduleActions.onLabels).toHaveBeenLastCalledWith(
       expect.objectContaining({ id: saved.id, category: "Turret" }),
       { category: "Turret", tags: ["gun", "big"] },
@@ -577,16 +581,16 @@ describe("a saved module", () => {
 
   it("does not save labels that did not change", () => {
     const { moduleActions } = show({ kind: "module", id: "twin" });
-    fireEvent.blur(screen.getByLabelText("Module category"));
+    fireEvent.blur(screen.getByLabelText("Compound part category"));
     expect(moduleActions.onLabels).not.toHaveBeenCalled();
   });
 
   it("saves an emptied category as none", () => {
     const { moduleActions } = show({ kind: "module", id: "twin" });
-    fireEvent.change(screen.getByLabelText("Module category"), {
+    fireEvent.change(screen.getByLabelText("Compound part category"), {
       target: { value: "  " },
     });
-    fireEvent.blur(screen.getByLabelText("Module category"));
+    fireEvent.blur(screen.getByLabelText("Compound part category"));
     expect(moduleActions.onLabels).toHaveBeenCalledWith(other, {
       category: undefined,
       tags: [],

@@ -108,7 +108,7 @@ describe("loadModuleFromFile", () => {
     const out = await loadModuleFromFile([], known);
     expect(out).toMatchObject({
       level: "error",
-      body: "The file does not hold a module.",
+      body: "The file does not hold a compound part.",
     });
     expect(saveCompound).not.toHaveBeenCalled();
   });

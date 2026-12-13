@@ -97,7 +97,7 @@ export const NOT_IN_AN_EXPORT: string[] = localisedList([
   () =>
     t`The unit definition, the collision volume, notes, and where the unit was last exported to.`,
   () =>
-    t`Which pieces were dropped in as a module. A module is copied into the unit when it is used, so the copy is all there ever was in the model.`,
+    t`Which pieces were dropped in as a compound part. A compound part is copied into the unit when it is used, so the copy is all there ever was in the model.`,
   () =>
     t`A rotation or scale on a piece with no geometry, which the format cannot store. It comes back on the pieces below it instead, so the unit is the same shape.`,
   () =>

@@ -102,7 +102,7 @@ describe("moduleShareCode", () => {
     expect(moduleShareCode(module(lifted), null)).toEqual({
       ok: false,
       reason:
-        "This module holds a piece from Beyond All Reason: barrel. Geometry lifted from a game cannot be uploaded to the hub.",
+        "This compound part holds a piece from Beyond All Reason: barrel. Geometry lifted from a game cannot be uploaded to the hub.",
     });
   });
 });
@@ -148,7 +148,7 @@ describe("sharing the maker's own meshes (#4360)", () => {
     expect(moduleShareCode(bare, geometry())).toEqual({
       ok: false,
       reason:
-        "This module holds meshes with no record of where they came from: barrel. Only meshes imported from your own model file can be shared.",
+        "This compound part holds meshes with no record of where they came from: barrel. Only meshes imported from your own model file can be shared.",
     });
     const code = handMade({
       ...bare,
@@ -171,7 +171,7 @@ describe("sharing the maker's own meshes (#4360)", () => {
     const missing = module({ ...own, meshId: "m5" });
     expect(moduleShareCode(missing, geometry())).toEqual({
       ok: false,
-      reason: "This module names meshes it does not carry: barrel.",
+      reason: "This compound part names meshes it does not carry: barrel.",
     });
     expect(moduleShareCode(module(own), null)).toMatchObject({ ok: false });
   });
@@ -186,7 +186,7 @@ describe("sharing the maker's own meshes (#4360)", () => {
     });
     expect(readSharedModule(code, new Set())).toEqual({
       ok: false,
-      reason: "The meshes in this module could not be read.",
+      reason: "The meshes in this compound part could not be read.",
     });
   });
 
@@ -324,14 +324,14 @@ describe("readSharedModule", () => {
     expect(readSharedModule(code, new Set())).toEqual({
       ok: false,
       reason:
-        "This module holds geometry from a game, or meshes with no record that they are the maker's own, which a shared module cannot carry.",
+        "This compound part holds geometry from a game, or meshes with no record that they are the maker's own, which a shared compound part cannot carry.",
     });
   });
 
   it("refuses something that is not a module", () => {
     expect(readSharedModule("hello", new Set())).toEqual({
       ok: false,
-      reason: "That is not a coilbox module.",
+      reason: "That is not a coilbox compound part.",
     });
   });
 });

@@ -280,7 +280,11 @@ export function useLegoDocument(
     edit(() => claimForLoadout(inserted.project, inserted.rootPieceIds));
     const said = describePresets(inserted.presets);
     if (said)
-      void notify({ title: t`Module animations`, body: said, level: "info" });
+      void notify({
+        title: t`Compound part animations`,
+        body: said,
+        level: "info",
+      });
     return {
       rootPieceIds: inserted.rootPieceIds,
       held: inserted.presets.held,

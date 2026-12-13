@@ -550,7 +550,7 @@ describe("the keyboard", () => {
     ).toBe("false");
     expect(
       screen
-        .getByLabelText("Favourite the Module a module")
+        .getByLabelText("Favourite the Module a compound part")
         .getAttribute("aria-pressed"),
     ).toBe("true");
   });
@@ -571,7 +571,7 @@ describe("a module's tile", () => {
       screen
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label") ?? "tile"),
-    ).toEqual(["tile", "Favourite the Module a module"]);
+    ).toEqual(["tile", "Favourite the Module a compound part"]);
   });
 });
 

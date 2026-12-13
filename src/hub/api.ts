@@ -838,7 +838,7 @@ const KIND_LABELS_PLURAL: Record<HubListKind, MessageDescriptor> = {
   scenario: msg`Scenarios`,
   blueprint: msg`Blueprints`,
   "mod-project": msg`Unit tweak projects`,
-  module: msg`Unit builder modules`,
+  module: msg`Unit builder compound parts`,
   widget: msg`Widgets`,
 };
 
@@ -850,7 +850,7 @@ const KIND_LABELS: Record<HubListKind, MessageDescriptor> = {
   scenario: msg`Scenario`,
   blueprint: msg`Blueprint`,
   "mod-project": msg`Unit tweak project`,
-  module: msg`Unit builder module`,
+  module: msg`Unit builder compound part`,
   widget: msg`Widget`,
 };
 
@@ -869,7 +869,7 @@ export function kindLabelPlural(kind: HubListKind): string {
  * saying the hub carried four.
  */
 export function kindsPlural(): string {
-  return t`Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets`;
+  return t`Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder compound parts and widgets`;
 }
 
 /** A label to start with a capital, since a badge is not part of a sentence. */

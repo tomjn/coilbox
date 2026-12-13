@@ -130,7 +130,7 @@ describe("prepareImport for a module", () => {
     if (r.ok) {
       expect(r.plan.kind).toBe("module");
       expect(r.plan.route).toContain("/lego/parts?import=");
-      expect(r.plan.label).toBe("unit builder module");
+      expect(r.plan.label).toBe("unit builder compound part");
     }
   });
 });

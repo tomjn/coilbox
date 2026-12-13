@@ -234,7 +234,7 @@ export function rerollPart(
   const kind = rerollKind(project, pieceId);
   if (!kind) {
     return failed(
-      t`This piece is not a part or module, so it cannot be rerolled.`,
+      t`This piece is not a part or compound part, so it cannot be rerolled.`,
     );
   }
   const tries = options.tries ?? GENERATOR_TRIES;
@@ -311,13 +311,13 @@ function moduleSetup(
   if (!current) {
     return {
       ok: false as const,
-      message: t`This module is not in the module library.`,
+      message: t`This compound part is not in the compound part library.`,
     };
   }
   if (!current.category) {
     return {
       ok: false as const,
-      message: t`This module has no category, so there is no other of its kind.`,
+      message: t`This compound part has no category, so there is no other of its kind.`,
     };
   }
   const generated = project.generated;
@@ -342,7 +342,7 @@ function moduleSetup(
     const category = current.category;
     return {
       ok: false as const,
-      message: t`No other module is in the ${category} category.`,
+      message: t`No other compound part is in the ${category} category.`,
     };
   }
   return { ok: true as const, top, ref, current, slot, chassisSize, family };
@@ -371,7 +371,7 @@ export function rerollRefusal(
       ? t`No other part has this part's shape and colour.`
       : null;
   }
-  return t`This piece is not a part or module, so it cannot be rerolled.`;
+  return t`This piece is not a part or compound part, so it cannot be rerolled.`;
 }
 
 function rerollModule(
@@ -468,7 +468,7 @@ function rerollModule(
   const first = seeds[0];
   const last = seeds[seeds.length - 1];
   return failed(
-    t`No seed from ${first} to ${last} found another module that fits. Try again or change it by hand.`,
+    t`No seed from ${first} to ${last} found another compound part that fits. Try again or change it by hand.`,
   );
 }
 

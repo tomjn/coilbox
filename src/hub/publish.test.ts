@@ -128,7 +128,7 @@ describe("whyNotPublishable", () => {
       ],
     });
     expect(whyNotPublishable(publication({ code: lifted }))).toBe(
-      "This module holds a piece from Beyond All Reason: turret. Geometry lifted from a game cannot be uploaded to the hub.",
+      "This compound part holds a piece from Beyond All Reason: turret. Geometry lifted from a game cannot be uploaded to the hub.",
     );
   });
 

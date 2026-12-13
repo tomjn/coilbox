@@ -519,7 +519,7 @@ describe("fetchHubMapPacks", () => {
 describe("the kinds, as a sentence", () => {
   it("lists every kind the hub carries, in the plural", () => {
     expect(kindsPlural()).toBe(
-      "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets",
+      "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder compound parts and widgets",
     );
   });
 
@@ -558,7 +558,7 @@ describe("what a filter chip calls a kind", () => {
   });
 
   it("offers unit builder modules and widgets, which the hub lists", () => {
-    expect(kindLabelPlural("module")).toBe("Unit builder modules");
+    expect(kindLabelPlural("module")).toBe("Unit builder compound parts");
     expect(kindLabelPlural("widget")).toBe("Widgets");
     expect(describeItem("widget", null)).toBe("Widget");
   });

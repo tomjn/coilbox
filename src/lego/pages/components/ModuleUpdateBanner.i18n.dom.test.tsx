@@ -34,8 +34,8 @@ function fixtureCatalog() {
   return {
     [msg`Dismiss`.id]: "Fixture dismiss",
     [msg`${plural(count, {
-      one: "# part of this unit uses an older module.",
-      other: "# parts of this unit use an older module.",
+      one: "# part of this unit uses an older compound part.",
+      other: "# parts of this unit use an older compound part.",
     })}`.id]:
       "{count, plural, one {Fixture: # part is old.} other {Fixture: # parts are old.}}",
   };
@@ -74,7 +74,7 @@ describe("the module update banner's text", () => {
   it("stays in English when the catalog has no translation", () => {
     renderBanner([update("front"), update("back"), update("left")]);
     expect(
-      screen.getByText("3 parts of this unit use an older module."),
+      screen.getByText("3 parts of this unit use an older compound part."),
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Dismiss" })).toBeTruthy();
   });
@@ -82,7 +82,7 @@ describe("the module update banner's text", () => {
   it("follows a language change while mounted", async () => {
     renderBanner([update("front")]);
     expect(
-      screen.getByText("1 part of this unit uses an older module."),
+      screen.getByText("1 part of this unit uses an older compound part."),
     ).toBeTruthy();
     await act(async () => {
       i18n.loadAndActivate({ locale: "en", messages: fixtureCatalog() });

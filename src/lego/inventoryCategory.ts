@@ -142,7 +142,10 @@ export function categoryMenu({
       groups.push({ label: t`Colourways`, entries: colourways });
     }
     if (moduleCategories.length > 0) {
-      groups.push({ label: t`Module categories`, entries: moduleCategories });
+      groups.push({
+        label: t`Compound part categories`,
+        entries: moduleCategories,
+      });
     }
   } else if (kind === "parts") {
     const shapeEntry =

@@ -2363,8 +2363,8 @@ msgstr "{count, plural, one {# error más del registro no tiene que ver con esta
 
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
 #, fuzzy
-msgid "{count, plural, one {# part of this unit uses an older module.} other {# parts of this unit use an older module.}}"
-msgstr "{count, plural, one {# pieza de esta unidad usa un módulo antiguo.} other {# piezas de esta unidad usan un módulo antiguo.}}"
+msgid "{count, plural, one {# part of this unit uses an older compound part.} other {# parts of this unit use an older compound part.}}"
+msgstr "{count, plural, one {# pieza de esta unidad usa una pieza compuesta antigua.} other {# piezas de esta unidad usan una pieza compuesta antigua.}}"
 
 #: src/lego/model.ts
 #, fuzzy
@@ -3822,13 +3822,13 @@ msgstr ""
 
 #: src/container/names.ts
 #, fuzzy
-msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder module for {game}} other {an import for {game}}}"
-msgstr "{kind, select, campaign {una campaña para {game}} coilbox_campaign {una campaña de coilbox para {game}} preset {una plantilla para {game}} challenge {un desafío para {game}} conquest_challenge {un desafío de conquista para {game}} warpath_challenge {un desafío de Senda de guerra para {game}} setup_pack {un paquete de configuración para {game}} scenario {un escenario para {game}} keymap {una asignación de teclas para {game}} blueprint {un plano para {game}} mod_project {un proyecto de ajustes de unidades para {game}} module {un módulo del constructor de unidades para {game}} other {una importación para {game}}}"
+msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder compound part for {game}} other {an import for {game}}}"
+msgstr "{kind, select, campaign {una campaña para {game}} coilbox_campaign {una campaña de coilbox para {game}} preset {una plantilla para {game}} challenge {un desafío para {game}} conquest_challenge {un desafío de conquista para {game}} warpath_challenge {un desafío de Senda de guerra para {game}} setup_pack {un paquete de configuración para {game}} scenario {un escenario para {game}} keymap {una asignación de teclas para {game}} blueprint {un plano para {game}} mod_project {un proyecto de ajustes de unidades para {game}} module {una pieza compuesta del constructor de unidades para {game}} other {una importación para {game}}}"
 
 #: src/container/names.ts
 #, fuzzy
-msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder module} other {an import}}"
-msgstr "{kind, select, campaign {una campaña} coilbox_campaign {una campaña de coilbox} preset {una plantilla} challenge {un desafío} conquest_challenge {un desafío de conquista} warpath_challenge {un desafío de Senda de guerra} setup_pack {un paquete de configuración} scenario {un escenario} keymap {una asignación de teclas} blueprint {un plano} mod_project {un proyecto de ajustes de unidades} module {un módulo del constructor de unidades} other {una importación}}"
+msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder compound part} other {an import}}"
+msgstr "{kind, select, campaign {una campaña} coilbox_campaign {una campaña de coilbox} preset {una plantilla} challenge {un desafío} conquest_challenge {un desafío de conquista} warpath_challenge {un desafío de Senda de guerra} setup_pack {un paquete de configuración} scenario {un escenario} keymap {una asignación de teclas} blueprint {un plano} mod_project {un proyecto de ajustes de unidades} module {una pieza compuesta del constructor de unidades} other {una importación}}"
 
 #: src/hub/publish.ts
 #, fuzzy
@@ -4999,8 +4999,8 @@ msgstr "{mountName} solo admite {accepted}."
 
 #: src/lego/mountPoints.ts
 #, fuzzy
-msgid "{mountName} takes modules only."
-msgstr "{mountName} solo admite módulos."
+msgid "{mountName} takes compound parts only."
+msgstr "{mountName} solo admite piezas compuestas."
 
 #: src/lego/mountPoints.ts
 #, fuzzy
@@ -9068,8 +9068,8 @@ msgstr "Ya había una imagen de construcción que coilbox no escribió, y no se 
 
 #: src/lego/projects.ts
 #, fuzzy
-msgid "A built in module cannot be deleted."
-msgstr "Un módulo integrado no se puede eliminar."
+msgid "A built in compound part cannot be deleted."
+msgstr "Una pieza compuesta integrada no se puede eliminar."
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -9083,8 +9083,8 @@ msgstr "Una misión de campaña juega este escenario. La misión se sigue jugand
 
 #: src/container/names.ts
 #, fuzzy
-msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder module"
-msgstr "una campaña, una plantilla, un desafío, un paquete de configuración, un escenario, una asignación de teclas, un plano, un proyecto de ajustes de unidades o un módulo del constructor de unidades"
+msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder compound part"
+msgstr "una campaña, una plantilla, un desafío, un paquete de configuración, un escenario, una asignación de teclas, un plano, un proyecto de ajustes de unidades o una pieza compuesta del constructor de unidades"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -9129,6 +9129,11 @@ msgstr "Una colección"
 #, fuzzy
 msgid "A collision volume has no rotation"
 msgstr "Un volumen de colisión no tiene rotación"
+
+#: src/lego/moduleFileIo.ts
+#, fuzzy
+msgid "A compound part with this id is already installed: {installedName}."
+msgstr "Ya hay instalada una pieza compuesta con este id: {installedName}."
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -9614,11 +9619,6 @@ msgstr "Un modelo contiene los nombres de las partes, el árbol del que cuelgan 
 #: src/hub/upload/messages.ts
 msgid "A moderator took this match down from the hub, so it cannot be sent again."
 msgstr ""
-
-#: src/lego/moduleFileIo.ts
-#, fuzzy
-msgid "A module with this id is already installed: {installedName}."
-msgstr "Ya hay instalado un módulo con este id: {installedName}."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -11140,6 +11140,11 @@ msgstr "Añadir canal"
 msgid "Add collection"
 msgstr "Añadir colección"
 
+#: src/lego/pages/BuilderPage.tsx
+#, fuzzy
+msgid "Add compound part"
+msgstr "Añadir pieza compuesta"
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Add custom server"
@@ -11210,11 +11215,6 @@ msgstr "Añadir misión desde plantilla"
 #, fuzzy
 msgid "Add mission from scenario"
 msgstr "Añadir misión desde escenario"
-
-#: src/lego/pages/BuilderPage.tsx
-#, fuzzy
-msgid "Add module"
-msgstr "Añadir módulo"
 
 #: src/multiplayer/NoteButton.tsx
 #, fuzzy
@@ -12468,6 +12468,11 @@ msgstr "Otra acción para esta tecla, p. ej. areaattack"
 msgid "Another action is in progress"
 msgstr "Hay otra acción en curso"
 
+#: src/lego/compounds.ts
+#, fuzzy
+msgid "Another compound part already has this name"
+msgstr "Ya hay otra pieza compuesta con este nombre"
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Another invite is still open. Answer or close it, then open this link again."
@@ -12477,11 +12482,6 @@ msgstr "Hay otra invitación abierta. Respóndela o ciérrala y vuelve a abrir e
 #, fuzzy
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "Hay otro enlace abierto. Respóndelo o ciérralo y vuelve a abrir este enlace."
-
-#: src/lego/compounds.ts
-#, fuzzy
-msgid "Another module already has this name"
-msgstr "Ya hay otro módulo con este nombre"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -12609,8 +12609,8 @@ msgstr "Cualquiera que explore el hub podrá encontrar e importar esto."
 
 #: src/lego/pages/components/ShareModuleForm.tsx
 #, fuzzy
-msgid "Anyone who opens this gets the module in their unit builder."
-msgstr "Quien abra esto recibirá el módulo en su constructor de unidades."
+msgid "Anyone who opens this gets the compound part in their unit builder."
+msgstr "Quien abra esto recibirá la pieza compuesta en su constructor de unidades."
 
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -15188,8 +15188,8 @@ msgstr "Creado a partir de las repeticiones de tus carpetas de contenido. Totalm
 
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
-msgid "Built in modules"
-msgstr "Módulos integrados"
+msgid "Built in compound parts"
+msgstr "Piezas compuestas integradas"
 
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -16901,13 +16901,13 @@ msgstr "Limpia el estado incoherente del servidor que haya dejado un fallo o un 
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
-msgid "Click a face to place the module, which has no mount so joins by its first piece. {faceKey} next face, {twistKey} twist, Escape to stop"
-msgstr "Haz clic en una cara para colocar el módulo, que no tiene montaje, así que se une por su primera parte. {faceKey} siguiente cara, {twistKey} girar, Escape para parar"
+msgid "Click a face to place the compound part, which has no mount so joins by its first piece. {faceKey} next face, {twistKey} twist, Escape to stop"
+msgstr "Haz clic en una cara para colocar la pieza compuesta, que no tiene montaje, así que se une por su primera parte. {faceKey} siguiente cara, {twistKey} girar, Escape para parar"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
-msgid "Click a face to place the module. {faceKey} next face, {twistKey} twist, Escape to stop"
-msgstr "Haz clic en una cara para colocar el módulo. {faceKey} siguiente cara, {twistKey} girar, Escape para parar"
+msgid "Click a face to place the compound part. {faceKey} next face, {twistKey} twist, Escape to stop"
+msgstr "Haz clic en una cara para colocar la pieza compuesta. {faceKey} siguiente cara, {twistKey} girar, Escape para parar"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -17342,6 +17342,11 @@ msgstr "Desafío de Coilbox"
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Coilbox comes with the SpringMapConvNG tools. Compile needs mapcompile and Decompile needs mapdecompile."
 msgstr ""
+
+#: src/lego/moduleFileIo.ts
+#, fuzzy
+msgid "Coilbox compound part"
+msgstr "Pieza compuesta de Coilbox"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "Coilbox connects to any TASServer-compatible lobby, including one you run yourself. lobby.recoilengine.org runs uberserver, which has a full deployment guide using Docker and MariaDB. Add yours as a custom server once it is running."
@@ -17833,11 +17838,6 @@ msgstr "Asignación de teclas de Coilbox"
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 msgid "Coilbox looks for Open Annihilation where its installer puts it. If yours is somewhere else, choose the open-annihilation file."
 msgstr ""
-
-#: src/lego/moduleFileIo.ts
-#, fuzzy
-msgid "Coilbox module"
-msgstr "Módulo de Coilbox"
 
 #: src/hub/pages/components/GamePicturesControl.tsx
 #, fuzzy
@@ -18448,6 +18448,46 @@ msgstr "Completada"
 #, fuzzy
 msgid "Compose this unit's two textures from separate layers, in the channel layout the engine reads rather than the layout an image editor works in. Building replaces the texture below, the same as choosing one by hand."
 msgstr "Compón las dos texturas de esta unidad a partir de capas separadas, con la disposición de canales que lee el motor y no la que usa un editor de imágenes. Crearla sustituye la textura de abajo, igual que elegir una a mano."
+
+#: src/lego/useLegoDocument.ts
+#, fuzzy
+msgid "Compound part animations"
+msgstr "Animaciones de la pieza compuesta"
+
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Compound part categories"
+msgstr "Categorías de piezas compuestas"
+
+#: src/lego/pages/components/ModuleLabelsFields.tsx
+#, fuzzy
+msgid "Compound part category"
+msgstr "Categoría de la pieza compuesta"
+
+#: src/lego/pages/BuilderPage.tsx
+#, fuzzy
+msgid "Compound part missing"
+msgstr "Falta la pieza compuesta"
+
+#: src/lego/pages/components/DetailPanel.tsx
+#, fuzzy
+msgid "Compound part name"
+msgstr "Nombre de la pieza compuesta"
+
+#: src/lego/pages/components/ModuleLabelsFields.tsx
+#, fuzzy
+msgid "Compound part tags"
+msgstr "Etiquetas de la pieza compuesta"
+
+#: src/lego/pages/components/Inventory.tsx
+#, fuzzy
+msgid "Compound parts"
+msgstr "Piezas compuestas"
+
+#: src/lego/pages/components/LoadoutPicker.tsx
+#, fuzzy
+msgid "Compound parts locked until a campaign grants them"
+msgstr "Piezas compuestas bloqueadas hasta que una campaña las conceda"
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Compression"
@@ -19231,8 +19271,8 @@ msgstr "No se pudo añadir un arma"
 
 #: src/lego/useModuleShare.ts
 #, fuzzy
-msgid "Could not add the module"
-msgstr "No se pudo añadir el módulo"
+msgid "Could not add the compound part"
+msgstr "No se pudo añadir la pieza compuesta"
 
 #: src/multiplayer/battles/WindowsFirewall.tsx
 #, fuzzy
@@ -19360,8 +19400,8 @@ msgstr ""
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
-msgid "Could not load the module"
-msgstr "No se pudo cargar el módulo"
+msgid "Could not load the compound part"
+msgstr "No se pudo cargar la pieza compuesta"
 
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
@@ -19658,6 +19698,11 @@ msgstr "No se pudo leer: {0}"
 msgid "Could not remove its entries: {line}"
 msgstr "No se pudieron eliminar sus entradas: {line}"
 
+#: src/lego/moduleFileIo.ts
+#, fuzzy
+msgid "Could not save the compound part"
+msgstr "No se pudo guardar la pieza compuesta"
+
 #: src/lego/pages/components/SaveModelPopover.tsx
 #, fuzzy
 msgid "Could not save the model"
@@ -19667,11 +19712,6 @@ msgstr "No se pudo guardar el modelo"
 #, fuzzy
 msgid "Could not save the model: {reason}"
 msgstr "No se pudo guardar el modelo: {reason}"
-
-#: src/lego/moduleFileIo.ts
-#, fuzzy
-msgid "Could not save the module"
-msgstr "No se pudo guardar el módulo"
 
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
@@ -24091,8 +24131,8 @@ msgstr "Mapas favoritos"
 
 #: src/lego/pages/components/TileGrid.tsx
 #, fuzzy
-msgid "Favourite the {name} module"
-msgstr "Marcar el módulo {name} como favorito"
+msgid "Favourite the {name} compound part"
+msgstr "Marcar la pieza compuesta {name} como favorita"
 
 #: src/lego/pages/components/TileGrid.tsx
 #, fuzzy
@@ -28953,8 +28993,8 @@ msgstr "Es una vía de prueba y nunca de distribución. Para que {gameName} jueg
 
 #: src/deeplink/actions.ts
 #, fuzzy
-msgid "It is added to your modules, which needs Unit tools turned on in Settings."
-msgstr "Se añade a tus módulos, lo que requiere activar las herramientas de unidades en Ajustes."
+msgid "It is added to your compound parts, which needs Unit tools turned on in Settings."
+msgstr "Se añade a tus piezas compuestas, lo que requiere activar las herramientas de unidades en Ajustes."
 
 #: src/multiplayer/battles/LeftoverRelayAgent.tsx
 #, fuzzy
@@ -30710,8 +30750,8 @@ msgstr "Cargar .bos…"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
-msgid "Load a module"
-msgstr "Cargar un módulo"
+msgid "Load a compound part"
+msgstr "Cargar una pieza compuesta"
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 #, fuzzy
@@ -31015,8 +31055,8 @@ msgstr "Bloquear {pieceName}"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
-msgid "Lock module {name}"
-msgstr "Bloquear el módulo {name}"
+msgid "Lock compound part {name}"
+msgstr "Bloquear la pieza compuesta {name}"
 
 #: src/multiplayer/battle/hostSuggestion.ts
 #, fuzzy
@@ -32851,46 +32891,6 @@ msgstr "modinfo.tdf en lugar de modinfo.lua"
 msgid "Mods"
 msgstr "Mods"
 
-#: src/lego/useLegoDocument.ts
-#, fuzzy
-msgid "Module animations"
-msgstr "Animaciones del módulo"
-
-#: src/lego/inventoryCategory.ts
-#, fuzzy
-msgid "Module categories"
-msgstr "Categorías de módulos"
-
-#: src/lego/pages/components/ModuleLabelsFields.tsx
-#, fuzzy
-msgid "Module category"
-msgstr "Categoría del módulo"
-
-#: src/lego/pages/BuilderPage.tsx
-#, fuzzy
-msgid "Module missing"
-msgstr "Falta el módulo"
-
-#: src/lego/pages/components/DetailPanel.tsx
-#, fuzzy
-msgid "Module name"
-msgstr "Nombre del módulo"
-
-#: src/lego/pages/components/ModuleLabelsFields.tsx
-#, fuzzy
-msgid "Module tags"
-msgstr "Etiquetas del módulo"
-
-#: src/lego/pages/components/Inventory.tsx
-#, fuzzy
-msgid "Modules"
-msgstr "Módulos"
-
-#: src/lego/pages/components/LoadoutPicker.tsx
-#, fuzzy
-msgid "Modules locked until a campaign grants them"
-msgstr "Módulos bloqueados hasta que una campaña los conceda"
-
 #: src/conquest/planets.ts
 #, fuzzy
 msgid "Moon"
@@ -34460,6 +34460,16 @@ msgstr "Todavía no se ha definido ninguna colección para este juego."
 msgid "no command id"
 msgstr "sin id de comando"
 
+#: src/lego/pages/components/SwapModuleDrawer.tsx
+#, fuzzy
+msgid "No compound part matches"
+msgstr "Ninguna pieza compuesta coincide"
+
+#: src/lego/pages/components/ModuleFilters.tsx
+#, fuzzy
+msgid "No compound part matches. Clear the search or pick another category."
+msgstr "Ninguna pieza compuesta coincide. Borra la búsqueda o elige otra categoría."
+
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
 msgid "No config file yet"
@@ -35256,16 +35266,6 @@ msgstr "Ningún modelo coincide con \"{searchTerm}\"."
 msgid "No models yet"
 msgstr "Todavía no hay modelos"
 
-#: src/lego/pages/components/SwapModuleDrawer.tsx
-#, fuzzy
-msgid "No module matches"
-msgstr "Ningún módulo coincide"
-
-#: src/lego/pages/components/ModuleFilters.tsx
-#, fuzzy
-msgid "No module matches. Clear the search or pick another category."
-msgstr "Ningún módulo coincide. Borra la búsqueda o elige otra categoría."
-
 #: src/lego/pages/components/SaveCompoundPopover.tsx
 #, fuzzy
 msgid "No mount"
@@ -35338,13 +35338,13 @@ msgstr "No se dio ninguna orden."
 
 #: src/lego/rerollPart.ts
 #, fuzzy
-msgid "No other module is in the {category} category."
-msgstr "Ningún otro módulo está en la categoría {category}."
+msgid "No other compound part is in the {category} category."
+msgstr "Ninguna otra pieza compuesta está en la categoría {category}."
 
 #: src/lego/pages/components/SwapModuleDrawer.tsx
 #, fuzzy
-msgid "No other modules in this category"
-msgstr "No hay más módulos en esta categoría"
+msgid "No other compound parts in this category"
+msgstr "No hay más piezas compuestas en esta categoría"
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -35801,8 +35801,8 @@ msgstr "No hay scripts aquí."
 
 #: src/lego/rerollPart.ts
 #, fuzzy
-msgid "No seed from {first} to {last} found another module that fits. Try again or change it by hand."
-msgstr "Ninguna semilla de {first} a {last} encontró otro módulo que encaje. Inténtalo de nuevo o cámbialo a mano."
+msgid "No seed from {first} to {last} found another compound part that fits. Try again or change it by hand."
+msgstr "Ninguna semilla de {first} a {last} encontró otra pieza compuesta que encaje. Inténtalo de nuevo o cámbialo a mano."
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -40789,8 +40789,8 @@ msgstr "Las plantillas no cubren esto. Encárgate tú del script y escribe {call
 
 #: src/hub/api.ts
 #, fuzzy
-msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder modules and widgets"
-msgstr "Plantillas, desafíos, paquetes de configuración, escenarios, planos, proyectos de ajustes de unidades, módulos del constructor de unidades y widgets"
+msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder compound parts and widgets"
+msgstr "Plantillas, desafíos, paquetes de configuración, escenarios, planos, proyectos de ajustes de unidades, piezas compuestas del constructor de unidades y widgets"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
@@ -41203,8 +41203,8 @@ msgstr "Restaurar el arma del juego"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
-msgid "Put in another module of the same category"
-msgstr "Poner otro módulo de la misma categoría"
+msgid "Put in another compound part of the same category"
+msgstr "Poner otra pieza compuesta de la misma categoría"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -42009,6 +42009,11 @@ msgstr "Leyendo el informe de la partida…"
 msgid "Reading the build…"
 msgstr ""
 
+#: src/lego/pages/components/ShareModuleForm.tsx
+#, fuzzy
+msgid "Reading the compound part's meshes."
+msgstr "Leyendo las mallas de la pieza compuesta."
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Reading the file…"
@@ -42058,11 +42063,6 @@ msgstr "Leyendo los índices de los espejos…"
 #, fuzzy
 msgid "Reading the model."
 msgstr "Leyendo el modelo."
-
-#: src/lego/pages/components/ShareModuleForm.tsx
-#, fuzzy
-msgid "Reading the module's meshes."
-msgstr "Leyendo las mallas del módulo."
 
 #: src/content/pages/components/GameVersionsTab.tsx
 #, fuzzy
@@ -43649,8 +43649,8 @@ msgstr "Volver a sortear"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
-msgid "Reroll module"
-msgstr "Volver a sortear módulo"
+msgid "Reroll compound part"
+msgstr "Volver a sortear pieza compuesta"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -44703,13 +44703,13 @@ msgstr "Guardar como .sdz…"
 
 #: src/lego/pages/components/SaveCompoundPopover.tsx
 #, fuzzy
-msgid "Save as a module"
-msgstr "Guardar como módulo"
+msgid "Save as a compound part"
+msgstr "Guardar como pieza compuesta"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
-msgid "Save as module"
-msgstr "Guardar como módulo"
+msgid "Save as compound part"
+msgstr "Guardar como pieza compuesta"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
@@ -44792,6 +44792,11 @@ msgstr "Guardar tabla"
 msgid "Save the .glb"
 msgstr "Guardar el .glb"
 
+#: src/lego/moduleFileIo.ts
+#, fuzzy
+msgid "Save the compound part"
+msgstr "Guardar la pieza compuesta"
+
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
 msgid "Save the drawn positions"
@@ -44807,11 +44812,6 @@ msgstr "Guardar el modelo"
 msgid "Save the model file on its own"
 msgstr "Guardar solo el archivo del modelo"
 
-#: src/lego/moduleFileIo.ts
-#, fuzzy
-msgid "Save the module"
-msgstr "Guardar el módulo"
-
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
 msgid "Save the rebuilt .bos"
@@ -44819,8 +44819,8 @@ msgstr "Guardar el .bos reconstruido"
 
 #: src/lego/pages/components/SaveCompoundPopover.tsx
 #, fuzzy
-msgid "Save the selection as a module"
-msgstr "Guardar la selección como módulo"
+msgid "Save the selection as a compound part"
+msgstr "Guardar la selección como pieza compuesta"
 
 #: src/lego/generatorStyles.ts
 #, fuzzy
@@ -44914,6 +44914,11 @@ msgstr "Guardado {savedAt}"
 msgid "Saved as preset"
 msgstr "Guardada como plantilla"
 
+#: src/lego/pages/components/Inventory.tsx
+#, fuzzy
+msgid "Saved compound parts"
+msgstr "Piezas compuestas guardadas"
+
 #: src/content/index.ts
 #, fuzzy
 msgid "Saved configs"
@@ -44970,11 +44975,6 @@ msgstr "Se guarda en tu llavero al añadir el inicio de sesión."
 #, fuzzy
 msgid "Saved keymaps"
 msgstr "Asignaciones de teclas guardadas"
-
-#: src/lego/pages/components/Inventory.tsx
-#, fuzzy
-msgid "Saved modules"
-msgstr "Módulos guardados"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -45463,6 +45463,11 @@ msgstr "Buscar unidades modificadas"
 msgid "Search changed units, or \"hp > 3000\""
 msgstr "Buscar unidades modificadas, o \"hp > 3000\""
 
+#: src/lego/pages/components/SwapModuleDrawer.tsx
+#, fuzzy
+msgid "Search compound parts"
+msgstr "Buscar piezas compuestas"
+
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
 msgid "Search downloads"
@@ -45528,11 +45533,6 @@ msgstr "Buscar modelos"
 #, fuzzy
 msgid "Search models and games"
 msgstr "Buscar modelos y juegos"
-
-#: src/lego/pages/components/SwapModuleDrawer.tsx
-#, fuzzy
-msgid "Search modules"
-msgstr "Buscar módulos"
 
 #: src/multiplayer/chat/UserPicker.tsx
 #, fuzzy
@@ -49374,8 +49374,8 @@ msgstr "Dejar de colocar {what}"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
-msgid "Stop placing a part, a module or a connector"
-msgstr "Dejar de colocar una pieza, un módulo o un conector"
+msgid "Stop placing a part, a compound part or a connector"
+msgstr "Dejar de colocar una pieza, una pieza compuesta o un conector"
 
 #: src/content/pages/components/FolderRow.tsx
 msgid "Stop reading this folder. Nothing in it is deleted."
@@ -49651,8 +49651,8 @@ msgstr "Intercambiar"
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SwapModuleDrawer.tsx
 #, fuzzy
-msgid "Swap module"
-msgstr "Cambiar módulo"
+msgid "Swap compound part"
+msgstr "Cambiar pieza compuesta"
 
 #: src/startbox/StartBoxControls.tsx
 #, fuzzy
@@ -50439,6 +50439,11 @@ msgstr "Es un archivo JSON, pero no lo creó coilbox. Una exportación de coilbo
 msgid "That is a single coilbox blueprint rather than a file of them. Import it with the Import button instead."
 msgstr "Es un solo plano de coilbox, no un archivo de planos. Impórtalo con el botón Importar."
 
+#: src/lego/moduleShare.ts
+#, fuzzy
+msgid "That is not a coilbox compound part."
+msgstr "No es una pieza compuesta de coilbox."
+
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
 msgid "That is not a coilbox keymap."
@@ -50448,11 +50453,6 @@ msgstr "No es una asignación de teclas de coilbox."
 #, fuzzy
 msgid "That is not a coilbox link."
 msgstr "No es un enlace de coilbox."
-
-#: src/lego/moduleShare.ts
-#, fuzzy
-msgid "That is not a coilbox module."
-msgstr "No es un módulo de coilbox."
 
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -50855,6 +50855,11 @@ msgstr "No se pudo volver a leer el script compilado como BOS: {bosError}"
 #, fuzzy
 msgid "The compiler could not run: {error}"
 msgstr "No se pudo ejecutar el compilador: {error}"
+
+#: src/lego/moduleFile.ts
+#, fuzzy
+msgid "The compound part in the file could not be read."
+msgstr "No se pudo leer la pieza compuesta del archivo."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -51312,8 +51317,8 @@ msgstr "El archivo difiere de lo que escribió la última exportación, así que
 
 #: src/lego/moduleFile.ts
 #, fuzzy
-msgid "The file does not hold a module."
-msgstr "El archivo no contiene un módulo."
+msgid "The file does not hold a compound part."
+msgstr "El archivo no contiene una pieza compuesta."
 
 #: src/lego/moduleFile.ts
 #, fuzzy
@@ -52609,8 +52614,8 @@ msgstr "La carga máxima que puede tener el escudo, que se reduce con el daño d
 
 #: src/lego/moduleShare.ts
 #, fuzzy
-msgid "The meshes in this module could not be read."
-msgstr "No se pudieron leer las mallas de este módulo."
+msgid "The meshes in this compound part could not be read."
+msgstr "No se pudieron leer las mallas de esta pieza compuesta."
 
 #: src/lego/liftIntoUnit.ts
 #, fuzzy
@@ -52716,11 +52721,6 @@ msgstr "El modelo no nombra ninguna."
 #, fuzzy
 msgid "The model's second texture, which the engine reads as glow in red and shine in green rather than as a picture. Kept with the unit and written back out by the export, but nothing here draws it."
 msgstr "La segunda textura del modelo, que el motor lee como brillo en rojo y reflejo en verde en lugar de como imagen. Se guarda con la unidad y la exportación la vuelve a escribir, pero aquí nada la dibuja."
-
-#: src/lego/moduleFile.ts
-#, fuzzy
-msgid "The module in the file could not be read."
-msgstr "No se pudo leer el módulo del archivo."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -54233,8 +54233,8 @@ msgstr "Estas sumas difieren de los datos de daño del gráfico de la partida. E
 
 #: src/lego/pages/components/ShareModuleForm.tsx
 #, fuzzy
-msgid "These textures are too large for a code or are not in coilbox's texture store, so the module arrives without them: {leftOut}"
-msgstr "Estas texturas son demasiado grandes para un código o no están en el almacén de texturas de coilbox, así que el módulo llega sin ellas: {leftOut}"
+msgid "These textures are too large for a code or are not in coilbox's texture store, so the compound part arrives without them: {leftOut}"
+msgstr "Estas texturas son demasiado grandes para un código o no están en el almacén de texturas de coilbox, así que la pieza compuesta llega sin ellas: {leftOut}"
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -54554,6 +54554,31 @@ msgstr "Este clip es demasiado grande para importarlo desde el archivo comprimid
 #, fuzzy
 msgid "This collection has no units in it yet."
 msgstr "Esta colección todavía no tiene unidades."
+
+#: src/lego/rerollPart.ts
+#, fuzzy
+msgid "This compound part has no category, so there is no other of its kind."
+msgstr "Esta pieza compuesta no tiene categoría, así que no hay otra de su tipo."
+
+#: src/lego/moduleShare.ts
+#, fuzzy
+msgid "This compound part holds geometry from a game, or meshes with no record that they are the maker's own, which a shared compound part cannot carry."
+msgstr "Esta pieza compuesta contiene geometría de un juego, o mallas sin constancia de que sean del propio creador, lo que una pieza compuesta compartida no puede llevar."
+
+#: src/lego/moduleShare.ts
+#, fuzzy
+msgid "This compound part is {size} KB, over the {limit} KB a code can carry."
+msgstr "Esta pieza compuesta ocupa {size} KB, más de los {limit} KB que admite un código."
+
+#: src/lego/rerollPart.ts
+#, fuzzy
+msgid "This compound part is not in the compound part library."
+msgstr "Esta pieza compuesta no está en la biblioteca de piezas compuestas."
+
+#: src/lego/moduleShare.ts
+#, fuzzy
+msgid "This compound part was made by a newer version of coilbox."
+msgstr "Esta pieza compuesta se creó con una versión más nueva de coilbox."
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -55184,31 +55209,6 @@ msgstr "Este modelo ocupa {modelSize}, más de los {previewCap} que lee una vist
 msgid "This model was opened from inside a packed archive, which holds no path to write back to. Save it to a chosen path instead."
 msgstr "Este modelo se abrió desde dentro de un archivo comprimido empaquetado, que no guarda ninguna ruta en la que volver a escribir. Guárdalo en una ruta que elijas."
 
-#: src/lego/rerollPart.ts
-#, fuzzy
-msgid "This module has no category, so there is no other of its kind."
-msgstr "Este módulo no tiene categoría, así que no hay otro de su tipo."
-
-#: src/lego/moduleShare.ts
-#, fuzzy
-msgid "This module holds geometry from a game, or meshes with no record that they are the maker's own, which a shared module cannot carry."
-msgstr "Este módulo contiene geometría de un juego, o mallas sin constancia de que sean del propio creador, lo que un módulo compartido no puede llevar."
-
-#: src/lego/moduleShare.ts
-#, fuzzy
-msgid "This module is {size} KB, over the {limit} KB a code can carry."
-msgstr "Este módulo ocupa {size} KB, más de los {limit} KB que admite un código."
-
-#: src/lego/rerollPart.ts
-#, fuzzy
-msgid "This module is not in the module library."
-msgstr "Este módulo no está en la biblioteca de módulos."
-
-#: src/lego/moduleShare.ts
-#, fuzzy
-msgid "This module was made by a newer version of coilbox."
-msgstr "Este módulo se creó con una versión más nueva de coilbox."
-
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
 msgid "This mutator would overwrite {gameName}'s own post-processing, listed under Needs attention above."
@@ -55296,8 +55296,8 @@ msgstr "Esta parte es de {pieceGame}. Esta unidad es para {unitGameName}."
 
 #: src/lego/rerollPart.ts
 #, fuzzy
-msgid "This piece is not a part or module, so it cannot be rerolled."
-msgstr "Esta pieza no es una parte ni un módulo, así que no se puede volver a sortear."
+msgid "This piece is not a part or compound part, so it cannot be rerolled."
+msgstr "Esta pieza no es una parte ni una pieza compuesta, así que no se puede volver a sortear."
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -55901,8 +55901,8 @@ msgstr "Esta unidad no tiene parte raíz."
 
 #: src/lego/variant.ts
 #, fuzzy
-msgid "This unit has no weapon module to change."
-msgstr "Esta unidad no tiene módulo de arma que cambiar."
+msgid "This unit has no weapon compound part to change."
+msgstr "Esta unidad no tiene pieza compuesta de arma que cambiar."
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -56004,8 +56004,8 @@ msgstr "falta el archivo de geometría de esta unidad (404). Se escribió al imp
 
 #: src/lego/variant.ts
 #, fuzzy
-msgid "This unit's job fixes its weapon's size and shape, and the module library has no other weapon of its kind, so there is nothing to change."
-msgstr "El trabajo de esta unidad fija el tamaño y la forma de su arma, y la biblioteca de módulos no tiene otra arma de su tipo, así que no hay nada que cambiar."
+msgid "This unit's job fixes its weapon's size and shape, and the compound part library has no other weapon of its kind, so there is nothing to change."
+msgstr "El trabajo de esta unidad fija el tamaño y la forma de su arma, y la biblioteca de piezas compuestas no tiene otra arma de su tipo, así que no hay nada que cambiar."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -57455,30 +57455,30 @@ msgstr ""
 msgid "unit builder"
 msgstr "constructor de unidades"
 
+#: src/container/names.ts
+#, fuzzy
+msgid "unit builder compound part"
+msgstr "pieza compuesta del constructor de unidades"
+
+#: src/hub/api.ts
+#, fuzzy
+msgid "Unit builder compound part"
+msgstr "Pieza compuesta del constructor de unidades"
+
+#: src/container/names.ts
+#, fuzzy
+msgid "unit builder compound parts"
+msgstr "piezas compuestas del constructor de unidades"
+
+#: src/hub/api.ts
+#, fuzzy
+msgid "Unit builder compound parts"
+msgstr "Piezas compuestas del constructor de unidades"
+
 #: src/lego/index.ts
 #, fuzzy
 msgid "Unit builder guide"
 msgstr "Guía del constructor de unidades"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "unit builder module"
-msgstr "módulo del constructor de unidades"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Unit builder module"
-msgstr "Módulo del constructor de unidades"
-
-#: src/container/names.ts
-#, fuzzy
-msgid "unit builder modules"
-msgstr "módulos del constructor de unidades"
-
-#: src/hub/api.ts
-#, fuzzy
-msgid "Unit builder modules"
-msgstr "Módulos del constructor de unidades"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 msgid "Unit corpses and heaps"
@@ -58163,6 +58163,11 @@ msgstr "Actualizar coilbox"
 msgid "Update Coilbox"
 msgstr "Actualizar Coilbox"
 
+#: src/lego/pages/BuilderPage.tsx
+#, fuzzy
+msgid "Update compound part"
+msgstr "Actualizar pieza compuesta"
+
 #: src/downloads/pages/components/HubEngineList.tsx
 msgid "Update engine {version}"
 msgstr ""
@@ -58171,11 +58176,6 @@ msgstr ""
 #, fuzzy
 msgid "Update from library"
 msgstr "Actualizar desde la biblioteca"
-
-#: src/lego/pages/BuilderPage.tsx
-#, fuzzy
-msgid "Update module"
-msgstr "Actualizar módulo"
 
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
 #, fuzzy
@@ -60014,8 +60014,8 @@ msgstr "Qué parte de la unidad editar"
 
 #: src/lego/importS3o.ts
 #, fuzzy
-msgid "Which pieces were dropped in as a module. A module is copied into the unit when it is used, so the copy is all there ever was in the model."
-msgstr "Qué partes se añadieron como módulo. Un módulo se copia en la unidad al usarlo, así que la copia es lo único que hubo en el modelo."
+msgid "Which pieces were dropped in as a compound part. A compound part is copied into the unit when it is used, so the copy is all there ever was in the model."
+msgstr "Qué partes se añadieron como pieza compuesta. Una pieza compuesta se copia en la unidad al usarla, así que la copia es lo único que hubo en el modelo."
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -60053,13 +60053,13 @@ msgstr ""
 
 #: src/lego/shortcuts.ts
 #, fuzzy
-msgid "While placing a part or module, join by its next face"
-msgstr "Al colocar una pieza o módulo, unir por su siguiente cara"
+msgid "While placing a part or compound part, join by its next face"
+msgstr "Al colocar una pieza o pieza compuesta, unir por su siguiente cara"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
-msgid "While placing a part or module, turn it a quarter about the face"
-msgstr "Al colocar una pieza o módulo, girarla un cuarto alrededor de la cara"
+msgid "While placing a part or compound part, turn it a quarter about the face"
+msgstr "Al colocar una pieza o pieza compuesta, girarla un cuarto alrededor de la cara"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

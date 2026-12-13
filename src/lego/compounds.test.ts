@@ -398,7 +398,7 @@ describe("validateCompoundName", () => {
 
   it("rejects a name another module already has, regardless of case", () => {
     expect(validateCompoundName(compounds, "a", "Wheel")).toBe(
-      "Another module already has this name",
+      "Another compound part already has this name",
     );
   });
 

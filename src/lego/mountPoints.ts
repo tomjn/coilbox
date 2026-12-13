@@ -140,7 +140,7 @@ export function mountPartRefusal(
   const mount = mountPointAt(pieceById(project, parentId), connector);
   if (!mount) return null;
   const mountName = mount.name;
-  return t`${mountName} takes modules only.`;
+  return t`${mountName} takes compound parts only.`;
 }
 
 /**

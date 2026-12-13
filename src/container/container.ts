@@ -434,7 +434,7 @@ export function moduleGeometryRefusal(payload: unknown): string | null {
       ? (payload as Record<string, unknown>)
       : undefined;
   const pieces = doc?.pieces;
-  if (!Array.isArray(pieces)) return "That module could not be read.";
+  if (!Array.isArray(pieces)) return "That compound part could not be read.";
 
   const liftedNames: string[] = [];
   const games: string[] = [];
@@ -461,13 +461,13 @@ export function moduleGeometryRefusal(payload: unknown): string | null {
 
   if (liftedNames.length > 0) {
     const what = liftedNames.length === 1 ? "a piece" : "pieces";
-    return `This module holds ${what} from ${joinNames(games)}: ${liftedNames.join(", ")}. Geometry lifted from a game cannot be uploaded to the hub.`;
+    return `This compound part holds ${what} from ${joinNames(games)}: ${liftedNames.join(", ")}. Geometry lifted from a game cannot be uploaded to the hub.`;
   }
   if (meshNames.length > 0) {
-    return `This module holds meshes with no record of where they came from: ${meshNames.join(", ")}. Only meshes imported from your own model file can be shared.`;
+    return `This compound part holds meshes with no record of where they came from: ${meshNames.join(", ")}. Only meshes imported from your own model file can be shared.`;
   }
   if (ownNames.length > 0 && typeof doc?.geometry !== "string") {
-    return `This module names meshes it does not carry: ${ownNames.join(", ")}.`;
+    return `This compound part names meshes it does not carry: ${ownNames.join(", ")}.`;
   }
   return null;
 }

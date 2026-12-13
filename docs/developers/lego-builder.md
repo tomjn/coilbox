@@ -18,7 +18,7 @@ Go to **Units** and press **New unit**. **Blank** gives you an empty unit with o
 
 **Name it.** The name at the top left is what the unit is called in the overview. Under it is the export name, which is the base name of every file the export writes, and a Lua identifier, so it is lower case with underscores. It follows the title until you set it to something of its own.
 
-**Add parts.** The **Inventory** tab of the strip along the bottom holds the parts and modules. Search it, narrow it by colourway, and click a part to add it. With a part selected in the unit, the new part is [joined](#joins) to a free face of it, in this order: top, front, back, left, right, bottom. The selected piece stays selected, so clicking more parts fills its other faces. Once every face has a part joined to it, the next goes on the face with the fewest. Collapse the strip with the chevron when you are done reaching for parts.
+**Add parts.** The **Inventory** tab of the strip along the bottom holds the parts and compound parts. Search it, narrow it by colourway, and click a part to add it. With a part selected in the unit, the new part is [joined](#joins) to a free face of it, in this order: top, front, back, left, right, bottom. The selected piece stays selected, so clicking more parts fills its other faces. Once every face has a part joined to it, the next goes on the face with the fewest. Collapse the strip with the chevron when you are done reaching for parts.
 
 **Place a part on a face.** With nothing selected, or with a piece that has no faces such as `base` or a flare, clicking a part in the strip starts placing it. Hover a face of any part and a translucent copy shows where it will go. Click to add it there, joined to that face. While placing, `N` joins it by its next face and `T` turns it a quarter turn about the face. `Escape`, or clicking the same part in the strip again, stops. In a unit with no parts yet there is no face to hover, so click anywhere in the view to add the first part at the origin.
 
@@ -57,7 +57,7 @@ The ones worth learning first are `G`, `R` and `S` for the three gizmo modes, `F
 
 ### The piece actions
 
-The buttons down the left of the 3D view act on the selected piece: duplicate, paste, [save as a module](#save-a-module), delete. They are in the view rather than the sidebar because that is where the piece is.
+The buttons down the left of the 3D view act on the selected piece: duplicate, paste, [save as a compound part](#save-a-compound-part), delete. They are in the view rather than the sidebar because that is where the piece is.
 
 Copy and paste go through the system clipboard, so they cross windows. Copy a leg in one unit, paste it into another. Anything on the clipboard that is not a piece is rejected with a reason. A pasted piece whose part is not in any installed pack still pastes: the names, the hierarchy and the transforms are real work, so they are kept and the missing geometry is reported rather than dropped.
 
@@ -83,7 +83,7 @@ Every part has six faces, named for the unit's directions: top, bottom, front, b
 
 **Copies.** Duplicate keeps the original's join. Mirroring a part, in place or as a copy, joins the copy to the face where its reflection sits, and so does a twin made in symmetry mode. When no face is there, the copy is free. A twin follows its partner: slide the partner along its face and the twin stays joined, drag the partner free and the twin goes free too. A pasted part lands free, keeping the joins inside what you copied.
 
-**Symmetry round the axis.** The symmetry options next to the button switch a new piece from one mirrored twin to a ring of copies round the vertical axis of the root piece, from 2 to 12 of them. Place a leg and the others follow it at equal angles. Each copy keeps the original's role and is a module instance of its own, so a ring of legs is not a walker by itself. A piece on the axis waits until it is moved off it. Change the count and the selected ring gains or loses copies in one undo step. Break in the piece panel lets the ring go and leaves the pieces where they are.
+**Symmetry round the axis.** The symmetry options next to the button switch a new piece from one mirrored twin to a ring of copies round the vertical axis of the root piece, from 2 to 12 of them. Place a leg and the others follow it at equal angles. Each copy keeps the original's role and is a compound part instance of its own, so a ring of legs is not a walker by itself. A piece on the axis waits until it is moved off it. Change the count and the selected ring gains or loses copies in one undo step. Break in the piece panel lets the ring go and leaves the pieces where they are.
 
 ## Generated shapes
 
@@ -126,7 +126,7 @@ There is no Wheel entry among the shapes. Use a cylinder, a tube or a cone. When
 
 If a wheel is later turned by hand so its axle is off x, the problems list warns under Skeleton, as in `"lwheel1" turns about x but "cylinder" has its axle along y.` A sphere is not turned, because it has no axle.
 
-The built in Wheel module is a pack part, not a shape.
+The built in Wheel compound part is a pack part, not a shape.
 
 ### Resize a shape
 
@@ -153,7 +153,7 @@ A shape takes team colour only where the atlas's alpha channel says so, as a par
 
 ### Connectors on a shape
 
-A shape's connectors are worked out from its kind and size, so they move when it is resized. They join like a part's: you can place a part or a module on them and save joins to them.
+A shape's connectors are worked out from its kind and size, so they move when it is resized. They join like a part's: you can place a part or a compound part on them and save joins to them.
 
 - A cylinder or tube has one at the middle of each end and four round the side.
 - A cone has one on its flat bottom, one on its top when it is cut, and none at a point.
@@ -168,87 +168,87 @@ A shape is written into the `.s3o`, `.glb` and `.obj` with its UVs inside its sw
 
 A model with a shape cannot be turned back into a project. Opening an exported `.s3o` as a project matches each piece to a part from the installed packs. A shape is not a pack part, so the model is refused, and the message names the first piece that did not match. Keep the unit's project if you might want to change it.
 
-## Modules
+## Compound parts
 
-A module is an assembly you saved to use again, such as a leg, a turret or a cab. Build it once out of parts, save it, and drop it into the next unit. Earlier versions of coilbox called modules compounds. Modules saved under that name load unchanged.
+A compound part is an assembly you saved to use again, such as a leg, a turret or a cab. Build it once out of parts, save it, and drop it into the next unit. Earlier versions of coilbox called compound parts compounds, and later modules. Anything saved under either name loads unchanged.
 
-Modules are the answer to "where do I get a leg from". The alternative is copying pieces out of somebody else's game, which is somebody else's work and somebody else's licence. A module is yours.
+Compound parts are the answer to "where do I get a leg from". The alternative is copying pieces out of somebody else's game, which is somebody else's work and somebody else's licence. A compound part is yours.
 
-### Save a module
+### Save a compound part
 
-Select the top piece of the assembly and press **Save as a module** in the left-hand toolbar. Select several pieces to save them as one module, and they keep their places against each other. A small panel asks for three things:
+Select the top piece of the assembly and press **Save as a compound part** in the left-hand toolbar. Select several pieces to save them as one compound part, and they keep their places against each other. A small panel asks for three things:
 
-- **Mounts on the unit by** is the connector that joins the module to a unit. It opens on the connector at the lowest point of the first piece, which is the bottom face of a leg or a turret. Choose another, or **No mount**.
-- **Category** is one word or two. The list offers Chassis, Wheel, Leg, Turret, Arm and Detail, plus the categories you already use. A module with no category is Uncategorised.
+- **Mounts on the unit by** is the connector that joins the compound part to a unit. It opens on the connector at the lowest point of the first piece, which is the bottom face of a leg or a turret. Choose another, or **No mount**.
+- **Category** is one word or two. The list offers Chassis, Wheel, Leg, Turret, Arm and Detail, plus the categories you already use. A compound part with no category is Uncategorised.
 - **Tags** are extra words to search by, separated by commas.
 
-Press **Save** and the strip opens on your modules. The module takes the name of its top piece. It keeps every piece under the selection, their roles, how they sit against each other and the joins between them. It also keeps the animation presets that move its pieces, such as **Turret sweep** for a turret. The unit's [builder settings](#units-that-build) go with it only when a build preset does.
+Press **Save** and the strip opens on your compound parts. The compound part takes the name of its top piece. It keeps every piece under the selection, their roles, how they sit against each other and the joins between them. It also keeps the animation presets that move its pieces, such as **Turret sweep** for a turret. The unit's [builder settings](#units-that-build) go with it only when a build preset does.
 
-### Add a module to a unit
+### Add a compound part to a unit
 
-Click a module in the inventory to start placing it, the same way you [place a part on a face](#build-a-unit). Hover a connector of any part and a translucent copy of the whole module shows where it will go, with its mount on that connector. `N` moves the mount to the next connector of its piece, and `T` turns the module a quarter turn. `Escape`, or clicking the module again, stops. Click to add it. That is one undo step, and with symmetry on it adds the twin too.
+Click a compound part in the inventory to start placing it, the same way you [place a part on a face](#build-a-unit). Hover a connector of any part and a translucent copy of the whole compound part shows where it will go, with its mount on that connector. `N` moves the mount to the next connector of its piece, and `T` turns the compound part a quarter turn. `Escape`, or clicking the compound part again, stops. Click to add it. That is one undo step, and with symmetry on it adds the twin too.
 
-Hold `Alt` and click a module to add it to the selected piece at once. It joins a free face by its mount, choosing the face the way a part from the strip does. If the selected piece has no free face, the mount lands on the piece's origin. In a unit with no parts yet there is nothing to hover, so a plain click adds the module at once too.
+Hold `Alt` and click a compound part to add it to the selected piece at once. It joins a free face by its mount, choosing the face the way a part from the strip does. If the selected piece has no free face, the mount lands on the piece's origin. In a unit with no parts yet there is nothing to hover, so a plain click adds the compound part at once too.
 
-A module with no mount joins by whichever connector of its first piece faces back at the face you hover, and the view says it has no mount. With `Alt`, its first piece lands on the selected piece's origin. When the mount is on a piece deeper in the module, the module is placed with that connector on the face, but no join is saved.
+A compound part with no mount joins by whichever connector of its first piece faces back at the face you hover, and the view says it has no mount. With `Alt`, its first piece lands on the selected piece's origin. When the mount is on a piece deeper in the compound part, the compound part is placed with that connector on the face, but no join is saved.
 
-Piece names are made unique as the module lands, because two pieces called `barrel` would be one piece too few for a script.
+Piece names are made unique as the compound part lands, because two pieces called `barrel` would be one piece too few for a script.
 
-The module's presets are added to the unit's. A preset the unit already has keeps its settings. A notice says what was added, what the unit already had, and what was held back because a role is missing. A single leg's walk, for example, waits for a leg on the other side. With symmetry on, the twin is that leg, and the walk is added with it.
+The compound part's presets are added to the unit's. A preset the unit already has keeps its settings. A notice says what was added, what the unit already had, and what was held back because a role is missing. A single leg's walk, for example, waits for a leg on the other side. With symmetry on, the twin is that leg, and the walk is added with it.
 
-### Two of the same module
+### Two of the same compound part
 
-A unit can hold the same module more than once, and each copy animates on its own. Every piece remembers the module it came from and which copy it belongs to, so two build arms are two arms rather than one arm and a spare. A preset written for one build arm or one set of legs is written for each copy: each arm aims at the build target, and each set of legs walks in a thread of its own. The Animation panel says how many it found, as in "Aim while building, 2 build arms". All the copies share one set of preset settings ([issue #4315](https://github.com/tomjn/coilbox/issues/4315)).
+A unit can hold the same compound part more than once, and each copy animates on its own. Every piece remembers the compound part it came from and which copy it belongs to, so two build arms are two arms rather than one arm and a spare. A preset written for one build arm or one set of legs is written for each copy: each arm aims at the build target, and each set of legs walks in a thread of its own. The Animation panel says how many it found, as in "Aim while building, 2 build arms". All the copies share one set of preset settings ([issue #4315](https://github.com/tomjn/coilbox/issues/4315)).
 
-A duplicate or a pasted copy of a whole module is another copy of it. A piece duplicated inside a module, such as a second barrel on the same turret, stays part of that copy. A piece dragged out of a module to hang off something else stops being part of it. Pieces that came from no module count as one copy between them, so a unit built without modules gets the script it always had.
+A duplicate or a pasted copy of a whole compound part is another copy of it. A piece duplicated inside a compound part, such as a second barrel on the same turret, stays part of that copy. A piece dragged out of a compound part to hang off something else stops being part of it. Pieces that came from no compound part count as one copy between them, so a unit built without compound parts gets the script it always had.
 
-### Swap a module
+### Swap a compound part
 
-A piece that came from a module has a **Swap module** button under **Change part** in the piece panel. It lists the other modules, with those in the same category first, and has a search box. Pick one and it replaces the whole copy the piece belongs to, in one undo step.
+A piece that came from a compound part has a **Swap compound part** button under **Change part** in the piece panel. It lists the other compound parts, with those in the same category first, and has a search box. Pick one and it replaces the whole copy the piece belongs to, in one undo step.
 
-- If the old module was joined to a face, the new one joins the same face by its own mount, with the same twist. If it was free, the new one takes its place.
-- Pieces you hung on the old module move to the new piece with the same role. Any with no match go under the new module's top piece, and a notice names them.
-- The new module's presets are added the same way as when you add a module. A preset that only the old module's pieces needed is removed, and the notice names it.
+- If the old compound part was joined to a face, the new one joins the same face by its own mount, with the same twist. If it was free, the new one takes its place.
+- Pieces you hung on the old compound part move to the new piece with the same role. Any with no match go under the new compound part's top piece, and a notice names them.
+- The new compound part's presets are added the same way as when you add a compound part. A preset that only the old compound part's pieces needed is removed, and the notice names it.
 - Only the selected copy changes. Its mirror twin is a copy of its own and stays as it was.
 
-### When a module changes
+### When a compound part changes
 
-When a module you used has changed, coilbox offers to update the unit. It never updates a unit by itself. Open a unit, or save a module while a unit is open, and a banner above the view lists each copy made from an older version of its module, as in "turret uses an older Turret". **Update** replaces that copy with the current module the way Swap module does, in one undo step. If you have edited pieces of that copy, the row says how many the update resets. **Dismiss** hides the banner until a module changes again or you open another unit.
+When a compound part you used has changed, coilbox offers to update the unit. It never updates a unit by itself. Open a unit, or save a compound part while a unit is open, and a banner above the view lists each copy made from an older version of its compound part, as in "turret uses an older Turret". **Update** replaces that copy with the current compound part the way Swap compound part does, in one undo step. If you have edited pieces of that copy, the row says how many the update resets. **Dismiss** hides the banner until a compound part changes again or you open another unit.
 
-Only a change to a module's pieces, presets, mount or builder settings counts. A new name, category or tags does not. A built in module counts as changed when an app update changes it. A copy added before coilbox began recording module versions is never offered an update.
+Only a change to a compound part's pieces, presets, mount or builder settings counts. A new name, category or tags does not. A built in compound part counts as changed when an app update changes it. A copy added before coilbox began recording compound part versions is never offered an update.
 
-Delete a module and its copies stay in your units as they are. The piece panel then shows "Module missing" above Swap module. Pieces added by the **Weapon** and **Build arm** buttons are never offered an update.
+Delete a compound part and its copies stay in your units as they are. The piece panel then shows "Compound part missing" above Swap compound part. Pieces added by the **Weapon** and **Build arm** buttons are never offered an update.
 
 ### The inventory
 
-The Inventory tab lists parts and modules in one place. The **All**, **Parts** and **Modules** buttons choose which kinds show, and one search box covers both. **Recent** lists what you last added to any unit, newest first, and keeps the last 24. **Favourites** lists the items you starred. Point at a tile and click its star, or focus one and press `F`, to mark it. Click the button again to see everything. Both lists belong to you, not to a unit, and an item that is no longer installed drops out of them. The Lego parts page has the same inventory without the add-to-unit step.
+The Inventory tab lists parts and compound parts in one place. The **All**, **Parts** and **Compound parts** buttons choose which kinds show, and one search box covers both. **Recent** lists what you last added to any unit, newest first, and keeps the last 24. **Favourites** lists the items you starred. Point at a tile and click its star, or focus one and press `F`, to mark it. Click the button again to see everything. Both lists belong to you, not to a unit, and an item that is no longer installed drops out of them. The Lego parts page has the same inventory without the add-to-unit step.
 
-Everything is in one grid, under the headings Shapes, Parts, Built in modules and Saved modules. Each heading counts its section, as in "Parts 373", and says "Parts 12 of 373" while a search, a category or a list narrows it. A section with nothing to show is left out. The arrow keys move through every section as one list.
+Everything is in one grid, under the headings Shapes, Parts, Built in compound parts and Saved compound parts. Each heading counts its section, as in "Parts 373", and says "Parts 12 of 373" while a search, a category or a list narrows it. A section with nothing to show is left out. The arrow keys move through every section as one list.
 
 **All categories** lists every part, with each shape's colourways side by side. Choose a colourway in the category menu and the Parts section shows each shape once, in that colourway, so clicking a tile adds that colourway. A shape the colourway does not have is left out. The bundled pack's one mixed part spans two colourways, so it is listed under every colourway. The heading then counts the colourway, as in "Parts 125" for the bundled pack's 124 shapes and the mixed part. The Change part drawer narrows the same way.
 
-Clicking a tile also opens it in the panel beside the grid, in place of whatever the panel showed before. A part shows its size, its colourways, its tags and where it came from in the source file. Click another colourway to show that part instead. In the builder, when the part is the one being placed, the new colourway is placed instead. A shape shows its kind and default size, with **Add** in the builder. A module shows its pieces and, when it was lifted from a game, the game and units it came from, with **Place** in the builder. The panel closes with its X or Escape. On the Lego parts page it stays in view while the grid scrolls.
+Clicking a tile also opens it in the panel beside the grid, in place of whatever the panel showed before. A part shows its size, its colourways, its tags and where it came from in the source file. Click another colourway to show that part instead. In the builder, when the part is the one being placed, the new colourway is placed instead. A shape shows its kind and default size, with **Add** in the builder. A compound part shows its pieces and, when it was lifted from a game, the game and units it came from, with **Place** in the builder. The panel closes with its X or Escape. On the Lego parts page it stays in view while the grid scrolls.
 
-With **Modules** chosen there is a category menu beside the search box. Search needs every term to appear in a module's name, category or tags. Click one of your own modules to rename it, change its category and tags, save it to a file, share it or delete it from the panel. The name, category and tags save when you press Enter or leave the field, and Escape gives up an edit. A module lifted from a game cannot be saved to a file.
+With **Compound parts** chosen there is a category menu beside the search box. Search needs every term to appear in a compound part's name, category or tags. Click one of your own compound parts to rename it, change its category and tags, save it to a file, share it or delete it from the panel. The name, category and tags save when you press Enter or leave the field, and Escape gives up an edit. A compound part lifted from a game cannot be saved to a file.
 
-### Built in modules
+### Built in compound parts
 
-The Inventory lists a set of modules that come with the app, under a "Built in modules" heading above your own. There are nine: a wheel, an axle with two wheels, a turret with a barrel and a muzzle flare, a leg, a pair of legs, a build arm, a hull section, a long hull section and a deck plate. Each one has its roles, joins, mount, category and tags set, and carries the presets that drive it: **Wheels turning** for the wheels, **Walk, two legs** for the legs, **Turret sweep** and **Recoil on firing** for the turret, and **Aim while building** and **Nano from the nozzle** for the arm. The turret and the build arm are the same pieces the Weapon and Build arm buttons add.
+The Inventory lists a set of compound parts that come with the app, under a "Built in compound parts" heading above your own. There are nine: a wheel, an axle with two wheels, a turret with a barrel and a muzzle flare, a leg, a pair of legs, a build arm, a hull section, a long hull section and a deck plate. Each one has its roles, joins, mount, category and tags set, and carries the presets that drive it: **Wheels turning** for the wheels, **Walk, two legs** for the legs, **Turret sweep** and **Recoil on firing** for the turret, and **Aim while building** and **Nano from the nozzle** for the arm. The turret and the build arm are the same pieces the Weapon and Build arm buttons add.
 
 A single leg is the front left one. Its walk needs a right leg too, so it is held back until the unit has one. The pair of legs brings the walk with it.
 
-You cannot rename, relabel or delete a built in module. Its panel has **Make my own copy** instead, which saves a copy among your own modules with a new id and a name like "Wheel copy", and opens the copy in the panel. The copy is yours to change.
+You cannot rename, relabel or delete a built in compound part. Its panel has **Make my own copy** instead, which saves a copy among your own compound parts with a new id and a name like "Wheel copy", and opens the copy in the panel. The copy is yours to change.
 
-Built in modules are not files. The app builds them each time it loads the parts pack, from parts in the bundled pack, so they work with any atlas. Each has a fixed id starting `builtin.`, which stays the same between versions. If you replace the bundled pack with one that lacks a part a built in module uses, that module does not appear.
+Built in compound parts are not files. The app builds them each time it loads the parts pack, from parts in the bundled pack, so they work with any atlas. Each has a fixed id starting `builtin.`, which stays the same between versions. If you replace the bundled pack with one that lacks a part a built in compound part uses, that compound part does not appear.
 
-### Share a module as a file
+### Share a compound part as a file
 
-Click a module and choose **Save to file** in the panel to write it to a `.coilbox-module.json` file, which you can send to someone else. Built in modules can be saved too. **Load from file**, beside the module list in the strip and at the top of the Lego parts page, adds a module from a file to your own.
+Click a compound part and choose **Save to file** in the panel to write it to a `.coilbox-module.json` file, which you can send to someone else. Built in compound parts can be saved too. **Load from file**, beside the compound part list in the strip and at the top of the Lego parts page, adds a compound part from a file to your own.
 
-- A module that uses parts no installed pack has still loads, and a warning lists the parts that are missing.
-- If you already have a module with the same id, coilbox asks whether to **Replace** it or **Keep both**. Closing the question keeps both.
+- A compound part that uses parts no installed pack has still loads, and a warning lists the parts that are missing.
+- If you already have a compound part with the same id, coilbox asks whether to **Replace** it or **Keep both**. Closing the question keeps both.
 - A name you already use gets a number, as in "Turret 2".
-- A saved built in module loads as a copy of your own.
+- A saved built in compound part loads as a copy of your own.
 - A file from a newer version of coilbox is refused.
 
 The file holds the same text a copied piece puts on the clipboard, so you can also paste a file's contents into a unit.
@@ -263,7 +263,7 @@ The **Loadouts** button is under the game picker in the unit's card. Its popover
 - **Duplicate** copies the current loadout, pieces included.
 - **Delete** removes a loadout and its own pieces. Delete down to one and the unit has no loadouts again.
 
-Each piece is either part of the chassis, which every loadout shares, or the current loadout's own. An edit to the chassis shows in every loadout. A module you add while the unit has loadouts goes into the current one. A part you add goes on the chassis. To change which a piece is, select it and pick **Every loadout** or **Only** the current loadout in the popover. Making a shared piece a loadout's own leaves a copy in every other loadout, so nothing disappears from one you are not looking at. A piece under a loadout's own piece goes with its parent.
+Each piece is either part of the chassis, which every loadout shares, or the current loadout's own. An edit to the chassis shows in every loadout. A compound part you add while the unit has loadouts goes into the current one. A part you add goes on the chassis. To change which a piece is, select it and pick **Every loadout** or **Only** the current loadout in the popover. Making a shared piece a loadout's own leaves a copy in every other loadout, so nothing disappears from one you are not looking at. A piece under a loadout's own piece goes with its parent.
 
 Each loadout has its own presets, generated or hand written script, unit definition fields and build settings. Everything else belongs to the chassis.
 
@@ -287,15 +287,15 @@ A loadout can be an upgrade of another ([issue #3286](https://github.com/tomjn/c
 
 A chain is a line. The popover greys out a loadout that would make a loop, and one that another loadout already upgrades from. A saved file that holds a loop or a branch still opens, and the problems list reports it. Deleting a loadout in the middle of a chain links the next one to the one before it.
 
-The switch and the Compare loadouts drawer list loadouts in chain order, and a column says which loadout it is from. In the drawer, each cell also shows what changed from the loadout before: a stat's difference (`+50`), or a mount marked `added`, `removed` or `was <module>`. The chain is stored and shown only. Writing it into a game as morph or upgrade data is decided in [issue #3287](https://github.com/tomjn/coilbox/issues/3287), so an export does not carry it yet.
+The switch and the Compare loadouts drawer list loadouts in chain order, and a column says which loadout it is from. In the drawer, each cell also shows what changed from the loadout before: a stat's difference (`+50`), or a mount marked `added`, `removed` or `was <compound part>`. The chain is stored and shown only. Writing it into a game as morph or upgrade data is decided in [issue #3287](https://github.com/tomjn/coilbox/issues/3287), so an export does not carry it yet.
 
 A loadout you are not looking at keeps its pieces as they were. If you deleted the chassis piece one of them hung off, it goes on the root piece when you switch back. If the chassis took its name meanwhile, it gets a number on the end.
 
 ### Mount points
 
-A mount point marks a connector of a chassis piece as the place a module goes ([issue #3279](https://github.com/tomjn/coilbox/issues/3279)). Select the piece, pick a connector under **Mount points**, then name it and type the module categories that fit, separated by commas. Mount points show in the viewport as orange squares, and the panel and the piece tree say what sits on each.
+A mount point marks a connector of a chassis piece as the place a compound part goes ([issue #3279](https://github.com/tomjn/coilbox/issues/3279)). Select the piece, pick a connector under **Mount points**, then name it and type the compound part categories that fit, separated by commas. Mount points show in the viewport as orange squares, and the panel and the piece tree say what sits on each.
 
-A module can only be placed on a mount point if its category is in the list, ignoring case. A module with no category does not fit, and a mount with no categories takes nothing. Swapping a module on a mount follows the same rule, and a part from the strip is refused. The message names the categories the mount takes. A module placed on a mount joins the loadout you are editing. Pasting or adding without choosing a face never picks a mount point. Dragging a module onto a mount joins it by the same rule, and a module that does not fit, or a plain part, lands free where you drop it with the same message.
+A compound part can only be placed on a mount point if its category is in the list, ignoring case. A compound part with no category does not fit, and a mount with no categories takes nothing. Swapping a compound part on a mount follows the same rule, and a part from the strip is refused. The message names the categories the mount takes. A compound part placed on a mount joins the loadout you are editing. Pasting or adding without choosing a face never picks a mount point. Dragging a compound part onto a mount joins it by the same rule, and a compound part that does not fit, or a plain part, lands free where you drop it with the same message.
 
 ## Judging size
 
@@ -489,7 +489,7 @@ Its script sets build stance. That one is written for every unit, builder or not
 
 ### Units that fight
 
-The **Weapon** button above the piece list (the crosshair) adds a weapon module in one step: a turret, a barrel pointing forward and an empty muzzle flare at the barrel's end, each with its role set. It also applies **Turret sweep** and **Recoil on firing**, and it is one undo step.
+The **Weapon** button above the piece list (the crosshair) adds a weapon compound part in one step: a turret, a barrel pointing forward and an empty muzzle flare at the barrel's end, each with its role set. It also applies **Turret sweep** and **Recoil on firing**, and it is one undo step.
 
 Every turret and aim point on the unit is listed under **Weapons** in the Animation panel, with a picker for what it fires. The picker offers the weapons in the workshop projects for the unit's game, then the game's own weapon table. Beside a pick it shows the weapon's range, damage and reload time. **Arc, degrees** narrows where it can fire, and **Facing, degrees right** turns that arc away from the front. Left empty, the arc is the engine's full circle.
 
@@ -748,11 +748,11 @@ A unit started from a plan holds ordinary empty pieces, one per bone, with their
 
 A piece with no `bone` is free, and changing a proportion never moves it. A copy of a bone, by duplicate, paste, mirror or a ring, is free. A bone moved to hang off a different piece is free too, because the plan places a bone against its own parent. A unit made before skeletons existed has neither field and opens as it always has. A unit made from a plan that this version of coilbox does not have still opens, and keeps its record and its bones.
 
-A skeleton is for a whole unit, and a [module](#modules) is for a part of one, so they are kept separate. A module never carries a `bone`.
+A skeleton is for a whole unit, and a [compound part](#compound-parts) is for a part of one, so they are kept separate. A compound part never carries a `bone`.
 
 ### Generated units
 
-`generateUnit` in `src/lego/generate.ts` makes a unit from a seed, a body plan, a job (assault, artillery, scout, builder or anti-air) and a size (small, medium or large). It has no screen yet. It starts from the plan's skeleton with each length rolled in the job's range for it, times the plan's default and the job's factor for the size, and each count, such as axles, anywhere in its range. A length the job has no range for is rolled within 15% of the default. Then it hangs modules from the library on it: a chassis section on the first of the torso, deck, body, hull or base bones the plan has, or its root if it has none, scaled to a share of the unit's width that depends on the job, and the job's turret or build arm on the chassis's top face.
+`generateUnit` in `src/lego/generate.ts` makes a unit from a seed, a body plan, a job (assault, artillery, scout, builder or anti-air) and a size (small, medium or large). It has no screen yet. It starts from the plan's skeleton with each length rolled in the job's range for it, times the plan's default and the job's factor for the size, and each count, such as axles, anywhere in its range. A length the job has no range for is rolled within 15% of the default. Then it hangs compound parts from the library on it: a chassis section on the first of the torso, deck, body, hull or base bones the plan has, or its root if it has none, scaled to a share of the unit's width that depends on the job, and the job's turret or build arm on the chassis's top face.
 
 The jobs are data, in `src/lego/generatorJobs.json`. Adding a job means adding an entry there. Each entry has:
 
@@ -760,11 +760,11 @@ The jobs are data, in `src/lego/generatorJobs.json`. Adding a job means adding a
 - `bulk`, the chassis's width as a share of the unit's, rolled between the two.
 - `size`, a factor for each of `small`, `medium` and `large`, each above the one before.
 - `proportions`, a range for each length the job shapes, by the body plan's name for it. The range multiplies the plan's default and the size factor. With `against`, it multiplies the value rolled for that other proportion instead, so `bodyLength` against `legLength` is the body's length over the leg's. A plan without the proportion ignores the rule.
-- `slots`, the modules to hang, in order. The first is the one chassis. A slot has a module `category`, optional `tags` (modules carrying all of them are chosen from, or any of the category if none does), a `count` range, an optional `scale` range times the chassis's scale, and optional `roles` rules by piece role. A role rule has `stretch`, a range times the piece's length along its own y axis (a barrel's length), and `pitch`, the elevation range the piece is held to. Only a role that can be limited in pitch takes one.
+- `slots`, the compound parts to hang, in order. The first is the one chassis. A slot has a compound part `category`, optional `tags` (compound parts carrying all of them are chosen from, or any of the category if none does), a `count` range, an optional `scale` range times the chassis's scale, and optional `roles` rules by piece role. A role rule has `stretch`, a range times the piece's length along its own y axis (a barrel's length), and `pitch`, the elevation range the piece is held to. Only a role that can be limited in pitch takes one.
 
-An artillery unit gets a barrel two to three times the length, an anti-air unit a barrel held to aim between level and 85 degrees upward, and a scout a turret about half the size or none. The turret's aim script already turns its barrel to any elevation, and a pitch limit on the barrel makes it refuse targets outside that range, so the roles and presets needed no change. Every number in the file is a choice, not a measurement. `generatorJobs.test.ts` reads each job and checks that every category and tag it names is in the built in module library, that every role exists, and that every bulk, proportion, scale, stretch and pitch range has a minimum below its maximum. A `count` may be fixed, such as `[1, 1]`.
+An artillery unit gets a barrel two to three times the length, an anti-air unit a barrel held to aim between level and 85 degrees upward, and a scout a turret about half the size or none. The turret's aim script already turns its barrel to any elevation, and a pitch limit on the barrel makes it refuse targets outside that range, so the roles and presets needed no change. Every number in the file is a choice, not a measurement. `generatorJobs.test.ts` reads each job and checks that every category and tag it names is in the built in compound part library, that every role exists, and that every bulk, proportion, scale, stretch and pitch range has a minimum below its maximum. A `count` may be fixed, such as `[1, 1]`.
 
-The same seed, plan, job and size, with the same parts pack, module library and ids, always give the same unit. Every choice rolls from its own random stream, seeded from the inputs and the name of the choice, so adding a choice later changes no other. The unit's notes say which inputs made it. `generated` on the unit holds the inputs and, for each slot such as `weapon.1`, the id of the module that filled it and of the instance its pieces share.
+The same seed, plan, job and size, with the same parts pack, compound part library and ids, always give the same unit. Every choice rolls from its own random stream, seeded from the inputs and the name of the choice, so adding a choice later changes no other. The unit's notes say which inputs made it. `generated` on the unit holds the inputs and, for each slot such as `weapon.1`, the id of the compound part that filled it and of the instance its pieces share.
 
 ## Health, cost and stats
 

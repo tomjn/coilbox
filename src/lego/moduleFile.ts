@@ -54,7 +54,7 @@ export function parseModuleFile(
     unknown
   > | null;
   if (!envelope || envelope.marker !== CLIPBOARD_MARKER) {
-    return { ok: false, reason: t`The file does not hold a module.` };
+    return { ok: false, reason: t`The file does not hold a compound part.` };
   }
   // A clipboard payload has no file version and is accepted as version 1.
   if (
@@ -70,7 +70,7 @@ export function parseModuleFile(
   if (!parsed.ok) {
     return {
       ok: false,
-      reason: t`The module in the file could not be read.`,
+      reason: t`The compound part in the file could not be read.`,
     };
   }
   const unplaced = piecesWithoutGame(envelope.project);

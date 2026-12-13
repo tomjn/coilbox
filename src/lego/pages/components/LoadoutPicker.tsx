@@ -423,7 +423,7 @@ function ModuleLocks({
   const held = heldModules(project);
   if (held.length === 0) return null;
   const locked = new Set(project.lockedModules ?? []);
-  const lockModuleLabel = (name: string) => t`Lock module ${name}`;
+  const lockModuleLabel = (name: string) => t`Lock compound part ${name}`;
   const unitName = project.unitName;
   const reason = lock?.locked
     ? (lockReason(lock, moduleName)?.toLowerCase() ?? "")
@@ -431,7 +431,7 @@ function ModuleLocks({
   return (
     <div className="space-y-1">
       <p className="text-xs text-muted-foreground">
-        <Trans>Modules locked until a campaign grants them</Trans>
+        <Trans>Compound parts locked until a campaign grants them</Trans>
       </p>
       <ul className="space-y-0.5">
         {held.map((id) => (

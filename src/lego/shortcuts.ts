@@ -124,7 +124,7 @@ export const SHORTCUTS: Shortcut[] = [
     id: "place-face",
     group: "Transform",
     get description() {
-      return t`While placing a part or module, join by its next face`;
+      return t`While placing a part or compound part, join by its next face`;
     },
     combos: [{ key: "n", mod: false, shift: false }],
   },
@@ -132,7 +132,7 @@ export const SHORTCUTS: Shortcut[] = [
     id: "place-twist",
     group: "Transform",
     get description() {
-      return t`While placing a part or module, turn it a quarter about the face`;
+      return t`While placing a part or compound part, turn it a quarter about the face`;
     },
     combos: [{ key: "t", mod: false, shift: false }],
   },
@@ -140,7 +140,7 @@ export const SHORTCUTS: Shortcut[] = [
     id: "place-stop",
     group: "Transform",
     get description() {
-      return t`Stop placing a part, a module or a connector`;
+      return t`Stop placing a part, a compound part or a connector`;
     },
     combos: [{ key: "Escape" }],
   },
