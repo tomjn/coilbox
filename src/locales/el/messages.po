@@ -4189,7 +4189,7 @@ msgstr "{losses}Η"
 msgid "{lostCount, plural, one {This removes {lostNames}. What is hung on it stays where it is, on the bone above.} other {This removes {lostNames}. What is hung on them stays where it is, on the bone above.}}"
 msgstr "{lostCount, plural, one {Αυτό αφαιρεί το {lostNames}. Ό,τι κρέμεται από αυτό μένει όπου είναι, στο κόκαλο από πάνω.} other {Αυτό αφαιρεί τα {lostNames}. Ό,τι κρέμεται από αυτά μένει όπου είναι, στο κόκαλο από πάνω.}}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} έτη φωτός ({count, plural, one {# σύστημα} other {# συστήματα}})"
@@ -12819,7 +12819,7 @@ msgstr "Τόξο βολής"
 msgid "Arc, degrees"
 msgstr "Τόξο, μοίρες"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Archipelago"
 msgstr "Αρχιπέλαγος"
@@ -17241,7 +17241,7 @@ msgstr "Κλείσιμο εργαλείου"
 msgid "Closeness targeting weight"
 msgstr "Βάρος στόχευσης εγγύτητας"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Clusters"
 msgstr "Συστάδες"
@@ -17252,7 +17252,7 @@ msgstr "Συστάδες"
 msgid "Co-player"
 msgstr "Συμπαίκτης"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Coast"
 msgstr "Ακτή"
@@ -28541,7 +28541,7 @@ msgstr "Δείκτες στον πίνακα σημαδιών του resources.l
 msgid "Indigo"
 msgstr "Λουλακί"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"
 msgstr "Εσωτερική θάλασσα"
@@ -29975,7 +29975,7 @@ msgstr "Η γη χτίστηκε"
 msgid "Landing gear"
 msgstr "Σύστημα προσγείωσης"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Landlocked"
 msgstr "Περίκλειστο"
@@ -31919,7 +31919,7 @@ msgstr "Seed χάρτη"
 msgid "map side graphic"
 msgstr "πλευρικό γραφικό χάρτη"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
@@ -31930,7 +31930,7 @@ msgstr "Μέγεθος χάρτη"
 msgid "Map sizes"
 msgstr "Μεγέθη χάρτη"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Map style"
@@ -38056,7 +38056,7 @@ msgstr "Ένα τετράγωνο κατασκευής είναι 16 elmo."
 msgid "One character per footprint square saying what may pass or be built there. Prefix with h for a half-square grid."
 msgstr "Ένας χαρακτήρας ανά τετράγωνο αποτυπώματος που λέει τι μπορεί να περάσει ή να κατασκευαστεί εκεί. Βάλτε μπροστά h για πλέγμα μισών τετραγώνων."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "One continent"
 msgstr "Μία ήπειρος"
@@ -40245,7 +40245,7 @@ msgstr "Απλό"
 msgid "plane"
 msgstr "επίπεδο"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Planet"
@@ -41545,7 +41545,7 @@ msgstr "Ακτίνα"
 msgid "radius {radius} elmos"
 msgstr "ακτίνα {radius} elmo"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
 msgstr "Ακτίνα από τον Ήλιο"
@@ -42393,7 +42393,7 @@ msgstr "Έτοιμο για έναρξη"
 msgid "Reaim threshold"
 msgstr "Κατώφλι επαναστόχευσης"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Real stars (the solar neighbourhood)"
 msgstr "Πραγματικά αστέρια (η ηλιακή γειτονιά)"
@@ -44376,7 +44376,7 @@ msgstr "Δεξιά"
 msgid "Right drag"
 msgstr "Σύρσιμο με δεξί"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -45412,12 +45412,12 @@ msgstr "Αρχική αδιαφάνεια ουλής"
 msgid "Scar surface-angle cutoff"
 msgstr "Όριο γωνίας επιφάνειας ουλής"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered"
 msgstr "Διάσπαρτα"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered disc"
 msgstr "Διάσπαρτος δίσκος"
@@ -46960,7 +46960,7 @@ msgstr ""
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "Σκιές, νερό, σωματίδια και εξομάλυνση."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -48728,12 +48728,12 @@ msgstr "Περιστρέφει κάθε ρότορα από την απογεί�
 msgid "Spins without end, which fixed poses cannot do."
 msgstr "Περιστρέφεται ατελείωτα, κάτι που οι σταθερές στάσεις δεν μπορούν."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral"
 msgstr "Σπείρα"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral arms"
 msgstr "Σπειροειδείς βραχίονες"
@@ -49808,8 +49808,8 @@ msgstr "Βοηθητικοί ορισμοί: τους φέρει αυτή η μ�
 msgid "Supports {supportedConditions} of {conditionCount} conditions and {supportedActions} of {actionCount} actions"
 msgstr "Υποστηρίζει {supportedConditions} από {conditionCount} συνθήκες και {supportedActions} από {actionCount} δράσεις"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/planetOptions.tsx
-#: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "Εκπλήξτε με"
@@ -57304,7 +57304,7 @@ msgstr "Δίδυμο"
 msgid "Twist"
 msgstr "Συστροφή"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Two continents"
 msgstr "Δύο ήπειροι"
