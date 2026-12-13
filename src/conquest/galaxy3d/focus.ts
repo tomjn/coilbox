@@ -7,7 +7,8 @@ import type { WorldPos } from "./layout";
  * names one, and back to the framed overview when cleared. While a node is
  * focused, user controls are locked. `tick` drives the ease itself (snapped
  * under reduce motion). A faction switch reuses the same tween to recentre
- * from the previous camera pose to the new framed overview, so the intro's
+ * from the previous camera pose to the new framed overview, and
+ * `easeOutFrom` uses it to open on a node and leave it. The intro's
  * completion and the main loop's "who owns the camera" check both read
  * `isFocused`/`isAnimating` rather than the underlying state.
  */
@@ -24,6 +25,12 @@ export interface Focus {
   apply: (immediate: boolean) => void;
   /** Ease to the framed overview after it has moved. A focused node is kept. */
   recentre: () => void;
+  /** Put the camera on a node and ease out to the framed overview. The ease
+   * starts at the first `tick`, so a caller can hold it until the picture can
+   * be seen. Does nothing under reduce motion, which stays on the overview. */
+  easeOutFrom: (id: string) => void;
+  /** True from `easeOutFrom` until the ease starts. */
+  isWaiting: () => boolean;
   /** Advance the focus/recentre tween. Call once per animation frame, only
    * while the intro isn't driving the camera itself. */
   tick: (now: number) => void;
@@ -45,20 +52,26 @@ export function createFocus(
   framedTarget: THREE.Vector3,
   framedPos: THREE.Vector3,
   reduceMotion: boolean,
+  /** How far right of its centre the overview looks, in world units. */
+  biasX = 0,
 ): Focus {
   let focusAnim: {
     fromT: THREE.Vector3;
     toT: THREE.Vector3;
     fromP: THREE.Vector3;
     toP: THREE.Vector3;
-    t0: number;
+    /** Null until the first tick, for an ease that must not start unseen. */
+    t0: number | null;
   } | null = null;
   let focusShown: string | null = focusRef.current ?? null;
 
   const focusGoal = (id: string | null) => {
     const p = id ? positions.get(id) : undefined;
     if (p) {
-      const target = new THREE.Vector3(p[0], p[1], p[2]);
+      // Looks off the node as far across the screen as the overview looks
+      // off its centre, so the node stays clear of the same panel.
+      const zoom = FOCUS_DIST / framedPos.distanceTo(framedTarget);
+      const target = new THREE.Vector3(p[0] + biasX * zoom, p[1], p[2]);
       const dir = framedPos.clone().sub(framedTarget).normalize();
       return { target, pos: target.clone().addScaledVector(dir, FOCUS_DIST) };
     }
@@ -100,12 +113,16 @@ export function createFocus(
 
   const tick = (now: number) => {
     if (!focusAnim) return;
+    focusAnim.t0 ??= now;
     const e = easeOut(Math.min(1, (now - focusAnim.t0) / FOCUS_MS));
     controls.target.lerpVectors(focusAnim.fromT, focusAnim.toT, e);
     camera.position.lerpVectors(focusAnim.fromP, focusAnim.toP, e);
     // Track the moving target so the orientation doesn't snap at the end.
     camera.lookAt(controls.target);
-    if (e >= 1) focusAnim = null;
+    if (e >= 1) {
+      focusAnim = null;
+      controls.enabled = !focusShown;
+    }
   };
 
   // A faction switch moves the framed overview: ease to it from wherever the
@@ -129,12 +146,30 @@ export function createFocus(
     };
   };
 
+  const easeOutFrom = (id: string) => {
+    if (reduceMotion || !positions.has(id)) return;
+    const from = focusGoal(id);
+    controls.enabled = false;
+    controls.target.copy(from.target);
+    camera.position.copy(from.pos);
+    camera.lookAt(from.target);
+    focusAnim = {
+      fromT: from.target,
+      toT: framedTarget.clone(),
+      fromP: from.pos,
+      toP: framedPos.clone(),
+      t0: null,
+    };
+  };
+
   // A node focused at mount (rare) snaps. Otherwise the intro/overview runs.
   if (focusShown) apply(true);
 
   return {
     apply,
     recentre,
+    easeOutFrom,
+    isWaiting: () => focusAnim?.t0 === null,
     tick,
     isFocused: () => !!focusShown,
     isAnimating: () => !!focusAnim,

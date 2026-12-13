@@ -9,7 +9,7 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { invalidateMapPreview } from "../../content/config";
@@ -19,10 +19,14 @@ import {
   ScanFailed,
 } from "../../content/pages/components/states";
 import { usePreferredTarget } from "../../play/config";
-import { useCampaigns } from "../campaigns";
+import { useCampaignProgress, useCampaigns } from "../campaigns";
 import type { CampaignGameOrigin } from "../gameCampaigns";
+import { CampaignMapView } from "../map/CampaignMapView";
+import { useCampaignMap } from "../map/useCampaignMap";
 import type { MissionNeed } from "../missionNeeds";
 import type { Campaign, CampaignMission } from "../model";
+import { missionStates } from "../progress";
+import { cameFromMission } from "../returnState";
 import { useMissionRun } from "../run";
 import { BriefingProse } from "./components/Briefing";
 import { CampaignImage } from "./components/CampaignImage";
@@ -76,7 +80,7 @@ function MissionBriefing({
   if (loading) {
     return (
       <div className="flex h-full flex-col p-4">
-        <BackLink campaignId={id} />
+        <BackLink campaignId={id} missionId={missionId} />
       </div>
     );
   }
@@ -84,7 +88,7 @@ function MissionBriefing({
   if (!loaded || !mission) {
     return (
       <div className="flex h-full flex-col gap-4 p-4">
-        <BackLink campaignId={id} />
+        <BackLink campaignId={id} missionId={missionId} />
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center">
           <p className="text-sm text-muted-foreground">
             <Trans>This mission isn't part of the campaign.</Trans>
@@ -120,10 +124,27 @@ function MissionStage({
   // A live 3D backdrop, of either kind. Suppressed while either gate is showing:
   // there is nothing to read a map or a unit out of when the mission's game or
   // map is missing, and nothing at all when it never named one.
+  const gated = run.needs.length > 0 || !!run.unfinished;
   const live3d =
-    run.needs.length === 0 &&
-    !run.unfinished &&
+    !gated &&
     !!(mission.panoramaMap || (mission.panoramaUnit && !unit.unavailable));
+  // The campaign's map, on the mission's location, when nothing above it in
+  // the order is set. Not behind a gate, for the same reason as the 3D ones.
+  const map = useCampaignMap(campaign);
+  const { progress } = useCampaignProgress();
+  const record = progress.campaigns[campaign.id];
+  const states = useMemo(
+    () => missionStates(campaign, record),
+    [campaign, record],
+  );
+  const mapDoc =
+    !gated &&
+    !live3d &&
+    !mission.panorama &&
+    map.state === "ready" &&
+    map.doc.nodes.some((n) => n.id === mission.location)
+      ? map.doc
+      : null;
 
   return (
     <div
@@ -135,7 +156,8 @@ function MissionStage({
       }
     >
       {/* Background: the mission map or its chosen unit as a spinning backdrop,
-          else a full-bleed panorama, else a dark gradient. The 3D backdrops are
+          else a full-bleed panorama, else the campaign's map on the mission's
+          location, else a dark gradient. The 3D and campaign map backdrops are
           suppressed while the game or map is missing (the gate below shows
           instead, and there is nothing to render). The wrapper is NOT
           aria-hidden: a video panorama renders reachable pause/mute controls, so
@@ -164,6 +186,24 @@ function MissionStage({
             playback={mission.panoramaPlayback}
             className="h-full w-full rounded-none"
           />
+        ) : mapDoc && mission.location ? (
+          // Dark under the canvas on either theme, as the campaign page is.
+          <div className="h-full w-full bg-[#05070f]" aria-hidden>
+            <CampaignMapView
+              doc={mapDoc}
+              campaign={campaign}
+              states={states}
+              mode="play"
+              // As the campaign page left it when it opened the briefing.
+              selectedId={mission.location}
+              focusId={mission.location}
+              startFocused
+              // The location sits right of centre, clear of the briefing card.
+              focusBiasX={-0.13}
+              inert
+              className="absolute inset-0"
+            />
+          </div>
         ) : (
           <div
             className="h-full w-full bg-gradient-to-br from-slate-900 to-slate-950"
@@ -179,7 +219,7 @@ function MissionStage({
       <div
         className={cn(
           "pointer-events-none absolute inset-0 bg-gradient-to-t",
-          live3d
+          live3d || mapDoc
             ? "from-background/70 via-background/10 to-transparent"
             : "from-background via-background/85 to-background/40",
         )}
@@ -187,7 +227,7 @@ function MissionStage({
       />
 
       <div className="relative z-10 flex h-full min-h-0 flex-col p-4">
-        <BackLink campaignId={campaign.id} />
+        <BackLink campaignId={campaign.id} missionId={mission.id} />
 
         <div className="flex min-h-0 flex-1 items-end">
           {/* Two hard blocks, and they are not the same block. A mission that
@@ -214,9 +254,9 @@ function MissionStage({
               {run.phase === "checking" && <Checking />}
               {run.phase === "result" && <ResultPrompt run={run} />}
               {run.phase === "victory" && (
-                <Victory campaign={campaign} run={run} />
+                <Victory campaign={campaign} mission={mission} run={run} />
               )}
-              {run.phase === "defeat" && <Defeat run={run} />}
+              {run.phase === "defeat" && <Defeat mission={mission} run={run} />}
             </>
           )}
         </div>
@@ -497,9 +537,11 @@ function ResultPrompt({ run }: { run: ReturnType<typeof useMissionRun> }) {
 
 function Victory({
   campaign,
+  mission,
   run,
 }: {
   campaign: Campaign;
+  mission: CampaignMission;
   run: ReturnType<typeof useMissionRun>;
 }) {
   const next = run.nextMission;
@@ -532,6 +574,7 @@ function Victory({
         ) : null}
         <Link
           to={`/campaign/${encodeURIComponent(campaign.id)}`}
+          state={cameFromMission(mission.id)}
           className={cn(buttonVariants({ variant: "outline" }))}
         >
           <Trans>Back to campaign</Trans>
@@ -541,7 +584,13 @@ function Victory({
   );
 }
 
-function Defeat({ run }: { run: ReturnType<typeof useMissionRun> }) {
+function Defeat({
+  mission,
+  run,
+}: {
+  mission: CampaignMission;
+  run: ReturnType<typeof useMissionRun>;
+}) {
   const { id } = useParams();
   return (
     <PhaseCard className="result-stamp">
@@ -561,6 +610,7 @@ function Defeat({ run }: { run: ReturnType<typeof useMissionRun> }) {
         </Button>
         <Link
           to={`/campaign/${encodeURIComponent(id ?? "")}`}
+          state={cameFromMission(mission.id)}
           className={cn(buttonVariants({ variant: "outline" }))}
         >
           <Trans>Back to campaign</Trans>
@@ -580,10 +630,17 @@ function AutoDetectedNote() {
   );
 }
 
-function BackLink({ campaignId }: { campaignId?: string }) {
+function BackLink({
+  campaignId,
+  missionId,
+}: {
+  campaignId?: string;
+  missionId?: string;
+}) {
   return (
     <Link
       to={`/campaign/${encodeURIComponent(campaignId ?? "")}`}
+      state={missionId && cameFromMission(missionId)}
       className="inline-flex w-fit items-center gap-1 rounded bg-black/30 px-2 py-1 text-xs text-white backdrop-blur-sm hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
     >
       <ArrowLeft className="size-3.5" /> <Trans>Back</Trans>

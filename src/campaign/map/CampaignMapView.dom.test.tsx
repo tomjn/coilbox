@@ -209,6 +209,28 @@ describe("CampaignMapView", () => {
     });
   });
 
+  it("hands on opening at the location", () => {
+    render(view({ focusId: "b", startFocused: true }));
+    expect(shown()).toMatchObject({ focusNodeId: "b", startFocused: true });
+  });
+
+  it("draws a backdrop the pointer and the keyboard pass by", () => {
+    const { container } = render(
+      view({ inert: true, onSelect: undefined, className: "stage" }),
+    );
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.className).toBe("stage");
+    expect(wrapper.hasAttribute("inert")).toBe(true);
+    expect(shown().className).toBe("absolute inset-0");
+    expect(shown().onSelect).toBeUndefined();
+  });
+
+  it("draws nothing as a backdrop whose land could not be built", () => {
+    h.terrain = { pending: false, error: "out of memory" };
+    const { container } = render(view({ inert: true }));
+    expect(container.textContent).toBe("");
+  });
+
   it("scans for no games on a map with no game models", () => {
     render(view());
     expect(h.scan).toHaveBeenLastCalledWith(undefined, undefined);

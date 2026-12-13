@@ -35,7 +35,10 @@ export function CampaignMapView({
   selectedId,
   onSelect,
   focusId,
+  startFocused,
+  easeOutFrom,
   focusBiasX,
+  inert = false,
   className,
 }: {
   /** From `useCampaignMap`. */
@@ -45,10 +48,20 @@ export function CampaignMapView({
   states: Map<string, MissionState>;
   mode: CampaignMapMode;
   selectedId: string | null;
-  onSelect: (id: string | null) => void;
+  /** Absent for a map nobody picks from. */
+  onSelect?: (id: string | null) => void;
   /** The location the camera eases in on. Null frames the whole map. */
   focusId: string | null;
+  /** Open on `focusId` rather than flying in to it. */
+  startFocused?: boolean;
+  /** A location to open on and ease out from. */
+  easeOutFrom?: string;
   focusBiasX?: number;
+  /**
+   * A backdrop the pointer passes through, and that screen readers and the
+   * keyboard skip.
+   */
+  inert?: boolean;
   className?: string;
 }) {
   // A new document rebuilds the scene, so it must not depend on the missions.
@@ -93,6 +106,8 @@ export function CampaignMapView({
     return <MapLoading label={t`Building the land…`} className={className} />;
   }
   if (terrain.error) {
+    // A backdrop has nowhere to show the error, and the page still works.
+    if (inert) return null;
     return (
       <div className={className}>
         {/* To the right, clear of the side panel the campaign page lays over. */}
@@ -105,7 +120,7 @@ export function CampaignMapView({
     );
   }
 
-  return (
+  const view = (
     <GalaxyView
       galaxy={galaxy}
       owners={overlay.owners}
@@ -119,12 +134,21 @@ export function CampaignMapView({
       selectedId={selectedId}
       onSelect={onSelect}
       focusNodeId={focusId}
+      startFocused={startFocused}
+      easeOutFrom={easeOutFrom}
       focusBiasX={focusBiasX}
       paused={yieldToGame}
       terrainPixels={terrain.pixels}
       modelSources={modelSources}
       display={{ reduceMotion, effects, performanceMode }}
-      className={className}
+      className={inert ? "absolute inset-0" : className}
     />
+  );
+  if (!inert) return view;
+  return (
+    // Hit tested as if it had no pointer events, labels included.
+    <div className={className} inert>
+      {view}
+    </div>
   );
 }
