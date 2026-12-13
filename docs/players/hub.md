@@ -161,7 +161,7 @@ Once it is on, four buttons appear:
 
 - Send what your maps say sends measurements of each map, such as its size, its height range, its wind and tidal power and where players start. It sends no pictures and no files.
 - Send pictures of your maps sends the minimap of each map.
-- Send what your games say sends the names of each game's units, what each one builds and which faction it belongs to. It sends no pictures and no files. It skips games in a loose folder.
+- Send what your games say sends the names of each game's units, what each one builds and which faction it belongs to. It sends no pictures and no files. For a game in coilbox's own catalog it also sends where the game can be downloaded from, which the hub holds until a person accepts it. It skips games in a loose folder.
 - Send pictures of your games sends each unit's icon and pictures of its model. Pick one game or All games first.
 
 The two picture buttons share an hourly allowance with every other player, so a big collection takes several presses. Each press picks up where the last one stopped.

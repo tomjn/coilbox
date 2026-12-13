@@ -64,6 +64,17 @@ export interface GameLink {
   url: string;
 }
 
+/** One place to fetch the game from (issue #2954). `value` is a rapid tag, a
+ *  GitHub `owner/repo` or a web address, as `kind` says. */
+export interface GameDownloadSource {
+  kind: "rapid" | "github" | "url";
+  value: string;
+  /** Part of the release file's name, for `github`. */
+  asset?: string;
+  /** What to save the file as. A `url` needs one. */
+  filename?: string;
+}
+
 /** One whole game. There is no `complete` here: the Rust side always sends the
  *  whole game, because a partial batch would retire the units it left out. */
 export interface GameFacts {
@@ -86,6 +97,10 @@ export interface GameFacts {
    *  for a game the catalog does not recognise. The hub fills it only when
    *  its held value is still empty. */
   links?: GameLink[];
+  /** Where the game can be fetched from, best first, out of the same catalog.
+   *  Left off for a game the catalog names no source for. The hub holds them as
+   *  an offer for a person to accept. */
+  downloads?: GameDownloadSource[];
   /** The modinfo shortname of the game this one is a mutator of. Left off for a
    *  game with no installed parent. */
   baseGame?: string;

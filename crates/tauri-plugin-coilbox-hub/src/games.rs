@@ -88,6 +88,8 @@ const MAX_DESCRIPTION: usize = 4_000;
 /// The most links a submission may carry, matching what the hub's own edit
 /// form caps a hand written list at.
 const MAX_LINKS: usize = 12;
+/// The most download sources a submission may carry, the hub's own cap.
+const MAX_DOWNLOADS: usize = 12;
 /// The most map icon types a game may list, and the longest an icon type's name
 /// may be (issue #5636), from the hub's `docs/unit-icons.md`.
 const MAX_ICON_TYPES: usize = 2_000;
@@ -160,6 +162,19 @@ pub struct GameLink {
     pub url: String,
 }
 
+/// One place to fetch the game from (issue #2954). `value` is a rapid tag, a
+/// GitHub `owner/repo` or a web address, as `kind` says. The webview drops a
+/// source the hub would refuse before it gets here.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GameDownload {
+    pub kind: String,
+    pub value: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub asset: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filename: Option<String>,
+}
+
 /// One whole game, as the webview read it off the archive.
 ///
 /// No `complete` and no envelope: both are this module's to decide, and
@@ -190,6 +205,10 @@ pub struct GameFacts {
     /// a game the catalog does not recognise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub links: Option<Vec<GameLink>>,
+    /// Where the game can be fetched from, best first, out of the same catalog.
+    /// `None` for a game the catalog names no source for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub downloads: Option<Vec<GameDownload>>,
     /// The modinfo shortname of the game this one is a mutator of. `None` for
     /// a game with no installed parent, and then the field is not sent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -311,6 +330,9 @@ fn check_and_build(game: &GameFacts) -> Result<String, String> {
             .collect();
         built["links"] = serde_json::json!(trimmed);
     }
+    if let Some(downloads) = &game.downloads {
+        built["downloads"] = serde_json::json!(downloads);
+    }
     if let Some(base_game) = &game.base_game {
         built["baseGame"] = serde_json::json!(base_game.trim());
     }
@@ -408,6 +430,16 @@ fn check_game(game: &GameFacts) -> Result<(), String> {
             if link.url.trim().is_empty() {
                 return Err("a link's url is empty, and the hub requires it.".to_string());
             }
+        }
+    }
+
+    if let Some(downloads) = &game.downloads {
+        if downloads.len() > MAX_DOWNLOADS {
+            return Err(format!(
+                "{} has {} download sources and the hub takes at most {MAX_DOWNLOADS}.",
+                game.shortname.trim(),
+                downloads.len()
+            ));
         }
     }
 
@@ -565,6 +597,7 @@ mod tests {
             name: None,
             description: None,
             links: None,
+            downloads: None,
             base_game: None,
             start_units: vec!["armcom".into(), "corcom".into()],
             factions: Some(vec![
@@ -823,6 +856,26 @@ mod tests {
     fn a_game_with_no_links_sends_none() {
         let sent: Value = serde_json::from_str(&check_and_build(&game()).unwrap()).unwrap();
         assert!(sent.get("links").is_none());
+    }
+
+    /// Where the game can be fetched from travels under the hub's field names,
+    /// with no key for a detail a source does not have (issue #2954).
+    #[test]
+    fn a_game_with_download_sources_sends_them() {
+        let facts = GameFacts {
+            downloads: Some(vec![GameDownload {
+                kind: "rapid".into(),
+                value: "metalfactions:stable".into(),
+                asset: None,
+                filename: None,
+            }]),
+            ..game()
+        };
+        let sent: Value = serde_json::from_str(&check_and_build(&facts).unwrap()).unwrap();
+        assert_eq!(
+            sent["downloads"],
+            serde_json::json!([{ "kind": "rapid", "value": "metalfactions:stable" }])
+        );
     }
 
     /// An overlong name is refused before the game is sent, the hub's own
@@ -1475,6 +1528,7 @@ mod tests {
             name: None,
             description: None,
             links: None,
+            downloads: None,
             base_game: None,
             start_units: vec!["armcom".into(), "corcom".into()],
             factions: Some(vec![

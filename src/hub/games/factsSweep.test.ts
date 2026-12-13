@@ -7,6 +7,7 @@ import type {
 } from "@/content/bindings";
 import type { BrandingEntry } from "@/content/branding";
 import { MUTATOR_FOLDER, SCRATCH_FOLDER } from "@/lib/generatedGames";
+import type { DownloadCatalog } from "./downloadSources";
 import type { GameFacts, GameFactsResult } from "./facts";
 import {
   factionKeys,
@@ -69,6 +70,7 @@ function tools(
   outcomes: GameFactsResult[] = [],
   brandingEntries: BrandingEntry[] = [],
   icons: Record<string, UnitIconsResult | Error> = {},
+  downloadCatalog: DownloadCatalog = { games: [], repos: [] },
 ): GameSweepTools & { sent: () => GameFacts[]; mounted: () => string[] } {
   const sent: GameFacts[] = [];
   const mounted: string[] = [];
@@ -111,6 +113,7 @@ function tools(
     branding: vi.fn(
       async () => brandingEntries,
     ) as unknown as GameSweepTools["branding"],
+    downloads: vi.fn(async () => downloadCatalog),
     sent: () => sent,
     mounted: () => mounted,
   };
@@ -636,6 +639,47 @@ describe("sweepGameFacts", () => {
     await sweepGameFacts(target, () => {}, kit);
 
     expect(kit.sent()[0]).not.toHaveProperty("links");
+  });
+
+  /// Where a curated game can be fetched from (issue #2954).
+  it("sends a curated game's download sources", async () => {
+    const kit = tools(
+      [game("SplinterFaction 0.1.78", "SplinterFaction.sdz")],
+      {},
+      {},
+      [],
+      [
+        {
+          id: "splinter-faction",
+          match: { names: ["SplinterFaction 0.1.78"] },
+        },
+      ],
+      {},
+      {
+        games: [
+          {
+            id: "splinter-faction",
+            title: "SplinterFaction",
+            entryId: "splinter-faction",
+            download: { kind: "github", sourceKey: "splinterfaction" },
+          },
+        ],
+        repos: [
+          {
+            key: "splinterfaction",
+            label: "SplinterFaction",
+            repo: "SplinterFaction/SplinterFaction",
+            nameKey: "splinterfaction",
+          },
+        ],
+      },
+    );
+
+    await sweepGameFacts(target, () => {}, kit);
+
+    expect(kit.sent()[0].downloads).toEqual([
+      { kind: "github", value: "SplinterFaction/SplinterFaction" },
+    ]);
   });
 
   /// The stats the worker read travel to the hub untouched (issue #1876). The

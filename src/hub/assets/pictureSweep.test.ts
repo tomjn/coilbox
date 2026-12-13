@@ -140,6 +140,7 @@ function watcher(
       ({ units: dataset(gameArchive), errors: [] }) as never,
     info: async () => ({ sides: [], errors: [] }) as never,
     branding: async () => [],
+    downloads: async () => ({ games: [], repos: [] }),
     publishFacts: async (_hubUrl, facts) => {
       watch.published.push(facts);
       watch.order.push("facts");
