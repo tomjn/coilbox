@@ -10,26 +10,19 @@
 //! while a Collada file carries no Spring texture binding at all. The engine
 //! reads a small Lua file sitting beside the model instead, and so does this.
 
+use coilbox_assimp::Metafile;
 use coilbox_springlua::SpringLua;
 use std::path::{Path, PathBuf};
 
-/// What a model's metafile names, under the engine's own two keys.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct MetaTextures {
-    pub tex1: String,
-    pub tex2: String,
-}
-
-impl MetaTextures {
-    /// The names worth putting beside the model before an import goes looking,
-    /// which is the pair without the blanks.
-    pub fn named(&self) -> Vec<String> {
-        [&self.tex1, &self.tex2]
-            .into_iter()
-            .filter(|name| !name.trim().is_empty())
-            .cloned()
-            .collect()
-    }
+/// The texture names a metafile gives that are worth putting beside the model
+/// before an import goes looking, which is `tex1` and `tex2` without the blanks.
+pub fn named_textures(meta: &Metafile) -> Vec<String> {
+    [&meta.tex1, &meta.tex2]
+        .into_iter()
+        .map(|name| name.trim())
+        .filter(|name| !name.is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 /// The metafile beside a model, by the engine's two spellings.
@@ -48,19 +41,15 @@ pub fn find_metafile(model: &Path) -> Option<PathBuf> {
     replaced.is_file().then_some(replaced)
 }
 
-/// Read the texture names out of a model's metafile.
+/// Read a model's metafile.
 ///
 /// Evaluated rather than scanned, because the file is Lua and a game is free to
-/// work the name out rather than write it down. A model with no metafile names
-/// nothing, which is not an error: only Collada always needs one, and the other
-/// four formats can carry a texture in their own materials.
-///
-/// The keys are matched exactly as the engine matches them, which is to say
-/// case-sensitively, so a file that writes `Tex1` names nothing here and nothing
-/// in the game either.
-pub fn metafile_textures(model: &Path) -> Result<MetaTextures, String> {
+/// work a value out rather than write it down. A model with no metafile gets the
+/// engine's defaults, which is not an error: only Collada always needs one, and
+/// the other four formats can carry a texture in their own materials.
+pub fn read_metafile(model: &Path) -> Result<Metafile, String> {
     let Some(meta) = find_metafile(model) else {
-        return Ok(MetaTextures::default());
+        return Ok(Metafile::default());
     };
     let dir = meta.parent().unwrap_or_else(|| Path::new("."));
     let name = meta
@@ -72,19 +61,7 @@ pub fn metafile_textures(model: &Path) -> Result<MetaTextures, String> {
     let value = lua
         .include_value(&name)
         .map_err(|e| format!("could not read {}: {e}", meta.display()))?;
-    Ok(MetaTextures {
-        tex1: string_at(&value, "tex1"),
-        tex2: string_at(&value, "tex2"),
-    })
-}
-
-fn string_at(value: &serde_json::Value, key: &str) -> String {
-    value
-        .get(key)
-        .and_then(|v| v.as_str())
-        .unwrap_or_default()
-        .trim()
-        .to_string()
+    Ok(Metafile::from_value(&value))
 }
 
 /// Turn a model the Assimp reader produced into the `.s3o` shape the importer
@@ -185,24 +162,40 @@ mod tests {
     }
 
     #[test]
-    fn a_model_with_no_metafile_names_no_textures() {
+    fn a_model_with_no_metafile_gets_the_engines_defaults() {
         let dir = std::env::temp_dir().join(format!("coilbox-meta-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
         let model = dir.join("lonely.dae");
         std::fs::write(&model, b"not read here").expect("write");
         assert_eq!(
-            metafile_textures(&model).expect("no metafile is not a failure"),
-            MetaTextures::default()
+            read_metafile(&model).expect("no metafile is not a failure"),
+            Metafile::default()
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The real Lua path: a metafile beside the model, run through the same
+    /// evaluator an import uses, reaches the reader with its keys intact.
+    #[test]
+    fn a_metafile_beside_the_model_is_read_through_lua() {
+        let dir = std::env::temp_dir().join(format!("coilbox-meta-lua-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("temp dir");
+        let model = dir.join("tank.dae");
+        std::fs::write(&model, b"not read here").expect("write");
+        std::fs::write(
+            dir.join("tank.dae.lua"),
+            br#"return { Tex1 = "tank.png", s3ocompat = true, pieces = { hull = { offset = { 0, 2 * 3, 0 } } } }"#,
+        )
+        .expect("write");
+        let meta = read_metafile(&model).expect("the metafile should run");
+        assert_eq!(meta.tex1, "tank.png", "keys are read whatever their case");
+        assert!(meta.s3o_compat);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn only_the_names_that_are_filled_in_are_worth_staging() {
-        let textures = MetaTextures {
-            tex1: "skin.png".into(),
-            tex2: "  ".into(),
-        };
-        assert_eq!(textures.named(), vec!["skin.png".to_string()]);
+        let meta = Metafile::from_value(&serde_json::json!({ "tex1": "skin.png", "tex2": "  " }));
+        assert_eq!(named_textures(&meta), vec!["skin.png".to_string()]);
     }
 }

@@ -838,6 +838,7 @@ name = "coilbox-assimp"
 version = "0.0.0"
 dependencies = [
  "asset-importer",
+ "serde_json",
 ]
 
 [[package]]
