@@ -808,6 +808,7 @@ fn changing_a_bots_ai_names_the_bot_by_the_id_the_server_gave_it() {
         RoomAction::ChangeBotAi {
             name: "Barbarian".into(),
             ai: "NullAI".into(),
+            new_name: None,
         },
     );
 
@@ -815,7 +816,30 @@ fn changing_a_bots_ai_names_the_bot_by_the_id_the_server_gave_it() {
         asked,
         vec![(
             "lobby/updateBot".to_owned(),
-            json!({ "id": "bot-1", "shortName": "NullAI", "name": "Barbarian" })
+            json!({ "id": "bot-1", "shortName": "NullAI" })
+        )]
+    );
+}
+
+#[test]
+fn changing_a_bots_ai_can_rename_it() {
+    let (room, state) = joined_as(with_a_bot());
+
+    let asked = asked(
+        &room,
+        &state,
+        RoomAction::ChangeBotAi {
+            name: "Barbarian".into(),
+            ai: "NullAI".into(),
+            new_name: Some("NullAI".into()),
+        },
+    );
+
+    assert_eq!(
+        asked,
+        vec![(
+            "lobby/updateBot".to_owned(),
+            json!({ "id": "bot-1", "shortName": "NullAI", "name": "NullAI" })
         )]
     );
 }

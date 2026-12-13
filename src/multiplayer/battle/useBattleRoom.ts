@@ -68,6 +68,7 @@ import {
   optionTagsRefusal,
 } from "./battleOptions";
 import { battleRoomHref } from "./battleRoomKey";
+import { changeBotAi, freeBotName } from "./botAi";
 import {
   type CompatBattleState,
   parseCompatGameName,
@@ -381,10 +382,8 @@ export interface BattleRoomView {
       patch: { teamId?: number; ally?: number; side?: number },
     ) => void;
     /**
-     * Change an existing bot's AI (host/owner), keeping its seat. The lobby
-     * protocol has no "change bot AI" command (ADDBOT carries the aiDll, UPDATEBOT
-     * does not), so this removes the bot and re-adds it under the new AI with the
-     * same name, team, ally, side, colour and handicap (issue #532).
+     * Change an existing bot's AI (host/owner), keeping its seat. A bot Coilbox
+     * named is renamed after the new AI. See `./botAi`.
      */
     changeBotAi: (name: string, aiShortName: string) => void;
   };
@@ -1061,52 +1060,18 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
             setErr,
           );
       },
-      // Change a bot's AI (issue #532). The TASServer protocol carries the aiDll
-      // only on ADDBOT, so we remove the bot and re-add it with the same seat
-      // under the new AI. Awaited in order so the re-add lands after the
-      // removal. Tachyon changes it in place, which is one request rather than
-      // two and keeps the seat the server gave the bot.
       changeBotAi: (name: string, aiShortName: string) => {
         if (!activeKey || !battle) return;
-        const bot = battle.bots[name];
-        if (!bot) return;
-        const bs = bot.battleStatus;
-        if (serverAssignsSeat) {
-          mpUpdateBot({
-            serverKey: activeKey,
-            name,
-            ready: bs.ready,
-            teamId: bs.teamId,
-            ally: bs.ally,
-            mode: bs.mode,
-            handicap: bs.handicap,
-            sync: bs.sync,
-            side: bs.side,
-            color: bot.teamColor,
-            aiDll: aiShortName,
-          }).then(clearErr, setErr);
-          return;
-        }
-        mpRemoveBot({ serverKey: activeKey, name })
-          .then(() =>
-            mpAddBot({
-              serverKey: activeKey,
-              name,
-              ready: bs.ready,
-              teamId: bs.teamId,
-              ally: bs.ally,
-              mode: bs.mode,
-              handicap: bs.handicap,
-              sync: bs.sync,
-              side: bs.side,
-              color: bot.teamColor,
-              aiDll: aiShortName,
-            }),
-          )
-          .then(clearErr, setErr);
+        changeBotAi({
+          serverKey: activeKey,
+          protocol,
+          battle,
+          name,
+          aiShortName,
+        }).then(clearErr, setErr);
       },
     }),
-    [activeKey, battle, debounceColor, serverAssignsSeat, setErr, clearErr],
+    [activeKey, battle, debounceColor, protocol, setErr, clearErr],
   );
 
   // Add a native AI bot on the first free team/ally, with a fresh colour and a name
@@ -1116,16 +1081,13 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
       if (!activeKey || !battle) return;
       const usedTeams = new Set<number>();
       const usedAllies = new Set<number>();
-      const usedNames = new Set<string>();
-      for (const [name, m] of Object.entries(battle.members)) {
-        usedNames.add(name);
+      for (const m of Object.values(battle.members)) {
         if (m.battleStatus.mode) {
           usedTeams.add(m.battleStatus.teamId);
           usedAllies.add(m.battleStatus.ally);
         }
       }
-      for (const [name, b] of Object.entries(battle.bots)) {
-        usedNames.add(name);
+      for (const b of Object.values(battle.bots)) {
         usedTeams.add(b.battleStatus.teamId);
         usedAllies.add(b.battleStatus.ally);
       }
@@ -1134,13 +1096,9 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
         while (used.has(i)) i++;
         return i;
       };
-      const base = aiShortName.replace(/\s+/g, "") || "AI";
-      let name = base;
-      let n = 1;
-      while (usedNames.has(name)) name = `${base}${n++}`;
       mpAddBot({
         serverKey: activeKey,
-        name,
+        name: freeBotName(battle, aiShortName),
         ready: true,
         teamId: firstFree(usedTeams),
         ally: firstFree(usedAllies),

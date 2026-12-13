@@ -1569,11 +1569,13 @@ export const mpUpdateBot = defineCommand<
     side: number;
     color: number;
     /**
-     * Change which AI the bot runs, keeping its seat. Tachyon only: the
+     * Change which AI the bot runs, keeping its seat. Tachyon and Zero-K: the
      * TASServer protocol carries the AI on the add alone, so there the caller
      * removes the bot and adds it back instead.
      */
     aiDll?: string;
+    /** The name the bot takes with its new AI. Tachyon only. */
+    newName?: string;
   },
   { sent: boolean }
 >("coilbox-multiplayer", "mp_update_bot");

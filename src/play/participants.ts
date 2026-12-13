@@ -221,8 +221,7 @@ export function initialParticipants(): Participant[] {
 }
 
 /** The name an AI's bots are called by: its short name. */
-const aiNameBase = (ai: NonNullable<Participant["ai"]>) =>
-  ai.shortName.trim() || "AI";
+const aiNameBase = (ai: { shortName: string }) => ai.shortName.trim() || "AI";
 
 /**
  * A name for a bot playing `ai` that no other row in `participants` has: the
@@ -246,19 +245,19 @@ export function aiName(
 }
 
 /** A bot name from before bots were named after their AI. */
-const NUMBERED_AI = /^AI \d+$/;
+const NUMBERED_AI = /^AI ?\d+$/;
 
 /**
- * Whether a bot's name is one Coilbox gave it rather than one from a preset:
- * a numbered "AI 1", or its current AI's short name with or without a number.
- * Without the space is how a multiplayer room numbers its bots.
+ * Whether a bot's name is one Coilbox gave it rather than one a preset or
+ * another client chose: a numbered "AI 1", or `aiShortName`, the AI it runs now,
+ * with or without a number. A multiplayer room takes the spaces out of both.
  */
-function isAutoAiName(p: Participant): boolean {
-  if (NUMBERED_AI.test(p.name)) return true;
-  if (!p.ai) return false;
-  const base = aiNameBase(p.ai);
-  return (
-    p.name.startsWith(base) && /^( ?\d+)?$/.test(p.name.slice(base.length))
+export function isAutoAiName(name: string, aiShortName?: string): boolean {
+  if (NUMBERED_AI.test(name)) return true;
+  if (aiShortName === undefined) return false;
+  const base = aiNameBase({ shortName: aiShortName });
+  return [base, base.replace(/\s+/g, "")].some(
+    (b) => name.startsWith(b) && /^( ?\d+)?$/.test(name.slice(b.length)),
   );
 }
 
@@ -273,7 +272,9 @@ export function aiPatch(
 ): Pick<Participant, "ai" | "name"> {
   return {
     ai,
-    name: isAutoAiName(p) ? aiName(ai, participants, p.id) : p.name,
+    name: isAutoAiName(p.name, p.ai?.shortName)
+      ? aiName(ai, participants, p.id)
+      : p.name,
   };
 }
 
