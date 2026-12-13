@@ -1894,6 +1894,7 @@ export function GalaxyView({
       cameraFocus.apply(false);
       requestRender();
     };
+
     /* -------------------------- beside a panel ---------------------------- */
 
     // With a panel over the left of the view, the framed overview is the whole
