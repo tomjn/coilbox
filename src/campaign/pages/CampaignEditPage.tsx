@@ -48,6 +48,7 @@ import { campaignMediaFiles, deleteUnnamedMedia } from "../media";
 import { missionFromScenario, scenarioAttachment } from "../missionScenario";
 import type { Campaign, CampaignMission } from "../model";
 import { CampaignImage, CampaignImageField } from "./components/CampaignImage";
+import { CampaignMapSection } from "./components/CampaignMapSection";
 import { CampaignUnits } from "./components/CampaignUnits";
 import { DECORATIVE_DEFAULTS, PlaybackTuning } from "./components/MediaPlayer";
 import { MissionEditorDrawer } from "./components/MissionEditorDrawer";
@@ -745,6 +746,12 @@ export default function CampaignEditPage() {
       </Collapsible>
 
       <CampaignUnits campaign={campaign} onChange={changeLatest} />
+
+      <CampaignMapSection
+        key={campaign.id}
+        campaign={campaign}
+        onChange={changeLatest}
+      />
 
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">

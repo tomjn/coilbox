@@ -237,7 +237,7 @@ msgstr "\"{id}\" не має команди рушія, тому для ньог
 msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on the map with Blueprints on the mode rail, or with the pin beside it under Contents."
 msgstr "Креслення «{importedName}» є в цьому сценарії, але ще не розміщене. Розмістіть його на мапі через «Креслення» на панелі режимів або шпилькою поруч із ним у розділі «Вміст»."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "\"{importedTitle}\" is imported and listed on the Conquest page."
 msgstr "Завоювання «{importedTitle}» імпортовано, воно є на сторінці завоювань."
@@ -6059,6 +6059,10 @@ msgstr "{placed, plural, one {малюється # будівля} few {малю
 msgid "{placed} stand somewhere on the current map, and the same position is a different place on {mapName}."
 msgstr "{placed} розміщено на поточній мапі, а та сама позиція на мапі {mapName} – інше місце."
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "{placements, plural, one {This can't be undone. # mission placement will be lost.} other {This can't be undone. # mission placements will be lost.}}"
+msgstr ""
+
 #: src/lego/describedPlan.ts
 #, fuzzy
 msgid "{plan}, builds"
@@ -6785,7 +6789,7 @@ msgstr "{skin, select, galaxy {Поза досяжністю – спершу з
 msgid "{skipped, plural, one {# entry in the widget's spool could not be read and was dropped.} other {# entries in the widget's spool could not be read and were dropped.}}"
 msgstr "{skipped, plural, one {# запис у спулі віджета не вдалося прочитати, тому його відкинуто.} few {# записи в спулі віджета не вдалося прочитати, тому їх відкинуто.} many {# записів у спулі віджета не вдалося прочитати, тому їх відкинуто.} other {# запису в спулі віджета не вдалося прочитати, тому їх відкинуто.}}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "{skipped, plural, one {# file in the zip was left out, because a map does not use it.} other {# files in the zip were left out, because a map does not use them.}}"
 msgstr "{skipped, plural, one {# файл у zip пропущено, бо мапа його не використовує.} few {# файли в zip пропущено, бо мапа їх не використовує.} many {# файлів у zip пропущено, бо мапа їх не використовує.} other {# файлу в zip пропущено, бо мапа їх не використовує.}}"
@@ -9156,7 +9160,7 @@ msgstr "Складену деталь із таким id уже встановл
 msgid "a Conquest"
 msgstr "завоювання"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "A conquest in progress on it is kept and carries on with the new map."
 msgstr "Завоювання, яке триває на ній, зберігається й продовжується з новою мапою."
@@ -9576,7 +9580,7 @@ msgstr "Для даних входу потрібне ім’я користув
 msgid "A login to {where} as {who} is already opening. Wait for that one to finish."
 msgstr "Вхід на {where} як {who} уже відкривається. Дочекайтеся його завершення."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "A map called \"{existingTitle}\" is already installed. Replace it with the one in this zip?"
 msgstr "Мапа «{existingTitle}» уже встановлена. Замінити її мапою з цього zip?"
@@ -15272,6 +15276,7 @@ msgid "Bundle or download the game archive (.sdz/.sd7). {scanned}"
 msgstr "Додайте до пакета або завантажте архів гри (.sdz чи .sd7). {scanned}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/downloads/activityRows.ts
 #: src/scenario/pages/components/scenarioList.ts
@@ -15608,6 +15613,7 @@ msgid "Can't damage its own unit"
 msgstr "Не може пошкодити власний юніт"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -15933,6 +15939,7 @@ msgid "Chance of setting static map features alight on impact."
 msgstr "Імовірність підпалити статичні об’єкти мапи під час влучання."
 
 #: src/account/pages/SettingsSection.tsx
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
@@ -16006,6 +16013,7 @@ msgstr "Змінити через мутатор"
 msgid "Change ledger"
 msgstr "Журнал змін"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/multiplayer/battle/BattleMapCard.tsx
 #, fuzzy
 msgid "Change map"
@@ -16043,6 +16051,10 @@ msgstr "Змінити сценарій"
 #, fuzzy
 msgid "Change the game"
 msgstr "Змінити гру"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Change the map?"
+msgstr ""
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -21668,7 +21680,7 @@ msgstr "Купол"
 msgid "Dominant"
 msgstr "Домінування"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/i18n/frameStrings.ts
@@ -25584,6 +25596,7 @@ msgstr "З експортованого файлу"
 msgid "from the game"
 msgstr "з гри"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "From the game"
@@ -26140,6 +26153,7 @@ msgstr ""
 msgid "Generate"
 msgstr "Згенерувати"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Generate a map"
@@ -26169,6 +26183,10 @@ msgstr "Згенеровано із сіда {seed}, план корпусу {pl
 #, fuzzy
 msgid "Generated Lua"
 msgstr "Згенерований Lua"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Generated map"
+msgstr ""
 
 #: src/mapconv/skyboxNote.ts
 #, fuzzy
@@ -26649,6 +26667,8 @@ msgstr "гармата, важка"
 msgid "Hand them over"
 msgstr "Передати їх"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Hand-made map"
@@ -28252,6 +28272,7 @@ msgstr "Імпортувати з optionsPresets.json або записати в
 msgid "Import keymap"
 msgstr "Імпортувати розкладку клавіш"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Import map"
@@ -28291,6 +28312,7 @@ msgstr "Імпортувати проєкт правок"
 msgid "Import URLs must be https."
 msgstr "URL для імпорту мають використовувати https."
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
@@ -28355,7 +28377,7 @@ msgstr "Імпортовано з пакетом налаштування «{tit
 msgid "Imported. Save to write it to uikeys.txt."
 msgstr "Імпортовано. Збережіть, щоб записати в uikeys.txt."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Importing the map…"
 msgstr "Імпорт мапи…"
@@ -29658,7 +29680,7 @@ msgstr "Грати далі"
 msgid "Keep the changes?"
 msgstr "Залишити зміни?"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Keep the installed map"
 msgstr "Залишити встановлену мапу"
@@ -31704,6 +31726,7 @@ msgstr "Адреса вручну…"
 msgid "map"
 msgstr "мапа"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/content/index.ts
 #: src/content/matchStatsImage.ts
@@ -35070,6 +35093,10 @@ msgstr "Для джерела \"{sourceKey}\" не вказано репозит
 msgid "No hand-made map with the id \"{id}\" is installed, and no installed game carries one. A game update may have removed it."
 msgstr "Не встановлено мапи, зробленої вручну, з id \"{id}\", і жодна встановлена гра її не містить. Можливо, її прибрало оновлення гри."
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "No hand-made maps yet."
+msgstr ""
+
 #: src/multiplayer/pages/HighlightsSettings.tsx
 msgid "No highlight words."
 msgstr ""
@@ -35214,6 +35241,7 @@ msgstr "Для цього повтору мапу не записано."
 msgid "No map selected"
 msgstr "Мапу не вибрано"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/scenario/pages/components/ScenarioMapThumb.tsx
 #, fuzzy
 msgid "No map yet"
@@ -38665,7 +38693,7 @@ msgstr "Відкрити файл журналу"
 msgid "Open the login screen"
 msgstr "Відкрити екран входу"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Open the map"
 msgstr "Відкрити мапу"
@@ -42172,6 +42200,7 @@ msgstr ""
 msgid "Reading the map."
 msgstr "Читання мапи."
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Reading the map…"
@@ -43165,6 +43194,7 @@ msgstr "Прибрати з черги"
 msgid "Remove login"
 msgstr "Прибрати дані входу"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Remove map"
@@ -43217,6 +43247,10 @@ msgstr "Прибрати команду {team}"
 #, fuzzy
 msgid "Remove the audio"
 msgstr "Прибрати аудіо"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Remove the map?"
+msgstr ""
 
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -43549,7 +43583,7 @@ msgstr "Замінити медіа"
 msgid "Replace textures already there"
 msgstr "Замінити наявні текстури"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Replace the map"
 msgstr "Замінити мапу"
@@ -43766,6 +43800,7 @@ msgstr "Потребує, щоб waterweapon також було ввімкне�
 msgid "Requisition their cache"
 msgstr "Реквізувати їхню схованку"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
@@ -45807,6 +45842,7 @@ msgstr "Пошук у: {searchingNames}"
 msgid "Searching with {partyNames}"
 msgstr "Пошук разом із: {partyNames}"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Searching your installed games for maps they carry."
@@ -51928,6 +51964,10 @@ msgstr "Мапа, зроблена вручну, «{mapTitle}» має id \"{map
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
 msgstr "Не вдалося отримати список мап, зроблених вручну, тож їх тут не запропоновано. {handmadeError}"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "The hand-made maps could not be listed. {error}"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "The hand-made maps could not be listed. {handmadeError}"
@@ -52471,6 +52511,7 @@ msgstr "установлені ігри"
 msgid "The installed games could not be read. Games are matched by name only. {error}"
 msgstr "Не вдалося прочитати встановлені ігри. Ігри зіставляються лише за назвою. {error}"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "The installed games could not be searched for maps they carry, so none is listed. {archiveError}"
@@ -52641,15 +52682,27 @@ msgstr "мапа"
 msgid "The map \"{savedTitle}\" is no longer installed."
 msgstr "Мапу «{savedTitle}» більше не встановлено."
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "The map \"{title}\" could not be loaded."
+msgstr ""
+
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
 msgid "The map could not be drawn."
 msgstr "Не вдалося намалювати мапу."
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "The map could not be loaded."
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "The map could not be read, so its starts cannot be placed."
 msgstr "Мапу не вдалося прочитати, тому її старти не можна розмістити."
+
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "The map could not be read."
+msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -52711,12 +52764,12 @@ msgstr "Натомість мапа використовує короткий з
 msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it from the Conquest page. {detail}"
 msgstr "Мапу встановлено як \"{id}\", але її не вдалося прочитати назад, а прибрати її знову не вдалося. Приберіть її на сторінці завоювання. {detail}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "The map was not imported. {refusal}"
 msgstr "Мапу не імпортовано. {refusal}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "Мапу не імпортовано. Виправте таке в папці мапи, знову запакуйте її в zip і імпортуйте новий zip."
@@ -58587,6 +58640,10 @@ msgstr "Використати {suggested}"
 msgid "Use {suggestedName}"
 msgstr "Використати {suggestedName}"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Use a hand-made map"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Use a library weapon"
@@ -58666,6 +58723,10 @@ msgstr "Використати це"
 #, fuzzy
 msgid "Use this {noun}"
 msgstr "Використати це ({noun})"
+
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "Use this map"
+msgstr ""
 
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #, fuzzy

@@ -237,7 +237,7 @@ msgstr "\"{id}\" hat kein Engine-Team, daher kann dafür nichts spawnen. Der Nam
 msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on the map with Blueprints on the mode rail, or with the pin beside it under Contents."
 msgstr "„{importedName}“ ist in diesem Szenario, aber noch nicht platziert. Setzen Sie es mit „Baupläne“ in der Modusleiste auf die Karte oder mit der Nadel daneben unter „Inhalte“."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "\"{importedTitle}\" is imported and listed on the Conquest page."
 msgstr "„{importedTitle}“ ist importiert und auf der Seite „Eroberung“ aufgeführt."
@@ -6059,6 +6059,10 @@ msgstr "{placed, plural, one {zeichne # Gebäude} other {zeichne # Gebäude}}"
 msgid "{placed} stand somewhere on the current map, and the same position is a different place on {mapName}."
 msgstr "{placed} stehen irgendwo auf der aktuellen Karte, und dieselbe Position ist auf {mapName} ein anderer Ort."
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "{placements, plural, one {This can't be undone. # mission placement will be lost.} other {This can't be undone. # mission placements will be lost.}}"
+msgstr ""
+
 #: src/lego/describedPlan.ts
 #, fuzzy
 msgid "{plan}, builds"
@@ -6785,7 +6789,7 @@ msgstr "{skin, select, galaxy {Außer Reichweite — erobern Sie zuerst ein angr
 msgid "{skipped, plural, one {# entry in the widget's spool could not be read and was dropped.} other {# entries in the widget's spool could not be read and were dropped.}}"
 msgstr "{skipped, plural, one {# Eintrag im Spool des Widgets konnte nicht gelesen werden und wurde verworfen.} other {# Einträge im Spool des Widgets konnten nicht gelesen werden und wurden verworfen.}}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "{skipped, plural, one {# file in the zip was left out, because a map does not use it.} other {# files in the zip were left out, because a map does not use them.}}"
 msgstr "{skipped, plural, one {# Datei im Zip wurde ausgelassen, weil eine Karte sie nicht verwendet.} other {# Dateien im Zip wurden ausgelassen, weil eine Karte sie nicht verwendet.}}"
@@ -9156,7 +9160,7 @@ msgstr "Ein zusammengesetztes Bauteil mit dieser ID ist bereits installiert: {in
 msgid "a Conquest"
 msgstr "eine Eroberung"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "A conquest in progress on it is kept and carries on with the new map."
 msgstr "Eine laufende Eroberung darauf bleibt erhalten und geht mit der neuen Karte weiter."
@@ -9576,7 +9580,7 @@ msgstr "Eine Anmeldung braucht einen Benutzernamen."
 msgid "A login to {where} as {who} is already opening. Wait for that one to finish."
 msgstr "Eine Anmeldung bei {where} als {who} wird bereits geöffnet. Warten Sie, bis sie fertig ist."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "A map called \"{existingTitle}\" is already installed. Replace it with the one in this zip?"
 msgstr "Eine Karte namens „{existingTitle}“ ist bereits installiert. Durch die aus diesem Zip ersetzen?"
@@ -15272,6 +15276,7 @@ msgid "Bundle or download the game archive (.sdz/.sd7). {scanned}"
 msgstr "Liefern Sie das Spielarchiv (.sdz/.sd7) mit oder laden Sie es herunter. {scanned}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/downloads/activityRows.ts
 #: src/scenario/pages/components/scenarioList.ts
@@ -15608,6 +15613,7 @@ msgid "Can't damage its own unit"
 msgstr "Kann der eigenen Einheit nicht schaden"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -15933,6 +15939,7 @@ msgid "Chance of setting static map features alight on impact."
 msgstr "Wahrscheinlichkeit, beim Einschlag statische Kartenobjekte in Brand zu setzen."
 
 #: src/account/pages/SettingsSection.tsx
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
@@ -16006,6 +16013,7 @@ msgstr "Über den Mutator ändern"
 msgid "Change ledger"
 msgstr "Änderungsprotokoll"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/multiplayer/battle/BattleMapCard.tsx
 #, fuzzy
 msgid "Change map"
@@ -16043,6 +16051,10 @@ msgstr "Szenario ändern"
 #, fuzzy
 msgid "Change the game"
 msgstr "Spiel ändern"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Change the map?"
+msgstr ""
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -21668,7 +21680,7 @@ msgstr "Kuppel"
 msgid "Dominant"
 msgstr "Dominant"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/i18n/frameStrings.ts
@@ -25584,6 +25596,7 @@ msgstr "Aus der exportierten Datei"
 msgid "from the game"
 msgstr "aus dem Spiel"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "From the game"
@@ -26140,6 +26153,7 @@ msgstr ""
 msgid "Generate"
 msgstr "Erzeugen"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Generate a map"
@@ -26169,6 +26183,10 @@ msgstr "Generiert aus Seed {seed}, Körperplan {plan}, Job {job}, Größe {size}
 #, fuzzy
 msgid "Generated Lua"
 msgstr "Erzeugtes Lua"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Generated map"
+msgstr ""
 
 #: src/mapconv/skyboxNote.ts
 #, fuzzy
@@ -26649,6 +26667,8 @@ msgstr "Geschütz, schwer"
 msgid "Hand them over"
 msgstr "Übergeben"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Hand-made map"
@@ -28252,6 +28272,7 @@ msgstr "Aus optionsPresets.json importieren oder dorthin schreiben"
 msgid "Import keymap"
 msgstr "Tastenbelegung importieren"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Import map"
@@ -28291,6 +28312,7 @@ msgstr "Anpassungsprojekt importieren"
 msgid "Import URLs must be https."
 msgstr "Import-URLs müssen https verwenden."
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
@@ -28355,7 +28377,7 @@ msgstr "Mit dem Setup-Paket „{title}“ importiert."
 msgid "Imported. Save to write it to uikeys.txt."
 msgstr "Importiert. Speichern schreibt es in uikeys.txt."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Importing the map…"
 msgstr "Karte wird importiert…"
@@ -29658,7 +29680,7 @@ msgstr "Weiterspielen"
 msgid "Keep the changes?"
 msgstr "Änderungen behalten?"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Keep the installed map"
 msgstr "Installierte Karte behalten"
@@ -31704,6 +31726,7 @@ msgstr "Manuelle Adresse…"
 msgid "map"
 msgstr "Karte"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/content/index.ts
 #: src/content/matchStatsImage.ts
@@ -35070,6 +35093,10 @@ msgstr "Für die Quelle \"{sourceKey}\" ist kein GitHub-Repo angegeben."
 msgid "No hand-made map with the id \"{id}\" is installed, and no installed game carries one. A game update may have removed it."
 msgstr "Keine handgemachte Karte mit der ID \"{id}\" ist installiert, und kein installiertes Spiel enthält eine. Ein Spiel-Update hat sie eventuell entfernt."
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "No hand-made maps yet."
+msgstr ""
+
 #: src/multiplayer/pages/HighlightsSettings.tsx
 msgid "No highlight words."
 msgstr ""
@@ -35214,6 +35241,7 @@ msgstr "Für diese Wiederholung ist keine Karte aufgezeichnet."
 msgid "No map selected"
 msgstr "Keine Karte ausgewählt"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/scenario/pages/components/ScenarioMapThumb.tsx
 #, fuzzy
 msgid "No map yet"
@@ -38665,7 +38693,7 @@ msgstr "Protokolldatei öffnen"
 msgid "Open the login screen"
 msgstr "Anmeldebildschirm öffnen"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Open the map"
 msgstr "Karte öffnen"
@@ -42172,6 +42200,7 @@ msgstr ""
 msgid "Reading the map."
 msgstr "Die Karte wird gelesen."
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Reading the map…"
@@ -43165,6 +43194,7 @@ msgstr "Aus Warteschlange entfernen"
 msgid "Remove login"
 msgstr "Anmeldung entfernen"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Remove map"
@@ -43217,6 +43247,10 @@ msgstr "Team {team} entfernen"
 #, fuzzy
 msgid "Remove the audio"
 msgstr "Audio entfernen"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Remove the map?"
+msgstr ""
 
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -43549,7 +43583,7 @@ msgstr "Medien ersetzen"
 msgid "Replace textures already there"
 msgstr "Vorhandene Texturen ersetzen"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Replace the map"
 msgstr "Karte ersetzen"
@@ -43766,6 +43800,7 @@ msgstr "Erfordert, dass waterweapon ebenfalls an ist."
 msgid "Requisition their cache"
 msgstr "Ihren Vorrat requirieren"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
@@ -45807,6 +45842,7 @@ msgstr "Suche in {searchingNames}"
 msgid "Searching with {partyNames}"
 msgstr "Suche mit {partyNames}"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Searching your installed games for maps they carry."
@@ -51928,6 +51964,10 @@ msgstr "Die handgemachte Karte „{mapTitle}“ hat die ID \"{mapId}\", die eine
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
 msgstr "Die handgemachten Karten konnten nicht aufgelistet werden, also wird hier keine angeboten. {handmadeError}"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "The hand-made maps could not be listed. {error}"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "The hand-made maps could not be listed. {handmadeError}"
@@ -52471,6 +52511,7 @@ msgstr "die installierten Spiele"
 msgid "The installed games could not be read. Games are matched by name only. {error}"
 msgstr "Die installierten Spiele konnten nicht gelesen werden. Spiele werden nur nach Namen zugeordnet. {error}"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "The installed games could not be searched for maps they carry, so none is listed. {archiveError}"
@@ -52641,15 +52682,27 @@ msgstr "die Karte"
 msgid "The map \"{savedTitle}\" is no longer installed."
 msgstr "Die Karte „{savedTitle}“ ist nicht mehr installiert."
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "The map \"{title}\" could not be loaded."
+msgstr ""
+
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
 msgid "The map could not be drawn."
 msgstr "Die Karte konnte nicht gezeichnet werden."
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "The map could not be loaded."
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "The map could not be read, so its starts cannot be placed."
 msgstr "Die Karte konnte nicht gelesen werden, daher lassen sich ihre Starts nicht platzieren."
+
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "The map could not be read."
+msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -52711,12 +52764,12 @@ msgstr "Die Karte verwendet stattdessen einen kurzen, ausblendenden Rand."
 msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it from the Conquest page. {detail}"
 msgstr "Die Karte wurde als \"{id}\" installiert, konnte aber nicht zurückgelesen werden, und das Entfernen ist fehlgeschlagen. Entfernen Sie sie auf der Eroberungsseite. {detail}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "The map was not imported. {refusal}"
 msgstr "Die Karte wurde nicht importiert. {refusal}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "Die Karte wurde nicht importiert. Beheben Sie Folgendes im Kartenordner, packen Sie ihn erneut als Zip und importieren Sie das neue Zip."
@@ -58587,6 +58640,10 @@ msgstr "{suggested} verwenden"
 msgid "Use {suggestedName}"
 msgstr "{suggestedName} verwenden"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Use a hand-made map"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Use a library weapon"
@@ -58666,6 +58723,10 @@ msgstr "Verwenden"
 #, fuzzy
 msgid "Use this {noun}"
 msgstr "{noun} verwenden"
+
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "Use this map"
+msgstr ""
 
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #, fuzzy
