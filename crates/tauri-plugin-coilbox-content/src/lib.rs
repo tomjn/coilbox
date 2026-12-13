@@ -192,6 +192,13 @@ fn store_path<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
         .join("state.json"))
 }
 
+/// An XDG folder variable. The spec has a relative or empty value ignored.
+fn xdg_dir(var: &str) -> Option<PathBuf> {
+    std::env::var_os(var)
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+}
+
 /// Gather real filesystem anchors from the environment + tauri path APIs.
 fn base_dirs<R: Runtime>(app: &AppHandle<R>, include_zerok: bool) -> BaseDirs {
     let home = std::env::var_os("HOME")
@@ -220,6 +227,8 @@ fn base_dirs<R: Runtime>(app: &AppHandle<R>, include_zerok: bool) -> BaseDirs {
         spring_datadir,
         include_zerok,
         steam_libraries: Vec::new(),
+        xdg_state_home: xdg_dir("XDG_STATE_HOME"),
+        xdg_data_home: xdg_dir("XDG_DATA_HOME"),
     };
     // Only the Zero-K probe uses these, and finding them costs a few file reads
     // plus a registry lookup on Windows, so leave them empty when it is off.
