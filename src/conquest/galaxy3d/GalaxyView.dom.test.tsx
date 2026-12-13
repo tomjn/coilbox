@@ -6,9 +6,11 @@
  * (issue #3992).
  */
 import { act, cleanup, render, screen } from "@testing-library/react";
+import { type PerspectiveCamera, Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalaxyDoc } from "../model";
 import type { PlacedModelSources } from "./placedModelLoaders";
+import type { TerrainSurface } from "./terrain";
 
 const h = vi.hoisted(() => ({
   terrainBuilds: vi.fn(),
@@ -18,6 +20,8 @@ const h = vi.hoisted(() => ({
   /** Whether a browser has taken a context back, by the renderer's number. */
   taken: new Set<number>(),
   made: 0,
+  /** The camera of the last picture drawn. */
+  camera: undefined as unknown,
 }));
 
 vi.mock("three", async (orig) => {
@@ -40,7 +44,9 @@ vi.mock("three", async (orig) => {
       this.pixelRatio = ratio;
     }
     setSize() {}
-    render() {}
+    render(_scene: unknown, camera?: unknown) {
+      h.camera = camera;
+    }
     async compileAsync() {}
     getRenderTarget() {
       return null;
@@ -414,4 +420,57 @@ describe("GalaxyView baking the ground", () => {
     expect(prepare).toHaveBeenCalledTimes(1);
     expect(h.terrainBuilds).toHaveBeenCalledTimes(1);
   });
+});
+
+describe("GalaxyView beside a panel", () => {
+  const panel = 336;
+
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Where the sheet's corners and middle land across a view `width` wide. */
+  async function acrossAt(width: number, frameLeft: number) {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
+      width,
+    );
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(800);
+    h.terrainBuilds.mockReturnValue({ prepare: () => false });
+    h.camera = undefined;
+    const queued: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+      queued.push(cb);
+      return queued.length;
+    });
+    render(
+      <GalaxyView
+        galaxy={{ ...galaxy, models: undefined }}
+        playerFactionId="a"
+        owners={{}}
+        terrainPixels={terrainPixels}
+        frameLeft={frameLeft}
+        display={{ reduceMotion: true, effects: false }}
+      />,
+    );
+    await act(async () => {});
+    act(() => {
+      for (let i = 0; i < 10 && queued.length > 0; i++) queued.shift()?.();
+    });
+    const camera = h.camera as PerspectiveCamera;
+    camera.updateMatrixWorld();
+    const { bounds } = h.terrainBuilds.mock.calls[0][2] as TerrainSurface;
+    return [bounds.minX, bounds.maxX].flatMap((x) =>
+      [bounds.minZ, bounds.maxZ].map((z) => {
+        const at = new Vector3(x, 0, z).project(camera);
+        return ((at.x + 1) / 2) * width;
+      }),
+    );
+  }
+
+  it.each([700, 1200, 2400])(
+    "keeps the whole map right of it in a view %i wide",
+    async (width) => {
+      const across = await acrossAt(width, panel);
+      expect(Math.min(...across)).toBeGreaterThan(panel);
+      expect(Math.max(...across)).toBeLessThan(width);
+    },
+  );
 });

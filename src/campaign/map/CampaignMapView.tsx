@@ -36,6 +36,7 @@ export function CampaignMapView({
   onSelect,
   focusId,
   focusBiasX,
+  frameLeft,
   className,
 }: {
   /** From `useCampaignMap`. */
@@ -49,6 +50,8 @@ export function CampaignMapView({
   /** The location the camera eases in on. Null frames the whole map. */
   focusId: string | null;
   focusBiasX?: number;
+  /** Pixels a side panel covers, for the whole map to be framed beside it. */
+  frameLeft?: number;
   className?: string;
 }) {
   // A new document rebuilds the scene, so it must not depend on the missions.
@@ -120,6 +123,7 @@ export function CampaignMapView({
       onSelect={onSelect}
       focusNodeId={focusId}
       focusBiasX={focusBiasX}
+      frameLeft={frameLeft}
       paused={yieldToGame}
       terrainPixels={terrain.pixels}
       modelSources={modelSources}

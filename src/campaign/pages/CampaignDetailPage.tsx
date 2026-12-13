@@ -2,7 +2,13 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useHideSidebar } from "@picoframe/frame";
 import { ArrowLeft, ChevronRight, CircleCheck, Lock } from "lucide-react";
-import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { FOCUS_MS } from "../../conquest/galaxy3d/focus";
 import { HUD_CARD_CLASS } from "../../conquest/pages/components/hudChrome";
@@ -122,6 +128,18 @@ function LoadedPage({
     }
   };
 
+  // How far in from the left the side panel reaches over the map.
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  const [panelRight, setPanelRight] = useState(0);
+  useLayoutEffect(() => {
+    if (!panel) return;
+    const measure = () => setPanelRight(panel.offsetLeft + panel.offsetWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [panel]);
+
   // An authored accent recolours the primary token for this campaign's pages
   // only (profile.json proves --primary overriding is safe app-wide; this is
   // the same trick scoped to a subtree).
@@ -149,12 +167,12 @@ function LoadedPage({
               if (mission) openMission(mission);
             }}
             focusId={opening?.location ?? null}
-            // Frames the map right of centre, clear of the side panel.
-            focusBiasX={-0.13}
+            frameLeft={panelRight}
             className="absolute inset-0"
           />
         )}
         <div
+          ref={setPanel}
           className={`absolute bottom-4 left-4 top-4 z-10 flex w-80 max-w-[calc(100%-2rem)] flex-col gap-3 overflow-y-auto p-4 backdrop-blur-sm ${HUD_CARD_CLASS}`}
         >
           <BackLink />

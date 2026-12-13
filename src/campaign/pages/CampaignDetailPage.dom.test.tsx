@@ -131,6 +131,14 @@ describe("a campaign with its map ready", () => {
     expect(screen.getByText("Third")).toBeTruthy();
   });
 
+  it("tells the map how far the side panel reaches", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockReturnValue(16);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(320);
+    open(ready);
+    expect(view().frameLeft).toBe(336);
+    vi.restoreAllMocks();
+  });
+
   it("eases in on a clicked location, then opens its mission", () => {
     open(ready);
     clickLocation("b");
