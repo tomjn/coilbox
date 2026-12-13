@@ -13680,6 +13680,10 @@ msgstr "Balans"
 msgid "Balance check"
 msgstr "Balanskontroll"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Balance method"
+msgstr ""
+
 #: src/lego/balance.ts
 #, fuzzy
 msgid "Balance not checked."
@@ -16786,6 +16790,10 @@ msgstr ""
 
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
 msgid "Claimed. This is your hub page."
+msgstr ""
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Clans, then skill"
 msgstr ""
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -23325,6 +23333,10 @@ msgstr "Fel"
 msgid "Estimated from ramp + duration; live metrics appear once the run is under way."
 msgstr "Uppskattat från upptrappning + längd. Live-mätvärden visas när körningen är igång."
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Evens out skill between teams."
+msgstr ""
+
 #: src/hub/pages/components/ItemPreview.tsx
 #, fuzzy
 msgid "Event"
@@ -29683,6 +29695,10 @@ msgstr "Samla dina uppladdningar under ett namn"
 msgid "Keeps cannon stages touching"
 msgstr "Håller kanonsteg intill varandra"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Keeps clan members together where it can, and evens out skill."
+msgstr ""
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Keeps every piece."
@@ -31407,6 +31423,10 @@ msgstr "Lös karta och rapid-paket"
 #, fuzzy
 msgid "Lose this defence and the system falls — it is your homeworld."
 msgstr "Förlorar du det här försvaret faller systemet – det är din hemvärld."
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Loser picks"
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -41335,6 +41355,10 @@ msgstr "Lägger <0>{unitName}.lua</0> i <1>scripts</1>, genererat från animatio
 msgid "Puts <0>{unitName}.lua</0> in <1>scripts</1>, the script this unit owns, exactly as it stands. A script you have changed is never overwritten."
 msgstr "Lägger <0>{unitName}.lua</0> i <1>scripts</1>, skriptet som den här enheten äger, precis som det är. Ett skript som du har ändrat skrivs aldrig över."
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Puts players on teams at random."
+msgstr ""
+
 #: src/blueprint/pages/components/SubstitutionPanel.tsx
 #, fuzzy
 msgid "Putting the buildings back leaves the queues as they are. A building remembers what it was drawn as and a queue does not, so convert to the side they came from to put those back."
@@ -41597,6 +41621,7 @@ msgstr "trappar upp"
 #: src/hub/preview.ts
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
+#: src/multiplayer/battle/AutohostControls.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #: src/startbox/mode.ts
 #, fuzzy
@@ -44005,6 +44030,10 @@ msgstr "Resursbonus för {name}"
 #, fuzzy
 msgid "Resource bonus: {name}"
 msgstr "Resursbonus: {name}"
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Respect avoids"
+msgstr ""
 
 #: src/runlite/pages/components/NodeOverlays.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -46506,6 +46535,10 @@ msgstr "Servern bad om verifiering under registreringen. Försök logga in för 
 msgid "Server battles are listed here once you log in. This list is empty because coilbox has no lobby connection, not because nobody is playing."
 msgstr "Serverstrider listas här när du loggar in. Listan är tom eftersom coilbox inte har någon lobbyanslutning, inte för att ingen spelar."
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Server default"
+msgstr ""
+
 #: src/multiplayer/chat/FriendRow.tsx
 #, fuzzy
 msgid "Server friend"
@@ -48032,6 +48065,7 @@ msgid "Skeletor S3O"
 msgstr "Skeletor S3O"
 
 #: src/content/pages/ReplaysPage.tsx
+#: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
 msgid "Skill"
 msgstr "Skicklighet"
@@ -48697,6 +48731,10 @@ msgstr "Träffområdets diameter"
 msgid "Splash falloff shape"
 msgstr "Form på träffområdets avtagning"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Split new players"
+msgstr ""
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "Spot with the largest gap"
@@ -48711,6 +48749,10 @@ msgstr "Platser, största glapp"
 #, fuzzy
 msgid "Spread of individual projectiles within one burst, using the same angle transform as accuracy."
 msgstr "Spridning av enskilda projektiler inom en salva, med samma vinkeltransform som accuracy."
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Spreads new players evenly and balances the rest by skill."
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "Spring"
@@ -54125,6 +54167,10 @@ msgstr "Krigsstigen-räden gavs inte upp. {reason}"
 msgid "The warpath was not started. {reason}"
 msgstr "Krigsstigen-räden startades inte. {reason}"
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "The weaker team picks the strongest party or player left."
+msgstr ""
+
 #: src/lego/proposePlan.ts
 #, fuzzy
 msgid "The wheels do not all hang from one piece, so the body is left for you to pick."
@@ -56812,6 +56858,10 @@ msgstr "Provades {at} med {game} på motor {engine}, på {took}."
 msgid "Tried so far, and none reproduced the match: {triedList}."
 msgstr "Provade hittills, och ingen återskapade matchen: {triedList}."
 
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Tries to put players who avoid each other on separate teams."
+msgstr ""
+
 #: src/scenario/listing.ts
 #: src/scenario/validate.ts
 #, fuzzy
@@ -58720,6 +58770,10 @@ msgstr "Användarnamn, IP eller e-post att häva bannlysningen för"
 
 #: src/uberstress/pages/RunPage.tsx
 msgid "Uses the Bench and Database settings for uberstress. Uncheck to benchmark an external address."
+msgstr ""
+
+#: src/multiplayer/battle/AutohostControls.tsx
+msgid "Uses whichever method the server is set to use."
 msgstr ""
 
 #: src/profile/useHealthChecks.ts

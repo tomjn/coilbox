@@ -42,6 +42,7 @@ import {
 import { hostOfKey, serverForKey } from "../lobby-servers/sameServer";
 import { type NotifyInput, notify, recordQuietly } from "../notify/notify";
 import type { ClientFlags } from "./awayStatus";
+import { noteBattleEntries } from "./battle/balanceMethod";
 import {
   forgetBattleMovedUnless,
   recordBattleMoved,
@@ -2031,6 +2032,19 @@ export function MultiplayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     forgetBattleMovedUnless(inBattle);
   }, [inBattle]);
+
+  // An autohost's answers count from when we entered its battle (issue #345).
+  useEffect(() => {
+    noteBattleEntries(
+      Object.fromEntries(
+        Object.entries(connections).map(([key, c]) => [
+          key,
+          c.mirror.state?.currentBattle ?? null,
+        ]),
+      ),
+      Date.now(),
+    );
+  }, [connections]);
 
   // A held Open Annihilation battle password goes with its battle (issue #4955).
   useEffect(() => {

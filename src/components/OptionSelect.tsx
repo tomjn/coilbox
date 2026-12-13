@@ -8,6 +8,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 /** One option, as `OptionSelect` renders it. */
@@ -15,6 +21,9 @@ type Option = {
   value: string;
   label: string;
   description?: string;
+  /** Optional description shown in a tooltip beside the option, for a list
+   * whose own lines stay short. */
+  tooltip?: string;
   /** Optional leading glyph (e.g. a faction emblem). Rendered inside the item's
    * `ItemText`, so Radix mirrors it into the trigger's selected value too. */
   icon?: ReactNode;
@@ -52,7 +61,7 @@ type Option = {
 };
 
 function renderOption(o: Option) {
-  return (
+  const item = (
     <SelectItem
       key={o.value}
       value={o.value}
@@ -83,6 +92,15 @@ function renderOption(o: Option) {
         o.label
       )}
     </SelectItem>
+  );
+  if (!o.tooltip) return item;
+  return (
+    <TooltipProvider key={o.value}>
+      <Tooltip>
+        <TooltipTrigger asChild>{item}</TooltipTrigger>
+        <TooltipContent side="right">{o.tooltip}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
