@@ -12400,6 +12400,7 @@ msgstr ""
 msgid "Building sound"
 msgstr ""
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/RunMapView.tsx
@@ -43129,6 +43130,7 @@ msgstr ""
 msgid "The keys work while focus is in the map or the timeline."
 msgstr ""
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 msgid "The land of this map could not be built. {landError}"
 msgstr ""

@@ -1,0 +1,126 @@
+import { useLingui } from "@lingui/react/macro";
+import { useMemo } from "react";
+import { GalaxyView } from "../../conquest/galaxy3d/GalaxyView";
+import { MapLoading } from "../../conquest/galaxy3d/MapLoading";
+import { usePlacedModelSources } from "../../conquest/galaxy3d/usePlacedModelSources";
+import type { GalaxyDoc } from "../../conquest/model";
+import { useGeneratedTerrainPixels } from "../../conquest/useGeneratedTerrainPixels";
+import { useUnitsyncScan } from "../../content/config";
+import { ErrorBanner } from "../../content/pages/components/states";
+import {
+  useEffectsEnabled,
+  usePerformanceMode,
+  useReduceMotion,
+} from "../../general/display";
+import { usePreferredTarget } from "../../play/config";
+import { resolveGameByShortname } from "../../play/installedGames";
+import { useYieldToGame } from "../../play/useYieldToGame";
+import type { Campaign } from "../model";
+import type { MissionState } from "../progress";
+import {
+  CAMPAIGN_PLAYER,
+  type CampaignMapMode,
+  campaignMapDoc,
+  campaignOverlay,
+} from "./overlay";
+
+/**
+ * A campaign's map, as the builder, the campaign page and the briefing draw it.
+ */
+export function CampaignMapView({
+  doc,
+  campaign,
+  states,
+  mode,
+  selectedId,
+  onSelect,
+  focusId,
+  focusBiasX,
+  className,
+}: {
+  /** From `useCampaignMap`. */
+  doc: GalaxyDoc;
+  campaign: Campaign;
+  /** From `missionStates()`. */
+  states: Map<string, MissionState>;
+  mode: CampaignMapMode;
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+  /** The location the camera eases in on. Null frames the whole map. */
+  focusId: string | null;
+  focusBiasX?: number;
+  className?: string;
+}) {
+  // A new document rebuilds the scene, so it must not depend on the missions.
+  const galaxy = useMemo(
+    () => campaignMapDoc(doc, campaign.accent),
+    [doc, campaign.accent],
+  );
+  const overlay = useMemo(
+    () => campaignOverlay(galaxy, campaign, states, mode),
+    [galaxy, campaign, states, mode],
+  );
+  const terrain = useGeneratedTerrainPixels(galaxy);
+
+  // Only a map that places the game's models needs the installed games.
+  const needsGame = galaxy.models?.some((m) => "game" in m.model) ?? false;
+  const { target, loading: targetLoading } = usePreferredTarget();
+  const scan = useUnitsyncScan(
+    needsGame ? target?.enginePath : undefined,
+    needsGame ? target?.dataDir : undefined,
+  );
+  const game = needsGame
+    ? resolveGameByShortname(galaxy.game, scan.data?.games ?? [])
+    : undefined;
+  const modelSources = usePlacedModelSources(galaxy, {
+    enginePath: target?.enginePath,
+    dataDir: target?.dataDir,
+    gameArchive: game?.primaryArchive.name,
+    pending:
+      needsGame &&
+      (targetLoading ||
+        (Boolean(target) && !scan.data && !scan.error && !scan.cancelled)),
+  });
+
+  const reduceMotion = useReduceMotion();
+  const effects = useEffectsEnabled();
+  const performanceMode = usePerformanceMode();
+  const yieldToGame = useYieldToGame();
+  const { t } = useLingui();
+
+  const landError = terrain.error;
+  if (terrain.pending) {
+    return <MapLoading label={t`Building the land…`} className={className} />;
+  }
+  if (terrain.error) {
+    return (
+      <div className={className}>
+        <ErrorBanner
+          message={t`The land of this map could not be built. ${landError}`}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <GalaxyView
+      galaxy={galaxy}
+      owners={overlay.owners}
+      laneFlow
+      pathLinks={overlay.pathLinks}
+      closedLinks={overlay.closedLinks}
+      choiceIds={overlay.choiceIds}
+      inertIds={overlay.inertIds}
+      playerFactionId={CAMPAIGN_PLAYER}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      focusNodeId={focusId}
+      focusBiasX={focusBiasX}
+      paused={yieldToGame}
+      terrainPixels={terrain.pixels}
+      modelSources={modelSources}
+      display={{ reduceMotion, effects, performanceMode }}
+      className={className}
+    />
+  );
+}

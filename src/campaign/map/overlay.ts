@@ -19,6 +19,8 @@ export interface CampaignOverlay {
   pathLinks: Set<string>;
   choiceIds: Set<string>;
   inertIds: Set<string>;
+  /** Links the view must not light as a way forward, keyed as `pathLinks` is. */
+  closedLinks: Set<string>;
 }
 
 /** A campaign's `accent` is an `H S% L%` triple, which the map view cannot read. */
@@ -91,5 +93,11 @@ export function campaignOverlay(
     ),
     choiceIds,
     inertIds,
+    // Unnamed, the view lights every link from the player's locations.
+    closedLinks: new Set(
+      doc.links
+        .filter(([a, b]) => owners[a] !== CAMPAIGN_PLAYER || !choiceIds.has(b))
+        .map(([a, b]) => `${a} ${b}`),
+    ),
   };
 }

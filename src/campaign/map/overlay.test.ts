@@ -78,6 +78,19 @@ describe("campaignOverlay", () => {
     expect(overlay(placed, 4).pathLinks).toEqual(new Set(["a b", "b c"]));
   });
 
+  it("lights only a link from a complete location to an available one", () => {
+    // `b` to `c` leads to a locked location and `c` to `d` to scenery.
+    expect(overlay(["a", "b", "c"], 1).closedLinks).toEqual(
+      new Set(["b c", "c d"]),
+    );
+    expect(overlay(["a", "b"], 2).closedLinks).toEqual(
+      new Set(["a b", "b c", "c d"]),
+    );
+    expect(overlay(["a", "c"], 0, "edit").closedLinks).toEqual(
+      new Set(["a b", "b c", "c d"]),
+    );
+  });
+
   it("lets every location be picked in edit mode, and shows the whole route", () => {
     const view = overlay(["a", "c"], 0, "edit");
     expect(view.owners).toEqual({
