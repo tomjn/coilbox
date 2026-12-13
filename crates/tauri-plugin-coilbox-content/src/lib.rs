@@ -193,8 +193,9 @@ fn store_path<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
         .join("state.json"))
 }
 
-/// An XDG folder variable. The spec has a relative or empty value ignored.
-fn xdg_dir(var: &str) -> Option<PathBuf> {
+/// A folder named by a variable. A relative or empty value is ignored: the XDG
+/// spec says to, and nobody else's working directory is known here.
+fn env_dir(var: &str) -> Option<PathBuf> {
     std::env::var_os(var)
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
@@ -229,8 +230,11 @@ fn base_dirs<R: Runtime>(app: &AppHandle<R>, include_zerok: bool) -> BaseDirs {
         spring_datadir,
         include_zerok,
         steam_libraries: Vec::new(),
-        xdg_state_home: xdg_dir("XDG_STATE_HOME"),
-        xdg_data_home: xdg_dir("XDG_DATA_HOME"),
+        xdg_state_home: env_dir("XDG_STATE_HOME"),
+        xdg_data_home: env_dir("XDG_DATA_HOME"),
+        app_data: env_dir("APPDATA"),
+        bar_assets_path: env_dir("BAR_ASSETS_PATH"),
+        bar_state_path: env_dir("BAR_STATE_PATH"),
         bar_install_dirs: bar_install::install_dirs(steam::registry_string),
     };
     // Only the Zero-K probe uses these, and finding them costs a few file reads
