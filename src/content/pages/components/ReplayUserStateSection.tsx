@@ -1,13 +1,51 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { Eye, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Textarea } from "@/components/ui/textarea";
 import { useReplaySets } from "../../replaySets";
 import { useReplayUserState } from "../../replayUserState";
 import { ReplaySetPicker } from "./ReplaySetPicker";
 
-/** Watched flag + free-form tags for this replay (persisted locally by filename). */
-export function ReplayNotes({
+/**
+ * The written note on a replay, saved when the field loses focus. The whole
+ * replay state map is written on each save, so not on every key press.
+ */
+function NoteField({
+  saved,
+  onSave,
+}: {
+  saved: string;
+  onSave: (note: string) => void;
+}) {
+  const { t } = useLingui();
+  // Null until typed in, so the field follows the stored note until then.
+  const [draft, setDraft] = useState<string | null>(null);
+  const flush = () => {
+    if (draft !== null && draft !== saved) onSave(draft);
+  };
+  // Leaving the page with the field focused does not blur it.
+  const unmountFlush = useRef(flush);
+  unmountFlush.current = flush;
+  useEffect(() => () => unmountFlush.current(), []);
+
+  return (
+    <Textarea
+      value={draft ?? saved}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => {
+        flush();
+        setDraft(null);
+      }}
+      aria-label={t`Note`}
+      placeholder={t`Add a note…`}
+    />
+  );
+}
+
+/** What the player has kept about this replay: watched, note, tags and sets
+ * (persisted locally by filename). */
+export function ReplayUserStateSection({
   filename,
   gameId,
 }: {
@@ -49,6 +87,10 @@ export function ReplayNotes({
         >
           <Eye className="size-4" /> {us.watched ? t`Watched` : t`Mark watched`}
         </Button>
+        <NoteField
+          saved={us.note ?? ""}
+          onSave={(note) => userState.setNote(filename, note)}
+        />
         <div className="flex flex-wrap items-center gap-1.5">
           {tags.map((tag) => (
             <span

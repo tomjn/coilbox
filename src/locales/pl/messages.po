@@ -11051,6 +11051,10 @@ msgstr "Dodaj folder w sekcji <0>Foldery zawartości</0> albo pobierz silnik."
 msgid "Add a login"
 msgstr "Dodaj dane logowania"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
+msgid "Add a note…"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Add a participant under Setup and its start conditions appear here."
@@ -11272,7 +11276,7 @@ msgstr "Dodaj punkt pojawienia się"
 msgid "Add start position"
 msgstr "Dodaj pozycję startową"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Add tag…"
 msgstr "Dodaj tag…"
@@ -11291,6 +11295,11 @@ msgstr ""
 #, fuzzy
 msgid "Add this server"
 msgstr "Dodaj ten serwer"
+
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
+msgid "Add to favourites"
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -24208,6 +24217,7 @@ msgstr "Dodaj część {name} do ulubionych"
 msgid "Favourite the {name} shape"
 msgstr "Dodaj kształt {name} do ulubionych"
 
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Favourites"
@@ -26683,6 +26693,10 @@ msgstr "Pojemność zebranego metalu (stara nazwa)"
 #, fuzzy
 msgid "Has a free slot"
 msgstr "Ma wolne miejsce"
+
+#: src/content/pages/ReplaysPage.tsx
+msgid "Has a note"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -32048,7 +32062,7 @@ msgstr "Oznacz jako aktualne"
 msgid "Mark unwatched"
 msgstr "Oznacz jako nieobejrzane"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Mark watched"
@@ -36983,6 +36997,7 @@ msgstr "Nie zapisano: {error}"
 msgid "Not yet earned"
 msgstr "Jeszcze nie zdobyto"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/downloads/pages/components/EngineUpload.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #, fuzzy
@@ -43131,6 +43146,8 @@ msgstr "Usuń {w}"
 msgid "Remove friend"
 msgstr "Usuń ze znajomych"
 
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/TileGrid.tsx
 #, fuzzy
 msgid "Remove from favourites"
@@ -43184,7 +43201,7 @@ msgstr ""
 msgid "Remove spawn"
 msgstr "Usuń punkt pojawienia się"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Remove tag {tag}"
 msgstr "Usuń tag {tag}"
@@ -46771,9 +46788,9 @@ msgstr "Zestaw: {activeSetName} (poza biblioteką: {missingCount})"
 msgid "Set: {setName}"
 msgstr "Zestaw: {setName}"
 
-#: src/content/pages/components/ReplayNotes.tsx
 #: src/content/pages/components/ReplaySetPicker.tsx
 #: src/content/pages/components/ReplaySetsManager.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Sets"
 msgstr "Zestawy"
@@ -59355,7 +59372,7 @@ msgstr "Obejrzyj najlepszą powtórkę dla {presetName}"
 msgid "Watch with rewind"
 msgstr "Oglądaj z przewijaniem wstecz"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Watched"
@@ -61606,7 +61623,7 @@ msgstr "Twoja nazwa"
 msgid "Your network gave no answer over the relay's usual route, so coilbox reaches the relay over TLS instead. This can add delay to the game."
 msgstr "Twoja sieć nie odpowiedziała zwykłą drogą przekaźnika, więc coilbox łączy się z przekaźnikiem przez TLS. Może to dodać opóźnienie w grze."
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Your notes"
 msgstr "Twoje notatki"

@@ -11052,6 +11052,10 @@ msgstr "Προσθέστε έναν φάκελο στους <0>Φακέλους 
 msgid "Add a login"
 msgstr "Προσθήκη στοιχείων σύνδεσης"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
+msgid "Add a note…"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Add a participant under Setup and its start conditions appear here."
@@ -11273,7 +11277,7 @@ msgstr "Προσθήκη εμφάνισης"
 msgid "Add start position"
 msgstr "Προσθήκη θέσης εκκίνησης"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Add tag…"
 msgstr "Νέα ετικέτα…"
@@ -11292,6 +11296,11 @@ msgstr ""
 #, fuzzy
 msgid "Add this server"
 msgstr "Προσθήκη αυτού του διακομιστή"
+
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
+msgid "Add to favourites"
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -24214,6 +24223,7 @@ msgstr "Προσθήκη του εξαρτήματος {name} στα αγαπη�
 msgid "Favourite the {name} shape"
 msgstr "Προσθήκη του σχήματος {name} στα αγαπημένα"
 
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Favourites"
@@ -26691,6 +26701,10 @@ msgstr "Χωρητικότητα συλλεγμένου μετάλλου (παλ
 #, fuzzy
 msgid "Has a free slot"
 msgstr "Έχει ελεύθερη θέση"
+
+#: src/content/pages/ReplaysPage.tsx
+msgid "Has a note"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -32059,7 +32073,7 @@ msgstr "Ορισμός ως τρέχουσα έκδοση"
 msgid "Mark unwatched"
 msgstr "Σήμανση ως μη παρακολουθημένη"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Mark watched"
@@ -36995,6 +37009,7 @@ msgstr "Δεν γράφτηκε: {error}"
 msgid "Not yet earned"
 msgstr "Δεν έχει κερδηθεί ακόμη"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/downloads/pages/components/EngineUpload.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #, fuzzy
@@ -43150,6 +43165,8 @@ msgstr "Αφαίρεση: {w}"
 msgid "Remove friend"
 msgstr "Αφαίρεση φίλου"
 
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/TileGrid.tsx
 #, fuzzy
 msgid "Remove from favourites"
@@ -43203,7 +43220,7 @@ msgstr ""
 msgid "Remove spawn"
 msgstr "Αφαίρεση εμφάνισης"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Remove tag {tag}"
 msgstr "Αφαίρεση της ετικέτας {tag}"
@@ -46794,9 +46811,9 @@ msgstr "Σύνολο: {activeSetName} ({missingCount} εκτός βιβλιοθ�
 msgid "Set: {setName}"
 msgstr "Σύνολο: {setName}"
 
-#: src/content/pages/components/ReplayNotes.tsx
 #: src/content/pages/components/ReplaySetPicker.tsx
 #: src/content/pages/components/ReplaySetsManager.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Sets"
 msgstr "Σύνολα"
@@ -59386,7 +59403,7 @@ msgstr "Παρακολούθηση της καλύτερης επανάληψη�
 msgid "Watch with rewind"
 msgstr "Παρακολούθηση με γύρισμα πίσω"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Watched"
@@ -61638,7 +61655,7 @@ msgstr "Το όνομά σας"
 msgid "Your network gave no answer over the relay's usual route, so coilbox reaches the relay over TLS instead. This can add delay to the game."
 msgstr "Το δίκτυό σας δεν απάντησε μέσω της συνηθισμένης διαδρομής της αναμετάδοσης, οπότε το coilbox φτάνει στην αναμετάδοση μέσω TLS. Αυτό μπορεί να προσθέσει καθυστέρηση στο παιχνίδι."
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Your notes"
 msgstr "Οι σημειώσεις σας"

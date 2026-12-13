@@ -94,9 +94,17 @@ vi.mock("../useReplayEngine", () => ({
 vi.mock("../replaySets", () => ({
   useReplaySets: () => ({ sets: [] }),
 }));
+const setFavourite = vi.fn();
+let FAVOURITE = false;
 vi.mock("../replayUserState", () => ({
   useReplayUserState: () => ({
-    get: () => ({ provenance: null, tags: [], watched: false }),
+    get: () => ({
+      provenance: null,
+      tags: [],
+      watched: false,
+      favourite: FAVOURITE,
+    }),
+    setFavourite,
   }),
 }));
 vi.mock("../../downloads/config", () => ({
@@ -193,6 +201,8 @@ afterEach(() => {
   resetReplayTracksForTests();
   HIDE = [];
   INFO = null;
+  FAVOURITE = false;
+  setFavourite.mockClear();
   cleanup();
   window.location.hash = "";
 });
@@ -233,6 +243,17 @@ describe("ReplayDetailPage", () => {
     renderAt(name);
     expect(screen.queryByText(NOT_FOUND)).toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(name);
+  });
+
+  it.each([
+    [false, "Add to favourites"],
+    [true, "Remove from favourites"],
+  ])("toggles the favourite star when it is %s", (on, label) => {
+    FILE = "a.sdfz";
+    FAVOURITE = on;
+    renderAt("a.sdfz");
+    fireEvent.click(screen.getByRole("button", { name: label }));
+    expect(setFavourite).toHaveBeenCalledWith("a.sdfz", !on);
   });
 
   it("shows the match statistics section by default", () => {

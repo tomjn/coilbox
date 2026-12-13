@@ -8,12 +8,12 @@ import {
   History,
   MessageSquare,
   Plus,
-  Star,
   Swords,
   UserPlus,
   X,
 } from "lucide-react";
 import { useNavigate } from "react-router";
+import { FavStar } from "@/components/FavStar";
 import { LobbyServerIcon } from "@/components/LobbyServerIcon";
 import {
   type ChatMsg,
@@ -57,42 +57,6 @@ function Badge({ n }: { n: number }) {
     <span className="ml-auto min-w-5 rounded-full bg-primary px-1.5 text-center text-xs text-primary-foreground">
       {n > 99 ? "99+" : n}
     </span>
-  );
-}
-
-/**
- * A star toggle that makes a DM peer a friend, or stops them being one. Filled
- * for a friend. It is absolutely positioned over the right of its row rather than
- * nested inside the row's button (nesting buttons is invalid), so its wrapping
- * `<li>` must be `relative`. Rows carry right padding so it can't overlap text.
- * The 24px hit area (glyph stays small) meets the WCAG target size, and an
- * unfavourited star only appears on row hover / keyboard focus to avoid clutter.
- */
-function FavStar({
-  name,
-  active,
-  onToggle,
-}: {
-  name: string;
-  active: boolean;
-  onToggle: () => void;
-}) {
-  const { t } = useLingui();
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={
-        active ? t`Remove ${name} from friends` : t`Add ${name} to friends`
-      }
-      aria-pressed={active}
-      className={cn(
-        "absolute right-1 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:bg-muted-foreground/10 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100",
-        active ? "opacity-100" : "opacity-0",
-      )}
-    >
-      <Star className={cn("size-4", active && "fill-current text-amber-400")} />
-    </button>
   );
 }
 
@@ -475,6 +439,7 @@ function ConnectionGroup({
             // back to the name.
             const userId = state?.users[peer]?.userId;
             const actions = playerActions(peer);
+            const name = peer;
             return (
               <li key={id} className="group flex items-center gap-1">
                 {/* Holds the star, which is placed over the row's right edge. */}
@@ -495,11 +460,19 @@ function ConnectionGroup({
                     <span className="truncate">{peer}</span>
                     <Badge n={unreadBadge(id, msgs)} />
                   </button>
+                  {/* Not nested in the row's button, which is invalid. Its
+                    right padding keeps the star off the name. */}
                   {actions.friend && (
                     <FavStar
-                      name={peer}
+                      label={
+                        actions.friend.isFriend
+                          ? t`Remove ${name} from friends`
+                          : t`Add ${name} to friends`
+                      }
                       active={actions.friend.isFriend}
                       onToggle={actions.friend.onToggle}
+                      revealOnHover
+                      className="absolute right-1 top-1/2 -translate-y-1/2"
                     />
                   )}
                 </div>
