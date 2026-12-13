@@ -959,6 +959,7 @@ function BattleRoomPage() {
             locked={battle.locked}
             directRoom={room.directRoom}
             selfHost={room.selfHost}
+            balance={room.balanceMethod}
             onCommand={room.autohostSend}
             onRing={() => room.hostControls.ring()}
           />

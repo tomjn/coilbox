@@ -108,6 +108,8 @@ Battle chat is under the player list. Type in the box and press Enter to send. S
 
 Many battles are run by a bot rather than a person. The bot reads the battle chat and answers there. If the room has a Host commands card, its buttons ask the bot to do things for you, such as Balance or Ring unready.
 
+The same card has a Balance method list for choosing how the bot makes teams. It stays blank until the bot says which method it is using, for example when you type `!list settings` on a server other than Beyond All Reason's.
+
 ### The map and the options
 
 The map card shows the minimap, the map's name, its size and its number of start positions. Map, Metal and Height under the minimap change what it shows.

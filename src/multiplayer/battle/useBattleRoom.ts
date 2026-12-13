@@ -61,6 +61,13 @@ import {
   useProtocolServers,
 } from "../store";
 import {
+  type BalanceBackend,
+  type BalanceMethodValue,
+  balanceBackend,
+  battleEnteredAt,
+  readBalanceMethod,
+} from "./balanceMethod";
+import {
   battleOptionTags,
   canEditBattleOptions,
   mapOptionTags,
@@ -417,6 +424,12 @@ export interface BattleRoomView {
   addBot: (aiShortName: string, side?: number) => void;
   leave: () => Promise<void>;
   autohostSend: (command: string) => Promise<void>;
+  /** The autohost's balance method, or null where the room has no autohost to
+   * choose one on. `current` is null until the autohost has named it. */
+  balanceMethod: {
+    backend: BalanceBackend;
+    current: BalanceMethodValue | null;
+  } | null;
   /**
    * Ask for the match to begin. On Tachyon that is `lobby/startBattle`, open to
    * any member, and on the line protocol it is `!start` to the autohost.
@@ -560,6 +573,24 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
   // `!set`, `!bSet` or `!addbox` (its commands are in `ZkLobbyServer/autohost/
   // Commands`). Sending SPADS commands there would be chat that does nothing.
   const hostTakesSpadsCommands = hostIsBot && protocol !== "zerok";
+  const backend = balanceBackend({
+    protocol,
+    state,
+    hostIsBot,
+    directRoom: activeDirect,
+  });
+  const enteredAt =
+    activeKey && battle ? battleEnteredAt(activeKey, battle.id) : null;
+  const balanceMethod =
+    backend && battle
+      ? {
+          backend,
+          current:
+            state && enteredAt !== null
+              ? readBalanceMethod(backend, state, battle.id, enteredAt)
+              : null,
+        }
+      : null;
   const canEditOptions = canEditBattleOptions(
     isFounder,
     hostTakesSpadsCommands,
@@ -1537,6 +1568,7 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
     allReady,
     serverKey: activeKey,
     directRoom: activeDirect,
+    balanceMethod,
     contentNonce,
     setReady: (ready) => pushStatus({ ready }),
     setSpectator: (spectator) => pushStatus({ mode: !spectator }),
