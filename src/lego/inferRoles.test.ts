@@ -187,6 +187,23 @@ describe("what a script only shows by moving", () => {
     expect(found.proposals[0]?.role).toBe("barrel");
   });
 
+  it("calls a piece that turns on both y and x when told to aim a turret", async () => {
+    // Splinter Faction's Hawk (`fedhawk`) aims with one turret ball.
+    runScript.mockImplementation(
+      ({ events }: { events: { callin: string }[] }) =>
+        events.some((e) => e.callin === "AimWeapon1")
+          ? turned([
+              { piece: "turret", axis: 0 },
+              { piece: "turret", axis: 1 },
+            ])
+          : STILL,
+    );
+
+    const found = await inferRoles(project(), "-- script");
+
+    expect(found.proposals.map((p) => p.role)).toEqual(["turret"]);
+  });
+
   it("calls a piece that turns on being told to move a wheel", async () => {
     runScript.mockImplementation(
       ({ events }: { events: { callin: string }[] }) =>
