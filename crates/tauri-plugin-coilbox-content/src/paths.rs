@@ -58,9 +58,30 @@ pub struct BaseDirs {
     /// Filled by the command layer (see [`crate::steam::library_dirs`]) when the
     /// Zero-K probe is on, because finding them means reading Steam's own config.
     pub steam_libraries: Vec<PathBuf>,
+    /// `$XDG_STATE_HOME` if set. Read it through [`BaseDirs::state_home`].
+    pub xdg_state_home: Option<PathBuf>,
+    /// `$XDG_DATA_HOME` if set. Read it through [`BaseDirs::data_home`].
+    pub xdg_data_home: Option<PathBuf>,
     /// Folders BAR's Windows installer recorded, filled by the command layer
     /// (see [`crate::bar_install`]).
     pub bar_install_dirs: Vec<PathBuf>,
+}
+
+impl BaseDirs {
+    /// `$XDG_STATE_HOME`, or `~/.local/state`.
+    fn state_home(&self) -> Option<PathBuf> {
+        self.xdg_home(&self.xdg_state_home, "state")
+    }
+
+    /// `$XDG_DATA_HOME`, or `~/.local/share`.
+    fn data_home(&self) -> Option<PathBuf> {
+        self.xdg_home(&self.xdg_data_home, "share")
+    }
+
+    fn xdg_home(&self, set: &Option<PathBuf>, fallback: &str) -> Option<PathBuf> {
+        set.clone()
+            .or_else(|| self.home.as_ref().map(|h| h.join(".local").join(fallback)))
+    }
 }
 
 pub struct Candidate {
@@ -145,27 +166,52 @@ pub fn candidate_roots(os: Os, b: &BaseDirs) -> Vec<Candidate> {
     }
 
     // Beyond All Reason installer locations.
-    let bar = match os {
-        Os::Windows => b
-            .local_data
-            .as_ref()
-            .map(|l| l.join("Programs").join("Beyond-All-Reason").join("data")),
-        Os::Linux => home
-            .as_ref()
-            .map(|h| h.join("Documents").join("Beyond All Reason")),
-        // BAR ships no macOS build, and `~/.spring` is the player's own folder.
-        Os::Mac => None,
-    };
-    push(&mut out, bar, "bar");
-    if os == Os::Windows {
-        // Installed for all users, or into a folder the player chose.
-        let all_users = b
-            .program_files
-            .as_ref()
-            .map(|p| p.join("Beyond-All-Reason"));
-        for dir in all_users.iter().chain(&b.bar_install_dirs) {
-            push(&mut out, Some(dir.join("data")), "bar");
+    match os {
+        Os::Windows => {
+            push(
+                &mut out,
+                b.local_data
+                    .as_ref()
+                    .map(|l| l.join("Programs").join("Beyond-All-Reason").join("data")),
+                "bar",
+            );
+            // Installed for all users, or into a folder the player chose.
+            let all_users = b
+                .program_files
+                .as_ref()
+                .map(|p| p.join("Beyond-All-Reason"));
+            for dir in all_users.iter().chain(&b.bar_install_dirs) {
+                push(&mut out, Some(dir.join("data")), "bar");
+            }
         }
+        Os::Linux => {
+            // The launcher keeps using this folder if an older install made it.
+            push(
+                &mut out,
+                home.as_ref()
+                    .map(|h| h.join("Documents").join("Beyond All Reason")),
+                "bar",
+            );
+            // Where a new AppImage install goes.
+            push(
+                &mut out,
+                b.state_home().map(|s| s.join("Beyond All Reason")),
+                "bar",
+            );
+            // The Flathub package's data folder.
+            push(
+                &mut out,
+                home.as_ref().map(|h| {
+                    h.join(".var")
+                        .join("app")
+                        .join("info.beyondallreason.bar")
+                        .join("data")
+                }),
+                "bar",
+            );
+        }
+        // BAR ships no macOS build, and `~/.spring` is the player's own folder.
+        Os::Mac => {}
     }
 
     // Beyond All Reason / BAR-Lobby "assets" data dir (newer Electron launcher).
@@ -177,23 +223,17 @@ pub fn candidate_roots(os: Os, b: &BaseDirs) -> Vec<Candidate> {
             .local_data
             .as_ref()
             .map(|l| l.join("Programs").join("BeyondAllReason").join("assets")),
-        Os::Linux | Os::Mac => home.as_ref().map(|h| {
-            h.join(".local")
-                .join("share")
-                .join("BeyondAllReason")
-                .join("assets")
-        }),
+        Os::Linux | Os::Mac => b
+            .data_home()
+            .map(|d| d.join("BeyondAllReason").join("assets")),
     };
     push(&mut out, bar_assets, "bar-assets");
 
     // The client's write folder. Only macOS probes it so far.
     let bar_state = match os {
-        Os::Mac => home.as_ref().map(|h| {
-            h.join(".local")
-                .join("state")
-                .join("BeyondAllReason")
-                .join("data")
-        }),
+        Os::Mac => b
+            .state_home()
+            .map(|s| s.join("BeyondAllReason").join("data")),
         Os::Windows | Os::Linux => None,
     };
     push(&mut out, bar_state, "bar-assets");
@@ -246,8 +286,57 @@ mod tests {
             spring_datadir: vec![],
             include_zerok: false,
             steam_libraries: vec![],
+            xdg_state_home: None,
+            xdg_data_home: None,
             bar_install_dirs: vec![],
         }
+    }
+
+    fn paths_for(os: Os, b: &BaseDirs, origin: &str) -> Vec<PathBuf> {
+        candidate_roots(os, b)
+            .into_iter()
+            .filter(|c| c.origin == origin)
+            .map(|c| c.path)
+            .collect()
+    }
+
+    #[test]
+    fn linux_bar_is_probed_in_the_documents_state_and_flatpak_folders() {
+        let folders = |state: &str| {
+            vec![
+                PathBuf::from("/home/u")
+                    .join("Documents")
+                    .join("Beyond All Reason"),
+                PathBuf::from(state).join("Beyond All Reason"),
+                PathBuf::from("/home/u")
+                    .join(".var")
+                    .join("app")
+                    .join("info.beyondallreason.bar")
+                    .join("data"),
+            ]
+        };
+        let mut b = base();
+        assert_eq!(
+            paths_for(Os::Linux, &b, "bar"),
+            folders("/home/u/.local/state")
+        );
+        b.xdg_state_home = Some(PathBuf::from("/mnt/state"));
+        assert_eq!(paths_for(Os::Linux, &b, "bar"), folders("/mnt/state"));
+    }
+
+    #[test]
+    fn xdg_homes_move_the_new_bar_client_folders() {
+        let mut b = base();
+        b.xdg_state_home = Some(PathBuf::from("/mnt/state"));
+        b.xdg_data_home = Some(PathBuf::from("/mnt/data"));
+        let assets = PathBuf::from("/mnt/data")
+            .join("BeyondAllReason")
+            .join("assets");
+        assert_eq!(paths_for(Os::Linux, &b, "bar-assets"), vec![assets.clone()]);
+        let state = PathBuf::from("/mnt/state")
+            .join("BeyondAllReason")
+            .join("data");
+        assert_eq!(paths_for(Os::Mac, &b, "bar-assets"), vec![assets, state]);
     }
 
     fn origins_for(os: Os, b: &BaseDirs, path: &str) -> Vec<String> {
