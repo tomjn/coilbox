@@ -54,6 +54,8 @@ export interface ConquestChallengeSettings {
   fogOfWar?: boolean;
   /** Land styles only. Absent builds the Temperate map, as every older code did. */
   planet?: PlanetId | "random";
+  /** Land styles only. Absent is flat. A coilbox from before globes ignores it. */
+  projection?: "globe";
   /**
    * How hard the opposing factions press (see `./threat`). Absent reads as 0,
    * so a code shared before levels existed rebuilds the galaxy it always did.
@@ -154,6 +156,7 @@ export function challengeSettingsFromGalaxy(
     startingSystems: g.startingSystems,
     fogOfWar: g.fogOfWar,
     ...(g.planet ? { planet: g.planet } : {}),
+    ...(g.projection ? { projection: g.projection } : {}),
     threatLevel: readThreatLevel(g.threatLevel) || undefined,
     startPosition: readStartPosition(g.startPosition),
     nodeMaps: nodeMapsFrom(galaxy.nodes),
@@ -225,6 +228,7 @@ export function parseConquestChallengeSettings(
     ...(v.planet === "random" || isPlanetId(v.planet)
       ? { planet: v.planet }
       : {}),
+    ...(v.projection === "globe" ? { projection: v.projection } : {}),
     threatLevel: readThreatLevel(v.threatLevel) || undefined,
     startPosition: readStartPosition(v.startPosition),
     nodeMaps: parseNodeMaps(v.nodeMaps),
@@ -310,6 +314,7 @@ export function optionsFromChallenge(
     radiusLy: settings.radiusLy,
     skin: settings.skin,
     planet: settings.planet,
+    projection: settings.projection,
     startingSystems: settings.startingSystems,
     fogOfWar: settings.fogOfWar,
     threatLevel: settings.threatLevel,

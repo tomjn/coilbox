@@ -15,6 +15,7 @@ import {
 import {
   divideLand,
   GENERATED_TERRITORIES_IMAGE,
+  generatedLandKey,
   generatedPlanet,
   generatedTerrain,
   generateTerritories,
@@ -439,5 +440,40 @@ describe("generateTerrain", () => {
     const once = generateTerrain({ seed: 1, shape: "continent" });
     // Compared as bytes: a deep equal walks a megabyte one element at a time.
     expect(Buffer.from(again.image).equals(Buffer.from(once.image))).toBe(true);
+  });
+});
+
+describe("a globe territories map", () => {
+  const flat = generateTerritories(base, NOW);
+  const globe = generateTerritories({ ...base, projection: "globe" }, NOW);
+
+  it("is flat and records nothing when not asked for", () => {
+    expect(flat.terrain?.projection).toBe("flat");
+    expect(flat.generated).not.toHaveProperty("projection");
+  });
+
+  it("says it is a globe in the terrain and the settings", () => {
+    expect(globe.terrain?.projection).toBe("globe");
+    expect(globe.generated?.projection).toBe("globe");
+  });
+
+  it("has the same locations, links and land as the flat map", () => {
+    const { generated, terrain, ...rest } = globe;
+    const { projection: _, ...settings } = generated ?? { seed: 0 };
+    expect({
+      ...rest,
+      generated: settings,
+      terrain: { ...terrain, projection: "flat" },
+    }).toEqual(flat);
+    expect(generatedLandKey(globe)).toBe(generatedLandKey(flat));
+    const land = (doc: GalaxyDoc) => {
+      const built = generatedTerrain(doc);
+      if (!built) throw new Error("expected generated terrain");
+      return [Buffer.from(built.image), Buffer.from(built.heightmap)];
+    };
+    expect(land(globe).map((bytes, i) => bytes.equals(land(flat)[i]))).toEqual([
+      true,
+      true,
+    ]);
   });
 });

@@ -263,8 +263,8 @@ export interface GalaxyDoc {
     height: number;
     /** Map units of height for a white heightmap pixel. */
     heightScale?: number;
-    /** Any other value is refused, so a globe can be added without a format change. */
-    projection?: "flat";
+    /** How the land is drawn. Absent is flat, and any other value is refused. */
+    projection?: "flat" | "globe";
   };
   /** Undirected. Every pair must also be in `links`. A link with no entry has no stated kind. */
   linkKinds?: [string, string, LinkKind][];
@@ -349,6 +349,8 @@ export interface GalaxyDoc {
     /** Land styles only: the planet the player chose, or `random` to pick one
      * from the seed. Absent builds the Temperate map. */
     planet?: PlanetId | "random";
+    /** Land styles only: the map is drawn on a planet. Absent is flat. */
+    projection?: "globe";
   };
 }
 
@@ -648,6 +650,7 @@ function parseGenerated(value: unknown): GalaxyDoc["generated"] {
     startPosition: readStartPosition(g.startPosition),
     planet:
       g.planet === "random" || isPlanetId(g.planet) ? g.planet : undefined,
+    ...(g.projection === "globe" ? { projection: "globe" as const } : {}),
   };
 }
 
@@ -692,8 +695,13 @@ function parseTerrain(
     return "terrain is not an object";
   }
   const t = value as Record<string, unknown>;
-  if (t.projection !== undefined && t.projection !== "flat") {
-    return `terrain projection ${JSON.stringify(t.projection)} is not supported, only "flat" is`;
+  const { projection } = t;
+  if (
+    projection !== undefined &&
+    projection !== "flat" &&
+    projection !== "globe"
+  ) {
+    return `terrain projection ${JSON.stringify(projection)} is not supported, only "flat" and "globe" are`;
   }
   if (typeof t.image !== "string" || t.image === "") {
     return "terrain has no image";
@@ -711,7 +719,7 @@ function parseTerrain(
     width: t.width,
     height: t.height,
     heightScale: isPositive(t.heightScale) ? t.heightScale : undefined,
-    projection: t.projection === "flat" ? "flat" : undefined,
+    projection,
   };
 }
 

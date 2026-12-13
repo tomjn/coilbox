@@ -367,6 +367,7 @@ export function runMapRefFor(map: GalaxyDoc): RunMapRef {
       nodeCount: g.nodeCount ?? map.nodes.length,
       ...(g.layout ? { layout: g.layout } : {}),
       ...(g.planet ? { planet: resolvePlanet(g.planet, g.seed) } : {}),
+      ...(g.projection ? { projection: g.projection } : {}),
     };
   }
   return handmadeMapRefFor(map);
@@ -432,6 +433,7 @@ export function resolveRunMap(
           factionCount: 1,
           layout,
           ...(ref.planet ? { planet: ref.planet } : {}),
+          ...(ref.projection ? { projection: ref.projection } : {}),
         },
         new Date(0).toISOString(),
       ),
@@ -643,6 +645,7 @@ export function generateStyledRun(opts: GenerateRunOpts): RogueliteRun {
       nodeCount: LAND_RUN_SIZES[skin][opts.length],
       layout: "random",
       ...(planet ? { planet } : {}),
+      ...(opts.projection ? { projection: opts.projection } : {}),
     };
     const source = resolveRunMap(mapRef, opts.game);
     if (!source) {
