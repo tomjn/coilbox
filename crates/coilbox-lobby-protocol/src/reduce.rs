@@ -16,7 +16,11 @@ use serde::Serialize;
 
 /// A frontend-facing change produced by [`reduce`].
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 pub enum Delta {
     UserAdded {
         name: String,
@@ -276,13 +280,6 @@ pub enum Delta {
     },
     /// One labelled line of a `GETUSERINFO` answer. Each of the three arrives
     /// separately, so every field is optional and the reader merges them.
-    ///
-    /// `rename_all = "camelCase"` is repeated here on the variant itself,
-    /// because the container's `rename_all` on the `Delta` enum only renames
-    /// variant names, not the fields of a struct variant. Without it this
-    /// serialized as `registration_date`/`ingame_hours`, which `bindings.ts`
-    /// does not declare, so both silently deserialized as `undefined`.
-    #[serde(rename_all = "camelCase")]
     AccountInfo {
         registration_date: Option<String>,
         email: Option<String>,
@@ -1674,13 +1671,63 @@ mod tests {
         );
     }
 
-    /// `Delta`'s container-level `rename_all = "camelCase"` only renames enum
-    /// variant names, not the fields of a struct variant, so `AccountInfo`
-    /// needs its own `rename_all` or its fields serialize as
-    /// `registration_date`/`ingame_hours`, which `bindings.ts` never declares.
-    /// A Rust-value comparison cannot catch this: it round-trips through the
-    /// same (buggy) field names on both sides. Only asserting the actual JSON
-    /// string proves the wire shape.
+    /// `rename_all` on an enum only renames variant names, so the fields need
+    /// `rename_all_fields` or they reach the frontend in snake_case, which
+    /// `bindings.ts` never declares (issue #2771). A Rust-value comparison
+    /// cannot catch that, only the JSON string can.
+    #[test]
+    fn multi_word_delta_fields_serialize_in_camel_case() {
+        let name = || "bob".to_string();
+        let cases = [
+            (
+                Delta::MemberJoined {
+                    battle_id: 1,
+                    name: name(),
+                },
+                r#"{"kind":"memberJoined","battleId":1,"name":"bob"}"#,
+            ),
+            (
+                Delta::MemberLeft {
+                    battle_id: 1,
+                    name: name(),
+                },
+                r#"{"kind":"memberLeft","battleId":1,"name":"bob"}"#,
+            ),
+            (
+                Delta::MemberStatusChanged {
+                    battle_id: 1,
+                    name: name(),
+                },
+                r#"{"kind":"memberStatusChanged","battleId":1,"name":"bob"}"#,
+            ),
+            (
+                Delta::BotChanged {
+                    battle_id: 1,
+                    name: name(),
+                },
+                r#"{"kind":"botChanged","battleId":1,"name":"bob"}"#,
+            ),
+            (
+                Delta::BotRemoved {
+                    battle_id: 1,
+                    name: name(),
+                },
+                r#"{"kind":"botRemoved","battleId":1,"name":"bob"}"#,
+            ),
+            (
+                Delta::TurnCredentials { expires_at: 2 },
+                r#"{"kind":"turnCredentials","expiresAt":2}"#,
+            ),
+            (
+                Delta::DebriefingReceived { battle_id: 3 },
+                r#"{"kind":"debriefingReceived","battleId":3}"#,
+            ),
+        ];
+        for (delta, json) in cases {
+            assert_eq!(serde_json::to_string(&delta).unwrap(), json);
+        }
+    }
+
     #[test]
     fn account_info_serializes_its_fields_in_camel_case() {
         let delta = Delta::AccountInfo {
