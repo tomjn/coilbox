@@ -15121,6 +15121,7 @@ msgstr "Bouwmasker"
 msgid "Building sound"
 msgstr "Bouwgeluid"
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/RunMapView.tsx
@@ -52566,6 +52567,7 @@ msgstr "Het deelnameformulier opent ingevuld. Er wordt niets verbonden tot je da
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "De toetsen werken terwijl de focus op de kaart of de tijdlijn staat."
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 #, fuzzy
 msgid "The land of this map could not be built. {landError}"

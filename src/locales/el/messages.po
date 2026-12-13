@@ -15121,6 +15121,7 @@ msgstr "Μάσκα κτιρίων"
 msgid "Building sound"
 msgstr "Ήχος κατασκευής"
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/RunMapView.tsx
@@ -52566,6 +52567,7 @@ msgstr "Η φόρμα σύνδεσης ανοίγει συμπληρωμένη. 
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "Τα πλήκτρα λειτουργούν όσο η εστίαση είναι στον χάρτη ή στη χρονογραμμή."
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 #, fuzzy
 msgid "The land of this map could not be built. {landError}"

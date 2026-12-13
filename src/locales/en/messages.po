@@ -12405,6 +12405,7 @@ msgstr "Building mask"
 msgid "Building sound"
 msgstr "Building sound"
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/RunMapView.tsx
@@ -43171,6 +43172,7 @@ msgstr "The join form opens filled in. Nothing connects until you press Join in 
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "The keys work while focus is in the map or the timeline."
 
+#: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 msgid "The land of this map could not be built. {landError}"
 msgstr "The land of this map could not be built. {landError}"
