@@ -99,6 +99,12 @@ export interface TerrainShading {
    * Left out, the detail is worked out for every pixel of every frame.
    */
   bake?: TerrainBakeShading;
+  /**
+   * Where the view and the sea's glint are seen from, in flat world units.
+   * On a globe this is the flat camera's position, since the land is lit as
+   * if flat. Left out, the camera drawing it is used.
+   */
+  eye?: THREE.IUniform<THREE.Vector3>;
 }
 
 /**
@@ -1423,6 +1429,7 @@ export function applyTerrainShader(
       shader.uniforms.uBakedLook = { value: bake.look };
       shader.uniforms.uBakeReady = bake.ready;
     }
+    if (shading.eye) shader.uniforms.uTerrainEye = shading.eye;
     const bakeHead = bake ? BAKE_HEAD : "";
     shader.vertexShader = `${VERTEX_HEAD}${bakeHead}${shader.vertexShader.replace(
       "#include <project_vertex>",
@@ -1441,12 +1448,16 @@ export function applyTerrainShader(
       .replace("GROUND_LIT_HERE", ground ? GROUND_LIT : "")
       .replace("HAZE_HERE", drawing ? "" : HAZE)
       .replace("BAKE_ALPHA_HERE", drawing ? "diffuseColor.a = sheen;" : "");
-    shader.fragmentShader = `${FRAGMENT_HEAD.replace("TERRAIN_NOISE_HERE", TERRAIN_NOISE)}${bakeHead}${ground ? GROUND_HEAD : ""}${shader.fragmentShader.replace(
+    const eyeHead = shading.eye ? "uniform vec3 uTerrainEye;\n" : "";
+    const seen = shading.eye
+      ? body.replaceAll("cameraPosition", "uTerrainEye")
+      : body;
+    shader.fragmentShader = `${FRAGMENT_HEAD.replace("TERRAIN_NOISE_HERE", TERRAIN_NOISE)}${eyeHead}${bakeHead}${ground ? GROUND_HEAD : ""}${shader.fragmentShader.replace(
       "#include <color_fragment>",
-      `#include <color_fragment>\n${body}`,
+      `#include <color_fragment>\n${seen}`,
     )}`;
   };
   // One program for every terrain with the same switches.
   material.customProgramCacheKey = () =>
-    `terrain:${shading.normals ? 1 : 0}:${detail ? 1 : 0}${shading.ground && bake?.kind !== "draw" ? ":ground" : ""}${bake ? `:${bake.kind}` : ""}${glint ? ":glint" : ""}`;
+    `terrain:${shading.normals ? 1 : 0}:${detail ? 1 : 0}${shading.ground && bake?.kind !== "draw" ? ":ground" : ""}${bake ? `:${bake.kind}` : ""}${glint ? ":glint" : ""}${shading.eye ? ":eye" : ""}`;
 }

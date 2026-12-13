@@ -31,6 +31,8 @@ import { buildForestLayer, type ForestLayer } from "./forest3d/forestLayer";
 import type { ForestPlantInput } from "./forest3d/plant";
 import { sendable, usePlantedForest } from "./forest3d/usePlantedForest";
 import { createFrameScheduler, needsAnotherFrame } from "./frameDemand";
+import { globeRadius } from "./globe/bend";
+import { syncDrawingCamera } from "./globe/camera";
 import { type GroundLayer, paintGround } from "./groundLayer";
 import {
   type LabelElement,
@@ -940,6 +942,19 @@ export function GalaxyView({
     // the roads. See crossingPlan.ts.
     const crossingPlan = map.crossingPlan;
 
+    // The planet a globe's land is bent onto, and 0 for every other map,
+    // which the bend draws flat. See globe/bend.ts. `eye` is the flat
+    // camera's position, which the bent land is lit from as if flat.
+    const globe = {
+      radius: {
+        value:
+          surface && galaxy.terrain?.projection === "globe"
+            ? globeRadius(Math.max(surface.worldWidth, surface.worldDepth))
+            : 0,
+      },
+      eye: { value: new THREE.Vector3() },
+    };
+
     // A terrain map draws its sheet and nothing else: no starfield, no nebula.
     if (surface && terrainSpec && map.plan) {
       // The towns are planned from the roads, and the roads then stop at
@@ -1014,6 +1029,7 @@ export function GalaxyView({
         ground.shading,
         terrainBiomes,
         forest?.cover,
+        globe,
       );
       // Scenery. It loads in the background and never holds the map up.
       const models = galaxy.models;
@@ -1338,6 +1354,9 @@ export function GalaxyView({
     const focus = centreOf(playerRef.current);
 
     const camera = new THREE.PerspectiveCamera(VIEW_FOV_DEGREES, 1, 0.1, 2500);
+    // What the scene is drawn with: the flat camera, moved onto the planet on
+    // a globe. The controls, picking and labels keep the flat one.
+    const drawingCamera = new THREE.PerspectiveCamera();
     // The land drawn past a generated map's edge, which the camera must clear
     // when it looks in from outside the map.
     const marginGround =
@@ -1481,7 +1500,15 @@ export function GalaxyView({
       if (terrainSheet?.prepare(renderer)) requestRender();
       else baking = false;
       reportBake();
-      renderer.render(scene, camera);
+      camera.updateMatrixWorld();
+      syncDrawingCamera(
+        drawingCamera,
+        camera,
+        controls?.target ?? focus,
+        globe.radius.value,
+      );
+      globe.eye.value.copy(camera.position);
+      renderer.render(scene, drawingCamera);
       declutter?.();
       labelRenderer.render(scene, camera);
     };
