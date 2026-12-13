@@ -187,3 +187,40 @@ export interface GameChoice {
   /** The newer version the player said no to, so it is not offered again. */
   declinedUpdate?: string;
 }
+
+/** The installed versions of one game. */
+export interface GameVersions<T extends InstalledGame = InstalledGame> {
+  /** Every installed version, newest first. */
+  versions: [T, ...T[]];
+  /** The newest version. Absent when nothing says which that is. */
+  latest?: T;
+}
+
+/**
+ * Group installed games into one entry per game, in the order each game first
+ * appears. Versions of a game share a shortname and are `sameGameFamily`, as in
+ * {@link candidateGames}. `latest` is absent when the two highest versions tie
+ * or the highest has no number, such as a dev checkout's "$VERSION".
+ */
+export function groupGameVersions<T extends InstalledGame>(
+  installed: readonly T[],
+): GameVersions<T>[] {
+  const groups = new Map<string, [T, ...T[]]>();
+  for (const game of installed) {
+    const key = JSON.stringify([
+      shortnameOf(game),
+      normalizeGameIdentity(stripVersionSuffix(game.name)),
+    ]);
+    const group = groups.get(key);
+    if (group) group.push(game);
+    else groups.set(key, [game]);
+  }
+  return [...groups.values()].map((versions) => {
+    versions.sort(newestFirst);
+    const [newest, next] = versions;
+    const version = newest.info.version ?? "";
+    const numbered = versionTier(version) > 0 && /\d/.test(version);
+    const tied = next !== undefined && newestFirst(newest, next) === 0;
+    return numbered && !tied ? { versions, latest: newest } : { versions };
+  });
+}
