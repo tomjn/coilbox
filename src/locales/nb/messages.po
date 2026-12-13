@@ -53919,9 +53919,8 @@ msgid "The unit definition, the model and the texture changed."
 msgstr "Enhetsdefinisjonen, modellen og teksturen er endret."
 
 #: src/lego/proposePlan.ts
-#, fuzzy
-msgid "The unit flies, and plans are proposed only for units that walk or roll and for buildings, so no plan is proposed."
-msgstr "Enheten flyr, og planer foreslås bare for enheter som går eller ruller og for bygninger, så ingen plan foreslås."
+msgid "The unit flies, but its script turns no gun and names no fire point or nano piece, so only its body could be picked and no plan is proposed."
+msgstr ""
 
 #: src/lego/proposePlan.ts
 #, fuzzy
@@ -54012,6 +54011,10 @@ msgstr "Enheten beveger seg, men skriptet flytter ingen av delene når den begyn
 #, fuzzy
 msgid "The unit moves, but no legs or wheels were found that turn as it does, so no plan is proposed."
 msgstr "Enheten beveger seg, men det ble ikke funnet noen bein eller hjul som roterer slik den gjør, så ingen plan foreslås."
+
+#: src/lego/proposePlan.ts
+msgid "The unit sails, but its script turns no gun and names no fire point or nano piece, so only its hull could be picked and no plan is proposed."
+msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy

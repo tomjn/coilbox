@@ -27,6 +27,7 @@ import {
 } from "@/lego/skeletonScan";
 import { skeletonScanDeps } from "@/lego/skeletonScanRead";
 import { formatDuration } from "@/lib/format";
+import { loadUnitDefs } from "@/workshop/config";
 import { WriteSkeletons } from "./WriteSkeletons";
 
 /** Units with no plan first, then those with part of one, since those are the
@@ -129,9 +130,13 @@ export function ScanSkeletons({
     try {
       const archive = game.primaryArchive.name;
       const target = { enginePath, dataDir: rootPath };
-      const [tree, dataset] = await Promise.all([
+      const [tree, dataset, defs] = await Promise.all([
         unitsyncArchiveTree({ ...target, archive }),
         unitsyncUnitDataset({ ...target, gameArchive: archive }),
+        // Only for the move definitions, which say whether a unit's movement
+        // class is a ship. A read that fails leaves the class's name to say
+        // it, as the engine does for a class with no speedModClass.
+        loadUnitDefs(enginePath, rootPath, archive).catch(() => null),
       ]);
       // A tree that would not read lists no models, and every unit would show
       // as having none.
@@ -151,6 +156,7 @@ export function ScanSkeletons({
         game: { name: game.name, archive },
         files: tree.files,
         ...(tree.archivePath ? { archivePath: tree.archivePath } : {}),
+        ...(defs?.moveDefs.length ? { moveDefs: defs.moveDefs } : {}),
       });
       const done = await runSkeletonScan(units, deps, {
         signal: controller.signal,

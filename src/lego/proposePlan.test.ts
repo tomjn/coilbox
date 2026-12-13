@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { withGroups } from "./describedPlan";
 import { fitPlan } from "./fitPlan";
 import type { RoleFindings, RoleProposal } from "./inferRoles";
 import type { LegProposal } from "./legChains";
@@ -339,7 +340,42 @@ describe("proposePlan", () => {
     expect(proposal.notes).toHaveLength(1);
   });
 
-  it("says a flier has no plan because it flies", () => {
+  /** A gun as a turret ball holding a fire point, as Splinter Faction's
+   *  Hawk (`fedhawk`) has one, with what its script says of it. */
+  const gunned = (def: Record<string, unknown>) => ({
+    project: unit(
+      [
+        piece("turretball1", "root", [0, 2, 5]),
+        piece("firepoint1", "turretball1", [0, 0, 5]),
+      ],
+      { gameUnitDef: def },
+    ),
+    found: {
+      ...findings([
+        observed("turretball1", "turret", "AimWeapon1"),
+        {
+          pieceName: "firepoint1",
+          role: "flare",
+          evidence: "stated" as const,
+          callin: "QueryWeapon1",
+        },
+      ]),
+      stride: { notes: [], still: true },
+    },
+  });
+
+  it("gives a flier the Aircraft plan, with the gun its script turns", () => {
+    const { project, found } = gunned({ canfly: true, maxvelocity: 9 });
+    const proposal = proposePlan(project, found);
+    expect(proposal.base?.id).toBe("aircraft");
+    expect(proposal.picks).toEqual({
+      body: "root",
+      turret: "turretball1",
+      flare: "firepoint1",
+    });
+  });
+
+  it("proposes no plan for a flier whose script picks nothing but its body", () => {
     const plane = unit([piece("hull", "root", [0, 5, 0])], {
       gameUnitDef: { canfly: true, maxvelocity: 9 },
     });
@@ -348,7 +384,84 @@ describe("proposePlan", () => {
       stride: { notes: [], still: true },
     });
     expect(proposal.base).toBeNull();
-    expect(proposal.notes.at(-1)).toMatch(/flies/);
+    expect(proposal.notes.at(-1)).toMatch(/flies.*only its body/);
+  });
+
+  it("adds a build arm on the body of a flier that builds", () => {
+    const builder = unit([piece("nano", "root", [0, 2, 0])], {
+      gameUnitDef: { canfly: true, maxvelocity: 9 },
+    });
+    const proposal = proposePlan(
+      builder,
+      findings([
+        {
+          pieceName: "nano",
+          role: "buildarm.nano",
+          evidence: "stated",
+          callin: "QueryNanoPiece",
+        },
+      ]),
+    );
+    expect(proposal.base?.id).toBe("aircraft");
+    expect(proposal.groups.builds).toBe(true);
+    expect(proposal.picks["buildarm.nano"]).toBe("nano");
+    const base = proposal.base;
+    if (!base) throw new Error("no plan");
+    const fitted = fitPlan(
+      builder,
+      withGroups(base, proposal.groups),
+      proposal.counts,
+      proposal.picks,
+    );
+    expect(fitted.project.pieces.find((p) => p.name === "nano")?.bone).toBe(
+      "buildarm.nano",
+    );
+  });
+
+  it("gives a unit on a ship class the Ship plan, named by its class", () => {
+    const { project, found } = gunned({
+      ...MOVER,
+      movementclass: "SHIP6",
+    });
+    const proposal = proposePlan(project, found);
+    expect(proposal.base?.id).toBe("ship");
+    expect(proposal.picks).toMatchObject({
+      hull: "root",
+      turret: "turretball1",
+      flare: "firepoint1",
+    });
+  });
+
+  it("reads a ship off the game's move definition before its name", () => {
+    const { project, found } = gunned({
+      ...MOVER,
+      movementclass: "Sea3",
+    });
+    const moveDefs = [{ name: "SEA3", speedModClass: 3 }];
+    expect(proposePlan(project, found, { moveDefs }).base?.id).toBe("ship");
+    // Without the definition, the name says it walks.
+    expect(proposePlan(project, found).base).toBeNull();
+  });
+
+  it("does not take a class called a ship that the game says is a tank", () => {
+    const { project, found } = gunned({
+      ...MOVER,
+      movementclass: "SHIPTANK",
+    });
+    const moveDefs = [{ name: "shiptank", speedModClass: 0 }];
+    expect(proposePlan(project, found, { moveDefs }).base).toBeNull();
+  });
+
+  it("proposes no plan for a ship whose script picks nothing but its hull", () => {
+    const boat = unit([piece("wake", "root", [0, 0, -40])], {
+      gameUnitDef: { ...MOVER, movementclass: "SHIP6" },
+    });
+    const proposal = proposePlan(boat, {
+      ...findings([]),
+      stride: { notes: [], still: true },
+    });
+    expect(proposal.base).toBeNull();
+    expect(proposal.notes.at(-1)).toMatch(/sails.*only its hull/);
   });
 
   it("says a mover's script moves nothing when it starts moving", () => {

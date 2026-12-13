@@ -120,6 +120,8 @@ const MOUNT: Record<string, string> = {
   wheeled: "body",
   tracked: "body",
   hover: "deck",
+  aircraft: "body",
+  ship: "hull",
 };
 
 const NANO_RISE: BodyPlanProportion = {

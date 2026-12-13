@@ -4,7 +4,9 @@
  *
  * Legs in pairs give the plan with that many legs, wheels give Wheels, and a
  * unit whose definition does not move gives Turret building with a turret and
- * Building without one. A gun or a build arm found on a mover adds that group.
+ * Building without one. A flier gives Aircraft and a unit on a ship movement
+ * class gives Ship (#5206). A gun or a build arm found on a mover adds that
+ * group.
  *
  * It never guesses. A leg with no partner on the other side, wheels that do
  * not pair up into axles, two pieces proposed for one bone, or a unit whose
@@ -17,12 +19,20 @@
 import { t } from "@lingui/core/macro";
 import * as THREE from "three";
 
-import { field, flag, unitSpeedOf } from "@/workshop/moveClasses";
+import {
+  field,
+  flag,
+  moveClassOf,
+  moveDefKind,
+  moveDefsOf,
+  unitSpeedOf,
+} from "@/workshop/moveClasses";
 import { roleLabel } from "./animPresets";
 import { BIPED, type BodyPlan, HEXAPOD, OCTOPOD, QUADRUPED } from "./bodyPlans";
 import { BUILDING, TURRET_BUILDING } from "./buildingPlans";
 import { withGroups } from "./describedPlan";
 import { type BonePicks, planBones } from "./fitPlan";
+import { AIRCRAFT, SHIP } from "./hoverAirShipPlans";
 import type { RoleEvidence, RoleFindings } from "./inferRoles";
 import type { LegoPiece, LegoProject } from "./model";
 import { worldMatrix } from "./reparent";
@@ -83,6 +93,28 @@ function moves(def: Record<string, unknown> | undefined): boolean | undefined {
   );
 }
 
+/**
+ * Whether the unit's movement class is a ship, by the engine's own rule
+ * (`moveDefKind`). The game's move definition of that name decides when the
+ * caller has the game's move definitions, since its `speedModClass` wins over
+ * the name. Without them, or for a class the game does not declare, the name
+ * alone decides, as the engine does for a definition with no `speedModClass`.
+ */
+function onShipClass(
+  def: Record<string, unknown> | undefined,
+  moveDefs: readonly unknown[] | undefined,
+): boolean {
+  const name = moveClassOf(def);
+  if (!name) return false;
+  const target = name.toLowerCase();
+  const declared = moveDefs
+    ? moveDefsOf([...moveDefs]).find(
+        (entry) => entry.name.toLowerCase() === target,
+      )
+    : undefined;
+  return (declared?.kind ?? moveDefKind({ name })) === "ship";
+}
+
 function restPosition(project: LegoProject, piece: LegoPiece) {
   const at = new THREE.Vector3().setFromMatrixPosition(
     worldMatrix(project, piece.id),
@@ -92,11 +124,13 @@ function restPosition(project: LegoProject, piece: LegoPiece) {
 
 /**
  * The body plan and bone picks the findings point to. `findings` is what
- * `inferRoles` reported for this project.
+ * `inferRoles` reported for this project. `game.moveDefs` is the game's move
+ * definitions, which say whether the unit's movement class is a ship.
  */
 export function proposePlan(
   project: LegoProject,
   findings: RoleFindings,
+  game: { moveDefs?: readonly unknown[] } = {},
 ): PlanProposal {
   // What the script runs said first, such as why a chain was not a leg,
   // since that is often why no plan fits.
@@ -270,35 +304,35 @@ export function proposePlan(
       );
       return none();
     }
-    if (moving && flag(field(project.gameUnitDef, "canfly"))) {
-      notes.push(
-        t`The unit flies, and plans are proposed only for units that walk or roll and for buildings, so no plan is proposed.`,
-      );
-      return none();
-    }
+    const flies = moving && flag(field(project.gameUnitDef, "canfly"));
+    const sails =
+      moving && !flies && onShipClass(project.gameUnitDef, game.moveDefs);
     // The stride's own reason goes last, since the last note is the one a
     // scan shows for the unit.
     const said = findings.stride?.notes ?? [];
-    if (moving && said.length > 0) {
+    if (flies) {
+      base = AIRCRAFT;
+    } else if (sails) {
+      base = SHIP;
+    } else if (moving && said.length > 0) {
       const rest = notes.filter((note) => !said.includes(note));
       notes.splice(0, notes.length, ...rest, ...said);
       return none();
-    }
-    if (moving && findings.stride?.still) {
+    } else if (moving && findings.stride?.still) {
       notes.push(
         t`The unit moves, but its script moves none of its pieces when it starts moving, so there are no legs or wheels to find and no plan is proposed.`,
       );
       return none();
-    }
-    if (moving) {
+    } else if (moving) {
       notes.push(
         t`The unit moves, but no legs or wheels were found that turn as it does, so no plan is proposed.`,
       );
       return none();
+    } else {
+      base = proposed.some((p) => p.role === "turret")
+        ? TURRET_BUILDING
+        : BUILDING;
     }
-    base = proposed.some((p) => p.role === "turret")
-      ? TURRET_BUILDING
-      : BUILDING;
   }
 
   const groups = {
@@ -337,6 +371,21 @@ export function proposePlan(
         evidence: one.evidence,
       });
     }
+  }
+
+  // An aircraft or ship with only its root picked is left with no plan: the
+  // widget draws the pieces outside a unit's plan dimmed, so a plan of the
+  // root alone would dim every other piece and label nothing.
+  if (
+    (base === AIRCRAFT || base === SHIP) &&
+    Object.keys(picks).every((id) => id === rootBone?.id)
+  ) {
+    notes.push(
+      base === AIRCRAFT
+        ? t`The unit flies, but its script turns no gun and names no fire point or nano piece, so only its body could be picked and no plan is proposed.`
+        : t`The unit sails, but its script turns no gun and names no fire point or nano piece, so only its hull could be picked and no plan is proposed.`,
+    );
+    return none();
   }
 
   return { base, groups, counts, picks, evidence, notes };
