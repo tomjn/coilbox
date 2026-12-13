@@ -1,5 +1,5 @@
 import { plural } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Input } from "@picoframe/frame";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -8,47 +8,76 @@ import { useBrandingEntry, useBrandingImage } from "@/content/branding";
 import { isSdd } from "@/content/format";
 import { GameCardShell } from "@/content/pages/components/GameCardShell";
 import { ScanFailed } from "@/content/pages/components/states";
+import { stripVersionSuffix } from "@/content/resolveContent";
+import { versionLabel } from "@/lib/utils";
+import { type GameVersions, groupGameVersions } from "@/play/installedGames";
 import { getGameMatcher } from "@/profile/profile";
-
-/** Unique id for a game: its name plus its own primary archive (matches GamesPage). */
-const gameId = (g: GameItem) => `${g.primaryArchive.name}:${g.name}`;
+import { GameVersionChip, gameId } from "./GameVersionChip";
 
 /**
- * One picker tile: the shared {@link GameCardShell} wrapped in a stretched select
- * button. A component (not an inline call) so the branding hooks run per game
- * without breaking the rules of hooks in the map.
+ * One picker tile per game: the shared {@link GameCardShell} wrapped in a
+ * stretched button that selects the newest version. The tile shows the selected
+ * version when it is one of this game's, and the newest otherwise. A component
+ * (not an inline call) so the branding hooks run per game without breaking the
+ * rules of hooks in the map.
  */
 function GameTile({
   game,
   headers,
-  selected,
+  selectedName,
   onSelect,
 }: {
-  game: GameItem;
+  game: GameVersions<GameItem>;
   headers: Map<string, string>;
-  selected: boolean;
-  onSelect: () => void;
+  selectedName: string;
+  onSelect: (name: string) => void;
 }) {
   const { t } = useLingui();
-  const brand = useBrandingEntry(game);
+  const { versions, latest } = game;
+  const newest = versions[0];
+  const selected = versions.find((g) => g.name === selectedName);
+  const shown = selected ?? newest;
+  const older = latest !== undefined && shown !== latest;
+  const brand = useBrandingEntry(shown);
   const brandBanner = useBrandingImage(brand?.banner, true);
-  const gameName = game.name;
+  const gameName = shown.name;
+  const version = shown.info.version;
   return (
     <GameCardShell
-      name={game.name}
-      title={brand?.title ?? game.name}
-      artUrl={brandBanner ?? headers.get(game.name)}
+      name={shown.name}
+      title={brand?.title ?? shown.name}
+      artUrl={brandBanner ?? headers.get(shown.name)}
       alt={t`${gameName} loading screen`}
-      version={game.info.version}
-      sdd={isSdd(game.primaryArchive)}
-      warnings={game.warnings}
-      selected={selected}
+      version={version}
+      subtitle={
+        older ? (
+          <span className="flex flex-col text-xs text-muted-foreground">
+            {version && <span>{versionLabel(version)}</span>}
+            <span className="font-medium text-foreground">
+              <Trans>Not the latest</Trans>
+            </span>
+          </span>
+        ) : undefined
+      }
+      sdd={isSdd(shown.primaryArchive)}
+      warnings={shown.warnings}
+      selected={selected !== undefined}
+      action={
+        versions.length > 1 ? (
+          <GameVersionChip
+            game={game}
+            title={brand?.title ?? stripVersionSuffix(shown.name)}
+            selectedName={selectedName}
+            onSelect={onSelect}
+          />
+        ) : undefined
+      }
     >
       <button
         type="button"
-        onClick={onSelect}
-        aria-label={game.name}
-        aria-pressed={selected}
+        onClick={() => onSelect(newest.name)}
+        aria-label={newest.name}
+        aria-pressed={newest.name === selectedName}
         className="absolute inset-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       />
     </GameCardShell>
@@ -56,8 +85,8 @@ function GameTile({
 }
 
 /**
- * A searchable grid of game tiles, the picker's guts, with no opinion about
- * what it sits in (issue #2995). `GamePickerDrawer` wraps it in its own sheet
+ * A searchable grid of game tiles, one per game, the picker's guts, with no
+ * opinion about what it sits in (issue #2995). `GamePickerDrawer` wraps it in its own sheet
  * for a page, and a form already inside a drawer swaps its content for it, the
  * way `MapPickerGrid` is used (issue #2796).
  */
@@ -90,17 +119,20 @@ export function GamePickerGrid({
     const match = getGameMatcher();
     return match ? games.filter((g) => match(g.name)) : games;
   }, [games]);
+  const groups = useMemo(() => groupGameVersions(scoped), [scoped]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return scoped;
-    return scoped.filter(
-      (g) =>
-        g.name.toLowerCase().includes(q) ||
-        g.primaryArchive.name.toLowerCase().includes(q),
+    if (!q) return groups;
+    return groups.filter(({ versions }) =>
+      versions.some(
+        (g) =>
+          g.name.toLowerCase().includes(q) ||
+          g.primaryArchive.name.toLowerCase().includes(q),
+      ),
     );
-  }, [scoped, query]);
+  }, [groups, query]);
 
-  const gameCount = scoped.length;
+  const gameCount = groups.length;
   let empty = t`No games match “${query}”.`;
   if (scoped.length === 0)
     empty = gamesLoading ? t`Reading your games…` : t`No games are installed.`;
@@ -125,13 +157,13 @@ export function GamePickerGrid({
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <div className="grid grid-cols-2 content-start gap-3">
-          {filtered.map((g) => (
+          {filtered.map((game) => (
             <GameTile
-              key={gameId(g)}
-              game={g}
+              key={gameId(game.versions[0])}
+              game={game}
               headers={headers}
-              selected={g.name === selectedName}
-              onSelect={() => onSelect(g.name)}
+              selectedName={selectedName}
+              onSelect={onSelect}
             />
           ))}
           {filtered.length === 0 && scanError && (
