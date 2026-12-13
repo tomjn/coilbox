@@ -674,6 +674,7 @@ impl Unitsync {
             lp_str_key_str_val_fn: None,
             lp_int_key_str_val_fn: None,
             set_spring_config_file_fn: None,
+            settings_file: None,
             spring_config_string_fn: None,
             spring_config_int_fn: None,
             spring_config_float_fn: None,

@@ -34,6 +34,11 @@ pub const SERVE_FLAG: &str = "--serve";
 /// The environment variable the plugin puts a new worker's token in.
 pub const TOKEN_ENV: &str = "COILBOX_UNITSYNC_SERVE_TOKEN";
 
+/// The environment variable naming the only engine settings file a worker may
+/// read, set while a content folder is read only (issue #5896). Unitsync would
+/// otherwise read, and rewrite, the one in every data folder.
+pub const SETTINGS_FILE_ENV: &str = "COILBOX_UNITSYNC_SETTINGS_FILE";
+
 /// The only argument of a request that is not a read: nothing is waiting for
 /// this worker, so it lets go of the game it kept mounted for the next read
 /// (issue #3728). It gets no reply.

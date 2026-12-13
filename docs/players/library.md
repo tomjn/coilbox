@@ -395,6 +395,8 @@ Turn on Read only for a folder you do not want coilbox to change. It is on alrea
 
 When you play with an engine from a read only folder, the game saves its settings, log, replays and savegames to your download folder instead. The first time, it copies the settings from the read only folder. A Zero-K folder is the exception: the game keeps saving into it, so your Zero-K settings are used.
 
+While any folder is read only, games and scans read one settings file, the one in the folder the engine saves into. Settings that are only in another `springsettings.cfg` are not used. This keeps the engine from rewriting the file in a read only folder.
+
 If every folder is read only, coilbox has nowhere to download to, and games you play save into a folder in coilbox's own app data. On the first launch it makes the usual game folder for you, and after that the home page offers to make it. Your read only folders stay in the list, and you can still play what is in them.
 
 Under Detection:

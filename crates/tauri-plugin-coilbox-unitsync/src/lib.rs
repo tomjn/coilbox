@@ -23,6 +23,7 @@ mod sidecar;
 use base64::Engine;
 use coilbox_unit_class::{classify, UnitTraits};
 use coilbox_unitsync_worker::matchsetup::MatchSetup;
+use coilbox_unitsync_worker::protocol;
 use coilbox_unitsync_worker::{cached, RenderSource};
 use picoframe_core::CliResult;
 use sidecar::{
@@ -235,6 +236,16 @@ fn loader_envs(engine_dir: &Path, datadir: &str) -> Vec<(String, String)> {
         coilbox_portable::is_portable(),
         Path::new(datadir),
     ));
+    if let Some(file) = coilbox_proc::exclusive_config(
+        coilbox_portable::is_portable(),
+        engine_dir,
+        Path::new(datadir),
+    ) {
+        envs.push((
+            protocol::SETTINGS_FILE_ENV.into(),
+            file.display().to_string(),
+        ));
+    }
     envs
 }
 

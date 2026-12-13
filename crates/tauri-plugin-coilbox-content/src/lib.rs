@@ -1464,6 +1464,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                     data.join("engine-write"),
                 );
             }
+            if let Ok(documents) = app.path().document_dir() {
+                coilbox_proc::set_documents_dir(documents);
+            }
             app.manage(demo::open_tracks::OpenTracks::default());
             // Without its folders there is no queue, and the commands say so.
             let _ = demo::analysis::queue::manage(app.app_handle());

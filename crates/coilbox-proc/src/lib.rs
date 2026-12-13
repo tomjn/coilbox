@@ -525,6 +525,9 @@ pub fn game_running() -> bool {
     GAMES_RUNNING.load(std::sync::atomic::Ordering::SeqCst) > 0
 }
 
+mod engine_config;
+pub use engine_config::{exclusive_config, set_documents_dir};
+
 /// What the engine splits a `SPRING_DATADIR` list on (`cPD` in its
 /// `DataDirLocater.cpp`).
 pub const DATADIR_SEP: char = if cfg!(windows) { ';' } else { ':' };
@@ -640,6 +643,16 @@ fn save_dir_in(
     {
         return None;
     }
+    other_dir(folders, chosen, own)
+}
+
+/// Where to save instead of a read only folder: the folder downloads go to, or
+/// coilbox's `own` when there is none.
+fn other_dir(
+    folders: &SaveFolders,
+    chosen: Option<&str>,
+    own: Option<&std::path::Path>,
+) -> Option<std::path::PathBuf> {
     // The engine splits `SPRING_WRITEDIR` as it does `SPRING_DATADIR`.
     let usable = || {
         folders
