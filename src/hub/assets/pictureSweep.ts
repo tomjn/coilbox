@@ -17,6 +17,10 @@ import {
 import { loadBrandingCatalog } from "@/content/branding";
 import { dlRapidReleaseArchives } from "@/downloads/bindings";
 import { describeError } from "@/i18n/uiError";
+import {
+  type DownloadCatalog,
+  loadDownloadCatalog,
+} from "../games/downloadSources";
 import { publishGameFacts } from "../games/facts";
 import {
   factsFor,
@@ -227,6 +231,8 @@ export interface PictureSweepTools {
   info: typeof unitsyncGameInfo;
   /** The branding catalog the game facts' links are matched against. */
   branding: typeof loadBrandingCatalog;
+  /** And the download sources they carry. */
+  downloads: typeof loadDownloadCatalog;
   /** Send a game's facts, which the hub needs before it takes a faction logo. */
   publishFacts: typeof publishGameFacts;
   /** Every faction logo in a game, extracted and encoded ready to offer. */
@@ -259,6 +265,7 @@ export const livePictureSweepTools: PictureSweepTools = {
   dataset: unitsyncUnitDataset,
   info: unitsyncGameInfo,
   branding: loadBrandingCatalog,
+  downloads: loadDownloadCatalog,
   publishFacts: publishGameFacts,
   factionLogos: unitsyncFactionLogos,
   icons: unitsyncUnitIcons,
@@ -412,6 +419,7 @@ export async function sweepGamePictures(
   if (sendable.length === 0) return report;
 
   const brandingEntries = await tools.branding();
+  const downloadCatalog = await tools.downloads();
   for (const [at, entry] of sendable.entries()) {
     const name = entry.game.name;
     try {
@@ -424,6 +432,7 @@ export async function sweepGamePictures(
         tools,
         report.errors,
         brandingEntries,
+        downloadCatalog,
       );
       report.games.push(one);
     } catch (e) {
@@ -455,6 +464,7 @@ async function sweepOneGame(
   tools: PictureSweepTools,
   errors: string[],
   brandingEntries: Awaited<ReturnType<typeof loadBrandingCatalog>>,
+  downloadCatalog: DownloadCatalog,
 ): Promise<GamePictures> {
   const { hubUrl, enginePath, dataDir } = target;
   const { game, shortname } = entry;
@@ -507,6 +517,7 @@ async function sweepOneGame(
         dataset.units,
         sides ?? [],
         brandingEntries,
+        downloadCatalog,
         tools,
         icons,
       );
@@ -630,6 +641,7 @@ async function sendLogos(
   dataset: readonly UnitDatasetEntry[],
   sides: readonly Side[],
   brandingEntries: Awaited<ReturnType<typeof loadBrandingCatalog>>,
+  downloadCatalog: DownloadCatalog,
   tools: PictureSweepTools,
   icons: UnitIconsResult | null,
 ): Promise<{ written: number; notes: string[]; icons: number }> {
@@ -640,7 +652,14 @@ async function sendLogos(
   const gameArchive = entry.game.primaryArchive.name;
   const iconFacts = gameIcons(icons);
   try {
-    const facts = factsFor(entry, dataset, sides, brandingEntries, iconFacts);
+    const facts = factsFor(
+      entry,
+      dataset,
+      sides,
+      brandingEntries,
+      downloadCatalog,
+      iconFacts,
+    );
     const results = await tools.publishFacts(hubUrl, facts);
     const refused = new Set(
       results

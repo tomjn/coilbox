@@ -23,6 +23,11 @@ import type {
   HubSweepTarget,
 } from "../sweepFrame";
 import {
+  type DownloadCatalog,
+  gameDownloads,
+  loadDownloadCatalog,
+} from "./downloadSources";
+import {
   type GameFaction,
   type GameFacts,
   type GameFactsResult,
@@ -141,6 +146,8 @@ export interface GameSweepTools {
   /** The branding catalog links are matched against (issue #1950), read once
    *  per sweep the way the release md5 set is. */
   branding: typeof loadBrandingCatalog;
+  /** The sources the same catalog curates (issue #2954). */
+  downloads: typeof loadDownloadCatalog;
 }
 
 export const liveGameSweepTools: GameSweepTools = {
@@ -151,6 +158,7 @@ export const liveGameSweepTools: GameSweepTools = {
   send: publishGameFacts,
   releases: dlRapidReleaseArchives,
   branding: loadBrandingCatalog,
+  downloads: loadDownloadCatalog,
 };
 
 export type GameSweepTarget = HubSweepTarget;
@@ -367,6 +375,7 @@ export function factsFor(
   units: readonly UnitDatasetEntry[],
   sides: readonly Side[],
   brandingEntries: Awaited<ReturnType<typeof loadBrandingCatalog>>,
+  downloadCatalog: DownloadCatalog,
   icons: GameIcons | null = null,
 ): GameFacts {
   const keys = factionKeys(units, sides);
@@ -388,7 +397,13 @@ export function factsFor(
   // read from the archive: the game says nothing about a url in its modinfo.
   // Coverage is thin, so this is a starting value rather than a claim, which
   // is why the hub only ever fills it into a gap.
-  const links = resolveBranding(brandingEntries, game)?.links;
+  const branding = resolveBranding(brandingEntries, game);
+  const links = branding?.links;
+  // A mutator's name can match its parent's entry, and fetching the parent
+  // would not get the mutator.
+  const downloads = baseGame
+    ? []
+    : gameDownloads(branding?.id, downloadCatalog);
 
   return {
     shortname,
@@ -396,6 +411,7 @@ export function factsFor(
     ...(name ? { name } : {}),
     ...(description ? { description } : {}),
     ...(links && links.length > 0 ? { links } : {}),
+    ...(downloads.length > 0 ? { downloads } : {}),
     ...(baseGame ? { baseGame } : {}),
     startUnits: sides
       .map((side) => side.startUnit?.trim())
@@ -462,6 +478,7 @@ export async function sweepGameFacts(
   onProgress({ phase: "scanning", done: 0, total: 0 });
   const { md5s } = await tools.releases({ dataDir });
   const brandingEntries = await tools.branding();
+  const downloadCatalog = await tools.downloads();
   const scanned = await tools.scan({ enginePath, dataDir });
   const { sendable, skipped } = gamesToSend(
     scanned.games,
@@ -520,6 +537,7 @@ export async function sweepGameFacts(
           dataset.units,
           info.sides,
           brandingEntries,
+          downloadCatalog,
           gameIcons(icons),
         ),
       );
