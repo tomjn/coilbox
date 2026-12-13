@@ -14,6 +14,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCampaignProgress, useCampaigns } from "../campaign/campaigns";
+import { useConquestState, useGalaxies } from "../conquest/conquests";
 import type { MinimapResult } from "../content/bindings";
 import {
   currentScan,
@@ -26,6 +27,7 @@ import {
 import { mapInScan } from "../content/scanHints";
 import { unitsyncThumbUrl } from "../lib/assetUrl";
 import { useSkirmishDraft } from "../play/drafts";
+import { useRuns } from "../runlite/runs";
 import { useScenarios } from "../scenario/scenarios";
 import { overriddenTools } from "./artOverride";
 import {
@@ -33,11 +35,15 @@ import {
   type ContentPick,
   contentArtVersion,
   contentPicks,
+  GALAXY_ART_TOOLS,
   picksKey,
   publishContentArt,
+  publishGalaxyArt,
   subscribeContentArt,
   validateRememberedArt,
 } from "./contentArt";
+import type { GalaxyChart } from "./galaxyArt";
+import { conquestCardChart, warpathCardChart } from "./galaxyCardCharts";
 
 /** The mip the maps grid renders at, so both share one disk-cache entry. */
 const CARD_MIP = 3;
@@ -196,6 +202,22 @@ export function useContentCardArt(claimed: readonly ContentPick[] = []): void {
   picksRef.current = picks;
   const enginePath = selected?.enginePath;
   const dataDir = selected?.rootPath;
+
+  // The player's own galaxies, for the Conquest and Warpath cards (issue #1023).
+  // The Continue row already mounts these stores, so reading them costs the home
+  // page nothing new. Drawn from data, so no resolve step: published as soon as
+  // the stores answer.
+  const { runs } = useRuns();
+  const { galaxies } = useGalaxies();
+  const { file: conquests } = useConquestState();
+  useEffect(() => {
+    const next = new Map<string, GalaxyChart>();
+    const conquest = conquestCardChart(galaxies, conquests);
+    if (conquest) next.set(GALAXY_ART_TOOLS[0], conquest);
+    const run = warpathCardChart(runs);
+    if (run) next.set(GALAXY_ART_TOOLS[1], run);
+    publishGalaxyArt(next);
+  }, [galaxies, conquests, runs]);
 
   useEffect(() => {
     if (!key) return;
