@@ -11052,6 +11052,10 @@ msgstr "Lägg till en mapp under <0>Innehållsmappar</0> eller ladda ned en moto
 msgid "Add a login"
 msgstr "Lägg till en inloggning"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
+msgid "Add a note…"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Add a participant under Setup and its start conditions appear here."
@@ -11273,7 +11277,7 @@ msgstr "Lägg till spawn"
 msgid "Add start position"
 msgstr "Lägg till startposition"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Add tag…"
 msgstr "Ny tagg…"
@@ -11292,6 +11296,11 @@ msgstr ""
 #, fuzzy
 msgid "Add this server"
 msgstr "Lägg till den här servern"
+
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
+msgid "Add to favourites"
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -24202,6 +24211,7 @@ msgstr "Gör komponenten {name} till favorit"
 msgid "Favourite the {name} shape"
 msgstr "Gör formen {name} till favorit"
 
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Favourites"
@@ -26679,6 +26689,10 @@ msgstr "Kapacitet för skördad metall (gammalt namn)"
 #, fuzzy
 msgid "Has a free slot"
 msgstr "Har en ledig plats"
+
+#: src/content/pages/ReplaysPage.tsx
+msgid "Has a note"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -32039,7 +32053,7 @@ msgstr "Markera som aktuell"
 msgid "Mark unwatched"
 msgstr "Markera som osedd"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Mark watched"
@@ -36975,6 +36989,7 @@ msgstr "Inte skriven: {error}"
 msgid "Not yet earned"
 msgstr "Inte uppnådda än"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/downloads/pages/components/EngineUpload.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #, fuzzy
@@ -43125,6 +43140,8 @@ msgstr "Ta bort {w}"
 msgid "Remove friend"
 msgstr "Ta bort vän"
 
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/TileGrid.tsx
 #, fuzzy
 msgid "Remove from favourites"
@@ -43178,7 +43195,7 @@ msgstr ""
 msgid "Remove spawn"
 msgstr "Ta bort spawn"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Remove tag {tag}"
 msgstr "Ta bort taggen {tag}"
@@ -46761,9 +46778,9 @@ msgstr "Uppsättning: {activeSetName} ({missingCount} inte i biblioteket)"
 msgid "Set: {setName}"
 msgstr "Uppsättning: {setName}"
 
-#: src/content/pages/components/ReplayNotes.tsx
 #: src/content/pages/components/ReplaySetPicker.tsx
 #: src/content/pages/components/ReplaySetsManager.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Sets"
 msgstr "Uppsättningar"
@@ -59332,7 +59349,7 @@ msgstr "Se den bästa reprisen för {presetName}"
 msgid "Watch with rewind"
 msgstr "Titta med tillbakaspolning"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Watched"
@@ -61584,7 +61601,7 @@ msgstr "Ditt namn"
 msgid "Your network gave no answer over the relay's usual route, so coilbox reaches the relay over TLS instead. This can add delay to the game."
 msgstr "Ditt nätverk gav inget svar över reläets vanliga väg, så coilbox når reläet över TLS i stället. Det kan ge fördröjning i spelet."
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Your notes"
 msgstr "Dina anteckningar"

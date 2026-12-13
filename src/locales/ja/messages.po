@@ -11051,6 +11051,10 @@ msgstr "<0>コンテンツフォルダー</0>でフォルダーを追加する�
 msgid "Add a login"
 msgstr "ログイン情報を追加"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
+msgid "Add a note…"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Add a participant under Setup and its start conditions appear here."
@@ -11272,7 +11276,7 @@ msgstr "出現を追加"
 msgid "Add start position"
 msgstr "スタート位置を追加"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Add tag…"
 msgstr "タグを追加…"
@@ -11291,6 +11295,11 @@ msgstr ""
 #, fuzzy
 msgid "Add this server"
 msgstr "このサーバーを追加"
+
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
+msgid "Add to favourites"
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -24196,6 +24205,7 @@ msgstr "{name} パーツをお気に入りに追加"
 msgid "Favourite the {name} shape"
 msgstr "{name} 形状をお気に入りに追加"
 
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Favourites"
@@ -26671,6 +26681,10 @@ msgstr "採取メタルの容量（旧名）"
 #, fuzzy
 msgid "Has a free slot"
 msgstr "空きあり"
+
+#: src/content/pages/ReplaysPage.tsx
+msgid "Has a note"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -32028,7 +32042,7 @@ msgstr "最新としてマーク"
 msgid "Mark unwatched"
 msgstr "未視聴にする"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Mark watched"
@@ -36963,6 +36977,7 @@ msgstr "書き込めませんでした：{error}"
 msgid "Not yet earned"
 msgstr "未獲得"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/downloads/pages/components/EngineUpload.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #, fuzzy
@@ -43106,6 +43121,8 @@ msgstr "{w} を外す"
 msgid "Remove friend"
 msgstr "フレンドから外す"
 
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/TileGrid.tsx
 #, fuzzy
 msgid "Remove from favourites"
@@ -43159,7 +43176,7 @@ msgstr ""
 msgid "Remove spawn"
 msgstr "出現を削除"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Remove tag {tag}"
 msgstr "タグ {tag} を外す"
@@ -46738,9 +46755,9 @@ msgstr "セット：{activeSetName}（ライブラリにないもの {missingCou
 msgid "Set: {setName}"
 msgstr "セット：{setName}"
 
-#: src/content/pages/components/ReplayNotes.tsx
 #: src/content/pages/components/ReplaySetPicker.tsx
 #: src/content/pages/components/ReplaySetsManager.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Sets"
 msgstr "セット"
@@ -59301,7 +59318,7 @@ msgstr "{presetName} のベストリプレイを観戦"
 msgid "Watch with rewind"
 msgstr "巻き戻し付きで観戦"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Watched"
@@ -61552,7 +61569,7 @@ msgstr "名前"
 msgid "Your network gave no answer over the relay's usual route, so coilbox reaches the relay over TLS instead. This can add delay to the game."
 msgstr "リレーの通常の経路でネットワークから応答がなかったため、coilbox は代わりに TLS でリレーに接続します。ゲームに遅延が加わることがあります。"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #, fuzzy
 msgid "Your notes"
 msgstr "メモ"

@@ -9060,6 +9060,10 @@ msgstr "Add a folder in <0>Content folders</0> or download an engine."
 msgid "Add a login"
 msgstr "Add a login"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
+msgid "Add a note…"
+msgstr "Add a note…"
+
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Add a participant under Setup and its start conditions appear here."
 msgstr "Add a participant under Setup and its start conditions appear here."
@@ -9244,7 +9248,7 @@ msgstr "Add spawn"
 msgid "Add start position"
 msgstr "Add start position"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 msgid "Add tag…"
 msgstr "Add tag…"
 
@@ -9260,6 +9264,11 @@ msgstr "Add the replay of {gameType} on {mapName} to your replay library?"
 #: src/multiplayer/invite/InviteLinkHost.tsx
 msgid "Add this server"
 msgstr "Add this server"
+
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
+msgid "Add to favourites"
+msgstr "Add to favourites"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -19884,6 +19893,7 @@ msgstr "Favourite the {name} part"
 msgid "Favourite the {name} shape"
 msgstr "Favourite the {name} shape"
 
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/Inventory.tsx
 msgid "Favourites"
 msgstr "Favourites"
@@ -21917,6 +21927,10 @@ msgstr "Harvested metal capacity (old name)"
 #: src/multiplayer/battles/SaveSearchPopover.tsx
 msgid "Has a free slot"
 msgstr "Has a free slot"
+
+#: src/content/pages/ReplaysPage.tsx
+msgid "Has a note"
+msgstr "Has a note"
 
 #: src/content/unitFieldNotes.ts
 msgid "Has a special weapon"
@@ -26317,7 +26331,7 @@ msgstr "Mark as current"
 msgid "Mark unwatched"
 msgstr "Mark unwatched"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 msgid "Mark watched"
 msgstr "Mark watched"
@@ -30353,6 +30367,7 @@ msgstr "Not written: {error}"
 msgid "Not yet earned"
 msgstr "Not yet earned"
 
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/downloads/pages/components/EngineUpload.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 msgid "Note"
@@ -35389,6 +35404,8 @@ msgstr "Remove {w}"
 msgid "Remove friend"
 msgstr "Remove friend"
 
+#: src/content/pages/ReplayDetailPage.tsx
+#: src/content/pages/ReplaysPage.tsx
 #: src/lego/pages/components/TileGrid.tsx
 msgid "Remove from favourites"
 msgstr "Remove from favourites"
@@ -35433,7 +35450,7 @@ msgstr "Remove skin"
 msgid "Remove spawn"
 msgstr "Remove spawn"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 msgid "Remove tag {tag}"
 msgstr "Remove tag {tag}"
 
@@ -38375,9 +38392,9 @@ msgstr "Set: {activeSetName} ({missingCount} not in library)"
 msgid "Set: {setName}"
 msgstr "Set: {setName}"
 
-#: src/content/pages/components/ReplayNotes.tsx
 #: src/content/pages/components/ReplaySetPicker.tsx
 #: src/content/pages/components/ReplaySetsManager.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 msgid "Sets"
 msgstr "Sets"
 
@@ -48702,7 +48719,7 @@ msgstr "Watch the best replay for {presetName}"
 msgid "Watch with rewind"
 msgstr "Watch with rewind"
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 #: src/content/pages/ReplaysPage.tsx
 msgid "Watched"
 msgstr "Watched"
@@ -50543,7 +50560,7 @@ msgstr "Your name"
 msgid "Your network gave no answer over the relay's usual route, so coilbox reaches the relay over TLS instead. This can add delay to the game."
 msgstr "Your network gave no answer over the relay's usual route, so coilbox reaches the relay over TLS instead. This can add delay to the game."
 
-#: src/content/pages/components/ReplayNotes.tsx
+#: src/content/pages/components/ReplayUserStateSection.tsx
 msgid "Your notes"
 msgstr "Your notes"
 

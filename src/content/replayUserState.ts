@@ -58,17 +58,26 @@ export interface ReplayLobbyServer {
 }
 
 /**
- * Per-replay user state — a watched flag, free-form tags, and provenance —
- * persisted through the frame settings store (like the skirmish presets), keyed
+ * Per-replay user state — a watched flag, favourite star, written note,
+ * free-form tags, and provenance — persisted through the frame settings store (like the skirmish presets), keyed
  * by the replay's filename (stable within a content root, and available in the
  * cheap list summary where the demo's game-id isn't). Kept out of the Rust
  * store so it needs no new commands.
  */
 export interface ReplayUserState {
   watched?: boolean;
+  favourite?: boolean;
+  note?: string;
   tags?: string[];
   provenance?: ReplayProvenance;
 }
+
+/**
+ * The map as last read or written. A launch holds on to its setter for a whole
+ * game, so the `state` that setter closed over can be older than a note or
+ * favourite added meanwhile, and the settings store has no functional update.
+ */
+let latest: Record<string, ReplayUserState> = {};
 
 export function useReplayUserState() {
   const [state, setState] = useSetting<Record<string, ReplayUserState>>(
@@ -76,21 +85,37 @@ export function useReplayUserState() {
     {},
   );
 
+  latest = state;
+
+  const update = (key: string, patch: ReplayUserState) => {
+    latest = { ...latest, [key]: { ...latest[key], ...patch } };
+    setState(latest);
+  };
+
   const get = (key: string): ReplayUserState => state[key] ?? {};
 
   const setWatched = (key: string, watched: boolean) => {
-    setState({ ...state, [key]: { ...state[key], watched } });
+    update(key, { watched });
+  };
+
+  const setFavourite = (key: string, favourite: boolean) => {
+    update(key, { favourite });
+  };
+
+  /** A blank note removes it. */
+  const setNote = (key: string, note: string) => {
+    update(key, { note: note.trim() ? note : undefined });
   };
 
   const setTags = (key: string, tags: string[]) => {
-    setState({ ...state, [key]: { ...state[key], tags } });
+    update(key, { tags });
   };
 
   /** Record where a replay came from — set once, when the mode first reads it
    * back for result detection. A no-op re-set (same filename fought twice
    * over, unlikely) just overwrites with the latest provenance. */
   const setProvenance = (key: string, provenance: ReplayProvenance) => {
-    setState({ ...state, [key]: { ...state[key], provenance } });
+    update(key, { provenance });
   };
 
   /** Every tag in use, sorted, for the filter dropdown. */
@@ -102,7 +127,16 @@ export function useReplayUserState() {
     return [...set].sort((a, b) => a.localeCompare(b));
   };
 
-  return { state, get, setWatched, setTags, setProvenance, allTags };
+  return {
+    state,
+    get,
+    setWatched,
+    setFavourite,
+    setNote,
+    setTags,
+    setProvenance,
+    allTags,
+  };
 }
 
 /**

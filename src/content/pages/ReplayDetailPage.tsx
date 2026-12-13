@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { FavStar } from "@/components/FavStar";
 import { Badge } from "@/components/ui/badge";
 import { formatBytes, formatDateTime, formatDuration } from "@/lib/format";
 import { notify } from "@/notify/notify";
@@ -57,7 +58,6 @@ import { ReplayBuildOrders } from "./components/ReplayBuildOrders";
 import { ReplayEconomyHealth } from "./components/ReplayEconomyHealth";
 import { ReplayEventList } from "./components/ReplayEventList";
 import { ReplayMapCard } from "./components/ReplayMapCard";
-import { ReplayNotes } from "./components/ReplayNotes";
 import {
   REPLAY_TABS,
   ReplayPanel,
@@ -77,6 +77,7 @@ import {
   TimelineKeysProvider,
 } from "./components/ReplayTimelineDock";
 import { ReplayUnitStats } from "./components/ReplayUnitStats";
+import { ReplayUserStateSection } from "./components/ReplayUserStateSection";
 import { SendReplayExtrasToHub } from "./components/SendReplayExtrasToHub";
 import { SendReplayToHub } from "./components/SendReplayToHub";
 import { StaleRemixNotice } from "./components/StaleRemixNotice";
@@ -145,7 +146,7 @@ export default function ReplayDetailPage() {
   const { resolved } = useReplayTarget(info?.engineVersion ?? "");
   const engine = useReplayEngine(info?.engineVersion ?? "");
   const userState = useReplayUserState();
-  const provenance = userState.get(filename).provenance;
+  const { provenance, favourite } = userState.get(filename);
   const origin = provenance?.mode ?? "other";
   const link = provenance ? provenanceLink(provenance) : null;
   const analyses = useStoredAnalyses();
@@ -335,6 +336,13 @@ export default function ReplayDetailPage() {
               <h1 className="break-words text-lg font-semibold">
                 {info?.mapName || filename}
               </h1>
+              <FavStar
+                label={
+                  favourite ? t`Remove from favourites` : t`Add to favourites`
+                }
+                active={!!favourite}
+                onToggle={() => userState.setFavourite(filename, !favourite)}
+              />
               {info?.remixed && (
                 <Badge
                   variant="ghost"
@@ -606,7 +614,8 @@ export default function ReplayDetailPage() {
                               ))}
                             </dl>
                           </section>
-                          <ReplayNotes
+                          <ReplayUserStateSection
+                            key={filename}
                             filename={filename}
                             gameId={info.gameId}
                           />
