@@ -50,6 +50,8 @@ export interface BakePass {
 export function bakePass(
   geometries: THREE.BufferGeometry[],
   size: number,
+  /** A picture already baked for these geometries, to use in place of a new one. */
+  baked?: THREE.WebGLRenderTarget,
 ): BakePass {
   const lo = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
   const hi = [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY];
@@ -73,18 +75,68 @@ export function bakePass(
     across >= down
       ? [size, Math.max(1, Math.round((size * down) / across))]
       : [Math.max(1, Math.round((size * across) / down)), size];
-  const target = new THREE.WebGLRenderTarget(width, height, {
-    colorSpace: THREE.SRGBColorSpace,
-    generateMipmaps: true,
-    minFilter: THREE.LinearMipmapLinearFilter,
-    magFilter: THREE.LinearFilter,
-    depthBuffer: false,
-  });
+  const target =
+    baked ??
+    new THREE.WebGLRenderTarget(width, height, {
+      colorSpace: THREE.SRGBColorSpace,
+      generateMipmaps: true,
+      minFilter: THREE.LinearMipmapLinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: false,
+    });
   return {
     target,
     rect: new THREE.Vector4(lo[0], lo[1], hi[0] - lo[0], hi[1] - lo[1]),
     geometries,
   };
+}
+
+/**
+ * The last finished bake, kept on its renderer's GPU so the next view of the
+ * same land shows it at once, with no bake (issue #5995). The campaign page
+ * and the briefing behind it show the same map one after the other, and the
+ * map's renderer is lent from one view to the next (`lib/keptRenderer.ts`). A
+ * picture belongs to the renderer that drew it, so a view on another renderer
+ * bakes again. Only one is kept, so the memory held never grows past one map.
+ */
+export interface KeptBake {
+  /** What the land was built from, compared item by item with `Object.is`. */
+  key: readonly unknown[];
+  renderer: THREE.WebGLRenderer;
+  targets: THREE.WebGLRenderTarget[];
+}
+
+let kept: KeptBake | null = null;
+
+const sameKey = (a: readonly unknown[], b: readonly unknown[]): boolean =>
+  a.length === b.length && a.every((item, i) => Object.is(item, b[i]));
+
+/** Whether a finished bake for `key` is kept. */
+export function hasKeptBake(key: readonly unknown[] | undefined): boolean {
+  return !!key && !!kept && sameKey(kept.key, key);
+}
+
+/**
+ * The kept bake for `key`, taken out of the store so no other view uses it.
+ * Null when the kept one is for other land, or there is none.
+ */
+export function takeKeptBake(key: readonly unknown[]): KeptBake | null {
+  if (!kept || !sameKey(kept.key, key)) return null;
+  const taken = kept;
+  kept = null;
+  return taken;
+}
+
+/** Keep `bake` for the next view, freeing the one kept before it. */
+function keepBake(bake: KeptBake): void {
+  if (kept) for (const target of kept.targets) target.dispose();
+  kept = bake;
+}
+
+/** Frees the kept bake. For tests. */
+export function forgetKeptBake(): void {
+  if (kept) for (const target of kept.targets) target.dispose();
+  kept = null;
 }
 
 export interface TerrainBake {
@@ -104,6 +156,11 @@ export interface TerrainBake {
  * Bake `passes` with `material`, whose `rect` uniform says which picture it is
  * drawing into. `ready` turns to 1 when the last tile is drawn. `inputs` are
  * the textures only the bake reads, freed with the material when it is done.
+ *
+ * With `keep`, a finished bake is kept for the next view of the land `keep.key`
+ * names when this one is disposed. `keep.from` is the kept bake that `passes`
+ * were made with, which is shown as it is when it is drawn by the same
+ * renderer, and baked again on another.
  */
 export function createTerrainBake(
   material: THREE.Material,
@@ -111,6 +168,7 @@ export function createTerrainBake(
   passes: BakePass[],
   ready: { value: number },
   inputs: THREE.Texture[],
+  keep?: { key: readonly unknown[]; from: KeptBake | null },
 ): TerrainBake {
   const camera = new THREE.OrthographicCamera();
   const scenes = passes.map((pass) => {
@@ -128,6 +186,8 @@ export function createTerrainBake(
   let next = 0;
   let done = false;
   let started = false;
+  // The renderer the pictures are on.
+  let drawnBy: THREE.WebGLRenderer | undefined;
   const finish = () => {
     done = true;
     material.dispose();
@@ -172,6 +232,18 @@ export function createTerrainBake(
       if (done) return false;
       if (!started) {
         started = true;
+        drawnBy = renderer;
+        const from = keep?.from;
+        if (
+          from?.renderer === renderer &&
+          !renderer.getContext().isContextLost()
+        ) {
+          ready.value = 1;
+          finish();
+          return false;
+        }
+        // Drawn by another renderer, whose copy is freed. Baked again below.
+        if (from) for (const pass of passes) pass.target.dispose();
         start(renderer);
       }
       const tile = tiles[next++];
@@ -193,7 +265,12 @@ export function createTerrainBake(
     },
     progress: () => ({ done: next, total: tiles.length }),
     dispose() {
-      for (const pass of passes) pass.target.dispose();
+      const targets = passes.map((pass) => pass.target);
+      // Taken from the store and never drawn: still as it was kept.
+      const unused = !started && keep?.from ? keep.from.renderer : undefined;
+      const renderer = done ? drawnBy : unused;
+      if (keep && renderer) keepBake({ key: keep.key, renderer, targets });
+      else for (const target of targets) target.dispose();
       if (!done) finish();
     },
   };

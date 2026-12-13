@@ -3,12 +3,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PlanetId } from "../planets";
 import { apronPicture, apronPixels, commonEdgeColor } from "./handmadeEdge";
 import { createTerrainSurface, type HeightGrid } from "./terrain";
-import { BAKE_TILE, MARGIN_BAKE_SIZE, SHEET_BAKE_SIZE } from "./terrainBake";
+import {
+  BAKE_TILE,
+  forgetKeptBake,
+  hasKeptBake,
+  MARGIN_BAKE_SIZE,
+  SHEET_BAKE_SIZE,
+} from "./terrainBake";
 import {
   type BiomePixels,
   buildTerrainMesh,
   outerRingColor,
   type TerrainExtension,
+  type TerrainSheet,
 } from "./terrainMesh";
 import { TERRAIN_NOISE } from "./terrainShader";
 
@@ -505,7 +512,11 @@ describe("the baked ground detail", () => {
     width: 4,
     height: 4,
   };
-  const build = (planet: PlanetId = "temperate", detail = true) => {
+  const build = (
+    planet: PlanetId = "temperate",
+    detail = true,
+    keep?: readonly unknown[],
+  ) => {
     const extension: TerrainExtension = {
       margin: 2,
       heights: {
@@ -538,6 +549,8 @@ describe("the baked ground detail", () => {
       extension,
       undefined,
       weights(planet, 64),
+      undefined,
+      keep,
     );
     const ring = scene.getObjectByName("terrain-margin") as THREE.Mesh;
     return { sheet, ring, disposables };
@@ -563,6 +576,7 @@ describe("the baked ground detail", () => {
     let current: THREE.WebGLRenderTarget | null = null;
     const renderer = {
       capabilities: { maxTextureSize, getMaxAnisotropy: () => 8 },
+      getContext: () => ({ isContextLost: () => false }),
       initRenderTarget: vi.fn(),
       getRenderTarget: () => current,
       setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
@@ -671,6 +685,80 @@ describe("the baked ground detail", () => {
     expect(off.sheet.prepare(fakeRenderer().renderer)).toBe(false);
     const plain = (off.sheet.mesh.material as THREE.MeshBasicMaterial).map;
     expect(plain?.anisotropy).toBe(1);
+  });
+
+  describe("kept for the next view of the same land", () => {
+    afterEach(() => forgetKeptBake());
+    const land = { seed: 1 };
+    const readyOf = (sheet: TerrainSheet) =>
+      fragmentOf(sheet.mesh.material as THREE.Material).uniforms.uBakeReady as {
+        value: number;
+      };
+    /** Bakes the land `keep` names on `renderer` and closes its view. */
+    const bakeAndClose = (
+      renderer: THREE.WebGLRenderer,
+      keep: readonly unknown[],
+    ) => {
+      const first = build("temperate", true, keep);
+      while (first.sheet.prepare(renderer));
+      for (const d of first.disposables) d.dispose();
+    };
+
+    it("shows a second view of the same land with no bake", () => {
+      const { renderer, drawn } = fakeRenderer();
+      bakeAndClose(renderer, [land, "flat"]);
+      const baked = drawn.length;
+      expect(hasKeptBake([land, "flat"])).toBe(true);
+
+      const second = build("temperate", true, [land, "flat"]);
+      expect(second.sheet.prepare(renderer)).toBe(false);
+      expect(drawn).toHaveLength(baked);
+      expect(readyOf(second.sheet).value).toBe(1);
+      expect(
+        fragmentOf(second.sheet.mesh.material as THREE.Material).uniforms
+          .uBakedLook.value,
+      ).toBe(drawn[0].target.texture);
+    });
+
+    it("bakes other land, or the same land as a globe, again", () => {
+      for (const other of [
+        [{ seed: 1 }, "flat"],
+        [land, "globe"],
+      ]) {
+        const { renderer, drawn } = fakeRenderer();
+        bakeAndClose(renderer, [land, "flat"]);
+        const baked = drawn.length;
+        const second = build("temperate", true, other);
+        while (second.sheet.prepare(renderer));
+        expect(drawn).toHaveLength(baked * 2);
+        expect(readyOf(second.sheet).value).toBe(1);
+      }
+    });
+
+    it("bakes again on another renderer, which has no copy", () => {
+      const one = fakeRenderer();
+      bakeAndClose(one.renderer, [land, "flat"]);
+      const two = fakeRenderer();
+      const second = build("temperate", true, [land, "flat"]);
+      while (second.sheet.prepare(two.renderer));
+      expect(two.drawn).toHaveLength(one.drawn.length);
+    });
+
+    it("keeps only the last land", () => {
+      const { renderer } = fakeRenderer();
+      bakeAndClose(renderer, [land, "flat"]);
+      bakeAndClose(renderer, [land, "globe"]);
+      expect(hasKeptBake([land, "flat"])).toBe(false);
+      expect(hasKeptBake([land, "globe"])).toBe(true);
+    });
+
+    it("keeps nothing from a view closed before its bake is done", () => {
+      const { renderer } = fakeRenderer();
+      const first = build("temperate", true, [land, "flat"]);
+      first.sheet.prepare(renderer);
+      for (const d of first.disposables) d.dispose();
+      expect(hasKeptBake([land, "flat"])).toBe(false);
+    });
   });
 });
 
