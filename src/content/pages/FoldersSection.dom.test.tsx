@@ -23,36 +23,40 @@ const h = vi.hoisted(() => ({
   downloads: { rapidRepos: [] } as Record<string, unknown>,
   setDownloads: vi.fn(),
   removeRoot: vi.fn(),
+  createStandardRoot: vi.fn(),
 }));
 
 vi.mock("../bindings", () => ({
   contentAddRoot: vi.fn(),
-  contentCreateStandardRoot: vi.fn(),
+  contentCreateStandardRoot: h.createStandardRoot,
   contentOpenPath: vi.fn(),
   contentRemoveRoot: h.removeRoot,
   contentRescan: vi.fn(),
   contentScanRoot: vi.fn(),
   contentSetReadOnly: vi.fn(),
 }));
-vi.mock("../config", () => ({
-  useContentState: () => ({
-    state: h.state,
-    setState: (s: ContentState) => {
-      h.state = s;
-    },
-    loading: false,
-    error: null,
-  }),
-  useContentPrefs: () => [
-    {
-      autoScanOnStartup: false,
-      probeZeroK: false,
-      fetchListsInBackground: true,
-    },
-    vi.fn(),
-  ],
-  useSetupStatus: () => ({ standardPath: null }),
-}));
+vi.mock("../config", async () => {
+  const { deriveSetup } = await import("../setup");
+  return {
+    useContentState: () => ({
+      state: h.state,
+      setState: (s: ContentState) => {
+        h.state = s;
+      },
+      loading: false,
+      error: null,
+    }),
+    useContentPrefs: () => [
+      {
+        autoScanOnStartup: false,
+        probeZeroK: false,
+        fetchListsInBackground: true,
+      },
+      vi.fn(),
+    ],
+    useSetupStatus: () => deriveSetup(h.state, "/home/.spring"),
+  };
+});
 vi.mock("../../downloads/config", () => ({
   useDefaultWriteRoot: () => vi.fn(),
   useDownloadsConfig: () => [h.downloads, h.setDownloads],
@@ -102,5 +106,32 @@ describe("FoldersSection", () => {
     await Promise.resolve();
 
     expect(h.setDownloads).not.toHaveBeenCalled();
+  });
+});
+
+describe("FoldersSection standard folder offer", () => {
+  const create = { name: "Create folder at /home/.spring" };
+
+  it("offers the standard folder when every listed folder is read only", async () => {
+    const bar = root("bar", { readOnly: true });
+    const own = root("own", { path: "/home/.spring" });
+    h.state = { roots: [bar] } as unknown as ContentState;
+    h.createStandardRoot.mockResolvedValue({ state: { roots: [bar, own] } });
+
+    render(<FoldersSection />);
+    fireEvent.click(screen.getByRole("button", create));
+
+    await vi.waitFor(() => expect(h.state?.roots).toEqual([bar, own]));
+    expect(h.createStandardRoot).toHaveBeenCalled();
+  });
+
+  it("does not offer it when a writable folder is listed", () => {
+    h.state = {
+      roots: [root("bar", { readOnly: true }), root("other")],
+    } as unknown as ContentState;
+
+    render(<FoldersSection />);
+
+    expect(screen.queryByRole("button", create)).toBeNull();
   });
 });
