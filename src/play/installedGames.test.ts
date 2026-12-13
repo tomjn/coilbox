@@ -3,6 +3,7 @@ import {
   candidateGames,
   compareGameVersions,
   decideLaunchGame,
+  groupGameVersions,
   isTestBuild,
   resolveGameByShortname,
 } from "./installedGames";
@@ -330,5 +331,54 @@ describe("decideLaunchGame", () => {
       kind: "missing",
       name: "ZK",
     });
+  });
+});
+
+describe("groupGameVersions", () => {
+  const game = (name: string, version: string, shortname = "zk") => ({
+    name,
+    info: { shortname, version },
+  });
+  const names = (groups: ReturnType<typeof groupGameVersions>) =>
+    groups.map((g) => g.versions.map((v) => v.name));
+
+  it("groups a game's versions, newest first, keeping another archive with its shortname apart", () => {
+    const groups = groupGameVersions([
+      game("Zero-K v1.9.0", "v1.9.0"),
+      game("Zero-K Benchmark v3", "v3"),
+      game("Zero-K v1.14.10.1", "v1.14.10.1"),
+    ]);
+    expect(names(groups)).toEqual([
+      ["Zero-K v1.14.10.1", "Zero-K v1.9.0"],
+      ["Zero-K Benchmark v3"],
+    ]);
+    expect(groups[0].latest?.name).toBe("Zero-K v1.14.10.1");
+  });
+
+  it("marks no latest when two versions tie for newest", () => {
+    const [group] = groupGameVersions([
+      game("Game 1.0", "1.0"),
+      game("Game v1.0", "1.0"),
+    ]);
+    expect(group.versions).toHaveLength(2);
+    expect(group.latest).toBeUndefined();
+  });
+
+  it("marks the latest when only older versions tie", () => {
+    const [group] = groupGameVersions([
+      game("Game 1.0", "1.0"),
+      game("Game v1.0", "1.0"),
+      game("Game 2.0", "2.0"),
+    ]);
+    expect(group.latest?.name).toBe("Game 2.0");
+  });
+
+  it("marks no latest when no version has a number", () => {
+    const [group] = groupGameVersions([
+      game("Game 1", "$VERSION"),
+      game("Game 2", ""),
+    ]);
+    expect(group.versions).toHaveLength(2);
+    expect(group.latest).toBeUndefined();
   });
 });

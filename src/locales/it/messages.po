@@ -2423,6 +2423,14 @@ msgstr "{count, plural, one {# unità} other {# unità}}"
 msgid "{count, plural, one {# update} other {# updates}}"
 msgstr "{count, plural, one {# aggiornamento} other {# aggiornamenti}}"
 
+#: src/play/pages/components/GameVersionChip.tsx
+msgid "{count, plural, one {# version of {title}} other {# versions of {title}}}"
+msgstr ""
+
+#: src/play/pages/components/GameVersionChip.tsx
+msgid "{count, plural, one {# version} other {# versions}}"
+msgstr ""
+
 #: src/scenario/listing.ts
 #, fuzzy
 msgid "{count, plural, one {# zone} other {# zones}}"
@@ -30136,6 +30144,7 @@ msgid "Latency (p50 / p95 / p99)"
 msgstr "Latenza (p50 / p95 / p99)"
 
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/play/pages/components/GameVersionChip.tsx
 #, fuzzy
 msgid "Latest"
 msgstr "Più recente"
@@ -36916,6 +36925,10 @@ msgstr "Non iniziata"
 #, fuzzy
 msgid "not taken"
 msgstr "non presa"
+
+#: src/play/pages/components/GamePickerGrid.tsx
+msgid "Not the latest"
+msgstr ""
 
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
@@ -58854,6 +58867,10 @@ msgstr ""
 #, fuzzy
 msgid "Versions"
 msgstr "Versioni"
+
+#: src/play/pages/components/GameVersionChip.tsx
+msgid "Versions of {title}"
+msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
