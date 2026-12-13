@@ -97,7 +97,7 @@ function open(map: CampaignMapState) {
 
 const view = () => h.views.at(-1) as ComponentProps<typeof CampaignMapView>;
 const briefing = () => screen.queryByText(/^Briefing/)?.textContent;
-const clickLocation = (id: string) => act(() => view().onSelect(id));
+const clickLocation = (id: string) => act(() => view().onSelect?.(id));
 const clickRow = (title: string) => fireEvent.click(screen.getByText(title));
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
