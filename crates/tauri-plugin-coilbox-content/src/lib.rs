@@ -460,9 +460,24 @@ fn override_for(overrides: &[ReadOnlyOverride], canon: &Path) -> Option<bool> {
 }
 
 /// A root's read only value. The bundled folder always is. Otherwise the
-/// player's override wins, and without one a Zero-K Steam install is.
+/// player's override wins, and without one a Zero-K Steam install or a Beyond
+/// All Reason folder is.
 fn effective_read_only(origins: &[String], bundled: bool, over: Option<bool>) -> bool {
-    bundled || over.unwrap_or_else(|| origins.iter().any(|o| o == "zerok"))
+    bundled
+        || over.unwrap_or_else(|| {
+            origins
+                .iter()
+                .any(|o| matches!(o.as_str(), "zerok" | "bar" | "bar-assets"))
+        })
+}
+
+/// Drop saved origins that detection on `os` no longer gives. macOS has no
+/// `bar` candidate, but an older coilbox labelled `~/.spring` with it, and a
+/// snapshot keeps its origins until a rescan.
+fn drop_stale_origins(os: paths::Os, origins: &mut Vec<String>) {
+    if os == paths::Os::Mac {
+        origins.retain(|o| o != "bar");
+    }
 }
 
 /// The default `effective_read_only` gives a root with no override.
@@ -550,6 +565,7 @@ fn refresh_against_disk(state: ContentState) -> ContentState {
                 Vec::new()
             };
             carry_verified(&r.engines, &mut engines);
+            drop_stale_origins(current_os(), &mut r.origins);
             r.exists = exists;
             // `forced` means valid even with no recognizable Spring layout, not
             // valid even though the folder is gone. A forced root whose directory
@@ -811,7 +827,7 @@ async fn content_scan_root<R: Runtime>(app: AppHandle<R>, path: String) -> CliRe
         .find(|u| canonical(&resolve_stored(&u.path)) == canon);
     let is_manual = manual.is_some();
     let portable = manual.is_some_and(|u| Path::new(&u.path).is_relative());
-    let acc = match existing {
+    let mut acc = match existing {
         Some(r) => Acc {
             canon: canon.clone(),
             origins: r.origins.clone(),
@@ -837,6 +853,7 @@ async fn content_scan_root<R: Runtime>(app: AppHandle<R>, path: String) -> CliRe
             read_only: false,
         },
     };
+    drop_stale_origins(current_os(), &mut acc.origins);
 
     let result =
         tauri::async_runtime::spawn_blocking(move || build_root(acc, true, now_ms())).await;
@@ -1113,6 +1130,9 @@ fn find_engine(snap: &ContentState, path: &str) -> Option<(usize, usize)> {
 fn live_snapshot(store: &StoreFile) -> ContentState {
     let mut state = refresh_against_disk(store.snapshot.clone().unwrap_or_default());
     state.roots = ensure_portable_seed(state.roots);
+    // A verification saves this snapshot and publishes it, so its flags have to
+    // be today's and not the ones it was saved with.
+    apply_read_only(&mut state.roots, &store.read_only);
     state
 }
 
@@ -1986,6 +2006,40 @@ mod tests {
             None
         ));
         assert!(!effective_read_only(&origins(&["standard"]), false, None));
+    }
+
+    #[test]
+    fn a_bar_root_is_read_only_by_default() {
+        for origin in ["bar", "bar-assets"] {
+            assert!(effective_read_only(&origins(&[origin]), false, None));
+            assert!(effective_read_only(
+                &origins(&["manual", origin]),
+                false,
+                None
+            ));
+            assert!(!effective_read_only(
+                &origins(&[origin]),
+                false,
+                Some(false)
+            ));
+        }
+    }
+
+    #[test]
+    fn a_bar_origin_saved_on_macos_does_not_make_a_folder_read_only() {
+        let mut saved = origins(&["prd-default", "bar"]);
+        drop_stale_origins(paths::Os::Mac, &mut saved);
+        assert_eq!(saved, origins(&["prd-default"]));
+        assert!(!effective_read_only(&saved, false, None));
+
+        for os in [paths::Os::Linux, paths::Os::Windows] {
+            let mut kept = origins(&["bar", "bar-assets"]);
+            drop_stale_origins(os, &mut kept);
+            assert_eq!(kept, origins(&["bar", "bar-assets"]));
+        }
+        let mut assets = origins(&["bar-assets"]);
+        drop_stale_origins(paths::Os::Mac, &mut assets);
+        assert_eq!(assets, origins(&["bar-assets"]));
     }
 
     #[test]

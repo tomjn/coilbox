@@ -4808,6 +4808,10 @@ msgstr "{path} is not Open Annihilation. Choose the open-annihilation file."
 msgid "{path} is not part of a Spring data directory, so nothing reads it. The folder holds engine/, games/, maps/, packages/ and pool/."
 msgstr "{path} is not part of a Spring data directory, so nothing reads it. The folder holds engine/, games/, maps/, packages/ and pool/."
 
+#: src/content/useFoundFolderNotices.ts
+msgid "{path} is read only, so Coilbox will not change it."
+msgstr "{path} is read only, so Coilbox will not change it."
+
 #: src/i18n/uiError.ts
 msgid "{path} ran but failed when asked for its version."
 msgstr "{path} ran but failed when asked for its version."
@@ -9347,6 +9351,14 @@ msgstr "Added to the Coilbox hub."
 #: src/content/unitFieldNotes.ts
 msgid "Added to the team's storage cap while the unit is alive."
 msgstr "Added to the team's storage cap while the unit is alive."
+
+#: src/content/useFoundFolderNotices.ts
+msgid "Added your Beyond All Reason folder"
+msgstr "Added your Beyond All Reason folder"
+
+#: src/content/useFoundFolderNotices.ts
+msgid "Added your Zero-K folder"
+msgstr "Added your Zero-K folder"
 
 #: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx

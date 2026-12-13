@@ -5881,6 +5881,10 @@ msgstr "{path} は Open Annihilation ではありません。open-annihilation �
 msgid "{path} is not part of a Spring data directory, so nothing reads it. The folder holds engine/, games/, maps/, packages/ and pool/."
 msgstr "{path} は Spring のデータディレクトリの一部ではないため、何も読み込みません。このフォルダーには engine/、games/、maps/、packages/、pool/ が入ります。"
 
+#: src/content/useFoundFolderNotices.ts
+msgid "{path} is read only, so Coilbox will not change it."
+msgstr ""
+
 #: src/i18n/uiError.ts
 #, fuzzy
 msgid "{path} ran but failed when asked for its version."
@@ -11402,6 +11406,14 @@ msgstr ""
 #, fuzzy
 msgid "Added to the team's storage cap while the unit is alive."
 msgstr "ユニットが生存している間、チームの貯蔵上限に加算されます。"
+
+#: src/content/useFoundFolderNotices.ts
+msgid "Added your Beyond All Reason folder"
+msgstr ""
+
+#: src/content/useFoundFolderNotices.ts
+msgid "Added your Zero-K folder"
+msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx

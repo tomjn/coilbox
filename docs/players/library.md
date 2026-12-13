@@ -391,6 +391,8 @@ Each folder has these buttons:
 
 Rescan at the top looks for folders again and reads every one.
 
+Turn on Read only for a folder you do not want coilbox to change. It is on already for a Beyond All Reason or Zero-K folder that coilbox finds, and you can turn it off. Coilbox tells you when it first adds one of those folders.
+
 Under Detection:
 
 - Scan on startup looks for the usual folders the first time you open this page.
