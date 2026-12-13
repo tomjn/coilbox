@@ -4456,6 +4456,10 @@ msgstr "{names} are all proposed as {role}, so which one it is is left for you t
 msgid "{names} are legs on the same side at the same distance front to back, so which pair each is in is unknown and none of them is proposed."
 msgstr "{names} are legs on the same side at the same distance front to back, so which pair each is in is unknown and none of them is proposed."
 
+#: src/lego/legChains.ts
+msgid "{names} are legs splayed out sideways, each a thigh and a shin with no foot piece, so their feet are left for you to pick."
+msgstr "{names} are legs splayed out sideways, each a thigh and a shin with no foot piece, so their feet are left for you to pick."
+
 #: src/lego/moduleFile.ts
 msgid "{names} came from a game, but the file does not say which. A piece from a game only goes in units for that game."
 msgstr "{names} came from a game, but the file does not say which. A piece from a game only goes in units for that game."

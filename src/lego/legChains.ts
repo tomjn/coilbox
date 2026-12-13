@@ -8,7 +8,16 @@
  * down. Which side it is on comes from where its thigh joint sits in the unit,
  * and the order of a side's legs front to back from the same place.
  *
- * Anything that does not fit that shape is said in a note and proposed as
+ * A spider's leg is the other shape read as a leg (#5207): two pieces splayed
+ * out sideways from the body, the upper turning about y to swing the leg
+ * forward and back and about z to lift it, the lower turning about z at the
+ * knee. Its pieces are the thigh and the shin. Its knee joint sits out from
+ * the body, where no ankle can be, so the lower piece is never the foot. The
+ * leg ends on the ground with no ankle joint, so it has no foot. Which pair it
+ * is in comes from its hip joint front to back, as any leg's does, whichever
+ * way the leg points.
+ *
+ * Anything that does not fit either shape is said in a note and proposed as
  * nothing. A wrong leg animates a unit inside out, which is worse than none.
  */
 
@@ -25,8 +34,8 @@ export interface LegProposal {
   side: LegRole["side"];
   /** Counted from 1 at the front, per side, as a body plan counts its pairs. */
   pair: number;
-  /** Piece names, top down. */
-  chain: { thigh: string; shin: string; foot: string };
+  /** Piece names, top down. A leg splayed out sideways has no foot piece. */
+  chain: { thigh: string; shin: string; foot?: string };
   /** The piece the chain hangs off, which did not turn. Null when the thigh
    *  hangs off nothing. */
   hangsFrom: string | null;
@@ -224,24 +233,61 @@ export function findLegs(
   }
 
   // Pieces off the centre line that turn only about y or z, joined to another
-  // piece that turns, such as a spider's legs splayed out sideways. Said, so a
-  // walker that came back with no legs says why, but never read as legs. A
-  // lone spinning piece is not a leg of any kind, so it is not said.
+  // piece that turns. A chain of two of them splayed out sideways is a
+  // spider's leg. The rest are said, so a walker that came back with no legs
+  // says why, but never read as legs. A lone spinning piece is not a leg of
+  // any kind, so it is not said.
   const swings = (piece: LegoPiece | undefined): piece is LegoPiece =>
     !!piece &&
     !isRoot(piece) &&
     Math.max(turned.get(piece.name) ?? 0, swung.get(piece.name) ?? 0) >= moved;
-  const sideways = project.pieces.filter(
+  const swingingChildren = (piece: LegoPiece) =>
+    project.pieces.filter(
+      (child) => child.parentId === piece.id && swings(child),
+    );
+  const candidates = project.pieces.filter(
     (piece) =>
       !chained.has(piece.name) &&
       swings(piece) &&
       (turned.get(piece.name) ?? 0) < moved &&
       Math.abs(restPosition(project, piece)[0]) >= ON_THE_LINE &&
-      (swings(parentOf(piece)) ||
-        project.pieces.some(
-          (child) => child.parentId === piece.id && swings(child),
-        )),
+      (swings(parentOf(piece)) || swingingChildren(piece).length > 0),
   );
+
+  // A splayed leg hangs off a piece that holds still, and its knee sits
+  // further out from the centre line than its hip, on the same side, by at
+  // least as much as it sits below the hip. That is a leg pointing out more
+  // than down, which a leg hanging under the body is not.
+  const splayed: string[] = [];
+  for (const upper of candidates) {
+    if (swings(parentOf(upper))) continue;
+    const below = swingingChildren(upper);
+    const lower = below[0];
+    if (below.length !== 1 || !lower || !candidates.includes(lower)) continue;
+    if (swingingChildren(lower).length > 0) continue;
+    const hip = restPosition(project, upper);
+    const knee = restPosition(project, lower);
+    const out = Math.abs(knee[0]) - Math.abs(hip[0]);
+    if (Math.sign(knee[0]) !== Math.sign(hip[0])) continue;
+    if (out < ON_THE_LINE || out < hip[1] - knee[1]) continue;
+    found.push({
+      side: hip[0] > 0 ? "l" : "r",
+      chain: { thigh: upper.name, shin: lower.name },
+      hangsFrom: parentOf(upper)?.name ?? null,
+      position: hip,
+    });
+    splayed.push(upper.name, lower.name);
+    chained.add(upper.name);
+    chained.add(lower.name);
+  }
+  if (splayed.length > 0) {
+    const names = splayed.join(", ");
+    notes.push(
+      t`${names} are legs splayed out sideways, each a thigh and a shin with no foot piece, so their feet are left for you to pick.`,
+    );
+  }
+
+  const sideways = candidates.filter((piece) => !chained.has(piece.name));
   if (sideways.length > 0) {
     const names = sideways.map((piece) => piece.name).join(", ");
     notes.push(
@@ -284,12 +330,14 @@ export function findLegs(
   return { legs, notes, chained, still };
 }
 
-/** The three roles a leg proposes, top down. */
+/** The roles a leg proposes, top down: three, or two for a leg with no foot. */
 export function legRoles(
   leg: LegProposal,
 ): { pieceName: string; role: string }[] {
-  return (["thigh", "shin", "foot"] as const).map((segment) => ({
-    pieceName: leg.chain[segment],
-    role: `leg.${leg.side}${leg.pair}.${segment}`,
-  }));
+  return (["thigh", "shin", "foot"] as const).flatMap((segment) => {
+    const pieceName = leg.chain[segment];
+    return pieceName === undefined
+      ? []
+      : [{ pieceName, role: `leg.${leg.side}${leg.pair}.${segment}` }];
+  });
 }
