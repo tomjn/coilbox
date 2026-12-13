@@ -2006,6 +2006,14 @@ msgstr "{count, plural, one {# unit} other {# units}}"
 msgid "{count, plural, one {# update} other {# updates}}"
 msgstr "{count, plural, one {# update} other {# updates}}"
 
+#: src/play/pages/components/GameVersionChip.tsx
+msgid "{count, plural, one {# version of {title}} other {# versions of {title}}}"
+msgstr "{count, plural, one {# version of {title}} other {# versions of {title}}}"
+
+#: src/play/pages/components/GameVersionChip.tsx
+msgid "{count, plural, one {# version} other {# versions}}"
+msgstr "{count, plural, one {# version} other {# versions}}"
+
 #: src/scenario/listing.ts
 msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, one {# zone} other {# zones}}"
@@ -24744,6 +24752,7 @@ msgid "Latency (p50 / p95 / p99)"
 msgstr "Latency (p50 / p95 / p99)"
 
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/play/pages/components/GameVersionChip.tsx
 msgid "Latest"
 msgstr "Latest"
 
@@ -30302,6 +30311,10 @@ msgstr "Not started"
 #: src/content/pages/components/MapRecords.tsx
 msgid "not taken"
 msgstr "not taken"
+
+#: src/play/pages/components/GamePickerGrid.tsx
+msgid "Not the latest"
+msgstr "Not the latest"
 
 #: src/hub/pages/ItemPage.tsx
 msgid "Not tied to one game"
@@ -48307,6 +48320,10 @@ msgstr "Version {tag} is out."
 #: src/content/pages/GameDetailPage.tsx
 msgid "Versions"
 msgstr "Versions"
+
+#: src/play/pages/components/GameVersionChip.tsx
+msgid "Versions of {title}"
+msgstr "Versions of {title}"
 
 #: src/content/pages/components/MapAggregate.tsx
 msgid "Versions of this map"
