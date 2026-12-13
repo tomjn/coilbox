@@ -51,7 +51,10 @@ function validField(value: string): boolean {
  * resolves to `{ ok: false }` with a human-readable reason, so a caller can
  * hide the share affordance rather than hand out a broken link.
  */
-export function buildDeepLink(action: DeepLinkAction): BuildDeepLinkResult {
+export function buildDeepLink(
+  // The hub writes the link that names a match, so nothing here builds one.
+  action: Exclude<DeepLinkAction, { kind: "replayGame" }>,
+): BuildDeepLinkResult {
   switch (action.kind) {
     case "join":
       return buildJoin(action);

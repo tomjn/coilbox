@@ -7536,6 +7536,10 @@ msgstr "A different game version is the likely reason."
 msgid "A different game version often computes a different match, because the engine only keeps its playback in step within one version. The result is kept only if the playback matches the recorded match exactly: who won, how long it lasted and every team's final totals. If it does not, no events and no track are kept and the page says so."
 msgstr "A different game version often computes a different match, because the engine only keeps its playback in step within one version. The result is kept only if the playback matches the recorded match exactly: who won, how long it lasted and every team's final totals. If it does not, no events and no track are kept and the page says so."
 
+#: src/deeplink/hubReplay.ts
+msgid "A different replay called {fileName} is already in your download folder."
+msgstr "A different replay called {fileName} is already in your download folder."
+
 #: src/content/pages/components/MapAggregate.tsx
 msgid "a different size from this page's map"
 msgstr "a different size from this page's map"
@@ -13412,6 +13416,10 @@ msgstr "Checking that your units exist in {offeredName}…"
 msgid "Checking the project"
 msgstr "Checking the project"
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Checking the replays you already have."
+msgstr "Checking the replays you already have."
+
 #: src/content/pages/GameDetailPage.tsx
 msgid "Checking this game…"
 msgstr "Checking this game…"
@@ -15885,6 +15893,10 @@ msgstr "Could not delete an original"
 msgid "Could not download {filename}"
 msgstr "Could not download {filename}"
 
+#: src/deeplink/hubReplay.ts
+msgid "Could not download the replay: {failure}"
+msgstr "Could not download the replay: {failure}"
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Could not duplicate {name}: {reason}"
 msgstr "Could not duplicate {name}: {reason}"
@@ -15962,6 +15974,10 @@ msgstr "Could not measure the map: {error}"
 #: src/profile/openBundledFile.ts
 msgid "Could not open that file"
 msgstr "Could not open that file"
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Could not open the replay"
+msgstr "Could not open the replay"
 
 #: src/direct/lan.ts
 msgid "Could not reach {where}. You may be on a different network from the host, or a firewall is in the way."
@@ -16105,6 +16121,10 @@ msgstr "Could not read the game's bitmaps, so effects are drawn as a plain round
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "Could not read the game's units: {0}"
 msgstr "Could not read the game's units: {0}"
+
+#: src/deeplink/hubReplay.ts
+msgid "Could not read the hub's list of replays: {reason}"
+msgstr "Could not read the hub's list of replays: {reason}"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "Could not read the map's heights: {heightsError}"
@@ -18012,6 +18032,10 @@ msgstr "Downloading {mapName}"
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Downloading an import"
 msgstr "Downloading an import"
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Downloading the replay"
+msgstr "Downloading the replay"
 
 #: src/content/pages/components/HubTrackOffer.tsx
 msgid "Downloading the track…"
@@ -21510,6 +21534,10 @@ msgstr "Get the engine's unit list"
 msgid "Get user ID"
 msgstr "Get user ID"
 
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Getting it from the hub's mirrors and checking what arrives."
+msgstr "Getting it from the hub's mirrors and checking what arrives."
+
 #: src/content/achievements.ts
 msgid "Getting started"
 msgstr "Getting started"
@@ -22947,6 +22975,10 @@ msgstr "If the hub cannot be reached, Coilbox keeps trying for a week. Turning t
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "If the server drops the connection, Coilbox logs back in and rejoins your channels and last battle."
 msgstr "If the server drops the connection, Coilbox logs back in and rejoins your channels and last battle."
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "If you do not have it, Coilbox downloads it from the hub's mirrors into your download folder."
+msgstr "If you do not have it, Coilbox downloads it from the hub's mirrors into your download folder."
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/multiplayer/pages/IgnoreSettings.tsx
@@ -25698,6 +25730,10 @@ msgstr "Looking for replays inside the engine folders..."
 #: src/play/pages/EngineLogSection.tsx
 msgid "Looking for the engine log."
 msgstr "Looking for the engine log."
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Looking for the replay"
+msgstr "Looking for the replay"
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 msgid "Looking for this unit's animation script."
@@ -31441,6 +31477,10 @@ msgid "Open a project to write its changes into the game."
 msgstr "Open a project to write its changes into the game."
 
 #: src/deeplink/DeepLinkHandler.tsx
+msgid "Open a replay"
+msgstr "Open a replay"
+
+#: src/deeplink/DeepLinkHandler.tsx
 msgid "Open a screen"
 msgstr "Open a screen"
 
@@ -31675,6 +31715,10 @@ msgstr "Open the panel with the <0>coilbox_blueprints</0> action: bind a key to 
 #: src/deeplink/actions.ts
 msgid "Open the replay \"{id}\"."
 msgstr "Open the replay \"{id}\"."
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "Open the replay of match {gameId}?"
+msgstr "Open the replay of match {gameId}?"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 msgid "Open the scenario"
@@ -42699,6 +42743,10 @@ msgstr "The hub did not answer with its list of tracks. Try again in a moment."
 msgid "The hub did not keep it. Its check may have found the replay did not match what Coilbox read from it, and the hub does not say why."
 msgstr "The hub did not keep it. Its check may have found the replay did not match what Coilbox read from it, and the hub does not say why."
 
+#: src/deeplink/hubReplay.ts
+msgid "The hub does not have a replay of this match."
+msgstr "The hub does not have a replay of this match."
+
 #: src/hub/upload/messages.ts
 msgid "The hub does not know this game yet. Send it to the hub first, then upload the file."
 msgstr "The hub does not know this game yet. Send it to the hub first, then upload the file."
@@ -42798,6 +42846,10 @@ msgstr "The hub keeps the name of your account, privately."
 #: src/content/pages/components/HubGamePreview.tsx
 msgid "The hub lists no download source for this game."
 msgstr "The hub lists no download source for this game."
+
+#: src/deeplink/hubReplay.ts
+msgid "The hub lists no mirror to download this replay from."
+msgstr "The hub lists no mirror to download this replay from."
 
 #: src/hub/pages/ItemPage.tsx
 msgid "The hub lists this as {listed}, but what it sent is {sent}."
@@ -44416,6 +44468,7 @@ msgid "There is no command to change a ban's reason or length. Lift it and ban a
 msgstr "There is no command to change a ban's reason or length. Lift it and ban again instead."
 
 #: src/deeplink/DeepLinkHandler.tsx
+#: src/deeplink/hubReplay.ts
 msgid "There is no content folder to keep replays in. Choose one in Settings > Sources."
 msgstr "There is no content folder to keep replays in. Choose one in Settings > Sources."
 
@@ -45571,6 +45624,10 @@ msgstr "This replay is shorter than one {periodSec} second period, so there is n
 #: src/content/pages/components/AdvantageChart.tsx
 msgid "This replay is too short to show who was ahead."
 msgstr "This replay is too short to show who was ahead."
+
+#: src/deeplink/parse.ts
+msgid "This replay link's game id is not a game id."
+msgstr "This replay link's game id is not a game id."
 
 #: src/content/pages/components/useWatchTarget.ts
 msgid "This replay needs engine {version}, which is not installed and cannot be downloaded here."
@@ -50182,6 +50239,10 @@ msgstr "You do not have the host's engine, so the host will refuse your connecti
 #: src/multiplayer/battle/contentBlock.ts
 msgid "You do not have the map this battle uses ({map}), so it cannot start for you. Install it to play."
 msgstr "You do not have the map this battle uses ({map}), so it cannot start for you. Install it to play."
+
+#: src/deeplink/hubReplay.ts
+msgid "You do not have this replay, and the hub is switched off, so it cannot be downloaded."
+msgstr "You do not have this replay, and the hub is switched off, so it cannot be downloaded."
 
 #: src/home/continue.ts
 msgid "You have {installedVersion}"

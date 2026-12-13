@@ -77,6 +77,11 @@ vi.mock("./fetchImport", () => ({
   fetchImportPlan: (url: string, fetch: unknown) => fetchImportPlan(url, fetch),
 }));
 
+const findOrFetchReplay = vi.fn();
+vi.mock("./hubReplay", () => ({
+  findOrFetchReplay: (o: unknown) => findOrFetchReplay(o),
+}));
+
 const BUSY =
   "Another link is still open. Answer or close it, then open this link again.";
 
@@ -479,5 +484,56 @@ describe("a hub widget link (issue #5552)", () => {
     arrive(link("https://hub.example/api/v1/widgets/some-widget"));
     expect(refusals()).toHaveLength(1);
     expect(where).toBe("/home");
+  });
+});
+
+describe("a replay link by game id (issue #5509)", () => {
+  const game = "0123456789abcdef0123456789abcdef";
+  const link = `coilbox://open?screen=replay&game=${game}`;
+
+  it("looks for nothing until it is agreed to, then opens what it found", async () => {
+    findOrFetchReplay.mockResolvedValue({
+      fileName: "mine.sdfz",
+      root: "/write",
+    });
+    draw();
+    arrive(link);
+    expect(screen.getByText(`Open the replay of match ${game}?`)).toBeTruthy();
+    expect(findOrFetchReplay).not.toHaveBeenCalled();
+
+    await act(async () => press("Open"));
+    expect(findOrFetchReplay).toHaveBeenCalledWith(
+      expect.objectContaining({ gameId: game, hubUrl: "https://hub.example" }),
+    );
+    expect(where).toBe("/play/replays/mine.sdfz?root=%2Fwrite");
+  });
+
+  it("says it is downloading, and takes no second link meanwhile", async () => {
+    findOrFetchReplay.mockImplementation(
+      (o: { onDownload: () => void }) =>
+        new Promise(() => {
+          o.onDownload();
+        }),
+    );
+    draw();
+    arrive(link);
+    await act(async () => press("Open"));
+    expect(screen.getByText("Downloading the replay")).toBeTruthy();
+    arrive(link);
+    expect(refusals()).toHaveLength(1);
+  });
+
+  it("says why when there is no replay to open", async () => {
+    findOrFetchReplay.mockRejectedValue(new Error("Checksum mismatch"));
+    draw();
+    arrive(link);
+    await act(async () => press("Open"));
+    expect(notify).toHaveBeenCalledWith({
+      title: "Could not open the replay",
+      body: "Checksum mismatch",
+      level: "error",
+    });
+    expect(where).toBe("/home");
+    expect(screen.queryByText("Looking for the replay")).toBeNull();
   });
 });
