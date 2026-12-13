@@ -49,7 +49,7 @@ use model::{
     load_store, save_store, ContentRoot, ContentState, Engine, ReadOnlyOverride, RootCounts,
     RootKind, RootSource, StoreFile, UserRoot, SCHEMA_VERSION,
 };
-use paths::{candidate_roots, current_os, BaseDirs, Candidate};
+use paths::{candidate_roots, current_os, BaseDirs, Candidate, Os};
 use picoframe_core::CliResult;
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -540,6 +540,7 @@ fn save_folders(state: &ContentState, package: Option<&Path>) -> coilbox_proc::S
         }
     }
     coilbox_proc::SaveFolders {
+        own_content: package.map(|p| p.join(coilbox_portable::OWN_CONTENT_DIR)),
         read_only: state
             .roots
             .iter()
@@ -735,6 +736,34 @@ fn ensure_portable_seed_in(
 
 // ---- commands --------------------------------------------------------------
 
+/// The folder a portable install looks at: the app dir it seeds, and the folder
+/// of its own that it offers to create, which stands in for the OS standard one.
+fn portable_candidates(app_dir: PathBuf) -> Vec<Candidate> {
+    let own = canonical(&app_dir).join(coilbox_portable::OWN_CONTENT_DIR);
+    vec![
+        Candidate {
+            path: app_dir,
+            origin: "portable".into(),
+        },
+        Candidate {
+            path: own,
+            origin: "prd-default".into(),
+        },
+    ]
+}
+
+/// The folder quick-create makes. A portable install's is inside the package,
+/// never in the player's home.
+fn standard_folder(portable_app_dir: Option<PathBuf>, os: Os, base: &BaseDirs) -> Option<PathBuf> {
+    match portable_app_dir {
+        Some(app_dir) => portable_candidates(app_dir)
+            .into_iter()
+            .find(|c| c.origin == "prd-default")
+            .map(|c| c.path),
+        None => paths::standard_root_path(os, base),
+    }
+}
+
 /// `content_candidates` — the standard per-OS locations, with exists/valid flags.
 /// Cheap: no engine discovery or counts. Deduped by canonical path.
 #[tauri::command]
@@ -742,13 +771,10 @@ async fn content_candidates<R: Runtime>(
     app: AppHandle<R>,
     include_zerok: Option<bool>,
 ) -> CliResult {
-    // Portable mode is self-contained: the only "candidate" is the app dir itself,
-    // never the shared OS locations (which we don't even stat).
+    // Portable mode is self-contained: the only candidates are inside the
+    // package, never the shared OS locations (which we don't even stat).
     let candidates = match portable_seed_dir() {
-        Some(app_dir) => vec![Candidate {
-            path: app_dir,
-            origin: "portable".into(),
-        }],
+        Some(app_dir) => portable_candidates(app_dir),
         None => {
             let base = base_dirs(&app, include_zerok.unwrap_or(false));
             candidate_roots(current_os(), &base)
@@ -1017,13 +1043,13 @@ async fn content_add_root<R: Runtime>(
     }
 }
 
-/// `content_create_standard_root` — create the OS-standard content folder on disk
-/// and register it as a forced root (it is empty, so it fails the normal Spring
+/// `content_create_standard_root` — create the standard content folder on disk
+/// (the OS one, or a portable install's own) and register it as a forced root (it is empty, so it fails the normal Spring
 /// layout check). Returns the recomputed state, so the caller learns the new id.
 #[tauri::command]
 async fn content_create_standard_root<R: Runtime>(app: AppHandle<R>) -> CliResult {
     let base = base_dirs(&app, false);
-    let Some(path) = paths::standard_root_path(current_os(), &base) else {
+    let Some(path) = standard_folder(portable_seed_dir(), current_os(), &base) else {
         return CliResult::err("No standard content location is known for this platform.");
     };
     if let Err(e) = std::fs::create_dir_all(&path) {
@@ -1539,6 +1565,40 @@ mod tests {
         Candidate {
             path: PathBuf::from(path),
             origin: origin.into(),
+        }
+    }
+
+    #[test]
+    fn a_portable_install_s_standard_folder_is_inside_the_package() {
+        let tmp = tempfile::tempdir().unwrap();
+        let app = tmp.path().join("app");
+        let home = tmp.path().join("home");
+        std::fs::create_dir_all(&app).unwrap();
+        let base = BaseDirs {
+            home: Some(home.clone()),
+            documents: Some(home.join("Documents")),
+            ..Default::default()
+        };
+        for os in [Os::Linux, Os::Mac, Os::Windows] {
+            let path = standard_folder(Some(app.clone()), os, &base).unwrap();
+            assert_eq!(path, canonical(&app).join("spring-data"));
+            std::fs::create_dir_all(&path).unwrap();
+            assert!(!home.exists(), "nothing is made in the player's home");
+        }
+    }
+
+    #[test]
+    fn a_normal_install_keeps_the_os_standard_folder() {
+        let base = BaseDirs {
+            home: Some("/home/u".into()),
+            documents: Some("/home/u/Documents".into()),
+            ..Default::default()
+        };
+        for os in [Os::Linux, Os::Mac, Os::Windows] {
+            assert_eq!(
+                standard_folder(None, os, &base),
+                paths::standard_root_path(os, &base)
+            );
         }
     }
 
@@ -2290,6 +2350,7 @@ mod tests {
         coilbox_proc::set_save_folders(coilbox_proc::SaveFolders {
             read_only: vec![bar.clone()],
             writable: vec![("own".into(), own.clone())],
+            ..Default::default()
         });
 
         let replays: Vec<PathBuf> = demo::demo_file_entries(&bar)

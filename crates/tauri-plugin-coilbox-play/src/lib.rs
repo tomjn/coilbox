@@ -1065,6 +1065,7 @@ mod tests {
         coilbox_proc::set_save_folders(coilbox_proc::SaveFolders {
             read_only: vec![bar],
             writable: vec![("content".into(), content.clone())],
+            ..Default::default()
         });
 
         launch_blocking(
