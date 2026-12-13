@@ -37,16 +37,34 @@ Both `apt-get install` steps in CI fail from time to time on the runner rather t
 
 Verifying a change on screen is expected for anything visual. Read this before starting an instance.
 
-**A portable instance has no games until you seed it.** Running your own coilbox is the safe way to avoid disturbing one already open, and portable mode keeps it out of the user's app data: a `.coilbox/profile.json` beside the binary redirects `data_dir` to `.coilbox/data` and `cache_dir` to `.coilbox/cache`. But a fresh portable profile has **no content roots**, because the auto-detection that finds the Spring data directory does not apply there. The game picker comes up empty and every screenshot is of an app with nothing in it. Seed it first:
+**Run your own instance in portable mode, and prove it is portable before you touch it.** Portable mode keeps the instance out of the user's app data. It is on only when a `.coilbox` folder beside the binary holds a file named `profile.json` (`portable_root()` in `crates/coilbox-portable/src/lib.rs`). The `data` and `cache` folders alone do nothing: without `profile.json` the app runs on the real profile in `~/Library/Application Support/com.tomjn.coilbox`, and that has already put test imports into the user's unit builder library. For `bun tauri dev` the binary is `target/debug/coilbox`, so `<app-dir>` is `target/debug`, or `$CARGO_TARGET_DIR/debug` in a worktree.
+
+A fresh portable profile has no content folders, so the game picker comes up empty. Seed it with a copy of the user's profile. Then turn off everything in the copy that acts as the user, before the first launch, because the lobby connects and the hub sends at startup:
 
 ```sh
 mkdir -p <app-dir>/.coilbox/data <app-dir>/.coilbox/cache
+echo '{}' > <app-dir>/.coilbox/profile.json
 cp -R "$HOME/Library/Application Support/com.tomjn.coilbox/." <app-dir>/.coilbox/data/
+jq '. + {"multiplayer.autoConnect":"false","lobbyServers.accounts":"{\"accounts\":[]}","lobbyServers.lastLogin":"null","hub.autoSendReplays":"false","hub.assetUploads":"false","hub.usageReport.enabled":"false"}' <app-dir>/.coilbox/data/uberstress/settings.json > <app-dir>/.coilbox/data/uberstress/settings.new.json
+mv <app-dir>/.coilbox/data/uberstress/settings.new.json <app-dir>/.coilbox/data/uberstress/settings.json
 ```
 
-Copy rather than point at the real directory, so you get the games and settings and still write nothing to the user's own profile. The copy carries their existing projects too, so delete only what you create. An empty game picker means an unseeded profile, not a bug in your change.
+The settings file maps each key to a JSON-encoded string, which is why `false` is written as `"false"`. Clearing the saved accounts and the last login leaves the lobby nothing to connect at startup. The two hub switches stop it sending finished matches and pictures without a button press. The usage report switch stops the daily report.
 
-**Connect to your own instance by port.** The Tauri MCP is `@hypothesi/tauri-mcp-server` talking to the `tauri-plugin-mcp-bridge` crate. Each dev instance takes the first free port from 9223 on `127.0.0.1` and logs it at startup, as `MCP Bridge plugin initialized for 'Coilbox' (...) on 127.0.0.1:<port>`. Every instance has the same bundle ID, so start the session with `driver_session` and that port rather than letting it pick the newest app. Another agent's instance or the user's may hold 9223. Confirm which app you are driving before believing what you see. The crate version in `src-tauri/Cargo.toml` and the server version in `.mcp.json` move together.
+Before you do anything else in the app, prove it is portable:
+
+1. Check `<app-dir>/.coilbox/profile.json` exists before you launch.
+2. After launch, call `plugin:coilbox-profile|profile_load` with the Tauri MCP's `ipc_execute_command`. Its `root` must be `<app-dir>/.coilbox`. An empty `root` means the app is on the real profile. Stop it at once and fix the folder.
+
+Three things the copy still shares with the user:
+
+- Content folders. The copy lists the user's real ones, such as `~/.spring`. Anything that writes into a content folder, such as Write skeletons, a download or an engine install, writes into the real folder.
+- The hub sign-in and lobby passwords. These live in the macOS keychain, which portable mode does not redirect, so the instance is signed in to the hub as the user. Do not press a send, publish or upload button.
+- Their existing projects. Delete only what you create.
+
+Start the instance with `bun tauri dev`. git-safe refuses to launch a built coilbox binary directly. Never run `bun tauri dev` or cargo with `HOME` set to a throwaway folder. In the main checkout `target/` is a link into `~/Library/Caches/mbx/targets/v1/`, so the whole build folder moves into that `HOME`.
+
+**Connect to your own instance by port.** The Tauri MCP is `@hypothesi/tauri-mcp-server` talking to the `tauri-plugin-mcp-bridge` crate. Each dev instance takes the first free port from 9223 on `127.0.0.1` and logs it at startup, as `MCP Bridge plugin initialized for 'Coilbox' (...) on 127.0.0.1:<port>`. Every instance has the same bundle ID, so start the session with `driver_session` and that port rather than letting it pick the newest app. Another agent's instance or the user's may hold 9223. Confirm which app you are driving before believing what you see. The MCP often times out while unit pictures render. Stop and start the driver session, then wait again. The crate version in `src-tauri/Cargo.toml` and the server version in `.mcp.json` move together.
 
 **A window nobody can see still paints, but does not animate.** If the user is full screen in another app your window stays occluded and `document.visibilityState` is `hidden`. Screenshots are genuine, but CSS transitions never run, so anything that slides in sits at its start position and appears in no shot. Read the DOM for those and say so, rather than taking the screen off the user for a prettier picture.
 
