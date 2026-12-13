@@ -45,6 +45,8 @@ export function createFocus(
   framedTarget: THREE.Vector3,
   framedPos: THREE.Vector3,
   reduceMotion: boolean,
+  /** How far right of its centre the overview looks, in world units. */
+  biasX = 0,
 ): Focus {
   let focusAnim: {
     fromT: THREE.Vector3;
@@ -58,7 +60,10 @@ export function createFocus(
   const focusGoal = (id: string | null) => {
     const p = id ? positions.get(id) : undefined;
     if (p) {
-      const target = new THREE.Vector3(p[0], p[1], p[2]);
+      // Looks off the node as far across the screen as the overview looks
+      // off its centre, so the node stays clear of the same panel.
+      const zoom = FOCUS_DIST / framedPos.distanceTo(framedTarget);
+      const target = new THREE.Vector3(p[0] + biasX * zoom, p[1], p[2]);
       const dir = framedPos.clone().sub(framedTarget).normalize();
       return { target, pos: target.clone().addScaledVector(dir, FOCUS_DIST) };
     }

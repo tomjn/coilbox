@@ -9,7 +9,7 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { invalidateMapPreview } from "../../content/config";
@@ -19,10 +19,13 @@ import {
   ScanFailed,
 } from "../../content/pages/components/states";
 import { usePreferredTarget } from "../../play/config";
-import { useCampaigns } from "../campaigns";
+import { useCampaignProgress, useCampaigns } from "../campaigns";
 import type { CampaignGameOrigin } from "../gameCampaigns";
+import { CampaignMapView } from "../map/CampaignMapView";
+import { useCampaignMap } from "../map/useCampaignMap";
 import type { MissionNeed } from "../missionNeeds";
 import type { Campaign, CampaignMission } from "../model";
+import { missionStates } from "../progress";
 import { useMissionRun } from "../run";
 import { BriefingProse } from "./components/Briefing";
 import { CampaignImage } from "./components/CampaignImage";
@@ -120,10 +123,27 @@ function MissionStage({
   // A live 3D backdrop, of either kind. Suppressed while either gate is showing:
   // there is nothing to read a map or a unit out of when the mission's game or
   // map is missing, and nothing at all when it never named one.
+  const gated = run.needs.length > 0 || !!run.unfinished;
   const live3d =
-    run.needs.length === 0 &&
-    !run.unfinished &&
+    !gated &&
     !!(mission.panoramaMap || (mission.panoramaUnit && !unit.unavailable));
+  // The campaign's map, on the mission's location, when nothing above it in
+  // the order is set. Not behind a gate, for the same reason as the 3D ones.
+  const map = useCampaignMap(campaign);
+  const { progress } = useCampaignProgress();
+  const record = progress.campaigns[campaign.id];
+  const states = useMemo(
+    () => missionStates(campaign, record),
+    [campaign, record],
+  );
+  const mapDoc =
+    !gated &&
+    !live3d &&
+    !mission.panorama &&
+    map.state === "ready" &&
+    map.doc.nodes.some((n) => n.id === mission.location)
+      ? map.doc
+      : null;
 
   return (
     <div
@@ -135,7 +155,8 @@ function MissionStage({
       }
     >
       {/* Background: the mission map or its chosen unit as a spinning backdrop,
-          else a full-bleed panorama, else a dark gradient. The 3D backdrops are
+          else a full-bleed panorama, else the campaign's map on the mission's
+          location, else a dark gradient. The 3D and campaign map backdrops are
           suppressed while the game or map is missing (the gate below shows
           instead, and there is nothing to render). The wrapper is NOT
           aria-hidden: a video panorama renders reachable pause/mute controls, so
@@ -164,6 +185,24 @@ function MissionStage({
             playback={mission.panoramaPlayback}
             className="h-full w-full rounded-none"
           />
+        ) : mapDoc && mission.location ? (
+          // Dark under the canvas on either theme, as the campaign page is.
+          <div className="h-full w-full bg-[#05070f]" aria-hidden>
+            <CampaignMapView
+              doc={mapDoc}
+              campaign={campaign}
+              states={states}
+              mode="play"
+              // As the campaign page left it when it opened the briefing.
+              selectedId={mission.location}
+              focusId={mission.location}
+              startFocused
+              // The location sits right of centre, clear of the briefing card.
+              focusBiasX={-0.13}
+              inert
+              className="absolute inset-0"
+            />
+          </div>
         ) : (
           <div
             className="h-full w-full bg-gradient-to-br from-slate-900 to-slate-950"
@@ -179,7 +218,7 @@ function MissionStage({
       <div
         className={cn(
           "pointer-events-none absolute inset-0 bg-gradient-to-t",
-          live3d
+          live3d || mapDoc
             ? "from-background/70 via-background/10 to-transparent"
             : "from-background via-background/85 to-background/40",
         )}
