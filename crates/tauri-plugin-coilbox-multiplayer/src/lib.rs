@@ -2879,6 +2879,7 @@ fn mp_update_bot(
     side: u8,
     color: u32,
     ai_dll: Option<String>,
+    new_name: Option<String>,
 ) -> CliResult {
     let status = BattleStatus {
         ready,
@@ -2893,7 +2894,7 @@ fn mp_update_bot(
     // and nothing about where the bot sits, so the room hides a bot's team and
     // ally pickers on a Tachyon connection and only an AI change comes through.
     // On a TASServer connection there is no such command, so the caller changes
-    // a bot's AI by removing it and adding it back (see `changeBotAi`).
+    // a bot's AI by removing it and adding it back (see `botAi.ts`).
     if let Some(ai) = ai_dll.clone() {
         if let Some(result) = tachyon_action(
             registry.inner(),
@@ -2901,6 +2902,7 @@ fn mp_update_bot(
             TachyonAction::Room(RoomAction::ChangeBotAi {
                 name: name.clone(),
                 ai,
+                new_name,
             }),
         ) {
             return result;

@@ -156,6 +156,8 @@ pub(crate) enum RoomAction {
     ChangeBotAi {
         name: String,
         ai: String,
+        /// The name the bot takes with it, or `None` to keep the one it has.
+        new_name: Option<String>,
     },
     RemoveBot {
         name: String,
@@ -226,11 +228,12 @@ pub(crate) fn requests_for(
                 json!({ "allyTeam": ally, "name": name, "shortName": ai }),
             )
         })),
-        RoomAction::ChangeBotAi { name, ai } => one(bot_id(details, name).map(|id| {
-            request(
-                "lobby/updateBot",
-                json!({ "id": id, "shortName": ai, "name": name }),
-            )
+        RoomAction::ChangeBotAi { name, ai, new_name } => one(bot_id(details, name).map(|id| {
+            let mut data = json!({ "id": id, "shortName": ai });
+            if let Some(new_name) = new_name {
+                data["name"] = json!(new_name);
+            }
+            request("lobby/updateBot", data)
         })),
         RoomAction::RemoveBot { name } => {
             one(bot_id(details, name).map(|id| request("lobby/removeBot", json!({ "id": id }))))
