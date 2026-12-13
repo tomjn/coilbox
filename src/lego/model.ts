@@ -183,6 +183,9 @@ export interface LegoTexture {
   key: string;
   name: string;
   source?: string;
+  /** The stored copy has the alpha of the file at `source` turned over, as an
+   *  Assimp model's `invertteamcolor` asks, so a refresh turns it over too. */
+  invertAlpha?: true;
 }
 
 /**
@@ -2780,6 +2783,7 @@ function parseTexture(value: unknown, packed: boolean): LegoTexture | null {
     key: v.key,
     name: v.name,
     ...(!packed && typeof v.source === "string" ? { source: v.source } : {}),
+    ...(v.invertAlpha === true ? { invertAlpha: true } : {}),
   };
 }
 

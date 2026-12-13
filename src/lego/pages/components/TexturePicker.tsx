@@ -91,15 +91,19 @@ export function useTextureFiles(
   const note = maskLossNote(maskLoss(imported.texture, useAlpha(imported)));
 
   /** Put a file in the store and point the unit at it. */
-  async function take(slot: Slot, path: string) {
+  async function take(slot: Slot, path: string, invertAlpha?: true) {
     setBusy(slot);
     setProblem(null);
     try {
-      const stored = await legoTextureImport({ path });
+      const stored = await legoTextureImport({
+        path,
+        ...(invertAlpha ? { invertAlpha } : {}),
+      });
       const texture: LegoTexture = {
         key: stored.key,
         name: stored.name,
         source: path,
+        ...(invertAlpha ? { invertAlpha } : {}),
       };
       onChange(
         slot === "texture"
@@ -130,15 +134,15 @@ export function useTextureFiles(
 
   /** Re-read the file this texture came from, in case it has been edited. */
   async function refresh(slot: Slot) {
-    const source = (slot === "texture" ? imported.texture : imported.texture2)
-      ?.source;
+    const texture = slot === "texture" ? imported.texture : imported.texture2;
+    const source = texture?.source;
     if (!source) {
       setProblem(
         t`This texture has no file to re-read. Choose one, and refresh will pick up edits to it after that.`,
       );
       return;
     }
-    await take(slot, source);
+    await take(slot, source, texture.invertAlpha);
   }
 
   const offers: { slot: Slot; title: string }[] = [];

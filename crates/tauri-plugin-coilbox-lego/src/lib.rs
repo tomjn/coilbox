@@ -1109,6 +1109,10 @@ struct ImportedTexture {
     name: String,
     /// Where it was read from, so it can be refreshed after an edit elsewhere.
     source: Option<String>,
+    /// The stored copy has its alpha turned over from the file at `source`, so
+    /// reading that file again has to turn it over too.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    invert_alpha: bool,
 }
 
 /// One header texture: found beside the model, stored, and described.
@@ -1120,6 +1124,7 @@ fn import_texture(store: &Path, model: &Path, name: &str) -> ImportedTexture {
         key: None,
         name: name.to_string(),
         source: None,
+        invert_alpha: false,
     };
     if name.trim().is_empty() {
         return out;
@@ -1131,6 +1136,38 @@ fn import_texture(store: &Path, model: &Path, name: &str) -> ImportedTexture {
     if let Ok(stored) = texture::store(store, &source) {
         out.key = Some(stored.key);
         out.name = stored.name;
+    }
+    out
+}
+
+/// An Assimp model's `tex1`, the way an `.s3o` has to hold it to draw team
+/// colour on the parts the engine draws it on.
+///
+/// `invertteamcolor` is on unless the metafile says otherwise, and the engine
+/// then inverts the alpha, so the stored copy is inverted here. Never for a
+/// `.dds`: `CBitmap::InvertAlpha` returns early on a compressed bitmap.
+fn import_colour_texture(
+    store: &Path,
+    model: &Path,
+    name: &str,
+    meta: &coilbox_assimp::Metafile,
+) -> ImportedTexture {
+    let mut out = import_texture(store, model, name);
+    let Some(source) = out.source.as_ref().map(PathBuf::from) else {
+        return out;
+    };
+    if !meta.invert_team_colour || model_extension(&source) == "dds" {
+        return out;
+    }
+    match texture::store_inverted(store, &source) {
+        Ok(stored) => {
+            out.key = Some(stored.key);
+            out.name = stored.name;
+            out.invert_alpha = true;
+        }
+        // The copy as it is would paint the wrong parts, so the unit goes
+        // without and says which file it wanted.
+        Err(_) => out.key = None,
     }
     out
 }
@@ -1391,7 +1428,7 @@ async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String
         "height": converted.height,
         "mid": converted.mid,
         "root": imported.root,
-        "texture": import_texture(&store, &file, &tex1),
+        "texture": import_colour_texture(&store, &file, &tex1, &meta),
         "texture2": import_texture(&store, &file, &tex2),
         "meshes": imported.meshes,
         "vertices": imported.vertices,
@@ -1870,13 +1907,25 @@ fn hex_digest(bytes: &[u8]) -> String {
 /// through here. Refreshing is the same call with the path it came from: the
 /// store is keyed by content, so edited bytes land on a new key and the webview
 /// has nothing stale to serve, and unchanged bytes cost no write at all.
+///
+/// `invert_alpha` is for refreshing a texture an Assimp import stored turned
+/// over ([`texture::store_inverted`]).
 #[tauri::command]
-async fn lego_texture_import<R: Runtime>(app: AppHandle<R>, path: String) -> CliResult {
+async fn lego_texture_import<R: Runtime>(
+    app: AppHandle<R>,
+    path: String,
+    invert_alpha: Option<bool>,
+) -> CliResult {
     let dir = match lego_dir(&app) {
         Ok(dir) => dir.join("textures"),
         Err(e) => return CliResult::err(e),
     };
-    match texture::store(&dir, Path::new(&path)) {
+    let store = if invert_alpha == Some(true) {
+        texture::store_inverted
+    } else {
+        texture::store
+    };
+    match store(&dir, Path::new(&path)) {
         Ok(stored) => CliResult::ok(json!({
             "key": stored.key,
             "name": stored.name,
@@ -4154,6 +4203,91 @@ mod glb_picture {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A game folder holding an Assimp model and the one texture it names, two
+    /// pixels wide with a different alpha in each.
+    fn assimp_unit(dir: &Path) -> PathBuf {
+        let mut skin = image::RgbaImage::new(2, 1);
+        skin.put_pixel(0, 0, image::Rgba([10, 20, 30, 255]));
+        skin.put_pixel(1, 0, image::Rgba([40, 50, 60, 0]));
+        let png = coilbox_texture::encode_png(&skin).expect("encode");
+        std::fs::write(dir.join("skin.png"), png).expect("write");
+        std::fs::write(dir.join("skin.dds"), b"not decoded").expect("write");
+        dir.join("tank.dae")
+    }
+
+    fn stored_pixels(store: &Path, texture: &ImportedTexture) -> Vec<u8> {
+        let key = texture.key.as_deref().expect("stored");
+        let bytes = std::fs::read(store.join(key)).expect("read");
+        coilbox_texture::decode("png", &bytes)
+            .expect("decode")
+            .into_raw()
+    }
+
+    /// The engine inverts `tex1`'s alpha unless the metafile says not to, and an
+    /// `.s3o` never does, so the copy the unit keeps is turned over. It takes a
+    /// name of its own, because an export into the same game keeps a file that
+    /// is already there.
+    #[test]
+    fn an_assimp_mask_is_stored_inverted_unless_the_metafile_turns_it_off() {
+        for meta in [json!({}), json!({ "invertteamcolor": true })] {
+            let dir = tempfile::tempdir().expect("tempdir");
+            let model = assimp_unit(dir.path());
+            let store = dir.path().join("store");
+            let meta = coilbox_assimp::Metafile::from_value(&meta);
+            let out = import_colour_texture(&store, &model, "skin.png", &meta);
+            assert_eq!(out.name, "skin_inverted.png");
+            assert!(out.invert_alpha);
+            assert_eq!(
+                stored_pixels(&store, &out),
+                vec![10, 20, 30, 0, 40, 50, 60, 255]
+            );
+        }
+    }
+
+    #[test]
+    fn an_assimp_mask_is_stored_as_it_is_when_invertteamcolor_is_false() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let model = assimp_unit(dir.path());
+        let store = dir.path().join("store");
+        let meta = coilbox_assimp::Metafile::from_value(&json!({ "invertteamcolor": false }));
+        let out = import_colour_texture(&store, &model, "skin.png", &meta);
+        assert_eq!(out.name, "skin.png");
+        assert!(!out.invert_alpha);
+        assert_eq!(
+            stored_pixels(&store, &out),
+            vec![10, 20, 30, 255, 40, 50, 60, 0]
+        );
+    }
+
+    /// `CBitmap::InvertAlpha` leaves a compressed bitmap alone, which every
+    /// `.dds` is.
+    #[test]
+    fn a_dds_is_never_inverted() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let model = assimp_unit(dir.path());
+        let store = dir.path().join("store");
+        let meta = coilbox_assimp::Metafile::default();
+        let out = import_colour_texture(&store, &model, "skin.dds", &meta);
+        assert_eq!(out.name, "skin.dds");
+        assert!(!out.invert_alpha);
+    }
+
+    /// The engine loads a picture with no alpha as fully opaque and then inverts
+    /// it, so the unit has no team colour. An `.s3o` naming the same picture
+    /// would be all team colour.
+    #[test]
+    fn a_texture_with_no_alpha_comes_out_with_no_team_colour() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let model = assimp_unit(dir.path());
+        let rgb = image::RgbImage::from_pixel(1, 1, image::Rgb([1, 2, 3]));
+        let png = coilbox_texture::encode_rgb_png(&rgb).expect("encode");
+        std::fs::write(dir.path().join("plain.png"), png).expect("write");
+        let store = dir.path().join("store");
+        let meta = coilbox_assimp::Metafile::default();
+        let out = import_colour_texture(&store, &model, "plain.png", &meta);
+        assert_eq!(stored_pixels(&store, &out), vec![1, 2, 3, 0]);
+    }
 
     #[test]
     fn a_texture_folder_must_be_an_absolute_folder_that_exists() {

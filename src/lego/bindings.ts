@@ -561,6 +561,8 @@ export interface ImportedTexture {
   name: string;
   /** Where it was read from, so it can be refreshed after an edit elsewhere. */
   source: string | null;
+  /** The stored copy has its alpha turned over from the file at `source`. */
+  invertAlpha?: boolean;
 }
 
 /**
@@ -767,7 +769,7 @@ export const legoImportGlb = defineCommand<
  * content, so unchanged bytes cost no write and changed bytes get a new key.
  */
 export const legoTextureImport = defineCommand<
-  { path: string },
+  { path: string; invertAlpha?: true },
   { key: string; name: string; bytes: number }
 >("coilbox-lego", "lego_texture_import");
 

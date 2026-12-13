@@ -383,6 +383,26 @@ describe("newProject", () => {
  * top now, so those meshes are turned round once, through the same flag the
  * Flip UVs button sets.
  */
+describe("parseLegoProjectJson on a texture stored inverted", () => {
+  it("keeps the flag a refresh needs", () => {
+    const doc = {
+      ...project([piece("root", null)]),
+      imported: {
+        source: "/games/g.sdd/objects3d/tank.dae",
+        texture: {
+          key: "aa.png",
+          name: "skin_inverted.png",
+          source: "/games/g.sdd/unittextures/skin.png",
+          invertAlpha: true,
+        },
+      },
+    };
+    expect(
+      parseLegoProjectJson(JSON.stringify(doc))?.imported?.texture?.invertAlpha,
+    ).toBe(true);
+  });
+});
+
 describe("parseLegoProjectJson on a .3do imported before #4174", () => {
   function opened(source: string, extra: Record<string, unknown> = {}) {
     return {
