@@ -111,6 +111,7 @@ export function CampaignMapView({
       closedLinks={overlay.closedLinks}
       choiceIds={overlay.choiceIds}
       inertIds={overlay.inertIds}
+      emphasis={overlay.emphasis}
       playerFactionId={CAMPAIGN_PLAYER}
       selectedId={selectedId}
       onSelect={onSelect}

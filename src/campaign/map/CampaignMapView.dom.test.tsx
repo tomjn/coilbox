@@ -9,6 +9,7 @@ import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalaxyView } from "../../conquest/galaxy3d/GalaxyView";
 import type { GalaxyDoc } from "../../conquest/model";
+import { RUN_DIM } from "../../runlite/galaxyAdapter";
 import type { Campaign } from "../model";
 import { missionStates } from "../progress";
 import {
@@ -127,6 +128,10 @@ describe("CampaignMapView", () => {
       choiceIds: new Set(["b"]),
       inertIds: new Set(["c", "d"]),
       closedLinks: new Set(["b c", "c d"]),
+      emphasis: new Map([
+        ["c", { opacity: RUN_DIM.future }],
+        ["d", { opacity: RUN_DIM.unreachable }],
+      ]),
       laneFlow: true,
       playerFactionId: CAMPAIGN_PLAYER,
       selectedId: "b",

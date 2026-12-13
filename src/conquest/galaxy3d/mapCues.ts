@@ -137,7 +137,10 @@ export function mapCues(input: MapCueInput): MapCues {
   for (const n of galaxy.nodes) {
     const hidden = isHidden(n.id);
     locations.set(n.id, {
-      attackable: !hidden && !run && !!input.attackable?.has(n.id),
+      // A run's choice is marked even with no lit link leading to it.
+      attackable:
+        !hidden &&
+        (run ? !!run.choices?.has(n.id) : !!input.attackable?.has(n.id)),
       emphasised: false,
       threatened: !hidden && n.id === input.incursionNodeId,
       hidden,
@@ -169,10 +172,8 @@ export function mapCues(input: MapCueInput): MapCues {
       else if (run.choices) {
         if (aPlayer && run.choices.has(b)) {
           tone = "choice";
-          cueB.attackable = true;
         } else if (bPlayer && run.choices.has(a)) {
           tone = "choice";
-          cueA.attackable = true;
           reversed = true;
         }
       } else if (aPlayer && !bPlayer && !run.closedLinks?.has(`${a} ${b}`)) {
