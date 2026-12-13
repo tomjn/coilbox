@@ -8,6 +8,7 @@ import {
   Copy,
   Eye,
   GripVertical,
+  MapPin,
   Pencil,
   Plus,
 } from "lucide-react";
@@ -20,6 +21,7 @@ import {
 } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { type SaveState, SaveStatus } from "@/components/SaveStatus";
+import { Badge } from "@/components/ui/badge";
 import {
   Collapsible,
   CollapsibleContent,
@@ -44,6 +46,8 @@ import { campaignSave } from "../bindings";
 import { refreshCampaigns, useCampaigns } from "../campaigns";
 import { copyTitle } from "../duplicate";
 import { campaignUnplayableReason } from "../listing";
+import { campaignLocations } from "../map/locations";
+import { useCampaignMap } from "../map/useCampaignMap";
 import { campaignMediaFiles, deleteUnnamedMedia } from "../media";
 import { missionFromScenario, scenarioAttachment } from "../missionScenario";
 import type { Campaign, CampaignMission } from "../model";
@@ -171,6 +175,7 @@ export default function CampaignEditPage() {
   latest.current = campaign;
   const [loadedId, setLoadedId] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  const map = useCampaignMap(campaign);
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
   // A view preference, not part of the document, so it never goes through
   // `persist` (issue #2194). See `presentationOpen.ts`.
@@ -377,6 +382,7 @@ export default function CampaignEditPage() {
   if (!campaign) return <NotFound backTo={BACK} label={t`campaign`} />;
 
   const missionCount = campaign.missions.length;
+  const locations = campaignLocations(campaign, map);
 
   /** Change the document without writing it. The text boxes edit as they are
    *  typed in and only persist on blur, so until then what is on screen is
@@ -534,6 +540,7 @@ export default function CampaignEditPage() {
           mission={m}
           scenarios={scenarios}
           builtUnits={campaign.units}
+          campaign={campaign}
           onSave={applyMission}
         />
       ),
@@ -750,6 +757,7 @@ export default function CampaignEditPage() {
       <CampaignMapSection
         key={campaign.id}
         campaign={campaign}
+        map={map}
         onChange={changeLatest}
       />
 
@@ -832,6 +840,10 @@ export default function CampaignEditPage() {
               );
               const attachment = scenarioAttachment(m, scenarios);
               const missionTitle = m.title;
+              const placedAt =
+                m.location === undefined
+                  ? undefined
+                  : locations?.get(m.location);
               return (
                 <li
                   key={m.id}
@@ -977,6 +989,26 @@ export default function CampaignEditPage() {
                           <span aria-hidden="true">·</span>
                           <MissionFacts mission={m} />
                         </span>
+                        {campaign.map &&
+                          locations &&
+                          (placedAt !== undefined ? (
+                            <span className="flex min-w-0 items-center gap-1.5">
+                              <span aria-hidden="true">·</span>
+                              <MapPin
+                                className="size-3 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{placedAt}</span>
+                            </span>
+                          ) : (
+                            <Badge
+                              variant="outline"
+                              className="gap-1 border-amber-600/40 text-amber-600 dark:border-amber-500/40 dark:text-amber-500"
+                            >
+                              <MapPin className="size-3" aria-hidden="true" />
+                              <Trans>Not placed</Trans>
+                            </Badge>
+                          ))}
                         {/* The same badge the mission editor's Scenario
                             heading carries, on the same answer this row
                             already worked out (issue #2392). */}

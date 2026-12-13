@@ -15446,6 +15446,10 @@ msgstr "战役"
 msgid "Campaign builder"
 msgstr "战役编辑器"
 
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
+msgid "Campaign map"
+msgstr ""
+
 #: src/play/PlayProvider.tsx
 #, fuzzy
 msgid "Campaign mission"
@@ -31137,6 +31141,7 @@ msgstr "本地网络"
 msgid "Local tweak-slot mod option"
 msgstr "本地调整槽位模组选项"
 
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #, fuzzy
@@ -31147,6 +31152,10 @@ msgstr "位置"
 #, fuzzy
 msgid "Location line shown under the title"
 msgstr "标题下方显示的地点行"
+
+#: src/campaign/pages/components/CampaignMapStage.tsx
+msgid "Location name"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -32923,6 +32932,10 @@ msgstr "任务"
 #, fuzzy
 msgid "Missions ({missionCount})"
 msgstr "任务（{missionCount}）"
+
+#: src/campaign/pages/components/CampaignMapStage.tsx
+msgid "Missions to place"
+msgstr ""
 
 #: src/scenario/pages/components/FacingSelect.tsx
 msgid "Mixed facings"
@@ -36836,6 +36849,9 @@ msgstr "尚未打开"
 msgid "not placed"
 msgstr "未放置"
 
+#: src/campaign/pages/CampaignEditPage.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
 msgid "Not placed"
@@ -42200,7 +42216,7 @@ msgstr ""
 msgid "Reading the map."
 msgstr "正在读取地图。"
 
-#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Reading the map…"
@@ -52682,7 +52698,7 @@ msgstr "地图"
 msgid "The map \"{savedTitle}\" is no longer installed."
 msgstr "地图“{savedTitle}”已不再安装。"
 
-#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
 msgid "The map \"{title}\" could not be loaded."
 msgstr ""
 
@@ -52691,7 +52707,7 @@ msgstr ""
 msgid "The map could not be drawn."
 msgstr "无法绘制地图。"
 
-#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
 msgid "The map could not be loaded."
 msgstr ""
 
