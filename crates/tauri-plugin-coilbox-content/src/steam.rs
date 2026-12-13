@@ -121,36 +121,76 @@ fn registered_install_dir() -> Option<PathBuf> {
     registry_string(r"HKCU\Software\Valve\Steam", "SteamPath")
 }
 
-/// One string value from the Windows registry. Always `None` elsewhere.
+/// One string value from the Windows registry, for a key that starts `HKCU\` or
+/// `HKLM\`. Always `None` elsewhere.
+///
+/// This asks the registry itself for UTF-16. `reg query` writes in the console
+/// code page, which loses characters a folder name can hold (issue #5902).
 #[cfg(windows)]
 pub(crate) fn registry_string(key: &str, name: &str) -> Option<PathBuf> {
-    // Full path rather than a PATH lookup, and through `coilbox_proc` so the
-    // console window this would otherwise flash up is suppressed.
-    let reg = std::env::var_os("SystemRoot")
-        .map(|root| PathBuf::from(root).join("System32").join("reg.exe"))
-        .unwrap_or_else(|| PathBuf::from("reg.exe"));
-    let out = coilbox_proc::command(reg)
-        .args(["query", key, "/v", name])
-        .output()
-        .ok()?;
-    parse_reg_sz(&String::from_utf8_lossy(&out.stdout))
+    use std::ffi::{c_void, OsString};
+    use std::os::windows::ffi::OsStringExt;
+    use std::ptr::{null, null_mut};
+
+    // The predefined keys are 32-bit values, sign-extended to pointer width.
+    const HKEY_CURRENT_USER: isize = 0x8000_0001_u32 as i32 as isize;
+    const HKEY_LOCAL_MACHINE: isize = 0x8000_0002_u32 as i32 as isize;
+    const RRF_RT_REG_SZ: u32 = 0x0000_0002;
+
+    #[link(name = "advapi32")]
+    extern "system" {
+        fn RegGetValueW(
+            hkey: isize,
+            subkey: *const u16,
+            value: *const u16,
+            flags: u32,
+            value_type: *mut u32,
+            data: *mut c_void,
+            data_bytes: *mut u32,
+        ) -> i32;
+    }
+
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (hive, subkey) = key.split_once('\\')?;
+    let hive = match hive {
+        "HKCU" => HKEY_CURRENT_USER,
+        "HKLM" => HKEY_LOCAL_MACHINE,
+        _ => return None,
+    };
+    let (subkey, name) = (wide(subkey), wide(name));
+    let read = |data: *mut c_void, bytes: &mut u32| {
+        // SAFETY: `subkey` and `name` are NUL-terminated and outlive the call,
+        // and `data` is null or points to at least `bytes` writable bytes.
+        let status = unsafe {
+            RegGetValueW(
+                hive,
+                subkey.as_ptr(),
+                name.as_ptr(),
+                RRF_RT_REG_SZ,
+                null_mut(),
+                data,
+                bytes,
+            )
+        };
+        status == 0
+    };
+
+    // The first call asks how big the value is, the second reads it.
+    let mut bytes = 0;
+    if !read(null::<c_void>().cast_mut(), &mut bytes) {
+        return None;
+    }
+    let mut value = vec![0_u16; (bytes as usize).div_ceil(2)];
+    if !read(value.as_mut_ptr().cast(), &mut bytes) {
+        return None;
+    }
+    let value = value.split(|&unit| unit == 0).next()?;
+    (!value.is_empty()).then(|| PathBuf::from(OsString::from_wide(value)))
 }
 
 #[cfg(not(windows))]
 pub(crate) fn registry_string(_key: &str, _name: &str) -> Option<PathBuf> {
     None
-}
-
-/// The string value in `reg query` output, which prints one indented
-/// `name  REG_SZ  value` line per value and an error to stderr when there is none.
-/// The value can hold spaces, so it is everything after the type.
-#[cfg(any(windows, test))]
-fn parse_reg_sz(out: &str) -> Option<PathBuf> {
-    out.lines()
-        .find_map(|line| line.split_once("REG_SZ"))
-        .map(|(_, value)| value.trim())
-        .filter(|value| !value.is_empty())
-        .map(PathBuf::from)
 }
 
 /// The first two quoted strings on a VDF line, as key and value.
@@ -278,28 +318,6 @@ mod tests {
     fn the_same_library_is_only_listed_once() {
         let text = "\"path\"\t\"D:\\\\SteamLibrary\"\n\"path\"\t\"D:\\\\SteamLibrary\"\n";
         assert_eq!(parse_library_folders(text).len(), 1);
-    }
-
-    #[test]
-    fn reg_query_output_gives_the_steam_path() {
-        // reg.exe writes a blank line, the key, then the indented value.
-        let out = "\r\nHKEY_CURRENT_USER\\Software\\Valve\\Steam\r\n    SteamPath    REG_SZ    d:/games/steam\r\n\r\n";
-        assert_eq!(parse_reg_sz(out), Some(PathBuf::from("d:/games/steam")));
-    }
-
-    #[test]
-    fn a_steam_path_with_spaces_is_kept_whole() {
-        let out = "    SteamPath    REG_SZ    C:\\Program Files (x86)\\Steam\r\n";
-        assert_eq!(
-            parse_reg_sz(out),
-            Some(PathBuf::from(r"C:\Program Files (x86)\Steam"))
-        );
-    }
-
-    #[test]
-    fn no_such_value_is_no_path() {
-        // The error goes to stderr, so stdout is empty.
-        assert_eq!(parse_reg_sz(""), None);
     }
 
     /// The folder names are in no single console code page, so a read that goes
