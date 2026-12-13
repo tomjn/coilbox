@@ -283,6 +283,7 @@ pub fn wrap_chunks(chunks: &[String]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use coilbox_unitsync_worker::defsenv::ONE_MATCH_READ;
     use mlua::Lua;
 
     /// Rejoin one chunked field of a wrapped script's table, the way the FFI
@@ -646,6 +647,70 @@ mod tests {
         assert_eq!(g.get::<i64>("allies").unwrap(), 0);
         assert_eq!(g.get::<i64>("teams").unwrap(), 0);
         assert_eq!(g.get::<Option<bool>>("info").unwrap(), None);
+    }
+
+    /// What `Spring.GetModOptions()` answers to a game with four sides, one of
+    /// them behind a mod option the way Beyond All Reason's Legion is, after
+    /// `ahead` and then the shim.
+    fn mod_options_after(ahead: &str) -> Vec<(String, String)> {
+        let lua = Lua::new();
+        lua.load(
+            r#"
+            Spring = { TimeCheck = function() end }
+            local files = {
+              ['gamedata/sidedata.lua'] = {
+                { name = 'Armada' }, { name = 'Cortex' },
+                { name = 'Random' }, { name = 'Legion' },
+              },
+              ['modoptions.lua'] = {
+                { key = 'experimentallegionfaction', type = 'bool', def = false },
+                { key = 'legionsimplifiedmexes', type = 'bool', def = false },
+                { key = 'factionlimiter', type = 'number', def = 0 },
+                { key = 'forceallunits', type = 'bool', def = false },
+                { key = 'armadafactionbonus', type = 'number', def = 0 },
+              },
+            }
+            VFS = { Include = function(path) return files[path] end }
+            "#,
+        )
+        .exec()
+        .unwrap();
+        // Read the table out while the interpreter holding it is still alive.
+        let options: mlua::Table = lua
+            .load(format!(
+                "{ahead}{DEFS_ENV_SHIM}\nreturn Spring.GetModOptions()"
+            ))
+            .eval()
+            .unwrap();
+        let mut pairs: Vec<(String, String)> = options.pairs().map(Result::unwrap).collect();
+        pairs.sort();
+        pairs
+    }
+
+    /// Only the option that unlocks a listed faction is turned on (#5597).
+    /// Beyond All Reason's `forceallunits` would load raptors and scavengers,
+    /// which no player can pick.
+    #[test]
+    fn a_faction_behind_a_mod_option_is_turned_on() {
+        assert_eq!(
+            mod_options_after(""),
+            [("experimentallegionfaction".to_string(), "1".to_string())]
+        );
+    }
+
+    #[test]
+    fn a_read_for_one_match_turns_no_faction_on() {
+        assert_eq!(mod_options_after(ONE_MATCH_READ), []);
+    }
+
+    #[test]
+    fn a_mod_option_a_read_already_answers_is_kept() {
+        let ahead = "Spring.GetModOptions = function() \
+                     return { experimentallegionfaction = '0' } end\n";
+        assert_eq!(
+            mod_options_after(ahead),
+            [("experimentallegionfaction".to_string(), "0".to_string())]
+        );
     }
 
     /// What a definition script's `Spring.Log` calls left in the parser, as the
