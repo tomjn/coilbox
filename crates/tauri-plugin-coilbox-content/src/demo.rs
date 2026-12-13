@@ -272,13 +272,25 @@ pub fn demo_search_dirs(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// Enumerate demo files under every [`demo_search_dirs`] entry's `demos`/`replays`
+/// [`demo_search_dirs`], and the folder an engine saves into instead of `root`
+/// when that is read only (see [`coilbox_proc::save_dir`]).
+pub fn listed_demo_dirs(root: &Path) -> Vec<PathBuf> {
+    let mut out = demo_search_dirs(root);
+    if let Some(dir) = coilbox_proc::save_dir(root) {
+        if !out.contains(&dir) {
+            out.push(dir);
+        }
+    }
+    out
+}
+
+/// Enumerate demo files under every [`listed_demo_dirs`] entry's `demos`/`replays`
 /// folder with fs metadata only (no decode, no demotool), deduped by path. A
 /// missing folder is skipped, so a root without a demos dir simply yields nothing.
 pub fn demo_file_entries(root: &Path) -> Vec<DemoFileEntry> {
     let mut out: Vec<DemoFileEntry> = Vec::new();
     let mut seen: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
-    for (base, dir) in demo_search_dirs(root)
+    for (base, dir) in listed_demo_dirs(root)
         .iter()
         .flat_map(|b| DEMO_DIRS.iter().map(move |d| (b, d)))
     {
@@ -501,7 +513,7 @@ fn library_roots() -> Vec<PathBuf> {
 
 /// Whether `path` is a replay inside one of the folders the Replays list reads
 /// under `roots`: each root's own `demos` and `replays`, and the same folders in
-/// each engine installed under it (see [`demo_search_dirs`]). Compared by real
+/// each engine installed under it (see [`listed_demo_dirs`]). Compared by real
 /// path, so a `..` or a link cannot step outside them.
 pub fn is_listed_replay(path: &Path, roots: &[PathBuf]) -> bool {
     if !is_replay_path(path) {
@@ -512,7 +524,7 @@ pub fn is_listed_replay(path: &Path, roots: &[PathBuf]) -> bool {
     };
     roots
         .iter()
-        .flat_map(|root| demo_search_dirs(root))
+        .flat_map(|root| listed_demo_dirs(root))
         .flat_map(|base| DEMO_DIRS.iter().map(move |dir| base.join(dir)))
         .filter_map(|dir| std::fs::canonicalize(dir).ok())
         .any(|dir| dir == parent)

@@ -105,6 +105,9 @@ const TEST_SEEDED: [(&str, &str); 3] = [
     ("SFInitialSettingsVersion", "1"),
 ];
 
+/// The keys [`text`] sets for one launch.
+const LAUNCH_KEYS: [&str; 3] = ["AutohostIP", "AutohostPort", LANGUAGE_KEY];
+
 /// The key of a `key = value` line in an engine settings file, as the engine
 /// reads it, or `None` for a line that sets nothing.
 fn line_key(line: &str) -> Option<&str> {
@@ -131,7 +134,7 @@ pub fn test_config_text(
     let managed: Vec<&str> = TEST_FORCED
         .iter()
         .map(|(key, _)| *key)
-        .chain(["AutohostIP", "AutohostPort", LANGUAGE_KEY])
+        .chain(LAUNCH_KEYS)
         .collect();
     let mut text = String::new();
     let mut present: Vec<&str> = Vec::new();
@@ -181,6 +184,47 @@ pub fn write(dir: &Path, text: &str) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
     let file = dir.join("springsettings.cfg");
     std::fs::write(&file, text).map_err(|e| format!("could not write {}: {e}", file.display()))
+}
+
+/// The `--config` file for a launch from a content folder set to read only,
+/// which saves into `save_dir` instead (issue #5885).
+///
+/// `SPRING_WRITEDIR` alone does not leave the folder untouched: the engine
+/// strips default and deprecated values from every `springsettings.cfg` it
+/// reads, rewriting each it can. With `--config` this file is the only one it
+/// reads and writes. It takes `content_root`'s settings while new (see
+/// [`coilbox_proc::seed_settings`]), and this launch's from `extra_datadir`,
+/// which the engine no longer reads.
+pub fn write_redirected_config(
+    save_dir: &Path,
+    content_root: &Path,
+    extra_datadir: Option<&Path>,
+) -> Result<PathBuf, String> {
+    let read = |file: &Path| match std::fs::read(file) {
+        Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("could not read {}: {e}", file.display())),
+    };
+    coilbox_proc::seed_settings(save_dir, content_root)
+        .map_err(|e| format!("could not set up {}: {e}", save_dir.display()))?;
+    let file = save_dir.join("springsettings.cfg");
+    let held = read(&file)?;
+    let existing = held.as_deref().unwrap_or_default();
+    let mut text = String::new();
+    for line in existing.lines() {
+        if !line_key(line).is_some_and(|key| LAUNCH_KEYS.contains(&key)) {
+            text.push_str(line);
+            text.push('\n');
+        }
+    }
+    if let Some(extra) = extra_datadir {
+        text.push_str(&read(&extra.join("springsettings.cfg"))?.unwrap_or_default());
+    }
+    if held.as_ref() != Some(&text) {
+        std::fs::write(&file, text)
+            .map_err(|e| format!("could not write {}: {e}", file.display()))?;
+    }
+    Ok(file)
 }
 
 /// `datadir` with `extra` after every folder already in it, so the engine's
@@ -335,5 +379,51 @@ mod tests {
         let joined = with_extra_datadir(&format!("/a{sep}/b"), Path::new("/c")).expect("joined");
         assert_eq!(joined, format!("/a{sep}/b{sep}/c"));
         assert!(with_extra_datadir("/a", Path::new(&format!("/c{sep}d"))).is_err());
+    }
+
+    #[test]
+    fn a_redirected_launch_starts_from_the_read_only_folders_settings() {
+        let tmp = std::env::temp_dir().join(format!("coilbox-seed-{}", std::process::id()));
+        let (bar, save) = (tmp.join("bar"), tmp.join("save"));
+        write(&bar, "MSAALevel = 8\n").unwrap();
+        // A unitsync scan of the folder comes first and leaves an empty file.
+        write(&save, "").unwrap();
+
+        let file = write_redirected_config(&save, &bar, None).unwrap();
+        assert_eq!(file, save.join("springsettings.cfg"));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "MSAALevel = 8\n");
+
+        // Once there, what the engine wrote to it stands.
+        std::fs::write(&file, "MSAALevel = 4\n").unwrap();
+        write_redirected_config(&save, &bar, None).unwrap();
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "MSAALevel = 4\n");
+        assert_eq!(
+            std::fs::read_to_string(bar.join("springsettings.cfg")).unwrap(),
+            "MSAALevel = 8\n"
+        );
+        std::fs::remove_dir_all(&tmp).expect("clean up");
+    }
+
+    /// The engine reads no other file, so this launch's settings go in it, and
+    /// an earlier launch's do not stay.
+    #[test]
+    fn a_redirected_launch_carries_its_own_settings_in_that_file() {
+        let tmp = std::env::temp_dir().join(format!("coilbox-redirect-{}", std::process::id()));
+        let (save, extra) = (tmp.join("save"), tmp.join("extra"));
+        write(
+            &save,
+            "MSAALevel = 4\nCoilboxLanguage = de\nAutohostPort = 1\n",
+        )
+        .unwrap();
+        write(&extra, &text(None, Some("fr")).unwrap()).unwrap();
+
+        let file = write_redirected_config(&save, &tmp, Some(&extra)).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&file).unwrap(),
+            "MSAALevel = 4\nCoilboxLanguage = fr\n"
+        );
+        write_redirected_config(&save, &tmp, None).unwrap();
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "MSAALevel = 4\n");
+        std::fs::remove_dir_all(&tmp).expect("clean up");
     }
 }

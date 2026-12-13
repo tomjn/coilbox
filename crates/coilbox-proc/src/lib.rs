@@ -573,19 +573,136 @@ pub fn isolation_env(portable: bool, engine_dir: &std::path::Path) -> Option<(St
     portable.then(|| ("SPRING_ISOLATED".into(), engine_dir.display().to_string()))
 }
 
+/// The content folders an engine may and may not save into, published by the
+/// content plugin alongside [`set_content_roots`].
+#[derive(Default)]
+pub struct SaveFolders {
+    /// Folders set to read only.
+    pub read_only: Vec<std::path::PathBuf>,
+    /// The id and path of each folder downloads may go to, the one to use when
+    /// the player has chosen none first.
+    pub writable: Vec<(String, std::path::PathBuf)>,
+}
+
+static SAVE_FOLDERS: std::sync::RwLock<SaveFolders> = std::sync::RwLock::new(SaveFolders {
+    read_only: Vec::new(),
+    writable: Vec::new(),
+});
+
+/// Replace the published [`SaveFolders`].
+pub fn set_save_folders(folders: SaveFolders) {
+    *SAVE_FOLDERS.write().unwrap_or_else(|e| e.into_inner()) = folders;
+}
+
+/// Answers the id of the folder the player has downloads go to.
+type DownloadChoice = Box<dyn Fn() -> Option<String> + Send + Sync>;
+
+/// How to read that choice as it is now, and coilbox's own folder to save into
+/// when no content folder may be written to.
+static SAVE_SOURCES: std::sync::OnceLock<(DownloadChoice, std::path::PathBuf)> =
+    std::sync::OnceLock::new();
+
+/// Set once, by the content plugin, which has the settings file and the app
+/// data folder this crate does not.
+pub fn set_save_sources(
+    chosen: impl Fn() -> Option<String> + Send + Sync + 'static,
+    own: std::path::PathBuf,
+) {
+    let _ = SAVE_SOURCES.set((Box::new(chosen), own));
+}
+
+/// Where an engine whose content folder is `content_root` saves instead of it,
+/// or `None` when it may save where it usually does. That is when the folder is
+/// read only: the folder downloads go to, or coilbox's own when there is none.
+///
+/// Never for a Zero-K install, see [`write_dir_env`].
+pub fn save_dir(content_root: &std::path::Path) -> Option<std::path::PathBuf> {
+    let sources = SAVE_SOURCES.get();
+    let folders = SAVE_FOLDERS.read().unwrap_or_else(|e| e.into_inner());
+    save_dir_in(
+        &folders,
+        sources.and_then(|(chosen, _)| chosen()).as_deref(),
+        sources.map(|(_, own)| own.as_path()),
+        content_root,
+    )
+}
+
+fn save_dir_in(
+    folders: &SaveFolders,
+    chosen: Option<&str>,
+    own: Option<&std::path::Path>,
+    content_root: &std::path::Path,
+) -> Option<std::path::PathBuf> {
+    let real = |p: &std::path::Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let target = real(content_root);
+    if content_root.join(ZEROK_LAUNCHER).is_file()
+        || !folders.read_only.iter().any(|r| real(r) == target)
+    {
+        return None;
+    }
+    // The engine splits `SPRING_WRITEDIR` as it does `SPRING_DATADIR`.
+    let usable = || {
+        folders
+            .writable
+            .iter()
+            .filter(|(_, p)| !p.to_string_lossy().contains(DATADIR_SEP))
+    };
+    usable()
+        .find(|(id, _)| Some(id.as_str()) == chosen)
+        .or_else(|| usable().next())
+        .map(|(_, p)| p.clone())
+        .or_else(|| own.map(std::path::Path::to_path_buf))
+}
+
+/// Give a new `save_dir` the engine settings of `content_root`, so a player
+/// keeps them when the engine stops saving into that folder. New means no
+/// settings file or a blank one, which a unitsync scan leaves behind.
+pub fn seed_settings(
+    save_dir: &std::path::Path,
+    content_root: &std::path::Path,
+) -> std::io::Result<()> {
+    let file = save_dir.join("springsettings.cfg");
+    let blank = std::fs::read(&file).map_or(true, |b| b.iter().all(u8::is_ascii_whitespace));
+    std::fs::create_dir_all(save_dir)?;
+    if blank {
+        match std::fs::read(content_root.join("springsettings.cfg")) {
+            // Written rather than copied, which would carry over a read only
+            // bit.
+            Ok(settings) => std::fs::write(&file, settings)?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(())
+}
+
 /// The file that marks a content folder as a Zero-K install.
 const ZEROK_LAUNCHER: &str = "Zero-K.exe";
 
-/// The env that makes a Zero-K install's own folder the write dir, for an
-/// engine or unitsync run from it.
+/// The `SPRING_WRITEDIR` for an engine or unitsync run on the content folder
+/// `content_root`, when the engine must not choose for itself.
 ///
-/// Zero-K's launcher writes settings there, but its engine folder also holds a
-/// `springsettings.cfg`, so an engine started without a write dir saves to its
-/// own folder and the player's Zero-K settings go unread. A portable coilbox
-/// keeps its isolation instead.
+/// A Zero-K install is its own write dir. Zero-K's launcher writes settings
+/// there, but its engine folder also holds a `springsettings.cfg`, so an engine
+/// started without a write dir saves to its own folder and the player's Zero-K
+/// settings go unread. A portable coilbox keeps its isolation instead.
+///
+/// Any other folder set to read only is left untouched: the engine saves into
+/// [`save_dir`], which is given the folder's settings the first time (see
+/// [`seed_settings`]). It still reads the folder through `SPRING_DATADIR`. This holds
+/// for a portable coilbox too, whose isolation does not stop the engine writing
+/// into the folder it is given.
 pub fn write_dir_env(portable: bool, content_root: &std::path::Path) -> Option<(String, String)> {
-    (!portable && content_root.join(ZEROK_LAUNCHER).is_file())
-        .then(|| ("SPRING_WRITEDIR".into(), content_root.display().to_string()))
+    let dir = if content_root.join(ZEROK_LAUNCHER).is_file() {
+        (!portable).then(|| content_root.to_path_buf())
+    } else {
+        save_dir(content_root).inspect(|dir| {
+            // A failure leaves the engine to start with its default settings,
+            // or to report that it has no folder to write to.
+            let _ = seed_settings(dir, content_root);
+        })
+    }?;
+    Some(("SPRING_WRITEDIR".into(), dir.display().to_string()))
 }
 
 fn join_extras(primary: &str, roots: &[String]) -> String {
@@ -769,6 +886,104 @@ mod datadirs {
     fn any_other_folder_leaves_the_write_dir_to_the_engine() {
         let root = tempfile::tempdir().unwrap();
         assert_eq!(write_dir_env(false, root.path()), None);
+    }
+}
+
+#[cfg(test)]
+mod save_folders {
+    use super::*;
+    use std::path::{Path, PathBuf};
+
+    /// A read only folder, and two folders coilbox may write into.
+    fn folders(at: &Path) -> SaveFolders {
+        for name in ["bar", "one", "two", "own"] {
+            std::fs::create_dir_all(at.join(name)).unwrap();
+        }
+        SaveFolders {
+            read_only: vec![at.join("bar")],
+            writable: vec![
+                ("one".into(), at.join("one")),
+                ("two".into(), at.join("two")),
+            ],
+        }
+    }
+
+    fn picked(f: &SaveFolders, chosen: Option<&str>, at: &Path) -> Option<PathBuf> {
+        save_dir_in(f, chosen, Some(&at.join("own")), &at.join("bar"))
+    }
+
+    /// The only test here that publishes folders, so the published list is its
+    /// own.
+    #[test]
+    fn a_read_only_folder_that_is_not_zerok_gets_another_write_dir() {
+        let tmp = tempfile::tempdir().unwrap();
+        set_save_folders(folders(tmp.path()));
+        let settings = |name: &str| tmp.path().join(name).join("springsettings.cfg");
+        std::fs::write(settings("bar"), "MSAALevel = 8\n").unwrap();
+        // A unitsync scan leaves an empty file behind.
+        std::fs::write(settings("one"), "").unwrap();
+        for portable in [false, true] {
+            assert_eq!(
+                write_dir_env(portable, &tmp.path().join("bar")),
+                Some((
+                    "SPRING_WRITEDIR".to_string(),
+                    tmp.path().join("one").display().to_string()
+                ))
+            );
+        }
+        assert_eq!(write_dir_env(false, &tmp.path().join("two")), None);
+        let held = |name: &str| std::fs::read_to_string(settings(name)).unwrap();
+        assert_eq!(held("one"), "MSAALevel = 8\n");
+
+        std::fs::write(settings("one"), "MSAALevel = 4\n").unwrap();
+        write_dir_env(false, &tmp.path().join("bar"));
+        assert_eq!(held("one"), "MSAALevel = 4\n", "its own settings stand");
+        assert_eq!(held("bar"), "MSAALevel = 8\n");
+    }
+
+    #[test]
+    fn the_folder_downloads_go_to_is_the_one_saved_into() {
+        let tmp = tempfile::tempdir().unwrap();
+        let f = folders(tmp.path());
+        assert_eq!(
+            picked(&f, Some("two"), tmp.path()),
+            Some(tmp.path().join("two"))
+        );
+        assert_eq!(picked(&f, None, tmp.path()), Some(tmp.path().join("one")));
+        assert_eq!(
+            picked(&f, Some("gone"), tmp.path()),
+            Some(tmp.path().join("one"))
+        );
+    }
+
+    #[test]
+    fn with_no_folder_to_write_into_coilboxs_own_is_used() {
+        let tmp = tempfile::tempdir().unwrap();
+        let mut f = folders(tmp.path());
+        f.writable.clear();
+        assert_eq!(
+            picked(&f, Some("one"), tmp.path()),
+            Some(tmp.path().join("own"))
+        );
+    }
+
+    #[test]
+    fn a_read_only_zerok_install_is_not_redirected() {
+        let tmp = tempfile::tempdir().unwrap();
+        let f = folders(tmp.path());
+        std::fs::write(tmp.path().join("bar").join("Zero-K.exe"), b"").unwrap();
+        assert_eq!(picked(&f, None, tmp.path()), None);
+    }
+
+    #[test]
+    fn a_folder_is_matched_however_its_path_is_spelt() {
+        let tmp = tempfile::tempdir().unwrap();
+        let f = folders(tmp.path());
+        let spelt = tmp.path().join("one").join("..").join("bar");
+        assert_eq!(
+            save_dir_in(&f, None, None, &spelt),
+            Some(tmp.path().join("one"))
+        );
     }
 }
 

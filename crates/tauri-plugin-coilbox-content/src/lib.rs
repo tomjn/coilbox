@@ -506,6 +506,46 @@ fn apply_read_only(roots: &mut [ContentRoot], overrides: &[ReadOnlyOverride]) {
     }
 }
 
+/// The folders an engine may and may not save into. `package` is a portable
+/// coilbox's own folder, which it saves inside of when a folder there is
+/// writable, the way downloads do (`healWriteRoot` in
+/// `src/downloads/writeRoot.ts`).
+fn save_folders(state: &ContentState, package: Option<&Path>) -> coilbox_proc::SaveFolders {
+    let mut writable: Vec<&ContentRoot> = state
+        .roots
+        .iter()
+        .filter(|r| r.exists && !r.read_only)
+        .collect();
+    if let Some(package) = package {
+        let inside = |r: &&ContentRoot| Path::new(&r.path).starts_with(package);
+        if writable.iter().any(inside) {
+            writable.retain(inside);
+            writable.sort_by_key(|r| !r.portable);
+        }
+    }
+    coilbox_proc::SaveFolders {
+        read_only: state
+            .roots
+            .iter()
+            .filter(|r| r.read_only)
+            .map(|r| PathBuf::from(&r.path))
+            .collect(),
+        writable: writable
+            .iter()
+            .map(|r| (r.id.clone(), PathBuf::from(&r.path)))
+            .collect(),
+    }
+}
+
+/// The id of the folder the player has downloads go to, from the settings
+/// file's text. The frame stores each setting as a string of JSON.
+fn download_choice(settings_json: Option<&str>) -> Option<String> {
+    let settings: serde_json::Value = serde_json::from_str(settings_json?).ok()?;
+    let config = settings.get("downloads.config")?.as_str()?;
+    let config: serde_json::Value = serde_json::from_str(config).ok()?;
+    Some(config.get("writeRootId")?.as_str()?.to_string())
+}
+
 /// Tell the plugins that start an engine or a unitsync worker which content
 /// folders exist, so either one sees them all. Runs wherever a state is about to
 /// reach the frontend, which is before the frontend can ask for a scan of it.
@@ -518,6 +558,10 @@ fn publish_roots(state: &ContentState) {
             .map(|r| r.path.clone())
             .collect(),
     );
+    let package = coilbox_portable::is_portable()
+        .then(coilbox_portable::app_dir)
+        .flatten();
+    coilbox_proc::set_save_folders(save_folders(state, package.as_deref()));
     coilbox_portable::set_read_only_roots(
         state
             .roots
@@ -1408,6 +1452,18 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             if let Ok(sp) = store_path(app) {
                 std::thread::spawn(move || verify_unverified_engines(&sp));
             }
+            // What an engine saves into when its own folder is read only. The
+            // settings file is read at each launch, so a change of download
+            // folder applies to the next one.
+            if let (Ok(settings), Ok(data)) = (
+                coilbox_portable::settings_file(app),
+                coilbox_portable::data_dir(app),
+            ) {
+                coilbox_proc::set_save_sources(
+                    move || download_choice(std::fs::read_to_string(&settings).ok().as_deref()),
+                    data.join("engine-write"),
+                );
+            }
             app.manage(demo::open_tracks::OpenTracks::default());
             // Without its folders there is no queue, and the commands say so.
             let _ = demo::analysis::queue::manage(app.app_handle());
@@ -2152,5 +2208,80 @@ mod tests {
         store.snapshot.as_mut().unwrap().roots[0].origins = origins(&["standard"]);
         assert!(!has_zerok_root(&store));
         assert!(!has_zerok_root(&StoreFile::default()));
+    }
+
+    #[test]
+    fn save_folders_offers_the_writable_folders_that_are_there() {
+        let root = |path: &str, exists: bool, read_only: bool| {
+            let mut r = stale_root(path, RootSource::Auto, false);
+            r.id = path.into();
+            r.exists = exists;
+            r.read_only = read_only;
+            r
+        };
+        let state = ContentState {
+            roots: vec![
+                root("/bar", true, true),
+                root("/unplugged", false, false),
+                root("/spring", true, false),
+                root("/pkg/game", true, false),
+            ],
+            ..Default::default()
+        };
+        let ids = |f: coilbox_proc::SaveFolders| -> Vec<String> {
+            f.writable.into_iter().map(|(id, _)| id).collect()
+        };
+
+        let installed = save_folders(&state, None);
+        assert_eq!(installed.read_only, vec![PathBuf::from("/bar")]);
+        assert_eq!(ids(installed), ["/spring", "/pkg/game"]);
+        // A portable coilbox saves inside its package when it can.
+        assert_eq!(
+            ids(save_folders(&state, Some(Path::new("/pkg")))),
+            ["/pkg/game"]
+        );
+        assert_eq!(
+            ids(save_folders(&state, Some(Path::new("/other")))),
+            ["/spring", "/pkg/game"]
+        );
+    }
+
+    #[test]
+    fn the_download_folder_is_read_from_the_settings_file() {
+        let file = |config: &str| serde_json::json!({ "downloads.config": config }).to_string();
+        assert_eq!(
+            download_choice(Some(&file(r#"{"writeRootId":"abc"}"#))),
+            Some("abc".to_string())
+        );
+        assert_eq!(download_choice(Some(&file(r#"{"rapidRepos":[]}"#))), None);
+        assert_eq!(download_choice(Some("not json")), None);
+        assert_eq!(download_choice(None), None);
+    }
+
+    #[test]
+    fn a_read_only_folder_lists_what_its_engine_saved_elsewhere() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (bar, own) = (tmp.path().join("bar"), tmp.path().join("spring"));
+        for dir in [&bar, &own] {
+            std::fs::create_dir_all(dir.join("demos")).unwrap();
+            std::fs::create_dir_all(dir.join("Saves")).unwrap();
+        }
+        std::fs::write(own.join("demos/new.sdfz"), b"x").unwrap();
+        std::fs::write(own.join("Saves/new.ssf"), b"x").unwrap();
+        coilbox_proc::set_save_folders(coilbox_proc::SaveFolders {
+            read_only: vec![bar.clone()],
+            writable: vec![("own".into(), own.clone())],
+        });
+
+        let replays: Vec<PathBuf> = demo::demo_file_entries(&bar)
+            .into_iter()
+            .map(|e| e.path)
+            .collect();
+        assert_eq!(replays, vec![own.join("demos/new.sdfz")]);
+        let saves: Vec<String> = savegame::list_saves(&bar)
+            .into_iter()
+            .map(|s| s.path)
+            .collect();
+        assert_eq!(saves, vec![own.join("Saves/new.ssf").display().to_string()]);
     }
 }

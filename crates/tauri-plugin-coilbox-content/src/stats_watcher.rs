@@ -242,7 +242,7 @@ pub fn stop() {
 /// can't be constructed at all, which the caller should treat as "no live
 /// watcher this session", not fatal: scan-on-open still ingests independently.
 ///
-/// The watched set is each root's [`demo::demo_search_dirs`], so a replay an
+/// The watched set is each root's [`demo::listed_demo_dirs`], so a replay an
 /// engine writes into its own directory under Portable Mode reaches the stats
 /// database as it lands, the same as one written to the root. An engine
 /// installed after the watcher started is only picked up on the next start.
@@ -260,7 +260,7 @@ pub fn start<R: Runtime>(
 
     let watched: Vec<PathBuf> = roots
         .iter()
-        .flat_map(|r| demo::demo_search_dirs(r))
+        .flat_map(|r| demo::listed_demo_dirs(r))
         .collect();
     for base in &watched {
         // Best-effort: a directory that has since vanished simply isn't watched.

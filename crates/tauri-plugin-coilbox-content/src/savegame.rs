@@ -48,14 +48,16 @@ pub struct SaveFile {
     pub game_type: Option<String>,
 }
 
-/// List savegames under `<root>/Saves`, newest first. Metadata is best-effort:
-/// a save whose format can't be read still appears (name + date only).
+/// List savegames under `<root>/Saves`, newest first. A read only root also
+/// lists the `Saves/` its engine writes to instead. Metadata is best-effort: a
+/// save whose format can't be read still appears (name + date only).
 pub fn list_saves(root: &Path) -> Vec<SaveFile> {
     let mut out: Vec<SaveFile> = Vec::new();
-    let Ok(rd) = std::fs::read_dir(root.join(SAVE_DIR)) else {
-        return out;
-    };
-    for e in rd.flatten() {
+    let folders = std::iter::once(root.to_path_buf()).chain(coilbox_proc::save_dir(root));
+    for e in folders
+        .filter_map(|f| std::fs::read_dir(f.join(SAVE_DIR)).ok())
+        .flat_map(|rd| rd.flatten())
+    {
         let name = e.file_name().to_string_lossy().to_string();
         let lower = name.to_lowercase();
         if !SAVE_EXTS.iter().any(|ext| lower.ends_with(ext)) {

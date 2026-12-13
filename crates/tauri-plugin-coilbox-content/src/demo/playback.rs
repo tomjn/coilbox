@@ -612,7 +612,15 @@ pub(crate) async fn content_replay_playback_launch<R: Runtime>(
         .map(|dir| dir.to_string_lossy().into_owned())
         .unwrap_or_default();
     let datadirs = coilbox_proc::spring_datadir(&data_dir);
-    let content_root = PathBuf::from(&data_dir);
+    // The playback game is not written into a read only folder. The engine
+    // finds it in the folder it saves into instead.
+    let content_root = match coilbox_proc::save_dir(Path::new(&data_dir)) {
+        Some(dir) => match std::fs::create_dir_all(&dir) {
+            Ok(()) => dir,
+            Err(e) => return CliResult::err(format!("could not create {}: {e}", dir.display())),
+        },
+        None => PathBuf::from(&data_dir),
+    };
     tauri_plugin_coilbox_play::launch_prepared(
         &app,
         executable,
