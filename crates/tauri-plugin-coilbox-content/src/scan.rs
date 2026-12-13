@@ -81,6 +81,11 @@ pub fn classify(path: &Path) -> Option<RootKind> {
     if spring_binary_in(path).is_some() && has_basecontent(path) {
         return Some(RootKind::Portable);
     }
+    // An engine's write folder that has recorded replays but holds no content of
+    // its own, as the new Beyond All Reason client's can.
+    if path.join("demos").is_dir() && path.join("springsettings.cfg").is_file() {
+        return Some(RootKind::Data);
+    }
     None
 }
 
@@ -231,6 +236,17 @@ mod tests {
         let d = tmp("plain");
         fs::create_dir_all(d.join("random")).unwrap();
         assert!(classify(&d).is_none());
+    }
+
+    /// The new Beyond All Reason client's write folder before it holds any
+    /// content of its own: the engine's settings and the replays it recorded.
+    #[test]
+    fn engine_write_folder_holding_only_replays_is_a_data_root() {
+        let d = tmp("replays_only");
+        fs::create_dir_all(d.join("demos")).unwrap();
+        assert!(classify(&d).is_none(), "a folder named demos is not enough");
+        fs::write(d.join("springsettings.cfg"), "").unwrap();
+        assert_eq!(classify(&d), Some(RootKind::Data));
     }
 
     #[test]
