@@ -24,6 +24,7 @@ import {
   type ScriptProbes,
   type ScriptTimeline,
 } from "./scriptPlayback";
+import { judgeUnit } from "./skeletonScan";
 
 const probeScript = vi.fn();
 const runScript = vi.fn();
@@ -627,7 +628,7 @@ describe("a stride that does not say which leg is which", () => {
     expect(found.notes.join(" ")).toContain("lpiston slides rather than turns");
   });
 
-  it("says legs splayed out sideways turn about y or z, not as legs", async () => {
+  it("reads a two piece leg splayed out sideways as a thigh and shin", async () => {
     const found = await inferRoles(
       walker(
         [
@@ -641,12 +642,121 @@ describe("a stride that does not say which leg is which", () => {
       "-- spider",
     );
 
+    expect(found.legs).toEqual([
+      {
+        side: "r",
+        pair: 1,
+        chain: { thigh: "rf1", shin: "rf2" },
+        hangsFrom: "body",
+        position: [-5, 20, 5],
+      },
+    ]);
+    expect(found.proposals.map((p) => [p.pieceName, p.role])).toEqual([
+      ["rf1", "leg.r1.thigh"],
+      ["rf2", "leg.r1.shin"],
+    ]);
+    expect(found.stride).toEqual({
+      notes: [
+        "rf1, rf2 are legs splayed out sideways, each a thigh and a shin with no foot piece, so their feet are left for you to pick.",
+      ],
+      still: false,
+    });
+  });
+
+  it("says a two piece chain turning about y or z under the body is not a leg", async () => {
+    const found = await inferRoles(
+      walker(
+        [
+          { name: "rf1", parent: "body", offset: [-5, 0, 5] },
+          { name: "rf2", parent: "rf1", offset: [-1, -10, 0] },
+        ],
+        [],
+        ["rf1", "rf2"],
+      ),
+      "-- hanging",
+    );
+
+    expect(found.legs).toEqual([]);
     expect(found.proposals).toEqual([]);
     expect(found.stride).toEqual({
       notes: [
         "rf1, rf2 turn about y or z when the unit moves, and a leg swings about x, so they are not proposed as legs.",
       ],
       still: false,
+    });
+  });
+
+  it("gives a four legged spider like Anarchid the four legs plan, feet left to pick", async () => {
+    // Anarchid's legs, as #5207 describes them: rf1 and rf2 and so on, each
+    // upper piece turning about y and z as the unit walks and each lower
+    // piece about z, with every leg splayed out and a little down.
+    const legs = [
+      ["lf", 1, 6],
+      ["rf", -1, 6],
+      ["lr", 1, -6],
+      ["rr", -1, -6],
+    ] as const;
+    const all = [
+      { name: "body", parent: null, offset: [0, 12, 0] },
+      { name: "head", parent: "body", offset: [0, 2, 8] },
+      ...legs.flatMap(([leg, side, z]) => [
+        { name: `${leg}1`, parent: "body", offset: [4 * side, 0, z] },
+        { name: `${leg}2`, parent: `${leg}1`, offset: [7 * side, -3, 0] },
+      ]),
+    ];
+    const names = all.map((p) => p.name);
+    const frame = (step: number) => {
+      const out = new Array(names.length * 6).fill(0);
+      for (const [leg, side] of legs) {
+        const upper = names.indexOf(`${leg}1`) * 6;
+        const lower = names.indexOf(`${leg}2`) * 6;
+        out[upper + 4] = 0.4 * step * side;
+        out[upper + 5] = 0.3 * step * side;
+        out[lower + 5] = -0.6 * step * side;
+      }
+      return out;
+    };
+    runScript.mockImplementation(({ events }: { events: ScriptEvent[] }) => ({
+      ...STILL,
+      pieces: names,
+      frames: events.some((event) => event.callin === "StartMoving")
+        ? [frame(0), frame(1), frame(0)]
+        : [frame(0), frame(0)],
+    }));
+    const spider = tree(all);
+
+    const found = await inferRoles(spider, "-- anarchid");
+    expect(
+      found.legs.map((leg) => [leg.side, leg.pair, leg.chain.thigh]),
+    ).toEqual([
+      ["l", 1, "lf1"],
+      ["l", 2, "lr1"],
+      ["r", 1, "rf1"],
+      ["r", 2, "rr1"],
+    ]);
+
+    const scan = judgeUnit(
+      { unit: "chickenanarchid", label: "Anarchid", member: null },
+      spider,
+      found,
+    );
+    expect(scan).toMatchObject({
+      outcome: "partial",
+      plan: QUADRUPED.label,
+      missing: [
+        "torso",
+        "Front left foot",
+        "Front right foot",
+        "Left foot, pair 2",
+        "Right foot, pair 2",
+      ],
+    });
+    expect(scan.entry?.pieces).toMatchObject({
+      body: { bone: "body" },
+      lf1: { bone: "thigh.l1" },
+      lf2: { bone: "shin.l1" },
+      rr1: { bone: "thigh.r2" },
+      rr2: { bone: "shin.r2" },
     });
   });
 

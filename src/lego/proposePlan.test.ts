@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { withGroups } from "./describedPlan";
 import { fitPlan } from "./fitPlan";
 import type { RoleFindings, RoleProposal } from "./inferRoles";
-import type { LegProposal } from "./legChains";
+import { type LegProposal, legRoles } from "./legChains";
 import { type LegoPiece, type LegoProject, newProject } from "./model";
 import { proposePlan } from "./proposePlan";
 
@@ -82,12 +82,8 @@ function legged(pairs: number, sides: ("l" | "r")[] = ["l", "r"]) {
     }
   }
   const proposals = legs.flatMap((leg) =>
-    (["thigh", "shin", "foot"] as const).map((segment) =>
-      observed(
-        leg.chain[segment],
-        `leg.${leg.side}${leg.pair}.${segment}`,
-        "StartMoving",
-      ),
+    legRoles(leg).map(({ pieceName, role }) =>
+      observed(pieceName, role, "StartMoving"),
     ),
   );
   return { project: unit(pieces), findings: findings(proposals, legs) };

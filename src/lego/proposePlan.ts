@@ -190,7 +190,8 @@ export function proposePlan(
     base = plan;
     for (const leg of findings.legs) {
       for (const segment of ["thigh", "shin", "foot"] as const) {
-        const piece = byName.get(leg.chain[segment]);
+        const name = leg.chain[segment];
+        const piece = name === undefined ? undefined : byName.get(name);
         if (piece) {
           pick(`${segment}.${leg.side}${leg.pair}`, piece, {
             kind: "script",
