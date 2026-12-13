@@ -11,6 +11,7 @@
 //! Results use the [`CliResult`] envelope, matching every other picoframe plugin.
 
 mod archives;
+mod bar_install;
 mod blueprints;
 mod branding;
 mod build_tree_export;
@@ -223,6 +224,7 @@ fn base_dirs<R: Runtime>(app: &AppHandle<R>, include_zerok: bool) -> BaseDirs {
         local_data,
         config,
         program_data: std::env::var_os("ProgramData").map(PathBuf::from),
+        program_files: std::env::var_os("ProgramFiles").map(PathBuf::from),
         program_files_x86: std::env::var_os("ProgramFiles(x86)").map(PathBuf::from),
         spring_writedir: std::env::var_os("SPRING_WRITEDIR").map(PathBuf::from),
         spring_datadir,
@@ -233,6 +235,7 @@ fn base_dirs<R: Runtime>(app: &AppHandle<R>, include_zerok: bool) -> BaseDirs {
         app_data: env_dir("APPDATA"),
         bar_assets_path: env_dir("BAR_ASSETS_PATH"),
         bar_state_path: env_dir("BAR_STATE_PATH"),
+        bar_install_dirs: bar_install::install_dirs(steam::registry_string),
     };
     // Only the Zero-K probe uses these, and finding them costs a few file reads
     // plus a registry lookup on Windows, so leave them empty when it is off.
