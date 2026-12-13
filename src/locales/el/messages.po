@@ -54723,6 +54723,10 @@ msgstr "Αυτή η εκστρατεία είναι ενσωματωμένη κ�
 msgid "This campaign isn't installed."
 msgstr "Αυτή η εκστρατεία δεν είναι εγκατεστημένη."
 
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgstr ""
+
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "This campaign ships inside {game} and is read-only. Duplicate it to edit a copy."
 msgstr ""
@@ -56319,6 +56323,10 @@ msgstr "Αυτή η έκδοση δεν μπορεί να δημιουργήσε
 #, fuzzy
 msgid "This version cannot generate the job {name} at size {sized}, so a variant cannot be made."
 msgstr "Αυτή η έκδοση δεν μπορεί να δημιουργήσει τον ρόλο {name} σε μέγεθος {sized}, οπότε δεν μπορεί να γίνει παραλλαγή."
+
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "This version of Coilbox cannot draw this campaign's map."
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "This version of Coilbox is set up not to let you add skins."

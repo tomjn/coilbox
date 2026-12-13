@@ -54693,6 +54693,10 @@ msgstr "Ta kampania jest dołączona i tylko do odczytu. Zaimportuj ją albo utw
 msgid "This campaign isn't installed."
 msgstr "Ta kampania nie jest zainstalowana."
 
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgstr ""
+
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "This campaign ships inside {game} and is read-only. Duplicate it to edit a copy."
 msgstr ""
@@ -56288,6 +56292,10 @@ msgstr "Ta wersja nie potrafi wygenerować roli {job} w rozmiarze {size}, więc 
 #, fuzzy
 msgid "This version cannot generate the job {name} at size {sized}, so a variant cannot be made."
 msgstr "Ta wersja nie potrafi wygenerować roli {name} w rozmiarze {sized}, więc nie można utworzyć wariantu."
+
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "This version of Coilbox cannot draw this campaign's map."
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "This version of Coilbox is set up not to let you add skins."

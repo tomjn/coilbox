@@ -54693,6 +54693,10 @@ msgstr "Ця кампанія вбудована й доступна лише д
 msgid "This campaign isn't installed."
 msgstr "Цю кампанію не встановлено."
 
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgstr ""
+
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "This campaign ships inside {game} and is read-only. Duplicate it to edit a copy."
 msgstr ""
@@ -56288,6 +56292,10 @@ msgstr "Ця версія не може згенерувати завдання 
 #, fuzzy
 msgid "This version cannot generate the job {name} at size {sized}, so a variant cannot be made."
 msgstr "Ця версія не може згенерувати завдання {name} розміру {sized}, тому варіант створити не можна."
+
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "This version of Coilbox cannot draw this campaign's map."
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "This version of Coilbox is set up not to let you add skins."

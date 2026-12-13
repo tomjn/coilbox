@@ -95,9 +95,12 @@ export function CampaignMapView({
   if (terrain.error) {
     return (
       <div className={className}>
-        <ErrorBanner
-          message={t`The land of this map could not be built. ${landError}`}
-        />
+        {/* To the right, clear of the side panel the campaign page lays over. */}
+        <div className="ml-auto max-w-md p-4">
+          <ErrorBanner
+            message={t`The land of this map could not be built. ${landError}`}
+          />
+        </div>
       </div>
     );
   }

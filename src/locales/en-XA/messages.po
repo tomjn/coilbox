@@ -44941,6 +44941,10 @@ msgstr ""
 msgid "This campaign isn't installed."
 msgstr ""
 
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgstr ""
+
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "This campaign ships inside {game} and is read-only. Duplicate it to edit a copy."
 msgstr ""
@@ -46235,6 +46239,10 @@ msgstr ""
 
 #: src/lego/variant.ts
 msgid "This version cannot generate the job {name} at size {sized}, so a variant cannot be made."
+msgstr ""
+
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "This version of Coilbox cannot draw this campaign's map."
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx

@@ -44942,6 +44942,10 @@ msgstr "This campaign is bundled and read-only. Import it or create a new one to
 msgid "This campaign isn't installed."
 msgstr "This campaign isn't installed."
 
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgstr "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "This campaign ships inside {game} and is read-only. Duplicate it to edit a copy."
 msgstr "This campaign ships inside {game} and is read-only. Duplicate it to edit a copy."
@@ -46237,6 +46241,10 @@ msgstr "This version cannot generate the job {job} at size {size}, so the unit c
 #: src/lego/variant.ts
 msgid "This version cannot generate the job {name} at size {sized}, so a variant cannot be made."
 msgstr "This version cannot generate the job {name} at size {sized}, so a variant cannot be made."
+
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "This version of Coilbox cannot draw this campaign's map."
+msgstr "This version of Coilbox cannot draw this campaign's map."
 
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "This version of Coilbox is set up not to let you add skins."

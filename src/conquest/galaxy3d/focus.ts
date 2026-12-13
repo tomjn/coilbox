@@ -13,7 +13,8 @@ import type { WorldPos } from "./layout";
  */
 
 const FOCUS_DIST = 30;
-const FOCUS_MS = 650;
+/** How long the camera takes to ease in on a node. */
+export const FOCUS_MS = 650;
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
