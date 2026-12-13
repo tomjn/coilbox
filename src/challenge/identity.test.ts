@@ -196,6 +196,13 @@ describe("conquest challenge identity", () => {
     }
   });
 
+  it("is the same for a globe as for the flat map", () => {
+    const flat = conquestSettings();
+    expect(conquestIdentity({ ...flat, projection: "globe" })).toBe(
+      conquestIdentity(flat),
+    );
+  });
+
   it("is null for a galaxy with no generation knobs", () => {
     const { generated: _generated, ...authored } = generateGalaxy(
       galaxyOpts,
@@ -225,6 +232,19 @@ describe("warpath challenge identity", () => {
     ]) {
       expect(runIdentity(generateRun({ ...runOpts, ...over }))).not.toBe(base);
     }
+  });
+
+  it("is the same for a globe as for the flat map", () => {
+    const map = {
+      source: "generated" as const,
+      style: "territories",
+      seed: 777,
+      nodeCount: 24,
+    };
+    const { settings } = generateRun(runOpts);
+    expect(
+      warpathIdentity({ ...settings, map: { ...map, projection: "globe" } }),
+    ).toBe(warpathIdentity({ ...settings, map }));
   });
 
   it("never matches a conquest identity", () => {

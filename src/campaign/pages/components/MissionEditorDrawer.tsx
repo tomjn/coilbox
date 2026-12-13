@@ -3,6 +3,7 @@ import { Button, Input, useDrawer } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
 import { ChevronRight, Image, Plus, Trash2, Undo2, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { OptionSelect } from "@/components/OptionSelect";
 import { type SaveState, SaveStatus } from "@/components/SaveStatus";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -36,8 +37,12 @@ import {
 } from "../../../content/pages/components/UnitPicker";
 import { mediaKind, refIsVideo } from "../../../lib/assetUrl";
 import { campaignImageImport, campaignMediaImport } from "../../bindings";
+import { withLocation } from "../../map/change";
+import { campaignLocations } from "../../map/locations";
+import { useCampaignMap } from "../../map/useCampaignMap";
 import { scenarioAttachment } from "../../missionScenario";
 import type {
+  Campaign,
   CampaignMission,
   CampaignUnit,
   MapPreviewConfig,
@@ -83,9 +88,12 @@ import { useMissionUnit } from "./useMissionUnit";
 function SlotSourceSelect({
   value,
   onValueChange,
+  emptyLabel,
 }: {
   value: string;
   onValueChange: (value: string) => void;
+  /** What the image source is called when the slot shows something else. */
+  emptyLabel?: string;
 }) {
   return (
     <Select value={value} onValueChange={onValueChange}>
@@ -95,11 +103,54 @@ function SlotSourceSelect({
       <SelectContent>
         {SLOT_SOURCE_OPTIONS.map((o) => (
           <SelectItem key={o.value} value={o.value}>
-            {o.label}
+            {o.value === "image" ? (emptyLabel ?? o.label) : o.label}
           </SelectItem>
         ))}
       </SelectContent>
     </Select>
+  );
+}
+
+/** A select value cannot be empty, and a location id can be any word. */
+const NOT_PLACED = "none";
+
+/** The mission's place on the campaign's map, picked from a list by name. */
+function LocationField({
+  locations,
+  location,
+  onChange,
+}: {
+  /** Null while the map is being read. */
+  locations: Map<string, string> | null;
+  location: string | undefined;
+  onChange: (location: string | undefined) => void;
+}) {
+  const { t } = useLingui();
+  const sorted = [...(locations ?? [])].sort(([, a], [, b]) =>
+    a.localeCompare(b),
+  );
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="mission-location" className="text-sm font-medium">
+        <Trans>Location</Trans>
+      </Label>
+      <OptionSelect
+        id="mission-location"
+        disabled={!locations}
+        value={
+          location !== undefined && locations?.has(location)
+            ? `at:${location}`
+            : NOT_PLACED
+        }
+        onValueChange={(v) =>
+          onChange(v === NOT_PLACED ? undefined : v.slice("at:".length))
+        }
+        options={[
+          { value: NOT_PLACED, label: t`Not placed` },
+          ...sorted.map(([id, name]) => ({ value: `at:${id}`, label: name })),
+        ]}
+      />
+    </div>
   );
 }
 
@@ -446,12 +497,15 @@ export function MissionEditorDrawer({
   mission: initial,
   scenarios = [],
   builtUnits,
+  campaign,
   onSave,
 }: {
   campaignId: string;
   mission: CampaignMission;
   /** The campaign's units from the unit builder, which the restrictions list. */
   builtUnits?: CampaignUnit[];
+  /** The mission's campaign, for the map its location is on. */
+  campaign?: Campaign;
   /**
    * Every scenario stored here, as the page that opened this drawer already
    * had them (issue #2392). Only the Scenario heading's "Out of date" marker
@@ -473,6 +527,8 @@ export function MissionEditorDrawer({
   const [mission, setMission] = useState<CampaignMission>(initial);
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
   const [error, setError] = useState<string | null>(null);
+  const map = useCampaignMap(campaign ?? null);
+  const locations = campaign ? campaignLocations(campaign, map) : null;
   // The mission this was last seeded from, the mission as it stands, and the
   // last one handed to `onSave`. Refs because the closing write below must run
   // on unmount alone: as dependencies they would re-run it mid-edit.
@@ -633,6 +689,19 @@ export function MissionEditorDrawer({
     }
   };
 
+  const place = (location: string | undefined) => {
+    const next = withLocation(mission, location);
+    setMission(next);
+    void persist(next);
+  };
+
+  // With no image of its own, the briefing shows the campaign's map at the
+  // mission's location.
+  const mapBackdrop =
+    !mission.panorama &&
+    mission.location !== undefined &&
+    locations?.has(mission.location);
+
   const removeImage = () => patch({ panorama: undefined });
 
   const importPanoramaFromArchive = (file: string) =>
@@ -728,6 +797,14 @@ export function MissionEditorDrawer({
             }}
           />
         </div>
+
+        {campaign?.map && (
+          <LocationField
+            locations={locations}
+            location={mission.location}
+            onChange={place}
+          />
+        )}
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="mission-briefing" className="text-sm font-medium">
@@ -852,6 +929,7 @@ export function MissionEditorDrawer({
           <SlotSourceSelect
             value={slotSourceValue(panoramaSlot)}
             onValueChange={(v) => patchSlot("panorama", v, panoramaSlot)}
+            emptyLabel={mapBackdrop ? t`Campaign map` : undefined}
           />
           {mission.panoramaMap ? (
             <>

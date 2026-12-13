@@ -154,6 +154,8 @@ export interface GenerateOptions {
   /** Land styles only: the planet the land is built as, or `random` to pick
    * one from the seed. Absent builds the Temperate map. */
   planet?: PlanetId | "random";
+  /** Land styles only: draw the map on a planet. The land is the same. */
+  projection?: "globe";
   /**
    * Starting systems per faction (1..4): the capital plus that many minus one
    * nearest neighbours. Omitted keeps the capital plus *all* its neighbours.

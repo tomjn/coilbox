@@ -268,6 +268,7 @@ export function regenerateGalaxy(
       threatLevel: g.threatLevel,
       startPosition: g.startPosition,
       planet: g.planet,
+      projection: g.projection,
       names: env.names,
       id: galaxy.id,
       title: galaxy.title,

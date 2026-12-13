@@ -15446,6 +15446,10 @@ msgstr "Кампанія"
 msgid "Campaign builder"
 msgstr "Редактор кампаній"
 
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
+msgid "Campaign map"
+msgstr ""
+
 #: src/play/PlayProvider.tsx
 #, fuzzy
 msgid "Campaign mission"
@@ -31137,6 +31141,7 @@ msgstr "Локальна мережа"
 msgid "Local tweak-slot mod option"
 msgstr "Локальний параметр моду для слотів правок"
 
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #, fuzzy
@@ -31147,6 +31152,10 @@ msgstr "Розташування"
 #, fuzzy
 msgid "Location line shown under the title"
 msgstr "Рядок розташування під назвою"
+
+#: src/campaign/pages/components/CampaignMapStage.tsx
+msgid "Location name"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -32923,6 +32932,10 @@ msgstr "Місії"
 #, fuzzy
 msgid "Missions ({missionCount})"
 msgstr "Місії ({missionCount})"
+
+#: src/campaign/pages/components/CampaignMapStage.tsx
+msgid "Missions to place"
+msgstr ""
 
 #: src/scenario/pages/components/FacingSelect.tsx
 msgid "Mixed facings"
@@ -36836,6 +36849,9 @@ msgstr "Ще не відкрито"
 msgid "not placed"
 msgstr "не розміщено"
 
+#: src/campaign/pages/CampaignEditPage.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
 msgid "Not placed"
@@ -42200,7 +42216,7 @@ msgstr ""
 msgid "Reading the map."
 msgstr "Читання мапи."
 
-#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Reading the map…"
@@ -52682,7 +52698,7 @@ msgstr "мапа"
 msgid "The map \"{savedTitle}\" is no longer installed."
 msgstr "Мапу «{savedTitle}» більше не встановлено."
 
-#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
 msgid "The map \"{title}\" could not be loaded."
 msgstr ""
 
@@ -52691,7 +52707,7 @@ msgstr ""
 msgid "The map could not be drawn."
 msgstr "Не вдалося намалювати мапу."
 
-#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
 msgid "The map could not be loaded."
 msgstr ""
 
