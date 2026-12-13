@@ -2,7 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, useDrawer } from "@picoframe/frame";
 import { ChevronRight, Dices, Map as MapIcon, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Collapsible,
   CollapsibleContent,
@@ -20,10 +20,12 @@ import {
 } from "../../../conquest/pages/components/mapShapeOptions";
 import { MAX_THREAT_LEVEL } from "../../../conquest/threat";
 import { nextDrawerKey } from "../../../general/drawerKey";
+import { CampaignMapView } from "../../map/CampaignMapView";
 import { placedCount, withMapSource } from "../../map/change";
 import type { CampaignMapSource, GeneratedMapSource } from "../../map/source";
 import { useCampaignMap } from "../../map/useCampaignMap";
 import type { Campaign } from "../../model";
+import { missionStates } from "../../progress";
 import { HandmadeMapPicker } from "./HandmadeMapPicker";
 import { presentationOpen, useStoredMapOpen } from "./presentationOpen";
 
@@ -266,9 +268,14 @@ export function CampaignMapSection({
         </Popover>
 
         {campaign.map && (
-          // Keyed so a map picked again after being replaced is read again.
+          // A hand-made map is keyed so that one picked again after being
+          // replaced is read again. A generated one keeps its view.
           <CampaignMapStage
-            key={JSON.stringify(campaign.map.source)}
+            key={
+              source?.source === "handmade"
+                ? JSON.stringify(source)
+                : "generated"
+            }
             campaign={campaign}
           />
         )}
@@ -281,6 +288,9 @@ export function CampaignMapSection({
 function CampaignMapStage({ campaign }: { campaign: Campaign }) {
   const map = useCampaignMap(campaign);
   const source = campaign.map?.source;
+  // The author's own progress has no bearing on the map they are building.
+  const states = useMemo(() => missionStates(campaign, undefined), [campaign]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   if (map.state === "none") return null;
   if (map.state === "loading") {
     return (
@@ -306,7 +316,16 @@ function CampaignMapStage({ campaign }: { campaign: Campaign }) {
       {source?.source === "handmade" && (
         <p className="text-sm font-medium">{map.doc.title}</p>
       )}
-      {/* TODO(#5928): CampaignMapView in `edit` mode goes here. */}
+      <CampaignMapView
+        doc={map.doc}
+        campaign={campaign}
+        states={states}
+        mode="edit"
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        focusId={null}
+        className="relative h-96 w-full overflow-hidden rounded-md"
+      />
     </>
   );
 }

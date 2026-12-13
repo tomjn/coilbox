@@ -173,6 +173,21 @@ vi.mock("../../conquest/handmade/library", async () => ({
 }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openDialog }));
 
+// The 3D map, which needs WebGL. `CampaignMapView.dom.test.tsx` covers it.
+vi.mock("../map/CampaignMapView", () => ({
+  CampaignMapView: ({
+    doc,
+    mode,
+  }: {
+    doc: { nodes: unknown[] };
+    mode: string;
+  }) => (
+    <div data-testid="campaign-map">
+      {mode} {doc.nodes.length}
+    </div>
+  ),
+}));
+
 import { newScenario } from "@/scenario/create";
 import type { Scenario } from "@/scenario/model";
 import { attachScenario } from "../missionScenario";
@@ -2720,6 +2735,7 @@ describe("the campaign's map", () => {
     });
     expect(field("Map style").value).toBe("galaxy");
     expect(field("Map size").value).toBe("18");
+    expect(screen.getByTestId("campaign-map").textContent).toBe("edit 18");
   });
 
   it("stores the field that was changed and keeps the seed", async () => {
