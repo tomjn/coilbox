@@ -12499,6 +12499,10 @@ msgstr "另一个邀请仍未处理。请答复或关闭它，然后重新打开
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "另一个链接仍未处理。请答复或关闭它，然后重新打开此链接。"
 
+#: src/play/botName.ts
+msgid "Another player already has this name."
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Another prompt is still open. Answer or close it, then open this file again."
@@ -33548,6 +33552,10 @@ msgstr "名称和描述"
 msgid "Name cannot be empty"
 msgstr "名称不能为空"
 
+#: src/play/BotNameField.tsx
+msgid "Name for {name}"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "Name for place {placeNumber}"
@@ -43302,6 +43310,7 @@ msgid "Rename"
 msgstr "重命名"
 
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
+#: src/play/BotNameField.tsx
 #, fuzzy
 msgid "Rename {name}"
 msgstr "重命名 {name}"
@@ -52811,11 +52820,35 @@ msgstr "{unit} 到 {className} 的移动"
 msgid "The multiplier on incoming damage while the unit's script has put it in its armoured state. 0.5 halves the damage taken."
 msgstr "单位脚本将其置于装甲状态时受到伤害的倍率。0.5 表示受到的伤害减半。"
 
+#: src/play/botName.ts
+msgid "The name contains a semicolon."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name contains a tab or line break."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name is empty."
+msgstr ""
+
+#: src/multiplayer/battle/botAi.ts
+msgid "The name is longer than 20 characters."
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #: src/direct/JoinRoomForm.tsx
 #, fuzzy
 msgid "The name others see"
 msgstr "其他人看到的名称"
+
+#: src/play/botName.ts
+msgid "The name starts or ends with a space."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name starts with a quote mark."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 msgid "The name this match was sent under did not play or watch it."
@@ -55668,6 +55701,10 @@ msgstr "此回放的地图未安装。请先在下方下载。"
 #, fuzzy
 msgid "This replay's order stream holds no orders to count."
 msgstr "此回放的命令流中没有可统计的命令。"
+
+#: src/multiplayer/battle/botAi.ts
+msgid "This room cannot carry spaces in a bot's name."
+msgstr ""
 
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx
 #, fuzzy

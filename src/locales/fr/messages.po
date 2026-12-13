@@ -12499,6 +12499,10 @@ msgstr "Une autre invitation est encore ouverte. Répondez-y ou fermez-la, puis 
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "Un autre lien est encore ouvert. Répondez-y ou fermez-le, puis rouvrez ce lien."
 
+#: src/play/botName.ts
+msgid "Another player already has this name."
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Another prompt is still open. Answer or close it, then open this file again."
@@ -33548,6 +33552,10 @@ msgstr "Nom et description"
 msgid "Name cannot be empty"
 msgstr "Le nom ne peut pas être vide"
 
+#: src/play/BotNameField.tsx
+msgid "Name for {name}"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "Name for place {placeNumber}"
@@ -43302,6 +43310,7 @@ msgid "Rename"
 msgstr "Renommer"
 
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
+#: src/play/BotNameField.tsx
 #, fuzzy
 msgid "Rename {name}"
 msgstr "Renommer {name}"
@@ -52811,11 +52820,35 @@ msgstr "le passage de {unit} vers {className}"
 msgid "The multiplier on incoming damage while the unit's script has put it in its armoured state. 0.5 halves the damage taken."
 msgstr "Le multiplicateur des dégâts reçus quand le script de l’unité l’a mise en état blindé. 0.5 divise les dégâts subis par deux."
 
+#: src/play/botName.ts
+msgid "The name contains a semicolon."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name contains a tab or line break."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name is empty."
+msgstr ""
+
+#: src/multiplayer/battle/botAi.ts
+msgid "The name is longer than 20 characters."
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #: src/direct/JoinRoomForm.tsx
 #, fuzzy
 msgid "The name others see"
 msgstr "Le nom que voient les autres"
+
+#: src/play/botName.ts
+msgid "The name starts or ends with a space."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name starts with a quote mark."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 msgid "The name this match was sent under did not play or watch it."
@@ -55668,6 +55701,10 @@ msgstr "La carte de cette rediffusion n’est pas installée. Téléchargez-la d
 #, fuzzy
 msgid "This replay's order stream holds no orders to count."
 msgstr "Le flux d’ordres de cette rediffusion ne contient aucun ordre à compter."
+
+#: src/multiplayer/battle/botAi.ts
+msgid "This room cannot carry spaces in a bot's name."
+msgstr ""
 
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx
 #, fuzzy

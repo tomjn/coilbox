@@ -32,6 +32,8 @@ import type {
   BonusSuggestion,
   BonusSuggestions,
 } from "@/play/aiBonusSuggestion";
+import { BotNameField } from "@/play/BotNameField";
+import { botNameRefusal } from "@/play/botName";
 import {
   aiPips,
   type GameAiConfig,
@@ -372,12 +374,27 @@ export function ParticipantsTable({
                       <div className="min-w-0 flex-1 leading-tight">
                         {/* The name the game shows for this bot, beside its
                             picker as a multiplayer room shows it. */}
-                        <div className="flex min-w-0 items-center gap-2">
-                          <div className="flex w-32 shrink-0 items-center gap-1">
-                            <BotIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                            <span className="truncate" title={playerName}>
-                              {playerName}
-                            </span>
+                        <div className="flex min-w-0 items-start gap-2">
+                          <div className="flex w-32 shrink-0 items-start gap-1">
+                            <BotIcon className="mt-[9px] size-3.5 shrink-0 text-muted-foreground" />
+                            <BotNameField
+                              className="flex-1"
+                              name={playerName}
+                              disabled={disabled}
+                              // Both the stored names and the shown ones, so a
+                              // bot cannot read as somebody else in any language.
+                              refusal={(next) =>
+                                botNameRefusal(
+                                  next,
+                                  participants
+                                    .filter((o) => o.id !== p.id)
+                                    .flatMap((o) => [o.name, labelOf(o)]),
+                                )
+                              }
+                              onRename={(name) =>
+                                onUpdate(p.id, { name, namedByPlayer: true })
+                              }
+                            />
                           </div>
                           <Select
                             value={p.ai ? aiValue(p.ai) : ""}

@@ -87,6 +87,7 @@ function renderTable(
     onSetAiBonus?: (id: string, percent: number) => void;
     onSetAllAiBonus?: (percent: number) => void;
     bonusSuggestions?: BonusSuggestions;
+    onUpdate?: (id: string, patch: Partial<Participant>) => void;
   } = {},
 ) {
   const onSetAiBonus = props.onSetAiBonus ?? vi.fn();
@@ -100,7 +101,7 @@ function renderTable(
         ais={[]}
         disabled={props.disabled}
         startPosType={1}
-        onUpdate={vi.fn()}
+        onUpdate={props.onUpdate ?? vi.fn()}
         onSetTeam={vi.fn()}
         onRemove={vi.fn()}
         onAddAi={vi.fn()}
@@ -327,5 +328,84 @@ describe("clear AIs", () => {
       name: "Clear AIs",
     }) as HTMLButtonElement;
     expect(clear.disabled).toBe(true);
+  });
+});
+
+describe("renaming a bot", () => {
+  /** Open the field on Bot A's row and type `name` into it. */
+  function type(name: string, onUpdate = vi.fn()) {
+    renderTable([you, bot("Bot A"), bot("Bot B")], { onUpdate });
+    fireEvent.click(screen.getByRole("button", { name: "Rename Bot A" }));
+    const field = screen.getByRole("textbox", { name: "Name for Bot A" });
+    fireEvent.change(field, { target: { value: name } });
+    return { field, onUpdate };
+  }
+
+  it("stores the typed name and that the player chose it", () => {
+    const { field, onUpdate } = type("Queen Bee");
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate).toHaveBeenCalledWith("Bot A", {
+      name: "Queen Bee",
+      namedByPlayer: true,
+    });
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("stores it when the field loses focus", () => {
+    const { field, onUpdate } = type("Queen");
+    fireEvent.blur(field);
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["", "The name is empty."],
+    [" Queen", "The name starts or ends with a space."],
+    ["Queen;x", "The name contains a semicolon."],
+    ["Bot B", "Another player already has this name."],
+    ["You", "Another player already has this name."],
+  ])("refuses %j and says why at the field", (name, reason) => {
+    const { field, onUpdate } = type(name);
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(screen.getByRole("alert").textContent).toBe(reason);
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it("drops the reason once the name is edited again", () => {
+    const { field } = type("");
+    fireEvent.keyDown(field, { key: "Enter" });
+    fireEvent.change(field, { target: { value: "Q" } });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("puts the keyboard back on the name afterwards", () => {
+    const { field } = type("Queen");
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Rename Bot A" }),
+    );
+  });
+
+  it("is abandoned with Escape", () => {
+    const { field, onUpdate } = type("Queen");
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it("changes nothing when the name is left as it was", () => {
+    const { field, onUpdate } = type("Bot A");
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it("is not offered for the human, or while a game is running", () => {
+    renderTable([you, bot("Bot A")], { disabled: true });
+    expect(screen.queryByRole("button", { name: "Rename You" })).toBeNull();
+    const rename = screen.getByRole("button", {
+      name: "Rename Bot A",
+    }) as HTMLButtonElement;
+    expect(rename.disabled).toBe(true);
   });
 });

@@ -12500,6 +12500,10 @@ msgstr "Μια άλλη πρόσκληση είναι ακόμη ανοιχτή.
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "Ένας άλλος σύνδεσμος είναι ακόμη ανοιχτός. Απαντήστε ή κλείστε τον και ανοίξτε ξανά αυτόν τον σύνδεσμο."
 
+#: src/play/botName.ts
+msgid "Another player already has this name."
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Another prompt is still open. Answer or close it, then open this file again."
@@ -33560,6 +33564,10 @@ msgstr "Όνομα και περιγραφή"
 msgid "Name cannot be empty"
 msgstr "Το όνομα δεν μπορεί να είναι κενό"
 
+#: src/play/BotNameField.tsx
+msgid "Name for {name}"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "Name for place {placeNumber}"
@@ -43321,6 +43329,7 @@ msgid "Rename"
 msgstr "Μετονομασία"
 
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
+#: src/play/BotNameField.tsx
 #, fuzzy
 msgid "Rename {name}"
 msgstr "Μετονομασία: {name}"
@@ -52841,11 +52850,35 @@ msgstr "η μεταφορά του {unit} στην κατηγορία {className
 msgid "The multiplier on incoming damage while the unit's script has put it in its armoured state. 0.5 halves the damage taken."
 msgstr "Ο πολλαπλασιαστής της εισερχόμενης ζημιάς όσο το script της μονάδας την έχει σε θωρακισμένη κατάσταση. Το 0.5 μειώνει τη ζημιά στο μισό."
 
+#: src/play/botName.ts
+msgid "The name contains a semicolon."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name contains a tab or line break."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name is empty."
+msgstr ""
+
+#: src/multiplayer/battle/botAi.ts
+msgid "The name is longer than 20 characters."
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #: src/direct/JoinRoomForm.tsx
 #, fuzzy
 msgid "The name others see"
 msgstr "Το όνομα που βλέπουν οι άλλοι"
+
+#: src/play/botName.ts
+msgid "The name starts or ends with a space."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name starts with a quote mark."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 msgid "The name this match was sent under did not play or watch it."
@@ -55698,6 +55731,10 @@ msgstr "Ο χάρτης αυτής της επανάληψης δεν είναι
 #, fuzzy
 msgid "This replay's order stream holds no orders to count."
 msgstr "Η ροή εντολών αυτής της επανάληψης δεν έχει εντολές για μέτρηση."
+
+#: src/multiplayer/battle/botAi.ts
+msgid "This room cannot carry spaces in a bot's name."
+msgstr ""
 
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx
 #, fuzzy

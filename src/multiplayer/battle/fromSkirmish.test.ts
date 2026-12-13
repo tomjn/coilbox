@@ -352,3 +352,20 @@ describe("hostSeedAiNotice", () => {
     );
   });
 });
+
+describe("a bot name the player typed", () => {
+  it("is carried to the room as typed by them", () => {
+    const seed = draftToHostSeed({
+      draft: mkDraft({
+        participants: [
+          you(),
+          ai({ name: "BARb 7", namedByPlayer: true }),
+          ai({ id: "ai2", name: "BARb" }),
+        ],
+      }),
+      sides: SIDES,
+      ais: AIS,
+    });
+    expect(seed.bots.map((b) => b.namedByPlayer)).toEqual([true, undefined]);
+  });
+});

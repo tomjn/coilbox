@@ -74,6 +74,8 @@ const noopHostControls = {
   removeBot: vi.fn(),
   updateBot: vi.fn(),
   changeBotAi: vi.fn(),
+  renameBot: vi.fn(),
+  refuseBotName: vi.fn(() => null),
 };
 
 function renderTable(
@@ -310,8 +312,7 @@ describe("compact rows (#4187)", () => {
       { addableAis: [{ shortName: "Other", kind: "native" }] },
     );
     for (const name of ["BARb", "BARb12"]) {
-      const nameArea = screen.getByText(name).parentElement;
-      expect(nameArea?.className).toContain("w-32");
+      const nameArea = screen.getByText(name).closest("div.w-32");
       expect(nameArea?.className).toContain("shrink-0");
     }
     const pickers = screen
