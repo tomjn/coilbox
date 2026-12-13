@@ -26,8 +26,9 @@
  *
  * Warpath earns nothing at any priority, so it offers no content: a run is a
  * journey across a galaxy and one battle's map is a fact about a fight the card
- * does not stand for. Its diamond lattice says more, and rendering the run
- * itself is issue #1023 on another milestone.
+ * does not stand for. What it shows instead is the run itself, drawn as a chart
+ * of its nodes, and Conquest shows the player's galaxy the same way (issue
+ * #1023). See {@link GALAXY_ART_TOOLS}.
  *
  * A card standing for a collection is the opposite case: the collection is
  * nothing but its members, so any member is a fair picture of it. Maps and Games
@@ -161,7 +162,8 @@ import type {
 } from "../campaign/model";
 import { hashString } from "../conquest/rng";
 import { imageRefUrl } from "../lib/assetUrl";
-import type { CardArtSource } from "./art";
+import type { CardArtSource, CardScheme } from "./art";
+import { type GalaxyChart, galaxyCardArtSvg } from "./galaxyArt";
 
 /* -------------------------------------------------------------------------- *
  * The pure half: which content each tool's card should picture.
@@ -547,6 +549,15 @@ let urls: ReadonlyMap<string, string> = new Map();
  */
 let remembered: ReadonlyMap<string, RememberedArt> = new Map();
 
+/**
+ * Tool id to the chart of the player's galaxy its card draws. Declared up here
+ * for the same reason as {@link remembered}. See {@link GALAXY_ART_TOOLS}.
+ */
+let charts: ReadonlyMap<string, GalaxyChart> = new Map();
+
+/** The chart markup last drawn for each tool, for the theme it was drawn in. */
+const drawn = new Map<string, { key: string; url: string }>();
+
 /** The text last written, so an unchanged snapshot is not written again. */
 let written: string | undefined;
 
@@ -577,8 +588,65 @@ const listeners = new Set<() => void>();
  * wins, and the remembered one stands in until it arrives. `undefined` when
  * neither has anything, and for every tool this module has no answer for.
  */
-export const contentCardArt: CardArtSource = ({ toolId }) =>
-  urls.get(toolId) ?? remembered.get(toolId)?.url;
+export const contentCardArt: CardArtSource = ({ toolId, themeColor, scheme }) =>
+  urls.get(toolId) ??
+  remembered.get(toolId)?.url ??
+  galaxyArtUrl(toolId, themeColor, scheme);
+
+/* -------------------------------------------------------------------------- *
+ * The player's own galaxies, for the Conquest and Warpath cards.
+ * -------------------------------------------------------------------------- */
+
+/**
+ * The tools whose card shows the player's galaxy (issue #1023).
+ *
+ * Kept out of {@link PICK_PRIORITY}, because no other card could show a galaxy,
+ * so there is nothing for them to collide over. And kept out of the snapshot,
+ * because a chart is drawn here from data rather than rendered elsewhere, so
+ * there is no render to wait for and nothing a launch would gain by remembering
+ * it.
+ */
+export const GALAXY_ART_TOOLS = ["conquest.list", "runlite.list"] as const;
+
+/**
+ * A tool's galaxy as a data URL, drawn for the card's theme and scheme.
+ *
+ * Drawn on demand because the theme is the card's, not this module's, and kept
+ * per tool, so a card that renders again in the same theme does not draw again.
+ */
+function galaxyArtUrl(
+  toolId: string,
+  themeColor: string,
+  scheme: CardScheme,
+): string | undefined {
+  const chart = charts.get(toolId);
+  if (!chart) return undefined;
+  const key = `${themeColor}|${scheme}`;
+  const held = drawn.get(toolId);
+  if (held?.key === key) return held.url;
+  const svg = galaxyCardArtSvg(
+    chart,
+    `g${toolId.replace(/[^a-z0-9]+/gi, "-")}`,
+    themeColor,
+    scheme,
+  );
+  const url = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  drawn.set(toolId, { key, url });
+  return url;
+}
+
+/**
+ * Replace the galaxy charts and wake the subscribers, if they changed.
+ *
+ * Compared by value for the reason {@link publishContentArt} is: the effect that
+ * publishes runs after the render it caused.
+ */
+export function publishGalaxyArt(next: ReadonlyMap<string, GalaxyChart>): void {
+  if (JSON.stringify([...next]) === JSON.stringify([...charts])) return;
+  charts = next;
+  drawn.clear();
+  wake();
+}
 
 /**
  * Replace the cache and wake the subscribers.
@@ -621,6 +689,8 @@ function sameUrls(
 export function resetContentArt(): void {
   urls = new Map();
   remembered = new Map();
+  charts = new Map();
+  drawn.clear();
   written = undefined;
   broken.clear();
   wake();
