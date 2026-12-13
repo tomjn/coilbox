@@ -1107,6 +1107,41 @@ describe("no importer outside the two dark routes", () => {
     "runlite/pages/components/RunHud.tsx",
   ];
 
+  /**
+   * Pages that follow the player's theme. They may take the card, whose inks
+   * come from the theme and are measured on the light ramp below, and nothing
+   * else from this file.
+   */
+  const CARD_ONLY = ["campaign/pages/CampaignDetailPage.tsx"];
+
+  it("lets a themed page take the card and nothing else", () => {
+    for (const file of CARD_ONLY) {
+      const source = readFileSync(`${SRC}/${file}`, "utf8");
+      expect(source).toMatch(
+        /import \{ HUD_CARD_CLASS \} from "[^"]*hudChrome";/,
+      );
+      expect(source.match(/from "[^"]*hudChrome"/g)).toHaveLength(1);
+    }
+  });
+
+  it("clears AA with the card's inks on the light ramp", () => {
+    // `--card` is white and `--card-foreground` is 12% lightness at a
+    // saturation of `--base-sat-text` tens, which the base presets set to 1 or
+    // 2. Both from `@picoframe/frame/src/theme.css`. Black is the worst canvas
+    // under them.
+    for (const hue of BASE_HUES)
+      for (const sat of [0.1, 0.2]) {
+        const card = over([0, 0, 0], [1, 1, 1], cardAlpha);
+        const ink = hsl(hue, sat, 0.12);
+        for (const alpha of [1, scopedMutedAlpha()]) {
+          expect(
+            contrast(over(card, ink, alpha), card),
+            `ink at ${alpha} on base ${hue}/${sat}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+  });
+
   it("is imported only by files on the conquest or warpath map", () => {
     const importers: string[] = [];
     for (const entry of readdirSync(SRC, {
@@ -1124,7 +1159,7 @@ describe("no importer outside the two dark routes", () => {
       "The HUD accent inks are dark-ramp values with no light half (#1811), so " +
         "this chrome only works on a route that forces the dark ramp. Add the " +
         "file here if it is on one, or give the inks their light values back.",
-    ).toEqual([...ROOTS, ...INSIDE_A_ROOT].sort());
+    ).toEqual([...ROOTS, ...INSIDE_A_ROOT, ...CARD_ONLY].sort());
   });
 
   it("still forces the dark ramp on both routes", () => {

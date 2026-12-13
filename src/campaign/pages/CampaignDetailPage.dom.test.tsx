@@ -1,0 +1,198 @@
+// @vitest-environment happy-dom
+/**
+ * The player's campaign page (issue #5931): the list with no map, the map with
+ * the list as a rail, the two states in between, and opening a mission.
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import type { ComponentProps } from "react";
+import { MemoryRouter, Route, Routes, useParams } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FOCUS_MS } from "../../conquest/galaxy3d/focus";
+import type { CampaignMapView } from "../map/CampaignMapView";
+import type { CampaignMapState } from "../map/useCampaignMap";
+
+const h = vi.hoisted(() => ({
+  map: { state: "none" } as unknown,
+  views: [] as unknown[],
+  reduceMotion: false,
+  campaign: {
+    id: "c1",
+    title: "The long road",
+    description: "Across the sector",
+    background: "backdrop.png",
+    missions: [
+      { id: "m0", title: "First", location: "a" },
+      { id: "m1", title: "Second", location: "b" },
+      { id: "m2", title: "Third", location: "c" },
+    ] as { id: string; title: string; location?: string }[],
+    map: { source: { source: "handmade", id: "reach" } },
+  },
+}));
+
+vi.mock("@picoframe/frame", () => ({ useHideSidebar: () => {} }));
+vi.mock("../campaigns", () => ({
+  useCampaigns: () => ({
+    campaigns: [{ campaign: h.campaign, source: "user" }],
+    loading: false,
+  }),
+  useCampaignProgress: () => ({
+    progress: {
+      campaigns: { c1: { completedMissionIds: ["m0"], updatedAt: "" } },
+    },
+  }),
+}));
+vi.mock("../listing", () => ({ campaignSourceBadge: () => null }));
+vi.mock("./components/CampaignImage", () => ({
+  CampaignIconBox: () => null,
+  CampaignImage: () => <span data-testid="background" />,
+}));
+vi.mock("../map/useCampaignMap", () => ({ useCampaignMap: () => h.map }));
+vi.mock("../map/CampaignMapView", () => ({
+  CampaignMapView: (props: unknown) => {
+    h.views.push(props);
+    return <div data-testid="map" />;
+  },
+}));
+vi.mock("../../general/display", () => ({
+  useReduceMotion: () => h.reduceMotion,
+}));
+vi.mock("@lingui/core/macro", () => ({
+  plural: (_: number, forms: { other: string }) => forms.other,
+}));
+vi.mock("@lingui/react/macro", () => ({
+  useLingui: () => ({ t: (s: TemplateStringsArray) => s[0] }),
+  Trans: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+const { default: CampaignDetailPage } = await import("./CampaignDetailPage");
+
+const ready: CampaignMapState = {
+  state: "ready",
+  doc: {
+    nodes: ["a", "b", "c"].map((id) => ({ id })),
+  } as Extract<CampaignMapState, { state: "ready" }>["doc"],
+};
+
+function Briefing() {
+  return <p>Briefing {useParams().missionId}</p>;
+}
+
+function open(map: CampaignMapState) {
+  h.map = map;
+  return render(
+    <MemoryRouter initialEntries={["/campaign/c1"]}>
+      <Routes>
+        <Route path="/campaign/:id" element={<CampaignDetailPage />} />
+        <Route path="/campaign/:id/:missionId" element={<Briefing />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+const view = () => h.views.at(-1) as ComponentProps<typeof CampaignMapView>;
+const briefing = () => screen.queryByText(/^Briefing/)?.textContent;
+const clickLocation = (id: string) => act(() => view().onSelect(id));
+const clickRow = (title: string) => fireEvent.click(screen.getByText(title));
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  h.views.length = 0;
+  h.reduceMotion = false;
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("a campaign with no map", () => {
+  it("is the list over its background, and a row opens at once", () => {
+    open({ state: "none" });
+    expect(screen.queryByTestId("map")).toBeNull();
+    expect(screen.getByTestId("background")).toBeTruthy();
+    clickRow("Second");
+    expect(briefing()).toBe("Briefing m1");
+  });
+});
+
+describe("a campaign with its map ready", () => {
+  it("draws the map in play mode in place of the background", () => {
+    open(ready);
+    expect(screen.queryByTestId("background")).toBeNull();
+    expect(view().mode).toBe("play");
+    expect(view().focusId).toBeNull();
+    expect(screen.getByText("The long road")).toBeTruthy();
+    expect(screen.getByText("Third")).toBeTruthy();
+  });
+
+  it("eases in on a clicked location, then opens its mission", () => {
+    open(ready);
+    clickLocation("b");
+    expect(view().focusId).toBe("b");
+    wait(FOCUS_MS - 1);
+    expect(briefing()).toBeUndefined();
+    wait(1);
+    expect(briefing()).toBe("Briefing m1");
+  });
+
+  it("does the same from the rail, for a complete mission too", () => {
+    open(ready);
+    clickRow("First");
+    expect(view().focusId).toBe("a");
+    expect(briefing()).toBeUndefined();
+    wait(FOCUS_MS);
+    expect(briefing()).toBe("Briefing m0");
+  });
+
+  it("does nothing for a locked mission", () => {
+    open(ready);
+    clickLocation("c");
+    clickRow("Third");
+    wait(FOCUS_MS);
+    expect(view().focusId).toBeNull();
+    expect(briefing()).toBeUndefined();
+  });
+
+  it("opens at once with reduced motion", () => {
+    h.reduceMotion = true;
+    open(ready);
+    clickLocation("b");
+    expect(briefing()).toBe("Briefing m1");
+  });
+
+  it("opens a mission that is not placed at once", () => {
+    const second = h.campaign.missions[1];
+    second.location = "nowhere";
+    try {
+      open(ready);
+      clickRow("Second");
+      expect(briefing()).toBe("Briefing m1");
+    } finally {
+      second.location = "b";
+    }
+  });
+});
+
+describe("a campaign whose map is not there yet", () => {
+  it("lists the missions under a notice naming a missing map", () => {
+    open({ state: "missing", title: "Iron Reach" });
+    expect(screen.queryByTestId("map")).toBeNull();
+    expect(screen.getByText("Iron Reach")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Conquest" })).toBeTruthy();
+    clickRow("Second");
+    expect(briefing()).toBe("Briefing m1");
+  });
+
+  it("shows the side panel on an empty stage while the map loads", () => {
+    open({ state: "loading" });
+    expect(screen.queryByTestId("map")).toBeNull();
+    expect(screen.queryByTestId("background")).toBeNull();
+    expect(screen.getByText("The long road")).toBeTruthy();
+  });
+});

@@ -2,12 +2,22 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useHideSidebar } from "@picoframe/frame";
 import { ArrowLeft, ChevronRight, CircleCheck, Lock } from "lucide-react";
-import type { CSSProperties } from "react";
-import { Link, useParams } from "react-router";
+import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { FOCUS_MS } from "../../conquest/galaxy3d/focus";
+import { HUD_CARD_CLASS } from "../../conquest/pages/components/hudChrome";
 import { SkeletonList } from "../../content/pages/components/states";
-import { useCampaignProgress, useCampaigns } from "../campaigns";
+import { useReduceMotion } from "../../general/display";
+import {
+  type LoadedCampaign,
+  useCampaignProgress,
+  useCampaigns,
+} from "../campaigns";
 import { campaignSourceBadge } from "../listing";
-import type { CampaignMission } from "../model";
+import { CampaignMapView } from "../map/CampaignMapView";
+import { missionAtLocation } from "../map/route";
+import { useCampaignMap } from "../map/useCampaignMap";
+import type { Campaign, CampaignMission, ProgressFile } from "../model";
 import { type MissionState, missionStates } from "../progress";
 import { CampaignIconBox, CampaignImage } from "./components/CampaignImage";
 
@@ -20,6 +30,9 @@ import { CampaignIconBox, CampaignImage } from "./components/CampaignImage";
  * Progress is read through {@link useCampaignProgress}, which reloads on mount, so
  * navigating back here after finishing a mission shows the freshly-unlocked next
  * mission with no manual refresh.
+ *
+ * A campaign with a map draws it in place of the list, with the list as a rail
+ * beside it.
  */
 export default function CampaignDetailPage() {
   // Campaign play runs full width. The nav stays reachable from the top bar.
@@ -52,27 +65,112 @@ export default function CampaignDetailPage() {
     );
   }
 
+  return (
+    <LoadedPage
+      key={loaded.campaign.id}
+      loaded={loaded}
+      record={progress.campaigns[loaded.campaign.id]}
+    />
+  );
+}
+
+function missionPath(campaignId: string, missionId: string): string {
+  return `/campaign/${encodeURIComponent(campaignId)}/${encodeURIComponent(
+    missionId,
+  )}`;
+}
+
+function LoadedPage({
+  loaded,
+  record,
+}: {
+  loaded: LoadedCampaign;
+  record: ProgressFile["campaigns"][string] | undefined;
+}) {
   const { campaign } = loaded;
-  const badge = campaignSourceBadge(loaded);
-  const states = missionStates(campaign, progress.campaigns[campaign.id]);
-  const total = campaign.missions.length;
-  const completed = campaign.missions.filter(
-    (m) => states.get(m.id) === "complete",
-  ).length;
-  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+  const map = useCampaignMap(campaign);
+  const states = useMemo(
+    () => missionStates(campaign, record),
+    [campaign, record],
+  );
+  const navigate = useNavigate();
+  const reduceMotion = useReduceMotion();
+  // The mission the camera is easing in on, before its briefing opens.
+  const [opening, setOpening] = useState<{
+    missionId: string;
+    location: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!opening) return;
+    const timer = setTimeout(
+      () => navigate(missionPath(campaign.id, opening.missionId)),
+      FOCUS_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [opening, campaign.id, navigate]);
+
+  const openMission = (mission: CampaignMission) => {
+    if ((states.get(mission.id) ?? "locked") === "locked") return;
+    const placed =
+      map.state === "ready" &&
+      map.doc.nodes.some((n) => n.id === mission.location);
+    if (reduceMotion || !placed || !mission.location) {
+      navigate(missionPath(campaign.id, mission.id));
+    } else {
+      setOpening({ missionId: mission.id, location: mission.location });
+    }
+  };
+
+  // An authored accent recolours the primary token for this campaign's pages
+  // only (profile.json proves --primary overriding is safe app-wide; this is
+  // the same trick scoped to a subtree).
+  const accentStyle = campaign.accent
+    ? ({ "--primary": campaign.accent } as CSSProperties)
+    : undefined;
+
+  if (map.state === "ready" || map.state === "loading") {
+    return (
+      // Dark under the canvas on either theme, as the other maps are.
+      <div
+        className="relative h-full overflow-hidden bg-[#05070f]"
+        style={accentStyle}
+      >
+        {map.state === "ready" && (
+          <CampaignMapView
+            doc={map.doc}
+            campaign={campaign}
+            states={states}
+            mode="play"
+            selectedId={opening?.location ?? null}
+            onSelect={(location) => {
+              const mission =
+                location && missionAtLocation(campaign, states, location);
+              if (mission) openMission(mission);
+            }}
+            focusId={opening?.location ?? null}
+            // Frames the map right of centre, clear of the side panel.
+            focusBiasX={-0.13}
+            className="absolute inset-0"
+          />
+        )}
+        <div
+          className={`absolute bottom-4 left-4 top-4 z-10 flex w-80 max-w-[calc(100%-2rem)] flex-col gap-3 overflow-y-auto p-4 backdrop-blur-sm ${HUD_CARD_CLASS}`}
+        >
+          <BackLink />
+          <CampaignSummary loaded={loaded} states={states} />
+          <MissionList
+            campaign={campaign}
+            states={states}
+            onOpen={openMission}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    // An authored accent recolours the primary token for this campaign's
-    // pages only (profile.json proves --primary overriding is safe app-wide;
-    // this is the same trick scoped to a subtree).
-    <div
-      className="relative min-h-full"
-      style={
-        campaign.accent
-          ? ({ "--primary": campaign.accent } as CSSProperties)
-          : undefined
-      }
-    >
+    <div className="relative min-h-full" style={accentStyle}>
       {/* Campaign backdrop (if any), dimmed for text contrast. A video backdrop
           renders reachable pause/mute controls, so the wrapper isn't aria-hidden;
           the empty-alt image and the dimming layer are decorative on their own. */}
@@ -99,63 +197,138 @@ export default function CampaignDetailPage() {
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
           <aside className="flex flex-col gap-3 rounded-xl border border-border/50 bg-card/80 p-4 backdrop-blur-sm lg:sticky lg:top-4 lg:self-start">
-            <div className="flex items-start gap-3">
-              <CampaignIconBox campaignId={campaign.id} icon={campaign.icon} />
-              <div className="flex min-w-0 flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-lg font-semibold">{campaign.title}</h1>
-                  {badge && (
-                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
-                      {badge}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {campaign.description && (
-              <p className="text-sm text-muted-foreground">
-                {campaign.description}
-              </p>
-            )}
-
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs text-muted-foreground">
-                {plural(total, {
-                  one: `${completed}/# mission complete`,
-                  other: `${completed}/# missions complete`,
-                })}
-              </span>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-emerald-500 transition-[width]"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-            </div>
+            <CampaignSummary loaded={loaded} states={states} />
           </aside>
 
-          <section className="flex min-w-0 flex-col gap-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              <Trans>Missions</Trans>
-            </h2>
-            {/* The rail: a vertical connector through the mission badges,
-                masked by each badge's solid background. */}
-            <ol className="relative flex flex-col gap-2 before:absolute before:bottom-6 before:left-[25px] before:top-6 before:w-px before:bg-border/60">
-              {campaign.missions.map((mission, i) => (
-                <MissionRow
-                  key={mission.id}
-                  campaignId={campaign.id}
-                  mission={mission}
-                  index={i}
-                  state={states.get(mission.id) ?? "locked"}
-                />
-              ))}
-            </ol>
-          </section>
+          <div className="flex min-w-0 flex-col gap-3">
+            {map.state === "missing" && (
+              <MissingMapNotice campaign={campaign} title={map.title} />
+            )}
+            <MissionList campaign={campaign} states={states} />
+          </div>
         </div>
       </div>
     </div>
+  );
+}
+
+/** The campaign's icon, title, description and how far through it the player is. */
+function CampaignSummary({
+  loaded,
+  states,
+}: {
+  loaded: LoadedCampaign;
+  states: Map<string, MissionState>;
+}) {
+  const { campaign } = loaded;
+  const badge = campaignSourceBadge(loaded);
+  const total = campaign.missions.length;
+  const completed = campaign.missions.filter(
+    (m) => states.get(m.id) === "complete",
+  ).length;
+  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+  return (
+    <>
+      <div className="flex items-start gap-3">
+        <CampaignIconBox campaignId={campaign.id} icon={campaign.icon} />
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-lg font-semibold">{campaign.title}</h1>
+            {badge && (
+              <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+                {badge}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {campaign.description && (
+        <p className="text-sm text-muted-foreground">{campaign.description}</p>
+      )}
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-xs text-muted-foreground">
+          {plural(total, {
+            one: `${completed}/# mission complete`,
+            other: `${completed}/# missions complete`,
+          })}
+        </span>
+        <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-emerald-500 transition-[width]"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Says why a campaign with a map is showing as a list. */
+function MissingMapNotice({
+  campaign,
+  title,
+}: {
+  campaign: Campaign;
+  title: string | undefined;
+}) {
+  const source = campaign.map?.source;
+  const name = title ?? (source?.source === "handmade" ? source.id : undefined);
+  return (
+    <p className={`max-w-xl p-3 text-sm ${HUD_CARD_CLASS}`}>
+      {source?.source === "handmade" ? (
+        <Trans>
+          This campaign needs the map{" "}
+          <span className="font-medium">{name}</span>, which is not installed.
+          Import it on the{" "}
+          <Link
+            className="font-medium underline underline-offset-4"
+            to="/conquest"
+          >
+            Conquest
+          </Link>{" "}
+          page to see it here.
+        </Trans>
+      ) : (
+        <Trans>This version of Coilbox cannot draw this campaign's map.</Trans>
+      )}
+    </p>
+  );
+}
+
+/** The missions in play order. */
+function MissionList({
+  campaign,
+  states,
+  onOpen,
+}: {
+  campaign: Campaign;
+  states: Map<string, MissionState>;
+  /** Given on a map, where opening a mission moves the camera first. */
+  onOpen?: (mission: CampaignMission) => void;
+}) {
+  return (
+    <section className="flex min-w-0 flex-col gap-2">
+      <h2 className="text-sm font-medium text-muted-foreground">
+        <Trans>Missions</Trans>
+      </h2>
+      {/* The rail: a vertical connector through the mission badges,
+          masked by each badge's solid background. */}
+      <ol className="relative flex flex-col gap-2 before:absolute before:bottom-6 before:left-[25px] before:top-6 before:w-px before:bg-border/60">
+        {campaign.missions.map((mission, i) => (
+          <MissionRow
+            key={mission.id}
+            campaignId={campaign.id}
+            mission={mission}
+            index={i}
+            state={states.get(mission.id) ?? "locked"}
+            onOpen={onOpen}
+          />
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -176,11 +349,13 @@ function MissionRow({
   mission,
   index,
   state,
+  onOpen,
 }: {
   campaignId: string;
   mission: CampaignMission;
   index: number;
   state: MissionState;
+  onOpen?: (mission: CampaignMission) => void;
 }) {
   const inner = (
     <>
@@ -222,9 +397,14 @@ function MissionRow({
   return (
     <li>
       <Link
-        to={`/campaign/${encodeURIComponent(campaignId)}/${encodeURIComponent(
-          mission.id,
-        )}`}
+        to={missionPath(campaignId, mission.id)}
+        onClick={
+          onOpen &&
+          ((e) => {
+            e.preventDefault();
+            onOpen(mission);
+          })
+        }
         className="flex items-center gap-3 rounded-lg border border-border/50 bg-card p-3 transition-colors hover:border-border hover:bg-accent/50"
       >
         {inner}
