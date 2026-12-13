@@ -329,3 +329,40 @@ describe("parseCampaignJson - attached units", () => {
     expect(c!.units?.[0].name).toBe("tank");
   });
 });
+
+describe("parseCampaignJson - campaign map", () => {
+  const source = {
+    source: "generated",
+    style: "galaxy",
+    seed: 1,
+    nodeCount: 8,
+  };
+  const withMap = (map: unknown, location?: unknown) =>
+    JSON.stringify({
+      ...JSON.parse(campaignJson({ location })),
+      map,
+    });
+
+  it("adds no keys to a campaign with no map", () => {
+    const c = parseCampaignJson(campaignJson());
+    expect(c).not.toHaveProperty("map");
+    expect(c!.missions[0]).not.toHaveProperty("location");
+  });
+
+  it("keeps the map and a mission's location", () => {
+    const c = parseCampaignJson(withMap({ source }, "n3"));
+    expect(c!.map).toEqual({ source });
+    expect(c!.missions[0].location).toBe("n3");
+  });
+
+  it("drops a bad map and still loads the campaign", () => {
+    const c = parseCampaignJson(withMap("nope", "n3"));
+    expect(c!.missions).toHaveLength(1);
+    expect(c).not.toHaveProperty("map");
+  });
+
+  it.each([4, "", "   "])("leaves out a location of %j", (location) => {
+    const c = parseCampaignJson(withMap({ source }, location));
+    expect(c!.missions[0]).not.toHaveProperty("location");
+  });
+});

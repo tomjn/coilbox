@@ -209,6 +209,21 @@ describe("a copy of a campaign", () => {
     expect(campaign.missions[0].snapshot).toEqual(source.missions[0].snapshot);
   });
 
+  it("keeps the map and its missions' locations", async () => {
+    const source = campaignNamed({
+      map: {
+        source: { source: "handmade", id: "isles" },
+        names: { n1: "Home" },
+      },
+      missions: [missionNamed("m1", { location: "n1" })],
+    });
+
+    const { campaign } = await duplicateCampaign(source, "Copy");
+
+    expect(campaign.map).toEqual(source.map);
+    expect(campaign.missions[0].location).toBe("n1");
+  });
+
   // The mission id is a stable node id, and the scenario id is also the
   // `missions/<id>/` folder a compiled mission is written into and the value of
   // the `coilbox_mission` modoption. Import keeps both for the same reason.

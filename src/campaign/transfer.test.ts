@@ -165,6 +165,26 @@ describe("parseCampaignExport", () => {
     expect(parsed?.campaign.title).toBe("Test");
   });
 
+  it("keeps a campaign's map and its missions' locations", () => {
+    const placed: Campaign = {
+      ...withMission(),
+      map: {
+        source: {
+          source: "generated",
+          style: "theatre",
+          seed: 7,
+          nodeCount: 12,
+        },
+        names: { n1: "Home" },
+      },
+      missions: [{ ...withMission().missions[0], location: "n1" }],
+    };
+    const json = JSON.stringify(wrapCampaignForExport(placed));
+    const parsed = parseCampaignExport(json)?.campaign;
+    expect(parsed?.map).toEqual(placed.map);
+    expect(parsed?.missions[0].location).toBe("n1");
+  });
+
   it("reports a scenario-free export as carrying no media at all", () => {
     const json = JSON.stringify(wrapCampaignForExport(campaign));
     expect(parseCampaignExport(json)?.media).toBeNull();

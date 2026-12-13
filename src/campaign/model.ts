@@ -6,6 +6,7 @@ import {
   parseSetup,
   type Scenario,
 } from "../scenario/model";
+import { type CampaignMap, parseCampaignMap } from "./map/source";
 
 /**
  * Campaign schema — the single source of truth for the shape of a campaign
@@ -172,6 +173,8 @@ export interface CampaignMission {
   disabledUnits: string[];
   /** Playable even if the previous mission is incomplete. */
   skippable: boolean;
+  /** The id of a location on the campaign's map. */
+  location?: string;
 }
 
 /**
@@ -246,6 +249,8 @@ export interface Campaign {
    * those names pointed into (issue #5484).
    */
   briefingFiles?: Record<string, ImageRef>;
+  /** The map the missions are placed on. Absent on a campaign that is a list. */
+  map?: CampaignMap;
   createdAt: string;
   updatedAt: string;
 }
@@ -556,8 +561,13 @@ export function parseCampaignJson(json: string): Campaign | null {
       scenario,
       disabledUnits: stringArray(m.disabledUnits),
       skippable: m.skippable === true,
+      ...(typeof m.location === "string" && m.location.trim() !== ""
+        ? { location: m.location }
+        : {}),
     });
   }
+
+  const map = parseCampaignMap(d.map);
 
   return {
     schemaVersion: 1,
@@ -573,6 +583,7 @@ export function parseCampaignJson(json: string): Campaign | null {
     missions,
     units: parseUnits(d.units),
     briefingFiles: parseBriefingFiles(d.briefingFiles),
+    ...(map ? { map } : {}),
     createdAt: typeof d.createdAt === "string" ? d.createdAt : "",
     updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : "",
   };
