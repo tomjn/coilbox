@@ -270,6 +270,13 @@ interface GalaxyViewProps {
    */
   startFocused?: boolean;
   /**
+   * Open on this node with no intro, then ease out to the framed overview once
+   * the loading screen is gone. For a player coming back from it. Under reduce
+   * motion the view opens on the overview. Keep it stable, because a new value
+   * rebuilds the scene.
+   */
+  easeOutFrom?: string;
+  /**
    * Shift the framed centre rightward by this fraction of the scene extent, so
    * the previewed faction lands in the visible area to the *left* of an
    * overlay panel (e.g. the run-setup panel pinned to the right) instead of
@@ -639,6 +646,7 @@ export function GalaxyView({
   depthMood = false,
   focusNodeId,
   startFocused = false,
+  easeOutFrom,
   focusBiasX = 0,
   frameLeft = 0,
   terrainPixels,
@@ -834,6 +842,8 @@ export function GalaxyView({
   const loading =
     !!terrainSpec && (!levelled || forestPending || drawn.stage !== "ready");
   const fade = useMapLoadingFade(loading, reduceMotion);
+  const coveredRef = useRef(fade.shown);
+  coveredRef.current = fade.shown;
   // The stages done and the one under way. Once ready, the last stage stays
   // up, finished, while the screen fades.
   const stagesDone: string[] = [];
@@ -1861,7 +1871,9 @@ export function GalaxyView({
     // lead, so it is drawn finished.
     const opensFocused =
       startFocused && !!focusRef.current && positions.has(focusRef.current);
-    let introActive = animateIntro && !opensFocused;
+    const leaving =
+      easeOutFrom && positions.has(easeOutFrom) ? easeOutFrom : undefined;
+    let introActive = animateIntro && !opensFocused && !leaving;
     let introStartedAt = -1;
     if (introActive) {
       camera.position.copy(introFrom);
@@ -1890,6 +1902,7 @@ export function GalaxyView({
       reduceMotion,
       extent * focusBiasX,
     );
+    if (leaving) cameraFocus.easeOutFrom(leaving);
     applyFocusRef.current = () => {
       cameraFocus.apply(false);
       requestRender();
@@ -1944,7 +1957,9 @@ export function GalaxyView({
       framedPos.copy(towards).setLength(distance).add(mapCentre);
       introTo.copy(framedPos);
       pullBack(framedTarget);
-      if (cameraTaken || cameraFocus.isFocused()) return;
+      // A focus or an ease has the camera. An ease out ends on the new framing.
+      if (cameraTaken || cameraFocus.isFocused() || cameraFocus.isAnimating())
+        return;
       controls?.target.copy(framedTarget);
       camera.position.copy(introActive ? introFrom : framedPos);
       camera.lookAt(framedTarget);
@@ -2010,7 +2025,9 @@ export function GalaxyView({
 
         // Camera focus ease (in on a node / back to the overview). Never
         // during the intro, so the two never drive the camera in one frame.
-        if (!introActive) cameraFocus.tick(now);
+        // An ease out of a node waits for the loading screen to go.
+        if (!introActive && !(cameraFocus.isWaiting() && coveredRef.current))
+          cameraFocus.tick(now);
 
         if (effects) {
           uTime.value = now / 1000;
@@ -2252,6 +2269,7 @@ export function GalaxyView({
     depthMood,
     focusBiasX,
     startFocused,
+    easeOutFrom,
     terrainSpec,
     terrainColor,
     terrainBiomes,

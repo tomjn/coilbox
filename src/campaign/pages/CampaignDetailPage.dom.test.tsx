@@ -12,10 +12,12 @@ import {
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import {
+  Link,
   MemoryRouter,
   Route,
   Routes,
   useLocation,
+  useNavigate,
   useParams,
 } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -78,6 +80,7 @@ vi.mock("@lingui/react/macro", () => ({
 }));
 
 const { default: CampaignDetailPage } = await import("./CampaignDetailPage");
+const { cameFromMission } = await import("../returnState");
 
 const ready: CampaignMapState = {
   state: "ready",
@@ -88,7 +91,20 @@ const ready: CampaignMapState = {
 
 function Briefing() {
   h.briefingState = useLocation().state;
-  return <p>Briefing {useParams().missionId}</p>;
+  const navigate = useNavigate();
+  const { missionId = "" } = useParams();
+  return (
+    <>
+      <p>Briefing {missionId}</p>
+      <button type="button" onClick={() => navigate(-1)}>
+        browser back
+      </button>
+      <Link to="/campaign/c1" state={cameFromMission(missionId)}>
+        Back
+      </Link>
+      <Link to="/campaign/c1">elsewhere</Link>
+    </>
+  );
 }
 
 function open(map: CampaignMapState) {
@@ -195,6 +211,59 @@ describe("a campaign with its map ready", () => {
     } finally {
       second.location = "b";
     }
+  });
+});
+
+describe("coming back from a briefing", () => {
+  const leaveFor = (title: string) => {
+    open(ready);
+    clickRow(title);
+    wait(FOCUS_MS);
+    h.views.length = 0;
+  };
+
+  it.each(["browser back", "Back"])(
+    "opens on the mission's location and eases out, by %s",
+    (how) => {
+      leaveFor("Second");
+      clickRow(how);
+      expect(view().easeOutFrom).toBe("b");
+      expect(view().focusId).toBeNull();
+    },
+  );
+
+  it("does the same when the briefing opened at once", () => {
+    h.reduceMotion = true;
+    open(ready);
+    clickRow("Second");
+    clickRow("browser back");
+    expect(view().easeOutFrom).toBe("b");
+  });
+
+  it("opens any other way with the intro", () => {
+    leaveFor("Second");
+    clickRow("elsewhere");
+    expect(view().easeOutFrom).toBeUndefined();
+  });
+
+  it("forgets the mission once it has shown it", () => {
+    leaveFor("Second");
+    clickRow("Back");
+    clickRow("First");
+    wait(FOCUS_MS);
+    h.views.length = 0;
+    clickRow("browser back");
+    expect(view().easeOutFrom).toBe("a");
+    // Back past that visit to the briefing, then forward onto the page again.
+    clickRow("Second");
+    wait(FOCUS_MS);
+    clickRow("elsewhere");
+    expect(view().easeOutFrom).toBeUndefined();
+  });
+
+  it("is not set on a first visit", () => {
+    open(ready);
+    expect(view().easeOutFrom).toBeUndefined();
   });
 });
 

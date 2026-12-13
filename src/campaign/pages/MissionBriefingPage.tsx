@@ -26,6 +26,7 @@ import { useCampaignMap } from "../map/useCampaignMap";
 import type { MissionNeed } from "../missionNeeds";
 import type { Campaign, CampaignMission } from "../model";
 import { missionStates } from "../progress";
+import { cameFromMission } from "../returnState";
 import { useMissionRun } from "../run";
 import { BriefingProse } from "./components/Briefing";
 import { CampaignImage } from "./components/CampaignImage";
@@ -79,7 +80,7 @@ function MissionBriefing({
   if (loading) {
     return (
       <div className="flex h-full flex-col p-4">
-        <BackLink campaignId={id} />
+        <BackLink campaignId={id} missionId={missionId} />
       </div>
     );
   }
@@ -87,7 +88,7 @@ function MissionBriefing({
   if (!loaded || !mission) {
     return (
       <div className="flex h-full flex-col gap-4 p-4">
-        <BackLink campaignId={id} />
+        <BackLink campaignId={id} missionId={missionId} />
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center">
           <p className="text-sm text-muted-foreground">
             <Trans>This mission isn't part of the campaign.</Trans>
@@ -231,7 +232,7 @@ function MissionStage({
       />
 
       <div className="relative z-10 flex h-full min-h-0 flex-col p-4">
-        <BackLink campaignId={campaign.id} />
+        <BackLink campaignId={campaign.id} missionId={mission.id} />
 
         <div className="flex min-h-0 flex-1 items-end">
           {/* Two hard blocks, and they are not the same block. A mission that
@@ -258,9 +259,9 @@ function MissionStage({
               {run.phase === "checking" && <Checking />}
               {run.phase === "result" && <ResultPrompt run={run} />}
               {run.phase === "victory" && (
-                <Victory campaign={campaign} run={run} />
+                <Victory campaign={campaign} mission={mission} run={run} />
               )}
-              {run.phase === "defeat" && <Defeat run={run} />}
+              {run.phase === "defeat" && <Defeat mission={mission} run={run} />}
             </>
           )}
         </div>
@@ -541,9 +542,11 @@ function ResultPrompt({ run }: { run: ReturnType<typeof useMissionRun> }) {
 
 function Victory({
   campaign,
+  mission,
   run,
 }: {
   campaign: Campaign;
+  mission: CampaignMission;
   run: ReturnType<typeof useMissionRun>;
 }) {
   const next = run.nextMission;
@@ -576,6 +579,7 @@ function Victory({
         ) : null}
         <Link
           to={`/campaign/${encodeURIComponent(campaign.id)}`}
+          state={cameFromMission(mission.id)}
           className={cn(buttonVariants({ variant: "outline" }))}
         >
           <Trans>Back to campaign</Trans>
@@ -585,7 +589,13 @@ function Victory({
   );
 }
 
-function Defeat({ run }: { run: ReturnType<typeof useMissionRun> }) {
+function Defeat({
+  mission,
+  run,
+}: {
+  mission: CampaignMission;
+  run: ReturnType<typeof useMissionRun>;
+}) {
   const { id } = useParams();
   return (
     <PhaseCard className="result-stamp">
@@ -605,6 +615,7 @@ function Defeat({ run }: { run: ReturnType<typeof useMissionRun> }) {
         </Button>
         <Link
           to={`/campaign/${encodeURIComponent(id ?? "")}`}
+          state={cameFromMission(mission.id)}
           className={cn(buttonVariants({ variant: "outline" }))}
         >
           <Trans>Back to campaign</Trans>
@@ -624,10 +635,17 @@ function AutoDetectedNote() {
   );
 }
 
-function BackLink({ campaignId }: { campaignId?: string }) {
+function BackLink({
+  campaignId,
+  missionId,
+}: {
+  campaignId?: string;
+  missionId?: string;
+}) {
   return (
     <Link
       to={`/campaign/${encodeURIComponent(campaignId ?? "")}`}
+      state={missionId && cameFromMission(missionId)}
       className="inline-flex w-fit items-center gap-1 rounded bg-black/30 px-2 py-1 text-xs text-white backdrop-blur-sm hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
     >
       <ArrowLeft className="size-3.5" /> <Trans>Back</Trans>

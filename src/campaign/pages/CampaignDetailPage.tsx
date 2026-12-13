@@ -10,7 +10,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { FOCUS_MS } from "../../conquest/galaxy3d/focus";
 import { HUD_CARD_CLASS } from "../../conquest/pages/components/hudChrome";
 import { SkeletonList } from "../../content/pages/components/states";
@@ -26,6 +26,7 @@ import { missionAtLocation } from "../map/route";
 import { useCampaignMap } from "../map/useCampaignMap";
 import type { Campaign, CampaignMission, ProgressFile } from "../model";
 import { type MissionState, missionStates } from "../progress";
+import { cameFromMission, missionCameFrom } from "../returnState";
 import { CampaignIconBox, CampaignImage } from "./components/CampaignImage";
 
 /**
@@ -39,7 +40,8 @@ import { CampaignIconBox, CampaignImage } from "./components/CampaignImage";
  * mission with no manual refresh.
  *
  * A campaign with a map draws it in place of the list, with the list as a rail
- * beside it.
+ * beside it. A player coming back from a mission's briefing finds the camera on
+ * that mission's location, easing out to the whole map.
  */
 export default function CampaignDetailPage() {
   // Campaign play runs full width. The nav stays reachable from the top bar.
@@ -81,10 +83,12 @@ export default function CampaignDetailPage() {
   );
 }
 
+function campaignPath(campaignId: string): string {
+  return `/campaign/${encodeURIComponent(campaignId)}`;
+}
+
 function missionPath(campaignId: string, missionId: string): string {
-  return `/campaign/${encodeURIComponent(campaignId)}/${encodeURIComponent(
-    missionId,
-  )}`;
+  return `${campaignPath(campaignId)}/${encodeURIComponent(missionId)}`;
 }
 
 function LoadedPage({
@@ -102,6 +106,13 @@ function LoadedPage({
   );
   const navigate = useNavigate();
   const reduceMotion = useReduceMotion();
+  const { state: historyState } = useLocation();
+  // The mission whose briefing the player is coming back from. It is read once
+  // and then dropped from history, so a later visit opens as any other does.
+  const [cameFrom] = useState(() => missionCameFrom(historyState));
+  useEffect(() => {
+    if (cameFrom) navigate(campaignPath(campaign.id), { replace: true });
+  }, [cameFrom, campaign.id, navigate]);
   // The mission the camera is easing in on, before its briefing opens.
   const [opening, setOpening] = useState<{
     missionId: string;
@@ -120,13 +131,19 @@ function LoadedPage({
     return () => observer.disconnect();
   }, [panel]);
 
-  // The briefing frames its map beside the same panel, so the location stays
-  // where this page leaves it.
+  // Marks this page's own history entry first, so the browser's back finds the
+  // mission there. The briefing frames its map beside the same panel, so the
+  // location stays where this page leaves it.
   const openBriefing = useCallback(
-    (missionId: string) =>
+    (missionId: string) => {
+      navigate(campaignPath(campaign.id), {
+        replace: true,
+        state: cameFromMission(missionId),
+      });
       navigate(missionPath(campaign.id, missionId), {
         state: { frameLeft: panelRight },
-      }),
+      });
+    },
     [campaign.id, navigate, panelRight],
   );
 
@@ -176,6 +193,9 @@ function LoadedPage({
             }}
             focusId={opening?.location ?? null}
             frameLeft={panelRight}
+            easeOutFrom={
+              campaign.missions.find((m) => m.id === cameFrom)?.location
+            }
             className="absolute inset-0"
           />
         )}

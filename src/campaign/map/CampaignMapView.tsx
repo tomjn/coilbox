@@ -36,6 +36,7 @@ export function CampaignMapView({
   onSelect,
   focusId,
   startFocused,
+  easeOutFrom,
   focusBiasX,
   frameLeft,
   inert = false,
@@ -54,6 +55,8 @@ export function CampaignMapView({
   focusId: string | null;
   /** Open on `focusId` rather than flying in to it. */
   startFocused?: boolean;
+  /** A location to open on and ease out from. */
+  easeOutFrom?: string;
   focusBiasX?: number;
   /** Pixels a side panel covers, for the whole map to be framed beside it. */
   frameLeft?: number;
@@ -135,6 +138,7 @@ export function CampaignMapView({
       onSelect={onSelect}
       focusNodeId={focusId}
       startFocused={startFocused}
+      easeOutFrom={easeOutFrom}
       focusBiasX={focusBiasX}
       frameLeft={frameLeft}
       paused={yieldToGame}
