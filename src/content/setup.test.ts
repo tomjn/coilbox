@@ -4,10 +4,17 @@ import { deriveSetup } from "./setup";
 
 const root = (
   engines: number,
-  opts: { exists?: boolean; valid?: boolean; source?: "manual" | "auto" } = {},
+  opts: {
+    exists?: boolean;
+    valid?: boolean;
+    source?: "manual" | "auto";
+    readOnly?: boolean;
+    path?: string;
+  } = {},
 ) => ({
   id: "r1",
-  path: "/p",
+  path: opts.path ?? "/p",
+  readOnly: opts.readOnly ?? false,
   source: opts.source ?? ("manual" as const),
   kind: "data" as const,
   origins: [],
@@ -85,6 +92,40 @@ describe("deriveSetup", () => {
       "/std",
     );
     expect(s).toMatchObject({ needsFolder: false, needsEngine: true });
+    expect(s.missingRoot).toBeUndefined();
+  });
+
+  const derive = (...roots: ReturnType<typeof root>[]) =>
+    deriveSetup({ schemaVersion: 1, roots } as unknown as ContentState, "/std");
+
+  it("needsFolder when every root is read only, engine or not", () => {
+    expect(derive(root(1, { readOnly: true }))).toMatchObject({
+      needsFolder: true,
+      needsEngine: false,
+      complete: false,
+    });
+    expect(derive(root(0, { readOnly: true }))).toMatchObject({
+      needsFolder: true,
+      needsEngine: false,
+    });
+  });
+
+  it("counts a read only root's engine once there is a writable folder", () => {
+    expect(
+      derive(root(1, { readOnly: true }), root(0, { path: "/std" })),
+    ).toMatchObject({ needsFolder: false, complete: true });
+  });
+
+  it("offers no folder when the standard one was made read only", () => {
+    expect(derive(root(1, { readOnly: true, path: "/std" }))).toMatchObject({
+      needsFolder: false,
+      complete: true,
+    });
+  });
+
+  it("does not offer to recreate a missing read only folder", () => {
+    const s = derive(root(0, { exists: false, valid: false, readOnly: true }));
+    expect(s.needsFolder).toBe(true);
     expect(s.missingRoot).toBeUndefined();
   });
 });

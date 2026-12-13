@@ -22,6 +22,9 @@ export interface SetupStatus {
  * A root only counts once it actually exists on disk and validates — the backend
  * re-checks this on every load, so a folder or engine deleted between runs drops
  * out of the gate here instead of leaving setup wrongly "complete".
+ *
+ * A read only root does not meet the need for a folder, as nothing can be
+ * downloaded into it, but its engines still count.
  */
 export function deriveSetup(
   state: ContentState | null,
@@ -29,10 +32,17 @@ export function deriveSetup(
 ): SetupStatus {
   const roots = state?.roots ?? [];
   const usable = roots.filter((r) => r.exists && r.valid);
-  const needsFolder = usable.length === 0;
+  // A player who made the standard folder itself read only has no other folder
+  // to be offered in its place.
+  const standardLocked = usable.some(
+    (r) => r.readOnly && r.path === standardPath,
+  );
+  const needsFolder = !standardLocked && usable.every((r) => r.readOnly);
   const hasEngine = usable.some((r) => r.engines.length > 0);
   const needsEngine = !needsFolder && !hasEngine;
-  const missingRoot = roots.find((r) => !r.exists && r.source === "manual");
+  const missingRoot = roots.find(
+    (r) => !r.exists && r.source === "manual" && !r.readOnly,
+  );
   return {
     needsFolder,
     needsEngine,
