@@ -13,6 +13,7 @@ import type { UnitModelResult, UnitModelTexture } from "./bindings";
 const loaded: string[] = [];
 const painted: THREE.Material[] = [];
 const masked: THREE.Material[] = [];
+const inversions: (boolean | undefined)[] = [];
 
 vi.mock("@/lib/springTexture", () => ({
   TEAM_COLOUR: 0x1028cc,
@@ -21,8 +22,13 @@ vi.mock("@/lib/springTexture", () => ({
     return new THREE.Texture();
   },
   springTextureFailed: () => false,
-  paintTeamColour: (material: THREE.Material) => {
+  paintTeamColour: (
+    material: THREE.Material,
+    _colour: unknown,
+    invert?: boolean,
+  ) => {
     painted.push(material);
+    inversions.push(invert);
   },
   cutOutHiddenPixels: (material: THREE.Material) => {
     masked.push(material);
@@ -82,6 +88,7 @@ beforeEach(() => {
   loaded.length = 0;
   painted.length = 0;
   masked.length = 0;
+  inversions.length = 0;
 });
 
 describe("buildModel", () => {
@@ -99,6 +106,29 @@ describe("buildModel", () => {
   it("paints it with no second texture named at all", () => {
     const built = buildModel(model({ texture2: undefined }));
     expect(painted).toHaveLength(1);
+    built.dispose();
+  });
+
+  /**
+   * The engine reads an Assimp model's mask from the first texture's alpha too,
+   * inverted when the worker says so: the metafile's `invertteamcolor`, unset or
+   * true, on a texture that is not a `.dds`.
+   */
+  it.each([
+    ["inverted", true, true],
+    ["as it is", false, false],
+    ["as it is when the worker says nothing", undefined, false],
+  ])("paints an Assimp model's mask %s", (_, invertTeamColour, inverted) => {
+    const built = buildModel(
+      model({
+        format: "dae",
+        path: "objects3d/test.dae",
+        texture2: undefined,
+        invertTeamColour,
+      }),
+    );
+    expect(painted).toHaveLength(1);
+    expect(inversions).toEqual([inverted]);
     built.dispose();
   });
 

@@ -4214,6 +4214,9 @@ export interface UnitModelResult {
    *  Drawn plain grey, so the count is worth showing. A face whose entry did
    *  resolve is drawn in its real colour and is not counted here. */
   paletteFaces: number;
+  /** The team-colour mask is the first texture's alpha turned over: an Assimp
+   *  model whose metafile leaves `invertteamcolor` on. */
+  invertTeamColour?: boolean;
   errors: string[];
 }
 

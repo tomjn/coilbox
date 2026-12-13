@@ -180,6 +180,8 @@ export function releaseSpringTexture(url: string): void {
  */
 interface SpringShading {
   teamColour?: THREE.Color;
+  /** The mask is the alpha turned over. */
+  invertMask?: boolean;
   cutOut?: boolean;
 }
 
@@ -199,7 +201,8 @@ function shade(
 ): void {
   const shaded: SpringShading = { ...shading.get(material), ...change };
   shading.set(material, shaded);
-  const { teamColour, cutOut } = shaded;
+  const { teamColour, invertMask, cutOut } = shaded;
+  const team = invertMask ? "team-inverted" : "team";
 
   material.onBeforeCompile = (shader) => {
     if (teamColour) {
@@ -211,7 +214,7 @@ function shade(
         )
         .replace(
           "#include <map_fragment>",
-          "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, teamColour, diffuseColor.a);",
+          `#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, teamColour, ${invertMask ? "1.0 - diffuseColor.a" : "diffuseColor.a"});`,
         );
     }
     if (cutOut) {
@@ -227,7 +230,7 @@ function shade(
   // Without a key of its own three reuses the unpatched program it compiled for
   // another material with the same parameters.
   material.customProgramCacheKey = () =>
-    `coilbox-spring:${teamColour ? "team" : ""}:${cutOut ? "cutout" : ""}`;
+    `coilbox-spring:${teamColour ? team : ""}:${cutOut ? "cutout" : ""}`;
 }
 
 /**
@@ -241,7 +244,10 @@ function shade(
  * texture is "diffuse color (RGB) and teamcolor (A)", the second is "glow (R),
  * reflectivity (G) and 1-bit Alpha (A)".
  *
- * Only for an `.s3o`. A `.3do`'s texture alpha is reflectivity, which the engine
+ * The engine's Assimp loader reads the same mask, turned over first when the
+ * model's metafile leaves `invertteamcolor` on, which `invert` says.
+ *
+ * Never for a `.3do`, whose texture alpha is reflectivity, which the engine
  * moves into the second texture's green rather than reading as a mask.
  *
  * The alpha itself never leaves the shader, because three's own
@@ -250,8 +256,12 @@ function shade(
 export function paintTeamColour(
   material: THREE.MeshStandardMaterial,
   colour: THREE.ColorRepresentation = TEAM_COLOUR,
+  invert = false,
 ): void {
-  shade(material, { teamColour: new THREE.Color(colour) });
+  shade(material, {
+    teamColour: new THREE.Color(colour),
+    invertMask: invert,
+  });
 }
 
 /** Where a material says its team colour is not decided yet. */

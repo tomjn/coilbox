@@ -429,7 +429,26 @@ pub(crate) fn read_model(
         resolve_texture(us, &sources, &format, teamtex, cache, tex);
     }
     rename_empty_textures(&mut out);
+    out.invert_team_colour = team_colour_inverted(&out.format, &meta, &out.textures);
     out
+}
+
+/// Whether the engine turns over the alpha of the model's first texture before
+/// reading its team-colour mask.
+///
+/// Only its Assimp loader asks for that (`invertteamcolor` in `AssParser.cpp`),
+/// and `CBitmap::InvertAlpha` does nothing to a compressed bitmap, so never for
+/// a `.dds`.
+fn team_colour_inverted(
+    format: &str,
+    meta: &coilbox_assimp::Metafile,
+    textures: &[ModelTexture],
+) -> bool {
+    coilbox_assimp::EXTENSIONS.contains(&format)
+        && meta.invert_team_colour
+        && !textures
+            .iter()
+            .any(|t| t.source.to_lowercase().ends_with(".dds"))
 }
 
 /// An archive a texture can be found in: its handle, and its member listing as
@@ -787,6 +806,7 @@ fn from_s3o(path: &str, model: &coilbox_s3o::Model) -> UnitModelOutput {
             .unwrap_or_default(),
         texture2: mask,
         palette_faces: 0,
+        invert_team_colour: false,
         errors: Vec::new(),
     }
 }
@@ -1026,6 +1046,7 @@ fn from_assimp(path: &str, model: &coilbox_assimp::Model, format: &str) -> UnitM
             .unwrap_or_default(),
         texture2: None,
         palette_faces: 0,
+        invert_team_colour: false,
         errors: Vec::new(),
     }
 }
@@ -1108,6 +1129,7 @@ fn from_3do(
         // face by face, and `resolve_texture` flags them instead.
         texture2: None,
         palette_faces,
+        invert_team_colour: false,
         errors: Vec::new(),
     }
 }
@@ -1860,6 +1882,33 @@ mod tests {
             table["pieces"]["Turret"]["barrel"]["rotatey"],
             serde_json::json!(90)
         );
+    }
+
+    /// The engine inverts an Assimp model's mask unless the metafile says not
+    /// to, and never inverts a `.dds`.
+    #[test]
+    fn the_team_colour_mask_is_inverted_as_the_engine_would() {
+        let tex = |source: &str| {
+            vec![ModelTexture {
+                source: source.to_string(),
+                ..Default::default()
+            }]
+        };
+        let meta = |value| coilbox_assimp::Metafile::from_value(&value);
+        let unset = meta(serde_json::json!({}));
+        let on = meta(serde_json::json!({ "invertteamcolor": true }));
+        let off = meta(serde_json::json!({ "invertteamcolor": false }));
+        let png = tex("unittextures/skin.png");
+        assert!(team_colour_inverted("dae", &unset, &png));
+        assert!(team_colour_inverted("obj", &on, &png));
+        assert!(!team_colour_inverted("dae", &off, &png));
+        assert!(!team_colour_inverted(
+            "dae",
+            &unset,
+            &tex("unittextures/skin.DDS")
+        ));
+        // The default metafile says "invert", but only Assimp models have one.
+        assert!(!team_colour_inverted("s3o", &unset, &png));
     }
 
     /// A name with a quote, a backslash or a control character in it must still

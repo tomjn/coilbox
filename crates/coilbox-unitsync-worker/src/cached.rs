@@ -124,9 +124,11 @@ pub fn skirmish_ais(dir: &Path, engine_lib: &Path, game: Option<&Path>) -> Optio
 
 // ---- unit models
 
-/// Bump when [`ModelEntry`] changes shape, so a record from an older build is
-/// read again instead of returning an old answer.
-pub const ENTRY_VERSION: u32 = 1;
+/// Bump when [`ModelEntry`] or the model it names changes shape, so a record
+/// from an older build is read again instead of returning an old answer.
+///
+/// 2: the model says whether its team-colour mask is inverted (#5915).
+pub const ENTRY_VERSION: u32 = 2;
 
 /// What a unit's model came to, stored under the game's cache key (issue
 /// #3724).
