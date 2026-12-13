@@ -18827,6 +18827,7 @@ msgstr "Ends the mission with a team's side losing, and everyone else winning."
 msgid "Ends the mission with a team's side winning."
 msgstr "Ends the mission with a team's side winning."
 
+#: src/campaign/map/overlay.ts
 #: src/hub/preview.ts
 msgid "Enemies"
 msgstr "Enemies"
@@ -50239,6 +50240,7 @@ msgstr "Yesterday"
 msgid "you"
 msgstr "you"
 
+#: src/campaign/map/overlay.ts
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx

@@ -22909,6 +22909,7 @@ msgstr "Τερματίζει την αποστολή με ήττα της πλε
 msgid "Ends the mission with a team's side winning."
 msgstr "Τερματίζει την αποστολή με νίκη της πλευράς μιας ομάδας."
 
+#: src/campaign/map/overlay.ts
 #: src/hub/preview.ts
 #, fuzzy
 msgid "Enemies"
@@ -61193,6 +61194,7 @@ msgstr "Χθες"
 msgid "you"
 msgstr "εσείς"
 
+#: src/campaign/map/overlay.ts
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx
