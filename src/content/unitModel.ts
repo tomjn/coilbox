@@ -7,9 +7,9 @@
  *
  * Every model format arrives already flattened by the worker into a tree of
  * pieces holding indexed triangle batches, so there is little format-specific
- * work here: which loader reads a texture file, the `.3do` palette, and the
- * team-colour mask that only an `.s3o` carries. A format with none of those,
- * such as a `.dae`, falls through all three and is drawn plainly textured.
+ * work here: which loader reads a texture file, the `.3do` palette, the
+ * team-colour mask in the alpha of every other format's texture, and the
+ * cut-out mask that only an `.s3o` is drawn with.
  */
 
 import * as THREE from "three";
@@ -379,11 +379,13 @@ export function buildModel(
       metalness: 0.05,
       side: THREE.DoubleSide,
     });
-    // Only an `.s3o` keeps a team-colour mask in its texture's alpha. A `.3do`
-    // keeps reflectivity there and names its team-colour regions face by face,
-    // which is the `texture?.teamColour` branch above.
+    // An `.s3o` and an Assimp model keep a team-colour mask in their texture's
+    // alpha. A `.3do` keeps reflectivity there and names its team-colour regions
+    // face by face, which is the `texture?.teamColour` branch above.
+    if (file && model.format !== "3do") {
+      paintTeamColour(material, teamColour, model.invertTeamColour ?? false);
+    }
     if (file && model.format === "s3o") {
-      paintTeamColour(material, teamColour);
       // The second texture masks out the pixels the engine never draws, and
       // every material of one model shares it: an `.s3o` names one pair for the
       // whole model. A model that names no second texture, or whose second

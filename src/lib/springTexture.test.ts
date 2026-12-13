@@ -62,6 +62,23 @@ describe("paintTeamColour", () => {
     );
   });
 
+  /**
+   * The engine inverts an Assimp model's mask before mixing on it, when the
+   * metafile's `invertteamcolor` says so (`InvertAlpha` in
+   * `S3OTextureHandler.cpp`).
+   */
+  it("mixes on the alpha turned over when the mask is inverted", () => {
+    const material = new THREE.MeshStandardMaterial();
+    paintTeamColour(material, TEAM_COLOUR, true);
+    expect(compile(material).fragmentShader).toContain(
+      "diffuseColor.rgb = mix(diffuseColor.rgb, teamColour, 1.0 - diffuseColor.a);",
+    );
+    // Its own program, or three hands it the one compiled for a plain mask.
+    expect(material.customProgramCacheKey()).toBe(
+      "coilbox-spring:team-inverted:",
+    );
+  });
+
   /** The second texture is a glow and reflectivity map. Sampling it here is the
    *  bug this replaced: it painted every glowing part in the player's colour. */
   it("samples no second texture", () => {

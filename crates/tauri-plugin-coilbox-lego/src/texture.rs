@@ -52,6 +52,40 @@ pub struct Stored {
 /// same key, because the key is the content. That is also what makes refreshing
 /// an edited file cheap: only genuinely new bytes cost a write.
 pub fn store(dir: &Path, source: &Path) -> Result<Stored, String> {
+    let (name, bytes) = read_source(source)?;
+    let ext = extension(source);
+    let (ext, payload) = match to_webview_format(&ext, &bytes) {
+        Some(png) => ("png".to_string(), png),
+        None => (ext, bytes),
+    };
+    put(dir, name, &ext, payload)
+}
+
+/// [`store`], with the alpha turned over: what the engine draws an Assimp
+/// model's `tex1` with when the metafile's `invertteamcolor` is on, which an
+/// `.s3o` cannot ask for.
+///
+/// Always a PNG, named `<name>_inverted.png`. An export keeps a file the game
+/// already has, so under its own name the unit would be left naming the picture
+/// with the mask the wrong way round. A picture with no alpha decodes as opaque
+/// and comes out as no team colour at all, which is also what the engine draws.
+pub fn store_inverted(dir: &Path, source: &Path) -> Result<Stored, String> {
+    let (name, bytes) = read_source(source)?;
+    let mut image = coilbox_texture::decode(&extension(source), &bytes)
+        .ok_or_else(|| format!("could not decode {}", source.display()))?;
+    for pixel in image.pixels_mut() {
+        pixel[3] = 255 - pixel[3];
+    }
+    let payload = coilbox_texture::encode_png(&image)
+        .ok_or_else(|| format!("could not re-encode {}", source.display()))?;
+    let stem = name
+        .rsplit_once('.')
+        .map_or(name.as_str(), |(stem, _)| stem);
+    put(dir, format!("{stem}_inverted.png"), "png", payload)
+}
+
+/// A texture's file name and bytes, unless it is too big to be one.
+fn read_source(source: &Path) -> Result<(String, Vec<u8>), String> {
     let meta = std::fs::metadata(source)
         .map_err(|e| format!("could not read {}: {e}", source.display()))?;
     if meta.len() > MAX_TEXTURE_BYTES {
@@ -69,12 +103,11 @@ pub fn store(dir: &Path, source: &Path) -> Result<Stored, String> {
         .and_then(|n| n.to_str())
         .ok_or_else(|| format!("{} has no file name", source.display()))?
         .to_string();
-    let ext = extension(source);
-    let (ext, payload) = match to_webview_format(&ext, &bytes) {
-        Some(png) => ("png".to_string(), png),
-        None => (ext, bytes),
-    };
+    Ok((name, bytes))
+}
 
+/// Write `payload` under the key its content gives it, if it is not there yet.
+fn put(dir: &Path, name: String, ext: &str, payload: Vec<u8>) -> Result<Stored, String> {
     let key = format!("{}.{ext}", hex(&Sha256::digest(&payload)));
     let target = dir.join(&key);
     if !target.is_file() {

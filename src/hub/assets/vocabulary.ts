@@ -441,6 +441,8 @@ export function renderPixels(
  * never held rather than a change to one it has. Bumping for it would report
  * every top down render in the corpus as changed and redraw the lot.
  *
+ * 5: an Assimp model is painted with its team colour (#5915).
+ *
  * 4: the plan's frame grows to cover the model rather than stopping at one build
  * square (issue #2952). The pixel size is in the hash already, so on the hub the
  * units whose frame grew would have moved on their own and the 87% that did not
@@ -450,4 +452,4 @@ export function renderPixels(
  * somebody had already drawn would keep serving its old clipped picture and the
  * fix would reach nobody who had used the feature.
  */
-export const RENDER_VERSION = 4;
+export const RENDER_VERSION = 5;

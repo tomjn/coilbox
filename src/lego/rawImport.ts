@@ -211,11 +211,13 @@ export function storedTexture(texture: {
   key: string | null;
   name: string;
   source?: string | null;
+  invertAlpha?: boolean;
 }): LegoTexture {
   return {
     key: texture.key ?? "",
     name: texture.name,
     ...(texture.source ? { source: texture.source } : {}),
+    ...(texture.invertAlpha ? { invertAlpha: true } : {}),
   };
 }
 

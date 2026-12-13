@@ -89,6 +89,18 @@ describe("projectFromImport", () => {
     expect(build().project.imported?.sheetFromTop).toBeUndefined();
   });
 
+  /** A refresh has to turn the file over again, so the flag stays beside it. */
+  it("keeps that a texture was stored with its alpha turned over", () => {
+    const { project } = build({
+      texture: {
+        ...texture("aa11.png", "skin_inverted.png", "/game/skin.png"),
+        invertAlpha: true,
+      },
+    });
+    expect(project.imported?.texture?.invertAlpha).toBe(true);
+    expect(project.imported?.texture2?.invertAlpha).toBeUndefined();
+  });
+
   it("keeps the tree, and names every piece as a script can address it", () => {
     const { project } = build({
       root: piece("Base Plate", null, [

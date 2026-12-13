@@ -1319,6 +1319,10 @@ pub struct UnitModelOutput {
     /// count is reported rather than hidden. A face whose entry did resolve is
     /// drawn in its real colour and is not counted here.
     pub palette_faces: u32,
+    /// The team-colour mask is the first texture's alpha turned over: an Assimp
+    /// model whose metafile leaves `invertteamcolor` on.
+    #[serde(default)]
+    pub invert_team_colour: bool,
     pub errors: Vec<String>,
 }
 

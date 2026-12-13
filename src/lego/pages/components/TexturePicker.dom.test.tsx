@@ -58,7 +58,7 @@ function Offers({
 }
 
 function unit(
-  texture?: { source?: string },
+  texture?: { source?: string; invertAlpha?: boolean },
   texture2?: { source?: string },
 ): LegoImported {
   return {
@@ -150,6 +150,30 @@ describe("the texture reload offer", () => {
       called.find((c) => c.command === "lego_texture_import")?.args,
     ).toEqual({ path: "/a/skin.png" });
     expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("turns a file over again when the import stored it turned over", async () => {
+    const onChange = vi.fn();
+    render(
+      <Offers
+        imported={unit({ source: "/a/skin.png", invertAlpha: true })}
+        onChange={onChange}
+      />,
+    );
+    await waitFor(() => expect(watched()).toHaveLength(1));
+    act(() => emit({ path: "/a/skin.png" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reload" }));
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          texture: expect.objectContaining({ invertAlpha: true }),
+        }),
+      ),
+    );
+    expect(
+      called.find((c) => c.command === "lego_texture_import")?.args,
+    ).toEqual({ path: "/a/skin.png", invertAlpha: true });
   });
 
   it("offers the shading map separately", async () => {
