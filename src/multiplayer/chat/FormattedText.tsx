@@ -1,6 +1,8 @@
+import { useTheme } from "@picoframe/frame";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import type { ReactNode } from "react";
 import { dispatchDeepLink } from "../../deeplink/bus";
+import { ircColourStyle, stripIrcFormatting } from "./ircFormatting";
 import { jumbojiCount } from "./jumboji";
 import { splitOnNames } from "./nameHighlight";
 import { type Inline, keepMentionsOf, parseMessage } from "./parseMessage";
@@ -35,9 +37,10 @@ export function FormattedText({
 }) {
   // Jumboji: a message that is only a handful of emoji renders enlarged, the
   // way Slack/Discord do. Above the small cap it falls back to normal rendering.
-  const jumbo = jumbojiCount(text);
+  const words = stripIrcFormatting(text);
+  const jumbo = jumbojiCount(words);
   if (jumbo >= 1 && jumbo <= 3) {
-    return <span className="text-5xl leading-none">{text.trim()}</span>;
+    return <span className="text-5xl leading-none">{words.trim()}</span>;
   }
   const nodes = parseMessage(text);
   return (
@@ -97,6 +100,30 @@ function renderPlainText(
   );
 }
 
+/** A run in an IRC colour. With no background of its own it sits on the page's,
+ * which is what its colour is adjusted to read on. */
+function IrcColour({
+  fg,
+  bg,
+  children,
+}: {
+  fg?: number;
+  bg?: number;
+  children: ReactNode;
+}) {
+  const { resolved: theme } = useTheme();
+  return (
+    <span
+      className={
+        bg === undefined ? "rounded bg-background px-0.5" : "rounded px-0.5"
+      }
+      style={ircColourStyle(fg, bg, theme)}
+    >
+      {children}
+    </span>
+  );
+}
+
 function renderNode(
   n: Inline,
   key: string,
@@ -105,6 +132,12 @@ function renderNode(
   switch (n.type) {
     case "text":
       return renderPlainText(n.value, key, highlight);
+    case "colour":
+      return (
+        <IrcColour key={key} fg={n.fg} bg={n.bg}>
+          {render(n.children, highlight)}
+        </IrcColour>
+      );
     case "code":
       return (
         <code key={key} className="rounded bg-foreground/10 px-1 font-mono">

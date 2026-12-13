@@ -42,6 +42,7 @@ import {
 } from "./conversation";
 import { FriendBattleButton } from "./FriendBattleButton";
 import { FriendRow } from "./FriendRow";
+import { stripIrcFormatting } from "./ircFormatting";
 import { MemberActionsMenu } from "./MemberActionsMenu";
 import { PartySection } from "./PartySection";
 import { userPresence } from "./presence";
@@ -356,7 +357,7 @@ function ConnectionGroup({
                       <span className="truncate">{name}</span>
                       {topic && (
                         <span className="truncate text-xs font-normal text-muted-foreground">
-                          {topic}
+                          {stripIrcFormatting(topic)}
                         </span>
                       )}
                     </span>

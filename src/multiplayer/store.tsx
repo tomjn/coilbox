@@ -90,6 +90,7 @@ import {
   HIGHLIGHT_WORDS_KEY,
   matchesHighlight,
 } from "./chat/highlight";
+import { stripIrcFormatting } from "./chat/ircFormatting";
 import { triggerMentionCue } from "./chat/mentionCue";
 import { isConversationOpen } from "./chat/openConversations";
 import {
@@ -338,23 +339,24 @@ export function notifyMention(
 function mentionNotice(msg: ChatMsg, serverKey: string): NotifyInput {
   const from = msg.from;
   const where = msg.channel;
+  const body = stripIrcFormatting(msg.text);
   if (msg.kind === "private" || !where) {
     return {
       title: t`${from} mentioned you in a private message`,
-      body: msg.text,
+      body,
       to: conversationHref({ kind: "dm", peer: from }, serverKey),
     };
   }
   if (isBattleChannel(where)) {
     return {
       title: t`${from} mentioned you in battle chat`,
-      body: msg.text,
+      body,
       to: battleRoomHref(serverKey),
     };
   }
   return {
     title: t`${from} mentioned you in #${where}`,
-    body: msg.text,
+    body,
     to: conversationHref({ kind: "channel", name: where }, serverKey),
   };
 }

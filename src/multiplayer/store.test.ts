@@ -65,6 +65,15 @@ describe("notifyMention", () => {
     });
   });
 
+  it("leaves IRC codes out of the notification body", () => {
+    notifySpy.mockClear();
+    notifyMention(
+      { ...base, text: "\x0304hi \x02bob", channel: "main", kind: "said" },
+      "srv",
+    );
+    expect(notifySpy.mock.calls[0][0].body).toBe("hi bob");
+  });
+
   it("links a battle chat mention to the battle room", () => {
     notifySpy.mockClear();
     notifyMention(

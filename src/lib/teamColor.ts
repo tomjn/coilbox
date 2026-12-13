@@ -218,7 +218,7 @@ function relativeLuminance(hex: string): number {
 }
 
 /** WCAG contrast ratio (1..21) between two validated `#rrggbb` colours. */
-function contrastRatio(a: string, b: string): number {
+export function contrastRatio(a: string, b: string): number {
   const la = relativeLuminance(a);
   const lb = relativeLuminance(b);
   const lighter = Math.max(la, lb);

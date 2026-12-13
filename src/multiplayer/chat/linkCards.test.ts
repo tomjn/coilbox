@@ -1,6 +1,12 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { buildMapLink } from "../../deeplink/build";
-import { linkCardFor, linkCardsIn, mapNameForSlug, mapSlug } from "./linkCards";
+import {
+  firstWebLink,
+  linkCardFor,
+  linkCardsIn,
+  mapNameForSlug,
+  mapSlug,
+} from "./linkCards";
 
 const ID = "dQw4w9WgXcQ";
 const THUMB = `https://i.ytimg.com/vi/${ID}/hqdefault.jpg`;
@@ -181,4 +187,13 @@ it("matches a hub slug exactly and a BAR slug to the newest version", () => {
     "Supreme Isthmus v10",
   );
   expect(mapNameForSlug({ ...bar, slug: "nowhere" }, names)).toBeNull();
+});
+
+describe("links in coloured text", () => {
+  it("still gets a card", () => {
+    expect(linkCardsIn("\x034https://youtu.be/dQw4w9WgXcQ")).toHaveLength(1);
+    expect(firstWebLink("\x034https://example.com\x0f")).toBe(
+      "https://example.com",
+    );
+  });
 });

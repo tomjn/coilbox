@@ -48,6 +48,7 @@ import {
 } from "./emojiMenu";
 import { FormattedText, type NameHighlight } from "./FormattedText";
 import { type Format, formatSelection, listContinuation } from "./formatting";
+import { stripIrcFormatting } from "./ircFormatting";
 import { isBareAnimationLink } from "./linkCards";
 import { applyMention, mentionMatches, mentionQuery } from "./mentionMenu";
 import { foldNotices, summariseNotices } from "./noticeRuns";
@@ -645,7 +646,7 @@ export function ChatPane({
                     } else if (isNotice(m.kind)) {
                       const mark = markFor?.(m.from) ?? null;
                       const color = teamColour(m.from);
-                      const leaveReason = m.text;
+                      const leaveReason = stripIrcFormatting(m.text);
                       // Left-aligned like every other line (issue #3188) rather
                       // than centred, which put a join/leave notice a long way
                       // from the messages around it in a wide chat.

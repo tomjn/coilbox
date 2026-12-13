@@ -400,3 +400,72 @@ describe("keepMentionsOf", () => {
     });
   });
 });
+
+describe("parseMessage IRC codes", () => {
+  const text = (value: string) => ({ type: "text", value });
+
+  it("wraps coloured text in a colour token", () => {
+    expect(parseMessage("a \x034,1red\x0f b")).toEqual([
+      text("a "),
+      { type: "colour", fg: 4, bg: 1, children: [text("red")] },
+      text(" b"),
+    ]);
+  });
+
+  it("formats inside a coloured run", () => {
+    expect(parseMessage("\x033**go**")).toEqual([
+      {
+        type: "colour",
+        fg: 3,
+        children: [{ type: "bold", children: [text("go")] }],
+      },
+    ]);
+  });
+
+  it("ends a link at a colour code", () => {
+    expect(parseMessage("\x0312https://example.com\x0f!")).toEqual([
+      {
+        type: "colour",
+        fg: 12,
+        children: [{ type: "url", value: "https://example.com" }],
+      },
+      text("!"),
+    ]);
+  });
+
+  it("drops codes it does not render without splitting the text", () => {
+    expect(parseMessage("\x02**a\x1d b\x1f**\x16")).toEqual([
+      { type: "bold", children: [text("a b")] },
+    ]);
+  });
+
+  it("does not read a > after a colour change as a quote", () => {
+    expect(parseMessage("\x034red\x03 > x")).toEqual([
+      { type: "colour", fg: 4, children: [text("red")] },
+      text(" > x"),
+    ]);
+  });
+
+  it("still reads a quote on the line after a coloured one", () => {
+    expect(parseMessage("\x034red\n\x03> x")).toEqual([
+      { type: "colour", fg: 4, children: [text("red\n")] },
+      { type: "quote", children: [text("x")] },
+    ]);
+  });
+
+  it("finds a command behind a colour code", () => {
+    expect(parseMessage("\x034!start")).toEqual([
+      {
+        type: "colour",
+        fg: 4,
+        children: [{ type: "command", value: "!start" }],
+      },
+    ]);
+  });
+
+  it("checks mentions inside a colour", () => {
+    expect(keepMentionsOf(parseMessage("\x034@nobody"), [])).toEqual([
+      { type: "colour", fg: 4, children: [text("@nobody")] },
+    ]);
+  });
+});

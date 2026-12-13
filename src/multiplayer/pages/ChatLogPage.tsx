@@ -14,6 +14,7 @@ import {
 import { ChatLinkCards } from "../chat/ChatLinkCards";
 import { isBattleChannel } from "../chat/conversation";
 import { FormattedText } from "../chat/FormattedText";
+import { stripIrcFormatting } from "../chat/ircFormatting";
 import { accountLabel, threadLabel } from "../chatLogNames";
 import { useMultiplayer, useProtocolServers } from "../store";
 
@@ -106,7 +107,8 @@ export default function ChatLogPage() {
     if (!q) return messages;
     return messages.filter(
       (m) =>
-        m.text.toLowerCase().includes(q) || m.from.toLowerCase().includes(q),
+        stripIrcFormatting(m.text).toLowerCase().includes(q) ||
+        m.from.toLowerCase().includes(q),
     );
   }, [messages, query]);
 
