@@ -25,6 +25,8 @@ import { restrictTagsFor } from "./restrictTags";
  */
 export interface HostSeedBot {
   name: string;
+  /** The player typed the name, so the room keeps it across an AI change. */
+  namedByPlayer?: boolean;
   aiDll: string;
   side: number;
   colorHex: string;
@@ -177,6 +179,7 @@ export function draftToHostSeed(opts: {
     }
     bots.push({
       name: botWireName(p.name, takenNames),
+      ...(p.namedByPlayer && { namedByPlayer: true }),
       aiDll: outcome.ai.shortName,
       side: sideIndex(p.side),
       colorHex: rgbToHex(p.color),

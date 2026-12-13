@@ -68,7 +68,13 @@ import {
   optionTagsRefusal,
 } from "./battleOptions";
 import { battleRoomHref } from "./battleRoomKey";
-import { changeBotAi, freeBotName } from "./botAi";
+import {
+  changeBotAi,
+  forgetTypedBotName,
+  freeBotName,
+  renameBot,
+  roomBotNameRefusal,
+} from "./botAi";
 import {
   type CompatBattleState,
   parseCompatGameName,
@@ -386,6 +392,10 @@ export interface BattleRoomView {
      * named is renamed after the new AI. See `./botAi`.
      */
     changeBotAi: (name: string, aiShortName: string) => void;
+    /** Rename a bot we own. See `./botAi`. */
+    renameBot: (name: string, newName: string) => void;
+    /** Why this room cannot call the bot `newName`, or null when it can. */
+    refuseBotName: (name: string, newName: string) => string | null;
   };
   /** AIs the host can add as bots (host only): the game's own AIs — native engine
    *  AIs and/or its Lua AIs — or the engine's natives when the game declares none. */
@@ -1070,6 +1080,18 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
           aiShortName,
         }).then(clearErr, setErr);
       },
+      renameBot: (name: string, newName: string) => {
+        if (!activeKey || !battle) return;
+        renameBot({
+          serverKey: activeKey,
+          protocol,
+          battle,
+          name,
+          newName,
+        }).then(clearErr, setErr);
+      },
+      refuseBotName: (name: string, newName: string) =>
+        battle ? roomBotNameRefusal(battle, protocol, newName, name) : null,
     }),
     [activeKey, battle, debounceColor, protocol, setErr, clearErr],
   );
@@ -1096,9 +1118,12 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
         while (used.has(i)) i++;
         return i;
       };
+      const name = freeBotName(battle, aiShortName);
+      // A bot Coilbox names, even where a typed one of that name has been.
+      forgetTypedBotName(activeKey, name);
       mpAddBot({
         serverKey: activeKey,
-        name: freeBotName(battle, aiShortName),
+        name,
         ready: true,
         teamId: firstFree(usedTeams),
         ally: firstFree(usedAllies),

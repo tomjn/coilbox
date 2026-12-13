@@ -61,6 +61,11 @@ describe("participantLabel", () => {
     );
   });
 
+  it("leaves a numbered name the player typed as they typed it", () => {
+    const typed = { kind: "ai" as const, name: "AI 1", namedByPlayer: true };
+    expect(participantLabel(typed, words)).toBe("AI 1");
+  });
+
   it("leaves any other AI name as stored", () => {
     expect(participantLabel({ kind: "ai", name: "BARb" }, words)).toBe("BARb");
     expect(participantLabel({ kind: "ai", name: "AI one" }, words)).toBe(

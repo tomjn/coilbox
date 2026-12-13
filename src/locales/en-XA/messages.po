@@ -10248,6 +10248,10 @@ msgstr ""
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr ""
 
+#: src/play/botName.ts
+msgid "Another player already has this name."
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Another prompt is still open. Answer or close it, then open this file again."
 msgstr ""
@@ -27569,6 +27573,10 @@ msgstr ""
 msgid "Name cannot be empty"
 msgstr ""
 
+#: src/play/BotNameField.tsx
+msgid "Name for {name}"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 msgid "Name for place {placeNumber}"
 msgstr ""
@@ -35543,6 +35551,7 @@ msgid "Rename"
 msgstr ""
 
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
+#: src/play/BotNameField.tsx
 msgid "Rename {name}"
 msgstr ""
 
@@ -43370,9 +43379,33 @@ msgstr ""
 msgid "The multiplier on incoming damage while the unit's script has put it in its armoured state. 0.5 halves the damage taken."
 msgstr ""
 
+#: src/play/botName.ts
+msgid "The name contains a semicolon."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name contains a tab or line break."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name is empty."
+msgstr ""
+
+#: src/multiplayer/battle/botAi.ts
+msgid "The name is longer than 20 characters."
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #: src/direct/JoinRoomForm.tsx
 msgid "The name others see"
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name starts or ends with a space."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name starts with a quote mark."
 msgstr ""
 
 #: src/hub/upload/messages.ts
@@ -45699,6 +45732,10 @@ msgstr ""
 
 #: src/content/pages/components/CommandRateChart.tsx
 msgid "This replay's order stream holds no orders to count."
+msgstr ""
+
+#: src/multiplayer/battle/botAi.ts
+msgid "This room cannot carry spaces in a bot's name."
 msgstr ""
 
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx

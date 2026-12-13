@@ -119,6 +119,8 @@ export function BattleMembersTable({
       patch: { teamId?: number; ally?: number; side?: number },
     ) => void;
     changeBotAi: (name: string, aiShortName: string) => void;
+    renameBot: (name: string, newName: string) => void;
+    refuseBotName: (name: string, newName: string) => string | null;
   };
   /** AIs addable as bots — native engine AIs and the game's own Lua AIs. */
   addableAis: {
@@ -245,6 +247,15 @@ export function BattleMembersTable({
           : (s) => hostControls.updateBot(row.name, { side: s }),
         onKick: () => hostControls.removeBot(row.name),
         onChangeAi: (ai) => hostControls.changeBotAi(row.name, ai),
+        // Its owner alone: a rename is a remove and an add on two protocols,
+        // which would hand somebody else's bot to whoever renamed it.
+        rename:
+          row.owner === me
+            ? {
+                refusal: (next) => hostControls.refuseBotName(row.name, next),
+                onRename: (next) => hostControls.renameBot(row.name, next),
+              }
+            : undefined,
       };
     }
     return null;

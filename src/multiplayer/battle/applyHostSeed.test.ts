@@ -7,6 +7,7 @@ vi.mock("../bindings", () => ({
 }));
 
 const { addHostSeedBots } = await import("./applyHostSeed");
+const { isTypedBotName } = await import("./botAi");
 
 const bot = (p: Partial<HostSeedBot> = {}): HostSeedBot => ({
   name: "Garrison",
@@ -52,5 +53,16 @@ describe("addHostSeedBots", () => {
     mpAddBot.mockRejectedValueOnce(new Error("already exists"));
     const failures = await addHostSeedBots("key", [bot({ name: "New" })]);
     expect(failures).toEqual(["New: already exists"]);
+  });
+});
+
+describe("a seeded bot's name", () => {
+  it("is remembered as typed only when the player typed it", async () => {
+    await addHostSeedBots("key", [
+      bot({ name: "Mine", namedByPlayer: true }),
+      bot({ name: "Theirs" }),
+    ]);
+    expect(isTypedBotName("key", "Mine")).toBe(true);
+    expect(isTypedBotName("key", "Theirs")).toBe(false);
   });
 });

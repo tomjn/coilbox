@@ -133,6 +133,9 @@ export interface Participant {
   id: string;
   kind: "you" | "ai";
   name: string;
+  /** The player typed `name`, so it is kept when the bot's AI changes, even
+   *  when it is shaped like a name Coilbox gives (see `isAutoAiName`). */
+  namedByPlayer?: boolean;
   /** Selected AI (for `kind === "ai"`); absent = an empty/open slot. */
   ai?: { shortName: string; kind: "native" | "lua"; name?: string };
   /**
@@ -263,7 +266,7 @@ export function isAutoAiName(name: string, aiShortName?: string): boolean {
 
 /**
  * The patch that gives row `p` the AI `ai`, renaming it after that AI when its
- * name is one Coilbox gave it. A name from a preset is kept.
+ * name is one Coilbox gave it. A typed name or one from a preset is kept.
  */
 export function aiPatch(
   p: Participant,
@@ -272,9 +275,10 @@ export function aiPatch(
 ): Pick<Participant, "ai" | "name"> {
   return {
     ai,
-    name: isAutoAiName(p.name, p.ai?.shortName)
-      ? aiName(ai, participants, p.id)
-      : p.name,
+    name:
+      !p.namedByPlayer && isAutoAiName(p.name, p.ai?.shortName)
+        ? aiName(ai, participants, p.id)
+        : p.name,
   };
 }
 
@@ -285,12 +289,12 @@ export function aiPatch(
  * no row needed a new name.
  */
 export function nameNumberedAis(participants: Participant[]): Participant[] {
-  if (!participants.some((p) => p.ai && NUMBERED_AI.test(p.name)))
-    return participants;
+  const numbered = (p: Participant) =>
+    !!p.ai && !p.namedByPlayer && NUMBERED_AI.test(p.name);
+  if (!participants.some(numbered)) return participants;
   const next = [...participants];
   next.forEach((p, i) => {
-    if (p.ai && NUMBERED_AI.test(p.name))
-      next[i] = { ...p, name: aiName(p.ai, next, p.id) };
+    if (p.ai && numbered(p)) next[i] = { ...p, name: aiName(p.ai, next, p.id) };
   });
   return next;
 }

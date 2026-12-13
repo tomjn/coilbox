@@ -12499,6 +12499,10 @@ msgstr "Інше запрошення ще відкрите. Дайте відп
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "Інше посилання ще відкрите. Дайте відповідь або закрийте його, а потім відкрийте це посилання знову."
 
+#: src/play/botName.ts
+msgid "Another player already has this name."
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Another prompt is still open. Answer or close it, then open this file again."
@@ -33548,6 +33552,10 @@ msgstr "Назва й опис"
 msgid "Name cannot be empty"
 msgstr "Назва не може бути порожньою"
 
+#: src/play/BotNameField.tsx
+msgid "Name for {name}"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "Name for place {placeNumber}"
@@ -43302,6 +43310,7 @@ msgid "Rename"
 msgstr "Перейменувати"
 
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
+#: src/play/BotNameField.tsx
 #, fuzzy
 msgid "Rename {name}"
 msgstr "Перейменувати {name}"
@@ -52811,11 +52820,35 @@ msgstr "перенесення {unit} до класу {className}"
 msgid "The multiplier on incoming damage while the unit's script has put it in its armoured state. 0.5 halves the damage taken."
 msgstr "Множник вхідної шкоди, поки скрипт юніта тримає його в броньованому стані. 0.5 зменшує шкоду вдвічі."
 
+#: src/play/botName.ts
+msgid "The name contains a semicolon."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name contains a tab or line break."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name is empty."
+msgstr ""
+
+#: src/multiplayer/battle/botAi.ts
+msgid "The name is longer than 20 characters."
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #: src/direct/JoinRoomForm.tsx
 #, fuzzy
 msgid "The name others see"
 msgstr "Ім’я, яке бачать інші"
+
+#: src/play/botName.ts
+msgid "The name starts or ends with a space."
+msgstr ""
+
+#: src/play/botName.ts
+msgid "The name starts with a quote mark."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 msgid "The name this match was sent under did not play or watch it."
@@ -55668,6 +55701,10 @@ msgstr "Мапу цього повтору не встановлено. Споч
 #, fuzzy
 msgid "This replay's order stream holds no orders to count."
 msgstr "Потік наказів цього повтору не містить наказів для підрахунку."
+
+#: src/multiplayer/battle/botAi.ts
+msgid "This room cannot carry spaces in a bot's name."
+msgstr ""
 
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx
 #, fuzzy

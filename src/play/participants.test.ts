@@ -783,3 +783,21 @@ describe("participant ids", () => {
     expect(healed[4]).toEqual({ ...broken[4], id: healed[4].id });
   });
 });
+
+describe("a name the player typed", () => {
+  const simple = { kind: "lua" as const, shortName: "Simple AI" };
+  const typed = {
+    ...makeAiParticipant([], "", { kind: "native", shortName: "BARb" }),
+    name: "BARb 7",
+    namedByPlayer: true,
+  };
+
+  it("is kept when the bot's AI changes, even shaped like an AI name", () => {
+    expect(aiPatch(typed, simple, [typed]).name).toBe("BARb 7");
+  });
+
+  it("is not renamed after its AI when shaped like a numbered name", () => {
+    const numbered = [{ ...typed, name: "AI 1" }];
+    expect(nameNumberedAis(numbered)).toBe(numbered);
+  });
+});

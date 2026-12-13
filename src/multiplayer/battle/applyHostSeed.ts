@@ -1,5 +1,6 @@
 import { describeError } from "@/i18n/uiError";
 import { mpAddBot } from "../bindings";
+import { forgetTypedBotName, markTypedBotName } from "./botAi";
 import { hexToColorInt } from "./config";
 import type { HostSeedBot } from "./fromSkirmish";
 
@@ -27,6 +28,8 @@ export async function addHostSeedBots(
   const failures: string[] = [];
   for (const bot of bots) {
     if (existing.has(bot.name)) continue;
+    if (bot.namedByPlayer) markTypedBotName(serverKey, bot.name);
+    else forgetTypedBotName(serverKey, bot.name);
     try {
       await mpAddBot({
         serverKey,

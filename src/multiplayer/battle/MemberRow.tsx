@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/select";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { BotNameField } from "@/play/BotNameField";
 import {
   MenuItem,
   MemberActionsMenu as PlayerMenu,
@@ -51,6 +52,11 @@ export interface MemberControls {
   onKick: () => void;
   /** Bots we own/host only: change the bot's AI in place (issue #532). */
   onChangeAi?: (aiShortName: string) => void;
+  /** Bots we own only: rename the bot from its name (issue #5603). */
+  rename?: {
+    refusal: (next: string) => string | null;
+    onRename: (next: string) => void;
+  };
   /** Make this member a boss of the lobby, so they may change it. */
   onAppointBoss?: () => void;
   /** Stand this boss down. */
@@ -310,7 +316,9 @@ export function MemberRow({
             <div className="flex min-w-0 items-center gap-2">
               <div
                 className={cn(
-                  "flex items-center gap-1 truncate",
+                  "flex items-center gap-1",
+                  // Truncating would clip the rename button's focus ring.
+                  !control?.rename && "truncate",
                   canChangeAi && "w-32 shrink-0",
                 )}
               >
@@ -321,16 +329,24 @@ export function MemberRow({
                 {(row.host || row.boss) && (
                   <Crown className="size-3.5 text-amber-500" />
                 )}
-                <span
-                  className={cn(
-                    "truncate",
-                    mark && NAME_MARK_CLASS[mark],
-                    row.self && "font-medium",
-                  )}
-                  title={note || undefined}
-                >
-                  {row.name}
-                </span>
+                {control?.rename ? (
+                  <BotNameField
+                    name={row.name}
+                    controlClassName="h-6"
+                    {...control.rename}
+                  />
+                ) : (
+                  <span
+                    className={cn(
+                      "truncate",
+                      mark && NAME_MARK_CLASS[mark],
+                      row.self && "font-medium",
+                    )}
+                    title={note || undefined}
+                  >
+                    {row.name}
+                  </span>
+                )}
                 {mark && <NameMarkIcon mark={mark} />}
                 <RatingBadge rating={row.rating} />
                 {!canChangeAi && !aiInvalid && subtitle && (

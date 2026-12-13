@@ -118,6 +118,8 @@ function setup(opts: { serverAssignsSeat: boolean }) {
         removeBot: vi.fn(),
         updateBot,
         changeBotAi: vi.fn(),
+        renameBot: vi.fn(),
+        refuseBotName: vi.fn(() => null),
       }}
       addableAis={[{ shortName: "BARb", kind: "native" }]}
       addableAisReady
