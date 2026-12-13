@@ -384,12 +384,10 @@ export function buildModel(
     // face by face, which is the `texture?.teamColour` branch above.
     if (file && model.format !== "3do") {
       paintTeamColour(material, teamColour, model.invertTeamColour ?? false);
-    }
-    if (file && model.format === "s3o") {
       // The second texture masks out the pixels the engine never draws, and
-      // every material of one model shares it: an `.s3o` names one pair for the
-      // whole model. A model that names no second texture, or whose second
-      // texture is not in the archive, draws whole.
+      // every material of one model shares it, because these formats name one
+      // pair for the whole model. A model that names no second texture, or
+      // whose second texture is not in the archive, draws whole.
       const mask = model.texture2?.file;
       if (mask) cutOutHiddenPixels(material, modelTexture(mask));
     }
