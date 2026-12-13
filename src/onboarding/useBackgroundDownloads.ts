@@ -13,6 +13,7 @@ import {
   useDownloadQueue,
 } from "@/downloads/DownloadQueueProvider";
 import { GAME_REPOS, mergeGameRepos } from "@/downloads/gameRepos";
+import { useTrustedHubUrl } from "@/hub/config";
 import { errorText } from "@/lib/helpers";
 import { BACKGROUND_IDS, type BackgroundId } from "./ids";
 import type { GamesDecision } from "./relevance";
@@ -62,6 +63,7 @@ export function useBackgroundDownloads(args: {
   const setup = useSetupStatus();
   const bundled = useBundledEngine();
   const writePath = useWriteRootPath();
+  const hubUrl = useTrustedHubUrl();
   const ensureWriteRoot = useDefaultWriteRoot();
   const [tracked, setTracked] = useState<
     Partial<Record<BackgroundId, Tracked>>
@@ -174,7 +176,12 @@ export function useBackgroundDownloads(args: {
     void start(
       "engine",
       t`Engine`,
-      () => engineDownloadRequest(writePath, (version) => t`Engine ${version}`),
+      () =>
+        engineDownloadRequest(
+          writePath,
+          (version) => t`Engine ${version}`,
+          hubUrl,
+        ),
       t`No engine is available to download for this platform.`,
     );
   }, [
@@ -183,6 +190,7 @@ export function useBackgroundDownloads(args: {
     setup,
     bundleCovers,
     writePath,
+    hubUrl,
     ensureWriteRoot,
     finish,
     start,

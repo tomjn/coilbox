@@ -46,6 +46,9 @@ const bundle = vi.hoisted(() => ({
   inspect: vi.fn<() => Promise<{ bundle: BundleReport | null }>>(),
   cancel: vi.fn(async () => ({ cancelled: true })),
 }));
+vi.mock("@/hub/config", () => ({
+  useTrustedHubUrl: () => null,
+}));
 vi.mock("./bindings", () => ({
   contentBundleInspect: bundle.inspect,
   contentBundleCancel: bundle.cancel,
