@@ -117,22 +117,27 @@ pub fn parse_library_folders(text: &str) -> Vec<PathBuf> {
 
 /// Steam's own record of where it is installed, from the registry. The installer
 /// lets you put Steam anywhere, and plenty of people move it off the C: drive.
-#[cfg(windows)]
 fn registered_install_dir() -> Option<PathBuf> {
+    registry_string(r"HKCU\Software\Valve\Steam", "SteamPath")
+}
+
+/// One string value from the Windows registry. Always `None` elsewhere.
+#[cfg(windows)]
+pub(crate) fn registry_string(key: &str, name: &str) -> Option<PathBuf> {
     // Full path rather than a PATH lookup, and through `coilbox_proc` so the
     // console window this would otherwise flash up is suppressed.
     let reg = std::env::var_os("SystemRoot")
         .map(|root| PathBuf::from(root).join("System32").join("reg.exe"))
         .unwrap_or_else(|| PathBuf::from("reg.exe"));
     let out = coilbox_proc::command(reg)
-        .args(["query", r"HKCU\Software\Valve\Steam", "/v", "SteamPath"])
+        .args(["query", key, "/v", name])
         .output()
         .ok()?;
     parse_reg_sz(&String::from_utf8_lossy(&out.stdout))
 }
 
 #[cfg(not(windows))]
-fn registered_install_dir() -> Option<PathBuf> {
+pub(crate) fn registry_string(_key: &str, _name: &str) -> Option<PathBuf> {
     None
 }
 
