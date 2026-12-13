@@ -148,33 +148,40 @@ pub fn candidate_roots(os: Os, b: &BaseDirs) -> Vec<Candidate> {
         Os::Linux => home
             .as_ref()
             .map(|h| h.join("Documents").join("Beyond All Reason")),
-        Os::Mac => home.as_ref().map(|h| h.join(".spring")),
+        // BAR ships no macOS build, and `~/.spring` is the player's own folder.
+        Os::Mac => None,
     };
     push(&mut out, bar, "bar");
 
     // Beyond All Reason / BAR-Lobby "assets" data dir (newer Electron launcher).
     // Layout: engine/<version>/, packages/, pool/, maps/, games/, rapid/ — already
-    // recognised by `classify`/`discover_engines`. macOS is best-effort (BAR ships
-    // no official macOS build yet).
+    // recognised by `classify`/`discover_engines`. BAR ships no macOS build, but
+    // the client falls back to its Linux folders there.
     let bar_assets = match os {
         Os::Windows => b
             .local_data
             .as_ref()
             .map(|l| l.join("Programs").join("BeyondAllReason").join("assets")),
-        Os::Linux => home.as_ref().map(|h| {
+        Os::Linux | Os::Mac => home.as_ref().map(|h| {
             h.join(".local")
                 .join("share")
                 .join("BeyondAllReason")
                 .join("assets")
         }),
-        Os::Mac => home.as_ref().map(|h| {
-            h.join("Library")
-                .join("Application Support")
-                .join("BeyondAllReason")
-                .join("assets")
-        }),
     };
     push(&mut out, bar_assets, "bar-assets");
+
+    // The client's write folder. Only macOS probes it so far.
+    let bar_state = match os {
+        Os::Mac => home.as_ref().map(|h| {
+            h.join(".local")
+                .join("state")
+                .join("BeyondAllReason")
+                .join("data")
+        }),
+        Os::Windows | Os::Linux => None,
+    };
+    push(&mut out, bar_state, "bar-assets");
 
     // Zero-K via Steam (opt-in). Steam installs it at
     // `<library>/steamapps/common/Zero-K` and runs it in isolation mode, so that
@@ -259,9 +266,10 @@ mod tests {
     }
 
     #[test]
-    fn mac_bar_is_dotspring() {
+    fn mac_dotspring_is_not_a_bar_install() {
         let o = origins_for(Os::Mac, &base(), "/home/u/.spring");
-        assert!(o.contains(&"bar".to_string()));
+        assert!(o.contains(&"prd-default".to_string()));
+        assert!(!o.iter().any(|o| o.starts_with("bar")));
     }
 
     #[test]
@@ -283,15 +291,18 @@ mod tests {
         assert!(candidate_roots(Os::Windows, &base())
             .iter()
             .any(|c| c.origin == "bar-assets" && c.path == win));
-        // macOS: ~/Library/Application Support/BeyondAllReason/assets
-        let mac = PathBuf::from("/home/u")
-            .join("Library")
-            .join("Application Support")
+        // macOS: the client falls back to its Linux folders.
+        let mac: Vec<PathBuf> = candidate_roots(Os::Mac, &base())
+            .into_iter()
+            .filter(|c| c.origin == "bar-assets")
+            .map(|c| c.path)
+            .collect();
+        let state = PathBuf::from("/home/u")
+            .join(".local")
+            .join("state")
             .join("BeyondAllReason")
-            .join("assets");
-        assert!(candidate_roots(Os::Mac, &base())
-            .iter()
-            .any(|c| c.origin == "bar-assets" && c.path == mac));
+            .join("data");
+        assert_eq!(mac, vec![linux, state]);
     }
 
     #[test]
