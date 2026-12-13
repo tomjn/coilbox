@@ -318,15 +318,23 @@ fn launch_blocking_with(
     // Every content folder, so the engine finds a game the scan found in a
     // folder other than its own.
     let mut datadir = coilbox_proc::spring_datadir(&data_dir);
-    // A read only folder is left as it is. A test launch names its own file.
+    // With a folder set to read only, the engine is told the one settings file
+    // to read. A test launch names its own.
     let mut args = args;
-    if let Some(save_dir) = coilbox_proc::save_dir(Path::new(&data_dir)) {
-        if !args.iter().any(|a| a == "--config") {
-            let config = launch_settings::write_redirected_config(
-                &save_dir,
+    let mut borrowed = None;
+    if !args.iter().any(|a| a == "--config") {
+        let engine_dir = bin.parent().filter(|dir| !dir.as_os_str().is_empty());
+        if let Some(config) = engine_dir.and_then(|engine_dir| {
+            coilbox_proc::exclusive_config(
+                coilbox_portable::is_portable(),
+                engine_dir,
                 Path::new(&data_dir),
+            )
+        }) {
+            borrowed = Some(launch_settings::LaunchKeys::add(
+                &config,
                 extra_datadir.as_deref(),
-            )?;
+            )?);
             args.splice(0..0, ["--config".into(), config.display().to_string()]);
         }
     }
@@ -334,6 +342,8 @@ fn launch_blocking_with(
         datadir = launch_settings::with_extra_datadir(&datadir, extra)?;
     }
     let (stdout, stderr, output_log) = output_streams();
+    // Held to the end of the run, when it takes this launch's settings out.
+    let _borrowed = borrowed;
     let mut cmd = coilbox_proc::host_command(&bin);
     cmd.args(&args)
         .env("SPRING_DATADIR", datadir)
@@ -1028,6 +1038,53 @@ mod tests {
             "a finished run has no pid to give out, and giving out its old one would name \
              a process that has gone or, later, one that has nothing to do with coilbox"
         );
+    }
+
+    /// Issue #5896: an engine from a writable folder would otherwise read, and
+    /// rewrite, the settings file in every folder of `SPRING_DATADIR`.
+    #[cfg(unix)]
+    #[test]
+    fn a_launch_with_a_read_only_folder_listed_names_one_settings_file() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let tmp = std::env::temp_dir().join(format!("coilbox-config-{}", std::process::id()));
+        let (content, engine, bar) = (tmp.join("content"), tmp.join("engine"), tmp.join("bar"));
+        for dir in [&content, &engine, &bar] {
+            std::fs::create_dir_all(dir).unwrap();
+        }
+        // Isolated, so the engine's write folder is its own, here.
+        std::fs::write(engine.join("isolated.txt"), "").unwrap();
+        std::fs::write(content.join("springsettings.cfg"), "MSAALevel = 8\n").unwrap();
+        let bin = engine.join("spring");
+        std::fs::write(
+            &bin,
+            "#!/bin/sh\necho \"$@\" > \"$(dirname \"$0\")/args\"\n",
+        )
+        .unwrap();
+        std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+        coilbox_proc::set_save_folders(coilbox_proc::SaveFolders {
+            read_only: vec![bar],
+            writable: vec![("content".into(), content.clone())],
+        });
+
+        launch_blocking(
+            bin,
+            vec!["script.txt".into()],
+            content.display().to_string(),
+            "a-run".to_string(),
+            RunRegistry::default(),
+            nowhere(),
+        )
+        .expect("the stand-in runs");
+
+        coilbox_proc::set_save_folders(coilbox_proc::SaveFolders::default());
+        let file = engine.join("springsettings.cfg");
+        assert_eq!(
+            std::fs::read_to_string(engine.join("args")).unwrap(),
+            format!("--config {} script.txt\n", file.display())
+        );
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "MSAALevel = 8\n");
+        std::fs::remove_dir_all(&tmp).expect("clean up");
     }
 
     /// A cancelled run is over too, as far as anybody asking is concerned. It

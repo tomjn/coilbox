@@ -14,6 +14,9 @@
 //! the host's start script to every player who joins, so a mod option can only
 //! carry one language. Each player's own settings are read on their own
 //! machine.
+//!
+//! With a content folder set to read only the engine is told one file to read,
+//! so these go into that file for the length of the launch, see [`LaunchKeys`].
 
 use crate::script::BattleConfig;
 use std::path::{Path, PathBuf};
@@ -186,45 +189,103 @@ pub fn write(dir: &Path, text: &str) -> Result<(), String> {
     std::fs::write(&file, text).map_err(|e| format!("could not write {}: {e}", file.display()))
 }
 
-/// The `--config` file for a launch from a content folder set to read only,
-/// which saves into `save_dir` instead (issue #5885).
-///
-/// `SPRING_WRITEDIR` alone does not leave the folder untouched: the engine
-/// strips default and deprecated values from every `springsettings.cfg` it
-/// reads, rewriting each it can. With `--config` this file is the only one it
-/// reads and writes. It takes `content_root`'s settings while new (see
-/// [`coilbox_proc::seed_settings`]), and this launch's from `extra_datadir`,
-/// which the engine no longer reads.
-pub fn write_redirected_config(
-    save_dir: &Path,
-    content_root: &Path,
-    extra_datadir: Option<&Path>,
-) -> Result<PathBuf, String> {
-    let read = |file: &Path| match std::fs::read(file) {
-        Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+/// This launch's settings, held in the one file the engine reads while a folder
+/// is set to read only (see [`coilbox_proc::exclusive_config`]), which leaves
+/// `extra_datadir`'s unread. Dropping it takes them out again, so they do not
+/// stay in the player's file.
+pub struct LaunchKeys {
+    file: PathBuf,
+    /// The keys this launch added.
+    added: Vec<String>,
+    /// The player's own lines for those keys.
+    replaced: Vec<Vec<u8>>,
+}
+
+/// The settings file at `file` as lines, or none when there is no file.
+fn lines(file: &Path) -> Result<Vec<Vec<u8>>, String> {
+    match std::fs::read(file) {
+        Ok(bytes) => Ok(bytes
+            .split_inclusive(|b| *b == b'\n')
+            .map(<[u8]>::to_vec)
+            .collect()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
         Err(e) => Err(format!("could not read {}: {e}", file.display())),
-    };
-    coilbox_proc::seed_settings(save_dir, content_root)
-        .map_err(|e| format!("could not set up {}: {e}", save_dir.display()))?;
-    let file = save_dir.join("springsettings.cfg");
-    let held = read(&file)?;
-    let existing = held.as_deref().unwrap_or_default();
-    let mut text = String::new();
-    for line in existing.lines() {
-        if !line_key(line).is_some_and(|key| LAUNCH_KEYS.contains(&key)) {
-            text.push_str(line);
-            text.push('\n');
+    }
+}
+
+/// Whether `line` sets one of `keys`.
+fn sets_one_of(line: &[u8], keys: &[String]) -> bool {
+    line_key(&String::from_utf8_lossy(line)).is_some_and(|key| keys.iter().any(|k| k == key))
+}
+
+/// Add `line` to `text`, starting it on a line of its own.
+fn push_line(text: &mut Vec<u8>, line: &[u8]) {
+    if text.last().is_some_and(|b| *b != b'\n') {
+        text.push(b'\n');
+    }
+    text.extend_from_slice(line);
+}
+
+impl LaunchKeys {
+    /// Put the settings in `extra_datadir`, if any, into `file`.
+    pub fn add(file: &Path, extra_datadir: Option<&Path>) -> Result<Self, String> {
+        let extra = match extra_datadir {
+            Some(dir) => lines(&dir.join("springsettings.cfg"))?,
+            None => Vec::new(),
+        };
+        let added: Vec<String> = extra
+            .iter()
+            .filter_map(|line| line_key(&String::from_utf8_lossy(line)).map(String::from))
+            .collect();
+        let held = lines(file)?;
+        let mut text = Vec::new();
+        let mut replaced = Vec::new();
+        for line in &held {
+            // Only coilbox writes the language, so one found here is left over
+            // from a launch that could not take it out.
+            if sets_one_of(line, &[LANGUAGE_KEY.to_string()]) {
+                continue;
+            }
+            if sets_one_of(line, &added) {
+                replaced.push(line.clone());
+            } else {
+                push_line(&mut text, line);
+            }
         }
+        for line in &extra {
+            push_line(&mut text, line);
+        }
+        if held.concat() != text {
+            std::fs::write(file, text)
+                .map_err(|e| format!("could not write {}: {e}", file.display()))?;
+        }
+        Ok(Self {
+            file: file.to_path_buf(),
+            added,
+            replaced,
+        })
     }
-    if let Some(extra) = extra_datadir {
-        text.push_str(&read(&extra.join("springsettings.cfg"))?.unwrap_or_default());
+}
+
+impl Drop for LaunchKeys {
+    fn drop(&mut self) {
+        if self.added.is_empty() {
+            return;
+        }
+        // Read again, as the engine saves to it while it runs. A failure leaves
+        // the keys for the next launch to replace.
+        let Ok(held) = lines(&self.file) else {
+            return;
+        };
+        let mut text = Vec::new();
+        for line in held.iter().filter(|line| !sets_one_of(line, &self.added)) {
+            push_line(&mut text, line);
+        }
+        for line in &self.replaced {
+            push_line(&mut text, line);
+        }
+        let _ = std::fs::write(&self.file, text);
     }
-    if held.as_ref() != Some(&text) {
-        std::fs::write(&file, text)
-            .map_err(|e| format!("could not write {}: {e}", file.display()))?;
-    }
-    Ok(file)
 }
 
 /// `datadir` with `extra` after every folder already in it, so the engine's
@@ -382,48 +443,40 @@ mod tests {
     }
 
     #[test]
-    fn a_redirected_launch_starts_from_the_read_only_folders_settings() {
-        let tmp = std::env::temp_dir().join(format!("coilbox-seed-{}", std::process::id()));
-        let (bar, save) = (tmp.join("bar"), tmp.join("save"));
-        write(&bar, "MSAALevel = 8\n").unwrap();
-        // A unitsync scan of the folder comes first and leaves an empty file.
-        write(&save, "").unwrap();
+    fn a_launchs_settings_are_in_the_file_only_while_it_runs() {
+        let tmp = std::env::temp_dir().join(format!("coilbox-keys-{}", std::process::id()));
+        let (main, extra) = (tmp.join("main"), tmp.join("extra"));
+        write(
+            &main,
+            "MSAALevel = 4\nCoilboxLanguage = de\nAutohostPort = 1",
+        )
+        .unwrap();
+        write(&extra, &text(Some(53344), Some("fr")).unwrap()).unwrap();
+        let file = main.join("springsettings.cfg");
 
-        let file = write_redirected_config(&save, &bar, None).unwrap();
-        assert_eq!(file, save.join("springsettings.cfg"));
-        assert_eq!(std::fs::read_to_string(&file).unwrap(), "MSAALevel = 8\n");
-
-        // Once there, what the engine wrote to it stands.
-        std::fs::write(&file, "MSAALevel = 4\n").unwrap();
-        write_redirected_config(&save, &bar, None).unwrap();
-        assert_eq!(std::fs::read_to_string(&file).unwrap(), "MSAALevel = 4\n");
+        let keys = LaunchKeys::add(&file, Some(&extra)).unwrap();
         assert_eq!(
-            std::fs::read_to_string(bar.join("springsettings.cfg")).unwrap(),
-            "MSAALevel = 8\n"
+            std::fs::read_to_string(&file).unwrap(),
+            "MSAALevel = 4\nAutohostIP = 127.0.0.1\nAutohostPort = 53344\nCoilboxLanguage = fr\n"
+        );
+        // What the engine saved during the run stays.
+        std::fs::write(
+            &file,
+            std::fs::read_to_string(&file).unwrap() + "Shadows = 1\n",
+        )
+        .unwrap();
+        drop(keys);
+        assert_eq!(
+            std::fs::read_to_string(&file).unwrap(),
+            "MSAALevel = 4\nShadows = 1\nAutohostPort = 1"
         );
         std::fs::remove_dir_all(&tmp).expect("clean up");
     }
 
-    /// The engine reads no other file, so this launch's settings go in it, and
-    /// an earlier launch's do not stay.
     #[test]
-    fn a_redirected_launch_carries_its_own_settings_in_that_file() {
-        let tmp = std::env::temp_dir().join(format!("coilbox-redirect-{}", std::process::id()));
-        let (save, extra) = (tmp.join("save"), tmp.join("extra"));
-        write(
-            &save,
-            "MSAALevel = 4\nCoilboxLanguage = de\nAutohostPort = 1\n",
-        )
-        .unwrap();
-        write(&extra, &text(None, Some("fr")).unwrap()).unwrap();
-
-        let file = write_redirected_config(&save, &tmp, Some(&extra)).unwrap();
-        assert_eq!(
-            std::fs::read_to_string(&file).unwrap(),
-            "MSAALevel = 4\nCoilboxLanguage = fr\n"
-        );
-        write_redirected_config(&save, &tmp, None).unwrap();
-        assert_eq!(std::fs::read_to_string(&file).unwrap(), "MSAALevel = 4\n");
-        std::fs::remove_dir_all(&tmp).expect("clean up");
+    fn a_launch_with_no_settings_of_its_own_leaves_the_file_unwritten() {
+        let file = std::env::temp_dir().join(format!("coilbox-nokeys-{}.cfg", std::process::id()));
+        drop(LaunchKeys::add(&file, None).unwrap());
+        assert!(!file.exists());
     }
 }

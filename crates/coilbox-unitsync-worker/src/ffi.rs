@@ -12,6 +12,7 @@
 //! (count-then-iterate) are encapsulated as single methods so callers can't get
 //! the order wrong.
 
+use coilbox_unitsync_worker::protocol::SETTINGS_FILE_ENV;
 use libloading::{Library, Symbol};
 use std::collections::BTreeMap;
 use std::ffi::{CStr, CString};
@@ -225,6 +226,8 @@ pub struct Unitsync {
     init_lock: PathBuf,
     init_fn: InitFn,
     uninit_fn: VoidFn,
+    /// The only settings file to read, from [`SETTINGS_FILE_ENV`].
+    settings_file: Option<CString>,
     get_next_error_fn: StrFn,
     get_spring_version_fn: Option<StrFn>,
     // maps
@@ -472,6 +475,9 @@ impl Unitsync {
             data_dir_count_fn: opt(&lib, b"GetDataDirectoryCount\0"),
             data_dir_fn: opt(&lib, b"GetDataDirectory\0"),
             init_lock: crate::initlock::path_for(libpath),
+            settings_file: std::env::var(SETTINGS_FILE_ENV)
+                .ok()
+                .and_then(|file| CString::new(file).ok()),
             _lib: lib,
         };
         Ok(us)
@@ -519,6 +525,7 @@ impl Unitsync {
         let locked = std::time::Instant::now();
         let ok = {
             let _writing = CACHE_WRITE.lock().unwrap_or_else(|e| e.into_inner());
+            self.pin_settings_file();
             unsafe { (self.init_fn)(is_server, id) }
         };
         let lock_wait_ms = (locked - asked).as_millis() as u64;
@@ -540,6 +547,21 @@ impl Unitsync {
             eprintln!("[unitsync-timing] init_lock_wait={lock_wait_ms}ms init_call={call_ms}ms");
         }
         ok
+    }
+
+    /// Have the next `Init` read `settings_file` and no other. It keeps the
+    /// config source it finds, but drops one an earlier `Init` of this process
+    /// still holds, so that one is torn down first.
+    fn pin_settings_file(&self) {
+        let (Some(file), Some(set)) = (&self.settings_file, self.set_spring_config_file_fn) else {
+            return;
+        };
+        // SAFETY: `UnInit` may be called whether or not `Init` has been, and
+        // `file` is a NUL-terminated string that outlives the call.
+        unsafe {
+            (self.uninit_fn)();
+            set(file.as_ptr());
+        }
     }
 
     /// `UnInit`, under the same lock as `init`, because it writes the archive
@@ -2407,8 +2429,8 @@ impl Unitsync {
         let Some(f) = self.set_spring_config_file_fn else {
             return false;
         };
-        let empty = CString::new("").unwrap_or_default();
-        unsafe { f(empty.as_ptr()) };
+        let file = self.settings_file.clone().unwrap_or_default();
+        unsafe { f(file.as_ptr()) };
         true
     }
 
