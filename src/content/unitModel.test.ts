@@ -147,6 +147,28 @@ describe("buildModel", () => {
     built.dispose();
   });
 
+  /**
+   * The engine draws an Assimp model with the `.s3o` shader, so it discards on
+   * the metafile's `tex2` the same way (issue #5919).
+   */
+  it.each(["dae", "obj", "3ds", "lwo", "blend"])(
+    "cuts out a %s model by its second texture",
+    (format) => {
+      const built = buildModel(model({ format }));
+      expect(loaded).toContain(
+        "coilbox://localhost/unitmodel/abc_skin_glow_dds.dds",
+      );
+      expect(masked).toHaveLength(1);
+      built.dispose();
+    },
+  );
+
+  it("draws an Assimp model whole when the metafile names no tex2", () => {
+    const built = buildModel(model({ format: "dae", texture2: undefined }));
+    expect(masked).toHaveLength(0);
+    built.dispose();
+  });
+
   /** No second texture is no reason to stop drawing: the engine stands a
    *  missing one in as a single opaque pixel. */
   it("draws the model whole when there is no second texture", () => {
