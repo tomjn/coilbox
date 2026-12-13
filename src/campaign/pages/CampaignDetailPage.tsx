@@ -4,6 +4,7 @@ import { useHideSidebar } from "@picoframe/frame";
 import { ArrowLeft, ChevronRight, CircleCheck, Lock } from "lucide-react";
 import {
   type CSSProperties,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -107,27 +108,6 @@ function LoadedPage({
     location: string;
   } | null>(null);
 
-  useEffect(() => {
-    if (!opening) return;
-    const timer = setTimeout(
-      () => navigate(missionPath(campaign.id, opening.missionId)),
-      FOCUS_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [opening, campaign.id, navigate]);
-
-  const openMission = (mission: CampaignMission) => {
-    if ((states.get(mission.id) ?? "locked") === "locked") return;
-    const placed =
-      map.state === "ready" &&
-      map.doc.nodes.some((n) => n.id === mission.location);
-    if (reduceMotion || !placed || !mission.location) {
-      navigate(missionPath(campaign.id, mission.id));
-    } else {
-      setOpening({ missionId: mission.id, location: mission.location });
-    }
-  };
-
   // How far in from the left the side panel reaches over the map.
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
   const [panelRight, setPanelRight] = useState(0);
@@ -139,6 +119,34 @@ function LoadedPage({
     observer.observe(panel);
     return () => observer.disconnect();
   }, [panel]);
+
+  // The briefing frames its map beside the same panel, so the location stays
+  // where this page leaves it.
+  const openBriefing = useCallback(
+    (missionId: string) =>
+      navigate(missionPath(campaign.id, missionId), {
+        state: { frameLeft: panelRight },
+      }),
+    [campaign.id, navigate, panelRight],
+  );
+
+  useEffect(() => {
+    if (!opening) return;
+    const timer = setTimeout(() => openBriefing(opening.missionId), FOCUS_MS);
+    return () => clearTimeout(timer);
+  }, [opening, openBriefing]);
+
+  const openMission = (mission: CampaignMission) => {
+    if ((states.get(mission.id) ?? "locked") === "locked") return;
+    const placed =
+      map.state === "ready" &&
+      map.doc.nodes.some((n) => n.id === mission.location);
+    if (reduceMotion || !placed || !mission.location) {
+      openBriefing(mission.id);
+    } else {
+      setOpening({ missionId: mission.id, location: mission.location });
+    }
+  };
 
   // An authored accent recolours the primary token for this campaign's pages
   // only (profile.json proves --primary overriding is safe app-wide; this is

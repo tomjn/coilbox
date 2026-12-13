@@ -15,7 +15,7 @@ import {
   TERRAIN_MAP_UNITS,
   terrainPixelAt,
 } from "./terrainGen";
-import { generatedTerrain, landTerrain } from "./territories";
+import { generatedLandKey, generatedTerrain, landTerrain } from "./territories";
 
 const NOW = "2026-01-01T00:00:00.000Z";
 
@@ -255,5 +255,40 @@ describe("generatedTerrain for a Cities map", () => {
   it("is null once the generation knobs are gone", () => {
     const doc = generateCities(base, NOW);
     expect(generatedTerrain({ ...doc, generated: undefined })).toBeNull();
+  });
+});
+
+describe("a globe cities map", () => {
+  const flat = generateCities(base, NOW);
+  const globe = generateCities({ ...base, projection: "globe" }, NOW);
+
+  it("is flat and records nothing when not asked for", () => {
+    expect(flat.terrain?.projection).toBe("flat");
+    expect(flat.generated).not.toHaveProperty("projection");
+  });
+
+  it("says it is a globe in the terrain and the settings", () => {
+    expect(globe.terrain?.projection).toBe("globe");
+    expect(globe.generated?.projection).toBe("globe");
+  });
+
+  it("has the same locations, links and land as the flat map", () => {
+    const { generated, terrain, ...rest } = globe;
+    const { projection: _, ...settings } = generated ?? { seed: 0 };
+    expect({
+      ...rest,
+      generated: settings,
+      terrain: { ...terrain, projection: "flat" },
+    }).toEqual(flat);
+    expect(generatedLandKey(globe)).toBe(generatedLandKey(flat));
+    const land = (doc: GalaxyDoc) => {
+      const built = generatedTerrain(doc);
+      if (!built) throw new Error("expected generated terrain");
+      return [Buffer.from(built.image), Buffer.from(built.heightmap)];
+    };
+    expect(land(globe).map((bytes, i) => bytes.equals(land(flat)[i]))).toEqual([
+      true,
+      true,
+    ]);
   });
 });

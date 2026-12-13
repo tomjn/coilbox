@@ -22,6 +22,8 @@ const h = vi.hoisted(() => ({
   made: 0,
   /** The camera of the last picture drawn. */
   camera: undefined as unknown,
+  /** Where the camera stood for each picture drawn. */
+  cameras: [] as { x: number; y: number; z: number }[],
 }));
 
 vi.mock("three", async (orig) => {
@@ -44,8 +46,9 @@ vi.mock("three", async (orig) => {
       this.pixelRatio = ratio;
     }
     setSize() {}
-    render(_scene: unknown, camera?: unknown) {
+    render(_scene: unknown, camera?: { position: { clone(): never } }) {
       h.camera = camera;
+      if (camera) h.cameras.push(camera.position.clone());
     }
     async compileAsync() {}
     getRenderTarget() {
@@ -101,6 +104,7 @@ beforeEach(() => {
   h.rendererOptions.length = 0;
   h.taken.clear();
   h.made = 0;
+  h.cameras.length = 0;
   h.lost.mockReset();
   vi.stubGlobal("ResizeObserver", FakeResizeObserver);
   window.matchMedia = (() => ({ matches: true })) as never;
@@ -473,4 +477,76 @@ describe("GalaxyView beside a panel", () => {
       expect(Math.max(...across)).toBeLessThan(width);
     },
   );
+});
+
+describe("GalaxyView opening on a node", () => {
+  const bare = {
+    ...galaxy,
+    terrain: undefined,
+    models: undefined,
+  } as unknown as GalaxyDoc;
+
+  /** Draws the view with motion on until it stops asking for frames. */
+  async function draw(props: {
+    focusNodeId?: string;
+    startFocused?: boolean;
+    focusBiasX?: number;
+  }) {
+    const queued: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+      queued.push(cb);
+      return queued.length;
+    });
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => (clock += 100));
+    render(
+      <GalaxyView
+        galaxy={bare}
+        playerFactionId="a"
+        owners={{}}
+        display={{ reduceMotion: false, effects: true }}
+        {...props}
+      />,
+    );
+    await act(async () => {});
+    act(() => {
+      for (let i = 0; i < 40 && queued.length > 0; i++) queued.shift()?.();
+    });
+    vi.restoreAllMocks();
+    return h.cameras.map((c) => [c.x, c.y, c.z]);
+  }
+
+  it("flies in from further out when it opens on the overview", async () => {
+    const shots = await draw({});
+    expect(shots.length).toBeGreaterThan(2);
+    expect(shots[0]).not.toEqual(shots.at(-1));
+  });
+
+  it("starts on the node, with no intro and no ease, when asked to", async () => {
+    const overview = (await draw({})).at(-1);
+    cleanup();
+    h.cameras.length = 0;
+    const shots = await draw({ focusNodeId: "n1", startFocused: true });
+    expect(shots.length).toBeGreaterThan(0);
+    for (const shot of shots) expect(shot).toEqual(shots[0]);
+    expect(shots[0]).not.toEqual(overview);
+  });
+
+  it("looks off the node as the overview looks off its centre", async () => {
+    const centred = (await draw({ focusNodeId: "n1", startFocused: true }))[0];
+    cleanup();
+    h.cameras.length = 0;
+    const shifted = (
+      await draw({ focusNodeId: "n1", startFocused: true, focusBiasX: -0.13 })
+    )[0];
+    // Looking further left puts the node right of centre, clear of a panel
+    // on the left.
+    expect(shifted[0]).toBeLessThan(centred[0]);
+    expect(shifted[1]).toBeCloseTo(centred[1]);
+  });
+
+  it("does not stay on a node given at mount without being asked to", async () => {
+    const shots = await draw({ focusNodeId: "n1" });
+    expect(shots[0]).not.toEqual(shots.at(-1));
+  });
 });

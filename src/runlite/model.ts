@@ -210,6 +210,8 @@ export type RunMapRef =
       /** The planet the land is built as. Absent is Temperate, which is what
        * every map was before planets existed. */
       planet?: PlanetId;
+      /** The map is drawn on a planet. Absent is flat. */
+      projection?: "globe";
     }
   | HandmadeMapRef;
 
@@ -608,6 +610,7 @@ function parseRunMapRef(value: unknown): RunMapRef | null {
       ? { layout: value.layout }
       : {}),
     ...(isPlanetId(value.planet) ? { planet: value.planet } : {}),
+    ...(value.projection === "globe" ? { projection: value.projection } : {}),
   };
 }
 

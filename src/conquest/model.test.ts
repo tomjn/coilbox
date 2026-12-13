@@ -90,6 +90,16 @@ describe("parseGalaxyJson", () => {
     expect(direct?.heightmap).toEqual(want.heightmap);
   }, 60_000);
 
+  it("keeps a globe in the generation settings and drops anything else", () => {
+    const read = (projection: string) =>
+      parseGalaxyJson(
+        JSON.stringify(galaxy({ generated: { seed: 1, projection } as never })),
+      )?.generated;
+    expect(read("globe")?.projection).toBe("globe");
+    expect(read("flat")).not.toHaveProperty("projection");
+    expect(read("cube")).not.toHaveProperty("projection");
+  });
+
   it("keeps a known planet and drops an unknown one", () => {
     const planetOf = (planet: string) =>
       parseGalaxyJson(
@@ -297,11 +307,19 @@ describe("parseGalaxyJson map fields", () => {
     );
   });
 
-  it("refuses a projection other than flat", () => {
+  it("refuses a projection other than flat or globe", () => {
+    const doc = landMap();
+    const raw = { ...doc, terrain: { ...doc.terrain, projection: "cube" } };
+    expect(refusal(raw)).toBe(
+      'terrain projection "cube" is not supported, only "flat" and "globe" are',
+    );
+  });
+
+  it("keeps a globe projection", () => {
     const doc = landMap();
     const raw = { ...doc, terrain: { ...doc.terrain, projection: "globe" } };
-    expect(refusal(raw)).toBe(
-      'terrain projection "globe" is not supported, only "flat" is',
+    expect(parseGalaxyJson(JSON.stringify(raw))?.terrain?.projection).toBe(
+      "globe",
     );
   });
 

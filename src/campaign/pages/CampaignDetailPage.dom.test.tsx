@@ -11,7 +11,13 @@ import {
   screen,
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { MemoryRouter, Route, Routes, useParams } from "react-router";
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+} from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FOCUS_MS } from "../../conquest/galaxy3d/focus";
 import type { CampaignMapView } from "../map/CampaignMapView";
@@ -21,6 +27,7 @@ const h = vi.hoisted(() => ({
   map: { state: "none" } as unknown,
   views: [] as unknown[],
   reduceMotion: false,
+  briefingState: undefined as unknown,
   campaign: {
     id: "c1",
     title: "The long road",
@@ -80,6 +87,7 @@ const ready: CampaignMapState = {
 };
 
 function Briefing() {
+  h.briefingState = useLocation().state;
   return <p>Briefing {useParams().missionId}</p>;
 }
 
@@ -97,7 +105,7 @@ function open(map: CampaignMapState) {
 
 const view = () => h.views.at(-1) as ComponentProps<typeof CampaignMapView>;
 const briefing = () => screen.queryByText(/^Briefing/)?.textContent;
-const clickLocation = (id: string) => act(() => view().onSelect(id));
+const clickLocation = (id: string) => act(() => view().onSelect?.(id));
 const clickRow = (title: string) => fireEvent.click(screen.getByText(title));
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
@@ -136,6 +144,9 @@ describe("a campaign with its map ready", () => {
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(320);
     open(ready);
     expect(view().frameLeft).toBe(336);
+    clickLocation("b");
+    wait(FOCUS_MS);
+    expect(h.briefingState).toEqual({ frameLeft: 336 });
     vi.restoreAllMocks();
   });
 

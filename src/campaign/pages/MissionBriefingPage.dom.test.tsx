@@ -1,0 +1,207 @@
+// @vitest-environment happy-dom
+/**
+ * What stands behind a mission's briefing (issue #5932): the battle map, the
+ * unit, the panorama, the campaign's map on the mission's location, then the
+ * gradient, in that order. The campaign's map is not drawn behind a gate.
+ */
+import { cleanup, render, screen } from "@testing-library/react";
+import type { ComponentProps } from "react";
+import { MemoryRouter, Route, Routes } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CampaignMapView } from "../map/CampaignMapView";
+import type { CampaignMapState } from "../map/useCampaignMap";
+
+const h = vi.hoisted(() => ({
+  mission: {} as Record<string, unknown>,
+  map: { state: "none" } as unknown,
+  run: {} as Record<string, unknown>,
+  unitUnavailable: false,
+  views: [] as unknown[],
+}));
+
+const stub =
+  (id: string) =>
+  ({ children }: { children?: React.ReactNode }) => (
+    <div data-testid={id}>{children}</div>
+  );
+
+vi.mock("@picoframe/frame", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+  useHideSidebar: () => {},
+}));
+vi.mock("@lingui/react/macro", () => ({
+  useLingui: () => ({ t: (s: TemplateStringsArray) => s[0] }),
+  Trans: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+vi.mock("../campaigns", () => ({
+  useCampaigns: () => ({
+    campaigns: [
+      {
+        campaign: {
+          id: "c1",
+          title: "The long road",
+          missions: [h.mission],
+          map: { source: { source: "handmade", id: "reach" } },
+        },
+      },
+    ],
+    loading: false,
+  }),
+  useCampaignProgress: () => ({
+    progress: { campaigns: { c1: { completedMissionIds: [], updatedAt: "" } } },
+  }),
+}));
+vi.mock("../run", () => ({ useMissionRun: () => h.run }));
+vi.mock("./components/useMissionUnit", () => ({
+  useMissionUnit: () => ({ unavailable: h.unitUnavailable }),
+}));
+vi.mock("../map/useCampaignMap", () => ({ useCampaignMap: () => h.map }));
+vi.mock("../map/CampaignMapView", () => ({
+  CampaignMapView: (props: unknown) => {
+    h.views.push(props);
+    return <div data-testid="campaign-map" />;
+  },
+}));
+vi.mock("./components/MissionMapPreview", () => ({
+  MissionMapBackground: stub("battle-map"),
+  MissionMapSideGraphic: stub("side"),
+}));
+vi.mock("./components/MissionUnitPreview", () => ({
+  MissionUnitBackground: stub("unit"),
+  MissionUnitSideGraphic: stub("side"),
+}));
+vi.mock("./components/PanoramaScroller", () => ({
+  PanoramaScroller: stub("panorama"),
+}));
+vi.mock("./components/MissionUnfinishedGate", () => ({
+  MissionUnfinishedGate: stub("unfinished-gate"),
+}));
+vi.mock("./components/MissionNeedsPanel", () => ({
+  MissionNeedsPanel: stub("needs-gate"),
+}));
+vi.mock("./components/Briefing", () => ({ BriefingProse: stub("prose") }));
+vi.mock("./components/CampaignImage", () => ({ CampaignImage: stub("img") }));
+vi.mock("./components/MissionMediaFields", () => ({
+  MissionMediaPlayer: () => null,
+}));
+vi.mock("../../content/pages/components/ReplayHistoryList", () => ({
+  ReplayHistoryList: () => null,
+}));
+vi.mock("../../play/config", () => ({
+  usePreferredTarget: () => ({ target: undefined }),
+}));
+vi.mock("../../content/config", () => ({ invalidateMapPreview: () => {} }));
+
+const { default: MissionBriefingPage } = await import("./MissionBriefingPage");
+
+const ready: CampaignMapState = {
+  state: "ready",
+  doc: {
+    nodes: [{ id: "a" }, { id: "b" }],
+  } as Extract<CampaignMapState, { state: "ready" }>["doc"],
+};
+
+const BACKDROPS = ["battle-map", "unit", "panorama", "campaign-map"];
+
+/** The backdrop drawn, or "gradient" when none of the others is. */
+function open(
+  mission: Record<string, unknown>,
+  map: CampaignMapState,
+  state?: { frameLeft: number },
+) {
+  h.mission = {
+    id: "m1",
+    title: "Second",
+    objectives: [],
+    snapshot: { gameName: "Game 1", mapName: "Map" },
+    ...mission,
+  };
+  h.map = map;
+  render(
+    <MemoryRouter initialEntries={[{ pathname: "/campaign/c1/m1", state }]}>
+      <Routes>
+        <Route
+          path="/campaign/:id/:missionId"
+          element={<MissionBriefingPage />}
+        />
+      </Routes>
+    </MemoryRouter>,
+  );
+  const shown = BACKDROPS.filter((id) => screen.queryByTestId(id));
+  return shown.length > 0 ? shown.join(" ") : "gradient";
+}
+
+const panoramaMap = { spin: 1 };
+const panoramaUnit = { unitDef: "tank" };
+const panorama = "sky.png";
+const view = () => h.views.at(-1) as ComponentProps<typeof CampaignMapView>;
+
+beforeEach(() => {
+  h.views.length = 0;
+  h.unitUnavailable = false;
+  h.run = { needs: [], unfinished: null, phase: "briefing", leftOut: [] };
+});
+afterEach(cleanup);
+
+describe("the briefing's backdrop", () => {
+  it("is the battle map first", () => {
+    expect(
+      open({ panoramaMap, panoramaUnit, panorama, location: "a" }, ready),
+    ).toBe("battle-map");
+  });
+
+  it("is the unit second", () => {
+    expect(open({ panoramaUnit, panorama, location: "a" }, ready)).toBe("unit");
+  });
+
+  it("is the panorama third, and when the unit cannot be drawn", () => {
+    h.unitUnavailable = true;
+    expect(open({ panoramaUnit, panorama, location: "a" }, ready)).toBe(
+      "panorama",
+    );
+  });
+
+  it("is the campaign's map on the mission's location fourth", () => {
+    expect(open({ location: "b" }, ready)).toBe("campaign-map");
+    expect(view()).toMatchObject({
+      mode: "play",
+      focusId: "b",
+      selectedId: "b",
+      startFocused: true,
+      inert: true,
+      focusBiasX: -0.13,
+    });
+    expect(view().onSelect).toBeUndefined();
+  });
+
+  it("frames the map as the campaign page did when it opened it", () => {
+    open({ location: "b" }, ready, { frameLeft: 336 });
+    expect(view()).toMatchObject({ frameLeft: 336, focusBiasX: 0 });
+  });
+
+  it("is the gradient last", () => {
+    expect(open({}, { state: "none" })).toBe("gradient");
+  });
+
+  it("is the gradient for a mission placed nowhere on the map", () => {
+    expect(open({}, ready)).toBe("gradient");
+    cleanup();
+    expect(open({ location: "gone" }, ready)).toBe("gradient");
+  });
+
+  it("is the gradient while the map is loading", () => {
+    expect(open({ location: "a" }, { state: "loading" })).toBe("gradient");
+  });
+
+  it("is not the campaign's map behind the install gate", () => {
+    h.run = { ...h.run, needs: [{ kind: "map", name: "Map" }] };
+    expect(open({ location: "a" }, ready)).toBe("gradient");
+    expect(screen.getByTestId("needs-gate")).toBeTruthy();
+  });
+
+  it("is not the campaign's map behind the unfinished gate", () => {
+    h.run = { ...h.run, unfinished: "no game" };
+    expect(open({ location: "a" }, ready)).toBe("gradient");
+    expect(screen.getByTestId("unfinished-gate")).toBeTruthy();
+  });
+});

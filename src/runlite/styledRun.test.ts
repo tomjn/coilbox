@@ -15,6 +15,7 @@ import {
   generateStyledRun,
   LAND_RUN_SIZES,
   resolveRunMap,
+  runMapRefFor,
 } from "./mapRun";
 import { parseRunJson, parseRunSettings, type RunLength } from "./model";
 
@@ -167,6 +168,41 @@ describe("generateStyledRun", () => {
     });
     expect(settings?.map).toEqual({ ...run.settings.map, planet: undefined });
     expect(settings?.map && "planet" in settings.map).toBe(false);
+  });
+
+  it("keeps a globe through a save, a code and a rebuild of the map", () => {
+    for (const skin of LAND) {
+      const flat = generateStyledRun({ ...base, skin });
+      const run = generateStyledRun({ ...base, skin, projection: "globe" });
+      const ref = run.settings.map;
+      if (ref?.source !== "generated") throw new Error("expected a map");
+      expect(ref.projection).toBe("globe");
+      const source = resolveRunMap(ref, run.settings.game);
+      if (!source) throw new Error("expected the map to rebuild");
+      expect(source.map.terrain?.projection).toBe("globe");
+      expect(runMapRefFor(source.map).source).toBe("generated");
+      expect(runMapRefFor(source.map)).toHaveProperty("projection", "globe");
+      expect(parseRunJson(JSON.stringify(run))).toEqual(run);
+      const decoded = decodeWarpathChallenge(encodeWarpathChallenge(run));
+      if (!decoded.ok) throw new Error("expected a successful decode");
+      expect(decoded.settings.map).toEqual(ref);
+      // The run itself and its identity are those of the flat map.
+      expect(run.nodes).toEqual(flat.nodes);
+      expect(run.edges).toEqual(flat.edges);
+      expect(runIdentity(run)).toBe(runIdentity(flat));
+      expect(flat.settings.map).not.toHaveProperty("projection");
+    }
+  });
+
+  it("reads a projection it does not know as a flat map", () => {
+    const run = generateStyledRun({ ...base, skin: "cities" });
+    for (const projection of ["flat", "cube"]) {
+      const settings = parseRunSettings({
+        ...run.settings,
+        map: { ...run.settings.map, projection },
+      });
+      expect(settings?.map).not.toHaveProperty("projection");
+    }
   });
 
   it("gives each style a challenge identity of its own", () => {

@@ -723,6 +723,7 @@ export function generateTerritories(
       ...doc.generated,
       skin: "territories",
       ...(opts.planet ? { planet: opts.planet } : {}),
+      ...(opts.projection === "globe" ? { projection: opts.projection } : {}),
     },
     nodes: doc.nodes.map((node, i) => ({
       ...node,
@@ -734,7 +735,7 @@ export function generateTerritories(
       width: terrain.mapWidth,
       height: terrain.mapHeight,
       heightScale: terrain.heightScale,
-      projection: "flat",
+      projection: opts.projection ?? "flat",
     },
     linkKinds: [
       ...kinds(provinces.borders, "border"),

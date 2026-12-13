@@ -264,10 +264,17 @@ interface GalaxyViewProps {
    */
   focusNodeId?: string | null;
   /**
+   * Open on `focusNodeId`, with no intro and no ease, when it is set as the
+   * scene is built. For a backdrop already on its subject, such as a mission's
+   * location behind its briefing.
+   */
+  startFocused?: boolean;
+  /**
    * Shift the framed centre rightward by this fraction of the scene extent, so
    * the previewed faction lands in the visible area to the *left* of an
    * overlay panel (e.g. the run-setup panel pinned to the right) instead of
-   * dead-centre behind it. Applied at build/re-frame time.
+   * dead-centre behind it. Applied at build/re-frame time. A focused node is
+   * shifted as far across the screen.
    */
   focusBiasX?: number;
   /**
@@ -631,6 +638,7 @@ export function GalaxyView({
   identities,
   depthMood = false,
   focusNodeId,
+  startFocused = false,
   focusBiasX = 0,
   frameLeft = 0,
   terrainPixels,
@@ -1843,11 +1851,23 @@ export function GalaxyView({
       introFrom.y *= 1.3;
     };
     pullBack(focus);
-    let introActive = animateIntro;
+    const finishIntro = () => {
+      for (const it of introSprites) it.sprite.scale.setScalar(it.target);
+      for (const lm of introLaneMats) {
+        (lm.mat as THREE.Material & { opacity: number }).opacity = lm.target;
+      }
+    };
+    // A view that opens on its focused node is already where the intro would
+    // lead, so it is drawn finished.
+    const opensFocused =
+      startFocused && !!focusRef.current && positions.has(focusRef.current);
+    let introActive = animateIntro && !opensFocused;
     let introStartedAt = -1;
-    if (animateIntro) {
+    if (introActive) {
       camera.position.copy(introFrom);
       if (controls) controls.enabled = false;
+    } else if (animateIntro) {
+      finishIntro();
     }
     const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
@@ -1868,6 +1888,7 @@ export function GalaxyView({
       framedTarget,
       framedPos,
       reduceMotion,
+      extent * focusBiasX,
     );
     applyFocusRef.current = () => {
       cameraFocus.apply(false);
@@ -1979,11 +2000,7 @@ export function GalaxyView({
           // orientation is frozen until controls resume and snaps at the end.
           camera.lookAt(framedTarget);
           if (raw >= 1) {
-            for (const it of introSprites) it.sprite.scale.setScalar(it.target);
-            for (const lm of introLaneMats) {
-              (lm.mat as THREE.Material & { opacity: number }).opacity =
-                lm.target;
-            }
+            finishIntro();
             // Hand controls back — unless a node was focused mid-intro.
             if (controls) controls.enabled = !cameraFocus.isFocused();
             introActive = false;
@@ -2233,6 +2250,7 @@ export function GalaxyView({
     identities,
     depthMood,
     focusBiasX,
+    startFocused,
     terrainSpec,
     terrainColor,
     terrainBiomes,
