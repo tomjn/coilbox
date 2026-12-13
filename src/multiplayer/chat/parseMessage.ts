@@ -1,5 +1,8 @@
+import { ircRuns } from "./ircFormatting";
+
 export type Inline =
   | { type: "text"; value: string }
+  | { type: "colour"; fg?: number; bg?: number; children: Inline[] }
   | { type: "code"; value: string }
   | { type: "codeblock"; value: string; lang?: string }
   | { type: "command"; value: string }
@@ -13,11 +16,23 @@ export type Inline =
 
 /**
  * Parse a chat message into inline formatting tokens. Pure and React-free so it
- * can be unit-tested directly. Rule order: leading command, then fenced code,
- * then quotes and lists, then inline code, then URLs, then emphasis; anything
- * unmatched falls through as literal text.
+ * can be unit-tested directly. Rule order: IRC colour runs, then within each a
+ * leading command, fenced code, quotes and lists, inline code, URLs and
+ * emphasis. Anything unmatched falls through as literal text. Markup does not
+ * reach across a change of colour.
  */
 export function parseMessage(text: string): Inline[] {
+  const runs = ircRuns(text);
+  return runs.flatMap(({ text, fg, bg }, i): Inline[] => {
+    const midLine = i > 0 && !runs[i - 1].text.endsWith("\n");
+    const nodes = i === 0 ? parseCommand(text) : parseFences(text, midLine);
+    if (fg === undefined && bg === undefined) return nodes;
+    return [{ type: "colour", fg, bg, children: nodes }];
+  });
+}
+
+/** An autohost command opening the message. */
+function parseCommand(text: string): Inline[] {
   const cmd = /^!\w+/.exec(text);
   if (cmd) {
     return [
@@ -38,11 +53,15 @@ export function parseMessage(text: string): Inline[] {
  * as an unclosed inline backtick does. A fence inside a `>` quote is not a case
  * we handle: the quote pass runs below this one and never sees the fence.
  */
-function parseFences(text: string): Inline[] {
+function parseFences(text: string, midLine = false): Inline[] {
   const out: Inline[] = [];
   let last = 0;
   for (const m of text.matchAll(/```(\w*)\n?([\s\S]*?)```/g)) {
-    if (m.index > last) out.push(...parseBlocks(text.slice(last, m.index)));
+    if (m.index > last) {
+      out.push(
+        ...parseBlocks(text.slice(last, m.index), midLine && last === 0),
+      );
+    }
     out.push({
       type: "codeblock",
       // The newline before the closing fence is the fence's, not the code's -
@@ -52,7 +71,9 @@ function parseFences(text: string): Inline[] {
     });
     last = m.index + m[0].length;
   }
-  if (last < text.length) out.push(...parseBlocks(text.slice(last)));
+  if (last < text.length) {
+    out.push(...parseBlocks(text.slice(last), midLine && last === 0));
+  }
   return out;
 }
 
@@ -101,11 +122,13 @@ function demoteLoneBullets(kinds: LineKind[]): void {
  * Block-level pass for `>` quotes and `-` lists. Consecutive lines of a kind
  * fold into one token; runs of ordinary lines are handed to inline parsing
  * untouched. When no line is either we short-circuit so plain messages keep
- * their exact tokens.
+ * their exact tokens. `midLine` says the first line continues one already begun,
+ * so it cannot open a quote or a list.
  */
-function parseBlocks(text: string): Inline[] {
+function parseBlocks(text: string, midLine: boolean): Inline[] {
   const lines = text.split("\n");
   const kinds = lines.map(classify);
+  if (midLine) kinds[0] = "text";
   demoteLoneBullets(kinds);
   if (kinds.every((k) => k === "text")) return parseInline(text);
 
@@ -259,6 +282,7 @@ export function keepMentionsOf(nodes: Inline[], names: string[]): Inline[] {
         case "italic":
         case "strike":
         case "quote":
+        case "colour":
           return { ...n, children: walk(n.children) };
         case "list":
           return { ...n, items: n.items.map(walk) };

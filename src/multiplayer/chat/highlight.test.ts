@@ -48,3 +48,9 @@ describe("matchesHighlight", () => {
     expect(matchesHighlight("hello there", [], "   ", true)).toBe(false);
   });
 });
+
+describe("highlights in coloured text", () => {
+  it("matches a name straight after a colour code", () => {
+    expect(matchesHighlight("\x0304alice hi", [], "alice", true)).toBe(true);
+  });
+});

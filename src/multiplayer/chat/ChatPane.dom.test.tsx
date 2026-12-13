@@ -67,6 +67,24 @@ it("draws a notice with nothing beside it as before, reason included", () => {
   );
 });
 
+it("draws IRC colours and shows no control characters", () => {
+  const { container } = draw([
+    msg("alice", "said", "\x02plain \x034,1loud\x0f"),
+    msg("bob", "leave", "\x034gone"),
+  ]);
+  const loud = screen.getByText("loud").parentElement;
+  expect(loud?.style.backgroundColor).toBe("#000000");
+  expect(loud?.style.color).toBe("#ff0000");
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: looking for them
+  expect(container.textContent).not.toMatch(/[\x00-\x1f]/);
+});
+
+it("puts a colour with no background on the page's own", () => {
+  draw([msg("alice", "said", "\x038yellow")]);
+  const run = screen.getByText("yellow").parentElement;
+  expect(run?.className).toContain("bg-background");
+});
+
 it("puts the time inside the bubble, on every message", () => {
   draw([msg("alice", "said", "one"), msg("alice", "said", "two")]);
   const time = new Date(NOON).toLocaleTimeString([], {

@@ -255,8 +255,9 @@ export function linkCardFor(
 function collectUrls(nodes: Inline[], out: string[]): void {
   for (const n of nodes) {
     if (n.type === "url") out.push(n.value);
-    else if (n.type === "quote") collectUrls(n.children, out);
-    else if (n.type === "list") {
+    else if (n.type === "quote" || n.type === "colour") {
+      collectUrls(n.children, out);
+    } else if (n.type === "list") {
       for (const item of n.items) collectUrls(item, out);
     }
   }

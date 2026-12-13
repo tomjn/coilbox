@@ -5,6 +5,8 @@
  * ChatPane predicate, the DM/channel views, and the mention cue in the store.
  */
 
+import { stripIrcFormatting } from "./ircFormatting";
+
 /** Persisted settings keys (frame settings store). */
 export const HIGHLIGHT_WORDS_KEY = "multiplayer.highlight.words";
 export const HIGHLIGHT_OWN_KEY = "multiplayer.highlight.ownUsername";
@@ -45,6 +47,6 @@ export function matchesHighlight(
   if (ownEnabled && ownName?.trim()) targets.push(ownName.trim().toLowerCase());
   if (targets.length === 0) return false;
 
-  const lower = text.toLowerCase();
+  const lower = stripIrcFormatting(text).toLowerCase();
   return targets.some((t) => wordMatch(lower, t));
 }

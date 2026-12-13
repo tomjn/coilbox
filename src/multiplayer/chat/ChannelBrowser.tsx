@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { identifierFieldProps } from "@/lib/identifierField";
 import { mpListChannels } from "../bindings";
 import { useConnection, useMultiplayer } from "../store";
+import { stripIrcFormatting } from "./ircFormatting";
 
 /**
  * A right-edge slide-in drawer listing a connection's public channels.
@@ -173,7 +174,7 @@ export function ChannelBrowser({
                   </p>
                   {c.topic && (
                     <p className="truncate text-xs text-muted-foreground">
-                      {c.topic}
+                      {stripIrcFormatting(c.topic)}
                     </p>
                   )}
                 </div>
