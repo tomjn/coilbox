@@ -68,6 +68,29 @@ describe("bentCameraPose", () => {
     expect(pose.up.dot(outward)).toBeCloseTo(0, 3);
     expect(pose.up.length()).toBeCloseTo(1, 6);
   });
+
+  it("keeps a camera zoomed far out above the map, at its flat height and tilt", () => {
+    // Further from its target sideways than the planet's radius, so bending
+    // the camera as a point would carry it under the planet.
+    const target = v(10, 2, -5);
+    const position = v(10, 190, 105);
+    const camera = flatCamera(position, target);
+    expect(position.z - target.z).toBeGreaterThan(RADIUS);
+    const pose = bentCameraPose(
+      RADIUS,
+      camera.position,
+      camera.quaternion,
+      target,
+    );
+    const { bend } = createBend(RADIUS);
+    expectClose(pose.target, bend(target));
+    const outward = pose.target.clone().add(v(0, RADIUS, 0)).normalize();
+    const offset = pose.position.clone().sub(pose.target);
+    const flatOffset = position.clone().sub(target);
+    expect(offset.length()).toBeCloseTo(flatOffset.length(), 6);
+    // Its height over the ground under the target, as on the flat map.
+    expect(offset.dot(outward)).toBeCloseTo(flatOffset.y, 6);
+  });
 });
 
 describe("syncDrawingCamera", () => {
@@ -82,13 +105,12 @@ describe("syncDrawingCamera", () => {
     );
   });
 
-  it("looks at the bent target from the bent position on a globe", () => {
+  it("looks at the bent target on a globe", () => {
     const target = v(30, 0, 10);
     const flat = flatCamera(v(30, 50, 40), target);
     const drawing = new THREE.PerspectiveCamera();
     syncDrawingCamera(drawing, flat, target, RADIUS);
     const { bend } = createBend(RADIUS);
-    expectClose(drawing.position, bend(flat.position));
     const ahead = v(0, 0, -1).applyQuaternion(drawing.quaternion);
     const toTarget = bend(target).sub(drawing.position).normalize();
     expectClose(ahead, toTarget);

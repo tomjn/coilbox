@@ -17,9 +17,14 @@ export interface CameraPose {
 
 /**
  * The drawing camera's pose for a flat camera at `position`, turned by
- * `quaternion` and looking at `target`, on a planet of `radius`. Its up is the
- * flat camera's own up, turned with the ground under `target`. A radius of 0
- * gives back the flat pose.
+ * `quaternion` and looking at `target`, on a planet of `radius`. The camera's
+ * offset from `target` and its up are both turned with the ground under
+ * `target`, so the target is seen from the same height and angle as on the
+ * flat map. A radius of 0 gives back the flat pose.
+ *
+ * The camera is not bent as a point would be: zoomed out it stands further
+ * from its target than the planet's radius, and bending it would carry it
+ * round under the planet.
  */
 export function bentCameraPose(
   radius: number,
@@ -29,10 +34,12 @@ export function bentCameraPose(
 ): CameraPose {
   const { bend, bendDirection } = createBend(radius);
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternion);
+  const bentTarget = bend(target);
+  const offset = position.clone().sub(target);
   return {
-    position: bend(position),
+    position: bentTarget.clone().add(bendDirection(target, offset)),
     up: bendDirection(target, up),
-    target: bend(target),
+    target: bentTarget,
   };
 }
 
