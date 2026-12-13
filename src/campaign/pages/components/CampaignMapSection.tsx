@@ -2,7 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, useDrawer } from "@picoframe/frame";
 import { ChevronRight, Dices, Map as MapIcon, Trash2 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Collapsible,
   CollapsibleContent,
@@ -20,12 +20,11 @@ import {
 } from "../../../conquest/pages/components/mapShapeOptions";
 import { MAX_THREAT_LEVEL } from "../../../conquest/threat";
 import { nextDrawerKey } from "../../../general/drawerKey";
-import { CampaignMapView } from "../../map/CampaignMapView";
 import { placedCount, withMapSource } from "../../map/change";
 import type { CampaignMapSource, GeneratedMapSource } from "../../map/source";
-import { useCampaignMap } from "../../map/useCampaignMap";
+import type { CampaignMapState } from "../../map/useCampaignMap";
 import type { Campaign } from "../../model";
-import { missionStates } from "../../progress";
+import { CampaignMapStage } from "./CampaignMapStage";
 import { HandmadeMapPicker } from "./HandmadeMapPicker";
 import { presentationOpen, useStoredMapOpen } from "./presentationOpen";
 
@@ -65,9 +64,12 @@ function generatedSource(
  */
 export function CampaignMapSection({
   campaign,
+  map,
   onChange,
 }: {
   campaign: Campaign;
+  /** The page's read of `campaign.map`, which the mission cards name from. */
+  map: CampaignMapState;
   onChange: (change: (c: Campaign) => Campaign) => Promise<void>;
 }) {
   const { t } = useLingui();
@@ -277,55 +279,11 @@ export function CampaignMapSection({
                 : "generated"
             }
             campaign={campaign}
+            map={map}
+            onChange={onChange}
           />
         )}
       </CollapsibleContent>
     </Collapsible>
-  );
-}
-
-/** The chosen map itself: a hand-made one's title, and the map. */
-function CampaignMapStage({ campaign }: { campaign: Campaign }) {
-  const map = useCampaignMap(campaign);
-  const source = campaign.map?.source;
-  // The author's own progress has no bearing on the map they are building.
-  const states = useMemo(() => missionStates(campaign, undefined), [campaign]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  if (map.state === "none") return null;
-  if (map.state === "loading") {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        <Trans>Reading the map…</Trans>
-      </p>
-    );
-  }
-  if (map.state === "missing") {
-    const title = map.title;
-    return (
-      <p className="text-sm text-muted-foreground">
-        {title ? (
-          <Trans>The map "{title}" could not be loaded.</Trans>
-        ) : (
-          <Trans>The map could not be loaded.</Trans>
-        )}
-      </p>
-    );
-  }
-  return (
-    <>
-      {source?.source === "handmade" && (
-        <p className="text-sm font-medium">{map.doc.title}</p>
-      )}
-      <CampaignMapView
-        doc={map.doc}
-        campaign={campaign}
-        states={states}
-        mode="edit"
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-        focusId={null}
-        className="relative h-96 w-full overflow-hidden rounded-md"
-      />
-    </>
   );
 }

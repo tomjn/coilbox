@@ -174,22 +174,40 @@ vi.mock("../../conquest/handmade/library", async () => ({
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openDialog }));
 
 // The 3D map, which needs WebGL. `CampaignMapView.dom.test.tsx` covers it.
+// Each location is a button here, to click as a player of the real map would.
 vi.mock("../map/CampaignMapView", () => ({
   CampaignMapView: ({
     doc,
     mode,
+    selectedId,
+    onSelect,
   }: {
-    doc: { nodes: unknown[] };
+    doc: { nodes: { id: string; name: string }[] };
     mode: string;
+    selectedId: string | null;
+    onSelect: (id: string | null) => void;
   }) => (
-    <div data-testid="campaign-map">
-      {mode} {doc.nodes.length}
-    </div>
+    <>
+      <div data-testid="campaign-map">
+        {mode} {doc.nodes.length}
+      </div>
+      {doc.nodes.map((node) => (
+        <button
+          type="button"
+          key={node.id}
+          aria-pressed={node.id === selectedId}
+          onClick={() => onSelect(node.id)}
+        >
+          on the map: {node.name}
+        </button>
+      ))}
+    </>
   ),
 }));
 
 import { newScenario } from "@/scenario/create";
 import type { Scenario } from "@/scenario/model";
+import { resolveCampaignMap } from "../map/resolve";
 import { attachScenario } from "../missionScenario";
 import type { Campaign, CampaignMission } from "../model";
 import CampaignEditPage, { duplicateMission } from "./CampaignEditPage";
@@ -2886,5 +2904,150 @@ describe("the campaign's map", () => {
 
     await waitFor(() => expect(campaignSave).toHaveBeenCalled());
     expect(saved().map?.source).toMatchObject({ id: "isles" });
+  });
+
+  /** The generated map's own locations. */
+  const nodes =
+    resolveCampaignMap(
+      { source: GENERATED },
+      { id: "c1", title: "Landfall" },
+      () => null,
+    )?.nodes ?? [];
+  const [first, second] = nodes;
+
+  const onMap = (name: string) => click(`on the map: ${name}`);
+
+  /** The mission's row in the list beside the map. */
+  const row = (title: RegExp) =>
+    within(screen.getByRole("list", { name: "Missions to place" })).getByRole(
+      "button",
+      { name: title },
+    );
+
+  function showUnplaced(art: Partial<Campaign> = {}) {
+    show([plain("m1", "Alpha"), plain("m2", "Bravo")], [], {
+      map: { source: GENERATED },
+      ...art,
+    });
+    openSection();
+  }
+
+  const locations = () => saved().missions.map((m) => m.location);
+
+  it("places the selected mission on the location clicked", async () => {
+    showUnplaced();
+
+    fireEvent.click(row(/Alpha/));
+    onMap(first.name);
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(locations()).toEqual([first.id, undefined]);
+    expect(row(/Alpha/).textContent).toContain(first.name);
+    expect(row(/Alpha/).getAttribute("aria-pressed")).toBe("true");
+    expect(
+      screen
+        .getByRole("button", { name: `on the map: ${first.name}` })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+  });
+
+  it("clears the mission when its own location is clicked again", async () => {
+    showUnplaced();
+
+    fireEvent.click(row(/Alpha/));
+    onMap(first.name);
+    onMap(first.name);
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalledTimes(2));
+    expect(saved().missions[0]).not.toHaveProperty("location");
+    expect(row(/Alpha/).textContent).toContain("Not placed");
+  });
+
+  it("puts two missions on one location", async () => {
+    showUnplaced();
+
+    fireEvent.click(row(/Alpha/));
+    onMap(first.name);
+    fireEvent.click(row(/Bravo/));
+    onMap(first.name);
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalledTimes(2));
+    expect(locations()).toEqual([first.id, first.id]);
+  });
+
+  it("renames a location picked with no mission selected", async () => {
+    showUnplaced();
+
+    onMap(second.name);
+    const box = screen.getByLabelText("Location name") as HTMLInputElement;
+    expect(box.value).toBe(second.name);
+    fireEvent.change(box, { target: { value: "Gull Point" } });
+    fireEvent.blur(box);
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().map?.names).toEqual({ [second.id]: "Gull Point" });
+    expect(box.value).toBe("Gull Point");
+    expect(
+      screen.getByRole("button", { name: "on the map: Gull Point" }),
+    ).toBeTruthy();
+  });
+
+  it("drops the entry for a blank name", async () => {
+    showUnplaced({
+      map: { source: GENERATED, names: { [second.id]: "Gull Point" } },
+    });
+
+    onMap("Gull Point");
+    const box = screen.getByLabelText("Location name") as HTMLInputElement;
+    fireEvent.change(box, { target: { value: "  " } });
+    fireEvent.blur(box);
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().map).toEqual({ source: GENERATED });
+    expect(box.value).toBe(second.name);
+  });
+
+  it("writes nothing for a name left as it was", () => {
+    showUnplaced();
+
+    onMap(second.name);
+    fireEvent.blur(screen.getByLabelText("Location name"));
+
+    expect(campaignSave).not.toHaveBeenCalled();
+  });
+
+  it("offers no name field while a mission is selected", () => {
+    showUnplaced();
+
+    onMap(second.name);
+    fireEvent.click(row(/Alpha/));
+
+    expect(screen.queryByLabelText("Location name")).toBeNull();
+  });
+
+  const card = (index: number) =>
+    document.querySelector(`[data-mission-row="${index}"]`)?.textContent ?? "";
+
+  it("names each mission's location on its card, or marks it not placed", () => {
+    show(
+      [
+        { ...plain("m1", "Alpha"), location: first.id },
+        plain("m2", "Bravo"),
+        { ...plain("m3", "Charlie"), location: "gone" },
+      ],
+      [],
+      { map: { source: GENERATED, names: { [first.id]: "Home" } } },
+    );
+
+    expect(card(0)).toContain("Home");
+    expect(card(0)).not.toContain("Not placed");
+    expect(card(1)).toContain("Not placed");
+    expect(card(2)).toContain("Not placed");
+  });
+
+  it("marks nothing on a campaign with no map", () => {
+    show([plain("m1", "Alpha")]);
+
+    expect(card(0)).not.toContain("Not placed");
   });
 });

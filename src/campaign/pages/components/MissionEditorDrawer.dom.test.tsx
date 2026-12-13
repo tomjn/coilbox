@@ -78,13 +78,45 @@ vi.mock("./ArchiveMediaImportButton", () => ({
 }));
 vi.mock("./UnitRestrictions", () => ({ UnitRestrictions: () => null }));
 vi.mock("./useMissionUnit", () => ({ useMissionUnit: () => ({}) }));
+// The hand-made library is the plugin's folders. "fens" is not installed.
+vi.mock("../../../conquest/handmade/useHandmadeMaps", () => ({
+  useHandmadeMap: () => ({ loading: false, result: undefined }),
+}));
+// The selects as native ones, which take the same props.
+vi.mock("@/components/OptionSelect", () => ({
+  OptionSelect: ({
+    id,
+    value,
+    onValueChange,
+    options,
+  }: {
+    id?: string;
+    value: string;
+    onValueChange: (v: string) => void;
+    options: { value: string; label: string }[];
+  }) => (
+    <select
+      id={id}
+      value={value}
+      onChange={(e) => onValueChange(e.target.value)}
+    >
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
 
 import { DrawerHost, DrawerProvider, useDrawer } from "@picoframe/frame";
 import { StrictMode, useEffect } from "react";
 import { newScenario } from "@/scenario/create";
 import type { Scenario } from "@/scenario/model";
+import { resolveCampaignMap } from "../../map/resolve";
+import type { CampaignMap } from "../../map/source";
 import { attachScenario } from "../../missionScenario";
-import type { CampaignMission } from "../../model";
+import type { Campaign, CampaignMission } from "../../model";
 import { MissionEditorDrawer } from "./MissionEditorDrawer";
 
 /** A mission whose voiceover the campaign has already saved. */
@@ -907,5 +939,118 @@ describe("a refused save", () => {
     // The retry is handed to onSave synchronously, but the indicator only says
     // "Saved" after that promise settles and React has rendered.
     await screen.findByText(/^Saved /);
+  });
+});
+
+/** The mission's place on the campaign's map (issue #5930). */
+describe("the mission's location", () => {
+  const GENERATED: CampaignMap = {
+    source: {
+      source: "generated",
+      style: "galaxy",
+      seed: 7,
+      nodeCount: 18,
+      layout: "random",
+    },
+  };
+  const nodes =
+    resolveCampaignMap(GENERATED, { id: "c1", title: "Landfall" }, () => null)
+      ?.nodes ?? [];
+  const [first] = nodes;
+
+  function show(m: CampaignMission, map?: CampaignMap) {
+    const onSave = vi.fn(async (_m: CampaignMission) => {});
+    const campaign: Campaign = {
+      schemaVersion: 1,
+      id: "c1",
+      type: "ta",
+      title: "Landfall",
+      description: "",
+      missions: [m],
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      ...(map ? { map } : {}),
+    };
+    render(
+      <DrawerProvider>
+        <MissionEditorDrawer
+          campaignId="c1"
+          mission={m}
+          campaign={campaign}
+          onSave={onSave}
+        />
+      </DrawerProvider>,
+    );
+    return onSave;
+  }
+
+  const select = () => screen.getByLabelText("Location") as HTMLSelectElement;
+  const labels = () => [...select().options].map((o) => o.textContent);
+
+  it("is not offered when the campaign has no map", () => {
+    show(mission());
+
+    expect(screen.queryByLabelText("Location")).toBeNull();
+  });
+
+  it("lists every location by name and stores the one picked", async () => {
+    const onSave = show(mission(), GENERATED);
+
+    expect(labels()).toEqual([
+      "Not placed",
+      ...nodes.map((n) => n.name).sort((a, b) => a.localeCompare(b)),
+    ]);
+    fireEvent.change(select(), { target: { value: `at:${first.id}` } });
+
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(onSave.mock.calls[0]?.[0].location).toBe(first.id);
+  });
+
+  it("leaves the key out for Not placed", async () => {
+    const onSave = show(mission({ location: first.id }), GENERATED);
+
+    expect(select().value).toBe(`at:${first.id}`);
+    fireEvent.change(select(), { target: { value: "none" } });
+
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(onSave.mock.calls[0]?.[0]).not.toHaveProperty("location");
+  });
+
+  it("lists the ids in use when the map is not installed", () => {
+    show(mission({ location: "keep" }), {
+      source: { source: "handmade", id: "fens" },
+      names: { gate: "The Gate" },
+    });
+
+    expect(labels()).toEqual(["Not placed", "keep", "The Gate"]);
+    expect(select().value).toBe("at:keep");
+  });
+
+  const panorama = () => {
+    fireEvent.click(screen.getByRole("button", { name: /^Presentation/ }));
+    return screen.getAllByRole("combobox");
+  };
+
+  it("calls the empty panorama Campaign map once the mission is placed", () => {
+    show(mission({ location: first.id }), GENERATED);
+
+    expect(panorama().map((c) => c.textContent)).toContain("Campaign map");
+  });
+
+  it.each([
+    ["is not placed", mission(), GENERATED],
+    ["has no map", mission({ location: first.id }), undefined],
+    [
+      "has a panorama of its own",
+      mission({
+        location: first.id,
+        panorama: { kind: "file", file: "shore.jpg" },
+      }),
+      GENERATED,
+    ],
+  ])("calls it Image when the mission %s", (_, m, map) => {
+    show(m, map);
+
+    expect(panorama().map((c) => c.textContent)).not.toContain("Campaign map");
   });
 });

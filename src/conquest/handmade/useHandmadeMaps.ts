@@ -239,9 +239,13 @@ export const subscribeHandmadeMaps = mapStore.subscribe;
  * for a caller that only sometimes has a hand-made map to load. `result` is
  * undefined until the read answers, and `failure` says why when the map
  * folders could not be listed at all. The map is read again when the game
- * archives are, and the last read stays up until the new one answers.
+ * archives are, and the last read stays up until the new one answers. A new
+ * `revision` reads it again too, and shows nothing until that answers.
  */
-export function useHandmadeMap(id: string | undefined): {
+export function useHandmadeMap(
+  id: string | undefined,
+  revision?: string,
+): {
   loading: boolean;
   result: HandmadeMapResult | undefined;
   failure: string | undefined;
@@ -249,6 +253,7 @@ export function useHandmadeMap(id: string | undefined): {
   const at = useArchiveTarget();
   const [loaded, setLoaded] = useState<{
     id: string;
+    revision?: string;
     result?: HandmadeMapResult;
     failure?: string;
   }>();
@@ -257,12 +262,13 @@ export function useHandmadeMap(id: string | undefined): {
     let cancelled = false;
     loadHandmadeMap(id).then(
       (result) => {
-        if (!cancelled) setLoaded({ id, result });
+        if (!cancelled) setLoaded({ id, revision, result });
       },
       (e) => {
         if (!cancelled) {
           setLoaded({
             id,
+            revision,
             failure: describeError(e),
           });
         }
@@ -271,8 +277,11 @@ export function useHandmadeMap(id: string | undefined): {
     return () => {
       cancelled = true;
     };
-  }, [id, at]);
-  const current = loaded && loaded.id === id ? loaded : undefined;
+  }, [id, revision, at]);
+  const current =
+    loaded && loaded.id === id && loaded.revision === revision
+      ? loaded
+      : undefined;
   return {
     loading: id !== undefined && !current,
     result: current?.result,

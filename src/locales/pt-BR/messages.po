@@ -15447,6 +15447,10 @@ msgstr "Campanha"
 msgid "Campaign builder"
 msgstr "Construtor de campanhas"
 
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
+msgid "Campaign map"
+msgstr ""
+
 #: src/play/PlayProvider.tsx
 #, fuzzy
 msgid "Campaign mission"
@@ -31147,6 +31151,7 @@ msgstr "Rede local"
 msgid "Local tweak-slot mod option"
 msgstr "Opção de mod local de slot de ajuste"
 
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #, fuzzy
@@ -31157,6 +31162,10 @@ msgstr "Localização"
 #, fuzzy
 msgid "Location line shown under the title"
 msgstr "Linha de local mostrada abaixo do título"
+
+#: src/campaign/pages/components/CampaignMapStage.tsx
+msgid "Location name"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -32935,6 +32944,10 @@ msgstr "Missões"
 #, fuzzy
 msgid "Missions ({missionCount})"
 msgstr "Missões ({missionCount})"
+
+#: src/campaign/pages/components/CampaignMapStage.tsx
+msgid "Missions to place"
+msgstr ""
 
 #: src/scenario/pages/components/FacingSelect.tsx
 msgid "Mixed facings"
@@ -36848,6 +36861,9 @@ msgstr "Ainda não aberto"
 msgid "not placed"
 msgstr "não colocado"
 
+#: src/campaign/pages/CampaignEditPage.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
 msgid "Not placed"
@@ -42218,7 +42234,7 @@ msgstr ""
 msgid "Reading the map."
 msgstr "Lendo o mapa."
 
-#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Reading the map…"
@@ -52712,7 +52728,7 @@ msgstr "o mapa"
 msgid "The map \"{savedTitle}\" is no longer installed."
 msgstr "O mapa \"{savedTitle}\" não está mais instalado."
 
-#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
 msgid "The map \"{title}\" could not be loaded."
 msgstr ""
 
@@ -52721,7 +52737,7 @@ msgstr ""
 msgid "The map could not be drawn."
 msgstr "Não foi possível desenhar o mapa."
 
-#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/CampaignMapStage.tsx
 msgid "The map could not be loaded."
 msgstr ""
 
