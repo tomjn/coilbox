@@ -2448,6 +2448,7 @@ end
     /// `COILBOX_REWIND_MAP` the map's, by default `Tumult.sd7`. The engine is
     /// headless and draws nothing, so this shows what the engine holds and not
     /// what a person would see.
+    #[cfg(unix)]
     #[test]
     #[ignore = "needs spring-headless, Splinter Faction, the map Tumult, luajit and a built unitsync worker"]
     fn the_rewind_player_plays_its_fixture_match() {
