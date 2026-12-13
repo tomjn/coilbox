@@ -54,6 +54,10 @@ Coilbox does this by starting the engine with `SPRING_ISOLATED` set to the engin
 
 To use content from another folder, add that folder in **Settings > Content Folders**.
 
+### When the app folder is read only
+
+A portable Coilbox saves downloads and engines in the app folder. If you set every folder to read only, it offers to create a `spring-data` folder inside the app folder instead, on the home page and in **Settings > Content Folders**. On first run it creates it for you. It never creates a folder in `~/.spring` or `Documents\My Games\Spring`.
+
 ## Run coilbox alongside skylobby
 
 This is the common starting point: you already play via skylobby and you want to try Coilbox without disturbing anything.

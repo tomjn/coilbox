@@ -192,6 +192,7 @@ The app folder plays the role of a `~/.spring`-style data directory: `games/`, `
 
 Rules to know:
 
+- To ship content in the app folder that stays as you shipped it, set that folder to **read only** in **Settings > Content Folders**. Coilbox then saves downloads and engines in a `spring-data/` folder it creates inside the app folder. Do not ship files in `spring-data/`, as it belongs to the player.
 - A **Portable root must live inside the app folder.** Coilbox refuses to store a portable root for a folder outside the package — there'd be nothing stable to make it relative to.
 - In portable mode, roots you add that happen to sit inside the app folder are relativised automatically, so they travel with the package even if you forget to tick the box.
 - Everything downstream (scanning, launching, pr-downloader) receives the resolved absolute path, so bundled content behaves exactly like a normal install once found.

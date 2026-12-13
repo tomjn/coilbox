@@ -152,6 +152,18 @@ pub fn bundle_dir() -> Option<PathBuf> {
     bundle_dir_in(portable_root().as_deref(), |p| p.is_dir())
 }
 
+/// The folder name of [`own_content_dir`]. Not `spring`, which is what an
+/// engine's binary is called in an app folder that holds one.
+pub const OWN_CONTENT_DIR: &str = "spring-data";
+
+/// Where a portable install keeps a content folder of its own,
+/// `<app_dir>/spring-data`, when running portable. It stands in for the OS
+/// standard folder, and need not exist yet.
+pub fn own_content_dir() -> Option<PathBuf> {
+    portable_root()?;
+    Some(app_dir()?.join(OWN_CONTENT_DIR))
+}
+
 /// `path` with links resolved, for a path that may not exist yet. The deepest
 /// part that exists is resolved and the rest is put back on the end, so a file
 /// about to be created compares the same way as the folder it will sit in.
@@ -184,9 +196,18 @@ pub fn set_read_only_roots(roots: Vec<PathBuf>) {
     }
 }
 
-/// Pure core of [`refuse_read_only`], with the bundle folder and the read only
-/// roots passed in.
-fn refuse_in(path: &Path, bundle: Option<&Path>, roots: &[PathBuf]) -> Result<(), String> {
+/// Pure core of [`refuse_read_only`], with the bundle folder, the read only
+/// roots and [`own_content_dir`] passed in.
+///
+/// A read only root above `own` does not cover it. A distribution bundles
+/// content by making the app folder read only, and the player's downloads still
+/// need somewhere to go inside the package.
+fn refuse_in(
+    path: &Path,
+    bundle: Option<&Path>,
+    roots: &[PathBuf],
+    own: Option<&Path>,
+) -> Result<(), String> {
     let target = resolve_existing(path);
     if let Some(bundle) = bundle {
         if target.starts_with(resolve_existing(bundle)) {
@@ -196,10 +217,15 @@ fn refuse_in(path: &Path, bundle: Option<&Path>, roots: &[PathBuf]) -> Result<()
             ));
         }
     }
-    if roots
-        .iter()
-        .any(|root| target.starts_with(resolve_existing(root)))
-    {
+    let own = own
+        .map(resolve_existing)
+        .filter(|own| target.starts_with(own));
+    if roots.iter().map(|root| resolve_existing(root)).any(|root| {
+        target.starts_with(&root)
+            && !own
+                .as_ref()
+                .is_some_and(|own| *own != root && own.starts_with(&root))
+    }) {
         return Err(format!(
             "{} is in a content folder set to read only in coilbox.",
             path.display()
@@ -218,7 +244,12 @@ pub fn refuse_read_only(path: &Path) -> Result<(), String> {
         .read()
         .map(|g| g.clone())
         .unwrap_or_default();
-    refuse_in(path, bundle_dir().as_deref(), &roots)
+    refuse_in(
+        path,
+        bundle_dir().as_deref(),
+        &roots,
+        own_content_dir().as_deref(),
+    )
 }
 
 /// Reject anything that could escape a resolved root: absolute paths, a Windows
@@ -317,12 +348,12 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let bundle = tmp.path().join("content");
         std::fs::create_dir_all(bundle.join("games")).unwrap();
-        assert!(refuse_in(&bundle, Some(&bundle), &[]).is_err());
-        assert!(refuse_in(&bundle.join("games/x.sdd"), Some(&bundle), &[]).is_err());
+        assert!(refuse_in(&bundle, Some(&bundle), &[], None).is_err());
+        assert!(refuse_in(&bundle.join("games/x.sdd"), Some(&bundle), &[], None).is_err());
         // A sibling whose name merely starts the same way is not inside it.
-        assert!(refuse_in(&tmp.path().join("content-other"), Some(&bundle), &[]).is_ok());
-        assert!(refuse_in(tmp.path(), Some(&bundle), &[]).is_ok());
-        assert!(refuse_in(&bundle, None, &[]).is_ok());
+        assert!(refuse_in(&tmp.path().join("content-other"), Some(&bundle), &[], None).is_ok());
+        assert!(refuse_in(tmp.path(), Some(&bundle), &[], None).is_ok());
+        assert!(refuse_in(&bundle, None, &[], None).is_ok());
     }
 
     #[test]
@@ -331,11 +362,11 @@ mod tests {
         let root = tmp.path().join("Zero-K");
         std::fs::create_dir_all(root.join("games")).unwrap();
         let roots = vec![root.clone()];
-        let err = refuse_in(&root.join("games"), None, &roots).unwrap_err();
+        let err = refuse_in(&root.join("games"), None, &roots, None).unwrap_err();
         assert!(err.contains("read only"));
         // A file that does not exist yet is judged by the folder it will sit in.
-        assert!(refuse_in(&root.join("games/new.sdz"), None, &roots).is_err());
-        assert!(refuse_in(&root.join("not/yet/there.sdz"), None, &roots).is_err());
+        assert!(refuse_in(&root.join("games/new.sdz"), None, &roots, None).is_err());
+        assert!(refuse_in(&root.join("not/yet/there.sdz"), None, &roots, None).is_err());
     }
 
     #[test]
@@ -345,7 +376,7 @@ mod tests {
         let sibling = tmp.path().join("Zero-K2");
         std::fs::create_dir_all(&root).unwrap();
         std::fs::create_dir_all(&sibling).unwrap();
-        assert!(refuse_in(&sibling.join("games"), None, &[root]).is_ok());
+        assert!(refuse_in(&sibling.join("games"), None, &[root], None).is_ok());
     }
 
     #[test]
@@ -355,14 +386,14 @@ mod tests {
         let root = tmp.path().join("Zero-K");
         std::fs::create_dir_all(&bundle).unwrap();
         std::fs::create_dir_all(&root).unwrap();
-        let err = refuse_in(&bundle, Some(&bundle), &[root]).unwrap_err();
+        let err = refuse_in(&bundle, Some(&bundle), &[root], None).unwrap_err();
         assert!(err.contains("bundles"));
     }
 
     #[test]
     fn refuse_in_allows_everything_with_no_bundle_and_no_roots() {
         let tmp = tempfile::tempdir().unwrap();
-        assert!(refuse_in(tmp.path(), None, &[]).is_ok());
+        assert!(refuse_in(tmp.path(), None, &[], None).is_ok());
     }
 
     #[cfg(unix)]
@@ -373,7 +404,7 @@ mod tests {
         std::fs::create_dir_all(bundle.join("maps")).unwrap();
         let link = tmp.path().join("elsewhere");
         std::os::unix::fs::symlink(bundle.join("maps"), &link).unwrap();
-        assert!(refuse_in(&link, Some(&bundle), &[]).is_err());
+        assert!(refuse_in(&link, Some(&bundle), &[], None).is_err());
     }
 
     #[test]
@@ -455,5 +486,23 @@ mod tests {
         let base = Path::new("/pkg");
         let root = portable_root_in(base, |p| p == Path::new("/pkg/.coilbox"), |_| false);
         assert_eq!(root, None);
+    }
+
+    #[test]
+    fn a_read_only_app_folder_does_not_cover_the_own_content_folder() {
+        let tmp = tempfile::tempdir().unwrap();
+        let app = tmp.path().to_path_buf();
+        let own = app.join(OWN_CONTENT_DIR);
+        let roots = [app.clone()];
+        let refused = |path: &Path| refuse_in(path, None, &roots, Some(&own)).is_err();
+        assert!(!refused(&own));
+        assert!(!refused(&own.join("games/a.sdz")));
+        assert!(refused(&app.join("games/a.sdz")));
+        assert!(refused(&app.join("spring-data-2/a.sdz")));
+        // The player's own choice about that folder, or one inside it, stands.
+        let locked = [app.clone(), own.clone()];
+        assert!(refuse_in(&own.join("a"), None, &locked, Some(&own)).is_err());
+        let inner = [own.join("games")];
+        assert!(refuse_in(&own.join("games/a"), None, &inner, Some(&own)).is_err());
     }
 }

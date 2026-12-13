@@ -585,11 +585,15 @@ pub struct SaveFolders {
     /// The id and path of each folder downloads may go to, the one to use when
     /// the player has chosen none first.
     pub writable: Vec<(String, std::path::PathBuf)>,
+    /// A portable install's own content folder, which a read only folder above
+    /// it does not cover.
+    pub own_content: Option<std::path::PathBuf>,
 }
 
 static SAVE_FOLDERS: std::sync::RwLock<SaveFolders> = std::sync::RwLock::new(SaveFolders {
     read_only: Vec::new(),
     writable: Vec::new(),
+    own_content: None,
 });
 
 /// Replace the published [`SaveFolders`].
@@ -918,6 +922,7 @@ mod save_folders {
                 ("one".into(), at.join("one")),
                 ("two".into(), at.join("two")),
             ],
+            ..Default::default()
         }
     }
 

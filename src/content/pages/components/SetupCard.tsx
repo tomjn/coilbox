@@ -193,7 +193,11 @@ export function SetupCard({ dismissible = false }: { dismissible?: boolean }) {
             </Button>
           </div>
         ) : (
-          <Button onClick={createFolder} disabled={busy !== null}>
+          <Button
+            className="h-auto max-w-full whitespace-normal py-2 [overflow-wrap:anywhere]"
+            onClick={createFolder}
+            disabled={busy !== null}
+          >
             {busy === "folder" ? (
               <Loader2 className="motion-safe:animate-spin" />
             ) : (

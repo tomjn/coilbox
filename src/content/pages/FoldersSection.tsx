@@ -206,7 +206,12 @@ export default function FoldersSection() {
   ];
 
   const createStandardButton = standardPath && (
-    <Button type="button" size="sm" onClick={createStandard}>
+    <Button
+      type="button"
+      size="sm"
+      className="h-auto max-w-full whitespace-normal py-2 [overflow-wrap:anywhere]"
+      onClick={createStandard}
+    >
       <FolderPlus className="size-4" />
       <Trans>Create folder at {standardPath}</Trans>
     </Button>

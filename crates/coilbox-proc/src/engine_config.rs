@@ -101,11 +101,18 @@ fn exclusive_config_in(
     }
     let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let target = real(&write_dir);
+    let package_own = folders
+        .own_content
+        .as_deref()
+        .map(real)
+        .filter(|own| target.starts_with(own));
     let kept = !write_dir.join(ZEROK_LAUNCHER).is_file()
-        && folders
-            .read_only
-            .iter()
-            .any(|r| target.starts_with(real(r)));
+        && folders.read_only.iter().map(|r| real(r)).any(|r| {
+            target.starts_with(&r)
+                && !package_own
+                    .as_ref()
+                    .is_some_and(|own| *own != r && own.starts_with(&r))
+        });
     let (dir, settings_from) = if kept {
         (super::other_dir(folders, chosen, own)?, write_dir.as_path())
     } else {
@@ -223,6 +230,7 @@ mod tests {
         SaveFolders {
             read_only: vec![at.join("bar")],
             writable: vec![("one".into(), at.join("one"))],
+            ..Default::default()
         }
     }
 
@@ -323,6 +331,20 @@ mod tests {
         assert_eq!(
             named(&f, at.join("config"), at),
             Some(at.join("config").join("springsettings.cfg"))
+        );
+    }
+
+    #[test]
+    fn a_portable_installs_own_folder_is_not_kept_from_the_engine() {
+        let tmp = tempfile::tempdir().unwrap();
+        let at = tmp.path();
+        let mut f = folders(at);
+        f.read_only = vec![at.to_path_buf()];
+        f.own_content = Some(at.join("one"));
+        let dir = at.join("one");
+        assert_eq!(
+            named(&f, dir.clone(), at),
+            Some(dir.join("springsettings.cfg"))
         );
     }
 }
