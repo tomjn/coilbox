@@ -384,7 +384,8 @@ export interface RunMapSource {
 /** Finds a hand-made map by id. Null when this install does not have it. */
 export type HandmadeMapLookup = (id: string) => RunMapSource | null;
 
-const MAP_LAYOUTS: readonly string[] = [
+/** The layouts a generated map can be built with again, real stars aside. */
+export const MAP_LAYOUTS: readonly string[] = [
   ...LAND_LAYOUTS,
   "scatter",
   "spiral",
