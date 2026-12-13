@@ -48,6 +48,9 @@ vi.mock("../downloads/bindings", () => {
     dlSpringfilesEngines: vi.fn(async () => ({ engines: [] })),
   };
 });
+vi.mock("@/hub/config", () => ({
+  useTrustedHubUrl: () => null,
+}));
 vi.mock("../downloads/downloadGame", () => ({
   downloadGameAnySource: vi.fn(),
 }));

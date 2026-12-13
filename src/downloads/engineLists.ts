@@ -1,9 +1,11 @@
 import { shareInFlight } from "../content/inFlight";
 import {
+  dlHubEnginePlatform,
   dlRecoilEngines,
   dlRecoilOfficialBuilds,
   dlSpringfilesEngines,
 } from "./bindings";
+import { fetchHubEngines, type HubEngine } from "./hubEngines";
 
 type Recoil = Awaited<ReturnType<typeof dlRecoilEngines>>;
 type Springfiles = Awaited<ReturnType<typeof dlSpringfilesEngines>>;
@@ -75,7 +77,31 @@ export function heldSpringfilesEngines(): Springfiles | undefined {
   return cache.get("springfiles") as Springfiles | undefined;
 }
 
-/** Forget both lists, so the next ask fetches again. */
+/**
+ * The hub's engine builds for this computer that some mirror holds, the last
+ * place an engine is looked for. None where nobody builds an engine for this
+ * platform. Same rules as {@link loadRecoilEngines}, keyed by hub.
+ */
+export function loadHubEngines(
+  hubUrl: string,
+): Promise<{ engines: HubEngine[] }> {
+  return load(
+    `hub:${hubUrl}`,
+    async () => {
+      const { platform } = await dlHubEnginePlatform(undefined);
+      if (!platform) return { engines: [] };
+      const listed = await fetchHubEngines(hubUrl, platform);
+      return {
+        engines: listed.filter(
+          (e) => e.platform === platform && e.sources.length > 0,
+        ),
+      };
+    },
+    false,
+  );
+}
+
+/** Forget every list, so the next ask fetches again. */
 export function invalidateEngineLists(): void {
   generation += 1;
   cache.clear();

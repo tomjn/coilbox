@@ -5206,6 +5206,10 @@ msgstr "{name}（{fromName} から）"
 msgid "{name} (from {fromName}) (locked)"
 msgstr "{name}（{fromName} から）（ロック中）"
 
+#: src/content/engineDownloadRequest.ts
+msgid "{name} (hub test build)"
+msgstr ""
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "{name} (locked)"
@@ -23006,6 +23010,10 @@ msgstr "エンジン {engineVersions}"
 #, fuzzy
 msgid "Engine {reqLabel}"
 msgstr "エンジン {reqLabel}"
+
+#: src/content/useResolveContent.ts
+msgid "Engine {reqLabel} (hub test build)"
+msgstr ""
 
 #: src/content/pages/components/SetupCard.tsx
 #: src/downloads/bindings.ts

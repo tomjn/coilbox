@@ -4264,6 +4264,10 @@ msgstr "{name} (from {fromName})"
 msgid "{name} (from {fromName}) (locked)"
 msgstr "{name} (from {fromName}) (locked)"
 
+#: src/content/engineDownloadRequest.ts
+msgid "{name} (hub test build)"
+msgstr "{name} (hub test build)"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 msgid "{name} (locked)"
 msgstr "{name} (locked)"
@@ -18900,6 +18904,10 @@ msgstr "engine {engineVersions}"
 #: src/content/useResolveContent.ts
 msgid "Engine {reqLabel}"
 msgstr "Engine {reqLabel}"
+
+#: src/content/useResolveContent.ts
+msgid "Engine {reqLabel} (hub test build)"
+msgstr "Engine {reqLabel} (hub test build)"
 
 #: src/content/pages/components/SetupCard.tsx
 #: src/downloads/bindings.ts
