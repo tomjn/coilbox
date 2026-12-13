@@ -17,6 +17,7 @@
 use crate::ffi::Unitsync;
 use crate::infocache;
 use crate::model::{LanguageUnitText, UnitDatasetEntry, UnitDatasetOutput};
+use coilbox_unitsync_worker::defsenv::ONE_MATCH_READ;
 use coilbox_unitsync_worker::matchsetup::{MatchFacts, MatchListEntry, MatchSetup, OptionDefault};
 use coilbox_unitsync_worker::{cached, cachekey};
 use serde_json::{Map, Value};
@@ -854,7 +855,7 @@ pub(crate) fn resolve_for_match(
             out
         });
 
-    let prelude = reduced.prelude(&facts.lua_ais);
+    let prelude = format!("{ONE_MATCH_READ}{}", reduced.prelude(&facts.lua_ais));
     let out = read_mounted(us, game_archive, Some(&prelude), errors);
     us.remove_all_archives();
 
@@ -2195,6 +2196,7 @@ mod tests {
             ),
             None => reduced.prelude(&facts.lua_ais),
         };
+        let prelude = format!("{ONE_MATCH_READ}{prelude}");
         let own = read_mounted(&us, &archive, None, Vec::new());
         let read = read_mounted(&us, &archive, Some(&prelude), Vec::new());
         us.remove_all_archives();

@@ -257,10 +257,9 @@ describe("ReplayBuildOrders", () => {
       ),
     ).toBeTruthy();
     expect(screen.getAllByText("Land Factory").length).toBeGreaterThan(0);
-    // Another build's ids differ whatever it is read with, so it is read as
-    // the game's own list.
-    expect(ASKED).toContain("SplinterFaction_0.1.88.sdz");
-    expect(ASKED_WITH.every((setup) => setup === undefined)).toBe(true);
+    // The game's own list holds every faction, so a match without one would
+    // have its ids moved (#5597). Another build is read with the setup too.
+    expect(ASKED_WITH[ASKED.indexOf("SplinterFaction_0.1.88.sdz")]).toBe(SETUP);
   });
 
   it("shows the ids when the installed game's units cannot be read", async () => {

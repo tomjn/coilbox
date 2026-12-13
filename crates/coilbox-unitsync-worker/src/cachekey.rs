@@ -88,8 +88,10 @@ use std::path::{Path, PathBuf};
 /// warpath with no energy building or extractor to start with. v30: a def's
 /// `buildOptions` and `objectName` are read whatever their case, and a blob
 /// cached under v29 holds no build lists or models for a game like Voidborn
-/// that writes them in camel case.
-pub const INFO_CACHE_VERSION: u32 = 30;
+/// that writes them in camel case. v31: the definitions are read with the mod
+/// options that unlock every faction in the side data on (#5597), and a blob
+/// cached under v30 has no Legion units for Beyond All Reason.
+pub const INFO_CACHE_VERSION: u32 = 31;
 
 /// Salts the unit model cache's keys and file names. Bump when the way a model
 /// is flattened or a texture is transcoded changes, so every entry is read again.
@@ -122,8 +124,9 @@ pub const MODEL_CACHE_VERSION: u32 = 5;
 pub const BUILDPIC_CACHE_VERSION: u32 = 8;
 
 /// Salts the unit icon type cache key. Bump when the picture encoding, the cache
-/// record or the way icon types are read changes.
-pub const UNIT_ICONS_CACHE_VERSION: u32 = 1;
+/// record or the way icon types are read changes. v2: the definitions are read
+/// with every faction turned on (#5597).
+pub const UNIT_ICONS_CACHE_VERSION: u32 = 2;
 
 /// Salts the faction-logo cache key. Bump when the encoding, chroma-key rule, or
 /// cache format changes so stale entries are ignored.
@@ -448,9 +451,9 @@ mod tests {
 
     #[test]
     fn a_game_s_keys_are_the_ones_the_worker_wrote_before() {
-        assert_eq!(game_key(&game()), "fbab0d131d6849f4");
-        assert_eq!(dataset_key(&game()), "e9ff58f4809f4dc4");
-        assert_eq!(archive_hash_key(&game()), "47049e4cdd45e6b4");
+        assert_eq!(game_key(&game()), "44609d60387d9261");
+        assert_eq!(dataset_key(&game()), "92d4db6aae1717d6");
+        assert_eq!(archive_hash_key(&game()), "6ce244a4d2c6ad71");
         assert_eq!(model_key(&game()), "d74c5de2934710cb");
         assert_eq!(buildpic_key(&game()), "d79fec1abd8cf793");
         assert_eq!(faction_logo_key(&game()), "3424bfae2fdee0a1");
@@ -470,11 +473,11 @@ mod tests {
         let map = map();
         assert_eq!(
             map_info_key(Some(&map), MAP_NAME, Some(MAP_FILE)).as_deref(),
-            Some("1ddb32891c77e8dc")
+            Some("3a93a11a73d2bfdd")
         );
         assert_eq!(
             map_meta_key(Some(&map), MAP_NAME, Some(MAP_FILE)).as_deref(),
-            Some("54e31468abf6b45f")
+            Some("e42120d3afe3bd3f")
         );
         assert_eq!(
             thumb_key(Some(&map), MAP_NAME, Some(MAP_FILE)).as_deref(),
@@ -486,11 +489,11 @@ mod tests {
     fn a_map_with_no_archive_path_keys_on_its_name_and_file() {
         assert_eq!(
             map_info_key(None, MAP_NAME, Some(MAP_FILE)).as_deref(),
-            Some("n106fcb9e36cb74ee")
+            Some("nf1fd20623887a462")
         );
         assert_eq!(
             map_meta_key(None, MAP_NAME, Some(MAP_FILE)).as_deref(),
-            Some("nbeff757b130ebac6")
+            Some("n17b777a9f88d8741")
         );
         assert_eq!(
             thumb_key(None, MAP_NAME, Some(MAP_FILE)).as_deref(),
@@ -572,8 +575,8 @@ mod tests {
             13,
             1_700_000_000,
         );
-        assert_eq!(skirmish_key(&engine, Some(&game())), "ae8d0672754e644f7");
-        assert_eq!(skirmish_key(&engine, None), "a30470cd467030fbe");
+        assert_eq!(skirmish_key(&engine, Some(&game())), "acd861cc06600ece6");
+        assert_eq!(skirmish_key(&engine, None), "a3d578ff81df008aa");
     }
 
     #[test]

@@ -47,6 +47,10 @@
 /// file's units, and unitsync's own error list never sees it. The read sends
 /// `__cb_logged_errors()` back beside its result.
 ///
+/// `lua/defs-env/all_factions.lua` is the one part that changes an answer rather
+/// than filling a hole: it turns on the mod options that load every faction the
+/// game's side data lists, and [`ONE_MATCH_READ`] turns it off.
+///
 /// Each shim is applied only where the engine left a hole, so a future engine
 /// build that fills one in wins over the stand-in. `Spring.TimeCheck` is the
 /// exception and is always replaced: builds up to 2026.06 compile it to a no-op
@@ -106,5 +110,11 @@ if type(Game) ~= 'table' then
 end
 "#,
     include_str!("../../../lua/defs-env/math_random.lua"),
-    include_str!("../../../lua/defs-env/log_errors.lua")
+    include_str!("../../../lua/defs-env/log_errors.lua"),
+    include_str!("../../../lua/defs-env/all_factions.lua")
 );
+
+/// Goes ahead of [`DEFS_ENV_SHIM`] in a read for one match, which must give the
+/// list that match's engine built. Without it the shim turns on the mod options
+/// that unlock the game's other factions (#5597), and every unit id moves.
+pub const ONE_MATCH_READ: &str = "local __cb_one_match = true\n";
