@@ -4188,7 +4188,7 @@ msgstr "{losses}D"
 msgid "{lostCount, plural, one {This removes {lostNames}. What is hung on it stays where it is, on the bone above.} other {This removes {lostNames}. What is hung on them stays where it is, on the bone above.}}"
 msgstr "{lostCount, plural, one {Esto quita {lostNames}. Lo que cuelga de ello se queda donde está, en el hueso de arriba.} other {Esto quita {lostNames}. Lo que cuelga de ellos se queda donde está, en el hueso de arriba.}}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} años luz ({count, plural, one {# sistema} other {# sistemas}})"
@@ -12818,7 +12818,7 @@ msgstr "Arco de disparo"
 msgid "Arc, degrees"
 msgstr "Arco, grados"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Archipelago"
 msgstr "Archipiélago"
@@ -17238,7 +17238,7 @@ msgstr "Cerrar herramienta"
 msgid "Closeness targeting weight"
 msgstr "Peso de la cercanía al elegir objetivo"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Clusters"
 msgstr "Grupos"
@@ -17249,7 +17249,7 @@ msgstr "Grupos"
 msgid "Co-player"
 msgstr "Compañero"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Coast"
 msgstr "Costa"
@@ -28532,7 +28532,7 @@ msgstr "Índices de la tabla de marcas de resources.lua."
 msgid "Indigo"
 msgstr "Índigo"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"
 msgstr "Mar interior"
@@ -29965,7 +29965,7 @@ msgstr "Tierra construida"
 msgid "Landing gear"
 msgstr "Tren de aterrizaje"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Landlocked"
 msgstr "Sin salida al mar"
@@ -31908,7 +31908,7 @@ msgstr "Semilla del mapa"
 msgid "map side graphic"
 msgstr "gráfico lateral del mapa"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
@@ -31919,7 +31919,7 @@ msgstr "Tamaño del mapa"
 msgid "Map sizes"
 msgstr "Tamaños del mapa"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Map style"
@@ -38042,7 +38042,7 @@ msgstr "Una casilla de construcción mide 16 elmos."
 msgid "One character per footprint square saying what may pass or be built there. Prefix with h for a half-square grid."
 msgstr "Un carácter por casilla de la huella que indica qué puede pasar o construirse ahí. Usa el prefijo h para una rejilla de media casilla."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "One continent"
 msgstr "Un continente"
@@ -40229,7 +40229,7 @@ msgstr "Simple"
 msgid "plane"
 msgstr "plano"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Planet"
@@ -41527,7 +41527,7 @@ msgstr "Radio"
 msgid "radius {radius} elmos"
 msgstr "radio de {radius} elmos"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
 msgstr "Radio desde Sol"
@@ -42375,7 +42375,7 @@ msgstr "Listo para empezar"
 msgid "Reaim threshold"
 msgstr "Umbral para volver a apuntar"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Real stars (the solar neighbourhood)"
 msgstr "Estrellas reales (el vecindario solar)"
@@ -44356,7 +44356,7 @@ msgstr "Derecha"
 msgid "Right drag"
 msgstr "Arrastrar con el derecho"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -45390,12 +45390,12 @@ msgstr "Opacidad inicial de la marca"
 msgid "Scar surface-angle cutoff"
 msgstr "Límite de ángulo de superficie de la marca"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered"
 msgstr "Disperso"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered disc"
 msgstr "Disco disperso"
@@ -46937,7 +46937,7 @@ msgstr ""
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "Sombras, agua, partículas y antialiasing."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -48699,12 +48699,12 @@ msgstr "Hace girar todos los rotores desde el despegue hasta el aterrizaje, acel
 msgid "Spins without end, which fixed poses cannot do."
 msgstr "Gira sin fin, algo que las poses fijas no pueden hacer."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral"
 msgstr "Espiral"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral arms"
 msgstr "Brazos espirales"
@@ -49778,8 +49778,8 @@ msgstr "Definiciones auxiliares: las lleva esta unidad, sin montar en ninguna ra
 msgid "Supports {supportedConditions} of {conditionCount} conditions and {supportedActions} of {actionCount} actions"
 msgstr "Admite {supportedConditions} de {conditionCount} condiciones y {supportedActions} de {actionCount} acciones"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/planetOptions.tsx
-#: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "Sorpréndeme"
@@ -57273,7 +57273,7 @@ msgstr "Gemelo"
 msgid "Twist"
 msgstr "Torsión"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Two continents"
 msgstr "Dos continentes"

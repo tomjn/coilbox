@@ -4188,7 +4188,7 @@ msgstr "{losses} 负"
 msgid "{lostCount, plural, one {This removes {lostNames}. What is hung on it stays where it is, on the bone above.} other {This removes {lostNames}. What is hung on them stays where it is, on the bone above.}}"
 msgstr "{lostCount, plural, other {这会移除 {lostNames}。挂在其上的内容保持原位，挂到上一级骨骼上。}}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} 光年（{count, plural, other {# 个星系}}）"
@@ -12818,7 +12818,7 @@ msgstr "射界"
 msgid "Arc, degrees"
 msgstr "射界，度"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Archipelago"
 msgstr "群岛"
@@ -17238,7 +17238,7 @@ msgstr "关闭工具"
 msgid "Closeness targeting weight"
 msgstr "距离目标选择权重"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Clusters"
 msgstr "集群"
@@ -17249,7 +17249,7 @@ msgstr "集群"
 msgid "Co-player"
 msgstr "共同玩家"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Coast"
 msgstr "海岸"
@@ -28532,7 +28532,7 @@ msgstr "resources.lua 中弹痕表的索引。"
 msgid "Indigo"
 msgstr "靛蓝"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"
 msgstr "内海"
@@ -29965,7 +29965,7 @@ msgstr "陆地已建成"
 msgid "Landing gear"
 msgstr "起落架"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Landlocked"
 msgstr "内陆"
@@ -31908,7 +31908,7 @@ msgstr "地图种子"
 msgid "map side graphic"
 msgstr "地图侧边图像"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
@@ -31919,7 +31919,7 @@ msgstr "地图大小"
 msgid "Map sizes"
 msgstr "地图尺寸"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Map style"
@@ -38042,7 +38042,7 @@ msgstr "一个建造格为 16 elmo。"
 msgid "One character per footprint square saying what may pass or be built there. Prefix with h for a half-square grid."
 msgstr "每个占地格一个字符，表示该处可通行或可建造什么。加上前缀 h 表示半格网格。"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "One continent"
 msgstr "一块大陆"
@@ -40229,7 +40229,7 @@ msgstr "普通"
 msgid "plane"
 msgstr "平面"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Planet"
@@ -41527,7 +41527,7 @@ msgstr "半径"
 msgid "radius {radius} elmos"
 msgstr "半径 {radius} elmo"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
 msgstr "距太阳半径"
@@ -42375,7 +42375,7 @@ msgstr "可以开始"
 msgid "Reaim threshold"
 msgstr "重新瞄准阈值"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Real stars (the solar neighbourhood)"
 msgstr "真实恒星（太阳系附近）"
@@ -44356,7 +44356,7 @@ msgstr "右"
 msgid "Right drag"
 msgstr "右键拖动"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -45390,12 +45390,12 @@ msgstr "弹痕初始不透明度"
 msgid "Scar surface-angle cutoff"
 msgstr "弹痕表面角度阈值"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered"
 msgstr "分散"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered disc"
 msgstr "分散圆盘"
@@ -46937,7 +46937,7 @@ msgstr ""
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "阴影、水体、粒子和抗锯齿。"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -48699,12 +48699,12 @@ msgstr "从起飞到着陆一直旋转所有旋翼，飞机升空时加速，着
 msgid "Spins without end, which fixed poses cannot do."
 msgstr "无休止地旋转，这是固定姿势做不到的。"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral"
 msgstr "螺旋"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral arms"
 msgstr "螺旋臂"
@@ -49778,8 +49778,8 @@ msgstr "辅助定义：由此单位携带，不挂载在任何槽位中"
 msgid "Supports {supportedConditions} of {conditionCount} conditions and {supportedActions} of {actionCount} actions"
 msgstr "支持 {conditionCount} 个条件中的 {supportedConditions} 个，以及 {actionCount} 个动作中的 {supportedActions} 个"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/planetOptions.tsx
-#: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "随机挑选"
@@ -57273,7 +57273,7 @@ msgstr "镜像副本"
 msgid "Twist"
 msgstr "扭转"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Two continents"
 msgstr "两块大陆"

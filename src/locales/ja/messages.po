@@ -4188,7 +4188,7 @@ msgstr "{losses} 敗"
 msgid "{lostCount, plural, one {This removes {lostNames}. What is hung on it stays where it is, on the bone above.} other {This removes {lostNames}. What is hung on them stays where it is, on the bone above.}}"
 msgstr "{lostCount, plural, other {{lostNames} を削除します。そこに付いているものは、その上のボーンに付いたまま残ります。}}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} 光年（{count, plural, other {# 星系}}）"
@@ -12818,7 +12818,7 @@ msgstr "射角"
 msgid "Arc, degrees"
 msgstr "射角（度）"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Archipelago"
 msgstr "群島"
@@ -17238,7 +17238,7 @@ msgstr "ツールを閉じる"
 msgid "Closeness targeting weight"
 msgstr "近さによる目標選択の重み"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Clusters"
 msgstr "クラスター"
@@ -17249,7 +17249,7 @@ msgstr "クラスター"
 msgid "Co-player"
 msgstr "共同プレイヤー"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Coast"
 msgstr "海岸"
@@ -28532,7 +28532,7 @@ msgstr "resources.lua の弾痕テーブルのインデックス。"
 msgid "Indigo"
 msgstr "インディゴ"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"
 msgstr "内海"
@@ -29965,7 +29965,7 @@ msgstr "陸地を構築しました"
 msgid "Landing gear"
 msgstr "着陸装置"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Landlocked"
 msgstr "内陸"
@@ -31908,7 +31908,7 @@ msgstr "マップのシード"
 msgid "map side graphic"
 msgstr "マップのサイド画像"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
@@ -31919,7 +31919,7 @@ msgstr "マップサイズ"
 msgid "Map sizes"
 msgstr "マップサイズ"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Map style"
@@ -38042,7 +38042,7 @@ msgstr "建設マス 1 つは 16 elmo です。"
 msgid "One character per footprint square saying what may pass or be built there. Prefix with h for a half-square grid."
 msgstr "占有範囲のマスごとに 1 文字で、そこを通過または建設できるかを示します。半マスのグリッドにするには h を先頭に付けます。"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "One continent"
 msgstr "大陸 1 つ"
@@ -40229,7 +40229,7 @@ msgstr "プレーン"
 msgid "plane"
 msgstr "平面"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Planet"
@@ -41527,7 +41527,7 @@ msgstr "半径"
 msgid "radius {radius} elmos"
 msgstr "半径 {radius} elmo"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
 msgstr "太陽からの半径"
@@ -42375,7 +42375,7 @@ msgstr "開始の準備完了"
 msgid "Reaim threshold"
 msgstr "再照準のしきい値"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Real stars (the solar neighbourhood)"
 msgstr "実在の恒星（太陽近傍）"
@@ -44356,7 +44356,7 @@ msgstr "右"
 msgid "Right drag"
 msgstr "右ドラッグ"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -45390,12 +45390,12 @@ msgstr "弾痕の初期不透明度"
 msgid "Scar surface-angle cutoff"
 msgstr "弾痕の表面角度の上限"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered"
 msgstr "散在"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered disc"
 msgstr "散在した円盤"
@@ -46937,7 +46937,7 @@ msgstr ""
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "影、水、パーティクル、アンチエイリアス。"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -48699,12 +48699,12 @@ msgstr "離陸から着陸まですべてのローターを回転させます。
 msgid "Spins without end, which fixed poses cannot do."
 msgstr "終わりなく回転します。固定のポーズではできない動きです。"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral"
 msgstr "渦巻き"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral arms"
 msgstr "渦巻きの腕"
@@ -49778,8 +49778,8 @@ msgstr "補助定義：このユニットが持ち、どのスロットにもマ
 msgid "Supports {supportedConditions} of {conditionCount} conditions and {supportedActions} of {actionCount} actions"
 msgstr "{conditionCount} 個中 {supportedConditions} 個の条件と、{actionCount} 個中 {supportedActions} 個のアクションに対応"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/planetOptions.tsx
-#: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "おまかせ"
@@ -57273,7 +57273,7 @@ msgstr "反転コピー"
 msgid "Twist"
 msgstr "ひねり"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Two continents"
 msgstr "大陸 2 つ"

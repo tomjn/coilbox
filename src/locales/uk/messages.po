@@ -4188,7 +4188,7 @@ msgstr "{losses}П"
 msgid "{lostCount, plural, one {This removes {lostNames}. What is hung on it stays where it is, on the bone above.} other {This removes {lostNames}. What is hung on them stays where it is, on the bone above.}}"
 msgstr "{lostCount, plural, one {Це прибирає {lostNames}. Те, що до цього прикріплено, лишається на місці, на кістці вище.} few {Це прибирає {lostNames}. Те, що до цього прикріплено, лишається на місці, на кістці вище.} many {Це прибирає {lostNames}. Те, що до цього прикріплено, лишається на місці, на кістці вище.} other {Це прибирає {lostNames}. Те, що до цього прикріплено, лишається на місці, на кістці вище.}}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} св. р. ({count, plural, one {# система} few {# системи} many {# систем} other {# системи}})"
@@ -12818,7 +12818,7 @@ msgstr "Сектор вогню"
 msgid "Arc, degrees"
 msgstr "Сектор, градуси"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Archipelago"
 msgstr "Архіпелаг"
@@ -17238,7 +17238,7 @@ msgstr "Закрити інструмент"
 msgid "Closeness targeting weight"
 msgstr "Вага близькості при виборі цілі"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Clusters"
 msgstr "Скупчення"
@@ -17249,7 +17249,7 @@ msgstr "Скупчення"
 msgid "Co-player"
 msgstr "Співгравець"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Coast"
 msgstr "Узбережжя"
@@ -28532,7 +28532,7 @@ msgstr "Індекси в таблиці слідів у resources.lua."
 msgid "Indigo"
 msgstr "Індиго"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"
 msgstr "Внутрішнє море"
@@ -29965,7 +29965,7 @@ msgstr "Суходіл збудовано"
 msgid "Landing gear"
 msgstr "Шасі"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Landlocked"
 msgstr "Без виходу до моря"
@@ -31908,7 +31908,7 @@ msgstr "Сід мапи"
 msgid "map side graphic"
 msgstr "бічна графіка мапи"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
@@ -31919,7 +31919,7 @@ msgstr "Розмір мапи"
 msgid "Map sizes"
 msgstr "Розміри мапи"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Map style"
@@ -38042,7 +38042,7 @@ msgstr "Одна клітинка будівництва – 16 ельмо."
 msgid "One character per footprint square saying what may pass or be built there. Prefix with h for a half-square grid."
 msgstr "Один символ на клітинку контуру, що вказує, що там може проходити чи будуватися. Додайте префікс h для сітки з півклітинок."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "One continent"
 msgstr "Один континент"
@@ -40229,7 +40229,7 @@ msgstr "Простий"
 msgid "plane"
 msgstr "площина"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Planet"
@@ -41527,7 +41527,7 @@ msgstr "Радіус"
 msgid "radius {radius} elmos"
 msgstr "радіус {radius} ельмо"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
 msgstr "Радіус від Сонця"
@@ -42375,7 +42375,7 @@ msgstr "Готово до початку"
 msgid "Reaim threshold"
 msgstr "Поріг повторного прицілювання"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Real stars (the solar neighbourhood)"
 msgstr "Справжні зорі (сонячне сусідство)"
@@ -44356,7 +44356,7 @@ msgstr "Праворуч"
 msgid "Right drag"
 msgstr "Перетягування правою"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -45390,12 +45390,12 @@ msgstr "Початкова непрозорість сліду"
 msgid "Scar surface-angle cutoff"
 msgstr "Граничний кут поверхні для сліду"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered"
 msgstr "Розкидані"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered disc"
 msgstr "Розкиданий диск"
@@ -46937,7 +46937,7 @@ msgstr ""
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "Тіні, вода, частинки й згладжування."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -48699,12 +48699,12 @@ msgstr "Обертає кожен ротор від зльоту до посад
 msgid "Spins without end, which fixed poses cannot do."
 msgstr "Обертається без кінця, чого фіксовані пози не вміють."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral"
 msgstr "Спіраль"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral arms"
 msgstr "Спіральні рукави"
@@ -49778,8 +49778,8 @@ msgstr "Допоміжні визначення: несе цей юніт, не 
 msgid "Supports {supportedConditions} of {conditionCount} conditions and {supportedActions} of {actionCount} actions"
 msgstr "Підтримує умови: {supportedConditions} з {conditionCount}, дії: {supportedActions} з {actionCount}"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/planetOptions.tsx
-#: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "Здивуйте мене"
@@ -57273,7 +57273,7 @@ msgstr "Двійник"
 msgid "Twist"
 msgstr "Скручування"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Two continents"
 msgstr "Два континенти"

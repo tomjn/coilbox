@@ -4189,7 +4189,7 @@ msgstr "{losses}F"
 msgid "{lostCount, plural, one {This removes {lostNames}. What is hung on it stays where it is, on the bone above.} other {This removes {lostNames}. What is hung on them stays where it is, on the bone above.}}"
 msgstr "{lostCount, plural, one {Det här tar bort {lostNames}. Det som hänger på den stannar där det är, på benet ovanför.} other {Det här tar bort {lostNames}. Det som hänger på dem stannar där det är, på benet ovanför.}}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} ljusår ({count, plural, one {# system} other {# system}})"
@@ -12819,7 +12819,7 @@ msgstr "Skjutbåge"
 msgid "Arc, degrees"
 msgstr "Båge, grader"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Archipelago"
 msgstr "Skärgård"
@@ -17241,7 +17241,7 @@ msgstr "Stäng verktyget"
 msgid "Closeness targeting weight"
 msgstr "Målvikt för närhet"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Clusters"
 msgstr "Kluster"
@@ -17252,7 +17252,7 @@ msgstr "Kluster"
 msgid "Co-player"
 msgstr "Medspelare"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Coast"
 msgstr "Kust"
@@ -28541,7 +28541,7 @@ msgstr "Index i ärrtabellen i resources.lua."
 msgid "Indigo"
 msgstr "Indigo"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"
 msgstr "Innanhav"
@@ -29975,7 +29975,7 @@ msgstr "Land byggt"
 msgid "Landing gear"
 msgstr "Landningsställ"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Landlocked"
 msgstr "Utan kust"
@@ -31919,7 +31919,7 @@ msgstr "Kartfrö"
 msgid "map side graphic"
 msgstr "sidografik för kartan"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
@@ -31930,7 +31930,7 @@ msgstr "Kartstorlek"
 msgid "Map sizes"
 msgstr "Kartstorlekar"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Map style"
@@ -38056,7 +38056,7 @@ msgstr "En byggruta är 16 elmos."
 msgid "One character per footprint square saying what may pass or be built there. Prefix with h for a half-square grid."
 msgstr "Ett tecken per fotavtrycksruta som anger vad som får passera eller byggas där. Sätt h först för ett rutnät med halva rutor."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "One continent"
 msgstr "En kontinent"
@@ -40245,7 +40245,7 @@ msgstr "Vanlig"
 msgid "plane"
 msgstr "plan"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Planet"
@@ -41545,7 +41545,7 @@ msgstr "Radie"
 msgid "radius {radius} elmos"
 msgstr "radie {radius} elmo"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
 msgstr "Radie från Sol"
@@ -42393,7 +42393,7 @@ msgstr "Redo att starta"
 msgid "Reaim threshold"
 msgstr "Tröskel för omsiktning"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Real stars (the solar neighbourhood)"
 msgstr "Verkliga stjärnor (solens grannskap)"
@@ -44376,7 +44376,7 @@ msgstr "Höger"
 msgid "Right drag"
 msgstr "Dra med höger"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -45412,12 +45412,12 @@ msgstr "Ärrets startopacitet"
 msgid "Scar surface-angle cutoff"
 msgstr "Gräns för ytvinkel för ärr"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered"
 msgstr "Spridd"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered disc"
 msgstr "Spridd skiva"
@@ -46960,7 +46960,7 @@ msgstr ""
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "Skuggor, vatten, partiklar och kantutjämning."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -48728,12 +48728,12 @@ msgstr "Snurrar varje rotor från start till landning, varvar upp när flygplane
 msgid "Spins without end, which fixed poses cannot do."
 msgstr "Snurrar utan slut, vilket fasta poser inte kan."
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral"
 msgstr "Spiral"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Spiral arms"
 msgstr "Spiralarmar"
@@ -49808,8 +49808,8 @@ msgstr "Stöddefinitioner: bärs av den här enheten, inte monterade på någon 
 msgid "Supports {supportedConditions} of {conditionCount} conditions and {supportedActions} of {actionCount} actions"
 msgstr "Stöder {supportedConditions} av {conditionCount} villkor och {supportedActions} av {actionCount} åtgärder"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/planetOptions.tsx
-#: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "Överraska mig"
@@ -57304,7 +57304,7 @@ msgstr "Tvilling"
 msgid "Twist"
 msgstr "Vrid"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Two continents"
 msgstr "Två kontinenter"

@@ -132,7 +132,7 @@ import {
   generateMapOffThread,
   landPreviewOffThread,
 } from "../landJobs";
-import { generateMap, locationNounKey, MAP_STYLE_OPTIONS } from "../mapStyle";
+import { generateMap, locationNounKey } from "../mapStyle";
 import {
   type ConquestState,
   type GalaxyDoc,
@@ -141,19 +141,18 @@ import {
 } from "../model";
 import { mergeConquestNames } from "../names";
 import { isPlanetId, planetOf } from "../planets";
-import {
-  DEFAULT_RADIUS_LY,
-  RADIUS_CHOICES,
-  systemCountWithin,
-} from "../realstars";
-import { landLayoutsFor } from "../terrainGen";
 import { generatedPlanet } from "../territories";
 import { sizeOptions, startPositionUnlocked, unlockedLevel } from "../unlocks";
 import { useConquestUnlocks } from "../useUnlocks";
 import { GalaxyPreview2D } from "./components/GalaxyPreview2D";
 import { MapErrorList } from "./components/MapErrorList";
+import { MapShapeFields } from "./components/MapShapeFields";
+import {
+  type MapShapeValue,
+  offeredMapShape,
+  option,
+} from "./components/mapShapeOptions";
 import { PlanetSwatch } from "./components/PlanetSwatch";
-import { PLANET_OPTIONS } from "./components/planetOptions";
 import { StartPositionSelect } from "./components/StartPositionSelect";
 import { ThreatLevelSelect } from "./components/ThreatLevelSelect";
 
@@ -1225,70 +1224,15 @@ function GalaxyCard({
   );
 }
 
-/** An option whose label is read when the picker draws, so it follows the
- * language. */
-const option = (value: string, label: () => string) => ({
-  value,
-  get label() {
-    return label();
-  },
-});
 const FACTION_OPTIONS = [
   option("1", () => t`One enemy faction`),
   option("2", () => t`Two enemy factions`),
   option("3", () => t`Three enemy factions`),
 ];
-const LAYOUT_OPTIONS = [
-  option("random", () => t`Surprise me`),
-  option("scatter", () => t`Scattered disc`),
-  option("spiral", () => t`Spiral arms`),
-  option("clusters", () => t`Clusters`),
-  option("ring", () => t`Ring`),
-  option("realstars", () => t`Real stars (the solar neighbourhood)`),
-];
-// Real stars are a galaxy and nothing else, and a disc and arms are a galaxy's
-// words, so every other style gets the same shapes under plainer names.
-const PLAIN_LAYOUT_OPTIONS = [
-  option("random", () => t`Surprise me`),
-  option("scatter", () => t`Scattered`),
-  option("spiral", () => t`Spiral`),
-  option("clusters", () => t`Clusters`),
-  option("ring", () => t`Ring`),
-];
-// The land styles describe the land rather than how points are scattered.
-const LAND_LAYOUT_OPTIONS = [
-  option("random", () => t`Surprise me`),
-  option("continent", () => t`One continent`),
-  option("coast", () => t`Coast`),
-  option("continents", () => t`Two continents`),
-  option("archipelago", () => t`Archipelago`),
-  option("inlandsea", () => t`Inland sea`),
-  option("landlocked", () => t`Landlocked`),
-];
-/** The shapes a style offers. A land style on a planet whose sea cannot be
- * crossed offers only the single-mass shapes. */
-const layoutOptionsFor = (style: MapSkin, planet: string) => {
-  if (style === "galaxy") return LAYOUT_OPTIONS;
-  if (!isLandSkin(style)) return PLAIN_LAYOUT_OPTIONS;
-  if (!isPlanetId(planet)) return LAND_LAYOUT_OPTIONS;
-  const offered: readonly string[] = landLayoutsFor(planet);
-  return LAND_LAYOUT_OPTIONS.filter(
-    (o) => o.value === "random" || offered.includes(o.value),
-  );
-};
 /** How long the form waits after the last change before it builds a land
  * preview. A choice, not a measurement: long enough that typing a seed builds
  * one map and not one per digit. */
 const LAND_PREVIEW_DELAY_MS = 300;
-// Real-star galaxies are sized by radius, not by node count: every system
-// inside the radius is on the map. Counts come from the catalogue so they
-// cannot drift from the data.
-const RADIUS_OPTIONS = RADIUS_CHOICES.map((ly) =>
-  option(String(ly), () => {
-    const count = systemCountWithin(ly);
-    return t`${ly} light years (${plural(count, { one: "# system", other: "# systems" })})`;
-  }),
-);
 /** Sentinel for "let the generator decide" (the classic full-frontier start for
  * procedural maps, capital-only for real stars). An empty string cannot be
  * used: Radix Select reads it as no selection and falls back to the
@@ -1483,23 +1427,37 @@ function GenerateGalaxyForm({
     setPicked((p) => ({ ...p, ...patch }));
     setRemembered({ ...saved, ...picked, ...patch });
   };
+  // Unlocks are per game, so a level chosen for one game never carries to a
+  // game that has not unlocked it.
+  const { unlocks } = useConquestUnlocks();
+  const ceiling = unlockedLevel(unlocks, effectiveShort);
   // A remembered choice the form does not offer now, such as a size or level
   // this game has not unlocked, goes back to the default.
-  const style: MapSkin = choices.style ?? "galaxy";
-  const planet = offeredOr(choices.planet, PLANET_OPTIONS, "random");
-  const layout = offeredOr(
-    choices.layout,
-    layoutOptionsFor(style, planet),
-    "random",
+  const shape = offeredMapShape(
+    {
+      style: choices.style ?? "galaxy",
+      nodeCount: Number(choices.size),
+      layout: choices.layout,
+      planet: isPlanetId(choices.planet) ? choices.planet : undefined,
+      radiusLy: Number(choices.radius),
+    },
+    ceiling,
   );
-  const radius = offeredOr(
-    choices.radius,
-    RADIUS_OPTIONS,
-    String(DEFAULT_RADIUS_LY),
-  );
+  const { style, layout, nodeCount } = shape;
+  const planet = shape.planet ?? "random";
+  const size = String(nodeCount);
+  const radius = String(shape.radiusLy);
   const realStars = layout === "realstars";
   const land = isLandSkin(style);
-  const locationKey = locationNounKey(style);
+  // Each of the map's own fields is remembered under the form's name for it.
+  const chooseShape = (patch: Partial<MapShapeValue>) =>
+    choose({
+      ...(patch.style && { style: patch.style }),
+      ...(patch.layout && { layout: patch.layout }),
+      ...("planet" in patch && { planet: patch.planet ?? "random" }),
+      ...(patch.nodeCount && { size: String(patch.nodeCount) }),
+      ...(patch.radiusLy && { radius: String(patch.radiusLy) }),
+    });
   const starting = offeredOr(
     choices.starting,
     startingOptions(style, realStars),
@@ -1507,14 +1465,7 @@ function GenerateGalaxyForm({
   );
   const factions = offeredOr(choices.factions, FACTION_OPTIONS, "2");
   const fog = choices.fog ?? false;
-  // Unlocks are per game, so a level chosen for one game never carries to a
-  // game that has not unlocked it.
-  const { unlocks } = useConquestUnlocks();
-  const ceiling = unlockedLevel(unlocks, effectiveShort);
   const threat = (choices.threat ?? 0) <= ceiling ? (choices.threat ?? 0) : 0;
-  // A size above 80 follows the same unlocks.
-  const size = offeredOr(choices.size, sizeOptions(ceiling, locationKey), "18");
-  const nodeCount = Number(size);
   const startUnlocked = startPositionUnlocked(unlocks, effectiveShort);
   const startPosition =
     choices.start === "centre" && startUnlocked ? "centre" : undefined;
@@ -1782,78 +1733,31 @@ function GenerateGalaxyForm({
             <p className="text-sm text-muted-foreground">{stylesBlock}</p>
           ) : (
             <>
-              <div className="flex flex-col gap-1.5 text-sm">
-                <span className="font-medium">
-                  <Trans>Map style</Trans>
-                </span>
-                {factsLoading ? (
-                  // Which styles this game offers is not known yet, and one shown
-                  // now could be taken away when it is (issues #3616 and #3674).
-                  <div
-                    className="flex items-center gap-2 text-sm text-muted-foreground"
-                    role="status"
-                  >
-                    <Loader2 className="size-4 animate-spin" aria-hidden />
-                    <Trans>Checking which maps this game carries…</Trans>
-                  </div>
-                ) : (
-                  <OptionSelect
-                    value={style}
-                    onValueChange={(style) =>
-                      choose({ style: style as MapSkin })
-                    }
-                    options={MAP_STYLE_OPTIONS}
-                  />
-                )}
-              </div>
-              {land && (
-                <div className="flex flex-col gap-1.5 text-sm">
-                  <span className="font-medium">
-                    <Trans>Planet</Trans>
-                  </span>
-                  <OptionSelect
-                    value={planet}
-                    onValueChange={(planet) => choose({ planet })}
-                    options={PLANET_OPTIONS}
-                  />
-                </div>
-              )}
-              <div className="flex flex-col gap-1.5 text-sm">
-                <span className="font-medium">
-                  <Trans>Shape</Trans>
-                </span>
-                <OptionSelect
-                  value={layout}
-                  onValueChange={(layout) => choose({ layout })}
-                  options={layoutOptionsFor(style, planet)}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5 text-sm">
-                <span className="font-medium">
-                  {realStars ? t`Radius from Sol` : t`Map size`}
-                </span>
-                {realStars ? (
-                  <OptionSelect
-                    value={radius}
-                    onValueChange={(radius) => choose({ radius })}
-                    options={RADIUS_OPTIONS}
-                  />
-                ) : (
-                  <OptionSelect
-                    value={String(nodeCount)}
-                    onValueChange={(size) => choose({ size })}
-                    options={sizeOptions(ceiling, locationKey)}
-                  />
-                )}
-                {realStars && (
-                  <span className="text-xs text-muted-foreground">
-                    <Trans>
-                      Every real system within the radius, at its true position.
-                      You start at Sol, in the middle.
-                    </Trans>
-                  </span>
-                )}
-              </div>
+              <MapShapeFields
+                value={shape}
+                onChange={chooseShape}
+                ceiling={ceiling}
+                styleStatus={
+                  factsLoading ? (
+                    // Which styles this game offers is not known yet, and one
+                    // shown now could be taken away when it is (issues #3616
+                    // and #3674).
+                    <div
+                      className="flex items-center gap-2 text-sm text-muted-foreground"
+                      role="status"
+                    >
+                      <Loader2 className="size-4 animate-spin" aria-hidden />
+                      <Trans>Checking which maps this game carries…</Trans>
+                    </div>
+                  ) : undefined
+                }
+                realStarsHint={
+                  <Trans>
+                    Every real system within the radius, at its true position.
+                    You start at Sol, in the middle.
+                  </Trans>
+                }
+              />
               <div className="flex flex-col gap-1.5 text-sm">
                 <span className="font-medium">
                   <Trans>Opposition</Trans>

@@ -3443,7 +3443,7 @@ msgstr ""
 msgid "{lostCount, plural, one {This removes {lostNames}. What is hung on it stays where it is, on the bone above.} other {This removes {lostNames}. What is hung on them stays where it is, on the bone above.}}"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr ""
 
@@ -10512,7 +10512,7 @@ msgstr ""
 msgid "Arc, degrees"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Archipelago"
 msgstr ""
 
@@ -14166,7 +14166,7 @@ msgstr ""
 msgid "Closeness targeting weight"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Clusters"
 msgstr ""
 
@@ -14175,7 +14175,7 @@ msgstr ""
 msgid "Co-player"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Coast"
 msgstr ""
 
@@ -23449,7 +23449,7 @@ msgstr ""
 msgid "Indigo"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Inland sea"
 msgstr ""
 
@@ -24621,7 +24621,7 @@ msgstr ""
 msgid "Landing gear"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Landlocked"
 msgstr ""
 
@@ -26221,7 +26221,7 @@ msgstr ""
 msgid "map side graphic"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/play/pages/components/MapCard.tsx
 msgid "Map size"
 msgstr ""
@@ -26230,7 +26230,7 @@ msgstr ""
 msgid "Map sizes"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 msgid "Map style"
 msgstr ""
@@ -31238,7 +31238,7 @@ msgstr ""
 msgid "One character per footprint square saying what may pass or be built there. Prefix with h for a half-square grid."
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "One continent"
 msgstr ""
 
@@ -33030,7 +33030,7 @@ msgstr ""
 msgid "plane"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 msgid "Planet"
 msgstr ""
@@ -34095,7 +34095,7 @@ msgstr ""
 msgid "radius {radius} elmos"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 msgid "Radius from Sol"
 msgstr ""
 
@@ -34791,7 +34791,7 @@ msgstr ""
 msgid "Reaim threshold"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Real stars (the solar neighbourhood)"
 msgstr ""
 
@@ -36425,7 +36425,7 @@ msgstr ""
 msgid "Right drag"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 msgid "Ring"
@@ -37273,11 +37273,11 @@ msgstr ""
 msgid "Scar surface-angle cutoff"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Scattered"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Scattered disc"
 msgstr ""
 
@@ -38547,7 +38547,7 @@ msgstr ""
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -40002,11 +40002,11 @@ msgstr ""
 msgid "Spins without end, which fixed poses cannot do."
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Spiral"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Spiral arms"
 msgstr ""
 
@@ -40886,8 +40886,8 @@ msgstr ""
 msgid "Supports {supportedConditions} of {conditionCount} conditions and {supportedActions} of {actionCount} actions"
 msgstr ""
 
+#: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/planetOptions.tsx
-#: src/conquest/pages/ConquestListPage.tsx
 msgid "Surprise me"
 msgstr ""
 
@@ -47028,7 +47028,7 @@ msgstr ""
 msgid "Twist"
 msgstr ""
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Two continents"
 msgstr ""
 
