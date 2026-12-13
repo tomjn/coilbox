@@ -418,6 +418,31 @@ describe("parseDeepLink", () => {
   });
 
   describe("open", () => {
+    describe("a replay by game id (issue #5509)", () => {
+      const game = "0123456789abcdef0123456789abcdef";
+
+      it("reads the game id, in either case", () => {
+        for (const written of [game, game.toUpperCase()]) {
+          expect(
+            parseDeepLink(`coilbox://open?screen=replay&game=${written}`),
+          ).toEqual({ kind: "replayGame", gameId: game });
+        }
+      });
+
+      it.each([
+        "",
+        game.slice(1),
+        `${game}0`,
+        game.replace("0", "g"),
+        "..%2F..%2Fetc",
+      ])("refuses %j", (written) => {
+        expect(
+          parseDeepLink(`coilbox://open?screen=replay&game=${written}&id=x`)
+            .kind,
+        ).toBe("invalid");
+      });
+    });
+
     it("parses a screen that needs an id", () => {
       expect(
         parseDeepLink("coilbox://open?screen=map&id=Comet%20Catcher"),

@@ -62,6 +62,7 @@ import { setDeepLinkHandler } from "./bus";
 import { ConfirmDialog, type Pending } from "./ConfirmDialog";
 import { fetchImportPlan } from "./fetchImport";
 import { fetchImportText } from "./fetchText";
+import { findOrFetchReplay } from "./hubReplay";
 import { openScreenRoute, parseDeepLink } from "./parse";
 import {
   addReplays,
@@ -151,12 +152,20 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
     fetching: boolean;
     archives: boolean;
     replays: boolean;
+    match: boolean;
   }>({
     pending: false,
     fetching: false,
     archives: false,
     replays: false,
+    match: false,
   });
+  // A match somebody agreed to open by its game id. It waits for the download
+  // folder, then says what it is doing while it looks and downloads.
+  const [match, setMatch] = useState<string | null>(null);
+  const [matchStep, setMatchStep] = useState<"looking" | "downloading" | null>(
+    null,
+  );
   const setPending = useCallback((next: Pending | null) => {
     open.current.pending = next !== null;
     setPendingState(next);
@@ -205,6 +214,7 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
         open.current.fetching ||
         open.current.archives ||
         open.current.replays ||
+        open.current.match ||
         invitePromptOpen()
       ) {
         notify({
@@ -448,6 +458,33 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
     navigate,
   ]);
 
+  useEffect(() => {
+    if (!match || writeRoot.loading) return;
+    setMatch(null);
+    setMatchStep("looking");
+    void findOrFetchReplay({
+      gameId: match,
+      libraryRoot: replaysRoot,
+      downloadRoot: writeRoot.path,
+      hubUrl: trustedHubUrl,
+      onDownload: () => setMatchStep("downloading"),
+    })
+      .then(({ fileName, root }) =>
+        navigate(`${replayRoute(fileName)}?root=${encodeURIComponent(root)}`),
+      )
+      .catch((e) =>
+        notify({
+          title: t`Could not open the replay`,
+          body: errorText(e),
+          level: "error",
+        }),
+      )
+      .finally(() => {
+        open.current.match = false;
+        setMatchStep(null);
+      });
+  }, [match, writeRoot, replaysRoot, trustedHubUrl, navigate]);
+
   // Build the second (apply) confirmation for a resolved import plan. `host` is
   // set for a fetch-URL import so the dialog says where the content came from.
   const buildImportPending = useCallback(
@@ -554,6 +591,7 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
         open.current.fetching ||
         open.current.archives ||
         open.current.replays ||
+        open.current.match ||
         invitePromptOpen()
       ) {
         notify({
@@ -572,6 +610,25 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
           warnings: [],
           confirmLabel: t`Open`,
           run: () => navigate(openScreenRoute(result)),
+        });
+        return;
+      }
+
+      if (result.kind === "replayGame") {
+        const { gameId } = result;
+        setPending({
+          title: t`Open a replay`,
+          lines: [
+            t`Open the replay of match ${gameId}?`,
+            t`If you do not have it, Coilbox downloads it from the hub's mirrors into your download folder.`,
+          ],
+          warnings: [],
+          confirmLabel: t`Open`,
+          icon: Clapperboard,
+          run: () => {
+            open.current.match = true;
+            setMatch(gameId);
+          },
         });
         return;
       }
@@ -849,6 +906,29 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
               <Trans>
                 Contacting {fetching} and checking what it sends back.
               </Trans>
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={matchStep !== null}>
+        <DialogContent className="sm:max-w-md" showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+              {matchStep === "downloading" ? (
+                <Trans>Downloading the replay</Trans>
+              ) : (
+                <Trans>Looking for the replay</Trans>
+              )}
+            </DialogTitle>
+            <DialogDescription>
+              {matchStep === "downloading" ? (
+                <Trans>
+                  Getting it from the hub's mirrors and checking what arrives.
+                </Trans>
+              ) : (
+                <Trans>Checking the replays you already have.</Trans>
+              )}
             </DialogDescription>
           </DialogHeader>
         </DialogContent>

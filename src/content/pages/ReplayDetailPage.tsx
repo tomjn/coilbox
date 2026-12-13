@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { formatBytes, formatDateTime, formatDuration } from "@/lib/format";
 import { notify } from "@/notify/notify";
@@ -124,7 +124,10 @@ export default function ReplayDetailPage() {
   const filename = name ?? "";
   const navigate = useNavigate();
   const { selected } = useScanTargetSelection();
-  const replaysRoot = useReplaysRoot(selected?.rootPath);
+  // A link by game id may find the replay outside the library's folder, and
+  // names the folder it is in (issue #5509).
+  const linkedRoot = useSearchParams()[0].get("root");
+  const replaysRoot = useReplaysRoot(linkedRoot ?? selected?.rootPath);
   const { replays, loading: listLoading, refresh } = useReplays(replaysRoot);
   const replay = replays.find((r) => r.filename === filename);
   // An empty file has no header to read. It is not an error, so it is not

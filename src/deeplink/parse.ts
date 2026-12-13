@@ -16,8 +16,11 @@
  *   coilbox://import?code=<container code>
  *   coilbox://import?url=<https url>
  *   coilbox://open?screen=<name>[&id=<id>]
+ *   coilbox://open?screen=replay&game=<game id>
  *
  * `open` screens are allow-listed. `map`, `game` and `replay` require an `id`.
+ * A replay may instead be named by its match, as the 32 hex digit game id in the
+ * replay's header (issue #5509), which is all the hub knows of it.
  *
  * `join` and `room` are not the same thing. A `join` names a battle on a lobby
  * server, by the server's address, and the player is offered the way onto that
@@ -106,7 +109,8 @@ export type DeepLinkAction =
   | { kind: "join"; server: string; battle: string; password?: string }
   | { kind: "room"; address: string; port: number }
   | { kind: "import"; source: ImportSource }
-  | { kind: "open"; screen: OpenScreen; id?: string };
+  | { kind: "open"; screen: OpenScreen; id?: string }
+  | { kind: "replayGame"; gameId: string };
 
 export type ImportSource =
   | { type: "code"; code: string }
@@ -353,6 +357,13 @@ function parseOpen(params: URLSearchParams): DeepLinkParseResult {
   }
   const key = screen as OpenScreen;
   if (!OPEN_SCREENS[key].needsId) return { kind: "open", screen: key };
+  if (key === "replay" && params.has("game")) {
+    const gameId = field(params, "game")?.toLowerCase();
+    if (!gameId || !/^[0-9a-f]{32}$/.test(gameId)) {
+      return invalid(t`This replay link's game id is not a game id.`);
+    }
+    return { kind: "replayGame", gameId };
+  }
   const id = field(params, "id");
   if (!id) return invalid(t`Opening "${screen}" needs an id.`);
   if (!validOpenId(id)) return invalid(t`This open link's id is not a name.`);
