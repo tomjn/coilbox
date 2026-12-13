@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Three pieces for the metafile tests: a trunk at the origin, with a branch 10
+  along X and an arm 5 up Y hanging from it. The branch and the arm each carry
+  the 2 unit cube, and the trunk carries nothing.
+
+  The node ids differ from the names, so the test for `nodenamesfromids` can
+  tell which of the two became the piece name.
+-->
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <unit name="meter" meter="1"/>
+    <up_axis>Y_UP</up_axis>
+  </asset>
+  <library_geometries>
+    <geometry id="box-mesh" name="box">
+      <mesh>
+        <source id="box-positions">
+          <float_array id="box-positions-array" count="24">-1 -1 -1 1 -1 -1 1 1 -1 -1 1 -1 -1 -1 1 1 -1 1 1 1 1 -1 1 1</float_array>
+          <technique_common>
+            <accessor source="#box-positions-array" count="8" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="box-uvs">
+          <float_array id="box-uvs-array" count="16">0 0 1 0 1 1 0 1 0 0.25 1 0.25 1 0.75 0 0.75</float_array>
+          <technique_common>
+            <accessor source="#box-uvs-array" count="8" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="box-vertices">
+          <input semantic="POSITION" source="#box-positions"/>
+        </vertices>
+        <triangles count="12">
+          <input semantic="VERTEX" source="#box-vertices" offset="0"/>
+          <input semantic="TEXCOORD" source="#box-uvs" offset="0" set="0"/>
+          <p>0 2 1 0 3 2 4 5 6 4 6 7 0 4 7 0 7 3 1 2 6 1 6 5 0 1 5 0 5 4 3 7 6 3 6 2</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="trunk-id" name="trunk" type="NODE">
+        <translate sid="location">0 0 0</translate>
+        <node id="branch-id" name="branch" type="NODE">
+          <translate sid="location">10 0 0</translate>
+          <instance_geometry url="#box-mesh"/>
+        </node>
+        <node id="arm-id" name="arm" type="NODE">
+          <translate sid="location">0 5 0</translate>
+          <instance_geometry url="#box-mesh"/>
+        </node>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene"/>
+  </scene>
+</COLLADA>

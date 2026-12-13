@@ -22,6 +22,11 @@
 use asset_importer::node::Node;
 use asset_importer::postprocess::PostProcessSteps;
 use asset_importer::{Importer, Matrix4x4, Scene, TextureType};
+use serde_json::Value;
+use std::collections::{HashMap, HashSet};
+
+mod metafile;
+pub use metafile::Metafile;
 
 /// The extensions the engine hands to Assimp, from `CheckAssimpWhitelist` in
 /// `rts/Rendering/Models/IModelParser.cpp`. Assimp itself reads many more and
@@ -96,6 +101,10 @@ pub struct Notes {
     /// Distinct materials the file's meshes paint with. A Spring unit has one
     /// texture, so anything above one means only the first can be used.
     pub materials: usize,
+    /// Pieces the metafile gave a parent that does not exist, or a chain of
+    /// parents that never reaches the root. The engine logs these and leaves
+    /// them out of the model, so they are left out here too.
+    pub orphaned: usize,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -108,6 +117,9 @@ pub struct Model {
     pub height: f32,
     /// Middle of the bounding box, relative to the origin on the ground plane.
     pub mid: [f32; 3],
+    /// The bounding box, as measured or as the metafile overrides it.
+    pub mins: [f32; 3],
+    pub maxs: [f32; 3],
     /// The texture the file's own material names, if it names one.
     ///
     /// A `.dae` carries no Spring texture binding, so this is often the only
@@ -115,15 +127,35 @@ pub struct Model {
     /// the engine consults, and the caller applies the other two: the Lua
     /// metafile beside the model, and a search by model name.
     pub material_texture: Option<String>,
+    /// Whether the engine inverts the alpha of `tex1` for this model, which is
+    /// where the team colour mask is. From the metafile, true by default.
+    pub invert_team_colour: bool,
     pub notes: Notes,
     pub root: Piece,
 }
 
-/// Read a model from the bytes of an archive member.
+/// Read a model from the bytes of an archive member, as the engine reads one
+/// with no metafile beside it.
 ///
 /// `hint` is the file extension without a dot, such as `dae`. Assimp uses it to
 /// pick an importer when it cannot tell from the content alone.
 pub fn read(bytes: &[u8], hint: &str) -> Result<Model, String> {
+    read_with(bytes, hint, &Metafile::default())
+}
+
+/// Read a model with the metafile beside it applied: its piece transforms and
+/// parents, `s3ocompat`, `nodenamesfromids`, the bounds it overrides and
+/// `fliptextures`. The texture names and `invertteamcolor` are left to the
+/// caller, which is the one that loads textures.
+pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, String> {
+    let mut owned;
+    let bytes = if meta.node_names_from_ids {
+        owned = bytes.to_vec();
+        metafile::swap_node_ids_and_names(&mut owned);
+        owned.as_slice()
+    } else {
+        bytes
+    };
     let scene = Importer::new()
         .import_from_memory_with(bytes, Some(hint), |builder| {
             builder
@@ -152,27 +184,43 @@ pub fn read(bytes: &[u8], hint: &str) -> Result<Model, String> {
         materials: distinct_materials(&scene),
         ..Notes::default()
     };
-    let mut piece = walk(&root, &IDENTITY, [0.0; 3], &scene, &mut notes);
+    let mut flat = Vec::new();
+    let mut done = HashSet::new();
+    let mut by_name = HashMap::new();
+    flatten(&root, None, meta, &mut flat, &mut done, &mut by_name);
+    let children = hierarchy(&flat, &by_name, &mut notes);
     // Assimp's own root node carries the file's overall transform. The engine
     // treats that node as the model root rather than shifting the model by it,
     // so its offset stays where it is and every child stays relative to it.
-    piece.name = if piece.name.is_empty() {
-        "$$root$$".to_string()
-    } else {
-        piece.name.clone()
+    let draw = Draw {
+        flat: &flat,
+        children: &children,
+        scene: &scene,
+        flip_v: meta.flip_textures,
     };
+    let piece = draw.piece(0, &IDENTITY, [0.0; 3], &mut notes);
 
-    let (mins, maxs) = bounds(&piece, [0.0; 3]);
+    // `CalculateModelProperties` in `ModelUtils.cpp`: `mins` and `maxs` replace
+    // the measured box first, and the radius, height and middle are worked out
+    // from whichever box won unless the file gives them too.
+    let (measured_mins, measured_maxs) = bounds(&piece, [0.0; 3]);
+    let mins = meta.mins.unwrap_or(measured_mins);
+    let maxs = meta.maxs.unwrap_or(measured_maxs);
     let span = [maxs[0] - mins[0], maxs[1] - mins[1], maxs[2] - mins[2]];
     Ok(Model {
-        radius: (span[0] * span[0] + span[1] * span[1] + span[2] * span[2]).sqrt() * 0.5,
-        height: span[1],
-        mid: [
+        radius: meta
+            .radius
+            .unwrap_or((span[0] * span[0] + span[1] * span[1] + span[2] * span[2]).sqrt() * 0.5),
+        height: meta.height.unwrap_or(span[1]),
+        mid: meta.midpos.unwrap_or([
             (maxs[0] + mins[0]) * 0.5,
             (maxs[1] + mins[1]) * 0.5,
             (maxs[2] + mins[2]) * 0.5,
-        ],
+        ]),
+        mins,
+        maxs,
         material_texture: material_texture(&scene),
+        invert_team_colour: meta.invert_team_colour,
         notes,
         root: piece,
     })
@@ -301,7 +349,15 @@ fn normalise(v: [f32; 3]) -> [f32; 3] {
     }
 }
 
-fn mesh_of(m: &asset_importer::mesh::Mesh, linear: &[f32; 9], notes: &mut Notes) -> Mesh {
+/// `flip_v` is the metafile's `fliptextures`. The engine turns the texture
+/// itself upside down, and turning each coordinate over instead samples the
+/// same pixel while leaving the texture shared with other models alone.
+fn mesh_of(
+    m: &asset_importer::mesh::Mesh,
+    linear: &[f32; 9],
+    flip_v: bool,
+    notes: &mut Notes,
+) -> Mesh {
     let uvs = m.texture_coords_raw(0);
     let normals = m.normals_raw();
     let normal_matrix = inverse_transpose(linear);
@@ -333,7 +389,10 @@ fn mesh_of(m: &asset_importer::mesh::Mesh, linear: &[f32; 9], notes: &mut Notes)
                     normalise(apply(&normal_matrix, n))
                 }
             },
-            uv: uvs.get(i).map(|t| [t.x, t.y]).unwrap_or([0.0, 0.0]),
+            uv: {
+                let [u, v] = uvs.get(i).map(|t| [t.x, t.y]).unwrap_or([0.0, 0.0]);
+                [u, if flip_v { 1.0 - v } else { v }]
+            },
         })
         .collect();
     // Faces that are not triangles are dropped rather than repaired, which is
@@ -360,53 +419,285 @@ fn mesh_of(m: &asset_importer::mesh::Mesh, linear: &[f32; 9], notes: &mut Notes)
     Mesh { vertices, indices }
 }
 
-/// Flatten one node and everything under it.
+/// One node of the file, before the metafile has had its say on where it hangs.
+struct Flat {
+    /// The piece name, made unique the way the engine makes it.
+    name: String,
+    /// Where it sits relative to its parent, with the metafile applied.
+    local: Mat4,
+    meshes: Vec<usize>,
+    /// The name of the piece it hangs from. `None` only for the root.
+    parent: Option<String>,
+}
+
+/// Where a node's parent is, for working out which piece it hangs from.
+struct ParentNode<'a> {
+    is_root: bool,
+    /// The node's own name, not the piece name it was given, because that is
+    /// what the engine looks up.
+    raw_name: &'a str,
+}
+
+/// List every node in file order, each with its piece name, its transform and
+/// the name of its parent, following `LoadPiece` in `AssParser.cpp`.
 ///
-/// `parent_world` carries every transform above this node, so the rotation and
-/// scale baked into a mesh here are the ones it is actually drawn with rather
-/// than only its own. A mesh named by two nodes is built twice for that reason,
-/// once per node, since each may sit under a different transform.
-fn walk(
+/// `done` and `by_name` are the engine's `pieceMap`, which a piece only joins
+/// once everything under it has been read. That order decides which name a
+/// duplicate gets, and which of two same-named pieces a parent name finds, so
+/// it is kept rather than tidied.
+fn flatten(
     node: &Node,
-    parent_world: &Mat4,
-    parent_translation: [f32; 3],
-    scene: &Scene,
-    notes: &mut Notes,
-) -> Piece {
-    let world = multiply(parent_world, &mat4_of(&node.transformation()));
-    // Row major, so the translation is the fourth column.
-    let translation = [world[0][3], world[1][3], world[2][3]];
-    let linear = linear_part(&world);
-    if linear != IDENTITY_LINEAR {
-        notes.transformed += 1;
+    parent: Option<ParentNode>,
+    meta: &Metafile,
+    flat: &mut Vec<Flat>,
+    done: &mut HashSet<String>,
+    by_name: &mut HashMap<String, usize>,
+) {
+    let index = flat.len();
+    let raw_name = node.name();
+    let name = piece_name(&raw_name, index == 0, done);
+
+    let (table, nested) = meta.piece(&name);
+    let table = table.unwrap_or(&Value::Null);
+    // `SetPieceParentName`: a piece nested in another's table hangs from that
+    // one, then a `parent` key decides, then the file's own tree.
+    let parent_name = match &parent {
+        None => None,
+        Some(_) if nested.is_some() => nested,
+        Some(_) if table.get("parent").is_some() => {
+            Some(metafile::string_at(table, "parent").unwrap_or_default())
+        }
+        Some(p) if p.is_root => Some(flat[0].name.clone()),
+        Some(p) => Some(p.raw_name.to_string()),
+    };
+    let s3o_turn = index == 0 && meta.s3o_compat;
+    flat.push(Flat {
+        name: name.clone(),
+        local: piece_transform(&mat4_of(&node.transformation()), table, s3o_turn),
+        meshes: node.mesh_indices().collect(),
+        parent: parent_name,
+    });
+
+    for child in node.children() {
+        let parent = ParentNode {
+            is_root: index == 0,
+            raw_name: &raw_name,
+        };
+        flatten(&child, Some(parent), meta, flat, done, by_name);
+    }
+    done.insert(name.clone());
+    by_name.insert(name, index);
+}
+
+/// `SetPieceName`: a nameless root is `$$root$$` and any other nameless piece
+/// `$$piece$$`, and a name already taken gets `00`, `01` and so on after it.
+fn piece_name(raw: &str, is_root: bool, done: &HashSet<String>) -> String {
+    if raw.is_empty() && is_root {
+        return "$$root$$".to_string();
+    }
+    let base = if raw.is_empty() { "$$piece$$" } else { raw };
+    if !done.contains(base) {
+        return base.to_string();
+    }
+    (0..)
+        .map(|i| format!("{base}{i:02}"))
+        .find(|candidate| !done.contains(candidate))
+        .expect("an unbounded range always finds a free name")
+}
+
+/// A node's transform with its piece table applied, as
+/// `LoadPieceTransformations` builds it: the node's translation, rotation and
+/// scale, each replaceable by the table.
+///
+/// The scale is uniform, taken from x, because an engine piece cannot hold any
+/// other kind. The `rotate` angles turn the piece further rather than replacing
+/// the node's own rotation, which is why they default to zero. `s3o_turn` is the
+/// half turn about Y that `s3ocompat` puts on the root.
+fn piece_transform(node: &Mat4, table: &Value, s3o_turn: bool) -> Mat4 {
+    use metafile::{float3_at, float_at};
+    let (translation, rotation, scale) = decompose(node);
+
+    let scale = float3_at(table, "scale").unwrap_or(scale);
+    let scale = float_at(table, "scalex").unwrap_or(scale[0]);
+
+    let mut offset = float3_at(table, "offset").unwrap_or(translation);
+    for (axis, key) in ["offsetx", "offsety", "offsetz"].iter().enumerate() {
+        offset[axis] = float_at(table, key).unwrap_or(offset[axis]);
     }
 
-    // Built as statements rather than inside the struct below, so that the
-    // meshes and then the children each take their turn with `notes` instead of
-    // two closures reaching for it at once.
-    let mut meshes = Vec::new();
-    for index in node.mesh_indices() {
-        if let Some(mesh) = scene.mesh(index) {
-            meshes.push(mesh_of(&mesh, &linear, notes));
+    let mut angles = float3_at(table, "rotate").unwrap_or([0.0; 3]);
+    for (axis, key) in ["rotatex", "rotatey", "rotatez"].iter().enumerate() {
+        angles[axis] = float_at(table, key).unwrap_or(angles[axis]);
+    }
+    let angles = angles.map(f32::to_radians);
+
+    let turn: [f32; 9] = if s3o_turn {
+        // The quaternion (0, 1, 0, 0), a half turn about Y.
+        [-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0]
+    } else {
+        IDENTITY_LINEAR
+    };
+    let r = multiply3(&euler_rotation(angles), &multiply3(&turn, &rotation));
+    [
+        [r[0] * scale, r[1] * scale, r[2] * scale, offset[0]],
+        [r[3] * scale, r[4] * scale, r[5] * scale, offset[1]],
+        [r[6] * scale, r[7] * scale, r[8] * scale, offset[2]],
+        [0.0, 0.0, 0.0, 1.0],
+    ]
+}
+
+/// Assimp's `aiMatrix4x4::Decompose`: the translation, a rotation and a scale
+/// per axis. A mirroring transform comes back with every scale negative and a
+/// proper rotation, as Assimp hands it to the engine.
+fn decompose(m: &Mat4) -> ([f32; 3], [f32; 9], [f32; 3]) {
+    let translation = [m[0][3], m[1][3], m[2][3]];
+    let columns = [0, 1, 2].map(|c| [m[0][c], m[1][c], m[2][c]]);
+    let sign = if determinant(&linear_part(m)) < 0.0 {
+        -1.0
+    } else {
+        1.0
+    };
+    let scale = columns.map(|c| sign * (c[0] * c[0] + c[1] * c[1] + c[2] * c[2]).sqrt());
+    let mut rotation = [0.0f32; 9];
+    for (c, column) in columns.iter().enumerate() {
+        // A column scaled to nothing has no direction to keep.
+        if scale[c] != 0.0 {
+            for row in 0..3 {
+                rotation[row * 3 + c] = column[row] / scale[c];
+            }
         }
     }
-    let mut children = Vec::new();
-    for child in node.children() {
-        children.push(walk(&child, &world, translation, scene, notes));
+    (translation, rotation, scale)
+}
+
+/// The rotation `CQuaternion::FromEulerYPR` makes from angles in radians, which
+/// is what the engine's `FromEulerYPRNeg(-angles)` comes to. `x` is pitch, `y`
+/// yaw and `z` roll, as `CMatrix44f::ANGLE_P`, `ANGLE_Y` and `ANGLE_R` index
+/// them.
+fn euler_rotation(angles: [f32; 3]) -> [f32; 9] {
+    let (sp, cp) = (angles[0] * 0.5).sin_cos();
+    let (sy, cy) = (angles[1] * 0.5).sin_cos();
+    let (sr, cr) = (angles[2] * 0.5).sin_cos();
+    let x = cr * cy * sp + cp * sr * sy;
+    let y = cp * cr * sy - cy * sp * sr;
+    let z = cp * cy * sr - cr * sp * sy;
+    let w = cp * cr * cy + sp * sr * sy;
+    [
+        1.0 - 2.0 * (y * y + z * z),
+        2.0 * (x * y - w * z),
+        2.0 * (x * z + w * y),
+        2.0 * (x * y + w * z),
+        1.0 - 2.0 * (x * x + z * z),
+        2.0 * (y * z - w * x),
+        2.0 * (x * z - w * y),
+        2.0 * (y * z + w * x),
+        1.0 - 2.0 * (x * x + y * y),
+    ]
+}
+
+fn multiply3(a: &[f32; 9], b: &[f32; 9]) -> [f32; 9] {
+    let mut out = [0.0f32; 9];
+    for i in 0..3 {
+        for j in 0..3 {
+            out[i * 3 + j] = (0..3).map(|k| a[i * 3 + k] * b[k * 3 + j]).sum();
+        }
+    }
+    out
+}
+
+/// Which pieces hang from which, after the metafile's parents, following
+/// `BuildPieceHierarchy` in `AssParser.cpp`.
+///
+/// A piece whose parent name matches no piece is left out, as the engine leaves
+/// it out, and so is anything hanging from it, or from a loop of parents that
+/// never reaches the root. Children keep the order the file lists them in.
+fn hierarchy(
+    flat: &[Flat],
+    by_name: &HashMap<String, usize>,
+    notes: &mut Notes,
+) -> Vec<Vec<usize>> {
+    let mut children = vec![Vec::new(); flat.len()];
+    let mut listed: Vec<usize> = by_name.values().copied().filter(|&i| i != 0).collect();
+    listed.sort_unstable();
+    for i in listed {
+        let parent = match &flat[i].parent {
+            Some(name) => by_name.get(name).copied(),
+            None => Some(0),
+        };
+        if let Some(parent) = parent {
+            children[parent].push(i);
+        }
     }
 
-    Piece {
-        name: node.name(),
-        // Both translations are in model space, so their difference is where
-        // this piece sits relative to its parent, with the parent's own
-        // rotation already accounted for.
-        offset: [
-            translation[0] - parent_translation[0],
-            translation[1] - parent_translation[1],
-            translation[2] - parent_translation[2],
-        ],
-        meshes,
-        children,
+    let mut reached = 0;
+    let mut stack = vec![0];
+    while let Some(i) = stack.pop() {
+        reached += 1;
+        stack.extend(&children[i]);
+    }
+    notes.orphaned = flat.len() - reached;
+    children
+}
+
+/// What turning the flattened nodes into pieces needs to hand down the tree.
+struct Draw<'a> {
+    flat: &'a [Flat],
+    children: &'a [Vec<usize>],
+    scene: &'a Scene,
+    flip_v: bool,
+}
+
+impl Draw<'_> {
+    /// Build one piece and everything hanging from it.
+    ///
+    /// `parent_world` carries every transform above this piece, so the rotation
+    /// and scale baked into a mesh here are the ones it is actually drawn with
+    /// rather than only its own. A mesh named by two nodes is built twice for
+    /// that reason, once per node, since each may sit under a different
+    /// transform.
+    fn piece(
+        &self,
+        index: usize,
+        parent_world: &Mat4,
+        parent_translation: [f32; 3],
+        notes: &mut Notes,
+    ) -> Piece {
+        let flat = &self.flat[index];
+        let world = multiply(parent_world, &flat.local);
+        // Row major, so the translation is the fourth column.
+        let translation = [world[0][3], world[1][3], world[2][3]];
+        let linear = linear_part(&world);
+        if linear != IDENTITY_LINEAR {
+            notes.transformed += 1;
+        }
+
+        // Built as statements rather than inside the struct below, so that the
+        // meshes and then the children each take their turn with `notes`
+        // instead of two closures reaching for it at once.
+        let mut meshes = Vec::new();
+        for &mesh in &flat.meshes {
+            if let Some(mesh) = self.scene.mesh(mesh) {
+                meshes.push(mesh_of(&mesh, &linear, self.flip_v, notes));
+            }
+        }
+        let mut children = Vec::new();
+        for &child in &self.children[index] {
+            children.push(self.piece(child, &world, translation, notes));
+        }
+
+        Piece {
+            name: flat.name.clone(),
+            // Both translations are in model space, so their difference is
+            // where this piece sits relative to its parent, with the parent's
+            // own rotation already accounted for.
+            offset: [
+                translation[0] - parent_translation[0],
+                translation[1] - parent_translation[1],
+                translation[2] - parent_translation[2],
+            ],
+            meshes,
+            children,
+        }
     }
 }
 

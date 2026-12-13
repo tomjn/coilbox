@@ -1299,15 +1299,15 @@ async fn lego_read_dae(path: String) -> CliResult {
         Ok(bytes) => bytes,
         Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
     };
-    let model = match coilbox_assimp::read(&bytes, &model_extension(&file)) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let meta = match assimp::metafile_textures(&file) {
+    let meta = match assimp::read_metafile(&file) {
         Ok(meta) => meta,
         Err(e) => return CliResult::err(e),
     };
-    let mut names = meta.named();
+    let model = match coilbox_assimp::read_with(&bytes, &model_extension(&file), &meta) {
+        Ok(model) => model,
+        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
+    };
+    let mut names = assimp::named_textures(&meta);
     if let Some(from_material) = model.material_texture {
         if !from_material.trim().is_empty() && !names.contains(&from_material) {
             names.push(from_material);
@@ -1347,21 +1347,22 @@ async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String
         Ok(bytes) => bytes,
         Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
     };
-    let model = match coilbox_assimp::read(&bytes, &model_extension(&file)) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let meta = match assimp::metafile_textures(&file) {
+    let meta = match assimp::read_metafile(&file) {
         Ok(meta) => meta,
         Err(e) => return CliResult::err(e),
     };
-    let tex1 = if meta.tex1.is_empty() {
+    let model = match coilbox_assimp::read_with(&bytes, &model_extension(&file), &meta) {
+        Ok(model) => model,
+        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
+    };
+    let tex1 = if meta.tex1.trim().is_empty() {
         model.material_texture.clone().unwrap_or_default()
     } else {
-        meta.tex1.clone()
+        meta.tex1.trim().to_string()
     };
+    let tex2 = meta.tex2.trim().to_string();
 
-    let converted = assimp::to_s3o(&model, &tex1, &meta.tex2);
+    let converted = assimp::to_s3o(&model, &tex1, &tex2);
     let imported = match import::import(&converted) {
         Ok(imported) => imported,
         Err(e) => return CliResult::err(e),
@@ -1391,7 +1392,7 @@ async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String
         "mid": converted.mid,
         "root": imported.root,
         "texture": import_texture(&store, &file, &tex1),
-        "texture2": import_texture(&store, &file, &meta.tex2),
+        "texture2": import_texture(&store, &file, &tex2),
         "meshes": imported.meshes,
         "vertices": imported.vertices,
         "triangles": imported.triangles,

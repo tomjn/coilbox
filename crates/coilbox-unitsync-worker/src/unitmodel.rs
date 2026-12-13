@@ -382,9 +382,14 @@ pub(crate) fn read_model(
         }
         None => (handle, list, teamtex, game_archive),
     };
-    let mut out = match find_model(list, object_name) {
+    let found = find_model(list, object_name);
+    let meta = found
+        .as_deref()
+        .map(|path| model_metafile(us, list, path))
+        .unwrap_or_default();
+    let mut out = match found {
         Some(path) => match us.read_archive_member(handle, &path, MODEL_READ_CAP) {
-            Some((_, bytes)) => build(&path, &bytes, palette),
+            Some((_, bytes)) => build(&path, &bytes, palette, &meta),
             None => UnitModelOutput {
                 errors: vec![format!("could not read {path} out of {game_archive}")],
                 ..Default::default()
@@ -409,10 +414,9 @@ pub(crate) fn read_model(
 
     // A `.dae` carries no Spring texture binding, so unlike the other two
     // formats the name is not in the model file at all. It comes from the Lua
-    // metafile beside it, which needs the archive and so cannot be settled
-    // inside `build`.
+    // metafile beside it, read above.
     if coilbox_assimp::EXTENSIONS.contains(&out.format.as_str()) {
-        apply_assimp_textures(us, list, &mut out);
+        apply_assimp_textures(list, &meta, &mut out);
     }
 
     let format = out.format.clone();
@@ -654,7 +658,15 @@ fn source_digest_with(
         .read_archive_member(handle, &path, MODEL_READ_CAP)
         .ok_or_else(|| format!("could not read {path}"))?;
 
-    let flattened = build(&path, &model_bytes, palette);
+    // Without the metafile, which only moves geometry and names the textures
+    // `apply_assimp_textures` adds later. Neither reaches the digest, which
+    // hashes the model's bytes and the textures named below.
+    let flattened = build(
+        &path,
+        &model_bytes,
+        palette,
+        &coilbox_assimp::Metafile::default(),
+    );
     let format = flattened.format.clone();
 
     // Ordered by member path so the digest does not depend on the order the
@@ -706,7 +718,15 @@ fn source_digest_with(
 /// used to fall through to the `.s3o` reader and fail as though the file were a
 /// broken `.s3o`, which said nothing useful about a `.gltf` sitting in the
 /// archive intact.
-fn build(path: &str, bytes: &[u8], palette: Option<&coilbox_3do::Palette>) -> UnitModelOutput {
+///
+/// `meta` is the Lua metafile beside an Assimp model, which the other formats
+/// never have.
+fn build(
+    path: &str,
+    bytes: &[u8],
+    palette: Option<&coilbox_3do::Palette>,
+    meta: &coilbox_assimp::Metafile,
+) -> UnitModelOutput {
     let lower = path.to_lowercase();
     let ext = lower.rsplit('.').next().unwrap_or_default();
     let read_error = |e: String| UnitModelOutput {
@@ -722,10 +742,12 @@ fn build(path: &str, bytes: &[u8], palette: Option<&coilbox_3do::Palette>) -> Un
             Ok(m) => from_s3o(path, &m),
             Err(e) => read_error(e.to_string()),
         },
-        e if coilbox_assimp::EXTENSIONS.contains(&e) => match coilbox_assimp::read(bytes, e) {
-            Ok(m) => from_assimp(path, &m, e),
-            Err(e) => read_error(e),
-        },
+        e if coilbox_assimp::EXTENSIONS.contains(&e) => {
+            match coilbox_assimp::read_with(bytes, e, meta) {
+                Ok(m) => from_assimp(path, &m, e),
+                Err(e) => read_error(e),
+            }
+        }
         _ => UnitModelOutput {
             errors: vec![format!(
                 "{path} is in a model format coilbox cannot read, though the archive does hold it"
@@ -807,19 +829,46 @@ fn s3o_piece(piece: &coilbox_s3o::Piece, texture: Option<&str>) -> ModelPiece {
 /// reader and the archive Lua console use.
 const VFS_ALL_MODES: &str = "rmMbe";
 
-/// Read `tex1` and `tex2` out of the Lua file beside an Assimp model.
+/// Run the Lua file beside an Assimp model and hand back what it returned as
+/// JSON, for [`coilbox_assimp::Metafile::from_value`] to read.
 ///
-/// Both names come back tab separated, and either can be empty. The keys sit at
-/// the top level of whatever the file returns, which is where the engine reads
-/// them from (`modelTable.GetString("tex1", ...)` on the parser's root table).
+/// A table whose keys run 1 to n becomes an array and any other table an
+/// object, which is how the reader expects a Lua table to arrive. A number JSON
+/// cannot hold, such as an infinity, becomes `null`, and nesting past 20 deep is
+/// cut off, which also ends a table that contains itself.
 const METAFILE_SCRIPT: &str = r#"
+local function __cb_json(v, depth)
+  local t = type(v)
+  if t == 'string' then
+    local escaped = string.gsub(v, '[%c"\\]', function(c)
+      return string.format('\\u%04x', string.byte(c))
+    end)
+    return '"' .. escaped .. '"'
+  elseif t == 'number' then
+    if v ~= v or v == 1/0 or v == -1/0 then return 'null' end
+    return tostring(v)
+  elseif t == 'boolean' then
+    return tostring(v)
+  elseif t == 'table' and depth < 20 then
+    local n = 0
+    for _ in pairs(v) do n = n + 1 end
+    local parts = {}
+    if n > 0 and n == #v then
+      for i = 1, n do parts[i] = __cb_json(v[i], depth + 1) end
+      return '[' .. table.concat(parts, ',') .. ']'
+    end
+    for k, x in pairs(v) do
+      parts[#parts + 1] = __cb_json(tostring(k), depth) .. ':' .. __cb_json(x, depth + 1)
+    end
+    return '{' .. table.concat(parts, ',') .. '}'
+  end
+  return 'null'
+end
 local __cb_ok, __cb_t = pcall(VFS.Include, __cb_file)
 if not __cb_ok then
   return __cb_chunk(nil, { __error = tostring(__cb_t) })
 end
-if type(__cb_t) ~= 'table' then return __cb_chunk('') end
-local function __cb_s(v) return (type(v) == 'string') and v or '' end
-return __cb_chunk(__cb_s(__cb_t.tex1) .. '\t' .. __cb_s(__cb_t.tex2))
+return __cb_chunk(__cb_json(__cb_t, 0))
 "#;
 
 /// The metafile beside a model, by the engine's two spellings: `<path>.lua`
@@ -843,23 +892,36 @@ fn find_metafile(list: &[(String, String)], model_path: &str) -> Option<String> 
 ///
 /// Reading the bytes and scanning them for `tex1` would be the wrong shape: the
 /// file is Lua, and a game is free to compute the name rather than write it as a
-/// literal. A file that raises is treated as a file that names nothing, which is
-/// what the engine does with one it cannot parse.
-fn metafile_textures(
+/// literal. A file that raises is treated as no metafile at all, which is what
+/// the engine does with one it cannot parse. So is a model in any format the
+/// engine does not read through Assimp, because only that parser looks.
+fn model_metafile(
     us: &Unitsync,
     list: &[(String, String)],
     model_path: &str,
-) -> Option<(String, String)> {
-    let member = find_metafile(list, model_path)?;
+) -> coilbox_assimp::Metafile {
+    let ext = model_path
+        .rsplit('.')
+        .next()
+        .unwrap_or_default()
+        .to_lowercase();
+    if !coilbox_assimp::EXTENSIONS.contains(&ext.as_str()) {
+        return coilbox_assimp::Metafile::default();
+    }
+    let Some(member) = find_metafile(list, model_path) else {
+        return coilbox_assimp::Metafile::default();
+    };
     // A long bracket rather than a quoted string, so a path needs no escaping.
     // Archive member paths do not contain `]==]`.
     let script = format!(
         "{}local __cb_file = [==[{member}]==]\n{METAFILE_SCRIPT}",
         crate::lua::CHUNKED_RESULT
     );
-    let raw = us.run_lua_source(&script, VFS_ALL_MODES).ok()?;
-    let (tex1, tex2) = raw.split_once('\t').unwrap_or((raw.as_str(), ""));
-    Some((tex1.trim().to_string(), tex2.trim().to_string()))
+    us.run_lua_source(&script, VFS_ALL_MODES)
+        .ok()
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+        .map(|table| coilbox_assimp::Metafile::from_value(&table))
+        .unwrap_or_default()
 }
 
 /// Settle which texture an Assimp model draws with, in the engine's own
@@ -869,7 +931,11 @@ fn metafile_textures(
 ///
 /// This runs before [`resolve_texture`], which turns the winning name into a
 /// file the viewer can load.
-fn apply_assimp_textures(us: &Unitsync, list: &[(String, String)], out: &mut UnitModelOutput) {
+fn apply_assimp_textures(
+    list: &[(String, String)],
+    meta: &coilbox_assimp::Metafile,
+    out: &mut UnitModelOutput,
+) {
     let file = out.path.rsplit('/').next().unwrap_or(&out.path);
     let stem = file
         .rsplit_once('.')
@@ -890,13 +956,12 @@ fn apply_assimp_textures(us: &Unitsync, list: &[(String, String)], out: &mut Uni
         }
     }
 
-    if let Some((m1, m2)) = metafile_textures(us, list, &out.path) {
-        if !m1.is_empty() {
-            tex1 = Some(m1);
-        }
-        if !m2.is_empty() {
-            tex2 = Some(m2);
-        }
+    let (m1, m2) = (meta.tex1.trim(), meta.tex2.trim());
+    if !m1.is_empty() {
+        tex1 = Some(m1.to_string());
+    }
+    if !m2.is_empty() {
+        tex2 = Some(m2.to_string());
     }
 
     out.textures = tex1
@@ -1750,6 +1815,66 @@ mod tests {
     fn a_metafile_is_found_whatever_case_the_archive_used() {
         let list = listing(&["Objects3D/Spire.DAE.lua"]);
         assert!(find_metafile(&list, "Objects3D/Spire.DAE").is_some());
+    }
+
+    /// Run [`METAFILE_SCRIPT`] in stock Lua 5.1 with `VFS.Include` returning
+    /// what `file` returns, and read its chunks back the way the FFI does.
+    fn metafile_json(file: &str) -> serde_json::Value {
+        let lua = mlua::Lua::new();
+        lua.load(format!(
+            "VFS = {{ Include = function() {file} end }}\n__cb_file = 'x.lua'"
+        ))
+        .exec()
+        .expect("the stub should load");
+        let script = format!("{}{METAFILE_SCRIPT}", crate::lua::CHUNKED_RESULT);
+        let out: mlua::Table = lua.load(script).eval().expect("the script should run");
+        let n: usize = out
+            .get::<String>("resultChunks")
+            .expect("a chunk count")
+            .parse()
+            .expect("a number");
+        let raw: String = (1..=n)
+            .map(|i| out.get::<String>(format!("result{i}")).expect("a chunk"))
+            .collect();
+        serde_json::from_str(&raw).unwrap_or_else(|e| panic!("not JSON: {e}: {raw}"))
+    }
+
+    /// Every key the reader looks at has to survive the trip from Lua to JSON,
+    /// a list as an array and a table of names as an object.
+    #[test]
+    fn a_metafile_table_reaches_the_reader_whole() {
+        let table = metafile_json(
+            r#"return {
+                tex1 = "skin.png", s3ocompat = true, fliptextures = false,
+                mins = { -1, -2, -3.5 }, radius = 12,
+                pieces = { Turret = { offset = { 0, 5, 0 }, barrel = { rotatey = 90 } } },
+            }"#,
+        );
+        let meta = coilbox_assimp::Metafile::from_value(&table);
+        assert_eq!(meta.tex1, "skin.png");
+        assert!(meta.s3o_compat);
+        assert!(!meta.flip_textures);
+        assert_eq!(meta.mins, Some([-1.0, -2.0, -3.5]));
+        assert_eq!(meta.radius, Some(12.0));
+        assert_eq!(
+            table["pieces"]["Turret"]["barrel"]["rotatey"],
+            serde_json::json!(90)
+        );
+    }
+
+    /// A name with a quote, a backslash or a control character in it must still
+    /// come out as JSON the reader can parse.
+    #[test]
+    fn a_metafile_string_is_escaped_for_json() {
+        let table = metafile_json(r#"return { tex1 = "a\"b\\c\nd" }"#);
+        assert_eq!(table["tex1"], serde_json::json!("a\"b\\c\nd"));
+    }
+
+    /// A table that holds itself is cut off rather than followed for ever.
+    #[test]
+    fn a_metafile_table_that_holds_itself_still_ends() {
+        let table = metafile_json("local t = { tex1 = 'x' }\nt.me = t\nreturn t");
+        assert_eq!(table["tex1"], serde_json::json!("x"));
     }
 
     /// A model with nothing beside it is the common case for the other two
