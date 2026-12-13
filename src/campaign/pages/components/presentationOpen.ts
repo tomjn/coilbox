@@ -51,14 +51,11 @@ export function presentationOpen(
   return stored ?? missionCount === 0;
 }
 
-/** What was last stored, and a setter that remembers the answer. */
-export function useStoredPresentationOpen(): [
-  boolean | null,
-  (open: boolean) => void,
-] {
+/** What was last stored under `key`, and a setter that remembers the answer. */
+function useStoredOpen(key: string): [boolean | null, (open: boolean) => void] {
   const [stored, setStored] = useState<boolean | null>(() => {
     try {
-      return storedPresentationOpen(localStorage.getItem(KEY));
+      return storedPresentationOpen(localStorage.getItem(key));
     } catch {
       // Storage unavailable (private mode / quota). The choice still applies,
       // it just lasts for the session.
@@ -71,11 +68,16 @@ export function useStoredPresentationOpen(): [
     (next: boolean) => {
       setStored(next);
       try {
-        localStorage.setItem(KEY, String(next));
+        localStorage.setItem(key, String(next));
       } catch {}
     },
   ];
 }
+
+export const useStoredPresentationOpen = () => useStoredOpen(KEY);
+
+/** The Map disclosure, which remembers and defaults the same way. */
+export const useStoredMapOpen = () => useStoredOpen("coilbox.campaign.mapOpen");
 
 /**
  * What the collapsed row says is set, so closing the section never hides the

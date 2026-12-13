@@ -115,6 +115,64 @@ vi.mock("./components/CampaignUnits", () => ({
   CampaignUnits: () => null,
 }));
 
+// The Map section's selects, as native ones, which take the same props.
+vi.mock("@/components/OptionSelect", () => ({
+  OptionSelect: ({
+    value,
+    onValueChange,
+    options,
+  }: {
+    value: string;
+    onValueChange: (v: string) => void;
+    options: { value: string; label: string; disabled?: boolean }[];
+  }) => (
+    <select value={value} onChange={(e) => onValueChange(e.target.value)}>
+      {options.map((o) => (
+        <option key={o.value} value={o.value} disabled={o.disabled}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
+// The hand-made library is the plugin's folders and the installed games.
+const { handmade, loadHandmadeMap, importHandmadeMap, openDialog } = vi.hoisted(
+  () => ({
+    handmade: {
+      id: "isles",
+      title: "The Isles",
+      handmade: { mapId: "isles", fingerprint: "abc" },
+      nodes: [],
+    },
+    loadHandmadeMap: vi.fn(),
+    importHandmadeMap: vi.fn(),
+    openDialog: vi.fn(),
+  }),
+);
+vi.mock("../../conquest/handmade/useHandmadeMaps", () => ({
+  refreshHandmadeMaps: async () => {},
+  useHandmadeMaps: () => ({
+    maps: [
+      { id: "isles", title: "The Isles", source: "imported" },
+      { id: "fens", title: "The Fens", source: "game" },
+    ],
+    loading: false,
+    savedLoading: false,
+  }),
+  useHandmadeMap: (id: string | undefined) => ({
+    loading: false,
+    result: id ? { ok: true, doc: handmade } : undefined,
+  }),
+}));
+vi.mock("../../conquest/handmade/library", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>(
+    "../../conquest/handmade/library",
+  )),
+  loadHandmadeMap,
+  importHandmadeMap,
+}));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openDialog }));
+
 import { newScenario } from "@/scenario/create";
 import type { Scenario } from "@/scenario/model";
 import { attachScenario } from "../missionScenario";
@@ -2560,5 +2618,257 @@ describe("the top of the campaign editor", () => {
     expect(
       JSON.parse(campaignSave.mock.calls.at(-1)?.[0].json ?? "{}").title,
     ).toBe("Landfall II");
+  });
+});
+
+/**
+ * The campaign's map (issue #5929). A change of map, field or seed makes the
+ * location ids mean nothing, so it takes the placements with it, and asks first
+ * when there are any to lose.
+ */
+describe("the campaign's map", () => {
+  const GENERATED = {
+    source: "generated",
+    style: "galaxy",
+    seed: 7,
+    nodeCount: 18,
+    layout: "random",
+  } as const;
+
+  /** A campaign with a map and two of its three missions placed on it. */
+  function showPlaced() {
+    show(
+      [
+        { ...plain("m1", "Alpha"), location: "n1" },
+        { ...plain("m2", "Bravo"), location: "n2" },
+        plain("m3", "Charlie"),
+      ],
+      [],
+      { map: { source: GENERATED, names: { n1: "Home" } } },
+    );
+    openSection();
+  }
+
+  const openSection = () =>
+    fireEvent.click(screen.getByRole("button", { name: /^Map/ }));
+
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+
+  function saved(): Campaign {
+    const last = campaignSave.mock.calls.at(-1)?.[0];
+    if (!last) throw new Error("nothing was saved");
+    return JSON.parse(last.json) as Campaign;
+  }
+
+  /** The select under the heading `name`. */
+  function field(name: string): HTMLSelectElement {
+    const heading = [...document.querySelectorAll("span.font-medium")].find(
+      (e) => e.textContent?.trim() === name,
+    );
+    const select = heading?.parentElement?.querySelector("select");
+    if (!select) throw new Error(`no field ${name}`);
+    return select;
+  }
+
+  const LOST = "This can't be undone. 2 mission placements will be lost.";
+
+  /** Open the hand-made drawer and draw what it was given. */
+  function openPicker(button: string) {
+    click(button);
+    const opened = drawerOpen.mock.calls.at(-1)?.[0] as {
+      content: React.ReactElement;
+    };
+    return within(render(opened.content).container);
+  }
+
+  beforeEach(() => {
+    loadHandmadeMap.mockReset();
+    loadHandmadeMap.mockResolvedValue({ ok: true, doc: handmade });
+  });
+
+  it("offers both kinds of map to a campaign with none", () => {
+    show([]);
+
+    expect(screen.getByRole("button", { name: "Generate a map" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Use a hand-made map" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Remove map" })).toBeNull();
+  });
+
+  it("starts shut once there are missions", () => {
+    show([plain("m1", "Alpha")]);
+
+    expect(screen.queryByRole("button", { name: "Generate a map" })).toBeNull();
+  });
+
+  it("generates a galaxy of the wizard's size", async () => {
+    show([]);
+
+    click("Generate a map");
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().map).toEqual({
+      source: {
+        source: "generated",
+        style: "galaxy",
+        seed: expect.any(Number),
+        nodeCount: 18,
+        layout: "random",
+      },
+    });
+    expect(field("Map style").value).toBe("galaxy");
+    expect(field("Map size").value).toBe("18");
+  });
+
+  it("stores the field that was changed and keeps the seed", async () => {
+    show([], [], { map: { source: GENERATED } });
+
+    fireEvent.change(field("Map style"), { target: { value: "territories" } });
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().map?.source).toEqual({ ...GENERATED, style: "territories" });
+  });
+
+  it("leaves the planet out again for Surprise me", async () => {
+    show([], [], {
+      map: {
+        source: { ...GENERATED, style: "territories", planet: "temperate" },
+      },
+    });
+
+    fireEvent.change(field("Planet"), { target: { value: "random" } });
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().map?.source).not.toHaveProperty("planet");
+  });
+
+  it("rerolls to another seed", async () => {
+    show([], [], { map: { source: GENERATED } });
+
+    click("Reroll");
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    const source = saved().map?.source;
+    expect(source).toEqual({ ...GENERATED, seed: expect.any(Number) });
+    expect(source).not.toEqual(GENERATED);
+  });
+
+  it("removes the map without asking when nothing is placed", async () => {
+    show([], [], { map: { source: GENERATED } });
+
+    click("Remove map");
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved()).not.toHaveProperty("map");
+  });
+
+  it("says how many placements a reroll loses, and clears them once agreed", async () => {
+    showPlaced();
+
+    click("Reroll");
+    expect(screen.getByText(LOST)).toBeTruthy();
+    expect(campaignSave).not.toHaveBeenCalled();
+    click("Change map");
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().map).toEqual({
+      source: { ...GENERATED, seed: expect.any(Number) },
+    });
+    for (const mission of saved().missions) {
+      expect(mission).not.toHaveProperty("location");
+    }
+  });
+
+  it("asks before a field change, and leaves everything on Cancel", () => {
+    showPlaced();
+
+    fireEvent.change(field("Map size"), { target: { value: "28" } });
+    expect(screen.getByText(LOST)).toBeTruthy();
+    click("Cancel");
+
+    expect(screen.queryByText(LOST)).toBeNull();
+    expect(field("Map size").value).toBe("18");
+    expect(campaignSave).not.toHaveBeenCalled();
+  });
+
+  it("asks before removing the map", async () => {
+    showPlaced();
+
+    click("Remove map");
+    expect(screen.getByText("Remove the map?")).toBeTruthy();
+    const confirm = screen
+      .getByText(LOST)
+      .closest("[data-slot='popover-content']");
+    fireEvent.click(
+      within(confirm as HTMLElement).getByRole("button", {
+        name: "Remove map",
+      }),
+    );
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved()).not.toHaveProperty("map");
+    expect(saved().missions.filter((m) => "location" in m)).toEqual([]);
+  });
+
+  it("lists the hand-made maps with where each comes from, and takes one", async () => {
+    show([]);
+    const drawer = openPicker("Use a hand-made map");
+
+    expect(
+      drawer.getByRole("button", { name: /The Fens/ }).textContent,
+    ).toContain("From the game");
+    fireEvent.click(drawer.getByRole("button", { name: /The Isles/ }));
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().map).toEqual({
+      source: {
+        source: "handmade",
+        id: "isles",
+        fingerprint: "abc",
+        title: "The Isles",
+      },
+    });
+    expect(loadHandmadeMap).toHaveBeenCalledWith("isles");
+    expect(screen.getByRole("button", { name: "Change" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Reroll" })).toBeNull();
+  });
+
+  it("asks before a hand-made map takes the place of a placed one", async () => {
+    show([{ ...plain("m1", "Alpha"), location: "n1" }], [], {
+      map: { source: { source: "handmade", id: "fens" } },
+    });
+    openSection();
+    const drawer = openPicker("Change");
+
+    fireEvent.click(drawer.getByRole("button", { name: /The Isles/ }));
+
+    expect(
+      await screen.findByText(
+        "This can't be undone. 1 mission placement will be lost.",
+      ),
+    ).toBeTruthy();
+    expect(campaignSave).not.toHaveBeenCalled();
+  });
+
+  it("imports a zip from the drawer and uses the map", async () => {
+    openDialog.mockResolvedValue("/tmp/isles.zip");
+    importHandmadeMap.mockResolvedValue({
+      status: "imported",
+      id: "isles",
+      doc: handmade,
+      skipped: 0,
+    });
+    show([]);
+    const drawer = openPicker("Use a hand-made map");
+
+    fireEvent.click(drawer.getByRole("button", { name: "Import map" }));
+    fireEvent.click(
+      await drawer.findByRole("button", { name: "Use this map" }),
+    );
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().map?.source).toMatchObject({ id: "isles" });
   });
 });

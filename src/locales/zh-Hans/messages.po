@@ -237,7 +237,7 @@ msgstr "\"{id}\" 没有引擎队伍，因此无法为其生成任何东西。它
 msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on the map with Blueprints on the mode rail, or with the pin beside it under Contents."
 msgstr "“{importedName}”已在此场景中，但尚未放置。请使用模式栏上的“蓝图”，或“内容”下其旁边的图钉将其放到地图上。"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "\"{importedTitle}\" is imported and listed on the Conquest page."
 msgstr "“{importedTitle}”已导入，并列在“征服”页面上。"
@@ -6059,6 +6059,10 @@ msgstr "{placed, plural, other {正在绘制 # 个建筑}}"
 msgid "{placed} stand somewhere on the current map, and the same position is a different place on {mapName}."
 msgstr "{placed} 位于当前地图上的某处，而相同的位置在 {mapName} 上是另一个地方。"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "{placements, plural, one {This can't be undone. # mission placement will be lost.} other {This can't be undone. # mission placements will be lost.}}"
+msgstr ""
+
 #: src/lego/describedPlan.ts
 #, fuzzy
 msgid "{plan}, builds"
@@ -6785,7 +6789,7 @@ msgstr "{skin, select, galaxy {无法到达——请先占领相邻的星系。}
 msgid "{skipped, plural, one {# entry in the widget's spool could not be read and was dropped.} other {# entries in the widget's spool could not be read and were dropped.}}"
 msgstr "{skipped, plural, other {小部件缓存中的 # 个条目无法读取，已丢弃。}}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "{skipped, plural, one {# file in the zip was left out, because a map does not use it.} other {# files in the zip were left out, because a map does not use them.}}"
 msgstr "{skipped, plural, other {zip 中的 # 个文件已排除，因为地图用不到它们。}}"
@@ -9156,7 +9160,7 @@ msgstr "已安装此 id 的组合零件：{installedName}。"
 msgid "a Conquest"
 msgstr "征服"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "A conquest in progress on it is kept and carries on with the new map."
 msgstr "其上正在进行的征服会保留，并在新地图上继续。"
@@ -9576,7 +9580,7 @@ msgstr "登录信息需要用户名。"
 msgid "A login to {where} as {who} is already opening. Wait for that one to finish."
 msgstr "正在以 {who} 身份登录 {where}。请等待其完成。"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "A map called \"{existingTitle}\" is already installed. Replace it with the one in this zip?"
 msgstr "已安装名为“{existingTitle}”的地图。要用此 zip 中的地图替换它吗？"
@@ -15271,6 +15275,7 @@ msgid "Bundle or download the game archive (.sdz/.sd7). {scanned}"
 msgstr "请内置或下载游戏归档（.sdz/.sd7）。{scanned}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/downloads/activityRows.ts
 #: src/scenario/pages/components/scenarioList.ts
@@ -15607,6 +15612,7 @@ msgid "Can't damage its own unit"
 msgstr "不会伤害自己的单位"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/challenge/ImportHoldDrawer.tsx
@@ -15932,6 +15938,7 @@ msgid "Chance of setting static map features alight on impact."
 msgstr "命中时点燃地图上静态物体的几率。"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
@@ -16005,6 +16012,7 @@ msgstr "通过变异器更改"
 msgid "Change ledger"
 msgstr "更改台账"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/multiplayer/battle/BattleMapCard.tsx
 #, fuzzy
 msgid "Change map"
@@ -16042,6 +16050,10 @@ msgstr "更换场景"
 #, fuzzy
 msgid "Change the game"
 msgstr "更换游戏"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Change the map?"
+msgstr ""
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -21667,7 +21679,7 @@ msgstr "穹顶"
 msgid "Dominant"
 msgstr "压倒性"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/i18n/frameStrings.ts
@@ -25583,6 +25595,7 @@ msgstr "来自导出的文件"
 msgid "from the game"
 msgstr "来自游戏"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "From the game"
@@ -26139,6 +26152,7 @@ msgstr ""
 msgid "Generate"
 msgstr "生成"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Generate a map"
@@ -26168,6 +26182,10 @@ msgstr "由种子 {seed}、体型方案 {plan}、任务 {job}、大小 {size} �
 #, fuzzy
 msgid "Generated Lua"
 msgstr "生成的 Lua"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Generated map"
+msgstr ""
 
 #: src/mapconv/skyboxNote.ts
 #, fuzzy
@@ -26648,6 +26666,8 @@ msgstr "炮 , 重"
 msgid "Hand them over"
 msgstr "移交"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Hand-made map"
@@ -28251,6 +28271,7 @@ msgstr "从 optionsPresets.json 导入或写入其中"
 msgid "Import keymap"
 msgstr "导入键位方案"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Import map"
@@ -28290,6 +28311,7 @@ msgstr "导入调整项目"
 msgid "Import URLs must be https."
 msgstr "导入 URL 必须使用 https。"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
@@ -28354,7 +28376,7 @@ msgstr "随设置包“{title}”导入。"
 msgid "Imported. Save to write it to uikeys.txt."
 msgstr "已导入。保存后写入 uikeys.txt。"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Importing the map…"
 msgstr "正在导入地图…"
@@ -29657,7 +29679,7 @@ msgstr "继续游玩"
 msgid "Keep the changes?"
 msgstr "保留更改？"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Keep the installed map"
 msgstr "使用已安装的地图"
@@ -31703,6 +31725,7 @@ msgstr "手动输入地址…"
 msgid "map"
 msgstr "地图"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/content/index.ts
 #: src/content/matchStatsImage.ts
@@ -35069,6 +35092,10 @@ msgstr "来源 \"{sourceKey}\" 没有声明 GitHub 仓库。"
 msgid "No hand-made map with the id \"{id}\" is installed, and no installed game carries one. A game update may have removed it."
 msgstr "未安装 id 为 \"{id}\" 的手工地图，已安装的游戏中也没有。游戏更新可能已将其移除。"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "No hand-made maps yet."
+msgstr ""
+
 #: src/multiplayer/pages/HighlightsSettings.tsx
 msgid "No highlight words."
 msgstr ""
@@ -35213,6 +35240,7 @@ msgstr "此回放没有记录地图。"
 msgid "No map selected"
 msgstr "未选择地图"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/scenario/pages/components/ScenarioMapThumb.tsx
 #, fuzzy
 msgid "No map yet"
@@ -38664,7 +38692,7 @@ msgstr "打开日志文件"
 msgid "Open the login screen"
 msgstr "打开登录页面"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Open the map"
 msgstr "打开地图"
@@ -42171,6 +42199,7 @@ msgstr ""
 msgid "Reading the map."
 msgstr "正在读取地图。"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Reading the map…"
@@ -43164,6 +43193,7 @@ msgstr "从队列中移除"
 msgid "Remove login"
 msgstr "移除登录信息"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Remove map"
@@ -43216,6 +43246,10 @@ msgstr "移除队伍 {team}"
 #, fuzzy
 msgid "Remove the audio"
 msgstr "移除音频"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Remove the map?"
+msgstr ""
 
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -43548,7 +43582,7 @@ msgstr "替换媒体"
 msgid "Replace textures already there"
 msgstr "替换已有的纹理"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "Replace the map"
 msgstr "替换地图"
@@ -43765,6 +43799,7 @@ msgstr "还需要开启 waterweapon。"
 msgid "Requisition their cache"
 msgstr "征用他们的储藏点"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
@@ -45806,6 +45841,7 @@ msgstr "正在 {searchingNames} 中搜索"
 msgid "Searching with {partyNames}"
 msgstr "正在与 {partyNames} 一起搜索"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Searching your installed games for maps they carry."
@@ -51927,6 +51963,10 @@ msgstr "手工地图“{mapTitle}”的 id 为 \"{mapId}\"，你列表中的另�
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
 msgstr "无法列出手工地图，所以这里不提供任何手工地图。{handmadeError}"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "The hand-made maps could not be listed. {error}"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "The hand-made maps could not be listed. {handmadeError}"
@@ -52470,6 +52510,7 @@ msgstr "已安装的游戏"
 msgid "The installed games could not be read. Games are matched by name only. {error}"
 msgstr "无法读取已安装的游戏。游戏只按名称匹配。{error}"
 
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "The installed games could not be searched for maps they carry, so none is listed. {archiveError}"
@@ -52639,15 +52680,27 @@ msgstr "地图"
 msgid "The map \"{savedTitle}\" is no longer installed."
 msgstr "地图“{savedTitle}”已不再安装。"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "The map \"{title}\" could not be loaded."
+msgstr ""
+
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
 msgid "The map could not be drawn."
 msgstr "无法绘制地图。"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "The map could not be loaded."
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "The map could not be read, so its starts cannot be placed."
 msgstr "无法读取地图，因此无法放置其出生点。"
+
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "The map could not be read."
+msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -52709,12 +52762,12 @@ msgstr "地图改用一圈短的渐隐边缘。"
 msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it from the Conquest page. {detail}"
 msgstr "地图已安装为 \"{id}\"，但无法读回，再次取出也失败了。请在征服页面将其移除。{detail}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "The map was not imported. {refusal}"
 msgstr "地图未导入。{refusal}"
 
-#: src/conquest/pages/ConquestListPage.tsx
+#: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "地图未导入。请在地图文件夹中修复以下问题，重新压缩后导入新的 zip。"
@@ -58585,6 +58638,10 @@ msgstr "使用 {suggested}"
 msgid "Use {suggestedName}"
 msgstr "使用 {suggestedName}"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Use a hand-made map"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Use a library weapon"
@@ -58664,6 +58721,10 @@ msgstr "使用此项"
 #, fuzzy
 msgid "Use this {noun}"
 msgstr "使用此 {noun}"
+
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "Use this map"
+msgstr ""
 
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #, fuzzy
