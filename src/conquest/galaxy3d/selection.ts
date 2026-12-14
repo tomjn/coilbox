@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { GalaxyDoc, Incursion } from "../model";
+import { bentMarkPosition } from "./globe/camera";
 import type { WorldPos } from "./layout";
 
 /**
@@ -20,6 +21,12 @@ export interface Selection {
   /** Advance the selected ring's colour pulse. Call once per animation
    * frame, only while `effects` is on. */
   tick: (now: number) => void;
+  /**
+   * Keep the incursion marker over its location on a globe. Call before each
+   * draw of the labels, which the flat camera draws. It does nothing for a
+   * radius of 0.
+   */
+  place: (radius: number, flat: THREE.Camera, drawing: THREE.Camera) => void;
   /** The currently selected node's index, or -1. Read by owners.ts (to skip
    * restyling the selected ring) and by hover (to leave the selected ring's
    * highlight alone). */
@@ -40,6 +47,8 @@ export function createSelection(
   styleRing: (i: number) => void,
 ): Selection {
   const sel = { idx: -1 };
+  /** Where the incursion marker stands on the flat map. */
+  const anchor = new THREE.Vector3();
 
   const apply = () => {
     const selId = selectedRef.current;
@@ -63,7 +72,8 @@ export function createSelection(
     const incPos = inc ? positions.get(inc.nodeId) : undefined;
     incursionMarker.visible = !!incPos;
     if (incPos) {
-      incursionMarker.position.set(incPos[0], incPos[1] + 4.2, incPos[2]);
+      anchor.set(incPos[0], incPos[1] + 4.2, incPos[2]);
+      incursionMarker.position.copy(anchor);
     }
   };
 
@@ -82,5 +92,12 @@ export function createSelection(
     mat.opacity = 1;
   };
 
-  return { apply, tick, getIndex: () => sel.idx };
+  const place: Selection["place"] = (radius, flat, drawing) => {
+    if (radius === 0 || !incursionMarker.visible) return;
+    incursionMarker.position.copy(
+      bentMarkPosition(radius, anchor, flat, drawing),
+    );
+  };
+
+  return { apply, tick, place, getIndex: () => sel.idx };
 }

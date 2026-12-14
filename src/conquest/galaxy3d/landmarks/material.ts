@@ -9,6 +9,7 @@
  * three.js lights a rough surface with them.
  */
 import * as THREE from "three";
+import { FLAT_RADIUS, GLOBE_BEND_GLSL } from "../globe/bend";
 import { TERRAIN_SUN } from "../terrain";
 import {
   BLIND_SHADE,
@@ -56,6 +57,7 @@ varying vec3 vColor;
 #endif
 uniform mat4 uShadowMatrix;
 uniform vec3 uSun;
+${GLOBE_BEND_GLSL}
 void main() {
   vLocal = position;
   // The sun in the landmark's own frame, for the relief drawn on a worn skin.
@@ -71,7 +73,7 @@ void main() {
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
   vShadow = uShadowMatrix * world;
-  gl_Position = projectionMatrix * viewMatrix * world;
+  gl_Position = projectionMatrix * viewMatrix * vec4(globeBend(world.xyz), 1.0);
 }
 `;
 
@@ -152,6 +154,12 @@ const STRIPE = len(FACADE.stripe);
 const STRIPE_DARK = 0.12;
 
 const FRAGMENT = /* glsl */ `
+uniform float uGlobeRadius;
+uniform vec3 uGlobeEye;
+// The camera in the flat world, which is the drawing camera on a flat map.
+vec3 flatEye() {
+  return uGlobeRadius == 0.0 ? cameraPosition : uGlobeEye;
+}
 uniform vec3 uSun;
 uniform vec3 uSunLight;
 uniform vec3 uSky;
@@ -643,7 +651,7 @@ void main() {
   if (vKind > 2.5 && vKind < 3.5) {
     // Glass shows the sky more than its own colour, most at a glancing angle,
     // and throws the sun back in a broad glint.
-    vec3 view = normalize(cameraPosition - vWorld);
+    vec3 view = normalize(flatEye() - vWorld);
     float glance = pow(1.0 - max(dot(w, view), 0.0), 3.0);
     float glint = pow(max(dot(w, normalize(uSun + view)), 0.0), 14.0);
     colour = colour * 0.75
@@ -653,7 +661,7 @@ void main() {
   if (walled && fWin > 0.0 && !(vKind > 2.5 && vKind < 3.5)) {
     // A window in a wall that is not glass shows a little of the sky, most
     // at a glancing angle, as glass does.
-    vec3 view = normalize(cameraPosition - vWorld);
+    vec3 view = normalize(flatEye() - vWorld);
     float glance = pow(1.0 - max(dot(w, view), 0.0), 3.0);
     colour += uSky * base * fWin * (0.15 + 0.5 * glance);
   }
@@ -661,7 +669,7 @@ void main() {
     // Metal: the sun glints off it and the sky shows at a glancing angle.
     // Bare metal is the shinier, paint the duller.
     float bare = step(12.5, vKind) * step(vKind, 13.5);
-    vec3 view = normalize(cameraPosition - vWorld);
+    vec3 view = normalize(flatEye() - vWorld);
     float glint = pow(max(dot(w, normalize(uSun + view)), 0.0), mix(24.0, 48.0, bare));
     float glance = pow(1.0 - max(dot(w, view), 0.0), 4.0);
     colour += uSunLight * glint * lit * mix(0.22, 0.5, bare)
@@ -677,6 +685,15 @@ void main() {
 `;
 
 /**
+ * A globe's radius, and the flat camera's position, which the bent model is
+ * lit from as if flat. See globe/bend.ts.
+ */
+export interface LandmarkGlobe {
+  radius: THREE.IUniform<number>;
+  eye: THREE.IUniform<THREE.Vector3>;
+}
+
+/**
  * The lit surface of a landmark. `transparent` for its see-through edges.
  * `outpost` draws as a sealed outpost keeps itself: painted metal as it left
  * the factory, with no scuffs worn through it and no relief, and tinted glass.
@@ -684,7 +701,12 @@ void main() {
  * the surface.
  */
 export function landmarkMaterial(
-  opts: { transparent?: boolean; outpost?: boolean; relief?: boolean } = {},
+  opts: {
+    transparent?: boolean;
+    outpost?: boolean;
+    relief?: boolean;
+    globe?: LandmarkGlobe;
+  } = {},
 ): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     vertexColors: true,
@@ -703,6 +725,8 @@ export function landmarkMaterial(
       uShadowMatrix: { value: new THREE.Matrix4() },
       uShadowOn: { value: 0 },
       uHidden: { value: 0 },
+      uGlobeRadius: opts.globe?.radius ?? FLAT_RADIUS,
+      uGlobeEye: opts.globe?.eye ?? { value: new THREE.Vector3() },
     },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,

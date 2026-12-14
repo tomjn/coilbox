@@ -13,6 +13,7 @@ import {
 import { type CrossingPlan, coastOf, planCrossings } from "./crossingPlan";
 import { dashPolyline, sharedBorderLines } from "./cueLines";
 import { type FerryPier, seaFromPiers } from "./ferries";
+import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import type { GroundLayer } from "./groundLayer";
 import type { WorldPos } from "./layout";
 import {
@@ -181,6 +182,8 @@ export function buildCueLayer(
     roads: readonly RoadLine[];
     place: (placements: ChevronPlacement[], scale: number) => void;
   },
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): CueLayer {
   const nodeIndex = new Map(galaxy.nodes.map((n, i) => [n.id, i]));
   /** A node id as a province's node index, or -1 for a point location. */
@@ -378,6 +381,7 @@ export function buildCueLayer(
     mesh.name = "map-cues";
     mesh.renderOrder = -1;
     mesh.raycast = () => {};
+    bendObject(mesh, radius);
     scene.add(mesh);
   }
 
@@ -404,7 +408,12 @@ export function buildCueLayer(
     geo.setAttribute("aColor", crossingColors);
     geo.setAttribute("aStyle", crossingStyles);
     geo.setIndex(stripIndex);
-    const mat = crossingMaterial(CROSSING_WIDTH, PLAIN_COLOR, solidCrossings);
+    const mat = crossingMaterial(
+      CROSSING_WIDTH,
+      PLAIN_COLOR,
+      solidCrossings,
+      radius,
+    );
     disposables.push(geo, mat);
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = "map-crossings";

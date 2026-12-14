@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { PlanetId } from "../planets";
 import { APRON, type FerryPier } from "./ferries";
+import { bendObject } from "./globe/bend";
 import {
   at,
   Builder,
@@ -21,7 +22,7 @@ import {
   seeded,
   shaft,
 } from "./landmarks/kit";
-import { landmarkMaterial } from "./landmarks/material";
+import { type LandmarkGlobe, landmarkMaterial } from "./landmarks/material";
 import { landingPalette, townPalette } from "./landmarks/palettes";
 import type { TerrainSurface } from "./terrain";
 import { BUILDINGS, buildModel } from "./towns3d/buildings";
@@ -105,6 +106,8 @@ export function buildFerryLayer(
   surface: TerrainSurface,
   piers: readonly FerryPier[],
   planet: PlanetId | undefined,
+  /** The planet's radius and the flat camera on a globe. See globe/bend.ts. */
+  globe?: LandmarkGlobe,
 ): FerryLayer {
   if (piers.length === 0) return { mesh: null };
   const palette = townPalette(planet);
@@ -465,10 +468,11 @@ export function buildFerryLayer(
     throw new Error(
       "Ferry terminals cannot merge: the hall's attributes differ from the paving's.",
     );
-  const material = landmarkMaterial({ relief: true });
+  const material = landmarkMaterial({ relief: true, globe });
   const mesh = new THREE.Mesh(merged, material);
   mesh.name = FERRY_NAME;
   mesh.raycast = () => {};
+  if (globe) bendObject(mesh, globe.radius);
   scene.add(mesh);
   disposables.push(merged, material);
   return { mesh };

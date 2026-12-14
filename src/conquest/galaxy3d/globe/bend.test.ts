@@ -216,4 +216,35 @@ describe("bendMaterial", () => {
     const { vertexShader } = compile(material);
     expect(occurrences(vertexShader, "vec3 globeBend(")).toBe(1);
   });
+
+  it("bends a sprite at its centre", () => {
+    const material = new THREE.SpriteMaterial();
+    bendMaterial(material, { value: RADIUS });
+    const shader = {
+      uniforms: {} as Record<string, THREE.IUniform>,
+      vertexShader: THREE.ShaderLib.sprite.vertexShader,
+      fragmentShader: "",
+    };
+    material.onBeforeCompile(shader as never, undefined as never);
+    expect(shader.vertexShader).toContain("globeBend( modelMatrix[ 3 ].xyz )");
+    expect(shader.vertexShader).not.toContain("modelViewMatrix[ 3 ]");
+  });
+
+  it("bends a camera-facing mesh at its origin only", () => {
+    const material = new THREE.MeshBasicMaterial();
+    bendMaterial(material, { value: RADIUS }, true);
+    const { vertexShader } = compile(material);
+    expect(vertexShader).toContain("globeBend(modelMatrix[3].xyz)");
+    expect(vertexShader).not.toContain("globeBend(mvPosition.xyz)");
+  });
+
+  it("does not share a program between the two ways of bending", () => {
+    const point = new THREE.MeshBasicMaterial();
+    const rigid = new THREE.MeshBasicMaterial();
+    bendMaterial(point, { value: RADIUS });
+    bendMaterial(rigid, { value: RADIUS }, true);
+    expect(rigid.customProgramCacheKey()).not.toBe(
+      point.customProgramCacheKey(),
+    );
+  });
 });

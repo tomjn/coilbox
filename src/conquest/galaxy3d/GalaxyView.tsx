@@ -1051,6 +1051,7 @@ export function GalaxyView({
         surface,
         map.piers,
         terrainBiomes?.planet,
+        globe,
       );
       if (plantedForest && map.extension && terrainBiomes) {
         forest = buildForestLayer(
@@ -1191,6 +1192,7 @@ export function GalaxyView({
           : []),
         ...(landmarks?.rings ?? []),
       ]),
+      globe.radius,
     );
 
     /* ------------------------------- labels -------------------------------- */
@@ -1247,6 +1249,7 @@ export function GalaxyView({
           labelObjects,
           dimOf,
           townModels?.tops,
+          globe.radius,
         )
       : undefined;
 
@@ -1275,6 +1278,7 @@ export function GalaxyView({
                 ground?.commit();
               },
             },
+            globe.radius,
           )
         : undefined;
 
@@ -1291,6 +1295,7 @@ export function GalaxyView({
             placedForMarkers,
             renderRef,
             landmarks?.anchors,
+            globe.radius,
           )
         : undefined;
 
@@ -1332,6 +1337,7 @@ export function GalaxyView({
             laneFlow && ground
               ? { roads: ground.roads, place: placeChevrons }
               : undefined,
+            globe.radius,
           )
         : undefined;
 
@@ -1592,6 +1598,7 @@ export function GalaxyView({
       globe.eye.value.copy(camera.position);
       renderer.render(scene, drawingCamera);
       declutter?.();
+      selection.place(globe.radius.value, camera, drawingCamera);
       labelRenderer.render(scene, camera);
     };
     // Fewer pixels while the camera moves and the frames run long, and all of
@@ -1752,6 +1759,7 @@ export function GalaxyView({
       labelObjects,
       companions,
       structureDims,
+      globe.radius,
     );
     applyVisibilityRef.current = () => {
       labelEpoch++;

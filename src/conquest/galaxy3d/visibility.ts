@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { GalaxyDoc } from "../model";
 import type { NodeEmphasis } from "./GalaxyView";
+import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import { hashString, type WorldPos } from "./layout";
 import { checkTexture, radialTexture } from "./textures";
 
@@ -58,6 +59,8 @@ export function createVisibility(
   labelObjects: CSS2DObject[],
   companions: VisibilityCompanion[],
   structureDims: VisibilityStructureDim[],
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): Visibility {
   // Pristine per-node glow opacities, captured now (before fog/emphasis run),
   // so a de-emphasised node dims by a factor and restores to exactly its
@@ -105,6 +108,7 @@ export function createVisibility(
     sprite.scale.setScalar(galaxy.nodes[i].kind === "capital" ? 3.6 : 3.0);
     sprite.renderOrder = 5;
     sprite.raycast = () => {};
+    bendObject(sprite, radius);
     scene.add(sprite);
     checkSprites[i] = sprite;
     return sprite;
@@ -158,6 +162,7 @@ export function createVisibility(
     sprite.renderOrder = 4;
     sprite.raycast = () => {};
     sprite.visible = false;
+    bendObject(sprite, radius);
     scene.add(sprite);
     flashSprites[i] = sprite;
     return sprite;

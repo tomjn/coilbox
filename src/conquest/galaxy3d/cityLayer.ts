@@ -3,6 +3,7 @@ import type { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { GalaxyDoc } from "../model";
 import { NEUTRAL } from "../model";
 import { factionSides } from "./factionShape";
+import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import type { GroundLayer, RoadStyle } from "./groundLayer";
 import { ROAD_MODE } from "./groundShader";
 import { pairKey, roadLinks } from "./roads";
@@ -412,6 +413,8 @@ export function buildCityLayer(
       /** The height of each 3D town's top, in world units, by node index. */
       townTops?: ReadonlyMap<number, number>;
     },
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): CityLayer {
   const nodeById = new Map(galaxy.nodes.map((n) => [n.id, n]));
   const ownerOf = (id: string): string =>
@@ -483,6 +486,8 @@ export function buildCityLayer(
     badge.raycast = () => {};
     // The badge turns to face the camera each time it is drawn.
     group.add(pole, badge);
+    bendObject(pole, radius);
+    bendObject(badge, radius, true);
     const landmarkTop = ground.landmarkTops?.get(i);
     const townTop = ground.townTops?.get(i);
     group.visible = landmarkTop === undefined;

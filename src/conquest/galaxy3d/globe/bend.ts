@@ -95,6 +95,26 @@ mvPosition = viewMatrix * mvPosition;
 gl_Position = projectionMatrix * mvPosition;
 `;
 
+/**
+ * `project_vertex` for a mesh that is turned to face the drawing camera, such
+ * as a badge. Its own origin is bent, and its vertices keep their offsets from
+ * it, so it stays flat and faces the camera.
+ */
+const RIGID_PROJECT_VERTEX = /* glsl */ `
+vec4 mvPosition = vec4(mat3(modelMatrix) * transformed, 1.0);
+mvPosition.xyz += globeBend(modelMatrix[3].xyz);
+mvPosition = viewMatrix * mvPosition;
+gl_Position = projectionMatrix * mvPosition;
+`;
+
+/** The line of three.js's sprite shader that places the sprite's centre. */
+const SPRITE_CENTRE = "vec4 mvPosition = modelViewMatrix[ 3 ];";
+const BENT_SPRITE_CENTRE =
+  "vec4 mvPosition = viewMatrix * vec4( globeBend( modelMatrix[ 3 ].xyz ), 1.0 );";
+
+/** A radius that draws flat, for a layer built with no planet to bend onto. */
+export const FLAT_RADIUS: THREE.IUniform<number> = Object.freeze({ value: 0 });
+
 const bent = new WeakSet<THREE.Material>();
 
 /**
@@ -105,10 +125,14 @@ const bent = new WeakSet<THREE.Material>();
  * `applyTerrainShader` assigns `onBeforeCompile` without calling the one
  * already there, so the bend is held in accessors: a hook assigned later runs
  * inside it, and the order of the two does not matter.
+ *
+ * A sprite is always bent at its centre. With `rigid`, a mesh is too: give it
+ * for a mesh that is turned to face the camera.
  */
 export function bendMaterial(
   material: THREE.Material,
   radius: THREE.IUniform<number>,
+  rigid = false,
 ): void {
   if (bent.has(material)) return;
   bent.add(material);
@@ -117,10 +141,12 @@ export function bendMaterial(
   const compile: THREE.Material["onBeforeCompile"] = (shader, renderer) => {
     hook.call(material, shader, renderer);
     shader.uniforms.uGlobeRadius = radius;
-    shader.vertexShader = `${GLOBE_BEND_GLSL}${shader.vertexShader.replace(
-      "#include <project_vertex>",
-      BENT_PROJECT_VERTEX,
-    )}`;
+    shader.vertexShader = `${GLOBE_BEND_GLSL}${shader.vertexShader
+      .replace(
+        "#include <project_vertex>",
+        rigid ? RIGID_PROJECT_VERTEX : BENT_PROJECT_VERTEX,
+      )
+      .replace(SPRITE_CENTRE, BENT_SPRITE_CENTRE)}`;
   };
   Object.defineProperty(material, "onBeforeCompile", {
     get: () => compile,
@@ -133,7 +159,7 @@ export function bendMaterial(
   // three.js's own key is the source of `onBeforeCompile`, which is now the
   // same for every bent material, so read the inner hook's source instead.
   const cacheKey = () =>
-    `globe:${
+    `globe:${rigid ? "rigid:" : ""}${
       key === THREE.Material.prototype.customProgramCacheKey
         ? hook.toString()
         : key.call(material)
@@ -143,5 +169,27 @@ export function bendMaterial(
     set: (next: THREE.Material["customProgramCacheKey"]) => {
       key = next;
     },
+  });
+}
+
+/**
+ * Bend everything drawn by `object` and its children, and on a globe stop
+ * three.js culling them: it culls by their flat bounds. A `ShaderMaterial` is
+ * left alone apart from that, since it bends itself. `rigid` is as for
+ * {@link bendMaterial}.
+ */
+export function bendObject(
+  object: THREE.Object3D,
+  radius: THREE.IUniform<number>,
+  rigid = false,
+): void {
+  object.traverse((child) => {
+    const { material } = child as THREE.Mesh;
+    if (!material) return;
+    for (const each of Array.isArray(material) ? material : [material]) {
+      if (!(each instanceof THREE.ShaderMaterial))
+        bendMaterial(each, radius, rigid);
+    }
+    if (radius.value !== 0) child.frustumCulled = false;
   });
 }
