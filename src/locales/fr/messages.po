@@ -24899,6 +24899,10 @@ msgstr "Ajout fixe à la force du cratère, appliqué après la réduction d’a
 msgid "Flat impulse bonus"
 msgstr "Bonus d’impulsion fixe"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Flat map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flattens the ground"
@@ -26391,6 +26395,10 @@ msgstr "CEG global {index}"
 #, fuzzy
 msgid "Globals persist across runs via replay — each Run re-executes the whole session against <0>{archive}</0>. End with <1>return …</1> to see a value. Enter runs; Shift+Enter for a newline."
 msgstr "Les variables globales persistent entre les exécutions par relecture : chaque exécution rejoue toute la session sur <0>{archive}</0>. Terminez par <1>return …</1> pour voir une valeur. Enter exécute ; Shift+Enter pour un retour à la ligne."
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Globe"
+msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -60896,7 +60904,9 @@ msgstr "Fonctionne avec tous les jeux. Coilbox écrit {WORKSHOP_MUTATOR_FOLDER} 
 msgid "workshop"
 msgstr "atelier"
 
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/DecompilePage.tsx
+#: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "World"
 msgstr "Monde"

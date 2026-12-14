@@ -10,10 +10,17 @@ import type { MapSkin } from "./model";
  */
 export const GENERATE_CHOICES_KEY = "conquest.generate.choices";
 
+/** How a land map is drawn. The land is the same either way. */
+export type MapWorld = "flat" | "globe";
+
+export const isMapWorld = (value: unknown): value is MapWorld =>
+  value === "flat" || value === "globe";
+
 export interface GenerateChoices {
   style: MapSkin;
   layout: string;
   planet: string;
+  world: MapWorld;
   size: string;
   radius: string;
   factions: string;
@@ -47,6 +54,7 @@ export function readGenerateChoices(stored: unknown): Partial<GenerateChoices> {
   ] as const) {
     if (typeof s[key] === "string") out[key] = s[key] as string;
   }
+  if (isMapWorld(s.world)) out.world = s.world;
   if (typeof s.fog === "boolean") out.fog = s.fog;
   if (Number.isInteger(s.threat) && (s.threat as number) >= 0) {
     out.threat = s.threat as number;

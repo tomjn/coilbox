@@ -20465,6 +20465,10 @@ msgstr "Flat addition to cratering strength, applied after altitude reduction bu
 msgid "Flat impulse bonus"
 msgstr "Flat impulse bonus"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Flat map"
+msgstr "Flat map"
+
 #: src/content/unitFieldNotes.ts
 msgid "Flattens the ground"
 msgstr "Flattens the ground"
@@ -21697,6 +21701,10 @@ msgstr "global CEG {index}"
 #: src/content/pages/components/LuaRepl.tsx
 msgid "Globals persist across runs via replay — each Run re-executes the whole session against <0>{archive}</0>. End with <1>return …</1> to see a value. Enter runs; Shift+Enter for a newline."
 msgstr "Globals persist across runs via replay — each Run re-executes the whole session against <0>{archive}</0>. End with <1>return …</1> to see a value. Enter runs; Shift+Enter for a newline."
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Globe"
+msgstr "Globe"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 msgid "Glow (greyscale, optional)"
@@ -50041,7 +50049,9 @@ msgstr "Works for every game. Coilbox writes {WORKSHOP_MUTATOR_FOLDER} and rewri
 msgid "workshop"
 msgstr "workshop"
 
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/DecompilePage.tsx
+#: src/runlite/pages/components/RunSetupForm.tsx
 msgid "World"
 msgstr "World"
 

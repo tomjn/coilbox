@@ -6,4 +6,11 @@ describe("readGenerateChoices", () => {
     expect(readGenerateChoices({ planet: "ice" }).planet).toBe("ice");
     expect(readGenerateChoices({ planet: 3 }).planet).toBeUndefined();
   });
+
+  it("reads a stored world and drops one that is not flat or globe", () => {
+    expect(readGenerateChoices({ world: "flat" }).world).toBe("flat");
+    expect(readGenerateChoices({ world: "globe" }).world).toBe("globe");
+    expect(readGenerateChoices({ world: "cube" }).world).toBeUndefined();
+    expect(readGenerateChoices({ world: 3 }).world).toBeUndefined();
+  });
 });

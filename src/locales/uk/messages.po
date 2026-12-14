@@ -24899,6 +24899,10 @@ msgstr "Пряма добавка до сили кратерів, що заст�
 msgid "Flat impulse bonus"
 msgstr "Фіксований бонус імпульсу"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Flat map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flattens the ground"
@@ -26391,6 +26395,10 @@ msgstr "глобальний CEG {index}"
 #, fuzzy
 msgid "Globals persist across runs via replay — each Run re-executes the whole session against <0>{archive}</0>. End with <1>return …</1> to see a value. Enter runs; Shift+Enter for a newline."
 msgstr "Глобальні змінні зберігаються між запусками через повторне виконання – кожен запуск знову виконує весь сеанс проти <0>{archive}</0>. Завершіть <1>return …</1>, щоб побачити значення. Enter запускає, Shift+Enter – новий рядок."
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Globe"
+msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -60896,7 +60904,9 @@ msgstr "Працює для будь-якої гри. Coilbox записує {WO
 msgid "workshop"
 msgstr "майстерня"
 
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/DecompilePage.tsx
+#: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "World"
 msgstr "Світ"

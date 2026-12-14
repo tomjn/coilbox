@@ -24906,6 +24906,10 @@ msgstr "Σταθερή προσθήκη στην ισχύ κρατήρων, πο
 msgid "Flat impulse bonus"
 msgstr "Σταθερό μπόνους ώθησης"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Flat map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flattens the ground"
@@ -26399,6 +26403,10 @@ msgstr "καθολικό CEG {index}"
 #, fuzzy
 msgid "Globals persist across runs via replay — each Run re-executes the whole session against <0>{archive}</0>. End with <1>return …</1> to see a value. Enter runs; Shift+Enter for a newline."
 msgstr "Οι καθολικές μεταβλητές διατηρούνται ανάμεσα στις εκτελέσεις μέσω επανάληψης — κάθε Εκτέλεση εκτελεί ξανά ολόκληρη τη συνεδρία στο <0>{archive}</0>. Τελειώστε με <1>return …</1> για να δείτε μια τιμή. Το Enter εκτελεί. Shift+Enter για νέα γραμμή."
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Globe"
+msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -60927,7 +60935,9 @@ msgstr "Λειτουργεί για κάθε παιχνίδι. Το Coilbox γρ
 msgid "workshop"
 msgstr "εργαστήριο"
 
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/DecompilePage.tsx
+#: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "World"
 msgstr "Κόσμος"

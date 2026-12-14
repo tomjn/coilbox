@@ -24899,6 +24899,10 @@ msgstr "クレーター強度に加算する固定値で、高度による減少
 msgid "Flat impulse bonus"
 msgstr "衝撃の固定ボーナス"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Flat map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flattens the ground"
@@ -26391,6 +26395,10 @@ msgstr "グローバル CEG {index}"
 #, fuzzy
 msgid "Globals persist across runs via replay — each Run re-executes the whole session against <0>{archive}</0>. End with <1>return …</1> to see a value. Enter runs; Shift+Enter for a newline."
 msgstr "グローバル変数はリプレイによって実行をまたいで保持され、各実行で <0>{archive}</0> に対してセッション全体を再実行します。値を見るには <1>return …</1> で終えてください。Enter で実行、Shift+Enter で改行します。"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Globe"
+msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -60896,7 +60904,9 @@ msgstr "どのゲームでも使えます。Coilbox は {WORKSHOP_MUTATOR_FOLDER
 msgid "workshop"
 msgstr "ワークショップ"
 
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/DecompilePage.tsx
+#: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "World"
 msgstr "ワールド"
