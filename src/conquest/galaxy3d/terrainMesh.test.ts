@@ -505,7 +505,11 @@ describe("the baked ground detail", () => {
     width: 4,
     height: 4,
   };
-  const build = (planet: PlanetId = "temperate", detail = true) => {
+  const build = (
+    planet: PlanetId = "temperate",
+    detail = true,
+    globe?: Parameters<typeof buildTerrainMesh>[11],
+  ) => {
     const extension: TerrainExtension = {
       margin: 2,
       heights: {
@@ -538,6 +542,8 @@ describe("the baked ground detail", () => {
       extension,
       undefined,
       weights(planet, 64),
+      undefined,
+      globe,
     );
     const ring = scene.getObjectByName("terrain-margin") as THREE.Mesh;
     return { sheet, ring, disposables };
@@ -619,6 +625,64 @@ describe("the baked ground detail", () => {
     expect(own.uBakeReady).toBe(past.uBakeReady);
     // The weights are left to the bake.
     expect((own.uBiomeA.value as THREE.DataTexture).image.width).toBe(1);
+  });
+
+  describe("on a view that can bend", () => {
+    const view = (radius: number) => ({
+      radius: { value: radius },
+      eye: { value: new THREE.Vector3(1, 2, 3) },
+    });
+
+    it("gives a flat map's sheet and the land past its edge radius 0", () => {
+      const globe = view(0);
+      const { sheet, ring } = build("temperate", true, globe);
+      for (const material of [sheet.mesh.material, ring.material]) {
+        const { uniforms, vertex } = fragmentOf(material as THREE.Material);
+        expect(uniforms.uGlobeRadius).toBe(globe.radius);
+        expect(uniforms.uGlobeRadius.value).toBe(0);
+        expect(vertex).toContain("globeBend(mvPosition.xyz)");
+      }
+      expect(sheet.mesh.frustumCulled).toBe(true);
+      expect(ring.frustumCulled).toBe(true);
+    });
+
+    it("bends the sheet and the land past it on a globe, and not the bake", () => {
+      const globe = view(70);
+      const { sheet, ring } = build("temperate", true, globe);
+      for (const material of [sheet.mesh.material, ring.material]) {
+        const { uniforms } = fragmentOf(material as THREE.Material);
+        expect(uniforms.uGlobeRadius.value).toBe(70);
+      }
+      const { vertex } = fragmentOf(sheet.bake?.material as THREE.Material);
+      expect(vertex).not.toContain("globeBend");
+      expect(sheet.mesh.frustumCulled).toBe(false);
+      expect(ring.frustumCulled).toBe(false);
+    });
+
+    it("bends a sheet drawn without the bake", () => {
+      const globe = view(70);
+      const { sheet, ring } = build("temperate", false, globe);
+      expect(ring.material).toBe(sheet.mesh.material);
+      const { uniforms, vertex } = fragmentOf(
+        sheet.mesh.material as THREE.Material,
+      );
+      expect(uniforms.uGlobeRadius.value).toBe(70);
+      // The terrain's own varyings still come after the bent position.
+      expect(vertex.indexOf("globeBend(mvPosition.xyz)")).toBeLessThan(
+        vertex.indexOf("vTerrainPos = "),
+      );
+    });
+
+    it("lights the land and the glint from the eye it is given", () => {
+      const globe = view(70);
+      const { sheet } = build("temperate", true, globe);
+      const { code, uniforms } = fragmentOf(
+        sheet.mesh.material as THREE.Material,
+      );
+      expect(uniforms.uTerrainEye).toBe(globe.eye);
+      expect(code).toContain("normalize(uTerrainEye - vTerrainPos)");
+      expect(code).not.toContain("cameraPosition");
+    });
   });
 
   it("draws one tile a frame and makes the mipmaps once per picture", () => {
