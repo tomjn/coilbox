@@ -35,6 +35,11 @@ import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
 import { syncDrawingCamera } from "./globe/camera";
 import { bendMarks } from "./globe/labels";
+import {
+  buildAtmosphere,
+  buildPlanetSurface,
+  planetLook,
+} from "./globe/planet";
 import { pointerPath, walkPointerPath } from "./globe/pointer";
 import { type GroundLayer, paintGround } from "./groundLayer";
 import {
@@ -1095,6 +1100,18 @@ export function GalaxyView({
         globe,
         bakeKeep,
       );
+      // The rest of the planet past the map's edge, and its air.
+      if (globe.radius.value !== 0) {
+        const look = planetLook(galaxy);
+        buildPlanetSurface(
+          scene,
+          disposables,
+          globe.radius.value,
+          look,
+          terrainSheet.far,
+        );
+        buildAtmosphere(scene, disposables, globe.radius.value, look);
+      }
       // Scenery. It loads in the background and never holds the map up.
       const models = galaxy.models;
       const attachModels = (sources: PlacedModelSources | undefined) => {
