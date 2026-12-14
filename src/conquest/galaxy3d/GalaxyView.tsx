@@ -19,7 +19,7 @@ import {
   createAdaptiveResolution,
   createDisplayClock,
 } from "./adaptiveResolution";
-import { buildBackdrop } from "./backdrop";
+import { buildBackdrop, buildLandBackdrop } from "./backdrop";
 import { bodyLabel, type VoidBody } from "./bodies";
 import { buildCityLayer } from "./cityLayer";
 import { buildCueLayer } from "./cueLayer";
@@ -35,11 +35,7 @@ import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
 import { syncDrawingCamera } from "./globe/camera";
 import { bendMarks } from "./globe/labels";
-import {
-  buildAtmosphere,
-  buildPlanetSurface,
-  planetLook,
-} from "./globe/planet";
+import { buildPlanet, planetLook } from "./globe/planet";
 import { pointerPath, walkPointerPath } from "./globe/pointer";
 import { type GroundLayer, paintGround } from "./groundLayer";
 import {
@@ -1010,13 +1006,23 @@ export function GalaxyView({
       eye: { value: new THREE.Vector3() },
     };
 
-    // A terrain map draws its sheet and nothing else: no starfield, no nebula.
+    // The sky round a globe, kept at the drawing camera. See backdrop.ts.
+    let landSky: THREE.Group | undefined;
+    // A flat terrain map draws its sheet and nothing else, and a globe stars
+    // and nebulae round it.
     if (surface && terrainSpec && map.plan) {
       // The towns are planned from the roads, and the roads then stop at
       // each town's edge.
       // Neighbouring provinces' towns are joined by roads where there are
       // towns to join.
       const terrain = surface;
+      landSky = buildLandBackdrop(
+        scene,
+        disposables,
+        galaxy,
+        performanceMode,
+        effects,
+      );
       ground = paintGround(
         disposables,
         surface,
@@ -1093,15 +1099,14 @@ export function GalaxyView({
       );
       // The rest of the planet past the map's edge, and its air.
       if (globe.radius.value !== 0) {
-        const look = planetLook(galaxy);
-        buildPlanetSurface(
+        buildPlanet(
           scene,
           disposables,
           globe.radius.value,
-          look,
+          planetLook(galaxy),
           terrainSheet.far,
+          performanceMode,
         );
-        buildAtmosphere(scene, disposables, globe.radius.value, look);
       }
       // Scenery. It loads in the background and never holds the map up.
       const models = galaxy.models;
@@ -1439,9 +1444,13 @@ export function GalaxyView({
     // a globe. The controls, picking and labels keep the flat one.
     const drawingCamera = new THREE.PerspectiveCamera();
     // The land drawn past a generated map's edge, which the camera must clear
-    // when it looks in from outside the map.
+    // when it looks in from outside the map. A globe in performance mode draws
+    // none.
     const marginGround =
-      surface && map.extension && surface.maxHeight > 0
+      surface &&
+      map.extension &&
+      surface.maxHeight > 0 &&
+      !(performanceMode && globe.radius.value !== 0)
         ? createMarginSurface(
             surface,
             map.extension.heights,
@@ -1626,6 +1635,7 @@ export function GalaxyView({
       }
       globe.eye.value.copy(camera.position);
       bendMarks(cssMarks, globe.radius.value, drawingCamera.position);
+      landSky?.position.copy(drawingCamera.position);
       renderer.render(scene, drawingCamera);
       declutter?.();
       labelRenderer.render(scene, drawingCamera);
