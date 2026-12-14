@@ -85,6 +85,128 @@ This is singleplayer only. A game coilbox writes on one machine cannot be synced
 
 Export and import carry the copies. The bundled atlas is never put in the file, because it ships with coilbox. A copy built on an atlas pack carries its atlas, and if a copy arrives without it, the install gate asks for that pack. A [bundled campaign](#bundle-a-campaign-in-a-distribution) and a [campaign inside a game](#ship-a-campaign-inside-your-game) play the copies their file holds, with no import.
 
+## Put a campaign on a map
+
+A campaign can have a map. The player then sees the map as the campaign's page, with each mission on a location and a route drawn between them, and the map behind each briefing. A campaign without a map is a list, as it always was.
+
+The map is either generated from a few settings, or a [hand-made map](hand-made-maps.md). Choose it in the **Map** section of the campaign editor, between **Units** and **Missions**.
+
+![The Map section of the campaign editor. It has the Map style, Shape and Map size fields, the Reroll and Remove map buttons, and a generated map with the five missions placed and listed beside it. Below the map, the Location name field renames the selected location.](/screenshots/campaign-builder-map.png)
+
+### Give a campaign a generated map
+
+1. Open the campaign in Campaign builder and expand **Map**.
+2. Select **Generate a map**. You get a Galaxy map with a random seed.
+3. Change the fields until you like the map. Each change draws it again.
+4. Select **Reroll** for another map with the same settings.
+
+The fields are the ones the Conquest wizard has.
+
+| Field | What it does |
+| --- | --- |
+| **Map style** | Galaxy (starfield), Theatre (flat chart), Cities (roads across generated land) or Territories (provinces on generated land). |
+| **Planet** | The world the land is built on. Cities and Territories only. **Surprise me** picks one from the seed. |
+| **Shape** | How the locations are laid out. The choices depend on the style and the planet. **Surprise me** picks one from the seed. |
+| **Map size** | How many locations the map has. Every size is on offer, whatever the author has unlocked in Conquest. |
+| **Radius from Sol** | Takes the place of Map size when the shape is Real stars. Every star system inside the radius is on the map. |
+
+The same settings always build the same map, so every player sees the map you see. A planet or a shape left on Surprise me is picked from the seed, so it is the same for every player too.
+
+The campaign file holds the settings, not the map, under `map.source`.
+
+| Key | What it holds |
+| --- | --- |
+| `source` | `"generated"` |
+| `style` | `"galaxy"`, `"theatre"`, `"cities"` or `"territories"` |
+| `seed` | The number Reroll changes. |
+| `nodeCount` | The number of locations. |
+| `layout` | The shape, such as `"spiral"`, `"coast"` or `"realstars"`. `"random"` is Surprise me. |
+| `planet` | The planet, for Cities and Territories. Left out for Surprise me. |
+| `radiusLy` | The radius in light years, for Real stars only. |
+
+### Use a hand-made map
+
+1. Expand **Map** and select **Use a hand-made map**. A drawer lists every hand-made map coilbox has, each marked Imported, Bundled or From the game.
+2. Select a map. To use one you have as a zip, select **Import map**, pick the zip, then select **Use this map**.
+
+**Change** opens the same drawer to pick another map.
+
+The campaign names the map by its `id`, with `"source": "handmade"`. It also keeps the map's title, so a player without the map can be told what to look for.
+
+A campaign uses only the map's land and locations. It ignores the map's factions, owners, battles, scenarios and Warpath markings. Each mission decides what is played there, and the route colours come from the campaign. So one map can serve Conquest, Warpath and a campaign.
+
+### Place missions
+
+Below the fields, the Map section shows the map with **Missions to place** beside it. Each mission shows its location, or Not placed.
+
+1. Select a mission in the list.
+2. Select a location on the map. The mission is placed there and the route is drawn again.
+3. Select the same location again to take the mission off the map.
+
+You can also place a mission without the map. Open the mission's editor and pick a location in its **Location** field, under **Subtitle**. It lists every location by name, and **Not placed** takes the mission off. This is the way to place missions with the keyboard, and the only way when the map cannot be drawn.
+
+The mission cards under **Missions** show each mission's location, or a Not placed mark.
+
+A mission's location is stored in the mission as `location`, the location's id on the map. A `location` the map does not have counts as not placed. That can happen when a hand-made map changes under a campaign, and the campaign still loads.
+
+### Rename a location
+
+1. Make sure no mission is selected in Missions to place. Selecting the selected mission again clears it.
+2. Select a location on the map. A **Location name** field appears below the map.
+3. Type the name and press Enter, or leave the field.
+
+Clear the field to go back to the map's own name. Names are stored in `map.names`, keyed by location id. They work on generated and hand-made maps alike.
+
+### How the route is drawn
+
+Coilbox works the route out each time. Nothing about it is stored.
+
+- Missions are taken in the order of the mission list. Missions that are not placed are skipped.
+- Between one placed mission and the next, the route follows the shortest path along the map's links.
+- Two missions can share a location. Selecting it opens the first mission there that is not complete, or the last one when all are complete.
+- If no links join two locations, nothing is drawn between them. Both missions still play.
+
+The player sees the route drawn only as far as their last completed mission.
+
+### Changing or rerolling the map
+
+Locations belong to one map. Another map has other locations, even with the same names. So any change to the map clears every mission's location and every name you gave. That covers:
+
+- changing any field
+- Reroll
+- Change, for a hand-made map
+- Remove map
+
+When at least one mission is placed, coilbox asks first and says how many placements will be lost. Select **Change map** or **Remove map** to go ahead, or **Cancel**. This cannot be undone.
+
+### Behind the briefing
+
+A placed mission's briefing shows the campaign's map behind it, with the camera on the mission's location. The mission's own backdrop wins. The briefing uses the first of these the mission has:
+
+1. the mission's map as a 3D preview
+2. a unit from the mission's game
+3. a panorama image or video
+4. the campaign's map
+5. a plain dark background
+
+In the mission's editor, the **Panorama** picker says **Campaign map** in place of Image when the mission has no image and the campaign map will show.
+
+The briefing does not draw the map while it is asking the player to install something, or while it says the mission is unfinished.
+
+### How the map travels
+
+A generated map is part of the campaign file. Export, import, Duplicate, a bundled campaign and a campaign inside a game all carry it with nothing extra to do.
+
+A hand-made map is not in the campaign file. Ship it beside the campaign in one of these ways:
+
+- In the same game archive, under `coilbox/maps/`. See [Inside a game archive](hand-made-maps.md#inside-a-game-archive). The map's `game.shortname` must be that game's.
+- In the same distribution, under `.coilbox/galaxies/`. See [Bundled with a distribution](hand-made-maps.md#bundled-with-a-distribution).
+- As a zip the player imports with Import map on the Conquest page. See [As a zip](hand-made-maps.md#as-a-zip).
+
+A player without the map gets the campaign as a list. A notice above the missions names the map and says to import it on the Conquest page. The campaign plays as normal, and the map appears once the player has it.
+
+A generated map with a style the player's coilbox cannot build is shown the same way, with a notice that this version of coilbox cannot draw the map.
+
 ## Export and import
 
 A campaign can be exported to a single `.json` file (Campaign builder > a campaign > Export) for sharing. The export format:

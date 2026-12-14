@@ -24,6 +24,25 @@ On the campaign's page, each mission shows its state:
 
 A campaign that came with your copy of coilbox or your game is marked Bundled. A campaign marked Draft is unfinished, and the line under it says which mission cannot be played.
 
+### Campaigns on a map
+
+Some campaigns put their missions on a map. The map then fills the campaign's page, and a panel on the left holds the campaign's name, how far through you are and the list of missions.
+
+![A campaign's page with a map. The panel on the left lists five missions, two of them completed. On the map, a line runs between the first two places, the next mission is bright red and the locked ones are faded.](/screenshots/campaign-map.png)
+
+Each mission sits on a place on the map. A line on the map follows the route from mission to mission, as far as the last one you completed.
+
+- A place in the campaign's colour holds only missions you have completed.
+- A bright red place holds the mission you can play now.
+- A faded red place holds missions that are still locked.
+- A faded grey place holds no mission.
+
+To open a mission, select its place on the map or its row in the list. The camera moves in on the place, then the briefing opens. Back on the briefing returns you to the map. A locked place or row does nothing.
+
+Two missions can share a place. Selecting it opens the first one there you have not completed. A mission the author has not put on the map is only in the list.
+
+If the campaign uses a map you do not have, the page shows the list as usual, with a note naming the map. Import the map on the Conquest page and it appears. You can play the campaign without it.
+
 ## Read the briefing
 
 The briefing fills the screen. It shows the campaign's name, the mission's title, and the briefing text the author wrote. Some missions also have:
@@ -31,6 +50,8 @@ The briefing fills the screen. It shows the campaign's name, the mission's title
 - Objectives, a list of what you need to do.
 - A voiceover or a video. Use its play and mute buttons.
 - A picture, a spinning map or a unit beside the briefing.
+
+In a campaign on a map, the briefing shows that map behind it, with the camera on the mission's place, unless the mission has a picture of its own.
 
 Battle history lists your earlier attempts at this mission. Select Back at the top left to return to the campaign's page.
 
