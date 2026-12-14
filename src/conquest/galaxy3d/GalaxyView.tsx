@@ -19,7 +19,7 @@ import {
   createAdaptiveResolution,
   createDisplayClock,
 } from "./adaptiveResolution";
-import { buildBackdrop } from "./backdrop";
+import { buildBackdrop, buildLandBackdrop } from "./backdrop";
 import { bodyLabel, type VoidBody } from "./bodies";
 import { buildCityLayer } from "./cityLayer";
 import { buildCueLayer } from "./cueLayer";
@@ -1002,13 +1002,23 @@ export function GalaxyView({
       eye: { value: new THREE.Vector3() },
     };
 
-    // A terrain map draws its sheet and nothing else: no starfield, no nebula.
+    // The sky round a globe, kept at the drawing camera. See backdrop.ts.
+    let landSky: THREE.Group | undefined;
+    // A flat terrain map draws its sheet and nothing else, and a globe stars
+    // and nebulae round it.
     if (surface && terrainSpec && map.plan) {
       // The towns are planned from the roads, and the roads then stop at
       // each town's edge.
       // Neighbouring provinces' towns are joined by roads where there are
       // towns to join.
       const terrain = surface;
+      landSky = buildLandBackdrop(
+        scene,
+        disposables,
+        galaxy,
+        performanceMode,
+        effects,
+      );
       ground = paintGround(
         disposables,
         surface,
@@ -1603,6 +1613,7 @@ export function GalaxyView({
         }
       }
       globe.eye.value.copy(camera.position);
+      landSky?.position.copy(drawingCamera.position);
       renderer.render(scene, drawingCamera);
       declutter?.();
       selection.place(globe.radius.value, camera, drawingCamera);

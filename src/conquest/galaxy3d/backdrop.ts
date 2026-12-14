@@ -3,12 +3,17 @@ import { assetUrl } from "../../lib/assetUrl";
 import type { GalaxyDoc } from "../model";
 import { mulberry32 } from "../rng";
 import { hashString } from "./layout";
-import { buildStarfield } from "./starfield";
+import {
+  buildStarfield,
+  buildStarShell,
+  type StarfieldBuffers,
+} from "./starfield";
 import { radialTexture } from "./textures";
 
 /**
  * The decorative backdrop: the far galactic disc (or theatre chart plane)
- * and near star scatter that sit behind the playable nodes. Built once at
+ * and near star scatter that sit behind the playable nodes, or the sky round a
+ * globe map. Built once at
  * mount, independent of any game state (ownership, selection, fog, focus).
  */
 
@@ -99,6 +104,165 @@ function patchTwinkle(
   };
 }
 
+/** Twinkling points for `stars`, which the caller places and orders. */
+function starPoints(
+  stars: StarfieldBuffers,
+  disposables: { dispose(): void }[],
+  uTime: { value: number },
+  pointSize: number,
+): THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(stars.positions, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(stars.colors, 3));
+  geo.setAttribute("aSize", new THREE.BufferAttribute(stars.sizes, 1));
+  geo.setAttribute("aPhase", new THREE.BufferAttribute(stars.phases, 1));
+  geo.setAttribute("aSpeed", new THREE.BufferAttribute(stars.speeds, 1));
+  const mat = new THREE.PointsMaterial({
+    size: pointSize,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true,
+  });
+  patchTwinkle(mat, uTime);
+  disposables.push(geo, mat);
+  const points = new THREE.Points(geo, mat);
+  // Decoration never intercepts picking.
+  points.raycast = () => {};
+  return points;
+}
+
+const DOME_RADIUS = 1900;
+
+/**
+ * The sky's gradient dome: a faint band round the horizon, warmed on the side
+ * facing `warmToward` (world x and z) when there is something to face.
+ */
+function skyDome(
+  disposables: { dispose(): void }[],
+  warmToward?: THREE.Vector2,
+): THREE.Mesh {
+  const domeGeo = new THREE.SphereGeometry(DOME_RADIUS, 40, 24);
+  const domePos = domeGeo.attributes.position;
+  const domeColors = new Float32Array(domePos.count * 3);
+  const deep = new THREE.Color("#04050d");
+  const band = new THREE.Color("#10162b");
+  const warm = new THREE.Color("#1c1410");
+  const v = new THREE.Vector3();
+  const c = new THREE.Color();
+  for (let i = 0; i < domePos.count; i++) {
+    v.fromBufferAttribute(domePos, i);
+    // Horizon band: strongest near the galactic plane, fading with |y|.
+    const bandT = Math.exp(-((Math.abs(v.y) / 420) ** 2));
+    const toward = warmToward
+      ? Math.max(0, new THREE.Vector2(v.x, v.z).normalize().dot(warmToward))
+      : 0;
+    c.copy(deep)
+      .lerp(band, bandT)
+      .add(warm.clone().multiplyScalar(bandT * toward * 0.9));
+    domeColors.set([c.r, c.g, c.b], i * 3);
+  }
+  domeGeo.setAttribute("color", new THREE.BufferAttribute(domeColors, 3));
+  const domeMat = new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    side: THREE.BackSide,
+    depthWrite: false,
+  });
+  disposables.push(domeGeo, domeMat);
+  const dome = new THREE.Mesh(domeGeo, domeMat);
+  dome.raycast = () => {};
+  return dome;
+}
+
+const DEFAULT_NEBULA_COLORS = ["#4756b8", "#8a4bb8", "#2a6f8f"];
+
+function nebulaTexture(color: string): THREE.Texture {
+  return radialTexture(128, [
+    [0, `${color}ff`],
+    [0.5, `${color}55`],
+    [1, `${color}00`],
+  ]);
+}
+
+/**
+ * The sky round a globe map: the dome, stars in every direction and nebulae.
+ * The caller keeps the returned group at the drawing camera's position, so the
+ * sky sits at infinity. A flat land map gets none.
+ *
+ * Everything here is in the opaque pass, ordered ahead of the land, and writes
+ * no depth. The land then covers it however far off the land is, where a
+ * transparent star would be depth tested at its own distance and show through
+ * the far side of a distant planet.
+ */
+export function buildLandBackdrop(
+  scene: THREE.Scene,
+  disposables: { dispose(): void }[],
+  galaxy: GalaxyDoc,
+  performanceMode: boolean,
+  effects: boolean,
+): THREE.Group | undefined {
+  if (galaxy.terrain?.projection !== "globe") return undefined;
+  const sky = new THREE.Group();
+  const add = (object: THREE.Object3D, order: number) => {
+    object.renderOrder = order;
+    sky.add(object);
+  };
+
+  add(skyDome(disposables), -1002);
+
+  const stars = starPoints(
+    buildStarShell({
+      count: performanceMode ? 9000 : 22000,
+      radius: DOME_RADIUS - 100,
+      seed: `${galaxy.id}-sky`,
+      palette: galaxy.theme?.starPalette,
+    }),
+    disposables,
+    // Held still: nothing in this sky animates.
+    { value: 0 },
+    5,
+  );
+  stars.material.transparent = false;
+  add(stars, -1001);
+
+  if (!performanceMode && effects) {
+    const textures = (galaxy.theme?.nebulaColors ?? DEFAULT_NEBULA_COLORS).map(
+      nebulaTexture,
+    );
+    disposables.push(...textures);
+    const rng = mulberry32(hashString(`${galaxy.id}-sky-nebula`));
+    const count = 12;
+    const turn = rng() * Math.PI * 2;
+    for (let i = 0; i < count; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: textures[i % textures.length],
+        transparent: false,
+        opacity: 0.08 + rng() * 0.06,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      disposables.push(mat);
+      const sprite = new THREE.Sprite(mat);
+      // A golden angle spiral spaces the clouds round the whole sphere.
+      const up = 1 - (2 * i + 1) / count;
+      const angle = turn + i * Math.PI * (3 - Math.sqrt(5));
+      const across = Math.sqrt(1 - up * up);
+      sprite.position
+        .set(Math.cos(angle) * across, up, Math.sin(angle) * across)
+        .multiplyScalar(DOME_RADIUS - 200);
+      const scale = 900 + rng() * 900;
+      sprite.scale.set(scale, scale * 0.6, 1);
+      sprite.raycast = () => {};
+      add(sprite, -1000);
+    }
+  }
+
+  scene.add(sky);
+  return sky;
+}
+
 /**
  * Build the decorative backdrop into `scene`: a theatre chart plane for the
  * theatre skin, or the full galactic disc (far spiral, core glow, sky dome,
@@ -136,31 +300,12 @@ export function buildBackdrop(
       palette: palette ?? galaxy.theme?.starPalette,
       center,
     });
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(stars.positions, 3));
-    geo.setAttribute("color", new THREE.BufferAttribute(stars.colors, 3));
-    geo.setAttribute("aSize", new THREE.BufferAttribute(stars.sizes, 1));
-    geo.setAttribute("aPhase", new THREE.BufferAttribute(stars.phases, 1));
-    geo.setAttribute("aSpeed", new THREE.BufferAttribute(stars.speeds, 1));
-    const mat = new THREE.PointsMaterial({
-      size: pointSize,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.9,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      sizeAttenuation: true,
-    });
-    patchTwinkle(mat, uTime);
-    disposables.push(geo, mat);
-    const points = new THREE.Points(geo, mat);
+    const points = starPoints(stars, disposables, uTime, pointSize);
     // Background: the starfield is additive with depthWrite off, so without an
     // explicit order a star nearer the camera than a body sorts AFTER it and
     // paints over the (opaque) body. renderOrder -1 pins the whole starfield
     // behind everything on the play plane, so solid bodies always occlude it.
     points.renderOrder = -1;
-    // Decoration never intercepts picking.
-    points.raycast = () => {};
     return points;
   };
 
@@ -268,42 +413,10 @@ export function buildBackdrop(
     // (vertex-coloured: a faint horizon band, warmed toward the galactic
     // core) plus banks of dim dust clouds out past the zoom/pan limits give
     // the far distance a presence the camera can never reach.
-    {
-      const domeGeo = new THREE.SphereGeometry(1900, 40, 24);
-      const domePos = domeGeo.attributes.position;
-      const domeColors = new Float32Array(domePos.count * 3);
-      const deep = new THREE.Color("#04050d");
-      const band = new THREE.Color("#10162b");
-      const warm = new THREE.Color("#1c1410");
-      const coreDir = new THREE.Vector2(core[0], core[2]).normalize();
-      const v = new THREE.Vector3();
-      const c = new THREE.Color();
-      for (let i = 0; i < domePos.count; i++) {
-        v.fromBufferAttribute(domePos, i);
-        // Horizon band: strongest near the galactic plane, fading with |y|.
-        const bandT = Math.exp(-((Math.abs(v.y) / 420) ** 2));
-        // Warmth toward the core's side of the sky.
-        const toward = Math.max(
-          0,
-          new THREE.Vector2(v.x, v.z).normalize().dot(coreDir),
-        );
-        c.copy(deep)
-          .lerp(band, bandT)
-          .add(warm.clone().multiplyScalar(bandT * toward * 0.9));
-        domeColors.set([c.r, c.g, c.b], i * 3);
-      }
-      domeGeo.setAttribute("color", new THREE.BufferAttribute(domeColors, 3));
-      const domeMat = new THREE.MeshBasicMaterial({
-        vertexColors: true,
-        side: THREE.BackSide,
-        depthWrite: false,
-      });
-      disposables.push(domeGeo, domeMat);
-      const dome = new THREE.Mesh(domeGeo, domeMat);
-      dome.renderOrder = -1;
-      dome.raycast = () => {};
-      scene.add(dome);
-    }
+    const coreDir = new THREE.Vector2(core[0], core[2]).normalize();
+    const dome = skyDome(disposables, coreDir);
+    dome.renderOrder = -1;
+    scene.add(dome);
     if (!performanceMode && effects) {
       const dustTex = radialTexture(128, [
         [0, "#ffffff55"],
@@ -360,21 +473,13 @@ export function buildBackdrop(
   // non-bold path advances the seeded RNG in the exact same order as before,
   // so conquest's nebula placement is unchanged.
   if (skin === "galaxy" && !performanceMode && effects) {
-    const nebulaColors = galaxy.theme?.nebulaColors ?? [
-      "#4756b8",
-      "#8a4bb8",
-      "#2a6f8f",
-    ];
+    const nebulaColors = galaxy.theme?.nebulaColors ?? DEFAULT_NEBULA_COLORS;
     const nebulaRng = mulberry32(hashString(`${galaxy.id}-nebula`));
     const bold = laneFlow;
     const count = bold ? 13 : Math.min(4, nebulaColors.length);
     for (let i = 0; i < count; i++) {
       const color = nebulaColors[i % nebulaColors.length];
-      const tex = radialTexture(128, [
-        [0, `${color}ff`],
-        [0.5, `${color}55`],
-        [1, `${color}00`],
-      ]);
+      const tex = nebulaTexture(color);
       // Only call the RNG for opacity in bold mode, else the sequence shifts
       // and conquest's placement changes.
       const opacity = bold ? 0.16 + nebulaRng() * 0.08 : 0.09;
