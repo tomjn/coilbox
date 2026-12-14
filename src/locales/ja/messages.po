@@ -6513,6 +6513,10 @@ msgstr "{scope, select, conquest {このコンクエストの {unitLabel} のコ
 msgid "{seats} for people."
 msgstr "人間用に {seats}。"
 
+#: src/multiplayer/chat/sendBudget.ts
+msgid "{seconds, plural, one {sending this now would get you kicked for flooding, wait # second} other {sending this now would get you kicked for flooding, wait # seconds}}"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "{seconds}s · saved to history ({file})"
@@ -55391,6 +55395,10 @@ msgstr ""
 #, fuzzy
 msgid "This match never recorded a game over, usually because it was quit before it ended. There is nothing to check a playback against, so it cannot be analysed."
 msgstr "この試合にはゲームオーバーが記録されていません。通常は終了前に退出したためです。再生と照合するものがないため、分析できません。"
+
+#: src/multiplayer/chat/sendBudget.ts
+msgid "this message is too long for the server, shorten it"
+msgstr ""
 
 #: src/scenario/wording.ts
 #, fuzzy

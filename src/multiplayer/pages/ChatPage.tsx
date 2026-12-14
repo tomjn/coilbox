@@ -413,6 +413,7 @@ function ChatPage() {
           isHighlighted={isHighlighted}
           completions={completions}
           maxChars={conv.maxChars}
+          chargeSend={conv.chargeSend}
           onSend={conv.send}
           battleMemberNames={battle ? Object.keys(battle.members) : undefined}
           headerActions={

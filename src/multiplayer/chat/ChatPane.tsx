@@ -214,6 +214,9 @@ export interface ChatPaneProps {
   /** The longest one message may be on this connection, where the protocol
    * caps it (Tachyon does, at 512). Omit where it does not. */
   maxChars?: number | null;
+  /** Charge a draft's lines to the connection's flood allowance, returning why
+   * it can't be sent yet, or null to send it. Omit where nothing is charged. */
+  chargeSend?: (lines: string[]) => string | null;
   /** Extra content under one message's bubble, for a chat line a client-side
    * command recognises, e.g. a `!map <name>` suggestion the host can Accept
    * (issue #2795), or Accept/Reject on a `!balance`/`!lock` request in a
@@ -267,6 +270,7 @@ export function ChatPane({
   disabled = false,
   completions,
   maxChars = null,
+  chargeSend,
   messageAction,
   battleMemberNames,
 }: ChatPaneProps) {
@@ -533,6 +537,11 @@ export function ChatPane({
     }
     const lines = composed.lines;
     if (lines.length === 0) return;
+    const refusal = chargeSend?.(lines);
+    if (refusal) {
+      setSendError(refusal);
+      return;
+    }
     setDraft("");
     setSendError(null);
     setSent((n) => n + 1);

@@ -6514,6 +6514,10 @@ msgstr "{scope, select, conquest {Λείπει το αντίγραφο του {u
 msgid "{seats} for people."
 msgstr "{seats} για ανθρώπους."
 
+#: src/multiplayer/chat/sendBudget.ts
+msgid "{seconds, plural, one {sending this now would get you kicked for flooding, wait # second} other {sending this now would get you kicked for flooding, wait # seconds}}"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "{seconds}s · saved to history ({file})"
@@ -55421,6 +55425,10 @@ msgstr ""
 #, fuzzy
 msgid "This match never recorded a game over, usually because it was quit before it ended. There is nothing to check a playback against, so it cannot be analysed."
 msgstr "Αυτός ο αγώνας δεν κατέγραψε ποτέ τέλος παιχνιδιού, συνήθως επειδή έκλεισε πριν τελειώσει. Δεν υπάρχει κάτι για σύγκριση με την αναπαραγωγή, οπότε δεν μπορεί να αναλυθεί."
+
+#: src/multiplayer/chat/sendBudget.ts
+msgid "this message is too long for the server, shorten it"
+msgstr ""
 
 #: src/scenario/wording.ts
 #, fuzzy

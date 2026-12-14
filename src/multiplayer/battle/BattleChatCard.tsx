@@ -231,6 +231,7 @@ export function BattleChatCard({
         markFor={markFor}
         isBot={isBot}
         maxChars={conv.maxChars}
+        chargeSend={conv.chargeSend}
         onSend={conv.send}
         messageAction={messageAction}
         battleMemberNames={rows.map((r) => r.name)}

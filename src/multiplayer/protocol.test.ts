@@ -323,8 +323,8 @@ describe("messageLimit", () => {
     expect(messageLimit("tachyon")).toBe(512);
   });
 
-  it("sets no limit on TASServer, which publishes none", () => {
-    expect(messageLimit("tasserver")).toBeNull();
+  it("caps a TASServer message below uberserver's command length limit", () => {
+    expect(messageLimit("tasserver")).toBe(9966);
   });
 });
 

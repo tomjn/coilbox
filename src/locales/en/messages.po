@@ -5331,6 +5331,10 @@ msgstr "{scope, select, conquest {This conquest's copy of {unitLabel} is missing
 msgid "{seats} for people."
 msgstr "{seats} for people."
 
+#: src/multiplayer/chat/sendBudget.ts
+msgid "{seconds, plural, one {sending this now would get you kicked for flooding, wait # second} other {sending this now would get you kicked for flooding, wait # seconds}}"
+msgstr "{seconds, plural, one {sending this now would get you kicked for flooding, wait # second} other {sending this now would get you kicked for flooding, wait # seconds}}"
+
 #: src/uberstress/pages/RunPage.tsx
 msgid "{seconds}s · saved to history ({file})"
 msgstr "{seconds}s · saved to history ({file})"
@@ -45517,6 +45521,10 @@ msgstr "This match needs analysing again."
 #: src/content/replayAnalysis.ts
 msgid "This match never recorded a game over, usually because it was quit before it ended. There is nothing to check a playback against, so it cannot be analysed."
 msgstr "This match never recorded a game over, usually because it was quit before it ended. There is nothing to check a playback against, so it cannot be analysed."
+
+#: src/multiplayer/chat/sendBudget.ts
+msgid "this message is too long for the server, shorten it"
+msgstr "this message is too long for the server, shorten it"
 
 #: src/scenario/wording.ts
 msgid "This mission comes with {gameName}, which plays it itself."

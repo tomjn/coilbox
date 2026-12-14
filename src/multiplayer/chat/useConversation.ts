@@ -18,6 +18,7 @@ import {
   conversationMembers,
   conversationMessages,
 } from "./conversation";
+import { chargeSend as chargeFloodBudget } from "./sendBudget";
 
 export interface ConversationView {
   title: string;
@@ -39,6 +40,9 @@ export interface ConversationView {
   /** The longest one message may be on this connection, or null where the
    * protocol sets no limit. */
   maxChars: number | null;
+  /** Charge a draft's lines to the connection's flood allowance, or say why it
+   * can't go out yet. */
+  chargeSend: (lines: string[]) => string | null;
 }
 
 /**
@@ -132,6 +136,15 @@ export function useConversation(
     [serverKey, desc],
   );
 
+  // Only uberserver's flood limit is known, and it is a TASServer server.
+  const chargeSend = useCallback(
+    (lines: string[]) =>
+      serverKey && protocol === "tasserver"
+        ? chargeFloodBudget(serverKey, lines)
+        : null,
+    [serverKey, protocol],
+  );
+
   const battle =
     desc?.kind === "battle" ? state?.battles[String(desc.id)] : undefined;
   const battleId = desc?.kind === "battle" ? desc.id : 0;
@@ -157,5 +170,6 @@ export function useConversation(
     members,
     send,
     maxChars: messageLimit(protocol),
+    chargeSend,
   };
 }

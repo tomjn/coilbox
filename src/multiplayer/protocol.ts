@@ -229,12 +229,18 @@ export function relayHostingAvailable(state: LobbyState | null): boolean {
  * `messaging/send`. A longer one comes back as `message_too_long`. */
 export const TACHYON_MESSAGE_LIMIT = 512;
 
+/** How many characters one TASServer chat message may carry. Uberserver drops a
+ * command over 10000 characters (`flood_limits['user']['msglength']`), and the
+ * longest chat command prefix, `SAYPRIVATEEX <name> `, takes 34 of them, since
+ * it caps a name at 20. */
+export const TASSERVER_MESSAGE_LIMIT = 10000 - 34;
+
 /**
  * The longest message this connection will carry, or null where the protocol
  * sets no limit we know of. Pure.
- *
- * TASServer has no published cap, so a limit there would be one we invented.
  */
 export function messageLimit(protocol: LobbyProtocol): number | null {
-  return protocol === "tachyon" ? TACHYON_MESSAGE_LIMIT : null;
+  if (protocol === "tachyon") return TACHYON_MESSAGE_LIMIT;
+  if (protocol === "tasserver") return TASSERVER_MESSAGE_LIMIT;
+  return null;
 }
