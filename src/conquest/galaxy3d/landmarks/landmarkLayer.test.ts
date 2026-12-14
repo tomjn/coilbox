@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import type { GalaxyDoc } from "../../model";
 import { NEUTRAL } from "../../model";
+import { radiiOf } from "../globe/radiusProbe";
 import { createTerrainSurface, type HeightGrid } from "../terrain";
 import type { RunLandmark } from "./kinds";
 import {
@@ -99,6 +100,32 @@ describe("buildLandmarkLayer", () => {
       if (o instanceof THREE.Mesh) o.raycast(new THREE.Raycaster(), hits);
     });
     expect(hits).toHaveLength(0);
+  });
+
+  it("bends every material it makes on a globe, and none on a flat map", () => {
+    // A monolith has a solid, a soft and a glowing part.
+    const identities = new Map([["field", { landmark: "monolith" as const }]]);
+    const globe = {
+      radius: { value: 100 },
+      eye: { value: new THREE.Vector3() },
+    };
+    const scene = new THREE.Scene();
+    buildLandmarkLayer(
+      scene,
+      [],
+      surfaceAt(0.5),
+      galaxy,
+      identities,
+      undefined,
+      undefined,
+      undefined,
+      globe,
+    );
+    for (const r of radiiOf(scene)) expect(r).toBe(100);
+    scene.traverse((o) => {
+      if (o instanceof THREE.Mesh) expect(o.frustumCulled).toBe(false);
+    });
+    for (const r of radiiOf(build(0.5, identities).scene)) expect(r).toBe(0);
   });
 
   it("goes grey under fog, and ignores a location with no landmark", () => {

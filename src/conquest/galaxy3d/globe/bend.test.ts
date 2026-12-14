@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { applyTerrainShader } from "../terrainShader";
 import {
   bendMaterial,
+  bendSphere,
   createBend,
   GLOBE_BEND_GLSL,
   GLOBE_CAP_ANGLE,
@@ -103,6 +104,34 @@ describe("createBend", () => {
     bendDirection(p, direction);
     expectClose(p, v(20, 3, -10));
     expectClose(direction, v(0, 0, -1));
+  });
+});
+
+describe("bendSphere", () => {
+  it("holds the bent shape of every point inside the flat sphere", () => {
+    const R = 10;
+    const { bend } = createBend(R);
+    for (const centre of [
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(6, 2, -4),
+      new THREE.Vector3(-3, -1, 7),
+    ]) {
+      const flat = new THREE.Sphere(centre, 3);
+      const bent = bendSphere(flat, R);
+      for (let i = 0; i < 200; i++) {
+        const point = new THREE.Vector3()
+          .setFromSphericalCoords(3, i * 0.31, i * 2.4)
+          .add(centre);
+        expect(bent.center.distanceTo(bend(point))).toBeLessThanOrEqual(
+          bent.radius + 1e-9,
+        );
+      }
+    }
+  });
+
+  it("is the sphere itself on a flat map", () => {
+    const flat = new THREE.Sphere(new THREE.Vector3(1, 2, 3), 4);
+    expect(bendSphere(flat, 0)).toEqual(flat);
   });
 });
 

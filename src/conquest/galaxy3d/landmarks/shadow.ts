@@ -6,6 +6,7 @@
  * drawn again.
  */
 import * as THREE from "three";
+import { FLAT_RADIUS, GLOBE_BEND_GLSL } from "../globe/bend";
 import type { TerrainSurface } from "../terrain";
 import type { TownStyle } from "../townLayer";
 import type { LandmarkSite } from "./site";
@@ -151,11 +152,12 @@ const DECAL_VERTEX = /* glsl */ `
 uniform mat4 uShadowMatrix;
 varying vec3 vWorld;
 varying vec4 vShadow;
+${GLOBE_BEND_GLSL}
 void main() {
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
   vShadow = uShadowMatrix * w;
-  gl_Position = projectionMatrix * viewMatrix * w;
+  gl_Position = projectionMatrix * viewMatrix * vec4(globeBend(w.xyz), 1.0);
 }
 `;
 
@@ -236,7 +238,7 @@ export function groundDecal(
   reach: number,
   shadow: LandmarkShadow | null,
   shadowReach = reach,
-  opts: { contact?: boolean } = {},
+  opts: { contact?: boolean; radius?: THREE.IUniform<number> } = {},
 ): GroundDecal {
   const pos: number[] = [];
   const idx: number[] = [];
@@ -280,6 +282,7 @@ export function groundDecal(
       uRingRadius: { value: reach * RING_AT * site.scale },
       uRingSides: { value: 0 },
       uRingWeight: { value: 1 },
+      uGlobeRadius: opts.radius ?? FLAT_RADIUS,
     },
     vertexShader: DECAL_VERTEX,
     fragmentShader: DECAL_FRAGMENT,
