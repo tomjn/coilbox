@@ -60,6 +60,16 @@ Theatre changes only how the map looks. Cities and Territories also change the s
 
 A challenge code carries the style, so whoever imports it plays the same map. A code made on a Cities or Territories map needs a Coilbox new enough to know those styles. An older one reads it as a Galaxy.
 
+#### On a globe
+
+A Cities or Territories map can be drawn on a globe. A globe is not another style. The land, the locations, the links and the rules are the same as on the flat map of the same settings.
+
+- Close to the ground the map plays as before, with the horizon curving away.
+- Zooming out lifts the camera to orbit, where the whole planet shows with stars behind it.
+- The map is one region of the planet. The rest of the planet is scenery and cannot be played.
+
+A challenge code carries the World choice. A Coilbox from before globes ignores it and draws the same map flat, so both players are still playing the same challenge.
+
 ### Planets
 
 A Cities or Territories map is built on one of seven planets. The planet decides the ground, the sea and whether the sea can be crossed. It does not change the rules.
@@ -100,7 +110,7 @@ A game maker can ship a map drawn by hand instead of a generated one. A hand-mad
 
 To import one, choose **Import map** on the Conquest page and pick the zip. If a map with the same id is installed, Coilbox asks whether to replace it. A conquest in progress on it carries on with the new map. A map the reader refuses is not installed, and the drawer lists every reason. The [hand-made maps guide](../developers/hand-made-maps.md#error-messages) explains each message.
 
-A hand-made map has one conquest at a time. Its setup panel offers fog of war, a threat level and a seed. The size, shape and style are the map's own. The seed sets how enemies move and which battlefield each location with no set battle is fought on. The map itself never changes.
+A hand-made map has one conquest at a time. Its setup panel offers fog of war, a threat level and a seed. The size, shape and style are the map's own, and so is whether it is drawn on a globe. Its author decides that. The seed sets how enemies move and which battlefield each location with no set battle is fought on. The map itself never changes.
 
 Some locations on a hand-made map play a scenario in place of a skirmish. You play it once, when you first attack there. After that, attacks on that location are skirmishes on the scenario's map.
 

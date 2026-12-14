@@ -197,6 +197,7 @@ This is the sample's `map.json`.
 | `heightScale` | number | No | How high a white heightmap pixel is, in map units. A number above 0. See [The heightmap](#the-heightmap) for the default. |
 | `background` | colour | No | `#rrggbb` of a colour that belongs to no province. No default. |
 | `towns` | true or false | No | Whether coilbox paints towns on the map. Defaults to false. See [Towns](#towns). |
+| `projection` | text | No | `flat` or `globe`. Defaults to `flat`. See [Make a map for a globe](#make-a-map-for-a-globe). |
 | `factions` | list | Yes | At least one faction. See [Factions](#factions). |
 | `playerFaction` | text | No | The id of the faction picked by default. It must be a faction the player can pick. Defaults to the first one the player can pick. |
 | `provinces` | list | Yes | The painted provinces. See [Provinces and locations](#provinces-and-locations). |
@@ -392,6 +393,24 @@ Use the share below, which is what a generated map gets. At the furthest zoom, l
 
 A surround never stops a map from loading. If it cannot be used, the map falls back to the short fade, and coilbox gives the reason when the map is imported and on the map's setup panel. See [Problems with the surround](#problems-with-the-surround).
 
+## Make a map for a globe
+
+Set `projection` to `"globe"` and coilbox draws your map as one region of a planet. Close to the ground the horizon curves away. Zooming out ends in orbit, with the whole planet in view.
+
+```json
+"projection": "globe"
+```
+
+You paint and write a globe map exactly as you would a flat one. The picture, the province image, the heightmap and every position stay as they are. Coilbox bends the map onto the planet when it draws it.
+
+The bend keeps distances from the middle of the map, and widths shrink towards the edges. On a square map, the middle of each edge is drawn at 0.90 of its flat width and each corner at 0.81. On a map wider than it is tall, the middle of the left and right edges shrinks by the same 0.90, and the top and bottom edges and the corners shrink less. The figures come from `GLOBE_CAP_ANGLE` in `src/conquest/galaxy3d/globe/bend.ts`, the angle the map's longer side covers on the planet, which is 90 degrees. Keep fine detail and small provinces away from the corners.
+
+The rest of the planet is scenery. It cannot be played or picked. Coilbox colours it with the colour at the edge of your picture. A map whose edges are all sea joins the planet best, because land that runs off the edge meets that one plain colour.
+
+A globe map does not use a surround. If `files` names one, coilbox ignores it and warns you. See [Problems with the surround](#problems-with-the-surround).
+
+`projection` changes only how the map looks. It does not change the fingerprint, so a challenge code works whichever way the map is drawn.
+
 ## Towns
 
 Coilbox can draw a town at each location and roads between the towns of neighbouring provinces. A map you make gets neither by default, because your picture may already show towns and a second set on top would look wrong. Roads from the `roads` list are painted either way.
@@ -511,7 +530,7 @@ These do not change it.
 
 - The map's `title` and `description`, and a location's `name` and `blurb`.
 - A faction's `name` and `color`, and `playerFaction`.
-- The picture, the heightmap, the surround, `heightScale`, `size`, `towns` and the placed models.
+- The picture, the heightmap, the surround, `heightScale`, `size`, `towns`, `projection` and the placed models.
 - Where a marker sits, from `anchor` or `pos`.
 - The colour a province is painted in, and how the images are compressed.
 - A repaint that leaves every province touching the same neighbours.
@@ -578,6 +597,7 @@ Each of these follows `map.json:` and the key. A province or point location is n
 | A faction's `id` | `"ID" is used by two factions.` | Give each faction its own id. |
 | A faction's `aggression` | `must be a number from 0 to 1.` | Give a number from 0 to 1. |
 | `towns`, a faction's `playable`, a location's `capital` | `must be true or false.` | Write `true` or `false` without quotes. |
+| `projection` | `must be "flat" or "globe".` | Write `"flat"` or `"globe"`, or remove the key. |
 | `playerFaction` | `"ID" is not the id of a faction the player can pick.` | Use the id of a faction that is not `"playable": false`. |
 | `provinces` | `must be a list of provinces.` | Add `provinces` as a list, inside `[` and `]`. |
 | `provinces` | `is empty, and the map needs at least one location.` | Add a province or a point location. |
@@ -641,10 +661,11 @@ Each of these follows `map.json:` and the key. A province or point location is n
 
 ### Problems with the surround
 
-These are warnings. The map still loads and uses a short fading edge, and each message ends by saying so.
+These are warnings. The map still loads. On a flat map it uses a short fading edge, and each message but the first ends by saying so.
 
 | Message | What it means | What to do |
 | --- | --- | --- |
+| `map.json: a globe map does not use a surround, so files.surround is ignored.` | The map sets `"projection": "globe"` and names a surround. | Remove `files.surround`, or set `projection` to `flat`. |
 | `map.json: files.surround must name a picture and a heightmap, each a file inside the map folder.` | One of the two is missing, or a name is not a file inside the folder. | Name both, as paths inside the folder written with `/`. |
 | `map.json names a surround in files.surround, but no heightmap in files.heightmap. A surround needs both.` | The map has no heightmap of its own. | Add `files.heightmap`, or remove `files.surround`. |
 | `The surround file "FILE" is not in the map folder.` | A file in `files.surround` is not in the folder, or coilbox could not read it out of a game archive. | Check the file name, including upper and lower case. |

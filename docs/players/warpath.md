@@ -55,7 +55,7 @@ Winning or dying unlocks **options, not raw power**, kept in a separate meta doc
 
 ## Warpath on a land map
 
-On a Cities or Territories map the run crosses land from a start location to a goal, with no way back. Coilbox ranks every location by how many links it is from the start. You can step only to a neighbour one rank further on. A location on no route to the goal is scenery. It is drawn but has no fight and cannot be chosen.
+On a Cities or Territories map the run crosses land from a start location to a goal, with no way back. With **World** set to **Globe** the run crosses one region of a planet, as a [conquest on a globe](conquest.md#on-a-globe) does. A hand-made map decides for itself whether it is a globe. Coilbox ranks every location by how many links it is from the start. You can step only to a neighbour one rank further on. A location on no route to the goal is scenery. It is drawn but has no fight and cannot be chosen.
 
 A generated map always offers a choice of route. The seed picks the start and goal among the furthest pairs, takes the pair that gives the most choice, and builds the next map from the seed if a map has none.
 
