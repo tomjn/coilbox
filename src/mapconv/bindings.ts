@@ -255,6 +255,48 @@ export interface MapinfoForm {
    * shorter than the file's teams removes the ones past its end.
    */
   startPositions?: ({ x: number; z: number } | null)[];
+  gravity?: number;
+  tidalStrength?: number;
+  maxMetal?: number;
+  extractorRadius?: number;
+  notDeformable?: boolean;
+  voidWater?: boolean;
+  autoShowMetal?: boolean;
+  minWind?: number;
+  maxWind?: number;
+  fogStart?: number;
+  fogEnd?: number;
+  cloudColor?: [number, number, number];
+  cloudDensity?: number;
+  waterAbsorb?: [number, number, number];
+  waterBaseColor?: [number, number, number];
+  waterMinColor?: [number, number, number];
+  waterPlaneColor?: [number, number, number];
+  waterDamage?: number;
+  groundSpecularColor?: [number, number, number];
+  groundShadowDensity?: number;
+  unitAmbientColor?: [number, number, number];
+  unitDiffuseColor?: [number, number, number];
+  unitSpecularColor?: [number, number, number];
+  unitShadowDensity?: number;
+  /**
+   * Terrain types to write by typemap index. Each row sets only the fields it
+   * has, and the file's other types stay. Left out, the file's types stay.
+   */
+  terrainTypes?: TerrainTypeForm[];
+}
+
+/** One `terrainTypes[index]` row of the request. */
+export interface TerrainTypeForm {
+  /** The typemap value, 0 to 255. */
+  index: number;
+  name?: string;
+  hardness?: number;
+  receiveTracks?: boolean;
+  tank?: number;
+  kbot?: number;
+  hover?: number;
+  ship?: number;
 }
 
 /**

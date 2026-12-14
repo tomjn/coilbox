@@ -2,12 +2,16 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { Plus, RotateCcw, X } from "lucide-react";
 import { Field } from "@/components/Field";
+import { OptionSelect } from "@/components/OptionSelect";
 import {
   COLOUR_DEFAULTS,
   type ColourKey,
+  emptyTerrainRow,
   type MapinfoDraft,
+  NUMBER_DEFAULTS,
   rgbToHex,
   SUN_DIR_DEFAULT,
+  type TerrainRow,
 } from "../../mapinfoForm";
 
 /** A colour that is the default until the user picks one, with a way back. */
@@ -73,6 +77,88 @@ function DraftColour({
       onChange={(hex) => onChange({ ...value, [field]: hex })}
       disabled={disabled}
     />
+  );
+}
+
+type NumberKey =
+  | "gravity"
+  | "tidalStrength"
+  | "maxMetal"
+  | "extractorRadius"
+  | "minWind"
+  | "maxWind"
+  | "fogStart"
+  | "fogEnd"
+  | "cloudDensity"
+  | "waterDamage"
+  | "groundShadowDensity"
+  | "unitShadowDensity";
+
+/** A number field for one of the draft's numbers, with the engine's default as its placeholder. */
+function DraftNumber({
+  value,
+  onChange,
+  disabled,
+  field,
+  label,
+  step = "any",
+  min,
+  max,
+}: Props & {
+  field: NumberKey;
+  label: string;
+  step?: string;
+  min?: number;
+  max?: number;
+}) {
+  return (
+    <Field label={label}>
+      <Input
+        type="number"
+        step={step}
+        min={min}
+        max={max}
+        value={value[field]}
+        onChange={(e) => onChange({ ...value, [field]: e.target.value })}
+        disabled={disabled}
+        placeholder={String(NUMBER_DEFAULTS[field])}
+      />
+    </Field>
+  );
+}
+
+type FlagKey = "notDeformable" | "voidWater" | "autoShowMetal";
+
+/** The draft stores "no opinion" as an empty string, which a select item cannot be. */
+const MAP_DEFAULT = "default";
+
+/** A yes or no the map may leave to the engine's default. */
+function TriState({
+  label,
+  value,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  value: string;
+  onChange: (next: string) => void;
+  disabled?: boolean;
+}) {
+  const { t } = useLingui();
+  return (
+    <Field label={label}>
+      <OptionSelect
+        ariaLabel={label}
+        value={value === "" ? MAP_DEFAULT : value}
+        onValueChange={(v) => onChange(v === MAP_DEFAULT ? "" : v)}
+        disabled={disabled}
+        options={[
+          { value: MAP_DEFAULT, label: t`Map default` },
+          { value: "true", label: t`On` },
+          { value: "false", label: t`Off` },
+        ]}
+      />
+    </Field>
   );
 }
 
@@ -170,6 +256,59 @@ export function SkyOptions(props: Props) {
           </Field>
         ))}
       </div>
+      <div className="grid grid-cols-2 gap-4">
+        <DraftNumber
+          {...props}
+          field="fogStart"
+          label={t`Fog start`}
+          step="0.05"
+        />
+        <DraftNumber {...props} field="fogEnd" label={t`Fog end`} step="0.05" />
+        <DraftColour {...props} field="cloudColor" label={t`Cloud colour`} />
+        <DraftNumber
+          {...props}
+          field="cloudDensity"
+          label={t`Cloud density`}
+          step="0.05"
+          min={0}
+        />
+        <DraftColour
+          {...props}
+          field="groundSpecularColor"
+          label={t`Ground specular`}
+        />
+        <DraftNumber
+          {...props}
+          field="groundShadowDensity"
+          label={t`Ground shadow density`}
+          step="0.05"
+          min={0}
+          max={1}
+        />
+        <DraftColour
+          {...props}
+          field="unitAmbientColor"
+          label={t`Unit ambient`}
+        />
+        <DraftColour
+          {...props}
+          field="unitDiffuseColor"
+          label={t`Unit diffuse`}
+        />
+        <DraftColour
+          {...props}
+          field="unitSpecularColor"
+          label={t`Unit specular`}
+        />
+        <DraftNumber
+          {...props}
+          field="unitShadowDensity"
+          label={t`Unit shadow density`}
+          step="0.05"
+          min={0}
+          max={1}
+        />
+      </div>
     </div>
   );
 }
@@ -199,6 +338,88 @@ export function WaterOptions(props: Props) {
           placeholder="0.55"
         />
       </Field>
+      <DraftColour {...props} field="waterPlaneColor" label={t`Plane colour`} />
+      <DraftColour {...props} field="waterBaseColor" label={t`Base colour`} />
+      <DraftColour {...props} field="waterMinColor" label={t`Minimum colour`} />
+      <div className="col-span-2 grid grid-cols-3 gap-4">
+        {(["red", "green", "blue"] as const).map((channel, i) => (
+          <Field
+            key={channel}
+            label={
+              channel === "red"
+                ? t`Red absorption`
+                : channel === "green"
+                  ? t`Green absorption`
+                  : t`Blue absorption`
+            }
+          >
+            <Input
+              type="number"
+              step="0.001"
+              min={0}
+              value={value.waterAbsorb[i]}
+              onChange={(e) => {
+                const next: MapinfoDraft["waterAbsorb"] = [
+                  ...value.waterAbsorb,
+                ];
+                next[i] = e.target.value;
+                props.onChange({ ...value, waterAbsorb: next });
+              }}
+              disabled={disabled}
+              placeholder="0"
+            />
+          </Field>
+        ))}
+      </div>
+      <DraftNumber
+        {...props}
+        field="waterDamage"
+        label={t`Water damage`}
+        min={0}
+      />
+    </div>
+  );
+}
+
+/** Wind, gravity, metal and the map's yes or no switches. */
+export function GameplayOptions(props: Props) {
+  const { value, onChange, disabled } = props;
+  const { t } = useLingui();
+  const flag = (field: FlagKey, label: string) => (
+    <TriState
+      label={label}
+      value={value[field]}
+      onChange={(next) => onChange({ ...value, [field]: next })}
+      disabled={disabled}
+    />
+  );
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      <DraftNumber {...props} field="minWind" label={t`Minimum wind`} min={0} />
+      <DraftNumber {...props} field="maxWind" label={t`Maximum wind`} min={0} />
+      <DraftNumber {...props} field="gravity" label={t`Gravity`} min={0} />
+      <DraftNumber
+        {...props}
+        field="tidalStrength"
+        label={t`Tidal strength`}
+        min={0}
+      />
+      <DraftNumber
+        {...props}
+        field="maxMetal"
+        label={t`Maximum metal`}
+        step="0.01"
+        min={0}
+      />
+      <DraftNumber
+        {...props}
+        field="extractorRadius"
+        label={t`Extractor radius`}
+        min={0}
+      />
+      {flag("notDeformable", t`Terrain is not deformable`)}
+      {flag("voidWater", t`Void water`)}
+      {flag("autoShowMetal", t`Show metal automatically`)}
     </div>
   );
 }
@@ -223,8 +444,14 @@ export function TerrainHardnessField({ value, onChange, disabled }: Props) {
   );
 }
 
-/** One row per team, in elmos. */
-export function StartPositionOptions({ value, onChange, disabled }: Props) {
+/** One row per team, in elmos. A new row starts at `newAt`, the map's centre,
+ *  so it is on the preview at once, ready to drag. */
+export function StartPositionOptions({
+  value,
+  onChange,
+  disabled,
+  newAt,
+}: Props & { newAt?: { x: number; z: number } }) {
   const { t } = useLingui();
   const set = (p: Partial<MapinfoDraft>) => onChange({ ...value, ...p });
   const starts = value.startRows ?? [];
@@ -277,10 +504,117 @@ export function StartPositionOptions({ value, onChange, disabled }: Props) {
       <Button
         variant="outline"
         size="sm"
-        onClick={() => set({ startRows: [...starts, { x: "", z: "" }] })}
+        onClick={() =>
+          set({
+            startRows: [
+              ...starts,
+              newAt
+                ? { x: String(newAt.x), z: String(newAt.z) }
+                : { x: "", z: "" },
+            ],
+          })
+        }
         disabled={disabled}
       >
         <Plus /> <Trans>Add start position</Trans>
+      </Button>
+    </div>
+  );
+}
+
+/** One row per terrain type, each named by its typemap index. */
+export function TerrainTypeOptions({ value, onChange, disabled }: Props) {
+  const { t } = useLingui();
+  const rows = value.terrainRows ?? [];
+  const setRows = (terrainRows: TerrainRow[]) =>
+    onChange({ ...value, terrainRows });
+  const setRow = (i: number, p: Partial<TerrainRow>) =>
+    setRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
+  const speed = (
+    i: number,
+    row: TerrainRow,
+    field: "tank" | "kbot" | "hover" | "ship",
+    label: string,
+  ) => (
+    <Field label={label}>
+      <Input
+        type="number"
+        step="0.1"
+        min={0}
+        value={row[field]}
+        onChange={(e) => setRow(i, { [field]: e.target.value })}
+        disabled={disabled}
+        placeholder={String(NUMBER_DEFAULTS.terrainSpeed)}
+      />
+    </Field>
+  );
+  return (
+    <div className="space-y-3">
+      {rows.map((row, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the index field is editable, so it cannot be the key
+        <div key={i} className="space-y-3 rounded border border-input p-3">
+          <div className="flex items-end gap-2">
+            <Field label={t`Type index (0 to 255)`} className="w-28 shrink-0">
+              <Input
+                type="number"
+                step="1"
+                min={0}
+                max={255}
+                value={row.index}
+                onChange={(e) => setRow(i, { index: e.target.value })}
+                disabled={disabled}
+              />
+            </Field>
+            <Field label={t`Name`} className="min-w-0 flex-1">
+              <Input
+                value={row.name}
+                onChange={(e) => setRow(i, { name: e.target.value })}
+                disabled={disabled}
+                placeholder="Default"
+              />
+            </Field>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t`Remove terrain type ${row.index}`}
+              onClick={() => setRows(rows.filter((_, j) => j !== i))}
+              disabled={disabled}
+            >
+              <X size={14} />
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label={t`Hardness`}>
+              <Input
+                type="number"
+                step="0.1"
+                min={0}
+                value={row.hardness}
+                onChange={(e) => setRow(i, { hardness: e.target.value })}
+                disabled={disabled}
+                placeholder={String(NUMBER_DEFAULTS.terrainHardness)}
+              />
+            </Field>
+            <TriState
+              label={t`Receives tracks`}
+              value={row.receiveTracks}
+              onChange={(receiveTracks) => setRow(i, { receiveTracks })}
+              disabled={disabled}
+            />
+            {speed(i, row, "tank", t`Tank speed`)}
+            {speed(i, row, "kbot", t`Kbot speed`)}
+            {speed(i, row, "hover", t`Hover speed`)}
+            {speed(i, row, "ship", t`Ship speed`)}
+          </div>
+        </div>
+      ))}
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setRows([...rows, { ...emptyTerrainRow }])}
+        disabled={disabled}
+      >
+        <Plus /> <Trans>Add terrain type</Trans>
       </Button>
     </div>
   );

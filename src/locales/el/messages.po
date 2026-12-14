@@ -11302,6 +11302,10 @@ msgstr "Προσθήκη θέσης εκκίνησης"
 msgid "Add tag…"
 msgstr "Νέα ετικέτα…"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Add terrain type"
+msgstr ""
+
 #. placeholder {0}: shown.length
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -13869,6 +13873,10 @@ msgstr "κτίριο βάσης {number}"
 msgid "Base color"
 msgstr "Βασικό χρώμα"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Base colour"
+msgstr ""
+
 #: src/lego/buildingPlans.ts
 #, fuzzy
 msgid "Base height"
@@ -14200,7 +14208,7 @@ msgstr "Έναρξη Κατάκτησης"
 msgid "Begin warpath"
 msgstr "Έναρξη Μονοπατιού Μάχης"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/index.ts
 #, fuzzy
 msgid "Beginner guide"
 msgstr "Οδηγός για αρχάριους"
@@ -14376,6 +14384,10 @@ msgstr "Εμποδίζει το έδαφος"
 #, fuzzy
 msgid "Blue"
 msgstr "Μπλε"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Blue absorption"
+msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -17267,6 +17279,14 @@ msgstr "Κλείσιμο εργαλείου"
 #, fuzzy
 msgid "Closeness targeting weight"
 msgstr "Βάρος στόχευσης εγγύτητας"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Cloud colour"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Cloud density"
+msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
@@ -24030,6 +24050,10 @@ msgstr "Αποσυμπίεση…"
 msgid "Extraction depth"
 msgstr "Βάθος εξόρυξης"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Extractor radius"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 msgid "F11 and the button in the top bar also switch it."
 msgstr ""
@@ -24992,11 +25016,19 @@ msgstr "Πτήση πάνω από τον εξομαλυμένο χάρτη"
 msgid "Fog colour"
 msgstr "Χρώμα ομίχλης"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Fog end"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Fog of war"
 msgstr "Ομίχλη πολέμου"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Fog start"
+msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -26070,6 +26102,7 @@ msgid "Game: <0>{onlyGameName}</0>"
 msgstr "Παιχνίδι: <0>{onlyGameName}</0>"
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Gameplay"
 msgstr "Παιχνίδι"
@@ -26505,6 +26538,7 @@ msgid "grass"
 msgstr "γρασίδι"
 
 #: src/content/unitFieldNotes.ts
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Gravity"
 msgstr "Βαρύτητα"
@@ -26538,6 +26572,10 @@ msgstr "κλίμακα του γκρι, λευκό = ψηλά, μαύρο = χα
 #, fuzzy
 msgid "Green"
 msgstr "Πράσινο"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Green absorption"
+msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -26625,6 +26663,14 @@ msgstr "Πλάτος ίχνους εδάφους"
 #, fuzzy
 msgid "Ground mark width (old name)"
 msgstr "Πλάτος ίχνους εδάφους (παλιό όνομα)"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ground shadow density"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ground specular"
+msgstr ""
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -26721,6 +26767,10 @@ msgstr "Κρέμεται από"
 #, fuzzy
 msgid "Hard"
 msgstr "Δύσκολο"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Hardness"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "Hardware cursor"
@@ -27584,6 +27634,10 @@ msgstr "Αιώρηση και αναπήδηση"
 #, fuzzy
 msgid "Hover drift"
 msgstr "Μετατόπιση αιώρησης"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Hover speed"
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -29646,6 +29700,10 @@ msgstr "Απόσταση ενεργοποίησης καμικάζι"
 #, fuzzy
 msgid "kbot"
 msgstr "kbot"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Kbot speed"
+msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #: src/skins/SkinTrialBar.tsx
@@ -31824,6 +31882,10 @@ msgstr "Λείπουν ο χάρτης και το παιχνίδι"
 msgid "Map compiler"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Map default"
+msgstr ""
+
 #: src/content/pages/components/ReplayMap3D.tsx
 msgid "Map features"
 msgstr ""
@@ -32041,7 +32103,6 @@ msgid "Mapping tools"
 msgstr "Εργαλεία χαρτών"
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Mapping wiki"
 msgstr "Wiki χαρτών"
@@ -32390,6 +32451,10 @@ msgstr "Μέγιστος αριθμός στο παιχνίδι"
 msgid "Maximum in play (old name)"
 msgstr "Μέγιστος αριθμός στο παιχνίδι (παλιό όνομα)"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Maximum metal"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Maximum pitch"
@@ -32410,6 +32475,10 @@ msgstr "Μέγιστη κλίση εδάφους"
 #, fuzzy
 msgid "Maximum water depth"
 msgstr "Μέγιστο βάθος νερού"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Maximum wind"
+msgstr ""
 
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/lego/pages/components/ModelViewport.tsx
@@ -32752,6 +32821,10 @@ msgstr "Μικροχάρτης του {mapName}"
 msgid "Minimap of {mapTitle}"
 msgstr "Μικροχάρτης του {mapTitle}"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Minimum colour"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Minimum damage falloff"
@@ -32771,6 +32844,10 @@ msgstr "Ελάχιστη ζημιά κλιμακούμενη με την εμβ�
 #, fuzzy
 msgid "Minimum water depth"
 msgstr "Ελάχιστο βάθος νερού"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Minimum wind"
+msgstr ""
 
 #: src/lego/pages/components/AxisCompass.tsx
 #, fuzzy
@@ -37772,6 +37849,7 @@ msgstr "ανενεργό"
 
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -37949,6 +38027,7 @@ msgstr "Παλαιότερα"
 
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #: src/widgets/pages/WidgetsPage.tsx
@@ -40298,6 +40377,10 @@ msgstr "Απλό"
 msgid "plane"
 msgstr "επίπεδο"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Plane colour"
+msgstr ""
+
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -42488,6 +42571,10 @@ msgstr "Επανυπολογισμός κανονικών διανυσμάτων
 msgid "received"
 msgstr "ελήφθη"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Receives tracks"
+msgstr ""
+
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Recent"
@@ -42651,6 +42738,10 @@ msgstr "Στρατολόγηση"
 #, fuzzy
 msgid "Red"
 msgstr "Κόκκινο"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Red absorption"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -43284,6 +43375,11 @@ msgstr "Αφαίρεση της ετικέτας {tag}"
 #, fuzzy
 msgid "Remove team {team}"
 msgstr "Αφαίρεση της ομάδας {team}"
+
+#. placeholder {0}: row.index
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Remove terrain type {0}"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -47374,6 +47470,10 @@ msgstr "πλοίο"
 msgid "Ship"
 msgstr "Πλοίο"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ship speed"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Shockwave propagation speed"
@@ -47552,6 +47652,10 @@ msgstr "Εμφάνιση του αρχείου καταγραφής της μη�
 #, fuzzy
 msgid "Show me the scratch game"
 msgstr "Εμφάνιση του πρόχειρου παιχνιδιού"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Show metal automatically"
+msgstr ""
 
 #: src/workshop/pages/components/AssetPreview.tsx
 #, fuzzy
@@ -50222,6 +50326,10 @@ msgstr "Συζητήστε το στο {0}, που υπάρχει στη λίσ�
 msgid "tank"
 msgstr "άρμα"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Tank speed"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Target server"
@@ -50421,10 +50529,18 @@ msgstr "Αλλαγές εδάφους"
 msgid "Terrain hardness"
 msgstr "Σκληρότητα εδάφους"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Terrain is not deformable"
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain tools"
 msgstr "Εργαλεία εδάφους"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Terrain types"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -56476,6 +56592,7 @@ msgstr "Οι επιλεγμένες μονάδες επιτρέπονται. Α�
 msgid "Tidal generation"
 msgstr "Παλιρροιακή παραγωγή"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Tidal strength"
@@ -57459,6 +57576,10 @@ msgstr "Πληκτρολογήστε θέση και πατήστε Enter"
 msgid "Type and press Enter"
 msgstr "Πληκτρολογήστε και πατήστε Enter"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Type index (0 to 255)"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Type map (-z)"
@@ -57774,6 +57895,10 @@ msgstr "Μονάδα {def}"
 msgid "unit {place}"
 msgstr "μονάδα {place}"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit ambient"
+msgstr ""
+
 #: src/content/storageLabels.ts
 msgid "Unit build icons"
 msgstr ""
@@ -57841,6 +57966,10 @@ msgstr "Η μονάδα καταστράφηκε, {when}"
 #, fuzzy
 msgid "Unit details"
 msgstr "Λεπτομέρειες μονάδας"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit diffuse"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -57919,6 +58048,14 @@ msgstr "Script μονάδας"
 #, fuzzy
 msgid "Unit script source"
 msgstr "Πηγαίος κώδικας script μονάδας"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit shadow density"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit specular"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -59217,6 +59354,10 @@ msgstr "Φωνητικό απόσπασμα"
 msgid "voiceover"
 msgstr "αφήγηση"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Void water"
+msgstr ""
+
 #: src/conquest/planets.ts
 #, fuzzy
 msgid "Volcanic"
@@ -59555,6 +59696,10 @@ msgstr "Νερό"
 #, fuzzy
 msgid "Water colour"
 msgstr "Χρώμα νερού"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Water damage"
+msgstr ""
 
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy

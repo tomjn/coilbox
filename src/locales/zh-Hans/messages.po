@@ -11301,6 +11301,10 @@ msgstr "添加出生点"
 msgid "Add tag…"
 msgstr "添加标签…"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Add terrain type"
+msgstr ""
+
 #. placeholder {0}: shown.length
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -13868,6 +13872,10 @@ msgstr "基地建筑 {number}"
 msgid "Base color"
 msgstr "基础色"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Base colour"
+msgstr ""
+
 #: src/lego/buildingPlans.ts
 #, fuzzy
 msgid "Base height"
@@ -14199,7 +14207,7 @@ msgstr "开始征服"
 msgid "Begin warpath"
 msgstr "开始征途"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/index.ts
 #, fuzzy
 msgid "Beginner guide"
 msgstr "新手指南"
@@ -14375,6 +14383,10 @@ msgstr "阻挡地面"
 #, fuzzy
 msgid "Blue"
 msgstr "蓝色"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Blue absorption"
+msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -17264,6 +17276,14 @@ msgstr "关闭工具"
 #, fuzzy
 msgid "Closeness targeting weight"
 msgstr "距离目标选择权重"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Cloud colour"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Cloud density"
+msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
@@ -24024,6 +24044,10 @@ msgstr "正在解压…"
 msgid "Extraction depth"
 msgstr "开采深度"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Extractor radius"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 msgid "F11 and the button in the top bar also switch it."
 msgstr ""
@@ -24985,11 +25009,19 @@ msgstr "沿平滑后的地图飞行"
 msgid "Fog colour"
 msgstr "雾色"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Fog end"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Fog of war"
 msgstr "战争迷雾"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Fog start"
+msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -26062,6 +26094,7 @@ msgid "Game: <0>{onlyGameName}</0>"
 msgstr "游戏：<0>{onlyGameName}</0>"
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Gameplay"
 msgstr "游戏玩法"
@@ -26497,6 +26530,7 @@ msgid "grass"
 msgstr "草"
 
 #: src/content/unitFieldNotes.ts
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Gravity"
 msgstr "重力"
@@ -26530,6 +26564,10 @@ msgstr "灰度，白色 = 高，黑色 = 低"
 #, fuzzy
 msgid "Green"
 msgstr "绿色"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Green absorption"
+msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -26617,6 +26655,14 @@ msgstr "地面痕迹宽度"
 #, fuzzy
 msgid "Ground mark width (old name)"
 msgstr "地面痕迹宽度（旧名称）"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ground shadow density"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ground specular"
+msgstr ""
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -26713,6 +26759,10 @@ msgstr "挂接于"
 #, fuzzy
 msgid "Hard"
 msgstr "困难"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Hardness"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "Hardware cursor"
@@ -27576,6 +27626,10 @@ msgstr "悬浮并上下浮动"
 #, fuzzy
 msgid "Hover drift"
 msgstr "气垫漂移"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Hover speed"
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -29637,6 +29691,10 @@ msgstr "自杀攻击触发距离"
 #, fuzzy
 msgid "kbot"
 msgstr "kbot"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Kbot speed"
+msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #: src/skins/SkinTrialBar.tsx
@@ -31813,6 +31871,10 @@ msgstr "缺少地图和游戏"
 msgid "Map compiler"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Map default"
+msgstr ""
+
 #: src/content/pages/components/ReplayMap3D.tsx
 msgid "Map features"
 msgstr ""
@@ -32030,7 +32092,6 @@ msgid "Mapping tools"
 msgstr "地图制作工具"
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Mapping wiki"
 msgstr "地图制作 Wiki"
@@ -32378,6 +32439,10 @@ msgstr "同时在场上限"
 msgid "Maximum in play (old name)"
 msgstr "同时在场上限（旧名称）"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Maximum metal"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Maximum pitch"
@@ -32398,6 +32463,10 @@ msgstr "最大坡度"
 #, fuzzy
 msgid "Maximum water depth"
 msgstr "最大水深"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Maximum wind"
+msgstr ""
 
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/lego/pages/components/ModelViewport.tsx
@@ -32740,6 +32809,10 @@ msgstr "{mapName} 的小地图"
 msgid "Minimap of {mapTitle}"
 msgstr "{mapTitle} 的小地图"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Minimum colour"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Minimum damage falloff"
@@ -32759,6 +32832,10 @@ msgstr "按射程缩放的最小伤害"
 #, fuzzy
 msgid "Minimum water depth"
 msgstr "最小水深"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Minimum wind"
+msgstr ""
 
 #: src/lego/pages/components/AxisCompass.tsx
 #, fuzzy
@@ -37758,6 +37835,7 @@ msgstr "关"
 
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -37935,6 +38013,7 @@ msgstr "最早优先"
 
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #: src/widgets/pages/WidgetsPage.tsx
@@ -40282,6 +40361,10 @@ msgstr "普通"
 msgid "plane"
 msgstr "平面"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Plane colour"
+msgstr ""
+
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -42470,6 +42553,10 @@ msgstr "重新计算法线"
 msgid "received"
 msgstr "已接收"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Receives tracks"
+msgstr ""
+
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Recent"
@@ -42633,6 +42720,10 @@ msgstr "招募"
 #, fuzzy
 msgid "Red"
 msgstr "红色"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Red absorption"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -43265,6 +43356,11 @@ msgstr "移除标签 {tag}"
 #, fuzzy
 msgid "Remove team {team}"
 msgstr "移除队伍 {team}"
+
+#. placeholder {0}: row.index
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Remove terrain type {0}"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -47351,6 +47447,10 @@ msgstr "舰船"
 msgid "Ship"
 msgstr "舰船"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ship speed"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Shockwave propagation speed"
@@ -47529,6 +47629,10 @@ msgstr "显示引擎日志"
 #, fuzzy
 msgid "Show me the scratch game"
 msgstr "显示临时游戏"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Show metal automatically"
+msgstr ""
 
 #: src/workshop/pages/components/AssetPreview.tsx
 #, fuzzy
@@ -50192,6 +50296,10 @@ msgstr "在 {0} 中讨论，它在你的聊天列表中。"
 msgid "tank"
 msgstr "坦克"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Tank speed"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Target server"
@@ -50391,10 +50499,18 @@ msgstr "地形改动"
 msgid "Terrain hardness"
 msgstr "地形硬度"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Terrain is not deformable"
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain tools"
 msgstr "地形工具"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Terrain types"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -56445,6 +56561,7 @@ msgstr "勾选的单位允许使用。取消勾选即可禁用该单位，引擎
 msgid "Tidal generation"
 msgstr "潮汐发电"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Tidal strength"
@@ -57428,6 +57545,10 @@ msgstr "输入位置并按 Enter"
 msgid "Type and press Enter"
 msgstr "输入后按 Enter"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Type index (0 to 255)"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Type map (-z)"
@@ -57743,6 +57864,10 @@ msgstr "单位 {def}"
 msgid "unit {place}"
 msgstr "单位 {place}"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit ambient"
+msgstr ""
+
 #: src/content/storageLabels.ts
 msgid "Unit build icons"
 msgstr ""
@@ -57810,6 +57935,10 @@ msgstr "单位被摧毁，{when}"
 #, fuzzy
 msgid "Unit details"
 msgstr "单位详情"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit diffuse"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -57888,6 +58017,14 @@ msgstr "单位脚本"
 #, fuzzy
 msgid "Unit script source"
 msgstr "单位脚本源码"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit shadow density"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit specular"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -59186,6 +59323,10 @@ msgstr "语音片段"
 msgid "voiceover"
 msgstr "旁白"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Void water"
+msgstr ""
+
 #: src/conquest/planets.ts
 #, fuzzy
 msgid "Volcanic"
@@ -59524,6 +59665,10 @@ msgstr "水"
 #, fuzzy
 msgid "Water colour"
 msgstr "水的颜色"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Water damage"
+msgstr ""
 
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy

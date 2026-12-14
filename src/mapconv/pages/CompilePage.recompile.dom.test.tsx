@@ -67,10 +67,12 @@ vi.mock("./components/mapDetailTexture", () => ({
   useFolderSplats: () => undefined,
 }));
 vi.mock("./components/MapinfoOptions", () => ({
+  GameplayOptions: () => null,
   IdentityOptions: () => null,
   SkyOptions: () => null,
   StartPositionOptions: () => null,
   TerrainHardnessField: () => null,
+  TerrainTypeOptions: () => null,
   WaterOptions: () => null,
 }));
 vi.mock("./components/PlayabilityPanel", () => ({
