@@ -142,6 +142,11 @@ export interface TerrainFrame {
    * line where it sinks below the coast would show as a ruled band.
    */
   greyBeyond: boolean;
+  /**
+   * Fade the land past the edge to clear rather than into `far`, so it fades
+   * onto the planet drawn under a globe map. The material must be transparent.
+   */
+  clear?: boolean;
 }
 
 const VERTEX_HEAD = /* glsl */ `
@@ -182,6 +187,7 @@ uniform vec4 uTerrainFrame;
 uniform float uTerrainHaze;
 uniform vec3 uTerrainFar;
 uniform float uTerrainGreyBeyond;
+uniform float uTerrainClear;
 // Rivers (rivers.ts): how far the nearest river's edge is, over the same
 // picture as vTerrainUv, as a share of uRiverSpan's two reaches.
 uniform sampler2D uRiverField;
@@ -466,6 +472,7 @@ if (uTerrainHaze > 0.0) {
 }
 // Fully hazed ground is the background colour, so skip the work there.
 if (terrainPast >= uTerrainHaze && uTerrainHaze > 0.0) {
+  if (uTerrainClear > 0.5) discard;
   diffuseColor.rgb = uTerrainFar;
 } else {
   vec4 nh = texture2D(uTerrainNormals, vTerrainUv);
@@ -1208,7 +1215,9 @@ const HAZE = /* glsl */ `
     float grey = dot(lit, vec3(0.2126, 0.7152, 0.0722));
     lit = mix(lit, vec3(grey), 0.35 * beyond * landHere);
     lit *= 1.0 - 0.12 * beyond * landHere;
-    lit = mix(lit, uTerrainFar, smoothstep(0.0, uTerrainHaze, terrainPast));
+    float gone = smoothstep(0.0, uTerrainHaze, terrainPast);
+    if (uTerrainClear > 0.5) diffuseColor.a *= 1.0 - gone;
+    else lit = mix(lit, uTerrainFar, gone);
   }
 `;
 
@@ -1405,6 +1414,10 @@ export function applyTerrainShader(
     };
     shader.uniforms.uTerrainGreyBeyond = {
       value: frame?.greyBeyond ? 1 : 0,
+    };
+    // The bake keeps every texel, so only the drawn ground fades to clear.
+    shader.uniforms.uTerrainClear = {
+      value: frame?.clear && bake?.kind !== "draw" ? 1 : 0,
     };
     // Rivers, which the detail draws and the roads bridge.
     const rivers = detail ? shading.ground?.river : undefined;

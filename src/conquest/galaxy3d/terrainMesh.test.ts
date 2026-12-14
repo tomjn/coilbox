@@ -672,15 +672,38 @@ describe("the baked ground detail", () => {
     it("bends a sheet drawn without the bake", () => {
       const globe = view(70);
       const { sheet, ring } = build("temperate", false, globe);
-      expect(ring.material).toBe(sheet.mesh.material);
-      const { uniforms, vertex } = fragmentOf(
-        sheet.mesh.material as THREE.Material,
-      );
-      expect(uniforms.uGlobeRadius.value).toBe(70);
+      for (const material of [sheet.mesh.material, ring.material]) {
+        const { uniforms } = fragmentOf(material as THREE.Material);
+        expect(uniforms.uGlobeRadius.value).toBe(70);
+      }
+      const { vertex } = fragmentOf(sheet.mesh.material as THREE.Material);
       // The terrain's own varyings still come after the bent position.
       expect(vertex.indexOf("globeBend(mvPosition.xyz)")).toBeLessThan(
         vertex.indexOf("vTerrainPos = "),
       );
+    });
+
+    it("fades the land past the edge onto the planet on a globe only", () => {
+      for (const detail of [true, false]) {
+        const flat = build("temperate", detail, view(0));
+        if (!detail) expect(flat.ring.material).toBe(flat.sheet.mesh.material);
+        const flatRing = fragmentOf(flat.ring.material as THREE.Material);
+        expect(flatRing.uniforms.uTerrainClear.value).toBe(0);
+        expect((flat.ring.material as THREE.Material).transparent).toBe(false);
+
+        const { sheet, ring } = build("temperate", detail, view(70));
+        expect(ring.material).not.toBe(sheet.mesh.material);
+        const past = fragmentOf(ring.material as THREE.Material);
+        expect(past.uniforms.uTerrainClear.value).toBe(1);
+        expect((ring.material as THREE.Material).transparent).toBe(true);
+        expect((ring.material as THREE.Material).depthWrite).toBe(true);
+        // The sheet stays opaque, and the bake keeps every texel.
+        expect((sheet.mesh.material as THREE.Material).transparent).toBe(false);
+        if (sheet.bake) {
+          const bake = fragmentOf(sheet.bake.material as THREE.Material);
+          expect(bake.uniforms.uTerrainClear.value).toBe(0);
+        }
+      }
     });
 
     it("lights the land and the glint from the eye it is given", () => {

@@ -228,6 +228,12 @@ export interface TerrainSheet {
    * for another frame.
    */
   prepare(renderer: THREE.WebGLRenderer): boolean;
+  /**
+   * The colour at the edge of the map's picture, which the land past the edge
+   * hazes into. It changes in place when a picture that is still loading
+   * arrives.
+   */
+  far: THREE.Color;
 }
 
 /**
@@ -436,6 +442,8 @@ export function buildTerrainMesh(
   // The haze's colour, and the background's. An apron round a picture still
   // loading takes the placeholder's until the picture arrives.
   const far = new THREE.Color(PLACEHOLDER_COLOR);
+  // On a globe the land past the edge fades onto the planet under it.
+  const onGlobe = !!globe && globe.radius.value !== 0;
   const hazeTo = (picture: ColorPixels) => {
     const [r, g, b] = (ext ? outerRingColor : commonEdgeColor)(picture);
     far.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
@@ -456,6 +464,7 @@ export function buildTerrainMesh(
       ),
       far,
       greyBeyond: !apron,
+      clear: onGlobe,
     };
   }
   const ring = margin
@@ -545,7 +554,16 @@ export function buildTerrainMesh(
     disposables.push(bake);
   } else {
     applyTerrainShader(mat, shading, disposables);
+    // Fading to clear makes the ring transparent, which the sheet must not be.
+    if (ring && onGlobe) {
+      const ringMat = new THREE.MeshBasicMaterial();
+      disposables.push(ringMat);
+      applyTerrainShader(ringMat, shading, disposables);
+      ring.material = ringMat;
+      pictured.push(ringMat);
+    }
   }
+  if (ring && onGlobe) (ring.material as THREE.Material).transparent = true;
   // Mipmaps alone blur ground seen at an angle, which is how the camera sees
   // it. Set from the GPU once the renderer is known, outside performance mode.
   let anisotropy = 1;
@@ -646,6 +664,7 @@ export function buildTerrainMesh(
   return {
     mesh,
     bake,
+    far,
     prepare(renderer) {
       if (!prepared) {
         prepared = true;
