@@ -7,10 +7,16 @@ import {
   createTerrainSurface,
   type HeightGrid,
   TERRAIN_MAX_SEGMENTS,
+  VIEW_FOV_DEGREES,
 } from "../terrain";
 import type { TerrainExtension } from "../terrainMesh";
 import { planTowns } from "../towns";
-import { buildForestLayer, FOREST_NAME } from "./forestLayer";
+import {
+  buildForestLayer,
+  DISTANT_PIXELS,
+  FOREST_NAME,
+  type TreeLevel,
+} from "./forestLayer";
 import { plantMapForest } from "./plant";
 
 const SIDE = 41;
@@ -110,11 +116,12 @@ const build = (
   return { scene, layer, meshes, surface, towns };
 };
 
-/** Every tree's place, read back from the meshes drawn near. */
-const places = (meshes: THREE.Mesh[]) => {
+/** Every tree's place, read back from the meshes drawn at `level`. */
+const places = (meshes: THREE.Mesh[], level: TreeLevel = "near") => {
   const seen = new Set<THREE.BufferAttribute>();
   const out: [number, number][] = [];
   for (const m of meshes) {
+    if (m.userData.level !== level) continue;
     const at = m.geometry.getAttribute("aAt") as THREE.BufferAttribute;
     if (seen.has(at)) continue;
     seen.add(at);
@@ -124,15 +131,28 @@ const places = (meshes: THREE.Mesh[]) => {
 };
 
 describe("buildForestLayer", () => {
-  it("draws every tree it plants, once near and once far", () => {
+  it("draws every tree it plants, once near, once far and once distant", () => {
     const { layer, meshes } = build();
     expect(layer).toBeDefined();
     expect(layer?.count).toBeGreaterThan(1000);
     expect(places(meshes).length).toBe(layer?.count);
-    let near = 0;
+    const drawn: Record<TreeLevel, number> = { near: 0, far: 0, distant: 0 };
     for (const m of meshes)
-      near += (m.geometry as THREE.InstancedBufferGeometry).instanceCount;
-    expect(near).toBe((layer?.count ?? 0) * 2);
+      drawn[m.userData.level as TreeLevel] += m.userData.trees;
+    expect(drawn).toEqual({
+      near: layer?.count,
+      far: layer?.count,
+      distant: layer?.count,
+    });
+  });
+
+  it("draws the same trees distant as near", () => {
+    const { meshes } = build();
+    const key = (level: TreeLevel) =>
+      places(meshes, level)
+        .map(([x, z]) => `${x},${z}`)
+        .sort();
+    expect(key("distant")).toEqual(key("near"));
   });
 
   it("builds nothing without weights", () => {
@@ -144,7 +164,7 @@ describe("buildForestLayer", () => {
     let rock = 0;
     let other = 0;
     for (const m of meshes) {
-      const n = (m.geometry as THREE.InstancedBufferGeometry).instanceCount;
+      const n: number = m.userData.trees;
       if ((m.material as THREE.ShaderMaterial).uniforms.uRock.value) rock += n;
       else other += n;
     }
@@ -213,17 +233,60 @@ describe("buildForestLayer", () => {
     });
   });
 
-  it("shows a tile near or far, never both", () => {
-    const { layer, meshes } = build();
+  /** The trees drawn, and their triangles and draw calls, from `y` up. */
+  const drawnFrom = (
+    layer: NonNullable<ReturnType<typeof build>["layer"]>,
+    meshes: THREE.Mesh[],
+    y: number,
+  ) => {
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2500);
-    const shown = () => meshes.filter((m) => m.visible).length;
-    camera.position.set(0, 400, 0);
-    layer?.update(camera, 900);
-    expect(shown()).toBe(meshes.length / 2);
-    const far = new Set(meshes.filter((m) => m.visible));
-    camera.position.set(0, 3, 0);
-    layer?.update(camera, 900);
-    expect(shown()).toBe(meshes.length / 2);
-    expect(meshes.some((m) => m.visible && !far.has(m))).toBe(true);
+    camera.position.set(0, y, 0);
+    layer.update(camera, 900);
+    const out = { trees: 0, triangles: 0, calls: 0, levels: new Set() };
+    for (const m of meshes) {
+      if (!m.visible) continue;
+      out.trees += m.userData.trees;
+      out.triangles += m.userData.shapeTriangles * m.userData.trees;
+      out.calls++;
+      out.levels.add(m.userData.level);
+    }
+    return out;
+  };
+
+  it("draws each tree once, whatever the distance", () => {
+    const { layer, meshes } = build();
+    if (!layer) throw new Error("no forest");
+    for (const y of [3, 30, 150, 400, 2000]) {
+      expect(drawnFrom(layer, meshes, y).trees, `from ${y}`).toBe(layer.count);
+    }
+    // Close in, every tile is near, and from far off every block is distant.
+    expect([...drawnFrom(layer, meshes, 3).levels]).toContain("near");
+    expect([...drawnFrom(layer, meshes, 2000).levels]).toEqual(["distant"]);
+  });
+
+  it("draws a forest a pixel or two high in few triangles and few calls", () => {
+    const { layer, meshes } = build();
+    if (!layer) throw new Error("no forest");
+    // From 60 up a tree is a few pixels high, so every tile is far.
+    const far = drawnFrom(layer, meshes, 60);
+    expect([...far.levels]).toEqual(["far"]);
+    const distant = drawnFrom(layer, meshes, 2000);
+    // At most a spruce's 16 triangles a tree, under half the far shapes'.
+    expect(distant.triangles / layer.count).toBeLessThanOrEqual(16);
+    expect(distant.triangles).toBeLessThan(far.triangles / 2);
+    // Each block of 4 by 4 tiles draws each kind in one call.
+    expect(distant.calls * 4).toBeLessThan(far.calls);
+  });
+
+  it("swaps a tree to its distant shape below DISTANT_PIXELS high", () => {
+    const { layer, meshes } = build();
+    if (!layer) throw new Error("no forest");
+    // A tree 0.25 high, DISTANT_PIXELS high on a view 900 pixels tall.
+    const half = Math.tan((VIEW_FOV_DEGREES * Math.PI) / 360);
+    const at = (0.25 * 900) / (2 * DISTANT_PIXELS * half);
+    expect(drawnFrom(layer, meshes, at * 0.8).levels.has("distant")).toBe(
+      false,
+    );
+    expect([...drawnFrom(layer, meshes, at * 1.5).levels]).toEqual(["distant"]);
   });
 });

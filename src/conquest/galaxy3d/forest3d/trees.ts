@@ -13,7 +13,10 @@ import {
 import { noise3 } from "../landmarks/kit";
 import { SPECIES, type Species } from "./placement";
 
-/** A crown: a lumpy ball, flattened underneath. */
+/**
+ * A crown: a lumpy ball, flattened underneath. A `detail` below 0 makes the
+ * ball an octahedron, the fewest triangles that still have a top and sides.
+ */
 function crown(
   detail: number,
   centre: number,
@@ -21,7 +24,10 @@ function crown(
   lumps: number,
   seed: number,
 ): THREE.BufferGeometry {
-  const ball = new THREE.IcosahedronGeometry(1, detail);
+  const ball =
+    detail < 0
+      ? new THREE.OctahedronGeometry(1, 0)
+      : new THREE.IcosahedronGeometry(1, detail);
   ball.deleteAttribute("uv");
   ball.deleteAttribute("normal");
   const g = mergeVertices(ball);
@@ -94,14 +100,20 @@ function tiers(
   return g;
 }
 
-/** A trunk, tapering to `top`. */
-function trunk(sides: number, r: number, top: number): THREE.BufferGeometry {
+/** A trunk, tapering to `top`. `indexed` keeps the vertices its sides share. */
+function trunk(
+  sides: number,
+  r: number,
+  top: number,
+  indexed = false,
+): THREE.BufferGeometry {
   const c = new THREE.CylinderGeometry(r * 0.55, r, top, sides, 1, true);
   c.translate(0, top / 2, 0);
   c.deleteAttribute("uv");
   const n = c.getAttribute("position").count;
   c.setAttribute("up", new THREE.BufferAttribute(new Float32Array(n), 1));
   c.setAttribute("foliage", new THREE.BufferAttribute(new Float32Array(n), 1));
+  if (indexed) return c;
   const g = c.toNonIndexed();
   c.dispose();
   return g;
@@ -245,18 +257,75 @@ export function treeGeometry(
   }
 }
 
-/** Triangles in each kind's shapes, near then far, for a report. */
-export function treeTriangles(): Record<string, [number, number]> {
-  const out: Record<string, [number, number]> = {};
+/**
+ * The shape of `species` for a tree drawn a pixel or two high, where the far
+ * shape's triangles are smaller than a pixel. It keeps the far shape's crown
+ * and stem in the fewest triangles, and shares its vertices between them, so
+ * each tree runs the vertex shader a handful of times.
+ */
+export function distantTreeGeometry(species: Species): THREE.BufferGeometry {
+  const parts = ((): THREE.BufferGeometry[] => {
+    switch (species.id) {
+      case "oak":
+        return [crown(-1, 0.5, [0.5, 0.5], 0.3, 1.3)];
+      case "beech":
+        return [crown(-1, 0.5, [0.5, 0.5], 0.26, 4.1)];
+      case "spruce":
+        return [tiers(4, 1, 0.1, 0.5)];
+      case "pine":
+        return [
+          crown(-1, 0.8, [0.5, 0.2], 0.24, 7.7),
+          trunk(3, 0.07, 0.75, true),
+        ];
+      case "birch":
+        return [
+          crown(-1, 0.6, [0.5, 0.4], 0.3, 9.2),
+          trunk(3, 0.06, 0.6, true),
+        ];
+      case "boulder":
+        return [crown(-1, 0.3, [0.5, 0.7], 0.34, 13.4)];
+      case "crag":
+        return [crown(-1, 0.3, [0.5, 0.62], 0.4, 17.8)];
+      case "cactus":
+        return [trunk(3, 0.16, 1, true)];
+      case "palm":
+        return [
+          crown(-1, 0.9, [0.5, 0.14], 0.3, 21.3),
+          trunk(3, 0.05, 0.9, true),
+        ];
+      case "acacia":
+        return [
+          crown(-1, 0.86, [0.5, 0.16], 0.24, 25.1),
+          trunk(3, 0.05, 0.8, true),
+        ];
+      case "snag":
+        return [trunk(3, 0.16, 1, true)];
+      case "shrub":
+        return [crown(-1, 0.42, [0.5, 0.55], 0.22, 11.9)];
+    }
+  })();
+  const merged = mergeGeometries(parts);
+  if (!merged) throw new Error("A tree's parts cannot be merged.");
+  for (const p of parts) p.dispose();
+  return merged;
+}
+
+/** How many triangles `g` draws, indexed or not. */
+export function trianglesOf(g: THREE.BufferGeometry): number {
+  return (g.index ?? g.getAttribute("position")).count / 3;
+}
+
+/** Triangles in each kind's shapes, near, far, then distant, for a report. */
+export function treeTriangles(): Record<string, [number, number, number]> {
+  const out: Record<string, [number, number, number]> = {};
   for (const s of SPECIES) {
-    const near = treeGeometry(s, false);
-    const far = treeGeometry(s, true);
-    out[s.id] = [
-      near.getAttribute("position").count / 3,
-      far.getAttribute("position").count / 3,
+    const shapes = [
+      treeGeometry(s, false),
+      treeGeometry(s, true),
+      distantTreeGeometry(s),
     ];
-    near.dispose();
-    far.dispose();
+    out[s.id] = shapes.map(trianglesOf) as [number, number, number];
+    for (const g of shapes) g.dispose();
   }
   return out;
 }
