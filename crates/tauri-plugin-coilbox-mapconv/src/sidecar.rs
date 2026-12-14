@@ -70,6 +70,9 @@ pub struct CompileOpts {
     #[serde(default)]
     pub smooth: bool, // -smooth (lone flag)
     pub features: Option<String>,      // -features
+    pub mip1: Option<String>,          // -mip1
+    pub mip2: Option<String>,          // -mip2
+    pub mip3: Option<String>,          // -mip3
 }
 
 /// A `mapdecompile` request. `mapfile` is a filename, NOT a path: mapdecompile
@@ -140,6 +143,12 @@ pub fn build_compile_args(o: &CompileOpts) -> Vec<String> {
     if let Some(v) = &o.features {
         a.push("-features".into());
         a.push(v.clone());
+    }
+    for (flag, v) in [("-mip1", &o.mip1), ("-mip2", &o.mip2), ("-mip3", &o.mip3)] {
+        if let Some(v) = v {
+            a.push(flag.into());
+            a.push(v.clone());
+        }
     }
     a
 }
@@ -216,6 +225,9 @@ mod tests {
             noclamp: false,
             smooth: false,
             features: None,
+            mip1: None,
+            mip2: None,
+            mip3: None,
         }
     }
 
@@ -244,6 +256,9 @@ mod tests {
             "-ccount",
             "-th",
             "-features",
+            "-mip1",
+            "-mip2",
+            "-mip3",
         ] {
             assert!(!a.contains(&flag.to_string()), "{flag} should be absent");
         }
@@ -261,6 +276,18 @@ mod tests {
         // -noclamp must be the last token (nothing pushed after it here).
         let idx = a.iter().position(|s| s == "-noclamp").unwrap();
         assert_eq!(idx, a.len() - 1, "-noclamp must not be followed by a value");
+    }
+
+    /// Each mip texture is a flag and path pair, and a level without one is left out.
+    #[test]
+    fn compile_mip_textures_are_two_tokens() {
+        let mut o = base_compile();
+        o.mip1 = Some("/maps/far.png".into());
+        o.mip3 = Some("/maps/farthest.png".into());
+        let a = build_compile_args(&o);
+        assert!(a.windows(2).any(|w| w[0] == "-mip1" && w[1] == "/maps/far.png"));
+        assert!(a.windows(2).any(|w| w[0] == "-mip3" && w[1] == "/maps/farthest.png"));
+        assert!(!a.contains(&"-mip2".to_string()));
     }
 
     /// -ct is emitted as an integer pair.
