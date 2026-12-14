@@ -74,6 +74,7 @@ import {
   terrainSpecOf,
   VIEW_FOV_DEGREES,
 } from "./terrain";
+import { hasKeptBake } from "./terrainBake";
 import {
   type TerrainPixels,
   useTerrainHeights,
@@ -822,6 +823,17 @@ export function GalaxyView({
   }, [levelled, performanceMode, terrainSpec, terrainBiomes, galaxy]);
   const { pending: forestPending, planted: plantedForest } =
     usePlantedForest(forestInput);
+  // What the ground's bake is drawn from, so a later view of the same land
+  // shows it with no bake. The forest is the same object only when it was
+  // planted from the same levelled land. See `KeptBake` in terrainBake.ts.
+  const projection = galaxy.terrain?.projection ?? "flat";
+  const bakeKeep = useMemo(
+    () =>
+      terrainPixels && plantedForest
+        ? [terrainPixels, plantedForest, projection]
+        : undefined,
+    [terrainPixels, plantedForest, projection],
+  );
 
   // How far the scene is from its first finished picture, for the loading
   // screen: its shaders compiling, then the ground's bake tile by tile.
@@ -830,7 +842,7 @@ export function GalaxyView({
     | { stage: "ground"; done: number; total: number }
     // `total` is the bake's tiles, on a map with a bake.
     | { stage: "ready"; total?: number }
-  >({ stage: "shaders" });
+  >(() => (hasKeptBake(bakeKeep) ? { stage: "ready" } : { stage: "shaders" }));
   const relief = useMemo(
     () =>
       terrainColor &&
@@ -881,7 +893,8 @@ export function GalaxyView({
     const container = containerRef.current;
     if (!container) return;
     if (!levelled || forestPending) return;
-    setDrawn({ stage: "shaders" });
+    // Land shown before has its ground baked already, and nothing to wait for.
+    setDrawn(hasKeptBake(bakeKeep) ? { stage: "ready" } : { stage: "shaders" });
 
     // Unlike MapPreview3D there is no async asset load here — the whole scene
     // builds synchronously — so no `cancelled` flag is needed.
@@ -1059,6 +1072,7 @@ export function GalaxyView({
         terrainBiomes,
         forest?.cover,
         globe,
+        bakeKeep,
       );
       // Scenery. It loads in the background and never holds the map up.
       const models = galaxy.models;
@@ -2303,6 +2317,7 @@ export function GalaxyView({
     levelled,
     forestPending,
     plantedForest,
+    bakeKeep,
   ]);
 
   // After the scene's own effect, so on an unmount its cleanup has drawn its
