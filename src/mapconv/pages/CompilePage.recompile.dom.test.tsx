@@ -271,3 +271,26 @@ describe("Recompile over a draft holding another map", () => {
     expect(m.writeMapinfo.mock.calls[0][0].opts.seedFrom).toBeUndefined();
   });
 });
+
+describe("A texture restored from the saved draft", () => {
+  it("reads its map's look for the preview without overwriting the heights", async () => {
+    m.mapinfo.mockResolvedValue({ minHeight: -53, maxHeight: 430 });
+    m.draft = {
+      maintexture: "/other/texture.png",
+      outDir: "/other",
+      outSuffix: "other",
+      advanced: OTHER_MAP,
+    };
+    render(
+      <MemoryRouter>
+        <CompilePage />
+      </MemoryRouter>,
+    );
+    await waitFor(() => {
+      expect(m.mapinfo).toHaveBeenCalledWith({ path: "/other/texture.png" });
+    });
+    fireEvent.click(screen.getByText(/Advanced options/));
+    expect(number(/Min height/).value).toBe("200");
+    expect(number(/Max height/).value).toBe("800");
+  });
+});

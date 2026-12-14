@@ -224,6 +224,7 @@ export default function CompilePage() {
   // The decompiled heightmap that Recompile turned no-clamp on for.
   const autoNoclampFor = useRef<string | null>(null);
   const pickCount = useRef(0);
+  const [pickId, setPickId] = useState(0);
   function changeAdvanced(next: AdvancedCompileOpts) {
     const r = settleNoclamp(advanced, next, autoNoclampFor.current);
     autoNoclampFor.current = r.autoFor;
@@ -520,45 +521,15 @@ export default function CompilePage() {
     // The lookups below settle later. A newer pick makes their answers stale.
     const pick = ++pickCount.current;
     const stale = () => pick !== pickCount.current;
+    setPickId(pick);
     setMaintexture(path);
     setTextureInfo(null);
-    setAppearance(null);
-    setSkyboxSrc(null);
     setMapinfoSeed(fromDecompile ? dirname(path) : null);
     if (fromDecompile) {
       autoNoclampFor.current = null;
       setAdvanced(clearedForRecompile);
     }
     if (!path) return;
-    // A map may ship a skybox DDS next to mapinfo.lua; load it for the preview.
-    mcReadSkybox({ path })
-      .then((r) => {
-        if (!stale()) setSkyboxSrc(r.dataUrl ?? null);
-      })
-      .catch(() => {});
-    // Read mapinfo.lua (or .smf-header fallback) for the height range + the
-    // appearance hints the 3D preview uses. Prefill the height fields only when
-    // empty, so we never clobber values the user typed; reveal Advanced if found.
-    mcReadMapinfo({ path })
-      .then((info) => {
-        if (stale()) return;
-        setAppearance(info);
-        if (info.minHeight != null || info.maxHeight != null) {
-          setAdvanced((a) => ({
-            ...a,
-            minh:
-              a.minh.trim() === "" && info.minHeight != null
-                ? String(info.minHeight)
-                : a.minh,
-            maxh:
-              a.maxh.trim() === "" && info.maxHeight != null
-                ? String(info.maxHeight)
-                : a.maxh,
-          }));
-          setShowAdvanced(true);
-        }
-      })
-      .catch(() => {});
     try {
       const s = await mcSuggestSources({ texturePath: path });
       if (stale()) return;
@@ -571,6 +542,50 @@ export default function CompilePage() {
       // best-effort; leave fields as-is
     }
   }
+
+  // The map's own look for the preview: mapinfo.lua (or the .smf header) and
+  // any skybox DDS beside it. Keyed on the texture rather than run on a pick, so
+  // a texture restored from the saved draft or a project gets its look too.
+  // Empty height fields are filled from it, and Advanced opens when they are.
+  const advancedRef = useRef(advanced);
+  advancedRef.current = advanced;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pickId reads the look again when the same file is picked twice, as Recompile does after clearing the height fields
+  useEffect(() => {
+    setAppearance(null);
+    setSkyboxSrc(null);
+    if (!maintexture) return;
+    let live = true;
+    mcReadSkybox({ path: maintexture })
+      .then((r) => {
+        if (live) setSkyboxSrc(r.dataUrl ?? null);
+      })
+      .catch(() => {});
+    mcReadMapinfo({ path: maintexture })
+      .then((info) => {
+        if (!live) return;
+        setAppearance(info);
+        const a = advancedRef.current;
+        const minh = a.minh.trim() === "" && info.minHeight != null;
+        const maxh = a.maxh.trim() === "" && info.maxHeight != null;
+        if (!minh && !maxh) return;
+        setAdvanced((cur) => ({
+          ...cur,
+          minh:
+            cur.minh.trim() === "" && info.minHeight != null
+              ? String(info.minHeight)
+              : cur.minh,
+          maxh:
+            cur.maxh.trim() === "" && info.maxHeight != null
+              ? String(info.maxHeight)
+              : cur.maxh,
+        }));
+        setShowAdvanced(true);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [maintexture, pickId]);
 
   // Seed from incoming navigation state (once, on mount):
   // - `seedOpts`: a Projects "Compile" action — restore the full form from a
