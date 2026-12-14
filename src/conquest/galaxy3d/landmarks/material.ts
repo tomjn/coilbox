@@ -734,15 +734,19 @@ export function landmarkMaterial(
 }
 
 /** The few points that shine. They dim under fog with the rest. */
-export function glowMaterial(): THREE.ShaderMaterial {
+export function glowMaterial(
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
+): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     vertexColors: true,
-    uniforms: { uHidden: { value: 0 } },
+    uniforms: { uHidden: { value: 0 }, uGlobeRadius: radius },
     vertexShader: /* glsl */ `
 varying vec3 vColor;
+${GLOBE_BEND_GLSL}
 void main() {
   vColor = color;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(globeBend(world.xyz), 1.0);
 }`,
     fragmentShader: /* glsl */ `
 uniform float uHidden;

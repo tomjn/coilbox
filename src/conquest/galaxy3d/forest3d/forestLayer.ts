@@ -11,6 +11,7 @@
  */
 import * as THREE from "three";
 import { type PlanetId, planetOf } from "../../planets";
+import { bendSphere, FLAT_RADIUS } from "../globe/bend";
 import { type TerrainSurface, VIEW_FOV_DEGREES } from "../terrain";
 import { outerRingColor, type TerrainExtension } from "../terrainMesh";
 import {
@@ -51,6 +52,8 @@ export function buildForestLayer(
   extension: TerrainExtension,
   planetId: PlanetId,
   planted: PlantedForest,
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): ForestLayer {
   const planet = planetOf(planetId);
   const { forest } = planted;
@@ -89,6 +92,7 @@ export function buildForestLayer(
     planet,
     frame,
     planted.bounds,
+    radius,
   );
   const half = Math.tan((VIEW_FOV_DEGREES * Math.PI) / 360);
   return {
@@ -128,6 +132,8 @@ export function instancedTrees(
   shape: THREE.BufferGeometry,
   material: THREE.Material,
   trees: readonly TreeInstance[],
+  /** The planet's radius on a globe, so the bounds hold the bent trees. */
+  radius = 0,
 ): THREE.Mesh {
   const g = new THREE.InstancedBufferGeometry();
   for (const name of ["position", "normal", "up", "foliage"])
@@ -149,7 +155,10 @@ export function instancedTrees(
   g.setAttribute("aSize", new THREE.InstancedBufferAttribute(size, 3));
   g.setAttribute("aTree", new THREE.InstancedBufferAttribute(tree, 4));
   g.instanceCount = trees.length;
-  g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+  g.boundingSphere = bendSphere(
+    box.getBoundingSphere(new THREE.Sphere()),
+    radius,
+  );
   const mesh = new THREE.Mesh(g, material);
   mesh.raycast = () => {};
   return mesh;
@@ -169,6 +178,7 @@ function buildTiles(
   planet: ReturnType<typeof planetOf>,
   frame: ForestFrame,
   ground: PlantedForest["bounds"],
+  radius: THREE.IUniform<number>,
 ): Tile[] {
   const shapes = SPECIES.map((s) => {
     const near = treeGeometry(s, false);
@@ -187,6 +197,7 @@ function buildTiles(
               : undefined,
       },
       frame,
+      radius,
     );
     disposables.push(near, far, material);
     return { near, far, material };
@@ -277,15 +288,17 @@ function buildTiles(
       into.push(mesh);
     }
   }
-  // Each mesh is culled by its tile's own bounds, which hold every tree in it.
+  // Each mesh is culled by its tile's own bounds, which hold every tree in it,
+  // bent on a globe. The level of detail stays flat, as the camera it reads is.
   for (const [tileKey, tile] of tiles) {
     const sphere = (bounds.get(tileKey) as THREE.Box3).getBoundingSphere(
       new THREE.Sphere(),
     );
     tile.centre.copy(sphere.center);
     tile.radius = sphere.radius;
+    const culled = bendSphere(sphere, radius.value);
     for (const m of [...tile.near, ...tile.far])
-      m.geometry.boundingSphere = sphere;
+      m.geometry.boundingSphere = culled;
   }
   return [...tiles.values()];
 }

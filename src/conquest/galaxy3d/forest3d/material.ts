@@ -6,6 +6,7 @@
  */
 import * as THREE from "three";
 import type { Planet } from "../../planets";
+import { FLAT_RADIUS, GLOBE_BEND_GLSL } from "../globe/bend";
 import { TERRAIN_SUN } from "../terrain";
 
 const VERTEX = /* glsl */ `
@@ -22,7 +23,7 @@ varying float vFoliage;
 varying float vUp;
 varying float vY;
 varying vec4 vTree;
-
+${GLOBE_BEND_GLSL}
 float hash(vec3 p) {
   return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
 }
@@ -56,7 +57,7 @@ void main() {
   vUp = up;
   vY = p.y;
   vTree = aTree;
-  gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(globeBend(world), 1.0);
 }
 `;
 
@@ -219,6 +220,8 @@ export function treeMaterial(
     stem?: [number, number, number];
   },
   frame: ForestFrame | undefined,
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): THREE.ShaderMaterial {
   const forest = planet.forest ?? DRY_PLANTS;
   const colours = [
@@ -253,6 +256,7 @@ export function treeMaterial(
       },
       uHaze: { value: frame ? frame.haze : 0 },
       uFar: { value: frame ? frame.far : new THREE.Color() },
+      uGlobeRadius: radius,
     },
   });
 }

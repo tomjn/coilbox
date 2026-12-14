@@ -80,6 +80,20 @@ export function createBend(radius: number) {
   };
 }
 
+/**
+ * A sphere that holds the bent shape of everything inside `sphere`, for culling
+ * an object that keeps its bounds on a globe. Heights above the planet's surface
+ * stretch sideways by (R + y) / R, so the radius grows by that at the most.
+ */
+export function bendSphere(sphere: THREE.Sphere, radius: number): THREE.Sphere {
+  if (radius === 0) return sphere.clone();
+  const stretch = (radius + sphere.center.y + sphere.radius) / radius;
+  return new THREE.Sphere(
+    createBend(radius).bend(sphere.center),
+    sphere.radius * Math.max(1, stretch),
+  );
+}
+
 /** three.js's `project_vertex`, with the bend between the world and the view. */
 const BENT_PROJECT_VERTEX = /* glsl */ `
 vec4 mvPosition = vec4(transformed, 1.0);
