@@ -9701,6 +9701,10 @@ msgstr "Нового гравця просять завантажити {missing
 msgid "A newer game version is available to download."
 msgstr "Доступна для завантаження новіша версія гри."
 
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "A newer version of this game is out."
+msgstr ""
+
 #: src/scenario/pages/components/TriggerSteps.tsx
 #, fuzzy
 msgid "a number"
@@ -46710,6 +46714,10 @@ msgstr "Задайте папку завантажень у налаштуван
 msgid "Set a download folder to install maps."
 msgstr "Задайте папку завантаження, щоб встановлювати мапи."
 
+#: src/play/pages/components/GameUpdateButton.tsx
+msgid "Set a download folder to update games"
+msgstr ""
+
 #: src/multiplayer/battle/BonusButton.tsx
 #, fuzzy
 msgid "Set a resource bonus"
@@ -58403,6 +58411,7 @@ msgstr ""
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/pages/components/HubEngineList.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
+#: src/play/pages/components/GameUpdateButton.tsx
 #: src/skins/SkinInstallDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
@@ -58503,6 +58512,10 @@ msgstr "Джерело оновлень"
 msgid "Update the mission runtime"
 msgstr "Оновити середовище місій"
 
+#: src/play/pages/components/GameUpdateButton.tsx
+msgid "Update to {shownVersion}"
+msgstr ""
+
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #, fuzzy
 msgid "Update to latest"
@@ -58571,6 +58584,7 @@ msgid "updating…"
 msgstr "оновлення…"
 
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/play/pages/components/GameUpdateButton.tsx
 #, fuzzy
 msgid "Updating…"
 msgstr "Оновлення…"
@@ -58672,6 +58686,10 @@ msgstr "Використати"
 #, fuzzy
 msgid "Use \"{presetName}\""
 msgstr "Використати «{presetName}»"
+
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "Use {newest}"
+msgstr ""
 
 #: src/challenge/SubstitutedMapNote.tsx
 #, fuzzy
@@ -61460,6 +61478,10 @@ msgstr "У вас є {resolved} – це та сама гра іншої вер�
 #, fuzzy
 msgid "You have a game in progress on it, which goes too."
 msgstr "На ній у вас є незавершена гра, яка теж зникне."
+
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "You have a newer version of this game."
+msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy

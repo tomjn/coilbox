@@ -9701,6 +9701,10 @@ msgstr "新玩家在第一课之前会被要求下载 {missingNames}。请将其
 msgid "A newer game version is available to download."
 msgstr "有更新的游戏版本可下载。"
 
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "A newer version of this game is out."
+msgstr ""
+
 #: src/scenario/pages/components/TriggerSteps.tsx
 #, fuzzy
 msgid "a number"
@@ -46710,6 +46714,10 @@ msgstr "在内容文件夹设置中设置下载文件夹即可启用此功能。
 msgid "Set a download folder to install maps."
 msgstr "请设置下载文件夹以安装地图。"
 
+#: src/play/pages/components/GameUpdateButton.tsx
+msgid "Set a download folder to update games"
+msgstr ""
+
 #: src/multiplayer/battle/BonusButton.tsx
 #, fuzzy
 msgid "Set a resource bonus"
@@ -58403,6 +58411,7 @@ msgstr ""
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/pages/components/HubEngineList.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
+#: src/play/pages/components/GameUpdateButton.tsx
 #: src/skins/SkinInstallDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
@@ -58503,6 +58512,10 @@ msgstr "更新来源"
 msgid "Update the mission runtime"
 msgstr "更新任务运行时"
 
+#: src/play/pages/components/GameUpdateButton.tsx
+msgid "Update to {shownVersion}"
+msgstr ""
+
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #, fuzzy
 msgid "Update to latest"
@@ -58571,6 +58584,7 @@ msgid "updating…"
 msgstr "更新中…"
 
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/play/pages/components/GameUpdateButton.tsx
 #, fuzzy
 msgid "Updating…"
 msgstr "更新中…"
@@ -58672,6 +58686,10 @@ msgstr "使用"
 #, fuzzy
 msgid "Use \"{presetName}\""
 msgstr "使用“{presetName}”"
+
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "Use {newest}"
+msgstr ""
 
 #: src/challenge/SubstitutedMapNote.tsx
 #, fuzzy
@@ -61460,6 +61478,10 @@ msgstr "你拥有 {resolved}，这是同一款游戏的另一个版本，所以�
 #, fuzzy
 msgid "You have a game in progress on it, which goes too."
 msgstr "你在它上面有一局进行中的游戏，也会一并删除。"
+
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "You have a newer version of this game."
+msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy

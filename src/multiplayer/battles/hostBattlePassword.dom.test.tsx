@@ -76,7 +76,7 @@ vi.mock("./useHostContent", () => ({
       enginePath: "/e",
       dataDir: "/d",
     },
-    games: [{ name: "Balanced Annihilation" }],
+    games: [{ name: "Balanced Annihilation", info: {} }],
     maps: [{ name: "Comet Catcher Redux" }],
     scanning: false,
     noEngine: false,

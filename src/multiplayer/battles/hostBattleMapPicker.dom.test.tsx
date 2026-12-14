@@ -46,7 +46,7 @@ function stubContent(overrides: Record<string, unknown> = {}) {
       enginePath: "/e",
       dataDir: "/d",
     },
-    games: [{ name: "Balanced Annihilation" }],
+    games: [{ name: "Balanced Annihilation", info: {} }],
     maps: MAPS,
     scanning: false,
     noEngine: false,

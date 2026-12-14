@@ -12,6 +12,7 @@ import { stripVersionSuffix } from "@/content/resolveContent";
 import { versionLabel } from "@/lib/utils";
 import { type GameVersions, groupGameVersions } from "@/play/installedGames";
 import { getGameMatcher } from "@/profile/profile";
+import { GameUpdateButton, useGameUpdateOffer } from "./GameUpdateButton";
 import { GameVersionChip, gameId } from "./GameVersionChip";
 
 /**
@@ -42,6 +43,7 @@ function GameTile({
   const brandBanner = useBrandingImage(brand?.banner, true);
   const gameName = shown.name;
   const version = shown.info.version;
+  const update = useGameUpdateOffer(versions.map((g) => g.name));
   return (
     <GameCardShell
       name={shown.name}
@@ -62,6 +64,12 @@ function GameTile({
       sdd={isSdd(shown.primaryArchive)}
       warnings={shown.warnings}
       selected={selected !== undefined}
+      footer={
+        update ? (
+          // Above the tile's stretched select button, like the version chip.
+          <GameUpdateButton offer={update} className="relative z-10" />
+        ) : undefined
+      }
       action={
         versions.length > 1 ? (
           <GameVersionChip

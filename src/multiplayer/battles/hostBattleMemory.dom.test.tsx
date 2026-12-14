@@ -44,7 +44,7 @@ function stubContent(gameName: string, mapName: string) {
       enginePath: "/e",
       dataDir: "/d",
     },
-    games: [{ name: gameName }],
+    games: [{ name: gameName, info: {} }],
     maps: [{ name: mapName }],
     scanning: false,
     noEngine: false,

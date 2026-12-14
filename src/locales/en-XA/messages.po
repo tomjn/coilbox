@@ -7915,6 +7915,10 @@ msgstr ""
 msgid "A newer game version is available to download."
 msgstr ""
 
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "A newer version of this game is out."
+msgstr ""
+
 #: src/scenario/pages/components/TriggerSteps.tsx
 msgid "a number"
 msgstr ""
@@ -38376,6 +38380,10 @@ msgstr ""
 msgid "Set a download folder to install maps."
 msgstr ""
 
+#: src/play/pages/components/GameUpdateButton.tsx
+msgid "Set a download folder to update games"
+msgstr ""
+
 #: src/multiplayer/battle/BonusButton.tsx
 msgid "Set a resource bonus"
 msgstr ""
@@ -47982,6 +47990,7 @@ msgstr ""
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/pages/components/HubEngineList.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
+#: src/play/pages/components/GameUpdateButton.tsx
 #: src/skins/SkinInstallDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
@@ -48068,6 +48077,10 @@ msgstr ""
 msgid "Update the mission runtime"
 msgstr ""
 
+#: src/play/pages/components/GameUpdateButton.tsx
+msgid "Update to {shownVersion}"
+msgstr ""
+
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 msgid "Update to latest"
 msgstr ""
@@ -48127,6 +48140,7 @@ msgid "updating…"
 msgstr ""
 
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/play/pages/components/GameUpdateButton.tsx
 msgid "Updating…"
 msgstr ""
 
@@ -48209,6 +48223,10 @@ msgstr ""
 
 #: src/scenario/pages/components/SetupPanel.tsx
 msgid "Use \"{presetName}\""
+msgstr ""
+
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "Use {newest}"
 msgstr ""
 
 #: src/challenge/SubstitutedMapNote.tsx
@@ -50501,6 +50519,10 @@ msgstr ""
 
 #: src/hub/removePlan.ts
 msgid "You have a game in progress on it, which goes too."
+msgstr ""
+
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "You have a newer version of this game."
 msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx

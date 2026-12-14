@@ -13,6 +13,7 @@ import {
 } from "react";
 import { describeError } from "@/i18n/uiError";
 import { primeScan, useScanTargetSelection } from "../content/config";
+import type { LibraryGame } from "../content/library";
 import { releaseIsNew } from "../content/updates";
 import { useUpdates } from "../content/useUpdates";
 import { useWriteRootPath } from "../downloads/config";
@@ -57,6 +58,10 @@ interface GameUpdatesContextValue {
   /** Where the badge goes: the first place that has something to update. */
   updateTo: string;
   installing: boolean;
+  /** Every game in the library, so a game picker can offer an update for the
+   *  game on its tile. Leaves out the profile's own game, which `install`
+   *  updates. */
+  libraryGames: LibraryGame[];
   /** Install of the current release finished this session. */
   installed: boolean;
   /** The release also carried an updated profile.json — restart to apply it. */
@@ -71,6 +76,12 @@ interface GameUpdatesContextValue {
 }
 
 const GameUpdatesContext = createContext<GameUpdatesContextValue | null>(null);
+
+/** Game-updates state, or null outside <GameUpdatesProvider>, for a component
+ *  that also renders where there is none. */
+export function useGameUpdatesIfAny(): GameUpdatesContextValue | null {
+  return useContext(GameUpdatesContext);
+}
 
 /** Access game-updates state. Must be used within <GameUpdatesProvider>. */
 export function useGameUpdates(): GameUpdatesContextValue {
@@ -107,6 +118,7 @@ export function GameUpdatesProvider({ children }: { children: ReactNode }) {
       installedFiles: { games: installedGames },
       filesRead,
       refresh: refreshInstalled,
+      games: libraryGames,
     },
     count: libraryUpdates,
     games: updatedGames,
@@ -255,6 +267,7 @@ export function GameUpdatesProvider({ children }: { children: ReactNode }) {
             ? "/library/games?filter=updates"
             : "/settings/engines",
         installing,
+        libraryGames,
         installed,
         profileUpdated,
         currentFile,

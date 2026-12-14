@@ -53,7 +53,7 @@ function contentWith(over: Record<string, unknown>) {
   content.current = {
     targets: [],
     target: TARGET,
-    games: [{ name: "Balanced Annihilation" }],
+    games: [{ name: "Balanced Annihilation", info: {} }],
     maps: [{ name: "Comet Catcher Redux" }],
     scanning: false,
     noEngine: false,
