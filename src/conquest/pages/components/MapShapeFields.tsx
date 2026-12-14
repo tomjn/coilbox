@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 import { OptionSelect } from "@/components/OptionSelect";
+import { isMapWorld } from "../../generateChoices";
 import { locationNounKey, MAP_STYLE_OPTIONS } from "../../mapStyle";
 import { isLandSkin, type MapSkin } from "../../model";
 import { isPlanetId } from "../../planets";
@@ -10,11 +11,13 @@ import {
   type MapShapeValue,
   offeredMapShape,
   RADIUS_OPTIONS,
+  WORLD_OPTIONS,
 } from "./mapShapeOptions";
 import { PLANET_OPTIONS } from "./planetOptions";
 
 /**
- * A generated map's style, planet, shape and size, or radius for real stars.
+ * A generated map's style, planet, world, shape and size, or radius for real
+ * stars.
  * It holds no state. `onChange` is given only the field that was changed, so
  * a choice the style does not offer now is still there if the style goes back.
  */
@@ -24,6 +27,7 @@ export function MapShapeFields({
   ceiling,
   styleStatus,
   realStarsHint,
+  hideWorld,
 }: {
   value: MapShapeValue;
   onChange: (patch: Partial<MapShapeValue>) => void;
@@ -33,9 +37,11 @@ export function MapShapeFields({
   styleStatus?: ReactNode;
   /** Said under the radius field. */
   realStarsHint?: ReactNode;
+  /** For a caller that does not keep the flat map or globe choice. */
+  hideWorld?: boolean;
 }) {
   const { t } = useLingui();
-  const { style, planet, layout, nodeCount, radiusLy } = offeredMapShape(
+  const { style, planet, world, layout, nodeCount, radiusLy } = offeredMapShape(
     value,
     ceiling,
   );
@@ -67,6 +73,20 @@ export function MapShapeFields({
               })
             }
             options={PLANET_OPTIONS}
+          />
+        </div>
+      )}
+      {isLandSkin(style) && !hideWorld && (
+        <div className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium">
+            <Trans>World</Trans>
+          </span>
+          <OptionSelect
+            value={world}
+            onValueChange={(world) => {
+              if (isMapWorld(world)) onChange({ world });
+            }}
+            options={WORLD_OPTIONS}
           />
         </div>
       )}

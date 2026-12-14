@@ -1,5 +1,5 @@
 import { plural, t } from "@lingui/core/macro";
-import { offeredOr } from "../../generateChoices";
+import { type MapWorld, offeredOr } from "../../generateChoices";
 import { locationNounKey } from "../../mapStyle";
 import { isLandSkin, type MapSkin } from "../../model";
 import { isPlanetId, type PlanetId } from "../../planets";
@@ -48,6 +48,11 @@ const LAND_LAYOUT_OPTIONS = [
   option("landlocked", () => t`Landlocked`),
 ];
 
+export const WORLD_OPTIONS = [
+  option("flat", () => t`Flat map`),
+  option("globe", () => t`Globe`),
+];
+
 /** The shapes a style offers. A land style on a planet whose sea cannot be
  * crossed offers only the single-mass shapes. */
 export const layoutOptionsFor = (style: MapSkin, planet?: PlanetId) => {
@@ -78,6 +83,8 @@ export interface MapShapeValue {
   layout?: string;
   /** Land styles only. Absent means "Surprise me". */
   planet?: PlanetId;
+  /** Land styles only. Absent means a flat map. */
+  world?: MapWorld;
   /** Real stars only. */
   radiusLy?: number;
 }
@@ -94,6 +101,7 @@ export function offeredMapShape(value: MapShapeValue, ceiling: number) {
   return {
     style,
     planet,
+    world: value.world ?? "flat",
     layout: offeredOr(value.layout, layoutOptionsFor(style, planet), "random"),
     nodeCount: Number(
       offeredOr(

@@ -423,6 +423,50 @@ describe("RunSetupForm and the four map styles (issue #3507)", () => {
     expect(run.settings.map).toMatchObject({ planet: "moon" });
   });
 
+  const worldSelect = () =>
+    [...document.querySelectorAll("select")].find((s) =>
+      [...s.options].some((o) => o.value === "globe"),
+    );
+
+  it("offers a world for the two land styles only, flat by default", () => {
+    show(emptyMeta);
+    for (const style of ["galaxy", "theatre"]) {
+      fireEvent.change(styleSelect(), { target: { value: style } });
+      expect(worldSelect()).toBeUndefined();
+    }
+    for (const style of ["cities", "territories"]) {
+      fireEvent.change(styleSelect(), { target: { value: style } });
+      expect(worldSelect()?.value).toBe("flat");
+      expect([...(worldSelect()?.options ?? [])].map((o) => o.text)).toEqual([
+        "Flat map",
+        "Globe",
+      ]);
+    }
+  });
+
+  for (const style of ["cities", "territories"] as const) {
+    it(`begins a ${style} run on a globe when Globe is picked`, async () => {
+      show(emptyMeta);
+      fireEvent.change(styleSelect(), { target: { value: style } });
+      const select = worldSelect();
+      if (!select) throw new Error("no world select");
+      fireEvent.change(select, { target: { value: "globe" } });
+      const run = await begin();
+      expect(run.settings.map).toMatchObject({ projection: "globe" });
+      const ref = run.settings.map;
+      if (!ref) throw new Error("expected a map reference");
+      const map = resolveRunMap(ref, run.settings.game)?.map;
+      expect(map?.terrain?.projection).toBe("globe");
+    });
+
+    it(`begins a flat ${style} run with no projection`, async () => {
+      show(emptyMeta);
+      fireEvent.change(styleSelect(), { target: { value: style } });
+      const run = await begin();
+      expect(run.settings.map).not.toHaveProperty("projection");
+    });
+  }
+
   for (const [style, many] of [
     ["cities", "cities"],
     ["territories", "provinces"],
@@ -611,6 +655,7 @@ describe("RunSetupForm and the other choices (issue #3638)", () => {
     expect(stored()).toEqual({
       skin: "galaxy",
       planet: "random",
+      world: "flat",
       mapId: null,
       length: "standard",
       difficulty: 2,

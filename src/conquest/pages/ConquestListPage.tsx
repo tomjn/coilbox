@@ -1321,11 +1321,12 @@ function GenerateGalaxyForm({
       nodeCount: Number(choices.size),
       layout: choices.layout,
       planet: isPlanetId(choices.planet) ? choices.planet : undefined,
+      world: choices.world,
       radiusLy: Number(choices.radius),
     },
     ceiling,
   );
-  const { style, layout, nodeCount } = shape;
+  const { style, layout, nodeCount, world } = shape;
   const planet = shape.planet ?? "random";
   const size = String(nodeCount);
   const radius = String(shape.radiusLy);
@@ -1337,6 +1338,7 @@ function GenerateGalaxyForm({
       ...(patch.style && { style: patch.style }),
       ...(patch.layout && { layout: patch.layout }),
       ...("planet" in patch && { planet: patch.planet ?? "random" }),
+      ...(patch.world && { world: patch.world }),
       ...(patch.nodeCount && { size: String(patch.nodeCount) }),
       ...(patch.radiusLy && { radius: String(patch.radiusLy) }),
     });
@@ -1374,7 +1376,8 @@ function GenerateGalaxyForm({
   );
 
   // One options builder shared by the live preview and the create action, so
-  // the map the user saw is exactly the map that gets saved.
+  // the map the user saw is exactly the map that gets saved. The create action
+  // alone adds the globe, since the preview draws the flat land either way.
   const genOptions = useCallback(
     (id: string): GenerateOptions => ({
       seed: Number(seed) || 1,
@@ -1531,7 +1534,10 @@ function GenerateGalaxyForm({
     setError(null);
     try {
       const id = `generated-${crypto.randomUUID()}`;
-      const doc = await generateMapOffThread(genOptions(id));
+      const doc = await generateMapOffThread({
+        ...genOptions(id),
+        ...(land && world === "globe" ? { projection: world } : {}),
+      });
       await conquestSave({ id, json: JSON.stringify(doc) });
       // A game reached from game detail is remembered too, not only one picked
       // in the select.
@@ -1540,6 +1546,7 @@ function GenerateGalaxyForm({
         style,
         layout,
         planet,
+        world,
         size,
         radius,
         factions,

@@ -254,6 +254,19 @@ describe("RunSetupForm and hand-made maps", () => {
     expect(hoisted.onStarted).not.toHaveBeenCalled();
   });
 
+  it("offers no world for a hand-made map, which sets its own", () => {
+    hoisted.maps = [map({})];
+    show();
+    pickStyle("territories");
+    expect(screen.queryByText("World")).toBeTruthy();
+    // The style is the first of the selects a land style draws.
+    fireEvent.change(screen.getAllByRole("combobox")[0], {
+      target: { value: "handmade:two-shores" },
+    });
+    expect(screen.queryByText("World")).toBeNull();
+    expect(screen.queryByText("Planet")).toBeNull();
+  });
+
   it("still generates a column run for a generated style", async () => {
     hoisted.maps = [map({})];
     show();
