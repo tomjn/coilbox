@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { GalaxyDoc } from "../model";
 import { NEUTRAL } from "../model";
 import type { MapItemState } from "./cityLayer";
+import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import {
   BORDER_TOLERANCE_FRACTION,
   type BorderPiece,
@@ -128,6 +129,8 @@ export function buildProvinceLayer(
    * sits on the ground.
    */
   townTops?: ReadonlyMap<number, number>,
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): ProvinceLayer | undefined {
   const index = provinceIndexFor(galaxy);
   if (!index) return undefined;
@@ -156,7 +159,19 @@ export function buildProvinceLayer(
   const fillMats = new Map<number, THREE.MeshBasicMaterial>();
   const capitals = new Map<number, THREE.Mesh>();
   let capitalGeo: THREE.BufferGeometry | undefined;
+  // A star above a town faces the camera and one on the ground lies on it,
+  // and the two bend differently, so each kind has its own material.
+  let standingMat: THREE.MeshBasicMaterial | undefined;
   let capitalMat: THREE.MeshBasicMaterial | undefined;
+  const starMaterial = () => {
+    const mat = new THREE.MeshBasicMaterial({
+      ...overlay(3),
+      color: 0xffffff,
+      opacity: 0.95,
+    });
+    disposables.push(mat);
+    return mat;
+  };
   for (const i of index.nodes) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute(
@@ -171,6 +186,7 @@ export function buildProvinceLayer(
     mesh.name = `province-fill:${galaxy.nodes[i].id}`;
     mesh.renderOrder = -3;
     mesh.raycast = () => {};
+    bendObject(mesh, radius);
     disposables.push(geo, mat);
     scene.add(mesh);
     fillMats.set(i, mat);
@@ -179,14 +195,9 @@ export function buildProvinceLayer(
     labels[i]?.position.set(...surface.mapToWorld(anchorX, anchorY));
 
     if (galaxy.nodes[i].kind !== "capital") continue;
-    if (!capitalGeo || !capitalMat) {
+    if (!capitalGeo) {
       capitalGeo = starGeometry(CAPITAL_RADIUS);
-      capitalMat = new THREE.MeshBasicMaterial({
-        ...overlay(3),
-        color: 0xffffff,
-        opacity: 0.95,
-      });
-      disposables.push(capitalGeo, capitalMat);
+      disposables.push(capitalGeo);
     }
     // A flat star on a slope would dig in on its uphill side, so it sits at
     // the highest ground under it.
@@ -216,15 +227,22 @@ export function buildProvinceLayer(
       );
       (label as { center?: THREE.Vector2 }).center?.set(0.5, 0);
     }
-    const star = new THREE.Mesh(capitalGeo, capitalMat);
-    star.name = `province-capital:${galaxy.nodes[i].id}`;
-    // Above a town the star stands upright and faces the camera, so a tilted
-    // view does not see it edge on. Otherwise it lies flat on the ground.
     const flat = ground + CAPITAL_LIFT;
     const raised =
       (townTops?.get(i) ?? -Infinity) + CAPITAL_RADIUS + CAPITAL_LIFT;
+    const standing = raised > flat;
+    if (standing) standingMat ??= starMaterial();
+    else capitalMat ??= starMaterial();
+    const star = new THREE.Mesh(
+      capitalGeo,
+      standing ? standingMat : capitalMat,
+    );
+    bendObject(star, radius, standing);
+    star.name = `province-capital:${galaxy.nodes[i].id}`;
+    // Above a town the star stands upright and faces the camera, so a tilted
+    // view does not see it edge on. Otherwise it lies flat on the ground.
     star.position.set(x, Math.max(flat, raised), z);
-    if (raised > flat)
+    if (standing)
       star.onBeforeRender = (_r, _s, camera) => {
         // The star lies in x and z with its top at -z. A quarter turn about x
         // stands it up with its face to +z and its top to +y, as the camera sees.
@@ -279,6 +297,7 @@ export function buildProvinceLayer(
     const mesh = new THREE.Mesh(geo, mat);
     mesh.renderOrder = -2;
     mesh.raycast = () => {};
+    bendObject(mesh, radius);
     disposables.push(geo, mat);
     scene.add(mesh);
     /** Draw only the listed entries of `which`. */

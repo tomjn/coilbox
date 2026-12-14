@@ -3,6 +3,7 @@
  * just outside the town so no building stands through it.
  */
 import * as THREE from "three";
+import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import type { TerrainSurface } from "./terrain";
 
 /** The gap between a town's own ring and the home ring's inner edge. */
@@ -75,6 +76,8 @@ export function buildHomeRing(
   townRing: number,
   sides: number,
   color: THREE.Color,
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> {
   const mesh = new THREE.Mesh(
     homeRingGeometry(surface, x, z, townRing + HOME_RING_GAP, sides),
@@ -88,5 +91,6 @@ export function buildHomeRing(
   );
   mesh.renderOrder = ORDER;
   mesh.raycast = () => {};
+  bendObject(mesh, radius);
   return mesh;
 }

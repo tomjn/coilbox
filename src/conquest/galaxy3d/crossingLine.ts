@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { FLAT_RADIUS, GLOBE_BEND_GLSL } from "./globe/bend";
 import type { WorldPos } from "./layout";
 
 /**
@@ -94,6 +95,7 @@ export function stripIndices(first: number, pointCount: number): number[] {
 }
 
 const vertexShader = /* glsl */ `
+${GLOBE_BEND_GLSL}
 uniform vec2 uResolution;
 uniform float uWidth;
 uniform float uMinPx;
@@ -108,9 +110,15 @@ varying vec2 vLine;
 varying float vSea;
 varying float vPattern;
 
+// A point of the flat line on the screen, bent first on a globe.
+vec4 project(vec3 point) {
+  vec3 world = (modelMatrix * vec4(point, 1.0)).xyz;
+  return projectionMatrix * viewMatrix * vec4(globeBend(world), 1.0);
+}
+
 void main() {
-  vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  vec4 ahead = projectionMatrix * modelViewMatrix * vec4(position + aTangent, 1.0);
+  vec4 clip = project(position);
+  vec4 ahead = project(position + aTangent);
   vec2 halfSize = uResolution * 0.5;
   vec2 dir = (ahead.xy / ahead.w - clip.xy / clip.w) * halfSize;
   float len = length(dir);
@@ -199,6 +207,8 @@ export function crossingMaterial(
   width: number,
   lane: THREE.Color,
   solid = false,
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     vertexShader,
@@ -209,6 +219,7 @@ export function crossingMaterial(
       uMinPx: { value: 1 },
       uLane: { value: lane },
       uSolid: { value: solid ? 1 : 0 },
+      uGlobeRadius: radius,
     },
     transparent: true,
     depthWrite: false,
