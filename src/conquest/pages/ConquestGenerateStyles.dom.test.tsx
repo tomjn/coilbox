@@ -18,7 +18,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   drawerContent: null as unknown,
   drawerTitle: "",
-  generated: [] as { id?: string; skin?: string; seed: number }[],
+  generated: [] as {
+    id?: string;
+    skin?: string;
+    seed: number;
+    projection?: string;
+  }[],
   saved: [] as { id: string; json: string }[],
   onlyOwnMaps: [] as string[],
   maps: [] as { id: string; game: { shortname: string } }[],
@@ -160,8 +165,14 @@ vi.mock("../mapStyle", async (orig) => {
   return {
     ...actual,
     generateMap: (...args: Parameters<typeof actual.generateMap>) => {
-      const [{ id, skin, seed }] = args;
-      h.generated.push({ id, skin, seed });
+      const [opts] = args;
+      const { id, skin, seed } = opts;
+      h.generated.push({
+        id,
+        skin,
+        seed,
+        ...("projection" in opts ? { projection: opts.projection } : {}),
+      });
       return actual.generateMap(...args);
     },
   };
@@ -551,4 +562,74 @@ describe("Conquest generate form: creating a map", () => {
       });
     });
   }
+});
+
+describe("Conquest generate form: the world (issue #5950)", () => {
+  const worldSelect = () => selectOffering("globe");
+  const create = async () => {
+    vi.useRealTimers();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Create map" }));
+    });
+    expect(h.saved).toHaveLength(1);
+    return {
+      doc: JSON.parse(h.saved[0].json),
+      options: h.generated.filter((g) => g.id === h.saved[0].id),
+    };
+  };
+
+  it("is offered for the two land styles only, flat by default", () => {
+    openForm();
+    for (const style of ["galaxy", "theatre"]) {
+      choose(selectOffering("territories"), style);
+      expect(headings()).not.toContain("World");
+    }
+    for (const style of ["cities", "territories"]) {
+      choose(selectOffering("territories"), style);
+      expect(headings()).toContain("World");
+      expect(worldSelect().value).toBe("flat");
+      expect(optionLabels(worldSelect())).toEqual(["Flat map", "Globe"]);
+    }
+  });
+
+  for (const style of ["cities", "territories"]) {
+    it(`makes a globe ${style} map when Globe is picked`, async () => {
+      openForm();
+      choose(selectOffering("territories"), style);
+      choose(worldSelect(), "globe");
+      const { doc, options } = await create();
+      expect(options).toMatchObject([{ projection: "globe" }]);
+      expect(doc.terrain.projection).toBe("globe");
+      expect(doc.generated.projection).toBe("globe");
+    });
+
+    it(`passes no projection for a flat ${style} map`, async () => {
+      openForm();
+      choose(selectOffering("territories"), style);
+      const { doc, options } = await create();
+      expect(options).toHaveLength(1);
+      expect(options[0]).not.toHaveProperty("projection");
+      expect(doc.generated).not.toHaveProperty("projection");
+    });
+  }
+
+  it("passes no projection once the style has no world to pick", async () => {
+    openForm();
+    choose(selectOffering("territories"), "cities");
+    choose(worldSelect(), "globe");
+    choose(selectOffering("territories"), "theatre");
+    const { options } = await create();
+    expect(options[0]).not.toHaveProperty("projection");
+  });
+
+  it("does not rebuild the 2D preview when the world changes", async () => {
+    openForm();
+    choose(selectOffering("territories"), "territories");
+    await settle();
+    h.generated = [];
+    choose(worldSelect(), "globe");
+    expect(screen.queryByRole("status")).toBeNull();
+    await settle();
+    expect(previewBuilds()).toHaveLength(0);
+  });
 });

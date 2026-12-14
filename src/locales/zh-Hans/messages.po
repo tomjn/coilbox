@@ -24899,6 +24899,10 @@ msgstr "弹坑强度的固定加成，在高度衰减之后、craterMult 之前�
 msgid "Flat impulse bonus"
 msgstr "固定冲量加成"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Flat map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flattens the ground"
@@ -26391,6 +26395,10 @@ msgstr "全局 CEG {index}"
 #, fuzzy
 msgid "Globals persist across runs via replay — each Run re-executes the whole session against <0>{archive}</0>. End with <1>return …</1> to see a value. Enter runs; Shift+Enter for a newline."
 msgstr "全局变量通过重放在多次运行之间保留——每次“运行”都会针对 <0>{archive}</0> 重新执行整个会话。以 <1>return …</1>结尾即可查看值。按 Enter 运行，按 Shift+Enter 换行。"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Globe"
+msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -60896,7 +60904,9 @@ msgstr "适用于所有游戏。Coilbox 会写入 {WORKSHOP_MUTATOR_FOLDER}，�
 msgid "workshop"
 msgstr "工坊"
 
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/DecompilePage.tsx
+#: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "World"
 msgstr "世界"
