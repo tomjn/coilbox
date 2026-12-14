@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
-import { Loader2, RefreshCw } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
 import { useState } from "react";
 import type { LibraryGame } from "@/content/library";
 import { updateRequest } from "@/content/libraryGames";
@@ -112,7 +112,7 @@ export function GameUpdateButton({
         {busy ? (
           <Loader2 aria-hidden className="size-4 animate-spin" />
         ) : (
-          <RefreshCw aria-hidden className="size-4" />
+          <Download aria-hidden className="size-4" />
         )}
         {busy ? (
           <Trans>Updating…</Trans>

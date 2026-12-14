@@ -1,5 +1,5 @@
 import { plural, t } from "@lingui/core/macro";
-import { Gamepad2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { Link } from "react-router";
 import { useGameUpdates } from "./GameUpdatesProvider";
 
@@ -24,7 +24,7 @@ export default function GameUpdateBadge() {
       title={updateNames.join("\n") || undefined}
       className="flex max-w-64 items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/20"
     >
-      <Gamepad2 size={14} className="shrink-0" />
+      <Download size={14} className="shrink-0" />
       <span className="truncate">{badgeLabel(updateNames, updateCount)}</span>
     </Link>
   );

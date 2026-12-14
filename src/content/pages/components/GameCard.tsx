@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
-import { Download, Loader2, Play, RefreshCw, X } from "lucide-react";
+import { Download, Loader2, Play, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
@@ -189,7 +189,7 @@ export function GameCard({
         {resolving ? (
           <Loader2 className="size-4 animate-spin" />
         ) : (
-          <RefreshCw className="size-4" />
+          <Download className="size-4" />
         )}
         <Trans>Update</Trans>
       </Button>,
