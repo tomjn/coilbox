@@ -3573,6 +3573,10 @@ msgid "{MANIFEST_FILE}: {where} may only use letters, digits, - and _."
 msgstr "{MANIFEST_FILE}: {where} may only use letters, digits, - and _."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
+msgstr "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
+
+#: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be {MANIFEST_FORMAT_VERSION}."
 msgstr "{MANIFEST_FILE}: {where} must be {MANIFEST_FORMAT_VERSION}."
 
@@ -3715,6 +3719,10 @@ msgstr "{MANIFEST_FILE}: {where} must map option names to text values."
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must name one model: {exampleFile} for a file in the map folder, or {exampleGameModel} for a model the game has."
 msgstr "{MANIFEST_FILE}: {where} must name one model: {exampleFile} for a file in the map folder, or {exampleGameModel} for a model the game has."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: a globe map does not use a surround, so files.surround is ignored."
+msgstr "{MANIFEST_FILE}: a globe map does not use a surround, so files.surround is ignored."
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: files.surround must name a picture and a heightmap, each a file inside the map folder. The map uses a short fading edge instead."
