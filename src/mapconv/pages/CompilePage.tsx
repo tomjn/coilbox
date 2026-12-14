@@ -61,7 +61,7 @@ import {
   type MapinfoDraft,
   readSavedMapinfo,
   toMapinfoForm,
-  withFormSky,
+  withFormAppearance,
 } from "../mapinfoForm";
 import { mapNameFromDir } from "../mapName";
 import { useMapProjects } from "../projects";
@@ -856,7 +856,10 @@ export default function CompilePage() {
                 // loading state until they're known (worldWidth/Height > 0).
                 worldWidth={textureInfo?.width ?? 0}
                 worldHeight={textureInfo?.height ?? 0}
-                appearance={withFormSky(appearance, toMapinfoForm(mapinfo))}
+                appearance={withFormAppearance(
+                  appearance,
+                  toMapinfoForm(mapinfo),
+                )}
                 skyboxSrc={skyboxSrc}
                 detailSrc={detailSrc}
                 splats={splats}
