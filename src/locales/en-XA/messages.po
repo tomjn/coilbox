@@ -9271,6 +9271,10 @@ msgstr ""
 msgid "Add tag…"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Add terrain type"
+msgstr ""
+
 #. placeholder {0}: shown.length
 #: src/content/pages/components/ReplaySetsManager.tsx
 msgid "Add the {0} shown"
@@ -9472,13 +9476,8 @@ msgstr ""
 msgid "Advanced map shading"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 msgid "Advanced options"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Advanced options ({advancedCount})"
 msgstr ""
 
 #: src/content/pages/components/AdvantageChart.tsx
@@ -11384,6 +11383,10 @@ msgstr ""
 msgid "Base color"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Base colour"
+msgstr ""
+
 #: src/lego/buildingPlans.ts
 msgid "Base height"
 msgstr ""
@@ -11657,7 +11660,7 @@ msgstr ""
 msgid "Begin warpath"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/index.ts
 msgid "Beginner guide"
 msgstr ""
 
@@ -11801,6 +11804,10 @@ msgstr ""
 
 #: src/i18n/frameStrings.ts
 msgid "Blue"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Blue absorption"
 msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
@@ -14199,6 +14206,14 @@ msgstr ""
 msgid "Closeness targeting weight"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Cloud colour"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Cloud density"
+msgstr ""
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Clusters"
 msgstr ""
@@ -15271,7 +15286,7 @@ msgstr ""
 msgid "Compression"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Compression tuning"
 msgstr ""
 
@@ -19755,6 +19770,10 @@ msgstr ""
 msgid "Extraction depth"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Extractor radius"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 msgid "F11 and the button in the top bar also switch it."
 msgstr ""
@@ -20540,9 +20559,17 @@ msgstr ""
 msgid "Fog colour"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Fog end"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Fog of war"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Fog start"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -21426,6 +21453,7 @@ msgid "Game: <0>{onlyGameName}</0>"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Gameplay"
 msgstr ""
 
@@ -21792,6 +21820,7 @@ msgid "grass"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Gravity"
 msgstr ""
 
@@ -21817,6 +21846,10 @@ msgstr ""
 
 #: src/i18n/frameStrings.ts
 msgid "Green"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Green absorption"
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
@@ -21888,6 +21921,14 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Ground mark width (old name)"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ground shadow density"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ground specular"
 msgstr ""
 
 #: src/scenario/validate.ts
@@ -21967,6 +22008,10 @@ msgstr ""
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 msgid "Hard"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Hardness"
 msgstr ""
 
 #: src/content/engineSettingText.ts
@@ -22152,10 +22197,6 @@ msgstr ""
 
 #: src/lego/wedgeShape.ts
 msgid "Height must be above 0."
-msgstr ""
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "Height range"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -22682,6 +22723,10 @@ msgstr ""
 msgid "Hover drift"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Hover speed"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 msgid "Hover-reveal sidebar"
 msgstr ""
@@ -23019,7 +23064,6 @@ msgid "Icons"
 msgstr ""
 
 #: src/content/pages/components/UnitModelPanel.tsx
-#: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Identity"
 msgstr ""
 
@@ -24370,6 +24414,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "kbot"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Kbot speed"
 msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
@@ -26161,6 +26209,10 @@ msgstr ""
 msgid "Map compiler"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Map default"
+msgstr ""
+
 #: src/content/pages/components/ReplayMap3D.tsx
 msgid "Map features"
 msgstr ""
@@ -26184,10 +26236,6 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Map info"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Map info ({mapinfoCount})"
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
@@ -26347,7 +26395,6 @@ msgid "Mapping tools"
 msgstr ""
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/CompilePage.tsx
 msgid "Mapping wiki"
 msgstr ""
 
@@ -26637,6 +26684,10 @@ msgstr ""
 msgid "Maximum in play (old name)"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Maximum metal"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Maximum pitch"
 msgstr ""
@@ -26652,6 +26703,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Maximum water depth"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Maximum wind"
 msgstr ""
 
 #: src/lego/pages/components/MeasureReadout.tsx
@@ -26938,6 +26993,10 @@ msgstr ""
 msgid "Minimap of {mapTitle}"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Minimum colour"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Minimum damage falloff"
 msgstr ""
@@ -26952,6 +27011,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Minimum water depth"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Minimum wind"
 msgstr ""
 
 #: src/lego/pages/components/AxisCompass.tsx
@@ -31033,6 +31096,7 @@ msgstr ""
 
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 msgid "Off"
@@ -31177,6 +31241,7 @@ msgstr ""
 
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #: src/widgets/pages/WidgetsPage.tsx
@@ -33100,6 +33165,10 @@ msgstr ""
 msgid "plane"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Plane colour"
+msgstr ""
+
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 msgid "Planet"
@@ -34896,6 +34965,10 @@ msgstr ""
 msgid "received"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Receives tracks"
+msgstr ""
+
 #: src/lego/pages/components/Inventory.tsx
 msgid "Recent"
 msgstr ""
@@ -35027,6 +35100,10 @@ msgstr ""
 #: src/conquest/planets.ts
 #: src/i18n/frameStrings.ts
 msgid "Red"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Red absorption"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -35552,6 +35629,11 @@ msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Remove team {team}"
+msgstr ""
+
+#. placeholder {0}: row.index
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Remove terrain type {0}"
 msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
@@ -36178,6 +36260,10 @@ msgstr ""
 msgid "Resize sidebar"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the compile output"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Resize the details panel"
 msgstr ""
@@ -36192,6 +36278,10 @@ msgstr ""
 
 #: src/multiplayer/battle/RoomSplit.tsx
 msgid "Resize the player table and chat"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the preview column"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -38908,6 +38998,10 @@ msgstr ""
 msgid "Ship"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ship speed"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Shockwave propagation speed"
 msgstr ""
@@ -39053,6 +39147,10 @@ msgstr ""
 
 #: src/lego/pages/components/TestDrawer.tsx
 msgid "Show me the scratch game"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Show metal automatically"
 msgstr ""
 
 #: src/workshop/pages/components/AssetPreview.tsx
@@ -39631,7 +39729,7 @@ msgstr ""
 msgid "Sky"
 msgstr ""
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Sky and light"
 msgstr ""
 
@@ -39942,7 +40040,7 @@ msgstr ""
 msgid "Source"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Source maps"
 msgstr ""
 
@@ -40443,7 +40541,7 @@ msgstr ""
 msgid "Start positions · {startCount}"
 msgstr ""
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Start positions (elmos)"
 msgstr ""
 
@@ -41247,6 +41345,10 @@ msgstr ""
 msgid "tank"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Tank speed"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 msgid "Target server"
 msgstr ""
@@ -41400,6 +41502,7 @@ msgid "Terraform speed"
 msgstr ""
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/placement/TerrainControls.tsx
 msgid "Terrain"
 msgstr ""
@@ -41412,8 +41515,16 @@ msgstr ""
 msgid "Terrain hardness"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Terrain is not deformable"
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 msgid "Terrain tools"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Terrain types"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -46381,6 +46492,7 @@ msgstr ""
 msgid "Tidal generation"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/pages/components/MapCard.tsx
 msgid "Tidal strength"
 msgstr ""
@@ -47181,6 +47293,10 @@ msgstr ""
 msgid "Type and press Enter"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Type index (0 to 255)"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Type map (-z)"
 msgstr ""
@@ -47442,6 +47558,10 @@ msgstr ""
 msgid "unit {place}"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit ambient"
+msgstr ""
+
 #: src/content/storageLabels.ts
 msgid "Unit build icons"
 msgstr ""
@@ -47496,6 +47616,10 @@ msgstr ""
 
 #: src/lego/pages/components/UnitCard.tsx
 msgid "Unit details"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit diffuse"
 msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
@@ -47561,6 +47685,14 @@ msgstr ""
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/CobPage.tsx
 msgid "Unit script source"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit shadow density"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit specular"
 msgstr ""
 
 #: src/scenario/triggerTypes.ts
@@ -48650,6 +48782,10 @@ msgstr ""
 msgid "voiceover"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Void water"
+msgstr ""
+
 #: src/conquest/planets.ts
 msgid "Volcanic"
 msgstr ""
@@ -48918,17 +49054,18 @@ msgstr ""
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/libraryMaps.ts
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Water"
 msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
-msgid "Water and ground"
+msgid "Water colour"
 msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
-msgid "Water colour"
+msgid "Water damage"
 msgstr ""
 
 #: src/content/pages/GameUnitPage.tsx

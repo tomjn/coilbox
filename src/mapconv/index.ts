@@ -2,6 +2,7 @@ import { msg } from "@lingui/core/macro";
 import type { FramePlugin } from "@picoframe/plugin-sdk";
 import {
   BookOpen,
+  GraduationCap,
   Hammer,
   LayoutGrid,
   Map as MapIcon,
@@ -68,6 +69,15 @@ const mapconvPlugin: FramePlugin = {
           icon: BookOpen,
           sidebar: false,
           order: 3,
+          useVisible: featureVisible("mapping"),
+        },
+        {
+          id: "mapconv.beginner-guide",
+          label: lazyText(msg`Beginner guide`),
+          href: "https://springrts.com/wiki/Mapdev:Tutorial_Simple",
+          icon: GraduationCap,
+          sidebar: false,
+          order: 4,
           useVisible: featureVisible("mapping"),
         },
       ],

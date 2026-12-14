@@ -11301,6 +11301,10 @@ msgstr "スタート位置を追加"
 msgid "Add tag…"
 msgstr "タグを追加…"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Add terrain type"
+msgstr ""
+
 #. placeholder {0}: shown.length
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -11542,16 +11546,10 @@ msgstr "詳細"
 msgid "Advanced map shading"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Advanced options"
 msgstr "詳細オプション"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Advanced options ({advancedCount})"
-msgstr "詳細オプション（{advancedCount}）"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/replayEntries.ts
@@ -13874,6 +13872,10 @@ msgstr "ベースの建物 {number}"
 msgid "Base color"
 msgstr "ベースカラー"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Base colour"
+msgstr ""
+
 #: src/lego/buildingPlans.ts
 #, fuzzy
 msgid "Base height"
@@ -14205,7 +14207,7 @@ msgstr "コンクエストを開始"
 msgid "Begin warpath"
 msgstr "ウォーパスを開始"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/index.ts
 #, fuzzy
 msgid "Beginner guide"
 msgstr "初心者ガイド"
@@ -14381,6 +14383,10 @@ msgstr "地面を塞ぐ"
 #, fuzzy
 msgid "Blue"
 msgstr "青"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Blue absorption"
+msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -17271,6 +17277,14 @@ msgstr "ツールを閉じる"
 msgid "Closeness targeting weight"
 msgstr "近さによる目標選択の重み"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Cloud colour"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Cloud density"
+msgstr ""
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Clusters"
@@ -18579,7 +18593,7 @@ msgstr "キャンペーンで付与されるまでロックされた複合パー
 msgid "Compression"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compression tuning"
 msgstr "圧縮の調整"
@@ -24030,6 +24044,10 @@ msgstr "展開しています…"
 msgid "Extraction depth"
 msgstr "採掘の深さ"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Extractor radius"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 msgid "F11 and the button in the top bar also switch it."
 msgstr ""
@@ -24991,11 +25009,19 @@ msgstr "なめらかにしたマップの上を飛ぶ"
 msgid "Fog colour"
 msgstr "フォグの色"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Fog end"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Fog of war"
 msgstr "戦場の霧"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Fog start"
+msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -26068,6 +26094,7 @@ msgid "Game: <0>{onlyGameName}</0>"
 msgstr "ゲーム：<0>{onlyGameName}</0>"
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Gameplay"
 msgstr "ゲームプレイ"
@@ -26503,6 +26530,7 @@ msgid "grass"
 msgstr "草"
 
 #: src/content/unitFieldNotes.ts
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Gravity"
 msgstr "重力"
@@ -26536,6 +26564,10 @@ msgstr "グレースケール、白 = 高い、黒 = 低い"
 #, fuzzy
 msgid "Green"
 msgstr "緑"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Green absorption"
+msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -26623,6 +26655,14 @@ msgstr "地面の跡の幅"
 #, fuzzy
 msgid "Ground mark width (old name)"
 msgstr "地面の跡の幅（旧名）"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ground shadow density"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ground specular"
+msgstr ""
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -26719,6 +26759,10 @@ msgstr "取り付け先"
 #, fuzzy
 msgid "Hard"
 msgstr "ハード"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Hardness"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "Hardware cursor"
@@ -26943,11 +26987,6 @@ msgstr "高低差の倍率（大文字小文字違い）"
 #, fuzzy
 msgid "Height must be above 0."
 msgstr "高さは 0 より大きくしてください。"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Height range"
-msgstr "高さの範囲"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -27588,6 +27627,10 @@ msgstr "ホバーして上下に揺れる"
 msgid "Hover drift"
 msgstr "ホバーのドリフト"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Hover speed"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Hover-reveal sidebar"
@@ -28003,7 +28046,6 @@ msgid "Icons"
 msgstr "アイコン"
 
 #: src/content/pages/components/UnitModelPanel.tsx
-#: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Identity"
 msgstr "識別情報"
@@ -29649,6 +29691,10 @@ msgstr "自爆攻撃の発動距離"
 #, fuzzy
 msgid "kbot"
 msgstr "kbot"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Kbot speed"
+msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #: src/skins/SkinTrialBar.tsx
@@ -31825,6 +31871,10 @@ msgstr "マップとゲームがありません"
 msgid "Map compiler"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Map default"
+msgstr ""
+
 #: src/content/pages/components/ReplayMap3D.tsx
 msgid "Map features"
 msgstr ""
@@ -31852,11 +31902,6 @@ msgstr ""
 #, fuzzy
 msgid "Map info"
 msgstr "マップ情報"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Map info ({mapinfoCount})"
-msgstr "マップ情報（{mapinfoCount}）"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -32047,7 +32092,6 @@ msgid "Mapping tools"
 msgstr "マッピングツール"
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Mapping wiki"
 msgstr "マッピング Wiki"
@@ -32395,6 +32439,10 @@ msgstr "同時保有数の上限"
 msgid "Maximum in play (old name)"
 msgstr "同時保有数の上限（旧名）"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Maximum metal"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Maximum pitch"
@@ -32415,6 +32463,10 @@ msgstr "最大傾斜"
 #, fuzzy
 msgid "Maximum water depth"
 msgstr "最大水深"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Maximum wind"
+msgstr ""
 
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/lego/pages/components/ModelViewport.tsx
@@ -32757,6 +32809,10 @@ msgstr "{mapName} のミニマップ"
 msgid "Minimap of {mapTitle}"
 msgstr "{mapTitle} のミニマップ"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Minimum colour"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Minimum damage falloff"
@@ -32776,6 +32832,10 @@ msgstr "射程による最小ダメージ"
 #, fuzzy
 msgid "Minimum water depth"
 msgstr "最小水深"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Minimum wind"
+msgstr ""
 
 #: src/lego/pages/components/AxisCompass.tsx
 #, fuzzy
@@ -37775,6 +37835,7 @@ msgstr "オフ"
 
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -37952,6 +38013,7 @@ msgstr "古い順"
 
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #: src/widgets/pages/WidgetsPage.tsx
@@ -40299,6 +40361,10 @@ msgstr "プレーン"
 msgid "plane"
 msgstr "平面"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Plane colour"
+msgstr ""
+
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -42487,6 +42553,10 @@ msgstr "法線を再計算"
 msgid "received"
 msgstr "受信"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Receives tracks"
+msgstr ""
+
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Recent"
@@ -42650,6 +42720,10 @@ msgstr "徴募"
 #, fuzzy
 msgid "Red"
 msgstr "赤"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Red absorption"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -43282,6 +43356,11 @@ msgstr "タグ {tag} を外す"
 #, fuzzy
 msgid "Remove team {team}"
 msgstr "チーム {team} を削除"
+
+#. placeholder {0}: row.index
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Remove terrain type {0}"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -44044,6 +44123,10 @@ msgstr "サイズ変更モード、{size}。Arrow キーで位置ではなくサ
 msgid "Resize sidebar"
 msgstr "サイドバーのサイズを変更"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the compile output"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Resize the details panel"
@@ -44062,6 +44145,10 @@ msgstr "メンバー一覧のサイズを変更"
 #, fuzzy
 msgid "Resize the player table and chat"
 msgstr "プレイヤー表とチャットのサイズを変更"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the preview column"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -47360,6 +47447,10 @@ msgstr "船"
 msgid "Ship"
 msgstr "船"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ship speed"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Shockwave propagation speed"
@@ -47538,6 +47629,10 @@ msgstr "エンジンのログを表示"
 #, fuzzy
 msgid "Show me the scratch game"
 msgstr "一時ゲームを表示"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Show metal automatically"
+msgstr ""
 
 #: src/workshop/pages/components/AssetPreview.tsx
 #, fuzzy
@@ -48225,7 +48320,7 @@ msgstr "スカーミッシュの設定"
 msgid "Sky"
 msgstr "スカイ"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Sky and light"
 msgstr "空と光"
@@ -48607,7 +48702,7 @@ msgstr "呼び出しやメンションなど、注意を引くための音。"
 msgid "Source"
 msgstr "ソース"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Source maps"
 msgstr "ソースマップ"
@@ -49212,7 +49307,7 @@ msgstr "開始位置"
 msgid "Start positions · {startCount}"
 msgstr "開始位置 · {startCount}"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Start positions (elmos)"
 msgstr "スタート位置（elmo）"
@@ -50201,6 +50296,10 @@ msgstr "チャット一覧にある {0} で話し合いましょう。"
 msgid "tank"
 msgstr "戦車"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Tank speed"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Target server"
@@ -50384,6 +50483,7 @@ msgid "Terraform speed"
 msgstr "地形変更の速度"
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain"
@@ -50399,10 +50499,18 @@ msgstr "地形の変更"
 msgid "Terrain hardness"
 msgstr "地形の硬さ"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Terrain is not deformable"
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain tools"
 msgstr "地形ツール"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Terrain types"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -56453,6 +56561,7 @@ msgstr "チェックしたユニットが許可されます。チェックを外
 msgid "Tidal generation"
 msgstr "潮力発電"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Tidal strength"
@@ -57436,6 +57545,10 @@ msgstr "位置を入力して Enter を押してください"
 msgid "Type and press Enter"
 msgstr "入力して Enter を押してください"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Type index (0 to 255)"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Type map (-z)"
@@ -57751,6 +57864,10 @@ msgstr "ユニット {def}"
 msgid "unit {place}"
 msgstr "ユニット {place}"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit ambient"
+msgstr ""
+
 #: src/content/storageLabels.ts
 msgid "Unit build icons"
 msgstr ""
@@ -57818,6 +57935,10 @@ msgstr "ユニットが破壊されました、{when}"
 #, fuzzy
 msgid "Unit details"
 msgstr "ユニットの詳細"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit diffuse"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -57896,6 +58017,14 @@ msgstr "ユニットスクリプト"
 #, fuzzy
 msgid "Unit script source"
 msgstr "ユニットスクリプトのソース"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit shadow density"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit specular"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -59194,6 +59323,10 @@ msgstr "ボイスクリップ"
 msgid "voiceover"
 msgstr "ナレーション"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Void water"
+msgstr ""
+
 #: src/conquest/planets.ts
 #, fuzzy
 msgid "Volcanic"
@@ -59521,6 +59654,7 @@ msgstr "観戦中…"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/libraryMaps.ts
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -59529,13 +59663,12 @@ msgstr "水"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
-msgid "Water and ground"
-msgstr "水と地面"
-
-#: src/mapconv/pages/components/MapinfoOptions.tsx
-#, fuzzy
 msgid "Water colour"
 msgstr "水の色"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Water damage"
+msgstr ""
 
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy

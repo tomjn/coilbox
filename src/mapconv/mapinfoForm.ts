@@ -1,4 +1,4 @@
-import type { MapAppearance, MapinfoForm } from "./bindings";
+import type { MapAppearance, MapinfoForm, TerrainTypeForm } from "./bindings";
 
 /**
  * The Compile page's `mapinfo.lua` fields, held as strings so an empty field
@@ -27,7 +27,66 @@ export interface MapinfoDraft {
    * out of the file, and an empty list removes the start positions.
    */
   startRows: { x: string; z: string }[] | null;
+  // Gameplay. Numbers as text, and flags as "", "true" or "false".
+  gravity: string;
+  tidalStrength: string;
+  maxMetal: string;
+  extractorRadius: string;
+  notDeformable: string;
+  voidWater: string;
+  autoShowMetal: string;
+  minWind: string;
+  maxWind: string;
+  // Atmosphere.
+  fogStart: string;
+  fogEnd: string;
+  cloudColor: string;
+  cloudDensity: string;
+  // Water.
+  /** Red, green and blue absorption per elmo of depth. Numbers, not a colour:
+   *  real values are a few thousandths, finer than a colour picker steps. */
+  waterAbsorb: [string, string, string];
+  waterBaseColor: string;
+  waterMinColor: string;
+  waterPlaneColor: string;
+  waterDamage: string;
+  // Lighting.
+  groundSpecularColor: string;
+  groundShadowDensity: string;
+  unitAmbientColor: string;
+  unitDiffuseColor: string;
+  unitSpecularColor: string;
+  unitShadowDensity: string;
+  /**
+   * One row per terrain type. `null` means the page has no opinion, so the
+   * file's types stay. Rows only set their own fields: taking a row out does
+   * not take its type out of the file.
+   */
+  terrainRows: TerrainRow[] | null;
 }
+
+/** A terrain type row as typed. `receiveTracks` is "", "true" or "false". */
+export interface TerrainRow {
+  index: string;
+  name: string;
+  hardness: string;
+  receiveTracks: string;
+  tank: string;
+  kbot: string;
+  hover: string;
+  ship: string;
+}
+
+export const emptyTerrainRow: TerrainRow = {
+  index: "",
+  name: "",
+  hardness: "",
+  receiveTracks: "",
+  tank: "",
+  kbot: "",
+  hover: "",
+  ship: "",
+};
 
 export const defaultMapinfoDraft: MapinfoDraft = {
   name: "",
@@ -44,6 +103,31 @@ export const defaultMapinfoDraft: MapinfoDraft = {
   waterSurfaceAlpha: "",
   terrainHardness: "",
   startRows: null,
+  gravity: "",
+  tidalStrength: "",
+  maxMetal: "",
+  extractorRadius: "",
+  notDeformable: "",
+  voidWater: "",
+  autoShowMetal: "",
+  minWind: "",
+  maxWind: "",
+  fogStart: "",
+  fogEnd: "",
+  cloudColor: "",
+  cloudDensity: "",
+  waterAbsorb: ["", "", ""],
+  waterBaseColor: "",
+  waterMinColor: "",
+  waterPlaneColor: "",
+  waterDamage: "",
+  groundSpecularColor: "",
+  groundShadowDensity: "",
+  unitAmbientColor: "",
+  unitDiffuseColor: "",
+  unitSpecularColor: "",
+  unitShadowDensity: "",
+  terrainRows: null,
 };
 
 export type ColourKey =
@@ -52,7 +136,15 @@ export type ColourKey =
   | "sunColor"
   | "groundAmbientColor"
   | "groundDiffuseColor"
-  | "waterSurfaceColor";
+  | "waterSurfaceColor"
+  | "cloudColor"
+  | "waterBaseColor"
+  | "waterMinColor"
+  | "waterPlaneColor"
+  | "groundSpecularColor"
+  | "unitAmbientColor"
+  | "unitDiffuseColor"
+  | "unitSpecularColor";
 
 type Rgb = [number, number, number];
 
@@ -64,7 +156,36 @@ export const COLOUR_DEFAULTS: Record<ColourKey, Rgb> = {
   groundAmbientColor: [0.5, 0.5, 0.5],
   groundDiffuseColor: [0.5, 0.5, 0.5],
   waterSurfaceColor: [0.75, 0.8, 0.85],
+  // `rts/Map/MapInfo.cpp`: cloudColor line 164, water colours lines 239 to 248,
+  // lighting lines 214 to 219. The engine's unit specular default is the unit
+  // diffuse colour.
+  cloudColor: [1, 1, 1],
+  waterBaseColor: [0, 0, 0],
+  waterMinColor: [0, 0, 0],
+  waterPlaneColor: [0, 0.4, 0],
+  groundSpecularColor: [0.1, 0.1, 0.1],
+  unitAmbientColor: [0.4, 0.4, 0.4],
+  unitDiffuseColor: [0.7, 0.7, 0.7],
+  unitSpecularColor: [0.7, 0.7, 0.7],
 };
+
+/** The engine's defaults for the numbers the page writes, for placeholders. */
+export const NUMBER_DEFAULTS = {
+  gravity: 130,
+  tidalStrength: 0,
+  maxMetal: 0.02,
+  extractorRadius: 500,
+  minWind: 5,
+  maxWind: 25,
+  fogStart: 0.1,
+  fogEnd: 1,
+  cloudDensity: 0.5,
+  waterDamage: 0,
+  groundShadowDensity: 0.8,
+  unitShadowDensity: 0.8,
+  terrainHardness: 1,
+  terrainSpeed: 1,
+} as const;
 
 export const SUN_DIR_DEFAULT: Rgb = [0, 1, 2];
 
@@ -104,6 +225,59 @@ function opacity(s: string): number | undefined {
   return n !== undefined && n >= 0 && n <= 1 ? n : undefined;
 }
 
+/** A number of zero or more. */
+function nonNegative(s: string): number | undefined {
+  const n = finite(s);
+  return n !== undefined && n >= 0 ? n : undefined;
+}
+
+/** Water absorption, sent only when all three parts are numbers of 0 or more. */
+function absorb(parts: [string, string, string]): Rgb | undefined {
+  const n = parts.map(nonNegative);
+  return n.every((v) => v !== undefined) ? (n as Rgb) : undefined;
+}
+
+/** A number above zero. */
+function positive(s: string): number | undefined {
+  const n = finite(s);
+  return n !== undefined && n > 0 ? n : undefined;
+}
+
+/** "true" and "false" as booleans, anything else as no opinion. */
+function flag(s: string): boolean | undefined {
+  return s === "true" ? true : s === "false" ? false : undefined;
+}
+
+/** A whole number from 0 to 255, the range of a typemap value. */
+function terrainIndex(s: string): number | undefined {
+  const n = finite(s);
+  return n !== undefined && Number.isInteger(n) && n >= 0 && n <= 255
+    ? n
+    : undefined;
+}
+
+function terrainTypes(
+  rows: TerrainRow[] | null,
+): TerrainTypeForm[] | undefined {
+  if (rows === null) return undefined;
+  const out: TerrainTypeForm[] = [];
+  for (const r of rows) {
+    const index = terrainIndex(r.index);
+    if (index === undefined) continue;
+    out.push({
+      index,
+      name: text(r.name),
+      hardness: positive(r.hardness),
+      receiveTracks: flag(r.receiveTracks),
+      tank: nonNegative(r.tank),
+      kbot: nonNegative(r.kbot),
+      hover: nonNegative(r.hover),
+      ship: nonNegative(r.ship),
+    });
+  }
+  return out;
+}
+
 /** The request body for `mc_write_mapinfo`. Empty and unreadable fields are left out. */
 export function toMapinfoForm(d: MapinfoDraft): MapinfoForm {
   const sun = d.sunDir.map(finite);
@@ -132,6 +306,31 @@ export function toMapinfoForm(d: MapinfoDraft): MapinfoForm {
       const z = finite(p.z);
       return x === undefined || z === undefined ? null : { x, z };
     }),
+    gravity: positive(d.gravity),
+    tidalStrength: nonNegative(d.tidalStrength),
+    maxMetal: nonNegative(d.maxMetal),
+    extractorRadius: nonNegative(d.extractorRadius),
+    notDeformable: flag(d.notDeformable),
+    voidWater: flag(d.voidWater),
+    autoShowMetal: flag(d.autoShowMetal),
+    minWind: nonNegative(d.minWind),
+    maxWind: nonNegative(d.maxWind),
+    fogStart: finite(d.fogStart),
+    fogEnd: finite(d.fogEnd),
+    cloudColor: hexToRgb(d.cloudColor),
+    cloudDensity: nonNegative(d.cloudDensity),
+    waterAbsorb: absorb(d.waterAbsorb),
+    waterBaseColor: hexToRgb(d.waterBaseColor),
+    waterMinColor: hexToRgb(d.waterMinColor),
+    waterPlaneColor: hexToRgb(d.waterPlaneColor),
+    waterDamage: nonNegative(d.waterDamage),
+    groundSpecularColor: hexToRgb(d.groundSpecularColor),
+    groundShadowDensity: opacity(d.groundShadowDensity),
+    unitAmbientColor: hexToRgb(d.unitAmbientColor),
+    unitDiffuseColor: hexToRgb(d.unitDiffuseColor),
+    unitSpecularColor: hexToRgb(d.unitSpecularColor),
+    unitShadowDensity: opacity(d.unitShadowDensity),
+    terrainTypes: terrainTypes(d.terrainRows),
   };
 }
 
@@ -156,36 +355,68 @@ export function readSavedMapinfo(
       : legacy?.length
         ? legacy
         : null;
-  return { ...defaultMapinfoDraft, ...current, startRows };
+  // Drafts saved while absorption was a colour picker held it as one string.
+  const waterAbsorb = Array.isArray(current.waterAbsorb)
+    ? current.waterAbsorb
+    : defaultMapinfoDraft.waterAbsorb;
+  return { ...defaultMapinfoDraft, ...current, startRows, waterAbsorb };
 }
 
-/** How many fields the user has set, for the section's badge. */
-export function countMapinfo(d: MapinfoDraft): number {
+/**
+ * How many fields the user has set, for a section's badge. `fields` limits the
+ * count to one section's fields, and every field counts without it.
+ */
+export function countMapinfo(
+  d: MapinfoDraft,
+  fields?: readonly (keyof MapinfoForm)[],
+): number {
   const form = toMapinfoForm(d);
-  const { startPositions, ...rest } = form;
+  const counted = (k: keyof MapinfoForm) => !fields || fields.includes(k);
+  const { startPositions, terrainTypes: types, ...rest } = form;
   return (
-    Object.values(rest).filter((v) => v !== undefined).length +
-    (startPositions ?? []).filter((p) => p !== null).length
+    Object.entries(rest).filter(
+      ([k, v]) => v !== undefined && counted(k as keyof MapinfoForm),
+    ).length +
+    (counted("startPositions")
+      ? (startPositions ?? []).filter((p) => p !== null).length
+      : 0) +
+    (counted("terrainTypes") ? (types ?? []).length : 0)
   );
 }
 
 /**
- * The sky the Compile page's preview shows: the source folder's `mapinfo.lua`
- * with the page's own sky, fog and sun overriding it, the values Write
+ * The look the Compile page's preview shows: the source folder's `mapinfo.lua`
+ * with the page's own sky, lighting and water overriding it, the values Write
  * mapinfo.lua puts in the compiled map. The page writes its sun colour to
  * `atmosphere.sunColor`, so it colours the sky's sun and not the ground.
  */
-export function withFormSky(
+export function withFormAppearance(
   app: MapAppearance | null,
   form: MapinfoForm,
 ): MapAppearance | null {
-  if (!form.skyColor && !form.fogColor && !form.sunColor && !form.sunDir)
-    return app;
-  return {
-    ...app,
-    skyColor: form.skyColor ?? app?.skyColor,
-    fogColor: form.fogColor ?? app?.fogColor,
-    skySunColor: form.sunColor ?? app?.skySunColor,
-    sunDir: form.sunDir ?? app?.sunDir,
+  const overrides: Partial<MapAppearance> = {
+    skyColor: form.skyColor,
+    fogColor: form.fogColor,
+    skySunColor: form.sunColor,
+    sunDir: form.sunDir,
+    groundAmbientColor: form.groundAmbientColor,
+    groundDiffuseColor: form.groundDiffuseColor,
+    // The page writes `water.surfaceColor`, which the reader prefers for `waterColor`.
+    waterColor: form.waterSurfaceColor,
+    waterAlpha: form.waterSurfaceAlpha,
+    // `waterColor` above is the surface colour. The plane colour is its own field.
+    waterPlaneColor: form.waterPlaneColor,
+    waterAbsorb: form.waterAbsorb,
+    waterBaseColor: form.waterBaseColor,
+    waterMinColor: form.waterMinColor,
+    cloudColor: form.cloudColor,
+    cloudDensity: form.cloudDensity,
+    voidWater: form.voidWater,
+    groundSpecularColor: form.groundSpecularColor,
+    groundShadowDensity: form.groundShadowDensity,
+    extractorRadius: form.extractorRadius,
   };
+  const set = Object.entries(overrides).filter(([, v]) => v !== undefined);
+  if (set.length === 0) return app;
+  return { ...app, ...Object.fromEntries(set) };
 }

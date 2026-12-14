@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withFormSky } from "./mapinfoForm";
+import { withFormAppearance } from "./mapinfoForm";
 import {
   generateSkyPanorama,
   panoramaDirection,
@@ -149,9 +149,9 @@ describe("skyboxImageKind", () => {
   });
 });
 
-describe("withFormSky", () => {
+describe("withFormAppearance", () => {
   it("lets the page's colours override the source folder's", () => {
-    const merged = withFormSky(
+    const merged = withFormAppearance(
       { skyColor: [0, 0, 1], fogColor: [1, 1, 1], sunColor: [0, 1, 0] },
       { fogColor: [0.5, 0.5, 0.5], sunColor: [1, 0, 0] },
     );
@@ -160,5 +160,31 @@ describe("withFormSky", () => {
     // The page writes atmosphere.sunColor, which is the sky's sun only.
     expect(merged?.skySunColor).toEqual([1, 0, 0]);
     expect(merged?.sunColor).toEqual([0, 1, 0]);
+  });
+
+  it("lets the page's water and ground lighting override the source folder's", () => {
+    const merged = withFormAppearance(
+      {
+        waterColor: [0.65, 0.8, 0.1],
+        waterAlpha: 0.3,
+        groundAmbientColor: [0.4, 0.4, 0.4],
+        groundDiffuseColor: [0.7, 0.7, 0.7],
+      },
+      {
+        waterSurfaceColor: [0.4, 0.6, 0.2],
+        waterSurfaceAlpha: 0.7,
+        groundDiffuseColor: [1, 0.9, 0.8],
+      },
+    );
+    expect(merged?.waterColor).toEqual([0.4, 0.6, 0.2]);
+    expect(merged?.waterAlpha).toBe(0.7);
+    expect(merged?.groundDiffuseColor).toEqual([1, 0.9, 0.8]);
+    // A field the page leaves empty keeps the source folder's value.
+    expect(merged?.groundAmbientColor).toEqual([0.4, 0.4, 0.4]);
+  });
+
+  it("returns the source folder's look untouched when the page sets nothing", () => {
+    const app = { skyColor: [0, 0, 1] as [number, number, number] };
+    expect(withFormAppearance(app, {})).toBe(app);
   });
 });

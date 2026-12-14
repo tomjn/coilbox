@@ -19,7 +19,7 @@ import {
 } from "@/lib/mapFeatures/featuresLayer";
 import type { MapScene3D } from "@/lib/mapScene";
 import { useCanvas3D } from "@/lib/useCanvas3D";
-import type { HeightField } from "@/placement/terrain";
+import { groundHeight, type HeightField } from "@/placement/terrain";
 import { useReduceMotion } from "../../../general/display";
 import type { MapAppearance } from "../../bindings";
 import {
@@ -405,6 +405,7 @@ export function MapPreview3D({
   clearAir = false,
   expandBounds,
   onScene,
+  onGround,
   features,
 }: {
   /** File path to the heightmap image (mapconv flow); resolved via `mc_image_info`. */
@@ -534,6 +535,15 @@ export function MapPreview3D({
    * called. */
   onScene?: (handle: MapScene3D | null) => void;
   /**
+   * Handed the ground height in elmos at an engine position, read off the same
+   * heights the terrain is drawn with, so a view's markers stand on the drawn
+   * ground. Called with null when those heights go. The latest callback is the
+   * one called.
+   */
+  onGround?: (
+    groundAt: ((pos: { x: number; z: number }) => number) | null,
+  ) => void;
+  /**
    * The map's features, such as its trees and rocks, to stand on the ground as
    * their models (issue #5838). Not drawn on a wireframe render, which shows
    * the shape of the ground alone.
@@ -612,6 +622,7 @@ export function MapPreview3D({
     appearance?.cloudColor,
     appearance?.cloudDensity,
     appearance?.groundAmbientColor,
+    appearance?.groundDiffuseColor,
     appearance?.waterAbsorb,
     appearance?.waterBaseColor,
     appearance?.waterMinColor,
@@ -953,7 +964,14 @@ float dntsMix = 0.0;
           const min = appearance.waterMinColor
             ? colorFrom(appearance.waterMinColor, 0)
             : base.clone().multiplyScalar(0.2);
+          // The engine lays the surface colour over the water below at
+          // `0.1 + 0.1 * surfaceAlpha` (bumpWaterFS.glsl), with its own defaults
+          // when the map sets none (MapInfo.cpp).
+          const surface = colorFrom(appearance.waterColor, 0xbfccd9);
+          const surfaceMix = 0.1 + 0.1 * (appearance.waterAlpha ?? 0.55);
           waterMat.onBeforeCompile = (shader) => {
+            shader.uniforms.wSurface = { value: surface };
+            shader.uniforms.wSurfaceMix = { value: surfaceMix };
             shader.uniforms.wHeightTex = wHeightTex;
             shader.uniforms.wAbsorb = {
               value: new THREE.Vector3(ab[0], ab[1], ab[2]),
@@ -983,6 +1001,8 @@ uniform sampler2D wHeightTex;
 uniform vec3 wAbsorb;
 uniform vec3 wBase;
 uniform vec3 wMin;
+uniform vec3 wSurface;
+uniform float wSurfaceMix;
 uniform float wHeightScale;
 uniform float wHeightBias;
 uniform vec2 wPlane;`,
@@ -994,7 +1014,7 @@ uniform vec2 wPlane;`,
   vec2 wuv = vec2( 0.5 + vWaterPos.x / wPlane.x, 0.5 - vWaterPos.z / wPlane.y );
   float nh = texture2D( wHeightTex, wuv ).x;
   float depth = max( 0.0, -( nh * wHeightScale + wHeightBias ) );
-  diffuseColor.rgb = mix( wMin, wBase, exp( -wAbsorb * depth ) );
+  diffuseColor.rgb = mix( mix( wMin, wBase, exp( -wAbsorb * depth ) ), wSurface, wSurfaceMix );
 }`,
               );
           };
@@ -1015,8 +1035,14 @@ uniform vec2 wPlane;`,
             0.8,
           ),
         );
+        // The engine lights the ground with `groundDiffuseColor`, 0.5 grey when
+        // unset (MapInfo.cpp). The white sun here stands for that default, so a
+        // map's diffuse is doubled to sit on the same scale.
+        const diffuse = appearance?.groundDiffuseColor;
         const sun = new THREE.DirectionalLight(
-          colorFrom(appearance?.sunColor, 0xffffff),
+          diffuse
+            ? colorFrom(diffuse, 0xffffff).multiplyScalar(2)
+            : colorFrom(appearance?.sunColor, 0xffffff),
           2.2,
         );
         const sd = appearance?.sunDir;
@@ -1757,6 +1783,16 @@ uniform vec2 wPlane;`,
   // The map's features, standing on the ground that is drawn. Built again
   // when the ground or the features change, and not for a wireframe render.
   const groundOn = ground && ground.stage === stage ? ground : null;
+  const onGroundRef = useRef(onGround);
+  onGroundRef.current = onGround;
+  useEffect(() => {
+    if (!groundOn || !onGroundRef.current) return;
+    const { field, min, max } = groundOn;
+    onGroundRef.current((pos) =>
+      groundHeight(field, pos.x, pos.z, worldWidth, worldHeight, min, max),
+    );
+    return () => onGroundRef.current?.(null);
+  }, [groundOn, worldWidth, worldHeight]);
   const showFeaturesRef = useRef(showFeatures);
   showFeaturesRef.current = showFeatures;
   const [featuresLayer, setFeaturesLayer] = useState<ReturnType<

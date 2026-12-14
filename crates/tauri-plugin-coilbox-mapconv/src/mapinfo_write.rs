@@ -54,6 +54,53 @@ pub struct MapinfoForm {
     /// left unfilled. The whole list absent means the page has no opinion, and
     /// an empty list means the map has no start positions.
     pub start_positions: Option<Vec<Option<StartPos>>>,
+    // Top level fields (`rts/Map/MapInfo.cpp`, `ReadGlobal` and `ReadGui`).
+    pub gravity: Option<f64>,
+    pub tidal_strength: Option<f64>,
+    pub max_metal: Option<f64>,
+    pub extractor_radius: Option<f64>,
+    pub not_deformable: Option<bool>,
+    pub void_water: Option<bool>,
+    pub auto_show_metal: Option<bool>,
+    // `atmosphere`.
+    pub min_wind: Option<f64>,
+    pub max_wind: Option<f64>,
+    pub fog_start: Option<f64>,
+    pub fog_end: Option<f64>,
+    pub cloud_color: Option<[f64; 3]>,
+    pub cloud_density: Option<f64>,
+    // `water`.
+    pub water_absorb: Option<[f64; 3]>,
+    pub water_base_color: Option<[f64; 3]>,
+    pub water_min_color: Option<[f64; 3]>,
+    pub water_plane_color: Option<[f64; 3]>,
+    pub water_damage: Option<f64>,
+    // `lighting`.
+    pub ground_specular_color: Option<[f64; 3]>,
+    pub ground_shadow_density: Option<f64>,
+    pub unit_ambient_color: Option<[f64; 3]>,
+    pub unit_diffuse_color: Option<[f64; 3]>,
+    pub unit_specular_color: Option<[f64; 3]>,
+    pub unit_shadow_density: Option<f64>,
+    /// Terrain types to write by index. Each row sets only the fields it has.
+    /// The file's other types are left as they are, and the list absent means
+    /// the page has no opinion.
+    pub terrain_types: Option<Vec<TerrainTypeForm>>,
+}
+
+/// One `terrainTypes[index]` entry. An absent field is left as the file has it.
+#[derive(Deserialize, Debug, Default, Clone)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TerrainTypeForm {
+    /// The typemap value, 0 to 255 (`NUM_TERRAIN_TYPES` in the engine).
+    pub index: u8,
+    pub name: Option<String>,
+    pub hardness: Option<f64>,
+    pub receive_tracks: Option<bool>,
+    pub tank: Option<f64>,
+    pub kbot: Option<f64>,
+    pub hover: Option<f64>,
+    pub ship: Option<f64>,
 }
 
 #[derive(Deserialize, Debug, Clone)]
@@ -250,10 +297,22 @@ pub fn edits(
         out.extend(new_file_defaults());
     }
 
-    let colours: [(&[&str], Option<[f64; 3]>); 7] = [
+    let colours: [(&[&str], Option<[f64; 3]>); 16] = [
         (&["atmosphere", "skyColor"], form.sky_color),
         (&["atmosphere", "fogColor"], form.fog_color),
         (&["atmosphere", "sunColor"], form.sun_color),
+        (&["atmosphere", "cloudColor"], form.cloud_color),
+        (
+            &["lighting", "groundSpecularColor"],
+            form.ground_specular_color,
+        ),
+        (&["lighting", "unitAmbientColor"], form.unit_ambient_color),
+        (&["lighting", "unitDiffuseColor"], form.unit_diffuse_color),
+        (&["lighting", "unitSpecularColor"], form.unit_specular_color),
+        (&["water", "absorb"], form.water_absorb),
+        (&["water", "baseColor"], form.water_base_color),
+        (&["water", "minColor"], form.water_min_color),
+        (&["water", "planeColor"], form.water_plane_color),
         (&["lighting", "sunDir"], form.sun_dir),
         (
             &["lighting", "groundAmbientColor"],
@@ -279,6 +338,74 @@ pub fn edits(
             val: Val::Num(h),
             mode: Mode::Set,
         });
+    }
+
+    let numbers: [(&[&str], Option<f64>); 12] = [
+        (&["gravity"], form.gravity),
+        (&["tidalStrength"], form.tidal_strength),
+        (&["maxMetal"], form.max_metal),
+        (&["extractorRadius"], form.extractor_radius),
+        (&["atmosphere", "minWind"], form.min_wind),
+        (&["atmosphere", "maxWind"], form.max_wind),
+        (&["atmosphere", "fogStart"], form.fog_start),
+        (&["atmosphere", "fogEnd"], form.fog_end),
+        (&["atmosphere", "cloudDensity"], form.cloud_density),
+        (&["water", "damage"], form.water_damage),
+        (
+            &["lighting", "groundShadowDensity"],
+            form.ground_shadow_density,
+        ),
+        (&["lighting", "unitShadowDensity"], form.unit_shadow_density),
+    ];
+    for (path, value) in numbers {
+        if let Some(v) = value {
+            out.push(set(path, Val::Num(v)));
+        }
+    }
+    let flags: [(&str, Option<bool>); 3] = [
+        ("notDeformable", form.not_deformable),
+        ("voidWater", form.void_water),
+        ("autoShowMetal", form.auto_show_metal),
+    ];
+    for (key, value) in flags {
+        if let Some(v) = value {
+            out.push(set(&[key], Val::Bool(v)));
+        }
+    }
+
+    // Applied after `terrain_hardness`, so a row for type 0 wins over that field.
+    for row in form.terrain_types.iter().flatten() {
+        let at = |rest: &[&str]| {
+            let mut path = vec![n("terrainTypes"), Key::Index(i64::from(row.index))];
+            path.extend(rest.iter().map(|s| n(s)));
+            path
+        };
+        let put_at = |out: &mut Vec<Edit>, rest: &[&str], val: Val| {
+            out.push(Edit::Put {
+                path: at(rest),
+                val,
+                mode: Mode::Set,
+            });
+        };
+        if let Some(name) = filled(&row.name) {
+            put_at(&mut out, &["name"], text(name));
+        }
+        if let Some(h) = row.hardness {
+            put_at(&mut out, &["hardness"], Val::Num(h));
+        }
+        if let Some(b) = row.receive_tracks {
+            put_at(&mut out, &["receiveTracks"], Val::Bool(b));
+        }
+        for (key, v) in [
+            ("tank", row.tank),
+            ("kbot", row.kbot),
+            ("hover", row.hover),
+            ("ship", row.ship),
+        ] {
+            if let Some(v) = v {
+                put_at(&mut out, &["moveSpeeds", key], Val::Num(v));
+            }
+        }
     }
 
     // Row `i` is team `i`, so the rows after a removed one move down a slot and
@@ -1042,6 +1169,167 @@ mod tests {
         let v = eval(&dir);
         assert_eq!(v["smf"]["minheight"], -5);
         assert_eq!(v["smf"]["maxheight"], 75);
+    }
+
+    #[test]
+    fn gameplay_fields_go_where_the_engine_reads_them() {
+        let dir = temp_dir("gameplay");
+        let mut o = opts(&dir);
+        o.info.gravity = Some(90.0);
+        o.info.tidal_strength = Some(12.0);
+        o.info.max_metal = Some(0.03);
+        o.info.extractor_radius = Some(100.0);
+        o.info.not_deformable = Some(true);
+        o.info.void_water = Some(true);
+        o.info.auto_show_metal = Some(false);
+        o.info.min_wind = Some(2.0);
+        o.info.max_wind = Some(30.0);
+        write(&o).unwrap();
+        let v = eval(&dir);
+        assert_eq!(v["gravity"], 90);
+        assert_eq!(v["tidalStrength"], 12);
+        assert_eq!(v["maxMetal"], 0.03);
+        assert_eq!(v["extractorRadius"], 100);
+        assert_eq!(v["notDeformable"], true);
+        assert_eq!(v["voidWater"], true);
+        assert_eq!(v["autoShowMetal"], false);
+        assert_eq!(v["atmosphere"]["minWind"], 2);
+        assert_eq!(v["atmosphere"]["maxWind"], 30);
+        // The rest of the new file's tables stay.
+        assert_eq!(v["atmosphere"]["fogEnd"], 1);
+    }
+
+    #[test]
+    fn atmosphere_water_and_lighting_fields_are_written() {
+        let dir = temp_dir("look");
+        let mut o = opts(&dir);
+        o.info.fog_start = Some(0.3);
+        o.info.fog_end = Some(0.9);
+        o.info.cloud_color = Some([0.1, 0.2, 0.3]);
+        o.info.cloud_density = Some(0.7);
+        o.info.water_absorb = Some([0.01, 0.02, 0.03]);
+        o.info.water_base_color = Some([0.1, 0.1, 0.2]);
+        o.info.water_min_color = Some([0.0, 0.1, 0.2]);
+        o.info.water_plane_color = Some([0.0, 0.4, 0.5]);
+        o.info.water_damage = Some(4.0);
+        o.info.ground_specular_color = Some([0.2, 0.2, 0.2]);
+        o.info.ground_shadow_density = Some(0.5);
+        o.info.unit_ambient_color = Some([0.3, 0.3, 0.3]);
+        o.info.unit_diffuse_color = Some([0.6, 0.6, 0.6]);
+        o.info.unit_specular_color = Some([0.9, 0.9, 0.9]);
+        o.info.unit_shadow_density = Some(0.6);
+        write(&o).unwrap();
+        let v = eval(&dir);
+        assert_eq!(v["atmosphere"]["fogStart"], 0.3);
+        assert_eq!(v["atmosphere"]["fogEnd"], 0.9);
+        assert_eq!(v["atmosphere"]["cloudColor"][2], 0.3);
+        assert_eq!(v["atmosphere"]["cloudDensity"], 0.7);
+        assert_eq!(v["water"]["absorb"][1], 0.02);
+        assert_eq!(v["water"]["baseColor"][2], 0.2);
+        assert_eq!(v["water"]["minColor"][1], 0.1);
+        assert_eq!(v["water"]["planeColor"][2], 0.5);
+        assert_eq!(v["water"]["damage"], 4);
+        assert_eq!(v["water"]["surfaceAlpha"], 0.55);
+        assert_eq!(v["lighting"]["groundSpecularColor"][0], 0.2);
+        assert_eq!(v["lighting"]["groundShadowDensity"], 0.5);
+        assert_eq!(v["lighting"]["unitAmbientColor"][0], 0.3);
+        assert_eq!(v["lighting"]["unitDiffuseColor"][0], 0.6);
+        assert_eq!(v["lighting"]["unitSpecularColor"][0], 0.9);
+        assert_eq!(v["lighting"]["unitShadowDensity"], 0.6);
+    }
+
+    #[test]
+    fn new_fields_added_to_an_existing_file_keep_the_rest_of_it() {
+        let dir = temp_dir("look-existing");
+        std::fs::write(dir.join("mapinfo.lua"), THREE_TEAMS).unwrap();
+        let mut o = opts(&dir);
+        o.info.max_wind = Some(9.0);
+        o.info.water_absorb = Some([0.1, 0.2, 0.3]);
+        write(&o).unwrap();
+        let v = eval(&dir);
+        assert_eq!(v["atmosphere"]["maxWind"], 9);
+        assert_eq!(v["water"]["absorb"][0], 0.1);
+        let text = std::fs::read_to_string(dir.join("mapinfo.lua")).unwrap();
+        assert!(text.contains("gravity = 130, -- floaty"));
+    }
+
+    fn terrain(index: u8) -> TerrainTypeForm {
+        TerrainTypeForm {
+            index,
+            ..TerrainTypeForm::default()
+        }
+    }
+
+    #[test]
+    fn terrain_types_are_written_by_index() {
+        let dir = temp_dir("terrain-types");
+        let mut o = opts(&dir);
+        o.info.terrain_types = Some(vec![
+            TerrainTypeForm {
+                name: Some(" Mud ".into()),
+                hardness: Some(3.0),
+                receive_tracks: Some(false),
+                tank: Some(0.5),
+                kbot: Some(0.6),
+                hover: Some(0.7),
+                ship: Some(0.0),
+                ..terrain(7)
+            },
+            TerrainTypeForm {
+                tank: Some(2.0),
+                ..terrain(255)
+            },
+        ]);
+        write(&o).unwrap();
+        let v = eval(&dir);
+        let mud = &v["terrainTypes"]["7"];
+        assert_eq!(mud["name"], "Mud");
+        assert_eq!(mud["hardness"], 3);
+        assert_eq!(mud["receiveTracks"], false);
+        assert_eq!(mud["moveSpeeds"]["tank"], 0.5);
+        assert_eq!(mud["moveSpeeds"]["kbot"], 0.6);
+        assert_eq!(mud["moveSpeeds"]["hover"], 0.7);
+        assert_eq!(mud["moveSpeeds"]["ship"], 0);
+        assert_eq!(v["terrainTypes"]["255"]["moveSpeeds"]["tank"], 2);
+        assert!(v["terrainTypes"]["255"].get("name").is_none());
+        // The default type stays.
+        assert_eq!(v["terrainTypes"]["0"]["name"], "Default");
+    }
+
+    #[test]
+    fn a_terrain_type_row_for_an_existing_type_changes_only_its_fields() {
+        let dir = temp_dir("terrain-existing");
+        let mut o = opts(&dir);
+        write(&o).unwrap();
+        o.info.terrain_hardness = Some(2.0);
+        o.info.terrain_types = Some(vec![TerrainTypeForm {
+            name: Some("Rock".into()),
+            hardness: Some(5.0),
+            ..terrain(0)
+        }]);
+        write(&o).unwrap();
+        let v = eval(&dir);
+        assert_eq!(v["terrainTypes"]["0"]["name"], "Rock");
+        // The row wins over the page's terrain hardness field.
+        assert_eq!(v["terrainTypes"]["0"]["hardness"], 5);
+        assert_eq!(v["terrainTypes"]["0"]["moveSpeeds"]["tank"], 1);
+        assert_eq!(v["terrainTypes"]["0"]["receiveTracks"], true);
+    }
+
+    #[test]
+    fn no_terrain_types_leaves_the_file_alone() {
+        let dir = temp_dir("terrain-none");
+        let o = opts(&dir);
+        write(&o).unwrap();
+        let before = std::fs::read_to_string(dir.join("mapinfo.lua")).unwrap();
+        let mut o = opts(&dir);
+        o.info.terrain_types = Some(Vec::new());
+        let w = write(&o).unwrap();
+        assert!(!w.changed);
+        assert_eq!(
+            std::fs::read_to_string(dir.join("mapinfo.lua")).unwrap(),
+            before
+        );
     }
 
     #[test]

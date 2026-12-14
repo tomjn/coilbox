@@ -11302,6 +11302,10 @@ msgstr "Lägg till startposition"
 msgid "Add tag…"
 msgstr "Ny tagg…"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Add terrain type"
+msgstr ""
+
 #. placeholder {0}: shown.length
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -11543,16 +11547,10 @@ msgstr "Avancerat"
 msgid "Advanced map shading"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Advanced options"
 msgstr "Avancerade alternativ"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Advanced options ({advancedCount})"
-msgstr "Avancerade alternativ ({advancedCount})"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/replayEntries.ts
@@ -13875,6 +13873,10 @@ msgstr "basbyggnad {number}"
 msgid "Base color"
 msgstr "Grundfärg"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Base colour"
+msgstr ""
+
 #: src/lego/buildingPlans.ts
 #, fuzzy
 msgid "Base height"
@@ -14206,7 +14208,7 @@ msgstr "Påbörja erövring"
 msgid "Begin warpath"
 msgstr "Börja Krigsstigen"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/index.ts
 #, fuzzy
 msgid "Beginner guide"
 msgstr "Nybörjarguide"
@@ -14382,6 +14384,10 @@ msgstr "Blockerar marken"
 #, fuzzy
 msgid "Blue"
 msgstr "Blå"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Blue absorption"
+msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -17274,6 +17280,14 @@ msgstr "Stäng verktyget"
 msgid "Closeness targeting weight"
 msgstr "Målvikt för närhet"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Cloud colour"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Cloud density"
+msgstr ""
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Clusters"
@@ -18583,7 +18597,7 @@ msgstr "Sammansatta komponenter låsta tills en kampanj ger dem"
 msgid "Compression"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compression tuning"
 msgstr "Finjustering av komprimering"
@@ -24036,6 +24050,10 @@ msgstr "Packar upp…"
 msgid "Extraction depth"
 msgstr "Utvinningsdjup"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Extractor radius"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 msgid "F11 and the button in the top bar also switch it."
 msgstr ""
@@ -24998,11 +25016,19 @@ msgstr "Flyg över den utjämnade kartan"
 msgid "Fog colour"
 msgstr "Dimfärg"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Fog end"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Fog of war"
 msgstr "Krigsdimma"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Fog start"
+msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -26076,6 +26102,7 @@ msgid "Game: <0>{onlyGameName}</0>"
 msgstr "Spel: <0>{onlyGameName}</0>"
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Gameplay"
 msgstr "Spelupplägg"
@@ -26511,6 +26538,7 @@ msgid "grass"
 msgstr "gräs"
 
 #: src/content/unitFieldNotes.ts
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Gravity"
 msgstr "Gravitation"
@@ -26544,6 +26572,10 @@ msgstr "gråskala, vitt = högt, svart = lågt"
 #, fuzzy
 msgid "Green"
 msgstr "Grön"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Green absorption"
+msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -26631,6 +26663,14 @@ msgstr "Markmärkets bredd"
 #, fuzzy
 msgid "Ground mark width (old name)"
 msgstr "Markmärkets bredd (gammalt namn)"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ground shadow density"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ground specular"
+msgstr ""
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -26727,6 +26767,10 @@ msgstr "Hänger på"
 #, fuzzy
 msgid "Hard"
 msgstr "Svår"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Hardness"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "Hardware cursor"
@@ -26951,11 +26995,6 @@ msgstr "Multiplikator för höjdskillnad (variant med versal)"
 #, fuzzy
 msgid "Height must be above 0."
 msgstr "Höjden måste vara över 0."
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Height range"
-msgstr "Höjdintervall"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -27596,6 +27635,10 @@ msgstr "Sväva och guppa"
 msgid "Hover drift"
 msgstr "Svävdrift"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Hover speed"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Hover-reveal sidebar"
@@ -28011,7 +28054,6 @@ msgid "Icons"
 msgstr "Ikoner"
 
 #: src/content/pages/components/UnitModelPanel.tsx
-#: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Identity"
 msgstr "Identitet"
@@ -29658,6 +29700,10 @@ msgstr "Utlösningsavstånd för kamikaze"
 #, fuzzy
 msgid "kbot"
 msgstr "kbot"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Kbot speed"
+msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #: src/skins/SkinTrialBar.tsx
@@ -31836,6 +31882,10 @@ msgstr "Karta och spel saknas"
 msgid "Map compiler"
 msgstr ""
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Map default"
+msgstr ""
+
 #: src/content/pages/components/ReplayMap3D.tsx
 msgid "Map features"
 msgstr ""
@@ -31863,11 +31913,6 @@ msgstr ""
 #, fuzzy
 msgid "Map info"
 msgstr "Kartinfo"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Map info ({mapinfoCount})"
-msgstr "Kartinfo ({mapinfoCount})"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -32058,7 +32103,6 @@ msgid "Mapping tools"
 msgstr "Kartverktyg"
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Mapping wiki"
 msgstr "Kartwiki"
@@ -32407,6 +32451,10 @@ msgstr "Max i spel"
 msgid "Maximum in play (old name)"
 msgstr "Max i spel (gammalt namn)"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Maximum metal"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Maximum pitch"
@@ -32427,6 +32475,10 @@ msgstr "Största lutning"
 #, fuzzy
 msgid "Maximum water depth"
 msgstr "Största vattendjup"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Maximum wind"
+msgstr ""
 
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/lego/pages/components/ModelViewport.tsx
@@ -32769,6 +32821,10 @@ msgstr "Minikarta över {mapName}"
 msgid "Minimap of {mapTitle}"
 msgstr "Minikarta över {mapTitle}"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Minimum colour"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Minimum damage falloff"
@@ -32788,6 +32844,10 @@ msgstr "Minsta avståndsskalade skada"
 #, fuzzy
 msgid "Minimum water depth"
 msgstr "Minsta vattendjup"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Minimum wind"
+msgstr ""
 
 #: src/lego/pages/components/AxisCompass.tsx
 #, fuzzy
@@ -37789,6 +37849,7 @@ msgstr "av"
 
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -37966,6 +38027,7 @@ msgstr "Äldsta"
 
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #: src/widgets/pages/WidgetsPage.tsx
@@ -40315,6 +40377,10 @@ msgstr "Vanlig"
 msgid "plane"
 msgstr "plan"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Plane colour"
+msgstr ""
+
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -42505,6 +42571,10 @@ msgstr "Räkna om normaler"
 msgid "received"
 msgstr "mottaget"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Receives tracks"
+msgstr ""
+
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Recent"
@@ -42668,6 +42738,10 @@ msgstr "Rekryt"
 #, fuzzy
 msgid "Red"
 msgstr "Röd"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Red absorption"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -43301,6 +43375,11 @@ msgstr "Ta bort taggen {tag}"
 #, fuzzy
 msgid "Remove team {team}"
 msgstr "Ta bort lag {team}"
+
+#. placeholder {0}: row.index
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Remove terrain type {0}"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -44063,6 +44142,10 @@ msgstr "Storleksläge, {size}. Pilarna ändrar storleken i stället för positio
 msgid "Resize sidebar"
 msgstr "Ändra storlek på sidofältet"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the compile output"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Resize the details panel"
@@ -44081,6 +44164,10 @@ msgstr "Ändra storlek på medlemslistan"
 #, fuzzy
 msgid "Resize the player table and chat"
 msgstr "Ändra storlek på spelartabellen och chatten"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the preview column"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -47383,6 +47470,10 @@ msgstr "fartyg"
 msgid "Ship"
 msgstr "Fartyg"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Ship speed"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Shockwave propagation speed"
@@ -47561,6 +47652,10 @@ msgstr "Visa mig motorloggen"
 #, fuzzy
 msgid "Show me the scratch game"
 msgstr "Visa mig testspelet"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Show metal automatically"
+msgstr ""
 
 #: src/workshop/pages/components/AssetPreview.tsx
 #, fuzzy
@@ -48253,7 +48348,7 @@ msgstr "Inställningar för skärmytsling"
 msgid "Sky"
 msgstr "Himmel"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Sky and light"
 msgstr "Himmel och ljus"
@@ -48636,7 +48731,7 @@ msgstr "Ljud som vill ha din uppmärksamhet, som en ringning eller ett omnämnan
 msgid "Source"
 msgstr "Källa"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Source maps"
 msgstr "Källkartor"
@@ -49242,7 +49337,7 @@ msgstr "Startpositioner"
 msgid "Start positions · {startCount}"
 msgstr "Startpositioner · {startCount}"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Start positions (elmos)"
 msgstr "Startpositioner (elmos)"
@@ -50231,6 +50326,10 @@ msgstr "Prata om det i {0}, som finns i din chattlista."
 msgid "tank"
 msgstr "stridsvagn"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Tank speed"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Target server"
@@ -50414,6 +50513,7 @@ msgid "Terraform speed"
 msgstr "Terrängformningshastighet"
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain"
@@ -50429,10 +50529,18 @@ msgstr "Terrängändringar"
 msgid "Terrain hardness"
 msgstr "Terrängens hårdhet"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Terrain is not deformable"
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain tools"
 msgstr "Terrängverktyg"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Terrain types"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -56484,6 +56592,7 @@ msgstr "Förkryssade enheter är tillåtna. Kryssa ur en enhet för att förbjud
 msgid "Tidal generation"
 msgstr "Tidvattenproduktion"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Tidal strength"
@@ -57467,6 +57576,10 @@ msgstr "Skriv en position och tryck Enter"
 msgid "Type and press Enter"
 msgstr "Skriv och tryck Enter"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Type index (0 to 255)"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Type map (-z)"
@@ -57782,6 +57895,10 @@ msgstr "Enhet {def}"
 msgid "unit {place}"
 msgstr "enhet {place}"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit ambient"
+msgstr ""
+
 #: src/content/storageLabels.ts
 msgid "Unit build icons"
 msgstr ""
@@ -57849,6 +57966,10 @@ msgstr "Enhet förstörd, {when}"
 #, fuzzy
 msgid "Unit details"
 msgstr "Enhetsdetaljer"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit diffuse"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -57927,6 +58048,14 @@ msgstr "Enhetsskript"
 #, fuzzy
 msgid "Unit script source"
 msgstr "Enhetsskriptets källkod"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit shadow density"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Unit specular"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -59225,6 +59354,10 @@ msgstr "Röstklipp"
 msgid "voiceover"
 msgstr "berättarröst"
 
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Void water"
+msgstr ""
+
 #: src/conquest/planets.ts
 #, fuzzy
 msgid "Volcanic"
@@ -59552,6 +59685,7 @@ msgstr "Tittar…"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/libraryMaps.ts
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -59560,13 +59694,12 @@ msgstr "Vatten"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
-msgid "Water and ground"
-msgstr "Vatten och mark"
-
-#: src/mapconv/pages/components/MapinfoOptions.tsx
-#, fuzzy
 msgid "Water colour"
 msgstr "Vattenfärg"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Water damage"
+msgstr ""
 
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy
