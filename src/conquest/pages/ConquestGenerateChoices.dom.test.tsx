@@ -339,6 +339,7 @@ describe("Conquest generate form: the other choices", () => {
       style: "galaxy",
       layout: "random",
       planet: "random",
+      world: "flat",
       size: "28",
       radius: expect.any(String),
       factions: "2",

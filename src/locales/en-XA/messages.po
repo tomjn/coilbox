@@ -20464,6 +20464,10 @@ msgstr ""
 msgid "Flat impulse bonus"
 msgstr ""
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Flat map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Flattens the ground"
 msgstr ""
@@ -21695,6 +21699,10 @@ msgstr ""
 
 #: src/content/pages/components/LuaRepl.tsx
 msgid "Globals persist across runs via replay — each Run re-executes the whole session against <0>{archive}</0>. End with <1>return …</1> to see a value. Enter runs; Shift+Enter for a newline."
+msgstr ""
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgid "Globe"
 msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
@@ -50040,7 +50048,9 @@ msgstr ""
 msgid "workshop"
 msgstr ""
 
+#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/DecompilePage.tsx
+#: src/runlite/pages/components/RunSetupForm.tsx
 msgid "World"
 msgstr ""
 

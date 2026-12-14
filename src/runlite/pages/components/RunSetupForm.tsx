@@ -14,12 +14,14 @@ import { describeError } from "@/i18n/uiError";
 import { withBuiltUnits } from "@/lego/buildList";
 import type { LegoProject } from "@/lego/model";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
+import { isMapWorld } from "../../../conquest/generateChoices";
 import {
   hidesGeneratedStyles,
   profileOnlyOwnMaps,
 } from "../../../conquest/handmade/ownMapsOnly";
 import { useGameMapFacts } from "../../../conquest/handmade/useHandmadeMaps";
 import { locationNoun, MAP_STYLE_OPTIONS } from "../../../conquest/mapStyle";
+import { WORLD_OPTIONS } from "../../../conquest/pages/components/mapShapeOptions";
 import { PLANET_OPTIONS } from "../../../conquest/pages/components/planetOptions";
 import { resolveBranding, useBrandingCatalog } from "../../../content/branding";
 import {
@@ -137,6 +139,7 @@ export function RunSetupForm({
   const difficulty = choices.difficulty ?? 2;
   const skin: RunSkin = choices.skin ?? "galaxy";
   const planet = choices.planet ?? "random";
+  const world = choices.world ?? "flat";
   const sideTrips = choices.sideTrips ?? true;
   // The hand-made map picked in place of a generated style, by its id.
   const pickedMapId = choices.mapId ?? null;
@@ -315,6 +318,7 @@ export function RunSetupForm({
     setRemembered({
       skin,
       planet,
+      world,
       mapId: pickedMapId,
       side: sideName || undefined,
       length,
@@ -338,6 +342,7 @@ export function RunSetupForm({
       side: sideName || undefined,
       skin,
       ...(landSizes ? { planet: planet as GenerateRunOpts["planet"] } : {}),
+      ...(landSizes && world === "globe" ? { projection: world } : {}),
       ...(landSizes || handmadeMap ? { sideTrips } : {}),
       maps: genMaps,
       build,
@@ -547,6 +552,17 @@ export function RunSetupForm({
               value={planet}
               onValueChange={(v) => choose({ planet: v })}
               options={PLANET_OPTIONS}
+            />
+          </Field>
+        )}
+        {landSizes && (
+          <Field label={t`World`}>
+            <OptionSelect
+              value={world}
+              onValueChange={(v) => {
+                if (isMapWorld(v)) choose({ world: v });
+              }}
+              options={WORLD_OPTIONS}
             />
           </Field>
         )}

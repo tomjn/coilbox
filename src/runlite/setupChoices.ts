@@ -1,3 +1,4 @@
+import { isMapWorld, type MapWorld } from "../conquest/generateChoices";
 import { MAP_STYLE_OPTIONS } from "../conquest/mapStyle";
 import { isPlanetId } from "../conquest/planets";
 import type { RunLength, RunSkin } from "./model";
@@ -15,6 +16,8 @@ export interface SetupChoices {
   skin: RunSkin;
   /** Cities and Territories only: a planet id, or `random`. */
   planet: string;
+  /** Cities and Territories only. */
+  world: MapWorld;
   /** The hand-made map picked in place of a style, or null for a style. */
   mapId: string | null;
   side: string;
@@ -42,6 +45,7 @@ export function readSetupChoices(stored: unknown): Partial<SetupChoices> {
     out.skin = s.skin as RunSkin;
   }
   if (s.planet === "random" || isPlanetId(s.planet)) out.planet = s.planet;
+  if (isMapWorld(s.world)) out.world = s.world;
   if (typeof s.mapId === "string" || s.mapId === null) out.mapId = s.mapId;
   if (typeof s.side === "string") out.side = s.side;
   if (typeof s.length === "string" && LENGTHS.includes(s.length)) {

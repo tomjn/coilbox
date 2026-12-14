@@ -139,6 +139,7 @@ export function CampaignMapSection({
         {source?.source === "generated" && (
           <div className="grid gap-4 sm:grid-cols-2">
             <MapShapeFields
+              hideWorld
               value={source}
               ceiling={CEILING}
               onChange={(patch) =>

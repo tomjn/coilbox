@@ -129,8 +129,20 @@ describe("MapShapeFields: which fields are drawn", () => {
   for (const style of ["cities", "territories"] as const) {
     it(`has a planet for ${style}, Surprise me when none is named`, () => {
       draw({ style, nodeCount: 18 });
-      expect(headings()).toEqual(["Map style", "Planet", "Shape", "Map size"]);
+      expect(headings()).toEqual([
+        "Map style",
+        "Planet",
+        "World",
+        "Shape",
+        "Map size",
+      ]);
       expect(field("Planet").value).toBe("random");
+      expect(field("World").value).toBe("flat");
+    });
+
+    it(`has no world for ${style} when it is hidden`, () => {
+      draw({ style, nodeCount: 18 }, { hideWorld: true });
+      expect(headings()).toEqual(["Map style", "Planet", "Shape", "Map size"]);
     });
   }
 
@@ -179,6 +191,12 @@ describe("MapShapeFields: changes", () => {
       [{ layout: "coast" }],
       [{ nodeCount: 28 }],
     ]);
+  });
+
+  it("passes back the world that was picked", () => {
+    const { onChange } = draw({ style: "cities", nodeCount: 18 });
+    choose("World", "globe");
+    expect(onChange.mock.calls).toEqual([[{ world: "globe" }]]);
   });
 
   it("passes back a radius as a number", () => {
