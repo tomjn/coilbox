@@ -17,7 +17,8 @@ import { createSelection } from "../selection";
 import { createTerrainSurface } from "../terrain";
 import { createVisibility } from "../visibility";
 import { createBend } from "./bend";
-import { bentMarkPosition, syncDrawingCamera } from "./camera";
+import { syncDrawingCamera } from "./camera";
+import { bendMarks } from "./labels";
 import { materialsOf, radiusOf } from "./radiusProbe";
 
 const rect = (x: number, y: number, size: number): Ring => [
@@ -330,24 +331,31 @@ describe("the incursion marker", () => {
       () => {},
     );
     selection.apply();
-    return { marker, selection, at: marker.position.clone() };
+    return { marker, at: marker.position.clone() };
   };
 
   it("shows over its location where a globe draws it", () => {
     const { flat, drawing } = views();
-    const { marker, selection, at } = build();
-    selection.place(100, flat, drawing);
-    const seen = marker.position.clone().project(flat);
+    const { marker, at } = build();
+    bendMarks([marker], 100, drawing.position);
+    const seen = new THREE.Vector3()
+      .setFromMatrixPosition(marker.matrixWorld)
+      .project(drawing);
     const meant = createBend(100).bend(at).project(drawing);
     expect(seen.x).toBeCloseTo(meant.x, 6);
     expect(seen.y).toBeCloseTo(meant.y, 6);
-    expect(bentMarkPosition(100, at, flat, drawing)).toEqual(marker.position);
+    expect(marker.position).toEqual(at);
+    expect(marker.layers.test(flat.layers)).toBe(true);
   });
 
   it("does not move on a flat map", () => {
-    const { flat, drawing } = views();
-    const { marker, selection, at } = build();
-    selection.place(0, flat, drawing);
+    const { drawing } = views();
+    const { marker, at } = build();
+    bendMarks([marker], 0, drawing.position);
+    marker.updateMatrixWorld();
     expect(marker.position).toEqual(at);
+    expect(
+      new THREE.Vector3().setFromMatrixPosition(marker.matrixWorld),
+    ).toEqual(at);
   });
 });
