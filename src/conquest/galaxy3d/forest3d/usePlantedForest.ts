@@ -87,7 +87,14 @@ export function usePlantedForest(input: ForestPlantInput | undefined): {
   const kept = done?.input === input ? null : keptFor(input);
 
   useEffect(() => {
-    if (!input || keptFor(input)) return;
+    if (!input) return;
+    // Planted since this input was rendered, by an earlier input with the
+    // same data.
+    const kept = keptFor(input);
+    if (kept) {
+      setDone(kept);
+      return;
+    }
     let cancelled = false;
     plantForestOffThread(input).then(
       (planted) => {
