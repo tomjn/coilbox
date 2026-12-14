@@ -31,6 +31,7 @@ import { buildForestLayer, type ForestLayer } from "./forest3d/forestLayer";
 import type { ForestPlantInput } from "./forest3d/plant";
 import { sendable, usePlantedForest } from "./forest3d/usePlantedForest";
 import { createFrameScheduler, needsAnotherFrame } from "./frameDemand";
+import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
 import { syncDrawingCamera } from "./globe/camera";
 import { type GroundLayer, paintGround } from "./groundLayer";
@@ -285,6 +286,13 @@ interface GalaxyViewProps {
    * shifted as far across the screen.
    */
   focusBiasX?: number;
+  /**
+   * Pixels of the view's left side that a panel covers. The whole map is framed
+   * in the space right of it, in place of the player's territory, and reframed
+   * on a resize until the player moves the camera. Driven live, no scene
+   * rebuild.
+   */
+  frameLeft?: number;
   /**
    * Terrain as pixels, for a map whose picture or heights were made at runtime
    * and have no URL. Each part given replaces the matching URL in
@@ -642,6 +650,7 @@ export function GalaxyView({
   startFocused = false,
   easeOutFrom,
   focusBiasX = 0,
+  frameLeft = 0,
   terrainPixels,
   modelSources,
   display,
@@ -682,6 +691,8 @@ export function GalaxyView({
   const applySelectionRef = useRef<(() => void) | null>(null);
   const applyVisibilityRef = useRef<(() => void) | null>(null);
   const applyFocusRef = useRef<(() => void) | null>(null);
+  const frameLeftRef = useRef(frameLeft);
+  const applyFrameRef = useRef<(() => void) | null>(null);
   // The scenery's sources arrive after the scene is built, so they reach the
   // live scene through these instead of rebuilding it.
   const modelSourcesRef = useRef(modelSources);
@@ -1871,10 +1882,12 @@ export function GalaxyView({
     const introTo = camera.position.clone();
     // Pull back along the framing offset (relative to the focus point, not the
     // origin) so a recentred view still warps in toward its own centre.
-    const introFrom = focus
-      .clone()
-      .addScaledVector(introTo.clone().sub(focus), 1.9);
-    introFrom.y *= 1.3;
+    const introFrom = new THREE.Vector3();
+    const pullBack = (target: THREE.Vector3) => {
+      introFrom.copy(introTo).sub(target).multiplyScalar(1.9).add(target);
+      introFrom.y *= 1.3;
+    };
+    pullBack(focus);
     const finishIntro = () => {
       for (const it of introSprites) it.sprite.scale.setScalar(it.target);
       for (const lm of introLaneMats) {
@@ -1921,6 +1934,64 @@ export function GalaxyView({
       cameraFocus.apply(false);
       requestRender();
     };
+
+    /* -------------------------- beside a panel ---------------------------- */
+
+    // With a panel over the left of the view, the framed overview is the whole
+    // map in the space right of it. See framing.ts.
+    // A drag or a wheel, and not a click, which moves nothing.
+    let cameraTaken = false;
+    controls.addEventListener("change", () => {
+      if (dragging) cameraTaken = true;
+    });
+    const mapPoints = surface
+      ? [surface.bounds.minX, surface.bounds.maxX].flatMap((x) =>
+          [surface.bounds.minZ, surface.bounds.maxZ].map(
+            (z) => new THREE.Vector3(x, surface.groundHeightAtWorld(x, z), z),
+          ),
+        )
+      : [...positions.values()].map((p) => new THREE.Vector3(...p));
+    const mapCentre = new THREE.Box3()
+      .setFromPoints(mapPoints)
+      .getCenter(new THREE.Vector3());
+    mapCentre.y = surface
+      ? surface.groundHeightAtWorld(mapCentre.x, mapCentre.z)
+      : 0;
+    const towards = new THREE.Vector3(0, 1.05, 0.55);
+    const frameBesidePanel = (width: number, height: number) => {
+      const left = frameLeftRef.current;
+      if (!leavesRoom(width, left)) {
+        camera.clearViewOffset();
+        return;
+      }
+      camera.setViewOffset(width, height, -left / 2, 0, width, height);
+      const distance = Math.max(
+        extent * towards.length(),
+        framingDistance(
+          mapPoints,
+          mapCentre,
+          towards,
+          VIEW_FOV_DEGREES,
+          width,
+          height,
+          left,
+        ),
+      );
+      if (controls) {
+        controls.maxDistance = Math.max(controls.maxDistance, distance);
+      }
+      framedTarget.copy(mapCentre);
+      framedPos.copy(towards).setLength(distance).add(mapCentre);
+      introTo.copy(framedPos);
+      pullBack(framedTarget);
+      // A focus or an ease has the camera. An ease out ends on the new framing.
+      if (cameraTaken || cameraFocus.isFocused() || cameraFocus.isAnimating())
+        return;
+      controls?.target.copy(framedTarget);
+      camera.position.copy(introActive ? introFrom : framedPos);
+      camera.lookAt(framedTarget);
+    };
+
     // Another faction: its home ring, its colours on the lanes and the
     // frontier, and the view framed on its own territory.
     setHome(playerRef.current);
@@ -2155,10 +2226,12 @@ export function GalaxyView({
       labelRenderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      frameBesidePanel(w, h);
       // Held frames draw when they are let go.
       if (compiling || pausedRef.current) requestRender();
       else render();
     };
+    applyFrameRef.current = resize;
     observer = new ResizeObserver(resize);
     observer.observe(container);
     resize();
@@ -2208,6 +2281,7 @@ export function GalaxyView({
       applySelectionRef.current = null;
       applyVisibilityRef.current = null;
       applyFocusRef.current = null;
+      applyFrameRef.current = null;
       applyBurstRef.current = null;
       attachModelsRef.current = null;
     };
@@ -2250,6 +2324,11 @@ export function GalaxyView({
     pausedRef.current = paused;
     holdRef.current?.();
   }, [paused]);
+
+  useEffect(() => {
+    frameLeftRef.current = frameLeft;
+    applyFrameRef.current?.();
+  }, [frameLeft]);
 
   // Models added to the scene that is already built.
   useEffect(() => {

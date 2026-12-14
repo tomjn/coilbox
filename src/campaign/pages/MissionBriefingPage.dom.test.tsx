@@ -110,7 +110,11 @@ function CampaignProbe() {
 }
 
 /** The backdrop drawn, or "gradient" when none of the others is. */
-function open(mission: Record<string, unknown>, map: CampaignMapState) {
+function open(
+  mission: Record<string, unknown>,
+  map: CampaignMapState,
+  state?: { frameLeft: number },
+) {
   h.mission = {
     id: "m1",
     title: "Second",
@@ -120,7 +124,7 @@ function open(mission: Record<string, unknown>, map: CampaignMapState) {
   };
   h.map = map;
   render(
-    <MemoryRouter initialEntries={["/campaign/c1/m1"]}>
+    <MemoryRouter initialEntries={[{ pathname: "/campaign/c1/m1", state }]}>
       <Routes>
         <Route
           path="/campaign/:id/:missionId"
@@ -175,6 +179,11 @@ describe("the briefing's backdrop", () => {
       focusBiasX: -0.13,
     });
     expect(view().onSelect).toBeUndefined();
+  });
+
+  it("frames the map as the campaign page did when it opened it", () => {
+    open({ location: "b" }, ready, { frameLeft: 336 });
+    expect(view()).toMatchObject({ frameLeft: 336, focusBiasX: 0 });
   });
 
   it("is the gradient last", () => {

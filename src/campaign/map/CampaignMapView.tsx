@@ -38,6 +38,7 @@ export function CampaignMapView({
   startFocused,
   easeOutFrom,
   focusBiasX,
+  frameLeft,
   inert = false,
   className,
 }: {
@@ -57,6 +58,8 @@ export function CampaignMapView({
   /** A location to open on and ease out from. */
   easeOutFrom?: string;
   focusBiasX?: number;
+  /** Pixels a side panel covers, for the whole map to be framed beside it. */
+  frameLeft?: number;
   /**
    * A backdrop the pointer passes through, and that screen readers and the
    * keyboard skip.
@@ -137,6 +140,7 @@ export function CampaignMapView({
       startFocused={startFocused}
       easeOutFrom={easeOutFrom}
       focusBiasX={focusBiasX}
+      frameLeft={frameLeft}
       paused={yieldToGame}
       terrainPixels={terrain.pixels}
       modelSources={modelSources}

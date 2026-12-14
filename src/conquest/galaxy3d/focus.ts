@@ -155,9 +155,11 @@ export function createFocus(
     camera.lookAt(from.target);
     focusAnim = {
       fromT: from.target,
-      toT: framedTarget.clone(),
+      // The overview itself and not a copy, so a reframe during the wait or
+      // the ease moves where it ends.
+      toT: framedTarget,
       fromP: from.pos,
-      toP: framedPos.clone(),
+      toP: framedPos,
       t0: null,
     };
   };

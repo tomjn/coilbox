@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
 } from "react";
@@ -118,17 +119,32 @@ function LoadedPage({
     location: string;
   } | null>(null);
 
+  // How far in from the left the side panel reaches over the map.
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  const [panelRight, setPanelRight] = useState(0);
+  useLayoutEffect(() => {
+    if (!panel) return;
+    const measure = () => setPanelRight(panel.offsetLeft + panel.offsetWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [panel]);
+
   // Marks this page's own history entry first, so the browser's back finds the
-  // mission there.
+  // mission there. The briefing frames its map beside the same panel, so the
+  // location stays where this page leaves it.
   const openBriefing = useCallback(
     (missionId: string) => {
       navigate(campaignPath(campaign.id), {
         replace: true,
         state: cameFromMission(missionId),
       });
-      navigate(missionPath(campaign.id, missionId));
+      navigate(missionPath(campaign.id, missionId), {
+        state: { frameLeft: panelRight },
+      });
     },
-    [campaign.id, navigate],
+    [campaign.id, navigate, panelRight],
   );
 
   useEffect(() => {
@@ -176,15 +192,15 @@ function LoadedPage({
               if (mission) openMission(mission);
             }}
             focusId={opening?.location ?? null}
+            frameLeft={panelRight}
             easeOutFrom={
               campaign.missions.find((m) => m.id === cameFrom)?.location
             }
-            // Frames the map right of centre, clear of the side panel.
-            focusBiasX={-0.13}
             className="absolute inset-0"
           />
         )}
         <div
+          ref={setPanel}
           className={`absolute bottom-4 left-4 top-4 z-10 flex w-80 max-w-[calc(100%-2rem)] flex-col gap-3 overflow-y-auto p-4 backdrop-blur-sm ${HUD_CARD_CLASS}`}
         >
           <BackLink />
