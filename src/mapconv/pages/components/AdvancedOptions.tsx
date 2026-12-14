@@ -15,6 +15,9 @@ export interface AdvancedCompileOpts {
   minimap: string;
   vegmap: string;
   features: string;
+  mip1: string;
+  mip2: string;
+  mip3: string;
   maxh: string;
   minh: string;
   th: string;
@@ -30,6 +33,9 @@ export const defaultAdvanced: AdvancedCompileOpts = {
   minimap: "",
   vegmap: "",
   features: "",
+  mip1: "",
+  mip2: "",
+  mip3: "",
   maxh: "",
   minh: "",
   th: "",
@@ -199,6 +205,70 @@ export function SourceMapsOptions({
         disabled={disabled}
         defaultPath={defaultPath}
       />
+    </div>
+  );
+}
+
+/**
+ * Images for the texture's mip levels 1 to 3, what the ground shows from
+ * further away. A level left empty is shrunk from the level above it.
+ */
+export function MipTextureOptions({
+  value,
+  onChange,
+  defaultPath,
+  disabled,
+}: Props & { defaultPath?: string }) {
+  const { t } = useLingui();
+  const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
+  const IMAGE_FILTERS = [
+    {
+      name: t`Images`,
+      extensions: ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"],
+    },
+  ];
+  const help = (
+    <HelpTip>
+      <span>
+        <Trans>
+          The engine draws distant ground from smaller copies of the texture. An
+          image here replaces one of those copies, so the ground can look
+          different from far away. Any size works, it is scaled to fit. A level
+          left empty is shrunk from the level above it.
+        </Trans>
+      </span>
+    </HelpTip>
+  );
+  const levels = [
+    { key: "mip1", label: t`Mip 1 (-mip1)`, hint: t`half the texture's size` },
+    {
+      key: "mip2",
+      label: t`Mip 2 (-mip2)`,
+      hint: t`a quarter of the texture's size`,
+    },
+    {
+      key: "mip3",
+      label: t`Mip 3 (-mip3)`,
+      hint: t`an eighth of the texture's size`,
+    },
+  ] as const;
+
+  return (
+    <div className="space-y-4">
+      {levels.map((l) => (
+        <PathField
+          key={l.key}
+          label={l.label}
+          hint={l.hint}
+          help={help}
+          value={value[l.key]}
+          onChange={(v) => set({ [l.key]: v })}
+          disabled={disabled}
+          filters={IMAGE_FILTERS}
+          defaultPath={defaultPath}
+          preview
+        />
+      ))}
     </div>
   );
 }

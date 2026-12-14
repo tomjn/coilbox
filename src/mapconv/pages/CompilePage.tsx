@@ -87,6 +87,7 @@ import {
   CompressionOptions,
   defaultAdvanced,
   HeightRangeOptions,
+  MipTextureOptions,
   SourceMapsOptions,
 } from "./components/AdvancedOptions";
 import { HelpTip, LearnMore, WIKI } from "./components/Help";
@@ -133,6 +134,7 @@ type SectionKey =
   | "sources"
   | "terrain"
   | "compression"
+  | "mips"
   | "mapinfo"
   | "sky"
   | "water"
@@ -364,6 +366,9 @@ export default function CompilePage() {
       minimap: str(advanced.minimap),
       vegmap: str(advanced.vegmap),
       features: str(advanced.features),
+      mip1: str(advanced.mip1),
+      mip2: str(advanced.mip2),
+      mip3: str(advanced.mip3),
       maxh: num(advanced.maxh),
       minh: num(advanced.minh),
       th: num(advanced.th),
@@ -698,6 +703,9 @@ export default function CompilePage() {
         minimap: o.minimap ?? "",
         vegmap: o.vegmap ?? "",
         features: o.features ?? "",
+        mip1: o.mip1 ?? "",
+        mip2: o.mip2 ?? "",
+        mip3: o.mip3 ?? "",
         maxh: o.maxh != null ? String(o.maxh) : "",
         minh: o.minh != null ? String(o.minh) : "",
         th: o.th != null ? String(o.th) : "",
@@ -760,6 +768,7 @@ export default function CompilePage() {
       countSet([advanced.minh, advanced.maxh, advanced.noclamp]) +
       countMapinfo(mapinfo, ["terrainHardness"]),
     compression: countSet([advanced.th, advanced.ccount, advanced.smooth]),
+    mips: countSet([advanced.mip1, advanced.mip2, advanced.mip3]),
     mapinfo: countMapinfo(mapinfo, [
       "name",
       "shortname",
@@ -1011,6 +1020,18 @@ export default function CompilePage() {
             <CompressionOptions
               value={advanced}
               onChange={changeAdvanced}
+              disabled={running}
+            />
+          </Section>
+          <Section
+            title={t`Mip textures`}
+            count={counts.mips}
+            {...section("mips")}
+          >
+            <MipTextureOptions
+              value={advanced}
+              onChange={changeAdvanced}
+              defaultPath={cfg.lastTextureDir}
               disabled={running}
             />
           </Section>

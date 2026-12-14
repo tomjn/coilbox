@@ -9801,6 +9801,10 @@ msgstr "Un proyecto son los cambios de un juego bajo un nombre, guardados mientr
 msgid "a projectile"
 msgstr ""
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "a quarter of the texture's size"
+msgstr ""
+
 #: src/placement/SurfaceBars.tsx
 #, fuzzy
 msgid "A quarter turn. A unit faces one of four ways and nothing in between."
@@ -12231,6 +12235,10 @@ msgstr "una fecha anterior"
 #, fuzzy
 msgid "an earlier edit"
 msgstr "un cambio anterior"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "an eighth of the texture's size"
+msgstr ""
 
 #: src/multiplayer/chat/compose.ts
 #, fuzzy
@@ -26730,6 +26738,10 @@ msgstr "Altura del arma"
 msgid "gun, heavy"
 msgstr "arma, pesada"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "half the texture's size"
+msgstr ""
+
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
 msgid "Hand them over"
@@ -32871,6 +32883,22 @@ msgstr "Minutos 5 a 10"
 #, fuzzy
 msgid "Minutes before away"
 msgstr "Minutos hasta ausente"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Mip 1 (-mip1)"
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Mip 2 (-mip2)"
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Mip 3 (-mip3)"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Mip textures"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -51446,6 +51474,10 @@ msgstr "El motor no cargó el mutador de prueba de coilbox. Comprueba que {gameN
 #, fuzzy
 msgid "The engine does not declare this key. Only this game's own Lua reads it."
 msgstr "El motor no declara esta clave. Solo la lee el propio Lua de este juego."
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "The engine draws distant ground from smaller copies of the texture. An image here replaces one of those copies, so the ground can look different from far away. Any size works, it is scaled to fit. A level left empty is shrunk from the level above it."
+msgstr ""
 
 #: src/workshop/pages/components/AssetPreview.tsx
 #, fuzzy

@@ -40,6 +40,9 @@ export interface CompileOpts {
   noclamp: boolean; // -noclamp
   smooth: boolean; // -smooth
   features?: string; // -features
+  mip1?: string; // -mip1
+  mip2?: string; // -mip2
+  mip3?: string; // -mip3
 }
 
 /** Basic map facts parsed from the `.smf` header after a decompile. */
