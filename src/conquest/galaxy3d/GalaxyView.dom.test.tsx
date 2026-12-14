@@ -426,6 +426,37 @@ describe("GalaxyView baking the ground", () => {
   });
 });
 
+describe("GalaxyView loading a land map", () => {
+  // The picture is shaded from the heights, so the land needs both.
+  const land = { color, height: color };
+
+  /** The flat picture of the land behind the stages, as a map first opens. */
+  function pictureFor(projection?: "globe") {
+    render(
+      <GalaxyView
+        galaxy={{
+          ...galaxy,
+          models: undefined,
+          terrain: { ...galaxy.terrain, projection } as GalaxyDoc["terrain"],
+        }}
+        playerFactionId="a"
+        owners={{}}
+        terrainPixels={land}
+        display={{ reduceMotion: true, effects: false }}
+      />,
+    );
+    return screen.getByRole("status").querySelector("canvas");
+  }
+
+  it("shows a flat land map's picture behind the stages", () => {
+    expect(pictureFor()).not.toBeNull();
+  });
+
+  it("shows no flat square of a globe map's land", () => {
+    expect(pictureFor("globe")).toBeNull();
+  });
+});
+
 describe("GalaxyView beside a panel", () => {
   const panel = 336;
 

@@ -846,15 +846,17 @@ export function GalaxyView({
     // `total` is the bake's tiles, on a map with a bake.
     | { stage: "ready"; total?: number }
   >(() => (hasKeptBake(bakeKeep) ? { stage: "ready" } : { stage: "shaders" }));
+  // A globe has none: a flat square of its land looks like another map.
   const relief = useMemo(
     () =>
+      projection !== "globe" &&
       terrainColor &&
       typeof terrainColor === "object" &&
       "data" in terrainColor &&
       terrainHeights
         ? reliefPixels(terrainColor, terrainHeights)
         : undefined,
-    [terrainColor, terrainHeights],
+    [projection, terrainColor, terrainHeights],
   );
   const loading =
     !!terrainSpec && (!levelled || forestPending || drawn.stage !== "ready");
