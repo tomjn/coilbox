@@ -34,6 +34,8 @@ import { createFrameScheduler, needsAnotherFrame } from "./frameDemand";
 import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
 import { syncDrawingCamera } from "./globe/camera";
+import { bendMarks } from "./globe/labels";
+import { pointerPath, walkPointerPath } from "./globe/pointer";
 import { type GroundLayer, paintGround } from "./groundLayer";
 import {
   type LabelElement,
@@ -1235,6 +1237,8 @@ export function GalaxyView({
       });
     }
     setLabelIcons(iconHosts);
+    // Everything drawn by the label renderer, which a globe draws bent.
+    const cssMarks: THREE.Object3D[] = [...labelObjects, incursionMarker];
 
     // Nodes with an outline, drawn as areas on the terrain. `undefined` on a
     // galaxy or theatre map, and on a terrain map of point locations only.
@@ -1596,10 +1600,10 @@ export function GalaxyView({
         }
       }
       globe.eye.value.copy(camera.position);
+      bendMarks(cssMarks, globe.radius.value, drawingCamera.position);
       renderer.render(scene, drawingCamera);
       declutter?.();
-      selection.place(globe.radius.value, camera, drawingCamera);
-      labelRenderer.render(scene, camera);
+      labelRenderer.render(scene, drawingCamera);
     };
     // Fewer pixels while the camera moves and the frames run long, and all of
     // them again once it stops (issue #3994). See adaptiveResolution.ts.
@@ -1803,8 +1807,8 @@ export function GalaxyView({
         if (
           size === placedSize &&
           labelEpoch === placedEpoch &&
-          sameNumbers(camera.matrixWorldInverse.elements, placedView) &&
-          sameNumbers(camera.projectionMatrix.elements, placedProjection)
+          sameNumbers(drawingCamera.matrixWorldInverse.elements, placedView) &&
+          sameNumbers(drawingCamera.projectionMatrix.elements, placedProjection)
         ) {
           return;
         }
@@ -1812,14 +1816,18 @@ export function GalaxyView({
         // A name's size changes with its text or style, not with the camera.
         const remeasure = labelEpoch !== placedEpoch;
         placedEpoch = labelEpoch;
-        placedView.set(camera.matrixWorldInverse.elements);
-        placedProjection.set(camera.projectionMatrix.elements);
+        placedView.set(drawingCamera.matrixWorldInverse.elements);
+        placedProjection.set(drawingCamera.projectionMatrix.elements);
         const selectedIndex = selection.getIndex();
         labelObjects.forEach((label, i) => {
           const input = inputs[i];
           input.ndc = null;
-          if (!label.visible) return;
-          projected.copy(label.position).project(camera);
+          if (!label.visible || !label.layers.test(drawingCamera.layers)) {
+            return;
+          }
+          projected
+            .setFromMatrixPosition(label.matrixWorld)
+            .project(drawingCamera);
           if (projected.z < -1 || projected.z > 1) return;
           const node = galaxy.nodes[i];
           input.rank = node.kind === "capital" ? 2 : 1;
@@ -1841,16 +1849,41 @@ export function GalaxyView({
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1,
       );
+      const isHidden = (i: number) =>
+        !isVisible(nodeIds[i]) || !!inertRef.current?.has(nodeIds[i]);
+      // Fogged and inert locations aren't selectable. See picking.ts.
+      if (surface && globe.radius.value !== 0) {
+        // The drawn ray, walked back through the bend. See globe/pointer.ts.
+        raycaster.setFromCamera(pointer, drawingCamera);
+        cores.computeBoundingBox();
+        const ceiling = Math.max(
+          surface.maxHeight,
+          cores.boundingBox?.max.y ?? 0,
+        );
+        const found = walkPointerPath(
+          pointerPath(raycaster.ray, globe.radius.value, ceiling),
+          cores,
+          surface.groundHeightAtWorld,
+        );
+        const ground = found.ground;
+        return pickLocation(
+          found.instanceId,
+          provinces && {
+            isProvince: provinces.isProvince,
+            pick: () => (ground ? provinces.pick(ground) : -1),
+          },
+          isHidden,
+        );
+      }
       raycaster.setFromCamera(pointer, camera);
       const hit = raycaster.intersectObject(cores, false)[0];
-      // Fogged and inert locations aren't selectable. See picking.ts.
       return pickLocation(
         hit?.instanceId ?? -1,
         provinces && {
           isProvince: provinces.isProvince,
           pick: () => provinces.pick(raycaster.ray),
         },
-        (i) => !isVisible(nodeIds[i]) || !!inertRef.current?.has(nodeIds[i]),
+        isHidden,
       );
     };
 

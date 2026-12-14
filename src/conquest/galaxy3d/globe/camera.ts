@@ -82,21 +82,3 @@ export function syncDrawingCamera(
   }
   drawing.updateMatrixWorld();
 }
-
-/**
- * Where a CSS2D mark must stand, to be drawn by the flat camera at the place
- * the drawing camera shows the flat point `anchor`. A radius of 0 gives back
- * `anchor`.
- */
-export function bentMarkPosition(
-  radius: number,
-  anchor: THREE.Vector3,
-  flat: THREE.Camera,
-  drawing: THREE.Camera,
-): THREE.Vector3 {
-  if (radius === 0) return anchor.clone();
-  return createBend(radius)
-    .bend(anchor)
-    .applyMatrix4(drawing.matrixWorldInverse)
-    .applyMatrix4(flat.matrixWorld);
-}
