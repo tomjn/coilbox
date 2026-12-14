@@ -18,6 +18,7 @@ If you make a game, [Set up conquest for your game](../developers/conquest-for-y
 | **Map style** | **Galaxy** (stars in space), **Theatre** (a flat tactical chart), **Cities** (cities on generated land, joined by roads) or **Territories** (provinces on generated land masses). See [Map styles](#map-styles). |
 | **Shape** | How the map is laid out. Galaxy and Theatre offer **Scattered**, **Spiral**, **Clusters** and **Ring**. The Galaxy style calls the first two **Scattered disc** and **Spiral arms**, and also offers **Real stars**, the real systems around Sol at their true positions. Cities and Territories shape the land instead: **One continent** that runs off one to three sides of the map, a **Coast** with land on one side of a long shoreline, **Two continents** across a strait, an **Archipelago** of islands, an **Inland sea** with land all round it, or **Landlocked** land with lakes and no sea. Land may run off the edge of the map, and the strategic map draws a darker mirror image of the map beyond its edge. **Surprise me** picks one from the seed. Every shape stays fully connected. |
 | **Planet** | Cities and Territories only. Which world the land is on. See [Planets](#planets). **Surprise me** picks one from the seed. |
+| **World** | Cities and Territories only. **Flat map** or **Globe**, which draws the same land as one region of a planet. See [On a globe](#on-a-globe). |
 | **Map size** | How many locations the map has: Small (12), Medium (18), Large (28), Sprawling (40), Vast (56), Immense (80). Two larger sizes unlock with the threat levels. With Real stars this field is **Radius from Sol** instead, and every real system inside the radius is on the map. |
 | **Opposition** | One to three enemy factions. Each gets its own capital, spread far from yours. |
 | **Threat level** | How hard the opposing factions press. Higher levels unlock by winning. |
@@ -26,7 +27,9 @@ If you make a game, [Set up conquest for your game](../developers/conquest-for-y
 | **Fog of war** | Hides distant locations. See [Fog of war](#fog-of-war). |
 | **Seed** | The number every other option is rolled from. Reroll for a new map. |
 
-A **preview** under the seed shows the map you will get. A Cities or Territories preview is drawn on the same land the strategic map uses, and appears a moment after you stop changing options.
+A **preview** under the seed shows the map you will get. A Cities or Territories preview is drawn on the same land the strategic map uses, and appears a moment after you stop changing options. The preview is flat even with **World** set to **Globe**.
+
+![The Generate a map drawer with Map style set to Territories, Planet to Temperate and World to Globe.](/screenshots/conquest-globe-wizard.png)
 
 Naming (system and faction names) comes from the game's branding and any distribution profile — see [Names and factions](../developers/conquest-for-your-game.md#names-and-factions).
 
@@ -60,6 +63,22 @@ Theatre changes only how the map looks. Cities and Territories also change the s
 
 A challenge code carries the style, so whoever imports it plays the same map. A code made on a Cities or Territories map needs a Coilbox new enough to know those styles. An older one reads it as a Galaxy.
 
+#### On a globe
+
+A Cities or Territories map can be drawn on a globe. A globe is not another style. The land, the locations, the links and the rules are the same as on the flat map of the same settings.
+
+- Close to the ground the map plays as before, with the horizon curving away.
+- Zooming out lifts the camera to orbit, where the whole planet shows with stars behind it.
+- The map is one region of the planet. The rest of the planet is scenery and cannot be played.
+
+![A Territories map on a globe close to the ground: a capital in a lake, with forest and hills running to a curved horizon.](/screenshots/conquest-globe-ground.png)
+
+![The same map at mid zoom: the whole land mass on the curve of the planet.](/screenshots/conquest-globe-mid.png)
+
+![The same map zoomed out to orbit: the whole planet with stars behind it.](/screenshots/conquest-globe-orbit.png)
+
+A challenge code carries the World choice. A Coilbox from before globes ignores it and draws the same map flat, so both players are still playing the same challenge.
+
 ### Planets
 
 A Cities or Territories map is built on one of seven planets. The planet decides the ground, the sea and whether the sea can be crossed. It does not change the rules.
@@ -73,6 +92,8 @@ A Cities or Territories map is built on one of seven planets. The planet decides
 - **Acid** has dull yellow and brown ground and brown forest round a green acid sea.
 
 Each kind of ground is drawn with its own surface as you zoom in: dune ridges, cracked salt, cratered regolith, blocks of basalt, a crust on the lava and cracks and ridges in the sea ice. Performance mode draws the plain colours without it.
+
+On a globe, Performance mode also leaves out the atmosphere, the nebula behind the planet and the land past the map's edge. The rest of the planet is drawn in one plain colour, the sea's where it meets the map, with no shading.
 
 The planet also decides what its settlements look like. Temperate, Desert and Ice are settled in the open: towns of many small buildings in blocks, with taller ones in the middle of a large town. Red, Moon, Volcanic and Acid have sealed outposts, with fewer and bigger structures. Roads follow suit. A sealed planet has wheel ruts, graded ways and a transit tube into each capital where an open one has dirt tracks and surfaced roads. A place where many roads meet grows into a city, and one at the end of a single track stays an outpost.
 
@@ -100,7 +121,7 @@ A game maker can ship a map drawn by hand instead of a generated one. A hand-mad
 
 To import one, choose **Import map** on the Conquest page and pick the zip. If a map with the same id is installed, Coilbox asks whether to replace it. A conquest in progress on it carries on with the new map. A map the reader refuses is not installed, and the drawer lists every reason. The [hand-made maps guide](../developers/hand-made-maps.md#error-messages) explains each message.
 
-A hand-made map has one conquest at a time. Its setup panel offers fog of war, a threat level and a seed. The size, shape and style are the map's own. The seed sets how enemies move and which battlefield each location with no set battle is fought on. The map itself never changes.
+A hand-made map has one conquest at a time. Its setup panel offers fog of war, a threat level and a seed. The size, shape and style are the map's own, and so is whether it is drawn on a globe. Its author decides that. The seed sets how enemies move and which battlefield each location with no set battle is fought on. The map itself never changes.
 
 Some locations on a hand-made map play a scenario in place of a skirmish. You play it once, when you first attack there. After that, attacks on that location are skirmishes on the scenario's map.
 
