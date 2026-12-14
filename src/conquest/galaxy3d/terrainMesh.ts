@@ -180,6 +180,40 @@ export interface BiomePixels {
 }
 
 /**
+ * Wall the sheet's rim down to sea level, so a raised edge with no land past it
+ * does not hang over the planet under a globe map. The wall shows the picture's
+ * edge pixels, lit as the ground at the edge is.
+ */
+function addSkirt(geo: THREE.BufferGeometry, surface: TerrainSurface): void {
+  const { segmentsX, segmentsY } = surface;
+  const cols = segmentsX + 1;
+  // The rim's vertices, clockwise seen from above, so the wall faces outward.
+  const rim: number[] = [];
+  for (let i = 0; i < segmentsX; i++) rim.push(i);
+  for (let j = 0; j < segmentsY; j++) rim.push(j * cols + segmentsX);
+  for (let i = segmentsX; i > 0; i--) rim.push(segmentsY * cols + i);
+  for (let j = segmentsY; j > 0; j--) rim.push(j * cols);
+
+  const position = geo.getAttribute("position") as THREE.BufferAttribute;
+  const uv = geo.getAttribute("uv") as THREE.BufferAttribute;
+  const count = position.count;
+  const positions = new Float32Array((count + rim.length) * 3);
+  const uvs = new Float32Array((count + rim.length) * 2);
+  positions.set(position.array);
+  uvs.set(uv.array);
+  const index = Array.from((geo.getIndex() as THREE.BufferAttribute).array);
+  rim.forEach((v, k) => {
+    positions.set([position.getX(v), 0, position.getZ(v)], (count + k) * 3);
+    uvs.set([uv.getX(v), uv.getY(v)], (count + k) * 2);
+    const next = (k + 1) % rim.length;
+    index.push(v, rim[next], count + k, rim[next], count + next, count + k);
+  });
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(new THREE.BufferAttribute(Uint32Array.from(index), 1));
+}
+
+/**
  * Draw the land past the sheet's edge with the sheet's own material, so the
  * two are one surface with one shading. The ring meets the sheet at the
  * sheet's edge vertices and never lies under or over it, so nothing is
@@ -260,7 +294,8 @@ export interface TerrainSheet {
  *
  * `globe` bends the sheet, its baked tiles and the land past its edge onto a
  * planet (`globe/bend.ts`), while the bake itself draws flat. They are lit as
- * the flat map is, seen from `globe.eye`.
+ * the flat map is, seen from `globe.eye`. With `detail` off a globe draws no
+ * land past its edge, and walls the edge down to the planet instead.
  */
 export function buildTerrainMesh(
   scene: THREE.Scene,
@@ -330,6 +365,12 @@ export function buildTerrainMesh(
     apron
       ? apronPicture(picture, apronFrom.width, apronFrom.height, apron.margin)
       : picture;
+
+  // On a globe the land past the edge fades onto the planet under it, and
+  // performance mode leaves it out.
+  const onGlobe = !!globe && globe.radius.value !== 0;
+  const bare = onGlobe && !detail;
+  if (bare && surface.maxHeight > 0) addSkirt(geo, surface);
 
   let normals: THREE.DataTexture | null = null;
   const grid = wide && surface.maxHeight > 0 ? wide.heights : heights;
@@ -442,8 +483,6 @@ export function buildTerrainMesh(
   // The haze's colour, and the background's. An apron round a picture still
   // loading takes the placeholder's until the picture arrives.
   const far = new THREE.Color(PLACEHOLDER_COLOR);
-  // On a globe the land past the edge fades onto the planet under it.
-  const onGlobe = !!globe && globe.radius.value !== 0;
   const hazeTo = (picture: ColorPixels) => {
     const [r, g, b] = (ext ? outerRingColor : commonEdgeColor)(picture);
     far.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
@@ -467,9 +506,10 @@ export function buildTerrainMesh(
       clear: onGlobe,
     };
   }
-  const ring = margin
-    ? buildMargin(scene, disposables, surface, margin, mat)
-    : undefined;
+  const ring =
+    margin && !bare
+      ? buildMargin(scene, disposables, surface, margin, mat)
+      : undefined;
   const shading: TerrainShading = {
     normals,
     cavity,

@@ -19,6 +19,7 @@ import {
   marginGeometry,
   SHORE_RANGE,
   sampleHeightGrid,
+  TERRAIN_MAX_SEGMENTS,
   TERRAIN_SUN,
   type TerrainSurface,
   terrainCameraLimits,
@@ -263,6 +264,21 @@ describe("a globe map's sheet", () => {
   it("is not cut back by the cap on mesh detail", () => {
     const s = createTerrainSurface(globe, 100, undefined, 4);
     expect(worstSag(s)).toBeLessThanOrEqual(GLOBE_CHORD_ERROR);
+  });
+
+  it("still follows the planet at performance mode's half steps", () => {
+    const fine = {
+      data: new Float32Array(513 * 257).map((_, i) => (i % 7) / 7),
+      width: 513,
+      height: 257,
+    };
+    const half = TERRAIN_MAX_SEGMENTS / 2;
+    for (const extent of [100, 400]) {
+      const full = createTerrainSurface(globe, extent, fine);
+      const s = createTerrainSurface(globe, extent, fine, half);
+      expect(s.segmentsX).toBeLessThan(full.segmentsX);
+      expect(worstSag(s)).toBeLessThanOrEqual(GLOBE_CHORD_ERROR);
+    }
   });
 
   it("leaves a flat map's sheet alone", () => {

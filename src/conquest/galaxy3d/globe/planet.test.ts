@@ -7,6 +7,7 @@ import { createBend, globeRadius } from "./bend";
 import {
   ATMOSPHERE_THICKNESS,
   buildAtmosphere,
+  buildPlanet,
   buildPlanetSurface,
   planetLook,
 } from "./planet";
@@ -65,6 +66,32 @@ describe("the rest of a globe map's planet", () => {
   it("draws no air for a planet without one", () => {
     const look = planetLook(generated("a", "moon"));
     expect(buildAtmosphere(new THREE.Scene(), [], 100, look)).toBeNull();
+  });
+
+  it("is flat sea with no noise in performance mode", () => {
+    const look = planetLook(generated("a", "temperate"));
+    const sphere = buildPlanetSurface(
+      new THREE.Scene(),
+      [],
+      100,
+      look,
+      new THREE.Color(),
+      true,
+    );
+    const { uFlat, uFlatColour, uDeep } = uniformsOf(sphere);
+    expect(uFlat.value).toBe(1);
+    expect(uFlatColour.value).toEqual(uDeep.value);
+  });
+
+  it("has no air in performance mode", () => {
+    const look = planetLook(generated("a", "temperate"));
+    const names = (performanceMode: boolean) => {
+      const scene = new THREE.Scene();
+      buildPlanet(scene, [], 100, look, new THREE.Color(), performanceMode);
+      return scene.children.map((child) => child.name);
+    };
+    expect(names(false)).toEqual(["globe-planet", "globe-atmosphere"]);
+    expect(names(true)).toEqual(["globe-planet"]);
   });
 
   it("has the bend's radius and centre", () => {

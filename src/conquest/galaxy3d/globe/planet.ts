@@ -132,6 +132,9 @@ void main() {
  * no planet: the colour at the edge of its picture, which may change once the
  * picture loads. It is drawn before the map and writes no depth, so the map's
  * sea, at the same radius, draws over it with no flicker.
+ *
+ * In performance mode a planet is its open sea's colour all over, with no
+ * noise.
  */
 export function buildPlanetSurface(
   scene: THREE.Scene,
@@ -139,6 +142,7 @@ export function buildPlanetSurface(
   radius: number,
   look: PlanetLook,
   flatColour: THREE.Color,
+  performanceMode = false,
 ): THREE.Mesh {
   const planet = look.kind === "planet" ? look.planet : null;
   // Three offsets into the noise, from the seed's bytes.
@@ -159,8 +163,10 @@ export function buildPlanetSurface(
       uCentre: { value: planetCentre(radius) },
       uSun: { value: new THREE.Vector3(...TERRAIN_SUN) },
       uAmbient: { value: SHADE_AMBIENT },
-      uFlat: { value: planet ? 0 : 1 },
-      uFlatColour: { value: flatColour },
+      uFlat: { value: planet && !performanceMode ? 0 : 1 },
+      uFlatColour: {
+        value: planet && performanceMode ? linear(planet.sea.deep) : flatColour,
+      },
       uSeed: { value: offset },
       uShallow: { value: linear(planet?.sea.shallow ?? [0, 0, 0]) },
       uDeep: { value: linear(planet?.sea.deep ?? [0, 0, 0]) },
@@ -179,6 +185,29 @@ export function buildPlanetSurface(
   mesh.raycast = () => {};
   scene.add(mesh);
   return mesh;
+}
+
+/**
+ * The planet under a globe map and the air at its rim. Performance mode draws
+ * no air. See {@link buildPlanetSurface} and {@link buildAtmosphere}.
+ */
+export function buildPlanet(
+  scene: THREE.Scene,
+  disposables: { dispose(): void }[],
+  radius: number,
+  look: PlanetLook,
+  flatColour: THREE.Color,
+  performanceMode: boolean,
+): void {
+  buildPlanetSurface(
+    scene,
+    disposables,
+    radius,
+    look,
+    flatColour,
+    performanceMode,
+  );
+  if (!performanceMode) buildAtmosphere(scene, disposables, radius, look);
 }
 
 const ATMOSPHERE_FRAGMENT = /* glsl */ `
