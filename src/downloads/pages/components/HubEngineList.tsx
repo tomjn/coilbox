@@ -8,7 +8,6 @@ import {
   Download,
   ExternalLink,
   Loader2,
-  RefreshCw,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -259,8 +258,6 @@ export function HubEngineList() {
                         <Loader2 className="animate-spin" />
                       ) : status === "done" ? (
                         <CheckCircle2 className="text-emerald-500" />
-                      ) : update ? (
-                        <RefreshCw />
                       ) : (
                         <Download />
                       )}
