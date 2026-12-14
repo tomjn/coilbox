@@ -29,6 +29,7 @@ import {
   MARGIN_BAKE_SIZE,
   SHEET_BAKE_SIZE,
   type TerrainBake,
+  takeKeptBake,
 } from "./terrainBake";
 import {
   applyTerrainShader,
@@ -275,6 +276,11 @@ export function buildTerrainMesh(
     radius: THREE.IUniform<number>;
     eye: THREE.IUniform<THREE.Vector3>;
   },
+  /**
+   * What the land was built from, to keep the ground's bake for the next view
+   * of it. See `KeptBake` in terrainBake.ts.
+   */
+  keep?: readonly unknown[],
 ): TerrainSheet {
   const geo = terrainGeometry(surface);
   // Unlit: the shader lights the sheet itself, which leaves the scene's
@@ -489,8 +495,16 @@ export function buildTerrainMesh(
     );
     pictured.push(draw);
     const ready = { value: 0 };
-    const passes = [bakePass([geo], SHEET_BAKE_SIZE)];
-    if (ring) passes.push(bakePass([geo, ring.geometry], MARGIN_BAKE_SIZE));
+    const count = ring ? 2 : 1;
+    const from = keep ? takeKeptBake(keep) : null;
+    const baked = from?.targets.length === count ? from.targets : [];
+    if (from && !baked.length) {
+      for (const target of from.targets) target.dispose();
+    }
+    const passes = [bakePass([geo], SHEET_BAKE_SIZE, baked[0])];
+    if (ring) {
+      passes.push(bakePass([geo, ring.geometry], MARGIN_BAKE_SIZE, baked[1]));
+    }
     const reads = [mat];
     if (ring) {
       const ringMat = new THREE.MeshBasicMaterial();
@@ -514,13 +528,20 @@ export function buildTerrainMesh(
         disposables,
       );
     });
-    bake = createTerrainBake(draw, rect, passes, ready, [
-      biomeTextures.a,
-      biomeTextures.b,
-      ...(cavity ? [cavity] : []),
-      ...(drainage ? [drainage] : []),
-      ...(shore ? [shore] : []),
-    ]);
+    bake = createTerrainBake(
+      draw,
+      rect,
+      passes,
+      ready,
+      [
+        biomeTextures.a,
+        biomeTextures.b,
+        ...(cavity ? [cavity] : []),
+        ...(drainage ? [drainage] : []),
+        ...(shore ? [shore] : []),
+      ],
+      keep && { key: keep, from: baked.length ? from : null },
+    );
     disposables.push(bake);
   } else {
     applyTerrainShader(mat, shading, disposables);
