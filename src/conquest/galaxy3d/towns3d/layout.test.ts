@@ -3,7 +3,6 @@ import { type Town, townEdge } from "../towns";
 import { BUILDINGS } from "./buildings";
 import {
   BUILD_FIT,
-  blockStart,
   footprint,
   layoutOutpost,
   layoutTown,
