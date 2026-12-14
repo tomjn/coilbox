@@ -64,20 +64,13 @@ float planetLight(vec3 n) {
 }
 `;
 
-const SURFACE_FRAGMENT = /* glsl */ `
-uniform vec3 uCentre;
-uniform vec3 uSun;
-uniform float uAmbient;
-uniform float uFlat;
-uniform float uUnshaded;
-uniform vec3 uFlatColour;
+// The planet's two noise fields, drawn once into a cube texture by
+// `bakeNoise` rather than for every pixel of every frame (issue #6019). Red is
+// the height, whose 0.5 is the coast. Green is the field that picks the
+// ground, already scaled to 0..1.
+const NOISE_FRAGMENT = /* glsl */ `
 uniform vec3 uSeed;
-uniform vec3 uShallow;
-uniform vec3 uDeep;
-uniform vec3 uBiomes[${MAX_BIOMES}];
-uniform float uBiomeCount;
 varying vec3 vWorld;
-${LIGHT}
 float hash3(vec3 p) {
   return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
 }
@@ -103,14 +96,36 @@ float fbm(vec3 p) {
   return sum;
 }
 void main() {
+  vec3 n = normalize(vWorld);
+  float h = fbm(n * 2.2 + uSeed);
+  float ground = clamp((fbm(n * 1.6 + uSeed.zxy + 40.0) - 0.3) / 0.4, 0.0, 1.0);
+  gl_FragColor = vec4(h, ground, 0.0, 1.0);
+}
+`;
+
+const SURFACE_FRAGMENT = /* glsl */ `
+uniform vec3 uCentre;
+uniform vec3 uSun;
+uniform float uAmbient;
+uniform float uFlat;
+uniform float uUnshaded;
+uniform vec3 uFlatColour;
+uniform samplerCube uNoise;
+uniform vec3 uShallow;
+uniform vec3 uDeep;
+uniform vec3 uBiomes[${MAX_BIOMES}];
+uniform float uBiomeCount;
+varying vec3 vWorld;
+${LIGHT}
+void main() {
   vec3 n = normalize(vWorld - uCentre);
   vec3 albedo = uFlatColour;
   if (uFlat < 0.5) {
-    float h = fbm(n * 2.2 + uSeed);
+    vec2 noise = textureCube(uNoise, n).rg;
+    float h = noise.r;
     vec3 sea = mix(uShallow, uDeep, smoothstep(0.0, 0.12, 0.5 - h));
     // Which ground: a second field across the biomes in their order.
-    float t = clamp((fbm(n * 1.6 + uSeed.zxy + 40.0) - 0.3) / 0.4, 0.0, 1.0)
-      * (uBiomeCount - 1.0);
+    float t = noise.g * (uBiomeCount - 1.0);
     vec3 land = vec3(0.0);
     float total = 0.0;
     for (int k = 0; k < ${MAX_BIOMES}; k++) {
@@ -129,11 +144,121 @@ void main() {
 `;
 
 /**
+ * Texels along each face of the noise's cube texture. The height field's
+ * finest octave has a lattice cell 1 / (2.2 × 2.03⁵) ≈ 0.013 across in the
+ * directions the texture is looked up by, and a texel at the middle of a face
+ * of this size is 2 / 1024 ≈ 0.002, so each cell is about 7 texels across and
+ * the filtered texture follows the noise's curves. Two bytes a texel make it
+ * 12.6 MB.
+ */
+export const NOISE_SIZE = 1024;
+
+/** The noise drawn for one seed, on the renderer that drew it. */
+interface NoiseBake {
+  renderer: THREE.WebGLRenderer;
+  seed: number;
+  target: THREE.WebGLCubeRenderTarget;
+  /** Open views that draw with it. */
+  users: number;
+}
+
+/**
+ * The last noise drawn, kept on its renderer's GPU so the next view of the
+ * same planet draws none, as the ground's bake is (`KeptBake` in
+ * terrainBake.ts). Only one is kept, so the memory held never grows past the
+ * planets on show and one more.
+ */
+let keptNoise: NoiseBake | null = null;
+
+/** Frees the kept noise. For tests. */
+export function forgetKeptNoise(): void {
+  if (keptNoise && keptNoise.users === 0) keptNoise.target.dispose();
+  keptNoise = null;
+}
+
+/** The seed's three offsets into the noise, from its bytes. */
+const seedOffset = (seed: number) =>
+  new THREE.Vector3(
+    (seed & 0x3ff) / 7,
+    ((seed >>> 10) & 0x3ff) / 7,
+    ((seed >>> 20) & 0x3ff) / 7,
+  );
+
+/** Draws the planet's noise for `seed` into a new cube texture. */
+function bakeNoise(
+  renderer: THREE.WebGLRenderer,
+  seed: number,
+): THREE.WebGLCubeRenderTarget {
+  const target = new THREE.WebGLCubeRenderTarget(NOISE_SIZE, {
+    format: THREE.RGFormat,
+    type: THREE.UnsignedByteType,
+    generateMipmaps: false,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: false,
+  });
+  // A sphere seen from its centre fills every face, and each pixel's
+  // direction from the centre is the direction it is looked up by.
+  const geometry = new THREE.SphereGeometry(1, 64, 32);
+  const material = new THREE.ShaderMaterial({
+    vertexShader: VERTEX,
+    fragmentShader: NOISE_FRAGMENT,
+    uniforms: { uSeed: { value: seedOffset(seed) } },
+    side: THREE.BackSide,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(geometry, material));
+  new THREE.CubeCamera(0.1, 10, target).update(renderer, scene);
+  geometry.dispose();
+  material.dispose();
+  return target;
+}
+
+/**
+ * The noise for `seed` on `renderer`: the kept one when it matches, or a new
+ * bake that is kept in its place.
+ */
+function takeNoise(renderer: THREE.WebGLRenderer, seed: number): NoiseBake {
+  const kept = keptNoise;
+  if (
+    kept &&
+    kept.renderer === renderer &&
+    kept.seed === seed &&
+    !renderer.getContext().isContextLost()
+  ) {
+    kept.users++;
+    return kept;
+  }
+  if (kept && kept.users === 0) kept.target.dispose();
+  const bake = { renderer, seed, target: bakeNoise(renderer, seed), users: 1 };
+  keptNoise = bake;
+  return bake;
+}
+
+/** A view has closed: frees `bake` unless it is the one kept. */
+function releaseNoise(bake: NoiseBake): void {
+  bake.users--;
+  if (bake.users === 0 && bake !== keptNoise) bake.target.dispose();
+}
+
+export interface PlanetSurface {
+  mesh: THREE.Mesh;
+  /**
+   * Draws the planet's noise the first time it is called, before the sphere
+   * is first drawn. Call it before each render.
+   */
+  prepare(renderer: THREE.WebGLRenderer): void;
+}
+
+/**
  * The sphere under a globe map, of the bend's `radius` and centre. Its
  * surface is made in its shader from `look`, with `flatColour` for a map with
  * no planet: the colour at the edge of its picture, which may change once the
  * picture loads. It is drawn before the map and writes no depth, so the map's
- * sea, at the same radius, draws over it with no flicker.
+ * sea, at the same radius, draws over it with no flicker. A planet's noise is
+ * drawn once, by `prepare`, and the sphere is hidden until then.
  *
  * In performance mode a planet is `flatColour` all over with no noise: for a
  * generated map, the sea where it meets the map's edge. See
@@ -147,15 +272,10 @@ export function buildPlanetSurface(
   look: PlanetLook,
   flatColour: THREE.Color,
   performanceMode = false,
-): THREE.Mesh {
+): PlanetSurface {
   const planet = look.kind === "planet" ? look.planet : null;
-  // Three offsets into the noise, from the seed's bytes.
   const seed = look.kind === "planet" ? look.seed : 0;
-  const offset = new THREE.Vector3(
-    (seed & 0x3ff) / 7,
-    ((seed >>> 10) & 0x3ff) / 7,
-    ((seed >>> 20) & 0x3ff) / 7,
-  );
+  const noisy = !!planet && !performanceMode;
   const biomes = Array.from({ length: MAX_BIOMES }, (_, k) =>
     linear(planet?.biomes[k]?.colour ?? [0, 0, 0]),
   );
@@ -167,10 +287,10 @@ export function buildPlanetSurface(
       uCentre: { value: planetCentre(radius) },
       uSun: { value: new THREE.Vector3(...TERRAIN_SUN) },
       uAmbient: { value: SHADE_AMBIENT },
-      uFlat: { value: planet && !performanceMode ? 0 : 1 },
+      uFlat: { value: noisy ? 0 : 1 },
       uFlatColour: { value: flatColour },
       uUnshaded: { value: performanceMode ? 1 : 0 },
-      uSeed: { value: offset },
+      uNoise: { value: null as THREE.CubeTexture | null },
       uShallow: { value: linear(planet?.sea.shallow ?? [0, 0, 0]) },
       uDeep: { value: linear(planet?.sea.deep ?? [0, 0, 0]) },
       uBiomes: { value: biomes },
@@ -186,8 +306,24 @@ export function buildPlanetSurface(
   mesh.renderOrder = -1;
   // Decoration: picking goes to the map and what stands on it.
   mesh.raycast = () => {};
+  mesh.visible = !noisy;
   scene.add(mesh);
-  return mesh;
+  let noise: NoiseBake | null = null;
+  disposables.push({
+    dispose() {
+      if (noise) releaseNoise(noise);
+      noise = null;
+    },
+  });
+  return {
+    mesh,
+    prepare(renderer) {
+      if (!noisy || noise) return;
+      noise = takeNoise(renderer, seed);
+      material.uniforms.uNoise.value = noise.target.texture;
+      mesh.visible = true;
+    },
+  };
 }
 
 /**
@@ -201,8 +337,8 @@ export function buildPlanet(
   look: PlanetLook,
   flatColour: THREE.Color,
   performanceMode: boolean,
-): void {
-  buildPlanetSurface(
+): PlanetSurface {
+  const surface = buildPlanetSurface(
     scene,
     disposables,
     radius,
@@ -211,6 +347,7 @@ export function buildPlanet(
     performanceMode,
   );
   if (!performanceMode) buildAtmosphere(scene, disposables, radius, look);
+  return surface;
 }
 
 const ATMOSPHERE_FRAGMENT = /* glsl */ `
