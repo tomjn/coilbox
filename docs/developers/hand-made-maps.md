@@ -401,6 +401,8 @@ Set `projection` to `"globe"` and coilbox draws your map as one region of a plan
 "projection": "globe"
 ```
 
+![The sample map set to globe: its two land masses on a planet coloured from the sea at the edge of the picture.](/screenshots/handmade-map-globe.png)
+
 You paint and write a globe map exactly as you would a flat one. The picture, the province image, the heightmap and every position stay as they are. Coilbox bends the map onto the planet when it draws it.
 
 The bend keeps distances from the middle of the map, and widths shrink towards the edges. On a square map, the middle of each edge is drawn at 0.90 of its flat width and each corner at 0.81. On a map wider than it is tall, the middle of the left and right edges shrinks by the same 0.90, and the top and bottom edges and the corners shrink less. The figures come from `GLOBE_CAP_ANGLE` in `src/conquest/galaxy3d/globe/bend.ts`, the angle the map's longer side covers on the planet, which is 90 degrees. Keep fine detail and small provinces away from the corners.

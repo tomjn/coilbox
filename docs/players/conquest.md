@@ -29,6 +29,8 @@ If you make a game, [Set up conquest for your game](../developers/conquest-for-y
 
 A **preview** under the seed shows the map you will get. A Cities or Territories preview is drawn on the same land the strategic map uses, and appears a moment after you stop changing options. The preview is flat even with **World** set to **Globe**.
 
+![The Generate a map drawer with Map style set to Territories, Planet to Temperate and World to Globe.](/screenshots/conquest-globe-wizard.png)
+
 Naming (system and faction names) comes from the game's branding and any distribution profile — see [Names and factions](../developers/conquest-for-your-game.md#names-and-factions).
 
 ## Play a conquest
@@ -68,6 +70,12 @@ A Cities or Territories map can be drawn on a globe. A globe is not another styl
 - Close to the ground the map plays as before, with the horizon curving away.
 - Zooming out lifts the camera to orbit, where the whole planet shows with stars behind it.
 - The map is one region of the planet. The rest of the planet is scenery and cannot be played.
+
+![A Territories map on a globe close to the ground: a capital in a lake, with forest and hills running to a curved horizon.](/screenshots/conquest-globe-ground.png)
+
+![The same map at mid zoom: the whole land mass on the curve of the planet.](/screenshots/conquest-globe-mid.png)
+
+![The same map zoomed out to orbit: the whole planet with stars behind it.](/screenshots/conquest-globe-orbit.png)
 
 A challenge code carries the World choice. A Coilbox from before globes ignores it and draws the same map flat, so both players are still playing the same challenge.
 
