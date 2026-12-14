@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import type { PlanetId } from "../../planets";
+import { bendSphere } from "../globe/bend";
+import { radiiOf } from "../globe/radiusProbe";
 import {
   createTerrainSurface,
   type HeightGrid,
@@ -30,6 +32,7 @@ const build = (
     slot?: number;
     towns?: boolean;
     biomes?: boolean;
+    radius?: number;
   } = {},
 ) => {
   const surface = createTerrainSurface(SPEC, EXTENT, flat(SIDE));
@@ -91,7 +94,15 @@ const build = (
   });
   const layer =
     planted &&
-    buildForestLayer(scene, disposables, surface, extension, planet, planted);
+    buildForestLayer(
+      scene,
+      disposables,
+      surface,
+      extension,
+      planet,
+      planted,
+      opts.radius === undefined ? undefined : { value: opts.radius },
+    );
   const meshes: THREE.Mesh[] = [];
   scene.traverse((o) => {
     if (o.name === FOREST_NAME) meshes.push(o as THREE.Mesh);
@@ -184,6 +195,22 @@ describe("buildForestLayer", () => {
     let covered = 0;
     for (let k = 0; k < data.length; k += 2) if (data[k] > 128) covered++;
     expect(covered / (data.length / 2)).toBeGreaterThan(0.2);
+  });
+
+  it("bends every material it makes on a globe, and none on a flat map", () => {
+    const globe = build({ radius: 13 });
+    for (const r of radiiOf(globe.scene)) expect(r).toBe(13);
+    const flat = build();
+    for (const r of radiiOf(flat.scene)) expect(r).toBe(0);
+  });
+
+  it("culls each tile by the bent shape of its flat bounds", () => {
+    const flat = build().meshes;
+    build({ radius: 13 }).meshes.forEach((mesh, i) => {
+      const bounds = flat[i].geometry.boundingSphere as THREE.Sphere;
+      expect(mesh.geometry.boundingSphere).toEqual(bendSphere(bounds, 13));
+      expect(mesh.frustumCulled).toBe(true);
+    });
   });
 
   it("shows a tile near or far, never both", () => {

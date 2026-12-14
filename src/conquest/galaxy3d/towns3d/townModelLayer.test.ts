@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
+import { radiiOf } from "../globe/radiusProbe";
 import { createTerrainSurface, type HeightGrid } from "../terrain";
 import { CAPITAL_RADIUS, planTowns } from "../towns";
 import { OPEN_GRID, RIVER_BANK } from "./layout";
@@ -34,6 +35,7 @@ const build = (
     omit?: ReadonlySet<number>;
     planet?: Parameters<typeof buildTownModelLayer>[6];
     riverEdge?: (x: number, z: number) => number;
+    radius?: number;
   } = {},
 ) => {
   const surface = surfaceAt(opts.level ?? 0.5);
@@ -64,6 +66,12 @@ const build = (
     omit,
     opts.planet,
     opts.riverEdge,
+    opts.radius === undefined
+      ? undefined
+      : {
+          radius: { value: opts.radius },
+          eye: { value: new THREE.Vector3() },
+        },
   );
   return { scene, disposables, layer, surface, towns };
 };
@@ -243,7 +251,7 @@ describe("buildTownModelLayer", () => {
     const { scene } = build();
     for (const sheet of sheets(scene)) {
       const m = sheet.material as THREE.MeshBasicMaterial;
-      expect(m.customProgramCacheKey()).toBe("town-street-ground");
+      expect(m.customProgramCacheKey()).toBe("globe:town-street-ground");
       const shader = {
         uniforms: {} as Record<string, { value: unknown }>,
         vertexShader: "#include <project_vertex>",
@@ -369,6 +377,20 @@ describe("buildTownModelLayer", () => {
     expect(plain.layer.shadowBytes).toBe(temperate.layer.shadowBytes);
     for (const [node, top] of plain.layer.tops)
       expect(temperate.layer.tops.get(node)).toBe(top);
+  });
+
+  it("bends every material it makes on a globe, and none on a flat map", () => {
+    for (const planet of [undefined, "moon"] as const) {
+      const globe = build({ planet, radius: 100 });
+      for (const r of radiiOf(globe.scene)) expect(r).toBe(100);
+      for (const mesh of meshes(globe.scene))
+        if (!(mesh.geometry instanceof THREE.InstancedBufferGeometry))
+          expect(mesh.frustumCulled).toBe(false);
+      const flat = build({ planet });
+      for (const r of radiiOf(flat.scene)) expect(r).toBe(0);
+      for (const mesh of meshes(flat.scene))
+        expect(mesh.frustumCulled).toBe(true);
+    }
   });
 
   it("never picks its meshes", () => {

@@ -14,6 +14,7 @@ import * as THREE from "three";
 import type { GalaxyDoc } from "../../model";
 import type { PlanetId } from "../../planets";
 import { hashString } from "../../rng";
+import { bendObject, FLAT_RADIUS } from "../globe/bend";
 import { TERRAIN_SUN, type TerrainSurface } from "../terrain";
 import type { TerrainColorSource } from "../terrainMesh";
 import type { TownStyle } from "../townLayer";
@@ -28,7 +29,12 @@ import {
 } from "./kinds";
 import type { Rgb } from "./kit";
 import { buildLanding, LANDING_REACH } from "./landing";
-import { glowMaterial, landmarkMaterial, setLandmarkState } from "./material";
+import {
+  glowMaterial,
+  type LandmarkGlobe,
+  landmarkMaterial,
+  setLandmarkState,
+} from "./material";
 import {
   anomalyPalette,
   depotPalette,
@@ -192,7 +198,9 @@ export function buildLandmarkLayer(
     identities,
     planet,
   ),
+  globe?: LandmarkGlobe,
 ): LandmarkLayer {
+  const radius = globe?.radius ?? FLAT_RADIUS;
   const sun = new THREE.Vector3(...TERRAIN_SUN);
   const placed = new Map<number, Placed>();
   const anchors: { pos: [number, number] }[] = [];
@@ -261,9 +269,11 @@ export function buildLandmarkLayer(
       materials.push(material);
       disposables.push(geometry, material);
     };
-    add(built.solid, landmarkMaterial());
-    if (built.soft) add(built.soft, landmarkMaterial({ transparent: true }));
-    if (built.glow) add(built.glow, glowMaterial());
+    add(built.solid, landmarkMaterial({ globe }));
+    if (built.soft)
+      add(built.soft, landmarkMaterial({ transparent: true, globe }));
+    if (built.glow) add(built.glow, glowMaterial(radius));
+    bendObject(group, radius);
     scene.add(group);
     group.updateMatrixWorld(true);
 
@@ -280,7 +290,9 @@ export function buildLandmarkLayer(
         : spire
           ? STRONGHOLD_REACH
           : ANOMALY_SHADOW_REACH,
+      { radius },
     );
+    bendObject(decal.mesh, radius);
     scene.add(decal.mesh);
     disposables.push(
       decal.mesh.geometry,
