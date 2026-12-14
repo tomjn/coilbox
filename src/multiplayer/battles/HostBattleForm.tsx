@@ -56,6 +56,7 @@ import {
 } from "../oaHost";
 import { useOpenAnnihilation } from "../openAnnihilation";
 import { relayPingLabel, useRelayPing } from "../relayPing";
+import { GameVersionNotice } from "./GameVersionNotice";
 import { HostCompatChoice } from "./HostCompatChoice";
 import { battleTitleProblem, hostBattleFailure } from "./hostBattle";
 import { hostEngineVersion } from "./hostEngineVersion";
@@ -587,6 +588,11 @@ export function HostBattleForm({
                     content.scanning ? t`Scanning…` : t`Select a game`
                   }
                   onClick={() => setPickingGame(true)}
+                />
+                <GameVersionNotice
+                  games={games}
+                  gameName={gameName}
+                  onPick={setGameName}
                 />
               </div>
 

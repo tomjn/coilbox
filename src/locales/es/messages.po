@@ -9697,6 +9697,10 @@ msgstr "A un jugador nuevo se le pide descargar {missingNames} antes de la prime
 msgid "A newer game version is available to download."
 msgstr "Hay una versión más reciente del juego para descargar."
 
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "A newer version of this game is out."
+msgstr ""
+
 #: src/scenario/pages/components/TriggerSteps.tsx
 #, fuzzy
 msgid "a number"
@@ -46706,6 +46710,10 @@ msgstr "Configura una carpeta de descargas en Ajustes de carpetas de contenido p
 msgid "Set a download folder to install maps."
 msgstr "Define una carpeta de descargas para instalar mapas."
 
+#: src/play/pages/components/GameUpdateButton.tsx
+msgid "Set a download folder to update games"
+msgstr ""
+
 #: src/multiplayer/battle/BonusButton.tsx
 #, fuzzy
 msgid "Set a resource bonus"
@@ -58395,6 +58403,7 @@ msgstr ""
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/pages/components/HubEngineList.tsx
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
+#: src/play/pages/components/GameUpdateButton.tsx
 #: src/skins/SkinInstallDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
@@ -58495,6 +58504,10 @@ msgstr "Origen de las actualizaciones"
 msgid "Update the mission runtime"
 msgstr "Actualizar el runtime de misiones"
 
+#: src/play/pages/components/GameUpdateButton.tsx
+msgid "Update to {shownVersion}"
+msgstr ""
+
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #, fuzzy
 msgid "Update to latest"
@@ -58563,6 +58576,7 @@ msgid "updating…"
 msgstr "actualizando…"
 
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/play/pages/components/GameUpdateButton.tsx
 #, fuzzy
 msgid "Updating…"
 msgstr "Actualizando…"
@@ -58664,6 +58678,10 @@ msgstr "Usar"
 #, fuzzy
 msgid "Use \"{presetName}\""
 msgstr "Usar \"{presetName}\""
+
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "Use {newest}"
+msgstr ""
 
 #: src/challenge/SubstitutedMapNote.tsx
 #, fuzzy
@@ -61452,6 +61470,10 @@ msgstr "Tienes {resolved}, que es el mismo juego en otra versión, así que se a
 #, fuzzy
 msgid "You have a game in progress on it, which goes too."
 msgstr "Tienes una partida en curso en él, que también se va."
+
+#: src/multiplayer/battles/GameVersionNotice.tsx
+msgid "You have a newer version of this game."
+msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy

@@ -74,10 +74,15 @@ vi.mock("../../direct/reachability", async (importOriginal) => ({
 const { HostBattleForm } = await import("./HostBattleForm");
 const { HostRoomForm } = await import("../../direct/HostRoomForm");
 
-const XTA = { name: "XTA 9.65", primaryArchive: { name: "xta-9.65.sd7" } };
+const XTA = {
+  name: "XTA 9.65",
+  primaryArchive: { name: "xta-9.65.sd7" },
+  info: {},
+};
 const MUTATOR = {
   name: "XTA 9.65 (compat 24)",
   primaryArchive: { name: "coilbox-compat-xta-9.65-24.sdd" },
+  info: {},
 };
 const ON = { "xta-9.65.sd7": { enabled: true, version: 24 } };
 const BUILT = { latest: 24, folder: MUTATOR.primaryArchive.name, stale: [] };

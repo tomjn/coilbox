@@ -51,7 +51,7 @@ vi.mock("./useHostContent", () => ({
       enginePath: "/engine/recoil_2025.06.20_amd64-linux.7z",
       dataDir: "/data",
     },
-    games: [{ name: "Metal Factions v2.58" }],
+    games: [{ name: "Metal Factions v2.58", info: {} }],
     maps: [{ name: "All That Glitters v2.2" }],
     scanning: false,
     noEngine: false,
