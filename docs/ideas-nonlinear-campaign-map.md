@@ -1,24 +1,22 @@
-# Nonlinear campaign map
+# Branching campaigns
 
-Status: idea / not scheduled. Captured during galactic-conquest planning (2026-07-07).
+Status: idea, not scheduled. Captured during galactic conquest planning (2026-07-07). Cut down on 2026-12-14, once campaigns could be put on a map.
 
-## What it is
+## What is left
 
-A presentation and progression upgrade to the existing campaign feature: instead of an ordered list, missions become nodes on a map (star chart, world map, or abstract flow chart) with explicit unlock edges. Branching paths, optional side missions, and multiple endings become possible without any new game systems - it is still "play authored missions, track completion".
+A campaign can already sit on a map, with each mission on a location and a route drawn in list order. See [Put a campaign on a map](developers/campaigns.md#put-a-campaign-on-a-map). What it cannot do is branch. Missions still unlock one after another.
+
+The idea is explicit unlock edges between missions. Branching paths, optional side missions and more than one ending then become possible with no new game systems. It is still "play authored missions, track completion".
 
 ## Why it fits coilbox
 
-- `CampaignMission.id` is already documented in `src/campaign/model.ts` as a stable node id for a future DAG.
-- Progress logic is pure and isolated (`progress.ts`, `results.ts`): the linear rule ("previous mission complete") generalises to "all/any-of prerequisite node ids complete".
-- Auto win/loss detection, media slots (panorama, cutscene, voiceover) and the builder UI all carry over unchanged.
+- `CampaignMission.id` is documented in `src/campaign/model.ts` as a stable node id for a future graph of missions.
+- Progress logic is pure and kept apart in `progress.ts` and `results.ts`. The linear rule, "the previous mission is complete", generalises to "all or any of these mission ids are complete".
+- The map, the route, automatic win and loss detection, the briefing media and the builder all carry over.
 
 ## Sketch
 
-- Schema: bump campaign `schemaVersion`; missions gain `requires?: string[]` (mission ids) and optional `position?: {x,y}`; campaign gains an optional map backdrop/theme.
-- `missionStates()` generalises from array order to edge evaluation; linear campaigns (no `requires`) keep today's behaviour exactly, via the migration point in `parseCampaignJson`.
-- New `CampaignMapView` (pan/zoom) alongside the list view; the list stays as the accessible/simple fallback.
-- Builder: drag nodes to position, draw prerequisite edges.
-
-## Relationship to galactic conquest
-
-Shares the node-map model and theming hooks built for conquest. Once conquest ships, this is mostly a schema + progress-rule change plus builder UI.
+- Missions gain `requires?: string[]`, a list of mission ids. A campaign with no `requires` keeps today's behaviour exactly.
+- `missionStates()` moves from list order to reading the edges.
+- The route in `src/campaign/map/route.ts` draws each edge rather than following list order.
+- The builder gains a way to draw prerequisite edges between missions.
