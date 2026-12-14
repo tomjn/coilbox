@@ -4349,6 +4349,10 @@ msgid "{MANIFEST_FILE}: {where} may only use letters, digits, - and _."
 msgstr "{MANIFEST_FILE}: {where} só pode usar letras, dígitos, - e _."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be {MANIFEST_FORMAT_VERSION}."
 msgstr "{MANIFEST_FILE}: {where} precisa ser {MANIFEST_FORMAT_VERSION}."
@@ -4527,6 +4531,10 @@ msgstr "{MANIFEST_FILE}: {where} precisa associar nomes de opções a valores de
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must name one model: {exampleFile} for a file in the map folder, or {exampleGameModel} for a model the game has."
 msgstr "{MANIFEST_FILE}: {where} precisa indicar um modelo: {exampleFile} para um arquivo na pasta do mapa ou {exampleGameModel} para um modelo que o jogo tem."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: a globe map does not use a surround, so files.surround is ignored."
+msgstr ""
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy

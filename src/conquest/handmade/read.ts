@@ -26,6 +26,7 @@ import type { HandmadeMapError } from "./errors";
 import { handmadeMapFingerprint } from "./fingerprint";
 import {
   describeProvince,
+  globeSurroundMessage,
   MANIFEST_FILE,
   parseManifest,
   type ResolvedManifest,
@@ -430,7 +431,7 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
       width: manifest.size.width,
       height: manifest.size.height,
       heightScale: manifest.heightScale,
-      projection: "flat",
+      projection: manifest.projection,
     },
     linkKinds,
     blockedBorders: blockedBorders.length > 0 ? blockedBorders : undefined,
@@ -475,6 +476,13 @@ function readSurround(
 } {
   const files = manifest.files.surround;
   if (!files) return { warnings: [] };
+  if (manifest.projection === "globe") {
+    return {
+      warnings: [
+        { code: "surround-unusable", message: globeSurroundMessage() },
+      ],
+    };
+  }
   const instead = t`The map uses a short fading edge instead.`;
   const warnings: HandmadeMapError[] = [];
   const warn = (problem: string) =>
