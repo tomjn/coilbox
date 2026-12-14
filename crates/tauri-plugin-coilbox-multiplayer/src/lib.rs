@@ -2535,11 +2535,21 @@ async fn mp_ask_leftover_relay_to_stop<R: Runtime>(
 /// Answers for every platform. Off Windows `supported` is false and the panel
 /// is not drawn, which is why the frontend does not sniff the platform itself.
 #[tauri::command]
-fn mp_firewall<R: Runtime>(app: tauri::AppHandle<R>, engine: Option<String>) -> CliResult {
-    CliResult::ok(json!(firewall::state(
-        &app,
-        engine.as_deref().map(Path::new)
-    )))
+async fn mp_firewall<R: Runtime>(
+    app: tauri::AppHandle<R>,
+    engine: Option<String>,
+) -> Result<CliResult, ()> {
+    // Off the main thread, because reading the rules runs PowerShell and a sync
+    // command runs on the main thread. While it waited, Windows drew the window
+    // white as not responding (issue #5999).
+    let answered = tauri::async_runtime::spawn_blocking(move || {
+        firewall::state(&app, engine.as_deref().map(Path::new))
+    })
+    .await;
+    Ok(match answered {
+        Ok(state) => CliResult::ok(json!(state)),
+        Err(e) => CliResult::err(format!("coilbox could not reach Windows Firewall: {e}")),
+    })
 }
 
 /// `mp_firewall_allow`: add the inbound rules, behind one Windows
