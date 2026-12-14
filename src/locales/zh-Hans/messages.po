@@ -6513,6 +6513,10 @@ msgstr "{scope, select, conquest {此征服中的 {unitLabel} 副本缺失。请
 msgid "{seats} for people."
 msgstr "{seats} 供玩家使用。"
 
+#: src/multiplayer/chat/sendBudget.ts
+msgid "{seconds, plural, one {sending this now would get you kicked for flooding, wait # second} other {sending this now would get you kicked for flooding, wait # seconds}}"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "{seconds}s · saved to history ({file})"
@@ -55391,6 +55395,10 @@ msgstr ""
 #, fuzzy
 msgid "This match never recorded a game over, usually because it was quit before it ended. There is nothing to check a playback against, so it cannot be analysed."
 msgstr "这场对局从未记录游戏结束，通常是因为在结束前就退出了。没有可用来核对回放的内容，所以无法分析。"
+
+#: src/multiplayer/chat/sendBudget.ts
+msgid "this message is too long for the server, shorten it"
+msgstr ""
 
 #: src/scenario/wording.ts
 #, fuzzy

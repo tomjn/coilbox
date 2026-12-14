@@ -6514,6 +6514,10 @@ msgstr "{scope, select, conquest {A cópia de {unitLabel} desta conquista está 
 msgid "{seats} for people."
 msgstr "{seats} para pessoas."
 
+#: src/multiplayer/chat/sendBudget.ts
+msgid "{seconds, plural, one {sending this now would get you kicked for flooding, wait # second} other {sending this now would get you kicked for flooding, wait # seconds}}"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "{seconds}s · saved to history ({file})"
@@ -55421,6 +55425,10 @@ msgstr ""
 #, fuzzy
 msgid "This match never recorded a game over, usually because it was quit before it ended. There is nothing to check a playback against, so it cannot be analysed."
 msgstr "Esta partida nunca registrou um fim de jogo, geralmente porque saíram antes de ela terminar. Não há com o que comparar uma reprodução, então ela não pode ser analisada."
+
+#: src/multiplayer/chat/sendBudget.ts
+msgid "this message is too long for the server, shorten it"
+msgstr ""
 
 #: src/scenario/wording.ts
 #, fuzzy
