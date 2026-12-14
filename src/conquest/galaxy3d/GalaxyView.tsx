@@ -33,7 +33,7 @@ import { sendable, usePlantedForest } from "./forest3d/usePlantedForest";
 import { createFrameScheduler, needsAnotherFrame } from "./frameDemand";
 import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
-import { syncDrawingCamera } from "./globe/camera";
+import { syncDrawingCamera, tiltHolder } from "./globe/camera";
 import { bendMarks } from "./globe/labels";
 import { buildPlanet, planetLook } from "./globe/planet";
 import { pointerPath, walkPointerPath } from "./globe/pointer";
@@ -1701,13 +1701,13 @@ export function GalaxyView({
     holdRef.current = holdFrames;
     // A scene rebuilt while paused stays paused.
     holdFrames();
+    const holdTiltLimit = tiltHolder(controls);
     controls.addEventListener("change", () => {
       clampTarget();
       if (globeLimits && controls) {
         controls.maxPolarAngle = globeMaxPolar();
         // A zoom out leaves the tilt past the new limit until the next update.
-        if (controls.getPolarAngle() > controls.maxPolarAngle)
-          controls.update();
+        holdTiltLimit();
       }
       requestRender();
     });

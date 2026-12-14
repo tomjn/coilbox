@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createBend } from "./bend";
 
 /**
@@ -58,6 +59,24 @@ export function holdTilt(
   if (spherical.phi <= maxPolar) return position.clone();
   spherical.phi = maxPolar;
   return offset.setFromSpherical(spherical).add(target);
+}
+
+/**
+ * A call for the controls' "change" listener, which brings a camera left past
+ * `controls.maxPolarAngle` back inside it. `update()` raises "change" again
+ * before it records where the camera went, and three.js keeps the tilt above 0,
+ * so at a limit of 0 the nested call must do nothing.
+ */
+export function tiltHolder(
+  controls: Pick<OrbitControls, "getPolarAngle" | "maxPolarAngle" | "update">,
+): () => void {
+  let holding = false;
+  return () => {
+    if (holding || controls.getPolarAngle() <= controls.maxPolarAngle) return;
+    holding = true;
+    controls.update();
+    holding = false;
+  };
 }
 
 /**
