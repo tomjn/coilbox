@@ -515,6 +515,7 @@ describe("the baked ground detail", () => {
   const build = (
     planet: PlanetId = "temperate",
     detail = true,
+    globe?: Parameters<typeof buildTerrainMesh>[11],
     keep?: readonly unknown[],
   ) => {
     const extension: TerrainExtension = {
@@ -550,6 +551,7 @@ describe("the baked ground detail", () => {
       undefined,
       weights(planet, 64),
       undefined,
+      globe,
       keep,
     );
     const ring = scene.getObjectByName("terrain-margin") as THREE.Mesh;
@@ -635,6 +637,64 @@ describe("the baked ground detail", () => {
     expect((own.uBiomeA.value as THREE.DataTexture).image.width).toBe(1);
   });
 
+  describe("on a view that can bend", () => {
+    const view = (radius: number) => ({
+      radius: { value: radius },
+      eye: { value: new THREE.Vector3(1, 2, 3) },
+    });
+
+    it("gives a flat map's sheet and the land past its edge radius 0", () => {
+      const globe = view(0);
+      const { sheet, ring } = build("temperate", true, globe);
+      for (const material of [sheet.mesh.material, ring.material]) {
+        const { uniforms, vertex } = fragmentOf(material as THREE.Material);
+        expect(uniforms.uGlobeRadius).toBe(globe.radius);
+        expect(uniforms.uGlobeRadius.value).toBe(0);
+        expect(vertex).toContain("globeBend(mvPosition.xyz)");
+      }
+      expect(sheet.mesh.frustumCulled).toBe(true);
+      expect(ring.frustumCulled).toBe(true);
+    });
+
+    it("bends the sheet and the land past it on a globe, and not the bake", () => {
+      const globe = view(70);
+      const { sheet, ring } = build("temperate", true, globe);
+      for (const material of [sheet.mesh.material, ring.material]) {
+        const { uniforms } = fragmentOf(material as THREE.Material);
+        expect(uniforms.uGlobeRadius.value).toBe(70);
+      }
+      const { vertex } = fragmentOf(sheet.bake?.material as THREE.Material);
+      expect(vertex).not.toContain("globeBend");
+      expect(sheet.mesh.frustumCulled).toBe(false);
+      expect(ring.frustumCulled).toBe(false);
+    });
+
+    it("bends a sheet drawn without the bake", () => {
+      const globe = view(70);
+      const { sheet, ring } = build("temperate", false, globe);
+      expect(ring.material).toBe(sheet.mesh.material);
+      const { uniforms, vertex } = fragmentOf(
+        sheet.mesh.material as THREE.Material,
+      );
+      expect(uniforms.uGlobeRadius.value).toBe(70);
+      // The terrain's own varyings still come after the bent position.
+      expect(vertex.indexOf("globeBend(mvPosition.xyz)")).toBeLessThan(
+        vertex.indexOf("vTerrainPos = "),
+      );
+    });
+
+    it("lights the land and the glint from the eye it is given", () => {
+      const globe = view(70);
+      const { sheet } = build("temperate", true, globe);
+      const { code, uniforms } = fragmentOf(
+        sheet.mesh.material as THREE.Material,
+      );
+      expect(uniforms.uTerrainEye).toBe(globe.eye);
+      expect(code).toContain("normalize(uTerrainEye - vTerrainPos)");
+      expect(code).not.toContain("cameraPosition");
+    });
+  });
+
   it("draws one tile a frame and makes the mipmaps once per picture", () => {
     const { sheet } = build();
     const { renderer, drawn } = fakeRenderer();
@@ -699,7 +759,7 @@ describe("the baked ground detail", () => {
       renderer: THREE.WebGLRenderer,
       keep: readonly unknown[],
     ) => {
-      const first = build("temperate", true, keep);
+      const first = build("temperate", true, undefined, keep);
       while (first.sheet.prepare(renderer));
       for (const d of first.disposables) d.dispose();
     };
@@ -710,7 +770,7 @@ describe("the baked ground detail", () => {
       const baked = drawn.length;
       expect(hasKeptBake([land, "flat"])).toBe(true);
 
-      const second = build("temperate", true, [land, "flat"]);
+      const second = build("temperate", true, undefined, [land, "flat"]);
       expect(second.sheet.prepare(renderer)).toBe(false);
       expect(drawn).toHaveLength(baked);
       expect(readyOf(second.sheet).value).toBe(1);
@@ -728,7 +788,7 @@ describe("the baked ground detail", () => {
         const { renderer, drawn } = fakeRenderer();
         bakeAndClose(renderer, [land, "flat"]);
         const baked = drawn.length;
-        const second = build("temperate", true, other);
+        const second = build("temperate", true, undefined, other);
         while (second.sheet.prepare(renderer));
         expect(drawn).toHaveLength(baked * 2);
         expect(readyOf(second.sheet).value).toBe(1);
@@ -739,20 +799,20 @@ describe("the baked ground detail", () => {
       const one = fakeRenderer();
       bakeAndClose(one.renderer, [land, "flat"]);
       const two = fakeRenderer();
-      const second = build("temperate", true, [land, "flat"]);
+      const second = build("temperate", true, undefined, [land, "flat"]);
       while (second.sheet.prepare(two.renderer));
       expect(two.drawn).toHaveLength(one.drawn.length);
     });
 
     it("says the land is baked while the view that baked it is still open", () => {
       const { renderer, drawn } = fakeRenderer();
-      const first = build("temperate", true, [land, "flat"]);
+      const first = build("temperate", true, undefined, [land, "flat"]);
       while (first.sheet.prepare(renderer));
       // The next page renders before the old one closes.
       expect(hasKeptBake([land, "flat"])).toBe(true);
       const baked = drawn.length;
       // A second view while the first is open bakes its own.
-      const beside = build("temperate", true, [land, "flat"]);
+      const beside = build("temperate", true, undefined, [land, "flat"]);
       while (beside.sheet.prepare(renderer));
       expect(drawn).toHaveLength(baked * 2);
     });
@@ -767,7 +827,7 @@ describe("the baked ground detail", () => {
 
     it("keeps nothing from a view closed before its bake is done", () => {
       const { renderer } = fakeRenderer();
-      const first = build("temperate", true, [land, "flat"]);
+      const first = build("temperate", true, undefined, [land, "flat"]);
       first.sheet.prepare(renderer);
       for (const d of first.disposables) d.dispose();
       expect(hasKeptBake([land, "flat"])).toBe(false);
