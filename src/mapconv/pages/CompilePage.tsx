@@ -21,6 +21,7 @@ import {
   type CSSProperties,
   type ReactNode,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -42,6 +43,7 @@ import { useWriteRoot } from "@/downloads/config";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { basename, errorText } from "@/lib/helpers";
+import type { MapScene3D } from "@/lib/mapScene";
 import {
   type CompileOpts,
   type CompressionType,
@@ -89,10 +91,12 @@ import {
 } from "./components/AdvancedOptions";
 import { HelpTip, LearnMore, WIKI } from "./components/Help";
 import {
+  GameplayOptions,
   IdentityOptions,
   SkyOptions,
   StartPositionOptions,
   TerrainHardnessField,
+  TerrainTypeOptions,
   WaterOptions,
 } from "./components/MapinfoOptions";
 import { MapPreview3D } from "./components/MapPreview3D";
@@ -102,6 +106,10 @@ import {
 } from "./components/mapDetailTexture";
 import { PathField } from "./components/PathField";
 import { CompiledPlayability } from "./components/PlayabilityPanel";
+import {
+  type StartPos,
+  useStartPositionDrag,
+} from "./components/useStartPositionDrag";
 
 /** The parent dir of a native path (handles both / and \ separators). */
 function dirname(p: string): string {
@@ -128,6 +136,8 @@ type SectionKey =
   | "mapinfo"
   | "sky"
   | "water"
+  | "gameplay"
+  | "terrainTypes"
   | "starts";
 
 /** One collapsible group of the form, titled with how many fields are set. */
@@ -708,6 +718,38 @@ export default function CompilePage() {
   }, []);
 
   const showPreview = maintexture !== "" && advanced.heightmap !== "";
+
+  // The start positions on the preview, where they can be dragged.
+  const [sceneHandle, setSceneHandle] = useState<MapScene3D | null>(null);
+  const [groundAt, setGroundAt] = useState<((pos: StartPos) => number) | null>(
+    null,
+  );
+  const startRows = mapinfo.startRows;
+  const starts = useMemo(
+    () =>
+      (startRows ?? []).map((row) => {
+        if (row.x.trim() === "" || row.z.trim() === "") return null;
+        const x = Number(row.x);
+        const z = Number(row.z);
+        return Number.isFinite(x) && Number.isFinite(z) ? { x, z } : null;
+      }),
+    [startRows],
+  );
+  useStartPositionDrag({
+    handle: sceneHandle,
+    starts,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    groundAt,
+    onMove: (team, pos) =>
+      setMapinfo((m) => ({
+        ...m,
+        startRows: (m.startRows ?? []).map((row, i) =>
+          i === team ? { x: String(pos.x), z: String(pos.z) } : row,
+        ),
+      })),
+  });
+
   const section = (key: SectionKey) => ({
     open: openSections[key] ?? false,
     onOpenChange: (open: boolean) => setSectionOpen(key, open),
@@ -731,8 +773,38 @@ export default function CompilePage() {
       "sunDir",
       "groundAmbientColor",
       "groundDiffuseColor",
+      "fogStart",
+      "fogEnd",
+      "cloudColor",
+      "cloudDensity",
+      "groundSpecularColor",
+      "groundShadowDensity",
+      "unitAmbientColor",
+      "unitDiffuseColor",
+      "unitSpecularColor",
+      "unitShadowDensity",
     ]),
-    water: countMapinfo(mapinfo, ["waterSurfaceColor", "waterSurfaceAlpha"]),
+    water: countMapinfo(mapinfo, [
+      "waterSurfaceColor",
+      "waterSurfaceAlpha",
+      "waterPlaneColor",
+      "waterBaseColor",
+      "waterMinColor",
+      "waterAbsorb",
+      "waterDamage",
+    ]),
+    gameplay: countMapinfo(mapinfo, [
+      "minWind",
+      "maxWind",
+      "gravity",
+      "tidalStrength",
+      "maxMetal",
+      "extractorRadius",
+      "notDeformable",
+      "voidWater",
+      "autoShowMetal",
+    ]),
+    terrainTypes: countMapinfo(mapinfo, ["terrainTypes"]),
     starts: countMapinfo(mapinfo, ["startPositions"]),
   };
   const textureWidth = textureInfo?.width ?? 0;
@@ -764,11 +836,7 @@ export default function CompilePage() {
             <Trans>
               Build a Spring <code>.smf</code>/<code>.smt</code> from a main
               texture and optional source maps.
-            </Trans>{" "}
-            <span className="inline-flex gap-3">
-              <LearnMore href={WIKI.tutorial} label={t`Beginner guide`} />
-              <LearnMore href={WIKI.main} label={t`Mapping wiki`} />
-            </span>
+            </Trans>
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -977,6 +1045,28 @@ export default function CompilePage() {
             />
           </Section>
           <Section
+            title={t`Gameplay`}
+            count={counts.gameplay}
+            {...section("gameplay")}
+          >
+            <GameplayOptions
+              value={mapinfo}
+              onChange={setMapinfo}
+              disabled={running}
+            />
+          </Section>
+          <Section
+            title={t`Terrain types`}
+            count={counts.terrainTypes}
+            {...section("terrainTypes")}
+          >
+            <TerrainTypeOptions
+              value={mapinfo}
+              onChange={setMapinfo}
+              disabled={running}
+            />
+          </Section>
+          <Section
             title={t`Start positions (elmos)`}
             count={counts.starts}
             {...section("starts")}
@@ -985,6 +1075,14 @@ export default function CompilePage() {
               value={mapinfo}
               onChange={setMapinfo}
               disabled={running}
+              newAt={
+                textureInfo
+                  ? {
+                      x: Math.round(textureInfo.width / 2),
+                      z: Math.round(textureInfo.height / 2),
+                    }
+                  : undefined
+              }
             />
           </Section>
 
@@ -1042,6 +1140,8 @@ export default function CompilePage() {
                 skyboxSrc={skyboxSrc}
                 detailSrc={detailSrc}
                 splats={splats}
+                onScene={setSceneHandle}
+                onGround={(reader) => setGroundAt(() => reader)}
               />
             </div>
           )}

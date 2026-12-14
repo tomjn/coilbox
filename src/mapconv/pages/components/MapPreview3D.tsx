@@ -19,7 +19,7 @@ import {
 } from "@/lib/mapFeatures/featuresLayer";
 import type { MapScene3D } from "@/lib/mapScene";
 import { useCanvas3D } from "@/lib/useCanvas3D";
-import type { HeightField } from "@/placement/terrain";
+import { groundHeight, type HeightField } from "@/placement/terrain";
 import { useReduceMotion } from "../../../general/display";
 import type { MapAppearance } from "../../bindings";
 import {
@@ -405,6 +405,7 @@ export function MapPreview3D({
   clearAir = false,
   expandBounds,
   onScene,
+  onGround,
   features,
 }: {
   /** File path to the heightmap image (mapconv flow); resolved via `mc_image_info`. */
@@ -533,6 +534,15 @@ export function MapPreview3D({
    * callback does not rebuild the scene. The latest one is always the one
    * called. */
   onScene?: (handle: MapScene3D | null) => void;
+  /**
+   * Handed the ground height in elmos at an engine position, read off the same
+   * heights the terrain is drawn with, so a view's markers stand on the drawn
+   * ground. Called with null when those heights go. The latest callback is the
+   * one called.
+   */
+  onGround?: (
+    groundAt: ((pos: { x: number; z: number }) => number) | null,
+  ) => void;
   /**
    * The map's features, such as its trees and rocks, to stand on the ground as
    * their models (issue #5838). Not drawn on a wireframe render, which shows
@@ -1773,6 +1783,16 @@ uniform vec2 wPlane;`,
   // The map's features, standing on the ground that is drawn. Built again
   // when the ground or the features change, and not for a wireframe render.
   const groundOn = ground && ground.stage === stage ? ground : null;
+  const onGroundRef = useRef(onGround);
+  onGroundRef.current = onGround;
+  useEffect(() => {
+    if (!groundOn || !onGroundRef.current) return;
+    const { field, min, max } = groundOn;
+    onGroundRef.current((pos) =>
+      groundHeight(field, pos.x, pos.z, worldWidth, worldHeight, min, max),
+    );
+    return () => onGroundRef.current?.(null);
+  }, [groundOn, worldWidth, worldHeight]);
   const showFeaturesRef = useRef(showFeatures);
   showFeaturesRef.current = showFeatures;
   const [featuresLayer, setFeaturesLayer] = useState<ReturnType<
