@@ -35,7 +35,7 @@ import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
 import { syncDrawingCamera, tiltHolder } from "./globe/camera";
 import { bendMarks } from "./globe/labels";
-import { buildPlanet, planetLook } from "./globe/planet";
+import { buildPlanet, type PlanetSurface, planetLook } from "./globe/planet";
 import { pointerPath, walkPointerPath } from "./globe/pointer";
 import { type GroundLayer, paintGround } from "./groundLayer";
 import {
@@ -1008,6 +1008,8 @@ export function GalaxyView({
 
     // The sky round a globe, kept at the drawing camera. See backdrop.ts.
     let landSky: THREE.Group | undefined;
+    // The rest of a globe's planet, whose noise is drawn before its first frame.
+    let planetSurface: PlanetSurface | undefined;
     // A flat terrain map draws its sheet and nothing else, and a globe stars
     // and nebulae round it.
     if (surface && terrainSpec && map.plan) {
@@ -1099,7 +1101,7 @@ export function GalaxyView({
       );
       // The rest of the planet past the map's edge, and its air.
       if (globe.radius.value !== 0) {
-        buildPlanet(
+        planetSurface = buildPlanet(
           scene,
           disposables,
           globe.radius.value,
@@ -1610,6 +1612,7 @@ export function GalaxyView({
       // One tile of the ground's bake a frame, until it is done.
       townModels?.prepare(renderer);
       landmarks?.prepare(renderer);
+      planetSurface?.prepare(renderer);
       forest?.update(camera, renderer.domElement.height);
       if (terrainSheet?.prepare(renderer)) requestRender();
       else baking = false;
