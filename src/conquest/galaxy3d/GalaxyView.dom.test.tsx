@@ -6,7 +6,7 @@
  * (issue #3992).
  */
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { type PerspectiveCamera, Vector3 } from "three";
+import { Color, type PerspectiveCamera, Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalaxyDoc } from "../model";
 import type { PlacedModelSources } from "./placedModelLoaders";
@@ -432,6 +432,7 @@ describe("GalaxyView loading a land map", () => {
 
   /** The flat picture of the land behind the stages, as a map first opens. */
   function pictureFor(projection?: "globe") {
+    h.terrainBuilds.mockReturnValue({ prepare: () => false, far: new Color() });
     render(
       <GalaxyView
         galaxy={{
