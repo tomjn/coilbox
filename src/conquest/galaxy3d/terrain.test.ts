@@ -7,6 +7,8 @@ import {
   createMarginSurface,
   createTerrainSurface,
   DEFAULT_HEIGHT_SCALE_FRACTION,
+  globeCameraLimits,
+  globeMaxPolarAt,
   type HeightGrid,
   heightGridFromPixels,
   layoutStrategicMap,
@@ -561,6 +563,57 @@ describe("terrain camera limits", () => {
     expect(cameraFloorAt(s, -50, -25)).toBe(CAMERA_CLEARANCE);
     // Off the sheet the floor follows the nearest edge.
     expect(cameraFloorAt(s, 900, 0)).toBe(CAMERA_CLEARANCE);
+  });
+});
+
+describe("globe camera limits", () => {
+  const radius = 200;
+  const vertical = (25 * Math.PI) / 180;
+
+  it("zooms out until the planet fits a wide window's height", () => {
+    const limits = globeCameraLimits(radius, 50, 16 / 9);
+    expect(limits.maxDistance).toBeCloseTo(
+      radius * (1.25 / Math.sin(vertical) - 1),
+    );
+    // From there the planet, with its margin, just fills the view's height.
+    expect((radius + limits.maxDistance) * Math.sin(vertical)).toBeCloseTo(
+      radius * 1.25,
+    );
+  });
+
+  it("fits a tall narrow window's width instead, from further out", () => {
+    const aspect = 0.5;
+    const horizontal = Math.atan(aspect * Math.tan(vertical));
+    const narrow = globeCameraLimits(radius, 50, aspect);
+    expect(narrow.maxDistance).toBeCloseTo(
+      radius * (1.25 / Math.sin(horizontal) - 1),
+    );
+    expect(narrow.maxDistance).toBeGreaterThan(
+      globeCameraLimits(radius, 50, 16 / 9).maxDistance,
+    );
+  });
+
+  it("keeps the terrain map's nearest zoom and straight down view", () => {
+    const limits = globeCameraLimits(radius, 50, 1.5);
+    expect(limits.minDistance).toBe(12);
+    expect(limits.minPolarAngle).toBe(0);
+  });
+
+  it("levels the tilt out in a straight line as the camera rises", () => {
+    const limits = globeCameraLimits(radius, 50, 1.5);
+    const flat = terrainCameraLimits(
+      createTerrainSurface({ width: 10, height: 10 }, 100),
+      50,
+    );
+    const { minDistance, maxDistance } = limits;
+    expect(globeMaxPolarAt(limits, minDistance)).toBe(flat.maxPolarAngle);
+    expect(
+      globeMaxPolarAt(limits, (minDistance + maxDistance) / 2),
+    ).toBeCloseTo(flat.maxPolarAngle / 2);
+    expect(globeMaxPolarAt(limits, maxDistance)).toBe(0);
+    // Past the furthest zoom, as the intro and the framed overview may be.
+    expect(globeMaxPolarAt(limits, maxDistance * 2)).toBe(0);
+    expect(globeMaxPolarAt(limits, 1)).toBe(flat.maxPolarAngle);
   });
 });
 

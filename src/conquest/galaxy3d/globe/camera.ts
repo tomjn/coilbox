@@ -44,21 +44,59 @@ export function bentCameraPose(
 }
 
 /**
+ * `position` with its tilt from straight down over `target` held to at most
+ * `maxPolar` radians, at the same distance and heading. A position inside the
+ * limit comes back unchanged.
+ */
+export function holdTilt(
+  position: THREE.Vector3,
+  target: THREE.Vector3,
+  maxPolar: number,
+): THREE.Vector3 {
+  const offset = position.clone().sub(target);
+  const spherical = new THREE.Spherical().setFromVector3(offset);
+  if (spherical.phi <= maxPolar) return position.clone();
+  spherical.phi = maxPolar;
+  return offset.setFromSpherical(spherical).add(target);
+}
+
+/**
  * Set `drawing` from `flat` for a planet of `radius`. With a radius of 0 it is
- * an exact copy.
+ * an exact copy. `maxPolar` holds the drawn pose's tilt without moving `flat`,
+ * for the moves that do not go through the controls' own limit.
  */
 export function syncDrawingCamera(
   drawing: THREE.PerspectiveCamera,
   flat: THREE.PerspectiveCamera,
   target: THREE.Vector3,
   radius: number,
+  maxPolar = Math.PI,
 ): void {
   drawing.copy(flat, false);
   if (radius !== 0) {
-    const pose = bentCameraPose(radius, flat.position, flat.quaternion, target);
+    const position = holdTilt(flat.position, target, maxPolar);
+    const pose = bentCameraPose(radius, position, flat.quaternion, target);
     drawing.position.copy(pose.position);
     drawing.up.copy(pose.up);
     drawing.lookAt(pose.target);
   }
   drawing.updateMatrixWorld();
+}
+
+/**
+ * Where a CSS2D mark must stand, to be drawn by the flat camera at the place
+ * the drawing camera shows the flat point `anchor`. A radius of 0 gives back
+ * `anchor`.
+ */
+export function bentMarkPosition(
+  radius: number,
+  anchor: THREE.Vector3,
+  flat: THREE.Camera,
+  drawing: THREE.Camera,
+): THREE.Vector3 {
+  if (radius === 0) return anchor.clone();
+  return createBend(radius)
+    .bend(anchor)
+    .applyMatrix4(drawing.matrixWorldInverse)
+    .applyMatrix4(flat.matrixWorld);
 }

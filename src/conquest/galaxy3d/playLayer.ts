@@ -14,6 +14,7 @@ import type {
   NodeIdentity,
   StarSystem,
 } from "./GalaxyView";
+import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import { buildHomeRing } from "./homeRing";
 import type { WorldPos } from "./layout";
 import { hashString, trimLane } from "./layout";
@@ -206,6 +207,11 @@ export function buildPlayLayer(
    * radius and its centre in world units.
    */
   townRings?: ReadonlyMap<number, { radius: number; x: number; z: number }>,
+  /**
+   * The planet's radius on a globe, which only a terrain map can be. So only
+   * what a terrain map builds here is bent. See globe/bend.ts.
+   */
+  globeRadius: THREE.IUniform<number> = FLAT_RADIUS,
 ) {
   // Lanes: thick translucent capsule quads connecting ring edge to ring
   // edge (each end trimmed back from the node centre and drawn at that
@@ -254,6 +260,7 @@ export function buildPlayLayer(
       disposables.push(mat);
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
       mesh.raycast = () => {};
+      bendObject(mesh, globeRadius);
       scene.add(mesh);
       return mesh;
     };
@@ -345,6 +352,7 @@ export function buildPlayLayer(
       const mesh = new THREE.Mesh(chevGeo, mat);
       mesh.raycast = () => {};
       mesh.visible = false;
+      bendObject(mesh, globeRadius);
       scene.add(mesh);
       disposables.push(mat);
       chevrons.push({ mesh, mat, t: 0 });
@@ -407,6 +415,7 @@ export function buildPlayLayer(
     m.makeScale(scale, scale, scale).setPosition(p[0], p[1], p[2]);
     cores.setMatrixAt(i, m);
   });
+  bendObject(cores, globeRadius);
   scene.add(cores);
   disposables.push({ dispose: () => cores.dispose() });
 
@@ -1902,6 +1911,7 @@ export function buildPlayLayer(
     positions,
     burstRef,
     reduceMotion,
+    globeRadius,
   );
   applyBurstRef.current = winBurst.apply;
 
@@ -1947,6 +1957,7 @@ export function buildPlayLayer(
         homeTownRing.radius,
         factionSides(galaxy, playerFactionId),
         ownerColor(playerFactionId),
+        globeRadius,
       );
       scene.add(home);
       return;
@@ -1970,6 +1981,7 @@ export function buildPlayLayer(
     home.rotation.x = -Math.PI / 2;
     if (p) home.position.set(p[0], p[1] - 0.4, p[2]);
     home.raycast = () => {};
+    bendObject(home, globeRadius);
     scene.add(home);
   };
 

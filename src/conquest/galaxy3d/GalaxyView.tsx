@@ -69,7 +69,10 @@ import {
   cameraFloorAt,
   clampPanToSheet,
   createMarginSurface,
+  globeCameraLimits,
+  globeMaxPolarAt,
   TERRAIN_MAX_SEGMENTS,
+  type TerrainCameraLimits,
   terrainCameraLimits,
   terrainSpecOf,
   VIEW_FOV_DEGREES,
@@ -1050,6 +1053,7 @@ export function GalaxyView({
         surface,
         map.piers,
         terrainBiomes?.planet,
+        globe,
       );
       if (plantedForest && map.extension && terrainBiomes) {
         forest = buildForestLayer(
@@ -1190,6 +1194,7 @@ export function GalaxyView({
           : []),
         ...(landmarks?.rings ?? []),
       ]),
+      globe.radius,
     );
 
     /* ------------------------------- labels -------------------------------- */
@@ -1246,6 +1251,7 @@ export function GalaxyView({
           labelObjects,
           dimOf,
           townModels?.tops,
+          globe.radius,
         )
       : undefined;
 
@@ -1274,6 +1280,7 @@ export function GalaxyView({
                 ground?.commit();
               },
             },
+            globe.radius,
           )
         : undefined;
 
@@ -1290,6 +1297,7 @@ export function GalaxyView({
             placedForMarkers,
             renderRef,
             landmarks?.anchors,
+            globe.radius,
           )
         : undefined;
 
@@ -1331,6 +1339,7 @@ export function GalaxyView({
             laneFlow && ground
               ? { roads: ground.roads, place: placeChevrons }
               : undefined,
+            globe.radius,
           )
         : undefined;
 
@@ -1442,7 +1451,31 @@ export function GalaxyView({
     if (surface) {
       Object.assign(controls, terrainCameraLimits(surface, VIEW_FOV_DEGREES));
     }
-    controls.zoomToCursor = true;
+    // A globe zooms out until the whole planet fits the window, so its limits
+    // follow the window's shape and are set on each resize. Zooming toward
+    // the pointer finds the point under it on the flat map, which is not the
+    // point drawn there on a planet, so a globe zooms to its target.
+    let globeLimits: TerrainCameraLimits | undefined;
+    const setGlobeLimits = (aspect: number) => {
+      if (!controls || globe.radius.value === 0) return;
+      globeLimits = globeCameraLimits(
+        globe.radius.value,
+        VIEW_FOV_DEGREES,
+        aspect,
+      );
+      Object.assign(controls, globeLimits);
+      controls.maxPolarAngle = globeMaxPolar();
+    };
+    // The steepest tilt a globe allows at the camera's distance, which falls
+    // as the camera rises so the view ends looking straight down.
+    const globeMaxPolar = () =>
+      globeLimits && controls
+        ? globeMaxPolarAt(
+            globeLimits,
+            camera.position.distanceTo(controls.target),
+          )
+        : Math.PI;
+    controls.zoomToCursor = globe.radius.value === 0;
 
     // Spin snap-back: while the pointer is down the user may rotate freely;
     // on release the azimuth eases back to the default heading (instantly
@@ -1551,10 +1584,23 @@ export function GalaxyView({
         camera,
         controls?.target ?? focus,
         globe.radius.value,
+        globeMaxPolar(),
       );
+      // The planet's far side lies at most this far off. The intro's start and
+      // the furthest zoom in a tall narrow window can put it past the far plane.
+      if (globe.radius.value !== 0) {
+        const reach =
+          camera.position.distanceTo(controls?.target ?? focus) +
+          2 * (globe.radius.value + (surface?.maxHeight ?? 0));
+        if (reach > drawingCamera.far) {
+          drawingCamera.far = reach;
+          drawingCamera.updateProjectionMatrix();
+        }
+      }
       globe.eye.value.copy(camera.position);
       renderer.render(scene, drawingCamera);
       declutter?.();
+      selection.place(globe.radius.value, camera, drawingCamera);
       labelRenderer.render(scene, camera);
     };
     // Fewer pixels while the camera moves and the frames run long, and all of
@@ -1620,6 +1666,12 @@ export function GalaxyView({
     holdFrames();
     controls.addEventListener("change", () => {
       clampTarget();
+      if (globeLimits && controls) {
+        controls.maxPolarAngle = globeMaxPolar();
+        // A zoom out leaves the tilt past the new limit until the next update.
+        if (controls.getPolarAngle() > controls.maxPolarAngle)
+          controls.update();
+      }
       requestRender();
     });
 
@@ -1709,6 +1761,7 @@ export function GalaxyView({
       labelObjects,
       companions,
       structureDims,
+      globe.radius,
     );
     applyVisibilityRef.current = () => {
       labelEpoch++;
@@ -2242,6 +2295,7 @@ export function GalaxyView({
       labelRenderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      setGlobeLimits(w / h);
       frameBesidePanel(w, h);
       // Held frames draw when they are let go.
       if (compiling || pausedRef.current) requestRender();

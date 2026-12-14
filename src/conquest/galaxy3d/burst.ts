@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import type { WorldPos } from "./layout";
 import { radialTexture, ringBurstTexture } from "./textures";
 
@@ -27,6 +28,8 @@ export function createWinBurst(
   positions: Map<string, WorldPos>,
   burstRef: { current: string | null | undefined },
   reduceMotion: boolean,
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): WinBurst {
   const burstFlareTex = radialTexture(128, [
     [0, "#ffffffff"],
@@ -59,6 +62,7 @@ export function createWinBurst(
     s.visible = false;
     s.raycast = () => {};
     s.renderOrder = 6;
+    bendObject(s, radius);
     scene.add(s);
   }
   let burstAnim: { t0: number } | null = null;

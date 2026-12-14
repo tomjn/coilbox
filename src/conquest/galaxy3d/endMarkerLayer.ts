@@ -7,6 +7,7 @@ import {
   POLE_RADII,
 } from "./cityLayer";
 import { endMarkersToDraw, type RunEnd } from "./endMarkers";
+import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import type { PlacedModelsLayer } from "./placedModelsLayer";
 import type { TerrainSurface } from "./terrain";
 
@@ -88,6 +89,8 @@ export function buildEndMarkerLayer(
   renderRef?: { current: (() => void) | null },
   /** Where a landmark stands, in map units. It takes the marker's place. */
   landmarks: { pos: [number, number] }[] = [],
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): EndMarkerLayer | undefined {
   const reach = endMarkerReach(surface);
   const markers = endMarkersToDraw(galaxy.nodes, ends, landmarks, reach);
@@ -160,6 +163,7 @@ export function buildEndMarkerLayer(
     pole.onBeforeRender = face;
     head.onBeforeRender = face;
     group.add(pole, head);
+    bendObject(group, radius, true);
     groups.push(group);
     byId.set(marker.id, group);
     if (drawNow.has(marker.id)) scene.add(group);
