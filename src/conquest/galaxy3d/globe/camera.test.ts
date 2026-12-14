@@ -1,7 +1,13 @@
 import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { describe, expect, it } from "vitest";
 import { createBend, globeRadius } from "./bend";
-import { bentCameraPose, holdTilt, syncDrawingCamera } from "./camera";
+import {
+  bentCameraPose,
+  holdTilt,
+  syncDrawingCamera,
+  tiltHolder,
+} from "./camera";
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -123,6 +129,36 @@ describe("holdTilt", () => {
     expect(held.x).toBeCloseTo(target.x, 6);
     expect(held.z).toBeCloseTo(target.z, 6);
     expect(held.y).toBeGreaterThan(target.y);
+  });
+});
+
+describe("tiltHolder", () => {
+  /** Controls straight above the target with no tilt allowed, as at the
+   *  furthest zoom of a globe, holding the limit on each "change". */
+  function controlsAt(position: THREE.Vector3, maxPolar: number) {
+    const camera = flatCamera(position, v(0, 0, 0));
+    const controls = new OrbitControls(camera);
+    const hold = tiltHolder(controls);
+    controls.addEventListener("change", () => {
+      controls.maxPolarAngle = maxPolar;
+      hold();
+    });
+    return controls;
+  }
+
+  it("takes a move at the furthest zoom without recursing", () => {
+    // three.js keeps the tilt above 0, so it stays past a limit of 0.
+    const controls = controlsAt(v(0, 220, 0), 0);
+    controls.target.set(5, 0, 5);
+    expect(() => controls.update()).not.toThrow();
+    expect(controls.getPolarAngle()).toBeCloseTo(0, 5);
+  });
+
+  it("brings a tilt past the limit back inside it at once", () => {
+    const controls = controlsAt(v(0, 100, 100), 0.3);
+    controls.target.set(5, 0, 5);
+    controls.update();
+    expect(controls.getPolarAngle()).toBeCloseTo(0.3, 6);
   });
 });
 
