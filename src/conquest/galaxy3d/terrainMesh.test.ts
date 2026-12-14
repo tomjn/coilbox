@@ -744,6 +744,19 @@ describe("the baked ground detail", () => {
       expect(two.drawn).toHaveLength(one.drawn.length);
     });
 
+    it("says the land is baked while the view that baked it is still open", () => {
+      const { renderer, drawn } = fakeRenderer();
+      const first = build("temperate", true, [land, "flat"]);
+      while (first.sheet.prepare(renderer));
+      // The next page renders before the old one closes.
+      expect(hasKeptBake([land, "flat"])).toBe(true);
+      const baked = drawn.length;
+      // A second view while the first is open bakes its own.
+      const beside = build("temperate", true, [land, "flat"]);
+      while (beside.sheet.prepare(renderer));
+      expect(drawn).toHaveLength(baked * 2);
+    });
+
     it("keeps only the last land", () => {
       const { renderer } = fakeRenderer();
       bakeAndClose(renderer, [land, "flat"]);

@@ -106,7 +106,12 @@ export interface KeptBake {
   targets: THREE.WebGLRenderTarget[];
 }
 
-let kept: KeptBake | null = null;
+/**
+ * Kept from the moment the bake is done, so a view of the same land that
+ * renders before the old one closes already knows it needs no bake. `held`
+ * while the view that drew it is open, when no other view may take it.
+ */
+let kept: (KeptBake & { held: boolean }) | null = null;
 
 const sameKey = (a: readonly unknown[], b: readonly unknown[]): boolean =>
   a.length === b.length && a.every((item, i) => Object.is(item, b[i]));
@@ -118,19 +123,25 @@ export function hasKeptBake(key: readonly unknown[] | undefined): boolean {
 
 /**
  * The kept bake for `key`, taken out of the store so no other view uses it.
- * Null when the kept one is for other land, or there is none.
+ * Null when the kept one is for other land, is still on show, or there is
+ * none.
  */
 export function takeKeptBake(key: readonly unknown[]): KeptBake | null {
-  if (!kept || !sameKey(kept.key, key)) return null;
-  const taken = kept;
+  if (!kept || kept.held || !sameKey(kept.key, key)) return null;
+  const { held: _, ...taken } = kept;
   kept = null;
   return taken;
 }
 
-/** Keep `bake` for the next view, freeing the one kept before it. */
-function keepBake(bake: KeptBake): void {
-  if (kept) for (const target of kept.targets) target.dispose();
-  kept = bake;
+/**
+ * Keep `bake` for the next view in place of the one kept before it, which is
+ * freed unless a view still shows it. That view frees it when it closes.
+ */
+function keepBake(bake: KeptBake, held: boolean): void {
+  if (kept && !kept.held && kept.targets[0] !== bake.targets[0]) {
+    for (const target of kept.targets) target.dispose();
+  }
+  kept = { ...bake, held };
 }
 
 /** Frees the kept bake. For tests. */
@@ -158,7 +169,7 @@ export interface TerrainBake {
  * the textures only the bake reads, freed with the material when it is done.
  *
  * With `keep`, a finished bake is kept for the next view of the land `keep.key`
- * names when this one is disposed. `keep.from` is the kept bake that `passes`
+ * names, from when it is done. `keep.from` is the kept bake that `passes`
  * were made with, which is shown as it is when it is drawn by the same
  * renderer, and baked again on another.
  */
@@ -186,12 +197,17 @@ export function createTerrainBake(
   let next = 0;
   let done = false;
   let started = false;
-  // The renderer the pictures are on.
-  let drawnBy: THREE.WebGLRenderer | undefined;
+  const targets = passes.map((pass) => pass.target);
   const finish = () => {
     done = true;
     material.dispose();
     for (const tex of inputs) tex.dispose();
+  };
+  // Done and drawn by `renderer`: kept, held while this view is open.
+  const finishKept = (renderer: THREE.WebGLRenderer) => {
+    ready.value = 1;
+    finish();
+    if (keep) keepBake({ key: keep.key, renderer, targets }, true);
   };
 
   const start = (renderer: THREE.WebGLRenderer) => {
@@ -232,14 +248,12 @@ export function createTerrainBake(
       if (done) return false;
       if (!started) {
         started = true;
-        drawnBy = renderer;
         const from = keep?.from;
         if (
           from?.renderer === renderer &&
           !renderer.getContext().isContextLost()
         ) {
-          ready.value = 1;
-          finish();
+          finishKept(renderer);
           return false;
         }
         // Drawn by another renderer, whose copy is freed. Baked again below.
@@ -257,20 +271,20 @@ export function createTerrainBake(
       renderer.setRenderTarget(target);
       renderer.render(scenes[tile.pass], camera);
       renderer.setRenderTarget(previous);
-      if (next === tiles.length) {
-        ready.value = 1;
-        finish();
-      }
+      if (next === tiles.length) finishKept(renderer);
       return !done;
     },
     progress: () => ({ done: next, total: tiles.length }),
     dispose() {
-      const targets = passes.map((pass) => pass.target);
-      // Taken from the store and never drawn: still as it was kept.
-      const unused = !started && keep?.from ? keep.from.renderer : undefined;
-      const renderer = done ? drawnBy : unused;
-      if (keep && renderer) keepBake({ key: keep.key, renderer, targets });
-      else for (const target of targets) target.dispose();
+      if (kept?.targets[0] === targets[0]) {
+        // This view's finished bake, kept for the next view.
+        kept.held = false;
+      } else if (!started && keep?.from) {
+        // Taken from the store and never drawn: still as it was kept.
+        keepBake({ ...keep.from, key: keep.key }, false);
+      } else {
+        for (const target of targets) target.dispose();
+      }
       if (!done) finish();
     },
   };
