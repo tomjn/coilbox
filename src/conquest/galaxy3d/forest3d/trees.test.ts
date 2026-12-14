@@ -1,13 +1,16 @@
 import type * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { SPECIES } from "./placement";
-import { treeGeometry, treeTriangles } from "./trees";
+import { distantTreeGeometry, treeGeometry, treeTriangles } from "./trees";
 
 describe("treeGeometry", () => {
   for (const species of SPECIES)
-    for (const far of [false, true])
-      it(`stands a ${far ? "far" : "near"} ${species.id} on the ground, one tree high and one crown wide`, () => {
-        const g = treeGeometry(species, far);
+    for (const level of ["near", "far", "distant"] as const)
+      it(`stands a ${level} ${species.id} on the ground, one tree high and one crown wide`, () => {
+        const g =
+          level === "distant"
+            ? distantTreeGeometry(species)
+            : treeGeometry(species, level === "far");
         g.computeBoundingBox();
         const box = g.boundingBox as THREE.Box3;
         // A rock is sunk into the ground. Everything else stands on it.
@@ -36,6 +39,13 @@ describe("treeGeometry", () => {
     for (const [id, [near, far]] of Object.entries(treeTriangles())) {
       expect(far, id).toBeLessThan(near / 2);
       expect(near, id).toBeLessThanOrEqual(140);
+    }
+  });
+
+  it("draws a distant tree in at most 16 triangles, fewer than its far shape", () => {
+    for (const [id, [, far, distant]] of Object.entries(treeTriangles())) {
+      expect(distant, id).toBeLessThan(far);
+      expect(distant, id).toBeLessThanOrEqual(16);
     }
   });
 });
