@@ -297,6 +297,36 @@ describe("drapeLine", () => {
     ]);
   });
 
+  it("adds points to a line on a globe with no relief", () => {
+    const heights: HeightGrid = {
+      data: new Float32Array(4),
+      width: 2,
+      height: 2,
+    };
+    for (const given of [undefined, heights]) {
+      const globe = createTerrainSurface(
+        { ...spec, projection: "globe" },
+        200,
+        given,
+      );
+      const points = drapeLine([0, 0], [100, 70], globe);
+      expect(globe.maxHeight).toBe(0);
+      expect(points[0]).toEqual([0, 0]);
+      expect(points[points.length - 1]).toEqual([100, 70]);
+      // No stretch is longer than a cell's diagonal.
+      const diagonal = Math.hypot(
+        globe.width / globe.segmentsX,
+        globe.height / globe.segmentsY,
+      );
+      expect(points.length).toBeGreaterThan(2);
+      for (let i = 1; i < points.length; i++) {
+        const [x1, y1] = points[i - 1];
+        const [x2, y2] = points[i];
+        expect(Math.hypot(x2 - x1, y2 - y1)).toBeLessThanOrEqual(diagonal);
+      }
+    }
+  });
+
   it("adds a point at every change of slope", () => {
     const a: MapPoint = [7, 31];
     const b: MapPoint = [93, 64];

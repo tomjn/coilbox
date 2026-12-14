@@ -800,6 +800,7 @@ export function GalaxyView({
           width: terrainSpec.width,
           height: terrainSpec.height,
           heightScale: terrainSpec.heightScale,
+          projection: terrainSpec.projection,
         },
         extent: map.layout.extent,
         heights: sendable(map.heights),
