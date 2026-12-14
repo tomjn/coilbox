@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import type { PlacedModel } from "../placedModels";
+import { radiiOf } from "./globe/radiusProbe";
 import {
   buildPlacedModels,
   type LoadedModel,
@@ -214,6 +215,28 @@ describe("buildPlacedModels", () => {
     teardown();
     expect(scene.children).toHaveLength(0);
     expect(tree.disposed).toBe(true);
+  });
+
+  it("bends every material it makes on a globe, and none on a flat map", async () => {
+    const models: PlacedModel[] = [{ model: { game: "tree" }, pos: [1, 1] }];
+    const scene = new THREE.Scene();
+    await buildPlacedModels(
+      scene,
+      [],
+      surface,
+      models,
+      loaders({ tree: fakeModel(2) }),
+      { current: null },
+      vi.fn(),
+      { value: 100 },
+    ).settled;
+    expect(radiiOf(scene)).toEqual([100, 100]);
+    expect(instanced(scene).every((m) => !m.frustumCulled)).toBe(true);
+
+    const flat = build(models, loaders({ tree: fakeModel(2) }));
+    await flat.layer.settled;
+    expect(radiiOf(flat.scene)).toEqual([0, 0]);
+    expect(instanced(flat.scene).every((m) => m.frustumCulled)).toBe(true);
   });
 
   it("lights an unlit scene and leaves a lit one alone", async () => {

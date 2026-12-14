@@ -13,6 +13,11 @@ export function materialsOf(object: THREE.Object3D): THREE.Material[] {
   return [...out];
 }
 
+/** For tests: the radius each material under `object` would draw with. */
+export function radiiOf(object: THREE.Object3D): (number | undefined)[] {
+  return materialsOf(object).map((m) => radiusOf(m)?.value);
+}
+
 /**
  * For tests: the radius uniform `material` would draw with, or undefined if it
  * is not bent. A built-in material is run through its compile hook, as

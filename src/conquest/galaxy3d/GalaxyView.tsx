@@ -1025,6 +1025,7 @@ export function GalaxyView({
         terrainBiomes?.planet,
         terrainColourReader(terrainColor, surface),
         landmarkSites,
+        globe,
       );
       const riverEdge = map.extension
         ? riverEdgeReader(
@@ -1044,6 +1045,7 @@ export function GalaxyView({
           landmarks.nodes,
           terrainBiomes?.planet,
           riverEdge,
+          globe,
         );
       }
       // A pier at each end of a long sea crossing. See ferries.ts.
@@ -1063,6 +1065,7 @@ export function GalaxyView({
           map.extension,
           terrainBiomes.planet,
           plantedForest,
+          globe.radius,
         );
       }
       terrainSheet = buildTerrainMesh(
@@ -1095,6 +1098,8 @@ export function GalaxyView({
           models,
           placedModelLoaders(sources),
           renderRef,
+          undefined,
+          globe.radius,
         );
         placedModels = layer;
         void layer.settled.then(() => {

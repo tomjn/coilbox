@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { describeError } from "@/i18n/uiError";
 import { onTextureArrived } from "@/lib/textureArrival";
 import type { PlacedModel } from "../placedModels";
+import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import {
   createFailureLog,
   groupPlacedModels,
@@ -113,6 +114,8 @@ export function buildPlacedModels(
   loaders: PlacedModelLoaders,
   renderRef: { current: (() => void) | null },
   warn: (message: string) => void = console.warn,
+  /** The planet's radius on a globe. See globe/bend.ts. */
+  radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): PlacedModelsLayer {
   const log = createFailureLog(warn);
   const groups = groupPlacedModels(surface, models);
@@ -155,7 +158,10 @@ export function buildPlacedModels(
       return;
     }
     lightScene();
-    for (const mesh of meshes) scene.add(mesh);
+    for (const mesh of meshes) {
+      bendObject(mesh, radius);
+      scene.add(mesh);
+    }
     held.push({
       dispose: () => {
         for (const mesh of meshes) {

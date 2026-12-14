@@ -18,8 +18,13 @@ import { instancedTrees, type TreeInstance } from "../forest3d/forestLayer";
 import { treeMaterial } from "../forest3d/material";
 import { SPECIES } from "../forest3d/placement";
 import { treeGeometry } from "../forest3d/trees";
+import { bendObject, FLAT_RADIUS } from "../globe/bend";
 import { at, Builder, box, seeded } from "../landmarks/kit";
-import { landmarkMaterial, setLandmarkState } from "../landmarks/material";
+import {
+  type LandmarkGlobe,
+  landmarkMaterial,
+  setLandmarkState,
+} from "../landmarks/material";
 import { townPalette } from "../landmarks/palettes";
 import { createLandmarkShadow, groundDecal } from "../landmarks/shadow";
 import type { LandmarkSite } from "../landmarks/site";
@@ -161,7 +166,9 @@ export function buildTownModelLayer(
   omit: ReadonlySet<number>,
   planet: PlanetId | undefined,
   riverEdge?: TownGround["riverEdge"],
+  globe?: LandmarkGlobe,
 ): TownModelLayer {
+  const radius = globe?.radius ?? FLAT_RADIUS;
   const style = planetOf(planet ?? "temperate").settlement.style;
   /** The sealed planet a sealed outpost stands on, or null for an open town. */
   const sealed: SealedPlanetId | null =
@@ -391,10 +398,12 @@ export function buildTownModelLayer(
     const material = landmarkMaterial({
       outpost: sealed !== null,
       relief: true,
+      globe,
     });
     const mesh = new THREE.Mesh(merged, material);
     mesh.raycast = () => {};
     group.add(mesh);
+    bendObject(group, radius);
     scene.add(group);
     group.updateMatrixWorld(true);
     disposables.push(merged, material);
@@ -438,8 +447,9 @@ export function buildTownModelLayer(
           world,
           { conifer: treeShapes[k].species.conifer },
           undefined,
+          radius,
         );
-        const mesh = instancedTrees(treeShapes[k].shape, m, list);
+        const mesh = instancedTrees(treeShapes[k].shape, m, list, radius.value);
         mesh.name = TOWN_NAME;
         scene.add(mesh);
         disposables.push(mesh.geometry, m);
@@ -479,6 +489,7 @@ export function buildTownModelLayer(
       sheet.name = TOWN_NAME;
       sheet.renderOrder = SHEET_ORDER;
       sheet.raycast = () => {};
+      bendObject(sheet, radius);
       scene.add(sheet);
       disposables.push(sheetGeometry, sheetMaterial);
     }
@@ -500,7 +511,9 @@ export function buildTownModelLayer(
       reach + (local.max.y * Math.hypot(sun.x, sun.z)) / sun.y;
     const decal = groundDecal(surface, site, reach, null, shadowReach, {
       contact: false,
+      radius,
     });
+    bendObject(decal.mesh, radius);
     decal.mesh.name = TOWN_NAME;
     scene.add(decal.mesh);
     disposables.push(
