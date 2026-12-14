@@ -1080,3 +1080,90 @@ describe("a surround", () => {
     expect(only(errors, "size-mismatch")).toHaveLength(1);
   });
 });
+
+describe("the projection", () => {
+  const withProjection = (value: unknown) =>
+    manifestWith((m) => {
+      (m as unknown as Record<string, unknown>).projection = value;
+    });
+  const read = (input: HandmadeMapInput) => {
+    const result = readHandmadeMap(input);
+    if (!result.ok) throw new Error("expected the map to read");
+    return result;
+  };
+
+  it("is flat when the key is left out", () => {
+    expect(readSample().terrain?.projection).toBe("flat");
+  });
+
+  for (const value of ["flat", "globe"] as const) {
+    it(`puts ${value} on the terrain and changes nothing else`, () => {
+      const plain = readSample();
+      const { doc, warnings } = read(
+        sample({ manifest: withProjection(value) }),
+      );
+      expect(warnings).toBeUndefined();
+      expect(doc).toEqual({
+        ...plain,
+        terrain: { ...plain.terrain, projection: value },
+      });
+    });
+  }
+
+  it("refuses any other value and names the two it takes", () => {
+    for (const bad of ["sphere", "Globe", "", 1, true, null, {}]) {
+      const errors = errorsOf(sample({ manifest: withProjection(bad) }));
+      const found = only(errors, "manifest-field");
+      expect(found.map((e) => e.path)).toEqual(["projection"]);
+      expect(found[0].message).toBe(
+        'map.json: projection must be "flat" or "globe".',
+      );
+    }
+  });
+
+  it("is kept on a document that is saved and read back", () => {
+    const { doc } = read(sample({ manifest: withProjection("globe") }));
+    const filled = {
+      ...doc,
+      nodes: doc.nodes.map((n) =>
+        hasBlankBattle(n) ? { ...n, battle: { mapName: "MapA" } } : n,
+      ),
+    };
+    const back = parseGalaxyJson(JSON.stringify(filled));
+    expect(back?.terrain?.projection).toBe("globe");
+  });
+
+  describe("with a surround", () => {
+    const globeWith = (surround: unknown) =>
+      sample({
+        manifest: manifestWith((m) => {
+          m.projection = "globe";
+          (m.files as { surround?: unknown }).surround = surround;
+        }),
+        heightmap: { width: 160, height: 96 },
+        surround: {
+          picture: { width: 382, height: 318 },
+          heightmap: { width: 382, height: 318 },
+        },
+        urlFor: (name) => `asset://map/${name}`,
+      });
+
+    for (const [what, surround] of [
+      ["it could use", { picture: "wide.png", heightmap: "wide-height.png" }],
+      ["with one file named", { picture: "wide.png" }],
+    ] as const) {
+      it(`loads without the surround ${what}, and says why once`, () => {
+        const { doc, warnings } = read(globeWith(surround));
+        expect(doc.terrain?.projection).toBe("globe");
+        expect(doc.terrain?.surround).toBeUndefined();
+        expect(warnings).toEqual([
+          {
+            code: "surround-unusable",
+            message:
+              "map.json: a globe map does not use a surround, so files.surround is ignored.",
+          },
+        ]);
+      });
+    }
+  });
+});

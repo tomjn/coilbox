@@ -149,6 +149,12 @@ export interface MapManifest {
   /** How high a white heightmap pixel is, in map units. */
   heightScale?: number;
   /**
+   * `globe` wraps the land onto part of a planet. `flat`, the default, leaves
+   * it a flat map. This only changes how the map looks. A globe map does not
+   * use a surround.
+   */
+  projection?: "flat" | "globe";
+  /**
    * `#rrggbb` of a colour that belongs to no province, for an image editor
    * that cannot save transparency. Transparent pixels never belong to one.
    */
@@ -201,7 +207,9 @@ export interface ResolvedManifest
     | "roads"
     | "warpath"
     | "models"
+    | "projection"
   > {
+  projection: "flat" | "globe";
   models: PlacedModel[];
   provinces: (ManifestProvince & { id: string })[];
   locations: (ManifestPointLocation & { id: string })[];
@@ -223,6 +231,11 @@ export function normaliseHex(value: unknown): string | null {
     return null;
   }
   return value.toLowerCase();
+}
+
+/** Why a globe map that names a surround is loaded without it. */
+export function globeSurroundMessage(): string {
+  return t`${MANIFEST_FILE}: a globe map does not use a surround, so files.surround is ignored.`;
 }
 
 /** The default id for a location: its name, lower case, joined by `-`. */
@@ -421,6 +434,16 @@ export function parseManifest(text: string): {
     );
     return undefined;
   };
+  let projection: ResolvedManifest["projection"] = "flat";
+  if (d.projection === "globe") {
+    projection = "globe";
+  } else if (d.projection !== undefined && d.projection !== "flat") {
+    field(
+      "projection",
+      (where) => t`${MANIFEST_FILE}: ${where} must be "flat" or "globe".`,
+    );
+  }
+
   const files: MapManifest["files"] = { picture: "", provinces: "" };
   if (isObj(d.files)) {
     files.picture = fileName(d.files, "picture", true) ?? "";
@@ -441,7 +464,10 @@ export function parseManifest(text: string): {
     } else if (surround !== undefined) {
       warnings.push({
         code: "surround-unusable",
-        message: t`${MANIFEST_FILE}: files.surround must name a picture and a heightmap, each a file inside the map folder. The map uses a short fading edge instead.`,
+        message:
+          projection === "globe"
+            ? globeSurroundMessage()
+            : t`${MANIFEST_FILE}: files.surround must name a picture and a heightmap, each a file inside the map folder. The map uses a short fading edge instead.`,
       });
     }
   } else {
@@ -1069,6 +1095,7 @@ export function parseManifest(text: string): {
       size,
       files,
       heightScale,
+      projection,
       background,
       towns,
       factions,
