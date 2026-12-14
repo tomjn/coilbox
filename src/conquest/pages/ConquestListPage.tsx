@@ -22,7 +22,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
 import { ContinueBadge } from "@/components/ContinueBadge";
@@ -130,7 +130,7 @@ import {
   generateMapOffThread,
   landPreviewOffThread,
 } from "../landJobs";
-import { generateMap, locationNounKey } from "../mapStyle";
+import { generateMap } from "../mapStyle";
 import {
   type ConquestState,
   type GalaxyDoc,
@@ -140,7 +140,7 @@ import {
 import { mergeConquestNames } from "../names";
 import { isPlanetId, planetOf } from "../planets";
 import { generatedPlanet } from "../territories";
-import { sizeOptions, startPositionUnlocked, unlockedLevel } from "../unlocks";
+import { startPositionUnlocked, unlockedLevel } from "../unlocks";
 import { useConquestUnlocks } from "../useUnlocks";
 import { GalaxyPreview2D } from "./components/GalaxyPreview2D";
 import { ImportMapForm } from "./components/ImportMapForm";

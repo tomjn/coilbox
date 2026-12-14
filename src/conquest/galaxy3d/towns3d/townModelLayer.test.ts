@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { radiiOf } from "../globe/radiusProbe";
 import { createTerrainSurface, type HeightGrid } from "../terrain";
 import { CAPITAL_RADIUS, planTowns } from "../towns";
-import { OPEN_GRID, RIVER_BANK } from "./layout";
+import { OPEN_GRID } from "./layout";
 import { buildOutpost } from "./outposts";
 import { PAVING_BANK } from "./streetGround";
 import { buildTownModelLayer, groundUnder, shadowSide } from "./townModelLayer";
