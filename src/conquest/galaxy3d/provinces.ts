@@ -275,7 +275,8 @@ export function triangulateRing(ring: Ring): number[][] {
  * cell diagonals, the same lines `terrainTriangles` splits the sheet on. Each
  * piece then lies within one flat terrain triangle, so with its corners at
  * ground height the whole piece is on the ground. A flat sheet has one cell,
- * so a fill there is cut once along the sheet's diagonal and no further. Any
+ * so a fill there is cut once along the sheet's diagonal and no further, unless
+ * it is bent onto a planet. Any
  * part of an outline beyond the sheet's edge is dropped.
  */
 export function drapeFill(
@@ -348,14 +349,15 @@ export function drapeFill(
  * The points of a straight line from `a` to `b` in map units, with a point
  * added wherever it crosses a terrain cell edge or cell diagonal. Between two
  * neighbouring points the ground is flat, so a line drawn through them at
- * ground height follows the relief exactly. A flat sheet returns `[a, b]`.
+ * ground height follows the relief exactly. A flat sheet returns `[a, b]`,
+ * unless it is bent onto a planet, where the points let the line curve.
  */
 export function drapeLine(
   a: MapPoint,
   b: MapPoint,
   surface: TerrainSurface,
 ): MapPoint[] {
-  if (surface.maxHeight === 0) return [a, b];
+  if (surface.maxHeight === 0 && !surface.globe) return [a, b];
   const cw = surface.width / surface.segmentsX;
   const ch = surface.height / surface.segmentsY;
   const ts: number[] = [];

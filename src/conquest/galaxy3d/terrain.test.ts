@@ -1,4 +1,6 @@
+import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
+import { createBend, globeRadius } from "./globe/bend";
 import { layoutNodes, playBounds, playExtentFor } from "./layout";
 import {
   CAMERA_CLEARANCE,
@@ -7,6 +9,7 @@ import {
   createMarginSurface,
   createTerrainSurface,
   DEFAULT_HEIGHT_SCALE_FRACTION,
+  GLOBE_CHORD_ERROR,
   globeCameraLimits,
   globeMaxPolarAt,
   type HeightGrid,
@@ -17,6 +20,7 @@ import {
   SHORE_RANGE,
   sampleHeightGrid,
   TERRAIN_SUN,
+  type TerrainSurface,
   terrainCameraLimits,
   terrainCavityPixels,
   terrainMarginPixels,
@@ -197,6 +201,76 @@ describe("createTerrainSurface", () => {
     // diagonal's far corner: (10 * 0.25) by the plane through its vertices.
     expect(s.groundHeightAt(75, 75)).toBeCloseTo(2.5);
     expect(s.groundHeightAt(25, 25)).toBeCloseTo(2.5);
+  });
+});
+
+/**
+ * How far the furthest cell of a sheet bent onto a planet falls below the
+ * ground it stands for, in world units. The middle of a cell's diagonal is the
+ * point furthest from its corners.
+ */
+function worstSag(s: TerrainSurface): number {
+  const radius = globeRadius(Math.max(s.worldWidth, s.worldDepth));
+  const { bend } = createBend(radius);
+  const centre = new Vector3(0, -radius, 0);
+  const cols = s.segmentsX + 1;
+  const vertex = (i: number, j: number) =>
+    bend(
+      new Vector3(
+        (i / s.segmentsX - 0.5) * s.worldWidth,
+        s.vertexHeights[j * cols + i],
+        (j / s.segmentsY - 0.5) * s.worldDepth,
+      ),
+    );
+  let worst = 0;
+  for (let j = 0; j < s.segmentsY; j++) {
+    for (let i = 0; i < s.segmentsX; i++) {
+      const a = vertex(i + 1, j);
+      const b = vertex(i, j + 1);
+      const height = (a.distanceTo(centre) + b.distanceTo(centre)) / 2 - radius;
+      const middle = a.add(b).multiplyScalar(0.5);
+      worst = Math.max(worst, height - (middle.distanceTo(centre) - radius));
+    }
+  }
+  return worst;
+}
+
+describe("a globe map's sheet", () => {
+  const globe = {
+    width: 2000,
+    height: 1000,
+    heightScale: 100,
+    projection: "globe" as const,
+  };
+  const level = (value: number): HeightGrid => ({
+    data: new Float32Array(4).fill(value),
+    width: 2,
+    height: 2,
+  });
+
+  it.each([
+    ["no heightmap", undefined],
+    ["a black heightmap of one level", level(0)],
+    ["a grey heightmap of one level", level(0.5)],
+    ["a coarse heightmap with relief", ramp],
+  ])("follows the planet with %s", (_, heights) => {
+    for (const extent of [100, 400]) {
+      const s = createTerrainSurface(globe, extent, heights);
+      expect(worstSag(s)).toBeLessThanOrEqual(GLOBE_CHORD_ERROR);
+    }
+  });
+
+  it("is not cut back by the cap on mesh detail", () => {
+    const s = createTerrainSurface(globe, 100, undefined, 4);
+    expect(worstSag(s)).toBeLessThanOrEqual(GLOBE_CHORD_ERROR);
+  });
+
+  it("leaves a flat map's sheet alone", () => {
+    const { projection: _, ...spec } = globe;
+    for (const flat of [spec, { ...spec, projection: "flat" as const }]) {
+      const s = createTerrainSurface(flat, 100);
+      expect([s.segmentsX, s.segmentsY]).toEqual([1, 1]);
+    }
   });
 });
 
