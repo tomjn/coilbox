@@ -126,9 +126,34 @@ export function apronPicture(
 export function commonEdgeColor(
   picture: ColorPixels,
 ): [number, number, number] {
+  return commonRingColor(picture, () => true) ?? [0, 0, 0];
+}
+
+/**
+ * {@link commonEdgeColor} of the edge's sea alone, where `heights` reads 0, so
+ * land that reaches the frame has no say. Undefined with no sea on the edge.
+ */
+export function seaEdgeColor(
+  picture: ColorPixels,
+  heights: HeightGrid,
+): [number, number, number] | undefined {
+  const near = (at: number, from: number, to: number) =>
+    Math.round((at * (to - 1)) / Math.max(1, from - 1));
+  return commonRingColor(picture, (x, y) => {
+    const row = near(y, picture.height, heights.height);
+    const column = near(x, picture.width, heights.width);
+    return heights.data[row * heights.width + column] === 0;
+  });
+}
+
+function commonRingColor(
+  picture: ColorPixels,
+  counts: (x: number, y: number) => boolean,
+): [number, number, number] | undefined {
   const { data, width, height } = picture;
   const groups = new Map<number, [number, number, number, number]>();
   const add = (x: number, y: number) => {
+    if (!counts(x, y)) return;
     const i = (y * width + x) * 4;
     const key =
       ((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4);
@@ -147,9 +172,11 @@ export function commonEdgeColor(
     add(0, y);
     if (width > 1) add(width - 1, y);
   }
-  let best: [number, number, number, number] = [0, 0, 0, 1];
-  for (const group of groups.values()) if (group[3] > best[3]) best = group;
-  return [best[0] / best[3], best[1] / best[3], best[2] / best[3]];
+  let best: [number, number, number, number] | undefined;
+  for (const group of groups.values()) {
+    if (!best || group[3] > best[3]) best = group;
+  }
+  return best && [best[0] / best[3], best[1] / best[3], best[2] / best[3]];
 }
 
 export interface ImageSize {

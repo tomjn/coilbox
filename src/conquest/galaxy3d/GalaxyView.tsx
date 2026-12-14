@@ -35,11 +35,7 @@ import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
 import { syncDrawingCamera } from "./globe/camera";
 import { bendMarks } from "./globe/labels";
-import {
-  buildAtmosphere,
-  buildPlanetSurface,
-  planetLook,
-} from "./globe/planet";
+import { buildPlanet, planetLook } from "./globe/planet";
 import { pointerPath, walkPointerPath } from "./globe/pointer";
 import { type GroundLayer, paintGround } from "./groundLayer";
 import {
@@ -1103,15 +1099,14 @@ export function GalaxyView({
       );
       // The rest of the planet past the map's edge, and its air.
       if (globe.radius.value !== 0) {
-        const look = planetLook(galaxy);
-        buildPlanetSurface(
+        buildPlanet(
           scene,
           disposables,
           globe.radius.value,
-          look,
+          planetLook(galaxy),
           terrainSheet.far,
+          performanceMode,
         );
-        buildAtmosphere(scene, disposables, globe.radius.value, look);
       }
       // Scenery. It loads in the background and never holds the map up.
       const models = galaxy.models;
@@ -1449,9 +1444,13 @@ export function GalaxyView({
     // a globe. The controls, picking and labels keep the flat one.
     const drawingCamera = new THREE.PerspectiveCamera();
     // The land drawn past a generated map's edge, which the camera must clear
-    // when it looks in from outside the map.
+    // when it looks in from outside the map. A globe in performance mode draws
+    // none.
     const marginGround =
-      surface && map.extension && surface.maxHeight > 0
+      surface &&
+      map.extension &&
+      surface.maxHeight > 0 &&
+      !(performanceMode && globe.radius.value !== 0)
         ? createMarginSurface(
             surface,
             map.extension.heights,
