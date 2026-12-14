@@ -239,7 +239,8 @@ export function buildLandBackdrop(
       const mat = new THREE.SpriteMaterial({
         map: textures[i % textures.length],
         transparent: false,
-        opacity: 0.08 + rng() * 0.06,
+        // As strong as a run's galaxy sky. A fainter cloud barely reads.
+        opacity: 0.16 + rng() * 0.08,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
