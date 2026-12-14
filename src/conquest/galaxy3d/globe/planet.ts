@@ -69,6 +69,7 @@ uniform vec3 uCentre;
 uniform vec3 uSun;
 uniform float uAmbient;
 uniform float uFlat;
+uniform float uUnshaded;
 uniform vec3 uFlatColour;
 uniform vec3 uSeed;
 uniform vec3 uShallow;
@@ -121,7 +122,8 @@ void main() {
     float edge = fwidth(h);
     albedo = mix(sea, land, smoothstep(0.5 - edge, 0.5 + edge, h));
   }
-  gl_FragColor = vec4(albedo * planetLight(n), 1.0);
+  float light = uUnshaded > 0.5 ? 1.0 : planetLight(n);
+  gl_FragColor = vec4(albedo * light, 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -133,8 +135,10 @@ void main() {
  * picture loads. It is drawn before the map and writes no depth, so the map's
  * sea, at the same radius, draws over it with no flicker.
  *
- * In performance mode a planet is its open sea's colour all over, with no
- * noise.
+ * In performance mode a planet is `flatColour` all over with no noise: for a
+ * generated map, the sea where it meets the map's edge. See
+ * `buildTerrainMesh`. It takes no shading, so no line shows where it meets the
+ * map's sheet, which has no night side.
  */
 export function buildPlanetSurface(
   scene: THREE.Scene,
@@ -164,9 +168,8 @@ export function buildPlanetSurface(
       uSun: { value: new THREE.Vector3(...TERRAIN_SUN) },
       uAmbient: { value: SHADE_AMBIENT },
       uFlat: { value: planet && !performanceMode ? 0 : 1 },
-      uFlatColour: {
-        value: planet && performanceMode ? linear(planet.sea.deep) : flatColour,
-      },
+      uFlatColour: { value: flatColour },
+      uUnshaded: { value: performanceMode ? 1 : 0 },
       uSeed: { value: offset },
       uShallow: { value: linear(planet?.sea.shallow ?? [0, 0, 0]) },
       uDeep: { value: linear(planet?.sea.deep ?? [0, 0, 0]) },

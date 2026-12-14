@@ -68,19 +68,20 @@ describe("the rest of a globe map's planet", () => {
     expect(buildAtmosphere(new THREE.Scene(), [], 100, look)).toBeNull();
   });
 
-  it("is flat sea with no noise in performance mode", () => {
+  it("is one flat colour with no noise in performance mode", () => {
     const look = planetLook(generated("a", "temperate"));
+    const edge = new THREE.Color(0.2, 0.4, 0.6);
     const sphere = buildPlanetSurface(
       new THREE.Scene(),
       [],
       100,
       look,
-      new THREE.Color(),
+      edge,
       true,
     );
-    const { uFlat, uFlatColour, uDeep } = uniformsOf(sphere);
-    expect(uFlat.value).toBe(1);
-    expect(uFlatColour.value).toEqual(uDeep.value);
+    expect(uniformsOf(sphere).uFlat.value).toBe(1);
+    expect(uniformsOf(sphere).uFlatColour.value).toBe(edge);
+    expect(uniformsOf(sphere).uUnshaded.value).toBe(1);
   });
 
   it("has no air in performance mode", () => {

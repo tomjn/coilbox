@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PlanetId } from "../planets";
+import { type PlanetId, planetOf } from "../planets";
 import { apronPicture, apronPixels, commonEdgeColor } from "./handmadeEdge";
 import { createTerrainSurface, type HeightGrid } from "./terrain";
 import {
@@ -716,6 +716,38 @@ describe("the baked ground detail", () => {
       }
       // Two for each of the rim's segments, which is one vertex of the foot.
       expect(walls).toBe(2 * foot.length);
+    });
+
+    it("gives a globe in performance mode the colour of the sea at its edge", () => {
+      // The left half of the picture is land and the right half sea.
+      const half: HeightGrid = {
+        data: Float32Array.from({ length: 16 }, (_, i) =>
+          i % 4 < 2 ? 0.3 : 0,
+        ),
+        width: 4,
+        height: 4,
+      };
+      const far = (heights: HeightGrid) =>
+        buildTerrainMesh(
+          new THREE.Scene(),
+          [],
+          createTerrainSurface({ width: 90, height: 90 }, 90, heights),
+          halves(),
+          { current: null },
+          heights,
+          false,
+          undefined,
+          undefined,
+          weights("temperate", 64),
+          undefined,
+          view(70),
+        ).far.getHexString();
+      const hex = (rgb: readonly number[]) =>
+        new THREE.Color(`rgb(${rgb.join(", ")})`).getHexString();
+
+      expect(far(half)).toBe(hex([24, 58, 96]));
+      // With no sea on the edge it takes the planet's own.
+      expect(far(mapGrid)).toBe(hex(planetOf("temperate").sea.deep));
     });
 
     it("fades the land past the edge onto the planet on a globe only", () => {

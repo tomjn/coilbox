@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Drainage } from "../displayErosion";
-import type { PlanetId } from "../planets";
+import { type PlanetId, planetOf } from "../planets";
 import type { RiverField, RiverLine } from "../rivers";
 import { bendMaterial } from "./globe/bend";
 import type { GroundShading } from "./groundShader";
@@ -11,6 +11,7 @@ import {
   commonEdgeColor,
   drawnPixels,
   flatGrid,
+  seaEdgeColor,
 } from "./handmadeEdge";
 import {
   createMarginSurface,
@@ -489,6 +490,13 @@ export function buildTerrainMesh(
   };
   if (ext) hazeTo(ext.image);
   else if (isColorPixels(color)) hazeTo(color);
+  // With no land past its edge a globe has a hard line there, so the planet
+  // takes the colour the map's own sea is drawn in.
+  if (bare && biomes && heights && isColorPixels(color)) {
+    const [r, g, b] =
+      seaEdgeColor(color, heights) ?? planetOf(biomes.planet).sea.deep;
+    far.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+  }
   if (margin) {
     scene.background = far;
     frame = {
