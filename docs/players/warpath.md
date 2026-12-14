@@ -17,6 +17,7 @@ Runs are under **Warpath** in the Play group of the sidebar. You can start one f
 | **Difficulty** | 1–5. Scales enemy count and handicap and lowers your starting health. |
 | **Map style** | **Galaxy** (a 3D starfield) and **Theatre** (a flat tactical chart) draw the run in columns. **Cities** and **Territories** generate a land map and the run crosses it from one side to the other, location by location. The seed picks the shape of the land: one continent, a coast, two continents, an archipelago, an inland sea or landlocked land with lakes. Pick one of the last three for a terrestrial game where a galaxy of stars makes no sense. |
 | **Planet** | Cities and Territories only. Which world the land is on: Temperate, Desert, Ice, Red, Moon, Volcanic or Acid. It decides the ground, the sea, the settlements and the place names, as it does in [Conquest](conquest.md#planets). **Surprise me** picks one from the seed. The Warpath list shows the planet under the run. |
+| **World** | Cities and Territories only. **Flat map** or **Globe**, which draws the same land as one region of a planet. See [Warpath on a land map](#warpath-on-a-land-map). |
 | **Ascension** | An extra difficulty tier on top, unlocked by winning (hidden until you have one). |
 | **Seed** | The number the whole run is rolled from. Reroll for a new run. |
 

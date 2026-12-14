@@ -18,6 +18,7 @@ If you make a game, [Set up conquest for your game](../developers/conquest-for-y
 | **Map style** | **Galaxy** (stars in space), **Theatre** (a flat tactical chart), **Cities** (cities on generated land, joined by roads) or **Territories** (provinces on generated land masses). See [Map styles](#map-styles). |
 | **Shape** | How the map is laid out. Galaxy and Theatre offer **Scattered**, **Spiral**, **Clusters** and **Ring**. The Galaxy style calls the first two **Scattered disc** and **Spiral arms**, and also offers **Real stars**, the real systems around Sol at their true positions. Cities and Territories shape the land instead: **One continent** that runs off one to three sides of the map, a **Coast** with land on one side of a long shoreline, **Two continents** across a strait, an **Archipelago** of islands, an **Inland sea** with land all round it, or **Landlocked** land with lakes and no sea. Land may run off the edge of the map, and the strategic map draws a darker mirror image of the map beyond its edge. **Surprise me** picks one from the seed. Every shape stays fully connected. |
 | **Planet** | Cities and Territories only. Which world the land is on. See [Planets](#planets). **Surprise me** picks one from the seed. |
+| **World** | Cities and Territories only. **Flat map** or **Globe**, which draws the same land as one region of a planet. See [On a globe](#on-a-globe). |
 | **Map size** | How many locations the map has: Small (12), Medium (18), Large (28), Sprawling (40), Vast (56), Immense (80). Two larger sizes unlock with the threat levels. With Real stars this field is **Radius from Sol** instead, and every real system inside the radius is on the map. |
 | **Opposition** | One to three enemy factions. Each gets its own capital, spread far from yours. |
 | **Threat level** | How hard the opposing factions press. Higher levels unlock by winning. |
@@ -26,7 +27,7 @@ If you make a game, [Set up conquest for your game](../developers/conquest-for-y
 | **Fog of war** | Hides distant locations. See [Fog of war](#fog-of-war). |
 | **Seed** | The number every other option is rolled from. Reroll for a new map. |
 
-A **preview** under the seed shows the map you will get. A Cities or Territories preview is drawn on the same land the strategic map uses, and appears a moment after you stop changing options.
+A **preview** under the seed shows the map you will get. A Cities or Territories preview is drawn on the same land the strategic map uses, and appears a moment after you stop changing options. The preview is flat even with **World** set to **Globe**.
 
 Naming (system and faction names) comes from the game's branding and any distribution profile — see [Names and factions](../developers/conquest-for-your-game.md#names-and-factions).
 
