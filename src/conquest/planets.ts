@@ -142,6 +142,11 @@ export interface Planet {
    */
   rivers?: { look: "water" | "frozen"; drained: number };
   settlement: Settlement;
+  /**
+   * The glow of air at the planet's rim on a globe map, in sRGB, and how
+   * strong it is, 0 to 1. Display only. A planet with no air leaves it out.
+   */
+  atmosphere?: { colour: Rgb; strength: number };
 }
 
 /** Scale every share by `1 - t` and add `t` to `slot`. */
@@ -228,6 +233,7 @@ const TEMPERATE: Planet = {
     crossing: "lane",
   },
   craters: false,
+  atmosphere: { colour: [70, 140, 170], strength: 0.8 },
   rivers: { look: "water", drained: 420 },
   settlement: {
     style: "organic",
@@ -285,6 +291,7 @@ const DESERT: Planet = {
     crossing: "lane",
   },
   craters: false,
+  atmosphere: { colour: [78, 150, 160], strength: 0.6 },
   rivers: { look: "water", drained: 420 },
   settlement: {
     style: "organic",
@@ -355,6 +362,7 @@ const ICE: Planet = {
     crossing: "solid",
   },
   craters: false,
+  atmosphere: { colour: [206, 226, 236], strength: 0.6 },
   rivers: { look: "frozen", drained: 800 },
   settlement: {
     style: "organic",
@@ -400,6 +408,7 @@ const RED: Planet = {
     crossing: "solid",
   },
   craters: false,
+  atmosphere: { colour: [128, 74, 54], strength: 0.5 },
   settlement: {
     style: "sealed",
     roads: {
@@ -488,6 +497,7 @@ const VOLCANIC: Planet = {
     crossing: "none",
   },
   craters: false,
+  atmosphere: { colour: [150, 62, 26], strength: 0.6 },
   settlement: {
     style: "sealed",
     roads: {
@@ -552,6 +562,7 @@ const ACID: Planet = {
     crossing: "none",
   },
   craters: false,
+  atmosphere: { colour: [126, 170, 72], strength: 0.7 },
   settlement: {
     style: "sealed",
     roads: {
