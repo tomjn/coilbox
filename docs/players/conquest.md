@@ -84,6 +84,8 @@ A Cities or Territories map is built on one of seven planets. The planet decides
 
 Each kind of ground is drawn with its own surface as you zoom in: dune ridges, cracked salt, cratered regolith, blocks of basalt, a crust on the lava and cracks and ridges in the sea ice. Performance mode draws the plain colours without it.
 
+On a globe, Performance mode also leaves out the atmosphere, the nebula behind the planet and the land past the map's edge. The rest of the planet is drawn in one plain colour, the sea's where it meets the map, with no shading.
+
 The planet also decides what its settlements look like. Temperate, Desert and Ice are settled in the open: towns of many small buildings in blocks, with taller ones in the middle of a large town. Red, Moon, Volcanic and Acid have sealed outposts, with fewer and bigger structures. Roads follow suit. A sealed planet has wheel ruts, graded ways and a transit tube into each capital where an open one has dirt tracks and surfaced roads. A place where many roads meet grows into a city, and one at the end of a single track stays an outpost.
 
 Nothing crosses lava or acid, so a Volcanic or Acid map is one land mass and offers four shapes: **One continent**, **Coast**, **Inland sea** and **Landlocked**. On the other planets a crossing joins the land masses. It is a shipping lane over water, and a solid track over ice, a dry basin or the maria.
