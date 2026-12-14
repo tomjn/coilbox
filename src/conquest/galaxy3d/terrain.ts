@@ -803,6 +803,49 @@ export function terrainCameraLimits(
   };
 }
 
+/**
+ * Camera limits for a terrain map bent onto a planet of `radius`. The furthest
+ * zoom is the height from which the whole planet fits a view `fovDegrees` tall
+ * and `aspect` times as wide, with a margin, looking straight down. Seen from
+ * `R + d` away, the planet spans the angle whose sine is `R / (R + d)`, so it
+ * fits when `(R + d) * sin(half) = R * FIT_MARGIN`, with `half` the smaller of
+ * the view's half angles.
+ *
+ * `maxPolarAngle` is the tilt allowed at the nearest zoom. It falls as the
+ * camera rises, as {@link globeMaxPolarAt} gives.
+ */
+export function globeCameraLimits(
+  radius: number,
+  fovDegrees: number,
+  aspect: number,
+): TerrainCameraLimits {
+  const vertical = (fovDegrees * Math.PI) / 360;
+  const horizontal = Math.atan(aspect * Math.tan(vertical));
+  const half = Math.min(vertical, horizontal);
+  return {
+    minPolarAngle: 0,
+    maxPolarAngle: GALAXY_MAX_POLAR,
+    minDistance: TERRAIN_MIN_DISTANCE,
+    maxDistance: radius * (FIT_MARGIN / Math.sin(half) - 1),
+  };
+}
+
+/**
+ * The steepest tilt from straight down a globe's camera may take at
+ * `distance` from its target. It falls in a straight line from the tilt the
+ * limits allow at the nearest zoom to none at the furthest, so the planet ends
+ * in the middle of the view and the point looked at never passes behind its
+ * edge.
+ */
+export function globeMaxPolarAt(
+  limits: TerrainCameraLimits,
+  distance: number,
+): number {
+  const span = limits.maxDistance - limits.minDistance;
+  const risen = span > 0 ? (distance - limits.minDistance) / span : 1;
+  return limits.maxPolarAngle * (1 - Math.min(1, Math.max(0, risen)));
+}
+
 /** Clamp a pan target's world x and z to the sheet. */
 export function clampPanToSheet(
   surface: TerrainSurface,

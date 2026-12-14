@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createBend, globeRadius } from "./bend";
-import { bentCameraPose, syncDrawingCamera } from "./camera";
+import { bentCameraPose, holdTilt, syncDrawingCamera } from "./camera";
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -96,6 +96,36 @@ describe("bentCameraPose", () => {
   });
 });
 
+describe("holdTilt", () => {
+  const target = v(10, 2, -5);
+  const tiltOf = (position: THREE.Vector3) =>
+    new THREE.Spherical().setFromVector3(position.clone().sub(target)).phi;
+
+  it("leaves a pose inside the limit alone", () => {
+    const position = v(10, 62, 25);
+    expect(tiltOf(position)).toBeLessThan(0.6);
+    expectClose(holdTilt(position, target, 0.6), position);
+  });
+
+  it("brings a pose outside the limit back to it, at its distance and heading", () => {
+    const position = v(40, 12, 35);
+    expect(tiltOf(position)).toBeGreaterThan(0.6);
+    const held = holdTilt(position, target, 0.6);
+    expect(tiltOf(held)).toBeCloseTo(0.6, 6);
+    expect(held.distanceTo(target)).toBeCloseTo(position.distanceTo(target), 6);
+    const heading = (p: THREE.Vector3) =>
+      Math.atan2(p.x - target.x, p.z - target.z);
+    expect(heading(held)).toBeCloseTo(heading(position), 6);
+  });
+
+  it("looks straight down at a limit of 0", () => {
+    const held = holdTilt(v(40, 12, 35), target, 0);
+    expect(held.x).toBeCloseTo(target.x, 6);
+    expect(held.z).toBeCloseTo(target.z, 6);
+    expect(held.y).toBeGreaterThan(target.y);
+  });
+});
+
 describe("syncDrawingCamera", () => {
   it("copies the flat camera exactly on a flat map", () => {
     const target = v(5, 0, 5);
@@ -119,5 +149,24 @@ describe("syncDrawingCamera", () => {
     expectClose(ahead, toTarget);
     expect(drawing.fov).toBe(flat.fov);
     expect(drawing.aspect).toBe(flat.aspect);
+  });
+
+  it("draws a pose past the tilt limit at the limit, leaving the flat camera", () => {
+    const target = v(30, 0, 10);
+    const position = v(30, 20, 90);
+    const flat = flatCamera(position, target);
+    const drawing = new THREE.PerspectiveCamera();
+    syncDrawingCamera(drawing, flat, target, RADIUS, 0);
+    expectClose(flat.position, position);
+    const bentTarget = createBend(RADIUS).bend(target);
+    const outward = bentTarget
+      .clone()
+      .add(v(0, RADIUS, 0))
+      .normalize();
+    // Straight down onto the target, from the flat camera's distance.
+    expectClose(
+      drawing.position,
+      bentTarget.addScaledVector(outward, position.distanceTo(target)),
+    );
   });
 });
