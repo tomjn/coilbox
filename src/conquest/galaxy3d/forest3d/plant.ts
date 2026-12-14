@@ -29,7 +29,7 @@ import {
 export interface ForestPlantInput {
   /** The sheet, laid out as the view lays it out. See `createTerrainSurface`. */
   sheet: {
-    spec: Pick<TerrainSpec, "width" | "height" | "heightScale">;
+    spec: Pick<TerrainSpec, "width" | "height" | "heightScale" | "projection">;
     extent: number;
     /** The levelled heights the view draws. */
     heights: HeightGrid;

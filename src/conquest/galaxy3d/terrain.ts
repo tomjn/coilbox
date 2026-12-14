@@ -1,4 +1,5 @@
 import type { GalaxyDoc, GalaxyNode } from "../model";
+import { globeRadius } from "./globe/bend";
 import {
   layoutNodes,
   type PlayBounds,
@@ -9,8 +10,8 @@ import {
 
 /**
  * The terrain sheet's maths: a map of land drawn as a flat sheet carrying the
- * map picture, raised where a heightmap says so. Everything here is pure and
- * free of three.js so it unit-tests without WebGL. `terrainMesh.ts` turns a
+ * map picture, raised where a heightmap says so. Everything here is pure, so it
+ * unit-tests without WebGL. `terrainMesh.ts` turns a
  * {@link TerrainSurface} into a mesh, and `terrainLoad.ts` reads a heightmap
  * URL into a {@link HeightGrid}.
  *
@@ -51,6 +52,14 @@ export const DEFAULT_HEIGHT_SCALE_FRACTION = 0.05;
 
 /** Most mesh segments along the sheet's longer side. */
 export const TERRAIN_MAX_SEGMENTS = 256;
+
+/**
+ * The furthest a globe map's mesh may fall below the planet it follows, in
+ * world units, which sets the fewest segments its sheet can have. It is the
+ * lift of a province's fill (`provinceLayer.ts`), so nothing standing on the
+ * planet floats more than a fill's height above the ground drawn under it.
+ */
+export const GLOBE_CHORD_ERROR = 0.05;
 
 /**
  * How far above the ground a node's anchor is placed, in world units. The
@@ -169,7 +178,12 @@ export interface TerrainSurface {
   readonly heightScale: number;
   /** The highest ground on the sheet in world units. 0 for a flat sheet. */
   readonly maxHeight: number;
-  /** Mesh segments along map x and map y. A flat sheet has one of each. */
+  /** True when the sheet is bent onto a planet. See `globe/bend.ts`. */
+  readonly globe: boolean;
+  /**
+   * Mesh segments along map x and map y. A sheet with no heights has one of
+   * each, unless it is bent onto a planet.
+   */
   readonly segmentsX: number;
   readonly segmentsY: number;
   /**
@@ -200,10 +214,11 @@ export interface TerrainSurface {
 /**
  * Lay a terrain out in world space so its longer side spans `worldExtent`
  * world units, centred on the origin. `heights` raises it and may be left out
- * for a flat sheet. `maxSegments` caps the mesh detail along the longer side.
+ * for a flat sheet. `maxSegments` caps the mesh detail along the longer side,
+ * short of what a globe needs to curve.
  */
 export function createTerrainSurface(
-  spec: Pick<TerrainSpec, "width" | "height" | "heightScale">,
+  spec: Pick<TerrainSpec, "width" | "height" | "heightScale" | "projection">,
   worldExtent: number,
   heights?: HeightGrid,
   maxSegments: number = TERRAIN_MAX_SEGMENTS,
@@ -220,15 +235,29 @@ export function createTerrainSurface(
       ? spec.heightScale
       : longSide * DEFAULT_HEIGHT_SCALE_FRACTION;
 
+  // The bend moves vertices only, so a globe needs enough of them to curve,
+  // however flat its ground is. A cell's middle is furthest from its corners,
+  // so this is the longest diagonal that stays within the error, taken at the
+  // height of a white pixel, where the planet's curve is widest.
+  const globe = spec.projection === "globe";
+  let cellSide = Number.POSITIVE_INFINITY;
+  if (globe) {
+    const radius = globeRadius(worldExtent);
+    const top = heights ? heightScale * scale : 0;
+    const angle = 2 * Math.acos(1 - GLOBE_CHORD_ERROR / (radius + top));
+    cellSide = (radius * angle) / Math.SQRT2;
+  }
   // No more segments than the heightmap has gaps between pixels, and no more
   // than the cap, shared between the axes in proportion to the map's shape.
+  // A globe's curve comes before both.
   const segmentsFor = (side: number, pixels: number): number =>
     Math.max(
       1,
+      Math.ceil((side * scale) / cellSide),
       Math.min(pixels - 1, Math.round((maxSegments * side) / longSide)),
     );
-  const segmentsX = heights ? segmentsFor(width, heights.width) : 1;
-  const segmentsY = heights ? segmentsFor(height, heights.height) : 1;
+  const segmentsX = segmentsFor(width, heights?.width ?? 1);
+  const segmentsY = segmentsFor(height, heights?.height ?? 1);
 
   const cols = segmentsX + 1;
   const vertexHeights = new Float32Array(cols * (segmentsY + 1));
@@ -284,6 +313,7 @@ export function createTerrainSurface(
     worldDepth,
     heightScale,
     maxHeight,
+    globe,
     segmentsX,
     segmentsY,
     vertexHeights,
