@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Drainage } from "../displayErosion";
 import type { PlanetId } from "../planets";
 import type { RiverField, RiverLine } from "../rivers";
+import { bendMaterial } from "./globe/bend";
 import type { GroundShading } from "./groundShader";
 import {
   apronHeights,
@@ -249,6 +250,10 @@ export interface TerrainSheet {
  * without one gets a short apron the same way instead. See handmadeEdge.ts.
  *
  * `ground` paints roads into the sheet.
+ *
+ * `globe` bends the sheet, its baked tiles and the land past its edge onto a
+ * planet (`globe/bend.ts`), while the bake itself draws flat. They are lit as
+ * the flat map is, seen from `globe.eye`.
  */
 export function buildTerrainMesh(
   scene: THREE.Scene,
@@ -265,6 +270,11 @@ export function buildTerrainMesh(
   biomes?: BiomePixels,
   /** Where the trees stand, from the forest layer. */
   forestCover?: THREE.Texture,
+  /** The view's one planet radius, 0 for a flat map, and the flat camera's position. */
+  globe?: {
+    radius: THREE.IUniform<number>;
+    eye: THREE.IUniform<THREE.Vector3>;
+  },
 ): TerrainSheet {
   const geo = terrainGeometry(surface);
   // Unlit: the shader lights the sheet itself, which leaves the scene's
@@ -455,6 +465,7 @@ export function buildTerrainMesh(
     frame,
     ground,
     forestCover,
+    eye: globe?.eye,
   };
   // Every material that shows the map picture.
   const pictured: THREE.MeshBasicMaterial[] = [mat];
@@ -600,6 +611,16 @@ export function buildTerrainMesh(
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = "terrain";
   scene.add(mesh);
+  if (globe) {
+    for (const m of [mat, ring?.material as THREE.Material | undefined]) {
+      if (m) bendMaterial(m, globe.radius);
+    }
+    // Culling tests the flat bounds, which the bent land has left.
+    if (globe.radius.value !== 0) {
+      mesh.frustumCulled = false;
+      if (ring) ring.frustumCulled = false;
+    }
+  }
   let prepared = false;
   return {
     mesh,
