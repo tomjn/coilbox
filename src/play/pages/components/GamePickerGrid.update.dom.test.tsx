@@ -2,7 +2,8 @@
 
 /**
  * A picker tile offers a newer version of its game, and the host form says
- * when the battle would run on an old one (issue #5998).
+ * when the battle would run on an old one (issue #5998). The skirmish and
+ * battle room game cards offer the same update.
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -33,7 +34,14 @@ vi.mock("@/content/libraryGames", () => ({
   updateRequest: async (g: LibraryGame) => ({ kind: "file", label: g.title }),
 }));
 
+vi.mock("@/content/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/content/config")>()),
+  useUnitsyncGameHeaders: () => ({ headers: new Map() }),
+}));
+
 const { GamePickerGrid } = await import("./GamePickerGrid");
+const { GameSelectCard } = await import("./GameSelectCard");
+const { BattleGameCard } = await import("@/multiplayer/battle/BattleGameCard");
 const { GameVersionNotice } = await import(
   "@/multiplayer/battles/GameVersionNotice"
 );
@@ -142,5 +150,49 @@ describe("GameVersionNotice", () => {
       />,
     );
     expect(container.textContent).toBe("");
+  });
+});
+
+describe("game cards in setup and battle rooms", () => {
+  it("offers the update on the skirmish game card", async () => {
+    libraryGames = [record(alpha, "3.0")];
+    render(
+      <GameSelectCard
+        game={alpha}
+        games={[alpha]}
+        headers={new Map()}
+        onSelectGame={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Update to v3\.0/ }));
+    await vi.waitFor(() => expect(enqueue).toHaveBeenCalledTimes(1));
+  });
+
+  it("offers the update on the battle room game card", () => {
+    libraryGames = [record(alpha, "3.0")];
+    render(
+      <BattleGameCard
+        enginePath={undefined}
+        dataDir={undefined}
+        game={alpha}
+        gameName="Alpha 2.0"
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: /Update to v3\.0/ }),
+    ).toBeTruthy();
+  });
+
+  it("offers nothing on a battle game that is not installed", () => {
+    libraryGames = [record(alpha, "3.0")];
+    render(
+      <BattleGameCard
+        enginePath={undefined}
+        dataDir={undefined}
+        game={undefined}
+        gameName="Alpha 2.0"
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /Update/ })).toBeNull();
   });
 });

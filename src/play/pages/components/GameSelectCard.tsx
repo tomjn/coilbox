@@ -5,6 +5,7 @@ import { useBrandingEntry, useBrandingImage } from "@/content/branding";
 import { isSdd } from "@/content/format";
 import { GameCardShell } from "@/content/pages/components/GameCardShell";
 import { GamePickerDrawer } from "./GamePickerDrawer";
+import { GameUpdateButton, useGameUpdateOffer } from "./GameUpdateButton";
 
 /**
  * The game picker: the selected game rendered through the shared
@@ -40,6 +41,7 @@ export function GameSelectCard({
   const brand = useBrandingEntry(game ?? undefined);
   const brandBanner = useBrandingImage(brand?.banner, true);
   const gameName = game?.name ?? "";
+  const update = useGameUpdateOffer(game ? [game.name] : []);
 
   return (
     <GameCardShell
@@ -57,6 +59,12 @@ export function GameSelectCard({
       version={game?.info.version}
       sdd={game ? isSdd(game.primaryArchive) : false}
       warnings={game?.warnings}
+      footer={
+        update ? (
+          // Above the stretched button, so pressing it updates rather than opening the picker.
+          <GameUpdateButton offer={update} className="relative z-10" />
+        ) : undefined
+      }
       action={
         <span className="shrink-0 rounded-md border border-border/60 bg-muted/40 px-2 py-1 text-xs font-medium text-foreground group-hover:bg-muted">
           <Trans>Choose game</Trans>

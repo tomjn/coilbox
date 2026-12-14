@@ -4,6 +4,10 @@ import { useBrandingEntry, useBrandingImage } from "@/content/branding";
 import { useUnitsyncGameHeaders } from "@/content/config";
 import { isSdd } from "@/content/format";
 import { GameCardShell } from "@/content/pages/components/GameCardShell";
+import {
+  GameUpdateButton,
+  useGameUpdateOffer,
+} from "@/play/pages/components/GameUpdateButton";
 
 /**
  * Read-only game display for the joined battle: the same `GameCardShell` art card
@@ -26,6 +30,7 @@ export function BattleGameCard({
   const loadingScreenName = game?.name ?? gameName;
   const brand = useBrandingEntry(game ?? undefined);
   const brandBanner = useBrandingImage(brand?.banner, true);
+  const update = useGameUpdateOffer(game ? [game.name] : []);
 
   return (
     <GameCardShell
@@ -38,6 +43,7 @@ export function BattleGameCard({
       warnings={game?.warnings}
       // Half the usual 16:9 height; the art is center-cropped so the logo stays.
       artClassName="aspect-[32/9]"
+      footer={update ? <GameUpdateButton offer={update} /> : undefined}
     />
   );
 }
