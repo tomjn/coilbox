@@ -16,6 +16,7 @@ import {
   MemoryRouter,
   Route,
   Routes,
+  useLocation,
   useNavigate,
   useParams,
 } from "react-router";
@@ -28,6 +29,7 @@ const h = vi.hoisted(() => ({
   map: { state: "none" } as unknown,
   views: [] as unknown[],
   reduceMotion: false,
+  briefingState: undefined as unknown,
   campaign: {
     id: "c1",
     title: "The long road",
@@ -88,6 +90,7 @@ const ready: CampaignMapState = {
 };
 
 function Briefing() {
+  h.briefingState = useLocation().state;
   const navigate = useNavigate();
   const { missionId = "" } = useParams();
   return (
@@ -150,6 +153,17 @@ describe("a campaign with its map ready", () => {
     expect(view().focusId).toBeNull();
     expect(screen.getByText("The long road")).toBeTruthy();
     expect(screen.getByText("Third")).toBeTruthy();
+  });
+
+  it("tells the map how far the side panel reaches", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockReturnValue(16);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(320);
+    open(ready);
+    expect(view().frameLeft).toBe(336);
+    clickLocation("b");
+    wait(FOCUS_MS);
+    expect(h.briefingState).toEqual({ frameLeft: 336 });
+    vi.restoreAllMocks();
   });
 
   it("eases in on a clicked location, then opens its mission", () => {

@@ -10,7 +10,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { type CSSProperties, useMemo } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { invalidateMapPreview } from "../../content/config";
 import { ReplayHistoryList } from "../../content/pages/components/ReplayHistoryList";
@@ -145,6 +145,9 @@ function MissionStage({
     map.doc.nodes.some((n) => n.id === mission.location)
       ? map.doc
       : null;
+  // The width of the campaign page's side panel, when that page opened this one.
+  const frameLeft = (useLocation().state as { frameLeft?: number } | null)
+    ?.frameLeft;
 
   return (
     <div
@@ -198,8 +201,10 @@ function MissionStage({
               selectedId={mission.location}
               focusId={mission.location}
               startFocused
-              // The location sits right of centre, clear of the briefing card.
-              focusBiasX={-0.13}
+              // The location sits right of centre, clear of the briefing
+              // card, and where the campaign page had it if it came from there.
+              frameLeft={frameLeft}
+              focusBiasX={frameLeft ? 0 : -0.13}
               inert
               className="absolute inset-0"
             />

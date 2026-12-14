@@ -6,9 +6,11 @@
  * (issue #3992).
  */
 import { act, cleanup, render, screen } from "@testing-library/react";
+import { type PerspectiveCamera, Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalaxyDoc } from "../model";
 import type { PlacedModelSources } from "./placedModelLoaders";
+import type { TerrainSurface } from "./terrain";
 
 const h = vi.hoisted(() => ({
   terrainBuilds: vi.fn(),
@@ -18,6 +20,8 @@ const h = vi.hoisted(() => ({
   /** Whether a browser has taken a context back, by the renderer's number. */
   taken: new Set<number>(),
   made: 0,
+  /** The camera of the last picture drawn. */
+  camera: undefined as unknown,
   /** Where the camera stood for each picture drawn. */
   cameras: [] as { x: number; y: number; z: number }[],
 }));
@@ -43,6 +47,7 @@ vi.mock("three", async (orig) => {
     }
     setSize() {}
     render(_scene: unknown, camera?: { position: { clone(): never } }) {
+      h.camera = camera;
       if (camera) h.cameras.push(camera.position.clone());
     }
     async compileAsync() {}
@@ -421,6 +426,59 @@ describe("GalaxyView baking the ground", () => {
   });
 });
 
+describe("GalaxyView beside a panel", () => {
+  const panel = 336;
+
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Where the sheet's corners and middle land across a view `width` wide. */
+  async function acrossAt(width: number, frameLeft: number) {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
+      width,
+    );
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(800);
+    h.terrainBuilds.mockReturnValue({ prepare: () => false });
+    h.camera = undefined;
+    const queued: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+      queued.push(cb);
+      return queued.length;
+    });
+    render(
+      <GalaxyView
+        galaxy={{ ...galaxy, models: undefined }}
+        playerFactionId="a"
+        owners={{}}
+        terrainPixels={terrainPixels}
+        frameLeft={frameLeft}
+        display={{ reduceMotion: true, effects: false }}
+      />,
+    );
+    await act(async () => {});
+    act(() => {
+      for (let i = 0; i < 10 && queued.length > 0; i++) queued.shift()?.();
+    });
+    const camera = h.camera as PerspectiveCamera;
+    camera.updateMatrixWorld();
+    const { bounds } = h.terrainBuilds.mock.calls[0][2] as TerrainSurface;
+    return [bounds.minX, bounds.maxX].flatMap((x) =>
+      [bounds.minZ, bounds.maxZ].map((z) => {
+        const at = new Vector3(x, 0, z).project(camera);
+        return ((at.x + 1) / 2) * width;
+      }),
+    );
+  }
+
+  it.each([700, 1200, 2400])(
+    "keeps the whole map right of it in a view %i wide",
+    async (width) => {
+      const across = await acrossAt(width, panel);
+      expect(Math.min(...across)).toBeGreaterThan(panel);
+      expect(Math.max(...across)).toBeLessThan(width);
+    },
+  );
+});
+
 describe("GalaxyView opening on a node", () => {
   const bare = {
     ...galaxy,
@@ -435,6 +493,7 @@ describe("GalaxyView opening on a node", () => {
     focusBiasX?: number;
     easeOutFrom?: string;
     reduceMotion?: boolean;
+    frameLeft?: number;
   }) {
     const { reduceMotion = false, ...rest } = props;
     const queued: (() => void)[] = [];
@@ -460,6 +519,27 @@ describe("GalaxyView opening on a node", () => {
     vi.restoreAllMocks();
     return h.cameras.map((c) => [c.x, c.y, c.z]);
   }
+
+  it("ends an ease out on the view framed beside a panel", async () => {
+    // `draw` restores every spy, so the view's size is set before each.
+    const sized = (props: Parameters<typeof draw>[0]) => {
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
+        1200,
+      );
+      vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(
+        800,
+      );
+      return draw({ frameLeft: 336, ...props });
+    };
+    const framed = (await sized({ reduceMotion: true })).at(-1) ?? [];
+    cleanup();
+    h.cameras.length = 0;
+    const ended = (await sized({ easeOutFrom: "n1" })).at(-1) ?? [];
+    expect(framed).toHaveLength(3);
+    framed.forEach((v, i) => {
+      expect(ended[i]).toBeCloseTo(v);
+    });
+  });
 
   it("flies in from further out when it opens on the overview", async () => {
     const shots = await draw({});
