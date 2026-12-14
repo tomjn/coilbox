@@ -69,6 +69,7 @@ uniform vec3 uCentre;
 uniform vec3 uSun;
 uniform float uAmbient;
 uniform float uFlat;
+uniform float uUnshaded;
 uniform vec3 uFlatColour;
 uniform vec3 uSeed;
 uniform vec3 uShallow;
@@ -121,7 +122,8 @@ void main() {
     float edge = fwidth(h);
     albedo = mix(sea, land, smoothstep(0.5 - edge, 0.5 + edge, h));
   }
-  gl_FragColor = vec4(albedo * planetLight(n), 1.0);
+  float light = uUnshaded > 0.5 ? 1.0 : planetLight(n);
+  gl_FragColor = vec4(albedo * light, 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -132,6 +134,11 @@ void main() {
  * no planet: the colour at the edge of its picture, which may change once the
  * picture loads. It is drawn before the map and writes no depth, so the map's
  * sea, at the same radius, draws over it with no flicker.
+ *
+ * In performance mode a planet is `flatColour` all over with no noise: for a
+ * generated map, the sea where it meets the map's edge. See
+ * `buildTerrainMesh`. It takes no shading, so no line shows where it meets the
+ * map's sheet, which has no night side.
  */
 export function buildPlanetSurface(
   scene: THREE.Scene,
@@ -139,6 +146,7 @@ export function buildPlanetSurface(
   radius: number,
   look: PlanetLook,
   flatColour: THREE.Color,
+  performanceMode = false,
 ): THREE.Mesh {
   const planet = look.kind === "planet" ? look.planet : null;
   // Three offsets into the noise, from the seed's bytes.
@@ -159,8 +167,9 @@ export function buildPlanetSurface(
       uCentre: { value: planetCentre(radius) },
       uSun: { value: new THREE.Vector3(...TERRAIN_SUN) },
       uAmbient: { value: SHADE_AMBIENT },
-      uFlat: { value: planet ? 0 : 1 },
+      uFlat: { value: planet && !performanceMode ? 0 : 1 },
       uFlatColour: { value: flatColour },
+      uUnshaded: { value: performanceMode ? 1 : 0 },
       uSeed: { value: offset },
       uShallow: { value: linear(planet?.sea.shallow ?? [0, 0, 0]) },
       uDeep: { value: linear(planet?.sea.deep ?? [0, 0, 0]) },
@@ -179,6 +188,29 @@ export function buildPlanetSurface(
   mesh.raycast = () => {};
   scene.add(mesh);
   return mesh;
+}
+
+/**
+ * The planet under a globe map and the air at its rim. Performance mode draws
+ * no air. See {@link buildPlanetSurface} and {@link buildAtmosphere}.
+ */
+export function buildPlanet(
+  scene: THREE.Scene,
+  disposables: { dispose(): void }[],
+  radius: number,
+  look: PlanetLook,
+  flatColour: THREE.Color,
+  performanceMode: boolean,
+): void {
+  buildPlanetSurface(
+    scene,
+    disposables,
+    radius,
+    look,
+    flatColour,
+    performanceMode,
+  );
+  if (!performanceMode) buildAtmosphere(scene, disposables, radius, look);
 }
 
 const ATMOSPHERE_FRAGMENT = /* glsl */ `

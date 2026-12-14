@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PlanetId } from "../planets";
+import { type PlanetId, planetOf } from "../planets";
 import { apronPicture, apronPixels, commonEdgeColor } from "./handmadeEdge";
 import { createTerrainSurface, type HeightGrid } from "./terrain";
 import {
@@ -671,16 +671,83 @@ describe("the baked ground detail", () => {
 
     it("bends a sheet drawn without the bake", () => {
       const globe = view(70);
-      const { sheet, ring } = build("temperate", false, globe);
-      for (const material of [sheet.mesh.material, ring.material]) {
-        const { uniforms } = fragmentOf(material as THREE.Material);
-        expect(uniforms.uGlobeRadius.value).toBe(70);
-      }
+      const { sheet } = build("temperate", false, globe);
+      const { uniforms } = fragmentOf(sheet.mesh.material as THREE.Material);
+      expect(uniforms.uGlobeRadius.value).toBe(70);
       const { vertex } = fragmentOf(sheet.mesh.material as THREE.Material);
       // The terrain's own varyings still come after the bent position.
       expect(vertex.indexOf("globeBend(mvPosition.xyz)")).toBeLessThan(
         vertex.indexOf("vTerrainPos = "),
       );
+    });
+
+    it("draws no land past the edge of a globe in performance mode", () => {
+      expect(build("temperate", false, view(0)).ring).toBeDefined();
+
+      const { sheet, ring } = build("temperate", false, view(70));
+      expect(ring).toBeUndefined();
+
+      // A wall from the rim down to sea level closes the gap under the edge.
+      const geo = sheet.mesh.geometry;
+      const position = geo.getAttribute("position");
+      const index = geo.getIndex() as THREE.BufferAttribute;
+      const foot = [...Array(position.count).keys()].filter(
+        (v) => position.getY(v) === 0,
+      );
+      const xs = foot.map((v) => position.getX(v));
+      const zs = foot.map((v) => position.getZ(v));
+      expect([Math.min(...xs), Math.max(...xs)]).toEqual([-45, 45]);
+      expect([Math.min(...zs), Math.max(...zs)]).toEqual([-45, 45]);
+
+      // Every triangle of the wall faces away from the middle of the map.
+      const [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3());
+      let walls = 0;
+      for (let i = 0; i < index.count; i += 3) {
+        a.fromBufferAttribute(position, index.getX(i));
+        b.fromBufferAttribute(position, index.getX(i + 1));
+        c.fromBufferAttribute(position, index.getX(i + 2));
+        const normal = new THREE.Triangle(a, b, c).getNormal(
+          new THREE.Vector3(),
+        );
+        if (Math.abs(normal.y) > 1e-6) continue;
+        walls++;
+        const out = a.clone().add(b).add(c).setY(0);
+        expect(normal.dot(out)).toBeGreaterThan(0);
+      }
+      // Two for each of the rim's segments, which is one vertex of the foot.
+      expect(walls).toBe(2 * foot.length);
+    });
+
+    it("gives a globe in performance mode the colour of the sea at its edge", () => {
+      // The left half of the picture is land and the right half sea.
+      const half: HeightGrid = {
+        data: Float32Array.from({ length: 16 }, (_, i) =>
+          i % 4 < 2 ? 0.3 : 0,
+        ),
+        width: 4,
+        height: 4,
+      };
+      const far = (heights: HeightGrid) =>
+        buildTerrainMesh(
+          new THREE.Scene(),
+          [],
+          createTerrainSurface({ width: 90, height: 90 }, 90, heights),
+          halves(),
+          { current: null },
+          heights,
+          false,
+          undefined,
+          undefined,
+          weights("temperate", 64),
+          undefined,
+          view(70),
+        ).far.getHexString();
+      const hex = (rgb: readonly number[]) =>
+        new THREE.Color(`rgb(${rgb.join(", ")})`).getHexString();
+
+      expect(far(half)).toBe(hex([24, 58, 96]));
+      // With no sea on the edge it takes the planet's own.
+      expect(far(mapGrid)).toBe(hex(planetOf("temperate").sea.deep));
     });
 
     it("fades the land past the edge onto the planet on a globe only", () => {
@@ -691,6 +758,8 @@ describe("the baked ground detail", () => {
         expect(flatRing.uniforms.uTerrainClear.value).toBe(0);
         expect((flat.ring.material as THREE.Material).transparent).toBe(false);
 
+        // Performance mode draws none of it on a globe.
+        if (!detail) continue;
         const { sheet, ring } = build("temperate", detail, view(70));
         expect(ring.material).not.toBe(sheet.mesh.material);
         const past = fragmentOf(ring.material as THREE.Material);
