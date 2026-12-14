@@ -285,8 +285,12 @@ mod tests {
         o.mip1 = Some("/maps/far.png".into());
         o.mip3 = Some("/maps/farthest.png".into());
         let a = build_compile_args(&o);
-        assert!(a.windows(2).any(|w| w[0] == "-mip1" && w[1] == "/maps/far.png"));
-        assert!(a.windows(2).any(|w| w[0] == "-mip3" && w[1] == "/maps/farthest.png"));
+        assert!(a
+            .windows(2)
+            .any(|w| w[0] == "-mip1" && w[1] == "/maps/far.png"));
+        assert!(a
+            .windows(2)
+            .any(|w| w[0] == "-mip3" && w[1] == "/maps/farthest.png"));
         assert!(!a.contains(&"-mip2".to_string()));
     }
 
