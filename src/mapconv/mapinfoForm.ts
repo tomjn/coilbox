@@ -159,13 +159,24 @@ export function readSavedMapinfo(
   return { ...defaultMapinfoDraft, ...current, startRows };
 }
 
-/** How many fields the user has set, for the section's badge. */
-export function countMapinfo(d: MapinfoDraft): number {
+/**
+ * How many fields the user has set, for a section's badge. `fields` limits the
+ * count to one section's fields, and every field counts without it.
+ */
+export function countMapinfo(
+  d: MapinfoDraft,
+  fields?: readonly (keyof MapinfoForm)[],
+): number {
   const form = toMapinfoForm(d);
+  const counted = (k: keyof MapinfoForm) => !fields || fields.includes(k);
   const { startPositions, ...rest } = form;
   return (
-    Object.values(rest).filter((v) => v !== undefined).length +
-    (startPositions ?? []).filter((p) => p !== null).length
+    Object.entries(rest).filter(
+      ([k, v]) => v !== undefined && counted(k as keyof MapinfoForm),
+    ).length +
+    (counted("startPositions")
+      ? (startPositions ?? []).filter((p) => p !== null).length
+      : 0)
   );
 }
 

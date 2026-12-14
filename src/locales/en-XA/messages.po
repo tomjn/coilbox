@@ -9472,13 +9472,8 @@ msgstr ""
 msgid "Advanced map shading"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 msgid "Advanced options"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Advanced options ({advancedCount})"
 msgstr ""
 
 #: src/content/pages/components/AdvantageChart.tsx
@@ -15271,7 +15266,7 @@ msgstr ""
 msgid "Compression"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Compression tuning"
 msgstr ""
 
@@ -22155,10 +22150,6 @@ msgid "Height must be above 0."
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "Height range"
-msgstr ""
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Heightmap (-h)"
 msgstr ""
 
@@ -23019,7 +23010,6 @@ msgid "Icons"
 msgstr ""
 
 #: src/content/pages/components/UnitModelPanel.tsx
-#: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Identity"
 msgstr ""
 
@@ -26184,10 +26174,6 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Map info"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Map info ({mapinfoCount})"
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
@@ -36178,6 +36164,10 @@ msgstr ""
 msgid "Resize sidebar"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the compile output"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Resize the details panel"
 msgstr ""
@@ -36192,6 +36182,10 @@ msgstr ""
 
 #: src/multiplayer/battle/RoomSplit.tsx
 msgid "Resize the player table and chat"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the preview column"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -39631,7 +39625,7 @@ msgstr ""
 msgid "Sky"
 msgstr ""
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Sky and light"
 msgstr ""
 
@@ -39942,7 +39936,7 @@ msgstr ""
 msgid "Source"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Source maps"
 msgstr ""
 
@@ -40443,7 +40437,7 @@ msgstr ""
 msgid "Start positions · {startCount}"
 msgstr ""
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Start positions (elmos)"
 msgstr ""
 
@@ -41400,6 +41394,7 @@ msgid "Terraform speed"
 msgstr ""
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/placement/TerrainControls.tsx
 msgid "Terrain"
 msgstr ""
@@ -48918,13 +48913,10 @@ msgstr ""
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/libraryMaps.ts
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Water"
-msgstr ""
-
-#: src/mapconv/pages/components/MapinfoOptions.tsx
-msgid "Water and ground"
 msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx

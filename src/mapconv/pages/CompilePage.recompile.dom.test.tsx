@@ -66,7 +66,13 @@ vi.mock("./components/mapDetailTexture", () => ({
   useFolderDetailTexture: () => undefined,
   useFolderSplats: () => undefined,
 }));
-vi.mock("./components/MapinfoOptions", () => ({ default: () => null }));
+vi.mock("./components/MapinfoOptions", () => ({
+  IdentityOptions: () => null,
+  SkyOptions: () => null,
+  StartPositionOptions: () => null,
+  TerrainHardnessField: () => null,
+  WaterOptions: () => null,
+}));
 vi.mock("./components/PlayabilityPanel", () => ({
   CompiledPlayability: () => null,
 }));
@@ -121,6 +127,9 @@ const field = (label: string) =>
   screen.getByLabelText(label) as HTMLInputElement;
 const number = (name: RegExp) =>
   screen.getByRole("spinbutton", { name }) as HTMLInputElement;
+/** Opens one of the form's sections, whatever its count of set fields. */
+const openSection = (title: string) =>
+  fireEvent.click(screen.getByText(new RegExp(`^${title}( \\(\\d+\\))?$`)));
 const noclampOn = () =>
   screen
     .getByRole("checkbox", { name: /Disable height clamping/ })
@@ -168,6 +177,7 @@ describe("Recompile over a draft holding another map", () => {
     expect(field("Minimap (-minimap)").value).toBe("");
     expect(field("Vegetation map (-v)").value).toBe("");
     expect(field("Features file (-features)").value).toBe("");
+    openSection("Terrain");
     expect(number(/Min height/).value).toBe("");
     expect(number(/Max height/).value).toBe("");
   });
@@ -176,7 +186,8 @@ describe("Recompile over a draft holding another map", () => {
     m.suggest.mockResolvedValue({});
     m.mapinfo.mockResolvedValue({});
     setup("/hbh");
-    fireEvent.click(screen.getByText(/Advanced options/));
+    openSection("Source maps");
+    openSection("Terrain");
     await waitFor(() => {
       expect(field("Heightmap (-h)").value).toBe("");
     });
@@ -191,7 +202,8 @@ describe("Recompile over a draft holding another map", () => {
     m.suggest.mockResolvedValue({});
     m.mapinfo.mockResolvedValue({ minHeight: -53, maxHeight: 430 });
     setup("/hbh");
-    fireEvent.click(screen.getByText(/Advanced options/));
+    openSection("Source maps");
+    openSection("Terrain");
     fireEvent.change(field("Main texture (-t)"), {
       target: { value: "/next/texture.png" },
     });
@@ -209,6 +221,7 @@ describe("Recompile over a draft holding another map", () => {
     m.suggest.mockResolvedValue({ heightmap: "/hbh/heightmap.png" });
     m.mapinfo.mockResolvedValue({});
     setup("/hbh");
+    openSection("Terrain");
     await waitFor(() => {
       expect(noclampOn()).toBe(true);
     });
@@ -289,7 +302,7 @@ describe("A texture restored from the saved draft", () => {
     await waitFor(() => {
       expect(m.mapinfo).toHaveBeenCalledWith({ path: "/other/texture.png" });
     });
-    fireEvent.click(screen.getByText(/Advanced options/));
+    openSection("Terrain");
     expect(number(/Min height/).value).toBe("200");
     expect(number(/Max height/).value).toBe("800");
   });

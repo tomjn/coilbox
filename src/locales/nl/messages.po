@@ -11543,16 +11543,10 @@ msgstr "Geavanceerd"
 msgid "Advanced map shading"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Advanced options"
 msgstr "Geavanceerde opties"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Advanced options ({advancedCount})"
-msgstr "Geavanceerde opties ({advancedCount})"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/replayEntries.ts
@@ -18583,7 +18577,7 @@ msgstr "Samengestelde onderdelen vergrendeld tot een campagne ze vrijgeeft"
 msgid "Compression"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compression tuning"
 msgstr "Compressie afstellen"
@@ -26954,11 +26948,6 @@ msgstr "Hoogte moet boven 0 liggen."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Height range"
-msgstr "Hoogtebereik"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
 msgid "Heightmap (-h)"
 msgstr "Hoogtekaart (-h)"
 
@@ -28011,7 +28000,6 @@ msgid "Icons"
 msgstr "Pictogrammen"
 
 #: src/content/pages/components/UnitModelPanel.tsx
-#: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Identity"
 msgstr "Identiteit"
@@ -31863,11 +31851,6 @@ msgstr ""
 #, fuzzy
 msgid "Map info"
 msgstr "Kaartinfo"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Map info ({mapinfoCount})"
-msgstr "Kaartinfo ({mapinfoCount})"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -44063,6 +44046,10 @@ msgstr "Formaatmodus, {size}. De pijltjes veranderen de grootte in plaats van de
 msgid "Resize sidebar"
 msgstr "Zijbalk van grootte veranderen"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the compile output"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Resize the details panel"
@@ -44081,6 +44068,10 @@ msgstr "De ledenlijst van grootte veranderen"
 #, fuzzy
 msgid "Resize the player table and chat"
 msgstr "De spelerstabel en de chat van grootte veranderen"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the preview column"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -48253,7 +48244,7 @@ msgstr "Opzet van schermutseling"
 msgid "Sky"
 msgstr "Hemelsblauw"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Sky and light"
 msgstr "Lucht en licht"
@@ -48636,7 +48627,7 @@ msgstr "Geluiden die je aandacht willen, zoals een bel of een vermelding."
 msgid "Source"
 msgstr "Bron"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Source maps"
 msgstr "Bronkaarten"
@@ -49242,7 +49233,7 @@ msgstr "Startposities"
 msgid "Start positions · {startCount}"
 msgstr "Startposities · {startCount}"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Start positions (elmos)"
 msgstr "Startposities (elmos)"
@@ -50414,6 +50405,7 @@ msgid "Terraform speed"
 msgstr "Terraformsnelheid"
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain"
@@ -59552,16 +59544,12 @@ msgstr "Bekijken…"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/libraryMaps.ts
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Water"
 msgstr "Water"
-
-#: src/mapconv/pages/components/MapinfoOptions.tsx
-#, fuzzy
-msgid "Water and ground"
-msgstr "Water en grond"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy

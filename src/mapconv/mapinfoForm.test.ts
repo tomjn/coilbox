@@ -56,6 +56,8 @@ describe("toMapinfoForm", () => {
       { x: 512, z: 1024 },
     ]);
     expect(countMapinfo(draft)).toBe(1);
+    expect(countMapinfo(draft, ["startPositions"])).toBe(1);
+    expect(countMapinfo(draft, ["name"])).toBe(0);
   });
 
   it("tells no start positions from leaving them alone", () => {

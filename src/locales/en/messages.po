@@ -9473,14 +9473,9 @@ msgstr "Advanced"
 msgid "Advanced map shading"
 msgstr "Advanced map shading"
 
-#: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 msgid "Advanced options"
 msgstr "Advanced options"
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Advanced options ({advancedCount})"
-msgstr "Advanced options ({advancedCount})"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/replayEntries.ts
@@ -15272,7 +15267,7 @@ msgstr "Compound parts locked until a campaign grants them"
 msgid "Compression"
 msgstr "Compression"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Compression tuning"
 msgstr "Compression tuning"
 
@@ -22156,10 +22151,6 @@ msgid "Height must be above 0."
 msgstr "Height must be above 0."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "Height range"
-msgstr "Height range"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Heightmap (-h)"
 msgstr "Heightmap (-h)"
 
@@ -23020,7 +23011,6 @@ msgid "Icons"
 msgstr "Icons"
 
 #: src/content/pages/components/UnitModelPanel.tsx
-#: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Identity"
 msgstr "Identity"
 
@@ -26186,10 +26176,6 @@ msgstr "Map icons were not sent. {0}"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Map info"
 msgstr "Map info"
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Map info ({mapinfoCount})"
-msgstr "Map info ({mapinfoCount})"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "Map keys. Full stop and comma step through what is on the map, including a path's points, which follow the group they belong to. Arrow keys move what is selected one build square north, south, east or west. Hold Shift for ten squares, Alt for one elmo. With nothing selected the arrows move the view's cursor instead. R turns, Shift R turns the other way. Delete removes. T turns everything selected as one shape instead, so a base swings round its own middle rather than each building spinning where it stands, and Shift T swings it the other way. S toggles resize mode on a selected zone: arrows then change its size instead of its position, in the same steps. North and east make it bigger, south and west make it smaller. Enter acts at the cursor: it answers whatever the map is waiting for, or places what the current mode places. Escape lets go of the selection. More than one thing can be selected at once, and then every one of those keys acts on all of it. Full stop and comma replace the selection rather than growing it. A steps to the next thing and adds it to what is already selected, Shift A steps to the previous thing and adds it the same way; landing on something already selected takes it back out. Contents' Shift with Enter on a row adds that row the same way. P reads how many of the buildings on the map cannot be built where they stand. Question mark reads this out again."
@@ -36179,6 +36165,10 @@ msgstr "Resize mode, {size}. Arrows change its size instead of its position: nor
 msgid "Resize sidebar"
 msgstr "Resize sidebar"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the compile output"
+msgstr "Resize the compile output"
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Resize the details panel"
 msgstr "Resize the details panel"
@@ -36194,6 +36184,10 @@ msgstr "Resize the member list"
 #: src/multiplayer/battle/RoomSplit.tsx
 msgid "Resize the player table and chat"
 msgstr "Resize the player table and chat"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the preview column"
+msgstr "Resize the preview column"
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Resize the side panel"
@@ -39632,7 +39626,7 @@ msgstr "Skirmish setup"
 msgid "Sky"
 msgstr "Sky"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Sky and light"
 msgstr "Sky and light"
 
@@ -39943,7 +39937,7 @@ msgstr "Sounds that want your attention, like a ring or a mention."
 msgid "Source"
 msgstr "Source"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Source maps"
 msgstr "Source maps"
 
@@ -40444,7 +40438,7 @@ msgstr "Start positions"
 msgid "Start positions · {startCount}"
 msgstr "Start positions · {startCount}"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Start positions (elmos)"
 msgstr "Start positions (elmos)"
 
@@ -41401,6 +41395,7 @@ msgid "Terraform speed"
 msgstr "Terraform speed"
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/placement/TerrainControls.tsx
 msgid "Terrain"
 msgstr "Terrain"
@@ -48919,14 +48914,11 @@ msgstr "Watching…"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/libraryMaps.ts
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Water"
 msgstr "Water"
-
-#: src/mapconv/pages/components/MapinfoOptions.tsx
-msgid "Water and ground"
-msgstr "Water and ground"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Water colour"

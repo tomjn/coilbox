@@ -11542,16 +11542,10 @@ msgstr "高级"
 msgid "Advanced map shading"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Advanced options"
 msgstr "高级选项"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Advanced options ({advancedCount})"
-msgstr "高级选项（{advancedCount}）"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/replayEntries.ts
@@ -18579,7 +18573,7 @@ msgstr "在战役授予之前锁定的组合零件"
 msgid "Compression"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compression tuning"
 msgstr "压缩调优"
@@ -26946,11 +26940,6 @@ msgstr "高度必须大于 0。"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Height range"
-msgstr "高度范围"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
 msgid "Heightmap (-h)"
 msgstr "高度图 (-h)"
 
@@ -28003,7 +27992,6 @@ msgid "Icons"
 msgstr "图标"
 
 #: src/content/pages/components/UnitModelPanel.tsx
-#: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Identity"
 msgstr "身份"
@@ -31852,11 +31840,6 @@ msgstr ""
 #, fuzzy
 msgid "Map info"
 msgstr "地图信息"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Map info ({mapinfoCount})"
-msgstr "地图信息（{mapinfoCount}）"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -44044,6 +44027,10 @@ msgstr "调整大小模式，{size}。Arrow 键改变其大小而不是位置：
 msgid "Resize sidebar"
 msgstr "调整侧边栏大小"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the compile output"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Resize the details panel"
@@ -44062,6 +44049,10 @@ msgstr "调整成员列表大小"
 #, fuzzy
 msgid "Resize the player table and chat"
 msgstr "调整玩家表格和聊天的大小"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the preview column"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -48225,7 +48216,7 @@ msgstr "遭遇战设置"
 msgid "Sky"
 msgstr "天空"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Sky and light"
 msgstr "天空与光照"
@@ -48607,7 +48598,7 @@ msgstr "需要你注意的声音，例如提醒或提及。"
 msgid "Source"
 msgstr "来源"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Source maps"
 msgstr "源贴图"
@@ -49212,7 +49203,7 @@ msgstr "出生点"
 msgid "Start positions · {startCount}"
 msgstr "出生点 · {startCount}"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Start positions (elmos)"
 msgstr "出生点（elmo）"
@@ -50384,6 +50375,7 @@ msgid "Terraform speed"
 msgstr "地形改造速度"
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain"
@@ -59521,16 +59513,12 @@ msgstr "观看中…"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/libraryMaps.ts
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Water"
 msgstr "水"
-
-#: src/mapconv/pages/components/MapinfoOptions.tsx
-#, fuzzy
-msgid "Water and ground"
-msgstr "水与地面"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy

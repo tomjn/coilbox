@@ -11542,16 +11542,10 @@ msgstr "詳細"
 msgid "Advanced map shading"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Advanced options"
 msgstr "詳細オプション"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Advanced options ({advancedCount})"
-msgstr "詳細オプション（{advancedCount}）"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/replayEntries.ts
@@ -18579,7 +18573,7 @@ msgstr "キャンペーンで付与されるまでロックされた複合パー
 msgid "Compression"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compression tuning"
 msgstr "圧縮の調整"
@@ -26946,11 +26940,6 @@ msgstr "高さは 0 より大きくしてください。"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Height range"
-msgstr "高さの範囲"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
 msgid "Heightmap (-h)"
 msgstr "ハイトマップ (-h)"
 
@@ -28003,7 +27992,6 @@ msgid "Icons"
 msgstr "アイコン"
 
 #: src/content/pages/components/UnitModelPanel.tsx
-#: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Identity"
 msgstr "識別情報"
@@ -31852,11 +31840,6 @@ msgstr ""
 #, fuzzy
 msgid "Map info"
 msgstr "マップ情報"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Map info ({mapinfoCount})"
-msgstr "マップ情報（{mapinfoCount}）"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -44044,6 +44027,10 @@ msgstr "サイズ変更モード、{size}。Arrow キーで位置ではなくサ
 msgid "Resize sidebar"
 msgstr "サイドバーのサイズを変更"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the compile output"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Resize the details panel"
@@ -44062,6 +44049,10 @@ msgstr "メンバー一覧のサイズを変更"
 #, fuzzy
 msgid "Resize the player table and chat"
 msgstr "プレイヤー表とチャットのサイズを変更"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the preview column"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -48225,7 +48216,7 @@ msgstr "スカーミッシュの設定"
 msgid "Sky"
 msgstr "スカイ"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Sky and light"
 msgstr "空と光"
@@ -48607,7 +48598,7 @@ msgstr "呼び出しやメンションなど、注意を引くための音。"
 msgid "Source"
 msgstr "ソース"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Source maps"
 msgstr "ソースマップ"
@@ -49212,7 +49203,7 @@ msgstr "開始位置"
 msgid "Start positions · {startCount}"
 msgstr "開始位置 · {startCount}"
 
-#: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Start positions (elmos)"
 msgstr "スタート位置（elmo）"
@@ -50384,6 +50375,7 @@ msgid "Terraform speed"
 msgstr "地形変更の速度"
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain"
@@ -59521,16 +59513,12 @@ msgstr "観戦中…"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/libraryMaps.ts
 #: src/lego/environment.ts
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Water"
 msgstr "水"
-
-#: src/mapconv/pages/components/MapinfoOptions.tsx
-#, fuzzy
-msgid "Water and ground"
-msgstr "水と地面"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
