@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { errorText } from "@/lib/helpers";
+import {
+  type EditHistory,
+  emptyHistory,
+  recordEdit,
+  redoEdit,
+  undoEdit,
+} from "@/lib/scenarioEditing/history";
+import { mcReadMapDoc, mcWriteMapDoc } from "./bindings";
+import {
+  emptyMapDoc,
+  type MapDoc,
+  parseMapDoc,
+  serializeMapDoc,
+} from "./mapDoc";
+
+/** How long after the last change the file is written, the delay the Compile
+ *  draft saves after. */
+const SAVE_DELAY_MS = 400;
+
+/**
+ * Whether the document can be changed. A file that did not read or parse is
+ * `blocked`, because saving over it would destroy what the author had in it.
+ */
+type Status = "none" | "loading" | "ready" | "blocked";
+
+interface State {
+  status: Status;
+  doc: MapDoc;
+  history: EditHistory<MapDoc>;
+}
+
+const NO_DOC = emptyMapDoc();
+const NONE: State = { status: "none", doc: NO_DOC, history: emptyHistory };
+const LOADING: State = { ...NONE, status: "loading" };
+
+export interface UseMapDoc {
+  doc: MapDoc;
+  /** Replace the document, as one step in the undo history. Does nothing until
+   *  the file has been read, or when it could not be. */
+  change: (next: MapDoc) => void;
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  /** Why the file could not be read or saved, or null. */
+  error: string | null;
+}
+
+/**
+ * The map document in a project's folder, with undo and redo and a save 400 ms
+ * after the last change.
+ *
+ * With no folder the document is empty and cannot be changed. A pending save is
+ * written at once when the folder changes or the page unmounts, so leaving
+ * straight after an edit does not lose it.
+ */
+export function useMapDoc(folderPath: string | undefined): UseMapDoc {
+  const [state, setState] = useState<State>(folderPath ? LOADING : NONE);
+  const [error, setError] = useState<string | null>(null);
+  const latest = useRef(state);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dirty = useRef(false);
+  // Writes go one after another, so an older document cannot land last.
+  const writes = useRef<Promise<unknown>>(Promise.resolve());
+
+  const commit = useCallback((next: State) => {
+    latest.current = next;
+    setState(next);
+  }, []);
+
+  const flush = useCallback((folder: string) => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (!dirty.current) return;
+    dirty.current = false;
+    const text = serializeMapDoc(latest.current.doc);
+    writes.current = writes.current
+      .then(() => mcWriteMapDoc({ folder, text }))
+      .then(() => setError(null))
+      .catch((e) => setError(errorText(e)));
+  }, []);
+
+  useEffect(() => {
+    commit(folderPath ? LOADING : NONE);
+    setError(null);
+    if (!folderPath) return;
+    let cancelled = false;
+    mcReadMapDoc({ folder: folderPath })
+      .then(({ text }) => {
+        if (cancelled) return;
+        const parsed = parseMapDoc(text);
+        if ("doc" in parsed) {
+          commit({ status: "ready", doc: parsed.doc, history: emptyHistory });
+        } else {
+          commit({ ...NONE, status: "blocked" });
+          setError(parsed.error);
+        }
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        commit({ ...NONE, status: "blocked" });
+        setError(errorText(e));
+      });
+    return () => {
+      cancelled = true;
+      flush(folderPath);
+    };
+  }, [folderPath, commit, flush]);
+
+  const saveSoon = useCallback(() => {
+    if (!folderPath) return;
+    dirty.current = true;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => flush(folderPath), SAVE_DELAY_MS);
+  }, [folderPath, flush]);
+
+  const change = useCallback(
+    (next: MapDoc) => {
+      const now = latest.current;
+      if (now.status !== "ready") return;
+      const history = recordEdit(now.history, now.doc, next);
+      // An edit that says what the document already says is not a step.
+      if (history === now.history) return;
+      commit({ status: "ready", doc: next, history });
+      saveSoon();
+    },
+    [commit, saveSoon],
+  );
+
+  const undo = useCallback(() => {
+    const now = latest.current;
+    if (now.status !== "ready") return;
+    const step = undoEdit(now.history, now.doc);
+    if (!step) return;
+    commit({ status: "ready", doc: step.document, history: step.history });
+    saveSoon();
+  }, [commit, saveSoon]);
+
+  const redo = useCallback(() => {
+    const now = latest.current;
+    if (now.status !== "ready") return;
+    const step = redoEdit(now.history, now.doc);
+    if (!step) return;
+    commit({ status: "ready", doc: step.document, history: step.history });
+    saveSoon();
+  }, [commit, saveSoon]);
+
+  const ready = state.status === "ready";
+  return {
+    doc: state.doc,
+    change,
+    undo,
+    redo,
+    canUndo: ready && state.history.past.length > 0,
+    canRedo: ready && state.history.future.length > 0,
+    error,
+  };
+}
