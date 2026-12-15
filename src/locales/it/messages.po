@@ -32098,11 +32098,6 @@ msgstr "Mappa: {reqLabel}"
 msgid "Map: {title}"
 msgstr "Mappa: {title}"
 
-#: src/mapconv/index.ts
-#, fuzzy
-msgid "mapconv"
-msgstr "mapconv"
-
 #: src/content/mapCompatReport.ts
 #, fuzzy
 msgid "mapinfo.lua keys the engine warns on"

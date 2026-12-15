@@ -49,11 +49,11 @@ export default function ProjectsPage() {
     // Compile projects seed the full form from remembered options; decompiled
     // folders reuse the Decompile→Recompile path (seed texture from the folder).
     if (p.kind === "compile" && p.compileOpts) {
-      navigate("/mapconv", {
+      navigate("/mapconv/compile", {
         state: { seedOpts: p.compileOpts, seedOutDir: p.folderPath },
       });
     } else {
-      navigate("/mapconv", { state: { recompileDir: p.folderPath } });
+      navigate("/mapconv/compile", { state: { recompileDir: p.folderPath } });
     }
   }
 

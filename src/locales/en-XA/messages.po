@@ -26393,10 +26393,6 @@ msgstr ""
 msgid "Map: {title}"
 msgstr ""
 
-#: src/mapconv/index.ts
-msgid "mapconv"
-msgstr ""
-
 #: src/content/mapCompatReport.ts
 msgid "mapinfo.lua keys the engine warns on"
 msgstr ""

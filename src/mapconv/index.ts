@@ -46,8 +46,7 @@ const mapconvPlugin: FramePlugin = {
         {
           id: "mapconv.compile",
           label: lazyText(msg`Compile`),
-          to: "/mapconv",
-          end: true,
+          to: "/mapconv/compile",
           order: 1,
           icon: Hammer,
           useVisible: featureVisible("mapping"),
@@ -90,9 +89,16 @@ const mapconvPlugin: FramePlugin = {
       crumb: lazyText(msg`Projects`),
     },
     {
+      // The root of the group's breadcrumb trail. Compile lived here, so old
+      // links are sent on to it.
       path: "mapconv",
+      lazy: () => import("./pages/CompileRedirect"),
+      crumb: lazyText(msg`Mapping tools`),
+    },
+    {
+      path: "mapconv/compile",
       lazy: gateFeature("mapping", () => import("./pages/CompilePage")),
-      crumb: lazyText(msg`mapconv`),
+      crumb: lazyText(msg`Compile`),
     },
     {
       path: "mapconv/decompile",
