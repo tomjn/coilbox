@@ -58,6 +58,14 @@ vi.mock("./projects", () => ({
         folderPath: "/maps/c.sdd",
         compileOpts: { maintexture: "/maps/c.png" },
       },
+      {
+        id: "3",
+        name: "Started map",
+        kind: "compile",
+        folderPath: "/maps/d",
+        outDir: "/maps/d/maps",
+        compileOpts: { maintexture: "/maps/d/texture.png" },
+      },
     ],
     upsertProject: () => {},
     removeProject: () => {},
@@ -174,6 +182,13 @@ describe("ways into Compile", () => {
       1,
       { seedOpts: { maintexture: "/maps/c.png" }, seedOutDir: "/maps/c.sdd" },
     ],
+    [
+      2,
+      {
+        seedOpts: { maintexture: "/maps/d/texture.png" },
+        seedOutDir: "/maps/d/maps",
+      },
+    ],
   ])("carries project %i's state from Projects", async (index, state) => {
     open("/mapconv/projects");
     const buttons = await screen.findAllByRole("button", { name: /^Open$/ });
@@ -188,6 +203,15 @@ describe("ways into Compile", () => {
     expect(await compileState()).toEqual({
       seedOpts: { maintexture: "/maps/c.png" },
       seedOutDir: "/maps/c.sdd",
+    });
+  });
+
+  it("opens a started project from its name into its maps folder", async () => {
+    open("/mapconv/projects");
+    fireEvent.click(await screen.findByRole("link", { name: "Started map" }));
+    expect(await compileState()).toEqual({
+      seedOpts: { maintexture: "/maps/d/texture.png" },
+      seedOutDir: "/maps/d/maps",
     });
   });
 });

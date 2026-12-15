@@ -107,6 +107,8 @@ export default function ProjectsPage() {
   }
 
   function started(p: { name: string; folder: string; texture: string }) {
+    // `mc_create_project` made the `maps/` folder.
+    const outDir = joinPath(p.folder, "maps");
     const compileOpts = {
       maintexture: p.texture,
       outSuffix: p.name,
@@ -119,10 +121,10 @@ export default function ProjectsPage() {
       kind: "compile",
       previewPath: p.texture,
       compileOpts,
+      outDir,
     });
     navigate("/mapconv/compile", {
-      // `mc_create_project` made the `maps/` folder.
-      state: { seedOpts: compileOpts, seedOutDir: joinPath(p.folder, "maps") },
+      state: { seedOpts: compileOpts, seedOutDir: outDir },
     });
   }
 
@@ -253,7 +255,7 @@ export default function ProjectsPage() {
  */
 function projectState(p: MapProject) {
   return p.kind === "compile" && p.compileOpts
-    ? { seedOpts: p.compileOpts, seedOutDir: p.folderPath }
+    ? { seedOpts: p.compileOpts, seedOutDir: p.outDir ?? p.folderPath }
     : { recompileDir: p.folderPath };
 }
 

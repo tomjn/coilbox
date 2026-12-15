@@ -21,6 +21,12 @@ export interface MapProject {
   kind: ProjectKind;
   /** Compile options to seed the Compile page with (remembered per folder). */
   compileOpts?: CompileOpts;
+  /**
+   * Where the Compile page writes this project's map, when that is not the
+   * folder itself. A project started from the New project drawer compiles into
+   * its own `maps/` folder. Older projects have none and use `folderPath`.
+   */
+  outDir?: string;
   /** Absolute path to an image to thumbnail (folder's texture, or source texture). */
   previewPath?: string;
   createdAt: string;
@@ -29,7 +35,7 @@ export interface MapProject {
 
 /** Fields a caller supplies; identity + timestamps are managed by the hook. */
 export type ProjectInput = Pick<MapProject, "folderPath" | "name" | "kind"> &
-  Partial<Pick<MapProject, "compileOpts" | "previewPath">>;
+  Partial<Pick<MapProject, "compileOpts" | "previewPath" | "outDir">>;
 
 export function useMapProjects() {
   const [projects, setProjects] = useSetting<MapProject[]>(
@@ -49,6 +55,7 @@ export function useMapProjects() {
           // Don't clobber a remembered value when the caller omits it.
           compileOpts: input.compileOpts ?? existing.compileOpts,
           previewPath: input.previewPath ?? existing.previewPath,
+          outDir: input.outDir ?? existing.outDir,
           lastUsedAt: now,
         }
       : {
@@ -58,6 +65,7 @@ export function useMapProjects() {
           kind: input.kind,
           compileOpts: input.compileOpts,
           previewPath: input.previewPath,
+          outDir: input.outDir,
           createdAt: now,
           lastUsedAt: now,
         };
