@@ -73,7 +73,7 @@ Each of these is hidden until its switch is on under Tools in Settings > General
 | Campaign builder | Campaigns   | `#/campaign-builder`   | `campaign.builder`     | `missions`   |
 | Campaign builder | Scenarios   | `#/scenario-builder`   | `scenario.builder`     | `missions`   |
 | Mapping tools    | Projects    | `#/mapconv/projects`   | `mapconv.projects`     | `mapping`    |
-| Mapping tools    | Compile     | `#/mapconv`            | `mapconv.compile`      | `mapping`    |
+| Mapping tools    | Compile     | `#/mapconv/compile`    | `mapconv.compile`      | `mapping`    |
 | Mapping tools    | Decompile   | `#/mapconv/decompile`  | `mapconv.decompile`    | `mapping`    |
 | animation        | BOS → Lua   | `#/animation`          | `animation.bos2lua`    | `animation`  |
 | animation        | COB tools   | `#/animation/cob`      | `animation.cob`        | `animation`  |
@@ -83,7 +83,7 @@ Each of these is hidden until its switch is on under Tools in Settings > General
 
 (Mapping tools and animation also add a few external-link items, wiki/tool guides, that open in the browser rather than routing in-app.)
 
-The Mapping tools group keeps the nav group id `mapconv`, the `#/mapconv/*` paths and the `mapconv` settings section. Only the sidebar label changed, because mapconv is the name of the tool itself.
+The Mapping tools group keeps the nav group id `mapconv`, the `#/mapconv/*` paths and the `mapconv` settings section. Only the sidebar label and breadcrumb changed, because mapconv is the name of the tool itself. `#/mapconv` sends you on to Compile.
 
 **Campaign builder** is one sidebar group (nav group id `builder`), shared by the campaign and scenario plugins. It is not two separate "Campaign builder" and "Scenario builder" groups. `src/scenario/index.ts` registers its item into the same `builder` group under the label "Campaign builder", so the two items merge into one group in the sidebar.
 

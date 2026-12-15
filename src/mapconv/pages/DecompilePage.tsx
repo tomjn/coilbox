@@ -392,7 +392,7 @@ export default function DecompilePage() {
                   variant="outline"
                   size="sm"
                   onClick={() =>
-                    navigate("/mapconv", {
+                    navigate("/mapconv/compile", {
                       state: { recompileDir: result.directory },
                     })
                   }
