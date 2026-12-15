@@ -1056,6 +1056,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-startboxes"
+version = "0.0.0"
+dependencies = [
+ "coilbox-springlua",
+ "serde",
+]
+
+[[package]]
 name = "coilbox-tachyon-protocol"
 version = "0.0.0"
 dependencies = [
@@ -6516,6 +6524,7 @@ dependencies = [
  "coilbox-proc",
  "coilbox-replay",
  "coilbox-springlua",
+ "coilbox-startboxes",
  "coilbox-tdf",
  "coilbox-track",
  "coilbox-track-thin",
@@ -6648,6 +6657,7 @@ dependencies = [
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-springlua",
+ "coilbox-startboxes",
  "coilbox-texture",
  "coilbox-thumb-cache",
  "image",

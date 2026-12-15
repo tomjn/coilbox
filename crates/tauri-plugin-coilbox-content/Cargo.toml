@@ -38,6 +38,7 @@ tauri-plugin-coilbox-play = { path = "../tauri-plugin-coilbox-play" }
 tauri-plugin-coilbox-unitsync = { path = "../tauri-plugin-coilbox-unitsync" }
 # Reads the data half of a game's playback adapter, which is Lua (issue #3799).
 coilbox-springlua = { path = "../coilbox-springlua" }
+coilbox-startboxes = { path = "../coilbox-startboxes" }
 # Reads a track's header, and says which recorder version is current, for the
 # replay track store (issue #3786).
 coilbox-track = { path = "../coilbox-track" }

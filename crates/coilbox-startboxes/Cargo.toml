@@ -1,0 +1,10 @@
+[package]
+name = "coilbox-startboxes"
+version = "0.0.0"
+description = "Read the Lua files that define a map's start boxes (map_startboxes.lua and a game's StartBoxes configs)."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+coilbox-springlua = { path = "../coilbox-springlua" }
+serde = { workspace = true }

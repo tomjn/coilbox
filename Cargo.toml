@@ -15,6 +15,7 @@ members = [
   "crates/coilbox-tachyon-protocol",
   "crates/coilbox-zerok-protocol",
   "crates/coilbox-springlua",
+  "crates/coilbox-startboxes",
   "crates/coilbox-unitpatch",
   "crates/coilbox-tdf",
   "crates/coilbox-track",
