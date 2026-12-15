@@ -204,15 +204,14 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
 
 /**
  * How the placed features reach the map. One way only: the map file and a Lua
- * placer together would stand every feature twice. The Lua way is listed but
- * cannot be picked until Compile can write it (issue #6083).
+ * placer together would stand every feature twice.
  */
 function WriteFeatures({ doc, change }: MapToolPanelProps) {
   const { t } = useLingui();
   const id = useId();
-  const ways: { value: FeaturesOutput; label: string; disabled?: boolean }[] = [
+  const ways: { value: FeaturesOutput; label: string }[] = [
     { value: "smf", label: t`In the map file` },
-    { value: "lua", label: t`With Lua, when the match starts`, disabled: true },
+    { value: "lua", label: t`With Lua, when the match starts` },
     { value: "none", label: t`Do not write them` },
   ];
   const value = featuresOutput(doc);
@@ -225,7 +224,7 @@ function WriteFeatures({ doc, change }: MapToolPanelProps) {
         aria-label={t`Write the features`}
         value={value}
         onValueChange={(picked) => {
-          const way = ways.find((w) => w.value === picked && !w.disabled);
+          const way = ways.find((w) => w.value === picked);
           if (way && way.value !== value)
             change({
               ...doc,
@@ -236,11 +235,7 @@ function WriteFeatures({ doc, change }: MapToolPanelProps) {
       >
         {ways.map((way) => (
           <div key={way.value} className="flex items-center gap-2">
-            <RadioGroupItem
-              id={`${id}-${way.value}`}
-              value={way.value}
-              disabled={way.disabled}
-            />
+            <RadioGroupItem id={`${id}-${way.value}`} value={way.value} />
             <Label
               htmlFor={`${id}-${way.value}`}
               className="text-sm font-normal"

@@ -30299,6 +30299,10 @@ msgstr "None yet. Draw a base on the map, or open a game's file above."
 msgid "None yet. Use Alert me on the Battles page to be told when a battle you want appears."
 msgstr "None yet. Use Alert me on the Battles page to be told when a battle you want appears."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "none, Lua places the features"
+msgstr "none, Lua places the features"
+
 #: src/lego/pages/components/ReferencePicker.tsx
 msgid "None: solar collector"
 msgstr "None: solar collector"
@@ -50595,6 +50599,10 @@ msgstr "Write changes into the game"
 msgid "write failed"
 msgstr "write failed"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write features Lua"
+msgstr "Write features Lua"
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "Write into {gameLabel}'s {gameFileName}"
@@ -50750,6 +50758,10 @@ msgstr "Wrote nothing into {dest}."
 #: src/play/applyTweakMutatorRoute.ts
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr "Wrote the archive to {archiveDir} but the rescan did not find it."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the features as Lua"
+msgstr "Wrote the features as Lua"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Wrote version {writtenVersion} to:"

@@ -182,7 +182,7 @@ export function SourceMapsOptions({
   defaultPath?: string;
   /** The placed features are written into the map file, so the features file
    *  field is off and says where the features come from. */
-  featuresFromDoc?: boolean;
+  featuresFromDoc?: false | "smf" | "lua";
 }) {
   const { t } = useLingui();
   const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
@@ -250,9 +250,15 @@ export function SourceMapsOptions({
         }
         learnMore={<LearnMore href={WIKI.features} />}
         value={featuresFromDoc ? "" : value.features}
-        placeholder={featuresFromDoc ? t`from the placed features` : undefined}
+        placeholder={
+          featuresFromDoc === "smf"
+            ? t`from the placed features`
+            : featuresFromDoc === "lua"
+              ? t`none, Lua places the features`
+              : undefined
+        }
         onChange={(v) => set({ features: v })}
-        disabled={disabled || featuresFromDoc}
+        disabled={disabled || !!featuresFromDoc}
         defaultPath={defaultPath}
       />
     </div>

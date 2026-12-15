@@ -32,6 +32,9 @@ const m = vi.hoisted(() => ({
   written: [] as { folder: string; features: unknown[] }[],
   writeError: null as string | null,
   compiled: [] as { features?: string }[],
+  placed: [] as { outDir: string; features: unknown[] }[],
+  removed: [] as string[],
+  kept: null as string | null,
   reads: 0,
 }));
 
@@ -66,6 +69,21 @@ vi.mock("../bindings", () => ({
     m.written.push(args);
     if (m.writeError) throw new Error(m.writeError);
     return { path: `${args.folder}/coilbox-features.txt` };
+  },
+  mcWriteFeaturePlacer: async (args: {
+    outDir: string;
+    features: unknown[];
+  }) => {
+    m.placed.push(args);
+    return {
+      written: m.kept ? [] : ["mapconfig/featureplacer/set.lua"],
+      removed: [],
+      kept: m.kept,
+    };
+  },
+  mcRemoveFeaturePlacer: async ({ outDir }: { outDir: string }) => {
+    m.removed.push(outDir);
+    return { written: [], removed: [], kept: null };
   },
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
@@ -230,17 +248,20 @@ afterEach(() => {
   m.saved = [];
   m.written = [];
   m.compiled = [];
+  m.placed = [];
+  m.removed = [];
+  m.kept = null;
   m.writeError = null;
   m.reads = 0;
 });
 
 describe("the Write the features choice", () => {
-  it("lists the three ways, with the Lua way not yet on offer", async () => {
+  it("lists the three ways", async () => {
     await setup({ features: [rock(100, 200)] });
     chooseFeatures();
     expect(way("In the map file")).toBeTruthy();
     expect(way("Do not write them")).toBeTruthy();
-    expect(way("With Lua, when the match starts").disabled).toBe(true);
+    expect(way("With Lua, when the match starts").disabled).toBe(false);
   });
 
   it("starts a project with placed features on the map file", async () => {
@@ -295,6 +316,61 @@ describe("the Features file field in Source maps", () => {
     await setup();
     expect(featuresField().disabled).toBe(false);
     expect(featuresField().value).toBe("/m/own-features.txt");
+  });
+});
+
+describe("the Lua way", () => {
+  const features = [rock(100, 200, 90)];
+  const lua = { features, outputs: { features: "lua" } };
+
+  it("compiles with no features file and writes the Lua", async () => {
+    await setup(lua);
+    await waitFor(() => expect(featuresField().disabled).toBe(true));
+    expect(featuresField().placeholder).toBe("none, Lua places the features");
+    compile();
+    await waitFor(() => expect(m.placed).toHaveLength(1));
+    expect(m.compiled[0].features).toBeUndefined();
+    expect(m.written).toEqual([]);
+    expect(m.placed).toEqual([{ outDir: "/m", features }]);
+  });
+
+  it("writes them again from the Write menu", async () => {
+    await setup(lua);
+    await waitFor(() => expect(featuresField().disabled).toBe(true));
+    compile();
+    await waitFor(() => expect(m.placed).toHaveLength(1));
+    const write = screen.getByRole("button", {
+      name: /^Write$/,
+    }) as HTMLButtonElement;
+    await waitFor(() => expect(write.disabled).toBe(false));
+    fireEvent.click(write);
+    fireEvent.click(
+      screen.getByRole("button", { name: /^Write features Lua$/ }),
+    );
+    await waitFor(() => expect(m.placed).toHaveLength(2));
+  });
+
+  it("says why when an author's file is in the way", async () => {
+    m.kept = "set.lua was not written by coilbox";
+    await setup(lua);
+    await waitFor(() => expect(featuresField().disabled).toBe(true));
+    compile();
+    expect(
+      await screen.findByText("set.lua was not written by coilbox"),
+    ).toBeTruthy();
+  });
+
+  it("takes the Lua away when another way is chosen", async () => {
+    await setup(lua);
+    chooseFeatures();
+    await waitFor(() =>
+      expect(
+        way("With Lua, when the match starts").getAttribute("aria-checked"),
+      ).toBe("true"),
+    );
+    expect(m.removed).toEqual([]);
+    fireEvent.click(way("In the map file"));
+    await waitFor(() => expect(m.removed).toEqual(["/m"]));
   });
 });
 

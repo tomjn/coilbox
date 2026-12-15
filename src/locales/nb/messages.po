@@ -36819,6 +36819,10 @@ msgstr "Ingen ennå. Tegn en base på kartet, eller åpne en fil fra et spill ov
 msgid "None yet. Use Alert me on the Battles page to be told when a battle you want appears."
 msgstr "Ingen ennå. Bruk Varsle meg på Kamper-siden for å få beskjed når en kamp du vil ha, dukker opp."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "none, Lua places the features"
+msgstr ""
+
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
 msgid "None: solar collector"
@@ -61484,6 +61488,10 @@ msgstr "Skriv endringene inn i spillet"
 msgid "write failed"
 msgstr "skriving mislyktes"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write features Lua"
+msgstr ""
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -61675,6 +61683,10 @@ msgstr "Skrev ingenting inn i {dest}."
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr "Skrev arkivet til {archiveDir}, men den nye skanningen fant det ikke."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the features as Lua"
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy

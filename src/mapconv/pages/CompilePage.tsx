@@ -30,6 +30,7 @@ import {
   Square,
   Sun,
   Sunrise,
+  TreePine,
   Waves,
 } from "lucide-react";
 import {
@@ -60,6 +61,7 @@ import { useUndoRedoKeys } from "@/workshop/history";
 import {
   type CompileOpts,
   type CompressionType,
+  type FeaturePlacerResult,
   type LogLine,
   type MapAppearance,
   mcCancel,
@@ -73,7 +75,9 @@ import {
   mcReadMetalLayout,
   mcReadSkybox,
   mcReadTeams,
+  mcRemoveFeaturePlacer,
   mcSuggestSources,
+  mcWriteFeaturePlacer,
   mcWriteFeatures,
   mcWriteMapinfo,
   mcWriteSkybox,
@@ -377,6 +381,9 @@ export default function CompilePage() {
     ground: string;
   } | null>(null);
   const [splatError, setSplatError] = useState<string | null>(null);
+  const [writingPlacer, setWritingPlacer] = useState(false);
+  const [placer, setPlacer] = useState<FeaturePlacerResult | null>(null);
+  const [placerError, setPlacerError] = useState<string | null>(null);
   const [packaging, setPackaging] = useState(false);
   const [packResult, setPackResult] = useState<{
     path: string;
@@ -445,6 +452,7 @@ export default function CompilePage() {
     !writingMapinfo &&
     !writingSky &&
     !writingSplats &&
+    !writingPlacer &&
     !packaging &&
     !installing &&
     maintexture !== "" &&
@@ -487,6 +495,8 @@ export default function CompilePage() {
     setSkyError(null);
     setSplatResult(null);
     setSplatError(null);
+    setPlacer(null);
+    setPlacerError(null);
     clearPackage();
     setLogLines([]);
     const runId = crypto.randomUUID();
@@ -498,7 +508,10 @@ export default function CompilePage() {
       // Placed features go in the map file through a file written from them,
       // which the author's own features file never stands in for.
       let compileOpts = opts;
-      if (featuresFromDoc) {
+      if (featuresFromDoc === "lua") {
+        // Lua places them, so the map file holds none.
+        compileOpts = { ...opts, features: undefined };
+      } else if (featuresFromDoc === "smf") {
         const placed = mapDoc.doc.features;
         const written =
           placed.length > 0
@@ -511,6 +524,10 @@ export default function CompilePage() {
       // The rows are filled before the result shows, so Write mapinfo.lua is
       // never pressed while they still describe an earlier folder.
       await loadTeams(outDir);
+      if (featureWay === "lua") await writeFeatureLua(outDir);
+      // Only a project that has chosen a way can have Lua to take away.
+      else if (mapDoc.doc.outputs.features !== undefined)
+        await removeFeatureLua(outDir);
       setResult({
         smfPath: res.smfPath,
         outDir,
@@ -538,6 +555,41 @@ export default function CompilePage() {
     } finally {
       setRunning(false);
       runIdRef.current = null;
+    }
+  }
+
+  /** Writes the placed features as Lua. Resolves to whether it ran. */
+  async function writeFeatureLua(dir: string): Promise<boolean> {
+    // The archive on disk holds the old list, so it is packaged again.
+    clearPackage();
+    setWritingPlacer(true);
+    setPlacer(null);
+    setPlacerError(null);
+    try {
+      setPlacer(
+        await mcWriteFeaturePlacer({
+          outDir: dir,
+          features: mapDoc.doc.features,
+        }),
+      );
+      return true;
+    } catch (e) {
+      setPlacerError(errorText(e));
+      return false;
+    } finally {
+      setWritingPlacer(false);
+    }
+  }
+
+  /** Takes away the Lua coilbox wrote for the features. */
+  async function removeFeatureLua(dir: string) {
+    setPlacer(null);
+    setPlacerError(null);
+    try {
+      const done = await mcRemoveFeaturePlacer({ outDir: dir });
+      if (done.removed.length > 0) clearPackage();
+    } catch (e) {
+      setPlacerError(errorText(e));
     }
   }
 
@@ -685,6 +737,10 @@ export default function CompilePage() {
     clearPackage();
     setPackaging(true);
     try {
+      // The list is written again, so features moved since the compile are
+      // packaged where they are now.
+      if (featureWay === "lua" && !(await writeFeatureLua(result.outDir)))
+        return;
       if (!mapinfoResult && !(await writeMapinfo())) return;
       setPackResult(
         await mcPackMap({
@@ -866,10 +922,26 @@ export default function CompilePage() {
     projects.find((p) => (p.outDir ?? p.folderPath) === outDir)?.folderPath ??
     outDir;
   const mapDoc = useMapDoc(docFolder || undefined);
-  // While the features are written into the map file, the placed features
-  // stand in for the Source maps section's features file.
+  const featureWay =
+    mapDoc.ready && docFolder !== "" ? featuresOutput(mapDoc.doc) : undefined;
+  // While the placed features are written, one way or the other, they stand in
+  // for the Source maps section's features file.
   const featuresFromDoc =
-    mapDoc.ready && featuresOutput(mapDoc.doc) === "smf" && docFolder !== "";
+    featureWay === "smf" || featureWay === "lua" ? featureWay : false;
+  // Choosing another way takes coilbox's Lua away at once, so a package made
+  // before the next compile does not place the features twice.
+  const lastWay = useRef({ folder: docFolder, way: featureWay });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a change of way is the trigger
+  useEffect(() => {
+    const last = lastWay.current;
+    lastWay.current = { folder: docFolder, way: featureWay };
+    const left =
+      last.folder === docFolder &&
+      last.way === "lua" &&
+      featureWay !== undefined &&
+      featureWay !== "lua";
+    if (left && outDir) void removeFeatureLua(outDir);
+  }, [docFolder, featureWay]);
   const history = useStepHistory();
   function changeDoc(next: MapDoc) {
     if (!mapDoc.ready || next === mapDoc.doc) return;
@@ -1131,7 +1203,9 @@ export default function CompilePage() {
     installError ??
     mapinfoError ??
     skyError ??
-    splatError;
+    splatError ??
+    placerError ??
+    placer?.kept;
   useEffect(() => {
     if (failure) setOutputOpen(true);
   }, [failure]);
@@ -1158,7 +1232,8 @@ export default function CompilePage() {
   const minHeight = advanced.minh;
   const maxHeight = advanced.maxh;
 
-  const writing = writingMapinfo || writingSky || writingSplats;
+  const writing =
+    writingMapinfo || writingSky || writingSplats || writingPlacer;
   const runState = running
     ? t`Compiling…`
     : runError
@@ -1865,6 +1940,16 @@ export default function CompilePage() {
                           </Trans>
                         </p>
                       )}
+                      {placer && placer.written.length > 0 && (
+                        <p className="mt-2 text-sm">
+                          <Trans>Wrote the features as Lua</Trans>
+                        </p>
+                      )}
+                      {(placerError ?? placer?.kept) && (
+                        <p className="mt-2 break-words text-sm text-destructive">
+                          {placerError ?? placer?.kept}
+                        </p>
+                      )}
                       {splatError && (
                         <p className="mt-2 break-words text-sm text-destructive">
                           {splatError}
@@ -2013,6 +2098,20 @@ export default function CompilePage() {
                 >
                   <Layers /> <Trans>Write splats</Trans>
                 </Button>
+                {featureWay === "lua" && result && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start"
+                    onClick={() => {
+                      setWriteMenuOpen(false);
+                      void writeFeatureLua(result.outDir);
+                    }}
+                    disabled={writingPlacer || packaging}
+                  >
+                    <TreePine /> <Trans>Write features Lua</Trans>
+                  </Button>
+                )}
               </PopoverContent>
             </Popover>
             <Button
@@ -2025,6 +2124,7 @@ export default function CompilePage() {
                 writingMapinfo ||
                 writingSky ||
                 writingSplats ||
+                writingPlacer ||
                 installing
               }
             >

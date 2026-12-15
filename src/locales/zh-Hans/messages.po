@@ -36807,6 +36807,10 @@ msgstr "还没有。在地图上画一个基地，或在上方打开游戏的文
 msgid "None yet. Use Alert me on the Battles page to be told when a battle you want appears."
 msgstr "还没有。在对局页面使用“提醒我”，即可在你想要的对局出现时收到通知。"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "none, Lua places the features"
+msgstr ""
+
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
 msgid "None: solar collector"
@@ -61453,6 +61457,10 @@ msgstr "将更改写入游戏"
 msgid "write failed"
 msgstr "写入失败"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write features Lua"
+msgstr ""
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -61644,6 +61652,10 @@ msgstr "没有向 {dest} 写入任何内容。"
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr "已将归档写入 {archiveDir}，但重新扫描没有找到它。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the features as Lua"
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
