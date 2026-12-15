@@ -111,6 +111,16 @@ import {
 import { PathField } from "./components/PathField";
 import { CompiledPlayability } from "./components/PlayabilityPanel";
 import {
+  clampColumn,
+  clampRow,
+  MIN_COLUMN,
+  MIN_ROW,
+  maxColumn,
+  maxRow,
+  OUTPUT_HEIGHT,
+  PREVIEW_WIDTH,
+} from "./components/previewLayout";
+import {
   type StartPos,
   useStartPositionDrag,
 } from "./components/useStartPositionDrag";
@@ -174,25 +184,6 @@ function Section({
     </Collapsible>
   );
 }
-
-/** The preview column's width before the divider is dragged. */
-const PREVIEW_WIDTH = 720;
-/** The narrowest either column gets from a drag. */
-const MIN_COLUMN = 360;
-/** The compile output's height under the preview before that divider is dragged. */
-const OUTPUT_HEIGHT = 240;
-/** The shortest the compile output or the preview above it gets from a drag. */
-const MIN_ROW = 160;
-
-/** The widest a drag leaves the preview column, keeping the form's floor. */
-const maxColumn = (available: number) =>
-  Math.max(MIN_COLUMN, available - MIN_COLUMN);
-const clampColumn = (width: number, available: number) =>
-  Math.min(Math.max(Math.round(width), MIN_COLUMN), maxColumn(available));
-/** The tallest a drag leaves the compile output, keeping the preview's floor. */
-const maxRow = (available: number) => Math.max(MIN_ROW, available - MIN_ROW);
-const clampRow = (height: number, available: number) =>
-  Math.min(Math.max(Math.round(height), MIN_ROW), maxRow(available));
 
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
 export default function CompilePage() {
