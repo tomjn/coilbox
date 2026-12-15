@@ -157,6 +157,8 @@ To add a map folder you already have, select Import .sdd folder… at the top an
 
 The 3D preview shows the map as ground, from the texture and the heightmap. On Compile it appears once you have chosen both a main texture and a heightmap. On Decompile it appears when a map has been taken apart. It is the same view as on a map's page in the Library.
 
+Both pages stand a numbered marker on each start position. On Compile you can drag a marker to move that start. On Decompile the markers show where the map's `mapinfo.lua` puts its players and cannot be moved. A map that sets no start positions has no markers.
+
 - Drag to turn the map. Scroll to zoom.
 - Water shows or hides the water. It starts off for a map with no ground below sea level.
 - Wireframe shows the ground as a wire mesh.
