@@ -1,5 +1,5 @@
 import { useSetting } from "@picoframe/frame";
-import type { MapAppearance, MapInfo } from "./bindings";
+import type { MapAppearance, MapInfo, MapinfoRead } from "./bindings";
 import { defaultMapinfoDraft, type MapinfoDraft } from "./mapinfoForm";
 import {
   type AdvancedCompileOpts,
@@ -45,6 +45,12 @@ export interface DecompileResult {
   appearance?: MapAppearance | null;
   /** Raw-bytes `data:` URL of the map's skybox DDS, if it ships one. */
   skyboxSrc?: string | null;
+  /**
+   * What the map's `mapinfo.lua` sets, start positions included. `form` is null
+   * when the map has none or it cannot be read, which `error` then explains.
+   * Absent until it has been read.
+   */
+  settings?: { form: MapinfoRead | null; error?: string };
 }
 
 export interface DecompileDraft {

@@ -24,17 +24,18 @@ import { basename, errorText } from "@/lib/helpers";
 import { versionLabel } from "@/lib/utils";
 import {
   type LogLine,
-  type MapInfo,
   mcCancel,
   mcDecompile,
   mcOpenPath,
   mcProbe,
   mcReadMapinfo,
+  mcReadMapinfoForm,
   mcReadSkybox,
 } from "../bindings";
 import { useMapconvConfig } from "../config";
 import { type DecompileResult, useDecompileDraft } from "../drafts";
 import { useMapProjects } from "../projects";
+import { DecompiledSections } from "./components/DecompiledSections";
 import { MapPreview3D } from "./components/MapPreview3D";
 import {
   useFolderDetailTexture,
@@ -175,6 +176,25 @@ export default function DecompilePage() {
     const id = setTimeout(() => setDraft({ inputPath, result }), 400);
     return () => clearTimeout(id);
   }, [inputPath, result, setDraft]);
+
+  // Reads the map's settings for a result that has none: one just decompiled,
+  // or one saved before the page showed them.
+  const unread = result && !result.settings ? result.directory : null;
+  useEffect(() => {
+    if (unread === null) return;
+    let current = true;
+    mcReadMapinfoForm({ dir: unread })
+      .then(
+        ({ form }) => ({ form }),
+        (e) => ({ form: null, error: errorText(e) }),
+      )
+      .then((settings) => {
+        if (current) setResult((r) => r && { ...r, settings });
+      });
+    return () => {
+      current = false;
+    };
+  }, [unread]);
 
   const canRun = !running && inputPath !== "";
 
@@ -336,6 +356,10 @@ export default function DecompilePage() {
           >
             <FolderInput /> <Trans>Pick a .sdd folder…</Trans>
           </Button>
+
+          {result && (
+            <DecompiledSections key={result.directory} result={result} />
+          )}
         </div>
 
         {/* Right: live preview + result + log */}
@@ -464,17 +488,12 @@ export default function DecompilePage() {
                       )}
                     </div>
                   )}
-                  {(result.minimap || result.mapInfo) && (
-                    <div className="mt-3 flex flex-wrap items-start gap-4">
-                      {result.minimap && (
-                        <img
-                          src={result.minimap}
-                          alt={t`Map minimap`}
-                          className="h-32 w-32 rounded-md border border-border object-cover"
-                        />
-                      )}
-                      {result.mapInfo && <MapFacts info={result.mapInfo} />}
-                    </div>
+                  {result.minimap && (
+                    <img
+                      src={result.minimap}
+                      alt={t`Map minimap`}
+                      className="mt-3 h-32 w-32 rounded-md border border-border object-cover"
+                    />
                   )}
                 </div>
               )}
@@ -521,26 +540,5 @@ export default function DecompilePage() {
         </div>
       </div>
     </div>
-  );
-}
-
-/** Compact facts read from the SMF header. */
-function MapFacts({ info }: { info: MapInfo }) {
-  const { t } = useLingui();
-  const { mapx, mapy, worldWidth, worldHeight, minHeight, maxHeight } = info;
-  const rows: [string, string][] = [
-    [t`Size`, t`${mapx} × ${mapy} squares`],
-    [t`World`, t`${worldWidth} × ${worldHeight} elmos`],
-    [t`Height`, `${minHeight} → ${maxHeight}`],
-  ];
-  return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-      {rows.map(([k, v]) => (
-        <div key={k} className="contents">
-          <dt className="text-muted-foreground">{k}</dt>
-          <dd className="font-mono text-xs">{v}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
