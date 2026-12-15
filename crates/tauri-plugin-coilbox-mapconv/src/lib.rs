@@ -1064,10 +1064,28 @@ fn prepare_decompile(input: &Path, on_log: &Channel<LogLine>) -> Result<(PathBuf
     Ok((dir, name))
 }
 
+/// What a finished decompile of `directory/mapfile` hands back.
+fn decompile_output(directory: &Path, mapfile: &str, code: i32) -> serde_json::Value {
+    let smf_path = directory.join(mapfile);
+    let map_info = std::fs::read(&smf_path)
+        .ok()
+        .and_then(|b| smf::parse_smf_header(&b).ok());
+    let minimap = std::fs::read(directory.join("minimap.png"))
+        .ok()
+        .map(|b| format!("data:image/png;base64,{}", base64_encode(&b)));
+    json!({
+        "directory": directory.to_string_lossy(),
+        "smfPath": smf_path.to_string_lossy(),
+        "exitCode": code,
+        "mapInfo": map_info,
+        "minimap": minimap,
+    })
+}
+
 /// `mc_decompile` — extract source images from a `.smf`, or from a `.sdz`/`.sd7`
 /// archive (extracted first). mapdecompile chdir's into the map's directory and
-/// writes the images there. Resolves with the output directory, the parsed SMF
-/// header, and the extracted minimap as a data URL.
+/// writes the images there. Resolves with the output directory, the `.smf` it
+/// read, the parsed SMF header, and the extracted minimap as a data URL.
 #[tauri::command]
 async fn mc_decompile<R: Runtime>(
     app: AppHandle<R>,
@@ -1108,18 +1126,7 @@ async fn mc_decompile<R: Runtime>(
                     "could not write the metal map the right way round: {e}"
                 )));
             }
-            let map_info = std::fs::read(directory.join(&mapfile))
-                .ok()
-                .and_then(|b| smf::parse_smf_header(&b).ok());
-            let minimap = std::fs::read(directory.join("minimap.png"))
-                .ok()
-                .map(|b| format!("data:image/png;base64,{}", base64_encode(&b)));
-            CliResult::ok(json!({
-                "directory": directory.to_string_lossy(),
-                "exitCode": code,
-                "mapInfo": map_info,
-                "minimap": minimap,
-            }))
+            CliResult::ok(decompile_output(&directory, &mapfile, code))
         }
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("decompile task failed: {e}")),
@@ -1394,6 +1401,39 @@ mod tests {
         let path = dir.join("not-an-image.png");
         std::fs::write(&path, b"nonsense").unwrap();
         assert!(image_info_cached(&path.to_string_lossy(), 16, None).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The `.smf` path `mc_decompile` hands back for `input` (#6048).
+    fn decompiled_smf_path(input: &Path) -> String {
+        let log = Channel::new(|_| Ok(()));
+        let (directory, mapfile) = prepare_decompile(input, &log).unwrap();
+        decompile_output(&directory, &mapfile, 0)["smfPath"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    }
+
+    #[test]
+    fn an_archive_decompile_names_the_smf_it_extracted() {
+        let dir = temp_dir("smf-path-archive");
+        let sdz = dir.join("MyMap.sdz");
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(&sdz).unwrap());
+        zip.start_file("maps/MyMap.smf", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.finish().unwrap();
+
+        let smf = dir.join("MyMap.sdd").join("maps").join("MyMap.smf");
+        assert_eq!(decompiled_smf_path(&sdz), smf.to_string_lossy());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_smf_decompile_names_the_input() {
+        let dir = temp_dir("smf-path-smf");
+        let smf = dir.join("MyMap.smf");
+        std::fs::write(&smf, b"spring map file").unwrap();
+        assert_eq!(decompiled_smf_path(&smf), smf.to_string_lossy());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

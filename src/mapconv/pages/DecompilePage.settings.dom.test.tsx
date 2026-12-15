@@ -12,6 +12,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MapinfoRead } from "../bindings";
 import type { DecompileDraft } from "../drafts";
 import DecompilePage from "./DecompilePage";
 
@@ -36,6 +37,7 @@ vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcDecompile: async () => ({
     directory: "/maps/coast.sdd/maps",
+    smfPath: "/maps/coast.sdd/maps/coast.smf",
     exitCode: 0,
     mapInfo: MAP_INFO,
     minimap: null,
@@ -67,11 +69,16 @@ vi.mock("./components/mapDetailTexture", () => ({
   useFolderSplats: () => undefined,
 }));
 vi.mock("./components/PathField", () => ({ PathField: () => null }));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: (props: unknown) => (
+    <output data-testid="playability">{JSON.stringify(props)}</output>
+  ),
+}));
 vi.mock("./components/useStartPositionMarkers", () => ({
   useStartPositionMarkers: m.markers,
 }));
 
-const FORM = {
+const FORM: MapinfoRead = {
   name: "Coast",
   author: "Mapper",
   skyColor: [0.1, 0.2, 0.3],
@@ -236,5 +243,59 @@ describe("Decompile page settings", () => {
     expect(
       await screen.findByRole("button", { name: /^Map info \(2\)$/ }),
     ).toBeTruthy();
+  });
+});
+
+describe("Decompile page playability", () => {
+  const shown = {
+    smfPath: "/maps/coast.sdd/maps/coast.smf",
+    outDir: "/maps/coast.sdd/maps",
+    starts: FORM.startPositions,
+  };
+  const props = async () =>
+    JSON.parse((await screen.findByTestId("playability")).textContent ?? "");
+
+  it("shows the panel for the .smf and start positions after a decompile", async () => {
+    decompile();
+    expect(await props()).toEqual(shown);
+  });
+
+  it("saves the .smf path in the decompile draft", async () => {
+    decompile();
+    await waitFor(() =>
+      expect(m.saved).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          result: expect.objectContaining({ smfPath: shown.smfPath }),
+        }),
+      ),
+    );
+  });
+
+  it("shows the panel for a saved draft, leaving out unset teams", async () => {
+    setup({
+      inputPath: "/maps/coast.sd7",
+      result: {
+        directory: shown.outDir,
+        smfPath: shown.smfPath,
+        mapInfo: MAP_INFO,
+        settings: {
+          form: { startPositions: [null, ...(FORM.startPositions ?? [])] },
+        },
+      },
+    });
+    expect(await props()).toEqual(shown);
+  });
+
+  it("shows no panel for a draft saved without the .smf path", async () => {
+    setup({
+      inputPath: "/maps/coast.sd7",
+      result: {
+        directory: shown.outDir,
+        mapInfo: MAP_INFO,
+        settings: { form: FORM },
+      },
+    });
+    await screen.findByRole("button", { name: /^Map info/ });
+    expect(screen.queryByTestId("playability")).toBeNull();
   });
 });
