@@ -236,15 +236,29 @@ fn is_left_out(name: &str) -> bool {
         || name.eq_ignore_ascii_case("thumbs.db")
 }
 
+/// The folders the engine reads from a map by convention. They are packed from
+/// any compile folder, where other folders may be sources.
+const MAP_FOLDERS: [&str; 9] = [
+    "mapconfig",
+    "LuaGaia",
+    "LuaRules",
+    "LuaUI",
+    "features",
+    "objects3d",
+    "unittextures",
+    "sounds",
+    "bitmaps",
+];
+
 /// The files beside a decompiled map's `maps/` folder that the archive carries
 /// whether or not a Lua file names them: every folder (the engine reads
 /// `LuaGaia/`, `features/`, `objects3d/`, `unittextures/` and the rest by
 /// convention, not by name) and the root `mapoptions.lua`, the only root file
 /// besides `mapinfo.lua` that the engine reads from a map. Other loose files at
 /// the root (notes, a readme, source images) stay out, as does `maps/`, which
-/// [`pack_map`] builds itself. Empty when `dir` is not such a `maps/` folder,
-/// because a compile folder of any other name holds loose sources among its
-/// files and nothing says which belong to the map.
+/// [`pack_map`] builds itself. A compile folder of any other name holds loose
+/// sources among its files and nothing says which belong to the map, so from it
+/// only the folders in [`MAP_FOLDERS`] and `mapoptions.lua` are taken.
 fn beside_maps(dir: &Path) -> Result<Vec<Referenced>, String> {
     /// The entries of `disk` by name. A folder that cannot be read fails the
     /// package, because it would otherwise succeed with map files missing.
@@ -279,15 +293,16 @@ fn beside_maps(dir: &Path) -> Result<Vec<Referenced>, String> {
         Ok(())
     }
     let root = archive_root(dir);
-    if root == dir {
-        return Ok(Vec::new());
-    }
+    let named_only = root == dir;
     let mut out = Vec::new();
     for (name, kind, path) in entries(root)? {
         if is_left_out(&name) || name.eq_ignore_ascii_case("maps") {
             continue;
         }
         if kind.is_dir() {
+            if named_only && !MAP_FOLDERS.iter().any(|f| f.eq_ignore_ascii_case(&name)) {
+                continue;
+            }
             walk(&path, &name, &mut out)?;
         } else if kind.is_file() && name.eq_ignore_ascii_case("mapoptions.lua") {
             out.push(Referenced {
@@ -765,6 +780,49 @@ mod tests {
         let _ = std::fs::remove_dir_all(&outside);
     }
 
+    /// A compile folder not named `maps` packs the engine's map folders and
+    /// `mapoptions.lua`, and leaves out other folders and loose files.
+    #[test]
+    fn an_output_folder_not_named_maps_packs_the_map_folders_only() {
+        let out = std::env::temp_dir().join(format!("mapconv_pack_{}_out", std::process::id()));
+        let _ = std::fs::remove_dir_all(&out);
+        std::fs::create_dir_all(out.join("mapconfig")).unwrap();
+        std::fs::create_dir_all(out.join("LuaGaia")).unwrap();
+        std::fs::create_dir_all(out.join("sources")).unwrap();
+        std::fs::write(out.join("mapconfig/map_startboxes.lua"), "return {}").unwrap();
+        std::fs::write(out.join("LuaGaia/main.lua"), "return {}").unwrap();
+        std::fs::write(out.join("mapoptions.lua"), "return {}").unwrap();
+        std::fs::write(out.join("sources/height.png"), b"png").unwrap();
+        std::fs::write(out.join("notes.txt"), "notes").unwrap();
+        std::fs::write(out.join("MyMap.smf"), b"spring map file\0dummy").unwrap();
+        std::fs::write(out.join("MyMap.smt"), b"spring tilefile\0").unwrap();
+        std::fs::write(
+            out.join("mapinfo.lua"),
+            "return { mapfile = \"MyMap.smf\" }",
+        )
+        .unwrap();
+        let packed = pack_map(&out, "MyMap").unwrap();
+        for want in [
+            "mapconfig/map_startboxes.lua",
+            "LuaGaia/main.lua",
+            "mapoptions.lua",
+        ] {
+            assert!(
+                packed.files.iter().any(|f| f == want),
+                "{want}: {:?}",
+                packed.files
+            );
+        }
+        for left in ["sources/height.png", "notes.txt"] {
+            assert!(
+                !packed.files.iter().any(|f| f == left),
+                "{left}: {:?}",
+                packed.files
+            );
+        }
+        let _ = std::fs::remove_dir_all(&out);
+    }
+
     /// A folder beside `maps/` that cannot be read fails the package and names
     /// the folder, rather than giving a package with its files missing.
     #[cfg(unix)]
@@ -800,10 +858,11 @@ mod tests {
     }
 
     /// Outside a decompiled map's `maps/` folder the compile folder is the root
-    /// and holds loose sources among its files, so nothing but what `mapinfo.lua`
-    /// names is added.
+    /// and holds loose sources among its files, so only the engine's map folders
+    /// and `mapoptions.lua` are added to what `mapinfo.lua` names.
     #[test]
     fn a_compile_folder_that_is_not_a_maps_folder_packs_no_extra_folders() {
+        std::fs::create_dir_all(std::env::temp_dir()).unwrap();
         let dir = compiled_dir("noextras");
         std::fs::create_dir_all(dir.join("LuaGaia")).unwrap();
         std::fs::write(dir.join("LuaGaia/main.lua"), "return {}").unwrap();
@@ -815,7 +874,9 @@ mod tests {
                 "mapinfo.lua",
                 "maps/MyMap.smf",
                 "maps/MyMap.smt",
-                "maps/sky.dds"
+                "maps/sky.dds",
+                "LuaGaia/main.lua",
+                "mapoptions.lua"
             ]
         );
         let _ = std::fs::remove_dir_all(&dir);
@@ -823,7 +884,8 @@ mod tests {
 
     /// The map template most maps use includes its `mapconfig/mapinfo/*.lua` with
     /// `VFS.DirList`, so no string literal names those files. They are packed all
-    /// the same, and a file the pattern does not match is not.
+    /// the same. `mapconfig/` is packed whole from a compile folder, so a file the
+    /// pattern does not match goes in too.
     #[test]
     fn a_dir_list_in_mapinfo_packs_the_files_it_matches() {
         let dir = compiled_dir("dirlist");
@@ -845,7 +907,8 @@ mod tests {
                 "maps/MyMap.smf",
                 "maps/MyMap.smt",
                 "mapconfig/mapinfo/0_apply.lua",
-                "mapconfig/mapinfo/1_more.lua"
+                "mapconfig/mapinfo/1_more.lua",
+                "mapconfig/mapinfo/notes.txt"
             ]
         );
         let _ = std::fs::remove_dir_all(&dir);
