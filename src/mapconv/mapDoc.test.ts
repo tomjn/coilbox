@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   emptyMapDoc,
+  featuresOutput,
   type MapDoc,
   parseMapDoc,
   serializeMapDoc,
@@ -86,7 +87,7 @@ describe("parseMapDoc", () => {
       error: "features must be a list",
     });
     expect(parseMapDoc('{"outputs":{"a":1}}')).toEqual({
-      error: "outputs.a must be true or false",
+      error: "outputs.a must be true, false or text",
     });
     expect(parseMapDoc("[]")).toEqual({
       error: "coilbox-map.json must be an object",
@@ -96,5 +97,49 @@ describe("parseMapDoc", () => {
   it("reports text that is not JSON", () => {
     const result = parseMapDoc("{ nope");
     expect("error" in result && result.error).toContain("not valid JSON");
+  });
+
+  it("keeps a way of writing the features, as text, through a save", () => {
+    const text = '{"outputs":{"features":"lua","metalLua":true}}';
+    const parsed = parseMapDoc(text);
+    expect("doc" in parsed && parsed.doc.outputs).toEqual({
+      features: "lua",
+      metalLua: true,
+    });
+    expect(
+      parseMapDoc(serializeMapDoc((parsed as { doc: MapDoc }).doc)),
+    ).toEqual(parsed);
+  });
+});
+
+describe("featuresOutput", () => {
+  const placed = { ...emptyMapDoc(), features: FULL.features };
+
+  it("starts a project with placed features on the map file", () => {
+    expect(featuresOutput(placed)).toBe("smf");
+  });
+
+  it("writes nothing for a project with no features that has not chosen", () => {
+    expect(featuresOutput(emptyMapDoc())).toBe("none");
+  });
+
+  it("follows the choice saved, whether or not features are placed", () => {
+    for (const way of ["smf", "lua", "none"] as const) {
+      expect(featuresOutput({ ...placed, outputs: { features: way } })).toBe(
+        way,
+      );
+      expect(
+        featuresOutput({ ...emptyMapDoc(), outputs: { features: way } }),
+      ).toBe(way);
+    }
+  });
+
+  it("writes nothing for a way a newer coilbox saved", () => {
+    expect(
+      featuresOutput({ ...placed, outputs: { features: "scatter" } }),
+    ).toBe("none");
+    expect(featuresOutput({ ...placed, outputs: { features: true } })).toBe(
+      "none",
+    );
   });
 });

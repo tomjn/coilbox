@@ -74,6 +74,7 @@ import {
   mcReadSkybox,
   mcReadTeams,
   mcSuggestSources,
+  mcWriteFeatures,
   mcWriteMapinfo,
   mcWriteSkybox,
   mcWriteSplats,
@@ -83,7 +84,12 @@ import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { useCompileDraft } from "../drafts";
 import { type LayerId, useCompileLayers } from "../layers";
-import type { MapDoc, MapPoint, MetalSpot } from "../mapDoc";
+import {
+  featuresOutput,
+  type MapDoc,
+  type MapPoint,
+  type MetalSpot,
+} from "../mapDoc";
 import {
   defaultMapinfoDraft,
   fromMapinfoForm,
@@ -489,7 +495,19 @@ export default function CompilePage() {
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
     try {
       const opts = buildOpts();
-      const res = await mcCompile({ opts, outDir, runId, onLog });
+      // Placed features go in the map file through a file written from them,
+      // which the author's own features file never stands in for.
+      let compileOpts = opts;
+      if (featuresFromDoc) {
+        const placed = mapDoc.doc.features;
+        const written =
+          placed.length > 0
+            ? (await mcWriteFeatures({ folder: docFolder, features: placed }))
+                .path
+            : undefined;
+        compileOpts = { ...opts, features: written };
+      }
+      const res = await mcCompile({ opts: compileOpts, outDir, runId, onLog });
       // The rows are filled before the result shows, so Write mapinfo.lua is
       // never pressed while they still describe an earlier folder.
       await loadTeams(outDir);
@@ -848,6 +866,10 @@ export default function CompilePage() {
     projects.find((p) => (p.outDir ?? p.folderPath) === outDir)?.folderPath ??
     outDir;
   const mapDoc = useMapDoc(docFolder || undefined);
+  // While the features are written into the map file, the placed features
+  // stand in for the Source maps section's features file.
+  const featuresFromDoc =
+    mapDoc.ready && featuresOutput(mapDoc.doc) === "smf" && docFolder !== "";
   const history = useStepHistory();
   function changeDoc(next: MapDoc) {
     if (!mapDoc.ready || next === mapDoc.doc) return;
@@ -1513,6 +1535,7 @@ export default function CompilePage() {
                     {...section("sources")}
                   >
                     <SourceMapsOptions
+                      featuresFromDoc={featuresFromDoc}
                       value={advanced}
                       onChange={changeAdvanced}
                       defaultPath={cfg.lastTextureDir}

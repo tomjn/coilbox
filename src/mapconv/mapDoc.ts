@@ -62,12 +62,30 @@ export interface MapDoc {
   startBoxes: StartBox[];
   features: MapFeature[];
   /**
-   * Switches for what the Compile page writes from this file. Later tickets add
-   * the keys, such as one for the start boxes Lua and one for the metal Lua.
+   * What the Compile page writes from this file. Most keys are switches. A key
+   * with more than two ways is text: `features` is one of `FeaturesOutput`. Later
+   * tickets add keys, such as one for the start boxes Lua and one for the metal
+   * Lua.
    */
-  outputs: Record<string, boolean>;
+  outputs: Record<string, boolean | string>;
   /** Any field this version does not know, kept for the next save. */
   [unknown: string]: unknown;
+}
+
+/** How the placed features reach the map: in the map file, as Lua that places
+ *  them when the match starts, or not at all. One way only, as writing both
+ *  would place every feature twice. */
+export type FeaturesOutput = "smf" | "lua" | "none";
+
+/**
+ * The way the project's features are written. A project that has placed
+ * features and has not chosen starts on the map file. A value this version does
+ * not know, from a newer coilbox, writes nothing.
+ */
+export function featuresOutput(doc: MapDoc): FeaturesOutput {
+  const chosen = doc.outputs.features;
+  if (chosen === undefined) return doc.features.length > 0 ? "smf" : "none";
+  return chosen === "smf" || chosen === "lua" ? chosen : "none";
 }
 
 /** A document with nothing placed. */
@@ -168,14 +186,14 @@ function feature(v: unknown, path: string): MapFeature {
   };
 }
 
-function switches(v: unknown, path: string): Record<string, boolean> {
+function switches(v: unknown, path: string): Record<string, boolean | string> {
   const raw = record(v, path);
-  const out: Record<string, boolean> = {};
+  const out: Record<string, boolean | string> = {};
   for (const [key, value] of Object.entries(raw)) {
     out[key] =
-      typeof value === "boolean"
+      typeof value === "boolean" || typeof value === "string"
         ? value
-        : fail(`${path}.${key}`, "true or false");
+        : fail(`${path}.${key}`, "true, false or text");
   }
   return out;
 }

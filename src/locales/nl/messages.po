@@ -21746,6 +21746,10 @@ msgstr "do ... end"
 msgid "Do not ask again"
 msgstr "Niet meer vragen"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Do not write them"
+msgstr ""
+
 #: src/runlite/generate.ts
 #, fuzzy
 msgid "Dock and repair"
@@ -25767,6 +25771,10 @@ msgstr "Vanaf het midden van het model."
 msgid "From the orders and messages recorded during the match."
 msgstr "Uit de orders en berichten die tijdens de wedstrijd zijn opgenomen."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "from the placed features"
+msgstr ""
+
 #: src/content/replayEntries.ts
 #, fuzzy
 msgid "From the replay"
@@ -28646,6 +28654,10 @@ msgstr ""
 #, fuzzy
 msgid "In progress"
 msgstr "Bezig"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "In the map file"
+msgstr ""
 
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
@@ -61197,6 +61209,10 @@ msgstr "Draadmodel"
 msgid "with a minimap that is one flat colour"
 msgstr "met een minikaart die één egale kleur is"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "With Lua, when the match starts"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "With more than one version in, every start is placed on {mapName}, this page's map. Another version may declare other positions, and a start of its that is near none of this map's is grouped with the others by distance."
@@ -61503,6 +61519,10 @@ msgstr "Splats schrijven"
 #, fuzzy
 msgid "Write stats to the server log"
 msgstr "Statistieken naar de serverlog schrijven"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Write the features"
+msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy

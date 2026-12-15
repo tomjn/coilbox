@@ -1134,6 +1134,24 @@ async fn mc_read_features(folder: String, features_file: String) -> CliResult {
     }
 }
 
+/// `mc_write_features` writes `<folder>/coilbox-features.txt` from the features
+/// in `coilbox-map.json`, for Compile to pass to `mapcompile` as `-features`.
+/// Each feature is `{ name, x, z, rot }`, `rot` in the document's degrees.
+/// Returns `{ path }`. A name over 31 characters is an error that names it, and
+/// no file is written.
+#[tauri::command]
+async fn mc_write_features(folder: String, features: Vec<features::Authored>) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        features::write_file(Path::new(&folder), &features)
+    })
+    .await
+    {
+        Ok(Ok(path)) => CliResult::ok(json!({ "path": path.to_string_lossy() })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("features task failed: {e}")),
+    }
+}
+
 /// `mc_create_project` starts a new map: it makes `<parent>/<name>` and copies
 /// `texture` into it. Returns `{ folder, texture }`, the texture being the copy.
 #[tauri::command]
@@ -1438,6 +1456,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_map_doc,
             mc_read_metal_layout,
             mc_read_features,
+            mc_write_features,
             mc_decompile,
             mc_cancel,
             mc_open_path,
@@ -2064,6 +2083,94 @@ mod tests {
             assert!(
                 in_place < flipped,
                 "{name} came back upside down: {in_place} against {flipped}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// #6082 end to end: write the features file from placed features, compile
+    /// it, and read each feature's stored heading back as the engine will turn
+    /// it. Each must face the way it was placed, to within one heading step.
+    #[test]
+    #[ignore = "needs the SpringMapConvNG release folder holding mapcompile in COILBOX_MAPCONV_DIR"]
+    fn placed_features_compile_to_the_place_and_angle_they_were_given() {
+        let compile =
+            PathBuf::from(std::env::var("COILBOX_MAPCONV_DIR").unwrap()).join("mapcompile");
+        let root = temp_dir("placed-features");
+        let (src, out) = (root.join("src"), root.join("out"));
+        for d in [&src, &out] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        image::RgbImage::from_fn(1024, 1024, |x, y| {
+            image::Rgb([(x / 4) as u8, (y / 4) as u8, 0])
+        })
+        .save(src.join("texture.png"))
+        .unwrap();
+        image::ImageBuffer::<image::Luma<u16>, _>::from_fn(129, 129, |x, y| {
+            image::Luma([((y * 129 + x) * 3) as u16])
+        })
+        .save(src.join("heightmap.png"))
+        .unwrap();
+
+        let angles = [
+            0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0, 359.0, 12.34,
+        ];
+        let placed: Vec<features::Authored> = angles
+            .iter()
+            .enumerate()
+            .map(|(i, rot)| features::Authored {
+                name: "wreck".into(),
+                x: 100.0 + 50.0 * i as f64,
+                z: 400.0,
+                rot: *rot,
+            })
+            .collect();
+        let file = features::write_file(&src, &placed).unwrap();
+
+        let path = |name: &str| src.join(name).to_string_lossy().into_owned();
+        run(
+            &compile,
+            &out,
+            &[
+                "-t",
+                &path("texture.png"),
+                "-h",
+                &path("heightmap.png"),
+                "-features",
+                &file.to_string_lossy(),
+                "-minh",
+                "0",
+                "-maxh",
+                "100",
+                "-noclamp",
+                "-ct",
+                "1",
+                "-o",
+                "placed",
+            ],
+        );
+
+        let read = read_layers(&out.join("placed.smf"));
+        assert_eq!(read.features.len(), placed.len());
+        let step = std::f64::consts::PI / 32768.0;
+        for want in &placed {
+            let (name, _, z, heading) = read
+                .features
+                .iter()
+                .find(|(_, x, _, _)| f64::from(*x) == want.x)
+                .unwrap_or_else(|| panic!("no feature at x {}", want.x));
+            assert_eq!(name, "wreck");
+            assert_eq!(f64::from(*z), want.z);
+            // The engine casts the stored float to a short and reads it as a
+            // heading, where 32768 is a half turn.
+            let got = f64::from(f32::from(*heading as i32 as i16)) * step;
+            let turn = std::f64::consts::TAU;
+            let d = (got - want.rot.to_radians()).rem_euclid(turn);
+            assert!(
+                d.min(turn - d) <= step,
+                "{} degrees was stored as {heading} and turns {} steps out",
+                want.rot,
+                d.min(turn - d) / step
             );
         }
         let _ = std::fs::remove_dir_all(&root);

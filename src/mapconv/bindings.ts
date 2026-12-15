@@ -464,6 +464,20 @@ export const mcReadFeatures = defineCommand<
 >("coilbox-mapconv", "mc_read_features");
 
 /**
+ * Write `<folder>/coilbox-features.txt` from the features in `coilbox-map.json`
+ * and answer its path, for Compile to pass as `-features`. `rot` is the
+ * document's degrees. A name the map file cannot hold, over 31 characters,
+ * fails with a message that names it, and writes nothing.
+ */
+export const mcWriteFeatures = defineCommand<
+  {
+    folder: string;
+    features: { name: string; x: number; z: number; rot: number }[];
+  },
+  { path: string }
+>("coilbox-mapconv", "mc_write_features");
+
+/**
  * Replace `<folder>/coilbox-map.json` with `text`, through a temporary file and
  * a rename. Refused in a read only content folder.
  */
