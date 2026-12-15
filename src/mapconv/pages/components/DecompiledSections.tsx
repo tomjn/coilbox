@@ -14,7 +14,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { MapInfo } from "../../bindings";
 import type { DecompileResult } from "../../drafts";
-import { fromMapinfoForm } from "../../mapinfoForm";
+import { fromMapinfoForm, sectionColours } from "../../mapinfoForm";
 import {
   GameplayOptions,
   IdentityOptions,
@@ -91,10 +91,20 @@ export function DecompiledSections({ result }: { result: DecompileResult }) {
           <Section title={t`Map info`} icon={Info} {...section("mapinfo")}>
             <IdentityOptions {...fields} outSuffix="" />
           </Section>
-          <Section title={t`Sky and light`} icon={Sun} {...section("sky")}>
+          <Section
+            title={t`Sky and light`}
+            icon={Sun}
+            colours={sectionColours(value, "sky")}
+            {...section("sky")}
+          >
             <SkyOptions {...fields} />
           </Section>
-          <Section title={t`Water`} icon={Waves} {...section("water")}>
+          <Section
+            title={t`Water`}
+            icon={Waves}
+            colours={sectionColours(value, "water")}
+            {...section("water")}
+          >
             <WaterOptions {...fields} />
           </Section>
           <Section title={t`Gameplay`} icon={Gamepad2} {...section("gameplay")}>

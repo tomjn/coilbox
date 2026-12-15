@@ -42,4 +42,26 @@ describe("Section", () => {
     await screen.findByText("fields");
     expect(thumbs()).toEqual([]);
   });
+
+  it("shows a swatch of each set colour while shut, and none once open", () => {
+    const water = (open: boolean) =>
+      render(
+        <Section
+          title="Water"
+          icon={Mountain}
+          colours={["#336699", "", "#3369", "#ff0000"]}
+          open={open}
+          onOpenChange={() => {}}
+        >
+          <p>fields</p>
+        </Section>,
+      );
+    water(false);
+    expect(
+      screen.getAllByTitle(/^#/).map((s) => s.getAttribute("title")),
+    ).toEqual(["#336699", "#ff0000"]);
+    cleanup();
+    water(true);
+    expect(screen.queryAllByTitle(/^#/)).toEqual([]);
+  });
 });

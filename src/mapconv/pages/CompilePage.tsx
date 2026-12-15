@@ -77,6 +77,7 @@ import {
   fromMapinfoForm,
   type MapinfoDraft,
   readSavedMapinfo,
+  sectionColours,
   toMapinfoForm,
   withFormAppearance,
 } from "../mapinfoForm";
@@ -1062,14 +1063,24 @@ export default function CompilePage() {
               disabled={running}
             />
           </Section>
-          <Section title={t`Sky and light`} icon={Sun} {...section("sky")}>
+          <Section
+            title={t`Sky and light`}
+            icon={Sun}
+            colours={sectionColours(mapinfo, "sky")}
+            {...section("sky")}
+          >
             <SkyOptions
               value={mapinfo}
               onChange={setMapinfo}
               disabled={running}
             />
           </Section>
-          <Section title={t`Water`} icon={Waves} {...section("water")}>
+          <Section
+            title={t`Water`}
+            icon={Waves}
+            colours={sectionColours(mapinfo, "water")}
+            {...section("water")}
+          >
             <WaterOptions
               value={mapinfo}
               onChange={setMapinfo}

@@ -155,6 +155,36 @@ export type ColourKey =
 
 type Rgb = [number, number, number];
 
+/** The colour fields of the Sky and light and Water sections, in form order. */
+export const SECTION_COLOURS = {
+  sky: [
+    "skyColor",
+    "fogColor",
+    "sunColor",
+    "groundAmbientColor",
+    "groundDiffuseColor",
+    "cloudColor",
+    "groundSpecularColor",
+    "unitAmbientColor",
+    "unitDiffuseColor",
+    "unitSpecularColor",
+  ],
+  water: [
+    "waterSurfaceColor",
+    "waterPlaneColor",
+    "waterBaseColor",
+    "waterMinColor",
+  ],
+} satisfies Record<string, ColourKey[]>;
+
+/** The colours a section's fields set, for its swatches. */
+export function sectionColours(
+  d: MapinfoDraft,
+  section: keyof typeof SECTION_COLOURS,
+): string[] {
+  return SECTION_COLOURS[section].map((k) => d[k]);
+}
+
 /** What the writer uses for a new file, which is also the engine's own default. */
 export const COLOUR_DEFAULTS: Record<ColourKey, Rgb> = {
   skyColor: [0.1, 0.15, 0.7],
