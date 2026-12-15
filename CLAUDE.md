@@ -78,8 +78,6 @@ Start the instance with `bun tauri dev`. git-safe refuses to launch a built coil
 
 ## Worktrees and branches
 
-**Give every worktree its own `CARGO_TARGET_DIR`.** Sharing one between checkouts has produced a stale sidecar binary that answered "unknown argument" for a mode that had just merged, and crates whose build scripts pointed into a worktree that no longer existed. The disk saving is not worth the hour.
-
 **Do not `git rebase`.** The `git-safe` hook blocks it and offers `allow: rebase` in `.git-safe` as the escape. Do not take it: editing the guard configuration is the user's call. Update a conflicting branch by merging `origin/main` into it, which needs no force push either.
 
 **The `git-safe` hook also refuses git commands that contain a shell variable or `HEAD`, and shell scripts that use variables.** Write the branch name or full SHA out in the command. Delete a merged local branch with `git branch -d`, because `-D` is refused too.
