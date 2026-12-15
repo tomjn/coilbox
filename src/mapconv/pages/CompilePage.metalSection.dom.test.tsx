@@ -1,0 +1,192 @@
+// @vitest-environment happy-dom
+/**
+ * The Compile page's Metal section holds the metal figures and no building
+ * table. The table is in the Playability section, after a compile (issue #6118).
+ */
+import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+const m = vi.hoisted(() => {
+  // An 8 by 8 metal map with one spot.
+  const bytes = new Uint8Array(64);
+  bytes[9] = 100;
+  return {
+    bytes,
+    metal: {
+      grid: { bytes, width: 8, height: 8 },
+      error: null,
+      settled: true,
+    },
+    heights: {
+      heights: {
+        words: new Uint16Array(17 * 17).fill(32768),
+        width: 17,
+        height: 17,
+        minHeight: 0,
+        maxHeight: 100,
+      },
+      error: null,
+    },
+  };
+});
+
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcCancel: async () => {},
+  mcCompile: async () => ({ smfPath: "/m/m.smf", outSuffix: "m" }),
+  mcInstallMap: async () => ({}),
+  mcOpenPath: async () => {},
+  mcPackMap: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteMapinfo: async () => ({}),
+  mcReadMapDoc: async () => ({ text: null }),
+  mcReadMetalLayout: async () => ({ spots: [] }),
+  mcWriteMapDoc: async () => {},
+  mcSmfHeights: async () => ({
+    file: "h.bin",
+    width: 17,
+    height: 17,
+    minHeight: 0,
+    maxHeight: 100,
+    metalFile: "m.bin",
+    metalWidth: 8,
+    metalHeight: 8,
+  }),
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../config", () => {
+  const config = [{ defaultCompressionType: 1, lastTextureDir: "" }, () => {}];
+  return { useMapconvConfig: () => config };
+});
+vi.mock("../useCompileFeatures", () => {
+  const none = {
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+  };
+  return { useCompileFeatures: () => none };
+});
+vi.mock("../drafts", () => {
+  let draft: unknown;
+  return {
+    useCompileDraft: () => {
+      draft ??= {
+        maintexture: "/m/texture.png",
+        outDir: "/m",
+        outSuffix: "m",
+        advanced: {
+          ...defaultAdvanced,
+          heightmap: "/m/heightmap.png",
+          metalmap: "/m/metalmap.png",
+        },
+      };
+      return [draft, () => {}];
+    },
+  };
+});
+vi.mock("../sourceHeights", () => ({ useSourceHeights: () => m.heights }));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => m.metal,
+  readMetalGrid: async () => m.metal.grid,
+}));
+vi.mock("../layers", () => ({
+  useCompileLayers: () => [new Set<string>(), () => {}],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "" }),
+}));
+vi.mock("@/content/config", () => {
+  // One object each, as the real hooks hand out between reads.
+  const selection = { selected: { enginePath: "/engine", rootPath: "/data" } };
+  const scan = {
+    data: {
+      games: [{ name: "Game 1", primaryArchive: { name: "game.sdz" } }],
+      maps: [],
+      errors: [],
+    },
+    loading: false,
+    error: null,
+  };
+  const headers = { headers: new Map() };
+  return {
+    useScanTargetSelection: () => selection,
+    useUnitsyncScan: () => scan,
+    useUnitsyncGameHeaders: () => headers,
+  };
+});
+vi.mock("@/workshop/config", () => {
+  const defs = {
+    units: { mex: { footprintx: 2, footprintz: 2, maxslope: 10 } },
+    moveDefs: [],
+  };
+  return {
+    useUnitDefs: (_e: string, _d: string, archive?: string) =>
+      archive
+        ? { defs, defsFor: archive, status: "ready", error: null }
+        : { defs: null, defsFor: null, status: "idle", error: null },
+  };
+});
+vi.mock("@/play/pages/components/GamePickerButton", () => ({
+  GamePickerField: () => null,
+}));
+vi.mock("@/placement/terrain", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@/placement/terrain")),
+  readHeightGrid: async () => m.heights.heights,
+}));
+vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/useMetalLayer", () => ({ useMetalLayer: () => {} }));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", () => ({ PathField: () => null }));
+
+afterEach(cleanup);
+
+describe("the Compile page's Metal and Playability sections", () => {
+  it("keeps the building table out of Metal and in Playability", async () => {
+    render(
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MemoryRouter>
+          <CompilePage />
+        </MemoryRouter>
+      </PersistentStoreProvider>,
+    );
+    fireEvent.click(screen.getByRole("heading", { name: /^Metal/ }));
+    expect(
+      await screen.findByText("1 metal spot, extractor radius is 500 elmos"),
+    ).toBeTruthy();
+    expect(screen.queryByRole("columnheader", { name: "Building" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));
+    expect(await screen.findByRole("cell", { name: "mex" })).toBeTruthy();
+    expect(
+      screen.getAllByRole("columnheader", { name: "Building" }),
+    ).toHaveLength(1);
+  });
+});

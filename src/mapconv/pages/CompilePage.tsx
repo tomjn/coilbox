@@ -1104,7 +1104,7 @@ export default function CompilePage() {
   }, [docFolder]);
   const measuredSpots = useMemo(() => docSpots(metalSpots), [metalSpots]);
 
-  // The economy figures measure buildings on the heights too, so they come from
+  // The metal figures are measured with the heights, so those come from
   // the heightmap the compile will be given.
   const sourceHeights = useSourceHeights(
     metalPath ? advanced.heightmap.trim() : undefined,
@@ -1587,7 +1587,7 @@ export default function CompilePage() {
                       />
                       {metalPath && (
                         <PlayabilityPanel
-                          part="economy"
+                          part="metal"
                           heights={sourceHeights.heights}
                           heightsError={sourceHeights.error}
                           starts={placedStarts}

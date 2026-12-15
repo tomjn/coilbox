@@ -75,9 +75,10 @@ export function PlayabilityPanel({
   };
   /**
    * Which half to measure and show: the movement classes, or the buildings
-   * and metal. Left out, the panel does both.
+   * and metal. Left out, the panel does both. `"metal"` is the metal figures
+   * alone, which need no game.
    */
-  part?: "movement" | "economy";
+  part?: "movement" | "economy" | "metal";
 }) {
   const { t } = useLingui();
   const { selected } = useScanTargetSelection();
@@ -105,10 +106,11 @@ export function PlayabilityPanel({
   const defs = useUnitDefs(
     selected?.enginePath,
     selected?.rootPath,
-    game?.primaryArchive.name,
+    part === "metal" ? undefined : game?.primaryArchive.name,
   );
 
   const specs = useMemo(() => {
+    if (part === "metal") return { classes: [], buildings: [] };
     if (!defs.defs || defs.defsFor !== game?.primaryArchive.name) return null;
     return {
       classes: part === "economy" ? [] : moveClassSpecs(defs.defs.moveDefs),
@@ -240,6 +242,31 @@ export function PlayabilityPanel({
     ship: t`ship`,
   };
 
+  const unread = heightsError ? (
+    <p className="text-sm text-destructive">
+      {t`Could not read the map's heights: ${heightsError}`}
+    </p>
+  ) : null;
+  const unmeasured = error ? (
+    <p className="text-sm text-destructive">
+      {t`Could not measure the map: ${error}`}
+    </p>
+  ) : null;
+  const waiting = <Skeleton className="h-24 rounded bg-muted" />;
+
+  // `MetalFigures` brings its own heading, and there is no game to choose.
+  if (part === "metal") {
+    return (
+      unread ??
+      unmeasured ??
+      (!result || measuring ? (
+        waiting
+      ) : (
+        <MetalFigures metal={result.metal} error={metal?.error} />
+      ))
+    );
+  }
+
   return (
     <section className="flex flex-col gap-2" aria-label={title}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -258,22 +285,18 @@ export function PlayabilityPanel({
           />
         </div>
       </div>
-      {heightsError ? (
-        <p className="text-sm text-destructive">
-          {t`Could not read the map's heights: ${heightsError}`}
-        </p>
+      {unread ? (
+        unread
       ) : defs.status === "error" ? (
         <p className="text-sm text-destructive">
           {t`Could not read the game's units: ${defs.error}`}
         </p>
-      ) : error ? (
-        <p className="text-sm text-destructive">
-          {t`Could not measure the map: ${error}`}
-        </p>
+      ) : unmeasured ? (
+        unmeasured
       ) : !game && !scan.loading ? (
         <p className="text-sm text-muted-foreground">{t`No game installed.`}</p>
       ) : !result || measuring ? (
-        <Skeleton className="h-24 rounded bg-muted" />
+        waiting
       ) : (
         <div className="flex flex-col gap-3">
           {part === "economy" ? null : result.classes.length === 0 ? (
