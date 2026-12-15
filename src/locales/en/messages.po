@@ -17610,6 +17610,14 @@ msgstr "DGun weapon type only. Aiming does not account for the fall."
 msgid "Diagnostics ({diagnosticCount})"
 msgstr "Diagnostics ({diagnosticCount})"
 
+#: src/mapconv/symmetryText.ts
+msgid "Diagonal, top left to bottom right"
+msgstr "Diagonal, top left to bottom right"
+
+#: src/mapconv/symmetryText.ts
+msgid "Diagonal, top right to bottom left"
+msgstr "Diagonal, top right to bottom left"
+
 #: src/hub/preview.ts
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "Dialogue"
@@ -22022,6 +22030,10 @@ msgstr "gun, heavy"
 msgid "half the texture's size"
 msgstr "half the texture's size"
 
+#: src/mapconv/symmetryText.ts
+msgid "Half turn"
+msgstr "Half turn"
+
 #: src/scenario/pages/components/SetupPanel.tsx
 msgid "Hand them over"
 msgstr "Hand them over"
@@ -25204,6 +25216,10 @@ msgstr "Left out: {sections}"
 msgid "Left the Open Annihilation battle"
 msgstr "Left the Open Annihilation battle"
 
+#: src/mapconv/symmetryText.ts
+msgid "Left to right"
+msgstr "Left to right"
+
 #: src/multiplayer/chat/ChatPane.tsx
 msgid "left: {leaveReason}"
 msgstr "left: {leaveReason}"
@@ -27113,6 +27129,26 @@ msgstr "Mirror new pieces as you place them"
 msgid "Mirror UVs"
 msgstr "Mirror UVs"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+msgid "Mirror what I place"
+msgstr "Mirror what I place"
+
+#: src/mapconv/symmetryText.ts
+msgid "Mirror: left to right"
+msgstr "Mirror: left to right"
+
+#: src/mapconv/symmetryText.ts
+msgid "Mirror: top left to bottom right"
+msgstr "Mirror: top left to bottom right"
+
+#: src/mapconv/symmetryText.ts
+msgid "Mirror: top right to bottom left"
+msgstr "Mirror: top right to bottom left"
+
+#: src/mapconv/symmetryText.ts
+msgid "Mirror: top to bottom"
+msgstr "Mirror: top to bottom"
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 msgid "Mirrored twin"
 msgstr "Mirrored twin"
@@ -28042,6 +28078,14 @@ msgstr "Needs a placed feature"
 #: src/content/pages/components/ReplayMapCard.tsx
 msgid "Needs a recording of the match."
 msgstr "Needs a recording of the match."
+
+#: src/mapconv/symmetryText.ts
+msgid "Needs a square map."
+msgstr "Needs a square map."
+
+#: src/mapconv/symmetryText.ts
+msgid "Needs a square map. This one is {worldWidth} by {worldHeight}."
+msgstr "Needs a square map. This one is {worldWidth} by {worldHeight}."
 
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs a team"
@@ -30064,6 +30108,7 @@ msgstr "none"
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/profile/SettingsSection.tsx
 msgid "None"
@@ -34169,6 +34214,10 @@ msgstr "Python"
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "quadruple system, {names}"
 msgstr "quadruple system, {names}"
+
+#: src/mapconv/symmetryText.ts
+msgid "Quarter turn"
+msgstr "Quarter turn"
 
 #: src/content/unitFieldNotes.ts
 msgid "Quaternary texture"
@@ -41239,6 +41288,8 @@ msgid "Symbols"
 msgstr "Symbols"
 
 #: src/lego/pages/components/ModelViewport.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SymmetrySection.tsx
 msgid "Symmetry"
 msgstr "Symmetry"
 
@@ -46826,6 +46877,10 @@ msgstr "Top radius"
 #: src/lego/roundShape.ts
 msgid "Top radius must be 0 or more and below the bottom radius."
 msgstr "Top radius must be 0 or more and below the bottom radius."
+
+#: src/mapconv/symmetryText.ts
+msgid "Top to bottom"
+msgstr "Top to bottom"
 
 #: src/lego/shortcuts.ts
 msgid "Top view, with no perspective"

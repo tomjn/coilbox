@@ -21422,6 +21422,14 @@ msgstr "Bare våpentypen DGun. Siktingen tar ikke hensyn til fallet."
 msgid "Diagnostics ({diagnosticCount})"
 msgstr "Diagnosemeldinger ({diagnosticCount})"
 
+#: src/mapconv/symmetryText.ts
+msgid "Diagonal, top left to bottom right"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "Diagonal, top right to bottom left"
+msgstr ""
+
 #: src/hub/preview.ts
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -26770,6 +26778,10 @@ msgstr "kanon, tung"
 msgid "half the texture's size"
 msgstr ""
 
+#: src/mapconv/symmetryText.ts
+msgid "Half turn"
+msgstr ""
+
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
 msgid "Hand them over"
@@ -30653,6 +30665,10 @@ msgstr "Utelatt: {sections}"
 msgid "Left the Open Annihilation battle"
 msgstr "Forlot Open Annihilation-kampen"
 
+#: src/mapconv/symmetryText.ts
+msgid "Left to right"
+msgstr ""
+
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
 msgid "left: {leaveReason}"
@@ -32947,6 +32963,26 @@ msgstr "Speilvend nye deler mens du plasserer dem"
 msgid "Mirror UVs"
 msgstr "Speilvend UV-er"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+msgid "Mirror what I place"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "Mirror: left to right"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "Mirror: top left to bottom right"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "Mirror: top right to bottom left"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "Mirror: top to bottom"
+msgstr ""
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
 msgid "Mirrored twin"
@@ -34078,6 +34114,14 @@ msgstr ""
 #, fuzzy
 msgid "Needs a recording of the match."
 msgstr "Trenger et opptak av kampen."
+
+#: src/mapconv/symmetryText.ts
+msgid "Needs a square map."
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "Needs a square map. This one is {worldWidth} by {worldHeight}."
+msgstr ""
 
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -36562,6 +36606,7 @@ msgstr "ingen"
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -41580,6 +41625,10 @@ msgstr "Python"
 #, fuzzy
 msgid "quadruple system, {names}"
 msgstr "firedobbelt system, {names}"
+
+#: src/mapconv/symmetryText.ts
+msgid "Quarter turn"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -50169,6 +50218,8 @@ msgid "Symbols"
 msgstr "Symboler"
 
 #: src/lego/pages/components/ModelViewport.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Symmetry"
 msgstr "Symmetri"
@@ -56968,6 +57019,10 @@ msgstr "Toppradius"
 #, fuzzy
 msgid "Top radius must be 0 or more and below the bottom radius."
 msgstr "Toppradius må være 0 eller mer og under bunnradiusen."
+
+#: src/mapconv/symmetryText.ts
+msgid "Top to bottom"
+msgstr ""
 
 #: src/lego/shortcuts.ts
 #, fuzzy
