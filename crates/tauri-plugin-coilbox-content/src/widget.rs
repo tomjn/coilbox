@@ -15,7 +15,7 @@ use picoframe_core::CliResult;
 use serde_json::json;
 use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Runtime};
 
 /// The tree under the widget's source directory that is installed. `tests/`
 /// and the README sit beside it and never are.
@@ -363,10 +363,7 @@ pub fn remove(widget: Widget, root: &Path) -> Result<Vec<String>, String> {
 /// Where the bundled widget lives, or a message when this build has none to
 /// offer.
 fn widget_dir<R: Runtime>(app: &AppHandle<R>, widget: Widget) -> Result<PathBuf, String> {
-    let bundled = app
-        .path()
-        .resource_dir()
-        .ok()
+    let bundled = coilbox_portable::resource_dir(app)
         .and_then(|dir| bundled_widget_dir(widget, &dir, |path| path.is_dir()));
     bundled
         .or_else(|| source_tree_widget_dir(widget))

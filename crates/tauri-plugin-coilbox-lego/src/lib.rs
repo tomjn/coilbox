@@ -42,7 +42,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use tauri::{
     plugin::{Builder, TauriPlugin},
-    AppHandle, Emitter, Manager, Runtime,
+    AppHandle, Emitter, Runtime,
 };
 
 /// Generous for a bounded thumbnail and small enough that a mistake cannot fill
@@ -315,7 +315,7 @@ pub fn legopack_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
         return Some(dir);
     }
 
-    let resources = app.path().resource_dir().ok();
+    let resources = coilbox_portable::resource_dir(app);
     if let Some(dir) = resources
         .as_deref()
         .and_then(|d| bundled_pack_dir(d, |dir| dir.is_dir()))

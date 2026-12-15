@@ -14,7 +14,7 @@
 use coilbox_springlua::{resolve_case, SpringLua};
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Runtime};
 
 /// The trees a game vendors. `tests/` and `README.md` sit outside them on
 /// purpose and are never installed. The licence notice is written beside them
@@ -76,10 +76,7 @@ fn bundled_runtime_dir(resource_dir: &Path, is_dir: impl Fn(&Path) -> bool) -> O
 /// `tauri dev` there are no resources beside the binary at all, hence the
 /// source-tree fallback in debug builds.
 pub fn runtime_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
-    let bundled = app
-        .path()
-        .resource_dir()
-        .ok()
+    let bundled = coilbox_portable::resource_dir(app)
         .and_then(|dir| bundled_runtime_dir(&dir, |path| path.is_dir()));
     if bundled.is_some() {
         return bundled;
