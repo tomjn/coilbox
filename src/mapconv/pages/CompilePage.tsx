@@ -132,6 +132,7 @@ import {
   MipTextureOptions,
   SourceMapsOptions,
 } from "./components/AdvancedOptions";
+import { FeatureToolProvider } from "./components/featureToolContext";
 import { HelpTip, LearnMore, WIKI } from "./components/Help";
 import { LayerSwitches } from "./components/LayerSwitches";
 import {
@@ -169,6 +170,7 @@ import {
 } from "./components/previewLayout";
 import { Section } from "./components/Section";
 import { SymmetrySection } from "./components/SymmetrySection";
+import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
@@ -915,6 +917,8 @@ export default function CompilePage() {
     setToolId(id);
     // The Metal tool works on what the Metal layer shows.
     if (id === "metal") setLayer("metal", true);
+    // The Features tool works on what the Features layer shows.
+    if (id === "features") setLayer("features", true);
   }
   const metalWhyNot = !metalPath
     ? t`Choose a metal map to see where the metal is.`
@@ -931,6 +935,7 @@ export default function CompilePage() {
     docFeatures: mapDoc.doc.features,
     refresh: pickId,
     on: layersOn.has("features"),
+    picking: tool.id === "features",
   });
   const featuresWhyNot = features.loading
     ? t`Reading the features…`
@@ -1018,6 +1023,22 @@ export default function CompilePage() {
     },
     onNeedAmount: () => setAskedForAmount((n) => n + 1),
   });
+  // Placing, moving, selecting and removing features under the Features tool.
+  const featureTool = useFeatureToolState({
+    active: tool.id === "features" && mapDoc.ready,
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    groundAt,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    rule: mirrorRule,
+    files: features,
+  });
+  const selectFeatures = featureTool.select;
+  // A selection from another project would point at features that are not there.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
+  useEffect(() => selectFeatures([]), [docFolder, pickId, selectFeatures]);
   /** Turn the camera to a spot, as the scenario editor turns it to a unit. */
   function focusOnSpot(index: number) {
     const spot = savedSpots[index];
@@ -1323,7 +1344,9 @@ export default function CompilePage() {
                   {tool.panel && (
                     <div className="rounded-md border border-border bg-card p-4">
                       <h2 className="mb-3 text-sm font-medium">{tool.label}</h2>
-                      <tool.panel doc={mapDoc.doc} change={changeDoc} />
+                      <FeatureToolProvider value={featureTool}>
+                        <tool.panel doc={mapDoc.doc} change={changeDoc} />
+                      </FeatureToolProvider>
                     </div>
                   )}
                   {mapinfoReadError && (

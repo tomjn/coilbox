@@ -1,0 +1,197 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@picoframe/frame";
+import { useMemo } from "react";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { useGameUnits } from "@/content/useGameUnits";
+import { FeaturePickerButton } from "@/scenario/pages/components/FeaturePicker";
+import {
+  deleteFeatures,
+  deleteType,
+  featuresOfType,
+  moveFeatures,
+  normalRot,
+  setAngle,
+  typeCounts,
+} from "../../featureEdits";
+import type { MapFeature } from "../../mapDoc";
+import type { MirrorRule } from "../../metalEdits";
+import { useMirror } from "../../useMirror";
+import { CommitField, parseNumber } from "./CommitField";
+import { useFeatureTool } from "./featureToolContext";
+import type { MapToolPanelProps } from "./mapTools";
+
+/** A number as the fields show it: at most two places. */
+const round = (n: number) => String(Math.round(n * 100) / 100);
+
+/**
+ * The Features tool's panel: the offer to take what the project's files place,
+ * the type to place and its angle, the selected feature's position and angle,
+ * and every type placed with its count. Every change goes through `change`, so
+ * the rail's undo takes it back.
+ */
+export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
+  const { t } = useLingui();
+  const tool = useFeatureTool();
+  const { symmetry, worldWidth, worldHeight, mirror } = useMirror();
+  const rule: MirrorRule = { symmetry, worldWidth, worldHeight, on: mirror };
+  const features = doc.features;
+  const selected = tool.selected.filter((i) => !!features[i]);
+  const one = selected.length === 1 ? features[selected[0]] : undefined;
+
+  const { units } = useGameUnits(tool.gameName);
+  const unitNames = useMemo(
+    () => new Set(units.map((u) => u.name.toLowerCase())),
+    [units],
+  );
+
+  const setFeatures = (next: MapFeature[]) =>
+    change({ ...doc, features: next });
+
+  const commitAxis = (axis: "x" | "z") => (text: string) => {
+    const n = parseNumber(text);
+    if (n === null || !one) return;
+    const edit = moveFeatures(
+      features,
+      selected,
+      { x: 0, z: 0, [axis]: n - one[axis] },
+      rule,
+    );
+    setFeatures(edit.features);
+    tool.select(edit.selected);
+  };
+
+  const commitAngle = (text: string) => {
+    const n = parseNumber(text);
+    if (n === null) return;
+    if (!one) {
+      tool.setAngle(normalRot(n));
+      return;
+    }
+    const edit = setAngle(features, selected[0], n, rule);
+    setFeatures(edit.features);
+    tool.select(edit.selected);
+  };
+
+  const counts = typeCounts(features);
+  const selectedTypes = new Set(
+    selected.map((i) => features[i].name.toLowerCase()),
+  );
+  const onlyType =
+    selectedTypes.size === 1 ? features[selected[0]].name : undefined;
+  const ofOnlyType = onlyType ? featuresOfType(features, onlyType).length : 0;
+
+  return (
+    <div className="space-y-4">
+      {features.length === 0 && tool.offer.length > 0 && (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setFeatures(tool.offer);
+            tool.select([]);
+          }}
+        >
+          {t`Use the ${tool.offer.length} features this folder places`}
+        </Button>
+      )}
+      <FeaturePickerButton
+        features={tool.types}
+        units={unitNames}
+        value={tool.chosen}
+        onValueChange={tool.choose}
+        onClear={() => tool.choose("")}
+        loading={tool.typesLoading}
+        source={tool.source}
+        className="w-full"
+      />
+      <div className="flex items-center gap-2">
+        <Switch
+          id="mapconv-random-angle"
+          checked={tool.randomAngle}
+          onCheckedChange={tool.setRandomAngle}
+        />
+        <Label htmlFor="mapconv-random-angle" className="text-sm font-normal">
+          <Trans>Random angle</Trans>
+        </Label>
+      </div>
+      {selected.length > 1 ? (
+        <p className="text-sm">{t`${selected.length} features selected`}</p>
+      ) : (
+        <CommitField
+          label={t`Angle`}
+          value={round(one ? one.rot : tool.angle)}
+          onCommit={commitAngle}
+        />
+      )}
+      {one && (
+        <div className="grid grid-cols-2 gap-3">
+          <CommitField
+            label={t`X`}
+            value={round(one.x)}
+            onCommit={commitAxis("x")}
+          />
+          <CommitField
+            label={t`Z`}
+            value={round(one.z)}
+            onCommit={commitAxis("z")}
+          />
+        </div>
+      )}
+      {selected.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              const edit = deleteFeatures(features, selected, rule);
+              setFeatures(edit.features);
+              tool.select(edit.selected);
+            }}
+          >
+            {selected.length === 1 ? (
+              <Trans>Delete feature</Trans>
+            ) : (
+              <Trans>Delete {selected.length} features</Trans>
+            )}
+          </Button>
+          {onlyType && ofOnlyType > selected.length && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                const edit = deleteType(features, onlyType);
+                setFeatures(edit.features);
+                tool.select(edit.selected);
+              }}
+            >
+              {t`Delete all ${ofOnlyType} of ${onlyType}`}
+            </Button>
+          )}
+        </div>
+      )}
+      {counts.length > 0 && (
+        <ul aria-label={t`Types placed`} className="max-h-48 overflow-auto">
+          {counts.map(({ name, count }) => {
+            const all = featuresOfType(features, name);
+            const on = all.length > 0 && all.every((i) => selected.includes(i));
+            return (
+              <li key={name.toLowerCase()}>
+                <Button
+                  size="sm"
+                  variant={on ? "default" : "ghost"}
+                  className="w-full justify-between font-normal"
+                  aria-pressed={on}
+                  onClick={() => tool.select(all)}
+                >
+                  <span className="truncate">{name}</span>
+                  <span>{count}</span>
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

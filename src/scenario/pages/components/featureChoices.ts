@@ -51,7 +51,7 @@ export function featureChoices(
   for (const feature of features) {
     if (
       q &&
-      !feature.name.includes(q) &&
+      !feature.name.toLowerCase().includes(q) &&
       !(feature.object ?? "").toLowerCase().includes(q)
     ) {
       continue;

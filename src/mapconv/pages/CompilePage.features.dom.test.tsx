@@ -149,6 +149,10 @@ function features(over: Record<string, unknown> = {}) {
     chooseGame: vi.fn(),
     set: SET,
     unmodelled: ["nosuch", "wreck"],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
     ...over,
   };
 }
@@ -162,11 +166,16 @@ function setup() {
   );
 }
 
-/** The chip, not the Source maps section's field of the same name. */
+/** The chip, not the Source maps section's field of the same name or the
+ *  Features tool in the rail. */
 const chip = () => {
   const found = screen
     .getAllByRole("button", { name: /^Features( \d+)?$/ })
-    .find((b) => b.hasAttribute("aria-pressed"));
+    .find(
+      (b) =>
+        b.hasAttribute("aria-pressed") &&
+        !b.closest("[data-slot=button-group]"),
+    );
   if (!found) throw new Error("no Features chip");
   return found as HTMLButtonElement;
 };

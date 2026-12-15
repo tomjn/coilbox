@@ -1510,6 +1510,11 @@ msgstr ""
 msgid "{0} elmos from the nearest start"
 msgstr ""
 
+#. placeholder {0}: selected.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "{0} features selected"
+msgstr ""
+
 #. placeholder {0}: d.asset
 #: src/content/gameSourceRows.ts
 #, fuzzy
@@ -12467,6 +12472,10 @@ msgstr "Und {more} weitere. Verdeckte Teile verschwenden insgesamt {triangles, p
 msgid "and remix it again to get one that plays on {gameType}."
 msgstr "und remixen Sie ihn erneut, um einen zu erhalten, der auf {gameType} läuft."
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Angle"
+msgstr ""
+
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #, fuzzy
 msgid "Angle (°)"
@@ -17059,6 +17068,10 @@ msgstr "Klicken Sie auf den Boden, um Punkte hinzuzufügen."
 msgid "Click the ground to place a metal spot. Drag a spot to move it."
 msgstr ""
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several."
+msgstr ""
+
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
 msgid "Click the ground to put one down. Escape stops placing."
@@ -20872,6 +20885,11 @@ msgstr "„{name}“ löschen? Dies lässt sich nicht rückgängig machen."
 msgid "Delete (Backspace)"
 msgstr "Löschen (Rücktaste)"
 
+#. placeholder {0}: selected.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete {0} features"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Delete {actionName}"
@@ -21005,6 +21023,10 @@ msgstr "Konto löschen…"
 msgid "Delete all {count} of them"
 msgstr "Alle {count} löschen"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete all {ofOnlyType} of {onlyType}"
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "Delete analysis"
@@ -21023,6 +21045,10 @@ msgstr "Engine {version} löschen"
 #, fuzzy
 msgid "Delete engine {version}?"
 msgstr "Engine {version} löschen?"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete feature"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -24365,6 +24391,7 @@ msgstr "Empfohlene Spiele"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
 msgid "Features"
@@ -41919,6 +41946,10 @@ msgstr "steigt an"
 msgid "Random"
 msgstr "Zufällig"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Random angle"
+msgstr ""
+
 #: src/play/presetParts.ts
 #, fuzzy
 msgid "Random positions"
@@ -57785,6 +57816,10 @@ msgstr "Typkarte (-z)"
 msgid "Type your message..."
 msgstr "Nachricht eingeben…"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Types placed"
+msgstr ""
+
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "uberserver folder"
 msgstr ""
@@ -59113,6 +59148,11 @@ msgstr "Gemeinsame verwenden"
 #, fuzzy
 msgid "Use suggestions"
 msgstr "Vorschläge verwenden"
+
+#. placeholder {0}: tool.offer.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Use the {0} features this folder places"
+msgstr ""
 
 #. placeholder {0}: layout.length
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -61595,6 +61635,7 @@ msgstr "Version {writtenVersion} geschrieben nach:"
 msgid "x"
 msgstr "x"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
 msgstr ""
@@ -62310,6 +62351,7 @@ msgstr "Ihre, kopiert aus {copySource}, anstelle der des Spiels"
 msgid "z"
 msgstr "z"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "Z"
 msgstr ""

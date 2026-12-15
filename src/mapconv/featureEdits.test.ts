@@ -1,0 +1,517 @@
+import { describe, expect, it } from "vitest";
+
+import type { FeatureType } from "@/content/bindings";
+import {
+  boxSelect,
+  clampMove,
+  deleteFeatures,
+  deleteType,
+  featuresOfType,
+  GEO_VENT,
+  moveFeatures,
+  nearestWithin,
+  normalRot,
+  nudgeFor,
+  placeFeature,
+  randomRot,
+  setAngle,
+  turnFeatures,
+  turnFor,
+  typeCounts,
+  withGeoVent,
+} from "./featureEdits";
+import type { MapFeature } from "./mapDoc";
+import type { MirrorRule } from "./metalEdits";
+import type { Symmetry } from "./symmetry";
+
+const W = 1024;
+
+const rule = (symmetry: Symmetry = "none", on = true): MirrorRule => ({
+  symmetry,
+  worldWidth: W,
+  worldHeight: W,
+  on,
+});
+
+const tree = (x: number, z: number, rot = 0): MapFeature => ({
+  name: "treetype0",
+  x,
+  z,
+  rot,
+});
+
+describe("placeFeature", () => {
+  it("adds the feature facing the angle and selects it", () => {
+    const edit = placeFeature(
+      [tree(1, 1)],
+      { name: "rock", at: { x: 100, z: 200 }, rot: 45 },
+      rule(),
+    );
+    expect(edit.features).toEqual([
+      tree(1, 1),
+      { name: "rock", x: 100, z: 200, rot: 45 },
+    ]);
+    expect(edit.selected).toEqual([1]);
+  });
+
+  it("holds the position on the map and the angle in 0 to 360", () => {
+    const edit = placeFeature(
+      [],
+      { name: "rock", at: { x: -5, z: 2000 }, rot: -90 },
+      rule(),
+    );
+    expect(edit.features).toEqual([{ name: "rock", x: 0, z: W, rot: 270 }]);
+  });
+
+  it("copies it across a left to right mirror, facing the mirrored way", () => {
+    const edit = placeFeature(
+      [],
+      { name: "rock", at: { x: 100, z: 200 }, rot: 30 },
+      rule("eastWest"),
+    );
+    expect(edit.features).toEqual([
+      { name: "rock", x: 100, z: 200, rot: 30 },
+      { name: "rock", x: 924, z: 200, rot: 330 },
+    ]);
+    expect(edit.selected).toEqual([0]);
+  });
+
+  it("copies it across a top to bottom mirror", () => {
+    const edit = placeFeature(
+      [],
+      { name: "rock", at: { x: 100, z: 200 }, rot: 30 },
+      rule("northSouth"),
+    );
+    expect(edit.features[1]).toEqual({
+      name: "rock",
+      x: 100,
+      z: 824,
+      rot: 150,
+    });
+  });
+
+  it("copies it across a diagonal", () => {
+    const edit = placeFeature(
+      [],
+      { name: "rock", at: { x: 100, z: 200 }, rot: 30 },
+      rule("diagonal"),
+    );
+    expect(edit.features[1]).toEqual({ name: "rock", x: 200, z: 100, rot: 60 });
+  });
+
+  it("turns a copy half a turn under a half turn symmetry", () => {
+    const edit = placeFeature(
+      [],
+      { name: "rock", at: { x: 100, z: 200 }, rot: 30 },
+      rule("centre"),
+    );
+    expect(edit.features[1]).toEqual({
+      name: "rock",
+      x: 924,
+      z: 824,
+      rot: 210,
+    });
+  });
+
+  it("makes three copies under a quarter turn, each turned a quarter more", () => {
+    const edit = placeFeature(
+      [],
+      { name: "rock", at: { x: 100, z: 200 }, rot: 30 },
+      rule("quarterTurn"),
+    );
+    expect(edit.features).toHaveLength(4);
+    expect(edit.features.map((f) => f.rot)).toEqual([30, 300, 210, 120]);
+  });
+
+  it("gives a feature on the axis no copy", () => {
+    const edit = placeFeature(
+      [],
+      { name: "rock", at: { x: 512, z: 200 }, rot: 30 },
+      rule("eastWest"),
+    );
+    expect(edit.features).toHaveLength(1);
+  });
+
+  it("gives no copy with the mirror switch off", () => {
+    const edit = placeFeature(
+      [],
+      { name: "rock", at: { x: 100, z: 200 }, rot: 30 },
+      rule("eastWest", false),
+    );
+    expect(edit.features).toHaveLength(1);
+  });
+
+  it("does not put a copy where one of that type already stands", () => {
+    const edit = placeFeature(
+      [{ name: "Rock", x: 924, z: 200, rot: 7 }],
+      { name: "rock", at: { x: 100, z: 200 }, rot: 30 },
+      rule("eastWest"),
+    );
+    expect(edit.features).toHaveLength(2);
+    expect(edit.selected).toEqual([1]);
+  });
+
+  it("puts a copy where a feature of another type stands", () => {
+    const edit = placeFeature(
+      [tree(924, 200)],
+      { name: "rock", at: { x: 100, z: 200 }, rot: 30 },
+      rule("eastWest"),
+    );
+    expect(edit.features).toHaveLength(3);
+  });
+});
+
+describe("moveFeatures", () => {
+  const edges: [string, { x: number; z: number }, { x: number; z: number }][] =
+    [
+      ["west", { x: -500, z: 0 }, { x: 0, z: 300 }],
+      ["east", { x: 5000, z: 0 }, { x: W, z: 300 }],
+      ["north", { x: 0, z: -500 }, { x: 200, z: 0 }],
+      ["south", { x: 0, z: 5000 }, { x: 200, z: W }],
+    ];
+  for (const [edge, by, to] of edges) {
+    it(`holds a feature at the ${edge} edge`, () => {
+      const edit = moveFeatures([tree(200, 300)], [0], by, rule());
+      expect(edit.features[0]).toMatchObject(to);
+    });
+  }
+
+  it("moves the feature and keeps its angle", () => {
+    const edit = moveFeatures(
+      [tree(200, 300, 40)],
+      [0],
+      { x: 8, z: -8 },
+      rule(),
+    );
+    expect(edit.features).toEqual([tree(208, 292, 40)]);
+    expect(edit.selected).toEqual([0]);
+  });
+
+  it("moves its copy to where the mirror now puts it", () => {
+    const features = [tree(100, 200, 30), tree(924, 200, 330)];
+    const edit = moveFeatures(
+      features,
+      [0],
+      { x: 20, z: 10 },
+      rule("eastWest"),
+    );
+    expect(edit.features).toEqual([tree(120, 210, 30), tree(904, 210, 330)]);
+  });
+
+  it("leaves the copy alone with the mirror switch off", () => {
+    const features = [tree(100, 200, 30), tree(924, 200, 330)];
+    const edit = moveFeatures(
+      features,
+      [0],
+      { x: 20, z: 10 },
+      rule("eastWest", false),
+    );
+    expect(edit.features).toEqual([tree(120, 210, 30), tree(924, 200, 330)]);
+  });
+
+  it("does not put back a copy the author deleted", () => {
+    const edit = moveFeatures(
+      [tree(100, 200, 30)],
+      [0],
+      { x: 20, z: 0 },
+      rule("eastWest"),
+    );
+    expect(edit.features).toEqual([tree(120, 200, 30)]);
+  });
+
+  it("does not take a feature of another type for the copy", () => {
+    const features = [tree(100, 200), { name: "rock", x: 924, z: 200, rot: 0 }];
+    const edit = moveFeatures(features, [0], { x: 20, z: 0 }, rule("eastWest"));
+    expect(edit.features[1]).toEqual({ name: "rock", x: 924, z: 200, rot: 0 });
+  });
+
+  it("drops the copy when the feature moves onto the axis", () => {
+    const features = [tree(100, 200), tree(924, 200)];
+    const edit = moveFeatures(
+      features,
+      [0],
+      { x: 412, z: 0 },
+      rule("eastWest"),
+    );
+    expect(edit.features).toEqual([tree(512, 200)]);
+    expect(edit.selected).toEqual([0]);
+  });
+
+  it("makes a copy when the feature moves off the axis", () => {
+    const edit = moveFeatures(
+      [tree(512, 200, 30)],
+      [0],
+      { x: -112, z: 0 },
+      rule("eastWest"),
+    );
+    expect(edit.features).toEqual([tree(400, 200, 30), tree(624, 200, 330)]);
+  });
+
+  describe("a selection of several", () => {
+    it("moves each by the same amount", () => {
+      const edit = moveFeatures(
+        [tree(100, 100), tree(200, 150), tree(900, 900)],
+        [0, 1],
+        { x: 8, z: 16 },
+        rule(),
+      );
+      expect(edit.features).toEqual([
+        tree(108, 116),
+        tree(208, 166),
+        tree(900, 900),
+      ]);
+      expect(edit.selected).toEqual([0, 1]);
+    });
+
+    it("stops the whole selection at an edge, so it keeps its shape", () => {
+      const edit = moveFeatures(
+        [tree(10, 100), tree(210, 100)],
+        [0, 1],
+        { x: -100, z: 0 },
+        rule(),
+      );
+      expect(edit.features).toEqual([tree(0, 100), tree(200, 100)]);
+    });
+
+    it("moves the copies of every selected feature", () => {
+      const features = [
+        tree(100, 100),
+        tree(200, 150),
+        tree(924, 100),
+        tree(824, 150),
+      ];
+      const edit = moveFeatures(
+        features,
+        [0, 1],
+        { x: 8, z: 0 },
+        rule("eastWest"),
+      );
+      expect(edit.features).toEqual([
+        tree(108, 100),
+        tree(208, 150),
+        tree(916, 100),
+        tree(816, 150),
+      ]);
+    });
+
+    it("moves a selected copy by the selection's amount, not twice", () => {
+      // Both sides are selected, so each goes where the selection takes it.
+      const features = [tree(100, 100), tree(924, 100)];
+      const edit = moveFeatures(
+        features,
+        [0, 1],
+        { x: 8, z: 0 },
+        rule("eastWest"),
+      );
+      expect(edit.features).toEqual([tree(108, 100), tree(932, 100)]);
+    });
+  });
+
+  it("answers an empty selection with the list as it was", () => {
+    const features = [tree(1, 1)];
+    expect(moveFeatures(features, [], { x: 8, z: 0 }, rule()).features).toBe(
+      features,
+    );
+    expect(
+      moveFeatures(features, [4], { x: 8, z: 0 }, rule()).selected,
+    ).toEqual([]);
+  });
+});
+
+describe("clampMove", () => {
+  it("answers the move as asked when it stays on the map", () => {
+    expect(clampMove([tree(100, 100)], [0], { x: 8, z: -8 }, W, W)).toEqual({
+      x: 8,
+      z: -8,
+    });
+  });
+
+  it("answers no move for no selection", () => {
+    expect(clampMove([tree(100, 100)], [], { x: 8, z: 8 }, W, W)).toEqual({
+      x: 0,
+      z: 0,
+    });
+  });
+});
+
+describe("turnFeatures", () => {
+  it("turns the feature and wraps past 360", () => {
+    const edit = turnFeatures([tree(1, 1, 350)], [0], 15, rule());
+    expect(edit.features[0].rot).toBe(5);
+    expect(
+      turnFeatures([tree(1, 1, 5)], [0], -15, rule()).features[0].rot,
+    ).toBe(350);
+  });
+
+  it("turns the copy the mirrored way", () => {
+    const features = [tree(100, 200, 30), tree(924, 200, 330)];
+    const edit = turnFeatures(features, [0], 15, rule("eastWest"));
+    expect(edit.features.map((f) => f.rot)).toEqual([45, 315]);
+  });
+
+  it("turns every selected feature", () => {
+    const edit = turnFeatures(
+      [tree(1, 1, 0), tree(2, 2, 90)],
+      [0, 1],
+      15,
+      rule(),
+    );
+    expect(edit.features.map((f) => f.rot)).toEqual([15, 105]);
+  });
+});
+
+describe("setAngle", () => {
+  it("faces the feature the angle, held in 0 to 360, and its copy the mirrored way", () => {
+    const features = [tree(100, 200, 30), tree(924, 200, 330)];
+    const edit = setAngle(features, 0, 400, rule("eastWest"));
+    expect(edit.features.map((f) => f.rot)).toEqual([40, 320]);
+  });
+});
+
+describe("deleteFeatures", () => {
+  it("takes the feature and its copy and selects nothing", () => {
+    const features = [tree(100, 200), tree(500, 500), tree(924, 200)];
+    const edit = deleteFeatures(features, [0], rule("eastWest"));
+    expect(edit.features).toEqual([tree(500, 500)]);
+    expect(edit.selected).toEqual([]);
+  });
+
+  it("leaves the copy with the mirror switch off", () => {
+    const features = [tree(100, 200), tree(924, 200)];
+    const edit = deleteFeatures(features, [0], rule("eastWest", false));
+    expect(edit.features).toEqual([tree(924, 200)]);
+  });
+
+  it("takes every selected feature", () => {
+    const features = [tree(1, 1), tree(2, 2), tree(3, 3)];
+    expect(deleteFeatures(features, [0, 2], rule()).features).toEqual([
+      tree(2, 2),
+    ]);
+  });
+});
+
+describe("types", () => {
+  const features: MapFeature[] = [
+    { name: "rock", x: 1, z: 1, rot: 0 },
+    { name: "Tree", x: 2, z: 2, rot: 0 },
+    { name: "tree", x: 3, z: 3, rot: 0 },
+    { name: "rock", x: 4, z: 4, rot: 0 },
+    { name: "rock", x: 5, z: 5, rot: 0 },
+  ];
+
+  it("counts each type, with names that differ in case as one", () => {
+    expect(typeCounts(features)).toEqual([
+      { name: "rock", count: 3 },
+      { name: "Tree", count: 2 },
+    ]);
+  });
+
+  it("finds every feature of a type", () => {
+    expect(featuresOfType(features, "TREE")).toEqual([1, 2]);
+    expect(featuresOfType(features, "wreck")).toEqual([]);
+  });
+
+  it("deletes every feature of a type", () => {
+    const edit = deleteType(features, "Rock");
+    expect(edit.features.map((f) => f.name)).toEqual(["Tree", "tree"]);
+    expect(edit.selected).toEqual([]);
+  });
+});
+
+describe("boxSelect", () => {
+  const points = [
+    { x: 10, y: 10 },
+    { x: 50, y: 50 },
+    null,
+    { x: 90, y: 20 },
+    { x: 100, y: 100 },
+  ];
+
+  it("selects the points inside, whichever corner is dragged from", () => {
+    expect(boxSelect(points, { x: 0, y: 0 }, { x: 60, y: 60 })).toEqual([0, 1]);
+    expect(boxSelect(points, { x: 60, y: 60 }, { x: 0, y: 0 })).toEqual([0, 1]);
+  });
+
+  it("counts the edges and skips what is off screen", () => {
+    expect(boxSelect(points, { x: 50, y: 50 }, { x: 100, y: 100 })).toEqual([
+      1, 4,
+    ]);
+  });
+
+  it("selects nothing from an empty box", () => {
+    expect(boxSelect(points, { x: 60, y: 60 }, { x: 80, y: 80 })).toEqual([]);
+  });
+});
+
+describe("nearestWithin", () => {
+  const points = [{ x: 10, y: 10 }, null, { x: 20, y: 10 }];
+
+  it("finds the nearest inside the radius", () => {
+    expect(nearestWithin(points, { x: 18, y: 10 }, 14)).toBe(2);
+  });
+
+  it("finds nothing past the radius", () => {
+    expect(nearestWithin(points, { x: 60, y: 60 }, 14)).toBeNull();
+  });
+});
+
+describe("keys", () => {
+  it("moves 8 elmos an arrow", () => {
+    expect(nudgeFor("ArrowLeft")).toEqual({ x: -8, z: 0 });
+    expect(nudgeFor("ArrowRight")).toEqual({ x: 8, z: 0 });
+    expect(nudgeFor("ArrowUp")).toEqual({ x: 0, z: -8 });
+    expect(nudgeFor("ArrowDown")).toEqual({ x: 0, z: 8 });
+    expect(nudgeFor("a")).toBeNull();
+  });
+
+  it("turns 15 degrees a bracket", () => {
+    expect(turnFor("]")).toBe(15);
+    expect(turnFor("[")).toBe(-15);
+    expect(turnFor("a")).toBeNull();
+  });
+});
+
+describe("angles", () => {
+  it("holds an angle in 0 to 360", () => {
+    expect(normalRot(-30)).toBe(330);
+    expect(normalRot(360)).toBe(0);
+    expect(normalRot(725)).toBe(5);
+  });
+
+  it("draws a whole number of degrees from the generator", () => {
+    expect(randomRot(() => 0)).toBe(0);
+    expect(randomRot(() => 0.5)).toBe(180);
+    expect(randomRot(() => 0.99999)).toBe(359);
+  });
+});
+
+describe("withGeoVent", () => {
+  const type = (name: string): FeatureType => ({
+    name,
+    footprintX: 1,
+    footprintZ: 1,
+    metal: 0,
+    energy: 0,
+    reclaimable: false,
+    blocking: false,
+  });
+
+  it("adds the vent in name order", () => {
+    const names = withGeoVent([type("agorm"), type("treetype0")]).map(
+      (t) => t.name,
+    );
+    expect(names).toEqual(["agorm", GEO_VENT, "treetype0"]);
+  });
+
+  it("adds it last when it comes last", () => {
+    expect(withGeoVent([type("agorm")]).map((t) => t.name)).toEqual([
+      "agorm",
+      GEO_VENT,
+    ]);
+  });
+
+  it("keeps a game's own vent", () => {
+    const own = [type("geovent")];
+    expect(withGeoVent(own).map((t) => t.name)).toEqual(["geovent"]);
+  });
+});
