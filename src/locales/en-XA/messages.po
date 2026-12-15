@@ -2653,6 +2653,10 @@ msgstr ""
 msgid "{full} full, {partial} partial, {none} none"
 msgstr ""
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "{full}° or steeper"
+msgstr ""
+
 #: src/blueprint/pages/components/SubstitutionPanel.tsx
 msgid "{game} brought by this game's own published table"
 msgstr ""
@@ -7258,6 +7262,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "0.5 in each channel means no change; 1.0 is twice as bright."
+msgstr ""
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "0° flat"
 msgstr ""
 
 #: src/mapconv/compression.ts
@@ -13072,6 +13080,10 @@ msgstr ""
 msgid "Cannot follow {name}"
 msgstr ""
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Cannot go"
+msgstr ""
+
 #: src/runlite/unitLimit.ts
 msgid "Cannot launch without unit data"
 msgstr ""
@@ -16141,6 +16153,7 @@ msgid "Could not look for extension packs: {reason}"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Could not measure the map: {error}"
 msgstr ""
 
@@ -16295,11 +16308,16 @@ msgstr ""
 msgid "Could not read the game's units: {0}"
 msgstr ""
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Could not read the game's units: {unitsError}"
+msgstr ""
+
 #: src/deeplink/hubReplay.ts
 msgid "Could not read the hub's list of replays: {reason}"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Could not read the map's heights: {heightsError}"
 msgstr ""
 
@@ -16796,6 +16814,10 @@ msgstr ""
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
 msgid "Custom parameters"
+msgstr ""
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Cut off from the largest area"
 msgstr ""
 
 #: src/multiplayer/ConsoleDrawer.tsx
@@ -24869,6 +24891,10 @@ msgstr ""
 msgid "Kind of event"
 msgstr ""
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Kind of unit the Passable layer shows"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 msgid "Kind: {kindLabel}"
 msgstr ""
@@ -29077,6 +29103,7 @@ msgid "No game installed"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "No game installed."
 msgstr ""
 
@@ -32798,6 +32825,7 @@ msgid "Passability"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Passable"
 msgstr ""
 
@@ -35022,7 +35050,12 @@ msgid "Reading the game's files…"
 msgstr ""
 
 #: src/lego/pages/components/ScanSkeletons.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Reading the game's units…"
+msgstr ""
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Reading the heightmap…"
 msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
@@ -40043,6 +40076,7 @@ msgid "Sliding on the face, offset {slidBy}, in steps of {steppedBy}. Hold Alt t
 msgstr ""
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Slope"
 msgstr ""
 
@@ -42925,6 +42959,7 @@ msgid "The game could not be read"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "The game declares no movement classes."
 msgstr ""
 

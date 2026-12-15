@@ -10,18 +10,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  useScanTargetSelection,
-  useUnitsyncGameHeaders,
-  useUnitsyncScan,
-} from "@/content/config";
+import { useUnitsyncGameHeaders } from "@/content/config";
 import { mapconvThumbUrl } from "@/lib/assetUrl";
-import { withoutGeneratedGames } from "@/lib/generatedGames";
 import { errorText } from "@/lib/helpers";
 import { readHeightGrid } from "@/placement/terrain";
-import { useSkirmishDraft } from "@/play/drafts";
 import { GamePickerField } from "@/play/pages/components/GamePickerButton";
-import { withinGameFilter } from "@/profile/gameScope";
 import { useUnitDefs } from "@/workshop/config";
 import { mcReadMapinfo, mcSmfHeights } from "../../bindings";
 import { readMetalGrid } from "../../metalGrid";
@@ -38,6 +31,13 @@ import {
 } from "../../playability";
 import { measureOffThread } from "../../playabilityJobs";
 import { MetalFigures } from "./MetalFigures";
+import { usePlayabilityGame } from "./usePlayabilityGame";
+
+/** A game choice the caller holds. */
+export interface GameChoice {
+  name: string;
+  onChange: (next: string | ((prev: string) => string)) => void;
+}
 
 /**
  * Whether a map is playable, as numbers and no verdict (issue #2169): for each
@@ -55,7 +55,10 @@ export function PlayabilityPanel({
   starts,
   metal,
   part,
+  game: choice,
 }: {
+  /** The game measured with. Left out, the panel holds its own. */
+  game?: GameChoice;
   /** The map's corner heights, or null while they are read. */
   heights: Heights | null;
   /** Why the heights could not be read. */
@@ -81,28 +84,17 @@ export function PlayabilityPanel({
   part?: "movement" | "economy" | "metal";
 }) {
   const { t } = useLingui();
-  const { selected } = useScanTargetSelection();
-  const scan = useUnitsyncScan(selected?.enginePath, selected?.rootPath);
-  const games = useMemo(
-    () => withinGameFilter(withoutGeneratedGames(scan.data?.games ?? [])),
-    [scan.data],
+  const own = useState("");
+  const gameName = choice?.name ?? own[0];
+  const setGameName = choice?.onChange ?? own[1];
+  const { selected, scan, games, game } = usePlayabilityGame(
+    gameName,
+    setGameName,
   );
   const { headers } = useUnitsyncGameHeaders(
     selected?.enginePath,
     selected?.rootPath,
   );
-  const [draft] = useSkirmishDraft();
-  const [gameName, setGameName] = useState("");
-  useEffect(() => {
-    if (games.length === 0) return;
-    const known = games.find((g) => g.name === draft.gameName);
-    setGameName((prev) =>
-      games.some((g) => g.name === prev)
-        ? prev
-        : ((known ?? games[0])?.name ?? ""),
-    );
-  }, [games, draft.gameName]);
-  const game = games.find((g) => g.name === gameName);
   const defs = useUnitDefs(
     selected?.enginePath,
     selected?.rootPath,
@@ -402,7 +394,9 @@ export function CompiledPlayability({
   smfPath,
   outDir,
   starts,
+  game,
 }: {
+  game?: GameChoice;
   smfPath: string;
   /** The folder the compile wrote to, whose `mapinfo.lua` holds the map's
    *  `extractorRadius` when it sets one. */
@@ -467,6 +461,7 @@ export function CompiledPlayability({
       heights={heights}
       heightsError={error}
       starts={starts}
+      game={game}
       metal={{ grid: metalGrid, error: metalError, extractorRadius }}
     />
   );

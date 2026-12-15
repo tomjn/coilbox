@@ -3204,6 +3204,10 @@ msgstr "{front} et {last}"
 msgid "{full} full, {partial} partial, {none} none"
 msgstr "{full} complets, {partial} partiels, {none} aucun"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "{full}° or steeper"
+msgstr ""
+
 #: src/blueprint/pages/components/SubstitutionPanel.tsx
 #, fuzzy
 msgid "{game} brought by this game's own published table"
@@ -8888,6 +8892,10 @@ msgstr ""
 #, fuzzy
 msgid "0.5 in each channel means no change; 1.0 is twice as bright."
 msgstr "0,5 dans chaque canal signifie aucun changement ; 1,0 est deux fois plus lumineux."
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "0° flat"
+msgstr ""
 
 #: src/mapconv/compression.ts
 #, fuzzy
@@ -15898,6 +15906,10 @@ msgstr "Ne peut pas être listé comme modifications d’unités. C’est un pro
 msgid "Cannot follow {name}"
 msgstr "Impossible de suivre {name}"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Cannot go"
+msgstr ""
+
 #: src/runlite/unitLimit.ts
 #, fuzzy
 msgid "Cannot launch without unit data"
@@ -19614,6 +19626,7 @@ msgid "Could not look for extension packs: {reason}"
 msgstr "Impossible de chercher les packs d’extension : {reason}"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Could not measure the map: {error}"
 msgstr "Impossible de mesurer la carte : {error}"
@@ -19802,11 +19815,16 @@ msgstr "Impossible de lire les bitmaps du jeu, les effets sont donc dessinés co
 msgid "Could not read the game's units: {0}"
 msgstr "Impossible de lire les unités du jeu : {0}"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Could not read the game's units: {unitsError}"
+msgstr ""
+
 #: src/deeplink/hubReplay.ts
 msgid "Could not read the hub's list of replays: {reason}"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Could not read the map's heights: {heightsError}"
 msgstr "Impossible de lire les hauteurs de la carte : {heightsError}"
@@ -20417,6 +20435,10 @@ msgstr "Effets d’explosion personnalisés : coilbox ne peut pas en afficher, 
 #, fuzzy
 msgid "Custom parameters"
 msgstr "Paramètres personnalisés"
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Cut off from the largest area"
+msgstr ""
 
 #: src/multiplayer/ConsoleDrawer.tsx
 #, fuzzy
@@ -30201,6 +30223,10 @@ msgstr "Type"
 msgid "Kind of event"
 msgstr "Type d’événement"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Kind of unit the Passable layer shows"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Kind: {kindLabel}"
@@ -35296,6 +35322,7 @@ msgid "No game installed"
 msgstr "Aucun jeu installé"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "No game installed."
 msgstr "Aucun jeu installé."
@@ -39848,6 +39875,7 @@ msgid "Passability"
 msgstr "Praticabilité"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Passable"
 msgstr "Praticable"
@@ -42555,9 +42583,14 @@ msgid "Reading the game's files…"
 msgstr "Lecture des fichiers du jeu…"
 
 #: src/lego/pages/components/ScanSkeletons.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Reading the game's units…"
 msgstr "Lecture des unités du jeu…"
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Reading the heightmap…"
+msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
 msgid "Reading the hub's listing."
@@ -48633,6 +48666,7 @@ msgid "Sliding on the face, offset {slidBy}, in steps of {steppedBy}. Hold Alt t
 msgstr "Glissement sur la face, décalage {slidBy}, par pas de {steppedBy}. Maintenez Alt pour placer librement et détacher"
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Slope"
 msgstr "Pente"
@@ -52145,6 +52179,7 @@ msgid "The game could not be read"
 msgstr "Le jeu n’a pas pu être lu"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "The game declares no movement classes."
 msgstr "Le jeu ne déclare aucune classe de déplacement."

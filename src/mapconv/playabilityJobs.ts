@@ -3,35 +3,39 @@ import {
   type Playability,
   type PlayabilityJob,
 } from "./playability";
+import {
+  paintTerrain,
+  type TerrainJob,
+  type TerrainPicture,
+} from "./terrainLayers";
 
 /**
- * {@link measurePlayability} on a worker of its own, because a large map is
- * seconds of arithmetic. Where there is no `Worker`, which is the test runner,
- * it runs here. The signal stops the worker, so a page that moves on to
- * another map or game does not wait for the last one.
+ * One job on a worker of its own, because a large map is seconds of
+ * arithmetic. Where there is no `Worker`, which is the test runner, it runs
+ * here. The signal stops the worker, so a page that moves on to another map or
+ * game does not wait for the last one.
  */
-export function measureOffThread(
-  job: PlayabilityJob,
+function offThread<J, R>(
+  job: J,
+  here: (job: J) => R,
+  start: () => Worker,
   signal?: AbortSignal,
-): Promise<Playability> {
+): Promise<R> {
   if (signal?.aborted) {
     return Promise.reject(new DOMException("measuring stopped", "AbortError"));
   }
   if (typeof Worker === "undefined") {
-    return Promise.resolve().then(() => measurePlayability(job));
+    return Promise.resolve().then(() => here(job));
   }
   return new Promise((resolve, reject) => {
-    const worker = new Worker(
-      new URL("./playability.worker.ts", import.meta.url),
-      { type: "module" },
-    );
+    const worker = start();
     const stop = () => {
       worker.terminate();
       reject(new DOMException("measuring stopped", "AbortError"));
     };
     signal?.addEventListener("abort", stop, { once: true });
     worker.onmessage = (
-      event: MessageEvent<{ result?: Playability; error?: string }>,
+      event: MessageEvent<{ result?: R; error?: string }>,
     ) => {
       signal?.removeEventListener("abort", stop);
       worker.terminate();
@@ -46,4 +50,36 @@ export function measureOffThread(
     };
     worker.postMessage(job);
   });
+}
+
+/** {@link measurePlayability} off the main thread. */
+export function measureOffThread(
+  job: PlayabilityJob,
+  signal?: AbortSignal,
+): Promise<Playability> {
+  return offThread(
+    job,
+    measurePlayability,
+    () =>
+      new Worker(new URL("./playability.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    signal,
+  );
+}
+
+/** {@link paintTerrain} off the main thread. */
+export function paintOffThread(
+  job: TerrainJob,
+  signal?: AbortSignal,
+): Promise<TerrainPicture> {
+  return offThread(
+    job,
+    paintTerrain,
+    () =>
+      new Worker(new URL("./terrainLayers.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    signal,
+  );
 }

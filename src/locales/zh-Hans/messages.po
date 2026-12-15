@@ -3204,6 +3204,10 @@ msgstr "{front} 和 {last}"
 msgid "{full} full, {partial} partial, {none} none"
 msgstr "完整 {full}，部分 {partial}，无 {none}"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "{full}° or steeper"
+msgstr ""
+
 #: src/blueprint/pages/components/SubstitutionPanel.tsx
 #, fuzzy
 msgid "{game} brought by this game's own published table"
@@ -8888,6 +8892,10 @@ msgstr ""
 #, fuzzy
 msgid "0.5 in each channel means no change; 1.0 is twice as bright."
 msgstr "每个通道为 0.5 表示不变，1.0 表示亮度加倍。"
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "0° flat"
+msgstr ""
 
 #: src/mapconv/compression.ts
 #, fuzzy
@@ -15898,6 +15906,10 @@ msgstr "无法列为对单位的改动。它是一段程序或 coilbox 不读取
 msgid "Cannot follow {name}"
 msgstr "无法关注 {name}"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Cannot go"
+msgstr ""
+
 #: src/runlite/unitLimit.ts
 #, fuzzy
 msgid "Cannot launch without unit data"
@@ -19614,6 +19626,7 @@ msgid "Could not look for extension packs: {reason}"
 msgstr "无法查找扩展包：{reason}"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Could not measure the map: {error}"
 msgstr "无法测量地图：{error}"
@@ -19802,11 +19815,16 @@ msgstr "无法读取游戏的位图，因此效果以普通圆形精灵绘制：
 msgid "Could not read the game's units: {0}"
 msgstr "无法读取游戏的单位：{0}"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Could not read the game's units: {unitsError}"
+msgstr ""
+
 #: src/deeplink/hubReplay.ts
 msgid "Could not read the hub's list of replays: {reason}"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Could not read the map's heights: {heightsError}"
 msgstr "无法读取地图的高度：{heightsError}"
@@ -20417,6 +20435,10 @@ msgstr "自定义爆炸效果：coilbox 无法渲染，但“测试”可以启�
 #, fuzzy
 msgid "Custom parameters"
 msgstr "自定义参数"
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Cut off from the largest area"
+msgstr ""
 
 #: src/multiplayer/ConsoleDrawer.tsx
 #, fuzzy
@@ -30201,6 +30223,10 @@ msgstr "类型"
 msgid "Kind of event"
 msgstr "事件类型"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Kind of unit the Passable layer shows"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Kind: {kindLabel}"
@@ -35296,6 +35322,7 @@ msgid "No game installed"
 msgstr "未安装游戏"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "No game installed."
 msgstr "未安装游戏。"
@@ -39848,6 +39875,7 @@ msgid "Passability"
 msgstr "可通行性"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Passable"
 msgstr "可通行"
@@ -42555,9 +42583,14 @@ msgid "Reading the game's files…"
 msgstr "正在读取游戏的文件…"
 
 #: src/lego/pages/components/ScanSkeletons.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Reading the game's units…"
 msgstr "正在读取游戏的单位…"
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Reading the heightmap…"
+msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
 msgid "Reading the hub's listing."
@@ -48633,6 +48666,7 @@ msgid "Sliding on the face, offset {slidBy}, in steps of {steppedBy}. Hold Alt t
 msgstr "在面上滑动，偏移 {slidBy}，步长 {steppedBy}。按住 Alt 可自由放置并断开"
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Slope"
 msgstr "坡度"
@@ -52145,6 +52179,7 @@ msgid "The game could not be read"
 msgstr "无法读取游戏"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "The game declares no movement classes."
 msgstr "游戏没有声明移动类别。"
