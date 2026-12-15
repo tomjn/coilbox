@@ -116,10 +116,8 @@ import {
   PREVIEW_WIDTH,
 } from "./components/previewLayout";
 import { Section } from "./components/Section";
-import {
-  type StartPos,
-  useStartPositionDrag,
-} from "./components/useStartPositionDrag";
+import { useStartPositionDrag } from "./components/useStartPositionDrag";
+import type { StartPos } from "./components/useStartPositionMarkers";
 
 /** The parent dir of a native path (handles both / and \ separators). */
 function dirname(p: string): string {

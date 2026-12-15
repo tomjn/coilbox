@@ -19,6 +19,7 @@ const m = vi.hoisted(() => ({
   draft: { inputPath: "", result: null } as unknown,
   saved: vi.fn(),
   readForm: vi.fn(),
+  markers: vi.fn(),
 }));
 
 const MAP_INFO = {
@@ -66,6 +67,9 @@ vi.mock("./components/mapDetailTexture", () => ({
   useFolderSplats: () => undefined,
 }));
 vi.mock("./components/PathField", () => ({ PathField: () => null }));
+vi.mock("./components/useStartPositionMarkers", () => ({
+  useStartPositionMarkers: m.markers,
+}));
 
 const FORM = {
   name: "Coast",
@@ -169,6 +173,18 @@ describe("Decompile page settings", () => {
     expect(screen.getByText("4096 × 2048 elmos")).toBeTruthy();
     // mapinfo.lua's range, which the engine uses over the header's.
     expect(screen.getByText("-50 → 300")).toBeTruthy();
+  });
+
+  it("gives the preview's markers the start positions the section shows", async () => {
+    decompile();
+    await screen.findByRole("button", { name: /^Start positions.*\(2\)$/ });
+    expect(m.markers).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        starts: FORM.startPositions,
+        worldWidth: 4096,
+        worldHeight: 2048,
+      }),
+    );
   });
 
   it("shows only the Terrain section for a map with no mapinfo.lua", async () => {
