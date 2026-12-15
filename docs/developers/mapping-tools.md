@@ -127,7 +127,7 @@ Extract mip levels also writes `mip1.png`, `mip2.png` and `mip3.png`, the ground
 The images go into the folder that holds the map's `.smf`:
 
 - A `.smf` file is decompiled where it is.
-- A `.sdz` or `.sd7` archive is first unpacked into a folder beside it, with the same name ending in `.sdd`. The images go inside that folder.
+- A `.sdz` or `.sd7` archive is first unpacked into a folder beside it, with the same name ending in `-edit.sdd`. The images go inside that folder. The copy's `mapinfo.lua` gets `-edit` on the end of its version, so `Acidic Quarry 5.17` becomes `Acidic Quarry 5.17-edit`. That keeps your copy apart from the original in game lobbies and map lists. The original archive is not changed.
 - A `.sdd` folder is decompiled in place.
 
 When it finishes, a [3D preview](#the-3d-preview) appears on the right. Under it, the page shows where the images went, the map's name, version, description and author, its minimap, a playability panel and the decompiler's output. Drag the line beside the preview to change its width, or the line under it to change how much room the result gets. In a narrow window the page is one column.
