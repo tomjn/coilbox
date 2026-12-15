@@ -14,16 +14,34 @@
 //! worker's `PlacedFeature`: the type name lowercased, and the rotation in
 //! radians with 0 facing +z (south) and a positive angle turning toward +x.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use coilbox_springlua::SpringLua;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::metal_layout::entries;
 
 /// Where the feature placer's list lives under a map's root.
 pub const PLACER_FILE: &str = "mapconfig/featureplacer/config.lua";
+
+/// The features file Compile writes from the placed features, in the project's
+/// folder. The author's own features file is never touched.
+pub const WRITTEN_FILE: &str = "coilbox-features.txt";
+
+/// The longest feature name a map file holds. The engine reads each name into a
+/// 32 byte slot (`SMFMapFile.h:62`) and needs the last byte for the end.
+pub const MAX_NAME_BYTES: usize = 31;
+
+/// A feature as `coilbox-map.json` places it (`MapFeature` in `mapDoc.ts`).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Authored {
+    pub name: String,
+    pub x: f64,
+    pub z: f64,
+    /// Degrees. 0 faces south (+z) and 90 faces east (+x).
+    pub rot: f64,
+}
 
 /// Which of the two sources placed a feature.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -206,6 +224,95 @@ pub fn read(folder: &Path, features_file: &str) -> Features {
     out
 }
 
+/// The angle to write in a features file so a feature faces `rot`, the
+/// document's angle (0 south, 90 east). The inverse of [`compiled_rotation`].
+///
+/// The engine's heading for `rot` is `rot / 360 * 65536`, whole, with 32768 a
+/// half turn. `mapcompile` stores `32767 - degrees / 360 * 65535` and the
+/// engine casts that float to a `short`, dropping the fraction toward zero. So
+/// the angle written aims at the middle of the whole heading's cell, so the
+/// cast lands on the nearest heading to `rot`. It reads `180` for a feature
+/// facing south.
+fn file_degrees(rot: f64) -> f64 {
+    let turn = (rot / 360.0 * 65536.0).round().rem_euclid(65536.0);
+    let heading = if turn >= 32768.0 {
+        turn - 65536.0
+    } else {
+        turn
+    };
+    let stored = if heading > 0.0 {
+        heading + 0.5
+    } else {
+        heading - 0.5
+    };
+    (32767.0 - stored) / 65535.0 * 360.0
+}
+
+/// A number with at most four places and no trailing zeros. A heading step is
+/// 0.0055 degrees, so four places keep each angle inside its own step.
+fn plain(n: f64) -> String {
+    let text = format!("{n:.4}");
+    let text = text.trim_end_matches('0').trim_end_matches('.');
+    if text == "-0" || text.is_empty() {
+        "0".into()
+    } else {
+        text.into()
+    }
+}
+
+/// The text of a features file for `features`, one line each:
+/// `name x y z rotation`. `y` is 0 because the engine stands a feature on the
+/// ground under its centre, and positions are whole elmos.
+///
+/// A name the map file cannot hold, over [`MAX_NAME_BYTES`] bytes, stops it and
+/// is named in the error, with the way that has no limit. So does a name that is
+/// empty or has a space, which no line can carry.
+pub fn lines(features: &[Authored]) -> Result<String, String> {
+    let mut too_long: Vec<&str> = Vec::new();
+    for feature in features {
+        let name = feature.name.as_str();
+        if name.is_empty() || name.contains(char::is_whitespace) {
+            return Err(format!(
+                "A feature is named \"{name}\", which a features file cannot hold. A name has no spaces and is not empty."
+            ));
+        }
+        if name.len() > MAX_NAME_BYTES && !too_long.contains(&name) {
+            too_long.push(name);
+        }
+    }
+    if !too_long.is_empty() {
+        let names = too_long
+            .iter()
+            .map(|n| format!("\"{n}\" ({} characters)", n.len()))
+            .collect::<Vec<_>>()
+            .join(", ");
+        return Err(format!(
+            "A map file holds feature names of up to {MAX_NAME_BYTES} characters, and the engine crashes loading a map with a longer one. Too long: {names}. Choose \"With Lua, when the match starts\" under Write the features in the Features tool, which has no limit."
+        ));
+    }
+    let mut text = String::new();
+    for feature in features {
+        text.push_str(&format!(
+            "{} {} 0 {} {}\n",
+            feature.name,
+            plain(feature.x.round()),
+            plain(feature.z.round()),
+            plain(file_degrees(feature.rot))
+        ));
+    }
+    Ok(text)
+}
+
+/// Write [`WRITTEN_FILE`] in `folder` from `features` and answer its path.
+/// Refused in a read only content folder.
+pub fn write_file(folder: &Path, features: &[Authored]) -> Result<PathBuf, String> {
+    let text = lines(features)?;
+    coilbox_portable::refuse_read_only(folder)?;
+    let path = folder.join(WRITTEN_FILE);
+    std::fs::write(&path, text).map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    Ok(path)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -336,6 +443,120 @@ mod tests {
                 ("b".to_string(), Source::FeaturePlacer)
             ]
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn authored(name: &str, x: f64, z: f64, rot: f64) -> Authored {
+        Authored {
+            name: name.into(),
+            x,
+            z,
+            rot,
+        }
+    }
+
+    /// The smallest distance round the circle between two angles in radians.
+    fn apart(a: f64, b: f64) -> f64 {
+        let turn = std::f64::consts::TAU;
+        let d = (a - b).rem_euclid(turn);
+        d.min(turn - d)
+    }
+
+    const STEP: f64 = std::f64::consts::PI / 32768.0;
+
+    #[test]
+    fn a_written_line_is_name_x_zero_z_and_the_angle_the_compiler_takes() {
+        let text = lines(&[
+            authored("wreck", 1024.0, 2048.0, 0.0),
+            authored("wreck", 1024.0, 2048.0, 90.0),
+            authored("wreck", 1024.0, 2048.0, 270.0),
+        ])
+        .unwrap();
+        // Facing south is 180 in a features file. East and west sit just off
+        // 90 and 270 because the compiler divides by 65535, not 65536.
+        assert_eq!(
+            text,
+            "wreck 1024 0 2048 180\nwreck 1024 0 2048 89.9931\nwreck 1024 0 2048 270.0014\n"
+        );
+    }
+
+    #[test]
+    fn positions_are_written_as_whole_elmos() {
+        let text = lines(&[
+            authored("rock", 100.4, 200.5, 0.0),
+            authored("rock", -0.2, 7.6, 0.0),
+        ])
+        .unwrap();
+        assert_eq!(text, "rock 100 0 201 180\nrock 0 0 8 180\n");
+    }
+
+    #[test]
+    fn no_features_write_an_empty_file() {
+        assert_eq!(lines(&[]).unwrap(), "");
+    }
+
+    #[test]
+    fn every_angle_reads_back_within_one_step_of_the_one_placed() {
+        let mut rot = -400.0;
+        while rot < 800.0 {
+            let text = lines(&[authored("rock", 5.0, 6.0, rot)]).unwrap();
+            let read = from_features_file(&text, "written");
+            assert!(read.errors.is_empty(), "{:?}", read.errors);
+            let got = read.features[0].rotation;
+            let want = rot.to_radians();
+            assert!(
+                apart(got, want) <= STEP,
+                "{rot} read back as {got}, {} steps out",
+                apart(got, want) / STEP
+            );
+            rot += 0.37;
+        }
+    }
+
+    #[test]
+    fn a_name_of_thirty_one_characters_is_written_and_thirty_two_stops_the_compile() {
+        let ok = "a".repeat(31);
+        assert!(lines(&[authored(&ok, 1.0, 2.0, 0.0)]).is_ok());
+        let long = "b".repeat(32);
+        let err = lines(&[
+            authored("fine", 1.0, 2.0, 0.0),
+            authored(&long, 1.0, 2.0, 0.0),
+            authored(&long, 3.0, 4.0, 0.0),
+        ])
+        .unwrap_err();
+        assert!(
+            err.contains(&format!("\"{long}\" (32 characters)")),
+            "{err}"
+        );
+        assert_eq!(err.matches(&long).count(), 1, "named once: {err}");
+        assert!(err.contains("With Lua"), "{err}");
+    }
+
+    #[test]
+    fn a_name_no_line_can_carry_is_refused() {
+        assert!(lines(&[authored("two words", 1.0, 2.0, 0.0)]).is_err());
+        assert!(lines(&[authored("", 1.0, 2.0, 0.0)]).is_err());
+    }
+
+    #[test]
+    fn the_written_file_goes_in_the_folder_and_reads_back() {
+        let dir = project("written");
+        let path = write_file(&dir, &[authored("rock", 300.0, 400.0, 90.0)]).unwrap();
+        assert_eq!(path, dir.join(WRITTEN_FILE));
+        let read = read(&dir, WRITTEN_FILE);
+        assert!(read.errors.is_empty(), "{:?}", read.errors);
+        assert_eq!(read.features.len(), 1);
+        assert_eq!((read.features[0].x, read.features[0].z), (300.0, 400.0));
+        assert!(apart(read.features[0].rotation, std::f64::consts::FRAC_PI_2) <= STEP);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_name_that_is_too_long_writes_no_file() {
+        let dir = project("too-long");
+        let long = "c".repeat(40);
+        assert!(write_file(&dir, &[authored(&long, 1.0, 2.0, 0.0)]).is_err());
+        assert!(!dir.join(WRITTEN_FILE).exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
