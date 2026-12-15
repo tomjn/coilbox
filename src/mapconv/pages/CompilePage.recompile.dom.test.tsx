@@ -174,12 +174,13 @@ describe("Recompile over a draft holding another map", () => {
     await waitFor(() => {
       expect(field("Heightmap (-h)").value).toBe("/hbh/heightmap.png");
     });
+    openSection("Metal");
+    openSection("Source maps");
     expect(field("Metal map (-m)").value).toBe("");
     expect(field("Type map (-z)").value).toBe("");
     expect(field("Minimap (-minimap)").value).toBe("");
     expect(field("Vegetation map (-v)").value).toBe("");
     expect(field("Features file (-features)").value).toBe("");
-    openSection("Terrain");
     expect(number(/Min height/).value).toBe("");
     expect(number(/Max height/).value).toBe("");
   });
@@ -188,7 +189,6 @@ describe("Recompile over a draft holding another map", () => {
     m.suggest.mockResolvedValue({});
     m.mapinfo.mockResolvedValue({});
     setup("/hbh");
-    openSection("Source maps");
     openSection("Terrain");
     await waitFor(() => {
       expect(field("Heightmap (-h)").value).toBe("");
@@ -204,7 +204,6 @@ describe("Recompile over a draft holding another map", () => {
     m.suggest.mockResolvedValue({});
     m.mapinfo.mockResolvedValue({ minHeight: -53, maxHeight: 430 });
     setup("/hbh");
-    openSection("Source maps");
     openSection("Terrain");
     fireEvent.change(field("Main texture (-t)"), {
       target: { value: "/next/texture.png" },
@@ -290,10 +289,6 @@ describe("Recompile over a draft holding another map", () => {
 describe("Recompile and the map's own settings", () => {
   const value = (label: string | RegExp) =>
     (screen.getByLabelText(label) as HTMLInputElement).value;
-  /** What a shut section's summary says about it. */
-  const sectionSummary = (title: string) =>
-    screen.getByRole("heading", { name: new RegExp(`^${title}$`) })
-      .nextElementSibling?.textContent;
   /** Another map's fields, left in the saved draft. */
   const LEFTOVER = { mapinfo: { author: "Somebody else", gravity: "55" } };
 
@@ -316,18 +311,11 @@ describe("Recompile and the map's own settings", () => {
       },
     });
     setup("/hbh", LEFTOVER);
+    openSection("Map info");
     await waitFor(() => {
-      expect(sectionSummary("Map info")).toBe("1 field set");
+      expect(value("Author")).toBe("Tester");
     });
     expect(m.mapinfoForm).toHaveBeenCalledWith({ dir: "/hbh" });
-    expect(sectionSummary("Sky and light")).toBe("2 fields set");
-    expect(sectionSummary("Water")).toBe("2 fields set");
-    expect(sectionSummary("Gameplay")).toBe("2 fields set");
-    expect(sectionSummary("Terrain types")).toBe("1 field set");
-    expect(sectionSummary("Start positions \\(elmos\\)")).toBe("1 field set");
-
-    openSection("Map info");
-    expect(value("Author")).toBe("Tester");
     expect(value("Description")).toBe("");
     openSection("Sky and light");
     expect(value("Sky colour")).toBe("#808073");
@@ -336,7 +324,7 @@ describe("Recompile and the map's own settings", () => {
     expect(value("Water opacity")).toBe("0.55");
     openSection("Gameplay");
     expect(value("Gravity")).toBe("100");
-    openSection("Terrain");
+    // The heightmap Recompile found opens Terrain.
     expect(value("Terrain hardness")).toBe("1.5");
     openSection("Terrain types");
     expect(value("Type index (0 to 255)")).toBe("7");
@@ -358,8 +346,10 @@ describe("Recompile and the map's own settings", () => {
     expect(
       await screen.findByText(/\/hbh\/mapinfo\.lua: could not evaluate it/),
     ).toBeTruthy();
-    expect(sectionSummary("Map info")).toBe("");
-    expect(sectionSummary("Gameplay")).toBe("");
+    openSection("Map info");
+    expect(value("Author")).toBe("");
+    openSection("Gameplay");
+    expect(value("Gravity")).toBe("");
   });
 
   it("ignores a read that settles after another texture is picked", async () => {
@@ -370,14 +360,14 @@ describe("Recompile and the map's own settings", () => {
       () => new Promise((resolve) => (settle = resolve)),
     );
     setup("/hbh");
-    openSection("Source maps");
     fireEvent.change(field("Main texture (-t)"), {
       target: { value: "/next/texture.png" },
     });
     await act(async () => {
       settle({ form: { author: "Tester" } });
     });
-    expect(sectionSummary("Map info")).toBe("");
+    openSection("Map info");
+    expect(value("Author")).toBe("");
   });
 });
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  countMapinfo,
   defaultMapinfoDraft,
   fromMapinfoForm,
   hexToRgb,
@@ -29,7 +28,6 @@ describe("toMapinfoForm", () => {
       terrainHardness: undefined,
       startPositions: undefined,
     });
-    expect(countMapinfo(defaultMapinfoDraft)).toBe(0);
   });
 
   it("trims text and parses numbers", () => {
@@ -58,9 +56,6 @@ describe("toMapinfoForm", () => {
       null,
       { x: 512, z: 1024 },
     ]);
-    expect(countMapinfo(draft)).toBe(1);
-    expect(countMapinfo(draft, ["startPositions"])).toBe(1);
-    expect(countMapinfo(draft, ["name"])).toBe(0);
   });
 
   it("tells no start positions from leaving them alone", () => {
@@ -113,9 +108,6 @@ describe("toMapinfoForm", () => {
   it("converts a picked colour to values in 0 to 1", () => {
     const form = toMapinfoForm({ ...defaultMapinfoDraft, skyColor: "#ff8000" });
     expect(form.skyColor).toEqual([1, 0.502, 0]);
-    expect(countMapinfo({ ...defaultMapinfoDraft, skyColor: "#ff8000" })).toBe(
-      1,
-    );
   });
 });
 
@@ -255,19 +247,11 @@ describe("toMapinfoForm gameplay, look and terrain fields", () => {
         ship: 0,
       },
     ]);
-    expect(countMapinfo(draft, ["terrainTypes"])).toBe(2);
-    expect(countMapinfo(draft, ["name"])).toBe(0);
   });
 
   it("leaves terrain types alone when the page has no opinion", () => {
     expect(form({ terrainRows: null }).terrainTypes).toBeUndefined();
     expect(form({ terrainRows: [] }).terrainTypes).toEqual([]);
-  });
-
-  it("counts the new fields in a section's badge", () => {
-    const draft = { ...defaultMapinfoDraft, gravity: "90", voidWater: "true" };
-    expect(countMapinfo(draft, ["gravity", "voidWater", "minWind"])).toBe(2);
-    expect(countMapinfo(draft, ["skyColor"])).toBe(0);
   });
 
   it("loads a draft saved before these fields existed with their defaults", () => {

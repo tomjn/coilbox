@@ -11,12 +11,11 @@ vi.mock("../../imageCache", () => ({
 
 afterEach(cleanup);
 
-const section = (open: boolean, count = 0) =>
+const section = (open: boolean) =>
   render(
     <Section
       title="Source maps"
       icon={Mountain}
-      count={count}
       images={["/maps/height.png", undefined, "", "/maps/metal.png"]}
       open={open}
       onOpenChange={() => {}}
@@ -42,10 +41,5 @@ describe("Section", () => {
     section(true);
     await screen.findByText("fields");
     expect(thumbs()).toEqual([]);
-  });
-
-  it("says how many fields are set", () => {
-    section(false, 2);
-    expect(screen.getByText("2 fields set")).toBeTruthy();
   });
 });

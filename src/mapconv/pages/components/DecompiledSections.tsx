@@ -5,6 +5,7 @@ import {
   Info,
   MapPin,
   Mountain,
+  Pickaxe,
   Shapes,
   Sun,
   Waves,
@@ -13,14 +14,11 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { MapInfo } from "../../bindings";
 import type { DecompileResult } from "../../drafts";
-import {
-  countMapinfo,
-  fromMapinfoForm,
-  MAPINFO_SECTION_FIELDS,
-} from "../../mapinfoForm";
+import { fromMapinfoForm } from "../../mapinfoForm";
 import {
   GameplayOptions,
   IdentityOptions,
+  MetalOptions,
   SkyOptions,
   StartPositionOptions,
   TerrainHardnessField,
@@ -29,7 +27,15 @@ import {
 } from "./MapinfoOptions";
 import { Section } from "./Section";
 
-type SectionKey = keyof typeof MAPINFO_SECTION_FIELDS;
+type SectionKey =
+  | "terrain"
+  | "mapinfo"
+  | "sky"
+  | "water"
+  | "gameplay"
+  | "metal"
+  | "terrainTypes"
+  | "starts";
 
 /** Editing stays on the Compile page, so the fields' changes go nowhere. */
 const readOnly = () => {};
@@ -48,7 +54,6 @@ export function DecompiledSections({ result }: { result: DecompileResult }) {
   const value = fromMapinfoForm(form);
   const fields = { value, onChange: readOnly, disabled: true };
   const section = (key: SectionKey) => ({
-    count: countMapinfo(value, MAPINFO_SECTION_FIELDS[key]),
     open: open[key] ?? false,
     onOpenChange: (next: boolean) => setOpen((s) => ({ ...s, [key]: next })),
   });
@@ -94,6 +99,9 @@ export function DecompiledSections({ result }: { result: DecompileResult }) {
           </Section>
           <Section title={t`Gameplay`} icon={Gamepad2} {...section("gameplay")}>
             <GameplayOptions {...fields} />
+          </Section>
+          <Section title={t`Metal`} icon={Pickaxe} {...section("metal")}>
+            <MetalOptions {...fields} />
           </Section>
           <Section
             title={t`Terrain types`}

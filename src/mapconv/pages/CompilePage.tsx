@@ -12,7 +12,6 @@ import {
   Gamepad2,
   Hammer,
   ImageIcon,
-  Images,
   Info,
   Layers,
   Loader2,
@@ -20,6 +19,7 @@ import {
   Mountain,
   Package,
   PackageCheck,
+  Pickaxe,
   Play,
   Shapes,
   Square,
@@ -72,10 +72,8 @@ import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { useCompileDraft } from "../drafts";
 import {
-  countMapinfo,
   defaultMapinfoDraft,
   fromMapinfoForm,
-  MAPINFO_SECTION_FIELDS,
   type MapinfoDraft,
   readSavedMapinfo,
   toMapinfoForm,
@@ -95,7 +93,10 @@ import {
   type AdvancedCompileOpts,
   CompressionOptions,
   defaultAdvanced,
+  HeightmapField,
   HeightRangeOptions,
+  MetalmapField,
+  MinimapField,
   MipTextureOptions,
   SourceMapsOptions,
 } from "./components/AdvancedOptions";
@@ -103,6 +104,7 @@ import { HelpTip, LearnMore, WIKI } from "./components/Help";
 import {
   GameplayOptions,
   IdentityOptions,
+  MetalOptions,
   SkyOptions,
   StartPositionOptions,
   TerrainHardnessField,
@@ -142,25 +144,35 @@ function numOr(s: string, fallback: number): number {
   return s.trim() === "" || Number.isNaN(n) ? fallback : n;
 }
 
-/** How many of a section's compile flags the user has set, for its badge. */
-function countSet(values: (string | boolean)[]): number {
-  return values.filter((v) => (typeof v === "string" ? v.trim() !== "" : v))
-    .length;
-}
-
 type SectionKey =
   | "texture"
   | "output"
   | "sources"
   | "terrain"
+  | "metal"
   | "compression"
-  | "mips"
   | "mapinfo"
   | "sky"
   | "water"
   | "gameplay"
   | "terrainTypes"
   | "starts";
+
+/** The section each source image a texture's folder can supply sits in. */
+const SOURCE_SECTION: Record<
+  (typeof SOURCE_KEYS | typeof MIP_KEYS)[number],
+  SectionKey
+> = {
+  heightmap: "terrain",
+  metalmap: "metal",
+  typemap: "sources",
+  vegmap: "sources",
+  features: "sources",
+  minimap: "texture",
+  mip1: "texture",
+  mip2: "texture",
+  mip3: "texture",
+};
 
 /** The sections holding the fields a compile needs, open until the user closes them. */
 const OPEN_AT_FIRST = new Set<SectionKey>(["texture", "output"]);
@@ -616,8 +628,9 @@ export default function CompilePage() {
       setAdvanced((a) => fillSources(a, s, fromDecompile));
       // Not read back from the updater: React runs that later when other
       // updates are queued ahead of it, as Recompile's clearing is.
-      if (SOURCE_KEYS.some((k) => s[k])) setSectionOpen("sources", true);
-      if (MIP_KEYS.some((k) => s[k])) setSectionOpen("mips", true);
+      for (const k of [...SOURCE_KEYS, ...MIP_KEYS]) {
+        if (s[k]) setSectionOpen(SOURCE_SECTION[k], true);
+      }
     } catch {
       // best-effort; leave fields as-is
     }
@@ -755,22 +768,6 @@ export default function CompilePage() {
     open: openSections[key] ?? OPEN_AT_FIRST.has(key),
     onOpenChange: (open: boolean) => setSectionOpen(key, open),
   });
-  const counts: Record<SectionKey, number> = {
-    texture: countSet([maintexture]),
-    output: countSet([outDir, outSuffix]),
-    sources: countSet(SOURCE_KEYS.map((k) => advanced[k])),
-    terrain:
-      countSet([advanced.minh, advanced.maxh, advanced.noclamp]) +
-      countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.terrain),
-    compression: countSet([advanced.th, advanced.ccount, advanced.smooth]),
-    mips: countSet([advanced.mip1, advanced.mip2, advanced.mip3]),
-    mapinfo: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.mapinfo),
-    sky: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.sky),
-    water: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.water),
-    gameplay: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.gameplay),
-    terrainTypes: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.terrainTypes),
-    starts: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.starts),
-  };
   const textureWidth = textureInfo?.width ?? 0;
   const textureHeight = textureInfo?.height ?? 0;
   const smfPath = result?.smfPath ?? "";
@@ -860,12 +857,7 @@ export default function CompilePage() {
               </AlertDescription>
             </Alert>
           )}
-          <Section
-            title={t`Map info`}
-            icon={Info}
-            count={counts.mapinfo}
-            {...section("mapinfo")}
-          >
+          <Section title={t`Map info`} icon={Info} {...section("mapinfo")}>
             <IdentityOptions
               value={mapinfo}
               onChange={setMapinfo}
@@ -876,8 +868,13 @@ export default function CompilePage() {
           <Section
             title={t`Ground texture`}
             icon={ImageIcon}
-            images={[maintexture]}
-            count={counts.texture}
+            images={[
+              maintexture,
+              advanced.minimap,
+              advanced.mip1,
+              advanced.mip2,
+              advanced.mip3,
+            ]}
             {...section("texture")}
           >
             <div className="space-y-4">
@@ -951,14 +948,21 @@ export default function CompilePage() {
                   }))}
                 />
               </Field>
+              <MinimapField
+                value={advanced}
+                onChange={changeAdvanced}
+                defaultPath={cfg.lastTextureDir}
+                disabled={running}
+              />
+              <MipTextureOptions
+                value={advanced}
+                onChange={changeAdvanced}
+                defaultPath={cfg.lastTextureDir}
+                disabled={running}
+              />
             </div>
           </Section>
-          <Section
-            title={t`Output`}
-            icon={FolderOutput}
-            count={counts.output}
-            {...section("output")}
-          >
+          <Section title={t`Output`} icon={FolderOutput} {...section("output")}>
             <div className="space-y-4">
               <PathField
                 label={t`Output folder`}
@@ -985,14 +989,7 @@ export default function CompilePage() {
           <Section
             title={t`Source maps`}
             icon={Layers}
-            images={[
-              advanced.heightmap,
-              advanced.metalmap,
-              advanced.typemap,
-              advanced.minimap,
-              advanced.vegmap,
-            ]}
-            count={counts.sources}
+            images={[advanced.typemap, advanced.vegmap]}
             {...section("sources")}
           >
             <SourceMapsOptions
@@ -1005,10 +1002,16 @@ export default function CompilePage() {
           <Section
             title={t`Terrain`}
             icon={Mountain}
-            count={counts.terrain}
+            images={[advanced.heightmap]}
             {...section("terrain")}
           >
             <div className="space-y-4">
+              <HeightmapField
+                value={advanced}
+                onChange={changeAdvanced}
+                defaultPath={cfg.lastTextureDir}
+                disabled={running}
+              />
               <HeightRangeOptions
                 value={advanced}
                 onChange={changeAdvanced}
@@ -1022,9 +1025,28 @@ export default function CompilePage() {
             </div>
           </Section>
           <Section
+            title={t`Metal`}
+            icon={Pickaxe}
+            images={[advanced.metalmap]}
+            {...section("metal")}
+          >
+            <div className="space-y-4">
+              <MetalmapField
+                value={advanced}
+                onChange={changeAdvanced}
+                defaultPath={cfg.lastTextureDir}
+                disabled={running}
+              />
+              <MetalOptions
+                value={mapinfo}
+                onChange={setMapinfo}
+                disabled={running}
+              />
+            </div>
+          </Section>
+          <Section
             title={t`Compression tuning`}
             icon={Archive}
-            count={counts.compression}
             {...section("compression")}
           >
             <CompressionOptions
@@ -1033,50 +1055,21 @@ export default function CompilePage() {
               disabled={running}
             />
           </Section>
-          <Section
-            title={t`Mip textures`}
-            icon={Images}
-            images={[advanced.mip1, advanced.mip2, advanced.mip3]}
-            count={counts.mips}
-            {...section("mips")}
-          >
-            <MipTextureOptions
-              value={advanced}
-              onChange={changeAdvanced}
-              defaultPath={cfg.lastTextureDir}
-              disabled={running}
-            />
-          </Section>
-          <Section
-            title={t`Sky and light`}
-            icon={Sun}
-            count={counts.sky}
-            {...section("sky")}
-          >
+          <Section title={t`Sky and light`} icon={Sun} {...section("sky")}>
             <SkyOptions
               value={mapinfo}
               onChange={setMapinfo}
               disabled={running}
             />
           </Section>
-          <Section
-            title={t`Water`}
-            icon={Waves}
-            count={counts.water}
-            {...section("water")}
-          >
+          <Section title={t`Water`} icon={Waves} {...section("water")}>
             <WaterOptions
               value={mapinfo}
               onChange={setMapinfo}
               disabled={running}
             />
           </Section>
-          <Section
-            title={t`Gameplay`}
-            icon={Gamepad2}
-            count={counts.gameplay}
-            {...section("gameplay")}
-          >
+          <Section title={t`Gameplay`} icon={Gamepad2} {...section("gameplay")}>
             <GameplayOptions
               value={mapinfo}
               onChange={setMapinfo}
@@ -1086,7 +1079,6 @@ export default function CompilePage() {
           <Section
             title={t`Terrain types`}
             icon={Shapes}
-            count={counts.terrainTypes}
             {...section("terrainTypes")}
           >
             <TerrainTypeOptions
@@ -1098,7 +1090,6 @@ export default function CompilePage() {
           <Section
             title={t`Start positions (elmos)`}
             icon={MapPin}
-            count={counts.starts}
             {...section("starts")}
           >
             <StartPositionOptions

@@ -108,15 +108,12 @@ const decompile = () => {
   fireEvent.click(screen.getByRole("button", { name: /^Decompile$/ }));
 };
 
-/** Each section's title in page order, with its summary when it has one. */
+/** Each section's title in page order. */
 const headings = () =>
   screen
     .queryAllByRole("heading", { level: 2 })
     .filter((h) => h.closest("button"))
-    .map((h) => {
-      const summary = h.nextElementSibling?.textContent;
-      return summary ? `${h.textContent} · ${summary}` : h.textContent;
-    });
+    .map((h) => h.textContent);
 
 const openSection = async (name: RegExp) =>
   fireEvent.click(await screen.findByRole("heading", { name }));
@@ -132,17 +129,18 @@ afterEach(() => {
 });
 
 describe("Decompile page settings", () => {
-  it("shows the Compile page's sections with their counts after a decompile", async () => {
+  it("shows the Compile page's sections after a decompile", async () => {
     decompile();
-    await screen.findByRole("heading", { name: "Terrain" });
+    await screen.findByRole("heading", { name: "Map info" });
     expect(headings()).toEqual([
-      "Terrain · 1 field set",
-      "Map info · 2 fields set",
-      "Sky and light · 1 field set",
-      "Water · 1 field set",
-      "Gameplay · 3 fields set",
-      "Terrain types · 1 field set",
-      "Start positions (elmos) · 2 fields set",
+      "Terrain",
+      "Map info",
+      "Sky and light",
+      "Water",
+      "Gameplay",
+      "Metal",
+      "Terrain types",
+      "Start positions (elmos)",
     ]);
     expect(m.readForm).toHaveBeenCalledWith({ dir: "/maps/coast.sdd/maps" });
   });
@@ -155,6 +153,7 @@ describe("Decompile page settings", () => {
       /^Start positions/,
       /^Terrain types/,
       /^Gameplay/,
+      /^Metal$/,
     ]) {
       await openSection(name);
     }
@@ -162,6 +161,7 @@ describe("Decompile page settings", () => {
     expect(field("Author").value).toBe("Mapper");
     expect(field("Team 2 X").value).toBe("300");
     expect(field("Gravity").value).toBe("90");
+    expect(field("Maximum metal").value).toBe("0.03");
     const controls = [
       ...document.querySelectorAll<HTMLInputElement>("input"),
       ...screen.getAllByRole<HTMLInputElement>("combobox"),
@@ -187,9 +187,7 @@ describe("Decompile page settings", () => {
 
   it("gives the preview's markers the start positions the section shows", async () => {
     decompile();
-    await waitFor(() =>
-      expect(headings()).toContain("Start positions (elmos) · 2 fields set"),
-    );
+    await screen.findByRole("heading", { name: "Start positions (elmos)" });
     expect(m.markers).toHaveBeenLastCalledWith(
       expect.objectContaining({
         starts: FORM.startPositions,
@@ -235,7 +233,6 @@ describe("Decompile page settings", () => {
         settings: { form: { author: "Saved" } },
       },
     });
-    await waitFor(() => expect(headings()).toContain("Map info · 1 field set"));
     await openSection(/^Map info$/);
     expect(field("Author").value).toBe("Saved");
     expect(m.readForm).not.toHaveBeenCalled();
@@ -246,9 +243,8 @@ describe("Decompile page settings", () => {
       inputPath: "/maps/coast.sd7",
       result: { directory: "/maps/coast.sdd/maps", mapInfo: MAP_INFO },
     });
-    await waitFor(() =>
-      expect(headings()).toContain("Map info · 2 fields set"),
-    );
+    await openSection(/^Map info$/);
+    await waitFor(() => expect(field("Author").value).toBe("Mapper"));
   });
 });
 

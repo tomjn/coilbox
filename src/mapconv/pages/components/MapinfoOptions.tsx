@@ -132,6 +132,24 @@ type FlagKey = "notDeformable" | "voidWater" | "autoShowMetal";
 /** The draft stores "no opinion" as an empty string, which a select item cannot be. */
 const MAP_DEFAULT = "default";
 
+/** One of the draft's yes or no switches. */
+function DraftFlag({
+  value,
+  onChange,
+  disabled,
+  field,
+  label,
+}: Props & { field: FlagKey; label: string }) {
+  return (
+    <TriState
+      label={label}
+      value={value[field]}
+      onChange={(next) => onChange({ ...value, [field]: next })}
+      disabled={disabled}
+    />
+  );
+}
+
 /** A yes or no the map may leave to the engine's default. */
 function TriState({
   label,
@@ -323,7 +341,7 @@ export function SkyOptions(props: Props) {
   );
 }
 
-/** The water's surface colour and opacity. */
+/** The water's colours, opacity and damage, and whether it is void. */
 export function WaterOptions(props: Props) {
   const { value, disabled } = props;
   const { t } = useLingui();
@@ -387,22 +405,14 @@ export function WaterOptions(props: Props) {
         label={t`Water damage`}
         min={0}
       />
+      <DraftFlag {...props} field="voidWater" label={t`Void water`} />
     </div>
   );
 }
 
-/** Wind, gravity, metal and the map's yes or no switches. */
+/** Wind, gravity, tides and whether the ground can be deformed. */
 export function GameplayOptions(props: Props) {
-  const { value, onChange, disabled } = props;
   const { t } = useLingui();
-  const flag = (field: FlagKey, label: string) => (
-    <TriState
-      label={label}
-      value={value[field]}
-      onChange={(next) => onChange({ ...value, [field]: next })}
-      disabled={disabled}
-    />
-  );
   return (
     <div className="grid grid-cols-2 gap-4">
       <DraftNumber {...props} field="minWind" label={t`Minimum wind`} min={0} />
@@ -414,6 +424,21 @@ export function GameplayOptions(props: Props) {
         label={t`Tidal strength`}
         min={0}
       />
+      <DraftFlag
+        {...props}
+        field="notDeformable"
+        label={t`Terrain is not deformable`}
+      />
+    </div>
+  );
+}
+
+/** How much metal a spot gives, how far an extractor reaches, and whether
+ *  the metal view opens by itself. */
+export function MetalOptions(props: Props) {
+  const { t } = useLingui();
+  return (
+    <div className="grid grid-cols-2 gap-4">
       <DraftNumber
         {...props}
         field="maxMetal"
@@ -427,9 +452,11 @@ export function GameplayOptions(props: Props) {
         label={t`Extractor radius`}
         min={0}
       />
-      {flag("notDeformable", t`Terrain is not deformable`)}
-      {flag("voidWater", t`Void water`)}
-      {flag("autoShowMetal", t`Show metal automatically`)}
+      <DraftFlag
+        {...props}
+        field="autoShowMetal"
+        label={t`Show metal automatically`}
+      />
     </div>
   );
 }

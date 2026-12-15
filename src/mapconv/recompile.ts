@@ -10,7 +10,7 @@ export const SOURCE_KEYS = [
   "features",
 ] as const;
 
-/** The mip level images, which the Compile page holds in their own section. */
+/** The mip level images. */
 export const MIP_KEYS = ["mip1", "mip2", "mip3"] as const;
 
 export type SuggestedSources = Partial<

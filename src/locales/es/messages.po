@@ -2322,10 +2322,6 @@ msgstr "{count, plural, one {# diagnóstico} other {# diagnósticos}}"
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {# clip de diálogo no se pudo leer, así que no está en este código:} other {# clips de diálogo no se pudieron leer, así que no están en este código:}}"
 
-#: src/mapconv/pages/components/Section.tsx
-msgid "{count, plural, one {# field set} other {# fields set}}"
-msgstr ""
-
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "{count, plural, one {# line} other {# lines}}"
@@ -32629,6 +32625,8 @@ msgstr "metal"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
@@ -32909,10 +32907,6 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Mip 3 (-mip3)"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Mip textures"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx

@@ -50,10 +50,127 @@ interface Props {
   disabled?: boolean;
 }
 
+/** The file filter every image picker here shares. */
+function useImageFilters() {
+  const { t } = useLingui();
+  return [
+    {
+      name: t`Images`,
+      extensions: ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"],
+    },
+  ];
+}
+
+/** The heightmap, for the Terrain section. */
+export function HeightmapField({
+  value,
+  onChange,
+  defaultPath,
+  disabled,
+}: Props & { defaultPath?: string }) {
+  const { t } = useLingui();
+  const IMAGE_FILTERS = useImageFilters();
+  return (
+    <PathField
+      label={t`Heightmap (-h)`}
+      hint={t`grayscale; white = high, black = low`}
+      help={
+        <HelpTip>
+          <span>
+            <Trans>
+              Defines the terrain elevation. A grayscale image where{" "}
+              <strong>white is the highest point and black the lowest</strong>.
+              Greys are heights in between. It should be{" "}
+              <code>(texture ÷ 8) + 1</code> pixels on each side (e.g. an 8192px
+              texture needs a 1025px heightmap).
+            </Trans>
+          </span>
+        </HelpTip>
+      }
+      learnMore={<LearnMore href={WIKI.height} />}
+      value={value.heightmap}
+      onChange={(v) => onChange({ ...value, heightmap: v })}
+      disabled={disabled}
+      filters={IMAGE_FILTERS}
+      defaultPath={defaultPath}
+      preview
+    />
+  );
+}
+
+/** The metal map, for the Metal section. */
+export function MetalmapField({
+  value,
+  onChange,
+  defaultPath,
+  disabled,
+}: Props & { defaultPath?: string }) {
+  const { t } = useLingui();
+  const IMAGE_FILTERS = useImageFilters();
+  return (
+    <PathField
+      label={t`Metal map (-m)`}
+      hint={t`red channel marks metal deposits`}
+      help={
+        <HelpTip>
+          <span>
+            <Trans>
+              Marks where reclaimable/extractable metal is. The{" "}
+              <strong>red channel</strong> sets metal density (brighter red =
+              more); paint small red spots where you want metal spots in game.
+            </Trans>
+          </span>
+        </HelpTip>
+      }
+      learnMore={<LearnMore href={WIKI.metal} />}
+      value={value.metalmap}
+      onChange={(v) => onChange({ ...value, metalmap: v })}
+      disabled={disabled}
+      filters={IMAGE_FILTERS}
+      defaultPath={defaultPath}
+      preview
+    />
+  );
+}
+
+/** The minimap, for the Ground texture section. */
+export function MinimapField({
+  value,
+  onChange,
+  defaultPath,
+  disabled,
+}: Props & { defaultPath?: string }) {
+  const { t } = useLingui();
+  const IMAGE_FILTERS = useImageFilters();
+  return (
+    <PathField
+      label={t`Minimap (-minimap)`}
+      hint={t`the small overview image shown in-lobby and in-game`}
+      help={
+        <HelpTip>
+          <span>
+            <Trans>
+              The low-resolution overview image players see in the lobby and the
+              in-game minimap. If omitted, the engine can derive one from the
+              texture.
+            </Trans>
+          </span>
+        </HelpTip>
+      }
+      learnMore={<LearnMore href={WIKI.minimap} />}
+      value={value.minimap}
+      onChange={(v) => onChange({ ...value, minimap: v })}
+      disabled={disabled}
+      filters={IMAGE_FILTERS}
+      defaultPath={defaultPath}
+      preview
+    />
+  );
+}
+
 /**
- * The optional compile flags, split into the Compile page's Source maps,
- * Terrain and Compression sections. Fully controlled: edits flow straight back
- * to the page's `advanced` state through `onChange`.
+ * The type map, vegetation map and features file. Fully controlled: edits flow
+ * straight back to the page's `advanced` state through `onChange`.
  */
 export function SourceMapsOptions({
   value,
@@ -63,62 +180,10 @@ export function SourceMapsOptions({
 }: Props & { defaultPath?: string }) {
   const { t } = useLingui();
   const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
-  // Image file filters shared by the optional map pickers.
-  const IMAGE_FILTERS = [
-    {
-      name: t`Images`,
-      extensions: ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"],
-    },
-  ];
+  const IMAGE_FILTERS = useImageFilters();
 
   return (
     <div className="space-y-4">
-      <PathField
-        label={t`Heightmap (-h)`}
-        hint={t`grayscale; white = high, black = low`}
-        help={
-          <HelpTip>
-            <span>
-              <Trans>
-                Defines the terrain elevation. A grayscale image where{" "}
-                <strong>white is the highest point and black the lowest</strong>
-                . Greys are heights in between. It should be{" "}
-                <code>(texture ÷ 8) + 1</code> pixels on each side (e.g. an
-                8192px texture needs a 1025px heightmap).
-              </Trans>
-            </span>
-          </HelpTip>
-        }
-        learnMore={<LearnMore href={WIKI.height} />}
-        value={value.heightmap}
-        onChange={(v) => set({ heightmap: v })}
-        disabled={disabled}
-        filters={IMAGE_FILTERS}
-        defaultPath={defaultPath}
-        preview
-      />
-      <PathField
-        label={t`Metal map (-m)`}
-        hint={t`red channel marks metal deposits`}
-        help={
-          <HelpTip>
-            <span>
-              <Trans>
-                Marks where reclaimable/extractable metal is. The{" "}
-                <strong>red channel</strong> sets metal density (brighter red =
-                more); paint small red spots where you want metal spots in game.
-              </Trans>
-            </span>
-          </HelpTip>
-        }
-        learnMore={<LearnMore href={WIKI.metal} />}
-        value={value.metalmap}
-        onChange={(v) => set({ metalmap: v })}
-        disabled={disabled}
-        filters={IMAGE_FILTERS}
-        defaultPath={defaultPath}
-        preview
-      />
       <PathField
         label={t`Type map (-z)`}
         hint={t`terrain-type index per pixel`}
@@ -136,28 +201,6 @@ export function SourceMapsOptions({
         learnMore={<LearnMore href={WIKI.terraintype} />}
         value={value.typemap}
         onChange={(v) => set({ typemap: v })}
-        disabled={disabled}
-        filters={IMAGE_FILTERS}
-        defaultPath={defaultPath}
-        preview
-      />
-      <PathField
-        label={t`Minimap (-minimap)`}
-        hint={t`the small overview image shown in-lobby and in-game`}
-        help={
-          <HelpTip>
-            <span>
-              <Trans>
-                The low-resolution overview image players see in the lobby and
-                the in-game minimap. If omitted, the engine can derive one from
-                the texture.
-              </Trans>
-            </span>
-          </HelpTip>
-        }
-        learnMore={<LearnMore href={WIKI.minimap} />}
-        value={value.minimap}
-        onChange={(v) => set({ minimap: v })}
         disabled={disabled}
         filters={IMAGE_FILTERS}
         defaultPath={defaultPath}
@@ -221,12 +264,7 @@ export function MipTextureOptions({
 }: Props & { defaultPath?: string }) {
   const { t } = useLingui();
   const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
-  const IMAGE_FILTERS = [
-    {
-      name: t`Images`,
-      extensions: ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"],
-    },
-  ];
+  const IMAGE_FILTERS = useImageFilters();
   const help = (
     <HelpTip>
       <span>
