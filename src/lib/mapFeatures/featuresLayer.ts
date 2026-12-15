@@ -44,8 +44,8 @@ export const FEATURE_MARKER_ELMOS = 16;
 /** The size of the post that stands for a feature the engine draws nothing
  *  for, in elmos: thin enough not to hide a forest, tall enough to see from
  *  across the map. */
-export const FEATURE_POST_WIDTH_ELMOS = 8;
-export const FEATURE_POST_HEIGHT_ELMOS = 48;
+export const FEATURE_POST_WIDTH_ELMOS = 12;
+export const FEATURE_POST_HEIGHT_ELMOS = 96;
 
 /** The colour of a geothermal vent's post, and of a post for a type with no
  *  model, as sRGB hex. */
