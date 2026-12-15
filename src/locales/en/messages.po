@@ -1255,6 +1255,11 @@ msgstr "{0} called a vote: {1}"
 msgid "{0} does not list \"{gameName}\"."
 msgstr "{0} does not list \"{gameName}\"."
 
+#. placeholder {0}: Math.round(distance)
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "{0} elmos from the nearest start"
+msgstr "{0} elmos from the nearest start"
+
 #. placeholder {0}: d.asset
 #: src/content/gameSourceRows.ts
 msgid "{0} from the newest release"
@@ -1309,6 +1314,14 @@ msgstr "{0} uses its own widgets, not the ones for all games."
 #: src/hub/replaySend/runner.ts
 msgid "{0} was not sent"
 msgstr "{0} was not sent"
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: round(s.x)
+#. placeholder {2}: round(s.z)
+#. placeholder {3}: round(s.metal)
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "{0}. X {1}, Z {2}, metal {3}"
+msgstr "{0}. X {1}, Z {2}, metal {3}"
 
 #. placeholder {0}: game.game
 #: src/widgets/pages/WidgetsPage.tsx
@@ -14004,6 +14017,10 @@ msgstr "Click the first point"
 msgid "Click the ground to add points."
 msgstr "Click the ground to add points."
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to place a metal spot. Drag a spot to move it."
+msgstr "Click the ground to place a metal spot. Drag a spot to move it."
+
 #: src/placement/BlueprintEditor.tsx
 msgid "Click the ground to put one down. Escape stops placing."
 msgstr "Click the ground to put one down. Escape stops placing."
@@ -17303,6 +17320,10 @@ msgstr "Delete savegame {saveFilename}"
 msgid "Delete set"
 msgstr "Delete set"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Delete spot"
+msgstr "Delete spot"
+
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 msgid "Delete style?"
 msgstr "Delete style?"
@@ -19265,6 +19286,10 @@ msgstr "Errors"
 #: src/uberstress/pages/RunPage.tsx
 msgid "Estimated from ramp + duration; live metrics appear once the run is under way."
 msgstr "Estimated from ramp + duration; live metrics appear once the run is under way."
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Even out"
+msgstr "Even out"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Evens out skill between teams."
@@ -26879,7 +26904,9 @@ msgstr "metal"
 #: src/lego/pages/components/WorthSection.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
+#: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Metal"
@@ -26964,6 +26991,10 @@ msgstr "Metal received"
 #: src/content/metricLabels.ts
 msgid "Metal sent"
 msgstr "Metal sent"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Metal spots"
+msgstr "Metal spots"
 
 #: src/scenario/triggerTypes.ts
 msgid "metal storage"
@@ -29833,6 +29864,10 @@ msgstr "No start boxes yet, so every team may start anywhere on the map."
 #: src/content/pages/components/MapRecords.tsx
 msgid "No start position is counted for these matches."
 msgstr "No start position is counted for these matches."
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "No start positions"
+msgstr "No start positions"
 
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 msgid "No starting unit was alive in this window."
@@ -48587,6 +48622,16 @@ msgstr "Use shared"
 msgid "Use suggestions"
 msgstr "Use suggestions"
 
+#. placeholder {0}: layout.length
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Use the {0} spots in map_metal_layout.lua"
+msgstr "Use the {0} spots in map_metal_layout.lua"
+
+#. placeholder {0}: measured.length
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Use the {0} spots in the metal map"
+msgstr "Use the {0} spots in the metal map"
+
 #: src/lego/pages/components/CollisionPanel.tsx
 msgid "Use the bounding box"
 msgstr "Use the bounding box"
@@ -50287,6 +50332,10 @@ msgstr "Withdraw the invitation to {name}"
 msgid "Withhold"
 msgstr "Withhold"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Within percent of the median"
+msgstr "Within percent of the median"
+
 #: src/lego/footprint.ts
 msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "Without {names}: {baseX}x{baseZ}."
@@ -50618,6 +50667,10 @@ msgstr "Wrote version {writtenVersion} to:"
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 msgid "x"
 msgstr "x"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "X"
+msgstr "X"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "x {x}, z {z}"
@@ -51196,6 +51249,10 @@ msgstr "Yours, copied from {copySource}, in place of the game's own"
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 msgid "z"
 msgstr "z"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Z"
+msgstr "Z"
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 msgid "Z in elmos"

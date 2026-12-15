@@ -21,8 +21,9 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { createHeatmapLayer } from "@/lib/heatmapLayer";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
+import type { MapPoint } from "../../mapDoc";
 import { paintMetalGrid } from "../../metalPaint";
-import type { MetalGrid, MetalSpot } from "../../metalSpots";
+import type { MetalGrid } from "../../metalSpots";
 import type { StartPos } from "./useStartPositionMarkers";
 
 /** What the spot markers are drawn under, so they can be found as one thing. */
@@ -47,6 +48,10 @@ const RING_WIDTH = 2;
 /** The markers' colour. Not the green of the amounts under them. */
 const MARKER_COLOR = 0xfef08a;
 
+/** The selected spot's colour and how much larger its disc is drawn. */
+const SELECTED_COLOR = 0xffffff;
+const SELECTED_SCALE = 1.5;
+
 export interface MetalLayerDeps {
   handle: MapScene3D;
   /** The map's size in elmos. */
@@ -58,14 +63,21 @@ export interface MetalLayerDeps {
 
 export interface MetalLayer {
   /**
-   * Draw this grid and these spots, replacing whatever was drawn before. A
-   * null grid draws nothing, which is how the layer is switched off.
+   * Draw this grid and these spots, replacing whatever was drawn before. The
+   * grid is the picture on the ground and may be null, as when the project has
+   * no metal map yet. No spots and no grid draws nothing, which is how the
+   * layer is switched off. `selected` is the index of the spot drawn
+   * highlighted, if any.
    */
   draw: (
     grid: MetalGrid | null,
-    spots: MetalSpot[],
+    spots: MapPoint[],
     extractorRadius: number,
+    selected?: number | null,
   ) => void;
+  /** What a pointer can hit to pick a spot: one disc for each spot drawn, in the
+   *  order the spots were given. */
+  discs: () => THREE.Object3D[];
   dispose: () => void;
 }
 
@@ -83,7 +95,13 @@ export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
     owned = [];
   };
 
-  const mark = (spot: MetalSpot, radius: number, viewport: THREE.Vector2) => {
+  const mark = (
+    spot: MapPoint,
+    radius: number,
+    viewport: THREE.Vector2,
+    selected: boolean,
+  ) => {
+    const color = selected ? SELECTED_COLOR : MARKER_COLOR;
     const centre = { x: spot.x, z: spot.z };
     const base = deps.groundAt(centre);
     const group = new THREE.Group();
@@ -97,11 +115,14 @@ export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
     // Built in elmos, so the whole marker takes the scene's elmo scale.
     group.scale.setScalar(handle.scale);
 
-    const discGeometry = new THREE.CircleGeometry(DISC_ELMOS, 24);
+    const discGeometry = new THREE.CircleGeometry(
+      selected ? DISC_ELMOS * SELECTED_SCALE : DISC_ELMOS,
+      24,
+    );
     discGeometry.rotateX(-Math.PI / 2);
     discGeometry.translate(0, LIFT_ELMOS, 0);
     const discMaterial = new THREE.MeshBasicMaterial({
-      color: MARKER_COLOR,
+      color,
       side: THREE.DoubleSide,
       depthTest: false,
     });
@@ -123,8 +144,8 @@ export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
     const ringGeometry = new LineGeometry();
     ringGeometry.setPositions(ring);
     const ringMaterial = new LineMaterial({
-      color: MARKER_COLOR,
-      linewidth: RING_WIDTH,
+      color,
+      linewidth: selected ? RING_WIDTH * 2 : RING_WIDTH,
       depthTest: false,
     });
     ringMaterial.resolution.copy(viewport);
@@ -137,18 +158,25 @@ export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
   };
 
   return {
-    draw: (grid, spots, extractorRadius) => {
+    draw: (grid, spots, extractorRadius, selected = null) => {
       clear();
-      if (!grid || spots.length === 0) {
+      if (grid) {
+        heat.drawPixels(paintMetalGrid(grid), grid.width, grid.height);
+      } else {
         heat.drawPixels(null, 0, 0);
+      }
+      if (spots.length === 0) {
+        handle.render();
         return;
       }
-      heat.drawPixels(paintMetalGrid(grid), grid.width, grid.height);
       const viewport = new THREE.Vector2();
       handle.renderer.getSize(viewport);
-      for (const spot of spots) mark(spot, extractorRadius, viewport);
+      for (const [i, spot] of spots.entries()) {
+        mark(spot, extractorRadius, viewport, i === selected);
+      }
       handle.render();
     },
+    discs: () => root.children.map((group) => group.children[0]),
     dispose: () => {
       clear();
       root.removeFromParent();

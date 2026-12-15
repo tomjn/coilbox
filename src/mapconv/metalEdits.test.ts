@@ -1,0 +1,269 @@
+import { describe, expect, it } from "vitest";
+
+import type { MetalSpot } from "./mapDoc";
+import {
+  clampToWorld,
+  deleteSpot,
+  docSpots,
+  evenOut,
+  type MirrorRule,
+  medianMetal,
+  moveSpot,
+  nearestStart,
+  nudgeFor,
+  placeSpot,
+  setMetal,
+  snapToCell,
+} from "./metalEdits";
+import { findSpots } from "./metalSpots";
+
+const SIZE = { worldWidth: 1024, worldHeight: 1024 };
+const OFF: MirrorRule = { symmetry: "none", ...SIZE, on: true };
+const EAST_WEST: MirrorRule = { symmetry: "eastWest", ...SIZE, on: true };
+const QUARTER: MirrorRule = { symmetry: "quarterTurn", ...SIZE, on: true };
+const spot = (x: number, z: number, metal = 2): MetalSpot => ({ x, z, metal });
+
+describe("snapping and clamping", () => {
+  it("snaps to the nearest 16 elmos", () => {
+    expect(snapToCell({ x: 107, z: 120 }, 1024, 1024)).toEqual({
+      x: 112,
+      z: 128,
+    });
+    expect(snapToCell({ x: 8, z: 7.9 }, 1024, 1024)).toEqual({ x: 16, z: 0 });
+  });
+
+  it("holds a point on the map", () => {
+    expect(clampToWorld({ x: -5, z: 2000 }, 1024, 512)).toEqual({
+      x: 0,
+      z: 512,
+    });
+    expect(snapToCell({ x: 1030, z: -3 }, 1024, 1024)).toEqual({
+      x: 1024,
+      z: 0,
+    });
+  });
+});
+
+describe("docSpots", () => {
+  it("keeps a found spot's position and amount and drops the rest", () => {
+    const bytes = new Uint8Array(8 * 8);
+    bytes[2 * 8 + 2] = 100;
+    bytes[2 * 8 + 3] = 50;
+    bytes[6 * 8 + 6] = 255;
+    const spots = docSpots(findSpots({ bytes, width: 8, height: 8 }));
+    expect(spots).toHaveLength(2);
+    expect(spots[0].metal).toBe(150);
+    expect(spots[1]).toEqual({ x: 6.5 * 16, z: 6.5 * 16, metal: 255 });
+    expect(Object.keys(spots[0]).sort()).toEqual(["metal", "x", "z"]);
+  });
+});
+
+describe("placeSpot", () => {
+  it("adds one spot and selects it with no symmetry", () => {
+    const edit = placeSpot([spot(1, 1)], { x: 256, z: 512 }, 3, OFF);
+    expect(edit.spots).toEqual([spot(1, 1), spot(256, 512, 3)]);
+    expect(edit.selected).toBe(1);
+  });
+
+  it("adds a copy across an east west axis and selects the original", () => {
+    const edit = placeSpot([], { x: 256, z: 512 }, 3, EAST_WEST);
+    expect(edit.spots).toEqual([spot(256, 512, 3), spot(768, 512, 3)]);
+    expect(edit.selected).toBe(0);
+  });
+
+  it("adds three copies for a quarter turn", () => {
+    const edit = placeSpot([], { x: 256, z: 128 }, 3, QUARTER);
+    expect(edit.spots).toHaveLength(4);
+  });
+
+  it("gives no copy for a spot on the axis", () => {
+    const edit = placeSpot([], { x: 512, z: 300 }, 3, EAST_WEST);
+    expect(edit.spots).toEqual([spot(512, 300, 3)]);
+  });
+
+  it("adds no copy with the switch off", () => {
+    const edit = placeSpot([], { x: 256, z: 512 }, 3, {
+      ...EAST_WEST,
+      on: false,
+    });
+    expect(edit.spots).toHaveLength(1);
+  });
+
+  it("does not put a copy where a spot already stands", () => {
+    const edit = placeSpot(
+      [spot(768, 512, 9)],
+      { x: 256, z: 512 },
+      3,
+      EAST_WEST,
+    );
+    expect(edit.spots).toEqual([spot(768, 512, 9), spot(256, 512, 3)]);
+  });
+});
+
+describe("moveSpot", () => {
+  const pair = [spot(256, 512, 3), spot(768, 512, 5)];
+
+  it("moves a spot alone with no symmetry", () => {
+    const edit = moveSpot(pair, 0, { x: 300, z: 400 }, OFF);
+    expect(edit.spots).toEqual([spot(300, 400, 3), spot(768, 512, 5)]);
+    expect(edit.selected).toBe(0);
+  });
+
+  it("moves the copy to the new mirrored place and keeps its amount", () => {
+    const edit = moveSpot(pair, 0, { x: 300, z: 400 }, EAST_WEST);
+    expect(edit.spots).toEqual([spot(300, 400, 3), spot(724, 400, 5)]);
+    expect(edit.selected).toBe(0);
+  });
+
+  it("finds a copy from either of the pair", () => {
+    const edit = moveSpot(pair, 1, { x: 700, z: 600 }, EAST_WEST);
+    expect(edit.spots).toEqual([spot(324, 600, 3), spot(700, 600, 5)]);
+    expect(edit.selected).toBe(1);
+  });
+
+  it("leaves a spot whose copy was deleted without one", () => {
+    const edit = moveSpot([spot(256, 512)], 0, { x: 300, z: 512 }, EAST_WEST);
+    expect(edit.spots).toEqual([spot(300, 512)]);
+  });
+
+  it("does not move an unrelated spot", () => {
+    const spots = [...pair, spot(100, 100, 7)];
+    const edit = moveSpot(spots, 0, { x: 300, z: 400 }, EAST_WEST);
+    expect(edit.spots[2]).toEqual(spot(100, 100, 7));
+  });
+
+  it("holds the spot on the map", () => {
+    const edit = moveSpot(pair, 0, { x: -50, z: 5000 }, OFF);
+    expect(edit.spots[0]).toEqual(spot(0, 1024, 3));
+  });
+
+  it("moves all three copies of a quarter turn", () => {
+    const placed = placeSpot([], { x: 256, z: 128 }, 4, QUARTER).spots;
+    const edit = moveSpot(placed, 0, { x: 272, z: 128 }, QUARTER);
+    const again = placeSpot([], { x: 272, z: 128 }, 4, QUARTER).spots;
+    const key = (s: MetalSpot) => `${s.x},${s.z}`;
+    expect(edit.spots.map(key).sort()).toEqual(again.map(key).sort());
+  });
+
+  it("drops the old copy and adds the new one when the spot moves off an axis", () => {
+    const edit = moveSpot(
+      [spot(512, 300, 4)],
+      0,
+      { x: 400, z: 300 },
+      EAST_WEST,
+    );
+    expect(edit.spots).toEqual([spot(400, 300, 4), spot(624, 300, 4)]);
+    expect(edit.selected).toBe(0);
+  });
+
+  it("drops the copy when the spot moves onto the axis", () => {
+    const edit = moveSpot(pair, 0, { x: 512, z: 512 }, EAST_WEST);
+    expect(edit.spots).toEqual([spot(512, 512, 3)]);
+    expect(edit.selected).toBe(0);
+  });
+
+  it("answers an unknown index with the list as it was", () => {
+    expect(moveSpot(pair, 5, { x: 1, z: 1 }, OFF).spots).toBe(pair);
+  });
+});
+
+describe("deleteSpot", () => {
+  it("removes one spot with no symmetry and selects nothing", () => {
+    const edit = deleteSpot([spot(1, 1), spot(2, 2)], 0, OFF);
+    expect(edit.spots).toEqual([spot(2, 2)]);
+    expect(edit.selected).toBeNull();
+  });
+
+  it("removes the copies too", () => {
+    const spots = [spot(256, 512), spot(768, 512), spot(100, 100)];
+    expect(deleteSpot(spots, 1, EAST_WEST).spots).toEqual([spot(100, 100)]);
+  });
+
+  it("keeps the copies with the switch off", () => {
+    const spots = [spot(256, 512), spot(768, 512)];
+    expect(deleteSpot(spots, 0, { ...EAST_WEST, on: false }).spots).toEqual([
+      spot(768, 512),
+    ]);
+  });
+
+  it("removes all three copies of a quarter turn", () => {
+    const spots = placeSpot([], { x: 256, z: 128 }, 2, QUARTER).spots;
+    expect(deleteSpot(spots, 0, QUARTER).spots).toEqual([]);
+  });
+});
+
+describe("setMetal", () => {
+  it("changes one spot's amount", () => {
+    expect(setMetal([spot(1, 1), spot(2, 2)], 1, 9)).toEqual([
+      spot(1, 1),
+      spot(2, 2, 9),
+    ]);
+  });
+});
+
+describe("evening out", () => {
+  const metals = (spots: MetalSpot[]) => spots.map((s) => s.metal);
+
+  it("finds the median of an odd and an even count", () => {
+    expect(medianMetal([spot(0, 0, 3), spot(0, 0, 1), spot(0, 0, 2)])).toBe(2);
+    expect(
+      medianMetal([spot(0, 0, 4), spot(0, 0, 1), spot(0, 0, 2), spot(0, 0, 3)]),
+    ).toBe(2.5);
+    expect(medianMetal([])).toBe(0);
+  });
+
+  it("sets 1.7, 2.0 and 2.3 to 2.0 at 15 percent", () => {
+    const spots = [spot(0, 0, 1.7), spot(0, 0, 2.0), spot(0, 0, 2.3)];
+    expect(metals(evenOut(spots, 15))).toEqual([2.0, 2.0, 2.0]);
+  });
+
+  it("leaves a spot farther from the median than the percentage", () => {
+    const spots = [spot(0, 0, 1.5), spot(0, 0, 2.0), spot(0, 0, 2.3)];
+    expect(metals(evenOut(spots, 15))).toEqual([1.5, 2.0, 2.0]);
+  });
+
+  it("changes nothing at 0 percent but spots already at the median", () => {
+    const spots = [spot(0, 0, 1.9), spot(0, 0, 2.0), spot(0, 0, 2.1)];
+    expect(metals(evenOut(spots, 0))).toEqual([1.9, 2.0, 2.1]);
+  });
+
+  it("keeps each spot's position", () => {
+    const spots = [spot(5, 6, 1.9), spot(7, 8, 2.0), spot(9, 10, 2.1)];
+    expect(evenOut(spots, 10).map((s) => [s.x, s.z])).toEqual([
+      [5, 6],
+      [7, 8],
+      [9, 10],
+    ]);
+  });
+
+  it("ignores a percentage that is not a number", () => {
+    const spots = [spot(0, 0, 1), spot(0, 0, 3)];
+    expect(evenOut(spots, Number.NaN)).toBe(spots);
+    expect(evenOut(spots, -5)).toBe(spots);
+  });
+});
+
+describe("nearestStart", () => {
+  it("measures to the closest start", () => {
+    expect(
+      nearestStart({ x: 0, z: 0 }, [
+        { x: 300, z: 400 },
+        { x: 30, z: 40 },
+      ]),
+    ).toBe(50);
+  });
+
+  it("is null with no starts", () => {
+    expect(nearestStart({ x: 0, z: 0 }, [])).toBeNull();
+  });
+});
+
+describe("nudgeFor", () => {
+  it("moves 16 elmos a key, north being up", () => {
+    expect(nudgeFor("ArrowLeft")).toEqual({ x: -16, z: 0 });
+    expect(nudgeFor("ArrowRight")).toEqual({ x: 16, z: 0 });
+    expect(nudgeFor("ArrowUp")).toEqual({ x: 0, z: -16 });
+    expect(nudgeFor("ArrowDown")).toEqual({ x: 0, z: 16 });
+    expect(nudgeFor("a")).toBeNull();
+  });
+});

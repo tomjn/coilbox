@@ -1500,6 +1500,11 @@ msgstr "{0} abriu uma votação: {1}"
 msgid "{0} does not list \"{gameName}\"."
 msgstr ""
 
+#. placeholder {0}: Math.round(distance)
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "{0} elmos from the nearest start"
+msgstr ""
+
 #. placeholder {0}: d.asset
 #: src/content/gameSourceRows.ts
 #, fuzzy
@@ -1562,6 +1567,14 @@ msgstr "{0} usa seus próprios widgets, não os de todos os jogos."
 #. placeholder {0}: step.label
 #: src/hub/replaySend/runner.ts
 msgid "{0} was not sent"
+msgstr ""
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: round(s.x)
+#. placeholder {2}: round(s.z)
+#. placeholder {3}: round(s.metal)
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "{0}. X {1}, Z {2}, metal {3}"
 msgstr ""
 
 #. placeholder {0}: game.game
@@ -17040,6 +17053,10 @@ msgstr "Clique no primeiro ponto"
 msgid "Click the ground to add points."
 msgstr "Clique no chão para adicionar pontos."
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to place a metal spot. Drag a spot to move it."
+msgstr ""
+
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
 msgid "Click the ground to put one down. Escape stops placing."
@@ -21050,6 +21067,10 @@ msgstr "Excluir jogo salvo {saveFilename}"
 msgid "Delete set"
 msgstr "Excluir conjunto"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Delete spot"
+msgstr ""
+
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
 msgid "Delete style?"
@@ -23416,6 +23437,10 @@ msgstr "Erros"
 #, fuzzy
 msgid "Estimated from ramp + duration; live metrics appear once the run is under way."
 msgstr "Estimado a partir da rampa e da duração. As métricas ao vivo aparecem quando a execução estiver em andamento."
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Even out"
+msgstr ""
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Evens out skill between teams."
@@ -32665,7 +32690,9 @@ msgstr "metal"
 #: src/lego/pages/components/WorthSection.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
+#: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -32766,6 +32793,10 @@ msgstr "Metal recebido"
 #, fuzzy
 msgid "Metal sent"
 msgstr "Metal enviado"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Metal spots"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -36269,6 +36300,10 @@ msgstr "Nenhuma área inicial ainda, então qualquer equipe pode começar em qua
 #, fuzzy
 msgid "No start position is counted for these matches."
 msgstr "Nenhuma posição inicial é contada para estas partidas."
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "No start positions"
+msgstr ""
 
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 #, fuzzy
@@ -59079,6 +59114,16 @@ msgstr "Usar compartilhado"
 msgid "Use suggestions"
 msgstr "Usar sugestões"
 
+#. placeholder {0}: layout.length
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Use the {0} spots in map_metal_layout.lua"
+msgstr ""
+
+#. placeholder {0}: measured.length
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Use the {0} spots in the metal map"
+msgstr ""
+
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
 msgid "Use the bounding box"
@@ -61141,6 +61186,10 @@ msgstr "Retirar o convite para {name}"
 msgid "Withhold"
 msgstr "Reter"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Within percent of the median"
+msgstr ""
+
 #: src/lego/footprint.ts
 #, fuzzy
 msgid "Without {names}: {baseX}x{baseZ}."
@@ -61545,6 +61594,10 @@ msgstr "Versão {writtenVersion} gravada em:"
 #, fuzzy
 msgid "x"
 msgstr "x"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "X"
+msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -62257,6 +62310,10 @@ msgstr "Sua, copiada de {copySource}, no lugar da do próprio jogo"
 #, fuzzy
 msgid "z"
 msgstr "z"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Z"
+msgstr ""
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy

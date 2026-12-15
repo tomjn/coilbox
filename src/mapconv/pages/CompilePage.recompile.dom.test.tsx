@@ -6,6 +6,8 @@
  * decompiled map's own (issue #5119). The Compile page keeps its fields between visits, so
  * these start with another map's sources already in the draft.
  */
+
+import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
   act,
   cleanup,
@@ -43,6 +45,7 @@ vi.mock("../bindings", () => ({
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: m.writeMapinfo,
   mcReadMapDoc: async () => ({ text: null }),
+  mcReadMetalLayout: async () => ({ spots: [] }),
   mcWriteMapDoc: async () => {},
 }));
 // The compile streams its log over a channel, which needs the Tauri runtime.
@@ -122,11 +125,13 @@ function setup(dir: string, draftExtra: Record<string, unknown> = {}) {
     advanced: OTHER_MAP,
   };
   render(
-    <MemoryRouter
-      initialEntries={[{ pathname: "/", state: { recompileDir: dir } }]}
-    >
-      <CompilePage />
-    </MemoryRouter>,
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MemoryRouter
+        initialEntries={[{ pathname: "/", state: { recompileDir: dir } }]}
+      >
+        <CompilePage />
+      </MemoryRouter>
+    </PersistentStoreProvider>,
   );
 }
 
@@ -400,9 +405,11 @@ describe("A texture restored from the saved draft", () => {
       advanced: OTHER_MAP,
     };
     render(
-      <MemoryRouter>
-        <CompilePage />
-      </MemoryRouter>,
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MemoryRouter>
+          <CompilePage />
+        </MemoryRouter>
+      </PersistentStoreProvider>,
     );
     await waitFor(() => {
       expect(m.mapinfo).toHaveBeenCalledWith({ path: "/other/texture.png" });

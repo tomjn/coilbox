@@ -440,6 +440,15 @@ export const mcReadMapDoc = defineCommand<
 >("coilbox-mapconv", "mc_read_map_doc");
 
 /**
+ * Run `<folder>/mapconfig/map_metal_layout.lua` and return the spots it places,
+ * in elmos. `spots` is empty when the project has no such file.
+ */
+export const mcReadMetalLayout = defineCommand<
+  { folder: string },
+  { spots: { x: number; z: number; metal: number }[] }
+>("coilbox-mapconv", "mc_read_metal_layout");
+
+/**
  * Replace `<folder>/coilbox-map.json` with `text`, through a temporary file and
  * a rename. Refused in a read only content folder.
  */

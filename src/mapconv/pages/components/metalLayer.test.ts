@@ -103,9 +103,46 @@ describe("the metal layer", () => {
     expect(markers(handle).children).toHaveLength(2);
 
     render.mockClear();
-    layer.draw(null, spots, 250);
+    layer.draw(null, [], 250);
     expect(markers(handle).children).toHaveLength(0);
     expect(render).toHaveBeenCalled();
+  });
+
+  it("marks spots with no metal map under them", () => {
+    const { handle } = scene();
+    const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });
+    const placed = [{ x: 100, z: 200, metal: 3 }];
+    layer.draw(null, placed, 250);
+    expect(markers(handle).children).toHaveLength(1);
+    expect(layer.discs()).toHaveLength(1);
+  });
+
+  it("draws the selected spot's disc larger and in another colour", () => {
+    const { handle } = scene();
+    const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });
+    const g = grid();
+    layer.draw(g, findSpots(g), 500, 1);
+    const [plain, picked] = layer.discs() as THREE.Mesh<
+      THREE.CircleGeometry,
+      THREE.MeshBasicMaterial
+    >[];
+    expect(picked.geometry.parameters.radius).toBeGreaterThan(
+      plain.geometry.parameters.radius,
+    );
+    expect(picked.material.color.getHex()).not.toBe(
+      plain.material.color.getHex(),
+    );
+  });
+
+  it("gives one disc for each spot, in the order the spots were given", () => {
+    const { handle } = scene();
+    const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });
+    const g = grid();
+    const spots = findSpots(g);
+    layer.draw(g, spots, 500);
+    const discs = layer.discs();
+    expect(discs).toHaveLength(spots.length);
+    expect(discs[0]).toBe(markers(handle).children[0].children[0]);
   });
 
   it("lays the amounts on the terrain's own geometry", () => {

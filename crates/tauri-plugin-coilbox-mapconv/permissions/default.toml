@@ -23,6 +23,7 @@ permissions = [
   "allow-mc-create-project",
   "allow-mc-read-map-doc",
   "allow-mc-write-map-doc",
+  "allow-mc-read-metal-layout",
   "allow-mc-decompile",
   "allow-mc-cancel",
   "allow-mc-open-path",
