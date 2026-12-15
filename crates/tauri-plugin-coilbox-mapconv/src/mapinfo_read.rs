@@ -539,4 +539,30 @@ return mapinfo
         let err = read_form(&dir).unwrap_err();
         assert!(err.contains("mapinfo.lua"), "{err}");
     }
+
+    /// The ending of the map template most BAR maps are made from: it shares the
+    /// table through `getfenv` so files under `mapconfig/` can add to it.
+    #[test]
+    fn the_map_template_s_included_settings_are_read() {
+        let dir = temp_dir("template");
+        std::fs::create_dir_all(dir.join("mapconfig/mapinfo")).unwrap();
+        std::fs::write(
+            dir.join("mapconfig/mapinfo/extra.lua"),
+            "return { Gravity = mapinfo.gravity + 1 }",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("mapinfo.lua"),
+            r#"local mapinfo = { gravity = 120 }
+            getfenv()["mapinfo"] = mapinfo
+            local files = VFS.DirList("mapconfig/mapinfo/", "*.lua")
+            for i = 1, #files do
+                for k, v in pairs(VFS.Include(files[i])) do mapinfo[k:lower()] = v end
+            end
+            getfenv()["mapinfo"] = nil
+            return mapinfo"#,
+        )
+        .unwrap();
+        assert_eq!(read_form(&dir).unwrap().unwrap().gravity, Some(121.0));
+    }
 }
