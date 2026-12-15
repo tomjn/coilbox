@@ -16,25 +16,27 @@
 //! - Written only when the file is new: the atmosphere, lighting, water and
 //!   terrain type defaults, plus the engine's global defaults. A file started
 //!   from the decompiled map's own `mapinfo.lua` is not new in this sense.
+//! - A value the file already has is not written, so the file keeps its own
+//!   precision and whatever it computes. [`mapinfo_read`] does the comparing.
 //! - Everything else in an existing file is left exactly as it was.
 
 use std::path::{Path, PathBuf};
 
 use coilbox_springlua::SpringLua;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::luapatch::{apply, index_keys, remove, Key, Mode, Val};
-use crate::{mapinfo, smf};
+use crate::{mapinfo, mapinfo_read, smf};
 
 /// A team's start position, in elmos.
-#[derive(Deserialize, Debug, Clone, Copy, PartialEq)]
+#[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq)]
 pub struct StartPos {
     pub x: f64,
     pub z: f64,
 }
 
 /// What the Compile page sends. An absent field means the page has no opinion.
-#[derive(Deserialize, Debug, Default, Clone)]
+#[derive(Deserialize, Serialize, Debug, Default, Clone, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct MapinfoForm {
     pub name: Option<String>,
@@ -89,7 +91,7 @@ pub struct MapinfoForm {
 }
 
 /// One `terrainTypes[index]` entry. An absent field is left as the file has it.
-#[derive(Deserialize, Debug, Default, Clone)]
+#[derive(Deserialize, Serialize, Debug, Default, Clone, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct TerrainTypeForm {
     /// The typemap value, 0 to 255 (`NUM_TERRAIN_TYPES` in the engine).
@@ -507,7 +509,7 @@ pub fn read_teams(dir: &Path) -> Result<Vec<Option<StartPos>>, String> {
 
 /// The start positions `src`, a `mapinfo.lua` in `dir`, evaluates to. See
 /// [`read_teams`].
-fn teams_in(dir: &Path, src: &str) -> Result<Vec<Option<StartPos>>, String> {
+pub(crate) fn teams_in(dir: &Path, src: &str) -> Result<Vec<Option<StartPos>>, String> {
     let value = SpringLua::new(dir)
         .and_then(|lua| lua.eval_expr_value(&format!("(function()\n{src}\nend)()"), "mapinfo.lua"))
         .map_err(|e| format!("could not evaluate it: {e}"))?;
@@ -550,7 +552,7 @@ fn teams_in(dir: &Path, src: &str) -> Result<Vec<Option<StartPos>>, String> {
 /// The `mapinfo.lua` of the map in `from`, found in that folder or its parent,
 /// with the folder it was found in. mapdecompile leaves it a folder above the
 /// `maps/` folder that holds the `.smf`. `None` when neither has one.
-fn seed_mapinfo(from: &str) -> Result<Option<(PathBuf, String)>, String> {
+pub(crate) fn seed_mapinfo(from: &str) -> Result<Option<(PathBuf, String)>, String> {
     let from = Path::new(from);
     for dir in [Some(from), from.parent()].into_iter().flatten() {
         let path = dir.join("mapinfo.lua");
@@ -594,6 +596,15 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
     }
     let (min_height, max_height) = heights(opts, &dir)?;
     let before = existing.as_deref().unwrap_or(SKELETON);
+    // A value the file already has is not written. A file that will not
+    // evaluate is patched with everything the page sends.
+    let mut opts = opts.clone();
+    if let Some(now) = existing
+        .as_deref()
+        .and_then(|src| mapinfo_read::form_in(&root, src).ok())
+    {
+        mapinfo_read::drop_unchanged(&mut opts.info, &now);
+    }
     // From the text the patch starts from, so the two cannot disagree.
     let teams = match existing.as_deref() {
         Some(src) => teams_in(&root, src).ok(),
@@ -602,7 +613,7 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
     let after = patch(
         before,
         &edits(
-            opts,
+            &opts,
             min_height,
             max_height,
             existing.is_none(),
