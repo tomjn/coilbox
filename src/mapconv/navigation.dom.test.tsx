@@ -1,0 +1,170 @@
+// @vitest-environment happy-dom
+/**
+ * The breadcrumb trail and sidebar highlight of the three Mapping tools pages,
+ * and the ways into Compile, through the real frame and the plugin's own routes
+ * (issue #6051).
+ */
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { useLocation } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: () => Promise.resolve(() => {}),
+}));
+vi.mock("@tauri-apps/api/webview", () => ({
+  getCurrentWebview: () => ({ onDragDropEvent: async () => () => {} }),
+}));
+// Mapping tools is off until a player switches it on.
+vi.mock("../general/features", () => ({
+  featureVisible: () => () => true,
+  gateFeature: (_: string, loader: unknown) => loader,
+}));
+vi.mock("./bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+}));
+vi.mock("./config", () => ({
+  useMapconvConfig: () => [{ lastSmfDir: "" }, () => {}],
+}));
+// A finished decompile, so the Decompile page shows its Recompile button.
+vi.mock("./drafts", () => ({
+  useDecompileDraft: () => [
+    { inputPath: "/maps/a.smf", result: { directory: "/maps/a.sdd" } },
+    () => {},
+  ],
+}));
+vi.mock("./projects", () => ({
+  useMapProjects: () => ({
+    projects: [
+      {
+        id: "1",
+        name: "Decompiled map",
+        kind: "decompiled",
+        folderPath: "/maps/b.sdd",
+      },
+      {
+        id: "2",
+        name: "Compiled map",
+        kind: "compile",
+        folderPath: "/maps/c.sdd",
+        compileOpts: { maintexture: "/maps/c.png" },
+      },
+    ],
+    upsertProject: () => {},
+    removeProject: () => {},
+  }),
+}));
+vi.mock("./pages/components/MapPreview3D", () => ({
+  MapPreview3D: () => null,
+}));
+vi.mock("./pages/components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./pages/components/PathField", () => ({ PathField: () => null }));
+// Compile only needs to show the navigation state it was handed.
+vi.mock("./pages/CompilePage", () => ({
+  default: function CompileStub() {
+    const { state } = useLocation();
+    return <output data-testid="compile">{JSON.stringify(state)}</output>;
+  },
+}));
+
+const { LocalisedAppFrame } = await import("../i18n/LocalisedAppFrame");
+const { default: mapconvPlugin } = await import("./index");
+
+function open(path: string) {
+  window.location.hash = `#${path}`;
+  render(
+    <I18nProvider i18n={i18n}>
+      <LocalisedAppFrame plugins={[mapconvPlugin]} title="Test" />
+    </I18nProvider>,
+  );
+}
+
+const trail = () =>
+  document.querySelector('[data-slot="breadcrumbs"]')?.textContent;
+const highlighted = () =>
+  [...document.querySelectorAll('a[aria-current="page"]')].map(
+    (a) => a.textContent,
+  );
+const compileState = async () =>
+  JSON.parse((await screen.findByTestId("compile")).textContent ?? "null");
+
+i18n.loadAndActivate({ locale: "en", messages: {} });
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+describe.each([
+  ["/mapconv/compile", "Compile"],
+  ["/mapconv/decompile", "Decompile"],
+  ["/mapconv/projects", "Projects"],
+])("%s", (path, page) => {
+  it("has its own crumb and is the one page the sidebar highlights", async () => {
+    open(path);
+    await waitFor(() => expect(trail()).toBe(`Mapping tools/${page}`));
+    expect(highlighted()).toEqual([page]);
+  });
+});
+
+describe("ways into Compile", () => {
+  it("sends the old /mapconv address on to Compile with its query", async () => {
+    open("/mapconv?from=bookmark");
+    await screen.findByTestId("compile");
+    expect(window.location.hash).toBe("#/mapconv/compile?from=bookmark");
+  });
+
+  it("opens Compile from the Mapping tools crumb", async () => {
+    open("/mapconv/projects");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Mapping tools" }),
+    );
+    await screen.findByTestId("compile");
+    expect(trail()).toBe("Mapping tools/Compile");
+  });
+
+  it("keeps the state through the /mapconv redirect", async () => {
+    window.history.pushState(
+      { usr: { recompileDir: "/maps/old.sdd" }, key: "old" },
+      "",
+      "#/mapconv",
+    );
+    render(
+      <I18nProvider i18n={i18n}>
+        <LocalisedAppFrame plugins={[mapconvPlugin]} title="Test" />
+      </I18nProvider>,
+    );
+    expect(await compileState()).toEqual({ recompileDir: "/maps/old.sdd" });
+  });
+
+  it("carries the folder from Recompile on Decompile", async () => {
+    open("/mapconv/decompile");
+    fireEvent.click(await screen.findByRole("button", { name: /^Recompile$/ }));
+    expect(await compileState()).toEqual({ recompileDir: "/maps/a.sdd" });
+    expect(window.location.hash).toBe("#/mapconv/compile");
+  });
+
+  it.each([
+    [0, { recompileDir: "/maps/b.sdd" }],
+    [
+      1,
+      { seedOpts: { maintexture: "/maps/c.png" }, seedOutDir: "/maps/c.sdd" },
+    ],
+  ])("carries project %i's state from Projects", async (index, state) => {
+    open("/mapconv/projects");
+    const buttons = await screen.findAllByRole("button", { name: /^Compile$/ });
+    fireEvent.click(buttons[index]);
+    expect(await compileState()).toEqual(state);
+    expect(window.location.hash).toBe("#/mapconv/compile");
+  });
+});

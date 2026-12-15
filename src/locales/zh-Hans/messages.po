@@ -32087,11 +32087,6 @@ msgstr "地图：{reqLabel}"
 msgid "Map: {title}"
 msgstr "地图：{title}"
 
-#: src/mapconv/index.ts
-#, fuzzy
-msgid "mapconv"
-msgstr "mapconv"
-
 #: src/content/mapCompatReport.ts
 #, fuzzy
 msgid "mapinfo.lua keys the engine warns on"
