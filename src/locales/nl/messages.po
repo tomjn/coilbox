@@ -18470,7 +18470,6 @@ msgstr "Compatibiliteitsmodus staat aan voor {gameName}, maar het spel kon niet 
 msgid "compile"
 msgstr "compileren"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18490,11 +18489,6 @@ msgstr "Compileer een <0>.bos</0>-eenheidsscript naar <1>.cob</1>, of open een <
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Kaarten compileren en decompileren."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Kaart compileren"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58611,6 +58605,11 @@ msgstr "Naamloze blauwdruk"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Naamloze campagne"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

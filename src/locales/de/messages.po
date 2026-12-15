@@ -18466,7 +18466,6 @@ msgstr "Der Kompatibilitätsmodus ist für {gameName} an, aber das Spiel konnte 
 msgid "compile"
 msgstr "kompilieren"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18486,11 +18485,6 @@ msgstr "Kompilieren Sie ein <0>.bos</0>-Einheitenskript zu <1>.cob</1>, oder öf
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Karten kompilieren und dekompilieren."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Karte kompilieren"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58580,6 +58574,11 @@ msgstr "Unbenannter Bauplan"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Unbenannte Kampagne"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

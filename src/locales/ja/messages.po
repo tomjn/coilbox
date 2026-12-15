@@ -18466,7 +18466,6 @@ msgstr "{gameName} の互換モードがオンですが、ミューテーター�
 msgid "compile"
 msgstr "コンパイル"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18486,11 +18485,6 @@ msgstr "<0>.bos</0> ユニットスクリプトを <1>.cob</1> にコンパイ�
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "マップをコンパイル、逆コンパイルします。"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "マップをコンパイル"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58580,6 +58574,11 @@ msgstr "無題の設計図"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "無題のキャンペーン"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

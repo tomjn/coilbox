@@ -1,24 +1,24 @@
-import { msg } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
 import type { FramePlugin } from "@picoframe/plugin-sdk";
 import {
   BookOpen,
   GraduationCap,
-  Hammer,
   LayoutGrid,
   Map as MapIcon,
   PackageOpen,
 } from "lucide-react";
 import { featureVisible, gateFeature } from "../general/features";
 import { lazyText } from "../i18n/pluginText";
+import { compileTitle, subscribeCompileTitle } from "./compileTitle";
 import MapconvSettings from "./pages/SettingsSection";
 
 /**
- * The mapconv plugin's frontend half. Contributes a nav group with two lazy
- * routes — Compile (build a `.smf`/`.smt` from source images) and Decompile
- * (extract source images from a `.smf`) — plus a settings section hosted at
- * `/settings/mapconv`. Pair it with the `tauri-plugin-coilbox-mapconv` crate
- * (ACL id `coilbox-mapconv`), which shells out to the bundled SpringMapConvNG
- * `mapcompile`/`mapdecompile` sidecars.
+ * The mapconv plugin's frontend half. Contributes a nav group with Projects
+ * and Decompile (extract source images from a `.smf`), the Compile page a
+ * project opens in (build a `.smf`/`.smt` from source images), plus a settings
+ * section hosted at `/settings/mapconv`. Pair it with the
+ * `tauri-plugin-coilbox-mapconv` crate (ACL id `coilbox-mapconv`), which shells
+ * out to the bundled SpringMapConvNG `mapcompile`/`mapdecompile` sidecars.
  *
  * The settings Component is imported eagerly (not lazy): the frame settings page
  * renders it directly without a Suspense boundary, so React.lazy can't be used.
@@ -41,14 +41,6 @@ const mapconvPlugin: FramePlugin = {
           to: "/mapconv/projects",
           order: 0,
           icon: LayoutGrid,
-          useVisible: featureVisible("mapping"),
-        },
-        {
-          id: "mapconv.compile",
-          label: lazyText(msg`Compile`),
-          to: "/mapconv/compile",
-          order: 1,
-          icon: Hammer,
           useVisible: featureVisible("mapping"),
         },
         {
@@ -96,9 +88,12 @@ const mapconvPlugin: FramePlugin = {
       crumb: lazyText(msg`Mapping tools`),
     },
     {
+      // A project's editor, opened from Projects, so it has no sidebar item
+      // and its crumb is the map's name.
       path: "mapconv/compile",
       lazy: gateFeature("mapping", () => import("./pages/CompilePage")),
-      crumb: lazyText(msg`Compile`),
+      crumb: () => compileTitle() || t`Untitled map`,
+      crumbSubscribe: subscribeCompileTitle,
     },
     {
       path: "mapconv/decompile",

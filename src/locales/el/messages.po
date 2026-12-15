@@ -18470,7 +18470,6 @@ msgstr "Η λειτουργία συμβατότητας είναι ενεργή
 msgid "compile"
 msgstr "μεταγλώττιση"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18490,11 +18489,6 @@ msgstr "Μεταγλωττίστε ένα script μονάδας <0>.bos</0> σε
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Μεταγλώττιση και απομεταγλώττιση χαρτών."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Μεταγλώττιση χάρτη"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58611,6 +58605,11 @@ msgstr "Σχέδιο χωρίς τίτλο"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Εκστρατεία χωρίς τίτλο"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

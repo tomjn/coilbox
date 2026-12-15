@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 /**
- * The breadcrumb trail and sidebar highlight of the three Mapping tools pages,
- * and the ways into Compile, through the real frame and the plugin's own routes
+ * The breadcrumb trail and sidebar highlight of the Mapping tools pages, and
+ * the ways into Compile, through the real frame and the plugin's own routes
  * (issue #6051).
  */
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -80,6 +81,7 @@ vi.mock("./pages/CompilePage", () => ({
 
 const { LocalisedAppFrame } = await import("../i18n/LocalisedAppFrame");
 const { default: mapconvPlugin } = await import("./index");
+const { setCompileTitle } = await import("./compileTitle");
 
 function open(path: string) {
   window.location.hash = `#${path}`;
@@ -104,10 +106,10 @@ i18n.loadAndActivate({ locale: "en", messages: {} });
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  setCompileTitle("");
 });
 
 describe.each([
-  ["/mapconv/compile", "Compile", "Compile"],
   ["/mapconv/decompile", "Decompile", "Decompile"],
   ["/mapconv/projects", "Mapping projects", "Projects"],
 ])("%s", (path, crumb, navLabel) => {
@@ -115,6 +117,17 @@ describe.each([
     open(path);
     await waitFor(() => expect(trail()).toBe(`Mapping tools/${crumb}`));
     expect(highlighted()).toEqual([navLabel]);
+  });
+});
+
+describe("Compile", () => {
+  it("is named for its map rather than the tool, with no sidebar item", async () => {
+    open("/mapconv/compile");
+    await waitFor(() => expect(trail()).toBe("Mapping tools/Untitled map"));
+    act(() => setCompileTitle("AcidicQuarry"));
+    expect(trail()).toBe("Mapping tools/AcidicQuarry");
+    expect(highlighted()).toEqual([]);
+    expect(screen.queryByRole("link", { name: "Compile" })).toBeNull();
   });
 });
 
@@ -131,7 +144,7 @@ describe("ways into Compile", () => {
       await screen.findByRole("button", { name: "Mapping tools" }),
     );
     await screen.findByTestId("compile");
-    expect(trail()).toBe("Mapping tools/Compile");
+    expect(trail()).toBe("Mapping tools/Untitled map");
   });
 
   it("keeps the state through the /mapconv redirect", async () => {

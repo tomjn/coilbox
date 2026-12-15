@@ -18466,7 +18466,6 @@ msgstr "{gameName} 已开启兼容模式，但无法读取游戏以检查其变�
 msgid "compile"
 msgstr "编译"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18486,11 +18485,6 @@ msgstr "将 <0>.bos</0> 单位脚本编译为 <1>.cob</1>，或打开 <2>.cob</2
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "编译和反编译地图。"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "编译地图"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58580,6 +58574,11 @@ msgstr "未命名蓝图"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "未命名战役"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

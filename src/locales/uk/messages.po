@@ -18466,7 +18466,6 @@ msgstr "Режим сумісності ввімкнено для {gameName}, а
 msgid "compile"
 msgstr "компіляція"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18486,11 +18485,6 @@ msgstr "Скомпілюйте скрипт юніта <0>.bos</0> у <1>.cob</1
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Компіляція й декомпіляція мап."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Компілювати мапу"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58580,6 +58574,11 @@ msgstr "Креслення без назви"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Кампанія без назви"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

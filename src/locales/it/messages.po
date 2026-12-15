@@ -18470,7 +18470,6 @@ msgstr "La modalità compatibilità è attiva per {gameName}, ma non è stato po
 msgid "compile"
 msgstr "compila"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18490,11 +18489,6 @@ msgstr "Compila uno script di unità <0>.bos</0> in <1>.cob</1>, o apri un <2>.c
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Compila e decompila mappe."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Compila mappa"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58611,6 +58605,11 @@ msgstr "Schema senza titolo"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Campagna senza titolo"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

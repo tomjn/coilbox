@@ -15185,7 +15185,6 @@ msgstr ""
 msgid "compile"
 msgstr ""
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Compile"
 msgstr ""
@@ -15200,10 +15199,6 @@ msgstr ""
 
 #: src/home/groupDescription.ts
 msgid "Compile and decompile maps."
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Compile map"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
@@ -48170,6 +48165,11 @@ msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Untitled campaign"
+msgstr ""
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
 msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)

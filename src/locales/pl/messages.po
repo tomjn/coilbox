@@ -18466,7 +18466,6 @@ msgstr "Tryb zgodności jest włączony dla gry {gameName}, ale nie udało się 
 msgid "compile"
 msgstr "kompilacja"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18486,11 +18485,6 @@ msgstr "Skompiluj skrypt jednostki <0>.bos</0> do <1>.cob</1> albo otwórz plik 
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Kompiluj i dekompiluj mapy."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Kompiluj mapę"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58580,6 +58574,11 @@ msgstr "Plan budowy bez tytułu"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Kampania bez tytułu"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

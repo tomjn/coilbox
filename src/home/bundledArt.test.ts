@@ -190,7 +190,6 @@ describe("the chain with bundled art registered", () => {
       "lego.parts",
       "workshop.units",
       "mapconv.projects",
-      "mapconv.compile",
       "mapconv.decompile",
       "animation.bos2lua",
       "animation.cob",

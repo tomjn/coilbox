@@ -18470,7 +18470,6 @@ msgstr "Kompatibilitetsläget är på för {gameName}, men spelet kunde inte lä
 msgid "compile"
 msgstr "kompilera"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18490,11 +18489,6 @@ msgstr "Kompilera ett <0>.bos</0>-enhetsskript till <1>.cob</1>, eller öppna en
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Kompilera och dekompilera kartor."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Kompilera karta"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58611,6 +58605,11 @@ msgstr "Namnlös ritning"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Namnlös kampanj"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

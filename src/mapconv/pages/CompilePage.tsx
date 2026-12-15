@@ -68,6 +68,7 @@ import {
   mcWriteSkybox,
   mcWriteSplats,
 } from "../bindings";
+import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { useCompileDraft } from "../drafts";
@@ -326,6 +327,11 @@ export default function CompilePage() {
     }, 400);
     return () => clearTimeout(id);
   }, [maintexture, outDir, outSuffix, ct, advanced, mapinfo, setDraft]);
+
+  // The map's name as mapinfo.lua will have it: the Name field, or the output
+  // name the writer falls back to.
+  const title = mapinfo.name.trim() || outSuffix.trim();
+  useEffect(() => setCompileTitle(title), [title]);
 
   const canRun =
     !running &&
@@ -791,7 +797,8 @@ export default function CompilePage() {
       <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
         <div className="min-w-0">
           <h1 className="flex items-center gap-2 text-lg font-semibold leading-none">
-            <Hammer size={18} /> <Trans>Compile map</Trans>
+            <Hammer size={18} className="shrink-0" />{" "}
+            <span className="truncate">{title || t`Untitled map`}</span>
           </h1>
           <p className="mt-1 max-w-prose text-sm text-muted-foreground">
             <Trans>

@@ -18470,7 +18470,6 @@ msgstr "Kompatibilitetsmodus er på for {gameName}, men spillet kunne ikke leses
 msgid "compile"
 msgstr "kompiler"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18490,11 +18489,6 @@ msgstr "Kompiler et <0>.bos</0>-enhetsskript til <1>.cob</1>, eller åpne en <2>
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Kompiler og dekompiler kart."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Kompiler kart"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58611,6 +58605,11 @@ msgstr "Blåkopi uten navn"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Kampanje uten navn"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

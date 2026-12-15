@@ -15186,7 +15186,6 @@ msgstr "Compatibility mode is on for {gameName}, but the game could not be read 
 msgid "compile"
 msgstr "compile"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Compile"
 msgstr "Compile"
@@ -15202,10 +15201,6 @@ msgstr "Compile a <0>.bos</0> unit script to <1>.cob</1>, or open a <2>.cob</2> 
 #: src/home/groupDescription.ts
 msgid "Compile and decompile maps."
 msgstr "Compile and decompile maps."
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Compile map"
-msgstr "Compile map"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Compile output streams here."
@@ -48172,6 +48167,11 @@ msgstr "Untitled blueprint"
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Untitled campaign"
 msgstr "Untitled campaign"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr "Untitled map"
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx
