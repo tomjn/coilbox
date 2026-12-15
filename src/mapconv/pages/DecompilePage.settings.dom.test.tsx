@@ -1,0 +1,224 @@
+// @vitest-environment happy-dom
+/**
+ * The decompiled map's settings on the Decompile page, in the Compile page's
+ * sections and read only (issue #6046).
+ */
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { DecompileDraft } from "../drafts";
+import DecompilePage from "./DecompilePage";
+
+const m = vi.hoisted(() => ({
+  draft: { inputPath: "", result: null } as unknown,
+  saved: vi.fn(),
+  readForm: vi.fn(),
+}));
+
+const MAP_INFO = {
+  mapx: 512,
+  mapy: 256,
+  squareSize: 8,
+  worldWidth: 4096,
+  worldHeight: 2048,
+  minHeight: 0,
+  maxHeight: 100,
+};
+
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcDecompile: async () => ({
+    directory: "/maps/coast.sdd/maps",
+    exitCode: 0,
+    mapInfo: MAP_INFO,
+    minimap: null,
+  }),
+  mcReadMapinfo: async () => ({ minHeight: -50, maxHeight: 300 }),
+  mcReadMapinfoForm: m.readForm,
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcCancel: async () => {},
+  mcOpenPath: async () => {},
+}));
+vi.mock("@tauri-apps/api/core", () => ({ Channel: class {} }));
+vi.mock("@tauri-apps/api/webview", () => ({
+  getCurrentWebview: () => ({ onDragDropEvent: async () => () => {} }),
+}));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: async () => null }));
+vi.mock("@/lib/fileDropClaim", () => ({ useClaimFileDrop: () => {} }));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [{ lastSmfDir: "" }, () => {}],
+}));
+vi.mock("../drafts", () => ({
+  useDecompileDraft: () => [m.draft, m.saved],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ upsertProject: () => {} }),
+}));
+vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PathField", () => ({ PathField: () => null }));
+
+const FORM = {
+  name: "Coast",
+  author: "Mapper",
+  skyColor: [0.1, 0.2, 0.3],
+  waterDamage: 4,
+  gravity: 90,
+  maxMetal: 0.03,
+  notDeformable: true,
+  terrainHardness: 2,
+  terrainTypes: [{ index: 0, name: "Ground", tank: 0.5 }],
+  startPositions: [
+    { x: 100, z: 200 },
+    { x: 300, z: 400 },
+  ],
+};
+
+function setup(draft: DecompileDraft) {
+  m.draft = draft;
+  render(
+    <MemoryRouter>
+      <DecompilePage />
+    </MemoryRouter>,
+  );
+}
+
+const decompile = () => {
+  setup({ inputPath: "/maps/coast.sd7", result: null });
+  fireEvent.click(screen.getByRole("button", { name: /^Decompile$/ }));
+};
+
+/** The section headings in page order, counts and all. */
+const headings = () =>
+  screen
+    .queryAllByRole("button", { expanded: false })
+    .concat(screen.queryAllByRole("button", { expanded: true }))
+    .map((b) => b.textContent?.trim());
+
+const openSection = async (name: RegExp) =>
+  fireEvent.click(await screen.findByRole("button", { name }));
+
+const field = (name: string) => screen.getByLabelText(name) as HTMLInputElement;
+
+beforeEach(() => {
+  m.readForm.mockResolvedValue({ form: FORM });
+});
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe("Decompile page settings", () => {
+  it("shows the Compile page's sections with their counts after a decompile", async () => {
+    decompile();
+    await screen.findByRole("button", { name: /^Terrain \(1\)$/ });
+    expect(headings()).toEqual([
+      "Terrain (1)",
+      "Map info (2)",
+      "Sky and light (1)",
+      "Water (1)",
+      "Gameplay (3)",
+      "Terrain types (1)",
+      "Start positions (elmos) (2)",
+    ]);
+    expect(m.readForm).toHaveBeenCalledWith({ dir: "/maps/coast.sdd/maps" });
+  });
+
+  it("fills the fields from mapinfo.lua and lets none of them be edited", async () => {
+    decompile();
+    for (const name of [
+      /^Terrain \(/,
+      /^Map info/,
+      /^Start positions/,
+      /^Terrain types/,
+      /^Gameplay/,
+    ]) {
+      await openSection(name);
+    }
+    expect(field("Terrain hardness").value).toBe("2");
+    expect(field("Author").value).toBe("Mapper");
+    expect(field("Team 2 X").value).toBe("300");
+    expect(field("Gravity").value).toBe("90");
+    const controls = [
+      ...document.querySelectorAll<HTMLInputElement>("input"),
+      ...screen.getAllByRole<HTMLInputElement>("combobox"),
+      screen.getByRole<HTMLInputElement>("button", {
+        name: "Add start position",
+      }),
+      screen.getByRole<HTMLInputElement>("button", { name: "Remove team 1" }),
+      screen.getByRole<HTMLInputElement>("button", {
+        name: "Add terrain type",
+      }),
+    ];
+    expect(controls.filter((c) => !c.disabled)).toEqual([]);
+  });
+
+  it("puts the height range and size in the Terrain section", async () => {
+    decompile();
+    await openSection(/^Terrain \(/);
+    expect(screen.getByText("512 × 256 squares")).toBeTruthy();
+    expect(screen.getByText("4096 × 2048 elmos")).toBeTruthy();
+    // mapinfo.lua's range, which the engine uses over the header's.
+    expect(screen.getByText("-50 → 300")).toBeTruthy();
+  });
+
+  it("shows only the Terrain section for a map with no mapinfo.lua", async () => {
+    m.readForm.mockResolvedValue({ form: null });
+    decompile();
+    await openSection(/^Terrain$/);
+    expect(headings()).toEqual(["Terrain"]);
+    expect(screen.getByText("512 × 256 squares")).toBeTruthy();
+    expect(screen.queryByLabelText("Terrain hardness")).toBeNull();
+  });
+
+  it("says when mapinfo.lua cannot be read", async () => {
+    m.readForm.mockRejectedValue(new Error("mapinfo.lua: syntax error"));
+    decompile();
+    expect(await screen.findByText(/mapinfo\.lua: syntax error/)).toBeTruthy();
+    expect(headings()).toEqual(["Terrain"]);
+  });
+
+  it("saves what it read in the decompile draft", async () => {
+    decompile();
+    await waitFor(() =>
+      expect(m.saved).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          result: expect.objectContaining({ settings: { form: FORM } }),
+        }),
+      ),
+    );
+  });
+
+  it("shows a saved draft's sections without reading the file again", async () => {
+    setup({
+      inputPath: "/maps/coast.sd7",
+      result: {
+        directory: "/maps/coast.sdd/maps",
+        mapInfo: MAP_INFO,
+        settings: { form: { author: "Saved" } },
+      },
+    });
+    await openSection(/^Map info \(1\)$/);
+    expect(field("Author").value).toBe("Saved");
+    expect(m.readForm).not.toHaveBeenCalled();
+  });
+
+  it("reads the settings for a draft saved without them", async () => {
+    setup({
+      inputPath: "/maps/coast.sd7",
+      result: { directory: "/maps/coast.sdd/maps", mapInfo: MAP_INFO },
+    });
+    expect(
+      await screen.findByRole("button", { name: /^Map info \(2\)$/ }),
+    ).toBeTruthy();
+  });
+});

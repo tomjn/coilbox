@@ -5,7 +5,6 @@ import { Channel } from "@tauri-apps/api/core";
 import {
   AlertCircle,
   CheckCircle2,
-  ChevronRight,
   FileText,
   FolderOpen,
   Hammer,
@@ -19,7 +18,6 @@ import {
 } from "lucide-react";
 import {
   type CSSProperties,
-  type ReactNode,
   useEffect,
   useMemo,
   useRef,
@@ -29,11 +27,6 @@ import { Link, useLocation } from "react-router";
 import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import {
   Popover,
   PopoverAnchor,
@@ -71,6 +64,7 @@ import {
   countMapinfo,
   defaultMapinfoDraft,
   fromMapinfoForm,
+  MAPINFO_SECTION_FIELDS,
   type MapinfoDraft,
   readSavedMapinfo,
   toMapinfoForm,
@@ -120,6 +114,7 @@ import {
   OUTPUT_HEIGHT,
   PREVIEW_WIDTH,
 } from "./components/previewLayout";
+import { Section } from "./components/Section";
 import {
   type StartPos,
   useStartPositionDrag,
@@ -154,36 +149,6 @@ type SectionKey =
   | "gameplay"
   | "terrainTypes"
   | "starts";
-
-/** One collapsible group of the form, titled with how many fields are set. */
-function Section({
-  title,
-  count,
-  open,
-  onOpenChange,
-  children,
-}: {
-  title: string;
-  count: number;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  children: ReactNode;
-}) {
-  return (
-    <Collapsible open={open} onOpenChange={onOpenChange}>
-      <CollapsibleTrigger className="group flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
-        <ChevronRight
-          size={15}
-          className="transition-transform group-data-[state=open]:rotate-90"
-        />{" "}
-        {count > 0 ? `${title} (${count})` : title}
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <div className="mt-4">{children}</div>
-      </CollapsibleContent>
-    </Collapsible>
-  );
-}
 
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
 export default function CompilePage() {
@@ -778,55 +743,15 @@ export default function CompilePage() {
     sources: countSet(SOURCE_KEYS.map((k) => advanced[k])),
     terrain:
       countSet([advanced.minh, advanced.maxh, advanced.noclamp]) +
-      countMapinfo(mapinfo, ["terrainHardness"]),
+      countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.terrain),
     compression: countSet([advanced.th, advanced.ccount, advanced.smooth]),
     mips: countSet([advanced.mip1, advanced.mip2, advanced.mip3]),
-    mapinfo: countMapinfo(mapinfo, [
-      "name",
-      "shortname",
-      "description",
-      "author",
-    ]),
-    sky: countMapinfo(mapinfo, [
-      "skyColor",
-      "fogColor",
-      "sunColor",
-      "sunDir",
-      "groundAmbientColor",
-      "groundDiffuseColor",
-      "fogStart",
-      "fogEnd",
-      "cloudColor",
-      "cloudDensity",
-      "groundSpecularColor",
-      "groundShadowDensity",
-      "unitAmbientColor",
-      "unitDiffuseColor",
-      "unitSpecularColor",
-      "unitShadowDensity",
-    ]),
-    water: countMapinfo(mapinfo, [
-      "waterSurfaceColor",
-      "waterSurfaceAlpha",
-      "waterPlaneColor",
-      "waterBaseColor",
-      "waterMinColor",
-      "waterAbsorb",
-      "waterDamage",
-    ]),
-    gameplay: countMapinfo(mapinfo, [
-      "minWind",
-      "maxWind",
-      "gravity",
-      "tidalStrength",
-      "maxMetal",
-      "extractorRadius",
-      "notDeformable",
-      "voidWater",
-      "autoShowMetal",
-    ]),
-    terrainTypes: countMapinfo(mapinfo, ["terrainTypes"]),
-    starts: countMapinfo(mapinfo, ["startPositions"]),
+    mapinfo: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.mapinfo),
+    sky: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.sky),
+    water: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.water),
+    gameplay: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.gameplay),
+    terrainTypes: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.terrainTypes),
+    starts: countMapinfo(mapinfo, MAPINFO_SECTION_FIELDS.starts),
   };
   const textureWidth = textureInfo?.width ?? 0;
   const textureHeight = textureInfo?.height ?? 0;

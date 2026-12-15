@@ -128,7 +128,13 @@ The images go into the folder that holds the map's `.smf`:
 - A `.sdz` or `.sd7` archive is first unpacked into a folder beside it, with the same name ending in `.sdd`. The images go inside that folder.
 - A `.sdd` folder is decompiled in place.
 
-When it finishes, a [3D preview](#the-3d-preview) appears on the right. Under it, the page shows where the images went, the map's name, version, description and author, its minimap, its size and height range, and the decompiler's output. Drag the line beside the preview to change its width, or the line under it to change how much room the result gets. In a narrow window the page is one column.
+When it finishes, a [3D preview](#the-3d-preview) appears on the right. Under it, the page shows where the images went, the map's name, version, description and author, its minimap, and the decompiler's output. Drag the line beside the preview to change its width, or the line under it to change how much room the result gets. In a narrow window the page is one column.
+
+Under the input, the page shows the map's settings in the same sections as Compile, in the same order: Terrain, Map info, Sky and light, Water, Gameplay, Terrain types and Start positions. The number beside a heading is how many settings the map's `mapinfo.lua` sets there. Terrain also shows the map's size, world size and height range.
+
+The settings are read only. To change them, select Recompile.
+
+A map with no `mapinfo.lua` has only the Terrain section, with what the `.smf` file says. If the `mapinfo.lua` cannot be read, the page says why.
 
 - Show in folder opens the folder with the images.
 - Recompile opens Compile with the decompiled texture, the other images found beside it and the same folder filled in. Output name is taken from the folder's name, so check it before you select Compile. The Map info, Sky and light, Water, Gameplay, Terrain, Terrain types and Start positions sections are filled from the map's `mapinfo.lua`, so the recompiled map keeps its settings. A field the map does not set stays empty. Write mapinfo.lua leaves a setting you do not change as the map wrote it. If the file cannot be read, Compile says why and those fields start empty.

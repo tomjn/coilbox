@@ -4699,7 +4699,7 @@ msgstr "{mapName} não está instalado. Instale-o em Conteúdo ou configure o ce
 msgid "{mapTitle} (hand-made map)"
 msgstr "{mapTitle} (mapa feito à mão)"
 
-#: src/mapconv/pages/DecompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #, fuzzy
 msgid "{mapx} × {mapy} squares"
 msgstr "{mapx} × {mapy} quadrados"
@@ -8409,7 +8409,7 @@ msgstr "{won} vencidas de {finished} concluídas"
 msgid "{words} selected."
 msgstr "{words} selecionados."
 
-#: src/mapconv/pages/DecompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #, fuzzy
 msgid "{worldWidth} × {worldHeight} elmos"
 msgstr "{worldWidth} × {worldHeight} elmos"
@@ -26111,6 +26111,7 @@ msgstr "Jogo: <0>{onlyGameName}</0>"
 
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #, fuzzy
 msgid "Gameplay"
 msgstr "Jogabilidade"
@@ -26981,7 +26982,7 @@ msgstr "altura"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
-#: src/mapconv/pages/DecompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #, fuzzy
@@ -31922,6 +31923,7 @@ msgid "Map icons were not sent. {0}"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #, fuzzy
 msgid "Map info"
 msgstr "Informações do mapa"
@@ -48222,7 +48224,7 @@ msgstr "Seis pernas"
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/MeasureReadout.tsx
-#: src/mapconv/pages/DecompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Size"
@@ -48377,6 +48379,7 @@ msgid "Sky"
 msgstr "Céu"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #, fuzzy
 msgid "Sky and light"
 msgstr "Céu e luz"
@@ -49366,6 +49369,7 @@ msgid "Start positions · {startCount}"
 msgstr "Posições iniciais · {startCount}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #, fuzzy
 msgid "Start positions (elmos)"
 msgstr "Posições iniciais (elmos)"
@@ -50542,6 +50546,7 @@ msgstr "Velocidade de terraformação"
 
 #: src/lego/environment.ts
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain"
@@ -50567,6 +50572,7 @@ msgid "Terrain tools"
 msgstr "Ferramentas de terreno"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 msgid "Terrain types"
 msgstr ""
 
@@ -52990,6 +52996,10 @@ msgstr "O mapa não foi importado. Corrija o seguinte na pasta do mapa, compacte
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
+msgstr ""
+
+#: src/mapconv/pages/components/DecompiledSections.tsx
+msgid "The map's settings could not be read."
 msgstr ""
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
@@ -59722,6 +59732,7 @@ msgstr "Assistindo…"
 #: src/content/libraryMaps.ts
 #: src/lego/environment.ts
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -61131,7 +61142,7 @@ msgid "workshop"
 msgstr "oficina"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
-#: src/mapconv/pages/DecompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "World"
