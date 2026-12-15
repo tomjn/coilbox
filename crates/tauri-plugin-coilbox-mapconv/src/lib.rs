@@ -647,6 +647,126 @@ async fn mc_height_field<R: Runtime>(app: AppHandle<R>, path: String, max: u32) 
     }
 }
 
+/// The channels `mc_image_grid` can read, by the name the webview sends.
+fn channel_index(name: &str) -> Result<usize, String> {
+    match name {
+        "red" => Ok(0),
+        "green" => Ok(1),
+        "blue" => Ok(2),
+        "alpha" => Ok(3),
+        other => Err(format!("no image channel called {other}")),
+    }
+}
+
+/// One channel of the image at `path` as `width * height` bytes, row 0 at the
+/// picture's top.
+///
+/// A picture already at the size asked for is returned as it is, so a source
+/// image the compiler reads unscaled gives the bytes it will write. Anything
+/// else is scaled in the channel's own plane: a bilinear filter, which averages
+/// the source cells under each target cell when it shrinks, or the nearest
+/// source cell with `nearest`, for a layer whose values are labels and would
+/// mean nothing blended.
+fn image_grid(
+    path: &str,
+    width: u32,
+    height: u32,
+    channel: usize,
+    nearest: bool,
+) -> Result<Vec<u8>, String> {
+    if width == 0 || height == 0 {
+        return Err("a grid needs a width and a height".to_string());
+    }
+    let img = image::open(path).map_err(|e| format!("could not read image: {e}"))?;
+    let plane = match img {
+        // Grey has no channel of its own: all three colours are the grey.
+        image::DynamicImage::ImageLuma8(grey) if channel < 3 => grey,
+        other => {
+            let rgba = other.to_rgba8();
+            image::GrayImage::from_fn(rgba.width(), rgba.height(), |x, y| {
+                image::Luma([rgba.get_pixel(x, y).0[channel]])
+            })
+        }
+    };
+    if plane.dimensions() == (width, height) {
+        return Ok(plane.into_raw());
+    }
+    let filter = if nearest {
+        image::imageops::FilterType::Nearest
+    } else {
+        image::imageops::FilterType::Triangle
+    };
+    Ok(image::imageops::resize(&plane, width, height, filter).into_raw())
+}
+
+/// [`image_grid`]'s bytes in the cache under `<key>-g<w>x<h><channel><filter>.bin`,
+/// by file name. A cache file of the wrong length is a write that did not
+/// finish.
+fn image_grid_cached(
+    path: &str,
+    width: u32,
+    height: u32,
+    channel: &str,
+    nearest: bool,
+    cache_dir: Option<&Path>,
+) -> Result<String, String> {
+    let index = channel_index(channel)?;
+    let (dir, key) = cache_dir
+        .zip(thumb_cache_key(path, 0))
+        .ok_or_else(|| "no cache directory to write the grid to".to_string())?;
+    let filter = if nearest { "n" } else { "b" };
+    let name = format!("{key}-g{width}x{height}{index}{filter}.bin");
+    let file = dir.join(&name);
+    let len = u64::from(width) * u64::from(height);
+    if std::fs::metadata(&file).is_ok_and(|m| m.is_file() && m.len() == len) {
+        coilbox_thumb_cache::touch(&file);
+        return Ok(name);
+    }
+    let bytes = image_grid(path, width, height, index, nearest)?;
+    let _ = std::fs::create_dir_all(dir);
+    std::fs::write(&file, &bytes).map_err(|e| format!("could not write the grid: {e}"))?;
+    Ok(name)
+}
+
+/// `mc_image_grid` reads one channel of the image at `path` as a grid of bytes
+/// `width` by `height`, for a layer on the 3D view to draw from, such as the
+/// metal map a Compile is about to be given.
+///
+/// `channel` is `red`, `green`, `blue` or `alpha`. The scale is bilinear unless
+/// `nearest` is set. Written to the cache and reported by file name, like the
+/// heights.
+#[tauri::command]
+async fn mc_image_grid<R: Runtime>(
+    app: AppHandle<R>,
+    path: String,
+    width: u32,
+    height: u32,
+    channel: String,
+    nearest: Option<bool>,
+) -> CliResult {
+    let cache_dir = thumb_cache_dir(&app);
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        image_grid_cached(
+            &path,
+            width,
+            height,
+            &channel,
+            nearest.unwrap_or(false),
+            cache_dir.as_deref(),
+        )
+    })
+    .await;
+    match result {
+        Ok(Ok(file)) => CliResult::ok(json!({
+            "width": width,
+            "height": height,
+            "file": file,
+        })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("grid task failed: {e}")),
+    }
+}
+
 /// The compiled map's metal map in the cache under `<key>-smfm.bin`, by file
 /// name. A cache file of the wrong length is a write that did not finish.
 fn metal_cached(
@@ -1269,6 +1389,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_map_texture,
             mc_image_info,
             mc_height_field,
+            mc_image_grid,
             mc_smf_heights,
             mc_compile,
             mc_read_teams,
@@ -1391,6 +1512,160 @@ mod tests {
             std::fs::read(cache.join(format!("{key}-smfm.bin"))).unwrap(),
             vec![7, 200]
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A picture whose red, green and blue are each a different, known grid.
+    fn coloured(dir: &Path, w: u32, h: u32) -> String {
+        let path = dir.join("coloured.png");
+        image::RgbImage::from_fn(w, h, |x, y| {
+            let i = (y * w + x) as u8;
+            image::Rgb([i * 10, i * 10 + 1, i * 10 + 2])
+        })
+        .save(&path)
+        .unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn an_image_grid_at_its_own_size_is_one_channel_unchanged() {
+        let dir = temp_dir("grid-same");
+        let path = coloured(&dir, 3, 2);
+        let channel = |name: &str, nearest: bool| {
+            image_grid(&path, 3, 2, channel_index(name).unwrap(), nearest).unwrap()
+        };
+        let red = vec![0, 10, 20, 30, 40, 50];
+        // Either filter, since nothing is scaled.
+        assert_eq!(channel("red", false), red);
+        assert_eq!(channel("red", true), red);
+        assert_eq!(channel("green", false), vec![1, 11, 21, 31, 41, 51]);
+        assert_eq!(channel("blue", false), vec![2, 12, 22, 32, 42, 52]);
+        assert_eq!(channel("alpha", false), vec![255; 6]);
+        assert!(channel_index("cyan").is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A grey picture has one value, which every colour channel reads.
+    #[test]
+    fn a_grey_picture_reads_the_same_in_every_colour_channel() {
+        let dir = temp_dir("grid-grey");
+        let path = dir.join("grey.png");
+        image::GrayImage::from_raw(2, 1, vec![7, 200])
+            .unwrap()
+            .save(&path)
+            .unwrap();
+        let path = path.to_string_lossy().into_owned();
+        for channel in 0..3 {
+            assert_eq!(
+                image_grid(&path, 2, 1, channel, false).unwrap(),
+                vec![7, 200]
+            );
+        }
+        assert_eq!(image_grid(&path, 2, 1, 3, false).unwrap(), vec![255, 255]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The two filters differ where it matters: shrinking two cells to one,
+    /// bilinear gives their mean and nearest gives one of them.
+    #[test]
+    fn an_image_grid_scales_bilinear_by_default_and_nearest_when_asked() {
+        let dir = temp_dir("grid-scale");
+        let path = dir.join("pair.png");
+        image::RgbImage::from_raw(2, 1, vec![0, 9, 9, 200, 9, 9])
+            .unwrap()
+            .save(&path)
+            .unwrap();
+        let path = path.to_string_lossy().into_owned();
+
+        assert_eq!(image_grid(&path, 1, 1, 0, false).unwrap(), vec![100]);
+        let nearest = image_grid(&path, 1, 1, 0, true).unwrap();
+        assert!(nearest == [0] || nearest == [200], "got {nearest:?}");
+        // Growing one cell's worth into four keeps nearest's values pure.
+        let grown = image_grid(&path, 4, 1, 0, true).unwrap();
+        assert_eq!(grown, vec![0, 0, 200, 200]);
+        assert_eq!(
+            image_grid(&path, 4, 1, 0, false).unwrap().len(),
+            4,
+            "the size asked for is the size returned"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn height_words_at_the_images_own_size_keep_every_word() {
+        let dir = temp_dir("words-same");
+        let path = dir.join("height.png");
+        image::ImageBuffer::<image::Luma<u16>, _>::from_fn(129, 129, |x, y| {
+            image::Luma([((y * 129 + x) * 3) as u16])
+        })
+        .save(&path)
+        .unwrap();
+        let (w, h, bytes) = height_words(&path.to_string_lossy(), 129).unwrap();
+        assert_eq!((w, h), (129, 129));
+        let first: Vec<u8> = (0u16..4).flat_map(|i| (i * 3).to_le_bytes()).collect();
+        assert_eq!(bytes[..8], first[..]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_image_grid_is_written_to_the_cache_and_named() {
+        let dir = temp_dir("grid-cache");
+        let path = coloured(&dir, 3, 2);
+        let cache = dir.join("cache");
+
+        let name = image_grid_cached(&path, 3, 2, "red", false, Some(&cache)).unwrap();
+        assert_eq!(
+            std::fs::read(cache.join(&name)).unwrap(),
+            vec![0, 10, 20, 30, 40, 50]
+        );
+        // The filter and the channel are part of the name, so one does not
+        // answer for the other.
+        let other = image_grid_cached(&path, 3, 2, "green", false, Some(&cache)).unwrap();
+        let hard = image_grid_cached(&path, 3, 2, "red", true, Some(&cache)).unwrap();
+        assert_ne!(name, other);
+        assert_ne!(name, hard);
+        assert_eq!(
+            image_grid_cached(&path, 3, 2, "red", false, Some(&cache)).unwrap(),
+            name
+        );
+
+        // A write that did not finish is made again.
+        std::fs::write(cache.join(&name), [1, 2]).unwrap();
+        image_grid_cached(&path, 3, 2, "red", false, Some(&cache)).unwrap();
+        assert_eq!(std::fs::read(cache.join(&name)).unwrap().len(), 6);
+
+        assert!(image_grid_cached(&path, 3, 2, "red", false, None).is_err());
+        assert!(image_grid_cached(&path, 0, 2, "red", false, Some(&cache)).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The metal map a source image gives at the grid's size is the one the
+    /// compiled `.smf` holds, byte for byte, so `findSpots` finds the same spots
+    /// in either.
+    #[test]
+    fn a_metal_image_gives_the_grid_its_compiled_map_holds() {
+        let dir = temp_dir("grid-smf");
+        let smf = small_smf(&dir);
+        // The 2 by 1 metal map `small_smf` writes, as a source image.
+        let source = dir.join("metalmap.png");
+        image::GrayImage::from_raw(2, 1, vec![7, 200])
+            .unwrap()
+            .save(&source)
+            .unwrap();
+        let cache = dir.join("cache");
+
+        let compiled = smf_heights_cached(&smf, Some(&cache)).unwrap();
+        let from_smf = std::fs::read(cache.join(compiled["metalFile"].as_str().unwrap())).unwrap();
+        let name = image_grid_cached(
+            &source.to_string_lossy(),
+            compiled["metalWidth"].as_u64().unwrap() as u32,
+            compiled["metalHeight"].as_u64().unwrap() as u32,
+            "red",
+            false,
+            Some(&cache),
+        )
+        .unwrap();
+        assert_eq!(std::fs::read(cache.join(name)).unwrap(), from_smf);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
