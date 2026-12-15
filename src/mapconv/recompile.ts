@@ -10,8 +10,11 @@ export const SOURCE_KEYS = [
   "features",
 ] as const;
 
+/** The mip level images, which the Compile page holds in their own section. */
+export const MIP_KEYS = ["mip1", "mip2", "mip3"] as const;
+
 export type SuggestedSources = Partial<
-  Record<(typeof SOURCE_KEYS)[number], string>
+  Record<(typeof SOURCE_KEYS | typeof MIP_KEYS)[number], string>
 >;
 
 /**
@@ -47,7 +50,7 @@ export function fillSources(
   fromDecompile: boolean,
 ) {
   const merged = { ...a };
-  for (const k of SOURCE_KEYS) {
+  for (const k of [...SOURCE_KEYS, ...MIP_KEYS]) {
     if (!merged[k] && s[k]) merged[k] = s[k] as string;
   }
   if (fromDecompile && s.heightmap && merged.heightmap === s.heightmap) {

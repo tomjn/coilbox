@@ -48,4 +48,14 @@ describe("fillSources", () => {
       fillSources(defaultAdvanced, { heightmap: "/d/h.png" }, false).noclamp,
     ).toBe(false);
   });
+
+  it("fills each mip image the folder has and leaves the others empty", () => {
+    const s = { mip1: "/d/mip1.png", mip2: "/d/mip2.png", mip3: "/d/mip3.png" };
+    expect(fillSources(defaultAdvanced, s, true)).toMatchObject(s);
+    expect(fillSources(defaultAdvanced, {}, true)).toMatchObject({
+      mip1: "",
+      mip2: "",
+      mip3: "",
+    });
+  });
 });

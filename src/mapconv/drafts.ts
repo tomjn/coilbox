@@ -56,6 +56,8 @@ export interface DecompileResult {
 export interface DecompileDraft {
   inputPath: string;
   result: DecompileResult | null;
+  /** The Extract mip levels box. Absent in drafts saved before it existed. */
+  mips?: boolean;
 }
 
 export const defaultDecompileDraft: DecompileDraft = {
