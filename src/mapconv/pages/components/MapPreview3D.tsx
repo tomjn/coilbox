@@ -407,6 +407,8 @@ export function MapPreview3D({
   onScene,
   onGround,
   features,
+  featurePosts = false,
+  featureSwitch = true,
 }: {
   /** File path to the heightmap image (mapconv flow); resolved via `mc_image_info`. */
   heightmapPath?: string;
@@ -549,6 +551,18 @@ export function MapPreview3D({
    * the shape of the ground alone.
    */
   features?: MapFeatureSet | null;
+  /**
+   * Draw a feature with no model, such as a geothermal vent, as a small post
+   * rather than as nothing, so a view of a map being made shows everything the
+   * map places.
+   */
+  featurePosts?: boolean;
+  /**
+   * Offer the Features switch among the view's own, which hides what
+   * `features` draws. A page with a switch of its own turns this off and
+   * passes `features` only while its own is on.
+   */
+  featureSwitch?: boolean;
 }) {
   // Setting-aware reduce-motion (General settings -> Motion & effects), which
   // itself follows the OS preference in its default "system" mode.
@@ -1800,13 +1814,17 @@ uniform vec2 wPlane;`,
   > | null>(null);
   useEffect(() => {
     if (!stage || !groundOn || !features || forceWireframe) return;
-    const layer = createFeaturesLayer(stage.handle, {
-      field: groundOn.field,
-      minHeight: groundOn.min,
-      maxHeight: groundOn.max,
-      worldWidth,
-      worldHeight,
-    });
+    const layer = createFeaturesLayer(
+      stage.handle,
+      {
+        field: groundOn.field,
+        minHeight: groundOn.min,
+        maxHeight: groundOn.max,
+        worldWidth,
+        worldHeight,
+      },
+      { posts: featurePosts },
+    );
     layer.root.visible = showFeaturesRef.current;
     void layer.draw(features);
     setFeaturesLayer(layer);
@@ -1815,7 +1833,15 @@ uniform vec2 wPlane;`,
       setFeaturesLayer(null);
       stage.handle.render();
     };
-  }, [stage, groundOn, features, forceWireframe, worldWidth, worldHeight]);
+  }, [
+    stage,
+    groundOn,
+    features,
+    featurePosts,
+    forceWireframe,
+    worldWidth,
+    worldHeight,
+  ]);
   useEffect(() => {
     featuresLayer?.setVisible(showFeatures);
   }, [featuresLayer, showFeatures]);
@@ -1952,16 +1978,19 @@ uniform vec2 wPlane;`,
                 />
                 <Trans>Wireframe</Trans>
               </label>
-              {features && features.placed.length > 0 && !forceWireframe && (
-                // biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association)
-                <label className="flex items-center gap-2">
-                  <Checkbox
-                    checked={showFeatures}
-                    onCheckedChange={(v) => setShowFeatures(v === true)}
-                  />
-                  <Trans>Features</Trans>
-                </label>
-              )}
+              {featureSwitch &&
+                features &&
+                features.placed.length > 0 &&
+                !forceWireframe && (
+                  // biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association)
+                  <label className="flex items-center gap-2">
+                    <Checkbox
+                      checked={showFeatures}
+                      onCheckedChange={(v) => setShowFeatures(v === true)}
+                    />
+                    <Trans>Features</Trans>
+                  </label>
+                )}
             </div>
           )}
           {mapTools && reliefOn && (

@@ -1,4 +1,5 @@
 import { i18n } from "@lingui/core";
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input, useSetting } from "@picoframe/frame";
 import { Channel } from "@tauri-apps/api/core";
@@ -114,6 +115,10 @@ import { panoramaJpeg } from "../skyPanorama";
 import { useSourceHeights } from "../sourceHeights";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
+import {
+  type CompileFeatures,
+  useCompileFeatures,
+} from "../useCompileFeatures";
 import { useMapDoc } from "../useMapDoc";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import {
@@ -175,6 +180,40 @@ import { useSymmetryLayer } from "./components/useSymmetryLayer";
 function dirname(p: string): string {
   const i = Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\"));
   return i >= 0 ? p.slice(0, i) : "";
+}
+
+/** How many type names the Features chip's tooltip lists before it counts the
+ *  rest. */
+const MAX_TYPE_NAMES = 10;
+
+/** The Features chip's tooltip while it is on offer: the types the chosen
+ *  game has no model for, and the lines that could not be read. */
+function FeatureNote({ features }: { features: CompileFeatures }) {
+  const { t } = useLingui();
+  const { gameName, unmodelled, errors } = features;
+  const shownNames = unmodelled.slice(0, MAX_TYPE_NAMES).join(", ");
+  const moreNames = unmodelled.length - MAX_TYPE_NAMES;
+  const first = errors[0];
+  if (unmodelled.length === 0 && errors.length === 0) return null;
+  return (
+    <div className="space-y-1">
+      {unmodelled.length > 0 && (
+        <p>
+          {moreNames > 0
+            ? t`No model in ${gameName}: ${shownNames} and ${moreNames} more`
+            : t`No model in ${gameName}: ${shownNames}`}
+        </p>
+      )}
+      {errors.length > 0 && (
+        <p>
+          {plural(errors.length, {
+            one: `# line or row could not be read: ${first}`,
+            other: `# lines or rows could not be read. The first: ${first}`,
+          })}
+        </p>
+      )}
+    </div>
+  );
 }
 
 /** What the project's `map_metal_layout.lua` offers before it has been read. */
@@ -886,6 +925,21 @@ export default function CompilePage() {
         : metalSpots.length === 0
           ? t`The metal map has no metal.`
           : undefined;
+  const features = useCompileFeatures({
+    folder: docFolder || undefined,
+    featuresFile: advanced.features.trim(),
+    docFeatures: mapDoc.doc.features,
+    refresh: pickId,
+    on: layersOn.has("features"),
+  });
+  const featuresWhyNot = features.loading
+    ? t`Reading the features…`
+    : features.placed.length === 0
+      ? features.errors.length > 0
+        ? t`The features could not be read: ${features.errors[0]}`
+        : t`This project places no features.`
+      : undefined;
+  const featuresShown = layersOn.has("features") && !featuresWhyNot;
   const metalShown = layersOn.has("metal") && !metalWhyNot;
   const metalToolOn = tool.id === "metal";
   const savedSpots = mapDoc.doc.metalSpots;
@@ -1135,6 +1189,28 @@ export default function CompilePage() {
                           count: metalWhyNot ? undefined : markedSpots.length,
                           unavailable: metalWhyNot,
                         },
+                        {
+                          id: "features",
+                          label: t`Features`,
+                          count: featuresWhyNot
+                            ? undefined
+                            : features.placed.length,
+                          unavailable: featuresWhyNot,
+                          note: <FeatureNote features={features} />,
+                          extra: featuresShown && features.games.length > 0 && (
+                            <OptionSelect
+                              size="sm"
+                              className="w-48"
+                              ariaLabel={t`Game the feature models come from`}
+                              value={features.gameName}
+                              onValueChange={features.chooseGame}
+                              options={features.games.map((name) => ({
+                                value: name,
+                                label: name,
+                              }))}
+                            />
+                          ),
+                        },
                       ]}
                       on={layersOn}
                       onToggle={(id, on) => setLayer(id as LayerId, on)}
@@ -1167,6 +1243,9 @@ export default function CompilePage() {
                         splats={splats}
                         onScene={setSceneHandle}
                         onGround={(reader) => setGroundAt(() => reader)}
+                        features={featuresShown ? features.set : null}
+                        featurePosts
+                        featureSwitch={false}
                       />
                     ) : (
                       <div className="mx-auto flex h-full max-w-md flex-col justify-center gap-4 overflow-auto">

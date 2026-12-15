@@ -1,4 +1,5 @@
 import { Button } from "@picoframe/frame";
+import type { ReactNode } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -14,6 +15,11 @@ export interface LayerSwitch {
   count?: number;
   /** Why the layer has nothing to show. Set, the chip is off and says so. */
   unavailable?: string;
+  /** Something to say about the layer while it is on offer, shown in its
+   *  tooltip. */
+  note?: ReactNode;
+  /** A control that belongs to the layer, shown beside its chip. */
+  extra?: ReactNode;
 }
 
 /**
@@ -64,12 +70,21 @@ export function LayerSwitches({
               {name}
             </Button>
           );
-          if (!layer.unavailable) return <span key={layer.id}>{chip}</span>;
+          const tip = layer.unavailable ?? layer.note;
           return (
-            <Tooltip key={layer.id}>
-              <TooltipTrigger asChild>{chip}</TooltipTrigger>
-              <TooltipContent side="bottom">{layer.unavailable}</TooltipContent>
-            </Tooltip>
+            <span key={layer.id} className="flex items-center gap-1.5">
+              {tip ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>{chip}</TooltipTrigger>
+                  <TooltipContent side="bottom" className="max-w-sm">
+                    {tip}
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                chip
+              )}
+              {layer.extra}
+            </span>
           );
         })}
       </div>

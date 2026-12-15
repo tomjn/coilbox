@@ -84,6 +84,77 @@ describe("groupFeatures", () => {
     expect(groups.skipped).toBe(2);
     expect(groups.markers).toHaveLength(0);
   });
+
+  it("tells a vent from a type with no def or no model", () => {
+    const groups = groupFeatures(
+      set([placed("geovent"), placed("GeoVent_big"), placed("nosuch")]),
+    );
+    expect(groups.vents.map((f) => f.type)).toEqual(["geovent", "GeoVent_big"]);
+    expect(groups.unmodelled.map((f) => f.type)).toEqual(["nosuch"]);
+  });
+});
+
+describe("posts for features with no model", () => {
+  const flat: FeatureGround = {
+    field: FLAT_FIELD,
+    minHeight: 0,
+    maxHeight: 0,
+    worldWidth: 1000,
+    worldHeight: 1000,
+  };
+  const handle = () =>
+    ({
+      scene: new THREE.Scene(),
+      scale: 1,
+      render: vi.fn(),
+    }) as unknown as MapScene3D;
+
+  /** The colour and the number of copies of each mesh the layer drew. */
+  function drawn(root: THREE.Object3D) {
+    return root.children.map((child) => {
+      const mesh = child as THREE.InstancedMesh;
+      const material = mesh.material as THREE.MeshStandardMaterial;
+      return { colour: material.color.getHex(), count: mesh.count };
+    });
+  }
+
+  it("gives a vent and an unknown type each a post, in their own colours", async () => {
+    const layer = createFeaturesLayer(handle(), flat, { posts: true });
+    const result = await layer.draw(
+      set([placed("geovent", 100), placed("nosuch", 200), placed("nosuch2")]),
+    );
+    expect(result).toMatchObject({ posts: 3, skipped: 0, modelled: 0 });
+    const colours = drawn(layer.root).map((m) => m.colour);
+    expect(colours).toEqual([0xe8743b, 0xc03fa5]);
+    expect(drawn(layer.root).map((m) => m.count)).toEqual([1, 2]);
+    layer.dispose();
+  });
+
+  it("stands a post on the ground with a flat top", async () => {
+    const layer = createFeaturesLayer(handle(), flat, { posts: true });
+    await layer.draw(set([placed("geovent")]));
+    const mesh = layer.root.children[0] as THREE.InstancedMesh;
+    mesh.geometry.computeBoundingBox();
+    const box = mesh.geometry.boundingBox as THREE.Box3;
+    expect(box.min.y).toBe(0);
+    expect(box.max.y).toBeGreaterThan(0);
+    // A box has one top face at a single height.
+    const tops = new Set<number>();
+    const positions = mesh.geometry.getAttribute("position");
+    for (let i = 0; i < positions.count; i++) {
+      if (positions.getY(i) > 0) tops.add(positions.getY(i));
+    }
+    expect([...tops]).toHaveLength(1);
+    layer.dispose();
+  });
+
+  it("draws nothing for them unless asked, as before", async () => {
+    const layer = createFeaturesLayer(handle(), flat);
+    const result = await layer.draw(set([placed("geovent"), placed("nosuch")]));
+    expect(result).toMatchObject({ posts: 0, skipped: 2 });
+    expect(layer.root.children).toHaveLength(0);
+    layer.dispose();
+  });
 });
 
 describe("featureMatrix", () => {

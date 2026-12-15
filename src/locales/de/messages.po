@@ -814,6 +814,11 @@ msgstr "{0, plural, one {# wird wie eingegeben geschrieben, und das Spiel lädt 
 msgid "{0, plural, one {# kill} other {# kills}}"
 msgstr ""
 
+#. placeholder {0}: errors.length
+#: src/mapconv/pages/CompilePage.tsx
+msgid "{0, plural, one {# line or row could not be read: {first}} other {# lines or rows could not be read. The first: {first}}}"
+msgstr ""
+
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
 #, fuzzy
@@ -24358,6 +24363,7 @@ msgstr "Empfohlen"
 msgid "Featured games"
 msgstr "Empfohlene Spiele"
 
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
@@ -26042,6 +26048,10 @@ msgstr "Spiel läuft — die Einstellungen sind gesperrt, bis die Engine beendet
 #, fuzzy
 msgid "Game running…"
 msgstr "Spiel läuft…"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Game the feature models come from"
+msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -35607,6 +35617,14 @@ msgstr ""
 msgid "No model has a second texture. A <0>.3do</0> carries no glow, no shine and no cut-out mask, so there is nothing to put there and coilbox leaves it empty rather than writing a stand-in that would fix all three at one value for every unit."
 msgstr "Kein Modell hat eine zweite Textur. Eine <0>.3do</0> hat kein Leuchten, keinen Glanz und keine Ausschnittmaske, also gibt es nichts, was dort hingehört, und coilbox lässt sie leer, statt einen Ersatz zu schreiben, der alle drei für jede Einheit auf einen Wert festlegen würde."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "No model in {gameName}: {shownNames}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "No model in {gameName}: {shownNames} and {moreNames} more"
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "No models here."
@@ -42410,6 +42428,10 @@ msgstr ""
 #, fuzzy
 msgid "Reading the compound part's meshes."
 msgstr "Die Meshes des zusammengesetzten Bauteils werden gelesen."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Reading the features…"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -51773,6 +51795,11 @@ msgstr "Die höchste Geschwindigkeit, die der Abstoßer einem abgelenkten Projek
 msgid "The feature left behind on death."
 msgstr "Das Kartenobjekt, das beim Tod zurückbleibt."
 
+#. placeholder {0}: features.errors[0]
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The features could not be read: {0}"
+msgstr ""
+
 #: src/lego/balance.ts
 #, fuzzy
 msgid "The feet or wheels on the ground are in a line, so the support area has no width."
@@ -55971,6 +55998,10 @@ msgstr "Dieses Projekt wurde noch nie verpackt. Coilbox erhöht diese Nummer ab 
 #, fuzzy
 msgid "This project has nothing that packs into a tweak slot."
 msgstr "Dieses Projekt hat nichts, was in einen Anpassungsplatz passt."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "This project places no features."
+msgstr ""
 
 #: src/workshop/pages/components/ChangesPanel.tsx
 #, fuzzy

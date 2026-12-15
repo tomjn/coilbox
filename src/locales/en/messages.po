@@ -672,6 +672,11 @@ msgstr "{0, plural, one {# is written as typed, and the game may load it as some
 msgid "{0, plural, one {# kill} other {# kills}}"
 msgstr "{0, plural, one {# kill} other {# kills}}"
 
+#. placeholder {0}: errors.length
+#: src/mapconv/pages/CompilePage.tsx
+msgid "{0, plural, one {# line or row could not be read: {first}} other {# lines or rows could not be read. The first: {first}}}"
+msgstr "{0, plural, one {# line or row could not be read: {first}} other {# lines or rows could not be read. The first: {first}}}"
+
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
 msgid "{0, plural, one {# link icon unknown} other {# link icons unknown}}"
@@ -20048,6 +20053,7 @@ msgstr "Featured first"
 msgid "Featured games"
 msgstr "Featured games"
 
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
@@ -21426,6 +21432,10 @@ msgstr "Game running — settings are frozen until the engine exits."
 #: src/play/pages/SkirmishPage.tsx
 msgid "Game running…"
 msgstr "Game running…"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Game the feature models come from"
+msgstr "Game the feature models come from"
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 msgid "Game to randomise"
@@ -29314,6 +29324,14 @@ msgstr "no model"
 msgid "No model has a second texture. A <0>.3do</0> carries no glow, no shine and no cut-out mask, so there is nothing to put there and coilbox leaves it empty rather than writing a stand-in that would fix all three at one value for every unit."
 msgstr "No model has a second texture. A <0>.3do</0> carries no glow, no shine and no cut-out mask, so there is nothing to put there and coilbox leaves it empty rather than writing a stand-in that would fix all three at one value for every unit."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "No model in {gameName}: {shownNames}"
+msgstr "No model in {gameName}: {shownNames}"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "No model in {gameName}: {shownNames} and {moreNames} more"
+msgstr "No model in {gameName}: {shownNames} and {moreNames} more"
+
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "No models here."
 msgstr "No models here."
@@ -34882,6 +34900,10 @@ msgstr "Reading the build…"
 #: src/lego/pages/components/ShareModuleForm.tsx
 msgid "Reading the compound part's meshes."
 msgstr "Reading the compound part's meshes."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Reading the features…"
+msgstr "Reading the features…"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "Reading the file…"
@@ -42592,6 +42614,11 @@ msgstr "The fastest speed the repulsor can impart to a deflected projectile."
 msgid "The feature left behind on death."
 msgstr "The feature left behind on death."
 
+#. placeholder {0}: features.errors[0]
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The features could not be read: {0}"
+msgstr "The features could not be read: {0}"
+
 #: src/lego/balance.ts
 msgid "The feet or wheels on the ground are in a line, so the support area has no width."
 msgstr "The feet or wheels on the ground are in a line, so the support area has no width."
@@ -46055,6 +46082,10 @@ msgstr "This project has not been packaged before. Coilbox bumps this number its
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "This project has nothing that packs into a tweak slot."
 msgstr "This project has nothing that packs into a tweak slot."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "This project places no features."
+msgstr "This project places no features."
 
 #: src/workshop/pages/components/ChangesPanel.tsx
 msgid "This project's changes could not be traced: {error}"

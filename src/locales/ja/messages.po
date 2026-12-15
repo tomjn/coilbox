@@ -814,6 +814,11 @@ msgstr "{0, plural, other {# 個は入力どおりに書き込まれるため、
 msgid "{0, plural, one {# kill} other {# kills}}"
 msgstr ""
 
+#. placeholder {0}: errors.length
+#: src/mapconv/pages/CompilePage.tsx
+msgid "{0, plural, one {# line or row could not be read: {first}} other {# lines or rows could not be read. The first: {first}}}"
+msgstr ""
+
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
 #, fuzzy
@@ -24358,6 +24363,7 @@ msgstr "おすすめ順"
 msgid "Featured games"
 msgstr "おすすめのゲーム"
 
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
@@ -26042,6 +26048,10 @@ msgstr "ゲーム実行中のため、エンジンが終了するまで設定は
 #, fuzzy
 msgid "Game running…"
 msgstr "ゲーム実行中…"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Game the feature models come from"
+msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -35607,6 +35617,14 @@ msgstr ""
 msgid "No model has a second texture. A <0>.3do</0> carries no glow, no shine and no cut-out mask, so there is nothing to put there and coilbox leaves it empty rather than writing a stand-in that would fix all three at one value for every unit."
 msgstr "2 枚目のテクスチャを持つモデルはありません。<0>.3do</0> には発光、光沢、切り抜きマスクがないため、入れるものがありません。全ユニットでこの 3 つを 1 つの値に固定してしまう代わりのテクスチャを書き出すのではなく、coilbox は空のままにします。"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "No model in {gameName}: {shownNames}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "No model in {gameName}: {shownNames} and {moreNames} more"
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "No models here."
@@ -42410,6 +42428,10 @@ msgstr ""
 #, fuzzy
 msgid "Reading the compound part's meshes."
 msgstr "複合パーツのメッシュを読み取り中。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Reading the features…"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -51773,6 +51795,11 @@ msgstr "リパルサーが弾き返した弾に与えられる最大速度。"
 msgid "The feature left behind on death."
 msgstr "撃破時に残るマップオブジェクト。"
 
+#. placeholder {0}: features.errors[0]
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The features could not be read: {0}"
+msgstr ""
+
 #: src/lego/balance.ts
 #, fuzzy
 msgid "The feet or wheels on the ground are in a line, so the support area has no width."
@@ -55971,6 +55998,10 @@ msgstr "このプロジェクトはまだパッケージ化されたことがあ
 #, fuzzy
 msgid "This project has nothing that packs into a tweak slot."
 msgstr "このプロジェクトには調整スロットにまとめられるものがありません。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "This project places no features."
+msgstr ""
 
 #: src/workshop/pages/components/ChangesPanel.tsx
 #, fuzzy
