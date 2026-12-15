@@ -1500,6 +1500,11 @@ msgstr "{0} 发起了投票：{1}"
 msgid "{0} does not list \"{gameName}\"."
 msgstr ""
 
+#. placeholder {0}: Math.round(distance)
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "{0} elmos from the nearest start"
+msgstr ""
+
 #. placeholder {0}: d.asset
 #: src/content/gameSourceRows.ts
 #, fuzzy
@@ -1562,6 +1567,14 @@ msgstr "{0} 使用自己的小部件，而不是适用于所有游戏的小部�
 #. placeholder {0}: step.label
 #: src/hub/replaySend/runner.ts
 msgid "{0} was not sent"
+msgstr ""
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: round(s.x)
+#. placeholder {2}: round(s.z)
+#. placeholder {3}: round(s.metal)
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "{0}. X {1}, Z {2}, metal {3}"
 msgstr ""
 
 #. placeholder {0}: game.game
@@ -17037,6 +17050,10 @@ msgstr "点击第一个点"
 msgid "Click the ground to add points."
 msgstr "点击地面添加点。"
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to place a metal spot. Drag a spot to move it."
+msgstr ""
+
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
 msgid "Click the ground to put one down. Escape stops placing."
@@ -21046,6 +21063,10 @@ msgstr "删除存档 {saveFilename}"
 msgid "Delete set"
 msgstr "删除回放集"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Delete spot"
+msgstr ""
+
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
 msgid "Delete style?"
@@ -23410,6 +23431,10 @@ msgstr "错误"
 #, fuzzy
 msgid "Estimated from ramp + duration; live metrics appear once the run is under way."
 msgstr "根据逐步加压和时长估算，运行开始后会显示实时指标。"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Even out"
+msgstr ""
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Evens out skill between teams."
@@ -32653,7 +32678,9 @@ msgstr "金属"
 #: src/lego/pages/components/WorthSection.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
+#: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -32754,6 +32781,10 @@ msgstr "金属接收"
 #, fuzzy
 msgid "Metal sent"
 msgstr "金属发送"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Metal spots"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -36257,6 +36288,10 @@ msgstr "还没有出生区域，所以每支队伍都可以从地图上任意位
 #, fuzzy
 msgid "No start position is counted for these matches."
 msgstr "这些对局没有计入任何出生点。"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "No start positions"
+msgstr ""
 
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 #, fuzzy
@@ -59048,6 +59083,16 @@ msgstr "使用共享的"
 msgid "Use suggestions"
 msgstr "使用建议"
 
+#. placeholder {0}: layout.length
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Use the {0} spots in map_metal_layout.lua"
+msgstr ""
+
+#. placeholder {0}: measured.length
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Use the {0} spots in the metal map"
+msgstr ""
+
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
 msgid "Use the bounding box"
@@ -61110,6 +61155,10 @@ msgstr "撤回给 {name} 的邀请"
 msgid "Withhold"
 msgstr "暂扣"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Within percent of the median"
+msgstr ""
+
 #: src/lego/footprint.ts
 #, fuzzy
 msgid "Without {names}: {baseX}x{baseZ}."
@@ -61514,6 +61563,10 @@ msgstr "已将版本 {writtenVersion} 写入："
 #, fuzzy
 msgid "x"
 msgstr "x"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "X"
+msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -62225,6 +62278,10 @@ msgstr "你的，复制自 {copySource}，代替游戏自身的版本"
 #, fuzzy
 msgid "z"
 msgstr "z"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Z"
+msgstr ""
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy

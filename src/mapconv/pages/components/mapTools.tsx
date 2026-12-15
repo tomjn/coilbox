@@ -4,9 +4,10 @@
  */
 
 import { t } from "@lingui/core/macro";
-import { type LucideIcon, MousePointer2 } from "lucide-react";
+import { type LucideIcon, MousePointer2, Pickaxe } from "lucide-react";
 import type { ComponentType } from "react";
 import type { MapDoc } from "../../mapDoc";
+import { MetalToolPanel } from "./MetalToolPanel";
 
 /** What a tool's panel is given: the map document and a way to change it as
  *  one step for undo. */
@@ -37,7 +38,19 @@ const selectTool: MapTool = {
   panel: null,
 };
 
+const metalTool: MapTool = {
+  id: "metal",
+  get label() {
+    return t`Metal`;
+  },
+  get what() {
+    return t`Click the ground to place a metal spot. Drag a spot to move it.`;
+  },
+  icon: Pickaxe,
+  panel: MetalToolPanel,
+};
+
 /** The tool the page opens on, and the one Escape returns to. */
 export const SELECT_TOOL_ID = selectTool.id;
 
-export const MAP_TOOLS: MapTool[] = [selectTool];
+export const MAP_TOOLS: MapTool[] = [selectTool, metalTool];

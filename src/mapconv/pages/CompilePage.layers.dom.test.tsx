@@ -58,6 +58,7 @@ vi.mock("../bindings", () => ({
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({}),
   mcReadMapDoc: async () => ({ text: null }),
+  mcReadMetalLayout: async () => ({ spots: [] }),
   mcWriteMapDoc: async () => {},
 }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -138,10 +139,13 @@ const metalButtons = () =>
   screen.getAllByRole("button", {
     name: /^Metal( \d+)?$/,
   }) as HTMLButtonElement[];
-/** The chip is the one that can be pressed. The Metal section's header is a
- *  button too. */
+/** The chip is the one that can be pressed and is not in the tool rail. The
+ *  Metal section's header is a button too, and so is the Metal tool. */
 const chip = () => {
-  const found = metalButtons().find((b) => b.hasAttribute("aria-pressed"));
+  const found = metalButtons().find(
+    (b) =>
+      b.hasAttribute("aria-pressed") && !b.closest("[data-slot=button-group]"),
+  );
   if (!found) throw new Error("no Metal chip");
   return found;
 };

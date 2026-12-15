@@ -4,6 +4,8 @@
  * panel beside it, a rail of tools, and the actions in a bar under it with the
  * run's output in a drawer above the bar.
  */
+
+import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
   act,
   cleanup,
@@ -43,6 +45,7 @@ vi.mock("../bindings", () => ({
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({ path: "/m/mapinfo.lua", created: true }),
   mcReadMapDoc: async () => ({ text: null }),
+  mcReadMetalLayout: async () => ({ spots: [] }),
   mcWriteMapDoc: async () => {},
 }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -115,9 +118,11 @@ const READY = {
 function setup(draft: Record<string, unknown> = READY) {
   m.draft = draft;
   render(
-    <MemoryRouter>
-      <CompilePage />
-    </MemoryRouter>,
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MemoryRouter>
+        <CompilePage />
+      </MemoryRouter>
+    </PersistentStoreProvider>,
   );
 }
 

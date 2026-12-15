@@ -1,0 +1,446 @@
+// @vitest-environment happy-dom
+/**
+ * The Metal tool on the Compile page (issue #6075): it offers the map's spots
+ * and takes none until asked, a click places a spot with the amount typed, a
+ * drag is one change, and undo takes each back.
+ *
+ * The 3D view is not here. The page's `useMetalSpotEditing` is replaced by a
+ * stand-in that keeps the callbacks the page gives it, so a click and a drag are
+ * sent to the page the way the real hook sends them. The hook is tested on its
+ * own in `useMetalSpotEditing.dom.test.tsx`.
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { useEffect } from "react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+const m = vi.hoisted(() => ({
+  draft: {} as Record<string, unknown>,
+  settings: {} as Record<string, unknown>,
+  docText: null as string | null,
+  layout: [] as { x: number; z: number; metal: number }[],
+  grid: null as null | { bytes: Uint8Array; width: number; height: number },
+  editing: null as null | {
+    active: boolean;
+    spots: { x: number; z: number; metal: number }[];
+    selected: number | null;
+    amount: number | null;
+    onPlace: (at: { x: number; z: number }) => void;
+    onMove: (index: number, to: { x: number; z: number }) => void;
+    onDelete: (index: number) => void;
+    onNeedAmount: () => void;
+  },
+  marks: vi.fn(),
+}));
+
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    useSetting: (key: string, fallback: unknown) => {
+      const [value, set] = useState(m.settings[key] ?? fallback);
+      return [
+        value,
+        (next: unknown) => {
+          m.settings[key] = next;
+          set(next);
+        },
+      ];
+    },
+  };
+});
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcCancel: async () => {},
+  mcCompile: async () => ({}),
+  mcInstallMap: async () => ({ installed: true }),
+  mcOpenPath: async () => {},
+  mcPackMap: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteMapinfo: async () => ({}),
+  mcReadMapDoc: async () => ({ text: m.docText }),
+  mcWriteMapDoc: async () => {},
+  mcReadMetalLayout: async () => ({ spots: m.layout }),
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [m.draft, () => {}],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({
+    grid: m.grid,
+    error: null,
+    settled: m.grid !== null,
+  }),
+}));
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/useMetalLayer", () => ({
+  useMetalLayer: (opts: unknown) => {
+    m.marks(opts);
+    return null;
+  },
+}));
+vi.mock("./components/useSymmetryLayer", () => ({
+  useSymmetryLayer: () => {},
+}));
+vi.mock("./components/useMetalSpotEditing", () => ({
+  useMetalSpotEditing: (opts: NonNullable<typeof m.editing>) => {
+    m.editing = opts;
+  },
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", () => ({
+  PathField: ({
+    label,
+    value,
+    onInfo,
+  }: {
+    label: string;
+    value: string;
+    onInfo?: (info: { width: number; height: number }) => void;
+  }) => {
+    // The page learns the map's size from the texture it decodes.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
+    useEffect(() => onInfo?.({ width: 1024, height: 1024 }), []);
+    return <input aria-label={label} value={value} readOnly />;
+  },
+}));
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+const READY = {
+  maintexture: "/m/texture.png",
+  outDir: "/m",
+  outSuffix: "m",
+  advanced: {
+    ...defaultAdvanced,
+    heightmap: "/m/heightmap.png",
+    metalmap: "/m/metalmap.png",
+  },
+  mapinfo: { startRows: [{ x: "100", z: "100" }] },
+};
+
+/** A 64 by 64 metal map: two spots, 16 elmos to a cell. */
+function metalGrid() {
+  const bytes = new Uint8Array(64 * 64);
+  bytes[10 * 64 + 10] = 100;
+  bytes[40 * 64 + 50] = 200;
+  return { bytes, width: 64, height: 64 };
+}
+
+async function setup(opts: { doc?: object; layout?: typeof m.layout } = {}) {
+  m.draft = READY;
+  m.docText = opts.doc ? JSON.stringify(opts.doc) : null;
+  m.layout = opts.layout ?? [];
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+  await waitFor(() => expect(m.editing).not.toBeNull());
+}
+
+const panel = () => within(screen.getByRole("complementary"));
+const rail = (name: RegExp) =>
+  screen
+    .getAllByRole("button", { name })
+    .find((b) => b.getAttribute("aria-pressed") !== null) as HTMLButtonElement;
+const undo = () => screen.getByRole("button", { name: /^Undo$/ });
+const chooseMetal = () => fireEvent.click(rail(/^Metal$/));
+const spotList = () =>
+  panel()
+    .queryAllByRole("listitem")
+    .map((li) => li.textContent);
+const lastMarks = () => m.marks.mock.lastCall?.[0];
+
+afterEach(() => {
+  cleanup();
+  m.settings = {};
+  m.editing = null;
+  m.grid = null;
+  m.marks.mockReset();
+});
+
+describe("the offer to use the map's spots", () => {
+  it("shows the layout file's spots first and takes none until pressed", async () => {
+    m.grid = metalGrid();
+    await setup({
+      layout: [
+        { x: 100, z: 200, metal: 2 },
+        { x: 300, z: 400, metal: 3 },
+        { x: 500, z: 600, metal: 4 },
+      ],
+    });
+    chooseMetal();
+    const offer = await panel().findByRole("button", {
+      name: "Use the 3 spots in map_metal_layout.lua",
+    });
+    expect(panel().queryByRole("list")).toBeNull();
+    expect(m.editing?.spots).toEqual([]);
+    fireEvent.click(offer);
+    expect(spotList()).toHaveLength(3);
+    expect(m.editing?.spots).toEqual([
+      { x: 100, z: 200, metal: 2 },
+      { x: 300, z: 400, metal: 3 },
+      { x: 500, z: 600, metal: 4 },
+    ]);
+    expect(panel().queryByRole("button", { name: /^Use the/ })).toBeNull();
+  });
+
+  it("falls back to the spots in the metal map", async () => {
+    m.grid = metalGrid();
+    await setup();
+    chooseMetal();
+    const offer = await panel().findByRole("button", {
+      name: "Use the 2 spots in the metal map",
+    });
+    fireEvent.click(offer);
+    expect(m.editing?.spots).toEqual([
+      { x: 10.5 * 16, z: 10.5 * 16, metal: 100 },
+      { x: 50.5 * 16, z: 40.5 * 16, metal: 200 },
+    ]);
+  });
+
+  it("offers nothing to a project that already has spots", async () => {
+    m.grid = metalGrid();
+    await setup({ doc: { metalSpots: [{ x: 16, z: 32, metal: 5 }] } });
+    chooseMetal();
+    await waitFor(() => expect(spotList()).toHaveLength(1));
+    expect(panel().queryByRole("button", { name: /^Use the/ })).toBeNull();
+  });
+
+  it("can be undone", async () => {
+    m.grid = metalGrid();
+    await setup();
+    chooseMetal();
+    fireEvent.click(
+      await panel().findByRole("button", { name: /^Use the 2 spots/ }),
+    );
+    expect(spotList()).toHaveLength(2);
+    fireEvent.click(undo());
+    expect(m.editing?.spots).toEqual([]);
+    expect(
+      panel().getByRole("button", { name: /^Use the 2 spots/ }),
+    ).toBeTruthy();
+  });
+});
+
+describe("choosing the Metal tool", () => {
+  it("turns the Metal layer on and marks the tool as chosen", async () => {
+    m.grid = metalGrid();
+    await setup();
+    expect(m.settings["mapconv.compile.layers"]).toBeUndefined();
+    expect(m.editing?.active).toBe(false);
+    chooseMetal();
+    expect(m.settings["mapconv.compile.layers"]).toEqual(["metal"]);
+    expect(rail(/^Metal$/).getAttribute("aria-pressed")).toBe("true");
+    expect(m.editing?.active).toBe(true);
+  });
+});
+
+describe("placing, moving and deleting", () => {
+  const first = { x: 160, z: 320, metal: 3 };
+
+  it("places a spot with the amount typed and selects it", async () => {
+    await setup();
+    chooseMetal();
+    const metal = panel().getByRole("textbox", { name: "Metal" });
+    fireEvent.change(metal, { target: { value: "7.5" } });
+    fireEvent.blur(metal);
+    expect(m.editing?.amount).toBe(7.5);
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    expect(m.editing?.spots).toEqual([{ x: 256, z: 512, metal: 7.5 }]);
+    expect(m.editing?.selected).toBe(0);
+    expect(panel().getByRole("textbox", { name: "X" })).toHaveProperty(
+      "value",
+      "256",
+    );
+  });
+
+  it("asks for an amount first when none has been typed", async () => {
+    await setup();
+    chooseMetal();
+    expect(m.editing?.amount).toBeNull();
+    act(() => m.editing?.onNeedAmount());
+    const metal = panel().getByRole("textbox", { name: "Metal" });
+    expect(metal.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(metal);
+  });
+
+  it("undoes a placement and puts it back on redo", async () => {
+    await setup();
+    chooseMetal();
+    const metal = panel().getByRole("textbox", { name: "Metal" });
+    fireEvent.change(metal, { target: { value: "2" } });
+    fireEvent.blur(metal);
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    expect(m.editing?.spots).toHaveLength(1);
+    fireEvent.click(undo());
+    expect(m.editing?.spots).toEqual([]);
+    expect(m.editing?.selected).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Redo$/ }));
+    expect(m.editing?.spots).toEqual([{ x: 256, z: 512, metal: 2 }]);
+  });
+
+  it("saves a drag as one change", async () => {
+    await setup({ doc: { metalSpots: [first] } });
+    chooseMetal();
+    await waitFor(() => expect(m.editing?.spots).toHaveLength(1));
+    act(() => m.editing?.onMove(0, { x: 192, z: 336 }));
+    expect(m.editing?.spots).toEqual([{ x: 192, z: 336, metal: 3 }]);
+    fireEvent.click(undo());
+    expect(m.editing?.spots).toEqual([first]);
+    // One undo took the whole move back, so there is nothing left to undo.
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("deletes a spot and brings it back on undo", async () => {
+    await setup({ doc: { metalSpots: [first, { x: 16, z: 16, metal: 1 }] } });
+    chooseMetal();
+    await waitFor(() => expect(m.editing?.spots).toHaveLength(2));
+    act(() => m.editing?.onDelete(0));
+    expect(m.editing?.spots).toEqual([{ x: 16, z: 16, metal: 1 }]);
+    fireEvent.click(undo());
+    expect(m.editing?.spots).toEqual([first, { x: 16, z: 16, metal: 1 }]);
+  });
+});
+
+describe("with a symmetry and the mirror on", () => {
+  const sym = { symmetry: "eastWest" };
+
+  it("places, moves and deletes the copy with the spot", async () => {
+    await setup({ doc: sym });
+    chooseMetal();
+    const metal = panel().getByRole("textbox", { name: "Metal" });
+    fireEvent.change(metal, { target: { value: "2" } });
+    fireEvent.blur(metal);
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    expect(m.editing?.spots).toEqual([
+      { x: 256, z: 512, metal: 2 },
+      { x: 768, z: 512, metal: 2 },
+    ]);
+    act(() => m.editing?.onMove(0, { x: 272, z: 512 }));
+    expect(m.editing?.spots).toEqual([
+      { x: 272, z: 512, metal: 2 },
+      { x: 752, z: 512, metal: 2 },
+    ]);
+    act(() => m.editing?.onDelete(0));
+    expect(m.editing?.spots).toEqual([]);
+  });
+
+  it("leaves the copy alone with the switch off", async () => {
+    // The switch is a saved setting, so it is set as the frame would hold it.
+    m.settings["mapconv.compile.mirror"] = false;
+    await setup({ doc: sym });
+    chooseMetal();
+    const metal = panel().getByRole("textbox", { name: "Metal" });
+    fireEvent.change(metal, { target: { value: "2" } });
+    fireEvent.blur(metal);
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    expect(m.editing?.spots).toEqual([{ x: 256, z: 512, metal: 2 }]);
+  });
+});
+
+describe("the selected spot", () => {
+  const doc = {
+    metalSpots: [
+      { x: 160, z: 320, metal: 3 },
+      { x: 16, z: 16, metal: 1 },
+    ],
+  };
+
+  it("shows its distance to the nearest start in elmos", async () => {
+    await setup({ doc });
+    chooseMetal();
+    await waitFor(() => expect(spotList()).toHaveLength(2));
+    fireEvent.click(panel().getByRole("button", { name: /^1\. X 160/ }));
+    // The start is at 100, 100: 60 east and 220 south of the spot.
+    expect(panel().getByText(/228 elmos from the nearest start/)).toBeTruthy();
+  });
+
+  it("changes its amount through the Metal field, as one undoable change", async () => {
+    await setup({ doc });
+    chooseMetal();
+    await waitFor(() => expect(spotList()).toHaveLength(2));
+    fireEvent.click(panel().getByRole("button", { name: /^1\. X 160/ }));
+    const metal = panel().getByRole("textbox", { name: "Metal" });
+    fireEvent.change(metal, { target: { value: "9" } });
+    fireEvent.blur(metal);
+    expect(m.editing?.spots[0].metal).toBe(9);
+    fireEvent.click(undo());
+    expect(m.editing?.spots[0].metal).toBe(3);
+  });
+
+  it("moves through the X and Z fields", async () => {
+    await setup({ doc });
+    chooseMetal();
+    await waitFor(() => expect(spotList()).toHaveLength(2));
+    fireEvent.click(panel().getByRole("button", { name: /^1\. X 160/ }));
+    const x = panel().getByRole("textbox", { name: "X" });
+    fireEvent.change(x, { target: { value: "208" } });
+    fireEvent.keyDown(x, { key: "Enter" });
+    expect(m.editing?.spots[0]).toEqual({ x: 208, z: 320, metal: 3 });
+  });
+});
+
+describe("Even out", () => {
+  it("sets spots within the percentage of the median to the median", async () => {
+    await setup({
+      doc: {
+        metalSpots: [
+          { x: 16, z: 16, metal: 1.7 },
+          { x: 32, z: 32, metal: 2.0 },
+          { x: 48, z: 48, metal: 2.3 },
+        ],
+      },
+    });
+    chooseMetal();
+    await waitFor(() => expect(spotList()).toHaveLength(3));
+    fireEvent.click(panel().getByRole("button", { name: "Even out" }));
+    expect(m.editing?.spots.map((s) => s.metal)).toEqual([2, 2, 2]);
+    fireEvent.click(undo());
+    expect(m.editing?.spots.map((s) => s.metal)).toEqual([1.7, 2.0, 2.3]);
+  });
+});
