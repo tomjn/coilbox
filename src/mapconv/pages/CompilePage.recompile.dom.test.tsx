@@ -60,6 +60,12 @@ vi.mock("../config", () => ({
 vi.mock("../drafts", () => ({
   useCompileDraft: () => [m.draft, () => {}],
 }));
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+}));
+vi.mock("../layers", () => ({
+  useCompileLayers: () => [new Set<string>(), () => {}],
+}));
 vi.mock("../projects", () => ({
   useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
 }));
@@ -73,6 +79,7 @@ vi.mock("./components/mapDetailTexture", () => ({
 }));
 vi.mock("./components/PlayabilityPanel", () => ({
   CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
 }));
 vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
 // The picker is a native file dialog, so a plain input stands in for it.

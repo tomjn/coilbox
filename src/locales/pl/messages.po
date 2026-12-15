@@ -16660,6 +16660,10 @@ msgstr "Wybierz mapę"
 msgid "Choose a map."
 msgstr "Wybierz mapę."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Choose a metal map to see where the metal is."
+msgstr ""
+
 #: src/lego/pages/components/ImportDrawer.tsx
 #, fuzzy
 msgid "Choose a model"
@@ -42364,6 +42368,10 @@ msgstr "Odczytywanie mapy."
 msgid "Reading the map…"
 msgstr "Odczytywanie mapy…"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Reading the metal map…"
+msgstr ""
+
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
 msgid "Reading the mirror indexes…"
@@ -53071,6 +53079,12 @@ msgstr "Nie udało się odczytać siatek {moduleName}: {reason}"
 msgid "The meshes of {name} could not be read: {reason}"
 msgstr "Nie udało się odczytać siatek {name}: {reason}"
 
+#. placeholder {0}: metal.error
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The metal map could not be read: {0}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "The metal map has no metal."
