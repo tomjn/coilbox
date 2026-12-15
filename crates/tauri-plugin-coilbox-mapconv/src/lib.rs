@@ -12,6 +12,7 @@ mod map_doc;
 mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_write;
+mod metal_layout;
 mod project;
 mod sidecar;
 mod smf;
@@ -1100,6 +1101,19 @@ async fn mc_write_map_doc(folder: String, text: String) -> CliResult {
     }
 }
 
+/// `mc_read_metal_layout` runs `<folder>/mapconfig/map_metal_layout.lua` and
+/// returns `{ spots }`, each `{ x, z, metal }` in elmos. Empty when the project
+/// has no such file.
+#[tauri::command]
+async fn mc_read_metal_layout(folder: String) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || metal_layout::read(Path::new(&folder))).await
+    {
+        Ok(Ok(spots)) => CliResult::ok(json!({ "spots": spots })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("metal layout task failed: {e}")),
+    }
+}
+
 /// `mc_create_project` starts a new map: it makes `<parent>/<name>` and copies
 /// `texture` into it. Returns `{ folder, texture }`, the texture being the copy.
 #[tauri::command]
@@ -1402,6 +1416,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_create_project,
             mc_read_map_doc,
             mc_write_map_doc,
+            mc_read_metal_layout,
             mc_decompile,
             mc_cancel,
             mc_open_path,
