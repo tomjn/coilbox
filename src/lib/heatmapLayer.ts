@@ -57,6 +57,17 @@ export interface HeatmapLayer {
    * with nothing in it, draws nothing and holds no texture.
    */
   draw: (field: HeatField | null, options?: HeatPaintOptions) => void;
+  /**
+   * Draw a picture that is already coloured, replacing whatever was drawn
+   * before, for a layer with colours of its own. `rgba` is straight alpha, one
+   * pixel a cell, the south row first as `paintHeatField` writes them with
+   * `southFirst`. Null draws nothing.
+   */
+  drawPixels: (
+    rgba: Uint8ClampedArray | null,
+    width: number,
+    height: number,
+  ) => void;
   dispose: () => void;
 }
 
@@ -116,34 +127,50 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
     material.uniforms.heat.value = null;
   };
 
+  const drawPixels = (
+    rgba: Uint8ClampedArray | null,
+    width: number,
+    height: number,
+  ) => {
+    dropTexture();
+    if (!rgba) {
+      mesh.visible = false;
+      handle.render();
+      return;
+    }
+    texture = new THREE.DataTexture(
+      rgba,
+      width,
+      height,
+      THREE.RGBAFormat,
+      THREE.UnsignedByteType,
+    );
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = THREE.ClampToEdgeWrapping;
+    texture.wrapT = THREE.ClampToEdgeWrapping;
+    texture.magFilter = THREE.LinearFilter;
+    texture.minFilter = THREE.LinearFilter;
+    texture.generateMipmaps = false;
+    texture.needsUpdate = true;
+    material.uniforms.heat.value = texture;
+    mesh.visible = true;
+    handle.render();
+  };
+
   return {
     root,
     draw: (field, options) => {
-      dropTexture();
       if (!field || field.peak <= 0) {
-        mesh.visible = false;
-        handle.render();
+        drawPixels(null, 0, 0);
         return;
       }
-      const rgba = paintHeatField(field, { ...options, southFirst: true });
-      texture = new THREE.DataTexture(
-        rgba,
+      drawPixels(
+        paintHeatField(field, { ...options, southFirst: true }),
         field.width,
         field.height,
-        THREE.RGBAFormat,
-        THREE.UnsignedByteType,
       );
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.wrapS = THREE.ClampToEdgeWrapping;
-      texture.wrapT = THREE.ClampToEdgeWrapping;
-      texture.magFilter = THREE.LinearFilter;
-      texture.minFilter = THREE.LinearFilter;
-      texture.generateMipmaps = false;
-      texture.needsUpdate = true;
-      material.uniforms.heat.value = texture;
-      mesh.visible = true;
-      handle.render();
     },
+    drawPixels,
     dispose: () => {
       dropTexture();
       material.dispose();

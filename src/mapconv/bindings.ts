@@ -206,6 +206,23 @@ export const mcHeightField = defineCommand<
 >("coilbox-mapconv", "mc_height_field");
 
 /**
+ * One channel of a source image as `width` by `height` bytes, written to a cache
+ * file under `coilbox://mapconvthumb/`. Scaled with a bilinear filter, or with
+ * `nearest` set the nearest source pixel, for a layer whose values are labels.
+ * Read it through `readMetalGrid`, which fetches the bytes.
+ */
+export const mcImageGrid = defineCommand<
+  {
+    path: string;
+    width: number;
+    height: number;
+    channel: "red" | "green" | "blue" | "alpha";
+    nearest?: boolean;
+  },
+  { width: number; height: number; file: string }
+>("coilbox-mapconv", "mc_image_grid");
+
+/**
  * A compiled `.smf`'s heights as the engine reads them, written to a cache file
  * under `coilbox://mapconvthumb/` with the corner grid and height range they
  * are on (issue #2169).
