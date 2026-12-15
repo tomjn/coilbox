@@ -268,19 +268,17 @@ describe("the Metal section", () => {
     if (header) fireEvent.click(header);
   };
 
-  it("holds the economy figures once a metal map is chosen", () => {
+  it("holds the metal figures once a metal map is chosen", () => {
     setup(WITH_METAL);
     openMetal();
     expect(
-      within(screen.getByRole("complementary")).getByText(
-        "playability economy",
-      ),
+      within(screen.getByRole("complementary")).getByText("playability metal"),
     ).toBeTruthy();
   });
 
   it("has none with no metal map", () => {
     setup(READY);
     openMetal();
-    expect(screen.queryByText("playability economy")).toBeNull();
+    expect(screen.queryByText("playability metal")).toBeNull();
   });
 });
