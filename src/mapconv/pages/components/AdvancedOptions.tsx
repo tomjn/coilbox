@@ -177,7 +177,13 @@ export function SourceMapsOptions({
   onChange,
   defaultPath,
   disabled,
-}: Props & { defaultPath?: string }) {
+  featuresFromDoc = false,
+}: Props & {
+  defaultPath?: string;
+  /** The placed features are written into the map file, so the features file
+   *  field is off and says where the features come from. */
+  featuresFromDoc?: boolean;
+}) {
   const { t } = useLingui();
   const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
   const IMAGE_FILTERS = useImageFilters();
@@ -243,9 +249,10 @@ export function SourceMapsOptions({
           </HelpTip>
         }
         learnMore={<LearnMore href={WIKI.features} />}
-        value={value.features}
+        value={featuresFromDoc ? "" : value.features}
+        placeholder={featuresFromDoc ? t`from the placed features` : undefined}
         onChange={(v) => set({ features: v })}
-        disabled={disabled}
+        disabled={disabled || featuresFromDoc}
         defaultPath={defaultPath}
       />
     </div>

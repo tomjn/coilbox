@@ -17886,6 +17886,10 @@ msgstr "do ... end"
 msgid "Do not ask again"
 msgstr "Do not ask again"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Do not write them"
+msgstr "Do not write them"
+
 #: src/runlite/generate.ts
 msgid "Dock and repair"
 msgstr "Dock and repair"
@@ -21196,6 +21200,10 @@ msgstr "From the model's centre."
 msgid "From the orders and messages recorded during the match."
 msgstr "From the orders and messages recorded during the match."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "from the placed features"
+msgstr "from the placed features"
+
 #: src/content/replayEntries.ts
 msgid "From the replay"
 msgstr "From the replay"
@@ -23579,6 +23587,10 @@ msgstr "In production"
 #: src/multiplayer/battles/BattleList.tsx
 msgid "In progress"
 msgstr "In progress"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "In the map file"
+msgstr "In the map file"
 
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "In the source"
@@ -50355,6 +50367,10 @@ msgstr "Wireframe"
 msgid "with a minimap that is one flat colour"
 msgstr "with a minimap that is one flat colour"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "With Lua, when the match starts"
+msgstr "With Lua, when the match starts"
+
 #: src/content/pages/components/MapRecords.tsx
 msgid "With more than one version in, every start is placed on {mapName}, this page's map. Another version may declare other positions, and a start of its that is near none of this map's is grouped with the others by distance."
 msgstr "With more than one version in, every start is placed on {mapName}, this page's map. Another version may declare other positions, and a start of its that is near none of this map's is grouped with the others by distance."
@@ -50607,6 +50623,10 @@ msgstr "Write splats"
 #: src/multiplayer/admin/MaintenanceSection.tsx
 msgid "Write stats to the server log"
 msgstr "Write stats to the server log"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Write the features"
+msgstr "Write the features"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Write the unit script"

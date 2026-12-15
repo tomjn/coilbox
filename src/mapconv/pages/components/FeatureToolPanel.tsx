@@ -1,7 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { useGameUnits } from "@/content/useGameUnits";
 import { FeaturePickerButton } from "@/scenario/pages/components/FeaturePicker";
@@ -14,7 +15,11 @@ import {
   setAngle,
   typeCounts,
 } from "../../featureEdits";
-import type { MapFeature } from "../../mapDoc";
+import {
+  type FeaturesOutput,
+  featuresOutput,
+  type MapFeature,
+} from "../../mapDoc";
 import type { MirrorRule } from "../../metalEdits";
 import { useMirror } from "../../useMirror";
 import { CommitField, parseNumber } from "./CommitField";
@@ -192,6 +197,59 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
           })}
         </ul>
       )}
+      <WriteFeatures doc={doc} change={change} />
     </div>
+  );
+}
+
+/**
+ * How the placed features reach the map. One way only: the map file and a Lua
+ * placer together would stand every feature twice. The Lua way is listed but
+ * cannot be picked until Compile can write it (issue #6083).
+ */
+function WriteFeatures({ doc, change }: MapToolPanelProps) {
+  const { t } = useLingui();
+  const id = useId();
+  const ways: { value: FeaturesOutput; label: string; disabled?: boolean }[] = [
+    { value: "smf", label: t`In the map file` },
+    { value: "lua", label: t`With Lua, when the match starts`, disabled: true },
+    { value: "none", label: t`Do not write them` },
+  ];
+  const value = featuresOutput(doc);
+  return (
+    <fieldset className="space-y-2">
+      <legend className="mb-2 text-sm font-medium">
+        <Trans>Write the features</Trans>
+      </legend>
+      <RadioGroup
+        aria-label={t`Write the features`}
+        value={value}
+        onValueChange={(picked) => {
+          const way = ways.find((w) => w.value === picked && !w.disabled);
+          if (way && way.value !== value)
+            change({
+              ...doc,
+              outputs: { ...doc.outputs, features: way.value },
+            });
+        }}
+        className="gap-2"
+      >
+        {ways.map((way) => (
+          <div key={way.value} className="flex items-center gap-2">
+            <RadioGroupItem
+              id={`${id}-${way.value}`}
+              value={way.value}
+              disabled={way.disabled}
+            />
+            <Label
+              htmlFor={`${id}-${way.value}`}
+              className="text-sm font-normal"
+            >
+              {way.label}
+            </Label>
+          </div>
+        ))}
+      </RadioGroup>
+    </fieldset>
   );
 }

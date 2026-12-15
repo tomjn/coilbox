@@ -28,6 +28,7 @@ export function PathField({
   className,
   preview = false,
   onInfo,
+  placeholder,
 }: {
   label: string;
   hint?: string;
@@ -43,6 +44,8 @@ export function PathField({
   /** Show a thumbnail + dimensions of the selected image. */
   preview?: boolean;
   onInfo?: (info: { width: number; height: number }) => void;
+  /** Shown while the field is empty. Defaults to "(none)". */
+  placeholder?: string;
 }) {
   const { t } = useLingui();
   async function browse() {
@@ -69,7 +72,7 @@ export function PathField({
         <Input
           value={value}
           readOnly
-          placeholder={t`(none)`}
+          placeholder={placeholder ?? t`(none)`}
           className="font-mono text-xs"
           disabled={disabled}
         />

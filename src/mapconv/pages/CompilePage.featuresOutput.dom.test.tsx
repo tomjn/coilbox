@@ -1,0 +1,339 @@
+// @vitest-environment happy-dom
+/**
+ * Writing the placed features into the map file (issue #6082): the Features
+ * tool's panel chooses how they are written, the Source maps section's features
+ * file gives way while they go in the map file, and Compile writes the file
+ * from them, passes it as `-features` and stops on a name the map file cannot
+ * hold.
+ *
+ * The 3D view and the form's file pickers are stand-ins. The writing and the
+ * angle conversion are tested in Rust, where the compiler runs.
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { MapFeature } from "../mapDoc";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+const m = vi.hoisted(() => ({
+  draft: {} as Record<string, unknown>,
+  settings: {} as Record<string, unknown>,
+  docText: null as string | null,
+  saved: [] as string[],
+  written: [] as { folder: string; features: unknown[] }[],
+  writeError: null as string | null,
+  compiled: [] as { features?: string }[],
+  reads: 0,
+}));
+
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    useSetting: (key: string, fallback: unknown) => {
+      const [value, set] = useState(m.settings[key] ?? fallback);
+      return [
+        value,
+        (next: unknown) => {
+          m.settings[key] = next;
+          set(next);
+        },
+      ];
+    },
+  };
+});
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcCancel: async () => {},
+  mcCompile: async ({ opts }: { opts: { features?: string } }) => {
+    m.compiled.push(opts);
+    return { smfPath: "/m/m.smf", outSuffix: "m" };
+  },
+  mcWriteFeatures: async (args: { folder: string; features: unknown[] }) => {
+    m.written.push(args);
+    if (m.writeError) throw new Error(m.writeError);
+    return { path: `${args.folder}/coilbox-features.txt` };
+  },
+  mcInstallMap: async () => ({ installed: true }),
+  mcOpenPath: async () => {},
+  mcPackMap: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteMapinfo: async () => ({}),
+  mcReadMapDoc: async () => {
+    m.reads += 1;
+    return { text: m.docText };
+  },
+  mcWriteMapDoc: async ({ text }: { text: string }) => {
+    m.saved.push(text);
+  },
+  mcReadMetalLayout: async () => ({ spots: [] }),
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../useCompileFeatures", () => ({
+  useCompileFeatures: () => ({
+    placed: [],
+    errors: [],
+    loading: false,
+    games: ["Alpha"],
+    gameName: "Alpha",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+  }),
+}));
+vi.mock("@/content/useGameUnits", () => ({
+  useGameUnits: () => ({ units: [] }),
+}));
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [m.draft, () => {}],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
+}));
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/useFeatureEditing", () => ({
+  useFeatureEditing: () => {},
+}));
+vi.mock("./components/useFeatureSelectionLayer", () => ({
+  useFeatureSelectionLayer: () => ({ preview: () => {} }),
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", () => ({
+  PathField: ({
+    label,
+    value,
+    placeholder,
+    disabled,
+  }: {
+    label: string;
+    value: string;
+    placeholder?: string;
+    disabled?: boolean;
+  }) => (
+    <input
+      aria-label={label}
+      value={value}
+      placeholder={placeholder}
+      disabled={disabled}
+      readOnly
+    />
+  ),
+}));
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+const READY = {
+  maintexture: "/m/texture.png",
+  outDir: "/m",
+  outSuffix: "m",
+  advanced: {
+    ...defaultAdvanced,
+    heightmap: "/m/heightmap.png",
+    features: "/m/own-features.txt",
+  },
+  mapinfo: { startRows: [] },
+};
+
+const rock = (x: number, z: number, rot = 0): MapFeature => ({
+  name: "rock",
+  x,
+  z,
+  rot,
+});
+
+async function setup(doc?: object) {
+  m.draft = READY;
+  m.docText = doc ? JSON.stringify(doc) : null;
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+  // The folder's document is read when the page has its folder.
+  await waitFor(() => expect(m.reads).toBeGreaterThan(0));
+  await act(async () => {});
+  fireEvent.click(screen.getByRole("heading", { name: /^Source maps$/ }));
+}
+
+const panel = () => within(screen.getByRole("complementary"));
+const featuresField = () =>
+  screen.getByRole("textbox", {
+    name: "Features file (-features)",
+  }) as HTMLInputElement;
+const compile = () =>
+  fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));
+
+/** Open the Features tool, the way the author does from the rail. */
+function chooseFeatures() {
+  const tool = screen
+    .getAllByRole("button", { name: /^Features$/ })
+    .find(
+      (b) =>
+        b.getAttribute("aria-pressed") !== null &&
+        b.closest("[data-slot=button-group]"),
+    ) as HTMLButtonElement;
+  fireEvent.click(tool);
+}
+
+const way = (name: string) =>
+  panel().getByRole("radio", { name }) as HTMLButtonElement;
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  m.settings = {};
+  m.saved = [];
+  m.written = [];
+  m.compiled = [];
+  m.writeError = null;
+  m.reads = 0;
+});
+
+describe("the Write the features choice", () => {
+  it("lists the three ways, with the Lua way not yet on offer", async () => {
+    await setup({ features: [rock(100, 200)] });
+    chooseFeatures();
+    expect(way("In the map file")).toBeTruthy();
+    expect(way("Do not write them")).toBeTruthy();
+    expect(way("With Lua, when the match starts").disabled).toBe(true);
+  });
+
+  it("starts a project with placed features on the map file", async () => {
+    await setup({ features: [rock(100, 200)] });
+    chooseFeatures();
+    await waitFor(() =>
+      expect(way("In the map file").getAttribute("aria-checked")).toBe("true"),
+    );
+  });
+
+  it("starts a project with no placed features on not writing them", async () => {
+    await setup();
+    chooseFeatures();
+    expect(way("Do not write them").getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("saves the choice as outputs.features, and undo takes it back", async () => {
+    await setup({ features: [rock(100, 200)] });
+    chooseFeatures();
+    await waitFor(() =>
+      expect(way("In the map file").getAttribute("aria-checked")).toBe("true"),
+    );
+    fireEvent.click(way("Do not write them"));
+    expect(way("Do not write them").getAttribute("aria-checked")).toBe("true");
+    await waitFor(() => expect(m.saved.length).toBeGreaterThan(0));
+    expect(JSON.parse(m.saved[m.saved.length - 1]).outputs).toEqual({
+      features: "none",
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Undo$/ }));
+    expect(way("In the map file").getAttribute("aria-checked")).toBe("true");
+  });
+});
+
+describe("the Features file field in Source maps", () => {
+  it("is off and reads from the placed features while they go in the map file", async () => {
+    await setup({ features: [rock(100, 200)] });
+    await waitFor(() => expect(featuresField().disabled).toBe(true));
+    expect(featuresField().value).toBe("");
+    expect(featuresField().placeholder).toBe("from the placed features");
+  });
+
+  it("keeps the author's file when the features are not written", async () => {
+    await setup({
+      features: [rock(100, 200)],
+      outputs: { features: "none" },
+    });
+    await waitFor(() => expect(featuresField().disabled).toBe(false));
+    expect(featuresField().value).toBe("/m/own-features.txt");
+  });
+
+  it("keeps the author's file in a project that places no features", async () => {
+    await setup();
+    expect(featuresField().disabled).toBe(false);
+    expect(featuresField().value).toBe("/m/own-features.txt");
+  });
+});
+
+describe("Compile", () => {
+  it("writes the placed features and passes that file as -features", async () => {
+    const features = [rock(100, 200, 90), rock(300, 400, 270)];
+    await setup({ features });
+    await waitFor(() => expect(featuresField().disabled).toBe(true));
+    compile();
+    await waitFor(() => expect(m.compiled).toHaveLength(1));
+    expect(m.written).toEqual([{ folder: "/m", features }]);
+    expect(m.compiled[0].features).toBe("/m/coilbox-features.txt");
+  });
+
+  it("passes the author's own file when the features are not written", async () => {
+    await setup({ features: [rock(100, 200)], outputs: { features: "none" } });
+    await waitFor(() => expect(featuresField().disabled).toBe(false));
+    compile();
+    await waitFor(() => expect(m.compiled).toHaveLength(1));
+    expect(m.written).toEqual([]);
+    expect(m.compiled[0].features).toBe("/m/own-features.txt");
+  });
+
+  it("passes no features file when the map file is chosen and nothing is placed", async () => {
+    await setup({ outputs: { features: "smf" } });
+    await waitFor(() => expect(featuresField().disabled).toBe(true));
+    compile();
+    await waitFor(() => expect(m.compiled).toHaveLength(1));
+    expect(m.written).toEqual([]);
+    expect(m.compiled[0].features).toBeUndefined();
+  });
+
+  it("stops on a name the map file cannot hold and shows its message", async () => {
+    const long = "x".repeat(32);
+    m.writeError = `Too long: "${long}" (32 characters). Choose "With Lua"`;
+    await setup({ features: [{ name: long, x: 1, z: 2, rot: 0 }] });
+    await waitFor(() => expect(featuresField().disabled).toBe(true));
+    compile();
+    expect(await screen.findByText(new RegExp(long))).toBeTruthy();
+    expect(m.compiled).toEqual([]);
+  });
+});
