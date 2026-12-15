@@ -115,7 +115,8 @@ describe("the symmetry layer", () => {
       const ringPoints = points(ring);
       expect(ringPoints.length).toBeGreaterThan(8);
       for (const p of ringPoints) {
-        expect(Math.hypot(p.x, p.z)).toBeCloseTo(64);
+        // A fortieth of the map's shorter side.
+        expect(Math.hypot(p.x, p.z)).toBeCloseTo(1024 / 40);
       }
     }
   });

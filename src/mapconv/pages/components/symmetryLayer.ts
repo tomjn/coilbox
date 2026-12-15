@@ -29,8 +29,10 @@ const SAMPLE_ELMOS = 32;
 const DASH_ELMOS = 48;
 const GAP_ELMOS = 32;
 
-/** The centre mark's radius, in elmos. */
-const CENTRE_ELMOS = 64;
+/** The centre mark's radius, as a fraction of the map's shorter side, so it can
+ *  be seen when the whole map is framed. At a fixed size it was a few pixels
+ *  across on an 8192 elmo map. */
+const CENTRE_FRACTION = 1 / 40;
 const RING_SEGMENTS = 48;
 
 /** How wide the axis is drawn, in pixels. */
@@ -125,13 +127,14 @@ export function createSymmetryLayer(deps: SymmetryLayerDeps): SymmetryLayer {
         line(points, true, viewport);
       }
       if (axis.centre) {
+        const radius = Math.min(worldWidth, worldHeight) * CENTRE_FRACTION;
         const ring = [];
         for (let i = 0; i <= RING_SEGMENTS; i++) {
           const angle = (i / RING_SEGMENTS) * Math.PI * 2;
           ring.push(
             place(
-              axis.centre.x + Math.cos(angle) * CENTRE_ELMOS,
-              axis.centre.z + Math.sin(angle) * CENTRE_ELMOS,
+              axis.centre.x + Math.cos(angle) * radius,
+              axis.centre.z + Math.sin(angle) * radius,
               LIFT_ELMOS,
             ),
           );
