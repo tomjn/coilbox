@@ -169,7 +169,7 @@ function TriState({
  * default.
  */
 
-/** The map's name, description and author. */
+/** The map's name, description, author and version. */
 export function IdentityOptions({
   value,
   onChange,
@@ -205,13 +205,23 @@ export function IdentityOptions({
           disabled={disabled}
         />
       </Field>
-      <Field label={t`Author`}>
-        <Input
-          value={value.author}
-          onChange={(e) => set({ author: e.target.value })}
-          disabled={disabled}
-        />
-      </Field>
+      <div className="grid grid-cols-2 gap-4">
+        <Field label={t`Author`}>
+          <Input
+            value={value.author}
+            onChange={(e) => set({ author: e.target.value })}
+            disabled={disabled}
+          />
+        </Field>
+        <Field label={t`Version`}>
+          <Input
+            value={value.version}
+            onChange={(e) => set({ version: e.target.value })}
+            disabled={disabled}
+            placeholder="1.0"
+          />
+        </Field>
+      </div>
     </div>
   );
 }

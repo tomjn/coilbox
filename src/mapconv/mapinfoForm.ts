@@ -16,6 +16,7 @@ export interface MapinfoDraft {
   shortname: string;
   description: string;
   author: string;
+  version: string;
   /** `#rrggbb`, or empty for the default. */
   skyColor: string;
   fogColor: string;
@@ -98,6 +99,7 @@ export const defaultMapinfoDraft: MapinfoDraft = {
   shortname: "",
   description: "",
   author: "",
+  version: "",
   skyColor: "",
   fogColor: "",
   sunColor: "",
@@ -295,6 +297,7 @@ export function toMapinfoForm(d: MapinfoDraft): MapinfoForm {
     shortname: text(d.shortname),
     description: text(d.description),
     author: text(d.author),
+    version: text(d.version),
     skyColor: hexToRgb(d.skyColor),
     fogColor: hexToRgb(d.fogColor),
     sunColor: hexToRgb(d.sunColor),
@@ -355,6 +358,7 @@ export function fromMapinfoForm(form: MapinfoRead | null): MapinfoDraft {
     shortname: str(form.shortname),
     description: str(form.description),
     author: str(form.author),
+    version: str(form.version),
     skyColor: colour(form.skyColor),
     fogColor: colour(form.fogColor),
     sunColor: colour(form.sunColor),
@@ -435,7 +439,7 @@ export function readSavedMapinfo(
 /** The fields each section of the form holds, for its heading's count. */
 export const MAPINFO_SECTION_FIELDS = {
   terrain: ["terrainHardness"],
-  mapinfo: ["name", "shortname", "description", "author"],
+  mapinfo: ["name", "shortname", "description", "author", "version"],
   sky: [
     "skyColor",
     "fogColor",

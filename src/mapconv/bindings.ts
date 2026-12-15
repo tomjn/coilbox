@@ -244,6 +244,7 @@ export interface MapinfoForm {
   shortname?: string;
   description?: string;
   author?: string;
+  version?: string;
   skyColor?: [number, number, number];
   fogColor?: [number, number, number];
   sunColor?: [number, number, number];

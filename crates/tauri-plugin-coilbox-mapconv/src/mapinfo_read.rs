@@ -110,6 +110,7 @@ pub fn form_in(root: &Path, src: &str) -> Result<MapinfoForm, String> {
         shortname: text(top("shortname")),
         description: text(top("description")),
         author: text(top("author")),
+        version: text(top("version")),
         sky_color: triple(atmosphere("skycolor")),
         fog_color: triple(atmosphere("fogcolor")),
         sun_color: triple(atmosphere("suncolor")),
@@ -187,6 +188,7 @@ pub fn drop_unchanged(form: &mut MapinfoForm, now: &MapinfoForm) {
     clear(&mut form.shortname, &now.shortname, trimmed);
     clear(&mut form.description, &now.description, trimmed);
     clear(&mut form.author, &now.author, trimmed);
+    clear(&mut form.version, &now.version, trimmed);
     for (sent, has) in [
         (&mut form.sky_color, &now.sky_color),
         (&mut form.fog_color, &now.fog_color),
@@ -276,6 +278,7 @@ local mapinfo = {
     shortname = "FIX",
     description = "Every section",
     author = "Tester",
+    version = "1.2",
     gravity = 65 * 2,
     TidalStrength = 12,
     maxMetal = 0.03,
@@ -345,6 +348,7 @@ return mapinfo
             shortname: Some("FIX".into()),
             description: Some("Every section".into()),
             author: Some("Tester".into()),
+            version: Some("1.2".into()),
             sky_color: Some([0.5, 0.5, 0.45]),
             fog_color: Some([0.62, 0.7, 0.18]),
             sun_color: Some([1.4, 0.9, 0.8]),
