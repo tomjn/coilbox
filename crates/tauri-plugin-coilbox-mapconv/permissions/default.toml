@@ -20,6 +20,8 @@ permissions = [
   "allow-mc-package-map",
   "allow-mc-install-map",
   "allow-mc-create-project",
+  "allow-mc-read-map-doc",
+  "allow-mc-write-map-doc",
   "allow-mc-decompile",
   "allow-mc-cancel",
   "allow-mc-open-path",

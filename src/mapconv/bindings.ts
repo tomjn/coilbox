@@ -404,14 +404,32 @@ export const mcInstallMap = defineCommand<
 >("coilbox-mapconv", "mc_install_map");
 
 /**
- * Start a new map: make `<parent>/<name>` and copy `texture` into it as
- * `texture.<ext>`. Fails when that folder already exists. `texture` in the
- * answer is the copy.
+ * Start a new map: make `<parent>/<name>/maps` and copy `texture` into
+ * `<parent>/<name>` as `texture.<ext>`. Fails when that folder already exists.
+ * `texture` in the answer is the copy.
  */
 export const mcCreateProject = defineCommand<
   { parent: string; name: string; texture: string },
   { folder: string; texture: string }
 >("coilbox-mapconv", "mc_create_project");
+
+/**
+ * Read `<folder>/coilbox-map.json`, what an author placed on the map. `text` is
+ * null when the project has no file yet. See `mapDoc.ts` for the shape.
+ */
+export const mcReadMapDoc = defineCommand<
+  { folder: string },
+  { text: string | null }
+>("coilbox-mapconv", "mc_read_map_doc");
+
+/**
+ * Replace `<folder>/coilbox-map.json` with `text`, through a temporary file and
+ * a rename. Refused in a read only content folder.
+ */
+export const mcWriteMapDoc = defineCommand<
+  { folder: string; text: string },
+  { path: string }
+>("coilbox-mapconv", "mc_write_map_doc");
 
 export const mcDecompile = defineCommand<
   {

@@ -1,0 +1,245 @@
+/**
+ * What an author places on a map, kept in `coilbox-map.json` in the project's
+ * folder (issue #6065).
+ *
+ * The Compile form is kept in coilbox's settings and so does not travel with the
+ * folder. Metal spots, start boxes and features do, because they live in this
+ * file. The tools that place them read and write it through `useMapDoc`.
+ *
+ * Positions are in elmos, the engine's world unit, with (0, 0) at the map's
+ * north west corner. `rot` is in degrees.
+ *
+ * Start boxes follow the shape of a game's own `map_startboxes.lua`, so the
+ * Lua that issue #6077 writes is a direct copy: each box is a polygon, a list
+ * of corner points in order, and a team can have more than one.
+ *
+ * A field the parser does not know is kept, in the document and in each entry,
+ * and written back, so a file saved by a newer coilbox is not damaged.
+ */
+
+/** The file's name inside the project folder. */
+export const MAP_DOC_FILE = "coilbox-map.json";
+
+/** The version this coilbox writes. */
+export const MAP_DOC_VERSION = 1;
+
+/** A point on the map, in elmos from its north west corner. */
+export interface MapPoint {
+  x: number;
+  z: number;
+}
+
+/** A place to build an extractor, and how much metal it gives. */
+export interface MetalSpot extends MapPoint {
+  metal: number;
+}
+
+/** One team's start: where its players begin and the areas it may start in. */
+export interface StartBox {
+  nameLong: string;
+  nameShort: string;
+  /** Where the team's players are placed, in order. */
+  startPoints: MapPoint[];
+  /** Each box is a polygon: its corners in order. */
+  boxes: MapPoint[][];
+}
+
+/** A feature, such as a tree or a wreck, placed on the map. */
+export interface MapFeature extends MapPoint {
+  /** The feature's definition name. */
+  name: string;
+  /** Degrees. */
+  rot: number;
+}
+
+export interface MapDoc {
+  /** The file's format version. A file from a newer coilbox keeps its own. */
+  version: number;
+  /** `"none"` until issue #6072 adds kinds. */
+  symmetry: string;
+  metalSpots: MetalSpot[];
+  startBoxes: StartBox[];
+  features: MapFeature[];
+  /**
+   * Switches for what the Compile page writes from this file. Later tickets add
+   * the keys, such as one for the start boxes Lua and one for the metal Lua.
+   */
+  outputs: Record<string, boolean>;
+  /** Any field this version does not know, kept for the next save. */
+  [unknown: string]: unknown;
+}
+
+/** A document with nothing placed. */
+export function emptyMapDoc(): MapDoc {
+  return {
+    version: MAP_DOC_VERSION,
+    symmetry: "none",
+    metalSpots: [],
+    startBoxes: [],
+    features: [],
+    outputs: {},
+  };
+}
+
+/** What {@link parseMapDoc} answers: the document, or what is wrong with it. */
+export type MapDocParse = { doc: MapDoc } | { error: string };
+
+class BadField extends Error {}
+
+const fail = (path: string, want: string): never => {
+  throw new BadField(`${path} must be ${want}`);
+};
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function record(v: unknown, path: string): Record<string, unknown> {
+  return isRecord(v) ? v : fail(path, "an object");
+}
+
+function number(v: unknown, path: string): number {
+  return typeof v === "number" && Number.isFinite(v)
+    ? v
+    : fail(path, "a number");
+}
+
+function text(v: unknown, path: string): string {
+  return typeof v === "string" ? v : fail(path, "text");
+}
+
+function list(v: unknown, path: string): unknown[] {
+  return Array.isArray(v) ? v : fail(path, "a list");
+}
+
+/** A field that may be left out, in which case it is `fallback`. */
+function optional<T>(
+  from: Record<string, unknown>,
+  key: string,
+  read: (v: unknown, path: string) => T,
+  path: string,
+  fallback: T,
+): T {
+  return from[key] === undefined ? fallback : read(from[key], `${path}${key}`);
+}
+
+function point(v: unknown, path: string): MapPoint {
+  const raw = record(v, path);
+  return {
+    ...raw,
+    x: number(raw.x, `${path}.x`),
+    z: number(raw.z, `${path}.z`),
+  };
+}
+
+function each<T>(
+  v: unknown,
+  path: string,
+  read: (item: unknown, path: string) => T,
+): T[] {
+  return list(v, path).map((item, i) => read(item, `${path}[${i}]`));
+}
+
+function metalSpot(v: unknown, path: string): MetalSpot {
+  const raw = record(v, path);
+  return { ...point(raw, path), metal: number(raw.metal, `${path}.metal`) };
+}
+
+function startBox(v: unknown, path: string): StartBox {
+  const raw = record(v, path);
+  return {
+    ...raw,
+    nameLong: text(raw.nameLong, `${path}.nameLong`),
+    nameShort: text(raw.nameShort, `${path}.nameShort`),
+    startPoints: each(raw.startPoints, `${path}.startPoints`, point),
+    boxes: each(raw.boxes, `${path}.boxes`, (polygon, at) =>
+      each(polygon, at, point),
+    ),
+  };
+}
+
+function feature(v: unknown, path: string): MapFeature {
+  const raw = record(v, path);
+  return {
+    ...point(raw, path),
+    name: text(raw.name, `${path}.name`),
+    rot: number(raw.rot, `${path}.rot`),
+  };
+}
+
+function switches(v: unknown, path: string): Record<string, boolean> {
+  const raw = record(v, path);
+  const out: Record<string, boolean> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    out[key] =
+      typeof value === "boolean"
+        ? value
+        : fail(`${path}.${key}`, "true or false");
+  }
+  return out;
+}
+
+function version(v: unknown, path: string): number {
+  const n = number(v, path);
+  return Number.isInteger(n) && n >= 1
+    ? n
+    : fail(path, "a whole number, 1 or more");
+}
+
+/**
+ * Read the text of `coilbox-map.json`. Empty text, or no file, is a document
+ * with nothing placed. Anything else must be a JSON object whose known fields
+ * have the right type, and the error names the first that does not, such as
+ * `metalSpots[2].x must be a number`.
+ */
+export function parseMapDoc(source: string | null): MapDocParse {
+  if (source === null || source.trim() === "") return { doc: emptyMapDoc() };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(source);
+  } catch (e) {
+    return {
+      error: `${MAP_DOC_FILE} is not valid JSON: ${(e as Error).message}`,
+    };
+  }
+  try {
+    const top = record(raw, MAP_DOC_FILE);
+    return {
+      doc: {
+        ...top,
+        version: optional(top, "version", version, "", MAP_DOC_VERSION),
+        symmetry: optional(top, "symmetry", text, "", "none"),
+        metalSpots: optional(
+          top,
+          "metalSpots",
+          (v, p) => each(v, p, metalSpot),
+          "",
+          [],
+        ),
+        startBoxes: optional(
+          top,
+          "startBoxes",
+          (v, p) => each(v, p, startBox),
+          "",
+          [],
+        ),
+        features: optional(
+          top,
+          "features",
+          (v, p) => each(v, p, feature),
+          "",
+          [],
+        ),
+        outputs: optional(top, "outputs", switches, "", {}),
+      },
+    };
+  } catch (e) {
+    if (e instanceof BadField) return { error: e.message };
+    throw e;
+  }
+}
+
+/** The text to save: indented, so the file diffs and reads by hand. */
+export function serializeMapDoc(doc: MapDoc): string {
+  return `${JSON.stringify(doc, null, 2)}\n`;
+}

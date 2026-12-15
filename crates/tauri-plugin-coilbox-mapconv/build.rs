@@ -20,6 +20,8 @@ const COMMANDS: &[&str] = &[
     "mc_package_map",
     "mc_install_map",
     "mc_create_project",
+    "mc_read_map_doc",
+    "mc_write_map_doc",
     "mc_decompile",
     "mc_cancel",
     "mc_open_path",

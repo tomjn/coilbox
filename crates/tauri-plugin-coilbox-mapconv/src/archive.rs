@@ -567,6 +567,37 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// `coilbox-map.json` is the author's own file, so it stays out of the
+    /// archive in both layouts: beside the compile, and beside `maps/`.
+    #[test]
+    fn the_map_document_stays_out_of_the_archive() {
+        let dir = compiled_dir("map-doc");
+        std::fs::write(dir.join("coilbox-map.json"), "{\"version\":1}").unwrap();
+        let packed = pack_map(&dir, "MyMap").unwrap();
+        assert!(!packed.files.iter().any(|f| f.contains("coilbox-map")));
+
+        let root =
+            std::env::temp_dir().join(format!("mapconv_pack_{}_doc_sdd", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let maps = root.join("maps");
+        std::fs::create_dir_all(&maps).unwrap();
+        std::fs::create_dir_all(root.join("mapconfig")).unwrap();
+        std::fs::write(root.join("coilbox-map.json"), "{\"version\":1}").unwrap();
+        std::fs::write(root.join("mapconfig/b.lua"), "return {}").unwrap();
+        std::fs::write(maps.join("MyMap.smf"), b"spring map file\0dummy").unwrap();
+        std::fs::write(maps.join("MyMap.smt"), b"spring tilefile\0").unwrap();
+        std::fs::write(
+            maps.join("mapinfo.lua"),
+            "return { mapfile = \"MyMap.smf\" }",
+        )
+        .unwrap();
+        let packed = pack_map(&maps, "MyMap").unwrap();
+        assert!(packed.files.contains(&"mapconfig/b.lua".to_string()));
+        assert!(!packed.files.iter().any(|f| f.contains("coilbox-map")));
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
     /// A recompiled map is compiled into the decompiled map's `maps/` folder, so
     /// the archive root is the folder above it. A `skyBox` there goes in under
     /// `maps/`, where the engine reads it, and the files the `mapinfo.lua`

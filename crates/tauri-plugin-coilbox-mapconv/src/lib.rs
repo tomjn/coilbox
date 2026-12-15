@@ -8,6 +8,7 @@ mod archive;
 mod edit_copy;
 mod install;
 mod luapatch;
+mod map_doc;
 mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_write;
@@ -955,6 +956,30 @@ async fn mc_package_map(out_dir: String, out_suffix: String) -> CliResult {
     }
 }
 
+/// `mc_read_map_doc` reads `<folder>/coilbox-map.json`, what an author placed on
+/// the map. Returns `{ text }`, null when the project has no file yet.
+#[tauri::command]
+async fn mc_read_map_doc(folder: String) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || map_doc::read(Path::new(&folder))).await {
+        Ok(Ok(text)) => CliResult::ok(json!({ "text": text })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("map document task failed: {e}")),
+    }
+}
+
+/// `mc_write_map_doc` replaces `<folder>/coilbox-map.json` with `text`, through
+/// a `.tmp` file and a rename. Returns `{ path }`.
+#[tauri::command]
+async fn mc_write_map_doc(folder: String, text: String) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || map_doc::write(Path::new(&folder), &text))
+        .await
+    {
+        Ok(Ok(path)) => CliResult::ok(json!({ "path": path.to_string_lossy() })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("map document task failed: {e}")),
+    }
+}
+
 /// `mc_create_project` starts a new map: it makes `<parent>/<name>` and copies
 /// `texture` into it. Returns `{ folder, texture }`, the texture being the copy.
 #[tauri::command]
@@ -1254,6 +1279,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_package_map,
             mc_install_map,
             mc_create_project,
+            mc_read_map_doc,
+            mc_write_map_doc,
             mc_decompile,
             mc_cancel,
             mc_open_path,
