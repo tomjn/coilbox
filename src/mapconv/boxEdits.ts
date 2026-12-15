@@ -14,6 +14,7 @@
  * arithmetic, so it tests without a scene.
  */
 
+import { GRID } from "@/startbox/geometry";
 import { pointInPolygon } from "@/startbox/polygon";
 import type { MapPoint, StartBox } from "./mapDoc";
 import { clampToWorld, type MirrorRule } from "./metalEdits";
@@ -494,4 +495,49 @@ export function heldSelection(
     return { kind: "box", box: selected.box };
   }
   return selected;
+}
+
+/** Whether a box is one shape with four corners and level or upright sides. */
+function isRectangle(box: StartBox): boolean {
+  const [shape, ...more] = box.boxes;
+  if (more.length > 0 || shape?.length !== 4) return false;
+  return (
+    new Set(shape.map((c) => `${c.x},${c.z}`)).size === 4 &&
+    new Set(shape.map((c) => c.x)).size === 2 &&
+    new Set(shape.map((c) => c.z)).size === 2 &&
+    shape.every((c, i) => {
+      const next = shape[(i + 1) % 4];
+      return c.x === next.x || c.z === next.z;
+    })
+  );
+}
+
+/**
+ * The SPADS commands that put these boxes on a battle room: `!clearbox`, then
+ * an `!addbox` for each box with its team counted from 1 (issue #6079). SPADS
+ * takes only rectangles on a 0..200 grid, so each box is the smallest one
+ * holding all its corners, with each edge rounded outward. `reshaped` counts
+ * the boxes that were not rectangles to begin with.
+ */
+export function spadsCommands(
+  boxes: StartBox[],
+  worldWidth: number,
+  worldHeight: number,
+): { lines: string[]; reshaped: number } {
+  // Multiplied before divided, so a whole grid number stays one.
+  const grid = (v: number, size: number, round: (n: number) => number) =>
+    Math.max(0, Math.min(GRID, round((v * GRID) / size)));
+  const lines = boxes.map((box, i) => {
+    const xs = box.boxes.flatMap((shape) => shape.map((c) => c.x));
+    const zs = box.boxes.flatMap((shape) => shape.map((c) => c.z));
+    const left = grid(Math.min(...xs), worldWidth, Math.floor);
+    const top = grid(Math.min(...zs), worldHeight, Math.floor);
+    const right = grid(Math.max(...xs), worldWidth, Math.ceil);
+    const bottom = grid(Math.max(...zs), worldHeight, Math.ceil);
+    return `!addbox ${left} ${top} ${right} ${bottom} ${i + 1}`;
+  });
+  return {
+    lines: ["!clearbox", ...lines],
+    reshaped: boxes.filter((box) => !isRectangle(box)).length,
+  };
 }

@@ -12,6 +12,7 @@ import {
   moveStartPoint,
   rectangle,
   sideNames,
+  spadsCommands,
 } from "./boxEdits";
 import type { MapPoint, StartBox } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
@@ -283,5 +284,66 @@ describe("a selection from before an undo", () => {
     expect(
       heldSelection(boxes, { kind: "corner", box: 0, shape: 0, corner: 9 }),
     ).toEqual({ kind: "box", box: 0 });
+  });
+});
+
+describe("spadsCommands", () => {
+  const box = (...shapes: [number, number][][]): StartBox => ({
+    nameLong: "",
+    nameShort: "",
+    startPoints: [],
+    boxes: shapes.map((s) => s.map(([x, z]) => ({ x, z }))),
+  });
+  const square: [number, number][] = [
+    [0, 0],
+    [1000, 0],
+    [1000, 1000],
+    [0, 1000],
+  ];
+
+  it("clears, then adds a rectangle on the 0 to 200 grid", () => {
+    expect(spadsCommands([box(square)], 4000, 2000)).toEqual({
+      lines: ["!clearbox", "!addbox 0 0 50 100 1"],
+      reshaped: 0,
+    });
+  });
+
+  it("gives a five cornered box the rectangle round it, rounded outward", () => {
+    const five = box([
+      [1001, 1001],
+      [2001, 1001],
+      [2500, 1500],
+      [2001, 2001],
+      [1001, 2001],
+    ]);
+    expect(spadsCommands([five], 4000, 4000)).toEqual({
+      lines: ["!clearbox", "!addbox 50 50 125 101 1"],
+      reshaped: 1,
+    });
+  });
+
+  it("gives 200 for a box touching the east edge", () => {
+    const east = box([
+      [7000, 0],
+      [8192, 0],
+      [8192, 8192],
+      [7000, 8192],
+    ]);
+    expect(spadsCommands([east], 8192, 8192).lines[1]).toBe(
+      "!addbox 170 0 200 200 1",
+    );
+  });
+
+  it("holds both shapes of a box, and counts teams in list order", () => {
+    const two = box(square, [
+      [3000, 3000],
+      [4000, 3000],
+      [4000, 4000],
+      [3000, 4000],
+    ]);
+    expect(spadsCommands([box(square), two], 4000, 4000)).toEqual({
+      lines: ["!clearbox", "!addbox 0 0 50 50 1", "!addbox 0 0 200 200 2"],
+      reshaped: 1,
+    });
   });
 });

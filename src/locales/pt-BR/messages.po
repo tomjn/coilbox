@@ -1175,6 +1175,11 @@ msgstr "{0, plural, one {# melhoria} other {# melhorias}}"
 msgid "{0, plural, one {# warning} other {# warnings}}"
 msgstr "{0, plural, one {# aviso} other {# avisos}}"
 
+#. placeholder {0}: copied.reshaped
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {# was not a rectangle.} other {# were not rectangles.}}"
+msgstr ""
+
 #. placeholder {0}: warning.failing.length
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx
 #, fuzzy
@@ -1245,6 +1250,11 @@ msgstr ""
 #, fuzzy
 msgid "{0, plural, one {Coilbox has written # mission into this game} other {Coilbox has written # missions into this game}}"
 msgstr "{0, plural, one {O coilbox gravou # missão neste jogo} other {O coilbox gravou # missões neste jogo}}"
+
+#. placeholder {0}: boxes.length
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {Copied # box.} other {Copied # boxes.}}"
+msgstr ""
 
 #. placeholder {0}: preview.deleted
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -19287,6 +19297,10 @@ msgstr "Copiar e equipar"
 #, fuzzy
 msgid "Copy as a build order"
 msgstr "Copiar como ordem de construção"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Copy as SPADS commands"
+msgstr ""
 
 #: src/challenge/ChallengeCodeView.tsx
 #, fuzzy
@@ -51483,6 +51497,10 @@ msgstr "A cor para a qual o escudo esmaece conforme a carga cai a 0."
 #, fuzzy
 msgid "The colour the shield fades to as its charge regenerates to full."
 msgstr "A cor para a qual o escudo esmaece conforme a carga se regenera por completo."
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "The commands could not be copied."
+msgstr ""
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "The Compile page starts with this choice. You can still change it there for each map."
