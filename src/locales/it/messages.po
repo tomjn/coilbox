@@ -668,6 +668,11 @@ msgstr "{0, plural, one {# modello convertito non ha un .3do originale da sostit
 msgid "{0, plural, one {# copy cannot be written into the game's files, so you sent it to the mutator route whole. Writing in place skips it, and you still need a mutator for it:} other {# copies cannot be written into the game's files, so you sent them to the mutator route whole. Writing in place skips them, and you still need a mutator for them:}}"
 msgstr "{0, plural, one {# copia non può essere scritta nei file del gioco, quindi l’hai inviata intera alla via del mutatore. La scrittura diretta la salta, e ti serve comunque un mutatore:} other {# copie non possono essere scritte nei file del gioco, quindi le hai inviate intere alla via del mutatore. La scrittura diretta le salta, e ti serve comunque un mutatore:}}"
 
+#. placeholder {0}: tool.draftCorners
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {# corner} other {# corners}}"
+msgstr ""
+
 #. placeholder {0}: ev.deaths.length - ev.costed
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -1451,6 +1456,11 @@ msgstr "{0, plural, one {Questo pacchetto richiede # slot di tweakdefs, ma quest
 #, fuzzy
 msgid "{0, plural, one {unitsync reported # diagnostic} other {unitsync reported # diagnostics}}"
 msgstr "{0, plural, one {unitsync ha riportato # diagnostica} other {unitsync ha riportato # diagnostiche}}"
+
+#. placeholder {0}: offer.length
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {Use the box in map_startboxes.lua} other {Use the # boxes in map_startboxes.lua}}"
+msgstr ""
 
 #. placeholder {0}: outcome.changed
 #: src/workshop/pages/components/InPlaceWrite.tsx
@@ -2280,6 +2290,10 @@ msgstr "{copies, plural, one {# set di gambe} other {# set di gambe}}"
 #, fuzzy
 msgid "{copies, plural, one {# turret} other {# turrets}}"
 msgstr "{copies, plural, one {# torretta} other {# torrette}}"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{corners, plural, one {# corner} other {# corners}}"
+msgstr ""
 
 #: src/blueprint/pages/components/LeavingPack.tsx
 #, fuzzy
@@ -11202,6 +11216,10 @@ msgstr "Aggiungi comunque"
 msgid "Add as portable"
 msgstr ""
 
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Add box"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -11318,6 +11336,10 @@ msgstr "Aggiungi server"
 #, fuzzy
 msgid "Add spawn"
 msgstr "Aggiungi emissione"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Add start point"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -14700,6 +14722,11 @@ msgstr "Parallelepipedo"
 #, fuzzy
 msgid "box · {width} × {depth}"
 msgstr "area · {width} × {depth}"
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Box {0}"
+msgstr ""
 
 #: src/startbox/StartBoxPresetsPopover.tsx
 #, fuzzy
@@ -21036,6 +21063,10 @@ msgstr ""
 msgid "Delete analysis"
 msgstr "Elimina analisi"
 
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Delete box"
+msgstr ""
+
 #: src/downloads/pages/SettingsSection.tsx
 msgid "Delete dropped archives once installed"
 msgstr ""
@@ -22237,6 +22268,10 @@ msgstr "Trascina la modifica per spostarla, o un angolo per cambiarne la forma. 
 #, fuzzy
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr "Trascina la mappa per spostare la vista. Fai clic su qualcosa per selezionarlo, e trascinalo per spostarlo. Trascinare col tasto destro ruota la telecamera."
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
+msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -31526,6 +31561,10 @@ msgstr "Disconnette {replacedName}"
 #, fuzzy
 msgid "long"
 msgstr "lunga"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Long name"
+msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/ReplaysPage.tsx
@@ -47706,6 +47745,7 @@ msgstr "Velocità di propagazione dell’onda d’urto"
 msgid "Shoot at each piece"
 msgstr "Spara a ogni pezzo"
 
+#: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Short name"
@@ -49418,6 +49458,8 @@ msgid "Start anyway"
 msgstr "Avvia comunque"
 
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/startbox/StartBoxControls.tsx
 #, fuzzy
 msgid "Start boxes"
@@ -49518,6 +49560,17 @@ msgstr "Creane uno, poi aggiungici dei componenti. Sfoglia ciò che è disponibi
 #, fuzzy
 msgid "Start playing"
 msgstr "Inizia a giocare"
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: Math.round(p.x)
+#. placeholder {2}: Math.round(p.z)
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Start point {0}: X {1}, Z {2}"
+msgstr ""
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Start points"
+msgstr ""
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #: src/content/pages/components/MapAggregate.tsx
@@ -51093,6 +51146,10 @@ msgstr "Quel link non è una preimpostazione di coilbox valida."
 #, fuzzy
 msgid "That one is a change to the unit's own definition rather than to this menu, so it lands in the field list and counts as a field change. Leave it off if that is what you meant, for a unit whose menu is there for something else to turn on."
 msgstr "Quella è una modifica alla definizione dell’unità invece che a questo menu, quindi finisce nell’elenco dei campi e conta come modifica di un campo. Lasciala disattivata se è ciò che intendevi, per un’unità il cui menu c’è perché qualcos’altro lo attivi."
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "That point is outside the box."
+msgstr ""
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
@@ -59231,6 +59288,10 @@ msgstr "Usa l’ingombro come volume"
 msgid "Use the measured box"
 msgstr "Usa il riquadro misurato"
 
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Use the start points as start positions"
+msgstr ""
+
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Use the widgets for all games"
@@ -61523,6 +61584,10 @@ msgstr "Scrivi il cielo"
 msgid "Write splats"
 msgstr "Scrivi gli splat"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write start boxes"
+msgstr ""
+
 #: src/multiplayer/admin/MaintenanceSection.tsx
 #, fuzzy
 msgid "Write stats to the server log"
@@ -61536,6 +61601,10 @@ msgstr ""
 #, fuzzy
 msgid "Write the unit script"
 msgstr "Scrivi lo script dell’unità"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Write the Zero-K start box file"
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -61686,6 +61755,10 @@ msgstr "Archivio scritto in {archiveDir} ma la nuova scansione non l’ha trovat
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the features as Lua"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the start boxes"
 msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx

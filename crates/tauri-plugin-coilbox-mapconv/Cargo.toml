@@ -23,6 +23,7 @@ coilbox-texture = { path = "../coilbox-texture" }
 # Sandboxed Spring Lua evaluator: reads mapinfo.lua by evaluating it (following
 # VFS.Include etc.), with the literal scanner kept as a fallback.
 coilbox-springlua = { path = "../coilbox-springlua" }
+coilbox-startboxes = { path = "../coilbox-startboxes" }
 # Shared dependency-free on-disk byte cache for thumbnails (read-or-compute+write).
 coilbox-thumb-cache = { path = "../coilbox-thumb-cache" }
 zip = { workspace = true }

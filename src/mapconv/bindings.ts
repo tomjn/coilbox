@@ -548,3 +548,46 @@ export const mcOpenUrl = defineCommand<{ url: string }, { opened: boolean }>(
   "coilbox-mapconv",
   "mc_open_url",
 );
+
+/** A start box as `map_startboxes.lua` gives it: points as `[x, z]` in elmos. */
+export interface MapStartBox {
+  id: number;
+  nameLong: string | null;
+  nameShort: string | null;
+  startPoints: [number, number][];
+  boxes: [number, number][][];
+}
+
+/**
+ * Read the boxes in `mapconfig/map_startboxes.lua` under the root of the map
+ * that compiles into `outDir`. `mapSizeX` and `mapSizeZ` are the map's size in
+ * elmos, which the file may read. `boxes` is null when there is no file.
+ */
+export const mcReadStartBoxes = defineCommand<
+  { outDir: string; mapName: string; mapSizeX: number; mapSizeZ: number },
+  { boxes: MapStartBox[] | null }
+>("coilbox-mapconv", "mc_read_start_boxes");
+
+/**
+ * Write the boxes as `mapconfig/map_startboxes.lua` under the map's root. With
+ * no boxes it removes the file coilbox wrote. A file there that coilbox did not
+ * write is not overwritten.
+ */
+export const mcWriteStartBoxes = defineCommand<
+  {
+    outDir: string;
+    boxes: {
+      nameLong: string;
+      nameShort: string;
+      startPoints: { x: number; z: number }[];
+      boxes: { x: number; z: number }[][];
+    }[];
+  },
+  FeaturePlacerResult
+>("coilbox-mapconv", "mc_write_start_boxes");
+
+/** Remove the file `mcWriteStartBoxes` wrote, and no other. */
+export const mcRemoveStartBoxes = defineCommand<
+  { outDir: string },
+  FeaturePlacerResult
+>("coilbox-mapconv", "mc_remove_start_boxes");

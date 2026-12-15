@@ -17,7 +17,8 @@ use serde::Serialize;
 use crate::features::{heading, Authored};
 
 /// The first line of every file coilbox writes here.
-const MARKER: &str = "-- Written by coilbox from the map project. Edits here are overwritten.";
+pub(crate) const MARKER: &str =
+    "-- Written by coilbox from the map project. Edits here are overwritten.";
 
 /// The gadget, compiled in so writing it needs nothing on disk.
 const GADGET: &str =
@@ -44,7 +45,7 @@ pub struct Placement {
 /// `rel` under `root`, taking the spelling already on disk for each part. The
 /// engine ignores case, so a second `luagaia/` beside `LuaGaia/` would be one
 /// folder to it and two to a Linux disk.
-fn on_disk(root: &Path, rel: &str) -> PathBuf {
+pub(crate) fn on_disk(root: &Path, rel: &str) -> PathBuf {
     rel.split('/').fold(root.to_path_buf(), |dir, part| {
         let found = std::fs::read_dir(&dir).ok().and_then(|entries| {
             entries
@@ -60,7 +61,7 @@ fn on_disk(root: &Path, rel: &str) -> PathBuf {
 }
 
 /// The text of the file at `path`, `None` when there is none.
-fn read_text(path: &Path) -> Result<Option<String>, String> {
+pub(crate) fn read_text(path: &Path) -> Result<Option<String>, String> {
     match std::fs::read(path) {
         Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
@@ -68,14 +69,19 @@ fn read_text(path: &Path) -> Result<Option<String>, String> {
     }
 }
 
-fn is_ours(text: &str) -> bool {
+pub(crate) fn is_ours(text: &str) -> bool {
     text.lines()
         .next()
         .is_some_and(|line| line.trim_start_matches('\u{feff}').trim_end() == MARKER)
 }
 
 /// Write `text` at `rel` unless the author has a file there.
-fn write_ours(root: &Path, rel: &str, text: &str, out: &mut Placement) -> Result<(), String> {
+pub(crate) fn write_ours(
+    root: &Path,
+    rel: &str,
+    text: &str,
+    out: &mut Placement,
+) -> Result<(), String> {
     let path = on_disk(root, rel);
     if read_text(&path)?.is_some_and(|old| !is_ours(&old)) {
         return Ok(());
@@ -95,7 +101,7 @@ fn remove(path: &Path, rel: &str, out: &mut Placement) -> Result<(), String> {
 }
 
 /// Remove the file at `rel` if coilbox wrote it.
-fn remove_ours(root: &Path, rel: &str, out: &mut Placement) -> Result<(), String> {
+pub(crate) fn remove_ours(root: &Path, rel: &str, out: &mut Placement) -> Result<(), String> {
     let path = on_disk(root, rel);
     if read_text(&path)?.is_some_and(|text| is_ours(&text)) {
         remove(&path, rel, out)?;
@@ -127,7 +133,7 @@ fn has_placer(root: &Path) -> Result<bool, String> {
 }
 
 /// `text` as a double quoted Lua string.
-fn quoted(text: &str) -> String {
+pub(crate) fn quoted(text: &str) -> String {
     let mut out = String::from("\"");
     for c in text.chars() {
         match c {

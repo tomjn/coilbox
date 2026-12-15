@@ -20,6 +20,7 @@ export function CommitField({
   onCommit,
   invalid,
   focusSignal,
+  inputMode = "decimal",
 }: {
   label: string;
   value: string;
@@ -28,6 +29,8 @@ export function CommitField({
   invalid?: boolean;
   /** Focus the field whenever this changes from its first value. */
   focusSignal?: number;
+  /** The on screen keyboard, "text" for a name. */
+  inputMode?: "decimal" | "text";
 }) {
   const [draft, setDraft] = useState(value);
   const wrap = useRef<HTMLDivElement>(null);
@@ -48,7 +51,7 @@ export function CommitField({
     <div ref={wrap}>
       <Field label={label}>
         <Input
-          inputMode="decimal"
+          inputMode={inputMode}
           value={draft}
           aria-invalid={invalid || undefined}
           className={cn(invalid && "border-destructive")}

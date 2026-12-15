@@ -9,9 +9,11 @@ import {
   MousePointer2,
   Pickaxe,
   TreePine,
+  VectorSquare,
 } from "lucide-react";
 import type { ComponentType } from "react";
 import type { MapDoc } from "../../mapDoc";
+import { BoxToolPanel } from "./BoxToolPanel";
 import { FeatureToolPanel } from "./FeatureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
 
@@ -68,7 +70,24 @@ const featuresTool: MapTool = {
   panel: FeatureToolPanel,
 };
 
+const startBoxesTool: MapTool = {
+  id: "startBoxes",
+  get label() {
+    return t`Start boxes`;
+  },
+  get what() {
+    return t`Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it.`;
+  },
+  icon: VectorSquare,
+  panel: BoxToolPanel,
+};
+
 /** The tool the page opens on, and the one Escape returns to. */
 export const SELECT_TOOL_ID = selectTool.id;
 
-export const MAP_TOOLS: MapTool[] = [selectTool, metalTool, featuresTool];
+export const MAP_TOOLS: MapTool[] = [
+  selectTool,
+  metalTool,
+  featuresTool,
+  startBoxesTool,
+];
