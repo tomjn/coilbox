@@ -432,6 +432,52 @@ export function readSavedMapinfo(
   return { ...defaultMapinfoDraft, ...current, startRows, waterAbsorb };
 }
 
+/** The fields each section of the form holds, for its heading's count. */
+export const MAPINFO_SECTION_FIELDS = {
+  terrain: ["terrainHardness"],
+  mapinfo: ["name", "shortname", "description", "author"],
+  sky: [
+    "skyColor",
+    "fogColor",
+    "sunColor",
+    "sunDir",
+    "groundAmbientColor",
+    "groundDiffuseColor",
+    "fogStart",
+    "fogEnd",
+    "cloudColor",
+    "cloudDensity",
+    "groundSpecularColor",
+    "groundShadowDensity",
+    "unitAmbientColor",
+    "unitDiffuseColor",
+    "unitSpecularColor",
+    "unitShadowDensity",
+  ],
+  water: [
+    "waterSurfaceColor",
+    "waterSurfaceAlpha",
+    "waterPlaneColor",
+    "waterBaseColor",
+    "waterMinColor",
+    "waterAbsorb",
+    "waterDamage",
+  ],
+  gameplay: [
+    "minWind",
+    "maxWind",
+    "gravity",
+    "tidalStrength",
+    "maxMetal",
+    "extractorRadius",
+    "notDeformable",
+    "voidWater",
+    "autoShowMetal",
+  ],
+  terrainTypes: ["terrainTypes"],
+  starts: ["startPositions"],
+} satisfies Record<string, (keyof MapinfoForm)[]>;
+
 /**
  * How many fields the user has set, for a section's badge. `fields` limits the
  * count to one section's fields, and every field counts without it.
