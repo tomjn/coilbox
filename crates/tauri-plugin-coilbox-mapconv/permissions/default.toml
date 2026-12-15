@@ -24,6 +24,7 @@ permissions = [
   "allow-mc-read-map-doc",
   "allow-mc-write-map-doc",
   "allow-mc-read-metal-layout",
+  "allow-mc-read-features",
   "allow-mc-decompile",
   "allow-mc-cancel",
   "allow-mc-open-path",

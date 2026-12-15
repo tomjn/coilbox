@@ -6,6 +6,7 @@
 
 mod archive;
 mod edit_copy;
+mod features;
 mod install;
 mod luapatch;
 mod map_doc;
@@ -1114,6 +1115,25 @@ async fn mc_read_metal_layout(folder: String) -> CliResult {
     }
 }
 
+/// `mc_read_features` reads the features a project places: the features file
+/// from the Source maps section, then `mapconfig/featureplacer/config.lua`.
+/// Returns `{ features, errors }`, each feature shaped like `PlacedFeature`.
+/// `features_file` is empty for none, and a file that is not there places none.
+#[tauri::command]
+async fn mc_read_features(folder: String, features_file: String) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        features::read(Path::new(&folder), &features_file)
+    })
+    .await
+    {
+        Ok(read) => match serde_json::to_value(read) {
+            Ok(value) => CliResult::ok(value),
+            Err(e) => CliResult::err(format!("could not answer with the features: {e}")),
+        },
+        Err(e) => CliResult::err(format!("features task failed: {e}")),
+    }
+}
+
 /// `mc_create_project` starts a new map: it makes `<parent>/<name>` and copies
 /// `texture` into it. Returns `{ folder, texture }`, the texture being the copy.
 #[tauri::command]
@@ -1417,6 +1437,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_map_doc,
             mc_write_map_doc,
             mc_read_metal_layout,
+            mc_read_features,
             mc_decompile,
             mc_cancel,
             mc_open_path,

@@ -27,7 +27,7 @@ pub struct LayoutSpot {
 
 /// A spot in a table keyed by position. Lua gives a table with no gaps as a
 /// list, and one with gaps as an object keyed by index.
-fn entries(spots: &Value) -> Vec<&Value> {
+pub(crate) fn entries(spots: &Value) -> Vec<&Value> {
     match spots {
         Value::Array(list) => list.iter().collect(),
         Value::Object(map) => {
