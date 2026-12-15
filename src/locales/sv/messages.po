@@ -57647,7 +57647,7 @@ msgid "Type and press Enter"
 msgstr "Skriv och tryck Enter"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
-msgid "Type index (0 to 255)"
+msgid "Type index"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx

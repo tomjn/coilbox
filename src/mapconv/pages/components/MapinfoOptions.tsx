@@ -591,12 +591,13 @@ export function TerrainTypeOptions({ value, onChange, disabled }: Props) {
         // biome-ignore lint/suspicious/noArrayIndexKey: the index field is editable, so it cannot be the key
         <div key={i} className="space-y-3 rounded border border-input p-3">
           <div className="flex items-end gap-2">
-            <Field label={t`Type index (0 to 255)`} className="w-28 shrink-0">
+            <Field label={t`Type index`} className="w-28 shrink-0">
               <Input
                 type="number"
                 step="1"
                 min={0}
                 max={255}
+                placeholder="0-255"
                 value={row.index}
                 onChange={(e) => setRow(i, { index: e.target.value })}
                 disabled={disabled}

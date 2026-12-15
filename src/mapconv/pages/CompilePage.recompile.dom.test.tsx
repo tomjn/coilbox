@@ -327,7 +327,7 @@ describe("Recompile and the map's own settings", () => {
     // The heightmap Recompile found opens Terrain.
     expect(value("Terrain hardness")).toBe("1.5");
     openSection("Terrain types");
-    expect(value("Type index (0 to 255)")).toBe("7");
+    expect(value("Type index")).toBe("7");
     expect(value("Tank speed")).toBe("0.5");
     expect(value("Hardness")).toBe("");
     openSection("Start positions \\(elmos\\)");
