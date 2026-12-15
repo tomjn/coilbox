@@ -46,7 +46,7 @@ fn missing(name: &str) -> String {
 
 /// Resolve a bundled sidecar via the app's resource dir (or the dev env override).
 fn sidecar_path<R: Runtime>(app: &AppHandle<R>, name: &str) -> Option<PathBuf> {
-    let base = app.path().resource_dir().ok();
+    let base = coilbox_portable::resource_dir(app);
     resolve_sidecar(base.as_deref(), name)
 }
 

@@ -10,7 +10,7 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Runtime};
 
 /// How long a negative image marker (`.none`) is trusted before we retry the host.
 /// Without this a transiently-down image host would be cached as permanently
@@ -512,11 +512,8 @@ pub(crate) async fn branding_catalog<R: Runtime>(app: AppHandle<R>, url: String)
     let cache_file = coilbox_portable::cache_dir(&app)
         .ok()
         .map(|d| d.join("coilbox-branding").join("catalog.json"));
-    let seed_file = app
-        .path()
-        .resource_dir()
-        .ok()
-        .and_then(|d| seed_file(&d, |p| p.exists()));
+    let seed_file =
+        coilbox_portable::resource_dir(&app).and_then(|d| seed_file(&d, |p| p.exists()));
     let res = resolve_catalog(&url, cache_file, seed_file).await;
     CliResult::ok(json!(res))
 }

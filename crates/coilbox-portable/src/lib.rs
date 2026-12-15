@@ -136,6 +136,36 @@ pub fn cache_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
         .map_err(|e| format!("could not resolve app cache dir: {e}"))
 }
 
+/// Pure core of [`resource_dir`]: the executable's folder when cargo built it
+/// there, which a `.cargo-lock` file marks, else Tauri's answer.
+fn resource_dir_in(
+    exe_dir: Option<&Path>,
+    tauri: impl FnOnce() -> Option<PathBuf>,
+    is_file: impl Fn(&Path) -> bool,
+) -> Option<PathBuf> {
+    match exe_dir {
+        Some(dir) if is_file(&dir.join(".cargo-lock")) => Some(dir.to_path_buf()),
+        _ => tauri(),
+    }
+}
+
+/// The folder holding the bundled resources from `bundle.resources` in
+/// `tauri.conf.json`. Use this rather than Tauri's `resource_dir()`.
+///
+/// For a `bun tauri dev` build the resources sit beside the binary in cargo's
+/// output folder. Tauri only looks there when a parent folder is named `target`,
+/// after resolving links. A target folder elsewhere, such as mbx's cache or a
+/// worktree's own `CARGO_TARGET_DIR`, fails that test and every resource goes
+/// missing. Cargo's `.cargo-lock` file marks the folder whatever it is called.
+pub fn resource_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok();
+    resource_dir_in(
+        exe.as_deref().and_then(Path::parent),
+        || app.path().resource_dir().ok(),
+        |p| p.is_file(),
+    )
+}
+
 /// Pure core of [`bundle_dir`]: `<root>/content` when that is a directory.
 fn bundle_dir_in(root: Option<&Path>, is_dir: impl Fn(&Path) -> bool) -> Option<PathBuf> {
     let dir = root?.join("content");
@@ -341,6 +371,40 @@ mod tests {
         );
         assert_eq!(bundle_dir_in(Some(root), |_| false), None);
         assert_eq!(bundle_dir_in(None, |_| true), None);
+    }
+
+    /// A dev build in a target folder not named `target`, such as mbx's cache,
+    /// still finds the resources cargo copied beside it.
+    #[test]
+    fn resource_dir_is_cargo_s_output_folder_wherever_it_is() {
+        let exe_dir = Path::new("/cache/mbx/targets/v1/abc/debug");
+        assert_eq!(
+            resource_dir_in(
+                Some(exe_dir),
+                || None,
+                |p| p == Path::new("/cache/mbx/targets/v1/abc/debug/.cargo-lock")
+            ),
+            Some(exe_dir.to_path_buf())
+        );
+    }
+
+    /// An installed app has no `.cargo-lock`, so Tauri's answer stands.
+    #[test]
+    fn resource_dir_is_tauri_s_outside_a_cargo_build() {
+        let tauri = || {
+            Some(PathBuf::from(
+                "/Applications/Coilbox.app/Contents/Resources",
+            ))
+        };
+        assert_eq!(
+            resource_dir_in(
+                Some(Path::new("/Applications/Coilbox.app/Contents/MacOS")),
+                tauri,
+                |_| false
+            ),
+            tauri()
+        );
+        assert_eq!(resource_dir_in(None, tauri, |_| true), tauri());
     }
 
     #[test]

@@ -2221,8 +2221,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         // Capture the resource dir once so the handle-free run_sidecar* helpers can
         // find the bundled `prdownloader/` folder (the sidecar + its Windows DLLs).
         .setup(|app, _api| {
-            use tauri::Manager;
-            sidecar::set_resource_dir(app.path().resource_dir().ok());
+            sidecar::set_resource_dir(coilbox_portable::resource_dir(app));
             github_cache::set_dir(coilbox_portable::cache_dir(app).ok());
             rapid_cache::set_dir(coilbox_portable::cache_dir(app).ok());
             Ok(())
