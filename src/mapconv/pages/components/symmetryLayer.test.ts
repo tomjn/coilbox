@@ -49,7 +49,11 @@ function points(line: Line2) {
   ];
 }
 
-function draw(symmetry: Symmetry, size = SQUARE, groundAt = () => 0) {
+function draw(
+  symmetry: Symmetry,
+  size = SQUARE,
+  groundAt: (pos: { x: number; z: number }) => number = () => 0,
+) {
   const { handle, render } = scene();
   const layer = createSymmetryLayer({ handle, ...size, groundAt });
   layer.draw(symmetry);
