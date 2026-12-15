@@ -18466,7 +18466,6 @@ msgstr "Режим сумісності ввімкнено для {gameName}, а
 msgid "compile"
 msgstr "компіляція"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18486,11 +18485,6 @@ msgstr "Скомпілюйте скрипт юніта <0>.bos</0> у <1>.cob</1
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Компіляція й декомпіляція мап."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Компілювати мапу"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -32625,6 +32619,8 @@ msgstr "метал"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
@@ -32905,10 +32901,6 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Mip 3 (-mip3)"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Mip textures"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -57624,7 +57616,7 @@ msgid "Type and press Enter"
 msgstr "Введіть і натисніть Enter"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
-msgid "Type index (0 to 255)"
+msgid "Type index"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -58582,6 +58574,11 @@ msgstr "Креслення без назви"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Кампанія без назви"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

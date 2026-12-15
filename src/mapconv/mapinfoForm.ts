@@ -155,6 +155,36 @@ export type ColourKey =
 
 type Rgb = [number, number, number];
 
+/** The colour fields of the Sky and light and Water sections, in form order. */
+export const SECTION_COLOURS = {
+  sky: [
+    "skyColor",
+    "fogColor",
+    "sunColor",
+    "groundAmbientColor",
+    "groundDiffuseColor",
+    "cloudColor",
+    "groundSpecularColor",
+    "unitAmbientColor",
+    "unitDiffuseColor",
+    "unitSpecularColor",
+  ],
+  water: [
+    "waterSurfaceColor",
+    "waterPlaneColor",
+    "waterBaseColor",
+    "waterMinColor",
+  ],
+} satisfies Record<string, ColourKey[]>;
+
+/** The colours a section's fields set, for its swatches. */
+export function sectionColours(
+  d: MapinfoDraft,
+  section: keyof typeof SECTION_COLOURS,
+): string[] {
+  return SECTION_COLOURS[section].map((k) => d[k]);
+}
+
 /** What the writer uses for a new file, which is also the engine's own default. */
 export const COLOUR_DEFAULTS: Record<ColourKey, Rgb> = {
   skyColor: [0.1, 0.15, 0.7],
@@ -434,74 +464,6 @@ export function readSavedMapinfo(
     ? current.waterAbsorb
     : defaultMapinfoDraft.waterAbsorb;
   return { ...defaultMapinfoDraft, ...current, startRows, waterAbsorb };
-}
-
-/** The fields each section of the form holds, for its heading's count. */
-export const MAPINFO_SECTION_FIELDS = {
-  terrain: ["terrainHardness"],
-  mapinfo: ["name", "shortname", "description", "author", "version"],
-  sky: [
-    "skyColor",
-    "fogColor",
-    "sunColor",
-    "sunDir",
-    "groundAmbientColor",
-    "groundDiffuseColor",
-    "fogStart",
-    "fogEnd",
-    "cloudColor",
-    "cloudDensity",
-    "groundSpecularColor",
-    "groundShadowDensity",
-    "unitAmbientColor",
-    "unitDiffuseColor",
-    "unitSpecularColor",
-    "unitShadowDensity",
-  ],
-  water: [
-    "waterSurfaceColor",
-    "waterSurfaceAlpha",
-    "waterPlaneColor",
-    "waterBaseColor",
-    "waterMinColor",
-    "waterAbsorb",
-    "waterDamage",
-  ],
-  gameplay: [
-    "minWind",
-    "maxWind",
-    "gravity",
-    "tidalStrength",
-    "maxMetal",
-    "extractorRadius",
-    "notDeformable",
-    "voidWater",
-    "autoShowMetal",
-  ],
-  terrainTypes: ["terrainTypes"],
-  starts: ["startPositions"],
-} satisfies Record<string, (keyof MapinfoForm)[]>;
-
-/**
- * How many fields the user has set, for a section's badge. `fields` limits the
- * count to one section's fields, and every field counts without it.
- */
-export function countMapinfo(
-  d: MapinfoDraft,
-  fields?: readonly (keyof MapinfoForm)[],
-): number {
-  const form = toMapinfoForm(d);
-  const counted = (k: keyof MapinfoForm) => !fields || fields.includes(k);
-  const { startPositions, terrainTypes: types, ...rest } = form;
-  return (
-    Object.entries(rest).filter(
-      ([k, v]) => v !== undefined && counted(k as keyof MapinfoForm),
-    ).length +
-    (counted("startPositions")
-      ? (startPositions ?? []).filter((p) => p !== null).length
-      : 0) +
-    (counted("terrainTypes") ? (types ?? []).length : 0)
-  );
 }
 
 /**

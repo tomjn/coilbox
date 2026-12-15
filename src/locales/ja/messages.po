@@ -18466,7 +18466,6 @@ msgstr "{gameName} の互換モードがオンですが、ミューテーター�
 msgid "compile"
 msgstr "コンパイル"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18486,11 +18485,6 @@ msgstr "<0>.bos</0> ユニットスクリプトを <1>.cob</1> にコンパイ�
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "マップをコンパイル、逆コンパイルします。"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "マップをコンパイル"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -32625,6 +32619,8 @@ msgstr "メタル"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
@@ -32905,10 +32901,6 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Mip 3 (-mip3)"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Mip textures"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -57624,7 +57616,7 @@ msgid "Type and press Enter"
 msgstr "入力して Enter を押してください"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
-msgid "Type index (0 to 255)"
+msgid "Type index"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -58582,6 +58574,11 @@ msgstr "無題の設計図"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "無題のキャンペーン"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

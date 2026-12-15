@@ -18470,7 +18470,6 @@ msgstr "O modo de compatibilidade está ativado para {gameName}, mas não foi po
 msgid "compile"
 msgstr "compilar"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18490,11 +18489,6 @@ msgstr "Compile um script de unidade <0>.bos</0> para <1>.cob</1>, ou abra um <2
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Compile e descompile mapas."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Compilar mapa"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -32637,6 +32631,8 @@ msgstr "metal"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
@@ -32917,10 +32913,6 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Mip 3 (-mip3)"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Mip textures"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -57655,7 +57647,7 @@ msgid "Type and press Enter"
 msgstr "Digite e pressione Enter"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
-msgid "Type index (0 to 255)"
+msgid "Type index"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -58613,6 +58605,11 @@ msgstr "Planta sem título"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Campanha sem título"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

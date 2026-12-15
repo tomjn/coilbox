@@ -71,6 +71,7 @@ vi.mock("./components/mapDetailTexture", () => ({
 vi.mock("./components/PlayabilityPanel", () => ({
   CompiledPlayability: () => null,
 }));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
 // The picker is a native file dialog, so a plain input stands in for it.
 vi.mock("./components/PathField", () => ({
   PathField: ({
@@ -123,9 +124,11 @@ const field = (label: string) =>
   screen.getByLabelText(label) as HTMLInputElement;
 const number = (name: RegExp) =>
   screen.getByRole("spinbutton", { name }) as HTMLInputElement;
-/** Opens one of the form's sections, whatever its count of set fields. */
+/** Opens one of the form's sections by its title. */
 const openSection = (title: string) =>
-  fireEvent.click(screen.getByText(new RegExp(`^${title}( \\(\\d+\\))?$`)));
+  fireEvent.click(
+    screen.getByRole("heading", { name: new RegExp(`^${title}$`) }),
+  );
 const noclampOn = () =>
   screen
     .getByRole("checkbox", { name: /Disable height clamping/ })
@@ -171,12 +174,13 @@ describe("Recompile over a draft holding another map", () => {
     await waitFor(() => {
       expect(field("Heightmap (-h)").value).toBe("/hbh/heightmap.png");
     });
+    openSection("Metal");
+    openSection("Source maps");
     expect(field("Metal map (-m)").value).toBe("");
     expect(field("Type map (-z)").value).toBe("");
     expect(field("Minimap (-minimap)").value).toBe("");
     expect(field("Vegetation map (-v)").value).toBe("");
     expect(field("Features file (-features)").value).toBe("");
-    openSection("Terrain");
     expect(number(/Min height/).value).toBe("");
     expect(number(/Max height/).value).toBe("");
   });
@@ -185,7 +189,6 @@ describe("Recompile over a draft holding another map", () => {
     m.suggest.mockResolvedValue({});
     m.mapinfo.mockResolvedValue({});
     setup("/hbh");
-    openSection("Source maps");
     openSection("Terrain");
     await waitFor(() => {
       expect(field("Heightmap (-h)").value).toBe("");
@@ -201,7 +204,6 @@ describe("Recompile over a draft holding another map", () => {
     m.suggest.mockResolvedValue({});
     m.mapinfo.mockResolvedValue({ minHeight: -53, maxHeight: 430 });
     setup("/hbh");
-    openSection("Source maps");
     openSection("Terrain");
     fireEvent.change(field("Main texture (-t)"), {
       target: { value: "/next/texture.png" },
@@ -287,10 +289,6 @@ describe("Recompile over a draft holding another map", () => {
 describe("Recompile and the map's own settings", () => {
   const value = (label: string | RegExp) =>
     (screen.getByLabelText(label) as HTMLInputElement).value;
-  const sectionTitle = (title: string) =>
-    screen
-      .getByText(new RegExp(`^${title}( \\(\\d+\\))?$`))
-      .textContent?.trim();
   /** Another map's fields, left in the saved draft. */
   const LEFTOVER = { mapinfo: { author: "Somebody else", gravity: "55" } };
 
@@ -313,20 +311,11 @@ describe("Recompile and the map's own settings", () => {
       },
     });
     setup("/hbh", LEFTOVER);
+    openSection("Map info");
     await waitFor(() => {
-      expect(sectionTitle("Map info")).toBe("Map info (1)");
+      expect(value("Author")).toBe("Tester");
     });
     expect(m.mapinfoForm).toHaveBeenCalledWith({ dir: "/hbh" });
-    expect(sectionTitle("Sky and light")).toBe("Sky and light (2)");
-    expect(sectionTitle("Water")).toBe("Water (2)");
-    expect(sectionTitle("Gameplay")).toBe("Gameplay (2)");
-    expect(sectionTitle("Terrain types")).toBe("Terrain types (1)");
-    expect(sectionTitle("Start positions \\(elmos\\)")).toBe(
-      "Start positions (elmos) (1)",
-    );
-
-    openSection("Map info");
-    expect(value("Author")).toBe("Tester");
     expect(value("Description")).toBe("");
     openSection("Sky and light");
     expect(value("Sky colour")).toBe("#808073");
@@ -335,10 +324,10 @@ describe("Recompile and the map's own settings", () => {
     expect(value("Water opacity")).toBe("0.55");
     openSection("Gameplay");
     expect(value("Gravity")).toBe("100");
-    openSection("Terrain");
+    // The heightmap Recompile found opens Terrain.
     expect(value("Terrain hardness")).toBe("1.5");
     openSection("Terrain types");
-    expect(value("Type index (0 to 255)")).toBe("7");
+    expect(value("Type index")).toBe("7");
     expect(value("Tank speed")).toBe("0.5");
     expect(value("Hardness")).toBe("");
     openSection("Start positions \\(elmos\\)");
@@ -357,8 +346,10 @@ describe("Recompile and the map's own settings", () => {
     expect(
       await screen.findByText(/\/hbh\/mapinfo\.lua: could not evaluate it/),
     ).toBeTruthy();
-    expect(sectionTitle("Map info")).toBe("Map info");
-    expect(sectionTitle("Gameplay")).toBe("Gameplay");
+    openSection("Map info");
+    expect(value("Author")).toBe("");
+    openSection("Gameplay");
+    expect(value("Gravity")).toBe("");
   });
 
   it("ignores a read that settles after another texture is picked", async () => {
@@ -369,14 +360,14 @@ describe("Recompile and the map's own settings", () => {
       () => new Promise((resolve) => (settle = resolve)),
     );
     setup("/hbh");
-    openSection("Source maps");
     fireEvent.change(field("Main texture (-t)"), {
       target: { value: "/next/texture.png" },
     });
     await act(async () => {
       settle({ form: { author: "Tester" } });
     });
-    expect(sectionTitle("Map info")).toBe("Map info");
+    openSection("Map info");
+    expect(value("Author")).toBe("");
   });
 });
 

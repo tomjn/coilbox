@@ -18470,7 +18470,6 @@ msgstr "Kompatibilitetsläget är på för {gameName}, men spelet kunde inte lä
 msgid "compile"
 msgstr "kompilera"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Compile"
@@ -18490,11 +18489,6 @@ msgstr "Kompilera ett <0>.bos</0>-enhetsskript till <1>.cob</1>, eller öppna en
 #, fuzzy
 msgid "Compile and decompile maps."
 msgstr "Kompilera och dekompilera kartor."
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Compile map"
-msgstr "Kompilera karta"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -32637,6 +32631,8 @@ msgstr "metall"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
@@ -32917,10 +32913,6 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Mip 3 (-mip3)"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Mip textures"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -57655,7 +57647,7 @@ msgid "Type and press Enter"
 msgstr "Skriv och tryck Enter"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
-msgid "Type index (0 to 255)"
+msgid "Type index"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -58613,6 +58605,11 @@ msgstr "Namnlös ritning"
 #, fuzzy
 msgid "Untitled campaign"
 msgstr "Namnlös kampanj"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr ""
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx

@@ -1452,31 +1452,6 @@ const mapconvProjects: Drawing = {
   },
 };
 
-/** Separate layers pressed into one archive. */
-const mapconvCompile: Drawing = {
-  pools: [
-    [96, 100, 118, 0.18],
-    [244, 100, 92, 0.12],
-  ],
-  paint: (p) => {
-    const layer = (y: number, o: number) =>
-      `<polygon points="34,${y} 106,${y - 18} 154,${y + 4} 82,${y + 22}" fill="${p.line}" fill-opacity="${o}"/>` +
-      `<polygon points="34,${y} 106,${y - 18} 154,${y + 4} 82,${y + 22}" fill="none" stroke="${p.faint}" stroke-width="1.2" stroke-opacity="0.36"/>`;
-    return (
-      layer(150, 0.14) +
-      layer(118, 0.18) +
-      layer(86, 0.22) +
-      `<g fill="none" stroke="${p.spark}" stroke-width="2" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round">` +
-      '<path d="M168 108 L214 108"/>' +
-      '<path d="M200 96 L214 108 L200 120"/>' +
-      "</g>" +
-      `<rect x="230" y="80" width="60" height="56" rx="6" fill="${p.line}" fill-opacity="0.26"/>` +
-      `<rect x="230" y="80" width="60" height="56" rx="6" fill="none" stroke="${p.spark}" stroke-width="1.8" stroke-opacity="0.5"/>` +
-      `<circle cx="260" cy="108" r="4" fill="${p.spark}" fill-opacity="0.85"/>`
-    );
-  },
-};
-
 /** One archive opened back out into its layers. */
 const mapconvDecompile: Drawing = {
   pools: [
@@ -1949,7 +1924,6 @@ const DRAWINGS: Record<string, Drawing> = {
   "lego.parts": legoParts,
   "workshop.units": workshopUnits,
   "mapconv.projects": mapconvProjects,
-  "mapconv.compile": mapconvCompile,
   "mapconv.decompile": mapconvDecompile,
   "animation.bos2lua": bos2lua,
   "animation.cob": cobTools,

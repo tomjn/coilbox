@@ -15186,7 +15186,6 @@ msgstr "Compatibility mode is on for {gameName}, but the game could not be read 
 msgid "compile"
 msgstr "compile"
 
-#: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Compile"
 msgstr "Compile"
@@ -15202,10 +15201,6 @@ msgstr "Compile a <0>.bos</0> unit script to <1>.cob</1>, or open a <2>.cob</2> 
 #: src/home/groupDescription.ts
 msgid "Compile and decompile maps."
 msgstr "Compile and decompile maps."
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Compile map"
-msgstr "Compile map"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Compile output streams here."
@@ -26848,6 +26843,8 @@ msgstr "metal"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
@@ -27084,10 +27081,6 @@ msgstr "Mip 2 (-mip2)"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Mip 3 (-mip3)"
 msgstr "Mip 3 (-mip3)"
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Mip textures"
-msgstr "Mip textures"
 
 #: src/lego/pages/BuilderPage.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -47378,8 +47371,8 @@ msgid "Type and press Enter"
 msgstr "Type and press Enter"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
-msgid "Type index (0 to 255)"
-msgstr "Type index (0 to 255)"
+msgid "Type index"
+msgstr "Type index"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Type map (-z)"
@@ -48174,6 +48167,11 @@ msgstr "Untitled blueprint"
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Untitled campaign"
 msgstr "Untitled campaign"
+
+#: src/mapconv/index.ts
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Untitled map"
+msgstr "Untitled map"
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx
