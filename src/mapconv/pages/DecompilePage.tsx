@@ -14,7 +14,13 @@ import {
   Play,
   Square,
 } from "lucide-react";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useLocation, useNavigate } from "react-router";
 import { CheckField } from "@/components/Field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -22,6 +28,7 @@ import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { useClaimFileDrop } from "@/lib/fileDropClaim";
 import { basename, errorText } from "@/lib/helpers";
+import type { MapScene3D } from "@/lib/mapScene";
 import { versionLabel } from "@/lib/utils";
 import {
   type LogLine,
@@ -53,6 +60,10 @@ import {
   OUTPUT_HEIGHT,
   PREVIEW_WIDTH,
 } from "./components/previewLayout";
+import {
+  type StartPos,
+  useStartPositionMarkers,
+} from "./components/useStartPositionMarkers";
 
 // A `.sdd` is a directory archive — it can't be picked via the file dialog's
 // filters (handled by the separate folder button), but it can be dragged in.
@@ -273,6 +284,22 @@ export default function DecompilePage() {
     ? { ...result, mapInfo: result.mapInfo }
     : null;
 
+  // The map's start positions on the preview, from the same settings the Start
+  // positions section shows.
+  const [sceneHandle, setSceneHandle] = useState<MapScene3D | null>(null);
+  const [groundAt, setGroundAt] = useState<((pos: StartPos) => number) | null>(
+    null,
+  );
+  const startPositions = result?.settings?.form?.startPositions;
+  const starts = useMemo(() => startPositions ?? [], [startPositions]);
+  useStartPositionMarkers({
+    handle: sceneHandle,
+    starts,
+    worldWidth: preview?.mapInfo.worldWidth ?? 0,
+    worldHeight: preview?.mapInfo.worldHeight ?? 0,
+    groundAt,
+  });
+
   return (
     <div className="@container flex h-full flex-col">
       <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
@@ -412,6 +439,8 @@ export default function DecompilePage() {
                 skyboxSrc={preview.skyboxSrc}
                 detailSrc={detailSrc}
                 splats={splats}
+                onScene={setSceneHandle}
+                onGround={(reader) => setGroundAt(() => reader)}
               />
             </div>
           )}
