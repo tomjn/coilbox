@@ -1265,6 +1265,11 @@ msgstr ""
 msgid "{0} elmos from the nearest start"
 msgstr ""
 
+#. placeholder {0}: selected.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "{0} features selected"
+msgstr ""
+
 #. placeholder {0}: d.asset
 #: src/content/gameSourceRows.ts
 msgid "{0} from the newest release"
@@ -10236,6 +10241,10 @@ msgstr ""
 msgid "and remix it again to get one that plays on {gameType}."
 msgstr ""
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Angle"
+msgstr ""
+
 #: src/lego/pages/components/EnvironmentPicker.tsx
 msgid "Angle (°)"
 msgstr ""
@@ -14025,6 +14034,10 @@ msgstr ""
 msgid "Click the ground to place a metal spot. Drag a spot to move it."
 msgstr ""
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several."
+msgstr ""
+
 #: src/placement/BlueprintEditor.tsx
 msgid "Click the ground to put one down. Escape stops placing."
 msgstr ""
@@ -17164,6 +17177,11 @@ msgstr ""
 msgid "Delete (Backspace)"
 msgstr ""
 
+#. placeholder {0}: selected.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete {0} features"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Delete {actionName}"
 msgstr ""
@@ -17272,6 +17290,10 @@ msgstr ""
 msgid "Delete all {count} of them"
 msgstr ""
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete all {ofOnlyType} of {onlyType}"
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "Delete analysis"
 msgstr ""
@@ -17286,6 +17308,10 @@ msgstr ""
 
 #: src/content/pages/components/DeleteEngineButton.tsx
 msgid "Delete engine {version}?"
+msgstr ""
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete feature"
 msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
@@ -20054,6 +20080,7 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
 msgid "Features"
@@ -34480,6 +34507,10 @@ msgstr ""
 msgid "Random"
 msgstr ""
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Random angle"
+msgstr ""
+
 #: src/play/presetParts.ts
 msgid "Random positions"
 msgstr ""
@@ -47539,6 +47570,10 @@ msgstr ""
 msgid "Type your message..."
 msgstr ""
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Types placed"
+msgstr ""
+
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "uberserver folder"
 msgstr ""
@@ -48650,6 +48685,11 @@ msgstr ""
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 msgid "Use suggestions"
+msgstr ""
+
+#. placeholder {0}: tool.offer.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Use the {0} features this folder places"
 msgstr ""
 
 #. placeholder {0}: layout.length
@@ -50698,6 +50738,7 @@ msgstr ""
 msgid "x"
 msgstr ""
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
 msgstr ""
@@ -51280,6 +51321,7 @@ msgstr ""
 msgid "z"
 msgstr ""
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "Z"
 msgstr ""

@@ -10,6 +10,7 @@ import type { FeatureType, UnitModelResult } from "@/content/bindings";
 import {
   chooseFeatureGame,
   docFeatureSpots,
+  featuresFromSpots,
   useCompileFeatures,
 } from "./useCompileFeatures";
 
@@ -87,6 +88,7 @@ const tree = { root: { name: "tree" } } as unknown as UnitModelResult;
 function run(
   on: boolean,
   docFeatures: { name: string; x: number; z: number; rot: number }[] = [],
+  picking = false,
 ) {
   return renderHook(
     (props: { on: boolean }) =>
@@ -96,6 +98,7 @@ function run(
         docFeatures,
         refresh: 0,
         on: props.on,
+        picking,
       }),
     { initialProps: { on } },
   );
@@ -124,6 +127,27 @@ describe("docFeatureSpots", () => {
   });
 });
 
+describe("featuresFromSpots", () => {
+  it("turns radians to the degrees the document keeps, from 0 up to 360", () => {
+    expect(
+      featuresFromSpots([
+        { type: "tree", x: 1, z: 2, rotation: Math.PI / 2 },
+        { type: "rock", x: 3, z: 4, rotation: -Math.PI / 2 },
+        { type: "wreck", x: 5, z: 6, rotation: 0.123456789 },
+      ]),
+    ).toEqual([
+      { name: "tree", x: 1, z: 2, rot: 90 },
+      { name: "rock", x: 3, z: 4, rot: 270 },
+      { name: "wreck", x: 5, z: 6, rot: 7.074 },
+    ]);
+  });
+
+  it("is the inverse of docFeatureSpots", () => {
+    const doc = [{ name: "tree", x: 1, z: 2, rot: 135 }];
+    expect(featuresFromSpots(docFeatureSpots(doc))).toEqual(doc);
+  });
+});
+
 describe("chooseFeatureGame", () => {
   const games = [{ name: "A" }, { name: "B" }, { name: "C" }];
   it("takes the chosen game, then the skirmish's, then the first", () => {
@@ -135,16 +159,60 @@ describe("chooseFeatureGame", () => {
 });
 
 describe("useCompileFeatures", () => {
-  it("reads the project's files and adds what the document places", async () => {
+  it("places what the project's files place until the document has features", async () => {
     m.read.mockResolvedValue({ features: [spot("tree", 5)], errors: ["bad"] });
-    const { result } = run(false, [{ name: "Rock", x: 9, z: 8, rot: 180 }]);
+    const { result } = run(false);
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(m.read).toHaveBeenCalledWith({
       folder: "/proj",
       featuresFile: "features.txt",
     });
-    expect(result.current.placed.map((f) => f.type)).toEqual(["tree", "rock"]);
+    expect(result.current.placed.map((f) => f.type)).toEqual(["tree"]);
     expect(result.current.errors).toEqual(["bad"]);
+  });
+
+  it("places what the document places in place of the files' once it has any", async () => {
+    m.read.mockResolvedValue({ features: [spot("tree", 5)], errors: [] });
+    const { result } = run(false, [{ name: "Rock", x: 9, z: 8, rot: 180 }]);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.placed.map((f) => f.type)).toEqual(["rock"]);
+  });
+
+  it("offers what the files place for the author to take, as the document keeps it", async () => {
+    m.read.mockResolvedValue({
+      features: [{ ...spot("tree", 5), rotation: Math.PI }],
+      errors: [],
+    });
+    const { result } = run(false, [{ name: "Rock", x: 9, z: 8, rot: 180 }]);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.fromFiles).toEqual([
+      { name: "tree", x: 5, z: 0, rot: 180 },
+    ]);
+  });
+
+  it("reads the game's types for the tool, with the vent among them, while it is picking", async () => {
+    m.read.mockResolvedValue({ features: [], errors: [] });
+    m.defs.features = [type("agorm"), type("treetype0")];
+    const { result } = run(false, [], true);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(m.asked).toContain("Alpha:true");
+    expect(result.current.types.map((t) => t.name)).toEqual([
+      "agorm",
+      "GeoVent",
+      "treetype0",
+    ]);
+    expect(result.current.source).toEqual({
+      enginePath: "/engine",
+      dataDir: "/data",
+      gameArchive: "game.sdd",
+    });
+  });
+
+  it("reads no types when neither the layer nor the tool is on", async () => {
+    m.read.mockResolvedValue({ features: [], errors: [] });
+    const { result } = run(false);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(m.asked).not.toContain("Alpha:true");
   });
 
   it("reads no game while the layer is off", async () => {

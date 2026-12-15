@@ -1,0 +1,533 @@
+// @vitest-environment happy-dom
+/**
+ * The Features tool on the Compile page (issue #6081): it offers what the
+ * project's own files place and takes none until asked, a click places the
+ * chosen feature at the angle set, a drag is one change, the keys and the panel
+ * turn, move and delete, and undo takes each back.
+ *
+ * The 3D view is not here. The page's `useFeatureEditing` is replaced by a
+ * stand-in that keeps the callbacks the page gives it, so a click, a drag and a
+ * key are sent to the page the way the real hook sends them. The hook is tested
+ * on its own in `useFeatureEditing.dom.test.tsx`.
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { useEffect } from "react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { FeatureType } from "@/content/bindings";
+import type { MapFeature } from "../mapDoc";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+type Editing = {
+  active: boolean;
+  features: MapFeature[];
+  selected: number[];
+  placing: boolean;
+  onSelect: (indices: number[]) => void;
+  onPlace: (at: { x: number; z: number }) => void;
+  onMove: (by: { x: number; z: number }, indices: number[]) => void;
+  onDelete: () => void;
+  onTurn: (degrees: number) => void;
+};
+
+const m = vi.hoisted(() => ({
+  draft: {} as Record<string, unknown>,
+  settings: {} as Record<string, unknown>,
+  docText: null as string | null,
+  fromFiles: [] as MapFeature[],
+  hook: vi.fn(),
+  editing: null as null | Editing,
+}));
+
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    useSetting: (key: string, fallback: unknown) => {
+      const [value, set] = useState(m.settings[key] ?? fallback);
+      return [
+        value,
+        (next: unknown) => {
+          m.settings[key] = next;
+          set(next);
+        },
+      ];
+    },
+  };
+});
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcCancel: async () => {},
+  mcCompile: async () => ({}),
+  mcInstallMap: async () => ({ installed: true }),
+  mcOpenPath: async () => {},
+  mcPackMap: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteMapinfo: async () => ({}),
+  mcReadMapDoc: async () => ({ text: m.docText }),
+  mcWriteMapDoc: async () => {},
+  mcReadMetalLayout: async () => ({ spots: [] }),
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+
+const type = (name: string): FeatureType => ({
+  name,
+  footprintX: 1,
+  footprintZ: 1,
+  metal: 0,
+  energy: 0,
+  reclaimable: false,
+  blocking: false,
+});
+vi.mock("../useCompileFeatures", () => ({
+  useCompileFeatures: (args: unknown) => {
+    m.hook(args);
+    return {
+      placed: [],
+      errors: [],
+      loading: false,
+      games: ["Alpha"],
+      gameName: "Alpha",
+      chooseGame: () => {},
+      set: null,
+      unmodelled: [],
+      fromFiles: m.fromFiles,
+      types: [type("rock"), type("GeoVent"), type("treetype0")],
+      typesLoading: false,
+      source: null,
+    };
+  },
+}));
+vi.mock("@/content/useGameUnits", () => ({
+  useGameUnits: () => ({ units: [] }),
+}));
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [m.draft, () => {}],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
+}));
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/useFeatureEditing", () => ({
+  useFeatureEditing: (opts: Editing) => {
+    m.editing = opts;
+  },
+}));
+vi.mock("./components/useFeatureSelectionLayer", () => ({
+  useFeatureSelectionLayer: () => ({ preview: () => {} }),
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", () => ({
+  PathField: ({
+    label,
+    value,
+    onInfo,
+  }: {
+    label: string;
+    value: string;
+    onInfo?: (info: { width: number; height: number }) => void;
+  }) => {
+    // The page learns the map's size from the texture it decodes.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
+    useEffect(() => onInfo?.({ width: 1024, height: 1024 }), []);
+    return <input aria-label={label} value={value} readOnly />;
+  },
+}));
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+const READY = {
+  maintexture: "/m/texture.png",
+  outDir: "/m",
+  outSuffix: "m",
+  advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
+  mapinfo: { startRows: [] },
+};
+
+const rock = (x: number, z: number, rot = 0): MapFeature => ({
+  name: "rock",
+  x,
+  z,
+  rot,
+});
+
+async function setup(opts: { doc?: object } = {}) {
+  m.draft = READY;
+  m.docText = opts.doc ? JSON.stringify(opts.doc) : null;
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+  await waitFor(() => expect(m.editing).not.toBeNull());
+}
+
+const panel = () => within(screen.getByRole("complementary"));
+const railTool = () =>
+  screen
+    .getAllByRole("button", { name: /^Features$/ })
+    .find(
+      (b) =>
+        b.getAttribute("aria-pressed") !== null &&
+        b.closest("[data-slot=button-group]"),
+    ) as HTMLButtonElement;
+const undo = () => screen.getByRole("button", { name: /^Undo$/ });
+const redo = () => screen.getByRole("button", { name: /^Redo$/ });
+const chooseFeatures = () => fireEvent.click(railTool());
+const typeCount = (name: string) =>
+  panel()
+    .queryAllByRole("listitem")
+    .find((li) => li.textContent?.startsWith(name))?.textContent;
+
+/** Choose a type in the picker, which opens as a list in a popover. */
+async function pick(name: string) {
+  fireEvent.click(panel().getByRole("button", { name: /Pick a feature/ }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: new RegExp(name) }),
+  );
+}
+
+/** Type into a field and commit it, as the author does. */
+function commit(label: string, value: string) {
+  const field = panel().getByRole("textbox", { name: label });
+  fireEvent.change(field, { target: { value } });
+  fireEvent.keyDown(field, { key: "Enter" });
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  m.settings = {};
+  m.editing = null;
+  m.fromFiles = [];
+  m.hook.mockReset();
+});
+
+describe("choosing the Features tool", () => {
+  it("turns the Features layer on, asks for the game's types and marks the tool as chosen", async () => {
+    await setup();
+    expect(m.settings["mapconv.compile.layers"]).toBeUndefined();
+    expect(m.editing?.active).toBe(false);
+    expect(m.hook.mock.lastCall?.[0]).toMatchObject({ picking: false });
+    chooseFeatures();
+    expect(m.settings["mapconv.compile.layers"]).toEqual(["features"]);
+    expect(railTool().getAttribute("aria-pressed")).toBe("true");
+    expect(m.editing?.active).toBe(true);
+    expect(m.hook.mock.lastCall?.[0]).toMatchObject({ picking: true });
+  });
+
+  it("shows the picker, the Random angle switch and the Angle field", async () => {
+    await setup();
+    chooseFeatures();
+    expect(
+      panel().getByRole("button", { name: /Pick a feature/ }),
+    ).toBeTruthy();
+    expect(panel().getByRole("switch", { name: "Random angle" })).toBeTruthy();
+    expect(panel().getByRole("textbox", { name: "Angle" })).toBeTruthy();
+  });
+
+  it("offers the vent among the game's types", async () => {
+    await setup();
+    chooseFeatures();
+    fireEvent.click(panel().getByRole("button", { name: /Pick a feature/ }));
+    expect(await screen.findByRole("button", { name: /GeoVent/ })).toBeTruthy();
+  });
+});
+
+describe("the offer to take the folder's features", () => {
+  const files = [rock(100, 200, 90), rock(300, 400, 180)];
+
+  it("takes none until pressed, then puts them in the document", async () => {
+    m.fromFiles = files;
+    await setup();
+    chooseFeatures();
+    const offer = await panel().findByRole("button", {
+      name: "Use the 2 features this folder places",
+    });
+    expect(m.editing?.features).toEqual([]);
+    fireEvent.click(offer);
+    expect(m.editing?.features).toEqual(files);
+    expect(
+      panel().queryByRole("button", { name: /^Use the .* features/ }),
+    ).toBeNull();
+  });
+
+  it("can be undone", async () => {
+    m.fromFiles = files;
+    await setup();
+    chooseFeatures();
+    fireEvent.click(
+      await panel().findByRole("button", { name: /^Use the 2 features/ }),
+    );
+    fireEvent.click(undo());
+    expect(m.editing?.features).toEqual([]);
+    expect(
+      panel().getByRole("button", { name: /^Use the 2 features/ }),
+    ).toBeTruthy();
+  });
+
+  it("is not made to a project that already has features", async () => {
+    m.fromFiles = files;
+    await setup({ doc: { features: [rock(1, 2)] } });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(1));
+    expect(panel().queryByRole("button", { name: /^Use the/ })).toBeNull();
+  });
+
+  it("is not made when the files place nothing", async () => {
+    await setup();
+    chooseFeatures();
+    expect(panel().queryByRole("button", { name: /^Use the/ })).toBeNull();
+  });
+});
+
+describe("placing", () => {
+  it("places the chosen feature at the angle set, and selects it", async () => {
+    await setup();
+    chooseFeatures();
+    expect(m.editing?.placing).toBe(false);
+    await pick("rock");
+    expect(m.editing?.placing).toBe(true);
+    commit("Angle", "45");
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    expect(m.editing?.features).toEqual([rock(256, 512, 45)]);
+    expect(m.editing?.selected).toEqual([0]);
+    // The tool stays on the same feature, ready for the next click.
+    expect(m.editing?.placing).toBe(true);
+    act(() => m.editing?.onPlace({ x: 300, z: 512 }));
+    expect(m.editing?.features).toHaveLength(2);
+  });
+
+  it("places the vent under the name GeoVent", async () => {
+    await setup();
+    chooseFeatures();
+    await pick("GeoVent");
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    expect(m.editing?.features[0].name).toBe("GeoVent");
+  });
+
+  it("gives each feature an angle of its own with Random angle on", async () => {
+    vi.spyOn(Math, "random").mockReturnValueOnce(0.25).mockReturnValueOnce(0.5);
+    await setup();
+    chooseFeatures();
+    await pick("rock");
+    fireEvent.click(panel().getByRole("switch", { name: "Random angle" }));
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    act(() => m.editing?.onPlace({ x: 300, z: 512 }));
+    expect(m.editing?.features.map((f) => f.rot)).toEqual([90, 180]);
+  });
+
+  it("undoes a placement and puts it back on redo", async () => {
+    await setup();
+    chooseFeatures();
+    await pick("rock");
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    fireEvent.click(undo());
+    expect(m.editing?.features).toEqual([]);
+    fireEvent.click(redo());
+    expect(m.editing?.features).toEqual([rock(256, 512, 0)]);
+  });
+
+  it("turns the next feature and the selected one with a bracket", async () => {
+    await setup({ doc: { features: [rock(100, 100, 30)] } });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(1));
+    act(() => m.editing?.onSelect([0]));
+    act(() => m.editing?.onTurn(15));
+    expect(m.editing?.features[0].rot).toBe(45);
+    // Nothing selected: only the angle the next one is placed at turns.
+    act(() => m.editing?.onSelect([]));
+    act(() => m.editing?.onTurn(15));
+    expect(m.editing?.features[0].rot).toBe(45);
+    expect(panel().getByRole("textbox", { name: "Angle" })).toHaveProperty(
+      "value",
+      "30",
+    );
+  });
+});
+
+describe("moving, turning and deleting", () => {
+  const doc = { features: [rock(160, 320, 30), rock(16, 16, 0)] };
+
+  it("saves a drag as one change", async () => {
+    await setup({ doc });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(2));
+    act(() => m.editing?.onMove({ x: 32, z: 16 }, [0]));
+    expect(m.editing?.features[0]).toEqual(rock(192, 336, 30));
+    fireEvent.click(undo());
+    expect(m.editing?.features).toEqual(doc.features);
+    // One undo took the whole move back, so there is nothing left to undo.
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("moves every feature of a selection by the same amount", async () => {
+    await setup({ doc });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(2));
+    act(() => m.editing?.onMove({ x: 8, z: 0 }, [0, 1]));
+    expect(m.editing?.features).toEqual([rock(168, 320, 30), rock(24, 16, 0)]);
+  });
+
+  it("deletes the selection and brings it back on undo", async () => {
+    await setup({ doc });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(2));
+    act(() => m.editing?.onSelect([0]));
+    act(() => m.editing?.onDelete());
+    expect(m.editing?.features).toEqual([rock(16, 16, 0)]);
+    expect(m.editing?.selected).toEqual([]);
+    fireEvent.click(undo());
+    expect(m.editing?.features).toEqual(doc.features);
+  });
+
+  it("shows X, Z and Angle for one selected feature and changes it through them", async () => {
+    await setup({ doc });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(2));
+    act(() => m.editing?.onSelect([0]));
+    expect(panel().getByRole("textbox", { name: "X" })).toHaveProperty(
+      "value",
+      "160",
+    );
+    commit("X", "208");
+    expect(m.editing?.features[0]).toEqual(rock(208, 320, 30));
+    commit("Z", "400");
+    expect(m.editing?.features[0]).toEqual(rock(208, 400, 30));
+    commit("Angle", "100");
+    expect(m.editing?.features[0]).toEqual(rock(208, 400, 100));
+    fireEvent.click(undo());
+    expect(m.editing?.features[0].rot).toBe(30);
+  });
+
+  it("holds a typed position on the map", async () => {
+    await setup({ doc });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(2));
+    act(() => m.editing?.onSelect([0]));
+    commit("X", "5000");
+    expect(m.editing?.features[0].x).toBe(1024);
+  });
+
+  it("says how many are selected in place of the fields", async () => {
+    await setup({ doc });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(2));
+    act(() => m.editing?.onSelect([0, 1]));
+    expect(panel().getByText("2 features selected")).toBeTruthy();
+    expect(panel().queryByRole("textbox", { name: "X" })).toBeNull();
+  });
+});
+
+describe("the types placed", () => {
+  const doc = {
+    features: [
+      rock(10, 10),
+      { name: "treetype0", x: 20, z: 20, rot: 0 },
+      rock(30, 30),
+      rock(40, 40),
+    ],
+  };
+
+  it("lists each type with its count", async () => {
+    await setup({ doc });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(4));
+    expect(typeCount("rock")).toBe("rock3");
+    expect(typeCount("treetype0")).toBe("treetype01");
+  });
+
+  it("selects every feature of a type when it is chosen", async () => {
+    await setup({ doc });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(4));
+    fireEvent.click(panel().getByRole("button", { name: /^rock/ }));
+    expect(m.editing?.selected).toEqual([0, 2, 3]);
+  });
+
+  it("deletes all of a type, as one change", async () => {
+    await setup({ doc });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(4));
+    act(() => m.editing?.onSelect([0]));
+    fireEvent.click(
+      panel().getByRole("button", { name: "Delete all 3 of rock" }),
+    );
+    expect(m.editing?.features.map((f) => f.name)).toEqual(["treetype0"]);
+    fireEvent.click(undo());
+    expect(m.editing?.features).toHaveLength(4);
+  });
+});
+
+describe("with a symmetry and the mirror on", () => {
+  const sym = { symmetry: "eastWest" };
+
+  it("places, turns, moves and deletes the copy with the feature", async () => {
+    await setup({ doc: sym });
+    chooseFeatures();
+    await pick("rock");
+    commit("Angle", "30");
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    expect(m.editing?.features).toEqual([
+      rock(256, 512, 30),
+      rock(768, 512, 330),
+    ]);
+    act(() => m.editing?.onTurn(15));
+    expect(m.editing?.features.map((f) => f.rot)).toEqual([45, 315]);
+    act(() => m.editing?.onMove({ x: 16, z: 0 }, [0]));
+    expect(m.editing?.features.map((f) => f.x)).toEqual([272, 752]);
+    act(() => m.editing?.onDelete());
+    expect(m.editing?.features).toEqual([]);
+  });
+
+  it("leaves the copy alone with the switch off", async () => {
+    // The switch is a saved setting, so it is set as the frame would hold it.
+    m.settings["mapconv.compile.mirror"] = false;
+    await setup({ doc: sym });
+    chooseFeatures();
+    await pick("rock");
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    expect(m.editing?.features).toEqual([rock(256, 512, 0)]);
+  });
+});

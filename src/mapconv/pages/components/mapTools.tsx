@@ -4,9 +4,15 @@
  */
 
 import { t } from "@lingui/core/macro";
-import { type LucideIcon, MousePointer2, Pickaxe } from "lucide-react";
+import {
+  type LucideIcon,
+  MousePointer2,
+  Pickaxe,
+  TreePine,
+} from "lucide-react";
 import type { ComponentType } from "react";
 import type { MapDoc } from "../../mapDoc";
+import { FeatureToolPanel } from "./FeatureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
 
 /** What a tool's panel is given: the map document and a way to change it as
@@ -50,7 +56,19 @@ const metalTool: MapTool = {
   panel: MetalToolPanel,
 };
 
+const featuresTool: MapTool = {
+  id: "features",
+  get label() {
+    return t`Features`;
+  },
+  get what() {
+    return t`Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several.`;
+  },
+  icon: TreePine,
+  panel: FeatureToolPanel,
+};
+
 /** The tool the page opens on, and the one Escape returns to. */
 export const SELECT_TOOL_ID = selectTool.id;
 
-export const MAP_TOOLS: MapTool[] = [selectTool, metalTool];
+export const MAP_TOOLS: MapTool[] = [selectTool, metalTool, featuresTool];

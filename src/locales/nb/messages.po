@@ -1510,6 +1510,11 @@ msgstr ""
 msgid "{0} elmos from the nearest start"
 msgstr ""
 
+#. placeholder {0}: selected.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "{0} features selected"
+msgstr ""
+
 #. placeholder {0}: d.asset
 #: src/content/gameSourceRows.ts
 #, fuzzy
@@ -12468,6 +12473,10 @@ msgstr "Og {more} til. Begravde deler kaster bort {triangles, plural, one {# tre
 msgid "and remix it again to get one that plays on {gameType}."
 msgstr "og remiks den på nytt for å få en som spilles på {gameType}."
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Angle"
+msgstr ""
+
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #, fuzzy
 msgid "Angle (°)"
@@ -17062,6 +17071,10 @@ msgstr "Klikk på bakken for å legge til punkter."
 msgid "Click the ground to place a metal spot. Drag a spot to move it."
 msgstr ""
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several."
+msgstr ""
+
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
 msgid "Click the ground to put one down. Escape stops placing."
@@ -20876,6 +20889,11 @@ msgstr "Slette «{name}»? Dette kan ikke angres."
 msgid "Delete (Backspace)"
 msgstr "Slett (Backspace)"
 
+#. placeholder {0}: selected.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete {0} features"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Delete {actionName}"
@@ -21009,6 +21027,10 @@ msgstr "Slett konto…"
 msgid "Delete all {count} of them"
 msgstr "Slett alle {count}"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete all {ofOnlyType} of {onlyType}"
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "Delete analysis"
@@ -21027,6 +21049,10 @@ msgstr "Slett motor {version}"
 #, fuzzy
 msgid "Delete engine {version}?"
 msgstr "Slette motor {version}?"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete feature"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -24372,6 +24398,7 @@ msgstr "Utvalgte spill"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
 msgid "Features"
@@ -41937,6 +41964,10 @@ msgstr "trapper opp"
 msgid "Random"
 msgstr "Tilfeldig"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Random angle"
+msgstr ""
+
 #: src/play/presetParts.ts
 #, fuzzy
 msgid "Random positions"
@@ -57816,6 +57847,10 @@ msgstr "Typekart (-z)"
 msgid "Type your message..."
 msgstr "Skriv meldingen din..."
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Types placed"
+msgstr ""
+
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "uberserver folder"
 msgstr ""
@@ -59144,6 +59179,11 @@ msgstr "Bruk delt"
 #, fuzzy
 msgid "Use suggestions"
 msgstr "Bruk forslagene"
+
+#. placeholder {0}: tool.offer.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Use the {0} features this folder places"
+msgstr ""
 
 #. placeholder {0}: layout.length
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -61626,6 +61666,7 @@ msgstr "Skrev versjon {writtenVersion} til:"
 msgid "x"
 msgstr "x"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
 msgstr ""
@@ -62342,6 +62383,7 @@ msgstr "Din, kopiert fra {copySource}, i stedet for spillets egen"
 msgid "z"
 msgstr "z"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "Z"
 msgstr ""

@@ -1510,6 +1510,11 @@ msgstr ""
 msgid "{0} elmos from the nearest start"
 msgstr ""
 
+#. placeholder {0}: selected.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "{0} features selected"
+msgstr ""
+
 #. placeholder {0}: d.asset
 #: src/content/gameSourceRows.ts
 #, fuzzy
@@ -12467,6 +12472,10 @@ msgstr "ほか {more} 件。埋もれたピースは合計 {triangles, plural, o
 msgid "and remix it again to get one that plays on {gameType}."
 msgstr "そこからもう一度リミックスすると、{gameType} で動くリプレイを作れます。"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Angle"
+msgstr ""
+
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #, fuzzy
 msgid "Angle (°)"
@@ -17059,6 +17068,10 @@ msgstr "地面をクリックしてポイントを追加してください。"
 msgid "Click the ground to place a metal spot. Drag a spot to move it."
 msgstr ""
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several."
+msgstr ""
+
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
 msgid "Click the ground to put one down. Escape stops placing."
@@ -20872,6 +20885,11 @@ msgstr "「{name}」を削除しますか？元に戻せません。"
 msgid "Delete (Backspace)"
 msgstr "削除（Backspace）"
 
+#. placeholder {0}: selected.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete {0} features"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Delete {actionName}"
@@ -21005,6 +21023,10 @@ msgstr "アカウントを削除…"
 msgid "Delete all {count} of them"
 msgstr "{count} 個すべてを削除"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete all {ofOnlyType} of {onlyType}"
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "Delete analysis"
@@ -21023,6 +21045,10 @@ msgstr "エンジン {version} を削除"
 #, fuzzy
 msgid "Delete engine {version}?"
 msgstr "エンジン {version} を削除しますか？"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Delete feature"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -24365,6 +24391,7 @@ msgstr "おすすめのゲーム"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
 msgid "Features"
@@ -41919,6 +41946,10 @@ msgstr "段階的に増加中"
 msgid "Random"
 msgstr "ランダム"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Random angle"
+msgstr ""
+
 #: src/play/presetParts.ts
 #, fuzzy
 msgid "Random positions"
@@ -57785,6 +57816,10 @@ msgstr "タイプマップ (-z)"
 msgid "Type your message..."
 msgstr "メッセージを入力…"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Types placed"
+msgstr ""
+
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "uberserver folder"
 msgstr ""
@@ -59113,6 +59148,11 @@ msgstr "共有のものを使う"
 #, fuzzy
 msgid "Use suggestions"
 msgstr "提案を使う"
+
+#. placeholder {0}: tool.offer.length
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Use the {0} features this folder places"
+msgstr ""
 
 #. placeholder {0}: layout.length
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -61595,6 +61635,7 @@ msgstr "バージョン {writtenVersion} を書き出しました："
 msgid "x"
 msgstr "x"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
 msgstr ""
@@ -62310,6 +62351,7 @@ msgstr "自分のもの（{copySource} からコピー、ゲーム自体のも�
 msgid "z"
 msgstr "z"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "Z"
 msgstr ""

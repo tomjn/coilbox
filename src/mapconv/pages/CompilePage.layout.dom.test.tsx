@@ -69,6 +69,10 @@ vi.mock("../useCompileFeatures", () => {
     chooseGame: () => {},
     set: null,
     unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
   };
   return { useCompileFeatures: () => none };
 });
