@@ -5,6 +5,7 @@
 //! matching every other picoframe plugin.
 
 mod archive;
+mod edit_copy;
 mod install;
 mod luapatch;
 mod mapinfo;
@@ -1030,15 +1031,26 @@ fn prepare_decompile(input: &Path, on_log: &Channel<LogLine>) -> Result<(PathBuf
         "smf" => input.to_path_buf(),
         "sdz" | "sd7" => {
             let stem = input.file_stem().and_then(|s| s.to_str()).unwrap_or("map");
+            // The copy is an edit of the map, named apart from the original so the
+            // two are not one map to the engine.
             let dest = input
                 .parent()
                 .unwrap_or_else(|| Path::new("."))
-                .join(format!("{stem}.sdd"));
+                .join(format!("{stem}-edit.sdd"));
             let _ = on_log.send(LogLine {
                 stream: "out".into(),
                 line: format!("Extracting {}…", input.display()),
             });
             archive::extract_archive(input, &dest)?;
+            let marked = match edit_copy::mark_as_edit(&dest) {
+                Ok(Some(version)) => format!("Marked the copy as version {version}"),
+                Ok(None) => "The map has no mapinfo.lua, so its version is unchanged".into(),
+                Err(e) => format!("Could not mark the copy as an edit: {e}"),
+            };
+            let _ = on_log.send(LogLine {
+                stream: "out".into(),
+                line: marked,
+            });
             let smf = archive::find_smf(&dest).ok_or("no .smf found inside the archive")?;
             let _ = on_log.send(LogLine {
                 stream: "out".into(),
@@ -1423,7 +1435,7 @@ mod tests {
             .unwrap();
         zip.finish().unwrap();
 
-        let smf = dir.join("MyMap.sdd").join("maps").join("MyMap.smf");
+        let smf = dir.join("MyMap-edit.sdd").join("maps").join("MyMap.smf");
         assert_eq!(decompiled_smf_path(&sdz), smf.to_string_lossy());
         let _ = std::fs::remove_dir_all(&dir);
     }
