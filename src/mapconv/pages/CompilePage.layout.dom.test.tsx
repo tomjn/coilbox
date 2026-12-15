@@ -150,6 +150,7 @@ describe("the settings panel", () => {
       "Gameplay",
       "Terrain types",
       "Start positions (elmos)",
+      "Symmetry",
       "Playability",
     ]);
   });

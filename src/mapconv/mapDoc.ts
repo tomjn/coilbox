@@ -55,7 +55,8 @@ export interface MapFeature extends MapPoint {
 export interface MapDoc {
   /** The file's format version. A file from a newer coilbox keeps its own. */
   version: number;
-  /** `"none"` until issue #6072 adds kinds. */
+  /** The kind of symmetry, one of `Symmetry` in `symmetry.ts`. Kept as the text
+   *  in the file, so a kind a newer coilbox wrote survives a save. */
   symmetry: string;
   metalSpots: MetalSpot[];
   startBoxes: StartBox[];
