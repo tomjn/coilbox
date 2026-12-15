@@ -40,6 +40,8 @@ export function useCompileDraft() {
 /** The decompile result panel's data — persisted so its preview survives nav. */
 export interface DecompileResult {
   directory: string;
+  /** The `.smf` that was read. Absent in drafts saved before it was returned. */
+  smfPath?: string;
   mapInfo?: MapInfo | null;
   minimap?: string | null;
   appearance?: MapAppearance | null;

@@ -50,6 +50,7 @@ import {
   useFolderSplats,
 } from "./components/mapDetailTexture";
 import { PathField } from "./components/PathField";
+import { CompiledPlayability } from "./components/PlayabilityPanel";
 import {
   clampColumn,
   clampRow,
@@ -232,6 +233,7 @@ export default function DecompilePage() {
       );
       setResult({
         directory: res.directory,
+        smfPath: res.smfPath,
         mapInfo: res.mapInfo,
         minimap: res.minimap,
         appearance,
@@ -535,6 +537,17 @@ export default function DecompilePage() {
                   )}
                 </div>
               )}
+              {/* Waits for the settings, which hold the start positions, so
+                the map is measured once. */}
+              {result?.smfPath && result.settings && (
+                <div className="border-b border-border bg-card/50 px-4 py-3">
+                  <CompiledPlayability
+                    smfPath={result.smfPath}
+                    outDir={result.directory}
+                    starts={starts.filter((s) => s !== null)}
+                  />
+                </div>
+              )}
               {runError && (
                 <Alert
                   variant="destructive"
@@ -546,7 +559,7 @@ export default function DecompilePage() {
                   </AlertDescription>
                 </Alert>
               )}
-              <div className="min-h-0 flex-1 overflow-auto bg-card/20 p-4">
+              <div className="min-h-40 flex-1 overflow-auto bg-card/20 p-4">
                 {logLines.length === 0 ? (
                   <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
                     <PackageOpen size={26} className="opacity-30" />

@@ -412,6 +412,8 @@ export const mcDecompile = defineCommand<
   },
   {
     directory: string;
+    /** The `.smf` that was read: the input, or the one inside its archive. */
+    smfPath: string;
     exitCode: number;
     mapInfo?: MapInfo | null;
     minimap?: string | null;
