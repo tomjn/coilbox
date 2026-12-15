@@ -73,6 +73,19 @@ vi.mock("../config", () => ({
     () => {},
   ],
 }));
+vi.mock("../useCompileFeatures", () => {
+  const none = {
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+  };
+  return { useCompileFeatures: () => none };
+});
 vi.mock("../drafts", () => ({
   useCompileDraft: () => [m.draft, () => {}],
 }));

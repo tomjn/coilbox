@@ -36,6 +36,19 @@ vi.mock("./config", () => ({
   useMapconvConfig: () => [{ lastSmfDir: "" }, () => {}],
 }));
 // A finished decompile, so the Decompile page shows its Recompile button.
+vi.mock("./useCompileFeatures", () => {
+  const none = {
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+  };
+  return { useCompileFeatures: () => none };
+});
 vi.mock("./drafts", () => ({
   useDecompileDraft: () => [
     { inputPath: "/maps/a.smf", result: { directory: "/maps/a.sdd" } },

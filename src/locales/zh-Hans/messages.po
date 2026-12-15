@@ -814,6 +814,11 @@ msgstr "{0, plural, other {# 个值按输入原样写入，游戏可能会将其
 msgid "{0, plural, one {# kill} other {# kills}}"
 msgstr ""
 
+#. placeholder {0}: errors.length
+#: src/mapconv/pages/CompilePage.tsx
+msgid "{0, plural, one {# line or row could not be read: {first}} other {# lines or rows could not be read. The first: {first}}}"
+msgstr ""
+
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
 #, fuzzy
@@ -24358,6 +24363,7 @@ msgstr "推荐优先"
 msgid "Featured games"
 msgstr "推荐游戏"
 
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
@@ -26042,6 +26048,10 @@ msgstr "游戏运行中——引擎退出前设置会被锁定。"
 #, fuzzy
 msgid "Game running…"
 msgstr "游戏运行中…"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Game the feature models come from"
+msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -35607,6 +35617,14 @@ msgstr ""
 msgid "No model has a second texture. A <0>.3do</0> carries no glow, no shine and no cut-out mask, so there is nothing to put there and coilbox leaves it empty rather than writing a stand-in that would fix all three at one value for every unit."
 msgstr "没有模型带有第二张纹理。<0>.3do</0> 不含发光、高光和镂空遮罩，所以没有可放的内容，coilbox 会将其留空，而不是写入一个替代品，把这三项对所有单位都固定为同一个值。"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "No model in {gameName}: {shownNames}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "No model in {gameName}: {shownNames} and {moreNames} more"
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "No models here."
@@ -42410,6 +42428,10 @@ msgstr ""
 #, fuzzy
 msgid "Reading the compound part's meshes."
 msgstr "正在读取组合零件的网格。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Reading the features…"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -51773,6 +51795,11 @@ msgstr "斥力器能给偏转弹体施加的最大速度。"
 msgid "The feature left behind on death."
 msgstr "死亡后留下的地图物体。"
 
+#. placeholder {0}: features.errors[0]
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The features could not be read: {0}"
+msgstr ""
+
 #: src/lego/balance.ts
 #, fuzzy
 msgid "The feet or wheels on the ground are in a line, so the support area has no width."
@@ -55971,6 +55998,10 @@ msgstr "此项目之前没有打包过。此后每次导出时 Coilbox 都会自
 #, fuzzy
 msgid "This project has nothing that packs into a tweak slot."
 msgstr "此项目没有可打包到调整槽位中的内容。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "This project places no features."
+msgstr ""
 
 #: src/workshop/pages/components/ChangesPanel.tsx
 #, fuzzy

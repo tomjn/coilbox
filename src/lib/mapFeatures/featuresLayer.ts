@@ -41,6 +41,23 @@ import { groundHeight, type HeightField } from "@/placement/terrain";
  *  something rather than as units. */
 export const FEATURE_MARKER_ELMOS = 16;
 
+/** The size of the post that stands for a feature the engine draws nothing
+ *  for, in elmos: thin enough not to hide a forest, tall enough to see from
+ *  across the map. */
+export const FEATURE_POST_WIDTH_ELMOS = 8;
+export const FEATURE_POST_HEIGHT_ELMOS = 48;
+
+/** The colour of a geothermal vent's post, and of a post for a type with no
+ *  model, as sRGB hex. */
+export const VENT_POST_COLOUR = 0xe8743b;
+export const UNKNOWN_POST_COLOUR = 0xc03fa5;
+
+/** Whether a feature type is a geothermal vent. The engine turns any map
+ *  feature whose name contains `geovent` into one, whatever the game defines. */
+export function isGeovent(type: string): boolean {
+  return type.toLowerCase().includes("geovent");
+}
+
 /** What drawing a feature needs of it: its type, where it stands and which way
  *  it faces. A map's placed features have these, and so do a replay track's. */
 export type FeatureSpot = Pick<PlacedFeature, "type" | "x" | "z" | "rotation">;
@@ -71,8 +88,12 @@ export interface FeatureGroups {
   modelled: Map<string, FeatureSpot[]>;
   /** Features whose type names a model that did not read. */
   markers: FeatureSpot[];
-  /** Features drawn as nothing: a type the game does not define, or one with
-   *  no model. */
+  /** Geothermal vents, which have no model. */
+  vents: FeatureSpot[];
+  /** Features of a type the game does not define, or defines with no model,
+   *  other than vents. */
+  unmodelled: FeatureSpot[];
+  /** Features drawn as nothing: the vents and the unmodelled. */
   skipped: number;
 }
 
@@ -81,11 +102,12 @@ export interface FeatureGroups {
 export function groupFeatures(set: MapFeatureSet): FeatureGroups {
   const modelled = new Map<string, FeatureSpot[]>();
   const markers: FeatureSpot[] = [];
-  let skipped = 0;
+  const vents: FeatureSpot[] = [];
+  const unmodelled: FeatureSpot[] = [];
   for (const feature of set.placed) {
     const object = set.types.get(feature.type)?.object;
     if (!object) {
-      skipped++;
+      (isGeovent(feature.type) ? vents : unmodelled).push(feature);
       continue;
     }
     if (!set.models.get(object)?.root) {
@@ -96,7 +118,13 @@ export function groupFeatures(set: MapFeatureSet): FeatureGroups {
     if (group) group.push(feature);
     else modelled.set(object, [feature]);
   }
-  return { modelled, markers, skipped };
+  return {
+    modelled,
+    markers,
+    vents,
+    unmodelled,
+    skipped: vents.length + unmodelled.length,
+  };
 }
 
 /**
@@ -142,8 +170,21 @@ export interface FeatureDrawResult {
   modelled: number;
   /** Features drawn as a marker, because their model would not read. */
   markers: number;
+  /** Features drawn as a post, because they have no model and the layer was
+   *  asked to show them. */
+  posts: number;
   /** Features drawn as nothing, as the engine would. */
   skipped: number;
+}
+
+export interface FeaturesLayerOptions {
+  /**
+   * Draw a feature that has no model as a small flat topped post, orange for a
+   * geothermal vent and purple for any other type, rather than as nothing.
+   * For a view of a map being made, where the author must see everything the
+   * map places.
+   */
+  posts?: boolean;
 }
 
 export interface FeaturesLayer {
@@ -168,6 +209,7 @@ export interface FeaturesLayer {
 export function createFeaturesLayer(
   handle: MapScene3D,
   ground: FeatureGround,
+  options: FeaturesLayerOptions = {},
 ): FeaturesLayer {
   const root = new THREE.Group();
   root.name = "map-features";
@@ -175,10 +217,10 @@ export function createFeaturesLayer(
 
   /** Built models and markers of the current pass, disposed with it. */
   let built: BuiltModel[] = [];
-  let ownMarker: {
+  let own: {
     geometry: THREE.BufferGeometry;
     material: THREE.Material;
-  } | null = null;
+  }[] = [];
   let generation = 0;
   let disposed = false;
   /** 1 for each feature of the set being drawn that is hidden. */
@@ -222,11 +264,11 @@ export function createFeaturesLayer(
     copies = [];
     for (const one of built) one.dispose();
     built = [];
-    if (ownMarker) {
-      ownMarker.geometry.dispose();
-      ownMarker.material.dispose();
-      ownMarker = null;
+    for (const one of own) {
+      one.geometry.dispose();
+      one.material.dispose();
     }
+    own = [];
   };
 
   /** The matrices of a list of features, worked out once per list and shared
@@ -295,7 +337,7 @@ export function createFeaturesLayer(
     );
     if (disposed || mine !== generation) {
       for (const one of models) one.model.dispose();
-      return { modelled: 0, markers: 0, skipped: 0 };
+      return { modelled: 0, markers: 0, posts: 0, skipped: 0 };
     }
 
     clear();
@@ -315,19 +357,46 @@ export function createFeaturesLayer(
         roughness: 1,
         metalness: 0,
       });
-      ownMarker = { geometry, material };
+      own.push({ geometry, material });
       instance(
         new THREE.Mesh(geometry, material),
         matricesOf(groups.markers),
         ownersOf(groups.markers),
       );
     }
+    if (options.posts) {
+      for (const [features, colour] of [
+        [groups.vents, VENT_POST_COLOUR],
+        [groups.unmodelled, UNKNOWN_POST_COLOUR],
+      ] as const) {
+        if (features.length === 0) continue;
+        const geometry = new THREE.BoxGeometry(
+          FEATURE_POST_WIDTH_ELMOS,
+          FEATURE_POST_HEIGHT_ELMOS,
+          FEATURE_POST_WIDTH_ELMOS,
+        );
+        // Anchored at its base, as a model is, so it stands on the ground.
+        geometry.translate(0, FEATURE_POST_HEIGHT_ELMOS / 2, 0);
+        const material = new THREE.MeshStandardMaterial({
+          color: colour,
+          roughness: 1,
+          metalness: 0,
+        });
+        own.push({ geometry, material });
+        instance(
+          new THREE.Mesh(geometry, material),
+          matricesOf(features),
+          ownersOf(features),
+        );
+      }
+    }
     place(null);
     handle.render();
     return {
       modelled,
       markers: groups.markers.length,
-      skipped: groups.skipped,
+      posts: options.posts ? groups.skipped : 0,
+      skipped: options.posts ? 0 : groups.skipped,
     };
   };
 

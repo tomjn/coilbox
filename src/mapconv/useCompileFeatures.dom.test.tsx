@@ -1,0 +1,213 @@
+// @vitest-environment happy-dom
+/**
+ * What the Compile page's 3D view draws as features (issue #6080): what the
+ * project's files and `coilbox-map.json` place, the game they are drawn from,
+ * and the set the preview takes.
+ */
+import { cleanup, renderHook, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { FeatureType, UnitModelResult } from "@/content/bindings";
+import {
+  chooseFeatureGame,
+  docFeatureSpots,
+  useCompileFeatures,
+} from "./useCompileFeatures";
+
+const m = vi.hoisted(() => ({
+  settings: {} as Record<string, unknown>,
+  read: vi.fn(),
+  models: vi.fn(),
+  defs: {
+    features: [] as unknown[],
+    loading: false,
+    enginePath: "/engine",
+    dataDir: "/data",
+    gameArchive: "game.sdd" as string | undefined,
+  },
+  asked: [] as string[],
+  games: [{ name: "Alpha" }, { name: "Beta" }] as { name: string }[],
+}));
+
+vi.mock("@picoframe/frame", () => ({
+  useSetting: (key: string, fallback: unknown) => [
+    m.settings[key] ?? fallback,
+    (next: unknown) => {
+      m.settings[key] = next;
+    },
+  ],
+}));
+vi.mock("./bindings", () => ({ mcReadFeatures: m.read }));
+vi.mock("@/play/config", () => ({
+  usePreferredTarget: () => ({
+    target: { enginePath: "/engine", dataDir: "/data" },
+  }),
+}));
+vi.mock("@/content/config", () => ({
+  useUnitsyncScan: (engine?: string) => ({
+    data: engine ? { games: m.games } : undefined,
+    loading: false,
+  }),
+}));
+vi.mock("@/lib/generatedGames", () => ({
+  withoutGeneratedGames: (games: unknown[]) => games,
+}));
+vi.mock("@/profile/gameScope", () => ({
+  withinGameFilter: (games: unknown[]) => games,
+}));
+vi.mock("@/lib/mapFeatures/useGameFeatures", () => ({
+  useGameFeatures: (name: string, _map: unknown, enabled: boolean) => {
+    m.asked.push(`${name}:${enabled}`);
+    return m.defs;
+  },
+}));
+vi.mock("@/lib/mapFeatures/useMapFeatureSet", () => ({
+  readModels: (...args: unknown[]) => m.models(...args),
+}));
+
+const type = (name: string, object?: string): FeatureType => ({
+  name,
+  object,
+  footprintX: 1,
+  footprintZ: 1,
+  metal: 0,
+  energy: 0,
+  reclaimable: true,
+  blocking: true,
+});
+const spot = (kind: string, x = 0) => ({
+  type: kind,
+  x,
+  y: 0,
+  z: 0,
+  rotation: 0,
+  source: "smf",
+});
+const tree = { root: { name: "tree" } } as unknown as UnitModelResult;
+
+function run(
+  on: boolean,
+  docFeatures: { name: string; x: number; z: number; rot: number }[] = [],
+) {
+  return renderHook(
+    (props: { on: boolean }) =>
+      useCompileFeatures({
+        folder: "/proj",
+        featuresFile: "features.txt",
+        docFeatures,
+        refresh: 0,
+        on: props.on,
+      }),
+    { initialProps: { on } },
+  );
+}
+
+afterEach(() => {
+  cleanup();
+  m.settings = {};
+  m.read.mockReset();
+  m.models.mockReset();
+  m.asked = [];
+  m.defs = {
+    features: [],
+    loading: false,
+    enginePath: "/engine",
+    dataDir: "/data",
+    gameArchive: "game.sdd",
+  };
+});
+
+describe("docFeatureSpots", () => {
+  it("lowercases the name and turns degrees to the radians a placed feature has", () => {
+    expect(docFeatureSpots([{ name: "TreeA", x: 1, z: 2, rot: 90 }])).toEqual([
+      { type: "treea", x: 1, z: 2, rotation: Math.PI / 2 },
+    ]);
+  });
+});
+
+describe("chooseFeatureGame", () => {
+  const games = [{ name: "A" }, { name: "B" }, { name: "C" }];
+  it("takes the chosen game, then the skirmish's, then the first", () => {
+    expect(chooseFeatureGame(games, "C", "B")?.name).toBe("C");
+    expect(chooseFeatureGame(games, "gone", "B")?.name).toBe("B");
+    expect(chooseFeatureGame(games, "", "gone")?.name).toBe("A");
+    expect(chooseFeatureGame([], "A", "A")).toBeUndefined();
+  });
+});
+
+describe("useCompileFeatures", () => {
+  it("reads the project's files and adds what the document places", async () => {
+    m.read.mockResolvedValue({ features: [spot("tree", 5)], errors: ["bad"] });
+    const { result } = run(false, [{ name: "Rock", x: 9, z: 8, rot: 180 }]);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(m.read).toHaveBeenCalledWith({
+      folder: "/proj",
+      featuresFile: "features.txt",
+    });
+    expect(result.current.placed.map((f) => f.type)).toEqual(["tree", "rock"]);
+    expect(result.current.errors).toEqual(["bad"]);
+  });
+
+  it("reads no game while the layer is off", async () => {
+    m.read.mockResolvedValue({ features: [spot("tree")], errors: [] });
+    const { result } = run(false);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.set).toBeNull();
+    expect(result.current.games).toEqual([]);
+    expect(m.models).not.toHaveBeenCalled();
+  });
+
+  it("builds the set once the layer is on: types, models and the types with none", async () => {
+    m.read.mockResolvedValue({
+      features: [spot("tree"), spot("geovent"), spot("nosuch")],
+      errors: [],
+    });
+    m.defs.features = [type("tree", "tree.s3o"), type("geovent")];
+    m.models.mockResolvedValue(new Map([["tree.s3o", tree]]));
+    const { result } = run(true);
+    await waitFor(() => expect(result.current.set).not.toBeNull());
+    const set = result.current.set;
+    expect(set?.placed.map((f) => f.type)).toEqual([
+      "tree",
+      "geovent",
+      "nosuch",
+    ]);
+    expect(set?.types.get("tree")?.object).toBe("tree.s3o");
+    expect(set?.models.get("tree.s3o")).toBe(tree);
+    expect(m.models).toHaveBeenCalledWith(
+      "/engine",
+      "/data",
+      "game.sdd",
+      undefined,
+      ["tree.s3o"],
+    );
+    expect(result.current.unmodelled).toEqual(["nosuch"]);
+    expect(result.current.games).toEqual(["Alpha", "Beta"]);
+    expect(result.current.gameName).toBe("Alpha");
+  });
+
+  it("draws from the game the author chose", async () => {
+    m.settings["mapconv.featureGame"] = "Beta";
+    m.read.mockResolvedValue({ features: [spot("tree")], errors: [] });
+    const { result } = run(true);
+    await waitFor(() => expect(result.current.gameName).toBe("Beta"));
+    expect(m.asked).toContain("Beta:true");
+  });
+
+  it("with no game installed draws every type as one the game does not know", async () => {
+    m.games = [];
+    m.read.mockResolvedValue({ features: [spot("tree")], errors: [] });
+    const { result } = run(true);
+    await waitFor(() => expect(result.current.set).not.toBeNull());
+    expect(result.current.gameName).toBe("");
+    expect(result.current.unmodelled).toEqual(["tree"]);
+    m.games = [{ name: "Alpha" }, { name: "Beta" }];
+  });
+
+  it("reports a failed read and keeps what the document places", async () => {
+    m.read.mockRejectedValue(new Error("no such folder"));
+    const { result } = run(false, [{ name: "rock", x: 1, z: 2, rot: 0 }]);
+    await waitFor(() => expect(result.current.errors).toHaveLength(1));
+    expect(result.current.errors[0]).toContain("no such folder");
+    expect(result.current.placed).toHaveLength(1);
+  });
+});

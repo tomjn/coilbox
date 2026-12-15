@@ -1,6 +1,10 @@
 import { defineCommand } from "@picoframe/plugin-sdk";
 import type { Channel } from "@tauri-apps/api/core";
-import type { DetailNormals, SplatChannels } from "@/content/bindings";
+import type {
+  DetailNormals,
+  MapFeaturesResult,
+  SplatChannels,
+} from "@/content/bindings";
 
 /**
  * Typed bindings to `plugin:coilbox-mapconv|*`. The first `defineCommand`
@@ -447,6 +451,17 @@ export const mcReadMetalLayout = defineCommand<
   { folder: string },
   { spots: { x: number; z: number; metal: number }[] }
 >("coilbox-mapconv", "mc_read_metal_layout");
+
+/**
+ * The features a project places: the features file from the Source maps section
+ * (empty for none), then `<folder>/mapconfig/featureplacer/config.lua`. A line
+ * or row that cannot be read is left out and named in `errors`. A file that is
+ * not there places nothing.
+ */
+export const mcReadFeatures = defineCommand<
+  { folder: string; featuresFile: string },
+  MapFeaturesResult
+>("coilbox-mapconv", "mc_read_features");
 
 /**
  * Replace `<folder>/coilbox-map.json` with `text`, through a temporary file and
