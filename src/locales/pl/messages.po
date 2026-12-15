@@ -2322,6 +2322,10 @@ msgstr "{count, plural, one {# komunikat diagnostyczny} few {# komunikaty diagno
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {Nie udało się odczytać # klipu dialogowego, więc nie ma go w tym udostępnieniu:} few {Nie udało się odczytać # klipów dialogowych, więc nie ma ich w tym udostępnieniu:} many {Nie udało się odczytać # klipów dialogowych, więc nie ma ich w tym udostępnieniu:} other {Nie udało się odczytać # klipu dialogowego, więc nie ma ich w tym udostępnieniu:}}"
 
+#: src/mapconv/pages/components/Section.tsx
+msgid "{count, plural, one {# field set} other {# fields set}}"
+msgstr ""
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "{count, plural, one {# line} other {# lines}}"

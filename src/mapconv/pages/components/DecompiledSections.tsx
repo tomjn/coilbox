@@ -1,5 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { AlertCircle } from "lucide-react";
+import {
+  AlertCircle,
+  Gamepad2,
+  Info,
+  MapPin,
+  Mountain,
+  Shapes,
+  Sun,
+  Waves,
+} from "lucide-react";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { MapInfo } from "../../bindings";
@@ -57,7 +66,7 @@ export function DecompiledSections({ result }: { result: DecompileResult }) {
         </Alert>
       )}
       {(mapInfo || form) && (
-        <Section title={t`Terrain`} {...section("terrain")}>
+        <Section title={t`Terrain`} icon={Mountain} {...section("terrain")}>
           <div className="space-y-4">
             {mapInfo && (
               <MapFacts
@@ -74,22 +83,30 @@ export function DecompiledSections({ result }: { result: DecompileResult }) {
       )}
       {form && (
         <>
-          <Section title={t`Map info`} {...section("mapinfo")}>
+          <Section title={t`Map info`} icon={Info} {...section("mapinfo")}>
             <IdentityOptions {...fields} outSuffix="" />
           </Section>
-          <Section title={t`Sky and light`} {...section("sky")}>
+          <Section title={t`Sky and light`} icon={Sun} {...section("sky")}>
             <SkyOptions {...fields} />
           </Section>
-          <Section title={t`Water`} {...section("water")}>
+          <Section title={t`Water`} icon={Waves} {...section("water")}>
             <WaterOptions {...fields} />
           </Section>
-          <Section title={t`Gameplay`} {...section("gameplay")}>
+          <Section title={t`Gameplay`} icon={Gamepad2} {...section("gameplay")}>
             <GameplayOptions {...fields} />
           </Section>
-          <Section title={t`Terrain types`} {...section("terrainTypes")}>
+          <Section
+            title={t`Terrain types`}
+            icon={Shapes}
+            {...section("terrainTypes")}
+          >
             <TerrainTypeOptions {...fields} />
           </Section>
-          <Section title={t`Start positions (elmos)`} {...section("starts")}>
+          <Section
+            title={t`Start positions (elmos)`}
+            icon={MapPin}
+            {...section("starts")}
+          >
             <StartPositionOptions {...fields} />
           </Section>
         </>

@@ -79,3 +79,35 @@ export function AssetPreview({
     </div>
   );
 }
+
+/**
+ * The same thumbnail at icon size, for a shut section's summary. It shares
+ * `AssetPreview`'s decode, and shows nothing until that is ready or if it
+ * fails.
+ */
+export function AssetThumb({ path }: { path: string }) {
+  const [thumb, setThumb] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setThumb(null);
+    getImageInfo(path)
+      .then((r) => {
+        if (!cancelled) setThumb(r.thumb);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [path]);
+
+  if (!thumb) return null;
+  return (
+    <img
+      src={thumb}
+      alt=""
+      title={path}
+      className="size-6 shrink-0 rounded border border-border bg-muted/30 object-contain"
+    />
+  );
+}

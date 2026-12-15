@@ -4,17 +4,28 @@ import { Button, Input } from "@picoframe/frame";
 import { Channel } from "@tauri-apps/api/core";
 import {
   AlertCircle,
+  Archive,
   CheckCircle2,
   FileText,
   FolderOpen,
+  FolderOutput,
+  Gamepad2,
   Hammer,
+  ImageIcon,
+  Images,
+  Info,
   Layers,
   Loader2,
+  MapPin,
+  Mountain,
   Package,
   PackageCheck,
   Play,
+  Shapes,
   Square,
+  Sun,
   Sunrise,
+  Waves,
 } from "lucide-react";
 import {
   type CSSProperties,
@@ -851,6 +862,7 @@ export default function CompilePage() {
           )}
           <Section
             title={t`Map info`}
+            icon={Info}
             count={counts.mapinfo}
             {...section("mapinfo")}
           >
@@ -863,6 +875,8 @@ export default function CompilePage() {
           </Section>
           <Section
             title={t`Ground texture`}
+            icon={ImageIcon}
+            images={[maintexture]}
             count={counts.texture}
             {...section("texture")}
           >
@@ -941,6 +955,7 @@ export default function CompilePage() {
           </Section>
           <Section
             title={t`Output`}
+            icon={FolderOutput}
             count={counts.output}
             {...section("output")}
           >
@@ -969,6 +984,14 @@ export default function CompilePage() {
           </Section>
           <Section
             title={t`Source maps`}
+            icon={Layers}
+            images={[
+              advanced.heightmap,
+              advanced.metalmap,
+              advanced.typemap,
+              advanced.minimap,
+              advanced.vegmap,
+            ]}
             count={counts.sources}
             {...section("sources")}
           >
@@ -981,6 +1004,7 @@ export default function CompilePage() {
           </Section>
           <Section
             title={t`Terrain`}
+            icon={Mountain}
             count={counts.terrain}
             {...section("terrain")}
           >
@@ -999,6 +1023,7 @@ export default function CompilePage() {
           </Section>
           <Section
             title={t`Compression tuning`}
+            icon={Archive}
             count={counts.compression}
             {...section("compression")}
           >
@@ -1010,6 +1035,8 @@ export default function CompilePage() {
           </Section>
           <Section
             title={t`Mip textures`}
+            icon={Images}
+            images={[advanced.mip1, advanced.mip2, advanced.mip3]}
             count={counts.mips}
             {...section("mips")}
           >
@@ -1022,6 +1049,7 @@ export default function CompilePage() {
           </Section>
           <Section
             title={t`Sky and light`}
+            icon={Sun}
             count={counts.sky}
             {...section("sky")}
           >
@@ -1031,7 +1059,12 @@ export default function CompilePage() {
               disabled={running}
             />
           </Section>
-          <Section title={t`Water`} count={counts.water} {...section("water")}>
+          <Section
+            title={t`Water`}
+            icon={Waves}
+            count={counts.water}
+            {...section("water")}
+          >
             <WaterOptions
               value={mapinfo}
               onChange={setMapinfo}
@@ -1040,6 +1073,7 @@ export default function CompilePage() {
           </Section>
           <Section
             title={t`Gameplay`}
+            icon={Gamepad2}
             count={counts.gameplay}
             {...section("gameplay")}
           >
@@ -1051,6 +1085,7 @@ export default function CompilePage() {
           </Section>
           <Section
             title={t`Terrain types`}
+            icon={Shapes}
             count={counts.terrainTypes}
             {...section("terrainTypes")}
           >
@@ -1062,6 +1097,7 @@ export default function CompilePage() {
           </Section>
           <Section
             title={t`Start positions (elmos)`}
+            icon={MapPin}
             count={counts.starts}
             {...section("starts")}
           >

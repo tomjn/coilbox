@@ -108,15 +108,18 @@ const decompile = () => {
   fireEvent.click(screen.getByRole("button", { name: /^Decompile$/ }));
 };
 
-/** The section headings in page order, counts and all. */
+/** Each section's title in page order, with its summary when it has one. */
 const headings = () =>
   screen
-    .queryAllByRole("button", { expanded: false })
-    .concat(screen.queryAllByRole("button", { expanded: true }))
-    .map((b) => b.textContent?.trim());
+    .queryAllByRole("heading", { level: 2 })
+    .filter((h) => h.closest("button"))
+    .map((h) => {
+      const summary = h.nextElementSibling?.textContent;
+      return summary ? `${h.textContent} · ${summary}` : h.textContent;
+    });
 
 const openSection = async (name: RegExp) =>
-  fireEvent.click(await screen.findByRole("button", { name }));
+  fireEvent.click(await screen.findByRole("heading", { name }));
 
 const field = (name: string) => screen.getByLabelText(name) as HTMLInputElement;
 
@@ -131,15 +134,15 @@ afterEach(() => {
 describe("Decompile page settings", () => {
   it("shows the Compile page's sections with their counts after a decompile", async () => {
     decompile();
-    await screen.findByRole("button", { name: /^Terrain \(1\)$/ });
+    await screen.findByRole("heading", { name: "Terrain" });
     expect(headings()).toEqual([
-      "Terrain (1)",
-      "Map info (2)",
-      "Sky and light (1)",
-      "Water (1)",
-      "Gameplay (3)",
-      "Terrain types (1)",
-      "Start positions (elmos) (2)",
+      "Terrain · 1 field set",
+      "Map info · 2 fields set",
+      "Sky and light · 1 field set",
+      "Water · 1 field set",
+      "Gameplay · 3 fields set",
+      "Terrain types · 1 field set",
+      "Start positions (elmos) · 2 fields set",
     ]);
     expect(m.readForm).toHaveBeenCalledWith({ dir: "/maps/coast.sdd/maps" });
   });
@@ -147,7 +150,7 @@ describe("Decompile page settings", () => {
   it("fills the fields from mapinfo.lua and lets none of them be edited", async () => {
     decompile();
     for (const name of [
-      /^Terrain \(/,
+      /^Terrain$/,
       /^Map info/,
       /^Start positions/,
       /^Terrain types/,
@@ -175,7 +178,7 @@ describe("Decompile page settings", () => {
 
   it("puts the height range and size in the Terrain section", async () => {
     decompile();
-    await openSection(/^Terrain \(/);
+    await openSection(/^Terrain$/);
     expect(screen.getByText("512 × 256 squares")).toBeTruthy();
     expect(screen.getByText("4096 × 2048 elmos")).toBeTruthy();
     // mapinfo.lua's range, which the engine uses over the header's.
@@ -184,7 +187,9 @@ describe("Decompile page settings", () => {
 
   it("gives the preview's markers the start positions the section shows", async () => {
     decompile();
-    await screen.findByRole("button", { name: /^Start positions.*\(2\)$/ });
+    await waitFor(() =>
+      expect(headings()).toContain("Start positions (elmos) · 2 fields set"),
+    );
     expect(m.markers).toHaveBeenLastCalledWith(
       expect.objectContaining({
         starts: FORM.startPositions,
@@ -230,7 +235,8 @@ describe("Decompile page settings", () => {
         settings: { form: { author: "Saved" } },
       },
     });
-    await openSection(/^Map info \(1\)$/);
+    await waitFor(() => expect(headings()).toContain("Map info · 1 field set"));
+    await openSection(/^Map info$/);
     expect(field("Author").value).toBe("Saved");
     expect(m.readForm).not.toHaveBeenCalled();
   });
@@ -240,9 +246,9 @@ describe("Decompile page settings", () => {
       inputPath: "/maps/coast.sd7",
       result: { directory: "/maps/coast.sdd/maps", mapInfo: MAP_INFO },
     });
-    expect(
-      await screen.findByRole("button", { name: /^Map info \(2\)$/ }),
-    ).toBeTruthy();
+    await waitFor(() =>
+      expect(headings()).toContain("Map info · 2 fields set"),
+    );
   });
 });
 

@@ -2323,6 +2323,10 @@ msgstr "{count, plural, one {# διαγνωστικό μήνυμα} other {# δ�
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {# απόσπασμα διαλόγου δεν ήταν δυνατό να διαβαστεί, οπότε δεν περιλαμβάνεται σε αυτή την κοινοποίηση:} other {# αποσπάσματα διαλόγου δεν ήταν δυνατό να διαβαστούν, οπότε δεν περιλαμβάνονται σε αυτή την κοινοποίηση:}}"
 
+#: src/mapconv/pages/components/Section.tsx
+msgid "{count, plural, one {# field set} other {# fields set}}"
+msgstr ""
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "{count, plural, one {# line} other {# lines}}"

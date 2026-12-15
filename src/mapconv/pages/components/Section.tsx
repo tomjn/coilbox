@@ -1,37 +1,52 @@
-import { ChevronRight } from "lucide-react";
+import { plural } from "@lingui/core/macro";
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { SectionPanel } from "@/components/SectionPanel";
+import { AssetThumb } from "./AssetPreview";
 
-/** One collapsible group of the form, titled with how many fields are set. */
+/**
+ * One collapsible group of the form, in the scenario editor's card. A shut
+ * card says how many of its fields are set, and shows a thumbnail of each
+ * image it holds.
+ */
 export function Section({
   title,
+  icon,
   count,
+  images = [],
   open,
   onOpenChange,
   children,
 }: {
   title: string;
+  icon: LucideIcon;
   count: number;
+  /** Paths of the images the section's fields hold, empty ones included. */
+  images?: (string | null | undefined)[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
+  const thumbs = open ? [] : images.filter((p): p is string => !!p);
+  const summary = (
+    <>
+      {thumbs.map((path) => (
+        <AssetThumb key={path} path={path} />
+      ))}
+      {count > 0 &&
+        plural(count, { one: "# field set", other: "# fields set" })}
+    </>
+  );
+
   return (
-    <Collapsible open={open} onOpenChange={onOpenChange}>
-      <CollapsibleTrigger className="group flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
-        <ChevronRight
-          size={15}
-          className="transition-transform group-data-[state=open]:rotate-90"
-        />{" "}
-        {count > 0 ? `${title} (${count})` : title}
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <div className="mt-4">{children}</div>
-      </CollapsibleContent>
-    </Collapsible>
+    <SectionPanel
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      icon={icon}
+      summary={summary}
+    >
+      {children}
+    </SectionPanel>
   );
 }
