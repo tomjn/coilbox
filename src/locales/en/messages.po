@@ -980,6 +980,11 @@ msgstr "{0, plural, one {# upgrade} other {# upgrades}}"
 msgid "{0, plural, one {# warning} other {# warnings}}"
 msgstr "{0, plural, one {# warning} other {# warnings}}"
 
+#. placeholder {0}: copied.reshaped
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {# was not a rectangle.} other {# were not rectangles.}}"
+msgstr "{0, plural, one {# was not a rectangle.} other {# were not rectangles.}}"
+
 #. placeholder {0}: warning.failing.length
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx
 msgid "{0, plural, one {# widget gives orders without saying so. It will load, then raise an error each time it does.} other {# widgets give orders without saying so. They will load, then raise an error each time they do.}}"
@@ -1041,6 +1046,11 @@ msgstr "{0, plural, one {Added a replay to your library} other {Added # replays 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 msgid "{0, plural, one {Coilbox has written # mission into this game} other {Coilbox has written # missions into this game}}"
 msgstr "{0, plural, one {Coilbox has written # mission into this game} other {Coilbox has written # missions into this game}}"
+
+#. placeholder {0}: boxes.length
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {Copied # box.} other {Copied # boxes.}}"
+msgstr "{0, plural, one {Copied # box.} other {Copied # boxes.}}"
 
 #. placeholder {0}: preview.deleted
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -15868,6 +15878,10 @@ msgstr "Copy and equip"
 #: src/placement/LayoutControls.tsx
 msgid "Copy as a build order"
 msgstr "Copy as a build order"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Copy as SPADS commands"
+msgstr "Copy as SPADS commands"
 
 #: src/challenge/ChallengeCodeView.tsx
 msgid "Copy code"
@@ -42355,6 +42369,10 @@ msgstr "The colour the shield fades to as its charge drops to 0."
 #: src/content/unitFieldNotes.ts
 msgid "The colour the shield fades to as its charge regenerates to full."
 msgstr "The colour the shield fades to as its charge regenerates to full."
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "The commands could not be copied."
+msgstr "The commands could not be copied."
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "The Compile page starts with this choice. You can still change it there for each map."

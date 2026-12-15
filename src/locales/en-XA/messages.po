@@ -980,6 +980,11 @@ msgstr ""
 msgid "{0, plural, one {# warning} other {# warnings}}"
 msgstr ""
 
+#. placeholder {0}: copied.reshaped
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {# was not a rectangle.} other {# were not rectangles.}}"
+msgstr ""
+
 #. placeholder {0}: warning.failing.length
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx
 msgid "{0, plural, one {# widget gives orders without saying so. It will load, then raise an error each time it does.} other {# widgets give orders without saying so. They will load, then raise an error each time they do.}}"
@@ -1040,6 +1045,11 @@ msgstr ""
 #. placeholder {0}: missions.length
 #: src/content/pages/components/MissionRuntimeSection.tsx
 msgid "{0, plural, one {Coilbox has written # mission into this game} other {Coilbox has written # missions into this game}}"
+msgstr ""
+
+#. placeholder {0}: boxes.length
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {Copied # box.} other {Copied # boxes.}}"
 msgstr ""
 
 #. placeholder {0}: preview.deleted
@@ -15866,6 +15876,10 @@ msgstr ""
 
 #: src/placement/LayoutControls.tsx
 msgid "Copy as a build order"
+msgstr ""
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Copy as SPADS commands"
 msgstr ""
 
 #: src/challenge/ChallengeCodeView.tsx
@@ -42353,6 +42367,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "The colour the shield fades to as its charge regenerates to full."
+msgstr ""
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "The commands could not be copied."
 msgstr ""
 
 #: src/mapconv/pages/SettingsSection.tsx

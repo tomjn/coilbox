@@ -1,10 +1,10 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { allyPaletteColor } from "@/lib/allyPalette";
-import { deleteBox, renameBox } from "../../boxEdits";
+import { deleteBox, renameBox, spadsCommands } from "../../boxEdits";
 import type { StartBox } from "../../mapDoc";
 import type { MirrorRule } from "../../metalEdits";
 import { useMirror } from "../../useMirror";
@@ -29,6 +29,20 @@ export function BoxToolPanel({ doc, change }: MapToolPanelProps) {
   const corners = box?.boxes.reduce((n, shape) => n + shape.length, 0) ?? 0;
   const setBoxes = (startBoxes: StartBox[]) => change({ ...doc, startBoxes });
   const starts = boxes.map((b) => b.startPoints[0] ?? null);
+  // Kept with the list it was copied from, so the line goes once that changes.
+  const [copy, setCopy] = useState<{
+    boxes: StartBox[];
+    reshaped: number;
+    failed: boolean;
+  } | null>(null);
+  const copied = copy?.boxes === boxes ? copy : null;
+  const copyCommands = () => {
+    const { lines, reshaped } = spadsCommands(boxes, worldWidth, worldHeight);
+    navigator.clipboard.writeText(lines.join("\n")).then(
+      () => setCopy({ boxes, reshaped, failed: false }),
+      () => setCopy({ boxes, reshaped, failed: true }),
+    );
+  };
 
   return (
     <div className="space-y-4">
@@ -173,6 +187,34 @@ export function BoxToolPanel({ doc, change }: MapToolPanelProps) {
         >
           <Trans>Use the start points as start positions</Trans>
         </Button>
+      )}
+      {boxes.length > 0 && (
+        <div className="space-y-1">
+          <Button size="sm" variant="outline" onClick={copyCommands}>
+            <Trans>Copy as SPADS commands</Trans>
+          </Button>
+          <output className="block text-xs">
+            {copied?.failed === false && (
+              <>
+                <Plural
+                  value={boxes.length}
+                  one="Copied # box."
+                  other="Copied # boxes."
+                />{" "}
+                <Plural
+                  value={copied.reshaped}
+                  one="# was not a rectangle."
+                  other="# were not rectangles."
+                />
+              </>
+            )}
+            {copied?.failed && (
+              <span className="text-destructive">
+                <Trans>The commands could not be copied.</Trans>
+              </span>
+            )}
+          </output>
+        </div>
       )}
       <div className="flex items-center justify-between gap-3">
         <Label htmlFor={id} className="font-normal">

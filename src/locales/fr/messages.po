@@ -1175,6 +1175,11 @@ msgstr "{0, plural, one {# amélioration} other {# améliorations}}"
 msgid "{0, plural, one {# warning} other {# warnings}}"
 msgstr "{0, plural, one {# avertissement} other {# avertissements}}"
 
+#. placeholder {0}: copied.reshaped
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {# was not a rectangle.} other {# were not rectangles.}}"
+msgstr ""
+
 #. placeholder {0}: warning.failing.length
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx
 #, fuzzy
@@ -1245,6 +1250,11 @@ msgstr ""
 #, fuzzy
 msgid "{0, plural, one {Coilbox has written # mission into this game} other {Coilbox has written # missions into this game}}"
 msgstr "{0, plural, one {Coilbox a écrit # mission dans ce jeu} other {Coilbox a écrit # missions dans ce jeu}}"
+
+#. placeholder {0}: boxes.length
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {Copied # box.} other {Copied # boxes.}}"
+msgstr ""
 
 #. placeholder {0}: preview.deleted
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -19283,6 +19293,10 @@ msgstr "Copier et équiper"
 #, fuzzy
 msgid "Copy as a build order"
 msgstr "Copier comme ordre de construction"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Copy as SPADS commands"
+msgstr ""
 
 #: src/challenge/ChallengeCodeView.tsx
 #, fuzzy
@@ -51453,6 +51467,10 @@ msgstr "La couleur vers laquelle le bouclier tend quand sa charge descend à 0."
 #, fuzzy
 msgid "The colour the shield fades to as its charge regenerates to full."
 msgstr "La couleur vers laquelle le bouclier tend quand sa charge se régénère complètement."
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "The commands could not be copied."
+msgstr ""
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "The Compile page starts with this choice. You can still change it there for each map."
