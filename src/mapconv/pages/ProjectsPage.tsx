@@ -155,6 +155,8 @@ export default function ProjectsPage() {
             label={t`Open from folder`}
             onClick={importFolder}
           />
+        </ul>
+        <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p) => (
             <li
               key={p.id}
@@ -254,7 +256,7 @@ function projectState(p: MapProject) {
     : { recompileDir: p.folderPath };
 }
 
-/** A card that starts a project, sized to sit in the grid with the projects. */
+/** A card that starts a project, in its own row above the projects. */
 function StartCard({
   icon: Icon,
   label,
@@ -274,7 +276,7 @@ function StartCard({
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="flex min-h-48 flex-1 flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-accent/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
+        className="flex min-h-24 flex-1 flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-accent/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
       >
         <Icon size={28} className={spin ? "animate-spin" : undefined} />
         {label}
