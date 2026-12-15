@@ -17,6 +17,7 @@ describe("toMapinfoForm", () => {
       shortname: undefined,
       description: undefined,
       author: undefined,
+      version: undefined,
       skyColor: undefined,
       fogColor: undefined,
       sunColor: undefined,

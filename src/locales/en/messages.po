@@ -21951,6 +21951,10 @@ msgstr "Ground shadow density"
 msgid "Ground specular"
 msgstr "Ground specular"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Ground texture"
+msgstr "Ground texture"
+
 #: src/scenario/validate.ts
 msgid "group"
 msgstr "group"
@@ -32322,6 +32326,7 @@ msgstr "Outcome unknown — the replay couldn't be read."
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Outcome unknown — the winner couldn't be determined."
 
+#: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 msgid "Output"
 msgstr "Output"
@@ -48709,6 +48714,7 @@ msgid "Versatile"
 msgstr "Versatile"
 
 #: src/content/pages/components/GameVersionsTab.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/multiplayer/admin/MaintenanceSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx

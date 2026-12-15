@@ -9,7 +9,7 @@
 //! - Always rewritten, because they describe the compile that just ran:
 //!   `mapfile`, `smf.minheight`, `smf.maxheight`, `smf.smtFileName0`.
 //! - Rewritten when the page sends a value: `name`, `shortname`, `description`,
-//!   `author`, the shading colours, the terrain hardness and the start
+//!   `author`, `version`, the shading colours, the terrain hardness and the start
 //!   positions (an empty list removes `teams`; a shorter one removes the teams
 //!   past its end). `name` and `shortname` fall back to the output name when the
 //!   file has none.
@@ -43,6 +43,7 @@ pub struct MapinfoForm {
     pub shortname: Option<String>,
     pub description: Option<String>,
     pub author: Option<String>,
+    pub version: Option<String>,
     pub sky_color: Option<[f64; 3]>,
     pub fog_color: Option<[f64; 3]>,
     pub sun_color: Option<[f64; 3]>,
@@ -281,7 +282,11 @@ pub fn edits(
             None => out.push(default(&[key], text(suffix))),
         }
     }
-    for (key, value) in [("description", &form.description), ("author", &form.author)] {
+    for (key, value) in [
+        ("description", &form.description),
+        ("author", &form.author),
+        ("version", &form.version),
+    ] {
         if let Some(v) = filled(value) {
             out.push(set(&[key], text(v)));
         }
@@ -846,6 +851,7 @@ mod tests {
         let mut o = opts(&dir);
         o.info.description = Some("A test map".into());
         o.info.author = Some("Tom".into());
+        o.info.version = Some("1.2".into());
         o.info.start_positions = Some(vec![
             Some(StartPos {
                 x: 512.0,
@@ -863,6 +869,7 @@ mod tests {
         assert_eq!(v["shortname"], "mymap");
         assert_eq!(v["description"], "A test map");
         assert_eq!(v["author"], "Tom");
+        assert_eq!(v["version"], "1.2");
         assert_eq!(v["mapfile"], "mymap.smf");
         assert_eq!(v["smf"]["minheight"], -20);
         assert_eq!(v["smf"]["maxheight"], 480);

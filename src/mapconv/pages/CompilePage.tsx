@@ -138,6 +138,8 @@ function countSet(values: (string | boolean)[]): number {
 }
 
 type SectionKey =
+  | "texture"
+  | "output"
   | "sources"
   | "terrain"
   | "compression"
@@ -148,6 +150,9 @@ type SectionKey =
   | "gameplay"
   | "terrainTypes"
   | "starts";
+
+/** The sections holding the fields a compile needs, open until the user closes them. */
+const OPEN_AT_FIRST = new Set<SectionKey>(["texture", "output"]);
 
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
 export default function CompilePage() {
@@ -736,10 +741,12 @@ export default function CompilePage() {
   });
 
   const section = (key: SectionKey) => ({
-    open: openSections[key] ?? false,
+    open: openSections[key] ?? OPEN_AT_FIRST.has(key),
     onOpenChange: (open: boolean) => setSectionOpen(key, open),
   });
   const counts: Record<SectionKey, number> = {
+    texture: countSet([maintexture]),
+    output: countSet([outDir, outSuffix]),
     sources: countSet(SOURCE_KEYS.map((k) => advanced[k])),
     terrain:
       countSet([advanced.minh, advanced.maxh, advanced.noclamp]) +
@@ -828,97 +835,138 @@ export default function CompilePage() {
       >
         {/* Left: form */}
         <div className="min-h-0 space-y-5 overflow-auto border-b border-border px-6 py-5 @3xl:border-r @3xl:border-b-0">
-          <PathField
-            label={t`Main texture (-t)`}
-            hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
-            help={
-              <HelpTip>
-                <span>
-                  <Trans>
-                    The diffuse colour image painted across the whole map. Its
-                    width and height set the map's size and{" "}
-                    <strong>must each be a multiple of 1024</strong> (e.g. 1024,
-                    2048, 8192). Name companion images{" "}
-                    <code>heightmap.png</code>, <code>metalmap.png</code>, etc.
-                    in the same folder and they auto-fill below.
-                  </Trans>
-                </span>
-              </HelpTip>
-            }
-            learnMore={<LearnMore href={WIKI.diffuse} />}
-            value={maintexture}
-            onChange={pickTexture}
-            disabled={running}
-            filters={TEXTURE_FILTERS}
-            defaultPath={cfg.lastTextureDir}
-            preview
-            onInfo={setTextureInfo}
-          />
-          {textureSizeBad && textureInfo && (
+          {mapinfoReadError && (
             <Alert variant="warning" className="p-2.5">
               <AlertCircle size={14} />
               <AlertDescription className="text-xs">
-                <p>
+                <p className="break-words">
                   <Trans>
-                    Texture is {textureWidth} × {textureHeight}px — each side
-                    must be a multiple of 1024. mapcompile will likely reject
-                    it.
+                    The map's settings could not be read, so the map info fields
+                    start empty.
                   </Trans>{" "}
-                  <LearnMore href={WIKI.sizes} label={t`Map sizes`} />
+                  {mapinfoReadError}
                 </p>
               </AlertDescription>
             </Alert>
           )}
-          <PathField
-            label={t`Output folder`}
-            hint={t`where the .smf/.smt are written`}
-            value={outDir}
-            onChange={setOutDir}
-            disabled={running}
-            directory
-            defaultPath={cfg.lastOutDir}
-          />
-          <Field
-            label={t`Output name (-o)`}
-            hint={t`basename for the .smf/.smt (no extension)`}
+          <Section
+            title={t`Map info`}
+            count={counts.mapinfo}
+            {...section("mapinfo")}
           >
-            <Input
-              value={outSuffix}
-              onChange={(e) => setOutSuffix(e.target.value)}
+            <IdentityOptions
+              value={mapinfo}
+              onChange={setMapinfo}
+              outSuffix={outSuffix}
               disabled={running}
-              placeholder="mymap"
             />
-          </Field>
-          <Field
-            label={t`Compression type (-ct)`}
-            hint={t`4 (high quality fast) is a good default`}
-            help={
-              <HelpTip>
-                <span>
-                  <Trans>
-                    How the <code>.smt</code> tile texture is compressed — a
-                    trade-off of file size, speed and quality:
-                    <br />1 — none (largest file, fastest build)
-                    <br />2 — fast (compares the last N tiles)
-                    <br />3 — insane (compares the whole map; smallest, very
-                    slow)
-                    <br />4 — high quality fast (recommended)
-                  </Trans>
-                </span>
-              </HelpTip>
-            }
+          </Section>
+          <Section
+            title={t`Ground texture`}
+            count={counts.texture}
+            {...section("texture")}
           >
-            <OptionSelect
-              value={ct}
-              onValueChange={setCt}
-              disabled={running}
-              options={CT_OPTIONS.map((o) => ({
-                ...o,
-                label: i18n._(o.label),
-              }))}
-            />
-          </Field>
-
+            <div className="space-y-4">
+              <PathField
+                label={t`Main texture (-t)`}
+                hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
+                help={
+                  <HelpTip>
+                    <span>
+                      <Trans>
+                        The diffuse colour image painted across the whole map.
+                        Its width and height set the map's size and{" "}
+                        <strong>must each be a multiple of 1024</strong> (e.g.
+                        1024, 2048, 8192). Name companion images{" "}
+                        <code>heightmap.png</code>, <code>metalmap.png</code>,
+                        etc. in the same folder and they auto-fill below.
+                      </Trans>
+                    </span>
+                  </HelpTip>
+                }
+                learnMore={<LearnMore href={WIKI.diffuse} />}
+                value={maintexture}
+                onChange={pickTexture}
+                disabled={running}
+                filters={TEXTURE_FILTERS}
+                defaultPath={cfg.lastTextureDir}
+                preview
+                onInfo={setTextureInfo}
+              />
+              {textureSizeBad && textureInfo && (
+                <Alert variant="warning" className="p-2.5">
+                  <AlertCircle size={14} />
+                  <AlertDescription className="text-xs">
+                    <p>
+                      <Trans>
+                        Texture is {textureWidth} × {textureHeight}px — each
+                        side must be a multiple of 1024. mapcompile will likely
+                        reject it.
+                      </Trans>{" "}
+                      <LearnMore href={WIKI.sizes} label={t`Map sizes`} />
+                    </p>
+                  </AlertDescription>
+                </Alert>
+              )}
+              <Field
+                label={t`Compression type (-ct)`}
+                hint={t`4 (high quality fast) is a good default`}
+                help={
+                  <HelpTip>
+                    <span>
+                      <Trans>
+                        How the <code>.smt</code> tile texture is compressed — a
+                        trade-off of file size, speed and quality:
+                        <br />1 — none (largest file, fastest build)
+                        <br />2 — fast (compares the last N tiles)
+                        <br />3 — insane (compares the whole map; smallest, very
+                        slow)
+                        <br />4 — high quality fast (recommended)
+                      </Trans>
+                    </span>
+                  </HelpTip>
+                }
+              >
+                <OptionSelect
+                  value={ct}
+                  onValueChange={setCt}
+                  disabled={running}
+                  options={CT_OPTIONS.map((o) => ({
+                    ...o,
+                    label: i18n._(o.label),
+                  }))}
+                />
+              </Field>
+            </div>
+          </Section>
+          <Section
+            title={t`Output`}
+            count={counts.output}
+            {...section("output")}
+          >
+            <div className="space-y-4">
+              <PathField
+                label={t`Output folder`}
+                hint={t`where the .smf/.smt are written`}
+                value={outDir}
+                onChange={setOutDir}
+                disabled={running}
+                directory
+                defaultPath={cfg.lastOutDir}
+              />
+              <Field
+                label={t`Output name (-o)`}
+                hint={t`basename for the .smf/.smt (no extension)`}
+              >
+                <Input
+                  value={outSuffix}
+                  onChange={(e) => setOutSuffix(e.target.value)}
+                  disabled={running}
+                  placeholder="mymap"
+                />
+              </Field>
+            </div>
+          </Section>
           <Section
             title={t`Source maps`}
             count={counts.sources}
@@ -969,32 +1017,6 @@ export default function CompilePage() {
               value={advanced}
               onChange={changeAdvanced}
               defaultPath={cfg.lastTextureDir}
-              disabled={running}
-            />
-          </Section>
-          {mapinfoReadError && (
-            <Alert variant="warning" className="p-2.5">
-              <AlertCircle size={14} />
-              <AlertDescription className="text-xs">
-                <p className="break-words">
-                  <Trans>
-                    The map's settings could not be read, so the map info fields
-                    start empty.
-                  </Trans>{" "}
-                  {mapinfoReadError}
-                </p>
-              </AlertDescription>
-            </Alert>
-          )}
-          <Section
-            title={t`Map info`}
-            count={counts.mapinfo}
-            {...section("mapinfo")}
-          >
-            <IdentityOptions
-              value={mapinfo}
-              onChange={setMapinfo}
-              outSuffix={outSuffix}
               disabled={running}
             />
           </Section>
