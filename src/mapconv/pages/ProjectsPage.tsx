@@ -2,33 +2,55 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
+  ArrowRight,
   FolderInput,
   FolderOpen,
-  Hammer,
   ImageOff,
   LayoutGrid,
   Loader2,
+  type LucideIcon,
+  PackageOpen,
+  Plus,
   Trash2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
-import { basename } from "@/lib/helpers";
+import { unitsyncArchiveTree } from "@/content/bindings";
+import { useUnitsyncScan, useUnitsyncThumbnails } from "@/content/config";
+import { basename, errorText } from "@/lib/helpers";
+import { notify } from "@/notify/notify";
+import { usePreferredTarget } from "@/play/config";
+import { MapPickerDrawer } from "@/play/pages/components/MapPickerDrawer";
 import { mcOpenPath } from "../bindings";
 import { getImageInfo } from "../imageCache";
 import { type MapProject, useMapProjects } from "../projects";
+import { NewProjectDrawer } from "./components/NewProjectDrawer";
 
 /**
  * Mapping projects hub: a gallery of map folders the user has decompiled or
- * compiled. Previews are regenerated on demand from an image in/next to each
- * folder (via `mcImageInfo`) — nothing is cached here, the folder is the source
- * of truth. Cards link back to the Compile page (seeding remembered options)
- * and out to the file manager.
+ * compiled. Previews are regenerated on demand from an image in or next to each
+ * folder (via `mcImageInfo`), and nothing is cached here, the folder is the
+ * source of truth. Cards open the project on the Compile page (seeding
+ * remembered options) and out to the file manager. Three cards ahead of them
+ * start one: a new map, a decompiled installed map, or an existing folder.
  */
 export default function ProjectsPage() {
   const { t } = useLingui();
   const { projects, upsertProject, removeProject } = useMapProjects();
   const navigate = useNavigate();
+  const [creating, setCreating] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [resolving, setResolving] = useState(false);
+
+  // The installed maps are only scanned once the picker has been asked for.
+  const [wantMaps, setWantMaps] = useState(false);
+  const { target } = usePreferredTarget();
+  const enginePath = wantMaps ? target?.enginePath : undefined;
+  const dataDir = wantMaps ? target?.dataDir : undefined;
+  const scan = useUnitsyncScan(enginePath, dataDir);
+  const { thumbs } = useUnitsyncThumbnails(enginePath, dataDir);
+  const maps = useMemo(() => scan.data?.maps ?? [], [scan.data]);
 
   async function importFolder() {
     const picked = await open({
@@ -45,16 +67,62 @@ export default function ProjectsPage() {
     });
   }
 
-  function openInCompile(p: MapProject) {
-    // Compile projects seed the full form from remembered options; decompiled
-    // folders reuse the Decompile→Recompile path (seed texture from the folder).
-    if (p.kind === "compile" && p.compileOpts) {
-      navigate("/mapconv/compile", {
-        state: { seedOpts: p.compileOpts, seedOutDir: p.folderPath },
+  function pickMap() {
+    setWantMaps(true);
+    setPicking(true);
+  }
+
+  // The scan reports a map by a versioned display name and no path, so the
+  // archive the decompiler opens comes from the archive tree, as on the map's
+  // own page.
+  async function decompileMap(name: string) {
+    const archive = maps.find((m) => m.name === name)?.archives[0]?.name;
+    if (!target || !archive) return;
+    setResolving(true);
+    try {
+      const tree = await unitsyncArchiveTree({
+        enginePath: target.enginePath,
+        dataDir: target.dataDir,
+        archive,
       });
-    } else {
-      navigate("/mapconv/compile", { state: { recompileDir: p.folderPath } });
+      if (tree.archivePath) {
+        navigate("/mapconv/decompile", {
+          state: { inputPath: tree.archivePath },
+        });
+      } else {
+        void notify({
+          title: t`Couldn't locate this map's archive on disk.`,
+          level: "error",
+        });
+      }
+    } catch (e) {
+      void notify({
+        title: t`Couldn't locate this map's archive on disk.`,
+        body: errorText(e),
+        level: "error",
+      });
+    } finally {
+      setResolving(false);
     }
+  }
+
+  function started(p: { name: string; folder: string; texture: string }) {
+    const compileOpts = {
+      maintexture: p.texture,
+      outSuffix: p.name,
+      noclamp: false,
+      smooth: false,
+    };
+    upsertProject({
+      folderPath: p.folder,
+      name: p.name,
+      kind: "compile",
+      previewPath: p.texture,
+      compileOpts,
+    });
+    navigate("/mapconv/compile", {
+      state: { seedOpts: compileOpts, seedOutDir: p.folder },
+    });
   }
 
   return (
@@ -63,94 +131,155 @@ export default function ProjectsPage() {
         className="border-b border-border px-6 py-4"
         title={
           <>
-            <LayoutGrid size={18} /> <Trans>Projects</Trans>
+            <LayoutGrid size={18} /> <Trans>Mapping projects</Trans>
           </>
-        }
-        description={
-          <Trans>
-            Maps you've decompiled or compiled. Open one to recompile with its
-            remembered options, or reveal its folder. Decompiling extracts to a{" "}
-            <code>.sdd</code> directory the engine can load directly.
-          </Trans>
-        }
-        actions={
-          <Button variant="outline" size="sm" onClick={importFolder}>
-            <FolderInput /> <Trans>Import .sdd folder…</Trans>
-          </Button>
         }
       />
 
       <div className="min-h-0 flex-1 overflow-auto p-6">
-        {projects.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-            <LayoutGrid size={28} className="opacity-30" />
-            <p>
-              <Trans>No projects yet.</Trans>
-            </p>
-            <p className="max-w-xs text-xs">
-              <Trans>
-                Decompile or compile a map and it'll appear here, or import an
-                existing <code>.sdd</code> folder.
-              </Trans>
-            </p>
-          </div>
-        ) : (
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((p) => (
-              <li
-                key={p.id}
-                className="flex flex-col overflow-hidden rounded-md border border-border bg-card/50 transition-colors hover:bg-accent/30"
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <StartCard
+            icon={Plus}
+            label={t`Start a new project`}
+            onClick={() => setCreating(true)}
+          />
+          <StartCard
+            icon={resolving ? Loader2 : PackageOpen}
+            spin={resolving}
+            label={t`Create from existing map`}
+            onClick={pickMap}
+            disabled={resolving}
+          />
+          <StartCard
+            icon={FolderInput}
+            label={t`Open from folder`}
+            onClick={importFolder}
+          />
+          {projects.map((p) => (
+            <li
+              key={p.id}
+              className="flex flex-col overflow-hidden rounded-md border border-border bg-card/50 transition-colors hover:bg-accent/30"
+            >
+              <Link
+                to="/mapconv/compile"
+                state={projectState(p)}
+                tabIndex={-1}
+                aria-hidden
               >
                 <ProjectThumb path={p.previewPath} name={p.name} />
-                <div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
-                  <div className="flex items-center gap-2">
-                    <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
+              </Link>
+              <div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
+                <div className="flex items-center gap-2">
+                  <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
+                    <Link
+                      to="/mapconv/compile"
+                      state={projectState(p)}
+                      className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                    >
                       {p.name}
-                    </h2>
-                    <span className="shrink-0 rounded-sm border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
-                      {p.kind === "compile" ? t`compile` : t`decompiled`}
-                    </span>
-                  </div>
-                  <p
-                    className="truncate font-mono text-xs text-muted-foreground"
-                    title={p.folderPath}
-                  >
-                    {p.folderPath}
-                  </p>
-                  {/* Actions row — append future actions (edit mapinfo, test run) here. */}
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openInCompile(p)}
-                    >
-                      <Hammer /> <Trans>Compile</Trans>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        mcOpenPath({ path: p.folderPath }).catch(() => {})
-                      }
-                    >
-                      <FolderOpen /> <Trans>Folder</Trans>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => removeProject(p.id)}
-                      aria-label={t`Remove ${{ name: p.name }} from projects`}
-                    >
-                      <Trash2 />
-                    </Button>
-                  </div>
+                    </Link>
+                  </h2>
+                  <span className="shrink-0 rounded-sm border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+                    {p.kind === "compile" ? t`compile` : t`decompiled`}
+                  </span>
                 </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                <p
+                  className="truncate font-mono text-xs text-muted-foreground"
+                  title={p.folderPath}
+                >
+                  {p.folderPath}
+                </p>
+                {/* Actions row. Append future actions (edit mapinfo, test run) here. */}
+                <div className="mt-auto flex flex-wrap gap-2 pt-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      navigate("/mapconv/compile", { state: projectState(p) })
+                    }
+                  >
+                    <Trans>Open</Trans> <ArrowRight />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      mcOpenPath({ path: p.folderPath }).catch(() => {})
+                    }
+                  >
+                    <FolderOpen /> <Trans>Folder</Trans>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeProject(p.id)}
+                    aria-label={t`Remove ${{ name: p.name }} from projects`}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
+
+      <NewProjectDrawer
+        open={creating}
+        onOpenChange={setCreating}
+        onCreated={started}
+      />
+      <MapPickerDrawer
+        open={picking}
+        onOpenChange={setPicking}
+        maps={maps}
+        thumbs={thumbs}
+        selectedName=""
+        onSelect={(name) => void decompileMap(name)}
+        mapsLoading={scan.loading && maps.length === 0}
+        scanError={scan.error}
+      />
     </div>
+  );
+}
+
+/**
+ * The navigation state the Compile page seeds itself from. A project with
+ * remembered options restores the whole form. A decompiled folder reuses the
+ * Decompile to Recompile path, which seeds the texture from the folder.
+ */
+function projectState(p: MapProject) {
+  return p.kind === "compile" && p.compileOpts
+    ? { seedOpts: p.compileOpts, seedOutDir: p.folderPath }
+    : { recompileDir: p.folderPath };
+}
+
+/** A card that starts a project, sized to sit in the grid with the projects. */
+function StartCard({
+  icon: Icon,
+  label,
+  onClick,
+  disabled,
+  spin,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  spin?: boolean;
+}) {
+  return (
+    <li className="flex">
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        className="flex min-h-48 flex-1 flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-accent/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
+      >
+        <Icon size={28} className={spin ? "animate-spin" : undefined} />
+        {label}
+      </button>
+    </li>
   );
 }
 

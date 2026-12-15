@@ -86,7 +86,7 @@ const mapconvPlugin: FramePlugin = {
     {
       path: "mapconv/projects",
       lazy: gateFeature("mapping", () => import("./pages/ProjectsPage")),
-      crumb: lazyText(msg`Projects`),
+      crumb: lazyText(msg`Mapping projects`),
     },
     {
       // The root of the group's breadcrumb trail. Compile lived here, so old

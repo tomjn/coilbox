@@ -402,6 +402,16 @@ export const mcInstallMap = defineCommand<
   { installed: boolean; replaced: boolean; path: string }
 >("coilbox-mapconv", "mc_install_map");
 
+/**
+ * Start a new map: make `<parent>/<name>` and copy `texture` into it as
+ * `texture.<ext>`. Fails when that folder already exists. `texture` in the
+ * answer is the copy.
+ */
+export const mcCreateProject = defineCommand<
+  { parent: string; name: string; texture: string },
+  { folder: string; texture: string }
+>("coilbox-mapconv", "mc_create_project");
+
 export const mcDecompile = defineCommand<
   {
     inputPath: string;
