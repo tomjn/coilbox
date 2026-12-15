@@ -1,5 +1,6 @@
 //! Starts a new mapping project: a folder named after the map, holding a copy of
-//! the texture the map is painted with, ready for the Compile page.
+//! the texture the map is painted with and an empty `maps/` folder to compile
+//! into, ready for the Compile page.
 
 use std::path::{Path, PathBuf};
 
@@ -9,7 +10,8 @@ pub struct Created {
     pub texture: PathBuf,
 }
 
-/// Make `<parent>/<name>` and copy `texture` into it as `texture.<ext>`.
+/// Make `<parent>/<name>/maps` and copy `texture` into `<parent>/<name>` as
+/// `texture.<ext>`.
 ///
 /// The folder must not exist yet, so a project is never started on top of
 /// someone's files.
@@ -37,8 +39,10 @@ pub fn create_project(parent: &Path, name: &str, texture: &Path) -> Result<Creat
             folder.display()
         ));
     }
-    std::fs::create_dir(&folder)
-        .map_err(|e| format!("could not create {}: {e}", folder.display()))?;
+    // The project compiles into its own `maps/`, beside the map's other files.
+    let maps = folder.join("maps");
+    std::fs::create_dir_all(&maps)
+        .map_err(|e| format!("could not create {}: {e}", maps.display()))?;
     let dest = folder.join(format!("texture.{ext}"));
     std::fs::copy(texture, &dest)
         .map_err(|e| format!("could not copy the texture into {}: {e}", folder.display()))?;
@@ -71,6 +75,15 @@ mod tests {
         assert_eq!(made.folder, dir.join("My Map"));
         assert_eq!(made.texture, dir.join("My Map/texture.png"));
         assert_eq!(std::fs::read(&made.texture).unwrap(), b"pixels");
+    }
+
+    #[test]
+    fn a_project_has_a_maps_folder_to_compile_into() {
+        let dir = temp_dir("maps");
+        let src = dir.join("t.png");
+        std::fs::write(&src, b"pixels").unwrap();
+        let made = create_project(&dir, "Mapped", &src).unwrap();
+        assert!(made.folder.join("maps").is_dir());
     }
 
     #[test]

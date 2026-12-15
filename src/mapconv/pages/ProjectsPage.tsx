@@ -121,7 +121,8 @@ export default function ProjectsPage() {
       compileOpts,
     });
     navigate("/mapconv/compile", {
-      state: { seedOpts: compileOpts, seedOutDir: p.folder },
+      // `mc_create_project` made the `maps/` folder.
+      state: { seedOpts: compileOpts, seedOutDir: joinPath(p.folder, "maps") },
     });
   }
 
