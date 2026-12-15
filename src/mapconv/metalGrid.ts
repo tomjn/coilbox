@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { mapconvThumbUrl } from "../lib/assetUrl";
+import { errorText } from "../lib/helpers";
+import { mcImageGrid } from "./bindings";
 import type { MetalGrid } from "./metalSpots";
 
 /**
@@ -58,4 +61,49 @@ export function useMetalGrid(
   }
   if (state?.src !== src) return { grid: null, error: null, settled: false };
   return { grid: state.grid, error: state.error, settled: true };
+}
+
+/**
+ * A metal map from a source image, before it is compiled: the image's red
+ * channel scaled to `width` by `height`, which is the texture's size divided by
+ * 16 (`METAL_CELL`). The same shape as {@link useMetalGrid}, whose bytes it
+ * reads once the worker has written them.
+ *
+ * The compiler reads the metal map at that size unscaled, so an image already
+ * at it gives the bytes the `.smf` will hold. One of another size is scaled
+ * bilinearly, which is a preview of what the compiler would make of it and not
+ * a promise.
+ */
+export function useImageMetalGrid(
+  path?: string,
+  width?: number,
+  height?: number,
+): { grid: MetalGrid | null; error: string | null; settled: boolean } {
+  const key = path && width && height ? `${path}|${width}|${height}` : null;
+  const [file, setFile] = useState<{
+    key: string;
+    src: string | null;
+    error: string | null;
+  } | null>(null);
+  useEffect(() => {
+    if (!key || !path || !width || !height) return;
+    let cancelled = false;
+    mcImageGrid({ path, width, height, channel: "red" })
+      .then((r) => {
+        if (!cancelled)
+          setFile({ key, src: mapconvThumbUrl(r.file), error: null });
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setFile({ key, src: null, error: errorText(e) });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [key, path, width, height]);
+  const current = file?.key === key ? file : null;
+  const read = useMetalGrid(current?.src ?? undefined, width, height);
+  if (!key) return { grid: null, error: null, settled: false };
+  if (current?.error)
+    return { grid: null, error: current.error, settled: true };
+  return read;
 }

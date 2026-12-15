@@ -78,6 +78,7 @@ import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { useCompileDraft } from "../drafts";
+import { type LayerId, useCompileLayers } from "../layers";
 import type { MapDoc } from "../mapDoc";
 import {
   defaultMapinfoDraft,
@@ -89,6 +90,8 @@ import {
   withFormAppearance,
 } from "../mapinfoForm";
 import { mapNameFromDir } from "../mapName";
+import { useImageMetalGrid } from "../metalGrid";
+import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { useMapProjects } from "../projects";
 import {
   clearedForRecompile,
@@ -98,6 +101,7 @@ import {
   settleNoclamp,
 } from "../recompile";
 import { panoramaJpeg } from "../skyPanorama";
+import { useSourceHeights } from "../sourceHeights";
 import { useMapDoc } from "../useMapDoc";
 import {
   type AdvancedCompileOpts,
@@ -111,6 +115,7 @@ import {
   SourceMapsOptions,
 } from "./components/AdvancedOptions";
 import { HelpTip, LearnMore, WIKI } from "./components/Help";
+import { LayerSwitches } from "./components/LayerSwitches";
 import {
   GameplayOptions,
   IdentityOptions,
@@ -129,7 +134,10 @@ import {
 } from "./components/mapDetailTexture";
 import { MAP_TOOLS, SELECT_TOOL_ID } from "./components/mapTools";
 import { PathField } from "./components/PathField";
-import { CompiledPlayability } from "./components/PlayabilityPanel";
+import {
+  CompiledPlayability,
+  PlayabilityPanel,
+} from "./components/PlayabilityPanel";
 import {
   clampColumn,
   clampRow,
@@ -141,6 +149,7 @@ import {
   PANEL_WIDTH,
 } from "./components/previewLayout";
 import { Section } from "./components/Section";
+import { useMetalLayer } from "./components/useMetalLayer";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
 import type { StartPos } from "./components/useStartPositionMarkers";
 import { useStepHistory } from "./components/useStepHistory";
@@ -812,6 +821,55 @@ export default function CompilePage() {
     },
   });
 
+  // The metal map the form names, read from the source image as it will be
+  // compiled: its red channel at one cell for every METAL_CELL elmos.
+  const metalPath = advanced.metalmap.trim();
+  const metal = useImageMetalGrid(
+    metalPath || undefined,
+    textureInfo ? Math.floor(textureInfo.width / METAL_CELL) : undefined,
+    textureInfo ? Math.floor(textureInfo.height / METAL_CELL) : undefined,
+  );
+  const metalSpots = useMemo(
+    () => (metal.grid ? findSpots(metal.grid) : []),
+    [metal.grid],
+  );
+  const declaredRadius = Number(mapinfo.extractorRadius);
+  const extractorRadius =
+    mapinfo.extractorRadius.trim() !== "" && declaredRadius > 0
+      ? declaredRadius
+      : ENGINE_EXTRACTOR_RADIUS;
+  const [layersOn, setLayer] = useCompileLayers();
+  const metalWhyNot = !metalPath
+    ? t`Choose a metal map to see where the metal is.`
+    : metal.error
+      ? t`The metal map could not be read: ${metal.error}`
+      : !metal.grid
+        ? t`Reading the metal map…`
+        : metalSpots.length === 0
+          ? t`The metal map has no metal.`
+          : undefined;
+  const metalShown = layersOn.has("metal") && !metalWhyNot;
+  useMetalLayer({
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    groundAt,
+    grid: metalShown ? metal.grid : null,
+    spots: metalSpots,
+    extractorRadius,
+  });
+  // The economy figures measure buildings on the heights too, so they come from
+  // the heightmap the compile will be given.
+  const sourceHeights = useSourceHeights(
+    metalPath ? advanced.heightmap.trim() : undefined,
+    advanced.minh,
+    advanced.maxh,
+  );
+  const placedStarts = useMemo(
+    () => starts.filter((s): s is StartPos => s !== null),
+    [starts],
+  );
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setToolId(SELECT_TOOL_ID);
@@ -898,66 +956,82 @@ export default function CompilePage() {
                 history={history}
               />
             </div>
-            <div className="relative min-h-0 min-w-0 flex-1 bg-card/50 p-2">
-              {showPreview ? (
-                <MapPreview3D
-                  framed={false}
-                  className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
-                  heightmapPath={advanced.heightmap}
-                  texturePath={maintexture}
-                  minHeight={numOr(advanced.minh, 0)}
-                  maxHeight={numOr(advanced.maxh, 1)}
-                  // Dimensions arrive with the texture decode; the preview shows a
-                  // loading state until they're known (worldWidth/Height > 0).
-                  worldWidth={textureInfo?.width ?? 0}
-                  worldHeight={textureInfo?.height ?? 0}
-                  appearance={withFormAppearance(
-                    appearance,
-                    toMapinfoForm(mapinfo),
-                  )}
-                  skyboxSrc={skyboxSrc}
-                  detailSrc={detailSrc}
-                  splats={splats}
-                  onScene={setSceneHandle}
-                  onGround={(reader) => setGroundAt(() => reader)}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 bg-card/50 p-2">
+              {showPreview && (
+                <LayerSwitches
+                  layers={[
+                    {
+                      id: "metal",
+                      label: t`Metal`,
+                      count: metalWhyNot ? undefined : metalSpots.length,
+                      unavailable: metalWhyNot,
+                    },
+                  ]}
+                  on={layersOn}
+                  onToggle={(id, on) => setLayer(id as LayerId, on)}
                 />
-              ) : (
-                <div className="mx-auto flex h-full max-w-md flex-col justify-center gap-4 overflow-auto">
-                  <PathField
-                    label={t`Main texture (-t)`}
-                    hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
-                    help={
-                      <HelpTip>
-                        <span>
-                          <Trans>
-                            The diffuse colour image painted across the whole
-                            map. Its width and height set the map's size and{" "}
-                            <strong>must each be a multiple of 1024</strong>{" "}
-                            (e.g. 1024, 2048, 8192). Name companion images{" "}
-                            <code>heightmap.png</code>,{" "}
-                            <code>metalmap.png</code>, etc. in the same folder
-                            and they auto-fill below.
-                          </Trans>
-                        </span>
-                      </HelpTip>
-                    }
-                    learnMore={<LearnMore href={WIKI.diffuse} />}
-                    value={maintexture}
-                    onChange={pickTexture}
-                    disabled={running}
-                    filters={TEXTURE_FILTERS}
-                    defaultPath={cfg.lastTextureDir}
-                    preview
-                    onInfo={setTextureInfo}
-                  />
-                  <HeightmapField
-                    value={advanced}
-                    onChange={changeAdvanced}
-                    defaultPath={cfg.lastTextureDir}
-                    disabled={running}
-                  />
-                </div>
               )}
+              <div className="relative min-h-0 flex-1">
+                {showPreview ? (
+                  <MapPreview3D
+                    framed={false}
+                    className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
+                    heightmapPath={advanced.heightmap}
+                    texturePath={maintexture}
+                    minHeight={numOr(advanced.minh, 0)}
+                    maxHeight={numOr(advanced.maxh, 1)}
+                    // Dimensions arrive with the texture decode; the preview shows a
+                    // loading state until they're known (worldWidth/Height > 0).
+                    worldWidth={textureInfo?.width ?? 0}
+                    worldHeight={textureInfo?.height ?? 0}
+                    appearance={withFormAppearance(
+                      appearance,
+                      toMapinfoForm(mapinfo),
+                    )}
+                    skyboxSrc={skyboxSrc}
+                    detailSrc={detailSrc}
+                    splats={splats}
+                    onScene={setSceneHandle}
+                    onGround={(reader) => setGroundAt(() => reader)}
+                  />
+                ) : (
+                  <div className="mx-auto flex h-full max-w-md flex-col justify-center gap-4 overflow-auto">
+                    <PathField
+                      label={t`Main texture (-t)`}
+                      hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
+                      help={
+                        <HelpTip>
+                          <span>
+                            <Trans>
+                              The diffuse colour image painted across the whole
+                              map. Its width and height set the map's size and{" "}
+                              <strong>must each be a multiple of 1024</strong>{" "}
+                              (e.g. 1024, 2048, 8192). Name companion images{" "}
+                              <code>heightmap.png</code>,{" "}
+                              <code>metalmap.png</code>, etc. in the same folder
+                              and they auto-fill below.
+                            </Trans>
+                          </span>
+                        </HelpTip>
+                      }
+                      learnMore={<LearnMore href={WIKI.diffuse} />}
+                      value={maintexture}
+                      onChange={pickTexture}
+                      disabled={running}
+                      filters={TEXTURE_FILTERS}
+                      defaultPath={cfg.lastTextureDir}
+                      preview
+                      onInfo={setTextureInfo}
+                    />
+                    <HeightmapField
+                      value={advanced}
+                      onChange={changeAdvanced}
+                      defaultPath={cfg.lastTextureDir}
+                      disabled={running}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -1200,6 +1274,19 @@ export default function CompilePage() {
                     onChange={setMapinfo}
                     disabled={running}
                   />
+                  {metalPath && (
+                    <PlayabilityPanel
+                      part="economy"
+                      heights={sourceHeights.heights}
+                      heightsError={sourceHeights.error}
+                      starts={placedStarts}
+                      metal={{
+                        grid: metal.grid,
+                        error: metal.error,
+                        extractorRadius,
+                      }}
+                    />
+                  )}
                 </div>
               </Section>
               <Section

@@ -16662,6 +16662,10 @@ msgstr "Kies een kaart"
 msgid "Choose a map."
 msgstr "Kies een kaart."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Choose a metal map to see where the metal is."
+msgstr ""
+
 #: src/lego/pages/components/ImportDrawer.tsx
 #, fuzzy
 msgid "Choose a model"
@@ -42382,6 +42386,10 @@ msgstr "De kaart lezen."
 msgid "Reading the map…"
 msgstr "De kaart lezen…"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Reading the metal map…"
+msgstr ""
+
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
 msgid "Reading the mirror indexes…"
@@ -53101,6 +53109,12 @@ msgstr "De meshes van {moduleName} konden niet gelezen worden: {reason}"
 msgid "The meshes of {name} could not be read: {reason}"
 msgstr "De meshes van {name} konden niet gelezen worden: {reason}"
 
+#. placeholder {0}: metal.error
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The metal map could not be read: {0}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "The metal map has no metal."
