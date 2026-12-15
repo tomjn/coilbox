@@ -75,6 +75,7 @@ import { useMapProjects } from "../projects";
 import {
   clearedForRecompile,
   fillSources,
+  MIP_KEYS,
   SOURCE_KEYS,
   settleNoclamp,
 } from "../recompile";
@@ -577,7 +578,7 @@ export default function CompilePage() {
 
   // On texture pick, auto-prefill any empty optional fields from conventional
   // siblings in the same folder (heightmap.png, metalmap.png, …). Never
-  // overwrites a field the user already set; reveals Advanced if it found any.
+  // overwrites a field the user already set; opens the section of any it found.
   // `fromDecompile` (Recompile) replaces the sources and height range instead,
   // and leaves clamping off for the decompiled heightmap.
   async function pickTexture(path: string, fromDecompile = false) {
@@ -602,6 +603,7 @@ export default function CompilePage() {
       // Not read back from the updater: React runs that later when other
       // updates are queued ahead of it, as Recompile's clearing is.
       if (SOURCE_KEYS.some((k) => s[k])) setSectionOpen("sources", true);
+      if (MIP_KEYS.some((k) => s[k])) setSectionOpen("mips", true);
     } catch {
       // best-effort; leave fields as-is
     }

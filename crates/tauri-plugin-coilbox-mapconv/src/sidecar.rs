@@ -82,6 +82,7 @@ pub struct CompileOpts {
 pub struct DecompileOpts {
     pub directory: String, // -directory (holds the .smf/.smt; also the output dir)
     pub mapfile: String,   // -mapfile (basename of the .smf)
+    pub mips: bool,        // -mips (lone flag): also write mip1.png to mip3.png
 }
 
 /// Build the `mapcompile` argument vector. Value flags push two tokens; bool
@@ -164,6 +165,9 @@ pub struct SuggestedSources {
     pub minimap: Option<String>,
     pub vegmap: Option<String>,
     pub features: Option<String>,
+    pub mip1: Option<String>,
+    pub mip2: Option<String>,
+    pub mip3: Option<String>,
 }
 
 const IMAGE_EXTS: &[&str] = &["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"];
@@ -191,17 +195,24 @@ pub fn match_sources(files: &[String]) -> SuggestedSources {
             .iter()
             .find(|f| f.to_lowercase() == "features.txt")
             .cloned(),
+        mip1: pick_image(files, &["mip1"]),
+        mip2: pick_image(files, &["mip2"]),
+        mip3: pick_image(files, &["mip3"]),
     }
 }
 
 /// Build the `mapdecompile` argument vector.
 pub fn build_decompile_args(o: &DecompileOpts) -> Vec<String> {
-    vec![
+    let mut a = vec![
         "-directory".into(),
         o.directory.clone(),
         "-mapfile".into(),
         o.mapfile.clone(),
-    ]
+    ];
+    if o.mips {
+        a.push("-mips".into());
+    }
+    a
 }
 
 #[cfg(test)]
@@ -342,6 +353,27 @@ mod tests {
         assert_eq!(s, SuggestedSources::default());
     }
 
+    /// Each mip image `mapdecompile -mips` writes is offered back to Compile.
+    #[test]
+    fn match_sources_picks_mip_images() {
+        let s = match_sources(&["texture.png".into(), "mip1.png".into(), "mip3.png".into()]);
+        assert_eq!(s.mip1.as_deref(), Some("mip1.png"));
+        assert_eq!(s.mip2, None);
+        assert_eq!(s.mip3.as_deref(), Some("mip3.png"));
+    }
+
+    #[test]
+    fn decompile_asks_for_mips_only_when_told_to() {
+        let mut o = DecompileOpts {
+            directory: "/maps/out".into(),
+            mapfile: "MyMap.smf".into(),
+            mips: true,
+        };
+        assert_eq!(build_decompile_args(&o).last().unwrap(), "-mips");
+        o.mips = false;
+        assert!(!build_decompile_args(&o).contains(&"-mips".to_string()));
+    }
+
     /// Decompile is exactly the two flag pairs, mapfile passed through verbatim
     /// (basename splitting is the caller's responsibility, not this builder's).
     #[test]
@@ -349,6 +381,7 @@ mod tests {
         let o = DecompileOpts {
             directory: "/maps/out".into(),
             mapfile: "MyMap.smf".into(),
+            mips: false,
         };
         let a = build_decompile_args(&o);
         assert_eq!(a, vec!["-directory", "/maps/out", "-mapfile", "MyMap.smf"]);

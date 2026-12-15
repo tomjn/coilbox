@@ -19764,6 +19764,10 @@ msgid "Extra velocity given to the flare, along the unit's own right, up and for
 msgstr "Extra velocity given to the flare, along the unit's own right, up and forward axes."
 
 #: src/mapconv/pages/DecompilePage.tsx
+msgid "Extract mip levels"
+msgstr "Extract mip levels"
+
+#: src/mapconv/pages/DecompilePage.tsx
 msgid "Extract the source images (texture, heightmap, metal/type maps, features) from a Spring <0>.smf</0>, from a packaged <1>.sdz</1>/<2>.sd7</2> archive (extracted automatically to a <3>.sdd</3> folder), or from an existing <4>.sdd</4> directory archive."
 msgstr "Extract the source images (texture, heightmap, metal/type maps, features) from a Spring <0>.smf</0>, from a packaged <1>.sdz</1>/<2>.sd7</2> archive (extracted automatically to a <3>.sdd</3> folder), or from an existing <4>.sdd</4> directory archive."
 

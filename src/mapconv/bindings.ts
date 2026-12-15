@@ -132,6 +132,9 @@ export const mcSuggestSources = defineCommand<
     minimap?: string;
     vegmap?: string;
     features?: string;
+    mip1?: string;
+    mip2?: string;
+    mip3?: string;
   }
 >("coilbox-mapconv", "mc_suggest_sources");
 
@@ -400,7 +403,13 @@ export const mcInstallMap = defineCommand<
 >("coilbox-mapconv", "mc_install_map");
 
 export const mcDecompile = defineCommand<
-  { inputPath: string; runId: string; onLog: Channel<LogLine> },
+  {
+    inputPath: string;
+    runId: string;
+    /** Also write the mip level images, `mip1.png` to `mip3.png`. */
+    mips: boolean;
+    onLog: Channel<LogLine>;
+  },
   {
     directory: string;
     exitCode: number;

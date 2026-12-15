@@ -24033,6 +24033,10 @@ msgid "Extra velocity given to the flare, along the unit's own right, up and for
 msgstr "赋予诱饵弹的额外速度，沿单位自身的右、上、前轴。"
 
 #: src/mapconv/pages/DecompilePage.tsx
+msgid "Extract mip levels"
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "Extract the source images (texture, heightmap, metal/type maps, features) from a Spring <0>.smf</0>, from a packaged <1>.sdz</1>/<2>.sd7</2> archive (extracted automatically to a <3>.sdd</3> folder), or from an existing <4>.sdd</4> directory archive."
 msgstr "从 Spring <0>.smf</0>、打包的 <1>.sdz</1>/<2>.sd7</2> 归档（自动解压为 <3>.sdd</3> 文件夹）或现有的 <4>.sdd</4> 目录归档中提取源图像（纹理、高度图、金属/类型图、地图物体）。"

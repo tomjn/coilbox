@@ -78,11 +78,16 @@ fn base64_encode(data: &[u8]) -> String {
 }
 
 /// Read one pipe line-by-line, forwarding each line to the frontend channel.
-fn stream_pipe<Rd: std::io::Read>(rd: Rd, stream: &str, log: Channel<LogLine>) {
+/// Returns the last `Error: ...` line, which is the tool saying why it failed.
+fn stream_pipe<Rd: std::io::Read>(rd: Rd, stream: &str, log: Channel<LogLine>) -> Option<String> {
     use std::io::BufRead;
+    let mut error = None;
     for line in std::io::BufReader::new(rd).lines() {
         match line {
             Ok(l) => {
+                if l.starts_with("Error:") {
+                    error = Some(l.clone());
+                }
                 let _ = log.send(LogLine {
                     stream: stream.into(),
                     line: l,
@@ -91,11 +96,13 @@ fn stream_pipe<Rd: std::io::Read>(rd: Rd, stream: &str, log: Channel<LogLine>) {
             Err(_) => break,
         }
     }
+    error
 }
 
 /// Synchronous run body (called on a blocking thread). Spawns a sidecar in
 /// `cwd` (if given), streams stdout/stderr to `on_log`, then reaps it. Returns
-/// the exit status, or an error if the run was cancelled mid-flight.
+/// the exit status and the last `Error:` line on stderr, or an error if the run
+/// was cancelled mid-flight.
 fn run_blocking(
     bin: PathBuf,
     args: Vec<String>,
@@ -103,7 +110,7 @@ fn run_blocking(
     run_id: String,
     reg: SharedRegistry,
     on_log: Channel<LogLine>,
-) -> Result<std::process::ExitStatus, String> {
+) -> Result<(std::process::ExitStatus, Option<String>), String> {
     let mut cmd = coilbox_proc::command(&bin);
     cmd.args(&args)
         .stdout(Stdio::piped())
@@ -125,13 +132,14 @@ fn run_blocking(
     if let Some(h) = out_handle {
         let _ = h.join();
     }
-    if let Some(h) = err_handle {
-        let _ = h.join();
-    }
+    let error = err_handle.and_then(|h| h.join().ok().flatten());
 
     // Reap. If the entry is gone, mc_cancel killed it.
     match reg.lock().unwrap().remove(&run_id) {
-        Some(mut c) => c.wait().map_err(|e| e.to_string()),
+        Some(mut c) => c
+            .wait()
+            .map(|status| (status, error))
+            .map_err(|e| e.to_string()),
         None => Err("run was cancelled".into()),
     }
 }
@@ -174,6 +182,9 @@ async fn mc_suggest_sources(texture_path: String) -> CliResult {
         "minimap": abs(s.minimap),
         "vegmap": abs(s.vegmap),
         "features": abs(s.features),
+        "mip1": abs(s.mip1),
+        "mip2": abs(s.mip2),
+        "mip3": abs(s.mip3),
     }))
 }
 
@@ -782,7 +793,7 @@ async fn mc_compile<R: Runtime>(
     .await;
 
     Ok(match result {
-        Ok(Ok(status)) => {
+        Ok(Ok((status, _))) => {
             let smf = out_dir.join(format!("{suffix}.smf"));
             if status.success() && smf.exists() {
                 CliResult::ok(json!({ "smfPath": smf.to_string_lossy(), "outSuffix": suffix }))
@@ -1063,6 +1074,7 @@ async fn mc_decompile<R: Runtime>(
     reg: State<'_, SharedRegistry>,
     input_path: String,
     run_id: String,
+    mips: bool,
     on_log: Channel<LogLine>,
 ) -> Result<CliResult, ()> {
     let bin = match sidecar_path(&app, "mapdecompile") {
@@ -1075,19 +1087,21 @@ async fn mc_decompile<R: Runtime>(
         let opts = DecompileOpts {
             directory: directory.to_string_lossy().to_string(),
             mapfile: mapfile.clone(),
+            mips,
         };
-        let status = run_blocking(bin, build_decompile_args(&opts), None, run_id, reg, on_log)?;
-        Ok::<_, String>((directory, mapfile, status))
+        let (status, error) =
+            run_blocking(bin, build_decompile_args(&opts), None, run_id, reg, on_log)?;
+        Ok::<_, String>((directory, mapfile, status, error))
     })
     .await;
 
     Ok(match result {
-        Ok(Ok((directory, mapfile, status))) => {
+        Ok(Ok((directory, mapfile, status, error))) => {
             let code = status.code().unwrap_or(-1);
             if !status.success() {
-                return Ok(CliResult::err(format!(
-                    "mapdecompile exited with code {code}"
-                )));
+                return Ok(CliResult::err(error.unwrap_or_else(|| {
+                    format!("mapdecompile exited with code {code}")
+                })));
             }
             if let Err(e) = write_metal_png(&directory, &mapfile) {
                 return Ok(CliResult::err(format!(

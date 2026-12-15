@@ -122,6 +122,8 @@ Decompiling takes a map apart into its images, so you can change a map or see ho
 2. Choose the map. Select Browse to pick a `.smf`, `.sdz` or `.sd7` file, or drag the file onto the window. For a map that is a `.sdd` folder, select Pick a .sdd folder….
 3. Select Decompile.
 
+Extract mip levels also writes `mip1.png`, `mip2.png` and `mip3.png`, the ground texture at half, quarter and eighth size as the map holds it. Tick it for a map that looks different from a distance than up close, so that Recompile can keep that look. It is off until you tick it, and the page remembers your choice.
+
 The images go into the folder that holds the map's `.smf`:
 
 - A `.smf` file is decompiled where it is.

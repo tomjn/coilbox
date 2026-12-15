@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { CheckField } from "@/components/Field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
@@ -92,6 +93,7 @@ export default function DecompilePage() {
   const [inputPath, setInputPath] = useState(
     () => seededInput ?? draft.inputPath,
   );
+  const [mips, setMips] = useState(() => draft.mips ?? false);
   const [running, setRunning] = useState(false);
   const [logLines, setLogLines] = useState<LogLine[]>([]);
   const [result, setResult] = useState<Result | null>(() => draft.result);
@@ -170,12 +172,12 @@ export default function DecompilePage() {
     logEndRef.current?.scrollIntoView({ block: "end" });
   }, [logLines]);
 
-  // Persist input + result so the panel and its preview survive navigation.
+  // Persist the form and result so the panel and its preview survive navigation.
   // Transient run state (logs, running, probe) is intentionally not persisted.
   useEffect(() => {
-    const id = setTimeout(() => setDraft({ inputPath, result }), 400);
+    const id = setTimeout(() => setDraft({ inputPath, result, mips }), 400);
     return () => clearTimeout(id);
-  }, [inputPath, result, setDraft]);
+  }, [inputPath, result, mips, setDraft]);
 
   // Reads the map's settings for a result that has none: one just decompiled,
   // or one saved before the page showed them.
@@ -208,7 +210,7 @@ export default function DecompilePage() {
     const onLog = new Channel<LogLine>();
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
     try {
-      const res = await mcDecompile({ inputPath, runId, onLog });
+      const res = await mcDecompile({ inputPath, runId, mips, onLog });
       // Best-effort mapinfo.lua read for metadata + preview appearance hints.
       const appearance = await mcReadMapinfo({ path: res.directory }).catch(
         () => null,
@@ -356,6 +358,13 @@ export default function DecompilePage() {
           >
             <FolderInput /> <Trans>Pick a .sdd folder…</Trans>
           </Button>
+
+          <CheckField
+            label={t`Extract mip levels`}
+            checked={mips}
+            onChange={setMips}
+            disabled={running}
+          />
 
           {result && (
             <DecompiledSections key={result.directory} result={result} />
