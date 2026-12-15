@@ -52988,6 +52988,10 @@ msgstr "Ο χάρτης δεν εισήχθη. {refusal}"
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "Ο χάρτης δεν εισήχθη. Διορθώστε τα παρακάτω στον φάκελο του χάρτη, συμπιέστε τον ξανά σε zip και εισαγάγετε το νέο zip."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's settings could not be read, so the map info fields start empty."
+msgstr ""
+
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
 msgid "The match has started"

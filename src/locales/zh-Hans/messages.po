@@ -52958,6 +52958,10 @@ msgstr "地图未导入。{refusal}"
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "地图未导入。请在地图文件夹中修复以下问题，重新压缩后导入新的 zip。"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's settings could not be read, so the map info fields start empty."
+msgstr ""
+
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
 msgid "The match has started"

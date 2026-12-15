@@ -56,6 +56,7 @@ import {
   mcPackMap,
   mcProbe,
   mcReadMapinfo,
+  mcReadMapinfoForm,
   mcReadSkybox,
   mcReadTeams,
   mcSuggestSources,
@@ -68,6 +69,8 @@ import { useMapconvConfig } from "../config";
 import { useCompileDraft } from "../drafts";
 import {
   countMapinfo,
+  defaultMapinfoDraft,
+  fromMapinfoForm,
   type MapinfoDraft,
   readSavedMapinfo,
   toMapinfoForm,
@@ -273,6 +276,7 @@ export default function CompilePage() {
     changed: boolean;
   } | null>(null);
   const [mapinfoError, setMapinfoError] = useState<string | null>(null);
+  const [mapinfoReadError, setMapinfoReadError] = useState<string | null>(null);
   const [writingSky, setWritingSky] = useState(false);
   const [skyResult, setSkyResult] = useState<{ path: string } | null>(null);
   const [skyError, setSkyError] = useState<string | null>(null);
@@ -454,6 +458,21 @@ export default function CompilePage() {
     }
   }
 
+  /**
+   * Recompile: the map info fields become what the decompiled map's
+   * mapinfo.lua sets, whatever an earlier map left in them.
+   */
+  async function loadMapinfo(dir: string) {
+    const pick = pickCount.current;
+    setMapinfo(defaultMapinfoDraft);
+    try {
+      const { form } = await mcReadMapinfoForm({ dir });
+      if (pick === pickCount.current) setMapinfo(fromMapinfoForm(form));
+    } catch (e) {
+      if (pick === pickCount.current) setMapinfoReadError(errorText(e));
+    }
+  }
+
   /** Writes mapinfo.lua. Resolves to whether it was written. */
   async function writeMapinfo(): Promise<boolean> {
     if (!result) return false;
@@ -613,6 +632,7 @@ export default function CompilePage() {
     setMaintexture(path);
     setTextureInfo(null);
     setMapinfoSeed(fromDecompile ? dirname(path) : null);
+    setMapinfoReadError(null);
     if (fromDecompile) {
       autoNoclampFor.current = null;
       setAdvanced(clearedForRecompile);
@@ -721,6 +741,7 @@ export default function CompilePage() {
     setOutDir(dir);
     setOutSuffix(mapNameFromDir(dir));
     void pickTexture(`${dir}${sep}texture.png`, true);
+    void loadMapinfo(dir);
     // run once on mount for the incoming navigation state
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1035,6 +1056,20 @@ export default function CompilePage() {
               disabled={running}
             />
           </Section>
+          {mapinfoReadError && (
+            <Alert variant="warning" className="p-2.5">
+              <AlertCircle size={14} />
+              <AlertDescription className="text-xs">
+                <p className="break-words">
+                  <Trans>
+                    The map's settings could not be read, so the map info fields
+                    start empty.
+                  </Trans>{" "}
+                  {mapinfoReadError}
+                </p>
+              </AlertDescription>
+            </Alert>
+          )}
           <Section
             title={t`Map info`}
             count={counts.mapinfo}
