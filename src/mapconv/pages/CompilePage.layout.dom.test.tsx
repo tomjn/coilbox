@@ -1,0 +1,232 @@
+// @vitest-environment happy-dom
+/**
+ * The Compile page with the map as its stage (issue #6067): the sections in a
+ * panel beside it, a rail of tools, and the actions in a bar under it with the
+ * run's output in a drawer above the bar.
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { Pickaxe } from "lucide-react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+import type { MapTool } from "./components/mapTools";
+
+const m = vi.hoisted(() => ({
+  compile: vi.fn(),
+  pack: vi.fn(),
+  draft: {} as Record<string, unknown>,
+  drag: null as null | {
+    onMove: (team: number, pos: { x: number; z: number }) => void;
+  },
+}));
+
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcCancel: async () => {},
+  mcCompile: m.compile,
+  mcInstallMap: async () => ({ installed: true }),
+  mcOpenPath: async () => {},
+  mcPackMap: m.pack,
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteMapinfo: async () => ({ path: "/m/mapinfo.lua", created: true }),
+  mcReadMapDoc: async () => ({ text: null }),
+  mcWriteMapDoc: async () => {},
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [m.draft, () => {}],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", () => ({
+  PathField: ({ label, value }: { label: string; value: string }) => (
+    <input aria-label={label} value={value} readOnly />
+  ),
+}));
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: (opts: NonNullable<typeof m.drag>) => {
+    m.drag = opts;
+  },
+}));
+// A second tool with a panel, so the rail has something to switch to.
+vi.mock("./components/mapTools", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./components/mapTools")>();
+  const metal: MapTool = {
+    id: "paint",
+    label: "Paint",
+    what: "Paints the map.",
+    icon: Pickaxe,
+    panel: () => <p>Paint tool panel</p>,
+  };
+  return { ...real, MAP_TOOLS: [...real.MAP_TOOLS, metal] };
+});
+
+const READY = {
+  maintexture: "/m/texture.png",
+  outDir: "/m",
+  outSuffix: "m",
+  advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
+  mapinfo: { startRows: [{ x: "100", z: "200" }] },
+};
+
+function setup(draft: Record<string, unknown> = READY) {
+  m.draft = draft;
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+}
+
+const panel = () => within(screen.getByRole("complementary"));
+const button = (name: RegExp) =>
+  screen.getByRole("button", { name }) as HTMLButtonElement;
+
+afterEach(() => {
+  cleanup();
+  vi.resetAllMocks();
+  m.drag = null;
+});
+
+describe("the settings panel", () => {
+  it("holds every section in order, with Playability last", () => {
+    setup();
+    const titles = panel()
+      .getAllByRole("heading")
+      .map((h) => h.textContent);
+    expect(titles).toEqual([
+      "Map info",
+      "Ground texture",
+      "Output",
+      "Source maps",
+      "Terrain",
+      "Metal",
+      "Compression tuning",
+      "Sky and light",
+      "Water",
+      "Gameplay",
+      "Terrain types",
+      "Start positions (elmos)",
+      "Playability",
+    ]);
+  });
+});
+
+describe("the tool rail", () => {
+  it("switches the tool, shows its panel, and Escape returns to Select", () => {
+    setup();
+    expect(button(/^Select$/).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByText("Paint tool panel")).toBeNull();
+    fireEvent.click(button(/^Paint$/));
+    expect(button(/^Paint$/).getAttribute("aria-pressed")).toBe("true");
+    expect(button(/^Select$/).getAttribute("aria-pressed")).toBe("false");
+    expect(panel().getByText("Paint tool panel")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(button(/^Select$/).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByText("Paint tool panel")).toBeNull();
+  });
+
+  it("undoes and redoes a dragged start position", async () => {
+    setup();
+    fireEvent.click(
+      panel().getByRole("heading", { name: "Start positions (elmos)" }),
+    );
+    const x = () =>
+      (panel().getByLabelText("Team 1 X") as HTMLInputElement).value;
+    expect(button(/^Undo$/).disabled).toBe(true);
+    act(() => m.drag?.onMove(0, { x: 512, z: 640 }));
+    expect(x()).toBe("512");
+    fireEvent.click(button(/^Undo$/));
+    expect(x()).toBe("100");
+    expect(button(/^Undo$/).disabled).toBe(true);
+    fireEvent.click(button(/^Redo$/));
+    expect(x()).toBe("512");
+  });
+});
+
+describe("the action bar", () => {
+  it("keeps compile off until the output has a name", () => {
+    setup({ ...READY, outSuffix: "" });
+    expect(button(/^Compile$/).disabled).toBe(true);
+  });
+
+  it("keeps the actions on a compiled map off until there is one", async () => {
+    setup();
+    expect(button(/^Compile$/).disabled).toBe(false);
+    for (const name of [/^Write$/, /^Package$/, /^Install$/, /Show in folder/])
+      expect(button(name).disabled).toBe(true);
+
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    fireEvent.click(button(/^Compile$/));
+    await waitFor(() => expect(button(/^Package$/).disabled).toBe(false));
+    expect(button(/^Write$/).disabled).toBe(false);
+    expect(button(/Show in folder/).disabled).toBe(false);
+    // Install takes the packaged archive.
+    expect(button(/^Install$/).disabled).toBe(true);
+
+    m.pack.mockResolvedValue({ path: "/m/m.sdz", files: [] });
+    fireEvent.click(button(/^Package$/));
+    await waitFor(() => expect(button(/^Install$/).disabled).toBe(false));
+  });
+
+  it("opens the output drawer when a compile starts", async () => {
+    m.compile.mockReturnValue(new Promise(() => {}));
+    setup();
+    expect(document.getElementById("compile-output")).toBeNull();
+    fireEvent.click(button(/^Compile$/));
+    expect(document.getElementById("compile-output")).not.toBeNull();
+  });
+
+  it("opens the output drawer on a failed compile, with the error", async () => {
+    let fail: (e: Error) => void = () => {};
+    m.compile.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+    setup();
+    fireEvent.click(button(/^Compile$/));
+    // Shut it, so the failure is what opens it again.
+    fireEvent.click(button(/Compiling/));
+    expect(document.getElementById("compile-output")).toBeNull();
+    await act(async () => fail(new Error("mapcompile exited with 1")));
+    const drawer = document.getElementById("compile-output");
+    expect(drawer).not.toBeNull();
+    expect(
+      within(drawer as HTMLElement).getByText("mapcompile exited with 1"),
+    ).toBeTruthy();
+    expect(button(/Compile failed/)).toBeTruthy();
+  });
+});

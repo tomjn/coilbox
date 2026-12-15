@@ -12235,10 +12235,6 @@ msgstr "Build {def} later"
 msgid "Build {def} sooner"
 msgstr "Build {def} sooner"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Build a Spring <0>.smf</0>/<1>.smt</1> from a main texture and optional source maps."
-msgstr "Build a Spring <0>.smf</0>/<1>.smt</1> from a main texture and optional source maps."
-
 #: src/lego/animPresets.ts
 msgid "Build arm"
 msgstr "Build arm"
@@ -15203,8 +15199,16 @@ msgid "Compile and decompile maps."
 msgstr "Compile and decompile maps."
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Compile failed"
+msgstr "Compile failed"
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Compile output streams here."
 msgstr "Compile output streams here."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Compile the map to check it."
+msgstr "Compile the map to check it."
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 msgid "Compiled"
@@ -15213,6 +15217,11 @@ msgstr "Compiled"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Compiled <0>{smfPath}</0>"
 msgstr "Compiled <0>{smfPath}</0>"
+
+#. placeholder {0}: formatTime(result.at, { timeStyle: "short" })
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Compiled at {0}"
+msgstr "Compiled at {0}"
 
 #: src/scenario/pages/components/MissionLuaCode.tsx
 msgid "Compiled mission.lua"
@@ -15239,9 +15248,6 @@ msgid "Compiling the mission"
 msgstr "Compiling the mission"
 
 #: src/mapconv/pages/CompilePage.tsx
-msgid "compiling…"
-msgstr "compiling…"
-
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 msgid "Compiling…"
 msgstr "Compiling…"
@@ -18240,6 +18246,10 @@ msgstr "Drag to turn"
 #: src/lego/pages/components/AxisCompass.tsx
 msgid "Drag to turn the view"
 msgstr "Drag to turn the view"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag to turn the view. Drag a start position to move it."
+msgstr "Drag to turn the view. Drag a start position to move it."
 
 #: src/lego/pages/components/ShapeFields.tsx
 msgid "Dragging a round side sets the radius."
@@ -26349,6 +26359,10 @@ msgstr "Map required"
 msgid "Map seed"
 msgstr "Map seed"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Map settings"
+msgstr "Map settings"
+
 #: src/campaign/pages/components/missionEditorGroups.ts
 msgid "map side graphic"
 msgstr "map side graphic"
@@ -30261,6 +30275,10 @@ msgstr "Not checked"
 msgid "Not checked, because every battle you host goes through the server's relay."
 msgstr "Not checked, because every battle you host goes through the server's relay."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Not compiled yet"
+msgstr "Not compiled yet"
+
 #: src/multiplayer/chat/ConversationSidebar.tsx
 msgid "Not connected as {user} on {server}"
 msgstr "Not connected as {user} on {server}"
@@ -33341,6 +33359,7 @@ msgstr "Play this project on your own machine"
 msgid "Play your first recorded game."
 msgstr "Play your first recorded game."
 
+#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "Playability"
 msgstr "Playability"
@@ -36326,10 +36345,13 @@ msgstr "Resize the member list"
 msgid "Resize the player table and chat"
 msgstr "Resize the player table and chat"
 
-#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Resize the preview column"
 msgstr "Resize the preview column"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Resize the settings panel"
+msgstr "Resize the settings panel"
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Resize the side panel"
@@ -37955,6 +37977,7 @@ msgstr "Seismic range"
 msgid "Seismic signature"
 msgstr "Seismic signature"
 
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/scenario/pages/components/modes.tsx
 msgid "Select"
 msgstr "Select"
@@ -48169,7 +48192,6 @@ msgid "Untitled campaign"
 msgstr "Untitled campaign"
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/CompilePage.tsx
 msgid "Untitled map"
 msgstr "Untitled map"
 
@@ -50347,6 +50369,7 @@ msgstr "Wreck pose"
 msgid "Wrecks left in the area:"
 msgstr "Wrecks left in the area:"
 
+#: src/mapconv/pages/CompilePage.tsx
 #: src/play/ChobbyPresetsView.tsx
 msgid "Write"
 msgstr "Write"

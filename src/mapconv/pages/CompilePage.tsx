@@ -3,9 +3,12 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { Channel } from "@tauri-apps/api/core";
 import {
+  Activity,
   AlertCircle,
   Archive,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   FileText,
   FolderOpen,
   FolderOutput,
@@ -42,12 +45,15 @@ import {
   Popover,
   PopoverAnchor,
   PopoverContent,
+  PopoverTrigger,
 } from "@/components/ui/popover";
 import { useWriteRoot } from "@/downloads/config";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
+import { formatTime } from "@/lib/format";
 import { basename, errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
+import { useUndoRedoKeys } from "@/workshop/history";
 import {
   type CompileOpts,
   type CompressionType,
@@ -72,6 +78,7 @@ import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { useCompileDraft } from "../drafts";
+import type { MapDoc } from "../mapDoc";
 import {
   defaultMapinfoDraft,
   fromMapinfoForm,
@@ -91,6 +98,7 @@ import {
   settleNoclamp,
 } from "../recompile";
 import { panoramaJpeg } from "../skyPanorama";
+import { useMapDoc } from "../useMapDoc";
 import {
   type AdvancedCompileOpts,
   CompressionOptions,
@@ -114,10 +122,12 @@ import {
   WaterOptions,
 } from "./components/MapinfoOptions";
 import { MapPreview3D } from "./components/MapPreview3D";
+import { MapToolRail } from "./components/MapToolRail";
 import {
   useFolderDetailTexture,
   useFolderSplats,
 } from "./components/mapDetailTexture";
+import { MAP_TOOLS, SELECT_TOOL_ID } from "./components/mapTools";
 import { PathField } from "./components/PathField";
 import { CompiledPlayability } from "./components/PlayabilityPanel";
 import {
@@ -128,11 +138,12 @@ import {
   maxColumn,
   maxRow,
   OUTPUT_HEIGHT,
-  PREVIEW_WIDTH,
+  PANEL_WIDTH,
 } from "./components/previewLayout";
 import { Section } from "./components/Section";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
 import type { StartPos } from "./components/useStartPositionMarkers";
+import { useStepHistory } from "./components/useStepHistory";
 
 /** The parent dir of a native path (handles both / and \ separators). */
 function dirname(p: string): string {
@@ -158,7 +169,8 @@ type SectionKey =
   | "water"
   | "gameplay"
   | "terrainTypes"
-  | "starts";
+  | "starts"
+  | "playability";
 
 /** The section each source image a texture's folder can supply sits in. */
 const SOURCE_SECTION: Record<
@@ -177,7 +189,7 @@ const SOURCE_SECTION: Record<
 };
 
 /** The sections holding the fields a compile needs, open until the user closes them. */
-const OPEN_AT_FIRST = new Set<SectionKey>(["texture", "output"]);
+const OPEN_AT_FIRST = new Set<SectionKey>(["texture", "output", "playability"]);
 
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
 export default function CompilePage() {
@@ -190,7 +202,7 @@ export default function CompilePage() {
   ];
   const [cfg, setCfg] = useMapconvConfig();
   const [draft, setDraft] = useCompileDraft();
-  const { upsertProject } = useMapProjects();
+  const { projects, upsertProject } = useMapProjects();
   const location = useLocation();
 
   // Seed from the persisted draft so the form (and its path-driven preview)
@@ -215,10 +227,14 @@ export default function CompilePage() {
     setOpenSections((s) => ({ ...s, [key]: open }));
   const gridRef = useRef<HTMLDivElement>(null);
   const columnRef = useRef<HTMLDivElement>(null);
-  const [previewWidth, setPreviewWidth] = usePanelWidth(
-    "mapconv.compile.preview",
-    PREVIEW_WIDTH,
+  const [panelWidth, setPanelWidth] = usePanelWidth(
+    "mapconv.compile.panel",
+    PANEL_WIDTH,
   );
+  const [outputOpen, setOutputOpen] = useState(false);
+  const [writeMenuOpen, setWriteMenuOpen] = useState(false);
+  const [toolId, setToolId] = useState(SELECT_TOOL_ID);
+  const tool = MAP_TOOLS.find((x) => x.id === toolId) ?? MAP_TOOLS[0];
   const [outputHeight, setOutputHeight] = usePanelHeight(
     "mapconv.compile.output",
     OUTPUT_HEIGHT,
@@ -252,6 +268,7 @@ export default function CompilePage() {
     outDir: string;
     outSuffix: string;
     texture: string;
+    at: Date;
   } | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [writingMapinfo, setWritingMapinfo] = useState(false);
@@ -372,6 +389,7 @@ export default function CompilePage() {
 
   async function run() {
     setRunning(true);
+    setOutputOpen(true);
     setResult(null);
     setRunError(null);
     setMapinfoResult(null);
@@ -397,6 +415,7 @@ export default function CompilePage() {
         outDir,
         outSuffix: res.outSuffix,
         texture: opts.maintexture,
+        at: new Date(),
       });
       // Record (or refresh) this map as a project, remembering its compile
       // options. The source texture is a reliable preview for compile projects.
@@ -740,6 +759,23 @@ export default function CompilePage() {
 
   const showPreview = maintexture !== "" && advanced.heightmap !== "";
 
+  // What the author places is kept in the project's folder. A project started
+  // from New project compiles into a maps folder inside it.
+  const docFolder =
+    projects.find((p) => (p.outDir ?? p.folderPath) === outDir)?.folderPath ??
+    outDir;
+  const mapDoc = useMapDoc(docFolder || undefined);
+  const history = useStepHistory();
+  function changeDoc(next: MapDoc) {
+    if (!mapDoc.ready || next === mapDoc.doc) return;
+    mapDoc.change(next);
+    history.push({ undo: mapDoc.undo, redo: mapDoc.redo });
+  }
+  // A step from another map or folder would change this one.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
+  useEffect(() => history.clear(), [docFolder, pickId, history.clear]);
+  useUndoRedoKeys(history.undo, history.redo);
+
   // The start positions on the preview, where they can be dragged.
   const [sceneHandle, setSceneHandle] = useState<MapScene3D | null>(null);
   const [groundAt, setGroundAt] = useState<((pos: StartPos) => number) | null>(
@@ -762,14 +798,39 @@ export default function CompilePage() {
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
     groundAt,
-    onMove: (team, pos) =>
-      setMapinfo((m) => ({
-        ...m,
-        startRows: (m.startRows ?? []).map((row, i) =>
-          i === team ? { x: String(pos.x), z: String(pos.z) } : row,
-        ),
-      })),
+    onMove: (team, pos) => {
+      const from = startRows?.[team];
+      const to = { x: String(pos.x), z: String(pos.z) };
+      if (!from || (from.x === to.x && from.z === to.z)) return;
+      const place = (row: typeof to) =>
+        setMapinfo((m) => ({
+          ...m,
+          startRows: (m.startRows ?? []).map((r, i) => (i === team ? row : r)),
+        }));
+      place(to);
+      history.push({ undo: () => place(from), redo: () => place(to) });
+    },
   });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setToolId(SELECT_TOOL_ID);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // A failed action shows its error in the output drawer.
+  const failure =
+    runError ??
+    packError ??
+    installError ??
+    mapinfoError ??
+    skyError ??
+    splatError;
+  useEffect(() => {
+    if (failure) setOutputOpen(true);
+  }, [failure]);
 
   const section = (key: SectionKey) => ({
     open: openSections[key] ?? OPEN_AT_FIRST.has(key),
@@ -793,40 +854,17 @@ export default function CompilePage() {
   const minHeight = advanced.minh;
   const maxHeight = advanced.maxh;
 
+  const writing = writingMapinfo || writingSky || writingSplats;
+  const runState = running
+    ? t`Compiling…`
+    : runError
+      ? t`Compile failed`
+      : result
+        ? t`Compiled at ${formatTime(result.at, { timeStyle: "short" })}`
+        : t`Not compiled yet`;
+
   return (
     <div className="@container flex h-full flex-col">
-      <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
-        <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-lg font-semibold leading-none">
-            <Hammer size={18} className="shrink-0" />{" "}
-            <span className="truncate">{title || t`Untitled map`}</span>
-          </h1>
-          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-            <Trans>
-              Build a Spring <code>.smf</code>/<code>.smt</code> from a main
-              texture and optional source maps.
-            </Trans>
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {running && (
-            <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Loader2 size={14} className="animate-spin" />{" "}
-              <Trans>compiling…</Trans>
-            </span>
-          )}
-          {running ? (
-            <Button variant="outline" onClick={cancel}>
-              <Square /> <Trans>Cancel</Trans>
-            </Button>
-          ) : (
-            <Button onClick={run} disabled={!canRun}>
-              <Play className="fill-current" /> <Trans>Compile</Trans>
-            </Button>
-          )}
-        </div>
-      </header>
-
       {probe && !probe.compile && (
         <Alert
           variant="warning"
@@ -844,369 +882,458 @@ export default function CompilePage() {
         </Alert>
       )}
 
-      <div
-        ref={gridRef}
-        style={{ "--preview-w": `${previewWidth}px` } as CSSProperties}
-        className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 @3xl:grid-cols-[minmax(0,1fr)_var(--preview-w)] @3xl:grid-rows-1"
-      >
-        {/* Left: form */}
-        <div className="min-h-0 space-y-5 overflow-auto border-b border-border px-2 py-5 @3xl:border-r @3xl:border-b-0">
-          {mapinfoReadError && (
-            <Alert variant="warning" className="p-2.5">
-              <AlertCircle size={14} />
-              <AlertDescription className="text-xs">
-                <p className="break-words">
-                  <Trans>
-                    The map's settings could not be read, so the map info fields
-                    start empty.
-                  </Trans>{" "}
-                  {mapinfoReadError}
-                </p>
-              </AlertDescription>
-            </Alert>
-          )}
-          <Section title={t`Map info`} icon={Info} {...section("mapinfo")}>
-            <IdentityOptions
-              value={mapinfo}
-              onChange={setMapinfo}
-              outSuffix={outSuffix}
-              disabled={running}
-            />
-          </Section>
-          <Section
-            title={t`Ground texture`}
-            icon={ImageIcon}
-            images={[
-              maintexture,
-              advanced.minimap,
-              advanced.mip1,
-              advanced.mip2,
-              advanced.mip3,
-            ]}
-            {...section("texture")}
-          >
-            <div className="space-y-4">
-              <PathField
-                label={t`Main texture (-t)`}
-                hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
-                help={
-                  <HelpTip>
-                    <span>
-                      <Trans>
-                        The diffuse colour image painted across the whole map.
-                        Its width and height set the map's size and{" "}
-                        <strong>must each be a multiple of 1024</strong> (e.g.
-                        1024, 2048, 8192). Name companion images{" "}
-                        <code>heightmap.png</code>, <code>metalmap.png</code>,
-                        etc. in the same folder and they auto-fill below.
-                      </Trans>
-                    </span>
-                  </HelpTip>
-                }
-                learnMore={<LearnMore href={WIKI.diffuse} />}
-                value={maintexture}
-                onChange={pickTexture}
-                disabled={running}
-                filters={TEXTURE_FILTERS}
-                defaultPath={cfg.lastTextureDir}
-                preview
-                onInfo={setTextureInfo}
+      <div ref={columnRef} className="flex min-h-0 flex-1 flex-col">
+        <div
+          ref={gridRef}
+          style={{ "--panel-w": `${panelWidth}px` } as CSSProperties}
+          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 @3xl:grid-cols-[minmax(0,1fr)_var(--panel-w)] @3xl:grid-rows-1"
+        >
+          {/* The rail and the map */}
+          <div className="flex min-h-0 min-w-0">
+            <div className="shrink-0 border-r border-border p-2">
+              <MapToolRail
+                tools={MAP_TOOLS}
+                toolId={tool.id}
+                onToolChange={setToolId}
+                history={history}
               />
-              {textureSizeBad && textureInfo && (
+            </div>
+            <div className="relative min-h-0 min-w-0 flex-1 bg-card/50 p-2">
+              {showPreview ? (
+                <MapPreview3D
+                  framed={false}
+                  className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
+                  heightmapPath={advanced.heightmap}
+                  texturePath={maintexture}
+                  minHeight={numOr(advanced.minh, 0)}
+                  maxHeight={numOr(advanced.maxh, 1)}
+                  // Dimensions arrive with the texture decode; the preview shows a
+                  // loading state until they're known (worldWidth/Height > 0).
+                  worldWidth={textureInfo?.width ?? 0}
+                  worldHeight={textureInfo?.height ?? 0}
+                  appearance={withFormAppearance(
+                    appearance,
+                    toMapinfoForm(mapinfo),
+                  )}
+                  skyboxSrc={skyboxSrc}
+                  detailSrc={detailSrc}
+                  splats={splats}
+                  onScene={setSceneHandle}
+                  onGround={(reader) => setGroundAt(() => reader)}
+                />
+              ) : (
+                <div className="mx-auto flex h-full max-w-md flex-col justify-center gap-4 overflow-auto">
+                  <PathField
+                    label={t`Main texture (-t)`}
+                    hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
+                    help={
+                      <HelpTip>
+                        <span>
+                          <Trans>
+                            The diffuse colour image painted across the whole
+                            map. Its width and height set the map's size and{" "}
+                            <strong>must each be a multiple of 1024</strong>{" "}
+                            (e.g. 1024, 2048, 8192). Name companion images{" "}
+                            <code>heightmap.png</code>,{" "}
+                            <code>metalmap.png</code>, etc. in the same folder
+                            and they auto-fill below.
+                          </Trans>
+                        </span>
+                      </HelpTip>
+                    }
+                    learnMore={<LearnMore href={WIKI.diffuse} />}
+                    value={maintexture}
+                    onChange={pickTexture}
+                    disabled={running}
+                    filters={TEXTURE_FILTERS}
+                    defaultPath={cfg.lastTextureDir}
+                    preview
+                    onInfo={setTextureInfo}
+                  />
+                  <HeightmapField
+                    value={advanced}
+                    onChange={changeAdvanced}
+                    defaultPath={cfg.lastTextureDir}
+                    disabled={running}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* The settings panel */}
+          <aside
+            id="compile-panel"
+            aria-label={t`Map settings`}
+            className="relative flex min-h-0 min-w-0 flex-col border-t border-border @3xl:border-t-0 @3xl:border-l"
+          >
+            {/* Its edge is dragged only while it is beside the map. */}
+            <div className="hidden @3xl:contents">
+              <StripResizer
+                orientation="vertical"
+                height={panelWidth}
+                onHeight={setPanelWidth}
+                columnRef={gridRef}
+                controls="compile-panel"
+                label={t`Resize the settings panel`}
+                min={MIN_COLUMN}
+                max={maxColumn}
+                clamp={clampColumn}
+              />
+            </div>
+            <div className="min-h-0 flex-1 space-y-5 overflow-auto px-2 py-5">
+              {mapDoc.error && (
                 <Alert variant="warning" className="p-2.5">
                   <AlertCircle size={14} />
                   <AlertDescription className="text-xs">
-                    <p>
+                    <p className="break-words">{mapDoc.error}</p>
+                  </AlertDescription>
+                </Alert>
+              )}
+              {tool.panel && (
+                <div className="rounded-md border border-border bg-card p-4">
+                  <h2 className="mb-3 text-sm font-medium">{tool.label}</h2>
+                  <tool.panel doc={mapDoc.doc} change={changeDoc} />
+                </div>
+              )}
+              {mapinfoReadError && (
+                <Alert variant="warning" className="p-2.5">
+                  <AlertCircle size={14} />
+                  <AlertDescription className="text-xs">
+                    <p className="break-words">
                       <Trans>
-                        Texture is {textureWidth} × {textureHeight}px — each
-                        side must be a multiple of 1024. mapcompile will likely
-                        reject it.
+                        The map's settings could not be read, so the map info
+                        fields start empty.
                       </Trans>{" "}
-                      <LearnMore href={WIKI.sizes} label={t`Map sizes`} />
+                      {mapinfoReadError}
                     </p>
                   </AlertDescription>
                 </Alert>
               )}
-              <Field
-                label={t`Compression type (-ct)`}
-                hint={t`4 (high quality fast) is a good default`}
-                help={
-                  <HelpTip>
-                    <span>
-                      <Trans>
-                        How the <code>.smt</code> tile texture is compressed — a
-                        trade-off of file size, speed and quality:
-                        <br />1 — none (largest file, fastest build)
-                        <br />2 — fast (compares the last N tiles)
-                        <br />3 — insane (compares the whole map; smallest, very
-                        slow)
-                        <br />4 — high quality fast (recommended)
-                      </Trans>
-                    </span>
-                  </HelpTip>
-                }
-              >
-                <OptionSelect
-                  value={ct}
-                  onValueChange={setCt}
+              <Section title={t`Map info`} icon={Info} {...section("mapinfo")}>
+                <IdentityOptions
+                  value={mapinfo}
+                  onChange={setMapinfo}
+                  outSuffix={outSuffix}
                   disabled={running}
-                  options={CT_OPTIONS.map((o) => ({
-                    ...o,
-                    label: i18n._(o.label),
-                  }))}
                 />
-              </Field>
-              <MinimapField
-                value={advanced}
-                onChange={changeAdvanced}
-                defaultPath={cfg.lastTextureDir}
-                disabled={running}
-              />
-              <MipTextureOptions
-                value={advanced}
-                onChange={changeAdvanced}
-                defaultPath={cfg.lastTextureDir}
-                disabled={running}
-              />
-            </div>
-          </Section>
-          <Section title={t`Output`} icon={FolderOutput} {...section("output")}>
-            <div className="space-y-4">
-              <PathField
-                label={t`Output folder`}
-                hint={t`where the .smf/.smt are written`}
-                value={outDir}
-                onChange={setOutDir}
-                disabled={running}
-                directory
-                defaultPath={cfg.lastOutDir}
-              />
-              <Field
-                label={t`Output name (-o)`}
-                hint={t`basename for the .smf/.smt (no extension)`}
+              </Section>
+              <Section
+                title={t`Ground texture`}
+                icon={ImageIcon}
+                images={[
+                  maintexture,
+                  advanced.minimap,
+                  advanced.mip1,
+                  advanced.mip2,
+                  advanced.mip3,
+                ]}
+                {...section("texture")}
               >
-                <Input
-                  value={outSuffix}
-                  onChange={(e) => setOutSuffix(e.target.value)}
-                  disabled={running}
-                  placeholder="mymap"
-                />
-              </Field>
-            </div>
-          </Section>
-          <Section
-            title={t`Source maps`}
-            icon={Layers}
-            images={[advanced.typemap, advanced.vegmap]}
-            {...section("sources")}
-          >
-            <SourceMapsOptions
-              value={advanced}
-              onChange={changeAdvanced}
-              defaultPath={cfg.lastTextureDir}
-              disabled={running}
-            />
-          </Section>
-          <Section
-            title={t`Terrain`}
-            icon={Mountain}
-            images={[advanced.heightmap]}
-            {...section("terrain")}
-          >
-            <div className="space-y-4">
-              <HeightmapField
-                value={advanced}
-                onChange={changeAdvanced}
-                defaultPath={cfg.lastTextureDir}
-                disabled={running}
-              />
-              <HeightRangeOptions
-                value={advanced}
-                onChange={changeAdvanced}
-                disabled={running}
-              />
-              <TerrainHardnessField
-                value={mapinfo}
-                onChange={setMapinfo}
-                disabled={running}
-              />
-            </div>
-          </Section>
-          <Section
-            title={t`Metal`}
-            icon={Pickaxe}
-            images={[advanced.metalmap]}
-            {...section("metal")}
-          >
-            <div className="space-y-4">
-              <MetalmapField
-                value={advanced}
-                onChange={changeAdvanced}
-                defaultPath={cfg.lastTextureDir}
-                disabled={running}
-              />
-              <MetalOptions
-                value={mapinfo}
-                onChange={setMapinfo}
-                disabled={running}
-              />
-            </div>
-          </Section>
-          <Section
-            title={t`Compression tuning`}
-            icon={Archive}
-            {...section("compression")}
-          >
-            <CompressionOptions
-              value={advanced}
-              onChange={changeAdvanced}
-              disabled={running}
-            />
-          </Section>
-          <Section
-            title={t`Sky and light`}
-            icon={Sun}
-            colours={sectionColours(mapinfo, "sky")}
-            {...section("sky")}
-          >
-            <SkyOptions
-              value={mapinfo}
-              onChange={setMapinfo}
-              disabled={running}
-            />
-          </Section>
-          <Section
-            title={t`Water`}
-            icon={Waves}
-            colours={sectionColours(mapinfo, "water")}
-            {...section("water")}
-          >
-            <WaterOptions
-              value={mapinfo}
-              onChange={setMapinfo}
-              disabled={running}
-            />
-          </Section>
-          <Section title={t`Gameplay`} icon={Gamepad2} {...section("gameplay")}>
-            <GameplayOptions
-              value={mapinfo}
-              onChange={setMapinfo}
-              disabled={running}
-            />
-          </Section>
-          <Section
-            title={t`Terrain types`}
-            icon={Shapes}
-            {...section("terrainTypes")}
-          >
-            <TerrainTypeOptions
-              value={mapinfo}
-              onChange={setMapinfo}
-              disabled={running}
-            />
-          </Section>
-          <Section
-            title={t`Start positions (elmos)`}
-            icon={MapPin}
-            {...section("starts")}
-          >
-            <StartPositionOptions
-              value={mapinfo}
-              onChange={setMapinfo}
-              disabled={running}
-              newAt={
-                textureInfo
-                  ? {
-                      x: Math.round(textureInfo.width / 2),
-                      z: Math.round(textureInfo.height / 2),
+                <div className="space-y-4">
+                  <PathField
+                    label={t`Main texture (-t)`}
+                    hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
+                    help={
+                      <HelpTip>
+                        <span>
+                          <Trans>
+                            The diffuse colour image painted across the whole
+                            map. Its width and height set the map's size and{" "}
+                            <strong>must each be a multiple of 1024</strong>{" "}
+                            (e.g. 1024, 2048, 8192). Name companion images{" "}
+                            <code>heightmap.png</code>,{" "}
+                            <code>metalmap.png</code>, etc. in the same folder
+                            and they auto-fill below.
+                          </Trans>
+                        </span>
+                      </HelpTip>
                     }
-                  : undefined
-              }
-            />
-          </Section>
+                    learnMore={<LearnMore href={WIKI.diffuse} />}
+                    value={maintexture}
+                    onChange={pickTexture}
+                    disabled={running}
+                    filters={TEXTURE_FILTERS}
+                    defaultPath={cfg.lastTextureDir}
+                    preview
+                    onInfo={setTextureInfo}
+                  />
+                  {textureSizeBad && textureInfo && (
+                    <Alert variant="warning" className="p-2.5">
+                      <AlertCircle size={14} />
+                      <AlertDescription className="text-xs">
+                        <p>
+                          <Trans>
+                            Texture is {textureWidth} × {textureHeight}px — each
+                            side must be a multiple of 1024. mapcompile will
+                            likely reject it.
+                          </Trans>{" "}
+                          <LearnMore href={WIKI.sizes} label={t`Map sizes`} />
+                        </p>
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  <Field
+                    label={t`Compression type (-ct)`}
+                    hint={t`4 (high quality fast) is a good default`}
+                    help={
+                      <HelpTip>
+                        <span>
+                          <Trans>
+                            How the <code>.smt</code> tile texture is compressed
+                            — a trade-off of file size, speed and quality:
+                            <br />1 — none (largest file, fastest build)
+                            <br />2 — fast (compares the last N tiles)
+                            <br />3 — insane (compares the whole map; smallest,
+                            very slow)
+                            <br />4 — high quality fast (recommended)
+                          </Trans>
+                        </span>
+                      </HelpTip>
+                    }
+                  >
+                    <OptionSelect
+                      value={ct}
+                      onValueChange={setCt}
+                      disabled={running}
+                      options={CT_OPTIONS.map((o) => ({
+                        ...o,
+                        label: i18n._(o.label),
+                      }))}
+                    />
+                  </Field>
+                  <MinimapField
+                    value={advanced}
+                    onChange={changeAdvanced}
+                    defaultPath={cfg.lastTextureDir}
+                    disabled={running}
+                  />
+                  <MipTextureOptions
+                    value={advanced}
+                    onChange={changeAdvanced}
+                    defaultPath={cfg.lastTextureDir}
+                    disabled={running}
+                  />
+                </div>
+              </Section>
+              <Section
+                title={t`Output`}
+                icon={FolderOutput}
+                {...section("output")}
+              >
+                <div className="space-y-4">
+                  <PathField
+                    label={t`Output folder`}
+                    hint={t`where the .smf/.smt are written`}
+                    value={outDir}
+                    onChange={setOutDir}
+                    disabled={running}
+                    directory
+                    defaultPath={cfg.lastOutDir}
+                  />
+                  <Field
+                    label={t`Output name (-o)`}
+                    hint={t`basename for the .smf/.smt (no extension)`}
+                  >
+                    <Input
+                      value={outSuffix}
+                      onChange={(e) => setOutSuffix(e.target.value)}
+                      disabled={running}
+                      placeholder="mymap"
+                    />
+                  </Field>
+                </div>
+              </Section>
+              <Section
+                title={t`Source maps`}
+                icon={Layers}
+                images={[advanced.typemap, advanced.vegmap]}
+                {...section("sources")}
+              >
+                <SourceMapsOptions
+                  value={advanced}
+                  onChange={changeAdvanced}
+                  defaultPath={cfg.lastTextureDir}
+                  disabled={running}
+                />
+              </Section>
+              <Section
+                title={t`Terrain`}
+                icon={Mountain}
+                images={[advanced.heightmap]}
+                {...section("terrain")}
+              >
+                <div className="space-y-4">
+                  <HeightmapField
+                    value={advanced}
+                    onChange={changeAdvanced}
+                    defaultPath={cfg.lastTextureDir}
+                    disabled={running}
+                  />
+                  <HeightRangeOptions
+                    value={advanced}
+                    onChange={changeAdvanced}
+                    disabled={running}
+                  />
+                  <TerrainHardnessField
+                    value={mapinfo}
+                    onChange={setMapinfo}
+                    disabled={running}
+                  />
+                </div>
+              </Section>
+              <Section
+                title={t`Metal`}
+                icon={Pickaxe}
+                images={[advanced.metalmap]}
+                {...section("metal")}
+              >
+                <div className="space-y-4">
+                  <MetalmapField
+                    value={advanced}
+                    onChange={changeAdvanced}
+                    defaultPath={cfg.lastTextureDir}
+                    disabled={running}
+                  />
+                  <MetalOptions
+                    value={mapinfo}
+                    onChange={setMapinfo}
+                    disabled={running}
+                  />
+                </div>
+              </Section>
+              <Section
+                title={t`Compression tuning`}
+                icon={Archive}
+                {...section("compression")}
+              >
+                <CompressionOptions
+                  value={advanced}
+                  onChange={changeAdvanced}
+                  disabled={running}
+                />
+              </Section>
+              <Section
+                title={t`Sky and light`}
+                icon={Sun}
+                colours={sectionColours(mapinfo, "sky")}
+                {...section("sky")}
+              >
+                <SkyOptions
+                  value={mapinfo}
+                  onChange={setMapinfo}
+                  disabled={running}
+                />
+              </Section>
+              <Section
+                title={t`Water`}
+                icon={Waves}
+                colours={sectionColours(mapinfo, "water")}
+                {...section("water")}
+              >
+                <WaterOptions
+                  value={mapinfo}
+                  onChange={setMapinfo}
+                  disabled={running}
+                />
+              </Section>
+              <Section
+                title={t`Gameplay`}
+                icon={Gamepad2}
+                {...section("gameplay")}
+              >
+                <GameplayOptions
+                  value={mapinfo}
+                  onChange={setMapinfo}
+                  disabled={running}
+                />
+              </Section>
+              <Section
+                title={t`Terrain types`}
+                icon={Shapes}
+                {...section("terrainTypes")}
+              >
+                <TerrainTypeOptions
+                  value={mapinfo}
+                  onChange={setMapinfo}
+                  disabled={running}
+                />
+              </Section>
+              <Section
+                title={t`Start positions (elmos)`}
+                icon={MapPin}
+                {...section("starts")}
+              >
+                <StartPositionOptions
+                  value={mapinfo}
+                  onChange={setMapinfo}
+                  disabled={running}
+                  newAt={
+                    textureInfo
+                      ? {
+                          x: Math.round(textureInfo.width / 2),
+                          z: Math.round(textureInfo.height / 2),
+                        }
+                      : undefined
+                  }
+                />
+              </Section>
+              <Section
+                title={t`Playability`}
+                icon={Activity}
+                {...section("playability")}
+              >
+                {result ? (
+                  <CompiledPlayability
+                    smfPath={result.smfPath}
+                    outDir={result.outDir}
+                    starts={(mapinfo.startRows ?? [])
+                      .filter((p) => p.x.trim() !== "" && p.z.trim() !== "")
+                      .map((p) => ({ x: Number(p.x), z: Number(p.z) }))
+                      .filter(
+                        (p) => Number.isFinite(p.x) && Number.isFinite(p.z),
+                      )}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    <Trans>Compile the map to check it.</Trans>
+                  </p>
+                )}
+              </Section>
 
-          {heightRangeBad && (
-            <Alert variant="warning" className="p-2.5">
-              <AlertCircle size={14} />
-              <AlertDescription className="text-xs">
-                <Trans>
-                  Min height ({minHeight}) is at or above max height (
-                  {maxHeight}) — the terrain will be flat or inverted. Set min
-                  below max.
-                </Trans>
-              </AlertDescription>
-            </Alert>
-          )}
+              {heightRangeBad && (
+                <Alert variant="warning" className="p-2.5">
+                  <AlertCircle size={14} />
+                  <AlertDescription className="text-xs">
+                    <Trans>
+                      Min height ({minHeight}) is at or above max height (
+                      {maxHeight}) — the terrain will be flat or inverted. Set
+                      min below max.
+                    </Trans>
+                  </AlertDescription>
+                </Alert>
+              )}
+            </div>
+          </aside>
         </div>
 
-        {/* Right: live preview + log + result */}
-        <div
-          id="compile-preview-column"
-          ref={columnRef}
-          className="relative flex min-h-0 min-w-0 flex-col"
-        >
-          {/* The divider between the columns, only while there are two. */}
-          <div className="hidden @3xl:contents">
-            <StripResizer
-              orientation="vertical"
-              height={previewWidth}
-              onHeight={setPreviewWidth}
-              columnRef={gridRef}
-              controls="compile-preview-column"
-              label={t`Resize the preview column`}
-              min={MIN_COLUMN}
-              max={maxColumn}
-              clamp={clampColumn}
-            />
-          </div>
-          {showPreview && (
-            <div className="min-h-0 flex-1 border-b border-border bg-card/50 p-4">
-              <MapPreview3D
-                framed={false}
-                className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
-                heightmapPath={advanced.heightmap}
-                texturePath={maintexture}
-                minHeight={numOr(advanced.minh, 0)}
-                maxHeight={numOr(advanced.maxh, 1)}
-                // Dimensions arrive with the texture decode; the preview shows a
-                // loading state until they're known (worldWidth/Height > 0).
-                worldWidth={textureInfo?.width ?? 0}
-                worldHeight={textureInfo?.height ?? 0}
-                appearance={withFormAppearance(
-                  appearance,
-                  toMapinfoForm(mapinfo),
-                )}
-                skyboxSrc={skyboxSrc}
-                detailSrc={detailSrc}
-                splats={splats}
-                onScene={setSceneHandle}
-                onGround={(reader) => setGroundAt(() => reader)}
-              />
-            </div>
-          )}
-          {/* Under the preview, the divider sets this part's height. Without a
-            preview it takes the whole column. */}
+        {/* The output drawer, over the bar */}
+        {outputOpen && (
           <div
             id="compile-output"
-            style={showPreview ? { height: outputHeight } : undefined}
-            className={
-              showPreview
-                ? "relative flex shrink-0 flex-col"
-                : "flex min-h-0 flex-1 flex-col"
-            }
+            style={{ height: outputHeight }}
+            className="relative flex shrink-0 flex-col border-t border-border bg-background motion-safe:animate-in motion-safe:slide-in-from-bottom-4"
           >
-            {showPreview && (
-              <StripResizer
-                height={outputHeight}
-                onHeight={setOutputHeight}
-                columnRef={columnRef}
-                controls="compile-output"
-                label={t`Resize the compile output`}
-                min={MIN_ROW}
-                max={maxRow}
-                clamp={clampRow}
-              />
-            )}
+            <StripResizer
+              height={outputHeight}
+              onHeight={setOutputHeight}
+              columnRef={columnRef}
+              controls="compile-output"
+              label={t`Resize the compile output`}
+              min={MIN_ROW}
+              max={maxRow}
+              clamp={clampRow}
+            />
             <div className="flex min-h-0 flex-1 flex-col overflow-auto">
               {result && (
                 <div className="border-b border-border bg-card/50 px-4 py-3">
@@ -1221,150 +1348,6 @@ export default function CompilePage() {
                         <span className="font-mono text-xs">{smfPath}</span>
                       </Trans>
                     </span>
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        mcOpenPath({ path: result.outDir }).catch(() => {})
-                      }
-                    >
-                      <FolderOpen /> <Trans>Show in folder</Trans>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={writeMapinfo}
-                      disabled={writingMapinfo || writingSplats}
-                    >
-                      {writingMapinfo ? (
-                        <Loader2 className="animate-spin" />
-                      ) : (
-                        <FileText />
-                      )}{" "}
-                      <Trans>Write mapinfo.lua</Trans>
-                    </Button>
-                    {!skyboxSrc && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={writeSky}
-                        disabled={
-                          writingSky ||
-                          writingMapinfo ||
-                          writingSplats ||
-                          packaging
-                        }
-                      >
-                        {writingSky ? (
-                          <Loader2 className="animate-spin" />
-                        ) : (
-                          <Sunrise />
-                        )}{" "}
-                        <Trans>Write sky</Trans>
-                      </Button>
-                    )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={writeSplats}
-                      disabled={
-                        writingSplats ||
-                        writingMapinfo ||
-                        writingSky ||
-                        packaging
-                      }
-                    >
-                      {writingSplats ? (
-                        <Loader2 className="animate-spin" />
-                      ) : (
-                        <Layers />
-                      )}{" "}
-                      <Trans>Write splats</Trans>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={packageMap}
-                      disabled={
-                        packaging ||
-                        writingMapinfo ||
-                        writingSky ||
-                        writingSplats ||
-                        installing
-                      }
-                    >
-                      {packaging ? (
-                        <Loader2 className="animate-spin" />
-                      ) : (
-                        <Package />
-                      )}{" "}
-                      <Trans>Package</Trans>
-                    </Button>
-                    {packResult && (
-                      <Popover
-                        open={replaceOpen}
-                        onOpenChange={(o) => {
-                          if (!o) setReplaceOpen(false);
-                        }}
-                      >
-                        <PopoverAnchor asChild>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => void installMap(false)}
-                            disabled={installing || !mapsRoot.path}
-                          >
-                            {installing ? (
-                              <Loader2 className="animate-spin" />
-                            ) : (
-                              <PackageCheck />
-                            )}{" "}
-                            <Trans>Install</Trans>
-                          </Button>
-                        </PopoverAnchor>
-                        <PopoverContent
-                          align="start"
-                          side="bottom"
-                          className="flex w-80 flex-col gap-3"
-                        >
-                          <div className="flex flex-col gap-1">
-                            <h3 className="break-words text-sm font-medium">
-                              {t`Replace ${basename(packResult.path)}?`}
-                            </h3>
-                            <p className="text-xs text-muted-foreground">
-                              <Trans>
-                                A map with this name is already installed. The
-                                engine caches archives by name, so a changed map
-                                under an unchanged name can confuse it. Package
-                                it under a new name with a version suffix, such
-                                as {result.outSuffix}_v2, to keep both.
-                              </Trans>
-                            </p>
-                          </div>
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setReplaceOpen(false)}
-                            >
-                              <Trans>Cancel</Trans>
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="destructive"
-                              disabled={installing}
-                              onClick={() => void installMap(true)}
-                            >
-                              <Trans>Replace</Trans>
-                            </Button>
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                    )}
                   </div>
                   {packResult && (
                     <p className="mt-2 break-all text-sm">
@@ -1486,20 +1469,6 @@ export default function CompilePage() {
                   )}
                 </div>
               )}
-              {result && (
-                <div className="border-b border-border bg-card/50 px-4 py-3">
-                  <CompiledPlayability
-                    smfPath={result.smfPath}
-                    outDir={result.outDir}
-                    starts={(mapinfo.startRows ?? [])
-                      .filter((p) => p.x.trim() !== "" && p.z.trim() !== "")
-                      .map((p) => ({ x: Number(p.x), z: Number(p.z) }))
-                      .filter(
-                        (p) => Number.isFinite(p.x) && Number.isFinite(p.z),
-                      )}
-                  />
-                </div>
-              )}
               {runError && (
                 <Alert
                   variant="destructive"
@@ -1540,7 +1509,183 @@ export default function CompilePage() {
               </div>
             </div>
           </div>
-        </div>
+        )}
+      </div>
+
+      {/* The action bar */}
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-card px-3 py-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mr-auto"
+          onClick={() => setOutputOpen((o) => !o)}
+          aria-expanded={outputOpen}
+          aria-controls="compile-output"
+        >
+          {running ? (
+            <Loader2 className="animate-spin" />
+          ) : runError ? (
+            <AlertCircle className="text-destructive" />
+          ) : result ? (
+            <CheckCircle2 className="text-emerald-600 dark:text-emerald-400" />
+          ) : null}
+          {runState}
+          {outputOpen ? <ChevronDown /> : <ChevronUp />}
+        </Button>
+        {running ? (
+          <Button size="sm" variant="outline" onClick={cancel}>
+            <Square /> <Trans>Cancel</Trans>
+          </Button>
+        ) : (
+          <Button size="sm" onClick={run} disabled={!canRun}>
+            <Play className="fill-current" /> <Trans>Compile</Trans>
+          </Button>
+        )}
+        <Popover open={writeMenuOpen} onOpenChange={setWriteMenuOpen}>
+          <PopoverTrigger asChild>
+            <Button size="sm" variant="outline" disabled={!result}>
+              {writing ? <Loader2 className="animate-spin" /> : <FileText />}{" "}
+              <Trans>Write</Trans>
+              <ChevronUp />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            side="top"
+            align="start"
+            className="flex w-auto flex-col gap-1 p-1"
+          >
+            <Button
+              variant="ghost"
+              size="sm"
+              className="justify-start"
+              onClick={() => {
+                setWriteMenuOpen(false);
+                void writeMapinfo();
+              }}
+              disabled={writingMapinfo || writingSplats}
+            >
+              <FileText /> <Trans>Write mapinfo.lua</Trans>
+            </Button>
+            {!skyboxSrc && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="justify-start"
+                onClick={() => {
+                  setWriteMenuOpen(false);
+                  void writeSky();
+                }}
+                disabled={
+                  writingSky || writingMapinfo || writingSplats || packaging
+                }
+              >
+                <Sunrise /> <Trans>Write sky</Trans>
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="justify-start"
+              onClick={() => {
+                setWriteMenuOpen(false);
+                void writeSplats();
+              }}
+              disabled={
+                writingSplats || writingMapinfo || writingSky || packaging
+              }
+            >
+              <Layers /> <Trans>Write splats</Trans>
+            </Button>
+          </PopoverContent>
+        </Popover>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={packageMap}
+          disabled={
+            !result ||
+            packaging ||
+            writingMapinfo ||
+            writingSky ||
+            writingSplats ||
+            installing
+          }
+        >
+          {packaging ? <Loader2 className="animate-spin" /> : <Package />}{" "}
+          <Trans>Package</Trans>
+        </Button>
+        <Popover
+          open={replaceOpen}
+          onOpenChange={(o) => {
+            if (!o) setReplaceOpen(false);
+          }}
+        >
+          <PopoverAnchor asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void installMap(false)}
+              disabled={!packResult || installing || !mapsRoot.path}
+            >
+              {installing ? (
+                <Loader2 className="animate-spin" />
+              ) : (
+                <PackageCheck />
+              )}{" "}
+              <Trans>Install</Trans>
+            </Button>
+          </PopoverAnchor>
+          {packResult && result && (
+            <PopoverContent
+              align="start"
+              side="top"
+              className="flex w-80 flex-col gap-3"
+            >
+              <div className="flex flex-col gap-1">
+                <h3 className="break-words text-sm font-medium">
+                  {t`Replace ${basename(packResult.path)}?`}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  <Trans>
+                    A map with this name is already installed. The engine caches
+                    archives by name, so a changed map under an unchanged name
+                    can confuse it. Package it under a new name with a version
+                    suffix, such as {result.outSuffix}_v2, to keep both.
+                  </Trans>
+                </p>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setReplaceOpen(false)}
+                >
+                  <Trans>Cancel</Trans>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="destructive"
+                  disabled={installing}
+                  onClick={() => void installMap(true)}
+                >
+                  <Trans>Replace</Trans>
+                </Button>
+              </div>
+            </PopoverContent>
+          )}
+        </Popover>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!result}
+          onClick={() => {
+            if (result) mcOpenPath({ path: result.outDir }).catch(() => {});
+          }}
+        >
+          <FolderOpen /> <Trans>Show in folder</Trans>
+        </Button>
       </div>
     </div>
   );

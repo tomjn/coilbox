@@ -5,6 +5,8 @@
 
 /** The preview column's width before the divider is dragged. */
 export const PREVIEW_WIDTH = 720;
+/** The Compile page's settings panel's width before its edge is dragged. */
+export const PANEL_WIDTH = 440;
 /** The narrowest either column gets from a drag. */
 export const MIN_COLUMN = 360;
 /** The output's height under the preview before that divider is dragged. */
