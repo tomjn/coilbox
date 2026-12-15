@@ -36819,6 +36819,10 @@ msgstr "Τίποτα ακόμη. Σχεδιάστε μια βάση στον χ�
 msgid "None yet. Use Alert me on the Battles page to be told when a battle you want appears."
 msgstr "Τίποτα ακόμη. Χρησιμοποιήστε το Ειδοποίηση στη σελίδα Μάχες για να ειδοποιείστε όταν εμφανίζεται μια μάχη που θέλετε."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "none, Lua places the features"
+msgstr ""
+
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
 msgid "None: solar collector"
@@ -61484,6 +61488,10 @@ msgstr "Εγγραφή αλλαγών στο παιχνίδι"
 msgid "write failed"
 msgstr "η εγγραφή απέτυχε"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write features Lua"
+msgstr ""
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -61675,6 +61683,10 @@ msgstr "Δεν γράφτηκε τίποτα στο {dest}."
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr "Η αρχειοθήκη γράφτηκε στο {archiveDir} αλλά η νέα σάρωση δεν τη βρήκε."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the features as Lua"
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy

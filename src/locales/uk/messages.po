@@ -36807,6 +36807,10 @@ msgstr "Ще нічого. Намалюйте базу на мапі або ві
 msgid "None yet. Use Alert me on the Battles page to be told when a battle you want appears."
 msgstr "Ще нічого. Скористайтеся «Сповістити мене» на сторінці матчів, щоб дізнатися, коли з’явиться потрібний матч."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "none, Lua places the features"
+msgstr ""
+
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
 msgid "None: solar collector"
@@ -61453,6 +61457,10 @@ msgstr "Записати зміни в гру"
 msgid "write failed"
 msgstr "не вдалося записати"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write features Lua"
+msgstr ""
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -61644,6 +61652,10 @@ msgstr "У {dest} нічого не записано."
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr "Архів записано в {archiveDir}, але пересканування його не знайшло."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the features as Lua"
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy

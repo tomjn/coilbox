@@ -36807,6 +36807,10 @@ msgstr "Aucun pour l’instant. Dessinez une base sur la carte, ou ouvrez un fic
 msgid "None yet. Use Alert me on the Battles page to be told when a battle you want appears."
 msgstr "Aucune pour l’instant. Utilisez M’alerter sur la page Parties pour être prévenu quand une partie qui vous intéresse apparaît."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "none, Lua places the features"
+msgstr ""
+
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
 msgid "None: solar collector"
@@ -61453,6 +61457,10 @@ msgstr "Écrire les modifications dans le jeu"
 msgid "write failed"
 msgstr "échec de l’écriture"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write features Lua"
+msgstr ""
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -61644,6 +61652,10 @@ msgstr "Rien écrit dans {dest}."
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr "Archive écrite dans {archiveDir} mais la nouvelle analyse ne l’a pas trouvée."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the features as Lua"
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy

@@ -30298,6 +30298,10 @@ msgstr ""
 msgid "None yet. Use Alert me on the Battles page to be told when a battle you want appears."
 msgstr ""
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "none, Lua places the features"
+msgstr ""
+
 #: src/lego/pages/components/ReferencePicker.tsx
 msgid "None: solar collector"
 msgstr ""
@@ -50594,6 +50598,10 @@ msgstr ""
 msgid "write failed"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write features Lua"
+msgstr ""
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "Write into {gameLabel}'s {gameFileName}"
@@ -50748,6 +50756,10 @@ msgstr ""
 
 #: src/play/applyTweakMutatorRoute.ts
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the features as Lua"
 msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx

@@ -224,22 +224,22 @@ pub fn read(folder: &Path, features_file: &str) -> Features {
     out
 }
 
+/// The engine's 16-bit heading for `rot`, the document's angle in degrees,
+/// where 32768 is a half turn.
+pub(crate) fn heading(rot: f64) -> i16 {
+    (rot / 360.0 * 65536.0).round().rem_euclid(65536.0) as u16 as i16
+}
+
 /// The angle to write in a features file so a feature faces `rot`, the
 /// document's angle (0 south, 90 east). The inverse of [`compiled_rotation`].
 ///
-/// The engine's heading for `rot` is `rot / 360 * 65536`, whole, with 32768 a
-/// half turn. `mapcompile` stores `32767 - degrees / 360 * 65535` and the
+/// The engine's [`heading`] for `rot` is what to aim at. `mapcompile` stores `32767 - degrees / 360 * 65535` and the
 /// engine casts that float to a `short`, dropping the fraction toward zero. So
 /// the angle written aims at the middle of the whole heading's cell, so the
 /// cast lands on the nearest heading to `rot`. It reads `180` for a feature
 /// facing south.
 fn file_degrees(rot: f64) -> f64 {
-    let turn = (rot / 360.0 * 65536.0).round().rem_euclid(65536.0);
-    let heading = if turn >= 32768.0 {
-        turn - 65536.0
-    } else {
-        turn
-    };
+    let heading = f64::from(heading(rot));
     let stored = if heading > 0.0 {
         heading + 0.5
     } else {

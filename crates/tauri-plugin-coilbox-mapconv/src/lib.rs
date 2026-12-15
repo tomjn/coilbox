@@ -14,6 +14,7 @@ mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_write;
 mod metal_layout;
+mod placer;
 mod project;
 mod sidecar;
 mod smf;
@@ -1152,6 +1153,44 @@ async fn mc_write_features(folder: String, features: Vec<features::Authored>) ->
     }
 }
 
+/// `mc_write_feature_placer` writes the placed features as Lua that places them
+/// when a match starts, under the root of the map that compiles into `out_dir`.
+/// Each feature is `{ name, x, z, rot }`, `rot` in the document's degrees.
+/// Returns `{ written, removed, kept }`, `kept` saying why nothing was written
+/// when an author's file is in the way.
+#[tauri::command]
+async fn mc_write_feature_placer(out_dir: String, features: Vec<features::Authored>) -> CliResult {
+    placer_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            placer::write(archive::archive_root(Path::new(&out_dir)), &features)
+        })
+        .await,
+    )
+}
+
+/// `mc_remove_feature_placer` removes the files `mc_write_feature_placer` wrote,
+/// for a project that writes its features another way. Same answer.
+#[tauri::command]
+async fn mc_remove_feature_placer(out_dir: String) -> CliResult {
+    placer_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            placer::clear(archive::archive_root(Path::new(&out_dir)))
+        })
+        .await,
+    )
+}
+
+fn placer_result(done: Result<Result<placer::Placement, String>, tauri::Error>) -> CliResult {
+    match done {
+        Ok(Ok(placement)) => match serde_json::to_value(placement) {
+            Ok(value) => CliResult::ok(value),
+            Err(e) => CliResult::err(format!("could not answer with the feature placer: {e}")),
+        },
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("feature placer task failed: {e}")),
+    }
+}
+
 /// `mc_create_project` starts a new map: it makes `<parent>/<name>` and copies
 /// `texture` into it. Returns `{ folder, texture }`, the texture being the copy.
 #[tauri::command]
@@ -1457,6 +1496,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_metal_layout,
             mc_read_features,
             mc_write_features,
+            mc_write_feature_placer,
+            mc_remove_feature_placer,
             mc_decompile,
             mc_cancel,
             mc_open_path,

@@ -477,6 +477,34 @@ export const mcWriteFeatures = defineCommand<
   { path: string }
 >("coilbox-mapconv", "mc_write_features");
 
+/** What writing or removing the feature placer did, by path under the map's
+ * root. `kept` says why nothing was written, when an author's file is in the
+ * way. */
+export interface FeaturePlacerResult {
+  written: string[];
+  removed: string[];
+  kept: string | null;
+}
+
+/**
+ * Write the placed features as Lua that places them when a match starts, under
+ * the root of the map that compiles into `outDir`. `rot` is the document's
+ * degrees. A file there that coilbox did not write is not overwritten.
+ */
+export const mcWriteFeaturePlacer = defineCommand<
+  {
+    outDir: string;
+    features: { name: string; x: number; z: number; rot: number }[];
+  },
+  FeaturePlacerResult
+>("coilbox-mapconv", "mc_write_feature_placer");
+
+/** Remove the files `mcWriteFeaturePlacer` wrote, and no others. */
+export const mcRemoveFeaturePlacer = defineCommand<
+  { outDir: string },
+  FeaturePlacerResult
+>("coilbox-mapconv", "mc_remove_feature_placer");
+
 /**
  * Replace `<folder>/coilbox-map.json` with `text`, through a temporary file and
  * a rename. Refused in a read only content folder.
