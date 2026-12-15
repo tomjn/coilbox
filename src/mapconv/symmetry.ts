@@ -133,6 +133,24 @@ export function mirrored(
     .filter((p) => p.x !== pos.x || p.z !== pos.z);
 }
 
+/**
+ * One function per copy the symmetry makes, each taking a point to its place in
+ * that copy. Unlike {@link mirrored} a point on the axis is answered too, with
+ * itself, so a whole shape can be taken across.
+ */
+export function copyFolds(
+  symmetry: Symmetry,
+  worldWidth: number,
+  worldHeight: number,
+): ((pos: MapPoint) => MapPoint)[] {
+  if (symmetry === "none" || !usable(symmetry, worldWidth, worldHeight)) {
+    return [];
+  }
+  return FOLDS[symmetry].map(
+    (fold) => (pos) => fold.at(pos, worldWidth, worldHeight),
+  );
+}
+
 /** What a feature's copies are given: where, and which way they face. */
 export interface FeatureCopy extends MapPoint {
   rot: number;

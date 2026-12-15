@@ -31,6 +31,7 @@ import {
   Sun,
   Sunrise,
   TreePine,
+  VectorSquare,
   Waves,
 } from "lucide-react";
 import {
@@ -76,12 +77,14 @@ import {
   mcReadSkybox,
   mcReadTeams,
   mcRemoveFeaturePlacer,
+  mcRemoveStartBoxes,
   mcSuggestSources,
   mcWriteFeaturePlacer,
   mcWriteFeatures,
   mcWriteMapinfo,
   mcWriteSkybox,
   mcWriteSplats,
+  mcWriteStartBoxes,
 } from "../bindings";
 import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
@@ -142,6 +145,7 @@ import {
   MipTextureOptions,
   SourceMapsOptions,
 } from "./components/AdvancedOptions";
+import { BoxToolProvider } from "./components/boxToolContext";
 import { FeatureToolProvider } from "./components/featureToolContext";
 import { HelpTip, LearnMore, WIKI } from "./components/Help";
 import { LayerSwitches } from "./components/LayerSwitches";
@@ -180,6 +184,7 @@ import {
 } from "./components/previewLayout";
 import { Section } from "./components/Section";
 import { SymmetrySection } from "./components/SymmetrySection";
+import { useBoxToolState } from "./components/useBoxToolState";
 import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
@@ -384,6 +389,9 @@ export default function CompilePage() {
   const [writingPlacer, setWritingPlacer] = useState(false);
   const [placer, setPlacer] = useState<FeaturePlacerResult | null>(null);
   const [placerError, setPlacerError] = useState<string | null>(null);
+  const [writingBoxes, setWritingBoxes] = useState(false);
+  const [boxFile, setBoxFile] = useState<FeaturePlacerResult | null>(null);
+  const [boxError, setBoxError] = useState<string | null>(null);
   const [packaging, setPackaging] = useState(false);
   const [packResult, setPackResult] = useState<{
     path: string;
@@ -453,6 +461,7 @@ export default function CompilePage() {
     !writingSky &&
     !writingSplats &&
     !writingPlacer &&
+    !writingBoxes &&
     !packaging &&
     !installing &&
     maintexture !== "" &&
@@ -497,6 +506,8 @@ export default function CompilePage() {
     setSplatError(null);
     setPlacer(null);
     setPlacerError(null);
+    setBoxFile(null);
+    setBoxError(null);
     clearPackage();
     setLogLines([]);
     const runId = crypto.randomUUID();
@@ -528,6 +539,9 @@ export default function CompilePage() {
       // Only a project that has chosen a way can have Lua to take away.
       else if (mapDoc.doc.outputs.features !== undefined)
         await removeFeatureLua(outDir);
+      if (writesBoxes) await writeStartBoxes(outDir);
+      else if (mapDoc.doc.outputs.startBoxes !== undefined)
+        await removeStartBoxes(outDir);
       setResult({
         smfPath: res.smfPath,
         outDir,
@@ -590,6 +604,40 @@ export default function CompilePage() {
       if (done.removed.length > 0) clearPackage();
     } catch (e) {
       setPlacerError(errorText(e));
+    }
+  }
+
+  /** Writes the drawn start boxes. Resolves to whether it ran. */
+  async function writeStartBoxes(dir: string): Promise<boolean> {
+    clearPackage();
+    setWritingBoxes(true);
+    setBoxFile(null);
+    setBoxError(null);
+    try {
+      setBoxFile(
+        await mcWriteStartBoxes({
+          outDir: dir,
+          boxes: mapDoc.doc.startBoxes,
+        }),
+      );
+      return true;
+    } catch (e) {
+      setBoxError(errorText(e));
+      return false;
+    } finally {
+      setWritingBoxes(false);
+    }
+  }
+
+  /** Takes away the start box file coilbox wrote. */
+  async function removeStartBoxes(dir: string) {
+    setBoxFile(null);
+    setBoxError(null);
+    try {
+      const done = await mcRemoveStartBoxes({ outDir: dir });
+      if (done.removed.length > 0) clearPackage();
+    } catch (e) {
+      setBoxError(errorText(e));
     }
   }
 
@@ -741,6 +789,7 @@ export default function CompilePage() {
       // packaged where they are now.
       if (featureWay === "lua" && !(await writeFeatureLua(result.outDir)))
         return;
+      if (writesBoxes && !(await writeStartBoxes(result.outDir))) return;
       if (!mapinfoResult && !(await writeMapinfo())) return;
       setPackResult(
         await mcPackMap({
@@ -942,6 +991,19 @@ export default function CompilePage() {
       featureWay !== "lua";
     if (left && outDir) void removeFeatureLua(outDir);
   }, [docFolder, featureWay]);
+  const writesBoxes =
+    mapDoc.ready && docFolder !== "" && mapDoc.doc.outputs.startBoxes === true;
+  // Switching the start box file off takes coilbox's away at once, as choosing
+  // another way for the features does.
+  const lastBoxes = useRef({ folder: docFolder, on: writesBoxes });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the switch is the trigger
+  useEffect(() => {
+    const last = lastBoxes.current;
+    lastBoxes.current = { folder: docFolder, on: writesBoxes };
+    if (last.folder === docFolder && last.on && !writesBoxes && outDir) {
+      void removeStartBoxes(outDir);
+    }
+  }, [docFolder, writesBoxes]);
   const history = useStepHistory();
   function changeDoc(next: MapDoc) {
     if (!mapDoc.ready || next === mapDoc.doc) return;
@@ -1129,6 +1191,34 @@ export default function CompilePage() {
     rule: mirrorRule,
     files: features,
   });
+  // Drawing, moving and removing start boxes under the Start boxes tool.
+  const boxTool = useBoxToolState({
+    active: tool.id === "startBoxes" && mapDoc.ready,
+    handle: sceneHandle,
+    groundAt,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    rule: mirrorRule,
+    outDir,
+    mapName: outSuffix.trim(),
+    // Replaces the rows, which are the form's and so not in the map document.
+    fillStartPositions: (positions) => {
+      const from = startRows;
+      const to = positions.map((p) => ({
+        x: p ? String(Math.round(p.x)) : "",
+        z: p ? String(Math.round(p.z)) : "",
+      }));
+      if (JSON.stringify(from) === JSON.stringify(to)) return;
+      const set = (rows: typeof from) =>
+        setMapinfo((m) => ({ ...m, startRows: rows }));
+      set(to);
+      history.push({ undo: () => set(from), redo: () => set(to) });
+    },
+  });
+  const resetBoxes = boxTool.reset;
+  // A selection or a half drawn box from another project has no place here.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
+  useEffect(() => resetBoxes(), [docFolder, pickId, resetBoxes]);
   const selectFeatures = featureTool.select;
   // A selection from another project would point at features that are not there.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
@@ -1205,7 +1295,9 @@ export default function CompilePage() {
     skyError ??
     splatError ??
     placerError ??
-    placer?.kept;
+    placer?.kept ??
+    boxError ??
+    boxFile?.kept;
   useEffect(() => {
     if (failure) setOutputOpen(true);
   }, [failure]);
@@ -1233,7 +1325,11 @@ export default function CompilePage() {
   const maxHeight = advanced.maxh;
 
   const writing =
-    writingMapinfo || writingSky || writingSplats || writingPlacer;
+    writingMapinfo ||
+    writingSky ||
+    writingSplats ||
+    writingPlacer ||
+    writingBoxes;
   const runState = running
     ? t`Compiling…`
     : runError
@@ -1441,9 +1537,11 @@ export default function CompilePage() {
                   {tool.panel && (
                     <div className="rounded-md border border-border bg-card p-4">
                       <h2 className="mb-3 text-sm font-medium">{tool.label}</h2>
-                      <FeatureToolProvider value={featureTool}>
-                        <tool.panel doc={mapDoc.doc} change={changeDoc} />
-                      </FeatureToolProvider>
+                      <BoxToolProvider value={boxTool}>
+                        <FeatureToolProvider value={featureTool}>
+                          <tool.panel doc={mapDoc.doc} change={changeDoc} />
+                        </FeatureToolProvider>
+                      </BoxToolProvider>
                     </div>
                   )}
                   {mapinfoReadError && (
@@ -1950,6 +2048,16 @@ export default function CompilePage() {
                           {placerError ?? placer?.kept}
                         </p>
                       )}
+                      {boxFile && boxFile.written.length > 0 && (
+                        <p className="mt-2 text-sm">
+                          <Trans>Wrote the start boxes</Trans>
+                        </p>
+                      )}
+                      {(boxError ?? boxFile?.kept) && (
+                        <p className="mt-2 break-words text-sm text-destructive">
+                          {boxError ?? boxFile?.kept}
+                        </p>
+                      )}
                       {splatError && (
                         <p className="mt-2 break-words text-sm text-destructive">
                           {splatError}
@@ -2112,6 +2220,20 @@ export default function CompilePage() {
                     <TreePine /> <Trans>Write features Lua</Trans>
                   </Button>
                 )}
+                {writesBoxes && result && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start"
+                    onClick={() => {
+                      setWriteMenuOpen(false);
+                      void writeStartBoxes(result.outDir);
+                    }}
+                    disabled={writingBoxes || packaging}
+                  >
+                    <VectorSquare /> <Trans>Write start boxes</Trans>
+                  </Button>
+                )}
               </PopoverContent>
             </Popover>
             <Button
@@ -2125,6 +2247,7 @@ export default function CompilePage() {
                 writingSky ||
                 writingSplats ||
                 writingPlacer ||
+                writingBoxes ||
                 installing
               }
             >

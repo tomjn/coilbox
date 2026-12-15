@@ -668,6 +668,11 @@ msgstr "{0, plural, other {変換した # 個のモデルには、置き換え�
 msgid "{0, plural, one {# copy cannot be written into the game's files, so you sent it to the mutator route whole. Writing in place skips it, and you still need a mutator for it:} other {# copies cannot be written into the game's files, so you sent them to the mutator route whole. Writing in place skips them, and you still need a mutator for them:}}"
 msgstr "{0, plural, other {# 個のコピーはゲームのファイルに書き込めないため、まるごとミューテーターの経路に送りました。直接書き込みではこれらは飛ばされるため、引き続きミューテーターが必要です：}}"
 
+#. placeholder {0}: tool.draftCorners
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {# corner} other {# corners}}"
+msgstr ""
+
 #. placeholder {0}: ev.deaths.length - ev.costed
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -1451,6 +1456,11 @@ msgstr "{0, plural, other {このパックには tweakdefs スロットが # 個
 #, fuzzy
 msgid "{0, plural, one {unitsync reported # diagnostic} other {unitsync reported # diagnostics}}"
 msgstr "{0, plural, other {unitsync が # 件の診断を報告しました}}"
+
+#. placeholder {0}: offer.length
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{0, plural, one {Use the box in map_startboxes.lua} other {Use the # boxes in map_startboxes.lua}}"
+msgstr ""
 
 #. placeholder {0}: outcome.changed
 #: src/workshop/pages/components/InPlaceWrite.tsx
@@ -2279,6 +2289,10 @@ msgstr "{copies, plural, other {脚 # 組}}"
 #, fuzzy
 msgid "{copies, plural, one {# turret} other {# turrets}}"
 msgstr "{copies, plural, other {砲塔 # 個}}"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{corners, plural, one {# corner} other {# corners}}"
+msgstr ""
 
 #: src/blueprint/pages/components/LeavingPack.tsx
 #, fuzzy
@@ -11201,6 +11215,10 @@ msgstr "それでも追加"
 msgid "Add as portable"
 msgstr ""
 
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Add box"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -11317,6 +11335,10 @@ msgstr "サーバーを追加"
 #, fuzzy
 msgid "Add spawn"
 msgstr "出現を追加"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Add start point"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -14699,6 +14721,11 @@ msgstr "ボックス"
 #, fuzzy
 msgid "box · {width} × {depth}"
 msgstr "矩形 · {width} × {depth}"
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Box {0}"
+msgstr ""
 
 #: src/startbox/StartBoxPresetsPopover.tsx
 #, fuzzy
@@ -21032,6 +21059,10 @@ msgstr ""
 msgid "Delete analysis"
 msgstr "分析を削除"
 
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Delete box"
+msgstr ""
+
 #: src/downloads/pages/SettingsSection.tsx
 msgid "Delete dropped archives once installed"
 msgstr ""
@@ -22232,6 +22263,10 @@ msgstr "変更をドラッグして移動し、角をドラッグして形を変
 #, fuzzy
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr "マップをドラッグで視点を移動します。クリックで選択し、ドラッグで移動します。右ドラッグでカメラを回転します。"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
+msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -31515,6 +31550,10 @@ msgstr "{replacedName} をログアウトします"
 #, fuzzy
 msgid "long"
 msgstr "長い"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Long name"
+msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/ReplaysPage.tsx
@@ -47683,6 +47722,7 @@ msgstr "衝撃波の伝わる速さ"
 msgid "Shoot at each piece"
 msgstr "各ピースを射撃対象にする"
 
+#: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Short name"
@@ -49389,6 +49429,8 @@ msgid "Start anyway"
 msgstr "それでも開始"
 
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/startbox/StartBoxControls.tsx
 #, fuzzy
 msgid "Start boxes"
@@ -49488,6 +49530,17 @@ msgstr "作成してから、パーツを入れてください。使えるパー
 #: src/onboarding/Wizard.tsx
 msgid "Start playing"
 msgstr "プレイを開始"
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: Math.round(p.x)
+#. placeholder {2}: Math.round(p.z)
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Start point {0}: X {1}, Z {2}"
+msgstr ""
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Start points"
+msgstr ""
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #: src/content/pages/components/MapAggregate.tsx
@@ -51063,6 +51116,10 @@ msgstr "そのリンクは有効な coilbox のプリセットではありませ
 #, fuzzy
 msgid "That one is a change to the unit's own definition rather than to this menu, so it lands in the field list and counts as a field change. Leave it off if that is what you meant, for a unit whose menu is there for something else to turn on."
 msgstr "これはこのメニューではなくユニット自体の定義の変更なので、フィールド一覧に入り、フィールドの変更として数えられます。メニューが別の何かでオンになるユニットの場合など、それが意図どおりならオフのままにしてください。"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "That point is outside the box."
+msgstr ""
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
@@ -59200,6 +59257,10 @@ msgstr "占有範囲を範囲として使う"
 msgid "Use the measured box"
 msgstr "計測したボックスを使う"
 
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Use the start points as start positions"
+msgstr ""
+
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Use the widgets for all games"
@@ -61492,6 +61553,10 @@ msgstr "空を書き込む"
 msgid "Write splats"
 msgstr "スプラットを書き込む"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write start boxes"
+msgstr ""
+
 #: src/multiplayer/admin/MaintenanceSection.tsx
 #, fuzzy
 msgid "Write stats to the server log"
@@ -61505,6 +61570,10 @@ msgstr ""
 #, fuzzy
 msgid "Write the unit script"
 msgstr "ユニットスクリプトを書き出す"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Write the Zero-K start box file"
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -61655,6 +61724,10 @@ msgstr "{archiveDir} にアーカイブを書き出しましたが、再スキ�
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the features as Lua"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the start boxes"
 msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx

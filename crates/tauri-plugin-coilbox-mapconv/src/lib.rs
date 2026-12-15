@@ -19,6 +19,7 @@ mod project;
 mod sidecar;
 mod smf;
 mod splat;
+mod start_boxes;
 
 use image::GenericImageView;
 use picoframe_core::CliResult;
@@ -1180,6 +1181,58 @@ async fn mc_remove_feature_placer(out_dir: String) -> CliResult {
     )
 }
 
+/// `mc_read_start_boxes` reads the boxes in `mapconfig/map_startboxes.lua`
+/// under the root of the map that compiles into `out_dir`. `map_size_x` and
+/// `map_size_z` are the map's size in elmos, which the file may read. `boxes` is
+/// null when the map has no such file.
+#[tauri::command]
+async fn mc_read_start_boxes(
+    out_dir: String,
+    map_name: String,
+    map_size_x: f64,
+    map_size_z: f64,
+) -> CliResult {
+    let game = coilbox_startboxes::GameConstants {
+        map_name,
+        map_size_x,
+        map_size_z,
+    };
+    match tauri::async_runtime::spawn_blocking(move || {
+        start_boxes::read(archive::archive_root(Path::new(&out_dir)), &game)
+    })
+    .await
+    {
+        Ok(Ok(boxes)) => CliResult::ok(serde_json::json!({ "boxes": boxes })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("start box task failed: {e}")),
+    }
+}
+
+/// `mc_write_start_boxes` writes the drawn boxes as
+/// `mapconfig/map_startboxes.lua` under the map's root. With no boxes it removes
+/// the file coilbox wrote. An author's own file is never overwritten.
+#[tauri::command]
+async fn mc_write_start_boxes(out_dir: String, boxes: Vec<start_boxes::Authored>) -> CliResult {
+    placer_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            start_boxes::write(archive::archive_root(Path::new(&out_dir)), &boxes)
+        })
+        .await,
+    )
+}
+
+/// `mc_remove_start_boxes` removes the file `mc_write_start_boxes` wrote, and
+/// no other.
+#[tauri::command]
+async fn mc_remove_start_boxes(out_dir: String) -> CliResult {
+    placer_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            start_boxes::clear(archive::archive_root(Path::new(&out_dir)))
+        })
+        .await,
+    )
+}
+
 fn placer_result(done: Result<Result<placer::Placement, String>, tauri::Error>) -> CliResult {
     match done {
         Ok(Ok(placement)) => match serde_json::to_value(placement) {
@@ -1498,6 +1551,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_features,
             mc_write_feature_placer,
             mc_remove_feature_placer,
+            mc_read_start_boxes,
+            mc_write_start_boxes,
+            mc_remove_start_boxes,
             mc_decompile,
             mc_cancel,
             mc_open_path,
