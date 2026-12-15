@@ -1,30 +1,22 @@
 /**
- * The Compile page's start positions on its 3D preview, where they can be
- * dragged.
+ * Dragging the start positions on the Compile page's 3D preview.
  *
- * Drawn with the scenario editor's start markers, so a start looks the same in
- * both places. A press on a marker takes the pointer from the camera, the
- * marker follows the ground under the pointer, and the new position goes to
- * the form when the pointer is let go. One write per drag, so the form's
- * history is the drop and not every step on the way.
+ * `useStartPositionMarkers` draws them. A press on a marker takes the pointer
+ * from the camera, the marker follows the ground under the pointer, and the new
+ * position goes to the form when the pointer is let go. One write per drag, so
+ * the form's history is the drop and not every step on the way.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import { clampToMap, pointerNdc } from "@/placement/pointer";
 import { sceneToWorld, worldToScene } from "@/placement/scene";
 import {
-  createStartsLayer,
-  type StartsLayer,
-} from "@/scenario/pages/components/startsLayer";
-
-/** An engine position in elmos, from the map's north-west corner. */
-export interface StartPos {
-  x: number;
-  z: number;
-}
+  type StartPos,
+  useStartPositionMarkers,
+} from "./useStartPositionMarkers";
 
 /** How high a dragged marker floats, in elmos, as the starts layer draws it. */
 const LIFT_ELMOS = 6;
@@ -38,40 +30,12 @@ export function useStartPositionDrag(opts: {
   groundAt: ((pos: StartPos) => number) | null;
   onMove: (team: number, pos: StartPos) => void;
 }): void {
-  const { handle, starts, worldWidth, worldHeight, groundAt } = opts;
+  const { handle } = opts;
   // Read when a gesture happens, so a new list or callback does not mean new
   // listeners and a dropped drag.
   const latest = useRef(opts);
   latest.current = opts;
-
-  const [layer, setLayer] = useState<StartsLayer | null>(null);
-  useEffect(() => {
-    if (!handle || worldWidth <= 0 || worldHeight <= 0) return;
-    const built = createStartsLayer({
-      handle,
-      worldWidth,
-      worldHeight,
-      groundAt: (pos) => latest.current.groundAt?.(pos) ?? 0,
-    });
-    setLayer(built);
-    return () => {
-      built.dispose();
-      setLayer(null);
-      handle.render();
-    };
-  }, [handle, worldWidth, worldHeight]);
-
-  // The teams each drawn marker stands for, in the order they were drawn.
-  const drawnTeams = useRef<number[]>([]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `groundAt` is not read here, it is the signal that the ground the markers stand on has arrived
-  useEffect(() => {
-    if (!layer) return;
-    const markers = starts.flatMap((pos, index) =>
-      pos ? [{ index, pos, spawn: null }] : [],
-    );
-    drawnTeams.current = markers.map((m) => m.index);
-    layer.draw(markers);
-  }, [layer, starts, groundAt]);
+  const { layer, drawnTeams } = useStartPositionMarkers(opts);
 
   useEffect(() => {
     if (!handle || !layer) return;
@@ -175,5 +139,5 @@ export function useStartPositionDrag(opts: {
       dom.style.cursor = "";
       handle.controls.enabled = true;
     };
-  }, [handle, layer]);
+  }, [handle, layer, drawnTeams]);
 }
