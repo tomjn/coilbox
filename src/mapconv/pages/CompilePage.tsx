@@ -1143,6 +1143,9 @@ export default function CompilePage() {
   // Placing, moving and removing metal spots under the Metal tool. Each goes to
   // the document through `changeDoc`, so the rail's undo takes it back.
   const [mirrorOn] = useSetting<boolean>(MIRROR_SETTING, true);
+  // The author's Water choice for the 3D view. A blank Min height on a new map
+  // must not turn it off, so the view's own rule is not used here.
+  const [water, setWater] = useSetting<boolean>("mapconv.compile.water", true);
   const mirrorRule: MirrorRule = {
     symmetry,
     worldWidth: textureInfo?.width ?? 0,
@@ -1460,6 +1463,8 @@ export default function CompilePage() {
                         features={featuresShown ? features.set : null}
                         featurePosts
                         featureSwitch={false}
+                        water={water}
+                        onWaterChange={setWater}
                       />
                     ) : (
                       <div className="mx-auto flex h-full max-w-md flex-col justify-center gap-4 overflow-auto">

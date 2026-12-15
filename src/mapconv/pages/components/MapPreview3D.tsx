@@ -401,6 +401,8 @@ export function MapPreview3D({
   enableZoom = true,
   enablePan = true,
   initialWater,
+  water: waterChoice,
+  onWaterChange,
   stillWater = false,
   clearAir = false,
   expandBounds,
@@ -500,6 +502,11 @@ export function MapPreview3D({
   /** Seed the water toggle explicitly (used when the chrome is hidden); undefined
    * falls back to the map's own water heuristic (and to "no water" for wireframe). */
   initialWater?: boolean;
+  /** The Water toggle held by the caller. When given, it replaces the view's own
+   * state, so neither the map's heuristic nor `initialWater` moves it. */
+  water?: boolean;
+  /** Told when the Water toggle is pressed. */
+  onWaterChange?: (water: boolean) => void;
   /**
    * Draw the water as a flat sheet instead of rippling it (issue #2292).
    *
@@ -590,7 +597,8 @@ export function MapPreview3D({
   // Why the map's own skybox is not the sky, when it declared one (issue #1650).
   // Null both for a map that declared none and for one whose skybox is on screen.
   const [skyProblem, setSkyProblem] = useState<SkyboxProblem | null>(null);
-  const [water, setWater] = useState(true);
+  const [ownWater, setWater] = useState(true);
+  const water = waterChoice ?? ownWater;
   const [wireframe, setWireframe] = useState(false);
   const [showFeatures, setShowFeatures] = useState(true);
   // The heights the stage is displacing by, read on the CPU so the features
@@ -1966,7 +1974,10 @@ uniform vec2 wPlane;`,
               <label className="flex items-center gap-2">
                 <Checkbox
                   checked={water}
-                  onCheckedChange={(v) => setWater(v === true)}
+                  onCheckedChange={(v) => {
+                    setWater(v === true);
+                    onWaterChange?.(v === true);
+                  }}
                 />
                 <Trans>Water</Trans>
               </label>
