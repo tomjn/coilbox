@@ -13,6 +13,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -41,6 +42,8 @@ vi.mock("../bindings", () => ({
   mcPackMap: async () => {},
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: m.writeMapinfo,
+  mcReadMapDoc: async () => ({ text: null }),
+  mcWriteMapDoc: async () => {},
 }));
 // The compile streams its log over a channel, which needs the Tauri runtime.
 vi.mock("@tauri-apps/api/core", () => ({
@@ -58,7 +61,7 @@ vi.mock("../drafts", () => ({
   useCompileDraft: () => [m.draft, () => {}],
 }));
 vi.mock("../projects", () => ({
-  useMapProjects: () => ({ upsertProject: () => {} }),
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
 }));
 vi.mock("@/downloads/config", () => ({
   useWriteRoot: () => ({ path: "" }),
@@ -120,8 +123,10 @@ function setup(dir: string, draftExtra: Record<string, unknown> = {}) {
   );
 }
 
+/** The settings panel. Without a preview the map shows two of its fields too. */
+const panel = () => within(screen.getByRole("complementary"));
 const field = (label: string) =>
-  screen.getByLabelText(label) as HTMLInputElement;
+  panel().getByLabelText(label) as HTMLInputElement;
 const number = (name: RegExp) =>
   screen.getByRole("spinbutton", { name }) as HTMLInputElement;
 /** Opens one of the form's sections by its title. */
@@ -129,6 +134,17 @@ const openSection = (title: string) =>
   fireEvent.click(
     screen.getByRole("heading", { name: new RegExp(`^${title}$`) }),
   );
+/** Presses Write mapinfo.lua in the bar's Write menu, once a compile is done. */
+async function writeMapinfo() {
+  const write = screen.getByRole("button", { name: /^Write$/ });
+  await waitFor(() =>
+    expect((write as HTMLButtonElement).disabled).toBe(false),
+  );
+  fireEvent.click(write);
+  fireEvent.click(
+    await screen.findByRole("button", { name: /Write mapinfo.lua/ }),
+  );
+}
 const noclampOn = () =>
   screen
     .getByRole("checkbox", { name: /Disable height clamping/ })
@@ -250,9 +266,7 @@ describe("Recompile over a draft holding another map", () => {
       expect(field("Heightmap (-h)").value).toBe("/hbh/heightmap.png");
     });
     fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));
-    fireEvent.click(
-      await screen.findByRole("button", { name: /Write mapinfo.lua/ }),
-    );
+    await writeMapinfo();
     await waitFor(() => {
       expect(m.writeMapinfo).toHaveBeenCalledTimes(1);
     });
@@ -276,9 +290,7 @@ describe("Recompile over a draft holding another map", () => {
       target: { value: "/next/texture.png" },
     });
     fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));
-    fireEvent.click(
-      await screen.findByRole("button", { name: /Write mapinfo.lua/ }),
-    );
+    await writeMapinfo();
     await waitFor(() => {
       expect(m.writeMapinfo).toHaveBeenCalledTimes(1);
     });
