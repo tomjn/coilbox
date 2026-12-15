@@ -849,7 +849,7 @@ export default function CompilePage() {
         className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 @3xl:grid-cols-[minmax(0,1fr)_var(--preview-w)] @3xl:grid-rows-1"
       >
         {/* Left: form */}
-        <div className="min-h-0 space-y-5 overflow-auto border-b border-border px-6 py-5 @3xl:border-r @3xl:border-b-0">
+        <div className="min-h-0 space-y-5 overflow-auto border-b border-border px-2 py-5 @3xl:border-r @3xl:border-b-0">
           {mapinfoReadError && (
             <Alert variant="warning" className="p-2.5">
               <AlertCircle size={14} />
