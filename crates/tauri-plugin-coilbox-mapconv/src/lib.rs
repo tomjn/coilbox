@@ -10,6 +10,7 @@ mod luapatch;
 mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_write;
+mod project;
 mod sidecar;
 mod smf;
 mod splat;
@@ -953,6 +954,27 @@ async fn mc_package_map(out_dir: String, out_suffix: String) -> CliResult {
     }
 }
 
+/// `mc_create_project` starts a new map: it makes `<parent>/<name>` and copies
+/// `texture` into it. Returns `{ folder, texture }`, the texture being the copy.
+#[tauri::command]
+async fn mc_create_project(parent: String, name: String, texture: String) -> CliResult {
+    if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&parent)) {
+        return CliResult::err(e);
+    }
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        project::create_project(Path::new(&parent), &name, Path::new(&texture))
+    })
+    .await;
+    match result {
+        Ok(Ok(c)) => CliResult::ok(json!({
+            "folder": c.folder.to_string_lossy(),
+            "texture": c.texture.to_string_lossy(),
+        })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("project task failed: {e}")),
+    }
+}
+
 /// `mc_install_map` copies a packed `.sdz` into `<rootPath>/maps/`. Returns
 /// `{ installed, replaced, path }`. When an archive with that name is already
 /// there and `replace` is not set, nothing is copied and `installed` is false.
@@ -1219,6 +1241,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_splats,
             mc_package_map,
             mc_install_map,
+            mc_create_project,
             mc_decompile,
             mc_cancel,
             mc_open_path,

@@ -9945,6 +9945,10 @@ msgstr ""
 msgid "Also stamp the engine version"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "also the project folder's name"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Also write a .glb"
 msgstr ""
@@ -14126,6 +14130,7 @@ msgstr ""
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
@@ -15182,7 +15187,6 @@ msgstr ""
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
-#: src/mapconv/pages/ProjectsPage.tsx
 msgid "Compile"
 msgstr ""
 
@@ -16369,6 +16373,7 @@ msgid "Couldn't join {channel}"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
 msgid "Couldn't locate this map's archive on disk."
 msgstr ""
 
@@ -16529,6 +16534,10 @@ msgstr ""
 msgid "Create folder at {standardPath}"
 msgstr ""
 
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Create from existing map"
+msgstr ""
+
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 msgid "Create from replay"
 msgstr ""
@@ -16549,6 +16558,7 @@ msgstr ""
 msgid "Create profile.json"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 msgid "Create project"
 msgstr ""
@@ -16951,10 +16961,6 @@ msgstr ""
 
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Decompile map"
-msgstr ""
-
-#: src/mapconv/pages/ProjectsPage.tsx
-msgid "Decompile or compile a map and it'll appear here, or import an existing <0>.sdd</0> folder."
 msgstr ""
 
 #: src/mapconv/pages/DecompilePage.tsx
@@ -23177,6 +23183,7 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Images"
 msgstr ""
 
@@ -23223,10 +23230,6 @@ msgstr ""
 #: src/uberstress/pages/HistoryPage.tsx
 #: src/workshop/pages/ProjectsPage.tsx
 msgid "Import"
-msgstr ""
-
-#: src/mapconv/pages/ProjectsPage.tsx
-msgid "Import .sdd folder…"
 msgstr ""
 
 #: src/play/ChobbyPresetsView.tsx
@@ -25676,6 +25679,7 @@ msgid "Local tweak-slot mod option"
 msgstr ""
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 msgid "Location"
@@ -26276,6 +26280,10 @@ msgstr ""
 msgid "Map missing"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Map name"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Map not found."
 msgstr ""
@@ -26403,6 +26411,11 @@ msgstr ""
 msgid "mapinfo.lua keys the engine warns on"
 msgstr ""
 
+#: src/mapconv/index.ts
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Mapping projects"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #: src/mapconv/index.ts
 msgid "Mapping tools"
@@ -26443,10 +26456,6 @@ msgstr ""
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Maps the hub is missing"
-msgstr ""
-
-#: src/mapconv/pages/ProjectsPage.tsx
-msgid "Maps you've decompiled or compiled. Open one to recompile with its remembered options, or reveal its folder. Decompiling extracts to a <0>.sdd</0> directory the engine can load directly."
 msgstr ""
 
 #: src/content/pages/PlayerDossierPage.tsx
@@ -27821,6 +27830,10 @@ msgstr ""
 
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 msgid "Name or key"
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Name the map, pick where its folder goes and its texture."
 msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -29439,10 +29452,6 @@ msgstr ""
 #. placeholder {0}: search.trim()
 #: src/workshop/pages/ProjectsPage.tsx
 msgid "No projects match \"{0}\"."
-msgstr ""
-
-#: src/mapconv/pages/ProjectsPage.tsx
-msgid "No projects yet."
 msgstr ""
 
 #: src/downloads/pages/components/RapidBrowser.tsx
@@ -31614,6 +31623,7 @@ msgstr ""
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
 #: src/multiplayer/battles/BattleList.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -31788,6 +31798,10 @@ msgstr ""
 
 #: src/lego/pages/ProjectsPage.tsx
 msgid "Open from a game"
+msgstr ""
+
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Open from folder"
 msgstr ""
 
 #: src/content/pages/components/LuaRepl.tsx
@@ -33992,7 +34006,6 @@ msgid "Projectiles per shot"
 msgstr ""
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/ProjectsPage.tsx
 #: src/workshop/pages/UnitPage.tsx
 msgid "Projects"
 msgstr ""
@@ -40423,6 +40436,11 @@ msgstr ""
 msgid "Start a conquest"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Start a new project"
+msgstr ""
+
 #: src/multiplayer/chat/PartySection.tsx
 msgid "Start a party"
 msgstr ""
@@ -41631,6 +41649,7 @@ msgstr ""
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/explosionGenerators.ts
 msgid "Texture"
 msgstr ""
@@ -43564,6 +43583,10 @@ msgstr ""
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "the map's colour image · each side a multiple of 1024px"
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
@@ -43923,6 +43946,10 @@ msgstr ""
 #. placeholder {0}: check.key
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "The project already has an effect called {0}."
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "the project folder is made inside this one"
 msgstr ""
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx

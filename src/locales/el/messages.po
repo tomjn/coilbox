@@ -12116,6 +12116,10 @@ msgstr "Αναπαραγωγή και της έκρηξης της ίδιας τ
 msgid "Also stamp the engine version"
 msgstr "Σήμανση και της έκδοσης μηχανής"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "also the project folder's name"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Also write a .glb"
@@ -17185,6 +17189,7 @@ msgstr ""
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
@@ -18467,7 +18472,6 @@ msgstr "μεταγλώττιση"
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
-#: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Compile"
 msgstr "Μεταγλώττιση"
@@ -19919,6 +19923,7 @@ msgid "Couldn't join {channel}"
 msgstr "Δεν ήταν δυνατή η είσοδος στο {channel}"
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Couldn't locate this map's archive on disk."
 msgstr "Δεν ήταν δυνατός ο εντοπισμός της αρχειοθήκης αυτού του χάρτη στον δίσκο."
@@ -20115,6 +20120,10 @@ msgstr "Δημιουργία φακέλου περιεχομένου"
 msgid "Create folder at {standardPath}"
 msgstr "Δημιουργία φακέλου στο {standardPath}"
 
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Create from existing map"
+msgstr ""
+
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
 msgid "Create from replay"
@@ -20140,6 +20149,7 @@ msgstr "Δημιουργία κωδικού πακέτου"
 msgid "Create profile.json"
 msgstr "Δημιουργία profile.json"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "Create project"
@@ -20634,11 +20644,6 @@ msgstr "Απομεταγλώττιση"
 #, fuzzy
 msgid "Decompile map"
 msgstr "Απομεταγλώττιση χάρτη"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Decompile or compile a map and it'll appear here, or import an existing <0>.sdd</0> folder."
-msgstr "Απομεταγλωττίστε ή μεταγλωττίστε έναν χάρτη και θα εμφανιστεί εδώ, ή εισαγάγετε έναν υπάρχοντα φάκελο <0>.sdd</0>."
 
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -28182,6 +28187,7 @@ msgstr "Εικόνα ή βίντεο"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
 msgid "Images"
 msgstr "Εικόνες"
@@ -28238,11 +28244,6 @@ msgstr "Ένταση ήχου πρόσκρουσης (κάτω από το νε�
 #, fuzzy
 msgid "Import"
 msgstr "Εισαγωγή"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Import .sdd folder…"
-msgstr "Εισαγωγή φακέλου .sdd…"
 
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
@@ -31239,6 +31240,7 @@ msgid "Local tweak-slot mod option"
 msgstr "Τοπική επιλογή mod θέσης τροποποίησης"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #, fuzzy
@@ -31957,6 +31959,10 @@ msgstr "Μικροχάρτης"
 msgid "Map missing"
 msgstr "Λείπει ο χάρτης"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Map name"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Map not found."
@@ -32109,6 +32115,11 @@ msgstr "Χάρτης: {title}"
 msgid "mapinfo.lua keys the engine warns on"
 msgstr "Κλειδιά του mapinfo.lua για τα οποία προειδοποιεί η μηχανή"
 
+#: src/mapconv/index.ts
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Mapping projects"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #: src/mapconv/index.ts
 #, fuzzy
@@ -32157,11 +32168,6 @@ msgstr "Χάρτες που δεν ήταν δυνατό να καταγραφο
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Maps the hub is missing"
 msgstr ""
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Maps you've decompiled or compiled. Open one to recompile with its remembered options, or reveal its folder. Decompiling extracts to a <0>.sdd</0> directory the engine can load directly."
-msgstr "Χάρτες που έχετε απομεταγλωττίσει ή μεταγλωττίσει. Ανοίξτε έναν για να τον μεταγλωττίσετε ξανά με τις αποθηκευμένες επιλογές του ή για να εμφανίσετε τον φάκελό του. Η απομεταγλώττιση εξάγει σε φάκελο <0>.sdd</0> που η μηχανή μπορεί να φορτώσει απευθείας."
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -33820,6 +33826,10 @@ msgstr "Όνομα μοντέλου για το βλήμα. Χωρίς αυτό,
 #, fuzzy
 msgid "Name or key"
 msgstr "Όνομα ή κλειδί"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Name the map, pick where its folder goes and its texture."
+msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "Name this copy"
@@ -35809,11 +35819,6 @@ msgstr "Κανένα έργο για το {gameName} ακόμη"
 #, fuzzy
 msgid "No projects match \"{0}\"."
 msgstr "Κανένα έργο δεν ταιριάζει με «{0}»."
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "No projects yet."
-msgstr "Κανένα έργο ακόμη."
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 #, fuzzy
@@ -38476,6 +38481,7 @@ msgstr "Opcodes"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
 #: src/multiplayer/battles/BattleList.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -38689,6 +38695,10 @@ msgstr "Άνοιγμα φακέλου"
 #, fuzzy
 msgid "Open from a game"
 msgstr "Άνοιγμα από παιχνίδι"
+
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Open from folder"
+msgstr ""
 
 #: src/content/pages/components/LuaRepl.tsx
 #, fuzzy
@@ -41378,7 +41388,6 @@ msgid "Projectiles per shot"
 msgstr "Βλήματα ανά βολή"
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/ProjectsPage.tsx
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Projects"
@@ -49183,6 +49192,11 @@ msgstr "εκκίνηση {number}"
 msgid "Start a conquest"
 msgstr "Έναρξη Κατάκτησης"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Start a new project"
+msgstr ""
+
 #: src/multiplayer/chat/PartySection.tsx
 #, fuzzy
 msgid "Start a party"
@@ -50659,6 +50673,7 @@ msgstr "αρχείο κειμένου, ένα αντικείμενο ανά γρ
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Texture"
@@ -52998,6 +53013,10 @@ msgstr "Ο χάρτης δεν εισήχθη. {refusal}"
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "Ο χάρτης δεν εισήχθη. Διορθώστε τα παρακάτω στον φάκελο του χάρτη, συμπιέστε τον ξανά σε zip και εισαγάγετε το νέο zip."
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "the map's colour image · each side a multiple of 1024px"
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
@@ -53431,6 +53450,10 @@ msgstr "Το `icon` του προφίλ δεν εφαρμόστηκε"
 #, fuzzy
 msgid "The project already has an effect called {0}."
 msgstr "Το έργο έχει ήδη εφέ με όνομα {0}."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "the project folder is made inside this one"
+msgstr ""
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #, fuzzy

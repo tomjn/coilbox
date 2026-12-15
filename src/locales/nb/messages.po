@@ -12116,6 +12116,10 @@ msgstr "Spill også motorens egen eksplosjon"
 msgid "Also stamp the engine version"
 msgstr "Stemple også motorversjonen"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "also the project folder's name"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Also write a .glb"
@@ -17185,6 +17189,7 @@ msgstr ""
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
@@ -18467,7 +18472,6 @@ msgstr "kompiler"
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
-#: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Compile"
 msgstr "Kompiler"
@@ -19919,6 +19923,7 @@ msgid "Couldn't join {channel}"
 msgstr "Kunne ikke bli med i {channel}"
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Couldn't locate this map's archive on disk."
 msgstr "Fant ikke arkivet til dette kartet på disken."
@@ -20115,6 +20120,10 @@ msgstr "Opprett innholdsmappe"
 msgid "Create folder at {standardPath}"
 msgstr "Opprett mappe i {standardPath}"
 
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Create from existing map"
+msgstr ""
+
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
 msgid "Create from replay"
@@ -20140,6 +20149,7 @@ msgstr "Opprett pakkekode"
 msgid "Create profile.json"
 msgstr "Opprett profile.json"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "Create project"
@@ -20634,11 +20644,6 @@ msgstr "Dekompiler"
 #, fuzzy
 msgid "Decompile map"
 msgstr "Dekompiler kart"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Decompile or compile a map and it'll appear here, or import an existing <0>.sdd</0> folder."
-msgstr "Dekompiler eller kompiler et kart, så dukker det opp her, eller importer en eksisterende <0>.sdd</0>-mappe."
 
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -28182,6 +28187,7 @@ msgstr "Bilde eller video"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
 msgid "Images"
 msgstr "Bilder"
@@ -28238,11 +28244,6 @@ msgstr "Volum på trefflyd (under vann)"
 #, fuzzy
 msgid "Import"
 msgstr "Importer"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Import .sdd folder…"
-msgstr "Importer .sdd-mappe…"
 
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
@@ -31239,6 +31240,7 @@ msgid "Local tweak-slot mod option"
 msgstr "Lokalt modvalg for justeringsplass"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #, fuzzy
@@ -31957,6 +31959,10 @@ msgstr "Minikart for kartet"
 msgid "Map missing"
 msgstr "Kart mangler"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Map name"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Map not found."
@@ -32109,6 +32115,11 @@ msgstr "Kart: {title}"
 msgid "mapinfo.lua keys the engine warns on"
 msgstr "mapinfo.lua-nøkler motoren advarer om"
 
+#: src/mapconv/index.ts
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Mapping projects"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #: src/mapconv/index.ts
 #, fuzzy
@@ -32157,11 +32168,6 @@ msgstr "Kart som ikke kunne listes opp"
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Maps the hub is missing"
 msgstr ""
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Maps you've decompiled or compiled. Open one to recompile with its remembered options, or reveal its folder. Decompiling extracts to a <0>.sdd</0> directory the engine can load directly."
-msgstr "Kart du har dekompilert eller kompilert. Åpne et for å kompilere det på nytt med de lagrede valgene, eller vis mappen. Dekompilering pakker ut til en <0>.sdd</0>-mappe som motoren kan laste direkte."
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -33820,6 +33826,10 @@ msgstr "Navnet på en modell som skal brukes for prosjektilet. Uten en faller v�
 #, fuzzy
 msgid "Name or key"
 msgstr "Navn eller nøkkel"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Name the map, pick where its folder goes and its texture."
+msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "Name this copy"
@@ -35809,11 +35819,6 @@ msgstr "Ingen prosjekter for {gameName} ennå"
 #, fuzzy
 msgid "No projects match \"{0}\"."
 msgstr "Ingen prosjekter passer til «{0}»."
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "No projects yet."
-msgstr "Ingen prosjekter ennå."
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 #, fuzzy
@@ -38476,6 +38481,7 @@ msgstr "Opkoder"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
 #: src/multiplayer/battles/BattleList.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -38689,6 +38695,10 @@ msgstr "Åpne mappe"
 #, fuzzy
 msgid "Open from a game"
 msgstr "Åpne fra et spill"
+
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Open from folder"
+msgstr ""
 
 #: src/content/pages/components/LuaRepl.tsx
 #, fuzzy
@@ -41378,7 +41388,6 @@ msgid "Projectiles per shot"
 msgstr "Prosjektiler per skudd"
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/ProjectsPage.tsx
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Projects"
@@ -49183,6 +49192,11 @@ msgstr "start {number}"
 msgid "Start a conquest"
 msgstr "Start en erobring"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Start a new project"
+msgstr ""
+
 #: src/multiplayer/chat/PartySection.tsx
 #, fuzzy
 msgid "Start a party"
@@ -50659,6 +50673,7 @@ msgstr "tekstfil, ett kartobjekt per linje: [tdfname] [x] [y] [z] [rotation]"
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Texture"
@@ -52998,6 +53013,10 @@ msgstr "Kartet ble ikke importert. {refusal}"
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "Kartet ble ikke importert. Rett følgende i kartmappen, pakk den som zip på nytt og importer den nye zip-filen."
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "the map's colour image · each side a multiple of 1024px"
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
@@ -53431,6 +53450,10 @@ msgstr "Profilens `icon` ble ikke brukt"
 #, fuzzy
 msgid "The project already has an effect called {0}."
 msgstr "Prosjektet har allerede en effekt kalt {0}."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "the project folder is made inside this one"
+msgstr ""
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #, fuzzy

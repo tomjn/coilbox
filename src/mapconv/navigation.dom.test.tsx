@@ -107,14 +107,14 @@ afterEach(() => {
 });
 
 describe.each([
-  ["/mapconv/compile", "Compile"],
-  ["/mapconv/decompile", "Decompile"],
-  ["/mapconv/projects", "Projects"],
-])("%s", (path, page) => {
+  ["/mapconv/compile", "Compile", "Compile"],
+  ["/mapconv/decompile", "Decompile", "Decompile"],
+  ["/mapconv/projects", "Mapping projects", "Projects"],
+])("%s", (path, crumb, navLabel) => {
   it("has its own crumb and is the one page the sidebar highlights", async () => {
     open(path);
-    await waitFor(() => expect(trail()).toBe(`Mapping tools/${page}`));
-    expect(highlighted()).toEqual([page]);
+    await waitFor(() => expect(trail()).toBe(`Mapping tools/${crumb}`));
+    expect(highlighted()).toEqual([navLabel]);
   });
 });
 
@@ -163,9 +163,18 @@ describe("ways into Compile", () => {
     ],
   ])("carries project %i's state from Projects", async (index, state) => {
     open("/mapconv/projects");
-    const buttons = await screen.findAllByRole("button", { name: /^Compile$/ });
+    const buttons = await screen.findAllByRole("button", { name: /^Open$/ });
     fireEvent.click(buttons[index]);
     expect(await compileState()).toEqual(state);
     expect(window.location.hash).toBe("#/mapconv/compile");
+  });
+
+  it("opens a project from its name", async () => {
+    open("/mapconv/projects");
+    fireEvent.click(await screen.findByRole("link", { name: "Compiled map" }));
+    expect(await compileState()).toEqual({
+      seedOpts: { maintexture: "/maps/c.png" },
+      seedOutDir: "/maps/c.sdd",
+    });
   });
 });

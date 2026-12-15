@@ -19,6 +19,7 @@ permissions = [
   "allow-mc-write-splats",
   "allow-mc-package-map",
   "allow-mc-install-map",
+  "allow-mc-create-project",
   "allow-mc-decompile",
   "allow-mc-cancel",
   "allow-mc-open-path",

@@ -9946,6 +9946,10 @@ msgstr "Also play the engine's own explosion"
 msgid "Also stamp the engine version"
 msgstr "Also stamp the engine version"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "also the project folder's name"
+msgstr "also the project folder's name"
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Also write a .glb"
 msgstr "Also write a .glb"
@@ -14127,6 +14131,7 @@ msgstr "Cloak radius"
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
@@ -15183,7 +15188,6 @@ msgstr "compile"
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
-#: src/mapconv/pages/ProjectsPage.tsx
 msgid "Compile"
 msgstr "Compile"
 
@@ -16370,6 +16374,7 @@ msgid "Couldn't join {channel}"
 msgstr "Couldn't join {channel}"
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
 msgid "Couldn't locate this map's archive on disk."
 msgstr "Couldn't locate this map's archive on disk."
 
@@ -16530,6 +16535,10 @@ msgstr "Create content folder"
 msgid "Create folder at {standardPath}"
 msgstr "Create folder at {standardPath}"
 
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Create from existing map"
+msgstr "Create from existing map"
+
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 msgid "Create from replay"
 msgstr "Create from replay"
@@ -16550,6 +16559,7 @@ msgstr "Create pack code"
 msgid "Create profile.json"
 msgstr "Create profile.json"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 msgid "Create project"
 msgstr "Create project"
@@ -16953,10 +16963,6 @@ msgstr "Decompile"
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Decompile map"
 msgstr "Decompile map"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-msgid "Decompile or compile a map and it'll appear here, or import an existing <0>.sdd</0> folder."
-msgstr "Decompile or compile a map and it'll appear here, or import an existing <0>.sdd</0> folder."
 
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Decompile output streams here."
@@ -23178,6 +23184,7 @@ msgstr "Image or video"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Images"
 msgstr "Images"
 
@@ -23225,10 +23232,6 @@ msgstr "Impact sound volume (underwater)"
 #: src/workshop/pages/ProjectsPage.tsx
 msgid "Import"
 msgstr "Import"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-msgid "Import .sdd folder…"
-msgstr "Import .sdd folder…"
 
 #: src/play/ChobbyPresetsView.tsx
 msgid "Import {name}"
@@ -25677,6 +25680,7 @@ msgid "Local tweak-slot mod option"
 msgstr "Local tweak-slot mod option"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 msgid "Location"
@@ -26277,6 +26281,10 @@ msgstr "Map minimap"
 msgid "Map missing"
 msgstr "Map missing"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Map name"
+msgstr "Map name"
+
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Map not found."
 msgstr "Map not found."
@@ -26404,6 +26412,11 @@ msgstr "Map: {title}"
 msgid "mapinfo.lua keys the engine warns on"
 msgstr "mapinfo.lua keys the engine warns on"
 
+#: src/mapconv/index.ts
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Mapping projects"
+msgstr "Mapping projects"
+
 #: src/general/FeatureToggles.tsx
 #: src/mapconv/index.ts
 msgid "Mapping tools"
@@ -26445,10 +26458,6 @@ msgstr "Maps that could not be listed"
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Maps the hub is missing"
 msgstr "Maps the hub is missing"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-msgid "Maps you've decompiled or compiled. Open one to recompile with its remembered options, or reveal its folder. Decompiling extracts to a <0>.sdd</0> directory the engine can load directly."
-msgstr "Maps you've decompiled or compiled. Open one to recompile with its remembered options, or reveal its folder. Decompiling extracts to a <0>.sdd</0> directory the engine can load directly."
 
 #: src/content/pages/PlayerDossierPage.tsx
 msgid "Maps you've shared"
@@ -27823,6 +27832,10 @@ msgstr "Name of a model to use for the projectile. Without one, the weapon falls
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 msgid "Name or key"
 msgstr "Name or key"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Name the map, pick where its folder goes and its texture."
+msgstr "Name the map, pick where its folder goes and its texture."
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "Name this copy"
@@ -29441,10 +29454,6 @@ msgstr "No projects for {gameName} yet"
 #: src/workshop/pages/ProjectsPage.tsx
 msgid "No projects match \"{0}\"."
 msgstr "No projects match \"{0}\"."
-
-#: src/mapconv/pages/ProjectsPage.tsx
-msgid "No projects yet."
-msgstr "No projects yet."
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 msgid "No rapid repositories configured. Add one in <0>Sources settings</0>."
@@ -31615,6 +31624,7 @@ msgstr "Opcodes"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
 #: src/multiplayer/battles/BattleList.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -31790,6 +31800,10 @@ msgstr "Open folder"
 #: src/lego/pages/ProjectsPage.tsx
 msgid "Open from a game"
 msgstr "Open from a game"
+
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Open from folder"
+msgstr "Open from folder"
 
 #: src/content/pages/components/LuaRepl.tsx
 msgid "Open full page"
@@ -33993,7 +34007,6 @@ msgid "Projectiles per shot"
 msgstr "Projectiles per shot"
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/ProjectsPage.tsx
 #: src/workshop/pages/UnitPage.tsx
 msgid "Projects"
 msgstr "Projects"
@@ -40424,6 +40437,11 @@ msgstr "start {number}"
 msgid "Start a conquest"
 msgstr "Start a conquest"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Start a new project"
+msgstr "Start a new project"
+
 #: src/multiplayer/chat/PartySection.tsx
 msgid "Start a party"
 msgstr "Start a party"
@@ -41632,6 +41650,7 @@ msgstr "text file; one feature per line: [tdfname] [x] [y] [z] [rotation]"
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/explosionGenerators.ts
 msgid "Texture"
 msgstr "Texture"
@@ -43565,6 +43584,10 @@ msgstr "The map was not imported. {refusal}"
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "the map's colour image · each side a multiple of 1024px"
+msgstr "the map's colour image · each side a multiple of 1024px"
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr "The map's settings could not be read, so the map info fields start empty."
@@ -43925,6 +43948,10 @@ msgstr "The profile's `icon` was not applied"
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "The project already has an effect called {0}."
 msgstr "The project already has an effect called {0}."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "the project folder is made inside this one"
+msgstr "the project folder is made inside this one"
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 msgid "The project's weapon library is empty. Add weapons from the Weapons button at the top of the page."

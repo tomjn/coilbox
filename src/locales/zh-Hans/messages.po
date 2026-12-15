@@ -12115,6 +12115,10 @@ msgstr "同时播放引擎自身的爆炸"
 msgid "Also stamp the engine version"
 msgstr "同时记录引擎版本"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "also the project folder's name"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Also write a .glb"
@@ -17182,6 +17186,7 @@ msgstr ""
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
@@ -18463,7 +18468,6 @@ msgstr "编译"
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/CompilePage.tsx
-#: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Compile"
 msgstr "编译"
@@ -19915,6 +19919,7 @@ msgid "Couldn't join {channel}"
 msgstr "无法加入 {channel}"
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Couldn't locate this map's archive on disk."
 msgstr "无法在磁盘上找到此地图的归档。"
@@ -20111,6 +20116,10 @@ msgstr "创建内容文件夹"
 msgid "Create folder at {standardPath}"
 msgstr "在 {standardPath} 创建文件夹"
 
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Create from existing map"
+msgstr ""
+
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
 msgid "Create from replay"
@@ -20136,6 +20145,7 @@ msgstr "生成包代码"
 msgid "Create profile.json"
 msgstr "创建 profile.json"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "Create project"
@@ -20630,11 +20640,6 @@ msgstr "反编译"
 #, fuzzy
 msgid "Decompile map"
 msgstr "反编译地图"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Decompile or compile a map and it'll appear here, or import an existing <0>.sdd</0> folder."
-msgstr "反编译或编译地图后，它会出现在这里，你也可以导入现有的 <0>.sdd</0> 文件夹。"
 
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -28174,6 +28179,7 @@ msgstr "图片或视频"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
 msgid "Images"
 msgstr "图片"
@@ -28230,11 +28236,6 @@ msgstr "命中音效音量（水下）"
 #, fuzzy
 msgid "Import"
 msgstr "导入"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Import .sdd folder…"
-msgstr "导入 .sdd 文件夹…"
 
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
@@ -31229,6 +31230,7 @@ msgid "Local tweak-slot mod option"
 msgstr "本地调整槽位模组选项"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #, fuzzy
@@ -31946,6 +31948,10 @@ msgstr "小地图"
 msgid "Map missing"
 msgstr "缺少地图"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Map name"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Map not found."
@@ -32098,6 +32104,11 @@ msgstr "地图：{title}"
 msgid "mapinfo.lua keys the engine warns on"
 msgstr "引擎会警告的 mapinfo.lua 键"
 
+#: src/mapconv/index.ts
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Mapping projects"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #: src/mapconv/index.ts
 #, fuzzy
@@ -32146,11 +32157,6 @@ msgstr "无法列出的地图"
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Maps the hub is missing"
 msgstr ""
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Maps you've decompiled or compiled. Open one to recompile with its remembered options, or reveal its folder. Decompiling extracts to a <0>.sdd</0> directory the engine can load directly."
-msgstr "你反编译或编译过的地图。打开一张即可用记住的选项重新编译，或在文件夹中显示。反编译会解压到引擎可直接加载的 <0>.sdd</0> 目录。"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -33808,6 +33814,10 @@ msgstr "弹体使用的模型名称。如果没有，武器会退回使用 2D �
 #, fuzzy
 msgid "Name or key"
 msgstr "名称或键"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Name the map, pick where its folder goes and its texture."
+msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "Name this copy"
@@ -35797,11 +35807,6 @@ msgstr "还没有 {gameName} 的项目"
 #, fuzzy
 msgid "No projects match \"{0}\"."
 msgstr "没有与“{0}”匹配的项目。"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "No projects yet."
-msgstr "还没有项目。"
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 #, fuzzy
@@ -38462,6 +38467,7 @@ msgstr "操作码"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
 #: src/multiplayer/battles/BattleList.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -38675,6 +38681,10 @@ msgstr "打开文件夹"
 #, fuzzy
 msgid "Open from a game"
 msgstr "从游戏中打开"
+
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Open from folder"
+msgstr ""
 
 #: src/content/pages/components/LuaRepl.tsx
 #, fuzzy
@@ -41361,7 +41371,6 @@ msgid "Projectiles per shot"
 msgstr "每发弹体数"
 
 #: src/mapconv/index.ts
-#: src/mapconv/pages/ProjectsPage.tsx
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Projects"
@@ -49154,6 +49163,11 @@ msgstr "出生点 {number}"
 msgid "Start a conquest"
 msgstr "开始征服"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/ProjectsPage.tsx
+msgid "Start a new project"
+msgstr ""
+
 #: src/multiplayer/chat/PartySection.tsx
 #, fuzzy
 msgid "Start a party"
@@ -50629,6 +50643,7 @@ msgstr "文本文件，每行一个物体：[tdfname] [x] [y] [z] [rotation]"
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Texture"
@@ -52968,6 +52983,10 @@ msgstr "地图未导入。{refusal}"
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "地图未导入。请在地图文件夹中修复以下问题，重新压缩后导入新的 zip。"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "the map's colour image · each side a multiple of 1024px"
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
@@ -53401,6 +53420,10 @@ msgstr "未应用配置档案的 `icon`"
 #, fuzzy
 msgid "The project already has an effect called {0}."
 msgstr "项目中已有名为 {0} 的效果。"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "the project folder is made inside this one"
+msgstr ""
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #, fuzzy
