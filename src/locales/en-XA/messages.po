@@ -43549,6 +43549,10 @@ msgstr ""
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's settings could not be read, so the map info fields start empty."
+msgstr ""
+
 #: src/multiplayer/pages/BattleRoomPage.tsx
 msgid "The match has started"
 msgstr ""

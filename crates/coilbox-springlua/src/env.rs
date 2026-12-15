@@ -77,6 +77,7 @@ fn install_spring_stub(lua: &Lua) -> mlua::Result<()> {
 /// - a `_G` `__index` that records reads of undefined globals into
 ///   `__missing_globals` (diagnostics: shows what `Spring.*`/globals a file
 ///   wanted that we don't stub) while returning nil — graceful, not silent.
+/// - a `getfenv` that only returns `_G`.
 fn bootstrap(lua: &Lua) -> mlua::Result<()> {
     lua.load(
         r#"
@@ -90,6 +91,12 @@ fn bootstrap(lua: &Lua) -> mlua::Result<()> {
             return r
         end
 
+        -- The standard map template shares its table with included files through
+        -- `getfenv()`. The real one is removed above, and this one can only hand
+        -- back the globals.
+        local globals = _G
+        function getfenv() return globals end
+
         local _missing = {}
         __missing_globals = _missing
         setmetatable(_G, {
@@ -102,4 +109,27 @@ fn bootstrap(lua: &Lua) -> mlua::Result<()> {
     )
     .set_name("springlua:bootstrap")
     .exec()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn getfenv_only_ever_hands_back_the_globals_and_setfenv_is_gone() {
+        let lua = sandbox(Path::new("."), Arc::default()).unwrap();
+        lua.load(
+            r#"
+            local function inner()
+                getfenv()["shared"] = 1
+                assert(getfenv(0) == _G and getfenv(2) == _G and getfenv(print) == _G)
+            end
+            inner()
+            assert(shared == 1)
+            assert(setfenv == nil and loadstring == nil)
+            "#,
+        )
+        .exec()
+        .unwrap();
+    }
 }

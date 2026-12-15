@@ -52953,6 +52953,10 @@ msgstr "マップはインポートされませんでした。{refusal}"
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "マップはインポートされませんでした。マップのフォルダーで次の点を修正し、もう一度 zip にして新しい zip をインポートしてください。"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's settings could not be read, so the map info fields start empty."
+msgstr ""
+
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
 msgid "The match has started"

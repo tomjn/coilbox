@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   countMapinfo,
   defaultMapinfoDraft,
+  fromMapinfoForm,
   hexToRgb,
   readSavedMapinfo,
   rgbToHex,
@@ -337,5 +338,25 @@ describe("colour conversion", () => {
   it("rejects text that is not a hex colour", () => {
     expect(hexToRgb("")).toBeUndefined();
     expect(hexToRgb("red")).toBeUndefined();
+  });
+});
+
+describe("fromMapinfoForm", () => {
+  it("gives back the values it was given", () => {
+    const form = {
+      name: "Fixture",
+      sunDir: [-0.5, 0.53, -0.79] as [number, number, number],
+      skyColor: [0, 0.502, 1] as [number, number, number],
+      waterAbsorb: [0.003, 0.004, 0.005] as [number, number, number],
+      gravity: 130,
+      voidWater: false,
+      startPositions: [{ x: 1.5, z: 2 }, null],
+      terrainTypes: [{ index: 0, hardness: 1.5, receiveTracks: true }],
+    };
+    expect(toMapinfoForm(fromMapinfoForm(form))).toEqual(form);
+  });
+
+  it("is an empty draft for a folder with no mapinfo.lua", () => {
+    expect(fromMapinfoForm(null)).toEqual(defaultMapinfoDraft);
   });
 });

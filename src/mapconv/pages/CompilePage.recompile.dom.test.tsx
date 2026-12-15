@@ -15,13 +15,14 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
 const m = vi.hoisted(() => ({
   suggest: vi.fn(),
   mapinfo: vi.fn(),
+  mapinfoForm: vi.fn(),
   compile: vi.fn(),
   writeMapinfo: vi.fn(),
   draft: {} as Record<string, unknown>,
@@ -30,6 +31,7 @@ const m = vi.hoisted(() => ({
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: m.mapinfo,
+  mcReadMapinfoForm: m.mapinfoForm,
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: m.suggest,
   mcCancel: async () => {},
@@ -66,15 +68,6 @@ vi.mock("./components/mapDetailTexture", () => ({
   useFolderDetailTexture: () => undefined,
   useFolderSplats: () => undefined,
 }));
-vi.mock("./components/MapinfoOptions", () => ({
-  GameplayOptions: () => null,
-  IdentityOptions: () => null,
-  SkyOptions: () => null,
-  StartPositionOptions: () => null,
-  TerrainHardnessField: () => null,
-  TerrainTypeOptions: () => null,
-  WaterOptions: () => null,
-}));
 vi.mock("./components/PlayabilityPanel", () => ({
   CompiledPlayability: () => null,
 }));
@@ -109,8 +102,9 @@ const OTHER_MAP = {
   maxh: "800",
 };
 
-function setup(dir: string) {
+function setup(dir: string, draftExtra: Record<string, unknown> = {}) {
   m.draft = {
+    ...draftExtra,
     maintexture: "/other/texture.png",
     outDir: "/other",
     outSuffix: "other",
@@ -137,9 +131,12 @@ const noclampOn = () =>
     .getByRole("checkbox", { name: /Disable height clamping/ })
     .getAttribute("aria-checked") === "true";
 
+beforeEach(() => {
+  m.mapinfoForm.mockResolvedValue({ form: null });
+});
 afterEach(() => {
   cleanup();
-  vi.clearAllMocks();
+  vi.resetAllMocks();
 });
 
 describe("Recompile over a draft holding another map", () => {
@@ -284,6 +281,102 @@ describe("Recompile over a draft holding another map", () => {
       expect(m.writeMapinfo).toHaveBeenCalledTimes(1);
     });
     expect(m.writeMapinfo.mock.calls[0][0].opts.seedFrom).toBeUndefined();
+  });
+});
+
+describe("Recompile and the map's own settings", () => {
+  const value = (label: string | RegExp) =>
+    (screen.getByLabelText(label) as HTMLInputElement).value;
+  const sectionTitle = (title: string) =>
+    screen
+      .getByText(new RegExp(`^${title}( \\(\\d+\\))?$`))
+      .textContent?.trim();
+  /** Another map's fields, left in the saved draft. */
+  const LEFTOVER = { mapinfo: { author: "Somebody else", gravity: "55" } };
+
+  it("fills every map info section from the decompiled mapinfo.lua", async () => {
+    m.suggest.mockResolvedValue({ heightmap: "/hbh/heightmap.png" });
+    m.mapinfo.mockResolvedValue({});
+    m.mapinfoForm.mockResolvedValue({
+      form: {
+        author: "Tester",
+        description: null,
+        skyColor: [0.5, 0.5, 0.45],
+        fogStart: 0.2,
+        waterSurfaceAlpha: 0.55,
+        waterDamage: 4,
+        gravity: 100,
+        voidWater: false,
+        terrainHardness: 1.5,
+        terrainTypes: [{ index: 7, name: "Mud", hardness: null, tank: 0.5 }],
+        startPositions: [{ x: 100, z: 200 }, null],
+      },
+    });
+    setup("/hbh", LEFTOVER);
+    await waitFor(() => {
+      expect(sectionTitle("Map info")).toBe("Map info (1)");
+    });
+    expect(m.mapinfoForm).toHaveBeenCalledWith({ dir: "/hbh" });
+    expect(sectionTitle("Sky and light")).toBe("Sky and light (2)");
+    expect(sectionTitle("Water")).toBe("Water (2)");
+    expect(sectionTitle("Gameplay")).toBe("Gameplay (2)");
+    expect(sectionTitle("Terrain types")).toBe("Terrain types (1)");
+    expect(sectionTitle("Start positions \\(elmos\\)")).toBe(
+      "Start positions (elmos) (1)",
+    );
+
+    openSection("Map info");
+    expect(value("Author")).toBe("Tester");
+    expect(value("Description")).toBe("");
+    openSection("Sky and light");
+    expect(value("Sky colour")).toBe("#808073");
+    expect(value("Fog start")).toBe("0.2");
+    openSection("Water");
+    expect(value("Water opacity")).toBe("0.55");
+    openSection("Gameplay");
+    expect(value("Gravity")).toBe("100");
+    openSection("Terrain");
+    expect(value("Terrain hardness")).toBe("1.5");
+    openSection("Terrain types");
+    expect(value("Type index (0 to 255)")).toBe("7");
+    expect(value("Tank speed")).toBe("0.5");
+    expect(value("Hardness")).toBe("");
+    openSection("Start positions \\(elmos\\)");
+    expect(value("Team 1 X")).toBe("100");
+    expect(value("Team 1 Z")).toBe("200");
+    expect(value("Team 2 X")).toBe("");
+  });
+
+  it("leaves the fields empty and says why when the file cannot be read", async () => {
+    m.suggest.mockResolvedValue({});
+    m.mapinfo.mockResolvedValue({});
+    m.mapinfoForm.mockRejectedValue(
+      new Error("/hbh/mapinfo.lua: could not evaluate it"),
+    );
+    setup("/hbh", LEFTOVER);
+    expect(
+      await screen.findByText(/\/hbh\/mapinfo\.lua: could not evaluate it/),
+    ).toBeTruthy();
+    expect(sectionTitle("Map info")).toBe("Map info");
+    expect(sectionTitle("Gameplay")).toBe("Gameplay");
+  });
+
+  it("ignores a read that settles after another texture is picked", async () => {
+    m.suggest.mockResolvedValue({});
+    m.mapinfo.mockResolvedValue({});
+    let settle: (r: unknown) => void = () => {};
+    m.mapinfoForm.mockImplementation(
+      () => new Promise((resolve) => (settle = resolve)),
+    );
+    setup("/hbh");
+    openSection("Source maps");
+    fireEvent.change(field("Main texture (-t)"), {
+      target: { value: "/next/texture.png" },
+    });
+    await act(async () => {
+      settle({ form: { author: "Tester" } });
+    });
+    expect(sectionTitle("Map info")).toBe("Map info");
   });
 });
 

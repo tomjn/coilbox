@@ -13,6 +13,7 @@ permissions = [
   "allow-mc-smf-heights",
   "allow-mc-compile",
   "allow-mc-read-teams",
+  "allow-mc-read-mapinfo-form",
   "allow-mc-write-mapinfo",
   "allow-mc-write-skybox",
   "allow-mc-write-splats",
