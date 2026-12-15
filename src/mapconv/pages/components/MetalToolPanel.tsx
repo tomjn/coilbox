@@ -235,7 +235,7 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
       )}
       {spots.length > 1 && (
         <div className="flex items-end gap-2">
-          <div className="w-24">
+          <div className="min-w-0 flex-1">
             <Field label={t`Within percent of the median`}>
               <Input
                 inputMode="decimal"
