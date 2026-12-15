@@ -36289,6 +36289,10 @@ msgstr "Resize sidebar"
 msgid "Resize the compile output"
 msgstr "Resize the compile output"
 
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Resize the decompile output"
+msgstr "Resize the decompile output"
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Resize the details panel"
 msgstr "Resize the details panel"
@@ -36306,6 +36310,7 @@ msgid "Resize the player table and chat"
 msgstr "Resize the player table and chat"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/DecompilePage.tsx
 msgid "Resize the preview column"
 msgstr "Resize the preview column"
 

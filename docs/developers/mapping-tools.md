@@ -128,7 +128,7 @@ The images go into the folder that holds the map's `.smf`:
 - A `.sdz` or `.sd7` archive is first unpacked into a folder beside it, with the same name ending in `.sdd`. The images go inside that folder.
 - A `.sdd` folder is decompiled in place.
 
-When it finishes, the page shows where the images went, the map's name, version, description and author, its minimap, and its size and height range. Below that is a [3D preview](#the-3d-preview).
+When it finishes, a [3D preview](#the-3d-preview) appears on the right. Under it, the page shows where the images went, the map's name, version, description and author, its minimap, its size and height range, and the decompiler's output. Drag the line beside the preview to change its width, or the line under it to change how much room the result gets. In a narrow window the page is one column.
 
 - Show in folder opens the folder with the images.
 - Recompile opens Compile with the decompiled texture, the other images found beside it and the same folder filled in. Output name is taken from the folder's name, so check it before you select Compile.

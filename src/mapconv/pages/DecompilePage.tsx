@@ -14,9 +14,11 @@ import {
   Play,
   Square,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { StripResizer } from "@/lego/pages/components/StripResizer";
+import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { useClaimFileDrop } from "@/lib/fileDropClaim";
 import { basename, errorText } from "@/lib/helpers";
 import { versionLabel } from "@/lib/utils";
@@ -39,6 +41,16 @@ import {
   useFolderSplats,
 } from "./components/mapDetailTexture";
 import { PathField } from "./components/PathField";
+import {
+  clampColumn,
+  clampRow,
+  MIN_COLUMN,
+  MIN_ROW,
+  maxColumn,
+  maxRow,
+  OUTPUT_HEIGHT,
+  PREVIEW_WIDTH,
+} from "./components/previewLayout";
 
 // A `.sdd` is a directory archive — it can't be picked via the file dialog's
 // filters (handled by the separate folder button), but it can be dragged in.
@@ -92,6 +104,16 @@ export default function DecompilePage() {
   } | null>(null);
 
   const [dragging, setDragging] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const columnRef = useRef<HTMLDivElement>(null);
+  const [previewWidth, setPreviewWidth] = usePanelWidth(
+    "mapconv.decompile.preview",
+    PREVIEW_WIDTH,
+  );
+  const [outputHeight, setOutputHeight] = usePanelHeight(
+    "mapconv.decompile.output",
+    OUTPUT_HEIGHT,
+  );
 
   const runIdRef = useRef<string | null>(null);
   const logEndRef = useRef<HTMLDivElement | null>(null);
@@ -224,22 +246,45 @@ export default function DecompilePage() {
 
   const directory = result?.directory ?? "";
   const author = result?.appearance?.author ?? "";
+  // The preview needs the sizes from the .smf header.
+  const preview = result?.mapInfo
+    ? { ...result, mapInfo: result.mapInfo }
+    : null;
 
   return (
     <div className="@container flex h-full flex-col">
-      <header className="border-b border-border px-6 py-4">
-        <h1 className="flex items-center gap-2 text-lg font-semibold leading-none">
-          <PackageOpen size={18} /> <Trans>Decompile map</Trans>
-        </h1>
-        <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-          <Trans>
-            Extract the source images (texture, heightmap, metal/type maps,
-            features) from a Spring <code>.smf</code>, from a packaged{" "}
-            <code>.sdz</code>/<code>.sd7</code> archive (extracted automatically
-            to a <code>.sdd</code> folder), or from an existing{" "}
-            <code>.sdd</code> directory archive.
-          </Trans>
-        </p>
+      <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-lg font-semibold leading-none">
+            <PackageOpen size={18} /> <Trans>Decompile map</Trans>
+          </h1>
+          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+            <Trans>
+              Extract the source images (texture, heightmap, metal/type maps,
+              features) from a Spring <code>.smf</code>, from a packaged{" "}
+              <code>.sdz</code>/<code>.sd7</code> archive (extracted
+              automatically to a <code>.sdd</code> folder), or from an existing{" "}
+              <code>.sdd</code> directory archive.
+            </Trans>
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {running && (
+            <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Loader2 size={14} className="animate-spin" />{" "}
+              <Trans>decompiling…</Trans>
+            </span>
+          )}
+          {running ? (
+            <Button variant="outline" onClick={cancel}>
+              <Square /> <Trans>Cancel</Trans>
+            </Button>
+          ) : (
+            <Button onClick={run} disabled={!canRun}>
+              <Play className="fill-current" /> <Trans>Decompile</Trans>
+            </Button>
+          )}
+        </div>
       </header>
 
       {probe && !probe.decompile && (
@@ -260,7 +305,11 @@ export default function DecompilePage() {
         </Alert>
       )}
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 @3xl:grid-cols-[28rem_minmax(0,1fr)] @3xl:grid-rows-1">
+      <div
+        ref={gridRef}
+        style={{ "--preview-w": `${previewWidth}px` } as CSSProperties}
+        className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 @3xl:grid-cols-[minmax(0,1fr)_var(--preview-w)] @3xl:grid-rows-1"
+      >
         {/* Left: form. The whole column is a drop target while dragging. */}
         <div
           className={cn(
@@ -287,158 +336,187 @@ export default function DecompilePage() {
           >
             <FolderInput /> <Trans>Pick a .sdd folder…</Trans>
           </Button>
-
-          <div className="flex items-center gap-2 pt-1">
-            {running ? (
-              <Button variant="outline" onClick={cancel}>
-                <Square /> <Trans>Cancel</Trans>
-              </Button>
-            ) : (
-              <Button onClick={run} disabled={!canRun}>
-                <Play className="fill-current" /> <Trans>Decompile</Trans>
-              </Button>
-            )}
-            {running && (
-              <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Loader2 size={14} className="animate-spin" />{" "}
-                <Trans>decompiling…</Trans>
-              </span>
-            )}
-          </div>
         </div>
 
-        {/* Right: live log + result */}
-        <div className="flex min-h-0 min-w-0 flex-col">
-          {result && (
-            <div className="border-b border-border bg-card/50 p-4">
-              <div className="flex items-start gap-2 text-sm">
-                <CheckCircle2
-                  size={15}
-                  className="mt-px shrink-0 text-emerald-600 dark:text-emerald-400"
-                />
-                <span className="min-w-0 break-all">
-                  <Trans>
-                    Extracted into{" "}
-                    <span className="font-mono text-xs">{directory}</span>
-                  </Trans>
-                </span>
-              </div>
-              {result.appearance?.name && (
-                <div className="mt-3">
-                  <h2 className="text-sm font-semibold leading-tight">
-                    {result.appearance.name}
-                    {result.appearance.version && (
-                      <span className="ml-1.5 font-normal text-muted-foreground">
-                        {versionLabel(result.appearance.version)}
-                      </span>
-                    )}
-                  </h2>
-                  {result.appearance.description && (
-                    <p className="mt-0.5 max-w-prose text-xs text-muted-foreground">
-                      {result.appearance.description}
-                    </p>
-                  )}
-                  {result.appearance.author && (
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      <Trans>by {author}</Trans>
-                    </p>
-                  )}
-                </div>
-              )}
-              {(result.minimap || result.mapInfo) && (
-                <div className="mt-3 flex flex-wrap items-start gap-4">
-                  {result.minimap && (
-                    <img
-                      src={result.minimap}
-                      alt={t`Map minimap`}
-                      className="h-32 w-32 rounded-md border border-border object-cover"
-                    />
-                  )}
-                  {result.mapInfo && <MapFacts info={result.mapInfo} />}
-                </div>
-              )}
-              {result.mapInfo && (
-                <MapPreview3D
-                  className="mt-3"
-                  heightmapPath={joinPath(result.directory, "heightmap.png")}
-                  texturePath={joinPath(result.directory, "texture.png")}
-                  // Prefer the mapinfo.lua range (what the engine uses) over the
-                  // baked-in SMF header, falling back when there's no mapinfo.lua.
-                  minHeight={
-                    result.appearance?.minHeight ?? result.mapInfo.minHeight
-                  }
-                  maxHeight={
-                    result.appearance?.maxHeight ?? result.mapInfo.maxHeight
-                  }
-                  worldWidth={result.mapInfo.worldWidth}
-                  worldHeight={result.mapInfo.worldHeight}
-                  appearance={result.appearance}
-                  skyboxSrc={result.skyboxSrc}
-                  detailSrc={detailSrc}
-                  splats={splats}
-                />
-              )}
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    mcOpenPath({ path: result.directory }).catch(() => {})
-                  }
-                >
-                  <FolderOpen /> <Trans>Show in folder</Trans>
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    navigate("/mapconv/compile", {
-                      state: { recompileDir: result.directory },
-                    })
-                  }
-                >
-                  <Hammer /> <Trans>Recompile</Trans>
-                </Button>
-              </div>
+        {/* Right: live preview + result + log */}
+        <div
+          id="decompile-preview-column"
+          ref={columnRef}
+          className="relative flex min-h-0 min-w-0 flex-col"
+        >
+          {/* The divider between the columns, only while there are two. */}
+          <div className="hidden @3xl:contents">
+            <StripResizer
+              orientation="vertical"
+              height={previewWidth}
+              onHeight={setPreviewWidth}
+              columnRef={gridRef}
+              controls="decompile-preview-column"
+              label={t`Resize the preview column`}
+              min={MIN_COLUMN}
+              max={maxColumn}
+              clamp={clampColumn}
+            />
+          </div>
+          {preview && (
+            <div className="min-h-0 flex-1 border-b border-border bg-card/50 p-4">
+              <MapPreview3D
+                framed={false}
+                className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
+                heightmapPath={joinPath(preview.directory, "heightmap.png")}
+                texturePath={joinPath(preview.directory, "texture.png")}
+                // Prefer the mapinfo.lua range (what the engine uses) over the
+                // baked-in SMF header, falling back when there's no mapinfo.lua.
+                minHeight={
+                  preview.appearance?.minHeight ?? preview.mapInfo.minHeight
+                }
+                maxHeight={
+                  preview.appearance?.maxHeight ?? preview.mapInfo.maxHeight
+                }
+                worldWidth={preview.mapInfo.worldWidth}
+                worldHeight={preview.mapInfo.worldHeight}
+                appearance={preview.appearance}
+                skyboxSrc={preview.skyboxSrc}
+                detailSrc={detailSrc}
+                splats={splats}
+              />
             </div>
           )}
-          {runError && (
-            <Alert
-              variant="destructive"
-              className="rounded-none border-x-0 border-t-0"
-            >
-              <AlertCircle size={15} />
-              <AlertDescription className="text-destructive">
-                {runError}
-              </AlertDescription>
-            </Alert>
-          )}
-          <div className="min-h-0 flex-1 overflow-auto bg-card/20 p-4">
-            {logLines.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-                <PackageOpen size={26} className="opacity-30" />
-                <p>
-                  <Trans>Decompile output streams here.</Trans>
-                </p>
-              </div>
-            ) : (
-              <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
-                {logLines.map((l, i) => (
-                  <div
-                    // biome-ignore lint/suspicious/noArrayIndexKey: log lines are append-only; index is a stable key
-                    key={i}
-                    className={
-                      l.stream === "err"
-                        ? "text-amber-600 dark:text-amber-400"
-                        : "text-foreground/90"
-                    }
-                  >
-                    {l.line}
-                  </div>
-                ))}
-                <div ref={logEndRef} />
-              </pre>
+          {/* Under the preview, the divider sets this part's height. Without a
+            preview it takes the whole column. */}
+          <div
+            id="decompile-output"
+            style={preview ? { height: outputHeight } : undefined}
+            className={
+              preview
+                ? "relative flex shrink-0 flex-col"
+                : "flex min-h-0 flex-1 flex-col"
+            }
+          >
+            {preview && (
+              <StripResizer
+                height={outputHeight}
+                onHeight={setOutputHeight}
+                columnRef={columnRef}
+                controls="decompile-output"
+                label={t`Resize the decompile output`}
+                min={MIN_ROW}
+                max={maxRow}
+                clamp={clampRow}
+              />
             )}
+            <div className="flex min-h-0 flex-1 flex-col overflow-auto">
+              {result && (
+                <div className="border-b border-border bg-card/50 p-4">
+                  <div className="flex items-start gap-2 text-sm">
+                    <CheckCircle2
+                      size={15}
+                      className="mt-px shrink-0 text-emerald-600 dark:text-emerald-400"
+                    />
+                    <span className="min-w-0 break-all">
+                      <Trans>
+                        Extracted into{" "}
+                        <span className="font-mono text-xs">{directory}</span>
+                      </Trans>
+                    </span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        mcOpenPath({ path: result.directory }).catch(() => {})
+                      }
+                    >
+                      <FolderOpen /> <Trans>Show in folder</Trans>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        navigate("/mapconv/compile", {
+                          state: { recompileDir: result.directory },
+                        })
+                      }
+                    >
+                      <Hammer /> <Trans>Recompile</Trans>
+                    </Button>
+                  </div>
+                  {result.appearance?.name && (
+                    <div className="mt-3">
+                      <h2 className="text-sm font-semibold leading-tight">
+                        {result.appearance.name}
+                        {result.appearance.version && (
+                          <span className="ml-1.5 font-normal text-muted-foreground">
+                            {versionLabel(result.appearance.version)}
+                          </span>
+                        )}
+                      </h2>
+                      {result.appearance.description && (
+                        <p className="mt-0.5 max-w-prose text-xs text-muted-foreground">
+                          {result.appearance.description}
+                        </p>
+                      )}
+                      {result.appearance.author && (
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          <Trans>by {author}</Trans>
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {(result.minimap || result.mapInfo) && (
+                    <div className="mt-3 flex flex-wrap items-start gap-4">
+                      {result.minimap && (
+                        <img
+                          src={result.minimap}
+                          alt={t`Map minimap`}
+                          className="h-32 w-32 rounded-md border border-border object-cover"
+                        />
+                      )}
+                      {result.mapInfo && <MapFacts info={result.mapInfo} />}
+                    </div>
+                  )}
+                </div>
+              )}
+              {runError && (
+                <Alert
+                  variant="destructive"
+                  className="rounded-none border-x-0 border-t-0"
+                >
+                  <AlertCircle size={15} />
+                  <AlertDescription className="text-destructive">
+                    {runError}
+                  </AlertDescription>
+                </Alert>
+              )}
+              <div className="min-h-0 flex-1 overflow-auto bg-card/20 p-4">
+                {logLines.length === 0 ? (
+                  <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+                    <PackageOpen size={26} className="opacity-30" />
+                    <p>
+                      <Trans>Decompile output streams here.</Trans>
+                    </p>
+                  </div>
+                ) : (
+                  <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
+                    {logLines.map((l, i) => (
+                      <div
+                        // biome-ignore lint/suspicious/noArrayIndexKey: log lines are append-only; index is a stable key
+                        key={i}
+                        className={
+                          l.stream === "err"
+                            ? "text-amber-600 dark:text-amber-400"
+                            : "text-foreground/90"
+                        }
+                      >
+                        {l.line}
+                      </div>
+                    ))}
+                    <div ref={logEndRef} />
+                  </pre>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>

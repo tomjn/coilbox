@@ -44169,6 +44169,10 @@ msgstr "Αλλαγή μεγέθους πλαϊνής στήλης"
 msgid "Resize the compile output"
 msgstr ""
 
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Resize the decompile output"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Resize the details panel"
@@ -44189,6 +44193,7 @@ msgid "Resize the player table and chat"
 msgstr "Αλλαγή μεγέθους του πίνακα παικτών και της συνομιλίας"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/DecompilePage.tsx
 msgid "Resize the preview column"
 msgstr ""
 
