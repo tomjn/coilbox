@@ -26,6 +26,8 @@ permissions = [
   "allow-mc-read-metal-layout",
   "allow-mc-read-features",
   "allow-mc-write-features",
+  "allow-mc-write-feature-placer",
+  "allow-mc-remove-feature-placer",
   "allow-mc-decompile",
   "allow-mc-cancel",
   "allow-mc-open-path",

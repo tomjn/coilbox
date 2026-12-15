@@ -26,6 +26,8 @@ const COMMANDS: &[&str] = &[
     "mc_read_metal_layout",
     "mc_read_features",
     "mc_write_features",
+    "mc_write_feature_placer",
+    "mc_remove_feature_placer",
     "mc_decompile",
     "mc_cancel",
     "mc_open_path",

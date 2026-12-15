@@ -54,7 +54,7 @@ struct Referenced {
 /// `maps/` folder sits inside that map's folder, and the map's other files
 /// (`mapconfig/`, a sky, Lua it includes) are beside `maps/`, so the archive root
 /// is the folder above. Any other output folder is the root itself.
-fn archive_root(dir: &Path) -> &Path {
+pub(crate) fn archive_root(dir: &Path) -> &Path {
     let is_maps = dir
         .file_name()
         .is_some_and(|n| n.eq_ignore_ascii_case("maps"));
