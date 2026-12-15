@@ -312,6 +312,27 @@ export const mcReadTeams = defineCommand<
   { teams: ({ x: number; z: number } | null)[] }
 >("coilbox-mapconv", "mc_read_teams");
 
+/** A {@link MapinfoForm} as read from a file: a field it does not set is `null`. */
+export type MapinfoRead = {
+  [K in keyof MapinfoForm]?: K extends "terrainTypes"
+    ?
+        | ({ index: number } & {
+            [F in keyof TerrainTypeForm]?: TerrainTypeForm[F] | null;
+          })[]
+        | null
+    : MapinfoForm[K] | null;
+};
+
+/**
+ * Every value the form can write that `<dir>/mapinfo.lua`, or the one in its
+ * parent folder, sets. `form` is null when neither folder has the file, and a
+ * file that cannot be read rejects.
+ */
+export const mcReadMapinfoForm = defineCommand<
+  { dir: string },
+  { form: MapinfoRead | null }
+>("coilbox-mapconv", "mc_read_mapinfo_form");
+
 /**
  * Write `<outDir>/mapinfo.lua` for a map just compiled as `<outSuffix>.smf`, or
  * patch the one already there so every field the page does not own survives.

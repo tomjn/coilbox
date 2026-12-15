@@ -8,6 +8,7 @@ mod archive;
 mod install;
 mod luapatch;
 mod mapinfo;
+mod mapinfo_read;
 mod mapinfo_write;
 mod sidecar;
 mod smf;
@@ -823,6 +824,20 @@ async fn mc_read_teams(out_dir: String) -> CliResult {
     }
 }
 
+/// `mc_read_mapinfo_form` — every value the Compile page's form can write that
+/// `dir`'s `mapinfo.lua`, or its parent's, sets. Returns `{ form }`, with a null
+/// `form` when neither folder has the file.
+#[tauri::command]
+async fn mc_read_mapinfo_form(dir: String) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || mapinfo_read::read_form(Path::new(&dir)))
+        .await
+    {
+        Ok(Ok(form)) => CliResult::ok(json!({ "form": form })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("mapinfo task failed: {e}")),
+    }
+}
+
 /// `mc_write_mapinfo` — write `<outDir>/mapinfo.lua` for a map `mc_compile` just
 /// built. Creates the file, or patches the one already there so every field the
 /// page does not own survives. Returns `{ path, created, changed }`.
@@ -1177,6 +1192,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_smf_heights,
             mc_compile,
             mc_read_teams,
+            mc_read_mapinfo_form,
             mc_write_mapinfo,
             mc_write_skybox,
             mc_write_splats,

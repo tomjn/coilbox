@@ -376,7 +376,7 @@ fn detail_normal_slot(key: &str) -> Option<usize> {
 
 /// A Lua value as `LuaTable::GetString` reads it: a string, or a number as
 /// text, and empty for anything else.
-fn lua_string(value: &serde_json::Value) -> String {
+pub(crate) fn lua_string(value: &serde_json::Value) -> String {
     match value {
         serde_json::Value::String(s) => s.clone(),
         serde_json::Value::Number(n) => n.to_string(),
@@ -385,7 +385,7 @@ fn lua_string(value: &serde_json::Value) -> String {
 }
 
 /// A Lua value as `LuaTable::GetBool` reads it (`ParseBoolean`), or `def`.
-fn lua_bool(value: Option<&serde_json::Value>, def: bool) -> bool {
+pub(crate) fn lua_bool(value: Option<&serde_json::Value>, def: bool) -> bool {
     match value {
         Some(serde_json::Value::Bool(b)) => *b,
         Some(serde_json::Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0),

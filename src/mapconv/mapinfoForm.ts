@@ -1,4 +1,9 @@
-import type { MapAppearance, MapinfoForm, TerrainTypeForm } from "./bindings";
+import type {
+  MapAppearance,
+  MapinfoForm,
+  MapinfoRead,
+  TerrainTypeForm,
+} from "./bindings";
 
 /**
  * The Compile page's `mapinfo.lua` fields, held as strings so an empty field
@@ -331,6 +336,71 @@ export function toMapinfoForm(d: MapinfoDraft): MapinfoForm {
     unitSpecularColor: hexToRgb(d.unitSpecularColor),
     unitShadowDensity: opacity(d.unitShadowDensity),
     terrainTypes: terrainTypes(d.terrainRows),
+  };
+}
+
+/**
+ * A map's own values as the page state, the other way round from
+ * {@link toMapinfoForm}. What the file does not set stays empty.
+ */
+export function fromMapinfoForm(form: MapinfoRead | null): MapinfoDraft {
+  if (!form) return defaultMapinfoDraft;
+  const str = (v: string | number | boolean | null | undefined) =>
+    v == null ? "" : String(v);
+  const colour = (c: Rgb | null | undefined) => (c ? rgbToHex(c) : "");
+  const parts = (v: Rgb | null | undefined): [string, string, string] =>
+    v ? [String(v[0]), String(v[1]), String(v[2])] : ["", "", ""];
+  return {
+    name: str(form.name),
+    shortname: str(form.shortname),
+    description: str(form.description),
+    author: str(form.author),
+    skyColor: colour(form.skyColor),
+    fogColor: colour(form.fogColor),
+    sunColor: colour(form.sunColor),
+    groundAmbientColor: colour(form.groundAmbientColor),
+    groundDiffuseColor: colour(form.groundDiffuseColor),
+    waterSurfaceColor: colour(form.waterSurfaceColor),
+    sunDir: parts(form.sunDir),
+    waterSurfaceAlpha: str(form.waterSurfaceAlpha),
+    terrainHardness: str(form.terrainHardness),
+    startRows:
+      form.startPositions?.map((p) => ({ x: str(p?.x), z: str(p?.z) })) ?? null,
+    gravity: str(form.gravity),
+    tidalStrength: str(form.tidalStrength),
+    maxMetal: str(form.maxMetal),
+    extractorRadius: str(form.extractorRadius),
+    notDeformable: str(form.notDeformable),
+    voidWater: str(form.voidWater),
+    autoShowMetal: str(form.autoShowMetal),
+    minWind: str(form.minWind),
+    maxWind: str(form.maxWind),
+    fogStart: str(form.fogStart),
+    fogEnd: str(form.fogEnd),
+    cloudColor: colour(form.cloudColor),
+    cloudDensity: str(form.cloudDensity),
+    waterAbsorb: parts(form.waterAbsorb),
+    waterBaseColor: colour(form.waterBaseColor),
+    waterMinColor: colour(form.waterMinColor),
+    waterPlaneColor: colour(form.waterPlaneColor),
+    waterDamage: str(form.waterDamage),
+    groundSpecularColor: colour(form.groundSpecularColor),
+    groundShadowDensity: str(form.groundShadowDensity),
+    unitAmbientColor: colour(form.unitAmbientColor),
+    unitDiffuseColor: colour(form.unitDiffuseColor),
+    unitSpecularColor: colour(form.unitSpecularColor),
+    unitShadowDensity: str(form.unitShadowDensity),
+    terrainRows:
+      form.terrainTypes?.map((t) => ({
+        index: String(t.index),
+        name: str(t.name),
+        hardness: str(t.hardness),
+        receiveTracks: str(t.receiveTracks),
+        tank: str(t.tank),
+        kbot: str(t.kbot),
+        hover: str(t.hover),
+        ship: str(t.ship),
+      })) ?? null,
   };
 }
 

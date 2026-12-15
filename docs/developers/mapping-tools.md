@@ -131,7 +131,7 @@ The images go into the folder that holds the map's `.smf`:
 When it finishes, a [3D preview](#the-3d-preview) appears on the right. Under it, the page shows where the images went, the map's name, version, description and author, its minimap, its size and height range, and the decompiler's output. Drag the line beside the preview to change its width, or the line under it to change how much room the result gets. In a narrow window the page is one column.
 
 - Show in folder opens the folder with the images.
-- Recompile opens Compile with the decompiled texture, the other images found beside it and the same folder filled in. Output name is taken from the folder's name, so check it before you select Compile.
+- Recompile opens Compile with the decompiled texture, the other images found beside it and the same folder filled in. Output name is taken from the folder's name, so check it before you select Compile. The Map info, Sky and light, Water, Gameplay, Terrain, Terrain types and Start positions sections are filled from the map's `mapinfo.lua`, so the recompiled map keeps its settings. A field the map does not set stays empty. Write mapinfo.lua leaves a setting you do not change as the map wrote it. If the file cannot be read, Compile says why and those fields start empty.
 
 You can also start from a map you already have. Open Library > Maps, select the map, then select Open in mapconv decompile. Decompile opens with that map chosen. The button is only there with Mapping tools on.
 
