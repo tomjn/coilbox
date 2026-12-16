@@ -1,5 +1,5 @@
 import { i18n } from "@lingui/core";
-import { plural } from "@lingui/core/macro";
+import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input, useSetting } from "@picoframe/frame";
 import { Channel } from "@tauri-apps/api/core";
@@ -59,6 +59,7 @@ import { formatTime } from "@/lib/format";
 import { basename, errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { focusCamera, focusDistance, worldToScene } from "@/placement/scene";
+import { describeExit } from "@/play/crash";
 import { useUndoRedoKeys } from "@/workshop/history";
 import {
   type CompileOpts,
@@ -68,6 +69,7 @@ import {
   type MapAppearance,
   mcCancel,
   mcCompile,
+  mcFileStamps,
   mcInstallMap,
   mcOpenPath,
   mcPackMap,
@@ -131,6 +133,7 @@ import { panoramaJpeg } from "../skyPanorama";
 import { useSourceHeights } from "../sourceHeights";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
+import type { TestStepId } from "../testPlay";
 import {
   type CompileFeatures,
   useCompileFeatures,
@@ -190,6 +193,10 @@ import {
 } from "./components/previewLayout";
 import { Section } from "./components/Section";
 import { SymmetrySection } from "./components/SymmetrySection";
+import {
+  TestPlayButton,
+  type TestPlayState,
+} from "./components/TestPlayButton";
 import { useBoxToolState } from "./components/useBoxToolState";
 import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useMetalLayer } from "./components/useMetalLayer";
@@ -245,6 +252,35 @@ const NO_LAYOUT = { spots: [] as MetalSpot[], error: null };
 
 /** Drawn when no spot is. A constant, so the layer is not redrawn for it. */
 const NO_SPOTS: MapPoint[] = [];
+
+/** What a compile wrote, and from what. */
+interface Compiled {
+  smfPath: string;
+  outDir: string;
+  outSuffix: string;
+  texture: string;
+  at: Date;
+}
+
+/** What the bar says while Test play runs each of its steps. */
+const TEST_STEP_RUNNING = {
+  compile: msg`Compiling…`,
+  write: msg`Writing the map files…`,
+  package: msg`Packaging…`,
+  install: msg`Installing…`,
+  scan: msg`Scanning for the map…`,
+  launch: msg`Playing the match…`,
+} as const satisfies Record<TestStepId, unknown>;
+
+/** The step a failed Test play is said to have stopped at. */
+const TEST_STEP_NAME = {
+  compile: msg`Compile`,
+  write: msg`Write`,
+  package: msg`Package`,
+  install: msg`Install`,
+  scan: msg`Scan`,
+  launch: msg`Start the match`,
+} as const satisfies Record<TestStepId, unknown>;
 
 /** Parse a numeric form string, falling back when empty/invalid. */
 function numOr(s: string, fallback: number): number {
@@ -358,13 +394,17 @@ export default function CompilePage() {
   const [logLines, setLogLines] = useState<LogLine[]>([]);
   // The folder and name the compile used, kept apart from the form, which stays
   // editable. The mapinfo.lua written afterwards describes this compile.
-  const [result, setResult] = useState<{
-    smfPath: string;
-    outDir: string;
-    outSuffix: string;
-    texture: string;
-    at: Date;
-  } | null>(null);
+  const [result, setResult] = useState<Compiled | null>(null);
+  // What `result` was compiled from, so Test play knows when to compile again.
+  const compiledFrom = useRef<string | null>(null);
+  const [test, setTest] = useState<TestPlayState>({ state: "idle" });
+  // Test play is changing the map's files or the installed archive.
+  const testing = test.state === "running" && test.step !== "launch";
+  // The archives a test play installed, which it replaces without asking.
+  const [testInstalls, setTestInstalls] = useSetting<string[]>(
+    "mapconv.testInstalls",
+    [],
+  );
   const [runError, setRunError] = useState<string | null>(null);
   const [writingMapinfo, setWritingMapinfo] = useState(false);
   const [mapinfoResult, setMapinfoResult] = useState<{
@@ -399,10 +439,14 @@ export default function CompilePage() {
   const [installResult, setInstallResult] = useState<{
     path: string;
     replaced: boolean;
+    /** Test play has had the engine scan it. */
+    scanned?: boolean;
   } | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
   // Opens when the maps folder already holds an archive with this name.
   const [replaceOpen, setReplaceOpen] = useState(false);
+  // Set while Test play is waiting on that prompt.
+  const replaceAnswer = useRef<((replace: boolean) => void) | null>(null);
   // Moves after each thing that writes into the map's folder, so the Files
   // section reads its list again.
   const [filesVersion, setFilesVersion] = useState(0);
@@ -465,6 +509,7 @@ export default function CompilePage() {
     !writingBoxes &&
     !packaging &&
     !installing &&
+    !testing &&
     maintexture !== "" &&
     outDir !== "" &&
     outSuffix.trim() !== "";
@@ -494,7 +539,38 @@ export default function CompilePage() {
     };
   }
 
-  async function run() {
+  /**
+   * What a compile reads: the form, the placed features and the source files
+   * as they are on disk, since a repainted image keeps its name. Null when the
+   * files cannot be looked at.
+   */
+  async function compileInputs(): Promise<string | null> {
+    const opts = buildOpts();
+    const paths = [
+      ...SOURCE_KEYS.map((k) => opts[k]),
+      ...MIP_KEYS.map((k) => opts[k]),
+      opts.maintexture,
+    ].filter((p): p is string => !!p);
+    try {
+      const { stamps } = await mcFileStamps({ paths });
+      const placed = featureWay === "smf" ? mapDoc.doc.features : null;
+      return JSON.stringify([opts, outDir, featureWay, placed, stamps]);
+    } catch {
+      return null;
+    }
+  }
+
+  /** The last compile, or null when a new one would not give the same map. */
+  async function upToDate(): Promise<Compiled | null> {
+    if (!result || compiledFrom.current === null) return null;
+    if ((await compileInputs()) !== compiledFrom.current) return null;
+    const { stamps } = await mcFileStamps({ paths: [result.smfPath] });
+    return stamps[0] ? result : null;
+  }
+
+  /** Compiles the map. Resolves to null when it failed. */
+  async function run(): Promise<Compiled | null> {
+    setTest((s) => (s.state === "running" ? s : { state: "idle" }));
     setRunning(true);
     setOutputOpen(true);
     setResult(null);
@@ -517,6 +593,9 @@ export default function CompilePage() {
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
     try {
       const opts = buildOpts();
+      // Read first, so an image saved during the compile is compiled again.
+      compiledFrom.current = null;
+      const inputs = await compileInputs();
       // Placed features go in the map file through a file written from them,
       // which the author's own features file never stands in for.
       let compileOpts = opts;
@@ -543,13 +622,15 @@ export default function CompilePage() {
       if (writesBoxes) await writeStartBoxes(outDir);
       else if (mapDoc.doc.outputs.startBoxes !== undefined)
         await removeStartBoxes(outDir);
-      setResult({
+      const compiled = {
         smfPath: res.smfPath,
         outDir,
         outSuffix: res.outSuffix,
         texture: opts.maintexture,
         at: new Date(),
-      });
+      };
+      setResult(compiled);
+      compiledFrom.current = inputs;
       // Record (or refresh) this map as a project, remembering its compile
       // options. The source texture is a reliable preview for compile projects.
       upsertProject({
@@ -565,8 +646,10 @@ export default function CompilePage() {
           lastTextureDir: dirname(maintexture),
           lastOutDir: outDir,
         });
+      return compiled;
     } catch (e) {
       setRunError(errorText(e));
+      return null;
     } finally {
       setRunning(false);
       runIdRef.current = null;
@@ -694,8 +777,10 @@ export default function CompilePage() {
   }
 
   /** Writes mapinfo.lua. Resolves to whether it was written. */
-  async function writeMapinfo(): Promise<boolean> {
-    if (!result) return false;
+  async function writeMapinfo(
+    compiled: Compiled | null = result,
+  ): Promise<boolean> {
+    if (!compiled) return false;
     // The archive on disk holds the old mapinfo.lua, so it is packaged again.
     clearPackage();
     setWritingMapinfo(true);
@@ -706,8 +791,8 @@ export default function CompilePage() {
       setMapinfoResult(
         await mcWriteMapinfo({
           opts: {
-            outDir: result.outDir,
-            outSuffix: result.outSuffix,
+            outDir: compiled.outDir,
+            outSuffix: compiled.outSuffix,
             info: toMapinfoForm(mapinfo),
             seedFrom: mapinfoSeed ?? undefined,
           },
@@ -782,12 +867,20 @@ export default function CompilePage() {
     }
   }
 
+  /** Answers the Replace prompt for Test play, if it is the one asking. */
+  function answerReplace(replace: boolean) {
+    const answer = replaceAnswer.current;
+    replaceAnswer.current = null;
+    setReplaceOpen(false);
+    answer?.(replace);
+  }
+
   function clearPackage() {
     setPackResult(null);
     setPackError(null);
     setInstallResult(null);
     setInstallError(null);
-    setReplaceOpen(false);
+    answerReplace(false);
   }
 
   // An archive without mapinfo.lua cannot be loaded, so a compile that has had
@@ -804,18 +897,73 @@ export default function CompilePage() {
         return;
       if (writesBoxes && !(await writeStartBoxes(result.outDir))) return;
       if (!mapinfoResult && !(await writeMapinfo())) return;
-      setPackResult(
-        await mcPackMap({
-          outDir: result.outDir,
-          outSuffix: result.outSuffix,
-        }),
-      );
+      await packArchive(result);
     } catch (e) {
       setPackError(errorText(e));
     } finally {
       setPackaging(false);
       filesChanged();
     }
+  }
+
+  async function packArchive(compiled: Compiled): Promise<string> {
+    const packed = await mcPackMap({
+      outDir: compiled.outDir,
+      outSuffix: compiled.outSuffix,
+    });
+    setPackResult(packed);
+    return packed.path;
+  }
+
+  /** Test play's Write step: every file coilbox keeps in the map's folder. */
+  async function writeForTest(compiled: Compiled): Promise<boolean> {
+    const { outDir: dir } = compiled;
+    if (featureWay === "lua" && !(await writeFeatureLua(dir))) return false;
+    if (writesBoxes && !(await writeStartBoxes(dir))) return false;
+    return writeMapinfo(compiled);
+  }
+
+  async function packForTest(compiled: Compiled): Promise<string | null> {
+    setPackaging(true);
+    try {
+      return await packArchive(compiled);
+    } catch (e) {
+      setPackError(errorText(e));
+      return null;
+    } finally {
+      setPackaging(false);
+      filesChanged();
+    }
+  }
+
+  /**
+   * Test play's Install step. An archive it did not install is replaced only
+   * once the author says so. Resolves to null when they do not.
+   */
+  async function installForTest(
+    sdzPath: string,
+    replaceable: (path: string) => boolean,
+  ): Promise<string | null> {
+    const rootPath = mapsRoot.path;
+    if (!rootPath) {
+      throw new Error(
+        t`No maps folder is set, so there is nowhere to install to. Add a content folder in Settings.`,
+      );
+    }
+    const opts = { sdzPath, rootPath };
+    let done = await mcInstallMap({ ...opts, replace: false });
+    if (!done.installed) {
+      if (!replaceable(done.path)) {
+        const replace = await new Promise<boolean>((resolve) => {
+          replaceAnswer.current = resolve;
+          setReplaceOpen(true);
+        });
+        if (!replace) return null;
+      }
+      done = await mcInstallMap({ ...opts, replace: true });
+    }
+    setInstallResult(done);
+    return done.path;
   }
 
   async function installMap(replace: boolean) {
@@ -829,7 +977,13 @@ export default function CompilePage() {
         replace,
       });
       setReplaceOpen(!r.installed);
-      if (r.installed) setInstallResult(r);
+      if (r.installed) {
+        setInstallResult(r);
+        // The author has now installed it themselves.
+        if (testInstalls.includes(r.path)) {
+          setTestInstalls(testInstalls.filter((p) => p !== r.path));
+        }
+      }
     } catch (e) {
       setReplaceOpen(false);
       setInstallError(errorText(e));
@@ -1393,6 +1547,9 @@ export default function CompilePage() {
   useEffect(() => {
     if (failure) setOutputOpen(true);
   }, [failure]);
+  useEffect(() => {
+    if (test.state === "failed") setOutputOpen(true);
+  }, [test]);
 
   const section = (key: SectionKey) => ({
     open: openSections[key] ?? OPEN_AT_FIRST.has(key),
@@ -1419,6 +1576,19 @@ export default function CompilePage() {
     writingSplats ||
     writingPlacer ||
     writingBoxes;
+  const testFailure =
+    test.state === "failed"
+      ? t`Test play stopped at ${i18n._(TEST_STEP_NAME[test.step])}.`
+      : null;
+  // The state button already says when the compile is running.
+  const testStatus =
+    test.state === "running"
+      ? test.step === "compile"
+        ? null
+        : i18n._(TEST_STEP_RUNNING[test.step])
+      : test.state === "ended"
+        ? describeExit(test.outcome)
+        : testFailure;
   const runState = running
     ? t`Compiling…`
     : runError
@@ -1965,7 +2135,7 @@ export default function CompilePage() {
                         ...SOURCE_KEYS.map((k) => advanced[k]),
                         ...MIP_KEYS.map((k) => advanced[k]),
                       ]}
-                      busy={running || writing || packaging}
+                      busy={running || writing || packaging || testing}
                       onChanged={() => {
                         // The archive on disk holds the old files.
                         clearPackage();
@@ -2075,17 +2245,19 @@ export default function CompilePage() {
                               </span>
                             </Trans>
                           )}{" "}
-                          <Trans>
-                            The engine sees it on its next archive scan. Press
-                            Rescan on the{" "}
-                            <Link
-                              className="underline underline-offset-4"
-                              to="/library/maps"
-                            >
-                              Maps page
-                            </Link>
-                            .
-                          </Trans>
+                          {!installResult.scanned && (
+                            <Trans>
+                              The engine sees it on its next archive scan. Press
+                              Rescan on the{" "}
+                              <Link
+                                className="underline underline-offset-4"
+                                to="/library/maps"
+                              >
+                                Maps page
+                              </Link>
+                              .
+                            </Trans>
+                          )}
                         </p>
                       )}
                       {packError && (
@@ -2182,6 +2354,17 @@ export default function CompilePage() {
                       )}
                     </div>
                   )}
+                  {test.state === "failed" && (
+                    <Alert
+                      variant="destructive"
+                      className="rounded-none border-x-0 border-t-0"
+                    >
+                      <AlertCircle size={15} />
+                      <AlertDescription className="break-words text-destructive">
+                        {testFailure} {test.message}
+                      </AlertDescription>
+                    </Alert>
+                  )}
                   {runError && (
                     <Alert
                       variant="destructive"
@@ -2227,6 +2410,19 @@ export default function CompilePage() {
 
           {/* The action bar */}
           <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-card px-3 py-2">
+            {/* A line of its own, so a long one does not move the buttons. */}
+            {testStatus && (
+              <span
+                role="status"
+                className={
+                  testFailure
+                    ? "w-full text-xs text-destructive"
+                    : "w-full text-xs text-muted-foreground"
+                }
+              >
+                {testStatus}
+              </span>
+            )}
             <Button
               variant="ghost"
               size="sm"
@@ -2251,13 +2447,22 @@ export default function CompilePage() {
                 <Square /> <Trans>Cancel</Trans>
               </Button>
             ) : (
-              <Button size="sm" onClick={run} disabled={!canRun}>
+              <Button
+                size="sm"
+                variant={result ? "outline" : "default"}
+                onClick={run}
+                disabled={!canRun}
+              >
                 <Play className="fill-current" /> <Trans>Compile</Trans>
               </Button>
             )}
             <Popover open={writeMenuOpen} onOpenChange={setWriteMenuOpen}>
               <PopoverTrigger asChild>
-                <Button size="sm" variant="outline" disabled={!result}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!result || testing}
+                >
                   {writing ? (
                     <Loader2 className="animate-spin" />
                   ) : (
@@ -2356,6 +2561,7 @@ export default function CompilePage() {
               disabled={
                 !result ||
                 releaseBlocked ||
+                testing ||
                 packaging ||
                 writingMapinfo ||
                 writingSky ||
@@ -2371,7 +2577,7 @@ export default function CompilePage() {
             <Popover
               open={replaceOpen}
               onOpenChange={(o) => {
-                if (!o) setReplaceOpen(false);
+                if (!o) answerReplace(false);
               }}
             >
               <PopoverAnchor asChild>
@@ -2379,7 +2585,9 @@ export default function CompilePage() {
                   variant="outline"
                   size="sm"
                   onClick={() => void installMap(false)}
-                  disabled={!packResult || installing || !mapsRoot.path}
+                  disabled={
+                    !packResult || installing || testing || !mapsRoot.path
+                  }
                 >
                   {installing ? (
                     <Loader2 className="animate-spin" />
@@ -2414,7 +2622,7 @@ export default function CompilePage() {
                       type="button"
                       size="sm"
                       variant="outline"
-                      onClick={() => setReplaceOpen(false)}
+                      onClick={() => answerReplace(false)}
                     >
                       <Trans>Cancel</Trans>
                     </Button>
@@ -2423,7 +2631,10 @@ export default function CompilePage() {
                       size="sm"
                       variant="destructive"
                       disabled={installing}
-                      onClick={() => void installMap(true)}
+                      onClick={() => {
+                        if (replaceAnswer.current) answerReplace(true);
+                        else void installMap(true);
+                      }}
                     >
                       <Trans>Replace</Trans>
                     </Button>
@@ -2435,12 +2646,33 @@ export default function CompilePage() {
               variant="outline"
               size="sm"
               disabled={!result}
+              title={t`Show in folder`}
               onClick={() => {
                 if (result) mcOpenPath({ path: result.outDir }).catch(() => {});
               }}
             >
-              <FolderOpen /> <Trans>Show in folder</Trans>
+              <FolderOpen />{" "}
+              {/* An icon alone on a narrow page, so the bar stays one row. */}
+              <span className="sr-only @5xl:not-sr-only">
+                <Trans>Show in folder</Trans>
+              </span>
             </Button>
+            <TestPlayButton
+              stages={{
+                upToDate,
+                compile: run,
+                write: writeForTest,
+                pack: packForTest,
+                install: installForTest,
+                scanned: () =>
+                  setInstallResult((r) => r && { ...r, scanned: true }),
+              }}
+              state={test}
+              onState={setTest}
+              ready={canRun}
+              blocked={releaseBlocked}
+              primary={result !== null}
+            />
           </div>
         </div>
       </MetalToolProvider>

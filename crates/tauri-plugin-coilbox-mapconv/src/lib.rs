@@ -486,6 +486,27 @@ fn thumb_cache_key(path: &str, max: u32) -> Option<String> {
     Some(format!("{:016x}", h.finish()))
 }
 
+/// A file's size and time of change, which move when it is saved again. `None`
+/// when it cannot be looked at.
+fn file_stamp(path: &str) -> Option<String> {
+    let meta = std::fs::metadata(path).ok()?;
+    let mtime = meta
+        .modified()
+        .ok()?
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?
+        .as_nanos();
+    Some(format!("{mtime}:{}", meta.len()))
+}
+
+/// `mc_file_stamps` answers `{ stamps }`, one for each of `paths`, so Test play
+/// can tell a repainted source image from the one it compiled.
+#[tauri::command]
+async fn mc_file_stamps(paths: Vec<String>) -> CliResult {
+    let stamps: Vec<Option<String>> = paths.iter().map(|p| file_stamp(p)).collect();
+    CliResult::ok(json!({ "stamps": stamps }))
+}
+
 /// Decode `path` into (width, height, thumbnail PNG bytes).
 fn generate_thumb(path: &str, max: u32) -> Result<(u32, u32, Vec<u8>), String> {
     let img = image::open(path).map_err(|e| format!("could not read image: {e}"))?;
@@ -1633,6 +1654,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_feature_placer,
             mc_remove_feature_placer,
             mc_read_start_boxes,
+            mc_file_stamps,
             mc_write_start_boxes,
             mc_remove_start_boxes,
             mc_decompile,

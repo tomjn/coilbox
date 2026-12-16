@@ -38,6 +38,7 @@ const COMMANDS: &[&str] = &[
     "mc_remove_start_boxes",
     "mc_decompile",
     "mc_cancel",
+    "mc_file_stamps",
     "mc_open_path",
     "mc_open_url",
 ];

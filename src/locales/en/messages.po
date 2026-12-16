@@ -2808,6 +2808,10 @@ msgstr "{gameName} has changed {weaponSource} since {weaponKey} was copied from 
 msgid "{gameName} has no .bos to convert for this unit."
 msgstr "{gameName} has no .bos to convert for this unit."
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "{gameName} has no AI. Turn on Look around alone."
+msgstr "{gameName} has no AI. Turn on Look around alone."
+
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 msgid "{gameName} has no model for \"{unitDef}\". The briefing will show this slot's image instead."
 msgstr "{gameName} has no model for \"{unitDef}\". The briefing will show this slot's image instead."
@@ -7723,6 +7727,7 @@ msgstr "A game is already running, so accepting this match would start a second 
 #: src/content/pages/components/WatchButton.tsx
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #: src/play/pages/SavegamesPage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -9586,6 +9591,7 @@ msgid "After the unit has stood still without aiming or firing for a while, each
 msgstr "After the unit has stood still without aiming or firing for a while, each turret slowly looks around inside its range. It stops when the unit moves or a weapon aims."
 
 #: src/content/pages/PlayerDossierPage.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 msgid "Against"
 msgstr "Against"
 
@@ -20587,6 +20593,10 @@ msgstr "Fix colours"
 msgid "Fix the errors in the problems list to package the map."
 msgstr "Fix the errors in the problems list to package the map."
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Fix the errors in the problems list to test the map."
+msgstr "Fix the errors in the problems list to test the map."
+
 #: src/profile/health.ts
 msgid "Fix the files in .coilbox/locales/<code>/. A pack is pack.json and the messages.json that lingui compile --namespace json writes."
 msgstr "Fix the files in .coilbox/locales/<code>/. A pack is pack.json and the messages.json that lingui compile --namespace json writes."
@@ -21451,6 +21461,7 @@ msgstr "game"
 #: src/lego/pages/components/ReferencePicker.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -23995,6 +24006,7 @@ msgstr "Installing update"
 #: src/content/pages/components/SetupCard.tsx
 #: src/downloads/pages/components/EngineInstaller.tsx
 #: src/downloads/pages/components/HubEngineList.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 msgid "Installing…"
 msgstr "Installing…"
@@ -26068,6 +26080,10 @@ msgstr "Longest"
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Longest time without a kill"
 msgstr "Longest time without a kill"
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Look around alone"
+msgstr "Look around alone"
 
 #: src/content/pages/components/HubTrackOffer.tsx
 msgid "Look for a track on the hub"
@@ -29023,6 +29039,10 @@ msgstr "No engine is installed. Add one from Content before testing a scenario."
 msgid "No engine is installed. Add one from Content before testing a unit."
 msgstr "No engine is installed. Add one from Content before testing a unit."
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "No engine is installed. Add one from Content to test play."
+msgstr "No engine is installed. Add one from Content to test play."
+
 #: src/play/pages/components/NoEngineNotice.tsx
 msgid "No engine is installed. Download engine {engineVersion} to play {playingText}."
 msgstr "No engine is installed. Download engine {engineVersion} to play {playingText}."
@@ -29163,6 +29183,10 @@ msgstr "No game installed."
 #: src/lego/pages/components/TestDrawer.tsx
 msgid "No game is installed. A unit needs one to be built on top of."
 msgstr "No game is installed. A unit needs one to be built on top of."
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "No game is installed. Download one from Content to test play."
+msgstr "No game is installed. Download one from Content to test play."
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "No game is picked yet, so there is nothing to read."
@@ -32752,6 +32776,10 @@ msgstr "Packaged <0>{0}</0>"
 msgid "packages/ has rapid packages but there is no pool/ beside it. Copy pool/ too, or the packages cannot be read."
 msgstr "packages/ has rapid packages but there is no pool/ beside it. Copy pool/ too, or the packages cannot be read."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Packaging…"
+msgstr "Packaging…"
+
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Packing"
 msgstr "Packing"
@@ -33820,6 +33848,10 @@ msgstr "Playing the {managedSeconds} seconds it managed first."
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "Playing the match back. {label}."
 msgstr "Playing the match back. {label}."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Playing the match…"
+msgstr "Playing the match…"
 
 #: src/play/pages/SkirmishPage.tsx
 msgid "Playing with \"{projectName}\""
@@ -37704,6 +37736,7 @@ msgid "Scaling: {scaling}."
 msgstr "Scaling: {scaling}."
 
 #: src/lego/pages/components/ScanSkeletons.tsx
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Scan"
 msgstr "Scan"
 
@@ -37750,6 +37783,10 @@ msgstr "Scanning content…"
 #: src/workshop/pages/UnitPage.tsx
 msgid "Scanning for installed games…"
 msgstr "Scanning for installed games…"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Scanning for the map…"
+msgstr "Scanning for the map…"
 
 #: src/content/pages/components/RemixPanel.tsx
 #: src/runlite/pages/RunListPage.tsx
@@ -40970,6 +41007,10 @@ msgstr "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scena
 msgid "start scenario ''{scenarioName}'' names no game and map, so there is nothing to play"
 msgstr "start scenario ''{scenarioName}'' names no game and map, so there is nothing to play"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Start the match"
+msgstr "Start the match"
+
 #: src/scenario/validate.ts
 msgid "Start unit"
 msgstr "Start unit"
@@ -42001,6 +42042,19 @@ msgstr "Test it on a map"
 msgid "Test notification"
 msgstr "Test notification"
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Test play"
+msgstr "Test play"
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Test play options"
+msgstr "Test play options"
+
+#. placeholder {0}: i18n._(TEST_STEP_NAME[test.step])
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Test play stopped at {0}."
+msgstr "Test play stopped at {0}."
+
 #: src/content/pages/components/MissionRuntimeSection.tsx
 msgid "Testing a scenario here leaves its compiled mission in the game folder. Removing one takes the folder and its dialogue clips, and nothing else. The mission runtime stays, and testing that scenario again writes it back."
 msgstr "Testing a scenario here leaves its compiled mission in the game folder. Removing one takes the folder and its dialogue clips, and nothing else. The mission runtime stays, and testing that scenario again writes it back."
@@ -42317,6 +42371,10 @@ msgstr "The addresses the server gives players for the battles they host."
 msgid "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
 msgstr "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "The AIs of {gameName} could not be read."
+msgstr "The AIs of {gameName} could not be read."
+
 #: src/content/pages/components/ReplayEventLayers.tsx
 msgid "The analysis adds damage up as the match plays and keeps totals for each {seconds} seconds and each square of the map's grid, not a line for each hit. So the time window keeps or drops whole stretches of {seconds} seconds, by when each begins."
 msgstr "The analysis adds damage up as the match plays and keeps totals for each {seconds} seconds and each square of the map's grid, not a line for each hit. So the time window keeps or drops whole stretches of {seconds} seconds, by when each begins."
@@ -42562,6 +42620,7 @@ msgstr "The content scan failed: {reason}"
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lego/pages/components/useBuildMenuSource.ts
 #: src/lego/pages/components/WeaponsSection.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #: src/scenario/launch.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -42706,6 +42765,10 @@ msgstr "The engine crashed. It was killed by signal {sig}."
 msgid "The engine did not find {folder}"
 msgstr "The engine did not find {folder}"
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "The engine did not find a map in {installed}."
+msgstr "The engine did not find a map in {installed}."
+
 #: src/multiplayer/battle/useCompatBattle.ts
 msgid "the engine did not find it once built"
 msgstr "the engine did not find it once built"
@@ -42771,6 +42834,10 @@ msgstr "The engine only logs a warning and ignores this key. Set weaponType to \
 #: src/lego/unitCheck.ts
 msgid "The engine ran out of time and was stopped."
 msgstr "The engine ran out of time and was stopped."
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "The engine reads {elsewhere} in place of {installed}. Remove one of them."
+msgstr "The engine reads {elsewhere} in place of {installed}. Remove one of them."
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "The engine runs a map's gadgets only when the map loads its gadget handler."
@@ -50967,6 +51034,10 @@ msgstr "Writing the archive"
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Writing the folder"
 msgstr "Writing the folder"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Writing the map files…"
+msgstr "Writing the map files…"
 
 #: src/lego/pages/components/TestDrawer.tsx
 msgid "Writing the scratch game"

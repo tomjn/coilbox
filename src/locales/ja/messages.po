@@ -3388,6 +3388,10 @@ msgstr "{weaponKey} のコピー後に、{gameName} で {weaponSource} が変更
 msgid "{gameName} has no .bos to convert for this unit."
 msgstr "{gameName} には、このユニット用に変換できる .bos がありません。"
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "{gameName} has no AI. Turn on Look around alone."
+msgstr ""
+
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
 msgid "{gameName} has no model for \"{unitDef}\". The briefing will show this slot's image instead."
@@ -9445,6 +9449,7 @@ msgstr "ゲームがすでに実行中のため、このマッチを承認する
 #: src/content/pages/components/WatchButton.tsx
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #: src/play/pages/SavegamesPage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -11658,6 +11663,7 @@ msgid "After the unit has stood still without aiming or firing for a while, each
 msgstr "ユニットがしばらく照準も射撃もせずに静止していると、各砲塔が射程内をゆっくり見回します。ユニットが移動するか武器が照準すると止まります。"
 
 #: src/content/pages/PlayerDossierPage.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
 msgid "Against"
 msgstr "対戦"
@@ -24988,6 +24994,10 @@ msgstr "色を修正"
 msgid "Fix the errors in the problems list to package the map."
 msgstr ""
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Fix the errors in the problems list to test the map."
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "Fix the files in .coilbox/locales/<code>/. A pack is pack.json and the messages.json that lingui compile --namespace json writes."
@@ -26041,6 +26051,7 @@ msgstr "ゲーム"
 #: src/lego/pages/components/ReferencePicker.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -29111,6 +29122,7 @@ msgstr "アップデートをインストール中"
 #: src/content/pages/components/SetupCard.tsx
 #: src/downloads/pages/components/EngineInstaller.tsx
 #: src/downloads/pages/components/HubEngineList.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 #, fuzzy
 msgid "Installing…"
@@ -31647,6 +31659,10 @@ msgstr "長い順"
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Longest time without a kill"
+msgstr ""
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Look around alone"
 msgstr ""
 
 #: src/content/pages/components/HubTrackOffer.tsx
@@ -35213,6 +35229,10 @@ msgstr "エンジンがインストールされていません。シナリオを
 msgid "No engine is installed. Add one from Content before testing a unit."
 msgstr "エンジンがインストールされていません。ユニットをテストする前に、コンテンツから追加してください。"
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "No engine is installed. Add one from Content to test play."
+msgstr ""
+
 #: src/play/pages/components/NoEngineNotice.tsx
 #, fuzzy
 msgid "No engine is installed. Download engine {engineVersion} to play {playingText}."
@@ -35383,6 +35403,10 @@ msgstr "インストール済みのゲームがありません。"
 #, fuzzy
 msgid "No game is installed. A unit needs one to be built on top of."
 msgstr "ゲームがインストールされていません。ユニットを作るには土台となるゲームが必要です。"
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "No game is installed. Download one from Content to test play."
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -39772,6 +39796,10 @@ msgstr "パッケージ化しました <0>{0}</0>"
 msgid "packages/ has rapid packages but there is no pool/ beside it. Copy pool/ too, or the packages cannot be read."
 msgstr "packages/ には rapid パッケージがありますが、隣に pool/ がありません。pool/ もコピーしないと、パッケージを読み込めません。"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Packaging…"
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Packing"
@@ -41072,6 +41100,10 @@ msgstr "先に実行できた {managedSeconds} 秒分を再生しています。
 #, fuzzy
 msgid "Playing the match back. {label}."
 msgstr "試合を再生しています。{label}。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Playing the match…"
+msgstr ""
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
@@ -45784,6 +45816,7 @@ msgid "Scaling: {scaling}."
 msgstr "スケーリング：{scaling}。"
 
 #: src/lego/pages/components/ScanSkeletons.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Scan"
 msgstr "スキャン"
@@ -45841,6 +45874,10 @@ msgstr "コンテンツをスキャン中…"
 #, fuzzy
 msgid "Scanning for installed games…"
 msgstr "インストール済みのゲームをスキャン中…"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Scanning for the map…"
+msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
 #: src/runlite/pages/RunListPage.tsx
@@ -49733,6 +49770,10 @@ msgstr "開始シナリオ \"{id}\" は同梱されていません。エクス�
 msgid "start scenario ''{scenarioName}'' names no game and map, so there is nothing to play"
 msgstr "開始シナリオ「{scenarioName}」にゲームとマップの指定がないため、プレイするものがありません"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Start the match"
+msgstr ""
+
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Start unit"
@@ -50988,6 +51029,19 @@ msgstr "マップで試す"
 msgid "Test notification"
 msgstr "テスト通知"
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Test play"
+msgstr ""
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Test play options"
+msgstr ""
+
+#. placeholder {0}: i18n._(TEST_STEP_NAME[test.step])
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Test play stopped at {0}."
+msgstr ""
+
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
 msgid "Testing a scenario here leaves its compiled mission in the game folder. Removing one takes the folder and its dialogue clips, and nothing else. The mission runtime stays, and testing that scenario again writes it back."
@@ -51376,6 +51430,10 @@ msgstr "プレイヤーがホストする試合に対して、サーバーが渡
 msgid "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
 msgstr "照準点は弾が発射される位置ではありません。弾は武器の砲身と発射炎のパーツから発射され、これらはゲームタブの武器セクションで設定します。"
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "The AIs of {gameName} could not be read."
+msgstr ""
+
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
 msgid "The analysis adds damage up as the match plays and keeps totals for each {seconds} seconds and each square of the map's grid, not a line for each hit. So the time window keeps or drops whole stretches of {seconds} seconds, by when each begins."
@@ -51674,6 +51732,7 @@ msgstr "コンテンツのスキャンに失敗しました：{reason}"
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lego/pages/components/useBuildMenuSource.ts
 #: src/lego/pages/components/WeaponsSection.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #: src/scenario/launch.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -51851,6 +51910,10 @@ msgstr "エンジンがクラッシュしました。シグナル {sig} で強�
 msgid "The engine did not find {folder}"
 msgstr "エンジンが {folder} を見つけられませんでした"
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "The engine did not find a map in {installed}."
+msgstr ""
+
 #: src/multiplayer/battle/useCompatBattle.ts
 #, fuzzy
 msgid "the engine did not find it once built"
@@ -51931,6 +51994,10 @@ msgstr "エンジンは警告をログに出すだけで、このキーを無視
 #, fuzzy
 msgid "The engine ran out of time and was stopped."
 msgstr "エンジンが時間切れになり、停止されました。"
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "The engine reads {elsewhere} in place of {installed}. Remove one of them."
+msgstr ""
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "The engine runs a map's gadgets only when the map loads its gadget handler."
@@ -61845,6 +61912,10 @@ msgstr "アーカイブを書き込み中"
 #, fuzzy
 msgid "Writing the folder"
 msgstr "フォルダーを書き込み中"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Writing the map files…"
+msgstr ""
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy

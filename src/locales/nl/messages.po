@@ -3389,6 +3389,10 @@ msgstr "{gameName} heeft {weaponSource} veranderd sinds {weaponKey} ervan is gek
 msgid "{gameName} has no .bos to convert for this unit."
 msgstr "{gameName} heeft geen .bos om om te zetten voor deze eenheid."
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "{gameName} has no AI. Turn on Look around alone."
+msgstr ""
+
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
 msgid "{gameName} has no model for \"{unitDef}\". The briefing will show this slot's image instead."
@@ -9446,6 +9450,7 @@ msgstr "Er draait al een spel, dus als je deze wedstrijd accepteert, start er ee
 #: src/content/pages/components/WatchButton.tsx
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #: src/play/pages/SavegamesPage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -11659,6 +11664,7 @@ msgid "After the unit has stood still without aiming or firing for a while, each
 msgstr "Als de eenheid een tijdje heeft stilgestaan zonder te richten of te vuren, kijkt elke geschutskoepel langzaam rond binnen zijn bereik. Dat stopt als de eenheid beweegt of een wapen richt."
 
 #: src/content/pages/PlayerDossierPage.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
 msgid "Against"
 msgstr "Tegen"
@@ -24995,6 +25001,10 @@ msgstr "Kleuren vastzetten"
 msgid "Fix the errors in the problems list to package the map."
 msgstr ""
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Fix the errors in the problems list to test the map."
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "Fix the files in .coilbox/locales/<code>/. A pack is pack.json and the messages.json that lingui compile --namespace json writes."
@@ -26048,6 +26058,7 @@ msgstr "spel"
 #: src/lego/pages/components/ReferencePicker.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -29120,6 +29131,7 @@ msgstr "Update wordt geïnstalleerd"
 #: src/content/pages/components/SetupCard.tsx
 #: src/downloads/pages/components/EngineInstaller.tsx
 #: src/downloads/pages/components/HubEngineList.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 #, fuzzy
 msgid "Installing…"
@@ -31658,6 +31670,10 @@ msgstr "Langste"
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Longest time without a kill"
+msgstr ""
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Look around alone"
 msgstr ""
 
 #: src/content/pages/components/HubTrackOffer.tsx
@@ -35225,6 +35241,10 @@ msgstr "Er is geen engine geïnstalleerd. Voeg er een toe via Inhoud voordat je 
 msgid "No engine is installed. Add one from Content before testing a unit."
 msgstr "Er is geen engine geïnstalleerd. Voeg er een toe via Inhoud voordat je een eenheid test."
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "No engine is installed. Add one from Content to test play."
+msgstr ""
+
 #: src/play/pages/components/NoEngineNotice.tsx
 #, fuzzy
 msgid "No engine is installed. Download engine {engineVersion} to play {playingText}."
@@ -35395,6 +35415,10 @@ msgstr "Geen spel geïnstalleerd."
 #, fuzzy
 msgid "No game is installed. A unit needs one to be built on top of."
 msgstr "Er is geen spel geïnstalleerd. Een eenheid heeft er een nodig om op voort te bouwen."
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "No game is installed. Download one from Content to test play."
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -39788,6 +39812,10 @@ msgstr "<0>{0}</0> verpakt"
 msgid "packages/ has rapid packages but there is no pool/ beside it. Copy pool/ too, or the packages cannot be read."
 msgstr "packages/ bevat Rapid-pakketten, maar er staat geen pool/ naast. Kopieer pool/ ook, anders kunnen de pakketten niet gelezen worden."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Packaging…"
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Packing"
@@ -41088,6 +41116,10 @@ msgstr "De {managedSeconds} seconden afspelen die het eerst wist te halen."
 #, fuzzy
 msgid "Playing the match back. {label}."
 msgstr "De wedstrijd wordt afgespeeld. {label}."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Playing the match…"
+msgstr ""
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
@@ -45806,6 +45838,7 @@ msgid "Scaling: {scaling}."
 msgstr "Schaling: {scaling}."
 
 #: src/lego/pages/components/ScanSkeletons.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Scan"
 msgstr "Scannen"
@@ -45863,6 +45896,10 @@ msgstr "Inhoud scannen…"
 #, fuzzy
 msgid "Scanning for installed games…"
 msgstr "Zoeken naar geïnstalleerde spellen…"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Scanning for the map…"
+msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
 #: src/runlite/pages/RunListPage.tsx
@@ -49763,6 +49800,10 @@ msgstr "startscenario ''{id}'' is niet meegeleverd. Zet de export ervan in .coil
 msgid "start scenario ''{scenarioName}'' names no game and map, so there is nothing to play"
 msgstr "startscenario ''{scenarioName}'' noemt geen spel en kaart, dus er is niets om te spelen"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Start the match"
+msgstr ""
+
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Start unit"
@@ -51018,6 +51059,19 @@ msgstr "Testen op een kaart"
 msgid "Test notification"
 msgstr "Testmelding"
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Test play"
+msgstr ""
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "Test play options"
+msgstr ""
+
+#. placeholder {0}: i18n._(TEST_STEP_NAME[test.step])
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Test play stopped at {0}."
+msgstr ""
+
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
 msgid "Testing a scenario here leaves its compiled mission in the game folder. Removing one takes the folder and its dialogue clips, and nothing else. The mission runtime stays, and testing that scenario again writes it back."
@@ -51406,6 +51460,10 @@ msgstr "De adressen die de server aan spelers geeft voor de gevechten die ze hos
 msgid "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
 msgstr "Het richtpunt is niet de plek waar schoten vandaan komen. Schoten komen uit de loop- en mondingsvlamstukken van een wapen, die je instelt in het onderdeel Wapens op het tabblad Spel."
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "The AIs of {gameName} could not be read."
+msgstr ""
+
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
 msgid "The analysis adds damage up as the match plays and keeps totals for each {seconds} seconds and each square of the map's grid, not a line for each hit. So the time window keeps or drops whole stretches of {seconds} seconds, by when each begins."
@@ -51704,6 +51762,7 @@ msgstr "De inhoudsscan is mislukt: {reason}"
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lego/pages/components/useBuildMenuSource.ts
 #: src/lego/pages/components/WeaponsSection.tsx
+#: src/mapconv/pages/components/TestPlayButton.tsx
 #: src/scenario/launch.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -51881,6 +51940,10 @@ msgstr "De engine is gecrasht. Hij is beëindigd door signaal {sig}."
 msgid "The engine did not find {folder}"
 msgstr "De engine heeft {folder} niet gevonden"
 
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "The engine did not find a map in {installed}."
+msgstr ""
+
 #: src/multiplayer/battle/useCompatBattle.ts
 #, fuzzy
 msgid "the engine did not find it once built"
@@ -51961,6 +52024,10 @@ msgstr "De engine logt alleen een waarschuwing en negeert deze sleutel. Zet in p
 #, fuzzy
 msgid "The engine ran out of time and was stopped."
 msgstr "De engine had geen tijd meer en is gestopt."
+
+#: src/mapconv/pages/components/TestPlayButton.tsx
+msgid "The engine reads {elsewhere} in place of {installed}. Remove one of them."
+msgstr ""
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "The engine runs a map's gadgets only when the map loads its gadget handler."
@@ -61876,6 +61943,10 @@ msgstr "Het archief schrijven"
 #, fuzzy
 msgid "Writing the folder"
 msgstr "De map schrijven"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Writing the map files…"
+msgstr ""
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy

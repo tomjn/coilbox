@@ -17,6 +17,9 @@ import {
 import { useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("./pages/components/TestPlayButton", () => ({
+  TestPlayButton: () => null,
+}));
 vi.mock("@tauri-apps/api/event", () => ({
   listen: () => Promise.resolve(() => {}),
 }));

@@ -502,6 +502,12 @@ export const mcInstallMap = defineCommand<
   { installed: boolean; replaced: boolean; path: string }
 >("coilbox-mapconv", "mc_install_map");
 
+/** Each file's size and time of change, or null for one that is not there. */
+export const mcFileStamps = defineCommand<
+  { paths: string[] },
+  { stamps: (string | null)[] }
+>("coilbox-mapconv", "mc_file_stamps");
+
 /**
  * Start a new map: make `<parent>/<name>/maps` and copy `texture` into
  * `<parent>/<name>` as `texture.<ext>`. Fails when that folder already exists.
