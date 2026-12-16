@@ -20,6 +20,7 @@ interface ViewProps {
 
 const m = vi.hoisted(() => ({ view: [] as unknown[] }));
 
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),

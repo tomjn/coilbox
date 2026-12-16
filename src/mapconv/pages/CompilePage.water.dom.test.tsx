@@ -20,6 +20,7 @@ const m = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
 }));
 
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("@picoframe/frame", async () => {
   const { useState } = await import("react");
   return {

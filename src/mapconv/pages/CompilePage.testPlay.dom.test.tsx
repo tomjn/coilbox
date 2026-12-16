@@ -1,0 +1,396 @@
+// @vitest-environment happy-dom
+/**
+ * Test play on the Compile page (issue #6098): the popover's choices, the steps
+ * a click runs, the replace prompt and what the engine is asked to start.
+ *
+ * The 3D view, the file pickers, the scan and the engine are stand-ins. The
+ * step runner is tested on its own in `testPlay.test.ts`.
+ */
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { useEffect } from "react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+const INSTALLED = "/spring/maps/m.sdz";
+
+const m = vi.hoisted(() => ({
+  settings: {} as Record<string, unknown>,
+  stamp: "1",
+  exists: false,
+  calls: [] as string[],
+  launch: vi.fn(),
+}));
+
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    useSetting: (key: string, fallback: unknown) => {
+      const [value, set] = useState(m.settings[key] ?? fallback);
+      return [
+        value,
+        (next: unknown) => {
+          m.settings[key] = next;
+          set(next);
+        },
+      ];
+    },
+  };
+});
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcFileStamps: async ({ paths }: { paths: string[] }) => ({
+    stamps: paths.map(() => m.stamp),
+  }),
+  mcCompile: async () => {
+    m.calls.push("compile");
+    return { smfPath: "/m/m.smf", outSuffix: "m" };
+  },
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteMapinfo: async () => {
+    m.calls.push("write");
+    return { path: "/m/mapinfo.lua", created: true, changed: true };
+  },
+  mcPackMap: async () => {
+    m.calls.push("package");
+    return { path: "/m/m.sdz", files: [] };
+  },
+  mcInstallMap: async ({ replace }: { replace: boolean }) => {
+    m.calls.push(replace ? "replace" : "install");
+    const installed = replace || !m.exists;
+    if (installed) m.exists = true;
+    return { installed, replaced: installed && replace, path: INSTALLED };
+  },
+  mcRemoveFeaturePlacer: async () => ({ written: [], removed: [] }),
+  mcReadMapDoc: async () => ({ text: null }),
+  mcWriteMapDoc: async () => {},
+  mcReadMetalLayout: async () => ({ spots: [] }),
+  mcInspectProject: async () => ({
+    images: {},
+    mapinfo: { entries: [], teams: [] },
+    mirroredMetal: null,
+    longFeatureNames: [],
+  }),
+  mcPackageList: async () => ({ files: [], missing: [], compiled: true }),
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../useCompileFeatures", () => ({
+  useCompileFeatures: () => ({
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+  }),
+}));
+vi.mock("@/content/useGameUnits", () => ({
+  useGameUnits: () => ({ units: [] }),
+}));
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [
+    {
+      maintexture: "/m/texture.png",
+      outDir: "/m",
+      outSuffix: "m",
+      advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
+      mapinfo: {
+        name: "Tumbledown",
+        version: "1",
+        startRows: [
+          { x: "100", z: "100" },
+          { x: "900", z: "900" },
+        ],
+      },
+    },
+    () => {},
+  ],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
+}));
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/useFeatureEditing", () => ({
+  useFeatureEditing: () => {},
+}));
+vi.mock("./components/useFeatureSelectionLayer", () => ({
+  useFeatureSelectionLayer: () => ({ preview: () => {} }),
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", () => ({
+  PathField: ({
+    label,
+    value,
+    onInfo,
+  }: {
+    label: string;
+    value: string;
+    onInfo?: (info: { width: number; height: number }) => void;
+  }) => {
+    useEffect(() => {
+      if (value) onInfo?.({ width: 1024, height: 1024 });
+    }, [value, onInfo]);
+    return <input aria-label={label} value={value} readOnly />;
+  },
+}));
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+// The engine, the games installed and the match.
+vi.mock("@/play/config", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@/play/config")),
+  usePreferredTarget: () => ({
+    target: {
+      enginePath: "/e",
+      executable: "/e/spring",
+      dataDir: "/spring",
+    },
+    loading: false,
+  }),
+  useSkirmishAis: () => ({
+    ais: [
+      { kind: "native", shortName: "NullAI", name: "Null AI" },
+      { kind: "native", shortName: "BARb", name: "BARb" },
+    ],
+    loaded: true,
+    failed: false,
+  }),
+  useLastAi: () => {
+    const value = (m.settings["play.lastAi"] as string) ?? "native:BARb";
+    return [value, (next: string) => (m.settings["play.lastAi"] = next)];
+  },
+}));
+vi.mock("@/play/PlayProvider", () => ({
+  usePlay: () => ({ running: false, launch: m.launch }),
+}));
+vi.mock("@/play/drafts", () => ({
+  useSkirmishDraft: () => [{ gameName: "Beta" }],
+}));
+vi.mock("@/content/compatSettings", () => ({
+  useCompatSettings: () => [{}],
+}));
+const SCAN = {
+  data: {
+    games: ["Alpha", "Beta"].map((name) => ({
+      name,
+      primaryArchive: { name: `${name}.sdz` },
+      info: {},
+    })),
+    maps: [],
+  },
+  error: null,
+};
+vi.mock("@/content/config", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@/content/config")),
+  useUnitsyncScan: () => SCAN,
+  useScanTargetSelection: () => ({ selected: undefined }),
+  primeScan: async () => {
+    m.calls.push("scan");
+    return {
+      maps: [
+        {
+          name: "Tumbledown 1",
+          archives: [{ name: "Tumbledown 1", path: INSTALLED }],
+          info: {},
+        },
+      ],
+    };
+  },
+}));
+vi.mock("@/content/bindings", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@/content/bindings")),
+  contentRescan: async () => {
+    m.calls.push("rescan");
+  },
+}));
+
+beforeEach(() => {
+  m.launch.mockImplementation(async () => {
+    m.calls.push("launch");
+    return { exitCode: 0, signal: null };
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  m.settings = {};
+  m.stamp = "1";
+  m.exists = false;
+  m.calls = [];
+  m.launch.mockReset();
+});
+
+function show() {
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+}
+
+const testPlay = () =>
+  screen.getByRole("button", { name: "Test play" }) as HTMLButtonElement;
+
+async function press() {
+  await waitFor(() => expect(testPlay().disabled).toBe(false));
+  m.calls = [];
+  fireEvent.click(testPlay());
+}
+
+const ended = () => screen.findByText("The engine exited normally.");
+
+const ALL = [
+  "compile",
+  "write",
+  "package",
+  "install",
+  "rescan",
+  "scan",
+  "launch",
+];
+
+describe("Test play", () => {
+  it("runs every step and starts the scanned map at fixed positions", async () => {
+    show();
+    await press();
+    await ended();
+    expect(m.calls).toEqual(ALL);
+    const [kind, opts] = m.launch.mock.calls[0];
+    expect(kind).toBe("skirmish");
+    expect(opts.executable).toBe("/e/spring");
+    expect(opts.config).toMatchObject({
+      mapName: "Tumbledown 1",
+      // The Skirmish page's game, until another is picked.
+      gameType: "Beta",
+      startPosType: 0,
+      // Or Splinter Faction places the commanders itself.
+      modOptions: { skipplacement: "1" },
+      ais: [{ shortName: "BARb", team: 1 }],
+      players: [{ team: 0 }],
+    });
+  });
+
+  it("compiles again only when a source file has changed", async () => {
+    show();
+    await press();
+    await ended();
+    await press();
+    await waitFor(() => expect(m.calls).toContain("launch"));
+    expect(m.calls).not.toContain("compile");
+    await ended();
+    m.stamp = "2";
+    await press();
+    await waitFor(() => expect(m.calls).toContain("launch"));
+    expect(m.calls[0]).toBe("compile");
+  });
+
+  it("replaces its own install without asking", async () => {
+    show();
+    await press();
+    await ended();
+    expect(m.settings["mapconv.testInstalls"]).toEqual([INSTALLED]);
+    await press();
+    await waitFor(() => expect(m.calls).toContain("launch"));
+    expect(m.calls).toContain("replace");
+    expect(screen.queryByText("Replace m.sdz?")).toBeNull();
+  });
+
+  it("asks before replacing an archive it did not install", async () => {
+    m.exists = true;
+    show();
+    await press();
+    await screen.findByText("Replace m.sdz?");
+    expect(m.calls).not.toContain("replace");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(testPlay().disabled).toBe(false));
+    expect(m.calls).not.toContain("launch");
+    expect(m.settings["mapconv.testInstalls"]).toBeUndefined();
+
+    await press();
+    fireEvent.click(await screen.findByRole("button", { name: "Replace" }));
+    await ended();
+    expect(m.calls).toContain("replace");
+    expect(m.settings["mapconv.testInstalls"]).toEqual([INSTALLED]);
+  });
+
+  it("saves the popover's choices", async () => {
+    show();
+    await waitFor(() => expect(testPlay().disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button", { name: "Test play options" }));
+    const popover = screen.getByRole("dialog");
+    fireEvent.click(within(popover).getByRole("combobox", { name: /Game/ }));
+    fireEvent.click(await screen.findByRole("option", { name: "Alpha" }));
+    fireEvent.click(within(popover).getByRole("combobox", { name: /Against/ }));
+    fireEvent.click(await screen.findByRole("option", { name: "Null AI" }));
+    fireEvent.click(
+      within(popover).getByRole("checkbox", { name: "Look around alone" }),
+    );
+    expect(m.settings["mapconv.testGame"]).toBe("Alpha");
+    expect(m.settings["play.lastAi"]).toBe("native:NullAI");
+    expect(m.settings["mapconv.testAlone"]).toBe(true);
+    fireEvent.keyDown(popover, { key: "Escape" });
+
+    await press();
+    await ended();
+    expect(m.launch.mock.calls[0][1].config).toMatchObject({
+      gameType: "Alpha",
+      ais: [],
+    });
+  });
+
+  it("stops at a failed step, names it and opens the drawer", async () => {
+    m.launch.mockRejectedValue(new Error("no engine there"));
+    show();
+    await press();
+    expect((await screen.findByRole("status")).textContent).toBeTruthy();
+    await screen.findByText(/no engine there/);
+    expect(screen.getByRole("status").textContent).toBe(
+      "Test play stopped at Start the match.",
+    );
+  });
+});

@@ -27,6 +27,7 @@ const m = vi.hoisted(() => ({
   missing: [] as string[],
 }));
 
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("@picoframe/frame", async () => {
   const { useState } = await import("react");
   return {

@@ -31,6 +31,7 @@ const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
 }));
 
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: m.mapinfo,
