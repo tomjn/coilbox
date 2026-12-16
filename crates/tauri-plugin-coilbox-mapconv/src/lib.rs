@@ -26,7 +26,7 @@ mod splat;
 mod start_boxes;
 mod vent_mark;
 
-use image::GenericImageView;
+use image::{GenericImageView, ImageReader};
 use picoframe_core::CliResult;
 use serde_json::json;
 use sidecar::{
@@ -510,9 +510,17 @@ async fn mc_file_stamps(paths: Vec<String>) -> CliResult {
     CliResult::ok(json!({ "stamps": stamps }))
 }
 
+/// Decode `path` with no memory limit. A 16384 pixel texture is larger than
+/// the decoder's default allows.
+pub(crate) fn open_image(path: impl AsRef<Path>) -> image::ImageResult<image::DynamicImage> {
+    let mut reader = ImageReader::open(path)?.with_guessed_format()?;
+    reader.no_limits();
+    reader.decode()
+}
+
 /// Decode `path` into (width, height, thumbnail PNG bytes).
 fn generate_thumb(path: &str, max: u32) -> Result<(u32, u32, Vec<u8>), String> {
-    let img = image::open(path).map_err(|e| format!("could not read image: {e}"))?;
+    let img = open_image(path).map_err(|e| format!("could not read image: {e}"))?;
     let (width, height) = img.dimensions();
     let thumb = img.thumbnail(max, max);
     let mut buf = std::io::Cursor::new(Vec::new());
@@ -539,7 +547,7 @@ fn generate_thumb(path: &str, max: u32) -> Result<(u32, u32, Vec<u8>), String> {
 /// Little endian, which is what a `Uint16Array` over the bytes reads on every
 /// platform coilbox ships on.
 fn height_words(path: &str, max: u32) -> Result<(u32, u32, Vec<u8>), String> {
-    let img = image::open(path).map_err(|e| format!("could not read image: {e}"))?;
+    let img = open_image(path).map_err(|e| format!("could not read image: {e}"))?;
     let scaled = img.thumbnail(max, max);
     let (width, height) = scaled.dimensions();
     let grey = scaled.to_luma16();
@@ -707,7 +715,7 @@ fn image_grid(
     if width == 0 || height == 0 {
         return Err("a grid needs a width and a height".to_string());
     }
-    let img = image::open(path).map_err(|e| format!("could not read image: {e}"))?;
+    let img = open_image(path).map_err(|e| format!("could not read image: {e}"))?;
     let plane = match img {
         // Grey has no channel of its own: all three colours are the grey.
         image::DynamicImage::ImageLuma8(grey) if channel < 3 => grey,
@@ -1788,6 +1796,16 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn open_image_reads_a_16384_pixel_texture() {
+        let dir = temp_dir("large");
+        let path = dir.join("large.png");
+        image::RgbImage::new(16384, 16384).save(&path).unwrap();
+        let read = open_image(&path).map(|i| i.dimensions());
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(read.unwrap(), (16384, 16384));
+    }
 
     fn temp_dir(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
