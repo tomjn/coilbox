@@ -1,16 +1,114 @@
 //! The minimap made from the texture when no Minimap file is chosen (issue
 //! #6147). Without `-minimap` the bundled `mapcompile` writes an empty one,
 //! which shows as all black.
+//!
+//! Also the minimap drawn from the 3D view, and the two lobby pictures written
+//! beside a compiled map (issue #6092).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+use image::ImageFormat;
 
 use crate::sidecar::CompileOpts;
 
 /// The minimap Compile writes, in the output folder.
 pub const WRITTEN_FILE: &str = "coilbox-minimap.png";
 
+/// The minimap drawn from the 3D view, in the project's folder. Not
+/// [`WRITTEN_FILE`], which a compile with no Minimap file writes over, and the
+/// project's folder can be the output folder.
+pub const RENDERED_FILE: &str = "coilbox-minimap-3d.png";
+
 /// The side of every Spring minimap.
 const SIDE: u32 = 1024;
+
+/// The side of the small lobby picture, as PyMapConv writes it.
+const SMALL_SIDE: u32 = 128;
+
+/// Save the picture the 3D view drew as `<folder>/coilbox-minimap-3d.png`.
+pub fn write_rendered(folder: &Path, png: &[u8]) -> Result<PathBuf, String> {
+    let picture = image::load_from_memory_with_format(png, ImageFormat::Png)
+        .map_err(|e| format!("the picture of the 3D view could not be read: {e}"))?;
+    if (picture.width(), picture.height()) != (SIDE, SIDE) {
+        return Err(format!(
+            "the picture of the 3D view is {} by {}, not {SIDE} by {SIDE}",
+            picture.width(),
+            picture.height()
+        ));
+    }
+    let path = folder.join(RENDERED_FILE);
+    picture
+        .into_rgb8()
+        .save(&path)
+        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    Ok(path)
+}
+
+fn same_file(a: &Path, b: &Path) -> bool {
+    matches!(
+        (std::fs::canonicalize(a), std::fs::canonicalize(b)),
+        (Ok(a), Ok(b)) if a == b
+    )
+}
+
+/// `<name>.jpg` and `<name>.png` in the output folder, with their sides.
+fn lobby_paths(opts: &CompileOpts, out_dir: &Path) -> [(PathBuf, u32); 2] {
+    let name = &opts.out_suffix;
+    [
+        (out_dir.join(format!("{name}.jpg")), SIDE),
+        (out_dir.join(format!("{name}.png")), SMALL_SIDE),
+    ]
+}
+
+/// Refuse a compile whose lobby pictures would be written over one of its own
+/// source files. The `.jpg` may be the minimap itself, which is left as it is.
+pub fn check_lobby_pictures(opts: &CompileOpts, out_dir: &Path) -> Result<(), String> {
+    let [(jpg, _), (png, _)] = lobby_paths(opts, out_dir);
+    let others = [
+        Some(&opts.maintexture),
+        opts.heightmap.as_ref(),
+        opts.metalmap.as_ref(),
+        opts.typemap.as_ref(),
+        opts.vegmap.as_ref(),
+        opts.features.as_ref(),
+        opts.mip1.as_ref(),
+        opts.mip2.as_ref(),
+        opts.mip3.as_ref(),
+    ];
+    for (path, minimap) in [(&jpg, None), (&png, opts.minimap.as_ref())] {
+        let mut sources = others.iter().flatten().copied().chain(minimap);
+        if sources.any(|s| same_file(&out_dir.join(s), path)) {
+            let file = path.file_name().unwrap_or_default().to_string_lossy();
+            return Err(format!(
+                "{file} is one of your source files, and a lobby picture is written there. Change the output name."
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Write the two pictures a lobby shows before a map is downloaded, from the
+/// minimap the compile used: `<name>.jpg` at 1024 square and `<name>.png` at
+/// 128 square. They sit beside the map and are not packed.
+pub fn write_lobby_pictures(opts: &CompileOpts, out_dir: &Path) -> Result<(), String> {
+    let Some(minimap) = &opts.minimap else {
+        return Ok(());
+    };
+    let source = out_dir.join(minimap);
+    let picture = crate::open_image(&source)
+        .map_err(|e| format!("could not read {}: {e}", source.display()))?;
+    for (path, side) in lobby_paths(opts, out_dir) {
+        if same_file(&path, &source) {
+            continue;
+        }
+        picture
+            .thumbnail_exact(side, side)
+            .into_rgb8()
+            .save(&path)
+            .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    }
+    Ok(())
+}
 
 /// The compile's options with a minimap for `mapcompile` to read: the author's
 /// own file when one is chosen, and otherwise the texture scaled down. Run this
@@ -104,6 +202,73 @@ mod tests {
         let dir = folder("unreadable");
         let error = apply(opts("missing.png", None), &dir).unwrap_err();
         assert!(error.contains("missing.png"), "{error}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_two_lobby_pictures_are_written_at_their_sizes() {
+        let dir = folder("lobby");
+        RgbImage::from_pixel(512, 256, Rgb([0, 200, 0]))
+            .save(dir.join("mine.png"))
+            .unwrap();
+        let opts = opts("texture.png", Some("mine.png"));
+        check_lobby_pictures(&opts, &dir).unwrap();
+        write_lobby_pictures(&opts, &dir).unwrap();
+        for (name, side) in [("m.jpg", 1024), ("m.png", 128)] {
+            let made = image::open(dir.join(name)).unwrap().into_rgb8();
+            assert_eq!(made.dimensions(), (side, side), "{name}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn with_no_minimap_chosen_the_lobby_pictures_show_the_texture() {
+        let dir = folder("lobby-default");
+        RgbImage::from_pixel(2048, 1024, Rgb([0, 0, 250]))
+            .save(dir.join("texture.png"))
+            .unwrap();
+        let opts = apply(opts("texture.png", None), &dir).unwrap();
+        write_lobby_pictures(&opts, &dir).unwrap();
+        let small = image::open(dir.join("m.png")).unwrap().into_rgb8();
+        assert_eq!(*small.get_pixel(64, 64), Rgb([0, 0, 250]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_lobby_picture_is_never_written_over_a_source_file() {
+        let dir = folder("lobby-source");
+        for name in ["m.png", "m.jpg"] {
+            RgbImage::from_pixel(8, 8, Rgb([1, 2, 3]))
+                .save(dir.join(name))
+                .unwrap();
+            assert!(check_lobby_pictures(&opts(name, None), &dir).is_err());
+        }
+        assert!(check_lobby_pictures(&opts("t.png", Some("m.png")), &dir).is_err());
+        // A minimap that is already `<name>.jpg` stays as it is.
+        let opts = opts("t.png", Some("m.jpg"));
+        check_lobby_pictures(&opts, &dir).unwrap();
+        let before = std::fs::read(dir.join("m.jpg")).unwrap();
+        write_lobby_pictures(&opts, &dir).unwrap();
+        assert_eq!(std::fs::read(dir.join("m.jpg")).unwrap(), before);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_rendered_minimap_is_saved_only_at_1024_square() {
+        let dir = folder("rendered");
+        let png = |side| {
+            let mut bytes = std::io::Cursor::new(Vec::new());
+            RgbImage::from_pixel(side, side, Rgb([9, 9, 9]))
+                .write_to(&mut bytes, ImageFormat::Png)
+                .unwrap();
+            bytes.into_inner()
+        };
+        assert!(write_rendered(&dir, &png(512)).is_err());
+        assert!(!dir.join(RENDERED_FILE).exists());
+        assert_eq!(
+            write_rendered(&dir, &png(1024)).unwrap(),
+            dir.join(RENDERED_FILE)
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 

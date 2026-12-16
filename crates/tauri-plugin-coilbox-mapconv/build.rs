@@ -18,6 +18,7 @@ const COMMANDS: &[&str] = &[
     "mc_read_mapinfo_form",
     "mc_write_mapinfo",
     "mc_write_skybox",
+    "mc_write_minimap",
     "mc_write_splats",
     "mc_package_map",
     "mc_package_list",

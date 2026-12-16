@@ -16879,6 +16879,10 @@ msgstr "Choisir un dossier de widget"
 msgid "Choose an engine to host with."
 msgstr "Choisissez un moteur pour héberger."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Choose an output folder first."
+msgstr ""
+
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Choose an output folder to see its files."
 msgstr ""
@@ -32104,6 +32108,10 @@ msgstr "Créer une variante de cette unité comme nouvelle unité"
 msgid "Make boss"
 msgstr "Nommer boss"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Make from the 3D view"
+msgstr ""
+
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
 msgid "Make it"
@@ -34536,6 +34544,10 @@ msgstr "Nécessite le runtime {version}"
 #, fuzzy
 msgid "Needs the game's units"
 msgstr "Nécessite les unités du jeu"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs the map in the 3D view."
+msgstr ""
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
@@ -53720,6 +53732,10 @@ msgstr "La carte n’a pas été importée. Corrigez ce qui suit dans le dossier
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's colour is still loading. Try again."
+msgstr ""
+
 #: src/mapconv/pages/components/ScatterFields.tsx
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr ""
@@ -61814,6 +61830,10 @@ msgstr "Fil de fer"
 #, fuzzy
 msgid "with a minimap that is one flat colour"
 msgstr "avec une minicarte d’une seule couleur unie"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "With features"
+msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "With Lua, when the match starts"

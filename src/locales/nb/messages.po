@@ -16881,6 +16881,10 @@ msgstr "Velg en widgetmappe"
 msgid "Choose an engine to host with."
 msgstr "Velg en motor å være vert med."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Choose an output folder first."
+msgstr ""
+
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Choose an output folder to see its files."
 msgstr ""
@@ -32115,6 +32119,10 @@ msgstr "Lag en variant av denne enheten som en ny enhet"
 msgid "Make boss"
 msgstr "Gjør til sjef"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Make from the 3D view"
+msgstr ""
+
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
 msgid "Make it"
@@ -34548,6 +34556,10 @@ msgstr "Trenger oppdragsmotor {version}"
 #, fuzzy
 msgid "Needs the game's units"
 msgstr "Trenger spillets enheter"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs the map in the 3D view."
+msgstr ""
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
@@ -53750,6 +53762,10 @@ msgstr "Kartet ble ikke importert. Rett følgende i kartmappen, pakk den som zip
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's colour is still loading. Try again."
+msgstr ""
+
 #: src/mapconv/pages/components/ScatterFields.tsx
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr ""
@@ -61845,6 +61861,10 @@ msgstr "Trådmodell"
 #, fuzzy
 msgid "with a minimap that is one flat colour"
 msgstr "med et minikart i én flat farge"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "With features"
+msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "With Lua, when the match starts"

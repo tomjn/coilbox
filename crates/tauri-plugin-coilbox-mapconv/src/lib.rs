@@ -977,8 +977,22 @@ async fn mc_compile<R: Runtime>(
     let result = tauri::async_runtime::spawn_blocking(move || {
         let opts = metal_image::apply(opts, metal_image, &cwd)?;
         let opts = vent_mark::apply(opts, vent_mark, &cwd)?;
-        let args = build_compile_args(&minimap::apply(opts, &cwd)?);
-        run_blocking(bin, args, Some(cwd), run_id, reg, on_log)
+        let opts = minimap::apply(opts, &cwd)?;
+        minimap::check_lobby_pictures(&opts, &cwd)?;
+        let args = build_compile_args(&opts);
+        let log = on_log.clone();
+        let done = run_blocking(bin, args, Some(cwd.clone()), run_id, reg, on_log)?;
+        if done.0.success() && cwd.join(format!("{}.smf", opts.out_suffix)).exists() {
+            // The map is built, so a picture that cannot be written is said in
+            // the output rather than failing the compile.
+            if let Err(e) = minimap::write_lobby_pictures(&opts, &cwd) {
+                let _ = log.send(LogLine {
+                    stream: "err".into(),
+                    line: format!("The lobby pictures were not written: {e}"),
+                });
+            }
+        }
+        Ok::<_, String>(done)
     })
     .await;
 
@@ -1077,6 +1091,24 @@ async fn mc_write_skybox(out_dir: String, jpeg: Vec<u8>) -> CliResult {
         })),
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("skybox task failed: {e}")),
+    }
+}
+
+/// `mc_write_minimap` saves a minimap drawn from the 3D view in the project's
+/// folder. `png` is the picture's bytes. Returns `{ path }`.
+#[tauri::command]
+async fn mc_write_minimap(folder: String, png: Vec<u8>) -> CliResult {
+    if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&folder)) {
+        return CliResult::err(e);
+    }
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        minimap::write_rendered(Path::new(&folder), &png)
+    })
+    .await;
+    match result {
+        Ok(Ok(path)) => CliResult::ok(json!({ "path": path.to_string_lossy() })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("minimap task failed: {e}")),
     }
 }
 
@@ -1763,6 +1795,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_mapinfo_form,
             mc_write_mapinfo,
             mc_write_skybox,
+            mc_write_minimap,
             mc_write_splats,
             mc_package_map,
             mc_package_list,

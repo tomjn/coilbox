@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Input } from "@picoframe/frame";
+import { Button, Input } from "@picoframe/frame";
+import { Camera, Loader2 } from "lucide-react";
 import { CheckField, Field } from "@/components/Field";
 import { HelpTip, LearnMore, WIKI } from "./Help";
 import { PathField } from "./PathField";
@@ -139,37 +140,76 @@ export function MetalmapField({
   );
 }
 
+/** Making the minimap from the 3D view, offered under the Minimap field. */
+export interface MinimapRender {
+  /** Why it cannot be made now, shown on the button. */
+  unavailable?: string;
+  busy: boolean;
+  error: string | null;
+  withFeatures: boolean;
+  onWithFeatures: (withFeatures: boolean) => void;
+  onMake: () => void;
+  /** Moves each time the file is made, so its thumbnail is read again. */
+  made: number;
+}
+
 /** The minimap, for the Ground texture section. */
 export function MinimapField({
   value,
   onChange,
   defaultPath,
   disabled,
-}: Props & { defaultPath?: string }) {
+  render,
+}: Props & { defaultPath?: string; render: MinimapRender }) {
   const { t } = useLingui();
   const IMAGE_FILTERS = useImageFilters();
   return (
-    <PathField
-      label={t`Minimap (-minimap)`}
-      hint={t`the small overview image shown in-lobby and in-game`}
-      help={
-        <HelpTip>
-          <span>
-            <Trans>
-              The low-resolution overview image players see in the lobby and the
-              in-game minimap. If omitted, one is made from the texture.
-            </Trans>
-          </span>
-        </HelpTip>
-      }
-      learnMore={<LearnMore href={WIKI.minimap} />}
-      value={value.minimap}
-      onChange={(v) => onChange({ ...value, minimap: v })}
-      disabled={disabled}
-      filters={IMAGE_FILTERS}
-      defaultPath={defaultPath}
-      preview
-    />
+    <div className="space-y-2">
+      <PathField
+        key={render.made}
+        label={t`Minimap (-minimap)`}
+        hint={t`the small overview image shown in-lobby and in-game`}
+        help={
+          <HelpTip>
+            <span>
+              <Trans>
+                The low-resolution overview image players see in the lobby and
+                the in-game minimap. If omitted, one is made from the texture.
+              </Trans>
+            </span>
+          </HelpTip>
+        }
+        learnMore={<LearnMore href={WIKI.minimap} />}
+        value={value.minimap}
+        onChange={(v) => onChange({ ...value, minimap: v })}
+        disabled={disabled}
+        filters={IMAGE_FILTERS}
+        defaultPath={defaultPath}
+        preview
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={render.onMake}
+          disabled={disabled || render.busy || !!render.unavailable}
+          title={render.unavailable}
+        >
+          {render.busy ? <Loader2 className="animate-spin" /> : <Camera />}{" "}
+          <Trans>Make from the 3D view</Trans>
+        </Button>
+        <CheckField
+          label={t`With features`}
+          checked={render.withFeatures}
+          onChange={render.onWithFeatures}
+        />
+      </div>
+      {render.error && (
+        <p role="alert" className="break-words text-xs text-destructive">
+          {render.error}
+        </p>
+      )}
+    </div>
   );
 }
 

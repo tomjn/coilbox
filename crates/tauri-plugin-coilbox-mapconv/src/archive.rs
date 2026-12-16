@@ -735,6 +735,9 @@ mod tests {
         std::fs::write(maps.join("MyMap.smt"), b"spring tilefile\0".repeat(64)).unwrap();
         std::fs::write(maps.join("sky.dds"), b"DDS sky").unwrap();
         std::fs::write(maps.join("heightmap.png"), b"not in the archive").unwrap();
+        // The lobby pictures a compile writes beside the map (issue #6092).
+        std::fs::write(maps.join("MyMap.jpg"), b"lobby picture").unwrap();
+        std::fs::write(maps.join("MyMap.png"), b"lobby picture").unwrap();
         std::fs::write(root.join("mapinfo.lua"), b"the decompiled map's own").unwrap();
         std::fs::write(
             root.join("mapconfig/lua/a.lua"),
@@ -803,9 +806,13 @@ mod tests {
             "mapinfo.lua",
             "readme.txt",
             "heightmap.png",
+            "MyMap.jpg",
+            "MyMap.png",
             ".git/config",
             ".DS_Store",
             "maps/heightmap.png",
+            "maps/MyMap.jpg",
+            "maps/MyMap.png",
             "maps/Makefile",
             "maps/MyMap.smf",
             "maps/MyMap.smt",
