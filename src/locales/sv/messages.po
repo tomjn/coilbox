@@ -21833,6 +21833,10 @@ msgstr "Direkt (TLS från första byten)"
 msgid "Direct messages"
 msgstr "Direktmeddelanden"
 
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Direction (degrees)"
+msgstr ""
+
 #: src/workshop/pages/components/DisableUnitSwitch.tsx
 #, fuzzy
 msgid "Disable {unitName}"
@@ -22478,6 +22482,10 @@ msgstr "Luftmotstånd från vingarna. Begränsas till 0 upp till 1."
 #, fuzzy
 msgid "drag it to move it"
 msgstr "dra den för att flytta den"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag left or right to turn the sun around the map, and up or down to raise or lower it."
+msgstr ""
 
 #: src/startbox/StartBoxControls.tsx
 #, fuzzy
@@ -27420,6 +27428,10 @@ msgstr "höjd"
 #, fuzzy
 msgid "Height"
 msgstr "Höjd"
+
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Height (degrees)"
+msgstr ""
 
 #: src/mapconv/pages/components/GroundReadout.tsx
 msgid "height {minHeight} → {maxHeight}"
@@ -50821,6 +50833,10 @@ msgstr "Föreslagen karta"
 #, fuzzy
 msgid "Summary"
 msgstr "Sammanfattning"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Sun"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy

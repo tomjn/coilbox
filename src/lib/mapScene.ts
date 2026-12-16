@@ -38,4 +38,6 @@ export interface MapScene3D {
   /** The heights the terrain is displaced by, for what is stood on it. Absent
    *  until the preview has them. */
   ground?: FeatureGround;
+  /** The light standing for the map's sun. Absent on the map-free grid. */
+  sun?: THREE.DirectionalLight;
 }

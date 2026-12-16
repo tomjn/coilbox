@@ -18003,6 +18003,10 @@ msgstr ""
 msgid "Direct messages"
 msgstr ""
 
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Direction (degrees)"
+msgstr ""
+
 #: src/workshop/pages/components/DisableUnitSwitch.tsx
 msgid "Disable {unitName}"
 msgstr ""
@@ -18541,6 +18545,10 @@ msgstr ""
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 msgid "drag it to move it"
+msgstr ""
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag left or right to turn the sun around the map, and up or down to raise or lower it."
 msgstr ""
 
 #: src/startbox/StartBoxControls.tsx
@@ -22631,6 +22639,10 @@ msgstr ""
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
 msgid "Height"
+msgstr ""
+
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Height (degrees)"
 msgstr ""
 
 #: src/mapconv/pages/components/GroundReadout.tsx
@@ -41919,6 +41931,10 @@ msgstr ""
 
 #: src/content/pages/components/ReplayPanel.tsx
 msgid "Summary"
+msgstr ""
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Sun"
 msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx

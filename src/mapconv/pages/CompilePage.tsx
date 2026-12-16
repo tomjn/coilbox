@@ -153,6 +153,7 @@ import {
 } from "../recompile";
 import { panoramaJpeg } from "../skyPanorama";
 import { useSourceHeights } from "../sourceHeights";
+import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
 import type { TestStepId } from "../testPlay";
@@ -218,6 +219,7 @@ import {
   PANEL_WIDTH,
 } from "./components/previewLayout";
 import { Section } from "./components/Section";
+import { SunToolProvider } from "./components/SunToolPanel";
 import { SymmetrySection } from "./components/SymmetrySection";
 import {
   TestPlayButton,
@@ -233,6 +235,7 @@ import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
 import type { StartPos } from "./components/useStartPositionMarkers";
 import { useStepHistory } from "./components/useStepHistory";
+import { useSunTool } from "./components/useSunTool";
 import { useSymmetryLayer } from "./components/useSymmetryLayer";
 import { useTerrainLayerSwitches } from "./components/useTerrainLayerSwitches";
 
@@ -1416,7 +1419,7 @@ export default function CompilePage() {
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
     groundAt,
-    draggable: tool.id !== "measure",
+    draggable: tool.id !== "measure" && tool.id !== "sun",
     onMove: (team, pos) => {
       const from = startRows?.[team];
       const to = { x: String(pos.x), z: String(pos.z) };
@@ -1671,6 +1674,20 @@ export default function CompilePage() {
   // Points from another map mean nothing on this one.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
   useEffect(() => resetMeasure(), [docFolder, pickId, resetMeasure]);
+  // The sun, dragged or typed under the Sun tool. One step for undo.
+  const sunTool = useSunTool({
+    handle: sceneHandle,
+    active: tool.id === "sun",
+    sunDir: withFormAppearance(appearance, typedInfo).sunDir ?? PREVIEW_SUN_DIR,
+    onWrite: (dir) => {
+      const from = mapinfo.sunDir;
+      const to = dir.map(String) as MapinfoDraft["sunDir"];
+      const place = (sunDir: MapinfoDraft["sunDir"]) =>
+        setMapinfo((m) => ({ ...m, sunDir }));
+      place(to);
+      history.push({ undo: () => place(from), redo: () => place(to) });
+    },
+  });
   const featureTool = useFeatureToolState({
     active: tool.id === "features" && mapDoc.ready,
     handle: sceneHandle,
@@ -2203,7 +2220,9 @@ export default function CompilePage() {
                       <BoxToolProvider value={boxTool}>
                         <FeatureToolProvider value={featureTool}>
                           <MeasureToolProvider value={measureTool}>
-                            <tool.panel doc={mapDoc.doc} change={changeDoc} />
+                            <SunToolProvider value={sunTool}>
+                              <tool.panel doc={mapDoc.doc} change={changeDoc} />
+                            </SunToolProvider>
                           </MeasureToolProvider>
                         </FeatureToolProvider>
                       </BoxToolProvider>

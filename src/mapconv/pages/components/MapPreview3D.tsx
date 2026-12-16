@@ -38,6 +38,7 @@ import {
 } from "../../skyboxNote";
 import { generatedSkyCanvas } from "../../skyCanvas";
 import { skyboxImageKind } from "../../skyPanorama";
+import { PREVIEW_SUN_DIR } from "../../sunAngles";
 import { GroundReadout } from "./GroundReadout";
 import {
   type ColourSplats,
@@ -45,6 +46,7 @@ import {
   type MapSplats,
 } from "./mapDetailTexture";
 import { GROUND_NORMAL_CHUNK } from "./reliefNormalShader";
+import { placeSunLight, SUN_MARK_NAME } from "./sunMark";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
 import { WheelCoalescer } from "./wheelCoalescer";
 import { groundHit, releaseWheel } from "./wheelGate";
@@ -289,6 +291,8 @@ type Stage = {
   setDetailNormal: (normal: THREE.Texture | null) => void;
   /** The map's own sky, or null for the one built from its mapinfo. */
   setSky: (sky: THREE.Texture | null) => void;
+  /** Light the map from this appearance's sun, and draw it in the built sky. */
+  setSun: (appearance?: MapAppearance | null) => void;
 };
 
 /** A map's colour splats as the shader takes them: the four patterns, the
@@ -640,7 +644,6 @@ export function MapPreview3D({
     appearance?.waterColor,
     appearance?.waterAlpha,
     appearance?.skyColor,
-    appearance?.sunDir,
     appearance?.sunColor,
     appearance?.skySunColor,
     appearance?.voidWater,
@@ -761,11 +764,9 @@ export function MapPreview3D({
         // own skybox replaces it when it arrives and reads (`setSky`).
         // `showSky=false` stays transparent, so the canvas layers over
         // whatever is behind it.
-        const builtSky = showSky ? generatedSkyTexture(appearance) : null;
-        if (builtSky) {
-          scene.background = builtSky;
-          disposables.push(builtSky);
-        }
+        let builtSky = showSky ? generatedSkyTexture(appearance) : null;
+        if (builtSky) scene.background = builtSky;
+        disposables.push({ dispose: () => builtSky?.dispose() });
 
         const segments = forceWireframe ? WIRE_SEGMENTS : SEGMENTS;
         const geo = new THREE.PlaneGeometry(planeW, planeH, segments, segments);
@@ -1072,14 +1073,9 @@ uniform vec2 wPlane;`,
             : colorFrom(appearance?.sunColor, 0xffffff),
           2.2,
         );
-        const sd = appearance?.sunDir;
-        // Light from the map's sun direction (clamp Y so it never lights from
-        // below); otherwise a sensible default raking angle.
-        if (sd)
-          sun.position
-            .set(sd[0], Math.max(sd[1], 0.2), sd[2])
-            .multiplyScalar(BASE);
-        else sun.position.set(BASE * 0.5, BASE * 0.9, BASE * 0.35);
+        // Light from the map's sun direction, else a default raking angle.
+        let litFrom = appearance?.sunDir ?? PREVIEW_SUN_DIR;
+        placeSunLight(sun, litFrom);
         scene.add(sun);
 
         // Optional high overcast from `atmosphere.cloudColor`/`cloudDensity`: a faint
@@ -1152,7 +1148,10 @@ uniform vec2 wPlane;`,
           scene.fog = null;
           const shown = waterMesh.visible;
           waterMesh.visible = false;
+          const mark = scene.getObjectByName(SUN_MARK_NAME);
+          if (mark) mark.visible = false;
           const next = pmrem.fromScene(scene, 0, 0.1, 1000);
+          if (mark) mark.visible = true;
           scene.background = prevBg;
           scene.fog = fog;
           waterMesh.visible = shown;
@@ -1529,6 +1528,20 @@ uniform vec2 wPlane;`,
           captureReflection();
           render();
         };
+        const setSun: Stage["setSun"] = (next) => {
+          const dir = next?.sunDir ?? PREVIEW_SUN_DIR;
+          if (cancelled || dir.join() === litFrom.join()) return;
+          litFrom = dir;
+          placeSunLight(sun, dir);
+          if (builtSky) {
+            const old = builtSky;
+            builtSky = generatedSkyTexture(next);
+            if (scene.background === old) scene.background = builtSky;
+            old.dispose();
+          }
+          captureReflection();
+          render();
+        };
         // The canvas fits the camera and draws the first frame once this
         // returns, so the bare stage is on screen straight away.
         setStage({
@@ -1542,6 +1555,7 @@ uniform vec2 wPlane;`,
             planeWidth: planeW,
             planeDepth: planeH,
             terrain,
+            sun,
           },
           renderer,
           setRelief,
@@ -1552,6 +1566,7 @@ uniform vec2 wPlane;`,
           setSplatChannels,
           setDetailNormal,
           setSky,
+          setSun,
         });
       }
 
@@ -1834,6 +1849,14 @@ uniform vec2 wPlane;`,
       sky?.dispose();
     };
   }, [stage, showSky, skyboxSrc]);
+
+  // The sun goes onto the built scene, so moving it keeps the camera and the
+  // pictures already loaded.
+  const sunRef = useRef(appearance);
+  sunRef.current = appearance;
+  const sunSig = JSON.stringify(appearance?.sunDir);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `sunSig` says the sun moved
+  useEffect(() => stage?.setSun(sunRef.current), [stage, sunSig]);
 
   // The scene goes to a view that puts its own content on it once the ground
   // has its relief, since a layer that lies on the ground copies the relief
