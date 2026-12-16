@@ -8,6 +8,7 @@ import {
   type LucideIcon,
   MousePointer2,
   Pickaxe,
+  Ruler,
   TreePine,
   VectorSquare,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import type { ComponentType } from "react";
 import type { MapDoc } from "../../mapDoc";
 import { BoxToolPanel } from "./BoxToolPanel";
 import { FeatureToolPanel } from "./FeatureToolPanel";
+import { MeasureToolPanel } from "./MeasureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
 
 /** What a tool's panel is given: the map document and a way to change it as
@@ -82,6 +84,18 @@ const startBoxesTool: MapTool = {
   panel: BoxToolPanel,
 };
 
+const measureTool: MapTool = {
+  id: "measure",
+  get label() {
+    return t`Measure`;
+  },
+  get what() {
+    return t`Click two points on the ground to see the distance and slope between them.`;
+  },
+  icon: Ruler,
+  panel: MeasureToolPanel,
+};
+
 /** The tool the page opens on, and the one Escape returns to. */
 export const SELECT_TOOL_ID = selectTool.id;
 
@@ -90,4 +104,5 @@ export const MAP_TOOLS: MapTool[] = [
   metalTool,
   featuresTool,
   startBoxesTool,
+  measureTool,
 ];

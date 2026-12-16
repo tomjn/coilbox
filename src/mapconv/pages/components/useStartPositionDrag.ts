@@ -29,6 +29,8 @@ export function useStartPositionDrag(opts: {
   worldHeight: number;
   groundAt: ((pos: StartPos) => number) | null;
   onMove: (team: number, pos: StartPos) => void;
+  /** False while a tool wants presses on a marker for itself. */
+  draggable?: boolean;
 }): void {
   const { handle } = opts;
   // Read when a gesture happens, so a new list or callback does not mean new
@@ -81,7 +83,7 @@ export function useStartPositionDrag(opts: {
     };
 
     const onDown = (event: PointerEvent) => {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || latest.current.draggable === false) return;
       const under = markerAt(event);
       if (!under) return;
       // The camera orbits on this button, so it stands down for the drag.
@@ -95,6 +97,7 @@ export function useStartPositionDrag(opts: {
 
     const onMove = (event: PointerEvent) => {
       if (!drag) {
+        if (latest.current.draggable === false) return;
         dom.style.cursor = markerAt(event) ? "grab" : "";
         return;
       }

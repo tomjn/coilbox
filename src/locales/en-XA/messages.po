@@ -1321,6 +1321,12 @@ msgid "{0} does not list \"{gameName}\"."
 msgstr ""
 
 #. placeholder {0}: Math.round(distance)
+#. placeholder {0}: Math.round(rise) || 0
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "{0} elmos"
+msgstr ""
+
+#. placeholder {0}: Math.round(distance)
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "{0} elmos from the nearest start"
 msgstr ""
@@ -11190,6 +11196,10 @@ msgstr ""
 msgid "Average non-spectator player skill, with the min-max range below"
 msgstr ""
 
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "Average slope"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Avoids firing through allies"
 msgstr ""
@@ -14226,6 +14236,14 @@ msgstr ""
 msgid "Click the ground to put one down. Escape stops placing."
 msgstr ""
 
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "Click the ground to set the first point."
+msgstr ""
+
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "Click the ground to set the second point."
+msgstr ""
+
 #: src/placement/BlueprintOnMap.tsx
 msgid "Click the ground to stand it somewhere else."
 msgstr ""
@@ -14290,6 +14308,10 @@ msgstr ""
 
 #: src/workshop/pages/components/CheckpointsDrawer.tsx
 msgid "Click to rename or describe this checkpoint"
+msgstr ""
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click two points on the ground to see the distance and slope between them."
 msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
@@ -18090,6 +18112,10 @@ msgstr ""
 #: src/content/unitFieldNotes.ts
 #: src/scenario/pages/components/ActorControls.tsx
 msgid "Display name"
+msgstr ""
+
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "Distance"
 msgstr ""
 
 #: src/runlite/generate.ts
@@ -22607,8 +22633,12 @@ msgstr ""
 msgid "Height"
 msgstr ""
 
-#: src/mapconv/pages/components/MapPreview3D.tsx
-msgid "height {minHeight} → {maxHeight} · drag to orbit"
+#: src/mapconv/pages/components/GroundReadout.tsx
+msgid "height {minHeight} → {maxHeight}"
+msgstr ""
+
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "Height difference"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -27239,6 +27269,7 @@ msgstr ""
 
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/lego/pages/components/ModelViewport.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 msgid "Measure"
 msgstr ""
 
@@ -51644,6 +51675,14 @@ msgstr ""
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
+msgstr ""
+
+#. placeholder {0}: reading.x
+#. placeholder {1}: reading.z
+#. placeholder {2}: reading.height
+#. placeholder {3}: reading.slope
+#: src/mapconv/pages/components/GroundReadout.tsx
+msgid "x {0} · z {1} · height {2} · slope {3}°"
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts

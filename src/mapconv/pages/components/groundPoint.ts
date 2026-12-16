@@ -5,9 +5,30 @@ import { clampToMap, pointerNdc } from "@/placement/pointer";
 import { sceneToWorld } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
 
-/** The map position under the pointer, on the relief rather than sea level. */
+/** The map position under the pointer, on the relief rather than sea level,
+ *  held on the map. */
 export function groundPoint(
   event: PointerEvent,
+  handle: MapScene3D,
+  raycaster: THREE.Raycaster,
+  worldWidth: number,
+  worldHeight: number,
+  groundAt: ((pos: MapPoint) => number) | null,
+): MapPoint | null {
+  const at = pointOnGround(
+    event,
+    handle,
+    raycaster,
+    worldWidth,
+    worldHeight,
+    groundAt,
+  );
+  return at && clampToMap(at, worldWidth, worldHeight);
+}
+
+/** As `groundPoint`, but a pointer past the map's edge answers where it is. */
+export function pointOnGround(
+  event: { clientX: number; clientY: number },
   handle: MapScene3D,
   raycaster: THREE.Raycaster,
   worldWidth: number,
@@ -28,5 +49,5 @@ export function groundPoint(
   const relief = cross(
     ground(clampToMap(flat, worldWidth, worldHeight)) * handle.scale,
   );
-  return clampToMap(relief ?? flat, worldWidth, worldHeight);
+  return relief ?? flat;
 }
