@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Input } from "@picoframe/frame";
+import type { ReactNode } from "react";
 import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import {
@@ -7,7 +8,9 @@ import {
   DEFAULT_TILE_SIZE,
   type GroundDetail,
   type GroundLayer,
+  type GroundPicture,
   type LayerTexture,
+  type Shrink,
   strengthOf,
   tileSizeOf,
 } from "../../groundDetail";
@@ -15,8 +18,8 @@ import { HelpTip } from "./Help";
 import { PathField } from "./PathField";
 
 /**
- * The four detail textures and the close up texture the Write ground detail
- * button writes (#6089).
+ * The four detail textures, the close up texture (#6089) and the author's own
+ * whole map images (#6090) the Write ground detail button writes.
  */
 export function GroundDetailSection({
   value,
@@ -57,6 +60,53 @@ export function GroundDetailSection({
       layers: value.layers.map((l, j) => (i === j ? { ...l, ...part } : l)),
     });
   const own = foreign.join(", ");
+  const sizes: { value: Shrink; label: string }[] = [
+    { value: "full", label: t`Full size` },
+    { value: "half", label: t`Half` },
+    { value: "quarter", label: t`Quarter` },
+  ];
+  const picture = (
+    key: "distribution" | "detailNormals" | "specular",
+    label: string,
+    help: ReactNode,
+  ) => {
+    const chosen = value[key];
+    const set = (part: Partial<GroundPicture>) =>
+      onChange({ ...value, [key]: { ...chosen, ...part } });
+    return (
+      <div className="space-y-2">
+        <PathField
+          label={label}
+          help={
+            <HelpTip>
+              <span>{help}</span>
+            </HelpTip>
+          }
+          value={chosen.file}
+          onChange={(file) => set({ file })}
+          disabled={disabled}
+          filters={[
+            {
+              name: t`Images`,
+              extensions: ["png", "bmp", "tga", "dds", "jpg", "jpeg", "tif"],
+            },
+          ]}
+          defaultPath={defaultPath}
+          preview
+        />
+        {chosen.file && (
+          <Field label={t`Make smaller`}>
+            <OptionSelect
+              value={chosen.shrink}
+              onValueChange={(v) => set({ shrink: v as Shrink })}
+              disabled={disabled}
+              options={sizes}
+            />
+          </Field>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-4">
@@ -175,6 +225,32 @@ export function GroundDetailSection({
       />
       {closeUpError && (
         <p className="break-words text-sm text-destructive">{closeUpError}</p>
+      )}
+      {picture(
+        "distribution",
+        t`Detail distribution`,
+        <Trans>
+          An image over the whole map whose red, green, blue and alpha say where
+          each of the four detail textures shows. It takes the place of the one
+          coilbox draws from the heightmap.
+        </Trans>,
+      )}
+      {picture(
+        "detailNormals",
+        t`Normal map for the whole map`,
+        <Trans>
+          A normal map over the whole map, which makes flat ground look bumpy
+          under the sun. Alpha says how strongly it shows. It takes the place of
+          the one coilbox draws from the heightmap.
+        </Trans>,
+      )}
+      {picture(
+        "specular",
+        t`Specular map`,
+        <Trans>
+          How shiny each part of the ground is, with alpha saying how tight the
+          shine is. The 3D view does not draw it.
+        </Trans>,
       )}
     </div>
   );

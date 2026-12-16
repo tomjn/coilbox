@@ -8039,6 +8039,10 @@ msgstr ""
 msgid "A newer version of this game is out."
 msgstr ""
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "A normal map over the whole map, which makes flat ground look bumpy under the sun. Alpha says how strongly it shows. It takes the place of the one coilbox draws from the heightmap."
+msgstr ""
+
 #: src/scenario/pages/components/TriggerSteps.tsx
 msgid "a number"
 msgstr ""
@@ -10237,6 +10241,10 @@ msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "An icon is a unit, drawn as the game draws it on its own map, in the colour of its player's line in the chart. A unit still being built is faint. An icon is never smaller than {leastIcon} pixels, so small units look bigger than they are. A unit whose icon is not known is a rectangle, as is every unit while the icons load."
+msgstr ""
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "An image over the whole map whose red, green, blue and alpha say where each of the four detail textures shows. It takes the place of the one coilbox draws from the heightmap."
 msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
@@ -15859,6 +15867,18 @@ msgstr ""
 msgid "Converting"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Converting the detail distribution."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Converting the normal map."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Converting the specular map."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "Converting..."
 msgstr ""
@@ -17831,6 +17851,10 @@ msgstr ""
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 msgid "Detail"
+msgstr ""
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Detail distribution"
 msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
@@ -21514,6 +21538,10 @@ msgstr ""
 msgid "Full motion"
 msgstr ""
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Full size"
+msgstr ""
+
 #: src/content/engineSettingText.ts
 #: src/general/pages/SettingsSection.tsx
 msgid "Fullscreen"
@@ -22355,6 +22383,10 @@ msgstr ""
 
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 msgid "gun, heavy"
+msgstr ""
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Half"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -23299,6 +23331,10 @@ msgstr ""
 msgid "How often the trail adds a new vertex. Lower is smoother but costs more performance; useful for fast-turning homing missiles to avoid jagged trails."
 msgstr ""
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "How shiny each part of the ground is, with alpha saying how tight the shine is. The 3D view does not draw it."
+msgstr ""
+
 #: src/lego/pages/components/FourViews.tsx
 msgid "How the {view} view draws the unit: {modeName}"
 msgstr ""
@@ -23537,6 +23573,12 @@ msgstr ""
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "Image"
+msgstr ""
+
+#. placeholder {0}: converting.index
+#. placeholder {1}: converting.total
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Image {0} of {1}."
 msgstr ""
 
 #: src/campaign/pages/components/CampaignImage.tsx
@@ -26545,6 +26587,10 @@ msgstr ""
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Make operator"
+msgstr ""
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Make smaller"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -30690,6 +30736,10 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Normal map for the whole map"
+msgstr ""
+
 #: src/placement/preview.ts
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "north"
@@ -34730,6 +34780,10 @@ msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "quadruple system, {names}"
+msgstr ""
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Quarter"
 msgstr ""
 
 #: src/mapconv/symmetryText.ts
@@ -40841,6 +40895,10 @@ msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "Spectators: {spectatorNames}"
+msgstr ""
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Specular map"
 msgstr ""
 
 #: src/content/pages/components/UnitStatsTable.tsx

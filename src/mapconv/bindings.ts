@@ -494,6 +494,14 @@ export const mcGroundWeights = defineCommand<
   { distribution: string; detailNormals: string }
 >("coilbox-mapconv", "mc_ground_weights");
 
+/** Which of the author's whole map images a write has started to convert. */
+export type GroundConverting = {
+  image: "distribution" | "detailNormals" | "specular";
+  /** Counted from 1. */
+  index: number;
+  total: number;
+};
+
 /**
  * Generate splat detail for the map compiled as `<outDir>/<outSuffix>.smf` from
  * its heightmap: a distribution, four detail textures and a detail normal map
@@ -507,6 +515,7 @@ export const mcWriteSplats = defineCommand<
     outSuffix: string;
     texture?: string;
     choices: GroundChoices;
+    onProgress: Channel<GroundConverting>;
   },
   { files: string[]; mapinfoChanged: boolean }
 >("coilbox-mapconv", "mc_write_splats");

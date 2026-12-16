@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { mcGroundTextures, mcGroundWeights } from "../../bindings";
+import { mapconvThumbUrl } from "../../../lib/assetUrl";
+import { mcGroundTextures, mcGroundWeights, mcImageInfo } from "../../bindings";
 import {
   type GroundDetail,
   groundChoices,
@@ -9,6 +10,35 @@ import type { MapSplats } from "./mapDetailTexture";
 
 type Textures = Awaited<ReturnType<typeof mcGroundTextures>>;
 type Weights = Awaited<ReturnType<typeof mcGroundWeights>>;
+
+/** The longest side the 3D view takes a whole map picture at. */
+const PREVIEW_MAX = 2048;
+
+/**
+ * The author's picture at `path` as the view can load it: undefined with no
+ * file, and until it is read.
+ */
+function usePicture(path: string, filesVersion: number) {
+  const [read, setRead] = useState<{ path: string; src: string } | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `filesVersion` reads a rewritten file again
+  useEffect(() => {
+    if (!path) return;
+    let live = true;
+    mcImageInfo({ path, max: PREVIEW_MAX })
+      .then((info) => {
+        const src = info.thumbFile
+          ? mapconvThumbUrl(info.thumbFile)
+          : info.thumb;
+        if (live && src) setRead({ path, src });
+      })
+      // The field's own preview says why a file will not read.
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [path, filesVersion]);
+  return read?.path === path ? read.src : undefined;
+}
 
 /**
  * The Ground detail section as the 3D view draws it, before anything is
@@ -93,6 +123,15 @@ export function useGroundPreview(
     };
   }, [on, heightmap, revision, minHeight, maxHeight]);
 
+  const ownDistribution = ground?.distribution.file ?? "";
+  const ownNormals = ground?.detailNormals.file ?? "";
+  const ownDistributionSrc = usePicture(ownDistribution, filesVersion);
+  const ownNormalsSrc = usePicture(ownNormals, filesVersion);
+  const distributionSrc = ownDistribution
+    ? ownDistributionSrc
+    : weights?.distribution;
+  const detailNormalSrc = ownNormals ? ownNormalsSrc : weights?.detailNormals;
+
   const normalSrcs = useMemo(
     () => textures?.layers.map((l) => l.url ?? null),
     [textures],
@@ -101,7 +140,7 @@ export function useGroundPreview(
   const keepsOwn = foreign.length > 0;
   const splats: MapSplats | undefined = useMemo(
     () =>
-      ground && normalSrcs && weights && !keepsOwn
+      ground && normalSrcs && distributionSrc && !keepsOwn
         ? {
             colour: null,
             normals: {
@@ -109,13 +148,13 @@ export function useGroundPreview(
               alpha: true,
               distribution: {
                 ...splatChannels(ground),
-                src: weights.distribution,
+                src: distributionSrc,
               },
             },
-            detailNormalSrc: weights.detailNormals,
+            detailNormalSrc: detailNormalSrc ?? null,
           }
         : undefined,
-    [ground, normalSrcs, weights, keepsOwn],
+    [ground, normalSrcs, distributionSrc, detailNormalSrc, keepsOwn],
   );
 
   return {

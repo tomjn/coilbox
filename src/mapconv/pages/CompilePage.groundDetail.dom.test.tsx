@@ -56,7 +56,11 @@ vi.mock("../bindings", () => ({
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
-  mcImageInfo: async () => ({ width: 65, height: 65 }),
+  mcImageInfo: async ({ path }: { path: string }) => ({
+    width: 65,
+    height: 65,
+    thumb: `data:${path}`,
+  }),
   mcHeightField: async () => {
     throw new Error("no backend");
   },
@@ -213,5 +217,25 @@ describe("the Ground detail section on the Compile page", () => {
     expect((m.splats as MapSplats).normals?.distribution.texMults).toEqual([
       0.5, 1, 1, 1,
     ]);
+  });
+
+  it("shows the author's distribution and normal map in place of its own", async () => {
+    setup({
+      ...DRAFT,
+      ground: {
+        ...defaultGroundDetail,
+        distribution: { file: "/m/dist.png", shrink: "half" },
+        detailNormals: { file: "/m/stripes.png", shrink: "full" },
+      },
+    });
+    await waitFor(() =>
+      expect((m.splats as MapSplats | undefined)?.detailNormalSrc).toBe(
+        "data:/m/stripes.png",
+      ),
+    );
+    expect((m.splats as MapSplats).normals?.distribution.src).toBe(
+      "data:/m/dist.png",
+    );
+    expect(m.writes).toBe(0);
   });
 });
