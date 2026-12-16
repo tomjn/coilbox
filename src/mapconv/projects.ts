@@ -1,5 +1,6 @@
 import { useSetting } from "@picoframe/frame";
-import type { CompileOpts } from "./bindings";
+import { useEffect, useRef } from "react";
+import { type CompileOpts, mcReadMapDoc } from "./bindings";
 
 /**
  * Mapping projects: a persistent list of map folders the user has worked on.
@@ -37,11 +38,63 @@ export interface MapProject {
 export type ProjectInput = Pick<MapProject, "folderPath" | "name" | "kind"> &
   Partial<Pick<MapProject, "compileOpts" | "previewPath" | "outDir">>;
 
+/** The project that compiles into `p`'s folder, when `p` is a second entry a
+ *  compile added for that output folder (issue #6146). */
+function ownerOf(p: MapProject, projects: MapProject[]) {
+  if (p.kind !== "compile" || p.outDir !== undefined) return undefined;
+  return projects.find(
+    (o) => o.outDir === p.folderPath && o.folderPath !== p.folderPath,
+  );
+}
+
+/** Folds the duplicate at `folder` into its owner, keeping what the last
+ *  compile remembered. */
+function foldDuplicate(
+  projects: MapProject[],
+  folder: string,
+): MapProject[] | null {
+  const dup = projects.find((p) => p.folderPath === folder);
+  const owner = dup && ownerOf(dup, projects);
+  if (!owner) return null;
+  const merged: MapProject = {
+    ...owner,
+    compileOpts: dup.compileOpts ?? owner.compileOpts,
+    previewPath: dup.previewPath ?? owner.previewPath,
+    lastUsedAt: dup.lastUsedAt,
+  };
+  // The owner takes whichever of the two places in the list came first.
+  const first = projects.find((p) => p === dup || p === owner);
+  return projects.flatMap((p) =>
+    p === first ? [merged] : p === dup || p === owner ? [] : [p],
+  );
+}
+
 export function useMapProjects() {
   const [projects, setProjects] = useSetting<MapProject[]>(
     "mapconv.projects",
     [],
   );
+
+  // Puts back together what compiling used to split. A duplicate with its own
+  // `coilbox-map.json` is kept, since its folder holds work of its own.
+  const latest = useRef(projects);
+  latest.current = projects;
+  const suspects = JSON.stringify(
+    projects.filter((p) => ownerOf(p, projects)).map((p) => p.folderPath),
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a change of suspects is the trigger
+  useEffect(() => {
+    for (const folder of JSON.parse(suspects) as string[]) {
+      mcReadMapDoc({ folder })
+        .then(({ text }) => {
+          const next = text === null && foldDuplicate(latest.current, folder);
+          if (!next) return;
+          latest.current = next;
+          setProjects(next);
+        })
+        .catch(() => {});
+    }
+  }, [suspects]);
 
   /** Add or update a project (keyed by folderPath), moving it to the front. */
   function upsertProject(input: ProjectInput) {
