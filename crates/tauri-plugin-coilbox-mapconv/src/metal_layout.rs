@@ -1,6 +1,9 @@
-//! The metal spots a map project already places in
-//! `mapconfig/map_metal_layout.lua`, which the Compile page's Metal tool offers
-//! to take as its own.
+//! A map's metal spots in `mapconfig/map_metal_layout.lua`, the file Zero-K
+//! reads them from: taking the map's own spots into the project, and writing the
+//! spots placed on the 3D view.
+//!
+//! A written file starts with `placer::MARKER`. One without it is the author's
+//! and is never overwritten or removed.
 //!
 //! The file is Lua to run, not data to read, because maps write positions as
 //! sums such as `x = 11264-1610`. It is run through the sandboxed Spring Lua VM
@@ -11,14 +14,16 @@
 use std::path::Path;
 
 use coilbox_springlua::SpringLua;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+use crate::placer::{is_ours, on_disk, read_text, remove_ours, write_ours, Placement, MARKER};
 
 /// Where the layout lives under a map's root.
 const LAYOUT_FILE: &str = "mapconfig/map_metal_layout.lua";
 
 /// A spot's position in elmos and the metal it gives.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LayoutSpot {
     pub x: f64,
     pub z: f64,
@@ -67,6 +72,66 @@ pub fn read(folder: &Path) -> Result<Vec<LayoutSpot>, String> {
         .get("spots")
         .map(|spots| entries(spots).into_iter().filter_map(spot).collect())
         .unwrap_or_default())
+}
+
+/// What writing the layout did, and the spots of an author's file in the way.
+#[derive(Debug, Default, Serialize)]
+pub struct Written {
+    #[serde(flatten)]
+    pub placement: Placement,
+    pub spots: Vec<LayoutSpot>,
+}
+
+/// The text of the file. Positions are whole elmos, and `metal` is written with
+/// as many digits as it takes to read back the same number.
+fn lua(spots: &[LayoutSpot]) -> String {
+    let rows: String = spots
+        .iter()
+        .map(|s| {
+            format!(
+                "\t\t{{ x = {}, z = {}, metal = {} }},\n",
+                // Adding 0 turns -0 into 0.
+                s.x.round() + 0.0,
+                s.z.round() + 0.0,
+                s.metal
+            )
+        })
+        .collect();
+    format!("{MARKER}\nreturn {{\n\tspots = {{\n{rows}\t}},\n}}\n")
+}
+
+/// Write `spots` under `root`. With no spots there is nothing to say, so the
+/// file coilbox wrote is removed. When the file there is the author's, nothing
+/// is written, [`Placement::kept`] says so and [`Written::spots`] holds its
+/// spots, if it runs.
+pub fn write(root: &Path, spots: &[LayoutSpot]) -> Result<Written, String> {
+    let mut out = Written::default();
+    if spots.is_empty() {
+        out.placement = clear(root)?;
+        return Ok(out);
+    }
+    coilbox_portable::refuse_read_only(root)?;
+    write_ours(root, LAYOUT_FILE, &lua(spots), &mut out.placement)?;
+    if out.placement.written.is_empty() {
+        out.placement.kept = Some(format!(
+            "The metal layout was not written. {LAYOUT_FILE} was not written by coilbox, so it is left as it is. Move or delete it to write it."
+        ));
+        out.spots = read(root).unwrap_or_default();
+    }
+    Ok(out)
+}
+
+/// Remove the file coilbox wrote under `root`.
+pub fn clear(root: &Path) -> Result<Placement, String> {
+    let mut out = Placement::default();
+    if !read_text(&on_disk(root, LAYOUT_FILE))?.is_some_and(|text| is_ours(&text)) {
+        return Ok(out);
+    }
+    coilbox_portable::refuse_read_only(root)?;
+    remove_ours(root, LAYOUT_FILE, &mut out)?;
+    // `remove_dir` leaves a folder that still holds something.
+    let _ = std::fs::remove_dir(on_disk(root, "mapconfig"));
+    Ok(out)
 }
 
 #[cfg(test)]
@@ -142,6 +207,56 @@ mod tests {
         let dir = project("broken", Some("return {"));
         let err = read(&dir).unwrap_err();
         assert!(err.contains("map_metal_layout.lua"), "{err}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn placed(x: f64, z: f64, metal: f64) -> LayoutSpot {
+        LayoutSpot { x, z, metal }
+    }
+
+    #[test]
+    fn the_written_file_reads_back_as_the_spots_written() {
+        let dir = project("round-trip", None);
+        let third = 2.0 / 3.0;
+        let spots = [placed(1920.4, -0.2, 2.0), placed(6272.0, 2359.6, third)];
+        assert_eq!(
+            write(&dir, &spots).unwrap().placement.written,
+            [LAYOUT_FILE]
+        );
+        assert_eq!(
+            read(&dir).unwrap(),
+            [placed(1920.0, 0.0, 2.0), placed(6272.0, 2360.0, third)]
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_file_is_written_as_the_ticket_shows_it() {
+        assert_eq!(
+            lua(&[placed(1920.0, 2360.0, 2.0)]),
+            format!("{MARKER}\nreturn {{\n\tspots = {{\n\t\t{{ x = 1920, z = 2360, metal = 2 }},\n\t}},\n}}\n")
+        );
+    }
+
+    #[test]
+    fn an_author_s_file_is_neither_overwritten_nor_removed() {
+        let own = "return { spots = { { x = 1, z = 2, metal = 3 } } }\n";
+        let dir = project("own", Some(own));
+        let out = write(&dir, &[placed(5.0, 6.0, 7.0)]).unwrap();
+        assert!(out.placement.written.is_empty());
+        assert!(out.placement.kept.unwrap().contains(LAYOUT_FILE));
+        assert_eq!(out.spots, [placed(1.0, 2.0, 3.0)]);
+        assert_eq!(clear(&dir).unwrap(), Placement::default());
+        assert_eq!(std::fs::read_to_string(dir.join(LAYOUT_FILE)).unwrap(), own);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn switching_off_removes_coilbox_s_file() {
+        let dir = project("off", None);
+        write(&dir, &[placed(5.0, 6.0, 7.0)]).unwrap();
+        assert_eq!(clear(&dir).unwrap().removed, [LAYOUT_FILE]);
+        assert!(!dir.join("mapconfig").exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

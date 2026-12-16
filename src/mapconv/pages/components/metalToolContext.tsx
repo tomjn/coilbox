@@ -27,6 +27,10 @@ export interface MetalToolState {
   layout: MetalSpot[];
   /** Why the layout file could not be read. */
   layoutError: string | null;
+  /** Why the layout file was not written, when the author's is in the way. */
+  layoutKept: string | null;
+  /** The spots of that file of the author's. */
+  authorSpots: MetalSpot[];
   /** Turn the camera to the spot at this index. */
   focusOn: (index: number) => void;
 }
@@ -41,6 +45,8 @@ const NONE: MetalToolState = {
   measured: [],
   layout: [],
   layoutError: null,
+  layoutKept: null,
+  authorSpots: [],
   focusOn: () => {},
 };
 

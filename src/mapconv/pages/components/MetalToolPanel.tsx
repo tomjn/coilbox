@@ -38,6 +38,8 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
     measured,
     layout,
     layoutError,
+    layoutKept,
+    authorSpots,
     focusOn,
   } = useMetalTool();
   const { symmetry, worldWidth, worldHeight, mirror } = useMirror();
@@ -46,15 +48,23 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
   const spot = selected !== null ? spots[selected] : undefined;
   const [percent, setPercent] = useState(DEFAULT_PERCENT);
   const imageId = useId();
+  const layoutId = useId();
 
-  const offer: { spots: MetalSpot[]; label: string } | null =
-    spots.length > 0
+  const fromLayout = (found: MetalSpot[]) => ({
+    spots: found,
+    label: t`Use the ${found.length} spots in map_metal_layout.lua`,
+  });
+  // The author's file, which was not written over, is offered even when spots
+  // are placed, until they are the same.
+  const authorDiffers =
+    authorSpots.length > 0 &&
+    JSON.stringify(authorSpots) !== JSON.stringify(spots);
+  const offer: { spots: MetalSpot[]; label: string } | null = authorDiffers
+    ? fromLayout(authorSpots)
+    : spots.length > 0
       ? null
       : layout.length > 0
-        ? {
-            spots: layout,
-            label: t`Use the ${layout.length} spots in map_metal_layout.lua`,
-          }
+        ? fromLayout(layout)
         : measured.length > 0
           ? {
               spots: measured,
@@ -210,6 +220,23 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
             }
           />
         </div>
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <Label htmlFor={layoutId} className="font-normal">
+            <Trans>Zero-K layout file</Trans>
+          </Label>
+          <Switch
+            id={layoutId}
+            checked={doc.outputs.metalLayout === true}
+            onCheckedChange={(on) =>
+              change({ ...doc, outputs: { ...doc.outputs, metalLayout: on } })
+            }
+          />
+        </div>
+        {layoutKept && (
+          <p className="mt-2 break-words text-xs text-destructive">
+            {layoutKept}
+          </p>
+        )}
       </fieldset>
     </div>
   );

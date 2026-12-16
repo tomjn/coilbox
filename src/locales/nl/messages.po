@@ -59648,7 +59648,7 @@ msgstr "Suggesties gebruiken"
 msgid "Use the {0} features this folder places"
 msgstr ""
 
-#. placeholder {0}: layout.length
+#. placeholder {0}: found.length
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "Use the {0} spots in map_metal_layout.lua"
 msgstr ""
@@ -62019,6 +62019,10 @@ msgstr "Het eenheidsscript schrijven"
 msgid "Write the Zero-K start box file"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write Zero-K layout file"
+msgstr ""
+
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
 msgid "Writes <0>usepiececollisionvolumes</0>. A shot is then tested against each piece's box, so one can pass between a walker's legs or under a gantry rather than stopping at the shape above."
@@ -62177,6 +62181,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the start boxes"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the Zero-K layout file"
 msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
@@ -62920,6 +62928,10 @@ msgstr "Z in elmo"
 #, fuzzy
 msgid "Z: look at the front with no perspective ({front})"
 msgstr "Z: kijk naar de voorkant zonder perspectief ({front})"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Zero-K layout file"
+msgstr ""
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #, fuzzy

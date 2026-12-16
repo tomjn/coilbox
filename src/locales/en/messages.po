@@ -49156,7 +49156,7 @@ msgstr "Use suggestions"
 msgid "Use the {0} features this folder places"
 msgstr "Use the {0} features this folder places"
 
-#. placeholder {0}: layout.length
+#. placeholder {0}: found.length
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "Use the {0} spots in map_metal_layout.lua"
 msgstr "Use the {0} spots in map_metal_layout.lua"
@@ -51122,6 +51122,10 @@ msgstr "Write the unit script"
 msgid "Write the Zero-K start box file"
 msgstr "Write the Zero-K start box file"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write Zero-K layout file"
+msgstr "Write Zero-K layout file"
+
 #: src/lego/pages/components/CollisionPanel.tsx
 msgid "Writes <0>usepiececollisionvolumes</0>. A shot is then tested against each piece's box, so one can pass between a walker's legs or under a gantry rather than stopping at the shape above."
 msgstr "Writes <0>usepiececollisionvolumes</0>. A shot is then tested against each piece's box, so one can pass between a walker's legs or under a gantry rather than stopping at the shape above."
@@ -51253,6 +51257,10 @@ msgstr "Wrote the features as Lua"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the start boxes"
 msgstr "Wrote the start boxes"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the Zero-K layout file"
+msgstr "Wrote the Zero-K layout file"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Wrote version {writtenVersion} to:"
@@ -51857,6 +51865,10 @@ msgstr "Z in elmos"
 #: src/lego/pages/components/AxisCompass.tsx
 msgid "Z: look at the front with no perspective ({front})"
 msgstr "Z: look at the front with no perspective ({front})"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Zero-K layout file"
+msgstr "Zero-K layout file"
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 msgid "Zero-K only loads widgets from your content folder from your second match, because it saves the setting that allows them when a game closes. The first match you play in Zero-K will not show the panel."

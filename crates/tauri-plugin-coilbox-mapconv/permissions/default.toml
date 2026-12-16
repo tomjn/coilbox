@@ -29,6 +29,8 @@ permissions = [
   "allow-mc-read-map-doc",
   "allow-mc-write-map-doc",
   "allow-mc-read-metal-layout",
+    "allow-mc-write-metal-layout",
+    "allow-mc-remove-metal-layout",
   "allow-mc-read-features",
   "allow-mc-write-features",
   "allow-mc-write-feature-placer",

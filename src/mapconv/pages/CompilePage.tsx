@@ -16,6 +16,7 @@ import {
   FolderOutput,
   FolderTree,
   Gamepad2,
+  Gem,
   Hammer,
   ImageIcon,
   Info,
@@ -81,11 +82,13 @@ import {
   mcReadSkybox,
   mcReadTeams,
   mcRemoveFeaturePlacer,
+  mcRemoveMetalLayout,
   mcRemoveStartBoxes,
   mcSuggestSources,
   mcWriteFeaturePlacer,
   mcWriteFeatures,
   mcWriteMapinfo,
+  mcWriteMetalLayout,
   mcWriteSkybox,
   mcWriteSplats,
   mcWriteStartBoxes,
@@ -438,6 +441,11 @@ export default function CompilePage() {
   const [writingPlacer, setWritingPlacer] = useState(false);
   const [placer, setPlacer] = useState<FeaturePlacerResult | null>(null);
   const [placerError, setPlacerError] = useState<string | null>(null);
+  const [writingLayout, setWritingLayout] = useState(false);
+  const [layoutFile, setLayoutFile] = useState<Awaited<
+    ReturnType<typeof mcWriteMetalLayout>
+  > | null>(null);
+  const [layoutFileError, setLayoutFileError] = useState<string | null>(null);
   const [writingBoxes, setWritingBoxes] = useState(false);
   const [boxFile, setBoxFile] = useState<FeaturePlacerResult | null>(null);
   const [boxError, setBoxError] = useState<string | null>(null);
@@ -519,6 +527,7 @@ export default function CompilePage() {
     !writingSplats &&
     !writingPlacer &&
     !writingBoxes &&
+    !writingLayout &&
     !packaging &&
     !installing &&
     !testing &&
@@ -629,6 +638,8 @@ export default function CompilePage() {
     setPlacerError(null);
     setBoxFile(null);
     setBoxError(null);
+    setLayoutFile(null);
+    setLayoutFileError(null);
     clearPackage();
     setLogLines([]);
     const runId = crypto.randomUUID();
@@ -671,6 +682,9 @@ export default function CompilePage() {
       // Only a project that has chosen a way can have Lua to take away.
       else if (mapDoc.doc.outputs.features !== undefined)
         await removeFeatureLua(outDir);
+      if (writesLayout) await writeMetalLayout(outDir);
+      else if (mapDoc.doc.outputs.metalLayout !== undefined)
+        await removeMetalLayout(outDir);
       if (writesBoxes) await writeStartBoxes(outDir);
       else if (mapDoc.doc.outputs.startBoxes !== undefined)
         await removeStartBoxes(outDir);
@@ -745,6 +759,44 @@ export default function CompilePage() {
       }
     } catch (e) {
       setPlacerError(errorText(e));
+    }
+  }
+
+  /** Writes the placed spots as the layout file. Resolves to whether it ran. */
+  async function writeMetalLayout(dir: string): Promise<boolean> {
+    clearPackage();
+    setWritingLayout(true);
+    setLayoutFile(null);
+    setLayoutFileError(null);
+    try {
+      setLayoutFile(
+        await mcWriteMetalLayout({
+          outDir: dir,
+          spots: mapDoc.doc.metalSpots,
+        }),
+      );
+      return true;
+    } catch (e) {
+      setLayoutFileError(errorText(e));
+      return false;
+    } finally {
+      setWritingLayout(false);
+      filesChanged();
+    }
+  }
+
+  /** Takes away the metal layout file coilbox wrote. */
+  async function removeMetalLayout(dir: string) {
+    setLayoutFile(null);
+    setLayoutFileError(null);
+    try {
+      const done = await mcRemoveMetalLayout({ outDir: dir });
+      if (done.removed.length > 0) {
+        clearPackage();
+        filesChanged();
+      }
+    } catch (e) {
+      setLayoutFileError(errorText(e));
     }
   }
 
@@ -947,6 +999,7 @@ export default function CompilePage() {
       // packaged where they are now.
       if (featureWay === "lua" && !(await writeFeatureLua(result.outDir)))
         return;
+      if (writesLayout && !(await writeMetalLayout(result.outDir))) return;
       if (writesBoxes && !(await writeStartBoxes(result.outDir))) return;
       if (!mapinfoResult && !(await writeMapinfo())) return;
       await packArchive(result);
@@ -971,6 +1024,7 @@ export default function CompilePage() {
   async function writeForTest(compiled: Compiled): Promise<boolean> {
     const { outDir: dir } = compiled;
     if (featureWay === "lua" && !(await writeFeatureLua(dir))) return false;
+    if (writesLayout && !(await writeMetalLayout(dir))) return false;
     if (writesBoxes && !(await writeStartBoxes(dir))) return false;
     return writeMapinfo(compiled);
   }
@@ -1224,6 +1278,17 @@ export default function CompilePage() {
       void removeStartBoxes(outDir);
     }
   }, [docFolder, writesBoxes]);
+  const writesLayout =
+    mapDoc.ready && docFolder !== "" && mapDoc.doc.outputs.metalLayout === true;
+  const lastLayout = useRef({ folder: docFolder, on: writesLayout });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the switch is the trigger
+  useEffect(() => {
+    const last = lastLayout.current;
+    lastLayout.current = { folder: docFolder, on: writesLayout };
+    if (last.folder === docFolder && last.on && !writesLayout && outDir) {
+      void removeMetalLayout(outDir);
+    }
+  }, [docFolder, writesLayout]);
   const history = useStepHistory();
   function changeDoc(next: MapDoc) {
     if (!mapDoc.ready || next === mapDoc.doc) return;
@@ -1653,6 +1718,8 @@ export default function CompilePage() {
     splatError ??
     placerError ??
     placer?.kept ??
+    layoutFileError ??
+    layoutFile?.kept ??
     boxError ??
     boxFile?.kept;
   useEffect(() => {
@@ -1693,7 +1760,8 @@ export default function CompilePage() {
     writingSky ||
     writingSplats ||
     writingPlacer ||
-    writingBoxes;
+    writingBoxes ||
+    writingLayout;
   const testFailure =
     test.state === "failed"
       ? t`Test play stopped at ${i18n._(TEST_STEP_NAME[test.step])}.`
@@ -1742,6 +1810,8 @@ export default function CompilePage() {
           measured: measuredSpots,
           layout: layout.spots,
           layoutError: layout.error,
+          layoutKept: layoutFile?.kept ?? null,
+          authorSpots: layoutFile?.spots ?? [],
           focusOn: focusOnSpot,
         }}
       >
@@ -2456,6 +2526,16 @@ export default function CompilePage() {
                           {placerError ?? placer?.kept}
                         </p>
                       )}
+                      {layoutFile && layoutFile.written.length > 0 && (
+                        <p className="mt-2 text-sm">
+                          <Trans>Wrote the Zero-K layout file</Trans>
+                        </p>
+                      )}
+                      {(layoutFileError ?? layoutFile?.kept) && (
+                        <p className="mt-2 break-words text-sm text-destructive">
+                          {layoutFileError ?? layoutFile?.kept}
+                        </p>
+                      )}
                       {boxFile && boxFile.written.length > 0 && (
                         <p className="mt-2 text-sm">
                           <Trans>Wrote the start boxes</Trans>
@@ -2666,6 +2746,20 @@ export default function CompilePage() {
                     <TreePine /> <Trans>Write features Lua</Trans>
                   </Button>
                 )}
+                {writesLayout && result && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start"
+                    onClick={() => {
+                      setWriteMenuOpen(false);
+                      void writeMetalLayout(result.outDir);
+                    }}
+                    disabled={writingLayout || packaging}
+                  >
+                    <Gem /> <Trans>Write Zero-K layout file</Trans>
+                  </Button>
+                )}
                 {writesBoxes && result && (
                   <Button
                     variant="ghost"
@@ -2704,6 +2798,7 @@ export default function CompilePage() {
                   writingSplats ||
                   writingPlacer ||
                   writingBoxes ||
+                  writingLayout ||
                   installing
                 }
               >
