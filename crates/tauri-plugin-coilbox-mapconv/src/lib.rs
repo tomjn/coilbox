@@ -6,6 +6,7 @@
 
 mod archive;
 mod edit_copy;
+mod feature_import;
 mod features;
 mod files;
 mod inspect;
@@ -1267,6 +1268,59 @@ async fn mc_read_features(folder: String, features_file: String) -> CliResult {
     }
 }
 
+/// `mc_import_features` reads feature placements from another tool's files.
+/// `source` is `featureMap` (PyMapConv's feature map at `path` with its feature
+/// list at `list_path`, on a map whose texture is `texture_width` by
+/// `texture_height`), `placement` (a PyMapConv feature placement file) or
+/// `springboard` (a `model.lua`). Returns
+/// `{ features, skippedLines, skippedPixels, errors, grass }`, each feature
+/// `{ name, x, z, rot }` in the document's degrees, `rot` null for an angle to
+/// draw at random.
+#[tauri::command]
+async fn mc_import_features(
+    source: String,
+    path: String,
+    list_path: Option<String>,
+    texture_width: Option<u32>,
+    texture_height: Option<u32>,
+) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || match source.as_str() {
+        "featureMap" => feature_import::feature_map(
+            Path::new(&path),
+            Path::new(&list_path.unwrap_or_default()),
+            texture_width.unwrap_or_default(),
+            texture_height.unwrap_or_default(),
+        ),
+        "placement" => feature_import::placement_file(Path::new(&path)),
+        "springboard" => feature_import::springboard(Path::new(&path)),
+        other => Err(format!("no feature import called {other}")),
+    })
+    .await
+    {
+        Ok(Ok(read)) => match serde_json::to_value(read) {
+            Ok(value) => CliResult::ok(value),
+            Err(e) => CliResult::err(format!("could not answer with the features: {e}")),
+        },
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("import task failed: {e}")),
+    }
+}
+
+/// `mc_write_grass_map` writes `<folder>/coilbox-grass.png` from the blue
+/// channel of the PyMapConv feature map at `feature_map`. Returns `{ path }`.
+#[tauri::command]
+async fn mc_write_grass_map(folder: String, feature_map: String) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        feature_import::write_grass(Path::new(&folder), Path::new(&feature_map))
+    })
+    .await
+    {
+        Ok(Ok(path)) => CliResult::ok(json!({ "path": path.to_string_lossy() })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("grass task failed: {e}")),
+    }
+}
+
 /// `mc_write_features` writes `<folder>/coilbox-features.txt` from the features
 /// in `coilbox-map.json`, for Compile to pass to `mapcompile` as `-features`.
 /// Each feature is `{ name, x, z, rot }`, `rot` in the document's degrees.
@@ -1686,6 +1740,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_metal_layout,
             mc_remove_metal_layout,
             mc_read_features,
+            mc_import_features,
+            mc_write_grass_map,
             mc_write_features,
             mc_write_feature_placer,
             mc_remove_feature_placer,

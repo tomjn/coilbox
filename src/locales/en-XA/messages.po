@@ -804,6 +804,11 @@ msgstr ""
 msgid "{0, plural, one {# piece} other {# pieces}}"
 msgstr ""
 
+#. placeholder {0}: report.skippedPixels
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "{0, plural, one {# pixel names no line in the feature list.} other {# pixels name no line in the feature list.}}"
+msgstr ""
+
 #. placeholder {0}: fit.placedMobile
 #: src/content/pages/components/UnitListNotes.tsx
 msgid "{0, plural, one {# placed order names a unit that moves} other {# placed orders name a unit that moves}}"
@@ -1052,6 +1057,11 @@ msgstr ""
 msgid "{0, plural, one {Added \"{addedName}\". This game doesn't have this unit, so it was left out: {dropped}.} other {Added \"{addedName}\". This game doesn't have these units, so they were left out: {dropped}.}}"
 msgstr ""
 
+#. placeholder {0}: report.added
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "{0, plural, one {Added # feature.} other {Added # features.}}"
+msgstr ""
+
 #. placeholder {0}: added.length
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "{0, plural, one {Added a replay to your library} other {Added # replays to your library}}"
@@ -1138,6 +1148,11 @@ msgstr ""
 msgid "{0, plural, one {Kept the changes to # file and deleted the backups.} other {Kept the changes to # files and deleted the backups.}}"
 msgstr ""
 
+#. placeholder {0}: report.offMap
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "{0, plural, one {Left out # feature that is off the map.} other {Left out # features that are off the map.}}"
+msgstr ""
+
 #. placeholder {0}: icons.length
 #: src/profile/health.ts
 msgid "{0, plural, one {Link icons: # set, and it is recognised} other {Link icons: # set, all recognised}}"
@@ -1192,6 +1207,11 @@ msgstr ""
 #. placeholder {0}: rangeRows.length
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "{0, plural, one {Showing the first {SHOWN_ROWS} of # unit. All of them still apply.} other {Showing the first {SHOWN_ROWS} of # units. All of them still apply.}}"
+msgstr ""
+
+#. placeholder {0}: report.skippedLines
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "{0, plural, one {Skipped # line.} other {Skipped # lines.}}"
 msgstr ""
 
 #. placeholder {0}: teams.decided
@@ -20221,6 +20241,14 @@ msgstr ""
 msgid "Feature"
 msgstr ""
 
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Feature list"
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Feature map"
+msgstr ""
+
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 msgid "Feature name"
 msgstr ""
@@ -23468,6 +23496,7 @@ msgstr ""
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Images"
 msgstr ""
@@ -23509,6 +23538,7 @@ msgstr ""
 #: src/deeplink/pages/ImportSection.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/ScriptTab.tsx
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ScenarioImportButton.tsx
@@ -23598,6 +23628,10 @@ msgstr ""
 
 #: src/lego/pages/components/ImportResult.tsx
 msgid "Import details"
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Import features"
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
@@ -26366,6 +26400,10 @@ msgstr ""
 
 #: src/content/pages/ArchiveDetailPage.tsx
 msgid "Lua console"
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Lua files"
 msgstr ""
 
 #: src/content/pages/components/LuaRepl.tsx
@@ -33589,6 +33627,10 @@ msgstr ""
 msgid "Placeholder amounts. Set your game's."
 msgstr ""
 
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Placement file"
+msgstr ""
+
 #: src/scenario/triggerTypes.ts
 msgid "Places a base that appears from a trigger: its terrain changes, then its buildings."
 msgstr ""
@@ -34586,6 +34628,14 @@ msgstr ""
 
 #: src/blueprint/pages/components/SubstitutionPanel.tsx
 msgid "Putting the buildings back leaves the queues as they are. A building remembers what it was drawn as and a queue does not, so convert to the side they came from to put those back."
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "PyMapConv feature map"
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "PyMapConv placement file"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
@@ -40824,6 +40874,14 @@ msgstr ""
 msgid "Spring model"
 msgstr ""
 
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "SpringBoard model"
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "SpringBoard model.lua"
+msgstr ""
+
 #: src/downloads/index.ts
 msgid "Springfiles"
 msgstr ""
@@ -42242,6 +42300,10 @@ msgstr ""
 msgid "text file; one feature per line: [tdfname] [x] [y] [z] [rotation]"
 msgstr ""
 
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Text files"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
@@ -42620,6 +42682,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "The biggest footprint this transport will pick up."
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "The blue channel is now the grass map."
 msgstr ""
 
 #: src/packs/pages/components/ImportPackForm.tsx
@@ -49248,6 +49314,10 @@ msgstr ""
 msgid "Use the {0} spots in the metal map"
 msgstr ""
 
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Use the blue channel as the grass map"
+msgstr ""
+
 #: src/lego/pages/components/CollisionPanel.tsx
 msgid "Use the bounding box"
 msgstr ""
@@ -50297,6 +50367,10 @@ msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 msgid "What this unit is painted with. Its UV map points onto this image, so a different one is a different look rather than a remap."
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "What to import"
 msgstr ""
 
 #: src/multiplayer/admin/ServerAdminHelp.tsx

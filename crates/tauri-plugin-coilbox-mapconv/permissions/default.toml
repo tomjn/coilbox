@@ -32,6 +32,8 @@ permissions = [
     "allow-mc-write-metal-layout",
     "allow-mc-remove-metal-layout",
   "allow-mc-read-features",
+  "allow-mc-import-features",
+  "allow-mc-write-grass-map",
   "allow-mc-write-features",
   "allow-mc-write-feature-placer",
   "allow-mc-remove-feature-placer",

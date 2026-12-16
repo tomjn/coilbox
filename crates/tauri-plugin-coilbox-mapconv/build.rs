@@ -32,6 +32,8 @@ const COMMANDS: &[&str] = &[
     "mc_write_metal_layout",
     "mc_remove_metal_layout",
     "mc_read_features",
+    "mc_import_features",
+    "mc_write_grass_map",
     "mc_write_features",
     "mc_write_feature_placer",
     "mc_remove_feature_placer",

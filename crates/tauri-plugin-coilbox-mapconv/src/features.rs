@@ -88,7 +88,7 @@ fn compiled_rotation(degrees: f64) -> f64 {
 }
 
 /// A heading from the feature placer's list, as radians.
-fn heading_rotation(heading: f64) -> f64 {
+pub(crate) fn heading_rotation(heading: f64) -> f64 {
     let heading = heading as f32;
     f64::from(f32::from(heading as i32 as i16) * (std::f32::consts::PI / 32768.0))
 }

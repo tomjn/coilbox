@@ -581,6 +581,45 @@ export const mcReadFeatures = defineCommand<
   MapFeaturesResult
 >("coilbox-mapconv", "mc_read_features");
 
+/** Which file `mcImportFeatures` reads. */
+export type FeatureImportSource = "featureMap" | "placement" | "springboard";
+
+/** What `mcImportFeatures` read from another tool's files. */
+export interface FeatureImport {
+  /** `rot` is degrees, or null for an angle to draw at random. */
+  features: { name: string; x: number; z: number; rot: number | null }[];
+  /** Lines or objects that could not be read. */
+  skippedLines: number;
+  /** Feature map pixels that name no line of the feature list. */
+  skippedPixels: number;
+  /** What was wrong with the first of them. */
+  errors: string[];
+  /** The feature map's blue channel has grass in it. */
+  grass: boolean;
+}
+
+/**
+ * Read feature placements from a PyMapConv feature map and feature list, a
+ * PyMapConv feature placement file, or a SpringBoard `model.lua`. `listPath`
+ * and the texture's size are only for the feature map.
+ */
+export const mcImportFeatures = defineCommand<
+  {
+    source: FeatureImportSource;
+    path: string;
+    listPath?: string;
+    textureWidth?: number;
+    textureHeight?: number;
+  },
+  FeatureImport
+>("coilbox-mapconv", "mc_import_features");
+
+/** Write `<folder>/coilbox-grass.png` from a feature map's blue channel. */
+export const mcWriteGrassMap = defineCommand<
+  { folder: string; featureMap: string },
+  { path: string }
+>("coilbox-mapconv", "mc_write_grass_map");
+
 /**
  * Write `<folder>/coilbox-features.txt` from the features in `coilbox-map.json`
  * and answer its path, for Compile to pass as `-features`. `rot` is the
