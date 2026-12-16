@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   defaultMapinfoDraft,
@@ -264,11 +265,34 @@ describe("toMapinfoForm gameplay, look and terrain fields", () => {
 });
 
 describe("withFormAppearance", () => {
-  it("returns the map's own look when the form sets nothing", () => {
-    const app = { waterAbsorb: [0.1, 0.1, 0.1] as [number, number, number] };
+  it("returns the map's own look when it has water and the form sets nothing", () => {
+    const app = {
+      waterColor: [0.2, 0.2, 0.2] as [number, number, number],
+      waterAlpha: 0.9,
+    };
     expect(withFormAppearance(app, toMapinfoForm(defaultMapinfoDraft))).toBe(
       app,
     );
+  });
+
+  it("draws the water the written map has when the fields are blank", () => {
+    // Read from the writer itself, so the two cannot drift.
+    const writer = readFileSync(
+      "crates/tauri-plugin-coilbox-mapconv/src/mapinfo_write.rs",
+      "utf8",
+    );
+    const colour = writer.match(/\("surfaceColor", rgb\(\[([^\]]+)\]\)\)/);
+    const alpha = writer.match(/\("surfaceAlpha", Val::Num\(([^)]+)\)\)/);
+    const written = {
+      waterColor: colour?.[1].split(",").map(Number),
+      waterAlpha: Number(alpha?.[1]),
+    };
+    const blank = toMapinfoForm(defaultMapinfoDraft);
+    expect(withFormAppearance(null, blank)).toEqual(written);
+    expect(withFormAppearance({ author: "kept" }, blank)).toEqual({
+      author: "kept",
+      ...written,
+    });
   });
 
   it("lets every form field with a preview counterpart override the map", () => {
@@ -299,6 +323,7 @@ describe("withFormAppearance", () => {
       waterPlaneColor: [0, 0.4, 0],
       // The plane colour does not touch the merged water colour.
       waterColor: [0.2, 0.2, 0.2],
+      waterAlpha: 0.55,
       cloudColor: [1, 0, 0],
       cloudDensity: 0.9,
       voidWater: true,

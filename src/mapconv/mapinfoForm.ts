@@ -206,6 +206,9 @@ export const COLOUR_DEFAULTS: Record<ColourKey, Rgb> = {
   unitSpecularColor: [0.7, 0.7, 0.7],
 };
 
+/** The writer's `water.surfaceAlpha` for a new file. */
+const WATER_ALPHA_DEFAULT = 0.55;
+
 /** The engine's defaults for the numbers the page writes, for placeholders. */
 export const NUMBER_DEFAULTS = {
   gravity: 130,
@@ -470,12 +473,13 @@ export function readSavedMapinfo(
  * The look the Compile page's preview shows: the source folder's `mapinfo.lua`
  * with the page's own sky, lighting and water overriding it, the values Write
  * mapinfo.lua puts in the compiled map. The page writes its sun colour to
- * `atmosphere.sunColor`, so it colours the sky's sun and not the ground.
+ * `atmosphere.sunColor`, so it colours the sky's sun and not the ground. Water
+ * surface values that neither sets are the ones the written map gets.
  */
 export function withFormAppearance(
   app: MapAppearance | null,
   form: MapinfoForm,
-): MapAppearance | null {
+): MapAppearance {
   const overrides: Partial<MapAppearance> = {
     skyColor: form.skyColor,
     fogColor: form.fogColor,
@@ -499,6 +503,11 @@ export function withFormAppearance(
     extractorRadius: form.extractorRadius,
   };
   const set = Object.entries(overrides).filter(([, v]) => v !== undefined);
-  if (set.length === 0) return app;
-  return { ...app, ...Object.fromEntries(set) };
+  const merged: MapAppearance = { ...app, ...Object.fromEntries(set) };
+  if (app && set.length === 0 && app.waterColor && app.waterAlpha != null) {
+    return app;
+  }
+  merged.waterColor ??= COLOUR_DEFAULTS.waterSurfaceColor;
+  merged.waterAlpha ??= WATER_ALPHA_DEFAULT;
+  return merged;
 }
