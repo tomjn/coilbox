@@ -939,7 +939,7 @@ async fn mc_compile<R: Runtime>(
     let reg = reg.inner().clone();
     let cwd = out_dir.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
-        let args = build_compile_args(&metal_image::apply(opts, metal_image)?);
+        let args = build_compile_args(&metal_image::apply(opts, metal_image, &cwd)?);
         run_blocking(bin, args, Some(cwd), run_id, reg, on_log)
     })
     .await;
@@ -2326,6 +2326,7 @@ mod tests {
                 height: 64,
                 cells: cells.clone(),
             }),
+            &out,
         )
         .unwrap();
         let args = build_compile_args(&opts);
@@ -2340,6 +2341,59 @@ mod tests {
             want[at as usize] = byte;
         }
         assert_eq!(read_layers(&out.join("placed.smf")).metal, want);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// #6137 end to end: compile an author's colour metal map and a grey one,
+    /// and read each map's own metal map back. A colour image compiles as its
+    /// red channel, and a grey one is compiled as it is.
+    #[test]
+    #[ignore = "needs the SpringMapConvNG release folder holding mapcompile in COILBOX_MAPCONV_DIR"]
+    fn a_metal_map_compiles_as_its_red_channel() {
+        let compile =
+            PathBuf::from(std::env::var("COILBOX_MAPCONV_DIR").unwrap()).join("mapcompile");
+        let root = temp_dir("red-metal");
+        let src = root.join("src");
+        std::fs::create_dir_all(&src).unwrap();
+        image::RgbImage::new(1024, 1024)
+            .save(src.join("texture.png"))
+            .unwrap();
+
+        // A block of one value in the north west corner, on a bare map.
+        let block = |x: u32, y: u32| x < 8 && y < 8;
+        image::RgbImage::from_fn(64, 64, |x, y| {
+            image::Rgb([if block(x, y) { 255 } else { 0 }, 0, 0])
+        })
+        .save(src.join("red.png"))
+        .unwrap();
+        image::GrayImage::from_fn(64, 64, |x, y| {
+            image::Luma([if block(x, y) { 200 } else { 0 }])
+        })
+        .save(src.join("grey.png"))
+        .unwrap();
+
+        for (file, byte) in [("red.png", 255), ("grey.png", 200)] {
+            let out = root.join(file.trim_end_matches(".png"));
+            std::fs::create_dir_all(&out).unwrap();
+            let opts: CompileOpts = serde_json::from_value(serde_json::json!({
+                "maintexture": src.join("texture.png"),
+                "metalmap": src.join(file),
+                "outSuffix": "m",
+            }))
+            .unwrap();
+            let opts = metal_image::apply(opts, None, &out).unwrap();
+            let args = build_compile_args(&opts);
+            run(
+                &compile,
+                &out,
+                &args.iter().map(String::as_str).collect::<Vec<_>>(),
+            );
+
+            let want: Vec<u8> = (0..64 * 64u32)
+                .map(|i| if block(i % 64, i / 64) { byte } else { 0 })
+                .collect();
+            assert_eq!(read_layers(&out.join("m.smf")).metal, want, "{file}");
+        }
         let _ = std::fs::remove_dir_all(&root);
     }
 
