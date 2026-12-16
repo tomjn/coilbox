@@ -24,6 +24,7 @@ mod sidecar;
 mod smf;
 mod splat;
 mod start_boxes;
+mod vent_mark;
 
 use image::GenericImageView;
 use picoframe_core::CliResult;
@@ -913,14 +914,39 @@ async fn mc_image_info<R: Runtime>(app: AppHandle<R>, path: String, max: Option<
     }
 }
 
+/// `mc_read_vent_mark` reads the vent picture at `path` for the 3D view, white
+/// pixels clear. Returns `{ width, height, previewWidth, previewHeight, rgba }`,
+/// `rgba` being base64 of the preview's premultiplied pixels.
+#[tauri::command]
+async fn mc_read_vent_mark(path: String) -> CliResult {
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        vent_mark::preview(Path::new(&path)).map(|seen| {
+            let rgba = base64_encode(&seen.pixels);
+            (seen, rgba)
+        })
+    })
+    .await;
+    match result {
+        Ok(Ok((seen, rgba))) => {
+            let mut value = json!(seen);
+            value["rgba"] = json!(rgba);
+            CliResult::ok(value)
+        }
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("vent mark task failed: {e}")),
+    }
+}
+
 /// `mc_compile` — run `mapcompile` in `out_dir`, streaming output. Success means
 /// exit 0 AND `<out_dir>/<outSuffix>.smf` exists.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn mc_compile<R: Runtime>(
     app: AppHandle<R>,
     reg: State<'_, SharedRegistry>,
     opts: CompileOpts,
     metal_image: Option<metal_image::Placed>,
+    vent_mark: Option<vent_mark::Stamp>,
     out_dir: String,
     run_id: String,
     on_log: Channel<LogLine>,
@@ -940,7 +966,8 @@ async fn mc_compile<R: Runtime>(
     let reg = reg.inner().clone();
     let cwd = out_dir.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
-        let args = build_compile_args(&metal_image::apply(opts, metal_image, &cwd)?);
+        let opts = metal_image::apply(opts, metal_image, &cwd)?;
+        let args = build_compile_args(&vent_mark::apply(opts, vent_mark, &cwd)?);
         run_blocking(bin, args, Some(cwd), run_id, reg, on_log)
     })
     .await;
@@ -1717,6 +1744,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_skybox,
             mc_read_map_texture,
             mc_image_info,
+            mc_read_vent_mark,
             mc_height_field,
             mc_image_grid,
             mc_smf_heights,

@@ -85,6 +85,28 @@ function flatPlane(handle: MapScene3D): THREE.BufferGeometry {
   return geometry;
 }
 
+/**
+ * Keep a drape's relief uniforms on the terrain's. A new height range gives the
+ * terrain a new relief without handing the scene over again, so they are read
+ * back before each frame.
+ */
+export function followRelief(
+  mesh: THREE.Mesh,
+  material: THREE.ShaderMaterial,
+  terrain: MapScene3D["terrain"],
+) {
+  if (!terrain) return;
+  mesh.onBeforeRender = () => {
+    const { displacementMap, displacementScale, displacementBias } =
+      terrain.material;
+    material.uniforms.relief.value = displacementMap;
+    material.uniforms.reliefScale.value = displacementScale;
+    material.uniforms.reliefBias.value = displacementBias;
+    material.uniforms.hasRelief.value = displacementMap !== null;
+    material.uniformsNeedUpdate = true;
+  };
+}
+
 export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
   const root = new THREE.Group();
   root.name = HEATMAP_ROOT_NAME;
@@ -118,19 +140,7 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
   const mesh = new THREE.Mesh(geometry as THREE.BufferGeometry, material);
   mesh.renderOrder = 2;
   mesh.visible = false;
-  // A new height range gives the terrain a new relief without handing the
-  // scene over again, so the drape reads it back before each frame.
-  if (terrain) {
-    mesh.onBeforeRender = () => {
-      const { displacementMap, displacementScale, displacementBias } =
-        terrain.material;
-      material.uniforms.relief.value = displacementMap;
-      material.uniforms.reliefScale.value = displacementScale;
-      material.uniforms.reliefBias.value = displacementBias;
-      material.uniforms.hasRelief.value = displacementMap !== null;
-      material.uniformsNeedUpdate = true;
-    };
-  }
+  followRelief(mesh, material, terrain);
   root.add(mesh);
 
   let texture: THREE.DataTexture | null = null;

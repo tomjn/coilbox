@@ -28,6 +28,7 @@ import { useFeatureTool } from "./featureToolContext";
 import { ImageScatterFields } from "./ImageScatterFields";
 import { ImportFeaturesFields } from "./ImportFeaturesFields";
 import type { MapToolPanelProps } from "./mapTools";
+import { PathField } from "./PathField";
 import { ScatterFields } from "./ScatterFields";
 
 /** A number as the fields show it: at most two places. */
@@ -244,7 +245,48 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
         </ul>
       )}
       <ImportFeaturesFields />
+      <VentMarkField doc={doc} change={change} />
       <WriteFeatures doc={doc} change={change} />
+    </div>
+  );
+}
+
+/**
+ * The picture stamped on the texture at each geothermal vent (issue #6087).
+ * PyMapConv warns about one whose sides add to more than 1000 pixels, as that
+ * is probably the wrong file, and so does this.
+ */
+function VentMarkField({ doc, change }: MapToolPanelProps) {
+  const { t } = useLingui();
+  const { picture, error } = useFeatureTool().ventMark;
+  const large = picture && picture.width + picture.height > 1000;
+  return (
+    <div className="space-y-2">
+      <PathField
+        label={t`Vent mark`}
+        value={doc.ventMark ?? ""}
+        onChange={(path) => change({ ...doc, ventMark: path || undefined })}
+        preview
+        filters={[
+          {
+            name: t`Images`,
+            extensions: ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"],
+          },
+        ]}
+      />
+      {error && (
+        <p role="alert" className="break-words text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {large && (
+        <p role="status" className="text-sm text-amber-600 dark:text-amber-400">
+          <Trans>
+            This picture is {picture.width} by {picture.height} pixels. Check it
+            is the vent mark you meant to pick.
+          </Trans>
+        </p>
+      )}
     </div>
   );
 }

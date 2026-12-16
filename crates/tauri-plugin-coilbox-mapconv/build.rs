@@ -13,6 +13,7 @@ const COMMANDS: &[&str] = &[
     "mc_image_grid",
     "mc_smf_heights",
     "mc_compile",
+    "mc_read_vent_mark",
     "mc_read_teams",
     "mc_read_mapinfo_form",
     "mc_write_mapinfo",

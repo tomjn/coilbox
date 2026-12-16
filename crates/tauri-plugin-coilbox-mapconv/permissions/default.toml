@@ -13,6 +13,7 @@ permissions = [
   "allow-mc-image-grid",
   "allow-mc-smf-heights",
   "allow-mc-compile",
+  "allow-mc-read-vent-mark",
   "allow-mc-read-teams",
   "allow-mc-read-mapinfo-form",
   "allow-mc-write-mapinfo",
