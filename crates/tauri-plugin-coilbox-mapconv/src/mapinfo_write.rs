@@ -668,7 +668,11 @@ pub struct SkyboxWritten {
 /// whose `mapinfo.lua` already names another skybox is refused rather than
 /// having its own sky replaced.
 pub fn write_skybox(dir: &Path, jpeg: &[u8]) -> Result<SkyboxWritten, String> {
-    let img = image::load_from_memory_with_format(jpeg, image::ImageFormat::Jpeg)
+    let mut reader =
+        image::ImageReader::with_format(std::io::Cursor::new(jpeg), image::ImageFormat::Jpeg);
+    reader.no_limits();
+    let img = reader
+        .decode()
         .map_err(|e| format!("the sky is not a readable JPEG: {e}"))?;
     if img.width() != 2 * img.height() {
         return Err(format!(

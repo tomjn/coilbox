@@ -57,7 +57,7 @@ fn write(placed: &Placed) -> Result<PathBuf, String> {
 /// answer its path. `None` leaves the author's file to be compiled: it is
 /// already grey, or it cannot be read and `mapcompile` can say why.
 fn write_red(source: &Path, out_dir: &Path) -> Result<Option<PathBuf>, String> {
-    let Ok(image) = image::open(source) else {
+    let Ok(image) = crate::open_image(source) else {
         return Ok(None);
     };
     if !image.color().has_color() {

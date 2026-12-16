@@ -109,7 +109,7 @@ pub fn pick_ground(rgb: [f64; 3]) -> Dnts {
 
 /// The average colour of the picture at `path`, read from a small copy.
 fn mean_colour(path: &Path) -> Result<[f64; 3], String> {
-    let img = image::open(path)
+    let img = crate::open_image(path)
         .map_err(|e| format!("could not read {}: {e}", path.display()))?
         .thumbnail(64, 64)
         .to_rgb8();

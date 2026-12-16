@@ -129,7 +129,7 @@ pub fn feature_map(
     texture_height: u32,
 ) -> Result<Import, String> {
     let (width, height) = (texture_width / FEATURE_CELL, texture_height / FEATURE_CELL);
-    let img = image::open(image)
+    let img = crate::open_image(image)
         .map_err(|e| format!("could not read {}: {e}", image.display()))?
         .to_rgba8();
     if img.dimensions() != (width, height) {
@@ -266,7 +266,7 @@ pub fn springboard(path: &Path) -> Result<Import, String> {
 /// Write [`GRASS_FILE`] in `folder` as the blue channel of the feature map and
 /// answer its path. Refused in a read only content folder.
 pub fn write_grass(folder: &Path, image: &Path) -> Result<PathBuf, String> {
-    let img = image::open(image)
+    let img = crate::open_image(image)
         .map_err(|e| format!("could not read {}: {e}", image.display()))?
         .to_rgba8();
     let grass = image::GrayImage::from_fn(img.width(), img.height(), |x, y| {

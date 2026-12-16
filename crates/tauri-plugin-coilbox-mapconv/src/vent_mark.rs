@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use image::{imageops, DynamicImage, ImageReader, RgbImage, RgbaImage};
+use image::{imageops, DynamicImage, RgbImage, RgbaImage};
 use serde::{Deserialize, Serialize};
 
 use crate::sidecar::CompileOpts;
@@ -48,20 +48,13 @@ pub struct Preview {
     pub pixels: Vec<u8>,
 }
 
-/// Decode `path` with no memory limit. A 16384 pixel texture is larger than
-/// the decoder's default allows.
-fn open(path: &Path) -> Result<DynamicImage, String> {
-    let fail = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", path.display());
-    let mut reader = ImageReader::open(path)
-        .and_then(ImageReader::with_guessed_format)
-        .map_err(|e| fail(&e))?;
-    reader.no_limits();
-    reader.decode().map_err(|e| fail(&e))
+fn read(path: &Path) -> Result<DynamicImage, String> {
+    crate::open_image(path).map_err(|e| format!("could not read {}: {e}", path.display()))
 }
 
 /// The picture with its pure white pixels made clear.
 fn load_picture(path: &Path) -> Result<RgbaImage, String> {
-    let mut picture = open(path)?.into_rgba8();
+    let mut picture = read(path)?.into_rgba8();
     for pixel in picture.pixels_mut() {
         if pixel.0[..3] == [255, 255, 255] {
             pixel.0 = [0; 4];
@@ -134,7 +127,7 @@ fn write(wanted: &Stamp, source: &Path) -> Result<PathBuf, String> {
         ));
     }
     let picture = load_picture(Path::new(&wanted.picture))?;
-    let mut texture = open(source)?.into_rgb8();
+    let mut texture = read(source)?.into_rgb8();
     for vent in &wanted.vents {
         stamp(&mut texture, &picture, vent);
     }

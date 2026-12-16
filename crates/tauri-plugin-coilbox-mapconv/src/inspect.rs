@@ -151,7 +151,7 @@ fn mirrored_metal(metalmap: &Path) -> Option<String> {
     }
     smfs.sort();
     // mapcompile reads the red channel.
-    let image = image::open(metalmap).ok()?.into_rgb8();
+    let image = crate::open_image(metalmap).ok()?.into_rgb8();
     let (width, height) = image.dimensions();
     let red: Vec<u8> = image.pixels().map(|p| p.0[0]).collect();
     smfs.into_iter().find_map(|path| {
