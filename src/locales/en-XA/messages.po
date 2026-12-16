@@ -12320,6 +12320,10 @@ msgstr ""
 msgid "Browse units"
 msgstr ""
 
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Brush radius"
+msgstr ""
+
 #: src/lego/scriptMarks.ts
 msgid "bubbles"
 msgstr ""
@@ -18423,6 +18427,10 @@ msgstr ""
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr ""
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Drag to add features. Shift drag removes them."
+msgstr ""
+
 #: src/mapconv/pages/components/mapTools.tsx
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr ""
@@ -23229,6 +23237,10 @@ msgstr ""
 msgid "How this map is played"
 msgstr ""
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "How to add features"
+msgstr ""
+
 #: src/lego/pages/components/GameScriptPanel.tsx
 msgid "How to import the animation"
 msgstr ""
@@ -24737,8 +24749,20 @@ msgstr ""
 msgid "Keep it as {from}"
 msgstr ""
 
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Keep off metal"
+msgstr ""
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Keep off starts"
+msgstr ""
+
 #: src/play/PresetPartsPicker.tsx
 msgid "Keep options this preset does not set"
+msgstr ""
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Keep out of water"
 msgstr ""
 
 #: src/play/InGameBadge.tsx
@@ -26988,6 +27012,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "Max slope"
+msgstr ""
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Max slope in degrees"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -33503,6 +33531,7 @@ msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Place"
 msgstr ""
 
@@ -37924,6 +37953,10 @@ msgstr ""
 msgid "Scar surface-angle cutoff"
 msgstr ""
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Scatter"
+msgstr ""
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Scattered"
 msgstr ""
@@ -40586,6 +40619,10 @@ msgstr ""
 msgid "Space separated category names. Empty means anything."
 msgstr ""
 
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Spacing"
+msgstr ""
+
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 msgid "Sparse"
 msgstr ""
@@ -41408,6 +41445,10 @@ msgstr ""
 
 #: src/direct/HostRoomControl.tsx
 msgid "Stop room"
+msgstr ""
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Stop scattering {name}"
 msgstr ""
 
 #: src/multiplayer/pages/MatchmakingPage.tsx
@@ -44179,6 +44220,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
+msgstr ""
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
@@ -48029,6 +48074,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Types placed"
+msgstr ""
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Types to scatter"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx

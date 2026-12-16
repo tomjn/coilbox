@@ -14985,6 +14985,10 @@ msgstr "Bläddra i hubben"
 msgid "Browse units"
 msgstr "Bläddra bland enheter"
 
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Brush radius"
+msgstr ""
+
 #: src/lego/scriptMarks.ts
 #, fuzzy
 msgid "bubbles"
@@ -22363,6 +22367,10 @@ msgstr "Dra ändringen för att flytta den, eller ett hörn för att ändra form
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr "Dra kartan för att flytta vyn. Klicka på något för att markera det och dra det för att flytta det. Högerdrag vrider kameran."
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Drag to add features. Shift drag removes them."
+msgstr ""
+
 #: src/mapconv/pages/components/mapTools.tsx
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr ""
@@ -28191,6 +28199,10 @@ msgstr "hur den här kartan spelas"
 msgid "How this map is played"
 msgstr "Hur den här kartan spelas"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "How to add features"
+msgstr ""
+
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
 msgid "How to import the animation"
@@ -30025,10 +30037,22 @@ msgstr "Behåll den ändå"
 msgid "Keep it as {from}"
 msgstr "Behåll den som {from}"
 
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Keep off metal"
+msgstr ""
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Keep off starts"
+msgstr ""
+
 #: src/play/PresetPartsPicker.tsx
 #, fuzzy
 msgid "Keep options this preset does not set"
 msgstr "Behåll alternativ som den här förinställningen inte anger"
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Keep out of water"
+msgstr ""
 
 #: src/play/InGameBadge.tsx
 #, fuzzy
@@ -32747,6 +32771,10 @@ msgstr ""
 #, fuzzy
 msgid "Max slope"
 msgstr "Största lutning"
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Max slope in degrees"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -40688,6 +40716,7 @@ msgstr "Pivotpunkt"
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Place"
 msgstr "Plats"
@@ -46052,6 +46081,10 @@ msgstr "Ärrets startopacitet"
 msgid "Scar surface-angle cutoff"
 msgstr "Gräns för ytvinkel för ärr"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Scatter"
+msgstr ""
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Scattered"
@@ -49278,6 +49311,10 @@ msgstr "Blankstegsseparerade kategorinamn."
 msgid "Space separated category names. Empty means anything."
 msgstr "Blankstegsseparerade kategorinamn. Tomt betyder vad som helst."
 
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Spacing"
+msgstr ""
+
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
 msgid "Sparse"
@@ -50271,6 +50308,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop room"
 msgstr "Stoppa rummet"
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Stop scattering {name}"
+msgstr ""
 
 #: src/multiplayer/pages/MatchmakingPage.tsx
 #, fuzzy
@@ -53606,6 +53647,10 @@ msgstr "Kartan importerades inte. Rätta följande i kartmappen, zippa den igen 
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
+msgstr ""
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
@@ -58306,6 +58351,10 @@ msgstr "Skriv ditt meddelande..."
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Types placed"
+msgstr ""
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Types to scatter"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx

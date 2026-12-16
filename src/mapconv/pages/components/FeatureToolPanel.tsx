@@ -4,6 +4,7 @@ import { useId, useMemo } from "react";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useGameUnits } from "@/content/useGameUnits";
 import { FeaturePickerButton } from "@/scenario/pages/components/FeaturePicker";
 import {
@@ -25,13 +26,15 @@ import { useMirror } from "../../useMirror";
 import { CommitField, parseNumber } from "./CommitField";
 import { useFeatureTool } from "./featureToolContext";
 import type { MapToolPanelProps } from "./mapTools";
+import { ScatterFields } from "./ScatterFields";
 
 /** A number as the fields show it: at most two places. */
 const round = (n: number) => String(Math.round(n * 100) / 100);
 
 /**
  * The Features tool's panel: the offer to take what the project's files place,
- * the type to place and its angle, the selected feature's position and angle,
+ * the Place and Scatter switch, the type to place and its angle or the brush's
+ * settings, the selected feature's position and angle,
  * and every type placed with its count. Every change goes through `change`, so
  * the rail's undo takes it back.
  */
@@ -100,48 +103,79 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
           {t`Use the ${tool.offer.length} features this folder places`}
         </Button>
       )}
-      <FeaturePickerButton
-        features={tool.types}
-        units={unitNames}
-        value={tool.chosen}
-        onValueChange={tool.choose}
-        onClear={() => tool.choose("")}
-        loading={tool.typesLoading}
-        source={tool.source}
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        size="sm"
         className="w-full"
-      />
-      <div className="flex items-center gap-2">
-        <Switch
-          id="mapconv-random-angle"
-          checked={tool.randomAngle}
-          onCheckedChange={tool.setRandomAngle}
-        />
-        <Label htmlFor="mapconv-random-angle" className="text-sm font-normal">
-          <Trans>Random angle</Trans>
-        </Label>
-      </div>
-      {selected.length > 1 ? (
-        <p className="text-sm">{t`${selected.length} features selected`}</p>
+        aria-label={t`How to add features`}
+        value={tool.mode}
+        onValueChange={(mode) => {
+          if (mode === "place" || mode === "scatter") tool.setMode(mode);
+        }}
+      >
+        <ToggleGroupItem value="place" className="flex-1">
+          <Trans>Place</Trans>
+        </ToggleGroupItem>
+        <ToggleGroupItem
+          value="scatter"
+          className="flex-1"
+          title={t`Drag to add features. Shift drag removes them.`}
+        >
+          <Trans>Scatter</Trans>
+        </ToggleGroupItem>
+      </ToggleGroup>
+      {tool.mode === "scatter" ? (
+        <ScatterFields units={unitNames} />
       ) : (
-        <CommitField
-          label={t`Angle`}
-          value={round(one ? one.rot : tool.angle)}
-          onCommit={commitAngle}
-        />
-      )}
-      {one && (
-        <div className="grid grid-cols-2 gap-3">
-          <CommitField
-            label={t`X`}
-            value={round(one.x)}
-            onCommit={commitAxis("x")}
+        <>
+          <FeaturePickerButton
+            features={tool.types}
+            units={unitNames}
+            value={tool.chosen}
+            onValueChange={tool.choose}
+            onClear={() => tool.choose("")}
+            loading={tool.typesLoading}
+            source={tool.source}
+            className="w-full"
           />
-          <CommitField
-            label={t`Z`}
-            value={round(one.z)}
-            onCommit={commitAxis("z")}
-          />
-        </div>
+          <div className="flex items-center gap-2">
+            <Switch
+              id="mapconv-random-angle"
+              checked={tool.randomAngle}
+              onCheckedChange={tool.setRandomAngle}
+            />
+            <Label
+              htmlFor="mapconv-random-angle"
+              className="text-sm font-normal"
+            >
+              <Trans>Random angle</Trans>
+            </Label>
+          </div>
+          {selected.length > 1 ? (
+            <p className="text-sm">{t`${selected.length} features selected`}</p>
+          ) : (
+            <CommitField
+              label={t`Angle`}
+              value={round(one ? one.rot : tool.angle)}
+              onCommit={commitAngle}
+            />
+          )}
+          {one && (
+            <div className="grid grid-cols-2 gap-3">
+              <CommitField
+                label={t`X`}
+                value={round(one.x)}
+                onCommit={commitAxis("x")}
+              />
+              <CommitField
+                label={t`Z`}
+                value={round(one.z)}
+                onCommit={commitAxis("z")}
+              />
+            </div>
+          )}
+        </>
       )}
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-2">

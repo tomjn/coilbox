@@ -12,6 +12,9 @@
  * box and selects the features inside it. The arrow keys move the selection, `[`
  * and `]` turn it and Delete or Backspace removes it, unless a field has focus.
  *
+ * In Scatter mode the pointer is the brush's (`useScatterBrush`) and only the
+ * keys are heard.
+ *
  * What a change does to the document is the caller's business. This only reads
  * the gestures. It stands down when something else took the press: a start
  * position's marker is dragged by `useStartPositionDrag`, which marks the event
@@ -22,8 +25,8 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
-import { clampToMap, isClick, pointerNdc } from "@/placement/pointer";
-import { sceneToWorld, worldToScene } from "@/placement/scene";
+import { isClick } from "@/placement/pointer";
+import { worldToScene } from "@/placement/scene";
 import {
   boxSelect,
   clampMove,
@@ -33,6 +36,7 @@ import {
   turnFor,
 } from "../../featureEdits";
 import type { MapFeature, MapPoint } from "../../mapDoc";
+import { groundPoint as groundUnder } from "./groundPoint";
 
 /** How near, in pixels, a press has to be to a feature to pick it. */
 const PICK_RADIUS_PX = 14;
@@ -52,6 +56,8 @@ export interface FeatureEditing {
   selected: number[];
   /** Whether a click on bare ground places a feature. */
   placing: boolean;
+  /** Whether the pointer is the scatter brush's, which leaves only the keys. */
+  brushing?: boolean;
   onSelect: (indices: number[]) => void;
   onPlace: (at: MapPoint) => void;
   /** Move these features by this many elmos. */
@@ -96,12 +102,6 @@ export function useFeatureEditing(opts: FeatureEditing): void {
     let box: { travelled: boolean } | null = null;
     let boxEl: HTMLDivElement | null = null;
 
-    const aim = (event: PointerEvent) => {
-      const rect = dom.getBoundingClientRect();
-      const ndc = pointerNdc({ x: event.clientX, y: event.clientY }, rect);
-      raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), handle.camera);
-    };
-
     /** Where each feature stands on screen, in client pixels, or null for one
      *  behind the camera. */
     const screenPoints = (): (ScreenPoint | null)[] => {
@@ -135,21 +135,9 @@ export function useFeatureEditing(opts: FeatureEditing): void {
         PICK_RADIUS_PX,
       );
 
-    /** The map position under the pointer, on the relief rather than sea
-     *  level. */
     const groundPoint = (event: PointerEvent): MapPoint | null => {
-      const { worldWidth: w, worldHeight: h } = latest.current;
-      const ground = latest.current.groundAt ?? (() => 0);
-      aim(event);
-      const cross = (height: number): MapPoint | null => {
-        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -height);
-        const at = raycaster.ray.intersectPlane(plane, new THREE.Vector3());
-        return at ? sceneToWorld(at, w, h, handle.scale) : null;
-      };
-      const flat = cross(0);
-      if (!flat) return null;
-      const relief = cross(ground(clampToMap(flat, w, h)) * handle.scale);
-      return clampToMap(relief ?? flat, w, h);
+      const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
+      return groundUnder(event, handle, raycaster, w, h, groundAt);
     };
 
     const drawBox = (from: ScreenPoint, to: ScreenPoint) => {
@@ -178,6 +166,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
     };
 
     const onDown = (event: PointerEvent) => {
+      if (latest.current.brushing) return;
       if (event.button !== 0 || event.defaultPrevented) return;
       press = { x: event.clientX, y: event.clientY };
       const index = featureAt(event);
@@ -214,6 +203,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
     };
 
     const onMove = (event: PointerEvent) => {
+      if (latest.current.brushing) return;
       const here = { x: event.clientX, y: event.clientY };
       if (!drag && !box) {
         dom.style.cursor = featureAt(event) !== null ? "grab" : "crosshair";

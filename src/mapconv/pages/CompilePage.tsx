@@ -1520,6 +1520,23 @@ export default function CompilePage() {
     },
     onNeedAmount: () => setAskedForAmount((n) => n + 1),
   });
+  // The figures and the layers are measured before a compile with the heights
+  // the compile will write.
+  const sourceHeights = useSourceHeights(
+    advanced.heightmap.trim() || undefined,
+    advanced.minh,
+    advanced.maxh,
+    {
+      worldWidth: textureInfo?.width ?? 0,
+      worldHeight: textureInfo?.height ?? 0,
+      noclamp: advanced.noclamp,
+    },
+  );
+  const placedStarts = useMemo(
+    () => starts.filter((s): s is StartPos => s !== null),
+    [starts],
+  );
+
   // Placing, moving, selecting and removing features under the Features tool.
   const featureTool = useFeatureToolState({
     active: tool.id === "features" && mapDoc.ready,
@@ -1531,6 +1548,12 @@ export default function CompilePage() {
     change: changeDoc,
     rule: mirrorRule,
     files: features,
+    ground: {
+      heights: sourceHeights.heights,
+      // The spots the view marks: the saved ones, or else the metal map's.
+      metal: savedSpots.length > 0 ? savedSpots : metalSpots,
+      starts: placedStarts,
+    },
   });
   // Drawing, moving and removing start boxes under the Start boxes tool.
   const boxTool = useBoxToolState({
@@ -1616,18 +1639,6 @@ export default function CompilePage() {
     [metal.grid, extractorRadius, maxMetal],
   );
 
-  // The figures and the layers are measured before a compile with the heights
-  // the compile will write.
-  const sourceHeights = useSourceHeights(
-    advanced.heightmap.trim() || undefined,
-    advanced.minh,
-    advanced.maxh,
-    {
-      worldWidth: textureInfo?.width ?? 0,
-      worldHeight: textureInfo?.height ?? 0,
-      noclamp: advanced.noclamp,
-    },
-  );
   // The 3D view stands on those heights too, and keeps the last ones while new
   // ones are on their way. With none to keep it waits, so it never draws the
   // unstretched heightmap first. It reads the file itself only when the heights
@@ -1647,11 +1658,6 @@ export default function CompilePage() {
     on: layersOn,
     game: gameChoice,
   });
-  const placedStarts = useMemo(
-    () => starts.filter((s): s is StartPos => s !== null),
-    [starts],
-  );
-
   const problems = useProblems({
     form: {
       name: mapinfo.name,
