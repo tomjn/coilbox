@@ -22,6 +22,7 @@ const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
   drag: null as null | {
     onMove: (team: number, pos: { x: number; z: number }) => void;
+    draggable?: boolean;
   },
 }));
 
