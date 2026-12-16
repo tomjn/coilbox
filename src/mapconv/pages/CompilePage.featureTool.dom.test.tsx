@@ -24,6 +24,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FeatureType } from "@/content/bindings";
 import type { MapFeature } from "../mapDoc";
+import type { Stroke } from "../scatter";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -39,6 +40,12 @@ type Editing = {
   onTurn: (degrees: number) => void;
 };
 
+type Brush = {
+  active: boolean;
+  begin: (erase: boolean) => Stroke | null;
+  commit: (stroke: Stroke) => void;
+};
+
 const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
   settings: {} as Record<string, unknown>,
@@ -46,6 +53,7 @@ const m = vi.hoisted(() => ({
   fromFiles: [] as MapFeature[],
   hook: vi.fn(),
   editing: null as null | Editing,
+  brush: null as null | Brush,
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -146,6 +154,11 @@ vi.mock("./components/useFeatureEditing", () => ({
     m.editing = opts;
   },
 }));
+vi.mock("./components/useScatterBrush", () => ({
+  useScatterBrush: (opts: Brush) => {
+    m.brush = opts;
+  },
+}));
 vi.mock("./components/useFeatureSelectionLayer", () => ({
   useFeatureSelectionLayer: () => ({ preview: () => {} }),
 }));
@@ -225,7 +238,9 @@ const typeCount = (name: string) =>
 async function pick(name: string) {
   fireEvent.click(panel().getByRole("button", { name: /Pick a feature/ }));
   fireEvent.click(
-    await screen.findByRole("button", { name: new RegExp(name) }),
+    await within(await screen.findByRole("dialog")).findByRole("button", {
+      name: new RegExp(name),
+    }),
   );
 }
 
@@ -241,6 +256,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   m.settings = {};
   m.editing = null;
+  m.brush = null;
   m.fromFiles = [];
   m.hook.mockReset();
 });
@@ -530,5 +546,100 @@ describe("with a symmetry and the mirror on", () => {
     await pick("rock");
     act(() => m.editing?.onPlace({ x: 256, z: 512 }));
     expect(m.editing?.features).toEqual([rock(256, 512, 0)]);
+  });
+});
+
+describe("scattering", () => {
+  const scatterMode = () =>
+    fireEvent.click(panel().getByRole("radio", { name: "Scatter" }));
+  /** One drag of the brush over the middle of the map, as the hook sends it. */
+  const drag = (erase = false) =>
+    act(() => {
+      const stroke = m.brush?.begin(erase);
+      if (!stroke) return;
+      stroke.to({ x: 400, z: 500 });
+      stroke.to({ x: 600, z: 500 });
+      m.brush?.commit(stroke);
+    });
+
+  async function ready(doc?: object) {
+    await setup({ doc });
+    chooseFeatures();
+    scatterMode();
+  }
+
+  it("switches the pointer from placing to the brush", async () => {
+    await setup();
+    chooseFeatures();
+    await pick("rock");
+    expect(m.brush?.active).toBe(false);
+    scatterMode();
+    expect(m.brush?.active).toBe(true);
+    expect(m.editing?.placing).toBe(false);
+    expect(
+      panel().getByRole("textbox", { name: "Brush radius (elmos)" }),
+    ).toBeTruthy();
+    expect(panel().queryByRole("switch", { name: "Random angle" })).toBeNull();
+  });
+
+  // The page has no heights here, and Keep out of water starts on.
+  it("adds nothing while a rule needs heights the page has not got", async () => {
+    await ready();
+    await pick("rock");
+    expect(panel().getByRole("status").textContent).toMatch(/heights/);
+    drag();
+    expect(m.editing?.features).toEqual([]);
+  });
+
+  it("adds features as one undo step, and redo gives back the same ones", async () => {
+    await ready();
+    await pick("rock");
+    fireEvent.click(panel().getByRole("switch", { name: "Keep out of water" }));
+    drag();
+    const added = m.editing?.features ?? [];
+    expect(added.length).toBeGreaterThan(20);
+    expect(added.every((f) => f.name === "rock")).toBe(true);
+    fireEvent.click(undo());
+    expect(m.editing?.features).toEqual([]);
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(redo());
+    expect(m.editing?.features).toEqual(added);
+  });
+
+  it("takes one of the chosen types for each, and lets one be dropped", async () => {
+    await ready();
+    fireEvent.click(panel().getByRole("switch", { name: "Keep out of water" }));
+    await pick("rock");
+    await pick("treetype0");
+    drag();
+    expect(new Set(m.editing?.features.map((f) => f.name))).toEqual(
+      new Set(["rock", "treetype0"]),
+    );
+    fireEvent.click(
+      panel().getByRole("button", { name: "Stop scattering rock" }),
+    );
+    expect(
+      panel().queryByRole("button", { name: "Stop scattering rock" }),
+    ).toBeNull();
+  });
+
+  it("removes only the chosen types with Shift, as one undo step", async () => {
+    const doc = {
+      features: [
+        rock(450, 500),
+        rock(550, 500),
+        { name: "treetype0", x: 500, z: 500, rot: 0 },
+        rock(900, 900),
+      ],
+    };
+    await ready(doc);
+    await waitFor(() => expect(m.editing?.features).toHaveLength(4));
+    await pick("rock");
+    // Removing needs no heights.
+    drag(true);
+    expect(m.editing?.features).toEqual([doc.features[2], doc.features[3]]);
+    fireEvent.click(undo());
+    expect(m.editing?.features).toEqual(doc.features);
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
   });
 });

@@ -12321,6 +12321,10 @@ msgstr "Browse the hub"
 msgid "Browse units"
 msgstr "Browse units"
 
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Brush radius (elmos)"
+msgstr "Brush radius (elmos)"
+
 #: src/lego/scriptMarks.ts
 msgid "bubbles"
 msgstr "bubbles"
@@ -18424,6 +18428,10 @@ msgstr "Drag the change to move it, or a corner to reshape it. Click a side to a
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Drag to add features. Shift drag removes them."
+msgstr "Drag to add features. Shift drag removes them."
+
 #: src/mapconv/pages/components/mapTools.tsx
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
@@ -23230,6 +23238,10 @@ msgstr "how this map is played"
 msgid "How this map is played"
 msgstr "How this map is played"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "How to add features"
+msgstr "How to add features"
+
 #: src/lego/pages/components/GameScriptPanel.tsx
 msgid "How to import the animation"
 msgstr "How to import the animation"
@@ -24738,9 +24750,21 @@ msgstr "Keep it anyway"
 msgid "Keep it as {from}"
 msgstr "Keep it as {from}"
 
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Keep off metal (elmos)"
+msgstr "Keep off metal (elmos)"
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Keep off starts (elmos)"
+msgstr "Keep off starts (elmos)"
+
 #: src/play/PresetPartsPicker.tsx
 msgid "Keep options this preset does not set"
 msgstr "Keep options this preset does not set"
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Keep out of water"
+msgstr "Keep out of water"
 
 #: src/play/InGameBadge.tsx
 msgid "Keep playing"
@@ -26990,6 +27014,10 @@ msgstr "Max simultaneous sounds"
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "Max slope"
 msgstr "Max slope"
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Max slope (degrees)"
+msgstr "Max slope (degrees)"
 
 #: src/content/unitFieldNotes.ts
 msgid "Maximum in play"
@@ -33504,6 +33532,7 @@ msgstr "Pivot point"
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Place"
 msgstr "Place"
 
@@ -37925,6 +37954,10 @@ msgstr "Scar starting opacity"
 msgid "Scar surface-angle cutoff"
 msgstr "Scar surface-angle cutoff"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Scatter"
+msgstr "Scatter"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Scattered"
 msgstr "Scattered"
@@ -40587,6 +40620,10 @@ msgstr "Space separated category names."
 msgid "Space separated category names. Empty means anything."
 msgstr "Space separated category names. Empty means anything."
 
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Spacing (elmos)"
+msgstr "Spacing (elmos)"
+
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 msgid "Sparse"
 msgstr "Sparse"
@@ -41410,6 +41447,10 @@ msgstr "Stop reading this folder. Nothing in it is deleted."
 #: src/direct/HostRoomControl.tsx
 msgid "Stop room"
 msgstr "Stop room"
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Stop scattering {name}"
+msgstr "Stop scattering {name}"
 
 #: src/multiplayer/pages/MatchmakingPage.tsx
 msgid "Stop searching"
@@ -44181,6 +44222,10 @@ msgstr "The map was not imported. Fix the following in the map folder, zip it ag
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr "the map's colour image · each side a multiple of 1024px"
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
+msgstr "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
@@ -48031,6 +48076,10 @@ msgstr "Type your message..."
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Types placed"
 msgstr "Types placed"
+
+#: src/mapconv/pages/components/ScatterFields.tsx
+msgid "Types to scatter"
+msgstr "Types to scatter"
 
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "uberserver folder"

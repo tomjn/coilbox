@@ -1,8 +1,9 @@
 /**
  * The Features tool's state on the Compile page, and the gestures that change
  * the document (issue #6081): which features are selected, the type and angle a
- * click places, and what a click, a drop, a key or the panel does to the
- * document. Each change goes through `change`, so the rail's undo takes it back.
+ * click places, and what a click, a drop, a key, a stroke of the scatter brush
+ * (issue #6084) or the panel does to the document. Each change goes through
+ * `change`, so the rail's undo takes it back.
  */
 
 import { useMemo, useState } from "react";
@@ -18,10 +19,21 @@ import {
 } from "../../featureEdits";
 import type { MapDoc, MapPoint } from "../../mapDoc";
 import type { MirrorRule } from "../../metalEdits";
+import {
+  needsHeights,
+  type ScatterGround,
+  type ScatterSettings,
+  scatterStroke,
+} from "../../scatter";
 import type { CompileFeatures } from "../../useCompileFeatures";
-import type { FeatureToolState } from "./featureToolContext";
+import {
+  DEFAULT_SCATTER,
+  type FeatureMode,
+  type FeatureToolState,
+} from "./featureToolContext";
 import { useFeatureEditing } from "./useFeatureEditing";
 import { useFeatureSelectionLayer } from "./useFeatureSelectionLayer";
+import { useScatterBrush } from "./useScatterBrush";
 
 export function useFeatureToolState({
   active,
@@ -33,6 +45,7 @@ export function useFeatureToolState({
   change,
   rule,
   files,
+  ground,
 }: {
   /** The Features tool is on and the document has been read. */
   active: boolean;
@@ -48,11 +61,17 @@ export function useFeatureToolState({
     CompileFeatures,
     "types" | "typesLoading" | "source" | "gameName" | "fromFiles"
   >;
+  /** What the scatter brush keeps features off. */
+  ground: ScatterGround;
 }): FeatureToolState {
   const [picked, setSelected] = useState<number[]>([]);
   const [chosen, choose] = useState("");
   const [randomAngle, setRandomAngle] = useState(false);
   const [angle, setAngle] = useState(0);
+  const [mode, setMode] = useState<FeatureMode>("place");
+  const [scatter, setScatterState] = useState<ScatterSettings>(DEFAULT_SCATTER);
+  const scattering = mode === "scatter";
+  const scatterNeedsHeights = needsHeights(scatter) && !ground.heights;
   const features = doc.features;
 
   // A selection from another project, or from before an undo, would point at
@@ -86,7 +105,8 @@ export function useFeatureToolState({
     groundAt,
     features,
     selected,
-    placing: chosen !== "",
+    placing: !scattering && chosen !== "",
+    brushing: scattering,
     onSelect: setSelected,
     onPlace: (at) => {
       edit(
@@ -110,6 +130,31 @@ export function useFeatureToolState({
     onPreview: layer.preview,
   });
 
+  useScatterBrush({
+    handle,
+    active: active && scattering,
+    worldWidth,
+    worldHeight,
+    groundAt,
+    radius: scatter.radius,
+    begin: (erase) => {
+      if (scatter.types.length === 0) return null;
+      // Removing takes what is under the brush, wherever it stands.
+      if (!erase && scatterNeedsHeights) return null;
+      return scatterStroke(features, {
+        seed: Math.floor(Math.random() * 2 ** 32),
+        erase,
+        settings: scatter,
+        ground,
+        mirror: rule,
+      });
+    },
+    commit: (stroke) => {
+      const next = stroke.apply(features);
+      if (next !== features) edit({ features: next, selected: [] });
+    },
+  });
+
   return {
     selected,
     select: setSelected,
@@ -124,6 +169,14 @@ export function useFeatureToolState({
     gameName: files.gameName,
     source: files.source,
     offer: files.fromFiles,
+    mode,
+    setMode: (next) => {
+      setMode(next);
+      setSelected([]);
+    },
+    scatter,
+    setScatter: (patch) => setScatterState((s) => ({ ...s, ...patch })),
+    scatterNeedsHeights,
   };
 }
 
