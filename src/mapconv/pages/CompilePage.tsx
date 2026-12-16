@@ -152,6 +152,7 @@ import {
   MipTextureOptions,
   SourceMapsOptions,
 } from "./components/AdvancedOptions";
+import { BarLabel, BarTip } from "./components/BarTip";
 import { BoxToolProvider } from "./components/boxToolContext";
 import { FilesSection } from "./components/FilesSection";
 import { FeatureToolProvider } from "./components/featureToolContext";
@@ -2481,21 +2482,25 @@ export default function CompilePage() {
               </Button>
             )}
             <Popover open={writeMenuOpen} onOpenChange={setWriteMenuOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={!result || testing || publishing}
-                >
-                  {writing ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <FileText />
-                  )}{" "}
-                  <Trans>Write</Trans>
-                  <ChevronUp />
-                </Button>
-              </PopoverTrigger>
+              <BarTip tip={t`Write`}>
+                <PopoverTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!result || testing || publishing}
+                  >
+                    {writing ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      <FileText />
+                    )}{" "}
+                    <BarLabel>
+                      <Trans>Write</Trans>
+                    </BarLabel>
+                    <ChevronUp />
+                  </Button>
+                </PopoverTrigger>
+              </BarTip>
               <PopoverContent
                 side="top"
                 align="start"
@@ -2573,32 +2578,37 @@ export default function CompilePage() {
                 )}
               </PopoverContent>
             </Popover>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={packageMap}
-              title={
+            <BarTip
+              tip={
                 releaseBlocked
                   ? t`Fix the errors in the problems list to package the map.`
-                  : undefined
-              }
-              disabled={
-                !result ||
-                releaseBlocked ||
-                testing ||
-                publishing ||
-                packaging ||
-                writingMapinfo ||
-                writingSky ||
-                writingSplats ||
-                writingPlacer ||
-                writingBoxes ||
-                installing
+                  : t`Package`
               }
             >
-              {packaging ? <Loader2 className="animate-spin" /> : <Package />}{" "}
-              <Trans>Package</Trans>
-            </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={packageMap}
+                disabled={
+                  !result ||
+                  releaseBlocked ||
+                  testing ||
+                  publishing ||
+                  packaging ||
+                  writingMapinfo ||
+                  writingSky ||
+                  writingSplats ||
+                  writingPlacer ||
+                  writingBoxes ||
+                  installing
+                }
+              >
+                {packaging ? <Loader2 className="animate-spin" /> : <Package />}{" "}
+                <BarLabel>
+                  <Trans>Package</Trans>
+                </BarLabel>
+              </Button>
+            </BarTip>
             <PublishButton
               stages={stages}
               state={publish}
@@ -2623,27 +2633,31 @@ export default function CompilePage() {
                 if (!o) answerReplace(false);
               }}
             >
-              <PopoverAnchor asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void installMap(false)}
-                  disabled={
-                    !packResult ||
-                    installing ||
-                    testing ||
-                    uploading ||
-                    !mapsRoot.path
-                  }
-                >
-                  {installing ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <PackageCheck />
-                  )}{" "}
-                  <Trans>Install</Trans>
-                </Button>
-              </PopoverAnchor>
+              <BarTip tip={t`Install`}>
+                <PopoverAnchor asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void installMap(false)}
+                    disabled={
+                      !packResult ||
+                      installing ||
+                      testing ||
+                      uploading ||
+                      !mapsRoot.path
+                    }
+                  >
+                    {installing ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      <PackageCheck />
+                    )}{" "}
+                    <BarLabel>
+                      <Trans>Install</Trans>
+                    </BarLabel>
+                  </Button>
+                </PopoverAnchor>
+              </BarTip>
               {packResult && result && (
                 <PopoverContent
                   align="start"
@@ -2689,21 +2703,22 @@ export default function CompilePage() {
                 </PopoverContent>
               )}
             </Popover>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!result}
-              title={t`Show in folder`}
-              onClick={() => {
-                if (result) mcOpenPath({ path: result.outDir }).catch(() => {});
-              }}
-            >
-              <FolderOpen />{" "}
-              {/* An icon alone on a narrow page, so the bar stays one row. */}
-              <span className="sr-only @5xl:not-sr-only">
-                <Trans>Show in folder</Trans>
-              </span>
-            </Button>
+            <BarTip tip={t`Show in folder`}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!result}
+                onClick={() => {
+                  if (result)
+                    mcOpenPath({ path: result.outDir }).catch(() => {});
+                }}
+              >
+                <FolderOpen />{" "}
+                <BarLabel>
+                  <Trans>Show in folder</Trans>
+                </BarLabel>
+              </Button>
+            </BarTip>
             <TestPlayButton
               stages={stages}
               state={test}

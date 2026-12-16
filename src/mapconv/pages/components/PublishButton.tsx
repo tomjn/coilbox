@@ -47,6 +47,7 @@ import { usePreferredTarget } from "@/play/config";
 import { mcFileStamps, mcInspectProject, mcPackageList } from "../../bindings";
 import { publishedFileName } from "../../publishName";
 import { runSteps, TestPlayStopped, type TestStep } from "../../testPlay";
+import { BarLabel, BarTip } from "./BarTip";
 import { HelpTip } from "./Help";
 import { type TestPlayStages, useInstallSteps } from "./installSteps";
 
@@ -346,9 +347,7 @@ export function PublishButton<Compiled>({
         </div>
       )}
       <Popover open={open} onOpenChange={setOpen}>
-        {/* A disabled button takes no pointer, so the reason goes on what
-            holds it. */}
-        <span title={why}>
+        <BarTip tip={why ?? t`Publish`}>
           <PopoverTrigger asChild>
             <Button
               size="sm"
@@ -365,10 +364,12 @@ export function PublishButton<Compiled>({
               }}
             >
               {busy ? <Loader2 className="animate-spin" /> : <Upload />}{" "}
-              <Trans>Publish</Trans>
+              <BarLabel>
+                <Trans>Publish</Trans>
+              </BarLabel>
             </Button>
           </PopoverTrigger>
-        </span>
+        </BarTip>
         <PopoverContent
           side="top"
           align="end"

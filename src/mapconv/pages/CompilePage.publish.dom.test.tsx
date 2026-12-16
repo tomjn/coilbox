@@ -383,11 +383,36 @@ describe("Publish", () => {
     expect(m.sent).toEqual({ path: INSTALLED, filename: "m_1.sdz" });
   });
 
+  // happy-dom has no container queries, so this reads the class that hides a
+  // name on a narrow page (issue #6134).
+  it("keeps the names of the buttons that shrink to icons", async () => {
+    show();
+    const hiddenName = (name: string) =>
+      screen.getByRole("button", { name }).querySelector(".sr-only")
+        ?.textContent;
+    for (const name of [
+      "Write",
+      "Package",
+      "Publish",
+      "Install",
+      "Show in folder",
+    ]) {
+      expect(hiddenName(name)).toBe(name);
+    }
+    expect(hiddenName("Compile")).toBeUndefined();
+
+    fireEvent.focus(screen.getByRole("button", { name: "Show in folder" }));
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
+      "Show in folder",
+    );
+  });
+
   it("goes to the hub settings when signed out", async () => {
     m.signedIn = false;
     show();
     expect(publish().disabled).toBe(false);
-    expect(publish().closest("span")?.title).toBe(
+    fireEvent.focus(publish());
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
       "Sign in to the hub to publish this map.",
     );
     fireEvent.click(publish());
