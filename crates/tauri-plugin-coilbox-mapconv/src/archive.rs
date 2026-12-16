@@ -43,11 +43,11 @@ pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
     }
 }
 
-/// A file [`pack_map`] adds because a Lua file names it: where it is on disk and
-/// the forward slash path it goes in at.
-struct Referenced {
-    archive_path: String,
-    source: PathBuf,
+/// A file that goes into the archive: where it is on disk and the forward slash
+/// path it goes in at.
+pub(crate) struct Entry {
+    pub archive_path: String,
+    pub source: PathBuf,
 }
 
 /// The folder the archive is built from. A compile into a decompiled map's own
@@ -168,11 +168,58 @@ fn listed_files(root: &Path, list: &DirList) -> Vec<Wanted> {
         .collect()
 }
 
+/// The kinds of file a map's Lua names, so a literal with one of these endings
+/// that leads nowhere is a missing file rather than a word.
+const FILE_KINDS: [&str; 17] = [
+    "dds", "tga", "png", "jpg", "jpeg", "bmp", "tif", "tiff", "lua", "smf", "smt", "s3o", "3do",
+    "dae", "obj", "wav", "ogg",
+];
+
+/// What the engine's own `bitmaps.sdz` and `maphelper.sdz` give every map, so
+/// naming one is not a missing file.
+const ENGINE_FILES: [&str; 8] = [
+    "bitmaps/detailtex.bmp",
+    "bitmaps/detailtex2.bmp",
+    "bitmaps/foam.jpg",
+    "bitmaps/ocean.jpg",
+    "bitmaps/waterbump.png",
+    "bitmaps/waterbump_4tiles.dds",
+    "bitmaps/clouddetail.bmp",
+    "bitmaps/shorewaverand.png",
+];
+
+/// The name to report when nothing is found for `literal`, or `None` when it is
+/// not a file the map has to bring.
+fn missing_name(literal: &str, own: &[String]) -> Option<String> {
+    let rel = crate::sanitize_rel(literal)?;
+    let kind = rel.extension()?.to_str()?;
+    if !FILE_KINDS.iter().any(|k| k.eq_ignore_ascii_case(kind)) || literal.contains(['*', '?']) {
+        return None;
+    }
+    let text = rel
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect::<Vec<_>>()
+        .join("/");
+    let lower = text.to_ascii_lowercase();
+    let provided = ENGINE_FILES.contains(&lower.as_str())
+        || lower.starts_with("bitmaps/caustics/")
+        || lower.starts_with("maphelper/")
+        || own.iter().any(|o| o.eq_ignore_ascii_case(&text));
+    (!provided).then_some(text)
+}
+
 /// The files that `src` asks for, by a string literal or a `DirList` of a
 /// folder, and that those files, if they are Lua, ask for in turn (a
 /// `VFS.Include` of a file that includes another). The map's own `.smf`, `.smt`
-/// and `mapinfo.lua` are not listed, because [`pack_map`] places those itself.
-fn referenced_files(dir: &Path, src: &str, name: &str) -> Result<Vec<Referenced>, String> {
+/// and `mapinfo.lua` are not listed, because [`contents`] places those itself.
+/// Names that lead to no file are added to `missing`.
+fn referenced_files(
+    dir: &Path,
+    src: &str,
+    name: &str,
+    missing: &mut Vec<String>,
+) -> Result<Vec<Entry>, String> {
     let root = archive_root(dir);
     // Named as the archive holds them and as a `mapinfo.lua` writes them.
     let own = [
@@ -192,7 +239,7 @@ fn referenced_files(dir: &Path, src: &str, name: &str) -> Result<Vec<Referenced>
         }
         Ok(wanted)
     };
-    let mut out: Vec<Referenced> = Vec::new();
+    let mut out: Vec<Entry> = Vec::new();
     let mut pending = asked_by(src).map_err(|e| format!("could not scan mapinfo.lua: {e}"))?;
     let mut next = 0;
     while next < pending.len() {
@@ -200,10 +247,18 @@ fn referenced_files(dir: &Path, src: &str, name: &str) -> Result<Vec<Referenced>
             Wanted::Literal(literal) => locate(dir, root, literal),
             Wanted::Found(a, p, n) => Some((a.clone(), p.clone(), n.clone())),
         };
-        next += 1;
         let Some((archive_path, source, named)) = found else {
+            if let Wanted::Literal(literal) = &pending[next] {
+                if let Some(gone) = missing_name(literal, &own) {
+                    if !missing.iter().any(|m| m.eq_ignore_ascii_case(&gone)) {
+                        missing.push(gone);
+                    }
+                }
+            }
+            next += 1;
             continue;
         };
+        next += 1;
         if [&archive_path, &named]
             .iter()
             .any(|p| own.iter().any(|o| o.eq_ignore_ascii_case(p)))
@@ -218,7 +273,7 @@ fn referenced_files(dir: &Path, src: &str, name: &str) -> Result<Vec<Referenced>
                 asked_by(&text).map_err(|e| format!("could not scan {}: {e}", source.display()))?,
             );
         }
-        out.push(Referenced {
+        out.push(Entry {
             archive_path,
             source,
         });
@@ -230,7 +285,7 @@ fn referenced_files(dir: &Path, src: &str, name: &str) -> Result<Vec<Referenced>
 /// found: a name starting with a dot (`.git`, `.DS_Store`, an editor's folder) or
 /// the thumbnail files Windows and old archivers leave behind. A mapper can keep
 /// a folder out of the package by starting its name with a dot.
-fn is_left_out(name: &str) -> bool {
+pub(crate) fn is_left_out(name: &str) -> bool {
     name.starts_with('.')
         || name.eq_ignore_ascii_case("desktop.ini")
         || name.eq_ignore_ascii_case("thumbs.db")
@@ -256,10 +311,10 @@ const MAP_FOLDERS: [&str; 9] = [
 /// convention, not by name) and the root `mapoptions.lua`, the only root file
 /// besides `mapinfo.lua` that the engine reads from a map. Other loose files at
 /// the root (notes, a readme, source images) stay out, as does `maps/`, which
-/// [`pack_map`] builds itself. A compile folder of any other name holds loose
+/// [`contents`] places itself. A compile folder of any other name holds loose
 /// sources among its files and nothing says which belong to the map, so from it
 /// only the folders in [`MAP_FOLDERS`] and `mapoptions.lua` are taken.
-fn beside_maps(dir: &Path) -> Result<Vec<Referenced>, String> {
+fn beside_maps(dir: &Path) -> Result<Vec<Entry>, String> {
     /// The entries of `disk` by name. A folder that cannot be read fails the
     /// package, because it would otherwise succeed with map files missing.
     fn entries(disk: &Path) -> Result<Vec<(String, std::fs::FileType, PathBuf)>, String> {
@@ -275,7 +330,7 @@ fn beside_maps(dir: &Path) -> Result<Vec<Referenced>, String> {
         found.sort_by(|a, b| a.0.cmp(&b.0));
         Ok(found)
     }
-    fn walk(disk: &Path, archive: &str, out: &mut Vec<Referenced>) -> Result<(), String> {
+    fn walk(disk: &Path, archive: &str, out: &mut Vec<Entry>) -> Result<(), String> {
         for (name, kind, path) in entries(disk)? {
             if is_left_out(&name) {
                 continue;
@@ -284,7 +339,7 @@ fn beside_maps(dir: &Path) -> Result<Vec<Referenced>, String> {
             if kind.is_dir() {
                 walk(&path, &archive_path, out)?;
             } else if kind.is_file() {
-                out.push(Referenced {
+                out.push(Entry {
                     archive_path,
                     source: path,
                 });
@@ -305,7 +360,7 @@ fn beside_maps(dir: &Path) -> Result<Vec<Referenced>, String> {
             }
             walk(&path, &name, &mut out)?;
         } else if kind.is_file() && name.eq_ignore_ascii_case("mapoptions.lua") {
-            out.push(Referenced {
+            out.push(Entry {
                 archive_path: name,
                 source: path,
             });
@@ -314,34 +369,109 @@ fn beside_maps(dir: &Path) -> Result<Vec<Referenced>, String> {
     Ok(out)
 }
 
-/// Write `<dir>/<name>.sdz` from the files a compile left in `dir`.
+/// What the archive of the map compiled as `<dir>/<name>.smf` holds.
+pub(crate) struct Contents {
+    /// The archive's copy of `mapinfo.lua`, `None` when `dir` has none yet.
+    pub mapinfo: Option<String>,
+    /// Every file, in the order it goes in. A file that is not there yet (the
+    /// compiled map, `mapinfo.lua`) has no entry.
+    pub entries: Vec<Entry>,
+    /// Files `mapinfo.lua`, or Lua it reads, names that are not there.
+    pub missing: Vec<String>,
+}
+
+/// The rules for what a package holds, shared by [`pack_map`] and the list shown
+/// before it. Nothing is written. `name` is empty when the map has none yet.
 ///
 /// The archive holds `mapinfo.lua` at the root, the `.smf` and `.smt` under
 /// `maps/`, and any file the `mapinfo.lua` refers to at the path the engine looks
-/// for it, along with the files those Lua files refer to. When `dir` is a
-/// decompiled map's `maps/` folder, the folders beside it and its
-/// `mapoptions.lua` are packed too (see [`beside_maps`]). The
-/// `.smt` is stored, since the compiler already compressed it. In the archive's
-/// copy of `mapinfo.lua`, `mapfile` is `maps/<name>.smf`, because the engine
-/// reads that key as a path inside the archive. The loose file beside the
-/// compile is not touched. `smtFileName0` needs no change, because the engine
-/// looks for the tile file in the folder of the `.smf`.
+/// for it, along with the files those Lua files refer to. The folders beside
+/// `maps/` and `mapoptions.lua` are added too (see [`beside_maps`]).
+pub(crate) fn contents(dir: &Path, name: &str) -> Result<Contents, String> {
+    if name.contains(['/', '\\']) || name == "." || name == ".." {
+        return Err(format!("\"{name}\" is not a usable map name"));
+    }
+    let mapinfo_path = dir.join("mapinfo.lua");
+    let src = match std::fs::read_to_string(&mapinfo_path) {
+        Ok(src) => Some(src),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => return Err(format!("could not read {}: {e}", mapinfo_path.display())),
+    };
+    let mapinfo = src
+        .map(|src| {
+            apply(
+                &src,
+                &[Key::Name("mapfile".into())],
+                &Val::Str(format!("maps/{name}.smf")),
+                Mode::Set,
+            )
+        })
+        .transpose()?;
+
+    let mut entries = Vec::new();
+    let mut missing = Vec::new();
+    if mapinfo.is_some() {
+        entries.push(Entry {
+            archive_path: "mapinfo.lua".into(),
+            source: mapinfo_path,
+        });
+    }
+    if !name.is_empty() {
+        for file in [format!("{name}.smf"), format!("{name}.smt")] {
+            let source = dir.join(&file);
+            if source.is_file() {
+                entries.push(Entry {
+                    archive_path: format!("maps/{file}"),
+                    source,
+                });
+            }
+        }
+    }
+    let mut add = |found: Vec<Entry>| {
+        for r in found {
+            if !entries
+                .iter()
+                .any(|have: &Entry| have.archive_path.eq_ignore_ascii_case(&r.archive_path))
+            {
+                entries.push(r);
+            }
+        }
+    };
+    if let Some(info) = &mapinfo {
+        add(referenced_files(dir, info, name, &mut missing)?);
+    }
+    if archive_root(dir).is_dir() {
+        add(beside_maps(dir)?);
+    }
+    Ok(Contents {
+        mapinfo,
+        entries,
+        missing,
+    })
+}
+
+/// Write `<dir>/<name>.sdz` from the files a compile left in `dir`, as
+/// [`contents`] chooses them. The `.smt` is stored. In the archive's copy of
+/// `mapinfo.lua`, `mapfile` is `maps/<name>.smf`, because the engine reads that
+/// key as a path inside the archive. The loose file beside the compile is not
+/// touched. `smtFileName0` needs no change, because the engine looks for the
+/// tile file in the folder of the `.smf`.
 pub fn pack_map(dir: &Path, name: &str) -> Result<Packed, String> {
     let name = name.trim();
     if name.is_empty() || name.contains(['/', '\\']) || name == "." || name == ".." {
         return Err(format!("\"{name}\" is not a usable map name"));
     }
     let mapinfo_path = dir.join("mapinfo.lua");
-    let src = std::fs::read_to_string(&mapinfo_path).map_err(|e| match e.kind() {
-        std::io::ErrorKind::NotFound => format!(
+    if !mapinfo_path.exists() {
+        return Err(format!(
             "{} is not there. Write mapinfo.lua first, because an archive without it cannot be loaded.",
             mapinfo_path.display()
-        ),
-        _ => format!("could not read {}: {e}", mapinfo_path.display()),
-    })?;
-    let smf = dir.join(format!("{name}.smf"));
-    let smt = dir.join(format!("{name}.smt"));
-    for f in [&smf, &smt] {
+        ));
+    }
+    for f in [
+        dir.join(format!("{name}.smf")),
+        dir.join(format!("{name}.smt")),
+    ] {
         if !f.is_file() {
             return Err(format!(
                 "{} is not there. Compile the map first.",
@@ -349,28 +479,12 @@ pub fn pack_map(dir: &Path, name: &str) -> Result<Packed, String> {
             ));
         }
     }
-
-    let archive_info = apply(
-        &src,
-        &[Key::Name("mapfile".into())],
-        &Val::Str(format!("maps/{name}.smf")),
-        Mode::Set,
-    )?;
-    let mut refs = referenced_files(dir, &archive_info, name)?;
-    for r in beside_maps(dir)? {
-        if !refs
-            .iter()
-            .any(|have| have.archive_path.eq_ignore_ascii_case(&r.archive_path))
-        {
-            refs.push(r);
-        }
-    }
+    let contents = contents(dir, name)?;
 
     let sdz = dir.join(format!("{name}.sdz"));
     let tmp = dir.join(format!("{name}.sdz.tmp"));
     let mut files = Vec::new();
-    let built = write_zip(&tmp, &mut files, &archive_info, dir, name, &refs);
-    if let Err(e) = built {
+    if let Err(e) = write_zip(&tmp, &mut files, &contents) {
         let _ = std::fs::remove_file(&tmp);
         return Err(e);
     }
@@ -381,14 +495,7 @@ pub fn pack_map(dir: &Path, name: &str) -> Result<Packed, String> {
     Ok(Packed { path: sdz, files })
 }
 
-fn write_zip(
-    tmp: &Path,
-    files: &mut Vec<String>,
-    mapinfo_text: &str,
-    dir: &Path,
-    name: &str,
-    refs: &[Referenced],
-) -> Result<(), String> {
+fn write_zip(tmp: &Path, files: &mut Vec<String>, contents: &Contents) -> Result<(), String> {
     use zip::write::SimpleFileOptions;
     let file = std::fs::File::create(tmp)
         .map_err(|e| format!("could not create {}: {e}", tmp.display()))?;
@@ -399,33 +506,31 @@ fn write_zip(
 
     // Files are copied through rather than read whole: a large map's `.smt` is
     // hundreds of megabytes.
-    let mut add = |entry: String,
+    let mut add = |entry: &str,
                    mut from: &mut dyn std::io::Read,
                    opts: SimpleFileOptions|
      -> Result<(), String> {
-        zip.start_file(entry.as_str(), opts)
+        zip.start_file(entry, opts)
             .map_err(|e| format!("could not add {entry}: {e}"))?;
         std::io::copy(&mut from, &mut zip).map_err(|e| format!("could not add {entry}: {e}"))?;
-        files.push(entry);
+        files.push(entry.to_string());
         Ok(())
     };
-    let open = |p: &Path| {
-        std::fs::File::open(p).map_err(|e| format!("could not read {}: {e}", p.display()))
-    };
 
-    add("mapinfo.lua".into(), &mut mapinfo_text.as_bytes(), deflated)?;
-    add(
-        format!("maps/{name}.smf"),
-        &mut open(&dir.join(format!("{name}.smf")))?,
-        deflated,
-    )?;
-    add(
-        format!("maps/{name}.smt"),
-        &mut open(&dir.join(format!("{name}.smt")))?,
-        stored,
-    )?;
-    for r in refs {
-        add(r.archive_path.clone(), &mut open(&r.source)?, deflated)?;
+    for r in &contents.entries {
+        if let (Some(info), "mapinfo.lua") = (&contents.mapinfo, r.archive_path.as_str()) {
+            add(&r.archive_path, &mut info.as_bytes(), deflated)?;
+            continue;
+        }
+        let mut from = std::fs::File::open(&r.source)
+            .map_err(|e| format!("could not read {}: {e}", r.source.display()))?;
+        // The compiler already compressed the tile file.
+        let is_smt = r.source.extension().is_some_and(|e| e == "smt");
+        add(
+            &r.archive_path,
+            &mut from,
+            if is_smt { stored } else { deflated },
+        )?;
     }
     zip.finish()
         .map_err(|e| format!("could not finish {}: {e}", tmp.display()))?;

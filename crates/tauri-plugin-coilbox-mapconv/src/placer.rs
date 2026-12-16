@@ -169,6 +169,30 @@ fn set_lua(features: &[Authored]) -> String {
     )
 }
 
+/// The two files the engine needs to run a map's gadgets, where the author has
+/// none of their own.
+fn write_handler_files(root: &Path, out: &mut Placement) -> Result<(), String> {
+    let handler = format!("{MARKER}\nVFS.Include(\"LuaGadgets/gadgets.lua\", nil, VFS.BASE)\n");
+    for rel in HANDLERS {
+        write_ours(root, rel, &handler, out)?;
+    }
+    Ok(())
+}
+
+/// Whether `root` has a gadget that the engine would not run, for want of one of
+/// the files [`write_handlers`] writes.
+pub fn needs_handlers(root: &Path) -> bool {
+    !gadgets(root).is_empty() && HANDLERS.iter().any(|rel| !on_disk(root, rel).is_file())
+}
+
+/// Write the gadget handler loader on its own, for an author's own gadgets.
+pub fn write_handlers(root: &Path) -> Result<Placement, String> {
+    coilbox_portable::refuse_read_only(root)?;
+    let mut out = Placement::default();
+    write_handler_files(root, &mut out)?;
+    Ok(out)
+}
+
 /// Write `features` as the feature placer's list under `root`, with what the
 /// engine needs to place them. When the list or its `config.lua` is the
 /// author's, nothing is written and [`Placement::kept`] says so.
@@ -199,10 +223,7 @@ pub fn write(root: &Path, features: &[Authored]) -> Result<Placement, String> {
         &format!("{MARKER}\nreturn VFS.Include(\"{SET}\")\n"),
         &mut out,
     )?;
-    let handler = format!("{MARKER}\nVFS.Include(\"LuaGadgets/gadgets.lua\", nil, VFS.BASE)\n");
-    for rel in HANDLERS {
-        write_ours(root, rel, &handler, &mut out)?;
-    }
+    write_handler_files(root, &mut out)?;
     let gadget = format!("{GADGETS}/{GADGET_NAME}");
     if has_placer(root)? {
         remove_ours(root, &gadget, &mut out)?;
