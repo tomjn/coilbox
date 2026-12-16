@@ -103,7 +103,14 @@ export function useGroundMapSwitches({
             ? t`Reading the type map…`
             : undefined,
       note: (
-        <ul className="flex flex-col gap-1">
+        // A noisy type map can hold a hundred types, so the list takes columns
+        // and then scrolls, to stay inside the window.
+        <ul
+          className="grid max-h-96 gap-x-3 gap-y-1 overflow-y-auto"
+          style={{
+            gridTemplateColumns: `repeat(${Math.min(4, Math.ceil(present.length / 16))}, auto)`,
+          }}
+        >
           {present.map(({ type, rgb }) => (
             <li key={type} className="flex items-center gap-1.5">
               <Swatch rgb={rgb} />
