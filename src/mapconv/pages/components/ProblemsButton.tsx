@@ -50,7 +50,11 @@ export function ProblemsButton({
       >
         <ul className="divide-y divide-border">
           {problems.map((p) => (
-            <li key={p.text} className="flex items-start gap-2 p-2.5 text-sm">
+            <li
+              // Two start boxes of one name say the same thing of two places.
+              key={`${p.text} ${p.where.at?.x} ${p.where.at?.z}`}
+              className="flex items-start gap-2 p-2.5 text-sm"
+            >
               {p.level === "error" ? (
                 <AlertCircle
                   size={15}
