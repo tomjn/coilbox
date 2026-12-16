@@ -65,9 +65,11 @@ export function renderMinimap(
   });
   // three draws into a target in linear colour, which blends the water over the
   // ground differently from the canvas. Marked as an XR target it shades and
-  // blends exactly as it does on screen.
+  // blends exactly as it does on screen. The format is named because three
+  // otherwise gives the multisample buffer an sRGB one, which encodes twice.
   Object.assign(target, { isXRRenderTarget: true });
   target.texture.colorSpace = THREE.SRGBColorSpace;
+  target.texture.internalFormat = "RGBA8";
 
   const shown = scene.children.map((child) => [child, child.visible] as const);
   const { background, fog } = scene;
