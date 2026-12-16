@@ -553,6 +553,24 @@ export const mcReadMetalLayout = defineCommand<
 >("coilbox-mapconv", "mc_read_metal_layout");
 
 /**
+ * Write the spots as `mapconfig/map_metal_layout.lua` under the map's root. With
+ * no spots it removes the file coilbox wrote. A file there that coilbox did not
+ * write is not overwritten, and `spots` then holds the spots it places.
+ */
+export const mcWriteMetalLayout = defineCommand<
+  { outDir: string; spots: { x: number; z: number; metal: number }[] },
+  FeaturePlacerResult & {
+    spots: { x: number; z: number; metal: number }[];
+  }
+>("coilbox-mapconv", "mc_write_metal_layout");
+
+/** Remove the file `mcWriteMetalLayout` wrote, and no other. */
+export const mcRemoveMetalLayout = defineCommand<
+  { outDir: string },
+  FeaturePlacerResult
+>("coilbox-mapconv", "mc_remove_metal_layout");
+
+/**
  * The features a project places: the features file from the Source maps section
  * (empty for none), then `<folder>/mapconfig/featureplacer/config.lua`. A line
  * or row that cannot be read is left out and named in `errors`. A file that is

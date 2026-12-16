@@ -1216,6 +1216,38 @@ async fn mc_read_metal_layout(folder: String) -> CliResult {
     }
 }
 
+/// `mc_write_metal_layout` writes the placed spots as
+/// `mapconfig/map_metal_layout.lua` under the map's root. With no spots it
+/// removes the file coilbox wrote. An author's own file is never overwritten,
+/// and its spots come back in `spots`.
+#[tauri::command]
+async fn mc_write_metal_layout(out_dir: String, spots: Vec<metal_layout::LayoutSpot>) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        metal_layout::write(archive::archive_root(Path::new(&out_dir)), &spots)
+    })
+    .await
+    {
+        Ok(Ok(written)) => match serde_json::to_value(written) {
+            Ok(value) => CliResult::ok(value),
+            Err(e) => CliResult::err(format!("could not answer with the metal layout: {e}")),
+        },
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("metal layout task failed: {e}")),
+    }
+}
+
+/// `mc_remove_metal_layout` removes the file `mc_write_metal_layout` wrote, and
+/// no other.
+#[tauri::command]
+async fn mc_remove_metal_layout(out_dir: String) -> CliResult {
+    placer_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            metal_layout::clear(archive::archive_root(Path::new(&out_dir)))
+        })
+        .await,
+    )
+}
+
 /// `mc_read_features` reads the features a project places: the features file
 /// from the Source maps section, then `mapconfig/featureplacer/config.lua`.
 /// Returns `{ features, errors }`, each feature shaped like `PlacedFeature`.
@@ -1651,6 +1683,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_map_doc,
             mc_write_map_doc,
             mc_read_metal_layout,
+            mc_write_metal_layout,
+            mc_remove_metal_layout,
             mc_read_features,
             mc_write_features,
             mc_write_feature_placer,

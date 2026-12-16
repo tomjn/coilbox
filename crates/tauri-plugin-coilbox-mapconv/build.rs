@@ -29,6 +29,8 @@ const COMMANDS: &[&str] = &[
     "mc_read_map_doc",
     "mc_write_map_doc",
     "mc_read_metal_layout",
+    "mc_write_metal_layout",
+    "mc_remove_metal_layout",
     "mc_read_features",
     "mc_write_features",
     "mc_write_feature_placer",
