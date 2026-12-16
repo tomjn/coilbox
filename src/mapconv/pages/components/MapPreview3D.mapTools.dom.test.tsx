@@ -16,7 +16,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { useLayoutEffect, useRef } from "react";
-import { WebGLCoordinateSystem } from "three";
+import { Vector3, WebGLCoordinateSystem } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { MapPreview3D } from "./MapPreview3D";
@@ -114,5 +114,45 @@ describe("the map tools' controls on the 3D preview", () => {
     ).toBeTruthy();
     fireEvent.pointerLeave(canvas);
     expect(await screen.findByText(/height -20 → 300/)).toBeTruthy();
+  });
+});
+
+describe("the camera over a height range made shorter", () => {
+  it("looks at the target from the orbit distance it had before", async () => {
+    let scene: MapScene3D | null = null;
+    const view = (maxHeight: number) => (
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MapPreview3D
+          heightWords={HEIGHTS}
+          minHeight={0}
+          maxHeight={maxHeight}
+          worldWidth={512}
+          worldHeight={512}
+          showSky={false}
+          showClouds={false}
+          stillWater
+          onScene={(h) => {
+            scene = h;
+          }}
+        />
+      </PersistentStoreProvider>
+    );
+    const { rerender } = render(view(150));
+    await waitFor(() => expect(scene).not.toBeNull());
+    const { camera, controls } = scene as unknown as MapScene3D;
+    const before = camera.position.clone();
+    const facing = () =>
+      camera
+        .getWorldDirection(new Vector3())
+        .dot(controls.target.clone().sub(camera.position).normalize());
+
+    rerender(view(900));
+    await waitFor(() => expect(camera.position.y).toBeGreaterThan(before.y));
+    expect(facing()).toBeCloseTo(1);
+
+    rerender(view(150));
+    await waitFor(() => expect(camera.position.y).toBeCloseTo(before.y));
+    expect(camera.position.distanceTo(before)).toBeCloseTo(0);
+    expect(facing()).toBeCloseTo(1);
   });
 });

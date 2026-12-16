@@ -40,6 +40,7 @@ import { generatedSkyCanvas } from "../../skyCanvas";
 import { skyboxImageKind } from "../../skyPanorama";
 import { HEIGHTS_DELAY_MS } from "../../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../../sunAngles";
+import { cameraFloor } from "./cameraFloor";
 import { GroundReadout } from "./GroundReadout";
 import {
   type ColourSplats,
@@ -1222,6 +1223,7 @@ uniform vec2 wPlane;`,
         // the surface, so this hard Y floor is what actually stops you zooming
         // under the map. Never below the water plane at y 0. Raised with the relief.
         let camFloor = BASE * 0.02;
+        const holdAboveFloor = cameraFloor();
         const render = () => {
           // A view that puts its own content on the map asks for a frame when
           // that content changes, including as it goes away. On unmount its
@@ -1230,7 +1232,7 @@ uniform vec2 wPlane;`,
           // so the frame draws nothing and three re-allocates storage for a
           // texture that already has it (issue #1740).
           if (cancelled) return;
-          if (camera.position.y < camFloor) camera.position.y = camFloor;
+          if (controls) holdAboveFloor(camera, controls.target, camFloor);
           renderer.render(scene, camera);
         };
         renderRef.current = render;
