@@ -16,9 +16,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { contentRescan } from "@/content/bindings";
 import { useCompatSettings } from "@/content/compatSettings";
-import { primeScan, useContentPrefs, useUnitsyncScan } from "@/content/config";
+import { useUnitsyncScan } from "@/content/config";
 import { describeError } from "@/i18n/uiError";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
 import { resolveCompatTarget } from "@/play/compatTarget";
@@ -33,13 +32,8 @@ import { useSkirmishDraft } from "@/play/drafts";
 import { usePlay } from "@/play/PlayProvider";
 import { aiKey, aiName, defaultAi } from "@/play/participants";
 import { withinGameFilter } from "@/profile/gameScope";
-import {
-  findInstalledMap,
-  runSteps,
-  TestPlayStopped,
-  type TestStep,
-  type TestStepId,
-} from "../../testPlay";
+import { runSteps, type TestStepId } from "../../testPlay";
+import { type TestPlayStages, useInstallSteps } from "./installSteps";
 
 /** Fixed start positions, so the ones the author set are the ones tested. */
 const START_POS_FIXED = 0;
@@ -49,23 +43,6 @@ const START_POS_FIXED = 0;
  * option asks for the start positions. A game that does not read it ignores it.
  */
 const TEST_MOD_OPTIONS = { skipplacement: "1" };
-
-/** What the page does with its own form. A step that resolves to null has
- *  already put its reason in the output drawer. */
-export interface TestPlayStages<Compiled> {
-  /** The last compile, or null when anything has changed since. */
-  upToDate: () => Promise<Compiled | null>;
-  compile: () => Promise<Compiled | null>;
-  write: (compiled: Compiled) => Promise<boolean>;
-  pack: (compiled: Compiled) => Promise<string | null>;
-  /** Null when the author declined to replace an installed archive. */
-  install: (
-    archive: string,
-    replaceable: (path: string) => boolean,
-  ) => Promise<string | null>;
-  /** The engine has scanned the installed archive. */
-  scanned: () => void;
-}
 
 export type TestPlayState =
   | { state: "idle" }
@@ -118,13 +95,9 @@ export function TestPlayButton<Compiled>({
   const [lastAi, setLastAi] = useLastAi();
   const ai = defaultAi(lastAi, ais);
   const [alone, setAlone] = useSetting<boolean>("mapconv.testAlone", false);
-  const [installs, setInstalls] = useSetting<string[]>(
-    "mapconv.testInstalls",
-    [],
-  );
+  const installSteps = useInstallSteps<Compiled>();
   const { running, launch } = usePlay();
   const [compatSettings] = useCompatSettings();
-  const [contentPrefs] = useContentPrefs();
   const [open, setOpen] = useState(false);
   const busy = state.state === "running";
 
@@ -156,107 +129,37 @@ export function TestPlayButton<Compiled>({
 
   async function run() {
     if (!target || !game) return;
-    let compiled: Compiled | null = null;
-    let archive = "";
-    let installed = "";
-    const need = <T,>(value: T | null): T => {
-      // The step's own line in the drawer says why.
-      if (value === null) throw new Error("");
-      return value;
-    };
-    const steps: TestStep[] = [
-      {
-        id: "compile",
-        needed: async () => {
-          compiled = await stages.upToDate();
-          return compiled === null;
-        },
-        run: async () => {
-          compiled = need(await stages.compile());
-        },
-      },
-      {
-        id: "write",
-        run: async () => {
-          if (!(await stages.write(need(compiled)))) throw new Error("");
-        },
-      },
-      {
-        id: "package",
-        run: async () => {
-          archive = need(await stages.pack(need(compiled)));
-        },
-      },
-      {
-        id: "install",
-        run: async () => {
-          const path = await stages.install(archive, (p) =>
-            installs.includes(p),
-          );
-          if (path === null) throw new TestPlayStopped();
-          installed = path;
-          if (!installs.includes(path)) setInstalls([...installs, path]);
-        },
-      },
-    ];
-    let mapName = "";
+    const { steps, scanned } = installSteps(stages, target);
     let ended: TestPlayState = { state: "idle" };
-    steps.push(
-      {
-        id: "scan",
-        run: async () => {
-          // Without the Zero-K preference a rescan drops that folder.
-          await contentRescan({
-            withCounts: true,
-            includeZerok: contentPrefs.probeZeroK,
-          });
-          const found = await primeScan(
-            target.enginePath,
-            target.dataDir,
-            true,
-          );
-          const { map, elsewhere } = findInstalledMap(found.maps, installed);
-          if (!map) {
-            throw new Error(
-              elsewhere
-                ? t`The engine reads ${elsewhere} in place of ${installed}. Remove one of them.`
-                : t`The engine did not find a map in ${installed}.`,
-            );
-          }
-          mapName = map.name;
-          stages.scanned();
-        },
+    steps.push({
+      id: "launch",
+      run: async () => {
+        const compat = await resolveCompatTarget({
+          target,
+          game,
+          settings: compatSettings,
+        });
+        if (compat.kind === "blocked") throw new Error(compat.message);
+        const [you, opponent] = initialParticipants();
+        const participants =
+          alone || !ai
+            ? [you]
+            : [you, { ...opponent, ai, name: aiName(ai, [you]) }];
+        const outcome = await launch("skirmish", {
+          config: toBattleConfig({
+            participants,
+            mapName: scanned.mapName,
+            gameType: compat.kind === "use" ? compat.gameType : game.name,
+            startPosType: START_POS_FIXED,
+            compatBase: compat.kind === "use" ? compat.baseName : undefined,
+            modOptions: TEST_MOD_OPTIONS,
+          }),
+          executable: target.executable,
+          dataDir: target.dataDir,
+        });
+        ended = { state: "ended", outcome };
       },
-      {
-        id: "launch",
-        run: async () => {
-          const compat = await resolveCompatTarget({
-            target,
-            game,
-            settings: compatSettings,
-          });
-          if (compat.kind === "blocked") throw new Error(compat.message);
-          const [you, opponent] = initialParticipants();
-          const participants =
-            alone || !ai
-              ? [you]
-              : [you, { ...opponent, ai, name: aiName(ai, [you]) }];
-          const outcome = await launch("skirmish", {
-            config: toBattleConfig({
-              participants,
-              mapName,
-              gameType: compat.kind === "use" ? compat.gameType : game.name,
-              startPosType: START_POS_FIXED,
-              compatBase: compat.kind === "use" ? compat.baseName : undefined,
-              modOptions: TEST_MOD_OPTIONS,
-            }),
-            executable: target.executable,
-            dataDir: target.dataDir,
-          });
-          ended = { state: "ended", outcome };
-        },
-      },
-    );
+    });
     setOpen(false);
     const end = await runSteps(steps, (step) =>
       onState({ state: "running", step }),

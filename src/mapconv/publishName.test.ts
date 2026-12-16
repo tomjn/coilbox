@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { readMapVersions } from "@/hub/maps/versions";
+import { publishedFileName } from "./publishName";
+
+describe("publishedFileName", () => {
+  it("gives each version a name of its own", () => {
+    expect(publishedFileName("tumbledown", "1.3")).toBe("tumbledown_1.3.sdz");
+    expect(publishedFileName("tumbledown", "2 beta/a")).toBe(
+      "tumbledown_2_beta_a.sdz",
+    );
+  });
+
+  it("adds nothing for no version, or one the name already ends in", () => {
+    expect(publishedFileName("tumbledown", " ")).toBe("tumbledown.sdz");
+    expect(publishedFileName("tumbledown_V2", "v2")).toBe("tumbledown_V2.sdz");
+    expect(publishedFileName("tumbledown-2", "2")).toBe("tumbledown-2.sdz");
+    expect(publishedFileName("tumbledown12", "2")).toBe("tumbledown12_2.sdz");
+  });
+});
+
+describe("readMapVersions", () => {
+  it("keeps this map's versions and no other map's", () => {
+    const maps = [
+      { map_name: "Tumbledown 1.10", map_version: "1.10" },
+      { map_name: "Tumbledown 1.2", map_version: "1.2" },
+      { map_name: "Tumbledown Remake 2", map_version: "2" },
+      { map_name: "Tumbledown", map_version: null },
+    ];
+    expect(readMapVersions({ maps }, "tumbledown")).toEqual(["1.2", "1.10"]);
+    expect(readMapVersions({}, "tumbledown")).toBeNull();
+  });
+});

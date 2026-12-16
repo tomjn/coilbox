@@ -2112,6 +2112,10 @@ msgstr "{byAi, plural, other {# 个出生点由 AI 占用，已计入。}}"
 msgid "{bytes, plural, one {Compiled to {output} (# byte).} other {Compiled to {output} (# bytes).}}"
 msgstr "{bytes, plural, other {已编译为 {output}（# 字节）。}}"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "{bytes} before compression"
+msgstr ""
+
 #: src/lego/aimResolver.ts
 #, fuzzy
 msgid "{callinName} aims at a stand-in, and this scenario places no stand-in on frame {frame}. It is aimed straight ahead instead."
@@ -13241,7 +13245,12 @@ msgstr "正在向中心查询 {total} 张中的 {done} 张"
 msgid "Asking the hub about your maps"
 msgstr "正在向中心查询你的地图"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Asking the hub to take the file…"
+msgstr ""
+
 #: src/content/pages/components/HubTrackOffer.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Asking the hub…"
 msgstr ""
 
@@ -15790,6 +15799,7 @@ msgstr "不会伤害自己的单位"
 #: src/lobby-servers/RegisterForm.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -17606,6 +17616,10 @@ msgstr "Coilbox 无法检查 {unitName} 能否写入游戏自己的文件：{err
 msgid "Coilbox could not check which fields can be written into the game's own files: {inPlaceError}"
 msgstr "Coilbox 无法检查哪些字段可以写入游戏自己的文件：{inPlaceError}"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Coilbox could not check your hub sign-in. Open the hub settings."
+msgstr ""
+
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
 msgid "Coilbox could not close it: {reason}."
@@ -17628,6 +17642,7 @@ msgid "Coilbox could not create the game's settings file."
 msgstr "Coilbox 无法创建游戏的设置文件。"
 
 #: src/hub/upload/bulkMaps.ts
+#: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "Coilbox could not find the file for this map."
 msgstr "Coilbox 找不到这张地图的文件。"
@@ -18585,6 +18600,7 @@ msgid "compile"
 msgstr "编译"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "Compile"
 msgstr "编译"
@@ -18662,6 +18678,7 @@ msgid "Compiling the mission"
 msgstr "正在编译任务"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy
 msgid "Compiling…"
@@ -24596,6 +24613,7 @@ msgstr "文件"
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/downloads/activityRows.ts
 #: src/downloads/DownloadQueueBadge.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/play/pages/components/CrashDrawer.tsx
 #, fuzzy
 msgid "File"
@@ -24992,6 +25010,10 @@ msgstr "修复颜色"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Fix the errors in the problems list to package the map."
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Fix the errors in the problems list to publish the map."
 msgstr ""
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
@@ -26583,6 +26605,10 @@ msgstr ""
 #, fuzzy
 msgid "Give it a name players will see."
 msgstr "请为它取一个玩家会看到的名称。"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Give it a new version and publish again."
+msgstr ""
 
 #: src/hub/publish.ts
 #, fuzzy
@@ -28177,6 +28203,7 @@ msgstr "HTML 页面"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/hub/index.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Hub"
@@ -28908,6 +28935,7 @@ msgstr "插入到队列中间"
 #: src/downloads/pages/components/HubEngineList.tsx
 #: src/home/zones/SuggestedMap.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/skins/SkinInstallDrawer.tsx
 #, fuzzy
 msgid "Install"
@@ -29123,6 +29151,7 @@ msgstr "正在安装更新"
 #: src/downloads/pages/components/EngineInstaller.tsx
 #: src/downloads/pages/components/HubEngineList.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 #, fuzzy
 msgid "Installing…"
@@ -35229,6 +35258,10 @@ msgstr "未安装引擎。请先从内容页面添加一个，再测试场景。
 msgid "No engine is installed. Add one from Content before testing a unit."
 msgstr "未安装引擎。请先从内容页面添加一个，再测试单位。"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "No engine is installed. Add one from Content to publish."
+msgstr ""
+
 #: src/mapconv/pages/components/TestPlayButton.tsx
 msgid "No engine is installed. Add one from Content to test play."
 msgstr ""
@@ -36703,6 +36736,10 @@ msgstr ""
 #, fuzzy
 msgid "No units."
 msgstr "没有单位。"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "No version of this map yet"
+msgstr ""
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 #, fuzzy
@@ -38434,6 +38471,7 @@ msgstr ""
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "On the hub"
 msgstr "在中心上"
@@ -39770,6 +39808,7 @@ msgstr "打包到调整槽位"
 
 #: src/content/pages/components/GameVersionsTab.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/routes.ts
 #, fuzzy
 msgid "Package"
@@ -39797,6 +39836,7 @@ msgid "packages/ has rapid packages but there is no pool/ beside it. Copy pool/ 
 msgstr "packages/ 中有 rapid 包，但旁边没有 pool/。请同时复制 pool/，否则无法读取这些包。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Packaging…"
 msgstr ""
 
@@ -41729,9 +41769,14 @@ msgid "Protocol console"
 msgstr "协议控制台"
 
 #: src/hub/PublishSection.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "Publish"
 msgstr "发布"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Publish {label}"
+msgstr ""
 
 #: src/onboarding/pages/HubPage.tsx
 msgid "Publish maps, scenarios and presets"
@@ -41746,6 +41791,14 @@ msgstr "发布到 Coilbox 中心"
 #, fuzzy
 msgid "Published to the Coilbox hub."
 msgstr "已发布到 Coilbox 中心。"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Publishing stopped at {stepName}."
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Publishing stopped."
+msgstr ""
 
 #: src/hub/PublishSection.tsx
 #, fuzzy
@@ -42105,6 +42158,10 @@ msgstr "低于 38 时会提升到 38，这是让 1x1 建造单位能够到 1x1 �
 #, fuzzy
 msgid "Raised wall"
 msgstr "抬高墙"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
+msgstr ""
 
 #: src/placement/TerrainControls.tsx
 #: src/uberstress/pages/components/ReportDetail.tsx
@@ -42870,6 +42927,7 @@ msgid "Reading."
 msgstr "读取中。"
 
 #: src/blueprint/pages/components/ImportBlueprintForm.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "Reading…"
 msgstr "读取中…"
@@ -45817,6 +45875,7 @@ msgstr "缩放：{scaling}。"
 
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "Scan"
 msgstr "扫描"
@@ -45876,6 +45935,7 @@ msgid "Scanning for installed games…"
 msgstr "正在扫描已安装的游戏…"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Scanning for the map…"
 msgstr ""
 
@@ -46856,6 +46916,10 @@ msgstr "发送你的地图图片"
 msgid "Send reset email"
 msgstr "发送重置邮件"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Send the map's details"
+msgstr ""
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
 msgid "Send this change to the mutator"
@@ -46958,6 +47022,10 @@ msgstr "正在发送图片"
 #, fuzzy
 msgid "Sending pictures for the hub. Open to stop."
 msgstr "正在为中心发送图片。打开可停止。"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sending the map's details to the hub…"
+msgstr ""
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -48453,6 +48521,10 @@ msgstr "登录后即可从这里发布。或者复制代码，在中心的页面
 msgid "Sign in to the hub"
 msgstr "登录中心"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sign in to the hub to publish this map."
+msgstr ""
+
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "Sign in to the hub to send this replay."
 msgstr ""
@@ -48581,6 +48653,7 @@ msgstr "六条腿"
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Size"
@@ -51910,7 +51983,7 @@ msgstr "引擎崩溃了。它被信号 {sig} 终止。"
 msgid "The engine did not find {folder}"
 msgstr "引擎没有找到 {folder}"
 
-#: src/mapconv/pages/components/TestPlayButton.tsx
+#: src/mapconv/pages/components/installSteps.ts
 msgid "The engine did not find a map in {installed}."
 msgstr ""
 
@@ -51995,7 +52068,7 @@ msgstr "引擎只会记录一条警告并忽略此键。请改为将 weaponType 
 msgid "The engine ran out of time and was stopped."
 msgstr "引擎超时并被停止。"
 
-#: src/mapconv/pages/components/TestPlayButton.tsx
+#: src/mapconv/pages/components/installSteps.ts
 msgid "The engine reads {elsewhere} in place of {installed}. Remove one of them."
 msgstr ""
 
@@ -52751,6 +52824,10 @@ msgstr "中心已经有这台机器上的所有地图。"
 msgid "The hub already has {label}"
 msgstr "中心上已有 {label}"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "The hub already has {mapName}"
+msgstr ""
+
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub already has a file with exactly the same contents."
@@ -53043,6 +53120,10 @@ msgstr ""
 msgid "The hub refused the map lookup (HTTP {status})."
 msgstr "中心拒绝了地图查询（HTTP {status}）。"
 
+#: src/hub/maps/versions.ts
+msgid "The hub refused the map search (HTTP {status})."
+msgstr ""
+
 #: src/hub/assets/pictures.ts
 #, fuzzy
 msgid "The hub refused the picture lookup (HTTP {status})."
@@ -53083,6 +53164,7 @@ msgstr ""
 #: src/hub/api.ts
 #: src/hub/assets/pictures.ts
 #: src/hub/maps/lookup.ts
+#: src/hub/maps/versions.ts
 #, fuzzy
 msgid "The hub sent something coilbox could not read."
 msgstr "中心发送了 coilbox 无法读取的内容。"
@@ -56010,6 +56092,10 @@ msgstr "此地图"
 #, fuzzy
 msgid "This map ({0})"
 msgstr "此地图（{0}）"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "This map belongs to another account on the hub, so its name must change."
+msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -59344,6 +59430,7 @@ msgstr "升级为"
 
 #: src/downloads/pages/components/EngineUpload.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "Upload"
 msgstr "上传"
@@ -59386,6 +59473,10 @@ msgstr "已将 {total, plural, other {# 张地图}}中的 {listed} 张上传到�
 msgid "Uploading"
 msgstr "正在上传"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Uploading {sent} of {size}…"
+msgstr ""
+
 #: src/hub/upload/ArchiveUploadBadge.tsx
 #, fuzzy
 msgid "Uploading to hub"
@@ -59397,6 +59488,7 @@ msgid "Uploading to the hub. Open to stop."
 msgstr "正在上传到中心。打开可停止。"
 
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "Uploading…"
 msgstr "正在上传…"
@@ -59767,6 +59859,7 @@ msgstr "多面手"
 
 #: src/content/pages/components/GameVersionsTab.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/multiplayer/admin/MaintenanceSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
@@ -59791,6 +59884,10 @@ msgstr "版本 {nextVersion}"
 
 #: src/skins/SkinsSettings.tsx
 msgid "Version {tag} is out."
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Version {versions}"
 msgstr ""
 
 #: src/content/pages/GameDetailPage.tsx
@@ -60048,6 +60145,7 @@ msgid "Waiting for the engine to start"
 msgstr "正在等待引擎启动"
 
 #: src/downloads/pages/components/EngineUpload.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Waiting for the hub to list it…"
 msgstr ""
 
@@ -61767,6 +61865,7 @@ msgid "Wrecks left in the area:"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "Write"
@@ -61914,6 +62013,7 @@ msgid "Writing the folder"
 msgstr "正在写入文件夹"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Writing the map files…"
 msgstr ""
 

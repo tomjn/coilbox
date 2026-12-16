@@ -13,8 +13,8 @@ export type TestStepId =
   | "scan"
   | "launch";
 
-export interface TestStep {
-  id: TestStepId;
+export interface TestStep<Id extends string = TestStepId> {
+  id: Id;
   /** Answers false to leave the step out. Absent, the step always runs. */
   needed?: () => Promise<boolean>;
   run: () => Promise<void>;
@@ -23,16 +23,16 @@ export interface TestStep {
 /** Thrown by a step the author called off, which is not a failure. */
 export class TestPlayStopped extends Error {}
 
-export type StepsEnd =
+export type StepsEnd<Id extends string = TestStepId> =
   | { state: "done" }
   | { state: "stopped" }
-  | { state: "failed"; step: TestStepId; error: unknown };
+  | { state: "failed"; step: Id; error: unknown };
 
 /** Runs `steps` in order and ends at the first that fails. */
-export async function runSteps(
-  steps: TestStep[],
-  onStep: (id: TestStepId) => void,
-): Promise<StepsEnd> {
+export async function runSteps<Id extends string = TestStepId>(
+  steps: TestStep<Id>[],
+  onStep: (id: Id) => void,
+): Promise<StepsEnd<Id>> {
   for (const step of steps) {
     try {
       if (step.needed && !(await step.needed())) continue;
