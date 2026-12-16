@@ -9,8 +9,12 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  thumbLabel,
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: React.ComponentProps<typeof SliderPrimitive.Root> & {
+  /** The accessible name of the thumb, which is what has the slider role. */
+  thumbLabel?: string;
+}) {
   const _values = React.useMemo(
     () =>
       Array.isArray(value)
@@ -52,6 +56,7 @@ function Slider({
           data-slot="slider-thumb"
           // biome-ignore lint/suspicious/noArrayIndexKey: thumbs are a fixed-length positional list (one per value), so the index is a stable key
           key={index}
+          aria-label={thumbLabel}
           className="block size-4 shrink-0 rounded-full border border-primary bg-background shadow-sm ring-ring/50 transition-[color,box-shadow] hover:ring-4 focus-visible:border-ring focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
         />
       ))}

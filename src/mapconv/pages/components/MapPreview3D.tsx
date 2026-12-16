@@ -7,7 +7,7 @@ import {
   Maximize2,
   Minimize2,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DDSLoader } from "three/addons/loaders/DDSLoader.js";
@@ -38,6 +38,7 @@ import {
 } from "../../skyboxNote";
 import { generatedSkyCanvas } from "../../skyCanvas";
 import { skyboxImageKind } from "../../skyPanorama";
+import { HEIGHTS_DELAY_MS } from "../../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../../sunAngles";
 import { GroundReadout } from "./GroundReadout";
 import {
@@ -1624,7 +1625,33 @@ uniform vec2 wPlane;`,
   );
 
   // The relief, onto the stage as soon as it is here: the map's own words,
-  // else a picture of them.
+  // else a picture of them. The texture is made once for those, so a new height
+  // range alone, as a drag of the sea level gives, only lifts the ground anew.
+  const laidRef = useRef<{
+    stage: Stage;
+    tex: THREE.Texture;
+    field: HeightField | null;
+    /** The range the stage was last lifted by. */
+    range?: { min: number; max: number };
+  } | null>(null);
+  const rangeRef = useRef({ min: reliefMin, max: reliefMax });
+  rangeRef.current = { min: reliefMin, max: reliefMax };
+  const layRelief = useCallback(() => {
+    const laid = laidRef.current;
+    if (!laid) return;
+    const { min, max } = rangeRef.current;
+    laid.range = rangeRef.current;
+    laid.stage.setRelief({ tex: laid.tex, min, max });
+    laid.stage.handle.ground = laid.field
+      ? {
+          field: laid.field,
+          minHeight: min,
+          maxHeight: max,
+          worldWidth,
+          worldHeight,
+        }
+      : undefined;
+  }, [worldWidth, worldHeight]);
   useEffect(() => {
     if (!stage || (!grid && !heightPicture)) return;
     let cancelled = false;
@@ -1633,20 +1660,10 @@ uniform vec2 wPlane;`,
       tex = loaded;
       if (cancelled) return loaded.dispose();
       loaded.colorSpace = THREE.NoColorSpace;
-      stage.setRelief({ tex: loaded, min: reliefMin, max: reliefMax });
-      stage.handle.ground = field
-        ? {
-            field,
-            minHeight: reliefMin,
-            maxHeight: reliefMax,
-            worldWidth,
-            worldHeight,
-          }
-        : undefined;
+      laidRef.current = { stage, tex: loaded, field };
+      layRelief();
       setReliefOnStage(stage);
-      setGround(
-        field ? { stage, field, min: reliefMin, max: reliefMax } : null,
-      );
+      setGround(field ? { stage, field, ...rangeRef.current } : null);
     };
     if (grid) {
       const decimated = decimateHeights(grid, GRID_MAX);
@@ -1664,21 +1681,32 @@ uniform vec2 wPlane;`,
         });
     return () => {
       cancelled = true;
+      laidRef.current = null;
       setReliefOnStage((on) => (on === stage ? null : on));
       setGround((on) => (on?.stage === stage ? null : on));
       stage.setRelief(null);
       stage.handle.ground = undefined;
       tex?.dispose();
     };
-  }, [
-    stage,
-    grid,
-    heightPicture,
-    reliefMin,
-    reliefMax,
-    worldWidth,
-    worldHeight,
-  ]);
+  }, [stage, grid, heightPicture, layRelief]);
+  // A new range moves the ground and water at once. What stands on the ground
+  // is built again only once the range sits still, so a drag stays smooth.
+  useEffect(() => {
+    const laid = laidRef.current;
+    if (!laid) return;
+    if (laid.range?.min !== reliefMin || laid.range.max !== reliefMax)
+      layRelief();
+    const timer = setTimeout(() => {
+      const { stage, field } = laid;
+      if (laidRef.current !== laid || !field) return;
+      setGround((on) =>
+        on?.min === reliefMin && on.max === reliefMax
+          ? on
+          : { stage, field, min: reliefMin, max: reliefMax },
+      );
+    }, HEIGHTS_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [reliefMin, reliefMax, layRelief]);
 
   // The colour, onto the stage as soon as it is here.
   useEffect(() => {

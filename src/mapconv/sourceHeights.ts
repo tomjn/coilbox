@@ -90,7 +90,12 @@ export function useSourceHeights(
     noclamp: boolean;
     revision?: string;
   },
-): { heights: Heights | null; error: string | null } {
+): {
+  heights: Heights | null;
+  error: string | null;
+  /** The words the compile will write, there even while the range is not. */
+  words?: Uint16Array;
+} {
   const [read, setRead] = useState<{
     path: string;
     words: Grid | null;
@@ -150,7 +155,8 @@ export function useSourceHeights(
     return {
       heights: null,
       error: "the minimum and maximum height are not set",
+      words: grid?.words,
     };
   }
-  return { heights, error: null };
+  return { heights, error: null, words: grid?.words };
 }
