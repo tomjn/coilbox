@@ -2393,6 +2393,10 @@ msgstr "{count, plural, other {# 件の診断}}"
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, other {# 個のセリフのクリップを読み込めなかったため、この共有には含まれていません：}}"
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
+msgstr ""
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "{count, plural, one {# line} other {# lines}}"
@@ -8116,6 +8120,10 @@ msgstr "{projectName} の {value}"
 msgid "{variableCount, plural, one {# variable} other {# variables}}"
 msgstr "{variableCount, plural, other {# 個の変数}}"
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "{vents, plural, one {# of them is a geothermal vent.} other {# of them are geothermal vents.}}"
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "{vertices, plural, one {{triangles} from # vertex} other {{triangles} from # vertices}}"
@@ -12893,6 +12901,7 @@ msgstr "キャンペーンの残りに適用されます。いつでも変更で
 #: src/content/pages/components/KeymapsPanel.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/lego/pages/components/PosesPopover.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #, fuzzy
 msgid "Apply"
@@ -14502,6 +14511,7 @@ msgid "Blocks the ground"
 msgstr "地面を塞ぐ"
 
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "Blue"
 msgstr "青"
@@ -16090,6 +16100,10 @@ msgstr "チャレンジ"
 #, fuzzy
 msgid "Challenges"
 msgstr "チャレンジ"
+
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Chance (%)"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -25848,6 +25862,10 @@ msgstr "ゲームファイルから"
 msgid "From games"
 msgstr "ゲームから"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "From image"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "From minute"
@@ -26827,6 +26845,7 @@ msgid "grayscale; white = high, black = low"
 msgstr "グレースケール、白 = 高い、黒 = 低い"
 
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "Green"
 msgstr "緑"
@@ -28422,6 +28441,7 @@ msgstr "無視中のユーザー"
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/slots.ts
 #: src/lego/pages/components/TextureBuilderPanel.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Image"
@@ -28440,6 +28460,7 @@ msgstr "画像または動画"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
 msgid "Images"
@@ -31902,6 +31923,10 @@ msgstr "敗北。どのレーティングにも反映されません"
 
 #: src/content/engineSettingText.ts
 msgid "Low (1024)"
+msgstr ""
+
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Low alpha marks vents"
 msgstr ""
 
 #: src/lego/pages/components/ShapeFields.tsx
@@ -42780,6 +42805,10 @@ msgstr ""
 msgid "Reading the hub's listing."
 msgstr ""
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Reading the image"
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "Reading the map."
@@ -43201,6 +43230,7 @@ msgstr "徴募"
 
 #: src/conquest/planets.ts
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "Red"
 msgstr "赤"
@@ -46061,6 +46091,10 @@ msgstr "弾痕の表面角度の上限"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Scatter"
+msgstr ""
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Scatter from an image"
 msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts

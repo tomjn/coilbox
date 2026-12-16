@@ -1995,6 +1995,10 @@ msgstr ""
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr ""
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
+msgstr ""
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "{count, plural, one {# line} other {# lines}}"
 msgstr ""
@@ -6638,6 +6642,10 @@ msgstr ""
 msgid "{variableCount, plural, one {# variable} other {# variables}}"
 msgstr ""
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "{vents, plural, one {# of them is a geothermal vent.} other {# of them are geothermal vents.}}"
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "{vertices, plural, one {{triangles} from # vertex} other {{triangles} from # vertices}}"
 msgstr ""
@@ -10600,6 +10608,7 @@ msgstr ""
 #: src/content/pages/components/KeymapsPanel.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/lego/pages/components/PosesPopover.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 msgid "Apply"
 msgstr ""
@@ -11925,6 +11934,7 @@ msgid "Blocks the ground"
 msgstr ""
 
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "Blue"
 msgstr ""
 
@@ -13238,6 +13248,10 @@ msgstr ""
 
 #: src/hub/api.ts
 msgid "Challenges"
+msgstr ""
+
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Chance (%)"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -21296,6 +21310,10 @@ msgstr ""
 msgid "From games"
 msgstr ""
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "From image"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 msgid "From minute"
 msgstr ""
@@ -22115,6 +22133,7 @@ msgid "grayscale; white = high, black = low"
 msgstr ""
 
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "Green"
 msgstr ""
 
@@ -23432,6 +23451,7 @@ msgstr ""
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/slots.ts
 #: src/lego/pages/components/TextureBuilderPanel.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "Image"
 msgstr ""
@@ -23447,6 +23467,7 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Images"
 msgstr ""
@@ -26294,6 +26315,10 @@ msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "Low (1024)"
+msgstr ""
+
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Low alpha marks vents"
 msgstr ""
 
 #: src/lego/pages/components/ShapeFields.tsx
@@ -35246,6 +35271,10 @@ msgstr ""
 msgid "Reading the hub's listing."
 msgstr ""
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Reading the image"
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 msgid "Reading the map."
 msgstr ""
@@ -35591,6 +35620,7 @@ msgstr ""
 
 #: src/conquest/planets.ts
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "Red"
 msgstr ""
 
@@ -37955,6 +37985,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Scatter"
+msgstr ""
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Scatter from an image"
 msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts

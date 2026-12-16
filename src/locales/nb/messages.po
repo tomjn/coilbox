@@ -2394,6 +2394,10 @@ msgstr "{count, plural, one {# diagnosemelding} other {# diagnosemeldinger}}"
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {# replikkklipp kunne ikke leses, så det er ikke med i denne delingen:} other {# replikkklipp kunne ikke leses, så de er ikke med i denne delingen:}}"
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
+msgstr ""
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "{count, plural, one {# line} other {# lines}}"
@@ -8117,6 +8121,10 @@ msgstr "{value} i {projectName}"
 msgid "{variableCount, plural, one {# variable} other {# variables}}"
 msgstr "{variableCount, plural, one {# variabel} other {# variabler}}"
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "{vents, plural, one {# of them is a geothermal vent.} other {# of them are geothermal vents.}}"
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "{vertices, plural, one {{triangles} from # vertex} other {{triangles} from # vertices}}"
@@ -12894,6 +12902,7 @@ msgstr "Gjelder resten av kampanjen. Endre det når du vil."
 #: src/content/pages/components/KeymapsPanel.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/lego/pages/components/PosesPopover.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #, fuzzy
 msgid "Apply"
@@ -14503,6 +14512,7 @@ msgid "Blocks the ground"
 msgstr "Blokkerer bakken"
 
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "Blue"
 msgstr "Blå"
@@ -16092,6 +16102,10 @@ msgstr "utfordringer"
 #, fuzzy
 msgid "Challenges"
 msgstr "Utfordringer"
+
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Chance (%)"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -25855,6 +25869,10 @@ msgstr "Fra spillfiler"
 msgid "From games"
 msgstr "Fra spill"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "From image"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "From minute"
@@ -26835,6 +26853,7 @@ msgid "grayscale; white = high, black = low"
 msgstr "gråtoner, hvitt = høyt, svart = lavt"
 
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "Green"
 msgstr "Grønn"
@@ -28430,6 +28449,7 @@ msgstr "Ignorerte brukere"
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/slots.ts
 #: src/lego/pages/components/TextureBuilderPanel.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Image"
@@ -28448,6 +28468,7 @@ msgstr "Bilde eller video"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
 msgid "Images"
@@ -31913,6 +31934,10 @@ msgstr "Tapt, og den talte ikke med i noen poengsum"
 
 #: src/content/engineSettingText.ts
 msgid "Low (1024)"
+msgstr ""
+
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Low alpha marks vents"
 msgstr ""
 
 #: src/lego/pages/components/ShapeFields.tsx
@@ -42798,6 +42823,10 @@ msgstr ""
 msgid "Reading the hub's listing."
 msgstr ""
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Reading the image"
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "Reading the map."
@@ -43219,6 +43248,7 @@ msgstr "Rekrutter"
 
 #: src/conquest/planets.ts
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "Red"
 msgstr "Rød"
@@ -46083,6 +46113,10 @@ msgstr "Grense for overflatevinkel for arr"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Scatter"
+msgstr ""
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Scatter from an image"
 msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts

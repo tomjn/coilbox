@@ -89,6 +89,12 @@ vi.mock("../bindings", () => ({
   mcReadMapDoc: async () => ({ text: m.docText }),
   mcWriteMapDoc: async () => {},
   mcReadMetalLayout: async () => ({ spots: [] }),
+  mcImageInfo: async () => ({ width: 2, height: 2 }),
+  mcImageGrid: async ({ channel }: { channel: string }) => ({
+    width: 2,
+    height: 2,
+    file: channel,
+  }),
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
@@ -139,7 +145,8 @@ vi.mock("../drafts", () => ({
 vi.mock("../projects", () => ({
   useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
 }));
-vi.mock("../metalGrid", () => ({
+vi.mock("../metalGrid", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
 }));
 vi.mock("../sourceHeights", () => ({
@@ -175,16 +182,24 @@ vi.mock("./components/PathField", () => ({
   PathField: ({
     label,
     value,
+    onChange,
     onInfo,
   }: {
     label: string;
     value: string;
+    onChange: (path: string) => void;
     onInfo?: (info: { width: number; height: number }) => void;
   }) => {
     // The page learns the map's size from the texture it decodes.
     // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
     useEffect(() => onInfo?.({ width: 1024, height: 1024 }), []);
-    return <input aria-label={label} value={value} readOnly />;
+    return (
+      <input
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    );
   },
 }));
 vi.mock("./components/useStartPositionDrag", () => ({
@@ -641,5 +656,52 @@ describe("scattering", () => {
     fireEvent.click(undo());
     expect(m.editing?.features).toEqual(doc.features);
     expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("scattering from an image", () => {
+  /** Two red pixels on the north row of a 2 by 2 image. */
+  const planes: Record<string, number[]> = {
+    red: [255, 255, 0, 0],
+    green: [0, 0, 0, 0],
+    blue: [0, 0, 0, 0],
+    alpha: [255, 255, 255, 255],
+  };
+
+  it("says how many it would add, and Apply adds them as one step", async () => {
+    vi.stubGlobal("fetch", async (url: string) => ({
+      ok: true,
+      arrayBuffer: async () =>
+        Uint8Array.from(planes[url.slice(url.lastIndexOf("/") + 1)]).buffer,
+    }));
+    await setup({ doc: { features: [rock(8, 8, 0)] } });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(1));
+    fireEvent.click(panel().getByRole("radio", { name: "From image" }));
+    // The heights are not known here.
+    fireEvent.click(panel().getByRole("switch", { name: "Keep out of water" }));
+    fireEvent.change(panel().getByRole("textbox", { name: "Image" }), {
+      target: { value: "/m/forest.png" },
+    });
+    const red = within(panel().getByRole("group", { name: "Red" }));
+    fireEvent.click(red.getByRole("button", { name: /Pick a feature/ }));
+    fireEvent.click(
+      await within(await screen.findByRole("dialog")).findByRole("button", {
+        name: /treetype0/,
+      }),
+    );
+    expect(await panel().findByText("2 features would be added.")).toBeTruthy();
+    expect(m.editing?.features).toHaveLength(1);
+
+    fireEvent.click(panel().getByRole("button", { name: "Apply" }));
+    expect(m.editing?.features.map(({ name, x, z }) => [name, x, z])).toEqual([
+      ["rock", 8, 8],
+      ["treetype0", 256, 256],
+      ["treetype0", 768, 256],
+    ]);
+    fireEvent.click(undo());
+    expect(m.editing?.features).toEqual([rock(8, 8, 0)]);
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+    vi.unstubAllGlobals();
   });
 });

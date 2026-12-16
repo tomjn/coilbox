@@ -33,6 +33,7 @@ import {
 } from "./featureToolContext";
 import { useFeatureEditing } from "./useFeatureEditing";
 import { useFeatureSelectionLayer } from "./useFeatureSelectionLayer";
+import { useImageScatter } from "./useImageScatter";
 import { useScatterBrush } from "./useScatterBrush";
 
 export function useFeatureToolState({
@@ -105,7 +106,7 @@ export function useFeatureToolState({
     groundAt,
     features,
     selected,
-    placing: !scattering && chosen !== "",
+    placing: mode === "place" && chosen !== "",
     brushing: scattering,
     onSelect: setSelected,
     onPlace: (at) => {
@@ -155,6 +156,15 @@ export function useFeatureToolState({
     },
   });
 
+  const image = useImageScatter({
+    active: active && mode === "image",
+    settings: scatter,
+    ground,
+    worldWidth,
+    worldHeight,
+    add: (added) => edit({ features: [...features, ...added], selected: [] }),
+  });
+
   return {
     selected,
     select: setSelected,
@@ -177,6 +187,7 @@ export function useFeatureToolState({
     scatter,
     setScatter: (patch) => setScatterState((s) => ({ ...s, ...patch })),
     scatterNeedsHeights,
+    image,
   };
 }
 
