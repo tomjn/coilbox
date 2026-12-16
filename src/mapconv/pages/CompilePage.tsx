@@ -67,6 +67,7 @@ import {
   type CompileOpts,
   type CompressionType,
   type FeaturePlacerResult,
+  type GroundConverting,
   type LogLine,
   type MapAppearance,
   type MapinfoRead,
@@ -289,6 +290,12 @@ interface Compiled {
 }
 
 /** What the bar says while Test play runs each of its steps. */
+const CONVERTING = {
+  distribution: msg`Converting the detail distribution.`,
+  detailNormals: msg`Converting the normal map.`,
+  specular: msg`Converting the specular map.`,
+};
+
 const TEST_STEP_RUNNING = {
   compile: msg`Compiling…`,
   write: msg`Writing the map files…`,
@@ -459,6 +466,7 @@ export default function CompilePage() {
     files: string[];
   } | null>(null);
   const [splatError, setSplatError] = useState<string | null>(null);
+  const [converting, setConverting] = useState<GroundConverting | null>(null);
   const [writingPlacer, setWritingPlacer] = useState(false);
   const [placer, setPlacer] = useState<FeaturePlacerResult | null>(null);
   const [placerError, setPlacerError] = useState<string | null>(null);
@@ -1021,14 +1029,25 @@ export default function CompilePage() {
       return;
     }
     setWritingSplats(true);
+    setConverting(null);
+    // The author's images can take minutes, so the drawer says which.
+    if (
+      chosen.distribution.file ||
+      chosen.detailNormals.file ||
+      chosen.specular.file
+    )
+      setOutputOpen(true);
     try {
       if (!(await writeMapinfo())) return;
+      const onProgress = new Channel<GroundConverting>();
+      onProgress.onmessage = setConverting;
       setSplatResult(
         await mcWriteSplats({
           outDir: result.outDir,
           outSuffix: result.outSuffix,
           texture: result.texture || undefined,
           choices: groundChoices(chosen),
+          onProgress,
         }),
       );
       // The view now shows what was written.
@@ -2681,6 +2700,23 @@ export default function CompilePage() {
                               {skyResult.path}
                             </span>
                           </Trans>
+                        </p>
+                      )}
+                      {writingSplats && converting && (
+                        <p
+                          role="status"
+                          className="mt-2 flex items-center gap-2 text-sm"
+                        >
+                          <Loader2
+                            size={14}
+                            className="shrink-0 motion-safe:animate-spin"
+                          />
+                          <span>
+                            {i18n._(CONVERTING[converting.image])}{" "}
+                            <Trans>
+                              Image {converting.index} of {converting.total}.
+                            </Trans>
+                          </span>
                         </p>
                       )}
                       {splatResult && (

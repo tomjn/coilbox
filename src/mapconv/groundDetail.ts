@@ -1,7 +1,8 @@
 /**
  * The Compile page's Ground detail section (#6089): the four detail textures
- * the engine weighs by the distribution's red, green, blue and alpha, and the
- * close up texture. Numbers are kept as typed, like the mapinfo fields.
+ * the engine weighs by the distribution's red, green, blue and alpha, the
+ * close up texture, and the author's own whole map images (#6090). Numbers are
+ * kept as typed, like the mapinfo fields.
  */
 
 export type LayerTexture = "rock" | "pebbles" | "ground" | "shore" | "file";
@@ -16,10 +17,26 @@ export interface GroundLayer {
   strength: string;
 }
 
+export type Shrink = "full" | "half" | "quarter";
+
+/** One of the author's own images stretched over the whole map. */
+export interface GroundPicture {
+  /** Empty for none. */
+  file: string;
+  /** How much smaller than the file it is written. */
+  shrink: Shrink;
+}
+
 export interface GroundDetail {
   layers: GroundLayer[];
   /** `resources.detailTex`, empty for none. */
   closeUp: string;
+  /** In place of the generated `resources.splatDistrTex`. */
+  distribution: GroundPicture;
+  /** In place of the generated `resources.detailNormalTex`. */
+  detailNormals: GroundPicture;
+  /** `resources.specularTex`. */
+  specular: GroundPicture;
 }
 
 export const DEFAULT_TILE_SIZE = 100;
@@ -32,9 +49,14 @@ const layer = (texture: LayerTexture): GroundLayer => ({
   strength: String(DEFAULT_STRENGTH),
 });
 
+const noPicture: GroundPicture = { file: "", shrink: "full" };
+
 export const defaultGroundDetail: GroundDetail = {
   layers: [layer("rock"), layer("pebbles"), layer("ground"), layer("shore")],
   closeUp: "",
+  distribution: noPicture,
+  detailNormals: noPicture,
+  specular: noPicture,
 };
 
 const numberOr = (text: string, fallback: number) =>
@@ -77,7 +99,13 @@ export function splatChannels({ layers }: GroundDetail): {
 }
 
 /** The section as the write and preview commands take it. */
-export function groundChoices({ layers, closeUp }: GroundDetail) {
+export function groundChoices({
+  layers,
+  closeUp,
+  distribution,
+  detailNormals,
+  specular,
+}: GroundDetail) {
   return {
     layers: layers.map((l) => ({
       texture: l.texture,
@@ -86,6 +114,9 @@ export function groundChoices({ layers, closeUp }: GroundDetail) {
       strength: strengthOf(l.strength),
     })),
     closeUp,
+    distribution,
+    detailNormals,
+    specular,
   };
 }
 
@@ -99,10 +130,19 @@ export function groundReads({ layers }: GroundDetail): boolean {
 }
 
 /** The author's own files the section names. */
-export function groundFiles({ layers, closeUp }: GroundDetail): string[] {
+export function groundFiles({
+  layers,
+  closeUp,
+  distribution,
+  detailNormals,
+  specular,
+}: GroundDetail): string[] {
   return [
     ...layers.filter((l) => l.texture === "file").map((l) => l.file),
     closeUp,
+    distribution.file,
+    detailNormals.file,
+    specular.file,
   ].filter(Boolean);
 }
 
@@ -118,5 +158,8 @@ export function readSavedGroundDetail(
       ...saved.layers?.[i],
     })),
     closeUp: saved.closeUp ?? "",
+    distribution: { ...noPicture, ...saved.distribution },
+    detailNormals: { ...noPicture, ...saved.detailNormals },
+    specular: { ...noPicture, ...saved.specular },
   };
 }

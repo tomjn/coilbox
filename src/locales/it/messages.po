@@ -9826,6 +9826,10 @@ msgstr "È disponibile una versione più recente del gioco da scaricare."
 msgid "A newer version of this game is out."
 msgstr ""
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "A normal map over the whole map, which makes flat ground look bumpy under the sun. Alpha says how strongly it shows. It takes the place of the one coilbox draws from the heightmap."
+msgstr ""
+
 #: src/scenario/pages/components/TriggerSteps.tsx
 #, fuzzy
 msgid "a number"
@@ -12443,6 +12447,10 @@ msgstr "Uno spazio extra che l’unità mantiene dalle altre unità in movimento
 #, fuzzy
 msgid "An icon is a unit, drawn as the game draws it on its own map, in the colour of its player's line in the chart. A unit still being built is faint. An icon is never smaller than {leastIcon} pixels, so small units look bigger than they are. A unit whose icon is not known is a rectangle, as is every unit while the icons load."
 msgstr "Un’icona è un’unità, disegnata come la disegna il gioco sulla propria mappa, nel colore della linea del suo giocatore nel grafico. Un’unità ancora in costruzione è sbiadita. Un’icona non è mai più piccola di {leastIcon} pixel, quindi le unità piccole sembrano più grandi di quanto siano. Un’unità la cui icona non è nota è un rettangolo, come ogni unità mentre le icone si caricano."
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "An image over the whole map whose red, green, blue and alpha say where each of the four detail textures shows. It takes the place of the one coilbox draws from the heightmap."
+msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
@@ -19246,6 +19254,18 @@ msgstr "Il Lua convertito compare qui mentre scrivi."
 msgid "Converting"
 msgstr "Conversione"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Converting the detail distribution."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Converting the normal map."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Converting the specular map."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "Converting..."
@@ -21640,6 +21660,10 @@ msgstr "Staccato: ruotato fuori dalla sua faccia."
 #, fuzzy
 msgid "Detail"
 msgstr "Dettaglio"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Detail distribution"
+msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Detail textures"
@@ -26098,6 +26122,10 @@ msgstr "Frontiera completa (predefinito)"
 msgid "Full motion"
 msgstr "Animazioni complete"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Full size"
+msgstr ""
+
 #: src/content/engineSettingText.ts
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
@@ -27104,6 +27132,10 @@ msgstr "Altezza dell’arma"
 #, fuzzy
 msgid "gun, heavy"
 msgstr "arma, pesante"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Half"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "half the texture's size"
@@ -28251,6 +28283,10 @@ msgstr "Quanto spesso un’unità ottiene ogni rarità. Non serve che la somma s
 msgid "How often the trail adds a new vertex. Lower is smoother but costs more performance; useful for fast-turning homing missiles to avoid jagged trails."
 msgstr "Quanto spesso la scia aggiunge un nuovo vertice. Più basso è più fluido ma costa più prestazioni. Utile per missili a ricerca che virano rapidamente, per evitare scie spezzate."
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "How shiny each part of the ground is, with alpha saying how tight the shine is. The 3D view does not draw it."
+msgstr ""
+
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
 msgid "How the {view} view draws the unit: {modeName}"
@@ -28536,6 +28572,12 @@ msgstr "Utenti ignorati"
 #, fuzzy
 msgid "Image"
 msgstr "Immagine"
+
+#. placeholder {0}: converting.index
+#. placeholder {1}: converting.total
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Image {0} of {1}."
+msgstr ""
 
 #: src/campaign/pages/components/CampaignImage.tsx
 #, fuzzy
@@ -32192,6 +32234,10 @@ msgstr "Crea una mia copia"
 #, fuzzy
 msgid "Make operator"
 msgstr "Nomina operatore"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Make smaller"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -37214,6 +37260,10 @@ msgstr "Nessuno. I canali in cui entri vengono aggiunti qui. Aggiungine uno per 
 msgid "Normal"
 msgstr "Normale"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Normal map for the whole map"
+msgstr ""
+
 #: src/placement/preview.ts
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -42142,6 +42192,10 @@ msgstr "Python"
 #, fuzzy
 msgid "quadruple system, {names}"
 msgstr "sistema quadruplo, {names}"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Quarter"
+msgstr ""
 
 #: src/mapconv/symmetryText.ts
 msgid "Quarter turn"
@@ -49541,6 +49595,10 @@ msgstr "Spettatori"
 #, fuzzy
 msgid "Spectators: {spectatorNames}"
 msgstr "Spettatori: {spectatorNames}"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Specular map"
+msgstr ""
 
 #: src/content/pages/components/UnitStatsTable.tsx
 #: src/content/unitFieldNotes.ts

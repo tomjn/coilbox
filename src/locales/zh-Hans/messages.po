@@ -9825,6 +9825,10 @@ msgstr "有更新的游戏版本可下载。"
 msgid "A newer version of this game is out."
 msgstr ""
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "A normal map over the whole map, which makes flat ground look bumpy under the sun. Alpha says how strongly it shows. It takes the place of the one coilbox draws from the heightmap."
+msgstr ""
+
 #: src/scenario/pages/components/TriggerSteps.tsx
 #, fuzzy
 msgid "a number"
@@ -12442,6 +12446,10 @@ msgstr "单位与其他移动单位之间在自身尺寸之外额外保持的间
 #, fuzzy
 msgid "An icon is a unit, drawn as the game draws it on its own map, in the colour of its player's line in the chart. A unit still being built is faint. An icon is never smaller than {leastIcon} pixels, so small units look bigger than they are. A unit whose icon is not known is a rectangle, as is every unit while the icons load."
 msgstr "图标代表一个单位，按游戏在自己地图上的方式绘制，颜色与该玩家在图表中的线条相同。仍在建造中的单位显示为淡色。图标不会小于 {leastIcon} 像素，因此小单位看起来比实际大。图标未知的单位显示为矩形，图标加载期间所有单位也都是矩形。"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "An image over the whole map whose red, green, blue and alpha say where each of the four detail textures shows. It takes the place of the one coilbox draws from the heightmap."
+msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
@@ -19242,6 +19250,18 @@ msgstr "输入时转换后的 Lua 会显示在这里。"
 msgid "Converting"
 msgstr "转换中"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Converting the detail distribution."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Converting the normal map."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Converting the specular map."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "Converting..."
@@ -21636,6 +21656,10 @@ msgstr "已分离：已转离其面。"
 #, fuzzy
 msgid "Detail"
 msgstr "细节"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Detail distribution"
+msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Detail textures"
@@ -26091,6 +26115,10 @@ msgstr "整条前线（默认）"
 msgid "Full motion"
 msgstr "完整动态效果"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Full size"
+msgstr ""
+
 #: src/content/engineSettingText.ts
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
@@ -27096,6 +27124,10 @@ msgstr "炮高度"
 #, fuzzy
 msgid "gun, heavy"
 msgstr "炮 , 重"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Half"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "half the texture's size"
@@ -28243,6 +28275,10 @@ msgstr "单位抽中各稀有度的频率。总和不必为 100。"
 msgid "How often the trail adds a new vertex. Lower is smoother but costs more performance; useful for fast-turning homing missiles to avoid jagged trails."
 msgstr "拖尾添加新顶点的频率。越低越平滑但越耗性能，适合快速转向的追踪导弹，避免拖尾出现锯齿。"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "How shiny each part of the ground is, with alpha saying how tight the shine is. The 3D view does not draw it."
+msgstr ""
+
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
 msgid "How the {view} view draws the unit: {modeName}"
@@ -28528,6 +28564,12 @@ msgstr "已忽略的用户"
 #, fuzzy
 msgid "Image"
 msgstr "图片"
+
+#. placeholder {0}: converting.index
+#. placeholder {1}: converting.total
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Image {0} of {1}."
+msgstr ""
 
 #: src/campaign/pages/components/CampaignImage.tsx
 #, fuzzy
@@ -32181,6 +32223,10 @@ msgstr "创建我自己的副本"
 #, fuzzy
 msgid "Make operator"
 msgstr "设为操作员"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Make smaller"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -37202,6 +37248,10 @@ msgstr "无。你加入的频道会添加到这里，添加一个即可在连接
 msgid "Normal"
 msgstr "普通"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Normal map for the whole map"
+msgstr ""
+
 #: src/placement/preview.ts
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -42124,6 +42174,10 @@ msgstr "Python"
 #, fuzzy
 msgid "quadruple system, {names}"
 msgstr "四星系统，{names}"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Quarter"
+msgstr ""
 
 #: src/mapconv/symmetryText.ts
 msgid "Quarter turn"
@@ -49512,6 +49566,10 @@ msgstr "观战者"
 #, fuzzy
 msgid "Spectators: {spectatorNames}"
 msgstr "观战者：{spectatorNames}"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Specular map"
+msgstr ""
 
 #: src/content/pages/components/UnitStatsTable.tsx
 #: src/content/unitFieldNotes.ts

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   defaultGroundDetail,
+  type GroundDetail,
   groundReads,
   readSavedGroundDetail,
   splatChannels,
@@ -25,8 +26,8 @@ describe("tile size to splats.texScales", () => {
   it("keeps the default in the view while a field does not read", () => {
     const [first, ...rest] = defaultGroundDetail.layers;
     const ground = {
+      ...defaultGroundDetail,
       layers: [{ ...first, tileSize: "0", strength: "-" }, ...rest],
-      closeUp: "",
     };
     expect(splatChannels(ground).texScales[0]).toBe(0.01);
     expect(splatChannels(ground).texMults[0]).toBe(1);
@@ -35,8 +36,8 @@ describe("tile size to splats.texScales", () => {
 
   it("fills out a short saved section", () => {
     expect(readSavedGroundDetail(undefined)).toBeUndefined();
-    expect(readSavedGroundDetail({ layers: [], closeUp: "" })).toEqual(
-      defaultGroundDetail,
-    );
+    // A draft saved before the author's whole map images (#6090) had none.
+    const older = { layers: [], closeUp: "" } as unknown as GroundDetail;
+    expect(readSavedGroundDetail(older)).toEqual(defaultGroundDetail);
   });
 });
