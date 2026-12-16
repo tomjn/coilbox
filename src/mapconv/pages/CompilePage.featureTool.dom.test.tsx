@@ -576,7 +576,9 @@ describe("scattering", () => {
     scatterMode();
     expect(m.brush?.active).toBe(true);
     expect(m.editing?.placing).toBe(false);
-    expect(panel().getByRole("textbox", { name: "Brush radius" })).toBeTruthy();
+    expect(
+      panel().getByRole("textbox", { name: "Brush radius (elmos)" }),
+    ).toBeTruthy();
     expect(panel().queryByRole("switch", { name: "Random angle" })).toBeNull();
   });
 

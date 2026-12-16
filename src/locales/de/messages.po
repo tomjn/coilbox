@@ -14985,7 +14985,7 @@ msgid "Browse units"
 msgstr "Einheiten durchsuchen"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
-msgid "Brush radius"
+msgid "Brush radius (elmos)"
 msgstr ""
 
 #: src/lego/scriptMarks.ts
@@ -30029,11 +30029,11 @@ msgid "Keep it as {from}"
 msgstr "Als {from} behalten"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
-msgid "Keep off metal"
+msgid "Keep off metal (elmos)"
 msgstr ""
 
 #: src/mapconv/pages/components/ScatterFields.tsx
-msgid "Keep off starts"
+msgid "Keep off starts (elmos)"
 msgstr ""
 
 #: src/play/PresetPartsPicker.tsx
@@ -32761,7 +32761,7 @@ msgid "Max slope"
 msgstr "Maximale Steigung"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
-msgid "Max slope in degrees"
+msgid "Max slope (degrees)"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -49283,7 +49283,7 @@ msgid "Space separated category names. Empty means anything."
 msgstr "Durch Leerzeichen getrennte Kategorienamen. Leer bedeutet alles."
 
 #: src/mapconv/pages/components/ScatterFields.tsx
-msgid "Spacing"
+msgid "Spacing (elmos)"
 msgstr ""
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx

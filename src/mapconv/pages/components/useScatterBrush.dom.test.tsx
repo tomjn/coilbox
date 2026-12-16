@@ -87,19 +87,21 @@ function mount(change: Partial<ScatterBrush> = {}) {
     return stroke;
   });
   const commit = vi.fn();
-  const hook = renderHook((props: ScatterBrush) => useScatterBrush(props), {
-    initialProps: {
-      handle: s.handle,
-      active: true,
-      worldWidth: WORLD,
-      worldHeight: WORLD,
-      groundAt: null,
-      radius: 100,
-      begin,
-      commit,
-      ...change,
-    },
+  const props: ScatterBrush = {
+    handle: s.handle,
+    active: true,
+    worldWidth: WORLD,
+    worldHeight: WORLD,
+    groundAt: null,
+    radius: 100,
+    begin,
+    commit,
+    ...change,
+  };
+  const rendered = renderHook((p: ScatterBrush) => useScatterBrush(p), {
+    initialProps: props,
   });
+  const hook = { ...rendered, props };
   const overlay = () => s.scene.getObjectByName("map-scatter-brush");
   return { ...s, hook, strokes, begin, commit, overlay };
 }
@@ -150,6 +152,23 @@ describe("a drag with the brush", () => {
     expect(begin).not.toHaveBeenCalled();
     expect(commit).not.toHaveBeenCalled();
     expect(controls.enabled).toBe(true);
+  });
+
+  // A start position's drag is registered before the brush and holds the camera.
+  it("leaves the camera with a handler that took the press first", () => {
+    const { dom, controls, begin, hook } = mount({ active: false });
+    dom.addEventListener(
+      "pointerdown",
+      (e) => {
+        e.preventDefault();
+        controls.enabled = false;
+      },
+      { capture: true },
+    );
+    hook.rerender({ ...hook.props, active: true });
+    dom.dispatchEvent(pointer("pointerdown", 50, 50));
+    expect(begin).not.toHaveBeenCalled();
+    expect(controls.enabled).toBe(false);
   });
 
   it("commits nothing when the drag is cancelled", () => {

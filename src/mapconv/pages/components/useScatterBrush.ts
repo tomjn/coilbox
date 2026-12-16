@@ -179,7 +179,8 @@ export function useScatterBrush(opts: ScatterBrush): void {
     /** Runs after every capture listener has seen the press, so a press another
      *  one took starts no stroke. */
     const onDownTaken = (event: PointerEvent) => {
-      if (event.button !== 0) return;
+      // A press the brush never took is someone else's, camera and all.
+      if (event.button !== 0 || pointer === null) return;
       if (event.defaultPrevented) {
         release();
         return;

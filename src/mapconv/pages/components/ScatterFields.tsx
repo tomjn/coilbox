@@ -73,18 +73,18 @@ export function ScatterFields({
       )}
       <div className="grid grid-cols-2 gap-3">
         <CommitField
-          label={t`Brush radius`}
+          label={t`Brush radius (elmos)`}
           value={String(scatter.radius)}
           onCommit={distance("radius", MIN_SPACING)}
         />
         <CommitField
-          label={t`Spacing`}
+          label={t`Spacing (elmos)`}
           value={String(scatter.spacing)}
           onCommit={distance("spacing", MIN_SPACING)}
         />
       </div>
       <CommitField
-        label={t`Max slope in degrees`}
+        label={t`Max slope (degrees)`}
         value={scatter.maxSlope === null ? "" : String(scatter.maxSlope)}
         onCommit={(text) => {
           const n = parseNumber(text);
@@ -104,12 +104,12 @@ export function ScatterFields({
       </div>
       <div className="grid grid-cols-2 gap-3">
         <CommitField
-          label={t`Keep off metal`}
+          label={t`Keep off metal (elmos)`}
           value={String(scatter.metalDistance)}
           onCommit={distance("metalDistance", 0)}
         />
         <CommitField
-          label={t`Keep off starts`}
+          label={t`Keep off starts (elmos)`}
           value={String(scatter.startDistance)}
           onCommit={distance("startDistance", 0)}
         />
