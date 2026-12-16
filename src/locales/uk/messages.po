@@ -2393,6 +2393,10 @@ msgstr "{count, plural, one {# діагностичне повідомлення
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {# кліп діалогу не вдалося прочитати, тому його немає в цьому поширенні:} few {# кліпи діалогу не вдалося прочитати, тому їх немає в цьому поширенні:} many {# кліпів діалогу не вдалося прочитати, тому їх немає в цьому поширенні:} other {# кліпу діалогу не вдалося прочитати, тому їх немає в цьому поширенні:}}"
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
+msgstr ""
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "{count, plural, one {# line} other {# lines}}"
@@ -8116,6 +8120,10 @@ msgstr "{value} у {projectName}"
 msgid "{variableCount, plural, one {# variable} other {# variables}}"
 msgstr "{variableCount, plural, one {# змінна} few {# змінні} many {# змінних} other {# змінної}}"
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "{vents, plural, one {# of them is a geothermal vent.} other {# of them are geothermal vents.}}"
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "{vertices, plural, one {{triangles} from # vertex} other {{triangles} from # vertices}}"
@@ -12893,6 +12901,7 @@ msgstr "Діє для решти кампанії. Змінюйте коли з�
 #: src/content/pages/components/KeymapsPanel.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/lego/pages/components/PosesPopover.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #, fuzzy
 msgid "Apply"
@@ -14502,6 +14511,7 @@ msgid "Blocks the ground"
 msgstr "Блокує ґрунт"
 
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "Blue"
 msgstr "Синій"
@@ -16090,6 +16100,10 @@ msgstr "виклики"
 #, fuzzy
 msgid "Challenges"
 msgstr "Виклики"
+
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Chance (%)"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -25848,6 +25862,10 @@ msgstr "З файлів гри"
 msgid "From games"
 msgstr "З ігор"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "From image"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "From minute"
@@ -26827,6 +26845,7 @@ msgid "grayscale; white = high, black = low"
 msgstr "відтінки сірого, білий = високо, чорний = низько"
 
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "Green"
 msgstr "Зелений"
@@ -28422,6 +28441,7 @@ msgstr "Ігноровані гравці"
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/slots.ts
 #: src/lego/pages/components/TextureBuilderPanel.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Image"
@@ -28440,6 +28460,7 @@ msgstr "Зображення або відео"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
 msgid "Images"
@@ -31902,6 +31923,10 @@ msgstr "Поразка, що не вплинула на жоден рейтин�
 
 #: src/content/engineSettingText.ts
 msgid "Low (1024)"
+msgstr ""
+
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Low alpha marks vents"
 msgstr ""
 
 #: src/lego/pages/components/ShapeFields.tsx
@@ -42780,6 +42805,10 @@ msgstr ""
 msgid "Reading the hub's listing."
 msgstr ""
 
+#: src/mapconv/pages/components/ImageScatterFields.tsx
+msgid "Reading the image"
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "Reading the map."
@@ -43201,6 +43230,7 @@ msgstr "Найняти"
 
 #: src/conquest/planets.ts
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "Red"
 msgstr "Червоний"
@@ -46061,6 +46091,10 @@ msgstr "Граничний кут поверхні для сліду"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Scatter"
+msgstr ""
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Scatter from an image"
 msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts

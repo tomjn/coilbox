@@ -137,7 +137,7 @@ export function slopeDegreesAt(h: Heights, at: MapPoint): number {
 }
 
 /** Whether a feature may stand at a position. */
-function groundRule(settings: ScatterSettings, ground: ScatterGround) {
+export function groundRule(settings: ScatterSettings, ground: ScatterGround) {
   const { maxSlope, keepDry, metalDistance, startDistance } = settings;
   const { heights, metal, starts } = ground;
   const clear = (p: MapPoint, places: MapPoint[], distance: number) =>

@@ -9,30 +9,18 @@ import { MIN_SPACING } from "../../scatter";
 import { CommitField, parseNumber } from "./CommitField";
 import { useFeatureTool } from "./featureToolContext";
 
-/**
- * The scatter brush's settings in the Features panel (issue #6084): the types to
- * take from, the brush's size, and the ground to leave bare.
- */
-export function ScatterFields({
+/** A set of feature types to take from: the picker, and a chip for each. */
+export function TypeList({
   units,
+  types,
+  onChange,
 }: {
   units: ComponentProps<typeof FeaturePickerButton>["units"];
+  types: string[];
+  onChange: (types: string[]) => void;
 }) {
   const { t } = useLingui();
   const tool = useFeatureTool();
-  const { scatter, setScatter } = tool;
-
-  /** Commit a distance in elmos, ignoring anything below `least`. */
-  const distance =
-    (
-      key: "radius" | "spacing" | "metalDistance" | "startDistance",
-      least: number,
-    ) =>
-    (text: string) => {
-      const n = parseNumber(text);
-      if (n !== null) setScatter({ [key]: Math.max(least, n) });
-    };
-
   return (
     <>
       <FeaturePickerButton
@@ -40,17 +28,16 @@ export function ScatterFields({
         units={units}
         value=""
         onValueChange={(name) => {
-          if (!scatter.types.includes(name))
-            setScatter({ types: [...scatter.types, name] });
+          if (!types.includes(name)) onChange([...types, name]);
         }}
         onClear={() => {}}
         loading={tool.typesLoading}
         source={tool.source}
         className="w-full"
       />
-      {scatter.types.length > 0 && (
+      {types.length > 0 && (
         <ul aria-label={t`Types to scatter`} className="flex flex-wrap gap-1">
-          {scatter.types.map((name) => (
+          {types.map((name) => (
             <li key={name}>
               <Button
                 size="sm"
@@ -58,11 +45,7 @@ export function ScatterFields({
                 className="gap-1 font-normal"
                 title={t`Stop scattering ${name}`}
                 aria-label={t`Stop scattering ${name}`}
-                onClick={() =>
-                  setScatter({
-                    types: scatter.types.filter((n) => n !== name),
-                  })
-                }
+                onClick={() => onChange(types.filter((n) => n !== name))}
               >
                 {name}
                 <X className="size-3.5 shrink-0" aria-hidden />
@@ -71,18 +54,24 @@ export function ScatterFields({
           ))}
         </ul>
       )}
-      <div className="grid grid-cols-2 gap-3">
-        <CommitField
-          label={t`Brush radius (elmos)`}
-          value={String(scatter.radius)}
-          onCommit={distance("radius", MIN_SPACING)}
-        />
-        <CommitField
-          label={t`Spacing (elmos)`}
-          value={String(scatter.spacing)}
-          onCommit={distance("spacing", MIN_SPACING)}
-        />
-      </div>
+    </>
+  );
+}
+
+/** The ground to leave bare: slope, water, metal and starts. The brush and the
+ *  image scatter share them. */
+export function GroundRuleFields() {
+  const { t } = useLingui();
+  const { scatter, setScatter, scatterNeedsHeights } = useFeatureTool();
+
+  const distance =
+    (key: "metalDistance" | "startDistance") => (text: string) => {
+      const n = parseNumber(text);
+      if (n !== null) setScatter({ [key]: Math.max(0, n) });
+    };
+
+  return (
+    <>
       <CommitField
         label={t`Max slope (degrees)`}
         value={scatter.maxSlope === null ? "" : String(scatter.maxSlope)}
@@ -106,15 +95,15 @@ export function ScatterFields({
         <CommitField
           label={t`Keep off metal (elmos)`}
           value={String(scatter.metalDistance)}
-          onCommit={distance("metalDistance", 0)}
+          onCommit={distance("metalDistance")}
         />
         <CommitField
           label={t`Keep off starts (elmos)`}
           value={String(scatter.startDistance)}
-          onCommit={distance("startDistance", 0)}
+          onCommit={distance("startDistance")}
         />
       </div>
-      {tool.scatterNeedsHeights && (
+      {scatterNeedsHeights && (
         <p role="status" className="text-sm text-muted-foreground">
           <Trans>
             The map's heights are not known. Set the heightmap and its height
@@ -122,6 +111,48 @@ export function ScatterFields({
           </Trans>
         </p>
       )}
+    </>
+  );
+}
+
+/**
+ * The scatter brush's settings in the Features panel (issue #6084): the types to
+ * take from, the brush's size, and the ground to leave bare.
+ */
+export function ScatterFields({
+  units,
+}: {
+  units: ComponentProps<typeof FeaturePickerButton>["units"];
+}) {
+  const { t } = useLingui();
+  const { scatter, setScatter } = useFeatureTool();
+
+  /** Commit a distance in elmos, ignoring anything below the least spacing. */
+  const distance = (key: "radius" | "spacing") => (text: string) => {
+    const n = parseNumber(text);
+    if (n !== null) setScatter({ [key]: Math.max(MIN_SPACING, n) });
+  };
+
+  return (
+    <>
+      <TypeList
+        units={units}
+        types={scatter.types}
+        onChange={(types) => setScatter({ types })}
+      />
+      <div className="grid grid-cols-2 gap-3">
+        <CommitField
+          label={t`Brush radius (elmos)`}
+          value={String(scatter.radius)}
+          onCommit={distance("radius")}
+        />
+        <CommitField
+          label={t`Spacing (elmos)`}
+          value={String(scatter.spacing)}
+          onCommit={distance("spacing")}
+        />
+      </div>
+      <GroundRuleFields />
     </>
   );
 }

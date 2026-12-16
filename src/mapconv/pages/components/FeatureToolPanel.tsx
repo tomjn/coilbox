@@ -25,6 +25,7 @@ import type { MirrorRule } from "../../metalEdits";
 import { useMirror } from "../../useMirror";
 import { CommitField, parseNumber } from "./CommitField";
 import { useFeatureTool } from "./featureToolContext";
+import { ImageScatterFields } from "./ImageScatterFields";
 import type { MapToolPanelProps } from "./mapTools";
 import { ScatterFields } from "./ScatterFields";
 
@@ -33,8 +34,8 @@ const round = (n: number) => String(Math.round(n * 100) / 100);
 
 /**
  * The Features tool's panel: the offer to take what the project's files place,
- * the Place and Scatter switch, the type to place and its angle or the brush's
- * settings, the selected feature's position and angle,
+ * the Place, Scatter and From image switch, the type to place and its angle or
+ * the scatter settings, the selected feature's position and angle,
  * and every type placed with its count. Every change goes through `change`, so
  * the rail's undo takes it back.
  */
@@ -111,7 +112,8 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
         aria-label={t`How to add features`}
         value={tool.mode}
         onValueChange={(mode) => {
-          if (mode === "place" || mode === "scatter") tool.setMode(mode);
+          if (mode === "place" || mode === "scatter" || mode === "image")
+            tool.setMode(mode);
         }}
       >
         <ToggleGroupItem value="place" className="flex-1">
@@ -124,9 +126,18 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
         >
           <Trans>Scatter</Trans>
         </ToggleGroupItem>
+        <ToggleGroupItem
+          value="image"
+          className="flex-1"
+          title={t`Scatter from an image`}
+        >
+          <Trans>From image</Trans>
+        </ToggleGroupItem>
       </ToggleGroup>
       {tool.mode === "scatter" ? (
         <ScatterFields units={unitNames} />
+      ) : tool.mode === "image" ? (
+        <ImageScatterFields units={unitNames} />
       ) : (
         <>
           <FeaturePickerButton

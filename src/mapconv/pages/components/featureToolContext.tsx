@@ -12,9 +12,16 @@ import type { FeatureType } from "@/content/bindings";
 import type { FeatureModelSource } from "@/lib/mapFeatures/featurePictures";
 import type { MapFeature } from "../../mapDoc";
 import type { ScatterSettings } from "../../scatter";
+import {
+  type Channel,
+  DEFAULT_CHANNELS,
+  type ImageChannel,
+  type ImageChannels,
+} from "../../scatterImage";
 
-/** Whether a drag places one feature by hand or scatters many. */
-export type FeatureMode = "place" | "scatter";
+/** Whether the author places features by hand, scatters them with the brush,
+ *  or scatters them from an image. */
+export type FeatureMode = "place" | "scatter" | "image";
 
 /** What the Scatter mode starts with. */
 export const DEFAULT_SCATTER: ScatterSettings = {
@@ -26,6 +33,24 @@ export const DEFAULT_SCATTER: ScatterSettings = {
   metalDistance: 0,
   startDistance: 0,
 };
+
+/** What "From image" holds (issue #6085). */
+export interface ImageScatterState {
+  /** The picked image's path, or "" for none. */
+  path: string;
+  setPath: (path: string) => void;
+  channels: ImageChannels;
+  setChannel: (channel: Channel, change: Partial<ImageChannel>) => void;
+  vents: boolean;
+  setVents: (on: boolean) => void;
+  /** Whether the image has pixels that would mark vents. */
+  canMarkVents: boolean;
+  reading: boolean;
+  error: string | null;
+  /** The features Apply would add. */
+  placed: MapFeature[];
+  apply: () => void;
+}
 
 export interface FeatureToolState {
   /** The indices in the document's `features` of the selected features. */
@@ -55,6 +80,7 @@ export interface FeatureToolState {
   /** Whether the brush adds nothing because a rule needs heights the page does
    *  not have. */
   scatterNeedsHeights: boolean;
+  image: ImageScatterState;
 }
 
 const NONE: FeatureToolState = {
@@ -76,6 +102,19 @@ const NONE: FeatureToolState = {
   scatter: DEFAULT_SCATTER,
   setScatter: () => {},
   scatterNeedsHeights: false,
+  image: {
+    path: "",
+    setPath: () => {},
+    channels: DEFAULT_CHANNELS,
+    setChannel: () => {},
+    vents: false,
+    setVents: () => {},
+    canMarkVents: false,
+    reading: false,
+    error: null,
+    placed: [],
+    apply: () => {},
+  },
 };
 
 const Context = createContext<FeatureToolState>(NONE);
