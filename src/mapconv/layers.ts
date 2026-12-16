@@ -2,7 +2,7 @@ import { useSetting } from "@picoframe/frame";
 import { useMemo } from "react";
 
 /** The layers the Compile page's 3D view can show. Later layers join this. */
-export type LayerId = "metal" | "features";
+export type LayerId = "metal" | "features" | "slope" | "passable";
 
 const NONE: string[] = [];
 

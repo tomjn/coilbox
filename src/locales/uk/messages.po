@@ -3204,6 +3204,10 @@ msgstr "{front} і {last}"
 msgid "{full} full, {partial} partial, {none} none"
 msgstr "{full} повних, {partial} часткових, {none} жодних"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "{full}° or steeper"
+msgstr ""
+
 #: src/blueprint/pages/components/SubstitutionPanel.tsx
 #, fuzzy
 msgid "{game} brought by this game's own published table"
@@ -8888,6 +8892,10 @@ msgstr ""
 #, fuzzy
 msgid "0.5 in each channel means no change; 1.0 is twice as bright."
 msgstr "0,5 у кожному каналі – без змін. 1,0 – удвічі яскравіше."
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "0° flat"
+msgstr ""
 
 #: src/mapconv/compression.ts
 #, fuzzy
@@ -15898,6 +15906,10 @@ msgstr "Не можна показати як зміни юнітів. Це пр
 msgid "Cannot follow {name}"
 msgstr "Неможливо стежити за {name}"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Cannot go"
+msgstr ""
+
 #: src/runlite/unitLimit.ts
 #, fuzzy
 msgid "Cannot launch without unit data"
@@ -19614,6 +19626,7 @@ msgid "Could not look for extension packs: {reason}"
 msgstr "Не вдалося знайти пакети розширень: {reason}"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Could not measure the map: {error}"
 msgstr "Не вдалося виміряти мапу: {error}"
@@ -19802,11 +19815,16 @@ msgstr "Не вдалося прочитати зображення гри, то
 msgid "Could not read the game's units: {0}"
 msgstr "Не вдалося прочитати юніти гри: {0}"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Could not read the game's units: {unitsError}"
+msgstr ""
+
 #: src/deeplink/hubReplay.ts
 msgid "Could not read the hub's list of replays: {reason}"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Could not read the map's heights: {heightsError}"
 msgstr "Не вдалося прочитати висоти мапи: {heightsError}"
@@ -20417,6 +20435,10 @@ msgstr "Власні ефекти вибуху: coilbox не може їх ві�
 #, fuzzy
 msgid "Custom parameters"
 msgstr "Власні параметри"
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Cut off from the largest area"
+msgstr ""
 
 #: src/multiplayer/ConsoleDrawer.tsx
 #, fuzzy
@@ -30201,6 +30223,10 @@ msgstr "Тип"
 msgid "Kind of event"
 msgstr "Тип події"
 
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Kind of unit the Passable layer shows"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Kind: {kindLabel}"
@@ -35296,6 +35322,7 @@ msgid "No game installed"
 msgstr "Гру не встановлено"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "No game installed."
 msgstr "Немає встановленої гри."
@@ -39848,6 +39875,7 @@ msgid "Passability"
 msgstr "Прохідність"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Passable"
 msgstr "Прохідно"
@@ -42555,9 +42583,14 @@ msgid "Reading the game's files…"
 msgstr "Читання файлів гри…"
 
 #: src/lego/pages/components/ScanSkeletons.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Reading the game's units…"
 msgstr "Читання юнітів гри…"
+
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+msgid "Reading the heightmap…"
+msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
 msgid "Reading the hub's listing."
@@ -48633,6 +48666,7 @@ msgid "Sliding on the face, offset {slidBy}, in steps of {steppedBy}. Hold Alt t
 msgstr "Ковзання по грані, зміщення {slidBy}, крок {steppedBy}. Утримуйте Alt, щоб розміщувати вільно й від’єднати"
 
 #: src/lego/environment.ts
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Slope"
 msgstr "Схил"
@@ -52145,6 +52179,7 @@ msgid "The game could not be read"
 msgstr "Гру не вдалося прочитати"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "The game declares no movement classes."
 msgstr "Гра не оголошує жодних класів руху."

@@ -142,6 +142,20 @@ describe("lying on the terrain", () => {
     expect(mesh.material.uniforms.hasRelief.value).toBe(true);
   });
 
+  it("takes a new height range's relief before the next frame", () => {
+    const { handle, built } = scene();
+    const mesh = meshOf(createHeatmapLayer(handle).root);
+    const made = built as NonNullable<typeof built>;
+    const relief = new THREE.Texture();
+    made.mesh.material.displacementMap = relief;
+    made.mesh.material.displacementScale = 7;
+    made.mesh.material.displacementBias = 1;
+    (mesh.onBeforeRender as () => void)();
+    expect(mesh.material.uniforms.relief.value).toBe(relief);
+    expect(mesh.material.uniforms.reliefScale.value).toBe(7);
+    expect(mesh.material.uniforms.reliefBias.value).toBe(1);
+  });
+
   it("draws flat on a scene with no terrain", () => {
     const { handle } = scene(false);
     const layer = createHeatmapLayer(handle);

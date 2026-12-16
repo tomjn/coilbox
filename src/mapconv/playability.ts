@@ -242,12 +242,13 @@ export function passableCells(
   return out;
 }
 
-/** Connected areas of passable cells, eight ways, as the pathfinder moves. */
+/** Connected areas of passable cells, eight ways, as the pathfinder moves.
+ *  `labels` holds each cell's index into `sizes`, or -1 where it cannot stand. */
 export function areas(
   pass: Uint8Array,
   cellsX: number,
   cellsZ: number,
-): { sizes: number[] } {
+): { sizes: number[]; labels: Int32Array } {
   const label = new Int32Array(pass.length).fill(-1);
   const queue = new Int32Array(pass.length);
   const sizes: number[] = [];
@@ -278,7 +279,7 @@ export function areas(
     }
     sizes.push(tail);
   }
-  return { sizes };
+  return { sizes, labels: label };
 }
 
 /** One dimension of Felzenszwalb and Huttenlocher's exact squared distance

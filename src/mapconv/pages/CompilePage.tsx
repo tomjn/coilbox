@@ -192,6 +192,7 @@ import { useStartPositionDrag } from "./components/useStartPositionDrag";
 import type { StartPos } from "./components/useStartPositionMarkers";
 import { useStepHistory } from "./components/useStepHistory";
 import { useSymmetryLayer } from "./components/useSymmetryLayer";
+import { useTerrainLayerSwitches } from "./components/useTerrainLayerSwitches";
 
 /** The parent dir of a native path (handles both / and \ separators). */
 function dirname(p: string): string {
@@ -1269,13 +1270,27 @@ export default function CompilePage() {
   }, [docFolder]);
   const measuredSpots = useMemo(() => docSpots(metalSpots), [metalSpots]);
 
-  // The metal figures are measured with the heights, so those come from
-  // the heightmap the compile will be given.
+  // The figures and the layers are measured before a compile with the heights
+  // the compile will write.
   const sourceHeights = useSourceHeights(
-    metalPath ? advanced.heightmap.trim() : undefined,
+    advanced.heightmap.trim() || undefined,
     advanced.minh,
     advanced.maxh,
+    {
+      worldWidth: textureInfo?.width ?? 0,
+      worldHeight: textureInfo?.height ?? 0,
+      noclamp: advanced.noclamp,
+    },
   );
+  const [measureGame, setMeasureGame] = useState("");
+  const gameChoice = { name: measureGame, onChange: setMeasureGame };
+  const terrainSwitches = useTerrainLayerSwitches({
+    handle: sceneHandle,
+    heights: sourceHeights.heights,
+    heightsError: sourceHeights.error,
+    on: layersOn,
+    game: gameChoice,
+  });
   const placedStarts = useMemo(
     () => starts.filter((s): s is StartPos => s !== null),
     [starts],
@@ -1428,6 +1443,7 @@ export default function CompilePage() {
                             />
                           ),
                         },
+                        ...terrainSwitches,
                       ]}
                       on={layersOn}
                       onToggle={(id, on) => setLayer(id as LayerId, on)}
@@ -1874,6 +1890,7 @@ export default function CompilePage() {
                   >
                     {result ? (
                       <CompiledPlayability
+                        game={gameChoice}
                         smfPath={result.smfPath}
                         outDir={result.outDir}
                         starts={(mapinfo.startRows ?? [])
@@ -1882,6 +1899,14 @@ export default function CompilePage() {
                           .filter(
                             (p) => Number.isFinite(p.x) && Number.isFinite(p.z),
                           )}
+                      />
+                    ) : advanced.heightmap.trim() ? (
+                      <PlayabilityPanel
+                        part="movement"
+                        game={gameChoice}
+                        heights={sourceHeights.heights}
+                        heightsError={sourceHeights.error}
+                        starts={placedStarts}
                       />
                     ) : (
                       <p className="text-sm text-muted-foreground">

@@ -118,6 +118,19 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
   const mesh = new THREE.Mesh(geometry as THREE.BufferGeometry, material);
   mesh.renderOrder = 2;
   mesh.visible = false;
+  // A new height range gives the terrain a new relief without handing the
+  // scene over again, so the drape reads it back before each frame.
+  if (terrain) {
+    mesh.onBeforeRender = () => {
+      const { displacementMap, displacementScale, displacementBias } =
+        terrain.material;
+      material.uniforms.relief.value = displacementMap;
+      material.uniforms.reliefScale.value = displacementScale;
+      material.uniforms.reliefBias.value = displacementBias;
+      material.uniforms.hasRelief.value = displacementMap !== null;
+      material.uniformsNeedUpdate = true;
+    };
+  }
   root.add(mesh);
 
   let texture: THREE.DataTexture | null = null;
