@@ -373,8 +373,9 @@ export function PublishButton<Compiled>({
           side="top"
           align="end"
           className="flex w-80 flex-col gap-3 text-sm"
+          // The first thing to take focus is otherwise the help button, whose
+          // tooltip would then open over the popover.
           onOpenAutoFocus={(e) => {
-            if (!ending?.newVersion) return;
             e.preventDefault();
             document.getElementById(versionId)?.focus();
           }}
