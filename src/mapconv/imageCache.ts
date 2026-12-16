@@ -22,7 +22,12 @@ import type { HeightWords } from "./heightGrid";
  * rather than at every preview.
  */
 
-type ImageInfo = { width: number; height: number; thumb: string };
+type ImageInfo = {
+  width: number;
+  height: number;
+  thumb: string;
+  eightBit?: boolean;
+};
 
 const cache = new Map<string, Promise<ImageInfo>>();
 
@@ -33,6 +38,7 @@ export function getImageInfo(path: string, max?: number): Promise<ImageInfo> {
     p = mcImageInfo({ path, max }).then((info) => ({
       width: info.width,
       height: info.height,
+      eightBit: info.eightBit,
       thumb: info.thumbFile
         ? mapconvThumbUrl(info.thumbFile)
         : (info.thumb ?? ""),

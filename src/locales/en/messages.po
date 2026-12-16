@@ -7878,6 +7878,10 @@ msgstr "A hull with a gun turret, a wake and a rudder that swings as it turns. I
 msgid "A join lost its connector. See the problems list."
 msgstr "A join lost its connector. See the problems list."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "A larger image is shrunk to that size. A <0>.raw</0> or <1>.r16</1> file of 16 bit values, low byte first, must be exactly that size."
+msgstr "A larger image is shrunk to that size. A <0>.raw</0> or <1>.r16</1> file of 16 bit values, low byte first, must be exactly that size."
+
 #: src/campaign/pages/components/MissionScenarioField.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 msgid "a later date"
@@ -11893,6 +11897,10 @@ msgstr "Between two minutes"
 #: src/downloads/downloadGame.ts
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr "Beyond All Reason does not list \"{gameName}\"."
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Bilinear"
+msgstr "Bilinear"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "binary pair — {primary} + {companion}"
@@ -20368,6 +20376,10 @@ msgstr "Fill the window"
 msgid "Fill the window with this panel"
 msgstr "Fill the window with this panel"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Filter"
+msgstr "Filter"
+
 #: src/profile/health.ts
 msgid "Filter ({filterDesc}) has nothing to match yet — no games are installed. Install the game, or check the filter."
 msgstr "Filter ({filterDesc}) has nothing to match yet — no games are installed. Install the game, or check the filter."
@@ -20793,6 +20805,10 @@ msgstr "Flat impulse bonus"
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Flat map"
 msgstr "Flat map"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Flat steps"
+msgstr "Flat steps"
 
 #: src/content/unitFieldNotes.ts
 msgid "Flattens the ground"
@@ -23265,6 +23281,10 @@ msgstr "How the <0>.smt</0> tile texture is compressed — a trade-off of file s
 msgid "How the game itself looks, sounds and handles."
 msgstr "How the game itself looks, sounds and handles."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "how the larger heightmap is shrunk"
+msgstr "how the larger heightmap is shrunk"
+
 #: src/content/pages/components/MapAggregate.tsx
 msgid "How the sides were arranged"
 msgstr "How the sides were arranged"
@@ -25084,6 +25104,10 @@ msgstr "Kinds of unit"
 #: src/lego/animPresets.ts
 msgid "Knee bend"
 msgstr "Knee bend"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Lanczos"
+msgstr "Lanczos"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "Land built"
@@ -27150,6 +27174,7 @@ msgid "Measuring the ping to the relay…"
 msgstr "Measuring the ping to the relay…"
 
 #: src/content/pages/components/MapRecords.tsx
+#: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Median"
 msgstr "Median"
 
@@ -28394,6 +28419,10 @@ msgstr "Navy"
 #: src/startbox/presets.ts
 msgid "NE-SW"
 msgstr "NE-SW"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Nearest"
+msgstr "Nearest"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "Nearest multiple of…"
@@ -46326,6 +46355,10 @@ msgstr "This is a game's primary archive"
 #: src/content/replayAnalysis.ts
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
+msgstr "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
 
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "This is the rating the lobby recorded for its declared game mode, which may not be the one this match was played in. The start script says: {skill}"

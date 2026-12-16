@@ -9,6 +9,7 @@ mod edit_copy;
 mod feature_import;
 mod features;
 mod files;
+mod heightmap;
 mod inspect;
 mod install;
 mod luapatch;
@@ -458,6 +459,9 @@ pub fn thumb_cache_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
 struct ThumbEntry {
     width: u32,
     height: u32,
+    /// Absent beside a height grid, and in entries written before issue #6093.
+    #[serde(default)]
+    eight_bit: Option<bool>,
 }
 
 /// One source image's thumbnail pass: the source's true pixel size, and the
@@ -466,6 +470,8 @@ struct ThumbEntry {
 struct ThumbResult {
     width: u32,
     height: u32,
+    /// The source holds 8 bits a channel.
+    eight_bit: bool,
     file: Option<String>,
     data_url: Option<String>,
 }
@@ -492,7 +498,7 @@ fn thumb_cache_key(path: &str, max: u32) -> Option<String> {
 
 /// A file's size and time of change, which move when it is saved again. `None`
 /// when it cannot be looked at.
-fn file_stamp(path: &str) -> Option<String> {
+fn file_stamp(path: impl AsRef<Path>) -> Option<String> {
     let meta = std::fs::metadata(path).ok()?;
     let mtime = meta
         .modified()
@@ -507,7 +513,7 @@ fn file_stamp(path: &str) -> Option<String> {
 /// can tell a repainted source image from the one it compiled.
 #[tauri::command]
 async fn mc_file_stamps(paths: Vec<String>) -> CliResult {
-    let stamps: Vec<Option<String>> = paths.iter().map(|p| file_stamp(p)).collect();
+    let stamps: Vec<Option<String>> = paths.iter().map(file_stamp).collect();
     CliResult::ok(json!({ "stamps": stamps }))
 }
 
@@ -520,15 +526,22 @@ pub(crate) fn open_image(path: impl AsRef<Path>) -> image::ImageResult<image::Dy
 }
 
 /// Decode `path` into (width, height, thumbnail PNG bytes).
-fn generate_thumb(path: &str, max: u32) -> Result<(u32, u32, Vec<u8>), String> {
+fn generate_thumb(path: &str, max: u32) -> Result<(ThumbEntry, Vec<u8>), String> {
     let img = open_image(path).map_err(|e| format!("could not read image: {e}"))?;
     let (width, height) = img.dimensions();
+    let channels = img.color().channel_count();
+    let eight_bit = Some(img.color().bytes_per_pixel() == channels);
     let thumb = img.thumbnail(max, max);
     let mut buf = std::io::Cursor::new(Vec::new());
     thumb
         .write_to(&mut buf, image::ImageFormat::Png)
         .map_err(|e| format!("could not encode thumbnail: {e}"))?;
-    Ok((width, height, buf.into_inner()))
+    let entry = ThumbEntry {
+        width,
+        height,
+        eight_bit,
+    };
+    Ok((entry, buf.into_inner()))
 }
 
 /// One heightmap file's samples as the engine's own 16 bit words, decimated to
@@ -582,13 +595,14 @@ fn image_info_cached(
             .ok()
             .and_then(|raw| serde_json::from_slice::<ThumbEntry>(&raw).ok())
         {
-            if png.is_file() {
+            if png.is_file() && entry.eight_bit.is_some() {
                 // Serving an entry is using it, which is what the sweep in the
                 // shared cache reads recency off.
                 coilbox_thumb_cache::touch(png);
                 return Ok(ThumbResult {
                     width: entry.width,
                     height: entry.height,
+                    eight_bit: entry.eight_bit == Some(true),
                     file: Some(name.clone()),
                     data_url: None,
                 });
@@ -596,18 +610,21 @@ fn image_info_cached(
         }
     }
 
-    let (width, height, bytes) = generate_thumb(path, max)?;
+    let (entry, bytes) = generate_thumb(path, max)?;
+    let (width, height) = (entry.width, entry.height);
+    let eight_bit = entry.eight_bit == Some(true);
     if let Some((dims, png, name)) = &files {
         if let Some(dir) = png.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
         if std::fs::write(png, &bytes).is_ok() {
-            if let Ok(json) = serde_json::to_vec(&ThumbEntry { width, height }) {
+            if let Ok(json) = serde_json::to_vec(&entry) {
                 let _ = std::fs::write(dims, json);
             }
             return Ok(ThumbResult {
                 width,
                 height,
+                eight_bit,
                 file: Some(name.clone()),
                 data_url: None,
             });
@@ -616,6 +633,7 @@ fn image_info_cached(
     Ok(ThumbResult {
         width,
         height,
+        eight_bit,
         file: None,
         data_url: Some(format!("data:image/png;base64,{}", base64_encode(&bytes))),
     })
@@ -655,7 +673,12 @@ fn height_words_cached(
     let (width, height, bytes) = height_words(path, max)?;
     let _ = std::fs::create_dir_all(dir);
     std::fs::write(&grid, &bytes).map_err(|e| format!("could not write the heights: {e}"))?;
-    if let Ok(json) = serde_json::to_vec(&ThumbEntry { width, height }) {
+    let entry = ThumbEntry {
+        width,
+        height,
+        eight_bit: None,
+    };
+    if let Ok(json) = serde_json::to_vec(&entry) {
         let _ = std::fs::write(&dims, json);
     }
     Ok((width, height, name))
@@ -915,11 +938,52 @@ async fn mc_image_info<R: Runtime>(app: AppHandle<R>, path: String, max: Option<
         Ok(Ok(t)) => CliResult::ok(json!({
             "width": t.width,
             "height": t.height,
+            "eightBit": t.eight_bit,
             "thumbFile": t.file,
             "thumb": t.data_url,
         })),
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("image task failed: {e}")),
+    }
+}
+
+/// `mc_convert_heightmap` writes the heightmap at `source` as the 16 bit image
+/// `mapcompile` takes for a `width` by `height` texture, so the view and the
+/// layers read what will be compiled (issue #6093). Written to `folder`, or to
+/// the cache while the map has no output folder. Returns `{ path, stamp }`.
+#[tauri::command]
+async fn mc_convert_heightmap<R: Runtime>(
+    app: AppHandle<R>,
+    source: String,
+    width: u32,
+    height: u32,
+    filter: heightmap::Filter,
+    folder: Option<String>,
+) -> CliResult {
+    let cache_dir = coilbox_portable::cache_dir(&app).ok();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let folder = match folder {
+            Some(folder) => {
+                let folder = PathBuf::from(folder);
+                coilbox_portable::refuse_read_only(&folder)?;
+                folder
+            }
+            None => cache_dir
+                .ok_or("no cache directory to write the heightmap to")?
+                .join("mapconv-heightmap"),
+        };
+        std::fs::create_dir_all(&folder)
+            .map_err(|e| format!("could not create {}: {e}", folder.display()))?;
+        heightmap::convert(Path::new(&source), (width, height), filter, &folder)
+    })
+    .await;
+    match result {
+        Ok(Ok(path)) => CliResult::ok(json!({
+            "path": path.to_string_lossy(),
+            "stamp": file_stamp(&path),
+        })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("heightmap task failed: {e}")),
     }
 }
 
@@ -956,6 +1020,7 @@ async fn mc_compile<R: Runtime>(
     opts: CompileOpts,
     metal_image: Option<metal_image::Placed>,
     vent_mark: Option<vent_mark::Stamp>,
+    height_convert: Option<heightmap::Convert>,
     out_dir: String,
     run_id: String,
     on_log: Channel<LogLine>,
@@ -979,6 +1044,8 @@ async fn mc_compile<R: Runtime>(
         let opts = vent_mark::apply(opts, vent_mark, &cwd)?;
         let opts = minimap::apply(opts, &cwd)?;
         minimap::check_lobby_pictures(&opts, &cwd)?;
+        // After the check above, which is about the author's own files.
+        let opts = heightmap::apply(opts, height_convert, &cwd)?;
         let args = build_compile_args(&opts);
         let log = on_log.clone();
         let done = run_blocking(bin, args, Some(cwd.clone()), run_id, reg, on_log)?;
@@ -1787,6 +1854,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_map_texture,
             mc_image_info,
             mc_read_vent_mark,
+            mc_convert_heightmap,
             mc_height_field,
             mc_image_grid,
             mc_smf_heights,
@@ -2512,6 +2580,64 @@ mod tests {
             want[at as usize] = byte;
         }
         assert_eq!(read_layers(&out.join("placed.smf")).metal, want);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// #6093 end to end: compile from a raw heightmap and from one the size of
+    /// the texture, and read each map's own heights back. Both arrive as
+    /// Coilbox converted them.
+    #[test]
+    #[ignore = "needs the SpringMapConvNG release folder holding mapcompile in COILBOX_MAPCONV_DIR"]
+    fn a_raw_and_an_oversized_heightmap_compile_to_the_converted_heights() {
+        let compile =
+            PathBuf::from(std::env::var("COILBOX_MAPCONV_DIR").unwrap()).join("mapcompile");
+        let root = temp_dir("converted-height");
+        let src = root.join("src");
+        std::fs::create_dir_all(&src).unwrap();
+        image::RgbImage::new(1024, 1024)
+            .save(src.join("texture.png"))
+            .unwrap();
+        let words: Vec<u16> = (0..129 * 129u32).map(|i| (i * 3) as u16).collect();
+        let raw: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
+        std::fs::write(src.join("heightmap.raw"), raw).unwrap();
+        image::ImageBuffer::<image::Luma<u16>, _>::from_fn(1024, 1024, |x, y| {
+            image::Luma([(x * 40 + y * 20) as u16])
+        })
+        .save(src.join("big.png"))
+        .unwrap();
+
+        for (name, source) in [("raw", "heightmap.raw"), ("big", "big.png")] {
+            let out = root.join(name);
+            std::fs::create_dir_all(&out).unwrap();
+            let opts: CompileOpts = serde_json::from_value(serde_json::json!({
+                "maintexture": src.join("texture.png"),
+                "outSuffix": name,
+                "heightmap": src.join(source),
+                "noclamp": true,
+            }))
+            .unwrap();
+            let convert = serde_json::from_value(serde_json::json!({ "folder": out }));
+            let opts = heightmap::apply(opts, Some(convert.unwrap()), &out).unwrap();
+            let converted = out.join(heightmap::WRITTEN_FILE);
+            assert_eq!(opts.heightmap.as_deref(), converted.to_str());
+            let want = image::open(&converted).unwrap().into_luma16().into_raw();
+            let args = build_compile_args(&opts);
+            run(
+                &compile,
+                &out,
+                &args.iter().map(String::as_str).collect::<Vec<_>>(),
+            );
+            let smf = out.join(format!("{name}.smf"));
+            let at = smf::locate_smf_heights(&smf).unwrap();
+            let bytes = smf::read_smf_heights(&smf, &at).unwrap();
+            let got: Vec<u16> = bytes
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|b| u16::from_le_bytes(*b))
+                .collect();
+            assert_eq!(got, want, "{name}");
+        }
         let _ = std::fs::remove_dir_all(&root);
     }
 

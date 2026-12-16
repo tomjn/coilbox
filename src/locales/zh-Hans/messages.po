@@ -9627,6 +9627,10 @@ msgstr "带有炮塔、尾迹和转弯时摆动的方向舵的主体。在水面
 msgid "A join lost its connector. See the problems list."
 msgstr "某个连接丢失了连接器。请查看问题列表。"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "A larger image is shrunk to that size. A <0>.raw</0> or <1>.r16</1> file of 16 bit values, low byte first, must be exactly that size."
+msgstr ""
+
 #: src/campaign/pages/components/MissionScenarioField.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #, fuzzy
@@ -14453,6 +14457,10 @@ msgstr "两个时间点之间"
 
 #: src/downloads/downloadGame.ts
 msgid "Beyond All Reason does not list \"{gameName}\"."
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Bilinear"
 msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
@@ -24698,6 +24706,10 @@ msgstr "填满窗口"
 msgid "Fill the window with this panel"
 msgstr "用此面板填满窗口"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Filter"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "Filter ({filterDesc}) has nothing to match yet — no games are installed. Install the game, or check the filter."
@@ -25221,6 +25233,10 @@ msgstr "固定冲量加成"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Flat map"
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Flat steps"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -28212,6 +28228,10 @@ msgstr "<0>.smt</0> 图块纹理的压缩方式，需在文件大小、速度和
 msgid "How the game itself looks, sounds and handles."
 msgstr "游戏本身的画面、声音和操作手感。"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "how the larger heightmap is shrunk"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "How the sides were arranged"
@@ -30418,6 +30438,10 @@ msgstr "单位种类"
 #, fuzzy
 msgid "Knee bend"
 msgstr "膝部弯曲"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Lanczos"
+msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -32906,6 +32930,7 @@ msgid "Measuring the ping to the relay…"
 msgstr "正在测量到中继的延迟…"
 
 #: src/content/pages/components/MapRecords.tsx
+#: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Median"
 msgstr "中位数"
@@ -34406,6 +34431,10 @@ msgstr "海军蓝"
 #, fuzzy
 msgid "NE-SW"
 msgstr "东北-西南"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Nearest"
+msgstr ""
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -56153,6 +56182,10 @@ msgstr "这是游戏的主归档"
 #, fuzzy
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "这是改编版。它记录的结果属于原始对局，所以无法用它来核对回放。请分析原始对局。"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy

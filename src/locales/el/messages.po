@@ -9628,6 +9628,10 @@ msgstr "Ένα σκάφος με πυργίσκο όπλου, απόνερα κ�
 msgid "A join lost its connector. See the problems list."
 msgstr "Μια σύνδεση έχασε τον σύνδεσμό της. Δείτε τη λίστα προβλημάτων."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "A larger image is shrunk to that size. A <0>.raw</0> or <1>.r16</1> file of 16 bit values, low byte first, must be exactly that size."
+msgstr ""
+
 #: src/campaign/pages/components/MissionScenarioField.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #, fuzzy
@@ -14454,6 +14458,10 @@ msgstr "Ανάμεσα σε δύο λεπτά"
 
 #: src/downloads/downloadGame.ts
 msgid "Beyond All Reason does not list \"{gameName}\"."
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Bilinear"
 msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
@@ -24705,6 +24713,10 @@ msgstr "Γέμισμα του παραθύρου"
 msgid "Fill the window with this panel"
 msgstr "Γέμισμα του παραθύρου με αυτό το πάνελ"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Filter"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "Filter ({filterDesc}) has nothing to match yet — no games are installed. Install the game, or check the filter."
@@ -25228,6 +25240,10 @@ msgstr "Σταθερό μπόνους ώθησης"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Flat map"
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Flat steps"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -28220,6 +28236,10 @@ msgstr "Πώς συμπιέζεται η υφή πλακιδίων <0>.smt</0> �
 msgid "How the game itself looks, sounds and handles."
 msgstr "Πώς φαίνεται, ακούγεται και χειρίζεται το ίδιο το παιχνίδι."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "how the larger heightmap is shrunk"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "How the sides were arranged"
@@ -30428,6 +30448,10 @@ msgstr "Είδη μονάδων"
 #, fuzzy
 msgid "Knee bend"
 msgstr "Κάμψη γονάτου"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Lanczos"
+msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -32918,6 +32942,7 @@ msgid "Measuring the ping to the relay…"
 msgstr "Μέτρηση του ping προς την αναμετάδοση…"
 
 #: src/content/pages/components/MapRecords.tsx
+#: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Median"
 msgstr "Διάμεσος"
@@ -34418,6 +34443,10 @@ msgstr "Σκούρο μπλε"
 #, fuzzy
 msgid "NE-SW"
 msgstr "ΒΑ-ΝΔ"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Nearest"
+msgstr ""
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -56183,6 +56212,10 @@ msgstr "Αυτή είναι η κύρια αρχειοθήκη ενός παιχ
 #, fuzzy
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "Αυτό είναι remix. Το αποτέλεσμα που κατέγραψε ανήκει στον αρχικό αγώνα, οπότε δεν υπάρχει κάτι με το οποίο να ελεγχθεί μια αναπαραγωγή του. Αναλύστε το αρχικό."
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy

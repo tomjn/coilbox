@@ -77,6 +77,8 @@ export interface ProblemInputs {
   /** Files `mapinfo.lua` names that are not there. */
   missing: string[];
   heights: Heights | null;
+  /** Why the heightmap could not be converted for the compile. */
+  heightmapError?: string | null;
   /** The starts some of the game's units cannot leave or reach, indexing
    *  {@link placedStarts}. */
   cutOff: CutOff[];
@@ -117,8 +119,20 @@ function heightAt(h: Heights, p: MapPoint): number {
   return h.minHeight + (word * (h.maxHeight - h.minHeight)) / 65536;
 }
 
-function sizeProblems({ texture, sources, facts }: ProblemInputs): Problem[] {
+function sizeProblems({
+  texture,
+  sources,
+  facts,
+  heightmapError,
+}: ProblemInputs): Problem[] {
   const out: Problem[] = [];
+  if (heightmapError) {
+    out.push({
+      level: "warning",
+      text: heightmapError,
+      where: { section: "terrain" },
+    });
+  }
   const sizes = sources.minh.trim() !== "" && sources.maxh.trim() !== "";
   if (sizes && Number(sources.minh) >= Number(sources.maxh)) {
     const minHeight = sources.minh;
@@ -153,6 +167,8 @@ function sizeProblems({ texture, sources, facts }: ProblemInputs): Problem[] {
       learnMore: "sizes",
     });
   }
+  // A heightmap being converted arrives here as the converted file, which is
+  // the right size, so only one left as it is can be wrong.
   const heightmap = size(sources.heightmap);
   if (heightmap) {
     const [width, height] = heightmap;

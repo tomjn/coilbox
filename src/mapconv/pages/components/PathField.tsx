@@ -27,6 +27,7 @@ export function PathField({
   defaultPath,
   className,
   preview = false,
+  previewPath,
   onInfo,
   placeholder,
 }: {
@@ -43,6 +44,8 @@ export function PathField({
   className?: string;
   /** Show a thumbnail + dimensions of the selected image. */
   preview?: boolean;
+  /** The picture to preview in place of `value`, or null while there is none. */
+  previewPath?: string | null;
   onInfo?: (info: { width: number; height: number }) => void;
   /** Shown while the field is empty. Defaults to "(none)". */
   placeholder?: string;
@@ -98,7 +101,9 @@ export function PathField({
           <FolderOpen /> <Trans>Browse</Trans>
         </Button>
       </div>
-      {preview && value && <AssetPreview path={value} onInfo={onInfo} />}
+      {preview && value && previewPath !== null && (
+        <AssetPreview path={previewPath ?? value} onInfo={onInfo} />
+      )}
     </Field>
   );
 }
