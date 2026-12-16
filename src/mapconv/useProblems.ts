@@ -27,6 +27,7 @@ export function useProblems({
   sources,
   texture,
   doc,
+  unfitSpots,
   featuresInSmf,
   featuresFile,
   heights,
@@ -38,7 +39,13 @@ export function useProblems({
   game,
 }: Pick<
   ProblemInputs,
-  "form" | "sources" | "texture" | "doc" | "featuresInSmf" | "heights"
+  | "form"
+  | "sources"
+  | "texture"
+  | "doc"
+  | "unfitSpots"
+  | "featuresInSmf"
+  | "heights"
 > & {
   /** The features file the compile will take, empty for none. */
   featuresFile: string;
@@ -177,6 +184,7 @@ export function useProblems({
           sources: JSON.parse(sourcesKey),
           texture: { width: textureWidth, height: textureHeight },
           doc,
+          unfitSpots,
           featuresInSmf,
           facts,
           missing: current?.missing ?? [],
@@ -192,6 +200,7 @@ export function useProblems({
     textureWidth,
     textureHeight,
     doc,
+    unfitSpots,
     featuresInSmf,
     facts,
     current,

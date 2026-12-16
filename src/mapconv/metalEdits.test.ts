@@ -50,11 +50,18 @@ describe("docSpots", () => {
     bytes[2 * 8 + 2] = 100;
     bytes[2 * 8 + 3] = 50;
     bytes[6 * 8 + 6] = 255;
-    const spots = docSpots(findSpots({ bytes, width: 8, height: 8 }));
+    const spots = docSpots(findSpots({ bytes, width: 8, height: 8 }), 1);
     expect(spots).toHaveLength(2);
     expect(spots[0].metal).toBe(150);
     expect(spots[1]).toEqual({ x: 6.5 * 16, z: 6.5 * 16, metal: 255 });
     expect(Object.keys(spots[0]).sort()).toEqual(["metal", "x", "z"]);
+  });
+
+  it("gives the amount at the map's Max metal", () => {
+    const bytes = new Uint8Array(8 * 8);
+    bytes[2 * 8 + 2] = 100;
+    const found = findSpots({ bytes, width: 8, height: 8 });
+    expect(docSpots(found, 0.02)[0].metal).toBe(2);
   });
 });
 

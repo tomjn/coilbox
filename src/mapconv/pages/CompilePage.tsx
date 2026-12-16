@@ -67,6 +67,7 @@ import {
   type FeaturePlacerResult,
   type LogLine,
   type MapAppearance,
+  type MapinfoRead,
   mcCancel,
   mcCompile,
   mcFileStamps,
@@ -99,11 +100,13 @@ import {
   type MapDoc,
   type MapPoint,
   type MetalSpot,
+  metalImageOutput,
 } from "../mapDoc";
 import {
   defaultMapinfoDraft,
   fromMapinfoForm,
   type MapinfoDraft,
+  NUMBER_DEFAULTS,
   readSavedMapinfo,
   sectionColours,
   toMapinfoForm,
@@ -118,9 +121,10 @@ import {
   placeSpot,
 } from "../metalEdits";
 import { useImageMetalGrid } from "../metalGrid";
+import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import type { Heights } from "../playability";
-import type { ProblemPlace } from "../problems";
+import { type ProblemPlace, unfitSpotText } from "../problems";
 import { useMapProjects } from "../projects";
 import {
   clearedForRecompile,
@@ -254,6 +258,7 @@ const NO_LAYOUT = { spots: [] as MetalSpot[], error: null };
 
 /** Drawn when no spot is. A constant, so the layer is not redrawn for it. */
 const NO_SPOTS: MapPoint[] = [];
+const NO_UNFIT: UnfitSpot[] = [];
 
 /** What a compile wrote, and from what. */
 interface Compiled {
@@ -562,7 +567,15 @@ export default function CompilePage() {
     try {
       const { stamps } = await mcFileStamps({ paths });
       const placed = featureWay === "smf" ? mapDoc.doc.features : null;
-      return JSON.stringify([opts, outDir, featureWay, placed, stamps]);
+      const metalPlaced = drawnMetal ? metalCells(drawnMetal.grid) : null;
+      return JSON.stringify([
+        opts,
+        outDir,
+        featureWay,
+        placed,
+        metalPlaced,
+        stamps,
+      ]);
     } catch {
       return null;
     }
@@ -574,6 +587,28 @@ export default function CompilePage() {
     if ((await compileInputs()) !== compiledFrom.current) return null;
     const { stamps } = await mcFileStamps({ paths: [result.smfPath] });
     return stamps[0] ? result : null;
+  }
+
+  /** The metal map to compile in place of the form's, when the project has
+   *  its spots written as one. Throws when a spot cannot be written. */
+  function placedMetalImage() {
+    if (!metalFromSpots) return undefined;
+    if (!drawnMetal)
+      throw new Error(
+        t`The texture has not been read yet, so the metal map cannot be drawn.`,
+      );
+    const [bad] = drawnMetal.unfit;
+    if (bad)
+      throw new Error(
+        unfitSpotText(mapDoc.doc.metalSpots[bad.index], bad.index, bad.why),
+      );
+    const { grid } = drawnMetal;
+    return {
+      folder: docFolder,
+      width: grid.width,
+      height: grid.height,
+      cells: metalCells(grid),
+    };
   }
 
   /** Compiles the map. Resolves to null when it failed. */
@@ -605,6 +640,8 @@ export default function CompilePage() {
       // Read first, so an image saved during the compile is compiled again.
       compiledFrom.current = null;
       const inputs = await compileInputs();
+      // Refused before anything is written, so the spot can be put right.
+      const metalImage = placedMetalImage();
       // Placed features go in the map file through a file written from them,
       // which the author's own features file never stands in for.
       let compileOpts = opts;
@@ -620,7 +657,13 @@ export default function CompilePage() {
             : undefined;
         compileOpts = { ...opts, features: written };
       }
-      const res = await mcCompile({ opts: compileOpts, outDir, runId, onLog });
+      const res = await mcCompile({
+        opts: compileOpts,
+        metalImage,
+        outDir,
+        runId,
+        onLog,
+      });
       // The rows are filled before the result shows, so Write mapinfo.lua is
       // never pressed while they still describe an earlier folder.
       await loadTeams(outDir);
@@ -1240,11 +1283,59 @@ export default function CompilePage() {
     () => (metal.grid ? findSpots(metal.grid) : []),
     [metal.grid],
   );
-  const declaredRadius = Number(mapinfo.extractorRadius);
+  // A field left blank keeps what the folder's mapinfo.lua already sets, and
+  // a new file gets the writer's default.
+  const [folderInfo, setFolderInfo] = useState<MapinfoRead | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
+  useEffect(() => {
+    setFolderInfo(null);
+    if (!outDir) return;
+    let live = true;
+    Promise.resolve()
+      .then(() => mcReadMapinfoForm({ dir: outDir }))
+      .then((r) => {
+        if (live) setFolderInfo(r.form);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [outDir, filesVersion]);
+  const typedInfo = toMapinfoForm(mapinfo);
+  const maxMetal =
+    typedInfo.maxMetal ?? folderInfo?.maxMetal ?? NUMBER_DEFAULTS.maxMetal;
   const extractorRadius =
-    mapinfo.extractorRadius.trim() !== "" && declaredRadius > 0
-      ? declaredRadius
-      : ENGINE_EXTRACTOR_RADIUS;
+    [typedInfo.extractorRadius, folderInfo?.extractorRadius].find(
+      (r) => r != null && r > 0,
+    ) ?? ENGINE_EXTRACTOR_RADIUS;
+  // While the spots are written as the metal map, what is shown and measured is
+  // the map drawn from them, and the form's metal map is left out.
+  const metalFromSpots =
+    mapDoc.ready && docFolder !== "" && metalImageOutput(mapDoc.doc);
+  const placedSpots = mapDoc.doc.metalSpots;
+  const drawnWidth = textureInfo?.width ?? 0;
+  const drawnHeight = textureInfo?.height ?? 0;
+  const drawnMetal = useMemo(
+    () =>
+      metalFromSpots && drawnWidth > 0 && drawnHeight > 0
+        ? drawMetalImage(placedSpots, {
+            worldWidth: drawnWidth,
+            worldHeight: drawnHeight,
+            maxMetal,
+            extractorRadius,
+          })
+        : null,
+    [
+      metalFromSpots,
+      placedSpots,
+      drawnWidth,
+      drawnHeight,
+      maxMetal,
+      extractorRadius,
+    ],
+  );
+  const shownGrid = metalFromSpots ? (drawnMetal?.grid ?? null) : metal.grid;
+  const shownError = metalFromSpots ? null : metal.error;
   const [layersOn, setLayer] = useCompileLayers();
   function chooseTool(id: string) {
     setToolId(id);
@@ -1253,15 +1344,20 @@ export default function CompilePage() {
     // The Features tool works on what the Features layer shows.
     if (id === "features") setLayer("features", true);
   }
-  const metalWhyNot = !metalPath
-    ? t`Choose a metal map to see where the metal is.`
-    : metal.error
-      ? t`The metal map could not be read: ${metal.error}`
-      : !metal.grid
-        ? t`Reading the metal map…`
-        : metalSpots.length === 0
-          ? t`The metal map has no metal.`
-          : undefined;
+  const metalWhyNot =
+    !metalFromSpots && !metalPath
+      ? t`Choose a metal map to see where the metal is.`
+      : !metalFromSpots && metal.error
+        ? t`The metal map could not be read: ${metal.error}`
+        : !shownGrid
+          ? t`Reading the metal map…`
+          : (
+                metalFromSpots
+                  ? !shownGrid.bytes.some((b) => b > 0)
+                  : metalSpots.length === 0
+              )
+            ? t`The metal map has no metal.`
+            : undefined;
   const features = useCompileFeatures({
     folder: docFolder || undefined,
     featuresFile: advanced.features.trim(),
@@ -1298,7 +1394,7 @@ export default function CompilePage() {
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
     groundAt,
-    grid: metalShown ? metal.grid : null,
+    grid: metalShown ? shownGrid : null,
     spots: metalShown || metalToolOn ? markedSpots : NO_SPOTS,
     extractorRadius,
     selected: metalToolOn ? selected : null,
@@ -1447,7 +1543,10 @@ export default function CompilePage() {
       live = false;
     };
   }, [docFolder]);
-  const measuredSpots = useMemo(() => docSpots(metalSpots), [metalSpots]);
+  const measuredSpots = useMemo(
+    () => docSpots(metalSpots, maxMetal),
+    [metalSpots, maxMetal],
+  );
 
   // The figures and the layers are measured before a compile with the heights
   // the compile will write.
@@ -1493,7 +1592,7 @@ export default function CompilePage() {
     },
     sources: {
       heightmap: advanced.heightmap,
-      metalmap: advanced.metalmap,
+      metalmap: metalFromSpots ? "" : advanced.metalmap,
       typemap: advanced.typemap,
       vegmap: advanced.vegmap,
       minimap: advanced.minimap,
@@ -1502,6 +1601,7 @@ export default function CompilePage() {
     },
     texture: textureInfo,
     doc: mapDoc.doc,
+    unfitSpots: drawnMetal?.unfit ?? NO_UNFIT,
     featuresInSmf: featureWay === "smf",
     // The compile takes this file only while the document places nothing.
     featuresFile: featuresFromDoc ? "" : advanced.features.trim(),
@@ -2024,7 +2124,7 @@ export default function CompilePage() {
                   <Section
                     title={t`Metal`}
                     icon={Pickaxe}
-                    images={[advanced.metalmap]}
+                    images={metalFromSpots ? [] : [advanced.metalmap]}
                     id="compile-section-metal"
                     {...section("metal")}
                   >
@@ -2034,21 +2134,22 @@ export default function CompilePage() {
                         onChange={changeAdvanced}
                         defaultPath={cfg.lastTextureDir}
                         disabled={running}
+                        fromSpots={metalFromSpots}
                       />
                       <MetalOptions
                         value={mapinfo}
                         onChange={setMapinfo}
                         disabled={running}
                       />
-                      {metalPath && (
+                      {(metalPath || metalFromSpots) && (
                         <PlayabilityPanel
                           part="metal"
                           heights={sourceHeights.heights}
                           heightsError={sourceHeights.error}
                           starts={placedStarts}
                           metal={{
-                            grid: metal.grid,
-                            error: metal.error,
+                            grid: shownGrid,
+                            error: shownError,
                             extractorRadius,
                           }}
                         />

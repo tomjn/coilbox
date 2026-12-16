@@ -1,8 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Field } from "@/components/Field";
-import type { MetalSpot } from "../../mapDoc";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { type MetalSpot, metalImageOutput } from "../../mapDoc";
 import {
   deleteSpot,
   evenOut,
@@ -43,6 +45,7 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
   const spots = doc.metalSpots;
   const spot = selected !== null ? spots[selected] : undefined;
   const [percent, setPercent] = useState(DEFAULT_PERCENT);
+  const imageId = useId();
 
   const offer: { spots: MetalSpot[]; label: string } | null =
     spots.length > 0
@@ -191,6 +194,23 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
           </Button>
         </div>
       )}
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">
+          <Trans>Write the spots as</Trans>
+        </legend>
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor={imageId} className="font-normal">
+            <Trans>Metal map image</Trans>
+          </Label>
+          <Switch
+            id={imageId}
+            checked={metalImageOutput(doc)}
+            onCheckedChange={(on) =>
+              change({ ...doc, outputs: { ...doc.outputs, metalImage: on } })
+            }
+          />
+        </div>
+      </fieldset>
     </div>
   );
 }

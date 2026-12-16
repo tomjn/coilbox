@@ -50,6 +50,7 @@ const good = (over: Partial<ProblemInputs> = {}): ProblemInputs => ({
   },
   texture: { width: 1024, height: 1024 },
   doc: emptyMapDoc(),
+  unfitSpots: [],
   featuresInSmf: true,
   facts: facts(),
   missing: [],

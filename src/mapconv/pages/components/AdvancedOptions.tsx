@@ -104,7 +104,12 @@ export function MetalmapField({
   onChange,
   defaultPath,
   disabled,
-}: Props & { defaultPath?: string }) {
+  fromSpots = false,
+}: Props & {
+  defaultPath?: string;
+  /** The compile draws the metal map from the placed spots instead. */
+  fromSpots?: boolean;
+}) {
   const { t } = useLingui();
   const IMAGE_FILTERS = useImageFilters();
   return (
@@ -123,9 +128,10 @@ export function MetalmapField({
         </HelpTip>
       }
       learnMore={<LearnMore href={WIKI.metal} />}
-      value={value.metalmap}
+      value={fromSpots ? "" : value.metalmap}
+      placeholder={fromSpots ? t`from the placed spots` : undefined}
       onChange={(v) => onChange({ ...value, metalmap: v })}
-      disabled={disabled}
+      disabled={disabled || fromSpots}
       filters={IMAGE_FILTERS}
       defaultPath={defaultPath}
       preview
