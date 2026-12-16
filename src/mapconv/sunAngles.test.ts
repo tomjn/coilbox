@@ -59,6 +59,10 @@ describe("dragSun", () => {
     });
   });
 
+  it("keeps to tenths of a degree", () => {
+    expect(dragSun({ direction: 125, height: 55.9 }, 0, 80).height).toBe(15.9);
+  });
+
   it("stops at the horizon and overhead", () => {
     expect(dragSun({ direction: 0, height: 40 }, 0, 1000).height).toBe(0);
     expect(dragSun({ direction: 0, height: 40 }, 0, -1000).height).toBe(90);
