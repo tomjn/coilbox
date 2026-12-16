@@ -206,19 +206,21 @@ function AddCustom({
           disabled={disabled}
         />
       </Field>
-      <OptionSelect
-        ariaLabel={t`New custom type`}
-        value={kind}
-        onValueChange={(v) => setKind(v as SettingKind)}
-        disabled={disabled}
-        options={[
-          { value: "text", label: t`Text` },
-          { value: "number", label: t`Number` },
-          { value: "bool", label: t`Yes or no` },
-          { value: "float3", label: t`3 numbers` },
-          { value: "float4", label: t`4 numbers` },
-        ]}
-      />
+      <div className="w-32 shrink-0">
+        <OptionSelect
+          ariaLabel={t`New custom type`}
+          value={kind}
+          onValueChange={(v) => setKind(v as SettingKind)}
+          disabled={disabled}
+          options={[
+            { value: "text", label: t`Text` },
+            { value: "number", label: t`Number` },
+            { value: "bool", label: t`Yes or no` },
+            { value: "float3", label: t`3 numbers` },
+            { value: "float4", label: t`4 numbers` },
+          ]}
+        />
+      </div>
       <Button type="submit" variant="outline" disabled={disabled || !ready}>
         <Trans>Add</Trans>
       </Button>
