@@ -22,7 +22,7 @@ import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
 import type { Stroke } from "../../scatter";
-import { groundPoint } from "./groundPoint";
+import { pointerOnGround } from "./groundCast";
 
 const RING_SEGMENTS = 64;
 /** How far the circle and dots sit above the ground, in elmos. */
@@ -155,7 +155,7 @@ export function useScatterBrush(opts: ScatterBrush): void {
 
     const under = (event: PointerEvent) => {
       const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
-      return groundPoint(event, handle, raycaster, w, h, groundAt);
+      return pointerOnGround(event, handle, raycaster, w, h, groundAt);
     };
 
     /** Let go of the pointer and give it back to the camera. */

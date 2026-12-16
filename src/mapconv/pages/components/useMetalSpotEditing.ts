@@ -19,10 +19,11 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
-import { clampToMap, isClick, pointerNdc } from "@/placement/pointer";
-import { sceneToWorld, worldToScene } from "@/placement/scene";
+import { isClick, pointerNdc } from "@/placement/pointer";
+import { worldToScene } from "@/placement/scene";
 import type { MapPoint, MetalSpot } from "../../mapDoc";
 import { nudgeFor, snapToCell } from "../../metalEdits";
+import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 import type { MetalLayer } from "./metalLayer";
 
 export interface MetalSpotEditing {
@@ -90,21 +91,12 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
       return index < 0 ? null : index;
     };
 
-    /** The map position under the pointer, on the relief rather than sea
-     *  level. */
-    const groundPoint = (event: PointerEvent): MapPoint | null => {
-      const { worldWidth: w, worldHeight: h } = latest.current;
-      const ground = latest.current.groundAt ?? (() => 0);
-      aim(event);
-      const cross = (height: number): MapPoint | null => {
-        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -height);
-        const at = raycaster.ray.intersectPlane(plane, new THREE.Vector3());
-        return at ? sceneToWorld(at, w, h, handle.scale) : null;
-      };
-      const flat = cross(0);
-      if (!flat) return null;
-      const relief = cross(ground(clampToMap(flat, w, h)) * handle.scale);
-      return clampToMap(relief ?? flat, w, h);
+    const groundUnder = (
+      event: PointerEvent,
+      cast: typeof pointerOnGround,
+    ): MapPoint | null => {
+      const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
+      return cast(event, handle, raycaster, w, h, groundAt);
     };
 
     /** Move a disc's marker over `at`, keeping the height it was drawn at. */
@@ -156,7 +148,7 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
         drag.travelled = true;
       }
       if (!drag.travelled) return;
-      const at = groundPoint(event);
+      const at = groundUnder(event, pointerOnGroundOrEdge);
       if (!at) return;
       const { worldWidth: w, worldHeight: h } = latest.current;
       const ground = latest.current.groundAt ?? (() => 0);
@@ -193,7 +185,7 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
       ) {
         return;
       }
-      const at = groundPoint(event);
+      const at = groundUnder(event, pointerOnGround);
       if (!at) return;
       const { amount, worldWidth: w, worldHeight: h } = latest.current;
       if (amount === null) {

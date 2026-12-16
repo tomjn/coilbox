@@ -1,15 +1,14 @@
 /**
  * Where the pointer's ray first meets the ground (issue #6071).
  *
- * `groundPoint` guesses a height at sea level and crosses the ray with that
- * one plane, which lands beside a tall hill seen at a low angle, or off the map
- * altogether. A readout has to be right there, so this walks the ray instead.
+ * Crossing the ray with a plane at a guessed height lands beside a tall hill
+ * seen at a low angle, or off the map altogether, so this walks the ray.
  */
 
 import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
-import { pointerNdc } from "@/placement/pointer";
+import { clampToMap, pointerNdc } from "@/placement/pointer";
 import { sceneToWorld } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
 
@@ -87,4 +86,24 @@ export function pointerOnGround(
     return at(t);
   }
   return null;
+}
+
+/** `pointerOnGround` for a gesture that may run past the edge of the map, such
+ *  as a drag: a pointer beyond the map gives the nearest point on its edge,
+ *  taken where the ray crosses sea level. Null for the sky. */
+export function pointerOnGroundOrEdge(
+  ...args: Parameters<typeof pointerOnGround>
+): MapPoint | null {
+  const on = pointerOnGround(...args);
+  if (on) return on;
+  const [, handle, raycaster, worldWidth, worldHeight] = args;
+  const at = raycaster.ray.intersectPlane(
+    new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
+    new THREE.Vector3(),
+  );
+  if (!at) return null;
+  const flat = sceneToWorld(at, worldWidth, worldHeight, handle.scale);
+  const edge = clampToMap(flat, worldWidth, worldHeight);
+  // A crossing inside the map is under ground the ray did not meet.
+  return edge.x === flat.x && edge.z === flat.z ? null : edge;
 }
