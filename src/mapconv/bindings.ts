@@ -250,7 +250,23 @@ export const mcSmfHeights = defineCommand<
 >("coilbox-mapconv", "mc_smf_heights");
 
 export const mcCompile = defineCommand<
-  { opts: CompileOpts; outDir: string; runId: string; onLog: Channel<LogLine> },
+  {
+    opts: CompileOpts;
+    /**
+     * The metal map drawn from the placed spots. With it, `coilbox-metal.png`
+     * is written into `folder` and compiled in place of `opts.metalmap`.
+     * `cells` are the samples that hold metal, as `[y * width + x, byte]`.
+     */
+    metalImage?: {
+      folder: string;
+      width: number;
+      height: number;
+      cells: [number, number][];
+    };
+    outDir: string;
+    runId: string;
+    onLog: Channel<LogLine>;
+  },
   { smfPath: string; outSuffix: string }
 >("coilbox-mapconv", "mc_compile");
 

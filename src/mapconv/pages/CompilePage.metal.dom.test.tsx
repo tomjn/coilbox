@@ -41,6 +41,7 @@ const m = vi.hoisted(() => ({
     onNeedAmount: () => void;
   },
   marks: vi.fn(),
+  compile: vi.fn(async (_args: unknown) => ({})),
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -67,7 +68,7 @@ vi.mock("../bindings", () => ({
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
-  mcCompile: async () => ({}),
+  mcCompile: (args: unknown) => m.compile(args),
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
   mcPackMap: async () => ({}),
@@ -152,16 +153,28 @@ vi.mock("./components/PathField", () => ({
   PathField: ({
     label,
     value,
+    placeholder,
+    disabled,
     onInfo,
   }: {
     label: string;
     value: string;
+    placeholder?: string;
+    disabled?: boolean;
     onInfo?: (info: { width: number; height: number }) => void;
   }) => {
     // The page learns the map's size from the texture it decodes.
     // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
     useEffect(() => onInfo?.({ width: 1024, height: 1024 }), []);
-    return <input aria-label={label} value={value} readOnly />;
+    return (
+      <input
+        aria-label={label}
+        value={value}
+        placeholder={placeholder}
+        disabled={disabled}
+        readOnly
+      />
+    );
   },
 }));
 vi.mock("./components/useStartPositionDrag", () => ({
@@ -219,6 +232,7 @@ afterEach(() => {
   m.editing = null;
   m.grid = null;
   m.marks.mockReset();
+  m.compile.mockClear();
 });
 
 describe("the offer to use the map's spots", () => {
@@ -256,8 +270,9 @@ describe("the offer to use the map's spots", () => {
     });
     fireEvent.click(offer);
     expect(m.editing?.spots).toEqual([
-      { x: 10.5 * 16, z: 10.5 * 16, metal: 100 },
-      { x: 50.5 * 16, z: 40.5 * 16, metal: 200 },
+      // The bytes, 100 and 200, at the default Max metal of 0.02.
+      { x: 10.5 * 16, z: 10.5 * 16, metal: 2 },
+      { x: 50.5 * 16, z: 40.5 * 16, metal: 4 },
     ]);
   });
 
@@ -460,5 +475,90 @@ describe("Even out", () => {
     expect(m.editing?.spots.map((s) => s.metal)).toEqual([2, 2, 2]);
     fireEvent.click(undo());
     expect(m.editing?.spots.map((s) => s.metal)).toEqual([1.7, 2.0, 2.3]);
+  });
+});
+
+describe("writing the spots as the metal map", () => {
+  const placed = { metalSpots: [{ x: 512, z: 512, metal: 2 }] };
+  const imageSwitch = () =>
+    panel().getByRole("switch", { name: "Metal map image" });
+  const metalField = () =>
+    screen.getByRole("textbox", {
+      name: "Metal map (-m)",
+      hidden: true,
+    }) as HTMLInputElement;
+  const openMetalSection = () =>
+    fireEvent.click(
+      screen.getByRole("button", { name: /^Metal\b/, expanded: false }),
+    );
+  const compile = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Compile" }));
+
+  it("is on for placed spots, and turns the metal map field off", async () => {
+    m.grid = metalGrid();
+    await setup({ doc: placed });
+    chooseMetal();
+    await waitFor(() =>
+      expect(imageSwitch().getAttribute("aria-checked")).toBe("true"),
+    );
+    openMetalSection();
+    expect(metalField().disabled).toBe(true);
+    expect(metalField().value).toBe("");
+    expect(metalField().placeholder).toBe("from the placed spots");
+
+    fireEvent.click(imageSwitch());
+    expect(metalField().disabled).toBe(false);
+    expect(metalField().value).toBe("/m/metalmap.png");
+  });
+
+  it("compiles the drawn spots, and the author's file with the switch off", async () => {
+    await setup({ doc: placed });
+    chooseMetal();
+    await waitFor(() =>
+      expect(imageSwitch().getAttribute("aria-checked")).toBe("true"),
+    );
+    compile();
+    await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(1));
+    const image = (
+      m.compile.mock.calls[0][0] as {
+        metalImage: { folder: string; width: number; cells: number[][] };
+      }
+    ).metalImage;
+    expect(image.folder).toBe("/m");
+    expect(image.width).toBe(64);
+    // 2 metal at 0.02 is a sum of 100, over the four samples round the spot.
+    expect(image.cells.map(([at, byte]) => [at, byte]).sort()).toEqual(
+      [31 * 64 + 31, 31 * 64 + 32, 32 * 64 + 31, 32 * 64 + 32].map((at) => [
+        at,
+        25,
+      ]),
+    );
+
+    fireEvent.click(imageSwitch());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Compile" })).toHaveProperty(
+        "disabled",
+        false,
+      ),
+    );
+    compile();
+    await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(2));
+    expect(m.compile.mock.calls[1][0]).toMatchObject({
+      metalImage: undefined,
+      opts: { metalmap: "/m/metalmap.png" },
+    });
+  });
+
+  it("does not compile a spot Max metal is too low for", async () => {
+    await setup({ doc: { metalSpots: [{ x: 512, z: 512, metal: 100000 }] } });
+    chooseMetal();
+    await waitFor(() =>
+      expect(imageSwitch().getAttribute("aria-checked")).toBe("true"),
+    );
+    compile();
+    expect(
+      (await screen.findAllByText(/Max metal is too low for it/)).length,
+    ).toBeGreaterThan(0);
+    expect(m.compile).not.toHaveBeenCalled();
   });
 });

@@ -12,7 +12,8 @@ import { plural, t } from "@lingui/core/macro";
 import { buildMapReport } from "@/content/mapCompatReport";
 import { formatList } from "@/lib/format";
 import type { Inspection } from "./bindings";
-import type { MapDoc, MapPoint } from "./mapDoc";
+import type { MapDoc, MapPoint, MetalSpot } from "./mapDoc";
+import type { UnfitReason, UnfitSpot } from "./metalImage";
 import type { CutOff, Heights } from "./playability";
 
 export type ProblemSection =
@@ -67,6 +68,8 @@ export interface ProblemInputs {
   /** The ground picture's size, which is the map's size in elmos. */
   texture: { width: number; height: number } | null;
   doc: MapDoc;
+  /** The spots the metal map drawn from them cannot hold. */
+  unfitSpots: UnfitSpot[];
   /** The document's features are written into the map file. */
   featuresInSmf: boolean;
   /** What was read from disk, or null while it has not been. */
@@ -381,10 +384,56 @@ function fileProblems({ facts, missing }: ProblemInputs): Problem[] {
   return out;
 }
 
+/** What is wrong with one spot the metal map cannot hold. */
+export function unfitSpotText(
+  spot: MetalSpot,
+  index: number,
+  why: UnfitReason,
+): string {
+  const number = index + 1;
+  const x = Math.round(spot.x);
+  const z = Math.round(spot.z);
+  const metal = Math.round(spot.metal * 100) / 100;
+  switch (why) {
+    case "low":
+      return t`Spot ${number} at X ${x}, Z ${z} gives ${metal} metal, and Max metal is too low for it.`;
+    case "crowded":
+      return t`Spot ${number} at X ${x}, Z ${z} has too little room for ${metal} metal. Move it away from its neighbour or the map's edge, or raise Max metal.`;
+    case "empty":
+      return t`Spot ${number} at X ${x}, Z ${z} gives no metal, so it cannot be written to the metal map.`;
+    case "outside":
+      return t`Spot ${number} at X ${x}, Z ${z} is outside the map, so it cannot be written to the metal map.`;
+  }
+}
+
+/** One error for each thing wrong, naming the first spot it is wrong with. */
+function unfitSpotProblems({ doc, unfitSpots }: ProblemInputs): Problem[] {
+  const reasons = new Set(unfitSpots.map((u) => u.why));
+  return [...reasons].flatMap((why) => {
+    const [first, ...rest] = unfitSpots.filter((u) => u.why === why);
+    const spot = doc.metalSpots[first.index];
+    if (!spot) return [];
+    const named = unfitSpotText(spot, first.index, why);
+    const more = rest.length;
+    return {
+      level: "error" as const,
+      text:
+        more > 0
+          ? `${named} ${plural(more, {
+              one: "# more spot has the same problem.",
+              other: "# more spots have the same problem.",
+            })}`
+          : named,
+      where: { tool: "metal" as const, at: spot },
+    };
+  });
+}
+
 /** Everything wrong with the map, errors first. */
 export function findProblems(inputs: ProblemInputs): Problem[] {
   const all = [
     ...featureNameProblems(inputs),
+    ...unfitSpotProblems(inputs),
     ...sizeProblems(inputs),
     ...settingProblems(inputs),
     ...placeProblems(inputs),

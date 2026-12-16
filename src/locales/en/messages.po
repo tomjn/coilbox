@@ -4174,6 +4174,10 @@ msgstr "{moduleName} names meshes the lifted model's geometry file does not hold
 msgid "{moduleName} names meshes this unit's geometry file does not hold."
 msgstr "{moduleName} names meshes this unit's geometry file does not hold."
 
+#: src/mapconv/problems.ts
+msgid "{more, plural, one {# more spot has the same problem.} other {# more spots have the same problem.}}"
+msgstr "{more, plural, one {# more spot has the same problem.} other {# more spots have the same problem.}}"
+
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 msgid "{moreCount} more. Type more of a name to find them."
 msgstr "{moreCount} more. Type more of a name to find them."
@@ -21347,6 +21351,10 @@ msgstr "From the orders and messages recorded during the match."
 msgid "from the placed features"
 msgstr "from the placed features"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "from the placed spots"
+msgstr "from the placed spots"
+
 #: src/content/replayEntries.ts
 msgid "From the replay"
 msgstr "From the replay"
@@ -27188,6 +27196,10 @@ msgstr "Metal made when on"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Metal map (-m)"
 msgstr "Metal map (-m)"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Metal map image"
+msgstr "Metal map image"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 msgid "Metal ordered by kind of unit"
@@ -40698,6 +40710,22 @@ msgstr "Splash falloff shape"
 msgid "Split new players"
 msgstr "Split new players"
 
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Max metal is too low for it."
+msgstr "Spot {number} at X {x}, Z {z} gives {metal} metal, and Max metal is too low for it."
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} gives no metal, so it cannot be written to the metal map."
+msgstr "Spot {number} at X {x}, Z {z} gives no metal, so it cannot be written to the metal map."
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Max metal."
+msgstr "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Max metal."
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
+msgstr "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "Spot with the largest gap"
 msgstr "Spot with the largest gap"
@@ -45090,6 +45118,10 @@ msgstr "The test mutator brings {conditionCount} conditions and {actionCount} ac
 #: src/lego/pages/components/TexturePicker.tsx
 msgid "The texture file has changed."
 msgstr "The texture file has changed."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The texture has not been read yet, so the metal map cannot be drawn."
+msgstr "The texture has not been read yet, so the metal map cannot be drawn."
 
 #: src/lego/sandboxReload.ts
 msgid "The texture is in a file the game did not start with, so relaunch to see it."
@@ -51077,6 +51109,10 @@ msgstr "Write stats to the server log"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Write the features"
 msgstr "Write the features"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Write the spots as"
+msgstr "Write the spots as"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Write the unit script"

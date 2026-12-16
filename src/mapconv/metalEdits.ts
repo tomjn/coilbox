@@ -3,9 +3,9 @@
  *
  * Every function takes the document's `metalSpots` and answers a new list, so a
  * change is one `change` call and one undo step. Positions are in elmos from the
- * map's north west corner. `metal` is the amount `findSpots` reports for a spot,
- * the sum of its cells' bytes, so a spot taken from the metal map and one typed
- * by hand mean the same thing.
+ * map's north west corner. `metal` is what an extractor covering the spot takes: the
+ * map's `maxMetal` times the sum of the metal map bytes under it, the figure
+ * `map_metal_layout.lua` gives too.
  *
  * The document keeps no link between a spot and its copies on the other side of
  * the symmetry, because `coilbox-map.json` holds a flat list. A spot's copies
@@ -68,9 +68,15 @@ export function snapToCell(
 }
 
 /** The spots `findSpots` found in a metal map, as the document keeps them: a
- *  position and an amount, without the cells they were found from. */
-export function docSpots(found: MetalSpot[]): MetalSpot[] {
-  return found.map(({ x, z, metal }) => ({ x, z, metal }));
+ *  position and an amount at the map's `maxMetal`, without the cells they were
+ *  found from. */
+export function docSpots(found: MetalSpot[], maxMetal: number): MetalSpot[] {
+  return found.map(({ x, z, metal }) => ({
+    x,
+    z,
+    // Rounded past what a byte can hold apart, to drop float noise.
+    metal: Math.round(metal * maxMetal * 1e6) / 1e6,
+  }));
 }
 
 const near = (a: MapPoint, b: MapPoint) =>

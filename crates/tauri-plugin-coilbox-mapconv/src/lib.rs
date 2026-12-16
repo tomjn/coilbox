@@ -15,6 +15,7 @@ mod map_doc;
 mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_write;
+mod metal_image;
 mod metal_layout;
 mod placer;
 mod project;
@@ -918,6 +919,7 @@ async fn mc_compile<R: Runtime>(
     app: AppHandle<R>,
     reg: State<'_, SharedRegistry>,
     opts: CompileOpts,
+    metal_image: Option<metal_image::Placed>,
     out_dir: String,
     run_id: String,
     on_log: Channel<LogLine>,
@@ -934,10 +936,10 @@ async fn mc_compile<R: Runtime>(
         return Ok(CliResult::err(format!("could not create output dir: {e}")));
     }
     let suffix = opts.out_suffix.clone();
-    let args = build_compile_args(&opts);
     let reg = reg.inner().clone();
     let cwd = out_dir.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
+        let args = build_compile_args(&metal_image::apply(opts, metal_image)?);
         run_blocking(bin, args, Some(cwd), run_id, reg, on_log)
     })
     .await;
@@ -2285,6 +2287,59 @@ mod tests {
                 "{name} came back upside down: {in_place} against {flipped}"
             );
         }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// #6076 end to end: write the drawn metal map, compile it, and read the
+    /// map's own metal map back. Every value `metalImage.ts` writes arrives,
+    /// and a sample on the image's top row is in the north of the map.
+    #[test]
+    #[ignore = "needs the SpringMapConvNG release folder holding mapcompile in COILBOX_MAPCONV_DIR"]
+    fn a_drawn_metal_map_compiles_with_north_at_the_top() {
+        let compile =
+            PathBuf::from(std::env::var("COILBOX_MAPCONV_DIR").unwrap()).join("mapcompile");
+        let root = temp_dir("placed-metal");
+        let (src, out) = (root.join("src"), root.join("out"));
+        for d in [&src, &out] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        image::RgbImage::new(1024, 1024)
+            .save(src.join("texture.png"))
+            .unwrap();
+
+        // Every byte but the three mapcompile misreads, along the north rows.
+        let cells: Vec<(u32, u8)> = (0..=255u8)
+            .filter(|v| ![91, 182, 203].contains(v))
+            .enumerate()
+            .map(|(i, v)| (i as u32, v))
+            .collect();
+        let opts: CompileOpts = serde_json::from_value(serde_json::json!({
+            "maintexture": src.join("texture.png"),
+            "outSuffix": "placed",
+        }))
+        .unwrap();
+        let opts = metal_image::apply(
+            opts,
+            Some(metal_image::Placed {
+                folder: src.to_string_lossy().into_owned(),
+                width: 64,
+                height: 64,
+                cells: cells.clone(),
+            }),
+        )
+        .unwrap();
+        let args = build_compile_args(&opts);
+        run(
+            &compile,
+            &out,
+            &args.iter().map(String::as_str).collect::<Vec<_>>(),
+        );
+
+        let mut want = vec![0u8; 64 * 64];
+        for (at, byte) in cells {
+            want[at as usize] = byte;
+        }
+        assert_eq!(read_layers(&out.join("placed.smf")).metal, want);
         let _ = std::fs::remove_dir_all(&root);
     }
 

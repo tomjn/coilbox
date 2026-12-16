@@ -88,6 +88,16 @@ export function featuresOutput(doc: MapDoc): FeaturesOutput {
   return chosen === "smf" || chosen === "lua" ? chosen : "none";
 }
 
+/**
+ * Whether Compile draws the metal map from the placed spots. A project that has
+ * placed spots and has not chosen does.
+ */
+export function metalImageOutput(doc: MapDoc): boolean {
+  const chosen = doc.outputs.metalImage;
+  if (chosen === undefined) return doc.metalSpots.length > 0;
+  return chosen === true;
+}
+
 /** A document with nothing placed. */
 export function emptyMapDoc(): MapDoc {
   return {

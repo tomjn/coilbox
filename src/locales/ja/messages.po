@@ -5072,6 +5072,10 @@ msgstr "{moduleName} は、持ち上げたモデルの形状ファイルにな�
 msgid "{moduleName} names meshes this unit's geometry file does not hold."
 msgstr "{moduleName} は、このユニットの形状ファイルにないメッシュを指定しています。"
 
+#: src/mapconv/problems.ts
+msgid "{more, plural, one {# more spot has the same problem.} other {# more spots have the same problem.}}"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 #, fuzzy
 msgid "{moreCount} more. Type more of a name to find them."
@@ -25911,6 +25915,10 @@ msgstr "試合中に記録された命令とメッセージから。"
 msgid "from the placed features"
 msgstr ""
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "from the placed spots"
+msgstr ""
+
 #: src/content/replayEntries.ts
 #, fuzzy
 msgid "From the replay"
@@ -32973,6 +32981,10 @@ msgstr "オン時のメタル生産量"
 #, fuzzy
 msgid "Metal map (-m)"
 msgstr "メタルマップ (-m)"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Metal map image"
+msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -49387,6 +49399,22 @@ msgstr "範囲ダメージの減衰形状"
 msgid "Split new players"
 msgstr ""
 
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Max metal is too low for it."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} gives no metal, so it cannot be written to the metal map."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Max metal."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
+msgstr ""
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "Spot with the largest gap"
@@ -54682,6 +54710,10 @@ msgstr "テスト用ミューテーターは {conditionCount} 個の条件と {a
 #, fuzzy
 msgid "The texture file has changed."
 msgstr "テクスチャのファイルが変更されました。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The texture has not been read yet, so the metal map cannot be drawn."
+msgstr ""
 
 #: src/lego/sandboxReload.ts
 #, fuzzy
@@ -61941,6 +61973,10 @@ msgstr "統計をサーバーログに書き込む"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Write the features"
+msgstr ""
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Write the spots as"
 msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
