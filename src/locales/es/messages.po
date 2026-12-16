@@ -737,6 +737,11 @@ msgstr "{0, plural, one {# orden de fábrica nombra una unidad que no} other {# 
 msgid "{0, plural, one {# factory queue order has no position and is not drawn.} other {# factory queue orders have no position and are not drawn.}}"
 msgstr "{0, plural, one {# orden de la cola de fábrica no tiene posición y no se dibuja.} other {# órdenes de la cola de fábrica no tienen posición y no se dibujan.}}"
 
+#. placeholder {0}: strays.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
+msgstr ""
+
 #. placeholder {0}: fields.length
 #. placeholder {0}: section.rows.length
 #: src/play/PresetChanges.tsx
@@ -844,6 +849,11 @@ msgstr "{0, plural, one {# derrota} other {# derrotas}}"
 #. placeholder {0}: counts.maps
 #: src/content/pages/components/FolderRow.tsx
 msgid "{0, plural, one {# map} other {# maps}}"
+msgstr ""
+
+#. placeholder {0}: spots.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# metal spot is outside the map.} other {# metal spots are outside the map.}}"
 msgstr ""
 
 #. placeholder {0}: metal.spotCount
@@ -986,6 +996,11 @@ msgstr "{0, plural, one {# plantilla añadida. Cárgala desde Un jugador → Pla
 #, fuzzy
 msgid "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
 msgstr "{0, plural, one {# problema en `home`} other {# problemas en `home`}}"
+
+#. placeholder {0}: problems.length
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "{0, plural, one {# problem} other {# problems}}"
+msgstr ""
 
 #. placeholder {0}: counts.projectiles
 #: src/content/pages/components/ReplayMapUnits.tsx
@@ -23535,6 +23550,10 @@ msgstr "Edificios equivalentes"
 msgid "Err"
 msgstr "Err"
 
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "Error"
+msgstr ""
+
 #: src/general/ErrorBoundary.tsx
 #, fuzzy
 msgid "Error details"
@@ -24964,6 +24983,10 @@ msgstr "Corregir"
 #, fuzzy
 msgid "Fix colours"
 msgstr "Corregir colores"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Fix the errors in the problems list to package the map."
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -32245,7 +32268,7 @@ msgstr "gráfico lateral del mapa"
 msgid "Map size"
 msgstr "Tamaño del mapa"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Map sizes"
 msgstr "Tamaños del mapa"
@@ -32307,6 +32330,14 @@ msgstr "Mapa: {title}"
 #, fuzzy
 msgid "mapinfo.lua keys the engine warns on"
 msgstr "Claves de mapinfo.lua por las que avisa el motor"
+
+#: src/mapconv/problems.ts
+msgid "mapinfo.lua names {path}, which is not in the folder."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "mapinfo.lua sets what the engine warns about: {keys}"
+msgstr ""
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/ProjectsPage.tsx
@@ -32994,7 +33025,7 @@ msgstr "Militar"
 msgid "Min height (-minh)"
 msgstr "Altura mínima (-minh)"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/problems.ts
 #, fuzzy
 msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
 msgstr "La altura mínima ({minHeight}) es igual o mayor que la máxima ({maxHeight}), así que el terreno quedará plano o invertido. Pon la mínima por debajo de la máxima."
@@ -41473,6 +41504,7 @@ msgid "Private note, only visible to you…"
 msgstr "Nota privada, solo la ves tú…"
 
 #: src/lego/pages/components/ProblemsButton.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Problems"
 msgstr "Problemas"
@@ -47842,6 +47874,7 @@ msgstr "Disparos por ráfaga"
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/ViewportBar.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Show"
 msgstr "Mostrar"
@@ -50750,6 +50783,22 @@ msgstr "Equipo {number}"
 msgid "Team {team}"
 msgstr "Equipo {team}"
 
+#: src/mapconv/problems.ts
+msgid "Team {team} is cut off from the other starts for {named} and {more} more."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Team {team} is cut off from the other starts for {named}."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Team {team} starts outside the map."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Team {team} starts under water."
+msgstr ""
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Team {team} X"
@@ -50964,7 +51013,7 @@ msgstr "archivo de texto; un objeto por línea: [tdfname] [x] [y] [z] [rotation]
 msgid "Texture"
 msgstr "Textura"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/problems.ts
 #, fuzzy
 msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "La textura mide {textureWidth} × {textureHeight} px, y cada lado debe ser múltiplo de 1024. Es probable que mapcompile la rechace."
@@ -51992,6 +52041,10 @@ msgstr "La velocidad máxima que el repulsor puede dar a un proyectil desviado."
 msgid "The feature left behind on death."
 msgstr "El objeto del mapa que deja al morir."
 
+#: src/mapconv/problems.ts
+msgid "The feature name {name} is over 31 characters, and the engine crashes loading a map file that holds it."
+msgstr ""
+
 #. placeholder {0}: features.errors[0]
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The features could not be read: {0}"
@@ -52480,6 +52533,10 @@ msgstr "el índice del archivo de geometría no se puede leer"
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "No se puede llegar al objetivo \"{goal}\" desde el inicio \"{start}\"."
 
+#: src/mapconv/problems.ts
+msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
+
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "the ground"
 msgstr ""
@@ -52532,6 +52589,10 @@ msgstr "No se pudieron listar los mapas hechos a mano. {reason}"
 #, fuzzy
 msgid "The height a gunship holds above the ground."
 msgstr "La altura que mantiene una cañonera sobre el suelo."
+
+#: src/mapconv/problems.ts
+msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -53269,6 +53330,10 @@ msgstr "No se pudieron leer las carpetas de mapas. {failure}"
 msgid "The map for this warpath could not be generated."
 msgstr "No se pudo generar el mapa de esta senda de guerra."
 
+#: src/mapconv/problems.ts
+msgid "The map has fewer than two start positions."
+msgstr ""
+
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
@@ -53279,10 +53344,18 @@ msgstr "El mapa tiene sus propias teclas para recorrer lo colocado, moverlo, gir
 msgid "The map has no location \"{id}\"."
 msgstr "El mapa no tiene la ubicación \"{id}\"."
 
+#: src/mapconv/problems.ts
+msgid "The map has no name."
+msgstr ""
+
 #: src/runlite/mapRun.ts
 #, fuzzy
 msgid "The map has no two locations joined by a link."
 msgstr "El mapa no tiene dos ubicaciones unidas por un enlace."
+
+#: src/mapconv/problems.ts
+msgid "The map has no version."
+msgstr ""
 
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
@@ -53405,6 +53478,14 @@ msgstr ""
 msgid "The metal map has no metal."
 msgstr "El mapa de metal no tiene metal."
 
+#: src/mapconv/problems.ts
+msgid "The metal map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The metal map is upside down compared with {smf}, which puts its metal on the wrong side of the map. Decompile the map again."
+msgstr ""
+
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
 msgid "The middle of the model's bounding box, re-measured as the unit changes. Changing anything above takes it over."
@@ -53414,6 +53495,10 @@ msgstr "El centro de la caja delimitadora del modelo, que se vuelve a medir cuan
 #, fuzzy
 msgid "The minimap could not be read: {failure}"
 msgstr "No se pudo leer el minimapa: {failure}"
+
+#: src/mapconv/problems.ts
+msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
+msgstr ""
 
 #: src/downloads/failureReason.ts
 #, fuzzy
@@ -54382,6 +54467,14 @@ msgstr "Las estrellas nunca cambian. La semilla fija las facciones, dónde empie
 msgid "The start and the goal are both \"{place}\". They must be different locations."
 msgstr "El inicio y el objetivo son ambos \"{place}\". Deben ser ubicaciones distintas."
 
+#: src/mapconv/problems.ts
+msgid "The start box {name} has a corner outside the map."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The start box {name} has no start point."
+msgstr ""
+
 #: src/runlite/unitLimit.ts
 #, fuzzy
 msgid "The start unit for {sideName}, {startUnit}, is not one of the units in {gameName}, so coilbox cannot limit your units. Rewards will offer perks only and every unit will be available from the first battle."
@@ -54546,6 +54639,10 @@ msgstr "el {field} de la pista es {found}, y esta versión lee {expected}"
 #, fuzzy
 msgid "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
 msgstr "El disparador en el que estabas ya no existe. Elige uno de la lista o retrocede un paso para recuperarlo."
+
+#: src/mapconv/problems.ts
+msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
 
 #: src/lego/skeletonEdit.ts
 #, fuzzy
@@ -59994,6 +60091,10 @@ msgstr "La pared debe ser mayor que 0 y menor que el radio."
 #, fuzzy
 msgid "Warlord"
 msgstr "Señor de la guerra"
+
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "Warning"
+msgstr ""
 
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/UnitCheckResult.tsx

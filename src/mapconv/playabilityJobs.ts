@@ -1,7 +1,9 @@
 import {
+  cutOffStarts,
   measurePlayability,
   type Playability,
   type PlayabilityJob,
+  type ReachJob,
 } from "./playability";
 import {
   paintTerrain,
@@ -78,6 +80,22 @@ export function paintOffThread(
     paintTerrain,
     () =>
       new Worker(new URL("./terrainLayers.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    signal,
+  );
+}
+
+/** {@link cutOffStarts} off the main thread. */
+export function reachOffThread(
+  job: ReachJob,
+  signal?: AbortSignal,
+): Promise<ReturnType<typeof cutOffStarts>> {
+  return offThread(
+    job,
+    cutOffStarts,
+    () =>
+      new Worker(new URL("./reach.worker.ts", import.meta.url), {
         type: "module",
       }),
     signal,

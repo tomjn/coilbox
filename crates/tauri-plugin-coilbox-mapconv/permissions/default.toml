@@ -20,6 +20,7 @@ permissions = [
   "allow-mc-write-splats",
   "allow-mc-package-map",
   "allow-mc-package-list",
+  "allow-mc-inspect-project",
   "allow-mc-package-add",
   "allow-mc-package-remove",
   "allow-mc-write-gadget-handler",

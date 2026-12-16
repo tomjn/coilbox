@@ -606,6 +606,11 @@ msgstr "{0, plural, one {# factory order names a unit that does not} other {# fa
 msgid "{0, plural, one {# factory queue order has no position and is not drawn.} other {# factory queue orders have no position and are not drawn.}}"
 msgstr "{0, plural, one {# factory queue order has no position and is not drawn.} other {# factory queue orders have no position and are not drawn.}}"
 
+#. placeholder {0}: strays.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
+msgstr "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
+
 #. placeholder {0}: fields.length
 #. placeholder {0}: section.rows.length
 #: src/play/PresetChanges.tsx
@@ -701,6 +706,11 @@ msgstr "{0, plural, one {# loss} other {# losses}}"
 #: src/content/pages/components/FolderRow.tsx
 msgid "{0, plural, one {# map} other {# maps}}"
 msgstr "{0, plural, one {# map} other {# maps}}"
+
+#. placeholder {0}: spots.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# metal spot is outside the map.} other {# metal spots are outside the map.}}"
+msgstr "{0, plural, one {# metal spot is outside the map.} other {# metal spots are outside the map.}}"
 
 #. placeholder {0}: metal.spotCount
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -820,6 +830,11 @@ msgstr "{0, plural, one {# preset added. Load it from Singleplayer → Presets.}
 #: src/profile/health.ts
 msgid "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
 msgstr "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
+
+#. placeholder {0}: problems.length
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "{0, plural, one {# problem} other {# problems}}"
+msgstr "{0, plural, one {# problem} other {# problems}}"
 
 #. placeholder {0}: counts.projectiles
 #: src/content/pages/components/ReplayMapUnits.tsx
@@ -19393,6 +19408,10 @@ msgstr "Equivalent buildings"
 msgid "Err"
 msgstr "Err"
 
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "Error"
+msgstr "Error"
+
 #: src/general/ErrorBoundary.tsx
 msgid "Error details"
 msgstr "Error details"
@@ -20563,6 +20582,10 @@ msgstr "Fix"
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Fix colours"
 msgstr "Fix colours"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Fix the errors in the problems list to package the map."
+msgstr "Fix the errors in the problems list to package the map."
 
 #: src/profile/health.ts
 msgid "Fix the files in .coilbox/locales/<code>/. A pack is pack.json and the messages.json that lingui compile --namespace json writes."
@@ -26566,7 +26589,7 @@ msgstr "map side graphic"
 msgid "Map size"
 msgstr "Map size"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 msgid "Map sizes"
 msgstr "Map sizes"
 
@@ -26618,6 +26641,14 @@ msgstr "Map: {title}"
 #: src/content/mapCompatReport.ts
 msgid "mapinfo.lua keys the engine warns on"
 msgstr "mapinfo.lua keys the engine warns on"
+
+#: src/mapconv/problems.ts
+msgid "mapinfo.lua names {path}, which is not in the folder."
+msgstr "mapinfo.lua names {path}, which is not in the folder."
+
+#: src/mapconv/problems.ts
+msgid "mapinfo.lua sets what the engine warns about: {keys}"
+msgstr "mapinfo.lua sets what the engine warns about: {keys}"
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/ProjectsPage.tsx
@@ -27193,7 +27224,7 @@ msgstr "Military"
 msgid "Min height (-minh)"
 msgstr "Min height (-minh)"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/problems.ts
 msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
 msgstr "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
 
@@ -34143,6 +34174,7 @@ msgid "Private note, only visible to you…"
 msgstr "Private note, only visible to you…"
 
 #: src/lego/pages/components/ProblemsButton.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 msgid "Problems"
 msgstr "Problems"
 
@@ -39393,6 +39425,7 @@ msgstr "Shots per burst"
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/ViewportBar.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 msgid "Show"
 msgstr "Show"
 
@@ -41794,6 +41827,22 @@ msgstr "Team {number}"
 msgid "Team {team}"
 msgstr "Team {team}"
 
+#: src/mapconv/problems.ts
+msgid "Team {team} is cut off from the other starts for {named} and {more} more."
+msgstr "Team {team} is cut off from the other starts for {named} and {more} more."
+
+#: src/mapconv/problems.ts
+msgid "Team {team} is cut off from the other starts for {named}."
+msgstr "Team {team} is cut off from the other starts for {named}."
+
+#: src/mapconv/problems.ts
+msgid "Team {team} starts outside the map."
+msgstr "Team {team} starts outside the map."
+
+#: src/mapconv/problems.ts
+msgid "Team {team} starts under water."
+msgstr "Team {team} starts under water."
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Team {team} X"
 msgstr "Team {team} X"
@@ -41973,7 +42022,7 @@ msgstr "text file; one feature per line: [tdfname] [x] [y] [z] [rotation]"
 msgid "Texture"
 msgstr "Texture"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/problems.ts
 msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
 
@@ -42811,6 +42860,10 @@ msgstr "The fastest speed the repulsor can impart to a deflected projectile."
 msgid "The feature left behind on death."
 msgstr "The feature left behind on death."
 
+#: src/mapconv/problems.ts
+msgid "The feature name {name} is over 31 characters, and the engine crashes loading a map file that holds it."
+msgstr "The feature name {name} is over 31 characters, and the engine crashes loading a map file that holds it."
+
 #. placeholder {0}: features.errors[0]
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The features could not be read: {0}"
@@ -43211,6 +43264,10 @@ msgstr "the geometry file's index is not readable"
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 
+#: src/mapconv/problems.ts
+msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr "The grass map is {width} × {height}px, which is not the shape of the ground picture."
+
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "the ground"
 msgstr "the ground"
@@ -43254,6 +43311,10 @@ msgstr "The hand-made maps could not be listed. {reason}"
 #: src/content/unitFieldNotes.ts
 msgid "The height a gunship holds above the ground."
 msgstr "The height a gunship holds above the ground."
+
+#: src/mapconv/problems.ts
+msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
+msgstr "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
 
 #: src/profile/health.ts
 msgid "The home page shows no start card: {startIssue}."
@@ -43884,6 +43945,10 @@ msgstr "The map folders could not be read. {failure}"
 msgid "The map for this warpath could not be generated."
 msgstr "The map for this warpath could not be generated."
 
+#: src/mapconv/problems.ts
+msgid "The map has fewer than two start positions."
+msgstr "The map has fewer than two start positions."
+
 #: src/scenario/pages/components/ShortcutsList.tsx
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
 msgstr "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
@@ -43892,9 +43957,17 @@ msgstr "The map has its own keys for stepping through what is placed, moving it,
 msgid "The map has no location \"{id}\"."
 msgstr "The map has no location \"{id}\"."
 
+#: src/mapconv/problems.ts
+msgid "The map has no name."
+msgstr "The map has no name."
+
 #: src/runlite/mapRun.ts
 msgid "The map has no two locations joined by a link."
 msgstr "The map has no two locations joined by a link."
+
+#: src/mapconv/problems.ts
+msgid "The map has no version."
+msgstr "The map has no version."
 
 #: src/scenario/pages/components/useMapKeyboard.ts
 msgid "The map is not drawn yet."
@@ -43999,6 +44072,14 @@ msgstr "The metal map could not be read: {0}"
 msgid "The metal map has no metal."
 msgstr "The metal map has no metal."
 
+#: src/mapconv/problems.ts
+msgid "The metal map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr "The metal map is {width} × {height}px, which is not the shape of the ground picture."
+
+#: src/mapconv/problems.ts
+msgid "The metal map is upside down compared with {smf}, which puts its metal on the wrong side of the map. Decompile the map again."
+msgstr "The metal map is upside down compared with {smf}, which puts its metal on the wrong side of the map. Decompile the map again."
+
 #: src/lego/pages/components/AimPointPanel.tsx
 msgid "The middle of the model's bounding box, re-measured as the unit changes. Changing anything above takes it over."
 msgstr "The middle of the model's bounding box, re-measured as the unit changes. Changing anything above takes it over."
@@ -44006,6 +44087,10 @@ msgstr "The middle of the model's bounding box, re-measured as the unit changes.
 #: src/content/mapImage.ts
 msgid "The minimap could not be read: {failure}"
 msgstr "The minimap could not be read: {failure}"
+
+#: src/mapconv/problems.ts
+msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
+msgstr "The minimap is {width} × {height}px. It must be 1024 × 1024."
 
 #: src/downloads/failureReason.ts
 msgid "the mirror"
@@ -44801,6 +44886,14 @@ msgstr "The stars never change. The seed sets the factions, where your enemies s
 msgid "The start and the goal are both \"{place}\". They must be different locations."
 msgstr "The start and the goal are both \"{place}\". They must be different locations."
 
+#: src/mapconv/problems.ts
+msgid "The start box {name} has a corner outside the map."
+msgstr "The start box {name} has a corner outside the map."
+
+#: src/mapconv/problems.ts
+msgid "The start box {name} has no start point."
+msgstr "The start box {name} has no start point."
+
 #: src/runlite/unitLimit.ts
 msgid "The start unit for {sideName}, {startUnit}, is not one of the units in {gameName}, so coilbox cannot limit your units. Rewards will offer perks only and every unit will be available from the first battle."
 msgstr "The start unit for {sideName}, {startUnit}, is not one of the units in {gameName}, so coilbox cannot limit your units. Rewards will offer perks only and every unit will be available from the first battle."
@@ -44937,6 +45030,10 @@ msgstr "the track's {field} is {found}, and this build reads {expected}"
 #: src/scenario/pages/components/TriggerPanel.tsx
 msgid "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
 msgstr "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
+
+#: src/mapconv/problems.ts
+msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr "The type map is {width} × {height}px, which is not the shape of the ground picture."
 
 #: src/lego/skeletonEdit.ts
 msgid "the unit"
@@ -49424,6 +49521,10 @@ msgstr "Wall must be above 0 and below the radius."
 #: src/runlite/pages/components/EncounterOverlay.tsx
 msgid "Warlord"
 msgstr "Warlord"
+
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "Warning"
+msgstr "Warning"
 
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/UnitCheckResult.tsx

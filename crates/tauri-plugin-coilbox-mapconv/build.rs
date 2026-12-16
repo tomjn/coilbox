@@ -20,6 +20,7 @@ const COMMANDS: &[&str] = &[
     "mc_write_splats",
     "mc_package_map",
     "mc_package_list",
+    "mc_inspect_project",
     "mc_package_add",
     "mc_package_remove",
     "mc_write_gadget_handler",
