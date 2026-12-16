@@ -965,6 +965,11 @@ msgstr "{0, plural, one {# archivo parcial} other {# archivos parciales}}"
 msgid "{0, plural, one {# piece} other {# pieces}}"
 msgstr "{0, plural, one {# parte} other {# partes}}"
 
+#. placeholder {0}: report.skippedPixels
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "{0, plural, one {# pixel names no line in the feature list.} other {# pixels name no line in the feature list.}}"
+msgstr ""
+
 #. placeholder {0}: fit.placedMobile
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -1255,6 +1260,11 @@ msgstr ""
 msgid "{0, plural, one {Added \"{addedName}\". This game doesn't have this unit, so it was left out: {dropped}.} other {Added \"{addedName}\". This game doesn't have these units, so they were left out: {dropped}.}}"
 msgstr "{0, plural, one {Se añadió “{addedName}”. Este juego no tiene esta unidad, así que se omitió: {dropped}.} other {Se añadió “{addedName}”. Este juego no tiene estas unidades, así que se omitieron: {dropped}.}}"
 
+#. placeholder {0}: report.added
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "{0, plural, one {Added # feature.} other {Added # features.}}"
+msgstr ""
+
 #. placeholder {0}: added.length
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "{0, plural, one {Added a replay to your library} other {Added # replays to your library}}"
@@ -1355,6 +1365,11 @@ msgstr "{0, plural, one {Su # repetición se queda en tu biblioteca.} other {Sus
 msgid "{0, plural, one {Kept the changes to # file and deleted the backups.} other {Kept the changes to # files and deleted the backups.}}"
 msgstr "{0, plural, one {Se conservaron los cambios en # archivo y se eliminaron las copias de seguridad.} other {Se conservaron los cambios en # archivos y se eliminaron las copias de seguridad.}}"
 
+#. placeholder {0}: report.offMap
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "{0, plural, one {Left out # feature that is off the map.} other {Left out # features that are off the map.}}"
+msgstr ""
+
 #. placeholder {0}: icons.length
 #: src/profile/health.ts
 #, fuzzy
@@ -1420,6 +1435,11 @@ msgstr "{0, plural, one {Buscar entre # jugador…} other {Buscar entre # jugado
 #, fuzzy
 msgid "{0, plural, one {Showing the first {SHOWN_ROWS} of # unit. All of them still apply.} other {Showing the first {SHOWN_ROWS} of # units. All of them still apply.}}"
 msgstr "{0, plural, one {Se muestran las primeras {SHOWN_ROWS} de # unidad. Todas siguen aplicándose.} other {Se muestran las primeras {SHOWN_ROWS} de # unidades. Todas siguen aplicándose.}}"
+
+#. placeholder {0}: report.skippedLines
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "{0, plural, one {Skipped # line.} other {Skipped # lines.}}"
+msgstr ""
 
 #. placeholder {0}: teams.decided
 #: src/content/pages/components/MapRecords.tsx
@@ -24530,6 +24550,14 @@ msgstr ""
 msgid "Feature"
 msgstr ""
 
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Feature list"
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Feature map"
+msgstr ""
+
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 msgid "Feature name"
 msgstr ""
@@ -28461,6 +28489,7 @@ msgstr "Imagen o vídeo"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
 msgid "Images"
@@ -28510,6 +28539,7 @@ msgstr "Volumen del sonido de impacto (bajo el agua)"
 #: src/deeplink/pages/ImportSection.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/ScriptTab.tsx
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ScenarioImportButton.tsx
@@ -28620,6 +28650,10 @@ msgstr "Importar desafío"
 #, fuzzy
 msgid "Import details"
 msgstr "Detalles de la importación"
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Import features"
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -31985,6 +32019,10 @@ msgstr "Llamadas de Lua a API quitadas o cambiadas"
 #, fuzzy
 msgid "Lua console"
 msgstr "Consola Lua"
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Lua files"
+msgstr ""
 
 #: src/content/pages/components/LuaRepl.tsx
 #, fuzzy
@@ -40765,6 +40803,10 @@ msgstr "unidad colocada"
 msgid "Placeholder amounts. Set your game's."
 msgstr "Cantidades provisionales. Pon las de tu juego."
 
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Placement file"
+msgstr ""
+
 #: src/scenario/triggerTypes.ts
 #, fuzzy
 msgid "Places a base that appears from a trigger: its terrain changes, then its buildings."
@@ -41979,6 +42021,14 @@ msgstr ""
 #, fuzzy
 msgid "Putting the buildings back leaves the queues as they are. A building remembers what it was drawn as and a queue does not, so convert to the side they came from to put those back."
 msgstr "Restaurar los edificios deja las colas como están. Un edificio recuerda cómo se dibujó y una cola no, así que convierte a la facción de la que venían para restaurarlas."
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "PyMapConv feature map"
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "PyMapConv placement file"
+msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -49519,6 +49569,14 @@ msgstr "Mapa o archivo comprimido de Spring"
 msgid "Spring model"
 msgstr "Modelo de Spring"
 
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "SpringBoard model"
+msgstr ""
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "SpringBoard model.lua"
+msgstr ""
+
 #: src/downloads/index.ts
 #, fuzzy
 msgid "Springfiles"
@@ -51233,6 +51291,10 @@ msgstr "texto"
 msgid "text file; one feature per line: [tdfname] [x] [y] [z] [rotation]"
 msgstr "archivo de texto; un objeto por línea: [tdfname] [x] [y] [z] [rotation]"
 
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Text files"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
@@ -51698,6 +51760,10 @@ msgstr "La partida nunca devolvió {slotName}, tras {seconds} s de espera."
 #, fuzzy
 msgid "The biggest footprint this transport will pick up."
 msgstr "La huella más grande que recogerá este transporte."
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "The blue channel is now the grass map."
+msgstr ""
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -59710,6 +59776,10 @@ msgstr ""
 msgid "Use the {0} spots in the metal map"
 msgstr ""
 
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "Use the blue channel as the grass map"
+msgstr ""
+
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
 msgid "Use the bounding box"
@@ -60979,6 +61049,10 @@ msgstr "Cómo se llama este proyecto y para qué es."
 #, fuzzy
 msgid "What this unit is painted with. Its UV map points onto this image, so a different one is a different look rather than a remap."
 msgstr "Con qué se pinta esta unidad. Su mapa UV apunta a esta imagen, así que otra distinta es otro aspecto, no un cambio de mapeado."
+
+#: src/mapconv/pages/components/ImportFeaturesFields.tsx
+msgid "What to import"
+msgstr ""
 
 #: src/multiplayer/admin/ServerAdminHelp.tsx
 #, fuzzy

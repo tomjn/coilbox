@@ -54,6 +54,9 @@ const m = vi.hoisted(() => ({
   hook: vi.fn(),
   editing: null as null | Editing,
   brush: null as null | Brush,
+  saved: null as unknown,
+  importFeatures: vi.fn(),
+  writeGrass: vi.fn(),
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -89,6 +92,8 @@ vi.mock("../bindings", () => ({
   mcReadMapDoc: async () => ({ text: m.docText }),
   mcWriteMapDoc: async () => {},
   mcReadMetalLayout: async () => ({ spots: [] }),
+  mcImportFeatures: m.importFeatures,
+  mcWriteGrassMap: m.writeGrass,
   mcImageInfo: async () => ({ width: 2, height: 2 }),
   mcImageGrid: async ({ channel }: { channel: string }) => ({
     width: 2,
@@ -140,7 +145,12 @@ vi.mock("@/content/useGameUnits", () => ({
   useGameUnits: () => ({ units: [] }),
 }));
 vi.mock("../drafts", () => ({
-  useCompileDraft: () => [m.draft, () => {}],
+  useCompileDraft: () => [
+    m.draft,
+    (next: unknown) => {
+      m.saved = next;
+    },
+  ],
 }));
 vi.mock("../projects", () => ({
   useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
@@ -709,5 +719,92 @@ describe("scattering from an image", () => {
     expect(m.editing?.features).toEqual([rock(8, 8, 0)]);
     expect((undo() as HTMLButtonElement).disabled).toBe(true);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("importing from another tool", () => {
+  const read = (more: object = {}) => ({
+    features: [
+      { name: "rock", x: 4, z: 12, rot: 90 },
+      { name: "GeoVent", x: 20, z: 28, rot: null },
+      { name: "rock", x: 4096, z: 12, rot: 0 },
+    ],
+    skippedLines: 2,
+    skippedPixels: 0,
+    errors: ["list.txt line 3: expected a name"],
+    grass: false,
+    ...more,
+  });
+  const openImport = () =>
+    fireEvent.click(panel().getByRole("button", { name: "Import" }));
+  const type = (label: string, value: string) =>
+    fireEvent.change(panel().getByRole("textbox", { name: label }), {
+      target: { value },
+    });
+  async function importMap() {
+    openImport();
+    type("Feature map", "/tools/featuremap.png");
+    type("Feature list", "/tools/list.txt");
+    fireEvent.click(panel().getByRole("button", { name: "Import features" }));
+    await panel().findByRole("status");
+  }
+
+  it("adds what was read as one undo step and says how many", async () => {
+    m.importFeatures.mockResolvedValue(read());
+    await setup({ doc: { features: [rock(1, 2)] } });
+    chooseFeatures();
+    await importMap();
+    expect(m.importFeatures).toHaveBeenCalledWith({
+      source: "featureMap",
+      path: "/tools/featuremap.png",
+      listPath: "/tools/list.txt",
+      textureWidth: 1024,
+      textureHeight: 1024,
+    });
+    expect(m.editing?.features).toHaveLength(3);
+    const status = panel().getByRole("status").textContent;
+    expect(status).toContain("Added 2 features.");
+    expect(status).toContain("Skipped 2 lines.");
+    expect(status).toContain("Left out 1 feature that is off the map.");
+    expect(status).toContain("list.txt line 3");
+    fireEvent.click(undo());
+    expect(m.editing?.features).toEqual([rock(1, 2)]);
+  });
+
+  it("points the grass map at the written blue channel", async () => {
+    m.importFeatures.mockResolvedValue(read({ grass: true }));
+    m.writeGrass.mockResolvedValue({ path: "/m/coilbox-grass.png" });
+    await setup();
+    chooseFeatures();
+    await importMap();
+    fireEvent.click(
+      panel().getByRole("button", {
+        name: "Use the blue channel as the grass map",
+      }),
+    );
+    await panel().findByText("The blue channel is now the grass map.");
+    expect(m.writeGrass).toHaveBeenCalledWith({
+      folder: "/m",
+      featureMap: "/tools/featuremap.png",
+    });
+    await waitFor(() =>
+      expect(m.saved).toMatchObject({
+        advanced: { vegmap: "/m/coilbox-grass.png" },
+      }),
+    );
+  });
+
+  it("shows why a file was refused and adds nothing", async () => {
+    m.importFeatures.mockRejectedValue(new Error("This map needs 128 x 128"));
+    await setup();
+    chooseFeatures();
+    openImport();
+    type("Feature map", "/tools/featuremap.png");
+    type("Feature list", "/tools/list.txt");
+    fireEvent.click(panel().getByRole("button", { name: "Import features" }));
+    expect((await panel().findByRole("alert")).textContent).toBe(
+      "This map needs 128 x 128",
+    );
+    expect(m.editing?.features).toEqual([]);
   });
 });

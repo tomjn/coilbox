@@ -18,6 +18,7 @@ import {
   type ImageChannel,
   type ImageChannels,
 } from "../../scatterImage";
+import type { FeatureImportState } from "./useFeatureImport";
 
 /** Whether the author places features by hand, scatters them with the brush,
  *  or scatters them from an image. */
@@ -81,6 +82,8 @@ export interface FeatureToolState {
    *  not have. */
   scatterNeedsHeights: boolean;
   image: ImageScatterState;
+  /** Reading another tool's files (issue #6086). */
+  importer: FeatureImportState;
 }
 
 const NONE: FeatureToolState = {
@@ -114,6 +117,20 @@ const NONE: FeatureToolState = {
     error: null,
     placed: [],
     apply: () => {},
+  },
+  importer: {
+    source: "featureMap",
+    setSource: () => {},
+    path: "",
+    setPath: () => {},
+    listPath: "",
+    setListPath: () => {},
+    ready: false,
+    busy: false,
+    error: null,
+    report: null,
+    run: () => {},
+    saveGrass: () => {},
   },
 };
 

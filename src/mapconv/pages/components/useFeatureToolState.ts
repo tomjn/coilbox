@@ -32,6 +32,7 @@ import {
   type FeatureToolState,
 } from "./featureToolContext";
 import { useFeatureEditing } from "./useFeatureEditing";
+import { type FeatureImportTarget, useFeatureImport } from "./useFeatureImport";
 import { useFeatureSelectionLayer } from "./useFeatureSelectionLayer";
 import { useImageScatter } from "./useImageScatter";
 import { useScatterBrush } from "./useScatterBrush";
@@ -47,6 +48,7 @@ export function useFeatureToolState({
   rule,
   files,
   ground,
+  project,
 }: {
   /** The Features tool is on and the document has been read. */
   active: boolean;
@@ -64,6 +66,8 @@ export function useFeatureToolState({
   >;
   /** What the scatter brush keeps features off. */
   ground: ScatterGround;
+  /** The project an import's grass map is written into. */
+  project: FeatureImportTarget;
 }): FeatureToolState {
   const [picked, setSelected] = useState<number[]>([]);
   const [chosen, choose] = useState("");
@@ -166,6 +170,13 @@ export function useFeatureToolState({
     add: (added) => edit({ features: [...features, ...added], selected: [] }),
   });
 
+  const importer = useFeatureImport({
+    project,
+    worldWidth,
+    worldHeight,
+    add: (added) => edit({ features: [...features, ...added], selected: [] }),
+  });
+
   return {
     selected,
     select: setSelected,
@@ -189,6 +200,7 @@ export function useFeatureToolState({
     setScatter: (patch) => setScatterState((s) => ({ ...s, ...patch })),
     scatterNeedsHeights,
     image,
+    importer,
   };
 }
 

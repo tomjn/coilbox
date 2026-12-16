@@ -1554,6 +1554,11 @@ export default function CompilePage() {
       metal: savedSpots.length > 0 ? savedSpots : metalSpots,
       starts: placedStarts,
     },
+    project: {
+      folder: docFolder,
+      setGrassMap: (vegmap) => setAdvanced((a) => ({ ...a, vegmap })),
+      filesChanged,
+    },
   });
   // Drawing, moving and removing start boxes under the Start boxes tool.
   const boxTool = useBoxToolState({

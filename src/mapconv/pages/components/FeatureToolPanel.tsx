@@ -26,6 +26,7 @@ import { useMirror } from "../../useMirror";
 import { CommitField, parseNumber } from "./CommitField";
 import { useFeatureTool } from "./featureToolContext";
 import { ImageScatterFields } from "./ImageScatterFields";
+import { ImportFeaturesFields } from "./ImportFeaturesFields";
 import type { MapToolPanelProps } from "./mapTools";
 import { ScatterFields } from "./ScatterFields";
 
@@ -242,6 +243,7 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
           })}
         </ul>
       )}
+      <ImportFeaturesFields />
       <WriteFeatures doc={doc} change={change} />
     </div>
   );
