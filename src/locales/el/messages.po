@@ -16843,6 +16843,10 @@ msgstr "Επιλέξτε παιχνίδι."
 msgid "Choose a glow map"
 msgstr "Επιλέξτε χάρτη λάμψης"
 
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Choose a grass map to see where grass grows."
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/placement/BlueprintOnMap.tsx
@@ -16901,6 +16905,10 @@ msgstr "Επιλέξτε υφή"
 #, fuzzy
 msgid "Choose a tool to get started."
 msgstr "Επιλέξτε ένα εργαλείο για να ξεκινήσετε."
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Choose a type map to see the terrain types."
+msgstr ""
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
@@ -26920,6 +26928,10 @@ msgstr ""
 #, fuzzy
 msgid "Graphics"
 msgstr "Γραφικά"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Grass"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -43004,6 +43016,10 @@ msgstr "Ανάγνωση των αρχείων του παιχνιδιού…"
 msgid "Reading the game's units…"
 msgstr "Ανάγνωση των μονάδων του παιχνιδιού…"
 
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Reading the grass map…"
+msgstr ""
+
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Reading the heightmap…"
 msgstr ""
@@ -43069,6 +43085,10 @@ msgstr ""
 #, fuzzy
 msgid "Reading the slots…"
 msgstr "Ανάγνωση των θέσεων…"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Reading the type map…"
+msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -53020,6 +53040,11 @@ msgstr "το ευρετήριο του αρχείου γεωμετρίας δε�
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "Ο προορισμός «{goal}» δεν είναι προσβάσιμος από την αφετηρία «{start}»."
 
+#. placeholder {0}: grass.error
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "The grass map could not be read: {0}"
+msgstr ""
+
 #: src/mapconv/problems.ts
 msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
 msgstr ""
@@ -55147,6 +55172,11 @@ msgstr "το {field} του ίχνους είναι {found}, και αυτή η 
 #, fuzzy
 msgid "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
 msgstr "Το έναυσμα στο οποίο βρισκόσασταν δεν υπάρχει πια. Επιλέξτε ένα από τη λίστα ή κάντε αναίρεση για να το επαναφέρετε."
+
+#. placeholder {0}: types.error
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "The type map could not be read: {0}"
+msgstr ""
 
 #: src/mapconv/problems.ts
 msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
@@ -58607,6 +58637,10 @@ msgstr "Πληκτρολογήστε και πατήστε Enter"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Type index"
+msgstr ""
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Type map"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx

@@ -224,6 +224,7 @@ import {
 } from "./components/TestPlayButton";
 import { useBoxToolState } from "./components/useBoxToolState";
 import { useFeatureToolState } from "./components/useFeatureToolState";
+import { useGroundMapSwitches } from "./components/useGroundMapSwitches";
 import { useGroundPreview } from "./components/useGroundPreview";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
@@ -1831,6 +1832,14 @@ export default function CompilePage() {
     on: layersOn,
     game: gameChoice,
   });
+  const groundMapSwitches = useGroundMapSwitches({
+    handle: sceneHandle,
+    texture: textureInfo,
+    typemap: advanced.typemap.trim(),
+    vegmap: advanced.vegmap.trim(),
+    terrainRows: mapinfo.terrainRows,
+    on: layersOn,
+  });
   const problems = useProblems({
     form: {
       name: mapinfo.name,
@@ -2053,6 +2062,7 @@ export default function CompilePage() {
                           ),
                         },
                         ...terrainSwitches,
+                        ...groundMapSwitches,
                       ]}
                       on={layersOn}
                       onToggle={(id, on) => setLayer(id as LayerId, on)}

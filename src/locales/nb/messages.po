@@ -16843,6 +16843,10 @@ msgstr "Velg et spill."
 msgid "Choose a glow map"
 msgstr "Velg et glødekart"
 
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Choose a grass map to see where grass grows."
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/placement/BlueprintOnMap.tsx
@@ -16901,6 +16905,10 @@ msgstr "Velg en tekstur"
 #, fuzzy
 msgid "Choose a tool to get started."
 msgstr "Velg et verktøy for å komme i gang."
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Choose a type map to see the terrain types."
+msgstr ""
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
@@ -26920,6 +26928,10 @@ msgstr ""
 #, fuzzy
 msgid "Graphics"
 msgstr "Grafikk"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Grass"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -43004,6 +43016,10 @@ msgstr "Leser spillets filer…"
 msgid "Reading the game's units…"
 msgstr "Leser enhetene i spillet…"
 
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Reading the grass map…"
+msgstr ""
+
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Reading the heightmap…"
 msgstr ""
@@ -43069,6 +43085,10 @@ msgstr ""
 #, fuzzy
 msgid "Reading the slots…"
 msgstr "Leser plassene…"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Reading the type map…"
+msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -53020,6 +53040,11 @@ msgstr "indeksen i geometrifilen kan ikke leses"
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "Målet «{goal}» kan ikke nås fra starten «{start}»."
 
+#. placeholder {0}: grass.error
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "The grass map could not be read: {0}"
+msgstr ""
+
 #: src/mapconv/problems.ts
 msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
 msgstr ""
@@ -55147,6 +55172,11 @@ msgstr "{field} i sporet er {found}, og denne versjonen leser {expected}"
 #, fuzzy
 msgid "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
 msgstr "Utløseren du var på, er borte. Velg en fra listen, eller gå tilbake for å hente den tilbake."
+
+#. placeholder {0}: types.error
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "The type map could not be read: {0}"
+msgstr ""
 
 #: src/mapconv/problems.ts
 msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
@@ -58607,6 +58637,10 @@ msgstr "Skriv og trykk Enter"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Type index"
+msgstr ""
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Type map"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx

@@ -13875,6 +13875,10 @@ msgstr "Choose a game."
 msgid "Choose a glow map"
 msgstr "Choose a glow map"
 
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Choose a grass map to see where grass grows."
+msgstr "Choose a grass map to see where grass grows."
+
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/placement/BlueprintOnMap.tsx
@@ -13923,6 +13927,10 @@ msgstr "Choose a texture"
 #: src/i18n/frameStrings.ts
 msgid "Choose a tool to get started."
 msgstr "Choose a tool to get started."
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Choose a type map to see the terrain types."
+msgstr "Choose a type map to see the terrain types."
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
 msgid "Choose a widget"
@@ -22208,6 +22216,10 @@ msgstr "Golden cow"
 #: src/content/index.ts
 msgid "Graphics"
 msgstr "Graphics"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Grass"
+msgstr "Grass"
 
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -35454,6 +35466,10 @@ msgstr "Reading the game's files…"
 msgid "Reading the game's units…"
 msgstr "Reading the game's units…"
 
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Reading the grass map…"
+msgstr "Reading the grass map…"
+
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Reading the heightmap…"
 msgstr "Reading the heightmap…"
@@ -35510,6 +35526,10 @@ msgstr "Reading the replay…"
 #: src/play/PresetChanges.tsx
 msgid "Reading the slots…"
 msgstr "Reading the slots…"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Reading the type map…"
+msgstr "Reading the type map…"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "Reading the unit list from the engine. {label}."
@@ -43724,6 +43744,11 @@ msgstr "the geometry file's index is not readable"
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 
+#. placeholder {0}: grass.error
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "The grass map could not be read: {0}"
+msgstr "The grass map could not be read: {0}"
+
 #: src/mapconv/problems.ts
 msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
 msgstr "The grass map is {width} × {height}px, which is not the shape of the ground picture."
@@ -45511,6 +45536,11 @@ msgstr "the track's {field} is {found}, and this build reads {expected}"
 #: src/scenario/pages/components/TriggerPanel.tsx
 msgid "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
 msgstr "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
+
+#. placeholder {0}: types.error
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "The type map could not be read: {0}"
+msgstr "The type map could not be read: {0}"
 
 #: src/mapconv/problems.ts
 msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
@@ -48337,6 +48367,10 @@ msgstr "Type and press Enter"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Type index"
 msgstr "Type index"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Type map"
+msgstr "Type map"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Type map (-z)"

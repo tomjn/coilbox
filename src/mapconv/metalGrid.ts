@@ -72,14 +72,17 @@ export function useMetalGrid(
  * The compiler reads the metal map at that size unscaled, so an image already
  * at it gives the bytes the `.smf` will hold. One of another size is scaled
  * bilinearly, which is a preview of what the compiler would make of it and not
- * a promise.
+ * a promise. The type and grass maps are read the same way at their own sizes,
+ * with `nearest`, because their values are labels.
  */
 export function useImageMetalGrid(
   path?: string,
   width?: number,
   height?: number,
+  nearest = false,
 ): { grid: MetalGrid | null; error: string | null; settled: boolean } {
-  const key = path && width && height ? `${path}|${width}|${height}` : null;
+  const key =
+    path && width && height ? `${path}|${width}|${height}|${nearest}` : null;
   const [file, setFile] = useState<{
     key: string;
     src: string | null;
@@ -88,7 +91,13 @@ export function useImageMetalGrid(
   useEffect(() => {
     if (!key || !path || !width || !height) return;
     let cancelled = false;
-    mcImageGrid({ path, width, height, channel: "red" })
+    mcImageGrid({
+      path,
+      width,
+      height,
+      channel: "red",
+      ...(nearest && { nearest }),
+    })
       .then((r) => {
         if (!cancelled)
           setFile({ key, src: mapconvThumbUrl(r.file), error: null });
@@ -99,7 +108,7 @@ export function useImageMetalGrid(
     return () => {
       cancelled = true;
     };
-  }, [key, path, width, height]);
+  }, [key, path, width, height, nearest]);
   const current = file?.key === key ? file : null;
   const read = useMetalGrid(current?.src ?? undefined, width, height);
   if (!key) return { grid: null, error: null, settled: false };
