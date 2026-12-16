@@ -73,6 +73,7 @@ function useSettled(value: string): string {
  * would put a false share on the screen, so it says so instead.
  *
  * `worldWidth` and `worldHeight` are the map's size in elmos, 0 until known.
+ * `revision` changes when the file at `path` has been written again.
  */
 export function useSourceHeights(
   path: string | undefined,
@@ -82,13 +83,20 @@ export function useSourceHeights(
     worldWidth,
     worldHeight,
     noclamp,
-  }: { worldWidth: number; worldHeight: number; noclamp: boolean },
+    revision = "",
+  }: {
+    worldWidth: number;
+    worldHeight: number;
+    noclamp: boolean;
+    revision?: string;
+  },
 ): { heights: Heights | null; error: string | null } {
   const [read, setRead] = useState<{
     path: string;
     words: Grid | null;
     error: string | null;
   } | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: revision is the trigger to read again
   useEffect(() => {
     if (!path) return;
     let cancelled = false;
@@ -106,7 +114,7 @@ export function useSourceHeights(
     return () => {
       cancelled = true;
     };
-  }, [path]);
+  }, [path, revision]);
 
   const range = useSettled(JSON.stringify([minHeight, maxHeight, noclamp]));
   const [settledMin, settledMax, settledNoclamp] = JSON.parse(range) as [

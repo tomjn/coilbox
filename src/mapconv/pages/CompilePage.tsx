@@ -99,6 +99,7 @@ import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { useCompileDraft } from "../drafts";
 import { geoVents } from "../featureEdits";
+import { useHeightSource } from "../heightSource";
 import { invalidateImage } from "../imageCache";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
@@ -550,6 +551,9 @@ export default function CompilePage() {
       noclamp: advanced.noclamp,
       smooth: advanced.smooth,
       heightmap: str(advanced.heightmap),
+      // Left out at its default, as the field is only offered for a larger one.
+      heightFilter:
+        advanced.heightFilter === "nearest" ? undefined : advanced.heightFilter,
       metalmap: str(advanced.metalmap),
       typemap: str(advanced.typemap),
       minimap: str(advanced.minimap),
@@ -688,6 +692,9 @@ export default function CompilePage() {
         opts: compileOpts,
         metalImage,
         ventMark: ventStamp(),
+        heightConvert: opts.heightmap
+          ? { folder: docFolder, filter: advanced.heightFilter }
+          : undefined,
         outDir,
         runId,
         onLog,
@@ -1228,6 +1235,7 @@ export default function CompilePage() {
       if (o.compressionType) setCt(String(o.compressionType));
       setAdvanced({
         heightmap: o.heightmap ?? "",
+        heightFilter: o.heightFilter ?? "nearest",
         metalmap: o.metalmap ?? "",
         typemap: o.typemap ?? "",
         minimap: o.minimap ?? "",
@@ -1543,18 +1551,32 @@ export default function CompilePage() {
     },
     onNeedAmount: () => setAskedForAmount((n) => n + 1),
   });
+  // The heightmap, or the one converted from it, which the view, the layers
+  // and the checks read in its place.
+  const heightSource = useHeightSource(
+    advanced.heightmap,
+    textureInfo,
+    advanced.heightFilter,
+    docFolder,
+    filesVersion,
+    filesChanged,
+  );
   // The figures and the layers are measured before a compile with the heights
   // the compile will write.
-  const sourceHeights = useSourceHeights(
-    advanced.heightmap.trim() || undefined,
+  const readHeights = useSourceHeights(
+    heightSource.path,
     advanced.minh,
     advanced.maxh,
     {
       worldWidth: textureInfo?.width ?? 0,
       worldHeight: textureInfo?.height ?? 0,
       noclamp: advanced.noclamp,
+      revision: heightSource.revision,
     },
   );
+  const sourceHeights = heightSource.error
+    ? { heights: null, error: heightSource.error }
+    : readHeights;
   const placedStarts = useMemo(
     () => starts.filter((s): s is StartPos => s !== null),
     [starts],
@@ -1743,7 +1765,7 @@ export default function CompilePage() {
       startRows: mapinfo.startRows,
     },
     sources: {
-      heightmap: advanced.heightmap,
+      heightmap: heightSource.path ?? "",
       metalmap: metalFromSpots ? "" : advanced.metalmap,
       typemap: advanced.typemap,
       vegmap: advanced.vegmap,
@@ -1758,6 +1780,7 @@ export default function CompilePage() {
     // The compile takes this file only while the document places nothing.
     featuresFile: featuresFromDoc ? "" : advanced.features.trim(),
     heights: sourceHeights.heights,
+    heightmapError: heightSource.error,
     outDir,
     outSuffix: outSuffix.trim(),
     folder: docFolder,
@@ -1985,7 +2008,7 @@ export default function CompilePage() {
                         heightmapPath={
                           viewHeightsPending && !viewHeights.current
                             ? undefined
-                            : advanced.heightmap
+                            : heightSource.path
                         }
                         heightWords={viewHeights.current}
                         texturePath={maintexture}
@@ -2043,6 +2066,7 @@ export default function CompilePage() {
                           onInfo={setTextureInfo}
                         />
                         <HeightmapField
+                          source={heightSource}
                           value={advanced}
                           onChange={changeAdvanced}
                           defaultPath={cfg.lastTextureDir}
@@ -2270,6 +2294,7 @@ export default function CompilePage() {
                   >
                     <div className="space-y-4">
                       <HeightmapField
+                        source={heightSource}
                         value={advanced}
                         onChange={changeAdvanced}
                         defaultPath={cfg.lastTextureDir}

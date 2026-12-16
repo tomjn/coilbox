@@ -28,10 +28,19 @@ export type CompressionType = 1 | 2 | 3 | 4;
  * it is the spawn working directory, kept separate because `-o` must be a bare
  * suffix (mapcompile bakes `<suffix>.smt` into the `.smf`).
  */
+export type HeightFilter =
+  | "nearest"
+  | "bilinear"
+  | "lanczos"
+  | "median"
+  | "flat";
+
 export interface CompileOpts {
   maintexture: string; // -t (required)
   outSuffix: string; // -o (required, bare basename)
   heightmap?: string; // -h
+  /** How a heightmap larger than needed is shrunk, Nearest when absent. */
+  heightFilter?: HeightFilter;
   maxh?: number; // -maxh
   minh?: number; // -minh
   metalmap?: string; // -m
@@ -192,7 +201,14 @@ export const mcReadMapTexture = defineCommand<
  */
 export const mcImageInfo = defineCommand<
   { path: string; max?: number },
-  { width: number; height: number; thumbFile?: string; thumb?: string }
+  {
+    width: number;
+    height: number;
+    /** The image holds 8 bits a channel. */
+    eightBit?: boolean;
+    thumbFile?: string;
+    thumb?: string;
+  }
 >("coilbox-mapconv", "mc_image_info");
 
 /**
@@ -249,6 +265,22 @@ export const mcSmfHeights = defineCommand<
   }
 >("coilbox-mapconv", "mc_smf_heights");
 
+/**
+ * Write the heightmap at `source` as the 16 bit image `mapcompile` takes for a
+ * `width` by `height` texture, unless the one there was made from the same file
+ * with the same filter. Without `folder` it goes to the cache.
+ */
+export const mcConvertHeightmap = defineCommand<
+  {
+    source: string;
+    width: number;
+    height: number;
+    filter: HeightFilter;
+    folder?: string;
+  },
+  { path: string; stamp: string | null }
+>("coilbox-mapconv", "mc_convert_heightmap");
+
 export const mcCompile = defineCommand<
   {
     opts: CompileOpts;
@@ -273,6 +305,11 @@ export const mcCompile = defineCommand<
       picture: string;
       vents: { x: number; z: number }[];
     };
+    /**
+     * With it, a `.raw` or larger heightmap is written as `coilbox-height.png`
+     * into `folder` and compiled in place of `opts.heightmap`.
+     */
+    heightConvert?: { folder: string; filter: HeightFilter };
     outDir: string;
     runId: string;
     onLog: Channel<LogLine>;

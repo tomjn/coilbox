@@ -9627,6 +9627,10 @@ msgstr "Ein Rumpf mit Geschützturm, Bugwelle und einem Ruder, das beim Wenden a
 msgid "A join lost its connector. See the problems list."
 msgstr "Eine Verbindung hat ihren Verbinder verloren. Siehe die Problemliste."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "A larger image is shrunk to that size. A <0>.raw</0> or <1>.r16</1> file of 16 bit values, low byte first, must be exactly that size."
+msgstr ""
+
 #: src/campaign/pages/components/MissionScenarioField.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #, fuzzy
@@ -14453,6 +14457,10 @@ msgstr "Zwischen zwei Minuten"
 
 #: src/downloads/downloadGame.ts
 msgid "Beyond All Reason does not list \"{gameName}\"."
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Bilinear"
 msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
@@ -24698,6 +24706,10 @@ msgstr "Fenster füllen"
 msgid "Fill the window with this panel"
 msgstr "Fenster mit diesem Bereich füllen"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Filter"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "Filter ({filterDesc}) has nothing to match yet — no games are installed. Install the game, or check the filter."
@@ -25221,6 +25233,10 @@ msgstr "Fester Impulsbonus"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Flat map"
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Flat steps"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -28212,6 +28228,10 @@ msgstr "Wie die <0>.smt</0>-Kacheltextur komprimiert wird — ein Abwägen zwisc
 msgid "How the game itself looks, sounds and handles."
 msgstr "Wie das Spiel selbst aussieht, klingt und sich steuert."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "how the larger heightmap is shrunk"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "How the sides were arranged"
@@ -30418,6 +30438,10 @@ msgstr "Einheitenarten"
 #, fuzzy
 msgid "Knee bend"
 msgstr "Kniebeuge"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Lanczos"
+msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -32906,6 +32930,7 @@ msgid "Measuring the ping to the relay…"
 msgstr "Ping zum Relais wird gemessen…"
 
 #: src/content/pages/components/MapRecords.tsx
+#: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Median"
 msgstr "Median"
@@ -34406,6 +34431,10 @@ msgstr "Marine"
 #, fuzzy
 msgid "NE-SW"
 msgstr "NO-SW"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Nearest"
+msgstr ""
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -56153,6 +56182,10 @@ msgstr "Das ist das Primärarchiv eines Spiels"
 #, fuzzy
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "Das ist ein Remix. Das aufgezeichnete Ergebnis gehört zur ursprünglichen Partie, also gibt es nichts, womit eine Wiedergabe davon verglichen werden könnte. Analysieren Sie das Original."
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy

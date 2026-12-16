@@ -9627,6 +9627,10 @@ msgstr "Une coque avec une tourelle, un sillage et un gouvernail qui pivote dans
 msgid "A join lost its connector. See the problems list."
 msgstr "Une jonction a perdu son connecteur. Consultez la liste des problèmes."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "A larger image is shrunk to that size. A <0>.raw</0> or <1>.r16</1> file of 16 bit values, low byte first, must be exactly that size."
+msgstr ""
+
 #: src/campaign/pages/components/MissionScenarioField.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #, fuzzy
@@ -14453,6 +14457,10 @@ msgstr "Entre deux minutes"
 
 #: src/downloads/downloadGame.ts
 msgid "Beyond All Reason does not list \"{gameName}\"."
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Bilinear"
 msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
@@ -24698,6 +24706,10 @@ msgstr "Remplir la fenêtre"
 msgid "Fill the window with this panel"
 msgstr "Remplir la fenêtre avec ce panneau"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Filter"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "Filter ({filterDesc}) has nothing to match yet — no games are installed. Install the game, or check the filter."
@@ -25221,6 +25233,10 @@ msgstr "Bonus d’impulsion fixe"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Flat map"
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Flat steps"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -28212,6 +28228,10 @@ msgstr "Comment la texture en tuiles <0>.smt</0> est compressée, un compromis e
 msgid "How the game itself looks, sounds and handles."
 msgstr "L’apparence, le son et la prise en main du jeu lui-même."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "how the larger heightmap is shrunk"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "How the sides were arranged"
@@ -30418,6 +30438,10 @@ msgstr "Types d’unités"
 #, fuzzy
 msgid "Knee bend"
 msgstr "Flexion du genou"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Lanczos"
+msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -32906,6 +32930,7 @@ msgid "Measuring the ping to the relay…"
 msgstr "Mesure du ping vers le relais…"
 
 #: src/content/pages/components/MapRecords.tsx
+#: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Median"
 msgstr "Médiane"
@@ -34406,6 +34431,10 @@ msgstr "Marine"
 #, fuzzy
 msgid "NE-SW"
 msgstr "NE-SO"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Nearest"
+msgstr ""
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -56153,6 +56182,10 @@ msgstr "Ceci est l’archive principale d’un jeu"
 #, fuzzy
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "C’est un remix. Le résultat qu’il a enregistré appartient à la partie d’origine, il n’y a donc rien contre quoi vérifier sa lecture. Analysez l’original."
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy

@@ -2,6 +2,9 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { Camera, Loader2 } from "lucide-react";
 import { CheckField, Field } from "@/components/Field";
+import { OptionSelect } from "@/components/OptionSelect";
+import type { HeightFilter } from "../../bindings";
+import { type HeightSource, isRawHeightmap } from "../../heightSource";
 import { HelpTip, LearnMore, WIKI } from "./Help";
 import { PathField } from "./PathField";
 
@@ -11,6 +14,8 @@ import { PathField } from "./PathField";
  */
 export interface AdvancedCompileOpts {
   heightmap: string;
+  /** How a heightmap larger than needed is shrunk. */
+  heightFilter: HeightFilter;
   metalmap: string;
   typemap: string;
   minimap: string;
@@ -29,6 +34,7 @@ export interface AdvancedCompileOpts {
 
 export const defaultAdvanced: AdvancedCompileOpts = {
   heightmap: "",
+  heightFilter: "nearest",
   metalmap: "",
   typemap: "",
   minimap: "",
@@ -62,16 +68,30 @@ function useImageFilters() {
   ];
 }
 
-/** The heightmap, for the Terrain section. */
+/** The heightmap and its shrink filter, for the Terrain section. */
 export function HeightmapField({
   value,
   onChange,
   defaultPath,
   disabled,
-}: Props & { defaultPath?: string }) {
+  source,
+}: Props & { defaultPath?: string; source: HeightSource }) {
   const { t } = useLingui();
   const IMAGE_FILTERS = useImageFilters();
-  return (
+  const heightFilters = [
+    ...IMAGE_FILTERS.map((f) => ({
+      ...f,
+      extensions: [...f.extensions, "raw", "r16"],
+    })),
+  ];
+  const shrinking: { value: HeightFilter; label: string }[] = [
+    { value: "nearest", label: t`Nearest` },
+    { value: "bilinear", label: t`Bilinear` },
+    { value: "lanczos", label: t`Lanczos` },
+    { value: "median", label: t`Median` },
+    { value: "flat", label: t`Flat steps` },
+  ];
+  const field = (
     <PathField
       label={t`Heightmap (-h)`}
       hint={t`grayscale; white = high, black = low`}
@@ -84,6 +104,11 @@ export function HeightmapField({
               Greys are heights in between. It should be{" "}
               <code>(texture ÷ 8) + 1</code> pixels on each side (e.g. an 8192px
               texture needs a 1025px heightmap).
+            </Trans>{" "}
+            <Trans>
+              A larger image is shrunk to that size. A <code>.raw</code> or{" "}
+              <code>.r16</code> file of 16 bit values, low byte first, must be
+              exactly that size.
             </Trans>
           </span>
         </HelpTip>
@@ -92,10 +117,45 @@ export function HeightmapField({
       value={value.heightmap}
       onChange={(v) => onChange({ ...value, heightmap: v })}
       disabled={disabled}
-      filters={IMAGE_FILTERS}
+      filters={heightFilters}
       defaultPath={defaultPath}
       preview
+      // A raw file has no picture of its own, so the converted one is shown.
+      previewPath={
+        isRawHeightmap(value.heightmap) ? (source.path ?? null) : undefined
+      }
     />
+  );
+  return (
+    <div className="space-y-2">
+      {field}
+      {source.shrunk && (
+        <Field label={t`Filter`} hint={t`how the larger heightmap is shrunk`}>
+          <OptionSelect
+            value={value.heightFilter}
+            onValueChange={(v) =>
+              onChange({ ...value, heightFilter: v as HeightFilter })
+            }
+            options={shrinking}
+            disabled={disabled}
+            ariaLabel={t`Filter`}
+          />
+        </Field>
+      )}
+      {source.eightBit && (
+        <p role="status" className="text-xs text-amber-600 dark:text-amber-400">
+          <Trans>
+            This is an 8-bit image, so the ground will show steps. Export it as
+            16-bit.
+          </Trans>
+        </p>
+      )}
+      {source.error && (
+        <p role="alert" className="break-words text-xs text-destructive">
+          {source.error}
+        </p>
+      )}
+    </div>
   );
 }
 

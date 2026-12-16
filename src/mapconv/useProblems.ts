@@ -31,6 +31,7 @@ export function useProblems({
   featuresInSmf,
   featuresFile,
   heights,
+  heightmapError,
   outDir,
   outSuffix,
   folder,
@@ -46,6 +47,7 @@ export function useProblems({
   | "unfitSpots"
   | "featuresInSmf"
   | "heights"
+  | "heightmapError"
 > & {
   /** The features file the compile will take, empty for none. */
   featuresFile: string;
@@ -189,6 +191,7 @@ export function useProblems({
           facts,
           missing: current?.missing ?? [],
           heights,
+          heightmapError,
           cutOff,
         }),
       );
@@ -205,6 +208,7 @@ export function useProblems({
     facts,
     current,
     heights,
+    heightmapError,
     cutOff,
   ]);
   return problems;
