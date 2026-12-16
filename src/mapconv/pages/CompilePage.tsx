@@ -181,6 +181,7 @@ import {
   PlayabilityPanel,
 } from "./components/PlayabilityPanel";
 import { ProblemsButton } from "./components/ProblemsButton";
+import { PublishButton, type PublishState } from "./components/PublishButton";
 import {
   clampColumn,
   clampRow,
@@ -400,6 +401,11 @@ export default function CompilePage() {
   const [test, setTest] = useState<TestPlayState>({ state: "idle" });
   // Test play is changing the map's files or the installed archive.
   const testing = test.state === "running" && test.step !== "launch";
+  const [publish, setPublish] = useState<PublishState>({ state: "idle" });
+  // Publish is changing the map's files or the installed archive, until the
+  // upload, which only reads the installed one.
+  const publishing = publish.state === "running" && publish.step !== "upload";
+  const uploading = publish.state === "running";
   // The archives a test play installed, which it replaces without asking.
   const [testInstalls, setTestInstalls] = useSetting<string[]>(
     "mapconv.testInstalls",
@@ -510,6 +516,7 @@ export default function CompilePage() {
     !packaging &&
     !installing &&
     !testing &&
+    !publishing &&
     maintexture !== "" &&
     outDir !== "" &&
     outSuffix.trim() !== "";
@@ -571,6 +578,7 @@ export default function CompilePage() {
   /** Compiles the map. Resolves to null when it failed. */
   async function run(): Promise<Compiled | null> {
     setTest((s) => (s.state === "running" ? s : { state: "idle" }));
+    setPublish((s) => (s.state === "running" ? s : { state: "idle" }));
     setRunning(true);
     setOutputOpen(true);
     setResult(null);
@@ -1504,8 +1512,7 @@ export default function CompilePage() {
     version: filesVersion,
     game: gameChoice,
   });
-  // An error turns Package off. Publish, when the page has it (#6099), goes off
-  // for the same reason.
+  // An error turns Package and Publish off.
   const releaseBlocked = problems.some((p) => p.level === "error");
 
   // Where a problem's Show button last went, to scroll there once it is drawn.
@@ -1550,6 +1557,13 @@ export default function CompilePage() {
   useEffect(() => {
     if (test.state === "failed") setOutputOpen(true);
   }, [test]);
+  // A step on this machine that failed has said why in the drawer.
+  useEffect(() => {
+    if (publish.state !== "ended" || !publish.ending.failed) return;
+    if (publish.step !== "facts" && publish.step !== "upload") {
+      setOutputOpen(true);
+    }
+  }, [publish]);
 
   const section = (key: SectionKey) => ({
     open: openSections[key] ?? OPEN_AT_FIRST.has(key),
@@ -1596,6 +1610,16 @@ export default function CompilePage() {
       : result
         ? t`Compiled at ${formatTime(result.at, { timeStyle: "short" })}`
         : t`Not compiled yet`;
+
+  /** What Test play and Publish both run. */
+  const stages = {
+    upToDate,
+    compile: run,
+    write: writeForTest,
+    pack: packForTest,
+    install: installForTest,
+    scanned: () => setInstallResult((r) => r && { ...r, scanned: true }),
+  };
 
   return (
     <MirrorProvider
@@ -2461,7 +2485,7 @@ export default function CompilePage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!result || testing}
+                  disabled={!result || testing || publishing}
                 >
                   {writing ? (
                     <Loader2 className="animate-spin" />
@@ -2562,6 +2586,7 @@ export default function CompilePage() {
                 !result ||
                 releaseBlocked ||
                 testing ||
+                publishing ||
                 packaging ||
                 writingMapinfo ||
                 writingSky ||
@@ -2574,6 +2599,24 @@ export default function CompilePage() {
               {packaging ? <Loader2 className="animate-spin" /> : <Package />}{" "}
               <Trans>Package</Trans>
             </Button>
+            <PublishButton
+              stages={stages}
+              state={publish}
+              onState={setPublish}
+              ready={canRun}
+              compiled={result !== null}
+              blocked={releaseBlocked}
+              map={{
+                name: mapinfo.name,
+                version: mapinfo.version,
+                onVersion: (version) => setMapinfo((m) => ({ ...m, version })),
+                outDir: result?.outDir ?? outDir,
+                outSuffix: result?.outSuffix ?? outSuffix.trim(),
+                folder: docFolder,
+                seedFrom: mapinfoSeed,
+                packagePath: packResult?.path,
+              }}
+            />
             <Popover
               open={replaceOpen}
               onOpenChange={(o) => {
@@ -2586,7 +2629,11 @@ export default function CompilePage() {
                   size="sm"
                   onClick={() => void installMap(false)}
                   disabled={
-                    !packResult || installing || testing || !mapsRoot.path
+                    !packResult ||
+                    installing ||
+                    testing ||
+                    uploading ||
+                    !mapsRoot.path
                   }
                 >
                   {installing ? (
@@ -2658,18 +2705,10 @@ export default function CompilePage() {
               </span>
             </Button>
             <TestPlayButton
-              stages={{
-                upToDate,
-                compile: run,
-                write: writeForTest,
-                pack: packForTest,
-                install: installForTest,
-                scanned: () =>
-                  setInstallResult((r) => r && { ...r, scanned: true }),
-              }}
+              stages={stages}
               state={test}
               onState={setTest}
-              ready={canRun}
+              ready={canRun && !uploading}
               blocked={releaseBlocked}
               primary={result !== null}
             />

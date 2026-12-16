@@ -1766,6 +1766,10 @@ msgstr ""
 msgid "{bytes, plural, one {Compiled to {output} (# byte).} other {Compiled to {output} (# bytes).}}"
 msgstr ""
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "{bytes} before compression"
+msgstr ""
+
 #: src/lego/aimResolver.ts
 msgid "{callinName} aims at a stand-in, and this scenario places no stand-in on frame {frame}. It is aimed straight ahead instead."
 msgstr ""
@@ -10884,7 +10888,12 @@ msgstr ""
 msgid "Asking the hub about your maps"
 msgstr ""
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Asking the hub to take the file…"
+msgstr ""
+
 #: src/content/pages/components/HubTrackOffer.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Asking the hub…"
 msgstr ""
 
@@ -12987,6 +12996,7 @@ msgstr ""
 #: src/lobby-servers/RegisterForm.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -14505,6 +14515,10 @@ msgstr ""
 msgid "Coilbox could not check which fields can be written into the game's own files: {inPlaceError}"
 msgstr ""
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Coilbox could not check your hub sign-in. Open the hub settings."
+msgstr ""
+
 #: src/multiplayer/RelayIndicator.tsx
 msgid "Coilbox could not close it: {reason}."
 msgstr ""
@@ -14523,6 +14537,7 @@ msgid "Coilbox could not create the game's settings file."
 msgstr ""
 
 #: src/hub/upload/bulkMaps.ts
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Coilbox could not find the file for this map."
 msgstr ""
 
@@ -15305,6 +15320,7 @@ msgid "compile"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Compile"
 msgstr ""
 
@@ -15370,6 +15386,7 @@ msgid "Compiling the mission"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 msgid "Compiling…"
 msgstr ""
@@ -20270,6 +20287,7 @@ msgstr ""
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/downloads/activityRows.ts
 #: src/downloads/DownloadQueueBadge.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/play/pages/components/CrashDrawer.tsx
 msgid "File"
 msgstr ""
@@ -20590,6 +20608,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Fix the errors in the problems list to package the map."
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Fix the errors in the problems list to publish the map."
 msgstr ""
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
@@ -21908,6 +21930,10 @@ msgstr ""
 msgid "Give it a name players will see."
 msgstr ""
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Give it a new version and publish again."
+msgstr ""
+
 #: src/hub/publish.ts
 msgid "Give it a title so people know what it is."
 msgstr ""
@@ -23218,6 +23244,7 @@ msgstr ""
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/hub/index.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 msgid "Hub"
 msgstr ""
@@ -23825,6 +23852,7 @@ msgstr ""
 #: src/downloads/pages/components/HubEngineList.tsx
 #: src/home/zones/SuggestedMap.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Install"
 msgstr ""
@@ -24006,6 +24034,7 @@ msgstr ""
 #: src/downloads/pages/components/EngineInstaller.tsx
 #: src/downloads/pages/components/HubEngineList.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 msgid "Installing…"
 msgstr ""
@@ -29038,6 +29067,10 @@ msgstr ""
 msgid "No engine is installed. Add one from Content before testing a unit."
 msgstr ""
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "No engine is installed. Add one from Content to publish."
+msgstr ""
+
 #: src/mapconv/pages/components/TestPlayButton.tsx
 msgid "No engine is installed. Add one from Content to test play."
 msgstr ""
@@ -30240,6 +30273,10 @@ msgstr ""
 
 #: src/workshop/pages/components/UnitReferenceView.tsx
 msgid "No units."
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "No version of this map yet"
 msgstr ""
 
 #: src/downloads/pages/components/RapidBrowser.tsx
@@ -31658,6 +31695,7 @@ msgstr ""
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "On the hub"
 msgstr ""
 
@@ -32754,6 +32792,7 @@ msgstr ""
 
 #: src/content/pages/components/GameVersionsTab.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/routes.ts
 msgid "Package"
 msgstr ""
@@ -32776,6 +32815,7 @@ msgid "packages/ has rapid packages but there is no pool/ beside it. Copy pool/ 
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Packaging…"
 msgstr ""
 
@@ -34361,7 +34401,12 @@ msgid "Protocol console"
 msgstr ""
 
 #: src/hub/PublishSection.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Publish"
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Publish {label}"
 msgstr ""
 
 #: src/onboarding/pages/HubPage.tsx
@@ -34374,6 +34419,14 @@ msgstr ""
 
 #: src/hub/PublishSection.tsx
 msgid "Published to the Coilbox hub."
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Publishing stopped at {stepName}."
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Publishing stopped."
 msgstr ""
 
 #: src/hub/PublishSection.tsx
@@ -34668,6 +34721,10 @@ msgstr ""
 
 #: src/placement/TerrainControls.tsx
 msgid "Raised wall"
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
 msgstr ""
 
 #: src/placement/TerrainControls.tsx
@@ -35302,6 +35359,7 @@ msgid "Reading."
 msgstr ""
 
 #: src/blueprint/pages/components/ImportBlueprintForm.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Reading…"
 msgstr ""
 
@@ -37736,6 +37794,7 @@ msgstr ""
 
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Scan"
 msgstr ""
 
@@ -37784,6 +37843,7 @@ msgid "Scanning for installed games…"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Scanning for the map…"
 msgstr ""
 
@@ -38590,6 +38650,10 @@ msgstr ""
 msgid "Send reset email"
 msgstr ""
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Send the map's details"
+msgstr ""
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 msgid "Send this change to the mutator"
 msgstr ""
@@ -38675,6 +38739,10 @@ msgstr ""
 
 #: src/hub/assets/UploadRunBadge.tsx
 msgid "Sending pictures for the hub. Open to stop."
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sending the map's details to the hub…"
 msgstr ""
 
 #: src/hub/assets/UploadRunBadge.tsx
@@ -39909,6 +39977,10 @@ msgstr ""
 msgid "Sign in to the hub"
 msgstr ""
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sign in to the hub to publish this map."
+msgstr ""
+
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "Sign in to the hub to send this replay."
 msgstr ""
@@ -40017,6 +40089,7 @@ msgstr ""
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/explosionGenerators.ts
 msgid "Size"
 msgstr ""
@@ -42764,7 +42837,7 @@ msgstr ""
 msgid "The engine did not find {folder}"
 msgstr ""
 
-#: src/mapconv/pages/components/TestPlayButton.tsx
+#: src/mapconv/pages/components/installSteps.ts
 msgid "The engine did not find a map in {installed}."
 msgstr ""
 
@@ -42834,7 +42907,7 @@ msgstr ""
 msgid "The engine ran out of time and was stopped."
 msgstr ""
 
-#: src/mapconv/pages/components/TestPlayButton.tsx
+#: src/mapconv/pages/components/installSteps.ts
 msgid "The engine reads {elsewhere} in place of {installed}. Remove one of them."
 msgstr ""
 
@@ -43454,6 +43527,10 @@ msgstr ""
 msgid "The hub already has {label}"
 msgstr ""
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "The hub already has {mapName}"
+msgstr ""
+
 #: src/hub/upload/messages.ts
 msgid "The hub already has a file with exactly the same contents."
 msgstr ""
@@ -43714,6 +43791,10 @@ msgstr ""
 msgid "The hub refused the map lookup (HTTP {status})."
 msgstr ""
 
+#: src/hub/maps/versions.ts
+msgid "The hub refused the map search (HTTP {status})."
+msgstr ""
+
 #: src/hub/assets/pictures.ts
 msgid "The hub refused the picture lookup (HTTP {status})."
 msgstr ""
@@ -43749,6 +43830,7 @@ msgstr ""
 #: src/hub/api.ts
 #: src/hub/assets/pictures.ts
 #: src/hub/maps/lookup.ts
+#: src/hub/maps/versions.ts
 msgid "The hub sent something coilbox could not read."
 msgstr ""
 
@@ -46155,6 +46237,10 @@ msgstr ""
 #. placeholder {0}: savedForMap.length
 #: src/startbox/StartBoxPresetsPopover.tsx
 msgid "This map ({0})"
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "This map belongs to another account on the hub, so its name must change."
 msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
@@ -48906,6 +48992,7 @@ msgstr ""
 
 #: src/downloads/pages/components/EngineUpload.tsx
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Upload"
 msgstr ""
 
@@ -48941,6 +49028,10 @@ msgstr ""
 msgid "Uploading"
 msgstr ""
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Uploading {sent} of {size}…"
+msgstr ""
+
 #: src/hub/upload/ArchiveUploadBadge.tsx
 msgid "Uploading to hub"
 msgstr ""
@@ -48950,6 +49041,7 @@ msgid "Uploading to the hub. Open to stop."
 msgstr ""
 
 #: src/hub/upload/UploadToHubButton.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Uploading…"
 msgstr ""
 
@@ -49262,6 +49354,7 @@ msgstr ""
 
 #: src/content/pages/components/GameVersionsTab.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/multiplayer/admin/MaintenanceSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
@@ -49283,6 +49376,10 @@ msgstr ""
 
 #: src/skins/SkinsSettings.tsx
 msgid "Version {tag} is out."
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Version {versions}"
 msgstr ""
 
 #: src/content/pages/GameDetailPage.tsx
@@ -49498,6 +49595,7 @@ msgid "Waiting for the engine to start"
 msgstr ""
 
 #: src/downloads/pages/components/EngineUpload.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Waiting for the hub to list it…"
 msgstr ""
 
@@ -50913,6 +51011,7 @@ msgid "Wrecks left in the area:"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 #: src/play/ChobbyPresetsView.tsx
 msgid "Write"
 msgstr ""
@@ -51035,6 +51134,7 @@ msgid "Writing the folder"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
 msgid "Writing the map files…"
 msgstr ""
 
