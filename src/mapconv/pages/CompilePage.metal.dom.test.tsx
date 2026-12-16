@@ -270,9 +270,9 @@ describe("the offer to use the map's spots", () => {
     });
     fireEvent.click(offer);
     expect(m.editing?.spots).toEqual([
-      // The bytes, 100 and 200, at the default Max metal of 0.02.
-      { x: 10.5 * 16, z: 10.5 * 16, metal: 2 },
-      { x: 50.5 * 16, z: 40.5 * 16, metal: 4 },
+      // 0.001 times the default Max metal of 0.02 times the bytes, 100 and 200.
+      { x: 10.5 * 16, z: 10.5 * 16, metal: 0.002 },
+      { x: 50.5 * 16, z: 40.5 * 16, metal: 0.004 },
     ]);
   });
 
@@ -479,7 +479,7 @@ describe("Even out", () => {
 });
 
 describe("writing the spots as the metal map", () => {
-  const placed = { metalSpots: [{ x: 512, z: 512, metal: 2 }] };
+  const placed = { metalSpots: [{ x: 512, z: 512, metal: 0.002 }] };
   const imageSwitch = () =>
     panel().getByRole("switch", { name: "Metal map image" });
   const metalField = () =>
@@ -526,7 +526,8 @@ describe("writing the spots as the metal map", () => {
     ).metalImage;
     expect(image.folder).toBe("/m");
     expect(image.width).toBe(64);
-    // 2 metal at 0.02 is a sum of 100, over the four samples round the spot.
+    // 0.002 metal at Max metal 0.02 is a sum of 100, over the four samples
+    // round the spot.
     expect(image.cells.map(([at, byte]) => [at, byte]).sort()).toEqual(
       [31 * 64 + 31, 31 * 64 + 32, 32 * 64 + 31, 32 * 64 + 32].map((at) => [
         at,

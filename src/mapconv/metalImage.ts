@@ -1,10 +1,11 @@
 /**
  * The metal map Compile draws from the placed spots (issue #6076).
  *
- * One byte for each 16 elmo sample, north row first. An extractor takes the
- * map's `maxMetal` times each byte it covers (`CMetalMap::GetMetalAmount`), so
- * a spot's `metal` is `maxMetal` times the sum of its disc's bytes, and each
- * spot is drawn as the smallest disc that can hold that sum.
+ * One byte for each 16 elmo sample, north row first. An extractor takes each
+ * second its `extractsMetal` times the map's `maxMetal` times the bytes it
+ * covers (`CMetalMap::GetMetalAmount`, `CExtractorBuilding`), so a spot's disc
+ * holds `metal / (EXTRACTS_METAL * maxMetal)`, and each spot is drawn as the
+ * smallest disc that can hold that sum.
  *
  * Discs never overlap or touch, because two that did would read back as one
  * spot. Near a neighbour or a map edge a disc is narrowed on both sides of its
@@ -14,7 +15,7 @@
  */
 
 import type { MetalSpot } from "./mapDoc";
-import { METAL_CELL, type MetalGrid } from "./metalSpots";
+import { EXTRACTS_METAL, METAL_CELL, type MetalGrid } from "./metalSpots";
 
 /** Image values `mapcompile` stores as one less than the image holds. */
 export const MISREAD_BYTES: ReadonlySet<number> = new Set([91, 182, 203]);
@@ -221,7 +222,10 @@ export function drawMetalImage(
     }
     const total =
       rules.maxMetal > 0
-        ? Math.max(1, Math.round(spot.metal / rules.maxMetal))
+        ? Math.max(
+            1,
+            Math.round(spot.metal / (EXTRACTS_METAL * rules.maxMetal)),
+          )
         : Number.POSITIVE_INFINITY;
     // Only a neighbour near enough can narrow a disc.
     const near = 2 * (rules.extractorRadius + METAL_CELL);
