@@ -412,6 +412,53 @@ export const mcPackMap = defineCommand<
   { path: string; files: string[] }
 >("coilbox-mapconv", "mc_package_map");
 
+/** One file a package will hold. */
+export interface PackageFile {
+  /** Its path in the archive. */
+  path: string;
+  /** Where it is on disk. */
+  disk: string;
+  size: number;
+  /** Whether it is in a folder files can be added to, so it can be removed. */
+  removable: boolean;
+}
+
+export interface PackageList {
+  files: PackageFile[];
+  /** Files `mapinfo.lua` names that are not there. */
+  missing: string[];
+  /** Whether the `.smf` and `.smt` are both there. */
+  compiled: boolean;
+}
+
+/** What `mcPackMap` would pack, without writing anything. */
+export const mcPackageList = defineCommand<
+  { outDir: string; outSuffix: string },
+  PackageList
+>("coilbox-mapconv", "mc_package_list");
+
+/**
+ * Copy `sources` into `folder` under the map's root. When a file of the same
+ * name is there and `replace` is false, nothing is copied and `existing` names
+ * them. `needsHandlers` says the map has gadgets the engine would not run.
+ */
+export const mcPackageAdd = defineCommand<
+  { outDir: string; folder: string; sources: string[]; replace: boolean },
+  { added: string[]; existing: string[]; needsHandlers: boolean }
+>("coilbox-mapconv", "mc_package_add");
+
+/** Delete a file the package holds from the map's root. */
+export const mcPackageRemove = defineCommand<
+  { outDir: string; path: string },
+  { removed: boolean }
+>("coilbox-mapconv", "mc_package_remove");
+
+/** Write the two files the engine needs to run the map's gadgets. */
+export const mcWriteGadgetHandler = defineCommand<
+  { outDir: string },
+  FeaturePlacerResult
+>("coilbox-mapconv", "mc_write_gadget_handler");
+
 /**
  * Copy a packed `.sdz` into `<rootPath>/maps/`. When an `.sdz` with that name
  * is already there and `replace` is false, nothing is copied and `installed` is

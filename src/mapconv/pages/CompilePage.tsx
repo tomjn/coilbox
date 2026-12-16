@@ -14,6 +14,7 @@ import {
   FlipHorizontal2,
   FolderOpen,
   FolderOutput,
+  FolderTree,
   Gamepad2,
   Hammer,
   ImageIcon,
@@ -146,6 +147,7 @@ import {
   SourceMapsOptions,
 } from "./components/AdvancedOptions";
 import { BoxToolProvider } from "./components/boxToolContext";
+import { FilesSection } from "./components/FilesSection";
 import { FeatureToolProvider } from "./components/featureToolContext";
 import { HelpTip, LearnMore, WIKI } from "./components/Help";
 import { LayerSwitches } from "./components/LayerSwitches";
@@ -260,6 +262,7 @@ type SectionKey =
   | "terrainTypes"
   | "starts"
   | "symmetry"
+  | "files"
   | "playability";
 
 /** The section each source image a texture's folder can supply sits in. */
@@ -407,6 +410,10 @@ export default function CompilePage() {
   const [installError, setInstallError] = useState<string | null>(null);
   // Opens when the maps folder already holds an archive with this name.
   const [replaceOpen, setReplaceOpen] = useState(false);
+  // Moves after each thing that writes into the map's folder, so the Files
+  // section reads its list again.
+  const [filesVersion, setFilesVersion] = useState(0);
+  const filesChanged = () => setFilesVersion((v) => v + 1);
   const mapsRoot = useWriteRoot("maps");
   const [probe, setProbe] = useState<{
     available: boolean;
@@ -570,6 +577,7 @@ export default function CompilePage() {
     } finally {
       setRunning(false);
       runIdRef.current = null;
+      filesChanged();
     }
   }
 
@@ -593,6 +601,7 @@ export default function CompilePage() {
       return false;
     } finally {
       setWritingPlacer(false);
+      filesChanged();
     }
   }
 
@@ -602,7 +611,10 @@ export default function CompilePage() {
     setPlacerError(null);
     try {
       const done = await mcRemoveFeaturePlacer({ outDir: dir });
-      if (done.removed.length > 0) clearPackage();
+      if (done.removed.length > 0) {
+        clearPackage();
+        filesChanged();
+      }
     } catch (e) {
       setPlacerError(errorText(e));
     }
@@ -627,6 +639,7 @@ export default function CompilePage() {
       return false;
     } finally {
       setWritingBoxes(false);
+      filesChanged();
     }
   }
 
@@ -636,7 +649,10 @@ export default function CompilePage() {
     setBoxError(null);
     try {
       const done = await mcRemoveStartBoxes({ outDir: dir });
-      if (done.removed.length > 0) clearPackage();
+      if (done.removed.length > 0) {
+        clearPackage();
+        filesChanged();
+      }
     } catch (e) {
       setBoxError(errorText(e));
     }
@@ -710,6 +726,7 @@ export default function CompilePage() {
       return false;
     } finally {
       setWritingMapinfo(false);
+      filesChanged();
     }
   }
 
@@ -739,6 +756,7 @@ export default function CompilePage() {
       setSkyError(errorText(e));
     } finally {
       setWritingSky(false);
+      filesChanged();
     }
   }
 
@@ -767,6 +785,7 @@ export default function CompilePage() {
       setSplatError(errorText(e));
     } finally {
       setWritingSplats(false);
+      filesChanged();
     }
   }
 
@@ -802,6 +821,7 @@ export default function CompilePage() {
       setPackError(errorText(e));
     } finally {
       setPackaging(false);
+      filesChanged();
     }
   }
 
@@ -1881,6 +1901,28 @@ export default function CompilePage() {
                       disabled={!mapDoc.ready}
                       worldWidth={textureWidth}
                       worldHeight={textureHeight}
+                    />
+                  </Section>
+                  <Section
+                    title={t`Files`}
+                    icon={FolderTree}
+                    {...section("files")}
+                  >
+                    <FilesSection
+                      outDir={outDir}
+                      outSuffix={outSuffix.trim()}
+                      version={filesVersion}
+                      keep={[
+                        maintexture,
+                        ...SOURCE_KEYS.map((k) => advanced[k]),
+                        ...MIP_KEYS.map((k) => advanced[k]),
+                      ]}
+                      busy={running || writing || packaging}
+                      onChanged={() => {
+                        // The archive on disk holds the old files.
+                        clearPackage();
+                        filesChanged();
+                      }}
                     />
                   </Section>
                   <Section

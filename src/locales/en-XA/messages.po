@@ -1133,6 +1133,11 @@ msgstr ""
 msgid "{0, plural, one {Map version: {mapVersions}.} other {Map versions: {mapVersions}.}}"
 msgstr ""
 
+#. placeholder {0}: missing.length
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "{0, plural, one {mapinfo.lua names a file that is not there:} other {mapinfo.lua names # files that are not there:}}"
+msgstr ""
+
 #. placeholder {0}: data.games
 #: src/content/pages/components/PlayerMatchFigures.tsx
 msgid "{0, plural, one {None of {playerName}'s # game has figures recorded, so there are no figures to show.} other {None of {playerName}'s # games has figures recorded, so there are no figures to show.}}"
@@ -9248,6 +9253,10 @@ msgstr ""
 msgid "Add every replay in the list as filtered now"
 msgstr ""
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Add files"
+msgstr ""
+
 #: src/content/pages/FoldersSection.tsx
 msgid "Add folder"
 msgstr ""
@@ -12956,6 +12965,7 @@ msgstr ""
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -13814,6 +13824,10 @@ msgstr ""
 
 #: src/multiplayer/battles/HostBattleForm.tsx
 msgid "Choose an engine to host with."
+msgstr ""
+
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Choose an output folder to see its files."
 msgstr ""
 
 #: src/lego/roster.ts
@@ -17217,6 +17231,7 @@ msgstr ""
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lego/pages/components/PosesPopover.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/SavegamesPage.tsx
@@ -17561,6 +17576,7 @@ msgstr ""
 
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/conquest/pages/ConquestListPage.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 msgid "Deleting…"
 msgstr ""
@@ -20238,6 +20254,7 @@ msgid "File size"
 msgstr ""
 
 #: src/content/mapCompatReport.ts
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Files"
 msgstr ""
 
@@ -24199,6 +24216,10 @@ msgstr ""
 #. placeholder {0}: removal.games.join(", ")
 #: src/widgets/pages/RemoveWidget.tsx
 msgid "It is deleted from every game that loads it: {0}"
+msgstr ""
+
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "It is deleted from the map's folder on disk."
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -30605,6 +30626,7 @@ msgstr ""
 msgid "Not measured: {unmeasured}"
 msgstr ""
 
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 msgid "Not now"
 msgstr ""
@@ -35755,6 +35777,7 @@ msgstr ""
 #: src/lego/pages/components/BuildMenuSection.tsx
 #: src/lego/pages/components/BuiltBySection.tsx
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #: src/play/ChobbyPresetsView.tsx
@@ -35822,6 +35845,7 @@ msgstr ""
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "Remove {name}"
@@ -35843,6 +35867,7 @@ msgstr ""
 msgid "Remove {name} from the comparison"
 msgstr ""
 
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
 msgstr ""
@@ -36189,13 +36214,16 @@ msgstr ""
 #: src/lego/moduleFileIo.ts
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
 msgid "Replace"
 msgstr ""
 
 #. placeholder {0}: basename(packResult.path)
+#. placeholder {0}: formatList(replacing.existing, "conjunction")
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 msgid "Replace {0}?"
 msgstr ""
 
@@ -39383,6 +39411,10 @@ msgstr ""
 msgid "Show {moreCount} more of {orderCount}"
 msgstr ""
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Show {name} in folder"
+msgstr ""
+
 #: src/lego/pages/components/PieceTree.tsx
 msgid "Show {pieceName}"
 msgstr ""
@@ -39436,6 +39468,7 @@ msgid "Show free faces"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/play/pages/components/EngineLogFile.tsx
 #: src/play/pages/EngineLogSection.tsx
@@ -42411,6 +42444,10 @@ msgstr ""
 msgid "The Compile page starts with this choice. You can still change it there for each map."
 msgstr ""
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "The compiled map is not there yet."
+msgstr ""
+
 #: src/scenario/validate.ts
 msgid "the compiled mission returned no table"
 msgstr ""
@@ -42685,6 +42722,10 @@ msgstr ""
 msgid "The engine ran out of time and was stopped."
 msgstr ""
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "The engine runs a map's gadgets only when the map loads its gadget handler."
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The engine sees it on its next archive scan. Press Rescan on the <0>Maps page</0>."
 msgstr ""
@@ -42820,6 +42861,10 @@ msgstr ""
 
 #: src/lego/pages/components/ImportResult.tsx
 msgid "The file had several objects at its top level and a Spring model has exactly one root piece, so a root has been added to hold them. Rename it to whatever the unit's script should call it."
+msgstr ""
+
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "The file in the map's folder is overwritten."
 msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
@@ -47124,6 +47169,10 @@ msgstr ""
 msgid "Total"
 msgstr ""
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Total {total}"
+msgstr ""
+
 #: src/lego/pages/components/WorthSection.tsx
 msgid "Total build time"
 msgstr ""
@@ -50135,6 +50184,10 @@ msgstr ""
 msgid "Which fields to show"
 msgstr ""
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Which folder of the map?"
+msgstr ""
+
 #: src/hub/pages/components/GamePicturesControl.tsx
 msgid "Which game to send pictures of"
 msgstr ""
@@ -50719,6 +50772,10 @@ msgstr ""
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "Write into {gameLabel}'s {gameFileName}"
+msgstr ""
+
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Write loader"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
