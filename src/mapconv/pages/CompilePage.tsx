@@ -117,6 +117,7 @@ import {
 } from "../metalEdits";
 import { useImageMetalGrid } from "../metalGrid";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
+import type { Heights } from "../playability";
 import type { ProblemPlace } from "../problems";
 import { useMapProjects } from "../projects";
 import {
@@ -1297,6 +1298,16 @@ export default function CompilePage() {
       noclamp: advanced.noclamp,
     },
   );
+  // The 3D view stands on those heights too, and keeps the last ones while new
+  // ones are on their way. With none to keep it waits, so it never draws the
+  // unstretched heightmap first. It reads the file itself only when the heights
+  // cannot be worked out.
+  const viewHeights = useRef<Heights | null>(null);
+  const viewHeightsPending =
+    advanced.heightmap.trim() !== "" &&
+    !sourceHeights.heights &&
+    !sourceHeights.error;
+  if (!viewHeightsPending) viewHeights.current = sourceHeights.heights;
   const [measureGame, setMeasureGame] = useState("");
   const gameChoice = { name: measureGame, onChange: setMeasureGame };
   const terrainSwitches = useTerrainLayerSwitches({
@@ -1519,7 +1530,12 @@ export default function CompilePage() {
                       <MapPreview3D
                         framed={false}
                         className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
-                        heightmapPath={advanced.heightmap}
+                        heightmapPath={
+                          viewHeightsPending && !viewHeights.current
+                            ? undefined
+                            : advanced.heightmap
+                        }
+                        heightWords={viewHeights.current}
                         texturePath={maintexture}
                         minHeight={numOr(advanced.minh, 0)}
                         maxHeight={numOr(advanced.maxh, 1)}
