@@ -53593,8 +53593,8 @@ msgstr "La plus longue portée parmi les armes de l’unité, divisée par le co
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "L’image d’aperçu basse résolution que les joueurs voient dans le lobby et sur la minicarte en jeu. Si elle est omise, le moteur peut en dériver une de la texture."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "L’image d’aperçu basse résolution que les joueurs voient dans le lobby et sur la minicarte en jeu. Si elle est omise, une image est créée à partir de la texture."
 
 #: src/lego/balance.ts
 #, fuzzy

@@ -53593,8 +53593,8 @@ msgstr "ユニットの武器のうち最長の射程をメタルコストで割
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "ロビーやゲーム内のミニマップで表示される低解像度の概要画像。省略すると、エンジンがテクスチャから生成できます。"
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "ロビーやゲーム内のミニマップで表示される低解像度の概要画像。省略すると、テクスチャから生成されます。"
 
 #: src/lego/balance.ts
 #, fuzzy

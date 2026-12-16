@@ -53593,8 +53593,8 @@ msgstr "Die größte Reichweite unter den Waffen der Einheit, geteilt durch die 
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "Das niedrig aufgelöste Übersichtsbild, das Spieler in der Lobby und als Minikarte im Spiel sehen. Fehlt es, kann die Engine eines aus der Textur ableiten."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "Das niedrig aufgelöste Übersichtsbild, das Spieler in der Lobby und als Minikarte im Spiel sehen. Fehlt es, wird eines aus der Textur erstellt."
 
 #: src/lego/balance.ts
 #, fuzzy

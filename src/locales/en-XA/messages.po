@@ -44215,7 +44215,7 @@ msgid "The longest range among the unit's weapons, divided by metal cost. Counts
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
 msgstr ""
 
 #: src/lego/balance.ts
