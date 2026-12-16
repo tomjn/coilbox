@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 
 import type { MapScene3D } from "@/lib/mapScene";
-import { pointerOnGround } from "./groundCast";
+import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 
 /** A 90 degree camera on a canvas 100 square, one scene unit to the elmo, so
  *  the middle of the canvas looks where the camera does. */
@@ -10,6 +10,7 @@ function cast(
   from: [number, number, number],
   to: [number, number, number],
   groundAt: (pos: { x: number; z: number }) => number,
+  pointer = pointerOnGround,
 ) {
   const camera = new THREE.PerspectiveCamera(90, 1, 1, 9000);
   camera.position.set(...from);
@@ -29,7 +30,7 @@ function cast(
       },
     },
   } as unknown as MapScene3D;
-  return pointerOnGround(
+  return pointer(
     { clientX: 50, clientY: 50 },
     handle,
     new THREE.Raycaster(),
@@ -66,5 +67,33 @@ describe("pointerOnGround", () => {
   it("meets nothing in the sky or against the side of the map", () => {
     expect(cast([0, 700, 900], [0, 900, 0], mesa)).toBeNull();
     expect(cast([0, 0, 900], [0, 0, 0], () => 100)).toBeNull();
+  });
+});
+
+describe("pointerOnGroundOrEdge", () => {
+  it("meets the hill the same way", () => {
+    const got = cast(
+      [0, 700, 900],
+      [0, 300, -412],
+      mesa,
+      pointerOnGroundOrEdge,
+    );
+    expect(got?.z).toBeCloseTo(100, -1);
+  });
+
+  it("gives the edge for a pointer past the map", () => {
+    const got = cast(
+      [0, 700, 900],
+      [700, 0, 0],
+      () => 0,
+      pointerOnGroundOrEdge,
+    );
+    expect(got?.x).toBeCloseTo(1024, 0);
+  });
+
+  it("gives nothing for the sky", () => {
+    expect(
+      cast([0, 700, 900], [0, 900, 0], mesa, pointerOnGroundOrEdge),
+    ).toBeNull();
   });
 });

@@ -36,7 +36,7 @@ import {
   turnFor,
 } from "../../featureEdits";
 import type { MapFeature, MapPoint } from "../../mapDoc";
-import { groundPoint as groundUnder } from "./groundPoint";
+import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 
 /** How near, in pixels, a press has to be to a feature to pick it. */
 const PICK_RADIUS_PX = 14;
@@ -135,9 +135,12 @@ export function useFeatureEditing(opts: FeatureEditing): void {
         PICK_RADIUS_PX,
       );
 
-    const groundPoint = (event: PointerEvent): MapPoint | null => {
+    const groundUnder = (
+      event: PointerEvent,
+      cast: typeof pointerOnGround,
+    ): MapPoint | null => {
       const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
-      return groundUnder(event, handle, raycaster, w, h, groundAt);
+      return cast(event, handle, raycaster, w, h, groundAt);
     };
 
     const drawBox = (from: ScreenPoint, to: ScreenPoint) => {
@@ -185,7 +188,10 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       drag = {
         index,
         indices,
-        from: groundPoint(event) ?? { x: grabbed.x, z: grabbed.z },
+        from: groundUnder(event, pointerOnGroundOrEdge) ?? {
+          x: grabbed.x,
+          z: grabbed.z,
+        },
         by: { x: 0, z: 0 },
         travelled: false,
       };
@@ -215,7 +221,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       }
       if (box?.travelled && press) drawBox(press, here);
       if (!drag?.travelled) return;
-      const at = groundPoint(event);
+      const at = groundUnder(event, pointerOnGroundOrEdge);
       if (!at) return;
       const { features, worldWidth: w, worldHeight: h } = latest.current;
       drag.by = clampMove(
@@ -265,7 +271,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
           latest.current.onSelect(boxSelect(screenPoints(), begun, here));
           return;
         }
-        const at = groundPoint(event);
+        const at = groundUnder(event, pointerOnGround);
         if (!at) return;
         if (latest.current.placing) {
           latest.current.onPlace({ x: Math.round(at.x), z: Math.round(at.z) });

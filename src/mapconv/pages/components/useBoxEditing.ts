@@ -21,8 +21,8 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
-import { clampToMap, isClick, pointerNdc } from "@/placement/pointer";
-import { sceneToWorld, worldToScene } from "@/placement/scene";
+import { isClick } from "@/placement/pointer";
+import { worldToScene } from "@/placement/scene";
 import {
   type BoxSelection,
   type CornerRef,
@@ -34,6 +34,7 @@ import {
 import { nearestWithin, type ScreenPoint } from "../../featureEdits";
 import type { MapPoint, StartBox } from "../../mapDoc";
 import { alongEdge, LIFT_ELMOS } from "./boxLayer";
+import { pointerOnGroundOrEdge } from "./groundCast";
 
 /** How near, in pixels, a press has to be to pick something. */
 const PICK_RADIUS_PX = 14;
@@ -194,26 +195,18 @@ export function useBoxEditing(opts: BoxEditing): void {
       return best;
     };
 
-    /** The map position under the pointer, on the relief rather than sea
-     *  level. */
     const groundPoint = (event: PointerEvent): MapPoint | null => {
-      const { worldWidth: w, worldHeight: h } = latest.current;
-      const ground = latest.current.groundAt ?? (() => 0);
-      const ndc = pointerNdc(
-        { x: event.clientX, y: event.clientY },
-        dom.getBoundingClientRect(),
+      const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
+      // Boxes often run to the edge of the map, so past it means the edge.
+      const on = pointerOnGroundOrEdge(
+        event,
+        handle,
+        raycaster,
+        w,
+        h,
+        groundAt,
       );
-      raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), handle.camera);
-      const cross = (height: number): MapPoint | null => {
-        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -height);
-        const at = raycaster.ray.intersectPlane(plane, new THREE.Vector3());
-        return at ? sceneToWorld(at, w, h, handle.scale) : null;
-      };
-      const flat = cross(0);
-      if (!flat) return null;
-      const relief = cross(ground(clampToMap(flat, w, h)) * handle.scale);
-      const on = clampToMap(relief ?? flat, w, h);
-      return { x: Math.round(on.x), z: Math.round(on.z) };
+      return on && { x: Math.round(on.x), z: Math.round(on.z) };
     };
 
     const onDown = (event: PointerEvent) => {

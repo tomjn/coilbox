@@ -11,8 +11,9 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
-import { clampToMap, pointerNdc } from "@/placement/pointer";
-import { sceneToWorld, worldToScene } from "@/placement/scene";
+import { pointerNdc } from "@/placement/pointer";
+import { worldToScene } from "@/placement/scene";
+import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 import {
   type StartPos,
   useStartPositionMarkers,
@@ -66,20 +67,12 @@ export function useStartPositionDrag(opts: {
       return team === undefined ? null : { team, marker };
     };
 
-    /** The map position under the pointer, on the relief rather than sea level. */
-    const groundPoint = (event: PointerEvent): StartPos | null => {
-      const { worldWidth: w, worldHeight: h } = latest.current;
-      const ground = latest.current.groundAt ?? (() => 0);
-      aim(event);
-      const cross = (height: number): StartPos | null => {
-        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -height);
-        const at = raycaster.ray.intersectPlane(plane, new THREE.Vector3());
-        return at ? sceneToWorld(at, w, h, handle.scale) : null;
-      };
-      const flat = cross(0);
-      if (!flat) return null;
-      const relief = cross(ground(clampToMap(flat, w, h)) * handle.scale);
-      return clampToMap(relief ?? flat, w, h);
+    const groundUnder = (
+      event: PointerEvent,
+      cast: typeof pointerOnGround,
+    ): StartPos | null => {
+      const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
+      return cast(event, handle, raycaster, w, h, groundAt);
     };
 
     const onDown = (event: PointerEvent) => {
@@ -90,8 +83,10 @@ export function useStartPositionDrag(opts: {
       handle.controls.enabled = false;
       dom.setPointerCapture(event.pointerId);
       dom.style.cursor = "grabbing";
-      const at = groundPoint(event);
-      drag = { ...under, to: at ?? { x: 0, z: 0 } };
+      const at = groundUnder(event, pointerOnGround);
+      // A marker stands above the ground, so the ray past it can miss the map.
+      const from = latest.current.starts[under.team] ?? { x: 0, z: 0 };
+      drag = { ...under, to: at ?? from };
       event.preventDefault();
     };
 
@@ -101,7 +96,7 @@ export function useStartPositionDrag(opts: {
         dom.style.cursor = markerAt(event) ? "grab" : "";
         return;
       }
-      const at = groundPoint(event);
+      const at = groundUnder(event, pointerOnGroundOrEdge);
       if (!at) return;
       const { worldWidth: w, worldHeight: h } = latest.current;
       const ground = latest.current.groundAt ?? (() => 0);
