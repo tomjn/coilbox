@@ -138,6 +138,9 @@ vi.mock("../useCompileFeatures", () => ({
       types: [type("rock"), type("GeoVent"), type("treetype0")],
       typesLoading: false,
       source: null,
+      custom: [],
+      customErrors: [],
+      gameNames: [],
     };
   },
 }));

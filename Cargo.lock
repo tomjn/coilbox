@@ -6656,6 +6656,7 @@ version = "0.0.0"
 dependencies = [
  "coilbox-portable",
  "coilbox-proc",
+ "coilbox-s3o",
  "coilbox-springlua",
  "coilbox-startboxes",
  "coilbox-texture",
@@ -6667,6 +6668,7 @@ dependencies = [
  "sevenz-rust2",
  "tauri",
  "tauri-plugin",
+ "tauri-plugin-coilbox-unitsync",
  "texpresso",
  "zip",
 ]

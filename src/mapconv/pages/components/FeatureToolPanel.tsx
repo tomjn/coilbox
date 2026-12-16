@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
@@ -24,6 +24,7 @@ import {
 import type { MirrorRule } from "../../metalEdits";
 import { useMirror } from "../../useMirror";
 import { CommitField, parseNumber } from "./CommitField";
+import { CustomFeatureDrawer } from "./CustomFeatureDrawer";
 import { useFeatureTool } from "./featureToolContext";
 import { ImageScatterFields } from "./ImageScatterFields";
 import { ImportFeaturesFields } from "./ImportFeaturesFields";
@@ -244,9 +245,72 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
           })}
         </ul>
       )}
+      <OwnFeatures doc={doc} change={change} />
       <ImportFeaturesFields />
       <VentMarkField doc={doc} change={change} />
       <WriteFeatures doc={doc} change={change} />
+    </div>
+  );
+}
+
+/** "Add your own", and Edit for the picked type when coilbox wrote it. */
+function OwnFeatures({ doc, change }: MapToolPanelProps) {
+  const tool = useFeatureTool();
+  const { folder, features, errors, gameNames, filesChanged } = tool.custom;
+  // Null is closed, and "" is a new feature.
+  const [editing, setEditing] = useState<string | null>(null);
+  const picked = features.find((f) => f.name === tool.chosen && f.owned);
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!folder}
+          onClick={() => setEditing("")}
+        >
+          <Trans>Add your own</Trans>
+        </Button>
+        {picked && tool.mode === "place" && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setEditing(picked.name)}
+          >
+            <Trans>Edit {picked.name}</Trans>
+          </Button>
+        )}
+      </div>
+      {errors.map((error) => (
+        <p
+          key={error}
+          role="alert"
+          className="break-words text-sm text-destructive"
+        >
+          {error}
+        </p>
+      ))}
+      {editing !== null && (
+        <CustomFeatureDrawer
+          folder={folder}
+          edited={features.find((f) => f.name === editing)}
+          features={features}
+          gameNames={gameNames}
+          onClose={() => setEditing(null)}
+          onSaved={(name) => {
+            // Placed features follow a rename.
+            if (editing && name !== editing)
+              change({
+                ...doc,
+                features: doc.features.map((f) =>
+                  f.name.toLowerCase() === editing ? { ...f, name } : f,
+                ),
+              });
+            tool.choose(name);
+            filesChanged();
+          }}
+        />
+      )}
     </div>
   );
 }

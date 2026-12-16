@@ -24,13 +24,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import type { FeatureType } from "@/content/bindings";
 import {
   type FeatureModelSource,
   featurePicture,
+  modelPicture,
 } from "@/lib/mapFeatures/featurePictures";
 import { visibleRowWindow } from "@/lib/rowVirtualize";
-import { featureChoices } from "./featureChoices";
+import { featureChoices, type PickerFeature } from "./featureChoices";
 
 /** A row's height in pixels, pinned on every row so the windowing arithmetic
  *  and the layout agree. Room for a 36 pixel picture and its padding. */
@@ -40,31 +40,38 @@ const OVERSCAN = 6;
 
 type Row =
   | { kind: "heading"; key: string; label: string }
-  | { kind: "feature"; key: string; feature: FeatureType; place: number };
+  | { kind: "feature"; key: string; feature: PickerFeature; place: number };
 
 /** The picture of a feature's model, or a plain square while it is drawn and
  *  for a type with no model at all. */
 function FeaturePicture({
   source,
-  object,
+  feature,
   className,
 }: {
   source: FeatureModelSource | null;
-  object?: string;
+  feature?: PickerFeature;
   className?: string;
 }) {
+  const own = feature?.thisMap;
+  const object = own ? undefined : feature?.object;
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     setUrl(null);
-    if (!source || !object) return;
+    const drawing = own?.model
+      ? modelPicture(own.model)
+      : source && object
+        ? featurePicture(source, object)
+        : null;
+    if (!drawing) return;
     let cancelled = false;
-    void featurePicture(source, object).then((drawn) => {
+    void drawing.then((drawn) => {
       if (!cancelled) setUrl(drawn);
     });
     return () => {
       cancelled = true;
     };
-  }, [source, object]);
+  }, [source, object, own?.model]);
   return url ? (
     <img src={url} alt="" className={cn("size-9 shrink-0", className)} />
   ) : (
@@ -89,7 +96,7 @@ export function FeaturePickerButton({
   className,
 }: {
   /** Every feature type the game and the map define. */
-  features: readonly FeatureType[];
+  features: readonly PickerFeature[];
   /** The game's unit names, lowercased, which is how a unit's corpses and
    *  heaps are told from the rest. */
   units: ReadonlySet<string>;
@@ -123,7 +130,7 @@ export function FeaturePickerButton({
             {value && (
               <FeaturePicture
                 source={source}
-                object={picked?.object}
+                feature={picked}
                 className="size-5"
               />
             )}
@@ -177,7 +184,7 @@ function FeatureList({
   source,
   onPick,
 }: {
-  features: readonly FeatureType[];
+  features: readonly PickerFeature[];
   units: ReadonlySet<string>;
   value: string;
   source: FeatureModelSource | null;
@@ -192,7 +199,7 @@ function FeatureList({
   const rows = useMemo(() => {
     const out: Row[] = [];
     let place = 0;
-    const add = (key: string, label: string, list: FeatureType[]) => {
+    const add = (key: string, label: string, list: PickerFeature[]) => {
       if (list.length === 0) return;
       out.push({ kind: "heading", key: `heading:${key}`, label });
       for (const feature of list)
@@ -203,11 +210,13 @@ function FeatureList({
           place: ++place,
         });
     };
+    add("thisMap", t`This map`, choices.thisMap);
     add("scenery", t`Features`, choices.scenery);
     add("remains", t`Unit corpses and heaps`, choices.remains);
     return out;
   }, [choices, t]);
-  const total = choices.scenery.length + choices.remains.length;
+  const total =
+    choices.thisMap.length + choices.scenery.length + choices.remains.length;
 
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const [viewportHeight, setViewportHeight] = useState(0);
@@ -353,15 +362,14 @@ function FeatureList({
                         row.feature.name === value && "bg-accent",
                       )}
                     >
-                      <FeaturePicture
-                        source={source}
-                        object={row.feature.object}
-                      />
+                      <FeaturePicture source={source} feature={row.feature} />
                       <span className="min-w-0 flex-1 truncate">
                         {row.feature.name}
                       </span>
                       <span className="max-w-[45%] truncate font-mono text-xs text-muted-foreground">
-                        {row.feature.object ?? t`no model`}
+                        {(row.feature.thisMap
+                          ? row.feature.thisMap.object
+                          : row.feature.object) ?? t`no model`}
                       </span>
                       {row.feature.name === value && (
                         <Check className="size-4 shrink-0" aria-hidden />

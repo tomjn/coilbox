@@ -7,10 +7,18 @@
  * picker itself is `FeaturePicker.tsx`.
  */
 
-import type { FeatureType } from "@/content/bindings";
+import type { FeatureType, UnitModelResult } from "@/content/bindings";
+
+/** A feature type as the picker lists it. A map that carries its own marks each
+ *  with `thisMap` (issue #6088), whose model no game archive holds. */
+export type PickerFeature = FeatureType & {
+  thisMap?: { object?: string; model?: UnitModelResult };
+};
 
 /** The feature types, split the way the picker heads them. */
 export interface FeatureChoices {
+  /** The features the map being made carries itself. */
+  thisMap: PickerFeature[];
   /** The game's and the map's own features: trees, rocks, geovents. */
   scenery: FeatureType[];
   /** The corpses and heaps a unit leaves, named `<unit>_<name>`. */
@@ -41,11 +49,12 @@ export function isUnitRemains(
  * so "rock" finds a type whose model is a rock under any name.
  */
 export function featureChoices(
-  features: readonly FeatureType[],
+  features: readonly PickerFeature[],
   units: ReadonlySet<string>,
   query = "",
 ): FeatureChoices {
   const q = query.trim().toLowerCase();
+  const thisMap: PickerFeature[] = [];
   const scenery: FeatureType[] = [];
   const remains: FeatureType[] = [];
   for (const feature of features) {
@@ -56,7 +65,8 @@ export function featureChoices(
     ) {
       continue;
     }
-    (isUnitRemains(feature.name, units) ? remains : scenery).push(feature);
+    if (feature.thisMap) thisMap.push(feature);
+    else (isUnitRemains(feature.name, units) ? remains : scenery).push(feature);
   }
-  return { scenery, remains };
+  return { thisMap, scenery, remains };
 }

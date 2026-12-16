@@ -1,0 +1,880 @@
+//! Features a map carries itself (issue #6088): a model in `objects3d/`, its
+//! textures in `unittextures/` and a definition in `features/<name>.lua`.
+//!
+//! Reads every definition under a map's root for the picker and the 3D view,
+//! and writes one from the "Add your own" form. A file the form wrote starts
+//! with [`MARKER`], and only such a file is written over.
+
+use std::collections::{BTreeMap, HashSet};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::path::{Component, Path, PathBuf};
+
+use coilbox_springlua::SpringLua;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::features::MAX_NAME_BYTES;
+use crate::open_image;
+
+/// The first line of a definition the form wrote.
+pub const MARKER: &str = "-- Written by Coilbox. Edit it with Add your own in the Features tool.";
+
+/// Texture formats a copy with alpha 0 can be saved in.
+const ALPHA_FORMATS: [&str; 4] = ["png", "tga", "tif", "tiff"];
+
+/// One definition as the engine will read it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Definition {
+    /// Lowercased, as the engine names it.
+    pub name: String,
+    pub description: String,
+    /// The model's path under `objects3d/`, as the definition gives it.
+    pub object: Option<String>,
+    pub footprint_x: f64,
+    pub footprint_z: f64,
+    pub height: f64,
+    pub blocking: bool,
+    pub reclaimable: bool,
+    pub metal: f64,
+    pub energy: f64,
+    pub damage: f64,
+    /// Coilbox wrote the file, so the form can change it.
+    pub owned: bool,
+    /// The file's path under the map's root.
+    pub file: String,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Project {
+    pub features: Vec<Definition>,
+    /// The models the definitions name, keyed by `object`, in the shape of
+    /// `UnitModelResult` in the frontend. A model that will not read is left
+    /// out.
+    pub models: BTreeMap<String, Model>,
+    pub errors: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Model {
+    format: &'static str,
+    path: String,
+    radius: f32,
+    height: f32,
+    mid: [f32; 3],
+    root: Piece,
+    textures: Vec<Texture>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    texture2: Option<Texture>,
+    palette_faces: u32,
+    errors: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct Piece {
+    name: String,
+    offset: [f32; 3],
+    groups: Vec<Group>,
+    children: Vec<Piece>,
+}
+
+#[derive(Debug, Serialize)]
+struct Group {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    texture: Option<String>,
+    positions: Vec<f32>,
+    normals: Vec<f32>,
+    uvs: Vec<f32>,
+    indices: Vec<u32>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Texture {
+    name: String,
+    source: String,
+    file: String,
+    team_colour: bool,
+}
+
+/// What the form holds when it is saved.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Request {
+    pub name: String,
+    pub description: String,
+    pub footprint_x: u32,
+    pub footprint_z: u32,
+    pub height: f64,
+    pub blocking: bool,
+    pub reclaimable: bool,
+    pub metal: f64,
+    pub energy: f64,
+    pub damage: f64,
+    /// The `.s3o` to copy in. Empty keeps the model of the feature edited.
+    #[serde(default)]
+    pub model: String,
+    /// The files for the model's two textures. Empty keeps what the map has.
+    #[serde(default)]
+    pub texture1: String,
+    #[serde(default)]
+    pub texture2: String,
+    /// Save the first texture with its alpha set to 0.
+    #[serde(default)]
+    pub clear_alpha: bool,
+    /// The name of the feature being edited, or none for a new one.
+    #[serde(default)]
+    pub replaces: Option<String>,
+}
+
+/// What a picked model asks for.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct ModelInfo {
+    pub height: f32,
+    /// The texture names the model holds, empty for none.
+    pub texture1: String,
+    pub texture2: String,
+    /// Where each was found: beside the model, in a `unittextures` folder next
+    /// to the model's, or in the map.
+    pub found1: Option<String>,
+    pub found2: Option<String>,
+}
+
+/// `name` in `dir`, ignoring case, as the engine's VFS does.
+fn find_in(dir: &Path, name: &str) -> Option<PathBuf> {
+    let exact = dir.join(name);
+    let wanted = name.to_lowercase();
+    std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(Result::ok)
+        .find(|e| e.file_name().to_string_lossy().to_lowercase() == wanted)
+        .map(|e| e.path())
+        .or_else(|| exact.is_file().then_some(exact))
+}
+
+/// The folder `name` under the map's root, however it is capitalised.
+fn folder_in(root: &Path, name: &str) -> PathBuf {
+    find_in(root, name).unwrap_or_else(|| root.join(name))
+}
+
+/// Whether `name` is a relative path that stays under the folder it is put in.
+fn stays_inside(name: &str) -> bool {
+    !name.is_empty()
+        && Path::new(name)
+            .components()
+            .all(|c| matches!(c, Component::Normal(_)))
+}
+
+/// The model file `object` names under `objects3d/`.
+fn model_file(root: &Path, object: &str) -> Option<PathBuf> {
+    let mut parts: Vec<&str> = object.split(['/', '\\']).collect();
+    let last = parts.pop()?;
+    if !stays_inside(object) {
+        return None;
+    }
+    let mut dir = folder_in(root, "objects3d");
+    for part in parts {
+        dir = folder_in(&dir, part);
+    }
+    let name = if last.contains('.') {
+        last.to_string()
+    } else {
+        format!("{last}.s3o")
+    };
+    find_in(&dir, &name).filter(|p| p.is_file())
+}
+
+fn read_model(path: &Path) -> Result<coilbox_s3o::Model, String> {
+    let bytes =
+        std::fs::read(path).map_err(|e| format!("could not read {}: {e}", path.display()))?;
+    coilbox_s3o::read(&bytes).map_err(|e| format!("could not read {}: {e}", path.display()))
+}
+
+fn extension(name: &str) -> String {
+    Path::new(name)
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase())
+        .unwrap_or_default()
+}
+
+/// The definition files under `features/`, in name order.
+fn definition_files(root: &Path) -> Vec<PathBuf> {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(folder_in(root, "features"))
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.is_file() && extension(&p.to_string_lossy()) == "lua")
+        .collect();
+    files.sort();
+    files
+}
+
+/// Every definition under the map's root, and the files that would not read.
+pub fn definitions(root: &Path) -> (Vec<Definition>, Vec<String>) {
+    let mut out = Vec::new();
+    let mut errors = Vec::new();
+    for path in definition_files(root) {
+        let file_name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let file = format!("features/{file_name}");
+        let table = std::fs::read_to_string(&path)
+            .map_err(|e| e.to_string())
+            .and_then(|src| {
+                let lua = SpringLua::new(root).map_err(|e| e.to_string())?;
+                // `lowerkeys` is a global in the engine's definition loader.
+                // On the first line, so error line numbers stay true.
+                let value = lua
+                    .eval_value(&format!("lowerkeys = __lowerkeys; {src}"), &file)
+                    .map_err(|e| e.to_string())?;
+                Ok((src.starts_with(MARKER), value))
+            });
+        match table {
+            Ok((owned, Value::Object(table))) => {
+                for (name, def) in &table {
+                    if def.is_object() {
+                        out.push(definition(name, def, owned, &file));
+                    }
+                }
+            }
+            Ok(_) => errors.push(format!("{file}: does not return a table of features")),
+            Err(e) => errors.push(format!("{file}: {e}")),
+        }
+    }
+    (out, errors)
+}
+
+fn definition(name: &str, def: &Value, owned: bool, file: &str) -> Definition {
+    let number = |key: &str, or: f64| match def.get(key) {
+        Some(Value::Number(n)) => n.as_f64().unwrap_or(or),
+        Some(Value::String(s)) => s.trim().parse().unwrap_or(or),
+        _ => or,
+    };
+    let flag = |key: &str, or: bool| match def.get(key) {
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Number(n)) => n.as_f64() != Some(0.0),
+        _ => or,
+    };
+    let text = |key: &str| def.get(key).and_then(Value::as_str).map(str::to_string);
+    Definition {
+        name: name.to_lowercase(),
+        description: text("description").unwrap_or_default(),
+        object: text("object").filter(|o| !o.is_empty()),
+        footprint_x: number("footprintx", 1.0),
+        footprint_z: number("footprintz", 1.0),
+        height: number("height", 0.0),
+        blocking: flag("blocking", true),
+        reclaimable: flag("reclaimable", false),
+        metal: number("metal", 0.0),
+        energy: number("energy", 0.0),
+        damage: number("damage", 0.0),
+        owned,
+        file: file.to_string(),
+    }
+}
+
+/// Copy one of the map's textures into the folder the webview loads model
+/// textures from, converting the formats it cannot read. None for a texture
+/// the map does not hold or that will not convert.
+fn cached_texture(root: &Path, cache: &Path, name: &str) -> Option<Texture> {
+    if !stays_inside(name) {
+        return None;
+    }
+    let path = find_in(&folder_in(root, "unittextures"), name)?;
+    let bytes = std::fs::read(&path).ok()?;
+    let mut hash = DefaultHasher::new();
+    bytes.hash(&mut hash);
+    let ext = extension(name);
+    let raw = matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "dds");
+    let file = format!(
+        "map_{:016x}.{}",
+        hash.finish(),
+        if raw { ext.as_str() } else { "png" }
+    );
+    let target = cache.join(&file);
+    if !target.is_file() {
+        std::fs::create_dir_all(cache).ok()?;
+        if raw {
+            std::fs::write(&target, &bytes).ok()?;
+        } else {
+            open_image(&path).ok()?.save(&target).ok()?;
+        }
+    }
+    Some(Texture {
+        name: name.to_string(),
+        source: format!("unittextures/{name}"),
+        file,
+        team_colour: false,
+    })
+}
+
+fn piece(from: &coilbox_s3o::Piece, texture: Option<&str>) -> Piece {
+    let indices = from.triangles();
+    let mut groups = Vec::new();
+    if !indices.is_empty() {
+        groups.push(Group {
+            texture: texture.map(str::to_string),
+            positions: from.vertices.iter().flat_map(|v| v.pos).collect(),
+            normals: from.vertices.iter().flat_map(|v| v.normal).collect(),
+            uvs: from.vertices.iter().flat_map(|v| v.uv).collect(),
+            indices,
+        });
+    }
+    Piece {
+        name: from.name.clone(),
+        offset: from.offset,
+        groups,
+        children: from.children.iter().map(|c| piece(c, texture)).collect(),
+    }
+}
+
+/// The definitions under the map's root and their models, with the textures
+/// copied into `cache`.
+pub fn read(root: &Path, cache: &Path) -> Project {
+    let (features, mut errors) = definitions(root);
+    let mut models = BTreeMap::new();
+    for object in features.iter().filter_map(|f| f.object.as_ref()) {
+        if models.contains_key(object) || extension(object) == "3do" {
+            continue;
+        }
+        let Some(path) = model_file(root, object) else {
+            continue;
+        };
+        let model = match read_model(&path) {
+            Ok(model) => model,
+            Err(e) => {
+                errors.push(e);
+                continue;
+            }
+        };
+        let texture = (!model.texture1.is_empty()).then_some(model.texture1.as_str());
+        models.insert(
+            object.clone(),
+            Model {
+                format: "s3o",
+                path: format!("objects3d/{object}"),
+                radius: model.radius,
+                height: model.height,
+                mid: model.mid,
+                root: piece(&model.root, texture),
+                textures: texture
+                    .and_then(|name| cached_texture(root, cache, name))
+                    .into_iter()
+                    .collect(),
+                texture2: cached_texture(root, cache, &model.texture2),
+                palette_faces: 0,
+                errors: Vec::new(),
+            },
+        );
+    }
+    Project {
+        features,
+        models,
+        errors,
+    }
+}
+
+/// What the picked model at `path` asks for, and where its textures are.
+pub fn inspect(root: &Path, path: &Path) -> Result<ModelInfo, String> {
+    let model = read_model(path)?;
+    let beside = path.parent().unwrap_or(Path::new(""));
+    let mut places = vec![beside.to_path_buf()];
+    if let Some(up) = beside.parent() {
+        places.push(folder_in(up, "unittextures"));
+    }
+    places.push(folder_in(root, "unittextures"));
+    let find = |name: &str| {
+        if !stays_inside(name) {
+            return None;
+        }
+        places
+            .iter()
+            .find_map(|dir| find_in(dir, name))
+            .map(|p| p.to_string_lossy().into_owned())
+    };
+    Ok(ModelInfo {
+        height: model.height,
+        found1: find(&model.texture1),
+        found2: find(&model.texture2),
+        texture1: model.texture1,
+        texture2: model.texture2,
+    })
+}
+
+/// Whether the image at `path` has an alpha channel, or none when it cannot be
+/// told, as for a `.dds`.
+pub fn has_alpha(path: &Path) -> Option<bool> {
+    open_image(path).ok().map(|i| i.color().has_alpha())
+}
+
+/// A Lua string literal holding `text`.
+fn quoted(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\0' => {}
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn lua_file(r: &Request, object: &str) -> String {
+    format!(
+        "{MARKER}\n\
+         local featureDef = {{\n\
+         \tname = {name},\n\
+         \tdescription = {description},\n\
+         \tobject = {object},\n\
+         \tfootprintX = {x},\n\
+         \tfootprintZ = {z},\n\
+         \theight = {height},\n\
+         \tblocking = {blocking},\n\
+         \treclaimable = {reclaimable},\n\
+         \tmetal = {metal},\n\
+         \tenergy = {energy},\n\
+         \tdamage = {damage},\n\
+         }}\n\
+         return lowerkeys({{ [featureDef.name] = featureDef }})\n",
+        name = quoted(&r.name),
+        description = quoted(&r.description),
+        object = quoted(object),
+        x = r.footprint_x,
+        z = r.footprint_z,
+        height = r.height,
+        blocking = r.blocking,
+        reclaimable = r.reclaimable,
+        metal = r.metal,
+        energy = r.energy,
+        damage = r.damage,
+    )
+}
+
+fn check(r: &Request) -> Result<(), String> {
+    if r.name.is_empty()
+        || !r
+            .name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_')
+    {
+        return Err("A name is letters, numbers and underscores.".into());
+    }
+    if r.name.len() > MAX_NAME_BYTES {
+        return Err(format!(
+            "A name is at most {MAX_NAME_BYTES} characters, and this one has {}.",
+            r.name.len()
+        ));
+    }
+    if r.footprint_x == 0 || r.footprint_z == 0 {
+        return Err("The footprint is at least 1 by 1.".into());
+    }
+    let amounts = [r.height, r.metal, r.energy, r.damage];
+    if amounts.iter().any(|n| !n.is_finite() || *n < 0.0) {
+        return Err("Height, metal, energy and health are numbers of 0 or more.".into());
+    }
+    Ok(())
+}
+
+/// A file to put in the map.
+struct Write {
+    target: PathBuf,
+    bytes: Vec<u8>,
+}
+
+/// Plan writing `bytes` as `name` in `dir`. A different file already there is
+/// only replaced when `replaceable` says the edited feature alone uses it.
+fn plan(
+    dir: &Path,
+    name: &str,
+    bytes: Vec<u8>,
+    replaceable: bool,
+) -> Result<Option<Write>, String> {
+    let existing = find_in(dir, name);
+    if let Some(path) = &existing {
+        if std::fs::read(path).is_ok_and(|old| old == bytes) {
+            return Ok(None);
+        }
+        if !replaceable {
+            return Err(format!(
+                "The map already holds a different {name}. Rename your file, so that nothing else using it changes."
+            ));
+        }
+    }
+    Ok(Some(Write {
+        target: existing.unwrap_or_else(|| dir.join(name)),
+        bytes,
+    }))
+}
+
+/// The bytes to save for a texture: the file's own, or a copy of it with its
+/// alpha set to 0.
+fn texture_bytes(source: &Path, name: &str, clear_alpha: bool) -> Result<Vec<u8>, String> {
+    let could_not = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", source.display());
+    if !clear_alpha {
+        return std::fs::read(source).map_err(|e| could_not(&e));
+    }
+    let ext = extension(name);
+    let format = image::ImageFormat::from_extension(&ext)
+        .filter(|_| ALPHA_FORMATS.contains(&ext.as_str()))
+        .ok_or_else(|| {
+            format!("A copy with alpha 0 can be saved as png, tga or tif, and the model asks for {name}.")
+        })?;
+    let mut picture = open_image(source).map_err(|e| could_not(&e))?.to_rgba8();
+    for pixel in picture.pixels_mut() {
+        pixel[3] = 0;
+    }
+    let mut out = std::io::Cursor::new(Vec::new());
+    picture
+        .write_to(&mut out, format)
+        .map_err(|e| format!("could not encode {name}: {e}"))?;
+    Ok(out.into_inner())
+}
+
+/// The texture names of every model the definitions other than `edited` draw,
+/// and their model files, lowercased.
+fn used_by_others(root: &Path, others: &[&Definition]) -> HashSet<String> {
+    let mut used = HashSet::new();
+    for object in others.iter().filter_map(|d| d.object.as_ref()) {
+        let Some(path) = model_file(root, object) else {
+            continue;
+        };
+        if let Some(name) = path.file_name() {
+            used.insert(name.to_string_lossy().to_lowercase());
+        }
+        if let Ok(model) = read_model(&path) {
+            used.insert(model.texture1.to_lowercase());
+            used.insert(model.texture2.to_lowercase());
+        }
+    }
+    used
+}
+
+/// Write the model, its textures and the definition into the map at `root`.
+/// `game_names` are the names the chosen game defines. Answers the feature's
+/// name as the engine has it. Nothing is written when anything is refused.
+pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, String> {
+    check(r)?;
+    coilbox_portable::refuse_read_only(root)?;
+    let name = r.name.to_lowercase();
+    let replaces = r.replaces.as_ref().map(|n| n.to_lowercase());
+    let (all, _) = definitions(root);
+    let edited = match &replaces {
+        Some(old) => Some(
+            all.iter()
+                .find(|d| &d.name == old && d.owned)
+                .ok_or_else(|| format!("Coilbox did not write {old}, so it is not edited."))?,
+        ),
+        None => None,
+    };
+    let others: Vec<&Definition> = all
+        .iter()
+        .filter(|d| Some(&d.name) != replaces.as_ref())
+        .collect();
+    if let Some(other) = others.iter().find(|d| d.name == name) {
+        return Err(format!("{} already defines {name}.", other.file));
+    }
+    // The game's list holds the map's own names once it has them.
+    if replaces.as_ref() != Some(&name) && game_names.iter().any(|n| n.to_lowercase() == name) {
+        return Err(format!("The game already defines a feature named {name}."));
+    }
+    let lua_name = format!("{name}.lua");
+    let features = folder_in(root, "features");
+    let lua_target = find_in(&features, &lua_name);
+    if let Some(path) = &lua_target {
+        let ours = edited.is_some_and(|d| d.file.to_lowercase() == format!("features/{lua_name}"));
+        if !ours {
+            return Err(format!("{} already exists.", path.display()));
+        }
+    }
+
+    let used = used_by_others(root, &others);
+    let replaceable = |file: &str| edited.is_some() && !used.contains(&file.to_lowercase());
+    let mut writes = Vec::new();
+
+    let (object, model) = if r.model.is_empty() {
+        let object = edited
+            .and_then(|d| d.object.clone())
+            .ok_or_else(|| "Pick a model.".to_string())?;
+        let path = model_file(root, &object)
+            .ok_or_else(|| format!("objects3d/{object} is not in the map. Pick the model."))?;
+        (object, read_model(&path)?)
+    } else {
+        let source = Path::new(&r.model);
+        let file = source
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .filter(|n| extension(n) == "s3o")
+            .ok_or_else(|| "The model is an .s3o file.".to_string())?;
+        let model = read_model(source)?;
+        let bytes = std::fs::read(source).map_err(|e| format!("could not read {file}: {e}"))?;
+        writes.extend(plan(
+            &folder_in(root, "objects3d"),
+            &file,
+            bytes,
+            replaceable(&file),
+        )?);
+        (file, model)
+    };
+
+    let textures = folder_in(root, "unittextures");
+    for (wanted, picked, clear) in [
+        (&model.texture1, &r.texture1, r.clear_alpha),
+        (&model.texture2, &r.texture2, false),
+    ] {
+        if wanted.is_empty() {
+            continue;
+        }
+        if !stays_inside(wanted) {
+            return Err(format!(
+                "The model names a texture outside the map: {wanted}."
+            ));
+        }
+        let present = find_in(&textures, wanted);
+        let source = match (picked.is_empty(), &present) {
+            (false, _) => PathBuf::from(picked),
+            (true, Some(_)) if !clear => continue,
+            (true, Some(path)) => path.clone(),
+            (true, None) => return Err(format!("Pick the file for {wanted}.")),
+        };
+        let from = extension(&source.to_string_lossy());
+        if !clear && from != extension(wanted) {
+            return Err(format!(
+                "The model asks for {wanted}, so pick a .{} file.",
+                extension(wanted)
+            ));
+        }
+        let bytes = texture_bytes(&source, wanted, clear)?;
+        writes.extend(plan(&textures, wanted, bytes, replaceable(wanted))?);
+    }
+
+    writes.push(Write {
+        target: lua_target.unwrap_or_else(|| features.join(&lua_name)),
+        bytes: lua_file(r, &object).into_bytes(),
+    });
+    for write in &writes {
+        if let Some(parent) = write.target.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("could not make {}: {e}", parent.display()))?;
+        }
+        std::fs::write(&write.target, &write.bytes)
+            .map_err(|e| format!("could not write {}: {e}", write.target.display()))?;
+    }
+    // A rename leaves the old file behind, defining the old name.
+    if let Some(old) = edited.filter(|d| d.name != name) {
+        let path = root.join(&old.file);
+        std::fs::remove_file(&path)
+            .map_err(|e| format!("could not remove {}: {e}", path.display()))?;
+    }
+    Ok(name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dir(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "coilbox-mapconv-custom-{}-{tag}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("source")).unwrap();
+        std::fs::create_dir_all(dir.join("map")).unwrap();
+        dir
+    }
+
+    /// A one triangle model naming `rock.tga` and `rock2.tga`, and both
+    /// textures beside it, the first with no alpha channel.
+    fn source(dir: &Path) -> Request {
+        let vertex = |x: f32, z: f32| coilbox_s3o::Vertex {
+            pos: [x, 0.0, z],
+            normal: [0.0, 1.0, 0.0],
+            uv: [0.0, 0.0],
+        };
+        let model = coilbox_s3o::Model {
+            radius: 8.0,
+            height: 36.0,
+            mid: [0.0, 4.0, 0.0],
+            texture1: "rock.tga".into(),
+            texture2: "rock2.tga".into(),
+            root: coilbox_s3o::Piece {
+                name: "base".into(),
+                offset: [0.0; 3],
+                primitive_type: coilbox_s3o::PrimitiveType::Triangles,
+                vertices: vec![vertex(0.0, 0.0), vertex(8.0, 0.0), vertex(0.0, 8.0)],
+                indices: vec![0, 1, 2],
+                children: Vec::new(),
+            },
+        };
+        let from = dir.join("source");
+        std::fs::write(from.join("rock.s3o"), coilbox_s3o::write(&model).unwrap()).unwrap();
+        image::RgbImage::from_pixel(4, 4, image::Rgb([200, 100, 50]))
+            .save(from.join("rock.tga"))
+            .unwrap();
+        image::RgbaImage::from_pixel(4, 4, image::Rgba([0, 0, 0, 255]))
+            .save(from.join("rock2.tga"))
+            .unwrap();
+        let at = |name: &str| from.join(name).to_string_lossy().into_owned();
+        Request {
+            name: "My_Rock".into(),
+            description: "A \"rock\"".into(),
+            footprint_x: 2,
+            footprint_z: 3,
+            height: 36.0,
+            blocking: true,
+            reclaimable: true,
+            metal: 10.0,
+            energy: 0.0,
+            damage: 100.0,
+            model: at("rock.s3o"),
+            texture1: at("rock.tga"),
+            texture2: at("rock2.tga"),
+            clear_alpha: false,
+            replaces: None,
+        }
+    }
+
+    #[test]
+    fn the_files_are_written_where_they_belong_and_read_back_as_entered() {
+        let dir = dir("written");
+        let map = dir.join("map");
+        let request = source(&dir);
+        assert_eq!(save(&map, &request, &[]).unwrap(), "my_rock");
+        for file in [
+            "objects3d/rock.s3o",
+            "unittextures/rock.tga",
+            "unittextures/rock2.tga",
+            "features/my_rock.lua",
+        ] {
+            assert!(map.join(file).is_file(), "{file}");
+        }
+        let project = read(&map, &dir.join("cache"));
+        assert!(project.errors.is_empty(), "{:?}", project.errors);
+        assert_eq!(
+            project.features,
+            vec![Definition {
+                name: "my_rock".into(),
+                description: "A \"rock\"".into(),
+                object: Some("rock.s3o".into()),
+                footprint_x: 2.0,
+                footprint_z: 3.0,
+                height: 36.0,
+                blocking: true,
+                reclaimable: true,
+                metal: 10.0,
+                energy: 0.0,
+                damage: 100.0,
+                owned: true,
+                file: "features/my_rock.lua".into(),
+            }]
+        );
+        let model = &project.models["rock.s3o"];
+        let file = &model.textures[0].file;
+        assert!(dir.join("cache").join(file).is_file(), "{file}");
+        assert!(model.texture2.is_some());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_long_name_a_taken_name_and_a_games_name_are_refused() {
+        let dir = dir("names");
+        let map = dir.join("map");
+        let mut request = source(&dir);
+        request.name = "a".repeat(32);
+        assert!(save(&map, &request, &[]).unwrap_err().contains("31"));
+        assert!(!map.join("objects3d").exists(), "nothing is written");
+        request.name = "tree".into();
+        assert!(save(&map, &request, &["Tree".into()]).is_err());
+        request.name = "my_rock".into();
+        save(&map, &request, &[]).unwrap();
+        request.name = "MY_ROCK".into();
+        let err = save(&map, &request, &[]).unwrap_err();
+        assert!(err.contains("features/my_rock.lua"), "{err}");
+        request.name = "no spaces".into();
+        assert!(save(&map, &request, &[]).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_copy_with_alpha_0_keeps_the_colour() {
+        let dir = dir("alpha");
+        let map = dir.join("map");
+        let mut request = source(&dir);
+        assert_eq!(has_alpha(Path::new(&request.texture1)), Some(false));
+        request.clear_alpha = true;
+        save(&map, &request, &[]).unwrap();
+        let saved = open_image(map.join("unittextures/rock.tga"))
+            .unwrap()
+            .to_rgba8();
+        assert_eq!(saved.get_pixel(0, 0).0, [200, 100, 50, 0]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_edit_renames_its_own_file_and_keeps_the_model_and_textures() {
+        let dir = dir("edit");
+        let map = dir.join("map");
+        let mut request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        request.replaces = Some("my_rock".into());
+        request.name = "old_stone".into();
+        request.model.clear();
+        request.texture1.clear();
+        request.texture2.clear();
+        request.metal = 25.0;
+        save(&map, &request, &["my_rock".into()]).unwrap();
+        assert!(!map.join("features/my_rock.lua").exists());
+        let (all, errors) = definitions(&map);
+        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(all.len(), 1);
+        assert_eq!((all[0].name.as_str(), all[0].metal), ("old_stone", 25.0));
+        assert_eq!(all[0].object.as_deref(), Some("rock.s3o"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_definition_coilbox_did_not_write_is_listed_and_not_edited() {
+        let dir = dir("theirs");
+        let map = dir.join("map");
+        std::fs::create_dir_all(map.join("features")).unwrap();
+        std::fs::write(
+            map.join("features/hand.lua"),
+            "return lowerkeys({ Hand_Rock = { Object = 'x.s3o', footprintX = 4 } })",
+        )
+        .unwrap();
+        let (all, errors) = definitions(&map);
+        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(all[0].name, "hand_rock");
+        assert_eq!(all[0].footprint_x, 4.0);
+        assert!(!all[0].owned);
+        let mut request = source(&dir);
+        request.replaces = Some("hand_rock".into());
+        assert!(save(&map, &request, &[]).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn another_features_texture_is_not_written_over() {
+        let dir = dir("shared");
+        let map = dir.join("map");
+        let request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        image::RgbImage::from_pixel(4, 4, image::Rgb([1, 2, 3]))
+            .save(&request.texture1)
+            .unwrap();
+        let mut second = request.clone();
+        second.name = "other".into();
+        let err = save(&map, &second, &[]).unwrap_err();
+        assert!(err.contains("rock.tga"), "{err}");
+        assert!(!map.join("features/other.lua").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

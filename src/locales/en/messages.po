@@ -8026,6 +8026,14 @@ msgstr "A name can only use lowercase letters, numbers and underscores."
 msgid "A name for the room"
 msgstr "A name for the room"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "A name is at most 31 characters."
+msgstr "A name is at most 31 characters."
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "A name is letters, numbers and underscores."
+msgstr "A name is letters, numbers and underscores."
+
 #: src/scenario/pages/components/modes.tsx
 msgid "A named piece of ground, for a trigger to ask questions about."
 msgstr "A named piece of ground, for a trigger to ask questions about."
@@ -9295,6 +9303,10 @@ msgstr "Add AI"
 msgid "Add an action"
 msgstr "Add an action"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Add an alpha channel of 0 to it in an image editor."
+msgstr "Add an alpha channel of 0 to it in an image editor."
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Add an empty piece, which is how flares and aim points are made"
 msgstr "Add an empty piece, which is how flares and aim points are made"
@@ -9339,6 +9351,10 @@ msgstr "Add custom server"
 #: src/content/pages/components/ReplaySetsManager.tsx
 msgid "Add every replay in the list as filtered now"
 msgstr "Add every replay in the list as filtered now"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Add feature"
+msgstr "Add feature"
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Add files"
@@ -9496,6 +9512,14 @@ msgstr "Add widget"
 #: src/multiplayer/pages/HighlightsSettings.tsx
 msgid "Add word"
 msgstr "Add word"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Add your own"
+msgstr "Add your own"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Add your own feature"
+msgstr "Add your own feature"
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
@@ -12000,6 +12024,10 @@ msgstr "Blocks a domain from being used to register a new account."
 msgid "Blocks the ground"
 msgstr "Blocks the ground"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Blocks units"
+msgstr "Blocks units"
+
 #: src/i18n/frameStrings.ts
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "Blue"
@@ -14376,6 +14404,7 @@ msgstr "Cloak radius"
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -17821,6 +17850,7 @@ msgstr "Describe it instead"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
@@ -19008,6 +19038,13 @@ msgstr "Edge scroll width"
 msgid "Edit"
 msgstr "Edit"
 
+#. placeholder {0}: edited.name
+#. placeholder {0}: picked.name
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Edit {0}"
+msgstr "Edit {0}"
+
 #: src/workshop/pages/components/ReferenceEditableCell.tsx
 msgid "Edit {label} for {unitName}, now {nowShown}"
 msgstr "Edit {label} for {unitName}, now {nowShown}"
@@ -19266,6 +19303,7 @@ msgid "energy"
 msgstr "energy"
 
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Energy"
 msgstr "Energy"
@@ -21129,6 +21167,14 @@ msgstr "Footprint not checked. The unit has no geometry."
 msgid "Footprint width"
 msgstr "Footprint width"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Footprint X"
+msgstr "Footprint X"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Footprint Z"
+msgstr "Footprint Z"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "Footprints"
 msgstr "Footprints"
@@ -22577,6 +22623,7 @@ msgstr "health"
 #: src/lego/pages/components/WorthSection.tsx
 #: src/lego/unitStats.ts
 #: src/lego/unitValueControls.ts
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/workshop/randomMod.ts
 #: src/workshop/unitReference.ts
 msgid "Health"
@@ -22640,6 +22687,7 @@ msgstr "height"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
@@ -23651,6 +23699,7 @@ msgstr "Image or video"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
@@ -23940,6 +23989,10 @@ msgstr "In a team game a position's record depends on the team it was on and on 
 #: src/multiplayer/chat/presence.ts
 msgid "In battle"
 msgstr "In battle"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "in elmos"
+msgstr "in elmos"
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
@@ -25749,6 +25802,10 @@ msgstr "Lets a builder spend its own build power on its own damage."
 msgid "Lets go of a group: its units stay put and keep their owner, and the mission stops ordering them."
 msgstr "Lets go of a group: its units stay put and keep their owner, and the mission stops ordering them."
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "letters, numbers and underscores"
+msgstr "letters, numbers and underscores"
+
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -26620,6 +26677,10 @@ msgstr "Make {rowLabel} a fixed number"
 msgid "Make {rowLabel} follow the game"
 msgstr "Make {rowLabel} follow the game"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Make a map feature from a model file."
+msgstr "Make a map feature from a model file."
+
 #: src/lego/pages/components/VariantMenu.tsx
 msgid "Make a variant"
 msgstr "Make a variant"
@@ -27398,6 +27459,7 @@ msgstr "metal"
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/lego/pages/components/WorthSection.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -27821,6 +27883,7 @@ msgstr "model"
 #: src/lego/index.ts
 #: src/lego/pages/components/ImportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 msgid "Model"
 msgstr "Model"
 
@@ -27839,6 +27902,7 @@ msgstr "Model saved"
 #: src/content/mapCompatReport.ts
 #: src/lego/index.ts
 #: src/lego/pages/ProjectsPage.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 msgid "Models"
 msgstr "Models"
 
@@ -28332,6 +28396,7 @@ msgstr "mysql program"
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -35769,6 +35834,10 @@ msgstr "Reclaim dialogue clips"
 msgid "Reclaim speed"
 msgstr "Reclaim speed"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Reclaimable"
+msgstr "Reclaimable"
+
 #: src/downloads/pages/components/EngineInstaller.tsx
 msgid "Recoil (GitHub releases)"
 msgstr "Recoil (GitHub releases)"
@@ -37746,6 +37815,10 @@ msgstr "Save"
 msgid "Save a copy"
 msgstr "Save a copy"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Save a copy with alpha 0"
+msgstr "Save a copy with alpha 0"
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 msgid "Save a file of blueprints"
 msgstr "Save a file of blueprints"
@@ -37797,6 +37870,10 @@ msgstr "Save current boxes"
 #: src/play/pages/components/PresetsDrawer.tsx
 msgid "Save current setup"
 msgstr "Save current setup"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Save feature"
+msgstr "Save feature"
 
 #: src/content/pages/ArchiveDetailPage.tsx
 msgid "Save file from archive"
@@ -40763,6 +40840,10 @@ msgstr "Some engines record into their own folder, so deleting that engine delet
 msgid "Some files were not installed"
 msgstr "Some files were not installed"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Some games shade a feature whose name contains {wreck} as a wreck."
+msgstr "Some games shade a feature whose name contains {wreck} as a wreck."
+
 #: src/multiplayer/pages/BattleRoomPage.tsx
 msgid "Some of \"{presetName}\" did not take"
 msgstr "Some of \"{presetName}\" did not take"
@@ -42540,6 +42621,12 @@ msgstr "Text files"
 msgid "Texture"
 msgstr "Texture"
 
+#. placeholder {0}: info.texture1
+#. placeholder {0}: info.texture2
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Texture {0}"
+msgstr "Texture {0}"
+
 #: src/mapconv/problems.ts
 msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
@@ -43578,6 +43665,10 @@ msgstr "The game {carriedBy} no longer carries the map \"{savedTitle}\". A game 
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "The game {game} no longer carries the map this conquest is played on. A game update may have removed it. Your progress is saved (turn {turn}), and it carries on if a game carries the map again."
 msgstr "The game {game} no longer carries the map this conquest is played on. A game update may have removed it. Your progress is saved (turn {turn}), and it carries on if a game carries the map again."
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "The game already has a feature of that name."
+msgstr "The game already has a feature of that name."
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 msgid "The game changes this field as it loads. Its files say {fileValue} and it loads as {loadedValue}."
@@ -46652,6 +46743,7 @@ msgid "This machine is on the internet under its own address."
 msgstr "This machine is on the internet under its own address."
 
 #: src/content/pages/components/MapRecords.tsx
+#: src/scenario/pages/components/FeaturePicker.tsx
 #: src/startbox/StartBoxPresetsPopover.tsx
 msgid "This map"
 msgstr "This map"
@@ -46660,6 +46752,10 @@ msgstr "This map"
 #: src/startbox/StartBoxPresetsPopover.tsx
 msgid "This map ({0})"
 msgstr "This map ({0})"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "This map already has a feature of that name."
+msgstr "This map already has a feature of that name."
 
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "This map belongs to another account on the hub, so its name must change."
@@ -47326,6 +47422,10 @@ msgstr "This texture has no alpha channel, and that is where the model keeps its
 #: src/lego/textureMask.ts
 msgid "This texture has no alpha channel, and that is where the model keeps its team-colour mask, so the unit draws with no markings. Coilbox stored it before it started keeping the alpha. There is no file to re-read, because it came out of a packed archive, so importing the unit again is what gets the mask back."
 msgstr "This texture has no alpha channel, and that is where the model keeps its team-colour mask, so the unit draws with no markings. Coilbox stored it before it started keeping the alpha. There is no file to re-read, because it came out of a packed archive, so importing the unit again is what gets the mask back."
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "This texture has no alpha channel, so the game paints all of it in the team colour and the feature looks near black."
+msgstr "This texture has no alpha channel, so the game paints all of it in the team colour and the feature looks near black."
 
 #: src/lego/pages/components/TexturePicker.tsx
 msgid "This texture has no file to re-read. Choose one, and refresh will pick up edits to it after that."

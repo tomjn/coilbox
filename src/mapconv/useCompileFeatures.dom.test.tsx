@@ -37,7 +37,14 @@ vi.mock("@picoframe/frame", () => ({
     },
   ],
 }));
-vi.mock("./bindings", () => ({ mcReadFeatures: m.read }));
+vi.mock("./bindings", () => ({
+  mcReadFeatures: m.read,
+  mcReadCustomFeatures: async () => ({
+    features: [],
+    models: {},
+    errors: [],
+  }),
+}));
 vi.mock("@/play/config", () => ({
   usePreferredTarget: () => ({
     target: { enginePath: "/engine", dataDir: "/data" },

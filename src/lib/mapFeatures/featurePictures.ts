@@ -125,6 +125,18 @@ async function drawPicture(model: UnitModelResult): Promise<string | null> {
   }
 }
 
+const drawnModels = new WeakMap<UnitModelResult, Promise<string | null>>();
+
+/** The picture of a model already read, such as one a map project carries. */
+export function modelPicture(model: UnitModelResult): Promise<string | null> {
+  let picture = drawnModels.get(model);
+  if (!picture) {
+    picture = drawPicture(model).catch(() => null);
+    drawnModels.set(model, picture);
+  }
+  return picture;
+}
+
 /** Read every waiting model of one source in one go, then draw each. */
 async function flush(key: string): Promise<void> {
   const batch = waiting.get(key);

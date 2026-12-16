@@ -9807,6 +9807,14 @@ msgstr "Et navn kan bare bruke små bokstaver, tall og understreker."
 msgid "A name for the room"
 msgstr "Et navn på rommet"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "A name is at most 31 characters."
+msgstr ""
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "A name is letters, numbers and underscores."
+msgstr ""
+
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "A named piece of ground, for a trigger to ask questions about."
@@ -11300,6 +11308,10 @@ msgstr "Legg til KI"
 msgid "Add an action"
 msgstr "Legg til en handling"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Add an alpha channel of 0 to it in an image editor."
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Add an empty piece, which is how flares and aim points are made"
@@ -11353,6 +11365,10 @@ msgstr "Legg til egendefinert server"
 #, fuzzy
 msgid "Add every replay in the list as filtered now"
 msgstr "Legg til alle reprisene i listen slik den er filtrert nå"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Add feature"
+msgstr ""
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Add files"
@@ -11537,6 +11553,14 @@ msgstr "Legg til widget"
 #, fuzzy
 msgid "Add word"
 msgstr "Legg til ord"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Add your own"
+msgstr ""
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Add your own feature"
+msgstr ""
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
@@ -14577,6 +14601,10 @@ msgstr "Hindrer at et domene brukes til å opprette en ny konto."
 msgid "Blocks the ground"
 msgstr "Blokkerer bakken"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Blocks units"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
@@ -17433,6 +17461,7 @@ msgstr ""
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -21617,6 +21646,7 @@ msgstr "Beskriv den i stedet"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
@@ -23032,6 +23062,13 @@ msgstr ""
 msgid "Edit"
 msgstr "Rediger"
 
+#. placeholder {0}: edited.name
+#. placeholder {0}: picked.name
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Edit {0}"
+msgstr ""
+
 #: src/workshop/pages/components/ReferenceEditableCell.tsx
 #, fuzzy
 msgid "Edit {label} for {unitName}, now {nowShown}"
@@ -23348,6 +23385,7 @@ msgid "energy"
 msgstr "energi"
 
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Energy"
@@ -25613,6 +25651,14 @@ msgstr "Fotavtrykket er ikke kontrollert. Enheten har ingen geometri."
 msgid "Footprint width"
 msgstr "Fotavtrykkets bredde"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Footprint X"
+msgstr ""
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Footprint Z"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Footprints"
@@ -27348,6 +27394,7 @@ msgstr "helse"
 #: src/lego/pages/components/WorthSection.tsx
 #: src/lego/unitStats.ts
 #: src/lego/unitValueControls.ts
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/workshop/randomMod.ts
 #: src/workshop/unitReference.ts
 #, fuzzy
@@ -27426,6 +27473,7 @@ msgstr "høyde"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
@@ -28649,6 +28697,7 @@ msgstr "Bilde eller video"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
@@ -29001,6 +29050,10 @@ msgstr "I et lagspill avhenger resultatet for en posisjon av laget den var på o
 #, fuzzy
 msgid "In battle"
 msgstr "I kamp"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "in elmos"
+msgstr ""
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
@@ -31207,6 +31260,10 @@ msgstr "Lar en bygger bruke sin egen byggekraft på sin egen skade."
 msgid "Lets go of a group: its units stay put and keep their owner, and the mission stops ordering them."
 msgstr "Slipper en gruppe: enhetene blir stående og beholder eieren sin, og oppdraget slutter å gi dem ordrer."
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "letters, numbers and underscores"
+msgstr ""
+
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -32258,6 +32315,10 @@ msgstr "Gjør {rowLabel} til et fast tall"
 msgid "Make {rowLabel} follow the game"
 msgstr "La {rowLabel} følge spillet"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Make a map feature from a model file."
+msgstr ""
+
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
 msgid "Make a variant"
@@ -33182,6 +33243,7 @@ msgstr "metall"
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/lego/pages/components/WorthSection.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -33682,6 +33744,7 @@ msgstr "modell"
 #: src/lego/index.ts
 #: src/lego/pages/components/ImportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #, fuzzy
 msgid "Model"
 msgstr "Modell"
@@ -33704,6 +33767,7 @@ msgstr "Modellen er lagret"
 #: src/content/mapCompatReport.ts
 #: src/lego/index.ts
 #: src/lego/pages/ProjectsPage.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #, fuzzy
 msgid "Models"
 msgstr "Modeller"
@@ -34305,6 +34369,7 @@ msgstr ""
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -43369,6 +43434,10 @@ msgstr "Frigjør replikklipp"
 msgid "Reclaim speed"
 msgstr "Gjenvinningshastighet"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Reclaimable"
+msgstr ""
+
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
 msgid "Recoil (GitHub releases)"
@@ -45762,6 +45831,10 @@ msgstr "Lagre"
 msgid "Save a copy"
 msgstr "Lagre en kopi"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Save a copy with alpha 0"
+msgstr ""
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #, fuzzy
 msgid "Save a file of blueprints"
@@ -45826,6 +45899,10 @@ msgstr "Lagre gjeldende bokser"
 #, fuzzy
 msgid "Save current setup"
 msgstr "Lagre gjeldende oppsett"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Save feature"
+msgstr ""
 
 #: src/content/pages/ArchiveDetailPage.tsx
 #, fuzzy
@@ -49416,6 +49493,10 @@ msgstr "Noen motorer tar opp i sin egen mappe, så hvis du sletter den motoren, 
 msgid "Some files were not installed"
 msgstr "Noen filer ble ikke installert"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Some games shade a feature whose name contains {wreck} as a wreck."
+msgstr ""
+
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
 msgid "Some of \"{presetName}\" did not take"
@@ -51557,6 +51638,12 @@ msgstr ""
 msgid "Texture"
 msgstr "Tekstur"
 
+#. placeholder {0}: info.texture1
+#. placeholder {0}: info.texture2
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Texture {0}"
+msgstr ""
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
@@ -52821,6 +52908,10 @@ msgstr "Spillet {carriedBy} har ikke lenger med kartet «{savedTitle}». En spil
 #, fuzzy
 msgid "The game {game} no longer carries the map this conquest is played on. A game update may have removed it. Your progress is saved (turn {turn}), and it carries on if a game carries the map again."
 msgstr "Spillet {game} har ikke lenger med kartet denne erobringen spilles på. En spilloppdatering kan ha fjernet det. Fremgangen din er lagret (tur {turn}), og den fortsetter hvis et spill har med kartet igjen."
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "The game already has a feature of that name."
+msgstr ""
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
@@ -56529,6 +56620,7 @@ msgid "This machine is on the internet under its own address."
 msgstr "Denne maskinen er på internett med sin egen adresse."
 
 #: src/content/pages/components/MapRecords.tsx
+#: src/scenario/pages/components/FeaturePicker.tsx
 #: src/startbox/StartBoxPresetsPopover.tsx
 #, fuzzy
 msgid "This map"
@@ -56539,6 +56631,10 @@ msgstr "Dette kartet"
 #, fuzzy
 msgid "This map ({0})"
 msgstr "Dette kartet ({0})"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "This map already has a feature of that name."
+msgstr ""
 
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "This map belongs to another account on the hub, so its name must change."
@@ -57348,6 +57444,10 @@ msgstr "Denne teksturen har ingen alfakanal, og det er der modellen holder lagfa
 #, fuzzy
 msgid "This texture has no alpha channel, and that is where the model keeps its team-colour mask, so the unit draws with no markings. Coilbox stored it before it started keeping the alpha. There is no file to re-read, because it came out of a packed archive, so importing the unit again is what gets the mask back."
 msgstr "Denne teksturen har ingen alfakanal, og det er der modellen holder lagfargemasken, så enheten tegnes uten markeringer. Coilbox lagret den før den begynte å beholde alfakanalen. Det finnes ingen fil å lese på nytt, fordi den kom fra et pakket arkiv, så det som henter masken tilbake, er å importere enheten på nytt."
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "This texture has no alpha channel, so the game paints all of it in the team colour and the feature looks near black."
+msgstr ""
 
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy

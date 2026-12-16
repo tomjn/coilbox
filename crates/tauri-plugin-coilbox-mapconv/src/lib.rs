@@ -5,6 +5,7 @@
 //! matching every other picoframe plugin.
 
 mod archive;
+mod custom_features;
 mod edit_copy;
 mod feature_import;
 mod features;
@@ -1504,6 +1505,55 @@ async fn mc_remove_metal_layout(out_dir: String) -> CliResult {
     )
 }
 
+/// Run `work` off the main thread and answer what it returns as JSON.
+async fn blocking_json<T: serde::Serialize + Send + 'static>(
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> CliResult {
+    let done = tauri::async_runtime::spawn_blocking(work).await;
+    match done
+        .map_err(|e| e.to_string())
+        .and_then(|r| r)
+        .and_then(|value| serde_json::to_value(value).map_err(|e| e.to_string()))
+    {
+        Ok(value) => CliResult::ok(value),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `mc_read_custom_features` reads the map's own `features/*.lua` and the
+/// models they name (`custom_features::Project`).
+#[tauri::command]
+async fn mc_read_custom_features<R: Runtime>(app: AppHandle<R>, folder: String) -> CliResult {
+    let Some(cache) = tauri_plugin_coilbox_unitsync::model_texture_dir(&app) else {
+        return CliResult::err("no cache folder for model textures".to_string());
+    };
+    blocking_json(move || Ok(custom_features::read(Path::new(&folder), &cache))).await
+}
+
+/// `mc_inspect_feature_model` answers what a picked `.s3o` asks for.
+#[tauri::command]
+async fn mc_inspect_feature_model(folder: String, model: String) -> CliResult {
+    blocking_json(move || custom_features::inspect(Path::new(&folder), Path::new(&model))).await
+}
+
+/// `mc_texture_has_alpha` answers whether the image has an alpha channel, or
+/// null when it cannot be told.
+#[tauri::command]
+async fn mc_texture_has_alpha(path: String) -> CliResult {
+    blocking_json(move || Ok(custom_features::has_alpha(Path::new(&path)))).await
+}
+
+/// `mc_save_custom_feature` writes a feature of the author's own into the map
+/// and answers its name.
+#[tauri::command]
+async fn mc_save_custom_feature(
+    folder: String,
+    feature: custom_features::Request,
+    game_names: Vec<String>,
+) -> CliResult {
+    blocking_json(move || custom_features::save(Path::new(&folder), &feature, &game_names)).await
+}
+
 /// `mc_read_features` reads the features a project places: the features file
 /// from the Source maps section, then `mapconfig/featureplacer/config.lua`.
 /// Returns `{ features, errors }`, each feature shaped like `PlacedFeature`.
@@ -2000,6 +2050,10 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_metal_layout,
             mc_remove_metal_layout,
             mc_read_features,
+            mc_read_custom_features,
+            mc_inspect_feature_model,
+            mc_texture_has_alpha,
+            mc_save_custom_feature,
             mc_import_features,
             mc_write_grass_map,
             mc_write_features,
