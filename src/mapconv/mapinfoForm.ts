@@ -4,6 +4,7 @@ import type {
   MapinfoRead,
   TerrainTypeForm,
 } from "./bindings";
+import type { OtherEdit } from "./mapinfoSettings";
 
 /**
  * The Compile page's `mapinfo.lua` fields, held as strings so an empty field
@@ -69,6 +70,8 @@ export interface MapinfoDraft {
    * not take its type out of the file.
    */
   terrainRows: TerrainRow[] | null;
+  /** The Other settings section's changes, sent beside the form. */
+  other: OtherEdit[];
 }
 
 /** A terrain type row as typed. `receiveTracks` is "", "true" or "false". */
@@ -135,6 +138,7 @@ export const defaultMapinfoDraft: MapinfoDraft = {
   unitSpecularColor: "",
   unitShadowDensity: "",
   terrainRows: null,
+  other: [],
 };
 
 export type ColourKey =
@@ -438,6 +442,7 @@ export function fromMapinfoForm(form: MapinfoRead | null): MapinfoDraft {
         hover: str(t.hover),
         ship: str(t.ship),
       })) ?? null,
+    other: [],
   };
 }
 

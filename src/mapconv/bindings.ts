@@ -455,10 +455,36 @@ export const mcWriteMapinfo = defineCommand<
        * writer starts from the one beside that folder, so the map keeps its own.
        */
       seedFrom?: string;
+      /** The Other settings section's changes. */
+      other?: SettingEdit[];
     };
   },
   { path: string; created: boolean; changed: boolean }
 >("coilbox-mapconv", "mc_write_mapinfo");
+
+/** A value `mapinfo.lua` writes out. A list is three or four numbers. */
+export type SettingValue = boolean | number | string | number[];
+
+/** One change from Other settings. A `null` value removes the key. */
+export interface SettingEdit {
+  path: string[];
+  value: SettingValue | null;
+}
+
+/** A setting the file has. `value` is `null` when the file works it out, and
+ *  `shown` is what it evaluates to. */
+export interface MapinfoSetting {
+  path: string[];
+  value: SettingValue | null;
+  shown: string;
+}
+
+/** The settings at `paths`, and the `custom` entries, of the mapinfo.lua a
+ *  write into `dir` starts from. */
+export const mcReadMapinfoSettings = defineCommand<
+  { dir: string; seedFrom?: string; paths: string[][] },
+  { settings: MapinfoSetting[] }
+>("coilbox-mapconv", "mc_read_mapinfo_settings");
 
 /**
  * Write a generated sky into a compiled map as `<outDir>/maps/skybox.jpg` and

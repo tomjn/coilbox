@@ -26,7 +26,7 @@ pub enum Key {
 }
 
 impl Key {
-    fn matches(&self, other: &Key) -> bool {
+    pub fn matches(&self, other: &Key) -> bool {
         match (self, other) {
             (Key::Name(a), Key::Name(b)) => a.eq_ignore_ascii_case(b),
             (Key::Index(a), Key::Index(b)) => a == b,
@@ -877,6 +877,36 @@ pub fn remove(src: &str, path: &[Key]) -> Result<String, String> {
         }
         first = false;
     }
+}
+
+/// Each keyed field of the table at `path`, in file order, with the text of its
+/// value. Empty when the table is missing. A table along the path that is not a
+/// table constructor cannot be read, which is an error.
+pub fn fields<'a>(src: &'a str, path: &[Key]) -> Result<Vec<(Key, &'a str)>, String> {
+    let toks = lex(src)?;
+    let lv = levels(src, &toks);
+    let cx = Ctx { src, toks, lv };
+    let root = cx.root()?;
+    let mut table = &root;
+    for key in path {
+        match find_field(table, key) {
+            None => return Ok(Vec::new()),
+            Some(f) => match &f.table {
+                Some(inner) => table = inner,
+                None => {
+                    return Err(format!(
+                        "`{}` in mapinfo.lua is not a table written out in the file",
+                        key.describe()
+                    ))
+                }
+            },
+        }
+    }
+    Ok(table
+        .fields
+        .iter()
+        .filter_map(|f| Some((f.key.clone()?, &src[f.v_start..f.v_end])))
+        .collect())
 }
 
 /// The integer keys of the table at `path`, in file order, counting a value

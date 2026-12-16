@@ -17,6 +17,7 @@ permissions = [
     "allow-mc-convert-heightmap",
   "allow-mc-read-teams",
   "allow-mc-read-mapinfo-form",
+  "allow-mc-read-mapinfo-settings",
   "allow-mc-write-mapinfo",
   "allow-mc-write-skybox",
     "allow-mc-write-minimap",

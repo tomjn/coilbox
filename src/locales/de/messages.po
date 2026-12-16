@@ -5478,6 +5478,10 @@ msgstr "{name} an"
 msgid "{name} owns {holds}."
 msgstr "{name} besitzt {holds}."
 
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "{name} part {n}"
+msgstr ""
+
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "{name} preview"
@@ -9016,6 +9020,10 @@ msgstr ""
 msgid "3 — Insane (whole map; very slow)"
 msgstr "3 — Extrem (ganze Karte, sehr langsam)"
 
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "3 numbers"
+msgstr ""
+
 #: src/content/stats.ts
 #, fuzzy
 msgid "30 minutes to 1 hour"
@@ -9050,6 +9058,10 @@ msgstr "4 (hohe Qualität, schnell) ist ein guter Standard"
 #, fuzzy
 msgid "4 corners"
 msgstr "4 Ecken"
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "4 numbers"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "4 samples"
@@ -11153,6 +11165,7 @@ msgstr ""
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/mapconv/pages/components/OtherSettings.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -11459,6 +11472,10 @@ msgstr "Repository hinzufügen"
 #, fuzzy
 msgid "Add server"
 msgstr "Server hinzufügen"
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "Add setting"
+msgstr ""
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -34948,6 +34965,14 @@ msgstr "neue Inhalte landen hier"
 msgid "New content goes to"
 msgstr "Neue Inhalte nach"
 
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "New custom name"
+msgstr ""
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "New custom type"
+msgstr ""
+
 #: src/multiplayer/chat/UserPicker.tsx
 #, fuzzy
 msgid "New direct message"
@@ -36780,6 +36805,10 @@ msgstr ""
 msgid "No sets yet."
 msgstr "Noch keine Sätze."
 
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "No setting matches."
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "No settings available."
@@ -38497,6 +38526,10 @@ msgstr "noch nirgends"
 msgid "number"
 msgstr "Zahl"
 
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "Number"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Numbers, comma separated. Call-ins that aim take radians, as the engine hands them."
@@ -38570,6 +38603,7 @@ msgstr "aus"
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/OtherSettings.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -38748,6 +38782,7 @@ msgstr "Älteste"
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/OtherSettings.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #: src/widgets/pages/WidgetsPage.tsx
@@ -39959,6 +39994,10 @@ msgstr "Andere Teile bleiben, wo sie sind."
 #, fuzzy
 msgid "Other players can now download it from the hub's mirrors."
 msgstr "Andere Spieler können es jetzt von den Spiegelservern des Hubs herunterladen."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Other settings"
+msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -44060,6 +44099,7 @@ msgstr "{mapTitle} entfernen?"
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/OtherSettings.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -46760,6 +46800,10 @@ msgstr "Szenarien suchen…"
 #, fuzzy
 msgid "Search scripts"
 msgstr "Skripte suchen"
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "Search settings…"
+msgstr ""
 
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
@@ -51587,6 +51631,10 @@ msgstr "Wenn Sie hier ein Szenario testen, bleibt seine kompilierte Mission im S
 #, fuzzy
 msgid "text"
 msgstr "Text"
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "Text"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -62766,6 +62814,10 @@ msgstr "gelber Stern"
 #, fuzzy
 msgid "Yes"
 msgstr "Ja"
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "Yes or no"
+msgstr ""
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy

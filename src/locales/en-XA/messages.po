@@ -4508,6 +4508,10 @@ msgstr ""
 msgid "{name} owns {holds}."
 msgstr ""
 
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "{name} part {n}"
+msgstr ""
+
 #: src/mapconv/pages/ProjectsPage.tsx
 msgid "{name} preview"
 msgstr ""
@@ -7379,6 +7383,10 @@ msgstr ""
 msgid "3 — Insane (whole map; very slow)"
 msgstr ""
 
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "3 numbers"
+msgstr ""
+
 #: src/content/stats.ts
 msgid "30 minutes to 1 hour"
 msgstr ""
@@ -7405,6 +7413,10 @@ msgstr ""
 
 #: src/startbox/presets.ts
 msgid "4 corners"
+msgstr ""
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "4 numbers"
 msgstr ""
 
 #: src/content/engineSettingText.ts
@@ -9174,6 +9186,7 @@ msgstr ""
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/mapconv/pages/components/OtherSettings.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -9431,6 +9444,10 @@ msgstr ""
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "Add server"
+msgstr ""
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "Add setting"
 msgstr ""
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -28884,6 +28901,14 @@ msgstr ""
 msgid "New content goes to"
 msgstr ""
 
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "New custom name"
+msgstr ""
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "New custom type"
+msgstr ""
+
 #: src/multiplayer/chat/UserPicker.tsx
 msgid "New direct message"
 msgstr ""
@@ -30376,6 +30401,10 @@ msgstr ""
 msgid "No sets yet."
 msgstr ""
 
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "No setting matches."
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 msgid "No settings available."
 msgstr ""
@@ -31781,6 +31810,10 @@ msgstr ""
 msgid "number"
 msgstr ""
 
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "Number"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Numbers, comma separated. Call-ins that aim take radians, as the engine hands them."
 msgstr ""
@@ -31841,6 +31874,7 @@ msgstr ""
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/OtherSettings.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 msgid "Off"
@@ -31986,6 +32020,7 @@ msgstr ""
 #: src/content/engineSettingText.ts
 #: src/content/pages/components/EngineSettingField.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/OtherSettings.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #: src/widgets/pages/WidgetsPage.tsx
@@ -32981,6 +33016,10 @@ msgstr ""
 
 #: src/hub/upload/messages.ts
 msgid "Other players can now download it from the hub's mirrors."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Other settings"
 msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
@@ -36369,6 +36408,7 @@ msgstr ""
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/OtherSettings.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "Remove {name}"
@@ -38598,6 +38638,10 @@ msgstr ""
 
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "Search scripts"
+msgstr ""
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "Search settings…"
 msgstr ""
 
 #: src/lego/pages/components/Inventory.tsx
@@ -42600,6 +42644,10 @@ msgstr ""
 
 #: src/widgets/pages/WidgetSettings.tsx
 msgid "text"
+msgstr ""
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "Text"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -51861,6 +51909,10 @@ msgstr ""
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 msgid "Yes"
+msgstr ""
+
+#: src/mapconv/pages/components/OtherSettings.tsx
+msgid "Yes or no"
 msgstr ""
 
 #: src/multiplayer/chat/ChatPane.tsx

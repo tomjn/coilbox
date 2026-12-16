@@ -17,6 +17,7 @@ const COMMANDS: &[&str] = &[
     "mc_convert_heightmap",
     "mc_read_teams",
     "mc_read_mapinfo_form",
+    "mc_read_mapinfo_settings",
     "mc_write_mapinfo",
     "mc_write_skybox",
     "mc_write_minimap",
