@@ -25,7 +25,7 @@ import { useTerrainLayer } from "./useTerrainLayer";
 const css = (rgb: readonly number[], alpha = 1) =>
   `rgb(${rgb.join(" ")} / ${alpha})`;
 
-function Swatch({ rgb }: { rgb: readonly number[] }) {
+export function Swatch({ rgb }: { rgb: readonly number[] }) {
   return (
     <span
       className="inline-block size-3 shrink-0 rounded-sm"

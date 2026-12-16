@@ -16841,6 +16841,10 @@ msgstr "Choisissez un jeu."
 msgid "Choose a glow map"
 msgstr "Choisir une carte de lueur"
 
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Choose a grass map to see where grass grows."
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/placement/BlueprintOnMap.tsx
@@ -16899,6 +16903,10 @@ msgstr "Choisir une texture"
 #, fuzzy
 msgid "Choose a tool to get started."
 msgstr "Choisissez un outil pour commencer."
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Choose a type map to see the terrain types."
+msgstr ""
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
@@ -26912,6 +26920,10 @@ msgstr ""
 #, fuzzy
 msgid "Graphics"
 msgstr "Graphismes"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Grass"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -42986,6 +42998,10 @@ msgstr "Lecture des fichiers du jeu…"
 msgid "Reading the game's units…"
 msgstr "Lecture des unités du jeu…"
 
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Reading the grass map…"
+msgstr ""
+
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Reading the heightmap…"
 msgstr ""
@@ -43051,6 +43067,10 @@ msgstr ""
 #, fuzzy
 msgid "Reading the slots…"
 msgstr "Lecture des emplacements…"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Reading the type map…"
+msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -52990,6 +53010,11 @@ msgstr "l’index du fichier de géométrie est illisible"
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "L’objectif « {goal} » ne peut pas être atteint depuis le départ « {start} »."
 
+#. placeholder {0}: grass.error
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "The grass map could not be read: {0}"
+msgstr ""
+
 #: src/mapconv/problems.ts
 msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
 msgstr ""
@@ -55117,6 +55142,11 @@ msgstr "le {field} de la piste vaut {found}, et cette version lit {expected}"
 #, fuzzy
 msgid "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
 msgstr "Le déclencheur sur lequel vous étiez a disparu. Choisissez-en un dans la liste, ou revenez en arrière pour le récupérer."
+
+#. placeholder {0}: types.error
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "The type map could not be read: {0}"
+msgstr ""
 
 #: src/mapconv/problems.ts
 msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
@@ -58576,6 +58606,10 @@ msgstr "Tapez et appuyez sur Enter"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Type index"
+msgstr ""
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Type map"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx

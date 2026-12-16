@@ -16841,6 +16841,10 @@ msgstr "ゲームを選択してください。"
 msgid "Choose a glow map"
 msgstr "発光マップを選択"
 
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Choose a grass map to see where grass grows."
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/placement/BlueprintOnMap.tsx
@@ -16899,6 +16903,10 @@ msgstr "テクスチャを選択"
 #, fuzzy
 msgid "Choose a tool to get started."
 msgstr "ツールを選んで始めましょう。"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Choose a type map to see the terrain types."
+msgstr ""
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
@@ -26912,6 +26920,10 @@ msgstr ""
 #, fuzzy
 msgid "Graphics"
 msgstr "グラフィック"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Grass"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -42986,6 +42998,10 @@ msgstr "ゲームのファイルを読み込み中…"
 msgid "Reading the game's units…"
 msgstr "ゲームのユニットを読み取り中…"
 
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Reading the grass map…"
+msgstr ""
+
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Reading the heightmap…"
 msgstr ""
@@ -43051,6 +43067,10 @@ msgstr ""
 #, fuzzy
 msgid "Reading the slots…"
 msgstr "スロットを読み取り中…"
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Reading the type map…"
+msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -52990,6 +53010,11 @@ msgstr "ジオメトリファイルのインデックスを読み込めません
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "ゴール \"{goal}\" にスタート \"{start}\" から到達できません。"
 
+#. placeholder {0}: grass.error
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "The grass map could not be read: {0}"
+msgstr ""
+
 #: src/mapconv/problems.ts
 msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
 msgstr ""
@@ -55117,6 +55142,11 @@ msgstr "トラックの {field} が {found} ですが、このビルドが読め
 #, fuzzy
 msgid "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
 msgstr "選択していたトリガーはなくなりました。一覧から選ぶか、一つ前に戻って元に戻してください。"
+
+#. placeholder {0}: types.error
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "The type map could not be read: {0}"
+msgstr ""
 
 #: src/mapconv/problems.ts
 msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
@@ -58576,6 +58606,10 @@ msgstr "入力して Enter を押してください"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Type index"
+msgstr ""
+
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
+msgid "Type map"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
