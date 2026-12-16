@@ -12,7 +12,7 @@ import * as THREE from "three";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { MapPoint } from "../../mapDoc";
 import { slopeAt } from "../../measure";
-import { pointOnGround } from "./groundPoint";
+import { pointerOnGround } from "./groundCast";
 
 interface Reading {
   x: number;
@@ -46,7 +46,7 @@ export function GroundReadout({
     const read = () => {
       const at =
         pointer &&
-        pointOnGround(
+        pointerOnGround(
           pointer,
           handle,
           raycaster,
@@ -54,11 +54,9 @@ export function GroundReadout({
           worldHeight,
           groundAt,
         );
-      const off =
-        !at || at.x < 0 || at.z < 0 || at.x > worldWidth || at.z > worldHeight;
       // `|| 0` so a height just under zero does not read as "-0".
       setReading(
-        off
+        !at
           ? null
           : {
               x: Math.round(at.x) || 0,

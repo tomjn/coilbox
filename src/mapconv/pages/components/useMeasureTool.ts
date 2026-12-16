@@ -10,7 +10,7 @@ import * as THREE from "three";
 import type { MapScene3D } from "@/lib/mapScene";
 import { isClick } from "@/placement/pointer";
 import type { MapPoint } from "../../mapDoc";
-import { pointOnGround } from "./groundPoint";
+import { pointerOnGround } from "./groundCast";
 import { createMeasureLayer } from "./measureLayer";
 
 export interface MeasureState {
@@ -58,7 +58,7 @@ export function useMeasureTool(opts: {
         return;
       }
       const { worldWidth: w, worldHeight: h } = latest.current;
-      const at = pointOnGround(
+      const at = pointerOnGround(
         event,
         handle,
         raycaster,
@@ -66,8 +66,8 @@ export function useMeasureTool(opts: {
         h,
         latest.current.groundAt,
       );
-      // A click off the map is not a point on it.
-      if (!at || at.x < 0 || at.z < 0 || at.x > w || at.z > h) return;
+      // A click on the sky is not a point on the map.
+      if (!at) return;
       const point = { x: Math.round(at.x), z: Math.round(at.z) };
       setPoints((now) => (now.length === 1 ? [now[0], point] : [point]));
     };
