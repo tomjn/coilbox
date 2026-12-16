@@ -68,6 +68,9 @@ export interface MapDoc {
    * Lua.
    */
   outputs: Record<string, boolean | string>;
+  /** The picture stamped on the texture at each geothermal vent, as a path.
+   *  Absent draws nothing. */
+  ventMark?: string;
   /** Any field this version does not know, kept for the next save. */
   [unknown: string]: unknown;
 }
@@ -260,6 +263,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
           [],
         ),
         outputs: optional(top, "outputs", switches, "", {}),
+        ...(top.ventMark === undefined
+          ? {}
+          : { ventMark: text(top.ventMark, "ventMark") }),
       },
     };
   } catch (e) {

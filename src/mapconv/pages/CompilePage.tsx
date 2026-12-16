@@ -97,6 +97,7 @@ import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { useCompileDraft } from "../drafts";
+import { geoVents } from "../featureEdits";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -568,10 +569,12 @@ export default function CompilePage() {
    */
   async function compileInputs(): Promise<string | null> {
     const opts = buildOpts();
+    const ventMark = ventStamp();
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
       opts.maintexture,
+      ventMark?.picture,
     ].filter((p): p is string => !!p);
     try {
       const { stamps } = await mcFileStamps({ paths });
@@ -583,6 +586,7 @@ export default function CompilePage() {
         featureWay,
         placed,
         metalPlaced,
+        ventMark,
         stamps,
       ]);
     } catch {
@@ -618,6 +622,15 @@ export default function CompilePage() {
       height: grid.height,
       cells: metalCells(grid),
     };
+  }
+
+  /** The vent mark Compile stamps on a copy of the texture, when a picture is
+   *  picked and the project has a vent to mark. */
+  function ventStamp() {
+    const picture = mapDoc.doc.ventMark;
+    const vents = geoVents(mapDoc.doc.features).map(({ x, z }) => ({ x, z }));
+    if (!picture || !docFolder || vents.length === 0) return undefined;
+    return { folder: docFolder, picture, vents };
   }
 
   /** Compiles the map. Resolves to null when it failed. */
@@ -671,6 +684,7 @@ export default function CompilePage() {
       const res = await mcCompile({
         opts: compileOpts,
         metalImage,
+        ventMark: ventStamp(),
         outDir,
         runId,
         onLog,

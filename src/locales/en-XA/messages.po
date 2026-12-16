@@ -23495,6 +23495,7 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -46623,6 +46624,12 @@ msgstr ""
 msgid "This parts library has no block and beam to make one from."
 msgstr ""
 
+#. placeholder {0}: picture.width
+#. placeholder {1}: picture.height
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "This picture is {0} by {1} pixels. Check it is the vent mark you meant to pick."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "This picture is in a format coilbox cannot draw. The game can still read it."
 msgstr ""
@@ -49510,6 +49517,10 @@ msgstr ""
 
 #: src/lego/movement.ts
 msgid "vehicle"
+msgstr ""
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Vent mark"
 msgstr ""
 
 #: src/account/pages/SettingsSection.tsx

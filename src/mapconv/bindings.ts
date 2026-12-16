@@ -263,12 +263,36 @@ export const mcCompile = defineCommand<
       height: number;
       cells: [number, number][];
     };
+    /**
+     * The mark for the placed geothermal vents. With it, `coilbox-texture.png`,
+     * a copy of the texture with `picture` stamped at each of `vents`, is
+     * written into `folder` and compiled in place of `opts.maintexture`.
+     */
+    ventMark?: {
+      folder: string;
+      picture: string;
+      vents: { x: number; z: number }[];
+    };
     outDir: string;
     runId: string;
     onLog: Channel<LogLine>;
   },
   { smfPath: string; outSuffix: string }
 >("coilbox-mapconv", "mc_compile");
+
+/** The vent picture as the 3D view draws it, white pixels clear. `rgba` is
+ *  base64 of premultiplied pixels, the top row first. */
+export const mcReadVentMark = defineCommand<
+  { path: string },
+  {
+    /** The picture's own size: the ground it covers, in elmos. */
+    width: number;
+    height: number;
+    previewWidth: number;
+    previewHeight: number;
+    rgba: string;
+  }
+>("coilbox-mapconv", "mc_read_vent_mark");
 
 /**
  * The `mapinfo.lua` fields the Compile page sends. A field left out is not the

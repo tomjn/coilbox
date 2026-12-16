@@ -23496,6 +23496,7 @@ msgstr "Image or video"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -46624,6 +46625,12 @@ msgstr "This participant"
 msgid "This parts library has no block and beam to make one from."
 msgstr "This parts library has no block and beam to make one from."
 
+#. placeholder {0}: picture.width
+#. placeholder {1}: picture.height
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "This picture is {0} by {1} pixels. Check it is the vent mark you meant to pick."
+msgstr "This picture is {0} by {1} pixels. Check it is the vent mark you meant to pick."
+
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "This picture is in a format coilbox cannot draw. The game can still read it."
 msgstr "This picture is in a format coilbox cannot draw. The game can still read it."
@@ -49512,6 +49519,10 @@ msgstr "Vegetation map (-v)"
 #: src/lego/movement.ts
 msgid "vehicle"
 msgstr "vehicle"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Vent mark"
+msgstr "Vent mark"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx

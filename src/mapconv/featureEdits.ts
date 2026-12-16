@@ -33,6 +33,11 @@ export const TURN = 15;
  *  wherever a map places a feature of this name. */
 export const GEO_VENT = "GeoVent";
 
+/** The placed geothermal vents. */
+export function geoVents(features: readonly MapFeature[]): MapFeature[] {
+  return features.filter((f) => sameType(f.name, GEO_VENT));
+}
+
 /** How far apart, in elmos, two positions can be and still be the same place. */
 const SAME_PLACE = 0.5;
 

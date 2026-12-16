@@ -19,6 +19,7 @@ import {
   type ImageChannels,
 } from "../../scatterImage";
 import type { FeatureImportState } from "./useFeatureImport";
+import type { VentMarkState } from "./useVentMark";
 
 /** Whether the author places features by hand, scatters them with the brush,
  *  or scatters them from an image. */
@@ -84,9 +85,12 @@ export interface FeatureToolState {
   image: ImageScatterState;
   /** Reading another tool's files (issue #6086). */
   importer: FeatureImportState;
+  /** The picked vent mark, as read for the 3D view (issue #6087). */
+  ventMark: VentMarkState;
 }
 
 const NONE: FeatureToolState = {
+  ventMark: { picture: null, error: null },
   selected: [],
   select: () => {},
   chosen: "",

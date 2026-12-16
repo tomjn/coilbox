@@ -36,6 +36,7 @@ import { type FeatureImportTarget, useFeatureImport } from "./useFeatureImport";
 import { useFeatureSelectionLayer } from "./useFeatureSelectionLayer";
 import { useImageScatter } from "./useImageScatter";
 import { useScatterBrush } from "./useScatterBrush";
+import { useVentMark } from "./useVentMark";
 
 export function useFeatureToolState({
   active,
@@ -177,6 +178,14 @@ export function useFeatureToolState({
     add: (added) => edit({ features: [...features, ...added], selected: [] }),
   });
 
+  const ventMark = useVentMark({
+    handle,
+    worldWidth,
+    worldHeight,
+    path: doc.ventMark,
+    features,
+  });
+
   return {
     selected,
     select: setSelected,
@@ -201,6 +210,7 @@ export function useFeatureToolState({
     scatterNeedsHeights,
     image,
     importer,
+    ventMark,
   };
 }
 
