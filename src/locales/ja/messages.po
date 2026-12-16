@@ -6751,6 +6751,10 @@ msgstr "{mapName} で {shape}"
 msgid "{shape} on any map"
 msgstr "任意のマップで {shape}"
 
+#: src/mapconv/pages/components/SeaLevelControl.tsx
+msgid "{share}% of the map is under water"
+msgstr ""
+
 #: src/multiplayer/statsRelationSummary.ts
 #, fuzzy
 msgid "{shared, plural, one {# game with this player} other {# games with this player}}"
@@ -46516,6 +46520,10 @@ msgstr "アクションをスクラブ"
 #, fuzzy
 msgid "Scrub the script preview"
 msgstr "スクリプトのプレビューをシーク"
+
+#: src/mapconv/pages/components/SeaLevelControl.tsx
+msgid "Sea level"
+msgstr ""
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx

@@ -5545,6 +5545,10 @@ msgstr "{shape} on {mapName}"
 msgid "{shape} on any map"
 msgstr "{shape} on any map"
 
+#: src/mapconv/pages/components/SeaLevelControl.tsx
+msgid "{share}% of the map is under water"
+msgstr "{share}% of the map is under water"
+
 #: src/multiplayer/statsRelationSummary.ts
 msgid "{shared, plural, one {# game with this player} other {# games with this player}}"
 msgstr "{shared, plural, one {# game with this player} other {# games with this player}}"
@@ -38385,6 +38389,10 @@ msgstr "Scrub the action"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Scrub the script preview"
 msgstr "Scrub the script preview"
+
+#: src/mapconv/pages/components/SeaLevelControl.tsx
+msgid "Sea level"
+msgstr "Sea level"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx

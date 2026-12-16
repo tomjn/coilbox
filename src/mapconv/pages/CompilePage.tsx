@@ -218,6 +218,7 @@ import {
   OUTPUT_HEIGHT,
   PANEL_WIDTH,
 } from "./components/previewLayout";
+import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
 import { SunToolProvider } from "./components/SunToolPanel";
 import { SymmetrySection } from "./components/SymmetrySection";
@@ -1646,8 +1647,15 @@ export default function CompilePage() {
     },
   );
   const sourceHeights = heightSource.error
-    ? { heights: null, error: heightSource.error }
+    ? { heights: null, error: heightSource.error, words: undefined }
     : readHeights;
+  // The heights under the Sea level control while it is dragged, shown on the
+  // view before they are written.
+  const [seaPreview, setSeaPreview] = useState<HeightPair | null>(null);
+  const formHeights: HeightPair = {
+    minHeight: numOr(advanced.minh, 0),
+    maxHeight: numOr(advanced.maxh, 1),
+  };
   const groundPreview = useGroundPreview(groundDetail, {
     heightmap: heightSource.path,
     revision: heightSource.revision,
@@ -2116,8 +2124,8 @@ export default function CompilePage() {
                         }
                         heightWords={viewHeights.current}
                         texturePath={maintexture}
-                        minHeight={numOr(advanced.minh, 0)}
-                        maxHeight={numOr(advanced.maxh, 1)}
+                        minHeight={(seaPreview ?? formHeights).minHeight}
+                        maxHeight={(seaPreview ?? formHeights).maxHeight}
                         // Dimensions arrive with the texture decode; the preview shows a
                         // loading state until they're known (worldWidth/Height > 0).
                         worldWidth={textureInfo?.width ?? 0}
@@ -2428,6 +2436,22 @@ export default function CompilePage() {
                         onChange={changeAdvanced}
                         disabled={running}
                       />
+                      {sourceHeights.words && (
+                        <SeaLevelControl
+                          words={sourceHeights.words}
+                          heights={formHeights}
+                          preview={seaPreview}
+                          onPreview={setSeaPreview}
+                          onCommit={(next) =>
+                            changeAdvanced({
+                              ...advanced,
+                              minh: String(next.minHeight),
+                              maxh: String(next.maxHeight),
+                            })
+                          }
+                          disabled={running}
+                        />
+                      )}
                       <TerrainHardnessField
                         value={mapinfo}
                         onChange={setMapinfo}

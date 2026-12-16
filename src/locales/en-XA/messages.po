@@ -5544,6 +5544,10 @@ msgstr ""
 msgid "{shape} on any map"
 msgstr ""
 
+#: src/mapconv/pages/components/SeaLevelControl.tsx
+msgid "{share}% of the map is under water"
+msgstr ""
+
 #: src/multiplayer/statsRelationSummary.ts
 msgid "{shared, plural, one {# game with this player} other {# games with this player}}"
 msgstr ""
@@ -38383,6 +38387,10 @@ msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Scrub the script preview"
+msgstr ""
+
+#: src/mapconv/pages/components/SeaLevelControl.tsx
+msgid "Sea level"
 msgstr ""
 
 #: src/lego/pages/components/Inventory.tsx
