@@ -1,0 +1,250 @@
+// @vitest-environment happy-dom
+/**
+ * The problems list in the action bar (issue #6097): the count, the list, Show
+ * going to the section or tool, and an error turning Package off.
+ *
+ * The 3D view and the form's file pickers are stand-ins. Each check is tested
+ * on its own in `problems.test.ts`, and the reads from disk in Rust.
+ */
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { useEffect } from "react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+const m = vi.hoisted(() => ({
+  draft: {} as Record<string, unknown>,
+  settings: {} as Record<string, unknown>,
+  docText: null as string | null,
+  missing: [] as string[],
+}));
+
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    useSetting: (key: string, fallback: unknown) => {
+      const [value, set] = useState(m.settings[key] ?? fallback);
+      return [value, set];
+    },
+  };
+});
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcCompile: async () => ({ smfPath: "/m/m.smf", outSuffix: "m" }),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteFeatures: async () => ({ path: "/m/coilbox-features.txt" }),
+  mcRemoveFeaturePlacer: async () => ({ written: [], removed: [] }),
+  mcReadMapDoc: async () => ({ text: m.docText }),
+  mcWriteMapDoc: async () => {},
+  mcReadMetalLayout: async () => ({ spots: [] }),
+  mcInspectProject: async () => ({
+    images: {},
+    mapinfo: { entries: [], teams: [] },
+    mirroredMetal: null,
+    longFeatureNames: [],
+  }),
+  mcPackageList: async () => ({
+    files: [],
+    missing: m.missing,
+    compiled: true,
+  }),
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../useCompileFeatures", () => ({
+  useCompileFeatures: () => ({
+    placed: [],
+    errors: [],
+    loading: false,
+    games: ["Alpha"],
+    gameName: "Alpha",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+  }),
+}));
+vi.mock("@/content/useGameUnits", () => ({
+  useGameUnits: () => ({ units: [] }),
+}));
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [m.draft, () => {}],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
+}));
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/useFeatureEditing", () => ({
+  useFeatureEditing: () => {},
+}));
+vi.mock("./components/useFeatureSelectionLayer", () => ({
+  useFeatureSelectionLayer: () => ({ preview: () => {} }),
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", () => ({
+  PathField: ({
+    label,
+    value,
+    onInfo,
+  }: {
+    label: string;
+    value: string;
+    onInfo?: (info: { width: number; height: number }) => void;
+  }) => {
+    useEffect(() => {
+      if (value) onInfo?.({ width: 1024, height: 1024 });
+    }, [value, onInfo]);
+    return <input aria-label={label} value={value} readOnly />;
+  },
+}));
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+const LONG = "a".repeat(32);
+const GOOD = {
+  maintexture: "/m/texture.png",
+  outDir: "/m",
+  outSuffix: "m",
+  advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
+  mapinfo: {
+    name: "Tumbledown",
+    version: "1",
+    startRows: [
+      { x: "100", z: "100" },
+      { x: "900", z: "900" },
+    ],
+  },
+};
+
+function show(draft: Record<string, unknown> = GOOD) {
+  m.draft = draft;
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+}
+
+const counted = (name: string) =>
+  screen.findByRole("button", { name }, { timeout: 3000 });
+const pack = () =>
+  screen.getByRole("button", { name: "Package" }) as HTMLButtonElement;
+
+async function compile() {
+  fireEvent.click(screen.getByRole("button", { name: "Compile" }));
+  await screen.findByRole("button", { name: /^Compiled at/ });
+}
+
+/** Opens the list and presses Show on the line holding `text`. */
+async function showLine(count: string, text: RegExp) {
+  fireEvent.click(await counted(count));
+  const line = within(screen.getByRole("dialog", { name: "Problems" }))
+    .getByText(text)
+    .closest("li") as HTMLElement;
+  fireEvent.click(within(line).getByRole("button", { name: "Show" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog", { name: "Problems" })).toBeNull(),
+  );
+}
+
+afterEach(() => {
+  cleanup();
+  m.settings = {};
+  m.docText = null;
+  m.missing = [];
+});
+
+describe("the problems list", () => {
+  it("shows nothing for a good map, and leaves Package on", async () => {
+    show();
+    await compile();
+    // Both delays, then the list would be there.
+    await new Promise((r) => setTimeout(r, 1200));
+    expect(screen.queryByRole("button", { name: /problem/ })).toBeNull();
+    expect(pack().disabled).toBe(false);
+  });
+
+  it("counts the problems and lists them with a Show each", async () => {
+    m.missing = ["maps/detail.dds"];
+    show({ ...GOOD, mapinfo: { ...GOOD.mapinfo, startRows: [] } });
+    fireEvent.click(await counted("2 problems"));
+    const list = screen.getByRole("dialog", { name: "Problems" });
+    expect(within(list).getByText(/fewer than two start/)).toBeTruthy();
+    expect(within(list).getByText(/maps\/detail\.dds/)).toBeTruthy();
+    expect(within(list).getAllByRole("button", { name: "Show" })).toHaveLength(
+      2,
+    );
+    // A warning leaves Package on.
+    fireEvent.keyDown(list, { key: "Escape" });
+    await compile();
+    expect(pack().disabled).toBe(false);
+  });
+
+  it("opens the section a problem belongs to", async () => {
+    show({ ...GOOD, mapinfo: { ...GOOD.mapinfo, startRows: [] } });
+    expect(
+      screen.queryByRole("button", { name: "Add start position" }),
+    ).toBeNull();
+    await showLine("1 problem", /fewer than two start/);
+    expect(
+      screen.getByRole("button", { name: "Add start position" }),
+    ).toBeTruthy();
+  });
+
+  it("turns Package off for an error, and Show picks up its tool", async () => {
+    m.docText = JSON.stringify({
+      version: 1,
+      features: [{ name: LONG, x: 5, z: 5, rot: 0 }],
+    });
+    show();
+    await compile();
+    await showLine("1 problem", /over 31 characters/);
+    expect(pack().disabled).toBe(true);
+    expect(screen.getByRole("heading", { name: "Features" })).toBeTruthy();
+    expect(
+      (screen.getByRole("button", { name: "Compile" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(false);
+  });
+});

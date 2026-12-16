@@ -1,0 +1,327 @@
+import { describe, expect, it } from "vitest";
+import type { Inspection } from "./bindings";
+import { emptyMapDoc, type MapDoc } from "./mapDoc";
+import { cutOffStarts, heightsOf, type MoveClassSpec } from "./playability";
+import { effectiveStarts, findProblems, type ProblemInputs } from "./problems";
+
+const facts = (over: Partial<Inspection> = {}): Inspection => ({
+  images: {
+    "h.png": [129, 129],
+    "m.png": [64, 64],
+    "t.png": [64, 64],
+    "v.png": [32, 32],
+    "mini.png": [1024, 1024],
+  },
+  mapinfo: { entries: [], teams: [] },
+  mirroredMetal: null,
+  longFeatureNames: [],
+  ...over,
+});
+
+/** Flat ground 100 elmos up on a 1024 elmo map. */
+const flat = (height = 32768) =>
+  heightsOf(
+    {
+      words: new Uint16Array(129 * 129).fill(height),
+      width: 129,
+      height: 129,
+    },
+    -100,
+    300,
+  );
+
+const good = (over: Partial<ProblemInputs> = {}): ProblemInputs => ({
+  form: {
+    name: "Tumbledown",
+    version: "1",
+    startRows: [
+      { x: "100", z: "100" },
+      { x: "900", z: "900" },
+    ],
+  },
+  sources: {
+    heightmap: "h.png",
+    metalmap: "m.png",
+    typemap: "t.png",
+    vegmap: "v.png",
+    minimap: "mini.png",
+    minh: "-100",
+    maxh: "300",
+  },
+  texture: { width: 1024, height: 1024 },
+  doc: emptyMapDoc(),
+  featuresInSmf: true,
+  facts: facts(),
+  missing: [],
+  heights: flat(),
+  cutOff: [],
+  ...over,
+});
+
+const texts = (over: Partial<ProblemInputs>) =>
+  findProblems(good(over)).map((p) => p.text);
+
+const doc = (over: Partial<MapDoc>): MapDoc => ({ ...emptyMapDoc(), ...over });
+const sources = (over: Partial<ProblemInputs["sources"]>) => ({
+  ...good().sources,
+  ...over,
+});
+const image = (path: string, size: [number, number]) =>
+  facts({ images: { ...facts().images, [path]: size } });
+const rows = (...at: [number, number][]) => ({
+  ...good().form,
+  startRows: at.map(([x, z]) => ({ x: String(x), z: String(z) })),
+});
+
+describe("findProblems", () => {
+  it("finds nothing wrong with a good map", () => {
+    expect(findProblems(good())).toEqual([]);
+  });
+
+  it("checks each side of the ground picture", () => {
+    expect(texts({ texture: { width: 1000, height: 1024 } })).toContainEqual(
+      expect.stringContaining("multiple of 1024"),
+    );
+  });
+
+  it("checks the heightmap is an eighth of the ground picture plus one", () => {
+    expect(texts({ facts: image("h.png", [128, 129]) })).toEqual([
+      "The heightmap is 128 × 129px. This ground picture needs 129 × 129px.",
+    ]);
+  });
+
+  it.each([
+    ["m.png", "metal map"],
+    ["t.png", "type map"],
+    ["v.png", "grass map"],
+  ])("checks %s has the ground picture's proportions", (path, what) => {
+    expect(texts({ facts: image(path, [64, 32]) })).toEqual([
+      `The ${what} is 64 × 32px, which is not the shape of the ground picture.`,
+    ]);
+  });
+
+  it("checks a chosen minimap is 1024 square, and only a chosen one", () => {
+    expect(texts({ facts: image("mini.png", [512, 512]) })).toEqual([
+      "The minimap is 512 × 512px. It must be 1024 × 1024.",
+    ]);
+    expect(
+      texts({
+        facts: image("mini.png", [512, 512]),
+        sources: sources({ minimap: "" }),
+      }),
+    ).toEqual([]);
+  });
+
+  it("checks min height is below max height", () => {
+    expect(texts({ sources: sources({ minh: "300" }) })).toContainEqual(
+      expect.stringContaining("Min height (300) is at or above max height"),
+    );
+  });
+
+  it("checks the map has a name and a version, in the form or the file", () => {
+    const form = { ...good().form, name: "", version: " " };
+    expect(texts({ form })).toEqual([
+      "The map has no name.",
+      "The map has no version.",
+    ]);
+    const named = facts({
+      mapinfo: {
+        entries: [
+          { path: "name", value: "Old" },
+          { path: "version", value: "2" },
+        ],
+        teams: [],
+      },
+    });
+    expect(texts({ form, facts: named })).toEqual([]);
+    expect(texts({ form, facts: facts({ mapinfo: null }) })).toEqual([]);
+  });
+
+  it("names the settings the engine warns about", () => {
+    const warned = facts({
+      mapinfo: {
+        entries: [{ path: "atmosphere" }, { path: "atmosphere.skydir" }],
+        teams: [],
+      },
+    });
+    expect(texts({ facts: warned })).toEqual([
+      "mapinfo.lua sets what the engine warns about: atmosphere.skyDir",
+    ]);
+  });
+
+  it("wants two start positions, counting the file's for blank rows", () => {
+    const form = { ...good().form, startRows: [{ x: "1", z: "1" }] };
+    expect(texts({ form })).toEqual([
+      "The map has fewer than two start positions.",
+    ]);
+    const held = facts({
+      mapinfo: {
+        entries: [],
+        teams: [
+          { x: 100, z: 100 },
+          { x: 900, z: 900 },
+        ],
+      },
+    });
+    expect(texts({ form: { ...form, startRows: null }, facts: held })).toEqual(
+      [],
+    );
+  });
+
+  it("reports a start outside the map and one under water", () => {
+    const problems = findProblems(good({ form: rows([2000, 5], [100, 100]) }));
+    expect(problems).toEqual([
+      expect.objectContaining({
+        text: "Team 1 starts outside the map.",
+        where: { section: "starts", at: { x: 2000, z: 5 } },
+      }),
+    ]);
+    expect(texts({ heights: flat(0) })).toEqual([
+      "Team 1 starts under water.",
+      "Team 2 starts under water.",
+    ]);
+  });
+
+  it("reports a start cut off from the others", () => {
+    expect(
+      texts({ cutOff: [{ start: 1, classes: ["a", "b", "c", "d"] }] }),
+    ).toEqual([
+      "Team 2 is cut off from the other starts for a, b, c and 1 more.",
+    ]);
+  });
+
+  it("checks every start box has a start point and stays on the map", () => {
+    const box = (over: object) =>
+      doc({
+        startBoxes: [
+          {
+            nameLong: "North",
+            nameShort: "N",
+            startPoints: [{ x: 1, z: 1 }],
+            boxes: [
+              [
+                { x: 0, z: 0 },
+                { x: 1024, z: 0 },
+                { x: 0, z: 10 },
+              ],
+            ],
+            ...over,
+          },
+        ],
+      });
+    expect(texts({ doc: box({}) })).toEqual([]);
+    expect(texts({ doc: box({ startPoints: [] }) })).toEqual([
+      "The start box North has no start point.",
+    ]);
+    expect(texts({ doc: box({ boxes: [[{ x: -1, z: 0 }]] }) })).toEqual([
+      "The start box North has a corner outside the map.",
+    ]);
+  });
+
+  it("counts metal spots and features outside the map", () => {
+    const spot = (x: number) => ({ x, z: 5, metal: 1 });
+    const tree = (x: number) => ({ name: "tree", x, z: 5, rot: 0 });
+    expect(
+      texts({ doc: doc({ metalSpots: [spot(5)], features: [tree(5)] }) }),
+    ).toEqual([]);
+    expect(
+      texts({
+        doc: doc({
+          metalSpots: [spot(-1), spot(2000)],
+          features: [tree(2000)],
+        }),
+      }),
+    ).toEqual([
+      "2 metal spots are outside the map.",
+      "1 feature is outside the map.",
+    ]);
+  });
+
+  it("makes a long feature name in the map file an error, listed first", () => {
+    const named = (length: number) =>
+      doc({ features: [{ name: "a".repeat(length), x: 5, z: 6, rot: 0 }] });
+    expect(texts({ doc: named(31) })).toEqual([]);
+    const problems = findProblems(
+      good({ doc: named(32), form: { ...good().form, version: "" } }),
+    );
+    expect(problems.map((p) => p.level)).toEqual(["error", "warning"]);
+    expect(problems[0].where).toEqual({ tool: "features", at: { x: 5, z: 6 } });
+    // Lua holds a name of any length.
+    expect(texts({ doc: named(32), featuresInSmf: false })).toEqual([]);
+  });
+
+  it("makes a long name in the features file an error too", () => {
+    const long = facts({ longFeatureNames: ["x".repeat(40)] });
+    expect(findProblems(good({ facts: long }))).toEqual([
+      expect.objectContaining({
+        level: "error",
+        where: { section: "sources" },
+      }),
+    ]);
+  });
+
+  it("reports an upside down metal map", () => {
+    expect(texts({ facts: facts({ mirroredMetal: "Old.smf" }) })).toEqual([
+      expect.stringContaining("upside down compared with Old.smf"),
+    ]);
+  });
+
+  it("reports each file mapinfo.lua names that is not there", () => {
+    expect(texts({ missing: ["maps/detail.dds"] })).toEqual([
+      "mapinfo.lua names maps/detail.dds, which is not in the folder.",
+    ]);
+  });
+});
+
+describe("effectiveStarts", () => {
+  it("takes the file's team where a row is blank", () => {
+    expect(
+      effectiveStarts(
+        [
+          { x: "", z: "" },
+          { x: "3", z: "4" },
+        ],
+        [{ x: 1, z: 2 }],
+      ),
+    ).toEqual([
+      { x: 1, z: 2 },
+      { x: 3, z: 4 },
+    ]);
+  });
+});
+
+describe("cutOffStarts", () => {
+  const tank: MoveClassSpec = {
+    name: "tank",
+    kind: "tank",
+    footprint: 2,
+    maxSlope: 30,
+    depth: 20,
+  };
+  const ship: MoveClassSpec = { ...tank, name: "ship", kind: "ship" };
+  const starts = [
+    { x: 100, z: 100 },
+    { x: 900, z: 900 },
+    { x: 150, z: 150 },
+  ];
+  /** Flat, with a deep channel between the west and east halves if `split`. */
+  const ground = (split: boolean) => {
+    const words = new Uint16Array(129 * 129).fill(32768);
+    if (split)
+      for (let z = 0; z < 129; z++)
+        for (let x = 60; x < 68; x++) words[z * 129 + x] = 0;
+    return heightsOf({ words, width: 129, height: 129 }, -200, 200);
+  };
+
+  it("finds nothing where every start can reach the others", () => {
+    expect(
+      cutOffStarts({ heights: ground(false), classes: [tank], starts }),
+    ).toEqual({ cutOff: [] });
+  });
+
+  it("names the start apart from most of the others, for land classes", () => {
+    expect(
+      cutOffStarts({ heights: ground(true), classes: [tank, ship], starts }),
+    ).toEqual({ cutOff: [{ start: 1, classes: ["tank"] }] });
+  });
+});

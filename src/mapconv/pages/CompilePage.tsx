@@ -117,6 +117,7 @@ import {
 } from "../metalEdits";
 import { useImageMetalGrid } from "../metalGrid";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
+import type { ProblemPlace } from "../problems";
 import { useMapProjects } from "../projects";
 import {
   clearedForRecompile,
@@ -135,6 +136,7 @@ import {
 } from "../useCompileFeatures";
 import { useMapDoc } from "../useMapDoc";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
+import { useProblems } from "../useProblems";
 import {
   type AdvancedCompileOpts,
   CompressionOptions,
@@ -174,6 +176,7 @@ import {
   CompiledPlayability,
   PlayabilityPanel,
 } from "./components/PlayabilityPanel";
+import { ProblemsButton } from "./components/ProblemsButton";
 import {
   clampColumn,
   clampRow,
@@ -349,17 +352,6 @@ export default function CompilePage() {
   const [skyboxSrc, setSkyboxSrc] = useState<string | null>(null);
   const detailSrc = useFolderDetailTexture(maintexture || undefined);
   const splats = useFolderSplats(maintexture || undefined);
-
-  // mapcompile requires the texture's dimensions to be a multiple of 1024.
-  const textureSizeBad =
-    textureInfo != null &&
-    (textureInfo.width % 1024 !== 0 || textureInfo.height % 1024 !== 0);
-
-  // A min height at or above max is nonsensical — flat at best, inverted at worst.
-  const heightRangeBad =
-    advanced.minh.trim() !== "" &&
-    advanced.maxh.trim() !== "" &&
-    Number(advanced.minh) >= Number(advanced.maxh);
 
   const [running, setRunning] = useState(false);
   const [logLines, setLogLines] = useState<LogLine[]>([]);
@@ -1250,10 +1242,13 @@ export default function CompilePage() {
   /** Turn the camera to a spot, as the scenario editor turns it to a unit. */
   function focusOnSpot(index: number) {
     const spot = savedSpots[index];
-    if (!spot || !sceneHandle) return;
+    if (spot) focusOn(spot);
+  }
+  function focusOn(point: MapPoint) {
+    if (!sceneHandle) return;
     const { camera, controls, render, scale } = sceneHandle;
     const at = worldToScene(
-      spot,
+      point,
       textureInfo?.width ?? 0,
       textureInfo?.height ?? 0,
       scale,
@@ -1262,7 +1257,7 @@ export default function CompilePage() {
       controls.maxDistance,
       Math.max(controls.minDistance, focusDistance(extractorRadius) * scale),
     );
-    const height = (groundAt?.(spot) ?? 0) * scale;
+    const height = (groundAt?.(point) ?? 0) * scale;
     const stand = focusCamera(at, distance);
     controls.target.set(at.x, height, at.z);
     camera.position.set(stand.x, height + stand.y, stand.z);
@@ -1316,6 +1311,54 @@ export default function CompilePage() {
     [starts],
   );
 
+  const problems = useProblems({
+    form: {
+      name: mapinfo.name,
+      version: mapinfo.version,
+      startRows: mapinfo.startRows,
+    },
+    sources: {
+      heightmap: advanced.heightmap,
+      metalmap: advanced.metalmap,
+      typemap: advanced.typemap,
+      vegmap: advanced.vegmap,
+      minimap: advanced.minimap,
+      minh: advanced.minh,
+      maxh: advanced.maxh,
+    },
+    texture: textureInfo,
+    doc: mapDoc.doc,
+    featuresInSmf: featureWay === "smf",
+    // The compile takes this file only while the document places nothing.
+    featuresFile: featuresFromDoc ? "" : advanced.features.trim(),
+    heights: sourceHeights.heights,
+    outDir,
+    outSuffix: outSuffix.trim(),
+    folder: docFolder,
+    seedFrom: mapinfoSeed,
+    version: filesVersion,
+    game: gameChoice,
+  });
+  // An error turns Package off. Publish, when the page has it (#6099), goes off
+  // for the same reason.
+  const releaseBlocked = problems.some((p) => p.level === "error");
+
+  // Where a problem's Show button last went, to scroll there once it is drawn.
+  const [shown, setShown] = useState<ProblemPlace | null>(null);
+  function showProblem(where: ProblemPlace) {
+    if (where.tool) chooseTool(where.tool);
+    if (where.section) setSectionOpen(where.section, true);
+    if (where.at) focusOn(where.at);
+    setShown({ ...where });
+  }
+  useEffect(() => {
+    if (!shown) return;
+    const id = shown.section
+      ? `compile-section-${shown.section}`
+      : "compile-tool";
+    document.getElementById(id)?.scrollIntoView?.({ block: "nearest" });
+  }, [shown]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setToolId(SELECT_TOOL_ID);
@@ -1359,9 +1402,6 @@ export default function CompilePage() {
     )[splatResult?.ground ?? ""] ??
     splatResult?.ground ??
     "";
-  const minHeight = advanced.minh;
-  const maxHeight = advanced.maxh;
-
   const writing =
     writingMapinfo ||
     writingSky ||
@@ -1576,7 +1616,10 @@ export default function CompilePage() {
                     </Alert>
                   )}
                   {tool.panel && (
-                    <div className="rounded-md border border-border bg-card p-4">
+                    <div
+                      id="compile-tool"
+                      className="rounded-md border border-border bg-card p-4"
+                    >
                       <h2 className="mb-3 text-sm font-medium">{tool.label}</h2>
                       <BoxToolProvider value={boxTool}>
                         <FeatureToolProvider value={featureTool}>
@@ -1602,6 +1645,7 @@ export default function CompilePage() {
                   <Section
                     title={t`Map info`}
                     icon={Info}
+                    id="compile-section-mapinfo"
                     {...section("mapinfo")}
                   >
                     <IdentityOptions
@@ -1621,6 +1665,7 @@ export default function CompilePage() {
                       advanced.mip2,
                       advanced.mip3,
                     ]}
+                    id="compile-section-texture"
                     {...section("texture")}
                   >
                     <div className="space-y-4">
@@ -1652,24 +1697,6 @@ export default function CompilePage() {
                         preview
                         onInfo={setTextureInfo}
                       />
-                      {textureSizeBad && textureInfo && (
-                        <Alert variant="warning" className="p-2.5">
-                          <AlertCircle size={14} />
-                          <AlertDescription className="text-xs">
-                            <p>
-                              <Trans>
-                                Texture is {textureWidth} × {textureHeight}px —
-                                each side must be a multiple of 1024. mapcompile
-                                will likely reject it.
-                              </Trans>{" "}
-                              <LearnMore
-                                href={WIKI.sizes}
-                                label={t`Map sizes`}
-                              />
-                            </p>
-                          </AlertDescription>
-                        </Alert>
-                      )}
                       <Field
                         label={t`Compression type (-ct)`}
                         hint={t`4 (high quality fast) is a good default`}
@@ -1746,6 +1773,7 @@ export default function CompilePage() {
                     title={t`Source maps`}
                     icon={Layers}
                     images={[advanced.typemap, advanced.vegmap]}
+                    id="compile-section-sources"
                     {...section("sources")}
                   >
                     <SourceMapsOptions
@@ -1760,6 +1788,7 @@ export default function CompilePage() {
                     title={t`Terrain`}
                     icon={Mountain}
                     images={[advanced.heightmap]}
+                    id="compile-section-terrain"
                     {...section("terrain")}
                   >
                     <div className="space-y-4">
@@ -1785,6 +1814,7 @@ export default function CompilePage() {
                     title={t`Metal`}
                     icon={Pickaxe}
                     images={[advanced.metalmap]}
+                    id="compile-section-metal"
                     {...section("metal")}
                   >
                     <div className="space-y-4">
@@ -1874,6 +1904,7 @@ export default function CompilePage() {
                   <Section
                     title={t`Start positions (elmos)`}
                     icon={MapPin}
+                    id="compile-section-starts"
                     {...section("starts")}
                   >
                     <StartPositionOptions
@@ -1906,6 +1937,7 @@ export default function CompilePage() {
                   <Section
                     title={t`Files`}
                     icon={FolderTree}
+                    id="compile-section-files"
                     {...section("files")}
                   >
                     <FilesSection
@@ -1956,19 +1988,6 @@ export default function CompilePage() {
                       </p>
                     )}
                   </Section>
-
-                  {heightRangeBad && (
-                    <Alert variant="warning" className="p-2.5">
-                      <AlertCircle size={14} />
-                      <AlertDescription className="text-xs">
-                        <Trans>
-                          Min height ({minHeight}) is at or above max height (
-                          {maxHeight}) — the terrain will be flat or inverted.
-                          Set min below max.
-                        </Trans>
-                      </AlertDescription>
-                    </Alert>
-                  )}
                 </div>
               </aside>
             </div>
@@ -2195,7 +2214,6 @@ export default function CompilePage() {
             <Button
               variant="ghost"
               size="sm"
-              className="mr-auto"
               onClick={() => setOutputOpen((o) => !o)}
               aria-expanded={outputOpen}
               aria-controls="compile-output"
@@ -2210,6 +2228,8 @@ export default function CompilePage() {
               {runState}
               {outputOpen ? <ChevronDown /> : <ChevronUp />}
             </Button>
+            <ProblemsButton problems={problems} onShow={showProblem} />
+            <span className="mr-auto" />
             {running ? (
               <Button size="sm" variant="outline" onClick={cancel}>
                 <Square /> <Trans>Cancel</Trans>
@@ -2312,8 +2332,14 @@ export default function CompilePage() {
               variant="outline"
               size="sm"
               onClick={packageMap}
+              title={
+                releaseBlocked
+                  ? t`Fix the errors in the problems list to package the map.`
+                  : undefined
+              }
               disabled={
                 !result ||
+                releaseBlocked ||
                 packaging ||
                 writingMapinfo ||
                 writingSky ||

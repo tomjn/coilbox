@@ -737,6 +737,11 @@ msgstr "{0, plural, other {# 个工厂命令指定了不会移动的单位}}"
 msgid "{0, plural, one {# factory queue order has no position and is not drawn.} other {# factory queue orders have no position and are not drawn.}}"
 msgstr "{0, plural, other {# 个工厂队列命令没有位置，未绘制。}}"
 
+#. placeholder {0}: strays.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
+msgstr ""
+
 #. placeholder {0}: fields.length
 #. placeholder {0}: section.rows.length
 #: src/play/PresetChanges.tsx
@@ -844,6 +849,11 @@ msgstr "{0, plural, other {# 负}}"
 #. placeholder {0}: counts.maps
 #: src/content/pages/components/FolderRow.tsx
 msgid "{0, plural, one {# map} other {# maps}}"
+msgstr ""
+
+#. placeholder {0}: spots.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# metal spot is outside the map.} other {# metal spots are outside the map.}}"
 msgstr ""
 
 #. placeholder {0}: metal.spotCount
@@ -986,6 +996,11 @@ msgstr "{0, plural, other {已添加 # 个预设。可从单人游戏 → 预设
 #, fuzzy
 msgid "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
 msgstr "{0, plural, other {`home` 中有 # 个问题}}"
+
+#. placeholder {0}: problems.length
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "{0, plural, one {# problem} other {# problems}}"
+msgstr ""
 
 #. placeholder {0}: counts.projectiles
 #: src/content/pages/components/ReplayMapUnits.tsx
@@ -23535,6 +23550,10 @@ msgstr "等效建筑"
 msgid "Err"
 msgstr "错误"
 
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "Error"
+msgstr ""
+
 #: src/general/ErrorBoundary.tsx
 #, fuzzy
 msgid "Error details"
@@ -24964,6 +24983,10 @@ msgstr "修复"
 #, fuzzy
 msgid "Fix colours"
 msgstr "修复颜色"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Fix the errors in the problems list to package the map."
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -32245,7 +32268,7 @@ msgstr "地图侧边图像"
 msgid "Map size"
 msgstr "地图大小"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Map sizes"
 msgstr "地图尺寸"
@@ -32307,6 +32330,14 @@ msgstr "地图：{title}"
 #, fuzzy
 msgid "mapinfo.lua keys the engine warns on"
 msgstr "引擎会警告的 mapinfo.lua 键"
+
+#: src/mapconv/problems.ts
+msgid "mapinfo.lua names {path}, which is not in the folder."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "mapinfo.lua sets what the engine warns about: {keys}"
+msgstr ""
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/ProjectsPage.tsx
@@ -32994,7 +33025,7 @@ msgstr "军事"
 msgid "Min height (-minh)"
 msgstr "最小高度 (-minh)"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/problems.ts
 #, fuzzy
 msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
 msgstr "最小高度（{minHeight}）大于或等于最大高度（{maxHeight}），地形会变平或倒置。请将最小值设得低于最大值。"
@@ -41473,6 +41504,7 @@ msgid "Private note, only visible to you…"
 msgstr "私人备注，仅你可见…"
 
 #: src/lego/pages/components/ProblemsButton.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Problems"
 msgstr "问题"
@@ -47842,6 +47874,7 @@ msgstr "每轮连发发数"
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/ViewportBar.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Show"
 msgstr "显示"
@@ -50750,6 +50783,22 @@ msgstr "队伍 {number}"
 msgid "Team {team}"
 msgstr "队伍 {team}"
 
+#: src/mapconv/problems.ts
+msgid "Team {team} is cut off from the other starts for {named} and {more} more."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Team {team} is cut off from the other starts for {named}."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Team {team} starts outside the map."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Team {team} starts under water."
+msgstr ""
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Team {team} X"
@@ -50964,7 +51013,7 @@ msgstr "文本文件，每行一个物体：[tdfname] [x] [y] [z] [rotation]"
 msgid "Texture"
 msgstr "纹理"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/problems.ts
 #, fuzzy
 msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "纹理为 {textureWidth} × {textureHeight}px，每边都必须是 1024 的倍数。mapcompile 可能会拒绝它。"
@@ -51992,6 +52041,10 @@ msgstr "斥力器能给偏转弹体施加的最大速度。"
 msgid "The feature left behind on death."
 msgstr "死亡后留下的地图物体。"
 
+#: src/mapconv/problems.ts
+msgid "The feature name {name} is over 31 characters, and the engine crashes loading a map file that holds it."
+msgstr ""
+
 #. placeholder {0}: features.errors[0]
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The features could not be read: {0}"
@@ -52480,6 +52533,10 @@ msgstr "无法读取几何文件的索引"
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "终点“{goal}”无法从起点“{start}”到达。"
 
+#: src/mapconv/problems.ts
+msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
+
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "the ground"
 msgstr ""
@@ -52532,6 +52589,10 @@ msgstr "无法列出手工地图。{reason}"
 #, fuzzy
 msgid "The height a gunship holds above the ground."
 msgstr "武装直升机保持的离地高度。"
+
+#: src/mapconv/problems.ts
+msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -53269,6 +53330,10 @@ msgstr "无法读取地图文件夹。{failure}"
 msgid "The map for this warpath could not be generated."
 msgstr "无法生成此征途的地图。"
 
+#: src/mapconv/problems.ts
+msgid "The map has fewer than two start positions."
+msgstr ""
+
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
@@ -53279,10 +53344,18 @@ msgstr "地图有自己的按键，用于依次切换、移动、旋转和删除
 msgid "The map has no location \"{id}\"."
 msgstr "地图中没有地点 \"{id}\"。"
 
+#: src/mapconv/problems.ts
+msgid "The map has no name."
+msgstr ""
+
 #: src/runlite/mapRun.ts
 #, fuzzy
 msgid "The map has no two locations joined by a link."
 msgstr "地图中没有任何两个地点通过连线相连。"
+
+#: src/mapconv/problems.ts
+msgid "The map has no version."
+msgstr ""
 
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
@@ -53405,6 +53478,14 @@ msgstr ""
 msgid "The metal map has no metal."
 msgstr "金属图中没有金属。"
 
+#: src/mapconv/problems.ts
+msgid "The metal map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The metal map is upside down compared with {smf}, which puts its metal on the wrong side of the map. Decompile the map again."
+msgstr ""
+
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
 msgid "The middle of the model's bounding box, re-measured as the unit changes. Changing anything above takes it over."
@@ -53414,6 +53495,10 @@ msgstr "模型包围盒的中心，会随单位变化而重新测量。更改上
 #, fuzzy
 msgid "The minimap could not be read: {failure}"
 msgstr "无法读取小地图：{failure}"
+
+#: src/mapconv/problems.ts
+msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
+msgstr ""
 
 #: src/downloads/failureReason.ts
 #, fuzzy
@@ -54382,6 +54467,14 @@ msgstr "星图永远不会改变。种子决定阵营、敌人的起始位置，
 msgid "The start and the goal are both \"{place}\". They must be different locations."
 msgstr "起点和终点都是“{place}”。它们必须是不同的地点。"
 
+#: src/mapconv/problems.ts
+msgid "The start box {name} has a corner outside the map."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The start box {name} has no start point."
+msgstr ""
+
 #: src/runlite/unitLimit.ts
 #, fuzzy
 msgid "The start unit for {sideName}, {startUnit}, is not one of the units in {gameName}, so coilbox cannot limit your units. Rewards will offer perks only and every unit will be available from the first battle."
@@ -54546,6 +54639,10 @@ msgstr "录制轨道的 {field} 为 {found}，而此版本读取 {expected}"
 #, fuzzy
 msgid "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
 msgstr "你之前所在的触发器已不存在。请从列表中选择一个，或后退以恢复它。"
+
+#: src/mapconv/problems.ts
+msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
 
 #: src/lego/skeletonEdit.ts
 #, fuzzy
@@ -59994,6 +60091,10 @@ msgstr "壁厚必须大于 0 且小于半径。"
 #, fuzzy
 msgid "Warlord"
 msgstr "军阀"
+
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "Warning"
+msgstr ""
 
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/UnitCheckResult.tsx

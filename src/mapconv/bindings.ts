@@ -437,6 +437,37 @@ export const mcPackageList = defineCommand<
   PackageList
 >("coilbox-mapconv", "mc_package_list");
 
+export interface Inspection {
+  /** Width and height by path. A file that will not read is left out. */
+  images: Record<string, [number, number]>;
+  /** What the `mapinfo.lua` a write starts from sets. Null when there is one
+   *  and it will not evaluate. */
+  mapinfo: {
+    entries: { path: string; value?: string }[];
+    /** Its start positions, one slot per team. */
+    teams: ({ x: number; z: number } | null)[];
+  } | null;
+  /** The `.smf` whose metal map the metal map image is upside down from. */
+  mirroredMetal: string | null;
+  /** Names in the features file that a map file cannot hold. */
+  longFeatureNames: string[];
+}
+
+/** What the problems list needs from disk. Writes nothing. */
+export const mcInspectProject = defineCommand<
+  {
+    opts: {
+      outDir: string;
+      seedFrom?: string;
+      images: string[];
+      metalmap: string;
+      featuresFile: string;
+      folder: string;
+    };
+  },
+  Inspection
+>("coilbox-mapconv", "mc_inspect_project");
+
 /**
  * Copy `sources` into `folder` under the map's root. When a file of the same
  * name is there and `replace` is false, nothing is copied and `existing` names

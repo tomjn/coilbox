@@ -8,6 +8,7 @@ mod archive;
 mod edit_copy;
 mod features;
 mod files;
+mod inspect;
 mod install;
 mod luapatch;
 mod map_doc;
@@ -1081,6 +1082,17 @@ async fn mc_package_map(out_dir: String, out_suffix: String) -> CliResult {
     }
 }
 
+/// `mc_inspect_project` reads what the problems list needs from disk: image
+/// sizes, the `mapinfo.lua`, a mirrored metal map and long feature names.
+#[tauri::command]
+async fn mc_inspect_project(opts: inspect::InspectOpts) -> CliResult {
+    let result = tauri::async_runtime::spawn_blocking(move || inspect::inspect(&opts)).await;
+    match result {
+        Ok(found) => CliResult::ok(json!(found)),
+        Err(e) => CliResult::err(format!("inspect task failed: {e}")),
+    }
+}
+
 /// `mc_package_list` answers what `mc_package_map` would pack, without writing
 /// anything. Returns `{ files, missing, compiled }`.
 #[tauri::command]
@@ -1607,6 +1619,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_splats,
             mc_package_map,
             mc_package_list,
+            mc_inspect_project,
             mc_package_add,
             mc_package_remove,
             mc_write_gadget_handler,

@@ -768,6 +768,74 @@ export interface PlayabilityJob {
   metal?: { grid: MetalGrid; extractorRadius: number };
 }
 
+/** A start that some classes cannot leave or reach. */
+export interface CutOff {
+  /** Index into the job's starts. */
+  start: number;
+  /** The movement classes it is cut off for. */
+  classes: string[];
+}
+
+export interface ReachJob {
+  heights: Heights;
+  classes: MoveClassSpec[];
+  /** Start positions in elmos. */
+  starts: { x: number; z: number }[];
+}
+
+/**
+ * The starts that are not in the same connected area as the others, for each
+ * class that moves on land. The area most starts stand in is taken as the main
+ * one, and the first of them when it is a draw. A start on ground the class
+ * cannot stand on is in no area.
+ */
+export function cutOffStarts(job: ReachJob): { cutOff: CutOff[] } {
+  const { heights, starts } = job;
+  const map = slopeMap(heights);
+  const { cellsX, cellsZ } = map;
+  const cell = (v: number, cells: number) =>
+    Math.min(cells - 1, Math.max(0, Math.floor(v / CELL)));
+  const at = starts.map((s) => cell(s.z, cellsZ) * cellsX + cell(s.x, cellsX));
+  const byTest = new Map<string, number[]>();
+  const classes = new Map<number, string[]>();
+  for (const spec of job.classes) {
+    if (spec.kind === "ship") continue;
+    const test = passTest(spec);
+    let apart = byTest.get(test);
+    if (!apart) {
+      const { labels } = areas(passableCells(map, spec), cellsX, cellsZ);
+      const found = at.map((i) => labels[i]);
+      const count = (label: number) => found.filter((l) => l === label).length;
+      let main = -1;
+      for (const label of found) {
+        if (label >= 0 && (main < 0 || count(label) > count(main)))
+          main = label;
+      }
+      apart = found.flatMap((label, i) =>
+        label < 0 || label !== main ? [i] : [],
+      );
+      byTest.set(test, apart);
+    }
+    for (const start of apart) {
+      const names = classes.get(start);
+      if (names) names.push(spec.name);
+      else classes.set(start, [spec.name]);
+    }
+  }
+  return {
+    cutOff: [...classes]
+      .sort(([a], [b]) => a - b)
+      .map(([start, names]) => ({ start, classes: names })),
+  };
+}
+
+/** What decides which cells a class passes, whatever its name or footprint. */
+function passTest(spec: MoveClassSpec): string {
+  return spec.kind === "ship"
+    ? `ship:${spec.depth}`
+    : `${spec.kind === "hover" ? "hover" : "ground"}:${spec.maxSlope}:${spec.kind === "hover" ? "" : spec.depth}`;
+}
+
 /** Every measurement for one map and one game's classes and buildings. */
 export function measurePlayability(job: PlayabilityJob): Playability {
   const { heights } = job;
@@ -782,10 +850,7 @@ export function measurePlayability(job: PlayabilityJob): Playability {
     { pass: Uint8Array; sizes: number[]; ways: Way[] }
   >();
   const classes = job.classes.map((spec): ClassResult => {
-    const test =
-      spec.kind === "ship"
-        ? `ship:${spec.depth}`
-        : `${spec.kind === "hover" ? "hover" : "ground"}:${spec.maxSlope}:${spec.kind === "hover" ? "" : spec.depth}`;
+    const test = passTest(spec);
     let measured = byTest.get(test);
     if (!measured) {
       const pass = passableCells(map, spec);

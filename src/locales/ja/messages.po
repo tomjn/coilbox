@@ -737,6 +737,11 @@ msgstr "{0, plural, other {# 件の工場の命令が、移動しないユニッ
 msgid "{0, plural, one {# factory queue order has no position and is not drawn.} other {# factory queue orders have no position and are not drawn.}}"
 msgstr "{0, plural, other {# 件の工場キューの命令は位置がないため、描画されていません。}}"
 
+#. placeholder {0}: strays.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
+msgstr ""
+
 #. placeholder {0}: fields.length
 #. placeholder {0}: section.rows.length
 #: src/play/PresetChanges.tsx
@@ -844,6 +849,11 @@ msgstr "{0, plural, other {# 敗}}"
 #. placeholder {0}: counts.maps
 #: src/content/pages/components/FolderRow.tsx
 msgid "{0, plural, one {# map} other {# maps}}"
+msgstr ""
+
+#. placeholder {0}: spots.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# metal spot is outside the map.} other {# metal spots are outside the map.}}"
 msgstr ""
 
 #. placeholder {0}: metal.spotCount
@@ -986,6 +996,11 @@ msgstr "{0, plural, other {# 個のプリセットを追加しました。シン
 #, fuzzy
 msgid "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
 msgstr "{0, plural, other {`home` に # 件の問題}}"
+
+#. placeholder {0}: problems.length
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "{0, plural, one {# problem} other {# problems}}"
+msgstr ""
 
 #. placeholder {0}: counts.projectiles
 #: src/content/pages/components/ReplayMapUnits.tsx
@@ -23535,6 +23550,10 @@ msgstr "同等の建物"
 msgid "Err"
 msgstr "エラー"
 
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "Error"
+msgstr ""
+
 #: src/general/ErrorBoundary.tsx
 #, fuzzy
 msgid "Error details"
@@ -24964,6 +24983,10 @@ msgstr "修正"
 #, fuzzy
 msgid "Fix colours"
 msgstr "色を修正"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Fix the errors in the problems list to package the map."
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -32245,7 +32268,7 @@ msgstr "マップのサイド画像"
 msgid "Map size"
 msgstr "マップサイズ"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Map sizes"
 msgstr "マップサイズ"
@@ -32307,6 +32330,14 @@ msgstr "マップ：{title}"
 #, fuzzy
 msgid "mapinfo.lua keys the engine warns on"
 msgstr "エンジンが警告する mapinfo.lua のキー"
+
+#: src/mapconv/problems.ts
+msgid "mapinfo.lua names {path}, which is not in the folder."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "mapinfo.lua sets what the engine warns about: {keys}"
+msgstr ""
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/ProjectsPage.tsx
@@ -32994,7 +33025,7 @@ msgstr "軍事"
 msgid "Min height (-minh)"
 msgstr "最小高さ (-minh)"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/problems.ts
 #, fuzzy
 msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
 msgstr "最小高さ（{minHeight}）が最大高さ（{maxHeight}）以上です — 地形が平らになるか反転します。最小値を最大値より小さくしてください。"
@@ -41473,6 +41504,7 @@ msgid "Private note, only visible to you…"
 msgstr "自分だけに表示されるプライベートメモ…"
 
 #: src/lego/pages/components/ProblemsButton.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Problems"
 msgstr "問題"
@@ -47842,6 +47874,7 @@ msgstr "バーストあたりの発射数"
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/ViewportBar.tsx
+#: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Show"
 msgstr "表示"
@@ -50750,6 +50783,22 @@ msgstr "チーム {number}"
 msgid "Team {team}"
 msgstr "チーム {team}"
 
+#: src/mapconv/problems.ts
+msgid "Team {team} is cut off from the other starts for {named} and {more} more."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Team {team} is cut off from the other starts for {named}."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Team {team} starts outside the map."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Team {team} starts under water."
+msgstr ""
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Team {team} X"
@@ -50964,7 +51013,7 @@ msgstr "テキストファイル。1 行に 1 つのオブジェクト：[tdfnam
 msgid "Texture"
 msgstr "テクスチャ"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/problems.ts
 #, fuzzy
 msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "テクスチャは {textureWidth} × {textureHeight}px です — 各辺は 1024 の倍数にしてください。mapcompile で拒否される可能性が高いです。"
@@ -51992,6 +52041,10 @@ msgstr "リパルサーが弾き返した弾に与えられる最大速度。"
 msgid "The feature left behind on death."
 msgstr "撃破時に残るマップオブジェクト。"
 
+#: src/mapconv/problems.ts
+msgid "The feature name {name} is over 31 characters, and the engine crashes loading a map file that holds it."
+msgstr ""
+
 #. placeholder {0}: features.errors[0]
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The features could not be read: {0}"
@@ -52480,6 +52533,10 @@ msgstr "ジオメトリファイルのインデックスを読み込めません
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
 msgstr "ゴール \"{goal}\" にスタート \"{start}\" から到達できません。"
 
+#: src/mapconv/problems.ts
+msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
+
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "the ground"
 msgstr ""
@@ -52532,6 +52589,10 @@ msgstr "手作りのマップを一覧表示できませんでした。{reason}"
 #, fuzzy
 msgid "The height a gunship holds above the ground."
 msgstr "ガンシップが地面の上で保つ高さ。"
+
+#: src/mapconv/problems.ts
+msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -53269,6 +53330,10 @@ msgstr "マップのフォルダーを読み込めませんでした。{failure}
 msgid "The map for this warpath could not be generated."
 msgstr "このウォーパスのマップを生成できませんでした。"
 
+#: src/mapconv/problems.ts
+msgid "The map has fewer than two start positions."
+msgstr ""
+
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
@@ -53279,10 +53344,18 @@ msgstr "マップには、配置したものを順に選択、移動、回転、
 msgid "The map has no location \"{id}\"."
 msgstr "マップに場所 \"{id}\" がありません。"
 
+#: src/mapconv/problems.ts
+msgid "The map has no name."
+msgstr ""
+
 #: src/runlite/mapRun.ts
 #, fuzzy
 msgid "The map has no two locations joined by a link."
 msgstr "マップにはリンクでつながった 2 つの場所がありません。"
+
+#: src/mapconv/problems.ts
+msgid "The map has no version."
+msgstr ""
 
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
@@ -53405,6 +53478,14 @@ msgstr ""
 msgid "The metal map has no metal."
 msgstr "メタルマップにメタルがありません。"
 
+#: src/mapconv/problems.ts
+msgid "The metal map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The metal map is upside down compared with {smf}, which puts its metal on the wrong side of the map. Decompile the map again."
+msgstr ""
+
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
 msgid "The middle of the model's bounding box, re-measured as the unit changes. Changing anything above takes it over."
@@ -53414,6 +53495,10 @@ msgstr "モデルのバウンディングボックスの中心で、ユニット
 #, fuzzy
 msgid "The minimap could not be read: {failure}"
 msgstr "ミニマップを読み込めませんでした：{failure}"
+
+#: src/mapconv/problems.ts
+msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
+msgstr ""
 
 #: src/downloads/failureReason.ts
 #, fuzzy
@@ -54382,6 +54467,14 @@ msgstr "星々は変わりません。シードは勢力、敵の開始地点、
 msgid "The start and the goal are both \"{place}\". They must be different locations."
 msgstr "スタートとゴールがどちらも \"{place}\" です。別の場所にしてください。"
 
+#: src/mapconv/problems.ts
+msgid "The start box {name} has a corner outside the map."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The start box {name} has no start point."
+msgstr ""
+
 #: src/runlite/unitLimit.ts
 #, fuzzy
 msgid "The start unit for {sideName}, {startUnit}, is not one of the units in {gameName}, so coilbox cannot limit your units. Rewards will offer perks only and every unit will be available from the first battle."
@@ -54546,6 +54639,10 @@ msgstr "トラックの {field} が {found} ですが、このビルドが読め
 #, fuzzy
 msgid "The trigger you were on has gone. Pick one from the list, or step back to bring it back."
 msgstr "選択していたトリガーはなくなりました。一覧から選ぶか、一つ前に戻って元に戻してください。"
+
+#: src/mapconv/problems.ts
+msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
 
 #: src/lego/skeletonEdit.ts
 #, fuzzy
@@ -59994,6 +60091,10 @@ msgstr "壁は 0 より大きく、半径より小さくしてください。"
 #, fuzzy
 msgid "Warlord"
 msgstr "ウォーロード"
+
+#: src/mapconv/pages/components/ProblemsButton.tsx
+msgid "Warning"
+msgstr ""
 
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/UnitCheckResult.tsx

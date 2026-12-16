@@ -9,6 +9,7 @@ import { AssetThumb } from "./AssetPreview";
  * card shows a thumbnail of each image it holds and a swatch of each colour.
  */
 export function Section({
+  id,
   title,
   icon,
   images = [],
@@ -17,6 +18,8 @@ export function Section({
   onOpenChange,
   children,
 }: {
+  /** An element id, for a problem's Show button to scroll to. */
+  id?: string;
   title: string;
   icon: LucideIcon;
   /** Paths of the images the section's fields hold, empty ones included. */
@@ -30,7 +33,7 @@ export function Section({
   const thumbs = open ? [] : images.filter((p): p is string => !!p);
   const swatches = open ? [] : colours.filter((c) => hexToRgb(c));
 
-  return (
+  const panel = (
     <SectionPanel
       open={open}
       onOpenChange={onOpenChange}
@@ -56,4 +59,5 @@ export function Section({
       {children}
     </SectionPanel>
   );
+  return id ? <div id={id}>{panel}</div> : panel;
 }

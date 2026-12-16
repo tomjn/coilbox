@@ -1,0 +1,397 @@
+/**
+ * What is wrong with a map before it is compiled, packaged or published (issue
+ * #6097). Pure: the page gathers the form, the chosen images' sizes, the
+ * project's document and the heights, and this says what is wrong and where to
+ * go to put it right.
+ *
+ * An error turns Package off, and Publish with it. Compile stays on for both,
+ * because compiling is how an author looks at a half finished map.
+ */
+
+import { plural, t } from "@lingui/core/macro";
+import { buildMapReport } from "@/content/mapCompatReport";
+import { formatList } from "@/lib/format";
+import type { Inspection } from "./bindings";
+import type { MapDoc, MapPoint } from "./mapDoc";
+import type { CutOff, Heights } from "./playability";
+
+export type ProblemSection =
+  | "texture"
+  | "sources"
+  | "terrain"
+  | "metal"
+  | "mapinfo"
+  | "starts"
+  | "files";
+
+/** Where a problem's Show button goes. */
+export interface ProblemPlace {
+  /** The panel section to open. */
+  section?: ProblemSection;
+  /** The map tool to pick up. */
+  tool?: "metal" | "features" | "startBoxes";
+  /** A place on the map to turn the camera to. */
+  at?: MapPoint;
+}
+
+export interface Problem {
+  level: "error" | "warning";
+  text: string;
+  where: ProblemPlace;
+  /** A page that explains it. */
+  learnMore?: "sizes";
+}
+
+/** The engine reads a map file's feature name into a 32 byte slot. */
+const MAX_NAME_BYTES = 31;
+/** How many movement class names a line lists before it counts the rest. */
+const MAX_CLASS_NAMES = 3;
+
+export interface ProblemInputs {
+  /** The map info form's name, version and start position rows. */
+  form: {
+    name: string;
+    version: string;
+    startRows: { x: string; z: string }[] | null;
+  };
+  /** The compile's fields, as typed. */
+  sources: {
+    heightmap: string;
+    metalmap: string;
+    typemap: string;
+    vegmap: string;
+    minimap: string;
+    minh: string;
+    maxh: string;
+  };
+  /** The ground picture's size, which is the map's size in elmos. */
+  texture: { width: number; height: number } | null;
+  doc: MapDoc;
+  /** The document's features are written into the map file. */
+  featuresInSmf: boolean;
+  /** What was read from disk, or null while it has not been. */
+  facts: Inspection | null;
+  /** Files `mapinfo.lua` names that are not there. */
+  missing: string[];
+  heights: Heights | null;
+  /** The starts some of the game's units cannot leave or reach, indexing
+   *  {@link placedStarts}. */
+  cutOff: CutOff[];
+}
+
+/**
+ * Where each team starts, one slot per team: the form's row, or what the
+ * `mapinfo.lua` already holds where the row is blank, which is what a write
+ * leaves in the file.
+ */
+export function effectiveStarts(
+  rows: { x: string; z: string }[] | null,
+  fileTeams: (MapPoint | null)[],
+): (MapPoint | null)[] {
+  if (rows === null) return fileTeams;
+  return rows.map((row, i) => {
+    if (row.x.trim() === "" || row.z.trim() === "") return fileTeams[i] ?? null;
+    const x = Number(row.x);
+    const z = Number(row.z);
+    return Number.isFinite(x) && Number.isFinite(z) ? { x, z } : null;
+  });
+}
+
+/** The starts that are filled in, each with its team's number as the form
+ *  labels it. */
+export function placedStarts(
+  starts: (MapPoint | null)[],
+): (MapPoint & { team: number })[] {
+  return starts.flatMap((s, i) => (s ? [{ ...s, team: i + 1 }] : []));
+}
+
+/** The ground's height at a place, from the nearest corner. */
+function heightAt(h: Heights, p: MapPoint): number {
+  const clamp = (v: number, max: number) =>
+    Math.min(max, Math.max(0, Math.round(v / 8)));
+  const word =
+    h.words[clamp(p.z, h.height - 1) * h.width + clamp(p.x, h.width - 1)];
+  return h.minHeight + (word * (h.maxHeight - h.minHeight)) / 65536;
+}
+
+function sizeProblems({ texture, sources, facts }: ProblemInputs): Problem[] {
+  const out: Problem[] = [];
+  const sizes = sources.minh.trim() !== "" && sources.maxh.trim() !== "";
+  if (sizes && Number(sources.minh) >= Number(sources.maxh)) {
+    const minHeight = sources.minh;
+    const maxHeight = sources.maxh;
+    out.push({
+      level: "warning",
+      text: t`Min height (${minHeight}) is at or above max height (${maxHeight}) — the terrain will be flat or inverted. Set min below max.`,
+      where: { section: "terrain" },
+    });
+  }
+  const size = (path: string) =>
+    path.trim() === "" ? undefined : facts?.images[path.trim()];
+
+  const minimap = size(sources.minimap);
+  if (minimap && (minimap[0] !== 1024 || minimap[1] !== 1024)) {
+    const [width, height] = minimap;
+    out.push({
+      level: "warning",
+      text: t`The minimap is ${width} × ${height}px. It must be 1024 × 1024.`,
+      where: { section: "texture" },
+    });
+  }
+  if (!texture) return out;
+
+  const textureWidth = texture.width;
+  const textureHeight = texture.height;
+  if (textureWidth % 1024 !== 0 || textureHeight % 1024 !== 0) {
+    out.push({
+      level: "warning",
+      text: t`Texture is ${textureWidth} × ${textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it.`,
+      where: { section: "texture" },
+      learnMore: "sizes",
+    });
+  }
+  const heightmap = size(sources.heightmap);
+  if (heightmap) {
+    const [width, height] = heightmap;
+    const wantedWidth = Math.floor(textureWidth / 8) + 1;
+    const wantedHeight = Math.floor(textureHeight / 8) + 1;
+    if (width !== wantedWidth || height !== wantedHeight) {
+      out.push({
+        level: "warning",
+        text: t`The heightmap is ${width} × ${height}px. This ground picture needs ${wantedWidth} × ${wantedHeight}px.`,
+        where: { section: "terrain" },
+      });
+    }
+  }
+  const misshapen = (path: string) => {
+    const found = size(path);
+    if (!found) return null;
+    const [width, height] = found;
+    return width * textureHeight === height * textureWidth
+      ? null
+      : { width, height };
+  };
+  const metal = misshapen(sources.metalmap);
+  if (metal) {
+    const { width, height } = metal;
+    out.push({
+      level: "warning",
+      text: t`The metal map is ${width} × ${height}px, which is not the shape of the ground picture.`,
+      where: { section: "metal" },
+    });
+  }
+  const type = misshapen(sources.typemap);
+  if (type) {
+    const { width, height } = type;
+    out.push({
+      level: "warning",
+      text: t`The type map is ${width} × ${height}px, which is not the shape of the ground picture.`,
+      where: { section: "sources" },
+    });
+  }
+  const grass = misshapen(sources.vegmap);
+  if (grass) {
+    const { width, height } = grass;
+    out.push({
+      level: "warning",
+      text: t`The grass map is ${width} × ${height}px, which is not the shape of the ground picture.`,
+      where: { section: "sources" },
+    });
+  }
+  return out;
+}
+
+function settingProblems({ form, facts }: ProblemInputs): Problem[] {
+  // A file that will not evaluate says nothing either way.
+  const entries = facts?.mapinfo?.entries;
+  if (!entries) return [];
+  const out: Problem[] = [];
+  const set = (field: string, path: string) =>
+    field.trim() !== "" ||
+    entries.some((e) => e.path === path && (e.value ?? "").trim() !== "");
+  if (!set(form.name, "name")) {
+    out.push({
+      level: "warning",
+      text: t`The map has no name.`,
+      where: { section: "mapinfo" },
+    });
+  }
+  if (!set(form.version, "version")) {
+    out.push({
+      level: "warning",
+      text: t`The map has no version.`,
+      where: { section: "mapinfo" },
+    });
+  }
+  const warned = buildMapReport({
+    files: ["mapinfo.lua"],
+    mapinfo: entries,
+  }).find((f) => f.kind === "mapinfo-keys");
+  if (warned?.details) {
+    const keys = formatList(
+      warned.details.map((d) => d.heading),
+      "conjunction",
+    );
+    out.push({
+      level: "warning",
+      text: t`mapinfo.lua sets what the engine warns about: ${keys}`,
+      where: { section: "mapinfo" },
+    });
+  }
+  return out;
+}
+
+function placeProblems(inputs: ProblemInputs): Problem[] {
+  const { texture, doc, facts, heights, form, cutOff } = inputs;
+  if (!texture) return [];
+  const out: Problem[] = [];
+  const outside = (p: MapPoint) =>
+    p.x < 0 || p.z < 0 || p.x > texture.width || p.z > texture.height;
+  const starts = placedStarts(
+    effectiveStarts(form.startRows, facts?.mapinfo?.teams ?? []),
+  );
+
+  // Without the file, blank rows cannot be told from teams it already holds.
+  if (facts?.mapinfo && starts.length < 2) {
+    out.push({
+      level: "warning",
+      text: t`The map has fewer than two start positions.`,
+      where: { section: "starts" },
+    });
+  }
+  for (const start of starts) {
+    const { team } = start;
+    const at = { x: start.x, z: start.z };
+    if (outside(at)) {
+      out.push({
+        level: "warning",
+        text: t`Team ${team} starts outside the map.`,
+        where: { section: "starts", at },
+      });
+    } else if (heights && heightAt(heights, at) < 0) {
+      out.push({
+        level: "warning",
+        text: t`Team ${team} starts under water.`,
+        where: { section: "starts", at },
+      });
+    }
+  }
+  for (const cut of cutOff) {
+    const start = starts[cut.start];
+    if (!start) continue;
+    const { team } = start;
+    const more = cut.classes.length - MAX_CLASS_NAMES;
+    const named = cut.classes.slice(0, MAX_CLASS_NAMES).join(", ");
+    out.push({
+      level: "warning",
+      text:
+        more > 0
+          ? t`Team ${team} is cut off from the other starts for ${named} and ${more} more.`
+          : t`Team ${team} is cut off from the other starts for ${named}.`,
+      where: { section: "starts", at: { x: start.x, z: start.z } },
+    });
+  }
+
+  for (const box of doc.startBoxes) {
+    const name = box.nameLong || box.nameShort;
+    if (box.startPoints.length === 0) {
+      out.push({
+        level: "warning",
+        text: t`The start box ${name} has no start point.`,
+        where: { tool: "startBoxes", at: box.boxes[0]?.[0] },
+      });
+    }
+    const corner = box.boxes.flat().find(outside);
+    if (corner) {
+      out.push({
+        level: "warning",
+        text: t`The start box ${name} has a corner outside the map.`,
+        where: { tool: "startBoxes", at: corner },
+      });
+    }
+  }
+
+  const spots = doc.metalSpots.filter(outside);
+  if (spots.length > 0) {
+    out.push({
+      level: "warning",
+      text: plural(spots.length, {
+        one: "# metal spot is outside the map.",
+        other: "# metal spots are outside the map.",
+      }),
+      where: { tool: "metal", at: spots[0] },
+    });
+  }
+  const strays = doc.features.filter(outside);
+  if (strays.length > 0) {
+    out.push({
+      level: "warning",
+      text: plural(strays.length, {
+        one: "# feature is outside the map.",
+        other: "# features are outside the map.",
+      }),
+      where: { tool: "features", at: strays[0] },
+    });
+  }
+  return out;
+}
+
+function featureNameProblems(inputs: ProblemInputs): Problem[] {
+  const { doc, featuresInSmf, facts } = inputs;
+  const out: Problem[] = [];
+  const bytes = new TextEncoder();
+  const seen = new Set<string>();
+  const add = (name: string, where: ProblemPlace) => {
+    if (seen.has(name)) return;
+    seen.add(name);
+    out.push({
+      level: "error",
+      text: t`The feature name ${name} is over 31 characters, and the engine crashes loading a map file that holds it.`,
+      where,
+    });
+  };
+  if (featuresInSmf) {
+    for (const f of doc.features) {
+      if (bytes.encode(f.name).length > MAX_NAME_BYTES)
+        add(f.name, { tool: "features", at: { x: f.x, z: f.z } });
+    }
+  }
+  for (const name of facts?.longFeatureNames ?? [])
+    add(name, { section: "sources" });
+  return out;
+}
+
+function fileProblems({ facts, missing }: ProblemInputs): Problem[] {
+  const out: Problem[] = [];
+  const smf = facts?.mirroredMetal;
+  if (smf) {
+    out.push({
+      level: "warning",
+      text: t`The metal map is upside down compared with ${smf}, which puts its metal on the wrong side of the map. Decompile the map again.`,
+      where: { section: "metal" },
+    });
+  }
+  for (const path of missing) {
+    out.push({
+      level: "warning",
+      text: t`mapinfo.lua names ${path}, which is not in the folder.`,
+      where: { section: "files" },
+    });
+  }
+  return out;
+}
+
+/** Everything wrong with the map, errors first. */
+export function findProblems(inputs: ProblemInputs): Problem[] {
+  const all = [
+    ...featureNameProblems(inputs),
+    ...sizeProblems(inputs),
+    ...settingProblems(inputs),
+    ...placeProblems(inputs),
+    ...fileProblems(inputs),
+  ];
+  return [
+    ...all.filter((p) => p.level === "error"),
+    ...all.filter((p) => p.level === "warning"),
+  ];
+}
