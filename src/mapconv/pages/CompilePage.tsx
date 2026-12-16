@@ -1533,6 +1533,7 @@ export default function CompilePage() {
     refresh: pickId,
     on: layersOn.has("features") || minimapFeatures,
     picking: tool.id === "features",
+    filesVersion,
   });
   const featuresWhyNot = features.loading
     ? t`Reading the features…`

@@ -8,8 +8,9 @@
 
 import { createContext, useContext } from "react";
 
-import type { FeatureType } from "@/content/bindings";
 import type { FeatureModelSource } from "@/lib/mapFeatures/featurePictures";
+import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
+import type { CustomFeature } from "../../bindings";
 import type { MapFeature } from "../../mapDoc";
 import type { ScatterSettings } from "../../scatter";
 import {
@@ -68,7 +69,7 @@ export interface FeatureToolState {
   angle: number;
   setAngle: (degrees: number) => void;
   /** The types to choose from, and whether they are still being read. */
-  types: FeatureType[];
+  types: PickerFeature[];
   typesLoading: boolean;
   /** The game the types come from, and where its pictures are read from. */
   gameName: string;
@@ -85,11 +86,26 @@ export interface FeatureToolState {
   image: ImageScatterState;
   /** Reading another tool's files (issue #6086). */
   importer: FeatureImportState;
+  /** The map's own features, for "Add your own" and Edit (issue #6088). */
+  custom: {
+    folder: string;
+    features: CustomFeature[];
+    errors: string[];
+    gameNames: string[];
+    filesChanged: () => void;
+  };
   /** The picked vent mark, as read for the 3D view (issue #6087). */
   ventMark: VentMarkState;
 }
 
 const NONE: FeatureToolState = {
+  custom: {
+    folder: "",
+    features: [],
+    errors: [],
+    gameNames: [],
+    filesChanged: () => {},
+  },
   ventMark: { picture: null, error: null },
   selected: [],
   select: () => {},

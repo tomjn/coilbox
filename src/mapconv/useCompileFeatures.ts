@@ -12,7 +12,7 @@
 import { useSetting } from "@picoframe/frame";
 import { useEffect, useMemo, useState } from "react";
 
-import type { FeatureType, UnitModelResult } from "@/content/bindings";
+import type { UnitModelResult } from "@/content/bindings";
 import { useUnitsyncScan } from "@/content/config";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
 import { errorText } from "@/lib/helpers";
@@ -26,7 +26,13 @@ import { useGameFeatures } from "@/lib/mapFeatures/useGameFeatures";
 import { readModels } from "@/lib/mapFeatures/useMapFeatureSet";
 import { usePreferredTarget } from "@/play/config";
 import { withinGameFilter } from "@/profile/gameScope";
-import { mcReadFeatures } from "./bindings";
+import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
+import {
+  type CustomFeature,
+  type CustomFeatures,
+  mcReadCustomFeatures,
+  mcReadFeatures,
+} from "./bindings";
 import { normalRot, withGeoVent } from "./featureEdits";
 import type { MapFeature } from "./mapDoc";
 
@@ -82,6 +88,30 @@ export function unmodelledTypes(set: MapFeatureSet): string[] {
   return [...names].sort();
 }
 
+/** Marks the `object` of a map's own feature type, so its model is never taken
+ *  for a game's of the same name. */
+const OWN = "map:";
+
+/** The map's own definitions as the picker and the 3D view take them. */
+export function customTypes(custom: CustomFeatures): PickerFeature[] {
+  return custom.features.map((f) => ({
+    name: f.name,
+    object: f.object ? `${OWN}${f.object}` : undefined,
+    footprintX: f.footprintX,
+    footprintZ: f.footprintZ,
+    metal: f.metal,
+    energy: f.energy,
+    reclaimable: f.reclaimable,
+    blocking: f.blocking,
+    thisMap: {
+      object: f.object ?? undefined,
+      model: f.object ? custom.models[f.object] : undefined,
+    },
+  }));
+}
+
+const NO_CUSTOM: CustomFeatures = { features: [], models: {}, errors: [] };
+
 export interface CompileFeatures {
   /** Everything the project places. Once `coilbox-map.json` holds features it
    *  is those alone, since they are what compile will write. Until then it is
@@ -104,8 +134,15 @@ export interface CompileFeatures {
   set: MapFeatureSet | null;
   /** The placed types the chosen game has no model for, bar vents. */
   unmodelled: string[];
-  /** The types the Features tool offers: the chosen game's, and the vent. */
-  types: FeatureType[];
+  /** The types the Features tool offers: the map's own, the chosen game's, and
+   *  the vent. */
+  types: PickerFeature[];
+  /** The map's own definitions, from its `features/*.lua`. */
+  custom: CustomFeature[];
+  /** The files of those that would not read. */
+  customErrors: string[];
+  /** The names the chosen game defines. */
+  gameNames: string[];
   /** The game's types are still being read. */
   typesLoading: boolean;
   /** Where the pictures in the type picker are read from. */
@@ -121,6 +158,7 @@ export function useCompileFeatures({
   refresh,
   on,
   picking = false,
+  filesVersion = 0,
 }: {
   /** The project's folder, where its `mapconfig` is. */
   folder: string | undefined;
@@ -134,6 +172,8 @@ export function useCompileFeatures({
   on: boolean;
   /** The Features tool is on, so the game's types are wanted to pick from. */
   picking?: boolean;
+  /** Changes when coilbox has written into the project. */
+  filesVersion?: number;
 }): CompileFeatures {
   const key = [folder, featuresFile, String(refresh)].join("\u0000");
   const [read, setRead] = useState<{
@@ -158,6 +198,34 @@ export function useCompileFeatures({
   }, [folder, featuresFile, key]);
 
   const current = folder && read?.key === key ? read : null;
+
+  const ownKey = [folder, String(refresh), filesVersion].join("\u0000");
+  const [ownRead, setOwnRead] = useState<{
+    folder: string;
+    key: string;
+    custom: CustomFeatures;
+  } | null>(null);
+  const ownWanted = !!folder && (on || picking);
+  useEffect(() => {
+    if (!folder || !ownWanted) return;
+    let live = true;
+    mcReadCustomFeatures({ folder })
+      .then((custom) => {
+        if (live) setOwnRead({ folder, key: ownKey, custom });
+      })
+      .catch((e: unknown) => {
+        const custom = { ...NO_CUSTOM, errors: [errorText(e)] };
+        if (live) setOwnRead({ folder, key: ownKey, custom });
+      });
+    return () => {
+      live = false;
+    };
+  }, [folder, ownWanted, ownKey]);
+  // The last read of this folder stands while it is read again, so writing a
+  // file does not blink the features out of the view.
+  const custom =
+    folder && ownRead?.folder === folder ? ownRead.custom : NO_CUSTOM;
+  const own = useMemo(() => customTypes(custom), [custom]);
   const fromDoc = useMemo(() => docFeatureSpots(docFeatures), [docFeatures]);
   const fromFiles = useMemo(
     () => featuresFromSpots(current?.spots ?? NO_FEATURES),
@@ -197,14 +265,14 @@ export function useCompileFeatures({
   );
 
   const types = useMemo(
-    () => new Map(defs.features.map((t) => [t.name, t])),
-    [defs.features],
+    () => new Map([...defs.features, ...own].map((t) => [t.name, t])),
+    [defs.features, own],
   );
   const objects = useMemo(() => {
     const names = new Set<string>();
     for (const feature of placed) {
       const object = types.get(feature.type)?.object;
-      if (object) names.add(object);
+      if (object && !object.startsWith(OWN)) names.add(object);
     }
     return [...names].sort();
   }, [placed, types]);
@@ -238,14 +306,25 @@ export function useCompileFeatures({
     };
   }, [typesRead, modelKey, enginePath, dataDir, gameArchive, objects]);
 
+  const ownModels = useMemo(
+    () =>
+      Object.entries(custom.models).map(
+        ([object, model]) => [`${OWN}${object}`, model] as const,
+      ),
+    [custom],
+  );
   const set = useMemo<MapFeatureSet | null>(() => {
     if (!wanted || scan.loading) return null;
-    // With no game to read, every type is one the game does not know.
+    // With no game to read, only the map's own types are known.
     if (gameName === "") {
-      return { placed, types: new Map(), models: new Map() };
+      return {
+        placed,
+        types: new Map(own.map((t) => [t.name, t])),
+        models: new Map(ownModels),
+      };
     }
     if (defs.loading || models?.key !== modelKey) return null;
-    return { placed, types, models: models.read };
+    return { placed, types, models: new Map([...models.read, ...ownModels]) };
   }, [
     wanted,
     scan.loading,
@@ -255,9 +334,22 @@ export function useCompileFeatures({
     modelKey,
     placed,
     types,
+    own,
+    ownModels,
   ]);
   const unmodelled = useMemo(() => (set ? unmodelledTypes(set) : []), [set]);
-  const offered = useMemo(() => withGeoVent(defs.features), [defs.features]);
+  // A map's own definition takes the place of a game's of the same name.
+  const offered = useMemo(() => {
+    const names = new Set(own.map((t) => t.name));
+    return [
+      ...own,
+      ...withGeoVent(defs.features).filter((t) => !names.has(t.name)),
+    ];
+  }, [defs.features, own]);
+  const gameNames = useMemo(
+    () => defs.features.map((t) => t.name),
+    [defs.features],
+  );
   const source = useMemo(
     () =>
       enginePath && dataDir && gameArchive
@@ -277,6 +369,9 @@ export function useCompileFeatures({
     set,
     unmodelled,
     types: offered,
+    custom: custom.features,
+    customErrors: custom.errors,
+    gameNames,
     typesLoading: scan.loading || defs.loading,
     source,
   };

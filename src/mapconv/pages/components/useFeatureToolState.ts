@@ -63,7 +63,14 @@ export function useFeatureToolState({
   /** What the chosen game and the project's files offer. */
   files: Pick<
     CompileFeatures,
-    "types" | "typesLoading" | "source" | "gameName" | "fromFiles"
+    | "types"
+    | "typesLoading"
+    | "source"
+    | "gameName"
+    | "fromFiles"
+    | "custom"
+    | "customErrors"
+    | "gameNames"
   >;
   /** What the scatter brush keeps features off. */
   ground: ScatterGround;
@@ -211,6 +218,13 @@ export function useFeatureToolState({
     image,
     importer,
     ventMark,
+    custom: {
+      folder: project.folder ?? "",
+      features: files.custom,
+      errors: files.customErrors,
+      gameNames: files.gameNames,
+      filesChanged: project.filesChanged,
+    },
   };
 }
 

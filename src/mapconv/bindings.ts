@@ -4,6 +4,7 @@ import type {
   DetailNormals,
   MapFeaturesResult,
   SplatChannels,
+  UnitModelResult,
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
 
@@ -681,6 +682,82 @@ export const mcReadFeatures = defineCommand<
   { folder: string; featuresFile: string },
   MapFeaturesResult
 >("coilbox-mapconv", "mc_read_features");
+
+/** One feature the map's own `features/*.lua` defines (issue #6088). */
+export interface CustomFeature {
+  name: string;
+  description: string;
+  /** The model's path under `objects3d/`. */
+  object?: string | null;
+  footprintX: number;
+  footprintZ: number;
+  height: number;
+  blocking: boolean;
+  reclaimable: boolean;
+  metal: number;
+  energy: number;
+  damage: number;
+  /** Coilbox wrote the file, so the form can change it. */
+  owned: boolean;
+  file: string;
+}
+
+export interface CustomFeatures {
+  features: CustomFeature[];
+  /** Keyed by `object`. */
+  models: Record<string, UnitModelResult>;
+  errors: string[];
+}
+
+/** What the "Add your own" form saves. */
+export interface CustomFeatureRequest {
+  name: string;
+  description: string;
+  footprintX: number;
+  footprintZ: number;
+  height: number;
+  blocking: boolean;
+  reclaimable: boolean;
+  metal: number;
+  energy: number;
+  damage: number;
+  /** The `.s3o` to copy in, empty to keep the edited feature's. */
+  model: string;
+  texture1: string;
+  texture2: string;
+  clearAlpha: boolean;
+  /** The feature being edited, or none. */
+  replaces?: string;
+}
+
+export interface FeatureModelInfo {
+  height: number;
+  texture1: string;
+  texture2: string;
+  found1?: string | null;
+  found2?: string | null;
+}
+
+export const mcReadCustomFeatures = defineCommand<
+  { folder: string },
+  CustomFeatures
+>("coilbox-mapconv", "mc_read_custom_features");
+
+export const mcInspectFeatureModel = defineCommand<
+  { folder: string; model: string },
+  FeatureModelInfo
+>("coilbox-mapconv", "mc_inspect_feature_model");
+
+/** Whether the image has an alpha channel, or null when it cannot be told. */
+export const mcTextureHasAlpha = defineCommand<
+  { path: string },
+  boolean | null
+>("coilbox-mapconv", "mc_texture_has_alpha");
+
+export const mcSaveCustomFeature = defineCommand<
+  { folder: string; feature: CustomFeatureRequest; gameNames: string[] },
+  string
+>("coilbox-mapconv", "mc_save_custom_feature");
 
 /** Which file `mcImportFeatures` reads. */
 export type FeatureImportSource = "featureMap" | "placement" | "springboard";

@@ -9806,6 +9806,14 @@ msgstr "名称只能使用小写字母、数字和下划线。"
 msgid "A name for the room"
 msgstr "房间名称"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "A name is at most 31 characters."
+msgstr ""
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "A name is letters, numbers and underscores."
+msgstr ""
+
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "A named piece of ground, for a trigger to ask questions about."
@@ -11299,6 +11307,10 @@ msgstr "添加 AI"
 msgid "Add an action"
 msgstr "添加动作"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Add an alpha channel of 0 to it in an image editor."
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Add an empty piece, which is how flares and aim points are made"
@@ -11352,6 +11364,10 @@ msgstr "添加自定义服务器"
 #, fuzzy
 msgid "Add every replay in the list as filtered now"
 msgstr "添加当前筛选列表中的所有回放"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Add feature"
+msgstr ""
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Add files"
@@ -11536,6 +11552,14 @@ msgstr "添加小部件"
 #, fuzzy
 msgid "Add word"
 msgstr "添加词语"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Add your own"
+msgstr ""
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Add your own feature"
+msgstr ""
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
@@ -14576,6 +14600,10 @@ msgstr "禁止使用某个域名注册新账号。"
 msgid "Blocks the ground"
 msgstr "阻挡地面"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Blocks units"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
@@ -17430,6 +17458,7 @@ msgstr ""
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -21613,6 +21642,7 @@ msgstr "改为描述"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/hub/PublishSection.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
@@ -23027,6 +23057,13 @@ msgstr ""
 msgid "Edit"
 msgstr "编辑"
 
+#. placeholder {0}: edited.name
+#. placeholder {0}: picked.name
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+msgid "Edit {0}"
+msgstr ""
+
 #: src/workshop/pages/components/ReferenceEditableCell.tsx
 #, fuzzy
 msgid "Edit {label} for {unitName}, now {nowShown}"
@@ -23343,6 +23380,7 @@ msgid "energy"
 msgstr "能量"
 
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Energy"
@@ -25606,6 +25644,14 @@ msgstr "未检查占地。此单位没有几何体。"
 msgid "Footprint width"
 msgstr "占地宽度"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Footprint X"
+msgstr ""
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Footprint Z"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Footprints"
@@ -27340,6 +27386,7 @@ msgstr "生命值"
 #: src/lego/pages/components/WorthSection.tsx
 #: src/lego/unitStats.ts
 #: src/lego/unitValueControls.ts
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/workshop/randomMod.ts
 #: src/workshop/unitReference.ts
 #, fuzzy
@@ -27418,6 +27465,7 @@ msgstr "高度"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
@@ -28641,6 +28689,7 @@ msgstr "图片或视频"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
@@ -28992,6 +29041,10 @@ msgstr "在团队对局中，某个位置的战绩取决于它所在的队伍以
 #, fuzzy
 msgid "In battle"
 msgstr "对局中"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "in elmos"
+msgstr ""
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
@@ -31197,6 +31250,10 @@ msgstr "允许建造单位用自己的建造力修复自身的损伤。"
 msgid "Lets go of a group: its units stay put and keep their owner, and the mission stops ordering them."
 msgstr "释放一组单位：其单位原地不动并保持所有者，任务不再向它们下达命令。"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "letters, numbers and underscores"
+msgstr ""
+
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -32247,6 +32304,10 @@ msgstr "将 {rowLabel} 设为固定数值"
 msgid "Make {rowLabel} follow the game"
 msgstr "让 {rowLabel} 跟随游戏"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Make a map feature from a model file."
+msgstr ""
+
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
 msgid "Make a variant"
@@ -33170,6 +33231,7 @@ msgstr "金属"
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/lego/pages/components/WorthSection.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -33670,6 +33732,7 @@ msgstr "模型"
 #: src/lego/index.ts
 #: src/lego/pages/components/ImportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #, fuzzy
 msgid "Model"
 msgstr "模型"
@@ -33692,6 +33755,7 @@ msgstr "已保存模型"
 #: src/content/mapCompatReport.ts
 #: src/lego/index.ts
 #: src/lego/pages/ProjectsPage.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #, fuzzy
 msgid "Models"
 msgstr "模型"
@@ -34293,6 +34357,7 @@ msgstr ""
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -43351,6 +43416,10 @@ msgstr "释放对白片段"
 msgid "Reclaim speed"
 msgstr "回收速度"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Reclaimable"
+msgstr ""
+
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
 msgid "Recoil (GitHub releases)"
@@ -45741,6 +45810,10 @@ msgstr "保存"
 msgid "Save a copy"
 msgstr "另存副本"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Save a copy with alpha 0"
+msgstr ""
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #, fuzzy
 msgid "Save a file of blueprints"
@@ -45805,6 +45878,10 @@ msgstr "保存当前出生区域"
 #, fuzzy
 msgid "Save current setup"
 msgstr "保存当前设置"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Save feature"
+msgstr ""
 
 #: src/content/pages/ArchiveDetailPage.tsx
 #, fuzzy
@@ -49388,6 +49465,10 @@ msgstr "有些引擎会录制到自己的文件夹中，所以删除该引擎也
 msgid "Some files were not installed"
 msgstr "部分文件未安装"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Some games shade a feature whose name contains {wreck} as a wreck."
+msgstr ""
+
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
 msgid "Some of \"{presetName}\" did not take"
@@ -51527,6 +51608,12 @@ msgstr ""
 msgid "Texture"
 msgstr "纹理"
 
+#. placeholder {0}: info.texture1
+#. placeholder {0}: info.texture2
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Texture {0}"
+msgstr ""
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
@@ -52791,6 +52878,10 @@ msgstr "游戏 {carriedBy} 已不再带有地图“{savedTitle}”。游戏更�
 #, fuzzy
 msgid "The game {game} no longer carries the map this conquest is played on. A game update may have removed it. Your progress is saved (turn {turn}), and it carries on if a game carries the map again."
 msgstr "游戏 {game} 已不再带有这场征服所用的地图。游戏更新可能已将其移除。你的进度已保存（第 {turn} 回合），如果有游戏再次带有这张地图，就可以继续。"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "The game already has a feature of that name."
+msgstr ""
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
@@ -56499,6 +56590,7 @@ msgid "This machine is on the internet under its own address."
 msgstr "这台机器以自己的地址连接到互联网。"
 
 #: src/content/pages/components/MapRecords.tsx
+#: src/scenario/pages/components/FeaturePicker.tsx
 #: src/startbox/StartBoxPresetsPopover.tsx
 #, fuzzy
 msgid "This map"
@@ -56509,6 +56601,10 @@ msgstr "此地图"
 #, fuzzy
 msgid "This map ({0})"
 msgstr "此地图（{0}）"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "This map already has a feature of that name."
+msgstr ""
 
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "This map belongs to another account on the hub, so its name must change."
@@ -57317,6 +57413,10 @@ msgstr "此纹理没有 alpha 通道，而模型的队伍颜色遮罩就保存�
 #, fuzzy
 msgid "This texture has no alpha channel, and that is where the model keeps its team-colour mask, so the unit draws with no markings. Coilbox stored it before it started keeping the alpha. There is no file to re-read, because it came out of a packed archive, so importing the unit again is what gets the mask back."
 msgstr "此纹理没有 alpha 通道，而模型的队伍颜色遮罩就保存在那里，所以单位绘制时没有标记。Coilbox 在开始保留 alpha 之前保存了它。它来自打包的归档，没有可重新读取的文件，所以要恢复遮罩，需要重新导入该单位。"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "This texture has no alpha channel, so the game paints all of it in the team colour and the feature looks near black."
+msgstr ""
 
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
