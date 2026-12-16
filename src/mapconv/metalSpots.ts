@@ -23,6 +23,14 @@ export const METAL_CELL = 16;
  *  `CMapInfo::ReadGlobal`, `rts/Map/MapInfo.cpp`. */
 export const ENGINE_EXTRACTOR_RADIUS = 500;
 
+/**
+ * The `extractsMetal` a saved spot's `metal` is stated for. The engine gives an
+ * extractor `extractsMetal` times `maxMetal` times the bytes it covers, each
+ * second, and a spot's `metal` is that figure at this value, as
+ * `map_metal_layout.lua` gives it to Zero-K (issue #6138).
+ */
+export const EXTRACTS_METAL = 0.001;
+
 /** A map's metal map, `width * height` bytes, row major, north row first. */
 export interface MetalGrid {
   bytes: Uint8Array;
@@ -34,7 +42,8 @@ export interface MetalSpot {
   /** The metal weighted centre, in elmos. */
   x: number;
   z: number;
-  /** The sum of the group's cell values. */
+  /** The sum of the group's cell values, those within `radius` of `x`, `z`
+   *  when `findSpots` was given one. */
   metal: number;
   cells: number;
   /** The farthest cell centre from `x`, `z`, in elmos. */
@@ -43,9 +52,14 @@ export interface MetalSpot {
 
 /**
  * Groups of touching cells with metal, in the order a scan along each row
- * from the north finds their first cell.
+ * from the north finds their first cell. With a `radius` in elmos, a group's
+ * `metal` leaves out the cells whose centre an extractor on the group's centre
+ * would not reach.
  */
-export function findSpots(grid: MetalGrid): MetalSpot[] {
+export function findSpots(
+  grid: MetalGrid,
+  radius = Number.POSITIVE_INFINITY,
+): MetalSpot[] {
   const { bytes, width, height } = grid;
   const seen = new Uint8Array(bytes.length);
   const queue = new Int32Array(bytes.length);
@@ -84,15 +98,18 @@ export function findSpots(grid: MetalGrid): MetalSpot[] {
     const cx = sumX / metal;
     const cz = sumZ / metal;
     let reach = 0;
+    let covered = 0;
     for (let k = 0; k < tail; k++) {
       const x = queue[k] % width;
       const z = (queue[k] - x) / width;
-      reach = Math.max(reach, Math.hypot(x + 0.5 - cx, z + 0.5 - cz));
+      const away = Math.hypot(x + 0.5 - cx, z + 0.5 - cz);
+      reach = Math.max(reach, away);
+      if (away * METAL_CELL <= radius) covered += bytes[queue[k]];
     }
     spots.push({
       x: cx * METAL_CELL,
       z: cz * METAL_CELL,
-      metal,
+      metal: covered,
       cells: tail,
       reach: reach * METAL_CELL,
     });

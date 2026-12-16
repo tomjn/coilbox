@@ -1544,8 +1544,11 @@ export default function CompilePage() {
     };
   }, [docFolder]);
   const measuredSpots = useMemo(
-    () => docSpots(metalSpots, maxMetal),
-    [metalSpots, maxMetal],
+    () =>
+      metal.grid
+        ? docSpots(findSpots(metal.grid, extractorRadius), maxMetal)
+        : [],
+    [metal.grid, extractorRadius, maxMetal],
   );
 
   // The figures and the layers are measured before a compile with the heights

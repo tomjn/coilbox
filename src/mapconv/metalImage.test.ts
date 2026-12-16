@@ -1,19 +1,24 @@
 import { describe, expect, it } from "vitest";
 import type { MetalSpot } from "./mapDoc";
+import { docSpots } from "./metalEdits";
 import {
   drawMetalImage,
   type MetalImageRules,
   MISREAD_BYTES,
   metalCells,
 } from "./metalImage";
-import { findSpots, METAL_CELL } from "./metalSpots";
+import { EXTRACTS_METAL, findSpots, METAL_CELL } from "./metalSpots";
 
 const RULES: MetalImageRules = {
   worldWidth: 8192,
   worldHeight: 8192,
-  maxMetal: 0.02,
+  // One byte is worth 0.02 metal a second to the extractor.
+  maxMetal: 20,
   extractorRadius: 500,
 };
+
+/** What one metal map byte is worth to the extractor, in metal a second. */
+const perByte = (rules: MetalImageRules) => EXTRACTS_METAL * rules.maxMetal;
 
 /**
  * Draw and read back: the same number of spots, each within one sample of
@@ -33,8 +38,8 @@ function readsBack(spots: MetalSpot[], rules: MetalImageRules = RULES) {
     );
     expect(Math.abs(near.x - spot.x)).toBeLessThanOrEqual(METAL_CELL);
     expect(Math.abs(near.z - spot.z)).toBeLessThanOrEqual(METAL_CELL);
-    expect(Math.abs(near.metal * rules.maxMetal - spot.metal)).toBeLessThan(
-      rules.maxMetal + 1e-9,
+    expect(Math.abs(near.metal * perByte(rules) - spot.metal)).toBeLessThan(
+      perByte(rules) + 1e-9,
     );
     expect(near.reach).toBeLessThanOrEqual(rules.extractorRadius);
   }
@@ -68,14 +73,22 @@ describe("drawMetalImage", () => {
     for (const metal of [0.02, 0.08, 2, 5.5, 91 * 4 * 0.02, 203 * 0.24]) {
       const { grid } = drawMetalImage([{ x: 4096, z: 4096, metal }], RULES);
       const sum = grid.bytes.reduce((a, b) => a + b, 0);
-      expect(sum).toBe(Math.round(metal / RULES.maxMetal));
+      expect(sum).toBe(Math.round(metal / perByte(RULES)));
     }
+  });
+
+  it("holds the sum when almost every byte would be a misread one", () => {
+    // 3830 over 21 samples is 182 and a bit.
+    const metal = 3830 * perByte(RULES);
+    const { grid } = drawMetalImage([{ x: 4104, z: 2056, metal }], RULES);
+    expect(grid.bytes.reduce((a, b) => a + b, 0)).toBe(3830);
+    expect(grid.bytes.some((v) => MISREAD_BYTES.has(v))).toBe(false);
   });
 
   it("writes none of the values mapcompile misreads", () => {
     for (const byte of MISREAD_BYTES) {
       for (const cells of [4, 12, 16]) {
-        const metal = byte * cells * RULES.maxMetal;
+        const metal = byte * cells * perByte(RULES);
         const grid = readsBack([{ x: 4096, z: 4096, metal }]);
         expect(grid.bytes.some((v) => MISREAD_BYTES.has(v))).toBe(false);
       }
@@ -165,5 +178,52 @@ describe("drawMetalImage", () => {
       { index: 0, why: "empty" },
       { index: 1, why: "outside" },
     ]);
+  });
+});
+
+describe("a spot's metal is what an extractor takes a second", () => {
+  // The engine's income is extractsMetal x maxMetal x the bytes it covers.
+  const rules = { ...RULES, maxMetal: 0.02 };
+  const read = (grid: ReturnType<typeof drawMetalImage>["grid"]) =>
+    docSpots(findSpots(grid, rules.extractorRadius), rules.maxMetal);
+
+  it("draws a layout spot of 2.0 and reads 2.0 back", () => {
+    const layout = [{ x: 4096, z: 4096, metal: 2 }];
+    const { grid, unfit } = drawMetalImage(layout, rules);
+    expect(unfit).toEqual([]);
+    expect(grid.bytes.reduce((a, b) => a + b, 0)).toBe(100000);
+    const [spot, ...more] = read(grid);
+    expect(more).toEqual([]);
+    expect(Math.abs(spot.metal - 2)).toBeLessThanOrEqual(perByte(rules));
+  });
+
+  it.each([1.7, 2, 2.1, 2.3, 3.1415])(
+    "draws a metal map read into spots back with the same bytes, at %f",
+    (metal) => {
+      const first = drawMetalImage([{ x: 4096, z: 2048, metal }], rules).grid;
+      const again = drawMetalImage(read(first), rules).grid;
+      expect(metalCells(again)).toEqual(metalCells(first));
+    },
+  );
+
+  it("counts only the samples within the extractor radius", () => {
+    // A strip of 5 cells, 64 elmos from end to end, centred on the middle one.
+    const bytes = new Uint8Array(64);
+    bytes.fill(100, 10, 15);
+    const grid = { bytes, width: 8, height: 8 };
+    expect(findSpots(grid)[0].metal).toBe(500);
+    expect(findSpots(grid, 32)[0].metal).toBe(500);
+    expect(findSpots(grid, 31)[0].metal).toBe(300);
+  });
+
+  it("says Max metal is too low just below what the radius can hold", () => {
+    // 12 samples lie within 32 elmos of a cell corner, 255 each.
+    const near = { ...rules, extractorRadius: 32 };
+    const enough = 2 / (EXTRACTS_METAL * 12 * 255);
+    const at = (maxMetal: number) =>
+      drawMetalImage([{ x: 512, z: 512, metal: 2 }], { ...near, maxMetal })
+        .unfit;
+    expect(at(enough * 1.001)).toEqual([]);
+    expect(at(enough * 0.999)).toEqual([{ index: 0, why: "low" }]);
   });
 });

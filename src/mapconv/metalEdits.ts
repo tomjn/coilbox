@@ -3,8 +3,8 @@
  *
  * Every function takes the document's `metalSpots` and answers a new list, so a
  * change is one `change` call and one undo step. Positions are in elmos from the
- * map's north west corner. `metal` is what an extractor covering the spot takes: the
- * map's `maxMetal` times the sum of the metal map bytes under it, the figure
+ * map's north west corner. `metal` is the metal a second an extractor with
+ * `extractsMetal` 0.001 (`EXTRACTS_METAL`) takes on the spot, the figure
  * `map_metal_layout.lua` gives too.
  *
  * The document keeps no link between a spot and its copies on the other side of
@@ -15,7 +15,7 @@
  */
 
 import type { MapPoint, MetalSpot } from "./mapDoc";
-import { METAL_CELL } from "./metalSpots";
+import { EXTRACTS_METAL, METAL_CELL } from "./metalSpots";
 import { mirrored, type Symmetry } from "./symmetry";
 
 /** How far apart, in elmos, two positions can be and still be the same place. */
@@ -68,14 +68,16 @@ export function snapToCell(
 }
 
 /** The spots `findSpots` found in a metal map, as the document keeps them: a
- *  position and an amount at the map's `maxMetal`, without the cells they were
- *  found from. */
+ *  position and the metal a second at the map's `maxMetal`, without the cells
+ *  they were found from. */
 export function docSpots(found: MetalSpot[], maxMetal: number): MetalSpot[] {
   return found.map(({ x, z, metal }) => ({
-    x,
-    z,
+    // To a whole elmo. Leftover bytes move a drawn disc's centre by less than
+    // that, and the spot has to draw back as it was.
+    x: Math.round(x),
+    z: Math.round(z),
     // Rounded past what a byte can hold apart, to drop float noise.
-    metal: Math.round(metal * maxMetal * 1e6) / 1e6,
+    metal: Math.round(metal * EXTRACTS_METAL * maxMetal * 1e9) / 1e9,
   }));
 }
 
