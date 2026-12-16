@@ -7,6 +7,7 @@
 mod archive;
 mod edit_copy;
 mod features;
+mod files;
 mod install;
 mod luapatch;
 mod map_doc;
@@ -1080,6 +1081,69 @@ async fn mc_package_map(out_dir: String, out_suffix: String) -> CliResult {
     }
 }
 
+/// `mc_package_list` answers what `mc_package_map` would pack, without writing
+/// anything. Returns `{ files, missing, compiled }`.
+#[tauri::command]
+async fn mc_package_list(out_dir: String, out_suffix: String) -> CliResult {
+    files_result(
+        tauri::async_runtime::spawn_blocking(move || files::list(Path::new(&out_dir), &out_suffix))
+            .await,
+    )
+}
+
+/// `mc_package_add` copies `sources` into `folder` under the root of the map
+/// that compiles into `out_dir`. Returns `{ added, existing, needsHandlers }`.
+/// When a file is already there and `replace` is not set, nothing is copied.
+#[tauri::command]
+async fn mc_package_add(
+    out_dir: String,
+    folder: String,
+    sources: Vec<PathBuf>,
+    replace: bool,
+) -> CliResult {
+    files_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            files::add(Path::new(&out_dir), &folder, &sources, replace)
+        })
+        .await,
+    )
+}
+
+/// `mc_package_remove` deletes the file at `path` in the package from the map's
+/// root, when it is in a folder files can be added to. Returns `{ removed }`.
+#[tauri::command]
+async fn mc_package_remove(out_dir: String, path: String) -> CliResult {
+    files_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            files::remove(Path::new(&out_dir), &path).map(|()| json!({ "removed": true }))
+        })
+        .await,
+    )
+}
+
+fn files_result<T: serde::Serialize>(done: Result<Result<T, String>, tauri::Error>) -> CliResult {
+    match done {
+        Ok(Ok(answer)) => match serde_json::to_value(answer) {
+            Ok(value) => CliResult::ok(value),
+            Err(e) => CliResult::err(format!("could not answer with the files: {e}")),
+        },
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("files task failed: {e}")),
+    }
+}
+
+/// `mc_write_gadget_handler` writes the two files the engine needs to run the
+/// gadgets of the map that compiles into `out_dir`. Same answer as the placer.
+#[tauri::command]
+async fn mc_write_gadget_handler(out_dir: String) -> CliResult {
+    placer_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            placer::write_handlers(archive::archive_root(Path::new(&out_dir)))
+        })
+        .await,
+    )
+}
+
 /// `mc_read_map_doc` reads `<folder>/coilbox-map.json`, what an author placed on
 /// the map. Returns `{ text }`, null when the project has no file yet.
 #[tauri::command]
@@ -1542,6 +1606,10 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_skybox,
             mc_write_splats,
             mc_package_map,
+            mc_package_list,
+            mc_package_add,
+            mc_package_remove,
+            mc_write_gadget_handler,
             mc_install_map,
             mc_create_project,
             mc_read_map_doc,

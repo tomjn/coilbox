@@ -1352,6 +1352,11 @@ msgstr "{0, plural, one {Iconos de enlace: # definido, y se reconoce} other {Ico
 msgid "{0, plural, one {Map version: {mapVersions}.} other {Map versions: {mapVersions}.}}"
 msgstr "{0, plural, one {Versión del mapa: {mapVersions}.} other {Versiones del mapa: {mapVersions}.}}"
 
+#. placeholder {0}: missing.length
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "{0, plural, one {mapinfo.lua names a file that is not there:} other {mapinfo.lua names # files that are not there:}}"
+msgstr ""
+
 #. placeholder {0}: data.games
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -11262,6 +11267,10 @@ msgstr "Añadir servidor personalizado"
 msgid "Add every replay in the list as filtered now"
 msgstr "Añadir todas las repeticiones de la lista tal como está filtrada ahora"
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Add files"
+msgstr ""
+
 #: src/content/pages/FoldersSection.tsx
 #, fuzzy
 msgid "Add folder"
@@ -15759,6 +15768,7 @@ msgstr "No puede dañar a su propia unidad"
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -16795,6 +16805,10 @@ msgstr "Elige una carpeta de widget"
 #, fuzzy
 msgid "Choose an engine to host with."
 msgstr "Elige un motor con el que alojar."
+
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Choose an output folder to see its files."
+msgstr ""
 
 #: src/lego/roster.ts
 #, fuzzy
@@ -20922,6 +20936,7 @@ msgstr "Retardo entre disparos de una ráfaga"
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lego/pages/components/PosesPopover.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/SavegamesPage.tsx
@@ -21337,6 +21352,7 @@ msgstr "Eliminar un escenario no se puede deshacer."
 
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/conquest/pages/ConquestListPage.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 #, fuzzy
 msgid "Deleting…"
@@ -24566,6 +24582,7 @@ msgid "File size"
 msgstr "Tamaño del archivo"
 
 #: src/content/mapCompatReport.ts
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Files"
 msgstr "Archivos"
@@ -29376,6 +29393,10 @@ msgstr "Se vuelve a convertir desde el BOS del juego. Los cambios que hayas hech
 #, fuzzy
 msgid "It is deleted from every game that loads it: {0}"
 msgstr "Se elimina de todos los juegos que lo cargan: {0}"
+
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "It is deleted from the map's folder on disk."
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -37163,6 +37184,7 @@ msgstr "Sin medir"
 msgid "Not measured: {unmeasured}"
 msgstr "Sin medir: {unmeasured}"
 
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #, fuzzy
 msgid "Not now"
@@ -43435,6 +43457,7 @@ msgstr "Remezclada de"
 #: src/lego/pages/components/BuildMenuSection.tsx
 #: src/lego/pages/components/BuiltBySection.tsx
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #: src/play/ChobbyPresetsView.tsx
@@ -43515,6 +43538,7 @@ msgstr "¿Quitar {mapTitle}?"
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -43541,6 +43565,7 @@ msgstr "Quitar {name} de los proyectos"
 msgid "Remove {name} from the comparison"
 msgstr "Quitar {name} de la comparación"
 
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
 msgstr ""
@@ -43964,6 +43989,7 @@ msgstr "se repite · {cooldown} s"
 #: src/lego/moduleFileIo.ts
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
@@ -43971,7 +43997,9 @@ msgid "Replace"
 msgstr "Sustituir"
 
 #. placeholder {0}: basename(packResult.path)
+#. placeholder {0}: formatList(replacing.existing, "conjunction")
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #, fuzzy
 msgid "Replace {0}?"
 msgstr "¿Reemplazar {0}?"
@@ -47838,6 +47866,10 @@ msgstr "Mostrar {moreCount} más de {entryCount} entradas"
 msgid "Show {moreCount} more of {orderCount}"
 msgstr "Mostrar {moreCount} más de {orderCount}"
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Show {name} in folder"
+msgstr ""
+
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
 msgid "Show {pieceName}"
@@ -47902,6 +47934,7 @@ msgid "Show free faces"
 msgstr "Mostrar caras libres"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/play/pages/components/EngineLogFile.tsx
 #: src/play/pages/EngineLogSection.tsx
@@ -51510,6 +51543,10 @@ msgstr ""
 msgid "The Compile page starts with this choice. You can still change it there for each map."
 msgstr ""
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "The compiled map is not there yet."
+msgstr ""
+
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "the compiled mission returned no table"
@@ -51846,6 +51883,10 @@ msgstr "El motor solo registra una advertencia e ignora esta clave. Pon weaponTy
 msgid "The engine ran out of time and was stopped."
 msgstr "El motor se quedó sin tiempo y se detuvo."
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "The engine runs a map's gadgets only when the map loads its gadget handler."
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "The engine sees it on its next archive scan. Press Rescan on the <0>Maps page</0>."
@@ -52012,6 +52053,10 @@ msgstr "El archivo no contiene JSON."
 #, fuzzy
 msgid "The file had several objects at its top level and a Spring model has exactly one root piece, so a root has been added to hold them. Rename it to whatever the unit's script should call it."
 msgstr "El archivo tenía varios objetos en su nivel superior y un modelo de Spring tiene exactamente una parte raíz, así que se ha añadido una raíz que los contiene. Renómbrala como deba llamarla el script de la unidad."
+
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "The file in the map's folder is overwritten."
+msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -57241,6 +57286,10 @@ msgstr "Solo Torpedo. Le permite salir del agua y seguir como misil, y permite q
 msgid "Total"
 msgstr "Total"
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Total {total}"
+msgstr ""
+
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
 msgid "Total build time"
@@ -60868,6 +60917,10 @@ msgstr "Qué facciones ganaron aquí"
 msgid "Which fields to show"
 msgstr "Qué campos mostrar"
 
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Which folder of the map?"
+msgstr ""
+
 #: src/hub/pages/components/GamePicturesControl.tsx
 #, fuzzy
 msgid "Which game to send pictures of"
@@ -61580,6 +61633,10 @@ msgstr ""
 #, fuzzy
 msgid "Write into {gameLabel}'s {gameFileName}"
 msgstr "Escribir en {gameFileName} de {gameLabel}"
+
+#: src/mapconv/pages/components/FilesSection.tsx
+msgid "Write loader"
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

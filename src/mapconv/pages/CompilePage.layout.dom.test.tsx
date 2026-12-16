@@ -25,6 +25,7 @@ import type { MapTool } from "./components/mapTools";
 const m = vi.hoisted(() => ({
   compile: vi.fn(),
   pack: vi.fn(),
+  list: vi.fn(),
   draft: {} as Record<string, unknown>,
   drag: null as null | {
     onMove: (team: number, pos: { x: number; z: number }) => void;
@@ -42,6 +43,7 @@ vi.mock("../bindings", () => ({
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
   mcPackMap: m.pack,
+  mcPackageList: m.list,
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({ path: "/m/mapinfo.lua", created: true }),
   mcReadMapDoc: async () => ({ text: null }),
@@ -173,6 +175,7 @@ describe("the settings panel", () => {
       "Terrain types",
       "Start positions (elmos)",
       "Symmetry",
+      "Files",
       "Playability",
     ]);
   });
@@ -207,6 +210,20 @@ describe("the tool rail", () => {
     expect(button(/^Undo$/).disabled).toBe(true);
     fireEvent.click(button(/^Redo$/));
     expect(x()).toBe("512");
+  });
+});
+
+describe("the Files section", () => {
+  it("reads its list on opening and again after a compile", async () => {
+    m.list.mockResolvedValue({ files: [], missing: [], compiled: false });
+    setup();
+    expect(m.list).not.toHaveBeenCalled();
+    fireEvent.click(panel().getByRole("heading", { name: "Files" }));
+    await waitFor(() => expect(m.list).toHaveBeenCalledTimes(1));
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    fireEvent.click(button(/^Compile$/));
+    await waitFor(() => expect(m.list).toHaveBeenCalledTimes(2));
+    expect(m.list).toHaveBeenLastCalledWith({ outDir: "/m", outSuffix: "m" });
   });
 });
 
