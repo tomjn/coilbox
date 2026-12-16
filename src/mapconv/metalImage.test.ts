@@ -77,6 +77,14 @@ describe("drawMetalImage", () => {
     }
   });
 
+  it("holds the sum when almost every byte would be a misread one", () => {
+    // 3830 over 21 samples is 182 and a bit.
+    const metal = 3830 * perByte(RULES);
+    const { grid } = drawMetalImage([{ x: 4104, z: 2056, metal }], RULES);
+    expect(grid.bytes.reduce((a, b) => a + b, 0)).toBe(3830);
+    expect(grid.bytes.some((v) => MISREAD_BYTES.has(v))).toBe(false);
+  });
+
   it("writes none of the values mapcompile misreads", () => {
     for (const byte of MISREAD_BYTES) {
       for (const cells of [4, 12, 16]) {

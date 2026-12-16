@@ -154,13 +154,19 @@ function share(total: number, count: number): number[] {
       owed += 1;
     }
   }
-  for (let i = 0; i < count && owed > 0; i++) {
-    for (let step = 1; step <= owed; step++) {
-      const value = bytes[i] + step;
-      if (value > FULL || MISREAD_BYTES.has(value)) continue;
-      bytes[i] = value;
-      owed -= step;
-      break;
+  // More than one pass, because a cell that could not take 1 can once it has
+  // been raised past a misread value.
+  for (let moved = true; moved && owed > 0; ) {
+    moved = false;
+    for (let i = 0; i < count && owed > 0; i++) {
+      for (let step = 1; step <= owed; step++) {
+        const value = bytes[i] + step;
+        if (value > FULL || MISREAD_BYTES.has(value)) continue;
+        bytes[i] = value;
+        owed -= step;
+        moved = true;
+        break;
+      }
     }
   }
   return bytes;
