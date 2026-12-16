@@ -17,6 +17,7 @@ import {
   FolderTree,
   Gamepad2,
   Gem,
+  Grid3x3,
   Hammer,
   ImageIcon,
   Info,
@@ -99,6 +100,14 @@ import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { useCompileDraft } from "../drafts";
 import { geoVents } from "../featureEdits";
+import {
+  defaultGroundDetail,
+  type GroundDetail,
+  groundChoices,
+  groundFiles,
+  groundReads,
+  readSavedGroundDetail,
+} from "../groundDetail";
 import { useHeightSource } from "../heightSource";
 import { invalidateImage } from "../imageCache";
 import { type LayerId, useCompileLayers } from "../layers";
@@ -168,6 +177,7 @@ import { BarLabel, BarTip } from "./components/BarTip";
 import { BoxToolProvider } from "./components/boxToolContext";
 import { FilesSection } from "./components/FilesSection";
 import { FeatureToolProvider } from "./components/featureToolContext";
+import { GroundDetailSection } from "./components/GroundDetailSection";
 import { HelpTip, LearnMore, WIKI } from "./components/Help";
 import { LayerSwitches } from "./components/LayerSwitches";
 import {
@@ -213,6 +223,7 @@ import {
 } from "./components/TestPlayButton";
 import { useBoxToolState } from "./components/useBoxToolState";
 import { useFeatureToolState } from "./components/useFeatureToolState";
+import { useGroundPreview } from "./components/useGroundPreview";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
@@ -305,6 +316,7 @@ function numOr(s: string, fallback: number): number {
 
 type SectionKey =
   | "texture"
+  | "groundDetail"
   | "output"
   | "sources"
   | "terrain"
@@ -367,6 +379,11 @@ export default function CompilePage() {
   }));
   const [mapinfo, setMapinfo] = useState<MapinfoDraft>(() =>
     readSavedMapinfo(draft.mapinfo),
+  );
+  // Undefined until changed or written, and the view then shows the map
+  // folder's own textures.
+  const [groundDetail, setGroundDetail] = useState<GroundDetail | undefined>(
+    () => readSavedGroundDetail(draft.ground),
   );
   const [openSections, setOpenSections] = useState<
     Partial<Record<SectionKey, boolean>>
@@ -440,7 +457,6 @@ export default function CompilePage() {
   const [writingSplats, setWritingSplats] = useState(false);
   const [splatResult, setSplatResult] = useState<{
     files: string[];
-    ground: string;
   } | null>(null);
   const [splatError, setSplatError] = useState<string | null>(null);
   const [writingPlacer, setWritingPlacer] = useState(false);
@@ -515,10 +531,27 @@ export default function CompilePage() {
   // not persisted.
   useEffect(() => {
     const id = setTimeout(() => {
-      setDraft({ maintexture, outDir, outSuffix, ct, advanced, mapinfo });
+      setDraft({
+        maintexture,
+        outDir,
+        outSuffix,
+        ct,
+        advanced,
+        mapinfo,
+        ground: groundDetail,
+      });
     }, 400);
     return () => clearTimeout(id);
-  }, [maintexture, outDir, outSuffix, ct, advanced, mapinfo, setDraft]);
+  }, [
+    maintexture,
+    outDir,
+    outSuffix,
+    ct,
+    advanced,
+    mapinfo,
+    groundDetail,
+    setDraft,
+  ]);
 
   // The map's name as mapinfo.lua will have it: the Name field, or the output
   // name the writer falls back to.
@@ -898,6 +931,7 @@ export default function CompilePage() {
   async function loadMapinfo(dir: string) {
     const pick = pickCount.current;
     setMapinfo(defaultMapinfoDraft);
+    setGroundDetail(undefined);
     try {
       const { form } = await mcReadMapinfoForm({ dir });
       if (pick === pickCount.current) setMapinfo(fromMapinfoForm(form));
@@ -975,10 +1009,18 @@ export default function CompilePage() {
    */
   async function writeSplats() {
     if (!result) return;
+    const chosen = groundDetail ?? defaultGroundDetail;
     clearPackage();
-    setWritingSplats(true);
     setSplatResult(null);
     setSplatError(null);
+    if (!groundReads(chosen)) {
+      setOutputOpen(true);
+      setSplatError(
+        t`A number in the Ground detail section does not read, so nothing was written.`,
+      );
+      return;
+    }
+    setWritingSplats(true);
     try {
       if (!(await writeMapinfo())) return;
       setSplatResult(
@@ -986,8 +1028,11 @@ export default function CompilePage() {
           outDir: result.outDir,
           outSuffix: result.outSuffix,
           texture: result.texture || undefined,
+          choices: groundChoices(chosen),
         }),
       );
+      // The view now shows what was written.
+      setGroundDetail(chosen);
       setMapinfoResult(null);
     } catch (e) {
       setSplatError(errorText(e));
@@ -1577,6 +1622,15 @@ export default function CompilePage() {
   const sourceHeights = heightSource.error
     ? { heights: null, error: heightSource.error }
     : readHeights;
+  const groundPreview = useGroundPreview(groundDetail, {
+    heightmap: heightSource.path,
+    revision: heightSource.revision,
+    minHeight: numOr(advanced.minh, 0),
+    maxHeight: numOr(advanced.maxh, 1),
+    texture: maintexture,
+    outDir,
+    filesVersion,
+  });
   const placedStarts = useMemo(
     () => starts.filter((s): s is StartPos => s !== null),
     [starts],
@@ -1852,16 +1906,6 @@ export default function CompilePage() {
   const smfPath = result?.smfPath ?? "";
   const splatCount = splatResult?.files.length ?? 0;
   const splatFolder = dirname(splatResult?.files[0] ?? "");
-  const splatGround =
-    (
-      {
-        grass: t`grass`,
-        sand: t`sand`,
-        snow: t`snow`,
-      } as Record<string, string>
-    )[splatResult?.ground ?? ""] ??
-    splatResult?.ground ??
-    "";
   const writing =
     writingMapinfo ||
     writingSky ||
@@ -2023,8 +2067,8 @@ export default function CompilePage() {
                           toMapinfoForm(mapinfo),
                         )}
                         skyboxSrc={skyboxSrc}
-                        detailSrc={detailSrc}
-                        splats={splats}
+                        detailSrc={groundPreview.closeUpSrc ?? detailSrc}
+                        splats={groundPreview.splats ?? splats}
                         onScene={setSceneHandle}
                         onGround={(reader) => setGroundAt(() => reader)}
                         features={featuresShown ? features.set : null}
@@ -2243,6 +2287,21 @@ export default function CompilePage() {
                     </div>
                   </Section>
                   <Section
+                    title={t`Ground detail`}
+                    icon={Grid3x3}
+                    {...section("groundDetail")}
+                  >
+                    <GroundDetailSection
+                      value={groundDetail ?? defaultGroundDetail}
+                      onChange={setGroundDetail}
+                      errors={groundPreview.errors}
+                      closeUpError={groundPreview.closeUpError}
+                      foreign={groundPreview.foreign}
+                      defaultPath={cfg.lastTextureDir}
+                      disabled={running || writingSplats}
+                    />
+                  </Section>
+                  <Section
                     title={t`Output`}
                     icon={FolderOutput}
                     {...section("output")}
@@ -2451,6 +2510,7 @@ export default function CompilePage() {
                         maintexture,
                         ...SOURCE_KEYS.map((k) => advanced[k]),
                         ...MIP_KEYS.map((k) => advanced[k]),
+                        ...groundFiles(groundDetail ?? defaultGroundDetail),
                       ]}
                       busy={running || writing || packaging || testing}
                       onChanged={() => {
@@ -2626,8 +2686,7 @@ export default function CompilePage() {
                       {splatResult && (
                         <p className="mt-2 break-all text-sm">
                           <Trans>
-                            Wrote {splatCount} splat files with {splatGround}{" "}
-                            ground to{" "}
+                            Wrote {splatCount} ground detail files to{" "}
                             <span className="font-mono text-xs">
                               {splatFolder}
                             </span>
@@ -2848,7 +2907,7 @@ export default function CompilePage() {
                     writingSplats || writingMapinfo || writingSky || packaging
                   }
                 >
-                  <Layers /> <Trans>Write splats</Trans>
+                  <Layers /> <Trans>Write ground detail</Trans>
                 </Button>
                 {featureWay === "lua" && result && (
                   <Button

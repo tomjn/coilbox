@@ -13,6 +13,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DDSLoader } from "three/addons/loaders/DDSLoader.js";
 import { Checkbox } from "@/components/ui/checkbox";
+import type { SplatChannels } from "@/content/bindings";
 import {
   createFeaturesLayer,
   type MapFeatureSet,
@@ -281,6 +282,8 @@ type Stage = {
   /** Light the ground with detail normal splats in place of the detail
    *  texture and colour splats, or take them off with null. */
   setNormalSplats: (splats: NormalSplatTextures | null) => void;
+  /** Tile and weigh whichever splats are on, without loading them again. */
+  setSplatChannels: (channels: SplatChannels) => void;
   /** Light the ground with the map's detail normal texture, or take it off
    *  with null. */
   setDetailNormal: (normal: THREE.Texture | null) => void;
@@ -1506,6 +1509,13 @@ uniform vec2 wPlane;`,
           captureReflection();
           render();
         };
+        const setSplatChannels: Stage["setSplatChannels"] = (channels) => {
+          if (cancelled) return;
+          splatScales.value.set(...channels.texScales);
+          splatMults.value.set(...channels.texMults);
+          captureReflection();
+          render();
+        };
         const setDetailNormal: Stage["setDetailNormal"] = (normal) => {
           if (cancelled) return;
           blendNormal.value = normal;
@@ -1539,6 +1549,7 @@ uniform vec2 wPlane;`,
           setDetail,
           setSplats,
           setNormalSplats,
+          setSplatChannels,
           setDetailNormal,
           setSky,
         });
@@ -1717,8 +1728,21 @@ uniform vec2 wPlane;`,
   // theirs, and either failing leaves the detail texture. Detail normal
   // splats take the engine's stand-ins for any that fail: a flat normal for a
   // texture, and the first channel alone for the distribution.
+  // The tiling and strength are read apart from the textures, so a change to
+  // one loads nothing again.
+  const colour = splats?.colour ?? null;
+  const normalSrcs = splats?.normals?.normalSrcs;
+  const normalWeights = splats?.normals?.distribution.src;
+  const normalAlpha = splats?.normals?.alpha ?? false;
+  const detailNormalSrc = splats?.detailNormalSrc ?? null;
+  const channels = (splats?.normals ?? colour)?.distribution;
+  const channelsRef = useRef(channels);
+  channelsRef.current = channels;
   useEffect(() => {
-    if (!stage || !splats) return;
+    if (stage && channels) stage.setSplatChannels(channels);
+  }, [stage, channels]);
+  useEffect(() => {
+    if (!stage) return;
     let cancelled = false;
     const loaded: THREE.Texture[] = [];
     const keep = (tex: THREE.Texture) => {
@@ -1736,7 +1760,6 @@ uniform vec2 wPlane;`,
         tex.wrapT = wrap;
         return tex;
       });
-    const { colour, normals, detailNormalSrc } = splats;
     if (colour)
       Promise.all([
         load(colour.detailSrc, THREE.RepeatWrapping),
@@ -1747,23 +1770,21 @@ uniform vec2 wPlane;`,
           stage.setSplats({
             detail,
             distribution,
-            texScales: colour.distribution.texScales,
-            texMults: colour.distribution.texMults,
+            ...(channelsRef.current as SplatChannels),
           });
         })
         .catch(() => {});
-    if (normals) {
+    if (normalSrcs) {
       const standIn = (rgba: [number, number, number, number]) => () =>
         keep(onePixel(rgba));
       const flat = standIn([127, 127, 255, 127]);
       const firstChannel = standIn([255, 0, 0, 0]);
-      const { src } = normals.distribution;
       Promise.all([
-        src
-          ? load(src, THREE.ClampToEdgeWrapping).catch(firstChannel)
+        normalWeights
+          ? load(normalWeights, THREE.ClampToEdgeWrapping).catch(firstChannel)
           : firstChannel(),
         Promise.all(
-          normals.normalSrcs.map((n) =>
+          normalSrcs.map((n) =>
             n ? load(n, THREE.RepeatWrapping).catch(flat) : flat(),
           ),
         ),
@@ -1772,9 +1793,8 @@ uniform vec2 wPlane;`,
         stage.setNormalSplats({
           normals: textures,
           distribution,
-          alpha: normals.alpha,
-          texScales: normals.distribution.texScales,
-          texMults: normals.distribution.texMults,
+          alpha: normalAlpha,
+          ...(channelsRef.current as SplatChannels),
         });
       });
     }
@@ -1791,7 +1811,7 @@ uniform vec2 wPlane;`,
       stage.setDetailNormal(null);
       for (const tex of loaded) tex.dispose();
     };
-  }, [stage, splats]);
+  }, [stage, colour, normalSrcs, normalWeights, normalAlpha, detailNormalSrc]);
 
   // The map's own skybox when it ships one that reads. A skybox that will not
   // read says so on the preview rather than looking the same as a map that

@@ -165,6 +165,7 @@ describe("the settings panel", () => {
     expect(titles).toEqual([
       "Map info",
       "Ground texture",
+      "Ground detail",
       "Output",
       "Source maps",
       "Terrain",

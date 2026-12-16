@@ -8044,6 +8044,10 @@ msgstr "A newer version of this game is out."
 msgid "a number"
 msgstr "a number"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "A number in the Ground detail section does not read, so nothing was written."
+msgstr "A number in the Ground detail section does not read, so nothing was written."
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "A pale line is a projectile, drawn along the way it is moving. A grey square is a wreck, or anything else left on the map during the match."
 msgstr "A pale line is a projectile, drawn along the way it is moving. A grey square is a wreck, or anything else left on the map during the match."
@@ -8323,6 +8327,10 @@ msgstr "A starting unit is one a player had on the frame their first unit appear
 msgid "A stranded engineering crew hails you. They offer expertise in exchange for passage."
 msgstr "A stranded engineering crew hails you. They offer expertise in exchange for passage."
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "A strength is a number of 0 or more."
+msgstr "A strength is a number of 0 or more."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "A texture called <0>{atlasFile}</0> was already there and has been left alone. Turn on \"Replace textures already there\" and export again to replace it."
 msgstr "A texture called <0>{atlasFile}</0> was already there and has been left alone. Turn on \"Replace textures already there\" and export again to replace it."
@@ -8338,6 +8346,10 @@ msgstr "A texture in bitmaps/tracks/. Only the base name is used, so the folder 
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "A texture larger than 2048 was written smaller for Blender, at {scaledSizes}. The game's own copy in <0>unittextures</0> is untouched."
 msgstr "A texture larger than 2048 was written smaller for Blender, at {scaledSizes}. The game's own copy in <0>unittextures</0> is untouched."
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "A tile size is a number above 0."
+msgstr "A tile size is a number above 0."
 
 #: src/lego/roundShape.ts
 msgid "A top as wide as the bottom is a cylinder. Add a cylinder instead."
@@ -9969,6 +9981,10 @@ msgstr "Along"
 #: src/multiplayer/LobbyStatusButton.tsx
 msgid "Alpha"
 msgstr "Alpha"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Alpha channel"
+msgstr "Alpha channel"
 
 #: src/blueprint/pack.ts
 msgid "Already {toSide}'s."
@@ -11970,6 +11986,10 @@ msgstr "Blue"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Blue absorption"
 msgstr "Blue absorption"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Blue channel"
+msgstr "Blue channel"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "blue giant"
@@ -14398,6 +14418,10 @@ msgstr "Close this battle? Everyone will be removed, and the room it is in will 
 #: src/placement/TerrainControls.tsx
 msgid "Close tool"
 msgstr "Close tool"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Close up texture"
+msgstr "Close up texture"
 
 #: src/content/unitFieldNotes.ts
 msgid "Closeness targeting weight"
@@ -17810,6 +17834,10 @@ msgstr "Detached: turned off its face."
 msgid "Detail"
 msgstr "Detail"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Detail textures"
+msgstr "Detail textures"
+
 #: src/components/ResultCard.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/content/pages/ReplayDetailPage.tsx
@@ -20354,6 +20382,7 @@ msgstr "file"
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/downloads/activityRows.ts
 #: src/downloads/DownloadQueueBadge.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/play/pages/components/CrashDrawer.tsx
 msgid "File"
@@ -22152,10 +22181,6 @@ msgstr "Golden cow"
 msgid "Graphics"
 msgstr "Graphics"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "grass"
-msgstr "grass"
-
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Gravity"
@@ -22190,6 +22215,10 @@ msgstr "Green"
 msgid "Green absorption"
 msgstr "Green absorption"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Green channel"
+msgstr "Green channel"
+
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "Grew {step}, now {size}."
 msgstr "Grew {step}, now {size}."
@@ -22204,6 +22233,7 @@ msgstr "Grid only"
 
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/EnvironmentPicker.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Ground"
 msgstr "Ground"
@@ -22213,6 +22243,7 @@ msgid "Ground ambient"
 msgstr "Ground ambient"
 
 #: src/content/engineSettingText.ts
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Ground detail"
 msgstr "Ground detail"
 
@@ -23521,6 +23552,7 @@ msgstr "Image or video"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -31941,6 +31973,10 @@ msgstr "One foot or wheel on the ground, so the support area has no width."
 msgid "One game so far: {onlyValue} on {onlyDate}. A line needs at least two games."
 msgstr "One game so far: {onlyValue} on {onlyDate}. A line needs at least two games."
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "One grey texture blended over the whole ground. The engine draws it only when it is not drawing the four detail textures above."
+msgstr "One grey texture blended over the whole ground. The engine draws it only when it is not drawing the four detail textures above."
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 msgid "One line for a single payload, or several for a whole set of slots."
 msgstr "One line for a single payload, or several for a whole set of slots."
@@ -32920,6 +32956,10 @@ msgstr "Overwrite your current config with this copy?"
 msgid "Own fall speed"
 msgstr "Own fall speed"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Own file"
+msgstr "Own file"
+
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "Pack"
 msgstr "Pack"
@@ -33289,6 +33329,10 @@ msgstr "Pauses the game, in single player only. Unpause from a trigger the playe
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 msgid "Payload"
 msgstr "Payload"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Pebbles"
+msgstr "Pebbles"
 
 #: src/multiplayer/chat/emoji.ts
 msgid "People"
@@ -35721,6 +35765,10 @@ msgstr "Red"
 msgid "Red absorption"
 msgstr "Red absorption"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Red channel"
+msgstr "Red channel"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "red channel marks metal deposits"
 msgstr "red channel marks metal deposits"
@@ -37253,6 +37301,7 @@ msgid "Roam"
 msgstr "Roam"
 
 #: src/lego/animPresets.ts
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Rock"
 msgstr "Rock"
 
@@ -37556,10 +37605,6 @@ msgstr "Same name and size"
 #: src/content/pages/components/DuplicateContent.tsx
 msgid "Same name, different sizes"
 msgstr "Same name, different sizes"
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "sand"
-msgstr "sand"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -39663,6 +39708,10 @@ msgstr "Shockwave propagation speed"
 msgid "Shoot at each piece"
 msgstr "Shoot at each piece"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Shore"
+msgstr "Shore"
+
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Short name"
@@ -40472,6 +40521,10 @@ msgstr "Small emblem shown on this campaign in lists. Transparency is kept."
 msgid "Small sounds as Coilbox gets on with things."
 msgstr "Small sounds as Coilbox gets on with things."
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Small textures repeated over the ground to sharpen it up close. The distribution image's red, green, blue and alpha say where each one shows. coilbox draws it from the heightmap: rock on cliffs, pebbles on slopes, ground on the flats and shore by the water. Ground is grass, sand or snow, picked from the colour of your texture. A file of your own needs a normal map in red, green and blue and brightness in alpha."
+msgstr "Small textures repeated over the ground to sharpen it up close. The distribution image's red, green, blue and alpha say where each one shows. coilbox draws it from the heightmap: rock on cliffs, pebbles on slopes, ground on the flats and shore by the water. Ground is grass, sand or snow, picked from the colour of your texture. A file of your own needs a normal map in red, green and blue and brightness in alpha."
+
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
 msgid "Smallest"
@@ -40552,10 +40605,6 @@ msgstr "snapshot"
 #: src/downloads/pages/components/RapidBrowser.tsx
 msgid "Snapshot"
 msgstr "Snapshot"
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "snow"
-msgstr "snow"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 msgid "Solar collector (a building)"
@@ -41699,6 +41748,7 @@ msgid "Stream messages"
 msgstr "Stream messages"
 
 #: src/lego/pages/components/JoinedTo.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Strength"
 msgstr "Strength"
 
@@ -42351,6 +42401,7 @@ msgstr "Text files"
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/explosionGenerators.ts
 msgid "Texture"
@@ -46495,6 +46546,10 @@ msgstr "This map is not installed."
 msgid "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."
 msgstr "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "This map names its own detail textures ({own}), so they are kept."
+msgstr "This map names its own detail textures ({own}), so they are kept."
+
 #: src/placement/LayoutControls.tsx
 msgid "This map's heights could not be read, so every unit here is drawn on flat ground rather than at the height the engine will stand it at."
 msgstr "This map's heights could not be read, so every unit here is drawn on flat ground rather than at the height the engine will stand it at."
@@ -47440,6 +47495,10 @@ msgstr "Tiers"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "tile match tolerance; default 0.8"
 msgstr "tile match tolerance; default 0.8"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Tile size (elmos)"
+msgstr "Tile size (elmos)"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "tiles to compare in modes 2 & 4; default 64"
@@ -51290,6 +51349,10 @@ msgstr "write failed"
 msgid "Write features Lua"
 msgstr "Write features Lua"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write ground detail"
+msgstr "Write ground detail"
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "Write into {gameLabel}'s {gameFileName}"
@@ -51314,10 +51377,6 @@ msgstr "Write saved models"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Write sky"
 msgstr "Write sky"
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Write splats"
-msgstr "Write splats"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Write start boxes"
@@ -51447,8 +51506,8 @@ msgid "Wrote {path}. Restart Coilbox to load it."
 msgstr "Wrote {path}. Restart Coilbox to load it."
 
 #: src/mapconv/pages/CompilePage.tsx
-msgid "Wrote {splatCount} splat files with {splatGround} ground to <0>{splatFolder}</0>"
-msgstr "Wrote {splatCount} splat files with {splatGround} ground to <0>{splatFolder}</0>"
+msgid "Wrote {splatCount} ground detail files to <0>{splatFolder}</0>"
+msgstr "Wrote {splatCount} ground detail files to <0>{splatFolder}</0>"
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 msgid "Wrote {unitCount, plural, one {# unit} other {# units}} to {fileCount, plural, one {# file} other {# files}}."

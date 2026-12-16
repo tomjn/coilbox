@@ -1,5 +1,6 @@
 import { useSetting } from "@picoframe/frame";
 import type { MapAppearance, MapInfo, MapinfoRead } from "./bindings";
+import type { GroundDetail } from "./groundDetail";
 import { defaultMapinfoDraft, type MapinfoDraft } from "./mapinfoForm";
 import {
   type AdvancedCompileOpts,
@@ -23,6 +24,8 @@ export interface CompileDraft {
   advanced: AdvancedCompileOpts;
   /** Absent in drafts saved before the `mapinfo.lua` fields existed. */
   mapinfo?: MapinfoDraft;
+  /** Absent until the Ground detail section is changed or written. */
+  ground?: GroundDetail;
 }
 
 export const defaultCompileDraft: CompileDraft = {

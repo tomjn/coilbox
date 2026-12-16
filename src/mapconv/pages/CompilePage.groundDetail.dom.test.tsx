@@ -1,0 +1,217 @@
+// @vitest-environment happy-dom
+/**
+ * The Compile page's Ground detail section (#6089): a change reaches the 3D
+ * view without a write, and the choices come back from the draft.
+ */
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { defaultGroundDetail } from "../groundDetail";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+import type { MapSplats } from "./components/mapDetailTexture";
+
+const m = vi.hoisted(() => ({
+  draft: {} as Record<string, unknown>,
+  settings: {} as Record<string, unknown>,
+  splats: undefined as unknown,
+  writes: 0,
+}));
+
+vi.mock("./components/MapPreview3D", () => ({
+  MapPreview3D: ({ splats }: { splats: unknown }) => {
+    m.splats = splats;
+    return null;
+  },
+}));
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    // The store the frame would keep, held in the test so a write can be read.
+    useSetting: (key: string, fallback: unknown) => {
+      const [value, set] = useState(m.settings[key] ?? fallback);
+      return [
+        value,
+        (next: unknown) => {
+          m.settings[key] = next;
+          set(next);
+        },
+      ];
+    },
+  };
+});
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcCancel: async () => {},
+  mcImageInfo: async () => ({ width: 65, height: 65 }),
+  mcHeightField: async () => {
+    throw new Error("no backend");
+  },
+  mcCompile: async () => ({}),
+  mcInstallMap: async () => ({ installed: true }),
+  mcOpenPath: async () => {},
+  mcPackMap: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteMapinfo: async () => ({}),
+  mcReadMapDoc: async () => ({ text: null }),
+  mcReadMetalLayout: async () => ({ spots: [] }),
+  mcWriteMapDoc: async () => {},
+  mcGroundTextures: async () => ({
+    layers: [0, 1, 2, 3].map((i) => ({ url: `data:layer${i}` })),
+    closeUp: null,
+    foreign: [],
+  }),
+  mcGroundWeights: async () => ({
+    distribution: "data:distribution",
+    detailNormals: "data:normals",
+  }),
+  mcWriteSplats: async () => {
+    m.writes += 1;
+    return { files: [], mapinfoChanged: true };
+  },
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+  invoke: async () => {
+    throw new Error("no backend");
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../useCompileFeatures", () => {
+  const none = {
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+  };
+  return { useCompileFeatures: () => none };
+});
+vi.mock("../drafts", async () => {
+  const { useState } = await import("react");
+  return { useCompileDraft: () => useState(m.draft) };
+});
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
+}));
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+// The texture field reads the map's size, which the preview waits for.
+vi.mock("./components/PathField", async () => {
+  const { useEffect } = await import("react");
+  return {
+    PathField: ({
+      onInfo,
+    }: {
+      onInfo?: (info: { width: number; height: number }) => void;
+    }) => {
+      useEffect(() => onInfo?.({ width: 512, height: 512 }), [onInfo]);
+      return null;
+    },
+  };
+});
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+const DRAFT = {
+  maintexture: "/m/texture.png",
+  outDir: "/m",
+  outSuffix: "m",
+  advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
+  mapinfo: { startRows: [] },
+};
+
+function setup(draft: Record<string, unknown> = DRAFT) {
+  m.draft = draft;
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /^Ground detail/ }));
+}
+
+const red = () => within(screen.getByRole("group", { name: "Red channel" }));
+const tileSize = () =>
+  red().getByLabelText("Tile size (elmos)") as HTMLInputElement;
+const scales = () =>
+  (m.splats as MapSplats | undefined)?.normals?.distribution.texScales;
+
+afterEach(() => {
+  cleanup();
+  m.settings = {};
+  m.splats = undefined;
+});
+
+describe("the Ground detail section on the Compile page", () => {
+  it("shows a tile size in the view as it changes, writing nothing", async () => {
+    setup();
+    expect(tileSize().value).toBe("100");
+    expect(m.splats).toBeUndefined();
+    fireEvent.change(tileSize(), { target: { value: "50" } });
+    await waitFor(() => expect(scales()).toEqual([0.02, 0.01, 0.01, 0.01]));
+    fireEvent.change(tileSize(), { target: { value: "200" } });
+    await waitFor(() => expect(scales()?.[0]).toBe(0.005));
+    expect(m.writes).toBe(0);
+  });
+
+  it("restores the choices from the draft", async () => {
+    const [first, ...rest] = defaultGroundDetail.layers;
+    setup({
+      ...DRAFT,
+      ground: {
+        layers: [{ ...first, tileSize: "250", strength: "0.5" }, ...rest],
+        closeUp: "",
+      },
+    });
+    expect(tileSize().value).toBe("250");
+    await waitFor(() => expect(scales()?.[0]).toBe(0.004));
+    expect((m.splats as MapSplats).normals?.distribution.texMults).toEqual([
+      0.5, 1, 1, 1,
+    ]);
+  });
+});

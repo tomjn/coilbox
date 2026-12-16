@@ -9830,6 +9830,10 @@ msgstr ""
 msgid "a number"
 msgstr "un nombre"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "A number in the Ground detail section does not read, so nothing was written."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A pale line is a projectile, drawn along the way it is moving. A grey square is a wreck, or anything else left on the map during the match."
@@ -10169,6 +10173,10 @@ msgstr "Une unité de départ est une unité qu’un joueur avait à l’image o
 msgid "A stranded engineering crew hails you. They offer expertise in exchange for passage."
 msgstr "Un équipage d’ingénieurs échoué vous hèle. Il offre son expertise en échange d’un passage."
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "A strength is a number of 0 or more."
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "A texture called <0>{atlasFile}</0> was already there and has been left alone. Turn on \"Replace textures already there\" and export again to replace it."
@@ -10188,6 +10196,10 @@ msgstr "Une texture dans bitmaps/tracks/. Seul le nom de base est utilisé, le d
 #, fuzzy
 msgid "A texture larger than 2048 was written smaller for Blender, at {scaledSizes}. The game's own copy in <0>unittextures</0> is untouched."
 msgstr "Une texture de plus de 2048 a été écrite plus petite pour Blender, en {scaledSizes}. La copie du jeu dans <0>unittextures</0> n’est pas touchée."
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "A tile size is a number above 0."
+msgstr ""
 
 #: src/lego/roundShape.ts
 #, fuzzy
@@ -12112,6 +12124,10 @@ msgstr "Le long de"
 #, fuzzy
 msgid "Alpha"
 msgstr "Alpha"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Alpha channel"
+msgstr ""
 
 #: src/blueprint/pack.ts
 #, fuzzy
@@ -14546,6 +14562,10 @@ msgstr "Bleu"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Blue absorption"
+msgstr ""
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Blue channel"
 msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
@@ -17466,6 +17486,10 @@ msgstr "Fermer cette partie ? Tout le monde en sera retiré, et le salon qui l�
 #, fuzzy
 msgid "Close tool"
 msgstr "Fermer l’outil"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Close up texture"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -21613,6 +21637,10 @@ msgstr "Détaché : tourné hors de sa face."
 msgid "Detail"
 msgstr "Détail"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Detail textures"
+msgstr ""
+
 #: src/components/ResultCard.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/content/pages/ReplayDetailPage.tsx
@@ -24679,6 +24707,7 @@ msgstr "fichier"
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/downloads/activityRows.ts
 #: src/downloads/DownloadQueueBadge.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/play/pages/components/CrashDrawer.tsx
 #, fuzzy
@@ -26856,11 +26885,6 @@ msgstr ""
 msgid "Graphics"
 msgstr "Graphismes"
 
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "grass"
-msgstr "herbe"
-
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -26902,6 +26926,10 @@ msgstr "Vert"
 msgid "Green absorption"
 msgstr ""
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Green channel"
+msgstr ""
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "Grew {step}, now {size}."
@@ -26919,6 +26947,7 @@ msgstr "Grille seule"
 
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/EnvironmentPicker.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Ground"
@@ -26930,6 +26959,7 @@ msgid "Ground ambient"
 msgstr "Ambiance du sol"
 
 #: src/content/engineSettingText.ts
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Ground detail"
 msgstr ""
 
@@ -28513,6 +28543,7 @@ msgstr "Image ou vidéo"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -38740,6 +38771,10 @@ msgstr "Un seul pied ou roue au sol, la zone d’appui n’a donc aucune largeur
 msgid "One game so far: {onlyValue} on {onlyDate}. A line needs at least two games."
 msgstr "Une seule partie pour l’instant : {onlyValue} le {onlyDate}. Une courbe nécessite au moins deux parties."
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "One grey texture blended over the whole ground. The engine draws it only when it is not drawing the four detail textures above."
+msgstr ""
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
 msgid "One line for a single payload, or several for a whole set of slots."
@@ -39931,6 +39966,10 @@ msgstr ""
 msgid "Own fall speed"
 msgstr "Vitesse de chute propre"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Own file"
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Pack"
@@ -40383,6 +40422,10 @@ msgstr "Met la partie en pause, en solo uniquement. Reprenez depuis un déclench
 #, fuzzy
 msgid "Payload"
 msgstr "Charge utile"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Pebbles"
+msgstr ""
 
 #: src/multiplayer/chat/emoji.ts
 #, fuzzy
@@ -43331,6 +43374,10 @@ msgstr "Rouge"
 msgid "Red absorption"
 msgstr ""
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Red channel"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "red channel marks metal deposits"
@@ -45179,6 +45226,7 @@ msgid "Roam"
 msgstr "Errer"
 
 #: src/lego/animPresets.ts
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
 msgid "Rock"
 msgstr "Balancement"
@@ -45551,11 +45599,6 @@ msgstr "Même nom et même taille"
 #, fuzzy
 msgid "Same name, different sizes"
 msgstr "Même nom, tailles différentes"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "sand"
-msgstr "sable"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -48105,6 +48148,10 @@ msgstr "Vitesse de propagation de l’onde de choc"
 msgid "Shoot at each piece"
 msgstr "Tirer sur chaque pièce"
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Shore"
+msgstr ""
+
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -49073,6 +49120,10 @@ msgstr "Petit emblème affiché sur cette campagne dans les listes. La transpare
 msgid "Small sounds as Coilbox gets on with things."
 msgstr "Petits sons pendant que Coilbox travaille."
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Small textures repeated over the ground to sharpen it up close. The distribution image's red, green, blue and alpha say where each one shows. coilbox draws it from the heightmap: rock on cliffs, pebbles on slopes, ground on the flats and shore by the water. Ground is grass, sand or snow, picked from the colour of your texture. A file of your own needs a normal map in red, green and blue and brightness in alpha."
+msgstr ""
+
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -49172,11 +49223,6 @@ msgstr "snapshot"
 #, fuzzy
 msgid "Snapshot"
 msgstr "Snapshot"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "snow"
-msgstr "neige"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -50557,6 +50603,7 @@ msgid "Stream messages"
 msgstr "Messages de flux"
 
 #: src/lego/pages/components/JoinedTo.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
 msgid "Strength"
 msgstr "Solidité"
@@ -51341,6 +51388,7 @@ msgstr ""
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -56354,6 +56402,10 @@ msgstr "Cette carte n’est pas installée."
 msgid "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."
 msgstr "Cette carte laisse {blankCount} de ses batailles au choix de coilbox, et aucune carte n’est installée pour choisir. Installez au moins une carte dans Contenu > Cartes, puis rouvrez-la."
 
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "This map names its own detail textures ({own}), so they are kept."
+msgstr ""
+
 #: src/placement/LayoutControls.tsx
 #, fuzzy
 msgid "This map's heights could not be read, so every unit here is drawn on flat ground rather than at the height the engine will stand it at."
@@ -57507,6 +57559,10 @@ msgstr "Niveaux"
 #, fuzzy
 msgid "tile match tolerance; default 0.8"
 msgstr "tolérance de correspondance des tuiles, 0.8 par défaut"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+msgid "Tile size (elmos)"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -62148,6 +62204,10 @@ msgstr "échec de l’écriture"
 msgid "Write features Lua"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write ground detail"
+msgstr "Écrire les splats"
+
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -62177,11 +62237,6 @@ msgstr "Écrire les modèles enregistrés"
 #, fuzzy
 msgid "Write sky"
 msgstr "Écrire le ciel"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Write splats"
-msgstr "Écrire les splats"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Write start boxes"
@@ -62335,9 +62390,8 @@ msgid "Wrote {path}. Restart Coilbox to load it."
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote {splatCount} splat files with {splatGround} ground to <0>{splatFolder}</0>"
-msgstr "{splatCount} fichiers de splats avec {splatGround} de sol écrits dans <0>{splatFolder}</0>"
+msgid "Wrote {splatCount} ground detail files to <0>{splatFolder}</0>"
+msgstr ""
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
