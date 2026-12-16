@@ -55,8 +55,6 @@ fn open(path: &Path) -> Result<DynamicImage, String> {
     let mut reader = ImageReader::open(path)
         .and_then(ImageReader::with_guessed_format)
         .map_err(|e| fail(&e))?;
-    // `with_guessed_format` cannot name a TGA from its bytes and keeps the
-    // one the extension gave.
     reader.no_limits();
     reader.decode().map_err(|e| fail(&e))
 }
