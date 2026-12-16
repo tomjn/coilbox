@@ -525,9 +525,37 @@ pub(crate) fn open_image(path: impl AsRef<Path>) -> image::ImageResult<image::Dy
     reader.decode()
 }
 
+/// [`open_image`], and also the two sources it cannot read in full: a `.dds`,
+/// turned the way the engine holds it, and a TIFF whose alpha is not named as
+/// such.
+pub(crate) fn open_source(path: &Path) -> Result<image::DynamicImage, String> {
+    let ext = path
+        .extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default();
+    let could_not = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", path.display());
+    match ext.as_str() {
+        "dds" => {
+            let bytes = std::fs::read(path).map_err(|e| could_not(&e))?;
+            let picture = coilbox_texture::decode(&ext, &bytes)
+                .ok_or_else(|| could_not(&"it is not a DDS that can be decoded"))?;
+            Ok(coilbox_texture::as_the_engine_holds_it(&ext, picture).into())
+        }
+        "tif" | "tiff" => {
+            let bytes = std::fs::read(path).map_err(|e| could_not(&e))?;
+            let bytes = coilbox_texture::name_the_extra_sample_alpha(&bytes).unwrap_or(bytes);
+            let mut reader =
+                ImageReader::with_format(std::io::Cursor::new(bytes), image::ImageFormat::Tiff);
+            reader.no_limits();
+            reader.decode().map_err(|e| could_not(&e))
+        }
+        _ => open_image(path).map_err(|e| could_not(&e)),
+    }
+}
+
 /// Decode `path` into (width, height, thumbnail PNG bytes).
 fn generate_thumb(path: &str, max: u32) -> Result<(ThumbEntry, Vec<u8>), String> {
-    let img = open_image(path).map_err(|e| format!("could not read image: {e}"))?;
+    let img = open_source(Path::new(path))?;
     let (width, height) = img.dimensions();
     let channels = img.color().channel_count();
     let eight_bit = Some(img.color().bytes_per_pixel() == channels);
@@ -1186,7 +1214,9 @@ const DNTS_CACHE_SUBDIR: &str = "mapconv-dnts";
 /// `<outDir>/<outSuffix>.smf` from its heightmap (#5090), writes it under
 /// `<outDir>/maps/` and names it in `mapinfo.lua`. `texture` is the diffuse
 /// texture the ground type is picked from, and `choices` the textures, tile
-/// sizes and strengths (#6089). Returns `{ files, mapinfoChanged }`.
+/// sizes and strengths (#6089), and the author's own whole map images (#6090),
+/// each reported on `on_progress` as its conversion starts. Returns
+/// `{ files, mapinfoChanged }`.
 #[tauri::command]
 async fn mc_write_splats<R: Runtime>(
     app: AppHandle<R>,
@@ -1194,6 +1224,7 @@ async fn mc_write_splats<R: Runtime>(
     out_suffix: String,
     texture: Option<String>,
     choices: splat::Choices,
+    on_progress: Channel<splat::Converting>,
 ) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&out_dir)) {
         return CliResult::err(e);
@@ -1209,6 +1240,9 @@ async fn mc_write_splats<R: Runtime>(
             texture.as_deref().filter(|t| !t.is_empty()).map(Path::new),
             &cache,
             &choices,
+            &|converting| {
+                let _ = on_progress.send(converting);
+            },
         )
     })
     .await;
@@ -1986,6 +2020,55 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What [`base64_encode`] wrote, back as bytes.
+    fn base64_decode(text: &str) -> Vec<u8> {
+        let (mut bits, mut held, mut out) = (0u32, 0, Vec::new());
+        for c in text.bytes().filter(|c| *c != b'=') {
+            let value = match c {
+                b'A'..=b'Z' => c - b'A',
+                b'a'..=b'z' => c - b'a' + 26,
+                b'0'..=b'9' => c - b'0' + 52,
+                b'+' => 62,
+                _ => 63,
+            };
+            bits = bits << 6 | u32::from(value);
+            held += 6;
+            if held >= 8 {
+                held -= 8;
+                out.push((bits >> held) as u8);
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn a_written_dds_reads_back_as_a_map_texture_the_right_way_up() {
+        let dir = temp_dir("own-dds");
+        let image = image::RgbaImage::from_fn(16, 16, |_, y| {
+            image::Rgba([if y < 8 { 200 } else { 20 }, 80, 80, 255])
+        });
+        std::fs::create_dir_all(dir.join("maps")).unwrap();
+        std::fs::write(
+            dir.join("maps").join(splat::OWN_SPECULAR),
+            splat::dds_picture(&image),
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("mapinfo.lua"),
+            format!(
+                "return {{ resources = {{ specularTex = \"{}\" }} }}",
+                splat::OWN_SPECULAR
+            ),
+        )
+        .unwrap();
+        let url = read_map_texture(&dir, "specularTex").expect("a picture");
+        let png = base64_decode(url.split_once(',').unwrap().1);
+        let back = image::load_from_memory(&png).unwrap().to_rgba8();
+        assert!(back.get_pixel(0, 0)[0].abs_diff(200) <= 8);
+        assert!(back.get_pixel(0, 15)[0].abs_diff(20) <= 8);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn open_image_reads_a_16384_pixel_texture() {

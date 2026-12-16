@@ -151,7 +151,7 @@ fn decode_tiff(bytes: &[u8]) -> Option<image::RgbaImage> {
 /// Only the first IFD, and only a tag holding a single value inline, which is how
 /// every file of this shape is written. A TIFF stores a one-value SHORT in the
 /// first two bytes of the entry's four-byte value field, in both byte orders.
-fn name_the_extra_sample_alpha(bytes: &[u8]) -> Option<Vec<u8>> {
+pub fn name_the_extra_sample_alpha(bytes: &[u8]) -> Option<Vec<u8>> {
     const EXTRA_SAMPLES: u16 = 338;
     const UNSPECIFIED: u16 = 0;
     const UNASSOCIATED_ALPHA: u16 = 2;

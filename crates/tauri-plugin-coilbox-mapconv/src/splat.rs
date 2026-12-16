@@ -13,6 +13,9 @@
 //!
 //! and names them in `mapinfo.lua` under `resources` and `splats`.
 //!
+//! The author can give their own distribution and whole map normal map in place
+//! of the generated ones, and a specular map, each converted to a DDS (#6090).
+//!
 //! Engine facts this relies on, from `~/dev/RecoilEngine`:
 //! - `CMapInfo::ReadSMF` reads `resources.splatDistrTex`,
 //!   `splatDetailNormalTex1` to `4`, `splatDetailNormalDiffuseAlpha` and
@@ -29,11 +32,13 @@
 //! - In the shader's tangent space red is world +x, green is world +z and blue
 //!   is up (`SMFFragProg.glsl`, `stnMatrix`).
 
+use std::borrow::Cow;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use coilbox_springlua::SpringLua;
 use image::{Rgba, RgbaImage};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::luapatch::{apply, Key, Mode, Val};
 use crate::smf;
@@ -42,6 +47,14 @@ use crate::smf;
 /// `splatDetailNormalTex1` to `4`.
 pub const DISTRIBUTION: &str = "splat_distribution.png";
 pub const DETAIL_NORMALS: &str = "detail_normals.dds";
+/// The DDS files made from the author's own whole map images.
+pub const OWN_DISTRIBUTION: &str = "own_splat_distribution.dds";
+pub const OWN_NORMALS: &str = "own_detail_normals.dds";
+pub const OWN_SPECULAR: &str = "own_specular.dds";
+
+/// The longest side one of the author's whole map images may have, the limit
+/// PyMapConv gives for them.
+const OWN_IMAGE_MAX: u32 = 16384;
 
 /// Elmos one tile of a detail texture covers until the author says otherwise,
 /// a little over twelve heightmap squares.
@@ -159,6 +172,50 @@ pub struct Layer {
     pub strength: f64,
 }
 
+/// How much smaller than its source a whole map image is written.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Shrink {
+    #[default]
+    Full,
+    Half,
+    Quarter,
+}
+
+/// One of the author's own images stretched over the whole map.
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct Picture {
+    /// Empty for none.
+    #[serde(default)]
+    pub file: String,
+    #[serde(default)]
+    pub shrink: Shrink,
+}
+
+impl Picture {
+    fn path(&self) -> Option<PathBuf> {
+        (!self.file.trim().is_empty()).then(|| PathBuf::from(&self.file))
+    }
+}
+
+/// Which of the author's images [`write_splats`] has started to convert.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum OwnImage {
+    Distribution,
+    DetailNormals,
+    Specular,
+}
+
+/// The progress of [`write_splats`] through the author's images.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Converting {
+    pub image: OwnImage,
+    /// Counted from 1.
+    pub index: usize,
+    pub total: usize,
+}
+
 /// What the Compile page's Ground detail section holds.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -168,6 +225,15 @@ pub struct Choices {
     /// The author's `resources.detailTex`, empty for none.
     #[serde(default)]
     pub close_up: String,
+    /// In place of the generated `resources.splatDistrTex`.
+    #[serde(default)]
+    pub distribution: Picture,
+    /// In place of the generated `resources.detailNormalTex`.
+    #[serde(default)]
+    pub detail_normals: Picture,
+    /// `resources.specularTex`.
+    #[serde(default)]
+    pub specular: Picture,
 }
 
 impl Default for Choices {
@@ -181,6 +247,9 @@ impl Default for Choices {
                 strength: 1.0,
             }),
             close_up: String::new(),
+            distribution: Picture::default(),
+            detail_normals: Picture::default(),
+            specular: Picture::default(),
         }
     }
 }
@@ -723,9 +792,9 @@ pub fn detail_normals(map: &Heights, dist: &RgbaImage, per: usize) -> RgbaImage 
     })
 }
 
-/// The next mip level: each pixel the mean of the up to four beneath it, with
-/// the normal in RGB made unit length again.
-fn half(img: &RgbaImage) -> RgbaImage {
+/// The next mip level's size, and each of its pixels as the mean of the up to
+/// four beneath it, turned into a pixel by `pixel`.
+fn halve(img: &RgbaImage, pixel: impl Fn([f64; 4]) -> Rgba<u8>) -> RgbaImage {
     let (w, h) = ((img.width() / 2).max(1), (img.height() / 2).max(1));
     RgbaImage::from_fn(w, h, |x, y| {
         let mut sum = [0.0f64; 4];
@@ -744,7 +813,14 @@ fn half(img: &RgbaImage) -> RgbaImage {
                 n += 1.0;
             }
         }
-        let v = sum.map(|s| s / n);
+        pixel(sum.map(|s| s / n))
+    })
+}
+
+/// The next level of a normal map: the mean, with the normal in RGB made unit
+/// length again.
+fn half(img: &RgbaImage) -> RgbaImage {
+    halve(img, |v| {
         let (nx, ny, nz) = (v[0] * 2.0 - 1.0, v[1] * 2.0 - 1.0, v[2] * 2.0 - 1.0);
         if nz <= 1e-6 {
             return encode(0.0, 0.0, v[3]);
@@ -753,7 +829,13 @@ fn half(img: &RgbaImage) -> RgbaImage {
     })
 }
 
-/// Every level from `img` down to 1 by 1.
+/// The next level of any other picture: the plain mean.
+fn half_plain(img: &RgbaImage) -> RgbaImage {
+    halve(img, |v| Rgba(v.map(|c| (c * 255.0).round() as u8)))
+}
+
+/// Every level of a normal map from `img` down to 1 by 1.
+#[cfg(test)]
 pub fn mip_chain(img: &RgbaImage) -> Vec<RgbaImage> {
     let mut levels = vec![img.clone()];
     while levels
@@ -805,7 +887,7 @@ fn flip_level(level: &mut [u8], w: usize, h: usize) {
 /// Bytes in one BC3 block of 4 by 4 pixels.
 const BLOCK: usize = 16;
 
-/// A BC3 (DXT5) DDS of `img` with every mip level down to 1 by 1.
+/// A BC3 (DXT5) DDS of the normal map `img` with every mip level down to 1 by 1.
 ///
 /// BC3 keeps the alpha channel as its own 8 bit gradient, which the shader
 /// needs as the strength of the detail normal, and is a quarter the size of
@@ -819,6 +901,18 @@ const BLOCK: usize = 16;
 /// the three components of a direction rather than a picture, and alpha does not
 /// weigh the colour, because where it is low the colour is still a real normal.
 pub fn dds(img: &RgbaImage) -> Vec<u8> {
+    bc3(img, half)
+}
+
+/// [`dds`] of a picture whose channels are not a direction, such as a splat
+/// distribution or a specular map.
+pub fn dds_picture(img: &RgbaImage) -> Vec<u8> {
+    bc3(img, half_plain)
+}
+
+/// The DDS of `img`, each level made from the one above by `next`. Only two
+/// levels are held at once, because an author's image can be 1 GiB.
+fn bc3(img: &RgbaImage, next: fn(&RgbaImage) -> RgbaImage) -> Vec<u8> {
     const CAPS: u32 = 0x1;
     const HEIGHT: u32 = 0x2;
     const WIDTH: u32 = 0x4;
@@ -836,14 +930,14 @@ pub fn dds(img: &RgbaImage) -> Vec<u8> {
         weights: texpresso::COLOUR_WEIGHTS_UNIFORM,
         weigh_colour_by_alpha: false,
     };
-    let levels = mip_chain(img);
+    let levels = u32::BITS - img.width().max(img.height()).leading_zeros();
     let mut header = [0u32; 31];
     header[0] = 124;
     header[1] = CAPS | HEIGHT | WIDTH | PIXELFORMAT | MIPMAPCOUNT | LINEARSIZE;
     header[2] = img.height();
     header[3] = img.width();
     header[4] = format.compressed_size(img.width() as usize, img.height() as usize) as u32;
-    header[6] = levels.len() as u32;
+    header[6] = levels;
     // Pixel format, at word 18.
     header[18] = 32;
     header[19] = FOURCC;
@@ -855,7 +949,11 @@ pub fn dds(img: &RgbaImage) -> Vec<u8> {
     for word in header {
         out.extend_from_slice(&word.to_le_bytes());
     }
-    for level in &levels {
+    let mut level = Cow::Borrowed(img);
+    for i in 0..levels {
+        if i > 0 {
+            level = Cow::Owned(next(&level));
+        }
         let (w, h) = (level.width() as usize, level.height() as usize);
         let mut blocks = vec![0u8; format.compressed_size(w, h)];
         format.compress(level.as_raw(), w, h, params, &mut blocks);
@@ -894,10 +992,18 @@ fn is_our_texture(name: &str) -> bool {
 fn is_ours(name: &str) -> bool {
     let name = name.trim();
     name.is_empty()
-        || name.eq_ignore_ascii_case(DISTRIBUTION)
-        || name.eq_ignore_ascii_case(DETAIL_NORMALS)
+        || WHOLE_MAP_FILES.iter().any(|f| name.eq_ignore_ascii_case(f))
         || is_our_texture(&name.to_ascii_lowercase())
 }
+
+/// The names this step writes its whole map images under.
+const WHOLE_MAP_FILES: [&str; 5] = [
+    DISTRIBUTION,
+    DETAIL_NORMALS,
+    OWN_DISTRIBUTION,
+    OWN_NORMALS,
+    OWN_SPECULAR,
+];
 
 /// The `resources` table of the `mapinfo.lua` source `src`, read by key
 /// whatever its case.
@@ -960,17 +1066,58 @@ pub fn foreign_splats(dir: &Path) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The pixel size of the image at `path`, read from its header.
+fn dimensions(path: &Path) -> Result<(u32, u32), String> {
+    let could_not = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", path.display());
+    if extension(path) == "dds" {
+        let mut head = [0u8; 20];
+        std::fs::File::open(path)
+            .and_then(|mut f| f.read_exact(&mut head))
+            .map_err(|e| could_not(&e))?;
+        let word = |at: usize| u32::from_le_bytes(head[at..at + 4].try_into().unwrap());
+        return Ok((word(16), word(12)));
+    }
+    image::ImageReader::open(path)
+        .and_then(|r| r.with_guessed_format())
+        .map_err(|e| could_not(&e))?
+        .into_dimensions()
+        .map_err(|e| could_not(&e))
+}
+
+/// The DDS of the author's `path` at the size `shrink` asks for.
+fn own_dds(path: &Path, shrink: Shrink, what: OwnImage) -> Result<Vec<u8>, String> {
+    let mut img = crate::open_source(path)?.into_rgba8();
+    let by = match shrink {
+        Shrink::Full => 1,
+        Shrink::Half => 2,
+        Shrink::Quarter => 4,
+    };
+    if by > 1 {
+        let (w, h) = ((img.width() / by).max(1), (img.height() / by).max(1));
+        img = image::imageops::thumbnail(&img, w, h);
+    }
+    Ok(match what {
+        OwnImage::DetailNormals => dds(&img),
+        OwnImage::Distribution | OwnImage::Specular => dds_picture(&img),
+    })
+}
+
 fn name_path(path: &[&str]) -> Vec<Key> {
     path.iter().map(|s| Key::Name((*s).into())).collect()
 }
 
 /// The `mapinfo.lua` entries naming the four detail textures `files`, tiled and
-/// weighed as `choices` says, with the distribution and detail normal map.
-fn splat_edits(files: &[String], choices: &Choices) -> Vec<(Vec<Key>, Val)> {
+/// weighed as `choices` says, with the `distribution` and `normals` files.
+fn splat_edits(
+    files: &[String],
+    choices: &Choices,
+    distribution: &str,
+    normals: &str,
+) -> Vec<(Vec<Key>, Val)> {
     let str = |s: &str| Val::Str(s.into());
     let mut out = vec![(
         name_path(&["resources", "splatDistrTex"]),
-        str(DISTRIBUTION),
+        str(distribution),
     )];
     for (i, file) in files.iter().enumerate() {
         out.push((
@@ -982,10 +1129,7 @@ fn splat_edits(files: &[String], choices: &Choices) -> Vec<(Vec<Key>, Val)> {
         name_path(&["resources", "splatDetailNormalDiffuseAlpha"]),
         Val::Bool(true),
     ));
-    out.push((
-        name_path(&["resources", "detailNormalTex"]),
-        str(DETAIL_NORMALS),
-    ));
+    out.push((name_path(&["resources", "detailNormalTex"]), str(normals)));
     out.push((
         name_path(&["splats", "texScales"]),
         Val::Array(choices.layers.iter().map(|l| 1.0 / l.tile_size).collect()),
@@ -1000,13 +1144,15 @@ fn splat_edits(files: &[String], choices: &Choices) -> Vec<(Vec<Key>, Val)> {
 /// Generate the splat detail for the map compiled as `<dir>/<suffix>.smf` and
 /// name it in `<dir>/mapinfo.lua`. `texture` is the diffuse texture the ground
 /// type is picked from, grass when there is none or it cannot be read. `cache`
-/// holds the DNTS textures between runs.
+/// holds the DNTS textures between runs. `progress` hears of each of the
+/// author's images before it is converted.
 pub fn write_splats(
     dir: &Path,
     suffix: &str,
     texture: Option<&Path>,
     cache: &Path,
     choices: &Choices,
+    progress: &dyn Fn(Converting),
 ) -> Result<SplatsWritten, String> {
     if let Some(l) = choices.layers.iter().find(|l| {
         !(l.tile_size.is_finite()
@@ -1077,9 +1223,57 @@ pub fn write_splats(
         }
     };
 
+    // The author's whole map images, each checked before anything is written.
+    let own: Vec<(OwnImage, &str, PathBuf, Shrink)> = [
+        (
+            OwnImage::Distribution,
+            OWN_DISTRIBUTION,
+            &choices.distribution,
+        ),
+        (
+            OwnImage::DetailNormals,
+            OWN_NORMALS,
+            &choices.detail_normals,
+        ),
+        (OwnImage::Specular, OWN_SPECULAR, &choices.specular),
+    ]
+    .into_iter()
+    .filter_map(|(what, name, p)| p.path().map(|from| (what, name, from, p.shrink)))
+    .collect();
+    for (_, _, from, _) in &own {
+        let (w, h) = dimensions(from)?;
+        if w.max(h) > OWN_IMAGE_MAX {
+            return Err(format!(
+                "{} is {w} by {h} pixels. The most an image here can be is {OWN_IMAGE_MAX} pixels on a side.",
+                from.display()
+            ));
+        }
+    }
+    let has = |what| own.iter().any(|(w, ..)| *w == what);
+    let distribution_name = if has(OwnImage::Distribution) {
+        OWN_DISTRIBUTION
+    } else {
+        DISTRIBUTION
+    };
+    let normals_name = if has(OwnImage::DetailNormals) {
+        OWN_NORMALS
+    } else {
+        DETAIL_NORMALS
+    };
+
     let mut after = src.clone();
-    for (path, val) in splat_edits(&names, choices) {
+    for (path, val) in splat_edits(&names, choices, distribution_name, normals_name) {
         after = apply(&after, &path, &val, Mode::Set)?;
+    }
+    let specular = name_path(&["resources", "specularTex"]);
+    let old_specular = resources
+        .name("specularTex")
+        .filter(|n| n.eq_ignore_ascii_case(OWN_SPECULAR));
+    if has(OwnImage::Specular) {
+        after = apply(&after, &specular, &Val::Str(OWN_SPECULAR.into()), Mode::Set)?;
+    } else if old_specular.is_some() {
+        // A specular map of the map's own stays named.
+        after = crate::luapatch::remove(&after, &specular)?;
     }
     let detail = name_path(&["resources", "detailTex"]);
     let old_close_up = resources
@@ -1092,8 +1286,9 @@ pub fn write_splats(
         None => {}
     }
 
-    let dist = distribution(&map);
-    let normals = detail_normals(&map, &dist, detail_density(&map));
+    // Generated only for what the author has not given.
+    let dist =
+        (!has(OwnImage::Distribution) || !has(OwnImage::DetailNormals)).then(|| distribution(&map));
     let maps = dir.join("maps");
     std::fs::create_dir_all(&maps)
         .map_err(|e| format!("could not create {}: {e}", maps.display()))?;
@@ -1109,14 +1304,33 @@ pub fn write_splats(
         write(&tmp)
     };
     let result = (|| {
-        stage(DISTRIBUTION, &mut staged, &|p| {
-            dist.save_with_format(p, image::ImageFormat::Png)
-                .map_err(|e| format!("could not write {}: {e}", p.display()))
-        })?;
-        stage(DETAIL_NORMALS, &mut staged, &|p| {
-            std::fs::write(p, dds(&normals))
-                .map_err(|e| format!("could not write {}: {e}", p.display()))
-        })?;
+        if let Some(dist) = &dist {
+            if !has(OwnImage::Distribution) {
+                stage(DISTRIBUTION, &mut staged, &|p| {
+                    dist.save_with_format(p, image::ImageFormat::Png)
+                        .map_err(|e| format!("could not write {}: {e}", p.display()))
+                })?;
+            }
+            if !has(OwnImage::DetailNormals) {
+                let normals = detail_normals(&map, dist, detail_density(&map));
+                stage(DETAIL_NORMALS, &mut staged, &|p| {
+                    std::fs::write(p, dds(&normals))
+                        .map_err(|e| format!("could not write {}: {e}", p.display()))
+                })?;
+            }
+        }
+        // One at a time, because each can take gigabytes while it converts.
+        for (i, (what, name, from, shrink)) in own.iter().enumerate() {
+            progress(Converting {
+                image: *what,
+                index: i + 1,
+                total: own.len(),
+            });
+            stage(name, &mut staged, &|p| {
+                std::fs::write(p, own_dds(from, *shrink, *what)?)
+                    .map_err(|e| format!("could not write {}: {e}", p.display()))
+            })?;
+        }
         for (name, from) in &copies {
             stage(name, &mut staged, &|p| {
                 std::fs::copy(from, p)
@@ -1159,6 +1373,21 @@ pub fn write_splats(
     for name in dropped {
         if !name.contains(['/', '\\']) {
             let _ = std::fs::remove_file(maps.join(name));
+        }
+    }
+    // A generated image the author has replaced, or one made from a field since
+    // cleared, would still be packaged. A file the author chose as a source
+    // stays, wherever it is.
+    let chosen: Vec<PathBuf> = own
+        .iter()
+        .filter_map(|(_, _, from, _)| from.canonicalize().ok())
+        .collect();
+    for name in WHOLE_MAP_FILES {
+        let path = maps.join(name);
+        let written = staged.iter().any(|(_, to)| to == &path);
+        let source = path.canonicalize().is_ok_and(|p| chosen.contains(&p));
+        if !written && !source {
+            let _ = std::fs::remove_file(path);
         }
     }
     Ok(SplatsWritten {
@@ -1623,7 +1852,7 @@ mod tests {
         let cache = dir.join("cache");
         write_smf(&dir, "mymap", 32, |x, _| (x * 2000) as u16);
         std::fs::write(dir.join("mapinfo.lua"), "return { name = \"x\" }").unwrap();
-        let w = write_splats(&dir, "mymap", None, &cache, &Choices::default()).unwrap();
+        let w = write_splats(&dir, "mymap", None, &cache, &Choices::default(), &|_| {}).unwrap();
         assert!(w.mapinfo_changed);
         let v = eval(&dir);
         let res = &v["resources"];
@@ -1651,7 +1880,7 @@ mod tests {
         assert_eq!((levels[0].width(), levels[0].height()), (128, 128));
         // A second run reuses the cache and leaves mapinfo.lua alone.
         assert!(
-            !write_splats(&dir, "mymap", None, &cache, &Choices::default())
+            !write_splats(&dir, "mymap", None, &cache, &Choices::default(), &|_| {})
                 .unwrap()
                 .mapinfo_changed
         );
@@ -1663,7 +1892,7 @@ mod tests {
     }
 
     fn write(dir: &Path, choices: &Choices) -> Result<SplatsWritten, String> {
-        write_splats(dir, "mymap", None, &dir.join("cache"), choices)
+        write_splats(dir, "mymap", None, &dir.join("cache"), choices, &|_| {})
     }
 
     /// A compiled map with an empty `mapinfo.lua`, and a folder beside it for
@@ -1776,6 +2005,153 @@ mod tests {
             std::fs::read_to_string(dir.join("mapinfo.lua")).unwrap(),
             "return {}"
         );
+    }
+
+    /// A picture whose top half is `top` and bottom half `bottom`, saved in
+    /// `folder`.
+    fn halves(folder: &Path, name: &str, w: u32, h: u32, top: [u8; 4], bottom: [u8; 4]) -> Picture {
+        let path = folder.join(name);
+        RgbaImage::from_fn(w, h, |_, y| Rgba(if y < h / 2 { top } else { bottom }))
+            .save(&path)
+            .unwrap();
+        Picture {
+            file: path.to_string_lossy().into_owned(),
+            shrink: Shrink::Full,
+        }
+    }
+
+    const TOP: [u8; 4] = [200, 40, 20, 255];
+    const BOTTOM: [u8; 4] = [20, 160, 40, 60];
+
+    fn three_images(own: &Path) -> Choices {
+        Choices {
+            distribution: halves(own, "dist.png", 32, 32, TOP, BOTTOM),
+            detail_normals: halves(
+                own,
+                "normals.png",
+                32,
+                32,
+                [128, 200, 230, 255],
+                [128, 60, 230, 255],
+            ),
+            specular: halves(own, "spec.png", 32, 32, TOP, BOTTOM),
+            ..Choices::default()
+        }
+    }
+
+    #[test]
+    fn the_authors_whole_map_images_are_written_as_dds_under_their_keys() {
+        let (dir, own) = compiled("whole-map");
+        let choices = three_images(&own);
+        let seen = std::cell::RefCell::new(Vec::new());
+        write_splats(&dir, "mymap", None, &dir.join("cache"), &choices, &|c| {
+            seen.borrow_mut().push((c.image, c.index, c.total));
+        })
+        .unwrap();
+        assert_eq!(
+            seen.into_inner(),
+            [
+                (OwnImage::Distribution, 1, 3),
+                (OwnImage::DetailNormals, 2, 3),
+                (OwnImage::Specular, 3, 3)
+            ]
+        );
+        let res = eval(&dir)["resources"].clone();
+        assert_eq!(res["splatDistrTex"], OWN_DISTRIBUTION);
+        assert_eq!(res["detailNormalTex"], OWN_NORMALS);
+        assert_eq!(res["specularTex"], OWN_SPECULAR);
+        let maps = dir.join("maps");
+        for name in [OWN_DISTRIBUTION, OWN_NORMALS, OWN_SPECULAR] {
+            let (_, levels) = load_like_the_engine(&std::fs::read(maps.join(name)).unwrap());
+            assert_eq!(levels[0].dimensions(), (32, 32), "{name}");
+        }
+        // Coilbox's own two are not left to be packaged.
+        assert!(!maps.join(DISTRIBUTION).exists());
+        assert!(!maps.join(DETAIL_NORMALS).exists());
+    }
+
+    #[test]
+    fn a_specular_map_keeps_its_colours_in_the_smaller_levels() {
+        // Blue below a half is what a normal map's chain flattens.
+        let img = RgbaImage::from_pixel(16, 16, Rgba(TOP));
+        let (_, levels) = load_like_the_engine(&dds_picture(&img));
+        for level in &levels {
+            let p = level.get_pixel(0, 0).0;
+            assert!(p.iter().zip(TOP).all(|(a, b)| a.abs_diff(b) <= 8), "{p:?}");
+        }
+    }
+
+    #[test]
+    fn an_image_at_half_or_a_quarter_comes_out_that_much_smaller() {
+        let (dir, own) = compiled("shrink");
+        let mut choices = three_images(&own);
+        choices.specular.shrink = Shrink::Half;
+        choices.distribution.shrink = Shrink::Quarter;
+        write(&dir, &choices).unwrap();
+        let size = |name: &str| {
+            let bytes = std::fs::read(dir.join("maps").join(name)).unwrap();
+            load_like_the_engine(&bytes).1[0].dimensions()
+        };
+        assert_eq!(size(OWN_SPECULAR), (16, 16));
+        assert_eq!(size(OWN_DISTRIBUTION), (8, 8));
+        assert_eq!(size(OWN_NORMALS), (32, 32));
+    }
+
+    #[test]
+    fn an_image_over_16384_pixels_is_refused() {
+        let (dir, own) = compiled("too-big");
+        let choices = Choices {
+            specular: halves(&own, "wide.png", 16385, 2, TOP, BOTTOM),
+            ..Choices::default()
+        };
+        let err = write(&dir, &choices).unwrap_err();
+        assert!(err.contains("16385 by 2") && err.contains("16384"), "{err}");
+        assert!(!dir.join("maps").exists());
+    }
+
+    #[test]
+    fn a_cleared_image_takes_its_key_and_file_with_it() {
+        let (dir, own) = compiled("cleared");
+        write(&dir, &three_images(&own)).unwrap();
+        write(&dir, &Choices::default()).unwrap();
+        let res = eval(&dir)["resources"].clone();
+        assert_eq!(res["splatDistrTex"], DISTRIBUTION);
+        assert_eq!(res["detailNormalTex"], DETAIL_NORMALS);
+        assert!(res.get("specularTex").is_none());
+        for name in [OWN_DISTRIBUTION, OWN_NORMALS, OWN_SPECULAR] {
+            assert!(!dir.join("maps").join(name).exists(), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_map_keeps_its_own_specular_until_the_author_gives_one() {
+        let (dir, own) = compiled("own-specular");
+        std::fs::write(
+            dir.join("mapinfo.lua"),
+            "return { resources = { specularTex = \"mine.dds\" } }",
+        )
+        .unwrap();
+        write(&dir, &Choices::default()).unwrap();
+        assert_eq!(eval(&dir)["resources"]["specularTex"], "mine.dds");
+        write(&dir, &three_images(&own)).unwrap();
+        assert_eq!(eval(&dir)["resources"]["specularTex"], OWN_SPECULAR);
+    }
+
+    #[test]
+    fn a_generated_image_chosen_as_the_authors_own_is_not_deleted() {
+        let (dir, _) = compiled("chosen-generated");
+        write(&dir, &Choices::default()).unwrap();
+        let generated = dir.join("maps").join(DISTRIBUTION);
+        let choices = Choices {
+            distribution: Picture {
+                file: generated.to_string_lossy().into_owned(),
+                shrink: Shrink::Full,
+            },
+            ..Choices::default()
+        };
+        write(&dir, &choices).unwrap();
+        assert!(generated.is_file());
+        assert_eq!(eval(&dir)["resources"]["splatDistrTex"], OWN_DISTRIBUTION);
     }
 
     #[test]
