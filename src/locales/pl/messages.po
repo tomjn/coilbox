@@ -53593,8 +53593,8 @@ msgstr "Najdłuższy zasięg spośród broni jednostki podzielony przez koszt me
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "Obraz poglądowy w niskiej rozdzielczości, który gracze widzą w lobby i na minimapie w grze. Jeśli go pominąć, silnik może utworzyć go z tekstury."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "Obraz poglądowy w niskiej rozdzielczości, który gracze widzą w lobby i na minimapie w grze. Jeśli go pominąć, zostanie utworzony z tekstury."
 
 #: src/lego/balance.ts
 #, fuzzy

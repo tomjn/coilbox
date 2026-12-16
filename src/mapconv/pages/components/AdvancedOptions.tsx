@@ -157,8 +157,7 @@ export function MinimapField({
           <span>
             <Trans>
               The low-resolution overview image players see in the lobby and the
-              in-game minimap. If omitted, the engine can derive one from the
-              texture.
+              in-game minimap. If omitted, one is made from the texture.
             </Trans>
           </span>
         </HelpTip>

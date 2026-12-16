@@ -44216,8 +44216,8 @@ msgid "The longest range among the unit's weapons, divided by metal cost. Counts
 msgstr "The longest range among the unit's weapons, divided by metal cost. Counts every weapon, including a manual-fire or slaved one: a threat range does not need a sustained rate of fire."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
 
 #: src/lego/balance.ts
 msgid "The lowest foot or wheel is {height} elmos above the ground."

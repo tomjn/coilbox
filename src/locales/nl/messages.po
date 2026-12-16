@@ -53623,8 +53623,8 @@ msgstr "Het grootste bereik onder de wapens van de eenheid, gedeeld door de meta
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "De overzichtsafbeelding met lage resolutie die spelers in de lobby zien en de minikaart in het spel. Als die ontbreekt, kan de engine er een uit de textuur afleiden."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "De overzichtsafbeelding met lage resolutie die spelers in de lobby zien en de minikaart in het spel. Als die ontbreekt, wordt er een uit de textuur gemaakt."
 
 #: src/lego/balance.ts
 #, fuzzy

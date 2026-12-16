@@ -18,6 +18,7 @@ mod mapinfo_read;
 mod mapinfo_write;
 mod metal_image;
 mod metal_layout;
+mod minimap;
 mod placer;
 mod project;
 mod sidecar;
@@ -975,7 +976,8 @@ async fn mc_compile<R: Runtime>(
     let cwd = out_dir.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
         let opts = metal_image::apply(opts, metal_image, &cwd)?;
-        let args = build_compile_args(&vent_mark::apply(opts, vent_mark, &cwd)?);
+        let opts = vent_mark::apply(opts, vent_mark, &cwd)?;
+        let args = build_compile_args(&minimap::apply(opts, &cwd)?);
         run_blocking(bin, args, Some(cwd), run_id, reg, on_log)
     })
     .await;
@@ -2530,6 +2532,53 @@ mod tests {
                 .collect();
             assert_eq!(read_layers(&out.join("m.smf")).metal, want, "{file}");
         }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// #6147 end to end: compile with no Minimap file and read the map's own
+    /// minimap back. It is the texture, the right way up.
+    #[test]
+    #[ignore = "needs the SpringMapConvNG release folder holding mapcompile in COILBOX_MAPCONV_DIR"]
+    fn a_map_compiled_without_a_minimap_file_gets_one_from_its_texture() {
+        let compile =
+            PathBuf::from(std::env::var("COILBOX_MAPCONV_DIR").unwrap()).join("mapcompile");
+        let root = temp_dir("default-minimap");
+        let (src, out) = (root.join("src"), root.join("out"));
+        for d in [&src, &out] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let texture = image::RgbImage::from_fn(1024, 1024, |x, y| {
+            image::Rgb([(x / 4) as u8, (y / 4) as u8, 128])
+        });
+        texture.save(src.join("texture.png")).unwrap();
+
+        let opts: CompileOpts = serde_json::from_value(serde_json::json!({
+            "maintexture": src.join("texture.png"),
+            "outSuffix": "m",
+        }))
+        .unwrap();
+        let args = build_compile_args(&minimap::apply(opts, &out).unwrap());
+        run(
+            &compile,
+            &out,
+            &args.iter().map(String::as_str).collect::<Vec<_>>(),
+        );
+
+        // The minimap is DXT1 at the offset held at byte 64, largest first.
+        let smf = std::fs::read(out.join("m.smf")).unwrap();
+        let at = i32::from_le_bytes(smf[64..68].try_into().unwrap()) as usize;
+        let mut rgba = vec![0u8; 1024 * 1024 * 4];
+        texpresso::Format::Bc1.decompress(&smf[at..at + 512 * 1024], 1024, 1024, &mut rgba);
+        let back =
+            image::DynamicImage::ImageRgba8(image::RgbaImage::from_raw(1024, 1024, rgba).unwrap())
+                .into_rgb8();
+
+        assert!(back.pixels().any(|p| p.0 != [0, 0, 0]), "all black");
+        let (in_place, flipped) = difference_in_place_and_flipped(&texture, &back);
+        assert!(
+            in_place < 8.0 && in_place < flipped,
+            "the minimap is not the texture: {in_place}, {flipped} flipped"
+        );
         let _ = std::fs::remove_dir_all(&root);
     }
 

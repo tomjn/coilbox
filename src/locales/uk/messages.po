@@ -53593,8 +53593,8 @@ msgstr "Найбільша дальність серед зброї юніта, 
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "Оглядове зображення низької роздільності, яке гравці бачать у лобі й на мінімапі в грі. Якщо його немає, рушій може отримати його з текстури."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "Оглядове зображення низької роздільності, яке гравці бачать у лобі й на мінімапі в грі. Якщо його немає, воно створюється з текстури."
 
 #: src/lego/balance.ts
 #, fuzzy

@@ -53623,8 +53623,8 @@ msgstr "O maior alcance entre as armas da unidade, dividido pelo custo de metal.
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "A imagem de visão geral em baixa resolução que os jogadores veem no lobby e no minimapa do jogo. Se omitida, a engine pode derivar uma da textura."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "A imagem de visão geral em baixa resolução que os jogadores veem no lobby e no minimapa do jogo. Se omitida, uma é criada a partir da textura."
 
 #: src/lego/balance.ts
 #, fuzzy

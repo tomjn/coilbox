@@ -53623,8 +53623,8 @@ msgstr "Den längsta räckvidden bland enhetens vapen, delad med metallkostnaden
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "Översiktsbilden med låg upplösning som spelare ser i lobbyn och som minikarta i spelet. Om den utelämnas kan motorn skapa en från texturen."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "Översiktsbilden med låg upplösning som spelare ser i lobbyn och som minikarta i spelet. Om den utelämnas skapas en från texturen."
 
 #: src/lego/balance.ts
 #, fuzzy

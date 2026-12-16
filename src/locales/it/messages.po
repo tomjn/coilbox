@@ -53623,8 +53623,8 @@ msgstr "La gittata più lunga tra le armi dell’unità, divisa per il costo in 
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "L’immagine panoramica a bassa risoluzione che i giocatori vedono nella lobby e nella minimappa del gioco. Se manca, il motore può ricavarne una dalla texture."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "L’immagine panoramica a bassa risoluzione che i giocatori vedono nella lobby e nella minimappa del gioco. Se manca, ne viene creata una dalla texture."
 
 #: src/lego/balance.ts
 #, fuzzy

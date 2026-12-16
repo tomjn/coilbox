@@ -53623,8 +53623,8 @@ msgstr "Η μεγαλύτερη εμβέλεια ανάμεσα στα όπλα 
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "Η εικόνα επισκόπησης χαμηλής ανάλυσης που βλέπουν οι παίκτες στο λόμπι και στον μικροχάρτη μέσα στο παιχνίδι. Αν παραλειφθεί, η μηχανή μπορεί να παραγάγει μία από την υφή."
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "Η εικόνα επισκόπησης χαμηλής ανάλυσης που βλέπουν οι παίκτες στο λόμπι και στον μικροχάρτη μέσα στο παιχνίδι. Αν παραλειφθεί, δημιουργείται μία από την υφή."
 
 #: src/lego/balance.ts
 #, fuzzy

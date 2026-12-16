@@ -53593,8 +53593,8 @@ msgstr "单位武器中最远的射程除以金属消耗。计入每件武器，
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, the engine can derive one from the texture."
-msgstr "玩家在大厅和游戏内小地图中看到的低分辨率概览图。如果省略，引擎可以从纹理中生成一张。"
+msgid "The low-resolution overview image players see in the lobby and the in-game minimap. If omitted, one is made from the texture."
+msgstr "玩家在大厅和游戏内小地图中看到的低分辨率概览图。如果省略，将从纹理中生成一张。"
 
 #: src/lego/balance.ts
 #, fuzzy
