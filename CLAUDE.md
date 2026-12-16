@@ -37,7 +37,7 @@ Both `apt-get install` steps in CI fail from time to time on the runner rather t
 
 Verifying a change on screen is expected for anything visual. Read this before starting an instance.
 
-**Run your own instance in portable mode, and prove it is portable before you touch it.** Portable mode keeps the instance out of the user's app data. It is on only when a `.coilbox` folder beside the binary holds a file named `profile.json` (`portable_root()` in `crates/coilbox-portable/src/lib.rs`). The `data` and `cache` folders alone do nothing: without `profile.json` the app runs on the real profile in `~/Library/Application Support/com.tomjn.coilbox`, and that has already put test imports into the user's unit builder library. For `bun tauri dev` the binary is `target/debug/coilbox`, so `<app-dir>` is `target/debug`, or `$CARGO_TARGET_DIR/debug` in a worktree.
+**Run your own instance in portable mode, and prove it is portable before you touch it.** Portable mode keeps the instance out of the user's app data. It is on only when a `.coilbox` folder beside the binary holds a file named `profile.json` (`portable_root()` in `crates/coilbox-portable/src/lib.rs`). The `data` and `cache` folders alone do nothing: without `profile.json` the app runs on the real profile in `~/Library/Application Support/com.tomjn.coilbox`, and that has already put test imports into the user's unit builder library. For `bun tauri dev` the binary is `target/debug/coilbox`, so `<app-dir>` is `target/debug` in the checkout or worktree you launch from. mbx can delete that folder when the disk runs low, so check `profile.json` is there immediately before every launch, not only when you seed it.
 
 A fresh portable profile has no content folders, so the game picker comes up empty. Seed it with a copy of the user's profile. Then turn off everything in the copy that acts as the user, before the first launch, because the lobby connects and the hub sends at startup:
 
@@ -68,7 +68,7 @@ Start the instance with `bun tauri dev`. git-safe refuses to launch a built coil
 
 **A window nobody can see still paints, but does not animate.** If the user is full screen in another app your window stays occluded and `document.visibilityState` is `hidden`. Screenshots are genuine, but CSS transitions never run, so anything that slides in sits at its start position and appears in no shot. Read the DOM for those and say so, rather than taking the screen off the user for a prettier picture.
 
-**Keep `webview_execute_js` read-only.** With the previous MCP plugin, monkey-patching renderer internals and setting `window.location.hash` both took the app down with a SIGTERM. Nobody has tested whether the bridge does the same, so navigate by clicking through the UI with `webview_interact`.
+**Use `webview_execute_js` to read, or to send input events, never to patch the app.** Dispatching synthetic events, such as pointer events on the WebGL canvas to drive a drag, works on the current bridge. With the previous MCP plugin, monkey-patching renderer internals and setting `window.location.hash` both took the app down with a SIGTERM. Nobody has tested whether the bridge does the same, so do neither, and navigate by clicking through the UI with `webview_interact`.
 
 **Anchor any `pkill` to your own path.** `pkill -f "tauri dev"` matches every checkout on the machine, not yours. Use the absolute path of your own binary and your own vite.
 
@@ -117,10 +117,8 @@ Working notes from the orchestrate-milestone skill stay in the root as `ORCHESTR
 
 Be mindful that work trees can contain large amounts of data that can fill up the disk with build artefacts. Make sure that when work is done and a PR is created that you offer to clean up the build artefacts, and that the build folder does not inflate out of control to multiple tens of GB.
 
-Cargo never deletes old builds. Each time a crate's features, flags or dependency versions change, it writes a new copy under `target/<profile>/build/<crate>/<hash>/` and keeps the old one. A day of dependency bumps or switching between clippy, tests and `tauri dev` can leave dozens of copies of every crate. `perl scripts/sweep-target.pl` deletes the copies no current build uses:
+On this machine mbx manages the build folders. `cargo` on PATH is the mbx shim, and `target/` in each checkout or worktree is a link into `~/Library/Caches/mbx/targets/v1/`. Do not set `CARGO_TARGET_DIR` or link target folders for a worktree, because mbx already gives each one its own.
 
-- `--hours N` deletes folders unused by the `scripts/check.sh` builds and unchanged for N hours.
-- `--max-size 12GB` also deletes the oldest unused folders until the target folder fits that size.
-- Without `--delete` it is a dry run that lists what it would remove and the space freed.
+To free disk, run `mbx gc`. Preview it with `mbx gc --dry-run`. It removes the least recently used incremental state and build folders first and keeps anything a running build holds. Do not delete anything under `target/` by hand, and do not run `cargo clean` or `scripts/sweep-target.pl`, which throw away builds mbx is tracking.
 
-It runs `cargo clippy --all-targets` and `cargo test --workspace --no-run` first to ask cargo which folders are current, so on stale code it compiles before it deletes. It refuses to delete while a cargo build holds the target lock. Prefer it to `cargo clean`, which throws away the current builds too. In a worktree, set `CARGO_TARGET_DIR` as you do for builds and it sweeps that folder. cargo-sweep does not work here: it reads the folder layout cargo used before 1.100.
+mbx also runs `mbx gc --automatic` when the disk runs low, and it can delete a whole build folder, `target/debug/.coilbox` included, while you work. A build that fails on missing files may be that, so check `pgrep -f "mbx gc"` before blaming the code.
