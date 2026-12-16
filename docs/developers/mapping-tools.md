@@ -27,7 +27,7 @@ You make a map from these images:
 
 - The main texture is the colour picture painted across the whole map. Its size sets the size of the map, and each side must be a multiple of 1024 pixels, such as 1024, 2048 or 8192.
 - The heightmap is a greyscale image of the ground. White is the highest point and black the lowest. Each side should be the texture's size divided by 8, plus 1. An 8192 pixel texture needs a 1025 pixel heightmap.
-- The metal map marks where the metal is. Brighter red means more metal.
+- The metal map marks where the metal is. Brighter red means more metal. Green and blue are ignored.
 - The type map gives each part of the map a terrain type.
 - The minimap is the small picture of the map that players see in the lobby and in the game.
 - The vegetation map is a greyscale image of where grass grows. Brighter means denser grass.

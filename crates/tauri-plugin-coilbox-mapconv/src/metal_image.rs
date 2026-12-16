@@ -1,5 +1,5 @@
-//! The metal map drawn from a project's placed spots, written for `mapcompile`
-//! to take as `-m`. The drawing is `metalImage.ts`'s. This writes it down.
+//! The metal map written for `mapcompile` to take as `-m`: the one drawn from a
+//! project's placed spots by `metalImage.ts`, or a colour image's red channel.
 
 use std::path::{Path, PathBuf};
 
@@ -10,6 +10,10 @@ use crate::sidecar::CompileOpts;
 /// The metal map Compile writes, in the project's folder. The author's own
 /// metal map file is never touched.
 pub const WRITTEN_FILE: &str = "coilbox-metal.png";
+
+/// A colour metal map's red channel, written in the output folder for
+/// `mapcompile` to read, because it reads a colour image's brightness.
+const RED_FILE: &str = "coilbox-metal-red.png";
 
 /// The drawn metal map: one sample for each 16 elmos, north row first.
 #[derive(Debug, Clone, Deserialize)]
@@ -49,11 +53,45 @@ fn write(placed: &Placed) -> Result<PathBuf, String> {
     Ok(path)
 }
 
-/// The compile's options with the metal map taken from the placed spots. With
-/// none drawn they are left as they are, naming the author's own file.
-pub fn apply(mut opts: CompileOpts, placed: Option<Placed>) -> Result<CompileOpts, String> {
-    if let Some(placed) = placed {
-        opts.metalmap = Some(write(&placed)?.to_string_lossy().into_owned());
+/// Write the red channel of a colour metal map as [`RED_FILE`] in `out_dir` and
+/// answer its path. `None` leaves the author's file to be compiled: it is
+/// already grey, or it cannot be read and `mapcompile` can say why.
+fn write_red(source: &Path, out_dir: &Path) -> Result<Option<PathBuf>, String> {
+    let Ok(image) = image::open(source) else {
+        return Ok(None);
+    };
+    if !image.color().has_color() {
+        return Ok(None);
+    }
+    let rgb = image.into_rgb8();
+    if rgb.pixels().all(|p| p[0] == p[1] && p[1] == p[2]) {
+        return Ok(None);
+    }
+    let red = image::GrayImage::from_fn(rgb.width(), rgb.height(), |x, y| {
+        image::Luma([rgb.get_pixel(x, y)[0]])
+    });
+    let path = out_dir.join(RED_FILE);
+    red.save(&path)
+        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    Ok(Some(path))
+}
+
+/// The compile's options with the metal map `mapcompile` is to read. The placed
+/// spots replace the author's file when there are any. Otherwise a colour file
+/// is replaced by its red channel, which is what Coilbox shows as the metal.
+pub fn apply(
+    mut opts: CompileOpts,
+    placed: Option<Placed>,
+    out_dir: &Path,
+) -> Result<CompileOpts, String> {
+    let written = match (placed, &opts.metalmap) {
+        (Some(placed), _) => Some(write(&placed)?),
+        // `mapcompile` runs in `out_dir`, so a relative path starts there.
+        (None, Some(source)) => write_red(&out_dir.join(source), out_dir)?,
+        (None, None) => None,
+    };
+    if let Some(path) = written {
+        opts.metalmap = Some(path.to_string_lossy().into_owned());
     }
     Ok(opts)
 }
@@ -97,7 +135,7 @@ mod tests {
             height: 2,
             cells: vec![(1, 200), (6, 17)],
         };
-        let out = apply(opts(), Some(placed)).unwrap();
+        let out = apply(opts(), Some(placed), &dir).unwrap();
         assert_eq!(dash_m(&out), dir.join(WRITTEN_FILE).to_string_lossy());
 
         let written = image::open(dir.join(WRITTEN_FILE)).unwrap().into_rgb8();
@@ -111,8 +149,46 @@ mod tests {
 
     #[test]
     fn without_placed_spots_the_authors_file_is_compiled() {
-        let out = apply(opts(), None).unwrap();
+        let out = apply(opts(), None, Path::new("/m")).unwrap();
         assert_eq!(dash_m(&out), "/m/metalmap.png");
+    }
+
+    #[test]
+    fn a_colour_metal_map_is_compiled_from_its_red_channel() {
+        let dir = folder("colour");
+        image::RgbImage::from_fn(2, 1, |x, _| {
+            image::Rgb([[255, 0, 0], [7, 7, 7]][x as usize])
+        })
+        .save(dir.join("metalmap.png"))
+        .unwrap();
+        let mut given = opts();
+        // Relative to the output folder, which `mapcompile` runs in.
+        given.metalmap = Some("metalmap.png".into());
+        let out = apply(given, None, &dir).unwrap();
+        assert_eq!(dash_m(&out), dir.join(RED_FILE).to_string_lossy());
+
+        let written = image::open(dir.join(RED_FILE)).unwrap();
+        assert_eq!(written.color(), image::ColorType::L8);
+        assert_eq!(written.into_luma8().into_raw(), [255, 7]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_grey_metal_map_is_compiled_as_it_is() {
+        let dir = folder("grey");
+        image::GrayImage::new(2, 1)
+            .save(dir.join("grey.png"))
+            .unwrap();
+        image::RgbImage::from_pixel(2, 1, image::Rgb([9, 9, 9]))
+            .save(dir.join("rgb.png"))
+            .unwrap();
+        for file in ["grey.png", "rgb.png"] {
+            let mut given = opts();
+            given.metalmap = Some(file.into());
+            assert_eq!(dash_m(&apply(given, None, &dir).unwrap()), file);
+        }
+        assert!(!dir.join(RED_FILE).exists());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -124,7 +200,7 @@ mod tests {
             height: 2,
             cells: vec![(8, 1)],
         };
-        assert!(apply(opts(), Some(placed)).is_err());
+        assert!(apply(opts(), Some(placed), &dir).is_err());
         assert!(!dir.join(WRITTEN_FILE).exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
