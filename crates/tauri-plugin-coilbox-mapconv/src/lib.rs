@@ -1185,14 +1185,15 @@ const DNTS_CACHE_SUBDIR: &str = "mapconv-dnts";
 /// `mc_write_splats` generates splat detail for the map compiled as
 /// `<outDir>/<outSuffix>.smf` from its heightmap (#5090), writes it under
 /// `<outDir>/maps/` and names it in `mapinfo.lua`. `texture` is the diffuse
-/// texture the ground type is picked from. Returns `{ files, ground,
-/// mapinfoChanged }`.
+/// texture the ground type is picked from, and `choices` the textures, tile
+/// sizes and strengths (#6089). Returns `{ files, mapinfoChanged }`.
 #[tauri::command]
 async fn mc_write_splats<R: Runtime>(
     app: AppHandle<R>,
     out_dir: String,
     out_suffix: String,
     texture: Option<String>,
+    choices: splat::Choices,
 ) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&out_dir)) {
         return CliResult::err(e);
@@ -1207,17 +1208,101 @@ async fn mc_write_splats<R: Runtime>(
             &out_suffix,
             texture.as_deref().filter(|t| !t.is_empty()).map(Path::new),
             &cache,
+            &choices,
         )
     })
     .await;
     match result {
         Ok(Ok(w)) => CliResult::ok(json!({
             "files": w.files.iter().map(|f| f.to_string_lossy()).collect::<Vec<_>>(),
-            "ground": w.ground.name(),
             "mapinfoChanged": w.mapinfo_changed,
         })),
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("splat task failed: {e}")),
+    }
+}
+
+/// A picture as the `data:` URL the 3D preview loads, shrunk to its size.
+fn preview_url(picture: image::RgbaImage) -> Result<String, String> {
+    coilbox_texture::encode_png(&coilbox_texture::fit_for_preview(picture))
+        .map(|png| coilbox_texture::png_data_url(&png))
+        .ok_or_else(|| "could not encode the picture".to_string())
+}
+
+/// `mc_ground_textures` reads what the Ground detail section holds for the 3D
+/// preview (#6089), writing nothing into the map. Returns `{ layers, closeUp,
+/// foreign }`: each texture as `{ url }` or `{ error }`, the close up texture
+/// the same or null, and the splat textures of the map's own that
+/// `mc_write_splats` would refuse to replace.
+#[tauri::command]
+async fn mc_ground_textures<R: Runtime>(
+    app: AppHandle<R>,
+    out_dir: String,
+    texture: Option<String>,
+    choices: splat::Choices,
+) -> CliResult {
+    let cache = match coilbox_portable::data_dir(&app) {
+        Ok(d) => d.join(DNTS_CACHE_SUBDIR),
+        Err(e) => return CliResult::err(e),
+    };
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let answer = |url: Result<String, String>| match url {
+            Ok(url) => json!({ "url": url }),
+            Err(error) => json!({ "error": error }),
+        };
+        let ground = splat::ground_for(texture.as_deref().filter(|t| !t.is_empty()).map(Path::new));
+        let layers: Vec<_> = choices
+            .layers
+            .iter()
+            .map(|layer| {
+                answer(match layer.texture.dnts(ground) {
+                    Some(kind) => {
+                        splat::dnts_png(kind, &cache).map(|png| coilbox_texture::png_data_url(&png))
+                    }
+                    None if layer.file.is_empty() => Err(String::new()),
+                    None => splat::own_dnts(Path::new(&layer.file)).and_then(preview_url),
+                })
+            })
+            .collect();
+        let close_up = (!choices.close_up.is_empty()).then(|| {
+            answer(splat::own_picture(Path::new(&choices.close_up)).and_then(preview_url))
+        });
+        let foreign = if out_dir.is_empty() {
+            Vec::new()
+        } else {
+            splat::foreign_splats(Path::new(&out_dir))
+        };
+        json!({ "layers": layers, "closeUp": close_up, "foreign": foreign })
+    })
+    .await;
+    match result {
+        Ok(v) => CliResult::ok(v),
+        Err(e) => CliResult::err(format!("ground texture task failed: {e}")),
+    }
+}
+
+/// `mc_ground_weights` makes the splat distribution and detail normal map
+/// `mc_write_splats` would, from the heightmap picture, for the 3D preview.
+/// Returns `{ distribution, detailNormals }` as `data:` URLs.
+#[tauri::command]
+async fn mc_ground_weights(heightmap: String, min_height: f64, max_height: f64) -> CliResult {
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let map = splat::picture_heights(Path::new(&heightmap), min_height, max_height)?;
+        if map.w < 2 || map.h < 2 {
+            return Err(format!("{heightmap} is too small to be a heightmap"));
+        }
+        let distribution = splat::distribution(&map);
+        let normals = splat::detail_normals(&map, &distribution, splat::detail_density(&map));
+        Ok::<_, String>(json!({
+            "detailNormals": preview_url(normals)?,
+            "distribution": preview_url(distribution)?,
+        }))
+    })
+    .await;
+    match result {
+        Ok(Ok(v)) => CliResult::ok(v),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("ground weights task failed: {e}")),
     }
 }
 
@@ -1865,6 +1950,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_skybox,
             mc_write_minimap,
             mc_write_splats,
+            mc_ground_textures,
+            mc_ground_weights,
             mc_package_map,
             mc_package_list,
             mc_inspect_project,

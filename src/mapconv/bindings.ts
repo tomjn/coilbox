@@ -5,6 +5,7 @@ import type {
   MapFeaturesResult,
   SplatChannels,
 } from "@/content/bindings";
+import type { groundChoices } from "./groundDetail";
 
 /**
  * Typed bindings to `plugin:coilbox-mapconv|*`. The first `defineCommand`
@@ -468,6 +469,31 @@ export const mcWriteSkybox = defineCommand<
   { path: string; mapinfoChanged: boolean }
 >("coilbox-mapconv", "mc_write_skybox");
 
+/** The Ground detail section as the commands take it (#6089). */
+export type GroundChoices = ReturnType<typeof groundChoices>;
+
+/** A texture ready for the 3D view, or why its file will not do. */
+export type GroundTexture = { url?: string; error?: string };
+
+/** What the section's textures look like, writing nothing into the map.
+ *  `foreign` names the map's own splat textures, which a write refuses to
+ *  replace. */
+export const mcGroundTextures = defineCommand<
+  { outDir: string; texture?: string; choices: GroundChoices },
+  {
+    layers: GroundTexture[];
+    closeUp: GroundTexture | null;
+    foreign: string[];
+  }
+>("coilbox-mapconv", "mc_ground_textures");
+
+/** The splat distribution and detail normal map a write would make from the
+ *  heightmap picture, as `data:` URLs. */
+export const mcGroundWeights = defineCommand<
+  { heightmap: string; minHeight: number; maxHeight: number },
+  { distribution: string; detailNormals: string }
+>("coilbox-mapconv", "mc_ground_weights");
+
 /**
  * Generate splat detail for the map compiled as `<outDir>/<outSuffix>.smf` from
  * its heightmap: a distribution, four detail textures and a detail normal map
@@ -476,8 +502,13 @@ export const mcWriteSkybox = defineCommand<
  * names splat textures of its own.
  */
 export const mcWriteSplats = defineCommand<
-  { outDir: string; outSuffix: string; texture?: string },
-  { files: string[]; ground: string; mapinfoChanged: boolean }
+  {
+    outDir: string;
+    outSuffix: string;
+    texture?: string;
+    choices: GroundChoices;
+  },
+  { files: string[]; mapinfoChanged: boolean }
 >("coilbox-mapconv", "mc_write_splats");
 
 /**

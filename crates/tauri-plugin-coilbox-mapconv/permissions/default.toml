@@ -21,6 +21,8 @@ permissions = [
   "allow-mc-write-skybox",
     "allow-mc-write-minimap",
   "allow-mc-write-splats",
+  "allow-mc-ground-textures",
+  "allow-mc-ground-weights",
   "allow-mc-package-map",
   "allow-mc-package-list",
   "allow-mc-inspect-project",

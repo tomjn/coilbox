@@ -1,11 +1,13 @@
-//! Splat detail for a compiled map, generated from its heightmap (#5090).
+//! Splat detail for a compiled map, generated from its heightmap (#5090),
+//! with the author's choice of texture, tile size and strength (#6089).
 //!
 //! Writes, under `<dir>/maps/`:
 //! - `splat_distribution.png`, one pixel per heightmap square, whose four
 //!   channels weigh the four detail textures: rock, pebbles, ground and shore.
 //! - Four tileable DNTS textures (a tangent space normal in RGB, brightness in
 //!   alpha), one per channel. They do not depend on the map, so each is made
-//!   once and kept in a cache folder.
+//!   once and kept in a cache folder. The author can put a file of their own in
+//!   any of the four, and set `resources.detailTex` as well.
 //! - `detail_normals.dds`, a normal map over the whole map giving rock faces
 //!   strata and ground a faint ripple.
 //!
@@ -31,6 +33,7 @@ use std::path::{Path, PathBuf};
 
 use coilbox_springlua::SpringLua;
 use image::{Rgba, RgbaImage};
+use serde::Deserialize;
 
 use crate::luapatch::{apply, Key, Mode, Val};
 use crate::smf;
@@ -40,9 +43,14 @@ use crate::smf;
 pub const DISTRIBUTION: &str = "splat_distribution.png";
 pub const DETAIL_NORMALS: &str = "detail_normals.dds";
 
-/// World units per tile of each DNTS texture is `1 / TEX_SCALE`, so one tile
-/// covers 100 elmos, a little over twelve heightmap squares.
-const TEX_SCALE: f64 = 0.01;
+/// Elmos one tile of a detail texture covers until the author says otherwise,
+/// a little over twelve heightmap squares.
+const TILE_SIZE: f64 = 100.0;
+
+/// The names this step gives its copies of the author's own files, so it knows
+/// them again on the next run.
+const OWN_DNTS: &str = "own_dnts_";
+const OWN_CLOSE_UP: &str = "own_closeup_";
 
 /// Edge of each cached DNTS texture, in pixels.
 pub const DNTS_SIZE: u32 = 512;
@@ -121,6 +129,162 @@ fn mean_colour(path: &Path) -> Result<[f64; 3], String> {
     }
     let n = f64::from(img.width() * img.height()).max(1.0);
     Ok(sum.map(|s| s / n))
+}
+
+// ---------------------------------------------------------------------------
+// The author's choices.
+
+/// Where a layer's texture comes from. `Ground` is grass, sand or snow by the
+/// colour of the map's texture, and `File` the author's own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Source {
+    Rock,
+    Pebbles,
+    Ground,
+    Shore,
+    File,
+}
+
+/// One of the four detail textures, weighed by one channel of the distribution.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Layer {
+    pub texture: Source,
+    /// The author's DNTS file, read when `texture` is [`Source::File`].
+    #[serde(default)]
+    pub file: String,
+    /// Elmos one tile covers.
+    pub tile_size: f64,
+    pub strength: f64,
+}
+
+/// What the Compile page's Ground detail section holds.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Choices {
+    /// In the order of the distribution's red, green, blue and alpha.
+    pub layers: [Layer; 4],
+    /// The author's `resources.detailTex`, empty for none.
+    #[serde(default)]
+    pub close_up: String,
+}
+
+impl Default for Choices {
+    fn default() -> Self {
+        let layers = [Source::Rock, Source::Pebbles, Source::Ground, Source::Shore];
+        Choices {
+            layers: layers.map(|texture| Layer {
+                texture,
+                file: String::new(),
+                tile_size: TILE_SIZE,
+                strength: 1.0,
+            }),
+            close_up: String::new(),
+        }
+    }
+}
+
+impl Source {
+    /// coilbox's own texture for this choice, `ground` being the one picked for
+    /// the map, and `None` for the author's file.
+    pub fn dnts(self, ground: Dnts) -> Option<Dnts> {
+        match self {
+            Source::Rock => Some(Dnts::Rock),
+            Source::Pebbles => Some(Dnts::Pebbles),
+            Source::Ground => Some(ground),
+            Source::Shore => Some(Dnts::Shore),
+            Source::File => None,
+        }
+    }
+}
+
+/// The ground type for a map with the diffuse texture at `texture`, grass when
+/// there is none or it cannot be read.
+pub fn ground_for(texture: Option<&Path>) -> Dnts {
+    texture
+        .and_then(|t| mean_colour(t).ok())
+        .map_or(Dnts::Grass, pick_ground)
+}
+
+fn extension(path: &Path) -> String {
+    path.extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default()
+}
+
+/// Whether a DDS with header `bytes` stores alpha.
+fn dds_has_alpha(bytes: &[u8]) -> bool {
+    let word = |at: usize| {
+        bytes
+            .get(at..at + 4)
+            .map_or(0, |b| u32::from_le_bytes(b.try_into().unwrap()))
+    };
+    // The pixel format's flags, and its four character code.
+    if word(80) & 0x4 == 0 {
+        return word(80) & 0x1 != 0;
+    }
+    match &word(84).to_le_bytes() {
+        b"DXT2" | b"DXT3" | b"DXT4" | b"DXT5" => true,
+        // The DXGI format of the BC2, BC3, BC7, RGBA and BGRA families.
+        b"DX10" => matches!(word(128), 27..=32 | 73..=78 | 87 | 90 | 91 | 97..=99),
+        _ => false,
+    }
+}
+
+fn read_own(path: &Path) -> Result<Vec<u8>, String> {
+    std::fs::read(path).map_err(|e| format!("could not read {}: {e}", path.display()))
+}
+
+/// The author's picture at `path` as the engine holds it.
+pub fn own_picture(path: &Path) -> Result<RgbaImage, String> {
+    let ext = extension(path);
+    coilbox_texture::decode(&ext, &read_own(path)?)
+        .map(|p| coilbox_texture::as_the_engine_holds_it(&ext, p))
+        .ok_or_else(|| format!("{} is not a picture that can be read", path.display()))
+}
+
+/// The author's detail texture at `path`, refused without an alpha channel,
+/// which is where a DNTS keeps its brightness.
+pub fn own_dnts(path: &Path) -> Result<RgbaImage, String> {
+    let has_alpha = if extension(path) == "dds" {
+        dds_has_alpha(&read_own(path)?)
+    } else {
+        crate::open_image(path)
+            .map_err(|e| format!("could not read {}: {e}", path.display()))?
+            .color()
+            .has_alpha()
+    };
+    if !has_alpha {
+        return Err(format!(
+            "{} has no alpha channel. A detail texture holds a normal map in red, green and blue and its brightness in alpha.",
+            path.display()
+        ));
+    }
+    own_picture(path)
+}
+
+/// The name under `maps/` for a copy of the author's `path`, under `prefix`.
+fn own_name(prefix: &str, path: &Path) -> Result<String, String> {
+    let name = path
+        .file_name()
+        .ok_or_else(|| format!("{} is not a file", path.display()))?
+        .to_string_lossy()
+        .into_owned();
+    // A copy picked again keeps one prefix.
+    let name = name
+        .strip_prefix(OWN_CLOSE_UP)
+        .or_else(|| {
+            let rest = name.strip_prefix(OWN_DNTS)?;
+            rest.split_once('_').map(|(_, n)| n)
+        })
+        .unwrap_or(&name);
+    Ok(format!("{prefix}{name}"))
+}
+
+/// `kind`'s texture as PNG bytes, from the cache under `cache`.
+pub fn dnts_png(kind: Dnts, cache: &Path) -> Result<Vec<u8>, String> {
+    read_own(&cached_dnts(kind, cache)?)
 }
 
 // ---------------------------------------------------------------------------
@@ -426,6 +590,23 @@ fn read_heights(smf_path: &Path) -> Result<Heights, String> {
     })
 }
 
+/// The heights a compile would give the heightmap picture at `path`, black at
+/// `min` elmos and white at `max`.
+pub fn picture_heights(path: &Path, min: f64, max: f64) -> Result<Heights, String> {
+    let img = crate::open_image(path)
+        .map_err(|e| format!("could not read {}: {e}", path.display()))?
+        .to_luma16();
+    Ok(Heights {
+        w: img.width() as usize,
+        h: img.height() as usize,
+        elmos: img
+            .as_raw()
+            .iter()
+            .map(|&v| min + (max - min) * f64::from(v) / 65535.0)
+            .collect(),
+    })
+}
+
 /// Rock, pebbles, ground and shore at the centre of square (x, y), summing to 1.
 fn weights(map: &Heights, x: f64, y: f64) -> [f64; 4] {
     let height = map.sample(x, y);
@@ -691,7 +872,6 @@ pub fn dds(img: &RgbaImage) -> Vec<u8> {
 #[derive(Debug)]
 pub struct SplatsWritten {
     pub files: Vec<PathBuf>,
-    pub ground: Dnts,
     pub mapinfo_changed: bool,
 }
 
@@ -705,73 +885,97 @@ const OWNED_KEYS: [&str; 6] = [
     "detailNormalTex",
 ];
 
+/// A file name this step writes a detail texture under.
+fn is_our_texture(name: &str) -> bool {
+    name.starts_with(OWN_DNTS) || Dnts::ALL.iter().any(|k| name == k.file())
+}
+
 /// A name this step writes, so a second run replaces its own files.
 fn is_ours(name: &str) -> bool {
     let name = name.trim();
     name.is_empty()
         || name.eq_ignore_ascii_case(DISTRIBUTION)
         || name.eq_ignore_ascii_case(DETAIL_NORMALS)
-        || Dnts::ALL
-            .iter()
-            .any(|k| name.eq_ignore_ascii_case(&k.file()))
+        || is_our_texture(&name.to_ascii_lowercase())
 }
 
-/// The splat textures `src` already names that this step did not write, so a
-/// map's own textures are never replaced.
-fn foreign_splats(dir: &Path, src: &str) -> Result<Vec<String>, String> {
-    let value = SpringLua::new(dir)
-        .and_then(|lua| lua.eval_expr_value(&format!("(function()\n{src}\nend)()"), "mapinfo.lua"))
-        .map_err(|e| format!("could not evaluate mapinfo.lua: {e}"))?;
-    let field = |v: &serde_json::Value, name: &str| {
-        v.as_object()?
-            .iter()
-            .find(|(k, _)| k.eq_ignore_ascii_case(name))
-            .map(|(_, v)| v.clone())
-    };
-    let Some(res) = field(&value, "resources") else {
-        return Ok(Vec::new());
-    };
-    let mut named = Vec::new();
-    for key in OWNED_KEYS {
-        if let Some(serde_json::Value::String(s)) = field(&res, key) {
-            named.push(s);
-        }
+/// The `resources` table of the `mapinfo.lua` source `src`, read by key
+/// whatever its case.
+struct Resources(Option<serde_json::Value>);
+
+fn field<'a>(v: &'a serde_json::Value, name: &str) -> Option<&'a serde_json::Value> {
+    v.as_object()?
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case(name))
+        .map(|(_, v)| v)
+}
+
+impl Resources {
+    fn read(dir: &Path, src: &str) -> Result<Self, String> {
+        let value = SpringLua::new(dir)
+            .and_then(|lua| {
+                lua.eval_expr_value(&format!("(function()\n{src}\nend)()"), "mapinfo.lua")
+            })
+            .map_err(|e| format!("could not evaluate mapinfo.lua: {e}"))?;
+        Ok(Resources(field(&value, "resources").cloned()))
     }
-    // The table form wins over the numbered keys in the engine.
-    match field(&res, "splatDetailNormalTex") {
-        Some(serde_json::Value::Array(list)) => {
-            named.extend(
-                list.into_iter()
-                    .filter_map(|v| v.as_str().map(String::from)),
-            );
-        }
-        Some(serde_json::Value::Object(map)) => {
-            named.extend(
-                map.into_values()
-                    .filter_map(|v| v.as_str().map(String::from)),
-            );
-        }
-        _ => {}
+
+    fn name(&self, key: &str) -> Option<&str> {
+        field(self.0.as_ref()?, key)?.as_str()
     }
-    Ok(named.into_iter().filter(|n| !is_ours(n)).collect())
+
+    /// Every splat texture the file names.
+    fn splats(&self) -> Vec<String> {
+        let mut named: Vec<&str> = OWNED_KEYS.iter().filter_map(|k| self.name(k)).collect();
+        // The table form wins over the numbered keys in the engine.
+        match self
+            .0
+            .as_ref()
+            .and_then(|r| field(r, "splatDetailNormalTex"))
+        {
+            Some(serde_json::Value::Array(list)) => {
+                named.extend(list.iter().filter_map(|v| v.as_str()));
+            }
+            Some(serde_json::Value::Object(map)) => {
+                named.extend(map.values().filter_map(|v| v.as_str()));
+            }
+            _ => {}
+        }
+        named.into_iter().map(String::from).collect()
+    }
+
+    /// The splat textures this step did not write, which it never replaces.
+    fn foreign(&self) -> Vec<String> {
+        self.splats().into_iter().filter(|n| !is_ours(n)).collect()
+    }
+}
+
+/// The splat textures the `mapinfo.lua` in `dir` names that are the map's own,
+/// empty when there is no file or it will not evaluate.
+pub fn foreign_splats(dir: &Path) -> Vec<String> {
+    std::fs::read_to_string(dir.join("mapinfo.lua"))
+        .ok()
+        .and_then(|src| Resources::read(dir, &src).ok())
+        .map(|r| r.foreign())
+        .unwrap_or_default()
 }
 
 fn name_path(path: &[&str]) -> Vec<Key> {
     path.iter().map(|s| Key::Name((*s).into())).collect()
 }
 
-/// The `mapinfo.lua` entries naming the generated files.
-pub fn splat_edits(ground: Dnts) -> Vec<(Vec<Key>, Val)> {
-    let str = |s: String| Val::Str(s);
-    let layers = [Dnts::Rock, Dnts::Pebbles, ground, Dnts::Shore];
+/// The `mapinfo.lua` entries naming the four detail textures `files`, tiled and
+/// weighed as `choices` says, with the distribution and detail normal map.
+fn splat_edits(files: &[String], choices: &Choices) -> Vec<(Vec<Key>, Val)> {
+    let str = |s: &str| Val::Str(s.into());
     let mut out = vec![(
         name_path(&["resources", "splatDistrTex"]),
-        str(DISTRIBUTION.into()),
+        str(DISTRIBUTION),
     )];
-    for (i, kind) in layers.iter().enumerate() {
+    for (i, file) in files.iter().enumerate() {
         out.push((
             name_path(&["resources", &format!("splatDetailNormalTex{}", i + 1)]),
-            str(kind.file()),
+            str(file),
         ));
     }
     out.push((
@@ -780,13 +984,16 @@ pub fn splat_edits(ground: Dnts) -> Vec<(Vec<Key>, Val)> {
     ));
     out.push((
         name_path(&["resources", "detailNormalTex"]),
-        str(DETAIL_NORMALS.into()),
+        str(DETAIL_NORMALS),
     ));
     out.push((
         name_path(&["splats", "texScales"]),
-        Val::Array(vec![TEX_SCALE; 4]),
+        Val::Array(choices.layers.iter().map(|l| 1.0 / l.tile_size).collect()),
     ));
-    out.push((name_path(&["splats", "texMults"]), Val::Array(vec![1.0; 4])));
+    out.push((
+        name_path(&["splats", "texMults"]),
+        Val::Array(choices.layers.iter().map(|l| l.strength).collect()),
+    ));
     out
 }
 
@@ -799,7 +1006,19 @@ pub fn write_splats(
     suffix: &str,
     texture: Option<&Path>,
     cache: &Path,
+    choices: &Choices,
 ) -> Result<SplatsWritten, String> {
+    if let Some(l) = choices.layers.iter().find(|l| {
+        !(l.tile_size.is_finite()
+            && l.tile_size > 0.0
+            && l.strength.is_finite()
+            && l.strength >= 0.0)
+    }) {
+        return Err(format!(
+            "a tile size must be above 0 and a strength 0 or more, not {} and {}",
+            l.tile_size, l.strength
+        ));
+    }
     let suffix = suffix.trim();
     let info = dir.join("mapinfo.lua");
     let src = std::fs::read_to_string(&info).map_err(|e| match e.kind() {
@@ -808,7 +1027,8 @@ pub fn write_splats(
         }
         _ => format!("could not read {}: {e}", info.display()),
     })?;
-    let foreign = foreign_splats(dir, &src)?;
+    let resources = Resources::read(dir, &src)?;
+    let foreign = resources.foreign();
     if !foreign.is_empty() {
         return Err(format!(
             "mapinfo.lua already names its own splat textures ({}), so nothing was written",
@@ -823,13 +1043,53 @@ pub fn write_splats(
         ));
     }
     let map = read_heights(&smf_path)?;
-    let ground = texture
-        .and_then(|t| mean_colour(t).ok())
-        .map_or(Dnts::Grass, pick_ground);
+    let ground = ground_for(texture);
+
+    // The four names, and where each file that goes under one comes from. An
+    // author's file is checked before anything is written.
+    let mut names = Vec::new();
+    let mut copies: Vec<(String, PathBuf)> = Vec::new();
+    for (i, layer) in choices.layers.iter().enumerate() {
+        let (name, from) = match layer.texture.dnts(ground) {
+            Some(kind) => (kind.file(), cached_dnts(kind, cache)?),
+            None => {
+                let from = PathBuf::from(&layer.file);
+                if layer.file.trim().is_empty() {
+                    return Err(format!("choose a file for detail texture {}", i + 1));
+                }
+                own_dnts(&from)?;
+                (own_name(&format!("{OWN_DNTS}{}_", i + 1), &from)?, from)
+            }
+        };
+        if !copies.iter().any(|(n, _)| *n == name) {
+            copies.push((name.clone(), from));
+        }
+        names.push(name);
+    }
+    let close_up = match choices.close_up.trim() {
+        "" => None,
+        _ => {
+            let from = PathBuf::from(&choices.close_up);
+            own_picture(&from)?;
+            let name = own_name(OWN_CLOSE_UP, &from)?;
+            copies.push((name.clone(), from));
+            Some(name)
+        }
+    };
 
     let mut after = src.clone();
-    for (path, val) in splat_edits(ground) {
+    for (path, val) in splat_edits(&names, choices) {
         after = apply(&after, &path, &val, Mode::Set)?;
+    }
+    let detail = name_path(&["resources", "detailTex"]);
+    let old_close_up = resources
+        .name("detailTex")
+        .filter(|n| n.starts_with(OWN_CLOSE_UP));
+    match &close_up {
+        Some(name) => after = apply(&after, &detail, &Val::Str(name.clone()), Mode::Set)?,
+        // Only coilbox's own copy is taken out again.
+        None if old_close_up.is_some() => after = crate::luapatch::remove(&after, &detail)?,
+        None => {}
     }
 
     let dist = distribution(&map);
@@ -857,10 +1117,9 @@ pub fn write_splats(
             std::fs::write(p, dds(&normals))
                 .map_err(|e| format!("could not write {}: {e}", p.display()))
         })?;
-        for kind in [Dnts::Rock, Dnts::Pebbles, ground, Dnts::Shore] {
-            let from = cached_dnts(kind, cache)?;
-            stage(&kind.file(), &mut staged, &|p| {
-                std::fs::copy(&from, p)
+        for (name, from) in &copies {
+            stage(name, &mut staged, &|p| {
+                std::fs::copy(from, p)
                     .map(|_| ())
                     .map_err(|e| format!("could not write {}: {e}", p.display()))
             })?;
@@ -886,9 +1145,24 @@ pub fn write_splats(
             files.push(to.clone());
         }
     }
+    // The textures an earlier run copied in and this one no longer names would
+    // still be packaged.
+    let dropped = resources
+        .splats()
+        .into_iter()
+        .filter(|n| is_our_texture(n) && !names.contains(n))
+        .chain(
+            old_close_up
+                .filter(|n| close_up.as_deref() != Some(*n))
+                .map(String::from),
+        );
+    for name in dropped {
+        if !name.contains(['/', '\\']) {
+            let _ = std::fs::remove_file(maps.join(name));
+        }
+    }
     Ok(SplatsWritten {
         files,
-        ground,
         mapinfo_changed: after != src,
     })
 }
@@ -1349,9 +1623,8 @@ mod tests {
         let cache = dir.join("cache");
         write_smf(&dir, "mymap", 32, |x, _| (x * 2000) as u16);
         std::fs::write(dir.join("mapinfo.lua"), "return { name = \"x\" }").unwrap();
-        let w = write_splats(&dir, "mymap", None, &cache).unwrap();
+        let w = write_splats(&dir, "mymap", None, &cache, &Choices::default()).unwrap();
         assert!(w.mapinfo_changed);
-        assert_eq!(w.ground, Dnts::Grass);
         let v = eval(&dir);
         let res = &v["resources"];
         assert_eq!(res["splatDistrTex"], DISTRIBUTION);
@@ -1378,7 +1651,7 @@ mod tests {
         assert_eq!((levels[0].width(), levels[0].height()), (128, 128));
         // A second run reuses the cache and leaves mapinfo.lua alone.
         assert!(
-            !write_splats(&dir, "mymap", None, &cache)
+            !write_splats(&dir, "mymap", None, &cache, &Choices::default())
                 .unwrap()
                 .mapinfo_changed
         );
@@ -1387,6 +1660,152 @@ mod tests {
             .path()
             .extension()
             .is_some_and(|x| x == "tmp")));
+    }
+
+    fn write(dir: &Path, choices: &Choices) -> Result<SplatsWritten, String> {
+        write_splats(dir, "mymap", None, &dir.join("cache"), choices)
+    }
+
+    /// A compiled map with an empty `mapinfo.lua`, and a folder beside it for
+    /// the author's own files.
+    fn compiled(tag: &str) -> (PathBuf, PathBuf) {
+        let dir = temp_dir(tag);
+        write_smf(&dir, "mymap", 32, |_, _| 0);
+        std::fs::write(dir.join("mapinfo.lua"), "return {}").unwrap();
+        let own = dir.join("own");
+        std::fs::create_dir_all(&own).unwrap();
+        (dir, own)
+    }
+
+    fn with_alpha(path: &Path) {
+        RgbaImage::from_pixel(8, 8, Rgba([128, 128, 255, 100]))
+            .save(path)
+            .unwrap();
+    }
+
+    #[test]
+    fn the_chosen_textures_tile_sizes_and_strengths_are_written() {
+        let (dir, _) = compiled("choices");
+        let mut choices = Choices::default();
+        for (layer, (texture, tile_size, strength)) in choices.layers.iter_mut().zip([
+            (Source::Shore, 50.0, 0.5),
+            (Source::Rock, 200.0, 1.5),
+            (Source::Pebbles, 400.0, 0.0),
+            (Source::Ground, 1000.0, 2.0),
+        ]) {
+            layer.texture = texture;
+            layer.tile_size = tile_size;
+            layer.strength = strength;
+        }
+        write(&dir, &choices).unwrap();
+        let v = eval(&dir);
+        let res = &v["resources"];
+        assert_eq!(res["splatDetailNormalTex1"], "dnts_shore.png");
+        assert_eq!(res["splatDetailNormalTex2"], "dnts_rock.png");
+        assert_eq!(res["splatDetailNormalTex3"], "dnts_pebbles.png");
+        assert_eq!(res["splatDetailNormalTex4"], "dnts_grass.png");
+        assert_eq!(
+            v["splats"]["texScales"],
+            serde_json::json!([0.02, 0.005, 0.0025, 0.001])
+        );
+        assert_eq!(v["splats"]["texMults"], serde_json::json!([0.5, 1.5, 0, 2]));
+        assert!(res.get("detailTex").is_none());
+    }
+
+    #[test]
+    fn an_authors_files_are_copied_named_and_replaced() {
+        let (dir, own) = compiled("authors");
+        with_alpha(&own.join("moss.png"));
+        image::RgbImage::from_pixel(8, 8, image::Rgb([128; 3]))
+            .save(own.join("grain.png"))
+            .unwrap();
+        let mut choices = Choices::default();
+        choices.layers[1].texture = Source::File;
+        choices.layers[1].file = own.join("moss.png").to_string_lossy().into_owned();
+        choices.close_up = own.join("grain.png").to_string_lossy().into_owned();
+        write(&dir, &choices).unwrap();
+        let v = eval(&dir);
+        assert_eq!(
+            v["resources"]["splatDetailNormalTex2"],
+            "own_dnts_2_moss.png"
+        );
+        assert_eq!(v["resources"]["detailTex"], "own_closeup_grain.png");
+        let maps = dir.join("maps");
+        assert_eq!(
+            std::fs::read(maps.join("own_dnts_2_moss.png")).unwrap(),
+            std::fs::read(own.join("moss.png")).unwrap()
+        );
+        assert!(maps.join("own_closeup_grain.png").is_file());
+
+        // A second run does not take its own copies for the map's textures,
+        // and dropping them removes the key and the files.
+        write(&dir, &choices).unwrap();
+        write(&dir, &Choices::default()).unwrap();
+        let v = eval(&dir);
+        assert_eq!(v["resources"]["splatDetailNormalTex2"], "dnts_pebbles.png");
+        assert!(v["resources"].get("detailTex").is_none());
+        assert!(!maps.join("own_dnts_2_moss.png").exists());
+        assert!(!maps.join("own_closeup_grain.png").exists());
+    }
+
+    #[test]
+    fn a_map_keeps_its_own_close_up_texture() {
+        let (dir, _) = compiled("own-close-up");
+        std::fs::write(
+            dir.join("mapinfo.lua"),
+            "return { resources = { detailTex = \"mine.bmp\" } }",
+        )
+        .unwrap();
+        write(&dir, &Choices::default()).unwrap();
+        assert_eq!(eval(&dir)["resources"]["detailTex"], "mine.bmp");
+    }
+
+    #[test]
+    fn an_authors_texture_without_alpha_is_refused() {
+        let (dir, own) = compiled("no-alpha");
+        image::RgbImage::from_pixel(8, 8, image::Rgb([128, 128, 255]))
+            .save(own.join("flat.png"))
+            .unwrap();
+        let mut choices = Choices::default();
+        choices.layers[0].texture = Source::File;
+        choices.layers[0].file = own.join("flat.png").to_string_lossy().into_owned();
+        let err = write(&dir, &choices).unwrap_err();
+        assert!(err.contains("has no alpha channel"), "{err}");
+        assert!(!dir.join("maps").exists());
+        assert_eq!(
+            std::fs::read_to_string(dir.join("mapinfo.lua")).unwrap(),
+            "return {}"
+        );
+    }
+
+    #[test]
+    fn a_dds_says_whether_it_has_alpha() {
+        let dxt5 = dds(&RgbaImage::from_pixel(8, 8, Rgba([128, 128, 255, 200])));
+        assert!(dds_has_alpha(&dxt5));
+        let mut dxt1 = dxt5.clone();
+        dxt1[84..88].copy_from_slice(b"DXT1");
+        assert!(!dds_has_alpha(&dxt1));
+    }
+
+    #[test]
+    fn a_tile_size_of_nothing_is_refused() {
+        let (dir, _) = compiled("zero");
+        let mut choices = Choices::default();
+        choices.layers[3].tile_size = 0.0;
+        let err = write(&dir, &choices).unwrap_err();
+        assert!(err.contains("above 0"), "{err}");
+    }
+
+    #[test]
+    fn heights_from_a_picture_span_the_range() {
+        let dir = temp_dir("picture");
+        let path = dir.join("h.png");
+        image::ImageBuffer::<image::Luma<u16>, _>::from_raw(2, 1, vec![0u16, 65535])
+            .unwrap()
+            .save(&path)
+            .unwrap();
+        let h = picture_heights(&path, -10.0, 90.0).unwrap();
+        assert_eq!((h.w, h.h, h.elmos), (2, 1, vec![-10.0, 90.0]));
     }
 
     #[test]
@@ -1398,7 +1817,7 @@ mod tests {
             "return { resources = { splatDetailNormalTex = { \"mine.dds\", alpha = true } } }",
         )
         .unwrap();
-        let err = write_splats(&dir, "mymap", None, &dir.join("cache")).unwrap_err();
+        let err = write(&dir, &Choices::default()).unwrap_err();
         assert!(err.contains("mine.dds"), "{err}");
         assert!(!dir.join("maps").exists());
     }
@@ -1406,10 +1825,10 @@ mod tests {
     #[test]
     fn splats_need_a_mapinfo_and_a_compiled_map() {
         let dir = temp_dir("missing");
-        let err = write_splats(&dir, "mymap", None, &dir.join("cache")).unwrap_err();
+        let err = write(&dir, &Choices::default()).unwrap_err();
         assert!(err.contains("Write mapinfo.lua first"), "{err}");
         std::fs::write(dir.join("mapinfo.lua"), "return {}").unwrap();
-        let err = write_splats(&dir, "mymap", None, &dir.join("cache")).unwrap_err();
+        let err = write(&dir, &Choices::default()).unwrap_err();
         assert!(err.contains("Compile the map first"), "{err}");
     }
 }
