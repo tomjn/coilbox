@@ -16879,6 +16879,10 @@ msgstr "Виберіть папку віджета"
 msgid "Choose an engine to host with."
 msgstr "Виберіть рушій для створення кімнати."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Choose an output folder first."
+msgstr ""
+
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Choose an output folder to see its files."
 msgstr ""
@@ -32104,6 +32108,10 @@ msgstr "Створити варіант цього юніта як новий ю
 msgid "Make boss"
 msgstr "Зробити босом"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Make from the 3D view"
+msgstr ""
+
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
 msgid "Make it"
@@ -34536,6 +34544,10 @@ msgstr "Потрібне середовище місій {version}"
 #, fuzzy
 msgid "Needs the game's units"
 msgstr "Потрібні юніти гри"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs the map in the 3D view."
+msgstr ""
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
@@ -53720,6 +53732,10 @@ msgstr "Мапу не імпортовано. Виправте таке в па�
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's colour is still loading. Try again."
+msgstr ""
+
 #: src/mapconv/pages/components/ScatterFields.tsx
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr ""
@@ -61814,6 +61830,10 @@ msgstr "Каркас"
 #, fuzzy
 msgid "with a minimap that is one flat colour"
 msgstr "з мінімапою одного суцільного кольору"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "With features"
+msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "With Lua, when the match starts"

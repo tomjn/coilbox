@@ -695,6 +695,15 @@ export const mcWriteMapDoc = defineCommand<
   { path: string }
 >("coilbox-mapconv", "mc_write_map_doc");
 
+/**
+ * Save a minimap drawn from the 3D view as `<folder>/coilbox-minimap-3d.png`.
+ * `png` is the picture's bytes, 1024 by 1024.
+ */
+export const mcWriteMinimap = defineCommand<
+  { folder: string; png: number[] },
+  { path: string }
+>("coilbox-mapconv", "mc_write_minimap");
+
 export const mcDecompile = defineCommand<
   {
     inputPath: string;

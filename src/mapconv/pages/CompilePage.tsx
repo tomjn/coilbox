@@ -89,6 +89,7 @@ import {
   mcWriteFeatures,
   mcWriteMapinfo,
   mcWriteMetalLayout,
+  mcWriteMinimap,
   mcWriteSkybox,
   mcWriteSplats,
   mcWriteStartBoxes,
@@ -98,6 +99,7 @@ import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { useCompileDraft } from "../drafts";
 import { geoVents } from "../featureEdits";
+import { invalidateImage } from "../imageCache";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -127,6 +129,7 @@ import {
 import { useImageMetalGrid } from "../metalGrid";
 import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
+import { makeMinimap } from "../minimapRender";
 import type { Heights } from "../playability";
 import { type ProblemPlace, unfitSpotText } from "../problems";
 import { useMapProjects } from "../projects";
@@ -1439,12 +1442,16 @@ export default function CompilePage() {
               )
             ? t`The metal map has no metal.`
             : undefined;
+  const [minimapFeatures, setMinimapFeatures] = useSetting<boolean>(
+    "mapconv.compile.minimapFeatures",
+    false,
+  );
   const features = useCompileFeatures({
     folder: docFolder || undefined,
     featuresFile: advanced.features.trim(),
     docFeatures: mapDoc.doc.features,
     refresh: pickId,
-    on: layersOn.has("features"),
+    on: layersOn.has("features") || minimapFeatures,
     picking: tool.id === "features",
   });
   const featuresWhyNot = features.loading
@@ -1632,6 +1639,56 @@ export default function CompilePage() {
     camera.position.set(stand.x, height + stand.y, stand.z);
     controls.update();
     render();
+  }
+  // The minimap drawn from the 3D view, saved in the project's folder.
+  const [minimapBusy, setMinimapBusy] = useState(false);
+  const [minimapError, setMinimapError] = useState<string | null>(null);
+  const [minimapMade, setMinimapMade] = useState(0);
+  const sceneNow = useRef(sceneHandle);
+  sceneNow.current = sceneHandle;
+  const folderNow = useRef(docFolder);
+  folderNow.current = docFolder;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
+  useEffect(() => setMinimapError(null), [docFolder, pickId]);
+  const featureSetWanted =
+    minimapFeatures && (features.loading || features.placed.length > 0);
+  const minimapWhyNot =
+    !sceneHandle || !textureInfo
+      ? t`Needs the map in the 3D view.`
+      : !docFolder
+        ? t`Choose an output folder first.`
+        : featureSetWanted && !features.set
+          ? t`Reading the features…`
+          : undefined;
+  async function makeMinimapFromView() {
+    const handle = sceneHandle;
+    const folder = docFolder;
+    if (!handle) return;
+    setMinimapError(null);
+    if (!handle.terrain?.material.map) {
+      setMinimapError(t`The map's colour is still loading. Try again.`);
+      return;
+    }
+    const current = () =>
+      sceneNow.current === handle && folderNow.current === folder;
+    setMinimapBusy(true);
+    try {
+      const png = await makeMinimap(
+        handle,
+        minimapFeatures ? features.set : null,
+        current,
+      );
+      if (!png || !current()) return;
+      const { path } = await mcWriteMinimap({ folder, png: Array.from(png) });
+      invalidateImage(path);
+      setMinimapMade((n) => n + 1);
+      setAdvanced((a) => ({ ...a, minimap: path }));
+    } catch (e) {
+      if (current()) setMinimapError(errorText(e));
+    } finally {
+      setMinimapBusy(false);
+      filesChanged();
+    }
   }
   // A selection from another project would point at a spot that is not there.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
@@ -2143,6 +2200,15 @@ export default function CompilePage() {
                         onChange={changeAdvanced}
                         defaultPath={cfg.lastTextureDir}
                         disabled={running}
+                        render={{
+                          unavailable: minimapWhyNot,
+                          busy: minimapBusy,
+                          error: minimapError,
+                          withFeatures: minimapFeatures,
+                          onWithFeatures: setMinimapFeatures,
+                          onMake: () => void makeMinimapFromView(),
+                          made: minimapMade,
+                        }}
                       />
                       <MipTextureOptions
                         value={advanced}

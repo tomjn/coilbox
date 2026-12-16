@@ -18,6 +18,7 @@ permissions = [
   "allow-mc-read-mapinfo-form",
   "allow-mc-write-mapinfo",
   "allow-mc-write-skybox",
+    "allow-mc-write-minimap",
   "allow-mc-write-splats",
   "allow-mc-package-map",
   "allow-mc-package-list",

@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import type { FeatureGround } from "./mapFeatures/featuresLayer";
 
 /**
  * A built scene, handed to a view that has its own content to put on the map.
@@ -34,4 +35,7 @@ export interface MapScene3D {
    * disposes it. Absent on the map-free grid, which is flat.
    */
   terrain?: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  /** The heights the terrain is displaced by, for what is stood on it. Absent
+   *  until the preview has them. */
+  ground?: FeatureGround;
 }

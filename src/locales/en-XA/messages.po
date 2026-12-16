@@ -13899,6 +13899,10 @@ msgstr ""
 msgid "Choose an engine to host with."
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Choose an output folder first."
+msgstr ""
+
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Choose an output folder to see its files."
 msgstr ""
@@ -26471,6 +26475,10 @@ msgstr ""
 msgid "Make boss"
 msgstr ""
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Make from the 3D view"
+msgstr ""
+
 #: src/blueprint/pages/BlueprintsPage.tsx
 msgid "Make it"
 msgstr ""
@@ -28497,6 +28505,10 @@ msgstr ""
 
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs the game's units"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs the map in the 3D view."
 msgstr ""
 
 #: src/content/pages/components/ReplayMapCard.tsx
@@ -44323,6 +44335,10 @@ msgstr ""
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's colour is still loading. Try again."
+msgstr ""
+
 #: src/mapconv/pages/components/ScatterFields.tsx
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr ""
@@ -51001,6 +51017,10 @@ msgstr ""
 
 #: src/hub/maps/pictureSweep.ts
 msgid "with a minimap that is one flat colour"
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "With features"
 msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx

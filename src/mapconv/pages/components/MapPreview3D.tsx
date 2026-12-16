@@ -30,6 +30,7 @@ import {
   samplesFromPixels,
 } from "../../heightGrid";
 import { getHeightWords, getImageInfo } from "../../imageCache";
+import { WATER_NAME } from "../../minimapRender";
 import {
   type SkyboxProblem,
   skyboxFromDds,
@@ -1046,6 +1047,7 @@ uniform vec2 wPlane;`,
         // No water until there is relief for it to lie against: on bare flat
         // ground at 0 the two would fight over every pixel.
         waterMesh.visible = false;
+        waterMesh.name = WATER_NAME;
         waterRef.current = waterMesh;
         scene.add(waterMesh);
 
@@ -1437,6 +1439,13 @@ uniform vec2 wPlane;`,
           if (cloudMesh) cloudMesh.position.y = peak + BASE * 3.5;
           reliefLive = !!relief;
           waterMesh.visible = reliefLive && wantWater.current;
+          // Whether the map has water, whatever the Water toggle says, for the
+          // minimap.
+          waterMesh.userData.onMap =
+            reliefLive &&
+            !voidWater &&
+            appearance?.forceRendering !== false &&
+            reliefLow < 0;
           captureReflection();
           render();
         };
@@ -1599,6 +1608,15 @@ uniform vec2 wPlane;`,
       if (cancelled) return loaded.dispose();
       loaded.colorSpace = THREE.NoColorSpace;
       stage.setRelief({ tex: loaded, min: reliefMin, max: reliefMax });
+      stage.handle.ground = field
+        ? {
+            field,
+            minHeight: reliefMin,
+            maxHeight: reliefMax,
+            worldWidth,
+            worldHeight,
+          }
+        : undefined;
       setReliefOnStage(stage);
       setGround(
         field ? { stage, field, min: reliefMin, max: reliefMax } : null,
@@ -1623,9 +1641,18 @@ uniform vec2 wPlane;`,
       setReliefOnStage((on) => (on === stage ? null : on));
       setGround((on) => (on?.stage === stage ? null : on));
       stage.setRelief(null);
+      stage.handle.ground = undefined;
       tex?.dispose();
     };
-  }, [stage, grid, heightPicture, reliefMin, reliefMax]);
+  }, [
+    stage,
+    grid,
+    heightPicture,
+    reliefMin,
+    reliefMax,
+    worldWidth,
+    worldHeight,
+  ]);
 
   // The colour, onto the stage as soon as it is here.
   useEffect(() => {

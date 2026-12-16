@@ -16881,6 +16881,10 @@ msgstr "Escolher uma pasta de widget"
 msgid "Choose an engine to host with."
 msgstr "Escolha uma engine para hospedar."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Choose an output folder first."
+msgstr ""
+
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Choose an output folder to see its files."
 msgstr ""
@@ -32115,6 +32119,10 @@ msgstr "Criar uma variante desta unidade como uma nova unidade"
 msgid "Make boss"
 msgstr "Tornar chefe"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Make from the 3D view"
+msgstr ""
+
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
 msgid "Make it"
@@ -34548,6 +34556,10 @@ msgstr "Requer runtime {version}"
 #, fuzzy
 msgid "Needs the game's units"
 msgstr "Requer as unidades do jogo"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs the map in the 3D view."
+msgstr ""
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
@@ -53750,6 +53762,10 @@ msgstr "O mapa não foi importado. Corrija o seguinte na pasta do mapa, compacte
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's colour is still loading. Try again."
+msgstr ""
+
 #: src/mapconv/pages/components/ScatterFields.tsx
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr ""
@@ -61845,6 +61861,10 @@ msgstr "Aramado"
 #, fuzzy
 msgid "with a minimap that is one flat colour"
 msgstr "com um minimapa de uma única cor"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "With features"
+msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "With Lua, when the match starts"

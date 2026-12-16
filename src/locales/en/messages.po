@@ -13900,6 +13900,10 @@ msgstr "Choose a widget folder"
 msgid "Choose an engine to host with."
 msgstr "Choose an engine to host with."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Choose an output folder first."
+msgstr "Choose an output folder first."
+
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Choose an output folder to see its files."
 msgstr "Choose an output folder to see its files."
@@ -26472,6 +26476,10 @@ msgstr "Make a variant of this unit as a new unit"
 msgid "Make boss"
 msgstr "Make boss"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Make from the 3D view"
+msgstr "Make from the 3D view"
+
 #: src/blueprint/pages/BlueprintsPage.tsx
 msgid "Make it"
 msgstr "Make it"
@@ -28499,6 +28507,10 @@ msgstr "Needs runtime {version}"
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs the game's units"
 msgstr "Needs the game's units"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs the map in the 3D view."
+msgstr "Needs the map in the 3D view."
 
 #: src/content/pages/components/ReplayMapCard.tsx
 msgid "Needs the map's picture and height data."
@@ -44324,6 +44336,10 @@ msgstr "The map was not imported. Fix the following in the map folder, zip it ag
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr "the map's colour image · each side a multiple of 1024px"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's colour is still loading. Try again."
+msgstr "The map's colour is still loading. Try again."
+
 #: src/mapconv/pages/components/ScatterFields.tsx
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
@@ -51003,6 +51019,10 @@ msgstr "Wireframe"
 #: src/hub/maps/pictureSweep.ts
 msgid "with a minimap that is one flat colour"
 msgstr "with a minimap that is one flat colour"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "With features"
+msgstr "With features"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "With Lua, when the match starts"
