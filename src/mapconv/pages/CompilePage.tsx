@@ -713,8 +713,10 @@ export default function CompilePage() {
       compiledFrom.current = inputs;
       // Record (or refresh) this map as a project, remembering its compile
       // options. The source texture is a reliable preview for compile projects.
+      // A new project compiles into a folder inside its own, so it is found
+      // by the folder that holds what was placed.
       upsertProject({
-        folderPath: outDir,
+        folderPath: docFolder,
         name: outSuffix.trim() || basename(outDir),
         kind: "compile",
         compileOpts: opts,
