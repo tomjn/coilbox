@@ -54,7 +54,7 @@ const m = vi.hoisted(() => ({
   hook: vi.fn(),
   editing: null as null | Editing,
   brush: null as null | Brush,
-  saved: null as unknown,
+  save: vi.fn(),
   importFeatures: vi.fn(),
   writeGrass: vi.fn(),
 }));
@@ -148,12 +148,9 @@ vi.mock("@/content/useGameUnits", () => ({
   useGameUnits: () => ({ units: [] }),
 }));
 vi.mock("../drafts", () => ({
-  useCompileDraft: () => [
-    m.draft,
-    (next: unknown) => {
-      m.saved = next;
-    },
-  ],
+  // One setter for every render. A new one each time would restart the page's
+  // delayed write on every render.
+  useCompileDraft: () => [m.draft, m.save],
 }));
 vi.mock("../projects", () => ({
   useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
@@ -287,6 +284,7 @@ afterEach(() => {
   m.brush = null;
   m.fromFiles = [];
   m.hook.mockReset();
+  m.save.mockReset();
 });
 
 describe("choosing the Features tool", () => {
@@ -780,6 +778,13 @@ describe("importing from another tool", () => {
     await setup();
     chooseFeatures();
     await importMap();
+    // The page writes the draft a while after the form changes, and nothing on
+    // screen shows it, so wait for the write itself.
+    const written = new Promise<unknown>((resolve) => {
+      m.save.mockImplementation((draft: { advanced: { vegmap: string } }) => {
+        if (draft.advanced.vegmap) resolve(draft);
+      });
+    });
     fireEvent.click(
       panel().getByRole("button", {
         name: "Use the blue channel as the grass map",
@@ -790,11 +795,9 @@ describe("importing from another tool", () => {
       folder: "/m",
       featureMap: "/tools/featuremap.png",
     });
-    await waitFor(() =>
-      expect(m.saved).toMatchObject({
-        advanced: { vegmap: "/m/coilbox-grass.png" },
-      }),
-    );
+    expect(await written).toMatchObject({
+      advanced: { vegmap: "/m/coilbox-grass.png" },
+    });
   });
 
   it("shows why a file was refused and adds nothing", async () => {
