@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { emptyMapDoc } from "../../mapDoc";
 import { BoxToolPanel } from "./BoxToolPanel";
@@ -53,7 +59,10 @@ it("copies the boxes as SPADS commands and says how many", async () => {
   expect(writeText).toHaveBeenCalledWith(
     "!clearbox\n!addbox 0 0 50 200 1\n!addbox 150 0 200 200 2",
   );
-  expect((await screen.findByRole("status")).textContent).toBe(
-    "Copied 2 boxes. 1 was not a rectangle.",
+  // The status line is on screen before the copy, so wait for what it says.
+  await waitFor(() =>
+    expect(screen.getByRole("status").textContent).toBe(
+      "Copied 2 boxes. 1 was not a rectangle.",
+    ),
   );
 });
