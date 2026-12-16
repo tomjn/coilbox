@@ -9,6 +9,7 @@ import {
   MousePointer2,
   Pickaxe,
   Ruler,
+  Sun,
   TreePine,
   VectorSquare,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import { BoxToolPanel } from "./BoxToolPanel";
 import { FeatureToolPanel } from "./FeatureToolPanel";
 import { MeasureToolPanel } from "./MeasureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
+import { SunToolPanel } from "./SunToolPanel";
 
 /** What a tool's panel is given: the map document and a way to change it as
  *  one step for undo. */
@@ -96,6 +98,18 @@ const measureTool: MapTool = {
   panel: MeasureToolPanel,
 };
 
+const sunTool: MapTool = {
+  id: "sun",
+  get label() {
+    return t`Sun`;
+  },
+  get what() {
+    return t`Drag left or right to turn the sun around the map, and up or down to raise or lower it.`;
+  },
+  icon: Sun,
+  panel: SunToolPanel,
+};
+
 /** The tool the page opens on, and the one Escape returns to. */
 export const SELECT_TOOL_ID = selectTool.id;
 
@@ -105,4 +119,5 @@ export const MAP_TOOLS: MapTool[] = [
   featuresTool,
   startBoxesTool,
   measureTool,
+  sunTool,
 ];

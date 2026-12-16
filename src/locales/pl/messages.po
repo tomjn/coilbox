@@ -21829,6 +21829,10 @@ msgstr "Bezpośrednio (TLS od pierwszego bajtu)"
 msgid "Direct messages"
 msgstr "Wiadomości prywatne"
 
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Direction (degrees)"
+msgstr ""
+
 #: src/workshop/pages/components/DisableUnitSwitch.tsx
 #, fuzzy
 msgid "Disable {unitName}"
@@ -22473,6 +22477,10 @@ msgstr "Opór powodowany przez skrzydła. Ograniczony do zakresu od 0 do 1."
 #, fuzzy
 msgid "drag it to move it"
 msgstr "przeciągnij, aby przesunąć"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag left or right to turn the sun around the map, and up or down to raise or lower it."
+msgstr ""
 
 #: src/startbox/StartBoxControls.tsx
 #, fuzzy
@@ -27412,6 +27420,10 @@ msgstr "wysokość"
 #, fuzzy
 msgid "Height"
 msgstr "Wysokość"
+
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Height (degrees)"
+msgstr ""
 
 #: src/mapconv/pages/components/GroundReadout.tsx
 msgid "height {minHeight} → {maxHeight}"
@@ -50791,6 +50803,10 @@ msgstr "Proponowana mapa"
 #, fuzzy
 msgid "Summary"
 msgstr "Podsumowanie"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Sun"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy

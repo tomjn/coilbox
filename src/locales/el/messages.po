@@ -21833,6 +21833,10 @@ msgstr "Απευθείας (TLS από το πρώτο byte)"
 msgid "Direct messages"
 msgstr "Προσωπικά μηνύματα"
 
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Direction (degrees)"
+msgstr ""
+
 #: src/workshop/pages/components/DisableUnitSwitch.tsx
 #, fuzzy
 msgid "Disable {unitName}"
@@ -22478,6 +22482,10 @@ msgstr "Αντίσταση από τα φτερά. Περιορίζεται απ
 #, fuzzy
 msgid "drag it to move it"
 msgstr "σύρετέ το για να το μετακινήσετε"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag left or right to turn the sun around the map, and up or down to raise or lower it."
+msgstr ""
 
 #: src/startbox/StartBoxControls.tsx
 #, fuzzy
@@ -27420,6 +27428,10 @@ msgstr "ύψος"
 #, fuzzy
 msgid "Height"
 msgstr "Ύψος"
+
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Height (degrees)"
+msgstr ""
 
 #: src/mapconv/pages/components/GroundReadout.tsx
 msgid "height {minHeight} → {maxHeight}"
@@ -50821,6 +50833,10 @@ msgstr "Προτεινόμενος χάρτης"
 #, fuzzy
 msgid "Summary"
 msgstr "Περίληψη"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Sun"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy

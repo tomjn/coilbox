@@ -18004,6 +18004,10 @@ msgstr "Direct (TLS from the first byte)"
 msgid "Direct messages"
 msgstr "Direct messages"
 
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Direction (degrees)"
+msgstr "Direction (degrees)"
+
 #: src/workshop/pages/components/DisableUnitSwitch.tsx
 msgid "Disable {unitName}"
 msgstr "Disable {unitName}"
@@ -18543,6 +18547,10 @@ msgstr "Drag caused by the wings. Clamped to 0 up to 1."
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 msgid "drag it to move it"
 msgstr "drag it to move it"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag left or right to turn the sun around the map, and up or down to raise or lower it."
+msgstr "Drag left or right to turn the sun around the map, and up or down to raise or lower it."
 
 #: src/startbox/StartBoxControls.tsx
 msgid "Drag on the map to draw ally {activeLetter}'s box. Drag a box to move it, its handles to resize, its cross to clear it."
@@ -22633,6 +22641,10 @@ msgstr "height"
 #: src/play/pages/components/MapOverlay.tsx
 msgid "Height"
 msgstr "Height"
+
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Height (degrees)"
+msgstr "Height (degrees)"
 
 #: src/mapconv/pages/components/GroundReadout.tsx
 msgid "height {minHeight} → {maxHeight}"
@@ -41921,6 +41933,10 @@ msgstr "Suggested map"
 #: src/content/pages/components/ReplayPanel.tsx
 msgid "Summary"
 msgstr "Summary"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Sun"
+msgstr "Sun"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Sun colour"

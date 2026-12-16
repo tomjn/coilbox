@@ -21829,6 +21829,10 @@ msgstr "Direct (TLS dès le premier octet)"
 msgid "Direct messages"
 msgstr "Messages privés"
 
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Direction (degrees)"
+msgstr ""
+
 #: src/workshop/pages/components/DisableUnitSwitch.tsx
 #, fuzzy
 msgid "Disable {unitName}"
@@ -22473,6 +22477,10 @@ msgstr "Traînée due aux ailes. Bornée entre 0 et 1."
 #, fuzzy
 msgid "drag it to move it"
 msgstr "glissez-le pour le déplacer"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag left or right to turn the sun around the map, and up or down to raise or lower it."
+msgstr ""
 
 #: src/startbox/StartBoxControls.tsx
 #, fuzzy
@@ -27412,6 +27420,10 @@ msgstr "hauteur"
 #, fuzzy
 msgid "Height"
 msgstr "Hauteur"
+
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Height (degrees)"
+msgstr ""
 
 #: src/mapconv/pages/components/GroundReadout.tsx
 msgid "height {minHeight} → {maxHeight}"
@@ -50791,6 +50803,10 @@ msgstr "Carte suggérée"
 #, fuzzy
 msgid "Summary"
 msgstr "Résumé"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Sun"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy

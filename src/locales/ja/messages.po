@@ -21829,6 +21829,10 @@ msgstr "直接（最初のバイトから TLS）"
 msgid "Direct messages"
 msgstr "ダイレクトメッセージ"
 
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Direction (degrees)"
+msgstr ""
+
 #: src/workshop/pages/components/DisableUnitSwitch.tsx
 #, fuzzy
 msgid "Disable {unitName}"
@@ -22473,6 +22477,10 @@ msgstr "翼による抵抗です。0 から 1 の範囲に制限されます。"
 #, fuzzy
 msgid "drag it to move it"
 msgstr "ドラッグで移動"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag left or right to turn the sun around the map, and up or down to raise or lower it."
+msgstr ""
 
 #: src/startbox/StartBoxControls.tsx
 #, fuzzy
@@ -27412,6 +27420,10 @@ msgstr "高さ"
 #, fuzzy
 msgid "Height"
 msgstr "高さ"
+
+#: src/mapconv/pages/components/SunToolPanel.tsx
+msgid "Height (degrees)"
+msgstr ""
 
 #: src/mapconv/pages/components/GroundReadout.tsx
 msgid "height {minHeight} → {maxHeight}"
@@ -50791,6 +50803,10 @@ msgstr "おすすめのマップ"
 #, fuzzy
 msgid "Summary"
 msgstr "概要"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Sun"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
