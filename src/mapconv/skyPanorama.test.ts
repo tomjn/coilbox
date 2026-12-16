@@ -184,7 +184,11 @@ describe("withFormAppearance", () => {
   });
 
   it("returns the source folder's look untouched when the page sets nothing", () => {
-    const app = { skyColor: [0, 0, 1] as [number, number, number] };
+    const app = {
+      skyColor: [0, 0, 1] as [number, number, number],
+      waterColor: [0.2, 0.2, 0.2] as [number, number, number],
+      waterAlpha: 0.9,
+    };
     expect(withFormAppearance(app, {})).toBe(app);
   });
 });
