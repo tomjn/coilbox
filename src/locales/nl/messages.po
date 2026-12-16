@@ -1566,6 +1566,12 @@ msgid "{0} does not list \"{gameName}\"."
 msgstr ""
 
 #. placeholder {0}: Math.round(distance)
+#. placeholder {0}: Math.round(rise) || 0
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "{0} elmos"
+msgstr ""
+
+#. placeholder {0}: Math.round(distance)
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "{0} elmos from the nearest start"
 msgstr ""
@@ -13598,6 +13604,10 @@ msgstr "Beschikbare eenheden"
 msgid "Average non-spectator player skill, with the min-max range below"
 msgstr "Gemiddelde vaardigheid van spelers die geen toeschouwer zijn, met het bereik van min tot max eronder"
 
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "Average slope"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Avoids firing through allies"
@@ -17264,6 +17274,14 @@ msgstr ""
 msgid "Click the ground to put one down. Escape stops placing."
 msgstr "Klik op de grond om er een neer te zetten. Escape stopt het plaatsen."
 
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "Click the ground to set the first point."
+msgstr ""
+
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "Click the ground to set the second point."
+msgstr ""
+
 #: src/placement/BlueprintOnMap.tsx
 #, fuzzy
 msgid "Click the ground to stand it somewhere else."
@@ -17343,6 +17361,10 @@ msgstr "Klik om de eenheden te bewerken, dubbelklik om de naam te wijzigen"
 #, fuzzy
 msgid "Click to rename or describe this checkpoint"
 msgstr "Klik om deze checkpoint een andere naam of beschrijving te geven"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click two points on the ground to see the distance and slope between them."
+msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -21945,6 +21967,10 @@ msgstr "Weergave"
 #, fuzzy
 msgid "Display name"
 msgstr "Weergavenaam"
+
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "Distance"
+msgstr ""
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -27395,10 +27421,13 @@ msgstr "hoogte"
 msgid "Height"
 msgstr "Hoogte"
 
-#: src/mapconv/pages/components/MapPreview3D.tsx
-#, fuzzy
-msgid "height {minHeight} → {maxHeight} · drag to orbit"
-msgstr "hoogte {minHeight} → {maxHeight} · sleep om rond te draaien"
+#: src/mapconv/pages/components/GroundReadout.tsx
+msgid "height {minHeight} → {maxHeight}"
+msgstr "hoogte {minHeight} → {maxHeight}"
+
+#: src/mapconv/pages/components/MeasureToolPanel.tsx
+msgid "Height difference"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -33002,6 +33031,7 @@ msgstr ""
 
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/lego/pages/components/ModelViewport.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #, fuzzy
 msgid "Measure"
 msgstr "Meten"
@@ -62567,6 +62597,14 @@ msgstr "x"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
+msgstr ""
+
+#. placeholder {0}: reading.x
+#. placeholder {1}: reading.z
+#. placeholder {2}: reading.height
+#. placeholder {3}: reading.slope
+#: src/mapconv/pages/components/GroundReadout.tsx
+msgid "x {0} · z {1} · height {2} · slope {3}°"
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts

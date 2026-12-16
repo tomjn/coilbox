@@ -1,0 +1,90 @@
+/**
+ * Where the pointer's ray first meets the ground (issue #6071).
+ *
+ * `groundPoint` guesses a height at sea level and crosses the ray with that
+ * one plane, which lands beside a tall hill seen at a low angle, or off the map
+ * altogether. A readout has to be right there, so this walks the ray instead.
+ */
+
+import * as THREE from "three";
+
+import type { MapScene3D } from "@/lib/mapScene";
+import { pointerNdc } from "@/placement/pointer";
+import { sceneToWorld } from "@/placement/scene";
+import type { MapPoint } from "../../mapDoc";
+
+/** Elmos of flat travel between samples: the spacing of the heightmap. */
+const STEP_ELMOS = 8;
+/** Halvings of the last step, which take it under an elmo. */
+const HALVINGS = 4;
+
+/** The map position the ray through the pointer first meets, or null when it
+ *  meets no ground: the sky, or the side of the map. */
+export function pointerOnGround(
+  event: { clientX: number; clientY: number },
+  handle: MapScene3D,
+  raycaster: THREE.Raycaster,
+  worldWidth: number,
+  worldHeight: number,
+  groundAt: ((pos: MapPoint) => number) | null,
+): MapPoint | null {
+  const rect = handle.renderer.domElement.getBoundingClientRect();
+  const ndc = pointerNdc({ x: event.clientX, y: event.clientY }, rect);
+  raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), handle.camera);
+  const { origin, direction } = raycaster.ray;
+  const ground = groundAt ?? (() => 0);
+
+  // The stretch of the ray that is over the map.
+  let near = 0;
+  let far = Number.POSITIVE_INFINITY;
+  for (const [from, along, size] of [
+    [origin.x, direction.x, worldWidth],
+    [origin.z, direction.z, worldHeight],
+  ]) {
+    const half = (size * handle.scale) / 2;
+    if (along === 0) {
+      if (Math.abs(from) > half) return null;
+      continue;
+    }
+    const a = (-half - from) / along;
+    const b = (half - from) / along;
+    near = Math.max(near, Math.min(a, b));
+    far = Math.min(far, Math.max(a, b));
+  }
+  if (near > far) return null;
+
+  const at = (t: number) =>
+    sceneToWorld(
+      {
+        x: origin.x + direction.x * t,
+        z: origin.z + direction.z * t,
+      },
+      worldWidth,
+      worldHeight,
+      handle.scale,
+    );
+  const under = (t: number) =>
+    origin.y + direction.y * t <= ground(at(t)) * handle.scale;
+
+  const flat = Math.hypot(direction.x, direction.z);
+  // Straight down, the ray stays over one point, so one look at it is enough.
+  if (flat * far < 1e-9 || !Number.isFinite(far)) {
+    const point = at(near);
+    return direction.y < 0 ? point : null;
+  }
+  // Already under the ground where it reaches the map: that is its side.
+  if (under(near)) return null;
+  const step = (STEP_ELMOS * handle.scale) / flat;
+  for (let last = near; last < far; last += step) {
+    let t = Math.min(far, last + step);
+    if (!under(t)) continue;
+    let above = last;
+    for (let i = 0; i < HALVINGS; i++) {
+      const middle = (above + t) / 2;
+      if (under(middle)) t = middle;
+      else above = middle;
+    }
+    return at(t);
+  }
+  return null;
+}

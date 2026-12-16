@@ -193,6 +193,7 @@ import {
 } from "./components/MapinfoOptions";
 import { MapPreview3D } from "./components/MapPreview3D";
 import { MapToolRail } from "./components/MapToolRail";
+import { MeasureToolProvider } from "./components/MeasureToolPanel";
 import {
   useFolderDetailTexture,
   useFolderSplats,
@@ -226,6 +227,7 @@ import { useBoxToolState } from "./components/useBoxToolState";
 import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useGroundMapSwitches } from "./components/useGroundMapSwitches";
 import { useGroundPreview } from "./components/useGroundPreview";
+import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
@@ -1414,6 +1416,7 @@ export default function CompilePage() {
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
     groundAt,
+    draggable: tool.id !== "measure",
     onMove: (team, pos) => {
       const from = startRows?.[team];
       const to = { x: String(pos.x), z: String(pos.z) };
@@ -1657,6 +1660,17 @@ export default function CompilePage() {
   );
 
   // Placing, moving, selecting and removing features under the Features tool.
+  const measureTool = useMeasureTool({
+    handle: sceneHandle,
+    active: tool.id === "measure",
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    groundAt,
+  });
+  const resetMeasure = measureTool.reset;
+  // Points from another map mean nothing on this one.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
+  useEffect(() => resetMeasure(), [docFolder, pickId, resetMeasure]);
   const featureTool = useFeatureToolState({
     active: tool.id === "features" && mapDoc.ready,
     handle: sceneHandle,
@@ -2188,7 +2202,9 @@ export default function CompilePage() {
                       <h2 className="mb-3 text-sm font-medium">{tool.label}</h2>
                       <BoxToolProvider value={boxTool}>
                         <FeatureToolProvider value={featureTool}>
-                          <tool.panel doc={mapDoc.doc} change={changeDoc} />
+                          <MeasureToolProvider value={measureTool}>
+                            <tool.panel doc={mapDoc.doc} change={changeDoc} />
+                          </MeasureToolProvider>
                         </FeatureToolProvider>
                       </BoxToolProvider>
                     </div>

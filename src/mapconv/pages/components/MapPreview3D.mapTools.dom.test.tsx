@@ -8,10 +8,17 @@
  * the scene build against a stand-in renderer, since there is no WebGL here.
  */
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { useLayoutEffect, useRef } from "react";
 import { WebGLCoordinateSystem } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { MapScene3D } from "@/lib/mapScene";
 import { MapPreview3D } from "./MapPreview3D";
 
 vi.mock("@/lib/useCanvas3D", () => ({
@@ -49,7 +56,7 @@ const HEIGHTS = {
   height: 4,
 };
 
-function preview(mapTools?: boolean) {
+function preview(mapTools?: boolean, onScene?: (h: MapScene3D | null) => void) {
   render(
     <PersistentStoreProvider storage={memoryStorage()}>
       <MapPreview3D
@@ -62,6 +69,7 @@ function preview(mapTools?: boolean) {
         showClouds={false}
         stillWater
         mapTools={mapTools}
+        onScene={onScene}
       />
     </PersistentStoreProvider>,
   );
@@ -77,7 +85,7 @@ describe("the map tools' controls on the 3D preview", () => {
     await screen.findByRole("button", { name: "Fullscreen preview" });
     expect(screen.queryByText("Water")).toBeNull();
     expect(screen.queryByText("Wireframe")).toBeNull();
-    expect(screen.queryByText(/drag to orbit/)).toBeNull();
+    expect(screen.queryByText(/height -20/)).toBeNull();
   });
 
   it("stay for every other user of the preview, such as the map detail page", async () => {
@@ -85,6 +93,26 @@ describe("the map tools' controls on the 3D preview", () => {
     await screen.findByRole("button", { name: "Fullscreen preview" });
     expect(screen.getByText("Water")).toBeTruthy();
     expect(screen.getByText("Wireframe")).toBeTruthy();
-    expect(await screen.findByText(/drag to orbit/)).toBeTruthy();
+    expect(await screen.findByText(/height -20 → 300/)).toBeTruthy();
+  });
+
+  it("reads out the ground under the pointer, and the range once it leaves", async () => {
+    let scene: MapScene3D | null = null;
+    preview(true, (h) => {
+      scene = h;
+    });
+    await waitFor(() => expect(scene).not.toBeNull());
+    // Nothing renders here, which is what would bring the camera up to date.
+    (scene as unknown as MapScene3D).camera.updateMatrixWorld();
+    await screen.findByText(/height -20 → 300/);
+    const canvas = document.querySelector("canvas") as HTMLCanvasElement;
+    // The canvas has no size here, so the pointer reads as the middle of it,
+    // which is where the camera looks.
+    fireEvent.pointerMove(canvas, { clientX: 0, clientY: 0 });
+    expect(
+      await screen.findByText(/x \d+ · z \d+ · height -15 · slope 0°/),
+    ).toBeTruthy();
+    fireEvent.pointerLeave(canvas);
+    expect(await screen.findByText(/height -20 → 300/)).toBeTruthy();
   });
 });

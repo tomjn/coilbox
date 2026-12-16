@@ -1,14 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "@picoframe/frame";
 import {
-  Box,
   CloudOff,
   ImageOff,
   Loader2,
   Maximize2,
   Minimize2,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DDSLoader } from "three/addons/loaders/DDSLoader.js";
@@ -39,6 +38,7 @@ import {
 } from "../../skyboxNote";
 import { generatedSkyCanvas } from "../../skyCanvas";
 import { skyboxImageKind } from "../../skyPanorama";
+import { GroundReadout } from "./GroundReadout";
 import {
   type ColourSplats,
   detailTiling,
@@ -1854,14 +1854,17 @@ uniform vec2 wPlane;`,
   const groundOn = ground && ground.stage === stage ? ground : null;
   const onGroundRef = useRef(onGround);
   onGroundRef.current = onGround;
-  useEffect(() => {
-    if (!groundOn || !onGroundRef.current) return;
+  const groundReader = useMemo(() => {
+    if (!groundOn) return null;
     const { field, min, max } = groundOn;
-    onGroundRef.current((pos) =>
-      groundHeight(field, pos.x, pos.z, worldWidth, worldHeight, min, max),
-    );
-    return () => onGroundRef.current?.(null);
+    return (pos: { x: number; z: number }) =>
+      groundHeight(field, pos.x, pos.z, worldWidth, worldHeight, min, max);
   }, [groundOn, worldWidth, worldHeight]);
+  useEffect(() => {
+    if (!groundReader || !onGroundRef.current) return;
+    onGroundRef.current(groundReader);
+    return () => onGroundRef.current?.(null);
+  }, [groundReader]);
   const showFeaturesRef = useRef(showFeatures);
   showFeaturesRef.current = showFeatures;
   const [featuresLayer, setFeaturesLayer] = useState<ReturnType<
@@ -2052,12 +2055,14 @@ uniform vec2 wPlane;`,
             </div>
           )}
           {mapTools && reliefOn && (
-            <p className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 rounded bg-card/70 px-2 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur">
-              <Box size={12} />{" "}
-              <Trans>
-                height {minHeight} → {maxHeight} · drag to orbit
-              </Trans>
-            </p>
+            <GroundReadout
+              handle={stage.handle}
+              groundAt={groundReader}
+              worldWidth={worldWidth}
+              worldHeight={worldHeight}
+              minHeight={minHeight}
+              maxHeight={maxHeight}
+            />
           )}
           {sky && (
             <p
