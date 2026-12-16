@@ -135,6 +135,17 @@ export interface ImageScatter {
   seed: number;
 }
 
+/** `placed` without what already stands there, so applying the same image
+ *  twice does not stack a second copy on the first. */
+export function withoutStanding(
+  placed: MapFeature[],
+  standing: MapFeature[],
+): MapFeature[] {
+  const key = (f: MapFeature) => `${f.name.toLowerCase()} ${f.x} ${f.z}`;
+  const taken = new Set(standing.map(key));
+  return placed.filter((f) => !taken.has(key(f)));
+}
+
 /** The features an image places. */
 export function scatterFromImage({
   image,

@@ -16,6 +16,7 @@ import {
   hasLowAlpha,
   type ImageChannels,
   scatterFromImage,
+  withoutStanding,
 } from "../../scatterImage";
 import { useImagePlanes } from "../../useImagePlanes";
 import type { ImageScatterState } from "./featureToolContext";
@@ -26,6 +27,7 @@ export function useImageScatter({
   ground,
   worldWidth,
   worldHeight,
+  features,
   add,
 }: {
   /** The panel is showing, so the count is worth working out. */
@@ -34,6 +36,8 @@ export function useImageScatter({
   ground: ScatterGround;
   worldWidth: number;
   worldHeight: number;
+  /** The features the document has now. */
+  features: MapFeature[];
   /** Add the features to the document, as one change. */
   add: (features: MapFeature[]) => void;
 }): ImageScatterState {
@@ -51,7 +55,7 @@ export function useImageScatter({
 
   const seed = picked?.seed ?? 0;
   const { heights, metal, starts } = ground;
-  const placed = useMemo(() => {
+  const scattered = useMemo(() => {
     if (!active || !planes) return NOTHING;
     if (needsHeights(settings) && !heights) return NOTHING;
     return scatterFromImage({
@@ -77,6 +81,11 @@ export function useImageScatter({
     worldHeight,
     seed,
   ]);
+
+  const placed = useMemo(
+    () => withoutStanding(scattered, features),
+    [scattered, features],
+  );
 
   return {
     path: picked?.path ?? "",

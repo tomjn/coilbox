@@ -162,6 +162,7 @@ export function useFeatureToolState({
     ground,
     worldWidth,
     worldHeight,
+    features,
     add: (added) => edit({ features: [...features, ...added], selected: [] }),
   });
 

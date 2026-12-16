@@ -699,6 +699,12 @@ describe("scattering from an image", () => {
       ["treetype0", 256, 256],
       ["treetype0", 768, 256],
     ]);
+    // What the image places is standing now, so a second Apply has nothing.
+    expect(panel().getByText("0 features would be added.")).toBeTruthy();
+    expect(panel().getByRole("button", { name: "Apply" })).toHaveProperty(
+      "disabled",
+      true,
+    );
     fireEvent.click(undo());
     expect(m.editing?.features).toEqual([rock(8, 8, 0)]);
     expect((undo() as HTMLButtonElement).disabled).toBe(true);
