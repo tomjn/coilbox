@@ -7,9 +7,8 @@ import { Link } from "react-router";
 import { GameIcon } from "@/components/GameIcon";
 import type { LoadedCampaign } from "../../campaigns";
 import { campaignGame, campaignSourceBadge } from "../../listing";
-import { campaignLineage } from "../../model";
 import { type CampaignStatus, missionsWon } from "../../status";
-import { canBypassLock } from "../../unlock";
+import { answersTo, canBypassLock } from "../../unlock";
 import { useBuilderOn } from "./CampaignLockNotice";
 import { CampaignProgressBar } from "./CampaignProgressBar";
 import { StageBackdrop } from "./StageBackdrop";
@@ -116,9 +115,7 @@ export function CampaignStage({
             </p>
             <ul className="flex flex-wrap gap-2">
               {state.unmet.map((req) => {
-                const needed = campaigns.find(
-                  (l) => campaignLineage(l.campaign) === req.id,
-                );
+                const needed = campaigns.find((l) => answersTo(l, req.id));
                 return (
                   <li key={req.id} className="flex min-w-0 items-center">
                     {needed ? (

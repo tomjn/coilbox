@@ -4,13 +4,9 @@ import { Link, useParams } from "react-router";
 import { useFeature } from "../../../general/features";
 import { isProfileHidden } from "../../../profile/hidden";
 import type { LoadedCampaign } from "../../campaigns";
-import {
-  type CampaignRequirement,
-  campaignLineage,
-  type ProgressFile,
-} from "../../model";
+import type { CampaignRequirement, ProgressFile } from "../../model";
 import { campaignsPath } from "../../status";
-import { campaignLock, canBypassLock } from "../../unlock";
+import { answersTo, campaignLock, canBypassLock } from "../../unlock";
 
 /** Whether the campaign builder is on, which lets an author past a lock. */
 export function useBuilderOn(): boolean {
@@ -53,9 +49,7 @@ export function CampaignLockNotice({
       </p>
       <ul className="flex flex-col gap-1 text-sm font-medium">
         {unmet.map((req) => {
-          const installed = campaigns.find(
-            (l) => campaignLineage(l.campaign) === req.id,
-          );
+          const installed = campaigns.find((l) => answersTo(l, req.id));
           return (
             <li key={req.id}>
               {installed ? (

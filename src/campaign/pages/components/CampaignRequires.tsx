@@ -8,7 +8,7 @@ import {
   type CampaignRequirement,
   campaignLineage,
 } from "../../model";
-import { leadsBackTo } from "../../unlock";
+import { answersTo, leadsBackTo } from "../../unlock";
 
 /**
  * The campaigns that can be added to this one's requirements. One that already
@@ -20,12 +20,11 @@ function requirable(
   campaigns: readonly LoadedCampaign[],
 ): LoadedCampaign[] {
   const self = campaignLineage(campaign);
-  const required = new Set(campaign.requires?.map((r) => r.id));
   return campaigns.filter((l) => {
     const lineage = campaignLineage(l.campaign);
     return (
       l.campaign.id !== campaign.id &&
-      !required.has(lineage) &&
+      !campaign.requires?.some((r) => answersTo(l, r.id)) &&
       !leadsBackTo(lineage, self, campaigns)
     );
   });
@@ -66,9 +65,7 @@ export function CampaignRequires({
       {campaign.requires && (
         <ul className="flex w-full flex-col gap-1.5">
           {campaign.requires.map((req) => {
-            const installed = campaigns.find(
-              (l) => campaignLineage(l.campaign) === req.id,
-            );
+            const installed = campaigns.find((l) => answersTo(l, req.id));
             const title = installed?.campaign.title ?? (req.title || req.id);
             return (
               <li

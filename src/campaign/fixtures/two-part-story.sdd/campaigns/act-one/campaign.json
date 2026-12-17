@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "act-one",
+  "type": "ta",
+  "title": "The landing",
+  "description": "Take the beach before the tide turns.",
+  "cover": {
+    "kind": "file",
+    "file": "cover.png"
+  },
+  "missions": [
+    {
+      "id": "act-one-1",
+      "title": "Landfall",
+      "briefing": "",
+      "snapshot": {
+        "gameName": "Two Part Story 1",
+        "mapName": "Comet Catcher Redux"
+      }
+    }
+  ],
+  "updatedAt": "2026-12-01T00:00:00.000Z"
+}
